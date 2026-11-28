@@ -117,23 +117,36 @@ const BUDGETS = {
   // not more scene merging.
   m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 470, kitTriangles: 20_000, kitDrawCalls: 14 },
   // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
-  // ~550k / 332; first-pass cap with ~6 % headroom.
-  m3_moche_recuay: { sceneTriangles: 590_000, sceneDrawCalls: 372, kitTriangles: 12_000, kitDrawCalls: 4 },
+  // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
+  // to 5,744 / 6 (the old 4-call cap predated it); the 8-call cap leaves two calls of headroom.
+  m3_moche_recuay: { sceneTriangles: 590_000, sceneDrawCalls: 372, kitTriangles: 12_000, kitDrawCalls: 8 },
   // Wari highland opening: the basin, the andenes, the complex and the highland kit. Measured
-  // 402,889 / 194 with 93,738 / 12 kit; the scene stays under §7's 200-call target.
-  m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 14 },
+  // 402,391 / 202 with 85,910 / 16 kit after the Wari household dressing (#679) took the kit from 12 to
+  // 16 draws; the scene is two calls over §7's 200-call target. The 18-call cap keeps 12 % call headroom
+  // (the 100k triangle cap is 16 % over the measured kit).
+  m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 18 },
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
-  m5_yahuar_pampa: { sceneTriangles: 725_000, sceneDrawCalls: 378, kitTriangles: 0, kitDrawCalls: 0 },
+  // This row was a 0/0 placeholder: the andes molle/sauce kit and the Chanca household dressing (#685)
+  // draw in the measured frame as 73,708 tris / 11 calls. The 85k/13 caps keep ~15 % and two calls.
+  m5_yahuar_pampa: { sceneTriangles: 725_000, sceneDrawCalls: 378, kitTriangles: 85_000, kitDrawCalls: 13 },
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
-  m6_chimu_inca: { sceneTriangles: 530_000, sceneDrawCalls: 290, kitTriangles: 15_000, kitDrawCalls: 3 },
+  // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
+  // and the 8-call cap leaves two calls of headroom.
+  m6_chimu_inca: { sceneTriangles: 530_000, sceneDrawCalls: 290, kitTriangles: 15_000, kitDrawCalls: 8 },
   // Inca civil war opening: the Quito camp and Quipaipan. Measured 689,709 / 418; over the 600k target.
-  m6b_guerra_civil: { sceneTriangles: 745_000, sceneDrawCalls: 465, kitTriangles: 0, kitDrawCalls: 0 },
+  // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
+  // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
+  // The 2.5k/6 caps cover it plus headroom for one more draw.
+  m6b_guerra_civil: { sceneTriangles: 745_000, sceneDrawCalls: 465, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target.
   m8_independencia: { sceneTriangles: 625_000, sceneDrawCalls: 660, kitTriangles: 0, kitDrawCalls: 0 },
   // Cusco 1536 opening: its own basin/Sacsayhuamán field, the city, the camp and the highland kit.
-  // Measured 760,532 / 604 with 87,542 / 12 kit.
-  m_cusco_1536: { sceneTriangles: 800_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 14 },
+  // Measured 760,532 / 604 with 87,542 / 12 kit at ratification. The current structural pass reads
+  // 640,346 / 389 with 71,454 / 16 kit after the Inca household dressing (#679). The scene cap is not
+  // re-ratcheted here: the drop is not attributable to this dress-only diff and a scene tightening needs
+  // its own hardware `--gpu --frames` check. The 18-call kit cap leaves two calls.
+  m_cusco_1536: { sceneTriangles: 800_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 18 },
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
   // with 44k-50k / 15 kit.
@@ -154,27 +167,33 @@ const BUDGETS = {
   m_tarapaca: { sceneTriangles: 620_000, sceneDrawCalls: 550, kitTriangles: 10_000, kitDrawCalls: 4 },
   // Vilcabamba 1572 in the cloud-forest valley (amazon region, no GLB tree kit). The wet Urubamba and
   // the visual-only canopy bands cost structure but no new asset: measured 680,044 / 499 with 644 trees
-  // (244 gatherable + 400 decorative). The cap is raised for the selva pilot only (roadmap §10).
-  m_vilcabamba: { sceneTriangles: 700_000, sceneDrawCalls: 540, kitTriangles: 5_000, kitDrawCalls: 2 },
+  // (244 gatherable + 400 decorative). The Inca household dressing (#679) adds four LOD draws: kit
+  // 1,552 / 4, so the 6-call cap leaves two. The cap is raised for the selva pilot only (roadmap §10).
+  m_vilcabamba: { sceneTriangles: 700_000, sceneDrawCalls: 540, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Túpac Amaru opening on the 256 m valley: the camp, the chapel, the starting column and the highland
   // kit. Measured 521,318/491 before the late-era site/kit rebuild (621e3fae) and 573,562-575,966/455-458
-  // after it (18,644/12 kit); 595k gives 3.3% headroom and stays under §7's 600k target. The call count is
-  // over §7's 200 target.
-  m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 14 },
+  // after it (18,644/12 kit before the dressing). The current pass measures 17,376-18,096 / 16 kit with
+  // the Inca household dressing (#679); the 18-call cap leaves two calls. 595k gives 3.3% headroom and
+  // stays under §7's 600k target; the call count is over §7's 200 target.
+  m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 18 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
-  m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 12_000, kitDrawCalls: 4 },
+  // Kit 4,172 / 6 with the Moche household dressing (#679); the late call cap matches the opening's 8.
+  m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 12_000, kitDrawCalls: 8 },
   // The Wari frontier with its line and Tiahuanaco influence: measured 510,340 / 337 with 93,798 / 6 kit.
   m4_wari_late: { sceneTriangles: 525_000, sceneDrawCalls: 365, kitTriangles: 100_000, kitDrawCalls: 10 },
-  // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target.
-  m5_yahuar_pampa_late: { sceneTriangles: 810_000, sceneDrawCalls: 548, kitTriangles: 0, kitDrawCalls: 0 },
-  // The surrender of Chan Chan: measured ~765k / 516; over the 600k target.
-  m6_chimu_inca_late: { sceneTriangles: 815_000, sceneDrawCalls: 550, kitTriangles: 15_000, kitDrawCalls: 3 },
+  // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target. The same
+  // trees + Chanca dressing kit measures 86,738 / 14 late; the 0/0 placeholder becomes 100k/16 with the
+  // same ~15 % triangle headroom.
+  m5_yahuar_pampa_late: { sceneTriangles: 810_000, sceneDrawCalls: 548, kitTriangles: 100_000, kitDrawCalls: 16 },
+  // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
+  // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
+  m6_chimu_inca_late: { sceneTriangles: 815_000, sceneDrawCalls: 550, kitTriangles: 15_000, kitDrawCalls: 8 },
   // The battle of Quipaipan: measured ~967k / 673 before the mission-scoped arroyo and field. The late scene
   // includes the 0.5 s opening garrison (`t_guarnicion`); the probe disables the intro guard so the settle
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
   // under load the row stays at 724-726, so the 740 draw cap keeps ~2% headroom. The 1,025k triangle cap
-  // covers 1,011k. Over 600k.
-  m6b_guerra_civil_late: { sceneTriangles: 1_025_000, sceneDrawCalls: 740, kitTriangles: 0, kitDrawCalls: 0 },
+  // covers 1,011k. Over 600k. The same Inca household dressing measures 640 / 4 late; 2.5k/6 covers both.
+  m6b_guerra_civil_late: { sceneTriangles: 1_025_000, sceneDrawCalls: 740, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Ayacucho: measured ~867k / 1246; over the 600k/200 targets.
   m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 0, kitDrawCalls: 0 },
   // The siege/retreat crowd at Cusco: measured 838,094 / 746 with 24,050 / 12 kit; over §7's 600k target.
