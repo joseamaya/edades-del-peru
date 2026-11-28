@@ -23,6 +23,7 @@ export type DressingKind =
   | 'cotton'
   | 'bench'
   | 'windbreak'
+  | 'loom'
   | 'stela'
   | 'offering'
   | 'stone_head'
@@ -55,7 +56,9 @@ export interface DressingQuery extends TerrainQuery {
  * `docs/release/0.2.0-asset-historical-audit.md` P2-4, and the economy in
  * `docs/historia/civilizaciones/{moche,wari,inca,chimu,chanca,paracas,recuay,tiahuanaco}.md` where it exists.
  * The tints are presentation-only (a multiply that separates cultures at a glance), not a material claim. The
- * loom remains a gap: no prop exists.
+ * backstrap loom (`loom`) is placed only in the sets whose textile tradition the dossiers document (Paracas,
+ * Wari, Inca); Caral keeps cotton but no loom (the Andean loom window starts in the Early Horizon), and the
+ * other cultures keep no loom claim. Its frame is the same four-post abstraction the Tambotoco yard draws.
  */
 export interface DressingSet {
   /** Props placed, in order. */
@@ -118,11 +121,11 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
   },
   wari: {
     tint: 0xdfe4ee,
-    sequence: ['hearth', 'basket', 'cotton', 'bench', 'basket', 'windbreak', 'gourd', 'cotton', 'bench'],
+    sequence: ['hearth', 'basket', 'cotton', 'bench', 'loom', 'basket', 'windbreak', 'gourd', 'cotton', 'bench'],
   },
   inca: {
     tint: 0xffd6a8,
-    sequence: ['hearth', 'basket', 'basket', 'cotton', 'bench', 'gourd', 'cotton', 'bench', 'windbreak'],
+    sequence: ['hearth', 'basket', 'basket', 'cotton', 'bench', 'loom', 'gourd', 'cotton', 'bench', 'windbreak'],
   },
   // Chimú: the irrigated north coast and its fishing/craft economy (canal La Cumbre, caballitos de totora).
   chimu: {
@@ -138,7 +141,7 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
   // Paracas: desert-coast fishing, valley agriculture and textiles; the drying rack stays.
   paracas: {
     tint: 0xf3dcc4,
-    sequence: ['cotton', 'gourd', 'drying_rack', 'basket', 'hearth', 'cotton', 'gourd', 'windbreak'],
+    sequence: ['cotton', 'gourd', 'drying_rack', 'basket', 'hearth', 'loom', 'cotton', 'gourd', 'windbreak'],
   },
   // Recuay: Callejón de Huaylas camelid herding plus agriculture; no cotton at that altitude in the set.
   recuay: {
@@ -213,6 +216,7 @@ const PROP_RADIUS: Record<DressingKind, number> = {
   cotton: 0.5,
   bench: 0.6,
   windbreak: 0.7,
+  loom: 0.6,
   stela: 0.55,
   offering: 0.7,
   stone_head: 0.5,

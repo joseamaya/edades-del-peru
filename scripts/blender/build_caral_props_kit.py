@@ -1,9 +1,12 @@
 """Build the Caral prop kit as LOD0/LOD1 GLBs.
 
 Two families: the granodiorite outcrop that replaces the primitive quarry node, and the household
-props of an Áspero base (hearth, drying rack, basket, gourds, bench, windbreak, cotton). The dossier
-documents the shicra baskets, the cotton and gourd crops, the mates used as net floats and the
-stone-heated cooking pits; the shapes and the arrangement are assumptions (issue 393).
+props of an Áspero base (hearth, drying rack, basket, gourds, bench, windbreak, cotton) plus the
+backstrap loom (`loom`) shared with the Andean sets. The dossier documents the shicra baskets, the
+cotton and gourd crops, the mates used as net floats and the stone-heated cooking pits; the shapes and
+the arrangement are assumptions (issue 393). The loom follows the textile tradition documented for
+Paracas, Wari and the Inca (`docs/historia/tecnologias.md`); the frame is the same one the Tambotoco
+yard draws procedurally (`src/rendering/aylluKit.ts`), so both read as the same object.
 
 Game-safe output: shared architecture materials (``MAT-Arch_Stone``/``_Wood``/``_CaneMat``),
 world-scale box-projected UVs, a COLOR_0 grime tint plus a per-piece tone, Principled BSDF only, no
@@ -44,6 +47,7 @@ BUDGETS = {
     'bench': (420, 130),
     'windbreak': (560, 180),
     'cotton': (400, 120),
+    'loom': (650, 220),
 }
 
 CONFIDENCE = {
@@ -55,6 +59,7 @@ CONFIDENCE = {
     'bench': 'assumed',
     'windbreak': 'assumed',
     'cotton': 'documented',
+    'loom': 'inferred',
 }
 
 # COLOR_0 tone per piece: a shared palette still reads as ash-dark stone, raw cotton or a pale gourd.
@@ -67,6 +72,12 @@ TINTS = {
     'bench': (1.0, 1.0, 1.0),
     'windbreak': (1.0, 1.0, 1.0),
     'cotton': {'MAT-Arch_PlasterWhite': (1.0, 0.99, 0.95)},
+    # A dyed panel on pale timber; the set tint shifts the cloth again (ochre Inca, warm Paracas).
+    'loom': {
+        'MAT-Arch_PlasterWhite': (0.82, 0.5, 0.38),
+        'MAT-Arch_Wood': (0.95, 0.9, 0.82),
+        'MAT-Arch_CaneMat': (0.9, 0.82, 0.68),
+    },
 }
 
 # The household pieces are 0.2-1.2 m tall: the shared tiles are re-scaled so the weave, grain and
@@ -79,6 +90,18 @@ HOUSEHOLD_TILE = {
 }
 
 SOURCES = ['docs/historia/campanas/caral.md', 'docs/historia/civilizaciones/caral.md']
+# The loom is not an Áspero household piece: it enters the Andean sets, so its provenance is the textile
+# tradition, not the Caral dossier.
+SOURCES_BY_ASSET = {
+    'loom': [
+        'docs/historia/tecnologias.md',
+        'docs/historia/atuendos.md',
+        'docs/historia/civilizaciones/paracas.md',
+        'docs/historia/civilizaciones/wari.md',
+        'docs/historia/campanas/cusco_1536.md',
+        'docs/historia/campanas/vilcabamba.md',
+    ],
+}
 
 
 def parse_args():
@@ -312,6 +335,33 @@ def cotton(mats, lod):
     return bm, [mats['cane'], mats['plaster_early'], mats['wood']]
 
 
+def loom(mats, lod):
+    """Backstrap loom: four posts, two beams and a hanging panel with its warp. The textile tradition is
+    documented for Paracas, Wari and the Inca; the frame is the same four-post abstraction the Tambotoco
+    yard draws, not a survey of a specific loom."""
+    bm = bmesh.new()
+    wood, cane, cloth = 0, 1, 2
+    sides = 6 if lod == 0 else 4
+    for ox in (-0.42, 0.42):
+        for oz in (-0.3, 0.3):
+            timber(bm, (ox, oz, -0.04), (ox, oz, 1.12), 0.045, 0.038, sides, wood)
+    timber(bm, (-0.48, 0, 1.08), (0.48, 0, 1.08), 0.04, 0.04, sides, wood)
+    timber(bm, (-0.48, 0, 0.42), (0.48, 0, 0.42), 0.035, 0.035, sides, wood)
+    # Hanging cloth and its two woven bands; the warp runs from the top beam to the cloth's top edge.
+    arch_kit.box(bm, (0, 0.03, 0.63), (0.72, 0.03, 0.42), cloth)
+    arch_kit.box(bm, (0, 0.0, 0.55), (0.72, 0.01, 0.055), cane)
+    if lod == 0:
+        arch_kit.box(bm, (0, 0.0, 0.72), (0.72, 0.01, 0.055), cane)
+    threads = 8 if lod == 0 else 3
+    for k in range(threads):
+        x = -0.3 + (k / max(1, threads - 1)) * 0.6
+        timber(bm, (x, 0.02, 0.85), (x, 0.02, 1.06), 0.008, 0.008, 4, cane)
+    timber(bm, (-0.38, 0.05, 0.9), (0.38, 0.05, 0.9), 0.018, 0.018, 4, wood)
+    if lod == 0:
+        timber(bm, (-0.18, -0.1, 0.5), (0.18, -0.12, 0.52), 0.022, 0.018, 5, wood)
+    return bm, [mats['wood'], mats['cane'], mats['plaster_early']]
+
+
 ASSETS = {
     'granodiorite': granodiorite,
     'hearth': hearth,
@@ -321,6 +371,7 @@ ASSETS = {
     'bench': bench,
     'windbreak': windbreak,
     'cotton': cotton,
+    'loom': loom,
 }
 
 
@@ -365,7 +416,7 @@ def main():
             'front': '+Z',
             'pivot': 'footprint centre at ground level',
             'confidence': CONFIDENCE[asset],
-            'sources': SOURCES,
+            'sources': SOURCES_BY_ASSET.get(asset, SOURCES),
             'budget': {'LOD0': BUDGETS[asset][0], 'LOD1': BUDGETS[asset][1]},
             'reviewed': False,
             'lods': {},

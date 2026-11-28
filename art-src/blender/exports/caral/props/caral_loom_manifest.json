@@ -1,0 +1,81 @@
+{
+  "asset_id": "caral_loom",
+  "source_scene": "scenes/caral_props_kit.blend",
+  "script": "scripts/blender/build_caral_props_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/tecnologias.md",
+    "docs/historia/atuendos.md",
+    "docs/historia/civilizaciones/paracas.md",
+    "docs/historia/civilizaciones/wari.md",
+    "docs/historia/campanas/cusco_1536.md",
+    "docs/historia/campanas/vilcabamba.md"
+  ],
+  "budget": {
+    "LOD0": 650,
+    "LOD1": 220
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 280,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_CaneMat",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -0.48,
+          -0.345,
+          -0.04
+        ],
+        "max": [
+          0.48,
+          0.345,
+          1.12
+        ],
+        "size": [
+          0.96,
+          0.69,
+          1.16
+        ]
+      },
+      "file": "caral_loom_lod0.glb",
+      "bytes": 26640
+    },
+    "LOD1": {
+      "triangles": 144,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_CaneMat",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -0.48,
+          -0.345,
+          -0.04
+        ],
+        "max": [
+          0.48,
+          0.345,
+          1.12
+        ],
+        "size": [
+          0.96,
+          0.69,
+          1.16
+        ]
+      },
+      "file": "caral_loom_lod1.glb",
+      "bytes": 15972
+    }
+  }
+}

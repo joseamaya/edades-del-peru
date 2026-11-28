@@ -351,16 +351,19 @@ slot is absent (offline / without assets).
 
 ### Caral prop kit (quarries and household goods)
 
-- **Location**: `src/assets/props/caral/caral_<piece>_lod{0,1}.glb`: the `granodiorite` quarry outcrop and
-  the seven household pieces of an Áspero base (`hearth`, `drying_rack`, `basket`, `gourd`, `bench`,
-  `windbreak`, `cotton`).
+- **Location**: `src/assets/props/caral/caral_<piece>_lod{0,1}.glb`: the `granodiorite` quarry outcrop, the
+  seven household pieces of an Áspero base (`hearth`, `drying_rack`, `basket`, `gourd`, `bench`, `windbreak`,
+  `cotton`) and the shared backstrap loom (`loom`).
 - **Source**: generated in Blender by `scripts/blender/build_caral_props_kit.py`; kit scene
   `art-src/blender/scenes/caral_props_kit.blend` (Git LFS). Per-piece manifests live in
   `art-src/blender/exports/caral/props/`; the game copies were meshopt-compressed with `yarn art:models`.
 - **Content**: the household set shares four architecture materials (`MAT-Arch_Stone`, `_Wood`,
   `_CaneMat`, `_PlasterWhite`) with world-scale box-projected UVs re-scaled for sub-metre props, plus a
   per-piece and per-material `COLOR_0` tone (ash-dark hearth, pale gourds, raw cotton) over the usual
-  grime. `SettlementDressing` bakes every placement of a base into one mesh per material and LOD (no
+  grime. The backstrap loom (LOD0 280 / LOD1 144 triangles, three merged materials) is the one piece shared
+  with the Andean sets: a four-post frame with a dyed panel and warp threads, matching the procedural loom
+  the Tambotoco yard draws (`src/rendering/aylluKit.ts`). `SettlementDressing` bakes every placement of a
+  base into one mesh per material and LOD (no
   shadow pass: the pieces are 0.2-1.2 m and the buildings already anchor the shadows) and swaps LOD1 at
   30 units from the camera focus. If a GLB fails, the base keeps its procedural dressing.
 - **Confidence** (the dossier's own scale, `docs/historia/campanas/caral.md`): `hearth` and `cotton` are
@@ -369,9 +372,14 @@ slot is absent (offline / without assets).
   are documented as construction fill, and calabaza and the mates as net floats are documented, but the
   domestic basket and the cut mate bowl are inferred uses of them. `drying_rack`, `bench` and
   `windbreak` are `assumed` (plausible reconstructions of documented materials; the net rack and the
-  mates' place in the fishing house are listed as such). The outcrop's shape is `inferred`. Every piece
-  ships `reviewed: false` until a human review records `reviewer` and `reviewedAt`; a rebuild exports it
-  unreviewed again.
+  mates' place in the fishing house are listed as such). The outcrop's shape is `inferred`. The loom is
+  `inferred`: the textile tradition is documented for Paracas, Wari and the Inca (`tecnologias.md`,
+  `atuendos.md` and the dossiers), but the four-post frame is an abstraction of a backstrap loom, not a
+  survey of one. Every piece ships `reviewed: false` until a human review records `reviewer` and
+  `reviewedAt`; a rebuild exports it unreviewed again.
+- **SHA-256** (game copies): `caral_loom_lod0.glb`
+  `1f4b28641fb929dbe90480a1248fcd38c84b9c660ac28c1f676a501b4cb6d9a2` (13.8 KB);
+  `caral_loom_lod1.glb` `65d4a91caa90bf6e243205f48421fba5b0f033463d324e4de804edd7ead74db5` (10.5 KB).
 
 ### Caral intro and act-card images (in-engine recreations)
 
