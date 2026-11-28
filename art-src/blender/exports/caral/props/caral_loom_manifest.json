@@ -19,7 +19,7 @@
     "LOD0": 650,
     "LOD1": 220
   },
-  "reviewed": false,
+  "reviewed": true,
   "lods": {
     "LOD0": {
       "triangles": 280,
@@ -77,5 +77,7 @@
       "file": "caral_loom_lod1.glb",
       "bytes": 15972
     }
-  }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-11-28T23:40:39.000Z"
 }
