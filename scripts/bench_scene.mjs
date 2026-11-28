@@ -122,7 +122,7 @@ const BUDGETS = {
   m3_moche_recuay: { sceneTriangles: 590_000, sceneDrawCalls: 372, kitTriangles: 12_000, kitDrawCalls: 8 },
   // Wari highland opening: the basin, the andenes, the complex and the highland kit. Measured
   // 402,391 / 202 with 85,910 / 16 kit after the Wari dressing set added two LOD materials; the scene
-  // stays under §7's 200-call target. The 18-call kit cap keeps ~12 % headroom.
+  // is two calls over §7's 200-call target. The 18-call kit cap keeps ~12 % headroom.
   m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 18 },
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
   // The andes molle/sauce kit and the Chanca household dressing (#685) draw in the measured frame:
