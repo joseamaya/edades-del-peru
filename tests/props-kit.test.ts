@@ -80,6 +80,13 @@ const PIECES: Piece[] = [
     materials: ['MAT-Arch_CaneMat', 'MAT-Arch_PlasterWhite', 'MAT-Arch_Wood'],
     maxSize: 1.1,
   },
+  {
+    id: 'loom',
+    budget: [650, 220],
+    confidence: 'inferred',
+    materials: ['MAT-Arch_CaneMat', 'MAT-Arch_PlasterWhite', 'MAT-Arch_Wood'],
+    maxSize: 1.4,
+  },
 ];
 
 function manifestOf(id: string): Manifest {

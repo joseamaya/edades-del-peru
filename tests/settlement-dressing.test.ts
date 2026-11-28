@@ -51,11 +51,11 @@ const PROP_BUDGET: Record<(typeof PROFILES)[number], number> = {
   caral: 14,
   chavin: 10,
   moche: 12,
-  wari: 9,
-  inca: 9,
+  wari: 10,
+  inca: 10,
   chimu: 9,
   chanca: 8,
-  paracas: 8,
+  paracas: 9,
   recuay: 8,
   tiahuanaco: 8,
 };
@@ -119,6 +119,11 @@ describe('settlement dressing', () => {
     expect(kinds.inca.filter((kind) => kind === 'basket').length).toBeGreaterThanOrEqual(2);
     expect(kinds.wari).toContain('cotton');
     expect(kinds.paracas).toContain('cotton');
+    // The backstrap loom is only placed where the dossiers document a textile tradition.
+    for (const profile of ['paracas', 'wari', 'inca'] as const) expect(kinds[profile], profile).toContain('loom');
+    for (const profile of ['caral', 'chavin', 'moche', 'chimu', 'chanca', 'recuay', 'tiahuanaco'] as const) {
+      expect(kinds[profile], profile).not.toContain('loom');
+    }
     // `cotton` is a crop prop: the three sets with no documented cotton/weaving do not place it.
     for (const profile of ['chanca', 'recuay', 'tiahuanaco'] as const) {
       expect(kinds[profile], profile).not.toContain('cotton');

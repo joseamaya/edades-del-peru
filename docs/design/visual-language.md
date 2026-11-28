@@ -399,7 +399,7 @@ other fauna keep the procedural bodies.
 ### Culture household sets
 
 The dressing planner carries a household set per culture (`SettlementDressingProfile`), built from the same
-prop kinds so no new geometry is needed. The coast keeps the fish drying rack: **Moche**, **Chimú** (canal
+prop kinds, plus the shared loom. The coast keeps the fish drying rack: **Moche**, **Chimú** (canal
 irrigation, caballitos de totora) and **Paracas** (desert-coast fishing, valley agriculture, textiles) mix racks,
 gourds, baskets and cotton. The highlands drop the rack: **Wari** (state workshops, textiles) and the **Inca**
 (qollqa, textiles) keep cotton; **Chanca** (a central-south highland confederation whose dossier documents
@@ -409,9 +409,18 @@ organisation and war, not a household economy), **Recuay** (Callejón de Huaylas
 material tint over the shared kit pieces — warm sand on the coast, cool grey-green or blue in the highlands,
 violet-grey on the altiplano, deeper ochre for the Inca — so the same baskets read as different cultures without
 a second prop kit; the tint is presentation-only, not a material claim. Caral and Chavín keep their reviewed
-colour (white). The loom (`telar`) that P2-4 also lists remains a gap: there is no loom prop yet, so no set
-places one. The sets cover Caral, Chavín, Moche, Wari, the Inca (including the Cusco 1536 and Vilcabamba 1572
-households), Chimú, Chanca, Paracas, Recuay and Tiahuanaco; this **partially closes P2-4**. Still bare: the
+colour (white). The loom (`telar`) is the one prop with its own geometry: it sits in the sets whose culture
+dossier documents textiles/weaving — **Paracas** (funerary textiles), **Wari** (state workshops and textiles)
+and the **Inca** (the Cusco 1536 and Vilcabamba 1572 households keep the loom) — on the same four-post frame
+the Tambotoco yard draws (`src/rendering/aylluKit.ts`), with a dyed panel and warp threads. The frame is a
+legible abstraction: a true backstrap loom is waist-tensioned and a ground loom is staked horizontally, so the
+model is a frame shorthand, not a reconstruction. It is not placed at Caral (outside the Andean loom's
+Early-Horizon window), Chavín, Moche, Chimú, Chanca, Recuay or Tiahuanaco, whose dossiers do not document
+household weaving (the garment motifs in `atuendos.md` are not a household-loom claim). **Nazca** has a
+documented textile tradition but no authored set yet; the loom should join it when that set exists. The sets
+cover Caral, Chavín, Moche, Wari, the Inca (including the Cusco 1536 and Vilcabamba 1572 households), Chimú,
+Chanca, Paracas, Recuay and Tiahuanaco; this adds the loom item P2-4 listed for the shared kit (`m_tambotoco`
+already drew a procedural one). The remaining P2-4 work is the culture bases without a set. Still bare: the
 seven pre-contact cultures without an authored set (Cupisnique, Nazca, Chincha, Collas Lupaca, Huanca, Killke and
 the Ayllus), the colonial and republican bases (m_lima, m8, m_real_felipe, m_tarapaca, m9, m_miraflores, m_brena)
 and 1780's rebellion, which is `INCA` but a colonial camp, so `dressingProfileFor` returns none for
@@ -419,17 +428,20 @@ and 1780's rebellion, which is `INCA` but a colonial camp, so `dressingProfileFo
 [`moche.md`](../historia/civilizaciones/moche.md), [`wari.md`](../historia/civilizaciones/wari.md),
 [`inca.md`](../historia/civilizaciones/inca.md), [`chimu.md`](../historia/civilizaciones/chimu.md),
 [`chanca.md`](../historia/civilizaciones/chanca.md), [`paracas.md`](../historia/civilizaciones/paracas.md),
-[`recuay.md`](../historia/civilizaciones/recuay.md) and
-[`tiahuanaco.md`](../historia/civilizaciones/tiahuanaco.md). The fish rack and every other prop come from the
-audit's remedy for P2-4 (reuse the Caral set), not from an excavated household inventory: the mix is a
-presentation abstraction.
+[`recuay.md`](../historia/civilizaciones/recuay.md),
+[`tiahuanaco.md`](../historia/civilizaciones/tiahuanaco.md), [`tecnologias.md`](../historia/tecnologias.md)
+(the Andean loom's historical window) and [`atuendos.md`](../historia/atuendos.md) (Andean textiles). The fish
+rack, the loom frame and every other prop's arrangement come from the audit's remedy for P2-4 (reuse the Caral
+set), not from an excavated household inventory: the mix and the frame are presentation abstractions.
 
 Evidence: [`dressing-cultures.webp`](../media/dressing-cultures.webp) (the five bases, labelled, 1920×720) and
 [`dressing-cultures-chimu-before-after.webp`](../media/dressing-cultures-chimu-before-after.webp) (Chimú with
 the props hidden and shown, 1280×360), reproduced with
 `yarn capture:dressing --out=docs/media/dressing-cultures` (skirmish bases per culture, seed 777, UI hidden).
 The capture frames the player's seat of each culture; the AI bases of m2–m4 use the same
-`dressingProfileFor` profile through `StartBaseBuilder` and are not separately captured. The earlier Moche pair
+`dressingProfileFor` profile through `StartBaseBuilder` and are not separately captured. The loom sheet
+[`dressing-loom.webp`](../media/dressing-loom.webp) (Paracas, Wari and Inca close-ups, 1920×540) is reproduced
+with `yarn capture:loom --out=docs/media/dressing-loom`. The earlier Moche pair
 [`moche-dressing-before.webp`](../media/moche-dressing-before.webp) /
 [`moche-dressing-after.webp`](../media/moche-dressing-after.webp) stays as the pilot capture.
 
