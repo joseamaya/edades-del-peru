@@ -22,7 +22,7 @@
   "reviewed": true,
   "lods": {
     "LOD0": {
-      "triangles": 280,
+      "triangles": 264,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_CaneMat",
@@ -47,7 +47,7 @@
         ]
       },
       "file": "caral_loom_lod0.glb",
-      "bytes": 26640
+      "bytes": 25340
     },
     "LOD1": {
       "triangles": 144,
@@ -79,5 +79,5 @@
     }
   },
   "reviewer": "Miguel Amaya",
-  "reviewedAt": "2026-11-28T23:40:39.000Z"
+  "reviewedAt": "2026-11-28T23:47:14.000Z"
 }

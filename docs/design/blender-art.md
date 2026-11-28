@@ -271,6 +271,11 @@ pieces replace the primitive enseres of an Áspero base (issue 393):
 | `caral_windbreak`    | LOD1 | 1.22 × 1.106 × 0.097       | 64   | 2          | 6,480  | `MAT-Arch_CaneMat`, `MAT-Arch_Wood`                          |
 | `caral_cotton`       | LOD0 | 0.788 × 0.339 × 0.499      | 168  | 3          | 12,816 | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
 | `caral_cotton`       | LOD1 | 0.788 × 0.339 × 0.499      | 72   | 3          | 8,940  | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
+| `caral_loom`         | LOD0 | 0.96 × 1.16 × 0.69         | 264  | 3          | 13,304 | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
+| `caral_loom`         | LOD1 | 0.96 × 1.16 × 0.69         | 144  | 3          | 10,452 | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
+
+The `caral_loom` piece is shared with the Paracas, Wari and Inca household sets; its four-post frame is a
+legible abstraction of a backstrap/ground loom, not a reconstruction (see `docs/design/visual-language.md`).
 
 - Pivot: footprint centre at ground level; the outcrop chunks extend below zero so the instancer can sink them.
 - The household pieces reuse the shared architecture materials with finer UV tiles (0.7-1.5 m) and a
@@ -280,7 +285,8 @@ pieces replace the primitive enseres of an Áspero base (issue 393):
 - Runtime: `PropKitInstances` draws every stone node of m1 as one instanced mesh, tilted to the terrain
   normal; `SettlementDressing` bakes each base into one mesh per material and LOD and skips the shadow
   pass for the sub-metre props. `src/rendering/propsKit.ts` loads and prepares both sets.
-- Evidence: `node scripts/shots_evidence.mjs --scene=caral-household --out=review/evidence/caral-household`
+- Evidence: `yarn capture:loom --out=docs/media/dressing-loom` for the loom, and
+  `node scripts/shots_evidence.mjs --scene=caral-household --out=review/evidence/caral-household`
   captures a close-up of the drying rack, the RTS view and a wide base view; stitch `close.png` and
   `rts.png` side by side and encode the 3200 × 900 WebP (`docs/media/caral-household-props.webp`). The
   `base.png` frame documents the clearance around the Plaza Mayor (`docs/media/caral-dressing-center.webp`).

@@ -56,9 +56,10 @@ export interface DressingQuery extends TerrainQuery {
  * `docs/release/0.2.0-asset-historical-audit.md` P2-4, and the economy in
  * `docs/historia/civilizaciones/{moche,wari,inca,chimu,chanca,paracas,recuay,tiahuanaco}.md` where it exists.
  * The tints are presentation-only (a multiply that separates cultures at a glance), not a material claim. The
- * backstrap loom (`loom`) is placed only in the sets whose textile tradition the dossiers document (Paracas,
- * Wari, Inca); Caral keeps cotton but no loom (the Andean loom window starts in the Early Horizon), and the
- * other cultures keep no loom claim. Its frame is the same four-post abstraction the Tambotoco yard draws.
+ * loom (`loom`, a four-post frame abstraction) is placed only in the sets whose culture dossier documents
+ * textiles/weaving (Paracas, Wari, Inca); Caral keeps cotton but no loom (the Andean loom window starts in the
+ * Early Horizon), and the other dossiers do not document household weaving. Its frame is the same four-post
+ * abstraction the Tambotoco yard draws, not a reconstruction of a waist-tensioned backstrap loom.
  */
 export interface DressingSet {
   /** Props placed, in order. */
@@ -216,7 +217,7 @@ const PROP_RADIUS: Record<DressingKind, number> = {
   cotton: 0.5,
   bench: 0.6,
   windbreak: 0.7,
-  loom: 0.6,
+  loom: 0.65,
   stela: 0.55,
   offering: 0.7,
   stone_head: 0.5,

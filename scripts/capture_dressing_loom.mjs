@@ -4,9 +4,10 @@ import sharp from 'sharp';
 import { cliArg, launchChromium, reviewDir, withViteServer } from './lib.mjs';
 
 /**
- * Capture the backstrap loom added to the household kit: one close-up per culture whose dossier documents
- * a textile tradition (Paracas, Wari, Inca). The loom is a real placement of `planSettlementDressing`, not a
- * staged prop, so the shot also proves the set mix on each base.
+ * Capture the loom added to the household kit: one close-up per culture whose dossier documents a textile
+ * tradition (Paracas, Wari, Inca). The loom is a real placement of `planSettlementDressing`, not a staged
+ * prop, so the shot also proves the set mix on each base. The four-post frame is an abstraction, not a
+ * backstrap-loom reconstruction; the caption says so.
  *
  * Usage: node scripts/capture_dressing_loom.mjs [--out=docs/media/dressing-loom]
  *   The default output is `review/dressing-loom`; `--out=docs/media/…` is the committed sheet.
@@ -32,13 +33,13 @@ async function labelled(image, text) {
 
 const { base, close } = await withViteServer();
 const browser = await launchChromium();
+const pageErrors = [];
 try {
   const shots = [];
   for (const culture of CULTURES) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(`PAGEERROR: ${culture.civ} ${error.message}`));
+    page.on('pageerror', (error) => pageErrors.push(`PAGEERROR: ${culture.civ} ${error.message}`));
     try {
       const url = `${base}/?play=1&civ=${culture.civ}&period=${culture.period}&seed=777&intro=0&fog=0&low=0`;
       await page.goto(url, { waitUntil: 'networkidle' });
@@ -58,10 +59,16 @@ try {
         const loom = dressing.placements.find((p) => p.kind === 'loom');
         if (!loom) throw new Error('no loom placement on this base');
         const y = g.terrain.getHeight(loom.x, loom.z);
+        // The placement yaw is random: frame the local +Z front at three-quarters, not a world-axis view
+        // that can land edge-on behind a post.
+        const fx = Math.sin(loom.yaw);
+        const fz = Math.cos(loom.yaw);
+        const rx = Math.cos(loom.yaw);
+        const rz = -Math.sin(loom.yaw);
         const cam = g.camera.camera;
-        cam.fov = 38;
-        cam.position.set(loom.x + 1.35, y + 1.55, loom.z + 1.85);
-        cam.lookAt(loom.x, y + 0.58, loom.z);
+        cam.fov = 40;
+        cam.position.set(loom.x + fx * 1.9 + rx * 1.1, y + 1.7, loom.z + fz * 1.9 + rz * 1.1);
+        cam.lookAt(loom.x, y + 0.6, loom.z);
         cam.updateProjectionMatrix();
         cam.updateMatrixWorld();
         g.terrain.updateLod(cam.position, true);
@@ -75,11 +82,10 @@ try {
         await sharp(await page.screenshot({ type: 'png' }))
           .resize(640, 360)
           .toBuffer(),
-        `${culture.label} · telar de cintura`,
+        `${culture.label} · telar`,
       );
       shots.push(image);
       console.log(culture.civ, `${framed.props} props, loom at ${framed.ox.toFixed(1)}, ${framed.oz.toFixed(1)}`);
-      if (errors.length) console.log(errors.join('\n'));
     } finally {
       await context.close();
     }
@@ -87,11 +93,12 @@ try {
 
   const legend = Buffer.from(
     `<svg width="1920" height="180"><rect width="1920" height="180" fill="#141414"/>` +
-      `<text x="40" y="66" font-family="sans-serif" font-size="34" fill="#f4efe6">Telar de cintura · Paracas, Wari e Inca</text>` +
+      `<text x="40" y="66" font-family="sans-serif" font-size="34" fill="#f4efe6">Telar · Paracas, Wari e Inca</text>` +
       `<text x="40" y="108" font-family="sans-serif" font-size="22" fill="#c9c1b4">` +
-      `Solo en los sets con textilería documentada · marco de cuatro postes, panel teñido e hilos de urdimbre</text>` +
+      `Marco de cuatro postes, panel teñido e hilos · abstracción, no un telar de cintura reconstruido</text>` +
       `<text x="40" y="146" font-family="sans-serif" font-size="18" fill="#8f877b">yarn capture:loom · seed 777 · UI oculta</text></svg>`,
   );
+  if (pageErrors.length) throw new Error(pageErrors.join('\n'));
   await sharp({ create: { width: 1920, height: 540, channels: 3, background: '#141414' } })
     .composite([
       ...shots.map((image, index) => ({ input: image, left: index * 640, top: 0 })),

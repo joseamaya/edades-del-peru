@@ -214,6 +214,9 @@ function buildProp(p: DressingPlacement, y: number): THREE.BufferGeometry[] {
     case 'windbreak':
       windbreak(b);
       break;
+    case 'loom':
+      loom(b);
+      break;
     case 'stela':
       stela(b);
       break;
@@ -339,6 +342,18 @@ function cotton(b: PartBatch): void {
 function bench(b: PartBatch): void {
   b.box(1.0, 0.12, 0.36, STONE, 0, 0.3, 0);
   for (const x of [-0.34, 0.34]) b.box(0.2, 0.24, 0.3, DARK_STONE, x, 0.12, 0);
+}
+
+function loom(b: PartBatch): void {
+  for (const x of [-0.42, 0.42]) for (const z of [-0.3, 0.3]) b.cyl(0.035, 0.045, 1.15, 6, WOOD, x, 0.575, z);
+  b.box(0.96, 0.08, 0.08, WOOD, 0, 1.08, 0);
+  b.box(0.96, 0.06, 0.06, WOOD, 0, 0.42, 0);
+  b.box(0.72, 0.42, 0.03, '#b06a4a', 0, 0.63, 0.03);
+  b.box(0.72, 0.055, 0.012, STRAW, 0, 0.55, 0.0);
+  b.box(0.72, 0.055, 0.012, STRAW, 0, 0.72, 0.0);
+  for (let i = 0; i < 6; i++) b.cyl(0.008, 0.008, 0.22, 4, STRAW, -0.3 + i * 0.12, 0.96, 0.02);
+  b.box(0.76, 0.03, 0.03, WOOD, 0, 0.9, 0.05);
+  b.box(0.36, 0.04, 0.04, WOOD, 0, 0.5, -0.12);
 }
 
 function windbreak(b: PartBatch): void {
