@@ -101,7 +101,7 @@ try {
         `<text x="14" y="30" font-family="sans-serif" font-size="20" fill="#f4efe6">${text}</text></svg>`,
     );
   const panels = [
-    ...(before ? [{ image: before, label: 'BEFORE · the shipped capture at the base commit' }] : []),
+    ...(before ? [{ image: before, label: 'BEFORE · shipped base capture (wider camera)' }] : []),
     { image: after, label: 'AFTER · dyed tone, visible weave' },
     { image: weave, label: 'WEAVE · close-up of the shipped cloth' },
   ];
@@ -116,8 +116,9 @@ try {
   const footer = Buffer.from(
     `<svg width="${width}" height="40"><rect width="${width}" height="40" fill="#141414"/>` +
       `<text x="20" y="27" font-family="sans-serif" font-size="17" fill="#8f877b">` +
-      `node scripts/capture_ayar_tunic.mjs · m_tambotoco · seed 777 · UI hidden · before: the scene at the ` +
-      `base commit</text></svg>`,
+      `node scripts/capture_ayar_tunic.mjs · m_tambotoco · seed 777 · UI hidden` +
+      (before ? ' · before: the shipped capture at the base commit' : '') +
+      `</text></svg>`,
   );
   await sharp({ create: { width, height: 580, channels: 3, background: '#141414' } })
     .composite([

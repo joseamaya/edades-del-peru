@@ -121,7 +121,8 @@ export function dyeHeroCloth(
       onMaterial(material);
     }
     mesh.material = material;
-    if (!pattern) return;
+    // The merged sources stay on the reference layer and are never drawn; only rebuild the drawn geometry.
+    if (!pattern || !mesh.visible || (mesh.layers.mask & 1) === 0) return;
     const geometry = mesh.geometry.clone();
     geometry.setAttribute('uv', weaveUvs(geometry));
     mesh.geometry = geometry;

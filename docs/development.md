@@ -1105,12 +1105,15 @@ carrying and during build work, so it never crosses the body or a placed load. T
 and sash are shared GLB geometry/materials. The tunic and skirt are shells derived from the body with a 3–4 cm
 normal offset, so `workerAttire.ts` paints the body under their posed boxes in the garment's colour
 (`bodyPaint.ts`); the body is a textured draw of its own, which is why the paint survives `consolidateRig`.
-Campaign heroes are the deliberate exception: `heroCloth.ts` clones the shared tunic/skirt material, dyes it with
-the commander accent (`heroClothTone`: the accent's hue, saturated and darkened into cloth range), tiles the weave
-over re-projected UVs, and disposes the clone and its geometry with the view; the shared rig geometry is
-untouched. The body paint follows the accent through `setClothColors`, since it was applied before `dressHero`
-retinted the garment. The hero is confined to the eight Ayar (`CommanderDef.hero`); field commanders keep their
-uniforms. The order-driven poses are captured by
+Campaign heroes are the deliberate exception, and they have two draw paths. Manco is built as the dedicated
+`tambotoco_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; the other seven use the
+shared worker rig, where `consolidateRig` folds those garments into one `rig:consolidated` merge and leaves the
+sources on the reference layer. `heroCloth.ts` dresses both: it clones the shared tunic/skirt material and dyes it
+with the commander accent (`heroClothTone`: the accent's hue, saturated and darkened into cloth range), and
+re-projects the drawn geometry's UVs so the weave tiles the cloth instead of a flat atlas patch. The clones are
+disposed with the view; the shared rig geometry is untouched. The body paint follows the accent through
+`setClothColors`, since it was applied before `dressHero` retinted the garment. The hero is confined to the eight
+Ayar (`CommanderDef.hero`); field commanders keep their uniforms. The order-driven poses are captured by
 `node scripts/shots_evidence.mjs --scene=caral-worker-tasks --out=review/evidence/caral-worker-tasks`.
 
 The mounted rig (asset id `mounted_rig`) is Quaternius' CC0 horse (`quaternius_horse.glb`, built by

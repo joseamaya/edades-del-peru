@@ -258,7 +258,7 @@ dialogue.
   hidden, site at `fundada`, resized to 960×540 WebP q58. They show the mud plaza and box huts replaced by
   coursed stone platforms, flagstones, thatch houses, qollqas and terraced fields.
 - `node scripts/capture_ayar_identity.mjs` → `docs/media/tambotoco-cast.webp` (the eight briefing
-  medallions), `docs/media/tambotoco-heroes-close.webp` (Manco, Huaco, Ocllo and Cachi: male/female bodies,
+  medallions), `docs/media/tambotoco-heroes-close.webp` (Manco, Auca, Huaco and Cachi: male/female bodies,
   garments and three crest shapes), `docs/media/tambotoco-heroes-all.webp` (the eight siblings in two rows,
   showing the hair, headdress, weave and prop splits) and `docs/media/tambotoco-heroes-far.webp` (strategic
   zoom: rings only, no plates or banners).
