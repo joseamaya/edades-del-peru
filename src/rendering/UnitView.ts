@@ -29,6 +29,7 @@ import {
 } from './rigAttire';
 import { limitShadowCasters } from './shadowCasters';
 import { andeanSlingPieces } from './workerAttire';
+import { heroClothTone } from './heroCloth';
 import { clamp } from '../util/math';
 import type { Resources } from '../core/types';
 
@@ -151,11 +152,13 @@ export class UnitView {
     if (!root) return;
     const female = this.unit.gender === 'female';
     const accent = new THREE.Color(commanderAccent(commander));
-    // Keep most of the accent on the cloth: the old near-cream lift made the eight siblings look bare.
-    const cloth = accent.clone().lerp(new THREE.Color('#f0e2c8'), 0.18);
-    const dark = accent.clone().multiplyScalar(0.5);
-    const light = accent.clone().lerp(new THREE.Color('#efe0c0'), 0.5);
+    // Keep most of the accent on the cloth: a cream lift made the eight siblings look bare, because the weave
+    // map multiplies the accent towards the skin's value. The tunic is dyed cloth, the mantle is its light
+    // value and the belt/ties are its dark value.
+    const cloth = heroClothTone(commanderAccent(commander));
+    const dark = cloth.clone().multiplyScalar(0.52);
     const cream = new THREE.Color('#d8c39c');
+    const light = cloth.clone().lerp(cream, 0.62);
     const tools = createRigAttireTools(root);
     this.heroAttire = tools;
     const accessoryMaterial = (): THREE.MeshStandardMaterial => {
@@ -171,26 +174,25 @@ export class UnitView {
     // consolidation's `dynamic` set so a new hero override cannot be merged into the rig.
     for (const name of HERO_HIDDEN_PARTS) tools.show(name, false);
     for (const name of HERO_WEAPON_PARTS) tools.show(name, commander.weapon === 'macana');
-    // The rig caches its garment geometry per variant with the source colours baked into vertices, so the
-    // visible cloth is one `rig:consolidated` mesh; its per-unit material carries the accent.
-    const tunic = root.getObjectByName(female ? 'attire_tunic_f' : 'attire_tunic_m') as THREE.Mesh | null;
-    const clothMap = (tunic?.material as THREE.MeshStandardMaterial | undefined)?.map?.uuid;
+    // The consolidation merges the hero's tunic and lower garment into one mesh per unit, so the accent and the
+    // weave live on that merged material: the cloth merge is the one that samples a map (the body merge has none).
+    // Tinting the named `attire_tunic_*` meshes alone does nothing, because they end up inside that merge.
     const pattern = heroPatternTexture(commander.pattern);
+    let tintedCloth = 0;
     root.traverse((object) => {
       const mesh = object as THREE.SkinnedMesh;
       if (!mesh.isSkinnedMesh || mesh.name !== 'rig:consolidated') return;
-      const material = mesh.material as THREE.MeshStandardMaterial;
-      if (!clothMap) {
-        console.warn('[hero] no cloth map on the rig; the accent cannot tint the garments');
-        return;
-      }
-      if (material.map?.uuid !== clothMap) return;
+      const source = mesh.material as THREE.MeshStandardMaterial;
+      if (!source?.map) return;
+      const material = source.clone();
       material.color.copy(cloth);
-      if (pattern) {
-        material.map = pattern;
-        material.needsUpdate = true;
-      }
+      if (pattern) material.map = pattern;
+      material.needsUpdate = true;
+      mesh.material = material;
+      tools.ownedMaterials.push(material);
+      tintedCloth++;
     });
+    if (!tintedCloth) console.warn('[hero] no consolidated cloth mesh; the accent cannot tint the garments');
     // The body under the tunic was painted with the palette tint when the rig was dressed; follow the hero
     // accent so a bulge through the longer uncu still reads as cloth, not as the soldier's tunic.
     this.rig?.setClothColors(cloth.getHex());
@@ -489,17 +491,17 @@ function heroPatternTexture(pattern: HeroPattern | undefined): THREE.DataTexture
       const value =
         pattern === 'stripes'
           ? x % 8 < 4
-            ? 0.66
-            : 0.96
+            ? 0.45
+            : 0.98
           : pattern === 'checks'
             ? ((x >> 2) + (y >> 2)) % 2 === 0
-              ? 0.7
-              : 0.96
+              ? 0.5
+              : 0.98
             : (x + y) % 8 < 2
-              ? 0.62
+              ? 0.4
               : (x + y) % 8 < 4
-                ? 0.84
-                : 0.96;
+                ? 0.72
+                : 0.98;
       const i = (y * size + x) * 4;
       data[i] = Math.round(value * 255);
       data[i + 1] = Math.round(value * 255);

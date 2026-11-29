@@ -135,8 +135,11 @@ The legend is about eight siblings, so all eight are on the board from the start
   Mama Raua are tagged start units. Each hero keeps its declared **gender**: the four Ayar men use the male
   body, wrap and tunic; the four Mamas use the female body, skirt and tunic, including the three worker
   Mamas. The unit-id split no longer decides a named character's body. Attire is the shared ayllu rig with
-  a per-commander presentation layer (`CommanderDef.weapon/headdress/pattern/bulk`): the accent now fills the
-  tunic and mantle (a longer mantle for the Mamas), a grayscale weave pattern breaks the cloth, a band, feather tuft or turban changes the head silhouette, the hair itself is a procedural bun, braid pair
+  a per-commander presentation layer (`CommanderDef.weapon/headdress/pattern/bulk`): the accent fills the tunic
+  and mantle (a longer mantle for the Mamas) in a dyed tone that stays clear of the skin value — the cream weave
+  map multiplies the accent, so the tunic is saturated and darkened instead of lifted towards a skin-like tan — a
+  grayscale weave with a strong value contrast breaks the cloth (checks, stripes or zigzag), a band, feather tuft
+  or turban changes the head silhouette, the hair itself is a procedural bun, braid pair
   or topknot, and the hero carries a staff, stone maul, sling or digging stick (Mama Ipacura also carries the
   party's back bundle). Ayar Cachi is visibly broader and Mama Ocllo/Mama Ipacura differ in hair, headdress
   and burden, not only in accent hue. These are **presentation abstractions**, not claims about a
@@ -257,7 +260,8 @@ dialogue.
 - `node scripts/capture_ayar_identity.mjs` → `docs/media/tambotoco-cast.webp` (the eight briefing
   medallions), `docs/media/tambotoco-heroes-close.webp` (Manco, Huaco, Ocllo and Cachi: male/female bodies,
   garments and three crest shapes), `docs/media/tambotoco-heroes-all.webp` (the eight siblings in two rows,
-  showing the hair, headdress, weave and prop splits) and `docs/media/tambotoco-heroes-far.webp` (strategic
+  showing the hair, headdress, weave and prop splits), `docs/media/tambotoco-heroes-tunic-before-after.webp`
+  (the tunic before and after the dyed-tone pass) and `docs/media/tambotoco-heroes-far.webp` (strategic
   zoom: rings only, no plates or banners).
 - `node scripts/capture_ayllu_quality.mjs --tag=before|after [--sizes=1280x720,1600x900,1920x1080]`
   captures cave, Huanacaure, hualla, acequia, Inticancha, valley, close, wide, the acequia bridge and (after only)
