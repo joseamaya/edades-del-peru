@@ -77,6 +77,10 @@ describe('Ayar hero cloth', () => {
     expect(uv).toBeDefined();
     const original = heroRig().merged.geometry.getAttribute('uv');
     expect(uv.getX(0)).not.toBe(original.getX(0));
+    // The vertical coordinate is normalised by the geometry's own span, so every rig tiles at the same density.
+    const vs = Array.from({ length: uv.count }, (_, i) => uv.getY(i));
+    expect(Math.min(...vs)).toBeCloseTo(0, 5);
+    expect(Math.max(...vs)).toBeCloseTo(3, 5);
   });
 
   it('reports nothing to dye when the garment weave is missing', () => {

@@ -79,8 +79,9 @@ export interface HeroClothDye {
 function weaveUvs(geometry: THREE.BufferGeometry): THREE.BufferAttribute {
   const position = geometry.getAttribute('position');
   const uv = new Float32Array(position.count * 2);
-  // The merged rigs keep the source bind space, which sits metres below the unit, so the vertical tiles are
-  // normalised by the geometry's own span; an absolute Y would tile them ~3x denser and mip the weave away.
+  // The merged rigs keep the source bind space, which can sit metres below the unit, so the vertical tiles are
+  // normalised by the geometry's own span; an absolute Y tiled the merged cloth ~6x denser and mipped the weave
+  // away (Auca measured 1.05x edge contrast against a flat cloth).
   let minY = Infinity;
   let maxY = -Infinity;
   for (let i = 0; i < position.count; i++) {
