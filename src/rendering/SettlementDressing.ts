@@ -217,6 +217,12 @@ function buildProp(p: DressingPlacement, y: number): THREE.BufferGeometry[] {
     case 'loom':
       loom(b);
       break;
+    case 'crate':
+      crate(b);
+      break;
+    case 'barrel':
+      barrel(b);
+      break;
     case 'stela':
       stela(b);
       break;
@@ -354,6 +360,33 @@ function loom(b: PartBatch): void {
   for (let i = 0; i < 6; i++) b.cyl(0.008, 0.008, 0.22, 4, STRAW, -0.3 + i * 0.12, 0.96, 0.02);
   b.box(0.76, 0.03, 0.03, WOOD, 0, 0.9, 0.05);
   b.box(0.36, 0.04, 0.04, WOOD, 0, 0.5, -0.12);
+}
+
+/** Camp supply crate: corner posts, plank sides and a nailed lid. */
+function crate(b: PartBatch): void {
+  const w = 0.62;
+  const d = 0.52;
+  const h = 0.5;
+  for (const x of [-w / 2 + 0.03, w / 2 - 0.03]) {
+    for (const z of [-d / 2 + 0.03, d / 2 - 0.03]) b.box(0.06, h, 0.06, WOOD, x, h / 2, z);
+  }
+  for (let i = 0; i < 3; i++) {
+    const y = 0.13 + i * 0.12;
+    b.box(w - 0.06, 0.115, 0.024, '#8a6a44', 0, y, -d / 2);
+    b.box(w - 0.06, 0.115, 0.024, '#8a6a44', 0, y, d / 2);
+    b.box(0.024, 0.115, d - 0.06, '#8a6a44', -w / 2, y, 0);
+    b.box(0.024, 0.115, d - 0.06, '#8a6a44', w / 2, y, 0);
+  }
+  b.box(w + 0.04, 0.045, d + 0.04, '#9a7850', 0, h + 0.02, 0);
+}
+
+/** Camp supply barrel: two bulging stave courses, two hoops and the lid. */
+function barrel(b: PartBatch): void {
+  b.cyl(0.235, 0.19, 0.331, 10, '#8a6238', 0, 0.166, 0);
+  b.cyl(0.185, 0.235, 0.389, 10, '#8a6238', 0, 0.526, 0);
+  b.cyl(0.242, 0.242, 0.055, 10, '#4a4642', 0, 0.13, 0);
+  b.cyl(0.242, 0.242, 0.055, 10, '#4a4642', 0, 0.53, 0);
+  b.cyl(0.18, 0.18, 0.02, 10, '#6a4a2c', 0, 0.71, 0);
 }
 
 function windbreak(b: PartBatch): void {

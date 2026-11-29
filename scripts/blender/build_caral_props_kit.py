@@ -2,12 +2,17 @@
 
 Two families: the granodiorite outcrop that replaces the primitive quarry node, and the household
 props of an Áspero base (hearth, drying rack, basket, gourds, bench, windbreak, cotton) plus the
-loom (`loom`) shared with the Andean sets. The dossier documents the shicra baskets, the
+loom (`loom`) shared with the Andean sets and the supply crate and barrel (`crate`, `barrel`) of the
+post-1532 camps. The dossier documents the shicra baskets, the
 cotton and gourd crops, the mates used as net floats and the stone-heated cooking pits; the shapes and
 the arrangement are assumptions (issue 393). The loom follows the textile tradition documented for
 Paracas, Wari and the Inca (`docs/historia/tecnologias.md`); the frame is the same four-post
 abstraction the Tambotoco yard draws procedurally (`src/rendering/aylluKit.ts`), so both read as the
 same object. It is a frame loom shorthand, not a reconstruction of a waist-tensioned backstrap loom.
+The crate and barrel dress the colonial and republican camps and the 1780 rebel camp: `tupac_amaru.md`
+documents the provisioning (`avituallamiento`), and `lima.md`, `independencia.md` and `real_felipe.md`
+document the camps, while the coopered barrel and the nailed crate are assumed forms (no source describes
+a campaign crate).
 
 Game-safe output: shared architecture materials (``MAT-Arch_Stone``/``_Wood``/``_CaneMat``),
 world-scale box-projected UVs, a COLOR_0 grime tint plus a per-piece tone, Principled BSDF only, no
@@ -49,6 +54,8 @@ BUDGETS = {
     'windbreak': (560, 180),
     'cotton': (400, 120),
     'loom': (650, 220),
+    'crate': (420, 180),
+    'barrel': (340, 150),
 }
 
 CONFIDENCE = {
@@ -61,6 +68,8 @@ CONFIDENCE = {
     'windbreak': 'assumed',
     'cotton': 'documented',
     'loom': 'inferred',
+    'crate': 'assumed',
+    'barrel': 'assumed',
 }
 
 # COLOR_0 tone per piece: a shared palette still reads as ash-dark stone, raw cotton or a pale gourd.
@@ -79,6 +88,9 @@ TINTS = {
         'MAT-Arch_Wood': (0.95, 0.9, 0.82),
         'MAT-Arch_CaneMat': (0.9, 0.82, 0.68),
     },
+    'crate': {'MAT-Arch_Wood': (0.98, 0.9, 0.78)},
+    # Dark hoops over warm staves; the cane tile at this size reads as a bound band, not woven matting.
+    'barrel': {'MAT-Arch_Wood': (0.93, 0.78, 0.6), 'MAT-Arch_CaneMat': (0.34, 0.33, 0.31)},
 }
 
 # The household pieces are 0.2-1.2 m tall: the shared tiles are re-scaled so the weave, grain and
@@ -88,6 +100,12 @@ HOUSEHOLD_TILE = {
     'MAT-Arch_Wood': 0.7,
     'MAT-Arch_CaneMat': 0.8,
     'MAT-Arch_PlasterWhite': 1.1,
+}
+
+# A crate is a set of broad flat boards: the grain tile is stretched so it does not read as bark or wicker at
+# this size, while the heavier barrel keeps the shared wood scale.
+TILE_BY_ASSET = {
+    'crate': {**HOUSEHOLD_TILE, 'MAT-Arch_Wood': 2.4},
 }
 
 SOURCES = ['docs/historia/campanas/caral.md', 'docs/historia/civilizaciones/caral.md']
@@ -100,6 +118,14 @@ LOOM_SOURCES = [
     'docs/historia/civilizaciones/wari.md',
     'docs/historia/campanas/cusco_1536.md',
     'docs/historia/campanas/vilcabamba.md',
+]
+# The supply pieces are not Áspero household goods either: they dress the post-1532 camps, so their
+# provenance is the campaign logistics (provisioning, sieges), not the Caral dossier.
+CAMP_SOURCES = [
+    'docs/historia/campanas/tupac_amaru.md',
+    'docs/historia/campanas/lima.md',
+    'docs/historia/campanas/independencia.md',
+    'docs/historia/campanas/real_felipe.md',
 ]
 
 
@@ -359,6 +385,51 @@ def loom(mats, lod):
     return bm, [mats['wood'], mats['cane'], mats['plaster_early']]
 
 
+def crate(mats, lod):
+    """Supply crate: four corner posts, plank sides and a nailed lid. `tupac_amaru.md` documents the
+    provisioning; the crate itself is an assumed form (no source describes a campaign crate)."""
+    bm = bmesh.new()
+    wood = 0
+    w, d, h = 0.66, 0.52, 0.46
+    for x in (-w / 2 + 0.028, w / 2 - 0.028):
+        for y in (-d / 2 + 0.028, d / 2 - 0.028):
+            timber(bm, (x, y, 0.0), (x, y, h), 0.03, 0.028, 4, wood)
+    levels = 3 if lod == 0 else 2
+    for k in range(levels):
+        z = 0.11 + k * (h - 0.22) / max(1, levels - 1)
+        arch_kit.box(bm, (0, -d / 2, z), (w - 0.056, 0.024, 0.14), wood)
+        arch_kit.box(bm, (0, d / 2, z), (w - 0.056, 0.024, 0.14), wood)
+        arch_kit.box(bm, (-w / 2, 0, z), (0.024, d - 0.056, 0.14), wood)
+        arch_kit.box(bm, (w / 2, 0, z), (0.024, d - 0.056, 0.14), wood)
+    # Closed lid, two boards meeting at the centre line with a batten across each half.
+    arch_kit.box(bm, (0, -d * 0.25, h + 0.016), (w + 0.035, d * 0.49, 0.028), wood)
+    arch_kit.box(bm, (0, d * 0.25, h + 0.016), (w + 0.035, d * 0.49, 0.028), wood)
+    if lod == 0:
+        for y in (-d * 0.27, d * 0.27):
+            arch_kit.box(bm, (0, y, h + 0.038), (w * 0.9, 0.05, 0.022), wood)
+    return bm, [mats['wood']]
+
+
+def barrel(mats, lod):
+    """Bound supply barrel: bulging staves with two hoops and a lid. The provisioning is documented for the
+    1780 campaign; the coopered form is assumed, and the hoops reuse the cane band tinted dark."""
+    bm = bmesh.new()
+    wood, hoop = 0, 1
+    segs = 12 if lod == 0 else 8
+    h = 0.72
+    r0, r_bulge, r1 = 0.19, 0.235, 0.185
+    split = h * 0.46
+    arch_kit.band(bm, r0, 0.0, r_bulge, split, segs, None, 0.0, wood, True)
+    arch_kit.band(bm, r_bulge, split, r1, h, segs, None, 0.0, wood, True)
+    arch_kit.band(bm, r0 + 0.006, 0.0, r0 + 0.006, 0.03, segs, None, 0.0, wood, False)
+    cone(bm, (0, 0, h - 0.012), r1, r1, 0.026, segs, wood)
+    if lod == 0:
+        cone(bm, (0, 0, 0.02), r0, r0, 0.04, segs, wood)
+    for z, r in ((0.1, r0 + 0.026), (0.5, r1 + 0.036)):
+        arch_kit.band(bm, r, z, r, z + 0.055, segs, None, 0.0, hoop, False)
+    return bm, [mats['wood'], mats['cane']]
+
+
 ASSETS = {
     'granodiorite': granodiorite,
     'hearth': hearth,
@@ -369,6 +440,8 @@ ASSETS = {
     'windbreak': windbreak,
     'cotton': cotton,
     'loom': loom,
+    'crate': crate,
+    'barrel': barrel,
 }
 
 
@@ -381,7 +454,7 @@ def build_object(asset, lod, mats):
         f.material_index = remap[f.material_index]
     kept = [materials[i] for i in used]
     bm.normal_update()
-    arch_kit.assign_uvs(bm, kept, None if asset == 'granodiorite' else HOUSEHOLD_TILE)
+    arch_kit.assign_uvs(bm, kept, None if asset == 'granodiorite' else TILE_BY_ASSET.get(asset, HOUSEHOLD_TILE))
     mesh = bpy.data.meshes.new(f'GEO-Props_{asset}_LOD{lod}')
     bm.to_mesh(mesh)
     bm.free()
@@ -413,7 +486,7 @@ def main():
             'front': '+Z',
             'pivot': 'footprint centre at ground level',
             'confidence': CONFIDENCE[asset],
-            'sources': LOOM_SOURCES if asset == 'loom' else SOURCES,
+            'sources': CAMP_SOURCES if asset in ('crate', 'barrel') else LOOM_SOURCES if asset == 'loom' else SOURCES,
             'budget': {'LOD0': BUDGETS[asset][0], 'LOD1': BUDGETS[asset][1]},
             'reviewed': False,
             'lods': {},

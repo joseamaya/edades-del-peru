@@ -1,0 +1,79 @@
+{
+  "asset_id": "caral_barrel",
+  "source_scene": "scenes/caral_props_kit.blend",
+  "script": "scripts/blender/build_caral_props_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "assumed",
+  "sources": [
+    "docs/historia/campanas/tupac_amaru.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/independencia.md",
+    "docs/historia/campanas/real_felipe.md"
+  ],
+  "budget": {
+    "LOD0": 340,
+    "LOD1": 150
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 208,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_CaneMat",
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -0.235,
+          -0.235,
+          0.0
+        ],
+        "max": [
+          0.235,
+          0.235,
+          0.721
+        ],
+        "size": [
+          0.47,
+          0.47,
+          0.721
+        ]
+      },
+      "file": "caral_barrel_lod0.glb",
+      "bytes": 17820
+    },
+    "LOD1": {
+      "triangles": 108,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_CaneMat",
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -0.235,
+          -0.235,
+          0.0
+        ],
+        "max": [
+          0.235,
+          0.235,
+          0.721
+        ],
+        "size": [
+          0.47,
+          0.47,
+          0.721
+        ]
+      },
+      "file": "caral_barrel_lod1.glb",
+      "bytes": 10488
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-11-28T21:30:00.000Z"
+}

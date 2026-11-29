@@ -1580,7 +1580,7 @@ export class WorldViewDecor {
         .then((kit) => {
           if (dressing.attachKit(kit)) applyFowToObject(dressing.group, this.game.fowUniforms);
         })
-        .catch((error) => console.warn('[props-kit] household dressing failed to load', error));
+        .catch((error) => console.warn('[props-kit] settlement dressing failed to load', error));
     }
   }
 

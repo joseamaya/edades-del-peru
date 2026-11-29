@@ -87,6 +87,20 @@ const PIECES: Piece[] = [
     materials: ['MAT-Arch_CaneMat', 'MAT-Arch_PlasterWhite', 'MAT-Arch_Wood'],
     maxSize: 1.4,
   },
+  {
+    id: 'crate',
+    budget: [420, 180],
+    confidence: 'assumed',
+    materials: ['MAT-Arch_Wood'],
+    maxSize: 0.75,
+  },
+  {
+    id: 'barrel',
+    budget: [340, 150],
+    confidence: 'assumed',
+    materials: ['MAT-Arch_CaneMat', 'MAT-Arch_Wood'],
+    maxSize: 0.75,
+  },
 ];
 
 function manifestOf(id: string): Manifest {
@@ -122,13 +136,22 @@ describe.each(PIECES)('Caral prop kit: $id', (piece: Piece) => {
     expect(manifest.lods.LOD1.triangles).toBeLessThan(manifest.lods.LOD0.triangles);
   });
 
-  it('keeps the household scale and the shared three-material palette', () => {
+  it('keeps the household scale and the shared architecture palette', () => {
     for (const lod of ['LOD0', 'LOD1'] as const) {
       const size = manifest.lods[lod].bounds.size;
       expect(Math.max(...size)).toBeLessThanOrEqual(piece.maxSize);
       for (const material of manifest.lods[lod].materials) expect(ALL_MATERIALS).toContain(material);
     }
     expect(manifest.lods.LOD0.materials).toEqual(piece.materials);
+  });
+
+  it('records the raw export size the manifest claims', () => {
+    for (const lod of [0, 1] as const) {
+      // The manifest records the Blender export; `src/assets` keeps the meshopt-compressed copy, so the
+      // two sizes differ on purpose. Reading the raw export catches a compressed copy drifting into art-src.
+      const raw = path.resolve(KIT_ROOT, `caral_${piece.id}_lod${lod}.glb`);
+      expect(manifest.lods[`LOD${lod}` as const].bytes, `${piece.id} LOD${lod}`).toBe(fs.statSync(raw).size);
+    }
   });
 
   it('ships UVs, a vertex tint and no per-piece texture', () => {

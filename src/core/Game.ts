@@ -128,6 +128,7 @@ import { InputController } from './InputController';
 import { WorldViewDecor } from './WorldViewDecor';
 import { RuntimeController, type DeathFx } from './RuntimeController';
 import { StartBaseBuilder } from './StartBaseBuilder';
+import type { SettlementDressingProfile } from '../model/defs/settlementDressing';
 import { SelectionController, type DeliveryGate } from './SelectionController';
 import { MissionRings } from '../rendering/MissionRings';
 import { stateHashOf } from '../game/stateHash';
@@ -270,6 +271,8 @@ export class Game {
   settlements: SettlementOverlay[] = [];
   /** Per-base settlement dressing (visual only). */
   settlementDressing: SettlementDressing[] = [];
+  /** Dressing profile resolved for each opening base (null when the seat gets none); debug and tests. */
+  dressingProfiles: (SettlementDressingProfile | null)[] = [];
   /** Visual-only valley plan; reserved before resources/props scatter. */
   caralValleyPlan: CaralValleyPlan | null = null;
   caralValleyBase: { x: number; z: number } | null = null;

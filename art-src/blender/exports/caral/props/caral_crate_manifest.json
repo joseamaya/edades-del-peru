@@ -1,0 +1,77 @@
+{
+  "asset_id": "caral_crate",
+  "source_scene": "scenes/caral_props_kit.blend",
+  "script": "scripts/blender/build_caral_props_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "assumed",
+  "sources": [
+    "docs/historia/campanas/tupac_amaru.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/independencia.md",
+    "docs/historia/campanas/real_felipe.md"
+  ],
+  "budget": {
+    "LOD0": 420,
+    "LOD1": 180
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 240,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -0.347,
+          -0.272,
+          0.0
+        ],
+        "max": [
+          0.347,
+          0.272,
+          0.509
+        ],
+        "size": [
+          0.695,
+          0.544,
+          0.509
+        ]
+      },
+      "file": "caral_crate_lod0.glb",
+      "bytes": 22032
+    },
+    "LOD1": {
+      "triangles": 168,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -0.347,
+          -0.272,
+          0.0
+        ],
+        "max": [
+          0.347,
+          0.272,
+          0.49
+        ],
+        "size": [
+          0.695,
+          0.544,
+          0.49
+        ]
+      },
+      "file": "caral_crate_lod1.glb",
+      "bytes": 15840
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-11-28T21:30:00.000Z"
+}

@@ -46,9 +46,11 @@ export class StartBaseBuilder {
     // the player's chacras are the only fields (flat overlays read as stickers on the terrain).
     const caralGround = this.game.siteDef?.environs?.valley === 'caral';
     this.game.world.addSettlementOverlay(caralGround ? { ...plan, fields: [] } : plan);
-    // Every documented pre-contact culture with its own household set dresses its base; the rest keep no props.
+    // Every documented culture with its own household or camp set dresses its base; the rest keep no props.
+    // The mission is created after the opening bases spawn, so read `missionDef` (the def is already known).
     const state = this.game.players[player];
-    const profile = dressingProfileFor(state.civ, this.game.mission?.def.id);
+    const profile = dressingProfileFor(state.civ, this.game.missionDef?.id);
+    this.game.dressingProfiles[player] = profile;
     if (profile) this.game.world.addSettlementDressing(plan, player, profile);
   }
 

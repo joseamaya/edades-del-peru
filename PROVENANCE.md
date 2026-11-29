@@ -353,7 +353,8 @@ slot is absent (offline / without assets).
 
 - **Location**: `src/assets/props/caral/caral_<piece>_lod{0,1}.glb`: the `granodiorite` quarry outcrop, the
   seven household pieces of an Áspero base (`hearth`, `drying_rack`, `basket`, `gourd`, `bench`, `windbreak`,
-  `cotton`) and the shared loom (`loom`, a four-post frame abstraction).
+  `cotton`), the shared loom (`loom`, a four-post frame abstraction) and the camp supply pieces (`crate`,
+  `barrel`).
 - **Source**: generated in Blender by `scripts/blender/build_caral_props_kit.py`; kit scene
   `art-src/blender/scenes/caral_props_kit.blend` (Git LFS). Per-piece manifests live in
   `art-src/blender/exports/caral/props/`; the game copies were meshopt-compressed with `yarn art:models`.
@@ -363,7 +364,9 @@ slot is absent (offline / without assets).
   grime. The loom (LOD0 264 / LOD1 144 triangles, three merged materials) is also used by the Andean sets:
   a four-post frame with a dyed panel and warp threads, matching the procedural loom the Tambotoco yard
   draws (`src/rendering/aylluKit.ts`). The frame is a legible abstraction, not a reconstruction of a
-  waist-tensioned backstrap loom. `SettlementDressing` bakes every placement of a base into one mesh per
+  waist-tensioned backstrap loom. The supply crate (LOD0 240 / LOD1 168 triangles, one material) and the barrel
+  (LOD0 208 / LOD1 108, two) reuse the same palette; the hoops are the cane band tinted dark, because the shared
+  materials have no metal. `SettlementDressing` bakes every placement of a base into one mesh per
   material and LOD (no shadow pass: the pieces are 0.2-1.2 m and the buildings already anchor the shadows)
   and swaps LOD1 at 30 units from the camera focus. If a GLB fails, the base keeps its procedural dressing.
 - **Confidence** (the dossier's own scale, `docs/historia/campanas/caral.md`): `hearth` and `cotton` are
@@ -375,11 +378,18 @@ slot is absent (offline / without assets).
   mates' place in the fishing house are listed as such). The outcrop's shape is `inferred`. The loom is
   `inferred`: the textile tradition is documented for Paracas, Wari and the Inca (`tecnologias.md`,
   `atuendos.md` and the dossiers), but the four-post frame is an abstraction of a backstrap/ground loom,
-  not a survey of one. Every piece ships `reviewed: false` until a human review records `reviewer` and
+  not a survey of one. The crate and the barrel are `assumed`: `tupac_amaru.md` documents the 1780 provisioning
+  and `lima.md`, `independencia.md` and `real_felipe.md` document camps, but no source describes a campaign crate
+  or a coopered barrel, so both are plausible reconstructions of those stores. Every piece ships `reviewed: false`
+  until a human review records `reviewer` and
   `reviewedAt`; a rebuild exports it unreviewed again.
 - **SHA-256** (game copies): `caral_loom_lod0.glb`
   `6fa3b121798469c7810970c1ed36f43434ef89e82324190bf15f70476a8b91cc` (13.7 KB);
-  `caral_loom_lod1.glb` `d77ea090996ff4bdb959f70eafeff2650f5425640f1420756765d80433784a3d` (10.5 KB).
+  `caral_loom_lod1.glb` `d77ea090996ff4bdb959f70eafeff2650f5425640f1420756765d80433784a3d` (10.5 KB);
+  `caral_crate_lod0.glb` `951648a894ea415fbf0a7013e5474a8131791f53208a4b9d798ea8c53ef24390` (8.3 KB);
+  `caral_crate_lod1.glb` `91bb72474eb443951044d9905d92648188ed17cafcb0ef1da8dd90d128965d83` (6.7 KB);
+  `caral_barrel_lod0.glb` `5458f080d0b1d8ef48905470afe8bb3560a498ec154335b0d6be346da01f833d` (9.3 KB);
+  `caral_barrel_lod1.glb` `5490475e20308b18ab9a7dd1c12fb1197b1019559d6f1447cb99d97dd036fad2` (7.2 KB).
 
 ### Caral intro and act-card images (in-engine recreations)
 
