@@ -273,9 +273,16 @@ pieces replace the primitive enseres of an Áspero base (issue 393):
 | `caral_cotton`       | LOD1 | 0.788 × 0.339 × 0.499      | 72   | 3          | 8,940  | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
 | `caral_loom`         | LOD0 | 0.96 × 1.16 × 0.69         | 264  | 3          | 13,304 | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
 | `caral_loom`         | LOD1 | 0.96 × 1.16 × 0.69         | 144  | 3          | 10,452 | `MAT-Arch_CaneMat`, `MAT-Arch_PlasterWhite`, `MAT-Arch_Wood` |
+| `caral_crate`        | LOD0 | 0.695 × 0.509 × 0.544      | 240  | 1          | 8,520  | `MAT-Arch_Wood`                                              |
+| `caral_crate`        | LOD1 | 0.695 × 0.49 × 0.544       | 168  | 1          | 6,892  | `MAT-Arch_Wood`                                              |
+| `caral_barrel`       | LOD0 | 0.47 × 0.721 × 0.47        | 208  | 2          | 9,536  | `MAT-Arch_CaneMat`, `MAT-Arch_Wood`                          |
+| `caral_barrel`       | LOD1 | 0.47 × 0.721 × 0.47        | 108  | 2          | 7,332  | `MAT-Arch_CaneMat`, `MAT-Arch_Wood`                          |
 
 The `caral_loom` piece is shared with the Paracas, Wari and Inca household sets; its four-post frame is a
 legible abstraction of a backstrap/ground loom, not a reconstruction (see `docs/design/visual-language.md`).
+The `caral_crate` and `caral_barrel` pieces dress the post-1532 camps (colonial, republican and the two Andean
+field camps); the campaign dossiers document the provisioning, not the crate or the coopered barrel, which are
+assumed forms (the hoops reuse the cane band tinted dark because the palette has no metal).
 
 - Pivot: footprint centre at ground level; the outcrop chunks extend below zero so the instancer can sink them.
 - The household pieces reuse the shared architecture materials with finer UV tiles (0.7-1.5 m) and a
@@ -285,7 +292,8 @@ legible abstraction of a backstrap/ground loom, not a reconstruction (see `docs/
 - Runtime: `PropKitInstances` draws every stone node of m1 as one instanced mesh, tilted to the terrain
   normal; `SettlementDressing` bakes each base into one mesh per material and LOD and skips the shadow
   pass for the sub-metre props. `src/rendering/propsKit.ts` loads and prepares both sets.
-- Evidence: `yarn capture:loom --out=docs/media/dressing-loom` for the loom, and
+- Evidence: `yarn capture:loom --out=docs/media/dressing-loom` for the loom,
+  `yarn capture:colonial --out=docs/media/dressing-colonial` for the camps, and
   `node scripts/shots_evidence.mjs --scene=caral-household --out=review/evidence/caral-household`
   captures a close-up of the drying rack, the RTS view and a wide base view; stitch `close.png` and
   `rts.png` side by side and encode the 3200 × 900 WebP (`docs/media/caral-household-props.webp`). The

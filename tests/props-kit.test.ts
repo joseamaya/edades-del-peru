@@ -87,6 +87,20 @@ const PIECES: Piece[] = [
     materials: ['MAT-Arch_CaneMat', 'MAT-Arch_PlasterWhite', 'MAT-Arch_Wood'],
     maxSize: 1.4,
   },
+  {
+    id: 'crate',
+    budget: [420, 180],
+    confidence: 'assumed',
+    materials: ['MAT-Arch_Wood'],
+    maxSize: 0.75,
+  },
+  {
+    id: 'barrel',
+    budget: [340, 150],
+    confidence: 'assumed',
+    materials: ['MAT-Arch_CaneMat', 'MAT-Arch_Wood'],
+    maxSize: 0.75,
+  },
 ];
 
 function manifestOf(id: string): Manifest {

@@ -17,6 +17,10 @@ import cottonLod0 from '../assets/props/caral/caral_cotton_lod0.glb?url';
 import cottonLod1 from '../assets/props/caral/caral_cotton_lod1.glb?url';
 import loomLod0 from '../assets/props/caral/caral_loom_lod0.glb?url';
 import loomLod1 from '../assets/props/caral/caral_loom_lod1.glb?url';
+import crateLod0 from '../assets/props/caral/caral_crate_lod0.glb?url';
+import crateLod1 from '../assets/props/caral/caral_crate_lod1.glb?url';
+import barrelLod0 from '../assets/props/caral/caral_barrel_lod0.glb?url';
+import barrelLod1 from '../assets/props/caral/caral_barrel_lod1.glb?url';
 import { applyArchSurface, archPartsFromScene } from './architectureKit';
 import { loadStaticGltf } from './StaticModel';
 import type { QuarryStyle } from '../model/defs/profiles';
@@ -28,7 +32,7 @@ export type PropsKitId = QuarryStyle | DressingPropId;
 /** Household pieces of the Caral prop kit; every id is a `DressingKind` the planner may place. */
 export type DressingPropId = Extract<
   DressingKind,
-  'hearth' | 'drying_rack' | 'basket' | 'gourd' | 'bench' | 'windbreak' | 'cotton' | 'loom'
+  'hearth' | 'drying_rack' | 'basket' | 'gourd' | 'bench' | 'windbreak' | 'cotton' | 'loom' | 'crate' | 'barrel'
 >;
 
 const URLS: Record<PropsKitId, { lod0: string; lod1: string }> = {
@@ -41,6 +45,8 @@ const URLS: Record<PropsKitId, { lod0: string; lod1: string }> = {
   windbreak: { lod0: windbreakLod0, lod1: windbreakLod1 },
   cotton: { lod0: cottonLod0, lod1: cottonLod1 },
   loom: { lod0: loomLod0, lod1: loomLod1 },
+  crate: { lod0: crateLod0, lod1: crateLod1 },
+  barrel: { lod0: barrelLod0, lod1: barrelLod1 },
 };
 
 const DRESSING_PROP_IDS: DressingPropId[] = [
@@ -52,6 +58,8 @@ const DRESSING_PROP_IDS: DressingPropId[] = [
   'windbreak',
   'cotton',
   'loom',
+  'crate',
+  'barrel',
 ];
 
 export interface PropsKitPart {

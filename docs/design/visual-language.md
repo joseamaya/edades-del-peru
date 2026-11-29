@@ -399,7 +399,7 @@ other fauna keep the procedural bodies.
 ### Culture household sets
 
 The dressing planner carries a household set per culture (`SettlementDressingProfile`), built from the same
-prop kinds, plus the shared loom. The coast keeps the fish drying rack: **Moche**, **Chimú** (canal
+prop kinds, plus the shared loom and the camp supply crate and barrel. The coast keeps the fish drying rack: **Moche**, **Chimú** (canal
 irrigation, caballitos de totora) and **Paracas** (desert-coast fishing, valley agriculture, textiles) mix racks,
 gourds, baskets and cotton. The highlands drop the rack: **Wari** (state workshops, textiles) and the **Inca**
 (qollqa, textiles) keep cotton; **Chanca** (a central-south highland confederation whose dossier documents
@@ -420,19 +420,40 @@ household weaving (the garment motifs in `atuendos.md` are not a household-loom 
 documented textile tradition but no authored set yet; the loom should join it when that set exists. The sets
 cover Caral, Chavín, Moche, Wari, the Inca (including the Cusco 1536 and Vilcabamba 1572 households), Chimú,
 Chanca, Paracas, Recuay and Tiahuanaco; this adds the loom item P2-4 listed for the shared kit (`m_tambotoco`
-already drew a procedural one). The remaining P2-4 work is the culture bases without a set. Still bare: the
-seven pre-contact cultures without an authored set (Cupisnique, Nazca, Chincha, Collas Lupaca, Huanca, Killke and
-the Ayllus), the colonial and republican bases (m_lima, m8, m_real_felipe, m_tarapaca, m9, m_miraflores, m_brena)
-and 1780's rebellion, which is `INCA` but a colonial camp, so `dressingProfileFor` returns none for
-`m7_tupac_amaru`. Sources:
+already drew a procedural one).
+
+### Post-1532 camps
+
+The same kit dresses the bases of the later campaigns, with two pieces that belong to them: a supply crate
+(`crate`, corner posts, plank sides and a nailed lid) and a coopered barrel (`barrel`, bulging staves, two hoops
+and the lid). The campaign dossiers document the provisioning and the camps (Túpac Amaru's `avituallamiento`,
+the siege camp of Lima 1536, the besieger camp of the Real Felipe, the patriot army camp); no source describes a
+campaign crate or barrel, so both are **assumed** forms, and the barrel's hoops reuse the cane band tinted dark
+because the shared palette has no metal. Three mixes:
+
+- **`colonial`** — the Spanish and royalist bases (`HUESTE_INDIANA`, `REALISTAS`): a supply patio with crates and
+  barrels doubled around the cookfire, warm tint.
+- **`republican`** — the patriot, republican and Chilean bases (`PATRIOTAS`, `REPUBLIC`, `CHILE`): the same supply
+  pieces on a colder palette.
+- **`camp`** — the two Andean armies on the march, `m_lima`'s Inca besiegers and the 1780 rebellion: hearth,
+  baskets, gourds, benches and windbreaks, no loom and no cotton crop claim, because it is a field camp and not a
+  settled Inca household. The mission id selects it, so Cusco 1536 and Vilcabamba 1572 keep the Inca household.
+
+This closes the colonial/republican gap P2-4 left open. Still bare: the seven pre-contact cultures without an
+authored set (Cupisnique, Nazca, Chincha, Collas Lupaca, Huanca, Killke and the Ayllus), all skirmish-only.
+Sources:
 [`moche.md`](../historia/civilizaciones/moche.md), [`wari.md`](../historia/civilizaciones/wari.md),
 [`inca.md`](../historia/civilizaciones/inca.md), [`chimu.md`](../historia/civilizaciones/chimu.md),
 [`chanca.md`](../historia/civilizaciones/chanca.md), [`paracas.md`](../historia/civilizaciones/paracas.md),
 [`recuay.md`](../historia/civilizaciones/recuay.md),
 [`tiahuanaco.md`](../historia/civilizaciones/tiahuanaco.md), [`tecnologias.md`](../historia/tecnologias.md)
-(the Andean loom's historical window) and [`atuendos.md`](../historia/atuendos.md) (Andean textiles). The fish
-rack, the loom frame and every other prop's arrangement come from the audit's remedy for P2-4 (reuse the Caral
-set), not from an excavated household inventory: the mix and the frame are presentation abstractions.
+(the Andean loom's historical window) and [`atuendos.md`](../historia/atuendos.md) (Andean textiles). The camps
+cite [`tupac_amaru.md`](../historia/campanas/tupac_amaru.md),
+[`lima.md`](../historia/campanas/lima.md), [`independencia.md`](../historia/campanas/independencia.md),
+[`real_felipe.md`](../historia/campanas/real_felipe.md) and
+[`guerra_del_pacifico.md`](../historia/campanas/guerra_del_pacifico.md). The fish
+rack, the loom frame, the crate and every other prop's arrangement come from the audit's remedy for P2-4 (reuse
+the Caral set), not from an excavated household inventory: the mix and the frames are presentation abstractions.
 
 Evidence: [`dressing-cultures.webp`](../media/dressing-cultures.webp) (the five bases, labelled, 1920×720) and
 [`dressing-cultures-chimu-before-after.webp`](../media/dressing-cultures-chimu-before-after.webp) (Chimú with
@@ -441,7 +462,12 @@ the props hidden and shown, 1280×360), reproduced with
 The capture frames the player's seat of each culture; the AI bases of m2–m4 use the same
 `dressingProfileFor` profile through `StartBaseBuilder` and are not separately captured. The loom sheet
 [`dressing-loom.webp`](../media/dressing-loom.webp) (Paracas, Wari and Inca close-ups, 1920×540) is reproduced
-with `yarn capture:loom --out=docs/media/dressing-loom`. The earlier Moche pair
+with `yarn capture:loom --out=docs/media/dressing-loom`. The camp sheet
+[`dressing-colonial.webp`](../media/dressing-colonial.webp) (Spanish patio, republican camp and the 1780 camp,
+1920×360) and [`dressing-colonial-before-after.webp`](../media/dressing-colonial-before-after.webp) (the Spanish
+patio with the props hidden and shown) are reproduced with
+`yarn capture:colonial --out=docs/media/dressing-colonial`; the frames use a midday sun so the supply pieces read,
+while the shipped mission keeps its own dusk. The earlier Moche pair
 [`moche-dressing-before.webp`](../media/moche-dressing-before.webp) /
 [`moche-dressing-after.webp`](../media/moche-dressing-after.webp) stays as the pilot capture.
 

@@ -24,13 +24,27 @@ export type DressingKind =
   | 'bench'
   | 'windbreak'
   | 'loom'
+  | 'crate'
+  | 'barrel'
   | 'stela'
   | 'offering'
   | 'stone_head'
   | 'megalith';
 
 export type SettlementDressingProfile =
-  'caral' | 'chavin' | 'moche' | 'wari' | 'inca' | 'chimu' | 'chanca' | 'paracas' | 'recuay' | 'tiahuanaco';
+  | 'caral'
+  | 'chavin'
+  | 'moche'
+  | 'wari'
+  | 'inca'
+  | 'chimu'
+  | 'chanca'
+  | 'paracas'
+  | 'recuay'
+  | 'tiahuanaco'
+  | 'colonial'
+  | 'republican'
+  | 'camp';
 
 export interface DressingPlacement {
   kind: DressingKind;
@@ -60,6 +74,13 @@ export interface DressingQuery extends TerrainQuery {
  * textiles/weaving (Paracas, Wari, Inca); Caral keeps cotton but no loom (the Andean loom window starts in the
  * Early Horizon), and the other dossiers do not document household weaving. Its frame is the same four-post
  * abstraction the Tambotoco yard draws, not a reconstruction of a waist-tensioned backstrap loom.
+ *
+ * The post-1532 camps reuse the same kit plus the supply crate and barrel (`crate`, `barrel`). `colonial` dresses
+ * the Spanish and royalist bases, `republican` the patriot, republican and Chilean ones, and `camp` the two
+ * Andean field camps the campaign documents (`m_lima`'s besieging Inca army and the 1780 rebellion) so they do
+ * not inherit an Inca household. The campaign dossiers document the provisioning (`avituallamiento`) and the
+ * camps; the coopered barrel and nailed crate are inferred forms.
+ * `docs/historia/campanas/{tupac_amaru,lima,independencia,real_felipe,guerra_del_pacifico}.md`.
  */
 export interface DressingSet {
   /** Props placed, in order. */
@@ -154,19 +175,36 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
     tint: 0xead9ea,
     sequence: ['hearth', 'basket', 'gourd', 'bench', 'basket', 'gourd', 'bench', 'windbreak'],
   },
+  // Spanish and royalist base: a supply patio around the cookfire, crates and barrels doubled because the
+  // provisioning is what the campaign dossiers document.
+  colonial: {
+    tint: 0xf0e2cc,
+    sequence: ['crate', 'barrel', 'hearth', 'basket', 'bench', 'gourd', 'crate', 'barrel', 'bench'],
+  },
+  // Patriot/republican/Chilean camp: the same supply pieces on a colder, poorer palette.
+  republican: {
+    tint: 0xe2e8ec,
+    sequence: ['crate', 'barrel', 'hearth', 'bench', 'basket', 'crate', 'barrel'],
+  },
+  // Andean field camp (m_lima's besiegers, the 1780 rebellion): highland household pieces, no loom or cotton
+  // crop claim, because it is an army on the march, not a settled Inca household.
+  camp: {
+    tint: 0xe8ddc6,
+    sequence: ['hearth', 'basket', 'gourd', 'windbreak', 'bench', 'basket', 'bench'],
+  },
 };
 
-/** The campaigns whose `INCA` side is a colonial-era rebellion, not an Inca household. */
-const COLONIAL_REBEL_MISSIONS = new Set(['m7_tupac_amaru']);
+/** The campaigns whose `INCA` side is an army on the march, not a settled Inca household. */
+const ANDEAN_CAMP_MISSIONS = new Set(['m7_tupac_amaru', 'm_lima']);
 
 /**
- * The household set that dresses a base. Keying on the civ alone would dress the 1780 rebellion — `INCA` in the
- * Viceroyalty — with an Incan household, so that campaign is the exception; Cusco 1536 and Vilcabamba 1572 keep
- * theirs, because those are Inca households still. A mission without a set (m8/m9 patriot armies, or a culture
- * with no authored props) stays bare rather than borrowing one.
+ * The household set that dresses a base. Keying on the civ alone would dress an army on the march — the 1780
+ * rebellion or the Inca besiegers of Lima — with a settled household, so those two campaigns get `camp`; Cusco
+ * 1536 and Vilcabamba 1572 keep the Inca household, because those are households still. The post-1532 civs get
+ * their camp set by side. A culture with no authored props stays bare rather than borrowing one.
  */
 export function dressingProfileFor(civ: CivId, missionId = ''): SettlementDressingProfile | null {
-  if (civ === CivId.INCA && COLONIAL_REBEL_MISSIONS.has(missionId)) return null;
+  if (civ === CivId.INCA && ANDEAN_CAMP_MISSIONS.has(missionId)) return 'camp';
   switch (civ) {
     case CivId.CARAL:
       return 'caral';
@@ -188,6 +226,13 @@ export function dressingProfileFor(civ: CivId, missionId = ''): SettlementDressi
       return 'recuay';
     case CivId.TIAHUANACO:
       return 'tiahuanaco';
+    case CivId.HUESTE_INDIANA:
+    case CivId.REALISTAS:
+      return 'colonial';
+    case CivId.PATRIOTAS:
+    case CivId.REPUBLIC:
+    case CivId.CHILE:
+      return 'republican';
     default:
       return null;
   }
@@ -218,6 +263,8 @@ const PROP_RADIUS: Record<DressingKind, number> = {
   bench: 0.6,
   windbreak: 0.7,
   loom: 0.65,
+  crate: 0.46,
+  barrel: 0.26,
   stela: 0.55,
   offering: 0.7,
   stone_head: 0.5,
