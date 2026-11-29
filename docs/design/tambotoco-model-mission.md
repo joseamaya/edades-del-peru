@@ -263,7 +263,8 @@ dialogue.
   showing the hair, headdress, weave and prop splits) and `docs/media/tambotoco-heroes-far.webp` (strategic
   zoom: rings only, no plates or banners).
 - `yarn capture:tunic` (`scripts/capture_ayar_tunic.mjs`) → `docs/media/tambotoco-heroes-tunic-before-after.webp`
-  (1920×580: the scene at the base commit, the shipped dyed tunic, and a close-up of the weave). Pass the
+  (1920×580 with `--before`, 1280×580 without: the scene at the base commit, the shipped dyed tunic, and a
+  close-up of the weave; the base panel is a different framing, so it compares the look, not the camera). Pass the
   pre-pass capture as `--before`: `git show <base>:docs/media/tambotoco-heroes-close.webp > review/ayar-tunic-before.webp`
   and then `yarn capture:tunic --before=review/ayar-tunic-before.webp --out=docs/media/tambotoco-heroes-tunic-before-after`.
 - `node scripts/capture_ayllu_quality.mjs --tag=before|after [--sizes=1280x720,1600x900,1920x1080]`

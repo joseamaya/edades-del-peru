@@ -84,7 +84,6 @@ describe('Ayar hero cloth', () => {
       expect(s, commander.id).toBeLessThanOrEqual(0.851);
       expect(l, commander.id).toBeLessThanOrEqual(0.361);
       expect(h, commander.id).toBeCloseTo(hslOf(accent).h, 2);
-      expect(Math.abs(l - 0.58), commander.id).toBeGreaterThanOrEqual(0.2);
     }
   });
 

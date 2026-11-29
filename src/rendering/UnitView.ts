@@ -165,7 +165,7 @@ export class UnitView {
     // consolidation's `dynamic` set so a new hero override cannot be merged into the rig.
     for (const name of HERO_HIDDEN_PARTS) tools.show(name, false);
     for (const name of HERO_WEAPON_PARTS) tools.show(name, commander.weapon === 'macana');
-    // Tinting the named garments alone does nothing: the consolidation folds them into `rig:consolidated`.
+    // Some rigs draw the named garments and others the consolidated merge; the helper dresses both.
     const pattern = heroPatternTexture(commander.pattern);
     const dyed = dyeHeroCloth(root, cloth, pattern, {
       onMaterial: (material) => tools.ownedMaterials.push(material),

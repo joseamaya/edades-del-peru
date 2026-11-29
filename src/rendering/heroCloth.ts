@@ -5,11 +5,10 @@ import type { HeroPattern } from '../model/defs/commanders';
 const GARMENT_NAMES = ['attire_tunic_m', 'attire_tunic_f', 'attire_wrap_m', 'attire_skirt_f'] as const;
 
 /**
- * The hero cloth multiplies the commander accent by a cream weave map, so a light accent (gold, orange) landed on
- * the skin's value and the tunic read as a bare torso. Keep the accent's hue, but raise its saturation and drop
- * its lightness into dyed-cloth range: the cream multiply and the dusk key light then leave it clearly below the
- * skin tone. The mantle is the light value and the ties the dark one, so the garment reads as three values.
- * Presentation only: the accent is already a game colour, not a historical dye.
+ * The accent arrives as a light, fully lit game colour (gold, orange) and lands near the skin's value under the
+ * dusk key light, so the tunic read as a bare torso. Keep the accent's hue, but raise its saturation and drop its
+ * lightness into dyed-cloth range. The mantle is the light value and the ties the dark one, so the garment reads
+ * as three values. Presentation only: the accent is already a game colour, not a historical dye.
  */
 export function heroClothTone(accent: THREE.ColorRepresentation): THREE.Color {
   const cloth = new THREE.Color(accent);
