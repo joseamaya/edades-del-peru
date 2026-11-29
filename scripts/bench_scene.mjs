@@ -205,16 +205,16 @@ const BUDGETS = {
   m7_tupac_amaru_late: { sceneTriangles: 860_000, sceneDrawCalls: 1_140, kitTriangles: 30_000, kitDrawCalls: 14 },
   // Arica opening on the 256 m terrace: the fort, the cuartel and the garrison. Measured ~535k / 600;
   // first-pass cap with ~6 % headroom (the call count is over art-direction §7's 200 target, as Lima and the
-  // Junta). A republican camp uses three materials; the frame measures 10,172 / 5, and the 6-call cap covers
-  // both camps if it catches the Chilean seat too.
+  // Junta). Only the republican seat has a base here (the Chilean side is a scripted force), so the camp adds
+  // at most three material draws; the frame measures 10,172 / 5 and the 6-call cap leaves one.
   m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 20_000, kitDrawCalls: 6 },
-  // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camps measure
-  // 8,640 / 2 late (one camp in the fall view); the 6-call cap matches the opening for both seats.
+  // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camp measures
+  // 8,640 / 2 late (one material culled in the fall view); the 4-call cap leaves two.
   m9_guerra_pacifico_late: {
     sceneTriangles: 860_000,
     sceneDrawCalls: 1_160,
     kitTriangles: 20_000,
-    kitDrawCalls: 6,
+    kitDrawCalls: 4,
   },
 };
 const KIT_NAMES = /^(trees_kit_|props_kit_|fauna_(deer|riparian_bird)_(body|leg|wingL|wingR)$)/;

@@ -285,9 +285,9 @@ camp, whose `avituallamiento` is documented); no source describes the crate or t
 assumed forms (the hoops reuse the cane band tinted dark because the palette has no metal).
 
 - Pivot: footprint centre at ground level; the outcrop chunks extend below zero so the instancer can sink them.
-- The household pieces reuse the shared architecture materials with finer UV tiles (0.7-1.5 m) and a
-  wider wood tile on the crate (2.4 m, so its broad boards do not read as wicker), and a
-  per-piece `COLOR_0` tone, so the set adds no texture and only four materials per base.
+- The household pieces reuse the shared architecture materials with finer UV tiles (0.7-1.5 m), a wider wood
+  tile on the crate (2.4 m, so its broad boards do not read as wicker) and a per-piece `COLOR_0` tone, so the
+  set adds no texture and only four materials per base.
 - Manifests: `art-src/blender/exports/caral/props/`; the game copies are meshopt-compressed with
   `yarn art:models` (the optimizer keeps the world-scale UVs for `props/`).
 - Runtime: `PropKitInstances` draws every stone node of m1 as one instanced mesh, tilted to the terrain
