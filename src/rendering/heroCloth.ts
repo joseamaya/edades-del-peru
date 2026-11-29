@@ -57,8 +57,6 @@ export function heroPatternTexture(pattern: HeroPattern | undefined): THREE.Data
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  // The garments sample the body atlas; the weave tile repeats like the source cotton map did, so a small
-  // atlas patch still shows several checks instead of one flat colour.
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -81,12 +79,22 @@ export interface HeroClothDye {
 function weaveUvs(geometry: THREE.BufferGeometry): THREE.BufferAttribute {
   const position = geometry.getAttribute('position');
   const uv = new Float32Array(position.count * 2);
+  // The merged rigs keep the source bind space, which sits metres below the unit, so the vertical tiles are
+  // normalised by the geometry's own span; an absolute Y would tile them ~3x denser and mip the weave away.
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  const span = Math.max(1e-3, maxY - minY);
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i);
     const z = position.getZ(i);
     const y = position.getY(i);
     uv[i * 2] = (Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 3;
-    uv[i * 2 + 1] = (y + 1) * 2.5;
+    uv[i * 2 + 1] = ((y - minY) / span) * 3;
   }
   return new THREE.BufferAttribute(uv, 2);
 }
