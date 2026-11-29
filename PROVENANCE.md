@@ -652,10 +652,14 @@ slot is absent (offline / without assets).
 ### Tambotoco Ayar identity captures (in-engine evidence)
 
 - **Location**: `docs/media/tambotoco-cast.webp` (briefing medallions), `docs/media/tambotoco-heroes-close.webp`
-  (four siblings) and `docs/media/tambotoco-heroes-far.webp` (strategic zoom), 960x540 WebP q58.
-- **Source**: captured from the game itself by `scripts/capture_ayar_identity.mjs`. The cast capture is the briefing screen with the eight SVG medallions; the close group repositions
-  four authored units under the debug harness and renders without the HUD; the far view is the RTS
-  camera at its map maximum.
+  (four siblings), `docs/media/tambotoco-heroes-all.webp` (the eight in two rows) and
+  `docs/media/tambotoco-heroes-far.webp` (strategic zoom), 960x540 WebP q58; plus
+  `docs/media/tambotoco-heroes-tunic-before-after.webp` (1920x580, the tunic pass).
+- **Source**: captured from the game itself by `scripts/capture_ayar_identity.mjs`. The cast capture is the
+  briefing screen with the eight SVG medallions; the close group repositions four authored units under the debug
+  harness and renders without the HUD; the far view is the RTS camera at its map maximum. The tunic sheet is
+  `yarn capture:tunic` (`scripts/capture_ayar_tunic.mjs`): the base-commit close capture, the shipped dyed tunic
+  and a weave close-up, composed from the same page (`--before` takes the pre-pass image).
 - **Content**: in-engine recreations of the game's own scene. The medallions and the accent colours are
   stylized presentation, not likenesses or attested garments; the bodies use the shared ayllu rig.
 - **Review**: no human art-review gate applies to in-engine captures; no new model, texture or manifest

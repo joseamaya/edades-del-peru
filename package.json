@@ -63,6 +63,7 @@
     "capture:dressing": "node scripts/capture_dressing_cultures.mjs",
     "capture:loom": "node scripts/capture_dressing_loom.mjs",
     "capture:colonial": "node scripts/capture_colonial_dressing.mjs",
+    "capture:tunic": "node scripts/capture_ayar_tunic.mjs",
     "capture:miraflores": "node scripts/capture_miraflores_redoubts.mjs",
     "capture:sites": "node scripts/capture_site_review.mjs",
     "shot": "node scripts/screenshot.mjs",
