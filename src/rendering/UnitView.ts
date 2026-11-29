@@ -1,12 +1,6 @@
 import * as THREE from 'three';
 import { EntityView } from '../entities/EntityView';
-import {
-  commanderAccent,
-  commanderById,
-  hasFieldMarker,
-  type CommanderDef,
-  type HeroPattern,
-} from '../model/defs/commanders';
+import { commanderAccent, commanderById, hasFieldMarker, type CommanderDef } from '../model/defs/commanders';
 import { acquireRig } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
@@ -29,7 +23,7 @@ import {
 } from './rigAttire';
 import { limitShadowCasters } from './shadowCasters';
 import { andeanSlingPieces } from './workerAttire';
-import { heroClothTone } from './heroCloth';
+import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { clamp } from '../util/math';
 import type { Resources } from '../core/types';
 
@@ -152,10 +146,7 @@ export class UnitView {
     if (!root) return;
     const female = this.unit.gender === 'female';
     const accent = new THREE.Color(commanderAccent(commander));
-    // Keep most of the accent on the cloth: a cream lift made the eight siblings look bare, because the weave
-    // map multiplies the accent towards the skin's value. The tunic is dyed cloth, the mantle is its light
-    // value and the belt/ties are its dark value.
-    const cloth = heroClothTone(commanderAccent(commander));
+    const cloth = heroClothTone(accent);
     const dark = cloth.clone().multiplyScalar(0.52);
     const cream = new THREE.Color('#d8c39c');
     const light = cloth.clone().lerp(cream, 0.62);
@@ -174,25 +165,13 @@ export class UnitView {
     // consolidation's `dynamic` set so a new hero override cannot be merged into the rig.
     for (const name of HERO_HIDDEN_PARTS) tools.show(name, false);
     for (const name of HERO_WEAPON_PARTS) tools.show(name, commander.weapon === 'macana');
-    // The consolidation merges the hero's tunic and lower garment into one mesh per unit, so the accent and the
-    // weave live on that merged material: the cloth merge is the one that samples a map (the body merge has none).
-    // Tinting the named `attire_tunic_*` meshes alone does nothing, because they end up inside that merge.
+    // Tinting the named garments alone does nothing: the consolidation folds them into `rig:consolidated`.
     const pattern = heroPatternTexture(commander.pattern);
-    let tintedCloth = 0;
-    root.traverse((object) => {
-      const mesh = object as THREE.SkinnedMesh;
-      if (!mesh.isSkinnedMesh || mesh.name !== 'rig:consolidated') return;
-      const source = mesh.material as THREE.MeshStandardMaterial;
-      if (!source?.map) return;
-      const material = source.clone();
-      material.color.copy(cloth);
-      if (pattern) material.map = pattern;
-      material.needsUpdate = true;
-      mesh.material = material;
-      tools.ownedMaterials.push(material);
-      tintedCloth++;
+    const dyed = dyeHeroCloth(root, cloth, pattern, {
+      onMaterial: (material) => tools.ownedMaterials.push(material),
+      onGeometry: (geometry) => tools.track(geometry),
     });
-    if (!tintedCloth) console.warn('[hero] no consolidated cloth mesh; the accent cannot tint the garments');
+    if (!dyed) console.warn(`[hero] ${commander.id}: no consolidated garment mesh to dye`);
     // The body under the tunic was painted with the palette tint when the rig was dressed; follow the hero
     // accent so a bulge through the longer uncu still reads as cloth, not as the soldier's tunic.
     this.rig?.setClothColors(cloth.getHex());
@@ -472,50 +451,4 @@ export class UnitView {
     this.heroAttire?.dispose();
     this.heroAttire = null;
   }
-}
-
-/**
- * A small grayscale weave for the hero cloth. The material colour is the commander accent, so the
- * pattern only changes value; it is an abstraction of Andean textile geometry, not a specific garment.
- */
-const HERO_PATTERNS = new Map<HeroPattern, THREE.DataTexture>();
-
-function heroPatternTexture(pattern: HeroPattern | undefined): THREE.DataTexture | null {
-  if (!pattern || pattern === 'plain') return null;
-  const cached = HERO_PATTERNS.get(pattern);
-  if (cached) return cached;
-  const size = 32;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const value =
-        pattern === 'stripes'
-          ? x % 8 < 4
-            ? 0.45
-            : 0.98
-          : pattern === 'checks'
-            ? ((x >> 2) + (y >> 2)) % 2 === 0
-              ? 0.5
-              : 0.98
-            : (x + y) % 8 < 2
-              ? 0.4
-              : (x + y) % 8 < 4
-                ? 0.72
-                : 0.98;
-      const i = (y * size + x) * 4;
-      data[i] = Math.round(value * 255);
-      data[i + 1] = Math.round(value * 255);
-      data[i + 2] = Math.round(value * 255);
-      data[i + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.needsUpdate = true;
-  HERO_PATTERNS.set(pattern, texture);
-  return texture;
 }

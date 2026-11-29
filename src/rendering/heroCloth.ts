@@ -1,16 +1,132 @@
 import * as THREE from 'three';
+import type { HeroPattern } from '../model/defs/commanders';
+
+/** The shared garment meshes the consolidation folds into `rig:consolidated`. */
+const GARMENT_NAMES = ['attire_tunic_m', 'attire_tunic_f', 'attire_wrap_m', 'attire_skirt_f'] as const;
 
 /**
  * The hero cloth multiplies the commander accent by a cream weave map, so a light accent (gold, orange) landed on
  * the skin's value and the tunic read as a bare torso. Keep the accent's hue, but raise its saturation and drop
  * its lightness into dyed-cloth range: the cream multiply and the dusk key light then leave it clearly below the
- * skin tone. The mantle is the light value and the belt the dark one, so the garment reads as three values.
+ * skin tone. The mantle is the light value and the ties the dark one, so the garment reads as three values.
  * Presentation only: the accent is already a game colour, not a historical dye.
  */
-export function heroClothTone(accent: string | number): THREE.Color {
+export function heroClothTone(accent: THREE.ColorRepresentation): THREE.Color {
   const cloth = new THREE.Color(accent);
   const hsl = { h: 0, s: 0, l: 0 };
   cloth.getHSL(hsl);
-  cloth.setHSL(hsl.h, Math.min(1, Math.max(0.6, hsl.s * 1.35)), Math.min(0.36, hsl.l * 0.7));
+  // A near-neutral accent has no hue worth boosting; leave its chroma alone.
+  const saturation = hsl.s > 0.15 ? Math.min(0.85, Math.max(0.6, hsl.s * 1.3)) : hsl.s;
+  cloth.setHSL(hsl.h, saturation, Math.min(0.36, hsl.l * 0.7));
   return cloth;
+}
+
+/**
+ * A small grayscale weave for the hero cloth. The material colour is the dyed accent, so the pattern only
+ * changes value; it is an abstraction of Andean textile geometry, not a specific garment.
+ */
+const HERO_PATTERNS = new Map<HeroPattern, THREE.DataTexture>();
+
+export function heroPatternTexture(pattern: HeroPattern | undefined): THREE.DataTexture | null {
+  if (!pattern || pattern === 'plain') return null;
+  const cached = HERO_PATTERNS.get(pattern);
+  if (cached) return cached;
+  const size = 32;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const value =
+        pattern === 'stripes'
+          ? x % 8 < 4
+            ? 0.45
+            : 0.98
+          : pattern === 'checks'
+            ? ((x >> 2) + (y >> 2)) % 2 === 0
+              ? 0.5
+              : 0.98
+            : (x + y) % 8 < 2
+              ? 0.4
+              : (x + y) % 8 < 4
+                ? 0.72
+                : 0.98;
+      const i = (y * size + x) * 4;
+      data[i] = Math.round(value * 255);
+      data[i + 1] = Math.round(value * 255);
+      data[i + 2] = Math.round(value * 255);
+      data[i + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  // The garments sample the body atlas; the weave tile repeats like the source cotton map did, so a small
+  // atlas patch still shows several checks instead of one flat colour.
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  HERO_PATTERNS.set(pattern, texture);
+  return texture;
+}
+
+export interface HeroClothDye {
+  onMaterial: (material: THREE.Material) => void;
+  onGeometry?: (geometry: THREE.BufferGeometry) => void;
+}
+
+/**
+ * The garments sample a small patch of the body atlas, so a tiled weave collapses to one colour on the tunic.
+ * Re-project their UVs around the body (cylindrical for the tunic and skirt), which lets the pattern tile the
+ * cloth instead of the atlas patch. Deterministic and local to the hero's cloned geometry.
+ */
+function weaveUvs(geometry: THREE.BufferGeometry): THREE.BufferAttribute {
+  const position = geometry.getAttribute('position');
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const y = position.getY(i);
+    uv[i * 2] = (Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 3;
+    uv[i * 2 + 1] = (y + 1) * 2.5;
+  }
+  return new THREE.BufferAttribute(uv, 2);
+}
+
+/**
+ * The hero's tunic and lower garment are the named garment meshes, and they share one cloth material; the
+ * consolidation's merged copy is not what the hero draws. Tint that shared material once per unit and paint the
+ * weave into the garment vertex colours (the atlas UVs collapse a tiled map on the tunic). Returns how many
+ * garment meshes were dressed, so a missing asset is visible instead of silent.
+ */
+export function dyeHeroCloth(
+  root: THREE.Object3D,
+  tone: THREE.Color,
+  pattern: THREE.Texture | null,
+  { onMaterial, onGeometry }: HeroClothDye,
+): number {
+  const materials = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  let dyed = 0;
+  for (const name of GARMENT_NAMES) {
+    const mesh = root.getObjectByName(name) as THREE.Mesh | null;
+    if (!mesh?.isMesh) continue;
+    const source = mesh.material as THREE.MeshStandardMaterial;
+    let material = materials.get(source);
+    if (!material) {
+      material = source.clone();
+      material.color.copy(tone);
+      if (pattern) material.map = pattern;
+      material.needsUpdate = true;
+      materials.set(source, material);
+      onMaterial(material);
+    }
+    mesh.material = material;
+    if (mesh.visible) {
+      const geometry = mesh.geometry.clone();
+      geometry.setAttribute('uv', weaveUvs(geometry));
+      mesh.geometry = geometry;
+      onGeometry?.(geometry);
+    }
+    dyed++;
+  }
+  return dyed;
 }

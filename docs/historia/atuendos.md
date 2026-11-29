@@ -152,10 +152,10 @@ era). Donde un dato no está atestiguado se indica **«no documentado»**; no se
 
 > **Héroes de campaña.** Los comandantes con nombre usan el mismo rig y las prendas ya documentadas de su
 > cultura; el género declarado de cada uno elige cuerpo, falda o wrap, y el acento de presentación tiñe
-> túnica, falda/wrap y cinta sin postular una prenda nueva. La túnica usa un tono teñido (más saturado y
-> oscuro que la piel) y una trama de contraste, para que se lea como tela y no como torso desnudo; el manto
-> es el valor claro y la faja el oscuro. El manto de héroe reutiliza la manta simple de la abstracción
-> general. No es un atuendo histórico específico ni un retrato.
+> túnica, falda/wrap y cinta sin postular una prenda nueva. La túnica usa un tono teñido (más saturado y de
+> valor distinto al de la piel) y una trama de contraste, para que se lea como tela y no como torso desnudo; el
+> manto es el valor claro y la cinta y los amarres del manto, el oscuro. El manto de héroe reutiliza la manta
+> simple de la abstracción general. No es un atuendo histórico específico ni un retrato.
 
 > **Implementación riggeada (m4–m6).** Wari añade el disco pectoral (pecho/espalda); Chanca, la pintura
 > facial en guerreros; Chimú, orejeras de metal; e Inca, el canesú rojo. Tiahuanaco comparte la
