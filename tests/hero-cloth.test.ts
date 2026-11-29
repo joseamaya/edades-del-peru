@@ -29,6 +29,15 @@ function heroRig(): {
   named.name = 'attire_tunic_m';
   const merged = new THREE.SkinnedMesh(new THREE.BoxGeometry(), material(weave));
   merged.name = 'rig:consolidated';
+  // The real merge bakes the palette tint into vertex colours; the dye must neutralise them.
+  (merged.material as THREE.MeshStandardMaterial).vertexColors = true;
+  merged.geometry.setAttribute(
+    'color',
+    new THREE.Float32BufferAttribute(
+      Array.from({ length: merged.geometry.getAttribute('position').count * 3 }, () => 0.45),
+      3,
+    ),
+  );
   const body = new THREE.SkinnedMesh(new THREE.BoxGeometry(), material(skin));
   body.name = 'rig:consolidated';
   const root = new THREE.Group();
@@ -57,6 +66,7 @@ describe('Ayar hero cloth', () => {
     expect(merged.material).not.toBe(material);
     expect((merged.material as THREE.MeshStandardMaterial).color.getHex()).toBe(tone.getHex());
     expect((merged.material as THREE.MeshStandardMaterial).map).toBe(pattern);
+    expect((merged.material as THREE.MeshStandardMaterial).vertexColors).toBe(false);
     expect((body.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xffffff);
     expect((body.material as THREE.MeshStandardMaterial).map).toBe(skin);
     expect(owned).toHaveLength(2);

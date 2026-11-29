@@ -115,6 +115,9 @@ export function dyeHeroCloth(
     if (!material) {
       material = source.clone();
       material.color.copy(tone);
+      // The consolidated merge bakes the palette tint into vertex colours, which would multiply the accent and
+      // split the tunic from the skirt; the hero cloth is one dyed tone.
+      material.vertexColors = false;
       if (pattern) material.map = pattern;
       material.needsUpdate = true;
       materials.set(source, material);
