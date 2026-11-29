@@ -9,9 +9,10 @@ the arrangement are assumptions (issue 393). The loom follows the textile tradit
 Paracas, Wari and the Inca (`docs/historia/tecnologias.md`); the frame is the same four-post
 abstraction the Tambotoco yard draws procedurally (`src/rendering/aylluKit.ts`), so both read as the
 same object. It is a frame loom shorthand, not a reconstruction of a waist-tensioned backstrap loom.
-The crate and barrel dress the colonial, republican and rebel camps: the campaign dossiers document
-the provisioning (`avituallamiento`) and the besieging camps, while the coopered barrel and the nailed
-crate are inferred forms (no source describes a campaign crate).
+The crate and barrel dress the colonial and republican camps and the 1780 rebel camp: `tupac_amaru.md`
+documents the provisioning (`avituallamiento`), and `lima.md`, `independencia.md` and `real_felipe.md`
+document the camps, while the coopered barrel and the nailed crate are assumed forms (no source describes
+a campaign crate).
 
 Game-safe output: shared architecture materials (``MAT-Arch_Stone``/``_Wood``/``_CaneMat``),
 world-scale box-projected UVs, a COLOR_0 grime tint plus a per-piece tone, Principled BSDF only, no
@@ -125,7 +126,6 @@ CAMP_SOURCES = [
     'docs/historia/campanas/lima.md',
     'docs/historia/campanas/independencia.md',
     'docs/historia/campanas/real_felipe.md',
-    'docs/historia/campanas/guerra_del_pacifico.md',
 ]
 
 
@@ -386,8 +386,8 @@ def loom(mats, lod):
 
 
 def crate(mats, lod):
-    """Supply crate: four corner posts, plank sides and a nailed lid. The campaigns document the
-    provisioning; the crate itself is an inferred form (no source describes a campaign crate)."""
+    """Supply crate: four corner posts, plank sides and a nailed lid. `tupac_amaru.md` documents the
+    provisioning; the crate itself is an assumed form (no source describes a campaign crate)."""
     bm = bmesh.new()
     wood = 0
     w, d, h = 0.66, 0.52, 0.46
@@ -411,8 +411,8 @@ def crate(mats, lod):
 
 
 def barrel(mats, lod):
-    """Bound supply barrel: bulging staves with two hoops and a lid. Water and stores are documented for
-    the campaigns; the coopered form is inferred, and the hoops reuse the cane band tinted dark."""
+    """Bound supply barrel: bulging staves with two hoops and a lid. The provisioning is documented for the
+    1780 campaign; the coopered form is assumed, and the hoops reuse the cane band tinted dark."""
     bm = bmesh.new()
     wood, hoop = 0, 1
     segs = 12 if lod == 0 else 8

@@ -378,10 +378,10 @@ slot is absent (offline / without assets).
   mates' place in the fishing house are listed as such). The outcrop's shape is `inferred`. The loom is
   `inferred`: the textile tradition is documented for Paracas, Wari and the Inca (`tecnologias.md`,
   `atuendos.md` and the dossiers), but the four-post frame is an abstraction of a backstrap/ground loom,
-  not a survey of one. The crate and the barrel are `assumed`: the campaign dossiers document the provisioning
-  and the camps (`tupac_amaru.md`, `lima.md`, `independencia.md`, `real_felipe.md`, `guerra_del_pacifico.md`), but
-  no source describes a campaign crate or a coopered barrel, so both are plausible reconstructions of documented
-  stores. Every piece ships `reviewed: false` until a human review records `reviewer` and
+  not a survey of one. The crate and the barrel are `assumed`: `tupac_amaru.md` documents the 1780 provisioning
+  and `lima.md`, `independencia.md` and `real_felipe.md` document camps, but no source describes a campaign crate
+  or a coopered barrel, so both are plausible reconstructions of those stores. Every piece ships `reviewed: false`
+  until a human review records `reviewer` and
   `reviewedAt`; a rebuild exports it unreviewed again.
 - **SHA-256** (game copies): `caral_loom_lod0.glb`
   `6fa3b121798469c7810970c1ed36f43434ef89e82324190bf15f70476a8b91cc` (13.7 KB);

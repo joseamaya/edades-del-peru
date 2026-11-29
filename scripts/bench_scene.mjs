@@ -141,9 +141,9 @@ const BUDGETS = {
   m6b_guerra_civil: { sceneTriangles: 745_000, sceneDrawCalls: 465, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
-  // 0/0 placeholder because neither base had dressing; the patriot and royalist camps now draw 1,532 / 3 at
-  // the frame, and the 3k/6 caps keep the same two-call headroom as the other camp rows.
-  m8_independencia: { sceneTriangles: 625_000, sceneDrawCalls: 660, kitTriangles: 3_000, kitDrawCalls: 6 },
+  // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
+  // a royalist seat adds the plaster of the gourd (four), so the 8-call cap covers both camps in one frame.
+  m8_independencia: { sceneTriangles: 625_000, sceneDrawCalls: 660, kitTriangles: 3_000, kitDrawCalls: 8 },
   // Cusco 1536 opening: its own basin/Sacsayhuamán field, the city, the camp and the highland kit.
   // Measured 760,532 / 604 with 87,542 / 12 kit at ratification. The current structural pass reads
   // 640,346 / 389 with 71,454 / 16 kit after the Inca household dressing (#679). The scene cap is not
@@ -162,7 +162,7 @@ const BUDGETS = {
   // camp dressing measures 81,572 / 21; the 23-call cap leaves two.
   m_lima_1821: { sceneTriangles: 950_000, sceneDrawCalls: 780, kitTriangles: 190_000, kitDrawCalls: 23 },
   // Miraflores 1881: the city and the defence line over the same oasis plain. Measured 727k-819k / 546
-  // with 88k-178k / 18 kit.
+  // with 64k-178k / 13-18 kit (the grove LOD mix varies; the camp dressing adds the republican sets).
   m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 20 },
   // Callao 1824 on the bay field: the Real Felipe and the royalist garrison. Measured 725,170-728,950 / 679-683
   // with 37,680-39,972 / 18. The patriot and royalist camps measure 32,916 / 21; the 23-call cap leaves two.
@@ -176,8 +176,8 @@ const BUDGETS = {
   m_vilcabamba: { sceneTriangles: 700_000, sceneDrawCalls: 540, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Túpac Amaru opening on the 256 m valley: the camp, the chapel, the starting column and the highland
   // kit. Measured 521,318/491 before the late-era site/kit rebuild (621e3fae) and 573,562-575,966/455-458
-  // after it (18,644/12 kit before the dressing). The current pass measures 17,376-18,096 / 16 kit with
-  // the Inca household dressing (#679); the 18-call cap leaves two calls. 595k gives 3.3% headroom and
+  // after it (18,644/12 kit before the dressing). The current pass measures 15,106-17,760 / 12-16 kit with
+  // the rebel camp dressing; the 18-call cap leaves two calls. 595k gives 3.3% headroom and
   // stays under §7's 600k target; the call count is over §7's 200 target.
   m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 18 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
@@ -198,23 +198,23 @@ const BUDGETS = {
   // under load the row stays at 724-726, so the 740 draw cap keeps ~2% headroom. The 1,025k triangle cap
   // covers 1,011k. Over 600k. The same Inca household dressing measures 640 / 4 late; 2.5k/6 covers both.
   m6b_guerra_civil_late: { sceneTriangles: 1_025_000, sceneDrawCalls: 740, kitTriangles: 2_500, kitDrawCalls: 6 },
-  // Ayacucho: measured ~867k / 1246; over the 600k/200 targets. The camps draw 1,816 / 4 late; 3k/6 keeps the
-  // same two-call headroom as the opening.
-  m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 6 },
+  // Ayacucho: measured ~867k / 1246; over the 600k/200 targets. The camps draw 1,816 / 4 late; the 8-call cap
+  // matches the opening and covers the royalist seat too.
+  m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
   // The siege/retreat crowd at Cusco: measured 838,094 / 746 with 24,050 / 12 kit; over §7's 600k target.
   m7_tupac_amaru_late: { sceneTriangles: 860_000, sceneDrawCalls: 1_140, kitTriangles: 30_000, kitDrawCalls: 14 },
   // Arica opening on the 256 m terrace: the fort, the cuartel and the garrison. Measured ~535k / 600;
   // first-pass cap with ~6 % headroom (the call count is over art-direction §7's 200 target, as Lima and the
-  // Junta). The republican and Chilean camps measure 10,172 / 5; the 8-call cap leaves room for both bases'
-  // four material draws if the frame catches them.
-  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 20_000, kitDrawCalls: 8 },
+  // Junta). A republican camp uses three materials; the frame measures 10,172 / 5, and the 6-call cap covers
+  // both camps if it catches the Chilean seat too.
+  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 20_000, kitDrawCalls: 6 },
   // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camps measure
-  // 8,640 / 2 late; the 8-call cap matches the opening for the same reason.
+  // 8,640 / 2 late (one camp in the fall view); the 6-call cap matches the opening for both seats.
   m9_guerra_pacifico_late: {
     sceneTriangles: 860_000,
     sceneDrawCalls: 1_160,
     kitTriangles: 20_000,
-    kitDrawCalls: 8,
+    kitDrawCalls: 6,
   },
 };
 const KIT_NAMES = /^(trees_kit_|props_kit_|fauna_(deer|riparian_bird)_(body|leg|wingL|wingR)$)/;

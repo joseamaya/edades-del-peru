@@ -137,14 +137,14 @@ builder. Sources and LODs live in `art-src/blender/mission-decor/` (Git LFS); th
 builder is `scripts/blender/build_mission_decor.py`. Runtime GLBs are in
 `src/assets/sites/{chanca,chimu,colonial,independence,arica}/`.
 
-| Mission          | Model                 | Historical reference                  | Status                                  |
-| ---------------- | --------------------- | ------------------------------------- | --------------------------------------- |
+| Mission          | Model                 | Historical reference                  | Status                                                      |
+| ---------------- | --------------------- | ------------------------------------- | ----------------------------------------------------------- |
 | m5 Yahuar Pampa  | Wari kit              | Chanca pucará / highland fortress     | Blender kit; the bundled `chanca_fortress` GLB stays hidden |
-| m6 Chimú–Inca    | Moche kit             | Chimú adobe compound and audiencia    | Blender kit; the bundled `chimu_compound` GLB stays hidden |
-| m6b Guerra Civil | Cusco kit             | Inca ushnu, plaza and walled precinct | Blender kit; the bundled `cusco_inca` GLB stays hidden |
+| m6 Chimú–Inca    | Moche kit             | Chimú adobe compound and audiencia    | Blender kit; the bundled `chimu_compound` GLB stays hidden  |
+| m6b Guerra Civil | Cusco kit             | Inca ushnu, plaza and walled precinct | Blender kit; the bundled `cusco_inca` GLB stays hidden      |
 | m7 Túpac Amaru   | Colonial kit          | colonial church and plaza             | Blender kit; the bundled `colonial_church` GLB stays hidden |
-| m8 Independencia | `independence_chapel` | campaign chapel and patriot camp      | Independence kit (heightfield + collision) |
-| m9 Arica         | `arica_battery`       | port terrace, battery and warehouse   | authored site (heightfield + collision) |
+| m8 Independencia | `independence_chapel` | campaign chapel and patriot camp      | Independence kit (heightfield + collision)                  |
+| m9 Arica         | `arica_battery`       | port terrace, battery and warehouse   | authored site (heightfield + collision)                     |
 
 Each model has LOD0/LOD1 and is loaded through `src/rendering/decorModels.ts`; the procedural
 landmark remains the fallback if a GLB fails. They are visual-only: collision and pathfinding stay
@@ -280,12 +280,13 @@ pieces replace the primitive enseres of an Áspero base (issue 393):
 
 The `caral_loom` piece is shared with the Paracas, Wari and Inca household sets; its four-post frame is a
 legible abstraction of a backstrap/ground loom, not a reconstruction (see `docs/design/visual-language.md`).
-The `caral_crate` and `caral_barrel` pieces dress the post-1532 camps (colonial, republican and the two Andean
-field camps); the campaign dossiers document the provisioning, not the crate or the coopered barrel, which are
+The `caral_crate` and `caral_barrel` pieces dress the post-1532 camps (colonial, republican and the 1780 rebel
+camp, whose `avituallamiento` is documented); no source describes the crate or the coopered barrel, which are
 assumed forms (the hoops reuse the cane band tinted dark because the palette has no metal).
 
 - Pivot: footprint centre at ground level; the outcrop chunks extend below zero so the instancer can sink them.
 - The household pieces reuse the shared architecture materials with finer UV tiles (0.7-1.5 m) and a
+  wider wood tile on the crate (2.4 m, so its broad boards do not read as wicker), and a
   per-piece `COLOR_0` tone, so the set adds no texture and only four materials per base.
 - Manifests: `art-src/blender/exports/caral/props/`; the game copies are meshopt-compressed with
   `yarn art:models` (the optimizer keeps the world-scale UVs for `props/`).

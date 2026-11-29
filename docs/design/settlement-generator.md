@@ -22,7 +22,7 @@ Pure, deterministic function (no `THREE`, like `generateHeightField`). The
 
 ```ts
 export interface SettlementRequest {
-  shape: SettlementShape;      // riverside | hilltop | dispersed | grid
+  shape: SettlementShape; // riverside | hilltop | dispersed | grid
   seed: number;
   anchor: { x: number; z: number };
   count: number;
@@ -47,7 +47,7 @@ export function planSettlementSite(req: SettlementRequest, q: SettlementQuery): 
 export interface SettlementPlan {
   center: { x: number; z: number };
   dwellings: SettlementSpot[];
-  fields: SettlementField[];            // { x, z, yaw, size } — layout only (visual)
+  fields: SettlementField[]; // { x, z, yaw, size } — layout only (visual)
   roads: { from: { x: number; z: number }; to: { x: number; z: number } }[];
 }
 ```
@@ -83,14 +83,16 @@ All angles/offsets come from a dedicated `RNG(seed * k + c)` stream.
   otherwise keep the explicit `dx/dz` layout so scripted narratives stay exact.
 - **Resources**: a later step seeds `spawnStartResources` near the chosen core.
 - **No save change**: the plan is derived from `seed + profile + civ + period`, so
-  it is regenerated on load; only the *resulting entities* are saved (as today).
+  it is regenerated on load; only the _resulting entities_ are saved (as today).
 - **Visual dressing**: `SettlementOverlay` also draws green young-crop rows
-  (`cropGeometry`) over the planned fields, and Caral/Chavín bases add a deterministic
-  household or ritual layer (`planSettlementDressing` → `SettlementDressing`). Caral
-  uses hearths, racks, baskets, gourds and cotton; Chavín adds stelae, stone heads,
-  spondylus/obsidian offerings and megaliths. Both are visual-only and carry no obstacles or
-  entities; Caral draws its set from the Blender prop kit (one merged mesh per material and LOD,
-  procedural fallback), Chavín still uses one procedural mesh. Placement keeps each prop clear
+  (`cropGeometry`) over the planned fields, and every documented culture adds a deterministic
+  household, ritual or camp layer (`planSettlementDressing` → `SettlementDressing`, profile by
+  civ and mission). Caral uses hearths, racks, baskets, gourds and cotton; Chavín adds stelae,
+  stone heads, spondylus/obsidian offerings and megaliths; the later cultures mix the same
+  household pieces with their documented tint, and the post-1532 camps add the supply crate and
+  barrel. All are visual-only and carry no obstacles or entities; every set draws from the
+  Blender prop kit (one merged mesh per material and LOD, procedural fallback) except Chavín,
+  which still uses one procedural mesh. Placement keeps each prop clear
   of the rendered walls (2.45 m around a dwelling, 4.8 m around the settlement centre's plinth — the
   Caral Plaza Mayor; Chavín's centre is smaller, so the same value is conservative — plus the prop's
   own radius at the drawn scale) and two props at least the sum of their radii plus 0.1 m apart.
@@ -107,13 +109,13 @@ All angles/offsets come from a dedicated `RNG(seed * k + c)` stream.
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
+| Risk                                      | Mitigation                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Bases on bad terrain (stuck, unreachable) | Every placement is validated by `isBuildable` + `canPlace`; fallback to today's ring if the plan is empty |
-| Campaign scripts assume fixed offsets | Campaigns opt in; default stays explicit |
-| Replay/save divergence | Derived data + own RNG; entities remain the save surface |
-| Visual churn | Regenerate the visual baseline; add a settlement scene |
-| Over-engineering | Start with center + roads + dwellings + farms; extras later |
+| Campaign scripts assume fixed offsets     | Campaigns opt in; default stays explicit                                                                  |
+| Replay/save divergence                    | Derived data + own RNG; entities remain the save surface                                                  |
+| Visual churn                              | Regenerate the visual baseline; add a settlement scene                                                    |
+| Over-engineering                          | Start with center + roads + dwellings + farms; extras later                                               |
 
 ## Phased plan
 

@@ -47,6 +47,7 @@ const PROFILES = [
   'tiahuanaco',
   'colonial',
   'republican',
+  'rebel',
   'camp',
 ] as const;
 /** Pinned prop budget per set: a sequence that grows has to say so here. */
@@ -63,6 +64,7 @@ const PROP_BUDGET: Record<(typeof PROFILES)[number], number> = {
   tiahuanaco: 8,
   colonial: 9,
   republican: 7,
+  rebel: 8,
   camp: 7,
 };
 
@@ -137,8 +139,9 @@ describe('settlement dressing', () => {
     // The household kit is limited to the props that exist; Tiahuanaco's dressed stone is architecture.
     expect(kinds.tiahuanaco).not.toContain('megalith');
     expect(kinds.chimu).not.toContain('megalith');
-    // The post-1532 camps carry the supply crate and barrel; the pre-contact households do not.
-    for (const profile of ['colonial', 'republican'] as const) {
+    // The post-1532 camps carry the supply crate and barrel (the 1780 rebellion's provisioning is documented);
+    // the pre-contact households and the Inca field camp do not.
+    for (const profile of ['colonial', 'republican', 'rebel'] as const) {
       expect(kinds[profile], profile).toContain('crate');
       expect(kinds[profile], profile).toContain('barrel');
       expect(kinds[profile], profile).not.toContain('loom');
@@ -150,7 +153,7 @@ describe('settlement dressing', () => {
       expect(kinds[profile], profile).toContain('hearth');
     }
     for (const profile of PROFILES) {
-      if (profile === 'colonial' || profile === 'republican') continue;
+      if (profile === 'colonial' || profile === 'republican' || profile === 'rebel') continue;
       expect(kinds[profile], profile).not.toContain('crate');
       expect(kinds[profile], profile).not.toContain('barrel');
     }
@@ -167,11 +170,25 @@ describe('settlement dressing', () => {
     expect(DRESSING_SETS.caral.tint).toBe(0xffffff);
     expect(DRESSING_SETS.chavin.tint).toBe(0xffffff);
     const tint = (profile: (typeof PROFILES)[number]) => new THREE.Color(DRESSING_SETS[profile].tint);
-    const { caral, chavin, moche, wari, inca, chimu, chanca, paracas, recuay, tiahuanaco, colonial, republican, camp } =
-      Object.fromEntries(PROFILES.map((profile) => [profile, tint(profile)])) as Record<
-        (typeof PROFILES)[number],
-        THREE.Color
-      >;
+    const {
+      caral,
+      chavin,
+      moche,
+      wari,
+      inca,
+      chimu,
+      chanca,
+      paracas,
+      recuay,
+      tiahuanaco,
+      colonial,
+      republican,
+      rebel,
+      camp,
+    } = Object.fromEntries(PROFILES.map((profile) => [profile, tint(profile)])) as Record<
+      (typeof PROFILES)[number],
+      THREE.Color
+    >;
     expect(moche.r - moche.b).toBeGreaterThan(0.1);
     expect(wari.b - wari.r).toBeGreaterThan(0.02);
     expect(inca.r - inca.b).toBeGreaterThan(moche.r - moche.b);
@@ -185,7 +202,9 @@ describe('settlement dressing', () => {
     // The camps: a warm Spanish patio, a cold patriot camp and a dry Andean one.
     expect(colonial.r - colonial.b).toBeGreaterThan(0.05);
     expect(republican.b - republican.r).toBeGreaterThan(0.01);
+    expect(rebel.r - rebel.b).toBeGreaterThan(0.05);
     expect(camp.r - camp.b).toBeGreaterThan(0.05);
+    expect(DRESSING_SETS.rebel.tint).not.toBe(DRESSING_SETS.camp.tint);
     expect(caral.getHex()).toBe(0xffffff);
     expect(chavin.getHex()).toBe(0xffffff);
   });
@@ -329,8 +348,8 @@ describe('dressing profiles', () => {
     // Cusco 1536 and Vilcabamba 1572 are still Inca households.
     expect(dressingProfileFor(CivId.INCA, 'm_cusco_1536')).toBe('inca');
     expect(dressingProfileFor(CivId.INCA, 'm_vilcabamba')).toBe('inca');
-    // Armies on the march get the field camp, not a settled Inca household.
-    expect(dressingProfileFor(CivId.INCA, 'm7_tupac_amaru')).toBe('camp');
+    // The 1780 rebellion is a camp with documented provisioning; Lima's besiegers a field camp.
+    expect(dressingProfileFor(CivId.INCA, 'm7_tupac_amaru')).toBe('rebel');
     expect(dressingProfileFor(CivId.INCA, 'm_lima')).toBe('camp');
     // The post-1532 sides: Spanish/royalist camps and patriot/republican/Chilean camps.
     expect(dressingProfileFor(CivId.HUESTE_INDIANA)).toBe('colonial');

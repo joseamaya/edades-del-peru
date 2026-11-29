@@ -50,6 +50,7 @@ export class StartBaseBuilder {
     // The mission is created after the opening bases spawn, so read `missionDef` (the def is already known).
     const state = this.game.players[player];
     const profile = dressingProfileFor(state.civ, this.game.missionDef?.id);
+    this.game.dressingProfiles[player] = profile;
     if (profile) this.game.world.addSettlementDressing(plan, player, profile);
   }
 
