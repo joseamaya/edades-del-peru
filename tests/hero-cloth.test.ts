@@ -37,7 +37,7 @@ function heroRig(): {
 }
 
 describe('Ayar hero cloth', () => {
-  it('dyes the named garment meshes and leaves the body alone', () => {
+  it('dyes both the named garment meshes and the consolidated merge that draws the other rigs', () => {
     const { root, merged, body, skin } = heroRig();
     const named = root.getObjectByName('attire_tunic_m') as THREE.SkinnedMesh;
     const tone = heroClothTone('#4a9a5a');
@@ -49,17 +49,20 @@ describe('Ayar hero cloth', () => {
         onMaterial: (material) => owned.push(material),
         onGeometry: (geometry) => geometries.push(geometry),
       }),
-    ).toBe(1);
+    ).toBe(2);
     const material = named.material as THREE.MeshStandardMaterial;
     expect(material.color.getHex()).toBe(tone.getHex());
     expect(material.map).toBe(pattern);
     expect(material.vertexColors).toBe(false);
     expect(merged.material).not.toBe(material);
+    expect((merged.material as THREE.MeshStandardMaterial).color.getHex()).toBe(tone.getHex());
+    expect((merged.material as THREE.MeshStandardMaterial).map).toBe(pattern);
     expect((body.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xffffff);
     expect((body.material as THREE.MeshStandardMaterial).map).toBe(skin);
-    expect(owned).toEqual([material]);
+    expect(owned).toHaveLength(2);
+    expect(owned).toContain(material);
     // The atlas UVs collapse a tiled map on the tunic, so the cloth is re-projected around the body.
-    expect(geometries).toHaveLength(1);
+    expect(geometries).toHaveLength(2);
     const uv = named.geometry.getAttribute('uv');
     expect(uv).toBeDefined();
     const original = heroRig().merged.geometry.getAttribute('uv');

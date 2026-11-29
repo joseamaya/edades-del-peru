@@ -59,7 +59,7 @@ try {
     };
   }, HEROES);
 
-  const groupView = (subject) => `(() => {
+  const groupView = () => `(() => {
     const g = window.game;
     const cam = g.camera.camera;
     cam.position.set(${posed.x} + 1.4, ${posed.y} + 2.3, ${posed.z} + 7.2);
@@ -100,12 +100,6 @@ try {
       `<svg width="640" height="46"><rect width="640" height="46" fill="#0d0d0dcc"/>` +
         `<text x="14" y="30" font-family="sans-serif" font-size="20" fill="#f4efe6">${text}</text></svg>`,
     );
-  const footer = Buffer.from(
-    `<svg width="1920" height="40"><rect width="1920" height="40" fill="#141414"/>` +
-      `<text x="20" y="27" font-family="sans-serif" font-size="17" fill="#8f877b">` +
-      `node scripts/capture_ayar_tunic.mjs · m_tambotoco · seed 777 · UI hidden · before: the scene at the ` +
-      `base commit</text></svg>`,
-  );
   const panels = [
     ...(before ? [{ image: before, label: 'BEFORE · the shipped capture at the base commit' }] : []),
     { image: after, label: 'AFTER · dyed tone, visible weave' },
@@ -119,6 +113,12 @@ try {
     ),
   );
   const width = labelled.length * 640;
+  const footer = Buffer.from(
+    `<svg width="${width}" height="40"><rect width="${width}" height="40" fill="#141414"/>` +
+      `<text x="20" y="27" font-family="sans-serif" font-size="17" fill="#8f877b">` +
+      `node scripts/capture_ayar_tunic.mjs · m_tambotoco · seed 777 · UI hidden · before: the scene at the ` +
+      `base commit</text></svg>`,
+  );
   await sharp({ create: { width, height: 580, channels: 3, background: '#141414' } })
     .composite([
       ...labelled.map((image, index) => ({ input: image, left: index * 640, top: 0 })),

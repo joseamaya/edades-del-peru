@@ -93,10 +93,11 @@ function weaveUvs(geometry: THREE.BufferGeometry): THREE.BufferAttribute {
 }
 
 /**
- * The hero's tunic and lower garment are the named garment meshes, and they share one cloth material; the
- * consolidation's merged copy is not what the hero draws. Tint that shared material once per unit and paint the
- * weave into the garment vertex colours (the atlas UVs collapse a tiled map on the tunic). Returns how many
- * garment meshes were dressed, so a missing asset is visible instead of silent.
+ * The hero cloth has two draw paths: some rigs draw the named tunic/skirt meshes, and the consolidation folds
+ * them into a `rig:consolidated` merge for the rest (the merged sources stay on the reference layer). Dye both —
+ * the named garment meshes and every merge whose material samples a garment texture — and re-project the UVs of
+ * whichever geometry is drawn, so the weave tiles the cloth instead of a flat atlas patch. Returns how many
+ * meshes were dressed, so a missing asset is visible instead of silent.
  */
 export function dyeHeroCloth(
   root: THREE.Object3D,
@@ -104,12 +105,13 @@ export function dyeHeroCloth(
   pattern: THREE.Texture | null,
   { onMaterial, onGeometry }: HeroClothDye,
 ): number {
-  const materials = new Map<THREE.Material, THREE.MeshStandardMaterial>();
-  let dyed = 0;
+  const garmentMaps = new Set<string>();
   for (const name of GARMENT_NAMES) {
-    const mesh = root.getObjectByName(name) as THREE.Mesh | null;
-    if (!mesh?.isMesh) continue;
-    const source = mesh.material as THREE.MeshStandardMaterial;
+    const map = (root.getObjectByName(name) as THREE.Mesh | null)?.material as THREE.MeshStandardMaterial | undefined;
+    if (map?.map) garmentMaps.add(map.map.uuid);
+  }
+  const materials = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  const dress = (mesh: THREE.Mesh, source: THREE.MeshStandardMaterial): void => {
     let material = materials.get(source);
     if (!material) {
       material = source.clone();
@@ -120,13 +122,27 @@ export function dyeHeroCloth(
       onMaterial(material);
     }
     mesh.material = material;
-    if (mesh.visible) {
-      const geometry = mesh.geometry.clone();
-      geometry.setAttribute('uv', weaveUvs(geometry));
-      mesh.geometry = geometry;
-      onGeometry?.(geometry);
-    }
+    if (!pattern) return;
+    const geometry = mesh.geometry.clone();
+    geometry.setAttribute('uv', weaveUvs(geometry));
+    mesh.geometry = geometry;
+    onGeometry?.(geometry);
+  };
+  let dyed = 0;
+  for (const name of GARMENT_NAMES) {
+    const mesh = root.getObjectByName(name) as THREE.Mesh | null;
+    const source = mesh?.material as THREE.MeshStandardMaterial | undefined;
+    if (!mesh?.isMesh || !source) continue;
+    dress(mesh, source);
     dyed++;
   }
+  root.traverse((object) => {
+    const mesh = object as THREE.SkinnedMesh;
+    if (!mesh.isSkinnedMesh || mesh.name !== 'rig:consolidated') return;
+    const source = mesh.material as THREE.MeshStandardMaterial;
+    if (!source?.map || !garmentMaps.has(source.map.uuid)) return;
+    dress(mesh, source);
+    dyed++;
+  });
   return dyed;
 }
