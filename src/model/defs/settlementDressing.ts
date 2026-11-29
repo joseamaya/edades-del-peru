@@ -62,8 +62,8 @@ export interface DressingQuery extends TerrainQuery {
 /**
  * The household set of each culture, built from the same prop kinds: what changes is the mix and the tint,
  * not the geometry. The coast (Moche, Chimú, Paracas) keeps the fish drying rack and gourds; the highlands
- * (Wari, Inca, Chanca, Recuay, Tiahuanaco) keep baskets, benches and windbreaks. `cotton` is a crop prop, so it
- * appears only where cotton growing or weaving is documented (Caral, Moche, Chimú, Paracas, Wari, Inca); the
+ * (Wari, Inca, Chanca, Recuay, Tiahuanaco) keep baskets, benches and windbreaks. `cotton` is ginned fibre on a
+ * mat, so it appears only where cotton use or weaving is documented (Caral, Moche, Chimú, Paracas, Wari, Inca); the
  * Chanca dossier
  * documents organisation and war but no household economy, so its set is the audit's reuse remedy in a highland
  * setting, not a claim about Chanca crafts. Tiahuanaco's dressed stone is architecture; the household kit has no
@@ -76,13 +76,13 @@ export interface DressingQuery extends TerrainQuery {
  * Early Horizon), and the other dossiers do not document household weaving. Its frame is the same four-post
  * abstraction the Tambotoco yard draws, not a reconstruction of a waist-tensioned backstrap loom.
  *
- * The post-1532 camps reuse the same kit plus the supply crate and barrel (`crate`, `barrel`). `colonial` dresses
- * the Spanish and royalist bases, `republican` the patriot, republican and Chilean ones, and `rebel` the 1780
- * rebellion, whose `avituallamiento` the dossier documents. `camp` is the Inca army besieging Lima in 1536: the
- * dossier calls it a camp and documents no household, so it gets highland household pieces without the loom or
- * the cotton crop claim. Cusco 1536 and Vilcabamba 1572 keep the Inca household because their dossiers keep the
- * loom and quipu technology. The coopered barrel and the nailed crate are assumed forms; see
- * `docs/historia/campanas/{tupac_amaru,lima,independencia,real_felipe}.md`.
+ * The colonial, republican and rebel sets add the supply crate and barrel (`crate`, `barrel`) to the same kit;
+ * `colonial` dresses the Spanish and royalist bases, `republican` the patriot, republican and Chilean ones, and
+ * `rebel` the 1780 rebellion, whose `avituallamiento` the dossier documents. `camp` is the Inca army besieging
+ * Lima in 1536: the dossier calls it a camp and documents no household, so it gets highland household pieces
+ * without the loom, the cotton fibre or the supply pieces. Cusco 1536 and Vilcabamba 1572 keep the Inca household
+ * because their dossiers keep the loom and quipu technology. The coopered barrel and the nailed crate are assumed
+ * forms; see `docs/historia/campanas/{tupac_amaru,lima,independencia,real_felipe}.md`.
  */
 export interface DressingSet {
   /** Props placed, in order. */
@@ -177,8 +177,8 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
     tint: 0xead9ea,
     sequence: ['hearth', 'basket', 'gourd', 'bench', 'basket', 'gourd', 'bench', 'windbreak'],
   },
-  // Spanish and royalist base: a supply patio around the cookfire, crates and barrels doubled because the
-  // provisioning is what the campaign dossiers document.
+  // Spanish and royalist base: a supply patio around the cookfire, crates and barrels doubled; the stores are an
+  // abstraction, since the dossiers document the camps rather than their contents.
   colonial: {
     tint: 0xf0e2cc,
     sequence: ['crate', 'barrel', 'hearth', 'basket', 'bench', 'gourd', 'crate', 'barrel', 'bench'],
@@ -210,7 +210,8 @@ const REBEL_MISSIONS = new Set(['m7_tupac_amaru']);
 /**
  * The household set that dresses a base. Keying on the civ alone would dress an army on the march with a settled
  * household, so the 1780 rebellion gets `rebel` and the Inca besiegers of Lima get `camp`. Cusco 1536 and
- * Vilcabamba 1572 keep the Inca household: those dossiers keep the loom and quipu technology (`cusco_1536.md`).
+ * Vilcabamba 1572 keep the Inca household: those dossiers keep the loom and quipu technology
+ * (`cusco_1536.md`, `vilcabamba.md`).
  * The post-1532 civs get their camp set by side. A culture with no authored props stays bare rather than
  * borrowing one.
  */

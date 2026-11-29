@@ -85,12 +85,12 @@ All angles/offsets come from a dedicated `RNG(seed * k + c)` stream.
 - **No save change**: the plan is derived from `seed + profile + civ + period`, so
   it is regenerated on load; only the _resulting entities_ are saved (as today).
 - **Visual dressing**: `SettlementOverlay` also draws green young-crop rows
-  (`cropGeometry`) over the planned fields, and every documented culture adds a deterministic
-  household, ritual or camp layer (`planSettlementDressing` → `SettlementDressing`, profile by
-  civ and mission). Caral uses hearths, racks, baskets, gourds and cotton; Chavín adds stelae,
-  stone heads, spondylus/obsidian offerings and megaliths; the later cultures mix the same
-  household pieces with their documented tint, and the post-1532 camps add the supply crate and
-  barrel. All are visual-only and carry no obstacles or entities; every set draws from the
+  (`cropGeometry`) over the planned fields, and every culture with an authored set adds a
+  deterministic household, ritual or camp layer (`planSettlementDressing` → `SettlementDressing`,
+  profile by civ and mission). Caral uses hearths, racks, baskets, gourds and cotton; Chavín adds
+  stelae, stone heads, spondylus/obsidian offerings and megaliths; the later cultures mix the same
+  household pieces with a per-culture tint, and the colonial, republican and 1780 rebel camps add
+  the supply crate and barrel. All are visual-only and carry no obstacles or entities; every set draws from the
   Blender prop kit (one merged mesh per material and LOD, procedural fallback) except Chavín,
   which still uses one procedural mesh. Placement keeps each prop clear
   of the rendered walls (2.45 m around a dwelling, 4.8 m around the settlement centre's plinth — the

@@ -405,7 +405,7 @@ gourds, baskets and cotton. The highlands drop the rack: **Wari** (state worksho
 (qollqa, textiles) keep cotton; **Chanca** (a central-south highland confederation whose dossier documents
 organisation and war, not a household economy), **Recuay** (Callejón de Huaylas camelids and agriculture) and
 **Tiahuanaco** (altiplano waru-waru agriculture and camelids) use baskets, gourds, benches and windbreaks only.
-`cotton` is a crop prop, so it appears only where cotton growing or weaving is documented. Each set multiplies a
+`cotton` is ginned fibre on a mat, so it appears only where cotton use or weaving is documented. Each set multiplies a
 material tint over the shared kit pieces — warm sand on the coast, cool grey-green or blue in the highlands,
 violet-grey on the altiplano, deeper ochre for the Inca — so the same baskets read as different cultures without
 a second prop kit; the tint is presentation-only, not a material claim. Caral and Chavín keep their reviewed
@@ -441,7 +441,7 @@ metal. Four mixes:
   no supply pieces, because the dossier documents a camp on the march and not its stores.
 
 The mission id selects the last two, so Cusco 1536 and Vilcabamba 1572 keep the Inca household: their dossiers
-keep the loom and quipu technology (`cusco_1536.md`). The Inca household's cotton is the fibre of the uncu
+keep the loom and quipu technology (`cusco_1536.md`, `vilcabamba.md`). The Inca household's cotton is the fibre of the uncu
 (`atuendos.md`), not a claim that cotton grew at Cusco; the ginned-cotton prop is a store, like the baskets.
 
 This closes the colonial/republican gap P2-4 left open. Still bare: the seven pre-contact cultures without an
