@@ -1495,19 +1495,26 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const groups = (): { name: string; visible: boolean }[] =>
-      (g.colonialSite.group.children as { visible: boolean; children: { name: string }[] }[])
-        // The reserved cabildo plot is a persistent mesh, not a phase group: it has no children.
-        .filter((group) => group.children.length > 0)
+    const phaseGroups = (): { name: string; visible: boolean }[] =>
+      (g.colonialSite.group.children as { type: string; visible: boolean; children: { name: string }[] }[])
+        .filter((child) => child.type === 'Group')
         .map((group) => ({
           name: group.children[0]?.name ?? '?',
           visible: group.visible,
         }));
+    // The reserved cabildo plot is a persistent mesh, not a phase group: it stays marked while the city rises.
+    const reserved = (): { present: boolean; visible: boolean } => {
+      const mesh = (g.colonialSite.group.children as { name: string; visible: boolean }[]).find(
+        (child) => child.name === 'colonial:reserved',
+      );
+      return { present: mesh !== undefined, visible: mesh?.visible ?? false };
+    };
+    const direct = (): number => g.colonialSite.group.children.length;
     const city = (): { phase: string | null; meshes: number } => ({
       phase: g.colonialCity?.currentPhase ?? null,
       meshes: g.colonialCity?.group.children[0]?.children.length ?? 0,
     });
-    const before = { phase: g.sitePhase, groups: groups(), model: city() };
+    const before = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
     let lifeCalls = 0;
     const life = g.colonialSite.updateLife.bind(g.colonialSite);
     g.colonialSite.updateLife = (...args: unknown[]) => {
@@ -1516,7 +1523,7 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     };
     for (let i = 0; i < 60; i++) g.update(1 / 60, i / 60);
     g.setSitePhase('ciudad');
-    const after = { phase: g.sitePhase, groups: groups(), model: city() };
+    const after = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
     return { before, after, lifeCalls };
   });
   expect(out.before.phase).toBe('traza');
@@ -1531,6 +1538,11 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     { name: 'colonial:traza', visible: false },
     { name: 'colonial:ciudad', visible: true },
   ]);
+  // The reserved cabildo plot stays marked in both phases: one direct mesh beside the two phase groups.
+  expect(out.before.reserved).toEqual({ present: true, visible: true });
+  expect(out.after.reserved).toEqual({ present: true, visible: true });
+  expect(out.before.direct).toBe(3);
+  expect(out.after.direct).toBe(3);
   expect(out.after.model.phase).toBe('ciudad');
   expect(out.after.model.meshes).toBeGreaterThan(0);
   expect(out.lifeCalls).toBeGreaterThan(0);
