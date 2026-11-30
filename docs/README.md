@@ -168,9 +168,9 @@ All twenty released missions have a model-mission document. For the live status 
 ### History and research
 
 [`historia/README.md`](./historia/README.md) is the index of the historical documentation. It contains the
-periodisation, contemporaneity matrix, maps, outfits, architecture, technology, combat, trade, sources, map
-sheets (`fichas_campana.md`), unique units, one dossier per civilization and one per mission, plus the
-research proposals for the later campaigns.
+periodisation, contemporaneity matrix, maps, outfits, architecture, technology, combat, trade, fauna,
+sources, map sheets (`fichas_campana.md`), unique units, one dossier per civilization and one per mission,
+plus the research proposals for the later campaigns.
 
 `development/performance-audit.md`, `release/0.2.0-narrative-audit.md` and
 `release/0.2.0-asset-historical-audit.md` are the three documents that stay in **Spanish** although they are
