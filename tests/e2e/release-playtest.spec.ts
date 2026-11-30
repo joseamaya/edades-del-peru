@@ -11,7 +11,8 @@ import { installHeritageClick, type HeritageClickWindow } from './heritage';
  * `m_lima_1821`, which goes through the same map-click + HUD command a player uses.
  *
  * The missions' protected commanders are handled explicitly: San Martín is parked away from the enemy
- * centre (a stray wave otherwise kills him), while Cáceres stays with the army in the Breña.
+ * centre (a stray wave otherwise kills him), while Cáceres stays with the army in the Breña. In Tarapacá
+ * he stays behind the line until the final retreat, when he is the unit that must reach Arica.
  */
 const MISSIONS = [
   'm_cusco_1536',
@@ -49,6 +50,8 @@ async function playMission(page: Page, missionId: string): Promise<PlaytestResul
     // corner: Cáceres at the village rear in Tarapacá, and at the Breña camp (he is excluded from the
     // assault by `front()`, and the final retreat brings him back into the march).
     const PROTECT_FOLLOWS_ARMY = new Set(['m_tarapaca', 'm_brena']);
+    // The protected commander may be the only unit left when the line is spent; the final retreat is his.
+    const RETREAT_NEEDS_COMMANDER = new Set(['m_tarapaca']);
 
     const point = (p: any) => g.resolveMissionPoint(p);
     const workers = () =>
@@ -145,8 +148,8 @@ async function playMission(page: Page, missionId: string): Promise<PlaytestResul
           // A reach that names a protected commander needs him to move; one without a tag is completed
           // by the line, so the protected commanders stay out of it (Tarapacá, Vilcabamba). The final
           // retreat is the exception: Cáceres is the unit that must reach Arica once the line is spent.
-          const finalRetreat = id === 'm_tarapaca' && o.id === 'a3_retirada';
-          order(o.entityTag || finalRetreat ? all() : front(), o.pos, 'attack_move');
+          const retreatNeedsCommander = RETREAT_NEEDS_COMMANDER.has(id) && o.id === 'a3_retirada';
+          order(o.entityTag || retreatNeedsCommander ? all() : front(), o.pos, 'attack_move');
           run(25);
         } else {
           run(5);
