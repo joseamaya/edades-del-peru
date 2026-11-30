@@ -50,8 +50,6 @@ async function playMission(page: Page, missionId: string): Promise<PlaytestResul
     // corner: Cáceres at the village rear in Tarapacá, and at the Breña camp (he is excluded from the
     // assault by `front()`, and the final retreat brings him back into the march).
     const PROTECT_FOLLOWS_ARMY = new Set(['m_tarapaca', 'm_brena']);
-    // The protected commander may be the only unit left when the line is spent; the final retreat is his.
-    const RETREAT_NEEDS_COMMANDER = new Set(['m_tarapaca']);
 
     const point = (p: any) => g.resolveMissionPoint(p);
     const workers = () =>
@@ -146,10 +144,8 @@ async function playMission(page: Page, missionId: string): Promise<PlaytestResul
           run(25);
         } else if (o.kind === 'reach') {
           // A reach that names a protected commander needs him to move; one without a tag is completed
-          // by the line, so the protected commanders stay out of it (Tarapacá, Vilcabamba). The final
-          // retreat is the exception: Cáceres is the unit that must reach Arica once the line is spent.
-          const retreatNeedsCommander = RETREAT_NEEDS_COMMANDER.has(id) && o.id === 'a3_retirada';
-          order(o.entityTag || retreatNeedsCommander ? all() : front(), o.pos, 'attack_move');
+          // by the line, so the protected commanders stay out of it (Tarapacá, Vilcabamba).
+          order(o.entityTag ? all() : front(), o.pos, 'attack_move');
           run(25);
         } else {
           run(5);

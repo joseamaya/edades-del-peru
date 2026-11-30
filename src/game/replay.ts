@@ -8,9 +8,9 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * parallel; 59: objective-bound relief waves and the puna vegetation; 60: the Junta cabildo and the
  * independence optionals; 61: the republic field commanders and the tightened late sieges; 62: the Arica
  * minefield and the Breña galgas; 63: the Lima cabildo plot and its reserved stakes; 64: the Breña act III
- * trigger id collision).
+ * trigger id collision; 65: Tarapacá's retreat is Cáceres's).
  */
-export const REPLAY_VERSION = 64;
+export const REPLAY_VERSION = 65;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';
