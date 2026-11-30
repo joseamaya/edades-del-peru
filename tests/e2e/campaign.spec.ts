@@ -506,6 +506,12 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
   await start.waitFor({ state: 'visible', timeout: 15_000 });
   await start.click();
   await start.waitFor({ state: 'detached', timeout: 15_000 });
+  // The opening camera flight holds the mission clock; let it finish so the surrender hold counts.
+  await page.waitForFunction(
+    () => !(window as unknown as { game: { isCinematicActive(): boolean } }).game.isCinematicActive(),
+    null,
+    { timeout: 60_000 },
+  );
   const setup = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
@@ -586,12 +592,16 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
   const surrender = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const m = g.mission;
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 4) as any[];
+    // The surrender anchors on the mission focus (Chan Chan), not on the kit's composition anchor.
+    const anchor = m.getObjectiveAnchor('obj_rendicion') as { x: number; z: number };
+    // The whole army marches: the required protect objective is the commander, and four units are not
+    // enough to hold the surrender against the token watch.
+    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead) as any[];
     for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     const dt = 1 / 60;
     let t = 0.1;
-    for (let i = 0; i < Math.ceil(32 / dt) && !m.ended; i++) {
+    // The act card and its camera beat hold the clock; cap well above the 30 s hold.
+    for (let i = 0; i < Math.ceil(60 / dt) && !m.ended; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
       g.update(dt, t);
@@ -600,9 +610,10 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
     return {
       surrender: m.getObjectiveState('obj_rendicion') as string,
       won: m.won as boolean | null,
+      progress: m.getObjectiveProgress('obj_rendicion'),
     };
   });
-  expect(surrender.surrender).toBe('completed');
+  expect(surrender.surrender, JSON.stringify(surrender)).toBe('completed');
   expect(surrender.won).toBe(true);
 });
 
