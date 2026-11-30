@@ -124,7 +124,7 @@ def plate(name, points, z, thickness, mat, group, smooth=False):
     return object_from(name, bm, mat, group, smooth)
 
 
-def feather(name, root, tip, width, mat, group, z=0.1, thickness=0.02):
+def feather(name, root, tip, width, mat, group):
     """A tapered primary: a quad from `root` to `tip`, `width` wide at the root, in the wing plane."""
     a, b = Vector((*root, 0.0)), Vector((*tip, 0.0))
     direction = (b - a).normalized()
@@ -136,7 +136,7 @@ def feather(name, root, tip, width, mat, group, z=0.1, thickness=0.02):
         (b.x - rb.x, b.y - rb.y),
         (a.x - ra.x, a.y - ra.y),
     ]
-    return plate(name, points, z, thickness, mat, group)
+    return plate(name, points, 0.1, 0.02, mat, group)
 
 
 def box(name, centre, size, mat, group):

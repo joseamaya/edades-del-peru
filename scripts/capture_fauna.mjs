@@ -22,7 +22,12 @@ const wanted = cliArg('scene', Object.keys(SCENES).join(','))
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-for (const name of wanted) if (!SCENES[name]) throw new Error(`unknown scene ${name}`);
+const BIRDS = new Set(['condor', 'pelican']);
+for (const name of wanted) {
+  const def = SCENES[name];
+  if (!def) throw new Error(`unknown scene ${name}`);
+  if (def.bird && !BIRDS.has(def.bird)) throw new Error(`unknown bird ${def.bird}`);
+}
 
 const out = reviewDir();
 

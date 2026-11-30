@@ -1242,7 +1242,7 @@ mission region); the **period does not add/remove fauna** — ambient life is a 
 llama is documented from the Andean camelid herding dossiers (`docs/historia/civilizaciones/collas_lupaca.md`,
 `recuay.md`); no new species or spawn rule is added.
 
-`wildlifeModelChoice('llama')`, `('vicuna')` and `('condor')` return the project assets;
+`wildlifeModelChoice('llama')`, `('vicuna')`, `('condor')` and `('pelican')` return the project assets;
 `wildlifeModelAssetIds(region)` derives the preload list from that same mapping and the region weights during
 `boot()` (main resolves the region with the same `resolveMapProfile` arguments as `Game`). `Wildlife.spawn` asks
 for a rig through `acquireRig`; if it is unavailable it builds the procedural animal exactly as before. The

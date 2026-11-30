@@ -1668,7 +1668,7 @@ slot is absent (offline / without assets).
     planner still decides biome/altitude/seed.
   - Runtime uses: the ambient highland flocks (`wildlifeModelChoice('condor')`). The rig circles at the
     template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
-    pass. The pelican and the hunt herd stay procedural.
+    pass. The hunt herd and the deer stay procedural.
   - **Capture**: `yarn capture:fauna --scene=andes-condor` writes `review/fauna-andes-condor.png`; the
     committed evidence is `docs/media/condor-soar.webp`.
 - **Project pelican**: `src/assets/models/pelican.glb`, authored by `scripts/blender/build_pelican.py`.
@@ -1683,7 +1683,7 @@ slot is absent (offline / without assets).
     inferred), not a breed reconstruction. The planner still decides biome/altitude/seed.
   - Runtime uses: the ambient coastal flocks (`wildlifeModelChoice('pelican')`). The rig circles at the
     template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
-    pass. The hunt herd and the deer stay procedural.
+    pass. The hunt herd stays procedural, and the ambient Caral deer keeps its `caral_deer.glb` kit.
   - **Capture**: `yarn capture:fauna --scene=coast-pelican` writes `review/fauna-coast-pelican.png`; the
     committed evidence is `docs/media/pelican-coast.webp`.
 - **Retired stand-in**: `src/assets/models/quaternius_alpaca.glb` (Quaternius _Alpaca_, CC0 1.0) was the llama

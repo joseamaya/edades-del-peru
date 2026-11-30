@@ -79,8 +79,14 @@ describe('rigged fauna assets', () => {
     );
   });
 
-  it('loads the condor with soar and flap clips and articulated wings', async () => {
-    const asset = await loadModelAssetFromData('condor', condorGlb);
+  type FlyingBirdGlb = { id: 'condor' | 'pelican'; glb: () => ArrayBuffer; minHeight: number };
+  const FLYING_BIRDS: FlyingBirdGlb[] = [
+    { id: 'condor', glb: () => condorGlb, minHeight: 8 },
+    { id: 'pelican', glb: () => pelicanGlb, minHeight: 5 },
+  ];
+
+  it.each(FLYING_BIRDS)('loads the $id with soar and flap clips and articulated wings', async ({ id, glb: data }) => {
+    const asset = await loadModelAssetFromData(id, data());
     expect([...asset.clipNames.keys()].sort()).toEqual(['Flap', 'Soar']);
     expect(asset.definition.ground).toBe(false);
     let meshes = 0;
@@ -100,7 +106,7 @@ describe('rigged fauna assets', () => {
     expect(meshes).toBe(1);
     expect(materials.size).toBe(1);
     expect(vertexColors).toBe(true);
-    // The fauna rig budget is 5,000 triangles and 5 draws (`yarn bench:check`); the condor sits at 1,880 / 1.
+    // The fauna rig budget is 5,000 triangles and 5 draws (`yarn bench:check`); the birds sit at ~2k / 1.
     expect(triangles).toBeLessThanOrEqual(5000);
     const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
     expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
@@ -108,23 +114,26 @@ describe('rigged fauna assets', () => {
     );
   });
 
-  it('articulates the condor neck and wings across the soar and flap clips', async () => {
-    await loadModelAssetFromData('condor', condorGlb);
-    const rig = acquireRig('condor')!;
-    rig.play('idle', 0);
-    rig.update(0.5);
-    const neckSoar = rig.root.getObjectByName('Neck2')!.quaternion.clone();
-    const wingSoar = rig.root.getObjectByName('WingL1')!.quaternion.clone();
-    rig.play('flap', 0);
-    rig.update(0.25);
-    expect(rig.root.getObjectByName('Neck2')!.quaternion.equals(neckSoar)).toBe(false);
-    expect(rig.root.getObjectByName('WingL1')!.quaternion.equals(wingSoar)).toBe(false);
-    rig.dispose();
-  });
+  it.each(FLYING_BIRDS)(
+    'articulates the $id neck and wings across the soar and flap clips',
+    async ({ id, glb: data }) => {
+      await loadModelAssetFromData(id, data());
+      const rig = acquireRig(id)!;
+      rig.play('idle', 0);
+      rig.update(0.5);
+      const neckSoar = rig.root.getObjectByName('Neck2')!.quaternion.clone();
+      const wingSoar = rig.root.getObjectByName('WingL1')!.quaternion.clone();
+      rig.play('flap', 0);
+      rig.update(0.25);
+      expect(rig.root.getObjectByName('Neck2')!.quaternion.equals(neckSoar)).toBe(false);
+      expect(rig.root.getObjectByName('WingL1')!.quaternion.equals(wingSoar)).toBe(false);
+      rig.dispose();
+    },
+  );
 
-  it('keeps the procedural condor when its asset is unavailable', () => {
+  it.each(FLYING_BIRDS)('keeps the procedural $id when its asset is unavailable', ({ id }) => {
     const wildlife = new Wildlife(new THREE.Scene());
-    wildlife.spawn([{ id: 'condor', x: 4, z: 6, scale: 1 }], () => 0);
+    wildlife.spawn([{ id, x: 4, z: 6, scale: 1 }], () => 0);
     const before = wildlife.debugSnapshot();
     expect(before).toHaveLength(1);
     expect(before[0].rigged).toBe(false);
@@ -132,74 +141,25 @@ describe('rigged fauna assets', () => {
     wildlife.dispose();
   });
 
-  it('flies the rigged condor above the terrain, alternating soar and flap', async () => {
-    await loadModelAssetFromData('condor', condorGlb);
-    const wildlife = new Wildlife(new THREE.Scene());
-    wildlife.spawn([{ id: 'condor', x: 4, z: 6, scale: 1 }], () => 0);
-    const states = new Set<string>();
-    let highest = -Infinity;
-    for (let i = 0; i < 900; i++) {
-      wildlife.update(1 / 60);
-      const entry = wildlife.debugSnapshot()[0];
-      if (entry.state) states.add(entry.state);
-      highest = Math.max(highest, entry.y);
-    }
-    expect([...states].sort()).toEqual(['flap', 'idle']);
-    expect(highest).toBeGreaterThan(8);
-    wildlife.dispose();
-  });
-
-  it('loads the pelican with soar and flap clips and articulated wings', async () => {
-    const asset = await loadModelAssetFromData('pelican', pelicanGlb);
-    expect([...asset.clipNames.keys()].sort()).toEqual(['Flap', 'Soar']);
-    expect(asset.definition.ground).toBe(false);
-    let meshes = 0;
-    let triangles = 0;
-    const materials = new Set<THREE.Material>();
-    asset.scene.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      meshes++;
-      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of list) materials.add(material);
-      const geometry = mesh.geometry;
-      triangles += (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
-    });
-    expect(meshes).toBe(1);
-    expect(materials.size).toBe(1);
-    expect(triangles).toBeLessThanOrEqual(5000);
-    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
-    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
-      expect.arrayContaining(['Head', 'Neck1', 'Neck2', 'WingL1', 'WingL2', 'WingR1', 'WingR2', 'Tail']),
-    );
-  });
-
-  it('keeps the procedural pelican when its asset is unavailable', () => {
-    const wildlife = new Wildlife(new THREE.Scene());
-    wildlife.spawn([{ id: 'pelican', x: 4, z: 6, scale: 1 }], () => 0);
-    const before = wildlife.debugSnapshot();
-    expect(before).toHaveLength(1);
-    expect(before[0].rigged).toBe(false);
-    wildlife.update(1 / 60);
-    wildlife.dispose();
-  });
-
-  it('flies the rigged pelican over the shore, alternating soar and flap', async () => {
-    await loadModelAssetFromData('pelican', pelicanGlb);
-    const wildlife = new Wildlife(new THREE.Scene());
-    wildlife.spawn([{ id: 'pelican', x: 4, z: 6, scale: 1 }], () => 0);
-    const states = new Set<string>();
-    let highest = -Infinity;
-    for (let i = 0; i < 900; i++) {
-      wildlife.update(1 / 60);
-      const entry = wildlife.debugSnapshot()[0];
-      if (entry.state) states.add(entry.state);
-      highest = Math.max(highest, entry.y);
-    }
-    expect([...states].sort()).toEqual(['flap', 'idle']);
-    expect(highest).toBeGreaterThan(5);
-    wildlife.dispose();
-  });
+  it.each(FLYING_BIRDS)(
+    'flies the rigged $id above the terrain, alternating soar and flap',
+    async ({ id, glb: data, minHeight }) => {
+      await loadModelAssetFromData(id, data());
+      const wildlife = new Wildlife(new THREE.Scene());
+      wildlife.spawn([{ id, x: 4, z: 6, scale: 1 }], () => 0);
+      const states = new Set<string>();
+      let highest = -Infinity;
+      for (let i = 0; i < 900; i++) {
+        wildlife.update(1 / 60);
+        const entry = wildlife.debugSnapshot()[0];
+        if (entry.state) states.add(entry.state);
+        highest = Math.max(highest, entry.y);
+      }
+      expect([...states].sort()).toEqual(['flap', 'idle']);
+      expect(highest).toBeGreaterThan(minHeight);
+      wildlife.dispose();
+    },
+  );
 
   it('keeps the procedural fallback when the fauna asset is unavailable', () => {
     const wildlife = new Wildlife(new THREE.Scene());
