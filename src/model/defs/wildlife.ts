@@ -21,12 +21,14 @@ export type WildlifeSpawn = AmbientPlacement<SpeciesId>;
 
 /**
  * Rigged fauna for a species, or `null` to keep the procedural model.
- * The llama is the #109 pilot (`scripts/blender/build_llama.py`) and the vicuña uses its own project
- * model (`scripts/blender/build_vicuna.py`); the condor and pelican stay procedural for now.
+ * The llama is the #109 pilot (`scripts/blender/build_llama.py`), the vicuña uses its own project model
+ * (`scripts/blender/build_vicuna.py`) and the condor its own (`scripts/blender/build_condor.py`); the
+ * pelican stays procedural for now.
  */
 export function wildlifeModelChoice(id: SpeciesId): RigModelChoice | null {
   if (id === 'llama') return { asset: 'llama' };
   if (id === 'vicuna') return { asset: 'vicuna' };
+  if (id === 'condor') return { asset: 'condor' };
   return null;
 }
 

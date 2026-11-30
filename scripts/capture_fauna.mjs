@@ -4,7 +4,7 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,andes-vicuna,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,andes-vicuna,andes-condor,caravan] [--gpu]
  *
  * Each scene opens the real mission, focuses the first live hunt node (or spawns a
  * caravan), hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
@@ -14,6 +14,7 @@ const SCENES = {
   'andes-hunt': { mission: 'm7_tupac_amaru', seed: 1780 },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },
   'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780 },
+  'andes-condor': { mission: 'm4_wari', seed: 600 },
   caravan: { mission: 'm7_tupac_amaru', seed: 1780 },
 };
 const wanted = cliArg('scene', Object.keys(SCENES).join(','))
@@ -87,6 +88,36 @@ async function main() {
               z: group.position.z,
               mapType: g.settings.mapType,
               rigged: group.children.some((child) => child.type === 'Group'),
+            };
+          }
+          if (sceneName === 'andes-condor') {
+            const birds = g.scene.children.filter((object) => object.name === 'fauna_condor');
+            if (!birds.length) return { error: 'no ambient condor' };
+            const bird = birds.reduce(
+              (best, candidate) => {
+                const distance = Math.hypot(candidate.position.x - 128, candidate.position.z - 128);
+                return distance < best.distance ? { group: candidate, distance } : best;
+              },
+              { group: birds[0], distance: Infinity },
+            ).group;
+            g.loop.stop();
+            const cam = g.camera.camera;
+            const THREE = window.THREE;
+            const quaternion = new THREE.Quaternion();
+            bird.getWorldQuaternion(quaternion);
+            const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
+            const right = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+            const target = bird.position.clone();
+            cam.position.copy(target).addScaledVector(right, 4.2).addScaledVector(forward, -3.2);
+            cam.position.y -= 1.1;
+            cam.lookAt(target.x, target.y, target.z);
+            g.renderer.render(g.scene, cam);
+            return {
+              x: bird.position.x,
+              y: bird.position.y,
+              z: bird.position.z,
+              mapType: g.settings.mapType,
+              rigged: !!bird.getObjectByProperty('isSkinnedMesh', true),
             };
           }
           const node = [...g.resourceNodes.values()].find((n) => n.kind === 'hunt' && !n.dead);

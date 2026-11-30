@@ -8,14 +8,18 @@ import { Wildlife } from '../src/rendering/Wildlife';
 
 const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
 const VICUNA_URL = new URL('../src/assets/models/vicuna.glb', import.meta.url);
+const CONDOR_URL = new URL('../src/assets/models/condor.glb', import.meta.url);
 let glb: ArrayBuffer;
 let vicunaGlb: ArrayBuffer;
+let condorGlb: ArrayBuffer;
 
 beforeAll(() => {
   const file = fs.readFileSync(fileURLToPath(MODEL_URL));
   glb = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
   const vicuna = fs.readFileSync(fileURLToPath(VICUNA_URL));
   vicunaGlb = vicuna.buffer.slice(vicuna.byteOffset, vicuna.byteOffset + vicuna.byteLength) as ArrayBuffer;
+  const condor = fs.readFileSync(fileURLToPath(CONDOR_URL));
+  condorGlb = condor.buffer.slice(condor.byteOffset, condor.byteOffset + condor.byteLength) as ArrayBuffer;
 });
 
 afterEach(() => {
@@ -69,6 +73,62 @@ describe('rigged fauna assets', () => {
     expect(skinnedMesh?.skeleton.bones.map((bone) => bone.name)).toEqual(
       expect.arrayContaining(['Back', 'Head', 'Neck1', 'Neck2']),
     );
+  });
+
+  it('loads the condor with soar and flap clips and articulated wings', async () => {
+    const asset = await loadModelAssetFromData('condor', condorGlb);
+    expect([...asset.clipNames.keys()].sort()).toEqual(['Flap', 'Soar']);
+    expect(asset.definition.ground).toBe(false);
+    let meshes = 0;
+    let triangles = 0;
+    let vertexColors = false;
+    const materials = new Set<THREE.Material>();
+    asset.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      meshes++;
+      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of list) materials.add(material);
+      const geometry = mesh.geometry;
+      triangles += (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+      vertexColors ||= !!geometry.getAttribute('color');
+    });
+    expect(meshes).toBe(1);
+    expect(materials.size).toBe(1);
+    expect(vertexColors).toBe(true);
+    // The fauna rig budget is 5,000 triangles and 5 draws (`yarn bench:check`); the condor sits at 1,880 / 1.
+    expect(triangles).toBeLessThanOrEqual(5000);
+    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
+    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
+      expect.arrayContaining(['Head', 'Neck1', 'Neck2', 'WingL1', 'WingL2', 'WingR1', 'WingR2', 'Tail']),
+    );
+  });
+
+  it('keeps the procedural condor when its asset is unavailable', () => {
+    const wildlife = new Wildlife(new THREE.Scene());
+    wildlife.spawn([{ id: 'condor', x: 4, z: 6, scale: 1 }], () => 0);
+    const before = wildlife.debugSnapshot();
+    expect(before).toHaveLength(1);
+    expect(before[0].rigged).toBe(false);
+    wildlife.update(1 / 60);
+    wildlife.dispose();
+  });
+
+  it('flies the rigged condor above the terrain, alternating soar and flap', async () => {
+    await loadModelAssetFromData('condor', condorGlb);
+    const wildlife = new Wildlife(new THREE.Scene());
+    wildlife.spawn([{ id: 'condor', x: 4, z: 6, scale: 1 }], () => 0);
+    const states = new Set<string>();
+    let highest = -Infinity;
+    for (let i = 0; i < 900; i++) {
+      wildlife.update(1 / 60);
+      const entry = wildlife.debugSnapshot()[0];
+      if (entry.state) states.add(entry.state);
+      highest = Math.max(highest, entry.y);
+    }
+    expect([...states].sort()).toEqual(['flap', 'idle']);
+    expect(highest).toBeGreaterThan(8);
+    wildlife.dispose();
   });
 
   it('keeps the procedural fallback when the fauna asset is unavailable', () => {

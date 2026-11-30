@@ -26,7 +26,7 @@ async function step(page: Page, steps: number): Promise<void> {
   }, steps);
 }
 
-test('the llama and vicuña use their rigged models and keep the procedural fallback', async ({ page }) => {
+test('the llama, vicuña and condor use their rigged models and keep the procedural fallback', async ({ page }) => {
   const errors: string[] = [];
   const modelWarnings: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -35,7 +35,7 @@ test('the llama and vicuña use their rigged models and keep the procedural fall
     if (msg.type() === 'warning' && msg.text().includes('[models]')) modelWarnings.push(msg.text());
   });
 
-  await page.goto('/?play=1&seed=777&map=altiplano&low=1&fog=0&noloop=1');
+  await page.goto('/?play=1&seed=777&map=andes&low=1&fog=0&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
     timeout: 30_000,
   });
@@ -48,8 +48,9 @@ test('the llama and vicuña use their rigged models and keep the procedural fall
       region: w.game.mapProfile.region as string,
     };
   });
-  expect(initial.region).toBe('altiplano');
+  expect(initial.region).toBe('andean_valley');
   expect(initial.assets.find((asset) => asset.id === 'llama')?.state).toBe('ready');
+  expect(initial.assets.find((asset) => asset.id === 'condor')?.state).toBe('ready');
   expect(initial.fauna.length).toBeGreaterThan(0);
   expect(initial.fauna.length).toBeLessThanOrEqual(16);
 
@@ -60,7 +61,12 @@ test('the llama and vicuña use their rigged models and keep the procedural fall
     const fauna = g.wildlife.debugSnapshot() as WildlifeEntry[];
     return {
       fauna,
-      terrain: fauna.filter((a) => a.rigged).map((a) => ({ y: a.y, ground: g.terrain.getHeight(a.x, a.z) as number })),
+      terrain: fauna
+        .filter((a) => a.rigged && (a.species === 'llama' || a.species === 'vicuna'))
+        .map((a) => ({ y: a.y, ground: g.terrain.getHeight(a.x, a.z) as number })),
+      condors: fauna
+        .filter((a) => a.species === 'condor')
+        .map((a) => ({ ...a, ground: g.terrain.getHeight(a.x, a.z) as number })),
     };
   });
   const llamas = observed.fauna.filter((a) => a.species === 'llama');
@@ -68,6 +74,12 @@ test('the llama and vicuña use their rigged models and keep the procedural fall
   expect(observed.fauna.some((a) => a.species === 'vicuna' && a.rigged)).toBe(true);
   expect(llamas.some((a) => a.state === 'walk' || a.state === 'eat')).toBe(true);
   for (const sample of observed.terrain) expect(Math.abs(sample.y - sample.ground)).toBeLessThan(0.02);
+  expect(observed.condors.length).toBeGreaterThan(0);
+  expect(observed.condors.every((a) => a.rigged)).toBe(true);
+  for (const condor of observed.condors) {
+    expect(condor.y - condor.ground).toBeGreaterThan(5);
+    expect(['idle', 'flap']).toContain(condor.state);
+  }
 
   const orientation = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;

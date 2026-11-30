@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import {
-  RIG_CLIP_STATES,
   RIG_VARIANT_CLIPS,
   RUN_CLIP_SPEED_THRESHOLD,
   WALK_CLIP_REFERENCE_SPEED,
@@ -67,7 +66,9 @@ export class RigInstance {
       this.hitAction.setLoop(THREE.LoopOnce, 1);
       this.hitAction.clampWhenFinished = true;
     }
-    for (const state of RIG_CLIP_STATES) {
+    // Every state the definition maps gets an action; humanoid rigs map the gameplay states, fauna add
+    // their own (`eat`, `flap`).
+    for (const state of Object.keys(asset.definition.clips) as RigClipState[]) {
       const override = variant ? RIG_VARIANT_CLIPS[variant]?.[state] : undefined;
       const name = override === null ? undefined : (override ?? asset.definition.clips[state]);
       const clip = name ? asset.clipNames.get(name) : undefined;

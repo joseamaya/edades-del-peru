@@ -1656,6 +1656,21 @@ slot is absent (offline / without assets).
     fallback, and the hunt herd stays procedural.
   - **Capture**: `yarn capture:fauna --scene=andes-vicuna` writes `review/fauna-andes-vicuna.png`; the
     committed evidence is `docs/media/vicuna-herd.webp`.
+- **Project condor**: `src/assets/models/condor.glb`, authored by `scripts/blender/build_condor.py`.
+  - SHA-256: `a678625ad1b8cf284e12f7e913917ae5cb24bbb9ed9cdeaec49edf4ae4c98678` (36,704 bytes, meshopt).
+  - Contents: one skinned mesh (1,880 triangles, 4 flat materials baked to vertex colours), a 12-joint
+    armature (`root`, `Torso`, `Neck1`/`Neck2`/`Head`, `WingL1`/`WingL2`, `WingR1`/`WingR2`, `Tail`,
+    `LegL`/`LegR`), and the `Soar` and `Flap` clips.
+  - Licence: project-owned procedural geometry (no third-party asset). The source is
+    `scripts/blender/build_condor.py` and the authoring scene is `art-src/blender/scenes/condor.blend` (Git LFS).
+  - Fit: asset `scale` 0.95 gives a ~3.2 m wingspan (Andean condors reach ~3.3 m); the game's ambient condor is
+    a stylised abstraction of the species documented as a Chanca emblem, not a breed reconstruction. The
+    planner still decides biome/altitude/seed.
+  - Runtime uses: the ambient highland flocks (`wildlifeModelChoice('condor')`). The rig circles at the
+    template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
+    pass. The pelican and the hunt herd stay procedural.
+  - **Capture**: `yarn capture:fauna --scene=andes-condor` writes `review/fauna-andes-condor.png`; the
+    committed evidence is `docs/media/condor-soar.webp`.
 - **Retired stand-in**: `src/assets/models/quaternius_alpaca.glb` (Quaternius _Alpaca_, CC0 1.0) was the llama
   pilot until the project llama replaced it on 2026-11-27. The file is kept as the reference source and is no
   longer imported, so it does not ship in `dist/`. The kept file is the meshopt derivative
