@@ -1661,10 +1661,17 @@ slot is absent (offline / without assets).
   (`src/model/defs/wildlife.ts`): vicuña in `andes`/`altiplano`, deer in `coast`/`jungle`.
 - **Sourcing**: the deer is documented for the Supe riparian forest in
   [`docs/historia/campanas/caral.md`](./docs/historia/campanas/caral.md). Reusing that model on other coasts
-  and in the jungle is an **inferred generic game abstraction**, not a species claim. The Caral ambient deer
-  uses the Blender kit `caral_deer.glb`; the hunt deer uses the procedural `faunaModels.ts` template. No new
-  asset or SHA is introduced. Per-species certainty is recorded in
-  [`docs/historia/fauna.md`](./docs/historia/fauna.md).
+  and in the jungle is an **inferred generic game abstraction**, not a species claim; per-species certainty
+  is recorded in [`docs/historia/fauna.md`](./docs/historia/fauna.md). The Caral ambient deer uses the
+  Blender kit `caral_deer.glb`; the hunt deer uses the procedural `faunaModels.ts` template. No new asset or
+  SHA is introduced.
+
+### Codex fauna evidence
+
+- **Location**: `docs/media/fauna-codex.webp` (1600×900 WebP q90, ~75 KB).
+- **Source**: project capture with `yarn capture:codex-fauna` (`scripts/capture_codex_fauna.mjs`), from
+  `?menu=1` → Códice → Dossiers → Fauna.
+- **Content**: the Codex rendering of `docs/historia/fauna.md`; no external imagery.
 
 ## Reference images (AI generation input)
 

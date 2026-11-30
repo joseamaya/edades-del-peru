@@ -1,15 +1,17 @@
 # Fauna representada
 
-La fauna de **Edades del Perú** es una selección de especies documentadas en los Andes y la costa peruana. Los modelos son abstracciones visuales: no reconstruyen una especie extinta ni una raza local, y la presencia de un animal en un bioma no implica que habitara allí en todos los periodos.
+**Estado:** Living.
+
+La fauna de **Edades del Perú** es una selección de especies representadas en los Andes y la costa peruana. Los modelos son abstracciones visuales: no reconstruyen una especie extinta ni una raza local, y la presencia de un animal en un bioma no implica que habitara allí en todos los periodos.
 
 ## Especies y certeza
 
-- **Llama** (Lama glama): documentado. Andes, puna y valles; rebaños ambientales y caravana de comercio.
-- **Vicuña** (Vicugna vicugna): documentado. Puna y altiplano; caza de altura.
-- **Venado**: documentado en el bosque ribereño del valle de Supe (Caral); **inferido** en otras costas y en la selva.
-- **Cóndor**: documentado. Andes; fauna ambiental.
-- **Pelícano**: documentado. Litoral; fauna ambiental.
-- **Ave ribereña**: **inferido**. La fuente nombra «aves», no la especie.
+- **Llama** (Lama glama): documentada. Camélidos y caravanas en [`comercio.md`](./comercio.md); rebaños ambientales y caravana de comercio.
+- **Vicuña** (Vicugna vicugna): documentada como fibra en [`atuendos.md`](./atuendos.md) (llauto de lana de vicuña); su presencia local en cada misión es una **abstracción**.
+- **Venado**: documentado en el bosque ribereño del valle de Supe (Shady, [`campanas/caral.md`](./campanas/caral.md)); **inferido** en otras costas y en la selva.
+- **Cóndor**: documentado como emblema Chanca en [`arquitectura.md`](./arquitectura.md); el modelo ambiental es una **abstracción**.
+- **Pelícano**: **inferido**; el corpus no lo documenta por yacimiento y el modelo es una abstracción del litoral.
+- **Ave ribereña**: **inferido**; la fuente nombra «aves», no la especie.
 
 ## El venado de costa y selva
 
@@ -19,8 +21,12 @@ El venado está documentado para el monte ribereño del valle de Supe: Shady des
 
 El cóndor y el pelícano se representan como fauna ambiental de los Andes y el litoral. El ave ribereña de Caral es un modelo genérico: la fuente documenta «aves» sin nombrar la especie, así que el manifiesto la marca `inferred`.
 
+## Captura
+
+El Códice muestra este dossier en **Dossiers → Fauna**; la captura es [`docs/media/fauna-codex.webp`](../media/fauna-codex.webp) y se reproduce con `yarn capture:codex-fauna`.
+
 ## Fuentes
 
 - Shady Solís, R. Caral-Supe y su entorno natural y social en los orígenes de la civilización.
 - Zona Arqueológica Caral (Ministerio de Cultura): <https://zonacaral.gob.pe/>.
-- Véase también [`fuentes.md`](./fuentes.md) y [`campanas/caral.md`](./campanas/caral.md).
+- Véase también [`fuentes.md`](./fuentes.md), [`comercio.md`](./comercio.md), [`atuendos.md`](./atuendos.md) y [`arquitectura.md`](./arquitectura.md).
