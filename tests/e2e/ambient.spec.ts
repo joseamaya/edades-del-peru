@@ -1,17 +1,23 @@
 import { test, expect } from '@playwright/test';
 import { PROP_IDS } from '../../src/model/defs/props';
+import { SPECIES_IDS, wildlifeModelChoice } from '../../src/model/defs/wildlife';
+
+/** A species that still uses the procedural template, so the fallback-animation check always has a subject. */
+const PROCEDURAL_SPECIES = SPECIES_IDS.find((id) => wildlifeModelChoice(id) === null)!;
 
 test('ambient props and fauna are placed at boot', async ({ page }) => {
   await page.goto('/?civ=inca&period=5&seed=777&fog=0&low=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
     timeout: 30_000,
   });
-  const out = await page.evaluate(() => {
+  const out = await page.evaluate((proceduralSpecies) => {
     const g = (window as unknown as { game: any }).game;
     const meshes = [...g.props.meshes.values()] as { count: number }[];
     const fauna = g.wildlife.animals as {
       group: { name: string; children: unknown[] };
       rig: unknown | null;
+      homeX: number;
+      homeZ: number;
       legs: { rotation: { x: number; z: number } }[];
       wings: { pivot: { rotation: { x: number; z: number } } }[];
     }[];
@@ -19,9 +25,8 @@ test('ambient props and fauna are placed at boot', async ({ page }) => {
     // The fallback path is what this test samples, so make sure a procedural animal exists even on a seed whose
     // planner picks only rigged species (llama/vicuña/condor).
     if (!fauna.some((a) => !a.rig)) {
-      const host = fauna[0];
       g.wildlife.spawn(
-        [{ id: 'pelican', x: (host?.group.position.x ?? 64) + 6, z: (host?.group.position.z ?? 64) + 6, scale: 1 }],
+        [{ id: proceduralSpecies, x: (fauna[0]?.homeX ?? 64) + 6, z: (fauna[0]?.homeZ ?? 64) + 6, scale: 1 }],
         (x: number, z: number) => g.terrain.getHeight(x, z),
       );
     }
@@ -41,16 +46,18 @@ test('ambient props and fauna are placed at boot', async ({ page }) => {
       fauna: fauna.length,
       rigged: rigged.length,
       articulated: procedural.every((a) => a.group.children.length > 1),
-      speciesOk: procedural.every((a) =>
-        /llama|vicuna/.test(a.group.name) ? a.legs.length === 4 : a.wings.length === 2,
+      speciesOk: procedural.every(
+        (a) => (a.legs.length === 4 && a.wings.length === 0) || (a.wings.length === 2 && a.legs.length === 0),
       ),
+      procedural: procedural.length,
       limbMoved,
     };
-  });
+  }, PROCEDURAL_SPECIES);
   expect(out.propKinds).toBe(PROP_IDS.length);
   expect(out.instances).toBeGreaterThan(0);
   expect(out.fauna).toBeGreaterThan(0);
   expect(out.rigged).toBeGreaterThan(0); // llama pilot
+  expect(out.procedural).toBeGreaterThan(0); // the fallback still has a subject to sample
   expect(out.articulated).toBe(true); // procedural body + animated limbs/wings
   expect(out.speciesOk).toBe(true); // procedural quadrupeds 4 legs, birds 2 wings
   expect(out.limbMoved).toBe(true); // the procedural gait/flap actually animates
