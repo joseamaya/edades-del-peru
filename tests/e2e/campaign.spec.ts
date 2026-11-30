@@ -1496,10 +1496,13 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const groups = (): { name: string; visible: boolean }[] =>
-      (g.colonialSite.group.children as { visible: boolean; children: { name: string }[] }[]).map((group) => ({
-        name: group.children[0]?.name ?? '?',
-        visible: group.visible,
-      }));
+      (g.colonialSite.group.children as { visible: boolean; children: { name: string }[] }[])
+        // The reserved cabildo plot is a persistent mesh, not a phase group: it has no children.
+        .filter((group) => group.children.length > 0)
+        .map((group) => ({
+          name: group.children[0]?.name ?? '?',
+          visible: group.visible,
+        }));
     const city = (): { phase: string | null; meshes: number } => ({
       phase: g.colonialCity?.currentPhase ?? null,
       meshes: g.colonialCity?.group.children[0]?.children.length ?? 0,
