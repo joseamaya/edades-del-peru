@@ -346,7 +346,7 @@ export const mBrena: MissionDef = {
       ],
     },
     {
-      id: 't_galgas_acto_iii',
+      id: 't_acto3',
       condition: { type: 'objective', objectiveId: 'a2_galgas', state: 'completed' },
       effects: [
         {
