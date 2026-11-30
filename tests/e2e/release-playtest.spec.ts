@@ -143,8 +143,10 @@ async function playMission(page: Page, missionId: string): Promise<PlaytestResul
           run(25);
         } else if (o.kind === 'reach') {
           // A reach that names a protected commander needs him to move; one without a tag is completed
-          // by the line, so the protected commanders stay out of it (Tarapacá, Vilcabamba).
-          order(o.entityTag ? all() : front(), o.pos, 'attack_move');
+          // by the line, so the protected commanders stay out of it (Tarapacá, Vilcabamba). The final
+          // retreat is the exception: Cáceres is the unit that must reach Arica once the line is spent.
+          const finalRetreat = id === 'm_tarapaca' && o.id === 'a3_retirada';
+          order(o.entityTag || finalRetreat ? all() : front(), o.pos, 'attack_move');
           run(25);
         } else {
           run(5);
