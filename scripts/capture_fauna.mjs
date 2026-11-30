@@ -4,7 +4,7 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,andes-vicuna,caravan] [--gpu]
  *
  * Each scene opens the real mission, focuses the first live hunt node (or spawns a
  * caravan), hides the HUD and writes review/fauna-<scene>.png + a JSON summary.

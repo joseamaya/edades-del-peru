@@ -81,6 +81,16 @@ describe('rigged fauna assets', () => {
     wildlife.dispose();
   });
 
+  it('keeps the procedural vicuña when its asset is unavailable', () => {
+    const wildlife = new Wildlife(new THREE.Scene());
+    wildlife.spawn([{ id: 'vicuna', x: 4, z: 6, scale: 1 }], () => 0);
+    const before = wildlife.debugSnapshot();
+    expect(before).toHaveLength(1);
+    expect(before[0].rigged).toBe(false);
+    wildlife.update(1 / 60);
+    wildlife.dispose();
+  });
+
   it('fills the documented fauna cap instead of stopping at half of it', () => {
     const wildlife = new Wildlife(new THREE.Scene());
     const spawns = Array.from({ length: 12 }, (_, i) => ({ id: 'llama' as const, x: i, z: i, scale: 1 }));

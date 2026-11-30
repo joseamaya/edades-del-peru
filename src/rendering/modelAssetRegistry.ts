@@ -193,12 +193,13 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
     },
   },
   /**
-   * Project vicuña (`scripts/blender/build_vicuna.py`): the slender puna camelid. The raw model is ~4.08 m
-   * at the ears, so `scale` normalises it to ~1.47 m (real vicuñas are 1.3-1.6 m at the head).
+   * Project vicuña (`scripts/blender/build_vicuna.py`): the slender puna camelid. The raw model is ~3.7 m
+   * at the ears, so `scale` normalises it to the game's ~1.5 m vicuña; the proportions are a stylised
+   * abstraction, not a breed measurement.
    */
   vicuna: {
     url: VICUNA_URL,
-    scale: 0.36,
+    scale: 0.4,
     yawOffset: 0,
     ground: true,
     groundClearance: 0.02,

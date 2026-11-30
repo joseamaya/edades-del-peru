@@ -210,7 +210,7 @@ The **vicuña** uses its own project model (`scripts/blender/build_vicuna.py`, 2
 materials consolidated into one skinned mesh, `Idle`/`Walk`/`Eating`) with the same planner and grounding.
 Condors and pelicans keep the procedural bodies (`src/rendering/faunaModels.ts`) built from rounded shapes
 with vertex-colour AO and **articulated legs/wings** (shared geometry and material), rather than flat boxes;
-an asset-load failure also falls back to that path. Both are pure planners over
+an asset-load failure also falls back to that path. The fauna planners are pure functions of
 `region + seed` and regenerate deterministically on load. The llama's four flat
 materials are consolidated at load into one vertex-coloured skinned mesh (2,400
 triangles, **2 draw calls per animal**, main + shadow); `yarn bench:check` guards
@@ -395,8 +395,8 @@ Each left half is before, the right half after. The dressing merges into one mes
 the crop rows into one more, so the pilot adds two draw calls per settlement; the landmark stays a
 single cached model. Remaining work before applying the style to other campaigns: denser regional
 vegetation and a shared palette pass over the other eight dossiers. The worker's CC0 body now carries
-project-authored cotton garments (a documented abstraction); the llama is now project-authored too, while the
-other fauna keep the procedural bodies.
+project-authored cotton garments (a documented abstraction); the llama and vicuña are now project-authored too,
+while the other fauna keep the procedural bodies.
 
 ### Culture household sets
 

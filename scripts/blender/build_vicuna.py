@@ -140,21 +140,21 @@ def build_parts(mats):
     parts.append(ellipsoid('bib', (0, -0.52, 1.82), (0.23, 0.24, 0.22), belly, 'Torso'))
     parts.append(ellipsoid('belly', (0, 0.0, 1.72), (0.24, 0.62, 0.14), belly, 'Torso'))
     # Long, slender neck blended between the two neck bones.
-    parts.append(blended_neck('neck', (0, -0.55, 2.0), (0, -0.95, 3.6), 0.13, 0.07, wool, 'Neck1', 'Neck2'))
+    parts.append(blended_neck('neck', (0, -0.55, 2.0), (0, -0.85, 3.2), 0.14, 0.08, wool, 'Neck1', 'Neck2'))
     parts.append(ellipsoid('neck_base', (0, -0.57, 2.05), (0.16, 0.16, 0.15), wool, 'Torso', 12, 8))
     # Small head and short muzzle.
-    parts.append(ellipsoid('head', (0, -1.0, 3.7), (0.13, 0.2, 0.15), face, 'Head'))
-    parts.append(ellipsoid('muzzle', (0, -1.18, 3.66), (0.08, 0.11, 0.08), face, 'Head'))
+    parts.append(ellipsoid('head', (0, -0.9, 3.3), (0.14, 0.21, 0.16), face, 'Head'))
+    parts.append(ellipsoid('muzzle', (0, -1.08, 3.26), (0.08, 0.11, 0.08), face, 'Head'))
     for side, sx in (('L', 1), ('R', -1)):
-        parts.append(ellipsoid(f'eye_{side}', (sx * 0.1, -1.07, 3.73), (0.022, 0.03, 0.03), hoof, 'Head', 8, 6))
+        parts.append(ellipsoid(f'eye_{side}', (sx * 0.1, -0.97, 3.33), (0.022, 0.03, 0.03), hoof, 'Head', 8, 6))
     # Pointed ears: two segments, not the llama's banana ears.
     for side, sx in (('L', 1), ('R', -1)):
         group = f'Ear.{side}'
         parts.append(
-            capsule(f'ear_{side}_1', (sx * 0.07, -0.95, 3.76), (sx * 0.13, -0.98, 3.96), 0.035, 0.025, face, group, 8)
+            capsule(f'ear_{side}_1', (sx * 0.07, -0.85, 3.36), (sx * 0.15, -0.9, 3.56), 0.035, 0.025, face, group, 8)
         )
         parts.append(
-            capsule(f'ear_{side}_2', (sx * 0.13, -0.98, 3.96), (sx * 0.18, -1.03, 4.08), 0.025, 0.004, face, group, 8)
+            capsule(f'ear_{side}_2', (sx * 0.15, -0.9, 3.56), (sx * 0.2, -0.96, 3.68), 0.025, 0.004, face, group, 8)
         )
     # Slender legs.
     for side, sx in (('L', 1), ('R', -1)):
@@ -185,11 +185,11 @@ def build_armature():
         ('root', (0, 0, 0), (0, 0.001, 0.3), None),
         ('Torso', (0, -0.5, 1.9), (0, 0.7, 1.9), 'root'),
         ('Back', (0, 0.35, 2.1), (0, 0.7, 2.1), 'Torso'),
-        ('Neck1', (0, -0.55, 2.0), (0, -0.7, 2.7), 'Torso'),
-        ('Neck2', (0, -0.7, 2.7), (0, -0.95, 3.6), 'Neck1'),
-        ('Head', (0, -0.95, 3.6), (0, -1.18, 3.66), 'Neck2'),
-        ('Ear.L', (0.07, -0.95, 3.76), (0.18, -1.03, 4.08), 'Head'),
-        ('Ear.R', (-0.07, -0.95, 3.76), (-0.18, -1.03, 4.08), 'Head'),
+        ('Neck1', (0, -0.55, 2.0), (0, -0.7, 2.6), 'Torso'),
+        ('Neck2', (0, -0.7, 2.6), (0, -0.85, 3.2), 'Neck1'),
+        ('Head', (0, -0.85, 3.2), (0, -1.08, 3.26), 'Neck2'),
+        ('Ear.L', (0.07, -0.85, 3.36), (0.2, -0.96, 3.68), 'Head'),
+        ('Ear.R', (-0.07, -0.85, 3.36), (-0.2, -0.96, 3.68), 'Head'),
         ('FrontUpperLeg.L', (0.2, -0.45, 1.8), (0.2, -0.45, 0.95), 'root'),
         ('FrontLowerLeg.L', (0.2, -0.45, 0.95), (0.2, -0.45, 0.2), 'FrontUpperLeg.L'),
         ('FrontUpperLeg.R', (-0.2, -0.45, 1.8), (-0.2, -0.45, 0.95), 'root'),
@@ -305,16 +305,16 @@ def build_actions(arm):
         ],
     )
     # Eating: the neck folds down to the ground and sways while grazing (a loop that starts and ends down).
-    down = {'Neck1': (0.6, 0, 0), 'Neck2': (0.4, 0, 0), 'Head': (-0.4, 0, 0)}
+    down = {'Neck1': (0.9, 0, 0), 'Neck2': (0.5, 0, 0), 'Head': (-0.6, 0, 0)}
     make_action(
         arm,
         'Eating',
         [
-            (0, {**down, 'Neck1': (0.6, 0, 0.04)}),
-            (45, {**down, 'Neck1': (0.6, 0, -0.06), 'Head': (-0.36, 0, 0.05)}),
-            (90, {**down, 'Neck1': (0.6, 0, 0.06), 'Head': (-0.42, 0, -0.04)}),
-            (135, {**down, 'Neck1': (0.6, 0, -0.04)}),
-            (180, {**down, 'Neck1': (0.6, 0, 0.04)}),
+            (0, {**down, 'Neck1': (0.9, 0, 0.04)}),
+            (45, {**down, 'Neck1': (0.9, 0, -0.06), 'Head': (-0.56, 0, 0.05)}),
+            (90, {**down, 'Neck1': (0.9, 0, 0.06), 'Head': (-0.64, 0, -0.04)}),
+            (135, {**down, 'Neck1': (0.9, 0, -0.04)}),
+            (180, {**down, 'Neck1': (0.9, 0, 0.04)}),
         ],
     )
 
