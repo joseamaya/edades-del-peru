@@ -72,7 +72,7 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
     .click({ timeout: 10_000 })
     .catch(() => {});
 
-  const result = await page.evaluate(async (commanderTags) => {
+  const result = await page.evaluate((commanderTags) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     const base = g.playerCenter(0);

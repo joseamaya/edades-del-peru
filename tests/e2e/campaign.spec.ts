@@ -506,12 +506,6 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
   await start.waitFor({ state: 'visible', timeout: 15_000 });
   await start.click();
   await start.waitFor({ state: 'detached', timeout: 15_000 });
-  // The opening camera flight holds the mission clock; let it finish so the surrender hold counts.
-  await page.waitForFunction(
-    () => !(window as unknown as { game: { isCinematicActive(): boolean } }).game.isCinematicActive(),
-    null,
-    { timeout: 60_000 },
-  );
   const setup = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
@@ -594,16 +588,19 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
     const m = g.mission;
     // The surrender anchors on the mission focus (Chan Chan), not on the kit's composition anchor.
     const anchor = m.getObjectiveAnchor('obj_rendicion') as { x: number; z: number };
-    // The whole army marches: the required protect objective is the commander, and four units are not
-    // enough to hold the surrender against the token watch.
+    // The whole army marches: the commander is a required protect objective, and the four-unit slice
+    // left him behind at the canal.
     const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead) as any[];
-    for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+    const placeAt = (point: { x: number; z: number }): void => {
+      for (const u of army) u.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
+    };
+    placeAt(anchor);
     const dt = 1 / 60;
     let t = 0.1;
-    // The act card and its camera beat hold the clock; cap well above the 30 s hold.
-    for (let i = 0; i < Math.ceil(60 / dt) && !m.ended; i++) {
+    // The hold is 30 s; leave margin for the act card that opens when the gate closes.
+    for (let i = 0; i < Math.ceil(36 / dt) && !m.ended; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+      placeAt(anchor);
       g.update(dt, t);
       t += dt;
     }
