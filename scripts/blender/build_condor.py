@@ -41,36 +41,6 @@ def parse_args():
     return stills, render_only
 
 
-def plate(name, points, z, thickness, mat, group, smooth=False):
-    """A flat planform in the XY plane (wing / tail), extruded `thickness` around `z`."""
-    bm = bmesh.new()
-    top = [bm.verts.new((x, y, z + thickness / 2)) for x, y in points]
-    bottom = [bm.verts.new((x, y, z - thickness / 2)) for x, y in points]
-    bm.faces.new(top)
-    bm.faces.new(list(reversed(bottom)))
-    n = len(points)
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((top[i], top[j], bottom[j], bottom[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    return fk.object_from(name, bm, mat, group, smooth)
-
-
-def feather(name, root, tip, width, mat, group):
-    """A tapered primary: a quad from `root` to `tip`, `width` wide at the root, in the wing plane."""
-    a, b = Vector((*root, 0.0)), Vector((*tip, 0.0))
-    direction = (b - a).normalized()
-    normal = Vector((-direction.y, direction.x, 0.0))
-    ra, rb = normal * (width / 2), normal * (width * 0.18)
-    points = [
-        (a.x + ra.x, a.y + ra.y),
-        (b.x + rb.x, b.y + rb.y),
-        (b.x - rb.x, b.y - rb.y),
-        (a.x - ra.x, a.y - ra.y),
-    ]
-    return plate(name, points, 0.1, 0.02, mat, group)
-
-
 def build_parts(mats):
     parts = []
     body, ruff, beak, skin = mats
@@ -99,13 +69,13 @@ def build_parts(mats):
         shapes = [('inner', inner, f'Wing{side}1'), ('outer', outer, f'Wing{side}2')]
         for role, points, group in shapes:
             shape = points if sx > 0 else [(x * -1, y) for x, y in reversed(points)]
-            parts.append(plate(f'wing_{side}_{role}', shape, 0.1, 0.03, body, group))
+            parts.append(fk.plate(f'wing_{side}_{role}', shape, 0.1, 0.03, body, group))
         for i, (root, tip, width) in enumerate(primaries):
             root, tip = (root[0] * sx, root[1]), (tip[0] * sx, tip[1])
-            parts.append(feather(f'primary_{side}_{i}', root, tip, width, body, f'Wing{side}2'))
+            parts.append(fk.feather(f'primary_{side}_{i}', root, tip, width, body, f'Wing{side}2'))
     # Fanned tail, split down the middle so each half follows the tail bone.
     tail = [(-0.04, 0.36), (0.04, 0.36), (0.2, 0.72), (-0.2, 0.72)]
-    parts.append(plate('tail', tail, 0.02, 0.03, body, 'Tail'))
+    parts.append(fk.plate('tail', tail, 0.02, 0.03, body, 'Tail'))
     # Tucked legs: the flier never stands, so these only read from below.
     for side, sx in (('L', 1), ('R', -1)):
         parts.append(fk.capsule(f'leg_{side}', (sx * 0.08, 0.02, -0.16), (sx * 0.08, 0.16, -0.12), 0.035, 0.025, beak, f'Leg{side}', 8))

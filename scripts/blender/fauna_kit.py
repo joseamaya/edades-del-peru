@@ -2,7 +2,7 @@
 
 Each fauna script keeps its own proportions, palette, rig and clips; this module owns the parts they repeat:
 the sRGB conversion, the flat Principled material, the bmesh-to-object helper with one vertex group, and the
-rounded primitives (ellipsoid, capsule, blended neck, box).
+rounded primitives (ellipsoid, capsule, blended neck, box) plus the flat bird plates (wing, primary, tail, bill).
 
 Usage from a fauna script:
 
@@ -107,6 +107,36 @@ def blended_neck(name, a, b, radius_a, radius_b, mat, low_bone, high_bone):
         low.add([vertex.index], 1.0 - t, 'REPLACE')
         high.add([vertex.index], t, 'REPLACE')
     return obj
+
+
+def plate(name, points, z, thickness, mat, group, smooth=False):
+    """A flat planform in the XY plane (wing / tail / bill), extruded `thickness` around `z`."""
+    bm = bmesh.new()
+    top = [bm.verts.new((x, y, z + thickness / 2)) for x, y in points]
+    bottom = [bm.verts.new((x, y, z - thickness / 2)) for x, y in points]
+    bm.faces.new(top)
+    bm.faces.new(list(reversed(bottom)))
+    n = len(points)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((top[i], top[j], bottom[j], bottom[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    return object_from(name, bm, mat, group, smooth)
+
+
+def feather(name, root, tip, width, mat, group, z=0.1, thickness=0.02):
+    """A tapered primary: a quad from `root` to `tip`, `width` wide at the root, in the wing plane."""
+    a, b = Vector((*root, 0.0)), Vector((*tip, 0.0))
+    direction = (b - a).normalized()
+    normal = Vector((-direction.y, direction.x, 0.0))
+    ra, rb = normal * (width / 2), normal * (width * 0.18)
+    points = [
+        (a.x + ra.x, a.y + ra.y),
+        (b.x + rb.x, b.y + rb.y),
+        (b.x - rb.x, b.y - rb.y),
+        (a.x - ra.x, a.y - ra.y),
+    ]
+    return plate(name, points, z, thickness, mat, group)
 
 
 def box(name, centre, size, mat, group):

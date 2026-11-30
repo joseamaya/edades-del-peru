@@ -136,6 +136,42 @@ test('the condor flies its rig above the andes', async ({ page }) => {
   await page.evaluate(() => (window as unknown as { game: { destroy: () => void } }).game.destroy());
 });
 
+test('the pelican flies its rig along the coast', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+
+  await page.goto('/?play=1&seed=1780&map=coast&low=1&fog=0&noloop=1');
+  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
+    timeout: 30_000,
+  });
+  await step(page, 240);
+
+  const state = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    return {
+      region: g.mapProfile.region as string,
+      assets: (window as unknown as { __modelAssets: () => AssetStatus[] }).__modelAssets(),
+      pelicans: (g.wildlife.debugSnapshot() as WildlifeEntry[])
+        .filter((a) => a.species === 'pelican')
+        .map((a) => ({ ...a, ground: g.terrain.getHeight(a.x, a.z) as number })),
+    };
+  });
+  expect(['north_coast', 'central_coast', 'south_coast']).toContain(state.region);
+  expect(state.assets.find((asset) => asset.id === 'pelican')?.state).toBe('ready');
+  expect(state.pelicans.length).toBeGreaterThan(0);
+  for (const pelican of state.pelicans) {
+    expect(pelican.rigged).toBe(true);
+    expect(pelican.y - pelican.ground).toBeGreaterThan(3);
+    expect(['idle', 'flap']).toContain(pelican.state);
+  }
+  expect(errors).toEqual([]);
+
+  await page.evaluate(() => (window as unknown as { game: { destroy: () => void } }).game.destroy());
+});
+
 test('hunt nodes start as a walking herd and become stylised carcasses', async ({ page }) => {
   await page.goto('/?play=1&seed=777&map=altiplano&low=1&fog=0&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {

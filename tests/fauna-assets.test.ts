@@ -9,9 +9,11 @@ import { Wildlife } from '../src/rendering/Wildlife';
 const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
 const VICUNA_URL = new URL('../src/assets/models/vicuna.glb', import.meta.url);
 const CONDOR_URL = new URL('../src/assets/models/condor.glb', import.meta.url);
+const PELICAN_URL = new URL('../src/assets/models/pelican.glb', import.meta.url);
 let glb: ArrayBuffer;
 let vicunaGlb: ArrayBuffer;
 let condorGlb: ArrayBuffer;
+let pelicanGlb: ArrayBuffer;
 
 beforeAll(() => {
   const file = fs.readFileSync(fileURLToPath(MODEL_URL));
@@ -20,6 +22,8 @@ beforeAll(() => {
   vicunaGlb = vicuna.buffer.slice(vicuna.byteOffset, vicuna.byteOffset + vicuna.byteLength) as ArrayBuffer;
   const condor = fs.readFileSync(fileURLToPath(CONDOR_URL));
   condorGlb = condor.buffer.slice(condor.byteOffset, condor.byteOffset + condor.byteLength) as ArrayBuffer;
+  const pelican = fs.readFileSync(fileURLToPath(PELICAN_URL));
+  pelicanGlb = pelican.buffer.slice(pelican.byteOffset, pelican.byteOffset + pelican.byteLength) as ArrayBuffer;
 });
 
 afterEach(() => {
@@ -142,6 +146,58 @@ describe('rigged fauna assets', () => {
     }
     expect([...states].sort()).toEqual(['flap', 'idle']);
     expect(highest).toBeGreaterThan(8);
+    wildlife.dispose();
+  });
+
+  it('loads the pelican with soar and flap clips and articulated wings', async () => {
+    const asset = await loadModelAssetFromData('pelican', pelicanGlb);
+    expect([...asset.clipNames.keys()].sort()).toEqual(['Flap', 'Soar']);
+    expect(asset.definition.ground).toBe(false);
+    let meshes = 0;
+    let triangles = 0;
+    const materials = new Set<THREE.Material>();
+    asset.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      meshes++;
+      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of list) materials.add(material);
+      const geometry = mesh.geometry;
+      triangles += (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+    });
+    expect(meshes).toBe(1);
+    expect(materials.size).toBe(1);
+    expect(triangles).toBeLessThanOrEqual(5000);
+    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
+    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
+      expect.arrayContaining(['Head', 'Neck1', 'Neck2', 'WingL1', 'WingL2', 'WingR1', 'WingR2', 'Tail']),
+    );
+  });
+
+  it('keeps the procedural pelican when its asset is unavailable', () => {
+    const wildlife = new Wildlife(new THREE.Scene());
+    wildlife.spawn([{ id: 'pelican', x: 4, z: 6, scale: 1 }], () => 0);
+    const before = wildlife.debugSnapshot();
+    expect(before).toHaveLength(1);
+    expect(before[0].rigged).toBe(false);
+    wildlife.update(1 / 60);
+    wildlife.dispose();
+  });
+
+  it('flies the rigged pelican over the shore, alternating soar and flap', async () => {
+    await loadModelAssetFromData('pelican', pelicanGlb);
+    const wildlife = new Wildlife(new THREE.Scene());
+    wildlife.spawn([{ id: 'pelican', x: 4, z: 6, scale: 1 }], () => 0);
+    const states = new Set<string>();
+    let highest = -Infinity;
+    for (let i = 0; i < 900; i++) {
+      wildlife.update(1 / 60);
+      const entry = wildlife.debugSnapshot()[0];
+      if (entry.state) states.add(entry.state);
+      highest = Math.max(highest, entry.y);
+    }
+    expect([...states].sort()).toEqual(['flap', 'idle']);
+    expect(highest).toBeGreaterThan(5);
     wildlife.dispose();
   });
 
