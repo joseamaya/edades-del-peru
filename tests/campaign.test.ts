@@ -20,6 +20,15 @@ describe('campaign educational content', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('gives every mission unique trigger ids', () => {
+    // `Mission.evalTriggers` marks a trigger fired by id, so a repeated id silently disables the
+    // second trigger: m_brena's rockfall consumed the act III activation and the mission stalled.
+    for (const mis of MISSIONS) {
+      const ids = mis.triggers.map((t) => t.id);
+      expect(new Set(ids).size, `${mis.id} repeats a trigger id`).toBe(ids.length);
+    }
+  });
+
   it('every mission has educational content with cited sources', () => {
     for (const mis of MISSIONS) {
       const edu = getEducational(mis.id);
