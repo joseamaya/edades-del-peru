@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { COMMANDERS } from '../../src/model/defs/commanders';
 
 const URL = '/?play=1&civ=caral&period=0&map=altiplano&seed=777&fog=0&low=1&noloop=1';
 
@@ -71,7 +72,7 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
     .click({ timeout: 10_000 })
     .catch(() => {});
 
-  const result = await page.evaluate(async () => {
+  const result = await page.evaluate((commanderTags) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     const base = g.playerCenter(0);
@@ -127,17 +128,18 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
     };
 
     // The tagged field commander keeps the sabre override; give the mission time for the tag to land.
-    const { commanderById } = await import('/src/model/defs/commanders.ts');
     let time = 20;
     for (let i = 0; i < 180; i++) {
       time += 1 / 60;
       g.loop.onUpdate(1 / 60, time);
     }
-    const commander = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead && commanderById(u.tag) && u.rig);
+    const commander = [...g.units.values()].find(
+      (u: any) => u.owner === 0 && !u.dead && commanderTags.includes(u.tag) && u.rig,
+    );
     const commanderClip = commander?.rig?.actions?.get('attack')?.getClip().name ?? null;
 
     return { rifleman: attack(rifleman), soldier: attack(soldier), commander: commanderClip };
-  });
+  }, Object.keys(COMMANDERS));
 
   expect(result.rifleman.variant).toMatch(/^republica_ranged_[fm]$/);
   expect(result.rifleman.state).toBe('attack');

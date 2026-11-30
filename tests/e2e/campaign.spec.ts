@@ -586,23 +586,31 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
   const surrender = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const m = g.mission;
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 4) as any[];
-    for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+    // The surrender anchors on the mission focus (Chan Chan), not on the kit's composition anchor.
+    const anchor = m.getObjectiveAnchor('obj_rendicion') as { x: number; z: number };
+    // The whole army marches: the commander is a required protect objective, and the four-unit slice
+    // left him behind at the canal.
+    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead) as any[];
+    const placeAt = (point: { x: number; z: number }): void => {
+      for (const u of army) u.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
+    };
+    placeAt(anchor);
     const dt = 1 / 60;
     let t = 0.1;
-    for (let i = 0; i < Math.ceil(32 / dt) && !m.ended; i++) {
+    // The hold is 30 s; leave margin for the act card that opens when the gate closes.
+    for (let i = 0; i < Math.ceil(36 / dt) && !m.ended; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+      placeAt(anchor);
       g.update(dt, t);
       t += dt;
     }
     return {
       surrender: m.getObjectiveState('obj_rendicion') as string,
       won: m.won as boolean | null,
+      progress: m.getObjectiveProgress('obj_rendicion'),
     };
   });
-  expect(surrender.surrender).toBe('completed');
+  expect(surrender.surrender, JSON.stringify(surrender)).toBe('completed');
   expect(surrender.won).toBe(true);
 });
 
