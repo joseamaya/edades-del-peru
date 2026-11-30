@@ -244,6 +244,22 @@ describe('campaign mission contract', () => {
     expect(leaked).toEqual([]);
   });
 
+  it('lets the Breña act III trigger fire after the rockfall', () => {
+    // The rockfall and the act III trigger shared `t_galgas`; `fired` is keyed by id, so the rockfall
+    // consumed it and completing a2_galgas never opened a3_huamachuco. Keep the two ids apart.
+    const game = headlessMission('m_brena');
+    try {
+      const mission = game.mission!;
+      (mission as unknown as { fired: Set<string> }).fired.add('t_galgas');
+      (mission as unknown as { complete: (id: string) => void }).complete('a2_galgas');
+      mission.update(1 / 60, 0);
+      expect(mission.getObjectiveState('a3_huamachuco'), 'the act III goal never activated').toBe('activo');
+    } finally {
+      game.destroy();
+      setAutoStart(true);
+    }
+  });
+
   it('holds Caral’s assembly on the Plaza Central, not on the site focus', () => {
     const mission = MISSIONS.find((m) => m.id === 'm1_caral')!;
     const game = headlessMission('m1_caral');

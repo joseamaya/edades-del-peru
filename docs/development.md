@@ -356,8 +356,10 @@ Definition of Done and the building audit see
   and new hidden objectives declare `afterPhase`/`requires` so a save written before they existed repairs
   itself on load. A repeating trigger (`repeat` + `cooldown`) can be capped with `maxFires`; the count is
   saved (`fireCounts`, and an old save without it counts a fired trigger as one), so a reload does not restart
-  the relief columns. Trigger conditions never use `state: 'activate'`: it is true for a pending goal, so it
-  fires at the mission start. The `requires` repair only runs when the trigger that activates the objective is already
+  the relief columns. Trigger ids must be unique within a mission: `fired` is keyed by id, so a repeated id
+  marks both triggers fired when the first one runs (m_brena's rockfall silently disabled its Act III trigger);
+  `tests/campaign.test.ts` enforces it. Trigger conditions never use `state: 'activate'`: it is true for a
+  pending goal, so it fires at the mission start. The `requires` repair only runs when the trigger that activates the objective is already
   in `fired`; objectives that no trigger activates (optional card actions) and triggers still to fire are
   left for the normal evaluation. `ObjectiveDef.minUnits` makes a `hold` wait for a crew (Caral's Act IV departure
   needs three workers on its own beach marker, away from the fishing banks); `legacyPhases` restores the
