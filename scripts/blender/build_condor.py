@@ -256,21 +256,22 @@ def build_actions(arm):
                    'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Head': (0, 0, 0.05)}),
         ],
     )
-    # Flap: a two-beat wing beat; the outer wing trails the inner one, the body rocks gently. 24 frames.
+    # Flap: a two-beat wing beat that starts and ends near the soar pose, so switching in and out of the glide
+    # is a lift, not a pop. The outer wing trails the inner one and the body rocks gently. 24 frames.
     make_action(
         arm,
         'Flap',
         [
-            (0, {'WingL1': (0.62, 0, 0), 'WingR1': (0.62, 0, 0), 'WingL2': (0.22, 0, 0),
-                 'WingR2': (0.22, 0, 0), 'Torso': (-0.05, 0, 0), 'Tail': (-0.05, 0, 0)}),
-            (6, {'WingL1': (0.05, 0, 0), 'WingR1': (0.05, 0, 0), 'WingL2': (-0.08, 0, 0),
-                 'WingR2': (-0.08, 0, 0), 'Torso': (0, 0, 0), 'Head': (0.03, 0, 0)}),
-            (12, {'WingL1': (-0.28, 0, 0), 'WingR1': (-0.28, 0, 0), 'WingL2': (-0.2, 0, 0),
-                  'WingR2': (-0.2, 0, 0), 'Torso': (0.05, 0, 0), 'Tail': (0.06, 0, 0)}),
-            (18, {'WingL1': (0.1, 0, 0), 'WingR1': (0.1, 0, 0), 'WingL2': (0.02, 0, 0),
-                  'WingR2': (0.02, 0, 0), 'Torso': (0.02, 0, 0), 'Head': (-0.02, 0, 0)}),
-            (24, {'WingL1': (0.62, 0, 0), 'WingR1': (0.62, 0, 0), 'WingL2': (0.22, 0, 0),
-                  'WingR2': (0.22, 0, 0), 'Torso': (-0.05, 0, 0), 'Tail': (-0.05, 0, 0)}),
+            (0, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
+                 'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0)}),
+            (6, {'WingL1': (0.6, 0, 0), 'WingR1': (0.6, 0, 0), 'WingL2': (0.2, 0, 0),
+                 'WingR2': (0.2, 0, 0), 'Torso': (-0.05, 0, 0), 'Tail': (-0.05, 0, 0)}),
+            (12, {'WingL1': (-0.24, 0, 0), 'WingR1': (-0.24, 0, 0), 'WingL2': (-0.16, 0, 0),
+                  'WingR2': (-0.16, 0, 0), 'Torso': (0.03, 0, 0), 'Tail': (0.06, 0, 0), 'Head': (0.03, 0, 0)}),
+            (18, {'WingL1': (0.24, 0, 0), 'WingR1': (0.24, 0, 0), 'WingL2': (0.04, 0, 0),
+                  'WingR2': (0.04, 0, 0), 'Torso': (0.01, 0, 0), 'Head': (-0.02, 0, 0)}),
+            (24, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
+                  'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0)}),
         ],
     )
 
