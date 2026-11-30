@@ -22,6 +22,7 @@ en lugar de inventarlo.
 - [`tecnologias.md`](./tecnologias.md) — ventana histórica de las tecnologías (cronología y ámbito cultural).
 - [`combate.md`](./combate.md) — contrato de diseño de clases y counters (abstracción, no dato medido).
 - [`comercio.md`](./comercio.md) — base histórica de mercados, caravanas de llamas y redes de intercambio.
+- [`fauna.md`](./fauna.md) — especies representadas, ámbito documentado y certeza (incluye la inferencia del venado de costa y selva).
 - [`fuentes.md`](./fuentes.md) — bibliografía y fuentes por dossier.
 - [`civilizaciones/`](./civilizaciones/) — un dossier por civilización/facción.
 - [`campanas/`](./campanas/) — un dossier por misión de campaña.

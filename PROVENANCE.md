@@ -1663,7 +1663,8 @@ slot is absent (offline / without assets).
   [`docs/historia/campanas/caral.md`](./docs/historia/campanas/caral.md). Reusing that model on other coasts
   and in the jungle is an **inferred generic game abstraction**, not a species claim. The Caral ambient deer
   uses the Blender kit `caral_deer.glb`; the hunt deer uses the procedural `faunaModels.ts` template. No new
-  asset or SHA is introduced.
+  asset or SHA is introduced. Per-species certainty is recorded in
+  [`docs/historia/fauna.md`](./docs/historia/fauna.md).
 
 ## Reference images (AI generation input)
 

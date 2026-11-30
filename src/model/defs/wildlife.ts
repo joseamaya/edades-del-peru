@@ -30,7 +30,10 @@ export function wildlifeModelChoice(id: SpeciesId): RigModelChoice | null {
 
 export type HuntSpecies = Extract<SpeciesId, 'vicuna' | 'deer'>;
 
-/** Coast/jungle reuse the Caral deer as an inferred game abstraction; the highlands use the vicuña. */
+/**
+ * Coast/jungle reuse the Caral deer as an inferred game abstraction
+ * (`docs/historia/fauna.md`); the highlands use the vicuña.
+ */
 export function huntSpeciesFor(mapType: MapType): HuntSpecies {
   switch (mapType) {
     case 'andes':
