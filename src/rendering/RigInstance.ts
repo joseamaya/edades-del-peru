@@ -67,7 +67,13 @@ export class RigInstance {
       this.hitAction.setLoop(THREE.LoopOnce, 1);
       this.hitAction.clampWhenFinished = true;
     }
-    for (const state of RIG_CLIP_STATES) {
+    // The shared states plus anything the asset or the variant maps (a variant can add a clip the base asset
+    // omits, e.g. the Andean worker's felling swing); fauna add `eat` and fliers `flap`.
+    const states = new Set<RigClipState>(RIG_CLIP_STATES);
+    for (const state of Object.keys(asset.definition.clips) as RigClipState[]) states.add(state);
+    const overrides = variant ? RIG_VARIANT_CLIPS[variant] : undefined;
+    if (overrides) for (const state of Object.keys(overrides) as RigClipState[]) states.add(state);
+    for (const state of states) {
       const override = variant ? RIG_VARIANT_CLIPS[variant]?.[state] : undefined;
       const name = override === null ? undefined : (override ?? asset.definition.clips[state]);
       const clip = name ? asset.clipNames.get(name) : undefined;

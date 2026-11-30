@@ -103,9 +103,11 @@ field commander is Bolognesi. Do not add him to the mission's `commanders` list 
 
 ## Animation minimums
 
-The shared rig states are `idle | walk | walk_carry | run | gather | build | attack | eat` (`RIG_CLIP_STATES` in
-`src/model/defs/modelAssets.ts`). Only `idle` is mandatory; a missing state falls back to `idle`, except `run`,
-which falls back to `walk`. `eat` is fauna-only.
+The rig states are `idle | walk | walk_carry | run | gather | chop | build | attack | eat` (`RIG_CLIP_STATES` in
+`src/model/defs/modelAssets.ts`), plus the fauna-only `flap`. A rig registers every state its asset or its
+variant maps, so a variant can add a clip the base asset omits (the Andean worker's felling swing). Only `idle`
+is mandatory; a missing state falls back to `idle`, except `run`, which falls back to `walk`. A terrestrial fauna
+rig grazes with `eat`; a flying rig's `idle` is its glide loop (the condor's `Soar`) and `flap` is the wing beat.
 
 - A named commander who is tagged to a unit uses the clip set of that unit role (worker, scout, soldier,
   ranged, mounted, siege or vehicle). A commander with no field unit has no field animation.

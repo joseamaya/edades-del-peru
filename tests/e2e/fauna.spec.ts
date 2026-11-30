@@ -100,6 +100,42 @@ test('the llama and vicuña use their rigged models and keep the procedural fall
   expect(afterDestroy.find((asset) => asset.id === 'llama')?.state).toBe('idle');
 });
 
+test('the condor flies its rig above the andes', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+
+  await page.goto('/?play=1&seed=777&map=andes&low=1&fog=0&noloop=1');
+  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
+    timeout: 30_000,
+  });
+  await step(page, 240);
+
+  const state = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    return {
+      region: g.mapProfile.region as string,
+      assets: (window as unknown as { __modelAssets: () => AssetStatus[] }).__modelAssets(),
+      condors: (g.wildlife.debugSnapshot() as WildlifeEntry[])
+        .filter((a) => a.species === 'condor')
+        .map((a) => ({ ...a, ground: g.terrain.getHeight(a.x, a.z) as number })),
+    };
+  });
+  expect(state.region).toBe('andean_valley');
+  expect(state.assets.find((asset) => asset.id === 'condor')?.state).toBe('ready');
+  expect(state.condors.length).toBeGreaterThan(0);
+  for (const condor of state.condors) {
+    expect(condor.rigged).toBe(true);
+    expect(condor.y - condor.ground).toBeGreaterThan(5);
+    expect(['idle', 'flap']).toContain(condor.state);
+  }
+  expect(errors).toEqual([]);
+
+  await page.evaluate(() => (window as unknown as { game: { destroy: () => void } }).game.destroy());
+});
+
 test('hunt nodes start as a walking herd and become stylised carcasses', async ({ page }) => {
   await page.goto('/?play=1&seed=777&map=altiplano&low=1&fog=0&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {

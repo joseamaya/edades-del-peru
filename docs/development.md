@@ -188,10 +188,11 @@ Definition of Done and the building audit see
   stores `constructionProgress`).
 - **Ambient life (visual only)**: `src/model/defs/props.ts` (cacti, totora, rocks, shrubs) and
   `src/model/defs/wildlife.ts` (llama, vicuña, condor, pelican) are **pure** planners over the region profile +
-  seed. `src/rendering/Props.ts` instances the props; `src/rendering/Wildlife.ts` renders the fauna. The **llama
-  and vicuña** use their project models (`llama`, `scripts/blender/build_llama.py`; `vicuna`,
-  `scripts/blender/build_vicuna.py`) with idle/walk/eat clips; the other species and any asset-load failure keep
-  the cached procedural templates (`src/rendering/faunaModels.ts`) built from
+  seed. `src/rendering/Props.ts` instances the props; `src/rendering/Wildlife.ts` renders the fauna. The
+  **llama, vicuña and condor** use their project models (`llama`, `scripts/blender/build_llama.py`; `vicuna`,
+  `scripts/blender/build_vicuna.py`; `condor`, `scripts/blender/build_condor.py`) with idle/walk/eat clips (the
+  condor soars and flaps); the pelican and any asset-load failure keep the cached procedural templates
+  (`src/rendering/faunaModels.ts`) built from
   rounded/capsule shapes with **vertex-colour AO** and **articulated legs/wings** (shared geometry + one shared
   material; diagonal gait and wing flap). No entities, obstacles or save; regenerated deterministically on load,
   templates freed by `clearFaunaTemplates` in `Game.destroy`.
@@ -1086,8 +1087,9 @@ Definition of Done and the building audit see
 Local `*.glb` files live in `src/assets/models/`. The registry (`src/rendering/modelAssetRegistry.ts`) maps an
 asset id to its bundled URL, scale, yaw offset and **clip names**; the game states are
 `idle | walk | walk_carry | run | gather | build | attack | eat` (`RIG_CLIP_STATES` in
-`src/model/defs/modelAssets.ts`; `eat` is used by fauna). Only `idle` is mandatory; a missing state falls back to
-`idle`, except `run`, which falls back to `walk` so a rig without a gallop keeps its locomotion. A requested
+`src/model/defs/modelAssets.ts`; `eat` and the fauna-only `flap` are used by fauna). A rig registers every state
+its asset or variant maps. Only `idle` is mandatory; a missing state falls back to `idle`, except `run`, which
+falls back to `walk` so a rig without a gallop keeps its locomotion. A requested
 attack with no action logs a `[rig]` warning instead of failing silently. Death uses the rig's `Death` clip when
 present (`RigInstance.playDeath`) and the shared topple/corpse FX; rigs without one freeze their current pose.
 
@@ -1240,11 +1242,12 @@ mission region); the **period does not add/remove fauna** — ambient life is a 
 llama is documented from the Andean camelid herding dossiers (`docs/historia/civilizaciones/collas_lupaca.md`,
 `recuay.md`); no new species or spawn rule is added.
 
-`wildlifeModelChoice('llama')` and `wildlifeModelChoice('vicuna')` return the project assets;
+`wildlifeModelChoice('llama')`, `('vicuna')` and `('condor')` return the project assets;
 `wildlifeModelAssetIds(region)` derives the preload list from that same mapping and the region weights during
 `boot()` (main resolves the region with the same `resolveMapProfile` arguments as `Game`). `Wildlife.spawn` asks
 for a rig through `acquireRig`; if it is unavailable it builds the procedural animal exactly as before. The
-llama and vicuña are project-authored models, not new species; condor/pelican stay procedural in this iteration.
+llama, vicuña and condor are project-authored models, not new species; the pelican stays procedural in this
+iteration.
 
 The **caravan** reuses the same llama with a presentation-only `caravan` variant
 (`src/rendering/caravanAttire.ts`): a cargo pack, side sacks and ropes attached to the `Back` bone, so the trade
@@ -1257,8 +1260,12 @@ The rig plays `walk` while it advances its deterministic orbit and stops to play
 sinusoidal cycle per animal; walk playback follows the orbit speed. The root sits at `Terrain.getHeight`, the model
 is grounded at its bind-pose feet with a 2 cm clearance, and both rig and procedural animals now face their actual
 travel direction (the orbit tangent is `(-sin, cos)`, so the yaw is `-angle`).
-The llama is the project-authored camelid of the existing llama species, not a new species; vicuña/condor/pelican
-remain procedural. Rigged fauna uses the same shared cache/clone/refcount rules as the worker.
+The llama is the project-authored camelid of the existing llama species, not a new species; the pelican remains
+procedural. Rigged fauna uses the same shared cache/clone/refcount rules as the worker.
+
+A rigged **flier** is not grounded: the root circles at the template's `flyHeight` with the shared vertical bob,
+plays `idle` (the condor's `Soar` loop) and switches to `flap` every few seconds; flying rigs skip the shadow pass,
+as the procedural fliers already did.
 
 Measured cost on the altiplano map at the **configured 12 animals** (direct render, shadows included): the
 project llama consolidates to one mesh and **2 draw calls / 2,398 triangles per animal** (main + shadow); the
@@ -1268,12 +1275,12 @@ cost measured in-browser: **0.058 ms/step** (software renderer), well below the 
 covers spawn, clip states, terrain grounding, facing, procedural fallback and teardown, while
 `tests/e2e/ambient.spec.ts` still verifies the procedural limbs. Evidence:
 `docs/media/llama-clips.webp`, `docs/media/llama-caravan.webp` and `docs/media/llama-herd.webp` (project llama),
-plus `docs/media/vicuna-herd.webp` (project vicuña); the older `fauna-llama-*` pairs used the retired CC0 alpaca
-stand-in.
+plus `docs/media/vicuna-herd.webp` (project vicuña) and `docs/media/condor-soar.webp` (project condor); the older
+`fauna-llama-*` pairs used the retired CC0 alpaca stand-in.
 
-Next iteration for fauna: replace condor/pelican, add flight-specific states and terrain-avoidance if a rigged
-bird is added, and evaluate per-species LOD/update throttling at the 16-animal cap. The hunt herd still uses the
-procedural template.
+The project condor is one skinned mesh, **1 draw call / 1,888 triangles** (no shadow pass), with `Soar` and
+`Flap`. Next iteration for fauna: replace the pelican, and evaluate per-species LOD/update throttling at the
+16-animal cap. The hunt herd still uses the procedural template.
 
 ## Debugging / automation
 

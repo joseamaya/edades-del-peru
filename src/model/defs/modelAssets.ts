@@ -37,6 +37,7 @@ export type ModelAssetId =
   | 'ual_mannequin'
   | 'llama'
   | 'vicuna'
+  | 'condor'
   | 'caral_worker'
   | 'tambotoco_hero'
   | 'mounted_rig'
@@ -77,9 +78,14 @@ export type RigVariant =
   | SiegeRigVariant
   | VehicleRigVariant;
 
-/** Animation states mapped to clips; `eat` is fauna-only. A rig may omit any state except `idle`. */
-export type RigClipState = 'idle' | 'walk' | 'walk_carry' | 'run' | 'gather' | 'chop' | 'build' | 'attack' | 'eat';
+/**
+ * Animation states mapped to clips; `eat` and `flap` are fauna-only. A rig may omit any state except `idle`.
+ * A flying rig's `idle` is its gliding loop (the condor soars) and `flap` is the wing beat.
+ */
+export type RigClipState =
+  'idle' | 'walk' | 'walk_carry' | 'run' | 'gather' | 'chop' | 'build' | 'attack' | 'eat' | 'flap';
 
+/** The states every rig understands; fauna map `eat` (grazing) and fliers `flap` on their own assets. */
 export const RIG_CLIP_STATES: readonly RigClipState[] = [
   'idle',
   'walk',

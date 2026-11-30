@@ -7,6 +7,7 @@ import { CARAL_WORKER_SHADOW_SKIP_MESHES, type ModelAssetId, type RigClipState }
  */
 import llamaUrl from '../assets/models/llama.glb?url';
 import vicunaUrl from '../assets/models/vicuna.glb?url';
+import condorUrl from '../assets/models/condor.glb?url';
 import caralWorkerUrl from '../assets/models/caral_worker.glb?url';
 import tambotocoHeroUrl from '../assets/models/tambotoco_hero.glb?url';
 import mountedHorseUrl from '../assets/models/quaternius_horse.glb?url';
@@ -43,6 +44,7 @@ export interface ModelAssetDefinition {
 
 const LLAMA_URL = llamaUrl;
 const VICUNA_URL = vicunaUrl;
+const CONDOR_URL = condorUrl;
 const CARAL_WORKER_URL = caralWorkerUrl;
 const MOUNTED_RIG_URL = mountedHorseUrl;
 const SIEGE_RIG_URL = siegeRigUrl;
@@ -208,6 +210,21 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
       idle: 'Idle',
       walk: 'Walk',
       eat: 'Eating',
+    },
+  },
+  /**
+   * Project condor (`scripts/blender/build_condor.py`): the Andean flier. A ~3.2 m wingspan after `scale`;
+   * it never lands, so the model is not grounded and its `idle` is the soaring loop.
+   */
+  condor: {
+    url: CONDOR_URL,
+    scale: 0.95,
+    yawOffset: 0,
+    ground: false,
+    consolidate: true,
+    clips: {
+      idle: 'Soar',
+      flap: 'Flap',
     },
   },
 };

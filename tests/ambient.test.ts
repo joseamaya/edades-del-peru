@@ -82,14 +82,16 @@ describe('ambient wildlife planning', () => {
     expect(planWildlife('high_andes', 42, SIZE, 12, makeQuery({ height: 0 }))).toEqual([]);
   });
 
-  it('maps the llama and vicuña to their rigged assets', () => {
+  it('maps the llama, vicuña and condor to their rigged assets', () => {
     expect(wildlifeModelChoice('llama')).toEqual({ asset: 'llama' });
     expect(wildlifeModelChoice('vicuna')).toEqual({ asset: 'vicuna' });
-    expect(wildlifeModelChoice('condor')).toBeNull();
+    expect(wildlifeModelChoice('condor')).toEqual({ asset: 'condor' });
+    expect(wildlifeModelChoice('pelican')).toBeNull();
     const highland = wildlifeModelAssetIds('high_andes');
     expect(highland).toContain('llama');
     expect(highland).toContain('vicuna');
-    expect(wildlifeModelAssetIds('amazon')).toEqual([]);
+    expect(highland).toContain('condor');
+    expect(wildlifeModelAssetIds('amazon')).toEqual(['condor']);
   });
 
   it('places highland fauna with known species', () => {

@@ -238,6 +238,16 @@ export class Wildlife {
       }
 
       this.scene.add(group);
+      // A flier is a speck in the sky: two extra shadow draws buy nothing (the procedural path skips them
+      // too), and the rig loader enables casters on every mesh.
+      if (rig && !t.ground) {
+        rig.root.traverse((object) => {
+          const mesh = object as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.castShadow = false;
+          mesh.receiveShadow = false;
+        });
+      }
       this.animals.push({
         species: s.id,
         group,
@@ -263,6 +273,21 @@ export class Wildlife {
     this.time += dt;
     for (const a of this.animals) {
       if (a.rig) {
+        // A rigged flier never lands: it circles at `flyHeight`, holding the soar loop and beating its
+        // wings every few seconds.
+        if (!a.template.ground) {
+          const angle = a.phase + this.time * a.angSpeed;
+          const x = a.homeX + Math.cos(angle) * a.radius;
+          const z = a.homeZ + Math.sin(angle) * a.radius;
+          const y = a.heightAt(x, z);
+          const bob = Math.sin(this.time * (a.template.bobRate ?? 1.6) + a.bobPhase) * (a.template.bobAmp ?? 0.25);
+          a.group.position.set(x, y + a.template.flyHeight + bob, z);
+          a.group.rotation.y = -angle;
+          a.rig.play(Math.sin(this.time * 0.55 + a.bobPhase) > 0.55 ? 'flap' : 'idle', 0.3);
+          a.rig.setPlaybackRate(1);
+          a.rig.update(dt);
+          continue;
+        }
         const grazing = Math.sin(this.time * GRAZE_RATE + a.bobPhase) > GRAZE_THRESHOLD;
         if (!grazing) a.angle += a.angSpeed * dt;
         const x = a.homeX + Math.cos(a.angle) * a.radius;
