@@ -101,6 +101,8 @@ async function main() {
               { group: birds[0], distance: Infinity },
             ).group;
             g.loop.stop();
+            // Place names are HTML overlays; hide them so the bird is the only subject.
+            if (g.worldLabels?.root) g.worldLabels.root.style.display = 'none';
             const cam = g.camera.camera;
             const THREE = window.THREE;
             const quaternion = new THREE.Quaternion();
@@ -108,8 +110,8 @@ async function main() {
             const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
             const right = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
             const target = bird.position.clone();
-            cam.position.copy(target).addScaledVector(right, 4.2).addScaledVector(forward, -3.2);
-            cam.position.y -= 1.1;
+            cam.position.copy(target).addScaledVector(right, 3.4).addScaledVector(forward, 3.4);
+            cam.position.y -= 0.5;
             cam.lookAt(target.x, target.y, target.z);
             g.renderer.render(g.scene, cam);
             return {

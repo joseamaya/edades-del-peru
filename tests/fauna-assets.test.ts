@@ -104,6 +104,20 @@ describe('rigged fauna assets', () => {
     );
   });
 
+  it('articulates the condor neck and wings across the soar and flap clips', async () => {
+    await loadModelAssetFromData('condor', condorGlb);
+    const rig = acquireRig('condor')!;
+    rig.play('idle', 0);
+    rig.update(0.5);
+    const neckSoar = rig.root.getObjectByName('Neck2')!.quaternion.clone();
+    const wingSoar = rig.root.getObjectByName('WingL1')!.quaternion.clone();
+    rig.play('flap', 0);
+    rig.update(0.25);
+    expect(rig.root.getObjectByName('Neck2')!.quaternion.equals(neckSoar)).toBe(false);
+    expect(rig.root.getObjectByName('WingL1')!.quaternion.equals(wingSoar)).toBe(false);
+    rig.dispose();
+  });
+
   it('keeps the procedural condor when its asset is unavailable', () => {
     const wildlife = new Wildlife(new THREE.Scene());
     wildlife.spawn([{ id: 'condor', x: 4, z: 6, scale: 1 }], () => 0);

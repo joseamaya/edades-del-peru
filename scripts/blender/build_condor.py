@@ -2,10 +2,11 @@
 
 The procedural condor in `src/rendering/faunaModels.ts` was the last Andean bird without a project model
 (see #620). This is a stylised Andean condor in flight: a black body with a white neck ruff and a pale
-hooked beak, a ~3 m wingspan split into an inner and an outer wing bone, and a fanned tail, so the rig can
+hooked beak, a ~3.2 m wingspan split into an inner and an outer wing bone, and a fanned tail, so the rig can
 soar and flap. Clips: `Soar` (the gliding loop the game plays as `idle`) and `Flap`.
 
-Game-safe output: Principled BSDF, flat colours, three materials, one skinned mesh, one armature.
+Game-safe output: Principled BSDF, flat colours, four materials baked to vertex colours at load, one skinned
+mesh, one armature.
 Blender Z-up, exported Y-up; the front faces -Y in Blender, i.e. +Z in the game. Origin at the body centre.
 
 Run from the repository root:
@@ -23,6 +24,9 @@ import bmesh
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import fauna_kit as fk  # noqa: E402  (needs the script directory on sys.path)
 OUT = os.path.join(ROOT, 'art-src', 'blender', 'exports', 'condor', 'condor.glb')
 GAME = os.path.join(ROOT, 'src', 'assets', 'models', 'condor.glb')
 
@@ -37,69 +41,6 @@ def parse_args():
     return stills, render_only
 
 
-def srgb(value):
-    raw = value.lstrip('#')
-    out = []
-    for i in (0, 2, 4):
-        c = int(raw[i : i + 2], 16) / 255
-        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
-    return (*out, 1.0)
-
-
-def material(name, colour, roughness=0.9):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    bsdf = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    bsdf.inputs['Base Color'].default_value = srgb(colour)
-    bsdf.inputs['Roughness'].default_value = roughness
-    bsdf.inputs['Metallic'].default_value = 0.0
-    mat.diffuse_color = srgb(colour)
-    return mat
-
-
-def object_from(name, bm, mat, group, smooth=True):
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(mat)
-    for poly in mesh.polygons:
-        poly.use_smooth = smooth
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    if group:
-        obj.vertex_groups.new(name=group).add(range(len(mesh.vertices)), 1.0, 'REPLACE')
-    return obj
-
-
-def ellipsoid(name, centre, radii, mat, group, segments=20, rings=12, smooth=True):
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=rings, radius=1.0)
-    c = Vector(centre)
-    for v in bm.verts:
-        v.co = Vector((v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2])) + c
-    return object_from(name, bm, mat, group, smooth)
-
-
-def capsule(name, a, b, radius_a, radius_b, mat, group, segments=12, smooth=True):
-    a, b = Vector(a), Vector(b)
-    direction = b - a
-    bm = bmesh.new()
-    bmesh.ops.create_cone(
-        bm,
-        cap_ends=True,
-        cap_tris=False,
-        segments=segments,
-        radius1=radius_a,
-        radius2=radius_b,
-        depth=direction.length,
-    )
-    rotation = direction.to_track_quat('Z', 'Y')
-    mid = (a + b) / 2
-    for v in bm.verts:
-        v.co = rotation @ v.co + mid
-    return object_from(name, bm, mat, group, smooth)
-
-
 def plate(name, points, z, thickness, mat, group, smooth=False):
     """A flat planform in the XY plane (wing / tail), extruded `thickness` around `z`."""
     bm = bmesh.new()
@@ -112,7 +53,7 @@ def plate(name, points, z, thickness, mat, group, smooth=False):
         j = (i + 1) % n
         bm.faces.new((top[i], top[j], bottom[j], bottom[i]))
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    return object_from(name, bm, mat, group, smooth)
+    return fk.object_from(name, bm, mat, group, smooth)
 
 
 def feather(name, root, tip, width, mat, group):
@@ -134,16 +75,16 @@ def build_parts(mats):
     parts = []
     body, ruff, beak, skin = mats
     # Plump body and the white neck ruff that reads as a condor from below.
-    parts.append(ellipsoid('body', (0, 0.02, 0), (0.19, 0.44, 0.2), body, 'Torso'))
-    parts.append(ellipsoid('chest', (0, -0.3, 0.02), (0.17, 0.2, 0.17), body, 'Torso'))
-    parts.append(ellipsoid('ruff', (0, -0.44, 0.09), (0.17, 0.09, 0.15), ruff, 'Torso', 16, 10))
+    parts.append(fk.ellipsoid('body', (0, 0.02, 0), (0.19, 0.44, 0.2), body, 'Torso', 20, 12))
+    parts.append(fk.ellipsoid('chest', (0, -0.3, 0.02), (0.17, 0.2, 0.17), body, 'Torso', 20, 12))
+    parts.append(fk.ellipsoid('ruff', (0, -0.44, 0.09), (0.17, 0.09, 0.15), ruff, 'Torso', 16, 10))
     # Bare neck and head, with a hooked ivory beak; the iris is the only dark detail on the head.
-    parts.append(capsule('neck', (0, -0.42, 0.09), (0, -0.63, 0.22), 0.075, 0.055, skin, 'Neck1', 10))
-    parts.append(ellipsoid('head', (0, -0.71, 0.24), (0.075, 0.11, 0.08), skin, 'Head', 14, 9))
-    parts.append(capsule('beak', (0, -0.78, 0.235), (0, -0.9, 0.215), 0.045, 0.022, beak, 'Head', 10))
-    parts.append(capsule('beak_hook', (0, -0.9, 0.215), (0, -0.93, 0.16), 0.022, 0.005, beak, 'Head', 8))
+    parts.append(fk.blended_neck('neck', (0, -0.42, 0.09), (0, -0.63, 0.22), 0.075, 0.055, skin, 'Neck1', 'Neck2'))
+    parts.append(fk.ellipsoid('head', (0, -0.71, 0.24), (0.075, 0.11, 0.08), skin, 'Head', 14, 9))
+    parts.append(fk.capsule('beak', (0, -0.78, 0.235), (0, -0.9, 0.215), 0.045, 0.022, beak, 'Head', 10))
+    parts.append(fk.capsule('beak_hook', (0, -0.9, 0.215), (0, -0.93, 0.16), 0.022, 0.005, beak, 'Head', 8))
     for side, sx in (('L', 1), ('R', -1)):
-        parts.append(ellipsoid(f'eye_{side}', (sx * 0.058, -0.76, 0.265), (0.014, 0.018, 0.018), body, 'Head', 8, 6))
+        parts.append(fk.ellipsoid(f'eye_{side}', (sx * 0.058, -0.76, 0.265), (0.014, 0.018, 0.018), body, 'Head', 8, 6))
     # Wings: an inner plate and a swept outer plate per side, split at the elbow bone, plus splayed
     # primaries at the tip so the silhouette reads as a condor from below.
     inner = [(0.1, -0.26), (0.62, -0.22), (0.62, 0.26), (0.1, 0.22)]
@@ -167,7 +108,7 @@ def build_parts(mats):
     parts.append(plate('tail', tail, 0.02, 0.03, body, 'Tail'))
     # Tucked legs: the flier never stands, so these only read from below.
     for side, sx in (('L', 1), ('R', -1)):
-        parts.append(capsule(f'leg_{side}', (sx * 0.08, 0.02, -0.16), (sx * 0.08, 0.16, -0.12), 0.035, 0.025, beak, f'Leg{side}', 8))
+        parts.append(fk.capsule(f'leg_{side}', (sx * 0.08, 0.02, -0.16), (sx * 0.08, 0.16, -0.12), 0.035, 0.025, beak, f'Leg{side}', 8))
     return parts
 
 
@@ -243,17 +184,22 @@ def build_actions(arm):
         'Soar',
         [
             (0, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
-                 'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Head': (0, 0, 0.05)}),
+                 'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Neck1': (0.02, 0, 0.04),
+                 'Neck2': (0.02, 0, 0.03), 'Head': (0, 0, 0.05)}),
             (30, {'WingL1': (dihedral + 0.04, 0, 0.03), 'WingR1': (dihedral + 0.04, 0, -0.03),
                   'WingL2': (-0.03, 0, 0), 'WingR2': (-0.03, 0, 0), 'Tail': (0.02, 0.05, 0),
-                  'Torso': (0, 0, 0.04), 'Head': (0, 0, -0.06)}),
+                  'Torso': (0, 0, 0.04), 'Neck1': (0.03, 0, -0.05), 'Neck2': (0.01, 0, -0.04),
+                  'Head': (0, 0, -0.06)}),
             (60, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
-                  'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Head': (0.02, 0, 0.06)}),
+                  'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Neck1': (-0.02, 0, 0.05),
+                  'Neck2': (0.03, 0, 0.04), 'Head': (0.02, 0, 0.06)}),
             (90, {'WingL1': (dihedral + 0.05, 0, -0.03), 'WingR1': (dihedral + 0.05, 0, 0.03),
                   'WingL2': (-0.05, 0, 0), 'WingR2': (-0.05, 0, 0), 'Tail': (0.02, -0.05, 0),
-                  'Torso': (0, 0, -0.04), 'Head': (0, 0, 0.03)}),
+                  'Torso': (0, 0, -0.04), 'Neck1': (0.04, 0, -0.03), 'Neck2': (0, 0, -0.02),
+                  'Head': (0, 0, 0.03)}),
             (120, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
-                   'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Head': (0, 0, 0.05)}),
+                   'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Neck1': (0.02, 0, 0.04),
+                   'Neck2': (0.02, 0, 0.03), 'Head': (0, 0, 0.05)}),
         ],
     )
     # Flap: a two-beat wing beat that starts and ends near the soar pose, so switching in and out of the glide
@@ -263,15 +209,20 @@ def build_actions(arm):
         'Flap',
         [
             (0, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
-                 'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0)}),
+                 'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Neck1': (0.02, 0, 0.04),
+                 'Neck2': (0.02, 0, 0.03)}),
             (6, {'WingL1': (0.6, 0, 0), 'WingR1': (0.6, 0, 0), 'WingL2': (0.2, 0, 0),
-                 'WingR2': (0.2, 0, 0), 'Torso': (-0.05, 0, 0), 'Tail': (-0.05, 0, 0)}),
+                 'WingR2': (0.2, 0, 0), 'Torso': (-0.05, 0, 0), 'Tail': (-0.05, 0, 0),
+                 'Neck1': (-0.03, 0, 0), 'Neck2': (-0.02, 0, 0), 'Head': (0.04, 0, 0)}),
             (12, {'WingL1': (-0.24, 0, 0), 'WingR1': (-0.24, 0, 0), 'WingL2': (-0.16, 0, 0),
-                  'WingR2': (-0.16, 0, 0), 'Torso': (0.03, 0, 0), 'Tail': (0.06, 0, 0), 'Head': (0.03, 0, 0)}),
+                  'WingR2': (-0.16, 0, 0), 'Torso': (0.03, 0, 0), 'Tail': (0.06, 0, 0),
+                  'Neck1': (0.04, 0, 0), 'Neck2': (0.03, 0, 0), 'Head': (-0.02, 0, 0)}),
             (18, {'WingL1': (0.24, 0, 0), 'WingR1': (0.24, 0, 0), 'WingL2': (0.04, 0, 0),
-                  'WingR2': (0.04, 0, 0), 'Torso': (0.01, 0, 0), 'Head': (-0.02, 0, 0)}),
+                  'WingR2': (0.04, 0, 0), 'Torso': (0.01, 0, 0), 'Neck1': (0.01, 0, 0.02),
+                  'Neck2': (0.01, 0, 0.01), 'Head': (0.01, 0, 0)}),
             (24, {'WingL1': (dihedral, 0, 0), 'WingR1': (dihedral, 0, 0), 'WingL2': (-0.04, 0, 0),
-                  'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0)}),
+                  'WingR2': (-0.04, 0, 0), 'Tail': (0.03, 0, 0), 'Neck1': (0.02, 0, 0.04),
+                  'Neck2': (0.02, 0, 0.03)}),
         ],
     )
 
@@ -312,10 +263,10 @@ def main():
     stills, render_only = parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = (
-        material('MAT-Condor_Body', '#232022', 0.92),
-        material('MAT-Condor_Ruff', '#efe9dd', 0.9),
-        material('MAT-Condor_Beak', '#d9d2c2', 0.7),
-        material('MAT-Condor_Skin', '#b0a094', 0.85),
+        fk.material('MAT-Condor_Body', '#232022', 0.92),
+        fk.material('MAT-Condor_Ruff', '#efe9dd', 0.9),
+        fk.material('MAT-Condor_Beak', '#d9d2c2', 0.7),
+        fk.material('MAT-Condor_Skin', '#b0a094', 0.85),
     )
     parts = build_parts(mats)
     bpy.ops.object.select_all(action='DESELECT')

@@ -208,7 +208,7 @@ the Andes and pelicans on the shore. The **llama pilot** uses the project llama
 its deterministic orbit and stops to graze, grounded on the terrain.
 The **vicuña** uses its own project model (`scripts/blender/build_vicuna.py`, 2,976 triangles, 4 flat
 materials consolidated into one skinned mesh, `Idle`/`Walk`/`Eating`) with the same planner and grounding.
-The **condor** uses its own too (`scripts/blender/build_condor.py`, 1,880 triangles, a ~3.2 m wingspan split
+The **condor** uses its own too (`scripts/blender/build_condor.py`, 1,888 triangles, a ~3.2 m wingspan split
 across two wing bones per side, `Soar`/`Flap`): it circles at the game's flight height, holds the soar loop and
 beats its wings periodically.
 The pelican keeps the procedural body (`src/rendering/faunaModels.ts`) built from rounded shapes with

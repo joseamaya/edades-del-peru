@@ -1657,8 +1657,8 @@ slot is absent (offline / without assets).
   - **Capture**: `yarn capture:fauna --scene=andes-vicuna` writes `review/fauna-andes-vicuna.png`; the
     committed evidence is `docs/media/vicuna-herd.webp`.
 - **Project condor**: `src/assets/models/condor.glb`, authored by `scripts/blender/build_condor.py`.
-  - SHA-256: `2bd10614651606724b66ad3a7abbbafd4025720af0a83feafbc5b86656dcc5a1` (35,124 bytes, meshopt).
-  - Contents: one skinned mesh (1,880 triangles, 4 flat materials baked to vertex colours), a 12-joint
+  - SHA-256: `32000717930d0f7dc66cb9db6f8d1d4ce8598fec65d825dacb4707ad40e8aed7` (36,724 bytes, meshopt).
+  - Contents: one skinned mesh (1,888 triangles, 4 flat materials baked to vertex colours), a 12-joint
     armature (`root`, `Torso`, `Neck1`/`Neck2`/`Head`, `WingL1`/`WingL2`, `WingR1`/`WingR2`, `Tail`,
     `LegL`/`LegR`), and the `Soar` and `Flap` clips.
   - Licence: project-owned procedural geometry (no third-party asset). The source is

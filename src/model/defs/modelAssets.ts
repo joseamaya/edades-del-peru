@@ -85,7 +85,7 @@ export type RigVariant =
 export type RigClipState =
   'idle' | 'walk' | 'walk_carry' | 'run' | 'gather' | 'chop' | 'build' | 'attack' | 'eat' | 'flap';
 
-/** The shared humanoid states, in playback-priority order; fauna add `eat` and `flap` on their own rigs. */
+/** The states every rig understands; fauna map `eat` (grazing) and fliers `flap` on their own assets. */
 export const RIG_CLIP_STATES: readonly RigClipState[] = [
   'idle',
   'walk',

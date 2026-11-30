@@ -1087,8 +1087,9 @@ Definition of Done and the building audit see
 Local `*.glb` files live in `src/assets/models/`. The registry (`src/rendering/modelAssetRegistry.ts`) maps an
 asset id to its bundled URL, scale, yaw offset and **clip names**; the game states are
 `idle | walk | walk_carry | run | gather | build | attack | eat` (`RIG_CLIP_STATES` in
-`src/model/defs/modelAssets.ts`; `eat` and `flap` are used by fauna). Only `idle` is mandatory; a missing state
-falls back to `idle`, except `run`, which falls back to `walk` so a rig without a gallop keeps its locomotion. A requested
+`src/model/defs/modelAssets.ts`; `eat` and the fauna-only `flap` are used by fauna). A rig registers every state
+its asset or variant maps. Only `idle` is mandatory; a missing state falls back to `idle`, except `run`, which
+falls back to `walk` so a rig without a gallop keeps its locomotion. A requested
 attack with no action logs a `[rig]` warning instead of failing silently. Death uses the rig's `Death` clip when
 present (`RigInstance.playDeath`) and the shared topple/corpse FX; rigs without one freeze their current pose.
 
@@ -1277,7 +1278,7 @@ covers spawn, clip states, terrain grounding, facing, procedural fallback and te
 plus `docs/media/vicuna-herd.webp` (project vicuña) and `docs/media/condor-soar.webp` (project condor); the older
 `fauna-llama-*` pairs used the retired CC0 alpaca stand-in.
 
-The project condor is one skinned mesh, **1 draw call / 1,880 triangles** (no shadow pass), with `Soar` and
+The project condor is one skinned mesh, **1 draw call / 1,888 triangles** (no shadow pass), with `Soar` and
 `Flap`. Next iteration for fauna: replace the pelican, and evaluate per-species LOD/update throttling at the
 16-animal cap. The hunt herd still uses the procedural template.
 
