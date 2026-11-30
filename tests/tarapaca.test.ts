@@ -72,6 +72,8 @@ describe('Tarapacá battle contract', () => {
     expect(distance(pachica.pos!, village.pos!)).toBeGreaterThan((pachica.radius ?? 0) + 40);
     const aArica = mTarapaca.objectives.find((o) => o.id === 'a3_retirada')!;
     expect(aArica.pos!.dz).toBeLessThan(village.pos!.dz - 60);
+    // The army may be spent when the heights are held; the retreat is the commander's, as in the Breña.
+    expect(aArica.entityTag, 'the retreat must name Cáceres').toBe('caceres');
   });
 
   it('gives the heights a parapet and the ground an Atacama palette', () => {

@@ -11,7 +11,8 @@ import { installHeritageClick, type HeritageClickWindow } from './heritage';
  * `m_lima_1821`, which goes through the same map-click + HUD command a player uses.
  *
  * The missions' protected commanders are handled explicitly: San Martín is parked away from the enemy
- * centre (a stray wave otherwise kills him), while Cáceres stays with the army in the Breña.
+ * centre (a stray wave otherwise kills him), while Cáceres stays with the army in the Breña. In Tarapacá
+ * he stays behind the line until the final retreat, when he is the unit that must reach Arica.
  */
 const MISSIONS = [
   'm_cusco_1536',

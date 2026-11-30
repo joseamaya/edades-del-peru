@@ -279,6 +279,7 @@ export const mTarapaca: MissionDef = {
     {
       id: 'a3_retirada',
       kind: 'reach',
+      entityTag: 'caceres',
       pos: { dx: TARAPACA_ARICA.x, dz: TARAPACA_ARICA.z },
       radius: 16,
       hidden: true,
