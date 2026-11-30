@@ -26,7 +26,7 @@ async function step(page: Page, steps: number): Promise<void> {
   }, steps);
 }
 
-test('the llama pilot uses the rigged camelid and keeps the procedural fallback', async ({ page }) => {
+test('the llama and vicuña use their rigged models and keep the procedural fallback', async ({ page }) => {
   const errors: string[] = [];
   const modelWarnings: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -65,7 +65,7 @@ test('the llama pilot uses the rigged camelid and keeps the procedural fallback'
   });
   const llamas = observed.fauna.filter((a) => a.species === 'llama');
   expect(llamas.some((a) => a.rigged)).toBe(true);
-  expect(observed.fauna.some((a) => a.species === 'vicuna' && !a.rigged)).toBe(true);
+  expect(observed.fauna.some((a) => a.species === 'vicuna' && a.rigged)).toBe(true);
   expect(llamas.some((a) => a.state === 'walk' || a.state === 'eat')).toBe(true);
   for (const sample of observed.terrain) expect(Math.abs(sample.y - sample.ground)).toBeLessThan(0.02);
 

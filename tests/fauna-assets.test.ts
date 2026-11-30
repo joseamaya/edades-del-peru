@@ -7,11 +7,15 @@ import { clearFaunaTemplates } from '../src/rendering/faunaModels';
 import { Wildlife } from '../src/rendering/Wildlife';
 
 const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
+const VICUNA_URL = new URL('../src/assets/models/vicuna.glb', import.meta.url);
 let glb: ArrayBuffer;
+let vicunaGlb: ArrayBuffer;
 
 beforeAll(() => {
   const file = fs.readFileSync(fileURLToPath(MODEL_URL));
   glb = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+  const vicuna = fs.readFileSync(fileURLToPath(VICUNA_URL));
+  vicunaGlb = vicuna.buffer.slice(vicuna.byteOffset, vicuna.byteOffset + vicuna.byteLength) as ArrayBuffer;
 });
 
 afterEach(() => {
@@ -25,6 +29,15 @@ describe('rigged fauna assets', () => {
     const asset = await loadModelAssetFromData('llama', glb);
     expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
     expect(asset.definition.scale).toBeGreaterThan(0);
+  });
+
+  it('loads the vicuña with idle, walk and eat clips', async () => {
+    const asset = await loadModelAssetFromData('vicuna', vicunaGlb);
+    expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
+    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
+    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
+      expect.arrayContaining(['Back', 'Head', 'Neck1', 'Neck2']),
+    );
   });
 
   it('consolidates the llama primitives into one flat-colour skinned mesh', async () => {
@@ -61,6 +74,16 @@ describe('rigged fauna assets', () => {
   it('keeps the procedural fallback when the fauna asset is unavailable', () => {
     const wildlife = new Wildlife(new THREE.Scene());
     wildlife.spawn([{ id: 'llama', x: 4, z: 6, scale: 1 }], () => 0);
+    const before = wildlife.debugSnapshot();
+    expect(before).toHaveLength(1);
+    expect(before[0].rigged).toBe(false);
+    wildlife.update(1 / 60);
+    wildlife.dispose();
+  });
+
+  it('keeps the procedural vicuña when its asset is unavailable', () => {
+    const wildlife = new Wildlife(new THREE.Scene());
+    wildlife.spawn([{ id: 'vicuna', x: 4, z: 6, scale: 1 }], () => 0);
     const before = wildlife.debugSnapshot();
     expect(before).toHaveLength(1);
     expect(before[0].rigged).toBe(false);

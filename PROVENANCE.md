@@ -1644,6 +1644,18 @@ slot is absent (offline / without assets).
   - Runtime uses: the ambient llama and the `CARAVAN` unit share the model; the caravan variant
     (`src/rendering/caravanAttire.ts`) attaches code-generated pack, sacks and ropes to the `Back` bone and adds
     no new model or texture.
+- **Project vicuña**: `src/assets/models/vicuna.glb`, authored by `scripts/blender/build_vicuna.py`.
+  - SHA-256: `4c61565124e2c376171788f004b4b296cdfe5d4ba5278c913d7d9e5279a82c95` (53,044 bytes, meshopt).
+  - Contents: one skinned mesh (2,976 triangles, 4 flat materials), the same 17-joint camelid armature
+    (15 animated bones plus `root` and `Back`), and `Idle`, `Walk` and `Eating` clips.
+  - Licence: project-owned procedural geometry (no third-party asset). The source is
+    `scripts/blender/build_vicuna.py` and the authoring scene is `art-src/blender/scenes/vicuna.blend` (Git LFS).
+  - Fit: asset `scale` 0.4 normalises it to the game's ~1.5 m vicuña; the proportions are a stylised
+    abstraction, not a breed measurement. The planner still decides biome/altitude/seed.
+  - Runtime uses: the ambient vicuña herds (`wildlifeModelChoice`); the procedural template remains the
+    fallback, and the hunt herd stays procedural.
+  - **Capture**: `yarn capture:fauna --scene=andes-vicuna` writes `review/fauna-andes-vicuna.png`; the
+    committed evidence is `docs/media/vicuna-herd.webp`.
 - **Retired stand-in**: `src/assets/models/quaternius_alpaca.glb` (Quaternius _Alpaca_, CC0 1.0) was the llama
   pilot until the project llama replaced it on 2026-11-27. The file is kept as the reference source and is no
   longer imported, so it does not ship in `dist/`. The kept file is the meshopt derivative

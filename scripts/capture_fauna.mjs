@@ -4,7 +4,7 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,andes-vicuna,caravan] [--gpu]
  *
  * Each scene opens the real mission, focuses the first live hunt node (or spawns a
  * caravan), hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
@@ -13,6 +13,7 @@ const SCENES = {
   'coast-hunt': { mission: 'm_lima', seed: 1535 },
   'andes-hunt': { mission: 'm7_tupac_amaru', seed: 1780 },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },
+  'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780 },
   caravan: { mission: 'm7_tupac_amaru', seed: 1780 },
 };
 const wanted = cliArg('scene', Object.keys(SCENES).join(','))
@@ -63,6 +64,29 @@ async function main() {
               variant: view?.rig?.variantId ?? null,
               pack: !!view?.rig?.root.getObjectByName('attire_caravan_pack'),
               mapType: g.settings.mapType,
+            };
+          }
+          if (sceneName === 'andes-vicuna') {
+            const groups = g.scene.children.filter((object) => object.name === 'fauna_vicuna');
+            if (!groups.length) return { error: 'no ambient vicuña' };
+            const group = groups.reduce(
+              (best, candidate) => {
+                const distance = Math.hypot(candidate.position.x - 128, candidate.position.z - 128);
+                return distance < best.distance ? { group: candidate, distance } : best;
+              },
+              { group: groups[0], distance: Infinity },
+            ).group;
+            g.loop.stop();
+            const ground = g.terrain.getHeight(group.position.x, group.position.z);
+            const cam = g.camera.camera;
+            cam.position.set(group.position.x + 2.2, ground + 1.4, group.position.z + 2.8);
+            cam.lookAt(group.position.x, ground + 0.85, group.position.z);
+            g.renderer.render(g.scene, cam);
+            return {
+              x: group.position.x,
+              z: group.position.z,
+              mapType: g.settings.mapType,
+              rigged: group.children.some((child) => child.type === 'Group'),
             };
           }
           const node = [...g.resourceNodes.values()].find((n) => n.kind === 'hunt' && !n.dead);

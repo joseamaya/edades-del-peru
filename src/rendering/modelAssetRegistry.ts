@@ -6,6 +6,7 @@ import { CARAL_WORKER_SHADOW_SKIP_MESHES, type ModelAssetId, type RigClipState }
  * list is explicit so the 1.9 MB demo mannequin stays out of the production bundle.
  */
 import llamaUrl from '../assets/models/llama.glb?url';
+import vicunaUrl from '../assets/models/vicuna.glb?url';
 import caralWorkerUrl from '../assets/models/caral_worker.glb?url';
 import tambotocoHeroUrl from '../assets/models/tambotoco_hero.glb?url';
 import mountedHorseUrl from '../assets/models/quaternius_horse.glb?url';
@@ -41,6 +42,7 @@ export interface ModelAssetDefinition {
 }
 
 const LLAMA_URL = llamaUrl;
+const VICUNA_URL = vicunaUrl;
 const CARAL_WORKER_URL = caralWorkerUrl;
 const MOUNTED_RIG_URL = mountedHorseUrl;
 const SIEGE_RIG_URL = siegeRigUrl;
@@ -180,6 +182,24 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
   llama: {
     url: LLAMA_URL,
     scale: 0.38,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.02,
+    consolidate: true,
+    clips: {
+      idle: 'Idle',
+      walk: 'Walk',
+      eat: 'Eating',
+    },
+  },
+  /**
+   * Project vicuña (`scripts/blender/build_vicuna.py`): the slender puna camelid. The raw model is ~3.7 m
+   * at the ears, so `scale` normalises it to the game's ~1.5 m vicuña; the proportions are a stylised
+   * abstraction, not a breed measurement.
+   */
+  vicuna: {
+    url: VICUNA_URL,
+    scale: 0.4,
     yawOffset: 0,
     ground: true,
     groundClearance: 0.02,
