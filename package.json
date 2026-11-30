@@ -59,6 +59,7 @@
     "capture:cavalry": "node scripts/capture_cavalry_melee.mjs",
     "art:pilot": "node scripts/capture_art_pilot.mjs",
     "capture:fauna": "node scripts/capture_fauna.mjs",
+    "capture:codex": "node scripts/capture_codex_fauna.mjs",
     "capture:llama": "node scripts/capture_llama.mjs",
     "capture:dressing": "node scripts/capture_dressing_cultures.mjs",
     "capture:loom": "node scripts/capture_dressing_loom.mjs",
