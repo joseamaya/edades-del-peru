@@ -1668,9 +1668,24 @@ slot is absent (offline / without assets).
     planner still decides biome/altitude/seed.
   - Runtime uses: the ambient highland flocks (`wildlifeModelChoice('condor')`). The rig circles at the
     template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
-    pass. The pelican and the hunt herd stay procedural.
+    pass. The hunt herd and the deer stay procedural.
   - **Capture**: `yarn capture:fauna --scene=andes-condor` writes `review/fauna-andes-condor.png`; the
     committed evidence is `docs/media/condor-soar.webp`.
+- **Project pelican**: `src/assets/models/pelican.glb`, authored by `scripts/blender/build_pelican.py`.
+  - SHA-256: `b8c8ee3fc9eed2d00a88ad85ec2990db90012191bafa3b7ee12aaa808c3ff1d5` (40,452 bytes, meshopt).
+  - Contents: one skinned mesh (2,140 triangles, 5 flat materials baked to vertex colours), a 12-joint
+    armature (`root`, `Torso`, `Neck1`/`Neck2`/`Head`, `WingL1`/`WingL2`, `WingR1`/`WingR2`, `Tail`,
+    `LegL`/`LegR`), and the `Soar` and `Flap` clips.
+  - Licence: project-owned procedural geometry (no third-party asset). The source is
+    `scripts/blender/build_pelican.py` and the authoring scene is `art-src/blender/scenes/pelican.blend` (Git LFS).
+  - Fit: asset `scale` 0.82 gives a ~2.45 m wingspan (Peruvian pelicans reach ~2.5 m); the model is an
+    abstraction of a species the corpus does **not** document by site (`docs/historia/fauna.md` marks it
+    inferred), not a breed reconstruction. The planner still decides biome/altitude/seed.
+  - Runtime uses: the ambient coastal flocks (`wildlifeModelChoice('pelican')`). The rig circles at the
+    template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
+    pass. The hunt herd stays procedural, and the ambient Caral deer keeps its `caral_deer.glb` kit.
+  - **Capture**: `yarn capture:fauna --scene=coast-pelican` writes `review/fauna-coast-pelican.png`; the
+    committed evidence is `docs/media/pelican-coast.webp`.
 - **Retired stand-in**: `src/assets/models/quaternius_alpaca.glb` (Quaternius _Alpaca_, CC0 1.0) was the llama
   pilot until the project llama replaced it on 2026-11-27. The file is kept as the reference source and is no
   longer imported, so it does not ship in `dist/`. The kept file is the meshopt derivative

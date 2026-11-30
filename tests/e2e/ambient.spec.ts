@@ -23,7 +23,7 @@ test('ambient props and fauna are placed at boot', async ({ page }) => {
     }[];
     const rigged = fauna.filter((a) => a.rig);
     // The fallback path is what this test samples, so make sure a procedural animal exists even on a seed whose
-    // planner picks only rigged species (llama/vicuña/condor).
+    // planner picks only rigged species (llama/vicuña/condor/pelican).
     if (!fauna.some((a) => !a.rig)) {
       g.wildlife.spawn(
         [{ id: proceduralSpecies, x: (fauna[0]?.homeX ?? 64) + 6, z: (fauna[0]?.homeZ ?? 64) + 6, scale: 1 }],

@@ -19,7 +19,7 @@ El venado está documentado para el monte ribereño del valle de Supe: Shady des
 
 ## Aves
 
-El cóndor y el pelícano se representan como fauna ambiental de los Andes y el litoral. El cóndor tiene un modelo propio de vuelo (planeo y aleteo); el pelícano sigue con la plantilla procedural. El ave ribereña de Caral es un modelo genérico: la fuente documenta «aves» sin nombrar la especie, así que el manifiesto la marca `inferred`.
+El cóndor y el pelícano se representan como fauna ambiental de los Andes y el litoral. El cóndor y el pelícano tienen modelos propios de vuelo (planeo y aleteo); el pelícano sigue siendo una **inferencia** de especie, aunque su modelo ya no sea procedural. El ave ribereña de Caral es un modelo genérico: la fuente documenta «aves» sin nombrar la especie, así que el manifiesto la marca `inferred`.
 
 ## Captura
 
