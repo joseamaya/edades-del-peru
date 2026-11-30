@@ -34,7 +34,14 @@ import { SIEGE_VARIANTS, siegeVariantFor, type SiegeRigVariant } from './siegeCh
 
 /** Registered rigged models. Add the id here and to the rendering registry. */
 export type ModelAssetId =
-  'ual_mannequin' | 'llama' | 'caral_worker' | 'tambotoco_hero' | 'mounted_rig' | 'siege_rig' | 'vehicle_rig';
+  | 'ual_mannequin'
+  | 'llama'
+  | 'vicuna'
+  | 'caral_worker'
+  | 'tambotoco_hero'
+  | 'mounted_rig'
+  | 'siege_rig'
+  | 'vehicle_rig';
 
 /** CC0 Quaternius mannequin: pipeline fixture kept for the model tests, not shipped in `dist`. */
 export const MANNEQUIN_ASSET_ID: ModelAssetId = 'ual_mannequin';

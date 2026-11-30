@@ -7,11 +7,15 @@ import { clearFaunaTemplates } from '../src/rendering/faunaModels';
 import { Wildlife } from '../src/rendering/Wildlife';
 
 const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
+const VICUNA_URL = new URL('../src/assets/models/vicuna.glb', import.meta.url);
 let glb: ArrayBuffer;
+let vicunaGlb: ArrayBuffer;
 
 beforeAll(() => {
   const file = fs.readFileSync(fileURLToPath(MODEL_URL));
   glb = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+  const vicuna = fs.readFileSync(fileURLToPath(VICUNA_URL));
+  vicunaGlb = vicuna.buffer.slice(vicuna.byteOffset, vicuna.byteOffset + vicuna.byteLength) as ArrayBuffer;
 });
 
 afterEach(() => {
@@ -25,6 +29,15 @@ describe('rigged fauna assets', () => {
     const asset = await loadModelAssetFromData('llama', glb);
     expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
     expect(asset.definition.scale).toBeGreaterThan(0);
+  });
+
+  it('loads the vicuña with idle, walk and eat clips', async () => {
+    const asset = await loadModelAssetFromData('vicuna', vicunaGlb);
+    expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
+    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
+    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
+      expect.arrayContaining(['Back', 'Head', 'Neck1', 'Neck2']),
+    );
   });
 
   it('consolidates the llama primitives into one flat-colour skinned mesh', async () => {

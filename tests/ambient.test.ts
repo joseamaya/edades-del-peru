@@ -82,11 +82,13 @@ describe('ambient wildlife planning', () => {
     expect(planWildlife('high_andes', 42, SIZE, 12, makeQuery({ height: 0 }))).toEqual([]);
   });
 
-  it('maps only the llama pilot to the rigged asset', () => {
+  it('maps the llama and vicuña to their rigged assets', () => {
     expect(wildlifeModelChoice('llama')).toEqual({ asset: 'llama' });
-    expect(wildlifeModelChoice('vicuna')).toBeNull();
+    expect(wildlifeModelChoice('vicuna')).toEqual({ asset: 'vicuna' });
+    expect(wildlifeModelChoice('condor')).toBeNull();
     const highland = wildlifeModelAssetIds('high_andes');
     expect(highland).toContain('llama');
+    expect(highland).toContain('vicuna');
     expect(wildlifeModelAssetIds('amazon')).toEqual([]);
   });
 
