@@ -1645,7 +1645,7 @@ slot is absent (offline / without assets).
     (`src/rendering/caravanAttire.ts`) attaches code-generated pack, sacks and ropes to the `Back` bone and adds
     no new model or texture.
 - **Project vicuña**: `src/assets/models/vicuna.glb`, authored by `scripts/blender/build_vicuna.py`.
-  - SHA-256: `0fbce6ebca37d2a4f3c819ab98f515bfe909d424a67e9dd89d5b10e69a3d34eb` (53,628 bytes, meshopt).
+  - SHA-256: `4c61565124e2c376171788f004b4b296cdfe5d4ba5278c913d7d9e5279a82c95` (53,044 bytes, meshopt).
   - Contents: one skinned mesh (2,976 triangles, 4 flat materials), the same 17-joint camelid armature
     (15 animated bones plus `root` and `Back`), and `Idle`, `Walk` and `Eating` clips.
   - Licence: project-owned procedural geometry (no third-party asset). The source is
