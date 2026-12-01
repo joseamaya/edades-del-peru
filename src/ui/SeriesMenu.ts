@@ -1,8 +1,15 @@
-import { CAMPAIGNS, campaignRoman, campaignSteps, getReleasedMission, romanNumeral } from '../campaign/defs/campaigns';
+import {
+  CAMPAIGNS,
+  campaignIsReleased,
+  campaignRoman,
+  campaignSteps,
+  getReleasedMission,
+  romanNumeral,
+} from '../campaign/defs/campaigns';
 import type { CampaignId } from '../campaign/defs/campaigns';
 import {
-  isCampaignUnlocked,
   isMissionCompleted,
+  missionGate,
   nextSeriesMission,
   seriesMissions,
   type CampaignProgress,
@@ -142,7 +149,7 @@ export function renderMainMenu(overlay: HTMLElement, a: MainMenuActions): void {
   card.className = 'ed-senda-card';
   const nextId = next?.missionId;
   const chapters = CAMPAIGNS.map((c) => {
-    const state = isCampaignUnlocked(c.id) ? (c.id === campaign.id ? 'current' : 'open') : 'locked';
+    const state = campaignIsReleased(c) ? (c.id === campaign.id ? 'current' : 'open') : 'locked';
     return `<span class="chapter ${state}" title="${esc(c.title)}">${campaignRoman(c.id)}</span>`;
   }).join('<i></i>');
   card.innerHTML = `
@@ -176,7 +183,8 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
   ensureStyles();
   overlay.classList.add('ed-epic');
   backdrop(overlay);
-  const unlocked = (id: CampaignId): boolean => isCampaignUnlocked(id);
+  const openCampaigns = new Set(CAMPAIGNS.filter(campaignIsReleased).map((c) => c.id));
+  const unlocked = (id: CampaignId): boolean => openCampaigns.has(id);
   const next = nextSeriesMission(a.progress);
   let selected =
     a.selected && unlocked(a.selected)
@@ -278,27 +286,33 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
       }
       const missionId = step.id;
       const completed = isMissionCompleted(a.progress, missionId);
+      // The gate defaults to OPEN_ALL_MISSIONS (`src/core/release.ts`), the temporary window switch.
+      const gate = missionGate(a.progress, missionId);
+      const open = gate.open;
+      const state = completed ? 'done' : open ? 'open' : 'locked';
       const title = missionTitle(missionId);
       const row = document.createElement('li');
-      row.className = `ed-senda-mission ${completed ? 'done' : 'open'}`;
+      row.className = `ed-senda-mission ${state}`;
       row.innerHTML = `
-        <span class="node">${completed ? '✓' : n + 1}</span>
+        <span class="node">${completed ? '✓' : open ? n + 1 : '🔒'}</span>
         <div class="info">
           <div class="label">${t('hud.menu.campaignHub.missionNumber', { n: n + 1, total: campaign.path.length })} · ${esc(getReleasedMission(missionId)?.subtitle ?? '')}</div>
           <b>${esc(title)}</b>
-          <p>${esc(missionBlurb(missionId))}</p>
+          <p>${esc(open ? missionBlurb(missionId) : t('hud.menu.campaignHub.missionLocked', { title: gate.requires ? missionTitle(gate.requires) : '' }))}</p>
         </div>
       `;
-      const play = document.createElement('button');
-      play.type = 'button';
-      play.className = completed ? 'ed-ghostbtn' : 'ed-primary';
-      play.textContent = completed ? t('hud.menu.campaignHub.replay') : t('hud.menu.campaignHub.playShort');
-      play.setAttribute(
-        'aria-label',
-        completed ? t('hud.menu.campaignHub.replayAria', { title }) : t('hud.menu.campaignHub.play', { title }),
-      );
-      play.addEventListener('click', () => a.onPlay(missionId));
-      row.appendChild(play);
+      if (open) {
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = completed ? 'ed-ghostbtn' : 'ed-primary';
+        play.textContent = completed ? t('hud.menu.campaignHub.replay') : t('hud.menu.campaignHub.playShort');
+        play.setAttribute(
+          'aria-label',
+          completed ? t('hud.menu.campaignHub.replayAria', { title }) : t('hud.menu.campaignHub.play', { title }),
+        );
+        play.addEventListener('click', () => a.onPlay(missionId));
+        row.appendChild(play);
+      }
       list.appendChild(row);
     });
   }
@@ -414,6 +428,8 @@ const CSS = /* css */ `
   .ed-senda-mission { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; background: rgba(232,195,106,.04); border: 1px solid rgba(232,195,106,.12); }
   .ed-senda-mission .node { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: Georgia, serif; font-weight: 700; border: 1px solid var(--gold); color: var(--gold); font-size: 14px; }
   .ed-senda-mission.done .node { background: var(--gold); color: #14161a; }
+  .ed-senda-mission.locked { opacity: .55; }
+  .ed-senda-mission.locked .node { border-color: rgba(255,255,255,.2); font-size: 12px; }
   .ed-senda-mission .label { color: var(--gold-dim); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; }
   .ed-senda-mission b { display: block; color: #f0dfb7; font-family: Georgia, serif; font-size: 16px; margin: 2px 0; }
   .ed-senda-mission p { margin: 0; color: var(--text-dim); font-size: 12px; line-height: 1.5; }

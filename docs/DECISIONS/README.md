@@ -4,7 +4,8 @@ One decision per file: `NNNN-short-title.md`. Each record states the context, th
 consequences and when to revisit it.
 
 A decision is **not edited** after it is accepted. If it changes, write a new record that cites the old one
-and mark the old one `Superseded by NNNN`.
+and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the author), `Accepted`
+(immutable), `Provisional` (temporary, with the revert switch named in `Revisit`) and `Superseded by NNNN`.
 
 ## Index
 
@@ -21,7 +22,7 @@ and mark the old one `Superseded by NNNN`.
 | 0009 | [A 40 MB `dist/` budget for the site kits](./0009-dist-budget-40mb.md) | Accepted |
 | 0010 | [Layer-31 merge sources stay in the shadow-coverage count](./0010-shadow-coverage-sources.md) | Proposed |
 | 0011 | [Mission fires derive from objective state](./0011-mission-fires.md) | Proposed |
-| 0012 | [Every released mission opens from the campaign menu](./0012-open-mission-selection.md) | Proposed |
+| 0012 | [Every released mission opens from the campaign menu](./0012-open-mission-selection.md) | Provisional |
 
 ## Writing a new record
 

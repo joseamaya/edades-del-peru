@@ -1,6 +1,6 @@
 # 0012 — Every released mission opens from the campaign menu
 
-- **Status:** Proposed
+- **Status:** Provisional
 - **Date:** 2026-12-01
 - **Context:** `isMissionUnlocked` gated each mission on the previous one being completed, chapter by chapter.
   That gate was a pacing choice, not a technical dependency: every mission defines its own `start` (base, era,
@@ -17,21 +17,27 @@ which missions `seriesMissions()` lists; the campaign menu renders each of those
 button. `peru-campaign` keeps recording completions for the menu tick and for the recommended next mission
 (`nextSeriesMission`); it no longer gates anything. Planned and expansion entries stay unplayable.
 
+The opening is **temporary**: `OPEN_ALL_MISSIONS` in `src/core/release.ts` is the switch. With it off,
+`missionGate` restores the per-chapter gate (a chapter opens on its first mission and each later one
+after the previous is completed) without a save migration.
+
 ## Implementation
 
 - `src/campaign/defs/campaigns.ts` (`campaignIsReleased`, `RELEASED_MISSIONS`) and
-  `src/campaign/progress.ts` (`seriesMissions`, `isCampaignUnlocked`, `nextSeriesMission`).
-- `src/ui/SeriesMenu.ts` renders every released row; `tests/campaigns.test.ts` pins the twenty released ids and
-  excludes the expansion entries; `tests/e2e/campaign.spec.ts` launches m2 and m9 from a fresh profile.
+  `src/campaign/progress.ts` (`seriesMissions`, `missionGate(progress, missionId, openAll)`,
+  `nextSeriesMission`). `src/core/release.ts` holds the `OPEN_ALL_MISSIONS` switch.
+- `src/ui/SeriesMenu.ts` renders each released row and keeps the locked row (`🔒`, «Completa X») for the
+  switch-off mode; `tests/campaigns.test.ts` pins the twenty released ids, excludes the expansion entries and
+  covers both modes; `tests/e2e/campaign.spec.ts` launches m2 and m9 from a fresh profile.
 - The `?menu=1&unlock=all` parameter and `CampaignPathActions.unlockAll` are removed: the behaviour is now the
   default, and no other URL parameter or DOM id changed.
 
 ## Alternatives rejected
 
-- **Keep the per-chapter gate.** It blocks content the missions do not require, and the menu becomes the only
-  thing between a player and a mission.
+- **Keep the per-chapter gate as the default.** It blocks content the missions do not require, and the menu
+  becomes the only thing between a player and a mission; the gate stays available behind `OPEN_ALL_MISSIONS`.
 - **A settings toggle for the gate.** It would add a schema bump, UI and tests for a preference no mission
-  needs; the recommendation and the chronological list already provide the guided order.
+  needs, and the switch already covers the temporary window.
 
 ## Consequences
 
@@ -43,5 +49,7 @@ button. `peru-campaign` keeps recording completions for the menu tick and for th
 
 ## Revisit
 
+When the playtest window closes, set `OPEN_ALL_MISSIONS = false` and decide whether the per-chapter gate
+returns as the product rule; this record only becomes `Accepted` if opening every mission becomes permanent.
 If the campaign gains a real narrative gate (a character or state that must carry into the next mission),
 record it as mission state, not as a menu gate, and revise this decision.
