@@ -486,7 +486,7 @@ try {
        * a widened side. Positions only ever move outward, so the body cannot poke through. Normals are
        * rebuilt smooth across the duplicated clip vertices.
        */
-      const drapeShell = (p, n, indices, { bottomY, topY }) => {
+      const drapeShell = (p, n, indices, { bottomY, topY, frontOnly = false, minY = -Infinity }) => {
         const CORE = 0.16;
         const HANG = 0.3;
         const BINS = 48;
@@ -573,8 +573,12 @@ try {
           // side seam keeps the body's line.
           const core = Math.max(0, Math.min(1, (CORE + 0.04 - Math.abs(c.x)) / 0.08));
           const front = Math.min(1, Math.abs(c.z) / c.r / 0.6);
+          // `frontOnly` (the hero) leaves the back on the body shell, under the rigid mantle; `minY` keeps the
+          // hang above the crotch so the long hem does not fill the gap between the legs. Both ease over 5 cm.
+          const facing = frontOnly ? Math.max(0, Math.min(1, c.z / c.r / 0.3)) : 1;
+          const above = Math.max(0, Math.min(1, (p[i * 3 + 1] - minY) / 0.05));
           const target = Math.max(c.r, sample(Math.atan2(c.z, c.x), p[i * 3 + 1]));
-          const r = c.r + (target - c.r) * core * front;
+          const r = c.r + (target - c.r) * core * front * facing * above;
           p[i * 3] = (c.x / c.r) * r;
           p[i * 3 + 2] = zc + (c.z / c.r) * r;
         }
@@ -612,7 +616,8 @@ try {
       // A short-sleeved cotton tunic derived from the body surface: same skin weights,
       // slightly offset along the normals, with the arms and neck excluded. `drape` lets the front and back
       // fall straight from the chest and the shoulder blades, as woven cotton does, instead of following
-      // every hollow of the body: the plain offset shell read as a painted bodysuit.
+      // every hollow of the body: the plain offset shell read as a painted bodysuit. `drape` is `true` or the
+      // hero's `{ frontOnly, minY }` limits.
       const makeTunic = (
         sourceBody,
         { topY = 1.48, bottomY = 0.88, sideX = 0.22, offset = 0.03, drape = true, sleeve = 0.15 } = {},
@@ -735,7 +740,7 @@ try {
           }
           for (let i = 1; i < poly.length - 1; i++) indices.push(base, base + i, base + i + 1);
         }
-        if (drape) drapeShell(p, n, indices, { bottomY, topY });
+        if (drape) drapeShell(p, n, indices, { bottomY, topY, ...(drape === true ? {} : drape) });
         const out = new THREE.BufferGeometry();
         out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
         out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
@@ -849,9 +854,16 @@ try {
         // The hero's uncu is longer than the worker's: a second silhouette layer under the mantle.
         tunicM.removeFromParent();
         addSkinned(
-          // The hero's long uncu keeps the body-following shell: the hang filled the upper back through the
-          // rigid mantle and, below the crotch, pushed the inner thighs out into a bulge between the legs.
-          makeTunic(addedMaleBody, { topY: 1.48, bottomY: 0.68, sideX: 0.34, offset: 0.04, drape: false }),
+          // The hero's long uncu hangs in front only and above the crotch: a full hang filled the upper back
+          // through the rigid mantle and, below the crotch, pushed the inner thighs out into a bulge between
+          // the legs. The back and the hem below 0.9 m keep the body-following shell.
+          makeTunic(addedMaleBody, {
+            topY: 1.48,
+            bottomY: 0.68,
+            sideX: 0.34,
+            offset: 0.04,
+            drape: { frontOnly: true, minY: 0.9 },
+          }),
           cotton.clone(),
           'attire_tunic_m',
           maleBody.bindMatrix,
