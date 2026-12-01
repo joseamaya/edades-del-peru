@@ -285,6 +285,10 @@ export const es = {
   'hud.menu.briefing.stylized': 'Reconstrucción estilizada',
   'hud.menu.briefing.historicalContext': 'Contexto histórico.',
   'hud.menu.briefing.didYouKnow': '¿Sabías que…?',
+  'hud.menu.briefing.map.pacific': 'OCÉANO PACÍFICO',
+  'hud.menu.briefing.map.andes': 'CORDILLERA DE LOS ANDES',
+  'hud.menu.briefing.map.amazonia': 'AMAZONÍA',
+  'hud.menu.briefing.map.titicaca': 'LAGO TITICACA',
   'hud.menu.campaignHub.intro': 'Prólogo: {campaign}',
   'hud.menu.campaignHub.title': 'Campañas',
   'hud.menu.campaignHub.subtitle':
