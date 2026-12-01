@@ -194,6 +194,32 @@ describe('rigged fauna assets', () => {
     rig.dispose();
   });
 
+  it.each([
+    ['deer', [0, 1.02, 0.34], 'x'],
+    ['riparian_bird', [0, 0.03, 0.13], 'y'],
+  ] as const)('animates the kit-authored Caral head of the %s', (species, pivot, axis) => {
+    const geometry = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    const scene = new THREE.Scene();
+    const wildlife = new Wildlife(scene);
+    wildlife.spawn([{ id: species, x: 4, z: 6, scale: 1 }], () => 0);
+    // The kit arrives after spawn (async load); the head must be added to the existing animal.
+    wildlife.attachKit(species, { body: geometry, head: geometry, leg: geometry, wing: geometry });
+    wildlife.spawn([{ id: species, x: 8, z: 6, scale: 1 }], () => 0);
+    const heads = scene.children
+      .filter((group) => group.name === `fauna_${species}`)
+      .map((group) => group.getObjectByName('fauna_head'))
+      .filter((head): head is THREE.Group => !!head);
+    expect(heads).toHaveLength(2);
+    expect(heads[0].position.toArray()).toEqual(pivot);
+
+    const before = heads[0].rotation[axis];
+    for (let i = 0; i < 120; i++) wildlife.update(1 / 60);
+    expect(heads[0].rotation[axis]).not.toBe(before);
+
+    wildlife.dispose();
+    geometry.dispose();
+  });
+
   it('keeps the procedural fallback when the fauna asset is unavailable', () => {
     const wildlife = new Wildlife(new THREE.Scene());
     wildlife.spawn([{ id: 'llama', x: 4, z: 6, scale: 1 }], () => 0);

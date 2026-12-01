@@ -4,7 +4,7 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome, the ambient fauna close-ups and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,andes-hunt-rig,jungle-hunt,andes-vicuna,andes-condor,coast-pelican,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,andes-hunt-rig,jungle-hunt,andes-vicuna,caral-deer,caral-bird,andes-condor,coast-pelican,caravan] [--gpu]
  *
  * Each scene opens the real mission (or a free map), focuses the hunt node / ambient animal / caravan,
  * hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
@@ -15,7 +15,9 @@ const SCENES = {
   'andes-hunt': { mission: 'm7_tupac_amaru', seed: 1780 },
   'andes-hunt-rig': { mission: 'm_junta_cusco', seed: 1, huntRig: true },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },
-  'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780 },
+  'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780, ground: 'vicuna' },
+  'caral-deer': { mission: 'm1_caral', seed: 1, ground: 'deer' },
+  'caral-bird': { mission: 'm1_caral', seed: 1, bird: 'riparian_bird' },
   'andes-condor': { mission: 'm4_wari', seed: 600, bird: 'condor' },
   'coast-pelican': { map: 'coast', seed: 1780, bird: 'pelican' },
   caravan: { mission: 'm7_tupac_amaru', seed: 1780 },
@@ -24,7 +26,7 @@ const wanted = cliArg('scene', Object.keys(SCENES).join(','))
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-const BIRDS = new Set(['condor', 'pelican']);
+const BIRDS = new Set(['condor', 'pelican', 'riparian_bird']);
 for (const name of wanted) {
   const def = SCENES[name];
   if (!def) throw new Error(`unknown scene ${name}`);
@@ -61,7 +63,7 @@ async function main() {
       const { context, page, pageErrors, consoleErrors } = await openMission(browser, base, def);
       try {
         const state = await page.evaluate(
-          ({ sceneName, birdSpecies, huntRig }) => {
+          ({ sceneName, birdSpecies, huntRig, groundSpecies }) => {
             const g = window.game;
             g.camera.follow(null);
             if (sceneName === 'caravan') {
@@ -79,9 +81,9 @@ async function main() {
                 mapType: g.settings.mapType,
               };
             }
-            if (sceneName === 'andes-vicuna') {
-              const groups = g.scene.children.filter((object) => object.name === 'fauna_vicuna');
-              if (!groups.length) return { error: 'no ambient vicuña' };
+            if (groundSpecies) {
+              const groups = g.scene.children.filter((object) => object.name === `fauna_${groundSpecies}`);
+              if (!groups.length) return { error: `no ambient ${groundSpecies}` };
               const group = groups.reduce(
                 (best, candidate) => {
                   const distance = Math.hypot(candidate.position.x - 128, candidate.position.z - 128);
@@ -90,10 +92,19 @@ async function main() {
                 { group: groups[0], distance: Infinity },
               ).group;
               g.loop.stop();
+              if (g.worldLabels?.root) g.worldLabels.root.style.display = 'none';
               const ground = g.terrain.getHeight(group.position.x, group.position.z);
+              const THREE = window.THREE;
+              const quaternion = new THREE.Quaternion();
+              group.getWorldQuaternion(quaternion);
+              const right = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+              const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
               const cam = g.camera.camera;
-              cam.position.set(group.position.x + 2.2, ground + 1.4, group.position.z + 2.8);
-              cam.lookAt(group.position.x, ground + 0.85, group.position.z);
+              cam.position
+                .set(group.position.x, ground + 1.25, group.position.z)
+                .addScaledVector(right, 2.4)
+                .addScaledVector(forward, 2.6);
+              cam.lookAt(group.position.x, ground + 0.8, group.position.z);
               g.renderer.render(g.scene, cam);
               return {
                 x: group.position.x,
@@ -105,13 +116,20 @@ async function main() {
             if (birdSpecies) {
               const birds = g.scene.children.filter((object) => object.name === `fauna_${birdSpecies}`);
               if (!birds.length) return { error: `no ambient ${birdSpecies}` };
-              const bird = birds.reduce(
-                (best, candidate) => {
-                  const distance = Math.hypot(candidate.position.x - 128, candidate.position.z - 128);
-                  return distance < best.distance ? { group: candidate, distance } : best;
-                },
-                { group: birds[0], distance: Infinity },
-              ).group;
+              const bird =
+                birdSpecies === 'riparian_bird'
+                  ? // The small birds perch low over the water: prefer the highest one, away from a shaded bank.
+                    birds.reduce(
+                      (best, candidate) => (candidate.position.y > best.position.y ? candidate : best),
+                      birds[0],
+                    )
+                  : birds.reduce(
+                      (best, candidate) => {
+                        const distance = Math.hypot(candidate.position.x - 128, candidate.position.z - 128);
+                        return distance < best.distance ? { group: candidate, distance } : best;
+                      },
+                      { group: birds[0], distance: Infinity },
+                    ).group;
               g.loop.stop();
               // Place names are HTML overlays; hide them so the bird is the only subject.
               if (g.worldLabels?.root) g.worldLabels.root.style.display = 'none';
@@ -122,8 +140,9 @@ async function main() {
               const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
               const right = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
               const target = bird.position.clone();
-              cam.position.copy(target).addScaledVector(right, 3.4).addScaledVector(forward, 3.4);
-              cam.position.y -= 0.5;
+              const reach = birdSpecies === 'riparian_bird' ? 1.8 : 3.4;
+              cam.position.copy(target).addScaledVector(right, reach).addScaledVector(forward, reach);
+              cam.position.y += birdSpecies === 'riparian_bird' ? 0.25 : -0.5;
               cam.lookAt(target.x, target.y, target.z);
               g.renderer.render(g.scene, cam);
               return {
@@ -172,7 +191,12 @@ async function main() {
               herd: !!herd,
             };
           },
-          { sceneName: scene, birdSpecies: def.bird ?? null, huntRig: !!def.huntRig },
+          {
+            sceneName: scene,
+            birdSpecies: def.bird ?? null,
+            huntRig: !!def.huntRig,
+            groundSpecies: def.ground ?? null,
+          },
         );
         await page.waitForTimeout(1200);
         const file = path.join(out, `fauna-${scene}.png`);

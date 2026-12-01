@@ -35,10 +35,14 @@ test('ambient props and fauna are placed at boot', async ({ page }) => {
     let limbMoved = false;
     if (sample) {
       const limb = sample.legs[0] ?? sample.wings[0].pivot;
-      const before = limb.rotation.x + limb.rotation.z;
-      g.wildlife.update(0.4);
-      g.wildlife.update(0.4);
-      limbMoved = Math.abs(limb.rotation.x + limb.rotation.z - before) > 1e-4;
+      // Grazing pauses the gait, so sample a window that covers a full grazing cycle.
+      let previous = limb.rotation.x + limb.rotation.z;
+      for (let i = 0; i < 120; i++) {
+        g.wildlife.update(0.1);
+        const now = limb.rotation.x + limb.rotation.z;
+        if (Math.abs(now - previous) > 1e-4) limbMoved = true;
+        previous = now;
+      }
     }
     return {
       propKinds: meshes.length,

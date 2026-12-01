@@ -1259,7 +1259,8 @@ a grazing pause and the idle/walk/eat clips. Past `HUNT_RIG_RANGE` (60 m from th
 two instanced meshes, and the rigs do not cast shadows: a map like `m_lima` carries 14 hunt nodes, and their 42 skinned
 animals plus the shadow pass would add ~100k triangles to a frame capped at 800k. The instanced template
 remains the fallback, the pentagonal carcasses are still procedural, and the Caral ambient deer keeps
-`caral_deer.glb` unchanged.
+`caral_deer.glb`, whose kit now also carries a `head` part the game nods down to graze (the riparian bird's kit
+turns its head).
 
 The rig plays `walk` while it advances its deterministic orbit and stops to play `eat` on a deterministic
 sinusoidal cycle per animal; walk playback follows the orbit speed. The root sits at `Terrain.getHeight`, the model
@@ -1282,9 +1283,10 @@ covers spawn, clip states, terrain grounding, facing, procedural fallback and te
 `tests/e2e/ambient.spec.ts` still verifies the procedural limbs. Evidence:
 `docs/media/llama-clips.webp`, `docs/media/llama-caravan.webp` and `docs/media/llama-herd.webp` (project llama),
 plus `docs/media/vicuna-herd.webp` (project vicuña), `docs/media/condor-soar.webp` (project condor) and
-`docs/media/pelican-coast.webp` (project pelican), `docs/media/hunt-herd-deer.webp` (rigged coast hunt herd) and
-`docs/media/hunt-herd-vicuna.webp` (rigged highland hunt herd); the older `fauna-llama-*` pairs used the retired
-CC0 alpaca stand-in.
+`docs/media/pelican-coast.webp` (project pelican), `docs/media/hunt-herd-deer.webp` (rigged coast hunt herd),
+`docs/media/hunt-herd-vicuna.webp` (rigged highland hunt herd), `docs/media/caral-deer-head.webp` and
+`docs/media/caral-bird-head.webp` (the Caral kits with their articulated heads); the older `fauna-llama-*` pairs
+used the retired CC0 alpaca stand-in.
 
 The project condor is one skinned mesh, **1 draw call / 1,888 triangles** (no shadow pass), the pelican another,
 **1 draw call / 2,140 triangles**, and the deer a third, **1 draw call / 2,796 triangles**; a hunt node draws

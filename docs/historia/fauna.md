@@ -15,7 +15,7 @@ La fauna de **Edades del Perú** es una selección de especies representadas en 
 
 ## El venado de costa y selva
 
-El venado está documentado para el monte ribereño del valle de Supe: Shady describe un bosque de sauce, caña brava, carrizo y cola de caballo con venados, roedores y aves (véase [`campanas/caral.md`](./campanas/caral.md)). Reutilizar ese modelo como caza genérica en otras costas y en la selva es una **inferencia de juego**: no afirma que la misma especie habitara esos biomas. El modelo ambiental de Caral usa el kit de Blender `caral_deer.glb`; el rebaño de caza usa el modelo propio de venado (`scripts/blender/build_deer.py`), con la misma inferencia de especie.
+El venado está documentado para el monte ribereño del valle de Supe: Shady describe un bosque de sauce, caña brava, carrizo y cola de caballo con venados, roedores y aves (véase [`campanas/caral.md`](./campanas/caral.md)). Reutilizar ese modelo como caza genérica en otras costas y en la selva es una **inferencia de juego**: no afirma que la misma especie habitara esos biomas. El modelo ambiental de Caral usa el kit de Blender `caral_deer.glb` (cabeza y cuello articulados para pastar); el rebaño de caza usa el modelo propio de venado (`scripts/blender/build_deer.py`), con la misma inferencia de especie.
 
 ## Aves
 
@@ -23,7 +23,7 @@ El cóndor y el pelícano se representan como fauna ambiental de los Andes y el 
 
 ## Captura
 
-Los modelos propios del venado y del pelícano llevan `confidence: "inferred"` en sus manifiestos (`art-src/blender/exports/deer/deer_manifest.json`, `art-src/blender/exports/pelican/pelican_manifest.json`). El Códice muestra este dossier en **Dossiers → Fauna**; la captura es [`docs/media/fauna-codex.webp`](../media/fauna-codex.webp) y se reproduce con `yarn capture:codex-fauna`.
+Los modelos propios del venado y del pelícano llevan `confidence: "inferred"` en sus manifiestos (`art-src/blender/exports/deer/deer_manifest.json`, `art-src/blender/exports/pelican/pelican_manifest.json`). El Códice muestra este dossier en **Dossiers → General → Fauna**; la captura es [`docs/media/fauna-codex.webp`](../media/fauna-codex.webp) y se reproduce con `yarn capture:codex-fauna`.
 
 ## Fuentes
 

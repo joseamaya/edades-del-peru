@@ -227,14 +227,17 @@ Fauna evidence: [`llama-clips.webp`](../media/llama-clips.webp) (idle / walk / e
 [`llama-caravan.webp`](../media/llama-caravan.webp) (the caravan in game),
 [`vicuna-herd.webp`](../media/vicuna-herd.webp) (the ambient vicuña on the puna),
 [`condor-soar.webp`](../media/condor-soar.webp) (a condor over the Wari highlands) and
-[`pelican-coast.webp`](../media/pelican-coast.webp) (a pelican over the north coast) and
+[`pelican-coast.webp`](../media/pelican-coast.webp) (a pelican over the north coast),
 [`hunt-herd-deer.webp`](../media/hunt-herd-deer.webp) (a rigged deer herd on the coast) and
-[`hunt-herd-vicuna.webp`](../media/hunt-herd-vicuna.webp) (a rigged vicuña herd in the highlands). The earlier procedural → rigged
+[`hunt-herd-vicuna.webp`](../media/hunt-herd-vicuna.webp) (a rigged vicuña herd in the highlands), plus
+[`caral-deer-head.webp`](../media/caral-deer-head.webp) (the Caral deer kit with its articulated head) and
+[`caral-bird-head.webp`](../media/caral-bird-head.webp) (the riparian bird kit over the water). The earlier procedural → rigged
 pilot pairs ([`fauna-llama-before-after.webp`](../media/fauna-llama-before-after.webp),
 [`fauna-llama-rts-before-after.webp`](../media/fauna-llama-rts-before-after.webp),
 [`fauna-rig-perf-before-after.webp`](../media/fauna-rig-perf-before-after.webp)) used the retired CC0 alpaca
 stand-in and are kept as history. The camelids, both birds and the deer are abstractions of the existing
-species, not new spawn rules; the Caral ambient deer keeps its own documented kit.
+species, not new spawn rules; the Caral ambient deer and riparian bird keep their own kits, whose `head` part
+the game animates (the deer grazes, the bird looks around).
 
 ## Colour
 

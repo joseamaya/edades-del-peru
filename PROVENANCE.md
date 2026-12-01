@@ -229,17 +229,25 @@ slot is absent (offline / without assets).
 - **Source**: generated in Blender by `scripts/blender/build_caral_fauna_kit.py`; kit scene
   `art-src/blender/scenes/caral_fauna_kit.blend` (Git LFS); uncompressed exports and manifests (parts,
   pivots, triangles per animal) in `art-src/blender/exports/caral/fauna/`. `yarn art:models` compresses
-  them without joining nodes, because the game animates the named `body`/`leg`/`wing` parts.
-- **Content**: project-owned procedural geometry with per-vertex colour; deer 976 and bird 348 triangles
-  per animal (budget 5000). The procedural templates in `src/rendering/faunaModels.ts` share the pivots and
-  remain the fallback.
+  them without joining nodes, because the game animates the named `body`/`head`/`leg`/`wing` parts.
+- **Content**: project-owned procedural geometry with per-vertex colour; deer 982 and bird 348 triangles
+  per animal (budget 5000). Each kit carries a `head` part (neck + head around the chest joint), which the
+  game nods down to graze and turns for the bird, so these documented kits articulate the neck and head like
+  the project fauna. The procedural templates in `src/rendering/faunaModels.ts` share the leg/wing pivots and
+  remain the fallback (their head stays merged into the body).
 - **Runtime**: only the m1 Caral valley plan (`planCaralValleyFauna`) places them: deer groups grazing on
   dry riverside ground and bird flocks that lift and settle over the water's edge. Visual only.
 - **Confidence**: deer and birds in the Supe riparian forest are documented (Shady, in
   `docs/historia/campanas/caral.md`); the bird species is not named there, so the model is a generic
   small bird. Shapes are stylized. Manifests record it: the deer `documented`, the bird `inferred`.
-- **Review**: approved by a human review on 2026-11-14 (Miguel Amaya; `reviewer` and `reviewedAt` in each
-  manifest), checked in game rather than as raw exports, since the game assembles and animates the parts.
+- **Review**: the 2026-11-14 human review (Miguel Amaya) covered the assembled kit in game. The articulated
+  `head` parts (2026-11-30) changed the parts, so the regenerated manifests start `reviewed: false` with no
+  reviewer (AGENTS.md: new art is unreviewed until a human reviews it); the PR is their review and the owner
+  can flip the flag once checked.
+- **Capture**: `yarn capture:fauna --scene=caral-deer` and `--scene=caral-bird` write
+  `review/fauna-caral-deer.png` and `review/fauna-caral-bird.png`; the committed evidence is
+  `docs/media/caral-deer-head.webp` (1600×900 WebP q82, ~107 KB) and `docs/media/caral-bird-head.webp`
+  (1600×900 WebP q82, ~40 KB).
 
 ### Caral architecture kit (the Sacred City in use)
 

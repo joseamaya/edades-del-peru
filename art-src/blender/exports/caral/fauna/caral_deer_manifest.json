@@ -3,9 +3,10 @@
   "script": "scripts/blender/build_caral_fauna_kit.py",
   "source_scene": "scenes/caral_fauna_kit.blend",
   "file": "caral_deer.glb",
-  "bytes": 20344,
+  "bytes": 21180,
   "parts": {
-    "body": 736,
+    "body": 440,
+    "head": 302,
     "leg": 60
   },
   "limbs": {
@@ -15,12 +16,17 @@
     "hipY": 0.78,
     "legX": 0.1,
     "legZFront": 0.36,
-    "legZBack": -0.38
+    "legZBack": -0.38,
+    "head": [
+      0.0,
+      1.02,
+      0.34
+    ]
   },
-  "triangles_per_animal": 976,
+  "triangles_per_animal": 982,
   "budget_per_animal": 5000,
   "confidence": "documented",
-  "reviewed": true,
-  "reviewer": "Miguel Amaya",
-  "reviewedAt": "2026-11-14T13:42:46.000Z"
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null
 }
