@@ -98,8 +98,8 @@ export const REPUBLICA_SHOTS = [
           { kind: 'fortress', owner: 0, at: [152, 190] },
         ],
         center: [112, 197],
-        eye: [36, 22, 12],
-        look: [-8, 0, 0],
+        eye: [30, 22, 22],
+        look: [-10, 0, -4],
         fov: 44,
         time: 0.42,
         stage: [
