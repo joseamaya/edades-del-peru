@@ -230,6 +230,25 @@ describe('rigged fauna assets', () => {
     wildlife.dispose();
   });
 
+  it('keeps a procedural flier moving through the grazing window, while ground animals pause', () => {
+    // One graze cycle is 2π / 0.3 ≈ 21 s; sample 25 s in one-second windows.
+    const stalledSeconds = (id: 'riparian_bird' | 'deer'): number => {
+      const wildlife = new Wildlife(new THREE.Scene());
+      wildlife.spawn([{ id, x: 4, z: 6, scale: 1 }], () => 0);
+      let stalled = 0;
+      for (let second = 0; second < 25; second++) {
+        const before = wildlife.debugSnapshot()[0];
+        for (let i = 0; i < 60; i++) wildlife.update(1 / 60);
+        const after = wildlife.debugSnapshot()[0];
+        if (Math.hypot(after.x - before.x, after.z - before.z) < 1e-6) stalled++;
+      }
+      wildlife.dispose();
+      return stalled;
+    };
+    expect(stalledSeconds('riparian_bird')).toBe(0);
+    expect(stalledSeconds('deer')).toBeGreaterThan(0);
+  });
+
   it('keeps the procedural vicuña when its asset is unavailable', () => {
     const wildlife = new Wildlife(new THREE.Scene());
     wildlife.spawn([{ id: 'vicuna', x: 4, z: 6, scale: 1 }], () => 0);

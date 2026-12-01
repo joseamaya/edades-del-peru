@@ -339,7 +339,8 @@ export class Wildlife {
         continue;
       }
 
-      const grazing = Math.sin(this.time * GRAZE_RATE + a.bobPhase) > GRAZE_THRESHOLD;
+      // Only ground animals graze: a flier that paused its orbit would hang in the air.
+      const grazing = a.template.ground && Math.sin(this.time * GRAZE_RATE + a.bobPhase) > GRAZE_THRESHOLD;
       if (!grazing) a.travelled += a.angSpeed * dt;
       const angle = a.phase + a.travelled;
       const x = a.homeX + Math.cos(angle) * a.radius;
