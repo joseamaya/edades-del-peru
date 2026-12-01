@@ -195,7 +195,9 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_IncaAdobe': { set: 'plaster_detail', normal: 0.7, keepColor: true },
   'MAT-Arch_IncaThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9 },
   'MAT-Arch_IncaEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true },
+  // The Haukaypata sand faces the sky: at Cusco's low sun the documented tan read as grey-blue ground, so it
+  // is lifted like the colonial paving.
+  'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true, lift: 1.25 },
   // Colonial: lime plaster and adobe keep their documented paint. The photographed tile is a saturated
   // red (#b24541); a warm multiply cannot raise its green enough, so the runtime also rotates the hue 12°
   // towards orange, then pulls it halfway to luma. The roofs read as fired terracotta instead of pink
