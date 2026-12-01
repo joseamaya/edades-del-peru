@@ -145,42 +145,49 @@ documentada: solo está validado con dos encuadres, igual que la mitad.
 
 ### Línea base de `mixed` tras la consolidación (2026-12-01)
 
-Medición de cierre del alcance de render de #240 sobre `main` (`7c70d081`), misma máquina y seed 777, carga de
-1 minuto entre 0,6 y 2,1. Frame directo (1280×800, vista de mapa completo, calidad low), 600 pasos, 2 corridas:
+Referencia del alcance de escaramuza de #240, medida el 2026-12-01 sobre el árbol de `main` en `7c70d081`: el
+único cambio entre ese commit y el medido (`f9f83acb`) es documentación, y los JSON de `review/` sellan el commit
+con el que se midió (`GIT_COMMIT`). Seed 777 y carga de 1 minuto de 1,1 al arrancar la tanda directa. Los draw
+calls y los triángulos son estructurales; los tiempos son de esta máquina y solo comparan dentro de la tanda. La
+columna `draw/ud` divide por las unidades reales que arranca `mixed` (409 a 400 pedidas, 806 a 800).
 
-| uds | draw calls | tris | draw/ud | submit | submit/frame |
+Frame directo (1280×800, vista de mapa completo, calidad low), 600 pasos, 2 corridas:
+
+| uds pedidas | uds reales | draw calls | tris | draw/ud | submit |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 400 | 2 798 | 3.71M | 6.8 | 42.6 ms | 47 % |
-| 800 | 4 777 | 6.66M | 5.9 | 71.6 ms | 57 % |
+| 400 | 409 | 2 803–2 804 | 3.71M | 6.9 | 37.5–42.1 ms |
+| 800 | 806 | 4 766–4 769 | 6.65M | 5.9 | 66.6–77.2 ms |
 
-Frame con post-proceso (1920×1080, `--framing=mid`, calidad high), 300 pasos, 1 corrida. `main`, `sombras` y
-`refracción` son los pases sueltos; los draws de la primera columna suman los tres más los quads:
+`submit` va como rango de las dos corridas y no lleva `submit/frame`: el resto del frame es simulación, que se mide
+en §"Escala — escenario `mixed`".
 
-| uds | draw calls | draw/ud | submit | principal | sombras | refracción |
+Frame con post-proceso (1920×1080, `--framing=mid`, calidad high), 300 pasos, 1 corrida. `principal`, `sombras`
+y `refracción` son los pases; su suma más los 18 quads da la primera columna:
+
+| uds pedidas | uds reales | draw calls | draw/ud | principal | sombras | refracción |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 400 | 4 595 | 11.2 | 56.6 ms / 61 % | 2 082 | 414 | 2 081 |
-| 800 | 7 728 | 9.5 | 112.2 ms / 63 % | 3 445 | 821 | 3 444 |
+| 400 | 410 | 4 543 | 11.1 | 2 053 | 420 | 2 052 |
+| 800 | 810 | 7 710 | 9.5 | 3 436 | 821 | 3 435 |
 
-El comentario de #240 (2026-11-03) citaba 7 822 draw calls para 400 unidades `mixed`; #455 (sombra una vez por
-frame), #460 (refracción a media resolución) y #614 (consolidación de rigs) dejan la misma escala en **2 798**,
-2,8× menos. El pase de sombras se dibuja una vez (414, una sola escena) y la refracción conserva sus draws pero no
-su relleno.
+Una corrida anterior del mismo día midió 4 595 y 7 728 (0,2–1,1 % más), pero su JSON no registraba el commit y
+se descartó. Los tiempos de esta configuración no se usan: la corrida coincidió con otra carga del host (load average
+5,7 al arrancar) y el submit salió a 122,6 ms frente a los 56,6 ms de la muestra anterior; los draw calls sí son
+estructurales.
 
-Las dos vistas tardías más ajustadas de la campaña, remididas el 2026-12-01: m6b **558–572** draw calls de escena
-(1.28M triángulos) y m8 **453–463** (1.04M), por debajo de los 615/593 que registró B13. Los tiempos de esa tanda
-(24–33 FPS p50 a 1600×900) no son comparables con la tabla de §"Campaña en GPU real" por la carga del host; el
-dato estructural sí.
+El comentario de #240 (2026-11-03) citaba 7 822 draw calls para 400 unidades, pero no registró su configuración,
+así que no se usa como línea base. **Esta tanda es la referencia**: 400 unidades cuestan 2 803 draw calls en
+directo y 4 543 con el frame del jugador. El pase de sombras se dibuja una vez (420 draw calls de casters, no un
+pase de escena completo) y la refracción conserva sus draw calls pero no su relleno (§"Refracción a media resolución").
 
-Con esto, el objetivo de escaramuza de #240 (400 unidades <300 draws) queda **diferido** con la etiqueta
-`deferred`: la v1 es solo de campaña y su frame no está limitado por draw calls (§"Campaña en GPU real", lectura 4).
+El estado del alcance de #240 (campaña cerrada, escaramuza pendiente) se sigue en el issue; esta auditoría solo
+registra la medición.
 
 ```bash
-node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu --passes=1 --runs=2 --steps=600 \
-  --out=review/bench-mixed-2026-12-01.json
-node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu --postfx=1 --framing=mid \
-  --viewport=1920x1080 --passes=1 --steps=300 --out=review/bench-mixed-postfx-2026-12-01.json
-node scripts/bench_site_views.mjs --only=m6b_guerra_civil,m8_independencia --stages=late \
-  --out=review/site-views-2026-12-01
+GIT_COMMIT=$(git rev-parse HEAD) node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu \
+  --passes=1 --runs=2 --steps=600 --out=review/bench-mixed-2026-12-01.json
+GIT_COMMIT=$(git rev-parse HEAD) node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu \
+  --postfx=1 --framing=mid --viewport=1920x1080 --passes=1 --steps=300 \
+  --out=review/bench-mixed-postfx-2026-12-01.json
 ```
 
 ### Reproducir
@@ -256,8 +263,7 @@ prueba (1280×720 a 2×), no el 1600×900 de la tabla.
 3. **Sin post-proceso la campaña sigue lejos de 60 fps en esta iGPU**: 22.9 ms (44 fps) con 588k triángulos a
    1600×900. Es decir, el techo de "alta" aquí no lo pone el post-proceso sino la escena.
 4. **Los draw calls no son el cuello de la campaña** (109–843 por escena): atlas e instancing atacan el problema
-   de la escaramuza (#240), no el de v1. El alcance de escaramuza de #240 queda `deferred` desde el 2026-12-01
-   (§"Línea base de `mixed` tras la consolidación").
+   de la escaramuza (#240), no el de v1.
 5. **El governor tapa parte del problema**: necesita dos ventanas de 3 s por debajo de 45 fps (~6 s) para bajar de
    preset, así que el jugador ve "alta" a ~22 fps durante varios segundos y luego "baja" (~52 fps) con menos LOD.
    Arrancar en medio en GPUs integradas, en vez de esperar la caída automática, es una decisión de producto
