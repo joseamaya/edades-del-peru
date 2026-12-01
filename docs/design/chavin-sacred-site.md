@@ -88,7 +88,9 @@ apogee` (`CHAVIN_PHASE_PLAN`, `Game.setSitePhase`). Heritage cards and blockers 
 ## Status
 
 The site, four acts, phased kit, offering/pilgrimage/fair loop, tutorial, captures, save/load and an
-automated four-act playtest are implemented; the manual playtest is still pending. The kit and captures are exported `reviewed: false`: the human
-art review is still pending. The model remains a representative reconstruction and the historical limits
+automated four-act playtest with ordinary orders (#668) are implemented; the manual playtest is still pending.
+The kit and its in-engine site views were reviewed and approved on 2026-11-17
+([`chavin-model-mission.md`](./chavin-model-mission.md#human-art-review)); the exported manifests still read
+`reviewed: false` until the approval is recorded with `yarn art:review`. The model remains a representative reconstruction and the historical limits
 above stay visible in the Codex and dossier. Performance: opening ~372k triangles / 176 calls, late
 ~507k / 277, within the 600k target.
