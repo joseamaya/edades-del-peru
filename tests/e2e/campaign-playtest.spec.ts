@@ -1073,6 +1073,7 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
   page.on('pageerror', (e) => errors.push(e.message));
 
   await installCampaignBot(page);
+  await installHeritageClick(page);
   await page.goto('/?mission=m3_moche_recuay&seed=400&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
     timeout: 30_000,
