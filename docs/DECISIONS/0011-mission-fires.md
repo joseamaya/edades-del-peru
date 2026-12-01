@@ -10,7 +10,7 @@
 
 `MissionDef.fires` lists fires as `{ objectiveId, pos, count?, height? }`. `Mission.updateFires` emits fire and
 smoke every 0.12 s at each point whose objective is `completed`. `height` lifts the flames over the terrain, so
-a fire can sit on a roof (Cusco) or burn over the ground of a settlement the player builds (Vilcabamba);
+a fire sits on the roofs the kit places (the Cusco houses, the Vilcabamba refuge longhouses);
 without it the flames pool on the paving. The flames are presentation only: they
 deal no damage and do not alter pathing, victory or defeat.
 

@@ -12,7 +12,7 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * The shots live in scripts/cinema-shots/<campaign>.mjs, one entry per mission:
  *   { mission, dir, shots: [{ id, center, eye, look, fov, time, phase?, buildings?, stage }] }
  * `center` is the world point the camera is placed around; `eye` and `look` are offsets from it (y is height
- * above the ground). `phase` sets the site phase (`Game.setSitePhase`) before the shot; `buildings` places finished
+ * above the ground). `phase` sets the site phase (`Game.setSitePhase`) before the shot; `fires: true` lights the mission fires; `buildings` places finished
  * buildings (`{ kind, owner, at: [x, z] }`, e.g. the redoubts a mission asks the player to build). `stage` lists troops to place before the shot: `kind`, `owner`, a row from `from` to `to`
  * (world coordinates) with `count` units in `rows`, then a short march toward `face` so they turn to it.
  *
@@ -74,9 +74,14 @@ try {
           if (g.getPaused()) g.togglePause();
           g.applyQualityPreset('high');
           g.trees.kitLod0Radius = 60;
+          // A shot can show the mission fires (`MissionDef.fires`) burning: their objectives are marked complete
+          // and the fire tick runs by hand, since the ended mission no longer updates.
+          const fireIds = shot.fires ? [...new Set((g.mission.def.fires ?? []).map((f) => f.objectiveId))] : [];
+          for (const id of fireIds) g.mission.objState.set(id, 'completed');
           let t = 1;
           const tick = (n) => {
             for (let i = 0; i < n; i++) {
+              if (fireIds.length) g.mission.updateFires(0.05);
               g.update(0.05, t);
               t += 0.05;
             }
@@ -115,7 +120,8 @@ try {
           const lz = center[1] + look[2];
           g.sky.setTimeOfDay(time);
           g.camera.focusOn(lx, lz);
-          tick(6);
+          // Fires need a few seconds of emission before the flames and the smoke fill in.
+          tick(fireIds.length ? 60 : 6);
           if (!g.getPaused()) g.togglePause();
           // Buildings go in after the last tick: an armed redoubt would open fire on the staged column
           // and paint impact discs on the ground.

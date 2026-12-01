@@ -1,10 +1,14 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { VILCABAMBA_HEIGHTFIELD, VILCABAMBA_RIVER_PATH } from '../../../model/defs/vilcabambaHeightmap';
+import { VILCABAMBA_REFUGE_FIRES } from '../../../model/defs/wariChancaCity';
 import type { MissionDef } from '../../types';
 
 // Vilcabamba 1572: Huayna Pucará, the burning refuge and the escape route to the lower Urubamba.
 const VILCABAMBA_FORT = { x: 180, z: 97 } as const;
-const VILCABAMBA_TOWN = { x: 150, z: 132 } as const;
+// The court's way out of the refuge, where the escape road leaves for the lower Urubamba (Act II).
+const VILCABAMBA_EXIT = { x: 150, z: 132 } as const;
+// The settlement label sits below the refuge's south gate, so it does not cover the Huayna Pucará name.
+const VILCABAMBA_TOWN_LABEL = { x: VILCABAMBA_FORT.x - 2, z: VILCABAMBA_FORT.z + 15 } as const;
 const VILCABAMBA_CAMP = { x: 90, z: 166 } as const;
 const VILCABAMBA_ENEMY = { x: 198, z: 64 } as const;
 const VILCABAMBA_ESCAPE = { x: 54, z: 220 } as const;
@@ -42,7 +46,7 @@ export const mVilcabamba: MissionDef = {
   map: { seed: 1572, type: 'jungle', size: 256 },
   layout: {
     labels: [
-      { text: 'Vilcabamba', x: VILCABAMBA_TOWN.x / 256, z: VILCABAMBA_TOWN.z / 256, kind: 'settlement' },
+      { text: 'Vilcabamba', x: VILCABAMBA_TOWN_LABEL.x / 256, z: VILCABAMBA_TOWN_LABEL.z / 256, kind: 'settlement' },
       { text: 'Huayna Pucará', x: VILCABAMBA_FORT.x / 256, z: VILCABAMBA_FORT.z / 256, kind: 'region' },
       { text: 'Río Urubamba', x: VILCABAMBA_RIVER[0] / 256, z: VILCABAMBA_RIVER[1] / 256, kind: 'water' },
       { text: 'Bajo Urubamba', x: VILCABAMBA_ESCAPE.x / 256, z: VILCABAMBA_ESCAPE.z / 256, kind: 'region' },
@@ -150,7 +154,7 @@ export const mVilcabamba: MissionDef = {
         view: { x: 60, z: 36, size: 160 },
         marks: [
           { x: VILCABAMBA_FORT.x - 4, z: VILCABAMBA_FORT.z + 10, label: 'Huayna Pucará', side: 'place' },
-          { x: VILCABAMBA_TOWN.x - 6, z: VILCABAMBA_TOWN.z + 8, label: 'Vilcabamba', side: 'place' },
+          { x: VILCABAMBA_TOWN_LABEL.x - 6, z: VILCABAMBA_TOWN_LABEL.z + 8, label: 'Vilcabamba', side: 'place' },
           { x: VILCABAMBA_RIVER[0], z: VILCABAMBA_RIVER[1], label: 'Río Urubamba', side: 'place' },
           { x: VILCABAMBA_CUSCO_ROAD.x - 4, z: VILCABAMBA_CUSCO_ROAD.z - 8, label: 'Camino a Cusco', side: 'place' },
           { x: VILCABAMBA_CAMP.x, z: VILCABAMBA_CAMP.z + 9, label: 'Corte', side: 'player', delay: 0.6 },
@@ -172,7 +176,7 @@ export const mVilcabamba: MissionDef = {
             label: 'Guarnición',
             points: [
               { x: VILCABAMBA_CAMP.x, z: VILCABAMBA_CAMP.z },
-              { x: VILCABAMBA_TOWN.x, z: VILCABAMBA_TOWN.z },
+              { x: VILCABAMBA_EXIT.x, z: VILCABAMBA_EXIT.z },
               { x: VILCABAMBA_FORT.x - 6, z: VILCABAMBA_FORT.z + 4 },
             ],
             delay: 4,
@@ -214,10 +218,9 @@ export const mVilcabamba: MissionDef = {
   },
   unitNames: { [UnitKind.SOLDIER]: 'Milicia inca' },
   // The refuge burns while the court evacuates: the fire follows `a2_evacua`, not a clock.
-  // The town is player-built, so the flames sit a little over the ground instead of on an authored roof.
   fires: [
-    { objectiveId: 'a2_evacua', pos: { dx: VILCABAMBA_TOWN.x - 8, dz: VILCABAMBA_TOWN.z + 4 }, count: 2, height: 2 },
-    { objectiveId: 'a2_evacua', pos: { dx: VILCABAMBA_TOWN.x + 7, dz: VILCABAMBA_TOWN.z - 3 }, count: 2, height: 2 },
+    // The refuge's longhouses, read from the kit layout: the fire burns houses, not the open valley floor.
+    ...VILCABAMBA_REFUGE_FIRES.map((fire) => ({ objectiveId: 'a2_evacua', ...fire })),
   ],
   objectives: [
     {
@@ -232,7 +235,7 @@ export const mVilcabamba: MissionDef = {
     {
       id: 'a2_evacua',
       kind: 'reach',
-      pos: { dx: VILCABAMBA_TOWN.x, dz: VILCABAMBA_TOWN.z },
+      pos: { dx: VILCABAMBA_EXIT.x, dz: VILCABAMBA_EXIT.z },
       radius: 16,
       hidden: true,
       requires: 'a1_huayna',
@@ -306,7 +309,7 @@ export const mVilcabamba: MissionDef = {
           type: 'act',
           kicker: 'Acto II · Vilcabamba',
           title: 'La ciudad en llamas',
-          image: 'media/vilcabamba/cine-selva.webp',
+          image: 'media/vilcabamba/cine-llamas.webp',
           text: 'Huayna Pucará resiste el tiempo suficiente. La corte abandona Vilcabamba antes de que la expedición la ocupe; el camino al bajo Urubamba queda abierto.',
         },
         { type: 'objective', objectiveId: 'a2_evacua', state: 'activate', announce: true },
