@@ -699,9 +699,12 @@ The Tambotoco hero is rebuilt with `yarn models:hero` (Blender 5.3):
 - **Checked first.** With the old script, the rebuild matches the committed hero's structure exactly:
   meshes, triangles, 65 joints, clips and materials. The bytes differ, which is numeric drift from the
   Blender version.
-- **No drape.** The hero takes the new sleeve cut and the arm and waist skin, but keeps the
-  body-following uncu (`drape: false`). With the drape, the filled upper back cut through the rigid mantle
-  and, below the crotch, the long uncu bulged between the legs.
+- **Front drape only (2026-12-01).** A full drape filled the upper back through the rigid mantle and,
+  below the crotch, bulged the long uncu between the legs, so the hero first shipped body-following
+  (`drape: false`). It now takes `drape: { frontOnly: true, minY: 0.9 }`: the hang applies to the front
+  above the crotch, easing in over 5 cm, while the back under the mantle and the hem below 0.9 m keep the
+  body shell. `yarn models:build` still reproduces `caral_worker.glb` byte for byte, so only
+  `tambotoco_hero.glb` changes (`yarn models:hero`).
 
 [`../design/art-direction.md`](../design/art-direction.md) §4.1 ·
 [`../design/characters.md`](../design/characters.md) ·
