@@ -143,6 +143,53 @@ Medido en el juego: m1_caral p50 pasa de la banda 34.8–35.6 ms (dos corridas t
 (corridas separadas con carga similar: indicativo, no par intercalado). El cuarto de resolución queda como opción
 documentada: solo está validado con dos encuadres, igual que la mitad.
 
+### Línea base de `mixed` tras la consolidación (2026-12-01)
+
+Referencia del alcance de escaramuza de #240, medida el 2026-12-01 sobre el árbol de `main` en `7c70d081`: el
+único cambio entre ese commit y el medido (`f9f83acb`) es documentación, y los JSON de `review/` sellan el commit
+con el que se midió (`GIT_COMMIT`). Seed 777 y carga de 1 minuto de 1,1 al arrancar la tanda directa. Los draw
+calls y los triángulos son estructurales; los tiempos son de esta máquina y solo comparan dentro de la tanda. La
+columna `draw/ud` divide por las unidades reales que arranca `mixed` (409 a 400 pedidas, 806 a 800).
+
+Frame directo (1280×800, vista de mapa completo, calidad low), 600 pasos, 2 corridas:
+
+| uds pedidas | uds reales | draw calls | tris | draw/ud | submit |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | 409 | 2 803–2 804 | 3.71M | 6.9 | 37.5–42.1 ms |
+| 800 | 806 | 4 766–4 769 | 6.65M | 5.9 | 66.6–77.2 ms |
+
+`submit` va como rango de las dos corridas y no lleva `submit/frame`: el resto del frame es simulación, que se mide
+en §"Escala — escenario `mixed`".
+
+Frame con post-proceso (1920×1080, `--framing=mid`, calidad high), 300 pasos, 1 corrida. `principal`, `sombras`
+y `refracción` son los pases; su suma más los 18 quads da la primera columna:
+
+| uds pedidas | uds reales | draw calls | draw/ud | principal | sombras | refracción |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | 410 | 4 543 | 11.1 | 2 053 | 420 | 2 052 |
+| 800 | 810 | 7 710 | 9.5 | 3 436 | 821 | 3 435 |
+
+Una corrida anterior del mismo día midió 4 595 y 7 728 (0,2–1,1 % más), pero su JSON no registraba el commit y
+se descartó. Los tiempos de esta configuración no se usan: la corrida coincidió con otra carga del host (load average
+5,7 al arrancar) y el submit salió a 122,6 ms frente a los 56,6 ms de la muestra anterior; los draw calls sí son
+estructurales.
+
+El comentario de #240 (2026-11-03) citaba 7 822 draw calls para 400 unidades, pero no registró su configuración,
+así que no se usa como línea base. **Esta tanda es la referencia**: 400 unidades cuestan 2 803 draw calls en
+directo y 4 543 con el frame del jugador. El pase de sombras se dibuja una vez (420 draw calls de casters, no un
+pase de escena completo) y la refracción conserva sus draw calls pero no su relleno (§"Refracción a media resolución").
+
+El estado del alcance de #240 (campaña cerrada, escaramuza pendiente) se sigue en el issue; esta auditoría solo
+registra la medición.
+
+```bash
+GIT_COMMIT=$(git rev-parse HEAD) node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu \
+  --passes=1 --runs=2 --steps=600 --out=review/bench-mixed-2026-12-01.json
+GIT_COMMIT=$(git rev-parse HEAD) node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu \
+  --postfx=1 --framing=mid --viewport=1920x1080 --passes=1 --steps=300 \
+  --out=review/bench-mixed-postfx-2026-12-01.json
+```
+
 ### Reproducir
 
 ```bash

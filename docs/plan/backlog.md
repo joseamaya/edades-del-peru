@@ -1,6 +1,6 @@
 # Development backlog
 
-**Status:** living · **Last updated:** 2026-11-24
+**Status:** living · **Last updated:** 2026-12-01
 
 A short, ordered queue for the current roadmap. This is not a second issue tracker: when an item has a
 GitHub issue or PR, link it here instead of copying the discussion. The live mission status is in
@@ -24,6 +24,7 @@ GitHub issue or PR, link it here instead of copying the discussion. The live mis
 | B20 | 0.2.1 P1 labels and headwear | Yachaywasi/Pucará are universal and the headwear does not change with the era | Labels per culture/era; morion/bicorn/kepi by period; captures attached (`./0.2.1-asset-corrections.md` §4) | Done (2026-11-20; labels in #561, realistas split in #563) |
 | B21 | Verify the unverified assets | The audit could not inspect the .blend sources or the exact plans of five sites | The §10 list is closed or explicitly accepted as unknown (`./0.2.1-asset-corrections.md` §5) | Queued |
 | B22 | Asset polish P2/P3 | 12 P2 and 9 P3 remain (blockout detail, shared Andean kit, props, friezes) | Scheduled only after 0.2.1; no release gate | Queued |
+| B23 | Skirmish: unit instancing and batching | #240 closed its campaign scope; the skirmish crowd is the remainder | #240's acceptance criteria, measured with `yarn bench --gpu` | Deferred with the skirmish (#240, `deferred`) |
 
 ## Closed this cycle
 
