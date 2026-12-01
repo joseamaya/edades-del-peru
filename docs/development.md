@@ -191,8 +191,8 @@ Definition of Done and the building audit see
   seed. `src/rendering/Props.ts` instances the props; `src/rendering/Wildlife.ts` renders the fauna. The
   **llama, vicuña, condor and pelican** use their project models (`llama`, `scripts/blender/build_llama.py`;
   `vicuna`, `scripts/blender/build_vicuna.py`; `condor`, `scripts/blender/build_condor.py`; `pelican`,
-  `scripts/blender/build_pelican.py`) with idle/walk/eat clips (both birds soar and flap); the hunt herd and any
-  asset-load failure keep the cached procedural templates (`src/rendering/faunaModels.ts`) built from
+  `scripts/blender/build_pelican.py`) with idle/walk/eat clips (both birds soar and flap); any asset-load failure
+  keeps the cached procedural templates (`src/rendering/faunaModels.ts`) built from
   rounded/capsule shapes with **vertex-colour AO** and **articulated legs/wings** (shared geometry + one shared
   material; diagonal gait and wing flap). No entities, obstacles or save; regenerated deterministically on load,
   templates freed by `clearFaunaTemplates` in `Game.destroy`.
@@ -1246,22 +1246,28 @@ llama is documented from the Andean camelid herding dossiers (`docs/historia/civ
 `wildlifeModelAssetIds(region)` derives the preload list from that same mapping and the region weights during
 `boot()` (main resolves the region with the same `resolveMapProfile` arguments as `Game`). `Wildlife.spawn` asks
 for a rig through `acquireRig`; if it is unavailable it builds the procedural animal exactly as before. The
-llama, vicuña, condor and pelican are project-authored models, not new species; the hunt herd keeps the
-procedural template.
+llama, vicuña, condor, pelican and the hunt deer are project-authored models, not new species. The hunt herds
+choose their model from the map type (`huntModelChoice`) and are preloaded at boot; the instanced template
+remains the fallback and the carcasses stay procedural.
 
 The **caravan** reuses the same llama with a presentation-only `caravan` variant
 (`src/rendering/caravanAttire.ts`): a cargo pack, side sacks and ropes attached to the `Back` bone, so the trade
 unit is no longer a bare animal. The ambient llama keeps the bare variant. Hunt herds select their species from
-the map type (`huntSpeciesFor`): vicuña in the highlands, deer on the coast and jungle. The procedural quadruped
-head is a capsule + tapered muzzle instead of a head box and a muzzle box; it improves the ambient vicuña, the
-procedural hunt deer and the llama fallback. The Caral ambient deer uses `caral_deer.glb` and is unchanged.
+the map type (`huntSpeciesFor`): vicuña in the highlands, deer on the coast and jungle. A live hunt animal uses
+the project vicuña or deer (`huntModelChoice`, preloaded from the map type at boot) on the same small orbit, with
+a grazing pause and the idle/walk/eat clips. Past `HUNT_RIG_RANGE` (60 m from the camera) the herd drops to its
+two instanced meshes, and the rigs do not cast shadows: a map like `m_lima` carries 14 hunt nodes, and 42 skinned
+animals would add ~100k triangles (shadow pass included) to a frame capped at 800k. The instanced template
+remains the fallback, the pentagonal carcasses are still procedural, and the Caral ambient deer keeps
+`caral_deer.glb` unchanged.
 
 The rig plays `walk` while it advances its deterministic orbit and stops to play `eat` on a deterministic
 sinusoidal cycle per animal; walk playback follows the orbit speed. The root sits at `Terrain.getHeight`, the model
 is grounded at its bind-pose feet with a 2 cm clearance, and both rig and procedural animals now face their actual
 travel direction (the orbit tangent is `(-sin, cos)`, so the yaw is `-angle`).
-The llama is the project-authored camelid of the existing llama species, not a new species; the hunt herd
-remains procedural. Rigged fauna uses the same shared cache/clone/refcount rules as the worker.
+The llama is the project-authored camelid of the existing llama species, not a new species. Rigged fauna uses
+the same shared cache/clone/refcount rules as the worker; a hunt herd clones one rig per animal and releases
+them on `dispose`.
 
 A rigged **flier** is not grounded: the root circles at the template's `flyHeight` with the shared vertical bob,
 plays `idle` (the condor's `Soar` loop) and switches to `flap` every few seconds; flying rigs skip the shadow pass,
@@ -1279,10 +1285,10 @@ plus `docs/media/vicuna-herd.webp` (project vicuña), `docs/media/condor-soar.we
 `docs/media/pelican-coast.webp` (project pelican); the older `fauna-llama-*` pairs used the retired CC0 alpaca
 stand-in.
 
-The project condor is one skinned mesh, **1 draw call / 1,888 triangles** (no shadow pass), and the pelican
-another, **1 draw call / 2,140 triangles**, both with `Soar` and `Flap`. Next iteration for fauna: evaluate
-per-species LOD/update throttling at the 16-animal cap. The hunt herd and the deer still use the procedural
-template.
+The project condor is one skinned mesh, **1 draw call / 1,888 triangles** (no shadow pass), the pelican another,
+**1 draw call / 2,140 triangles**, and the deer a third, **1 draw call / 2,796 triangles**; a hunt node draws
+its three rigged animals plus the instanced carcasses. Next iteration for fauna: evaluate per-species
+LOD/update throttling at the 16-animal cap.
 
 ## Debugging / automation
 

@@ -16,7 +16,7 @@ import { ScriptedPlayer } from './game/ScriptedPlayer';
 import { getMission } from './campaign/defs/campaign';
 import { modelAssetIdsForMatch, RIG_DEMO_ASSET_ID } from './model/defs/modelAssets';
 import { resolveMapProfile } from './model/defs/profiles';
-import { wildlifeModelAssetIds } from './model/defs/wildlife';
+import { huntModelAssetIds, wildlifeModelAssetIds } from './model/defs/wildlife';
 import { modelAssetStatus, preloadModelAssets } from './rendering/ModelAssets';
 import { mountRigDemo } from './rendering/RigDemo';
 
@@ -191,13 +191,15 @@ export async function boot(): Promise<void> {
   const modelIds = modelAssetIdsForMatch(period, civs);
   // Mirrors the mission overrides Game applies before `resolveMapProfile`, so
   // fauna preload and the planner resolve the same region.
+  const mapType = mission?.map.type ?? settings.mapType;
   const profile = resolveMapProfile({
     period,
     civ: mission?.playerCiv ?? settings.civPlayer,
-    mapType: mission?.map.type ?? settings.mapType,
+    mapType,
     region: mission?.region,
   });
   modelIds.push(...wildlifeModelAssetIds(profile.region));
+  modelIds.push(...huntModelAssetIds(mapType));
   if (params.get('rig') === '1') modelIds.push(RIG_DEMO_ASSET_ID);
   if (modelIds.length) await preloadModelAssets(modelIds);
   const game = new Game(

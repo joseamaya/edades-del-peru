@@ -35,6 +35,22 @@ export function wildlifeModelChoice(id: SpeciesId): RigModelChoice | null {
 
 export type HuntSpecies = Extract<SpeciesId, 'vicuna' | 'deer'>;
 
+/**
+ * Rigged model for a hunt herd animal. The ambient deer is not mapped here: the Caral valley plan draws its
+ * documented deer with the `caral_deer.glb` kit, while the hunt herds use the project deer.
+ */
+export function huntModelChoice(species: HuntSpecies): RigModelChoice | null {
+  if (species === 'vicuna') return { asset: 'vicuna' };
+  if (species === 'deer') return { asset: 'deer' };
+  return null;
+}
+
+/** Rigged assets the hunt herds of a map type can spawn (preloaded at boot). */
+export function huntModelAssetIds(mapType: MapType): ModelAssetId[] {
+  const choice = huntModelChoice(huntSpeciesFor(mapType));
+  return choice ? [choice.asset] : [];
+}
+
 /** Coast/jungle reuse the Caral deer as an inferred game abstraction; the highlands use the vicuña. */
 export function huntSpeciesFor(mapType: MapType): HuntSpecies {
   switch (mapType) {

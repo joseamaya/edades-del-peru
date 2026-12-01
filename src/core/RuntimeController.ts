@@ -954,7 +954,7 @@ export class RuntimeController {
     // resources
     for (const n of this.game.resourceNodes.values()) {
       if (n.dead) continue;
-      n.update(realTime);
+      n.update(realTime, this.game.camera.camera.position);
     }
     // projectiles
     for (const p of this.game.projectiles) {

@@ -4,13 +4,14 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome, the ambient fauna close-ups and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,andes-hunt,jungle-hunt,andes-vicuna,andes-condor,coast-pelican,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,jungle-hunt,andes-vicuna,andes-condor,coast-pelican,caravan] [--gpu]
  *
  * Each scene opens the real mission (or a free map), focuses the hunt node / ambient animal / caravan,
  * hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
  */
 const SCENES = {
   'coast-hunt': { mission: 'm_lima', seed: 1535 },
+  'coast-hunt-rig': { mission: 'm_lima', seed: 1535, huntRig: true },
   'andes-hunt': { mission: 'm7_tupac_amaru', seed: 1780 },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },
   'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780 },
@@ -59,7 +60,7 @@ async function main() {
       const { context, page, pageErrors, consoleErrors } = await openMission(browser, base, def);
       try {
         const state = await page.evaluate(
-          ({ sceneName, birdSpecies }) => {
+          ({ sceneName, birdSpecies, huntRig }) => {
             const g = window.game;
             g.camera.follow(null);
             if (sceneName === 'caravan') {
@@ -135,9 +136,32 @@ async function main() {
             }
             const node = [...g.resourceNodes.values()].find((n) => n.kind === 'hunt' && !n.dead);
             if (!node) return { error: 'no live hunt node' };
+            const herd = node.nodeView?.view.getObjectByName('hunt_herd');
+            if (huntRig) {
+              const rig = herd?.children.find((child) => String(child.name) === 'hunt_animal_0');
+              if (!rig || !herd) return { error: 'no rigged hunt animal' };
+              // The node view is culled while the camera is at the base; show it for the close-up.
+              if (node.nodeView?.view) node.nodeView.view.visible = true;
+              g.loop.stop();
+              if (g.worldLabels?.root) g.worldLabels.root.style.display = 'none';
+              const THREE = window.THREE;
+              const at = new THREE.Vector3();
+              rig.getWorldPosition(at);
+              const quaternion = new THREE.Quaternion();
+              rig.getWorldQuaternion(quaternion);
+              const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
+              const right = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+              const cam = g.camera.camera;
+              cam.position.copy(at).addScaledVector(right, 2.4).addScaledVector(forward, 2.6);
+              cam.position.y += 1.4;
+              cam.lookAt(at.x, at.y + 0.8, at.z);
+              // The herd drops to its instanced meshes when far from the camera; this is the near view.
+              node.update(1, cam.position);
+              g.renderer.render(g.scene, cam);
+              return { x: at.x, y: at.y, z: at.z, mapType: g.settings.mapType, rigged: true, species: rig.name };
+            }
             g.camera.moveTo(node.pos.x, node.pos.z, true);
             g.camera.setHeight(28);
-            const herd = node.nodeView?.view.getObjectByName('hunt_herd');
             const bodies = herd?.getObjectByName('hunt_bodies');
             return {
               x: node.pos.x,
@@ -147,7 +171,7 @@ async function main() {
               herd: !!herd,
             };
           },
-          { sceneName: scene, birdSpecies: def.bird ?? null },
+          { sceneName: scene, birdSpecies: def.bird ?? null, huntRig: !!def.huntRig },
         );
         await page.waitForTimeout(1200);
         const file = path.join(out, `fauna-${scene}.png`);

@@ -92,7 +92,7 @@ export class ResourceNode {
     this.nodeView = null;
   }
 
-  update(time: number): void {
-    this.nodeView?.update(time);
+  update(time: number, camera?: { x: number; z: number }): void {
+    this.nodeView?.update(time, camera);
   }
 }

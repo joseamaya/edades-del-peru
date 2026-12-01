@@ -1,16 +1,22 @@
 import * as THREE from 'three';
-import type { HuntSpecies } from '../model/defs/wildlife';
+import { huntModelChoice, type HuntSpecies } from '../model/defs/wildlife';
 import { faunaTemplate, type FaunaTemplate } from './faunaModels';
+import { acquireRig } from './ModelAssets';
+import type { RigInstance } from './RigInstance';
 
 const GAIT_OFFSETS = [0, Math.PI, Math.PI, 0];
 const ANIMALS = 3;
 const LEGS = 4;
+/** Past this camera distance the herd draws its two instanced meshes instead of three skinned rigs. */
+export const HUNT_RIG_RANGE = 60;
 
 interface HerdAnimal {
   angle: number;
   speed: number;
   radius: number;
   phase: number;
+  /** Orbits covered since spawn; grazing pauses the walk without teleporting the animal. */
+  travelled: number;
 }
 
 interface CarcassSpot {
@@ -34,12 +40,16 @@ export class HuntHerd {
   private readonly liveMaterial: THREE.MeshStandardMaterial;
   private readonly carcassMaterial: THREE.MeshStandardMaterial;
   private readonly animals: HerdAnimal[] = [];
+  /** Rigged animals when the species has a project model; the instanced path is the fallback. */
+  private readonly rigs: RigInstance[] = [];
   private readonly carcassSpots: CarcassSpot[] = [];
   private readonly bodyDummy = new THREE.Object3D();
   private readonly legDummy = new THREE.Object3D();
   private readonly matrix = new THREE.Matrix4();
   private liveCount = ANIMALS;
   private time = 0;
+  private lastTime = 0;
+  private detailed = false;
   private fadeStart = -1;
   private fadeSeconds = 0;
 
@@ -78,7 +88,32 @@ export class HuntHerd {
         speed: 0.22 + ((seed + i * 7) % 5) * 0.012,
         radius: 0.85 + (i % 2) * 0.18,
         phase: seed * 1.37 + i * 1.9,
+        travelled: 0,
       });
+    }
+    const choice = huntModelChoice(species);
+    if (choice) {
+      for (let i = 0; i < ANIMALS; i++) {
+        const rig = acquireRig(choice.asset);
+        if (rig) {
+          rig.root.name = `hunt_animal_${i}`;
+          this.rigs.push(rig);
+        }
+      }
+      // A partial herd would mix two art styles; keep the instanced fallback instead.
+      if (this.rigs.length < ANIMALS) {
+        for (const rig of this.rigs) rig.dispose();
+        this.rigs.length = 0;
+      }
+      for (const rig of this.rigs) {
+        this.group.add(rig.root);
+        // A map can carry a dozen hunt nodes; their shadow pass would add ~50k triangles to the m_lima frame
+        // (800k cap). The small, often-distant animals keep their lit look, the carcasses keep their shadows.
+        rig.root.traverse((object) => {
+          const mesh = object as THREE.Mesh;
+          if (mesh.isMesh) mesh.castShadow = false;
+        });
+      }
     }
     this.update(0);
   }
@@ -91,15 +126,31 @@ export class HuntHerd {
     return ANIMALS - this.liveCount;
   }
 
-  update(time: number): void {
+  /** `cameraDistance` lets the herd drop to the instanced meshes when it is far from the camera. */
+  update(time: number, cameraDistance?: number): void {
+    const dt = Math.min(0.1, Math.max(0, time - this.lastTime));
     this.time = time;
+    this.lastTime = time;
+    this.detailed = this.rigs.length > 0 && (cameraDistance === undefined || cameraDistance <= HUNT_RIG_RANGE);
     const t = this.template;
     for (let i = 0; i < this.liveCount; i++) {
       const a = this.animals[i];
-      const angle = a.angle + time * a.speed;
+      const grazing = Math.sin(time * 0.23 + a.phase) > 0.72;
+      if (!grazing) a.travelled += a.speed * dt;
+      const angle = a.angle + a.travelled;
       const x = Math.cos(angle) * a.radius;
       const z = Math.sin(angle) * a.radius;
-      const grazing = Math.sin(time * 0.23 + a.phase) > 0.72;
+
+      if (this.detailed) {
+        const rig = this.rigs[i];
+        rig.root.visible = true;
+        rig.root.position.set(x, 0, z);
+        rig.root.rotation.y = -angle;
+        rig.play(grazing ? 'eat' : 'walk', 0.25);
+        rig.update(dt);
+        continue;
+      }
+
       const bob = grazing ? 0 : Math.abs(Math.sin(time * 4.2 + a.phase)) * 0.025;
       this.bodyDummy.position.set(x, bob, z);
       this.bodyDummy.rotation.set(0, -angle, 0);
@@ -125,8 +176,10 @@ export class HuntHerd {
     const wantedCarcasses = ratio > 2 / 3 ? 0 : ratio > 1 / 3 ? 1 : ratio > 0 ? 2 : ANIMALS;
     while (this.carcassCount < wantedCarcasses && this.liveCount > 0) {
       const a = this.animals[this.liveCount - 1];
-      const angle = a.angle + this.time * a.speed;
+      const angle = a.angle + a.travelled;
       this.carcassSpots.push({ x: Math.cos(angle) * a.radius, z: Math.sin(angle) * a.radius, yaw: -angle });
+      const rig = this.rigs[this.liveCount - 1];
+      if (rig) rig.root.visible = false;
       this.liveCount--;
     }
     this.syncCounts();
@@ -143,6 +196,8 @@ export class HuntHerd {
   }
 
   dispose(): void {
+    for (const rig of this.rigs) rig.dispose();
+    this.rigs.length = 0;
     this.body.dispose();
     this.legs.dispose();
     this.carcasses.dispose();
@@ -151,8 +206,9 @@ export class HuntHerd {
   }
 
   private syncCounts(): void {
-    this.body.count = this.liveCount;
-    this.legs.count = this.liveCount * LEGS;
+    this.body.count = this.detailed ? 0 : this.liveCount;
+    this.legs.count = this.detailed ? 0 : this.liveCount * LEGS;
+    if (!this.detailed) for (const rig of this.rigs) rig.root.visible = false;
     this.carcasses.count = this.carcassCount;
     this.body.instanceMatrix.needsUpdate = true;
     this.legs.instanceMatrix.needsUpdate = true;
@@ -164,6 +220,8 @@ export class HuntHerd {
       const opacity = Math.max(0, 1 - (this.time - this.fadeStart) / this.fadeSeconds);
       this.liveMaterial.opacity = opacity;
       this.carcassMaterial.opacity = opacity;
+      // Rigs share their materials with the asset cache, so they fade by shrinking instead of by opacity.
+      for (const rig of this.rigs) rig.root.scale.setScalar(Math.max(0.001, opacity));
     }
     for (let i = 0; i < this.carcassCount; i++) {
       const spot = this.carcassSpots[i];

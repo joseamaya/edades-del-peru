@@ -1686,6 +1686,21 @@ slot is absent (offline / without assets).
     pass. The hunt herd stays procedural, and the ambient Caral deer keeps its `caral_deer.glb` kit.
   - **Capture**: `yarn capture:fauna --scene=coast-pelican` writes `review/fauna-coast-pelican.png`; the
     committed evidence is `docs/media/pelican-coast.webp`.
+- **Project deer**: `src/assets/models/deer.glb`, authored by `scripts/blender/build_deer.py`.
+  - SHA-256: `d06145a0d8fd3c73746561d7a5f9bf15740f3478f0c7f55fba7faa1b10fb3d46` (53,088 bytes, meshopt).
+  - Contents: one skinned mesh (2,796 triangles, 5 flat materials baked to vertex colours), a 16-joint
+    quadruped armature (`root`, `Torso`, `Neck1`/`Neck2`/`Head`, ears, four two-segment legs, `Tail`), and
+    `Idle`, `Walk` and `Eating` clips.
+  - Licence: project-owned procedural geometry (no third-party asset). The source is
+    `scripts/blender/build_deer.py` and the authoring scene is `art-src/blender/scenes/deer.blend` (Git LFS).
+  - Species: the white-tailed deer documented for the Supe riparian forest
+    ([`docs/historia/campanas/caral.md`](./docs/historia/campanas/caral.md)); using it as the generic hunt
+    animal of the coast and jungle is the **inferred game abstraction** recorded in
+    [`docs/historia/fauna.md`](./docs/historia/fauna.md). Asset `scale` 0.95 keeps a ~1.0 m shoulder.
+  - Runtime uses: the coast/jungle **hunt herds** (`huntModelChoice`); the ambient Caral deer keeps its
+    documented `caral_deer.glb` kit. The procedural template remains the fallback.
+  - **Capture**: `yarn capture:fauna --scene=coast-hunt-rig` writes `review/fauna-coast-hunt-rig.png`; the
+    committed evidence is `docs/media/hunt-herd-deer.webp`.
 - **Retired stand-in**: `src/assets/models/quaternius_alpaca.glb` (Quaternius _Alpaca_, CC0 1.0) was the llama
   pilot until the project llama replaced it on 2026-11-27. The file is kept as the reference source and is no
   longer imported, so it does not ship in `dist/`. The kept file is the meshopt derivative

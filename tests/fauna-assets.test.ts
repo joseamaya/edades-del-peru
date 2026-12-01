@@ -10,10 +10,12 @@ const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
 const VICUNA_URL = new URL('../src/assets/models/vicuna.glb', import.meta.url);
 const CONDOR_URL = new URL('../src/assets/models/condor.glb', import.meta.url);
 const PELICAN_URL = new URL('../src/assets/models/pelican.glb', import.meta.url);
+const DEER_URL = new URL('../src/assets/models/deer.glb', import.meta.url);
 let glb: ArrayBuffer;
 let vicunaGlb: ArrayBuffer;
 let condorGlb: ArrayBuffer;
 let pelicanGlb: ArrayBuffer;
+let deerGlb: ArrayBuffer;
 
 beforeAll(() => {
   const file = fs.readFileSync(fileURLToPath(MODEL_URL));
@@ -24,6 +26,8 @@ beforeAll(() => {
   condorGlb = condor.buffer.slice(condor.byteOffset, condor.byteOffset + condor.byteLength) as ArrayBuffer;
   const pelican = fs.readFileSync(fileURLToPath(PELICAN_URL));
   pelicanGlb = pelican.buffer.slice(pelican.byteOffset, pelican.byteOffset + pelican.byteLength) as ArrayBuffer;
+  const deer = fs.readFileSync(fileURLToPath(DEER_URL));
+  deerGlb = deer.buffer.slice(deer.byteOffset, deer.byteOffset + deer.byteLength) as ArrayBuffer;
 });
 
 afterEach(() => {
@@ -160,6 +164,35 @@ describe('rigged fauna assets', () => {
       wildlife.dispose();
     },
   );
+
+  it('loads the deer with idle, walk and eat clips on a grounded four-legged rig', async () => {
+    const asset = await loadModelAssetFromData('deer', deerGlb);
+    expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
+    expect(asset.definition.ground).toBe(true);
+    let meshes = 0;
+    let triangles = 0;
+    const materials = new Set<THREE.Material>();
+    asset.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      meshes++;
+      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of list) materials.add(material);
+      const geometry = mesh.geometry;
+      triangles += (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+    });
+    expect(meshes).toBe(1);
+    expect(materials.size).toBe(1);
+    expect(triangles).toBeLessThanOrEqual(5000);
+    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
+    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
+      expect.arrayContaining(['Head', 'Neck1', 'Neck2', 'FrontUpperLegL', 'BackUpperLegR', 'Tail']),
+    );
+    const rig = acquireRig('deer')!;
+    const bounds = new THREE.Box3().setFromObject(rig.root);
+    expect(Math.abs(bounds.min.y - (asset.definition.groundClearance ?? 0))).toBeLessThan(0.01);
+    rig.dispose();
+  });
 
   it('keeps the procedural fallback when the fauna asset is unavailable', () => {
     const wildlife = new Wildlife(new THREE.Scene());
