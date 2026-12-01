@@ -44,9 +44,10 @@ never gate a released mission.
 
 **Every released mission is open from a fresh profile** (`campaignIsReleased` in
 `src/campaign/defs/campaigns.ts`, listed by `seriesMissions`): no mission needs the previous one, so the campaign
-path is chronological guidance, not a gate. The menu recommends the first unfinished mission; completed missions
-keep their tick and replay. Planned entries are skipped because they are not playable, and a chapter without a
-released mission stays locked.
+path is chronological guidance, not a gate. The opening is temporary: `OPEN_ALL_MISSIONS` in
+`src/core/release.ts` turns the per-chapter gate back on. The menu recommends the first unfinished mission;
+completed missions keep their tick and replay. Planned entries are skipped because they are not playable, and a
+chapter without a released mission stays locked.
 [Captured hub with all four Preinca missions open](../media/campaign-hub-2026-12-01.webp).
 
 Progress lives in `peru-campaign` as a versioned JSON object. The old numeric value is migrated to the

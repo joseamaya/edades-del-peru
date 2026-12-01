@@ -300,6 +300,7 @@ export const es = {
   'hud.menu.campaignHub.missionNumber': 'Misión {n} de {total}',
   'hud.menu.campaignHub.planned': 'En desarrollo',
   'hud.menu.campaignHub.plannedCount': '{n} en desarrollo',
+  'hud.menu.campaignHub.missionLocked': 'Completa «{title}» para desbloquear esta misión.',
   'hud.menu.campaignHub.lockedHint': 'Aún no disponible',
   'hud.menu.campaignHub.state.locked': 'Próximamente',
   'hud.menu.campaignHub.state.open': 'Disponible',

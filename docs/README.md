@@ -51,6 +51,7 @@ indexed document, and every new document must state its status near the top.
 | --- | --- |
 | **Living** | Maintained. Update it in the same PR that changes the behaviour it describes. |
 | **Accepted** | An immutable decision record. Supersede it with a new record; do not edit it. |
+| **Provisional** | A temporary decision with a named revert switch in its `Revisit` section. It is not accepted and may be flipped or withdrawn. |
 | **Approved** | An accepted design that is only partially implemented. |
 | **Proposal** | A design that is not implemented yet. It may change or be rejected. |
 | **Snapshot** | A point-in-time audit. Do not use it as the current status. |
@@ -59,7 +60,8 @@ indexed document, and every new document must state its status near the top.
 The main living documents are the GDD, this map, the ADR index, `design/campaign-quality-bar.md`,
 `design/model-mission-pattern.md`, `design/characters.md`, `design/asset-pipeline.md`,
 `design/art-direction.md`, `design/tambotoco-art-pilot.md`, `design/visual-language.md`, `development.md` and
-the historical dossiers. The ADR records themselves are **Accepted** and immutable.
+the historical dossiers. The ADR records are immutable once **Accepted**; `Proposed` and `Provisional`
+records may still change.
 
 ## Document index
 

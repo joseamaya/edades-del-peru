@@ -26,12 +26,13 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { HistoricalPeriod } from '../src/core/types';
 import {
   completedMissions,
-  isCampaignUnlocked,
   markMissionComplete,
+  missionGate,
   nextSeriesMission,
   parseCampaignProgress,
   seriesMissions,
 } from '../src/campaign/progress';
+import { OPEN_ALL_MISSIONS } from '../src/core/release';
 
 describe('campaign series', () => {
   it('groups the saga into five campaigns', () => {
@@ -258,10 +259,34 @@ describe('campaign availability', () => {
         id,
       ).toBe(false);
     }
-    for (const campaign of CAMPAIGNS.filter(campaignIsReleased)) {
-      expect(isCampaignUnlocked(campaign.id), campaign.id).toBe(true);
-    }
+    // All five launch chapters ship missions today; a coming-soon chapter must be an explicit decision.
+    expect(CAMPAIGNS.every(campaignIsReleased)).toBe(true);
     expect(nextSeriesMission(parseCampaignProgress(null))?.missionId).toBe('m1_caral');
+  });
+
+  it('ships the temporary window on, with the gate behind it', () => {
+    const fresh = parseCampaignProgress(null);
+    // The shipped build opens everything; the default follows the switch, not a hardcoded true.
+    expect(OPEN_ALL_MISSIONS).toBe(true);
+    expect(missionGate(fresh, 'm2_chavin').open).toBe(true);
+    expect(missionGate(fresh, 'm2_chavin', true)).toEqual({ open: true, requires: null });
+    expect(missionGate(fresh, 'm2_chavin', false)).toEqual({ open: false, requires: 'm1_caral' });
+    // A chapter opening is always playable; a later mission of that chapter is not.
+    expect(missionGate(fresh, 'm_lima', false)).toEqual({ open: true, requires: null });
+    expect(missionGate(fresh, 'm_cusco_1536', false)).toEqual({ open: false, requires: 'm_lima' });
+    const afterCaral = markMissionComplete(fresh, 'preinca', 'm1_caral');
+    expect(missionGate(afterCaral, 'm2_chavin', false)).toEqual({ open: true, requires: null });
+    expect(missionGate(afterCaral, 'm3_moche_recuay', false)).toEqual({ open: false, requires: 'm2_chavin' });
+  });
+
+  it('never opens expansion ids in either mode (the planned catalogue is empty today)', () => {
+    const fresh = parseCampaignProgress(null);
+    const planned = [...Object.keys(EXPANSION_MISSIONS), ...Object.keys(PLANNED_MISSIONS)];
+    expect(planned.length).toBeGreaterThan(0);
+    for (const id of planned) {
+      expect(missionGate(fresh, id, true).open, id).toBe(false);
+      expect(missionGate(fresh, id, false).open, id).toBe(false);
+    }
   });
 
   it('keeps the recommendation and the ticks, not a gate, tied to progress', () => {

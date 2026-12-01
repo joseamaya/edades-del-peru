@@ -1,4 +1,5 @@
 import { CAMPAIGNS, campaignIsReleased, type CampaignId } from './defs/campaigns';
+import { OPEN_ALL_MISSIONS } from '../core/release';
 
 export interface CampaignProgress {
   version: 2;
@@ -91,9 +92,32 @@ export function isMissionCompleted(progress: CampaignProgress, missionId: string
   return Object.values(progress.completed).some((list) => list.includes(missionId));
 }
 
-/** A campaign is open when the build ships at least one of its missions. */
-export function isCampaignUnlocked(campaignId: CampaignId): boolean {
-  return CAMPAIGNS.some((c) => c.id === campaignId && campaignIsReleased(c));
+/** Whether a mission is open, and which mission opens it when it is not. */
+export interface MissionGate {
+  open: boolean;
+  requires: string | null;
+}
+
+/**
+ * The gate for a released mission. `openAll` is the temporary release switch (`OPEN_ALL_MISSIONS`);
+ * with it off, a campaign opens on its first released mission and each later one opens once the
+ * previous is completed. A completed mission always stays open to replay.
+ */
+export function missionGate(progress: CampaignProgress, missionId: string, openAll = OPEN_ALL_MISSIONS): MissionGate {
+  const path = seriesMissions();
+  const index = path.findIndex((m) => m.missionId === missionId);
+  if (index < 0) return { open: false, requires: null };
+  if (openAll || isMissionCompleted(progress, missionId) || isCampaignOpening(missionId)) {
+    return { open: true, requires: null };
+  }
+  const requires = path[index - 1]?.missionId ?? null;
+  if (requires && isMissionCompleted(progress, requires)) return { open: true, requires: null };
+  return { open: false, requires };
+}
+
+/** Whether this is the first released mission of its campaign, which opens the chapter. */
+function isCampaignOpening(missionId: string): boolean {
+  return CAMPAIGNS.some((campaign) => campaign.releasedMissionIds[0] === missionId);
 }
 
 /** The first unfinished mission on the series path, or null once the whole path is done. */

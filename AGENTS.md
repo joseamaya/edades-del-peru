@@ -118,7 +118,8 @@ described below.
   (`window.__rigDemo`, `window.__modelAssets`). `?probe=1` mounts a blank page that exposes `window.__createHeadlessGame` for parity tests; `?replay=1` plays
   the stored replay (`localStorage['peru-replay']`) and `?noloop=1` skips auto-starting the loop (tests drive fixed
   steps). Every released mission opens from the campaign menu (`seriesMissions`
-  in `src/campaign/progress.ts`); the path only recommends the next one and planned entries stay unplayable.
+  in `src/campaign/progress.ts`; `OPEN_ALL_MISSIONS` in `src/core/release.ts` is the temporary switch that
+  restores the per-chapter gate); the path only recommends the next one and planned entries stay unplayable.
 - `yarn shot` and the scripts write generated PNG/JSON to `review/` (gitignored) — never edit those by hand.
 
 ## See also
