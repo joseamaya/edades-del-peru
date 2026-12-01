@@ -2900,7 +2900,7 @@ export class HUD {
       backdrop: MISSION_ART[mis.id],
       accent: campaign?.accent ?? '#c99a55',
       art: introArt
-        ? artFigureHtml(introArt)
+        ? artFigureHtml(introArt, '100vw')
         : MISSION_ART[mis.id]
           ? `<figure class="ed-art"><img src="${MISSION_ART[mis.id]}" alt="${escapeHtml(mis.title)}" decoding="async"><figcaption>${t('hud.menu.briefing.captureCaption')}</figcaption></figure>`
           : '',
