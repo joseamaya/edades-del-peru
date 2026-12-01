@@ -134,8 +134,13 @@ export function getCampaignForMission(missionId: string): CampaignDef | undefine
   return CAMPAIGNS.find((c) => c.path.includes(missionId));
 }
 
+/** A campaign is released when the build ships at least one of its missions. */
+export function campaignIsReleased(campaign: CampaignDef): boolean {
+  return campaign.status === 'available' && campaign.releasedMissionIds.length > 0;
+}
+
 /** Missions visible to players in menus, Codex and progress. */
-export const RELEASED_MISSIONS: MissionDef[] = CAMPAIGNS.flatMap((c) =>
+export const RELEASED_MISSIONS: MissionDef[] = CAMPAIGNS.filter(campaignIsReleased).flatMap((c) =>
   c.releasedMissionIds.flatMap((id) => {
     const mission = MISSIONS.find((m) => m.id === id);
     return mission ? [mission] : [];

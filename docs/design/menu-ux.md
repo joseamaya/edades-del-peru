@@ -42,12 +42,12 @@ its prologue and its four-entry launch catalogue in order, each with its number 
 a short blurb from the mission history and a play or replay button. Planned entries show «En desarrollo» and
 never gate a released mission.
 
-**A campaign opens with its first released mission** (`isMissionUnlocked` in
-`src/campaign/progress.ts`): every chapter has a released opening mission, so a fresh profile can start any of
-the five. Inside a chapter, each released mission opens once the previous released one is completed; planned
-entries are skipped because they are not playable. Completed missions stay open to replay. Locked cards and
-missions are disabled and say what to complete.
-`?menu=1&unlock=all` opens everything for testing.
+**Every released mission is open from a fresh profile** (`campaignIsReleased` in
+`src/campaign/defs/campaigns.ts`, listed by `seriesMissions`): no mission needs the previous one, so the campaign
+path is chronological guidance, not a gate. The menu recommends the first unfinished mission; completed missions
+keep their tick and replay. Planned entries are skipped because they are not playable, and a chapter without a
+released mission stays locked.
+[Captured hub with all four Preinca missions open](../media/campaign-hub-2026-12-01.webp).
 
 Progress lives in `peru-campaign` as a versioned JSON object. The old numeric value is migrated to the
 released mission order (legacy `2` becomes Caral + Chavín); old draft missions are not deleted from the code,

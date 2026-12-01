@@ -2928,14 +2928,13 @@ export class HUD {
     });
   }
 
-  /** The campaign path of La Senda del Sol: campaigns and missions open in order. */
+  /** The campaign path of La Senda del Sol: every released mission is open. */
   showCampaignHub(selected?: CampaignId): void {
     this.clearOverlays();
     this.setMenuOpen(true);
     const ov = this.el('div', 'ed-overlay ed-campaign-hub');
     renderCampaignPath(ov, {
       progress: this.readCampaignProgress(),
-      unlockAll: new URLSearchParams(window.location.search).get('unlock') === 'all',
       selected,
       onPlay: (id) => this.launchMission(id),
       onPrologue: (id) => this.showCampaignIntroReplay(id),

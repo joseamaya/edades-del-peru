@@ -3,7 +3,6 @@ import type { CampaignId } from '../campaign/defs/campaigns';
 import {
   isCampaignUnlocked,
   isMissionCompleted,
-  isMissionUnlocked,
   nextSeriesMission,
   seriesMissions,
   type CampaignProgress,
@@ -13,9 +12,9 @@ import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
 import { escapeHtml as esc } from '../util/escapeHtml';
 
 /**
- * The series front door: the main menu and the campaign path ("La Senda del Sol"). The campaigns are
- * played in order; a campaign or mission opens once the one before it is completed (see
- * `isMissionUnlocked`). Rendering only: HUD owns the overlay lifecycle and the actions.
+ * The series front door: the main menu and the campaign path ("La Senda del Sol"). Every released
+ * mission is open; the path only recommends the next one. Rendering only: HUD owns the overlay
+ * lifecycle and the actions.
  */
 
 export interface MainMenuActions {
@@ -39,8 +38,6 @@ export interface MainMenuActions {
 
 export interface CampaignPathActions {
   readonly progress: CampaignProgress;
-  /** Debug: open every campaign and mission (`?unlock=all`). */
-  readonly unlockAll: boolean;
   readonly selected?: CampaignId;
   onPlay(missionId: string): void;
   onPrologue(campaignId: CampaignId): void;
@@ -145,7 +142,7 @@ export function renderMainMenu(overlay: HTMLElement, a: MainMenuActions): void {
   card.className = 'ed-senda-card';
   const nextId = next?.missionId;
   const chapters = CAMPAIGNS.map((c) => {
-    const state = isCampaignUnlocked(a.progress, c.id) ? (c.id === campaign.id ? 'current' : 'open') : 'locked';
+    const state = isCampaignUnlocked(c.id) ? (c.id === campaign.id ? 'current' : 'open') : 'locked';
     return `<span class="chapter ${state}" title="${esc(c.title)}">${campaignRoman(c.id)}</span>`;
   }).join('<i></i>');
   card.innerHTML = `
@@ -179,8 +176,7 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
   ensureStyles();
   overlay.classList.add('ed-epic');
   backdrop(overlay);
-  const unlocked = (id: CampaignId): boolean => a.unlockAll || isCampaignUnlocked(a.progress, id);
-  const missionOpen = (id: string): boolean => a.unlockAll || isMissionUnlocked(a.progress, id);
+  const unlocked = (id: CampaignId): boolean => isCampaignUnlocked(id);
   const next = nextSeriesMission(a.progress);
   let selected =
     a.selected && unlocked(a.selected)
@@ -207,7 +203,7 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
   const detail = panel.querySelector('.ed-senda-detail') as HTMLElement;
 
   const cards = new Map<CampaignId, HTMLButtonElement>();
-  CAMPAIGNS.forEach((campaign, i) => {
+  CAMPAIGNS.forEach((campaign) => {
     const open = unlocked(campaign.id);
     // Completion is looked up across the whole save: a mission keeps its progress if it moves chapter.
     const done = campaign.releasedMissionIds.filter((id) => isMissionCompleted(a.progress, id)).length;
@@ -221,7 +217,6 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
     card.style.setProperty('--campaign-accent', campaign.accent);
     card.dataset.campaign = campaign.id;
     card.disabled = !open;
-    const previous = CAMPAIGNS[i - 1];
     card.innerHTML = `
       <div class="art" style='${artStyle(CAMPAIGN_ART[campaign.id], campaign.accent)}'>
         <span class="numeral">${campaignRoman(campaign.id)}</span>
@@ -235,7 +230,7 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
           ? total === 1
             ? t('hud.menu.campaignHub.completedOne', { done, total })
             : t('hud.menu.campaignHub.completed', { done, total })
-          : t('hud.menu.campaignHub.lockedHint', { campaign: previous?.title ?? '' })
+          : t('hud.menu.campaignHub.lockedHint')
       }${planned > 0 ? ` · ${t('hud.menu.campaignHub.plannedCount', { n: planned })}` : ''}</div>
     `;
     card.addEventListener('click', () => select(campaign.id));
@@ -262,7 +257,6 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
     `;
     detail.querySelector('[data-action="prologue"]')!.addEventListener('click', () => a.onPrologue(campaign.id));
     const list = detail.querySelector('.ed-senda-missions') as HTMLElement;
-    const path = seriesMissions();
     campaignSteps(campaign).forEach((step, n) => {
       if (step.kind === 'planned') {
         // Announced, not built: its place in the chapter, no play button and no lock to clear.
@@ -284,32 +278,27 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
       }
       const missionId = step.id;
       const completed = isMissionCompleted(a.progress, missionId);
-      const open = missionOpen(missionId);
-      const state = completed ? 'done' : open ? 'open' : 'locked';
       const title = missionTitle(missionId);
-      const before = path[path.findIndex((m) => m.missionId === missionId) - 1];
       const row = document.createElement('li');
-      row.className = `ed-senda-mission ${state}`;
+      row.className = `ed-senda-mission ${completed ? 'done' : 'open'}`;
       row.innerHTML = `
-        <span class="node">${completed ? '✓' : open ? n + 1 : '🔒'}</span>
+        <span class="node">${completed ? '✓' : n + 1}</span>
         <div class="info">
           <div class="label">${t('hud.menu.campaignHub.missionNumber', { n: n + 1, total: campaign.path.length })} · ${esc(getReleasedMission(missionId)?.subtitle ?? '')}</div>
           <b>${esc(title)}</b>
-          <p>${esc(open ? missionBlurb(missionId) : t('hud.menu.campaignHub.missionLocked', { title: before ? missionTitle(before.missionId) : '' }))}</p>
+          <p>${esc(missionBlurb(missionId))}</p>
         </div>
       `;
-      if (open) {
-        const play = document.createElement('button');
-        play.type = 'button';
-        play.className = completed ? 'ed-ghostbtn' : 'ed-primary';
-        play.textContent = completed ? t('hud.menu.campaignHub.replay') : t('hud.menu.campaignHub.playShort');
-        play.setAttribute(
-          'aria-label',
-          completed ? t('hud.menu.campaignHub.replayAria', { title }) : t('hud.menu.campaignHub.play', { title }),
-        );
-        play.addEventListener('click', () => a.onPlay(missionId));
-        row.appendChild(play);
-      }
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = completed ? 'ed-ghostbtn' : 'ed-primary';
+      play.textContent = completed ? t('hud.menu.campaignHub.replay') : t('hud.menu.campaignHub.playShort');
+      play.setAttribute(
+        'aria-label',
+        completed ? t('hud.menu.campaignHub.replayAria', { title }) : t('hud.menu.campaignHub.play', { title }),
+      );
+      play.addEventListener('click', () => a.onPlay(missionId));
+      row.appendChild(play);
       list.appendChild(row);
     });
   }
@@ -425,8 +414,6 @@ const CSS = /* css */ `
   .ed-senda-mission { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; background: rgba(232,195,106,.04); border: 1px solid rgba(232,195,106,.12); }
   .ed-senda-mission .node { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: Georgia, serif; font-weight: 700; border: 1px solid var(--gold); color: var(--gold); font-size: 14px; }
   .ed-senda-mission.done .node { background: var(--gold); color: #14161a; }
-  .ed-senda-mission.locked { opacity: .55; }
-  .ed-senda-mission.locked .node { border-color: rgba(255,255,255,.2); font-size: 12px; }
   .ed-senda-mission .label { color: var(--gold-dim); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; }
   .ed-senda-mission b { display: block; color: #f0dfb7; font-family: Georgia, serif; font-size: 16px; margin: 2px 0; }
   .ed-senda-mission p { margin: 0; color: var(--text-dim); font-size: 12px; line-height: 1.5; }

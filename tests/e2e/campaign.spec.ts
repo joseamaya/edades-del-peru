@@ -10,6 +10,15 @@ async function skipMissionIntro(page: import('@playwright/test').Page): Promise<
   await skip.click();
 }
 
+/** Boot the menu and open the campaign hub, as a fresh profile does. */
+async function openCampaignHub(page: import('@playwright/test').Page): Promise<void> {
+  await page.goto('/?menu=1');
+  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
+    timeout: 30_000,
+  });
+  await page.getByRole('button', { name: /Campañas/ }).click();
+}
+
 test('starting a campaign from the menu launches the selected mission', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/?menu=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
@@ -26,6 +35,23 @@ test('starting a campaign from the menu launches the selected mission', { tag: '
   expect(url.searchParams.get('play')).toBe('1');
 });
 
+test('a non-opening mission launches from the campaign hub on a fresh profile', async ({ page }) => {
+  await openCampaignHub(page);
+  await page
+    .locator('.ed-campaign-panel')
+    .getByRole('button', { name: /Jugar El Oráculo de Chavín/ })
+    .click();
+  await page.waitForURL(/mission=m2_chavin/);
+  expect(new URL(page.url()).searchParams.get('play')).toBe('1');
+
+  await openCampaignHub(page);
+  const hub = page.locator('.ed-campaign-panel');
+  await hub.locator('.ed-campaign-card[data-campaign="republica"]').click();
+  await hub.getByRole('button', { name: /Jugar La Defensa de Arica/ }).click();
+  await page.waitForURL(/mission=m9_guerra_pacifico/);
+  expect(new URL(page.url()).searchParams.get('play')).toBe('1');
+});
+
 test('shows the campaign hub and its replayable prologue', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/?menu=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
@@ -38,11 +64,13 @@ test('shows the campaign hub and its replayable prologue', { tag: '@smoke' }, as
   await expect(hub.getByRole('button', { name: /Jugar La Ciudad Sagrada/ })).toBeVisible();
   await expect(hub).toContainText('La Independencia');
   await expect(hub).toContainText('La República');
-  // Every chapter whose opening is released is open from a fresh profile.
+  // Every released mission is open on a fresh profile, not only each chapter's opening.
   await expect(hub.locator('.ed-campaign-card[data-campaign="independencia"]')).toBeEnabled();
   await expect(hub.locator('.ed-campaign-card[data-campaign="republica"]')).toBeEnabled();
-  await expect(hub.getByRole('button', { name: /Jugar El Oráculo de Chavín/ })).toHaveCount(0);
-  await expect(hub).toContainText('Completa «La Ciudad Sagrada» para desbloquear esta misión.');
+  await expect(hub.getByRole('button', { name: /Jugar El Oráculo de Chavín/ })).toBeVisible();
+  await hub.locator('.ed-campaign-card[data-campaign="republica"]').click();
+  await expect(hub.getByRole('button', { name: /Jugar La Defensa de Arica/ })).toBeVisible();
+  await hub.locator('.ed-campaign-card[data-campaign="preinca"]').click();
 
   await hub.getByRole('button', { name: /Prólogo: Culturas Preincas/ }).click();
   const intro = page.locator('.ed-cinematic', { hasText: 'CULTURAS PREINCAS' });
@@ -1062,7 +1090,7 @@ test('the campaign hub shows preinca progress and its four missions', async ({ p
   await expect(menu.getByRole('button', { name: 'Volver a jugar El Oráculo de Chavín' })).toBeVisible();
   await expect(menu.getByRole('button', { name: /Jugar La Ciudad Sagrada/ })).toHaveCount(0);
   await expect(menu.getByRole('button', { name: /Jugar La Frontera de los Valles/ })).toBeVisible();
-  await expect(menu.getByRole('button', { name: /Jugar El Horizonte Medio/ })).toHaveCount(0);
+  await expect(menu.getByRole('button', { name: /Jugar El Horizonte Medio/ })).toBeVisible();
   const inca = menu.locator('.ed-campaign-card[data-campaign="inca"]');
   await expect(inca).toBeEnabled();
   await expect(inca).toContainText('0 / 4 misiones completadas');
@@ -1094,7 +1122,7 @@ test('the launch catalogue shows four entries per campaign', async ({ page }) =>
   await expect(rows.nth(3)).toContainText('La Gran Rebelión');
 });
 
-test('the campaign path opens the next campaign once the previous one is complete', async ({ page }) => {
+test('the campaign hub shows each chapter completed missions from legacy progress', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('peru-campaign', '9');
   });
@@ -1111,7 +1139,7 @@ test('the campaign path opens the next campaign once the previous one is complet
   await expect(inca).toHaveAttribute('aria-selected', 'true');
   await expect(inca).toContainText('2 / 4 misiones completadas');
   await expect(menu.getByRole('button', { name: /Jugar Los hijos de Tambotoco/ })).toBeVisible();
-  await expect(menu.getByRole('button', { name: /Jugar La Guerra del Norte/ })).toHaveCount(0);
+  await expect(menu.getByRole('button', { name: /Volver a jugar La Guerra del Norte/ })).toBeVisible();
   await expect(menu.locator('.ed-campaign-card[data-campaign="virreinato"]')).toBeEnabled();
   await expect(menu.locator('.ed-campaign-card[data-campaign="independencia"]')).toBeEnabled();
   await expect(menu.locator('.ed-campaign-card[data-campaign="republica"]')).toBeEnabled();
