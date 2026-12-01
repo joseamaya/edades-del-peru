@@ -174,6 +174,24 @@ const BUDGETS = {
   // (244 gatherable + 400 decorative). The Inca household dressing (#679) adds four LOD draws: kit
   // 1,552 / 4, so the 6-call cap leaves two. The cap is raised for the selva pilot only (roadmap §10).
   m_vilcabamba: { sceneTriangles: 700_000, sceneDrawCalls: 540, kitTriangles: 5_000, kitDrawCalls: 6 },
+  // Late views of the seven D3 missions: each fields its own roster at the site (14 opening troops against
+  // 14 of the kinds its enemy waves bring; `ROSTER_LATE_MISSIONS`). Two SwiftShader passes on 2026-12-01
+  // read within 0.5 % (scene tris / calls, kit tris / calls); the scene caps keep ~5 % tris and ~8 % calls,
+  // the kit caps keep each opening's (the grove LOD mix moves the kit count between runs).
+  // Lima 1821: 1,169,039 / 641, kit 108,964 / 13. The heaviest of the seven (over m6b late's 1.01M).
+  m_lima_1821_late: { sceneTriangles: 1_230_000, sceneDrawCalls: 700, kitTriangles: 190_000, kitDrawCalls: 23 },
+  // Miraflores: 924,717 / 502-503, kit 50,480 / 16.
+  m_miraflores_late: { sceneTriangles: 975_000, sceneDrawCalls: 550, kitTriangles: 210_000, kitDrawCalls: 20 },
+  // Real Felipe: 942,257-942,297 / 624-626, kit 25,656 / 22; the kit call cap leaves two.
+  m_real_felipe_late: { sceneTriangles: 990_000, sceneDrawCalls: 680, kitTriangles: 60_000, kitDrawCalls: 24 },
+  // Tarapacá: 648,623 / 357, kit 720 / 2.
+  m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 390, kitTriangles: 10_000, kitDrawCalls: 4 },
+  // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0.
+  m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 400, kitTriangles: 5_000, kitDrawCalls: 6 },
+  // Cusco 1536: 856,952 / 437, kit 78,100 / 10.
+  m_cusco_1536_late: { sceneTriangles: 900_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 18 },
+  // Breña: 984,606-984,726 / 559-562, kit 78,630 / 18.
+  m_brena_late: { sceneTriangles: 1_035_000, sceneDrawCalls: 610, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Túpac Amaru opening on the 256 m valley: the camp, the chapel, the starting column and the highland
   // kit. Measured 521,318/491 before the late-era site/kit rebuild (621e3fae) and 573,562-575,966/455-458
   // after it (18,644/12 kit before the dressing). The current pass measures 15,106-17,760 / 12-16 kit with
@@ -217,6 +235,16 @@ const BUDGETS = {
     kitDrawCalls: 4,
   },
 };
+/** Late views staged from the mission's own roster (see the late branch below). */
+const ROSTER_LATE_MISSIONS = [
+  'm_lima_1821',
+  'm_miraflores',
+  'm_real_felipe',
+  'm_tarapaca',
+  'm_vilcabamba',
+  'm_cusco_1536',
+  'm_brena',
+];
 const KIT_NAMES = /^(trees_kit_|props_kit_|fauna_(deer|riparian_bird)_(body|leg|wingL|wingR)$)/;
 const HIGHLAND_KIT_MISSIONS = new Set([
   'm2_chavin',
@@ -328,7 +356,7 @@ try {
   }
   await page.waitForTimeout(2000);
   const result = await page.evaluate(
-    ({ kitPattern, stage, mission, quality, attribute }) => {
+    ({ kitPattern, stage, mission, quality, attribute, rosterLate }) => {
       const g = window.game;
       const kit = new RegExp(kitPattern);
       // Pin the requested preset (same call as bench.mjs: it does not persist the choice) and freeze the
@@ -459,6 +487,27 @@ try {
             const kind = i % 4 === 0 ? 'chile_infante' : 'soldier';
             g.spawnScriptedUnit(kind, 1, site.x + 8 + (i % 4) * 5, site.z + 6 + Math.floor(i / 4) * 4);
           }
+        } else if (rosterLate) {
+          // The D3 missions have no hand-staged late battle: field the mission's own roster at its site, the
+          // player's opening troops against the kinds its enemy waves bring (workers and scouts excluded).
+          const def = g.mission.def;
+          const combat = (kind) => kind !== 'worker' && kind !== 'scout';
+          const own = [...new Set((def.start?.units ?? []).map((u) => u.kind).filter(combat))];
+          const foe = [
+            ...new Set(
+              def.triggers
+                .flatMap((tr) => tr.effects)
+                .filter((fx) => fx.type === 'wave' && fx.owner === 1)
+                .flatMap((fx) => fx.units.map((u) => u.kind))
+                .filter(combat),
+            ),
+          ];
+          for (let i = 0; i < 14; i++) {
+            g.spawnScriptedUnit(own[i % own.length], 0, site.x - 15 + (i % 5) * 5, site.z + 10 + Math.floor(i / 5) * 4);
+          }
+          for (let i = 0; i < 14; i++) {
+            g.spawnScriptedUnit(foe[i % foe.length], 1, site.x + 10 + (i % 5) * 5, site.z - 10 + Math.floor(i / 5) * 4);
+          }
         } else if (mission !== 'm_tambotoco') {
           const crowd = mission === 'm2_chavin' ? 20 : 30;
           for (let i = 0; i < crowd; i++) {
@@ -558,7 +607,14 @@ try {
         ...(attribution ? { attribution } : {}),
       };
     },
-    { kitPattern: KIT_NAMES.source, stage, mission, quality, attribute },
+    {
+      kitPattern: KIT_NAMES.source,
+      stage,
+      mission,
+      quality,
+      attribute,
+      rosterLate: ROSTER_LATE_MISSIONS.includes(mission),
+    },
   );
   if (shotFile) {
     fs.mkdirSync(path.dirname(path.resolve(shotFile)), { recursive: true });

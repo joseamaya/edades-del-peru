@@ -1,7 +1,8 @@
 # Site-view performance (real GPU)
 
 **Status:** living · **Measured:** 2026-11-17 (m3–m9, m6b, La Junta), 2026-11-23 (the seven missions added
-on 2026-11-18) and 2026-11-24 (full re-measure after the shared-body rider) · **Scope:** every campaign site
+on 2026-11-18), 2026-11-24 (full re-measure after the shared-body rider) and 2026-12-01 (the late views of
+those seven) · **Scope:** every campaign site
 view that rested on SwiftShader numbers.
 
 This is the roadmap D3 pass. It records the shipped frame at 1280×800 and 1600×900 on the project's
@@ -113,7 +114,8 @@ measurement" is the accurate claim.
 --stages=opening` — the same script, host and preset as the D3 pass. These seven are listed with `late: false`
 in `bench_site_views.mjs` because their SwiftShader caps cover only the opening and `bench_scene`'s late spawn
 has no scripted roster for them (it would fall back to the synthetic 30-worker crowd the generic missions get),
-so a late row here would measure an invented scene rather than their second act.
+so a late row here would measure an invented scene rather than their second act. (Superseded on 2026-12-01: see
+[Late views of the seven D3 missions](#late-views-of-the-seven-d3-missions-2026-12-01).)
 
 | Mission | 1280×800 | 1600×900 | FPS | Scene tris / calls |
 | --- | ---: | ---: | ---: | ---: |
@@ -240,3 +242,31 @@ runtime effect.
   (m6b, m6_chimu_inca), all above the governor's fallback threshold.
 - Raw rows and `summary.md` are in `review/site-views/` (gitignored). Command:
   `yarn bench:site-views`.
+
+## Late views of the seven D3 missions (2026-12-01)
+
+The seven missions added on 2026-11-18 had opening rows only, because `bench_scene`'s late stage had no roster
+for them. Their late view now fields each mission's own roster at its site (`ROSTER_LATE_MISSIONS` in
+`bench_scene.mjs`): 14 of the player's opening troops against 14 of the kinds its enemy waves bring, workers
+and scouts excluded. The rows are `late: true` in `bench_site_views.mjs`, and `yarn bench:check` enforces a
+SwiftShader cap for each (`<id>_late` in `BUDGETS`; two passes read within 0.5 %).
+
+`yarn bench:site-views --stages=late --only=m_lima_1821,m_miraflores,m_real_felipe,m_tarapaca,m_vilcabamba,m_cusco_1536,m_brena`
+on the same reference iGPU (all rows hardware):
+
+| Mission | 1280×800 | 1600×900 | FPS | Scene tris / calls |
+| --- | ---: | ---: | ---: | ---: |
+| m_lima_1821 | 28.5 / 85.3 | 33.6 / 97.1 | 29.8 | 1,396,573 / 657 |
+| m_miraflores | 25.0 / 31.3 | 30.9 / 41.6 | 32.4 | 1,161,801 / 506 |
+| m_real_felipe | 26.6 / 31.5 | 31.4 / 36.8 | 31.8 | 1,140,933 / 626 |
+| m_tarapaca | 21.7 / 52.6 | 26.2 / 50.4 | 38.2 | 648,623 / 357 |
+| m_vilcabamba | 22.0 / 32.5 | 27.3 / 37.5 | 36.6 | 1,000,928 / 369 |
+| m_cusco_1536 | 27.1 / 35.1 | 30.9 / 34.1 | 32.4 | 1,137,190 / 443 |
+| m_brena | 25.1 / 64.5 | 29.4 / 65.3 | 34.0 | 1,240,248 / 565 |
+
+**Decision:** accept. Every late view is at or above the D3 floor (29.8–38.2 FPS at 1600×900, 35.1–46.1 at
+1280×800). `m_lima_1821` late is the tightest and the heaviest (1.40M triangles, ~30 FPS) and its p95 spikes
+to ~97 ms in this single 2 s window; it is the first optimization candidate if the floor moves up, ahead of any
+new scene weight in Republican Lima. Vilcabamba's late view (36.6) runs faster than its opening (27–29): the
+refuge framing leaves the camp and its river reach out of the frame.
+
