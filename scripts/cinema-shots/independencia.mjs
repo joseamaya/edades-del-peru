@@ -8,9 +8,9 @@ export const INDEPENDENCIA_SHOTS = [
         id: 'cine-cusco',
         // Morning over the colonial Cusco: the plaza and the cabildo, the valley opening south-east behind.
         center: [72, 58],
-        eye: [-30, 34, -26],
-        look: [26, 0, 24],
-        fov: 48,
+        eye: [-48, 46, -40],
+        look: [10, 0, 8],
+        fov: 46,
         time: 0.3,
         stage: [],
       },
