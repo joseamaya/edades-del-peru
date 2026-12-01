@@ -49,7 +49,7 @@ and `m_vilcabamba` rows were added on 2026-11-18; the rest is the 2026-11-14 aud
 | Mission            | Hist | Ident | Play | Contr | Onb | Clos | UX  | Vis | Pers | Tests | Docs | Struct | Open | Art | Perf | Scale |
 | ------------------ | ---- | ----- | ---- | ----- | --- | ---- | --- | --- | ---- | ----- | ---- | ------ | ---- | --- | ---- | ----- |
 | m1_caral           | M    | M     | M    | M     | M   | M    | M   | M   | M    | M     | M    | M      | M    | M   | M    | M     |
-| m2_chavin          | M    | M     | P    | M     | M   | M    | M   | P   | M    | M     | P    | M      | M    | M   | M    | M     |
+| m2_chavin          | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | P    | M      | M    | M   | M    | M     |
 | m3_moche_recuay    | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
 | m4_wari            | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
 | m_tambotoco        | M    | M     | M    | M     | M   | M    | M   | M   | M    | M     | M    | M      | M    | M   | M    | M     |
@@ -145,9 +145,9 @@ in-engine intro and epilogue, bench scenes and the scale guard).
 
 1. **Invented outcomes:** fixed for m9 (#468) and m7 (#469). Both play their documented outcomes now.
 2. **No-cheat playtests:** HP pinning removed (2026-11-14) from Chavín, Tambotoco, Lima and the Junta;
-   Chavín keeps **Play P**: since #668 its playtest moves, builds, gathers and researches with ordinary
-   commands and visits the sites through the HUD click, but the offering still calls the field card's handler
-   (`deliverToHeritage`) instead of clicking the card. Tambotoco and Lima
+   Chavín is **Met (automated)** since 2026-12-01: its playtest moves, builds, gathers and researches with
+   ordinary commands (#668) and now also hands the offering over by clicking the field card's «Entregar
+   materiales» (`campaignBot.deliver`, shared with Moche). Tambotoco and Lima
    are Met (automated): Tambotoco fights the valley wave and visits the shrine and the gate through the HUD;
    Lima opens the Plaza Mayor card through the HUD and advances its tutorial. A manual no-cheat playtest
    remains recommended for all of them.
@@ -194,7 +194,7 @@ Reviewed 2026-11-07 against the model-mission gates. Status is honest about the 
 | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | History     | Met                 | `docs/historia/campanas/chavin.md` with its certainty table; UNESCO 330, Plan de Manejo 2020, Rick et al., Burger/Kembel; no invented war.                                   |
 | Identity    | Met                 | Ceremonial prestige: offerings fund the temple, pilgrimage fills the plaza, the fair links long-distance exchange.                                                           |
-| Play        | Partial (automated) | The playtest reaches victory with ordinary moves, builds, gathering and research commands and the HUD heritage click (#668); the offering still calls `deliverToHeritage` directly. The manual no-cheat playtest is pending. |
+| Play        | Met (automated)     | The playtest reaches victory with ordinary moves, builds, gathering and research commands (#668), and visits and offers through the HUD field card's click (2026-12-01). The manual no-cheat playtest is pending. |
 | Contract    | Met                 | Acts II–IV start hidden and are revealed by triggers; optional Plaza, gallery, Portada and major offering never gate victory.                                                |
 | Onboarding  | Met                 | Nine-step non-blocking Chavín tutorial, briefing and Codex; the briefing shows Act I only.                                                                                   |
 | Closure     | Met                 | Decline epilogue with its own capture and optional-achievement summary; “Continuar” to m3.                                                                                   |
