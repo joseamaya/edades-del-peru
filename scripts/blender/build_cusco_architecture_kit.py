@@ -563,7 +563,8 @@ def assign_uvs(bm, materials):
 
 def tint(mesh):
     """COLOR_0 over the material: grime at the foot of the walls, a per-stone shade so the cut blocks read
-    individually, and low-frequency weathering; joints and the undersides of the thatch stay dark."""
+    individually, and low-frequency weathering; joints and the undersides of the thatch stay dark. Open ground
+    (sand and earth facing up) skips the grime."""
     col = mesh.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
     rng = random.Random(7)
     for poly in mesh.polygons:
@@ -573,9 +574,12 @@ def tint(mesh):
             shade = rng.uniform(0.84, 1.08)
         if name == 'MAT-Arch_IncaThatch' and poly.normal.z < -0.2:
             shade = 0.55
+        # Grime gathers at the foot of a wall, not on open ground: the plaza sand and the terrace tops face the
+        # sky, and darkening them by their low height turned the plaza grey at the mission's low sun.
+        open_ground = name in ('MAT-Arch_IncaSand', 'MAT-Arch_IncaEarth') and poly.normal.z > 0.7
         for li in poly.loop_indices:
             co = mesh.vertices[mesh.loops[li].vertex_index].co
-            grime = 0.78 + 0.22 * max(0.0, min(1.0, co.z / 1.2))
+            grime = 1.0 if open_ground else 0.78 + 0.22 * max(0.0, min(1.0, co.z / 1.2))
             mottle = 0.9 + 0.1 * (noise.noise(co * 0.35) * 0.5 + 0.5)
             c = grime * mottle * shade
             col.data[li].color = (c, c, c, 1.0)
