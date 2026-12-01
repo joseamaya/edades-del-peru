@@ -357,7 +357,7 @@ export function unitModelAsset(
     const variant = mountedVariantForCiv(civ, realistaHat ?? 'morion');
     if (variant) return { asset: MOUNTED_RIG_ASSET_ID, variant };
   }
-  const siegeVariant = siegeVariantFor(kind, era, civ);
+  const siegeVariant = siegeVariantFor(kind, era, civ, realistaHat);
   if (siegeVariant) return { asset: SIEGE_RIG_ASSET_ID, variant: siegeVariant };
   const vehicleVariant = vehicleVariantFor(kind, era, civ);
   if (vehicleVariant) return { asset: VEHICLE_RIG_ASSET_ID, variant: vehicleVariant };

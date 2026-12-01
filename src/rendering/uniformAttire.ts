@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
 import {
+  EARLY_SPANISH_COAT,
+  EARLY_SPANISH_TROUSERS,
   postColonialWeaponFor,
   type PostColonialRole,
   type PostColonialSpec,
@@ -18,11 +20,7 @@ import {
 import { consolidateRig } from './modelConsolidation';
 import { paintBodyUnderGarments, type PaintRegion } from './bodyPaint';
 
-/**
- * The 1532–1572 coleto: dark leather. The earlier buff (0xb39a72) and a mid brown (0x6e5236) both read as the
- * skin, so the jerkin looked like a bare torso; this brown stays clear of it (tests/uniform-palette.test.ts).
- */
-export const EARLY_SPANISH_COAT = 0x4a3a2c;
+export { EARLY_SPANISH_COAT };
 
 /**
  * Shared uniform dresser for the documented post-1532 cultures and the m7 rebels.
@@ -49,7 +47,7 @@ export function dressUniform(
   // the firearm is reserved for the ranged role.
   const weaponKind = postColonialWeaponFor(role, spec.weapon, variant.startsWith('rebelde_'));
   const coatColor = earlySpanish ? EARLY_SPANISH_COAT : spec.coat;
-  const trouserColor = earlySpanish ? 0x5a4632 : spec.trousers;
+  const trouserColor = earlySpanish ? EARLY_SPANISH_TROUSERS : spec.trousers;
   const tools = createRigAttireTools(root);
   const { track, material, tint, show, bonePosition, attach, dispose } = tools;
 

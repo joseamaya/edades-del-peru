@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { CUSCO_CITY_FIRES, CUSCO_CITY_LAYOUT } from '../src/model/defs/cuscoCity';
+import { VILCABAMBA_REFUGE_FIRES, VILCABAMBA_REFUGE_LAYOUT } from '../src/model/defs/wariChancaCity';
 
 const mission = (id: string) => MISSIONS.find((m) => m.id === id)!;
 
@@ -29,5 +30,20 @@ describe('Cusco fire placement', () => {
 
   it('is the list the mission lights', () => {
     expect(mission('m_cusco_1536').fires?.map((fire) => fire.pos)).toEqual(CUSCO_CITY_FIRES.map((fire) => fire.pos));
+  });
+});
+
+describe('Vilcabamba fire placement', () => {
+  it('burns the refuge longhouses the kit places, not the open valley', () => {
+    const rooms = new Set(
+      VILCABAMBA_REFUGE_LAYOUT.filter((p) => p.asset === 'room').map((p) => `${p.x.toFixed(2)},${p.z.toFixed(2)}`),
+    );
+    expect(VILCABAMBA_REFUGE_FIRES.length).toBe(rooms.size);
+    for (const fire of VILCABAMBA_REFUGE_FIRES) {
+      expect(rooms.has(`${fire.pos.dx.toFixed(2)},${fire.pos.dz.toFixed(2)}`)).toBe(true);
+      expect(fire.height).toBeGreaterThanOrEqual(3);
+    }
+    const lit = mission('m_vilcabamba').fires?.map((fire) => fire.pos);
+    expect(lit).toEqual(VILCABAMBA_REFUGE_FIRES.map((fire) => fire.pos));
   });
 });

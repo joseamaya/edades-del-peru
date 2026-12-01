@@ -106,6 +106,17 @@ export const VILCABAMBA_REFUGE_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'tower', ...at(VILCABAMBA_REFUGE_ANCHOR, 5.5, 4.5), rotY: 0, scale: [0.8, 1, 0.8] },
 ];
 
+/**
+ * The longhouses the 1572 fire lights (`MissionDef.fires`, on `a2_evacua`): the refuge burns behind the court.
+ * A `room` walls up to 2.6 m under a ~1.5 m thatch gable, so the flames sit mid-roof; the positions are read
+ * from the layout so a moved house takes its fire with it.
+ */
+export const VILCABAMBA_REFUGE_FIRES = VILCABAMBA_REFUGE_LAYOUT.filter((p) => p.asset === 'room').map((p) => ({
+  pos: { dx: p.x, dz: p.z },
+  count: 2,
+  height: 3.4,
+}));
+
 export function vilcabambaRefugeBlockers() {
   return layoutBlockers(VILCABAMBA_REFUGE_LAYOUT, WARI_KIT_FOOTPRINTS);
 }

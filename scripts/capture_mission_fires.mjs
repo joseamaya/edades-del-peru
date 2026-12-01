@@ -80,6 +80,10 @@ try {
   await page.waitForTimeout(600);
   await page.evaluate(() => document.querySelector('.ed-mission-card')?.remove());
   await page.waitForTimeout(3000);
+  // The completed objective can open a chapter whose camera beat lands after the first snap (Vilcabamba's
+  // Act III flies to the court): snap again once it has settled.
+  await frame();
+  await page.waitForTimeout(2500);
   await frame();
   await sharp(await page.screenshot({ type: 'png' }))
     .resize(960, 540)

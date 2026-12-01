@@ -88,6 +88,18 @@ export const VIRREINATO_SHOTS = [
           { kind: 'soldier', owner: 1, from: [182, 71], to: [194, 72], count: 6, rows: 1, face: [184, 90] },
         ],
       },
+      {
+        id: 'cine-llamas',
+        // Act II: the court has left the refuge and its longhouses burn (the mission fires) as Arbieto's
+        // column comes down the Cusco road.
+        center: [180, 97],
+        eye: [-30, 20, 28],
+        look: [2, 0, -2],
+        fov: 46,
+        time: 0.27,
+        fires: true,
+        stage: [{ kind: 'soldier', owner: 1, from: [190, 76], to: [200, 80], count: 6, rows: 2, face: [180, 97] }],
+      },
     ],
   },
   {

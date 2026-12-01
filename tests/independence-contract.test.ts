@@ -43,6 +43,9 @@ describe('independence campaign contract', () => {
     const act = vilcabamba.triggers.find((tr) => tr.id === 't_huayna')!;
     const card = act.effects.find((fx) => fx.type === 'act');
     if (card?.type !== 'act') throw new Error('missing Act II card');
-    expect(card.image).toBe('media/vilcabamba/cine-selva.webp');
+    // The burning refuge, not the briefing's cloud-forest still.
+    expect(card.image).toBe('media/vilcabamba/cine-llamas.webp');
+    const briefing = vilcabamba.intro?.map((beat) => beat.image) ?? [];
+    expect(briefing).not.toContain(card.image);
   });
 });
