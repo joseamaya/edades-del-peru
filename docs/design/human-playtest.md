@@ -29,7 +29,7 @@ A mission that passes the first three and fails this one is still not done.
 
    The generator reads `src/campaign/defs/campaign.ts`, so a new objective, optional goal, fire, prepared strike
    or scripted withdrawal appears without anyone editing this page. It also lists the campaign-level checks (menu
-   entries, unlock order, Codex) once.
+   entries, mission availability, Codex) once.
 
 2. Play each mission with the shipped settings (`?play=1`, no `?intro=0`, no cheats, no `?low=1`), start to
    epilogue, at 1280×720, 1600×900 and 1920×1080.
@@ -78,7 +78,7 @@ The mission defs carry the objectives, triggers, rewards and fires. They do **no
 - the briefing and act-card art, or its provenance (`PROVENANCE.md`);
 - the tutorial copy (`src/i18n/es.ts`);
 - the audio cues (`docs/design/audio.md`);
-- the campaign unlock order (`src/campaign/progress.ts`).
+- the campaign menu state (`src/campaign/progress.ts`).
 
 Those rows are manual and can go stale when a mission changes, which is why the worksheet lists them explicitly
 instead of trusting the generator.

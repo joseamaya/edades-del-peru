@@ -42,7 +42,7 @@ describe('campaign playtest checklist', () => {
     // A mission without a withdrawal never gets that box.
     expect(buildChecklist([mission('m_cusco_1536')])).not.toContain('The withdrawal pulls off');
     // Campaign-level checks are listed once, not per mission.
-    expect(buildChecklist(MISSIONS)).toContain('The unlock order opens missions in sequence');
+    expect(buildChecklist(MISSIONS)).toContain('Every released mission opens from the campaign menu');
   });
 
   it('narrows to one mission on request', () => {

@@ -21,6 +21,7 @@ and mark the old one `Superseded by NNNN`.
 | 0009 | [A 40 MB `dist/` budget for the site kits](./0009-dist-budget-40mb.md) | Accepted |
 | 0010 | [Layer-31 merge sources stay in the shadow-coverage count](./0010-shadow-coverage-sources.md) | Proposed |
 | 0011 | [Mission fires derive from objective state](./0011-mission-fires.md) | Proposed |
+| 0012 | [Every released mission opens from the campaign menu](./0012-open-mission-selection.md) | Proposed |
 
 ## Writing a new record
 

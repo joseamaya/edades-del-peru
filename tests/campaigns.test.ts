@@ -3,6 +3,7 @@ import {
   CAMPAIGNS,
   CAMPAIGN_SERIES_TITLE,
   RELEASED_MISSIONS,
+  campaignIsReleased,
   campaignRoman,
   campaignSteps,
   missionPosition,
@@ -26,7 +27,6 @@ import { HistoricalPeriod } from '../src/core/types';
 import {
   completedMissions,
   isCampaignUnlocked,
-  isMissionUnlocked,
   markMissionComplete,
   nextSeriesMission,
   parseCampaignProgress,
@@ -223,11 +223,7 @@ describe('campaign progress', () => {
     expect(completedMissions(legacyNine, 'virreinato')).toEqual(['m7_tupac_amaru']);
     expect(completedMissions(legacyNine, 'independencia')).toEqual(['m8_independencia']);
     expect(completedMissions(legacyNine, 'republica')).toEqual(['m9_guerra_pacifico']);
-    // The migrated completions unlock later missions, not only the campaign openings.
-    expect(isMissionUnlocked(legacyNine, 'm6b_guerra_civil')).toBe(true);
-    expect(isMissionUnlocked(legacyNine, 'm_real_felipe')).toBe(true);
-    expect(isMissionUnlocked(legacyNine, 'm_cusco_1536')).toBe(false);
-    expect(isMissionUnlocked(parseCampaignProgress('4'), 'm6b_guerra_civil')).toBe(false);
+    // The migrated completions stay recorded on their campaigns; the menu no longer gates missions.
     expect(completedMissions(parseCampaignProgress('0'), 'preinca')).toEqual([]);
   });
 
@@ -251,36 +247,30 @@ describe('campaign progress', () => {
   });
 });
 
-describe('campaign unlocks', () => {
-  it('opens every campaign whose opening is released', () => {
-    const fresh = parseCampaignProgress(null);
-    // Every chapter now starts with a released mission, so all five open from a fresh profile.
-    expect(isMissionUnlocked(fresh, 'm1_caral')).toBe(true);
-    expect(isMissionUnlocked(fresh, 'm2_chavin')).toBe(false);
-    expect(isMissionUnlocked(fresh, 'm_tambotoco')).toBe(true);
-    expect(isMissionUnlocked(fresh, 'm_lima')).toBe(true);
-    expect(isMissionUnlocked(fresh, 'm_junta_cusco')).toBe(true);
-    expect(isMissionUnlocked(fresh, 'm8_independencia')).toBe(false);
-    expect(isMissionUnlocked(fresh, 'm_tarapaca')).toBe(true);
-    expect(isMissionUnlocked(fresh, 'm9_guerra_pacifico')).toBe(false);
-    for (const campaign of CAMPAIGNS) {
-      expect(isCampaignUnlocked(fresh, campaign.id), campaign.id).toBe(true);
+describe('campaign availability', () => {
+  it('lists the twenty released missions and none of the expansion entries', () => {
+    const path = seriesMissions();
+    expect(path).toHaveLength(20);
+    expect(new Set(path.map((m) => m.missionId)).size).toBe(20);
+    for (const id of Object.keys(EXPANSION_MISSIONS)) {
+      expect(
+        path.some((m) => m.missionId === id),
+        id,
+      ).toBe(false);
     }
-    expect(nextSeriesMission(fresh)?.missionId).toBe('m1_caral');
+    for (const campaign of CAMPAIGNS.filter(campaignIsReleased)) {
+      expect(isCampaignUnlocked(campaign.id), campaign.id).toBe(true);
+    }
+    expect(nextSeriesMission(parseCampaignProgress(null))?.missionId).toBe('m1_caral');
   });
 
-  it('opens the next mission inside a campaign, and the next campaign after its predecessor ends', () => {
-    let progress = markMissionComplete(parseCampaignProgress(null), 'preinca', 'm1_caral');
-    expect(isMissionUnlocked(progress, 'm2_chavin')).toBe(true);
-    expect(isMissionUnlocked(progress, 'm3_moche_recuay')).toBe(false);
-    expect(nextSeriesMission(progress)?.missionId).toBe('m2_chavin');
-    for (const id of ['m2_chavin', 'm3_moche_recuay']) progress = markMissionComplete(progress, 'preinca', id);
-    expect(nextSeriesMission(progress)?.missionId).toBe('m4_wari');
-    progress = markMissionComplete(progress, 'preinca', 'm4_wari');
-    expect(isCampaignUnlocked(progress, 'inca')).toBe(true);
-    expect(nextSeriesMission(progress)?.missionId).toBe('m_tambotoco');
-    expect(isMissionUnlocked(progress, 'm5_yahuar_pampa')).toBe(false);
-    expect(isMissionUnlocked(progress, 'm1_caral')).toBe(true);
+  it('keeps the recommendation and the ticks, not a gate, tied to progress', () => {
+    let progress = markMissionComplete(parseCampaignProgress(null), 'preinca', 'm2_chavin');
+    expect(nextSeriesMission(progress)?.missionId).toBe('m1_caral');
+    expect(seriesMissions().some((m) => m.missionId === 'm9_guerra_pacifico')).toBe(true);
+    progress = markMissionComplete(progress, 'preinca', 'm1_caral');
+    expect(nextSeriesMission(progress)?.missionId).toBe('m3_moche_recuay');
+    expect(seriesMissions().some((m) => m.missionId === 'm5_yahuar_pampa')).toBe(true);
   });
 
   it('reports the end of the path', () => {

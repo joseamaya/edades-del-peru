@@ -1,4 +1,4 @@
-import { CAMPAIGNS, type CampaignId } from './defs/campaigns';
+import { CAMPAIGNS, campaignIsReleased, type CampaignId } from './defs/campaigns';
 
 export interface CampaignProgress {
   version: 2;
@@ -82,7 +82,7 @@ export interface SeriesMission {
 
 /** Every released mission of the series in play order: campaign by campaign, mission by mission. */
 export function seriesMissions(): SeriesMission[] {
-  return CAMPAIGNS.filter((c) => c.status === 'available').flatMap((c) =>
+  return CAMPAIGNS.filter(campaignIsReleased).flatMap((c) =>
     c.releasedMissionIds.map((missionId) => ({ campaignId: c.id, missionId })),
   );
 }
@@ -91,29 +91,9 @@ export function isMissionCompleted(progress: CampaignProgress, missionId: string
   return Object.values(progress.completed).some((list) => list.includes(missionId));
 }
 
-/**
- * Missions open in order. A campaign's first released mission opens the chapter as soon as it is
- * released: the player can start any chapter whose opening exists, and the rest of that chapter
- * follows the mission before it. A completed mission always stays open to replay.
- */
-export function isMissionUnlocked(progress: CampaignProgress, missionId: string): boolean {
-  const path = seriesMissions();
-  const index = path.findIndex((m) => m.missionId === missionId);
-  if (index < 0) return false;
-  if (isMissionCompleted(progress, missionId)) return true;
-  if (isCampaignOpening(missionId)) return true;
-  return isMissionCompleted(progress, path[index - 1].missionId);
-}
-
-/** Whether this is the first released mission of its campaign, which opens the chapter. */
-function isCampaignOpening(missionId: string): boolean {
-  return CAMPAIGNS.some((campaign) => campaign.releasedMissionIds[0] === missionId);
-}
-
-/** A campaign is open once its first mission is. */
-export function isCampaignUnlocked(progress: CampaignProgress, campaignId: CampaignId): boolean {
-  const first = seriesMissions().find((m) => m.campaignId === campaignId);
-  return !!first && isMissionUnlocked(progress, first.missionId);
+/** A campaign is open when the build ships at least one of its missions. */
+export function isCampaignUnlocked(campaignId: CampaignId): boolean {
+  return CAMPAIGNS.some((c) => c.id === campaignId && campaignIsReleased(c));
 }
 
 /** The first unfinished mission on the series path, or null once the whole path is done. */

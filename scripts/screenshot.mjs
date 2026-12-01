@@ -4,8 +4,10 @@ import { launchChromium, withViteServer, reviewDir, cliArg } from './lib.mjs';
 
 /**
  * Capture game screenshots for the subagent visual review.
- * Usage: node scripts/screenshot.mjs [name] [--url=...] [--wait=ms] [--seed=...] [--click] [--site] [--height=N]
+ * Usage: node scripts/screenshot.mjs [name] [--url=...] [--wait=ms] [--seed=...] [--click] [--campaigns] [--site] [--height=N]
  * `--click` presses the first `.ed-primary` button (the mission briefing's start) before the wait.
+ * `--campaigns` opens the campaign hub from the main menu before the wait (it forces `?menu=1`; the menu's
+ * own play card is a `.ed-primary`, so `--click` would start a mission instead).
  * `--site` flies the camera over the mission's authored site anchor (useful for site-view evidence),
  * `--height=N` overrides the camera zoom of that framing (default 78, the map-wide isometric limit),
  * `--target=x,z` flies to an explicit world point (e.g. `--target=160,120` for a mission landmark) and
@@ -19,6 +21,7 @@ const name = process.argv[2] ?? 'default';
 const urlArg = cliArg('url');
 const wait = parseInt(cliArg('wait', '6000'), 10);
 const clickStart = process.argv.includes('--click');
+const openCampaigns = process.argv.includes('--campaigns');
 const siteView = process.argv.includes('--site');
 const noHud = process.argv.includes('--no-hud');
 const noLabels = process.argv.includes('--no-labels');
@@ -43,11 +46,17 @@ async function main() {
     if (m.type() === 'error') errors.push('CONSOLE: ' + m.text());
   });
 
-  const url = urlArg ? (urlArg.startsWith('/') ? base + urlArg : urlArg) : base + `/?seed=${seed}&fog=0&low=1`;
+  let url = urlArg ? (urlArg.startsWith('/') ? base + urlArg : urlArg) : base + `/?seed=${seed}&fog=0&low=1`;
+  if (openCampaigns && !/[?&]menu=1\b/.test(url)) {
+    url += `${url.includes('?') ? '&' : '?'}menu=1`;
+  }
 
   await page.goto(url, { waitUntil: 'networkidle' });
   // wait for the game to be ready
   await page.waitForFunction(() => window.game !== undefined, null, { timeout: 30000 }).catch(() => {});
+  if (openCampaigns) {
+    await page.getByRole('button', { name: /Campañas/ }).click({ timeout: 5000 });
+  }
   if (clickStart) {
     await page
       .locator('.ed-primary')

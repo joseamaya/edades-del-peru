@@ -222,7 +222,7 @@ When the mission is about named people, put them on the board instead of only in
   (`scripts/capture_caral_intro.mjs`: RTS-camera shots and low cinematic `eye`/`look` shots). Document them
   in `PROVENANCE.md` as game captures, never as historical photographs.
 - **Victory** gives a mission epilogue, the optional-achievement summary and "Continuar" to the next
-  mission; the menu unlocks it (`isMissionUnlocked` in `src/campaign/progress.ts`).
+  mission; the menu already lists every released mission (`seriesMissions` in `src/campaign/progress.ts`).
 
 ## 7. Tutorial
 

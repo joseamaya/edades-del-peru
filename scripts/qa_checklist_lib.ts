@@ -53,7 +53,7 @@ export function buildChecklist(missions: MissionDef[], options: ChecklistOptions
   lines.push('in the table in `docs/design/human-playtest.md` (tracked).', '');
   lines.push('What the defs do **not** carry, and therefore cannot be checked by this generator: briefing art and its');
   lines.push(
-    'provenance, the tutorial copy (`src/i18n/es.ts`), audio cues and the campaign unlock order. Those rows are',
+    'provenance, the tutorial copy (`src/i18n/es.ts`), audio cues and the campaign menu state. Those rows are',
   );
   lines.push('manual, and a mission change can leave them stale.', '');
   lines.push('## Before the manual pass', '');
@@ -68,7 +68,9 @@ export function buildChecklist(missions: MissionDef[], options: ChecklistOptions
   lines.push('');
   lines.push('## Campaign-level checks (once)', '');
   lines.push('- [ ] The menu shows the released entries per campaign and no planned entry is playable.');
-  lines.push('- [ ] The unlock order opens missions in sequence and a finished mission unlocks the next.');
+  lines.push(
+    '- [ ] Every released mission opens from the campaign menu on a fresh profile; planned entries stay unplayable.',
+  );
   lines.push('- [ ] The Codex is optional and never blocks a mission.');
   lines.push('- [ ] Every mission from the worksheet was played this pass, with the shipped settings and no cheats.');
   lines.push('');
