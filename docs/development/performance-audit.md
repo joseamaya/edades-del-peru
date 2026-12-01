@@ -143,6 +143,46 @@ Medido en el juego: m1_caral p50 pasa de la banda 34.8–35.6 ms (dos corridas t
 (corridas separadas con carga similar: indicativo, no par intercalado). El cuarto de resolución queda como opción
 documentada: solo está validado con dos encuadres, igual que la mitad.
 
+### Línea base de `mixed` tras la consolidación (2026-12-01)
+
+Medición de cierre del alcance de render de #240 sobre `main` (`7c70d081`), misma máquina y seed 777, carga de
+1 minuto entre 0,6 y 2,1. Frame directo (1280×800, vista de mapa completo, calidad low), 600 pasos, 2 corridas:
+
+| uds | draw calls | tris | draw/ud | submit | submit/frame |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | 2 798 | 3.71M | 6.8 | 42.6 ms | 47 % |
+| 800 | 4 777 | 6.66M | 5.9 | 71.6 ms | 57 % |
+
+Frame con post-proceso (1920×1080, `--framing=mid`, calidad high), 300 pasos, 1 corrida. `main`, `sombras` y
+`refracción` son los pases sueltos; los draws de la primera columna suman los tres más los quads:
+
+| uds | draw calls | draw/ud | submit | principal | sombras | refracción |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | 4 595 | 11.2 | 56.6 ms / 61 % | 2 082 | 414 | 2 081 |
+| 800 | 7 728 | 9.5 | 112.2 ms / 63 % | 3 445 | 821 | 3 444 |
+
+El comentario de #240 (2026-11-03) citaba 7 822 draw calls para 400 unidades `mixed`; #455 (sombra una vez por
+frame), #460 (refracción a media resolución) y #614 (consolidación de rigs) dejan la misma escala en **2 798**,
+2,8× menos. El pase de sombras se dibuja una vez (414, una sola escena) y la refracción conserva sus draws pero no
+su relleno.
+
+Las dos vistas tardías más ajustadas de la campaña, remididas el 2026-12-01: m6b **558–572** draw calls de escena
+(1.28M triángulos) y m8 **453–463** (1.04M), por debajo de los 615/593 que registró B13. Los tiempos de esa tanda
+(24–33 FPS p50 a 1600×900) no son comparables con la tabla de §"Campaña en GPU real" por la carga del host; el
+dato estructural sí.
+
+Con esto, el objetivo de escaramuza de #240 (400 unidades <300 draws) queda **diferido** con la etiqueta
+`deferred`: la v1 es solo de campaña y su frame no está limitado por draw calls (§"Campaña en GPU real", lectura 4).
+
+```bash
+node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu --passes=1 --runs=2 --steps=600 \
+  --out=review/bench-mixed-2026-12-01.json
+node scripts/bench.mjs --scenario=mixed --units=400,800 --gpu --postfx=1 --framing=mid \
+  --viewport=1920x1080 --passes=1 --steps=300 --out=review/bench-mixed-postfx-2026-12-01.json
+node scripts/bench_site_views.mjs --only=m6b_guerra_civil,m8_independencia --stages=late \
+  --out=review/site-views-2026-12-01
+```
+
 ### Reproducir
 
 ```bash
@@ -216,7 +256,8 @@ prueba (1280×720 a 2×), no el 1600×900 de la tabla.
 3. **Sin post-proceso la campaña sigue lejos de 60 fps en esta iGPU**: 22.9 ms (44 fps) con 588k triángulos a
    1600×900. Es decir, el techo de "alta" aquí no lo pone el post-proceso sino la escena.
 4. **Los draw calls no son el cuello de la campaña** (109–843 por escena): atlas e instancing atacan el problema
-   de la escaramuza (#240), no el de v1.
+   de la escaramuza (#240), no el de v1. El alcance de escaramuza de #240 queda `deferred` desde el 2026-12-01
+   (§"Línea base de `mixed` tras la consolidación").
 5. **El governor tapa parte del problema**: necesita dos ventanas de 3 s por debajo de 45 fps (~6 s) para bajar de
    preset, así que el jugador ve "alta" a ~22 fps durante varios segundos y luego "baja" (~52 fps) con menos LOD.
    Arrancar en medio en GPUs integradas, en vez de esperar la caída automática, es una decisión de producto
