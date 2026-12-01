@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { planProps, propCountFor, PROP_IDS } from '../src/model/defs/props';
 import {
-  planWildlife,
   faunaCountFor,
+  huntModelAssetIds,
+  huntModelChoice,
+  planWildlife,
   SPECIES_IDS,
   wildlifeModelAssetIds,
   wildlifeModelChoice,
@@ -94,6 +96,15 @@ describe('ambient wildlife planning', () => {
     expect(highland).toContain('condor');
     expect(wildlifeModelAssetIds('north_coast')).toContain('pelican');
     expect(wildlifeModelAssetIds('amazon')).toEqual(['condor']);
+  });
+
+  it('maps the hunt herds to the project vicuña and deer', () => {
+    expect(huntModelChoice('vicuna')).toEqual({ asset: 'vicuna' });
+    expect(huntModelChoice('deer')).toEqual({ asset: 'deer' });
+    expect(huntModelAssetIds('andes')).toEqual(['vicuna']);
+    expect(huntModelAssetIds('altiplano')).toEqual(['vicuna']);
+    expect(huntModelAssetIds('coast')).toEqual(['deer']);
+    expect(huntModelAssetIds('jungle')).toEqual(['deer']);
   });
 
   it('places highland fauna with known species', () => {

@@ -39,6 +39,7 @@ export type ModelAssetId =
   | 'vicuna'
   | 'condor'
   | 'pelican'
+  | 'deer'
   | 'caral_worker'
   | 'tambotoco_hero'
   | 'mounted_rig'

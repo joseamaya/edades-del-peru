@@ -162,32 +162,40 @@ test('hunt nodes start as a walking herd and become stylised carcasses', async (
     const herd = node.nodeView!.view.getObjectByName('hunt_herd');
     if (!herd) return null;
     const body = herd.getObjectByName('hunt_bodies');
-    const legs = herd.getObjectByName('hunt_legs');
     const carcasses = herd.getObjectByName('hunt_carcasses');
-    if (!body || !legs || !carcasses) return null;
-    const before = Array.from(body.instanceMatrix.array.slice(12, 15));
-    node.update(1.5);
-    const after = Array.from(body.instanceMatrix.array.slice(12, 15));
-    const liveAtStart = body.count;
-    const legsAtStart = legs.count;
+    if (!body || !carcasses) return null;
+    // The highland hunt uses the project vicuña, so the live herd is rigged; the instanced bodies are the
+    // fallback and stay at zero instances.
+    const rigs = (herd.children as any[]).filter((child) => String(child.name).startsWith('hunt_animal_'));
+    if (rigs.length !== 3) return null;
+    const before = [rigs[0].position.x, rigs[0].position.z];
+    // Grazing pauses the walk, so sample a few seconds of steps to see the herd move.
+    for (let i = 1; i <= 60; i++) node.update(1 + i * 0.1);
+    const after = [rigs[0].position.x, rigs[0].position.z];
+    const liveAtStart = rigs.filter((rig) => rig.visible).length;
+    const bodiesAtStart = body.count;
 
     node.subtract(node.maxAmount * 0.5);
-    const afterHalf = { live: body.count, carcasses: carcasses.count, legs: legs.count };
+    const afterHalf = { live: rigs.filter((rig) => rig.visible).length, carcasses: carcasses.count };
 
     node.subtract(node.maxAmount * 0.4);
-    const afterMost = { live: body.count, carcasses: carcasses.count };
+    const afterMost = { live: rigs.filter((rig) => rig.visible).length, carcasses: carcasses.count };
 
     node.subtract(node.maxAmount);
-    const depleted = { live: body.count, carcasses: carcasses.count, rotation: node.nodeView!.view.rotation.x };
+    const depleted = {
+      live: rigs.filter((rig) => rig.visible).length,
+      carcasses: carcasses.count,
+      rotation: node.nodeView!.view.rotation.x,
+    };
 
-    return { before, after, liveAtStart, legsAtStart, afterHalf, afterMost, depleted };
+    return { before, after, liveAtStart, bodiesAtStart, afterHalf, afterMost, depleted };
   });
 
   expect(state).not.toBeNull();
   expect(state!.before).not.toEqual(state!.after);
   expect(state!.liveAtStart).toBe(3);
-  expect(state!.legsAtStart).toBe(12);
-  expect(state!.afterHalf).toEqual({ live: 2, carcasses: 1, legs: 8 });
+  expect(state!.bodiesAtStart).toBe(0);
+  expect(state!.afterHalf).toEqual({ live: 2, carcasses: 1 });
   expect(state!.afterMost).toEqual({ live: 1, carcasses: 2 });
   expect(state!.depleted).toEqual({ live: 0, carcasses: 3, rotation: 0 });
 });

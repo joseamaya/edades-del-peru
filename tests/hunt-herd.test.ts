@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
+import { clearModelAssets, loadModelAssetFromData } from '../src/rendering/ModelAssets';
 import { HuntHerd } from '../src/rendering/HuntHerd';
 import { ResourceNode } from '../src/entities/ResourceNode';
 import { clearResourceCaches } from '../src/rendering/ResourceNodeView';
@@ -10,6 +13,7 @@ import { huntSpeciesFor } from '../src/model/defs/wildlife';
 afterEach(() => {
   clearFaunaTemplates();
   clearResourceCaches();
+  clearModelAssets();
 });
 
 describe('hunt herd presentation', () => {
@@ -56,6 +60,32 @@ describe('hunt herd presentation', () => {
     herd.setRemaining(0);
     expect(herd.live).toBe(0);
     expect(herd.carcassCount).toBe(3);
+    herd.dispose();
+  });
+
+  it('walks the rigged deer when its asset is loaded', async () => {
+    const file = fs.readFileSync(fileURLToPath(new URL('../src/assets/models/deer.glb', import.meta.url)));
+    await loadModelAssetFromData('deer', file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+    const herd = new HuntHerd(7, 'deer');
+    const rigs = herd.group.children.filter((child) => child.name.startsWith('hunt_animal_'));
+    expect(rigs).toHaveLength(3);
+    expect((herd.group.getObjectByName('hunt_bodies') as THREE.InstancedMesh).count).toBe(0);
+
+    const before = rigs[0].position.clone();
+    herd.update(1.5);
+    expect(rigs[0].position.equals(before)).toBe(false);
+
+    herd.setRemaining(0.5);
+    expect(rigs.filter((rig) => rig.visible)).toHaveLength(2);
+    expect(herd.carcassCount).toBe(1);
+
+    const bodies = herd.group.getObjectByName('hunt_bodies') as THREE.InstancedMesh;
+    herd.update(2, 200);
+    expect(rigs.every((rig) => !rig.visible)).toBe(true);
+    expect(bodies.count).toBe(2);
+    herd.update(2.1, 5);
+    expect(rigs.filter((rig) => rig.visible)).toHaveLength(2);
+    expect(bodies.count).toBe(0);
     herd.dispose();
   });
 

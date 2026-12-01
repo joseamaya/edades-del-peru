@@ -22,8 +22,8 @@ export type WildlifeSpawn = AmbientPlacement<SpeciesId>;
 /**
  * Rigged fauna for a species, or `null` to keep the procedural model.
  * The llama is the #109 pilot (`scripts/blender/build_llama.py`); the vicuña, condor and pelican have their own
- * project models (`build_vicuna.py`, `build_condor.py`, `build_pelican.py`). The hunt herd and the deer keep
- * the procedural template.
+ * project models (`build_vicuna.py`, `build_condor.py`, `build_pelican.py`). `huntModelChoice` gives the hunt
+ * herds the project vicuña/deer; the ambient deer keeps the Caral kit and every template stays as the fallback.
  */
 export function wildlifeModelChoice(id: SpeciesId): RigModelChoice | null {
   if (id === 'llama') return { asset: 'llama' };
@@ -34,6 +34,20 @@ export function wildlifeModelChoice(id: SpeciesId): RigModelChoice | null {
 }
 
 export type HuntSpecies = Extract<SpeciesId, 'vicuna' | 'deer'>;
+
+/**
+ * Rigged model for a hunt herd animal. The ambient deer is not mapped here: the Caral valley plan draws its
+ * documented deer with the `caral_deer.glb` kit, while the hunt herds use the project deer.
+ */
+export function huntModelChoice(species: HuntSpecies): RigModelChoice | null {
+  return wildlifeModelChoice(species) ?? (species === 'deer' ? { asset: 'deer' } : null);
+}
+
+/** Rigged assets the hunt herds of a map type can spawn (preloaded at boot). */
+export function huntModelAssetIds(mapType: MapType): ModelAssetId[] {
+  const choice = huntModelChoice(huntSpeciesFor(mapType));
+  return choice ? [choice.asset] : [];
+}
 
 /** Coast/jungle reuse the Caral deer as an inferred game abstraction; the highlands use the vicuña. */
 export function huntSpeciesFor(mapType: MapType): HuntSpecies {

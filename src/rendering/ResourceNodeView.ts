@@ -644,8 +644,11 @@ export class ResourceNodeView {
     if (this.node.kind === 'hunt') this.huntHerd?.setRemaining(this.node.amount / this.node.maxAmount);
   }
 
-  update(time: number): void {
-    if (this.view.visible) this.huntHerd?.update(time);
+  update(time: number, camera?: { x: number; z: number }): void {
+    if (this.view.visible) {
+      const distance = camera ? Math.hypot(camera.x - this.node.pos.x, camera.z - this.node.pos.z) : undefined;
+      this.huntHerd?.update(time, distance);
+    }
     if (this.swayParts.length === 0) return;
     const sway = Math.sin(time * 1.4 + this.swaySeed) * 0.02;
     for (const o of this.swayParts) {

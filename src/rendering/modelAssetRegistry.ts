@@ -9,6 +9,7 @@ import llamaUrl from '../assets/models/llama.glb?url';
 import vicunaUrl from '../assets/models/vicuna.glb?url';
 import condorUrl from '../assets/models/condor.glb?url';
 import pelicanUrl from '../assets/models/pelican.glb?url';
+import deerUrl from '../assets/models/deer.glb?url';
 import caralWorkerUrl from '../assets/models/caral_worker.glb?url';
 import tambotocoHeroUrl from '../assets/models/tambotoco_hero.glb?url';
 import mountedHorseUrl from '../assets/models/quaternius_horse.glb?url';
@@ -47,6 +48,7 @@ const LLAMA_URL = llamaUrl;
 const VICUNA_URL = vicunaUrl;
 const CONDOR_URL = condorUrl;
 const PELICAN_URL = pelicanUrl;
+const DEER_URL = deerUrl;
 const CARAL_WORKER_URL = caralWorkerUrl;
 const MOUNTED_RIG_URL = mountedHorseUrl;
 const SIEGE_RIG_URL = siegeRigUrl;
@@ -242,6 +244,23 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
     clips: {
       idle: 'Soar',
       flap: 'Flap',
+    },
+  },
+  /**
+   * Project deer (`scripts/blender/build_deer.py`): the coast/jungle hunt animal. A white-tailed deer with a
+   * pale belly and rump, dark legs and a two-pronged antler rack; grounded on its hooves.
+   */
+  deer: {
+    url: DEER_URL,
+    scale: 0.95,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.02,
+    consolidate: true,
+    clips: {
+      idle: 'Idle',
+      walk: 'Walk',
+      eat: 'Eating',
     },
   },
 };

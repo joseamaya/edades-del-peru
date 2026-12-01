@@ -211,9 +211,11 @@ materials consolidated into one skinned mesh, `Idle`/`Walk`/`Eating`) with the s
 The **condor** uses its own too (`scripts/blender/build_condor.py`, 1,888 triangles, a ~3.2 m wingspan split
 across two wing bones per side, `Soar`/`Flap`), as does the **pelican** (`scripts/blender/build_pelican.py`,
 2,140 triangles, a ~2.45 m wingspan, long orange bill and pouch, the same two-bone wings). Both circle at the
-game's flight height, hold the soar loop and beat their wings periodically. The procedural bodies
-(`src/rendering/faunaModels.ts`) built from rounded shapes with vertex-colour AO and **articulated
-legs/wings** remain the fallback and drive the hunt herd, so an asset-load failure falls back to that path. The fauna planners are pure functions of
+game's flight height, hold the soar loop and beat their wings periodically. The **hunt herds** (`HuntHerd`) render the same project vicuña or the project deer
+(`scripts/blender/build_deer.py`, 2,796 triangles, antlers, `Idle`/`Walk`/`Eating`) per map biome, so the hunted
+animals articulate their neck and head too; the pentagonal carcasses stay the procedural template. The
+procedural bodies (`src/rendering/faunaModels.ts`) built from rounded shapes with vertex-colour AO and
+**articulated legs/wings** remain the fallback, so an asset-load failure falls back to that path. The fauna planners are pure functions of
 `region + seed` and regenerate deterministically on load. The llama's four flat
 materials are consolidated at load into one vertex-coloured skinned mesh (2,400
 triangles, **2 draw calls per animal**, main + shadow); `yarn bench:check` guards
@@ -225,12 +227,14 @@ Fauna evidence: [`llama-clips.webp`](../media/llama-clips.webp) (idle / walk / e
 [`llama-caravan.webp`](../media/llama-caravan.webp) (the caravan in game),
 [`vicuna-herd.webp`](../media/vicuna-herd.webp) (the ambient vicuña on the puna),
 [`condor-soar.webp`](../media/condor-soar.webp) (a condor over the Wari highlands) and
-[`pelican-coast.webp`](../media/pelican-coast.webp) (a pelican over the north coast). The earlier procedural → rigged
+[`pelican-coast.webp`](../media/pelican-coast.webp) (a pelican over the north coast) and
+[`hunt-herd-deer.webp`](../media/hunt-herd-deer.webp) (a rigged deer herd on the coast) and
+[`hunt-herd-vicuna.webp`](../media/hunt-herd-vicuna.webp) (a rigged vicuña herd in the highlands). The earlier procedural → rigged
 pilot pairs ([`fauna-llama-before-after.webp`](../media/fauna-llama-before-after.webp),
 [`fauna-llama-rts-before-after.webp`](../media/fauna-llama-rts-before-after.webp),
 [`fauna-rig-perf-before-after.webp`](../media/fauna-rig-perf-before-after.webp)) used the retired CC0 alpaca
-stand-in and are kept as history. The camelids and both birds are abstractions of the existing species, not
-new spawn rules; the hunt herd keeps the procedural template.
+stand-in and are kept as history. The camelids, both birds and the deer are abstractions of the existing
+species, not new spawn rules; the Caral ambient deer keeps its own documented kit.
 
 ## Colour
 

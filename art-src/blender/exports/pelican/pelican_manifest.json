@@ -1,0 +1,19 @@
+{
+  "asset_id": "pelican",
+  "script": "scripts/blender/build_pelican.py",
+  "source_scene": "scenes/pelican.blend",
+  "file": "pelican.glb",
+  "bytes": 40452,
+  "sha256": "b8c8ee3fc9eed2d00a88ad85ec2990db90012191bafa3b7ee12aaa808c3ff1d5",
+  "mesh": {
+    "skinned": true,
+    "triangles": 2140,
+    "materials": 5,
+    "bones": 12
+  },
+  "clips": ["Soar", "Flap"],
+  "triangles_per_animal": 2140,
+  "budget_per_animal": 5000,
+  "confidence": "inferred",
+  "note": "The corpus does not document the pelican by site; the coastal flock is an abstraction and the species presence is inferred (docs/historia/fauna.md)."
+}

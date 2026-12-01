@@ -1,0 +1,19 @@
+{
+  "asset_id": "deer",
+  "script": "scripts/blender/build_deer.py",
+  "source_scene": "scenes/deer.blend",
+  "file": "deer.glb",
+  "bytes": 53088,
+  "sha256": "d06145a0d8fd3c73746561d7a5f9bf15740f3478f0c7f55fba7faa1b10fb3d46",
+  "mesh": {
+    "skinned": true,
+    "triangles": 2796,
+    "materials": 5,
+    "bones": 16
+  },
+  "clips": ["Idle", "Walk", "Eating"],
+  "triangles_per_animal": 2796,
+  "budget_per_animal": 5000,
+  "confidence": "inferred",
+  "note": "The deer (venado) is documented for the Supe riparian forest without a species name; using the model for the coast/jungle hunt herds is an inferred game abstraction. The ambient Caral deer keeps caral_deer.glb."
+}

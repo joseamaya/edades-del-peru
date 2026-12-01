@@ -133,10 +133,10 @@ its pucará from the same kit. They are representative reconstructions, not surv
 ## Fauna models
 
 The project fauna models are authored by `scripts/blender/build_llama.py`, `build_vicuna.py`,
-`build_condor.py` and `build_pelican.py`; each one saves its scene under `art-src/blender/scenes/` (Git LFS) and exports a single
+`build_condor.py`, `build_pelican.py` and `build_deer.py`; each one saves its scene under `art-src/blender/scenes/` (Git LFS) and exports a single
 skinned GLB. `scripts/blender/fauna_kit.py` owns the primitives they share (sRGB material, bmesh object,
-ellipsoid, capsule, blended neck, box, wing plates and primaries); the condor and the pelican are built on
-it, and the two camelids still carry their own copies (a mechanical migration that must re-export both
+ellipsoid, capsule, blended neck, box, wing plates and primaries); the condor, the pelican and the deer are
+built on it, and the two camelids still carry their own copies (a mechanical migration that must re-export both
 reviewed assets). The game copy is always the meshopt
 artifact: run `yarn art:models --only=<id>` after the Blender build, then refresh the SHA in `PROVENANCE.md`.
 
