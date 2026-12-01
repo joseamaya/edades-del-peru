@@ -1018,6 +1018,45 @@ export function shrineOfferings(parts: Parts, x: number, z: number, base: number
   box(parts, AYLLU.textile, x + 2.2, base, z + 2.15, 0.5, 0.04, 0.34, 0.2);
 }
 
+/**
+ * A boundary cairn at a field's downhill corner: four stacked stones on the stone family, so it costs no draw
+ * call. A presentation abstraction of the stone markers between plots, not a documented monument.
+ */
+export function fieldCairn(parts: Parts, f: AylluField, getHeight: HeightAt): void {
+  const x = f.x + f.w / 2 + 0.7;
+  const z = f.z + f.d / 2 - 0.5;
+  const y = getHeight(x, z);
+  for (let i = 0; i < 4; i++) {
+    rock(
+      parts,
+      x + (i % 2) * 0.16 - 0.08,
+      y - 0.06 + i * 0.16,
+      z + (i === 1 ? 0.1 : 0),
+      0.24 - i * 0.04,
+      AYLLU.darkStone,
+      i,
+    );
+  }
+}
+
+/**
+ * Storage jars at the plaza edge, set on the paving between the four approaches. They merge into the earth and
+ * stone families: a few hundred triangles, no draw call.
+ */
+export function plazaJars(parts: Parts, x: number, z: number, radius: number, getHeight: HeightAt): void {
+  for (const [angle, r, h] of [
+    [Math.PI * 0.25, 0.22, 0.42],
+    [Math.PI * 0.3, 0.17, 0.32],
+    [Math.PI * 1.25, 0.2, 0.38],
+  ] as const) {
+    const jx = x + Math.cos(angle) * (radius - 0.9);
+    const jz = z + Math.sin(angle) * (radius - 0.9);
+    const base = getHeight(jx, jz);
+    cylinder(parts, AYLLU.earth, jx, base, jz, r * 0.8, r, h, 7);
+    cylinder(parts, AYLLU.darkStone, jx, base + h, jz, r * 0.62, r * 0.74, 0.06, 7);
+  }
+}
+
 /** Dry-stone terrace: a retaining face conformed to the slope, with a thin cap. */
 export function retainingTerrace(
   parts: Parts,

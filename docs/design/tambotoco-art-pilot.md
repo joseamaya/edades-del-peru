@@ -202,7 +202,7 @@ The pilot is approved only when all of these are true:
 | Ayar hero | CC0 rig + hero outfit GLB (E4b) + baked E7 proportion pass | **Implemented** | 9 draws / 7,230 scene tris measured (6,913 in the GLB) | `tambotoco_hero.glb`; male-only, 4 clips, 1.45 MB, 7 materials; baked head/hands +12%, shoulder/waist taper |
 | Common unit | Shared rig + Killke attire variant (E4a) | **Implemented** | 14 draws / 9,628 tris measured | Killke/ayllu palettes and rodela; shared asset |
 | Llamas | Existing CC0 GLB | Implemented | Existing | Keep; check scale and grouping |
-| Household props (hearth, basket, bench…) | Caral prop kit + E7 procedural yard detail | **Partial (E7)**: Inticancha loom/jars and Huanacaure offerings; hamlet props reverted by the frames cap | 300 / — | Reuse where source-neutral; a future offset can restore the hamlet props |
+| Household props (hearth, basket, bench…) | Caral prop kit + E7 procedural yard detail | **Implemented (2026-12-01)**: Inticancha loom/jars and Huanacaure offerings (E7); the hamlet household detail, the field cairns and the plaza jars restored, merged into the stone/earth families (no draw call; ~1k opening and ~2.9k late triangles) | 300 / — | Reuse where source-neutral |
 | Cinematic beats | Mission data + `CinematicPlayer` | **Implemented (E5)** | — | Hero/detail/wide shots; foundation reward; no new system |
 | Portraits / UI | Existing medallions | Implemented | — | Unique Ayar portraits remain future work |
 
@@ -264,7 +264,7 @@ Priorities are ordered by visual impact per engineering day. Each item includes 
 
 ### P2 · Polish after approval
 
-9. Household props, extra fauna and micro-detail; UI portraits if the field identity changes. **E7:** partial — Inticancha yard detail and Huanacaure offerings shipped; the hamlet props, field cairns and plaza jars hit the frames cap and were reverted; the existing llama/vicuña/condor groups are unchanged. Unique Ayar portraits remain future work.
+9. Household props, extra fauna and micro-detail; UI portraits if the field identity changes. **E7:** partial — Inticancha yard detail and Huanacaure offerings shipped; the hamlet props, field cairns and plaza jars hit the frames cap and were reverted (restored on 2026-12-01, once the late view had ~90k triangles of headroom); the existing llama/vicuña/condor groups are unchanged. Unique Ayar portraits remain future work.
 10. Standardize the palette/material/pipeline method for the next campaign. **E7:** the `models:hero` chain now records base build → Blender proportion pass → meshopt, the terrain palette carries an optional `macro` budget, and the E6/E7 capture/publish/compare scripts are the reproducible evidence pipeline.
 
 ## 10. Stages

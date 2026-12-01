@@ -22,6 +22,7 @@ import {
   canchaPlot,
   caveMouth,
   pavedPlaza,
+  plazaJars,
   retainingTerrace,
   shrineOfferings,
   shrineStone,
@@ -29,6 +30,7 @@ import {
   stonePath,
   surfaceDetail,
   terracedField,
+  fieldCairn,
   villageDressing,
   villagers,
   type Parts,
@@ -141,9 +143,12 @@ export class AylluSite {
     for (const h of TAMBOTOCO_SHRINE_HUTS) this.smoke(h, ground, PHASE_CAVE);
     for (const village of TAMBOTOCO_VILLAGES) {
       for (const h of village.huts) this.smoke(h, ground, PHASE_CAVE);
-      const yard = villageDressing(caveParts, village.x, village.z, ground, 'village', true, undefined, false);
+      // The household detail (loom, jars) and the field cairn merge into the stone/earth families: triangles
+      // only, no draw call. E7 had reverted them at 842 triangles of late headroom; the late view now has ~90k.
+      const yard = villageDressing(caveParts, village.x, village.z, ground, 'village', true, undefined, true);
       villagers(caveParts, village.x, yard, village.z, 2);
       terracedField(caveParts, village.field, ground);
+      fieldCairn(caveParts, village.field, ground);
     }
     for (const path of TAMBOTOCO_PATHS.filter((p) => p.since === 'cave')) stonePath(caveParts, path, ground);
     for (const bridge of TAMBOTOCO_BRIDGES) stoneBridge(caveParts, bridge, ground);
@@ -177,7 +182,11 @@ export class AylluSite {
 
     const founded: Parts = [];
     for (const terrace of TAMBOTOCO_TERRACES) retainingTerrace(founded, terrace, ground);
-    for (const f of TAMBOTOCO_FIELDS) terracedField(founded, f, ground);
+    for (const f of TAMBOTOCO_FIELDS) {
+      terracedField(founded, f, ground);
+      fieldCairn(founded, f, ground);
+    }
+    plazaJars(founded, plaza.x, plaza.z, TAMBOTOCO_PLAZA_RADIUS, ground);
     for (const h of TAMBOTOCO_INTICANCHA_HUTS) this.smoke(h, ground, PHASE_FOUNDED);
     villageDressing(
       founded,
