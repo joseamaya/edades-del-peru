@@ -49,6 +49,7 @@ import {
   type CampaignId,
 } from '../campaign/defs/campaigns';
 import { SERIES_INTRO } from '../campaign/defs/cinematics';
+import { briefingMapFor } from '../campaign/defs/briefingMaps';
 import { CAMPAIGN_ONLY } from '../core/release';
 import { markMissionComplete, parseCampaignProgress } from '../campaign/progress';
 import { CinematicPlayer } from './CinematicPlayer';
@@ -2878,6 +2879,7 @@ export class HUD {
           }${c.status === 'abstraction' ? `<em>${t('hud.menu.briefing.stylized')}</em>` : ''}</div></div>`,
       )
       .join('');
+    const mapData = briefingMapFor(mis.id);
     const introArt = artIntroForMission(mis.id, { includeUnreviewed: includeUnreviewedArt() });
     const campaign = getCampaignForMission(mis.id);
     // Numbered on the chapter's full path, as in the campaign menu (planned missions count).
@@ -2899,8 +2901,11 @@ export class HUD {
       subtitle: mis.subtitle,
       backdrop: MISSION_ART[mis.id],
       accent: campaign?.accent ?? '#c99a55',
+      map: mapData
+        ? { data: mapData, sides: { player: playerName, enemy: mis.enemy.active ? enemyName : undefined } }
+        : undefined,
       art: introArt
-        ? artFigureHtml(introArt, '100vw')
+        ? artFigureHtml(introArt, '(max-width: 900px) 100vw, 300px')
         : MISSION_ART[mis.id]
           ? `<figure class="ed-art"><img src="${MISSION_ART[mis.id]}" alt="${escapeHtml(mis.title)}" decoding="async"><figcaption>${t('hud.menu.briefing.captureCaption')}</figcaption></figure>`
           : '',

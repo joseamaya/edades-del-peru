@@ -1,11 +1,13 @@
+import type { BriefingMap } from '../campaign/defs/briefingMaps';
 import { t } from '../i18n';
+import { BRIEFING_MAP_CSS, PAPER_NOISE, mountBriefingMap, type FreeRect } from './briefingMap';
 import { backdrop } from './SeriesMenu';
 
 /**
- * The mission briefing, staged like a classic RTS briefing: the mission's scene fills a full-width hero
- * (vignette, slow push-in) with the title set on it; below, the story and the cast on the left and a
- * framed plaque on the right, lifted over the hero, with the objectives, the key facts and the call to
- * action. The primary action is focused so Enter starts the mission; the secondary one goes back.
+ * The mission briefing, staged like a classic RTS briefing: a parchment campaign map fills the screen
+ * and zooms to the mission's region, with its banners and routes, and the title is set on it; below, the
+ * story (with the render as a framed, chronicle-toned vignette) and the cast on the left, and a framed
+ * plaque on the right, lifted over the map, with the objectives, the key facts and the call to action. The primary action is focused so Enter starts the mission; the secondary one goes back.
  * HUD prepares the content (already escaped HTML) and owns the overlay lifecycle.
  */
 export interface BriefingView {
@@ -16,7 +18,9 @@ export interface BriefingView {
   readonly backdrop: string | undefined;
   /** The campaign colour, lighting the backdrop when the mission has no art. */
   readonly accent: string;
-  /** Optional scene for the hero (an `ed-art` figure with its caption and disclaimer). */
+  /** Campaign map data and the side names for its legend; without it the backdrop image is used. */
+  readonly map?: { readonly data: BriefingMap; readonly sides: { readonly player: string; readonly enemy?: string } };
+  /** Optional render for the framed vignette (an `ed-art` figure with its caption and disclaimer). */
   readonly art: string;
   /** Story paragraphs and the historical context. */
   readonly story: string;
@@ -32,9 +36,14 @@ export interface BriefingView {
 export function renderBriefing(overlay: HTMLElement, v: BriefingView): void {
   ensureStyles();
   overlay.classList.add('ed-briefing-screen');
-  backdrop(overlay, v.backdrop ?? '');
-  overlay.style.setProperty('--campaign-accent', v.accent);
+  backdrop(overlay, v.map ? '' : (v.backdrop ?? ''));
   const page = document.createElement('article');
+  if (v.map) {
+    const layer = document.createElement('div');
+    overlay.appendChild(layer);
+    mountBriefingMap(layer, v.map.data, { sides: v.map.sides, freeRect: () => freeRect(layer, page) });
+  }
+  overlay.style.setProperty('--campaign-accent', v.accent);
   page.className = 'ed-briefing';
   page.setAttribute('aria-labelledby', 'ed-briefing-title');
   const objectives = v.objectives
@@ -46,9 +55,7 @@ export function renderBriefing(overlay: HTMLElement, v: BriefingView): void {
     )
     .join('');
   page.innerHTML = `
-    <div class="brief-hero${v.art ? '' : ' brief-hero--plain'}">
-      <div class="brief-hero-art">${v.art}</div>
-      <div class="brief-hero-veil" aria-hidden="true"></div>
+    <div class="brief-hero${v.map ? '' : ' brief-hero--plain'}">
       <header class="brief-head brief-frame">
         <div class="ed-menu-kicker">${v.kicker}</div>
         <h2 id="ed-briefing-title">${v.title}</h2>
@@ -58,6 +65,7 @@ export function renderBriefing(overlay: HTMLElement, v: BriefingView): void {
     </div>
     <div class="brief-body brief-frame">
       <section class="brief-story">
+        ${v.art ? `<div class="brief-vignette">${v.art}</div>` : ''}
         ${v.story}
         ${v.didYouKnow}
         ${v.commanders}
@@ -81,6 +89,27 @@ export function renderBriefing(overlay: HTMLElement, v: BriefingView): void {
   start.focus({ preventScroll: true });
 }
 
+/**
+ * Where the map shows clear of the page: above the kicker and, on a wide screen, between the title's
+ * left edge zone and the plaque (which the title band does not reach at that height).
+ */
+function freeRect(layer: HTMLElement, page: HTMLElement): FreeRect | null {
+  const box = layer.getBoundingClientRect();
+  const kicker = page.querySelector('.brief-head')?.getBoundingClientRect();
+  const sheet = page.querySelector('.brief-sheet')?.getBoundingClientRect();
+  const legend = layer.querySelector('.brief-map-legend')?.getBoundingClientRect();
+  const narrow = box.width <= 900;
+  if (!kicker || !box.width) return null;
+  // The legend sits top-left: only the full-width band of a narrow screen has to start below it.
+  const top = Math.max(box.height * 0.04, narrow && legend && legend.height ? legend.bottom - box.top + 6 : 0);
+  return {
+    x0: narrow ? box.width * 0.05 : box.width * 0.3,
+    x1: narrow || !sheet ? box.width * 0.95 : sheet.left - box.left - 8,
+    y0: top,
+    y1: kicker.top - box.top - 6,
+  };
+}
+
 let styled = false;
 
 function ensureStyles(): void {
@@ -88,7 +117,7 @@ function ensureStyles(): void {
   styled = true;
   const style = document.createElement('style');
   style.id = 'ed-briefing-css';
-  style.textContent = CSS;
+  style.textContent = CSS + BRIEFING_MAP_CSS;
   document.head.appendChild(style);
 }
 
@@ -97,24 +126,13 @@ const CSS = /* css */ `
   .ed-briefing-screen .ed-epic-shade { background: linear-gradient(180deg, rgba(5,7,10,.7) 0%, rgba(5,7,10,.94) 45%, rgba(5,7,10,.97) 100%); }
   .ed-briefing-screen .ed-briefing {
     --gutter: clamp(16px, 3vw, 44px); --side: clamp(300px, 27vw, 380px); --col-gap: clamp(20px, 2.6vw, 40px);
-    --hero-h: clamp(240px, 52vh, 560px); --lift: calc(var(--hero-h) * .5); --ink: #06080b;
+    --hero-h: clamp(240px, 45vh, 520px); --lift: calc(var(--hero-h) * .5); --ink: #06080b;
     box-sizing: border-box; position: relative; z-index: 1; width: 100%; height: 100%; overflow: auto; display: block; padding: 0 0 clamp(14px, 3vh, 32px); text-align: left; background: none; border: 0; }
   .ed-briefing .brief-frame { box-sizing: border-box; width: min(1280px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 
-  /* Hero: the mission's scene, full bleed, with a vignette that melts into the page. */
-  .ed-briefing .brief-hero { position: relative; height: var(--hero-h); overflow: hidden; isolation: isolate;
-    background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--campaign-accent, #c99a55) 45%, transparent), transparent 65%), #0a0d12; }
+  /* Hero: a window on the campaign map (drawn by the layer behind), with the title set on it. */
+  .ed-briefing .brief-hero { position: relative; height: var(--hero-h); }
   .ed-briefing .brief-hero--plain { --hero-h: clamp(190px, 30vh, 300px); }
-  .ed-briefing .brief-hero-art, .ed-briefing .brief-hero-art .ed-art { position: absolute; inset: 0; margin: 0; }
-  .ed-briefing .brief-hero-art img { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 42%; border: 0; border-radius: 0; box-shadow: none; background: #0a0d12;
-    transform-origin: 60% 45%; animation: ed-brief-push 22s cubic-bezier(.2,.6,.3,1) both; }
-  .ed-briefing .brief-hero-art figcaption { position: absolute; z-index: 2; top: clamp(10px, 2vh, 18px); right: var(--gutter); max-width: min(520px, 46%); margin: 0; padding: 5px 10px;
-    font-size: 10.5px; line-height: 1.4; color: #d9d1bd; text-align: right; background: rgba(5,7,10,.62); border: 1px solid rgba(232,195,106,.22); border-radius: 3px; backdrop-filter: blur(4px); animation: ed-brief-fade 1s .6s ease-out both; }
-  .ed-briefing .brief-hero-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: ed-brief-fade 1.2s ease-out both; background:
-      radial-gradient(ellipse 120% 95% at 55% 35%, transparent 45%, rgba(5,7,10,.55) 80%, rgba(5,7,10,.85) 100%),
-      linear-gradient(90deg, rgba(5,7,10,.78) 0%, rgba(5,7,10,.35) 38%, transparent 60%),
-      linear-gradient(0deg, #05070a 0%, rgba(5,7,10,.88) 14%, rgba(5,7,10,.25) 46%, transparent 70%),
-      linear-gradient(180deg, rgba(5,7,10,.55) 0%, transparent 18%); }
   .ed-briefing .brief-head { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(10px, 2.4vh, 26px); padding-right: calc(var(--side) + var(--col-gap)); animation: ed-epic-rise .9s .15s ease-out both; }
   .ed-briefing .ed-menu-kicker { display: inline-flex; align-items: center; gap: 10px; color: var(--gold); opacity: 1; font-size: 11px; letter-spacing: 4px; margin: 0; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
   .ed-briefing .ed-menu-kicker::before { content: ''; width: 26px; height: 2px; background: linear-gradient(90deg, var(--campaign-accent, var(--gold)), var(--gold)); }
@@ -129,14 +147,30 @@ const CSS = /* css */ `
   .ed-briefing .brief-story { max-width: 78ch; animation: ed-epic-rise .8s .35s ease-out both; }
   .ed-briefing .brief-story .ed-hist { margin: 0 0 12px; color: #e7e0ce; font-size: 15px; line-height: 1.7; white-space: pre-line; }
   .ed-briefing .brief-story .ed-hist b { color: var(--gold); font-family: Georgia, serif; }
-  .ed-briefing .ed-sabias { position: relative; margin: 2px 0 14px; padding: 10px 16px 10px 44px; font-size: 13px; line-height: 1.55; color: #ddd4bf;
+  .ed-briefing .ed-sabias { display: flow-root; position: relative; margin: 2px 0 14px; padding: 10px 16px 10px 44px; font-size: 13px; line-height: 1.55; color: #ddd4bf;
     background: linear-gradient(90deg, rgba(232,195,106,.13), rgba(232,195,106,.04)); border: 1px solid rgba(232,195,106,.2); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; }
   .ed-briefing .ed-sabias::before { content: '?'; position: absolute; left: 12px; top: 10px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font: 700 12px Georgia, serif; color: #1a1208; background: var(--gold); }
   .ed-briefing .ed-sabias b { color: var(--gold); }
 
+  /* The render as a chronicle vignette: sepia and gold, engraved hatching, grain, a gilt frame. */
+  .ed-briefing .brief-vignette { float: right; width: clamp(220px, 18vw, 280px); margin: 3px 0 10px clamp(14px, 1.6vw, 22px); padding: 6px 6px 4px; position: relative;
+    background: linear-gradient(180deg, #3b2c17, #1c150b); border: 1px solid rgba(232,195,106,.65);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), 0 0 0 3px rgba(8,7,5,.92), 0 0 0 4px rgba(232,195,106,.3), 0 16px 36px rgba(0,0,0,.6);
+    animation: ed-epic-rise .8s .5s ease-out both; }
+  .ed-briefing .brief-vignette .ed-art { display: grid; margin: 0; }
+  .ed-briefing .brief-vignette .ed-art img, .ed-briefing .brief-vignette .ed-art::before, .ed-briefing .brief-vignette .ed-art::after { grid-area: 1 / 1; }
+  .ed-briefing .brief-vignette .ed-art img { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: none; object-fit: cover; border: 0; border-radius: 0; box-shadow: none;
+    filter: sepia(.82) saturate(.8) contrast(1.14) brightness(.94); }
+  .ed-briefing .brief-vignette .ed-art::before { content: ''; z-index: 1; pointer-events: none; background: linear-gradient(160deg, #e8c070, #a8732e); mix-blend-mode: soft-light; opacity: .55; }
+  .ed-briefing .brief-vignette .ed-art::after { content: ''; z-index: 1; pointer-events: none; mix-blend-mode: multiply; background:
+      radial-gradient(ellipse 75% 70% at 50% 50%, transparent 45%, rgba(70,42,12,.55) 85%, rgba(40,22,6,.85) 100%),
+      repeating-linear-gradient(118deg, rgba(70,46,18,.16) 0 1px, transparent 1px 3px),
+      ${PAPER_NOISE}; }
+  .ed-briefing .brief-vignette figcaption { grid-area: 2 / 1; margin: 5px 2px 0; color: #cdbf9c; font-family: Georgia, serif; font-size: 10.5px; font-style: italic; line-height: 1.35; text-align: center; }
+
   /* Cast: framed portraits, larger than the old chips. */
-  .ed-briefing .ed-commanders { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin: 0 0 10px; }
-  .ed-briefing .ed-cmd-card { position: relative; flex: 0 1 260px; min-width: 0; max-width: none; gap: 12px; padding: 8px 12px 8px 8px; border: 1px solid rgba(232,195,106,.26); border-radius: 4px;
+  .ed-briefing .ed-commanders { clear: both; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin: 0 0 10px; }
+  .ed-briefing .ed-cmd-card { position: relative; flex: 0 1 218px; min-width: 0; max-width: none; gap: 12px; padding: 8px 12px 8px 8px; border: 1px solid rgba(232,195,106,.26); border-radius: 4px;
     background: linear-gradient(135deg, rgba(36,29,19,.88), rgba(12,14,18,.9)); box-shadow: inset 0 1px 0 rgba(255,236,190,.06), 0 8px 22px rgba(0,0,0,.35); animation: ed-epic-rise .6s ease-out both; }
   .ed-briefing .ed-cmd-card .ed-portrait { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, rgba(232,195,106,.16), rgba(5,7,10,.6) 70%); box-shadow: 0 0 0 2px rgba(232,195,106,.6), 0 0 0 4px rgba(5,7,10,.85), 0 0 0 5px rgba(232,195,106,.25); }
   .ed-briefing .ed-cmd-info b { display: block; color: #f2dfae; font-family: Georgia, serif; font-size: 14px; }
@@ -187,19 +221,18 @@ const CSS = /* css */ `
   .ed-briefing .brief-actions .ed-primary:focus-visible { outline: 2px solid #fff3cf; outline-offset: 4px; }
   .ed-briefing .brief-actions .ed-ghostbtn { width: 100%; border: 1px solid rgba(232,195,106,.3); background: rgba(5,7,10,.45); color: #d9cfb6; }
 
-  @keyframes ed-brief-push { from { transform: scale(1.14); } to { transform: scale(1.02); } }
   @keyframes ed-brief-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes ed-brief-plaque { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
   @keyframes ed-brief-shine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
   @media (prefers-reduced-motion: reduce) {
     .ed-briefing *, .ed-briefing *::before, .ed-briefing *::after { animation: none !important; }
-    .ed-briefing .brief-hero-art img { transform: scale(1.02); }
   }
   @media (max-height: 780px) and (min-width: 901px) {
-    .ed-briefing-screen .ed-briefing { --hero-h: clamp(220px, 43vh, 340px); --lift: calc(var(--hero-h) * .56); }
+    .ed-briefing-screen .ed-briefing { --hero-h: clamp(200px, 40vh, 320px); --lift: calc(var(--hero-h) * .58); }
     .ed-briefing .brief-head h2 { font-size: clamp(36px, 4.4vw, 56px); }
     .ed-briefing .brief-head .ed-epic-band { margin-top: 8px; }
     .ed-briefing .brief-story .ed-hist { font-size: 14px; line-height: 1.55; margin-bottom: 8px; }
+    .ed-briefing .brief-vignette { width: 210px; margin-bottom: 6px; }
     .ed-briefing .ed-sabias { margin-bottom: 10px; padding-top: 7px; padding-bottom: 7px; font-size: 12px; }
     .ed-briefing .ed-sabias::before { top: 7px; }
     .ed-briefing .ed-commanders--cast { gap: 6px; }
@@ -213,11 +246,12 @@ const CSS = /* css */ `
   }
   @media (max-width: 900px) {
     .ed-briefing-screen .ed-briefing { --hero-h: clamp(220px, 40vh, 360px); }
-    .ed-briefing .brief-head { padding-right: 0; }
+    .ed-briefing .brief-hero { height: auto; padding-top: clamp(190px, 33vh, 320px); }
+    .ed-briefing .brief-head { position: relative; bottom: auto; padding-right: 0; }
     .ed-briefing .brief-head h2 { font-size: clamp(32px, 9vw, 48px); }
     .ed-briefing .ed-menu-kicker { display: block; font-size: 10px; letter-spacing: 2.5px; line-height: 1.5; }
     .ed-briefing .ed-menu-kicker::before { display: none; }
-    .ed-briefing .brief-hero-art figcaption { left: var(--gutter); right: var(--gutter); max-width: none; text-align: left; font-size: 10px; }
+    .ed-briefing .brief-vignette { float: none; width: auto; margin: 0 0 14px; }
     .ed-briefing .brief-body { grid-template-columns: minmax(0, 1fr); padding-top: 18px; }
     .ed-briefing .brief-sheet { position: static; order: -1; margin-top: 0; }
     .ed-briefing .ed-commanders--cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }

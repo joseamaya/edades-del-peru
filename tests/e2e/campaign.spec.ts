@@ -1320,6 +1320,12 @@ test('the Ayar cast is on the board and named after the briefing', async ({ page
   // Eight siblings: the briefing is the legend's cast list, not two generic commanders.
   await expect(briefing.locator('.ed-cmd-card')).toHaveCount(8);
   await expect(briefing.locator('.ed-cmd-card', { hasText: 'Ayar Manco' })).toBeVisible();
+  // The campaign map is the backdrop: it marks the cave and draws the legend's road to the Cusco.
+  await expect(page.locator('.brief-map .site-label')).toHaveText('Tambotoco');
+  await expect(page.locator('.brief-map .route')).toHaveCount(1);
+  await expect(page.locator('.brief-map-legend')).toContainText('Ayllus de Ayar');
+  // The render becomes a framed vignette and keeps its disclaimer.
+  await expect(briefing.locator('.brief-vignette figcaption')).toContainText('No es una fotografía histórica');
   // At 1280×720 the whole briefing fits without a hidden cast row.
   const box = await briefing.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
   expect(box.scroll, 'the briefing scrolls at 1280×720').toBeLessThanOrEqual(box.client + 1);
