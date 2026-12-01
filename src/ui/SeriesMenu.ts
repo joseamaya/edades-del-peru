@@ -81,6 +81,25 @@ export function backdrop(parent: HTMLElement, image = MENU_BACKDROP): void {
   parent.append(bg, shade);
 }
 
+/**
+ * Swap the backdrop of a screen built with `backdrop()` for another scene: the new layer fades in over
+ * the old one, which is then removed. A missing image keeps the current backdrop.
+ */
+export function setBackdrop(parent: HTMLElement, image: string | undefined): void {
+  if (!image) return;
+  const layers = parent.querySelectorAll<HTMLElement>(':scope > .ed-epic-bg');
+  const current = layers[layers.length - 1];
+  if (!current || current.dataset.image === image) return;
+  const next = document.createElement('div');
+  next.className = 'ed-epic-bg ed-epic-bg--in';
+  next.dataset.image = image;
+  next.style.backgroundImage = `url("${image}")`;
+  current.after(next);
+  next.addEventListener('animationend', () => layers.forEach((l) => l.remove()), { once: true });
+  // Reduced motion runs no animation, so the old layers go at once.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) layers.forEach((l) => l.remove());
+}
+
 /** Dress the first-launch title gate with the animated backdrop and the gold title. */
 export function decorateTitleScreen(overlay: HTMLElement): void {
   backdrop(overlay);
@@ -254,6 +273,8 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
     }
     const campaign = CAMPAIGNS.find((c) => c.id === id)!;
     detail.style.setProperty('--campaign-accent', campaign.accent);
+    // The whole screen takes the chapter's own scene, cross-fading from the previous one.
+    setBackdrop(overlay, CAMPAIGN_ART[campaign.id]);
     detail.innerHTML = `
       <div class="story">
         <div class="era">${esc(campaign.era)}</div>
@@ -274,6 +295,7 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
         row.dataset.planned = p.id;
         row.innerHTML = `
           <span class="node">${n + 1}</span>
+          <span class="thumb" aria-hidden="true"></span>
           <div class="info">
             <div class="label">${t('hud.menu.campaignHub.missionNumber', { n: n + 1, total: campaign.path.length })} · ${esc(p.subtitle)}${p.label ? ` · <em>${esc(p.label)}</em>` : ''}</div>
             <b>${esc(p.title)}</b>
@@ -293,8 +315,10 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
       const title = missionTitle(missionId);
       const row = document.createElement('li');
       row.className = `ed-senda-mission ${state}`;
+      const thumb = MISSION_ART[missionId];
       row.innerHTML = `
         <span class="node">${completed ? '✓' : open ? n + 1 : '🔒'}</span>
+        <span class="thumb"${thumb ? ` style='background-image:url("${thumb}")'` : ''} aria-hidden="true"></span>
         <div class="info">
           <div class="label">${t('hud.menu.campaignHub.missionNumber', { n: n + 1, total: campaign.path.length })} · ${esc(getReleasedMission(missionId)?.subtitle ?? '')}</div>
           <b>${esc(title)}</b>
@@ -403,7 +427,8 @@ const CSS = /* css */ `
   .ed-epic .ed-campaign-card { position: relative; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; cursor: pointer; text-align: left; font: inherit; color: inherit; min-height: 0; padding: 0 0 14px; border: 1px solid rgba(232,195,106,.22); border-radius: 8px; background: linear-gradient(180deg, rgba(14,17,22,.92), rgba(8,10,14,.9)); transition: transform .2s, border-color .2s, box-shadow .2s; }
   .ed-epic .ed-campaign-card:hover:not([disabled]) { transform: translateY(-3px); border-color: rgba(232,195,106,.6); }
   .ed-epic .ed-campaign-card.selected { border-color: var(--campaign-accent, var(--gold)); box-shadow: 0 0 0 1px var(--campaign-accent, var(--gold)), 0 18px 50px rgba(0,0,0,.55), 0 0 30px rgba(232,195,106,.16); }
-  .ed-epic .ed-campaign-card .art { height: clamp(88px, 14vh, 150px); margin-bottom: 10px; }
+  .ed-epic .ed-campaign-card .art { height: clamp(96px, 16vh, 170px); margin-bottom: 10px; filter: sepia(.12) saturate(1.08) contrast(1.06); transition: filter .25s; }
+  .ed-epic .ed-campaign-card:hover:not([disabled]) .art, .ed-epic .ed-campaign-card.selected .art { filter: sepia(0) saturate(1.15) contrast(1.08) brightness(1.06); }
   .ed-epic .ed-campaign-card .badge { position: absolute; right: 10px; top: 10px; padding: 3px 8px; border-radius: 10px; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; background: rgba(6,8,11,.78); color: var(--gold); border: 1px solid rgba(232,195,106,.35); }
   .ed-epic .ed-campaign-card .era, .ed-epic .ed-campaign-card h3, .ed-epic .ed-campaign-card p, .ed-epic .ed-campaign-card .card-meta { padding: 0 16px; }
   .ed-epic .ed-campaign-card h3 { font-size: clamp(17px, 1.6vw, 22px); margin: 6px 0 4px; }
@@ -425,7 +450,11 @@ const CSS = /* css */ `
   .ed-senda-detail h3 { margin: 6px 0 10px; color: #f3e5bb; font-size: clamp(24px, 2.4vw, 32px); }
   .ed-senda-detail .story p { margin: 0 0 16px; color: #d4ccb9; font-size: 13.5px; line-height: 1.7; }
   .ed-senda-missions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; position: relative; }
-  .ed-senda-mission { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; background: rgba(232,195,106,.04); border: 1px solid rgba(232,195,106,.12); }
+  .ed-senda-mission .thumb { width: 112px; height: 63px; border-radius: 4px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--campaign-accent, #c99a55) 30%, transparent), rgba(6,8,11,.9)) center / cover; border: 1px solid rgba(232,195,106,.28); box-shadow: inset 0 0 18px rgba(0,0,0,.55); filter: sepia(.18) saturate(1.05) contrast(1.05); }
+  .ed-senda-mission.planned .thumb, .ed-senda-mission.locked .thumb { filter: grayscale(1) brightness(.55); }
+  .ed-epic-bg--in { animation: ed-epic-fade .9s ease-out both, ed-epic-drift 48s ease-in-out infinite alternate; }
+  @keyframes ed-epic-fade { from { opacity: 0; } to { opacity: 1; } }
+  .ed-senda-mission { display: grid; grid-template-columns: 34px 112px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; background: rgba(232,195,106,.04); border: 1px solid rgba(232,195,106,.12); }
   .ed-senda-mission .node { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-family: Georgia, serif; font-weight: 700; border: 1px solid var(--gold); color: var(--gold); font-size: 14px; }
   .ed-senda-mission.done .node { background: var(--gold); color: #14161a; }
   .ed-senda-mission.locked { opacity: .55; }
@@ -442,6 +471,8 @@ const CSS = /* css */ `
   @media (max-width: 900px) {
     .ed-senda-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ed-senda-detail { grid-template-columns: 1fr; }
+    .ed-senda-mission { grid-template-columns: 34px 72px minmax(0, 1fr) auto; gap: 10px; }
+    .ed-senda-mission .thumb { width: 72px; height: 41px; }
     .ed-senda-card { position: relative; right: auto; bottom: auto; width: auto; margin: 0 24px 24px; }
     .ed-epic .ed-menu-shell { width: auto; }
     .ed-epic.ed-menu-screen { flex-direction: column; overflow: auto; }
