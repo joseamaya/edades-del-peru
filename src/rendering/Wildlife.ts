@@ -89,6 +89,10 @@ interface Animal {
   angSpeed: number;
   bobPhase: number;
   heightAt: (x: number, z: number) => number;
+  /** Orbit covered since spawn; grazing pauses it instead of teleporting the angle. */
+  travelled: number;
+  /** Eased neck dip, so the kit head does not snap between grazing and alert. */
+  headDip: number;
 }
 
 export interface WildlifeDebugEntry {
@@ -152,7 +156,6 @@ export class Wildlife {
       if (batch.mirrored) old.dispose();
     };
     swap('body', kit.body);
-    swap('head', kit.head);
     swap('leg', kit.leg);
     swap('wingR', kit.wing);
     swap('wingL', kit.wing);
@@ -295,6 +298,8 @@ export class Wildlife {
         // A flock (same roost) lifts and settles together; other animals are desynchronised.
         bobPhase: t.bobAmp !== undefined ? Math.floor(s.x) * 0.37 + Math.floor(s.z) * 0.61 : n * 1.7,
         heightAt,
+        travelled: 0,
+        headDip: 0,
       });
     }
   }
@@ -334,14 +339,16 @@ export class Wildlife {
         continue;
       }
 
-      const angle = a.phase + this.time * a.angSpeed;
+      const grazing = Math.sin(this.time * GRAZE_RATE + a.bobPhase) > GRAZE_THRESHOLD;
+      if (!grazing) a.travelled += a.angSpeed * dt;
+      const angle = a.phase + a.travelled;
       const x = a.homeX + Math.cos(angle) * a.radius;
       const z = a.homeZ + Math.sin(angle) * a.radius;
       const y = a.heightAt(x, z);
-      const grazing = Math.sin(this.time * GRAZE_RATE + a.bobPhase) > GRAZE_THRESHOLD;
       if (a.head) {
         if (a.template.ground) {
-          a.head.rotation.x = grazing ? 0.55 : Math.sin(this.time * 1.6 + a.bobPhase) * 0.05;
+          a.headDip += ((grazing ? 0.55 : 0) - a.headDip) * Math.min(1, dt * 5);
+          a.head.rotation.x = a.headDip + Math.sin(this.time * 1.6 + a.bobPhase) * 0.05;
         } else {
           a.head.rotation.y = Math.sin(this.time * 1.4 + a.bobPhase) * 0.25;
         }
@@ -355,8 +362,9 @@ export class Wildlife {
 
       if (a.legs.length) {
         const phase = this.time * a.template.stride + a.bobPhase;
+        const amplitude = grazing ? 0 : 0.45;
         for (let i = 0; i < a.legs.length; i++) {
-          a.legs[i].rotation.x = Math.sin(phase + GAIT_OFFSETS[i % GAIT_OFFSETS.length]) * 0.45;
+          a.legs[i].rotation.x = Math.sin(phase + GAIT_OFFSETS[i % GAIT_OFFSETS.length]) * amplitude;
         }
       }
       for (const w of a.wings) {

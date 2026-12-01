@@ -70,6 +70,9 @@ describe('Caral fauna kit', () => {
     if (id === 'deer') expect(parts!.body.boundingBox!.max.y).toBeGreaterThan(1.0);
     else expect(parts!.body.boundingBox!.max.y).toBeLessThan(0.2);
     parts!.head!.computeBoundingBox();
-    if (id === 'deer') expect(parts!.head!.boundingBox!.max.y).toBeGreaterThan(0.55);
+    // The head is authored around the chest joint: placing it there restores the ~1.6 m deer stature.
+    if (id === 'deer') {
+      expect(DEER_RIG.head[1] + parts!.head!.boundingBox!.max.y).toBeGreaterThan(1.4);
+    }
   });
 });

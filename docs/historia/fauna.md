@@ -23,7 +23,7 @@ El cóndor y el pelícano se representan como fauna ambiental de los Andes y el 
 
 ## Captura
 
-Los modelos propios del venado y del pelícano llevan `confidence: "inferred"` en sus manifiestos (`art-src/blender/exports/deer/deer_manifest.json`, `art-src/blender/exports/pelican/pelican_manifest.json`). El Códice muestra este dossier en **Dossiers → Fauna**; la captura es [`docs/media/fauna-codex.webp`](../media/fauna-codex.webp) y se reproduce con `yarn capture:codex-fauna`.
+Los modelos propios del venado y del pelícano llevan `confidence: "inferred"` en sus manifiestos (`art-src/blender/exports/deer/deer_manifest.json`, `art-src/blender/exports/pelican/pelican_manifest.json`). El Códice muestra este dossier en **Dossiers → General → Fauna**; la captura es [`docs/media/fauna-codex.webp`](../media/fauna-codex.webp) y se reproduce con `yarn capture:codex-fauna`.
 
 ## Fuentes
 

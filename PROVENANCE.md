@@ -240,11 +240,14 @@ slot is absent (offline / without assets).
 - **Confidence**: deer and birds in the Supe riparian forest are documented (Shady, in
   `docs/historia/campanas/caral.md`); the bird species is not named there, so the model is a generic
   small bird. Shapes are stylized. Manifests record it: the deer `documented`, the bird `inferred`.
-- **Review**: approved by a human review on 2026-11-14 (Miguel Amaya; `reviewer` and `reviewedAt` in each
-  manifest), checked in game rather than as raw exports, since the game assembles and animates the parts. The
-  articulated `head` parts (2026-11-30) keep the approved silhouette; the PR is their review.
-- **Capture**: `yarn capture:fauna --scene=caral-deer` writes `review/fauna-caral-deer.png`; the committed
-  evidence is `docs/media/caral-deer-head.webp`.
+- **Review**: the 2026-11-14 human review (Miguel Amaya) covered the assembled kit in game. The articulated
+  `head` parts (2026-11-30) changed the parts, so the regenerated manifests start `reviewed: false` with no
+  reviewer (AGENTS.md: new art is unreviewed until a human reviews it); the PR is their review and the owner
+  can flip the flag once checked.
+- **Capture**: `yarn capture:fauna --scene=caral-deer` and `--scene=caral-bird` write
+  `review/fauna-caral-deer.png` and `review/fauna-caral-bird.png`; the committed evidence is
+  `docs/media/caral-deer-head.webp` (1600×900 WebP q82, ~107 KB) and `docs/media/caral-bird-head.webp`
+  (1600×900 WebP q82, ~40 KB).
 
 ### Caral architecture kit (the Sacred City in use)
 

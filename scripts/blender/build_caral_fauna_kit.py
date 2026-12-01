@@ -32,17 +32,14 @@ SOURCE_BLEND = os.path.join(ROOT, 'art-src', 'blender', 'scenes', 'caral_fauna_k
 # Per-animal budget from scripts/bench.mjs (RIG_BUDGETS.animal): 5000 triangles including all limbs.
 ANIMAL_TRIANGLES = 5000
 
-# Species certainty from docs/historia/fauna.md and the human review of the assembled kit in game.
+# Species certainty from docs/historia/fauna.md. The review gate is human: a regeneration starts unreviewed
+# (AGENTS.md), and the PR that changes the model records the approval.
 CONFIDENCE = {'deer': 'documented', 'bird': 'inferred'}
-REVIEW = {'reviewed': True, 'reviewer': 'Miguel Amaya', 'reviewedAt': '2026-11-14T13:42:46.000Z'}
 
 # Pivots shared with the procedural templates in src/rendering/faunaModels.ts. `head` is the chest joint
 # where the neck starts, in game coordinates (Y up, +Z forward); the head part is authored around it.
 DEER = {'hipY': 0.78, 'legX': 0.1, 'legZFront': 0.36, 'legZBack': -0.38, 'head': [0.0, 1.02, 0.34]}
 BIRD = {'shoulderX': 0.05, 'shoulderY': 0.02, 'shoulderZ': 0.0, 'head': [0.0, 0.03, 0.13]}
-# The same joints in Blender coordinates (game +Z is -Y in Blender).
-DEER_HEAD_PIVOT = (0, -0.34, 1.02)
-BIRD_HEAD_PIVOT = (0, -0.13, 0.03)
 
 C = {
     'coat': slice_kit.hex_rgb('#8a6544'),
@@ -178,7 +175,7 @@ def main():
             'source_scene': 'scenes/caral_fauna_kit.blend', 'file': file, 'bytes': os.path.getsize(path),
             'parts': {'body': tris(body), 'head': tris(head), limb_name: tris(limb)}, 'limbs': limbs,
             'pivots': rig, 'triangles_per_animal': per_animal, 'budget_per_animal': ANIMAL_TRIANGLES,
-            'confidence': CONFIDENCE[asset], **REVIEW,
+            'confidence': CONFIDENCE[asset], 'reviewed': False, 'reviewer': None, 'reviewedAt': None,
         }
         with open(os.path.join(EXPORT_DIR, f'caral_{asset}_manifest.json'), 'w') as fh:
             json.dump(manifest, fh, indent=2)

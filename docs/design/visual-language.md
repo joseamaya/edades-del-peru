@@ -230,14 +230,14 @@ Fauna evidence: [`llama-clips.webp`](../media/llama-clips.webp) (idle / walk / e
 [`pelican-coast.webp`](../media/pelican-coast.webp) (a pelican over the north coast),
 [`hunt-herd-deer.webp`](../media/hunt-herd-deer.webp) (a rigged deer herd on the coast) and
 [`hunt-herd-vicuna.webp`](../media/hunt-herd-vicuna.webp) (a rigged vicuña herd in the highlands), plus
-[`caral-deer-head.webp`](../media/caral-deer-head.webp) (the documented Caral deer kit with its articulated
-head). The earlier procedural → rigged
+[`caral-deer-head.webp`](../media/caral-deer-head.webp) (the Caral deer kit with its articulated head) and
+[`caral-bird-head.webp`](../media/caral-bird-head.webp) (the riparian bird kit over the water). The earlier procedural → rigged
 pilot pairs ([`fauna-llama-before-after.webp`](../media/fauna-llama-before-after.webp),
 [`fauna-llama-rts-before-after.webp`](../media/fauna-llama-rts-before-after.webp),
 [`fauna-rig-perf-before-after.webp`](../media/fauna-rig-perf-before-after.webp)) used the retired CC0 alpaca
 stand-in and are kept as history. The camelids, both birds and the deer are abstractions of the existing
-species, not new spawn rules; the Caral ambient deer and riparian bird keep their documented kits, whose
-`head` part the game animates (the deer grazes, the bird looks around).
+species, not new spawn rules; the Caral ambient deer and riparian bird keep their own kits, whose `head` part
+the game animates (the deer grazes, the bird looks around).
 
 ## Colour
 
