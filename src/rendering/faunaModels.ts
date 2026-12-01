@@ -90,9 +90,28 @@ function mergeParts(parts: Part[]): THREE.BufferGeometry {
 }
 
 /** Deer pivots, shared with the Blender fauna kit (scripts/blender/build_caral_fauna_kit.py). */
-export const DEER_RIG = { hipY: 0.78, legX: 0.1, legZFront: 0.36, legZBack: -0.38 };
-/** Riparian bird shoulder, shared with the Blender fauna kit. */
-export const RIPARIAN_BIRD_RIG = { shoulderX: 0.05, shoulderY: 0.02, shoulderZ: 0 };
+export const DEER_RIG = {
+  hipY: 0.78,
+  legX: 0.1,
+  legZFront: 0.36,
+  legZBack: -0.38,
+  head: [0, 1.02, 0.34] as [number, number, number],
+};
+/** Riparian bird shoulder and neck, shared with the Blender fauna kit. */
+export const RIPARIAN_BIRD_RIG = {
+  shoulderX: 0.05,
+  shoulderY: 0.02,
+  shoulderZ: 0,
+  head: [0, 0.03, 0.13] as [number, number, number],
+};
+
+/** Chest/neck joint of a species whose kit carries an articulated head, or null. */
+export function faunaHeadPivot(id: SpeciesId): { x: number; y: number; z: number } | null {
+  const rig = id === 'deer' ? DEER_RIG : id === 'riparian_bird' ? RIPARIAN_BIRD_RIG : null;
+  if (!rig) return null;
+  const [x, y, z] = rig.head;
+  return { x, y, z };
+}
 
 function quadruped(id: 'llama' | 'vicuna' | 'deer'): FaunaTemplate {
   const llama = id === 'llama';

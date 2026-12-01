@@ -3,9 +3,10 @@
   "script": "scripts/blender/build_caral_fauna_kit.py",
   "source_scene": "scenes/caral_fauna_kit.blend",
   "file": "caral_bird.glb",
-  "bytes": 8736,
+  "bytes": 9508,
   "parts": {
-    "body": 252,
+    "body": 156,
+    "head": 96,
     "wing": 48
   },
   "limbs": {
@@ -14,7 +15,12 @@
   "pivots": {
     "shoulderX": 0.05,
     "shoulderY": 0.02,
-    "shoulderZ": 0.0
+    "shoulderZ": 0.0,
+    "head": [
+      0.0,
+      0.03,
+      0.13
+    ]
   },
   "triangles_per_animal": 348,
   "budget_per_animal": 5000,

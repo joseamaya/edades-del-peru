@@ -15,7 +15,7 @@ La fauna de **Edades del Perú** es una selección de especies representadas en 
 
 ## El venado de costa y selva
 
-El venado está documentado para el monte ribereño del valle de Supe: Shady describe un bosque de sauce, caña brava, carrizo y cola de caballo con venados, roedores y aves (véase [`campanas/caral.md`](./campanas/caral.md)). Reutilizar ese modelo como caza genérica en otras costas y en la selva es una **inferencia de juego**: no afirma que la misma especie habitara esos biomas. El modelo ambiental de Caral usa el kit de Blender `caral_deer.glb`; el rebaño de caza usa el modelo propio de venado (`scripts/blender/build_deer.py`), con la misma inferencia de especie.
+El venado está documentado para el monte ribereño del valle de Supe: Shady describe un bosque de sauce, caña brava, carrizo y cola de caballo con venados, roedores y aves (véase [`campanas/caral.md`](./campanas/caral.md)). Reutilizar ese modelo como caza genérica en otras costas y en la selva es una **inferencia de juego**: no afirma que la misma especie habitara esos biomas. El modelo ambiental de Caral usa el kit de Blender `caral_deer.glb` (cabeza y cuello articulados para pastar); el rebaño de caza usa el modelo propio de venado (`scripts/blender/build_deer.py`), con la misma inferencia de especie.
 
 ## Aves
 

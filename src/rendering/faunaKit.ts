@@ -7,8 +7,8 @@ import { dequantize } from './mergeStatic';
 import type { FaunaKitParts, Wildlife } from './Wildlife';
 
 /**
- * Blender fauna kit (scripts/blender/build_caral_fauna_kit.py): one GLB per species with a `body`
- * node and one `leg` or `wing` node, vertex-coloured, pivots matching the procedural templates.
+ * Blender fauna kit (scripts/blender/build_caral_fauna_kit.py): one GLB per species with `body` and
+ * `head` nodes plus one `leg` or `wing` node, vertex-coloured, pivots matching the procedural templates.
  */
 const FAUNA_KIT_URLS: Partial<Record<SpeciesId, string>> = {
   deer: deerUrl,
@@ -18,19 +18,19 @@ const FAUNA_KIT_URLS: Partial<Record<SpeciesId, string>> = {
 /** Read the named parts out of a loaded kit scene (geometry only; the game supplies the material). */
 export function faunaPartsFromScene(root: THREE.Object3D): FaunaKitParts | null {
   root.updateMatrixWorld(true);
-  const parts: Partial<Record<'body' | 'leg' | 'wing', THREE.BufferGeometry>> = {};
+  const parts: Partial<Record<'body' | 'head' | 'leg' | 'wing', THREE.BufferGeometry>> = {};
   root.traverse((object) => {
     const mesh = object as THREE.Mesh;
     if (!mesh.isMesh) return;
     // GLTFLoader names a single-primitive mesh after its node.
-    const name = (mesh.name || mesh.parent?.name || '') as 'body' | 'leg' | 'wing';
-    if (name !== 'body' && name !== 'leg' && name !== 'wing') return;
+    const name = (mesh.name || mesh.parent?.name || '') as 'body' | 'head' | 'leg' | 'wing';
+    if (name !== 'body' && name !== 'head' && name !== 'leg' && name !== 'wing') return;
     const geometry = dequantize(mesh.geometry);
     geometry.applyMatrix4(mesh.matrixWorld);
     geometry.computeBoundingSphere();
     parts[name] = geometry;
   });
-  return parts.body ? { body: parts.body, leg: parts.leg, wing: parts.wing } : null;
+  return parts.body ? { body: parts.body, head: parts.head, leg: parts.leg, wing: parts.wing } : null;
 }
 
 /** Prepared kit geometry per species, kept for the session; a failed load is retried next match. */

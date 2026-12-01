@@ -7,7 +7,7 @@ import {
 } from '../model/defs/modelAssets';
 import { clamp } from '../util/math';
 import { wildlifeModelChoice, type SpeciesId, type WildlifeSpawn } from '../model/defs/wildlife';
-import { faunaTemplate, type FaunaTemplate } from './faunaModels';
+import { faunaHeadPivot, faunaTemplate, type FaunaTemplate } from './faunaModels';
 import { acquireRig } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
 
@@ -22,11 +22,13 @@ const GRAZE_THRESHOLD = 0.55;
 /** Geometry from the Blender fauna kit that replaces a species' procedural body and limb. */
 export interface FaunaKitParts {
   body: THREE.BufferGeometry;
+  /** Neck and head around the chest joint, when the kit authors an articulated head. */
+  head?: THREE.BufferGeometry;
   leg?: THREE.BufferGeometry;
   wing?: THREE.BufferGeometry;
 }
 
-type PartRole = 'body' | 'leg' | 'wingR' | 'wingL';
+type PartRole = 'body' | 'head' | 'leg' | 'wingR' | 'wingL';
 
 /**
  * One InstancedMesh per species and part: the animals keep their transform hierarchy (hidden part
@@ -75,6 +77,8 @@ interface Animal {
   template: FaunaTemplate;
   rig: RigInstance | null;
   body: THREE.Mesh | null;
+  /** Kit-authored neck/head pivot; the procedural fallback keeps its head merged into the body. */
+  head: THREE.Group | null;
   legs: THREE.Group[];
   wings: { pivot: THREE.Group; side: number }[];
   homeX: number;
@@ -136,6 +140,7 @@ export class Wildlife {
     for (const a of this.animals) {
       if (a.species !== species || a.rig || !a.body) continue;
       a.body.geometry = kit.body;
+      if (kit.head && !a.head) a.head = this.addHead(species, a.group, a.template, kit);
       for (const pivot of a.legs) if (kit.leg) (pivot.children[0] as THREE.Mesh).geometry = kit.leg;
       for (const w of a.wings) if (kit.wing) (w.pivot.children[0] as THREE.Mesh).geometry = kit.wing;
     }
@@ -147,9 +152,31 @@ export class Wildlife {
       if (batch.mirrored) old.dispose();
     };
     swap('body', kit.body);
+    swap('head', kit.head);
     swap('leg', kit.leg);
     swap('wingR', kit.wing);
     swap('wingL', kit.wing);
+  }
+
+  /** The kit-authored neck/head pivot (chest joint), shared by grazing quadrupeds and head-turning birds. */
+  private addHead(
+    species: SpeciesId,
+    group: THREE.Group,
+    template: FaunaTemplate,
+    kit: FaunaKitParts,
+  ): THREE.Group | null {
+    const at = faunaHeadPivot(species);
+    if (!at || !kit.head) return null;
+    const pivot = new THREE.Group();
+    pivot.name = 'fauna_head';
+    pivot.position.set(at.x, at.y, at.z);
+    const mesh = new THREE.Mesh(kit.head, this.material);
+    mesh.castShadow = template.ground;
+    mesh.receiveShadow = template.ground;
+    pivot.add(mesh);
+    group.add(pivot);
+    this.batch(species, 'head', mesh);
+    return pivot;
   }
 
   /** Register a part mesh with its species' batch (the part itself is hidden). */
@@ -197,6 +224,7 @@ export class Wildlife {
       const legs: THREE.Group[] = [];
       const wings: { pivot: THREE.Group; side: number }[] = [];
       let body: THREE.Mesh | null = null;
+      let head: THREE.Group | null = null;
       if (!rig) {
         body = new THREE.Mesh(kit?.body ?? t.body, this.material);
         body.castShadow = t.ground;
@@ -237,6 +265,7 @@ export class Wildlife {
         }
       }
 
+      if (body && kit?.head) head = this.addHead(s.id, group, t, kit);
       this.scene.add(group);
       // A flier is a speck in the sky: two extra shadow draws buy nothing (the procedural path skips them
       // too), and the rig loader enables casters on every mesh.
@@ -254,6 +283,7 @@ export class Wildlife {
         template: t,
         rig,
         body,
+        head,
         legs,
         wings,
         homeX: s.x,
@@ -308,6 +338,14 @@ export class Wildlife {
       const x = a.homeX + Math.cos(angle) * a.radius;
       const z = a.homeZ + Math.sin(angle) * a.radius;
       const y = a.heightAt(x, z);
+      const grazing = Math.sin(this.time * GRAZE_RATE + a.bobPhase) > GRAZE_THRESHOLD;
+      if (a.head) {
+        if (a.template.ground) {
+          a.head.rotation.x = grazing ? 0.55 : Math.sin(this.time * 1.6 + a.bobPhase) * 0.05;
+        } else {
+          a.head.rotation.y = Math.sin(this.time * 1.4 + a.bobPhase) * 0.25;
+        }
+      }
       const bob = a.template.ground
         ? Math.abs(Math.sin(this.time * 3 + a.bobPhase)) * 0.03
         : Math.sin(this.time * (a.template.bobRate ?? 1.6) + a.bobPhase) * (a.template.bobAmp ?? 0.25);

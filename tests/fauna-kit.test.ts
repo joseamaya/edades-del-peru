@@ -62,10 +62,14 @@ describe('Caral fauna kit', () => {
     const limbGeo = parts![limb]!;
     expect(limbGeo).toBeDefined();
     expect(parts!.body.getAttribute('color')).toBeDefined();
-    expect(tris(parts!.body) + tris(limbGeo) * n).toBeLessThanOrEqual(ANIMAL_TRIANGLES);
+    expect(parts!.head).toBeDefined();
+    expect(parts!.head!.getAttribute('color')).toBeDefined();
+    expect(tris(parts!.body) + tris(parts!.head!) + tris(limbGeo) * n).toBeLessThanOrEqual(ANIMAL_TRIANGLES);
     parts!.body.computeBoundingBox();
-    // Y-up, standing on the origin: the deer stands ~1.6 tall; the bird is centred on its body.
-    if (id === 'deer') expect(parts!.body.boundingBox!.max.y).toBeGreaterThan(1.4);
+    // Y-up: the body is the torso; the head part is authored around the chest joint and reaches up the neck.
+    if (id === 'deer') expect(parts!.body.boundingBox!.max.y).toBeGreaterThan(1.0);
     else expect(parts!.body.boundingBox!.max.y).toBeLessThan(0.2);
+    parts!.head!.computeBoundingBox();
+    if (id === 'deer') expect(parts!.head!.boundingBox!.max.y).toBeGreaterThan(0.55);
   });
 });
