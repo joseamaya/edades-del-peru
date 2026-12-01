@@ -199,10 +199,10 @@ Definition of Done and the building audit see
 - **Hunt herds (presentation only)**: `ResourceNodeView` hunt nodes render a small `HuntHerd`
   (`src/rendering/HuntHerd.ts`) of walking animals instead of static boxes. The species follows the map biome:
   vicuña in `andes`/`altiplano`, deer on `coast`/`jungle` (`huntSpeciesFor` in `src/model/defs/wildlife.ts`;
-  the Caral deer is the documented game, used on the coast/jungle as a generic presentation abstraction). Its
+  the hunt uses the project vicuña and deer with the procedural template as the instanced fallback). Its
   live/carcass state is derived from `amount / maxAmount` in `subtract` and `applySave`, so save/load and the
-  resource simulation are unchanged. The herd has no entities, obstacles or collision; teardown disposes only
-  its per-herd materials.
+  resource simulation are unchanged. The herd has no entities, obstacles or collision; teardown releases the
+  three rigs back to the model cache and disposes its per-herd materials.
 - **Rigged 3D models (optional, glTF/GLB)**: `src/model/defs/modelAssets.ts` maps a unit kind to a registered
   asset id plus an optional presentation variant. The **shared humanoid rig** covers the Caral worker/scout, the
   Inca chasqui and Amauta, every pre-Hispanic Andean culture, the post-1532 infantry, workers and scouts, the m7
@@ -1256,8 +1256,8 @@ unit is no longer a bare animal. The ambient llama keeps the bare variant. Hunt 
 the map type (`huntSpeciesFor`): vicuña in the highlands, deer on the coast and jungle. A live hunt animal uses
 the project vicuña or deer (`huntModelChoice`, preloaded from the map type at boot) on the same small orbit, with
 a grazing pause and the idle/walk/eat clips. Past `HUNT_RIG_RANGE` (60 m from the camera) the herd drops to its
-two instanced meshes, and the rigs do not cast shadows: a map like `m_lima` carries 14 hunt nodes, and 42 skinned
-animals would add ~100k triangles (shadow pass included) to a frame capped at 800k. The instanced template
+two instanced meshes, and the rigs do not cast shadows: a map like `m_lima` carries 14 hunt nodes, and their 42 skinned
+animals plus the shadow pass would add ~100k triangles to a frame capped at 800k. The instanced template
 remains the fallback, the pentagonal carcasses are still procedural, and the Caral ambient deer keeps
 `caral_deer.glb` unchanged.
 
@@ -1282,8 +1282,9 @@ covers spawn, clip states, terrain grounding, facing, procedural fallback and te
 `tests/e2e/ambient.spec.ts` still verifies the procedural limbs. Evidence:
 `docs/media/llama-clips.webp`, `docs/media/llama-caravan.webp` and `docs/media/llama-herd.webp` (project llama),
 plus `docs/media/vicuna-herd.webp` (project vicuña), `docs/media/condor-soar.webp` (project condor) and
-`docs/media/pelican-coast.webp` (project pelican); the older `fauna-llama-*` pairs used the retired CC0 alpaca
-stand-in.
+`docs/media/pelican-coast.webp` (project pelican), `docs/media/hunt-herd-deer.webp` (rigged coast hunt herd) and
+`docs/media/hunt-herd-vicuna.webp` (rigged highland hunt herd); the older `fauna-llama-*` pairs used the retired
+CC0 alpaca stand-in.
 
 The project condor is one skinned mesh, **1 draw call / 1,888 triangles** (no shadow pass), the pelican another,
 **1 draw call / 2,140 triangles**, and the deer a third, **1 draw call / 2,796 triangles**; a hunt node draws

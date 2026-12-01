@@ -9,6 +9,8 @@ const ANIMALS = 3;
 const LEGS = 4;
 /** Past this camera distance the herd draws its two instanced meshes instead of three skinned rigs. */
 export const HUNT_RIG_RANGE = 60;
+/** Extra metres before a detailed herd drops back, so a camera hovering at the edge does not flicker. */
+export const HUNT_RIG_HYSTERESIS = 12;
 
 interface HerdAnimal {
   angle: number;
@@ -131,7 +133,9 @@ export class HuntHerd {
     const dt = Math.min(0.1, Math.max(0, time - this.lastTime));
     this.time = time;
     this.lastTime = time;
-    this.detailed = this.rigs.length > 0 && (cameraDistance === undefined || cameraDistance <= HUNT_RIG_RANGE);
+    const near = cameraDistance === undefined || cameraDistance <= HUNT_RIG_RANGE;
+    const stillNear = cameraDistance === undefined || cameraDistance <= HUNT_RIG_RANGE + HUNT_RIG_HYSTERESIS;
+    this.detailed = this.rigs.length > 0 && (near || (this.detailed && stillNear));
     const t = this.template;
     for (let i = 0; i < this.liveCount; i++) {
       const a = this.animals[i];

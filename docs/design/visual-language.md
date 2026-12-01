@@ -228,7 +228,8 @@ Fauna evidence: [`llama-clips.webp`](../media/llama-clips.webp) (idle / walk / e
 [`vicuna-herd.webp`](../media/vicuna-herd.webp) (the ambient vicuña on the puna),
 [`condor-soar.webp`](../media/condor-soar.webp) (a condor over the Wari highlands) and
 [`pelican-coast.webp`](../media/pelican-coast.webp) (a pelican over the north coast) and
-[`hunt-herd-deer.webp`](../media/hunt-herd-deer.webp) (a rigged hunt herd on the coast). The earlier procedural → rigged
+[`hunt-herd-deer.webp`](../media/hunt-herd-deer.webp) (a rigged deer herd on the coast) and
+[`hunt-herd-vicuna.webp`](../media/hunt-herd-vicuna.webp) (a rigged vicuña herd in the highlands). The earlier procedural → rigged
 pilot pairs ([`fauna-llama-before-after.webp`](../media/fauna-llama-before-after.webp),
 [`fauna-llama-rts-before-after.webp`](../media/fauna-llama-rts-before-after.webp),
 [`fauna-rig-perf-before-after.webp`](../media/fauna-rig-perf-before-after.webp)) used the retired CC0 alpaca

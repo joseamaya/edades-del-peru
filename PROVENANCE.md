@@ -1653,7 +1653,7 @@ slot is absent (offline / without assets).
   - Fit: asset `scale` 0.4 normalises it to the game's ~1.5 m vicuña; the proportions are a stylised
     abstraction, not a breed measurement. The planner still decides biome/altitude/seed.
   - Runtime uses: the ambient vicuña herds (`wildlifeModelChoice`); the procedural template remains the
-    fallback, and the hunt herd stays procedural.
+    fallback, and the hunt herd now uses the project vicuña and deer.
   - **Capture**: `yarn capture:fauna --scene=andes-vicuna` writes `review/fauna-andes-vicuna.png`; the
     committed evidence is `docs/media/vicuna-herd.webp`.
 - **Project condor**: `src/assets/models/condor.glb`, authored by `scripts/blender/build_condor.py`.
@@ -1668,7 +1668,7 @@ slot is absent (offline / without assets).
     planner still decides biome/altitude/seed.
   - Runtime uses: the ambient highland flocks (`wildlifeModelChoice('condor')`). The rig circles at the
     template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
-    pass. The hunt herd and the deer stay procedural.
+    pass. The hunt herd uses the project vicuña and deer (see below).
   - **Capture**: `yarn capture:fauna --scene=andes-condor` writes `review/fauna-andes-condor.png`; the
     committed evidence is `docs/media/condor-soar.webp`.
 - **Project pelican**: `src/assets/models/pelican.glb`, authored by `scripts/blender/build_pelican.py`.
@@ -1680,10 +1680,12 @@ slot is absent (offline / without assets).
     `scripts/blender/build_pelican.py` and the authoring scene is `art-src/blender/scenes/pelican.blend` (Git LFS).
   - Fit: asset `scale` 0.82 gives a ~2.45 m wingspan (Peruvian pelicans reach ~2.5 m); the model is an
     abstraction of a species the corpus does **not** document by site (`docs/historia/fauna.md` marks it
-    inferred), not a breed reconstruction. The planner still decides biome/altitude/seed.
+    inferred), not a breed reconstruction; `art-src/blender/exports/pelican/pelican_manifest.json` records
+    `confidence: "inferred"`. The planner still decides biome/altitude/seed.
   - Runtime uses: the ambient coastal flocks (`wildlifeModelChoice('pelican')`). The rig circles at the
     template's `flyHeight`, holds `Soar` as `idle` and plays `Flap` periodically; flying rigs skip the shadow
-    pass. The hunt herd stays procedural, and the ambient Caral deer keeps its `caral_deer.glb` kit.
+    pass. The hunt herd uses the project vicuña and deer, and the ambient Caral deer keeps its
+    `caral_deer.glb` kit.
   - **Capture**: `yarn capture:fauna --scene=coast-pelican` writes `review/fauna-coast-pelican.png`; the
     committed evidence is `docs/media/pelican-coast.webp`.
 - **Project deer**: `src/assets/models/deer.glb`, authored by `scripts/blender/build_deer.py`.
@@ -1693,14 +1695,17 @@ slot is absent (offline / without assets).
     `Idle`, `Walk` and `Eating` clips.
   - Licence: project-owned procedural geometry (no third-party asset). The source is
     `scripts/blender/build_deer.py` and the authoring scene is `art-src/blender/scenes/deer.blend` (Git LFS).
-  - Species: the white-tailed deer documented for the Supe riparian forest
+  - Species: the deer (venado) documented for the Supe riparian forest
     ([`docs/historia/campanas/caral.md`](./docs/historia/campanas/caral.md)); using it as the generic hunt
     animal of the coast and jungle is the **inferred game abstraction** recorded in
-    [`docs/historia/fauna.md`](./docs/historia/fauna.md). Asset `scale` 0.95 keeps a ~1.0 m shoulder.
+    [`docs/historia/fauna.md`](./docs/historia/fauna.md) and in
+    `art-src/blender/exports/deer/deer_manifest.json` (`confidence: "inferred"`). Asset `scale` 0.95 keeps a
+    ~1.0 m shoulder.
   - Runtime uses: the coast/jungle **hunt herds** (`huntModelChoice`); the ambient Caral deer keeps its
     documented `caral_deer.glb` kit. The procedural template remains the fallback.
   - **Capture**: `yarn capture:fauna --scene=coast-hunt-rig` writes `review/fauna-coast-hunt-rig.png`; the
-    committed evidence is `docs/media/hunt-herd-deer.webp`.
+    committed evidence is `docs/media/hunt-herd-deer.webp`. The highland vicuña hunt herd uses the existing
+    vicuña asset (`yarn capture:fauna --scene=andes-hunt-rig`, `docs/media/hunt-herd-vicuna.webp`).
 - **Retired stand-in**: `src/assets/models/quaternius_alpaca.glb` (Quaternius _Alpaca_, CC0 1.0) was the llama
   pilot until the project llama replaced it on 2026-11-27. The file is kept as the reference source and is no
   longer imported, so it does not ship in `dist/`. The kept file is the meshopt derivative
@@ -1711,7 +1716,7 @@ slot is absent (offline / without assets).
     `de56fcb168469a65275a5bc10f449015b23ec849c4cda0827c6fc7278ed235b9`, 1,053,804 bytes, 1,998 triangles,
     46 bones).
 
-## Fauna (procedural hunt herds)
+## Fauna (hunt herds)
 
 - **Hunt herds**: `HuntHerd` (`src/rendering/HuntHerd.ts`) is presentation-only; the resource amount, carcass
   states and save data are unchanged. The herd species follows the map type via `huntSpeciesFor`
@@ -1720,8 +1725,8 @@ slot is absent (offline / without assets).
   [`docs/historia/campanas/caral.md`](./docs/historia/campanas/caral.md). Reusing that model on other coasts
   and in the jungle is an **inferred generic game abstraction**, not a species claim; per-species certainty
   is recorded in [`docs/historia/fauna.md`](./docs/historia/fauna.md). The Caral ambient deer uses the
-  Blender kit `caral_deer.glb`; the hunt deer uses the procedural `faunaModels.ts` template. No new asset or
-  SHA is introduced.
+  Blender kit `caral_deer.glb`; the hunt herd uses the project vicuña and deer above, with the procedural
+  `faunaModels.ts` template as the instanced fallback and for the carcasses.
 
 ### Codex fauna evidence
 

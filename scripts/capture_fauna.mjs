@@ -4,7 +4,7 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome, the ambient fauna close-ups and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,jungle-hunt,andes-vicuna,andes-condor,coast-pelican,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,andes-hunt-rig,jungle-hunt,andes-vicuna,andes-condor,coast-pelican,caravan] [--gpu]
  *
  * Each scene opens the real mission (or a free map), focuses the hunt node / ambient animal / caravan,
  * hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
@@ -13,6 +13,7 @@ const SCENES = {
   'coast-hunt': { mission: 'm_lima', seed: 1535 },
   'coast-hunt-rig': { mission: 'm_lima', seed: 1535, huntRig: true },
   'andes-hunt': { mission: 'm7_tupac_amaru', seed: 1780 },
+  'andes-hunt-rig': { mission: 'm_junta_cusco', seed: 1, huntRig: true },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },
   'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780 },
   'andes-condor': { mission: 'm4_wari', seed: 600, bird: 'condor' },
