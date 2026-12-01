@@ -1,9 +1,12 @@
 import { CivId, Era, UnitKind } from '../../core/types';
 import {
+  EARLY_SPANISH_COAT,
+  EARLY_SPANISH_TROUSERS,
   POST_COLONIAL_CULTURES,
   POST_COLONIAL_SPECS,
   postColonialCultureForCiv,
   type PostColonialCulture,
+  type RealistaHat,
 } from './postColonialCharacters';
 import { REBELDE_PALETTE } from './rebeldeCharacters';
 
@@ -15,6 +18,8 @@ export const SIEGE_VARIANTS = [
   'siege_cannon_republica',
   'siege_cannon_chile',
   'siege_cannon_rebelde',
+  // The 1535–1572 falconete crew of the hueste: the same coleto as the morion infantry, not the Bourbon blue.
+  'siege_cannon_hueste',
   'siege_mortar_realistas',
   'siege_mortar_patriotas',
   'siege_mortar_republica',
@@ -34,10 +39,18 @@ export interface SiegeSpec {
   tankTrack: number;
 }
 
-const SIEGE_SPECS: Record<PostColonialCulture | 'rebelde', SiegeSpec> = {
+const SIEGE_SPECS: Record<PostColonialCulture | 'rebelde' | 'hueste', SiegeSpec> = {
   ...(Object.fromEntries(
     POST_COLONIAL_CULTURES.map((culture) => [culture, siegeSpec(culture, 0x5a3a1e, 0x3f4a2a, 0x151515)]),
   ) as Record<PostColonialCulture, SiegeSpec>),
+  hueste: {
+    coat: EARLY_SPANISH_COAT,
+    trim: POST_COLONIAL_SPECS.realistas.trim,
+    trousers: EARLY_SPANISH_TROUSERS,
+    wood: 0x5a3a1e,
+    tankHull: 0x3f4a2a,
+    tankTrack: 0x151515,
+  },
   rebelde: {
     coat: REBELDE_PALETTE.coat,
     trim: REBELDE_PALETTE.trim,
@@ -57,7 +70,13 @@ export function isSiegeVariant(variant: string): variant is SiegeRigVariant {
   return (SIEGE_VARIANTS as readonly string[]).includes(variant);
 }
 
-export function siegeVariantFor(kind: UnitKind, era: Era, civ: CivId): SiegeRigVariant | null {
+/** `realistaHat` is the realistas' period (`realistaHatFor`): a morion crew is the early hueste. */
+export function siegeVariantFor(
+  kind: UnitKind,
+  era: Era,
+  civ: CivId,
+  realistaHat: RealistaHat | null = null,
+): SiegeRigVariant | null {
   if (kind === UnitKind.TANK || (kind === UnitKind.CAVALRY && era === Era.CONTEMPORARY)) {
     if (era !== Era.CONTEMPORARY || civ !== CivId.REPUBLIC) return null;
     return 'siege_tank_republica';
@@ -68,6 +87,8 @@ export function siegeVariantFor(kind: UnitKind, era: Era, civ: CivId): SiegeRigV
   if (civ === CivId.INCA) return `siege_${weapon}_rebelde` as SiegeRigVariant;
   const culture = postColonialCultureForCiv(civ);
   if (!culture) return null;
+  // Only the light piece existed in 1532–1572; a mortar keeps the realista crew.
+  if (culture === 'realistas' && realistaHat === 'morion' && weapon === 'cannon') return 'siege_cannon_hueste';
   return `siege_${weapon}_${culture}` as SiegeRigVariant;
 }
 
@@ -76,6 +97,6 @@ export function siegeWeaponForVariant(variant: SiegeRigVariant): SiegeWeapon {
 }
 
 export function siegeSpecForVariant(variant: SiegeRigVariant): SiegeSpec {
-  const culture = variant.split('_')[2] as PostColonialCulture | 'rebelde';
+  const culture = variant.split('_')[2] as PostColonialCulture | 'rebelde' | 'hueste';
   return SIEGE_SPECS[culture];
 }

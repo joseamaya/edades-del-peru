@@ -6,6 +6,14 @@ export const POST_COLONIAL_ROLES = ['soldier', 'ranged', 'missionary', 'worker',
 
 export type PostColonialCulture = (typeof POST_COLONIAL_CULTURES)[number];
 export type PostColonialRole = (typeof POST_COLONIAL_ROLES)[number];
+/**
+ * The 1532–1572 coleto: dark leather. The earlier buff (0xb39a72) and a mid brown (0x6e5236) both read as the
+ * skin, so the jerkin looked like a bare torso; this brown stays clear of it (tests/uniform-palette.test.ts).
+ */
+export const EARLY_SPANISH_COAT = 0x4a3a2c;
+/** The 1532–1572 breeches, worn under the coleto. */
+export const EARLY_SPANISH_TROUSERS = 0x5a4632;
+
 /** The 1535–1572 Spanish keep the morion; 1780–1826 realistas wear the bicorn. */
 export type RealistaHat = 'morion' | 'bicorn';
 export type PostColonialRigVariant =

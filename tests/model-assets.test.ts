@@ -1,3 +1,4 @@
+import { EARLY_SPANISH_COAT } from '../src/model/defs/postColonialCharacters';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -724,9 +725,20 @@ describe('rigged model assets', () => {
   });
 
   it('maps and dresses the siege and tank rigs', async () => {
+    // A dateless Viceroyalty match keeps the morion, so its gun crew is the early hueste; the 1780 crew is Bourbon.
     expect(unitModelAsset(UnitKind.ARTILLERY, Era.VICEROYALTY, CivId.REALISTAS)).toEqual({
       asset: 'siege_rig',
-      variant: 'siege_cannon_realistas',
+      variant: 'siege_cannon_hueste',
+    });
+    expect(
+      unitModelAsset(UnitKind.ARTILLERY, Era.VICEROYALTY, CivId.HUESTE_INDIANA, 0, undefined, undefined, 'm_lima'),
+    ).toEqual({ asset: 'siege_rig', variant: 'siege_cannon_hueste' });
+    expect(
+      unitModelAsset(UnitKind.ARTILLERY, Era.VICEROYALTY, CivId.REALISTAS, 0, undefined, undefined, 'm7_tupac_amaru'),
+    ).toEqual({ asset: 'siege_rig', variant: 'siege_cannon_realistas' });
+    expect(unitModelAsset(UnitKind.MORTAR, Era.VICEROYALTY, CivId.REALISTAS)).toEqual({
+      asset: 'siege_rig',
+      variant: 'siege_mortar_realistas',
     });
     expect(unitModelAsset(UnitKind.MORTAR, Era.REPUBLIC, CivId.PATRIOTAS)).toEqual({
       asset: 'siege_rig',
@@ -799,6 +811,11 @@ describe('rigged model assets', () => {
       siegeSpecForVariant('siege_cannon_rebelde').coat,
     );
     rebelRig.dispose();
+
+    const huesteRig = acquireRig('siege_rig', 'siege_cannon_hueste')!;
+    const huesteCoat = huesteRig.root.getObjectByName('GEO-Crew-Crew-Coat') as THREE.Mesh;
+    expect((huesteCoat.material as THREE.MeshStandardMaterial).color.getHex()).toBe(EARLY_SPANISH_COAT);
+    huesteRig.dispose();
     rig.dispose();
   });
 
