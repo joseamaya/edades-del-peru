@@ -11,7 +11,6 @@ import { SHOTS } from '../scripts/trailer_stages.mjs';
  */
 
 const ANCHORS = new Set(['site', 'kit', 'opening', 'base', 'hero']);
-const ACTS = new Set(['CULTURAS PREINCAS', 'EL TAHUANTINSUYO', 'EL VIRREINATO', 'LA INDEPENDENCIA', 'LA REPÚBLICA']);
 
 type Shot = {
   name?: string;

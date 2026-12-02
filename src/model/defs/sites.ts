@@ -110,6 +110,7 @@ import { TAMBOTOCO_SHRINE } from './tambotocoLayout';
 import { TAMBOTOCO_PHASE_PLAN, tambotocoBlockers } from './tambotocoCity';
 import { CUSCO_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from './colonialLayout';
 import { colonialCityBlockers } from './colonialCity';
+import { citySkirtBlockers } from './cityFabric';
 import {
   aricaCityBlockers,
   ARICA_BATTERY_ANCHOR,
@@ -455,7 +456,7 @@ const TARAPACA_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
 ];
 
 /** The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. */
-const COLONIAL_SITE_POINT = colonialPoint({ x: 134.8, z: 73 });
+export const COLONIAL_SITE_POINT = colonialPoint({ x: 134.8, z: 73 });
 
 export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   caral_site: {
@@ -815,7 +816,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
     ],
     // The kit composition around this anchor; the plaza stays open.
-    blockers: colonialCityBlockers(COLONIAL_SITE_POINT),
+    blockers: [...colonialCityBlockers(COLONIAL_SITE_POINT), ...citySkirtBlockers('colonial_site')],
     simulationCollision: true,
     blockerPadding: colonialLength(0.5),
     buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.1, rz: 0.11 }],
@@ -976,7 +977,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     heritageProxies: [],
     // The village is the battlefield: its plaza and the east street stay walkable so both lines can
     // close and fight; the houses, chapel, corral, parapet and outcrops block from the same layout.
-    blockers: tarapacaCityBlockers(),
+    blockers: [...tarapacaCityBlockers(), ...citySkirtBlockers('tarapaca_site')],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [...TARAPACA_BUILD_KEEPOUT],
@@ -1038,7 +1039,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
     ],
     // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
-    blockers: CUSCO_CITY_BLOCKERS,
+    blockers: [...CUSCO_CITY_BLOCKERS, ...citySkirtBlockers('cusco_inca_site')],
     simulationCollision: true,
     blockerPadding: 0.4,
     buildKeepout: [{ x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 }],
@@ -1092,6 +1093,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: [
       ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+      ...citySkirtBlockers('cusco_junta_site'),
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
@@ -1133,7 +1135,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     pathCellSize: 1,
     phases: { phases: ['traza', 'ciudad'], initial: 'traza' },
     heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
-    blockers: [...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'), ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad')],
+    blockers: [
+      ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'),
+      ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
+      ...citySkirtBlockers('lima_site'),
+    ],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
@@ -1175,7 +1181,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // The mission's act card still names the village phase; the Republican kit is a single phase.
     phases: { phases: ['ciudad'], initial: 'ciudad' },
     heritageProxies: [],
-    blockers: mirafloresCityBlockers(),
+    blockers: [...mirafloresCityBlockers(), ...citySkirtBlockers('miraflores_site')],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],

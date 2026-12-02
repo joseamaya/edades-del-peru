@@ -64,6 +64,14 @@ game integration               StaticModel / modelAssets / UI
 > A targeted build (`--only=<piece>`) writes the exports and game copies but **does not** rewrite the
 > kit `.blend`; run the script without `--only` to refresh the source scene.
 
+## City fabric
+
+`scripts/city_skirts.ts` is a build-time generator, not a Blender build: `yarn skirts` lays the urban
+fabric around the authored plaza and writes `src/model/defs/citySkirts.ts`, which is committed and
+imported by `sites.ts` (blockers, headless included) and `WorldViewDecor` (drawing). Regenerate it after
+changing a site's composition, its blockers or any mission that uses it; `tests/city-skirts.test.ts`
+compares the committed data with the plan and fails when they differ.
+
 ## Path B · Character or unit (rigged GLB)
 
 1. Decide the character and its certainty in [`characters.md`](./characters.md). A named character needs a

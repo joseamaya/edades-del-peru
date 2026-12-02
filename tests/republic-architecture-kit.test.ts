@@ -13,6 +13,7 @@ import {
   mirafloresCityBlockers,
   tarapacaCityBlockers,
 } from '../src/model/defs/republicCity';
+import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
 import { setAutoStart } from '../src/core/Game';
@@ -208,8 +209,14 @@ describe('republican layouts', () => {
   it('is the collision each site uses', () => {
     expect(AUTHORED_SITES.arica_site.blockers).toEqual(aricaCityBlockers());
     expect(AUTHORED_SITES.real_felipe_site.blockers).toEqual(realFelipeCityBlockers());
-    expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual(tarapacaCityBlockers());
-    expect(AUTHORED_SITES.miraflores_site.blockers).toEqual(mirafloresCityBlockers());
+    expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual([
+      ...tarapacaCityBlockers(),
+      ...citySkirtBlockers('tarapaca_site'),
+    ]);
+    expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
+      ...mirafloresCityBlockers(),
+      ...citySkirtBlockers('miraflores_site'),
+    ]);
     for (const id of ['arica_site', 'real_felipe_site', 'tarapaca_site', 'miraflores_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);
       expect(AUTHORED_SITES[id].style, id).toBe('republic');

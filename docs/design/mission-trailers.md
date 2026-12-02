@@ -118,7 +118,7 @@ The rendered contact sheets live with the docs, one frame per mission:
 [`../media/mission-trailers/posters-9x16.webp`](../media/mission-trailers/posters-9x16.webp). The
 before/after of the denser cities is
 [`../media/mission-trailers/cities-before-after.webp`](../media/mission-trailers/cities-before-after.webp), and
-the seven re-framed openings are in
+the eight re-framed openings are in
 [`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp).
 
 ## Known first-pass limits

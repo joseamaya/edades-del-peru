@@ -140,6 +140,19 @@ keeps its cave and huaca hero GLBs and builds the
 continuous ground — paving, canchas, terraces, fields, paths — in code, because the player builds on it and
 it must follow the relief vertex by vertex.
 
+**Urban fabric beyond the plaza.** A city does not stop at its square. `scripts/city_skirts.ts` lays the
+streets that grow past the authored composition and writes `src/model/defs/citySkirts.ts`: manzanas of two
+facing rows (`casona_row`, `wasi_row`, `adobe_row`) one lane apart, starting one street beyond the built
+edge and stepping back block by block, so the blocks line continuous streets instead of scattering as
+detached huts. Each block is rejected if it overlaps the plaza ring, the site's own buildings, a mission
+base, enemy base, objective, road, reserved plot, the map edge or another block — the union of every
+mission that uses the site, because the blockers live on the site. The site's own keepout is the city and
+is skipped; the mission keepouts that are not the city are honoured. Placements carry the site's phase
+(`since`), so Lima 1535 opens on two founding blocks (twelve casonas) and the dense grid arrives with the
+`ciudad` phase; drawing (`ArchitectureCity`) and collision (`layoutBlockers`) read the same list, and `Game.isReserved`
+keeps scatter, resources and trees out of the houses and their yards. `yarn skirts` regenerates the file and
+`tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
+
 The Tambotoco site uses a **domestic Killke/ayllu language**, not imperial Inca (see
 [`../historia/arquitectura.md`](../historia/arquitectura.md) §1):
 

@@ -11,6 +11,7 @@ import { CUSCO_INCA_COMPOSITION_SCALE } from '../src/model/defs/cuscoIncaSite';
 import { INDEPENDENCE_COMPOSITION_SCALE } from '../src/model/defs/independenceSite';
 import { COLONIAL_KIT_FOOTPRINTS, colonialLayoutAt } from '../src/model/defs/colonialCity';
 import { LIMA_COLONIAL } from '../src/model/defs/colonialLayout';
+import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 
 describe('authored campaign sites', () => {
   it('resolves every site referenced by a mission layout', () => {
@@ -160,8 +161,10 @@ describe('authored campaign sites', () => {
     // The kit's plaza frontage and its two residential manzanas rise in Act II; the procedural houses
     // behind the cathedral are always there.
     const solid = colonialLayoutAt(LIMA_SITE_ORIGIN, 'ciudad').filter((p) => COLONIAL_KIT_FOOTPRINTS[p.asset]);
-    expect(site.blockers.filter((b) => b.since === 'ciudad').length).toBe(solid.length + LIMA_COLONIAL.houses.length);
-    expect(site.blockers.length).toBe(solid.length + LIMA_COLONIAL.houses.length);
+    const skirt = citySkirtBlockers('lima_site');
+    const phased = solid.length + LIMA_COLONIAL.houses.length + skirt.filter((b) => b.since === 'ciudad').length;
+    expect(site.blockers.filter((b) => b.since === 'ciudad').length).toBe(phased);
+    expect(site.blockers.length).toBe(phased + skirt.filter((b) => !b.since).length);
     const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
     expect(mission.layout?.site?.id).toBe('lima_site');
   });

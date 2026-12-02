@@ -68,6 +68,9 @@ export const SETTINGS_VERSION = 3;
 /** Open ground kept clear around every opening base before random scatter. */
 export const OPENING_BASE_CLEARANCE = 14;
 
+/** Metres of yard kept free around a city-fabric house, so scatter never grows through a wall. */
+export const SKIRT_YARD = 6;
+
 export const DEFAULT_SETTINGS: GameSettings = {
   mapSize: 192,
   mapType: 'coast',

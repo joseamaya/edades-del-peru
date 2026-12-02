@@ -90,7 +90,6 @@ function titleCard(vertical) {
 }
 
 function gradeAndTitles(list) {
-  const titleEnd = Math.min(plan.shots[0].seconds - 0.1, 3.6);
   const noHud = segments
     .filter((seg) => seg.hud)
     .map((seg) => `between(t,${seg.t},${seg.t + seg.seconds})`)

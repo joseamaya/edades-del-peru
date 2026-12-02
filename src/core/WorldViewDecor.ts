@@ -34,6 +34,7 @@ import { CHAVIN_CITY_LAYOUT, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity'
 import { CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN } from '../model/defs/cuscoCity';
 import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
+import { citySkirtPlacements, hasCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import { MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
 import { WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
@@ -318,6 +319,8 @@ export class WorldViewDecor {
         if (siteModel) siteModel.visible = false;
       });
     };
+    /** The site's urban fabric: authored per site, so a site without one keeps its plaza composition. */
+    const skirtFor = (id: string) => (hasCitySkirt(id) ? citySkirtPlacements(id) : []);
     /** Load a kit city for this site and hand it to the game; one path for every converted site. */
     const spawnKitCity = (
       name: string,
@@ -344,7 +347,7 @@ export class WorldViewDecor {
       spawnKitCity(
         'colonial_city',
         'colonial',
-        colonialLayoutAt(def.anchor, since, { omit: site.kitOmit }),
+        [...colonialLayoutAt(def.anchor, since, { omit: site.kitOmit }), ...skirtFor(def.id)],
         def.phases ?? COLONIAL_PHASE_PLAN,
         (city) => {
           this.game.colonialCity = city;
@@ -373,7 +376,8 @@ export class WorldViewDecor {
       // placement/blocker source; the site's own composition is chosen by id.
       const layout = REPUBLIC_LAYOUTS[def.id as keyof typeof REPUBLIC_LAYOUTS];
       if (layout) {
-        spawnKitCity('republic_city', 'republic', layout, REPUBLIC_PHASE_PLAN, (city) => {
+        const places = [...layout, ...skirtFor(def.id)];
+        spawnKitCity('republic_city', 'republic', places, REPUBLIC_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
         });
       }
@@ -487,7 +491,8 @@ export class WorldViewDecor {
     }
     if (def.id === 'cusco_inca_site') {
       // The Blender kit draws the plaza, its buildings and Sacsayhuamán; the bare source GLB stays hidden.
-      spawnKitCity('cusco_city', 'cusco', CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN, (city) => {
+      const places = [...CUSCO_CITY_LAYOUT, ...skirtFor(def.id)];
+      spawnKitCity('cusco_city', 'cusco', places, CUSCO_PHASE_PLAN, (city) => {
         this.game.cuscoCity = city;
       });
     }

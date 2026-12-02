@@ -88,7 +88,14 @@ import { createFowUniforms, applyFowToObject } from '../rendering/FowMaterial';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
 import { BuildContext, disposeModel, clearModelCaches } from '../model/ProceduralModel';
 import { clearTextureCache } from '../rendering/Textures';
-import { CAMERA_SPEED_SCALE, DEFAULT_SETTINGS, GameSettings, OPENING_BASE_CLEARANCE, STARTING_BANKS } from './Config';
+import {
+  CAMERA_SPEED_SCALE,
+  DEFAULT_SETTINGS,
+  GameSettings,
+  OPENING_BASE_CLEARANCE,
+  SKIRT_YARD,
+  STARTING_BANKS,
+} from './Config';
 import { QualityGovernor } from './QualityGovernor';
 import {
   applyMapOverrides,
@@ -107,6 +114,7 @@ import { SettlementDressing } from '../rendering/SettlementDressing';
 import { VALLEY_FIELD_MARGIN, type CaralValleyPlan } from '../model/defs/caralValley';
 import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
+import { insideCitySkirt } from '../model/defs/cityFabric';
 import { detectSoftwareRenderer } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
@@ -941,6 +949,8 @@ export class Game {
         if (Math.abs(x - r.x * size) <= r.rx * size && Math.abs(z - r.z * size) <= r.rz * size) return true;
       }
     }
+    // The urban fabric sits outside the site's keepout; scatter keeps a yard off its houses.
+    if (site && insideCitySkirt(site.id, x, z, SKIRT_YARD)) return true;
     if (this.canalSite) {
       const length = this.missionLayout?.canal?.length ?? 24;
       if (Math.hypot(x - this.canalSite.x, z - this.canalSite.z) < length / 2 + 6) return true;
