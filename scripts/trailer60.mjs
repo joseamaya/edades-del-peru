@@ -28,7 +28,8 @@ const preview = Number(cliArg('preview', '0'));
  * Shot staging. Coordinates are world metres on the 256 m map; camera `y` is height above the terrain under
  * that point. `eye`/`look` are [start, end] and ease between them; `v` overrides them for tall frames.
  * `rows`: unit blocks (`order` move | attack_move | hold) whose members keep their slot on the way.
- * `hero`: a named unit placed at `at` and sent to `to`. `fires`: [x, z, height] burning points.
+ * `hero`: a named unit placed at `at` and sent to `to`. `fires`: [x, z, height] burning points; `missionFires`
+ * lights the mission's own `MissionDef.fires`.
  * `phases`: [k, phase] site phases switched during the shot (k = 0..1 of the shot).
  * `rts`: the game's own camera (gameplay shots), from `at` to `to` at `height`.
  */
@@ -81,6 +82,45 @@ const SHOTS = {
       [163, 3, 101],
     ],
     fov: 42,
+  },
+  tambotoco: {
+    mission: 'm_tambotoco',
+    time: 0.42,
+    warmup: 0.6,
+    // The Ayar leave the cave (40, 55): Manco Cápac leads his people down the stony path toward the lens,
+    // the rock ridge and its dark mouth behind them.
+    hero: { tag: 'manco_capac', at: [45, 66], to: [52, 79], order: 'move' },
+    rows: [
+      { kind: 'soldier', owner: 0, count: 6, at: [43, 63], to: [50, 76], order: 'move' },
+      { kind: 'worker', owner: 0, count: 8, at: [41, 61], to: [48, 73], order: 'move' },
+    ],
+    eye: [
+      [58, 2.6, 88],
+      [57, 3, 85],
+    ],
+    look: [
+      [42, 3, 58],
+      [43, 3, 60],
+    ],
+    fov: 40,
+  },
+  vilcabamba: {
+    mission: 'm_vilcabamba',
+    time: 0.27,
+    warmup: 2.6,
+    // Act II of the mission: the court has left and the refuge's longhouses burn as Arbieto's column comes
+    // down the Cusco road.
+    missionFires: true,
+    rows: [{ kind: 'soldier', owner: 1, count: 12, at: [196, 74], to: [186, 88], order: 'move' }],
+    eye: [
+      [166, 5, 113],
+      [170, 6, 109],
+    ],
+    look: [
+      [184, 3, 94],
+      [186, 3, 91],
+    ],
+    fov: 44,
   },
   yahuar: {
     mission: 'm5_yahuar_pampa',
@@ -370,7 +410,15 @@ async function prepare(page, shot) {
       window.__clock = 0;
       window.__t = 0;
       Object.defineProperty(performance, 'now', { configurable: true, value: () => window.__clock * 1000 });
-      const fires = shot.fires ?? [];
+      const fires = [...(shot.fires ?? [])];
+      // `missionFires`: the mission's own fires (`MissionDef.fires`), burning where the game places them.
+      if (shot.missionFires) {
+        for (const f of g.mission.def.fires ?? []) {
+          const p = g.mission.resolvePoint(f.pos);
+          // Three tongues along the roof: one point per house reads as a lamp, not a fire.
+          for (const dx of [-1.6, 0, 1.6]) fires.push([p.x + dx, p.z, f.height ?? 0]);
+        }
+      }
       let emit = 0;
       window.__step = (n) => {
         for (let i = 0; i < n; i++) {
