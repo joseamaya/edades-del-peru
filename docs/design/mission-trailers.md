@@ -1,0 +1,126 @@
+# Per-mission trailers
+
+**Status:** Living.
+
+One ~20 s cinematic trailer per campaign mission, captured offline from the real game and cut with the
+visual language of the 60 s saga trailer (`scripts/trailer60.json`): a title card over the opening shot, one
+gameplay beat with the HUD, and the standard end card over the closing shot.
+
+The result is an in-engine recreation of the game, never a historical film: the same rule as every other
+capture in this repo. Mission titles, places and heroes come from the mission definitions; nothing is
+invented for the trailer.
+
+## Commands
+
+```bash
+# One mission: capture, cue and cut, 16:9 or 9:16 (output under review/mission-trailers-<format>/).
+yarn trailer:mission --mission=m1_caral --format=16x9 --gpu
+yarn trailer:mission --mission=m1_caral --format=9x16 --gpu
+
+# Every mission in the plan.
+yarn trailer:missions --format=16x9 --gpu
+
+# The three steps separately.
+yarn trailer:capture --mission=m1_caral --gpu
+yarn trailer:music --mission=m1_caral --out=review/mission-trailers-16x9/m1_caral-music.wav
+yarn trailer:cut --mission=m1_caral --format=16x9
+
+# Staging check: three frames per shot instead of the full sequence.
+node scripts/mission_trailer.mjs --mission=m1_caral --preview=3 --gpu
+```
+
+`--preview=N` films only N frames per shot, `--only=apertura,cierre` filters shots (forwarded to the
+capture) and `--mission=a,b` filters missions; `yarn trailer:mission` requires at least one `--mission`,
+while `yarn trailer:missions` runs all 20. Output defaults to `review/mission-trailers-<format>/` (the
+`--dir`/`--out` flags override it), which is gitignored; publishing is a manual step and the MP4s are never
+part of `dist/`. Next to each MP4, `<mission>-cover.jpg` is a frame under its title card, ready for a video
+thumbnail.
+
+## Pieces
+
+| File | Role |
+| --- | --- |
+| `scripts/mission-trailers.json` | The plan: 20 missions, each with its metadata and 3-4 shots |
+| `scripts/mission_trailer.mjs` | Offline capture: a browser context per shot, frames as `<shot>/00000.jpg` |
+| `scripts/mission_trailer_music.py` | A synthesised cue timed from the plan (`trailer_music_lib.py`) |
+| `scripts/mission_trailer_edit.mjs` | Cut, grade, title card, end card, mux (`trailer_edit_lib.mjs`) |
+| `scripts/mission_trailers_all.mjs` | Capture → music → cut for every mission in one command |
+| `scripts/mission_trailers_plan.mjs` | Shared plan load, format target and cut timeline |
+| `scripts/trailer_stages.mjs` | Staging blocks shared with the 60 s trailer, reusable by `preset` |
+| `scripts/trailer_capture_lib.mjs` | `stageShot` / `filmShot`: the virtual clock, staging and camera |
+
+`scripts/trailer_*` files not listed here are local experiments, ignored by git. The shared modules above
+are tracked on purpose: the 60 s trailer and the per-mission trailers must not drift apart.
+
+## The plan
+
+```jsonc
+{
+  "fps": 30,
+  "end": { "seconds": 5, "title": "EDADES DEL PERÚ", "…": "…" },
+  "missions": {
+    "m1_caral": {
+      "number": 1,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Ciudad Sagrada",
+      "place": "Caral · c. 3000–1800 a.C.",
+      "hero": "",
+      "shots": [
+        { "name": "apertura", "seconds": 5.5, "anchor": "site", "camera": { "…": "…" } },
+        { "name": "juego", "preset": "caral", "seconds": 6 }
+      ]
+    }
+  }
+}
+```
+
+A shot is either a staged block reused by `preset` (see `trailer_stages.mjs`) with per-mission overrides, or
+a block authored in the plan. Every field of the 60 s staging is available: `time`, `rows`, `hero`,
+`follow`, `build`, `phases`, `fires`, `missionFires`, `eye`/`look`, `rts`, `hud`, `clearLens`, `warmup`.
+
+### Anchors
+
+Coordinates rot when a site moves, so the plan prefers live anchors:
+
+- `anchor`: `site`, `opening`, `base` or `hero` on the shot itself, with
+  `camera.from/to = { dist, height, azimuth, dx, dz }` orbits around that point (and optional `lookDx`,
+  `lookDz`, `lookHeight`). `site` resolves to `siteCenter`, then the layout's site focus, then the player centre.
+- `rts.anchor`: the same anchors for the game's own camera; `dx/dz` and `toDx/toDz` offset it.
+- `rows[].anchor`: spawn a unit block relative to an anchor (`dx/dz`), heading `toDx/toDz`.
+
+Fixed `eye`/`look` pairs remain available for hand-tuned shots (the Caral valley, for example).
+
+## Recipe per trailer
+
+1. **Apertura** — the mission's site at its era's light, a slow orbit in.
+2. **Momento** (optional) — the mission's signature beat, reused from `trailer_stages.mjs` when it exists.
+3. **Juego** — the RTS camera with the HUD visible: the mission's own build or battle, driven with real orders.
+4. **Cierre** — a pull-out over the site with the end card on top.
+
+`grade: "night"` gives a shot the day-for-night grade in the cut (Cusco 1536, Vilcabamba).
+
+## Calibration
+
+A new or moved shot starts with `--preview=3` and a look at `review/mission-trailers-16x9/<mission>/<shot>/`:
+
+- `00000.jpg` is the first frame, `00001.jpg` the middle, `00002.jpg` the last.
+- If the site is out of frame, rotate `azimuth`; if it is too small, lower `dist`; if a wall blocks the lens,
+  raise `height` or move `azimuth` away from the buildings.
+- The film language follows `docs/plan/trailer-shot-list.md`: alternate presentation, battle, crowd and
+  gameplay; do not repeat the same framing in adjacent shots.
+
+## Evidence
+
+The rendered contact sheets live with the docs, one frame per mission:
+[`../media/mission-trailers/posters-16x9.webp`](../media/mission-trailers/posters-16x9.webp) and
+[`../media/mission-trailers/posters-9x16.webp`](../media/mission-trailers/posters-9x16.webp).
+
+## Known first-pass limits
+
+- Framing is calibrated per mission at contact-sheet scale; a hand pass per mission will still improve
+  individual shots. The tall format is the roughest: the game camera crops the sides, so a few gameplay
+  beats lose part of the action.
+- The mission `title` and `act` are asserted against `MISSIONS`/`CAMPAIGNS`; the `place` and `hero` lines are
+  curated locator copy (area and date), not the mission's `subtitle`.
+- `m2_chavin` uses the `old_temple` phase; the kit reads as flat plaster from the air, so its shots stay low
+  and close.

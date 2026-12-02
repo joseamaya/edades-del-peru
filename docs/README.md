@@ -107,6 +107,7 @@ and new records change.
 | [`design/geographic-similarity-matrix.md`](./design/geographic-similarity-matrix.md) | Pairwise similarity of the 20 missions and the reuse clusters behind it | Snapshot |
 | [`design/tambotoco-art-pilot.md`](./design/tambotoco-art-pilot.md) | Pilot audit, reference scene, asset inventory, size ledger, backlog and staged plan | Living |
 | [`design/visual-language.md`](./design/visual-language.md) | Silhouettes, materials, emblems, rigged models and set-pieces | Living |
+| [`design/mission-trailers.md`](./design/mission-trailers.md) | The per-mission trailers: plan, capture, music, cut and calibration | Living |
 | [`design/republic-sites.md`](./design/republic-sites.md) | The shared Republican kit: Arica, Real Felipe and Tarapacá pieces, compositions and collision | Living |
 | [`design/moche-chimu-sites.md`](./design/moche-chimu-sites.md) | The shared Moche kit: Huacas de Moche and Chan Chan pieces, compositions and collision | Living |
 | [`design/wari-chanca-sites.md`](./design/wari-chanca-sites.md) | The shared Wari kit: Wari complex and Chanca pucará pieces, compositions and collision | Living |
