@@ -212,6 +212,12 @@ export const es = {
   'hud.building.role': '{role}: {summary}',
   'hud.building.source': 'Fuente: {citation} · {confidence}',
 
+  'hud.menu.gallery.caral': 'Caral · c. 3000 a.C.',
+  'hud.menu.gallery.moche': 'Huacas de Moche · c. 500 d.C.',
+  'hud.menu.gallery.yahuar': 'Yahuar Pampa · 1438',
+  'hud.menu.gallery.tupac': 'Cusco · 1780',
+  'hud.menu.gallery.junin': 'Junín · 1824',
+  'hud.menu.gallery.brena': 'La Breña · 1882',
   'hud.menu.main.kicker': 'LA SENDA DEL SOL · 3000 A.C. — HOY',
   'hud.menu.main.titleTop': 'EDADES',
   'hud.menu.main.titleBottom': 'DEL PERÚ',
