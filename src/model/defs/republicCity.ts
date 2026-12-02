@@ -143,6 +143,41 @@ export const TARAPACA_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'corral_wall', ...at(TARAPACA_PACHICA_ANCHOR, 9, 5), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
 ];
 
+/**
+ * Miraflores (1881): the village the line of redoubts defended, not the Lima Plaza Mayor. A packed
+ * street with the chapel, adobe houses on both sides, a well and a corral; the east side stays open
+ * for the patriot camp's approach. A representative composition, not a survey.
+ */
+export const MIRAFLORES_CITY_ANCHOR = { x: 90, z: 150 } as const;
+
+const MIRAFLORES_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
+  // dx, dz, width, depth, yaw
+  [-8, -14, 8, 6, 0],
+  [2, -15, 7, 5, 0.06],
+  [12, -13, 6, 5, -0.08],
+  [-16, 4, 7, 5, 1.55],
+  [-15, 14, 8, 6, 0.05],
+  [-2, 16, 7, 5, 0],
+  [14, 8, 6, 5, -0.6],
+  [-26, -6, 6, 5, 1.5],
+];
+
+export const MIRAFLORES_CITY_LAYOUT: readonly ArchPlacement[] = [
+  // The packed street is walkable; the buildings are what block.
+  { asset: 'apron', ...MIRAFLORES_CITY_ANCHOR, rotY: 0, scale: [0.8, 1, 0.6], lift: 0.02 },
+  { asset: 'chapel', ...at(MIRAFLORES_CITY_ANCHOR, -18, -6), rotY: 0, scale: ONE },
+  ...MIRAFLORES_HOUSES.map(([dx, dz, width, depth, rotY]): ArchPlacement => ({
+    asset: 'adobe_house',
+    ...at(MIRAFLORES_CITY_ANCHOR, dx, dz),
+    rotY,
+    scale: [width / 8, 1, depth / 6],
+  })),
+  { asset: 'well', ...at(MIRAFLORES_CITY_ANCHOR, -4, 2), rotY: 0, scale: ONE },
+  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 2, 24), rotY: 0, scale: ONE },
+  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, -3, 21), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
+  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 7, 21), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
+];
+
 /** Every solid piece blocks; the apron, the pier and the plaza floor stay walkable. */
 export function aricaCityBlockers() {
   return layoutBlockers(ARICA_CITY_LAYOUT, REPUBLIC_KIT_FOOTPRINTS);
@@ -156,9 +191,14 @@ export function tarapacaCityBlockers() {
   return layoutBlockers(TARAPACA_CITY_LAYOUT, REPUBLIC_KIT_FOOTPRINTS);
 }
 
-/** The composition each Republican site draws; all three share the kit and its materials. */
+export function mirafloresCityBlockers() {
+  return layoutBlockers(MIRAFLORES_CITY_LAYOUT, REPUBLIC_KIT_FOOTPRINTS);
+}
+
+/** The composition each Republican site draws; all four share the kit and its materials. */
 export const REPUBLIC_LAYOUTS = {
   arica_site: ARICA_CITY_LAYOUT,
   real_felipe_site: REAL_FELIPE_CITY_LAYOUT,
   tarapaca_site: TARAPACA_CITY_LAYOUT,
+  miraflores_site: MIRAFLORES_CITY_LAYOUT,
 } as const;

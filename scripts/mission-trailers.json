@@ -627,13 +627,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
+              "dist": 70,
+              "height": 26,
               "azimuth": -12
             },
             "to": {
-              "dist": 50,
-              "height": 17,
+              "dist": 48,
+              "height": 16,
               "azimuth": 8
             }
           },
@@ -730,14 +730,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
+              "dist": 32,
+              "height": 10,
               "azimuth": 12
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 64,
+              "height": 30,
+              "azimuth": -18
             }
           },
           "fov": 44
@@ -755,17 +755,17 @@
           "name": "apertura",
           "seconds": 5.5,
           "time": 0.32,
-          "anchor": "base",
+          "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
-              "azimuth": -12
+              "dist": 70,
+              "height": 26,
+              "azimuth": -10
             },
             "to": {
-              "dist": 50,
-              "height": 17,
-              "azimuth": 8
+              "dist": 48,
+              "height": 16,
+              "azimuth": 6
             }
           },
           "fov": 44,
@@ -858,17 +858,17 @@
           "name": "cierre",
           "seconds": 5.5,
           "time": 0.42,
-          "anchor": "base",
+          "anchor": "site",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
-              "azimuth": 12
+              "dist": 32,
+              "height": 10,
+              "azimuth": 10
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 64,
+              "height": 30,
+              "azimuth": -16
             }
           },
           "fov": 44,
@@ -895,13 +895,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
+              "dist": 70,
+              "height": 26,
               "azimuth": -12
             },
             "to": {
-              "dist": 50,
-              "height": 17,
+              "dist": 48,
+              "height": 16,
               "azimuth": 8
             }
           },
@@ -933,14 +933,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
+              "dist": 32,
+              "height": 10,
               "azimuth": 12
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 64,
+              "height": 30,
+              "azimuth": -18
             }
           },
           "fov": 44
@@ -1034,14 +1034,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
-              "azimuth": -12
+              "dist": 70,
+              "height": 26,
+              "azimuth": -10
             },
             "to": {
-              "dist": 50,
-              "height": 17,
-              "azimuth": 8
+              "dist": 48,
+              "height": 16,
+              "azimuth": 6
             }
           },
           "fov": 44
@@ -1071,14 +1071,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
-              "azimuth": 12
+              "dist": 32,
+              "height": 10,
+              "azimuth": 10
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 64,
+              "height": 30,
+              "azimuth": -16
             }
           },
           "fov": 44
@@ -1099,14 +1099,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
-              "azimuth": -12
+              "dist": 70,
+              "height": 26,
+              "azimuth": -10
             },
             "to": {
-              "dist": 50,
-              "height": 17,
-              "azimuth": 8
+              "dist": 48,
+              "height": 16,
+              "azimuth": 6
             }
           },
           "fov": 44
@@ -1226,14 +1226,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
-              "azimuth": 12
+              "dist": 32,
+              "height": 10,
+              "azimuth": 10
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 64,
+              "height": 30,
+              "azimuth": -16
             }
           },
           "fov": 44
@@ -1254,14 +1254,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
-              "azimuth": -12
+              "dist": 70,
+              "height": 26,
+              "azimuth": -10
             },
             "to": {
-              "dist": 50,
-              "height": 17,
-              "azimuth": 8
+              "dist": 48,
+              "height": 16,
+              "azimuth": 6
             }
           },
           "fov": 44
@@ -1381,14 +1381,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
-              "azimuth": 12
+              "dist": 32,
+              "height": 10,
+              "azimuth": 10
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 64,
+              "height": 30,
+              "azimuth": -16
             }
           },
           "fov": 44
@@ -1742,17 +1742,17 @@
           "name": "apertura",
           "seconds": 5.5,
           "time": 0.54,
-          "anchor": "site",
+          "anchor": "kit",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
-              "azimuth": -12
+              "dist": 54,
+              "height": 22,
+              "azimuth": -20
             },
             "to": {
-              "dist": 50,
-              "height": 17,
-              "azimuth": 8
+              "dist": 38,
+              "height": 13,
+              "azimuth": 2
             }
           },
           "fov": 44
@@ -1869,17 +1869,17 @@
           "name": "cierre",
           "seconds": 5.5,
           "time": 0.62,
-          "anchor": "site",
+          "anchor": "kit",
           "camera": {
             "from": {
-              "dist": 42,
-              "height": 11,
-              "azimuth": 12
+              "dist": 30,
+              "height": 9,
+              "azimuth": 8
             },
             "to": {
-              "dist": 94,
-              "height": 46,
-              "azimuth": -20
+              "dist": 54,
+              "height": 26,
+              "azimuth": -14
             }
           },
           "fov": 44

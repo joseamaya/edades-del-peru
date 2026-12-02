@@ -1,8 +1,9 @@
-# Plaza y templo colonial (m7, Lima 1535/1821, Cusco 1814, Miraflores)
+# Plaza y templo colonial (m7, Lima 1535/1821, Cusco 1814)
 
 Scene design for the colonial sites. The playable site is a project-owned low-poly abstraction of a colonial
-plaza and its buildings; the same Blender kit serves `m7_tupac_amaru`, `m_lima`, `m_lima_1821`,
-`m_junta_cusco` and `m_miraflores`. It is **not** a survey and **not** a historical photograph.
+plaza and its buildings; the same Blender kit serves `m7_tupac_amaru`, `m_lima`, `m_lima_1821` and
+`m_junta_cusco`. Miraflores (1881) uses the Republican village kit (`republicCity.ts`) instead. It is **not**
+a survey and **not** a historical photograph.
 
 ## Sources
 
@@ -20,17 +21,21 @@ plaza and its buildings; the same Blender kit serves `m7_tupac_amaru`, `m_lima`,
   `art-src/blender/scenes/colonial_architecture_kit.blend` (Git LFS); per-piece manifests in
   `art-src/blender/exports/colonial/architecture/`.
 - LOD1 is the RTS default; `?lod=0` previews LOD0.
-- Composition: `src/model/defs/colonialCity.ts` (`colonialLayoutAt`), one Plaza Mayor around each site's
-  anchor; the same layout yields the pathfinding blockers (`colonialCityBlockers`).
-- The four site definitions (`colonial_site`, `lima_site`, `miraflores_site`, `cusco_junta_site`) hide the
-  old `colonial_church` GLB, keep their authored heightfields (`colonialHeightmap.ts`,
-  `limaHeightmap.ts`, `juntaHeightmap.ts`) and apply their blockers headless too
-  (`simulationCollision`).
+- Composition: `src/model/defs/colonialCity.ts` (`colonialLayoutAt`), the Plaza Mayor frontage plus two
+  residential manzanas east and west (two rows of casonas facing a north-south street, closed by a patio
+  wall); the same layout yields the pathfinding blockers (`colonialCityBlockers`).
+- Street behind the cathedral: the procedural colonial life (`src/rendering/ColonialLife.ts`) draws the
+  authored houses of `src/model/defs/colonialLayout.ts`, with their own blockers
+  (`colonialHouseBlockers`). Lima and Cusco 1814 show six each; the south-west stays clear for the camp
+  route.
+- The three site definitions (`colonial_site`, `lima_site`, `cusco_junta_site`) hide the old
+  `colonial_church` GLB, keep their authored heightfields (`colonialHeightmap.ts`, `limaHeightmap.ts`,
+  `juntaHeightmap.ts`) and apply their blockers headless too (`simulationCollision`).
 - A 1 m pathfinding grid and a walkable corridor connect each base to its site. Construction is forbidden
   inside the kit's footprints from the opening (so the city can rise without a building in it), and the
   mission's own build keepout wins over the site default: Lima 1535 keeps its cabildo (the mission's market)
-  on the east apron, 1821 and Miraflores keep the whole composition clear, and the other authored sites
-  follow their mission's own keepout too.
+  on the east apron, 1821 keeps the whole composition clear, and the other authored sites follow their
+  mission's own keepout too.
 
 ## Colour and surfaces
 
@@ -70,7 +75,7 @@ instead. The kit is seven materials (the §4.2 ceiling is eight per kit and four
   drawing: `ArchitectureCity` in `src/rendering/architectureKit.ts`.
 - Heightfield: `scripts/build_colonial_heightmap.py` → `src/model/defs/colonialHeightmap.ts`.
 - Heritage: `colonial_church` in `src/model/defs/heritage.ts`.
-- Tests: `tests/architecture-layout-blockers.test.ts` (layout → blockers, the four sites),
+- Tests: `tests/architecture-layout-blockers.test.ts` (layout → blockers, the three sites),
   `tests/headless-game.test.ts` (headless collision), `tests/authored-sites.test.ts`,
   `tests/e2e/campaign.spec.ts`, `tests/e2e/campaign-completable.spec.ts`.
 

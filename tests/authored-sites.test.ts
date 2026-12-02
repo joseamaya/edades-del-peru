@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
-import { AUTHORED_SITES, getAuthoredSite, isLatePeriod } from '../src/model/defs/sites';
+import { AUTHORED_SITES, LIMA_SITE_ORIGIN, getAuthoredSite, isLatePeriod } from '../src/model/defs/sites';
 import { sampleAuthoredGround } from '../src/model/defs/authoredTerrain';
 import { MOCHE_COMPOSITION_SCALE } from '../src/model/defs/mocheSite';
 import { WARI_COMPOSITION_SCALE } from '../src/model/defs/wariSite';
@@ -9,6 +9,8 @@ import { CHANCA_COMPOSITION_SCALE } from '../src/model/defs/chancaSite';
 import { CHIMU_COMPOSITION_SCALE } from '../src/model/defs/chimuSite';
 import { CUSCO_INCA_COMPOSITION_SCALE } from '../src/model/defs/cuscoIncaSite';
 import { INDEPENDENCE_COMPOSITION_SCALE } from '../src/model/defs/independenceSite';
+import { COLONIAL_KIT_FOOTPRINTS, colonialLayoutAt } from '../src/model/defs/colonialCity';
+import { LIMA_COLONIAL } from '../src/model/defs/colonialLayout';
 
 describe('authored campaign sites', () => {
   it('resolves every site referenced by a mission layout', () => {
@@ -155,8 +157,11 @@ describe('authored campaign sites', () => {
     expect(site.phases?.phases).toEqual(['traza', 'ciudad']);
     expect(site.phases?.initial).toBe('traza');
     expect(site.modelSince).toBe('ciudad');
-    // Cathedral, cabildo, two portales, four casonas, the patio wall and the fountain: the city the kit draws.
-    expect(site.blockers.filter((b) => b.since === 'ciudad').length).toBe(10);
+    // The kit's plaza frontage and its two residential manzanas rise in Act II; the procedural houses
+    // behind the cathedral are always there.
+    const solid = colonialLayoutAt(LIMA_SITE_ORIGIN, 'ciudad').filter((p) => COLONIAL_KIT_FOOTPRINTS[p.asset]);
+    expect(site.blockers.filter((b) => b.since === 'ciudad').length).toBe(solid.length + LIMA_COLONIAL.houses.length);
+    expect(site.blockers.length).toBe(solid.length + LIMA_COLONIAL.houses.length);
     const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
     expect(mission.layout?.site?.id).toBe('lima_site');
   });

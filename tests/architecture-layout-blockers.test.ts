@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
+import { LIMA_COLONIAL, CUSCO_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
+import { mirafloresCityBlockers } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 
 describe('layoutBlockers', () => {
@@ -62,12 +64,16 @@ describe('colonial city', () => {
     expect(layout.filter((p) => !COLONIAL_KIT_FOOTPRINTS[p.asset]).map((p) => p.asset)).toEqual(['plaza']);
   });
 
-  it('is the collision the four colonial sites use, from their own layout', () => {
-    expect(AUTHORED_SITES.lima_site.blockers).toEqual(colonialCityBlockers(anchor, 'ciudad'));
-    expect(AUTHORED_SITES.miraflores_site.blockers).toEqual(colonialCityBlockers(anchor, 'ciudad'));
-    expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual(
-      colonialCityBlockers(AUTHORED_SITES.cusco_junta_site.anchor, 'ciudad'),
-    );
+  it('is the collision the three colonial sites use, from their own layout', () => {
+    expect(AUTHORED_SITES.lima_site.blockers).toEqual([
+      ...colonialCityBlockers(anchor, 'ciudad'),
+      ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
+    ]);
+    expect(AUTHORED_SITES.miraflores_site.blockers).toEqual(mirafloresCityBlockers());
+    expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual([
+      ...colonialCityBlockers(AUTHORED_SITES.cusco_junta_site.anchor, 'ciudad'),
+      ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+    ]);
     expect(AUTHORED_SITES.colonial_site.blockers).toEqual(colonialCityBlockers(AUTHORED_SITES.colonial_site.anchor));
     // The cathedral closes the north side; the plaza centre holds the fountain, not a building.
     const blockers = colonialCityBlockers(anchor);

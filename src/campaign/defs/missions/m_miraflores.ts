@@ -5,7 +5,7 @@ import { LIMA_SITE_ORIGIN } from '../../../model/defs/sites';
 
 // Miraflores: Lima, the redoubt line south of the city and the withdrawal road to the sierra.
 const MIRAFLORES_LIMA = LIMA_SITE_ORIGIN;
-// East of the colonial block (its casonas reach x ~113), clear of the redoubt line at z 190.
+// East of the village (its casonas reach x ~113), clear of the redoubt line at z 190.
 const MIRAFLORES_CAMP = { x: 132, z: 162 } as const;
 const MIRAFLORES_ENEMY = { x: 196, z: 236 } as const;
 const MIRAFLORES_REDOUBT_1 = { x: 72, z: 190 } as const;

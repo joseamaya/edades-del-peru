@@ -18,6 +18,8 @@ export async function stageShot(page, shot, { vertical }) {
       const anchorPoint = (name) => {
         const L = g.missionLayout ?? {};
         if (name === 'opening') return normalized(L.opening ?? L.base ?? { x: 0.5, z: 0.5 });
+        // The authored kit anchor, for sites whose mission focus sits off the built city.
+        if (name === 'kit' && g.siteAnchor) return { x: g.siteAnchor.x, z: g.siteAnchor.z };
         if (name === 'base') return g.playerCenter(0);
         if (name === 'hero' && window.__hero) return { x: window.__hero.pos.x, z: window.__hero.pos.z };
         if (g.siteCenter) return { x: g.siteCenter.x, z: g.siteCenter.z };

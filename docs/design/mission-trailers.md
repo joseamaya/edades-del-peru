@@ -82,9 +82,11 @@ a block authored in the plan. Every field of the 60 s staging is available: `tim
 
 Coordinates rot when a site moves, so the plan prefers live anchors:
 
-- `anchor`: `site`, `opening`, `base` or `hero` on the shot itself, with
+- `anchor`: `site`, `kit`, `opening`, `base` or `hero` on the shot itself, with
   `camera.from/to = { dist, height, azimuth, dx, dz }` orbits around that point (and optional `lookDx`,
-  `lookDz`, `lookHeight`). `site` resolves to `siteCenter`, then the layout's site focus, then the player centre.
+  `lookDz`, `lookHeight`). `site` resolves to `siteCenter`, then the layout's site focus, then the player
+  centre; `kit` uses the authored kit anchor (`siteAnchor`), for sites whose mission focus sits off the
+  built city (Miraflores).
 - `rts.anchor`: the same anchors for the game's own camera; `dx/dz` and `toDx/toDz` offset it.
 - `rows[].anchor`: spawn a unit block relative to an anchor (`dx/dz`), heading `toDx/toDz`.
 
@@ -113,7 +115,11 @@ A new or moved shot starts with `--preview=3` and a look at `review/mission-trai
 
 The rendered contact sheets live with the docs, one frame per mission:
 [`../media/mission-trailers/posters-16x9.webp`](../media/mission-trailers/posters-16x9.webp) and
-[`../media/mission-trailers/posters-9x16.webp`](../media/mission-trailers/posters-9x16.webp).
+[`../media/mission-trailers/posters-9x16.webp`](../media/mission-trailers/posters-9x16.webp). The
+before/after of the denser cities is
+[`../media/mission-trailers/cities-before-after.webp`](../media/mission-trailers/cities-before-after.webp), and
+the seven re-framed openings are in
+[`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp).
 
 ## Known first-pass limits
 

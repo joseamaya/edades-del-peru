@@ -360,7 +360,8 @@ export class WorldViewDecor {
           // The reserved plots belong to this mission, not to every mission that reuses the layout.
           site.reservedPlots ? layout : { ...layout, reserved: undefined },
           def.phases,
-          false,
+          // The kit draws the plaza frontage; the procedural houses fill the street behind it.
+          true,
         );
         colonial.setPhase(this.game.sitePhase);
         applyFowToObject(colonial.group, this.game.fowUniforms);

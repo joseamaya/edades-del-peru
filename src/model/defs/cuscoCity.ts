@@ -43,10 +43,25 @@ export const CUSCO_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'kancha_wall', ...at(PLAZA, 11, -16.5), rotY: 0, scale: ONE },
   { asset: 'kancha_wall', ...at(PLAZA, -11, 16.5), rotY: 0, scale: ONE },
   { asset: 'kancha_wall', ...at(PLAZA, 11, 16.5), rotY: 0, scale: ONE },
-  // Sacsayhuamán: three 14 m sections of the stacked terraces, Muyuq Marka on the central one.
+  // Two residential manzanas west and south of the plaza: two rows of wasi facing a 5 m street, the
+  // outer side closed by a kancha wall. The north-west and the east stay open for the camps and the
+  // route from the pampa; the north is Sacsayhuamán.
+  { asset: 'wasi', ...at(PLAZA, -26, -9), rotY: Math.PI / 2, scale: ONE },
+  { asset: 'wasi', ...at(PLAZA, -26, 9), rotY: Math.PI / 2, scale: ONE },
+  { asset: 'wasi', ...at(PLAZA, -36, -9), rotY: -Math.PI / 2, scale: ONE },
+  { asset: 'wasi', ...at(PLAZA, -36, 9), rotY: -Math.PI / 2, scale: ONE },
+  { asset: 'kancha_wall', ...at(PLAZA, -43, 0), rotY: Math.PI / 2, scale: [1.4, 1, 1] },
+  { asset: 'wasi', ...at(PLAZA, -10, 28), rotY: 0, scale: ONE },
+  { asset: 'wasi', ...at(PLAZA, 10, 28), rotY: 0, scale: ONE },
+  { asset: 'wasi', ...at(PLAZA, -10, 38), rotY: Math.PI, scale: ONE },
+  { asset: 'wasi', ...at(PLAZA, 10, 38), rotY: Math.PI, scale: ONE },
+  { asset: 'kancha_wall', ...at(PLAZA, 0, 45), rotY: 0, scale: [2, 1, 1] },
+  // Sacsayhuamán: five 14 m sections of the stacked terraces, Muyuq Marka on the central one.
+  { asset: 'sacsay_square', ...at(SACSAY, -28, 0), rotY: 0, scale: ONE },
   { asset: 'sacsay_square', ...at(SACSAY, -14, 0), rotY: 0, scale: ONE },
   { asset: 'sacsay_round', ...SACSAY, rotY: 0, scale: ONE },
   { asset: 'sacsay_square', ...at(SACSAY, 14, 0), rotY: 0, scale: ONE },
+  { asset: 'sacsay_square', ...at(SACSAY, 28, 0), rotY: 0, scale: ONE },
 ];
 
 /**

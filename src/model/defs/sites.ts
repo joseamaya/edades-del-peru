@@ -108,7 +108,7 @@ import {
 } from './tambotocoHeightmap';
 import { TAMBOTOCO_SHRINE } from './tambotocoLayout';
 import { TAMBOTOCO_PHASE_PLAN, tambotocoBlockers } from './tambotocoCity';
-import { CUSCO_COLONIAL, LIMA_COLONIAL } from './colonialLayout';
+import { CUSCO_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from './colonialLayout';
 import { colonialCityBlockers } from './colonialCity';
 import {
   aricaCityBlockers,
@@ -116,6 +116,7 @@ import {
   ARICA_CITY_ANCHOR,
   REAL_FELIPE_CITY_ANCHOR,
   TARAPACA_CITY_ANCHOR,
+  mirafloresCityBlockers,
   realFelipeCityBlockers,
   tarapacaCityBlockers,
 } from './republicCity';
@@ -1088,7 +1089,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
     ],
     phases: { phases: ['ciudad'], initial: 'ciudad' },
-    blockers: colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
+    blockers: [
+      ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
+      ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+    ],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [{ x: 72 / 256, z: 58 / 256, rx: 0.1, rz: 0.11 }],
@@ -1129,7 +1133,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     pathCellSize: 1,
     phases: { phases: ['traza', 'ciudad'], initial: 'traza' },
     heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
-    blockers: colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'),
+    blockers: [...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'), ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad')],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
@@ -1146,15 +1150,15 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
     },
   },
-  // Miraflores (1881) uses the Lima colonial kit as the city backdrop; the redoubts are the player's
-  // forts at the objective nodes. The Plaza Mayor proxy is deliberately absent: it belongs to Lima.
+  // Miraflores (1881) draws the Republican village kit; the redoubts are the player's forts at the
+  // objective nodes. The Lima Plaza Mayor proxy is deliberately absent: it belongs to Lima.
   miraflores_site: {
     id: 'miraflores_site',
     label: 'Lima y la línea de Miraflores',
     modelName: 'colonial_site',
     hideModel: true,
-    style: 'colonial',
-    modelSince: 'ciudad',
+    // The 1881 village the redoubts defended: the Republican kit, not the Lima Plaza Mayor.
+    style: 'republic',
     scale: 0.65,
     origin: { ...LIMA_SITE_ORIGIN },
     anchor: { ...LIMA_SITE_ORIGIN },
@@ -1168,9 +1172,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
     },
     pathCellSize: 1,
+    // The mission's act card still names the village phase; the Republican kit is a single phase.
     phases: { phases: ['ciudad'], initial: 'ciudad' },
     heritageProxies: [],
-    blockers: colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'),
+    blockers: mirafloresCityBlockers(),
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],

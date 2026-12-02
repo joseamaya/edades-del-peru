@@ -1,3 +1,5 @@
+import type { SiteBlocker } from './sites';
+
 /**
  * Authored layout of the colonial sites (Lima 1535, Cusco 1814). Positions are world metres; the
  * renderer draws them and `sites.ts` derives the blockers from the same data.
@@ -35,17 +37,15 @@ export const LIMA_COLONIAL: ColonialLayout = {
     { x: 102, z: 158, w: 3.4, d: 3, h: 2.1, ry: -0.25 },
     { x: 100, z: 139, w: 3.4, d: 3, h: 2.1, ry: 0.1 },
   ],
+  // The neighbourhood behind the cathedral: two rows facing a lane, clear of the camp route to the
+  // south-west and of the kit's second manzana.
   houses: [
-    { x: 76, z: 139, w: 4.2, d: 3.6, h: 3.1, ry: 0.05 },
-    { x: 104, z: 139, w: 4.2, d: 3.6, h: 3.1, ry: -0.04 },
-    { x: 75, z: 161, w: 4.2, d: 3.6, h: 3.1, ry: 0.02 },
-    { x: 105, z: 161, w: 4.2, d: 3.6, h: 3.1, ry: -0.03 },
-    { x: 84, z: 130, w: 4.6, d: 4, h: 3.5, ry: 0.08 },
-    { x: 98, z: 130, w: 4.6, d: 4, h: 3.5, ry: -0.06 },
-    { x: 84, z: 170, w: 4.6, d: 4, h: 3.5, ry: -0.02 },
-    { x: 98, z: 170, w: 4.6, d: 4, h: 3.5, ry: 0.04 },
-    { x: 68, z: 150, w: 4, d: 3.4, h: 3, ry: 0.1 },
-    { x: 112, z: 150, w: 4, d: 3.4, h: 3, ry: -0.1 },
+    { x: 78, z: 112, w: 4.2, d: 3.6, h: 3.1, ry: 0.05 },
+    { x: 90, z: 112, w: 4.6, d: 4, h: 3.5, ry: -0.04 },
+    { x: 102, z: 112, w: 4.2, d: 3.6, h: 3.1, ry: 0.02 },
+    { x: 78, z: 104, w: 4.6, d: 4, h: 3.5, ry: 0.08 },
+    { x: 90, z: 104, w: 4.2, d: 3.6, h: 3.1, ry: -0.06 },
+    { x: 102, z: 104, w: 4.6, d: 4, h: 3.5, ry: -0.03 },
   ],
   stalls: [
     { x: 82, z: 144, ry: 0.2 },
@@ -61,15 +61,14 @@ export const LIMA_COLONIAL: ColonialLayout = {
 export const CUSCO_COLONIAL: ColonialLayout = {
   center: { x: 72, z: 58 },
   traza: [],
+  // Behind the cathedral, clear of the camp route from the south-west.
   houses: [
-    { x: 60, z: 48, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
-    { x: 84, z: 48, w: 4.2, d: 3.6, h: 3.2, ry: -0.03 },
-    { x: 60, z: 68, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
-    { x: 84, z: 68, w: 4.2, d: 3.6, h: 3.2, ry: 0.04 },
-    { x: 66, z: 40, w: 4.6, d: 4, h: 3.6, ry: 0.06 },
-    { x: 78, z: 40, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
-    { x: 66, z: 76, w: 4.6, d: 4, h: 3.6, ry: -0.04 },
-    { x: 78, z: 76, w: 4.6, d: 4, h: 3.6, ry: 0.02 },
+    { x: 60, z: 20, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
+    { x: 72, z: 20, w: 4.6, d: 4, h: 3.6, ry: -0.03 },
+    { x: 84, z: 20, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
+    { x: 60, z: 12, w: 4.6, d: 4, h: 3.6, ry: 0.04 },
+    { x: 72, z: 12, w: 4.2, d: 3.6, h: 3.2, ry: 0.06 },
+    { x: 84, z: 12, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
   ],
   stalls: [
     { x: 64, z: 53, ry: 0.2 },
@@ -84,3 +83,19 @@ export const COLONIAL_LAYOUTS = {
   lima_site: LIMA_COLONIAL,
   cusco_junta_site: CUSCO_COLONIAL,
 } as const;
+
+/**
+ * Blockers for the procedural houses the colonial life draws beside the kit: near-square plots, so the
+ * authored width and depth are their footprint (the small yaw is left out of the AABB on purpose). `since`
+ * ties them to the phase in which the houses are drawn, so a founding mission does not collide with
+ * unbuilt houses.
+ */
+export function colonialHouseBlockers(layout: ColonialLayout, since?: string): SiteBlocker[] {
+  return layout.houses.map((house) => ({
+    x: house.x,
+    z: house.z,
+    w: house.w,
+    d: house.d,
+    ...(since ? { since } : {}),
+  }));
+}

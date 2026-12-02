@@ -47,6 +47,13 @@ describe('mission site landmarks', () => {
     expect(vilcabamba.simulationCollision).toBe(true);
   });
 
+  it('draws Miraflores as the 1881 village, not the Lima Plaza Mayor', () => {
+    const site = getAuthoredSite('miraflores_site')!;
+    expect(site.hideModel).toBe(true);
+    expect(site.style).toBe('republic');
+    expect(site.simulationCollision).toBe(true);
+  });
+
   it('draws the Independence sites from the kit and hides the borrowed GLB', () => {
     for (const siteId of ['independence_site', 'brena_site'] as const) {
       const site = getAuthoredSite(siteId)!;
@@ -57,7 +64,7 @@ describe('mission site landmarks', () => {
   });
 
   it('draws the colonial sites from the kit and hides the bundled GLB', () => {
-    for (const id of ['lima_site', 'miraflores_site', 'cusco_junta_site', 'colonial_site'] as const) {
+    for (const id of ['lima_site', 'cusco_junta_site', 'colonial_site'] as const) {
       const site = getAuthoredSite(id)!;
       expect(site.hideModel, id).toBe(true);
       expect(site.style, id).toBe('colonial');
