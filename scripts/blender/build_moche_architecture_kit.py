@@ -151,7 +151,10 @@ def audiencia(mats, lod):
     kit = ak.Kit(mats, MATERIALS, lod, 161)
     kit.frustum(0.0, 0.0, 9.0, 7.0, 0.0, 1.3, 0.2, 'adobe')
     inner_w, inner_d, height = 7.0, 5.0, 2.6
-    ak.wall(kit, inner_w, inner_d, height, 0.55, front=[(inner_w / 2, 1.4, 1.8, 0.0)], wall_key='plaster')
+    # The walls rise from the ground through the 1.3 m base to the roof: walls only `height` tall stopped
+    # inside the base and left the roof floating 1.3 m above them. The door is cut from the base's top.
+    ak.wall(kit, inner_w, inner_d, 1.3 + height, 0.55, front=[(inner_w / 2, 1.4, 1.3 + 1.8, 0.0)],
+            wall_key='plaster')
     kit.box(0.0, 0.0, 1.3 + height, inner_w + 0.3, inner_d + 0.3, 0.26, 'earth')
     if lod == 0:
         for i in range(3):
