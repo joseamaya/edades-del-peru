@@ -46,6 +46,9 @@ from mathutils import noise
 LOD0_BUDGET = 5000
 LOD1_BUDGET = 1500
 MONUMENT_BUDGET = (8000, 2400)
+# A block piece (a row of attached houses) is one placement for several buildings: three of them, so the
+# per-building ceiling scales with the row (art-direction §4.2).
+BLOCK_BUDGET = (12000, 3600)
 
 
 def hex_rgb(value):
@@ -58,6 +61,23 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('--only', default='')
     return parser.parse_args(argv)
+
+
+def merge_kit(target, source, offset=(0.0, 0.0, 0.0)):
+    """Append `source`'s geometry to `target`, translated. Both kits must share the material order."""
+    if target.order != source.order:
+        raise ValueError('kits do not share the material order')
+    mesh = bpy.data.meshes.new('merge')
+    source.bm.to_mesh(mesh)
+    start = len(target.bm.verts)
+    target.bm.from_mesh(mesh)
+    target.bm.verts.ensure_lookup_table()
+    ox, oy, oz = offset
+    for i in range(start, len(target.bm.verts)):
+        target.bm.verts[i].co.x += ox
+        target.bm.verts[i].co.y += oy
+        target.bm.verts[i].co.z += oz
+    bpy.data.meshes.remove(mesh)
 
 
 class Kit:

@@ -10,6 +10,7 @@ import {
   TARAPACA_CITY_LAYOUT,
   aricaCityBlockers,
   realFelipeCityBlockers,
+  mirafloresCityBlockers,
   tarapacaCityBlockers,
 } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
@@ -34,6 +35,8 @@ interface Manifest {
 const LOD0 = 5000;
 const LOD1 = 1500;
 const MONUMENT = { LOD0: 8000, LOD1: 2400 } as const;
+/** A row of three houses; three buildings' worth in one placement (art-direction §4.2). */
+const BLOCK = { LOD0: 12000, LOD1: 3600 } as const;
 
 const ROOT = path.resolve('art-src/blender/exports/republic/architecture');
 const names = fs
@@ -72,6 +75,7 @@ describe('republican architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
       'adobe_house',
+      'adobe_row',
       'apron',
       'bastion',
       'battery',
@@ -87,7 +91,7 @@ describe('republican architecture kit', () => {
       'well',
     ]);
     for (const [name, manifest] of manifests) {
-      const budget = name === 'chapel' || name === 'bastion' ? MONUMENT : { LOD0, LOD1 };
+      const budget = name === 'chapel' || name === 'bastion' ? MONUMENT : name === 'adobe_row' ? BLOCK : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -180,11 +184,12 @@ describe('republican layouts', () => {
     expect(blockersCover(blockers, 98, 155), 'village house').toBe(true);
     expect(blockersCover(blockers, 160, 123), 'crest parapet').toBe(true);
     expect(blockersCover(blockers, 198, 158), 'Pachica corral').toBe(true);
-    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house')).toHaveLength(12);
+    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house')).toHaveLength(6);
+    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_row')).toHaveLength(2);
     // The houses and the chapel keep ≥2 m passages between them (AABBs, so the rotated houses are
     // measured conservatively); no house overlaps another.
     const village = layoutBlockers(
-      TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house' || p.asset === 'chapel'),
+      TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house' || p.asset === 'adobe_row' || p.asset === 'chapel'),
       REPUBLIC_KIT_FOOTPRINTS,
     );
     for (let i = 0; i < village.length; i++) {
@@ -204,7 +209,8 @@ describe('republican layouts', () => {
     expect(AUTHORED_SITES.arica_site.blockers).toEqual(aricaCityBlockers());
     expect(AUTHORED_SITES.real_felipe_site.blockers).toEqual(realFelipeCityBlockers());
     expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual(tarapacaCityBlockers());
-    for (const id of ['arica_site', 'real_felipe_site', 'tarapaca_site'] as const) {
+    expect(AUTHORED_SITES.miraflores_site.blockers).toEqual(mirafloresCityBlockers());
+    for (const id of ['arica_site', 'real_felipe_site', 'tarapaca_site', 'miraflores_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);
       expect(AUTHORED_SITES[id].style, id).toBe('republic');
     }

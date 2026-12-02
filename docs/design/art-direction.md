@@ -156,8 +156,9 @@ The Tambotoco site uses a **domestic Killke/ayllu language**, not imperial Inca 
 - Edges are slightly bevelled and irregular. No polished ashlar, niches, double-jamb doors or ushnu.
 - Maximum 4 materials per building; maximum 8 materials and 12 draw calls per kit.
 - LOD0 ≤ 5k triangles and LOD1 ≤ 1.5k per piece; a monument piece (a whole terrace section with its
-  tower, a cathedral) may use the Caral Pyramid Mayor allowance, LOD0 ≤ 8k and LOD1 ≤ 2.4k. The far LOD
-  switches before the asset drops below ~40 px.
+  tower, a cathedral) may use the Caral Pyramid Mayor allowance, LOD0 ≤ 8k and LOD1 ≤ 2.4k; a block piece
+  (a row of three houses with a party gap, one placement for a street front) gets three buildings' worth, LOD0 ≤
+  12k and LOD1 ≤ 3.6k. The far LOD switches before the asset drops below ~40 px.
 - Every piece is terrain-conformed and samples the ground it spans. Nothing floats.
 
 **Procedural or Blender?** Use the cheapest tool that passes the quality gate:
@@ -338,6 +339,7 @@ Asset budgets:
 | Asset                        | LOD0           | LOD1           | Materials / draws      |
 | ---------------------------- | -------------- | -------------- | ---------------------- |
 | Building piece               | ≤ 5k triangles | ≤ 1.5k         | ≤ 4 materials          |
+| Block piece (row of 3)       | ≤ 12k          | ≤ 3.6k         | ≤ 4 materials          |
 | Architecture kit             | ≤ 25k total    | ≤ 8k total     | ≤ 8 materials, 12 draws |
 | Hero character               | ≤ 40k          | —              | ≤ 40 draws             |
 | Common unit                  | ≤ 25k          | —              | ≤ 25 draws             |

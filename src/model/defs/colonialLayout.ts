@@ -37,15 +37,15 @@ export const LIMA_COLONIAL: ColonialLayout = {
     { x: 102, z: 158, w: 3.4, d: 3, h: 2.1, ry: -0.25 },
     { x: 100, z: 139, w: 3.4, d: 3, h: 2.1, ry: 0.1 },
   ],
-  // The neighbourhood behind the cathedral: two rows facing a lane, clear of the camp route to the
-  // south-west and of the kit's second manzana.
+  // The neighbourhood east of the kit's manzanas: two rows facing a lane, on the south bank (the Rímac
+  // runs north of the city) and clear of the camp route from the south-west.
   houses: [
-    { x: 78, z: 112, w: 4.2, d: 3.6, h: 3.1, ry: 0.05 },
-    { x: 90, z: 112, w: 4.6, d: 4, h: 3.5, ry: -0.04 },
-    { x: 102, z: 112, w: 4.2, d: 3.6, h: 3.1, ry: 0.02 },
-    { x: 78, z: 104, w: 4.6, d: 4, h: 3.5, ry: 0.08 },
-    { x: 90, z: 104, w: 4.2, d: 3.6, h: 3.1, ry: -0.06 },
-    { x: 102, z: 104, w: 4.6, d: 4, h: 3.5, ry: -0.03 },
+    { x: 150, z: 138, w: 4.2, d: 3.6, h: 3.1, ry: 0.05 },
+    { x: 150, z: 150, w: 4.6, d: 4, h: 3.5, ry: -0.04 },
+    { x: 150, z: 162, w: 4.2, d: 3.6, h: 3.1, ry: 0.02 },
+    { x: 159, z: 138, w: 4.6, d: 4, h: 3.5, ry: 0.08 },
+    { x: 159, z: 150, w: 4.2, d: 3.6, h: 3.1, ry: -0.06 },
+    { x: 159, z: 162, w: 4.6, d: 4, h: 3.5, ry: -0.03 },
   ],
   stalls: [
     { x: 82, z: 144, ry: 0.2 },
@@ -61,14 +61,14 @@ export const LIMA_COLONIAL: ColonialLayout = {
 export const CUSCO_COLONIAL: ColonialLayout = {
   center: { x: 72, z: 58 },
   traza: [],
-  // Behind the cathedral, clear of the camp route from the south-west.
+  // East of the kit's manzanas, clear of the camp route from the south-west.
   houses: [
-    { x: 60, z: 20, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
-    { x: 72, z: 20, w: 4.6, d: 4, h: 3.6, ry: -0.03 },
-    { x: 84, z: 20, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
-    { x: 60, z: 12, w: 4.6, d: 4, h: 3.6, ry: 0.04 },
-    { x: 72, z: 12, w: 4.2, d: 3.6, h: 3.2, ry: 0.06 },
-    { x: 84, z: 12, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
+    { x: 134, z: 46, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
+    { x: 134, z: 58, w: 4.6, d: 4, h: 3.6, ry: -0.03 },
+    { x: 134, z: 70, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
+    { x: 143, z: 46, w: 4.6, d: 4, h: 3.6, ry: 0.04 },
+    { x: 143, z: 58, w: 4.2, d: 3.6, h: 3.2, ry: 0.06 },
+    { x: 143, z: 70, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
   ],
   stalls: [
     { x: 64, z: 53, ry: 0.2 },

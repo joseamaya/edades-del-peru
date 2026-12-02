@@ -1,0 +1,86 @@
+{
+  "asset_id": "republic_adobe_row",
+  "source_scene": "scenes/republic_architecture_kit.blend",
+  "script": "scripts/blender/build_republic_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "republicCityBlockers in src/model/defs/republicCity.ts",
+  "confidence": "documented",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/arica-site.md",
+    "docs/design/real-felipe-model-mission.md",
+    "docs/design/tarapaca-model-mission.md",
+    "docs/historia/campanas/guerra_del_pacifico.md",
+    "docs/historia/campanas/real_felipe.md",
+    "docs/historia/campanas/tarapaca.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 12000,
+    "LOD1": 3600
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 666,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_RepublicAdobe",
+        "MAT-Arch_RepublicDark",
+        "MAT-Arch_RepublicEarth",
+        "MAT-Arch_RepublicWood"
+      ],
+      "bounds": {
+        "min": [
+          -13.22,
+          -3.15,
+          0.0
+        ],
+        "max": [
+          13.22,
+          3.2,
+          3.5
+        ],
+        "size": [
+          26.44,
+          6.35,
+          3.5
+        ]
+      },
+      "file": "republic_adobe_row_lod0.glb",
+      "bytes": 52832
+    },
+    "LOD1": {
+      "triangles": 666,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_RepublicAdobe",
+        "MAT-Arch_RepublicDark",
+        "MAT-Arch_RepublicEarth",
+        "MAT-Arch_RepublicWood"
+      ],
+      "bounds": {
+        "min": [
+          -13.22,
+          -3.15,
+          0.0
+        ],
+        "max": [
+          13.22,
+          3.2,
+          3.5
+        ],
+        "size": [
+          26.44,
+          6.35,
+          3.5
+        ]
+      },
+      "file": "republic_adobe_row_lod1.glb",
+      "bytes": 52832
+    }
+  }
+}

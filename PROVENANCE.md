@@ -977,21 +977,22 @@ slot is absent (offline / without assets).
 ### Cusco architecture kit (m_cusco_1536, m6b)
 
 - **Location**: `src/assets/architecture/cusco/cusco_<piece>_lod0.glb` and `_lod1.glb`: `kallanka` (great
-  hall), `wasi` (house), `kancha_wall` (12 m enclosure wall), `ushnu`, `plaza` (sand floor and kerb),
-  `sacsay_round` and `sacsay_square` (14 m sections of the three zig-zag terraces of Sacsayhuamán with Muyuq
-  Marka or a rectangular tower on the summit).
+  hall), `wasi` (house), `wasi_row` (three houses in a row, one placement for a street front), `kancha_wall`
+  (12 m enclosure wall), `ushnu`, `plaza` (sand floor and kerb), `sacsay_round` and `sacsay_square` (14 m
+  sections of the three zig-zag terraces of Sacsayhuamán with Muyuq Marka or a rectangular tower on the
+  summit).
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_cusco_architecture_kit.py`; kit scene
   `art-src/blender/scenes/cusco_architecture_kit.blend` (Git LFS). Uncompressed exports and per-piece manifests
   (triangles, materials, bounds, budget, `confidence`, sources, review state) live in
   `art-src/blender/exports/cusco/architecture/`; the game copies were meshopt-compressed with
-  `yarn art:models --only=<file>` (~760 KB for the 14 files).
+  `yarn art:models --only=<file>` (948,176 B ≈ 926 KB for the 16 files).
 - **Content**: project-owned procedural geometry. Every cut stone is modelled (a cushioned face inset from
   its joint): coursed, battered ashlar on the halls, walls, ushnu and towers; fitted polygonal megaliths on the
   terrace faces. 7 Principled materials (ashlar, megalith, joint, adobe, ichu thatch, earth, sand) with
   world-scale box-projected UVs and a per-vertex tint (grime at the foot, a shade per stone); no textures in
   the GLBs. At runtime the game maps the shared `plaster_detail` grit onto stone, adobe, earth and sand and
   `roof_thatch` onto the ichu. LOD0 ≤ 5000 / LOD1 ≤ 1500 triangles per piece (Sacsayhuamán sections ≤ 8000 /
-  2400, the monument allowance).
+  2400, the monument allowance; `wasi_row` ≤ 12000 / 3600, the block allowance for three houses).
 - **Historical basis**: documented: rectangular halls with coursed stone socles, adobe upper walls and gable
   ends, steep ichu gable roofs and trapezoidal doorways; walled kancha blocks; the stepped ushnu on the plaza;
   the sand-spread Haukaypata; Sacsayhuamán's three superposed zig-zag terraces of polygonal megaliths facing the
@@ -1119,13 +1120,13 @@ slot is absent (offline / without assets).
   (packed port terrace/village plaza), `battery` (stone rampart, five guns and magazine), `warehouse`
   (adobe port store), `pier` (timber landing), `curtain` (12 m brick curtain wall), `bastion` (pentagonal
   Real Felipe corner), `magazine` (vaulted brick store), `fort_plaza` (paved courtyard), `well`, `chapel`
-  (adobe nave and espadaña), `adobe_house` (flat-roofed quebrada house), `corral_wall`, `parapet` (crest
-  wall) and `outcrop`.
+  (adobe nave and espadaña), `adobe_house` (flat-roofed quebrada house), `adobe_row` (three houses in a row,
+  one placement for a street front), `corral_wall`, `parapet` (crest wall) and `outcrop`.
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_republic_architecture_kit.py`; kit scene
   `art-src/blender/scenes/republic_architecture_kit.blend` (Git LFS). Uncompressed exports and per-piece
   manifests (triangles, materials, bounds, budget, `confidence`, sources, collision, review state) live in
   `art-src/blender/exports/republic/architecture/`; the game copies were meshopt-compressed with
-  `yarn art:models --only=<file>` (278,320 B ≈ 272 KB for the 28 game copies).
+  `yarn art:models --only=<file>` (325,352 B ≈ 318 KB for the 30 game copies).
 - **Content**: project-owned procedural geometry. Eight Principled materials (brick, stone, adobe, earth,
   wood, packed-earth paving, stone plaza paving and dark openings) with world-scale box-projected UVs and a
   per-vertex tint (wall-foot grime, roof and paving variation; the horizontal paving and plaza skip the
@@ -1134,7 +1135,8 @@ slot is absent (offline / without assets).
   `ground_plaza` onto the fort courtyard (warmed to `tint 0xf2e2c4` and lifted 1.7, with flatter joints at
   `normal 0.35`, because the grey set read navy under the mission's cool dusk light) and `plaster_detail`
   (kept colour) onto the packed aprons. LOD0
-  ≤ 5000 / LOD1 ≤ 1500 triangles per piece; the chapel and the bastion are monument pieces (≤ 8000 / 2400).
+  ≤ 5000 / LOD1 ≤ 1500 triangles per piece; the chapel and the bastion are monument pieces (≤ 8000 / 2400) and
+  `adobe_row` uses the block allowance (≤ 12000 / 3600).
 - **Historical basis**: documented: the port terrace, battery, warehouse and pier; the Real Felipe's
   bastioned brick/stone trace with four corner bastions and sally gates; the Tarapacá quebrada village with
   its chapel, flat-roofed adobe houses, stone corral and the crest line; Pachica as a hamlet on the road.
@@ -1162,14 +1164,14 @@ slot is absent (offline / without assets).
 
 - **Location**: `src/assets/architecture/colonial/colonial_<piece>_lod0.glb` and `_lod1.glb`: `catedral`
   (nave, bell tower and cross), `cabildo` (five-arch arcade, gallery and balcony), `casona` (two storeys with
-  the closed wooden balcony), `portal` (four-arch arcade), `plaza` (paving and kerb), `pileta` (fountain) and
-  `patio_wall`.
+  the closed wooden balcony), `casona_row` (three casonas in a row, one placement for a street front),
+  `portal` (four-arch arcade), `plaza` (paving and kerb), `pileta` (fountain) and `patio_wall`.
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_colonial_architecture_kit.py`; kit scene
   `art-src/blender/scenes/colonial_architecture_kit.blend` (Git LFS). Uncompressed exports and per-piece
   manifests (triangles, materials, bounds, budget, `confidence`, sources, collision, review state) live in
   `art-src/blender/exports/colonial/architecture/`; the game copies were meshopt-compressed with
-  `yarn art:models --only=<file>` (198,508 B ≈ 194 KB for the 14 game copies; the uncompressed exports are
-  394,640 B).
+  `yarn art:models --only=<file>` (272,156 B ≈ 266 KB for the 16 game copies; the uncompressed exports are
+  590,444 B).
 - **Content**: project-owned procedural geometry. Seven Principled materials (lime plaster, adobe, tile,
   wood, stone, paving, dark openings) with world-scale box-projected UVs and a per-vertex tint (grime at the
   foot on the verticals, a shade per tile and paving slab; the horizontal paving skips the wall-foot grime);

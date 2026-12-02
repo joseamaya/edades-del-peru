@@ -627,13 +627,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 70,
-              "height": 26,
+              "dist": 78,
+              "height": 28,
               "azimuth": -12
             },
             "to": {
-              "dist": 48,
-              "height": 16,
+              "dist": 52,
+              "height": 18,
               "azimuth": 8
             }
           },
@@ -730,13 +730,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 32,
-              "height": 10,
+              "dist": 38,
+              "height": 12,
               "azimuth": 12
             },
             "to": {
-              "dist": 64,
-              "height": 30,
+              "dist": 68,
+              "height": 32,
               "azimuth": -18
             }
           },
@@ -758,14 +758,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 70,
-              "height": 26,
-              "azimuth": -10
+              "dist": 88,
+              "height": 34,
+              "azimuth": -30
             },
             "to": {
-              "dist": 48,
-              "height": 16,
-              "azimuth": 6
+              "dist": 60,
+              "height": 20,
+              "azimuth": -6
             }
           },
           "fov": 44,
@@ -861,13 +861,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 32,
-              "height": 10,
+              "dist": 38,
+              "height": 12,
               "azimuth": 10
             },
             "to": {
-              "dist": 64,
-              "height": 30,
+              "dist": 70,
+              "height": 34,
               "azimuth": -16
             }
           },
@@ -895,13 +895,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 70,
-              "height": 26,
+              "dist": 78,
+              "height": 28,
               "azimuth": -12
             },
             "to": {
-              "dist": 48,
-              "height": 16,
+              "dist": 52,
+              "height": 18,
               "azimuth": 8
             }
           },
@@ -933,13 +933,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 32,
-              "height": 10,
+              "dist": 38,
+              "height": 12,
               "azimuth": 12
             },
             "to": {
-              "dist": 64,
-              "height": 30,
+              "dist": 68,
+              "height": 32,
               "azimuth": -18
             }
           },
@@ -1034,14 +1034,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 70,
-              "height": 26,
-              "azimuth": -10
+              "dist": 88,
+              "height": 34,
+              "azimuth": -30
             },
             "to": {
-              "dist": 48,
-              "height": 16,
-              "azimuth": 6
+              "dist": 60,
+              "height": 20,
+              "azimuth": -6
             }
           },
           "fov": 44
@@ -1071,13 +1071,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 32,
-              "height": 10,
+              "dist": 38,
+              "height": 12,
               "azimuth": 10
             },
             "to": {
-              "dist": 64,
-              "height": 30,
+              "dist": 70,
+              "height": 34,
               "azimuth": -16
             }
           },
@@ -1099,14 +1099,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 70,
-              "height": 26,
-              "azimuth": -10
+              "dist": 88,
+              "height": 34,
+              "azimuth": -30
             },
             "to": {
-              "dist": 48,
-              "height": 16,
-              "azimuth": 6
+              "dist": 60,
+              "height": 20,
+              "azimuth": -6
             }
           },
           "fov": 44
@@ -1226,13 +1226,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 32,
-              "height": 10,
+              "dist": 38,
+              "height": 12,
               "azimuth": 10
             },
             "to": {
-              "dist": 64,
-              "height": 30,
+              "dist": 70,
+              "height": 34,
               "azimuth": -16
             }
           },
@@ -1254,14 +1254,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 70,
-              "height": 26,
-              "azimuth": -10
+              "dist": 88,
+              "height": 34,
+              "azimuth": -30
             },
             "to": {
-              "dist": 48,
-              "height": 16,
-              "azimuth": 6
+              "dist": 60,
+              "height": 20,
+              "azimuth": -6
             }
           },
           "fov": 44
@@ -1381,13 +1381,13 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 32,
-              "height": 10,
+              "dist": 38,
+              "height": 12,
               "azimuth": 10
             },
             "to": {
-              "dist": 64,
-              "height": 30,
+              "dist": 70,
+              "height": 34,
               "azimuth": -16
             }
           },
@@ -1745,14 +1745,14 @@
           "anchor": "kit",
           "camera": {
             "from": {
-              "dist": 54,
-              "height": 22,
-              "azimuth": -20
+              "dist": 60,
+              "height": 24,
+              "azimuth": -24
             },
             "to": {
-              "dist": 38,
-              "height": 13,
-              "azimuth": 2
+              "dist": 42,
+              "height": 15,
+              "azimuth": 0
             }
           },
           "fov": 44
@@ -1872,13 +1872,13 @@
           "anchor": "kit",
           "camera": {
             "from": {
-              "dist": 30,
-              "height": 9,
+              "dist": 34,
+              "height": 10,
               "azimuth": 8
             },
             "to": {
-              "dist": 54,
-              "height": 26,
+              "dist": 60,
+              "height": 28,
               "azimuth": -14
             }
           },

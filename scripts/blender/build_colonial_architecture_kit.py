@@ -337,6 +337,15 @@ def casona(mats, lod):
     return kit
 
 
+def casona_row(mats, lod):
+    """Three casonas in a row: one placement for a street front. A 1.2 m gap keeps each tiled roof
+    reading as its own house instead of one long barracks roof."""
+    kit = Kit(mats, lod, 122)
+    for dx in (-10.2, 0.0, 10.2):
+        ak.merge_kit(kit, casona(mats, lod), (dx, 0.0, 0.0))
+    return kit
+
+
 def portal(mats, lod):
     """A covered arcade of four arches, open to the plaza, with a tiled roof."""
     kit = Kit(mats, lod, 131)
@@ -388,6 +397,7 @@ ASSETS = {
     'catedral': catedral,
     'cabildo': cabildo,
     'casona': casona,
+    'casona_row': casona_row,
     'portal': portal,
     'plaza': plaza,
     'pileta': pileta,
@@ -398,13 +408,14 @@ CONFIDENCE = {
     'catedral': 'inferred',
     'cabildo': 'inferred',
     'casona': 'documented',
+    'casona_row': 'documented',
     'portal': 'inferred',
     'plaza': 'documented',
     'pileta': 'documented',
     'patio_wall': 'documented',
 }
 
-BUDGET = {'catedral': MONUMENT_BUDGET}
+BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET}
 
 
 
@@ -529,8 +540,10 @@ def main():
         with open(os.path.join(EXPORT_DIR, f'colonial_{asset}_manifest.json'), 'w') as fh:
             json.dump(manifest, fh, indent=2)
             fh.write('\n')
-    os.makedirs(os.path.dirname(SOURCE_BLEND), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=SOURCE_BLEND, compress=True)
+    # A targeted `--only` rebuild must not overwrite the kit scene with just those pieces.
+    if not args.only:
+        os.makedirs(os.path.dirname(SOURCE_BLEND), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=SOURCE_BLEND, compress=True)
     if failures:
         raise SystemExit('over budget: ' + '; '.join(failures))
 

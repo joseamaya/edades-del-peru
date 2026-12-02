@@ -92,14 +92,15 @@ was checked against:
   west (the scripted sortie leaves through them), four corner bastions, a 30 × 24 m courtyard, the magazine
   in the north-west quadrant and the well in the south-east one. The courtyard stays open; the generic
   enemy centre and houses still spawn inside the fort, as the mission's besieged garrison.
-- **Tarapacá.** The 18 × 11 m plaza at the village centre, the chapel closing the west end, eight houses
-  around it, the east street clear for the first Chilean column, the crest parapet and three outcrops, and
-  the Pachica hamlet with its four houses and three-wall corral. The houses, chapel, corral, parapet and
+- **Tarapacá.** The 18 × 11 m plaza at the village centre, the chapel closing the west end, two rows of
+  three adobe houses (`adobe_row`) plus two outlying houses, the east street clear for the first Chilean
+  column, the crest parapet and three outcrops, and the Pachica hamlet with its four houses and three-wall
+  corral. The houses, chapel, corral, parapet and
   outcrops block; the plaza and street stay walkable.
 - **Miraflores (1881).** The village the redoubts defended: a packed street with the chapel at its west end,
-  eight adobe houses, a well and a three-wall corral; the east side stays open for the patriot camp. It
-  replaces the colonial Plaza Mayor that earlier missions reused; the redoubts themselves are the player's
-  forts at the objective nodes.
+  two rows of three adobe houses (`adobe_row`), a well and a three-wall corral; the east side stays open for
+  the patriot camp. It replaces the colonial Plaza Mayor that earlier missions reused; the redoubts
+  themselves are the player's forts at the objective nodes.
 
 ## Attested elements and abstractions
 

@@ -431,6 +431,15 @@ def adobe_house(mats, lod):
     return kit
 
 
+def adobe_row(mats, lod):
+    """Three flat-roofed adobe houses in a row, doors to +Z: a street front in one placement, with a gap
+    between the parapets so each house keeps its own silhouette."""
+    kit = Kit(mats, lod, 302)
+    for dx in (-8.8, 0.0, 8.8):
+        ak.merge_kit(kit, adobe_house(mats, lod), (dx, 0.0, 0.0))
+    return kit
+
+
 def corral_wall(mats, lod):
     """A 10 m stone corral wall, low enough to read as a pen rather than a fort."""
     kit = Kit(mats, lod, 311)
@@ -476,6 +485,7 @@ ASSETS = {
     'well': well,
     'chapel': chapel,
     'adobe_house': adobe_house,
+    'adobe_row': adobe_row,
     'corral_wall': corral_wall,
     'parapet': parapet,
     'outcrop': outcrop,
@@ -493,12 +503,13 @@ CONFIDENCE = {
     'well': 'inferred',
     'chapel': 'inferred',
     'adobe_house': 'documented',
+    'adobe_row': 'documented',
     'corral_wall': 'documented',
     'parapet': 'inferred',
     'outcrop': 'documented',
 }
 
-BUDGET = {'chapel': MONUMENT_BUDGET, 'bastion': MONUMENT_BUDGET}
+BUDGET = {'chapel': MONUMENT_BUDGET, 'bastion': MONUMENT_BUDGET, 'adobe_row': ak.BLOCK_BUDGET}
 
 
 def assign_uvs(bm, materials):
@@ -620,8 +631,10 @@ def main():
         with open(os.path.join(EXPORT_DIR, f'republic_{asset}_manifest.json'), 'w') as fh:
             json.dump(manifest, fh, indent=2)
             fh.write('\n')
-    os.makedirs(os.path.dirname(SOURCE_BLEND), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=SOURCE_BLEND, compress=True)
+    # A targeted `--only` rebuild must not overwrite the kit scene with just those pieces.
+    if not args.only:
+        os.makedirs(os.path.dirname(SOURCE_BLEND), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=SOURCE_BLEND, compress=True)
     if failures:
         raise SystemExit('over budget: ' + '; '.join(failures))
 

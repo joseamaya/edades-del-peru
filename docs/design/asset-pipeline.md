@@ -60,6 +60,10 @@ game integration               StaticModel / modelAssets / UI
    `PROVENANCE.md` and, where the kit uses one, the source CSV.
 8. Preview the RTS view; capture it for the PR. `yarn bench:check` for the structural budget.
 
+
+> A targeted build (`--only=<piece>`) writes the exports and game copies but **does not** rewrite the
+> kit `.blend`; run the script without `--only` to refresh the source scene.
+
 ## Path B · Character or unit (rigged GLB)
 
 1. Decide the character and its certainty in [`characters.md`](./characters.md). A named character needs a
