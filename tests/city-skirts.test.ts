@@ -3,17 +3,21 @@ import { fileURLToPath } from 'node:url';
 import * as prettier from 'prettier';
 import { describe, expect, it } from 'vitest';
 import { citySkirtBlockers, citySkirtPlacements } from '../src/model/defs/cityFabric';
+import { MISSIONS } from '../src/campaign/defs/campaign';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import {
   CLEARANCE,
   computeSkirts,
+  CONTIGUITY,
   EDGE_MARGIN,
+  MAP_SIZE,
   MAX_RELIEF,
   missionFields,
   missionKeepouts,
   PLANS,
   reliefOf,
   renderSkirts,
+  riverDistance,
   ROWS,
   manzanaRect,
 } from '../scripts/city_skirts';
@@ -38,8 +42,6 @@ function blocksOf(id: (typeof PLANS)[number]['id']) {
     if (!b) throw new Error(`${id}: an odd number of rows`);
     const axis = Math.abs(a.x - b.x) > Math.abs(a.z - b.z) ? ('z' as const) : ('x' as const);
     blocks.push({
-      a,
-      b,
       since: a.since,
       rect: manzanaRect(plan.kit, (a.x + b.x) / 2, (a.z + b.z) / 2, axis),
     });
@@ -96,15 +98,54 @@ describe('city skirts', () => {
       const fields = missionFields(plan.id);
       for (const blocker of citySkirtBlockers(plan.id)) {
         expect(blocker.x - blocker.w / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
-        expect(blocker.x + blocker.w / 2).toBeLessThanOrEqual(256 - EDGE_MARGIN);
+        expect(blocker.x + blocker.w / 2).toBeLessThanOrEqual(MAP_SIZE - EDGE_MARGIN);
         expect(blocker.z - blocker.d / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
-        expect(blocker.z + blocker.d / 2).toBeLessThanOrEqual(256 - EDGE_MARGIN);
+        expect(blocker.z + blocker.d / 2).toBeLessThanOrEqual(MAP_SIZE - EDGE_MARGIN);
       }
       for (const block of blocksOf(plan.id)) {
         for (const field of fields) {
           expect(reliefOf(field, block.rect), `${plan.id} @ ${block.rect.x},${block.rect.z}`).toBeLessThanOrEqual(
             MAX_RELIEF,
           );
+        }
+      }
+    }
+  });
+
+  it('never stands across a field from the city or in the river', () => {
+    for (const plan of PLANS) {
+      const fields = missionFields(plan.id);
+      const reach = plan.contiguity ?? CONTIGUITY;
+      for (const block of blocksOf(plan.id)) {
+        const gap = Math.min(
+          ...plan.baseBlockers.map((b) =>
+            Math.hypot(
+              Math.max(0, Math.abs(block.rect.x - b.x) - (block.rect.w + b.w) / 2),
+              Math.max(0, Math.abs(block.rect.z - b.z) - (block.rect.d + b.d) / 2),
+            ),
+          ),
+        );
+        expect(gap, `${plan.id} @ ${block.rect.x},${block.rect.z}`).toBeLessThanOrEqual(reach);
+        for (const field of fields) {
+          expect(riverDistance(field, block.rect), `${plan.id} @ ${block.rect.x},${block.rect.z}`).toBeGreaterThan(6);
+        }
+      }
+    }
+  });
+
+  it('keeps every mission base and enemy base out of the houses', () => {
+    for (const plan of PLANS) {
+      const fabric = citySkirtBlockers(plan.id);
+      for (const mission of MISSIONS) {
+        const site = mission.layout?.site;
+        if (site?.id !== plan.id) continue;
+        const size = mission.map?.size ?? MAP_SIZE;
+        for (const anchor of [mission.layout?.base, mission.layout?.enemyBase]) {
+          if (!anchor) continue;
+          const x = anchor.x * size;
+          const z = anchor.z * size;
+          const covered = fabric.some((blocker) => overlaps(blocker, { x, z, w: 0, d: 0 }));
+          expect(covered, `${mission.id} base @ ${x},${z}`).toBe(false);
         }
       }
     }

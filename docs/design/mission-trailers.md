@@ -124,6 +124,11 @@ Limas are
 [`../media/mission-trailers/lima-eras.webp`](../media/mission-trailers/lima-eras.webp): the founding traza of
 1535 (the mission's Act I), the besieged city of 1536 (the trailer's opening) and the built city of 1821.
 
+`scripts/trailer_sheets.py` rebuilds all four sheets from the rendered MP4s in
+`review/mission-trailers-{16x9,9x16}/`. The before/after pair needs the same opening captured from `main`
+and from the branch (`--before`, `--after`), and `lima-eras.webp` needs a still of Lima 1535 in its `traza`
+phase (`--lima-traza`); the script's docstring has the exact commands.
+
 ## Known first-pass limits
 
 - Framing is calibrated per mission at contact-sheet scale; a hand pass per mission will still improve

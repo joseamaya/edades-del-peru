@@ -34,7 +34,7 @@ export function citySkirtBlockers(id: CitySkirtSiteId): SiteBlocker[] {
 
 /** Whether a site has fabric at all: the mission boundary asks about any authored site. */
 export function hasCitySkirt(id: string): id is CitySkirtSiteId {
-  return id in CITY_SKIRTS;
+  return Object.hasOwn(CITY_SKIRTS, id);
 }
 
 /** Whether (x, z) falls inside the fabric (grown by `pad`), so scatter leaves the houses a yard. */

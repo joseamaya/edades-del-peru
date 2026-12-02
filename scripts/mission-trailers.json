@@ -683,14 +683,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 88,
-              "height": 34,
-              "azimuth": -30
+              "dist": 138,
+              "height": 52,
+              "azimuth": -42
             },
             "to": {
-              "dist": 60,
-              "height": 20,
-              "azimuth": -6
+              "dist": 104,
+              "height": 36,
+              "azimuth": -16
             }
           },
           "fov": 44,
@@ -961,14 +961,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 88,
-              "height": 34,
-              "azimuth": -30
+              "dist": 138,
+              "height": 52,
+              "azimuth": -42
             },
             "to": {
-              "dist": 60,
-              "height": 20,
-              "azimuth": -6
+              "dist": 104,
+              "height": 36,
+              "azimuth": -16
             }
           },
           "fov": 44

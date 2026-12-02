@@ -25,7 +25,7 @@ import {
 } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES, COLONIAL_SITE_POINT, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 
-const MAP_SIZE = 256;
+export const MAP_SIZE = 256;
 /** Metres kept free at the map edge (the ground gives way to the sea and the hills). */
 export const EDGE_MARGIN = 14;
 /** Lane between two manzanas: two row depths plus this street. */
@@ -39,7 +39,7 @@ const SETTLEMENT_RADIUS = 14;
 /** Most relief a block may span: the houses are seated on the low side, so a steeper slope would sink. */
 export const MAX_RELIEF = 2.5;
 /** How close a new block must sit to the authored city: a street across, not a satellite hamlet. */
-const CONTIGUITY = 36;
+export const CONTIGUITY = 36;
 
 type Kit = 'colonial' | 'cusco' | 'republic';
 
@@ -353,21 +353,25 @@ export function missionFields(siteId: SkirtSiteId): AuthoredHeightField[] {
   return fields;
 }
 
-/** Distance from a block to the authored river centreline, or Infinity when the site has no river. */
-function riverDistance(field: AuthoredHeightField, rect: Rect): number {
+/** Clearance from a block to the authored river's water edge (Infinity when the site has no river). */
+export function riverDistance(field: AuthoredHeightField, rect: Rect): number {
   const path = field.river?.path;
   if (!path) return Infinity;
-  const x = Math.max(rect.x - rect.w / 2, Math.min(rect.x + rect.w / 2, path[0]![0]!));
   let best = Infinity;
   for (let i = 1; i < path.length; i++) {
     const [ax, az] = path[i - 1]!;
     const [bx, bz] = path[i]!;
-    const vx = bx - ax;
-    const vz = bz - az;
-    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (rect.z - az) * vz) / (vx * vx + vz * vz)));
-    best = Math.min(best, Math.hypot(x - (ax + vx * t), rect.z - (az + vz * t)));
+    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));
+    for (let step = 0; step <= steps; step++) {
+      const t = step / steps;
+      const x = ax + (bx - ax) * t;
+      const z = az + (bz - az) * t;
+      const dx = Math.max(0, Math.abs(x - rect.x) - rect.w / 2);
+      const dz = Math.max(0, Math.abs(z - rect.z) - rect.d / 2);
+      best = Math.min(best, Math.hypot(dx, dz));
+    }
   }
-  return best - Math.max(rect.w, rect.d) / 2 - (field.river?.halfWidth ?? 0);
+  return best - (field.river?.halfWidth ?? 0);
 }
 
 /** Metres between the lowest and highest ground under a block (a 3 x 3 sample of its footprint). */
