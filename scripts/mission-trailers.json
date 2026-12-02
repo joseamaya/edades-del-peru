@@ -1,0 +1,1982 @@
+{
+  "fps": 30,
+  "end": {
+    "seconds": 5,
+    "title": "EDADES DEL PERÚ",
+    "tagline": "ESTRATEGIA HISTÓRICA EN TIEMPO REAL",
+    "line": "20 MISIONES · DE CARAL A LA BREÑA",
+    "cta": "JUEGA GRATIS EN TU NAVEGADOR",
+    "url": "joseamaya.github.io/edades-del-peru"
+  },
+  "missions": {
+    "m1_caral": {
+      "number": 1,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Ciudad Sagrada",
+      "place": "Caral · c. 3000–1800 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.28,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 64,
+              "height": 24,
+              "azimuth": -14,
+              "lookDz": -12,
+              "lookHeight": 5
+            },
+            "to": {
+              "dist": 44,
+              "height": 15,
+              "azimuth": 6,
+              "lookDz": -12,
+              "lookHeight": 5
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "preset": "caral",
+          "seconds": 6,
+          "hud": true
+        },
+        {
+          "name": "valle",
+          "seconds": 4.5,
+          "time": 0.3,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [
+                58,
+                128
+              ],
+              "to": [
+                40,
+                118
+              ],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [
+              74,
+              6,
+              139
+            ],
+            [
+              70,
+              6.5,
+              134
+            ]
+          ],
+          "look": [
+            [
+              50,
+              1.2,
+              118
+            ],
+            [
+              48,
+              1.4,
+              116
+            ]
+          ],
+          "fov": 40
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.42,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12,
+              "lookDz": -12,
+              "lookHeight": 5
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20,
+              "lookDz": -12,
+              "lookHeight": 5
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m2_chavin": {
+      "number": 2,
+      "act": "CULTURAS PREINCAS",
+      "title": "El Oráculo de Chavín",
+      "place": "Chavín de Huántar · c. 900–200 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.34,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 50,
+              "height": 16,
+              "azimuth": 196
+            },
+            "to": {
+              "dist": 34,
+              "height": 10,
+              "azimuth": 188
+            }
+          },
+          "fov": 44,
+          "phases": [
+            [
+              0,
+              "old_temple"
+            ]
+          ]
+        },
+        {
+          "name": "momento",
+          "preset": "chavin",
+          "seconds": 5.5,
+          "phases": [
+            [
+              0,
+              "old_temple"
+            ]
+          ],
+          "anchor": "site"
+        },
+        {
+          "name": "juego",
+          "preset": "chavin",
+          "seconds": 5,
+          "hud": true,
+          "phases": [
+            [
+              0,
+              "old_temple"
+            ]
+          ],
+          "rts": {
+            "at": [
+              146,
+              139
+            ],
+            "to": [
+              141,
+              135
+            ],
+            "height": [
+              42,
+              38
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.44,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 8,
+              "azimuth": 186
+            },
+            "to": {
+              "dist": 70,
+              "height": 26,
+              "azimuth": 196
+            }
+          },
+          "fov": 44,
+          "phases": [
+            [
+              0,
+              "old_temple"
+            ]
+          ]
+        }
+      ]
+    },
+    "m3_moche_recuay": {
+      "number": 3,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Frontera de los Valles",
+      "place": "Moche y Recuay · c. 300–800 d.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.38,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "moche",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "preset": "moche",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.48,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m4_wari": {
+      "number": 4,
+      "act": "CULTURAS PREINCAS",
+      "title": "El Horizonte Medio",
+      "place": "Wari · c. 600–1000 d.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.36,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.36,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "wari_guardian",
+              "owner": 0,
+              "count": 4,
+              "dx": -20,
+              "dz": 14,
+              "toDx": 26,
+              "toDz": -10,
+              "order": "move"
+            },
+            {
+              "anchor": "site",
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "dx": -24,
+              "dz": 18,
+              "toDx": 26,
+              "toDz": -8,
+              "order": "move"
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 48,
+              "height": 14,
+              "azimuth": 58
+            },
+            "to": {
+              "dist": 38,
+              "height": 10,
+              "azimuth": 46
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "wari_guardian",
+              "owner": 0,
+              "count": 4,
+              "dx": -20,
+              "dz": 14,
+              "toDx": 26,
+              "toDz": -10,
+              "order": "move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "dx": -24,
+              "dz": 18,
+              "toDx": 26,
+              "toDz": -8,
+              "order": "move",
+              "select": false
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.36
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.46,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_tambotoco": {
+      "number": 5,
+      "act": "EL TAHUANTINSUYO",
+      "title": "Los hijos de Tambotoco",
+      "place": "Pacaritambo · leyenda",
+      "hero": "Ayar Manco",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.42,
+          "anchor": "opening",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "tambotoco",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "preset": "tambotoco",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "opening",
+            "height": [
+              34,
+              30
+            ],
+            "follow": true
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.52,
+          "anchor": "opening",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ],
+      "highlandKits": true
+    },
+    "m5_yahuar_pampa": {
+      "number": 6,
+      "act": "EL TAHUANTINSUYO",
+      "title": "Yahuar Pampa",
+      "place": "Cusco · 1438",
+      "hero": "Cusi Yupanqui",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.46,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "yahuar",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "preset": "yahuar",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.56,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m6_chimu_inca": {
+      "number": 7,
+      "act": "EL TAHUANTINSUYO",
+      "title": "La Guerra del Norte",
+      "place": "Costa norte · c. 1470",
+      "hero": "Túpac Yupanqui",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.48,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "chanchan",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "preset": "chanchan",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "at": [
+              158,
+              91
+            ],
+            "to": [
+              166,
+              90
+            ],
+            "height": [
+              40,
+              36
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.58,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m6b_guerra_civil": {
+      "number": 8,
+      "act": "EL TAHUANTINSUYO",
+      "title": "La Guerra Civil",
+      "place": "Cusco–Quito · 1529–1532",
+      "hero": "Quizquiz",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.5,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.5,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": false
+            },
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 1,
+              "count": 12,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 48,
+              "height": 14,
+              "azimuth": 58
+            },
+            "to": {
+              "dist": 38,
+              "height": 10,
+              "azimuth": 46
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 1,
+              "count": 12,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.5
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.6,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_lima": {
+      "number": 9,
+      "act": "EL VIRREINATO",
+      "title": "La Ciudad de los Reyes",
+      "place": "Lima · 1535–1536",
+      "hero": "Francisco Pizarro",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.32,
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44,
+          "phases": [
+            [
+              0,
+              "ciudad"
+            ]
+          ]
+        },
+        {
+          "name": "juego",
+          "preset": "g_construye",
+          "seconds": 6,
+          "phases": [
+            [
+              0,
+              "ciudad"
+            ]
+          ],
+          "hud": true
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.42,
+          "phases": [
+            [
+              0,
+              "ciudad"
+            ]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [
+                82,
+                188
+              ],
+              "to": [
+                96,
+                184
+              ],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 6,
+              "at": [
+                78,
+                190
+              ],
+              "to": [
+                92,
+                186
+              ],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [
+              76,
+              7,
+              200
+            ],
+            [
+              80,
+              6,
+              196
+            ]
+          ],
+          "look": [
+            [
+              94,
+              3,
+              182
+            ],
+            [
+              96,
+              3,
+              181
+            ]
+          ],
+          "fov": 44
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.42,
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44,
+          "phases": [
+            [
+              0,
+              "ciudad"
+            ]
+          ]
+        }
+      ]
+    },
+    "m_cusco_1536": {
+      "number": 10,
+      "act": "EL VIRREINATO",
+      "title": "Cusco en llamas",
+      "place": "Cusco · 1536",
+      "hero": "Manco Inca",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.34,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "cusco_llamas",
+          "seconds": 5.5,
+          "grade": "night"
+        },
+        {
+          "name": "juego",
+          "preset": "cusco_llamas",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.44,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_vilcabamba": {
+      "number": 11,
+      "act": "EL VIRREINATO",
+      "title": "El último Inca",
+      "place": "Vilcabamba · 1572",
+      "hero": "Curi Paucar",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.66,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "vilcabamba",
+          "seconds": 5.5,
+          "grade": "night"
+        },
+        {
+          "name": "juego",
+          "preset": "vilcabamba",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "at": [
+              191,
+              79
+            ],
+            "to": [
+              192,
+              81
+            ],
+            "height": [
+              38,
+              34
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.72,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m7_tupac_amaru": {
+      "number": 12,
+      "act": "EL VIRREINATO",
+      "title": "La Gran Rebelión",
+      "place": "Cusco · 1780–1781",
+      "hero": "Túpac Amaru II",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.68,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "tupac",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "preset": "tupac",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.74,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_junta_cusco": {
+      "number": 13,
+      "act": "LA INDEPENDENCIA",
+      "title": "La Junta del Cusco",
+      "place": "Cusco · 1814–1815",
+      "hero": "Mateo García Pumacahua",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.36,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.38,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": false
+            },
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 1,
+              "count": 12,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "cavalry",
+              "owner": 0,
+              "count": 4,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": false
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 48,
+              "height": 14,
+              "azimuth": 58
+            },
+            "to": {
+              "dist": 38,
+              "height": 10,
+              "azimuth": 46
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 1,
+              "count": 12,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "cavalry",
+              "owner": 0,
+              "count": 4,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.38
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.44,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_lima_1821": {
+      "number": 14,
+      "act": "LA INDEPENDENCIA",
+      "title": "El cerco de Lima",
+      "place": "Lima y Callao · 1821",
+      "hero": "José de San Martín",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.34,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.36,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": false
+            },
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 1,
+              "count": 12,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "cavalry",
+              "owner": 0,
+              "count": 4,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": false
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 48,
+              "height": 14,
+              "azimuth": 58
+            },
+            "to": {
+              "dist": 38,
+              "height": 10,
+              "azimuth": 46
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 1,
+              "count": 12,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "cavalry",
+              "owner": 0,
+              "count": 4,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.36
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.44,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m8_independencia": {
+      "number": 15,
+      "act": "LA INDEPENDENCIA",
+      "title": "La Independencia",
+      "place": "Junín–Ayacucho · 1824",
+      "hero": "Antonio José de Sucre",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.38,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "preset": "g_conquista",
+          "seconds": 6,
+          "hud": true
+        },
+        {
+          "name": "momento",
+          "preset": "junin",
+          "seconds": 5.5
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.46,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_real_felipe": {
+      "number": 16,
+      "act": "LA INDEPENDENCIA",
+      "title": "El último bastión",
+      "place": "Callao · 1824–1826",
+      "hero": "Bartolomé Salom",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.4,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "preset": "g_resiste",
+          "seconds": 6,
+          "hud": true
+        },
+        {
+          "name": "momento",
+          "preset": "real_felipe",
+          "seconds": 5.5
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.5,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_tarapaca": {
+      "number": 17,
+      "act": "LA REPÚBLICA",
+      "title": "La quebrada",
+      "place": "Tarapacá · 27 de noviembre de 1879",
+      "hero": "Andrés A. Cáceres",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.5,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.52,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": false
+            },
+            {
+              "anchor": "site",
+              "kind": "chile_infante",
+              "owner": 1,
+              "count": 14,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "rifleman",
+              "owner": 0,
+              "count": 6,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": false
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 48,
+              "height": 14,
+              "azimuth": 58
+            },
+            "to": {
+              "dist": 38,
+              "height": 10,
+              "azimuth": 46
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "chile_infante",
+              "owner": 1,
+              "count": 14,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "rifleman",
+              "owner": 0,
+              "count": 6,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.52
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.58,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m9_guerra_pacifico": {
+      "number": 18,
+      "act": "LA REPÚBLICA",
+      "title": "La Defensa de Arica",
+      "place": "Arica · 1880",
+      "hero": "Francisco Bolognesi",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.56,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "arica",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "preset": "arica",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.64,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_miraflores": {
+      "number": 19,
+      "act": "LA REPÚBLICA",
+      "title": "Los reductos",
+      "place": "San Juan y Miraflores · 1881",
+      "hero": "Andrés A. Cáceres",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.54,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "seconds": 5.5,
+          "time": 0.56,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "rifleman",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": false
+            },
+            {
+              "anchor": "site",
+              "kind": "chile_infante",
+              "owner": 1,
+              "count": 14,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "artillery",
+              "owner": 0,
+              "count": 2,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": false
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 48,
+              "height": 14,
+              "azimuth": 58
+            },
+            "to": {
+              "dist": 38,
+              "height": 10,
+              "azimuth": 46
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "rifleman",
+              "owner": 0,
+              "count": 12,
+              "dx": -16,
+              "dz": 12,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "chile_infante",
+              "owner": 1,
+              "count": 14,
+              "dx": 16,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            },
+            {
+              "anchor": "site",
+              "kind": "artillery",
+              "owner": 0,
+              "count": 2,
+              "dx": -20,
+              "dz": 16,
+              "toDx": 22,
+              "toDz": -6,
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.56
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.62,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    },
+    "m_brena": {
+      "number": 20,
+      "act": "LA REPÚBLICA",
+      "title": "El brujo de los Andes",
+      "place": "Sierra central · 1882–1883",
+      "hero": "Andrés A. Cáceres",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 5.5,
+          "time": 0.6,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 78,
+              "height": 30,
+              "azimuth": -12
+            },
+            "to": {
+              "dist": 50,
+              "height": 17,
+              "azimuth": 8
+            }
+          },
+          "fov": 44
+        },
+        {
+          "name": "momento",
+          "preset": "brena",
+          "seconds": 5.5
+        },
+        {
+          "name": "juego",
+          "seconds": 5,
+          "hud": true,
+          "rts": {
+            "anchor": "site",
+            "height": [
+              46,
+              42
+            ],
+            "follow": true
+          },
+          "time": 0.7,
+          "warmup": 3.0,
+          "rows": [
+            {
+              "anchor": "site",
+              "kind": "rifleman",
+              "owner": 0,
+              "count": 12,
+              "dx": -14,
+              "dz": 10,
+              "toDx": 22,
+              "toDz": -8,
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "anchor": "site",
+              "kind": "chile_infante",
+              "owner": 1,
+              "count": 12,
+              "dx": 14,
+              "dz": -8,
+              "toDx": -22,
+              "toDz": 8,
+              "order": "attack_move"
+            }
+          ]
+        },
+        {
+          "name": "cierre",
+          "seconds": 5.5,
+          "time": 0.7,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 11,
+              "azimuth": 12
+            },
+            "to": {
+              "dist": 94,
+              "height": 46,
+              "azimuth": -20
+            }
+          },
+          "fov": 44
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * Cut a per-mission trailer from `scripts/mission-trailers.json`: the plan's shots in order, a title card over
+ * the opening (mission, campaign, place), the standard end card over the closing shot, the same grade as the
+ * 60 s trailer, and `--music` muxed on top. Shots marked `"grade": "night"` get the day-for-night grade.
+ *
+ * Usage:
+ *   python3 scripts/mission_trailer_music.py --mission=m1_caral --out=review/m1_caral-music.wav
+ *   node scripts/mission_trailer_edit.mjs --mission=m1_caral --format=16x9
+ */
+import fs from 'fs';
+import path from 'path';
+import { cliArg, reviewDir } from './lib.mjs';
+import { formatTarget, loadPlan, missionTimeline } from './mission_trailers_plan.mjs';
+import {
+  GOLD,
+  DISPLAY,
+  SANS,
+  GRADE_BASE,
+  run,
+  text,
+  mux,
+  cutVideo,
+  endCard,
+  endOverlay,
+  flash,
+  letterbox,
+  encodeSegments,
+} from './trailer_edit_lib.mjs';
+
+const PLAN = loadPlan();
+const mission = cliArg('mission', 'm1_caral');
+const plan = PLAN.missions[mission];
+if (!plan) throw new Error(`mission ${mission} is not in scripts/mission-trailers.json`);
+const FPS = PLAN.fps;
+const format = cliArg('format', '16x9');
+const { vertical, width, height } = formatTarget(format);
+const dir = path.resolve(cliArg('dir', path.join(reviewDir(), `mission-trailers-${format}`)));
+const music = path.resolve(cliArg('music', path.join(dir, `${mission}-music.wav`)));
+const out = path.resolve(cliArg('out', path.join(dir, `${mission}.mp4`)));
+const cover = out.replace(/\.mp4$/i, '-cover.jpg');
+
+const timeline = missionTimeline(PLAN, plan);
+const { total: TOTAL, end: END } = timeline;
+/** Segments in order, with the frame folder and the per-shot grade/HUD flags the cut needs. */
+const segments = timeline.shots.map((shot) => ({
+  ...shot,
+  folder: path.join(dir, mission, shot.name),
+  // The capture films `seconds + 0.4` so every shot has slack before its cut.
+  start: 4,
+}));
+const tmp = path.join(dir, mission, 'edit');
+fs.mkdirSync(tmp, { recursive: true });
+
+/** The opening title card: campaign, mission number, name and place over the first shot. */
+function titleCard(vertical) {
+  const k = vertical ? 0.8 : 1;
+  const end = Math.min(plan.shots[0].seconds - 0.1, 3.6);
+  const number = String(plan.number).padStart(2, '0');
+  return [
+    text(`MISIÓN ${number} · ${plan.act}`, {
+      font: SANS,
+      size: Math.round(30 * k),
+      color: GOLD,
+      y: vertical ? 'h*0.2' : 'h*0.24',
+      from: 0.35,
+      to: end,
+      spacing: 1,
+      border: 2,
+    }),
+    text(plan.title.toUpperCase(), {
+      font: DISPLAY,
+      size: vertical ? 74 : 100,
+      y: vertical ? 'h*0.245' : 'h*0.33',
+      from: 0.45,
+      to: end,
+      pop: true,
+      border: 4,
+    }),
+    text(plan.place.toUpperCase(), {
+      font: SANS,
+      size: Math.round(26 * k),
+      color: GOLD,
+      y: vertical ? 'h*0.29' : 'h*0.43',
+      from: 0.7,
+      to: end,
+      border: 2,
+    }),
+  ];
+}
+
+function gradeAndTitles(list) {
+  const titleEnd = Math.min(plan.shots[0].seconds - 0.1, 3.6);
+  const noHud = segments
+    .filter((seg) => seg.hud)
+    .map((seg) => `between(t,${seg.t},${seg.t + seg.seconds})`)
+    .join('+');
+  const filters = [
+    ...GRADE_BASE,
+    ...letterbox(noHud, vertical),
+    endOverlay(END, TOTAL),
+    flash(END, 0.18, 0.85),
+    'fade=t=in:st=0:d=0.5',
+    `fade=t=out:st=${TOTAL - 0.7}:d=0.7`,
+    ...titleCard(vertical),
+    ...endCard(PLAN.end, { from: END, total: TOTAL, vertical }),
+  ].join(',');
+  return cutVideo(list, filters, { fps: FPS, out: path.join(tmp, 'graded.mp4') });
+}
+
+if (!fs.existsSync(music)) throw new Error(`missing music ${music} (run scripts/mission_trailer_music.py)`);
+const list = encodeSegments(segments, { fps: FPS, width, height, tmp });
+mux(gradeAndTitles(list), music, out);
+// The cover is the mission, not the brand card: a frame under its title card.
+run(['-ss', String(plan.shots[0].seconds * 0.45), '-i', out, '-frames:v', '1', '-q:v', '2', cover]);
+console.log(
+  `[mission-edit] ${out} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB, ${TOTAL.toFixed(1)} s) + ${path.basename(cover)}`,
+);

@@ -149,3 +149,11 @@ node scripts/trailer60_edit.mjs --format=16x9         # review/trailer60-16x9.mp
 La apertura y el cierre reutilizan `review/trailer-epic-<formato>/caral-amanecer` y `final-caral`. El motor
 no oscurece la escena de noche (el sol queda alto), así que las tomas con `"grade": "night"` se etalonan en
 el montaje; el fuego sigue siendo lo más brillante.
+
+## Tráiler por misión (implementado)
+
+Cada una de las 20 misiones tiene su propio tráiler de ~20 s con el lenguaje visual de este guion: apertura
+del sitio, un momento de la misión, una toma de juego con HUD y cierre con la tarjeta final. El guion vive
+versionado en `scripts/mission-trailers.json` (ya no en scripts ignorados) y se captura, musicaliza y monta
+con `yarn trailer:mission --mission=<id>`. Detalle y calibración en
+[`../design/mission-trailers.md`](../design/mission-trailers.md).

@@ -35,5 +35,14 @@ __pycache__/
 
 # Temporary capture scripts from local sessions
 .tmpcap/
-# Local trailer experiments (kept on disk, not part of the game)
+# Local trailer experiments (kept on disk, not part of the game). The 60 s saga trailer and the shared
+# capture/edit/music modules behind the per-mission trailers are tracked on purpose.
 scripts/trailer_*
+!scripts/trailer60.json
+!scripts/trailer60.mjs
+!scripts/trailer60_edit.mjs
+!scripts/trailer60_music.py
+!scripts/trailer_stages.mjs
+!scripts/trailer_capture_lib.mjs
+!scripts/trailer_edit_lib.mjs
+!scripts/trailer_music_lib.py
