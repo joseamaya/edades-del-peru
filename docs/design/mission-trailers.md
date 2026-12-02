@@ -119,7 +119,10 @@ The rendered contact sheets live with the docs, one frame per mission:
 before/after of the denser cities is
 [`../media/mission-trailers/cities-before-after.webp`](../media/mission-trailers/cities-before-after.webp), and
 the eight re-framed openings are in
-[`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp).
+[`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp). The two
+Limas are
+[`../media/mission-trailers/lima-eras.webp`](../media/mission-trailers/lima-eras.webp): the founding traza of
+1535 (the mission's Act I), the besieged city of 1536 (the trailer's opening) and the built city of 1821.
 
 ## Known first-pass limits
 
