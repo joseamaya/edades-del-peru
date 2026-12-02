@@ -15,7 +15,7 @@ import {
   type CampaignProgress,
 } from '../campaign/progress';
 import { t } from '../i18n';
-import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
+import { CAMPAIGN_ART, MENU_BACKDROP, MENU_GALLERY, MISSION_ART } from './menuArt';
 import { escapeHtml as esc } from '../util/escapeHtml';
 
 /**
@@ -100,9 +100,61 @@ export function setBackdrop(parent: HTMLElement, image: string | undefined): voi
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) layers.forEach((l) => l.remove());
 }
 
+/** Seconds each age of the gallery stays on screen. */
+const GALLERY_SECONDS = 9;
+
+/**
+ * The title and main-menu backdrop: the ages of `MENU_GALLERY` crossfade in turn under drifting embers,
+ * with the scene's caption in the corner. Reduced motion keeps the first age, without embers. The
+ * cycle stops once the screen leaves the page.
+ */
+function gallery(overlay: HTMLElement): void {
+  const first = MENU_GALLERY[0]!;
+  backdrop(overlay, first.image);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const caption = document.createElement('div');
+  caption.className = 'ed-epic-caption';
+  caption.setAttribute('aria-hidden', 'true');
+  caption.textContent = t(`hud.menu.gallery.${first.caption}`);
+  overlay.querySelector(':scope > .ed-epic-shade')!.after(caption);
+  if (reduced) return;
+  const embers = document.createElement('div');
+  embers.className = 'ed-epic-embers';
+  embers.setAttribute('aria-hidden', 'true');
+  embers.innerHTML = Array.from({ length: 22 }, (_, i) => {
+    const x = (i * 37) % 100;
+    const size = 2 + ((i * 7) % 4);
+    const time = 9 + ((i * 5) % 9);
+    const delay = -((i * 13) % 17);
+    const sway = ((i % 5) - 2) * 18;
+    return `<i style="--x:${x}%;--s:${size}px;--t:${time}s;--d:${delay}s;--w:${sway}px"></i>`;
+  }).join('');
+  caption.after(embers);
+  let index = 0;
+  const timer = window.setInterval(() => {
+    if (!overlay.isConnected) {
+      window.clearInterval(timer);
+      return;
+    }
+    index = (index + 1) % MENU_GALLERY.length;
+    const age = MENU_GALLERY[index]!;
+    // Load the frame before the crossfade starts, so it never fades in half drawn.
+    const img = new Image();
+    img.onload = () => {
+      if (!overlay.isConnected) return;
+      setBackdrop(overlay, age.image);
+      caption.classList.remove('ed-epic-caption--in');
+      void caption.offsetWidth;
+      caption.textContent = t(`hud.menu.gallery.${age.caption}`);
+      caption.classList.add('ed-epic-caption--in');
+    };
+    img.src = age.image;
+  }, GALLERY_SECONDS * 1000);
+}
+
 /** Dress the first-launch title gate with the animated backdrop and the gold title. */
 export function decorateTitleScreen(overlay: HTMLElement): void {
-  backdrop(overlay);
+  gallery(overlay);
   overlay.querySelector('h1')?.insertAdjacentHTML('afterend', '<div class="ed-epic-band" aria-hidden="true"></div>');
 }
 
@@ -110,7 +162,7 @@ export function decorateTitleScreen(overlay: HTMLElement): void {
 export function renderMainMenu(overlay: HTMLElement, a: MainMenuActions): void {
   ensureStyles();
   overlay.classList.add('ed-epic');
-  backdrop(overlay);
+  gallery(overlay);
   const path = seriesMissions();
   const next = nextSeriesMission(a.progress);
   const done = path.filter((m) => isMissionCompleted(a.progress, m.missionId)).length;
@@ -379,6 +431,16 @@ const CSS = /* css */ `
     radial-gradient(ellipse at 70% 40%, transparent 0%, rgba(4,6,9,.18) 45%, rgba(4,6,9,.72) 100%),
     linear-gradient(90deg, rgba(4,6,9,.94) 0%, rgba(4,6,9,.7) 30%, rgba(4,6,9,0) 62%),
     linear-gradient(0deg, rgba(4,6,9,.9) 0%, rgba(4,6,9,0) 42%); }
+  .ed-epic-caption { position: absolute; z-index: 1; top: clamp(20px, 4vh, 44px); right: clamp(20px, 4vw, 64px); display: flex; align-items: center; gap: 10px; pointer-events: none;
+    color: #f0dca6; font-family: Georgia, serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,.95); opacity: .85; }
+  .ed-epic-caption::before { content: ''; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .ed-epic-caption--in { animation: ed-epic-fade 1.4s ease-out both; }
+  .ed-epic-embers { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .ed-epic-embers i { position: absolute; left: var(--x); bottom: -12px; width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, #fff1c4 0%, #f3b54a 45%, rgba(230,120,40,0) 72%); box-shadow: 0 0 8px 2px rgba(243,170,70,.55);
+    animation: ed-epic-ember var(--t) linear var(--d) infinite; }
+  @keyframes ed-epic-ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: .9; } 70% { opacity: .55; } 100% { opacity: 0; transform: translate(var(--w), -78vh) scale(.4); } }
+  @media (max-width: 900px) { .ed-epic-caption { display: none; } }
   @keyframes ed-epic-drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-2%, -1.5%); } }
   @keyframes ed-epic-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .ed-epic-bg, .ed-epic .ed-menu-shell > *, .ed-senda-card { animation: none !important; } }

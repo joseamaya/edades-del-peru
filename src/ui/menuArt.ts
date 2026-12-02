@@ -9,6 +9,22 @@ import { publicAsset } from '../util/publicAsset';
 
 export const MENU_BACKDROP = publicAsset('media/menu/caral-dawn.webp');
 
+/**
+ * The title and main-menu backdrop: one low, dusk-lit frame of the trailer per age, crossfading in
+ * order. `caption` keys the scene's name in the strings (`hud.menu.gallery.*`).
+ */
+export const MENU_GALLERY: readonly {
+  image: string;
+  caption: 'caral' | 'moche' | 'yahuar' | 'tupac' | 'junin' | 'brena';
+}[] = [
+  { image: publicAsset('media/menu/era-caral.webp'), caption: 'caral' },
+  { image: publicAsset('media/menu/era-moche.webp'), caption: 'moche' },
+  { image: publicAsset('media/menu/era-yahuar.webp'), caption: 'yahuar' },
+  { image: publicAsset('media/menu/era-tupac.webp'), caption: 'tupac' },
+  { image: publicAsset('media/menu/era-junin.webp'), caption: 'junin' },
+  { image: publicAsset('media/menu/era-brena.webp'), caption: 'brena' },
+];
+
 export const CAMPAIGN_ART: Partial<Record<CampaignId, string>> = {
   preinca: publicAsset('media/caral/cine-aspero.webp'),
   inca: publicAsset('media/cusco-inca/cine-cusco.webp'),
