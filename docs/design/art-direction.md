@@ -130,8 +130,8 @@ yields the site's pathfinding blockers (`layoutBlockers` in `architectureKit.ts`
 blocks cannot drift apart and no building can be walked through, headless included. Code-built geometry is
 kept only for continuous ground: terrain paint, paths, ground cover and scatter. Where the record is silent the
 kit takes a licence and its manifest says so (`confidence`, sources). Cusco (m_cusco_1536, m6b), the
-colonial cities (Lima 1535/1821, Cusco 1780/1814, Miraflores: `colonialCity.ts`), the Republican sites
-(Arica, Real Felipe, Tarapacá: `republicCity.ts`), Independencia/Breña (`independenceCity.ts`), the
+colonial cities (Lima 1535/1821, Cusco 1780/1814: `colonialCity.ts`), the Republican sites
+(Arica, Real Felipe, Tarapacá, Miraflores: `republicCity.ts`), Independencia/Breña (`independenceCity.ts`), the
 north-coast sites (Huacas de Moche and Chan Chan: `mocheChimuCity.ts`) and the highland sites (Wari and the
 Chanca pucará: `wariChancaCity.ts`) and Tambotoco (the Killke/ayllu hamlets, qollqas, ramadas and shrine
 platform: `tambotocoCity.ts`) are on the whole standard, blockers included. Caral (m1) and Chavín (m2) draw

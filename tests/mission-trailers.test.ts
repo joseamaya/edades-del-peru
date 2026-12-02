@@ -10,7 +10,7 @@ import { SHOTS } from '../scripts/trailer_stages.mjs';
  * mission exactly once and describe shots the capture scripts can actually film.
  */
 
-const ANCHORS = new Set(['site', 'opening', 'base', 'hero']);
+const ANCHORS = new Set(['site', 'kit', 'opening', 'base', 'hero']);
 const ACTS = new Set(['CULTURAS PREINCAS', 'EL TAHUANTINSUYO', 'EL VIRREINATO', 'LA INDEPENDENCIA', 'LA REPÚBLICA']);
 
 type Shot = {

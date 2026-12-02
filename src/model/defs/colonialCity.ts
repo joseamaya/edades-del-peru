@@ -2,8 +2,8 @@ import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './archit
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
- * The colonial city shared by Lima (1535, 1821), Cusco (1780, 1814) and Miraflores (1881): the Plaza
- * Mayor with its cathedral, cabildo, portales and balconied houses, assembled from the colonial
+ * The colonial city shared by Lima (1535, 1821), Cusco (1780, 1814): the Plaza Mayor with its cathedral,
+ * cabildo, portales and balconied houses, plus two residential manzanas, assembled from the colonial
  * architecture kit (`scripts/blender/build_colonial_architecture_kit.py`). One composition, placed at
  * each site's own anchor; the mission docs record what is documented and what is an abstraction.
  */
@@ -46,6 +46,21 @@ export function colonialLayoutAt(
   options: { omit?: readonly string[] } = {},
 ): readonly ArchPlacement[] {
   const building = (placement: ArchPlacement): ArchPlacement => (since ? { ...placement, since } : placement);
+  /** One residential manzana on a side of the plaza: two rows of casonas and the wall that closes it. */
+  const manzana = (side: 1 | -1): ArchPlacement[] => [
+    ...[32, 46].flatMap((dx) =>
+      [-14.5, 14.5].map((dz) =>
+        building({
+          asset: 'casona',
+          ...at(anchor, side * dx, dz),
+          // Doors face the plaza street on the near row and the lane on the far one.
+          rotY: -side * (Math.PI / 2),
+          scale: ONE,
+        }),
+      ),
+    ),
+    building({ asset: 'patio_wall', ...at(anchor, side * 54, 0), rotY: Math.PI / 2, scale: ONE }),
+  ];
   const placements = [
     // In a founding phase the plaza itself is still being laid out: the packed-earth traza and its cords
     // are drawn by `ColonialLife`, so the paving and the fountain carry the city's `since` too.
@@ -71,6 +86,10 @@ export function colonialLayoutAt(
     ),
     // A patio wall closes the cathedral's atrium.
     building({ asset: 'patio_wall', ...at(anchor, 0, -PLAZA_HALF_Z - 15.4), rotY: 0, scale: ONE }),
+    // Two more manzanas east and west: a second row of casonas facing a north-south street, its outer
+    // side closed by a patio wall. The south-west stays open for the camp-to-plaza route.
+    ...manzana(1),
+    ...manzana(-1),
   ];
   const omit = options.omit;
   return omit?.length ? placements.filter((placement) => !omit.includes(placement.asset)) : placements;

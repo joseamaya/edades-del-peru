@@ -1,7 +1,8 @@
-# Republican architecture kit (Arica, Real Felipe, Tarapacá)
+# Republican architecture kit (Arica, Real Felipe, Tarapacá, Miraflores)
 
-**Status:** Living. The kit draws the three authored Republican sites (Arica 1880, the Real Felipe
-1824–1826 and Tarapacá 1879) from one set of Blender pieces, one placement file and one blocker list.
+**Status:** Living. The kit draws the authored Republican sites (Arica 1880, the Real Felipe 1824–1826,
+Tarapacá 1879 and the Miraflores village of 1881) from one set of Blender pieces, one placement file and one
+blocker list.
 It is a project-owned low-poly abstraction, **not** a survey and **not** a historical photograph.
 
 ## Sources
@@ -21,9 +22,10 @@ It is a project-owned low-poly abstraction, **not** a survey and **not** a histo
 - Registration: `ArchitectureKitId` `republic` in `src/model/defs/architectureKit.ts`;
   `KIT_URLS.republic` (`import.meta.glob`) and `ARCH_SURFACES` in `src/rendering/architectureKit.ts`.
 - Layout and collision: `src/model/defs/republicCity.ts` places each composition
-  (`ARICA_CITY_LAYOUT`, `REAL_FELIPE_CITY_LAYOUT`, `TARAPACA_CITY_LAYOUT`); `layoutBlockers` derives every
+  (`ARICA_CITY_LAYOUT`, `REAL_FELIPE_CITY_LAYOUT`, `TARAPACA_CITY_LAYOUT`, `MIRAFLORES_CITY_LAYOUT` — the
+  1881 village: chapel, adobe houses, well and corral on a packed street); `layoutBlockers` derives every
   site's blockers from the same placements. `WorldViewDecor` bakes the city with `ArchitectureCity`; the
-  three site definitions set `simulationCollision: true`, so the headless match blocks the same buildings.
+  four site definitions set `simulationCollision: true`, so the headless match blocks the same buildings.
 - Retired: the `arica_site` battery GLB is no longer drawn (`hideModel`; it remains a registry fallback),
   and the mission-scoped `real-felipe`, `tarapaca-village`, `tarapaca-heights` and `tarapaca-pachica`
   procedural landmarks are gone.
@@ -94,6 +96,10 @@ was checked against:
   around it, the east street clear for the first Chilean column, the crest parapet and three outcrops, and
   the Pachica hamlet with its four houses and three-wall corral. The houses, chapel, corral, parapet and
   outcrops block; the plaza and street stay walkable.
+- **Miraflores (1881).** The village the redoubts defended: a packed street with the chapel at its west end,
+  eight adobe houses, a well and a three-wall corral; the east side stays open for the patriot camp. It
+  replaces the colonial Plaza Mayor that earlier missions reused; the redoubts themselves are the player's
+  forts at the objective nodes.
 
 ## Attested elements and abstractions
 
@@ -159,8 +165,8 @@ dusk label or the intro. The still is unchanged and now matches the live mission
 ## Tests
 
 - `tests/republic-architecture-kit.test.ts` — §4.2 budgets, ≤ 8 materials, the paving/plaza split, game
-  GLBs and `ARCH_SURFACES`, every layout asset in the kit, the three blocker sets and the site collision.
-- `tests/site-landmarks.test.ts` — the three Republican sites no longer use procedural landmarks; Vilcabamba
+  GLBs and `ARCH_SURFACES`, every layout asset in the kit, the four blocker sets and the site collision.
+- `tests/site-landmarks.test.ts` — the four Republican sites no longer use procedural landmarks; Vilcabamba
   keeps its refuge.
 - `tests/authored-sites.test.ts`, `tests/tarapaca-battle.test.ts`, `tests/architecture-layout-blockers.test.ts`.
 - `tests/e2e/real-felipe.spec.ts`, `tests/e2e/tarapaca.spec.ts`, the m9 playtest and the three
