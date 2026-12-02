@@ -126,7 +126,10 @@ export function renderMainMenu(overlay: HTMLElement, a: MainMenuActions): void {
       <div class="ed-epic-band" aria-hidden="true"></div>
       <p class="ed-menu-sub">${t('hud.menu.main.sub')}</p>
     </header>
-    <nav class="ed-menu-actions"></nav>
+    <div class="ed-menu-plaque">
+      <nav class="ed-menu-actions"></nav>
+      <p class="ed-menu-hint" aria-hidden="true"></p>
+    </div>
     <footer class="ed-menu-footer">
       <span>${t('app.version')}</span>
       <button type="button" data-action="intro">${t('hud.menu.main.intro')}</button>
@@ -134,26 +137,38 @@ export function renderMainMenu(overlay: HTMLElement, a: MainMenuActions): void {
   `;
   overlay.appendChild(shell);
   const actions = shell.querySelector('.ed-menu-actions') as HTMLElement;
-  const add = (icon: string, label: string, hint: string, onClick: () => void, primary = false): void => {
+  // A classic RTS menu: engraved plaques with the label alone, and the hovered (or focused) entry's line in
+  // the bar under them. The hint stays in each button for screen readers.
+  const hintBar = shell.querySelector('.ed-menu-hint') as HTMLElement;
+  let resting = '';
+  const add = (label: string, hint: string, onClick: () => void, primary = false): void => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `ed-menu-btn${primary ? ' primary' : ''}`;
-    btn.innerHTML = `<span class="ic">${icon}</span><span>${label}<small>${hint}</small></span>`;
+    btn.innerHTML = `<span class="lbl">${label}</span><small>${hint}</small>`;
     btn.addEventListener('click', onClick);
+    const show = (): void => {
+      hintBar.textContent = hint;
+    };
+    btn.addEventListener('pointerenter', show);
+    btn.addEventListener('focus', show);
+    btn.addEventListener('pointerleave', () => (hintBar.textContent = resting));
     actions.appendChild(btn);
+    if (primary) resting = hint;
   };
-  if (a.hasSave) add('▶', t('hud.menu.main.continue'), t('hud.menu.main.continueHint'), a.onContinue, true);
-  add('☀', t('hud.menu.main.campaigns'), t('hud.menu.main.campaignsHint'), a.onCampaigns, !a.hasSave);
-  if (a.skirmish) add('⚔', t('hud.menu.main.skirmish'), t('hud.menu.main.skirmishHint'), a.onSkirmish);
-  add('📖', t('hud.menu.main.codex'), t('hud.menu.main.codexHint'), a.onCodex);
-  add('?', t('hud.menu.main.controls'), t('hud.menu.main.controlsHint'), a.onControls);
-  add('⚙', t('hud.menu.main.options'), t('hud.menu.main.optionsHint'), a.onOptions);
-  add('©', t('hud.menu.main.credits'), t('hud.menu.main.creditsHint'), a.onCredits);
+  if (a.hasSave) add(t('hud.menu.main.continue'), t('hud.menu.main.continueHint'), a.onContinue, true);
+  add(t('hud.menu.main.campaigns'), t('hud.menu.main.campaignsHint'), a.onCampaigns, !a.hasSave);
+  if (a.skirmish) add(t('hud.menu.main.skirmish'), t('hud.menu.main.skirmishHint'), a.onSkirmish);
+  add(t('hud.menu.main.codex'), t('hud.menu.main.codexHint'), a.onCodex);
+  add(t('hud.menu.main.controls'), t('hud.menu.main.controlsHint'), a.onControls);
+  add(t('hud.menu.main.options'), t('hud.menu.main.optionsHint'), a.onOptions);
+  add(t('hud.menu.main.credits'), t('hud.menu.main.creditsHint'), a.onCredits);
+  hintBar.textContent = resting;
   if (a.saveIncompatible) {
     const note = document.createElement('p');
     note.className = 'ed-menu-note';
     note.textContent = t('hud.menu.main.saveIncompatible');
-    actions.after(note);
+    shell.querySelector('.ed-menu-plaque')!.after(note);
   }
   shell.querySelector('[data-action="intro"]')!.addEventListener('click', a.onIntro);
   if (a.hasReplay) {
@@ -388,17 +403,45 @@ const CSS = /* css */ `
   .ed-epic-band { height: 12px; width: min(420px, 100%); margin: 18px 0 2px; background: ${BAND} repeat-x left center / 36px 12px; opacity: .75; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
   .ed-epic .ed-menu-sub { max-width: 440px; margin: 12px 0 0; color: #d8d0bd; font-size: 14px; line-height: 1.65; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
   .ed-epic .ed-menu-note { max-width: 440px; margin: 10px 0 0; color: #e8c98b; font-size: 12px; line-height: 1.5; }
-  .ed-epic .ed-menu-actions { max-width: 380px; gap: 4px; }
-  .ed-epic .ed-menu-btn { padding: 13px 18px; font-size: 17px; background: linear-gradient(90deg, rgba(10,13,17,.78), rgba(10,13,17,.12)); }
-  .ed-epic .ed-menu-btn.primary { background: linear-gradient(90deg, rgba(232,195,106,.3), rgba(232,195,106,.04)); box-shadow: inset 0 0 0 1px rgba(232,195,106,.25); }
+  /* Classic RTS menu: a bronze plaque (the briefing's), engraved slabs with centred serif labels, a gilt
+     primary and a hint bar for the hovered entry. */
+  .ed-epic .ed-menu-plaque, .ed-senda-card { position: relative; border: 1px solid rgba(232,195,106,.6); border-radius: 3px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,195,106,.12), transparent 60%), repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px), linear-gradient(180deg, rgba(33,26,16,.95) 0%, rgba(17,14,10,.95) 55%, rgba(10,9,7,.97) 100%);
+    box-shadow: inset 0 0 0 4px rgba(8,7,5,.92), inset 0 0 0 5px rgba(232,195,106,.3), 0 0 0 1px rgba(0,0,0,.7), 0 30px 80px rgba(0,0,0,.7); }
+  .ed-epic .ed-menu-plaque::before, .ed-senda-card::before { content: ''; position: absolute; z-index: 2; top: -9px; left: 50%; width: 16px; height: 16px; transform: translateX(-50%) rotate(45deg);
+    background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); border: 1px solid #2a1d0b; box-shadow: 0 0 0 3px rgba(8,7,5,.9), 0 0 14px rgba(232,195,106,.5); }
+  .ed-epic .ed-menu-plaque::after, .ed-senda-card::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; --stud: radial-gradient(circle, #f3d88f 0 1.6px, #7a5622 2.2px, transparent 2.8px);
+    background: var(--stud) top 8px left 8px / 6px 6px no-repeat, var(--stud) top 8px right 8px / 6px 6px no-repeat, var(--stud) bottom 8px left 8px / 6px 6px no-repeat, var(--stud) bottom 8px right 8px / 6px 6px no-repeat; }
+  .ed-epic .ed-menu-plaque { width: min(380px, 100%); box-sizing: border-box; padding: 24px 22px 12px; }
+  .ed-epic .ed-menu-actions { max-width: none; align-items: stretch; gap: 7px; }
+  .ed-epic .ed-menu-btn { position: relative; justify-content: center; padding: 11px 18px; border: 1px solid rgba(232,195,106,.34); border-radius: 2px; text-align: center;
+    font-family: Georgia, serif; font-size: 16px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: #e9dcb8; text-shadow: 0 1px 0 rgba(0,0,0,.9);
+    background: linear-gradient(180deg, rgba(74,58,34,.92) 0%, rgba(44,34,20,.95) 48%, rgba(26,20,12,.97) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,232,170,.16), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65); transition: color .15s, border-color .15s, box-shadow .15s, filter .15s; }
+  .ed-epic .ed-menu-btn::before, .ed-epic .ed-menu-btn::after { content: ''; position: absolute; top: 50%; width: 6px; height: 6px; transform: translateY(-50%) rotate(45deg); background: rgba(232,195,106,.45); transition: background .15s, box-shadow .15s; }
+  .ed-epic .ed-menu-btn::before { left: 12px; }
+  .ed-epic .ed-menu-btn::after { right: 12px; }
+  .ed-epic .ed-menu-btn small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ed-epic .ed-menu-btn:hover, .ed-epic .ed-menu-btn:focus-visible { color: #fff3cf; border-color: rgba(243,216,143,.85); outline: none; filter: brightness(1.12); transform: none;
+    box-shadow: inset 0 1px 0 rgba(255,232,170,.25), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65), 0 0 18px rgba(232,195,106,.28); }
+  .ed-epic .ed-menu-btn:hover::before, .ed-epic .ed-menu-btn:hover::after, .ed-epic .ed-menu-btn:focus-visible::before, .ed-epic .ed-menu-btn:focus-visible::after { background: #f3d88f; box-shadow: 0 0 8px rgba(243,216,143,.8); }
+  .ed-epic .ed-menu-btn:active { transform: translateY(1px); }
+  .ed-epic .ed-menu-btn.primary, .ed-senda-card .ed-primary, .ed-epic .ed-title-card .ed-primary { position: relative; overflow: hidden; border: 1px solid #fff0bf; border-radius: 3px; font-family: Georgia, serif; font-weight: 700; letter-spacing: 3px; color: #1c1408; text-shadow: 0 1px 0 rgba(255,244,210,.55);
+    background: linear-gradient(180deg, #fbe5a3 0%, #ebc66c 42%, #cf9f48 78%, #a9782f 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(96,64,16,.45), 0 0 0 1px rgba(0,0,0,.7), 0 0 0 4px rgba(232,195,106,.14), 0 12px 30px rgba(232,195,106,.22); }
+  .ed-epic .ed-menu-btn.primary { padding: 14px 18px; font-size: 17px; margin-bottom: 6px; }
+  .ed-epic .ed-menu-btn.primary::before, .ed-epic .ed-menu-btn.primary::after { background: rgba(60,38,10,.6); }
+  .ed-epic .ed-menu-btn.primary:hover, .ed-epic .ed-menu-btn.primary:focus-visible { color: #1c1408; filter: brightness(1.08); }
+  .ed-epic .ed-title-card .ed-primary { padding: 14px 54px; font-size: 16px; text-transform: uppercase; }
+  .ed-epic .ed-title-card .ed-primary:hover, .ed-senda-card .ed-primary:hover { filter: brightness(1.08); }
+  .ed-epic .ed-menu-hint { min-height: 2.9em; margin: 12px 2px 0; padding-top: 9px; border-top: 1px solid rgba(232,195,106,.2); color: #cdbf9c; font-family: Georgia, serif; font-size: 12px; font-style: italic; line-height: 1.45; text-align: center; }
   .ed-epic .ed-menu-footer { margin-top: 0; }
 
-  .ed-senda-card { position: absolute; z-index: 1; right: clamp(20px, 4vw, 64px); bottom: clamp(26px, 6vh, 64px); width: min(360px, 32vw); border: 1px solid rgba(232,195,106,.34); border-radius: 8px; overflow: hidden;
-    background: linear-gradient(180deg, rgba(10,13,17,.9), rgba(8,10,14,.82)); backdrop-filter: blur(6px); box-shadow: 0 24px 70px rgba(0,0,0,.6); animation: ed-epic-rise 1s .4s ease-out both; }
+  .ed-senda-card { position: absolute; z-index: 1; right: clamp(20px, 4vw, 64px); bottom: clamp(26px, 6vh, 64px); width: min(360px, 32vw); padding: 8px; animation: ed-epic-rise 1s .4s ease-out both; }
   .ed-senda-card .art, .ed-campaign-card .art { position: relative; background-size: cover; background-position: center; }
-  .ed-senda-card .art { height: 140px; border-bottom: 1px solid rgba(232,195,106,.24); }
+  .ed-senda-card .art { height: 140px; border: 1px solid rgba(232,195,106,.55); box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.55); }
   .numeral { position: absolute; left: 16px; bottom: 6px; font-family: Georgia, serif; font-size: 44px; font-weight: 700; color: #f6e3ae; text-shadow: 0 3px 16px rgba(0,0,0,.9); letter-spacing: 2px; }
-  .ed-senda-card .body { padding: 14px 18px 18px; }
+  .ed-senda-card .body { padding: 12px 10px 8px; }
   .ed-senda-card .side-kicker { color: var(--gold-dim); font-size: 10px; letter-spacing: 2.6px; text-transform: uppercase; }
   .ed-senda-card h3 { margin: 4px 0 8px; color: var(--gold); font-size: 21px; }
   .ed-senda-card .next { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
@@ -414,7 +457,7 @@ const CSS = /* css */ `
   .ed-senda-card .chapter.current { border-color: var(--gold); color: #14161a; background: var(--gold); box-shadow: 0 0 16px rgba(232,195,106,.45); }
   .ed-senda-card .chapter.open { border-color: var(--gold); color: var(--gold); }
   .ed-senda-card .chapter.locked { opacity: .45; }
-  .ed-senda-card .ed-primary { width: 100%; padding: 12px 16px; }
+  .ed-senda-card .ed-primary { width: 100%; padding: 13px 16px; font-size: 15px; }
 
   .ed-epic.ed-campaign-hub { align-items: stretch; justify-content: center; }
   .ed-epic .ed-campaign-panel { box-sizing: border-box; position: relative; z-index: 1; width: min(1240px, 96vw); max-height: none; height: 100%; overflow: auto; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; gap: 14px; padding: clamp(18px, 3vh, 40px) clamp(16px, 3vw, 40px); }
