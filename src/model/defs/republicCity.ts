@@ -41,6 +41,7 @@ export const REPUBLIC_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   well: { minX: -1.1, maxX: 1.1, minZ: -1.1, maxZ: 1.1 },
   chapel: { minX: -3.5, maxX: 3.5, minZ: -5, maxZ: 5.6 },
   adobe_house: { minX: -4, maxX: 4, minZ: -3, maxZ: 3 },
+  adobe_row: { minX: -12.8, maxX: 12.8, minZ: -3.0, maxZ: 3.0 },
   corral_wall: { minX: -5, maxX: 5, minZ: -0.36, maxZ: 0.36 },
   parapet: { minX: -10, maxX: 10, minZ: -0.45, maxZ: 0.45 },
   outcrop: { minX: -1.7, maxX: 1.7, minZ: -1.5, maxZ: 1.5 },
@@ -96,19 +97,6 @@ export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = (() => {
   ];
 })();
 
-/** The quebrada houses ring the plaza with ≥2 m gaps; the east street stays clear for the Chilean column. */
-const TARAPACA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
-  // dx, dz, width, depth, yaw
-  [-8, -12, 8, 6, 0],
-  [2, -13, 7, 5, 0.08],
-  [14, -11, 9, 6, -0.05],
-  [-11, 10, 7, 5, 0.05],
-  [0, 10, 8, 5, 0],
-  [11, 11, 9, 6, 0.1],
-  [24, -8, 6, 5, 1.5],
-  [-27, 4, 6, 4, 1.55],
-];
-
 const TARAPACA_PACHICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
   [-6, -5, 5, 4, 0.05],
   [2, -6, 6, 4.5, -0.08],
@@ -120,7 +108,13 @@ export const TARAPACA_CITY_LAYOUT: readonly ArchPlacement[] = [
   // The packed plaza and main street: walkable, with the chapel closing the west end.
   { asset: 'apron', ...TARAPACA_CITY_ANCHOR, rotY: 0, scale: [0.6, 1, 0.5], lift: 0.02 },
   { asset: 'chapel', ...at(TARAPACA_CITY_ANCHOR, -18, -5), rotY: 0, scale: ONE },
-  ...TARAPACA_HOUSES.map(([dx, dz, w, d, rotY]): ArchPlacement => ({
+  // Two rows of three houses front the plaza; the two outlier houses keep the village edge irregular.
+  { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, 2, -12.5), rotY: 0, scale: ONE },
+  { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, 0, 10.5), rotY: Math.PI, scale: ONE },
+  ...[
+    [24, -8, 6, 5, 1.5],
+    [-27, 4, 6, 4, 1.55],
+  ].map(([dx, dz, w, d, rotY]): ArchPlacement => ({
     asset: 'adobe_house',
     ...at(TARAPACA_CITY_ANCHOR, dx, dz),
     rotY,
@@ -150,32 +144,18 @@ export const TARAPACA_CITY_LAYOUT: readonly ArchPlacement[] = [
  */
 export const MIRAFLORES_CITY_ANCHOR = { x: 90, z: 150 } as const;
 
-const MIRAFLORES_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
-  // dx, dz, width, depth, yaw
-  [-8, -14, 8, 6, 0],
-  [2, -15, 7, 5, 0.06],
-  [12, -13, 6, 5, -0.08],
-  [-16, 4, 7, 5, 1.55],
-  [-15, 14, 8, 6, 0.05],
-  [-2, 16, 7, 5, 0],
-  [14, 8, 6, 5, -0.6],
-  [-26, -6, 6, 5, 1.5],
-];
-
 export const MIRAFLORES_CITY_LAYOUT: readonly ArchPlacement[] = [
   // The packed street is walkable; the buildings are what block.
   { asset: 'apron', ...MIRAFLORES_CITY_ANCHOR, rotY: 0, scale: [0.8, 1, 0.6], lift: 0.02 },
   { asset: 'chapel', ...at(MIRAFLORES_CITY_ANCHOR, -18, -6), rotY: 0, scale: ONE },
-  ...MIRAFLORES_HOUSES.map(([dx, dz, width, depth, rotY]): ArchPlacement => ({
-    asset: 'adobe_house',
-    ...at(MIRAFLORES_CITY_ANCHOR, dx, dz),
-    rotY,
-    scale: [width / 8, 1, depth / 6],
-  })),
+  // Two rows of three houses on the packed street: the north row faces south onto it, the south row faces
+  // north; the south row is shifted west to keep the camp road clear.
+  { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, 0, -14), rotY: 0, scale: ONE },
+  { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, -10, 15), rotY: Math.PI, scale: ONE },
   { asset: 'well', ...at(MIRAFLORES_CITY_ANCHOR, -4, 2), rotY: 0, scale: ONE },
-  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 2, 24), rotY: 0, scale: ONE },
-  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, -3, 21), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
-  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 7, 21), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
+  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 2, 25), rotY: 0, scale: ONE },
+  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, -3, 22), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
+  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 7, 22), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
 ];
 
 /** Every solid piece blocks; the apron, the pier and the plaza floor stay walkable. */

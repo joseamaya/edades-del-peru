@@ -22,9 +22,9 @@ a survey and **not** a historical photograph.
   `art-src/blender/exports/colonial/architecture/`.
 - LOD1 is the RTS default; `?lod=0` previews LOD0.
 - Composition: `src/model/defs/colonialCity.ts` (`colonialLayoutAt`), the Plaza Mayor frontage plus two
-  residential manzanas east and west (two rows of casonas facing a north-south street, closed by a patio
-  wall); the same layout yields the pathfinding blockers (`colonialCityBlockers`).
-- Street behind the cathedral: the procedural colonial life (`src/rendering/ColonialLife.ts`) draws the
+  residential manzanas east and west (rows of three casonas, `casona_row`, with a party gap, facing a street and
+  closed by a patio wall); the same layout yields the pathfinding blockers (`colonialCityBlockers`).
+- Suburb east of the manzanas: the procedural colonial life (`src/rendering/ColonialLife.ts`) draws the
   authored houses of `src/model/defs/colonialLayout.ts`, with their own blockers
   (`colonialHouseBlockers`). Lima and Cusco 1814 show six each; the south-west stays clear for the camp
   route.

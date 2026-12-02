@@ -43,19 +43,15 @@ export const CUSCO_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'kancha_wall', ...at(PLAZA, 11, -16.5), rotY: 0, scale: ONE },
   { asset: 'kancha_wall', ...at(PLAZA, -11, 16.5), rotY: 0, scale: ONE },
   { asset: 'kancha_wall', ...at(PLAZA, 11, 16.5), rotY: 0, scale: ONE },
-  // Two residential manzanas west and south of the plaza: two rows of wasi facing a 5 m street, the
-  // outer side closed by a kancha wall. The north-west and the east stay open for the camps and the
-  // route from the pampa; the north is Sacsayhuamán.
-  { asset: 'wasi', ...at(PLAZA, -26, -9), rotY: Math.PI / 2, scale: ONE },
-  { asset: 'wasi', ...at(PLAZA, -26, 9), rotY: Math.PI / 2, scale: ONE },
-  { asset: 'wasi', ...at(PLAZA, -36, -9), rotY: -Math.PI / 2, scale: ONE },
-  { asset: 'wasi', ...at(PLAZA, -36, 9), rotY: -Math.PI / 2, scale: ONE },
-  { asset: 'kancha_wall', ...at(PLAZA, -43, 0), rotY: Math.PI / 2, scale: [1.4, 1, 1] },
-  { asset: 'wasi', ...at(PLAZA, -10, 28), rotY: 0, scale: ONE },
-  { asset: 'wasi', ...at(PLAZA, 10, 28), rotY: 0, scale: ONE },
-  { asset: 'wasi', ...at(PLAZA, -10, 38), rotY: Math.PI, scale: ONE },
-  { asset: 'wasi', ...at(PLAZA, 10, 38), rotY: Math.PI, scale: ONE },
-  { asset: 'kancha_wall', ...at(PLAZA, 0, 45), rotY: 0, scale: [2, 1, 1] },
+  // Two residential manzanas west and south of the plaza: rows of three attached wasi facing a street, the
+  // outer side closed by a kancha wall. The north-west and the east stay open for the camps and the route
+  // from the pampa; the north is Sacsayhuamán.
+  { asset: 'wasi_row', ...at(PLAZA, -27, 0), rotY: Math.PI / 2, scale: ONE },
+  { asset: 'wasi_row', ...at(PLAZA, -39, 0), rotY: Math.PI / 2, scale: ONE },
+  { asset: 'kancha_wall', ...at(PLAZA, -44, 0), rotY: Math.PI / 2, scale: [1.4, 1, 1] },
+  { asset: 'wasi_row', ...at(PLAZA, 0, 28), rotY: 0, scale: ONE },
+  { asset: 'wasi_row', ...at(PLAZA, 0, 40), rotY: Math.PI, scale: ONE },
+  { asset: 'kancha_wall', ...at(PLAZA, 0, 46), rotY: 0, scale: [2, 1, 1] },
   // Sacsayhuamán: five 14 m sections of the stacked terraces, Muyuq Marka on the central one.
   { asset: 'sacsay_square', ...at(SACSAY, -28, 0), rotY: 0, scale: ONE },
   { asset: 'sacsay_square', ...at(SACSAY, -14, 0), rotY: 0, scale: ONE },
@@ -72,6 +68,7 @@ export const CUSCO_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   ushnu: { minX: -10, maxX: 10, minZ: -7.5, maxZ: 7.5 },
   kallanka: { minX: -10, maxX: 10, minZ: -3.5, maxZ: 3.5 },
   wasi: { minX: -4.5, maxX: 4.5, minZ: -2.5, maxZ: 2.5 },
+  wasi_row: { minX: -14.7, maxX: 14.7, minZ: -2.5, maxZ: 2.5 },
   kancha_wall: { minX: -6, maxX: 6, minZ: -0.6, maxZ: 0.6 },
   // The terraces run from the back of the fill (Blender y +5) to the first salient (y -10.5).
   sacsay_round: { minX: -7, maxX: 7, minZ: -5, maxZ: 10.5 },

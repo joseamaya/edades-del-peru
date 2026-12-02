@@ -407,6 +407,15 @@ def wasi(mats, lod):
     return kit
 
 
+def wasi_row(mats, lod):
+    """Three wasi in a row along X, doors to +Z: one placement for a street front. The 1.2 m gap keeps the
+    thatched roofs separate, so the row reads as three houses and not one long hall."""
+    kit = Kit(mats, lod, 24)
+    for dx in (-10.2, 0.0, 10.2):
+        ak.merge_kit(kit, wasi(mats, lod), (dx, 0.0, 0.0))
+    return kit
+
+
 def kancha_wall(mats, lod):
     """A 12 m enclosure wall of coursed ashlar on both faces, battered, with a stone coping."""
     kit = Kit(mats, lod, 31)
@@ -523,6 +532,7 @@ def sacsay_section(mats, lod, tower):
 ASSETS = {
     'kallanka': kallanka,
     'wasi': wasi,
+    'wasi_row': wasi_row,
     'kancha_wall': kancha_wall,
     'ushnu': ushnu,
     'plaza': plaza,
@@ -533,6 +543,7 @@ ASSETS = {
 CONFIDENCE = {
     'kallanka': 'documented',
     'wasi': 'documented',
+    'wasi_row': 'documented',
     'kancha_wall': 'documented',
     'ushnu': 'inferred',
     'plaza': 'inferred',
@@ -540,7 +551,11 @@ CONFIDENCE = {
     'sacsay_square': 'inferred',
 }
 
-BUDGET = {'sacsay_round': MONUMENT_BUDGET, 'sacsay_square': MONUMENT_BUDGET}
+BUDGET = {
+    'sacsay_round': MONUMENT_BUDGET,
+    'sacsay_square': MONUMENT_BUDGET,
+    'wasi_row': ak.BLOCK_BUDGET,
+}
 
 
 def assign_uvs(bm, materials):
@@ -655,8 +670,10 @@ def main():
         with open(os.path.join(EXPORT_DIR, f'cusco_{asset}_manifest.json'), 'w') as fh:
             json.dump(manifest, fh, indent=2)
             fh.write('\n')
-    os.makedirs(os.path.dirname(SOURCE_BLEND), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=SOURCE_BLEND, compress=True)
+    # A targeted `--only` rebuild must not overwrite the kit scene with just those pieces.
+    if not args.only:
+        os.makedirs(os.path.dirname(SOURCE_BLEND), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=SOURCE_BLEND, compress=True)
     if failures:
         raise SystemExit('over budget: ' + '; '.join(failures))
 

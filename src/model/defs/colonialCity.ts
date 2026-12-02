@@ -27,6 +27,7 @@ export const COLONIAL_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   catedral: { minX: -12.2, maxX: 12.2, minZ: -6.3, maxZ: 6.3 },
   cabildo: { minX: -8.1, maxX: 8.1, minZ: -4.6, maxZ: 4.6 },
   casona: { minX: -4.6, maxX: 4.6, minZ: -4.1, maxZ: 4.1 },
+  casona_row: { minX: -14.7, maxX: 14.7, minZ: -4.1, maxZ: 4.1 },
   portal: { minX: -5.1, maxX: 5.1, minZ: -2.1, maxZ: 2.1 },
   pileta: { minX: -1.8, maxX: 1.8, minZ: -1.8, maxZ: 1.8 },
   patio_wall: { minX: -5.1, maxX: 5.1, minZ: -0.35, maxZ: 0.35 },
@@ -47,20 +48,18 @@ export function colonialLayoutAt(
 ): readonly ArchPlacement[] {
   const building = (placement: ArchPlacement): ArchPlacement => (since ? { ...placement, since } : placement);
   /** One residential manzana on a side of the plaza: two rows of casonas and the wall that closes it. */
-  const manzana = (side: 1 | -1): ArchPlacement[] => [
-    ...[32, 46].flatMap((dx) =>
-      [-14.5, 14.5].map((dz) =>
+  const manzana = (side: 1 | -1): ArchPlacement[] =>
+    [32, 46]
+      .map((dx) =>
         building({
-          asset: 'casona',
-          ...at(anchor, side * dx, dz),
-          // Doors face the plaza street on the near row and the lane on the far one.
-          rotY: -side * (Math.PI / 2),
+          asset: 'casona_row',
+          ...at(anchor, side * dx, 0),
+          // Both rows open onto the street between them, not back to back.
+          rotY: (dx === 32 ? 1 : -1) * side * (Math.PI / 2),
           scale: ONE,
         }),
-      ),
-    ),
-    building({ asset: 'patio_wall', ...at(anchor, side * 54, 0), rotY: Math.PI / 2, scale: ONE }),
-  ];
+      )
+      .concat(building({ asset: 'patio_wall', ...at(anchor, side * 54, 0), rotY: Math.PI / 2, scale: ONE }));
   const placements = [
     // In a founding phase the plaza itself is still being laid out: the packed-earth traza and its cords
     // are drawn by `ColonialLife`, so the paving and the fountain carry the city's `since` too.

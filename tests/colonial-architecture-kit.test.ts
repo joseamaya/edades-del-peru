@@ -25,6 +25,8 @@ interface Manifest {
 const LOD0 = 5000;
 const LOD1 = 1500;
 const MONUMENT = { LOD0: 8000, LOD1: 2400 } as const;
+/** A row of three houses; three buildings' worth in one placement (art-direction §4.2). */
+const BLOCK = { LOD0: 12000, LOD1: 3600 } as const;
 
 const ROOT = path.resolve('art-src/blender/exports/colonial/architecture');
 const names = fs
@@ -61,9 +63,9 @@ function glbJson(file: string): Record<string, any> {
 
 describe('colonial architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
-    expect(names).toEqual(['cabildo', 'casona', 'catedral', 'patio_wall', 'pileta', 'plaza', 'portal']);
+    expect(names).toEqual(['cabildo', 'casona', 'casona_row', 'catedral', 'patio_wall', 'pileta', 'plaza', 'portal']);
     for (const [name, manifest] of manifests) {
-      const budget = name === 'catedral' ? MONUMENT : { LOD0, LOD1 };
+      const budget = name === 'catedral' ? MONUMENT : name === 'casona_row' ? BLOCK : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
