@@ -1780,11 +1780,11 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 
 ## Ayar Cachi stone kit (in-engine evidence)
 
-- **Location**: [`docs/media/ayar-cachi-stone-kit.webp`](docs/media/ayar-cachi-stone-kit.webp) (2400×934 WebP
-  q82, 115 KB).
+- **Location**: [`docs/media/ayar-cachi-stone-kit.webp`](docs/media/ayar-cachi-stone-kit.webp) (1800×1410 WebP
+  q82, 140 KB).
 - **Source**: `node scripts/shots_hero_kit.mjs --hero=ayar_cachi --out=review/ayar-cachi` boots
   `?mission=m_tambotoco&seed=777&intro=0&fog=0`, stops the loop, hides the UI and films the tagged unit from a
-  front-left and a rear view (40°, 3.4 m, chest height). The before half is `d6acac7b`; both halves use the
+  front-left and a rear view (40°, 3.4 m, 2.2 m up). The before half is `d6acac7b`; both halves use the
   same staging.
 - **Content**: `src/rendering/heroGarments.ts` adds a stone collar, a studded stone belt and a hip charm to
   Ayar Cachi's shared hero attire, merged into the existing hero-cloth draw. The Ayar have no documented
