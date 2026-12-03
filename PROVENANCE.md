@@ -1046,17 +1046,19 @@ slot is absent (offline / without assets).
 
 - **Location**: `src/assets/architecture/wari/wari_<piece>_lod0.glb` and `_lod1.glb`: `d_temple` (D-shaped
   plastered platform with the red band, stone facade and summit altar), `plaza`, `gallery`, `room`,
-  `pukara_wall`, `tower`, `mural`, `terrace` (andén) and `altar`.
+  `room_row` (three houses in a row, one placement for a street front), `pukara_wall`, `tower`, `mural`,
+  `terrace` (andén) and `altar`.
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_wari_architecture_kit.py` on the shared
   `scripts/blender/arch_kit.py`; kit scene `art-src/blender/scenes/wari_architecture_kit.blend` (Git LFS).
   Uncompressed exports and per-piece manifests in `art-src/blender/exports/wari/architecture/`; the game
-  copies were meshopt-compressed with `yarn art:models --only=<file>` (156,060 B for the 18 copies).
+  copies were meshopt-compressed with `yarn art:models --only=<file>` (197,220 B for the 20 copies).
 - **Content**: project-owned procedural geometry. Eight Principled materials (field stone, cut stone, lime
   plaster white and red, packed earth, thatch, timber and dark openings) with world-scale box-projected UVs
   and a per-vertex tint; no textures in the GLBs. At runtime the game maps `wall_fieldstone` and
   `wall_cutstone` (warmed and lifted) onto the stone, `plaster_detail` (kept colour) onto plaster, earth and
   openings, `roof_thatch` onto thatch and `wood` onto the timber. LOD0 ≤ 5000 / LOD1 ≤ 1500 triangles per
-  piece; the D-shaped temple is the monument piece (≤ 8000 / 2400).
+  piece; the D-shaped temple is the monument piece (≤ 8000 / 2400) and `room_row` uses the block allowance
+  (≤ 12000 / 3600).
 - **Historical basis**: documented: the Wari D-shaped temple plan, the walled plaza, the long galleries and
   the andenes; the red and cream facade painting; the Chanca pucará's thick walls and single gate (the round
   tower typology is an RTS abstraction). Assumed (licences in the manifests): the tier, gallery and tower counts, the temple dimensions, the

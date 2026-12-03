@@ -2,6 +2,7 @@ import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './archit
 import { COLONIAL_KIT_FOOTPRINTS } from './colonialCity';
 import { CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
 import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
+import { WARI_KIT_FOOTPRINTS } from './wariChancaCity';
 import { CITY_SKIRTS, type CitySkirtKit, type CitySkirtSiteId } from './citySkirts';
 import type { SiteBlocker } from './sites';
 
@@ -14,6 +15,7 @@ const FOOTPRINTS: Record<CitySkirtKit, Partial<Record<string, ArchFootprint>>> =
   colonial: COLONIAL_KIT_FOOTPRINTS,
   cusco: CUSCO_KIT_FOOTPRINTS,
   republic: REPUBLIC_KIT_FOOTPRINTS,
+  wari: WARI_KIT_FOOTPRINTS,
 };
 
 const BLOCKERS = new Map<CitySkirtSiteId, SiteBlocker[]>();

@@ -677,7 +677,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       { id: 'wari_mural', ...wariPoint({ x: 101.5, z: 107 }), w: 10.2, d: 0.7, h: 2.6 },
     ],
     // The kit composition around the ceremonial plaza; the same layout derives the blockers.
-    blockers: wariCityBlockers(),
+    blockers: [...wariCityBlockers(), ...citySkirtBlockers('wari_site')],
     simulationCollision: true,
     blockerPadding: wariLength(0.5),
     buildKeepout: [{ x: 0.56, z: 0.45, rx: 0.18, rz: 0.15 }],
@@ -723,7 +723,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
     ],
     // The kit composition around the pucará terrace; the same layout derives the blockers.
-    blockers: chancaCityBlockers(),
+    blockers: [...chancaCityBlockers(), ...citySkirtBlockers('chanca_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),
     buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],
@@ -1217,7 +1217,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     pathCellSize: 1,
     heritageProxies: [],
     // The refuge drawn from the highland kit's domestic pieces; its perimeter wall keeps a wide south gate.
-    blockers: vilcabambaRefugeBlockers(),
+    blockers: [...vilcabambaRefugeBlockers(), ...citySkirtBlockers('vilcabamba_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),
     buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],

@@ -409,7 +409,8 @@ export class WorldViewDecor {
       // and the same layout owns its blockers.
       const layout = WARI_LAYOUTS[def.id as keyof typeof WARI_LAYOUTS];
       if (layout) {
-        spawnKitCity('wari_city', 'wari', layout, WARI_PHASE_PLAN, (city) => {
+        const places = [...layout, ...skirtFor(def.id)];
+        spawnKitCity('wari_city', 'wari', places, WARI_PHASE_PLAN, (city) => {
           this.game.wariCity = city;
         });
       }

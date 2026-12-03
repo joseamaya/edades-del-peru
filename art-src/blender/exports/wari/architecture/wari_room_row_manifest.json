@@ -1,0 +1,85 @@
+{
+  "asset_id": "wari_room_row",
+  "source_scene": "scenes/wari_architecture_kit.blend",
+  "script": "scripts/blender/build_wari_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "wariCityBlockers / chancaCityBlockers / vilcabambaRefugeBlockers in src/model/defs/wariChancaCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/design/wari-chanca-sites.md",
+    "docs/historia/arquitectura.md",
+    "docs/design/wari-sacred-site.md",
+    "docs/design/chanca-site.md",
+    "docs/historia/campanas/wari_tiahuanaco.md",
+    "docs/historia/campanas/yahuar_pampa.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 12000,
+    "LOD1": 3600
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 690,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_WariDark",
+        "MAT-Arch_WariPlasterWhite",
+        "MAT-Arch_WariThatch",
+        "MAT-Arch_WariWood"
+      ],
+      "bounds": {
+        "min": [
+          -10.65,
+          -2.7,
+          0.0
+        ],
+        "max": [
+          10.95,
+          2.7,
+          4.24
+        ],
+        "size": [
+          21.6,
+          5.4,
+          4.24
+        ]
+      },
+      "file": "wari_room_row_lod0.glb",
+      "bytes": 56200
+    },
+    "LOD1": {
+      "triangles": 402,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_WariDark",
+        "MAT-Arch_WariPlasterWhite",
+        "MAT-Arch_WariThatch",
+        "MAT-Arch_WariWood"
+      ],
+      "bounds": {
+        "min": [
+          -10.65,
+          -2.7,
+          0.0
+        ],
+        "max": [
+          10.95,
+          2.7,
+          4.24
+        ],
+        "size": [
+          21.6,
+          5.4,
+          4.24
+        ]
+      },
+      "file": "wari_room_row_lod1.glb",
+      "bytes": 32868
+    }
+  }
+}
