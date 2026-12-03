@@ -21,6 +21,7 @@ type Shot = {
   eye?: unknown;
   rts?: { anchor?: string };
   camera?: { from?: { azimuth?: number }; to?: { azimuth?: number } };
+  v?: { rts?: { at?: unknown[]; height?: unknown[] } };
 };
 
 const missions = Object.entries(PLAN.missions) as [string, (typeof PLAN.missions)[string]][];
@@ -73,6 +74,21 @@ describe('per-mission trailer plan', () => {
       const shots = plan.shots as Shot[];
       const hud = shots.filter((shot) => shot.hud || SHOTS[shot.preset ?? '']?.hud);
       expect(hud.length, id).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('keeps the tall-format overrides on shots the capture can stage', () => {
+    for (const [id, plan] of missions) {
+      for (const shot of plan.shots as Shot[]) {
+        const where = `${id}/${shot.name}`;
+        if (shot.v?.rts) {
+          expect(shot.rts, `${where}: v.rts needs an rts camera`).toBeTruthy();
+          expect(shot.v.rts.at, `${where}/v.rts.at`).toHaveLength(2);
+          expect(shot.v.rts.height, `${where}/v.rts.height`).toHaveLength(2);
+          // An absolute tall centre replaces the anchor instead of silently losing to it.
+          expect(shot.rts?.anchor, `${where}: v.rts.at and rts.anchor are exclusive`).toBeUndefined();
+        }
+      }
     }
   });
 

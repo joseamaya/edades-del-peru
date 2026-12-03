@@ -28,8 +28,7 @@ export async function stageShot(page, shot, { vertical }) {
       };
       const orbit = (p, c) => {
         const a = ((c.azimuth ?? 0) * Math.PI) / 180;
-        // A tall frame widens the lens; the orbit comes closer so the subject still fills it.
-        const dist = (c.dist ?? 60) * (vertical ? (shot.camera?.verticalScale ?? 1.0) : 1);
+        const dist = c.dist ?? 60;
         return [p.x + dist * Math.cos(a) + (c.dx ?? 0), c.height ?? 24, p.z + dist * Math.sin(a) + (c.dz ?? 0)];
       };
       g.loop.stop();
@@ -327,13 +326,15 @@ export async function stageShot(page, shot, { vertical }) {
         shot.eye = [orbit(p, from), orbit(p, to)];
         shot.look = [lookAt(from), lookAt(to)];
       }
-      if (shot.rts?.anchor) {
+      // A tall frame sees a narrow slice, so the plan may give the RTS camera an absolute centre and height.
+      // It merges before the anchor resolves and wins over it: a shot uses `anchor` or `v.rts.at`, never both.
+      // Without an `rts` shot there is nothing to stage, so `v.rts` there is inert; 16:9 never sees it.
+      if (vertical && shot.v?.rts && shot.rts) shot.rts = { ...shot.rts, ...shot.v.rts };
+      if (shot.rts?.anchor && !shot.rts.at) {
         const p = anchorPoint(shot.rts.anchor);
         const at = [p.x + (shot.rts.dx ?? 0), p.z + (shot.rts.dz ?? 0)];
         shot.rts = { ...shot.rts, at, to: [at[0] + (shot.rts.toDx ?? 0), at[1] + (shot.rts.toDz ?? 0)] };
       }
-      // A tall frame sees a narrow slice: the plan can give the RTS camera its own centre and height.
-      if (vertical && shot.v?.rts && shot.rts) shot.rts = { ...shot.rts, ...shot.v.rts };
 
       const c = g.camera.camera;
       const ground = (x, z) => g.terrain.getHeight(x, z);
