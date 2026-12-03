@@ -113,60 +113,64 @@ function portraitGarment(cmd: CommanderDef, accent: string): string {
   if (!cmd.garment) return '';
   const marks: Record<NonNullable<CommanderDef['garment']>, string> = {
     stone:
-      `<path d="M15 32 q17 13 34 0" fill="none" stroke="${STONE}" stroke-width="5" stroke-linecap="round" />` +
-      `<path d="M15 32 q17 13 34 0" fill="none" stroke="${accent}" stroke-width="1.4" stroke-linecap="round" />`,
+      `<path d="M17 34 q15 10 30 0" fill="none" stroke="${STONE}" stroke-width="5" stroke-linecap="round" />` +
+      `<path d="M17 34 q15 10 30 0" fill="none" stroke="${accent}" stroke-width="1.4" stroke-linecap="round" />`,
     stele:
-      `<rect x="8" y="7" width="8" height="32" rx="1" fill="${STONE}" stroke="${accent}" stroke-width="1.2" />` +
-      `<rect x="7" y="5" width="10" height="4" fill="${accent}" />`,
+      `<rect x="12" y="16" width="7" height="27" rx="1" fill="${STONE}" stroke="${accent}" stroke-width="1.2" />` +
+      `<rect x="11" y="14" width="9" height="3.5" fill="${accent}" />`,
     huaca:
-      `<path d="M32 34 v6" stroke="${CREAM}" stroke-width="1.4" />` +
-      `<path d="M27 40 h10 v12 l-5 5 -5 -5 z" fill="${STONE}" stroke="${accent}" stroke-width="1" />` +
-      `<circle cx="32" cy="34" r="2" fill="${accent}" />`,
+      `<path d="M32 34 v4" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<path d="M28 38 h8 v9 l-4 4 -4 -4 z" fill="${STONE}" stroke="${accent}" stroke-width="1" />` +
+      `<circle cx="32" cy="34" r="1.8" fill="${accent}" />`,
     bolas:
-      `<path d="M48 40 l1 10 M48 40 l7 8 M48 40 l-7 9" stroke="${CREAM}" stroke-width="1.4" />` +
-      `<circle cx="49" cy="51" r="3.2" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
-      `<circle cx="55" cy="49" r="3.2" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
-      `<circle cx="41" cy="50" r="3.2" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />`,
+      `<path d="M44 40 l0 8 M44 40 l5 7 M44 40 l-5 8" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<circle cx="45" cy="49" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="50" cy="47" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="39" cy="49" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />`,
     spindle:
-      `<path d="M11 36 l9 20" stroke="${WOOD}" stroke-width="2.4" />` +
-      `<path d="M11 36 l9 20" stroke="${CREAM}" stroke-width="0.8" opacity="0.6" />` +
-      `<circle cx="20" cy="56" r="3.6" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
-      `<circle cx="13" cy="43" r="3" fill="${CREAM}" />`,
+      `<path d="M15 36 l7 16" stroke="${WOOD}" stroke-width="2.2" />` +
+      `<path d="M15 36 l7 16" stroke="${CREAM}" stroke-width="0.7" opacity="0.6" />` +
+      `<circle cx="23" cy="53" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="17" cy="42" r="2.6" fill="${CREAM}" />`,
     basket:
-      `<path d="M36 34 h16 l-3 16 h-10 z" fill="${WOOD}" stroke="${CREAM}" stroke-width="1.4" />` +
-      `<path d="M37 34 v-6 M51 34 v-6" stroke="${WOOD}" stroke-width="2" />` +
-      `<path d="M36 40 h16" stroke="${CREAM}" stroke-width="1.2" />`,
+      `<path d="M45 32 h10 l-2 13 h-6 z" fill="${WOOD}" stroke="${CREAM}" stroke-width="1.3" />` +
+      `<path d="M46 32 v-5 M54 32 v-5" stroke="${WOOD}" stroke-width="1.8" />` +
+      `<path d="M45 37 h10" stroke="${CREAM}" stroke-width="1.1" />`,
   };
   return `<g class="ed-portrait-garment" data-garment="${cmd.garment}">${marks[cmd.garment]}</g>`;
 }
 
 /** Presentation-only headwear silhouettes; none of these claim a documented likeness. */
 function portraitHeadwear(cmd: CommanderDef, accent: string, secondary: string): string {
-  const kind = cmd.headwear ?? (cmd.headdress ? 'headdress' : undefined);
+  const kind = cmd.headwear ?? (cmd.headdress && cmd.headdress !== 'none' ? 'headdress' : undefined);
+  const wrapped = (markup: string): string =>
+    `<g class="ed-portrait-crown" data-crown="${kind ?? 'none'}" data-headdress="${cmd.headdress ?? ''}">${markup}</g>`;
   switch (kind) {
     case 'bicorne':
-      return `<path d="M13 20 q19 -11 38 0 q-7 6 -19 6 t-19 -6 z" fill="${secondary}" stroke="${accent}" stroke-width="1.1" />`;
+      return wrapped(
+        `<path d="M13 20 q19 -11 38 0 q-7 6 -19 6 t-19 -6 z" fill="${secondary}" stroke="${accent}" stroke-width="1.1" />`,
+      );
     case 'morion':
-      return `<path d="M17 23 q15 -15 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
-        <path d="M29 10 q3 -5 6 0 v10 h-6 z" fill="${accent}" opacity="0.8" />`;
+      return wrapped(`<path d="M17 23 q15 -15 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
+        <path d="M29 10 q3 -5 6 0 v10 h-6 z" fill="${accent}" opacity="0.8" />`);
     case 'helmet':
-      return `<path d="M17 24 q15 -13 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
-        <rect x="15" y="25" width="34" height="2.4" rx="1" fill="${accent}" />`;
+      return wrapped(`<path d="M17 24 q15 -13 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
+        <rect x="15" y="25" width="34" height="2.4" rx="1" fill="${accent}" />`);
     case 'hat':
-      return `<path d="M11 22 h42 v2.6 h-42 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />
-        <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`;
+      return wrapped(`<path d="M11 22 h42 v2.6 h-42 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />
+        <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`);
     case 'headdress':
       if (cmd.headdress === 'band') {
-        return `<path d="M19 17 h26 v3 h-26 z" fill="${accent}" opacity="0.9" />`;
+        return wrapped(`<path d="M19 17 h26 v3 h-26 z" fill="${accent}" opacity="0.9" />`);
       }
       if (cmd.headdress === 'turban') {
-        return (
+        return wrapped(
           `<path d="M18 19 q14 -11 28 0 v3 q-14 -6 -28 0 z" fill="${accent}" opacity="0.9" />` +
-          `<path d="M18 19 q14 -11 28 0" fill="none" stroke="${secondary}" stroke-width="0.8" opacity="0.7" />`
+            `<path d="M18 19 q14 -11 28 0" fill="none" stroke="${secondary}" stroke-width="0.8" opacity="0.7" />`,
         );
       }
-      return `<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${accent}" opacity="0.85" />
-        <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${accent}" opacity="0.7" />`;
+      return wrapped(`<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${accent}" opacity="0.85" />
+        <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${accent}" opacity="0.7" />`);
     default:
       return '';
   }

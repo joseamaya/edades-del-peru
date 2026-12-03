@@ -1780,9 +1780,10 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 
 ## Ayar medallions (in-engine UI evidence)
 
-- **Location**: [`docs/media/ayar-portraits.webp`](docs/media/ayar-portraits.webp) (1388×792 WebP q85, 142 KB).
-- **Source**: headless Chromium on `?mission=m_tambotoco`, the briefing cast (eight portraits at 50 px),
-  rendered at 2× for legibility. The before half is `5432cad4`; both halves use the same viewport and cast.
+- **Location**: [`docs/media/ayar-portraits.webp`](docs/media/ayar-portraits.webp) (1388×792 WebP q85, 159 KB).
+- **Source**: `node scripts/shots_cast.mjs --mission=m_tambotoco --out=review/cast --scale=2` on the briefing
+  cast (1600×900 at device pixel ratio 2, so the 50 px medallions stay legible). The before half is
+  `5432cad4`; both halves use the same viewport, scale and cast.
 - **Content**: each declared garment kit adds a medallion mark (`src/ui/Portrait.ts`): the stone collar, the
   stele, the Huanacaure pendant, the boleadoras, the spindle and the carrying basket. The declared headdress
   (band, feather crown, turban) now renders distinctly instead of one generic crown. Medallions are

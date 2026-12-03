@@ -197,9 +197,29 @@ describe('portrait renderer', () => {
     expect(portraitSvg(COMMANDERS.mama_raua)).not.toContain('data-garment');
   });
 
-  it('gives the Ayar different crowns and garments instead of eight clones', () => {
-    expect(portraitSvg(COMMANDERS.ayar_cachi)).not.toBe(portraitSvg(COMMANDERS.ayar_uchu));
-    expect(portraitSvg(COMMANDERS.mama_ocllo)).not.toBe(portraitSvg(COMMANDERS.mama_ipacura));
+  it('draws a different mark for every kit, not one shared shape', () => {
+    const markOf = (id: keyof typeof COMMANDERS): string =>
+      portraitSvg(COMMANDERS[id]).match(/data-garment="[^"]+">([\s\S]*?)<\/g>/)![1];
+    const marks = [
+      markOf('ayar_auca'),
+      markOf('ayar_cachi'),
+      markOf('ayar_uchu'),
+      markOf('mama_huaco'),
+      markOf('mama_ocllo'),
+      markOf('mama_ipacura'),
+    ];
+    expect(new Set(marks).size).toBe(marks.length);
+  });
+
+  it('renders the declared crown and none when the commander wears none', () => {
+    const crownOf = (id: keyof typeof COMMANDERS): string =>
+      portraitSvg(COMMANDERS[id]).match(/data-crown="[^"]+"[^>]*>([\s\S]*?)<\/g>/)![1];
+    expect(portraitSvg(COMMANDERS.ayar_cachi)).toContain('data-headdress="band"');
+    expect(portraitSvg(COMMANDERS.ayar_uchu)).toContain('data-headdress="feathers"');
+    expect(portraitSvg(COMMANDERS.mama_ipacura)).toContain('data-headdress="turban"');
+    expect(crownOf('ayar_cachi')).not.toBe(crownOf('ayar_uchu'));
+    const bare = portraitSvg({ ...COMMANDERS.grau, headwear: undefined, headdress: 'none' });
+    expect(bare).not.toContain('data-crown');
   });
 
   it('labels the image for assistive tech', () => {
