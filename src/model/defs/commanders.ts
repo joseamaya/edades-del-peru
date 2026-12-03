@@ -49,6 +49,8 @@ export type HeroWeapon = 'staff' | 'maul' | 'sling' | 'digging' | 'macana' | 'no
 export type HeroHeaddress = 'band' | 'feathers' | 'turban' | 'none';
 export type HeroHair = 'loose' | 'bun' | 'braids' | 'topknot';
 export type HeroPattern = 'plain' | 'stripes' | 'checks' | 'zigzag';
+/** Extra garment kit layered over the shared hero dress; an abstraction of the sibling's role, not a costume. */
+export type HeroGarment = 'stone';
 
 /** Accent used when a hero has none declared (all current Ayar declare one). */
 export const DEFAULT_HERO_ACCENT = '#e0b84a';
@@ -94,6 +96,8 @@ export interface CommanderDef {
   carryBundle?: boolean;
   /** Woven pattern on the hero cloth; an abstraction of Andean textile motifs, not a specific garment. */
   pattern?: HeroPattern;
+  /** Garment kit that gives a hero a silhouette of their own beyond the cloth, mantle and props. */
+  garment?: HeroGarment;
   /** Multiplier on the hero's build (Cachi is broader, the Mamas slightly lighter). */
   bulk?: number;
   /** Presentation-only portrait silhouette cues; not a claim of a documented uniform. */
@@ -398,6 +402,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     headdress: 'band',
     hair: 'loose',
     pattern: 'stripes',
+    garment: 'stone',
     bulk: 1.12,
     status: 'abstraction',
     source: 'docs/historia/campanas/tambotoco.md',

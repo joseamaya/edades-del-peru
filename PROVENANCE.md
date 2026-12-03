@@ -1778,6 +1778,20 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - **Review**: approved 2026-11-23, no Major or Blocker. It supersedes the 2026-11-17 sheet, which was
   incomplete (four empty cells and no third row) and has been removed.
 
+## Ayar Cachi stone kit (in-engine evidence)
+
+- **Location**: [`docs/media/ayar-cachi-stone-kit.webp`](docs/media/ayar-cachi-stone-kit.webp) (2400×934 WebP
+  q82, 115 KB).
+- **Source**: captured from the game in headless Chromium (repo Playwright harness, `scripts/lib.mjs`) on
+  `?mission=m_tambotoco&seed=777&intro=0&fog=0`: start the mission, find the unit tagged `ayar_cachi`, stop the
+  loop, hide the UI and place a 40° camera 3 m behind the hero at chest height. The before half is
+  `d6acac7b`; both halves use the same staging.
+- **Content**: `src/rendering/heroGarments.ts` adds a stone collar, a studded stone belt and a hip charm to
+  Ayar Cachi's shared hero attire, merged into the existing hero-cloth draw. The Ayar have no documented
+  costume: the kit is an abstraction of his role in the myth (the brother the mountain took at Tambo Quiro,
+  [`docs/historia/campanas/tambotoco.md`](docs/historia/campanas/tambotoco.md)).
+- **Review**: no art-review gate applies to runtime presentation kits; the kit is reviewed through this PR.
+
 ## Tutorial card refresh on load (in-engine evidence)
 
 - **Location**: [`docs/media/tutorial-step-on-load.webp`](docs/media/tutorial-step-on-load.webp) (576×233
