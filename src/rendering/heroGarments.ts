@@ -40,8 +40,11 @@ export function heroGarmentPieces(
     // name-stone at the chest read as a marker, not as a second collar.
     case 'stele':
       return [
-        [new THREE.BoxGeometry(0.16, 0.5, 0.05).rotateZ(-0.08).translate(-0.2, 0.3, -0.26), stone],
-        [new THREE.BoxGeometry(0.19, 0.05, 0.06).rotateZ(-0.08).translate(-0.2, 0.56, -0.26), accent],
+        [new THREE.BoxGeometry(0.16, 0.5, 0.05).rotateZ(-0.08).translate(-0.2, 0.3, -0.34), stone],
+        [new THREE.BoxGeometry(0.19, 0.05, 0.06).rotateZ(-0.08).translate(-0.2, 0.56, -0.34), accent],
+        // Rope and bracket that hold the stele against the back, so it does not read as a floating slab.
+        [new THREE.BoxGeometry(0.05, 0.26, 0.05).rotateX(0.55).translate(-0.12, 0.4, -0.2), cream],
+        [new THREE.BoxGeometry(0.3, 0.05, 0.05).rotateZ(-0.08).translate(-0.2, 0.05, -0.32), cream],
         [new THREE.DodecahedronGeometry(0.055, 0).translate(0.19, 0.02, 0.24), stone],
         [new THREE.TorusGeometry(0.03, 0.008, 4, 8).translate(0.19, 0.09, 0.24), cream],
       ];

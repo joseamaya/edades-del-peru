@@ -43,14 +43,19 @@ describe('hero garment kits', () => {
   });
 
   it('gives each Ayar a different kit instead of one shared shape', () => {
+    // Shape, not just counts: two kits with the same number of vertices but a different footprint must
+    // still be told apart.
     const signature = (kit: HeroGarment): string => {
       const pieces = heroGarmentPieces(kit, PALETTE);
-      const vertices = pieces.reduce((n, [geometry]) => n + geometry.getAttribute('position').count, 0);
-      const triangles = pieces.reduce((n, [geometry]) => {
-        const count = geometry.index ? geometry.index.count : geometry.getAttribute('position').count;
-        return n + count / 3;
-      }, 0);
-      return `${pieces.length}:${vertices}:${triangles}`;
+      const bounds = new THREE.Box3();
+      let vertices = 0;
+      for (const [geometry] of pieces) {
+        const position = geometry.getAttribute('position');
+        vertices += position.count;
+        bounds.union(new THREE.Box3().setFromBufferAttribute(position));
+      }
+      const box = [bounds.min, bounds.max].flatMap((p) => [p.x, p.y, p.z].map((v) => v.toFixed(3))).join(',');
+      return `${pieces.length}:${vertices}:${box}`;
     };
     const signatures = Object.values(KITS).map(signature);
     expect(new Set(signatures).size).toBe(signatures.length);

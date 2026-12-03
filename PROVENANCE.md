@@ -1784,9 +1784,9 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
   217 KB).
 - **Source**: `node scripts/shots_hero_kit.mjs --hero=<tag> --out=review/hero-kit` for `ayar_auca`,
   `ayar_uchu`, `mama_huaco`, `mama_ocllo` and `mama_ipacura` on `?mission=m_tambotoco&seed=777&intro=0&fog=0`
-  (loop stopped, other units and the hero field markers hidden). Auca and Ipacura are shown from behind, where
-  their rear pieces read; the rest from the front. The before side is `8d9e65ab`, captured with the same
-  script and views.
+  (loop stopped, other units and the hero field markers hidden). Auca and Ipacura are shown from the rear view,
+  where their rear pieces read; the other three use the front view from a three-quarter angle when the hero is
+  walking. The before side is `8d9e65ab`, captured with the same script and views.
 - **Content**: the garment kits of `src/rendering/heroGarments.ts`, merged into each hero's cloth: the stele
   and name-stone (Auca: he turned to stone at the Cusco site and gave it the name), the Huanacaure monolith
   (Uchu), the boleadoras (Huaco: a weapon of the Andean tradition in `docs/historia/combate.md`, not one the
