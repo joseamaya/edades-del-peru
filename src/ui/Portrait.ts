@@ -99,7 +99,7 @@ export function portraitSvg(cmd: CommanderDef, size = 64): string {
       ${headwear}
     </g>
     <polygon points="32,2 60,17 60,47 32,62 4,47 4,17" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.9" />
-    <text x="32" y="57" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="700" fill="${c.secondary}" opacity="0.8">${initialsText}</text>
+    <text x="32" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="7" font-weight="700" fill="${c.secondary}" opacity="0.8">${initialsText}</text>
     ${emblem(getCiv(cmd.civ).visual.emblem, 52, 12, c.secondary)}
   </svg>`;
 }
@@ -169,8 +169,8 @@ function portraitHeadwear(cmd: CommanderDef, accent: string, secondary: string):
             `<path d="M18 19 q14 -11 28 0" fill="none" stroke="${secondary}" stroke-width="0.8" opacity="0.7" />`,
         );
       }
-      return wrapped(`<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${accent}" opacity="0.85" />
-        <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${accent}" opacity="0.7" />`);
+      return wrapped(`<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.9" />
+        <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.8" />`);
     default:
       return '';
   }

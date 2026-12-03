@@ -223,11 +223,18 @@ describe('portrait renderer', () => {
   });
 
   it('keeps every kit mark above the initials band', () => {
+    // The initials sit at y 61 (7 px), so their cap is around 55: a mark's drawn extent must stay below 52.
     const ids = ['ayar_auca', 'ayar_cachi', 'ayar_uchu', 'mama_huaco', 'mama_ocllo', 'mama_ipacura'] as const;
     for (const id of ids) {
       const mark = portraitSvg(COMMANDERS[id]).match(/data-garment="[^"]+">([\s\S]*?)<\/g>/)![1];
-      const ys = [...mark.matchAll(/(?:cy|y)="([\d.]+)"/g)].map((match) => Number(match[1]));
-      expect(Math.max(0, ...ys), id).toBeLessThan(49);
+      for (const circle of mark.matchAll(/<circle cx="[\d.]+" cy="([\d.]+)" r="([\d.]+)"/g)) {
+        expect(Number(circle[1]) + Number(circle[2]), `${id} circle`).toBeLessThan(52);
+      }
+      for (const rect of mark.matchAll(/<rect x="[\d.]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/g)) {
+        expect(Number(rect[1]) + Number(rect[2]), `${id} rect`).toBeLessThan(52);
+      }
+      const ys = [...mark.matchAll(/<(?:rect|circle)[^>]* (?:y|cy)="([\d.]+)"/g)].map((match) => Number(match[1]));
+      expect(Math.max(0, ...ys), id).toBeLessThan(52);
     }
   });
 
