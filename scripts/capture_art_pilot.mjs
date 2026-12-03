@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs';
-import { cliArg, launchChromium, reviewDir, withViteServer, waitForHighlandKits } from './lib.mjs';
+import { cliArg, launchChromium, reviewDir, startMission, withViteServer, waitForHighlandKits } from './lib.mjs';
 
 /**
  * Art-direction pilot captures for `m_tambotoco` (docs/design/tambotoco-art-pilot.md).
@@ -66,19 +66,6 @@ const views = wanted.map((name) => ({ name, ...VIEWS[name] })).sort((a, b) => vi
 // Fog of war is off in both modes: the comparison is about materials and light, not exploration.
 // `neutral` isolates the materials (no post-processing); `final` is the player-facing grade.
 const URL_PARAMS = quality === 'neutral' ? '&fog=0&low=1&intro=0' : '&fog=0&intro=0';
-
-async function startMission(page) {
-  const briefing = page.getByRole('button', { name: /COMENZAR MISIÓN/ });
-  if (await briefing.count()) {
-    await briefing.click();
-    return;
-  }
-  await page
-    .locator('.ed-primary')
-    .first()
-    .click({ timeout: 3000 })
-    .catch(() => {});
-}
 
 async function main() {
   const out = reviewDir();

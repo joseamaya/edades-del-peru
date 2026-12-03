@@ -11,7 +11,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { cliArg, launchChromium, reviewDir, waitForHighlandKits, withViteServer } from './lib.mjs';
+import { cliArg, launchChromium, reviewDir, startMission, waitForHighlandKits, withViteServer } from './lib.mjs';
 
 const out = path.resolve(cliArg('out', path.join(reviewDir(), 'rock')));
 const [anchorX, anchorZ] = cliArg('anchor', '144,170').split(',').map(Number);

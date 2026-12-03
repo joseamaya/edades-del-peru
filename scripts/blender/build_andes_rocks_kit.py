@@ -20,6 +20,7 @@ import os
 import random
 import shutil
 import sys
+from collections import namedtuple
 
 import bmesh
 import bpy
@@ -42,12 +43,13 @@ SOURCES = {'rock': ['docs/historia/arquitectura.md', 'docs/design/tambotoco-art-
 # (x, y, z, rx, ry, rz, yaw, tilt, seed, material) in game metres; z is up in Blender. Wide, low
 # slabs with one upright shard: fieldstone, not pebbles. The near footprint (≈1.4 × 0.9 × 0.45)
 # matches the primitive cluster the scatter was tuned against.
+Chunk = namedtuple('Chunk', 'x y z rx ry rz yaw tilt seed tone')
 CHUNKS = [
-    (-0.24, -0.05, 0.23, 0.47, 0.38, 0.23, 0.35, 0.06, 11, 0),
-    (0.30, 0.15, 0.19, 0.33, 0.28, 0.19, 2.20, -0.10, 12, 1),
-    (0.44, -0.28, 0.23, 0.18, 0.14, 0.30, 3.30, 0.25, 13, 0),
-    (-0.06, -0.38, 0.07, 0.14, 0.12, 0.08, 0.90, -0.16, 14, 1),
-    (0.68, 0.07, 0.05, 0.11, 0.10, 0.06, 2.40, 0.10, 15, 1),
+    Chunk(-0.24, -0.05, 0.23, 0.47, 0.38, 0.23, 0.35, 0.06, 11, 0),
+    Chunk(0.30, 0.15, 0.19, 0.33, 0.28, 0.19, 2.20, -0.10, 12, 1),
+    Chunk(0.44, -0.28, 0.23, 0.18, 0.14, 0.30, 3.30, 0.25, 13, 0),
+    Chunk(-0.06, -0.38, 0.07, 0.14, 0.12, 0.08, 0.90, -0.16, 14, 1),
+    Chunk(0.68, 0.07, 0.05, 0.11, 0.10, 0.06, 2.40, 0.10, 15, 1),
 ]
 
 
@@ -73,41 +75,38 @@ def build_materials():
 TONES = {0: 0.80, 1: 1.0}
 
 
-def chunk(kit, x, y, z, rx, ry, rz, yaw, tilt, seed, tone, subdivisions):
-    tone_layer = kit['bm'].faces.layers.int.get('tone') or kit['bm'].faces.layers.int.new('tone')
-    """One boulder: a low-subdivision icosphere, lightly knocked out of round and turned into place.
+def chunk(kit, stone, scale=1.0):
+    """One boulder: a bare icosphere (20 planes), lightly knocked out of round and turned into place.
 
-    The facets stay large on purpose — a fieldstone block reads by its planes, not by noise. `kfinish`
-    keeps every face flat-shaded.
+    The facets stay large on purpose — a fieldstone block reads by its planes, not by noise; a
+    subdivision smooths them away at gameplay distance. `kfinish` keeps every face flat-shaded.
     """
+    x, y, z, rx, ry, rz, yaw, tilt, seed, tone = stone
     rng = random.Random(seed)
-    res = bmesh.ops.create_icosphere(kit['bm'], subdivisions=subdivisions, radius=1.0)
+    res = bmesh.ops.create_icosphere(kit['bm'], subdivisions=1, radius=1.0)
     turn = Matrix.Rotation(yaw, 3, 'Z') @ Matrix.Rotation(tilt, 3, 'X')
     centre = Vector((x, y, z))
     for v in res['verts']:
         knock = 1.0 + rng.uniform(-0.22, 0.22)
-        v.co = centre + turn @ Vector((v.co.x * rx, v.co.y * ry, v.co.z * rz)) * knock
+        v.co = centre + turn @ Vector((v.co.x * rx, v.co.y * ry, v.co.z * rz)) * knock * scale
+    tone_layer = kit['bm'].faces.layers.int.get('tone') or kit['bm'].faces.layers.int.new('tone')
     for f in {f for v in res['verts'] for f in v.link_faces}:
         f[tone_layer] = tone
 
 
 def rock(mats, lod):
-    """Fieldstone cluster: three boulders with two chips at the base."""
+    """Fieldstone cluster: five boulders of decreasing size, plus two slivers at the base."""
     kit = slice_kit.new_kit()
-    # bmesh counts 1 as the bare icosahedron (20 faces): twenty planes per boulder is what reads as
-    # fieldstone; a subdivision smooths the facets away at gameplay distance.
-    subdivisions = 1
     # LOD1 drops the smallest stone and grows the rest, so the footprint holds under 0.14.
-    chunks = CHUNKS if lod == 0 else CHUNKS[:4]
+    stones = CHUNKS if lod == 0 else CHUNKS[:4]
     grow = 1.0 if lod == 0 else 1.06
     rng = random.Random(31)
-    for x, y, z, rx, ry, rz, yaw, tilt, seed, tone in chunks:
-        chunk(kit, x, y, z, rx * grow, ry * grow, rz * grow, yaw, tilt, seed, tone, subdivisions)
+    for stone in stones:
+        chunk(kit, stone, grow)
     # A couple of loose slivers keep the base from reading as three balls on a plane.
     for k in range(2 if lod == 0 else 0):
         a = rng.uniform(0, 6.28)
-        chunk(
-            kit,
+        sliver = Chunk(
             rng.uniform(-0.5, 0.6),
             rng.uniform(-0.45, 0.3),
             0.03,
@@ -118,8 +117,8 @@ def rock(mats, lod):
             0.0,
             20 + k,
             1 if k else 0,
-            1,
         )
+        chunk(kit, sliver)
     return kit, [mats['stone']]
 
 

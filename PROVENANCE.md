@@ -1793,25 +1793,45 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
   likeness.
 - **Review**: UI evidence; no art-review gate applies.
 
-## Highland fieldstone prop (in-engine evidence)
+## Tambotoco andes fieldstone prop (`andes_rock`)
+
+- **Location**: `src/assets/vegetation/andes/andes_rock_lod{0,1}.glb`.
+- **Source**: generated in Blender 5.3.0 by `scripts/blender/build_andes_rocks_kit.py` (shared bmesh helpers
+  in `scripts/blender/build_caral_slice.py`); scene `art-src/blender/scenes/tambotoco_rocks_kit.blend`
+  (Git LFS). The manifest is
+  `art-src/blender/exports/tambotoco/vegetation/andes_rock_manifest.json`; the game copies were
+  meshopt-compressed with `yarn art:models --only=andes_rock_lod0` (then `…lod1`).
+- **Content**: project-owned procedural geometry, no third-party scans or textures; five boulders and two
+  slivers per cluster. One Principled BSDF
+  material (`MAT-Andes_Fieldstone`) with a COLOR_0 tone per boulder; LOD0 **140 triangles / 1 draw call**,
+  LOD1 **80 / 1**; 5.7 KB and 4.3 KB after meshopt.
+- **Confidence**: **inferred**. The Killke and valley-ayllu sites are built of fieldstone with mud mortar
+  (`docs/historia/arquitectura.md` §Killke), and the paleo-vegetation pass already lists rock outcrops for
+  the highlands (`docs/design/tambotoco-art-pilot.md`); the boulder count, shapes and tones are a game
+  reconstruction. It claims no petrology and is not a surveyed outcrop.
+- **Runtime**: the `rock` prop of the `andes` vegetation pack (`KIT_PROPS_ANDES` in
+  `src/rendering/vegetationKit.ts`) draws it through `Props.attachKit`; the procedural three-icosahedron
+  cluster stays as the fallback and still draws in the `caral` pack, so the coast is unchanged.
+- **SHA-256**:
+  - `andes_rock_lod0.glb` `45b028566a3766022a3694d3eee183cff202f448d9d80b68044748bd0c81da6c` (5.7 KB)
+  - `andes_rock_lod1.glb` `1b6a1aca9255ddb2d010f4f480d57b5b56d37c92797369923c2356290c51b38e` (4.3 KB)
+
+### Tambotoco andes fieldstone capture (in-engine evidence)
 
 - **Location**: [`docs/media/tambotoco-andes-rock.webp`](docs/media/tambotoco-andes-rock.webp)
   (1600×1330 WebP q86, 91 KB).
 - **Source**: the same seeded match (`?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0`) and camera in both
   trees, aimed at the rock cluster nearest `110,120`:
-  `node scripts/shots_rock.mjs --anchor=110,120 --out=review/rock-before` on `5de33b72` and
-  `… --out=review/rock-after` on this branch, then
+  `yarn shots:rock --anchor=110,120 --out=review/rock-before` on `5de33b72` and
+  `yarn shots:rock --anchor=110,120 --out=review/rock-after` on this branch, then
   `python3 scripts/rock_sheet.py --before=review/rock-before.png --after=review/rock-after.png --out=docs/media/tambotoco-andes-rock.webp`.
-  The script stops the loop and renders one frame through the game camera, so both halves share the framing;
-  each row carries the full frame and a ×3.3 crop centred on screen `800,441`.
-- **Content**: the `rock` terrain prop of the `andes` pack. Before: three `IcosahedronGeometry` balls that the
-  coast and the highlands shared. After: `andes_rock`, a five-boulder fieldstone cluster
-  (`scripts/blender/build_andes_rocks_kit.py`), one material with a COLOR_0 tone per boulder, LOD0 140
-  triangles and one draw call, LOD1 80. The Killke ayllus are built of fieldstone
-  (`docs/historia/arquitectura.md` §Killke); the boulder forms are inferred and claim no petrology.
+  The script stops the loop and renders one frame through the game camera, so both halves share the
+  framing; the crop is centred on the screen point each capture writes to `<image>.json` (800,441) and each
+  row carries the full frame plus a ×3.3 crop.
+- **Content**: the `rock` terrain prop of the `andes` pack, before (three `IcosahedronGeometry` balls the
+  coast and the highlands shared) and after (`andes_rock`, five fieldstone boulders).
 - **Review**: in-engine prop evidence; the art-review gate covers renders, not kit models. The manifest is
-  `art-src/blender/exports/tambotoco/vegetation/andes_rock_manifest.json` (`reviewed: false`, as every kit
-  model is).
+  `reviewed: false`, as every kit model is.
 
 ## Ayar outfit pass (in-engine evidence)
 

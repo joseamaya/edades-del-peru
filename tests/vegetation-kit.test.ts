@@ -84,6 +84,23 @@ function withoutTextures(file: Buffer): ArrayBuffer {
   return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
 }
 
+/** Synchronous GLB parse for a kit that the enclosing suite already loaded lazily. */
+function parseAndes(id: VegetationKitId, lod: 0 | 1): GLTF {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  let out: GLTF | null = null;
+  const file = fs.readFileSync(fileURLToPath(glbUrl(id, lod, 'andes')));
+  loader.parse(
+    withoutTextures(file),
+    '',
+    (gltf) => (out = gltf),
+    (error) => {
+      throw error;
+    },
+  );
+  if (!out) throw new Error('GLB parsed asynchronously');
+  return out;
+}
+
 async function parse(url: URL): Promise<GLTF> {
   await MeshoptDecoder.ready;
   const data = withoutTextures(fs.readFileSync(fileURLToPath(url)));
@@ -310,7 +327,7 @@ describe('rock andes prop GLB', () => {
     expect(size.z).toBeLessThan(1);
   });
 
-  it('keeps the far LOD footprint close so a swap does not pop', () => {
+  it('keeps the far LOD footprint close enough for the kit contract', () => {
     expectStableFootprint(partsFromScene(lod0.scene), partsFromScene(lod1.scene), 0.14);
   });
 
@@ -319,5 +336,11 @@ describe('rock andes prop GLB', () => {
       expect(part.leaf).toBe(false);
       expect((part.material as THREE.MeshStandardMaterial).side).toBe(THREE.FrontSide);
     }
+  });
+
+  it('leaves the open stems double-sided, so the prop change does not affect the trees', async () => {
+    // `prepareMaterial` no longer forces DoubleSide: it keeps the glTF flag, which stems already set.
+    const bark = partsFromScene((await parse(glbUrl('molle', 0, 'andes'))).scene).find((part) => !part.leaf);
+    expect((bark?.material as THREE.MeshStandardMaterial).side).toBe(THREE.DoubleSide);
   });
 });
