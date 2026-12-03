@@ -19,6 +19,7 @@ Requires ffmpeg and Pillow (the trailer music script has the same local-only exp
 
 import argparse
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -149,7 +150,31 @@ def lima_eras(traza: Path):
     sheet.save(MEDIA / 'lima-eras.webp', format='WEBP', quality=82, method=6)
 
 
-def capture(tmp: Path, ref: str, *, fmt: str, shots: list[str], missions: list[str], preview: int):
+def resolve_ref(ref: str, parser) -> str:
+    """Fetch best-effort, resolve `ref` to a commit and refuse a comparison against this very commit."""
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+    try:
+        fetched = subprocess.run(
+            ['git', 'fetch', '--quiet', '--no-tags', 'origin'], cwd=ROOT, env=env, timeout=60, check=False
+        )
+    except subprocess.TimeoutExpired:
+        fetched = None
+    if fetched is None or fetched.returncode != 0:
+        print('could not fetch origin; comparing against the local ref')
+    commit = subprocess.run(
+        ['git', 'rev-parse', '--verify', f'{ref}^{{commit}}'], cwd=ROOT, capture_output=True, text=True
+    )
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True)
+    if commit.returncode != 0:
+        parser.error(f'--from-git cannot resolve {ref!r}')
+    sha = commit.stdout.strip()
+    if sha == head.stdout.strip():
+        parser.error(f'--from-git {ref} resolves to HEAD; the comparison would be empty')
+    print(f'comparing against {ref} ({sha[:8]})')
+    return sha
+
+
+def capture(tmp: Path, commit: str, *, fmt: str, shots: list[str], missions: list[str], preview: int):
     """Film the shots from `ref` (in a temporary worktree) and from this tree; returns both frame directories."""
     tmp.mkdir(parents=True, exist_ok=True)
     worktree = tmp / 'tree'
@@ -161,7 +186,7 @@ def capture(tmp: Path, ref: str, *, fmt: str, shots: list[str], missions: list[s
         f'--preview={preview}',
         f'--only={",".join(shots)}',
     ]
-    subprocess.run(['git', 'worktree', 'add', '--detach', str(worktree), ref], cwd=ROOT, check=True)
+    subprocess.run(['git', 'worktree', 'add', '--detach', str(worktree), commit], cwd=ROOT, check=True)
     try:
         (worktree / 'node_modules').symlink_to(ROOT / 'node_modules')
         subprocess.run([*command, f'--dir={tmp / "before"}'], cwd=worktree, check=True)
@@ -219,15 +244,13 @@ def main():
     args = parser.parse_args()
     plan = load_plan()
     MEDIA.mkdir(parents=True, exist_ok=True)
-    if args.from_git:
-        subprocess.run(['git', 'fetch', '--quiet', '--no-tags', 'origin'], cwd=ROOT, check=False)
-        ref = subprocess.run(['git', 'rev-parse', '--short', args.from_git], cwd=ROOT, capture_output=True, text=True)
-        head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True, text=True)
-        if ref.returncode != 0:
-            parser.error(f'--from-git cannot resolve {args.from_git!r}')
-        if ref.stdout.strip() == head.stdout.strip():
-            parser.error(f'--from-git {args.from_git} resolves to HEAD; the comparison would be empty')
-        print(f'comparing against {args.from_git} ({ref.stdout.strip()})')
+    with_dirs = (args.before and args.after, args.vertical_before and args.vertical_after)
+    needs_capture = (args.only in (None, 'before-after') and not with_dirs[0]) or (
+        args.only in (None, 'vertical-framing') and not with_dirs[1]
+    )
+    # Only resolve the ref when a sheet actually needs filming from it.
+    if args.from_git and needs_capture:
+        args.from_git = resolve_ref(args.from_git, parser)
     scratch = tempfile.TemporaryDirectory(prefix='trailer-sheets-') if args.from_git else None
     if args.only in (None, 'posters'):
         posters(plan)
