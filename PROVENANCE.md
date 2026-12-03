@@ -1792,6 +1792,25 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - **Review**: no art-review gate applies; this is UI behaviour evidence for the fix and the E2E test that
   covers it.
 
+## 60 s saga trailer refresh (in-engine evidence)
+
+- **Location**: [`docs/media/trailer60-2026-12-03-16x9.webp`](docs/media/trailer60-2026-12-03-16x9.webp)
+  (3840×540 WebP q80, 207 KB) and [`docs/media/trailer60-2026-12-03-9x16.webp`](docs/media/trailer60-2026-12-03-9x16.webp)
+  (1280×568 WebP q80, 82 KB).
+- **Source**: `node scripts/trailer60.mjs --format=16x9 --gpu` and
+  `node scripts/trailer60.mjs --format=9x16 --gpu`, then
+  `python3 scripts/trailer60_music.py --out=review/trailer60_music.wav` and
+  `node scripts/trailer60_edit.mjs --format=16x9|9x16`; frames at 2, 6, 9, 12, 16, 20, 24, 28, 32, 36, 40,
+  44, 48, 52, 56 and 60 s of each cut. The sheets are review evidence; the MP4s stay in the gitignored
+  `review/`.
+- **Content**: the thirteen act shots and three montage beats of `docs/plan/trailer-shot-list.md`,
+  re-rendered over the dense city fabric merged for 0.2.1 (Cusco, Chan Chan, Vilcabamba, La Breña, Junín).
+  The density itself is evidenced per city in `docs/media/mission-trailers/cities-before-after.webp`;
+  this sheet shows the saga now uses those scenes. The 9:16 cut carries the per-shot `v` overrides for
+  Moche and Junín, whose fights left the narrow frame.
+- **Review**: no art-review gate applies to in-engine captures; the cuts follow the shot list and are
+  reviewed through this PR.
+
 ## External references (technical only, no code)
 
 - [VOIDSTRIKE](https://github.com/braedonsaunders/voidstrike) (MIT): only the **idea** of the

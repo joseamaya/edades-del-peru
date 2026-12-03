@@ -25,7 +25,14 @@
           "name": "moche",
           "seconds": 3.5,
           "hero": "",
-          "place": "Moche · c. 500 d.C."
+          "place": "Moche · c. 500 d.C.",
+          "v": {
+            "eye": [
+              [183, 11, 131],
+              [178, 9, 127]
+            ],
+            "fov": 60
+          }
         }
       ]
     },
@@ -84,7 +91,18 @@
           "name": "junin",
           "seconds": 5,
           "hero": "Antonio José de Sucre",
-          "place": "Junín · 1824"
+          "place": "Junín · 1824",
+          "v": {
+            "eye": [
+              [170, 5, 143],
+              [172, 5, 141]
+            ],
+            "look": [
+              [130, 1.5, 164],
+              [136, 1.5, 161]
+            ],
+            "fov": 55
+          }
         },
         {
           "name": "real_felipe",
