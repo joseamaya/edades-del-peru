@@ -50,7 +50,7 @@ export type HeroHeaddress = 'band' | 'feathers' | 'turban' | 'none';
 export type HeroHair = 'loose' | 'bun' | 'braids' | 'topknot';
 export type HeroPattern = 'plain' | 'stripes' | 'checks' | 'zigzag';
 /** Extra garment kit layered over the shared hero dress; an abstraction of the sibling's role, not a costume. */
-export type HeroGarment = 'stone';
+export type HeroGarment = 'stone' | 'stele' | 'huaca' | 'bolas' | 'spindle' | 'basket';
 
 /** Accent used when a hero has none declared (all current Ayar declare one). */
 export const DEFAULT_HERO_ACCENT = '#e0b84a';
@@ -387,6 +387,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     hair: 'topknot',
     pattern: 'zigzag',
     status: 'abstraction',
+    garment: 'stele',
     source: 'docs/historia/campanas/tambotoco.md',
   },
   ayar_cachi: {
@@ -421,6 +422,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     hair: 'loose',
     pattern: 'checks',
     status: 'abstraction',
+    garment: 'huaca',
     source: 'docs/historia/campanas/tambotoco.md',
   },
   mama_huaco: {
@@ -438,6 +440,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     hair: 'topknot',
     pattern: 'stripes',
     status: 'abstraction',
+    garment: 'bolas',
     source: 'docs/historia/campanas/tambotoco.md',
   },
   mama_ocllo: {
@@ -455,6 +458,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     hair: 'braids',
     pattern: 'zigzag',
     status: 'abstraction',
+    garment: 'spindle',
     source: 'docs/historia/campanas/tambotoco.md',
   },
   mama_ipacura: {
@@ -473,6 +477,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     carryBundle: true,
     pattern: 'checks',
     status: 'abstraction',
+    garment: 'basket',
     source: 'docs/historia/campanas/tambotoco.md',
   },
   mama_raua: {

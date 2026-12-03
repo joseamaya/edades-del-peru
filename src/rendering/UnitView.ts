@@ -233,6 +233,7 @@ export class UnitView {
     const spine = tools.bonePosition('spine_03');
     if (!spine) return;
     const stone = new THREE.Color(0x8a8172);
+    const wood = new THREE.Color(0x6b4a2f);
     const clothPieces: [THREE.BufferGeometry, THREE.Color][] = [
       [
         new THREE.CylinderGeometry(
@@ -253,7 +254,7 @@ export class UnitView {
       clothPieces.push([new THREE.BoxGeometry(0.26, 0.3, 0.16).translate(0, -0.08, -0.22), cream]);
       clothPieces.push([new THREE.BoxGeometry(0.28, 0.06, 0.17).translate(0, 0.08, -0.22), dark]);
     }
-    clothPieces.push(...heroGarmentPieces(commander.garment, { accent, cream, dark, stone }));
+    clothPieces.push(...heroGarmentPieces(commander.garment, { accent, cream, dark, stone, wood }));
     const torso = mergeColoredGeometry(clothPieces);
     if (torso) {
       const mesh = new THREE.Mesh(tools.track(torso), accessoryMaterial());
@@ -263,7 +264,6 @@ export class UnitView {
     }
     const hand = tools.bonePosition('hand_r');
     if (!hand) return;
-    const wood = new THREE.Color(0x6b4a2f);
     const propPieces: [THREE.BufferGeometry, THREE.Color][] = [];
     if (commander.weapon === 'staff') {
       propPieces.push([new THREE.CylinderGeometry(0.03, 0.036, 2.0, 6).translate(0, -0.55, 0), wood]);

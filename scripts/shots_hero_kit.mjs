@@ -37,6 +37,10 @@ try {
     g.loop.stop();
     document.getElementById('ui-root').style.display = 'none';
     window.__heroKit = [...g.units.values()].find((unit) => unit.tag === tag);
+    // Isolate the hero: a neighbour in the sightline hides the garment the capture is about.
+    for (const unit of g.units.values()) {
+      if (unit !== window.__heroKit && unit.view) unit.view.group.visible = false;
+    }
   }, hero);
   for (const view of VIEWS) {
     await page.evaluate((view) => {

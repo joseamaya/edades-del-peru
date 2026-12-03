@@ -1778,6 +1778,22 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - **Review**: approved 2026-11-23, no Major or Blocker. It supersedes the 2026-11-17 sheet, which was
   incomplete (four empty cells and no third row) and has been removed.
 
+## Ayar outfit pass (in-engine evidence)
+
+- **Location**: [`docs/media/ayar-outfits-pass.webp`](docs/media/ayar-outfits-pass.webp) (1400×2755 WebP q80,
+  232 KB).
+- **Source**: `node scripts/shots_hero_kit.mjs --hero=<tag> --out=review/hero-kit` for `ayar_auca`,
+  `ayar_uchu`, `mama_huaco`, `mama_ocllo` and `mama_ipacura` on `?mission=m_tambotoco&seed=777&intro=0&fog=0`
+  (loop stopped, other units hidden). The before side is `8d9e65ab`; both halves use the same staging.
+- **Content**: the garment kits of `src/rendering/heroGarments.ts`, merged into each hero's cloth: the stele
+  and name-stone (Auca: he turned to stone at the Cusco site and gave it the name), the Huanacaure monolith
+  (Uchu), the boleadoras (Huaco, the violence itself kept off model), the spindle and yarn (Ocllo, Garcilaso's
+  civilising version) and the carrying frame (Ipacura, the party's stores). The Ayar have no documented
+  costume: every kit is an abstraction of the myth in
+  [`docs/historia/campanas/tambotoco.md`](docs/historia/campanas/tambotoco.md), not a claim of a garment.
+  Mama Raua keeps the shared dress because the sources give her no role to base a kit on.
+- **Review**: no art-review gate applies to runtime presentation kits; the kits are reviewed through this PR.
+
 ## Ayar Cachi stone kit (in-engine evidence)
 
 - **Location**: [`docs/media/ayar-cachi-stone-kit.webp`](docs/media/ayar-cachi-stone-kit.webp) (1800×1410 WebP
