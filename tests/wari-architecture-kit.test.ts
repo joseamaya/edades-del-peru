@@ -11,11 +11,13 @@ import {
   VILCABAMBA_REFUGE_ANCHOR,
   VILCABAMBA_REFUGE_LAYOUT,
   WARI_KIT_FOOTPRINTS,
+  VILCABAMBA_REFUGE_FIRES,
   chancaCityBlockers,
   vilcabambaRefugeBlockers,
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
+import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 import { blockersCover } from './site-blockers';
 
 interface LodStats {
@@ -35,6 +37,8 @@ interface Manifest {
 const LOD0 = 5000;
 const LOD1 = 1500;
 const MONUMENT = { LOD0: 8000, LOD1: 2400 } as const;
+/** A row of three houses; three buildings' worth in one placement (art-direction §4.2). */
+const BLOCK = { LOD0: 12000, LOD1: 3600 } as const;
 
 const ROOT = path.resolve('art-src/blender/exports/wari/architecture');
 const names = fs
@@ -79,11 +83,12 @@ describe('wari architecture kit', () => {
       'plaza',
       'pukara_wall',
       'room',
+      'room_row',
       'terrace',
       'tower',
     ]);
     for (const [name, manifest] of manifests) {
-      const budget = name === 'd_temple' ? MONUMENT : { LOD0, LOD1 };
+      const budget = name === 'd_temple' ? MONUMENT : name === 'room_row' ? BLOCK : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -206,6 +211,16 @@ describe('highland layouts', () => {
     }
   });
 
+  it('keeps the authored fires on the longhouses, not on the fabric', () => {
+    expect(VILCABAMBA_REFUGE_FIRES).toHaveLength(
+      VILCABAMBA_REFUGE_LAYOUT.filter((placement) => placement.asset === 'room').length,
+    );
+    for (const fire of VILCABAMBA_REFUGE_FIRES) {
+      const { dx, dz } = fire.pos;
+      expect(VILCABAMBA_REFUGE_LAYOUT.some((p) => p.asset === 'room' && p.x === dx && p.z === dz)).toBe(true);
+    }
+  });
+
   it('draws the Vilcabamba refuge with its south gate open', () => {
     const blockers = vilcabambaRefugeBlockers();
     const a = VILCABAMBA_REFUGE_ANCHOR;
@@ -220,10 +235,13 @@ describe('highland layouts', () => {
     expect(blockersCover(blockers, a.x, a.z + 9), 'south gate').toBe(false);
   });
 
-  it('is the collision each site uses', () => {
-    expect(AUTHORED_SITES.wari_site.blockers).toEqual(wariCityBlockers());
-    expect(AUTHORED_SITES.chanca_site.blockers).toEqual(chancaCityBlockers());
-    expect(AUTHORED_SITES.vilcabamba_site.blockers).toEqual(vilcabambaRefugeBlockers());
+  it('is the collision each site uses, the urban fabric included', () => {
+    expect(AUTHORED_SITES.wari_site.blockers).toEqual([...wariCityBlockers(), ...citySkirtBlockers('wari_site')]);
+    expect(AUTHORED_SITES.chanca_site.blockers).toEqual([...chancaCityBlockers(), ...citySkirtBlockers('chanca_site')]);
+    expect(AUTHORED_SITES.vilcabamba_site.blockers).toEqual([
+      ...vilcabambaRefugeBlockers(),
+      ...citySkirtBlockers('vilcabamba_site'),
+    ]);
     for (const id of ['wari_site', 'chanca_site', 'vilcabamba_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);
       expect(AUTHORED_SITES[id].style, id).toBe('wari');

@@ -14,6 +14,15 @@ import type { MissionDef, MissionPoint } from '../src/campaign/types';
 import type { ArchPlacement } from '../src/model/defs/architectureKit';
 import { sampleAuthoredHeight, type AuthoredHeightField } from '../src/model/defs/authoredTerrain';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers } from '../src/model/defs/colonialCity';
+import {
+  CHANCA_CITY_ANCHOR,
+  VILCABAMBA_REFUGE_ANCHOR,
+  WARI_CITY_ANCHOR,
+  WARI_KIT_FOOTPRINTS,
+  chancaCityBlockers,
+  vilcabambaRefugeBlockers,
+  wariCityBlockers,
+} from '../src/model/defs/wariChancaCity';
 import { CUSCO_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_PLAZA, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import {
@@ -41,7 +50,7 @@ export const MAX_RELIEF = 2.5;
 /** How close a new block must sit to the authored city: a street across, not a satellite hamlet. */
 export const CONTIGUITY = 36;
 
-type Kit = 'colonial' | 'cusco' | 'republic';
+type Kit = 'colonial' | 'cusco' | 'republic' | 'wari';
 
 interface RowSpec {
   asset: string;
@@ -69,6 +78,7 @@ export const ROWS: Record<Kit, RowSpec> = {
   colonial: rowOf('casona_row', COLONIAL_KIT_FOOTPRINTS),
   cusco: rowOf('wasi_row', CUSCO_KIT_FOOTPRINTS),
   republic: rowOf('adobe_row', REPUBLIC_KIT_FOOTPRINTS),
+  wari: rowOf('room_row', WARI_KIT_FOOTPRINTS),
 };
 
 export type SkirtSiteId =
@@ -144,6 +154,30 @@ export const PLANS: readonly SitePlan[] = [
     anchor: TARAPACA_CITY_ANCHOR,
     baseBlockers: tarapacaCityBlockers(),
     target: 4,
+  },
+  {
+    id: 'vilcabamba_site',
+    kit: 'wari',
+    anchor: VILCABAMBA_REFUGE_ANCHOR,
+    baseBlockers: vilcabambaRefugeBlockers(),
+    target: 3,
+    // A cloud-forest refuge: the houses stand back from the road, like Miraflores.
+    contiguity: 30,
+  },
+  {
+    id: 'wari_site',
+    kit: 'wari',
+    anchor: WARI_CITY_ANCHOR,
+    baseBlockers: wariCityBlockers(),
+    target: 4,
+  },
+  {
+    id: 'chanca_site',
+    kit: 'wari',
+    anchor: CHANCA_CITY_ANCHOR,
+    baseBlockers: chancaCityBlockers(),
+    target: 3,
+    contiguity: 30,
   },
 ];
 
@@ -466,7 +500,7 @@ import type { ArchPlacement } from './architectureKit';
 
 const ONE: [number, number, number] = [1, 1, 1];
 
-export type CitySkirtKit = 'colonial' | 'cusco' | 'republic';
+export type CitySkirtKit = 'colonial' | 'cusco' | 'republic' | 'wari';
 
 export const CITY_SKIRTS = {
 ${sites.join('\n')}

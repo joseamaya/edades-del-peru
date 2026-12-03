@@ -446,7 +446,9 @@ def run_kit(*, kit, materials, tile, assets, budgets=None, confidence=None, sour
         with open(os.path.join(export_dir, f'{kit}_{asset}_manifest.json'), 'w') as fh:
             json.dump(manifest, fh, indent=2)
             fh.write('\n')
-    os.makedirs(os.path.dirname(source_blend), exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=source_blend, compress=True)
+    # A targeted `--only` rebuild must not overwrite the kit scene with just those pieces.
+    if not args.only:
+        os.makedirs(os.path.dirname(source_blend), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=source_blend, compress=True)
     if failures:
         raise SystemExit('over budget: ' + '; '.join(failures))

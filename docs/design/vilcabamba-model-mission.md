@@ -29,7 +29,8 @@ The Inca's capture and execution are narrated in the epilogue; no counterfactual
 - `vilcabamba_site` keeps its own mission heightfield (`VILCABAMBA_HEIGHTFIELD`) and draws a low
   cloud-forest refuge from the **Wari kit's domestic pieces** ([`wari-chanca-sites.md`](./wari-chanca-sites.md)):
   three thatch longhouses, a small plaza, the Huayna Pucará tower and a stone perimeter wall that keeps a wide
-  south gate. The retired procedural refuge (`SiteLandmarks`) is gone; the real Vilcabamba (Espíritu Pampa)
+  south gate; the town around it is manzanas of `room_row` laid by `scripts/city_skirts.ts` (the domestic
+  ranges outside the walls), so the Act II town reads as a settlement, not a single compound. The retired procedural refuge (`SiteLandmarks`) is gone; the real Vilcabamba (Espíritu Pampa)
   has no surveyed heightfield in the repo, so the composition is an abstraction.
 - Player camp in the valley, Huayna Pucará on the height, Spanish column from the Cusco road, escape to the
   lower Urubamba.

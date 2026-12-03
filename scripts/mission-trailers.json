@@ -835,14 +835,14 @@
           "anchor": "site",
           "camera": {
             "from": {
-              "dist": 78,
-              "height": 30,
-              "azimuth": -12
+              "dist": 118,
+              "height": 44,
+              "azimuth": -20
             },
             "to": {
-              "dist": 50,
-              "height": 17,
-              "azimuth": 8
+              "dist": 86,
+              "height": 28,
+              "azimuth": 2
             }
           },
           "fov": 44

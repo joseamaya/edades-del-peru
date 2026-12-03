@@ -30,6 +30,7 @@ export const WARI_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   d_temple: { minX: -9, maxX: 9, minZ: -9, maxZ: 9.5 },
   gallery: { minX: -7.15, maxX: 7.15, minZ: -2.65, maxZ: 2.65 },
   room: { minX: -3.6, maxX: 3.75, minZ: -2.7, maxZ: 2.7 },
+  room_row: { minX: -11.55, maxX: 11.85, minZ: -2.7, maxZ: 2.7 },
   pukara_wall: { minX: -5, maxX: 5, minZ: -1.05, maxZ: 1.05 },
   tower: { minX: -1.85, maxX: 1.85, minZ: -1.85, maxZ: 1.85 },
   mural: { minX: -5.1, maxX: 5.1, minZ: -0.35, maxZ: 0.35 },

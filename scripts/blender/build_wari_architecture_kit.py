@@ -52,6 +52,7 @@ TILE = {
 
 CONFIDENCE = {
     'd_temple': 'inferred',
+    'room_row': 'inferred',
     'plaza': 'documented',
     'gallery': 'documented',
     'room': 'documented',
@@ -62,7 +63,7 @@ CONFIDENCE = {
     'altar': 'inferred',
 }
 
-BUDGET = {'d_temple': ak.MONUMENT_BUDGET}
+BUDGET = {'d_temple': ak.MONUMENT_BUDGET, 'room_row': ak.BLOCK_BUDGET}
 
 
 def d_temple(mats, lod):
@@ -113,6 +114,15 @@ def room(mats, lod):
     ak.wall(kit, w, d, height, thick, front=[(3.0, 1.2, 1.9, 0.0)], wall_key='plaster_white', hole_key='dark')
     kit.box(3.0, -d / 2 - 0.02, 1.95, 1.5, 0.14, 0.18, 'wood')
     ak.gable_roof(kit, w, d, height, 1.5, 'thatch', overhang=0.7, end_overhang=0.45, thick=0.3)
+    return kit
+
+
+def room_row(mats, lod):
+    """Three highland houses in a row: one placement for a street front. The 8.1 m centres leave 1.2 m
+    between the thatch roofs, so each house reads as its own instead of one long barracks roof."""
+    kit = ak.Kit(mats, MATERIALS, lod, 291)
+    for dx in (-8.1, 0.0, 8.1):
+        ak.merge_kit(kit, room(mats, lod), (dx, 0.0, 0.0))
     return kit
 
 
@@ -177,6 +187,7 @@ ASSETS = {
     'plaza': plaza,
     'gallery': gallery,
     'room': room,
+    'room_row': room_row,
     'pukara_wall': pukara_wall,
     'tower': tower,
     'mural': mural,
