@@ -1781,17 +1781,20 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 ## Ayar outfit pass (in-engine evidence)
 
 - **Location**: [`docs/media/ayar-outfits-pass.webp`](docs/media/ayar-outfits-pass.webp) (1400×2755 WebP q80,
-  232 KB).
+  217 KB).
 - **Source**: `node scripts/shots_hero_kit.mjs --hero=<tag> --out=review/hero-kit` for `ayar_auca`,
   `ayar_uchu`, `mama_huaco`, `mama_ocllo` and `mama_ipacura` on `?mission=m_tambotoco&seed=777&intro=0&fog=0`
-  (loop stopped, other units hidden). The before side is `8d9e65ab`; both halves use the same staging.
+  (loop stopped, other units and the hero field markers hidden). Auca and Ipacura are shown from behind, where
+  their rear pieces read; the rest from the front. The before side is `8d9e65ab`, captured with the same
+  script and views.
 - **Content**: the garment kits of `src/rendering/heroGarments.ts`, merged into each hero's cloth: the stele
   and name-stone (Auca: he turned to stone at the Cusco site and gave it the name), the Huanacaure monolith
-  (Uchu), the boleadoras (Huaco, the violence itself kept off model), the spindle and yarn (Ocllo, Garcilaso's
-  civilising version) and the carrying frame (Ipacura, the party's stores). The Ayar have no documented
-  costume: every kit is an abstraction of the myth in
-  [`docs/historia/campanas/tambotoco.md`](docs/historia/campanas/tambotoco.md), not a claim of a garment.
-  Mama Raua keeps the shared dress because the sources give her no role to base a kit on.
+  (Uchu), the boleadoras (Huaco: a weapon of the Andean tradition in `docs/historia/combate.md`, not one the
+  sources attribute to her, and the violence stays off model), the spindle and yarn (Ocllo, Garcilaso's
+  civilising version) and the carrying frame over the bundle the model-mission doc already gives Ipacura. The
+  Ayar have no documented costume: every kit is a presentation abstraction, not a claim of a garment, and
+  Mama Raua keeps the shared dress because the sources give her no role to base a kit on
+  ([`docs/historia/campanas/tambotoco.md`](docs/historia/campanas/tambotoco.md)).
 - **Review**: no art-review gate applies to runtime presentation kits; the kits are reviewed through this PR.
 
 ## Ayar Cachi stone kit (in-engine evidence)

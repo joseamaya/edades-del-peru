@@ -54,26 +54,28 @@ export function heroGarmentPieces(
         [new THREE.DodecahedronGeometry(0.04, 0).translate(0, 0.35, 0.2), accent],
         [new THREE.DodecahedronGeometry(0.045, 0).translate(0, -0.02, -0.29), stone],
       ];
-    // Mama Huaco: the boleadoras of the tradition, hung at the hip; the violence itself stays off model.
+    // Mama Huaco: boleadoras at the hip, one of the Andean ranged weapons in `docs/historia/combate.md`. The
+    // sources do not attribute a specific weapon to her, so this is presentation, not an attested sidearm.
     case 'bolas':
       return [
         [new THREE.TorusGeometry(0.325, 0.014, 4, 16).rotateX(Math.PI / 2).translate(0, -0.26, -0.02), accent],
         [new THREE.CylinderGeometry(0.01, 0.01, 0.16, 4).rotateZ(0.5).translate(0.27, -0.32, 0.09), cream],
         [new THREE.CylinderGeometry(0.01, 0.01, 0.18, 4).rotateZ(-0.3).translate(0.31, -0.33, 0.02), cream],
         [new THREE.CylinderGeometry(0.01, 0.01, 0.15, 4).translate(0.28, -0.34, 0.14), cream],
-        [new THREE.DodecahedronGeometry(0.045, 0).translate(0.36, -0.4, 0.12), stone],
-        [new THREE.DodecahedronGeometry(0.045, 0).translate(0.34, -0.42, -0.04), stone],
-        [new THREE.DodecahedronGeometry(0.045, 0).translate(0.3, -0.42, 0.19), stone],
+        [new THREE.DodecahedronGeometry(0.055, 0).translate(0.37, -0.41, 0.12), stone],
+        [new THREE.DodecahedronGeometry(0.055, 0).translate(0.34, -0.43, -0.05), stone],
+        [new THREE.DodecahedronGeometry(0.055, 0).translate(0.29, -0.43, 0.2), stone],
       ];
     // Mama Ocllo: Garcilaso's version has her teach spinning; a spindle, its whorl and a ball of yarn.
     case 'spindle':
       return [
         [new THREE.TorusGeometry(0.32, 0.016, 4, 16).rotateX(Math.PI / 2).translate(0, -0.26, -0.02), cream],
-        [new THREE.CylinderGeometry(0.012, 0.012, 0.4, 5).rotateZ(0.35).translate(-0.28, -0.28, 0.12), wood],
-        [new THREE.CylinderGeometry(0.06, 0.06, 0.018, 8).rotateZ(0.35).translate(-0.33, -0.39, 0.12), stone],
-        [new THREE.SphereGeometry(0.06, 7, 5).translate(-0.24, -0.2, 0.18), accent],
+        [new THREE.CylinderGeometry(0.016, 0.016, 0.44, 5).rotateZ(0.35).translate(-0.32, -0.3, 0.14), wood],
+        [new THREE.CylinderGeometry(0.075, 0.075, 0.02, 8).rotateZ(0.35).translate(-0.38, -0.43, 0.14), stone],
+        [new THREE.SphereGeometry(0.07, 7, 5).translate(-0.27, -0.22, 0.2), cream],
       ];
-    // Mama Ipacura carries the party's stores: a frame of poles and a basket rim over the existing bundle.
+    // Mama Ipacura: a carrying frame over the back bundle the model-mission doc already gives her as a
+    // presentation abstraction; the history only names her among the eight siblings.
     case 'basket':
       return [
         [new THREE.BoxGeometry(0.035, 0.4, 0.035).rotateX(0.25).translate(-0.14, 0.12, -0.3), wood],

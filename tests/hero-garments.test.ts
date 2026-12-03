@@ -43,8 +43,17 @@ describe('hero garment kits', () => {
   });
 
   it('gives each Ayar a different kit instead of one shared shape', () => {
-    const counts = Object.values(KITS).map((kit) => heroGarmentPieces(kit, PALETTE).length);
-    expect(new Set(Object.values(KITS)).size).toBe(counts.length);
+    const signature = (kit: HeroGarment): string => {
+      const pieces = heroGarmentPieces(kit, PALETTE);
+      const vertices = pieces.reduce((n, [geometry]) => n + geometry.getAttribute('position').count, 0);
+      const triangles = pieces.reduce((n, [geometry]) => {
+        const count = geometry.index ? geometry.index.count : geometry.getAttribute('position').count;
+        return n + count / 3;
+      }, 0);
+      return `${pieces.length}:${vertices}:${triangles}`;
+    };
+    const signatures = Object.values(KITS).map(signature);
+    expect(new Set(signatures).size).toBe(signatures.length);
   });
 
   it('adds nothing for a hero without a kit', () => {
