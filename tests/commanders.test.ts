@@ -181,6 +181,27 @@ describe('portrait renderer', () => {
     expect(manco).not.toBe(huaco);
   });
 
+  it('marks the six Ayar kits in the medallion and leaves the documented gaps unmarked', () => {
+    const kits = {
+      ayar_auca: 'stele',
+      ayar_cachi: 'stone',
+      ayar_uchu: 'huaca',
+      mama_huaco: 'bolas',
+      mama_ocllo: 'spindle',
+      mama_ipacura: 'basket',
+    } as const;
+    for (const [id, kit] of Object.entries(kits)) {
+      expect(portraitSvg(COMMANDERS[id as keyof typeof COMMANDERS]), id).toContain(`data-garment="${kit}"`);
+    }
+    expect(portraitSvg(COMMANDERS.manco_capac)).not.toContain('data-garment');
+    expect(portraitSvg(COMMANDERS.mama_raua)).not.toContain('data-garment');
+  });
+
+  it('gives the Ayar different crowns and garments instead of eight clones', () => {
+    expect(portraitSvg(COMMANDERS.ayar_cachi)).not.toBe(portraitSvg(COMMANDERS.ayar_uchu));
+    expect(portraitSvg(COMMANDERS.mama_ocllo)).not.toBe(portraitSvg(COMMANDERS.mama_ipacura));
+  });
+
   it('labels the image for assistive tech', () => {
     expect(portraitSvg(COMMANDERS.grau)).toContain('role="img"');
     expect(portraitSvg(COMMANDERS.grau)).toContain('aria-label="Retrato estilizado de Miguel Grau"');

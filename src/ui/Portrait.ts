@@ -7,6 +7,11 @@ import { escapeHtml as escapeXml } from '../util/escapeHtml';
 const PORTRAIT_VIEW = 64;
 let portraitSeq = 0;
 
+/** Kit colours shared with `heroGarments.ts`; the medallions never claim a documented costume either. */
+const STONE = '#8a8172';
+const WOOD = '#6b4a2f';
+const CREAM = '#d8c39c';
+
 /** Two significant initials ("José de San Martín" → "SM", "Miguel Grau" → "MG"). */
 function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => !/^(de|del|la|las|los|y)$/i.test(w));
@@ -63,6 +68,7 @@ export function portraitSvg(cmd: CommanderDef, size = 64): string {
     : `<path d="M20 24 q2 -11 12 -11 t12 11 q-6 -4 -12 -4 t-12 4 z" fill="${HUMAN_HAIR}" opacity="0.9" />`;
   const shawl = female ? `<path d="M8 62 q3 -21 24 -21 t24 21 z" fill="${accent}" opacity="0.3" />` : '';
   const headwear = portraitHeadwear(cmd, accent, c.secondary);
+  const garment = portraitGarment(cmd, accent);
   const beard = cmd.beard ? `<path d="M24 28 q8 9 16 0 q-1 9 -8 9 t-8 -9 z" fill="${HUMAN_HAIR}" opacity="0.9" />` : '';
   const uniform =
     cmd.uniform === 'military'
@@ -88,6 +94,7 @@ export function portraitSvg(cmd: CommanderDef, size = 64): string {
       <path d="M12 62 q4 -18 20 -18 t20 18 z" fill="#000" opacity="0.12" />
       ${shawl}
       ${uniform}
+      ${garment}
       ${beard}
       ${headwear}
     </g>
@@ -95,6 +102,42 @@ export function portraitSvg(cmd: CommanderDef, size = 64): string {
     <text x="32" y="57" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="700" fill="${c.secondary}" opacity="0.8">${initialsText}</text>
     ${emblem(getCiv(cmd.civ).visual.emblem, 52, 12, c.secondary)}
   </svg>`;
+}
+
+/**
+ * The commander's garment kit as a medallion mark, so the six Ayar that carry one also read apart in the
+ * HUD, the briefing cast and the codex. Presentation only: an abstraction of the sibling's role, not a
+ * portrait element from a documented costume (`docs/design/tambotoco-art-pilot.md`).
+ */
+function portraitGarment(cmd: CommanderDef, accent: string): string {
+  if (!cmd.garment) return '';
+  const marks: Record<NonNullable<CommanderDef['garment']>, string> = {
+    stone:
+      `<path d="M15 32 q17 13 34 0" fill="none" stroke="${STONE}" stroke-width="5" stroke-linecap="round" />` +
+      `<path d="M15 32 q17 13 34 0" fill="none" stroke="${accent}" stroke-width="1.4" stroke-linecap="round" />`,
+    stele:
+      `<rect x="8" y="7" width="8" height="32" rx="1" fill="${STONE}" stroke="${accent}" stroke-width="1.2" />` +
+      `<rect x="7" y="5" width="10" height="4" fill="${accent}" />`,
+    huaca:
+      `<path d="M32 34 v6" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<path d="M27 40 h10 v12 l-5 5 -5 -5 z" fill="${STONE}" stroke="${accent}" stroke-width="1" />` +
+      `<circle cx="32" cy="34" r="2" fill="${accent}" />`,
+    bolas:
+      `<path d="M48 40 l1 10 M48 40 l7 8 M48 40 l-7 9" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<circle cx="49" cy="51" r="3.2" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="55" cy="49" r="3.2" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="41" cy="50" r="3.2" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />`,
+    spindle:
+      `<path d="M11 36 l9 20" stroke="${WOOD}" stroke-width="2.4" />` +
+      `<path d="M11 36 l9 20" stroke="${CREAM}" stroke-width="0.8" opacity="0.6" />` +
+      `<circle cx="20" cy="56" r="3.6" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="13" cy="43" r="3" fill="${CREAM}" />`,
+    basket:
+      `<path d="M36 34 h16 l-3 16 h-10 z" fill="${WOOD}" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<path d="M37 34 v-6 M51 34 v-6" stroke="${WOOD}" stroke-width="2" />` +
+      `<path d="M36 40 h16" stroke="${CREAM}" stroke-width="1.2" />`,
+  };
+  return `<g class="ed-portrait-garment" data-garment="${cmd.garment}">${marks[cmd.garment]}</g>`;
 }
 
 /** Presentation-only headwear silhouettes; none of these claim a documented likeness. */
@@ -113,6 +156,15 @@ function portraitHeadwear(cmd: CommanderDef, accent: string, secondary: string):
       return `<path d="M11 22 h42 v2.6 h-42 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />
         <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`;
     case 'headdress':
+      if (cmd.headdress === 'band') {
+        return `<path d="M19 17 h26 v3 h-26 z" fill="${accent}" opacity="0.9" />`;
+      }
+      if (cmd.headdress === 'turban') {
+        return (
+          `<path d="M18 19 q14 -11 28 0 v3 q-14 -6 -28 0 z" fill="${accent}" opacity="0.9" />` +
+          `<path d="M18 19 q14 -11 28 0" fill="none" stroke="${secondary}" stroke-width="0.8" opacity="0.7" />`
+        );
+      }
       return `<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${accent}" opacity="0.85" />
         <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${accent}" opacity="0.7" />`;
     default:

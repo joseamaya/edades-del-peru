@@ -17,9 +17,9 @@ This is the engineering roadmap, not the content proposal. The live per-mission 
 - **Performance:** m3–m9 and m6b meet the scale, opening and performance gates; the m3, m4, m5, Tambotoco,
   Lima, La Junta and Arica intro renders are approved, and the site-view review closed on 2026-11-23.
 - **Art pending:** the released missions' art reviews closed on 2026-11-23 (every row `Met` except Caral's
-  late stone houses, awaiting the owner's approval); what remains is the Ayar outfit pass (six kits shipped,
-  Manco's bespoke asset, Mama Raua's documented gap, the unique portraits to go) and the Tambotoco pilot's
-  other future work.
+  late stone houses, awaiting the owner's approval). The Ayar outfit and medallion pass shipped (six kits,
+  Manco's bespoke asset, Mama Raua's documented gap); the Tambotoco pilot's hand-sculpted body, andes rock
+  GLB and new fauna remain.
 - **Art direction:** Tambotoco is the new reference scene; E0–E6 of the pilot are implemented (docs,
   terrain shadows, palette, plaza, Killke kit architecture, cave/huaca GLBs, highland vegetation,
   soft banks/ford and paths, Killke/ayllu variants, the Manco GLB, hero/detail/wide beats and the 3 × 3
