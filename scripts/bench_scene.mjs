@@ -125,13 +125,13 @@ const BUDGETS = {
   m3_moche_recuay: { sceneTriangles: 590_000, sceneDrawCalls: 372, kitTriangles: 12_000, kitDrawCalls: 8 },
   // Wari highland opening: the basin, the andenes, the complex and the highland kit. Measured
   // 402,391 / 202 with 85,910 / 16 kit after the Wari household dressing (#679) took the kit from 12 to
-  // 16 draws; the scene is two calls over §7's 200-call target. The 18-call cap keeps 12 % call headroom
+  // 16 draws; the scene is two calls over §7's 200-call target. The 20-call cap keeps the fieldstone prop's two and 12 % call headroom
   // (the 100k triangle cap is 16 % over the measured kit).
   // The andes fieldstone prop adds two kit draws (colour + shadow) to every highland row.
   m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
   // This row was a 0/0 placeholder: the andes molle/sauce kit and the Chanca household dressing (#685)
-  // draw in the measured frame as 73,708 tris / 11 calls. The 85k/13 caps keep ~15 % and two calls.
+  // draw in the measured frame as 73,708 tris / 11 calls. The 85k/15 caps keep ~15 % and the fieldstone prop's two calls.
   m5_yahuar_pampa: { sceneTriangles: 725_000, sceneDrawCalls: 378, kitTriangles: 85_000, kitDrawCalls: 15 },
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
   // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
@@ -198,7 +198,7 @@ const BUDGETS = {
   // Túpac Amaru opening on the 256 m valley: the camp, the chapel, the starting column and the highland
   // kit. Measured 521,318/491 before the late-era site/kit rebuild (621e3fae) and 573,562-575,966/455-458
   // after it (18,644/12 kit before the dressing). The current pass measures 15,106-17,760 / 12-16 kit with
-  // the rebel camp dressing; the 18-call cap leaves two calls. 595k gives 3.3% headroom and
+  // the rebel camp dressing; the 20-call cap leaves the fieldstone prop's two calls. 595k gives 3.3% headroom and
   // stays under §7's 600k target; the call count is over §7's 200 target.
   m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 20 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
