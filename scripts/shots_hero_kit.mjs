@@ -37,6 +37,14 @@ try {
     g.loop.stop();
     document.getElementById('ui-root').style.display = 'none';
     window.__heroKit = [...g.units.values()].find((unit) => unit.tag === tag);
+    // Isolate the hero: a neighbour in the sightline hides the garment the capture is about, and the gold
+    // field markers would sit in front of it.
+    for (const unit of g.units.values()) {
+      if (unit !== window.__heroKit && unit.view) unit.view.group.visible = false;
+    }
+    for (const name of ['hero-markers', 'mission-rings']) {
+      g.scene.getObjectByName(name)?.traverse((object) => (object.visible = false));
+    }
   }, hero);
   for (const view of VIEWS) {
     await page.evaluate((view) => {
