@@ -95,6 +95,20 @@ export async function bootMatch(page, url, { timeout = 30_000 } = {}) {
     .catch(() => {});
 }
 
+/** Start the selected mission: the briefing's own button when present, else the menu's primary action. */
+export async function startMission(page) {
+  const briefing = page.getByRole('button', { name: /COMENZAR MISIÓN/ });
+  if (await briefing.count()) {
+    await briefing.click();
+    return;
+  }
+  await page
+    .locator('.ed-primary')
+    .first()
+    .click({ timeout: 3000 })
+    .catch(() => {});
+}
+
 /** Screenshot output directory (review/), created if missing. */
 export function reviewDir() {
   const dir = path.resolve('review');

@@ -3,7 +3,8 @@
 Thanks for your interest in **Edades del Perú**! This is a Peruvian history RTS
 (Caral → present) made with Three.js + Vite + TypeScript. The code, comments and docs are written in
 **English**; only the in-game interface (the text shown to the player) and the historical dossiers in
-`docs/historia/` stay in **Spanish**. Keep that split in what you add.
+`docs/historia/` stay in **Spanish**. Evidence-sheet labels (`ANTES` / `DESPUÉS`) are the one exception:
+they match the sheets already published in `docs/media/`. Keep that split in what you add.
 
 ## Requirements
 

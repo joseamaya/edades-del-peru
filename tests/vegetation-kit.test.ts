@@ -29,11 +29,14 @@ const BUDGETS: Record<VegetationKitId, [number, number]> = {
   molle: [1500, 400],
   pacay: [1100, 320],
   ichu: [220, 60],
+  rock: [700, 200],
 };
 /** Bark + leaf cards; only the Caral pacae adds hanging pods. */
 const MAX_PARTS: Partial<Record<VegetationKitId, number>> = { pacae: 3 };
 const CARAL_IDS: VegetationKitId[] = ['huarango', 'sauce', 'cana_brava', 'carrizo', 'totora', 'pacae'];
 const ANDES_IDS: VegetationKitId[] = ['molle', 'pacay', 'ichu'];
+/** The fieldstone prop: ground-level bounds, so it gets its own scale checks. */
+const ANDES_PROP_ID: VegetationKitId = 'rock';
 
 interface KitManifest {
   asset_id: string;
@@ -125,6 +128,11 @@ describe('vegetation kit mapping', () => {
 
   it('draws the highland molle and pacay and keeps the shared willow', () => {
     expect(KIT_TREE_VARIANTS_ANDES).toEqual({ molle: 'molle', pacay: 'pacay', sauce: 'sauce' });
+  });
+
+  it('draws the highland fieldstone boulders instead of the primitive cluster', () => {
+    expect(KIT_PROPS_ANDES).toEqual({ totora: 'totora', carrizo: 'carrizo', rock: 'rock' });
+    expect(KIT_PROPS).not.toHaveProperty('rock');
   });
 
   it('scopes the near-canopy shadow rule to the highland pack', () => {
@@ -262,5 +270,60 @@ describe.each(ANDES_IDS)('%s andes kit GLB', (id) => {
         expect(mat.transparent).toBe(false);
       }
     }
+  });
+});
+
+describe('rock andes prop GLB', () => {
+  let lod0: GLTF;
+  let lod1: GLTF;
+
+  beforeAll(async () => {
+    [lod0, lod1] = await Promise.all([
+      parse(glbUrl(ANDES_PROP_ID, 0, 'andes')),
+      parse(glbUrl(ANDES_PROP_ID, 1, 'andes')),
+    ]);
+  });
+
+  it('records the fieldstone provenance and its budget', () => {
+    const m = manifest(ANDES_PROP_ID, 'andes');
+    expect(m.asset_id).toBe('andes_rock');
+    expect(m.confidence).toBe('inferred');
+    expect(m.sources).toContain('docs/historia/arquitectura.md');
+    expect(m.budget).toEqual({ LOD0: 700, LOD1: 200 });
+    expect(m.lods.LOD0.triangles).toBeLessThanOrEqual(700);
+    expect(m.lods.LOD1.triangles).toBeLessThanOrEqual(200);
+    expect(m.lods.LOD1.triangles).toBeLessThan(m.lods.LOD0.triangles);
+    // One material plus COLOR_0: the 40 clusters cost a single draw per pass.
+    expect(m.lods.LOD0.draw_calls).toBe(1);
+  });
+
+  it('sits on the ground at the scale the scatter was tuned for', () => {
+    const near = partsFromScene(lod0.scene);
+    const box = kitBounds(near);
+    const size = box.getSize(new THREE.Vector3());
+    expect(box.min.y).toBeGreaterThan(-0.2);
+    expect(box.max.y).toBeGreaterThan(0.35);
+    expect(box.max.y).toBeLessThan(0.8);
+    expect(size.x).toBeGreaterThan(1);
+    expect(size.x).toBeLessThan(1.6);
+    expect(size.z).toBeGreaterThan(0.6);
+    expect(size.z).toBeLessThan(1);
+  });
+
+  it('keeps the far LOD footprint close enough for the kit contract', () => {
+    expectStableFootprint(partsFromScene(lod0.scene), partsFromScene(lod1.scene), 0.14);
+  });
+
+  it('culls backfaces: a closed boulder is not a leaf card', () => {
+    for (const part of partsFromScene(lod0.scene)) {
+      expect(part.leaf).toBe(false);
+      expect((part.material as THREE.MeshStandardMaterial).side).toBe(THREE.FrontSide);
+    }
+  });
+
+  it('leaves the open stems double-sided, so the prop change does not affect the trees', async () => {
+    // `prepareMaterial` no longer forces DoubleSide: it keeps the glTF flag, which stems already set.
+    const bark = partsFromScene((await parse(glbUrl('molle', 0, 'andes'))).scene).find((part) => !part.leaf);
+    expect((bark?.material as THREE.MeshStandardMaterial).side).toBe(THREE.DoubleSide);
   });
 });

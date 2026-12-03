@@ -1,0 +1,74 @@
+{
+  "asset_id": "andes_rock",
+  "source_scene": "scenes/tambotoco_rocks_kit.blend",
+  "script": "scripts/blender/build_andes_rocks_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "none in the GLB; visual-only prop",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/tambotoco-art-pilot.md"
+  ],
+  "budget": {
+    "LOD0": 700,
+    "LOD1": 200
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 140,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Andes_Fieldstone"
+      ],
+      "bounds": {
+        "min": [
+          -0.6478,
+          -0.5025,
+          -0.0299
+        ],
+        "max": [
+          0.7835,
+          0.4539,
+          0.4841
+        ],
+        "size": [
+          1.4313,
+          0.9565,
+          0.5139
+        ]
+      },
+      "file": "andes_rock_lod0.glb",
+      "bytes": 22580
+    },
+    "LOD1": {
+      "triangles": 80,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Andes_Fieldstone"
+      ],
+      "bounds": {
+        "min": [
+          -0.6722,
+          -0.5099,
+          -0.0454
+        ],
+        "max": [
+          0.6408,
+          0.4722,
+          0.4993
+        ],
+        "size": [
+          1.3131,
+          0.982,
+          0.5448
+        ]
+      },
+      "file": "andes_rock_lod1.glb",
+      "bytes": 13576
+    }
+  }
+}
