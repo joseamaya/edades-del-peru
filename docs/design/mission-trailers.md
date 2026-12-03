@@ -132,8 +132,10 @@ phase (`--lima-traza`); the script's docstring has the exact commands.
 ## Known first-pass limits
 
 - Framing is calibrated per mission at contact-sheet scale; a hand pass per mission will still improve
-  individual shots. The tall format is the roughest: the game camera crops the sides, so a few gameplay
-  beats lose part of the action.
+  individual shots. The tall format is the roughest: the game camera crops the sides. Two beats carry a
+  vertical override and are the reference for the rest (`vertical-framing.webp`): Miraflores pulls the orbit
+  back 40 % so the infantry column stays in the tall frame, and Chan Chan's RTS camera gets its own centre
+  and height (`v.rts`) so the army does not sit on the edge.
 - The mission `title` and `act` are asserted against `MISSIONS`/`CAMPAIGNS`; the `place` and `hero` lines are
   curated locator copy (area and date), not the mission's `subtitle`.
 - `m2_chavin` uses the `old_temple` phase; the kit reads as flat plaster from the air, so its shots stay low

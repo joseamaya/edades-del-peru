@@ -332,6 +332,8 @@ export async function stageShot(page, shot, { vertical }) {
         const at = [p.x + (shot.rts.dx ?? 0), p.z + (shot.rts.dz ?? 0)];
         shot.rts = { ...shot.rts, at, to: [at[0] + (shot.rts.toDx ?? 0), at[1] + (shot.rts.toDz ?? 0)] };
       }
+      // A tall frame sees a narrow slice: the plan can give the RTS camera its own centre and height.
+      if (vertical && shot.v?.rts && shot.rts) shot.rts = { ...shot.rts, ...shot.v.rts };
 
       const c = g.camera.camera;
       const ground = (x, z) => g.terrain.getHeight(x, z);
