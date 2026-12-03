@@ -46,3 +46,4 @@ scripts/trailer_*
 !scripts/trailer_capture_lib.mjs
 !scripts/trailer_edit_lib.mjs
 !scripts/trailer_music_lib.py
+!scripts/trailer_sheets.py

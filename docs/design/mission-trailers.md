@@ -110,6 +110,13 @@ A new or moved shot starts with `--preview=3` and a look at `review/mission-trai
   raise `height` or move `azimuth` away from the buildings.
 - The film language follows `docs/plan/trailer-shot-list.md`: alternate presentation, battle, crowd and
   gameplay; do not repeat the same framing in adjacent shots.
+- The tall cut frames with the same plan, so calibrate it separately: `--format=9x16 --preview=3`. A shot
+  that loses its subject there carries a `v` block next to the 16:9 data, which never changes the wide cut:
+  - anchored/orbit shots: `v.eye` and `v.look` are `[x, y, z]` pairs (first and last frame; `y` is metres
+    above the terrain), with optional `v.fov`; without them the tall camera steps 28 % toward the subject and
+    opens the lens 1.5×;
+  - RTS shots: `v.rts` overrides `at`/`to`/`height`. It is absolute and merges before the anchor resolves, so
+    a shot uses either `rts.anchor` or `v.rts.at`, never both.
 
 ## Evidence
 
@@ -122,18 +129,25 @@ the eight re-framed openings are in
 [`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp). The two
 Limas are
 [`../media/mission-trailers/lima-eras.webp`](../media/mission-trailers/lima-eras.webp): the founding traza of
-1535 (the mission's Act I), the besieged city of 1536 (the trailer's opening) and the built city of 1821.
+1535 (the mission's Act I), the besieged city of 1536 (the trailer's opening) and the built city of 1821. The
+tall-format overrides are shown at mid-shot, before and after, in
+[`../media/mission-trailers/vertical-framing.webp`](../media/mission-trailers/vertical-framing.webp).
 
-`scripts/trailer_sheets.py` rebuilds all four sheets from the rendered MP4s in
-`review/mission-trailers-{16x9,9x16}/`. The before/after pair needs the same opening captured from `main`
-and from the branch (`--before`, `--after`), and `lima-eras.webp` needs a still of Lima 1535 in its `traza`
-phase (`--lima-traza`); the script's docstring has the exact commands.
+`scripts/trailer_sheets.py` rebuilds the five sheets from the rendered MP4s in
+`review/mission-trailers-{16x9,9x16}/`, except the two comparison sheets, which use captured stills. The
+before/after pair needs the same opening captured from `origin/main` and from the branch (`--before`,
+`--after`); `vertical-framing.webp` needs the two tall beats captured from both trees
+(`--vertical-before`, `--vertical-after`); and `lima-eras.webp` needs a still of Lima 1535 in its `traza`
+phase (`--lima-traza`). The script's docstring has the exact commands.
 
 ## Known first-pass limits
 
 - Framing is calibrated per mission at contact-sheet scale; a hand pass per mission will still improve
-  individual shots. The tall format is the roughest: the game camera crops the sides, so a few gameplay
-  beats lose part of the action.
+  individual shots. The tall format is the roughest: the game camera crops the sides, and a beat whose action
+  spans more ground than the 9:16 lens holds needs a `v` block. Two carry one today (`vertical-framing.webp`):
+  Miraflores' `momento` gets a dedicated tall camera that keeps the column and the redoubt in frame, and Chan
+  Chan's `juego` gets its own RTS centre and height. The other ~78 beats inherited the default tall framing;
+  spot-check them with `--preview=3` when a mission changes.
 - The mission `title` and `act` are asserted against `MISSIONS`/`CAMPAIGNS`; the `place` and `hero` lines are
   curated locator copy (area and date), not the mission's `subtitle`.
 - `m2_chavin` uses the `old_temple` phase; the kit reads as flat plaster from the air, so its shots stay low
