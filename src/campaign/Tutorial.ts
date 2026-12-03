@@ -216,7 +216,7 @@ export class Tutorial {
     };
     // `update()` only re-renders when the card is hidden, so a save that lands on another step would
     // leave the previous step's text on screen until the player finished it.
-    if (this.finished) {
+    if (this.finished || !this.begun) {
       this.visible = false;
       this.game.hud.hideTutorial();
     } else if (this.visible) {

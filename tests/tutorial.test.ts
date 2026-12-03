@@ -50,6 +50,15 @@ describe('tutorial save compatibility', () => {
     expect(game.hud.last).toBe('');
   });
 
+  it('hides the card when the save says the tutorial has not begun', () => {
+    const game = gameForSteps();
+    const tutorial = new Tutorial(game as any, tutorialForMission('m1_caral')!);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    tutorial.applySave({ idx: 0, stepId: 'house', begun: false, finished: false, delay: 0, base });
+    expect(game.hud.last).toBe('');
+  });
+
   it('maps the legacy indices to the closest current step', () => {
     const tutorial = new Tutorial(stubGame() as any, tutorialForMission('m1_caral')!);
     // Legacy index 3 was the removed market step; the coast is its closest replacement.
