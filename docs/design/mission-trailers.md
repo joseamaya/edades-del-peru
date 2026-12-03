@@ -112,8 +112,9 @@ A new or moved shot starts with `--preview=3` and a look at `review/mission-trai
   gameplay; do not repeat the same framing in adjacent shots.
 - The tall cut frames with the same plan, so calibrate it separately: `--format=9x16 --preview=3`. A shot
   that loses its subject there carries a `v` block next to the 16:9 data, which never changes the wide cut:
-  - anchored/orbit shots: `v.eye` and `v.look` are absolute `[x, y, z]` pairs (first and last frame), with
-    optional `v.fov`; without them the tall camera steps 28 % toward the subject and opens the lens 1.5×;
+  - anchored/orbit shots: `v.eye` and `v.look` are `[x, y, z]` pairs (first and last frame; `y` is metres
+    above the terrain), with optional `v.fov`; without them the tall camera steps 28 % toward the subject and
+    opens the lens 1.5×;
   - RTS shots: `v.rts` overrides `at`/`to`/`height`. It is absolute and merges before the anchor resolves, so
     a shot uses either `rts.anchor` or `v.rts.at`, never both.
 
@@ -133,10 +134,11 @@ tall-format overrides are shown at mid-shot, before and after, in
 [`../media/mission-trailers/vertical-framing.webp`](../media/mission-trailers/vertical-framing.webp).
 
 `scripts/trailer_sheets.py` rebuilds the five sheets from the rendered MP4s in
-`review/mission-trailers-{16x9,9x16}/`. The before/after pair needs the same opening captured from `main`
-and from the branch (`--before`, `--after`); `vertical-framing.webp` needs the two tall beats captured from
-both trees (`--vertical-before`, `--vertical-after`); and `lima-eras.webp` needs a still of Lima 1535 in its
-`traza` phase (`--lima-traza`). The script's docstring has the exact commands.
+`review/mission-trailers-{16x9,9x16}/`, except the two comparison sheets, which use captured stills. The
+before/after pair needs the same opening captured from `origin/main` and from the branch (`--before`,
+`--after`); `vertical-framing.webp` needs the two tall beats captured from both trees
+(`--vertical-before`, `--vertical-after`); and `lima-eras.webp` needs a still of Lima 1535 in its `traza`
+phase (`--lima-traza`). The script's docstring has the exact commands.
 
 ## Known first-pass limits
 

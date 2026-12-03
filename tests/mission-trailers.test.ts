@@ -21,7 +21,12 @@ type Shot = {
   eye?: unknown;
   rts?: { anchor?: string };
   camera?: { from?: { azimuth?: number }; to?: { azimuth?: number } };
-  v?: { rts?: { at?: unknown[]; height?: unknown[] } };
+  v?: {
+    eye?: unknown[];
+    look?: unknown[];
+    fov?: number;
+    rts?: { at?: unknown[]; height?: unknown[] };
+  };
 };
 
 const missions = Object.entries(PLAN.missions) as [string, (typeof PLAN.missions)[string]][];
@@ -81,10 +86,24 @@ describe('per-mission trailer plan', () => {
     for (const [id, plan] of missions) {
       for (const shot of plan.shots as Shot[]) {
         const where = `${id}/${shot.name}`;
-        if (shot.v?.rts) {
+        const v = shot.v;
+        if (!v) continue;
+        // `v.eye` and `v.look` are three-component terrain-relative points, first and last frame, in pairs:
+        // half a pair would silently mix a hand camera with the default look.
+        expect(Boolean(v.eye), `${where}: v.eye and v.look come in a pair`).toBe(Boolean(v.look));
+        for (const [key, pair] of [
+          ['eye', v.eye],
+          ['look', v.look],
+        ] as const) {
+          if (!pair) continue;
+          expect(pair, `${where}/v.${key}`).toHaveLength(2);
+          for (const point of pair) expect(point as unknown[], `${where}/v.${key}`).toHaveLength(3);
+        }
+        if (v.fov !== undefined) expect(v.fov, `${where}/v.fov`).toBeGreaterThan(0);
+        if (v.rts) {
           expect(shot.rts, `${where}: v.rts needs an rts camera`).toBeTruthy();
-          expect(shot.v.rts.at, `${where}/v.rts.at`).toHaveLength(2);
-          expect(shot.v.rts.height, `${where}/v.rts.height`).toHaveLength(2);
+          expect(v.rts.at, `${where}/v.rts.at`).toHaveLength(2);
+          expect(v.rts.height, `${where}/v.rts.height`).toHaveLength(2);
           // An absolute tall centre replaces the anchor instead of silently losing to it.
           expect(shot.rts?.anchor, `${where}: v.rts.at and rts.anchor are exclusive`).toBeUndefined();
         }

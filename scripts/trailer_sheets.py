@@ -4,7 +4,8 @@
 The frames come from the rendered trailers in `review/mission-trailers-{16x9,9x16}/`; the before/after
 sheet needs one captured opening per mission from `main` and one from the branch:
 
-  git worktree add /tmp/before main && ln -s "$PWD/node_modules" /tmp/before/node_modules
+  git fetch origin
+  git worktree add /tmp/before origin/main && ln -s "$PWD/node_modules" /tmp/before/node_modules
   (cd /tmp/before && node scripts/mission_trailer.mjs --mission=<ids> --format=16x9 --preview=1 \
       --only=apertura --dir=/tmp/before-frames)
   node scripts/mission_trailer.mjs --mission=<ids> --format=16x9 --preview=1 --only=apertura \
