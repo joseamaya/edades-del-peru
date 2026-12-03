@@ -1,33 +1,27 @@
 #!/usr/bin/env python3
 """Build the mission-trailer contact sheets committed under `docs/media/mission-trailers/`.
 
-The frames come from the rendered trailers in `review/mission-trailers-{16x9,9x16}/`; the before/after
-sheet needs one captured opening per mission from `main` and one from the branch:
+The frames come from the rendered trailers in `review/mission-trailers-{16x9,9x16}/`. The two comparison
+sheets need the same frames captured from a reference tree and from this one; `--from-git` films the before
+side in a temporary worktree, the after side here, and cleans up:
 
-  git fetch origin
-  git worktree add /tmp/before origin/main && ln -s "$PWD/node_modules" /tmp/before/node_modules
-  (cd /tmp/before && node scripts/mission_trailer.mjs --mission=<ids> --format=16x9 --preview=1 \
-      --only=apertura --dir=/tmp/before-frames)
-  node scripts/mission_trailer.mjs --mission=<ids> --format=16x9 --preview=1 --only=apertura \
-      --dir=/tmp/after-frames
-  python3 scripts/trailer_sheets.py --before=/tmp/before-frames --after=/tmp/after-frames
+  yarn trailer:sheets --only=before-after --from-git
+  yarn trailer:sheets --only=vertical-framing --from-git
 
-The vertical-framing sheet compares the same two tall-format gameplay beats at mid-shot, before and after their
-overrides, so it needs the same preview pairs captured with `--preview=3` (middle frame = `00001.jpg`):
-
-  (cd /tmp/before && node scripts/mission_trailer.mjs --mission=m_miraflores,m6_chimu_inca --format=9x16 \
-      --preview=3 --only=momento,juego --dir=/tmp/before-vertical)
-  node scripts/mission_trailer.mjs --mission=m_miraflores,m6_chimu_inca --format=9x16 --preview=3 \
-      --only=momento,juego --dir=/tmp/after-vertical
-  python3 scripts/trailer_sheets.py --only=vertical-framing \
-      --vertical-before=/tmp/before-vertical --vertical-after=/tmp/after-vertical
+`--from-git` defaults to `origin/main`; pass a ref to compare against another tree, and note that a bare run
+skips the comparison sheets so it never re-shoots historical evidence against the current branch. To reuse
+frames you already captured, give the directories instead: `--before`/`--after` for the 16:9 openings and
+`--vertical-before`/`--vertical-after` for the tall gameplay beats (mid-shot, `00001.jpg`).
+`lima-eras.webp` needs a still of Lima 1535 in its `traza` phase (`--lima-traza`).
 
 Requires ffmpeg and Pillow (the trailer music script has the same local-only expectations).
 """
 
 import argparse
 import json
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -156,35 +150,153 @@ def lima_eras(traza: Path):
     sheet.save(MEDIA / 'lima-eras.webp', format='WEBP', quality=82, method=6)
 
 
+def resolve_ref(ref: str, parser) -> str:
+    """Fetch best-effort, resolve `ref` to a commit and refuse a comparison against this very commit."""
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+    try:
+        fetched = subprocess.run(
+            ['git', 'fetch', '--quiet', '--no-tags', 'origin'], cwd=ROOT, env=env, timeout=60, check=False
+        )
+    except subprocess.TimeoutExpired:
+        fetched = None
+    if fetched is None or fetched.returncode != 0:
+        print('could not fetch origin; comparing against the local ref')
+    commit = subprocess.run(
+        ['git', 'rev-parse', '--verify', f'{ref}^{{commit}}'], cwd=ROOT, capture_output=True, text=True
+    )
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True)
+    if commit.returncode != 0:
+        parser.error(f'--from-git cannot resolve {ref!r}')
+    sha = commit.stdout.strip()
+    if sha == head.stdout.strip():
+        parser.error(f'--from-git {ref} resolves to HEAD; the comparison would be empty')
+    print(f'comparing against {ref} ({sha[:8]})')
+    return sha
+
+
+def capture(tmp: Path, commit: str, *, fmt: str, shots: list[str], missions: list[str], preview: int):
+    """Film the shots from `ref` (in a temporary worktree) and from this tree; returns both frame directories."""
+    tmp.mkdir(parents=True, exist_ok=True)
+    worktree = tmp / 'tree'
+    command = [
+        'node',
+        'scripts/mission_trailer.mjs',
+        f'--mission={",".join(missions)}',
+        f'--format={fmt}',
+        f'--preview={preview}',
+        f'--only={",".join(shots)}',
+    ]
+    subprocess.run(['git', 'worktree', 'add', '--detach', str(worktree), commit], cwd=ROOT, check=True)
+    try:
+        (worktree / 'node_modules').symlink_to(ROOT / 'node_modules')
+        subprocess.run([*command, f'--dir={tmp / "before"}'], cwd=worktree, check=True)
+    finally:
+        # Best effort: a cleanup failure must not hide the capture error.
+        subprocess.run(['git', 'worktree', 'remove', '--force', str(worktree)], cwd=ROOT, check=False)
+    subprocess.run([*command, f'--dir={tmp / "after"}'], cwd=ROOT, check=True)
+    return tmp / 'before', tmp / 'after'
+
+
+def pair(
+    scratch: tempfile.TemporaryDirectory,
+    args,
+    parser,
+    *,
+    fmt,
+    shots,
+    missions,
+    preview,
+    before,
+    after,
+    flags,
+    sheet,
+):
+    """The comparison frames: explicit directories win, otherwise both sides are captured from `--from-git`."""
+    if bool(before) != bool(after):
+        parser.error(f'{flags[0]} and {flags[1]} go together for the {sheet} sheet')
+    if before and after:
+        return before, after
+    if not args.from_git:
+        if args.only is None:
+            # A bare run must not re-shoot a historical sheet against the current branch.
+            print(f'skipping the {sheet} sheet: pass --from-git or both directories')
+            return None
+        parser.error(f'{flags[0]}/{flags[1]} (or --from-git) are required for the {sheet} sheet')
+    return capture(Path(scratch.name), args.from_git, fmt=fmt, shots=shots, missions=missions, preview=preview)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--before', type=Path, help='directory of the `main` apertura frames, one per mission')
+    parser.add_argument('--before', type=Path, help='directory of the `origin/main` apertura frames, one per mission')
     parser.add_argument('--after', type=Path, help='directory of this branch’s apertura frames')
     parser.add_argument('--lima-traza', type=Path, help='still of Lima 1535 in its `traza` phase')
-    parser.add_argument('--vertical-before', type=Path, help='`main` frames of the two tall-format beats')
+    parser.add_argument('--vertical-before', type=Path, help='`origin/main` frames of the two tall-format beats')
     parser.add_argument('--vertical-after', type=Path, help='branch frames of the two tall-format beats')
+    parser.add_argument(
+        '--from-git',
+        nargs='?',
+        const='origin/main',
+        help='capture both sides from this ref in a temporary worktree (default: origin/main)',
+    )
     parser.add_argument(
         '--only', choices=['posters', 'before-after', 'openings', 'lima-eras', 'vertical-framing']
     )
     args = parser.parse_args()
     plan = load_plan()
     MEDIA.mkdir(parents=True, exist_ok=True)
+    with_dirs = (args.before and args.after, args.vertical_before and args.vertical_after)
+    needs_capture = (args.only in (None, 'before-after') and not with_dirs[0]) or (
+        args.only in (None, 'vertical-framing') and not with_dirs[1]
+    )
+    # Only resolve the ref when a sheet actually needs filming from it.
+    if args.from_git and needs_capture:
+        args.from_git = resolve_ref(args.from_git, parser)
+    scratch = tempfile.TemporaryDirectory(prefix='trailer-sheets-') if args.from_git else None
     if args.only in (None, 'posters'):
         posters(plan)
     if args.only in (None, 'before-after'):
-        if not (args.before and args.after):
-            parser.error('--before and --after are required for the before/after sheet')
-        before_after(plan, args.before, args.after)
+        frames = pair(
+            scratch,
+            args,
+            parser,
+            fmt='16x9',
+            shots=['apertura'],
+            missions=[mid for mid, _ in CITY_MISSIONS],
+            preview=1,
+            before=args.before,
+            after=args.after,
+            flags=('--before', '--after'),
+            sheet='before/after',
+        )
+        if frames:
+            before_after(plan, *frames)
     if args.only in (None, 'openings'):
         openings(plan)
     if args.only in (None, 'lima-eras'):
-        if not args.lima_traza:
+        if args.lima_traza:
+            lima_eras(args.lima_traza)
+        elif args.only == 'lima-eras':
             parser.error('--lima-traza is required for the Lima eras sheet')
-        lima_eras(args.lima_traza)
+        else:
+            print('skipping the Lima eras sheet: no --lima-traza still')
     if args.only in (None, 'vertical-framing'):
-        if not (args.vertical_before and args.vertical_after):
-            parser.error('--vertical-before and --vertical-after are required for the vertical framing sheet')
-        vertical_framing(args.vertical_before, args.vertical_after)
+        frames = pair(
+            scratch,
+            args,
+            parser,
+            fmt='9x16',
+            shots=['momento', 'juego'],
+            missions=[mid for mid, _, _ in VERTICAL_BEATS],
+            preview=3,
+            before=args.vertical_before,
+            after=args.vertical_after,
+            flags=('--vertical-before', '--vertical-after'),
+            sheet='vertical framing',
+        )
+        if frames:
+            vertical_framing(*frames)
+    if scratch:
+        scratch.cleanup()
     print('sheets written to', MEDIA)
 
 
