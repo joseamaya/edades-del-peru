@@ -74,6 +74,7 @@
     "trailer:capture": "node scripts/mission_trailer.mjs",
     "trailer:music": "python3 scripts/mission_trailer_music.py",
     "trailer:cut": "node scripts/mission_trailer_edit.mjs",
+    "trailer:sheets": "python3 scripts/trailer_sheets.py",
     "shot:analyze": "node scripts/analyze.mjs",
     "shot:ascii": "node scripts/ascii.mjs",
     "shots:eras": "node scripts/shots_eras.mjs",

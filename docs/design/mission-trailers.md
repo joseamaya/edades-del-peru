@@ -133,12 +133,17 @@ Limas are
 tall-format overrides are shown at mid-shot, before and after, in
 [`../media/mission-trailers/vertical-framing.webp`](../media/mission-trailers/vertical-framing.webp).
 
-`scripts/trailer_sheets.py` rebuilds the five sheets from the rendered MP4s in
-`review/mission-trailers-{16x9,9x16}/`, except the two comparison sheets, which use captured stills. The
-before/after pair needs the same opening captured from `origin/main` and from the branch (`--before`,
-`--after`); `vertical-framing.webp` needs the two tall beats captured from both trees
-(`--vertical-before`, `--vertical-after`); and `lima-eras.webp` needs a still of Lima 1535 in its `traza`
-phase (`--lima-traza`). The script's docstring has the exact commands.
+`yarn trailer:sheets` rebuilds the five sheets from the rendered MP4s in
+`review/mission-trailers-{16x9,9x16}/`, except the two comparison sheets, which use captured stills. Pass
+`--from-git [ref]` and the script films both sides itself in a temporary worktree (`origin/main` by default),
+so a branch's before/after is one command:
+
+  yarn trailer:sheets --only=before-after --from-git
+  yarn trailer:sheets --only=vertical-framing --from-git
+
+To rebuild a historical sheet, pass the ref that predates the change, or give the frame directories
+(`--before`/`--after`, `--vertical-before`/`--vertical-after`) if they are already on disk. `lima-eras.webp`
+needs a still of Lima 1535 in its `traza` phase (`--lima-traza`). The script's docstring has the details.
 
 ## Known first-pass limits
 

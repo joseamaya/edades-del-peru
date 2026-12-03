@@ -1,26 +1,17 @@
 #!/usr/bin/env python3
 """Build the mission-trailer contact sheets committed under `docs/media/mission-trailers/`.
 
-The frames come from the rendered trailers in `review/mission-trailers-{16x9,9x16}/`; the before/after
-sheet needs one captured opening per mission from `main` and one from the branch:
+The frames come from the rendered trailers in `review/mission-trailers-{16x9,9x16}/`. The two comparison
+sheets need the same frames captured from a reference tree and from this one; `--from-git` does both sides
+and cleans up the temporary worktree:
 
-  git fetch origin
-  git worktree add /tmp/before origin/main && ln -s "$PWD/node_modules" /tmp/before/node_modules
-  (cd /tmp/before && node scripts/mission_trailer.mjs --mission=<ids> --format=16x9 --preview=1 \
-      --only=apertura --dir=/tmp/before-frames)
-  node scripts/mission_trailer.mjs --mission=<ids> --format=16x9 --preview=1 --only=apertura \
-      --dir=/tmp/after-frames
-  python3 scripts/trailer_sheets.py --before=/tmp/before-frames --after=/tmp/after-frames
+  yarn trailer:sheets --only=before-after --from-git
+  yarn trailer:sheets --only=vertical-framing --from-git
 
-The vertical-framing sheet compares the same two tall-format gameplay beats at mid-shot, before and after their
-overrides, so it needs the same preview pairs captured with `--preview=3` (middle frame = `00001.jpg`):
-
-  (cd /tmp/before && node scripts/mission_trailer.mjs --mission=m_miraflores,m6_chimu_inca --format=9x16 \
-      --preview=3 --only=momento,juego --dir=/tmp/before-vertical)
-  node scripts/mission_trailer.mjs --mission=m_miraflores,m6_chimu_inca --format=9x16 --preview=3 \
-      --only=momento,juego --dir=/tmp/after-vertical
-  python3 scripts/trailer_sheets.py --only=vertical-framing \
-      --vertical-before=/tmp/before-vertical --vertical-after=/tmp/after-vertical
+`--from-git` defaults to `origin/main`; pass a ref to compare against another tree. To reuse frames you
+already captured, give the directories instead: `--before`/`--after` for the 16:9 openings and
+`--vertical-before`/`--vertical-after` for the tall gameplay beats (mid-shot, `00001.jpg`).
+`lima-eras.webp` needs a still of Lima 1535 in its `traza` phase (`--lima-traza`).
 
 Requires ffmpeg and Pillow (the trailer music script has the same local-only expectations).
 """
@@ -28,6 +19,7 @@ Requires ffmpeg and Pillow (the trailer music script has the same local-only exp
 import argparse
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -156,25 +148,72 @@ def lima_eras(traza: Path):
     sheet.save(MEDIA / 'lima-eras.webp', format='WEBP', quality=82, method=6)
 
 
+def capture(tmp: Path, ref: str, *, fmt: str, shots: list[str], missions: list[str]):
+    """Film the shots from `ref` and from this tree; returns the `before` and `after` frame directories."""
+    tmp.mkdir(parents=True, exist_ok=True)
+    worktree = tmp / 'tree'
+    command = [
+        'node',
+        'scripts/mission_trailer.mjs',
+        f'--mission={",".join(missions)}',
+        f'--format={fmt}',
+        '--preview=3',
+        f'--only={",".join(shots)}',
+    ]
+    subprocess.run(['git', 'worktree', 'add', '--detach', str(worktree), ref], cwd=ROOT, check=True)
+    try:
+        (worktree / 'node_modules').symlink_to(ROOT / 'node_modules')
+        subprocess.run([*command, f'--dir={tmp / "before"}'], cwd=worktree, check=True)
+    finally:
+        subprocess.run(['git', 'worktree', 'remove', '--force', str(worktree)], cwd=ROOT, check=True)
+    subprocess.run([*command, f'--dir={tmp / "after"}'], cwd=ROOT, check=True)
+    return tmp / 'before', tmp / 'after'
+
+
+def pair(scratch: tempfile.TemporaryDirectory, args, parser, *, fmt, shots, missions, before, after, sheet):
+    """The comparison frames: explicit directories win, otherwise both sides are captured from `--from-git`."""
+    if before and after:
+        return before, after
+    if not args.from_git:
+        parser.error(f'--before/--after (or --from-git) are required for the {sheet} sheet')
+    return capture(Path(scratch.name), args.from_git, fmt=fmt, shots=shots, missions=missions)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--before', type=Path, help='directory of the `main` apertura frames, one per mission')
+    parser.add_argument('--before', type=Path, help='directory of the `origin/main` apertura frames, one per mission')
     parser.add_argument('--after', type=Path, help='directory of this branch’s apertura frames')
     parser.add_argument('--lima-traza', type=Path, help='still of Lima 1535 in its `traza` phase')
-    parser.add_argument('--vertical-before', type=Path, help='`main` frames of the two tall-format beats')
+    parser.add_argument('--vertical-before', type=Path, help='`origin/main` frames of the two tall-format beats')
     parser.add_argument('--vertical-after', type=Path, help='branch frames of the two tall-format beats')
+    parser.add_argument(
+        '--from-git',
+        nargs='?',
+        const='origin/main',
+        help='capture both sides from this ref in a temporary worktree (default: origin/main)',
+    )
     parser.add_argument(
         '--only', choices=['posters', 'before-after', 'openings', 'lima-eras', 'vertical-framing']
     )
     args = parser.parse_args()
     plan = load_plan()
     MEDIA.mkdir(parents=True, exist_ok=True)
+    scratch = tempfile.TemporaryDirectory(prefix='trailer-sheets-') if args.from_git else None
     if args.only in (None, 'posters'):
         posters(plan)
     if args.only in (None, 'before-after'):
-        if not (args.before and args.after):
-            parser.error('--before and --after are required for the before/after sheet')
-        before_after(plan, args.before, args.after)
+        before, after = pair(
+            scratch,
+            args,
+            parser,
+            fmt='16x9',
+            shots=['apertura'],
+            missions=[mid for mid, _ in CITY_MISSIONS],
+            before=args.before,
+            after=args.after,
+            sheet='before/after',
+        )
+        before_after(plan, before, after)
     if args.only in (None, 'openings'):
         openings(plan)
     if args.only in (None, 'lima-eras'):
@@ -182,9 +221,20 @@ def main():
             parser.error('--lima-traza is required for the Lima eras sheet')
         lima_eras(args.lima_traza)
     if args.only in (None, 'vertical-framing'):
-        if not (args.vertical_before and args.vertical_after):
-            parser.error('--vertical-before and --vertical-after are required for the vertical framing sheet')
-        vertical_framing(args.vertical_before, args.vertical_after)
+        before, after = pair(
+            scratch,
+            args,
+            parser,
+            fmt='9x16',
+            shots=['momento', 'juego'],
+            missions=[mid for mid, _, _ in VERTICAL_BEATS],
+            before=args.vertical_before,
+            after=args.vertical_after,
+            sheet='vertical framing',
+        )
+        vertical_framing(before, after)
+    if scratch:
+        scratch.cleanup()
     print('sheets written to', MEDIA)
 
 
