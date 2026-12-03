@@ -55,6 +55,7 @@ describe('tutorial save compatibility', () => {
     const tutorial = new Tutorial(game as any, tutorialForMission('m1_caral')!);
     tutorial.update(0);
     tutorial.update(1.3);
+    expect(game.hud.last).toContain('Selecciona a tus obreros');
     tutorial.applySave({ idx: 0, stepId: 'house', begun: false, finished: false, delay: 0, base });
     expect(game.hud.last).toBe('');
   });
