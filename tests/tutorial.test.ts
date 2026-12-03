@@ -30,6 +30,36 @@ describe('tutorial save compatibility', () => {
     expect(tutorial.toSave().stepId).toBe('pyramid');
   });
 
+  it('refreshes the visible card when a save lands on another step', () => {
+    const game = gameForSteps();
+    const tutorial = new Tutorial(game as any, tutorialForMission('m1_caral')!);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    expect(game.hud.last).toContain('Selecciona a tus obreros');
+    tutorial.applySave({ idx: 0, stepId: 'house', begun: true, finished: false, delay: 0, base });
+    expect(game.hud.last).toContain('Vivienda');
+    expect(game.hud.last).not.toContain('Selecciona a tus obreros');
+  });
+
+  it('does not resurrect the card for a finished tutorial', () => {
+    const game = gameForSteps();
+    const tutorial = new Tutorial(game as any, tutorialForMission('m1_caral')!);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    tutorial.applySave({ idx: 0, stepId: 'house', begun: true, finished: true, delay: 0, base });
+    expect(game.hud.last).toBe('');
+  });
+
+  it('hides the card when the save says the tutorial has not begun', () => {
+    const game = gameForSteps();
+    const tutorial = new Tutorial(game as any, tutorialForMission('m1_caral')!);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    expect(game.hud.last).toContain('Selecciona a tus obreros');
+    tutorial.applySave({ idx: 0, stepId: 'house', begun: false, finished: false, delay: 0, base });
+    expect(game.hud.last).toBe('');
+  });
+
   it('maps the legacy indices to the closest current step', () => {
     const tutorial = new Tutorial(stubGame() as any, tutorialForMission('m1_caral')!);
     // Legacy index 3 was the removed market step; the coast is its closest replacement.

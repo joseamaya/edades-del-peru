@@ -231,7 +231,10 @@ per new action, advancing on what the player does (Caral: select, coast, house, 
 nets, pyramid). It never blocks input and never repeats the briefing. For mechanics that need explaining
 before the player can act (a choice of victory routes, the role of a defensive battery, an optional
 counterattack) use an informational `{ type: 'elapsed', seconds }` step: it advances on its own, so it
-never gates the rest of the tutorial.
+never gates the rest of the tutorial. A save restores the step by its id (legacy saves by index);
+`applySave` re-renders the card when it is on screen (and hides it when the save says the tutorial has not
+begun), so the shown text and the step cannot disagree
+([`../media/tutorial-step-on-load.webp`](../media/tutorial-step-on-load.webp)).
 
 ## 8. Art and provenance
 

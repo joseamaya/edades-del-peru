@@ -1778,6 +1778,20 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - **Review**: approved 2026-11-23, no Major or Blocker. It supersedes the 2026-11-17 sheet, which was
   incomplete (four empty cells and no third row) and has been removed.
 
+## Tutorial card refresh on load (in-engine evidence)
+
+- **Location**: [`docs/media/tutorial-step-on-load.webp`](docs/media/tutorial-step-on-load.webp) (576×233
+  WebP q88, 19 KB).
+- **Source**: captured from the game in headless Chromium through the repo's Playwright harness
+  (`scripts/lib.mjs`), `?mission=m1_caral&seed=777&intro=0`: start the mission, wait for `#ed-tutorial`, stop
+  the loop, `applySave({ idx: 0, stepId: 'house', begun: true, ... })`, and clip the card. Both halves come
+  from the same session; the configured `buildHouse` key is `z`.
+- **Content**: the tutorial card before the save (step 1) and after it (step 3, `pulsa Z`). It documents
+  `Tutorial.applySave` re-rendering a visible card; the card text is player-facing Spanish copy from
+  `src/campaign/defs/tutorials.ts`.
+- **Review**: no art-review gate applies; this is UI behaviour evidence for the fix and the E2E test that
+  covers it.
+
 ## External references (technical only, no code)
 
 - [VOIDSTRIKE](https://github.com/braedonsaunders/voidstrike) (MIT): only the **idea** of the
