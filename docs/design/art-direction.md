@@ -44,11 +44,11 @@ What it is not:
 
 The three references are studied for design principles, never for assets, proportions or UI.
 
-| Reference                | Take                                                                                                  | Do not take                                                     |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Age of Empires IV        | Material honesty, directional light, layered detail, readability at both strategic and close cameras. | Exact proportions, assets, interface, colour grading.           |
-| 0 A.D.                   | Modular architecture, civilization differentiation by silhouette, resource and settlement composition. | Historical claims beyond the source dossiers.                   |
-| Age of Empires II DE     | Unit and building readability from a high camera, player-colour contrast, map composition.            | Sprite-era simplification or copied art.                        |
+| Reference            | Take                                                                                                   | Do not take                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Age of Empires IV    | Material honesty, directional light, layered detail, readability at both strategic and close cameras.  | Exact proportions, assets, interface, colour grading. |
+| 0 A.D.               | Modular architecture, civilization differentiation by silhouette, resource and settlement composition. | Historical claims beyond the source dossiers.         |
+| Age of Empires II DE | Unit and building readability from a high camera, player-colour contrast, map composition.             | Sprite-era simplification or copied art.              |
 
 Comparison against commercial RTS references is done with **local** screenshots only; third-party images are
 never committed to the repository.
@@ -67,16 +67,16 @@ unless a resolution sweep is being recorded):
 **Scale rules.** A person is **1.86 units** tall. Everything is measured in "people" (P). Compress footprints
 more than heights: real monuments are too large for an RTS map, but height keeps them monumental.
 
-| Element                | Target                                 | Basis                                              |
-| ---------------------- | -------------------------------------- | -------------------------------------------------- |
-| Hut wall               | 2.4–2.8 units (1.3–1.5 P)              | Killke/ayllu domestic construction; plausible      |
-| Door                   | 0.9 × 1.8 units                        | Human scale                                        |
-| Thatch overhang        | 0.5–0.8 units                          | Deep-eave roof that reads from above               |
-| Qollqa                 | 2.2–3.0 units tall, 1.6–2.0 m diameter | Round storehouse; plausible reconstruction         |
-| Plaza radius           | 6 units                                | Authored Inticancha plot                           |
-| Terrace step           | 0.8–1.2 units                          | Andean andén; readable from the strategic camera   |
-| Molle / pacay          | 3–4 P                                  | Highland tree silhouette                           |
-| Smallest readable prop | ≥ 0.4 units                            | From `visual-language.md`                          |
+| Element                | Target                                 | Basis                                            |
+| ---------------------- | -------------------------------------- | ------------------------------------------------ |
+| Hut wall               | 2.4–2.8 units (1.3–1.5 P)              | Killke/ayllu domestic construction; plausible    |
+| Door                   | 0.9 × 1.8 units                        | Human scale                                      |
+| Thatch overhang        | 0.5–0.8 units                          | Deep-eave roof that reads from above             |
+| Qollqa                 | 2.2–3.0 units tall, 1.6–2.0 m diameter | Round storehouse; plausible reconstruction       |
+| Plaza radius           | 6 units                                | Authored Inticancha plot                         |
+| Terrace step           | 0.8–1.2 units                          | Andean andén; readable from the strategic camera |
+| Molle / pacay          | 3–4 P                                  | Highland tree silhouette                         |
+| Smallest readable prop | ≥ 0.4 units                            | From `visual-language.md`                        |
 
 No asset is accepted because it looks good at close range. It must read at 54 first.
 
@@ -149,9 +149,12 @@ base, enemy base, objective, road, reserved plot, the map edge or another block 
 mission that uses the site, because the blockers live on the site. The site's own keepout is the city and
 is skipped; the mission keepouts that are not the city are honoured. Placements carry the site's phase
 (`since`), so Lima 1535 opens on two founding blocks (twelve casonas) and the dense grid arrives with the
-`ciudad` phase; drawing (`ArchitectureCity`) and collision (`layoutBlockers`) read the same list, and `Game.isReserved`
-keeps scatter, resources and trees out of the houses and their yards. `yarn skirts` regenerates the file and
-`tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
+`ciudad` phase; drawing (`ArchitectureCity`) and collision (`layoutBlockers`) read the same list. A resource whose
+node stands within 5 m of a fabric wall keeps its node but is not drawn: the map's stream — every other
+node's position and the balance — stays exactly what it was before the fabric, and the house already blocks
+the ground the hidden node occupies. Reserving the ground in `Game.isReserved` instead re-rolled the whole
+map and broke a campaign playtest. `yarn skirts` regenerates
+the file and `tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
 
 The Tambotoco site uses a **domestic Killke/ayllu language**, not imperial Inca (see
 [`../historia/arquitectura.md`](../historia/arquitectura.md) §1):
@@ -176,17 +179,17 @@ The Tambotoco site uses a **domestic Killke/ayllu language**, not imperial Inca 
 
 **Procedural or Blender?** Use the cheapest tool that passes the quality gate:
 
-| Element                                             | Authoring                         | Why                                                       |
-| --------------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
-| Cave mouth, rock ring, Huanacaure monolith          | Blender GLB                       | Hero silhouettes; the procedural versions read as blobs   |
-| Inticancha hero house, altar, plaza furniture       | Blender GLB or hybrid modules      | Unique forms that carry the foundation moment             |
-| Ayar headdresses, props, garments                   | Blender GLB + runtime accessories | Identity at close range; shared skeleton                  |
-| Highland trees, shrubs, reeds                       | Blender GLB kit                   | Organic silhouettes and wind; two LODs                    |
-| Repeated huts, qollqas, ramadas, shrine platforms   | Blender kit modules from data     | The §4.2 standard: one source for look and collision      |
-| Cancha paving, terrace faces                        | Procedural (ground)               | Ground the player builds and walks on; follows the relief |
-| Fields                                              | Procedural                        | Variation, terrain-conformity and per-material merging    |
-| Paths, ground cover, wear, decals                   | Terrain paint / procedural        | Cheap, continuous and easy to revise                      |
-| Stone outcrops and quarry props                     | Blender GLB kit                   | Readable material break; instanced                        |
+| Element                                           | Authoring                         | Why                                                       |
+| ------------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| Cave mouth, rock ring, Huanacaure monolith        | Blender GLB                       | Hero silhouettes; the procedural versions read as blobs   |
+| Inticancha hero house, altar, plaza furniture     | Blender GLB or hybrid modules     | Unique forms that carry the foundation moment             |
+| Ayar headdresses, props, garments                 | Blender GLB + runtime accessories | Identity at close range; shared skeleton                  |
+| Highland trees, shrubs, reeds                     | Blender GLB kit                   | Organic silhouettes and wind; two LODs                    |
+| Repeated huts, qollqas, ramadas, shrine platforms | Blender kit modules from data     | The §4.2 standard: one source for look and collision      |
+| Cancha paving, terrace faces                      | Procedural (ground)               | Ground the player builds and walks on; follows the relief |
+| Fields                                            | Procedural                        | Variation, terrain-conformity and per-material merging    |
+| Paths, ground cover, wear, decals                 | Terrain paint / procedural        | Cheap, continuous and easy to revise                      |
+| Stone outcrops and quarry props                   | Blender GLB kit                   | Readable material break; instanced                        |
 
 **Hybrid is the preferred production path** for a kit: author modules in Blender, assemble and conform them in
 the engine. Do not rebuild the whole site as one GLB.
@@ -239,18 +242,18 @@ the engine. Do not rebuild the whole site as one GLB.
 
 Surface language for the Tambotoco kit:
 
-| Surface  | Roughness | Normal | Notes                                                         |
-| -------- | --------- | ------ | ------------------------------------------------------------- |
-| Stone    | 0.88–0.96 | 0.3–0.5 | Coursed fieldstone; warm grey, never cold uniform grey        |
-| Rock     | 0.92–0.98 | 0.4–0.6 | Outcrops and cliff faces; larger scale than wall stone        |
-| Earth    | 0.92–0.98 | 0.2–0.4 | Packed plaza and cancha; macro mottling, no flat fill         |
-| Plaster  | 0.85–0.92 | 0.2–0.3 | Mud/plaster walls; darker at the base, lighter at the top     |
-| Thatch   | 0.80–0.90 | 0.4–0.6 | Straw, not mustard; weathered tips and a darker eave shadow   |
-| Wood     | 0.70–0.85 | 0.3–0.4 | Ridge poles, lintels, ramada posts                            |
-| Cloth    | 0.85–0.95 | weave  | Cotton/wool; visible weave, no plastic specular               |
-| Skin     | 0.55–0.70 | none   | Matte; shared palette from `people.ts`                        |
-| Crops    | 0.95–1.00 | 0.1–0.2 | Muted green with visible soil; no neon rows                   |
-| Water    | 0.05–0.15 | waves  | Cold depth gradient; foam only at fords                       |
+| Surface | Roughness | Normal  | Notes                                                       |
+| ------- | --------- | ------- | ----------------------------------------------------------- |
+| Stone   | 0.88–0.96 | 0.3–0.5 | Coursed fieldstone; warm grey, never cold uniform grey      |
+| Rock    | 0.92–0.98 | 0.4–0.6 | Outcrops and cliff faces; larger scale than wall stone      |
+| Earth   | 0.92–0.98 | 0.2–0.4 | Packed plaza and cancha; macro mottling, no flat fill       |
+| Plaster | 0.85–0.92 | 0.2–0.3 | Mud/plaster walls; darker at the base, lighter at the top   |
+| Thatch  | 0.80–0.90 | 0.4–0.6 | Straw, not mustard; weathered tips and a darker eave shadow |
+| Wood    | 0.70–0.85 | 0.3–0.4 | Ridge poles, lintels, ramada posts                          |
+| Cloth   | 0.85–0.95 | weave   | Cotton/wool; visible weave, no plastic specular             |
+| Skin    | 0.55–0.70 | none    | Matte; shared palette from `people.ts`                      |
+| Crops   | 0.95–1.00 | 0.1–0.2 | Muted green with visible soil; no neon rows                 |
+| Water   | 0.05–0.15 | waves   | Cold depth gradient; foam only at fords                     |
 
 ### 4.5 Presentation
 
@@ -271,25 +274,25 @@ colour and ritual accents. Keep albedo luminance between ~0.2 and 0.8: no pure b
 
 **Cusco valley v1** (art decision, to be validated in-engine; not a measured colour):
 
-| Band                    | Reads as                          | Swatch                 |
-| ----------------------- | --------------------------------- | ---------------------- |
-| Puna grass, valley      | Olive, desaturated                | `#6e7448` / `#8a8258`  |
-| Loma / dry slope        | Warm grey-green                   | `#9c9166`              |
-| Dry earth / plaza       | Warm ochre-brown                  | `#a08a6a`              |
-| Packed earth, shadow    | Darker brown                      | `#7a6650`              |
-| Field soil              | Dry / wet                         | `#6b5642` / `#5c4a38`  |
-| Fieldstone              | Warm grey                         | `#8a8174` / `#6e675d`  |
-| Rock / outcrop          | Warm grey-brown                   | `#8a7c6b`              |
-| Earth wall / packed floor | Dry earth / packed              | `#8a7358` / `#a08a6a`  |
-| Mortar / plaster        | Pale earth                        | `#9a8c76` / `#b49a78`  |
-| Thatch                  | Straw, weathered                  | `#b49b6a` / `#8c774d`  |
-| Crops                   | Muted green / wet                 | `#6f7c3f` / `#5f7a3c`  |
-| Terrain bands           | Valley / slope / loma             | `#6b7444` / `#8f8660` / `#a09368` |
-| Wood                    | Dark warm brown                   | `#6a5238`              |
-| Water                   | Deep / shallow                    | `#2c4748` / `#4e6b65`  |
-| Sky / haze              | Cool grey-blue morning            | `#c6d0d2` / `#b7c1be`  |
-| Sun                     | Warm morning                      | `#ffe9c9`              |
-| Ritual / interaction    | Fire orange; hero gold            | `#d97a2e` / `#c9a24a`  |
+| Band                      | Reads as               | Swatch                            |
+| ------------------------- | ---------------------- | --------------------------------- |
+| Puna grass, valley        | Olive, desaturated     | `#6e7448` / `#8a8258`             |
+| Loma / dry slope          | Warm grey-green        | `#9c9166`                         |
+| Dry earth / plaza         | Warm ochre-brown       | `#a08a6a`                         |
+| Packed earth, shadow      | Darker brown           | `#7a6650`                         |
+| Field soil                | Dry / wet              | `#6b5642` / `#5c4a38`             |
+| Fieldstone                | Warm grey              | `#8a8174` / `#6e675d`             |
+| Rock / outcrop            | Warm grey-brown        | `#8a7c6b`                         |
+| Earth wall / packed floor | Dry earth / packed     | `#8a7358` / `#a08a6a`             |
+| Mortar / plaster          | Pale earth             | `#9a8c76` / `#b49a78`             |
+| Thatch                    | Straw, weathered       | `#b49b6a` / `#8c774d`             |
+| Crops                     | Muted green / wet      | `#6f7c3f` / `#5f7a3c`             |
+| Terrain bands             | Valley / slope / loma  | `#6b7444` / `#8f8660` / `#a09368` |
+| Wood                      | Dark warm brown        | `#6a5238`                         |
+| Water                     | Deep / shallow         | `#2c4748` / `#4e6b65`             |
+| Sky / haze                | Cool grey-blue morning | `#c6d0d2` / `#b7c1be`             |
+| Sun                       | Warm morning           | `#ffe9c9`                         |
+| Ritual / interaction      | Fire orange; hero gold | `#d97a2e` / `#c9a24a`             |
 
 Rules:
 
@@ -331,12 +334,12 @@ Checklist:
 
 Targets for the default view at 1600×900:
 
-| Tier                                 | Target                  |
-| ------------------------------------ | ----------------------- |
-| Mid-range discrete GPU, high quality | 60 FPS                  |
-| Integrated GPU, low/medium quality   | ≥ 30 FPS                |
-| Draw calls per frame (general)       | ≤ 200                   |
-| Triangles per frame                  | ≤ 600k                  |
+| Tier                                 | Target   |
+| ------------------------------------ | -------- |
+| Mid-range discrete GPU, high quality | 60 FPS   |
+| Integrated GPU, low/medium quality   | ≥ 30 FPS |
+| Draw calls per frame (general)       | ≤ 200    |
+| Triangles per frame                  | ≤ 600k   |
 
 **Mission caps are ratified, not raised to hide a regression.** The current Tambotoco caps in
 `scripts/bench_scene.mjs` are **500k triangles / 280 draw calls** at the opening and **660k / 360** in the
@@ -349,16 +352,16 @@ regression.
 
 Asset budgets:
 
-| Asset                        | LOD0           | LOD1           | Materials / draws      |
-| ---------------------------- | -------------- | -------------- | ---------------------- |
-| Building piece               | ≤ 5k triangles | ≤ 1.5k         | ≤ 4 materials          |
-| Block piece (row of 3)       | ≤ 12k          | ≤ 3.6k         | ≤ 4 materials          |
-| Architecture kit             | ≤ 25k total    | ≤ 8k total     | ≤ 8 materials, 12 draws |
-| Hero character               | ≤ 40k          | —              | ≤ 40 draws             |
-| Common unit                  | ≤ 25k          | —              | ≤ 25 draws             |
-| Tree / shrub                 | ≤ 1.5k         | ≤ 400          | 2 materials            |
-| Small prop                   | ≤ 300          | —              | 1 material             |
-| Terrain texture pack         | —              | —              | WebP/KTX2, `dist` gate |
+| Asset                  | LOD0           | LOD1       | Materials / draws       |
+| ---------------------- | -------------- | ---------- | ----------------------- |
+| Building piece         | ≤ 5k triangles | ≤ 1.5k     | ≤ 4 materials           |
+| Block piece (row of 3) | ≤ 12k          | ≤ 3.6k     | ≤ 4 materials           |
+| Architecture kit       | ≤ 25k total    | ≤ 8k total | ≤ 8 materials, 12 draws |
+| Hero character         | ≤ 40k          | —          | ≤ 40 draws              |
+| Common unit            | ≤ 25k          | —          | ≤ 25 draws              |
+| Tree / shrub           | ≤ 1.5k         | ≤ 400      | 2 materials             |
+| Small prop             | ≤ 300          | —          | 1 material              |
+| Terrain texture pack   | —              | —          | WebP/KTX2, `dist` gate  |
 
 Implementation rules:
 

@@ -34,7 +34,7 @@ import { CHAVIN_CITY_LAYOUT, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity'
 import { CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN } from '../model/defs/cuscoCity';
 import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
-import { citySkirtPlacements, hasCitySkirt } from '../model/defs/cityFabric';
+import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import { MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
 import { WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
@@ -102,6 +102,8 @@ const FAUNA_TREE_CLEARANCE = 7;
 
 // How close the army has to be to an authored opening point for that point to frame the settled camera.
 const OPENING_HOLD_RADIUS = 20;
+/** Metres a resource keeps from a city-fabric house: the trunk and its branches stay off the wall. */
+const FABRIC_SCATTER_CLEARANCE = 5;
 
 /** Caral's phased kit blockers: the kit city (houses, plaza basins, fair tents), the camp, Áspero and the Supe hamlets. */
 const CARAL_KIT_BLOCKERS: readonly SiteBlocker[] = [
@@ -1105,6 +1107,16 @@ export class WorldViewDecor {
     // Dense forests: a handful of tree clusters per biome instead of lone trees.
     // They also act as natural barriers, as in the reference RTS maps.
     const treeWeight = this.game.mapProfile.resources.tree;
+    const fabricSite = this.game.siteDef?.id ?? '';
+    // A resource under a fabric house keeps its node — the map's stream stays exactly what it was before
+    // the fabric — but is not drawn: the house already blocks the ground it stands on. Re-rolling the
+    // scatter moved the whole layout and broke a campaign playtest once.
+    const insideFabric = (x: number, z: number): boolean => insideCitySkirt(fabricSite, x, z, FABRIC_SCATTER_CLEARANCE);
+    /** Place the node without its mesh when a house stands over it. */
+    const attach = (node: ResourceNode, kind: ResourceNode['kind']): void => {
+      if (insideFabric(node.pos.x, node.pos.z)) return;
+      this.game.attachResourceNode(node, mapType, kind === 'tree' ? this.game.trees : undefined, variants);
+    };
     // A mission can zero its wood nodes (Tarapacá's single-day battle); do not force a minimum grove
     // into that map. Otherwise keep the usual 6-24 clusters.
     const clusters =
@@ -1153,7 +1165,7 @@ export class WorldViewDecor {
         const amount = rng.range(210, 270);
         const node = new ResourceNode('tree', t.x, t.z, amount);
         node.pos.y = this.game.terrain.getHeight(t.x, t.z);
-        this.game.attachResourceNode(node, mapType, this.game.trees, variants);
+        attach(node, 'tree');
         this.game.resourceNodes.set(node.id, node);
         this.game.registerResourceObstacle(node.id, t.x, t.z, 'tree');
       }
@@ -1184,7 +1196,7 @@ export class WorldViewDecor {
                 : rng.range(200, 300);
       const node = new ResourceNode(kind, x, z, amount);
       node.pos.y = this.game.terrain.getHeight(x, z);
-      this.game.attachResourceNode(node, mapType, this.game.trees, variants);
+      attach(node, kind);
       this.game.resourceNodes.set(node.id, node);
       this.game.registerResourceObstacle(node.id, x, z, kind);
       placed++;
