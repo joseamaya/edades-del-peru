@@ -941,6 +941,7 @@ export class Game {
         if (Math.abs(x - r.x * size) <= r.rx * size && Math.abs(z - r.z * size) <= r.rz * size) return true;
       }
     }
+    // The urban fabric sits outside the site's keepout; scatter keeps a yard off its houses.
     if (this.canalSite) {
       const length = this.missionLayout?.canal?.length ?? 24;
       if (Math.hypot(x - this.canalSite.x, z - this.canalSite.z) < length / 2 + 6) return true;

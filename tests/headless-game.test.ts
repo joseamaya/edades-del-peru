@@ -241,9 +241,10 @@ describe('headless authored-site collision', () => {
       false,
       true,
     );
-    // The ushnu is the layout's centred piece at the plaza anchor; the plaza floor around it stays open.
+    // The ushnu is the layout's centred piece at the plaza anchor; the plaza floor around it stays open
+    // (the urban fabric starts past the plaza ring, so the square itself is still walkable).
     expect(game.pathfinder.isWalkable(CUSCO_CITY_PLAZA.x, CUSCO_CITY_PLAZA.z)).toBe(false);
-    expect(game.pathfinder.isWalkable(CUSCO_CITY_PLAZA.x + 25, CUSCO_CITY_PLAZA.z + 25)).toBe(true);
+    expect(game.pathfinder.isWalkable(CUSCO_CITY_PLAZA.x - 9, CUSCO_CITY_PLAZA.z + 7)).toBe(true);
     game.destroy();
     setAutoStart(true);
   });

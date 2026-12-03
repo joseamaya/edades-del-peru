@@ -118,8 +118,16 @@ The rendered contact sheets live with the docs, one frame per mission:
 [`../media/mission-trailers/posters-9x16.webp`](../media/mission-trailers/posters-9x16.webp). The
 before/after of the denser cities is
 [`../media/mission-trailers/cities-before-after.webp`](../media/mission-trailers/cities-before-after.webp), and
-the seven re-framed openings are in
-[`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp).
+the eight re-framed openings are in
+[`../media/mission-trailers/cities-aperturas.webp`](../media/mission-trailers/cities-aperturas.webp). The two
+Limas are
+[`../media/mission-trailers/lima-eras.webp`](../media/mission-trailers/lima-eras.webp): the founding traza of
+1535 (the mission's Act I), the besieged city of 1536 (the trailer's opening) and the built city of 1821.
+
+`scripts/trailer_sheets.py` rebuilds all four sheets from the rendered MP4s in
+`review/mission-trailers-{16x9,9x16}/`. The before/after pair needs the same opening captured from `main`
+and from the branch (`--before`, `--after`), and `lima-eras.webp` needs a still of Lima 1535 in its `traza`
+phase (`--lima-traza`); the script's docstring has the exact commands.
 
 ## Known first-pass limits
 
