@@ -44,7 +44,7 @@ async function main() {
       if (only && !only.split(',').includes(name)) continue;
       const shot = { name, ...SHOTS[name], frames: preview || Math.round((SECONDS[name] + 0.4) * PLAN.fps) };
       // The plan may give a shot its own tall-format camera (the wide cut keeps the preset's).
-      if (SHOT_PLAN[name].v) shot.v = SHOT_PLAN[name].v;
+      if (vertical && SHOT_PLAN[name].v) shot.v = SHOT_PLAN[name].v;
       const context = await browser.newContext({ viewport: { width, height } });
       const page = await context.newPage();
       page.on('pageerror', (e) => console.error(`[t60] ${name} PAGEERROR`, e.message));
