@@ -1046,12 +1046,12 @@ slot is absent (offline / without assets).
 
 - **Location**: `src/assets/architecture/wari/wari_<piece>_lod0.glb` and `_lod1.glb`: `d_temple` (D-shaped
   plastered platform with the red band, stone facade and summit altar), `plaza`, `gallery`, `room`,
-  `room_row` (three houses in a row, one placement for a street front), `pukara_wall`, `tower`, `mural`,
-  `terrace` (andén) and `altar`.
+  `room_row` (three houses at 8.1 m centres with 1.2 m between the thatch roofs, one placement for a
+  street front), `pukara_wall`, `tower`, `mural`, `terrace` (andén) and `altar`.
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_wari_architecture_kit.py` on the shared
   `scripts/blender/arch_kit.py`; kit scene `art-src/blender/scenes/wari_architecture_kit.blend` (Git LFS).
   Uncompressed exports and per-piece manifests in `art-src/blender/exports/wari/architecture/`; the game
-  copies were meshopt-compressed with `yarn art:models --only=<file>` (197,220 B for the 20 copies).
+  copies were meshopt-compressed with `yarn art:models --only=<file>` (197,432 B for the 20 copies).
 - **Content**: project-owned procedural geometry. Eight Principled materials (field stone, cut stone, lime
   plaster white and red, packed earth, thatch, timber and dark openings) with world-scale box-projected UVs
   and a per-vertex tint; no textures in the GLBs. At runtime the game maps `wall_fieldstone` and

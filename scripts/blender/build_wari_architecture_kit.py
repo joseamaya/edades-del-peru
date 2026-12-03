@@ -118,10 +118,10 @@ def room(mats, lod):
 
 
 def room_row(mats, lod):
-    """Three highland houses in a row: one placement for a street front. A 1.2 m gap keeps each thatch
-    roof reading as its own house instead of one long barracks roof."""
+    """Three highland houses in a row: one placement for a street front. The 8.1 m centres leave 1.2 m
+    between the thatch roofs, so each house reads as its own instead of one long barracks roof."""
     kit = ak.Kit(mats, MATERIALS, lod, 291)
-    for dx in (-7.2, 0.0, 7.2):
+    for dx in (-8.1, 0.0, 8.1):
         ak.merge_kit(kit, room(mats, lod), (dx, 0.0, 0.0))
     return kit
 

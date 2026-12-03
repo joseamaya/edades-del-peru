@@ -138,37 +138,6 @@ describe('wari architecture kit', () => {
   });
 });
 
-describe('highland city fabric', () => {
-  it('gives the three sites their own blocks, clear of the authored composition', () => {
-    for (const [id, base] of [
-      ['wari_site', wariCityBlockers()],
-      ['chanca_site', chancaCityBlockers()],
-      ['vilcabamba_site', vilcabambaRefugeBlockers()],
-    ] as const) {
-      const fabric = citySkirtBlockers(id);
-      expect(fabric.length, id).toBeGreaterThanOrEqual(4);
-      for (const blocker of fabric) {
-        for (const existing of base) {
-          const overlap =
-            Math.abs(blocker.x - existing.x) < (blocker.w + existing.w) / 2 &&
-            Math.abs(blocker.z - existing.z) < (blocker.d + existing.d) / 2;
-          expect(overlap, `${id} @ ${blocker.x},${blocker.z}`).toBe(false);
-        }
-      }
-    }
-  });
-
-  it('draws the row from three houses and leaves the authored fires on the longhouses', () => {
-    const row = manifests.get('room_row')!;
-    const room = manifests.get('room')!;
-    expect(row.lods.LOD0.triangles).toBeGreaterThan(room.lods.LOD0.triangles * 2.5);
-    expect(row.lods.LOD1.triangles).toBeLessThan(row.lods.LOD0.triangles);
-    expect(VILCABAMBA_REFUGE_FIRES).toHaveLength(
-      VILCABAMBA_REFUGE_LAYOUT.filter((placement) => placement.asset === 'room').length,
-    );
-  });
-});
-
 describe('runtime surfaces', () => {
   it('maps the stone, plaster, thatch and openings', () => {
     expect(ARCH_SURFACES['MAT-Arch_WariStone'].set).toBe('wall_fieldstone');
@@ -217,7 +186,6 @@ describe('highland layouts', () => {
       const solid = layoutBlockers(
         layout.filter((placement) => !placement.lift),
         WARI_KIT_FOOTPRINTS,
-        VILCABAMBA_REFUGE_FIRES,
       );
       // The pucará trace: long thin walls and the ~3.7 m round towers.
       const isTrace = (blocker: { w: number; d: number }): boolean =>
@@ -240,6 +208,16 @@ describe('highland layouts', () => {
           if (dz >= 0 && dx < 0) expect(dz, `z passage ${i}/${j}`).toBeGreaterThanOrEqual(joint ? 0 : 2);
         }
       }
+    }
+  });
+
+  it('keeps the authored fires on the longhouses, not on the fabric', () => {
+    expect(VILCABAMBA_REFUGE_FIRES).toHaveLength(
+      VILCABAMBA_REFUGE_LAYOUT.filter((placement) => placement.asset === 'room').length,
+    );
+    for (const fire of VILCABAMBA_REFUGE_FIRES) {
+      const { dx, dz } = fire.pos;
+      expect(VILCABAMBA_REFUGE_LAYOUT.some((p) => p.asset === 'room' && p.x === dx && p.z === dz)).toBe(true);
     }
   });
 

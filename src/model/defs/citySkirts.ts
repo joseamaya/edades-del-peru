@@ -99,8 +99,8 @@ export const CITY_SKIRTS = {
     placements: [
       { asset: 'room_row', x: 220.05, z: 97, rotY: Math.PI / 2, scale: ONE },
       { asset: 'room_row', x: 231.45, z: 97, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 220.05, z: 124.6, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 231.45, z: 124.6, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'room_row', x: 220.05, z: 126.7, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'room_row', x: 231.45, z: 126.7, rotY: -Math.PI / 2, scale: ONE },
     ],
   },
   wari_site: {
@@ -110,21 +110,21 @@ export const CITY_SKIRTS = {
       { asset: 'room_row', x: 143.33, z: 88.27, rotY: Math.PI, scale: ONE },
       { asset: 'room_row', x: 143.33, z: 169.52, rotY: 0, scale: ONE },
       { asset: 'room_row', x: 143.33, z: 180.92, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 115.73, z: 169.52, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 115.73, z: 180.92, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 170.93, z: 169.52, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 170.93, z: 180.92, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 173.03, z: 169.52, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 173.03, z: 180.92, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 143.33, z: 54.07, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 143.33, z: 65.47, rotY: Math.PI, scale: ONE },
     ],
   },
   chanca_site: {
     kit: 'wari',
     placements: [
-      { asset: 'room_row', x: 179.84, z: 135.23, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 179.84, z: 146.63, rotY: Math.PI, scale: ONE },
       { asset: 'room_row', x: 179.84, z: 46.83, rotY: 0, scale: ONE },
       { asset: 'room_row', x: 179.84, z: 58.23, rotY: Math.PI, scale: ONE },
       { asset: 'room_row', x: 127.89, z: 97.28, rotY: Math.PI / 2, scale: ONE },
       { asset: 'room_row', x: 139.29, z: 97.28, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'room_row', x: 150.14, z: 135.23, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 150.14, z: 146.63, rotY: Math.PI, scale: ONE },
     ],
   },
 } satisfies Record<string, { kit: CitySkirtKit; placements: readonly ArchPlacement[] }>;
