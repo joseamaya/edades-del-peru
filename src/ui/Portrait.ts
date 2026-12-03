@@ -7,6 +7,11 @@ import { escapeHtml as escapeXml } from '../util/escapeHtml';
 const PORTRAIT_VIEW = 64;
 let portraitSeq = 0;
 
+/** Kit colours shared with `heroGarments.ts`; the medallions never claim a documented costume either. */
+const STONE = '#8a8172';
+const WOOD = '#6b4a2f';
+const CREAM = '#d8c39c';
+
 /** Two significant initials ("José de San Martín" → "SM", "Miguel Grau" → "MG"). */
 function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => !/^(de|del|la|las|los|y)$/i.test(w));
@@ -63,6 +68,7 @@ export function portraitSvg(cmd: CommanderDef, size = 64): string {
     : `<path d="M20 24 q2 -11 12 -11 t12 11 q-6 -4 -12 -4 t-12 4 z" fill="${HUMAN_HAIR}" opacity="0.9" />`;
   const shawl = female ? `<path d="M8 62 q3 -21 24 -21 t24 21 z" fill="${accent}" opacity="0.3" />` : '';
   const headwear = portraitHeadwear(cmd, accent, c.secondary);
+  const garment = portraitGarment(cmd, accent);
   const beard = cmd.beard ? `<path d="M24 28 q8 9 16 0 q-1 9 -8 9 t-8 -9 z" fill="${HUMAN_HAIR}" opacity="0.9" />` : '';
   const uniform =
     cmd.uniform === 'military'
@@ -88,33 +94,83 @@ export function portraitSvg(cmd: CommanderDef, size = 64): string {
       <path d="M12 62 q4 -18 20 -18 t20 18 z" fill="#000" opacity="0.12" />
       ${shawl}
       ${uniform}
+      ${garment}
       ${beard}
       ${headwear}
     </g>
     <polygon points="32,2 60,17 60,47 32,62 4,47 4,17" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.9" />
-    <text x="32" y="57" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="700" fill="${c.secondary}" opacity="0.8">${initialsText}</text>
+    <text x="32" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="7" font-weight="700" fill="${c.secondary}" opacity="0.8">${initialsText}</text>
     ${emblem(getCiv(cmd.civ).visual.emblem, 52, 12, c.secondary)}
   </svg>`;
 }
 
+/**
+ * The commander's garment kit as a medallion mark, so the six Ayar that carry one also read apart in the
+ * HUD, the briefing cast and the codex. Presentation only: an abstraction of the sibling's role, not a
+ * portrait element from a documented costume (`docs/design/tambotoco-art-pilot.md`).
+ */
+function portraitGarment(cmd: CommanderDef, accent: string): string {
+  if (!cmd.garment) return '';
+  const marks: Record<NonNullable<CommanderDef['garment']>, string> = {
+    stone:
+      `<path d="M17 34 q15 10 30 0" fill="none" stroke="${STONE}" stroke-width="5" stroke-linecap="round" />` +
+      `<path d="M17 34 q15 10 30 0" fill="none" stroke="${accent}" stroke-width="1.4" stroke-linecap="round" />`,
+    stele:
+      `<rect x="12" y="18" width="7" height="25" rx="1" fill="${STONE}" stroke="${accent}" stroke-width="1.2" />` +
+      `<rect x="11" y="14" width="9" height="4" fill="${CREAM}" stroke="${accent}" stroke-width="0.8" />`,
+    huaca:
+      `<path d="M32 34 v4" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<path d="M28 38 h8 v5 l-4 3 -4 -3 z" fill="${STONE}" stroke="${accent}" stroke-width="1" />` +
+      `<circle cx="32" cy="34" r="1.8" fill="${accent}" />`,
+    bolas:
+      `<path d="M46 38 l0 6 M46 38 l4 5 M46 38 l-4 6" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<circle cx="46" cy="45" r="2.8" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="51" cy="43" r="2.8" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="41" cy="44" r="2.8" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />`,
+    spindle:
+      `<path d="M15 36 l7 11" stroke="${WOOD}" stroke-width="2.2" />` +
+      `<path d="M15 36 l7 11" stroke="${CREAM}" stroke-width="0.7" opacity="0.6" />` +
+      `<circle cx="23" cy="48" r="2.6" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="17" cy="41" r="2.6" fill="${CREAM}" />`,
+    basket:
+      `<path d="M45 32 h10 l-2 12 h-6 z" fill="${WOOD}" stroke="${CREAM}" stroke-width="1.3" />` +
+      `<path d="M46 32 v-5 M54 32 v-5" stroke="${WOOD}" stroke-width="1.8" />` +
+      `<path d="M45 37 h10" stroke="${CREAM}" stroke-width="1.1" />`,
+  };
+  return `<g class="ed-portrait-garment" data-garment="${cmd.garment}">${marks[cmd.garment]}</g>`;
+}
+
 /** Presentation-only headwear silhouettes; none of these claim a documented likeness. */
 function portraitHeadwear(cmd: CommanderDef, accent: string, secondary: string): string {
-  const kind = cmd.headwear ?? (cmd.headdress ? 'headdress' : undefined);
+  const kind = cmd.headwear ?? (cmd.headdress && cmd.headdress !== 'none' ? 'headdress' : undefined);
+  const wrapped = (markup: string): string =>
+    `<g class="ed-portrait-crown" data-crown="${kind ?? 'none'}" data-headdress="${cmd.headdress ?? ''}">${markup}</g>`;
   switch (kind) {
     case 'bicorne':
-      return `<path d="M13 20 q19 -11 38 0 q-7 6 -19 6 t-19 -6 z" fill="${secondary}" stroke="${accent}" stroke-width="1.1" />`;
+      return wrapped(
+        `<path d="M13 20 q19 -11 38 0 q-7 6 -19 6 t-19 -6 z" fill="${secondary}" stroke="${accent}" stroke-width="1.1" />`,
+      );
     case 'morion':
-      return `<path d="M17 23 q15 -15 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
-        <path d="M29 10 q3 -5 6 0 v10 h-6 z" fill="${accent}" opacity="0.8" />`;
+      return wrapped(`<path d="M17 23 q15 -15 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
+        <path d="M29 10 q3 -5 6 0 v10 h-6 z" fill="${accent}" opacity="0.8" />`);
     case 'helmet':
-      return `<path d="M17 24 q15 -13 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
-        <rect x="15" y="25" width="34" height="2.4" rx="1" fill="${accent}" />`;
+      return wrapped(`<path d="M17 24 q15 -13 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
+        <rect x="15" y="25" width="34" height="2.4" rx="1" fill="${accent}" />`);
     case 'hat':
-      return `<path d="M11 22 h42 v2.6 h-42 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />
-        <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`;
+      return wrapped(`<path d="M11 22 h42 v2.6 h-42 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />
+        <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`);
     case 'headdress':
-      return `<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${accent}" opacity="0.85" />
-        <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${accent}" opacity="0.7" />`;
+      if (cmd.headdress === 'band') {
+        return wrapped(`<path d="M19 17 h26 v3 h-26 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.9" />`);
+      }
+      if (cmd.headdress === 'turban') {
+        return wrapped(
+          `<path d="M18 19 q14 -11 28 0 v3 q-14 -6 -28 0 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.9" />` +
+            `<path d="M18 19 q14 -11 28 0" fill="none" stroke="${secondary}" stroke-width="0.8" opacity="0.7" />`,
+        );
+      }
+      return wrapped(`<path d="M19 16 q13 -9 26 0 v2.5 h-26 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.9" />
+        <path d="M22 16 l-3 -8 l5 3 l3 -7 l3 7 l5 -3 l-3 8 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.8" />`);
     default:
       return '';
   }

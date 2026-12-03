@@ -181,6 +181,68 @@ describe('portrait renderer', () => {
     expect(manco).not.toBe(huaco);
   });
 
+  it('marks the six Ayar kits in the medallion and leaves the documented gaps unmarked', () => {
+    const kits = {
+      ayar_auca: 'stele',
+      ayar_cachi: 'stone',
+      ayar_uchu: 'huaca',
+      mama_huaco: 'bolas',
+      mama_ocllo: 'spindle',
+      mama_ipacura: 'basket',
+    } as const;
+    for (const [id, kit] of Object.entries(kits)) {
+      expect(portraitSvg(COMMANDERS[id as keyof typeof COMMANDERS]), id).toContain(`data-garment="${kit}"`);
+    }
+    expect(portraitSvg(COMMANDERS.manco_capac)).not.toContain('data-garment');
+    expect(portraitSvg(COMMANDERS.mama_raua)).not.toContain('data-garment');
+  });
+
+  it('draws a different mark for every kit, not one shared shape', () => {
+    const markOf = (id: keyof typeof COMMANDERS): string =>
+      portraitSvg(COMMANDERS[id]).match(/data-garment="[^"]+">([\s\S]*?)<\/g>/)![1];
+    const marks = [
+      markOf('ayar_auca'),
+      markOf('ayar_cachi'),
+      markOf('ayar_uchu'),
+      markOf('mama_huaco'),
+      markOf('mama_ocllo'),
+      markOf('mama_ipacura'),
+    ];
+    expect(new Set(marks).size).toBe(marks.length);
+  });
+
+  it('renders the declared crown and none when the commander wears none', () => {
+    const crownOf = (id: keyof typeof COMMANDERS): string =>
+      portraitSvg(COMMANDERS[id]).match(/data-crown="[^"]+"[^>]*>([\s\S]*?)<\/g>/)![1];
+    expect(portraitSvg(COMMANDERS.ayar_cachi)).toContain('data-headdress="band"');
+    expect(portraitSvg(COMMANDERS.ayar_uchu)).toContain('data-headdress="feathers"');
+    expect(portraitSvg(COMMANDERS.mama_ipacura)).toContain('data-headdress="turban"');
+    expect(crownOf('ayar_cachi')).not.toBe(crownOf('ayar_uchu'));
+    const bare = portraitSvg({ ...COMMANDERS.grau, headwear: undefined, headdress: 'none' });
+    expect(bare).not.toContain('data-crown');
+  });
+
+  it('keeps every kit mark above the initials band', () => {
+    // The initials sit at y 61 (7 px), so their cap is around 55: a mark's drawn extent must stay below 52.
+    const ids = ['ayar_auca', 'ayar_cachi', 'ayar_uchu', 'mama_huaco', 'mama_ocllo', 'mama_ipacura'] as const;
+    for (const id of ids) {
+      const mark = portraitSvg(COMMANDERS[id]).match(/data-garment="[^"]+">([\s\S]*?)<\/g>/)![1];
+      for (const circle of mark.matchAll(/<circle cx="[\d.]+" cy="([\d.]+)" r="([\d.]+)"/g)) {
+        expect(Number(circle[1]) + Number(circle[2]), `${id} circle`).toBeLessThan(52);
+      }
+      for (const rect of mark.matchAll(/<rect x="[\d.]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/g)) {
+        expect(Number(rect[1]) + Number(rect[2]), `${id} rect`).toBeLessThan(52);
+      }
+      const ys = [...mark.matchAll(/<(?:rect|circle)[^>]* (?:y|cy)="([\d.]+)"/g)].map((match) => Number(match[1]));
+      expect(Math.max(0, ...ys), id).toBeLessThan(52);
+    }
+  });
+
+  it('keeps the modern headwear on the commanders that declare it', () => {
+    expect(portraitSvg(COMMANDERS.grau)).toContain('data-crown="bicorne"');
+    expect(portraitSvg(COMMANDERS.bolognesi)).toContain('data-crown="helmet"');
+  });
+
   it('labels the image for assistive tech', () => {
     expect(portraitSvg(COMMANDERS.grau)).toContain('role="img"');
     expect(portraitSvg(COMMANDERS.grau)).toContain('aria-label="Retrato estilizado de Miguel Grau"');

@@ -1778,6 +1778,21 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - **Review**: approved 2026-11-23, no Major or Blocker. It supersedes the 2026-11-17 sheet, which was
   incomplete (four empty cells and no third row) and has been removed.
 
+## Ayar medallions (in-engine UI evidence)
+
+- **Location**: [`docs/media/ayar-portraits.webp`](docs/media/ayar-portraits.webp) (1388×800 WebP q85, 159 KB).
+- **Source**: the briefing cast (1600×900 at device pixel ratio 2, so the 50 px medallions stay legible):
+  `node scripts/shots_cast.mjs --mission=m_tambotoco --out=review/cast-before --scale=2` on `5432cad4` and
+  `… --out=review/cast-after` on this branch, then
+  `python3 scripts/cast_sheet.py --before=review/cast-before.png --after=review/cast-after.png --out=docs/media/ayar-portraits.webp`.
+  Both halves use the same viewport, scale and cast.
+- **Content**: each declared garment kit adds a medallion mark (`src/ui/Portrait.ts`): the stone collar, the
+  stele, the Huanacaure pendant, the boleadoras, the spindle and the carrying basket. The declared headdress
+  (band, feather crown, turban) now renders distinctly instead of one generic crown. Medallions are
+  presentation abstractions and the UI labels them `RECONSTRUCCIÓN ESTILIZADA`; no face is a documented
+  likeness.
+- **Review**: UI evidence; no art-review gate applies.
+
 ## Ayar outfit pass (in-engine evidence)
 
 - **Location**: [`docs/media/ayar-outfits-pass.webp`](docs/media/ayar-outfits-pass.webp) (1400×2755 WebP q80,
