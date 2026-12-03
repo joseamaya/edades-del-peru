@@ -27,9 +27,10 @@ const dir = path.resolve(cliArg('dir', path.join(reviewDir(), `trailer60-${forma
 const preview = Number(cliArg('preview', '0'));
 
 const ORDER = [...PLAN.acts.flatMap((a) => a.shots.map((s) => s.name)), ...PLAN.montage.shots.map((s) => s.name)];
-const SECONDS = Object.fromEntries(
-  [...PLAN.acts.flatMap((a) => a.shots), ...PLAN.montage.shots].map((s) => [s.name, s.seconds]),
+const SHOT_PLAN = Object.fromEntries(
+  [...PLAN.acts.flatMap((a) => a.shots), ...PLAN.montage.shots].map((s) => [s.name, s]),
 );
+const SECONDS = Object.fromEntries(Object.entries(SHOT_PLAN).map(([name, s]) => [name, s.seconds]));
 
 let written = 0;
 const started = Date.now();
@@ -42,6 +43,8 @@ async function main() {
     for (const name of ORDER) {
       if (only && !only.split(',').includes(name)) continue;
       const shot = { name, ...SHOTS[name], frames: preview || Math.round((SECONDS[name] + 0.4) * PLAN.fps) };
+      // The plan may give a shot its own tall-format camera (the wide cut keeps the preset's).
+      if (SHOT_PLAN[name].v) shot.v = SHOT_PLAN[name].v;
       const context = await browser.newContext({ viewport: { width, height } });
       const page = await context.newPage();
       page.on('pageerror', (e) => console.error(`[t60] ${name} PAGEERROR`, e.message));

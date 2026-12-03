@@ -150,6 +150,11 @@ La apertura y el cierre reutilizan `review/trailer-epic-<formato>/caral-amanecer
 no oscurece la escena de noche (el sol queda alto), así que las tomas con `"grade": "night"` se etalonan en
 el montaje; el fuego sigue siendo lo más brillante.
 
+El corte vertical no siempre puede usar el encuadre del 16:9: una toma puede declarar un bloque `v` en
+`trailer60.json` (el mismo que el plan por misión: `eye`, `look`, `fov` y `rts`) y `trailer60.mjs` lo aplica
+solo en 9:16. Hoy lo llevan Moche y Junín, cuyos choques se salían del recorte estrecho; el resto conserva el
+encuadre del preset.
+
 ## Tráiler por misión (implementado)
 
 Cada una de las 20 misiones tiene su propio tráiler de ~20 s con el lenguaje visual de este guion: apertura
