@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as prettier from 'prettier';
 import { describe, expect, it } from 'vitest';
-import { citySkirtBlockers, citySkirtPlacements } from '../src/model/defs/cityFabric';
+import { citySkirtBlockers, citySkirtPlacements, insideCitySkirt } from '../src/model/defs/cityFabric';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import {
@@ -149,6 +149,14 @@ describe('city skirts', () => {
         }
       }
     }
+  });
+
+  it('knows the ground a house occupies, so scatter can hide what stands there', () => {
+    const blocker = citySkirtBlockers('lima_site')[0]!;
+    // The pad grows the wall outward: four metres off the wall is inside, twenty are outside.
+    expect(insideCitySkirt('lima_site', blocker.x, blocker.z + blocker.d / 2 + 4, 5)).toBe(true);
+    expect(insideCitySkirt('lima_site', blocker.x, blocker.z + blocker.d / 2 + 20, 5)).toBe(false);
+    expect(insideCitySkirt('caral_site', 0, 0)).toBe(false);
   });
 
   it('blocks in the site definition too, phased like the placement', () => {

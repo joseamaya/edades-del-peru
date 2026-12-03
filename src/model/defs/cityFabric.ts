@@ -37,7 +37,7 @@ export function hasCitySkirt(id: string): id is CitySkirtSiteId {
   return Object.hasOwn(CITY_SKIRTS, id);
 }
 
-/** Whether (x, z) falls inside the fabric (grown by `pad`), so scatter leaves the houses a yard. */
+/** Whether (x, z) falls inside the fabric grown by `pad`: the ground a house and its yard occupy. */
 export function insideCitySkirt(id: string, x: number, z: number, pad = 0): boolean {
   if (!hasCitySkirt(id)) return false;
   return citySkirtBlockers(id).some(
