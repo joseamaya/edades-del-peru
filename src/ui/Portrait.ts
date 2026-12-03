@@ -116,24 +116,24 @@ function portraitGarment(cmd: CommanderDef, accent: string): string {
       `<path d="M17 34 q15 10 30 0" fill="none" stroke="${STONE}" stroke-width="5" stroke-linecap="round" />` +
       `<path d="M17 34 q15 10 30 0" fill="none" stroke="${accent}" stroke-width="1.4" stroke-linecap="round" />`,
     stele:
-      `<rect x="12" y="16" width="7" height="27" rx="1" fill="${STONE}" stroke="${accent}" stroke-width="1.2" />` +
-      `<rect x="11" y="14" width="9" height="3.5" fill="${accent}" />`,
+      `<rect x="12" y="18" width="7" height="25" rx="1" fill="${STONE}" stroke="${accent}" stroke-width="1.2" />` +
+      `<rect x="11" y="14" width="9" height="4" fill="${CREAM}" stroke="${accent}" stroke-width="0.8" />`,
     huaca:
       `<path d="M32 34 v4" stroke="${CREAM}" stroke-width="1.4" />` +
-      `<path d="M28 38 h8 v9 l-4 4 -4 -4 z" fill="${STONE}" stroke="${accent}" stroke-width="1" />` +
+      `<path d="M28 38 h8 v5 l-4 3 -4 -3 z" fill="${STONE}" stroke="${accent}" stroke-width="1" />` +
       `<circle cx="32" cy="34" r="1.8" fill="${accent}" />`,
     bolas:
-      `<path d="M44 40 l0 8 M44 40 l5 7 M44 40 l-5 8" stroke="${CREAM}" stroke-width="1.4" />` +
-      `<circle cx="45" cy="49" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
-      `<circle cx="50" cy="47" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
-      `<circle cx="39" cy="49" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />`,
+      `<path d="M46 38 l0 6 M46 38 l4 5 M46 38 l-4 6" stroke="${CREAM}" stroke-width="1.4" />` +
+      `<circle cx="46" cy="45" r="2.8" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="51" cy="43" r="2.8" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="41" cy="44" r="2.8" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />`,
     spindle:
-      `<path d="M15 36 l7 16" stroke="${WOOD}" stroke-width="2.2" />` +
-      `<path d="M15 36 l7 16" stroke="${CREAM}" stroke-width="0.7" opacity="0.6" />` +
-      `<circle cx="23" cy="53" r="3" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
-      `<circle cx="17" cy="42" r="2.6" fill="${CREAM}" />`,
+      `<path d="M15 36 l7 11" stroke="${WOOD}" stroke-width="2.2" />` +
+      `<path d="M15 36 l7 11" stroke="${CREAM}" stroke-width="0.7" opacity="0.6" />` +
+      `<circle cx="23" cy="48" r="2.6" fill="${STONE}" stroke="${accent}" stroke-width="0.6" />` +
+      `<circle cx="17" cy="41" r="2.6" fill="${CREAM}" />`,
     basket:
-      `<path d="M45 32 h10 l-2 13 h-6 z" fill="${WOOD}" stroke="${CREAM}" stroke-width="1.3" />` +
+      `<path d="M45 32 h10 l-2 12 h-6 z" fill="${WOOD}" stroke="${CREAM}" stroke-width="1.3" />` +
       `<path d="M46 32 v-5 M54 32 v-5" stroke="${WOOD}" stroke-width="1.8" />` +
       `<path d="M45 37 h10" stroke="${CREAM}" stroke-width="1.1" />`,
   };
@@ -161,11 +161,11 @@ function portraitHeadwear(cmd: CommanderDef, accent: string, secondary: string):
         <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`);
     case 'headdress':
       if (cmd.headdress === 'band') {
-        return wrapped(`<path d="M19 17 h26 v3 h-26 z" fill="${accent}" opacity="0.9" />`);
+        return wrapped(`<path d="M19 17 h26 v3 h-26 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.9" />`);
       }
       if (cmd.headdress === 'turban') {
         return wrapped(
-          `<path d="M18 19 q14 -11 28 0 v3 q-14 -6 -28 0 z" fill="${accent}" opacity="0.9" />` +
+          `<path d="M18 19 q14 -11 28 0 v3 q-14 -6 -28 0 z" fill="${CREAM}" stroke="${accent}" stroke-width="0.9" />` +
             `<path d="M18 19 q14 -11 28 0" fill="none" stroke="${secondary}" stroke-width="0.8" opacity="0.7" />`,
         );
       }

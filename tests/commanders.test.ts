@@ -222,6 +222,20 @@ describe('portrait renderer', () => {
     expect(bare).not.toContain('data-crown');
   });
 
+  it('keeps every kit mark above the initials band', () => {
+    const ids = ['ayar_auca', 'ayar_cachi', 'ayar_uchu', 'mama_huaco', 'mama_ocllo', 'mama_ipacura'] as const;
+    for (const id of ids) {
+      const mark = portraitSvg(COMMANDERS[id]).match(/data-garment="[^"]+">([\s\S]*?)<\/g>/)![1];
+      const ys = [...mark.matchAll(/(?:cy|y)="([\d.]+)"/g)].map((match) => Number(match[1]));
+      expect(Math.max(0, ...ys), id).toBeLessThan(49);
+    }
+  });
+
+  it('keeps the modern headwear on the commanders that declare it', () => {
+    expect(portraitSvg(COMMANDERS.grau)).toContain('data-crown="bicorne"');
+    expect(portraitSvg(COMMANDERS.bolognesi)).toContain('data-crown="helmet"');
+  });
+
   it('labels the image for assistive tech', () => {
     expect(portraitSvg(COMMANDERS.grau)).toContain('role="img"');
     expect(portraitSvg(COMMANDERS.grau)).toContain('aria-label="Retrato estilizado de Miguel Grau"');
