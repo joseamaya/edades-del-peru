@@ -1793,6 +1793,26 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
   likeness.
 - **Review**: UI evidence; no art-review gate applies.
 
+## Highland fieldstone prop (in-engine evidence)
+
+- **Location**: [`docs/media/tambotoco-andes-rock.webp`](docs/media/tambotoco-andes-rock.webp)
+  (1600×1330 WebP q86, 91 KB).
+- **Source**: the same seeded match (`?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0`) and camera in both
+  trees, aimed at the rock cluster nearest `110,120`:
+  `node scripts/shots_rock.mjs --anchor=110,120 --out=review/rock-before` on `5de33b72` and
+  `… --out=review/rock-after` on this branch, then
+  `python3 scripts/rock_sheet.py --before=review/rock-before.png --after=review/rock-after.png --out=docs/media/tambotoco-andes-rock.webp`.
+  The script stops the loop and renders one frame through the game camera, so both halves share the framing;
+  each row carries the full frame and a ×3.3 crop centred on screen `800,441`.
+- **Content**: the `rock` terrain prop of the `andes` pack. Before: three `IcosahedronGeometry` balls that the
+  coast and the highlands shared. After: `andes_rock`, a five-boulder fieldstone cluster
+  (`scripts/blender/build_andes_rocks_kit.py`), one material with a COLOR_0 tone per boulder, LOD0 140
+  triangles and one draw call, LOD1 80. The Killke ayllus are built of fieldstone
+  (`docs/historia/arquitectura.md` §Killke); the boulder forms are inferred and claim no petrology.
+- **Review**: in-engine prop evidence; the art-review gate covers renders, not kit models. The manifest is
+  `art-src/blender/exports/tambotoco/vegetation/andes_rock_manifest.json` (`reviewed: false`, as every kit
+  model is).
+
 ## Ayar outfit pass (in-engine evidence)
 
 - **Location**: [`docs/media/ayar-outfits-pass.webp`](docs/media/ayar-outfits-pass.webp) (1400×2755 WebP q80,

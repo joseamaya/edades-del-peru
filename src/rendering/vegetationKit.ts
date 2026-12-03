@@ -18,6 +18,8 @@ import pacayLod0 from '../assets/vegetation/andes/andes_pacay_lod0.glb?url';
 import pacayLod1 from '../assets/vegetation/andes/andes_pacay_lod1.glb?url';
 import ichuLod0 from '../assets/vegetation/andes/andes_ichu_lod0.glb?url';
 import ichuLod1 from '../assets/vegetation/andes/andes_ichu_lod1.glb?url';
+import andesRockLod0 from '../assets/vegetation/andes/andes_rock_lod0.glb?url';
+import andesRockLod1 from '../assets/vegetation/andes/andes_rock_lod1.glb?url';
 import { loadStaticGltf } from './StaticModel';
 import { preserveAlphaCoverage } from './alphaCoverage';
 import { dequantize } from './mergeStatic';
@@ -30,7 +32,7 @@ import type { PropId } from '../model/defs/props';
  * mesh per material (bark/stems and alpha-masked leaf or plume cards).
  */
 export type VegetationKitId =
-  'huarango' | 'sauce' | 'cana_brava' | 'carrizo' | 'totora' | 'pacae' | 'molle' | 'pacay' | 'ichu';
+  'huarango' | 'sauce' | 'cana_brava' | 'carrizo' | 'totora' | 'pacae' | 'molle' | 'pacay' | 'ichu' | 'rock';
 
 /** Kit LOD0 radii by pack; a pack owns its own policy. */
 export const KIT_LOD0_RADIUS = 45;
@@ -50,6 +52,7 @@ const VEGETATION_KIT_URLS: Record<VegetationKitId, { lod0: string; lod1: string 
   molle: { lod0: molleLod0, lod1: molleLod1 },
   pacay: { lod0: pacayLod0, lod1: pacayLod1 },
   ichu: { lod0: ichuLod0, lod1: ichuLod1 },
+  rock: { lod0: andesRockLod0, lod1: andesRockLod1 },
 };
 
 /**
@@ -79,10 +82,15 @@ export const KIT_PROPS: Partial<Record<PropId, VegetationKitId>> = {
   carrizo: 'carrizo',
 };
 
-/** Highland pack: the shared reeds; the ichu tufts stay in the procedural ground-cover instancer. */
+/**
+ * Highland pack: the shared reeds, plus the fieldstone boulders that replace the primitive rock
+ * cluster (`scripts/blender/build_andes_rocks_kit.py`). The ichu tufts stay in the procedural
+ * ground-cover instancer.
+ */
 export const KIT_PROPS_ANDES: Partial<Record<PropId, VegetationKitId>> = {
   totora: 'totora',
   carrizo: 'carrizo',
+  rock: 'rock',
 };
 
 export interface VegetationPackDef {
@@ -131,8 +139,8 @@ function prepareMaterial(material: THREE.Material): boolean {
     std.depthWrite = true;
     preserveAlphaCoverage(std);
   }
-  // Stems and trunks are open-ended tubes seen from above: keep the glTF double-sided flag.
-  std.side = THREE.DoubleSide;
+  // Cards are seen from both sides; the glTF flag is enough for closed meshes (the rock kit culls).
+  if (leaf) std.side = THREE.DoubleSide;
   material.needsUpdate = true;
   return leaf;
 }

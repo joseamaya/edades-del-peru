@@ -95,11 +95,13 @@ const BUDGETS = {
   // are one instanced draw, and the ground cover/water grid were trimmed; the opening drops from
   // 625,811/313 (hardware, before this pass) with 4% headroom on both counters.
   // E3a adds the andes vegetation kit: 9,352/9 opening and 34,306/12 late; the scene caps stay unchanged.
+  // The fieldstone prop (2026-12-03) draws 40 clusters at 140 triangles in one material, counted twice by
+  // the shadow pass: 11,200/2, so the late kit goes 34,306/12 → 45,506/14.
   m_tambotoco: { sceneTriangles: 500_000, sceneDrawCalls: 280, kitTriangles: 15_000, kitDrawCalls: 10 },
   // The founded Inticancha at victory. 2026-11-16: 651,452/352 hardware high and 608,204/346 in
   // software, under the unchanged 660k/360 cap (the old hardware run was 808,827/301: the art pass
   // trades triangles for calls but stays inside both counters).
-  m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 42_000, kitDrawCalls: 14 },
+  m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 48_000, kitDrawCalls: 16 },
   // Lima opening: the hueste with horses and artillery. Software ~645k/624 (627–664k observed, the vegetation
   // kit varies between runs) after the PCF shadow pass and the rig silhouette rule (under the
   // 800k/860 cap, over art-direction §7's 600k/200 target). Hardware high ~874k/627 (974,062/832 with VSM
@@ -125,11 +127,12 @@ const BUDGETS = {
   // 402,391 / 202 with 85,910 / 16 kit after the Wari household dressing (#679) took the kit from 12 to
   // 16 draws; the scene is two calls over §7's 200-call target. The 18-call cap keeps 12 % call headroom
   // (the 100k triangle cap is 16 % over the measured kit).
-  m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 18 },
+  // The andes fieldstone prop adds two kit draws (colour + shadow) to every highland row.
+  m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
   // This row was a 0/0 placeholder: the andes molle/sauce kit and the Chanca household dressing (#685)
   // draw in the measured frame as 73,708 tris / 11 calls. The 85k/13 caps keep ~15 % and two calls.
-  m5_yahuar_pampa: { sceneTriangles: 725_000, sceneDrawCalls: 378, kitTriangles: 85_000, kitDrawCalls: 13 },
+  m5_yahuar_pampa: { sceneTriangles: 725_000, sceneDrawCalls: 378, kitTriangles: 85_000, kitDrawCalls: 15 },
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
   // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
   // and the 8-call cap leaves two calls of headroom.
@@ -197,7 +200,7 @@ const BUDGETS = {
   // after it (18,644/12 kit before the dressing). The current pass measures 15,106-17,760 / 12-16 kit with
   // the rebel camp dressing; the 18-call cap leaves two calls. 595k gives 3.3% headroom and
   // stays under §7's 600k target; the call count is over §7's 200 target.
-  m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 18 },
+  m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 20 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
   // Kit 4,172 / 6 with the Moche household dressing (#679); the late call cap matches the opening's 8.
   m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 12_000, kitDrawCalls: 8 },
@@ -206,7 +209,7 @@ const BUDGETS = {
   // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target. The same
   // trees + Chanca dressing kit measures 86,738 / 14 late; the 0/0 placeholder becomes 100k/16 with the
   // same ~15 % triangle headroom.
-  m5_yahuar_pampa_late: { sceneTriangles: 810_000, sceneDrawCalls: 548, kitTriangles: 100_000, kitDrawCalls: 16 },
+  m5_yahuar_pampa_late: { sceneTriangles: 810_000, sceneDrawCalls: 548, kitTriangles: 100_000, kitDrawCalls: 18 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   m6_chimu_inca_late: { sceneTriangles: 815_000, sceneDrawCalls: 550, kitTriangles: 15_000, kitDrawCalls: 8 },

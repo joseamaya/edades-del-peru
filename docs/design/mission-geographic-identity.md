@@ -66,7 +66,7 @@ materials and composition around those mechanics.
 | `src/model/defs/landscape.ts` | The cultural-landscape profiles and their settlement shapes |
 | `src/model/defs/settlementPlan.ts` | The ring-based settlement planner, fields and roads |
 | `src/model/defs/groundCover.ts` | The five ground-cover species and their regional weights |
-| `src/rendering/vegetationKit.ts` | The two vegetation packs (`caral`, `andes`) and the nine kit species |
+| `src/rendering/vegetationKit.ts` | The two packs (`caral`, `andes`), the nine kit species and the highland fieldstone prop |
 | `src/core/Game.ts` | How a mission selects its region, site, vegetation pack and atmosphere |
 | `src/campaign/defs/missions/*.ts` | The twenty mission definitions, maps, layouts, anchors and overrides |
 | `scripts/build_*_heightmap.py` | The authored heightfields and their shared templates |
@@ -658,7 +658,7 @@ rock outcrops and puna density if the budget allows.
 **I. Technical changes.**
 - **Configuration:** minor vegetation/atmosphere tuning only.
 - **Scenario composition:** optional distant relief and rock clusters.
-- **New asset:** optional andes rock kit.
+- **New asset:** the andes fieldstone prop (`andes_rock`, 2026-12-03).
 - **Modified asset:** none.
 - **Generation system:** none.
 
