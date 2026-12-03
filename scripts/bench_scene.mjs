@@ -117,7 +117,7 @@ const BUDGETS = {
   // load adds ~18k triangles (kit 41.6k instead of 9.9k). 690k/470 leaves 6-9% / 13% headroom; the 35
   // rigged units are 220 calls and their shadow pass 42, so the call margin needs a rig or Blender pass,
   // not more scene merging. The colonial and republican camp dressing (crate/barrel, four materials per
-  // base) measures 11,408 / 15 at the frame; the 17-call cap leaves two.
+  // base) measures 11,408 / 15 at the frame; the 19-call cap leaves two.
   m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 470, kitTriangles: 20_000, kitDrawCalls: 19 },
   // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
   // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
@@ -151,11 +151,11 @@ const BUDGETS = {
   // Measured 760,532 / 604 with 87,542 / 12 kit at ratification. The current structural pass reads
   // 640,346 / 389 with 71,454 / 16 kit after the Inca household dressing (#679). The scene cap is not
   // re-ratcheted here: the drop is not attributable to this dress-only diff and a scene tightening needs
-  // its own hardware `--gpu --frames` check. The 18-call kit cap leaves two calls.
+  // its own hardware `--gpu --frames` check. The 20-call kit cap leaves two calls.
   m_cusco_1536: { sceneTriangles: 800_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
-  // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 20-call cap leaves two.
+  // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 22-call cap leaves two.
   m_brena: { sceneTriangles: 740_000, sceneDrawCalls: 900, kitTriangles: 100_000, kitDrawCalls: 22 },
   // Phase 1 mission-scoped heightfields: each reused site now has its own relief, so its opening is measured
   // on its own field instead of inheriting the base site's cap. The kit caps keep the same generous headroom

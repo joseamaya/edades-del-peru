@@ -1804,7 +1804,8 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - **Content**: project-owned procedural geometry, no third-party scans or textures; five boulders and two
   slivers per cluster. One Principled BSDF
   material (`MAT-Andes_Fieldstone`) with a COLOR_0 tone per boulder; LOD0 **140 triangles / 1 draw call**,
-  LOD1 **80 / 1**; 5.7 KB and 4.3 KB after meshopt.
+  LOD1 **80 / 1**; 5.7 KB and 4.3 KB after meshopt. LOD1 ships for the kit contract; `Props` instantiates
+  LOD0 only.
 - **Confidence**: **inferred**. The Killke and valley-ayllu sites are built of fieldstone with mud mortar
   (`docs/historia/arquitectura.md` §Killke), and the paleo-vegetation pass already lists rock outcrops for
   the highlands (`docs/design/tambotoco-art-pilot.md`); the boulder count, shapes and tones are a game
@@ -1822,14 +1823,15 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
   (1600×1330 WebP q86, 91 KB).
 - **Source**: the same seeded match (`?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0`) and camera in both
   trees, aimed at the rock cluster nearest `110,120`:
-  `yarn shots:rock --anchor=110,120 --out=review/rock-before` on `5de33b72` and
-  `yarn shots:rock --anchor=110,120 --out=review/rock-after` on this branch, then
+  `yarn shots:rock --anchor=110,120 --out=review/rock-before` from a `5de33b72` worktree (this branch's
+  script on the command line, since `shots:rock` is new here) and `… --out=review/rock-after` on this
+  branch, then
   `python3 scripts/rock_sheet.py --before=review/rock-before.png --after=review/rock-after.png --out=docs/media/tambotoco-andes-rock.webp`.
   The script stops the loop and renders one frame through the game camera, so both halves share the
   framing; the crop is centred on the screen point each capture writes to `<image>.json` (800,441) and each
   row carries the full frame plus a ×3.3 crop.
 - **Content**: the `rock` terrain prop of the `andes` pack, before (three `IcosahedronGeometry` balls the
-  coast and the highlands shared) and after (`andes_rock`, five fieldstone boulders).
+  coast and the highlands shared) and after (`andes_rock`, five fieldstone boulders plus two slivers at the base).
 - **Review**: in-engine prop evidence; the art-review gate covers renders, not kit models. The manifest is
   `reviewed: false`, as every kit model is.
 

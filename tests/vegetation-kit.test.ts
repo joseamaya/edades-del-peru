@@ -84,23 +84,6 @@ function withoutTextures(file: Buffer): ArrayBuffer {
   return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
 }
 
-/** Synchronous GLB parse for a kit that the enclosing suite already loaded lazily. */
-function parseAndes(id: VegetationKitId, lod: 0 | 1): GLTF {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  let out: GLTF | null = null;
-  const file = fs.readFileSync(fileURLToPath(glbUrl(id, lod, 'andes')));
-  loader.parse(
-    withoutTextures(file),
-    '',
-    (gltf) => (out = gltf),
-    (error) => {
-      throw error;
-    },
-  );
-  if (!out) throw new Error('GLB parsed asynchronously');
-  return out;
-}
-
 async function parse(url: URL): Promise<GLTF> {
   await MeshoptDecoder.ready;
   const data = withoutTextures(fs.readFileSync(fileURLToPath(url)));

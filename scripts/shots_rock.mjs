@@ -25,14 +25,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.game?.mission !== undefined, null, { timeout: 30_000 });
-  const briefing = page.getByRole('button', { name: /COMENZAR MISIÓN/ });
-  if (await briefing.count()) await briefing.click();
-  else
-    await page
-      .locator('.ed-primary')
-      .first()
-      .click({ timeout: 3000 })
-      .catch(() => {});
+  await startMission(page);
   await waitForHighlandKits(page);
   await page.waitForTimeout(2000);
   await page.addStyleTag({
