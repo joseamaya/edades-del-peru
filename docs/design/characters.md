@@ -135,13 +135,15 @@ rig grazes with `eat`; a flying rig's `idle` is its glide loop (the condor's `So
   implements shaped runtime equipment for the Inca warrior, the 16th-century Spanish infantry, the 1879 line
   infantry, the documented Moche/Wari/Chimú warriors and the late-colonial bicorn, plus a `run` clip and a
   presentation-only hit reaction, and a baked ~7.1-head proportion pass (head/hands +12 %, waist taper). A
-  6.5–7-head sculpt, faces and a bind-matrix-safe character GLB remain pending.
+  full 6.5–7-head rebuild, faces and a bind-matrix-safe character GLB remain pending; Manco has a sculpt
+  pass on the shared body (`scripts/blender/sculpt_tambotoco_hero.py`) that keeps the rig and weights.
 - `m1`–`m4` have no named cast by design; their narrators are anonymous.
 - The eight Ayar heroes share the ayllu rig; unique outfits and headdresses are pending. Tambotoco's Ayar
   Manco has an opt-in male-only GLB with a longer tunic, a baked proportion pass (head/hands +12% and a
-  shoulder/waist taper) and the shared clips; the common units use the Killke/ayllu variants
-  ([`tambotoco-art-pilot.md`](./tambotoco-art-pilot.md) E4/E7). A hand-sculpted body and unique portraits for
-  the other siblings remain future work.
+  shoulder/waist taper) and the shared clips, plus the 2026-12-04 sculpt pass (square shoulders, deeper chest, thicker forearms and
+  calves, wider jaw); the common units use the Killke/ayllu variants
+  ([`tambotoco-art-pilot.md`](./tambotoco-art-pilot.md) E4/E7). Unique portraits for the other siblings
+  remain future work.
 - Other named commanders use their role's shared rig; no unique garments are claimed.
 - There is no per-character animation set. A unique clip is an art decision, not a narrative one.
 - Miguel Grau is defined for narration/education but is not fielded in `m9`.

@@ -1574,15 +1574,20 @@ slot is absent (offline / without assets).
   the same CC0 Quaternius body/hair and the project-authored cotton garment; the female body, the non-hero
   clips and the unused garments are removed before export. E7 bakes the proportion pass: the head and hands
   are +12% around their bone pivots and the shoulders/waist get a gentle taper, so the runtime bone scaling
-  is gone. A hand-sculpted replacement can still swap the same asset and clips.
+  is gone. The 2026-12-04 sculpt pass (`scripts/blender/sculpt_tambotoco_hero.py`) then shapes the body
+  itself: square shoulders and traps, a deeper chest and back, thicker forearms and calves, longer feet, and
+  a wider jaw and occiput. It only displaces existing vertices, so the skeleton, the weights and the six
+  clips stay untouched; the forms are a presentation abstraction, not a portrait.
   - Built by `yarn models:hero`: `node scripts/build_caral_worker.mjs --hero --out=review/tambotoco_hero_base.glb`,
-    then `blender --background --python scripts/blender/bake_character_proportions.py -- --in=review/tambotoco_hero_base.glb --out=src/assets/models/tambotoco_hero.glb`,
+    then `blender --background --python scripts/blender/bake_character_proportions.py -- --in=review/tambotoco_hero_base.glb --out=review/tambotoco_hero_baked.glb`,
+    then `blender --background --python scripts/blender/sculpt_tambotoco_hero.py -- --in=review/tambotoco_hero_baked.glb --out=src/assets/models/tambotoco_hero.glb`,
     then `node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero`.
     Blender is a local authoring dependency; the committed GLB is the shipped asset.
-  - SHA-256: `aefca7d6ff34a0fe4f101ad3d1703c1cf56fbbadc9772d2760eedd4161740e6b` (1,550,636 bytes).
-  - Contents: 7 meshes / 7 materials, 6 clips, one 65-bone skeleton, 6,913 GLB triangles; the scene probe
-    measures 7,230 visible triangles / 9 draws on Manco including the runtime attire (the common unit is
-    9,628 tris / 14 draws). It is preloaded for
+  - SHA-256: `1ce0fbfa5b3bebe88e7dc7746041146b3c28041cf130cbd4697684edcdf4eef7` (1,535,904 bytes).
+  - Contents: 7 meshes / 7 materials, 6 clips, one 65-bone skeleton, 6,875 GLB triangles; `yarn hero:budget`
+    measures 7,192 visible triangles / 9 meshes on Manco including the runtime attire (the common unit is
+    9,874 tris / 16 meshes). The sculpt pass moves vertices only, so the skinning and clip names are
+    unchanged and a later hand-sculpted replacement can still swap the same asset and clips. It is preloaded for
     matches whose civs include `INCA_KILLKE` (Tambotoco and a Killke skirmish).
 
 - **`quaternius_horse.glb` (Viceroyalty/Republic cavalry mount, asset id `mounted_rig`)**: _Horse_ by
