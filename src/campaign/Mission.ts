@@ -338,18 +338,54 @@ export class Mission {
     const radius = o.radius ?? 8;
     let crew = 0;
     for (const u of this.game.units.values()) {
-      if (
-        u.owner === 0 &&
-        !u.dead &&
-        (!o.unitKind ||
-          u.kind === o.unitKind ||
-          (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(o.unitKind))) &&
-        distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius
-      ) {
-        crew++;
-      }
+      if (this.holdsFor(u, o) && distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius) crew++;
     }
     return crew;
+  }
+
+  /** Whether a unit counts toward a hold: the player's, alive, and of its unit kind when it names one. */
+  private holdsFor(u: Unit, o: ObjectiveDef): boolean {
+    return (
+      u.owner === 0 &&
+      !u.dead &&
+      (!o.unitKind ||
+        u.kind === o.unitKind ||
+        (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(o.unitKind)))
+    );
+  }
+
+  /**
+   * A required hold the player can no longer man: fewer qualifying units alive than it needs, nothing that
+   * can train more, and no reinforcement still to come. The mission would otherwise wait forever on a goal
+   * that cannot be met (an army lost down to its commander), so it ends in defeat and says why.
+   */
+  private checkHoldOutOfReach(): void {
+    for (const o of this.def.objectives) {
+      if (o.kind !== 'hold' || o.optional || this.objState.get(o.id) !== 'activo') continue;
+      const need = o.minUnits ?? 1;
+      let alive = 0;
+      for (const u of this.game.units.values()) if (this.holdsFor(u, o)) alive++;
+      if (alive >= need || this.canStillTrain() || this.reinforcementPending(o.id)) continue;
+      this.fail(o.id);
+      this.defeat(t('hud.defeat.holdShort', { objective: o.title.replace(/^Acto [IVX]+ · /, '') }));
+      return;
+    }
+  }
+
+  /**
+   * True while a trigger that sends the player troops has not fired and could still fire: its condition is
+   * not an objective, or names an objective that is still open and is not the stalled hold itself.
+   */
+  private reinforcementPending(stalled: string): boolean {
+    return this.def.triggers.some((tr) => {
+      if (this.fired.has(tr.id)) return false;
+      if (!tr.effects.some((e) => (e.type === 'wave' || e.type === 'reinforce') && e.owner === 0)) return false;
+      if (tr.condition.type !== 'objective') return true;
+      const target = tr.condition.objectiveId;
+      if (target === stalled) return false;
+      const st = this.objState.get(target) ?? 'pendiente';
+      return st !== 'completed' && st !== 'failed';
+    });
   }
 
   /** Charge a work turn's upkeep; false when the store cannot pay and the turn must wait. */
@@ -422,6 +458,7 @@ export class Mission {
     }
     this.checkAllComplete();
     this.checkBaseLost();
+    this.checkHoldOutOfReach();
   }
 
   /** A `protect` goal guards its entity from the moment that entity exists, not from its act card. */
@@ -1084,7 +1121,12 @@ export class Mission {
       case 'canal_closed':
         return { current: this.canalDone(o) ? 1 : 0, target: 1, format: 'count' };
       case 'reach':
-        return { current: this.reached(o) ? 1 : 0, target: 1, format: 'count' };
+        return {
+          current: this.reached(o) ? 1 : 0,
+          target: 1,
+          format: 'count',
+          ...(o.clearEnemies ? { enemies: this.enemiesInside(o) } : {}),
+        };
       case 'reach_era':
         return { current: p.era, target: o.era ?? 0, format: 'count' };
       case 'research':

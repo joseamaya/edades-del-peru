@@ -93,7 +93,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'pilgrimage',
-        text: 'Recibir peregrinos es un objetivo de permanencia: mantén un obrero dentro del círculo de la Plaza Circular. Si sale, el contador se detiene.',
+        text: 'Recibir peregrinos es un objetivo de permanencia: mantén un obrero dentro del círculo de la Plaza Circular. Si sale, el contador vuelve a empezar.',
         gateObjective: 'a2_peregrinaje',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_peregrinaje' },
       },
@@ -436,7 +436,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'pueblo',
-        text: 'Sostener una posición es estar dentro del círculo dorado con suficientes unidades. El contador del objetivo solo avanza mientras la mantienes.',
+        text: 'Sostener una posición es estar dentro del círculo dorado con suficientes unidades. El contador solo avanza mientras la mantienes; si la pierdes, vuelve a cero.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_pueblo' },
       },
       {

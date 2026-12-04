@@ -360,6 +360,72 @@ describe('mission optional (bonus) objectives', () => {
     expect(m.getObjectiveState('bonus'), 'a failed protect goal stays failed').toBe('failed');
   });
 
+  describe('a required hold the army can no longer man', () => {
+    const holdDef = (triggers: MissionDef['triggers'] = []): MissionDef => ({
+      ...def,
+      start: { ...def.start, base: false },
+      objectives: [
+        {
+          id: 'line',
+          kind: 'hold',
+          pos: { dx: 0, dz: 0 },
+          radius: 8,
+          time: 30,
+          minUnits: 3,
+          title: 'Acto II · Sostén la línea',
+        },
+        { id: 'side', kind: 'reach', pos: { dx: 40, dz: 0 }, radius: 4, optional: true, title: 'side' },
+      ],
+      triggers,
+    });
+    const hero = () => ({ id: 1, tag: 'heroe', owner: 0, dead: false, kind: UnitKind.SOLDIER, pos: { x: 20, z: 20 } });
+
+    it('ends in defeat and names the goal when nothing can train or reinforce', () => {
+      const game = stubGame(hero());
+      game.buildings = new Map();
+      game.hasBuildings = () => false;
+      const said: string[] = [];
+      game.hud.showDialogue = (_who: string, text: string) => said.push(text);
+      const m = new Mission(game as any, holdDef(), () => {});
+      m.start();
+      m.update(0.1, 0);
+      expect(m.ended).toBe(true);
+      expect(m.won).toBe(false);
+      expect(m.getObjectiveState('line')).toBe('failed');
+      expect(said.at(-1)).toBe('Derrota: no quedan tropas suficientes para «Sostén la línea»');
+    });
+
+    it('waits while a reinforcement can still arrive from another open goal', () => {
+      const game = stubGame(hero());
+      game.buildings = new Map();
+      game.hasBuildings = () => false;
+      const m = new Mission(
+        game as any,
+        holdDef([
+          {
+            id: 't_side',
+            condition: { type: 'objective', objectiveId: 'side', state: 'completed' },
+            effects: [
+              { type: 'reinforce', owner: 0, pos: { dx: 0, dz: 0 }, units: [{ kind: UnitKind.SOLDIER, count: 3 }] },
+            ],
+          } as any,
+        ]),
+        () => {},
+      );
+      m.start();
+      m.update(0.1, 0);
+      expect(m.ended).toBe(false);
+    });
+
+    it('waits while a building can still train troops', () => {
+      const game = stubGame(hero());
+      const m = new Mission(game as any, holdDef(), () => {});
+      m.start();
+      m.update(0.1, 0);
+      expect(m.ended).toBe(false);
+    });
+  });
+
   it('a party with no base is lost only when it has neither buildings nor units', () => {
     const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
     const game = stubGame(unit);
