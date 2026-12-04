@@ -1363,8 +1363,9 @@ export class WorldViewDecor {
       ];
     }
     if (this.game.siteDef?.style === 'ayllu') {
-      // A few camelids at the inhabited places: the ayllu world reads as lived-in, not as a set.
-      fauna = [...fauna, ...AYLLU_HERD];
+      // A few camelids at the inhabited places: the ayllu world reads as lived-in, not as a set. The herd
+      // goes first: `Wildlife.spawn` truncates from the front, so a busier scatter must not drop the alpacas.
+      fauna = [...AYLLU_HERD, ...fauna];
       placements = [...placements, ...this.planAylluStones()];
     }
     this.game.props.place(placements, heightAt);

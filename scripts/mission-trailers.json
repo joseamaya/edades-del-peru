@@ -381,7 +381,15 @@
         {
           "name": "momento",
           "preset": "tambotoco",
-          "seconds": 5.5
+          "seconds": 5.5,
+          "eye": [
+            [59, 3.0, 86],
+            [56, 3.0, 82]
+          ],
+          "look": [
+            [46, 3.0, 68],
+            [50, 3.0, 74]
+          ]
         },
         {
           "name": "rebano",

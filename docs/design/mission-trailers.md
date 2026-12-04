@@ -81,9 +81,9 @@ is `rebano`, not `rebaño`).
 A shot is either a staged block reused by `preset` (see `trailer_stages.mjs`) with per-mission overrides, or
 a block authored in the plan. Every field of the 60 s staging is available: `time`, `rows`, `hero`,
 `follow`, `build`, `phases`, `fires`, `missionFires`, `eye`/`look`, `rts`, `hud`, `clearLens`, `warmup`.
-`fauna: true` keeps the ambient fauna visible for a shot. The capture hides rings, markers and animals by
-default so a wandering herd cannot walk into a battle beat; only the shots that are about the animals opt back
-in.
+`fauna: true` keeps the ambient fauna visible for a shot. The capture hides rings, markers and animals on
+every non-HUD shot so a wandering animal cannot cross a staged beat; the HUD gameplay shot shows the live
+game, fauna included, and the shots that are about the animals opt back in.
 
 ### Anchors
 
@@ -107,7 +107,8 @@ Fixed `eye`/`look` pairs remain available for hand-tuned shots (the Caral valley
    Tambotoco inserts a herd beat (`rebano`, `fauna: true`) between the staged moment and the gameplay shot:
    the ayllu's llamas and alpacas with the hamlet behind. Its `eye`/`look` pairs frame `AYLLU_HERD`; the plan
    test fails if the look point drifts more than 4 m from the herd, so moving the animals cannot leave the
-   shot filming empty grass.
+   shot filming empty grass. The mission also overrides the preset's wide camera on `momento` to push in on
+   Manco, so the hero's sculpted body reads at trailer scale.
 4. **Cierre** — a pull-out over the site with the end card on top.
 
 `grade: "night"` gives a shot the day-for-night grade in the cut (Cusco 1536, Vilcabamba).
