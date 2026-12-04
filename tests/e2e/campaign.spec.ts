@@ -1528,6 +1528,15 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     null,
     { timeout: 60_000 },
   );
+  // The game hands out the city before its kit finishes loading and baking, so snapshotting right after
+  // `colonialCity != null` raced the load: the mesh count was 0 or 4 depending on the machine.
+  await page.waitForFunction(
+    () =>
+      (window as unknown as { game?: { colonialCity?: { group?: { parent?: unknown } } } }).game?.colonialCity?.group
+        ?.parent != null,
+    null,
+    { timeout: 60_000 },
+  );
   await page.waitForFunction(
     () => !(window as unknown as { game: { isCinematicActive(): boolean } }).game.isCinematicActive(),
     null,
@@ -1552,9 +1561,10 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
       return { present: mesh !== undefined, visible: mesh?.visible ?? false };
     };
     const direct = (): number => g.colonialSite.group.children.length;
-    const city = (): { phase: string | null; meshes: number } => ({
+    const city = (): { phase: string | null; meshes: number; pieces: string[] } => ({
       phase: g.colonialCity?.currentPhase ?? null,
       meshes: g.colonialCity?.group.children[0]?.children.length ?? 0,
+      pieces: g.colonialCity?.standingAssets() ?? [],
     });
     const before = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
     let lifeCalls = 0;
@@ -1573,9 +1583,11 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     { name: 'colonial:traza', visible: true },
     { name: 'colonial:ciudad', visible: false },
   ]);
-  // The founding draws the packed-earth traza only: the kit's plaza and buildings arrive with the city.
+  // The founding draws the packed-earth traza with its two founding blocks (twelve casonas) already
+  // standing; the Plaza Mayor, its fountain and the cathedral arrive with the city.
   expect(out.before.model.phase).toBe('traza');
-  expect(out.before.model.meshes).toBe(0);
+  expect(out.before.model.pieces).toEqual(['casona_row', 'casona_row', 'casona_row', 'casona_row']);
+  expect(out.before.model.meshes).toBeGreaterThan(0);
   expect(out.after.groups).toEqual([
     { name: 'colonial:traza', visible: false },
     { name: 'colonial:ciudad', visible: true },
@@ -1586,7 +1598,10 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
   expect(out.before.direct).toBe(3);
   expect(out.after.direct).toBe(3);
   expect(out.after.model.phase).toBe('ciudad');
-  expect(out.after.model.meshes).toBeGreaterThan(0);
+  // `m_lima` omits the kit's cabildo: the mission's own market is the cabildo the player raises.
+  expect(out.after.model.pieces).toEqual(expect.arrayContaining(['plaza', 'pileta', 'catedral']));
+  expect(out.after.model.pieces.length).toBeGreaterThan(out.before.model.pieces.length);
+  expect(out.after.model.meshes).toBeGreaterThan(out.before.model.meshes);
   expect(out.lifeCalls).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

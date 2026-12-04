@@ -385,6 +385,11 @@ export class ArchitectureCity {
     return true;
   }
 
+  /** Assets of the kit pieces standing in the current phase (the same filter `bake` draws with). */
+  standingAssets(): string[] {
+    return this.placements.filter((p) => standsIn(p.since, p.until, this.phase, this.plan)).map((p) => p.asset);
+  }
+
   /** Dwellings standing in the current phase (cooking smoke rises behind them). */
   standingHouses(): { x: number; z: number }[] {
     return this.placements
