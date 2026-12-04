@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { CAMPAIGNS } from '../src/campaign/defs/campaigns';
 import PLAN from '../scripts/mission-trailers.json';
+import { AYLLU_HERD } from '../src/model/defs/aylluHerd';
 // The staging table is plain JS shared with the capture scripts; the plan only stores preset names.
 import { SHOTS } from '../scripts/trailer_stages.mjs';
 
@@ -17,7 +18,9 @@ type Shot = {
   preset?: string;
   seconds: number;
   hud?: boolean;
+  fauna?: boolean;
   anchor?: string;
+  look?: unknown;
   eye?: unknown;
   rts?: { anchor?: string };
   camera?: { from?: { azimuth?: number }; to?: { azimuth?: number } };
@@ -109,6 +112,18 @@ describe('per-mission trailer plan', () => {
         }
       }
     }
+  });
+
+  it('keeps the fauna flag on the shots that frame the herd', () => {
+    const faunaShots = missions.flatMap(([id, plan]) =>
+      (plan.shots as Shot[]).filter((shot) => shot.fauna).map((shot) => `${id}/${shot.name}`),
+    );
+    expect(faunaShots).toEqual(['m_tambotoco/rebano']);
+    // The shot frames AYLLU_HERD by hand: if the herd moves, the test says so instead of filming grass.
+    const shot = (PLAN.missions.m_tambotoco.shots as Shot[]).find((candidate) => candidate.name === 'rebano')!;
+    const look = (shot.look as number[][])[0];
+    const nearest = Math.min(...AYLLU_HERD.map((animal) => Math.hypot(animal.x - look[0], animal.z - look[2])));
+    expect(nearest).toBeLessThan(4);
   });
 
   it('leaves room for the end card', () => {

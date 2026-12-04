@@ -119,13 +119,13 @@ export async function stageShot(page, shot, { vertical }) {
           }
         }
       };
+      // Decided once per shot, like `fires`: the fauna stays visible only where the shot is about it.
+      const hideFauna = !shot.hud && !shot.fauna;
       window.__hide = () => {
         if (shot.hud) {
           g.scene.getObjectByName('mission-rings')?.traverse((o) => (o.visible = false));
           return;
         }
-        // A shot may keep the ambient fauna on purpose: the herd shot is about the alpacas.
-        const hideFauna = !shot.fauna;
         g.scene.traverse((o) => {
           const name = o.name ?? '';
           if (/ring|selection|marker/i.test(name)) o.visible = false;

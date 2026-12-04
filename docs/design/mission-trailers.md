@@ -2,7 +2,7 @@
 
 **Status:** Living.
 
-One ~20 s cinematic trailer per campaign mission, captured offline from the real game and cut with the
+One 15-30 s cinematic trailer per campaign mission, captured offline from the real game and cut with the
 visual language of the 60 s saga trailer (`scripts/trailer60.json`): a title card over the opening shot, one
 gameplay beat with the HUD, and the standard end card over the closing shot.
 
@@ -77,9 +77,9 @@ are tracked on purpose: the 60 s trailer and the per-mission trailers must not d
 A shot is either a staged block reused by `preset` (see `trailer_stages.mjs`) with per-mission overrides, or
 a block authored in the plan. Every field of the 60 s staging is available: `time`, `rows`, `hero`,
 `follow`, `build`, `phases`, `fires`, `missionFires`, `eye`/`look`, `rts`, `hud`, `clearLens`, `warmup`.
-`fauna: true` keeps the ambient fauna visible: the capture hides rings, markers and animals by default so a
-wandering herd cannot walk into a battle beat, and only the shots that are about the animals opt back in
-(Tambotoco's `rebaño`).
+`fauna: true` keeps the ambient fauna visible for a shot. The capture hides rings, markers and animals by
+default so a wandering herd cannot walk into a battle beat; only the shots that are about the animals opt back
+in.
 
 ### Anchors
 
@@ -100,9 +100,10 @@ Fixed `eye`/`look` pairs remain available for hand-tuned shots (the Caral valley
 1. **Apertura** — the mission's site at its era's light, a slow orbit in.
 2. **Momento** (optional) — the mission's signature beat, reused from `trailer_stages.mjs` when it exists.
 3. **Juego** — the RTS camera with the HUD visible: the mission's own build or battle, driven with real orders.
-   Tambotoco keeps its herd beat (`rebaño`, `fauna: true`) between the staged moment and the gameplay shot:
-   the ayllu's llamas and alpacas with the hamlet behind, which reads as the valley's daily life rather than
-   another crowd.
+   Tambotoco inserts a herd beat (`rebano`, `fauna: true`) between the staged moment and the gameplay shot:
+   the ayllu's llamas and alpacas with the hamlet behind. Its `eye`/`look` pairs frame `AYLLU_HERD`; the plan
+   test fails if the look point drifts more than 4 m from the herd, so moving the animals cannot leave the
+   shot filming empty grass.
 4. **Cierre** — a pull-out over the site with the end card on top.
 
 `grade: "night"` gives a shot the day-for-night grade in the cut (Cusco 1536, Vilcabamba).
