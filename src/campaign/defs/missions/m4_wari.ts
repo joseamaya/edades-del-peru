@@ -193,7 +193,7 @@ export const m4Wari: MissionDef = {
       radius: wariLength(16),
       hidden: true,
       requires: 'obj_andenes',
-      title: 'Conecta dos centros provinciales en la frontera',
+      title: 'Levanta dos centros provinciales en los nodos de la frontera',
     },
     {
       id: 'obj_frontera',

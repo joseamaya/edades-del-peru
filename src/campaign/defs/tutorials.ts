@@ -230,7 +230,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'hero',
         text: 'Un héroe es más que un guerrero: selecciona a Túpac Yupanqui y mira su ficha. Si cae, la campaña se pierde; mantenlo detrás de la primera línea.',
-        check: { type: 'selectUnit', unitKind: UnitKind.RIFLEMAN },
+        check: { type: 'selectUnit', unitKind: UnitKind.INCA_WARRIOR },
       },
       {
         id: 'canal',

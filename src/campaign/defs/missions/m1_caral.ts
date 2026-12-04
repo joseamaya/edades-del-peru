@@ -343,7 +343,7 @@ export const m1Caral: MissionDef = {
       requires: 'a3_shicras',
       afterPhase: 'fill',
       hidden: true,
-      title: 'Acto III · Rellena la plataforma con shicras (el depósito comunal alimenta a la cuadrilla)',
+      title: 'Acto III · Rellena la plataforma con shicras',
     },
     {
       id: 'a3_muros',
@@ -367,7 +367,7 @@ export const m1Caral: MissionDef = {
       requires: 'a3_muros',
       afterPhase: 'finished',
       hidden: true,
-      title: 'Acto III · Levanta los muros de contención (el depósito comunal alimenta a la cuadrilla)',
+      title: 'Acto III · Levanta los muros de contención',
     },
     {
       id: 'a3_fuego',

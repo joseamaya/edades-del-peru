@@ -314,6 +314,55 @@ describe('tutorial build baselines', () => {
   });
 });
 
+describe('tutorial steps left behind', () => {
+  const def: TutorialDef = {
+    steps: [
+      { id: 'scout', text: 'lleva el explorador', check: { type: 'reachFishing', radius: 16 } },
+      {
+        id: 'side',
+        text: 'avituallamiento',
+        gateObjective: 'side',
+        check: { type: 'objectiveCompleted', objectiveId: 'side' },
+      },
+      {
+        id: 'valley',
+        text: 'remonta el río',
+        gateObjective: 'valley',
+        check: { type: 'objectiveCompleted', objectiveId: 'valley' },
+      },
+    ],
+  };
+  const withStates = (states: Record<string, string>) => {
+    const game = gameForSteps();
+    game.mission.getObjectiveState = ((id: string) => states[id] ?? 'pendiente') as () => string;
+    return game;
+  };
+
+  it('jumps to the step whose goal turned active while the current tip waited', () => {
+    const states: Record<string, string> = { side: 'activo' };
+    const game = withStates(states);
+    const tutorial = new Tutorial(game as any, def);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    tutorial.update(0.1);
+    expect(game.hud.last).toBe('lleva el explorador');
+    // The player fished without the scout: the valley goal is now active, the scout tip is behind.
+    states.valley = 'activo';
+    tutorial.update(0.1);
+    expect(tutorial.toSave().stepId).toBe('valley');
+    expect(game.hud.last).toBe('remonta el río');
+  });
+
+  it('keeps the tip while a goal that was already active runs alongside it', () => {
+    const game = withStates({ side: 'activo' });
+    const tutorial = new Tutorial(game as any, def);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    for (let i = 0; i < 5; i++) tutorial.update(0.5);
+    expect(tutorial.toSave().stepId).toBe('scout');
+  });
+});
+
 describe('tutorial policy', () => {
   // The missions that open a campaign teach the basics, since any campaign can be played first.
   const openers = new Set(['m1_caral', 'm_tambotoco', 'm_lima', 'm_junta_cusco', 'm_tarapaca']);
@@ -334,6 +383,19 @@ describe('tutorial policy', () => {
         /^(Selecciona a|Arrastra un recuadro)/.test(step.text),
       );
       if (!openers.has(mission.id)) expect(basics, `${mission.id} repeats the basics`).toEqual([]);
+    }
+  });
+
+  it('asks the player to select a unit kind the mission gives at the start', () => {
+    // Chimú once asked for a rifleman while Túpac Yupanqui is an Inca warrior: the step never completed and
+    // hid the rest of the advice.
+    for (const mission of RELEASED_MISSIONS) {
+      const kinds = new Set<string>((mission.start.units ?? []).map((u) => u.kind));
+      kinds.add(UnitKind.WORKER);
+      for (const step of tutorialForMission(mission.id)!.steps) {
+        if (step.check.type === 'selectUnit' || (step.check.type === 'unitNearEntity' && step.check.unitKind))
+          expect(kinds.has(step.check.unitKind!), `${mission.id}/${step.id} ${step.check.unitKind}`).toBe(true);
+      }
     }
   });
 
