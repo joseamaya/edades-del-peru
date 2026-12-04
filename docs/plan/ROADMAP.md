@@ -19,7 +19,7 @@ This is the engineering roadmap, not the content proposal. The live per-mission 
 - **Art pending:** the released missions' art reviews closed on 2026-11-23 (every row `Met` except Caral's
   late stone houses, awaiting the owner's approval). The Ayar outfit and medallion pass shipped (six kits,
   Manco's bespoke asset, Mama Raua's documented gap); the highland fieldstone prop, the alpaca and the hero
-  sculpt pass shipped on 2026-12-03/04, so the pilot's art list is complete.
+  sculpt pass shipped on 2026-12-03, so the pilot's remaining items are done.
 - **Art direction:** Tambotoco is the new reference scene; E0–E6 of the pilot are implemented (docs,
   terrain shadows, palette, plaza, Killke kit architecture, cave/huaca GLBs, highland vegetation,
   soft banks/ford and paths, Killke/ayllu variants, the Manco GLB, hero/detail/wide beats and the 3 × 3

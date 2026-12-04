@@ -140,7 +140,7 @@ rig grazes with `eat`; a flying rig's `idle` is its glide loop (the condor's `So
 - `m1`–`m4` have no named cast by design; their narrators are anonymous.
 - The eight Ayar heroes share the ayllu rig; unique outfits and headdresses are pending. Tambotoco's Ayar
   Manco has an opt-in male-only GLB with a longer tunic, a baked proportion pass (head/hands +12% and a
-  shoulder/waist taper) and the shared clips, plus the 2026-12-04 sculpt pass (square shoulders, deeper chest, thicker forearms and
+  shoulder/waist taper) and the shared clips, plus the 2026-12-03 sculpt pass (square shoulders, deeper chest, thicker forearms and
   calves, wider jaw); the common units use the Killke/ayllu variants
   ([`tambotoco-art-pilot.md`](./tambotoco-art-pilot.md) E4/E7). Unique portraits for the other siblings
   remain future work.

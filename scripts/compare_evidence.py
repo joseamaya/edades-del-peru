@@ -40,7 +40,11 @@ def main() -> None:
 
     def load(path: str) -> Image.Image:
         image = Image.open(path).convert("RGB")
-        return image.crop(box) if box else image
+        if box:
+            if box[2] > image.width or box[3] > image.height:
+                raise SystemExit(f"--crop {args.crop} does not fit {path} ({image.width}x{image.height})")
+            return image.crop(box)
+        return image
 
     before = [load(path) for path in args.before]
     after = [load(path) for path in args.after]

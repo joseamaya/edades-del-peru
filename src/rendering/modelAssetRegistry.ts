@@ -125,7 +125,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
   },
   /**
    * Tambotoco hero: male-only derivation of the Caral worker with the Killke outfit and the
-   * combat/death clips, plus the 2026-12-04 sculpt pass (vertex-only, so the skinning is the shared rig's).
+   * combat/death clips, plus the 2026-12-03 sculpt pass (vertex-only, so the skinning is the shared rig's).
    * Built by `yarn models:hero` (base → proportion bake → `sculpt_tambotoco_hero.py` → meshopt).
    */
   tambotoco_hero: {

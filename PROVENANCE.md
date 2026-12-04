@@ -1574,7 +1574,7 @@ slot is absent (offline / without assets).
   the same CC0 Quaternius body/hair and the project-authored cotton garment; the female body, the non-hero
   clips and the unused garments are removed before export. E7 bakes the proportion pass: the head and hands
   are +12% around their bone pivots and the shoulders/waist get a gentle taper, so the runtime bone scaling
-  is gone. The 2026-12-04 sculpt pass (`scripts/blender/sculpt_tambotoco_hero.py`) then shapes the body
+  is gone. The 2026-12-03 sculpt pass (`scripts/blender/sculpt_tambotoco_hero.py`) then shapes the body
   itself: square shoulders and traps, a deeper chest and back, thicker forearms and calves, longer feet, and
   a wider jaw and occiput. It only displaces existing vertices, so the skeleton, the weights and the six
   clips stay untouched; the forms are a presentation abstraction, not a portrait.
@@ -1583,13 +1583,23 @@ slot is absent (offline / without assets).
     then `blender --background --python scripts/blender/sculpt_tambotoco_hero.py -- --in=review/tambotoco_hero_baked.glb --out=src/assets/models/tambotoco_hero.glb`,
     then `node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero`.
     Blender is a local authoring dependency; the committed GLB is the shipped asset.
-  - SHA-256: `1ce0fbfa5b3bebe88e7dc7746041146b3c28041cf130cbd4697684edcdf4eef7` (1,535,904 bytes).
+  - SHA-256: `b148958667ecb424c096e5acec25436ccb5ce3945516dc2efab0df15b9cebbf8` (1,535,848 bytes).
   - Contents: 7 meshes / 7 materials, 6 clips, one 65-bone skeleton, 6,875 GLB triangles; `yarn hero:budget`
     measures 7,192 visible triangles / 9 meshes on Manco including the runtime attire (the common unit is
-    9,874 tris / 16 meshes). The sculpt pass moves vertices only, so the skinning and clip names are
+    measured separately in the pilot's E4 table). The sculpt pass moves vertices only, so the skinning and clip names are
     unchanged and a later hand-sculpted replacement can still swap the same asset and clips. It is preloaded for
     matches whose civs include `INCA_KILLKE` (Tambotoco and a Killke skirmish).
 
+- **Tambotoco hero sculpt capture (in-engine evidence)**: `docs/media/tambotoco-hero-sculpt.webp`.
+  - **Location**: `docs/media/tambotoco-hero-sculpt.webp` (864×405 WebP q90, 75 KB).
+  - **Source**: `yarn art:pilot --tag=hero-close --quality=final --sizes=1600x900 --views=hero` on `52749102`
+    and `… --tag=sculpt2` on this branch, then
+    `python3 scripts/compare_evidence.py --before=… --after=… --crop=495,285,430,405 --label-before="ANTES · base" --label-after="DESPUÉS · tallado" --out=docs/media/tambotoco-hero-sculpt.webp`.
+    The `hero` view stops the loop and stages Manco with `idle` at a fixed time, so both halves share the pose
+    and the camera.
+  - **Content**: the same hero, same seeded match and same framing; the left body is the 2026-11-17 proportion
+    bake, the right one adds the 2026-12-03 sculpt pass (shoulders, chest, limbs, jaw).
+  - **Review**: in-engine evidence for an asset change; the forms are a presentation abstraction, not a portrait.
 - **`quaternius_horse.glb` (Viceroyalty/Republic cavalry mount, asset id `mounted_rig`)**: _Horse_ by
   Quaternius, from the **Ultimate Animated Animal Pack** (CC0 1.0), the same pack as the alpaca.
   - Model page: <https://poly.pizza/m/qvTrSG9pZF> (Quaternius, Public Domain/CC0 1.0, dated 2021-09-07, tagged

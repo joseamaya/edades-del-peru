@@ -10,8 +10,8 @@ The forms are a Cusco-valley hero abstraction (`docs/historia/atuendos.md`), not
 Run after the proportion bake, then meshopt:
 
   blender --background --python scripts/blender/sculpt_tambotoco_hero.py -- \
-      --in=review/tambotoco_hero_baked.glb --out=review/tambotoco_hero_sculpted.glb
-  node scripts/simplify_caral_worker.mjs --file=review/tambotoco_hero_sculpted.glb --hero
+      --in=review/tambotoco_hero_baked.glb --out=src/assets/models/tambotoco_hero.glb
+  node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero
 
 `yarn models:hero` runs the whole chain.
 """
@@ -95,6 +95,11 @@ def mirror(point, side):
 def sculpt_body(obj, bones):
     verts = obj.data.vertices
     neck = (bones['neck_01'].head_local, bones['neck_01'].tail_local)
+    # The strokes hang off the skeleton, not off fixed heights: the proportion bake may move the spine or
+    # the head without silently displacing the chest, the jaw or the occiput.
+    spine3 = bones['spine_03'].head_local.z
+    neck_z = bones['neck_01'].head_local.z
+    head_z = bones['Head'].head_local.z
     for side in (-1, 1):
         shoulder = mirror(bones['upperarm_l'].head_local, side)
         upper = (mirror(bones['upperarm_l'].head_local, side), mirror(bones['upperarm_l'].tail_local, side))
@@ -104,7 +109,7 @@ def sculpt_body(obj, bones):
         foot = mirror(bones['foot_l'].head_local, side)
         # Shoulders and traps: the base body slopes; the hero stands square.
         push(verts, (shoulder.x, shoulder.y, shoulder.z + 0.01), 0.17, (side * 0.012, 0.0, 0.016))
-        push(verts, (side * 0.06, 0.01, 1.47), 0.11, (side * 0.006, 0.0, 0.012))
+        push(verts, (side * 0.06, 0.01, neck_z - 0.015), 0.11, (side * 0.006, 0.0, 0.012))
         # Upper arms and forearms: a smith's build, not a mannequin's.
         outward(verts, upper, 0.115, 0.011)
         outward(verts, lower, 0.1, 0.009)
@@ -114,16 +119,16 @@ def sculpt_body(obj, bones):
         # The base feet are stubs; a slightly longer, wider foot reads at 54.
         push(verts, (foot.x, foot.y - 0.05, 0.03), 0.12, (side * 0.004, -0.012, 0.0))
         # A cheekbone hint either side of the nose bridge.
-        push(verts, (side * 0.045, -0.055, 1.665), 0.045, (side * 0.004, -0.003, 0.0))
+        push(verts, (side * 0.045, -0.055, head_z + 0.115), 0.045, (side * 0.004, -0.003, 0.0))
         # Neck: thicker, so the head does not look pinned on.
         outward(verts, neck, 0.085, 0.008)
     # Chest and back: a deeper ribcage than the base's tube.
-    push(verts, (0.0, -0.03, 1.36), 0.2, (0.0, -0.012, 0.0))
-    push(verts, (0.0, 0.06, 1.32), 0.18, (0.0, 0.01, 0.0))
+    push(verts, (0.0, -0.03, spine3 + 0.07), 0.2, (0.0, -0.012, 0.0))
+    push(verts, (0.0, 0.06, spine3 + 0.03), 0.18, (0.0, 0.01, 0.0))
     # Head: wider jaw and a fuller occiput; the eye sockets are left untouched so the eyes stay seated.
-    push(verts, (0.0, -0.015, 1.6), 0.085, (0.0, -0.006, 0.0))
-    widen(verts, (0.0, -0.02, 1.62), 0.09, Vector((1.0, 0.0, 0.0)), 0.06)
-    push(verts, (0.0, 0.07, 1.66), 0.1, (0.0, 0.008, 0.0))
+    push(verts, (0.0, -0.015, head_z + 0.05), 0.085, (0.0, -0.006, 0.0))
+    widen(verts, (0.0, -0.02, head_z + 0.07), 0.09, Vector((1.0, 0.0, 0.0)), 0.06)
+    push(verts, (0.0, 0.07, head_z + 0.11), 0.1, (0.0, 0.008, 0.0))
     return obj
 
 
@@ -142,10 +147,22 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=SRC)
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
+    bones_before = len(arm.data.bones)
+    clips_before = sorted(action.name for action in bpy.data.actions)
+    # The glTF import can bring an unskinned helper from the source scene; only the skinned meshes survive.
+    for obj in list(bpy.data.objects):
+        if obj.type == 'MESH' and obj.parent != arm:
+            bpy.data.objects.remove(obj, do_unlink=True)
     body = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Body'))
+    groups_before = [group.name for group in body.vertex_groups]
     sculpt_body(body, arm.data.bones)
     relax(body)
     body.data.update()
+    # The pass is vertex-only: if any of this moved, the asset is not the shared rig's anymore.
+    if len(arm.data.bones) != bones_before or sorted(a.name for a in bpy.data.actions) != clips_before:
+        raise SystemExit('sculpt changed the skeleton or the clips')
+    if [group.name for group in body.vertex_groups] != groups_before:
+        raise SystemExit('sculpt changed the weights')
 
     bpy.ops.object.select_all(action='DESELECT')
     for obj in bpy.data.objects:
