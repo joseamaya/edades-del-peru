@@ -40,9 +40,11 @@ The heightfield is 129² over 256 m (2 m per sample), the painted ground 128². 
 `lima_site` starts as a **traced plaza** (packed earth, cord lines, stakes and provisional shelters) and
 switches to the colonial architecture kit (cathedral with its tower, cabildo, portales, balconied houses and
 the plaza fountain, `src/model/defs/colonialCity.ts`) when the cabildo is completed. In the `traza` phase
-the kit draws nothing: the `ColonialLife` overlay draws the founding shelters, the market stalls and the
-people, and the city rises in `ciudad`. The plaza card (`lima_plaza`) represents the traza, cabildo and first
-church.
+the kit draws only the two founding blocks of casonas that stand from the opening
+(`scripts/city_skirts.ts`, baked from `src/model/defs/citySkirts.ts`): the `ColonialLife` overlay draws the
+packed-earth plaza, the founding shelters, the market stalls and the people. The Plaza Mayor with its
+fountain and the cathedral, the portales, the casona rows and the patio walls of the composition rise in
+`ciudad`. The plaza card (`lima_plaza`) represents the traza, cabildo and first church.
 
 - **Hueste indiana**: a new VICEROYALTY civilization (pizarristas and allies), with rodeleros, arcabuces
   escasos, jinetes and Andean allied warriors. It shares the realista outfit kit. The light artillery

@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext } from '@playwright/test';
+import { CITY_SKIRTS } from '../../src/model/defs/citySkirts';
 import { tutorialForMission } from '../../src/campaign/defs/tutorials';
 
 const tutorialSteps = (id: string): number => tutorialForMission(id)?.steps.length ?? 0;
@@ -1523,8 +1524,13 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
   await briefing.waitFor({ state: 'visible', timeout: 30_000 });
   await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await briefing.waitFor({ state: 'detached' });
+  // The game hands out the city before its kit finishes loading and baking, so a snapshot taken as soon
+  // as `colonialCity` exists raced the load: the mesh count was 0 or 4 depending on the machine. A mounted
+  // group means the load resolved and `bake` already ran.
   await page.waitForFunction(
-    () => (window as unknown as { game?: { colonialCity?: unknown } }).game?.colonialCity != null,
+    () =>
+      (window as unknown as { game?: { colonialCity?: { group?: { parent?: unknown } } } }).game?.colonialCity?.group
+        ?.parent != null,
     null,
     { timeout: 60_000 },
   );
@@ -1552,9 +1558,10 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
       return { present: mesh !== undefined, visible: mesh?.visible ?? false };
     };
     const direct = (): number => g.colonialSite.group.children.length;
-    const city = (): { phase: string | null; meshes: number } => ({
+    const city = (): { phase: string | null; meshes: number; assets: string[] } => ({
       phase: g.colonialCity?.currentPhase ?? null,
       meshes: g.colonialCity?.group.children[0]?.children.length ?? 0,
+      assets: g.colonialCity?.standingAssets() ?? [],
     });
     const before = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
     let lifeCalls = 0;
@@ -1573,9 +1580,16 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
     { name: 'colonial:traza', visible: true },
     { name: 'colonial:ciudad', visible: false },
   ]);
-  // The founding draws the packed-earth traza only: the kit's plaza and buildings arrive with the city.
+  // The two founding solares come from the same generated plan the game bakes, so a regeneration cannot
+  // silently drift from this test.
+  const founding = CITY_SKIRTS.lima_site.placements.filter((p) => !p.since).map((p) => p.asset);
+  // The founding draws the packed-earth traza with its two founding blocks (twelve casonas) already
+  // standing; the Plaza Mayor, its fountain and the cathedral arrive with the city.
   expect(out.before.model.phase).toBe('traza');
-  expect(out.before.model.meshes).toBe(0);
+  expect([...out.before.model.assets].sort()).toEqual([...founding].sort());
+  // The only pieces standing at `traza` are those rows, so a non-empty bake proves they were drawn, not
+  // merely planned.
+  expect(out.before.model.meshes).toBeGreaterThan(0);
   expect(out.after.groups).toEqual([
     { name: 'colonial:traza', visible: false },
     { name: 'colonial:ciudad', visible: true },
@@ -1586,7 +1600,10 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
   expect(out.before.direct).toBe(3);
   expect(out.after.direct).toBe(3);
   expect(out.after.model.phase).toBe('ciudad');
-  expect(out.after.model.meshes).toBeGreaterThan(0);
+  // `m_lima` omits the kit's cabildo: the mission's own market is the cabildo the player raises.
+  expect(out.after.model.assets).toEqual(expect.arrayContaining(['plaza', 'pileta', 'catedral']));
+  expect(out.after.model.assets.length).toBeGreaterThan(out.before.model.assets.length);
+  expect(out.after.model.meshes).toBeGreaterThan(out.before.model.meshes);
   expect(out.lifeCalls).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
