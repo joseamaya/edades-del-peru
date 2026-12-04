@@ -299,16 +299,7 @@ test('an informational tutorial step advances on its own', async ({ page }) => {
   const tutorial = page.locator('#ed-tutorial');
   await expect(tutorial).toContainText('Paso 1 /', { timeout: 60_000 });
 
-  // Step 1 names «los defensores de Arica», so that is the unit it checks; step 2 needs a rifleman next to
-  // the fort; step 3 is informational and advances on its own.
-  await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const defender =
-      [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'republica_defensor' && !u.dead) ??
-      [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'rifleman' && !u.dead);
-    g.selectUnits([defender.id]);
-  });
-  await expect(tutorial).toContainText('Paso 2 /', { timeout: 20_000 });
+  // Step 1 needs a rifleman next to the fort; step 2 is informational and advances on its own.
   await expect(tutorial).toContainText('El fuerte cubre el puerto');
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -316,14 +307,14 @@ test('an informational tutorial step advances on its own', async ({ page }) => {
     const fort = [...g.buildings.values()].find((b: any) => b.tag === 'puerto') as any;
     rifle.pos.set(fort.pos.x + 2, g.terrain.getHeight(fort.pos.x + 2, fort.pos.z), fort.pos.z + 2);
   });
-  await expect(tutorial).toContainText('Paso 3 /', { timeout: 20_000 });
+  await expect(tutorial).toContainText('Paso 2 /', { timeout: 20_000 });
   await expect(tutorial).toContainText('Los zapadores son obreros');
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     g.tutorial.update(15);
   });
-  await expect(tutorial).toContainText('Paso 4 /', { timeout: 5_000 });
+  await expect(tutorial).toContainText('Paso 3 /', { timeout: 5_000 });
   await expect(tutorial).toContainText('Lleva dos obreros');
 });
 

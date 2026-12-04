@@ -80,7 +80,7 @@ describe('La Junta del Cusco', () => {
     const tutorial = tutorialForMission('m_junta_cusco')!;
     const ids = tutorial.steps.map((step) => step.id);
     expect(ids).toContain('cabildo');
-    expect(ids).toContain('umachiri');
+    expect(ids).toContain('roles');
     const edu = getEducational('m_junta_cusco')!;
     expect(edu.epilogue).toContain('Umachiri');
     expect(edu.epilogue).toContain('Melgar');
