@@ -124,8 +124,12 @@ export async function stageShot(page, shot, { vertical }) {
           g.scene.getObjectByName('mission-rings')?.traverse((o) => (o.visible = false));
           return;
         }
+        // A shot may keep the ambient fauna on purpose: the herd shot is about the alpacas.
+        const hideFauna = !shot.fauna;
         g.scene.traverse((o) => {
-          if (/ring|selection|marker|fauna|wildlife|herd|llama|vicu|deer/i.test(o.name ?? '')) o.visible = false;
+          const name = o.name ?? '';
+          if (/ring|selection|marker/i.test(name)) o.visible = false;
+          else if (hideFauna && /fauna|wildlife|herd|llama|vicu|deer/i.test(name)) o.visible = false;
         });
         // Tracer and impact glows read as big translucent balls when one passes near the lens.
         for (const o of g.scene.children) {

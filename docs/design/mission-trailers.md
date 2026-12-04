@@ -40,7 +40,7 @@ thumbnail.
 
 | File | Role |
 | --- | --- |
-| `scripts/mission-trailers.json` | The plan: 20 missions, each with its metadata and 3-4 shots |
+| `scripts/mission-trailers.json` | The plan: 20 missions, each with its metadata and 3-5 shots |
 | `scripts/mission_trailer.mjs` | Offline capture: a browser context per shot, frames as `<shot>/00000.jpg` |
 | `scripts/mission_trailer_music.py` | A synthesised cue timed from the plan (`trailer_music_lib.py`) |
 | `scripts/mission_trailer_edit.mjs` | Cut, grade, title card, end card, mux (`trailer_edit_lib.mjs`) |
@@ -77,6 +77,9 @@ are tracked on purpose: the 60 s trailer and the per-mission trailers must not d
 A shot is either a staged block reused by `preset` (see `trailer_stages.mjs`) with per-mission overrides, or
 a block authored in the plan. Every field of the 60 s staging is available: `time`, `rows`, `hero`,
 `follow`, `build`, `phases`, `fires`, `missionFires`, `eye`/`look`, `rts`, `hud`, `clearLens`, `warmup`.
+`fauna: true` keeps the ambient fauna visible: the capture hides rings, markers and animals by default so a
+wandering herd cannot walk into a battle beat, and only the shots that are about the animals opt back in
+(Tambotoco's `rebaño`).
 
 ### Anchors
 
@@ -97,6 +100,9 @@ Fixed `eye`/`look` pairs remain available for hand-tuned shots (the Caral valley
 1. **Apertura** — the mission's site at its era's light, a slow orbit in.
 2. **Momento** (optional) — the mission's signature beat, reused from `trailer_stages.mjs` when it exists.
 3. **Juego** — the RTS camera with the HUD visible: the mission's own build or battle, driven with real orders.
+   Tambotoco keeps its herd beat (`rebaño`, `fauna: true`) between the staged moment and the gameplay shot:
+   the ayllu's llamas and alpacas with the hamlet behind, which reads as the valley's daily life rather than
+   another crowd.
 4. **Cierre** — a pull-out over the site with the end card on top.
 
 `grade: "night"` gives a shot the day-for-night grade in the cut (Cusco 1536, Vilcabamba).
