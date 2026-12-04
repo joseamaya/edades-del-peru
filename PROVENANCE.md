@@ -1577,23 +1577,23 @@ slot is absent (offline / without assets).
   head pass (`scripts/blender/refine_tambotoco_hero_head.py`) runs *after* meshopt, so the face is not
   decimated again: it grows the head 4.5 % around its pivot (with the hair, +17 % on the head in total) and lands at
   **6.95 heads** (was 7.21), sculpts the nose bridge/tip, the alae and a brow ridge, repaints the source texture's faint face
-  (eyes, brows, mouth) with UVs raycast on the mesh, and drops the separate eye and brow meshes. The paint is
+  (eyes, brows, mouth) at the source face island's own atlas landmarks, and drops the separate eye and brow meshes. The paint is
   a stylized presentation abstraction, not a portrait; modelled eyelids and a retopologised head remain open.
   Skeleton, weights and the six clips are untouched by both passes. The body sculpt's measured forms (chest
   depth +31 mm, arm thickness +21 mm, calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm)
   are still the ones recorded by the 2026-12-03 evidence.
   - Built by `yarn models:hero`: base → proportion bake → body sculpt → meshopt → head refine → meshopt.
-  - SHA-256: `22bc9de205073c7faa3a37d899be409c1aecc0bd0441cf2f49007dbe4c2495f6` (1,116,932 bytes).
+  - SHA-256: `9fd1783f7cc34e279a811454dec64ce3b8fe759a4d15ae11c382fca268a7fbc9` (1,117,004 bytes).
   - Contents: 5 skinned meshes / 5 materials, 6 clips, one 65-bone
     skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
     including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
     and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
 - **Tambotoco hero face capture (studio evidence)**: `docs/media/tambotoco-hero-face.webp`.
-  - **Location**: `docs/media/tambotoco-hero-face.webp` (1284×640 WebP q90).
+  - **Location**: `docs/media/tambotoco-hero-face.webp` (1284×640 WebP q90, 27 KB).
   - **Source**: `git show main:src/assets/models/tambotoco_hero.glb > review/hero-face-before.glb`, then
     `blender --background --python scripts/blender/render_hero_face.py -- --in=review/hero-face-before.glb
     --out=review/hero-face-before.png` (`main` asset `83ab438f…`), then the same render with this branch's
-    `src/assets/models/tambotoco_hero.glb` (`22bc9de2…`) as `review/hero-face-after.png`, then
+    `src/assets/models/tambotoco_hero.glb` (`9fd1783f…`) as `review/hero-face-after.png`, then
     `python3 scripts/compare_evidence.py --before=review/hero-face-before.png --after=review/hero-face-after.png
     --crop=0,0,640,640 --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95"
     --out=docs/media/tambotoco-hero-face.webp`. The render is a neutral workbench studio render of the asset

@@ -99,7 +99,9 @@ The pilot does not move the mission layout, objectives or economy. All coordinat
 - **Acceptance pair:** Ayar Manco + one worker at the hualla hamlet, plus the common unit variant.
 - Manco must be identifiable by **two** silhouette layers at 54 (headdress/hair + mantle/weapon), not only
   by the gold ring.
-- Proportions 6.5–7 heads; head and hands +10–15 %.
+- Proportions 6.5–7 heads; head and hands +10–15 %. **Delivered for Manco:** 6.95 heads with a +12 % bake
+  and a +4.5 % head pass (+17 % on the head); the band wins over the uniform-scale guidance, and the shared
+  bodies keep +12 %.
 - Hero budget ≤ 40 draws / 40k triangles; common ≤ 25 / 25k.
 - The shared rig for other campaigns is not modified; the Tambotoco hero is an opt-in variant.
 
@@ -334,7 +336,7 @@ Recorded 2026-11-16:
 | 2026-12-03 | `blender --background --python scripts/blender/build_alpaca.py` + `yarn art:models --only=alpaca` | `alpaca.glb` **2,798 tris / 4 materials → one skinned mesh**, 52.2 KB after meshopt; `Idle`/`Walk`/`Eating` |
 | 2026-12-03 | `yarn capture:fauna --scene=andes-alpaca` | **`docs/media/alpaca-herd.webp`**: the alpaca in `m_tambotoco`, seed 777, framed by the committed fauna capture |
 | 2026-12-03 | `node scripts/bench_scene.mjs --mission=m_tambotoco --stage=late --assert` and `--gpu --frames --quality=high --assert` | Late **589,907 / 322** structural; **615,759 / 326** frames at **38 FPS** (p50 26.6 ms) with the alpaca herd |
-| 2026-12-04 | `yarn models:hero` + `yarn hero:budget` | Hero **6.95 heads** (was 7.21); 6,380 tris / 7 meshes; GLB **1,116,932 B / 6,090 tris / 5 materials**; `dist` 29.95 MB |
+| 2026-12-04 | `yarn models:hero` + `yarn hero:budget` | Hero **6.95 heads** (was 7.21); 6,380 tris / 7 meshes; GLB **1,117,004 B / 6,090 tris / 5 materials**; `dist` 29.95 MB |
 | 2026-12-04 | `blender --background --python scripts/blender/render_hero_face.py -- --in=… --out=review/hero-face-{before,after}.png` + `scripts/compare_evidence.py --crop=0,0,640,640` | **`docs/media/tambotoco-hero-face.webp`**: Manco at 7.21 heads on `main` vs 6.95 with eyes, brows, nose and mouth (neutral studio render) |
 | 2026-12-04 | `yarn trailer:mission --mission=m_tambotoco --format=16x9 --gpu` (and 9x16) | Re-recorded 26.0 s cuts with the new hero head (the poster tile samples the herd beat, so the sheets are unchanged) |
 | 2026-11-17 | `yarn art:pilot --tag=e2b4 --quality=neutral --sizes=1600x900 --views=cave,shrine` | E2b PNGs; published as `docs/media/tambotoco-e2b-{cave,huaca}-{before,after}.webp` |

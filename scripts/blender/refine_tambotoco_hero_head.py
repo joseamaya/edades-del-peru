@@ -11,8 +11,8 @@ vertices and repaints the body atlas: no new topology, bones, clips or weights.
 - The nose bridge/tip, the alae and a brow ridge are placed from fractions of the head height, so the
   strokes stay on the face if the proportion bake moves the head.
 - The source texture's faint face is repainted in place (eyes, brows, a mouth line) over a soft skin base
-  sampled from its own border, and the separate eye and brow meshes are removed. The paint is aligned with
-  the mesh through UVs raycast on the face, so it cannot drift with the sculpt.
+  sampled from its own border, at the face island's own landmarks, and the separate eye and brow meshes are
+  removed.
 - The face is a stylized presentation abstraction, not a portrait; no historical likeness is claimed.
 
 Run after the body sculpt and its meshopt pass, then meshopt once more:
@@ -105,27 +105,13 @@ def refine_head(body):
     body.data.update()
 
 
-def barycentric(positions, point):
-    """Weights of a triangle's corners for a point on its plane; the painted pixel must use the hit, not the average."""
-    a, b, c = positions
-    v0 = b - a
-    v1 = c - a
-    v2 = point - a
-    d00 = v0.dot(v0)
-    d01 = v0.dot(v1)
-    d11 = v1.dot(v1)
-    d20 = v2.dot(v0)
-    d21 = v2.dot(v1)
-    denominator = d00 * d11 - d01 * d01
-    if abs(denominator) < 1e-12:
-        return (1.0, 0.0, 0.0)
-    v = (d11 * d20 - d01 * d21) / denominator
-    w = (d00 * d21 - d01 * d20) / denominator
-    return (1.0 - v - w, v, w)
+def paint_face(body):
+    """Repaint the source texture's faint face in place, at the face island's own eye, brow and mouth positions.
 
-
-def paint_face(body, eye_centers):
-    """Repaint the source texture's faint face: landmark UVs are raycast on the mesh, then painted in the atlas."""
+    The atlas face was drawn for this mesh's UVs, so its landmarks are the stable alignment; moving them to
+    raycast points on the lopsided head put one eye on the temple. The paint is a stylized presentation
+    abstraction, not a portrait.
+    """
     material = body.material_slots[0].material
     image = next(
         node.image for node in material.node_tree.nodes if node.type == 'TEX_IMAGE' and node.image is not None
@@ -135,34 +121,9 @@ def paint_face(body, eye_centers):
     width, height = image.size
     pixels = np.array(image.pixels[:], dtype=np.float32).reshape(height, width, 4)
     xs, ys = np.meshgrid(np.arange(width), np.arange(height))
-    uv_layer = body.data.uv_layers.active.data
 
     def image_row(y):
         return height - 1 - y
-
-    def uv_pixel(x, z):
-        """Where a front-facing point of the face lands in the atlas; keeps the paint on the sculpted head."""
-        hit, location, _normal, index = body.ray_cast(Vector((x, -1.0, z)), Vector((0.0, 1.0, 0.0)))
-        if not hit:
-            raise SystemExit(f'face paint raycast missed the head at {x:.3f}, {z:.3f}')
-        polygon = body.data.polygons[index]
-        loops = list(polygon.loop_indices)
-        if len(loops) != 3:
-            raise SystemExit(f'face paint expects triangles, got a {len(loops)}-gon')
-        positions = [body.data.vertices[body.data.loops[li].vertex_index].co for li in loops]
-        corner = barycentric(positions, location)
-        uv = sum((uv_layer[li].uv * weight for li, weight in zip(loops, corner)), Vector((0.0, 0.0)))
-        return (round(uv.x * width), round((1 - uv.y) * height))
-
-    def density(x, z):
-        """Approximate texels per metre; clamped so a UV seam cannot turn an eye into a mask."""
-        left = uv_pixel(x - 0.004, z)
-        right = uv_pixel(x + 0.004, z)
-        low = uv_pixel(x, z - 0.004)
-        high = uv_pixel(x, z + 0.004)
-        du = abs(right[0] - left[0]) / 0.008
-        dv = abs(high[1] - low[1]) / 0.008
-        return (min(1800.0, max(420.0, du)), min(1800.0, max(420.0, dv)))
 
     def ellipse(cx, cy, rx, ry, soft):
         d = np.sqrt(((xs - cx) / rx) ** 2 + ((ys - image_row(cy)) / ry) ** 2)
@@ -196,29 +157,21 @@ def paint_face(body, eye_centers):
         pixels[image_row(160) : image_row(120) + 1, 60:100, :3],
     ]
     skin = np.median(np.concatenate([sample.reshape(-1, 3) for sample in samples]), axis=0)
+    # Soft base over the source's faint features; it keeps the island's own skin tone and shading.
     paint(ellipse(205, 215, 135, 115, 90), skin, 0.85)
     paint(ellipse(205, 225, 110, 90, 60), skin, 0.6)
-    head = head_vertices(body)
-    head_min = min(v.co.z for v in head)
-    head_span = max(v.co.z for v in head) - head_min
-    # The shared eye meshes are the anatomical anchors: paint where they sat, not where a guessed ratio lands.
-    eyes = [uv_pixel(x, z) for x, z in eye_centers]
-    mouth = uv_pixel(0.0, head_min + 0.165 * head_span)
-    reference = density(eye_centers[0][0], eye_centers[0][1])
-    for (cx, cy), (x, z) in zip(eyes, eye_centers):
-        du, dv = density(x, z)
-        scale = max(0.75, min(1.6, ((reference[0] + reference[1]) / (du + dv))))
-        rx, ry = round(14 * scale), round(8 * scale)
-        paint(ellipse(cx, cy - round(4 * scale), round(15 * scale), round(4.5 * scale), 1.6), srgb(44, 28, 20), 0.35)
-        paint(ellipse(cx, cy, rx, ry, 1.2), srgb(238, 226, 210), 0.9)
-        paint(ellipse(cx, cy, round(6.8 * scale), round(6.8 * scale), 0.9), srgb(88, 56, 32), 1.0)
-        paint(ellipse(cx, cy, round(2.8 * scale), round(2.8 * scale), 0.6), srgb(18, 12, 9), 1.0)
-        paint(ellipse(cx - round(2 * scale), cy - round(2 * scale), 1.2, 1.2, 0.5), srgb(252, 246, 236), 0.9)
-        paint(ellipse(cx, cy - round(7 * scale), round(13 * scale), round(2 * scale), 0.8), srgb(36, 24, 16), 0.45)
-        # The brow sits above the eye it belongs to; the eye's UV is the stable anchor on this atlas.
-        paint(band(cx - round(28 * scale), cy - round(16 * scale), cx + round(28 * scale), cy - round(21 * scale), 3.2, 1.4), srgb(32, 22, 15), 0.7)
-    paint(band(mouth[0] - 27, mouth[1], mouth[0] + 27, mouth[1], 1.7, 0.9), srgb(58, 34, 24), 0.9)
-    paint(band(mouth[0] - 21, mouth[1] + 6, mouth[0] + 21, mouth[1] + 6, 3, 1.6), srgb(176, 120, 92), 0.18)
+    # The source face island's landmarks (atlas pixels, measured from the CC0 skin atlas).
+    for cx, cy in ((135, 178), (243, 178)):
+        paint(ellipse(cx, cy - 4, 15, 4.5, 1.6), srgb(44, 28, 20), 0.35)
+        paint(ellipse(cx, cy, 14, 8, 1.2), srgb(238, 226, 210), 0.9)
+        paint(ellipse(cx, cy, 6.8, 6.8, 0.9), srgb(88, 56, 32), 1.0)
+        paint(ellipse(cx, cy, 2.8, 2.8, 0.6), srgb(18, 12, 9), 1.0)
+        paint(ellipse(cx - 2, cy - 2, 1.2, 1.2, 0.5), srgb(252, 246, 236), 0.9)
+        paint(ellipse(cx, cy - 7, 13, 2, 0.8), srgb(36, 24, 16), 0.45)
+    paint(band(100, 150, 168, 143, 3.2, 1.4), srgb(32, 22, 15), 0.7)
+    paint(band(210, 143, 280, 150, 3.2, 1.4), srgb(32, 22, 15), 0.7)
+    paint(band(158, 258, 212, 258, 1.7, 0.9), srgb(58, 34, 24), 0.9)
+    paint(band(164, 264, 206, 264, 3, 1.6), srgb(176, 120, 92), 0.18)
     image.pixels = pixels.ravel().tolist()
     image.pack()
 
@@ -235,30 +188,15 @@ def main():
             bpy.data.objects.remove(obj, do_unlink=True)
     body = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Body'))
     groups_before = [group.name for group in body.vertex_groups]
-    eye_meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Eyes')]
     pivot = arm.data.bones['Head'].head_local.copy()
-    to_body = body.matrix_world.inverted()
-    eye_verts = []
-    if eye_meshes:
-        # The eye meshes are authored in the rest pose, the same space the texture UVs belong to.
-        eye_verts = [to_body @ (mesh.matrix_world @ vertex.co) for mesh in eye_meshes for vertex in mesh.data.vertices]
     for mesh in (o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm):
         boost_head(mesh, pivot)
-    eye_centers = []
-    if eye_verts:
-        # The CC0 eye meshes are not quite symmetric; take their shared height and distance from the midline.
-        eye_z = sum(co.z for co in eye_verts) / len(eye_verts)
-        eye_x = sum(abs(co.x) for co in eye_verts) / len(eye_verts)
-        for side in (-1, 1):
-            centre = pivot + (Vector((side * eye_x, pivot.y, eye_z)) - pivot) * HEAD_BOOST
-            eye_centers.append((centre.x, centre.z))
     # The painted face replaces the shared eye and brow meshes: one less material pair and no googly eyes.
     for obj in list(bpy.data.objects):
         if obj.type == 'MESH' and (obj.name.startswith('Eyes') or obj.name.startswith('Eyebrows')):
             bpy.data.objects.remove(obj, do_unlink=True)
     refine_head(body)
-    print('HEAD refine eyes', [(round(x, 3), round(z, 3)) for x, z in eye_centers])
-    paint_face(body, eye_centers)
+    paint_face(body)
 
     height = max(v.co.z for v in body.data.vertices) - min(v.co.z for v in body.data.vertices)
     head = head_vertices(body)
