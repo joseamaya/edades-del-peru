@@ -108,31 +108,55 @@ def sculpt_body(obj, bones):
         calf = (mirror(bones['calf_l'].head_local, side), mirror(bones['calf_l'].tail_local, side))
         foot = mirror(bones['foot_l'].head_local, side)
         # Shoulders and traps: the base body slopes; the hero stands square.
-        push(verts, (shoulder.x, shoulder.y, shoulder.z + 0.01), 0.17, (side * 0.012, 0.0, 0.016))
-        push(verts, (side * 0.06, 0.01, neck_z - 0.015), 0.11, (side * 0.006, 0.0, 0.012))
+        push(verts, (shoulder.x, shoulder.y, shoulder.z + 0.01), 0.19, (side * 0.04, 0.0, 0.042))
+        push(verts, (side * 0.06, 0.01, neck_z - 0.015), 0.13, (side * 0.02, 0.0, 0.032))
         # Upper arms and forearms: a smith's build, not a mannequin's.
-        outward(verts, upper, 0.115, 0.011)
-        outward(verts, lower, 0.1, 0.009)
+        outward(verts, upper, 0.13, 0.028)
+        outward(verts, lower, 0.115, 0.026)
         # Calves and thighs.
-        outward(verts, thigh, 0.16, 0.012)
-        outward(verts, calf, 0.125, 0.011)
+        outward(verts, thigh, 0.18, 0.028)
+        outward(verts, calf, 0.14, 0.026)
         # The base feet are stubs; a slightly longer, wider foot reads at 54.
-        push(verts, (foot.x, foot.y - 0.05, 0.03), 0.12, (side * 0.004, -0.012, 0.0))
+        push(verts, (foot.x, foot.y - 0.09, 0.035), 0.17, (side * 0.01, -0.065, 0.0))
         # A cheekbone hint either side of the nose bridge.
-        push(verts, (side * 0.045, -0.055, head_z + 0.115), 0.045, (side * 0.004, -0.003, 0.0))
+        push(verts, (side * 0.05, -0.05, head_z + 0.105), 0.055, (side * 0.008, -0.006, 0.0))
         # Neck: thicker, so the head does not look pinned on.
-        outward(verts, neck, 0.085, 0.008)
+        outward(verts, neck, 0.09, 0.016)
     # Chest and back: a deeper ribcage than the base's tube.
-    push(verts, (0.0, -0.03, spine3 + 0.07), 0.2, (0.0, -0.012, 0.0))
-    push(verts, (0.0, 0.06, spine3 + 0.03), 0.18, (0.0, 0.01, 0.0))
+    push(verts, (0.0, -0.03, spine3 + 0.07), 0.22, (0.0, -0.045, 0.0))
+    push(verts, (0.0, 0.06, spine3 + 0.03), 0.2, (0.0, 0.034, 0.0))
     # Head: wider jaw and a fuller occiput; the eye sockets are left untouched so the eyes stay seated.
-    push(verts, (0.0, -0.015, head_z + 0.05), 0.085, (0.0, -0.006, 0.0))
-    widen(verts, (0.0, -0.02, head_z + 0.07), 0.09, Vector((1.0, 0.0, 0.0)), 0.06)
-    push(verts, (0.0, 0.07, head_z + 0.11), 0.1, (0.0, 0.008, 0.0))
+    push(verts, (0.0, -0.01, head_z + 0.05), 0.09, (0.0, -0.014, 0.0))
+    widen(verts, (0.0, -0.02, head_z + 0.03), 0.16, Vector((1.0, 0.0, 0.0)), 0.4)
+    push(verts, (0.0, 0.07, head_z + 0.11), 0.11, (0.0, 0.02, 0.0))
     return obj
 
 
-def relax(obj, iterations=1, factor=0.4):
+def metrics(obj):
+    """Readable dimensions the strokes target: width at the shoulders, chest depth, jaw, feet."""
+    verts = [v.co for v in obj.data.vertices]
+
+    def span(axis, low, high, near_x=None):
+        values = [
+            getattr(co, axis)
+            for co in verts
+            if low <= co.z <= high and (near_x is None or abs(co.x) <= near_x)
+        ]
+        return (max(values) - min(values)) if values else 0.0
+
+    arm = [co for co in verts if 0.22 <= abs(co.x) <= 0.5 and 1.35 <= co.z <= 1.48]
+    calf = [co for co in verts if 0.2 <= co.z <= 0.4 and abs(co.x) <= 0.2]
+    return {
+        'shoulders': span('x', 1.40, 1.47, 0.26),
+        'chest': span('y', 1.25, 1.4, 0.12),
+        'arm': (max(co.y for co in arm) - min(co.y for co in arm)) if arm else 0.0,
+        'calf': (max(co.x for co in calf) - min(co.x for co in calf)) if calf else 0.0,
+        'jaw': span('x', 1.6, 1.68),
+        'feet': span('y', 0.0, 0.06),
+    }
+
+
+def relax(obj, iterations=1, factor=0.25):
     """Light Laplacian smoothing so the strokes blend instead of stepping."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -155,9 +179,15 @@ def main():
             bpy.data.objects.remove(obj, do_unlink=True)
     body = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Body'))
     groups_before = [group.name for group in body.vertex_groups]
+    before = metrics(body)
     sculpt_body(body, arm.data.bones)
+    middle = metrics(body)
     relax(body)
     body.data.update()
+    after = metrics(body)
+    print('SCULPT metrics baked', {k: round(v, 4) for k, v in before.items()})
+    print('SCULPT metrics strokes', {k: round(v, 4) for k, v in middle.items()})
+    print('SCULPT metrics final', {k: round(v, 4) for k, v in after.items()})
     # The pass is vertex-only: if any of this moved, the asset is not the shared rig's anymore.
     if len(arm.data.bones) != bones_before or sorted(a.name for a in bpy.data.actions) != clips_before:
         raise SystemExit('sculpt changed the skeleton or the clips')

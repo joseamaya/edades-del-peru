@@ -199,8 +199,8 @@ The pilot is approved only when all of these are true:
 | Rock outcrops | Blender prop kit | **Implemented (E3c, 2026-12-03)**: `andes_rock` draws the `rock` prop of the highland pack; the coast and the pack-less highland maps keep the primitive cluster | LOD0 140 / LOD1 80 tris, 1 draw | Five fieldstone boulders plus two slivers, one material with a COLOR_0 tone per boulder |
 | Water | `Water.ts` shader | Implemented | Existing | Cold palette, depth gradient, soft banks |
 | Paths | Terrain paint + stones | Implemented | Existing | Embedded stone, soft edges; remove the ladder look |
-| Ayar hero | CC0 rig + hero outfit GLB (E4b) + baked E7 proportion pass + sculpt pass (2026-12-03) | **Implemented** | 9 draws / 7,192 scene tris measured (6,875 in the GLB) | `tambotoco_hero.glb`; male-only, 6 clips, 1.54 MB, 7 materials; head/hands +12%, taper, then square shoulders, deeper chest, thicker limbs and a wider jaw |
-| Common unit | Shared rig + Killke attire variant (E4a) | **Implemented** | 14 draws / 9,628 tris measured | Killke/ayllu palettes and rodela; shared asset |
+| Ayar hero | CC0 rig + hero outfit GLB (E4b) + baked E7 proportion pass + sculpt pass (2026-12-03) | **Implemented** | 7,192 tris / 9 meshes (`yarn hero:budget`; 6,875 in the GLB) | `tambotoco_hero.glb`; male-only, 6 clips, 1.54 MB, 7 materials; head/hands +12%, taper, then square shoulders, deeper chest, thicker limbs and a wider jaw |
+| Common unit | Shared rig + Killke attire variant (E4a) | **Implemented** | 9,874 tris / 16 meshes (`yarn hero:budget`, 2026-12-03; the 2026-11-17 probe measured 14 draws / 9,628 tris) | Killke/ayllu palettes and rodela; shared asset |
 | Llamas | Existing CC0 GLB | Implemented | Existing | Keep; check scale and grouping |
 | Household props (hearth, basket, bench…) | Caral prop kit + E7 procedural yard detail | **Implemented (2026-12-01)**: Inticancha loom/jars and Huanacaure offerings (E7); the hamlet household detail, the field cairns and the plaza jars restored, merged into the stone/earth families (no draw call; ~1k opening and ~2.9k late triangles) | 300 / — | Reuse where source-neutral |
 | Cinematic beats | Mission data + `CinematicPlayer` | **Implemented (E5)** | — | Hero/detail/wide shots; foundation reward; no new system |
@@ -208,16 +208,16 @@ The pilot is approved only when all of these are true:
 
 ## 8. Size ledger
 
-`dist/` is 30.28 MB of the 40 MB budget (ADR 0009). New assets must be offset in the same PR; the cap is not raised.
+`dist/` is 30.35 MB of the 40 MB budget (ADR 0009). New assets must be offset in the same PR; the cap is not raised.
 
 | Item | Estimated size | Offset |
 | --- | --- | --- |
-| Tambotoco hero character GLB (E4b) | **1.38 MB actual** | Male-only subset of the worker sources; the demo mannequin is already out of the bundle |
+| Tambotoco hero character GLB (E4b + sculpt) | **1.54 MB actual** | Male-only subset of the worker sources; the demo mannequin is already out of the bundle |
 | Highland fieldstone prop (E3c) | **0.010 MB actual** (5.7 KB + 4.3 KB) | Two meshopt GLBs replace the procedural cluster at runtime; one draw call, and the 10 KB sits inside the 9.7 MB of headroom |
 | Highland vegetation kit (molle, pacay, ichu × 2 LODs) | **0.216 MB actual (E3a)** | Meshopt, project-owned procedural geometry; no new textures |
 | Architecture hero GLBs (cave, monolith) | **0.100 MB actual (E2b)** | Replaced procedural geometry; no net addition |
 | Textures / macro maps | 0.3–0.5 MB | WebP; reuse atlases; remove unused maps |
-| **Total** | **1.8–2.8 MB** | **At least 2.5 MB of offsets** (E2b used 0.10 MB and freed 1.84 MB by not shipping the demo mannequin; E3a added 0.216 MB; E4b added 1.38 MB; E5 re-shot the captures (+0.02 MB); E7 replaced the hero (+0.07 MB); E3c added 0.010 MB; `dist` is 30.28 MB) |
+| **Total** | **1.8–2.8 MB** | **At least 2.5 MB of offsets** (E2b used 0.10 MB and freed 1.84 MB by not shipping the demo mannequin; E3a added 0.216 MB; E4b added 1.38 MB; E5 re-shot the captures (+0.02 MB); E7 replaced the hero (+0.07 MB); the sculpt pass re-encoded it (+0.09 MB over E4b); E3c added 0.010 MB; the alpaca +0.05 MB; `dist` is 30.35 MB) |
 
 The registry imports the gameplay GLBs explicitly; the demo mannequin is not shipped. The hero is preloaded only for `INCA_KILLKE` matches, and `dist` keeps 9.72 MB of headroom against the 40 MB cap (ADR 0009).
 
@@ -265,8 +265,9 @@ Priorities are ordered by visual impact per engineering day. Each item includes 
 
 ### P2 · Polish after approval
 
-9. Household props, extra fauna and micro-detail; UI portraits if the field identity changes. **E7:** partial — Inticancha yard detail and Huanacaure offerings shipped; the hamlet props, field cairns and plaza jars hit the frames cap and were reverted (restored on 2026-12-01, once the late view had ~90k triangles of headroom); the llama/vicuña/condor groups are now joined by alpacas (`build_alpaca.py`, `docs/media/alpaca-herd.webp`). The fieldstone prop and the alpaca shipped on 2026-12-03 (`docs/media/tambotoco-andes-rock.webp`) and the hero sculpt pass on 2026-12-03 (`docs/media/tambotoco-hero-sculpt.webp`): the three items the pilot still
-listed have shipped, and painted likenesses stay out of scope (no documented face).
+9. Household props, extra fauna and micro-detail; UI portraits if the field identity changes. **E7:** partial — Inticancha yard detail and Huanacaure offerings shipped; the hamlet props, field cairns and plaza jars hit the frames cap and were reverted (restored on 2026-12-01, once the late view had ~90k triangles of headroom); the llama/vicuña/condor groups are now joined by alpacas (`build_alpaca.py`, `docs/media/alpaca-herd.webp`). The fieldstone prop and the alpaca shipped on 2026-12-03 (`docs/media/tambotoco-andes-rock.webp`) and the hero sculpt pass on 2026-12-03 (`docs/media/tambotoco-hero-sculpt.webp`). The body work listed here
+shipped as that vertex-only pass; a retopologised 6.5–7-head body with a face remains open, and painted
+likenesses stay out of scope because no face is documented.
 10. Standardize the palette/material/pipeline method for the next campaign. **E7:** the `models:hero` chain now records base build → Blender proportion and sculpt passes → meshopt, the terrain palette carries an optional `macro` budget, and the E6/E7 capture/publish/compare scripts are the reproducible evidence pipeline.
 
 ## 10. Stages
@@ -369,7 +370,7 @@ Recorded 2026-11-16:
 | 2026-11-17 | `node scripts/publish_tambotoco_e6.mjs` + approval | Published `docs/media/tambotoco-e6-{hualla,acequia,inticancha}-{before,after,final}.webp` (960×540) |
 | 2026-11-17 | `yarn models:hero` (base build → Blender sculpt → meshopt `--hero`) | `tambotoco_hero.glb` 1.45 MB, 4 clips, baked head/hands +12% and taper; 7,230 scene tris / 9 draws (6,913 in the GLB) |
 | 2026-12-03 | `yarn models:hero` (base → proportion bake → `sculpt_tambotoco_hero.py` → meshopt) | `tambotoco_hero.glb` **1.54 MB, 6,875 GLB tris**, 7,192 visible / 9 draws; vertex-only sculpt, skinning and clips unchanged |
-| 2026-12-03 | `yarn art:pilot --tag=hero-close --views=hero` on both trees, then `python3 scripts/compare_evidence.py --crop=…` | **`docs/media/tambotoco-hero-sculpt.webp`**: Manco, base body vs sculpted |
+| 2026-12-03 | `yarn art:pilot --tag=hero-close --views=hero` on `52749102` and `--tag=sculpt5` on the branch, then `python3 scripts/compare_evidence.py --before=… --after=… --crop=495,285,430,405 --out=docs/media/tambotoco-hero-sculpt.webp` | **`docs/media/tambotoco-hero-sculpt.webp`**: Manco, base body vs sculpted (chest +31 mm, arms +21 mm, calves +13 mm, feet +23 mm, jaw +6 mm) |
 | 2026-11-17 | `yarn art:pilot --tag=e7 --quality=neutral / final --sizes=1280x720,1600x900,1920x1080 --views=hualla,acequia,inticancha` | E7 3 × 3 set; published as `docs/media/tambotoco-e7-*` |
 | 2026-11-17 | `node scripts/capture_art_pilot.mjs --tag=e7-hero --quality=final --sizes=1600x900 --views=hero` | Baked-proportion hero; published as `docs/media/tambotoco-e7-hero.webp` |
 | 2026-11-17 | `node scripts/capture_art_pilot.mjs --tag=e7-detail --quality=neutral --sizes=1600x900 --views=shrineClose,inticanchaClose` | Huanacaure offerings and the Inticancha yard; published as `docs/media/tambotoco-e7-{shrine,yard}.webp` |
