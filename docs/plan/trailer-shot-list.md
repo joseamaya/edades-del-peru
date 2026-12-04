@@ -157,8 +157,9 @@ encuadre del preset.
 
 ## Tráiler por misión (implementado)
 
-Cada una de las 20 misiones tiene su propio tráiler de ~20 s con el lenguaje visual de este guion: apertura
-del sitio, un momento de la misión, una toma de juego con HUD y cierre con la tarjeta final. El guion vive
+Cada una de las 20 misiones tiene su propio tráiler de 15-30 s con el lenguaje visual de este guion: apertura
+del sitio, un momento de la misión, una toma de juego con HUD y cierre con la tarjeta final (y, cuando la
+misión lo pide, una toma extra como el rebaño de Tambotoco). El guion vive
 versionado en `scripts/mission-trailers.json` (ya no en scripts ignorados) y se captura, musicaliza y monta
 con `yarn trailer:mission --mission=<id>`. Detalle y calibración en
 [`../design/mission-trailers.md`](../design/mission-trailers.md).

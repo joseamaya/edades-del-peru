@@ -74,6 +74,10 @@ are tracked on purpose: the 60 s trailer and the per-mission trailers must not d
 }
 ```
 
+The shot `name` is also the `--only` filter and the directory the frames land in
+(`review/mission-trailers-<format>/<mission>/<name>/`), so it stays lowercase ASCII (Tambotoco's herd beat
+is `rebano`, not `rebaño`).
+
 A shot is either a staged block reused by `preset` (see `trailer_stages.mjs`) with per-mission overrides, or
 a block authored in the plan. Every field of the 60 s staging is available: `time`, `rows`, `hero`,
 `follow`, `build`, `phases`, `fires`, `missionFires`, `eye`/`look`, `rts`, `hud`, `clearLens`, `warmup`.
