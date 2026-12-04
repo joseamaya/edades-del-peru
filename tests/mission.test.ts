@@ -49,6 +49,7 @@ function stubGame(unit: { id: number; tag: string; owner: number; dead: boolean;
       showBriefing: (_d: MissionDef, cb: () => void) => cb(),
       isMissionCardOpen: () => false,
       showToast: () => {},
+      announceObjective: () => {},
       showDialogue: () => {},
     },
     audio: { uiClick: () => {} },
@@ -447,7 +448,7 @@ describe('mission hidden-objective reveals', () => {
     const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
     const game = stubGame(unit) as any;
     const toasts: string[] = [];
-    game.hud.showToast = (msg: string) => toasts.push(msg);
+    game.hud.announceObjective = (kind: string, title: string) => toasts.push(`${kind}: ${title}`);
     const revealDef: MissionDef = {
       ...def,
       objectives: [
@@ -467,7 +468,7 @@ describe('mission hidden-objective reveals', () => {
     game.players[0].resources.food = 1;
     m.update(0.1, 0);
     expect(m.getObjectiveState('secret')).toBe('activo');
-    expect(toasts.some((t) => t.includes('Nuevo objetivo: secreto'))).toBe(true);
+    expect(toasts).toContain('new: secreto');
 
     game.players[0].resources.food = 10;
     m.update(0.1, 0);
@@ -479,7 +480,7 @@ describe('mission hidden-objective reveals', () => {
     const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
     const game = stubGame(unit) as any;
     const toasts: string[] = [];
-    game.hud.showToast = (msg: string) => toasts.push(msg);
+    game.hud.announceObjective = (kind: string, title: string) => toasts.push(`${kind}: ${title}`);
     const revealDef: MissionDef = {
       ...def,
       objectives: [
@@ -499,8 +500,8 @@ describe('mission hidden-objective reveals', () => {
     game.players[0].resources.food = 10;
     m.update(0.1, 0);
     expect(m.getObjectiveState('secret')).toBe('completed');
-    expect(toasts.some((t) => t.includes('Nuevo objetivo: secreto'))).toBe(false);
-    expect(toasts.some((t) => t.includes('Objetivo completado: secreto'))).toBe(true);
+    expect(toasts).not.toContain('new: secreto');
+    expect(toasts).toContain('completed: secreto');
   });
 });
 

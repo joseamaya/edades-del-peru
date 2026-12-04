@@ -210,7 +210,8 @@ async function snapshots(page: Page): Promise<Snapshots> {
       advanced,
       archive,
       helpOpen,
-      activeTitle: active.title,
+      // The act heads the panel, so the line shows the goal without its «Acto IV ·» prefix.
+      activeTitle: active.title.replace(/^Acto [IVXL]+ · /, ''),
     };
   }, PANELS);
 }
@@ -335,10 +336,11 @@ for (const { width, height, missions } of RESOLUTIONS) {
         }
 
         // The real Act IV goal stays wholly visible, even with the archive open.
-        const fit = await page.evaluate(() => {
+        const fit = await page.evaluate((title) => {
           const panel = document.getElementById('ed-objectives')!;
           const current = panel.querySelector('.obj-current')!;
-          const active = current.querySelector('.obj');
+          // Main goals list before secondary ones, so find the late goal's own row.
+          const active = [...current.querySelectorAll('.obj')].find((row) => row.textContent?.includes(title));
           const pr = panel.getBoundingClientRect();
           const cr = current.getBoundingClientRect();
           const ar = active?.getBoundingClientRect() ?? null;
@@ -346,7 +348,7 @@ for (const { width, height, missions } of RESOLUTIONS) {
             text: active?.textContent ?? '',
             inside: !!ar && ar.top >= cr.top - 0.5 && ar.bottom <= cr.bottom + 0.5 && ar.bottom <= pr.bottom + 0.5,
           };
-        });
+        }, snap.activeTitle);
         expect(fit.text, 'the late mission keeps its Act IV goal visible').toContain(snap.activeTitle);
         expect(fit.inside, 'the active objective is fully visible').toBe(true);
 

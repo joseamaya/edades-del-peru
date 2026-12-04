@@ -17,6 +17,7 @@ function stubGame() {
     showToast: () => {},
     hud: {
       showToast: () => {},
+      announceObjective: () => {},
       showDialogue: () => {},
       showActCard: () => {},
       isMissionCardOpen: () => false,

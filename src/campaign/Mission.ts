@@ -380,8 +380,10 @@ export class Mission {
   private complete(id: string): void {
     if (this.objState.get(id) === 'completed') return;
     this.objState.set(id, 'completed');
-    this.game.hud.showToast('✔ Objetivo completado: ' + this.objective(id)?.title, 'success');
-    this.game.audio?.uiClick?.();
+    const def = this.objective(id);
+    // A `wait` beat is narrative, not a goal the player chases: it closes without a banner.
+    if (def && def.kind !== 'wait')
+      this.game.hud.announceObjective('completed', def.title, this.getObjectiveAnchor(id), id);
     this.retryDeferredActivations();
   }
 
@@ -391,7 +393,7 @@ export class Mission {
     // Always announced: by the time a protect goal fails, its unit is already gone, so naming it reveals
     // nothing the player has not just lost.
     const title = this.objective(id)?.title ?? id;
-    this.game.hud.showToast(t('hud.objective.failed', { objective: title }), 'danger');
+    this.game.hud.announceObjective('failed', title);
   }
 
   // --- objectives ---
@@ -1004,7 +1006,7 @@ export class Mission {
       this.complete(id);
       return true;
     }
-    if (announce) this.game.hud?.showToast(t('hud.objective.new', { objective: def.title }), 'info');
+    if (announce) this.game.hud?.announceObjective('new', def.title, this.getObjectiveAnchor(id));
     return true;
   }
 

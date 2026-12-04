@@ -27,6 +27,7 @@ function stubGame() {
       showBriefing: (_d: unknown, cb: () => void) => cb(),
       isMissionCardOpen: () => false,
       showToast: () => {},
+      announceObjective: () => {},
       showDialogue: (name: string) => game.dialogues.push(name),
       showActCard: (kicker: string) => game.acts.push(kicker),
     },

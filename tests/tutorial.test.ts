@@ -133,6 +133,7 @@ function gameForSteps() {
       this.last = '';
     },
     showToast() {},
+    announceObjective() {},
   };
   return {
     hud,

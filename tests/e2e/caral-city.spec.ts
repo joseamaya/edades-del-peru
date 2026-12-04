@@ -261,7 +261,8 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
       g.mission.update(0.1, 0);
       g.hud.update(0.2, 0);
     }, complete);
-  await expect(objectives).toContainText('Acto I · Reúne 300 de comida');
+  await expect(objectives.locator('h4 .act')).toHaveText('Acto I');
+  await expect(objectives).toContainText('Reúne 300 de comida');
   await expect(objectives).not.toContainText('Acto II');
   await expect(objectives).not.toContainText('depósito comunal');
   await expect(objectives).not.toContainText('0/6');
@@ -278,7 +279,8 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(objectives).toContainText('Remonta el río Supe');
   await advance('a1_valle');
   await expect(page.locator('.ed-mission-card')).toHaveCount(0);
-  await expect(objectives).toContainText('Acto II · Prepara dos campos');
+  await expect(objectives.locator('h4 .act')).toHaveText('Acto II');
+  await expect(objectives).toContainText('Prepara dos campos');
   await advance('a2_campos');
   await expect(objectives).toContainText('Abre la compuerta del canal comunal');
   await advance('a2_canal');
@@ -288,7 +290,8 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await advance('a2_redes');
   await expect(objectives).toContainText('excedente de 500');
   await advance('a2_excedente');
-  await expect(objectives).toContainText('Acto III · Entrega 120 de madera');
+  await expect(objectives.locator('h4 .act')).toHaveText('Acto III');
+  await expect(objectives).toContainText('Entrega 120 de madera');
   // The tour waits for the walls: five complexes do not stand yet.
   await expect(objectives).not.toContainText('0/6');
   await page.evaluate(() => {
