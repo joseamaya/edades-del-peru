@@ -385,15 +385,15 @@ export class ArchitectureCity {
     return true;
   }
 
-  /** Assets of the kit pieces standing in the current phase (the same filter `bake` draws with). */
-  standingAssets(): string[] {
-    return this.placements.filter((p) => standsIn(p.since, p.until, this.phase, this.plan)).map((p) => p.asset);
+  /** Assets of the pieces standing in the current phase, resolved per placement as `bake` resolves them. */
+  standingAssets(): ArchAssetId[] {
+    return this.placements.filter((p) => this.stands(p)).map((p) => this.assetFor(p));
   }
 
   /** Dwellings standing in the current phase (cooking smoke rises behind them). */
   standingHouses(): { x: number; z: number }[] {
     return this.placements
-      .filter((p) => p.asset.startsWith('house_') && standsIn(p.since, p.until, this.phase, this.plan))
+      .filter((p) => p.asset.startsWith('house_') && this.stands(p))
       .map((p) => ({ x: p.x, z: p.z }));
   }
 
@@ -412,6 +412,10 @@ export class ArchitectureCity {
     const far = camera.distanceTo(this.center) > CITY_LOD1_DISTANCE;
     this.lodGroups[0].visible = !far;
     this.lodGroups[1].visible = far;
+  }
+
+  private stands(p: ArchPlacement): boolean {
+    return standsIn(p.since, p.until, this.phase, this.plan);
   }
 
   private assetFor(p: ArchPlacement): ArchAssetId {
@@ -434,7 +438,7 @@ export class ArchitectureCity {
       }
       const byName = new Map<string, { material: THREE.Material; geometries: THREE.BufferGeometry[] }>();
       for (const p of this.placements) {
-        if (!standsIn(p.since, p.until, this.phase, this.plan)) continue;
+        if (!this.stands(p)) continue;
         const model = this.models.get(this.assetFor(p));
         if (!model) continue;
         // Buildings sit on the lowest ground under their footprint (slightly sunk, never floating);
