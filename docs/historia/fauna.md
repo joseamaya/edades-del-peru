@@ -7,6 +7,7 @@ La fauna de **Edades del Perú** es una selección de especies representadas en 
 ## Especies y certeza
 
 - **Llama** (Lama glama): documentada. Camélidos y caravanas en [`comercio.md`](./comercio.md); rebaños ambientales y caravana de comercio.
+- **Alpaca** (Vicugna pacos): documentada como ganadería de camélidos en [`comercio.md`](./comercio.md), y con alpacas y llamas en [`civilizaciones/recuay.md`](./civilizaciones/recuay.md); rebaños ambientales de altura y el rebaño del ayllu. Su proporción exacta es una **abstracción** de juego.
 - **Vicuña** (Vicugna vicugna): documentada como fibra en [`atuendos.md`](./atuendos.md) (llauto de lana de vicuña); su presencia local en cada misión es una **abstracción**.
 - **Venado**: documentado en el bosque ribereño del valle de Supe (Shady, [`campanas/caral.md`](./campanas/caral.md)); **inferido** en otras costas y en la selva.
 - **Cóndor**: documentado como emblema Chanca en [`arquitectura.md`](./arquitectura.md); el modelo ambiental es una **abstracción**.

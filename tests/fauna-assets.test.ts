@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { acquireRig, clearModelAssets, loadModelAssetFromData } from '../src/rendering/ModelAssets';
 import { clearFaunaTemplates } from '../src/rendering/faunaModels';
-import { Wildlife } from '../src/rendering/Wildlife';
+import { MAX_ANIMALS, Wildlife } from '../src/rendering/Wildlife';
+import { AYLLU_HERD } from '../src/model/defs/aylluHerd';
+import { faunaCountFor } from '../src/model/defs/wildlife';
 
 const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
 const ALPACA_URL = new URL('../src/assets/models/alpaca.glb', import.meta.url);
@@ -38,6 +40,14 @@ afterEach(() => {
   clearModelAssets();
   clearFaunaTemplates();
   vi.restoreAllMocks();
+});
+
+describe('ayllu herd', () => {
+  it('fits inside the wildlife cap after the seeded scatter', () => {
+    // `Wildlife.spawn` truncates from the front, so an ayllu herd over the cap loses its last animals.
+    expect(faunaCountFor('andean_valley') + AYLLU_HERD.length).toBeLessThanOrEqual(MAX_ANIMALS);
+    expect(AYLLU_HERD.some((animal) => animal.id === 'alpaca')).toBe(true);
+  });
 });
 
 describe('rigged fauna assets', () => {

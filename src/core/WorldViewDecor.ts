@@ -15,6 +15,7 @@ import { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import type { ArchitectureKitId, ArchPlacement } from '../model/defs/architectureKit';
 import { AylluSite } from '../rendering/AylluSite';
 import { KILLKE_KIT, TAMBOTOCO_KIT_LAYOUT, TAMBOTOCO_PHASE_PLAN } from '../model/defs/tambotocoCity';
+import { AYLLU_HERD } from '../model/defs/aylluHerd';
 import { loadTambotocoHeroAssets } from '../rendering/tambotocoHeroKit';
 import { ColonialLife } from '../rendering/ColonialLife';
 import { COLONIAL_LAYOUTS } from '../model/defs/colonialLayout';
@@ -1362,18 +1363,8 @@ export class WorldViewDecor {
       ];
     }
     if (this.game.siteDef?.style === 'ayllu') {
-      // A few camelids at the inhabited places: the ayllu world reads as lived-in, not as a set. Llamas
-      // carry, alpacas give fleece; the highland herds of both are documented (`docs/historia/comercio.md`).
-      fauna = [
-        ...fauna,
-        { id: 'llama', x: 146, z: 196, rotY: 0.4, scale: 1 },
-        { id: 'llama', x: 176, z: 206, rotY: 2.1, scale: 0.95 },
-        { id: 'llama', x: 142, z: 168, rotY: 4.2, scale: 1.05 },
-        { id: 'llama', x: 194, z: 160, rotY: 1.2, scale: 0.9 },
-        { id: 'alpaca', x: 142.5, z: 200, rotY: 3.1, scale: 0.95 },
-        { id: 'alpaca', x: 144.5, z: 202.2, rotY: 5.4, scale: 1.02 },
-        { id: 'alpaca', x: 140.4, z: 202.6, rotY: 1.7, scale: 0.9 },
-      ];
+      // A few camelids at the inhabited places: the ayllu world reads as lived-in, not as a set.
+      fauna = [...fauna, ...AYLLU_HERD];
       placements = [...placements, ...this.planAylluStones()];
     }
     this.game.props.place(placements, heightAt);

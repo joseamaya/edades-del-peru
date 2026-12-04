@@ -202,10 +202,13 @@ the instance manager.
 **Ambient props and fauna** add life on top of the trees, also data-driven and
 visual-only: `src/model/defs/props.ts` scatters cacti, totora, rock clusters and
 shrubs by region suitability (aridity, moisture, slope, beach), and
-`src/model/defs/wildlife.ts` places llamas and vicuñas on the puna, condors above
+`src/model/defs/wildlife.ts` places llamas, alpacas and vicuñas on the puna, condors above
 the Andes and pelicans on the shore. The **llama pilot** uses the project llama
 (`scripts/blender/build_llama.py`) with `Idle`, `Walk` and `Eating` clips: it walks
 its deterministic orbit and stops to graze, grounded on the terrain.
+The **alpaca** uses its own project model (`scripts/blender/build_alpaca.py`, 2,800 triangles, 4 flat
+materials, `Idle`/`Walk`/`Eating`) on the llama rig, with short legs, a low head and a wool fringe so the
+highland herds read as two species; it also grazes the Tambotoco ayllu next to the llamas.
 The **vicuña** uses its own project model (`scripts/blender/build_vicuna.py`, 2,976 triangles, 4 flat
 materials consolidated into one skinned mesh, `Idle`/`Walk`/`Eating`) with the same planner and grounding.
 The **condor** uses its own too (`scripts/blender/build_condor.py`, 1,888 triangles, a ~3.2 m wingspan split

@@ -12,7 +12,7 @@ import { acquireRig } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
 
 /** Hard cap on live animals, regardless of planner output. */
-const MAX_ANIMALS = 16;
+export const MAX_ANIMALS = 16;
 /** Diagonal gait: front-left + back-right vs front-right + back-left. */
 const GAIT_OFFSETS = [0, Math.PI, Math.PI, 0];
 /** Deterministic grazing cycle (period ~21 s, roughly a third of it eating). */

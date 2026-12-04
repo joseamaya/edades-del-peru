@@ -450,7 +450,7 @@ certainty"; the historical basis is [`../historia/campanas/tambotoco.md`](../his
    (captured as `docs/media/tambotoco-e7-{hero,shrine,yard}.webp`). The
    hamlet props, field cairns and plaza jars were reverted by the late frames cap; unique outfits/portraits
    for the eight Ayar and a hand-sculpted body remain future work (the highland fieldstone prop and the
-   project alpaca shipped on 2026-12-03). The
+   project alpaca shipped on 2026-12-03: `docs/media/tambotoco-andes-rock.webp`, `docs/media/alpaca-herd.webp`). The
    3 x 3 E7 captures and the 3X recording (a victory; the optional goals are missed) are the
    review artifacts.
 
