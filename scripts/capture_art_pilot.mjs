@@ -6,7 +6,7 @@ import { cliArg, launchChromium, reviewDir, startMission, withViteServer, waitFo
  * Art-direction pilot captures for `m_tambotoco` (docs/design/tambotoco-art-pilot.md).
  * Usage: node scripts/capture_art_pilot.mjs [--tag=before|after] [--quality=neutral|final]
  *        [--sizes=1280x720,1600x900,1920x1080]
- *        [--views=cave,shrine,shrineClose,hualla,acequia,ford,bank,path,inticancha,inticanchaClose,built,close,trees,wide,hero,hero54]
+ *        [--views=cave,shrine,shrineClose,hualla,herd,acequia,ford,bank,path,inticancha,inticanchaClose,built,close,trees,wide,hero,hero54]
  *
  * `neutral` isolates materials and silhouettes (post-processing off); `final` is the player-facing
  * look (post-processing and the player's quality preset). Fog of war is off in both so the scene is
@@ -38,6 +38,8 @@ const VIEWS = {
   shrine: { x: 120, z: 106, h: 40 },
   shrineClose: { x: 120, z: 108, h: 30 },
   hualla: { x: 144, z: 170, h: 50 },
+  // The ayllu herd: llamas and alpacas grazing south-east of the hamlet.
+  herd: { x: 144.5, z: 198.5, h: 20 },
   acequia: { x: 166, z: 178, h: 36 },
   ford: { x: 153, z: 190, h: 40 },
   bank: { x: 152, z: 210, h: 10 },

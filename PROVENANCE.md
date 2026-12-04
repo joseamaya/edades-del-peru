@@ -1656,6 +1656,22 @@ slot is absent (offline / without assets).
   - Runtime uses: the ambient llama and the `CARAVAN` unit share the model; the caravan variant
     (`src/rendering/caravanAttire.ts`) attaches code-generated pack, sacks and ropes to the `Back` bone and adds
     no new model or texture.
+- **Project alpaca**: `src/assets/models/alpaca.glb`, authored by `scripts/blender/build_alpaca.py`.
+  - SHA-256: `0fc547ee218911ce89ce951b210a9567f135c502675a1f3211aceb2b937c39a7` (52,428 bytes, meshopt).
+  - Contents: one skinned mesh (2,800 triangles, 4 flat materials), the llama's 17-joint camelid armature
+    (15 animated bones plus `root` and `Back`), and `Idle`, `Walk` and `Eating` clips. Short legs, a low head,
+    upright ears and a wool fringe over the brow distinguish it from the llama at gameplay distance.
+  - Licence: project-owned procedural geometry (no third-party asset). The source is
+    `scripts/blender/build_alpaca.py` and the authoring scene is `art-src/blender/scenes/alpaca.blend` (Git LFS).
+  - Fit: asset `scale` 0.4 gives ~1.35 m at the head (a llama stands 1.7-1.8 m); the proportions are a
+    stylised abstraction, not a breed measurement. Camelid herding — llamas and alpacas together — is
+    documented for the highlands (`docs/historia/comercio.md` §Ganadería y caminos,
+    `docs/historia/civilizaciones/recuay.md` §Economía); the planner still decides biome/altitude/seed.
+  - Runtime uses: the ambient highland herds (`wildlifeModelChoice('alpaca')`), the procedural template as
+    fallback, and the three scripted animals that graze the Tambotoco ayllu, next to its llamas.
+  - **Capture**: `yarn capture:fauna --scene=andes-alpaca` writes `review/fauna-andes-alpaca.png`; the
+    committed evidence is [`docs/media/alpaca-herd.webp`](docs/media/alpaca-herd.webp) (1280×720 WebP q82,
+    24 KB), resized with Pillow from that capture.
 - **Project vicuña**: `src/assets/models/vicuna.glb`, authored by `scripts/blender/build_vicuna.py`.
   - SHA-256: `4c61565124e2c376171788f004b4b296cdfe5d4ba5278c913d7d9e5279a82c95` (53,044 bytes, meshopt).
   - Contents: one skinned mesh (2,976 triangles, 4 flat materials), the same 17-joint camelid armature

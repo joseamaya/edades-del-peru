@@ -4,7 +4,7 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
 
 /**
  * Capture the hunt herds by biome, the ambient fauna close-ups and the caravan pack.
- * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,andes-hunt-rig,jungle-hunt,andes-vicuna,caral-deer,caral-bird,andes-condor,coast-pelican,caravan] [--gpu]
+ * Usage: node scripts/capture_fauna.mjs [--scene=coast-hunt,coast-hunt-rig,andes-hunt,andes-hunt-rig,jungle-hunt,andes-vicuna,andes-alpaca,caral-deer,caral-bird,andes-condor,coast-pelican,caravan] [--gpu]
  *
  * Each scene opens the real mission (or a free map), focuses the hunt node / ambient animal / caravan,
  * hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
@@ -16,6 +16,7 @@ const SCENES = {
   'andes-hunt-rig': { mission: 'm_junta_cusco', seed: 1, huntRig: true },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },
   'andes-vicuna': { mission: 'm7_tupac_amaru', seed: 1780, ground: 'vicuna' },
+  'andes-alpaca': { mission: 'm_tambotoco', seed: 777, ground: 'alpaca' },
   'caral-deer': { mission: 'm1_caral', seed: 1, ground: 'deer' },
   'caral-bird': { mission: 'm1_caral', seed: 1, bird: 'riparian_bird' },
   'andes-condor': { mission: 'm4_wari', seed: 600, bird: 'condor' },
