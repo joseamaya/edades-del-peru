@@ -1570,28 +1570,34 @@ slot is absent (offline / without assets).
 
 - **`tambotoco_hero.glb` (Tambotoco hero)**: male-only derivation of `caral_worker.glb` for Ayar Manco,
   with the Killke tunic/wrap and the `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sword_Regular_A`, `Death01` and
-  `Hit_Chest` clips. It uses
-  the same CC0 Quaternius body/hair and the project-authored cotton garment; the female body, the non-hero
-  clips and the unused garments are removed before export. E7 bakes the proportion pass: the head and hands
-  are +12% around their bone pivots and the shoulders/waist get a gentle taper, so the runtime bone scaling
-  is gone. The 2026-12-03 sculpt pass (`scripts/blender/sculpt_tambotoco_hero.py`) then shapes the body
-  itself: square shoulders and traps, a deeper chest and back, thicker forearms and calves, longer feet, and
-  a wider jaw and occiput. It only displaces existing vertices, so the skeleton, the weights and the six
-  clips stay untouched; the forms are a presentation abstraction, not a portrait. Measured on the baked body
-  (the script prints these and the capture shows the result): chest depth +31 mm, arm thickness +21 mm,
-  calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm.
-  - Built by `yarn models:hero`: `node scripts/build_caral_worker.mjs --hero --out=review/tambotoco_hero_base.glb`,
-    then `blender --background --python scripts/blender/bake_character_proportions.py -- --in=review/tambotoco_hero_base.glb --out=review/tambotoco_hero_baked.glb`,
-    then `blender --background --python scripts/blender/sculpt_tambotoco_hero.py -- --in=review/tambotoco_hero_baked.glb --out=src/assets/models/tambotoco_hero.glb`,
-    then `node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero`.
-    Blender is a local authoring dependency; the committed GLB is the shipped asset.
-  - SHA-256: `83ab438ff062068411ab6fc310772dcf7f2e9b6e12c72ef606981639ffa7af0b` (1,535,968 bytes).
-  - Contents: 7 meshes / 7 materials, 6 clips, one 65-bone skeleton, 6,875 GLB triangles; `yarn hero:budget`
-    measures 7,192 visible triangles / 9 meshes on Manco including the runtime attire, and reports the
-    common unit at 9,874 triangles / 16 meshes (the 2026-11-17 probe measured 14 draws / 9,628 tris). The
-    sculpt pass moves vertices only, so the skinning and clip names are
-    unchanged and a later hand-sculpted replacement can still swap the same asset and clips. It is preloaded for
-    matches whose civs include `INCA_KILLKE` (Tambotoco and a Killke skirmish).
+  `Hit_Chest` clips. It uses the same CC0 Quaternius body/hair and the project-authored cotton garment; the
+  female body, the non-hero clips and the unused garments are removed before export. E7 bakes the proportion
+  pass (head and hands +12 %, shoulders/waist taper) and the 2026-12-03 body sculpt
+  (`scripts/blender/sculpt_tambotoco_hero.py`) shapes the chest, back, limbs, feet and jaw. The 2026-12-04
+  head pass (`scripts/blender/refine_tambotoco_hero_head.py`) runs *after* meshopt, so the face is not
+  decimated again: it grows the head 4.5 % around its pivot (with the hair) and lands at **6.95 heads** (was
+  7.21), sculpts the nose bridge/tip, the alae and a brow ridge, repaints the source texture's faint face
+  (eyes, brows, mouth) with UVs raycast on the mesh, and drops the separate eye and brow meshes. The paint is
+  a stylized presentation abstraction, not a portrait; modelled eyelids and a retopologised head remain open.
+  Skeleton, weights and the six clips are untouched by both passes. The body sculpt's measured forms (chest
+  depth +31 mm, arm thickness +21 mm, calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm)
+  are still the ones recorded by the 2026-12-03 evidence.
+  - Built by `yarn models:hero`: base → proportion bake → body sculpt → meshopt → head refine → meshopt.
+  - SHA-256: `60d70e349c6d2cebfa3dd4a9c78cb6dc6c3b195105deedf3c74fe0262620ccea` (1,117,828 bytes).
+  - Contents: 5 skinned meshes / 5 materials (plus the unskinned source helper), 6 clips, one 65-bone
+    skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
+    including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
+    and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
+- **Tambotoco hero face capture (in-engine evidence)**: `docs/media/tambotoco-hero-face.webp`.
+  - **Location**: `docs/media/tambotoco-hero-face.webp` (684×360 WebP q90, 43 KB).
+  - **Source**: `yarn art:pilot --tag=hero-face-old --quality=final --sizes=1600x900 --views=heroFace` with the
+    `main` asset (`83ab438f…`) and `yarn art:pilot --tag=hero-face-new --quality=final --sizes=1600x900
+    --views=heroFace` with this branch's asset (`60d70e34…`), then
+    `python3 scripts/compare_evidence.py --before=review/art-pilot-hero-face-old-final-1600x900-heroFace.png
+    --after=review/art-pilot-hero-face-new-final-1600x900-heroFace.png --crop=640,410,340,360
+    --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95" --out=docs/media/tambotoco-hero-face.webp`.
+  - **Review**: presentation abstraction. The eyes, brows and mouth are painted on the body's own skin atlas; the
+    nose and brow ridge are sculpted. No attested likeness is claimed (no face is documented for Manco).
 
 - **Tambotoco hero sculpt capture (in-engine evidence)**: `docs/media/tambotoco-hero-sculpt.webp`.
   - **Location**: `docs/media/tambotoco-hero-sculpt.webp` (864×405 WebP q90, 75 KB).

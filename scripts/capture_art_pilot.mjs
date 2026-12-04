@@ -6,7 +6,7 @@ import { cliArg, launchChromium, reviewDir, startMission, withViteServer, waitFo
  * Art-direction pilot captures for `m_tambotoco` (docs/design/tambotoco-art-pilot.md).
  * Usage: node scripts/capture_art_pilot.mjs [--tag=before|after] [--quality=neutral|final]
  *        [--sizes=1280x720,1600x900,1920x1080]
- *        [--views=cave,shrine,shrineClose,hualla,herd,acequia,ford,bank,path,inticancha,inticanchaClose,built,close,trees,wide,hero,hero54]
+ *        [--views=cave,shrine,shrineClose,hualla,herd,acequia,ford,bank,path,inticancha,inticanchaClose,built,close,trees,wide,hero,hero54,heroFace]
  *
  * `neutral` isolates materials and silhouettes (post-processing off); `final` is the player-facing
  * look (post-processing and the player's quality preset). Fog of war is off in both so the scene is
@@ -52,6 +52,8 @@ const VIEWS = {
   wide: { x: 168, z: 190, h: 90 },
   hero: { hero: true },
   hero54: { hero: true, h: 54 },
+  // Head-and-shoulders of Manco: the check for the 2026-12-04 face pass (the `hero` view is full-body).
+  heroFace: { hero: true, face: true },
 };
 
 const wanted = cliArg('views', Object.keys(VIEWS).join(','))
@@ -128,7 +130,7 @@ async function main() {
         }
         if (view.hero) {
           await page.evaluate(
-            ({ h }) => {
+            ({ h, face }) => {
               const g = window.game;
               g.loop.stop();
               const hero = [...g.units.values()].find((u) => u.tag === 'manco_capac');
@@ -156,7 +158,10 @@ async function main() {
               g.heroMarkers?.sync(g.units.values(), 30, g.camera.maxZoom);
               const y = g.terrain.getHeight(c.x, c.z);
               const cam = g.camera.camera;
-              if (h) {
+              if (face) {
+                cam.position.set(c.x - 0.72, y + 1.74, c.z + 1.9);
+                cam.lookAt(c.x - 0.9, y + 1.66, c.z);
+              } else if (h) {
                 g.camera.moveTo(c.x, c.z, true);
                 g.camera.setHeight(h);
                 // The loop is stopped: snap the damped zoom/target so the strategic frame is the one rendered.
@@ -169,7 +174,7 @@ async function main() {
               g.runtime.frameShadows();
               g.renderer.render(g.scene, cam);
             },
-            { h: view.h },
+            { h: view.h, face: view.face === true },
           );
         } else {
           await page.evaluate(({ x, z, h }) => {

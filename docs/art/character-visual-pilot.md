@@ -286,10 +286,13 @@ The pilot left the shared CC0 body at ~8 heads. The hero already had a baked pro
 worker now gets the same pass **inside `build_caral_worker.mjs`**, before the tunic is derived from the body,
 so every humanoid variant shares the new silhouette.
 
+![Manco at 7.21 heads on main and at 6.95 with the painted face and sculpted nose](../media/tambotoco-hero-face.webp)
+
 | Measure            | Before          | After                       |
 | ------------------ | --------------- | --------------------------- |
 | `Body_f` head/body | 7.77 heads      | 7.04 heads                  |
 | `Body_m` head/body | 7.94 heads      | 7.21 heads                  |
+| Hero head/body     | 7.21 heads      | 6.95 heads (2026-12-04)     |
 | Head/hand scale    | 1.00            | 1.12 around the bone pivots |
 | `caral_worker.glb` | 2,571,908 bytes | 2,572,416 bytes             |
 | `dist`             | 27.80 MB        | 27.80 MB (1024-based)       |
@@ -303,11 +306,13 @@ The pass is applied in the browser build rather than a Blender round-trip: impor
 through Blender splits its welded vertices and grew the shared GLB by ~0.17 MB (`dist` reached 27.96 MB), while
 the browser pass adds ~0.5 KB. The hero keeps the Blender authoring path because it is a separate asset.
 
-**Remaining gap.** ~7.0–7.2 heads is inside the 6.5–7 band only at the edge; a true 6.5–7-head character needs
-a body-specific sculpt/retopology, not another uniform scale. Manco's 2026-12-03 vertex-only sculpt pass
-(`scripts/blender/sculpt_tambotoco_hero.py`) is the first step there; the face is still the painted source texture: no
-geometric nose, jaw or eyelids. The **mounted rider** is a separate procedural Blender rig
-(`build_mounted_rig.py`) and keeps ~8 heads; it is a follow-up, not part of this pass.
+**Remaining gap.** The shared worker bodies sit at 7.0–7.2 heads. Manco now lands at 6.95: the 2026-12-04
+head pass (`scripts/blender/refine_tambotoco_hero_head.py`) grows the head 4.5 % around its pivot, sculpts a
+geometric nose and brow ridge, and repaints the source face (eyes, brows, mouth) with UVs raycast on the
+mesh, replacing the separate eye and brow meshes. The eyes and mouth are still paint rather than modelled
+eyelids, and the head keeps the shared CC0 topology, so a retopologised head with modelled eyelids remains
+open. The **mounted rider** is a separate procedural Blender rig (`build_mounted_rig.py`) and keeps ~8 heads;
+it is a follow-up, not part of this pass.
 `tests/visual/baseline.json` was regenerated for the 26 affected scenes with `yarn visual:update` on the
 authoring host; the wide region/landscape scenes also carry capture drift, which is why the diff is larger than
 the silhouette change alone.
