@@ -26,6 +26,7 @@ export function tutorialText(text: string, hotkeys: HotkeyMap = DEFAULT_KEYMAP):
 export class Tutorial {
   private game: Game;
   private pasos: TutorialStepDef[];
+  private advisor: TutorialDef['advisor'];
   private idx = 0;
   private begun = false;
   private finished = false;
@@ -50,6 +51,7 @@ export class Tutorial {
       markets: countB(BuildingKind.MARKET),
     };
     this.pasos = def.steps;
+    this.advisor = def.advisor;
   }
 
   /** Advance the tutorial; shown after the briefing closes and the match resumes. */
@@ -171,7 +173,7 @@ export class Tutorial {
     }
     this.visible = true;
     const text = tutorialText(paso.text, this.game.settings.hotkeys);
-    this.game.hud.showTutorialStep(text, this.idx, this.pasos.length, () => this.finish());
+    this.game.hud.showTutorialStep(text, this.idx, this.pasos.length, () => this.finish(), this.advisor);
     if (paso.highlight) this.game.hud.highlightHud(paso.highlight);
     else this.game.hud.clearHudHighlight();
   }

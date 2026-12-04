@@ -614,6 +614,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     ],
   },
   m1_caral: {
+    advisor: { name: 'Voz del valle' },
     steps: [
       {
         id: 'select',

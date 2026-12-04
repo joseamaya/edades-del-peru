@@ -58,7 +58,7 @@ import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
 import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
-import type { MissionDef, ObjectiveProgress, ObjState } from '../campaign/types';
+import type { MissionDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
 import { seatStartsWithBase } from '../campaign/types';
 import {
   COMMANDERS,
@@ -92,6 +92,56 @@ import {
 } from '../core/hotkeys';
 
 const ACT_TITLE = /^(Acto [IVXL]+) ·/;
+
+/** How long a met goal stays ticked in the current list before it moves to the archive. */
+const OBJ_LINGER_MS = 4000;
+
+const svg = (body: string): string =>
+  `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+/** One line icon per kind of goal, as a campaign quest log shows them. */
+const OBJECTIVE_ICONS = {
+  flag: svg('<path d="M4 14V2"/><path d="M4 3h8l-2 3 2 3H4"/>'),
+  build: svg('<path d="M2 14h12"/><path d="M3 14V9h4v5M9 14V6h4v8"/><path d="M5 9V7M11 6V4"/>'),
+  basket: svg('<path d="M2 7h12l-1.5 7h-9z"/><path d="M5 7l3-4 3 4"/>'),
+  sword: svg('<path d="M3 13l7-7M10 6l3-3 .5 2.5L11 8M2 14l2-2M5 12l-2-2"/>'),
+  shield: svg('<path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/>'),
+  time: svg('<circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/>'),
+  eye: svg('<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>'),
+  water: svg('<path d="M8 2c2.5 3.5 4 5.5 4 7.5a4 4 0 0 1-8 0C4 7.5 5.5 5.5 8 2z"/>'),
+} as const;
+
+function objectiveIcon(kind: ObjectiveKind): string {
+  switch (kind) {
+    case 'reach':
+    case 'hold':
+    case 'defend':
+      return OBJECTIVE_ICONS.flag;
+    case 'build':
+    case 'network':
+      return OBJECTIVE_ICONS.build;
+    case 'gather':
+    case 'deliver':
+      return OBJECTIVE_ICONS.basket;
+    case 'destroy':
+    case 'eliminate_all':
+      return OBJECTIVE_ICONS.sword;
+    case 'protect':
+      return OBJECTIVE_ICONS.shield;
+    case 'survive':
+    case 'wait':
+      return OBJECTIVE_ICONS.time;
+    case 'canal_open':
+    case 'canal_closed':
+      return OBJECTIVE_ICONS.water;
+    default:
+      return OBJECTIVE_ICONS.eye;
+  }
+}
+
+/** The medallion of an advisor that is a voice, not a commander (Caral's «Voz del valle»). */
+const SUN_MEDALLION = svg(
+  '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>',
+).replace('<svg', '<svg class="sun"');
 
 /** Briefings with this many named characters switch to the compact cast grid. */
 const CAST_LAYOUT_MIN = 5;
@@ -521,6 +571,69 @@ const CSS = /* css */ `
   #ed-objectives .obj.failed { color: var(--red); }
   #ed-objectives .obj.failed .mark { color: var(--red); }
 
+  /* Classic RTS quest log: the briefing's bronze plaque, the act as a heading, main and secondary goals
+     apart, one icon per kind of goal and a progress bar instead of "(0/300)". */
+  #ed-objectives { border: 1px solid rgba(232,195,106,.55); border-radius: 3px; padding: 12px 12px 10px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,195,106,.1), transparent 60%), linear-gradient(180deg, rgba(33,26,16,.95) 0%, rgba(17,14,10,.95) 60%, rgba(10,9,7,.96) 100%);
+    box-shadow: inset 0 0 0 3px rgba(8,7,5,.9), inset 0 0 0 4px rgba(232,195,106,.24), 0 10px 30px rgba(0,0,0,.55); }
+  #ed-objectives h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font: 700 12px Georgia, serif; letter-spacing: 3px; color: var(--gold); text-shadow: 0 1px 0 rgba(0,0,0,.8); }
+  #ed-objectives h4 .act { margin-left: auto; font-size: 10px; letter-spacing: 2px; color: #cdbf9c; }
+  #ed-objectives .obj-sec { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-dim); }
+  #ed-objectives .obj-sec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232,195,106,.35), transparent); }
+  #ed-objectives .obj { gap: 9px; padding: 4px 0; color: #eae2cc; }
+  #ed-objectives .obj .mark { display: grid; place-items: center; min-width: 20px; width: 20px; height: 20px; margin-top: -1px; border-radius: 50%; color: var(--gold);
+    background: radial-gradient(circle, rgba(232,195,106,.18), rgba(8,7,5,.6) 70%); box-shadow: 0 0 0 1px rgba(232,195,106,.45); }
+  #ed-objectives .obj .mark svg { width: 12px; height: 12px; }
+  #ed-objectives .obj.optional { color: #bdb39c; }
+  #ed-objectives .obj.optional .mark { color: var(--gold-dim); box-shadow: 0 0 0 1px rgba(232,195,106,.25); background: transparent; }
+  #ed-objectives .obj .txt { flex: 1; min-width: 0; }
+  #ed-objectives .obj .bar { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  #ed-objectives .obj .bar i { flex: 1; height: 4px; border-radius: 2px; background: rgba(232,195,106,.14); overflow: hidden; }
+  #ed-objectives .obj .bar i b { display: block; height: 100%; background: linear-gradient(90deg, #b9873a, #f3d88f); transition: width .4s ease; }
+  #ed-objectives .obj .bar em { font-style: normal; font-size: 10.5px; color: #cdbf9c; font-variant-numeric: tabular-nums; }
+  #ed-objectives .obj.done, #ed-objectives .obj.done .mark { color: #f3d88f; }
+  #ed-objectives .obj.done .mark { background: linear-gradient(135deg, #fff0bf, #e8c36a 55%, #a7782f); color: #2a1d0b; box-shadow: 0 0 10px rgba(232,195,106,.5); }
+  #ed-objectives .obj-current .obj.done { animation: obj-done 1.2s ease-out both; }
+  #ed-objectives .obj-current .obj.done .ttl { text-decoration: line-through; text-decoration-color: rgba(243,216,143,.7); }
+  @keyframes obj-done { 0% { background: rgba(232,195,106,.28); } 100% { background: transparent; } }
+  #ed-objectives .obj.failed .mark { background: rgba(120,20,20,.5); color: #ffb4a8; box-shadow: 0 0 0 1px rgba(224,90,70,.6); }
+  #ed-objectives details.obj-archive > summary { background: rgba(14,12,8,.96); }
+
+  /* The announcement banner: a plaque under the top bar, one goal at a time. */
+  #ed-obj-banner { position: absolute; top: 74px; left: 50%; z-index: 40; transform: translateX(-50%); min-width: min(420px, 80vw); max-width: min(620px, 90vw); padding: 12px 34px 14px; text-align: center; pointer-events: none; opacity: 0;
+    border: 1px solid rgba(232,195,106,.7); border-radius: 3px; background: linear-gradient(180deg, rgba(36,28,16,.96), rgba(12,10,7,.96));
+    box-shadow: inset 0 0 0 3px rgba(8,7,5,.92), inset 0 0 0 4px rgba(232,195,106,.3), 0 18px 50px rgba(0,0,0,.65); }
+  #ed-obj-banner::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); border: 1px solid #2a1d0b; box-shadow: 0 0 0 3px rgba(8,7,5,.9), 0 0 14px rgba(232,195,106,.55); }
+  #ed-obj-banner .k { font: 700 11px Georgia, serif; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
+  #ed-obj-banner .t { margin-top: 5px; font: 700 18px/1.3 Georgia, serif; color: #f6ecd2; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+  #ed-obj-banner.completed .k { color: #f3d88f; }
+  #ed-obj-banner.completed { border-color: #f3d88f; box-shadow: inset 0 0 0 3px rgba(8,7,5,.92), inset 0 0 0 4px rgba(243,216,143,.45), 0 0 40px rgba(232,195,106,.3), 0 18px 50px rgba(0,0,0,.65); }
+  #ed-obj-banner.failed { border-color: rgba(224,90,70,.8); }
+  #ed-obj-banner.failed .k { color: #ff9c8a; }
+  #ed-obj-banner.show { animation: obj-banner 3.6s ease both; }
+  @keyframes obj-banner { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); } 9% { opacity: 1; transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } }
+  @keyframes obj-banner-still { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; } }
+
+  /* The tutorial as an advisor: a bronze plaque with the advisor's medallion and the step's pips. */
+  #ed-tutorial { border: 1px solid rgba(232,195,106,.6); border-radius: 3px; padding: 12px 14px 10px;
+    background: radial-gradient(ellipse at 0% 0%, rgba(232,195,106,.12), transparent 55%), linear-gradient(180deg, rgba(36,28,16,.96), rgba(14,12,8,.96));
+    box-shadow: inset 0 0 0 3px rgba(8,7,5,.9), inset 0 0 0 4px rgba(232,195,106,.26), 0 12px 32px rgba(0,0,0,.6); }
+  #ed-tutorial .tut-who { display: flex; align-items: center; gap: 10px; }
+  #ed-tutorial .tut-pic { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; overflow: hidden; border-radius: 50%; color: var(--gold);
+    background: radial-gradient(circle, rgba(232,195,106,.2), rgba(5,7,10,.7) 70%); box-shadow: 0 0 0 2px rgba(232,195,106,.6), 0 0 0 4px rgba(5,7,10,.85), 0 0 0 5px rgba(232,195,106,.25); }
+  #ed-tutorial .tut-pic svg { width: 100%; height: 100%; }
+  #ed-tutorial .tut-pic svg.sun { width: 26px; height: 26px; }
+  #ed-tutorial .tut-head { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 10px; letter-spacing: 2px; }
+  #ed-tutorial .tut-name { font: 700 13px Georgia, serif; letter-spacing: .5px; text-transform: none; color: #f2dfae; }
+  #ed-tutorial .tut-count { font-size: 9.5px; color: var(--gold-dim); }
+  #ed-tutorial .tut-pips { display: flex; gap: 4px; margin-top: 3px; }
+  #ed-tutorial .tut-pips i { width: 6px; height: 6px; transform: rotate(45deg); background: rgba(232,195,106,.2); }
+  #ed-tutorial .tut-pips i.on { background: var(--gold); }
+  #ed-tutorial .tut-pips i.now { background: #fff0bf; box-shadow: 0 0 6px rgba(255,240,191,.8); }
+  #ed-tutorial .tut-step { margin: 10px 0 6px; padding-top: 9px; border-top: 1px solid rgba(232,195,106,.2); color: #efe6cf; }
+  #ed-tutorial .tut-actions .ed-ghostbtn { padding: 4px 10px; font-size: 11px; border-color: rgba(232,195,106,.3); color: #cdbf9c; background: transparent; }
+
   /* Dialogue dock: left, above the minimap, so a long mission line never covers the party. */
   #ed-dialogue { position: absolute; left: var(--bar-gap); bottom: max(calc(var(--minimap-size) + 2 * var(--bar-gap)), calc(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap))); width: min(440px, 38vw); background: rgba(12,14,18,0.94); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 4px; padding: 10px 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; background-image: var(--weave); background-repeat: repeat-x; background-position: top; }
   #ed-dialogue.show { opacity: 1; }
@@ -622,6 +735,11 @@ export class HUD {
   private hotkeySlot = 0;
   private rightColumnEl!: HTMLElement;
   private objPanelEl!: HTMLElement;
+  private objBannerEl!: HTMLElement;
+  private objBannerQueue: { kind: 'new' | 'completed' | 'failed'; title: string }[] = [];
+  private objBannerBusy = false;
+  /** When each goal was first seen met, so it lingers ticked in the current list before archiving. */
+  private objDoneAt = new Map<string, number>();
   private objListEl!: HTMLElement;
   /** Objective state last rendered, so the archive `<details>` survives the 0.15 s refresh. */
   private objSignature = '';
@@ -656,6 +774,7 @@ export class HUD {
     this.buildBottom();
     this.buildMinimap();
     this.buildToasts();
+    this.buildObjectiveBanner();
     this.buildEraBanner();
     // Objectives, tutorial and shortcuts share one right-hand column (they must never overlap).
     this.rightColumnEl = this.el('div', '', this.root);
@@ -941,6 +1060,51 @@ export class HUD {
     });
   }
 
+  private buildObjectiveBanner(): void {
+    this.objBannerEl = this.el('div', '');
+    this.objBannerEl.id = 'ed-obj-banner';
+    this.objBannerEl.setAttribute('role', 'status');
+    this.objBannerEl.innerHTML = `<div class="k"></div><div class="t"></div>`;
+    this.objBannerEl.addEventListener('animationend', () => {
+      this.objBannerEl.classList.remove('show');
+      this.objBannerBusy = false;
+      this.nextObjectiveBanner();
+    });
+  }
+
+  /**
+   * Announce a goal as a campaign RTS does: a banner under the top bar, a sound and a ping on the minimap
+   * where the goal is. Banners queue, so a burst of goals reads one at a time.
+   */
+  announceObjective(
+    kind: 'new' | 'completed' | 'failed',
+    title: string,
+    at?: { x: number; z: number } | null,
+    id?: string,
+  ): void {
+    this.objBannerQueue.push({ kind, title });
+    if (kind === 'completed' && id) this.objDoneAt.set(id, performance.now());
+    if (at && kind !== 'failed') this.pingMap(at.x, at.z, kind === 'new');
+    if (kind === 'new') this.game.audio?.objectiveNew?.();
+    else if (kind === 'completed') this.game.audio?.objectiveDone?.();
+    else this.game.audio?.objectiveFailed?.();
+    this.nextObjectiveBanner();
+  }
+
+  private nextObjectiveBanner(): void {
+    if (this.objBannerBusy) return;
+    const next = this.objBannerQueue.shift();
+    if (!next) return;
+    this.objBannerBusy = true;
+    const act = ACT_TITLE.exec(next.title)?.[1];
+    const label = t(`hud.objective.banner.${next.kind}`);
+    this.objBannerEl.className = next.kind;
+    (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
+    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = next.title.replace(ACT_TITLE, '').trim();
+    void this.objBannerEl.offsetWidth;
+    this.objBannerEl.classList.add('show');
+  }
+
   private buildToasts(): void {
     this.toastsEl = this.el('div', '');
     this.toastsEl.id = 'ed-toasts';
@@ -950,7 +1114,7 @@ export class HUD {
     this.objPanelEl = this.el('div', '', this.rightColumnEl);
     this.objPanelEl.id = 'ed-objectives';
     this.objPanelEl.style.display = 'none';
-    this.objPanelEl.innerHTML = `<h4>${t('hud.objectives.title')}</h4>`;
+    this.objPanelEl.innerHTML = `<h4><span>${t('hud.objectives.title')}</span><span class="act"></span></h4>`;
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
@@ -975,15 +1139,29 @@ export class HUD {
   private buildTutorial(): void {
     this.tutorialEl = this.el('div', '', this.rightColumnEl);
     this.tutorialEl.id = 'ed-tutorial';
-    this.tutorialEl.innerHTML = `<div class="tut-head"><span>${t('hud.tutorial.title')}</span><span class="tut-count"></span></div><div class="tut-step"></div><div class="tut-actions"></div>`;
+    this.tutorialEl.innerHTML = `<div class="tut-who"><div class="tut-pic" aria-hidden="true"></div><div class="tut-head"><span class="tut-label">${t('hud.tutorial.title')}</span><span class="tut-name"></span><span class="tut-count"></span><span class="tut-pips" aria-hidden="true"></span></div></div><div class="tut-step"></div><div class="tut-actions"></div>`;
     this.tutorialStepEl = this.tutorialEl.querySelector('.tut-step') as HTMLElement;
     this.tutorialCountEl = this.tutorialEl.querySelector('.tut-count') as HTMLElement;
   }
 
   /** Show/update the tutorial panel. `onSkip` adds the skip button. */
-  showTutorialStep(text: string, index: number, total: number, onSkip?: () => void): void {
+  showTutorialStep(
+    text: string,
+    index: number,
+    total: number,
+    onSkip?: () => void,
+    advisor?: { name: string; portrait?: PortraitId },
+  ): void {
     this.tutorialStepEl.textContent = text;
     this.tutorialCountEl.textContent = t('hud.tutorial.step', { current: index + 1, total });
+    // The advisor who speaks the steps: a commander's portrait, or the sun medallion for a voice.
+    const pic = this.tutorialEl.querySelector('.tut-pic') as HTMLElement;
+    pic.innerHTML = advisor?.portrait ? portraitSvg(COMMANDERS[advisor.portrait], 42) : SUN_MEDALLION;
+    (this.tutorialEl.querySelector('.tut-name') as HTMLElement).textContent = advisor?.name ?? '';
+    (this.tutorialEl.querySelector('.tut-pips') as HTMLElement).innerHTML = Array.from(
+      { length: total },
+      (_, i) => `<i class="${i < index ? 'on' : i === index ? 'now' : ''}"></i>`,
+    ).join('');
     const actions = this.tutorialEl.querySelector('.tut-actions') as HTMLElement;
     actions.innerHTML = '';
     if (onSkip) {
@@ -1026,6 +1204,7 @@ export class HUD {
       title: titles[i],
       progress: item.state === 'activo' ? mis.getObjectiveProgress(item.def.id) : null,
     }));
+    const now = performance.now();
     // Re-render only when something visible changes, so the archive's open state is not lost.
     const signature = rows
       .map((row) => {
@@ -1035,19 +1214,46 @@ export class HUD {
         return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}` : ''}`;
       })
       .join('|');
-    if (signature === this.objSignature) return;
-    this.objSignature = signature;
+    const lingering = rows.filter(
+      (row) => row.state === 'completed' && now - (this.objDoneAt.get(row.def.id) ?? -Infinity) < OBJ_LINGER_MS,
+    );
+    if (`${signature}#${lingering.map((row) => row.def.id).join(',')}` === this.objSignature) return;
+    this.objSignature = `${signature}#${lingering.map((row) => row.def.id).join(',')}`;
     const archiveDetails = this.objListEl.querySelector('details');
     const archiveWasOpen = archiveDetails?.open ?? false;
     const archiveScroll = archiveDetails?.scrollTop ?? 0;
     const currentScroll = (this.objListEl.querySelector('.obj-current') as HTMLElement | null)?.scrollTop ?? 0;
-    const current = rows.filter((row) => row.state === 'activo' || row.state === 'pendiente');
-    const done = rows.filter((row) => row.state !== 'activo' && row.state !== 'pendiente');
+    // Only a goal announced as met during play lingers; one loaded or set already met goes straight to
+    // the archive.
+    const fresh = (row: (typeof rows)[number]): boolean =>
+      row.state === 'completed' && now - (this.objDoneAt.get(row.def.id) ?? -Infinity) < OBJ_LINGER_MS;
+    const current = rows.filter((row) => row.state === 'activo' || row.state === 'pendiente' || fresh(row));
+    const done = rows.filter((row) => !current.includes(row));
     const rowHtml = (row: (typeof rows)[number]): string => {
-      const cls = row.state === 'completed' ? 'done' : row.state === 'failed' ? 'failed' : '';
-      const suffix = row.progress ? ` (${this.objectiveProgressText(row.progress)})` : '';
-      return `<div class="obj ${cls}"><span class="mark">${this.objectiveMark(row.state)}</span><span>${row.title}${suffix}</span></div>`;
+      const cls = [
+        row.state === 'completed' ? 'done' : row.state === 'failed' ? 'failed' : '',
+        row.def.optional ? 'optional' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      const mark = row.state === 'completed' ? '✔' : row.state === 'failed' ? '✖' : objectiveIcon(row.def.kind);
+      // The act heads the panel and the section says a goal is secondary: neither repeats on the line.
+      const title = row.title.replace(ACT_TITLE, '').replace(t('hud.objectives.optionalSuffix'), '').trim();
+      return `<div class="obj ${cls}"><span class="mark">${mark}</span><div class="txt"><span class="ttl">${title}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}</div></div>`;
     };
+    const main = current.filter((row) => !row.def.optional);
+    const bonus = current.filter((row) => row.def.optional);
+    const section = (label: string, list: typeof current): string =>
+      list.length ? `<div class="obj-sec">${label}</div>${list.map(rowHtml).join('')}` : '';
+    // The heading names the current act: the latest one among the main goals (an earlier act's bonus goal
+    // may still be open), or among the bonus goals when no main goal is left.
+    const actOf = (list: typeof current): string | undefined =>
+      list
+        .map((row) => ACT_TITLE.exec(row.def.title)?.[1])
+        .filter(Boolean)
+        .pop();
+    const act = actOf(main) ?? actOf(bonus);
+    (this.objPanelEl.querySelector('h4 .act') as HTMLElement).textContent = act ?? '';
     const archive = done.length
       ? `<details class="obj-archive"${archiveWasOpen ? ' open' : ''}><summary>${this.archiveSummary(rows, done.length)}</summary>${done
           .map(rowHtml)
@@ -1055,9 +1261,10 @@ export class HUD {
       : '';
     // The current goals live in their own region: expanding the archive never scrolls them away.
     this.objListEl.innerHTML =
-      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${current
-        .map(rowHtml)
-        .join('')}</div>` + archive;
+      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${section(
+        t('hud.objectives.main'),
+        main,
+      )}${section(t('hud.objectives.bonus'), bonus)}</div>` + archive;
     const details = this.objListEl.querySelector('details');
     if (details) {
       // Force layout before restoring: Chromium clamps scrollTop on a node that has not received its
@@ -1134,8 +1341,10 @@ export class HUD {
     return `${t('hud.objectives.archive', { count: finished })} · ${parts.join(' · ')}`;
   }
 
-  private objectiveMark(state: ObjState): string {
-    return state === 'completed' ? '✔' : state === 'failed' ? '✖' : '○';
+  /** The goal's progress as a bar with its count (or clock) beside it. */
+  private objectiveBar(p: ObjectiveProgress): string {
+    const share = p.target > 0 ? Math.max(0, Math.min(1, p.current / p.target)) : 0;
+    return `<span class="bar"><i><b style="width:${(share * 100).toFixed(1)}%"></b></i><em>${this.objectiveProgressText(p)}</em></span>`;
   }
 
   private objectiveProgressText(p: ObjectiveProgress): string {

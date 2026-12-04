@@ -326,6 +326,26 @@ export class AudioEngine {
     this.timers.push(setTimeout(() => this.blip(659, 0.5, 'sine', 0.3), 320));
   }
 
+  /** Two rising notes over a soft drum: a new objective, as a campaign RTS announces one. */
+  objectiveNew(): void {
+    this.noise(0.25, 0.12, 180, 'lowpass');
+    this.blip(330, 0.35, 'triangle', 0.18);
+    this.timers.push(setTimeout(() => this.blip(494, 0.5, 'triangle', 0.16), 150));
+  }
+
+  /** A bright three-note rise for an objective met. */
+  objectiveDone(): void {
+    this.blip(523, 0.3, 'sine', 0.22);
+    this.timers.push(setTimeout(() => this.blip(659, 0.3, 'sine', 0.22), 120));
+    this.timers.push(setTimeout(() => this.blip(784, 0.55, 'sine', 0.24), 240));
+  }
+
+  /** A falling pair for an objective lost. */
+  objectiveFailed(): void {
+    this.blip(330, 0.4, 'triangle', 0.22, 300);
+    this.timers.push(setTimeout(() => this.blip(220, 0.7, 'triangle', 0.22, 180), 220));
+  }
+
   alarm(): void {
     this.blip(700, 0.2, 'square', 0.25, 700);
     this.timers.push(setTimeout(() => this.blip(520, 0.2, 'square', 0.25, 520), 260));

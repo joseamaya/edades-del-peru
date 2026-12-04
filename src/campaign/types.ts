@@ -442,6 +442,8 @@ export interface TutorialStepDef {
 }
 
 export interface TutorialDef {
+  /** Who speaks the steps: a commander's portrait, or a voice (Caral's «Voz del valle») with the sun medallion. */
+  advisor?: { name: string; portrait?: PortraitId };
   steps: TutorialStepDef[];
 }
 
