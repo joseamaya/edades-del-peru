@@ -1596,7 +1596,7 @@ slot is absent (offline / without assets).
 - **Tambotoco hero sculpt capture (in-engine evidence)**: `docs/media/tambotoco-hero-sculpt.webp`.
   - **Location**: `docs/media/tambotoco-hero-sculpt.webp` (864×405 WebP q90, 75 KB).
   - **Source**: `yarn art:pilot --tag=hero-close --quality=final --sizes=1600x900 --views=hero` on `52749102`
-    and `… --tag=sculpt2` on this branch, then
+    and `yarn art:pilot --tag=sculpt5 --quality=final --sizes=1600x900 --views=hero` on this branch, then
     `python3 scripts/compare_evidence.py --before=… --after=… --crop=495,285,430,405 --label-before="ANTES · base" --label-after="DESPUÉS · tallado" --out=docs/media/tambotoco-hero-sculpt.webp`.
     The `hero` view stops the loop and stages Manco with `idle` at a fixed time, so both halves share the pose
     and the camera.
