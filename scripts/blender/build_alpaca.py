@@ -2,8 +2,8 @@
 
 The llama (`build_llama.py`) is the tall pack animal; the alpaca is the fleece one: a metre at the
 shoulder, a short neck, a low head, short upright ears and a wool fringe over the eyes. Herding of
-llamas and alpacas is documented for the highlands (`docs/historia/comercio.md` §Evidencia;
-`docs/historia/civilizaciones/recuay.md` §Evidencia). The proportions are a stylised game abstraction, not
+llamas and alpacas is documented for the highlands (`docs/historia/comercio.md` §Evidencia; the «Economía» bullet of
+`docs/historia/civilizaciones/recuay.md`). The proportions are a stylised game abstraction, not
 a breed measurement.
 
 Game-safe output: Principled BSDF, flat colours, four materials, one skinned mesh, one armature. Units are

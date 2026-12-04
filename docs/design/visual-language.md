@@ -206,7 +206,7 @@ shrubs by region suitability (aridity, moisture, slope, beach), and
 the Andes and pelicans on the shore. The **llama pilot** uses the project llama
 (`scripts/blender/build_llama.py`) with `Idle`, `Walk` and `Eating` clips: it walks
 its deterministic orbit and stops to graze, grounded on the terrain.
-The **alpaca** uses its own project model (`scripts/blender/build_alpaca.py`, 2,800 triangles, 4 flat
+The **alpaca** uses its own project model (`scripts/blender/build_alpaca.py`, 2,798 triangles, 4 flat
 materials, `Idle`/`Walk`/`Eating`) on the llama rig, with short legs, a low head and a wool fringe so the
 highland herds read as two species; it also grazes the Tambotoco ayllu next to the llamas.
 The **vicuña** uses its own project model (`scripts/blender/build_vicuna.py`, 2,976 triangles, 4 flat
