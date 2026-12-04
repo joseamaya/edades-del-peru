@@ -51,7 +51,7 @@ Baseline: `a0352d5`, seed 777, 1600×900, `sitePhase=fundada`, acequia open, HUD
 | **Landscape** | Flat olive ground with visible tiling, teal water ribbon, identical low-poly trees, neon crop rows, scattered rocks. | No terrain layers, no vegetation groups, no atmospheric depth. The Caral vegetation kit is coastal and does not cover the highlands. | `cusco_valley` palette and layers; highland vegetation kit; clustered placement; water/path pass. |
 | **Light and materials** | Ambient-heavy, weak contact shadows, no ground shadows, flat stone and plaster. | The custom terrain `ShaderMaterial` declared `lights: false`, so the ground never received directional shadows (B11). Materials have micro-detail but no macro scale and little roughness break. | **B11 fixed in E1** (terrain samples the shadow map, low morning sun); vertex AO and macro maps still open. |
 | **Presentation** | The opening and act cards are in-engine but framed as aerial views; Inticancha reads as the same disc with more props. | No shot grammar; the foundation lacks a reward moment. | Re-frame the three beats; wide/detail/hero shots; foundation phase + camera + life. |
-| **Performance** | Pre-E1 baseline: 436,880/265 and 608,324/347. Caps: 500k/280 and 660k/360. E3a–E7 structural: **425,328 / 269** and **634,134 / 357** (kit 9,352/9 and 34,306/12; the opening sample varies with the animated shadow-frustum edge; the cap is the gate). High-quality frames scene: 450,930/270 (39 FPS) and 659,962/360 (33 FPS; the late frames rides the call cap, the structural late is 634,134/357). The complete render adds the shadow and refraction passes. `dist` is 30.28 / 40 MB. | Draw calls exceed the general ≤200 target. High quality runs at 33 FPS late on the iGPU, so the governor steps down below its 45 FPS window; low/medium stay above 30. `dist` has 9.72 MB of headroom. | The andes kit adds 9.4k/34.3k kit triangles; both structural and frames scene counts stay under the unchanged caps. The E7 production pass keeps the governor, LOD radius and caps honest; the late frames is at the call cap. E3c adds the fieldstone prop: the late kit becomes 45,506/14 (/16 cap) and the hardware frames late 602,167/322 at 35 FPS. The alpaca rigs bring the late scene to 589,907/322 structural and 615,759/326 frames at 38 FPS. Do not raise scene caps. |
+| **Performance** | Pre-E1 baseline: 436,880/265 and 608,324/347. Caps: 500k/280 and 660k/360. E3a–E7 structural: **425,328 / 269** and **634,134 / 357** (kit 9,352/9 and 34,306/12; the opening sample varies with the animated shadow-frustum edge; the cap is the gate). High-quality frames scene: 450,930/270 (39 FPS) and 659,962/360 (33 FPS; the late frames rides the call cap, the structural late is 634,134/357). The complete render adds the shadow and refraction passes. `dist` is 30.35 / 40 MB. | Draw calls exceed the general ≤200 target. High quality runs at 33 FPS late on the iGPU, so the governor steps down below its 45 FPS window; low/medium stay above 30. `dist` has 9.65 MB of headroom. | The andes kit adds 9.4k/34.3k kit triangles; both structural and frames scene counts stay under the unchanged caps. The E7 production pass keeps the governor, LOD radius and caps honest; the late frames is at the call cap. E3c adds the fieldstone prop: the late kit becomes 45,506/14 (/16 cap) and the hardware frames late 602,167/322 at 35 FPS. The alpaca rigs bring the late scene to 589,907/322 structural and 615,759/326 frames at 38 FPS. Do not raise scene caps. |
 | **Documentation** | `art-direction.md` was Caral-first; `campaign-quality-bar.md` and `tambotoco-model-mission.md` gave different performance numbers; “Visuals: Met” certified presence, not quality. | No Tambotoco standard and no measurable visual gate. | This pilot, the rewritten art direction and the reconciled quality bar. |
 
 The 2026-11-16 kit pass was a real improvement: coursed stone, thatch houses, qollqas, terraced fields and a
@@ -181,7 +181,7 @@ The pilot is approved only when all of these are true:
 - [x] No imperial Inca element and no invented species, name or date; certainty labels are updated. (Approved 2026-11-17.)
 - [x] `bench_scene.mjs --mission=m_tambotoco --assert` is within the 500k/280 and 660k/360 caps (E7: 425,328/269 and 634,134/357; after E3c the structural late is 576,659/322 with kit 45,506/14, and the hardware frames late 602,167/322 at 35 FPS).
 - [x] Integrated GPU ≥ 30 FPS at low/medium; high quality is measured and recorded (39/33 FPS, 25.6/30.1 ms p50).
-- [x] `yarn dist:check` ≤ 40 MB and the entry chunk ≤ 600 KB gzip (30.28 MB, 4 KB gzip).
+- [x] `yarn dist:check` ≤ 40 MB and the entry chunk ≤ 600 KB gzip (30.35 MB, 4 KB gzip).
 - [x] `yarn verify:fast`, `yarn art:validate` and the relevant tests pass (948 tests).
 - [x] The 3 × 3 before/after set is attached; the docs and provenance are current. Approved 2026-11-17; the 960×540 representatives are in `docs/media/tambotoco-e6-*` and the 3 × 3 sheets in `docs/media/tambotoco-e6-3x3-*`.
 - [x] A human has approved the reference captures. **Approved by the project owner on 2026-11-17.**
@@ -199,27 +199,27 @@ The pilot is approved only when all of these are true:
 | Rock outcrops | Blender prop kit | **Implemented (E3c, 2026-12-03)**: `andes_rock` draws the `rock` prop of the highland pack; the coast and the pack-less highland maps keep the primitive cluster | LOD0 140 / LOD1 80 tris, 1 draw | Five fieldstone boulders plus two slivers, one material with a COLOR_0 tone per boulder |
 | Water | `Water.ts` shader | Implemented | Existing | Cold palette, depth gradient, soft banks |
 | Paths | Terrain paint + stones | Implemented | Existing | Embedded stone, soft edges; remove the ladder look |
-| Ayar hero | CC0 rig + hero outfit GLB (E4b) + baked E7 proportion pass | **Implemented** | 9 draws / 7,230 scene tris measured (6,913 in the GLB) | `tambotoco_hero.glb`; male-only, 4 clips, 1.45 MB, 7 materials; baked head/hands +12%, shoulder/waist taper |
-| Common unit | Shared rig + Killke attire variant (E4a) | **Implemented** | 14 draws / 9,628 tris measured | Killke/ayllu palettes and rodela; shared asset |
+| Ayar hero | CC0 rig + hero outfit GLB (E4b) + baked E7 proportion pass + sculpt pass (2026-12-03) | **Implemented** | 7,192 tris / 9 meshes (`yarn hero:budget`; 6,875 in the GLB) | `tambotoco_hero.glb`; male-only, 6 clips, 1.54 MB, 7 materials; head/hands +12%, taper, then square shoulders, deeper chest, thicker limbs and a wider jaw |
+| Common unit | Shared rig + Killke attire variant (E4a) | **Implemented** | 9,874 tris / 16 meshes (`yarn hero:budget`, 2026-12-03; the 2026-11-17 probe measured 14 draws / 9,628 tris) | Killke/ayllu palettes and rodela; shared asset |
 | Llamas | Existing CC0 GLB | Implemented | Existing | Keep; check scale and grouping |
 | Household props (hearth, basket, bench…) | Caral prop kit + E7 procedural yard detail | **Implemented (2026-12-01)**: Inticancha loom/jars and Huanacaure offerings (E7); the hamlet household detail, the field cairns and the plaza jars restored, merged into the stone/earth families (no draw call; ~1k opening and ~2.9k late triangles) | 300 / — | Reuse where source-neutral |
 | Cinematic beats | Mission data + `CinematicPlayer` | **Implemented (E5)** | — | Hero/detail/wide shots; foundation reward; no new system |
-| Portraits / UI | Existing medallions | Implemented | — | Unique Ayar portraits remain future work |
+| Portraits / UI | Existing medallions | Implemented | — | Six Ayar medallions (`docs/media/ayar-portraits.webp`); painted likenesses stay out of scope, no face is documented |
 
 ## 8. Size ledger
 
-`dist/` is 30.28 MB of the 40 MB budget (ADR 0009). New assets must be offset in the same PR; the cap is not raised.
+`dist/` is 30.35 MB of the 40 MB budget (ADR 0009). New assets must be offset in the same PR; the cap is not raised.
 
 | Item | Estimated size | Offset |
 | --- | --- | --- |
-| Tambotoco hero character GLB (E4b) | **1.38 MB actual** | Male-only subset of the worker sources; the demo mannequin is already out of the bundle |
+| Tambotoco hero character GLB (E4b + sculpt) | **1.54 MB actual** | Male-only subset of the worker sources; the demo mannequin is already out of the bundle |
 | Highland fieldstone prop (E3c) | **0.010 MB actual** (5.7 KB + 4.3 KB) | Two meshopt GLBs replace the procedural cluster at runtime; one draw call, and the 10 KB sits inside the 9.7 MB of headroom |
 | Highland vegetation kit (molle, pacay, ichu × 2 LODs) | **0.216 MB actual (E3a)** | Meshopt, project-owned procedural geometry; no new textures |
 | Architecture hero GLBs (cave, monolith) | **0.100 MB actual (E2b)** | Replaced procedural geometry; no net addition |
 | Textures / macro maps | 0.3–0.5 MB | WebP; reuse atlases; remove unused maps |
-| **Total** | **1.8–2.8 MB** | **At least 2.5 MB of offsets** (E2b used 0.10 MB and freed 1.84 MB by not shipping the demo mannequin; E3a added 0.216 MB; E4b added 1.38 MB; E5 re-shot the captures (+0.02 MB); E7 replaced the hero (+0.07 MB); E3c added 0.010 MB; `dist` is 30.28 MB) |
+| **Total** | **1.8–2.8 MB** | **At least 2.5 MB of offsets** (E2b used 0.10 MB and freed 1.84 MB by not shipping the demo mannequin; E3a added 0.216 MB; E4b added 1.38 MB; E5 re-shot the captures (+0.02 MB); E7 replaced the hero (+0.07 MB); the sculpt pass re-encoded it (+0.09 MB over E4b); E3c added 0.010 MB; the alpaca +0.05 MB; `dist` is 30.35 MB) |
 
-The registry imports the gameplay GLBs explicitly; the demo mannequin is not shipped. The hero is preloaded only for `INCA_KILLKE` matches, and `dist` keeps 9.72 MB of headroom against the 40 MB cap (ADR 0009).
+The registry imports the gameplay GLBs explicitly; the demo mannequin is not shipped. The hero is preloaded only for `INCA_KILLKE` matches, and `dist` keeps 9.65 MB of headroom against the 40 MB cap (ADR 0009).
 
 ## 9. Backlog
 
@@ -265,8 +265,10 @@ Priorities are ordered by visual impact per engineering day. Each item includes 
 
 ### P2 · Polish after approval
 
-9. Household props, extra fauna and micro-detail; UI portraits if the field identity changes. **E7:** partial — Inticancha yard detail and Huanacaure offerings shipped; the hamlet props, field cairns and plaza jars hit the frames cap and were reverted (restored on 2026-12-01, once the late view had ~90k triangles of headroom); the llama/vicuña/condor groups are now joined by alpacas (`build_alpaca.py`, `docs/media/alpaca-herd.webp`). The fieldstone prop and the alpaca shipped on 2026-12-03 (`docs/media/tambotoco-andes-rock.webp`); the hand-sculpted body remains future work.
-10. Standardize the palette/material/pipeline method for the next campaign. **E7:** the `models:hero` chain now records base build → Blender proportion pass → meshopt, the terrain palette carries an optional `macro` budget, and the E6/E7 capture/publish/compare scripts are the reproducible evidence pipeline.
+9. Household props, extra fauna and micro-detail; UI portraits if the field identity changes. **E7:** partial — Inticancha yard detail and Huanacaure offerings shipped; the hamlet props, field cairns and plaza jars hit the frames cap and were reverted (restored on 2026-12-01, once the late view had ~90k triangles of headroom); the llama/vicuña/condor groups are now joined by alpacas (`build_alpaca.py`, `docs/media/alpaca-herd.webp`). The fieldstone prop and the alpaca shipped on 2026-12-03 (`docs/media/tambotoco-andes-rock.webp`) and the hero sculpt pass on 2026-12-03 (`docs/media/tambotoco-hero-sculpt.webp`). The body work listed here
+shipped as that vertex-only pass; a retopologised 6.5–7-head body with a face remains open, and painted
+likenesses stay out of scope because no face is documented.
+10. Standardize the palette/material/pipeline method for the next campaign. **E7:** the `models:hero` chain now records base build → Blender proportion and sculpt passes → meshopt, the terrain palette carries an optional `macro` budget, and the E6/E7 capture/publish/compare scripts are the reproducible evidence pipeline.
 
 ## 10. Stages
 
@@ -367,6 +369,8 @@ Recorded 2026-11-16:
 | 2026-11-17 | `yarn art:pilot --tag=e6 --quality=final --sizes=1280x720,1600x900,1920x1080 --views=hualla,acequia,inticancha` | After 3 × 3, final look (review/) |
 | 2026-11-17 | `node scripts/publish_tambotoco_e6.mjs` + approval | Published `docs/media/tambotoco-e6-{hualla,acequia,inticancha}-{before,after,final}.webp` (960×540) |
 | 2026-11-17 | `yarn models:hero` (base build → Blender sculpt → meshopt `--hero`) | `tambotoco_hero.glb` 1.45 MB, 4 clips, baked head/hands +12% and taper; 7,230 scene tris / 9 draws (6,913 in the GLB) |
+| 2026-12-03 | `yarn models:hero` (base → proportion bake → `sculpt_tambotoco_hero.py` → meshopt) | `tambotoco_hero.glb` **1.54 MB, 6,875 GLB tris**, 7,192 tris / 9 meshes (`hero:budget`); vertex-only sculpt, skinning and clips unchanged |
+| 2026-12-03 | `yarn art:pilot --tag=hero-close --quality=final --sizes=1600x900 --views=hero` on `52749102` and `--tag=sculpt5` on the branch, then `python3 scripts/compare_evidence.py --before=… --after=… --crop=495,285,430,405 --out=docs/media/tambotoco-hero-sculpt.webp` | **`docs/media/tambotoco-hero-sculpt.webp`**: Manco, base body vs sculpted (chest +31 mm, arms +21 mm, calves +13 mm, feet +23 mm, jaw +6 mm) |
 | 2026-11-17 | `yarn art:pilot --tag=e7 --quality=neutral / final --sizes=1280x720,1600x900,1920x1080 --views=hualla,acequia,inticancha` | E7 3 × 3 set; published as `docs/media/tambotoco-e7-*` |
 | 2026-11-17 | `node scripts/capture_art_pilot.mjs --tag=e7-hero --quality=final --sizes=1600x900 --views=hero` | Baked-proportion hero; published as `docs/media/tambotoco-e7-hero.webp` |
 | 2026-11-17 | `node scripts/capture_art_pilot.mjs --tag=e7-detail --quality=neutral --sizes=1600x900 --views=shrineClose,inticanchaClose` | Huanacaure offerings and the Inticancha yard; published as `docs/media/tambotoco-e7-{shrine,yard}.webp` |

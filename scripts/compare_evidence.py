@@ -21,6 +21,10 @@ def main() -> None:
     parser.add_argument("--after", nargs="+", required=True)
     parser.add_argument("--names", nargs="*", default=[])
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--crop",
+        help="crop both sides before composing, as x,y,w,h in source pixels (same region on each capture)",
+    )
     parser.add_argument("--label-before", default="Antes")
     parser.add_argument("--label-after", default="Después")
     args = parser.parse_args()
@@ -29,8 +33,21 @@ def main() -> None:
     if len(args.names) and len(args.names) != len(args.before):
         raise SystemExit("--names must match the number of pairs")
 
-    before = [Image.open(path).convert("RGB") for path in args.before]
-    after = [Image.open(path).convert("RGB") for path in args.after]
+    box = None
+    if args.crop:
+        x, y, w, h = (int(value) for value in args.crop.split(","))
+        box = (x, y, x + w, y + h)
+
+    def load(path: str) -> Image.Image:
+        image = Image.open(path).convert("RGB")
+        if box:
+            if box[0] < 0 or box[1] < 0 or box[2] > image.width or box[3] > image.height:
+                raise SystemExit(f"--crop {args.crop} does not fit {path} ({image.width}x{image.height})")
+            return image.crop(box)
+        return image
+
+    before = [load(path) for path in args.before]
+    after = [load(path) for path in args.after]
     if len(before) == 1:
         width, height = before[0].size
         canvas = Image.new("RGB", (width * 2 + 4, height), (30, 30, 30))

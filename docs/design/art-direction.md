@@ -119,7 +119,8 @@ No asset is accepted because it looks good at close range. It must read at 54 fi
   9 / 10.1k for the Wari, 9 / 9.1k for the Chimú and 6 / 9.7k for the late realista. A 12-unit formation
   measures 108 / 72 / 72 / 108 / 108 / 108 / 72 draws and 0.13–0.14 ms/frame of mixer work. The same rig
   now ships `Jog_Fwd_Loop` for `run`, `Hit_Chest` as a presentation-only hit overlay, and a baked ~7.1-head
-  proportion pass. A 6.5–7-head sculpt, the face and a bind-safe character GLB remain open.
+  proportion pass, and Manco's 2026-12-03 vertex-only sculpt pass shapes the shared body without a re-skin.
+  A full 6.5–7-head rebuild, the face and a bind-safe character GLB remain open.
 
 ### 4.2 Architecture
 
@@ -449,8 +450,9 @@ certainty"; the historical basis is [`../historia/campanas/tambotoco.md`](../his
    proportions, the `cusco_valley`-scoped terrain macro/AO and the Inticancha yard/Huanacaure offerings
    (captured as `docs/media/tambotoco-e7-{hero,shrine,yard}.webp`). The
    hamlet props, field cairns and plaza jars were reverted by the late frames cap; unique outfits/portraits
-   for the eight Ayar and a hand-sculpted body remain future work (the highland fieldstone prop and the
-   project alpaca shipped on 2026-12-03: `docs/media/tambotoco-andes-rock.webp`, `docs/media/alpaca-herd.webp`). The
+   for the eight Ayar remain future work; the highland fieldstone prop, the project alpaca and the hero
+   sculpt pass shipped on 2026-12-03 (`docs/media/tambotoco-andes-rock.webp`, `docs/media/alpaca-herd.webp`,
+   `docs/media/tambotoco-hero-sculpt.webp`). The
    3 x 3 E7 captures and the 3X recording (a victory; the optional goals are missed) are the
    review artifacts.
 

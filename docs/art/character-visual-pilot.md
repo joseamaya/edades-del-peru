@@ -304,7 +304,8 @@ through Blender splits its welded vertices and grew the shared GLB by ~0.17 MB (
 the browser pass adds ~0.5 KB. The hero keeps the Blender authoring path because it is a separate asset.
 
 **Remaining gap.** ~7.0–7.2 heads is inside the 6.5–7 band only at the edge; a true 6.5–7-head character needs
-a body-specific sculpt/retopology, not another uniform scale. The face is still the painted source texture: no
+a body-specific sculpt/retopology, not another uniform scale. Manco's 2026-12-03 vertex-only sculpt pass
+(`scripts/blender/sculpt_tambotoco_hero.py`) is the first step there; the face is still the painted source texture: no
 geometric nose, jaw or eyelids. The **mounted rider** is a separate procedural Blender rig
 (`build_mounted_rig.py`) and keeps ~8 heads; it is a follow-up, not part of this pass.
 `tests/visual/baseline.json` was regenerated for the 26 affected scenes with `yarn visual:update` on the
@@ -315,7 +316,7 @@ the silhouette change alone.
 
 1. **Body and face.** §10 took the shared body from ~8 to ~7.1 heads with the baked head/hand scale and waist
    taper, so the face and hands read better. It is still a uniform scale on the CC0 body, not a body-specific
-   sculpt: 6.5–7 heads, a geometric nose/jaw and eyelids remain open.
+   sculpt: 6.5–7 heads, a geometric nose and eyelids remain open (Manco has the chest/shoulder/limb pass).
 2. **Bind-matrix-safe GLB export.** Re-exporting the finished worker GLB remains blocked by the shared-skeleton
    problem in §2. A future body replacement should start from the original Quaternius sources (the
    `tambotoco_hero.glb` path) or prove that its export preserves the inverse bind matrices and tracks.

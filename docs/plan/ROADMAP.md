@@ -18,12 +18,12 @@ This is the engineering roadmap, not the content proposal. The live per-mission 
   Lima, La Junta and Arica intro renders are approved, and the site-view review closed on 2026-11-23.
 - **Art pending:** the released missions' art reviews closed on 2026-11-23 (every row `Met` except Caral's
   late stone houses, awaiting the owner's approval). The Ayar outfit and medallion pass shipped (six kits,
-  Manco's bespoke asset, Mama Raua's documented gap); only the Tambotoco pilot's hand-sculpted body remains,
-  and the highland fieldstone prop and the alpaca shipped on 2026-12-03.
+  Manco's bespoke asset, Mama Raua's documented gap); the highland fieldstone prop, the alpaca and the hero
+  sculpt pass shipped on 2026-12-03, so the pilot's remaining items are done.
 - **Art direction:** Tambotoco is the new reference scene; E0–E6 of the pilot are implemented (docs,
   terrain shadows, palette, plaza, Killke kit architecture, cave/huaca GLBs, highland vegetation,
   soft banks/ford and paths, Killke/ayllu variants, the Manco GLB, hero/detail/wide beats and the 3 × 3
-  validation set) and the pilot closed with the 2026-11-17 approval; E7 was delivered on 2026-11-17 (baked hero proportions, scoped terrain macro, Inticancha/shrine detail; the 3X recording wins with the optional goals missed), with unique Ayar outfits/portraits, the highland fieldstone prop and the alpaca shipped, and a hand-sculpted body as future work
+  validation set) and the pilot closed with the 2026-11-17 approval; E7 was delivered on 2026-11-17 (baked hero proportions, scoped terrain macro, Inticancha/shrine detail; the 3X recording wins with the optional goals missed), with unique Ayar outfits/portraits, the highland fieldstone prop, the alpaca and the hero sculpt pass shipped
   ([`../design/tambotoco-art-pilot.md`](../design/tambotoco-art-pilot.md)).
 - **Open release work:** the itch.io upload (the zip ships on the GitHub release; `butler` is not installed)
   and the human playtests. Art review closed 2026-11-23; the real-GPU pass covers all 24 site views and was
