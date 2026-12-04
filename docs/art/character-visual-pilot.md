@@ -310,7 +310,7 @@ the browser pass adds ~0.5 KB. The hero keeps the Blender authoring path because
 **Remaining gap.** The shared worker bodies sit at 7.0–7.2 heads. Manco now lands at 6.95: the 2026-12-04
 head pass (`scripts/blender/refine_tambotoco_hero_head.py`) grows the head 4.5 % around its pivot, sculpts a
 geometric nose and brow ridge, and repaints the source face (eyes, brows, mouth) at the atlas' own
-mesh, replacing the separate eye and brow meshes. The eyes and mouth are still paint rather than modelled
+landmarks, replacing the separate eye and brow meshes. The eyes and mouth are still paint rather than modelled
 eyelids, and the head keeps the shared CC0 topology, so a retopologised head with modelled eyelids remains
 open. The **mounted rider** is a separate procedural Blender rig (`build_mounted_rig.py`) and keeps ~8 heads;
 it is a follow-up, not part of this pass.
