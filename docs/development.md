@@ -542,8 +542,11 @@ Definition of Done and the building audit see
 - **Hero model chain**: `yarn models:hero` builds the male-only base hero, runs
   `scripts/blender/bake_character_proportions.py` to bake the head/hand proportions and shoulder/waist taper,
   then `scripts/blender/sculpt_tambotoco_hero.py` to shape the body (vertex-only, so skinning and clips stay),
-  then meshopt-encodes with `simplify_caral_worker.mjs --hero` (which keeps the longer tunic). Blender is a
-  local authoring tool, not a CI dependency; the GLB is committed.
+  then meshopt-encodes with `simplify_caral_worker.mjs --hero` (which keeps the longer tunic), then
+  `scripts/blender/refine_tambotoco_hero_head.py` for the 6.5–7-head proportion, the nose/brow and the face
+  paint, and meshopt-encodes once more. The second encode is deliberate: the head pass runs on the already
+  simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
+  dependency; the GLB is committed.
 - **Mission camera cues**: the `camera` trigger effect accepts optional `zoom`/`seconds`; a zoomed cue calls
   `Camera.flyTo(..., holdClock=false)`, so it frames a place without stalling the mission clock. Only the
   opening flight (`playIntro`) keeps `holdClock` true. A manual pan (WASD/arrows, the edge band after its

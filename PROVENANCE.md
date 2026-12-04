@@ -1583,8 +1583,8 @@ slot is absent (offline / without assets).
   depth +31 mm, arm thickness +21 mm, calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm)
   are still the ones recorded by the 2026-12-03 evidence.
   - Built by `yarn models:hero`: base → proportion bake → body sculpt → meshopt → head refine → meshopt.
-  - SHA-256: `60d70e349c6d2cebfa3dd4a9c78cb6dc6c3b195105deedf3c74fe0262620ccea` (1,117,828 bytes).
-  - Contents: 5 skinned meshes / 5 materials (plus the unskinned source helper), 6 clips, one 65-bone
+  - SHA-256: `9bbed7d430be61320c02c4b4a1508be90175547e9b51c7b3890408889466cc3d` (1,118,052 bytes).
+  - Contents: 5 skinned meshes / 5 materials, 6 clips, one 65-bone
     skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
     including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
     and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
@@ -1592,7 +1592,7 @@ slot is absent (offline / without assets).
   - **Location**: `docs/media/tambotoco-hero-face.webp` (684×360 WebP q90, 43 KB).
   - **Source**: `yarn art:pilot --tag=hero-face-old --quality=final --sizes=1600x900 --views=heroFace` with the
     `main` asset (`83ab438f…`) and `yarn art:pilot --tag=hero-face-new --quality=final --sizes=1600x900
-    --views=heroFace` with this branch's asset (`60d70e34…`), then
+    --views=heroFace` with this branch's asset (`9bbed7d4…`), then
     `python3 scripts/compare_evidence.py --before=review/art-pilot-hero-face-old-final-1600x900-heroFace.png
     --after=review/art-pilot-hero-face-new-final-1600x900-heroFace.png --crop=640,410,340,360
     --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95" --out=docs/media/tambotoco-hero-face.webp`.

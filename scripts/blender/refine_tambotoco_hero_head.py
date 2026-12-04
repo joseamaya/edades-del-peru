@@ -7,7 +7,7 @@ vertices: no new topology, bones, clips or weights.
 
 - The head grows 4.5 % around the `Head` pivot (body, eyes, brows and hair together) and lands at ~6.95
   heads instead of 7.21, inside the art direction's 6.5-7 band (`docs/design/tambotoco-art-pilot.md` §2).
-- The nose bridge/tip, the alae and a brow ridge are sculpted from fractions of the head height, so the
+- The nose bridge/tip, the alae and a brow ridge are placed from fractions of the head height, so the
   strokes stay on the face if the proportion bake moves the head.
 - The source texture's faint face is repainted in place (eyes, brows, a mouth line) over a soft skin base
   sampled from its own border, and the separate eye and brow meshes are removed. The paint is aligned with
@@ -63,7 +63,7 @@ def head_vertices(obj):
 
 
 def boost_head(obj, pivot):
-    """Grow the head around the Head bone; the eyes, brows and hair are scaled too, so the face stays fitted."""
+    """Grow the head around the Head bone; the hair is scaled with it so the hairline stays fitted."""
     if 'Head' not in [group.name for group in obj.vertex_groups]:
         return
     for vertex in head_vertices(obj):
@@ -105,7 +105,7 @@ def refine_head(body):
 
 
 def paint_face(body):
-    """Repaint the source texture's faint face with UVs raycast on the mesh, so the paint follows the sculpt."""
+    """Repaint the source texture's faint face: landmark UVs are raycast on the mesh, then painted in the atlas."""
     material = body.material_slots[0].material
     image = next(
         node.image for node in material.node_tree.nodes if node.type == 'TEX_IMAGE' and node.image is not None
@@ -115,9 +115,20 @@ def paint_face(body):
     width, height = image.size
     pixels = np.array(image.pixels[:], dtype=np.float32).reshape(height, width, 4)
     xs, ys = np.meshgrid(np.arange(width), np.arange(height))
+    uv_layer = body.data.uv_layers.active.data
 
     def image_row(y):
         return height - 1 - y
+
+    def uv_pixel(x, z):
+        """Where a front-facing point of the face lands in the atlas; keeps the paint on the sculpted head."""
+        hit, _location, _normal, index = body.ray_cast(Vector((x, -1.0, z)), Vector((0.0, 1.0, 0.0)))
+        if not hit:
+            raise SystemExit(f'face paint raycast missed the head at {x:.3f}, {z:.3f}')
+        polygon = body.data.polygons[index]
+        u = sum(uv_layer[li].uv[0] for li in polygon.loop_indices) / len(polygon.loop_indices)
+        v = sum(uv_layer[li].uv[1] for li in polygon.loop_indices) / len(polygon.loop_indices)
+        return (round(u * width), round((1 - v) * height))
 
     def ellipse(cx, cy, rx, ry, soft):
         d = np.sqrt(((xs - cx) / rx) ** 2 + ((ys - image_row(cy)) / ry) ** 2)
@@ -153,18 +164,22 @@ def paint_face(body):
     skin = np.median(np.concatenate([sample.reshape(-1, 3) for sample in samples]), axis=0)
     paint(ellipse(205, 215, 135, 115, 90), skin, 0.85)
     paint(ellipse(205, 225, 110, 90, 60), skin, 0.6)
-    # UV pixels from a front raycast on the face: (x, y, z) -> loop UV -> texture pixel.
-    for cx, cy in ((200, 171), (274, 164)):
+    head = head_vertices(body)
+    head_min = min(v.co.z for v in head)
+    head_span = max(v.co.z for v in head) - head_min
+    eyes = [uv_pixel(side * 0.036, head_min + 0.40 * head_span) for side in (-1, 1)]
+    mouth = uv_pixel(0.0, head_min + 0.165 * head_span)
+    for cx, cy in eyes:
         paint(ellipse(cx, cy - 4, 15, 4.5, 1.6), srgb(44, 28, 20), 0.35)
         paint(ellipse(cx, cy, 14, 8, 1.2), srgb(238, 226, 210), 0.9)
         paint(ellipse(cx, cy, 6.8, 6.8, 0.9), srgb(88, 56, 32), 1.0)
         paint(ellipse(cx, cy, 2.8, 2.8, 0.6), srgb(18, 12, 9), 1.0)
         paint(ellipse(cx - 2, cy - 2, 1.2, 1.2, 0.5), srgb(252, 246, 236), 0.9)
         paint(ellipse(cx, cy - 7, 13, 2, 0.8), srgb(36, 24, 16), 0.45)
-    paint(band(172, 154, 228, 149, 3.2, 1.4), srgb(32, 22, 15), 0.7)
-    paint(band(248, 147, 302, 142, 3.2, 1.4), srgb(32, 22, 15), 0.7)
-    paint(band(197, 250, 251, 250, 1.7, 0.9), srgb(58, 34, 24), 0.9)
-    paint(band(203, 256, 245, 256, 3, 1.6), srgb(176, 120, 92), 0.18)
+        # The brow sits above the eye it belongs to; the eye's UV is the stable anchor on this atlas.
+        paint(band(cx - 28, cy - 16, cx + 28, cy - 21, 3.2, 1.4), srgb(32, 22, 15), 0.7)
+    paint(band(mouth[0] - 27, mouth[1], mouth[0] + 27, mouth[1], 1.7, 0.9), srgb(58, 34, 24), 0.9)
+    paint(band(mouth[0] - 21, mouth[1] + 6, mouth[0] + 21, mouth[1] + 6, 3, 1.6), srgb(176, 120, 92), 0.18)
     image.pixels = pixels.ravel().tolist()
     image.pack()
 

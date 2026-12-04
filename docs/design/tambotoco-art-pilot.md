@@ -269,7 +269,7 @@ Priorities are ordered by visual impact per engineering day. Each item includes 
 shipped as that vertex-only pass, and the 2026-12-04 head pass (`docs/media/tambotoco-hero-face.webp`) lands
 the hero at 6.95 heads with a geometric nose/brow and a painted face; a retopologised head with modelled
 eyelids remains open, and painted likenesses stay out of scope because no face is documented.
-10. Standardize the palette/material/pipeline method for the next campaign. **E7:** the `models:hero` chain now records base build → Blender proportion and sculpt passes → meshopt, the terrain palette carries an optional `macro` budget, and the E6/E7 capture/publish/compare scripts are the reproducible evidence pipeline.
+10. Standardize the palette/material/pipeline method for the next campaign. **E7:** the `models:hero` chain now records base build → Blender proportion and sculpt passes → meshopt → head refine → meshopt, the terrain palette carries an optional `macro` budget, and the E6/E7 capture/publish/compare scripts are the reproducible evidence pipeline.
 
 ## 10. Stages
 
@@ -334,7 +334,7 @@ Recorded 2026-11-16:
 | 2026-12-03 | `blender --background --python scripts/blender/build_alpaca.py` + `yarn art:models --only=alpaca` | `alpaca.glb` **2,798 tris / 4 materials → one skinned mesh**, 52.2 KB after meshopt; `Idle`/`Walk`/`Eating` |
 | 2026-12-03 | `yarn capture:fauna --scene=andes-alpaca` | **`docs/media/alpaca-herd.webp`**: the alpaca in `m_tambotoco`, seed 777, framed by the committed fauna capture |
 | 2026-12-03 | `node scripts/bench_scene.mjs --mission=m_tambotoco --stage=late --assert` and `--gpu --frames --quality=high --assert` | Late **589,907 / 322** structural; **615,759 / 326** frames at **38 FPS** (p50 26.6 ms) with the alpaca herd |
-| 2026-12-04 | `yarn models:hero` + `yarn hero:budget` | Hero **6.95 heads** (was 7.21); 6,380 tris / 7 meshes; GLB **1,117,828 B / 6,090 tris / 5 materials**; `dist` 29.95 MB |
+| 2026-12-04 | `yarn models:hero` + `yarn hero:budget` | Hero **6.95 heads** (was 7.21); 6,380 tris / 7 meshes; GLB **1,118,052 B / 6,090 tris / 5 materials**; `dist` 29.95 MB |
 | 2026-12-04 | `yarn art:pilot --tag=hero-face-old` / `--tag=hero-face-new` `--quality=final --sizes=1600x900 --views=heroFace` + `scripts/compare_evidence.py --crop=640,410,340,360` | **`docs/media/tambotoco-hero-face.webp`**: Manco at 7.21 heads on `main` vs 6.95 with eyes, brows, nose and mouth |
 | 2026-12-04 | `yarn trailer:mission --mission=m_tambotoco --format=16x9 --gpu` (and 9x16) | Re-recorded 26.0 s cuts and rebuilt posters with the new hero head |
 | 2026-11-17 | `yarn art:pilot --tag=e2b4 --quality=neutral --sizes=1600x900 --views=cave,shrine` | E2b PNGs; published as `docs/media/tambotoco-e2b-{cave,huaca}-{before,after}.webp` |
