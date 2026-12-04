@@ -89,7 +89,7 @@ describe('La Ciudad de los Reyes', () => {
 
   it('ships a tutorial and an epilogue that leaves Cusco besieged', () => {
     const tutorial = tutorialForMission('m_lima')!;
-    expect(tutorial.steps.map((s) => s.id)).toEqual(expect.arrayContaining(['traza', 'cabildo', 'cerco', 'ruptura']));
+    expect(tutorial.steps.map((s) => s.id)).toEqual(expect.arrayContaining(['traza', 'cabildo', 'cerco']));
     const edu = getEducational('m_lima')!;
     expect(edu.epilogue).toContain('Cusco');
     expect(edu.sources.length).toBeGreaterThan(0);

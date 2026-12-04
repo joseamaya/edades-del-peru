@@ -1,3 +1,4 @@
+import { RELEASED_MISSIONS } from '../src/campaign/defs/campaigns';
 import { describe, it, expect } from 'vitest';
 import { Tutorial, tutorialText } from '../src/campaign/Tutorial';
 import { DEFAULT_KEYMAP } from '../src/core/hotkeys';
@@ -308,6 +309,41 @@ describe('tutorial build baselines', () => {
       for (const step of def.steps) {
         if (step.check.type !== 'build') continue;
         expect(step.check.baseline, `${missionId}/${step.id}`).toBe(baseline.get(step.check.buildingKind));
+      }
+    }
+  });
+});
+
+describe('tutorial policy', () => {
+  // The missions that open a campaign teach the basics, since any campaign can be played first.
+  const openers = new Set(['m1_caral', 'm_tambotoco', 'm_lima', 'm_junta_cusco', 'm_tarapaca']);
+
+  it('gives every released mission an advisor and a first step shown at the start', () => {
+    for (const mission of RELEASED_MISSIONS) {
+      const tutorial = tutorialForMission(mission.id);
+      expect(tutorial, `${mission.id} tutorial`).toBeDefined();
+      expect(tutorial!.advisor?.name, `${mission.id} advisor`).toBeTruthy();
+      expect(tutorial!.steps.length, `${mission.id} steps`).toBeGreaterThanOrEqual(2);
+      expect(tutorial!.steps[0]!.gateObjective, `${mission.id} first step`).toBeUndefined();
+    }
+  });
+
+  it('teaches the selection basics only in the missions that open a campaign', () => {
+    for (const mission of RELEASED_MISSIONS) {
+      const basics = tutorialForMission(mission.id)!.steps.filter((step) =>
+        /^(Selecciona a|Arrastra un recuadro)/.test(step.text),
+      );
+      if (!openers.has(mission.id)) expect(basics, `${mission.id} repeats the basics`).toEqual([]);
+    }
+  });
+
+  it('gates every step on an objective of its own mission', () => {
+    for (const mission of RELEASED_MISSIONS) {
+      const ids = new Set(mission.objectives.map((o) => o.id));
+      for (const step of tutorialForMission(mission.id)!.steps) {
+        if (step.gateObjective) expect(ids.has(step.gateObjective), `${mission.id}/${step.id} gate`).toBe(true);
+        if ('objectiveId' in step.check)
+          expect(ids.has(step.check.objectiveId), `${mission.id}/${step.id} check`).toBe(true);
       }
     }
   });

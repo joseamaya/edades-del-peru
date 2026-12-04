@@ -439,19 +439,20 @@ describe('campaign educational content', () => {
 
   it('chapter IV has briefings and guided tutorials', () => {
     for (const [id, steps] of [
-      ['m_cusco_1536', 5],
-      ['m_vilcabamba', 6],
-      ['m_lima_1821', 5],
-      ['m8_independencia', 5],
-      ['m_real_felipe', 5],
-      ['m9_guerra_pacifico', 5],
-      ['m_tarapaca', 5],
-      ['m_miraflores', 5],
-      ['m_brena', 5],
+      ['m_cusco_1536', 2],
+      ['m_vilcabamba', 2],
+      ['m_lima_1821', 2],
+      ['m8_independencia', 2],
+      ['m_real_felipe', 2],
+      ['m9_guerra_pacifico', 3],
+      ['m_tarapaca', 3],
+      ['m_miraflores', 2],
+      ['m_brena', 2],
     ] as const) {
       const mis = MISSIONS.find((m) => m.id === id)!;
       expect(mis.tutorial, `${id} tutorial flag`).toBe(true);
       expect(getEducational(id)?.briefing?.length, `${id} briefing`).toBeGreaterThan(40);
+      // Later missions teach only what they introduce, so the step count is the mission's own.
       expect(tutorialForMission(id)?.steps.length, `${id} tutorial steps`).toBe(steps);
     }
   });
@@ -484,11 +485,11 @@ describe('campaign educational content', () => {
     }
   });
 
-  it('chapter III has a briefing and a six-step guided tutorial', () => {
+  it('chapter III has a briefing and a guided tutorial', () => {
     const mis = MISSIONS.find((m) => m.id === 'm7_tupac_amaru')!;
     expect(mis.tutorial).toBe(true);
     expect(getEducational(mis.id)?.briefing?.length).toBeGreaterThan(40);
-    expect(tutorialForMission(mis.id)?.steps.length).toBe(6);
+    expect(tutorialForMission(mis.id)?.steps.length).toBeGreaterThanOrEqual(2);
   });
 
   it('m3 briefing does not spoil its hidden huaca or exchange goals', () => {
@@ -506,7 +507,7 @@ describe('campaign educational content', () => {
       const mis = MISSIONS.find((m) => m.id === id)!;
       expect(mis.tutorial, `${id} tutorial flag`).toBe(true);
       expect(getEducational(id)?.briefing?.length, `${id} briefing`).toBeGreaterThan(40);
-      expect(tutorialForMission(id)?.steps.length, `${id} tutorial steps`).toBeGreaterThanOrEqual(3);
+      expect(tutorialForMission(id)?.steps.length, `${id} tutorial steps`).toBeGreaterThanOrEqual(2);
     }
   });
 

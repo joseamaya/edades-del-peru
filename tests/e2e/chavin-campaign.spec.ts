@@ -138,7 +138,7 @@ test('m2 plays the four acts from the offering to the documented decline', async
   expect(out.ended).toBe(true);
 });
 
-test('m2 briefing hides later acts and the tutorial starts with nine non-blocking steps', async ({ page }) => {
+test('m2 briefing hides later acts and the advisor teaches the offering', async ({ page }) => {
   const tick = (seconds: number) =>
     page.evaluate((duration: number) => {
       const g = (window as unknown as { game: any }).game;
@@ -163,16 +163,10 @@ test('m2 briefing hides later acts and the tutorial starts with nine non-blockin
   await tick(2);
   const tutorial = page.locator('#ed-tutorial');
   await expect(tutorial).toBeVisible({ timeout: 30_000 });
-  await expect(tutorial).toContainText('Selecciona a tus obreros');
-  await expect(tutorial).toContainText('Paso 1 / 9');
-
-  await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
-    g.selectedUnits = [worker.id];
-  });
-  await tick(0.2);
-  await expect(tutorial).toContainText('Lleva un obrero', { timeout: 10_000 });
+  // Caral taught the selection: Chavín opens on its own mechanic, the offering, spoken by its advisor.
+  await expect(tutorial).toContainText('Voz de los peregrinos');
+  await expect(tutorial).toContainText('Lleva uno al centro ceremonial');
+  await expect(tutorial).toContainText('Paso 1 / 5');
 
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -181,5 +175,5 @@ test('m2 briefing hides later acts and the tutorial starts with nine non-blockin
     worker.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
   });
   await tick(0.2);
-  await expect(tutorial).toContainText('entrega una ofrenda', { timeout: 10_000 });
+  await expect(tutorial).toContainText('Para ofrendar', { timeout: 10_000 });
 });

@@ -325,23 +325,14 @@ describe('authored campaign sites', () => {
       'works',
     ]);
     expect(tutorialForMission('m2_chavin')?.steps.map((s) => s.id)).toEqual([
-      'select',
       'site',
       'offer',
-      'farm',
-      'old_temple',
       'pilgrimage',
       'feria',
-      'new_temple',
-      'record',
+      'research',
     ]);
-    expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
-      'select',
-      'canal',
-      'plaza',
-      'trade',
-    ]);
-    expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['select', 'farm', 'network', 'frontier']);
+    expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual(['canal', 'plaza', 'trade']);
+    expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['idle', 'network', 'frontier']);
   });
 
   it('marks only the Caral drought as the site late period', () => {

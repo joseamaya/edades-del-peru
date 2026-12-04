@@ -3,616 +3,14 @@ import type { TutorialDef } from '../types';
 
 const buildBottom = '#ed-bottom';
 
+/**
+ * Mission tutorials, spoken by each mission's advisor. A campaign RTS teaches the basics once, in the
+ * mission that opens each campaign (Caral, Tambotoco, Lima, the Junta del Cusco and Tarapacá, since any
+ * campaign can be played first). The other missions only teach what they introduce: a new control, a new
+ * kind of goal or a rule the objectives cannot say. The objectives say what to do and where; a step never
+ * repeats them.
+ */
 export const TUTORIALS: Record<string, TutorialDef> = {
-  // The objectives say what to do and where; the tutorial only teaches the control a step needs, the
-  // first time it is needed, so a player who opens the Inca campaign first can play it.
-  m_tambotoco: {
-    steps: [
-      {
-        id: 'mover',
-        text: 'Arrastra un recuadro sobre tu gente para seleccionarla y haz clic derecho en el suelo para moverla. Sigue el sendero que baja de la cueva hasta el círculo dorado.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_salida' },
-      },
-      {
-        id: 'campamento',
-        text: 'Selecciona obreros, pulsa el botón Depósito comunal en la barra inferior y haz clic en el suelo para colocarlo. Los obreros lo construyen.',
-        highlight: buildBottom,
-        gateObjective: 'a1_campamento',
-        check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
-      },
-      {
-        id: 'caza',
-        text: 'Con obreros seleccionados, haz clic derecho sobre los animales para cazar. Llevan la carne solos al depósito más cercano.',
-        gateObjective: 'a1_caza',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_caza' },
-      },
-      {
-        id: 'huanacaure',
-        text: 'Lleva a alguien junto a la huaca, haz clic sobre ella y pulsa «🔎 Visitar» en su ficha.',
-        gateObjective: 'a2_huanacaure',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_huanacaure' },
-      },
-      {
-        id: 'agua',
-        text: 'Los ayllus del valle salen a tu encuentro: pulsa {key:selectArmy}, mantén a tu gente dentro del círculo dorado de Huanacaure y haz clic derecho sobre ellos para defenderte. Cuando hayas resistido la oleada, haz clic en la compuerta de la acequia y pulsa «💧 Abrir compuerta»: el agua se desvía a tus campos y, sin ella, los alcabizas cederán.',
-        gateObjective: 'a3_oleada',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_acequia' },
-      },
-      {
-        id: 'canchas',
-        text: 'Selecciona obreros, pulsa {key:buildHouse} (o el botón Vivienda) y coloca una vivienda en cada cancha marcada.',
-        highlight: buildBottom,
-        gateObjective: 'a4_canchas',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_canchas' },
-      },
-    ],
-  },
-  m_lima: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona la infantería de la hueste: rodeleros y arcabuces sostienen la plaza.',
-        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
-      },
-      {
-        id: 'traza',
-        text: 'Lleva una unidad a la Plaza Mayor y abre su ficha para trazar la ciudad.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_traza' },
-      },
-      {
-        id: 'cabildo',
-        text: 'Levanta el cabildo y la plaza junto al Rímac.',
-        check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
-      },
-      {
-        id: 'jinetes',
-        text: 'La caballería decide en el llano; los curacas del valle son aliados, no súbditos. Visítalos si puedes.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'cerco',
-        text: 'Sostén la plaza durante el cerco y mantén con vida a Pizarro.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerco' },
-      },
-      {
-        id: 'ruptura',
-        text: 'Pasa al ataque y toma el campamento de Quizu en los cerros.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_ruptura' },
-      },
-    ],
-  },
-  m_junta_cusco: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona la infantería de la Junta: será el núcleo de las columnas.',
-        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
-      },
-      {
-        id: 'cabildo',
-        text: 'Lleva una unidad al Cabildo del Cusco y abre su ficha para reunir la Junta.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_cabildo' },
-      },
-      {
-        id: 'cuartel',
-        text: 'Levanta un cuartel: la Junta necesita instruir milicias antes de marchar.',
-        check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
-      },
-      {
-        id: 'fusiles',
-        text: 'Los fusiles son pocos: la infantería de línea aguanta, las montoneras flanquean y hostigan. No las mandes de frente.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'apacheta',
-        text: 'Marcha a La Apacheta y sostén la posición con al menos cinco unidades.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_batalla' },
-      },
-      {
-        id: 'umachiri',
-        text: 'En Umachiri no se gana el campo: resiste 90 segundos y mantén con vida a Pumacahua.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_resistir' },
-      },
-    ],
-  },
-  m_lima_1821: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a las montoneras: son rápidas y baratas, pero frágiles en campo abierto.',
-        check: { type: 'selectUnit', unitKind: UnitKind.PATRIOTA_MONTONERA },
-      },
-      {
-        id: 'cortar',
-        text: 'Lleva tres montoneras al camino de Lurín y sostén el corte treinta segundos. Sin abastos, Lima no resiste.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_cortar' },
-      },
-      {
-        id: 'plaza',
-        text: 'Entra en Lima y proclama la independencia en la Plaza Mayor. No hace falta asaltar la ciudad.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_plaza' },
-      },
-      {
-        id: 'san_martin',
-        text: 'San Martín debe seguir con vida: la independencia necesita un gobierno, no solo un ejército.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'callao',
-        text: 'Sostén el primer sitio del Callao con al menos seis unidades hasta la capitulación de La Mar.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_sitio' },
-      },
-    ],
-  },
-  m8_independencia: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a la caballería patriota: será la punta de lanza en Junín.',
-        check: { type: 'selectUnit', unitKind: UnitKind.CAVALRY },
-      },
-      {
-        id: 'montoneras',
-        text: 'Junín es solo de caballería y sin disparos: sostén la carga. La infantería, las montoneras y la artillería se suman después, para la marcha y Ayacucho.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'junin',
-        text: 'Sostén la posición de Junín con la caballería durante 90 segundos. Sucre debe seguir con vida.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_junin' },
-      },
-      {
-        id: 'marcha',
-        text: 'Marcha al sur con el ejército: la decisión final espera en Ayacucho.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_marcha' },
-      },
-      {
-        id: 'ayacucho',
-        text: 'Sostén el campo de Ayacucho 90 segundos para sellar la independencia.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_ayacucho' },
-      },
-    ],
-  },
-  m_real_felipe: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona la artillería: el sitio del Callao se gana con baterías y paciencia, no con un asalto.',
-        check: { type: 'selectUnit', unitKind: UnitKind.ARTILLERY },
-      },
-      {
-        id: 'baterias',
-        text: 'Levanta dos baterías cerca del Real Felipe. Cada fuerte acerca el cerco y cubre a la infantería.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_baterias' },
-      },
-      {
-        id: 'bloqueo',
-        text: 'Mantén la artillería en la costa para cerrar el bloqueo: si entran víveres, el sitio se prolonga.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_bloqueo' },
-      },
-      {
-        id: 'salidas',
-        text: 'Rodil intentará salir para romper el cerco. Defiende el campamento durante un minuto.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_salidas' },
-      },
-      {
-        id: 'capitulacion',
-        text: 'Estrecha el cerco y fuerza la capitulación. La comida del ejército también sostiene el sitio.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_capitulacion' },
-      },
-    ],
-  },
-  m_tarapaca: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a los defensores republicanos: son la infantería disponible en la quebrada.',
-        check: { type: 'selectUnit', unitKind: UnitKind.REPUBLICA_DEFENSOR },
-      },
-      {
-        id: 'pueblo',
-        text: 'Sostén el pueblo de Tarapacá con al menos seis unidades durante cuarenta y cinco segundos.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_pueblo' },
-      },
-      {
-        id: 'caceres',
-        text: 'Cáceres manda desde la retaguardia y debe seguir con vida: no lo lleves con el asalto, su experiencia será necesaria en Arica y en la Breña.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'alturas',
-        text: 'Desaloja a la columna chilena de las alturas y ocúpalas: llegar con el enemigo dentro del radio no cuenta como reconquista.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_alturas' },
-      },
-      {
-        id: 'resistir',
-        text: 'Sostén las alturas hasta la retirada chilena. Los cañones capturados pasan a la artillería peruana.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_resistir' },
-      },
-    ],
-  },
-  m_miraflores: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a los defensores: muchos son reservistas limeños, no tropa veterana.',
-        check: { type: 'selectUnit', unitKind: UnitKind.REPUBLICA_DEFENSOR },
-      },
-      {
-        id: 'reductos',
-        text: 'Levanta los reductos 1, 2 y 3. La línea de Miraflores es la última defensa antes de Lima.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_reductos' },
-      },
-      {
-        id: 'linea',
-        text: 'Sostén la línea con al menos ocho unidades durante noventa segundos.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_linea' },
-      },
-      {
-        id: 'caceres_miraflores',
-        text: 'Cáceres manda el sector derecho: si cae, la retirada a la sierra se pierde.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'retirada',
-        text: 'Cuando la línea aguante, retira a Cáceres hacia la sierra. Lima caerá; la guerra continúa.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_retirada' },
-      },
-    ],
-  },
-  m_brena: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a la caballería: en la sierra se necesita movilidad para hostigar y retirarse.',
-        check: { type: 'selectUnit', unitKind: UnitKind.CAVALRY },
-      },
-      {
-        id: 'comunidades',
-        text: 'Organiza la red de comunidades del Mantaro. Cada comunidad da apoyo, alimentos y terreno.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
-      },
-      {
-        id: 'galgas',
-        text: 'Embosca la columna chilena en el paso y sostén la posición con al menos cinco unidades.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_galgas' },
-      },
-      {
-        id: 'huamachuco',
-        text: 'En Huamachuco la munición se agota: sostén el campo sesenta segundos y mantén vivo a Cáceres.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_huamachuco' },
-      },
-      {
-        id: 'retirada_brena',
-        text: 'Retira a Cáceres hacia Ayacucho. La resistencia no gana la guerra, pero sobrevive.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_retirada' },
-      },
-    ],
-  },
-  m_cusco_1536: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a los guerreros incas: la infantería debe tomar Sacsayhuamán.',
-        check: { type: 'selectUnit', unitKind: UnitKind.INCA_WARRIOR },
-      },
-      {
-        id: 'sacsay',
-        text: 'Ocupa Sacsayhuamán, resiste el contraataque y sostén la fortaleza con al menos seis unidades.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_sacsay' },
-      },
-      {
-        id: 'cerco',
-        text: 'Cierra el cerco sobre la plaza. La comida del ejército sostiene la siembra: si falta, el cerco se detiene.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerco' },
-      },
-      {
-        id: 'manco',
-        text: 'Manco Inca debe seguir con vida: sin él, la resistencia pierde su jefe.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'retirada_cusco',
-        text: 'El calendario manda: retira el ejército hacia Ollantaytambo antes de que la siembra se pierda.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_retirada' },
-      },
-    ],
-  },
-  m_vilcabamba: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a los guerreros de Vilcabamba: la defensa se apoya en la infantería y los senderos.',
-        check: { type: 'selectUnit', unitKind: UnitKind.INCA_WARRIOR },
-      },
-      {
-        id: 'huayna',
-        text: 'Defiende Huayna Pucará con al menos cinco unidades durante cuarenta y cinco segundos.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_huayna' },
-      },
-      {
-        id: 'evacua',
-        text: 'Evacúa Vilcabamba y abre la huida hacia el bajo Urubamba.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_evacua' },
-      },
-      {
-        id: 'senderos',
-        text: 'Abre los senderos laterales: una ruta de huida vale tanto como una victoria.',
-        check: { type: 'elapsed', seconds: 10 },
-      },
-      {
-        id: 'curi',
-        text: 'Curi Paucar y los capitanes deben sobrevivir para organizar la salida.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'huida',
-        text: 'Salva a la corte: sostén el punto de salida con al menos cinco unidades.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_huida' },
-      },
-    ],
-  },
-  m9_guerra_pacifico: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a los defensores de Arica: la guarnición debe sostener el puerto.',
-        check: { type: 'selectUnit', unitKind: UnitKind.REPUBLICA_DEFENSOR },
-      },
-      {
-        id: 'battery',
-        text: 'El fuerte cubre el puerto: su cañón dispara a las oleadas. Lleva fusileros junto a él y no dejes que lo asalten.',
-        highlight: '#ed-objectives',
-        check: { type: 'unitNearEntity', entityTag: 'puerto', unitKind: UnitKind.RIFLEMAN, radius: 8 },
-      },
-      {
-        id: 'parlamento',
-        text: 'Los zapadores son obreros: no los mandes al combate. Su trabajo es minar los accesos antes del asalto.',
-        highlight: '#ed-objectives',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'minas',
-        text: 'Lleva dos obreros a la marca de las minas y sostén el trabajo hasta que esté listo.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_minas' },
-      },
-      {
-        id: 'asalto',
-        text: 'Sostén la última línea con al menos cuatro unidades dentro de la marca y no dejes caer el fuerte.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_asalto' },
-      },
-    ],
-  },
-  m6b_guerra_civil: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona al ejército de Atahualpa. La guerra civil se decide avanzando hacia Quipaipan.',
-        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
-      },
-      {
-        id: 'quipaipan',
-        text: 'Avanza hasta Quipaipan y presenta batalla contra el ejército de Huáscar.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_avanzar' },
-      },
-      {
-        id: 'huascar',
-        text: 'Sostén la pampa de Quipaipan durante 90 s con al menos seis guerreros y no dejes caer a Atahualpa.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_quipaipan' },
-      },
-      {
-        id: 'captura',
-        text: 'Avanza al centro de Huáscar y sostén la captura veinte segundos: el centro queda intacto, el objetivo es Huáscar.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_captura' },
-      },
-    ],
-  },
-  m7_tupac_amaru: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a Túpac Amaru II y su ejército: la rebelión se decide en el sur andino, no esperando en la base.',
-        check: { type: 'selectUnit', unitKind: UnitKind.RIFLEMAN },
-      },
-      {
-        id: 'cuartel',
-        text: 'Levanta un cuartel: la rebelión necesita instruir milicias y reunir a los curacas antes de marchar.',
-        check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
-      },
-      {
-        id: 'avituallamiento',
-        text: 'Micaela organiza el avituallamiento: lleva tres obreros al campamento y sostén el trabajo.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_avituallamiento' },
-      },
-      {
-        id: 'sangarara',
-        text: 'En Sangarará la columna realista se refugia en el pueblo: sostenlo con cuatro unidades y no dejes que rompan el cerco.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_batalla' },
-      },
-      {
-        id: 'cerco',
-        text: 'El cerco del Cusco no toma la ciudad: ocupa las laderas y sostén las líneas cuarenta y cinco segundos.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_sostener' },
-      },
-      {
-        id: 'retirada',
-        text: 'Cuando llegue el socorro, retira a Túpac Amaru al punto de salida. La rebelión se salva retirándose, no tomando el Cusco.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_retirada' },
-      },
-    ],
-  },
-  m5_yahuar_pampa: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a tus defensores: haz clic izquierdo sobre un soldado o arrastra un recuadro.',
-        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
-      },
-      {
-        id: 'defend',
-        text: 'Sostén el Cusco durante ocho minutos. Las oleadas chancas atacarán por el norte y por el oeste.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_defend' },
-      },
-      {
-        id: 'counter',
-        text: 'Cuando la defensa resista, contraataca y destruye el campamento chanca. Cusi Yupanqui debe seguir con vida.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_kill' },
-      },
-      {
-        id: 'persecucion',
-        text: 'Persigue a los restos chancas hacia Andahuaylas: la victoria se cierra en el camino.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_persecucion' },
-      },
-    ],
-  },
-  m6_chimu_inca: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a Túpac Yupanqui y su ejército. La campaña se decide avanzando, no esperando en la base.',
-        check: { type: 'selectUnit', unitKind: UnitKind.RIFLEMAN },
-      },
-      {
-        id: 'paramonga',
-        text: 'Avanza con Túpac Yupanqui hasta Paramonga.',
-        highlight: '#ed-objectives',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_avanzar' },
-      },
-      {
-        id: 'chan_chan',
-        text: 'Tomar el centro de Chan Chan es opcional; la victoria llega cuando la ciudad sostiene la rendición treinta segundos.',
-        check: { type: 'elapsed', seconds: 12 },
-      },
-      {
-        id: 'canal',
-        text: 'Lleva a Túpac Yupanqui hasta el canal de Chan Chan, selecciona su ficha y cierra la compuerta: el agua deja de llegar a la ciudad.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
-      },
-      {
-        id: 'rendicion',
-        text: 'Marcha a Chan Chan y sostén la rendición treinta segundos con al menos cuatro unidades.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_rendicion' },
-      },
-    ],
-  },
-  m2_chavin: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a tus obreros: haz clic izquierdo sobre uno o arrastra un recuadro para seleccionar varios.',
-        check: { type: 'selectUnit', unitKind: UnitKind.WORKER },
-      },
-      {
-        id: 'site',
-        text: 'Lleva un obrero al centro ceremonial y observa la Plaza Circular y el Edificio B.',
-        check: { type: 'approachSite', radius: 14, unitKind: UnitKind.WORKER },
-      },
-      {
-        id: 'offer',
-        text: 'Con un obrero junto al templo, selecciona el Edificio B y entrega una ofrenda de plata.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_ofrenda' },
-      },
-      {
-        id: 'farm',
-        text: 'Sostén a los peregrinos: construye un andén junto al valle para producir comida.',
-        highlight: '#ed-bottom',
-        check: { type: 'build', buildingKind: BuildingKind.FARM, baseline: 'farms' },
-      },
-      {
-        id: 'old_temple',
-        text: 'Entrega piedra en el Edificio B para completar el Templo Viejo.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_templo' },
-      },
-      {
-        id: 'pilgrimage',
-        text: 'Mantén un obrero en la Plaza Circular hasta completar la recepción de peregrinos.',
-        gateObjective: 'a2_peregrinaje',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_peregrinaje' },
-      },
-      {
-        id: 'feria',
-        text: 'Abre la feria de peregrinos: construye la feria junto al templo.',
-        highlight: '#ed-bottom',
-        gateObjective: 'a2_feria',
-        check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
-      },
-      {
-        id: 'new_temple',
-        text: 'Entrega piedra en el Edificio A para levantar el Templo Nuevo.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_templo' },
-      },
-      {
-        id: 'record',
-        text: 'Recorre la Plaza, el Templo Viejo, sus galerías, el Templo Nuevo y la Portada para cerrar el registro.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_registro' },
-      },
-    ],
-  },
-  m4_wari: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a tus obreros: haz clic izquierdo sobre uno o arrastra un recuadro para seleccionar varios.',
-        check: { type: 'selectUnit', unitKind: UnitKind.WORKER },
-      },
-      {
-        id: 'farm',
-        text: 'Acondiciona un andén cerca de la base: la red wari necesita alimentos antes de expandirse.',
-        highlight: buildBottom,
-        check: { type: 'build', buildingKind: BuildingKind.FARM, baseline: 'farms' },
-      },
-      {
-        id: 'network',
-        text: 'Funda dos centros provinciales en los nodos de la frontera. La red se mide en centros conectados, no en batallas.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_red' },
-      },
-      {
-        id: 'frontier',
-        text: 'Mantén una unidad en el primer centro provincial para sostener la frontera frente a Tiahuanaco.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_frontera' },
-      },
-    ],
-  },
-  m3_moche_recuay: {
-    steps: [
-      {
-        id: 'select',
-        text: 'Selecciona a tus obreros: haz clic izquierdo sobre uno o arrastra un recuadro para seleccionar varios.',
-        check: { type: 'selectUnit', unitKind: UnitKind.WORKER },
-      },
-      {
-        id: 'canal',
-        text: 'Selecciona el canal del valle y abre su compuerta: el agua sostiene los andenes y las huacas.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
-      },
-      {
-        id: 'plaza',
-        text: 'Lleva una unidad a la plaza entre las huacas y mantén la posición mientras llegan las incursiones recuay.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_huacas' },
-      },
-      {
-        id: 'trade',
-        text: 'Con un obrero junto a las huacas, selecciona la Huaca de la Luna e intercambia plata con la sierra.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
-      },
-    ],
-  },
   m1_caral: {
     advisor: { name: 'Voz del valle' },
     steps: [
@@ -675,6 +73,435 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         text: 'Mantén un obrero en la obra y el depósito comunal con comida: si se vacía, la construcción se detiene hasta reponerla.',
         gateObjective: 'a3_obra_relleno',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_obra_relleno' },
+      },
+    ],
+  },
+  // The four-act oracle: offerings at the temples, holding the plaza, the fair and the first research.
+  m2_chavin: {
+    advisor: { name: 'Voz de los peregrinos' },
+    steps: [
+      {
+        id: 'site',
+        text: 'Chavín se levanta con ofrendas, no con tropas: tus obreros cargan la plata y la piedra del templo. Lleva uno al centro ceremonial; el círculo dorado marca el sitio.',
+        check: { type: 'approachSite', radius: 14, unitKind: UnitKind.WORKER },
+      },
+      {
+        id: 'offer',
+        text: 'Para ofrendar, deja el obrero junto al Edificio B, haz clic sobre el templo y pulsa «Entregar materiales» en su ficha. La plata sale de tu reserva y la barra del objetivo avanza.',
+        gateObjective: 'a1_ofrenda',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_ofrenda' },
+      },
+      {
+        id: 'pilgrimage',
+        text: 'Recibir peregrinos es un objetivo de permanencia: mantén un obrero dentro del círculo de la Plaza Circular. Si sale, el contador se detiene.',
+        gateObjective: 'a2_peregrinaje',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_peregrinaje' },
+      },
+      {
+        id: 'feria',
+        text: 'La feria es un edificio nuevo: con obreros seleccionados, búscala en la barra inferior y colócala junto al templo.',
+        highlight: buildBottom,
+        gateObjective: 'a2_feria',
+        check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
+      },
+      {
+        id: 'research',
+        text: 'Las mejoras se investigan en un edificio: selecciona tu centro y pulsa «Peregrinaje al Lanzón» en su ficha. Mientras investiga, el edificio sigue funcionando.',
+        gateObjective: 'a3_intercambio',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_intercambio' },
+      },
+    ],
+  },
+  // What is new on the north coast: the canal gate, holding a plaza with the whole army, and trade as a delivery.
+  m3_moche_recuay: {
+    advisor: { name: 'Voz de los valles moche' },
+    steps: [
+      {
+        id: 'canal',
+        text: 'En la costa el agua manda: haz clic en la compuerta del canal y ábrela desde su ficha. Sin agua, los andenes y las huacas no producen.',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
+      },
+      {
+        id: 'plaza',
+        text: 'Las incursiones recuay bajan por los cerros. Pulsa {key:selectArmy} para seleccionar a todo tu ejército y haz clic derecho dentro del círculo de la plaza: quien está dentro cuenta para sostenerla.',
+        gateObjective: 'obj_huacas',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_huacas' },
+      },
+      {
+        id: 'trade',
+        text: 'El intercambio es una entrega: con un obrero junto a la Huaca de la Luna, abre su ficha y pulsa «Entregar materiales» para cambiar plata con la sierra. El intercambio de élite es un objetivo secundario.',
+        gateObjective: 'obj_intercambio',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
+      },
+    ],
+  },
+  // The first network mission: provincial centres on marked nodes, and camera shortcuts for a spread-out map.
+  m4_wari: {
+    advisor: { name: 'Voz de los Andes' },
+    steps: [
+      {
+        id: 'idle',
+        text: 'La red se sostiene con suministros: que ningún obrero quede parado. Pulsa {key:nextIdleWorker} para saltar al siguiente obrero ocioso, o Ctrl + {key:nextIdleWorker} para seleccionarlos a todos.',
+        check: { type: 'elapsed', seconds: 14 },
+      },
+      {
+        id: 'network',
+        text: 'Wari no conquista ciudades: une centros. Los nodos de la frontera están marcados en el mapa y en el minimapa; con tus obreros, levanta un centro provincial (en la barra inferior) en cada uno.',
+        highlight: buildBottom,
+        gateObjective: 'obj_red',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_red' },
+      },
+      {
+        id: 'frontier',
+        text: 'Un centro se sostiene con presencia: deja una unidad en el círculo del centro fronterizo. Usa {key:centerBase} para volver a tu ciudad y la barra espaciadora para saltar a la última batalla.',
+        gateObjective: 'obj_frontera',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_frontera' },
+      },
+    ],
+  },
+  m_tambotoco: {
+    advisor: { name: 'Mama Huaco', portrait: 'mama_huaco' },
+    steps: [
+      {
+        id: 'mover',
+        text: 'Arrastra un recuadro sobre tu gente para seleccionarla y haz clic derecho en el suelo para moverla. Sigue el sendero que baja de la cueva hasta el círculo dorado.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_salida' },
+      },
+      {
+        id: 'campamento',
+        text: 'Selecciona obreros, pulsa el botón Depósito comunal en la barra inferior y haz clic en el suelo para colocarlo. Los obreros lo construyen.',
+        highlight: buildBottom,
+        gateObjective: 'a1_campamento',
+        check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
+      },
+      {
+        id: 'caza',
+        text: 'Con obreros seleccionados, haz clic derecho sobre los animales para cazar. Llevan la carne solos al depósito más cercano.',
+        gateObjective: 'a1_caza',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_caza' },
+      },
+      {
+        id: 'huanacaure',
+        text: 'Lleva a alguien junto a la huaca, haz clic sobre ella y pulsa «🔎 Visitar» en su ficha.',
+        gateObjective: 'a2_huanacaure',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_huanacaure' },
+      },
+      {
+        id: 'agua',
+        text: 'Los ayllus del valle salen a tu encuentro: pulsa {key:selectArmy}, mantén a tu gente dentro del círculo dorado de Huanacaure y haz clic derecho sobre ellos para defenderte. Cuando hayas resistido la oleada, haz clic en la compuerta de la acequia y pulsa «💧 Abrir compuerta»: el agua se desvía a tus campos y, sin ella, los alcabizas cederán.',
+        gateObjective: 'a3_oleada',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_acequia' },
+      },
+      {
+        id: 'canchas',
+        text: 'Selecciona obreros, pulsa {key:buildHouse} (o el botón Vivienda) y coloca una vivienda en cada cancha marcada.',
+        highlight: buildBottom,
+        gateObjective: 'a4_canchas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_canchas' },
+      },
+    ],
+  },
+  // The Inca campaign’s first battle: select the army, control groups and attack-move.
+  m5_yahuar_pampa: {
+    advisor: { name: 'Cusi Yupanqui', portrait: 'cusi_yupanqui' },
+    steps: [
+      {
+        id: 'army',
+        text: 'Es tu primera batalla abierta: pulsa {key:selectArmy} para seleccionar a todo el ejército, o haz doble clic en un guerrero para elegir a todos los de su tipo.',
+        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
+      },
+      {
+        id: 'groups',
+        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres el norte y el oeste a la vez.',
+        check: { type: 'elapsed', seconds: 14 },
+      },
+      {
+        id: 'counter',
+        text: 'Para contraatacar sin detenerte ante cada enemigo, usa Atacar-mover: Ctrl + clic derecho en el campamento chanca. Tus tropas pelean con lo que encuentren por el camino.',
+        gateObjective: 'obj_kill',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_kill' },
+      },
+    ],
+  },
+  // Heroes, winning a siege by cutting the water, and holding for a surrender.
+  m6_chimu_inca: {
+    advisor: { name: 'Túpac Yupanqui', portrait: 'tupac_yupanqui' },
+    steps: [
+      {
+        id: 'hero',
+        text: 'Un héroe es más que un guerrero: selecciona a Túpac Yupanqui y mira su ficha. Si cae, la campaña se pierde; mantenlo detrás de la primera línea.',
+        check: { type: 'selectUnit', unitKind: UnitKind.RIFLEMAN },
+      },
+      {
+        id: 'canal',
+        text: 'Chan Chan vive del agua: lleva a Túpac Yupanqui junto a la compuerta del canal, abre su ficha y ciérrala. Un asedio puede ganarse sin asaltar los muros.',
+        gateObjective: 'obj_canal',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
+      },
+      {
+        id: 'rendicion',
+        text: 'La rendición se recibe, no se arranca: deja al menos cuatro unidades dentro del círculo de Chan Chan y mantenlas hasta que el contador llegue al final.',
+        gateObjective: 'obj_rendicion',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_rendicion' },
+      },
+    ],
+  },
+  // Formations for an open field, and a capture held inside a ring instead of a demolition.
+  m6b_guerra_civil: {
+    advisor: { name: 'Atahualpa', portrait: 'atahualpa' },
+    steps: [
+      {
+        id: 'formation',
+        text: 'Antes de la batalla, elige la formación: con el ejército seleccionado pulsa «Formación» para pasar de caja a línea o dispersa. En la pampa, la línea aprovecha a todos tus guerreros.',
+        check: { type: 'elapsed', seconds: 14 },
+      },
+      {
+        id: 'captura',
+        text: 'Capturar no es destruir: el centro de Huáscar queda en pie. Lleva tus tropas al círculo y sostenlas allí; si las mandas al ataque, saldrán de él.',
+        gateObjective: 'obj_captura',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_captura' },
+      },
+    ],
+  },
+  // The Viceroyalty campaign’s opener: selection and orders, heritage cards, placing a building and stances.
+  m_lima: {
+    advisor: { name: 'Francisco Pizarro', portrait: 'pizarro' },
+    steps: [
+      {
+        id: 'select',
+        text: 'Selecciona a la hueste: haz clic izquierdo en un soldado o arrastra un recuadro sobre varios. Con clic derecho en el suelo se mueven; sobre un enemigo, atacan.',
+        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
+      },
+      {
+        id: 'traza',
+        text: 'Los lugares importantes tienen ficha: lleva una unidad a la Plaza Mayor, haz clic sobre ella y usa el botón de su ficha para trazar la ciudad.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_traza' },
+      },
+      {
+        id: 'cabildo',
+        text: 'Con obreros seleccionados, elige el cabildo en la barra inferior y haz clic en el suelo para colocarlo. Los obreros lo levantan solos.',
+        highlight: buildBottom,
+        gateObjective: 'a1_cabildo',
+        check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
+      },
+      {
+        id: 'cerco',
+        text: 'Durante el cerco, cambia la postura de tus tropas en su ficha: «Defensivo» las mantiene en la plaza en vez de perseguir a los guerreros de Quizu.',
+        gateObjective: 'a2_cerco',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerco' },
+      },
+    ],
+  },
+  // Holding a fortress with a unit count, and a siege that eats food.
+  m_cusco_1536: {
+    advisor: { name: 'Manco Inca', portrait: 'manco_inca' },
+    steps: [
+      {
+        id: 'sacsay',
+        text: 'Una fortaleza se ocupa con número: el círculo dorado cuenta cuántas unidades tienes dentro. Lleva al menos seis y no las saques para perseguir.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_sacsay' },
+      },
+      {
+        id: 'cerco',
+        text: 'El cerco consume comida mientras dura: vigila la reserva en la barra superior. Si se vacía, el cerco se detiene hasta reponerla.',
+        gateObjective: 'a2_cerco',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerco' },
+      },
+    ],
+  },
+  // Defensive stance on a wall, and queued waypoints for an escape.
+  m_vilcabamba: {
+    advisor: { name: 'Curi Paucar', portrait: 'curi_paucar' },
+    steps: [
+      {
+        id: 'huayna',
+        text: 'Defender un pucará es aguantar dentro: selecciona a tus guerreros y ponlos en postura «Defensivo» para que no abandonen la muralla.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_huayna' },
+      },
+      {
+        id: 'evacua',
+        text: 'Una retirada también se gana: marca el camino con clic derecho y encola los tramos con Shift + clic derecho, para que la columna siga la ruta de la selva sin detenerse.',
+        gateObjective: 'a2_evacua',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_evacua' },
+      },
+    ],
+  },
+  // Training units at a barracks with a rally point, and workers holding a camp.
+  m7_tupac_amaru: {
+    advisor: { name: 'Micaela Bastidas', portrait: 'micaela_bastidas' },
+    steps: [
+      {
+        id: 'cuartel',
+        text: 'La rebelión se arma: con obreros seleccionados levanta un cuartel, luego selecciónalo y pulsa una unidad en su ficha para instruirla. Con Shift + clic derecho fijas dónde se reúnen.',
+        highlight: buildBottom,
+        check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
+      },
+      {
+        id: 'camp',
+        text: 'El avituallamiento es trabajo, no combate: lleva tres obreros al círculo del campamento y déjalos allí. Si alguno sale, el avance se detiene.',
+        gateObjective: 'a1_avituallamiento',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_avituallamiento' },
+      },
+    ],
+  },
+  // The Independence campaign’s opener: orders, heritage cards, training and unit roles.
+  m_junta_cusco: {
+    advisor: { name: 'Mateo Pumacahua', portrait: 'pumacahua' },
+    steps: [
+      {
+        id: 'select',
+        text: 'Selecciona la infantería de la Junta: haz clic en un soldado o arrastra un recuadro. Clic derecho en el suelo para moverla; sobre un enemigo, para atacar.',
+        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
+      },
+      {
+        id: 'cabildo',
+        text: 'El Cabildo tiene ficha: lleva una unidad junto a él, haz clic sobre el edificio y pulsa el botón de su ficha para reunir la Junta.',
+        highlight: buildBottom,
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_cabildo' },
+      },
+      {
+        id: 'cuartel',
+        text: 'Con obreros seleccionados, levanta un cuartel desde la barra inferior. Después selecciónalo y pulsa una unidad para instruir milicias.',
+        gateObjective: 'a1_cuartel',
+        check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
+      },
+      {
+        id: 'roles',
+        text: 'Cada tropa tiene su papel: la línea aguanta de frente y las montoneras flanquean. Selecciona solo un tipo con doble clic y guárdalo en un grupo con Ctrl + 1.',
+        gateObjective: 'a2_apacheta',
+        check: { type: 'elapsed', seconds: 14 },
+      },
+    ],
+  },
+  // Fast fragile raiders, and a proclamation made from a heritage card.
+  m_lima_1821: {
+    advisor: { name: 'José de San Martín', portrait: 'san_martin' },
+    steps: [
+      {
+        id: 'montoneras',
+        text: 'Las montoneras son rápidas y frágiles: úsalas para cortar caminos, no para batallas campales. Haz doble clic en una para seleccionarlas todas.',
+        check: { type: 'selectUnit', unitKind: UnitKind.PATRIOTA_MONTONERA },
+      },
+      {
+        id: 'plaza',
+        text: 'Proclamar es usar una ficha: lleva una unidad a la Plaza Mayor, haz clic sobre ella y pulsa el botón de su ficha. No hace falta asaltar la ciudad.',
+        gateObjective: 'a2_plaza',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_plaza' },
+      },
+    ],
+  },
+  // A cavalry-only hold, and following a unit with the camera on a long march.
+  m8_independencia: {
+    advisor: { name: 'Antonio José de Sucre', portrait: 'sucre' },
+    steps: [
+      {
+        id: 'charge',
+        text: 'Junín es solo de caballería y sin disparos: la carga se gana sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_junin' },
+      },
+      {
+        id: 'march',
+        text: 'Para la marcha a Ayacucho, sigue a tu columna con {key:followUnit}: la cámara acompaña a la unidad seleccionada hasta que vuelvas a pulsarla.',
+        gateObjective: 'obj_marcha',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_marcha' },
+      },
+    ],
+  },
+  // Artillery batteries on marked points, and screening them against sorties.
+  m_real_felipe: {
+    advisor: { name: 'Bartolomé Salom', portrait: 'salom' },
+    steps: [
+      {
+        id: 'baterias',
+        text: 'Un sitio se gana con artillería: con obreros seleccionados levanta las baterías en los puntos marcados. Cada una alcanza más lejos que tu infantería.',
+        highlight: buildBottom,
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_baterias' },
+      },
+      {
+        id: 'salidas',
+        text: 'Rodil saldrá a romper el cerco: deja la infantería entre el fuerte y las baterías, en postura «Defensivo», para que no persiga a las salidas hasta los cañones del fuerte.',
+        gateObjective: 'a3_salidas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_salidas' },
+      },
+    ],
+  },
+  // The Republic campaign’s opener: orders, holding a ring, and clearing a contested position.
+  m_tarapaca: {
+    advisor: { name: 'Andrés A. Cáceres', portrait: 'caceres' },
+    steps: [
+      {
+        id: 'select',
+        text: 'Selecciona a los defensores: haz clic en uno o arrastra un recuadro. Clic derecho en el suelo para moverlos; sobre un enemigo, para atacar. {key:selectArmy} selecciona a todo el ejército.',
+        check: { type: 'selectUnit', unitKind: UnitKind.REPUBLICA_DEFENSOR },
+      },
+      {
+        id: 'pueblo',
+        text: 'Sostener una posición es estar dentro del círculo dorado con suficientes unidades. El contador del objetivo solo avanza mientras la mantienes.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_pueblo' },
+      },
+      {
+        id: 'alturas',
+        text: 'Reconquistar es despejar: mientras quede un enemigo dentro del círculo, la posición no es tuya. Usa Atacar-mover (Ctrl + clic derecho) para limpiar las alturas.',
+        gateObjective: 'a2_alturas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_alturas' },
+      },
+    ],
+  },
+  // Arica teaches a fort that fights, and sappers who work instead of fighting.
+  m9_guerra_pacifico: {
+    advisor: { name: 'Francisco Bolognesi', portrait: 'bolognesi' },
+    steps: [
+      {
+        id: 'battery',
+        text: 'El fuerte cubre el puerto: su cañón dispara a las oleadas. Lleva fusileros junto a él y no dejes que lo asalten.',
+        highlight: buildBottom,
+        check: { type: 'unitNearEntity', entityTag: 'puerto', unitKind: UnitKind.RIFLEMAN, radius: 8 },
+      },
+      {
+        id: 'parlamento',
+        text: 'Los zapadores son obreros: no los mandes al combate. Su trabajo es minar los accesos antes del asalto.',
+        check: { type: 'elapsed', seconds: 12 },
+      },
+      {
+        id: 'minas',
+        text: 'Lleva dos obreros a la marca de las minas y sostén el trabajo hasta que esté listo.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_minas' },
+      },
+    ],
+  },
+  // Building a line of redoubts, and a reserve held in a control group.
+  m_miraflores: {
+    advisor: { name: 'Andrés A. Cáceres', portrait: 'caceres' },
+    steps: [
+      {
+        id: 'reductos',
+        text: 'Una línea defensiva se construye por tramos: con obreros seleccionados, levanta un reducto en cada punto marcado. El minimapa señala el siguiente que falta.',
+        highlight: buildBottom,
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_reductos' },
+      },
+      {
+        id: 'reserva',
+        text: 'Muchos defensores son reservistas: guarda a los veteranos en un grupo (Ctrl + 2) y llévalos al tramo que ceda, en vez de mover toda la línea.',
+        gateObjective: 'a2_linea',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_linea' },
+      },
+    ],
+  },
+  // A network of communities, and an ambush staged with stances.
+  m_brena: {
+    advisor: { name: 'Andrés A. Cáceres', portrait: 'caceres' },
+    steps: [
+      {
+        id: 'comunidades',
+        text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad marcada para sumarla a la red. Dan apoyo, comida y terreno.',
+        highlight: buildBottom,
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
+      },
+      {
+        id: 'emboscada',
+        text: 'Una emboscada espera: pon a tus tropas en postura «Pasivo» dentro del paso para que no salgan a perseguir antes de tiempo, y cámbiala a «Agresivo» cuando la columna chilena entre.',
+        gateObjective: 'a2_galgas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_galgas' },
       },
     ],
   },
