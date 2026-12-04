@@ -134,16 +134,19 @@ rig grazes with `eat`; a flying rig's `idle` is its glide loop (the condor's `So
 - The 2026-11 character visual pilot ([`../art/character-visual-pilot.md`](../art/character-visual-pilot.md))
   implements shaped runtime equipment for the Inca warrior, the 16th-century Spanish infantry, the 1879 line
   infantry, the documented Moche/Wari/Chimú warriors and the late-colonial bicorn, plus a `run` clip and a
-  presentation-only hit reaction, and a baked ~7.1-head proportion pass (head/hands +12 %, waist taper). A
-  full 6.5–7-head rebuild, faces and a bind-matrix-safe character GLB remain pending; Manco has a sculpt
-  pass on the shared body (`scripts/blender/sculpt_tambotoco_hero.py`) that keeps the rig and weights.
+  presentation-only hit reaction, and a baked ~7.1-head proportion pass (head/hands +12 %, waist taper). The
+  common bodies keep that pass; Manco has the body sculpt (`scripts/blender/sculpt_tambotoco_hero.py`) and
+  the 2026-12-04 head pass (`scripts/blender/refine_tambotoco_hero_head.py`), which lands him at 6.95 heads
+  with a sculpted nose/brow and a painted face, keeping the shared rig and weights. A retopologised head with
+  modelled eyelids and a bind-matrix-safe character GLB remain pending.
 - `m1`–`m4` have no named cast by design; their narrators are anonymous.
 - The eight Ayar heroes share the ayllu rig; six of them carry a unique garment kit and medallion
   (`docs/media/ayar-outfits-pass.webp`, `docs/media/ayar-portraits.webp`), and Mama Raua keeps the shared
   dress because the sources give her no role to base a kit on. Tambotoco's Ayar
   Manco has an opt-in male-only GLB with a longer tunic, a baked proportion pass (head/hands +12% and a
-  shoulder/waist taper) and the shared clips, plus the 2026-12-03 sculpt pass (square shoulders, deeper chest, thicker forearms and
-  calves, wider jaw); the common units use the Killke/ayllu variants
+  shoulder/waist taper) and the shared clips, plus the 2026-12-03 body sculpt (square shoulders, deeper chest,
+  thicker forearms and calves, wider jaw) and the 2026-12-04 head pass (6.95 heads, nose, brow and painted
+  face); the common units use the Killke/ayllu variants
   ([`tambotoco-art-pilot.md`](./tambotoco-art-pilot.md) E4/E7). Painted likenesses for the siblings remain out
   of scope: no face is documented.
 - Other named commanders use their role's shared rig; no unique garments are claimed.
