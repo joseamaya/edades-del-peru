@@ -119,13 +119,17 @@ export async function stageShot(page, shot, { vertical }) {
           }
         }
       };
+      // Decided once per shot, like `fires`: the fauna stays visible only where the shot is about it.
+      const hideFauna = !shot.hud && !shot.fauna;
       window.__hide = () => {
         if (shot.hud) {
           g.scene.getObjectByName('mission-rings')?.traverse((o) => (o.visible = false));
           return;
         }
         g.scene.traverse((o) => {
-          if (/ring|selection|marker|fauna|wildlife|herd|llama|vicu|deer/i.test(o.name ?? '')) o.visible = false;
+          const name = o.name ?? '';
+          if (/ring|selection|marker/i.test(name)) o.visible = false;
+          else if (hideFauna && /fauna|wildlife|herd|llama|vicu|deer/i.test(name)) o.visible = false;
         });
         // Tracer and impact glows read as big translucent balls when one passes near the lens.
         for (const o of g.scene.children) {
