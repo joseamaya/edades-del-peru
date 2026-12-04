@@ -5,7 +5,7 @@ import type { GeographicRegion } from './profiles';
 import type { ModelAssetId, RigModelChoice } from './modelAssets';
 
 /**
- * Ambient Peruvian fauna (visual only): llamas and vicuñas graze the highlands,
+ * Ambient Peruvian fauna (visual only): llamas, alpacas and vicuñas graze the highlands,
  * condors soar over the Andes and pelicans work the coast. No entities, no
  * obstacles, no gameplay — placed deterministically from the map seed.
  *
@@ -13,20 +13,22 @@ import type { ModelAssetId, RigModelChoice } from './modelAssets';
  * not named, so the model is a generic small bird) are only placed by the Caral valley plan
  * (`planCaralValleyFauna`), never by the regional scatter.
  */
-export type SpeciesId = 'llama' | 'vicuna' | 'condor' | 'pelican' | 'deer' | 'riparian_bird';
+export type SpeciesId = 'llama' | 'alpaca' | 'vicuna' | 'condor' | 'pelican' | 'deer' | 'riparian_bird';
 
-export const SPECIES_IDS: SpeciesId[] = ['llama', 'vicuna', 'condor', 'pelican', 'deer', 'riparian_bird'];
+export const SPECIES_IDS: SpeciesId[] = ['llama', 'alpaca', 'vicuna', 'condor', 'pelican', 'deer', 'riparian_bird'];
 
 export type WildlifeSpawn = AmbientPlacement<SpeciesId>;
 
 /**
  * Rigged fauna for a species, or `null` to keep the procedural model.
- * The llama is the #109 pilot (`scripts/blender/build_llama.py`); the vicuña, condor and pelican have their own
- * project models (`build_vicuna.py`, `build_condor.py`, `build_pelican.py`). `huntModelChoice` gives the hunt
- * herds the project vicuña/deer; the ambient deer keeps the Caral kit and every template stays as the fallback.
+ * The llama is the #109 pilot (`scripts/blender/build_llama.py`) and the alpaca its short, woolly companion
+ * (`build_alpaca.py`); the vicuña, condor and pelican have their own project models (`build_vicuna.py`,
+ * `build_condor.py`, `build_pelican.py`). `huntModelChoice` gives the hunt herds the project vicuña/deer; the
+ * ambient deer keeps the Caral kit and every template stays as the fallback.
  */
 export function wildlifeModelChoice(id: SpeciesId): RigModelChoice | null {
   if (id === 'llama') return { asset: 'llama' };
+  if (id === 'alpaca') return { asset: 'alpaca' };
   if (id === 'vicuna') return { asset: 'vicuna' };
   if (id === 'condor') return { asset: 'condor' };
   if (id === 'pelican') return { asset: 'pelican' };
@@ -63,13 +65,13 @@ export function huntSpeciesFor(mapType: MapType): HuntSpecies {
 
 /** Base presence of each species per geographic region. */
 const REGION_WEIGHTS: Record<GeographicRegion, Record<SpeciesId, number>> = {
-  north_coast: { pelican: 1.2, llama: 0.2, vicuna: 0, condor: 0, deer: 0, riparian_bird: 0 },
-  central_coast: { pelican: 1.0, llama: 0.3, vicuna: 0, condor: 0, deer: 0, riparian_bird: 0 },
-  south_coast: { pelican: 0.8, llama: 0.3, vicuna: 0, condor: 0.5, deer: 0, riparian_bird: 0 },
-  andean_valley: { pelican: 0, llama: 1.0, vicuna: 0.4, condor: 0.6, deer: 0, riparian_bird: 0 },
-  high_andes: { pelican: 0, llama: 0.8, vicuna: 1.2, condor: 1.0, deer: 0, riparian_bird: 0 },
-  altiplano: { pelican: 0, llama: 1.2, vicuna: 0.8, condor: 0.4, deer: 0, riparian_bird: 0 },
-  amazon: { pelican: 0, llama: 0, vicuna: 0, condor: 0.2, deer: 0, riparian_bird: 0 },
+  north_coast: { pelican: 1.2, llama: 0.2, alpaca: 0, vicuna: 0, condor: 0, deer: 0, riparian_bird: 0 },
+  central_coast: { pelican: 1.0, llama: 0.3, alpaca: 0, vicuna: 0, condor: 0, deer: 0, riparian_bird: 0 },
+  south_coast: { pelican: 0.8, llama: 0.3, alpaca: 0, vicuna: 0, condor: 0.5, deer: 0, riparian_bird: 0 },
+  andean_valley: { pelican: 0, llama: 0.7, alpaca: 0.5, vicuna: 0.4, condor: 0.6, deer: 0, riparian_bird: 0 },
+  high_andes: { pelican: 0, llama: 0.6, alpaca: 0.6, vicuna: 1.2, condor: 1.0, deer: 0, riparian_bird: 0 },
+  altiplano: { pelican: 0, llama: 0.8, alpaca: 0.8, vicuna: 0.8, condor: 0.4, deer: 0, riparian_bird: 0 },
+  amazon: { pelican: 0, llama: 0, alpaca: 0, vicuna: 0, condor: 0.2, deer: 0, riparian_bird: 0 },
 };
 
 /** How many fauna a region carries (kept small: one mesh per animal). */
@@ -106,6 +108,9 @@ function suitability(id: SpeciesId, s: AmbientSample): number {
       return s.nearWater ? 1.6 : s.beach ? 1.4 : 0;
     case 'llama':
       return s.height > 2 ? 1 : 0;
+    // The alpaca likes the wet puna grass a little higher than the llama's valley floor.
+    case 'alpaca':
+      return s.height > 2.5 ? 1 : 0;
     case 'vicuna':
       return s.height > 4 ? 1.2 : 0;
     case 'condor':

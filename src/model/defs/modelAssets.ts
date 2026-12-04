@@ -36,6 +36,7 @@ import { SIEGE_VARIANTS, siegeVariantFor, type SiegeRigVariant } from './siegeCh
 export type ModelAssetId =
   | 'ual_mannequin'
   | 'llama'
+  | 'alpaca'
   | 'vicuna'
   | 'condor'
   | 'pelican'

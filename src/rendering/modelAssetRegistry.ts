@@ -6,6 +6,7 @@ import { CARAL_WORKER_SHADOW_SKIP_MESHES, type ModelAssetId, type RigClipState }
  * list is explicit so the 1.9 MB demo mannequin stays out of the production bundle.
  */
 import llamaUrl from '../assets/models/llama.glb?url';
+import alpacaUrl from '../assets/models/alpaca.glb?url';
 import vicunaUrl from '../assets/models/vicuna.glb?url';
 import condorUrl from '../assets/models/condor.glb?url';
 import pelicanUrl from '../assets/models/pelican.glb?url';
@@ -45,6 +46,7 @@ export interface ModelAssetDefinition {
 }
 
 const LLAMA_URL = llamaUrl;
+const ALPACA_URL = alpacaUrl;
 const VICUNA_URL = vicunaUrl;
 const CONDOR_URL = condorUrl;
 const PELICAN_URL = pelicanUrl;
@@ -188,6 +190,24 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
   llama: {
     url: LLAMA_URL,
     scale: 0.38,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.02,
+    consolidate: true,
+    clips: {
+      idle: 'Idle',
+      walk: 'Walk',
+      eat: 'Eating',
+    },
+  },
+  /**
+   * Project alpaca (`scripts/blender/build_alpaca.py`): the short, woolly highland camelid, the llama's
+   * companion in the puna herds (`docs/historia/comercio.md`). Raw model ~3.4 m at the ears, so `scale`
+   * normalises it to the game's ~1.35 m alpaca; the proportions are a stylised abstraction.
+   */
+  alpaca: {
+    url: ALPACA_URL,
+    scale: 0.4,
     yawOffset: 0,
     ground: true,
     groundClearance: 0.02,

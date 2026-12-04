@@ -187,11 +187,11 @@ Definition of Done and the building audit see
   (`view.group.scale.y` eased by `buildRatio`); it is restored to 1 on completion. Visual only (the save already
   stores `constructionProgress`).
 - **Ambient life (visual only)**: `src/model/defs/props.ts` (cacti, totora, rocks, shrubs) and
-  `src/model/defs/wildlife.ts` (llama, vicuña, condor, pelican) are **pure** planners over the region profile +
+  `src/model/defs/wildlife.ts` (llama, alpaca, vicuña, condor, pelican) are **pure** planners over the region profile +
   seed. `src/rendering/Props.ts` instances the props; `src/rendering/Wildlife.ts` renders the fauna. The
-  **llama, vicuña, condor and pelican** use their project models (`llama`, `scripts/blender/build_llama.py`;
-  `vicuna`, `scripts/blender/build_vicuna.py`; `condor`, `scripts/blender/build_condor.py`; `pelican`,
-  `scripts/blender/build_pelican.py`) with idle/walk/eat clips (both birds soar and flap); any asset-load failure
+  **llama, alpaca, vicuña, condor and pelican** use their project models (`llama`, `scripts/blender/build_llama.py`;
+  `alpaca`, `scripts/blender/build_alpaca.py`; `vicuna`, `scripts/blender/build_vicuna.py`; `condor`,
+  `scripts/blender/build_condor.py`; `pelican`, `scripts/blender/build_pelican.py`) with idle/walk/eat clips (both birds soar and flap); any asset-load failure
   keeps the cached procedural templates (`src/rendering/faunaModels.ts`) built from
   rounded/capsule shapes with **vertex-colour AO** and **articulated legs/wings** (shared geometry + one shared
   material; diagonal gait and wing flap). No entities, obstacles or save; regenerated deterministically on load,

@@ -4,14 +4,18 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { acquireRig, clearModelAssets, loadModelAssetFromData } from '../src/rendering/ModelAssets';
 import { clearFaunaTemplates } from '../src/rendering/faunaModels';
-import { Wildlife } from '../src/rendering/Wildlife';
+import { MAX_ANIMALS, Wildlife } from '../src/rendering/Wildlife';
+import { AYLLU_HERD } from '../src/model/defs/aylluHerd';
+import { faunaCountFor } from '../src/model/defs/wildlife';
 
 const MODEL_URL = new URL('../src/assets/models/llama.glb', import.meta.url);
+const ALPACA_URL = new URL('../src/assets/models/alpaca.glb', import.meta.url);
 const VICUNA_URL = new URL('../src/assets/models/vicuna.glb', import.meta.url);
 const CONDOR_URL = new URL('../src/assets/models/condor.glb', import.meta.url);
 const PELICAN_URL = new URL('../src/assets/models/pelican.glb', import.meta.url);
 const DEER_URL = new URL('../src/assets/models/deer.glb', import.meta.url);
 let glb: ArrayBuffer;
+let alpacaGlb: ArrayBuffer;
 let vicunaGlb: ArrayBuffer;
 let condorGlb: ArrayBuffer;
 let pelicanGlb: ArrayBuffer;
@@ -20,6 +24,8 @@ let deerGlb: ArrayBuffer;
 beforeAll(() => {
   const file = fs.readFileSync(fileURLToPath(MODEL_URL));
   glb = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+  const alpaca = fs.readFileSync(fileURLToPath(ALPACA_URL));
+  alpacaGlb = alpaca.buffer.slice(alpaca.byteOffset, alpaca.byteOffset + alpaca.byteLength) as ArrayBuffer;
   const vicuna = fs.readFileSync(fileURLToPath(VICUNA_URL));
   vicunaGlb = vicuna.buffer.slice(vicuna.byteOffset, vicuna.byteOffset + vicuna.byteLength) as ArrayBuffer;
   const condor = fs.readFileSync(fileURLToPath(CONDOR_URL));
@@ -36,11 +42,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('ayllu herd', () => {
+  it('fits inside the wildlife cap after the seeded scatter', () => {
+    // `Wildlife.spawn` truncates from the front, so an ayllu herd over the cap loses its last animals.
+    expect(faunaCountFor('andean_valley') + AYLLU_HERD.length).toBeLessThanOrEqual(MAX_ANIMALS);
+    expect(AYLLU_HERD.some((animal) => animal.id === 'alpaca')).toBe(true);
+  });
+});
+
 describe('rigged fauna assets', () => {
   it('loads the llama with idle, walk and eat clips', async () => {
     const asset = await loadModelAssetFromData('llama', glb);
     expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
     expect(asset.definition.scale).toBeGreaterThan(0);
+  });
+
+  it('loads the alpaca with idle, walk and eat clips on the llama rig', async () => {
+    const asset = await loadModelAssetFromData('alpaca', alpacaGlb);
+    expect([...asset.clipNames.keys()].sort()).toEqual(['Eating', 'Idle', 'Walk']);
+    const skinned = asset.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh | undefined;
+    expect(skinned?.skeleton.bones.map((bone) => bone.name)).toEqual(
+      expect.arrayContaining(['Back', 'Head', 'Neck1', 'Neck2', 'Tail']),
+    );
+    expect(asset.definition.scale).toBeCloseTo(0.4, 5);
   });
 
   it('loads the vicuña with idle, walk and eat clips', async () => {

@@ -34,7 +34,7 @@ const cache = new Map<SpeciesId, FaunaTemplate>();
 export function faunaTemplate(id: SpeciesId): FaunaTemplate {
   let t = cache.get(id);
   if (!t) {
-    t = id === 'llama' || id === 'vicuna' || id === 'deer' ? quadruped(id) : bird(id);
+    t = id === 'llama' || id === 'alpaca' || id === 'vicuna' || id === 'deer' ? quadruped(id) : bird(id);
     cache.set(id, t);
   }
   return t;
@@ -113,12 +113,13 @@ export function faunaHeadPivot(id: SpeciesId): { x: number; y: number; z: number
   return { x, y, z };
 }
 
-function quadruped(id: 'llama' | 'vicuna' | 'deer'): FaunaTemplate {
+function quadruped(id: 'llama' | 'alpaca' | 'vicuna' | 'deer'): FaunaTemplate {
   const llama = id === 'llama';
+  const alpaca = id === 'alpaca';
   const deer = id === 'deer';
-  const r = llama ? 0.3 : deer ? 0.2 : 0.24;
-  const bodyLen = llama ? 0.9 : deer ? 0.86 : 0.78;
-  const hipY = llama ? 0.62 : deer ? DEER_RIG.hipY : 0.58;
+  const r = llama ? 0.3 : alpaca ? 0.29 : deer ? 0.2 : 0.24;
+  const bodyLen = llama ? 0.9 : alpaca ? 0.78 : deer ? 0.86 : 0.78;
+  const hipY = llama ? 0.62 : alpaca ? 0.5 : deer ? DEER_RIG.hipY : 0.58;
   const legLen = hipY;
   const colors = llama
     ? {
@@ -130,25 +131,36 @@ function quadruped(id: 'llama' | 'vicuna' | 'deer'): FaunaTemplate {
         hoof: '#33281d',
         eye: '#1a120c',
       }
-    : deer
+    : alpaca
       ? {
-          body: '#8a6544',
-          belly: '#d9cfbf',
-          neck: '#8a6544',
-          head: '#7a5838',
-          leg: '#8a6544',
-          hoof: '#2a2018',
-          eye: '#1a120c',
-        }
-      : {
-          body: '#b2916a',
-          belly: '#e3d6bf',
-          neck: '#bb9c72',
-          head: '#a07f57',
-          leg: '#a0805a',
+          // Fleece cream with a bare brown muzzle: the short, woolly highland camelid.
+          body: '#d8cdb8',
+          belly: '#efe7d6',
+          neck: '#e0d5c0',
+          head: '#8a7562',
+          leg: '#e0d5c0',
           hoof: '#33281d',
           eye: '#1a120c',
-        };
+        }
+      : deer
+        ? {
+            body: '#8a6544',
+            belly: '#d9cfbf',
+            neck: '#8a6544',
+            head: '#7a5838',
+            leg: '#8a6544',
+            hoof: '#2a2018',
+            eye: '#1a120c',
+          }
+        : {
+            body: '#b2916a',
+            belly: '#e3d6bf',
+            neck: '#bb9c72',
+            head: '#a07f57',
+            leg: '#a0805a',
+            hoof: '#33281d',
+            eye: '#1a120c',
+          };
 
   const bodyTop = hipY + 2 * r * 0.9;
   const frontZ = bodyLen / 2 + r * 0.4;
@@ -162,7 +174,7 @@ function quadruped(id: 'llama' | 'vicuna' | 'deer'): FaunaTemplate {
   place(underside, 0, hipY + r * 0.55, 0);
   parts.push({ geo: underside, color: colors.belly });
 
-  const neckLen = llama ? 0.52 : 0.44;
+  const neckLen = llama ? 0.52 : alpaca ? 0.34 : 0.44;
   const tilt = 0.5;
   const baseY = bodyTop - r * 0.2;
   const baseZ = frontZ - r * 0.3;
@@ -185,14 +197,14 @@ function quadruped(id: 'llama' | 'vicuna' | 'deer'): FaunaTemplate {
     parts.push({ geo: eye, color: colors.eye });
   }
 
-  const earH = llama ? 0.2 : 0.16;
+  const earH = llama ? 0.2 : alpaca ? 0.11 : 0.16;
   for (const side of [-1, 1]) {
     const ear = new THREE.ConeGeometry(0.045, earH, 6);
     place(ear, side * 0.07, headY + 0.13, headZ - 0.02, -0.15, 0, side * -0.18);
     parts.push({ geo: ear, color: colors.head });
   }
 
-  const tail = tapered(0.04, 0.02, llama ? 0.34 : 0.26, 6);
+  const tail = tapered(0.04, 0.02, llama ? 0.34 : alpaca ? 0.18 : 0.26, 6);
   place(tail, 0, hipY + r * 1.4, -(bodyLen / 2 + r * 0.5), -0.9);
   parts.push({ geo: tail, color: colors.head });
 
@@ -223,7 +235,7 @@ function quadruped(id: 'llama' | 'vicuna' | 'deer'): FaunaTemplate {
     shoulderZ: 0,
     ground: true,
     flyHeight: 0,
-    stride: llama ? 5.2 : deer ? 6.5 : 6,
+    stride: llama ? 5.2 : alpaca ? 6.4 : deer ? 6.5 : 6,
     flap: 0,
     // Deer graze close to their riverside roost (orbit <= 3.1; the plan keeps a dry ring of 4).
     orbit: deer ? 1.5 : undefined,
