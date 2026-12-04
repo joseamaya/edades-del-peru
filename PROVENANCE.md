@@ -1583,22 +1583,24 @@ slot is absent (offline / without assets).
   depth +31 mm, arm thickness +21 mm, calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm)
   are still the ones recorded by the 2026-12-03 evidence.
   - Built by `yarn models:hero`: base → proportion bake → body sculpt → meshopt → head refine → meshopt.
-  - SHA-256: `52fe3c3f500b10b7c9b6a0ff54c39a06191e9ef8c8473633878a7c668e9176fb` (1,117,012 bytes).
+  - SHA-256: `22bc9de205073c7faa3a37d899be409c1aecc0bd0441cf2f49007dbe4c2495f6` (1,116,932 bytes).
   - Contents: 5 skinned meshes / 5 materials, 6 clips, one 65-bone
     skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
     including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
     and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
-- **Tambotoco hero face capture (in-engine evidence)**: `docs/media/tambotoco-hero-face.webp`.
-  - **Location**: `docs/media/tambotoco-hero-face.webp` (684×360 WebP q90, 43 KB).
-  - **Source**: `yarn art:pilot --tag=hero-face-old --quality=final --sizes=1600x900 --views=heroFace` with the
-    `main` asset (`83ab438f…`) and `yarn art:pilot --tag=hero-face-new --quality=final --sizes=1600x900
-    --views=heroFace` with this branch's asset (`52fe3c3f…`), then
-    `python3 scripts/compare_evidence.py --before=review/art-pilot-hero-face-old-final-1600x900-heroFace.png
-    --after=review/art-pilot-hero-face-new-final-1600x900-heroFace.png --crop=640,410,340,360
-    --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95" --out=docs/media/tambotoco-hero-face.webp`.
+- **Tambotoco hero face capture (studio evidence)**: `docs/media/tambotoco-hero-face.webp`.
+  - **Location**: `docs/media/tambotoco-hero-face.webp` (1284×640 WebP q90).
+  - **Source**: `git show main:src/assets/models/tambotoco_hero.glb > review/hero-face-before.glb`, then
+    `blender --background --python scripts/blender/render_hero_face.py -- --in=review/hero-face-before.glb
+    --out=review/hero-face-before.png` (`main` asset `83ab438f…`), then the same render with this branch's
+    `src/assets/models/tambotoco_hero.glb` (`22bc9de2…`) as `review/hero-face-after.png`, then
+    `python3 scripts/compare_evidence.py --before=review/hero-face-before.png --after=review/hero-face-after.png
+    --crop=0,0,640,640 --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95"
+    --out=docs/media/tambotoco-hero-face.webp`. The render is a neutral workbench studio render of the asset
+    (the mission's morning light leaves the face in shadow); the in-engine face check is the `heroFace`
+    art-pilot view, and the re-recorded trailer carries the same asset.
   - **Review**: presentation abstraction. The eyes, brows and mouth are painted on the body's own skin atlas; the
     nose and brow ridge are sculpted. No attested likeness is claimed (no face is documented for Manco).
-
 - **Tambotoco hero sculpt capture (in-engine evidence)**: `docs/media/tambotoco-hero-sculpt.webp`.
   - **Location**: `docs/media/tambotoco-hero-sculpt.webp` (864×405 WebP q90, 75 KB).
   - **Source**: `yarn art:pilot --tag=hero-close --quality=final --sizes=1600x900 --views=hero` on `52749102`

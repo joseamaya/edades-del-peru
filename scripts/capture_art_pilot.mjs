@@ -159,6 +159,10 @@ async function main() {
               const y = g.terrain.getHeight(c.x, c.z);
               const cam = g.camera.camera;
               if (face) {
+                // Noon, as in the character-standard captures, so the face is lit instead of in the morning shadow.
+                g.settings.timeOfDay = 'noon';
+                g.sky.setTimeOfDay(0.5);
+                g.sky.update(0);
                 cam.position.set(c.x - 0.72, y + 1.74, c.z + 1.9);
                 cam.lookAt(c.x - 0.9, y + 1.66, c.z);
               } else if (h) {
