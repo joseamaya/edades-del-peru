@@ -244,6 +244,8 @@ export interface ObjectiveProgress {
    * circle and how many it takes. The panel shows it, since the timer stops (or resets) below the count.
    */
   crew?: { current: number; need: number; unitKind?: UnitKind };
+  /** For a `reach` that must be cleared (`clearEnemies`): enemies still inside the circle. */
+  enemies?: number;
   /** For a `hold` that consumes a resource while it runs: what it costs per second. */
   upkeep?: { resource: keyof Resources; perSecond: number };
 }

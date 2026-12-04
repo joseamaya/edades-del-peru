@@ -243,7 +243,7 @@ export const mMiraflores: MissionDef = {
       pos: { dx: 192, dz: 190 },
       radius: 14,
       optional: true,
-      title: 'Levanta un cuarto reducto si te queda piedra',
+      title: 'Levanta un cuarto reducto si te quedan madera y plata',
     },
     {
       id: 'a2_linea',

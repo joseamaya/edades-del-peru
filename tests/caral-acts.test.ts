@@ -181,6 +181,15 @@ describe('Caral model mission', () => {
       ...save,
       objState: save.objState.map(([id, st]) => [id, id === 'a4_partida' ? 'activo' : st]),
     });
+    // The town centre can still train workers, so one fisher left is a wait, not a lost mission.
+    game.buildings.set(90, {
+      id: 90,
+      owner: 0,
+      kind: BuildingKind.CENTER,
+      constructionComplete: true,
+      dead: false,
+      pos: { x: 40, z: 40 },
+    });
     // One fisher at the anchor is not the community.
     for (const id of [2, 3, 4]) game.units.delete(id);
     for (let i = 0; i < 20; i++) mission.update(1, 0);

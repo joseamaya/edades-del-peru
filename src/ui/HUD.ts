@@ -1213,7 +1213,7 @@ export class HUD {
         const p = row.progress;
         // Time goals rebuild once per displayed second, not on every tick.
         const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}` : ''}`;
+        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.enemies ?? ''}` : ''}`;
       })
       .join('|');
     const lingering = rows.filter(
@@ -1362,6 +1362,10 @@ export class HUD {
         : t('hud.objective.crew', { current, need });
       parts.push(`<span class="crew${current < need ? ' short' : ''}">${text}</span>`);
     }
+    if (p.enemies !== undefined)
+      parts.push(
+        `<span class="enemies${p.enemies > 0 ? ' short' : ''}">${t('hud.objective.enemies', { count: p.enemies })}</span>`,
+      );
     if (p.upkeep)
       parts.push(
         `<span class="upkeep">${t('hud.objective.upkeep', {
