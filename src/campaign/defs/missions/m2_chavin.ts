@@ -275,7 +275,7 @@ export const m2Chavin: MissionDef = {
       hidden: true,
       requires: 'a1_ofrenda',
       optional: true,
-      title: 'Ofrenda mayor: entrega 400 de plata en el Edificio B',
+      title: 'Acto II · Ofrenda mayor: entrega 400 de plata en el Edificio B',
     },
     {
       id: 'a3_portada',

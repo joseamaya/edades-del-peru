@@ -202,7 +202,6 @@ test('m3 tutorial waits for the canal and huaca gates', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker') as any;
     const dt = 1 / 60;
     let t = 0;
     const step = (seconds: number): void => {
@@ -214,15 +213,15 @@ test('m3 tutorial waits for the canal and huaca gates', async ({ page }) => {
     };
     step(2);
     const first = g.tutorial?.toSave().stepId ?? null;
-    g.selectedUnits = [worker.id];
-    step(0.2);
-    const selected = g.tutorial?.toSave().stepId ?? null;
+    step(3);
+    const waiting = g.tutorial?.toSave().stepId ?? null;
     g.toggleCanal();
     step(0.3);
     const canal = g.tutorial?.toSave().stepId ?? null;
-    return { first, selected, canal };
+    return { first, waiting, canal };
   });
-  expect(out.first).toBe('select');
-  expect(out.selected).toBe('canal');
+  // The first tip is the canal itself; it waits for the gate, then the plaza tip follows.
+  expect(out.first).toBe('canal');
+  expect(out.waiting).toBe('canal');
   expect(out.canal).toBe('plaza');
 });

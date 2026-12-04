@@ -310,21 +310,7 @@ export class Mission {
   private updateHoldTimers(dt: number): void {
     for (const o of this.def.objectives) {
       if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo' || !o.pos) continue;
-      const tp = this.resolvePoint(o.pos);
-      const radius = o.radius ?? 8;
-      let crew = 0;
-      for (const u of this.game.units.values()) {
-        if (
-          u.owner === 0 &&
-          !u.dead &&
-          (!o.unitKind ||
-            u.kind === o.unitKind ||
-            (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(o.unitKind))) &&
-          distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius
-        ) {
-          crew++;
-        }
-      }
+      const crew = this.holdCrewCount(o);
       const held = crew >= (o.minUnits ?? 1);
       const contested = o.clearEnemies === true && this.enemiesInside(o) > 0;
       const current = this.holdTimers.get(o.id) ?? 0;
@@ -343,6 +329,27 @@ export class Mission {
         this.holdTimers.set(o.id, current);
       }
     }
+  }
+
+  /** Player units inside a hold's circle that count for it (its unit kind, or any). */
+  private holdCrewCount(o: ObjectiveDef): number {
+    if (!o.pos) return 0;
+    const tp = this.resolvePoint(o.pos);
+    const radius = o.radius ?? 8;
+    let crew = 0;
+    for (const u of this.game.units.values()) {
+      if (
+        u.owner === 0 &&
+        !u.dead &&
+        (!o.unitKind ||
+          u.kind === o.unitKind ||
+          (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(o.unitKind))) &&
+        distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius
+      ) {
+        crew++;
+      }
+    }
+    return crew;
   }
 
   /** Charge a work turn's upkeep; false when the store cannot pay and the turn must wait. */
@@ -1056,8 +1063,16 @@ export class Mission {
           target: o.time ?? 0,
           format: 'time',
         };
-      case 'hold':
-        return { current: this.holdTimers.get(o.id) ?? 0, target: o.time ?? 0, format: 'time' };
+      case 'hold': {
+        const need = o.minUnits ?? 1;
+        return {
+          current: this.holdTimers.get(o.id) ?? 0,
+          target: o.time ?? 0,
+          format: 'time',
+          ...(need > 1 || o.unitKind ? { crew: { current: this.holdCrewCount(o), need, unitKind: o.unitKind } } : {}),
+          ...(o.consume ? { upkeep: { resource: o.consume.resource, perSecond: o.consume.perSecond } } : {}),
+        };
+      }
       case 'inspect': {
         const ids = o.heritageIds ?? [];
         const visited = ids.filter((hid) => this.game.isHeritageVisited(hid)).length;

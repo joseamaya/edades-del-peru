@@ -590,6 +590,8 @@ const CSS = /* css */ `
   #ed-objectives .obj .bar { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   #ed-objectives .obj .bar i { flex: 1; height: 4px; border-radius: 2px; background: rgba(232,195,106,.14); overflow: hidden; }
   #ed-objectives .obj .bar i b { display: block; height: 100%; background: linear-gradient(90deg, #b9873a, #f3d88f); transition: width .4s ease; }
+  #ed-objectives .obj .needs { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 10.5px; color: #cdbf9c; font-variant-numeric: tabular-nums; }
+  #ed-objectives .obj .needs .short { color: #f0a070; }
   #ed-objectives .obj .bar em { font-style: normal; font-size: 10.5px; color: #cdbf9c; font-variant-numeric: tabular-nums; }
   #ed-objectives .obj.done, #ed-objectives .obj.done .mark { color: #f3d88f; }
   #ed-objectives .obj.done .mark { background: linear-gradient(135deg, #fff0bf, #e8c36a 55%, #a7782f); color: #2a1d0b; box-shadow: 0 0 10px rgba(232,195,106,.5); }
@@ -1211,7 +1213,7 @@ export class HUD {
         const p = row.progress;
         // Time goals rebuild once per displayed second, not on every tick.
         const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}` : ''}`;
+        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}` : ''}`;
       })
       .join('|');
     const lingering = rows.filter(
@@ -1239,7 +1241,7 @@ export class HUD {
       const mark = row.state === 'completed' ? '✔' : row.state === 'failed' ? '✖' : objectiveIcon(row.def.kind);
       // The act heads the panel and the section says a goal is secondary: neither repeats on the line.
       const title = row.title.replace(ACT_TITLE, '').replace(t('hud.objectives.optionalSuffix'), '').trim();
-      return `<div class="obj ${cls}"><span class="mark">${mark}</span><div class="txt"><span class="ttl">${title}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}</div></div>`;
+      return `<div class="obj ${cls}"><span class="mark">${mark}</span><div class="txt"><span class="ttl">${title}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
     };
     const main = current.filter((row) => !row.def.optional);
     const bonus = current.filter((row) => row.def.optional);
@@ -1345,6 +1347,29 @@ export class HUD {
   private objectiveBar(p: ObjectiveProgress): string {
     const share = p.target > 0 ? Math.max(0, Math.min(1, p.current / p.target)) : 0;
     return `<span class="bar"><i><b style="width:${(share * 100).toFixed(1)}%"></b></i><em>${this.objectiveProgressText(p)}</em></span>`;
+  }
+
+  /**
+   * What a hold asks beyond the timer: the units it needs in the circle (flagged while short, since the
+   * timer stops there) and the resource it burns while it runs.
+   */
+  private objectiveNeeds(p: ObjectiveProgress): string {
+    const parts: string[] = [];
+    if (p.crew) {
+      const { current, need, unitKind } = p.crew;
+      const text = unitKind
+        ? t('hud.objective.crewOf', { current, need, unit: this.game.unitName(unitKind) })
+        : t('hud.objective.crew', { current, need });
+      parts.push(`<span class="crew${current < need ? ' short' : ''}">${text}</span>`);
+    }
+    if (p.upkeep)
+      parts.push(
+        `<span class="upkeep">${t('hud.objective.upkeep', {
+          amount: String(p.upkeep.perSecond).replace('.', ','),
+          resource: t(`resource.${p.upkeep.resource}`).toLowerCase(),
+        })}</span>`,
+      );
+    return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
   }
 
   private objectiveProgressText(p: ObjectiveProgress): string {

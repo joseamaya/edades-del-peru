@@ -264,7 +264,7 @@ export const m3MocheRecuay: MissionDef = {
       time: 45,
       hidden: true,
       requires: 'obj_intercambio',
-      title: 'Cierra el intercambio y sostén la plaza',
+      title: 'Sostén la plaza de las huacas mientras se cierra el intercambio',
     },
   ],
   triggers: [

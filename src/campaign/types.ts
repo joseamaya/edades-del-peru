@@ -239,6 +239,13 @@ export interface ObjectiveProgress {
   current: number;
   target: number;
   format: 'count' | 'time';
+  /**
+   * For a `hold` that needs more than one unit, or a given kind: how many qualifying units stand in the
+   * circle and how many it takes. The panel shows it, since the timer stops (or resets) below the count.
+   */
+  crew?: { current: number; need: number; unitKind?: UnitKind };
+  /** For a `hold` that consumes a resource while it runs: what it costs per second. */
+  upkeep?: { resource: keyof Resources; perSecond: number };
 }
 
 /** Ground marker for an active objective (`Mission.activeGoals` → `MissionRings`). */

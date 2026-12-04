@@ -34,6 +34,9 @@ export class Tutorial {
   private visible = false;
   /** Time the current step has been on screen, for informational `elapsed` steps. */
   private stepTime = 0;
+  /** The step whose starting goals `stepGates` holds, and the later steps' goals already active then. */
+  private stepGatesAt = -1;
+  private stepGates = new Set<string>();
   private base: TutorialBase;
 
   constructor(game: Game, def: TutorialDef) {
@@ -67,6 +70,11 @@ export class Tutorial {
       this.delay += dt;
       if (this.delay < 1.2) return;
       this.begun = true;
+      this.show();
+      return;
+    }
+    if (this.skipStale()) {
+      this.stepTime = 0;
       this.show();
       return;
     }
@@ -159,6 +167,38 @@ export class Tutorial {
     }
   }
 
+  /**
+   * Move past a step the mission has left behind, as a campaign advisor does: when the player reached a
+   * later goal another way (fished without the scout, say), the current tip would never be met and would
+   * hide every one after it. The tutorial jumps to the first later step whose goal turned active while this
+   * one was waiting, or to any later step with an active goal once this step's own goal is over. Goals
+   * already active when the step began do not count: they run alongside it (Túpac Amaru's supply goal).
+   */
+  private skipStale(): boolean {
+    const mission = this.game.mission;
+    const paso = this.pasos[this.idx];
+    if (!mission || !paso) return false;
+    const state = (id: string) => mission.getObjectiveState(id);
+    const later = this.pasos.slice(this.idx + 1).map((step) => step.gateObjective);
+    if (this.stepGatesAt !== this.idx) {
+      this.stepGatesAt = this.idx;
+      this.stepGates = new Set(later.filter((gate): gate is string => !!gate && state(gate) === 'activo'));
+      return false;
+    }
+    if (paso.gateObjective && state(paso.gateObjective) === 'pendiente') return false;
+    const own = paso.gateObjective ? state(paso.gateObjective) : undefined;
+    const ownOver = own === 'completed' || own === 'failed';
+    if (own === 'activo') return false;
+    for (let k = 0; k < later.length; k++) {
+      const gate = later[k];
+      if (gate && state(gate) === 'activo' && (ownOver || !this.stepGates.has(gate))) {
+        this.idx += k + 1;
+        return true;
+      }
+    }
+    return false;
+  }
+
   private gateOpen(paso: TutorialStepDef): boolean {
     if (!paso.gateObjective) return true;
     return this.game.mission?.getObjectiveState(paso.gateObjective) !== 'pendiente';
@@ -205,7 +245,10 @@ export class Tutorial {
     const legacyIds = ['select', 'house', 'farm', 'coast', 'landmark'];
     const stepId = s.stepId ?? legacyIds[s.idx];
     const found = stepId ? this.pasos.findIndex((p) => p.id === stepId) : -1;
-    this.idx = found >= 0 ? found : Math.min(s.idx, this.pasos.length - 1);
+    // A finished tutorial saves its position past the last step, with no step id: keep it there instead of
+    // reading it as a legacy index.
+    if (s.finished) this.idx = this.pasos.length;
+    else this.idx = found >= 0 ? found : Math.min(s.idx, this.pasos.length - 1);
     this.begun = s.begun;
     this.finished = s.finished;
     this.delay = s.delay;
