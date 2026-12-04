@@ -2,11 +2,12 @@
 
 The body sculpt (`sculpt_tambotoco_hero.py`) owns the shoulders, chest, limbs and jaw on the shared rig.
 This second pass runs on the *simplified* hero (meshopt has already brought `Body_m` to its 3,000-triangle
-budget), so the meshopt pass that follows has no reason to decimate the face again. It only moves existing
-vertices: no new topology, bones, clips or weights.
+budget), so the meshopt pass that follows has no reason to decimate the face again. It moves existing
+vertices and repaints the body atlas: no new topology, bones, clips or weights.
 
-- The head grows 4.5 % around the `Head` pivot (body, eyes, brows and hair together) and lands at ~6.95
-  heads instead of 7.21, inside the art direction's 6.5-7 band (`docs/design/tambotoco-art-pilot.md` §2).
+- The head grows 4.5 % around the `Head` pivot (the body and the hair; the eye and brow meshes are removed)
+  and lands at ~6.95 heads instead of 7.21, inside the art direction's 6.5-7 band
+  (`docs/design/tambotoco-art-pilot.md` §2).
 - The nose bridge/tip, the alae and a brow ridge are placed from fractions of the head height, so the
   strokes stay on the face if the proportion bake moves the head.
 - The source texture's faint face is repainted in place (eyes, brows, a mouth line) over a soft skin base
@@ -99,12 +100,31 @@ def refine_head(body):
         vertex.co.y -= 0.017 * math.sin(t * math.pi) ** 0.7 * side**0.8
     for side in (-1, 1):
         push(verts, (side * 0.020, -0.118, nose_z - 0.012), 0.015, (0.0, -0.005, 0.0))
-        # A brow ridge above the eye; the socket itself stays clear so the painted eye is not distorted.
+        # A brow ridge above the eye; the socket is left shallow so the painted eye is not distorted.
         push(verts, (side * 0.043, -0.112, brow_z), 0.045, (0.0, -0.008, 0.0))
     body.data.update()
 
 
-def paint_face(body):
+def barycentric(positions, point):
+    """Weights of a triangle's corners for a point on its plane; the painted pixel must use the hit, not the average."""
+    a, b, c = positions
+    v0 = b - a
+    v1 = c - a
+    v2 = point - a
+    d00 = v0.dot(v0)
+    d01 = v0.dot(v1)
+    d11 = v1.dot(v1)
+    d20 = v2.dot(v0)
+    d21 = v2.dot(v1)
+    denominator = d00 * d11 - d01 * d01
+    if abs(denominator) < 1e-12:
+        return (1.0, 0.0, 0.0)
+    v = (d11 * d20 - d01 * d21) / denominator
+    w = (d00 * d21 - d01 * d20) / denominator
+    return (1.0 - v - w, v, w)
+
+
+def paint_face(body, eye_centers):
     """Repaint the source texture's faint face: landmark UVs are raycast on the mesh, then painted in the atlas."""
     material = body.material_slots[0].material
     image = next(
@@ -122,13 +142,17 @@ def paint_face(body):
 
     def uv_pixel(x, z):
         """Where a front-facing point of the face lands in the atlas; keeps the paint on the sculpted head."""
-        hit, _location, _normal, index = body.ray_cast(Vector((x, -1.0, z)), Vector((0.0, 1.0, 0.0)))
+        hit, location, _normal, index = body.ray_cast(Vector((x, -1.0, z)), Vector((0.0, 1.0, 0.0)))
         if not hit:
             raise SystemExit(f'face paint raycast missed the head at {x:.3f}, {z:.3f}')
         polygon = body.data.polygons[index]
-        u = sum(uv_layer[li].uv[0] for li in polygon.loop_indices) / len(polygon.loop_indices)
-        v = sum(uv_layer[li].uv[1] for li in polygon.loop_indices) / len(polygon.loop_indices)
-        return (round(u * width), round((1 - v) * height))
+        loops = list(polygon.loop_indices)
+        if len(loops) != 3:
+            raise SystemExit(f'face paint expects triangles, got a {len(loops)}-gon')
+        positions = [body.data.vertices[body.data.loops[li].vertex_index].co for li in loops]
+        corner = barycentric(positions, location)
+        uv = sum((uv_layer[li].uv * weight for li, weight in zip(loops, corner)), Vector((0.0, 0.0)))
+        return (round(uv.x * width), round((1 - uv.y) * height))
 
     def ellipse(cx, cy, rx, ry, soft):
         d = np.sqrt(((xs - cx) / rx) ** 2 + ((ys - image_row(cy)) / ry) ** 2)
@@ -167,7 +191,8 @@ def paint_face(body):
     head = head_vertices(body)
     head_min = min(v.co.z for v in head)
     head_span = max(v.co.z for v in head) - head_min
-    eyes = [uv_pixel(side * 0.036, head_min + 0.40 * head_span) for side in (-1, 1)]
+    # The shared eye meshes are the anatomical anchors: paint where they sat, not where a guessed ratio lands.
+    eyes = [uv_pixel(x, z) for x, z in eye_centers]
     mouth = uv_pixel(0.0, head_min + 0.165 * head_span)
     for cx, cy in eyes:
         paint(ellipse(cx, cy - 4, 15, 4.5, 1.6), srgb(44, 28, 20), 0.35)
@@ -196,15 +221,23 @@ def main():
             bpy.data.objects.remove(obj, do_unlink=True)
     body = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Body'))
     groups_before = [group.name for group in body.vertex_groups]
+    eye_meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Eyes')]
+    pivot = arm.data.bones['Head'].head_local.copy()
+    for mesh in (o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm):
+        boost_head(mesh, pivot)
+    eye_centers = []
+    if eye_meshes:
+        eye_verts = [v.co for mesh in eye_meshes for v in mesh.data.vertices]
+        # The CC0 eye meshes are not quite symmetric; take their shared height and distance from the midline.
+        eye_z = sum(co.z for co in eye_verts) / len(eye_verts)
+        eye_x = sum(abs(co.x) for co in eye_verts) / len(eye_verts)
+        eye_centers = [(-eye_x, eye_z), (eye_x, eye_z)]
     # The painted face replaces the shared eye and brow meshes: one less material pair and no googly eyes.
     for obj in list(bpy.data.objects):
         if obj.type == 'MESH' and (obj.name.startswith('Eyes') or obj.name.startswith('Eyebrows')):
             bpy.data.objects.remove(obj, do_unlink=True)
-    pivot = arm.data.bones['Head'].head_local.copy()
-    for mesh in (o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm):
-        boost_head(mesh, pivot)
     refine_head(body)
-    paint_face(body)
+    paint_face(body, eye_centers)
 
     height = max(v.co.z for v in body.data.vertices) - min(v.co.z for v in body.data.vertices)
     head = head_vertices(body)

@@ -1575,15 +1575,15 @@ slot is absent (offline / without assets).
   pass (head and hands +12 %, shoulders/waist taper) and the 2026-12-03 body sculpt
   (`scripts/blender/sculpt_tambotoco_hero.py`) shapes the chest, back, limbs, feet and jaw. The 2026-12-04
   head pass (`scripts/blender/refine_tambotoco_hero_head.py`) runs *after* meshopt, so the face is not
-  decimated again: it grows the head 4.5 % around its pivot (with the hair) and lands at **6.95 heads** (was
-  7.21), sculpts the nose bridge/tip, the alae and a brow ridge, repaints the source texture's faint face
+  decimated again: it grows the head 4.5 % around its pivot (with the hair, +17 % on the head in total) and lands at
+  **6.95 heads** (was 7.21), sculpts the nose bridge/tip, the alae and a brow ridge, repaints the source texture's faint face
   (eyes, brows, mouth) with UVs raycast on the mesh, and drops the separate eye and brow meshes. The paint is
   a stylized presentation abstraction, not a portrait; modelled eyelids and a retopologised head remain open.
   Skeleton, weights and the six clips are untouched by both passes. The body sculpt's measured forms (chest
   depth +31 mm, arm thickness +21 mm, calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm)
   are still the ones recorded by the 2026-12-03 evidence.
   - Built by `yarn models:hero`: base → proportion bake → body sculpt → meshopt → head refine → meshopt.
-  - SHA-256: `9bbed7d430be61320c02c4b4a1508be90175547e9b51c7b3890408889466cc3d` (1,118,052 bytes).
+  - SHA-256: `52fe3c3f500b10b7c9b6a0ff54c39a06191e9ef8c8473633878a7c668e9176fb` (1,117,012 bytes).
   - Contents: 5 skinned meshes / 5 materials, 6 clips, one 65-bone
     skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
     including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
@@ -1592,7 +1592,7 @@ slot is absent (offline / without assets).
   - **Location**: `docs/media/tambotoco-hero-face.webp` (684×360 WebP q90, 43 KB).
   - **Source**: `yarn art:pilot --tag=hero-face-old --quality=final --sizes=1600x900 --views=heroFace` with the
     `main` asset (`83ab438f…`) and `yarn art:pilot --tag=hero-face-new --quality=final --sizes=1600x900
-    --views=heroFace` with this branch's asset (`9bbed7d4…`), then
+    --views=heroFace` with this branch's asset (`52fe3c3f…`), then
     `python3 scripts/compare_evidence.py --before=review/art-pilot-hero-face-old-final-1600x900-heroFace.png
     --after=review/art-pilot-hero-face-new-final-1600x900-heroFace.png --crop=640,410,340,360
     --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95" --out=docs/media/tambotoco-hero-face.webp`.

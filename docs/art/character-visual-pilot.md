@@ -293,6 +293,7 @@ so every humanoid variant shares the new silhouette.
 | `Body_f` head/body | 7.77 heads      | 7.04 heads                  |
 | `Body_m` head/body | 7.94 heads      | 7.21 heads                  |
 | Hero head/body     | 7.21 heads      | 6.95 heads (2026-12-04)     |
+| Hero head scale    | 1.12 (+12 %)    | 1.17 (+17 %: 1.12 bake × 1.045 head pass) |
 | Head/hand scale    | 1.00            | 1.12 around the bone pivots |
 | `caral_worker.glb` | 2,571,908 bytes | 2,572,416 bytes             |
 | `dist`             | 27.80 MB        | 27.80 MB (1024-based)       |
@@ -320,8 +321,9 @@ the silhouette change alone.
 ## 11. Pending issues
 
 1. **Body and face.** §10 took the shared body from ~8 to ~7.1 heads with the baked head/hand scale and waist
-   taper, so the face and hands read better. It is still a uniform scale on the CC0 body, not a body-specific
-   sculpt: 6.5–7 heads, a geometric nose and eyelids remain open (Manco has the chest/shoulder/limb pass).
+   taper, so the face and hands read better. Manco adds the 2026-12-04 head pass: 6.95 heads, a geometric
+   nose/brow and a painted face on his bespoke GLB. The shared worker bodies keep the uniform pass, and a
+   retopologised head with modelled eyelids remains open.
 2. **Bind-matrix-safe GLB export.** Re-exporting the finished worker GLB remains blocked by the shared-skeleton
    problem in §2. A future body replacement should start from the original Quaternius sources (the
    `tambotoco_hero.glb` path) or prove that its export preserves the inverse bind matrices and tracks.
@@ -349,9 +351,10 @@ standard.**
   rig, and every gate green. Extend the rest of the infantry culture by culture with the
   `yarn bench:characters` ceiling, and stop wherever the dossier says «no documentado» instead of inventing a
   garment.
-- §10 landed the proportion pass (~7.1 heads, bigger head/hands). The next real quality step is the body
-  itself: a 6.5–7-head sculpt/retopology with a geometric nose/jaw and eyelids. Uniform scaling has reached
-  its limit; no amount of gear will change that.
+- §10 landed the proportion pass (~7.1 heads, bigger head/hands) and Manco's head pass landed 6.95 heads with
+  a geometric nose/brow and a painted face. The next real quality step is the shared body itself: a
+  retopologised 6.5–7-head sculpt with modelled eyelids. Uniform scaling has reached its limit; no amount of
+  gear will change that.
 - Keep the shared `caral_worker` body and clips for now. A new body must come with a bind-safe GLB export
   and a before/after that proves the animation did not stretch.
 - The 28 MiB budget is untouched because the gear is runtime geometry; that is the strongest argument for the

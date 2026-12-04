@@ -85,9 +85,10 @@ No asset is accepted because it looks good at close range. It must read at 54 fi
 ### 4.1 Characters and units
 
 - **Proportions:** 6.5–7 heads tall, not the 8+ heroic proportion of the CC0 bodies. Head and hands are
-  +10–15 % relative to a realistic body so faces and gestures survive the RTS zoom. The shared worker and hero
-  now bake +12 % (head/hands around the bone pivots) and a waist/chest taper, which lands at ~7.1 heads; a
-  true 6.5–7-head body still needs a sculpt (pilot note below).
+  +10–15 % relative to a realistic body so faces and gestures survive the RTS zoom. The shared worker bakes
+  +12 % (head/hands around the bone pivots) and a waist/chest taper, landing at ~7.1 heads; Manco adds the
+  2026-12-04 head pass (+4.5 % around the Head pivot, so +17 % on the head in total), a sculpted nose/brow
+  and a painted face, and lands at 6.95 heads on the shared topology (pilot note below).
 - **Silhouette layers:** body, garment, headdress/prop. Each Ayar sibling must be identifiable by at least
   **two** layers at the default zoom, not by accent colour alone. Ayar Manco, Ayar Cachi and Mama Huaco are
   the first acceptance cases.
@@ -118,9 +119,9 @@ No asset is accepted because it looks good at close range. It must read at 54 fi
   Inca, 6 / 10.5k for the 16th-century Spanish, 6 / 9.5k for the 1879 fusilier, 9 / 9.4k for the Moche,
   9 / 10.1k for the Wari, 9 / 9.1k for the Chimú and 6 / 9.7k for the late realista. A 12-unit formation
   measures 108 / 72 / 72 / 108 / 108 / 108 / 72 draws and 0.13–0.14 ms/frame of mixer work. The same rig
-  now ships `Jog_Fwd_Loop` for `run`, `Hit_Chest` as a presentation-only hit overlay, and a baked ~7.1-head
-  proportion pass, and Manco's 2026-12-03 vertex-only sculpt pass shapes the shared body without a re-skin.
-  A full 6.5–7-head rebuild, the face and a bind-safe character GLB remain open.
+  now ships `Jog_Fwd_Loop` for `run`, `Hit_Chest` as a presentation-only hit overlay, a baked ~7.1-head
+  proportion pass, Manco's 2026-12-03 body sculpt and the 2026-12-04 head pass (6.95 heads, nose/brow and a
+  painted face) without a re-skin. A retopologised 6.5–7-head body and a bind-safe character GLB remain open.
 
 ### 4.2 Architecture
 
