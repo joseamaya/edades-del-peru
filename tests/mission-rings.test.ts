@@ -12,11 +12,12 @@ describe('mission goal rings', () => {
     const ringsFx = new MissionRings(scene, () => 3, null);
     ringsFx.sync([{ id: 'a1_valle', x: 88, z: 110, radius: 12 }]);
     expect(rings(scene)).toHaveLength(1);
-    expect(rings(scene)[0]!.position.x).toBe(88);
-    expect(rings(scene)[0]!.scale.x).toBe(12);
+    const sphere = () => (rings(scene)[0] as THREE.Mesh).geometry.boundingSphere!;
+    expect(sphere().center.x).toBeCloseTo(88, 1);
+    expect(sphere().radius).toBeCloseTo(12, 0);
 
     ringsFx.sync([{ id: 'a1_valle', x: 90, z: 110, radius: 12 }]);
-    expect(rings(scene)[0]!.position.x).toBe(90);
+    expect(sphere().center.x).toBeCloseTo(90, 1);
 
     ringsFx.sync([]);
     expect(rings(scene)).toHaveLength(0);
@@ -33,6 +34,21 @@ describe('mission goal rings', () => {
     const atZero = material.opacity;
     ringsFx.pulse(0.7);
     expect(material.opacity).not.toBe(atZero);
+    ringsFx.dispose();
+  });
+
+  it('drapes a wide ring over rolling ground instead of floating a flat disc', () => {
+    // Junín: a 40 m hold zone on rolling ground showed as a loose golden arc.
+    const ground = (x: number, z: number) => Math.sin(x * 0.2) * 4 + z * 0.15;
+    const scene = new THREE.Scene();
+    const ringsFx = new MissionRings(scene, ground);
+    ringsFx.sync([{ id: 'obj_junin', x: 50, z: 40, radius: 40 }]);
+    const position = (rings(scene)[0] as THREE.Mesh).geometry.getAttribute('position');
+    for (let i = 0; i < position.count; i++) {
+      const lift = position.getY(i) - ground(position.getX(i), position.getZ(i));
+      expect(lift).toBeGreaterThan(0);
+      expect(lift).toBeLessThan(0.5);
+    }
     ringsFx.dispose();
   });
 });
