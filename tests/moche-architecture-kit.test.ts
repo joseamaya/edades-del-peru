@@ -6,11 +6,14 @@ import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   CHIMU_CITY_ANCHOR,
   CHIMU_CITY_LAYOUT,
+  MOCHE_ADOBE_YARD,
   MOCHE_CITY_ANCHOR,
   MOCHE_CITY_LAYOUT,
+  MOCHE_CREWS,
   MOCHE_HUACA_LUNA_ANCHOR,
   MOCHE_HUACA_SOL_ANCHOR,
   MOCHE_KIT_FOOTPRINTS,
+  MOCHE_PHASE_PLAN,
   chimuCityBlockers,
   mocheCityBlockers,
 } from '../src/model/defs/mocheChimuCity';
@@ -70,9 +73,24 @@ function glbJson(file: string): Record<string, any> {
 
 describe('moche architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
-    expect(names).toEqual(['altar', 'audiencia', 'frieze', 'hall', 'huaca', 'niche_wall', 'platform', 'plaza', 'wall']);
+    expect(names).toEqual([
+      'adobe_yard',
+      'audiencia',
+      'compound',
+      'compound_elite',
+      'luna_fill',
+      'luna_new',
+      'luna_old',
+      'niche_wall',
+      'platform',
+      'plaza',
+      'plaza_luna',
+      'sol',
+      'workshop',
+    ]);
+    const monuments = new Set(['luna_old', 'luna_fill', 'luna_new', 'sol', 'audiencia']);
     for (const [name, manifest] of manifests) {
-      const budget = name === 'huaca' || name === 'audiencia' ? MONUMENT : { LOD0, LOD1 };
+      const budget = monuments.has(name) ? MONUMENT : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -81,14 +99,14 @@ describe('moche architecture kit', () => {
     }
   });
 
-  it('uses eight materials across the kit', () => {
+  it('uses ten materials across the kit', () => {
     const kit = new Set<string>();
     for (const manifest of manifests.values()) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         for (const material of manifest.lods[lod].materials) kit.add(material);
       }
     }
-    expect(kit.size).toBe(8);
+    expect(kit.size).toBe(10);
     for (const material of [
       'MAT-Arch_MocheAdobe',
       'MAT-Arch_MocheAdobeDark',
@@ -98,6 +116,8 @@ describe('moche architecture kit', () => {
       'MAT-Arch_MocheEarth',
       'MAT-Arch_MocheWood',
       'MAT-Arch_MocheDark',
+      'MAT-Arch_MocheOchre',
+      'MAT-Arch_MocheCane',
     ]) {
       expect(kit, material).toContain(material);
     }
@@ -138,31 +158,64 @@ describe('runtime surfaces', () => {
       'MAT-Arch_MocheFriezeRed',
       'MAT-Arch_MocheEarth',
       'MAT-Arch_MocheDark',
+      'MAT-Arch_MocheOchre',
+      'MAT-Arch_MocheCane',
     ]) {
       expect(ARCH_SURFACES[material]?.set, material).toBe('plaster_detail');
       expect(ARCH_SURFACES[material]?.keepColor, material).toBe(true);
     }
     expect(ARCH_SURFACES['MAT-Arch_MocheWood'].set).toBe('wood');
-    const huaca = glbJson(path.resolve('src/assets/architecture/moche/moche_huaca_lod0.glb'));
-    const materials = (huaca.materials ?? []).map((material: { name?: string }) => material.name);
+    // The new temple's façade carries the three frieze colours.
+    const luna = glbJson(path.resolve('src/assets/architecture/moche/moche_luna_new_lod0.glb'));
+    const materials = (luna.materials ?? []).map((material: { name?: string }) => material.name);
     expect(materials).toContain('MAT-Arch_MocheFriezeRed');
+    expect(materials).toContain('MAT-Arch_MocheOchre');
     expect(materials).toContain('MAT-Arch_MocheFriezeCream');
   });
 });
 
 describe('north-coast layouts', () => {
-  it('blocks the two huacas and the plaza edge but keeps the south approach open', () => {
+  it('blocks the two huacas and the urban blocks but keeps the plaza and the south avenue open', () => {
     const blockers = mocheCityBlockers();
     const a = MOCHE_CITY_ANCHOR;
-    expect(blockers).toHaveLength(11);
+    // Two Luna stages, the Sol and twelve urban buildings; the plaza and the adobe yard stay walkable.
+    expect(blockers).toHaveLength(15);
     expect(blockersCover(blockers, MOCHE_HUACA_SOL_ANCHOR.x, MOCHE_HUACA_SOL_ANCHOR.z), 'huaca del Sol').toBe(true);
     expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x, MOCHE_HUACA_LUNA_ANCHOR.z), 'huaca de la Luna').toBe(
       true,
     );
     expect(blockersCover(blockers, a.x, a.z), 'plaza center').toBe(false);
-    // The approach from the south-west base (0.3, 0.66 of the map) crosses the south edge of the plaza.
-    expect(blockersCover(blockers, a.x + 1.7, a.z + 10.7), 'south approach').toBe(false);
-    expect(blockersCover(blockers, a.x + 3.7, a.z - 6), 'altar').toBe(true);
+    // The Luna's façade is the plaza's east edge: its foot, where the exchange is delivered, is open ground.
+    expect(blockersCover(blockers, a.x + 8, a.z), 'façade foot').toBe(false);
+    expect(blockersCover(blockers, a.x + 11, a.z), 'façade').toBe(true);
+    // The avenue from the south (the approach from the base and the south column) reaches the plaza.
+    for (let z = a.z + 14; z <= a.z + 50; z += 4) expect(blockersCover(blockers, 160, z), `avenue ${z}`).toBe(false);
+    expect(blockersCover(blockers, MOCHE_ADOBE_YARD.x, MOCHE_ADOBE_YARD.z), 'adobe yard').toBe(false);
+  });
+
+  it('rebuilds the Huaca de la Luna through the four phases', () => {
+    expect(MOCHE_PHASE_PLAN.phases).toEqual(['old_temple', 'adobe_yard', 'new_temple_fill', 'new_temple']);
+    const old = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'luna_old')!;
+    const rebuild = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'luna_fill')!;
+    expect(old.until).toBe('new_temple_fill');
+    expect(rebuild.since).toBe('new_temple_fill');
+    expect(rebuild.phaseAssets).toEqual({ new_temple: 'luna_new' });
+    expect(MOCHE_CITY_LAYOUT.find((p) => p.asset === 'adobe_yard')?.since).toBe('adobe_yard');
+    // Old and new temple share the front plane on the plaza.
+    const front = (p: typeof old) => p.x - MOCHE_KIT_FOOTPRINTS[p.asset]!.maxZ;
+    expect(front(old)).toBeCloseTo(front(rebuild), 6);
+  });
+
+  it('staffs each phase with its crews', () => {
+    expect(MOCHE_CREWS.adobeMakers.phases.old_temple ?? 0).toBe(0);
+    expect(MOCHE_CREWS.adobeMakers.phases.adobe_yard).toBeGreaterThan(0);
+    expect(MOCHE_CREWS.fillCarriers.phases.new_temple_fill).toBeGreaterThan(0);
+    expect(MOCHE_CREWS.procession.phases.new_temple).toBeGreaterThan(0);
+    const blockers = mocheCityBlockers();
+    for (const crew of Object.values(MOCHE_CREWS)) {
+      for (const p of crew.route) expect(blockersCover(blockers, p.x, p.z), `${p.x},${p.z}`).toBe(false);
+      for (const p of crew.stations) expect(blockersCover(blockers, p.x, p.z), `${p.x},${p.z}`).toBe(false);
+    }
   });
 
   it('blocks the Chimú compound but keeps the south gate open', () => {
@@ -175,10 +228,11 @@ describe('north-coast layouts', () => {
     expect(blockersCover(blockers, a.x - 10.5, a.z), 'west niched wall').toBe(true);
   });
 
-  it('has no overlapping buildings and ≥2 m gaps, except the stacked altar and audiencia', () => {
+  it('has no overlapping buildings and ≥2 m gaps, except the stacked audiencia and the Luna stages', () => {
     for (const layout of [MOCHE_CITY_LAYOUT, CHIMU_CITY_LAYOUT]) {
+      // The old temple and its rebuild never stand together: the rebuild replaces it.
       const solid = layoutBlockers(
-        layout.filter((placement) => !placement.lift),
+        layout.filter((placement) => !placement.lift && placement.asset !== 'luna_old'),
         MOCHE_KIT_FOOTPRINTS,
       );
       for (let i = 0; i < solid.length; i++) {
@@ -208,7 +262,9 @@ describe('north-coast layouts', () => {
     const sol = AUTHORED_SITES.moche_site.heritageProxies[0]!;
     expect(sol.id).toBe('moche_huaca_sol');
     expect(sol.x).toBeCloseTo(MOCHE_HUACA_SOL_ANCHOR.x, 6);
-    expect([sol.w, sol.d]).toEqual([24, 18.5]);
+    expect([sol.w, sol.d]).toEqual([30, 30]);
+    expect(AUTHORED_SITES.moche_site.phases).toBe(MOCHE_PHASE_PLAN);
+    expect(AUTHORED_SITES.moche_site.heritageSince?.moche_adobes).toBe('adobe_yard');
     const compound = AUTHORED_SITES.chimu_site.heritageProxies[0]!;
     expect(compound.id).toBe('chimu_compound');
     expect(compound.x).toBeCloseTo(CHIMU_CITY_ANCHOR.x, 6);

@@ -11,6 +11,7 @@ export type TerrainPaletteId =
   | 'high_andes'
   | 'cusco_valley'
   | 'chavin_valley'
+  | 'moche_coast'
   | 'altiplano'
   | 'amazon'
   | 'caral';
@@ -175,6 +176,19 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     bands: { valley: '#6c7a40', slope: '#857f52', loma: '#9a9068', summit: '#c4c0b0' },
     textureMix: 0.82,
     macro: { blend: 0.5, ao: 0.45, contrast: 1.06 },
+  },
+  // The Moche valley: the huacas stand on the dry coastal plain; only the irrigated plots and the river's
+  // floodplain are green, so the valley band is sand, not grassland.
+  moche_coast: {
+    materials: {
+      grass: '#9cc462',
+      dirt: '#d2b48c',
+      sand: '#f4e2c2',
+      rock: '#d8ccc0',
+      snow: '#ffffff',
+    },
+    bands: { valley: '#b49c72', slope: '#a48a68', loma: '#ae9470', summit: '#bcb2a0' },
+    textureMix: 0.8,
   },
   high_andes: {
     materials: {

@@ -1,0 +1,86 @@
+{
+  "asset_id": "moche_luna_new",
+  "source_scene": "scenes/moche_architecture_kit.blend",
+  "script": "scripts/blender/build_moche_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "mocheCityBlockers / chimuCityBlockers in src/model/defs/mocheChimuCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/moche-chimu-sites.md",
+    "docs/historia/civilizaciones/moche.md",
+    "docs/historia/campanas/moche_recuay.md",
+    "docs/historia/campanas/chimu_inca.md",
+    "docs/design/moche-sacred-site.md",
+    "docs/design/chimu-site.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1138,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_MocheAdobe",
+        "MAT-Arch_MocheFriezeCream",
+        "MAT-Arch_MocheFriezeRed",
+        "MAT-Arch_MocheOchre"
+      ],
+      "bounds": {
+        "min": [
+          -15.0,
+          -21.0,
+          0.0
+        ],
+        "max": [
+          15.0,
+          12.0,
+          14.46
+        ],
+        "size": [
+          30.0,
+          33.0,
+          14.46
+        ]
+      },
+      "file": "moche_luna_new_lod0.glb",
+      "bytes": 100764
+    },
+    "LOD1": {
+      "triangles": 270,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_MocheAdobe",
+        "MAT-Arch_MocheFriezeCream",
+        "MAT-Arch_MocheFriezeRed",
+        "MAT-Arch_MocheOchre"
+      ],
+      "bounds": {
+        "min": [
+          -15.0,
+          -21.0,
+          0.0
+        ],
+        "max": [
+          15.0,
+          12.0,
+          14.46
+        ],
+        "size": [
+          30.0,
+          33.0,
+          14.46
+        ]
+      },
+      "file": "moche_luna_new_lod1.glb",
+      "bytes": 26824
+    }
+  }
+}

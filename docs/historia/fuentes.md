@@ -34,6 +34,8 @@ oficiales (Ministerio de Cultura, UNESCO, Marina de Guerra del Perú) y enciclop
 
 - [Party of the article: Los Mochicas de la costa norte] (PUCP, San José de Moro).
 - Uceda, S. y Castillo, S.: investigaciones en las Huacas del Sol y de la Luna.
+- Uceda, S. y Morales, R. (eds.) (2010). *Moche: pasado y presente*. Trujillo: Universidad Nacional de Trujillo (templos superpuestos y fachada de frisos de la Huaca de la Luna).
+- Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». *American Antiquity* 40 (2): 196–203 (adobes marcados y construcción por segmentos).
 - Wikipedia: [Huacas del Sol y de la Luna](https://es.wikipedia.org/wiki/Huacas_del_Sol_y_de_la_Luna), [Cultura moche](https://es.wikipedia.org/wiki/Cultura_moche), [Cultura nazca](https://es.wikipedia.org/wiki/Cultura_nazca).
 - Contribución Moche–Recuay: [interacciones Recuay y costa norte] (revista de arqueología PUCP).
 

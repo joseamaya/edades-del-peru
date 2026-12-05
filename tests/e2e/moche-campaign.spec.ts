@@ -32,7 +32,9 @@ test('m3 loads the authored Huacas de Moche site', { tag: '@smoke' }, async ({ p
         luna: proxy('moche_huaca_luna'),
         plaza: proxy('moche_plaza'),
       },
-      lunaWalkable: g.pathfinder.isWalkable(176.667, 94.667),
+      lunaWalkable: g.pathfinder.isWalkable(186, 92),
+      facadeFootWalkable: g.pathfinder.isWalkable(172, 92),
+      phase: g.sitePhase,
       anchorWalkable: g.pathfinder.isWalkable(g.siteAnchor.x, g.siteAnchor.z),
       names,
     };
@@ -42,13 +44,15 @@ test('m3 loads the authored Huacas de Moche site', { tag: '@smoke' }, async ({ p
   expect(out.heritage).toBe('moche_huaca_luna');
   expect(out.anchor.x).toBeCloseTo(164, 3);
   expect(out.anchor.z).toBeCloseTo(108, 3);
-  expect(out.proxies.sol?.x).toBeCloseTo(146.033, 3);
-  expect(out.proxies.sol?.z).toBeCloseTo(97.333, 3);
-  expect(out.proxies.luna?.x).toBeCloseTo(176.633, 3);
-  expect(out.proxies.luna?.z).toBeCloseTo(94.733, 3);
-  expect(out.proxies.plaza?.x).toBeCloseTo(161.333, 3);
-  expect(out.proxies.plaza?.z).toBeCloseTo(101.333, 3);
+  expect(out.proxies.sol?.x).toBeCloseTo(136, 3);
+  expect(out.proxies.sol?.z).toBeCloseTo(86, 3);
+  expect(out.proxies.luna?.x).toBeCloseTo(186, 3);
+  expect(out.proxies.luna?.z).toBeCloseTo(92, 3);
+  expect(out.proxies.plaza?.x).toBeCloseTo(164, 3);
+  expect(out.proxies.plaza?.z).toBeCloseTo(92, 3);
   expect(out.lunaWalkable).toBe(false);
+  expect(out.facadeFootWalkable).toBe(true);
+  expect(out.phase).toBe('old_temple');
   expect(out.anchorWalkable).toBe(true);
   expect(out.names.some((name) => /Moche_LOD1_(Apron|Terrain)/.test(name))).toBe(false);
 });
@@ -173,12 +177,15 @@ test('m3 canal, huaca hold and elite exchange complete the mission', async ({ pa
     g.toggleCanal();
     step(0.3);
     const canal = m.getObjectiveState('obj_canal');
+    const phases = [g.sitePhase as string];
     worker.pos.set(g.siteAnchor.x, g.terrain.getHeight(g.siteAnchor.x, g.siteAnchor.z), g.siteAnchor.z);
     step(92);
     const hold = m.getObjectiveState('obj_huacas');
+    phases.push(g.sitePhase);
     g.players[0].resources.silver = 300;
     for (let i = 0; i < 5; i++) g.makeTrade('moche_huaca_luna');
     step(0.2);
+    phases.push(g.sitePhase);
     // The closing plaza hold replaced the instant victory; the worker is already in the plaza.
     step(46);
     return {
@@ -187,8 +194,11 @@ test('m3 canal, huaca hold and elite exchange complete the mission', async ({ pa
       trade: m.getObjectiveState('obj_intercambio'),
       silver: g.players[0].resources.silver,
       won: m.won as boolean | null,
+      phases,
     };
   });
+  // The canal opens the adobe yard, the held plaza starts the fill and the exchange finishes the new temple.
+  expect(out.phases).toEqual(['adobe_yard', 'new_temple_fill', 'new_temple']);
   expect(out.canal).toBe('completed');
   expect(out.hold).toBe('completed');
   expect(out.trade).toBe('completed');

@@ -19,6 +19,9 @@ export type HeritageBuildingId =
   | 'moche_huaca_luna'
   | 'moche_plaza'
   | 'moche_canal'
+  | 'moche_frisos'
+  | 'moche_nucleo_urbano'
+  | 'moche_adobes'
   | 'wari_templo_d'
   | 'wari_plaza'
   | 'wari_galeria'
@@ -258,9 +261,42 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Moche',
     role: 'Espacio público y ceremonial',
     summary:
-      'La plaza abierta entre las dos huacas organiza el acceso y la vida pública del conjunto. El juego la usa como punto de reunión y de defensa; su trazado es una síntesis legible del espacio documentado.',
+      'La plaza ceremonial se abre delante de la fachada de la Huaca de la Luna, mirando hacia el núcleo urbano y la Huaca del Sol. Allí se reunía el público de los rituales y por su rampa se subía al templo. El juego la usa como punto de reunión y de defensa; su trazado es una síntesis legible del espacio documentado.',
     confidence: 'documentado en planta; mobiliario omitido',
     citation: 'Dossier de Moche · Huacas del Sol y de la Luna',
+    sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/arquitectura.md'],
+  },
+  moche_frisos: {
+    id: 'moche_frisos',
+    name: 'Fachada de los frisos',
+    sector: 'Moche',
+    role: 'Fachada escalonada del templo',
+    summary:
+      'La fachada de la Huaca de la Luna sobre su plaza sube en gradas, cada una con un registro de frisos en relieve pintados de rojo, amarillo, blanco y negro: guerreros, prisioneros, arañas, el rostro de la divinidad. Cada templo nuevo rellenaba y cubría el anterior, y así se conservaron los frisos de las etapas antiguas. El juego pinta los registros como paneles de color; no reproduce las figuras.',
+    confidence: 'fachada y colores documentados; figuras no reproducidas',
+    citation: 'Dossier de Moche · Uceda y Morales 2010',
+    sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/campanas/moche_recuay.md'],
+  },
+  moche_nucleo_urbano: {
+    id: 'moche_nucleo_urbano',
+    name: 'Núcleo urbano',
+    sector: 'Moche',
+    role: 'Viviendas y talleres entre las huacas',
+    summary:
+      'Entre las dos huacas se excavaron conjuntos de adobe con patios, depósitos y calles, y talleres de cerámica, metal y chicha. Los conjuntos del juego son plantas representativas: muros de adobe, techos de caña sobre postes y tinajas; no reproducen un conjunto excavado concreto.',
+    confidence: 'sector urbano documentado; plantas representativas',
+    citation: 'Dossier de Moche · Uceda y Morales 2010 / Chapdelaine 2011',
+    sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/arquitectura.md'],
+  },
+  moche_adobes: {
+    id: 'moche_adobes',
+    name: 'Tendal de adobes',
+    sector: 'Moche',
+    role: 'Fabricación de adobes marcados',
+    summary:
+      'Las huacas se levantaron con millones de adobes moldeados con barro y paja y secados al sol. Muchos llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo. El agua del canal hace posible el barro. El tendal del juego es una abstracción: su ubicación y su planta no están documentadas.',
+    confidence: 'adobes marcados documentados; el tendal es una abstracción',
+    citation: 'Dossier de Moche · Hastings y Moseley 1975',
     sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/arquitectura.md'],
   },
   wari_templo_d: {

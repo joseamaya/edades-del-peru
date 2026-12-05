@@ -1,0 +1,86 @@
+{
+  "asset_id": "moche_compound_elite",
+  "source_scene": "scenes/moche_architecture_kit.blend",
+  "script": "scripts/blender/build_moche_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "mocheCityBlockers / chimuCityBlockers in src/model/defs/mocheChimuCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/moche-chimu-sites.md",
+    "docs/historia/civilizaciones/moche.md",
+    "docs/historia/campanas/moche_recuay.md",
+    "docs/historia/campanas/chimu_inca.md",
+    "docs/design/moche-sacred-site.md",
+    "docs/design/chimu-site.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 192,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_MocheCane",
+        "MAT-Arch_MocheFriezeRed",
+        "MAT-Arch_MochePlaster",
+        "MAT-Arch_MocheWood"
+      ],
+      "bounds": {
+        "min": [
+          -7.07,
+          -5.57,
+          0.0
+        ],
+        "max": [
+          7.07,
+          5.5,
+          2.8
+        ],
+        "size": [
+          14.14,
+          11.07,
+          2.8
+        ]
+      },
+      "file": "moche_compound_elite_lod0.glb",
+      "bytes": 19580
+    },
+    "LOD1": {
+      "triangles": 144,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_MocheCane",
+        "MAT-Arch_MocheFriezeRed",
+        "MAT-Arch_MochePlaster",
+        "MAT-Arch_MocheWood"
+      ],
+      "bounds": {
+        "min": [
+          -7.0,
+          -5.55,
+          0.0
+        ],
+        "max": [
+          7.0,
+          5.5,
+          2.8
+        ],
+        "size": [
+          14.0,
+          11.05,
+          2.8
+        ]
+      },
+      "file": "moche_compound_elite_lod1.glb",
+      "bytes": 15492
+    }
+  }
+}
