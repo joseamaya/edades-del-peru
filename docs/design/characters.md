@@ -58,12 +58,13 @@ name.
 | `m_tambotoco` | Mama Ipacura | `mama_ipacura` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
 | `m_tambotoco` | Mama Raua | `mama_raua` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
 | `m5_yahuar_pampa` | Cusi Yupanqui | `cusi_yupanqui` | Abstraction | Briefing portrait; field nameplate | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md) |
-| `m5_yahuar_pampa` | Anccu Hualloc | `anccu_hualloc` | Abstraction | Briefing portrait only | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md) |
+| `m5_yahuar_pampa` | Asto Huaraca | `asto_huaraca` | Abstraction | Briefing portrait only | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md) |
 | `m6_chimu_inca` | Túpac Yupanqui | `tupac_yupanqui` | Abstraction | Briefing portrait; field nameplate | [`chimu_inca.md`](../historia/campanas/chimu_inca.md) |
 | `m6_chimu_inca` | Minchancaman | `minchancaman` | Abstraction | Briefing portrait only | [`chimu_inca.md`](../historia/campanas/chimu_inca.md) |
 | `m6b_guerra_civil` | Atahualpa | `atahualpa` | Abstraction | Briefing portrait; narrator | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
 | `m6b_guerra_civil` | Huáscar | `huascar` | Abstraction | Briefing portrait only | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
 | `m6b_guerra_civil` | Quizquiz | `quizquiz` | Abstraction | Briefing portrait; protected field nameplate | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
+| `m6b_guerra_civil` | Chalcuchímac | `chalcuchimac` | Abstraction | Briefing portrait; dialogue (the ambush line) | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
 | `m_lima` | Francisco Pizarro | `pizarro` | Documented | Briefing portrait; field nameplate | [`lima.md`](../historia/campanas/lima.md) |
 | `m_lima` | Quizu Yupanqui | `quizu_yupanqui` | Abstraction | Briefing portrait only | [`lima.md`](../historia/campanas/lima.md) |
 | `m7_tupac_amaru` | Túpac Amaru II | `tupac_amaru` | Documented | Briefing portrait; field nameplate | [`tupac_amaru.md`](../historia/campanas/tupac_amaru.md) |

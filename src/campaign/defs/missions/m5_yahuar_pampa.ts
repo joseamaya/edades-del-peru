@@ -2,17 +2,21 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import type { MissionDef } from '../../types';
 import { CHANCA_MAP_SIZE, chancaLength } from '../../../model/defs/chancaSite';
 
+// The field is sampled mirrored east-west (`chancaPoint`, `CHANCA_SITE_HEIGHTMAP`): the Chancas came from the
+// west and north-west (Sarmiento ch. XXVI: Ichupampa, five leagues west of Cusco; Cieza, Señorío ch. XLV: by
+// Vilcaconga onto Carmenca, over the city's north-west), so Cusco sits south-east and their camp north-west.
 // Where the Chanca columns converge: the camp's edge, not the blocked centre of its buildings.
-const CHANCA_CAMP_STAND = { ref: 'player' as const, dx: chancaLength(6), dz: chancaLength(4) };
-/** The Chanca camp at Cusco (normalized); its centre is tagged `centro_chanca`. */
-const CHANCA_CITY = { x: 0.7725, z: 0.38 } as const;
-/** Cusco and the player's base, the pampa between the armies and the Chanca heights (normalized). */
-const CHANCA_CUSCO = { x: 0.36, z: 0.62 } as const;
+const CHANCA_CAMP_STAND = { ref: 'player' as const, dx: -chancaLength(6), dz: chancaLength(4) };
+/** The Chanca camp, standing in for Ichupampa (normalized); its centre is tagged `centro_chanca`. */
+const CHANCA_CITY = { x: 0.2275, z: 0.38 } as const;
+/** Cusco and the player's base, the pampa between the armies and the Chanca camp's terrace (normalized). */
+const CHANCA_CUSCO = { x: 0.64, z: 0.62 } as const;
 const CHANCA_PAMPA = { x: 0.5, z: 0.5 } as const;
-const CHANCA_HEIGHTS = { x: 0.7025, z: 0.38 } as const;
-// The two columns' entries: the first «por el norte», the second from the east, both off the player's base.
-const CHANCA_WAVE_NORTH = { ref: 'player' as const, dx: chancaLength(34), dz: -chancaLength(20) };
-const CHANCA_WAVE_EAST = { ref: 'player' as const, dx: chancaLength(40), dz: chancaLength(4) };
+const CHANCA_HEIGHTS = { x: 0.2975, z: 0.38 } as const;
+// The two columns' entries off the player's base: the first by Carmenca (north-west), the second by the
+// Apurímac road from the west.
+const CHANCA_WAVE_CARMENCA = { ref: 'player' as const, dx: -chancaLength(34), dz: -chancaLength(20) };
+const CHANCA_WAVE_WEST = { ref: 'player' as const, dx: -chancaLength(40), dz: chancaLength(4) };
 
 /** A normalized layout point, or an offset from the player's base, in world metres for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * CHANCA_MAP_SIZE, z: p.z * CHANCA_MAP_SIZE });
@@ -23,14 +27,14 @@ const fromCusco = (p: { dx: number; dz: number }) => ({
 
 export const m5YahuarPampa: MissionDef = {
   id: 'm5_yahuar_pampa',
-  commanders: ['cusi_yupanqui', 'anccu_hualloc'],
+  commanders: ['cusi_yupanqui', 'asto_huaraca'],
   title: 'Yahuar Pampa',
-  subtitle: 'Cusco · 1438',
+  subtitle: 'Cusco · c. 1438 (cronología tradicional)',
   history:
-    'La confederación Chanca, al mando de Anccu Hualloc, marcha sobre el Cusco. El inca Viracocha y su heredero huyen; el príncipe Cusi Yupanqui organiza la defensa.\n' +
-    'Resiste el asedio y repele al ejército chanca. De esta batalla nacerá el Tahuantinsuyo.',
+    'Hacia 1438, según la cronología tradicional, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y Tomay Huaraca y con la imagen de su fundador Uscovilca, marchan sobre el Cusco. El inca Viracocha y su heredero Urco huyen; el príncipe Cusi Yupanqui organiza la defensa.\n' +
+    'Resiste el asalto al Cusco y lleva la guerra a su campamento de Ichupampa. De esta victoria nacerá el Tahuantinsuyo.',
   victory:
-    'Cusi Yupanqui vence en Yahuar Pampa y asume el poder como Pachacútec, el que transforma el mundo. Comienza el imperio.',
+    'Cusi Yupanqui vence a los chancas, primero ante el Cusco y luego en Ichupampa, y asume el poder como Pachacútec, el que transforma el mundo. Comienza el imperio.',
   defeat: 'El Cusco cae ante los chancas y el imperio no llega a nacer.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
@@ -42,10 +46,10 @@ export const m5YahuarPampa: MissionDef = {
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Cusco · 1438',
+      kicker: 'Cusco · c. 1438',
       title: 'La amenaza chanca',
-      text: 'La confederación Chanca, al mando de Anccu Hualloc, marcha sobre el Cusco. El inca Viracocha y su heredero huyen; el príncipe Cusi Yupanqui organiza la defensa.',
-      seconds: 10,
+      text: 'Los chancas, guiados por los sinchis Asto Huaraca y Tomay Huaraca y con la imagen de su fundador Uscovilca, marchan sobre el Cusco. El inca Viracocha y su heredero huyen; el príncipe Cusi Yupanqui organiza la defensa.',
+      seconds: 13,
       source: 'docs/historia/campanas/yahuar_pampa.md',
       image: 'media/chanca/cine-cusco.webp',
       motion: 'push',
@@ -53,35 +57,35 @@ export const m5YahuarPampa: MissionDef = {
     {
       kicker: 'Yahuar Pampa',
       title: 'La pampa de sangre',
-      text: 'Desde su campamento en las alturas, las columnas chancas cruzan la pampa hacia el Cusco: primero por el norte, luego por el este. Cusi resiste con los cusqueños y sus aliados; de esta defensa nace la tradición de los pururaucas.',
-      seconds: 14,
+      text: 'Desde su campamento, que el mapa acerca desde Ichupampa, las columnas chancas avanzan sobre el Cusco: primero por Carmenca, al noroeste; luego por el camino del Apurímac, al oeste. Cusi resiste con los cusqueños y sus aliados; de esta defensa nace la tradición de los pururaucas.',
+      seconds: 16,
       source: 'docs/historia/campanas/yahuar_pampa.md',
       map: {
-        // From the Cusco pucarás to the Chanca camp on the heights.
-        view: { x: 66, z: 56, size: 156 },
+        // From the Chanca camp in the west to the Cusco pucarás.
+        view: { x: 34, z: 56, size: 156 },
         marks: [
           { ...world(CHANCA_CUSCO), label: 'Cusco', side: 'place' },
           { ...world(CHANCA_PAMPA), label: 'Pampa de Yahuar', side: 'place' },
-          { ...world(CHANCA_HEIGHTS), label: 'Alturas chancas', side: 'place' },
+          { ...world(CHANCA_HEIGHTS), label: 'Campamento de Ichupampa', side: 'place' },
           {
-            ...fromCusco({ dx: -chancaLength(8), dz: chancaLength(8) }),
+            ...fromCusco({ dx: chancaLength(8), dz: chancaLength(8) }),
             label: 'Cusi Yupanqui',
             side: 'player',
             delay: 0.6,
           },
-          { ...world(CHANCA_CITY), label: 'Anccu Hualloc', side: 'enemy', delay: 1 },
+          { ...world(CHANCA_CITY), label: 'Asto Huaraca', side: 'enemy', delay: 1 },
         ],
         routes: [
           {
             side: 'enemy',
-            label: '1.ª columna',
-            points: [fromCusco(CHANCA_WAVE_NORTH), fromCusco(CHANCA_CAMP_STAND)],
+            label: 'Por Carmenca',
+            points: [fromCusco(CHANCA_WAVE_CARMENCA), fromCusco(CHANCA_CAMP_STAND)],
             delay: 1.8,
           },
           {
             side: 'enemy',
-            label: '2.ª columna',
-            points: [fromCusco(CHANCA_WAVE_EAST), fromCusco(CHANCA_CAMP_STAND)],
+            label: 'Camino del Apurímac',
+            points: [fromCusco(CHANCA_WAVE_WEST), fromCusco(CHANCA_CAMP_STAND)],
             delay: 4.4,
           },
         ],
@@ -151,9 +155,9 @@ export const m5YahuarPampa: MissionDef = {
       { kind: BuildingKind.FORTRESS, dx: chancaLength(9), dz: chancaLength(7) },
     ],
     units: [
-      { kind: UnitKind.INCA_WARRIOR, dx: -chancaLength(8), dz: chancaLength(8), tag: 'cusi_yupanqui', count: 1 },
-      { kind: UnitKind.SOLDIER, dx: -chancaLength(6), dz: chancaLength(10), count: 6 },
-      { kind: UnitKind.INCA_SLINGER, dx: -chancaLength(10), dz: chancaLength(10), count: 2 },
+      { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(8), dz: chancaLength(8), tag: 'cusi_yupanqui', count: 1 },
+      { kind: UnitKind.SOLDIER, dx: chancaLength(6), dz: chancaLength(10), count: 6 },
+      { kind: UnitKind.INCA_SLINGER, dx: chancaLength(10), dz: chancaLength(10), count: 2 },
     ],
   },
   mark: [
@@ -208,13 +212,13 @@ export const m5YahuarPampa: MissionDef = {
       entityTag: 'centro_chanca',
       hidden: true,
       requires: 'obj_defend',
-      title: 'Contraataca y destruye el campamento chanca',
+      title: 'Contraataca y destruye el campamento chanca de Ichupampa',
     },
     { id: 'obj_cusi', kind: 'protect', entityTag: 'cusi_yupanqui', title: 'Mantén con vida a Cusi Yupanqui' },
     {
       id: 'obj_persecucion',
       kind: 'reach',
-      pos: { ref: 'site', dx: chancaLength(30), dz: chancaLength(10) },
+      pos: { ref: 'site', dx: -chancaLength(30), dz: chancaLength(10) },
       radius: chancaLength(10),
       hidden: true,
       requires: 'obj_kill',
@@ -250,10 +254,10 @@ export const m5YahuarPampa: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto I · El asedio',
+          kicker: 'Acto I · La defensa del Cusco',
           title: 'La pampa de sangre',
           image: 'media/chanca/intro-cusco.webp',
-          text: 'Los chancas creen que huiremos como los nobles. Defiende el Cusco y sostén la pampa antes de pensar en el contraataque.',
+          text: 'Los chancas creen que huiremos como los nobles. Atacarán el Cusco por varios lados: defiéndelo y sostén la pampa antes de pensar en el contraataque.',
         },
         {
           type: 'dialogue',
@@ -269,13 +273,13 @@ export const m5YahuarPampa: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [{ kind: UnitKind.SOLDIER, count: 6 }],
-          // The line says «por el norte»: enter from the north instead of materialising south-east.
-          spawn: CHANCA_WAVE_NORTH,
+          // The line says «por Carmenca»: enter from the north-west instead of materialising at the camp.
+          spawn: CHANCA_WAVE_CARMENCA,
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),
         },
-        { type: 'dialogue', text: '¡Anccu Hualloc cruza la pampa desde su campamento! ¡A las armas!' },
+        { type: 'dialogue', text: '¡Los chancas de Asto Huaraca bajan por Carmenca! ¡A las armas!' },
       ],
     },
     {
@@ -285,13 +289,13 @@ export const m5YahuarPampa: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · El contraataque',
-          title: 'Las alturas chancas',
+          title: 'Ichupampa',
           image: 'media/chanca/intro-pampa.webp',
-          text: 'La pampa resiste. Es el momento de marchar a las alturas y destruir el campamento chanca.',
+          text: 'El Cusco resiste. Los chancas se repliegan a su campamento de Ichupampa, al oeste: marcha sobre él y destruye el campamento de Asto Huaraca y Tomay Huaraca.',
         },
         {
           type: 'dialogue',
-          text: 'La pampa resiste. ¡Marcha a las alturas y destruye el campamento chanca!',
+          text: 'El Cusco resiste. ¡Marcha al oeste, a Ichupampa, y destruye el campamento chanca!',
         },
         { type: 'objective', objectiveId: 'obj_kill', state: 'activate' },
       ],
@@ -321,7 +325,7 @@ export const m5YahuarPampa: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 5 },
             { kind: UnitKind.MUSKETEER, count: 2 },
           ],
-          spawn: CHANCA_WAVE_EAST,
+          spawn: CHANCA_WAVE_WEST,
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),

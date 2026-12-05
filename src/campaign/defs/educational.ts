@@ -155,9 +155,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'En el valle del Cusco ya viven huallas, sauaseray y alcabizas; el agua decide quién se queda.',
     context:
       'La tradición recogida por Sarmiento (1572), Cieza y Betanzos (1551) cuenta la salida de los ocho hermanos ' +
-      'de Tambotoco y su peregrinación hasta el valle del Cusco. Ayar Cachi es sepultado por engaño, Ayar Uchu se ' +
-      'convierte en piedra en Huanacaure y Ayar Auca da nombre al sitio. Los recién llegados toman tierras de los ' +
-      'sauaseray, quitan el agua a los alcabizas y fundan Inticancha. La arqueología sitúa una ocupación Killke en ' +
+      'de Tambotoco y su peregrinación hasta el valle del Cusco. En Haysquisro, sus hermanos envían a Ayar Cachi de ' +
+      'vuelta a Tambotoco, donde queda emparedado en la cueva de Capac Tocco; en Tambo Quiro nace Sinchi Roca. Ayar ' +
+      'Uchu se convierte en piedra en Huanacaure y, desde Matahua, Ayar Auca se vuelve la piedra de posesión que da ' +
+      'nombre al sitio. Los recién llegados expulsan a huallas y sauaseray, fundan Inticancha y, después, por ' +
+      'consejo de Mama Huaco, quitan el agua a los alcabizas; la misión adelanta este último episodio. Cieza cuenta ' +
+      'otra versión: tres hermanos, y es Ayar Cachi quien se vuelve piedra en Huanacaure. La arqueología sitúa una ocupación Killke en ' +
       'el valle c. 1000–1400, anterior al imperio; el relato no tiene fecha histórica. Garcilaso (1609) da otra ' +
       'versión, la de Manco Cápac y Mama Ocllo saliendo del Titicaca.',
     didYouKnow:
@@ -182,14 +185,18 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m5_yahuar_pampa: {
     briefing:
-      'Cusco, 1438. La confederación chanca avanza sobre la ciudad. Cusi Yupanqui organiza la defensa: ' +
+      'Cusco, c. 1438 (cronología tradicional). Los chancas avanzan sobre la ciudad desde el oeste. Cusi Yupanqui organiza la defensa: ' +
       'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca y el Guerrero ' +
       'Chanca son las unidades únicas de cada bando.',
     context:
-      'En 1438 la confederación Chanca, reunida en Andahuaylas y al mando de Anccu Hualloc, marchó sobre el ' +
-      'Cusco. El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui organizó la defensa ' +
-      'y venció en Yahuar Pampa, en las proximidades del Cusco. Asumió el poder como Pachacútec e inició la ' +
-      'expansión del Tahuantinsuyo.',
+      'Según Betanzos, Sarmiento y Cieza, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
+      'Tomay Huaraca y con la imagen de su fundador Uscovilca, acamparon en Ichupampa, al oeste del Cusco, y ' +
+      'entraron por Carmenca. El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
+      'organizó la defensa, rechazó el asalto a la ciudad y venció después en Ichupampa. Asumió el poder como ' +
+      'Pachacútec e inició la expansión del Tahuantinsuyo. Garcilaso cuenta otra versión: el caudillo chanca es ' +
+      'Hancohuallu, el vencedor es el príncipe Viracocha y la batalla, en Yahuarpampa, junto a Sacsahuana; de ' +
+      'él viene el nombre de la misión. La fecha de 1438 es la cronología tradicional de Rowe (1945), calculada ' +
+      'a partir de Cabello Valboa; el radiocarbono sugiere que la expansión inca empezó antes, hacia 1400.',
     didYouKnow:
       'Según las crónicas, los cusqueños resistieron con aliados y la leyenda de los pururaucas, «soldados de piedra».',
     epilogue:
@@ -198,39 +205,65 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     sources: [
       { text: 'Wikipedia: Cultura chanca', url: 'https://es.wikipedia.org/wiki/Cultura_chanca' },
       { text: 'Betanzos, J. (1551). Suma y narración de los incas.' },
+      {
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXVI–XXVIII',
+        url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      {
+        text: 'Cieza de León, P. El señorío de los Incas, caps. XLIV–XLV',
+        url: 'https://www.gutenberg.org/ebooks/48785',
+      },
+      { text: 'Rowe, J. H. (1945). Absolute Chronology in the Andean Area. American Antiquity 10(3).' },
+      {
+        text: 'Ogburn, D. (2012). Reconceiving the Chronology of Inca Imperial Expansion. Radiocarbon 54(2).',
+      },
     ],
   },
   m6_chimu_inca: {
     briefing:
-      'Costa norte, c. 1470. Túpac Yupanqui avanza sobre el Reino Chimú. Llega a Paramonga y corta el ' +
-      'canal que abastece Chan Chan: el agua decide la campaña. El Guerrero Inca y el Fixi Chimú son las ' +
+      'Costa norte, c. 1460–1470 (cronología tradicional). Túpac Yupanqui avanza sobre el Reino Chimú. Toma ' +
+      'Paramonga y corta el canal que riega los campos de Chan Chan. El Guerrero Inca y el Fixi Chimú son las ' +
       'unidades únicas de cada bando.',
     context:
-      'Hacia 1470, al mando del auqui Túpac Yupanqui, los incas avanzaron sobre el Reino Chimú de Minchancaman ' +
-      'por Paramonga, Huarmey y el valle del Santa. Secaron el canal que abastecía de agua a Chan Chan; la ' +
-      'ciudad, en pleno desierto, capituló. Minchancaman fue llevado preso al Cusco y su territorio se repartió ' +
-      'en huamanis. El asalto a Chan Chan es una variante opcional del juego; la ciudad capituló sin ser tomada ' +
-      'por asalto.',
-    didYouKnow: 'El arma decisiva no fue la espada sino el agua: cortar el canal doblegó a Chan Chan.',
+      'Hacia 1460–1470, según la cronología tradicional de Rowe, los incas del auqui Túpac Yupanqui sometieron ' +
+      'el Reino Chimú de Minchancaman. Las crónicas lo cuentan de tres maneras: Garcilaso narra un avance desde ' +
+      'el sur por Paramonga, Huarmey y el Santa, que es el que sigue la misión; Cieza, un descenso por la costa ' +
+      'desde Túmbez, con una batalla muy reñida en el valle de Chimu; y Sarmiento atribuye el primer choque a ' +
+      'Cápac Yupanqui en Cajamarca. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
+      'ni Cieza ni Sarmiento lo mencionan, y Chan Chan bebía sobre todo de pozos que llegaban a la capa ' +
+      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 400 km ' +
+      'al sur de Chan Chan: el mapa comprime esa marcha. Minchancaman fue llevado preso al Cusco junto con ' +
+      'orfebres chimúes. El asalto a Chan Chan es una variante opcional del juego.',
+    didYouKnow:
+      'Chan Chan tenía más de 140 pozos escalonados que alcanzaban la capa freática: sus canales regaban campos, no abastecían de agua potable a la ciudad.',
     epilogue:
-      'Chan Chan capituló; Minchancaman fue llevado preso al Cusco y el territorio chimú se repartió en ' +
-      'huamanis. Querrotumi se sublevó en 1475 y fue vencido. La costa norte quedó integrada al Tahuantinsuyo.',
+      'Chan Chan capituló; Minchancaman fue llevado preso al Cusco y el territorio chimú quedó bajo el ' +
+      'Tahuantinsuyo. Según Calancha, una fuente agustina tardía (1638), un capitán chimú llamado Querrotumi ' +
+      'resistió y luego se sublevó; ese episodio no está confirmado. La costa norte quedó integrada al Tahuantinsuyo.',
     sources: [
       { text: 'Wikipedia: Guerra chimú-inca', url: 'https://es.wikipedia.org/wiki/Guerra_chim%C3%BA-inca' },
-      { text: 'Cieza de León, P. y otros cronistas; «Discurso de la Descendencia» (1542).' },
+      { text: 'Cieza de León, P. El señorío de los Incas, cap. LVIII', url: 'https://www.gutenberg.org/ebooks/48785' },
+      {
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXXVIII y XLIV',
+        url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      { text: 'Rowe, J. H. (1948). The Kingdom of Chimor. Acta Americana 6.' },
+      { text: 'Moseley, M. E. y Day, K. C. (eds.) (1982). Chan Chan: Andean Desert City.' },
     ],
   },
   m6b_guerra_civil: {
     briefing:
-      'Sierra andina, 1529–1532. Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. ' +
-      'Avanza con el ejército de Atahualpa hacia Quipaipan; en el campo manda su general Quizquiz. Derrota a ' +
-      'Huáscar y mantén con vida a Quizquiz. Ambos ejércitos alistan al Guerrero Inca.',
+      'Sierra andina, c. 1529–1532. Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. ' +
+      'Avanza con el ejército de Atahualpa hacia el Cusco; en el campo mandan sus generales Chalcuchímac y ' +
+      'Quizquiz. Derrota a Huáscar y mantén con vida a Quizquiz. Ambos ejércitos alistan al Guerrero Inca.',
     context:
       'La guerra civil inca enfrentó a los partidarios de Huáscar, en el Cusco, con los de Atahualpa, en Quito. ' +
-      'Las campañas de Chillopampa, Mullihambato y Chimborazo precedieron a Quipaipan (1532), donde el ejército ' +
-      'de Atahualpa, mandado por sus generales Quizquiz y Chalcuchimac, venció y capturó a Huáscar. Atahualpa ' +
-      'dirigía la campaña desde la retaguardia. La división facilitó la conquista española, que comenzó con la ' +
-      'captura de Atahualpa en Cajamarca ese mismo año.',
+      'Las campañas de Chillopampa, Mullihambato y Chimborazo precedieron a la batalla final de 1532. Según ' +
+      'Sarmiento, Chalcuchímac y Quizquiz vencieron a Huáscar en Cotabambas: tras una primera jornada favorable ' +
+      'a Huáscar, Chalcuchímac le tendió una emboscada en la quebrada y lo sacó en persona de su litera. Los ' +
+      'vencedores acamparon en Quiuipay (Quipaipan), a media legua del Cusco, nombre con que la historiografía ' +
+      'conoce la batalla. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
+      'conquista española, que comenzó con la captura de Atahualpa en Cajamarca ese mismo año.',
     didYouKnow:
       'La guerra civil terminó con la captura de Huáscar, pero Atahualpa fue capturado por los españoles en Cajamarca en 1532.',
     epilogue:
@@ -241,6 +274,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Wikipedia: Guerra civil incaica', url: 'https://es.wikipedia.org/wiki/Guerra_civil_incaica' },
       { text: 'Betanzos, J. (1551). Suma y narración de los incas.' },
       { text: 'Cieza de León, P. Crónica del Perú.' },
+      {
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. LXIV–LXV',
+        url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      { text: 'Hemming, J. (1970). The Conquest of the Incas, cap. 1.' },
     ],
   },
   m_lima: {

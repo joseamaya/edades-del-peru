@@ -8,11 +8,13 @@ references them.
 
 ## The historical problem
 
-After the Collao, Cajamarca and the southern coast, the Inca state still lacked the north coast, held by
-Chimor under Minchancaman. The campaign fought at Paramonga, advanced through Huarmey and the Santa valley,
-and Túpac Yupanqui **dried the canal** that supplied Chan Chan; the desert city capitulated and Minchancaman
-was taken to Cusco. Querrotumi's revolt in 1475 was defeated later. The mission's mechanic is water as
-power: advance, close the gate, and receive the surrender.
+After the Collao and the highlands up to Cajamarca (and, in Garcilaso, the central coast), the Inca state
+still lacked the north coast, held by Chimor under Minchancaman. The mission follows **Garcilaso's version**:
+a south-to-north advance by Paramonga, Huarmey and the Santa valley (Cieza brings Túpac down the coast from
+Túmbez; Sarmiento has Cápac Yupanqui strike first at Cajamarca). The **canal cut is a late tradition**, not in
+Cieza or Sarmiento; Chan Chan drank from wells and its canals watered fields, so the gate threatens harvests,
+not drinking water. Minchancaman was taken to Cusco. Querrotumi appears only in Calancha (1638). The
+mission's mechanic is water as power: advance, close the gate, and receive the surrender.
 
 ## Acts
 
@@ -23,7 +25,7 @@ power: advance, close the gate, and receive the surrender.
 | III · La capitulación | Chan Chan       | March to the city and hold the surrender for 30 s  | The desert capital capitulates; the north joins the Tahuantinsuyo |
 
 Optional: take Chan Chan's centre if it resists, or hold the camp for ten minutes. The epilogue narrates
-Minchancaman's transfer and Querrotumi's 1475 revolt.
+Minchancaman's transfer; Querrotumi's 1475 revolt is marked as Calancha's late tradition.
 
 ## Map
 
@@ -38,8 +40,8 @@ sampling the former 192 m composition 4/3 larger:
 Painted ground uses `CHIMU_GROUND` (beach sand, valley grass, terrace dirt, foothills rock) sampled at
 128 × 128 over 256 m. The worker crosses in ≈2:22 (`unitSpeedScale: 0.75`), inside the model-mission band.
 The horizontal composition scales 4/3 (start offsets, wave centres and radii, canal length and gate radius,
-and Paramonga as its own point in the valley (world 150, 80), with the objective ring clear of the capital's keepout,
-plus the counterattack's Paramonga-side entry point,
+and Paramonga as its own point on the map's south edge (world 150, 200: the fortress is ~400 km south of Chan
+Chan, a compressed march), plus the counterattack's city-side entry point,
 site proxies and corridor included). The heightfield keeps the 192 m vertical amplitude, so slopes read
 gentler. The kit pieces are placed in world metres on the flat Chimú terrace. Both are presentation
 trade-offs, not a survey.
@@ -73,7 +75,7 @@ in the quality bar.
 
 - Cinema intro (`introStyle: 'cinema'`, as the Tarapacá pilot): the Chan Chan enclosures on the coast
   (`cine-costa`, push-in); a campaign map with the advance from `CHIMU_CAMP` to `CHIMU_PARAMONGA_WORLD`, the
-  canal and Querrotumi's counterattack from `CHIMU_COUNTER_ENTRY`; the Inca vanguard leaving the camp with the
+  canal and the Chimú counterattack from `CHIMU_COUNTER_ENTRY`; the Inca vanguard leaving the camp with the
   canal ahead (`cine-vanguardia`, pan). It states the campaign, not the capitulation. Regenerate with
   `node scripts/capture_cinema.mjs --mission=m6_chimu_inca [--only=cine-vanguardia]`.
 - The three act cards captured in engine by
@@ -82,8 +84,8 @@ in the quality bar.
 - `MISSION_ART` (`m6_chimu_inca` → `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`) and the
   briefing use the approved Chan Chan render.
 - Victory: the canal is closed and Chan Chan holds the surrender; the Act III card uses the capitulation
-  capture. The epilogue (`media/chimu/intro-epilogo.webp`) narrates Minchancaman's transfer and
-  Querrotumi's revolt. Defeat: the
+  capture. The epilogue (`media/chimu/intro-epilogo.webp`) narrates Minchancaman's transfer;
+  Querrotumi's revolt is told as Calancha's late tradition. Defeat: the
   Inca column or Túpac Yupanqui is lost.
 
 ## Intro render

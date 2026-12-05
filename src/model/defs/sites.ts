@@ -60,7 +60,7 @@ import {
   CHANCA_HEIGHTMAP_SIZE,
   CHANCA_HEIGHTMAP_WORLD_SIZE,
 } from './chancaHeightmap';
-import { chancaLength, chancaPoint } from './chancaSite';
+import { CHANCA_SITE_GROUND, CHANCA_SITE_HEIGHTMAP, chancaLength, chancaPoint } from './chancaSite';
 import {
   CHIMU_GROUND,
   CHIMU_GROUND_SIZE,
@@ -721,11 +721,13 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: chancaPoint({ x: 112.4, z: 60.8 }),
     cameraHeight: chancaLength(48),
     framing: 'site-biased',
+    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`); Vilcabamba keeps the
+    // authored field.
     heightField: {
       size: CHANCA_HEIGHTMAP_SIZE,
       worldSize: CHANCA_HEIGHTMAP_WORLD_SIZE,
-      heights: CHANCA_HEIGHTMAP,
-      ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_GROUND },
+      heights: CHANCA_SITE_HEIGHTMAP,
+      ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_SITE_GROUND },
     },
     pathCellSize: 1,
     heritageProxies: [
@@ -741,7 +743,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: [...chancaCityBlockers(), ...citySkirtBlockers('chanca_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),
-    buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],
+    buildKeepout: [{ x: 0.2975, z: 0.38, rx: 0.085, rz: 0.075 }],
     wallCollision: {
       // The Wari kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],

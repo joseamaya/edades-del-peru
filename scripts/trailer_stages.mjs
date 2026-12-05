@@ -108,23 +108,24 @@ export const SHOTS = {
     ],
     fov: 44,
   },
+  // Mirrored east-west with the Yahuar Pampa field (x → 256 − x).
   yahuar: {
     mission: 'm5_yahuar_pampa',
     time: 0.36,
     warmup: 1.4,
-    hero: { tag: 'cusi_yupanqui', at: [150, 100], to: [166, 98], order: 'attack_move' },
+    hero: { tag: 'cusi_yupanqui', at: [106, 100], to: [90, 98], order: 'attack_move' },
     rows: [
-      { kind: 'inca_warrior', owner: 0, count: 16, at: [146, 100], to: [166, 98], order: 'attack_move' },
-      { kind: 'chanca_warrior', owner: 1, count: 16, at: [166, 97], to: [146, 100], order: 'attack_move' },
+      { kind: 'inca_warrior', owner: 0, count: 16, at: [110, 100], to: [90, 98], order: 'attack_move' },
+      { kind: 'chanca_warrior', owner: 1, count: 16, at: [90, 97], to: [110, 100], order: 'attack_move' },
     ],
     clearLens: true,
     eye: [
-      [138, 3.5, 101],
-      [144, 3.2, 100],
+      [118, 3.5, 101],
+      [112, 3.2, 100],
     ],
     look: [
-      [162, 2, 98],
-      [164, 3.5, 97],
+      [94, 2, 98],
+      [92, 3.5, 97],
     ],
     fov: 42,
   },

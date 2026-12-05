@@ -57,7 +57,8 @@ describe('authored campaign sites', () => {
   it('keeps Yahuar Pampa on its authored Chanca site and heightfield', () => {
     const site = getAuthoredSite('chanca_site')!;
     expect(site.scale).toBeCloseTo(0.7 * CHANCA_COMPOSITION_SCALE, 3);
-    expect(site.anchor.x).toBeCloseTo(112.4 * CHANCA_COMPOSITION_SCALE, 3);
+    // Mirrored east-west (the Chancas came from the west): x 112.4 in the authored 160 m frame becomes 47.6.
+    expect(site.anchor.x).toBeCloseTo((160 - 112.4) * CHANCA_COMPOSITION_SCALE, 3);
     expect(site.anchor.z).toBeCloseTo(60.8 * CHANCA_COMPOSITION_SCALE, 3);
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.ground?.size).toBe(128);

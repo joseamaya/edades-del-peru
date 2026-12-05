@@ -212,7 +212,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'groups',
-        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres el norte y el oeste a la vez.',
+        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres el noroeste y el oeste a la vez.',
         check: { type: 'elapsed', seconds: 14 },
       },
       {
@@ -234,7 +234,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'canal',
-        text: 'Chan Chan vive del agua: lleva a Túpac Yupanqui junto a la compuerta del canal, abre su ficha y ciérrala. Un asedio puede ganarse sin asaltar los muros.',
+        text: 'Los campos de Chan Chan viven del riego: lleva a Túpac Yupanqui junto a la compuerta del canal, abre su ficha y ciérrala. Un asedio puede ganarse sin asaltar los muros.',
         gateObjective: 'obj_canal',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },

@@ -1,4 +1,10 @@
-import { CHANCA_HEIGHTMAP_WORLD_SIZE } from './chancaHeightmap';
+import {
+  CHANCA_GROUND,
+  CHANCA_GROUND_SIZE,
+  CHANCA_HEIGHTMAP,
+  CHANCA_HEIGHTMAP_SIZE,
+  CHANCA_HEIGHTMAP_WORLD_SIZE,
+} from './chancaHeightmap';
 import { siteComposition } from './siteComposition';
 
 /** The Chanca pucará was authored for the former 160 m map; the model mission samples it on 256 m. */
@@ -10,5 +16,32 @@ export const CHANCA_COMPOSITION_SCALE = composition.scale;
 /** Scale a length in the former 160 m site frame into the 256 m map. */
 export const chancaLength = composition.length;
 
-/** Move a point from the former 160 m site frame into the 256 m map. */
-export const chancaPoint = composition.point;
+/**
+ * Move a point from the former 160 m site frame into the 256 m map, mirrored east-west.
+ *
+ * The field was authored with Cusco south-west and the Chanca camp north-east, which brought the Chancas in
+ * from the east. They came from the west and north-west: Sarmiento (ch. XXVI) camps them at Ichupampa, five
+ * leagues west of Cusco, and Cieza (Señorío, ch. XLV) brings them by Vilcaconga onto Carmenca, the hill over
+ * the city's north-west. Yahuar Pampa therefore samples the field mirrored (`CHANCA_SITE_HEIGHTMAP`): Cusco
+ * sits south-east and the camp north-west. Vilcabamba reuses the unmirrored field and keeps its own points.
+ */
+export const chancaPoint = <T extends { x: number; z: number }>(p: T): T =>
+  composition.point({ ...p, x: composition.sourceSize - p.x });
+
+/** Mirror a row-major square grid east-west (column ix becomes column n-1-ix), `stride` values per cell. */
+function mirrorColumns<T extends Float32Array | Uint8Array>(src: T, n: number, stride: number): T {
+  const out = src.slice() as T;
+  for (let iz = 0; iz < n; iz++) {
+    for (let ix = 0; ix < n; ix++) {
+      const from = (iz * n + ix) * stride;
+      const to = (iz * n + (n - 1 - ix)) * stride;
+      for (let k = 0; k < stride; k++) out[to + k] = src[from + k]!;
+    }
+  }
+  return out;
+}
+
+/** The Yahuar Pampa heightfield: the authored field mirrored east-west (exact on the 257-sample grid). */
+export const CHANCA_SITE_HEIGHTMAP = mirrorColumns(CHANCA_HEIGHTMAP, CHANCA_HEIGHTMAP_SIZE, 1);
+/** The painted ground weights (grass, dirt, sand, rock per texel), mirrored with the heightfield. */
+export const CHANCA_SITE_GROUND = mirrorColumns(CHANCA_GROUND, CHANCA_GROUND_SIZE, 4);

@@ -107,12 +107,15 @@ describe('Los hijos de Tambotoco', () => {
     expect(traced.pos).toEqual({ dx: TAMBOTOCO_INTICANCHA_LAYOUT.x, dz: TAMBOTOCO_INTICANCHA_LAYOUT.z });
     expect(traced.zoom).toBeGreaterThan(huanacaure.zoom!);
 
-    // Hero: the foundation reward, with the stone rising and the ritual dust.
+    // Hero: the foundation reward. Ayar Auca's stone rises earlier, as Act IV opens: in Sarmiento (ch. XIII)
+    // he becomes the stone of possession before Inticancha is founded.
     const foundation = shot('t_inticancha');
     expect(foundation.zoom).toBe(29);
     expect(foundation.seconds).toBeGreaterThanOrEqual(2);
+    const opening = TAMBOTOCO.triggers.find((t) => t.id === 't_acequia')!.effects;
+    expect(opening.some((fx) => fx.type === 'memory' && fx.tag === 'ayar_auca')).toBe(true);
     const effects = TAMBOTOCO.triggers.find((t) => t.id === 't_inticancha')!.effects;
-    expect(effects.some((fx) => fx.type === 'memory' && fx.tag === 'ayar_auca')).toBe(true);
+    expect(effects.some((fx) => fx.type === 'memory')).toBe(false);
   });
 
   it('makes the defended intake the gate to the water', () => {
@@ -370,7 +373,7 @@ describe('Los hijos de Tambotoco', () => {
       'ayar_auca',
     ]);
     expect(memories.map((fx) => (fx.type === 'memory' ? fx.label : ''))).toEqual([
-      'Huaca de Ayar Cachi',
+      'Ayar Cachi, emparedado en Capac Tocco',
       'Huaca de Ayar Uchu',
       'Piedra de Ayar Auca',
     ]);

@@ -2,12 +2,13 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import type { MissionDef } from '../../types';
 import { CHIMU_MAP_SIZE, chimuLength } from '../../../model/defs/chimuSite';
 
-// The counterattack's entry, on the Paramonga side of the Inca camp.
-// East of the Chan Chan canal, on the Paramonga side: the old point straddled the acequia bed.
+// The counterattack's entry: east of the Chan Chan canal, on the city side (the old point straddled the
+// acequia bed).
 const CHIMU_COUNTER_ENTRY = { dx: 150, dz: 110 } as const;
-// Paramonga is its own coastal point on the advance (world metres): as an offset from the enemy base the
-// objective sat inside the Chimú capital.
-const CHIMU_PARAMONGA_WORLD = { dx: 150, dz: 80 } as const;
+// Paramonga is its own point on the advance (world metres), on the map's south edge: the fortress stands in
+// the Fortaleza valley, some 400 km south-south-east of Chan Chan (Cieza, Señorío ch. LVIII, n. 219: near the
+// coast, south of Huarmey). The map compresses that march; it no longer sits beside the Chimú capital.
+const CHIMU_PARAMONGA_WORLD = { dx: 150, dz: 200 } as const;
 /** The Inca camp, the Chan Chan canal, the city and the Chimú centre (normalized). */
 const CHIMU_CAMP = { x: 0.35, z: 0.62 } as const;
 const CHIMU_CANAL = { x: 0.5, z: 0.5 } as const;
@@ -22,12 +23,12 @@ export const m6ChimuInca: MissionDef = {
   id: 'm6_chimu_inca',
   commanders: ['tupac_yupanqui', 'minchancaman'],
   title: 'La Guerra del Norte',
-  subtitle: 'Costa norte · c. 1470',
+  subtitle: 'Costa norte · c. 1460–1470',
   history:
-    'El Tahuantinsuyo ya domina el Collao, Cajamarca y la costa sur. Solo falta el poderoso Reino Chimú de Minchancaman.\n' +
-    'Al mando del auqui Túpac Yupanqui, avanza por Paramonga y el valle del Santa. Corta el canal que abastece de agua a Chan Chan: sin agua, la ciudad no puede resistir.',
+    'Hacia 1460–1470, según la cronología tradicional, el Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Solo falta el poderoso Reino Chimú de Minchancaman.\n' +
+    'Al mando del auqui Túpac Yupanqui, avanza por Paramonga, Huarmey y el valle del Santa hasta el valle de Moche. Corta el canal que riega los campos de Chan Chan: sin cosechas, la ciudad no podrá sostener un asedio largo.',
   victory:
-    'El canal está cortado y Chan Chan capitula. Minchancaman es llevado al Cusco y el Tahuantinsuyo se extiende por la costa norte.',
+    'El canal está cortado y Chan Chan capitula. Minchancaman es llevado al Cusco junto con orfebres chimúes, y el Tahuantinsuyo se extiende por la costa norte.',
   defeat: 'La resistencia chimú detiene al ejército inca y la costa norte permanece libre.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
@@ -39,10 +40,10 @@ export const m6ChimuInca: MissionDef = {
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Costa norte · c. 1470',
+      kicker: 'Costa norte · c. 1460–1470',
       title: 'La Guerra del Norte',
-      text: 'El Tahuantinsuyo ya domina el Collao, Cajamarca y la costa sur. Solo falta el poderoso Reino Chimú de Minchancaman, con su capital en Chan Chan.',
-      seconds: 10,
+      text: 'El Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Solo falta el poderoso Reino Chimú de Minchancaman, con su capital en Chan Chan.',
+      seconds: 11,
       source: 'docs/historia/campanas/chimu_inca.md',
       image: 'media/chimu/cine-costa.webp',
       motion: 'push',
@@ -50,12 +51,12 @@ export const m6ChimuInca: MissionDef = {
     {
       kicker: 'Paramonga',
       title: 'El camino a Chan Chan',
-      text: 'La vanguardia inca avanza hacia Paramonga con refuerzos de los curacas; desde allí, Querrotumi puede contraatacar. Más allá, por Huarmey y el valle del Santa, el canal que abastece Chan Chan: en el desierto, el agua es poder.',
+      text: 'Según la versión de Garcilaso, la vanguardia sube desde Paramonga, en el sur, por Huarmey y el Santa hasta el canal que riega los campos de Chan Chan. El mapa comprime unos 400 km de costa.',
       seconds: 13,
       source: 'docs/historia/campanas/chimu_inca.md',
       map: {
-        // From the Inca camp to the Chimú capital, with Paramonga and the canal between them.
-        view: { x: 74, z: 50, size: 150 },
+        // From Paramonga on the south edge and the Inca camp to the Chimú capital in the north.
+        view: { x: 66, z: 52, size: 168 },
         marks: [
           { ...at(CHIMU_PARAMONGA_WORLD), label: 'Paramonga', side: 'place' },
           { ...world(CHIMU_CANAL), label: 'Canal de Chan Chan', side: 'place' },
@@ -73,7 +74,7 @@ export const m6ChimuInca: MissionDef = {
           },
           {
             side: 'enemy',
-            label: 'Querrotumi',
+            label: 'Contraataque chimú',
             points: [at(CHIMU_COUNTER_ENTRY), world(CHIMU_CAMP)],
             delay: 4.6,
           },
@@ -206,7 +207,7 @@ export const m6ChimuInca: MissionDef = {
       pos: { ref: 'canal', dx: 0, dz: 0 },
       radius: chimuLength(16),
       hidden: true,
-      title: 'Corta el agua de Chan Chan: cierra la compuerta',
+      title: 'Corta el riego de Chan Chan: cierra la compuerta',
     },
     {
       id: 'obj_comandante',
@@ -291,7 +292,7 @@ export const m6ChimuInca: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Túpac Yupanqui: —Minchancaman no se someterá. Avanza por los valles y córtale el agua a Chan Chan.',
+          text: 'Túpac Yupanqui: —Minchancaman no se someterá. Toma Paramonga y sube por los valles hasta los campos de Chan Chan.',
         },
       ],
     },
@@ -317,7 +318,7 @@ export const m6ChimuInca: MissionDef = {
           pos: { ref: 'player', dx: 0, dz: 0 },
           radius: chimuLength(7),
         },
-        { type: 'dialogue', text: '¡Querrotumi contraataca desde Paramonga!' },
+        { type: 'dialogue', text: '¡Los chimúes contraatacan desde Chan Chan!' },
       ],
     },
     {
@@ -332,13 +333,13 @@ export const m6ChimuInca: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · El canal',
-          title: 'El agua de Chan Chan',
+          title: 'El riego de Chan Chan',
           image: 'media/chimu/intro-canal.webp',
-          text: 'Paramonga ha caído. El canal de Chan Chan está adelante: cierra su compuerta y la ciudad se quedará sin agua.',
+          text: 'Paramonga ha caído. Tras semanas de marcha por Huarmey y el Santa, el ejército llega al valle de Moche: el canal de Chan Chan está adelante. Cierra su compuerta y los campos de la ciudad se quedarán sin riego.',
         },
         {
           type: 'dialogue',
-          text: 'Túpac Yupanqui: —¡Paramonga ha caído! El canal de Chan Chan está adelante: cierra su compuerta y la ciudad se quedará sin agua.',
+          text: 'Túpac Yupanqui: —¡Paramonga ha caído! Al norte, en el valle de Moche, el canal de Chan Chan: cierra su compuerta y sus campos se quedarán sin riego.',
         },
         { type: 'objective', objectiveId: 'obj_canal', state: 'activate' },
       ],
@@ -352,11 +353,11 @@ export const m6ChimuInca: MissionDef = {
           kicker: 'Acto III · La capitulación',
           title: 'Chan Chan se rinde',
           image: 'media/chimu/intro-rendicion.webp',
-          text: 'El canal está cortado. Marcha a Chan Chan y recibe la capitulación de Minchancaman; la ciudad no resiste sin agua.',
+          text: 'El canal está cortado. Marcha a Chan Chan y recibe la capitulación de Minchancaman: sin cosechas, la ciudad no puede sostener un asedio largo.',
         },
         {
           type: 'dialogue',
-          text: 'Túpac Yupanqui: —El canal está cortado. Chan Chan, sin agua, no puede resistir. ¡A la ciudad!',
+          text: 'Túpac Yupanqui: —El canal está cortado. Sin riego, Chan Chan no aguantará un asedio. ¡A la ciudad!',
         },
         { type: 'objective', objectiveId: 'obj_rendicion', state: 'activate' },
       ],

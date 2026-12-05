@@ -111,7 +111,8 @@ describe('campaign map profiles', () => {
     const map = applyMapOverrides(resolve(mis), mis.mapOverrides);
     expect(map.vegetationKit).toBe('andes');
     expect(map.vegetation.variants.molle).toBeGreaterThan(0);
-    expect(map.vegetation.variants.pacay).toBeGreaterThan(0);
+    // The pacay grows below ~3,000 m: the Cusco basin keeps molle and the riverbank willow.
+    expect(map.vegetation.variants.pacay ?? 0).toBe(0);
     expect(map.vegetation.variants.broad ?? 0).toBe(0);
     expect(map.vegetation.variants.needle ?? 0).toBe(0);
     // E3a trims the instance budget to fund the kit and shifts the mix to ichu.

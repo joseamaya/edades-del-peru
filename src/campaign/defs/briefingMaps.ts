@@ -95,7 +95,8 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
   m6_chimu_inca: {
     site: { label: 'Chan Chan', lat: -8.11, lon: -79.07, side: 'enemy' },
     places: [{ label: 'Paramonga', lat: -10.67, lon: -77.83, side: 'player' }],
-    // Túpac Yupanqui's advance by Paramonga and the Santa valley, as the briefing tells it.
+    // Túpac Yupanqui's advance by Paramonga and the Santa valley: Garcilaso's version, the one the mission follows
+    // (Cieza brings him down the coast from Túmbez; Sarmiento has Cápac Yupanqui strike first at Cajamarca).
     routes: [
       {
         side: 'player',
@@ -115,6 +116,9 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
       { label: 'Quito', lat: -0.22, lon: -78.51, side: 'player' },
       { label: 'Cajamarca', lat: -7.16, lon: -78.51, side: 'player' },
       { label: 'Cusco', ...CUSCO, side: 'enemy' },
+      // Sarmiento (ch. LXIV-LXV): Chalco Chima took Huáscar in an ambush in the Cotabambas ravine; Quiuipay
+      // (Quipaipan), half a league from the Cusco, is where the victors camped with him.
+      { label: 'Cotabambas', lat: -13.75, lon: -72.35, side: 'neutral', labelLeft: true },
     ],
     // Atahualpa's generals march south from Quito by Cajamarca and Jauja to the Cusco (1531–1532).
     routes: [

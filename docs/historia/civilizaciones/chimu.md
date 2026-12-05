@@ -9,9 +9,10 @@
 - **Organización**: estado centralizado y jerárquico gobernado por el **Cie-quich**; burocracia y tributos.
 - **Arte y tecnología**: **orfebrería** sobresaliente en oro, plata y bronce (tumi, orejeras, máscaras);
   cerámica en molde; arquitectura de adobe con altorrelieves.
-- **Militar**: ejército (**fixi**) y expansionismo; **Guerra Chimú–Inca** (c. 1470).
+- **Militar**: ejército (**fixi**) y expansionismo; **Guerra Chimú–Inca** (c. 1460–1470, cronología tradicional).
 - **Personajes**: **Taycanamo** (fundador mítico), **Guacricur**, **Ñancen Pinco** (expansión), **Minchancaman**
-  (último Cie-quich, derrotado por los incas c. 1470); **Querrotumi** (lugarteniente, se sublevó en 1475).
+  (último Cie-quich, derrotado por los incas c. 1460–1470); **Querrotumi** (lugarteniente según Calancha, 1638, fuente
+  tardía; su revuelta de 1475 no está confirmada).
 - **En el juego**: mapa `costa`; enfrentamiento con **Inca** (c. 1470) y rivalidad con **Chincha**.
 
 ## Fuentes

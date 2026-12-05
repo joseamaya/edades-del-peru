@@ -15,8 +15,15 @@ periódicamente; se listan los rangos más citados.
 | P4 | Intermedio Tardío | 1000–1476 d.C. | Lumbreras: «Estados Regionales» 1200–1430/1470 | Chimú, Chincha, Chanca, Collas y Lupaca, Huanca, Chancay, Chachapoyas, Sicán, Ichma |
 | P5 | Horizonte Tardío (Inca) | 1476–1534 d.C. | Se inicia con la victoria inca sobre los chancas en 1438 y la expansión imperial | Imperio incaico (Tahuantinsuyo) |
 
-> **Campañas m5/m6.** Yahuar Pampa (1438) y la guerra chimú-inca (c. 1470) usan Chanca y Chimú como
+> **Campañas m5/m6.** Yahuar Pampa (c. 1438) y la guerra chimú-inca (c. 1460–1470) usan Chanca y Chimú como
 > oponentes históricos del P4; el roster de escaramuza del P5 sigue siendo solo Inca.
+>
+> **Convención del juego para el P5.** En el esquema de Rowe (1962), el Horizonte Tardío empieza con la
+> conquista inca de Ica, c. 1476. El juego, en cambio, fecha su periodo «Horizonte Tardío (Inca)» desde 1438
+> (`src/model/defs/periods.ts`), la fecha tradicional de la victoria sobre los chancas, para agrupar las
+> misiones de la expansión. Es una convención de presentación, no una corrección de Rowe; además, 1438 es
+> cronología tradicional (Rowe 1945, a partir de Cabello Valboa) y el radiocarbono sitúa el inicio de la
+> expansión hacia c. 1400 (Ogburn 2012; Marsh et al. 2017).
 
 ## Etapas posteriores (cobertura de campañas)
 

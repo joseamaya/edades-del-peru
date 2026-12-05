@@ -119,12 +119,12 @@ export const CITY_SKIRTS = {
   chanca_site: {
     kit: 'wari',
     placements: [
-      { asset: 'room_row', x: 179.84, z: 46.83, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 179.84, z: 58.23, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 127.89, z: 97.28, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 139.29, z: 97.28, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 150.14, z: 135.23, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 150.14, z: 146.63, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 76.16, z: 46.83, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 76.16, z: 58.23, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 116.71, z: 97.28, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'room_row', x: 128.11, z: 97.28, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'room_row', x: 46.46, z: 135.23, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 46.46, z: 146.63, rotY: Math.PI, scale: ONE },
     ],
   },
 } satisfies Record<string, { kit: CitySkirtKit; placements: readonly ArchPlacement[] }>;

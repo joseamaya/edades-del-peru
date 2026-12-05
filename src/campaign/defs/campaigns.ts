@@ -62,7 +62,7 @@ export const CAMPAIGNS: CampaignDef[] = [
     description:
       'Del valle del Cusco al imperio más extenso de América: la leyenda de origen, la defensa frente a los chancas, la guerra chimú y la guerra entre Huáscar y Atahualpa.',
     summary:
-      'Según la leyenda, los hermanos Ayar salieron de Pacaritambo y tomaron el valle del Cusco. En 1438 el Cusco resiste a la confederación chanca; en el siglo XV el Inca lleva la guerra al reino chimú; y en 1529–1532 la guerra civil entre Huáscar y Atahualpa deja al Tahuantinsuyo debilitado antes de la conquista.',
+      'Según la leyenda, los hermanos Ayar salieron de Pacaritambo y tomaron el valle del Cusco. Hacia 1438, según la cronología tradicional, el Cusco resiste a los chancas; en el siglo XV el Inca lleva la guerra al reino chimú; y hacia 1529–1532 la guerra civil entre Huáscar y Atahualpa deja al Tahuantinsuyo debilitado antes de la conquista.',
     releasedMissionIds: ['m_tambotoco', 'm5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil'],
     status: 'available',
     era: 'Leyenda — 1532',

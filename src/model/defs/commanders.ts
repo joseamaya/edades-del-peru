@@ -6,7 +6,7 @@ export const PORTRAIT_IDS = [
   'cusi_yupanqui',
   'tupac_yupanqui',
   'minchancaman',
-  'anccu_hualloc',
+  'asto_huaraca',
   'tupac_amaru',
   'micaela_bastidas',
   'san_martin',
@@ -24,6 +24,7 @@ export const PORTRAIT_IDS = [
   'atahualpa',
   'huascar',
   'quizquiz',
+  'chalcuchimac',
   'pumacahua',
   'melgar',
   'ramirez_orozco',
@@ -139,11 +140,14 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     status: 'abstraction',
     source: 'docs/historia/campanas/chimu_inca.md',
   },
-  anccu_hualloc: {
+  // Sarmiento (ch. XXVI-XXVIII) and Cieza (Señorío, ch. XLIV-XLV) name the Chanca chiefs Asto Huaraca and
+  // Tomay Huaraca, the version where Cusi Yupanqui wins; Garcilaso's Hancohuallu belongs to his own account,
+  // where the victor is Prince Viracocha. The former `anccu_hualloc` id was never stored in saves.
+  asto_huaraca: {
     gender: 'male',
-    id: 'anccu_hualloc',
-    name: 'Anccu Hualloc',
-    role: 'Chanca · general',
+    id: 'asto_huaraca',
+    name: 'Asto Huaraca',
+    role: 'Chanca · sinchi de Andahuaylas',
     civ: CivId.CHANCA,
     status: 'abstraction',
     source: 'docs/historia/campanas/yahuar_pampa.md',
@@ -325,6 +329,17 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     status: 'abstraction',
     source: 'docs/historia/campanas/guerra_civil_inca.md',
   },
+  // Sarmiento (ch. LXIV-LXV): Chalco Chima and Quiz-quiz led the army from Curahuasi; the ambush in the
+  // Cotabambas ravine was Chalco Chima's plan, and he took Huáscar from his litter himself.
+  chalcuchimac: {
+    gender: 'male',
+    id: 'chalcuchimac',
+    name: 'Chalcuchímac',
+    role: 'Inca · general de Atahualpa',
+    civ: CivId.INCA,
+    status: 'abstraction',
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+  },
   pumacahua: {
     gender: 'male',
     id: 'pumacahua',
@@ -396,7 +411,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     gender: 'male',
     id: 'ayar_cachi',
     name: 'Ayar Cachi',
-    role: 'Ayar · sepultado en Tambo Quiro',
+    role: 'Ayar · emparedado en Tambotoco',
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#c98a3a',

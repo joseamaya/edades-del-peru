@@ -1,37 +1,72 @@
-# Campaña 5 — Yahuar Pampa (Inca–Chanca, 1438)
+# Campaña 5 — Yahuar Pampa (Inca–Chanca, c. 1438)
 
-- **Periodo**: Intermedio Tardío / inicio del Horizonte Tardío (P4–P5).
-- **Fecha**: **1438**.
-- **Lugar**: **Yahuar Pampa** («pampa de sangre»), en las proximidades del **Cusco**; persecución hasta
-  **Andahuaylas** (Apurímac).
-- **Bandos**: **Chanca** (confederación, Anccu Hualloc) vs **Cusco incaico** (Cusi Yupanqui).
+- **Periodo**: Intermedio Tardío / inicio del Horizonte Tardío (P4–P5). El juego etiqueta la misión con el
+  Horizonte Tardío, que en su calendario empieza en 1438 por convención (ver `periodizacion.md`).
+- **Fecha**: **c. 1438**, cronología tradicional de Rowe (1945), calculada a partir de Cabello Valboa (1586).
+  Es una fecha convencional, no documental: el radiocarbono sitúa el inicio de la expansión inca décadas antes,
+  hacia c. 1400 (Ogburn 2012; Marsh et al. 2017), y Machu Picchu, atribuido a Pachacútec, ya estaba ocupado
+  hacia c. 1420 (Burger et al. 2021).
+- **Lugar**: el asalto al **Cusco**, con entrada por **Carmenca** (noroeste de la ciudad), y el campamento
+  chanca de **Ichupampa**, unas cinco leguas al **oeste** del Cusco (Sarmiento, cap. XXVI). Los chancas
+  venían de **Andahuaylas** (oeste-noroeste) por **Vilcaconga** (Cieza, _Señorío_, cap. XLV).
+- **Bandos**: **Chanca** (Asto Huaraca y Tomay Huaraca) vs **Cusco incaico** (Cusi Yupanqui).
 - **Comandantes**:
-  - Bando chanca: **Anccu Hualloc** (Anco Huayllu); generales **Asto Huaraca** y **Tomay Huaraca**
-    (según crónicas).
+  - Bando chanca: los sinchis **Asto Huaraca** y **Tomay Huaraca**, con la imagen de **Uscovilca**, su
+    fundador mítico (Sarmiento, caps. XXVI–XXVIII; Cieza, _Señorío_, caps. XLIV–XLV: «Hastu Huaraca»;
+    Betanzos da como caudillo a Uscovilca).
   - Bando cusqueño: **Cusi Yupanqui**, luego **Pachacútec**; apoyo de pueblos vecinos (quechuas).
 - **Contexto histórico**: los chancas, reunidos en Andahuaylas, atacaron el Cusco. El inca **Viracocha** y
-  el heredero **Inca Urco** huyeron; **Cusi Yupanqui** organizó la defensa y venció.
+  el heredero **Inca Urco** huyeron a Chita y Caquia Xaquixahuana; **Cusi Yupanqui** organizó la defensa.
+- **Dos batallas** (Sarmiento, caps. XXVII–XXVIII): el asalto al Cusco «por cuatro partes», rechazado, y una
+  segunda batalla en **Ichupampa**, donde mueren Asto Huaraca y Tomay Huaraca.
 - **Fuerzas (según crónicas)**: ~40 000 chancas; los cusqueños resistieron con aliados y la leyenda de los
-  **pururaucas**.
-- **Desenlace documentado**: victoria cusqueña; los chancas se rinden y luego se integran como aliados
-  militares del Tahuantinsuyo. **Cusi Yupanqui** asume el poder como **Pachacútec** e inicia la expansión.
-- **Mapa**: `andes`.
-- **En el juego**: base fija en la pampa de Yahuar, alturas del Cusco y un pucará chanca. Tres actos: I el asedio (defender el Cusco), II el contraataque al campamento chanca, III la persecución hacia Andahuaylas. El epílogo retoma la integración chanca y el inicio del Tahuantinsuyo. La línea a distancia inca es de **honderos** (`INCA_SLINGER`); no se añaden arqueros ni una economía de mercado inca, y el arsenal se etiqueta «Casa de armas».
+  **pururaucas**. Cieza (cap. XLV) describe como defensa hoyos con piedras ocultos en los accesos.
+- **Desenlace documentado**: victoria cusqueña; los chancas se integran luego como aliados militares del
+  Tahuantinsuyo. **Cusi Yupanqui** asume el poder como **Pachacútec** e inicia la expansión.
+- **Otra versión (Garcilaso)**: en los _Comentarios reales_ el caudillo chanca es **Hancohuallu** (con Tumay
+  Huaraca y Astu Huaraca), el vencedor es el **príncipe Viracocha**, hijo de Yahuar Huácac, y la batalla se
+  libra en **Yahuarpampa** («campo de sangre»), junto a Sacsahuana (Battcock 2011). El juego sigue la versión
+  de Betanzos, Sarmiento y Cieza, coherente con Cusi Yupanqui; de Garcilaso conserva solo el nombre de la
+  misión. En Sarmiento, **Anco Ayllo** es un capitán chanca posterior, ya al servicio inca (cap. XXXVIII).
+- **Mapa**: `andes`. El campo de juego se muestrea **espejado de este a oeste** (`chancaPoint`,
+  `CHANCA_SITE_HEIGHTMAP` en `src/model/defs/chancaSite.ts`): el Cusco queda al sureste y el campamento chanca
+  al noroeste. Vilcabamba reutiliza el mismo campo sin espejar.
+- **En el juego**: base fija en el Cusco; el campamento chanca, que el mapa acerca desde Ichupampa, y el
+  camino a Andahuaylas al oeste. Las columnas entran primero por Carmenca (noroeste) y luego por el camino del
+  Apurímac (oeste). Tres actos: I la defensa del Cusco, II el contraataque a Ichupampa, III la persecución
+  hacia Andahuaylas. La línea a distancia inca es de **honderos** (`INCA_SLINGER`); no se añaden arqueros ni
+  una economía de mercado inca, y el arsenal se etiqueta «Casa de armas».
 
 ## Certeza
 
-| Afirmación | Certeza | Base |
-| --- | --- | --- |
-| La confederación chanca atacó el Cusco en 1438 | Documentado por las crónicas | Betanzos, Pachacuti Yamqui, tradición cusqueña |
-| Cusi Yupanqui organizó la defensa y venció | Documentado por las crónicas | Betanzos y la tradición inca |
-| Las cifras de ~40 000 chancas | Tradicional, no verificable | Crónicas |
-| Los pururaucas (guerreros de piedra) | Leyenda/tradición, no hecho atestiguado | Relato cusqueño |
-| Los chancas se rindieron y luego se integraron como aliados | Documentado | Fuentes coloniales |
-| Cusi Yupanqui asume como Pachacútec e inicia la expansión | Documentado | Tradición inca y arqueología |
-| Los actos, la defensa de 8 minutos y la persecución | Abstracción jugable | Este dossier y `docs/design/chanca-model-mission.md` |
+| Afirmación                                                             | Certeza                                                 | Base                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| Los chancas atacaron el Cusco                                          | Documentado por las crónicas                            | Betanzos, Sarmiento, Cieza                           |
+| Fecha c. 1438                                                          | Cronología tradicional; el radiocarbono sugiere c. 1400 | Rowe 1945; Ogburn 2012; Marsh et al. 2017            |
+| Jefes chancas Asto Huaraca y Tomay Huaraca, con la imagen de Uscovilca | Documentado por las crónicas                            | Sarmiento caps. XXVI–XXVIII; Cieza caps. XLIV–XLV    |
+| Los chancas llegaron por el oeste (Ichupampa, Carmenca)                | Documentado por las crónicas                            | Sarmiento cap. XXVI; Cieza cap. XLV                  |
+| Cusi Yupanqui organizó la defensa y venció                             | Documentado por las crónicas                            | Betanzos, Sarmiento                                  |
+| Caudillo Hancohuallu y vencedor el príncipe Viracocha                  | Versión de Garcilaso, no seguida                        | Battcock 2011                                        |
+| Las cifras de ~40 000 chancas                                          | Tradicional, no verificable                             | Crónicas                                             |
+| Los pururaucas (guerreros de piedra)                                   | Leyenda/tradición, no hecho atestiguado                 | Relato cusqueño; Garcilaso la llama «fábula»         |
+| Los chancas se integraron luego como aliados                           | Documentado                                             | Fuentes coloniales                                   |
+| Cusi Yupanqui asume como Pachacútec e inicia la expansión              | Documentado                                             | Sarmiento cap. XXVII; tradición inca                 |
+| Ichupampa a unos 100 m del Cusco                                       | Abstracción del mapa (son ~25 km)                       | Este dossier                                         |
+| Los actos, la defensa de 8 minutos y la persecución                    | Abstracción jugable                                     | Este dossier y `docs/design/chanca-model-mission.md` |
 
 ## Fuentes
 
+- Sarmiento de Gamboa, P. _Historia de los Incas_ (1572), caps. XXVI–XXVIII, XXXVIII. Trad. Markham, 1907:
+  https://www.gutenberg.org/ebooks/20218
+- Cieza de León, P. _El señorío de los Incas_, caps. XLIV–XLV. Trad. Markham, 1883:
+  https://www.gutenberg.org/ebooks/48785
+- Betanzos, J. (1551). _Suma y narración de los incas_. Resumen en
+  [Batalla de Yahuarpampa](https://es.wikipedia.org/wiki/Batalla_de_Yahuarpampa).
+- Battcock, C. (2011). «Garcilaso y Oliva: dos miradas, dos lecturas de la guerra entre incas y chancas».
+  _Latinoamérica_ 52: 53–70. https://www.redalyc.org/pdf/640/64018487004.pdf
+- Rowe, J. H. (1945). «Absolute Chronology in the Andean Area». _American Antiquity_ 10(3).
+- Ogburn, D. (2012). «Reconceiving the Chronology of Inca Imperial Expansion». _Radiocarbon_ 54(2).
+- Marsh, E. et al. (2017). «Dating the Expansion of the Inca Empire». _Radiocarbon_ 59(1).
+- Burger, R. L. et al. (2021). «New AMS dates for Machu Picchu». _Antiquity_ 95(383).
 - Wikipedia: [Cultura chanca](https://es.wikipedia.org/wiki/Cultura_chanca), [Pachacútec](https://es.wikipedia.org/wiki/Pachacutec).
-- Betanzos, J. (1551). *Suma y narración de los incas*.
 - Pachacuti Yamqui Salcamaygua, J. de S. C. (1613).
