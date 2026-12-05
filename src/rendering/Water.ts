@@ -114,6 +114,8 @@ export class Water {
         uniform sampler2D coastMap;
         uniform float useCoast;
         uniform float mapSize;
+        uniform sampler2D depthMap;
+        uniform float depthScale;
         varying vec3 vWorldPos;
         varying vec2 vUv;
         varying float vWave;
@@ -126,7 +128,13 @@ export class Water {
           float w2 = sin(p.x * 0.24 - time * 1.7 + 2.0) * sin(p.z * 0.2 + time * 1.3);
           float w3 = sin((p.x + p.z) * 0.05 + time * 0.5) * 1.4;
           float disp = (w1 * 0.7 + w2 * 0.35 + w3 * 0.2) * waveHeight;
-          p.y += disp;
+          // Shallow water calms down: a ford or a sandbar 0.3 m under the surface would otherwise break the
+          // surface in every trough and show as dry ground cutting the river (the Mantaro ford in Breña).
+          vec2 duv = vec2((uv.x - 0.5) / depthScale + 0.5, (0.5 - uv.y) / depthScale + 0.5);
+          float inDepthMap = step(0.0, duv.x) * step(duv.x, 1.0) * step(0.0, duv.y) * step(duv.y, 1.0);
+          float bedH = texture2D(depthMap, clamp(duv, 0.0, 1.0)).r * 45.0;
+          float calm = mix(1.0, smoothstep(0.1, 1.6, waterLevel - bedH), inDepthMap);
+          p.y += disp * calm;
           vWave = w1 + w2;
           vec4 wp = modelMatrix * vec4(p, 1.0);
           // The sea stays put: only inland water (east of the authored coastline) follows the season.
