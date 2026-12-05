@@ -331,7 +331,7 @@ export const m1Caral: MissionDef = {
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: 20,
       hidden: true,
-      title: 'Acto III · Entrega 120 de madera (caña y fibra) para las shicras de la Pirámide Mayor',
+      title: 'Acto III · Entrega 120 de madera (caña y fibra) para las shicras',
     },
     {
       id: 'a3_obra_relleno',
