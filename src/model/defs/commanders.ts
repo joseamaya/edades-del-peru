@@ -6,7 +6,7 @@ export const PORTRAIT_IDS = [
   'cusi_yupanqui',
   'tupac_yupanqui',
   'minchancaman',
-  'anccu_hualloc',
+  'asto_huaraca',
   'tupac_amaru',
   'micaela_bastidas',
   'san_martin',
@@ -24,6 +24,7 @@ export const PORTRAIT_IDS = [
   'atahualpa',
   'huascar',
   'quizquiz',
+  'chalcuchimac',
   'pumacahua',
   'melgar',
   'ramirez_orozco',
@@ -101,7 +102,7 @@ export interface CommanderDef {
   /** Multiplier on the hero's build (Cachi is broader, the Mamas slightly lighter). */
   bulk?: number;
   /** Presentation-only portrait silhouette cues; not a claim of a documented uniform. */
-  headwear?: 'bicorne' | 'morion' | 'helmet' | 'hat' | 'headdress' | 'none';
+  headwear?: 'bicorne' | 'morion' | 'helmet' | 'kepi' | 'hat' | 'headdress' | 'none';
   beard?: boolean;
   uniform?: 'civil' | 'military' | 'cloth';
 }
@@ -139,11 +140,14 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     status: 'abstraction',
     source: 'docs/historia/campanas/chimu_inca.md',
   },
-  anccu_hualloc: {
+  // Sarmiento (ch. XXVI-XXVIII) and Cieza (Señorío, ch. XLIV-XLV) name the Chanca chiefs Asto Huaraca and
+  // Tomay Huaraca, the version where Cusi Yupanqui wins; Garcilaso's Hancohuallu belongs to his own account,
+  // where the victor is Prince Viracocha. The former `anccu_hualloc` id was never stored in saves.
+  asto_huaraca: {
     gender: 'male',
-    id: 'anccu_hualloc',
-    name: 'Anccu Hualloc',
-    role: 'Chanca · general',
+    id: 'asto_huaraca',
+    name: 'Asto Huaraca',
+    role: 'Chanca · sinchi de Andahuaylas',
     civ: CivId.CHANCA,
     status: 'abstraction',
     source: 'docs/historia/campanas/yahuar_pampa.md',
@@ -162,7 +166,8 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     id: 'micaela_bastidas',
     name: 'Micaela Bastidas',
     role: 'Rebelión · intendencia',
-    civ: CivId.PATRIOTAS,
+    // The 1780 rebellion, like Túpac Amaru II: «Patriotas» is the 1820 faction.
+    civ: CivId.INCA,
     status: 'documented',
     source: 'docs/historia/campanas/tupac_amaru.md',
   },
@@ -290,7 +295,8 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.REPUBLIC,
     status: 'documented',
     source: 'docs/historia/campanas/guerra_del_pacifico.md',
-    headwear: 'helmet',
+    // The Peruvian army of 1879-1880 wore the kepi (docs/historia/atuendos.md), not a domed helmet.
+    headwear: 'kepi',
     beard: true,
     uniform: 'military',
     fieldCommander: true,
@@ -318,6 +324,17 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     gender: 'male',
     id: 'quizquiz',
     name: 'Quizquiz',
+    role: 'Inca · general de Atahualpa',
+    civ: CivId.INCA,
+    status: 'abstraction',
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+  },
+  // Sarmiento (ch. LXIV-LXV): Chalco Chima and Quiz-quiz led the army from Curahuasi; the ambush in the
+  // Cotabambas ravine was Chalco Chima's plan, and he took Huáscar from his litter himself.
+  chalcuchimac: {
+    gender: 'male',
+    id: 'chalcuchimac',
+    name: 'Chalcuchímac',
     role: 'Inca · general de Atahualpa',
     civ: CivId.INCA,
     status: 'abstraction',
@@ -394,7 +411,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     gender: 'male',
     id: 'ayar_cachi',
     name: 'Ayar Cachi',
-    role: 'Ayar · sepultado en Tambo Quiro',
+    role: 'Ayar · emparedado en Tambotoco',
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#c98a3a',

@@ -12,7 +12,7 @@ describe('documented endings', () => {
       'm_junta_cusco:retirada',
       'm9_guerra_pacifico:resistencia',
       'm_miraflores:retirada',
-      'm_brena:retirada',
+      'm_brena:resistencia',
     ]);
   });
 

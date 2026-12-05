@@ -8,12 +8,13 @@
   de la Galería y de la Huanca; Plaza Central; Plaza de la Huanca con su monolito; unidades residenciales
   B1/B2/B5 y edificios E2-E3) y **Caral Bajo** (Templo del Anfiteatro con la mayor plaza circular hundida,
   Pirámide del Altar Redondo, Templo de la Banqueta, residencia Q, Complejo Residencial Menor y taller
-  especializado), separados por el valle del río Supe. La disposición exacta de estas estructuras es una
+  especializado), dos mitades sobre la misma terraza de la margen izquierda del Supe. La disposición exacta de estas estructuras es una
   síntesis de los informes de excavación, no un levantamiento topográfico.
 - **Economía**: pesquero-agraria complementaria; pesca con redes de algodón en la costa; agricultura de
   algodón, calabaza y otros cultivos; **canales de riego**; comercio interregional (costa-sierra-selva).
-- **Organización**: sociedad estatal prístina, estratificada, con autoridades y especialistas; la **religión**
-  como instrumento de cohesión; se registra el uso temprano del **quipu**.
+- **Organización**: sociedad estratificada, con autoridades y especialistas; la **religión** como instrumento
+  de cohesión. Que fuera un **Estado prístino** es la interpretación de Shady. En 2005 se reportó un **posible
+  quipu** (no confirmado).
 - **Tecnología**: arquitectura monumental de piedra, barro y fibras vegetales usando **shicras** (cestas con
   piedras); sin alfarería.
 - **Personajes**: **no se conocen nombres** de gobernantes (sociedad sin escritura). Se evita inventarlos.

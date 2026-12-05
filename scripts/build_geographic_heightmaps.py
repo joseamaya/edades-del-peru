@@ -90,7 +90,7 @@ CALLAO_Y = 4.0
 TARAPACA_Y = 4.0
 CHANCA_SITE = (179.84, 97.28)  # chancaPoint(112.4, 60.8)
 VILCABAMBA_Y = 5.0
-INDEPENDENCE_SITE = (179.7333, 94.6667)  # independencePoint(134.8, 71)
+INDEPENDENCE_SITE = (179.7333, 94.6667)  # BRENA_CITY_ANCHOR = independencePoint(134.8, 71)
 BRENA_Y = 5.0
 
 Height = Callable[[float, float], float]
@@ -137,11 +137,11 @@ def paint_cusco1536(h: Height, x: float, z: float) -> tuple[float, float, float,
 
 
 def paint_sierra(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
-    """Terraced valley floor, gravel wash and rocky sides (Mantaro/Breña)."""
+    """Terraced valley floor, the Mantaro's gravel banks and rocky sides (Mantaro/Breña)."""
     elevation = h(x, z)
     slope = slope_at(h, x, z)
     rock = max(smooth(0.28, 0.52, slope), smooth(8.5, 11.5, elevation))
-    wash = math.exp(-((x - 128.0) / 14.0) ** 2) * (1.0 - rock)
+    wash = math.exp(-((x - mantaro_x(z)) / 12.0) ** 2) * (1.0 - rock)
     valley = 1.0 - smooth(3.3, 4.6, elevation)
     grass = (1.0 - rock - wash) * (0.55 + 0.4 * valley) * mottle(x, z)
     sand = 0.7 * wash
@@ -156,7 +156,10 @@ def paint_quebrada(h: Height, x: float, z: float) -> tuple[float, float, float, 
     rock = max(smooth(0.26, 0.5, slope), smooth(7.4, 9.0, elevation))
     oasis = 1.0 - smooth(10.0, 26.0, math.hypot(x - 92.0, z - 140.0))
     wash = (1.0 - smooth(5.0, 13.0, abs(z - 134.0))) * (1.0 - smooth(198.0, 230.0, x))
-    grass = 0.55 * oasis * (1.0 - rock)
+    # The quebrada is an oasis: the Tarapacá stream waters a thin cultivated strip along the floor,
+    # while the slopes and the pampa stay bare. Kept under the 0.6 grove threshold like the village oasis.
+    strip = (1.0 - smooth(2.5, 7.0, abs(z - 134.0))) * smooth(30.0, 50.0, x) * (1.0 - smooth(190.0, 214.0, x))
+    grass = 0.55 * max(oasis, strip) * (1.0 - rock)
     sand = (1.0 - rock - grass) * (0.35 + 0.15 * wash)
     dirt = max(0.0, 1.0 - rock - grass - sand)
     return normalize((grass, dirt, sand, rock))
@@ -278,11 +281,13 @@ def miraflores(x: float, z: float) -> float:
     sea = 1.0 - smooth(18.0, 28.0, x)
     h = h * (1.0 - sea) + 0.4 * sea
 
-    # The Miraflores line: a low ridge between the city and the Chilean approach from the south-east.
+    # The Miraflores line: a low ridge between the city and the Chilean approach from Barranco and
+    # Chorrillos, to the south-west.
     line = math.exp(-(((z - 150.0) - 0.55 * (x - 90.0)) / 16.0) ** 2) * (1.0 - smooth(60, 96, x))
     h += 3.4 * line * (1.0 - smooth(0.0, 1.0, math.hypot((x - 90) / 34, (z - 150) / 26)))
-    # Morro Solar: the coastal headland south of the city.
-    h += 7.5 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 24) / 22, (z - 208) / 30)))
+    # Morro Solar: the coastal headland that closes the Chorrillos bay to the south-west (Chorrillos sits
+    # north-east of it, toward the city).
+    h += 7.5 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 22) / 22, (z - 236) / 26)))
     h += smooth(214.0, 252.0, x) * (6.0 + 1.8 * math.sin(z * 0.1 + 1.1))
     h += smooth(242.0, 256.0, z) * 4.0
     h = carve_river(h, x, z, 120.0)
@@ -316,7 +321,8 @@ def callao(x: float, z: float) -> float:
 
 def tarapaca(x: float, z: float) -> float:
     h = 6.8 + 0.35 * noise(x, z, 1.3)
-    # Quebrada de Tarapacá: a dry valley with a gravel floor and steep banks, not a river and not a pampa.
+    # Quebrada de Tarapacá: an oasis valley cut into the desert, with a narrow cultivated floor along the
+    # Tarapacá stream (painted, not carved: the trickle is not modelled as water) and steep banks.
     # The V spans ~32 m with ~4.5 m of relief; 0.45 max gradient stays under MAX_WALKABLE_SLOPE.
     canyon = (1.0 - smooth(5.0, 11.0, abs(z - 134.0))) * smooth(22, 48, x) * (1 - smooth(198, 230, x))
     h = h * (1 - canyon) + 2.0 * canyon
@@ -352,19 +358,36 @@ def vilcabamba(x: float, z: float) -> float:
     return site_pad(max(0.9, h), x, z, CHANCA_SITE, VILCABAMBA_Y)
 
 
+def mantaro_x(z: float) -> float:
+    """Mantaro centreline: a gentle meander around x=136, between the west-bank communities (x <= 118)
+    and the east-bank towns (x >= 148)."""
+    return 136.0 + 4.0 * math.sin(z * 0.03 + 0.6)
+
+
+# The one wadeable reach: the roads from Pucará to the pass (z ~139) and from the pass to the
+# Ayacucho road (z ~155) both cross the river here.
+MANTARO_FORD = (147.0, 16.0)
+
+
 def mantaro(x: float, z: float) -> float:
     h = 4.0 + 0.35 * noise(x, z, 0.7)
     valley = math.exp(-((x - 128) / 50.0) ** 2)
     h = h * (1 - valley) + 3.0 * valley
-    # The Mantaro bed is a dry, seasonal gravel wash: the base field has no river metadata or fords,
-    # so it must stay above the waterline or it would cut the map in two at bake time.
-    river = math.exp(-((x - 128) / 7.0) ** 2)
-    h = h * (1 - river) + 2.9 * river
     terraces = math.sin(x * 0.16) * 1.1
     h += terraces * smooth(60, 100, x) * (1 - smooth(156, 196, x))
+    # The terraces must not dip under the waterline away from the river (they would leave stray ponds).
+    h = max(2.9, h)
+    # The Mantaro is a permanent river (Britannica, "Mantaro River"), not a dry wash: a narrow wet
+    # channel with one shallow ford. The ford's bed stays under the waterline and above
+    # `waterLevel - 0.75`, which is what `isFordAt` reads.
+    cx = mantaro_x(z)
+    channel = math.exp(-((x - cx) / 7.0) ** 2)
+    ford = smooth(MANTARO_FORD[1], MANTARO_FORD[1] - 8.0, abs(z - MANTARO_FORD[0]))
+    bed = 0.7 + 1.2 * ford
+    h = h * (1 - channel) + bed * channel
     h += smooth(0, 28, 28 - x) * 9 + smooth(228, 256, x) * 10
     h += smooth(232, 256, z) * 8 + smooth(0, 24, 24 - z) * 7
-    return site_pad(max(2.9, h), x, z, INDEPENDENCE_SITE, BRENA_Y)
+    return site_pad(max(0.9, h), x, z, INDEPENDENCE_SITE, BRENA_Y)
 
 
 @dataclass(frozen=True)
@@ -428,7 +451,17 @@ FIELDS = (
         # channel stays continuous and the valley is still one walkable component.
         fords=((139.0, 14.0),),
     ),
-    Field('mantaro', 257, mantaro, paint_sierra, 'heightmapCodec', ()),
+    Field(
+        'mantaro',
+        257,
+        mantaro,
+        paint_sierra,
+        'heightmapCodec',
+        (),
+        inline_river=tuple((round(mantaro_x(z), 1), float(z)) for z in range(0, 257, 4)),
+        inline_half_width=12.0,
+        fords=(MANTARO_FORD,),
+    ),
 )
 
 

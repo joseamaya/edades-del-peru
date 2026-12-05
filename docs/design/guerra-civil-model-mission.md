@@ -8,8 +8,10 @@ only references them.
 
 ## The historical problem
 
-After Huayna Cápac's death, Huáscar held Cusco and Atahualpa the north. The war culminated at Quipaipan
-(1532), where Atahualpa's generals defeated Huáscar's army and captured him. Atahualpa won the civil war, but
+After Huayna Cápac's death, Huáscar held Cusco and Atahualpa the north. In 1532 Atahualpa's generals
+Chalcuchímac and Quizquiz defeated Huáscar's army; Sarmiento (ch. LXIV–LXV) has Chalcuchímac take Huáscar in an
+ambush in the Cotabambas ravine and the victors camp with him at Quiuipay (Quipaipan), half a league from
+Cusco, the name historians give the final battle. The mission condenses the capture before Cusco. Atahualpa won the civil war, but
 the Spanish captured him at Cajamarca in November 1532. The mission's mechanic is the Quipaipan arc: march,
 hold the pampa, and capture Huáscar without razing Cusco.
 

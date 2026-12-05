@@ -93,7 +93,7 @@ const MISSIONS = [
     phase: null,
     at: { x: 180, z: 95 },
     height: 40,
-    note: 'kit de Independencia reutilizado; el pueblo de Huamachuco es procedural',
+    note: 'kit de Independencia reutilizado; el pueblo de Concepción es procedural',
   },
 ];
 

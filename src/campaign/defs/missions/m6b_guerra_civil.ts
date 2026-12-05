@@ -22,14 +22,14 @@ const fromCamp = (p: { dx: number; dz: number }) => ({
 
 export const m6bGuerraCivil: MissionDef = {
   id: 'm6b_guerra_civil',
-  commanders: ['atahualpa', 'huascar', 'quizquiz'],
+  commanders: ['atahualpa', 'huascar', 'chalcuchimac', 'quizquiz'],
   title: 'La Guerra Civil',
-  subtitle: 'Cusco–Quito · 1529–1532',
+  subtitle: 'Cusco–Quito · c. 1529–1532',
   history:
     'Tras la muerte de Huayna Cápac, el Tahuantinsuyo se divide entre Huáscar, en el Cusco, y Atahualpa, en Quito. La guerra civil enfrenta a los ejércitos incas por el trono.\n' +
-    'Avanza hacia Quipaipan, derrota al ejército de Huáscar y mantén con vida a Quizquiz.',
+    'Los generales de Atahualpa, Chalcuchímac y Quizquiz, bajan hacia el Cusco. Derrota al ejército de Huáscar, captúralo y mantén con vida a Quizquiz.',
   victory:
-    'El ejército de Atahualpa vence en Quipaipan y captura a Huáscar. La guerra civil deja al Tahuantinsuyo debilitado justo antes de la llegada española.',
+    'El ejército de Atahualpa vence: Chalcuchímac captura a Huáscar en la quebrada de Cotabambas y lo lleva a Quipaipan, a las puertas del Cusco. La guerra civil deja al Tahuantinsuyo debilitado justo antes de la llegada española.',
   defeat: 'El ejército de Huáscar resiste y el trono del Tahuantinsuyo queda en disputa.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
@@ -41,7 +41,7 @@ export const m6bGuerraCivil: MissionDef = {
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Cusco–Quito · 1529–1532',
+      kicker: 'Cusco–Quito · c. 1529–1532',
       title: 'La Guerra Civil',
       text: 'Tras la muerte de Huayna Cápac, el Tahuantinsuyo se divide entre Huáscar, en el Cusco, y Atahualpa, en Quito. La guerra civil enfrenta a los dos ejércitos incas por el trono.',
       seconds: 11,
@@ -52,8 +52,8 @@ export const m6bGuerraCivil: MissionDef = {
     {
       kicker: 'Quipaipan · 1532',
       title: 'La batalla',
-      text: 'Los generales de Atahualpa bajan por la ruta de Quito hacia Quipaipan, donde Huáscar ha reunido su ejército. A la retaguardia, sus columnas pueden cortar el camino. La pampa es el objetivo; el centro del Cusco, no.',
-      seconds: 13,
+      text: 'Chalcuchímac y Quizquiz, generales de Atahualpa, bajan por la ruta de Quito hacia el Cusco, donde Huáscar ha reunido su ejército. A la retaguardia, sus columnas pueden cortar el camino. La pampa es el objetivo; el centro del Cusco, no.',
+      seconds: 14,
       source: 'docs/historia/campanas/guerra_civil_inca.md',
       map: {
         // From the camp on the Quito road to Huáscar's headquarters beyond the pampa.
@@ -61,7 +61,7 @@ export const m6bGuerraCivil: MissionDef = {
         marks: [
           { ...world(QUIPAIPAN_BASE), label: 'Ruta de Quito', side: 'place' },
           { ...world(QUIPAIPAN_FIELD), label: 'Quipaipan', side: 'place' },
-          { ...world(QUIPAIPAN_BASE), label: 'Quizquiz', side: 'player', delay: 0.6 },
+          { ...world(QUIPAIPAN_BASE), label: 'Chalcuchímac y Quizquiz', side: 'player', delay: 0.6 },
           { ...world(QUIPAIPAN_HQ), label: 'Huáscar', side: 'enemy', delay: 1 },
         ],
         routes: [
@@ -85,7 +85,7 @@ export const m6bGuerraCivil: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Presenta batalla',
-      text: 'Quizquiz manda la vanguardia. Avanza hacia Quipaipan, sostén la pampa con la línea de guerreros y mantén con vida al general: el Cusco no reconocerá a Atahualpa mientras Huáscar resista.',
+      text: 'Quizquiz manda la línea y Chalcuchímac prepara la captura. Avanza hacia Quipaipan, sostén la pampa con los guerreros y mantén con vida a Quizquiz: el Cusco no reconocerá a Atahualpa mientras Huáscar resista.',
       seconds: 11,
       source: 'docs/historia/campanas/guerra_civil_inca.md',
       image: 'media/cusco-inca/cine-quipaipan.webp',
@@ -205,7 +205,7 @@ export const m6bGuerraCivil: MissionDef = {
       minUnits: 4,
       hidden: true,
       requires: 'obj_quipaipan',
-      title: 'Captura a Huáscar en Quipaipan',
+      title: 'Captura a Huáscar',
     },
     { id: 'obj_quizquiz', kind: 'protect', entityTag: 'quizquiz', title: 'Mantén con vida a Quizquiz' },
   ],
@@ -240,7 +240,7 @@ export const m6bGuerraCivil: MissionDef = {
           kicker: 'Acto I · La marcha',
           title: 'Quito contra el Cusco',
           image: 'media/cusco-inca/intro-guerra.webp',
-          text: 'El Cusco no reconocerá mi mando mientras Huáscar viva. Avanza a Quipaipan y presenta batalla.',
+          text: 'Atahualpa no está en el frente: desde Huamachuco envía su orden por chasqui. El Cusco no reconocerá su mando mientras Huáscar viva. Avanza a Quipaipan y presenta batalla.',
         },
       ],
     },
@@ -250,7 +250,9 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Atahualpa: —El Cusco no reconocerá mi mando mientras Huáscar viva. ¡Avanza a Quipaipan!',
+          // Atahualpa stayed in the north (Sarmiento ch. LXV: at Cajamarca or Huamachuco): his word comes by chasqui.
+          speaker: 'atahualpa',
+          text: '—Por chasqui, desde Huamachuco: el Cusco no reconocerá mi mando mientras Huáscar viva. ¡Avanzad hacia el Cusco!',
         },
       ],
     },
@@ -268,12 +270,12 @@ export const m6bGuerraCivil: MissionDef = {
           kicker: 'Acto II · Quipaipan',
           title: 'La pampa',
           image: 'media/cusco-inca/intro-quipaipan.webp',
-          text: 'Huáscar ha reunido su ejército en Quipaipan. Sostén la pampa con la línea de guerreros y no dejes caer a Quizquiz. La pampa se representa con la arquitectura del valle del Cusco como síntesis: no es el trazado de la ciudad.',
+          text: 'Huáscar presenta batalla. Sostén la pampa con la línea de guerreros y no dejes caer a Quizquiz. Quipaipan es el campamento junto al Cusco que da nombre a la batalla final; la pampa se representa con la arquitectura del valle del Cusco como síntesis: no es el trazado de la ciudad.',
         },
         {
           type: 'dialogue',
-          speaker: 'quizquiz',
-          text: '—Huáscar ha reunido su ejército en Quipaipan. ¡Es ahora!',
+          speaker: 'chalcuchimac',
+          text: '—Huáscar presenta batalla. Quizquiz, sostén la línea: yo cerraré la emboscada.',
         },
         { type: 'objective', objectiveId: 'obj_quipaipan', state: 'activate' },
         {
@@ -297,9 +299,9 @@ export const m6bGuerraCivil: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La captura',
-          title: 'Huáscar en Quipaipan',
+          title: 'La captura de Huáscar',
           image: 'media/cusco-inca/intro-captura.webp',
-          text: 'El ejército de Huáscar se rompe. Avanza y captura a Huáscar: el centro del Cusco queda intacto.',
+          text: 'El ejército de Huáscar se rompe. Avanza y captura a Huáscar: el centro del Cusco queda intacto. Sarmiento cuenta que Chalcuchímac lo sacó de su litera en una emboscada en la quebrada de Cotabambas; el mapa condensa la captura ante el Cusco.',
         },
         { type: 'objective', objectiveId: 'obj_captura', state: 'activate' },
       ],
@@ -310,7 +312,7 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Huáscar es capturado en Quipaipan. La guerra civil termina, pero Cajamarca espera a Atahualpa.',
+          text: 'Huáscar es prisionero. Los vencedores lo retienen en Quipaipan, a media legua del Cusco. La guerra civil termina, pero Cajamarca espera a Atahualpa.',
         },
       ],
     },

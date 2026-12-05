@@ -10,17 +10,26 @@
     **Andrés A. Cáceres** (cuerpo IV en San Juan; sector derecho en Miraflores).
   - Chile: **Manuel Baquedano**, **Patricio Lynch**, **Emilio Sotomayor**, **Pedro Lagos** y
     **Arístides Martínez**.
-- **Contexto histórico**: tras San Juan y Chorrillos, la defensa de Lima se organiza en una línea de
-  reductos en Miraflores. La línea tenía unos diez reductos a lo largo de varios kilómetros; muchos
-  defensores eran reservistas limeños. La resistencia no evitó la ocupación de la capital, pero permitió
-  retirar a parte de la fuerza y continuar la guerra en la sierra.
-- **Hitos**: San Juan y Chorrillos (13 de enero); línea de Miraflores (15 de enero); ocupación de Lima
-  (17 de enero); retirada de Cáceres a la sierra.
-- **Desenlace documentado**: Lima cae. La guerra continúa en la sierra; la campaña de la Breña empieza
-  con la retirada.
-- **Mapa**: `coast`, con un transecto comprimido Lima → Miraflores → San Juan → camino a la sierra.
-- **En el juego**: tres actos. El jugador levanta tres reductos, sostiene la línea con reservistas y retira
-  a Cáceres hacia la sierra. La victoria es la retirada, no la defensa de Lima. El saqueo de Chorrillos y
+- **Contexto histórico**: la línea de Miraflores, unos diez reductos separados unos 900 m a lo largo de unos
+  12 km de la costa al río Surco, era la segunda línea de defensa de Lima, preparada antes del 13 de enero.
+  Tras San Juan y Chorrillos, Piérola reunió en ella lo que quedaba del ejército; muchos defensores eran
+  reservistas limeños (batallones de reserva 2, 4 y 6 en los reductos 1–3). El 15 de enero, durante una
+  tregua mediada por el cuerpo diplomático, se rompió el fuego hacia las 14:30; la división de Lagos atacó
+  desde Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió (Barceló tomó los
+  reductos 2 y 3) y hacia las 17:15 Piérola disolvió el ejército y marchó al interior. Cáceres, herido, fue
+  llevado a Lima y se ocultó; salió en secreto a la sierra semanas después (en febrero según *El Peruano*) y
+  a finales de abril de 1881 fue nombrado jefe político y militar del centro.
+- **Hitos**: San Juan y Chorrillos (13 de enero); tregua (14 de enero); línea de Miraflores (15 de enero);
+  disolución del ejército por Piérola; ocupación de Lima (17 de enero); salida de Cáceres a la sierra
+  (febrero–abril de 1881).
+- **Desenlace documentado**: la línea cede y Lima cae. Cáceres, herido y oculto en Lima, sale semanas
+  después a la sierra, donde organiza la campaña de la Breña.
+- **Mapa**: `coast`, con un transecto comprimido Lima → Miraflores → Chorrillos y el Morro Solar (al
+  suroeste) → San Juan → camino a la sierra. El campamento chileno está al suroeste, hacia Barranco y
+  Chorrillos.
+- **En el juego**: tres actos. El jugador refuerza y guarnece tres reductos ya existentes durante la tregua,
+  sostiene la línea contra la división de Lagos y, cuando la línea cede, lleva a Cáceres herido de vuelta a
+  Lima. La victoria es poner a salvo a Cáceres, no la defensa de Lima. El saqueo de Chorrillos y
   la ocupación se narran en el epílogo, sin escenificarlos. Los reductos se dibujan como obra de tierra y
   fajina —terraplén escalonado, sacos, gabiones y dos piezas de campaña— y tienen taller de artillería para
   reponer sus piezas; la artillería chilena del asalto se mantiene fuera del combate por abstracción.
@@ -33,7 +42,9 @@
 | Miraflores (15 de enero de 1881) | Documentado | Bibliografía; las bajas son dispares. |
 | Línea de diez reductos | Documentado | La investigación previa la describe a lo largo de unos 12 km. |
 | Reservistas limeños | Documentado | Composición de la defensa; se representan como infantería republicana. |
-| Cáceres en el sector derecho | Documentado | Bibliografía; su retirada a la sierra continúa en la Breña. |
+| Cáceres en el sector derecho | Documentado | Bibliografía. Herido, se ocultó en Lima y salió a la sierra semanas después (fecha incierta: febrero o abril de 1881). *El Peruano*, «La memoria de la batalla»; Cáceres, *Memorias*. |
+| Línea preparada antes del 13 de enero | Documentado | Wikipedia: Batalla de Miraflores; Basadre, t. VIII. La construcción del juego representa su refuerzo. |
+| Ataque principal junto al mar (división Lagos) | Documentado | Con apoyo de la escuadra (*Blanco Encalada*, *Huáscar*, *O'Higgins*, *Pilcomayo*). |
 | Cifras de tropas y bajas | Aproximado | Perú 20 000–22 000; Chile unos 23 129; bajas dispares. No se muestran como dato duro. |
 | Saqueo de Chorrillos y ocupación de Lima | Documentado | Se narra con sobriedad; no se escenifica. |
 | Quién rompió el armisticio | Debatido | Cada bando culpa al otro; el juego no lo resuelve. |

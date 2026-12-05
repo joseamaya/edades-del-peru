@@ -32,15 +32,17 @@ Target length: 30–40 minutes. Four acts inside one `MissionDef` (`src/campaign
   victory and are summarised in the epilogue.
 - `narrator: 'Voz de los peregrinos'`; no invented speaker.
 
-The briefing subtitle uses the mission window **c. 900–200 a.C.**; the period badge shows the full
-**Horizonte Temprano · 1200–200 a.C.** Both are intentional: the mission covers the monumental stretch of
-the period, as the dossier explains.
+The briefing subtitle uses the mission window **c. 950–400 a.C.** (Burger 2019; Rick et al. 2009 agree on
+the end); the period badge shows the full **Horizonte Temprano · 1200–200 a.C.** Both are intentional: the
+mission covers the life of the ceremonial centre, as the dossier explains.
 
 ## Map
 
 - 256 m `andes` transect with painted ground every 2 m (128 samples), built by
   `scripts/build_chavin_heightmap.py`; the site kit and heritage proxies moved with the new site origin.
-- Sequence: highland ridges → Mosna river → valley floor → ceremonial terrace → foothills.
+- Sequence: highland ridges → Huachecsa river → valley floor → ceremonial terrace → Mosna river → ridges.
+  The Huachecsa runs west to east north of the terrace and joins the Mosna, which runs north to south past
+  the temple's east flank (`CHAVIN_RIVER_PATH`; one ford over the Mosna east of the terrace).
 - The site keeps its authored heightfield, river, fords and ceremonial terrace; the kit draws the temple
   by phases.
 
@@ -64,8 +66,9 @@ building exists. The hidden source GLB keeps the click proxies; the kit draws th
 - `allowedBuildings`: `HOUSE`, `MILL`, `FARM`, `MARKET`.
 - `allowedUnits`: `WORKER`, `SCOUT`.
 - `startingEra: REGIONAL_STATES` is the internal tech level that `HistoricalPeriod.EARLY_HORIZON` maps to
-  (`EARLY_HORIZON`/`EARLY_INTERMEDIATE` share it); the mission is 900–200 B.C. on every card and in the
-  briefing, because the HUD prints the period, not the era. `tests/defs.test.ts` enforces the mapping.
+  (`EARLY_HORIZON`/`EARLY_INTERMEDIATE` share it); the mission is 950–400 B.C. on every card and in the
+  briefing, because the HUD prints the period, not the era (`statsPeriod` does the same for the end-of-match
+  stats). `tests/defs.test.ts` enforces the mapping.
 - No military: there is no documented Chavín–Paracas war.
 - Technologies are filtered by period, civilization and the mission's `allowedTechs`, which must match the
   buildings the mission allows: only `irrigation_canal` and `chavin_pilgrimage` (both researched at the town

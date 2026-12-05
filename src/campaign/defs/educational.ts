@@ -33,7 +33,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m1_caral: {
     briefing:
       'Valle de Supe, c. 3000–1800 a.C. Empiezas como pescadores en Áspero, subes al valle a sembrar algodón, ' +
-      'levantas la Pirámide Mayor por fases y vives la sequía que cerró la ciudad. No hay guerra documentada.',
+      'levantas la Pirámide Mayor por fases y vives la crisis que cerró la ciudad. No hay guerra documentada.',
     context:
       'En el valle de Supe, a 182 km al norte de Lima y a 23 km del litoral, Caral fue una de las ciudades ' +
       'más antiguas de América. Se formó con una economía pesquero-agraria complementaria —pesca con redes de algodón en ' +
@@ -45,8 +45,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     epilogue:
       'La comunidad de Supe sostuvo el valle combinando la pesca del litoral con la agricultura irrigada. ' +
       'Ese excedente y la organización del trabajo hicieron posible las plazas y pirámides. Hacia 1800 a.C., ' +
-      'una crisis climática llevó a sellar los edificios y a trasladarse hacia la costa, a lugares como Vichama; ' +
-      'las causas exactas aún se debaten.',
+      'una crisis ambiental —sequías, un gran sismo y crecidas de El Niño, según los estudios— llevó a sellar ' +
+      'los edificios y a trasladarse hacia lugares como Vichama, en el valle de Huaura; el peso de cada causa aún se debate.',
     sources: [
       { text: 'Shady Solís, R. Caral-Supe y su entorno natural y social en los orígenes de la civilización.' },
       { text: 'Zona Arqueológica Caral (Ministerio de Cultura)', url: 'https://zonacaral.gob.pe/' },
@@ -55,18 +55,19 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m2_chavin: {
     briefing:
-      'Chavín de Huántar, c. 900–200 a.C. El templo y su oráculo atraen peregrinos y ofrendas de buena parte de los Andes. Acompaña el crecimiento del Templo Viejo y del Templo Nuevo, recibe peregrinos, abre la feria y sostén el prestigio del centro ceremonial hasta su declive documentado.',
+      'Chavín de Huántar, c. 950–400 a.C. El templo y su oráculo atraen peregrinos y ofrendas de buena parte de los Andes. Acompaña el crecimiento del Templo Viejo y del Templo Nuevo, recibe peregrinos, abre la feria y sostén el prestigio del centro ceremonial hasta su declive documentado.',
     context:
-      'Chavín de Huántar, a 3180 msnm en el Callejón de Conchucos (Áncash), fue el gran centro ceremonial y ' +
-      'de peregrinaje de los Andes. Su oráculo atraía ofrendas de lejos y su arte se difundió por buena parte ' +
-      'de los Andes centrales. Fue una sociedad teocrática liderada por una casta sacerdotal; no se conocen ' +
-      'nombres de gobernantes. El juego representa las ofrendas con plata; las fuentes citan conchas, ' +
-      'obsidiana y metales.',
+      'Chavín de Huántar, a 3180 msnm en el Callejón de Conchucos (Áncash), donde el Huachecsa se une al ' +
+      'Mosna, fue el gran centro ceremonial y de peregrinaje de los Andes. Su oráculo atraía ofrendas de lejos ' +
+      'y su arte se difundió por buena parte de los Andes centrales. Fue una sociedad teocrática liderada por ' +
+      'especialistas religiosos; no se conocen nombres de gobernantes. El juego representa las ofrendas con ' +
+      'el recurso «plata»; las excavaciones hallaron pututos de strombus, spondylus, obsidiana importada y ' +
+      'cerámica fina, no plata como ofrenda.',
     didYouKnow:
-      'No hay guerra directa documentada entre Chavín y Paracas: su emparejamiento en el juego es de coetaneidad. La cronología de las fases del templo sigue siendo debatida por los arqueólogos.',
+      'No hay guerra directa documentada entre Chavín y Paracas: su emparejamiento en el juego es de coetaneidad. La cronología del templo sigue debatida: Rick fecha el inicio de la construcción antes de 1200 a.C. y Burger hacia 950 a.C., pero ambos sitúan su abandono hacia 500–400 a.C.',
     epilogue:
-      'Chavín declinó hacia 500–200 a.C.; su influencia artística y religiosa se fragmentó y dio paso a las ' +
-      'culturas regionales del Intermedio Temprano. El centro ceremonial dejó de ser el eje del poder andino.',
+      'Hacia 500–400 a.C. el centro ceremonial dejó de funcionar como oráculo; su influencia artística y ' +
+      'religiosa se fragmentó en tradiciones regionales que darían paso al Intermedio Temprano.',
     sources: [
       { text: 'UNESCO: Chavín (Archaeological Site)', url: 'https://whc.unesco.org/en/list/330/' },
       { text: 'Ministerio de Cultura: Plan de Manejo 2020 de Chavín.' },
@@ -74,25 +75,48 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Rick, J. W. et al. (2009). La cronología de Chavín de Huántar y sus implicancias para el Periodo Formativo.',
       },
-      { text: 'Burger, R. (1995). Chavín and the Origins of Andean Civilization.' },
+      { text: 'Burger, R. L. (1992). Chavín and the Origins of Andean Civilization. Londres: Thames & Hudson.' },
+      {
+        text: 'Burger, R. L. (2019). Understanding the Socioeconomic Trajectory of Chavín de Huántar: A New Radiocarbon Sequence. Latin American Antiquity 30(2).',
+        url: 'https://doi.org/10.1017/laq.2019.17',
+      },
+      {
+        text: 'Stanford CCRMA: Chavín de Huántar Archaeological Acoustics Project (pututos)',
+        url: 'https://ccrma.stanford.edu/groups/chavin/pututus.html',
+      },
     ],
   },
   m3_moche_recuay: {
     briefing:
-      'Valles de Moche y Chicama, c. 300–800 d.C. El agua del canal sostiene los campos y el prestigio ' +
+      'Valles de Moche y Chicama, c. 300–650 d.C. El agua del canal sostiene los campos y el prestigio ' +
       'del valle. No hay una batalla única documentada: defiende el valle sin inventar un rey ni una guerra. ' +
       'Cada bando alista su unidad única: el Guerrero Moche y el Guerrero Recuay.',
     context:
-      'Moche dominó los valles de la costa norte (Chicama, Moche, Virú) mientras Recuay señoreaba el Callejón ' +
-      'de Huaylas. Fueron coetáneos y mantuvieron interacciones de largo alcance con un componente bélico ' +
-      'atestiguado: fortificaciones, intercambio de élite y piezas de filiación moche halladas en la sierra.',
+      'Los moche del sur dominaron los valles de Chicama, Moche y Virú, y se extendieron hasta Santa y Nepeña, ' +
+      'mientras Recuay (c. 1–700 d.C.) señoreaba el Callejón de Huaylas. Fueron coetáneos y mantuvieron ' +
+      'interacciones con un componente bélico atestiguado en la frontera sur: sitios defensivos en los valles ' +
+      'medios de Santa y Nepeña, cerámica recuay en el bajo Santa y escenas moche de combate contra guerreros ' +
+      'recuay. La misión condensa ese frente lejano en el valle de las huacas, a unos 250 km del Callejón.',
     didYouKnow:
       'No hay una batalla única documentada Moche–Recuay, pero sí evidencia arqueológica de conflicto y contactos de largo alcance.',
     epilogue:
-      'Moche dominó la costa norte durante el Intermedio Temprano y se fragmentó hacia el 800 d.C. La ' +
+      'Los moche del sur, desde el valle de Moche, y los del norte, en Lambayeque y Jequetepeque, fueron ' +
+      'probablemente entidades políticas distintas; el poder del sur se fragmentó hacia 800–850 d.C. La ' +
       'interacción con Recuay combinó conflicto, intercambio de élite y circulación de objetos entre costa y sierra.',
     sources: [
-      { text: 'PUCP: interacciones Moche–Recuay (revistas de arqueología).' },
+      {
+        text: 'Lau, G. F. (2004). Object of Contention: An Examination of Recuay–Moche Combat Imagery. Cambridge Archaeological Journal 14(2).',
+        url: 'https://ueaeprints.uea.ac.uk/id/eprint/9319/',
+      },
+      {
+        text: 'Lau, G. F. (2004). The Recuay Culture of Peru’s North-Central Highlands: A Reappraisal of Chronology. Journal of Field Archaeology 29.',
+      },
+      {
+        text: 'Proulx, D. A. (1982). Territoriality in the Early Intermediate Period: The Case of Moche and Recuay. Ñawpa Pacha 20.',
+      },
+      {
+        text: 'Chapdelaine, C. (2011). Recent Advances in Moche Archaeology. Journal of Archaeological Research 19(2).',
+      },
       { text: 'Wikipedia: Cultura moche', url: 'https://es.wikipedia.org/wiki/Cultura_moche' },
     ],
   },
@@ -102,9 +126,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Tiahuanaco compite por la misma esfera de influencia sin una guerra única documentada. Conecta dos ' +
       'centros provinciales y sostén la esfera wari. Wari alista al Guardián Wari como unidad única.',
     context:
-      'Wari (núcleo en Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
-      'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari extendió ciudades ' +
-      'planificadas y caminos, y aseguró los andenes agrícolas. Ambos colapsan hacia 1000–1100 d.C.',
+      'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
+      'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +
+      'provinciales planificados unidos por caminos —muchos reutilizados después por los incas— y aseguró los ' +
+      'andenes agrícolas; el grado de control territorial sigue en debate. Su único contacto directo bien ' +
+      'documentado fue en Moquegua, donde el enclave wari de Cerro Baúl convivió con colonias tiwanaku; el ' +
+      'mapa acerca esa frontera para jugarla. Ambos colapsan hacia 1000–1100 d.C.',
     didYouKnow:
       'No existe una guerra única documentada Wari–Tiahuanaco: su rivalidad fue de coetaneidad y competencia de influencia.',
     epilogue:
@@ -113,6 +140,13 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     sources: [
       { text: 'Wikipedia: Horizonte Medio', url: 'https://es.wikipedia.org/wiki/Horizonte_Medio' },
       { text: 'Wikipedia: Cultura wari', url: 'https://es.wikipedia.org/wiki/Cultura_wari' },
+      {
+        text: 'Williams, P. R. (2001). Cerro Baúl: A Wari Center on the Tiwanaku Frontier. Latin American Antiquity 12(1).',
+      },
+      { text: 'Schreiber, K. J. (1992). Wari Imperialism in Middle Horizon Peru. Universidad de Michigan.' },
+      {
+        text: 'Jennings, J. (2006). Understanding Middle Horizon Peru: Wari Administrative Centers. Latin American Antiquity 17(3).',
+      },
     ],
   },
   m_tambotoco: {
@@ -121,9 +155,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'En el valle del Cusco ya viven huallas, sauaseray y alcabizas; el agua decide quién se queda.',
     context:
       'La tradición recogida por Sarmiento (1572), Cieza y Betanzos (1551) cuenta la salida de los ocho hermanos ' +
-      'de Tambotoco y su peregrinación hasta el valle del Cusco. Ayar Cachi es sepultado por engaño, Ayar Uchu se ' +
-      'convierte en piedra en Huanacaure y Ayar Auca da nombre al sitio. Los recién llegados toman tierras de los ' +
-      'sauaseray, quitan el agua a los alcabizas y fundan Inticancha. La arqueología sitúa una ocupación Killke en ' +
+      'de Tambotoco y su peregrinación hasta el valle del Cusco. En Haysquisro, sus hermanos envían a Ayar Cachi de ' +
+      'vuelta a Tambotoco, donde queda emparedado en la cueva de Capac Tocco; en Tambo Quiro nace Sinchi Roca. Ayar ' +
+      'Uchu se convierte en piedra en Huanacaure y, desde Matahua, Ayar Auca se vuelve la piedra de posesión que da ' +
+      'nombre al sitio. Los recién llegados expulsan a huallas y sauaseray, fundan Inticancha y, después, por ' +
+      'consejo de Mama Huaco, quitan el agua a los alcabizas; la misión adelanta este último episodio. Cieza cuenta ' +
+      'otra versión: tres hermanos, y es Ayar Cachi quien se vuelve piedra en Huanacaure. La arqueología sitúa una ocupación Killke en ' +
       'el valle c. 1000–1400, anterior al imperio; el relato no tiene fecha histórica. Garcilaso (1609) da otra ' +
       'versión, la de Manco Cápac y Mama Ocllo saliendo del Titicaca.',
     didYouKnow:
@@ -148,14 +185,18 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m5_yahuar_pampa: {
     briefing:
-      'Cusco, 1438. La confederación chanca avanza sobre la ciudad. Cusi Yupanqui organiza la defensa: ' +
+      'Cusco, c. 1438 (cronología tradicional). Los chancas avanzan sobre la ciudad desde el oeste. Cusi Yupanqui organiza la defensa: ' +
       'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca y el Guerrero ' +
       'Chanca son las unidades únicas de cada bando.',
     context:
-      'En 1438 la confederación Chanca, reunida en Andahuaylas y al mando de Anccu Hualloc, marchó sobre el ' +
-      'Cusco. El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui organizó la defensa ' +
-      'y venció en Yahuar Pampa, en las proximidades del Cusco. Asumió el poder como Pachacútec e inició la ' +
-      'expansión del Tahuantinsuyo.',
+      'Según Betanzos, Sarmiento y Cieza, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
+      'Tomay Huaraca y con la imagen de su fundador Uscovilca, acamparon en Ichupampa, al oeste del Cusco, y ' +
+      'entraron por Carmenca. El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
+      'organizó la defensa, rechazó el asalto a la ciudad y venció después en Ichupampa. Asumió el poder como ' +
+      'Pachacútec e inició la expansión del Tahuantinsuyo. Garcilaso cuenta otra versión: el caudillo chanca es ' +
+      'Hancohuallu, el vencedor es el príncipe Viracocha y la batalla, en Yahuarpampa, junto a Sacsahuana; de ' +
+      'él viene el nombre de la misión. La fecha de 1438 es la cronología tradicional de Rowe (1945), calculada ' +
+      'a partir de Cabello Valboa; el radiocarbono sugiere que la expansión inca empezó antes, hacia 1400.',
     didYouKnow:
       'Según las crónicas, los cusqueños resistieron con aliados y la leyenda de los pururaucas, «soldados de piedra».',
     epilogue:
@@ -164,39 +205,65 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     sources: [
       { text: 'Wikipedia: Cultura chanca', url: 'https://es.wikipedia.org/wiki/Cultura_chanca' },
       { text: 'Betanzos, J. (1551). Suma y narración de los incas.' },
+      {
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXVI–XXVIII',
+        url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      {
+        text: 'Cieza de León, P. El señorío de los Incas, caps. XLIV–XLV',
+        url: 'https://www.gutenberg.org/ebooks/48785',
+      },
+      { text: 'Rowe, J. H. (1945). Absolute Chronology in the Andean Area. American Antiquity 10(3).' },
+      {
+        text: 'Ogburn, D. (2012). Reconceiving the Chronology of Inca Imperial Expansion. Radiocarbon 54(2).',
+      },
     ],
   },
   m6_chimu_inca: {
     briefing:
-      'Costa norte, c. 1470. Túpac Yupanqui avanza sobre el Reino Chimú. Llega a Paramonga y corta el ' +
-      'canal que abastece Chan Chan: el agua decide la campaña. El Guerrero Inca y el Fixi Chimú son las ' +
+      'Costa norte, c. 1460–1470 (cronología tradicional). Túpac Yupanqui avanza sobre el Reino Chimú. Toma ' +
+      'Paramonga y corta el canal que riega los campos de Chan Chan. El Guerrero Inca y el Fixi Chimú son las ' +
       'unidades únicas de cada bando.',
     context:
-      'Hacia 1470, al mando del auqui Túpac Yupanqui, los incas avanzaron sobre el Reino Chimú de Minchancaman ' +
-      'por Paramonga, Huarmey y el valle del Santa. Secaron el canal que abastecía de agua a Chan Chan; la ' +
-      'ciudad, en pleno desierto, capituló. Minchancaman fue llevado preso al Cusco y su territorio se repartió ' +
-      'en huamanis. El asalto a Chan Chan es una variante opcional del juego; la ciudad capituló sin ser tomada ' +
-      'por asalto.',
-    didYouKnow: 'El arma decisiva no fue la espada sino el agua: cortar el canal doblegó a Chan Chan.',
+      'Hacia 1460–1470, según la cronología tradicional de Rowe, los incas del auqui Túpac Yupanqui sometieron ' +
+      'el Reino Chimú de Minchancaman. Las crónicas lo cuentan de tres maneras: Garcilaso narra un avance desde ' +
+      'el sur por Paramonga, Huarmey y el Santa, que es el que sigue la misión; Cieza, un descenso por la costa ' +
+      'desde Túmbez, con una batalla muy reñida en el valle de Chimu; y Sarmiento atribuye el primer choque a ' +
+      'Cápac Yupanqui en Cajamarca. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
+      'ni Cieza ni Sarmiento lo mencionan, y Chan Chan bebía sobre todo de pozos que llegaban a la capa ' +
+      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 400 km ' +
+      'al sur de Chan Chan: el mapa comprime esa marcha. Minchancaman fue llevado preso al Cusco junto con ' +
+      'orfebres chimúes. El asalto a Chan Chan es una variante opcional del juego.',
+    didYouKnow:
+      'Chan Chan tenía más de 140 pozos escalonados que alcanzaban la capa freática: sus canales regaban campos, no abastecían de agua potable a la ciudad.',
     epilogue:
-      'Chan Chan capituló; Minchancaman fue llevado preso al Cusco y el territorio chimú se repartió en ' +
-      'huamanis. Querrotumi se sublevó en 1475 y fue vencido. La costa norte quedó integrada al Tahuantinsuyo.',
+      'Chan Chan capituló; Minchancaman fue llevado preso al Cusco y el territorio chimú quedó bajo el ' +
+      'Tahuantinsuyo. Según Calancha, una fuente agustina tardía (1638), un capitán chimú llamado Querrotumi ' +
+      'resistió y luego se sublevó; ese episodio no está confirmado. La costa norte quedó integrada al Tahuantinsuyo.',
     sources: [
       { text: 'Wikipedia: Guerra chimú-inca', url: 'https://es.wikipedia.org/wiki/Guerra_chim%C3%BA-inca' },
-      { text: 'Cieza de León, P. y otros cronistas; «Discurso de la Descendencia» (1542).' },
+      { text: 'Cieza de León, P. El señorío de los Incas, cap. LVIII', url: 'https://www.gutenberg.org/ebooks/48785' },
+      {
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXXVIII y XLIV',
+        url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      { text: 'Rowe, J. H. (1948). The Kingdom of Chimor. Acta Americana 6.' },
+      { text: 'Moseley, M. E. y Day, K. C. (eds.) (1982). Chan Chan: Andean Desert City.' },
     ],
   },
   m6b_guerra_civil: {
     briefing:
-      'Sierra andina, 1529–1532. Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. ' +
-      'Avanza con el ejército de Atahualpa hacia Quipaipan; en el campo manda su general Quizquiz. Derrota a ' +
-      'Huáscar y mantén con vida a Quizquiz. Ambos ejércitos alistan al Guerrero Inca.',
+      'Sierra andina, c. 1529–1532. Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. ' +
+      'Avanza con el ejército de Atahualpa hacia el Cusco; en el campo mandan sus generales Chalcuchímac y ' +
+      'Quizquiz. Derrota a Huáscar y mantén con vida a Quizquiz. Ambos ejércitos alistan al Guerrero Inca.',
     context:
       'La guerra civil inca enfrentó a los partidarios de Huáscar, en el Cusco, con los de Atahualpa, en Quito. ' +
-      'Las campañas de Chillopampa, Mullihambato y Chimborazo precedieron a Quipaipan (1532), donde el ejército ' +
-      'de Atahualpa, mandado por sus generales Quizquiz y Chalcuchimac, venció y capturó a Huáscar. Atahualpa ' +
-      'dirigía la campaña desde la retaguardia. La división facilitó la conquista española, que comenzó con la ' +
-      'captura de Atahualpa en Cajamarca ese mismo año.',
+      'Las campañas de Chillopampa, Mullihambato y Chimborazo precedieron a la batalla final de 1532. Según ' +
+      'Sarmiento, Chalcuchímac y Quizquiz vencieron a Huáscar en Cotabambas: tras una primera jornada favorable ' +
+      'a Huáscar, Chalcuchímac le tendió una emboscada en la quebrada y lo sacó en persona de su litera. Los ' +
+      'vencedores acamparon en Quiuipay (Quipaipan), a media legua del Cusco, nombre con que la historiografía ' +
+      'conoce la batalla. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
+      'conquista española, que comenzó con la captura de Atahualpa en Cajamarca ese mismo año.',
     didYouKnow:
       'La guerra civil terminó con la captura de Huáscar, pero Atahualpa fue capturado por los españoles en Cajamarca en 1532.',
     epilogue:
@@ -207,6 +274,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Wikipedia: Guerra civil incaica', url: 'https://es.wikipedia.org/wiki/Guerra_civil_incaica' },
       { text: 'Betanzos, J. (1551). Suma y narración de los incas.' },
       { text: 'Cieza de León, P. Crónica del Perú.' },
+      {
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. LXIV–LXV',
+        url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      { text: 'Hemming, J. (1970). The Conquest of the Incas, cap. 1.' },
     ],
   },
   m_lima: {
@@ -216,7 +288,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'Pizarro fundó Lima el 18 de enero de 1535, con aliados andinos y sobre un valle ya habitado. En agosto de ' +
       '1536, Manco Inca envió a Quizu Yupanqui contra la ciudad; sus columnas destruyeron los socorros que Pizarro ' +
-      'mandaba al Cusco. El asalto fracasó en el llano, terreno favorable a la caballería, y Quizu murió. La ' +
+      'mandaba al Cusco. Contarhuacho, curaca de Huaylas y madre de Inés Huaylas, envió a Pizarro una fuerza de ' +
+      'socorro que varios historiadores consideran decisiva. El asalto fracasó en el llano, terreno favorable a ' +
+      'la caballería, y Quizu murió. La ' +
       'victoria no terminó la guerra: el Cusco seguía cercado. Las cifras del ejército inca son discutidas. ' +
       'El asalto al campamento de Quizu es una variante de juego; las fuentes sitúan su muerte en el llano.',
     didYouKnow:
@@ -237,23 +311,32 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Micaela Bastidas sostiene el avituallamiento. La campaña se juega como la rebelión la vivió: Sangarará ' +
       'se gana, pero el cerco del Cusco fracasa y hay que retirarse. El epílogo cuenta la captura y la ejecución.',
     context:
-      'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, se alzó contra las reformas borbónicas: ' +
-      'el reparto de mercancías, la mita minera y los obrajes. Capturó y ejecutó al corregidor Arriaga, decretó ' +
-      'la abolición de la esclavitud y venció en Sangarará (18 de noviembre de 1780). El cerco del Cusco, en ' +
-      'enero de 1781, no tomó la ciudad; el socorro realista y la derrota de Checacupe/Combapata llevaron a la ' +
-      'captura en Langui. Túpac Amaru y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; ' +
-      'Diego Cristóbal Túpac Amaru mantuvo la rebelión hasta 1783. Se abolieron el reparto y los corregimientos.',
+      'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra las ' +
+      'reformas borbónicas: el reparto de mercancías, la mita minera y los obrajes. Capturó al corregidor ' +
+      'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780), decretó la libertad de los esclavos ' +
+      '(16 de noviembre) y destruyó en Sangarará la expedición de milicias salida del Cusco (18 de noviembre). ' +
+      'Luego marchó al Collao y no volvió sobre el Cusco hasta fines de diciembre: el socorro de Lima de Gabriel ' +
+      'de Avilés ya había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +
+      'las deserciones y por las milicias de curacas leales como Mateo Pumacahua, y el ejército volvió a ' +
+      'Tungasuca. El ejército de José del Valle, con el visitador Areche, llegó en febrero; tras las derrotas ' +
+      'de Checacupe y Combapata (abril), Túpac Amaru fue entregado en Langui. Areche dictó la sentencia, y ' +
+      'Túpac Amaru y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; Diego Cristóbal ' +
+      'Túpac Amaru mantuvo la rebelión hasta 1783. Se abolieron el reparto y los corregimientos.',
     didYouKnow:
-      'Túpac Amaru II decretó la abolición de la esclavitud el 16 de noviembre de 1780. Mateo Pumacahua, que ' +
+      'Túpac Amaru II decretó la libertad de los esclavos el 16 de noviembre de 1780. Mateo Pumacahua, que ' +
       'combatió contra él en 1780, encabezaría la rebelión del Cusco en 1814.',
     epilogue:
       'Sangarará fue una victoria sangrienta: la columna se refugió en la iglesia y la violencia alcanzó a ' +
-      'civiles. El cerco del Cusco, en cambio, fracasó. Túpac Amaru II y Micaela Bastidas fueron capturados y ' +
-      'ejecutados en el Cusco el 18 de mayo de 1781; la rebelión continuó hasta 1783. El Virreinato abolió el ' +
+      'civiles. El cerco del Cusco, en cambio, fracasó. El ejército de José del Valle derrotó a la rebelión en ' +
+      'Checacupe y Combapata (abril de 1781) y Túpac Amaru fue entregado en Langui. El visitador Areche dictó ' +
+      'la sentencia: Túpac Amaru II y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; la ' +
+      'rebelión continuó hasta 1783. El Virreinato abolió el ' +
       'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia.',
     sources: [
       { text: "O'Phelan Godoy, S. (2021). La gran rebelión de Túpac Amaru II y la temprana independencia del Perú." },
       { text: 'Serulnikov, S. (2010). Revolution in the Andes: The Age of Túpac Amaru.' },
+      { text: 'Walker, C. F. (2014). The Tupac Amaru Rebellion. Harvard University Press.' },
+      { text: 'Stavig, W. (1999). The World of Túpac Amaru. University of Nebraska Press.' },
       {
         text: 'Wikipedia: Rebelión de Túpac Amaru II',
         url: 'https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_T%C3%BApac_Amaru_II',
@@ -267,9 +350,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'La revolución del Cusco de 1814 nació del conflicto entre el cabildo constitucional de Cádiz y la Real ' +
       'Audiencia. La Junta, presidida por José Angulo y con Mateo García Pumacahua como jefe militar, envió ' +
-      'expediciones a Puno, La Paz, Huamanga y Arequipa. Pumacahua venció en La Apacheta (9–10 de noviembre de 1814; las fuentes discrepan) ' +
-      'y ocupó Arequipa, pero la división de Juan Ramírez Orozco, veterana del Alto Perú, derrotó a los rebeldes ' +
-      'en Umachiri (11 de marzo de 1815). La historiografía debate si el movimiento fue separatista o autonomista ' +
+      'tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Pumacahua venció en La Apacheta (9–10 de ' +
+      'noviembre de 1814; las fuentes discrepan), donde cayeron prisioneros Picoaga y el intendente Moscoso, y ' +
+      'ocupó Arequipa. La división de Juan Ramírez Orozco, veterana del Alto Perú, alcanzó a los rebeldes en ' +
+      'Umachiri (11 de marzo de 1815): su infantería cruzó el río Llalli bajo el fuego de la artillería rebelde y ' +
+      'rompió la línea con una carga. La historiografía debate si el movimiento fue separatista o autonomista ' +
       'dentro de la monarquía; sus líderes fueron ejecutados y Mariano Melgar, fusilado.',
     didYouKnow:
       'Pumacahua había combatido contra Túpac Amaru II en 1780–1781; en 1814 encabezó la mayor rebelión del sur andino desde entonces.',
@@ -315,17 +400,30 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m8_independencia: {
     briefing:
       'Sierra del Perú, 1824. Tras la proclamación de Lima, la campaña final se decide en dos encuentros: ' +
-      'Junín (6 de agosto) y Ayacucho (9 de diciembre), donde el ejército de Sucre sella la independencia.',
+      'Junín (6 de agosto), donde manda Bolívar, y Ayacucho (9 de diciembre), donde el ejército de Sucre sella ' +
+      'la independencia.',
     context:
-      'San Martín proclamó la independencia en Lima el 28 de julio de 1821. La campaña continuó en la sierra ' +
-      'con Bolívar y Sucre: la batalla de Junín (6 de agosto de 1824) y la de Ayacucho (9 de diciembre de 1824) ' +
-      'sellaron la independencia del Perú; el último bastión realista, el Callao, resistió hasta 1826.',
+      'San Martín proclamó la independencia en Lima el 28 de julio de 1821. La campaña continuó en la sierra. ' +
+      'En Junín (6 de agosto de 1824), con Bolívar al mando, solo combatió la caballería, a lanza y sable: la ' +
+      'dirigió Necochea y, cuando cayó herido, Miller; la carga por el flanco de los Húsares del Perú de Isidoro ' +
+      'Suárez decidió la acción frente a Canterac. Sucre mandaba la infantería, que no llegó a combatir. En ' +
+      'Ayacucho (9 de diciembre de 1824), sin Bolívar, Sucre esperó en la pampa de la Quinua; los realistas de La ' +
+      'Serna y Canterac bajaron del cerro Condorcunca a atacar y fueron derrotados. La Serna cayó herido y ' +
+      'prisionero, y Canterac firmó la capitulación ese mismo día. El Callao resistió hasta 1826.',
     didYouKnow:
-      'San Martín desembarcó en Paracas en 1820; la victoria militar la completaron Bolívar y Sucre en la sierra.',
+      'La ciudad de Ayacucho se llamaba Huamanga en 1824: Bolívar le dio el nombre de la batalla por decreto ' +
+      'del 15 de febrero de 1825. La batalla se libró a unos 37 km, en la pampa de la Quinua.',
     epilogue:
       'La victoria de Ayacucho selló la independencia; el Callao resistió hasta 1826. La campaña del juego ' +
       'representa sus dos encuentros como posiciones que deben sostenerse, no como una batalla única.',
     sources: [
+      { text: 'Wikipedia: Batalla de Junín', url: 'https://es.wikipedia.org/wiki/Batalla_de_Jun%C3%ADn' },
+      { text: 'Wikipedia: Batalla de Ayacucho', url: 'https://es.wikipedia.org/wiki/Batalla_de_Ayacucho' },
+      {
+        text: 'Wikipedia: Capitulación de Ayacucho',
+        url: 'https://es.wikipedia.org/wiki/Capitulaci%C3%B3n_de_Ayacucho',
+      },
+      { text: 'Sherwell, G. A. Antonio José de Sucre (1924), cap. VII.' },
       { text: 'Wikipedia: Independencia del Perú', url: 'https://es.wikipedia.org/wiki/Independencia_del_Per%C3%BA' },
       { text: 'Basadre, J. Historia de la República del Perú.' },
     ],
@@ -334,7 +432,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     briefing:
       'Callao, 1824–1826. La guarnición del Callao se sublevó en febrero de 1824 y entregó la plaza a los ' +
       'realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a capitular. El ' +
-      'general Salom lo sitió por tierra y la escuadra patriota bloqueó el puerto. La fortaleza capituló en enero de 1826.',
+      'general Salom lo sitió por tierra desde Bellavista y la escuadra de Martin Guise, con buques chilenos y ' +
+      'grancolombianos, bloqueó el puerto. La fortaleza capituló en enero de 1826.',
     context:
       'El segundo sitio del Callao fue el último episodio de la guerra de independencia en el Perú. Rodil resistió ' +
       'con una guarnición de entre dos mil y cuatro mil hombres y miles de civiles refugiados. El hambre y el ' +
@@ -354,14 +453,19 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_tarapaca: {
     briefing:
-      'Tarapacá, 27 de noviembre de 1879. El general Juan Buendía manda el ejército peruano; Cáceres dirige un ' +
-      'sector de la quebrada de Tarapacá. Sin caballería ni artillería al inicio, la defensa depende de la ' +
-      'infantería y de los refuerzos de Pachica.',
+      'Tarapacá, 27 de noviembre de 1879. Tras la derrota de San Francisco, el general Juan Buendía repliega el ' +
+      'ejército peruano al oasis de Tarapacá; Cáceres manda la 2.ª División. Sin caballería ni artillería, la ' +
+      'defensa depende de la infantería y de los refuerzos de Pachica.',
     context:
-      'La batalla de Tarapacá fue una victoria táctica peruana en la Guerra del Pacífico. El general Juan Buendía ' +
-      'mandaba unas fuerzas sin caballería ni artillería; las columnas chilenas atacaron de forma escalonada. ' +
-      'La resistencia recibió refuerzos desde Pachica y capturó piezas chilenas, pero la provincia se perdió y ' +
-      'el ejército se retiró a Arica. En el Perú se conmemora como Día de la Infantería.',
+      'La batalla de Tarapacá fue una victoria táctica peruana en la Guerra del Pacífico. Tras el desembarco ' +
+      'chileno en Pisagua (2 de noviembre) y la derrota aliada en San Francisco o Dolores (19 de noviembre), el ' +
+      'ejército de Juan Buendía se replegó a Tarapacá, donde se le unió la división de Ríos desde Iquique; ' +
+      'Belisario Suárez era su jefe de Estado Mayor. Por Chile, Luis Arteaga dividió sus fuerzas en tres ' +
+      'columnas: la de Santa Cruz, extraviada en la niebla, fue atacada en las alturas por la división de ' +
+      'Cáceres, que le tomó sus cañones Krupp; la de Eleuterio Ramírez avanzó por el fondo de la quebrada sobre ' +
+      'el pueblo, donde Ramírez murió en el combate de la tarde. Sin caballería ni artillería, la resistencia ' +
+      'recibió refuerzos desde Pachica, pero la provincia se perdió y el ejército se retiró a Arica por la ' +
+      'sierra. En el Perú se conmemora como Día de la Infantería.',
     didYouKnow:
       'Tarapacá se recuerda como una victoria táctica: se capturaron cañones, pero la campaña terrestre siguió ' +
       'su curso hacia Arica.',
@@ -376,20 +480,25 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_miraflores: {
     briefing:
-      'Lima, enero de 1881. Tras San Juan y Chorrillos, la defensa se organiza en una línea de reductos en ' +
-      'Miraflores. Muchos defensores son reservistas limeños; Cáceres manda el sector derecho.',
+      'Lima, enero de 1881. Tras San Juan y Chorrillos, Nicolás de Piérola reúne la defensa en la línea de ' +
+      'reductos de Miraflores, levantada antes de la batalla. Muchos defensores son reservistas limeños; ' +
+      'Cáceres manda el sector derecho, junto al mar.',
     context:
       'La defensa de Lima se libró en dos jornadas: San Juan y Chorrillos el 13 de enero de 1881, y Miraflores ' +
-      'el 15 de enero. La línea de Miraflores tenía unos diez reductos a lo largo de varios kilómetros. La ' +
-      'resistencia no evitó la ocupación de Lima, pero permitió retirar a parte de la fuerza y continuar la ' +
-      'guerra en la sierra. El saqueo de Chorrillos y la ocupación de la capital son episodios que se narran ' +
-      'con sobriedad, sin escenificarlos.',
+      'el 15 de enero. La línea de Miraflores, preparada antes del 13, tenía unos diez reductos a lo largo de ' +
+      'unos 12 km, de la costa al río Surco. El 15, durante una tregua mediada por el cuerpo diplomático, se ' +
+      'rompió el fuego hacia las 14:30 (cada bando culpa al otro); la división de Pedro Lagos atacó desde ' +
+      'Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió y hacia las 17:15 Piérola ' +
+      'disolvió el ejército y marchó al interior. Cáceres, herido, se ocultó en Lima y salió en secreto a la ' +
+      'sierra semanas después. Lima fue ocupada el 17 de enero. El saqueo de Chorrillos y la ocupación de la ' +
+      'capital se narran con sobriedad, sin escenificarlos.',
     didYouKnow:
-      'La resistencia de Miraflores no salvó Lima: su valor fue ganar tiempo para retirar a Cáceres y sostener ' +
-      'la campaña de la Breña.',
+      'Cáceres no salió de Miraflores hacia la sierra: herido, se escondió en Lima y escapó semanas después; ' +
+      'en abril de 1881 ya era jefe político y militar del centro, donde organizó la campaña de la Breña.',
     epilogue:
-      'Los reductos resisten lo suficiente para retirar a Cáceres y parte de la fuerza. Lima cae y la guerra ' +
-      'continúa en la sierra. La resistencia de la Breña empieza en esta retirada.',
+      'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; ' +
+      'semanas después escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 ' +
+      'de enero.',
     sources: [
       { text: 'Batalla de Miraflores (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Miraflores' },
       {
@@ -401,21 +510,28 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_brena: {
     briefing:
-      'Sierra central, 1882–1883. Tras la caída de Lima, Andrés A. Cáceres organiza la resistencia en el valle ' +
-      'del Mantaro con comunidades campesinas, emboscadas y galgas. La campaña termina en Huamachuco.',
+      'Valle del Mantaro, 1882. Tras la caída de Lima, Andrés A. Cáceres organiza la resistencia en la sierra ' +
+      'central con comunidades campesinas, emboscadas y galgas, y en julio lanza su ofensiva contra las ' +
+      'guarniciones chilenas del valle: Marcavalle, Pucará y Concepción.',
     context:
-      'La Campaña de la Breña fue una guerra de guerrillas en la sierra central y el norte del Perú. Cáceres ' +
-      'combinó columnas móviles, apoyo campesino e indígena y emboscadas con galgas. La resistencia desgastó a ' +
-      'las fuerzas chilenas, pero no pudo evitar la ocupación. En Huamachuco (10 de julio de 1883) la munición ' +
-      'se agotó y la batalla se perdió; Cáceres escapó a Ayacucho. El Tratado de Ancón (20 de octubre de 1883) ' +
-      'cerró la guerra. La violencia contra combatientes y civiles se narra sin convertirla en espectáculo.',
+      'La Campaña de la Breña (1881–1883) fue una guerra de guerrillas en la sierra central y el norte del Perú. ' +
+      'Cáceres combinó columnas móviles, apoyo campesino e indígena y emboscadas con galgas. En la ofensiva de ' +
+      'julio de 1882 atacó Marcavalle y Pucará (9 de julio) y Concepción (9–10 de julio), y los chilenos ' +
+      'evacuaron el valle del Mantaro. Cuando Miguel Iglesias, desde Montán (agosto de 1882), pidió la paz con ' +
+      'cesión territorial, Cáceres marchó al norte para impedirlo: en Huamachuco (La Libertad, 10 de julio de ' +
+      '1883) atacó el cerro Sazón, la munición se agotó y la caballería chilena rompió su línea; Cáceres escapó ' +
+      'a Ayacucho. El Tratado de Ancón (20 de octubre de 1883) cerró la guerra. La violencia contra combatientes ' +
+      'y civiles se narra sin convertirla en espectáculo.',
     didYouKnow:
       'La Breña no fue una campaña de grandes batallas: fue una red de comunidades, pasos y emboscadas que ' +
       'mantuvo viva la resistencia después de la caída de Lima.',
     epilogue:
-      'Cáceres y parte de la fuerza escapan de Huamachuco. La campaña no gana la guerra, pero sostiene la ' +
-      'resistencia hasta el Tratado de Ancón y deja una memoria de guerrilla campesina. La posguerra traerá ' +
-      'nuevas tensiones entre el Estado y las comunidades que habían luchado.',
+      'Los chilenos evacúan el valle del Mantaro tras la ofensiva de julio de 1882. Un año después, en ' +
+      'Huamachuco, los batallones de Cáceres suben el cerro Sazón, pero la munición se agota y la caballería ' +
+      'chilena rompe la línea; Cáceres escapa a Ayacucho. La campaña no gana la guerra, pero sostiene la ' +
+      'resistencia hasta el Tratado de Ancón, que Cáceres tardará meses en aceptar, y deja una memoria de ' +
+      'guerrilla campesina. La posguerra traerá nuevas tensiones entre el Estado y las comunidades que habían ' +
+      'luchado.',
     sources: [
       { text: 'Campaña de la Breña (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Campa%C3%B1a_de_la_Bre%C3%B1a' },
       { text: 'Batalla de Huamachuco (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Huamachuco' },
@@ -425,12 +541,15 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m_cusco_1536: {
     briefing:
       'Cusco, 1536. Manco Inca se alza contra los Pizarro y cerca la ciudad. Los combates se extienden a ' +
-      'Sacsayhuamán; cuando el ejército debe volver a sembrar, el cerco se debilita y Manco se retira.',
+      'Sacsayhuamán; cuando el ejército debe volver a sembrar, el cerco se afloja, y a comienzos de 1537 termina.',
     context:
-      'La rebelión de Manco Inca estalló en 1536. El ejército inca cercó el Cusco y los españoles quedaron ' +
-      'encerrados en dos edificios de la plaza; la lucha por Sacsayhuamán fue decisiva y Juan Pizarro fue herido ' +
-      'de muerte en el asalto, aunque murió días después. Manco no logró tomar la ciudad: la logística agrícola y los contraataques lo obligaron a ' +
-      'retirarse a Ollantaytambo. La resistencia continuó en Vilcabamba. La «aparición» de Santiago es ' +
+      'La rebelión de Manco Inca estalló en 1536. El ejército inca cercó el Cusco el 6 de mayo y los españoles ' +
+      'quedaron encerrados en dos edificios de la plaza, con miles de auxiliares cañaris, chachapoyas y de otros ' +
+      'pueblos. La lucha por Sacsayhuamán fue decisiva: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
+      'de muerte por una pedrada, recuperó la fortaleza, y el orejón Titu Cusi Gualpa resistió en las torres ' +
+      'hasta el final. El cerco siguió desde las alturas; en agosto buena parte del ejército volvió a sus ' +
+      'tierras para la siembra y el asedio se aflojó. Manco, con su cuartel en Ollantaytambo, sostuvo la ' +
+      'presión hasta comienzos de 1537. La resistencia continuó en Vilcabamba. La «aparición» de Santiago es ' +
       'hagiografía colonial, no un hecho militar.',
     didYouKnow:
       'El cerco del Cusco no se rompió solo por las armas: el ejército inca necesitaba volver a sembrar para ' +
@@ -453,34 +572,42 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'en la selva; Huayna Pucará resiste mientras la corte busca salir hacia el bajo Urubamba.',
     context:
       'La campaña de 1572 fue el último capítulo militar del Estado neoinca. Toledo envió a Martín Hurtado de ' +
-      'Arbieto contra Vilcabamba; la ciudad fue ocupada e incendiada el 24 de junio. Túpac Amaru I huyó hacia ' +
-      'el bajo Urubamba y fue capturado; se le ejecutó en el Cusco el 24 de septiembre de 1572. La ' +
+      'Arbieto contra Vilcabamba, con aliados cañaris y nobles del Cusco. El 24 de junio la expedición entró en ' +
+      'la ciudad y la encontró desierta y humeante: la corte y sus habitantes la habían incendiado antes de huir. ' +
+      'En las semanas siguientes los españoles capturaron a la mayoría de la corte, y Martín García Óñez de ' +
+      'Loyola alcanzó a Túpac Amaru I río abajo, más allá de Momorí; se le ejecutó en el Cusco el 24 de ' +
+      'septiembre de 1572. La ' +
       'resistencia armada terminó, pero la memoria del Estado neoinca permaneció.',
     didYouKnow:
-      'Vilcabamba no cayó en una gran batalla: la corte se replegó, la ciudad fue incendiada y el Inca fue ' +
-      'capturado en la huida.',
+      'Vilcabamba no cayó en una gran batalla: la corte la incendió al abandonarla y el Inca fue capturado en ' +
+      'la huida.',
     epilogue:
-      'La corte y parte de los nobles escapan hacia el bajo Urubamba. Vilcabamba queda en ruinas y Túpac ' +
-      'Amaru I es capturado y ejecutado en el Cusco. La resistencia armada termina; el recuerdo de Vilcabamba ' +
-      'permanece en la memoria andina.',
+      'La corte sale de Vilcabamba antes de que llegue la expedición, pero sus miembros son capturados uno a ' +
+      'uno en la selva. Vilcabamba queda en ruinas y Túpac Amaru I es capturado y ejecutado en el Cusco. La ' +
+      'resistencia armada termina; el recuerdo de Vilcabamba permanece en la memoria andina.',
     sources: [
       { text: 'Túpac Amaru I (Wikipedia)', url: 'https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I' },
       { text: 'Incas de Vilcabamba (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Incas_de_Vilcabamba' },
+      {
+        text: 'Bauer, B. S., Halac-Higashimori, M. y Cantarutti, G. E. (2016). Voices from Vilcabamba. University Press of Colorado.',
+      },
       { text: 'Hemming, La conquista de los incas' },
     ],
   },
   m9_guerra_pacifico: {
     briefing:
       'Arica, 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
-      'peruana, al mando de Francisco Bolognesi, defiende el puerto del asalto chileno; la plaza cae ese día.',
+      'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae ese día.',
     context:
       'En la Guerra del Pacífico (1879–1883), por el salitre, el Perú y Bolivia se enfrentaron a ' +
       'Chile. Al mando del monitor Huáscar, el almirante Miguel Grau contuvo con audaces correrías a una escuadra ' +
       'superior hasta caer en Angamos (8 de octubre de 1879). La derrota aliada en Tacna (26 de mayo de 1880) dejó ' +
       'Arica aislada. En Arica, el parlamento de Juan de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
-      'Bolognesi y sus jefes la rechazaron. El ingeniero Teodoro Elmore minó los accesos y la guarnición defendió ' +
-      'la batería y el cuartel. El asalto chileno del 7 de junio tomó la plaza: Bolognesi murió en la defensa y el ' +
-      'monitor Manco Cápac fue inutilizado.',
+      'Bolognesi y sus jefes la rechazaron. El ingeniero Teodoro Elmore había minado los accesos antes de caer ' +
+      'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —planeado ' +
+      'por Baquedano y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +
+      'terminó en la cumbre del Morro, al sur de la ciudad. Bolognesi murió en la defensa y el monitor Manco ' +
+      'Cápac fue inutilizado.',
     didYouKnow:
       'La frase «hasta quemar el último cartucho» la recoge Vicuña Mackenna (1881); el ingeniero Teodoro Elmore ' +
       'minó los accesos a la plaza antes del asalto.',

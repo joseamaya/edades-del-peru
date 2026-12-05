@@ -82,7 +82,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'site',
-        text: 'Chavín se levanta con ofrendas, no con tropas: tus obreros cargan la plata y la piedra del templo. Lleva uno al centro ceremonial; el círculo dorado marca el sitio.',
+        text: 'Chavín se levanta con ofrendas, no con tropas: tus obreros cargan las ofrendas (la plata del juego) y la piedra del templo. Lleva uno al centro ceremonial; el círculo dorado marca el sitio.',
         check: { type: 'approachSite', radius: 14, unitKind: UnitKind.WORKER },
       },
       {
@@ -118,18 +118,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'canal',
-        text: 'En la costa el agua manda: haz clic en la compuerta del canal y ábrela desde su ficha. Sin agua, los andenes y las huacas no producen.',
+        text: 'En la costa el agua manda: haz clic en la compuerta del canal y ábrela desde su ficha. Sin agua, las chacras del valle no producen.',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
       {
         id: 'plaza',
-        text: 'Las incursiones recuay bajan por los cerros. Pulsa {key:selectArmy} para seleccionar a todo tu ejército y haz clic derecho dentro del círculo de la plaza: quien está dentro cuenta para sostenerla.',
+        text: 'Las incursiones recuay llegan por la quebrada del sureste. Pulsa {key:selectArmy} para seleccionar a todo tu ejército y haz clic derecho dentro del círculo de la plaza: quien está dentro cuenta para sostenerla.',
         gateObjective: 'obj_huacas',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_huacas' },
       },
       {
         id: 'trade',
-        text: 'El intercambio es una entrega: con un obrero junto a la Huaca de la Luna, abre su ficha y pulsa «Entregar materiales» para cambiar plata con la sierra. El intercambio de élite es un objetivo secundario.',
+        text: 'El intercambio es una entrega: con un obrero junto a la Huaca de la Luna, abre su ficha y pulsa «Entregar materiales» para ofrendar plata y sellar la alianza con la sierra. La ofrenda mayor es un objetivo secundario.',
         gateObjective: 'obj_intercambio',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
       },
@@ -153,7 +153,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'frontier',
-        text: 'Un centro se sostiene con presencia: deja una unidad en el círculo del centro fronterizo. Usa {key:centerBase} para volver a tu ciudad y la barra espaciadora para saltar a la última batalla.',
+        text: 'Un centro se sostiene con presencia: deja una unidad en el círculo del enclave del sur. Usa {key:centerBase} para volver a tu ciudad y la barra espaciadora para saltar a la última batalla.',
         gateObjective: 'obj_frontera',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_frontera' },
       },
@@ -212,7 +212,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'groups',
-        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres el norte y el oeste a la vez.',
+        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres el noroeste y el oeste a la vez.',
         check: { type: 'elapsed', seconds: 14 },
       },
       {
@@ -234,7 +234,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'canal',
-        text: 'Chan Chan vive del agua: lleva a Túpac Yupanqui junto a la compuerta del canal, abre su ficha y ciérrala. Un asedio puede ganarse sin asaltar los muros.',
+        text: 'Los campos de Chan Chan viven del riego: lleva a Túpac Yupanqui junto a la compuerta del canal, abre su ficha y ciérrala. Un asedio puede ganarse sin asaltar los muros.',
         gateObjective: 'obj_canal',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
@@ -390,13 +390,14 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // A cavalry-only hold, and following a unit with the camera on a long march.
+  // A cavalry-only hold, and following a unit with the camera on a long march. Bolívar commanded at Junín
+  // and led the march south; Sucre's infantry did not fight in the charge.
   m8_independencia: {
-    advisor: { name: 'Antonio José de Sucre', portrait: 'sucre' },
+    advisor: { name: 'Simón Bolívar', portrait: 'bolivar' },
     steps: [
       {
         id: 'charge',
-        text: 'Junín es solo de caballería y sin disparos: la carga se gana sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
+        text: 'Junín es solo de caballería y sin disparos: la carga realista se resiste sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_junin' },
       },
       {
@@ -459,12 +460,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'parlamento',
-        text: 'Los zapadores son obreros: no los mandes al combate. Su trabajo es minar los accesos antes del asalto.',
+        text: 'Los zapadores son obreros: no los mandes al combate. Su trabajo es revisar y cebar las minas que sembró Elmore antes del asalto.',
         check: { type: 'elapsed', seconds: 12 },
       },
       {
         id: 'minas',
-        text: 'Lleva dos obreros a la marca de las minas y sostén el trabajo hasta que esté listo.',
+        text: 'Lleva dos obreros a la marca de las minas, en el acceso del este, y sostén el trabajo hasta que esté listo.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_minas' },
       },
     ],

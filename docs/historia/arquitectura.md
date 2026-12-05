@@ -16,14 +16,14 @@ atestiguado se indica **«no documentado»**; no se inventa (ver `AGENTS.md`).
 Cada civilización prehispánica usa uno de cuatro estilos andinos; las civilizaciones posteriores a 1532
 usan el colonial o el republicano.
 
-| Estilo              | Rasgos modelados                                                                     | Civilizaciones                                           |
-| ------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| `coastal-adobe`     | Adobe/molde, **plataformas escalonadas** (huacas), frisos pintados, techos de paja   | Caral, Cupisnique, Moche, Nazca, Paracas, Chimú, Chincha |
-| `andean-masonry`    | **Mampostería de piedra pulida**, nichos trapezoidales, vanos trapezoidales, andenes | Chavín, Wari, Inca                                       |
-| `altiplano-stone`   | Arquitectura **megalítica**, patio hundido, bloques ciclópeos                        | Tiahuanaco, Collas y Lupaca                              |
-| `highland-terraced` | **Andenes** con muros de contención de piedra, fortalezas en cerros                  | Recuay, Chanca, Huanca                                   |
-| `colonial`          | Adobe/quincha con cubierta de teja, vanos en arco, campanario                        | Realistas                                                |
-| `republican`        | Neoclásico y arquitectura portuaria/moderna                                          | Patriotas, República, Chile                              |
+| Estilo              | Rasgos modelados                                                                                                                                                                                                                                    | Civilizaciones                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `coastal-adobe`     | Adobe/molde, **plataformas escalonadas** (huacas), frisos pintados, techos de paja                                                                                                                                                                  | Caral, Cupisnique, Moche, Nazca, Paracas, Chimú, Chincha |
+| `andean-masonry`    | **Mampostería de piedra** y andenes. Chavín: hiladas alternas anchas y estrechas de piedra labrada. Wari: piedra de campo con mortero de barro y enlucido, nichos rectangulares en recintos en D. Inca: piedra pulida, nichos y vanos trapezoidales | Chavín, Wari, Inca                                       |
+| `altiplano-stone`   | Arquitectura **megalítica**, patio hundido, bloques ciclópeos                                                                                                                                                                                       | Tiahuanaco, Collas y Lupaca                              |
+| `highland-terraced` | **Andenes** con muros de contención de piedra, fortalezas en cerros                                                                                                                                                                                 | Recuay, Chanca, Huanca                                   |
+| `colonial`          | Adobe/quincha con cubierta de teja, vanos en arco, campanario                                                                                                                                                                                       | Realistas                                                |
+| `republican`        | Neoclásico y arquitectura portuaria/moderna                                                                                                                                                                                                         | Patriotas, República, Chile                              |
 
 ### Fuentes por estilo
 

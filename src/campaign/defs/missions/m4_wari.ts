@@ -1,15 +1,19 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import { highValleyVegetation } from '../../../model/defs/profiles';
 import type { MissionDef } from '../../types';
 import { WARI_MAP_SIZE, wariLength } from '../../../model/defs/wariSite';
 
-// The Ayacucho base, the Wari complex and the high frontier (map fractions): shared by the layout and the cinema map.
+// The Conchopata base, the Wari complex and the provincial terraces (map fractions): shared by the layout and
+// the cinema map. Conchopata lies south-west of the Wari capital, in the Ayacucho valley.
 const WARI_BASE = { x: 0.3, z: 0.66 } as const;
 const WARI_SITE_FOCUS = { x: 0.56, z: 0.45 } as const;
-const WARI_FRONTIER = { x: 0.72, z: 0.35 } as const;
-// The provincial nodes of the network, relative to the complex, and the road junction south of it.
-const WARI_NODE_A = { ref: 'site' as const, dx: wariLength(40), dz: -wariLength(32) };
-const WARI_NODE_B = { ref: 'site' as const, dx: wariLength(38), dz: wariLength(34) };
+const WARI_NORTH_TERRACE = { x: 0.72, z: 0.35 } as const;
+// The southern route toward Moquegua, where the one well-documented Wari–Tiwanaku frontier lay: the enclave
+// of Cerro Baúl beside Tiwanaku colonies (Williams 2001), ~500 km south-east, brought close to play it.
+const WARI_SOUTH_ROUTE = { x: 0.74, z: 0.62 } as const;
+// The provincial nodes of the network, relative to the complex, and the road junction south of it. Node A
+// is the southern enclave (south-east, toward Moquegua); node B is the northern provincial centre.
+const WARI_NODE_A = { ref: 'site' as const, dx: wariLength(38), dz: wariLength(34) };
+const WARI_NODE_B = { ref: 'site' as const, dx: wariLength(40), dz: -wariLength(32) };
 const WARI_BONUS_NODE = { ref: 'site' as const, dx: -wariLength(40), dz: 0 };
 const WARI_JUNCTION = { ref: 'site' as const, dx: 0, dz: wariLength(14) };
 
@@ -18,7 +22,7 @@ const world = (p: { x: number; z: number }) => ({ x: p.x * WARI_MAP_SIZE, z: p.z
 const WARI_SITE_AT = world(WARI_SITE_FOCUS);
 const atSite = (p: { dx: number; dz: number }) => ({ x: WARI_SITE_AT.x + p.dx, z: WARI_SITE_AT.z + p.dz });
 const WARI_BASE_AT = world(WARI_BASE);
-const WARI_FRONTIER_AT = world(WARI_FRONTIER);
+const WARI_SOUTH_ROUTE_AT = world(WARI_SOUTH_ROUTE);
 const WARI_NODE_A_AT = atSite(WARI_NODE_A);
 const WARI_NODE_B_AT = atSite(WARI_NODE_B);
 const WARI_BONUS_AT = atSite(WARI_BONUS_NODE);
@@ -29,7 +33,7 @@ export const m4Wari: MissionDef = {
   title: 'El Horizonte Medio',
   subtitle: 'Horizonte Medio · c. 600–1000 d.C.',
   history:
-    'Wari, desde Ayacucho, construye el primer estado expansivo de los Andes: ciudades planificadas, caminos y una religión estatal. Al sur, Tiahuanaco domina el altiplano.\n' +
+    'Wari, desde el valle de Ayacucho, levanta lo que muchos arqueólogos consideran el primer estado expansivo de los Andes: centros provinciales planificados, unidos por caminos —muchos reutilizados después por los incas—, y una religión estatal. Al sur, Tiahuanaco domina el altiplano.\n' +
     'No hay una guerra única documentada: tu arma es la red de centros y caminos. Extiéndela y asegura los andenes frente a la influencia rival.',
   victory: 'Wari consolida su esfera de influencia. El Horizonte Medio unifica buena parte de los Andes centrales.',
   defeat: 'La expansión wari se detiene y sus centros provinciales se pierden.',
@@ -44,29 +48,29 @@ export const m4Wari: MissionDef = {
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'AYACUCHO · c. 600–1000 d.C.',
+      kicker: 'VALLE DE AYACUCHO · c. 600–1000 d.C.',
       title: 'El Horizonte Medio',
-      text: 'Wari construye el primer estado expansivo de los Andes: ciudades planificadas, caminos y una religión estatal. El templo en D, la plaza y las galerías articulan administración, culto y almacenamiento.',
+      text: 'Wari, para muchos arqueólogos el primer estado expansivo andino, levanta centros planificados unidos por caminos. El templo en D, la plaza y las galerías articulan administración, culto y almacenamiento.',
       seconds: 11,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-complejo.webp',
       motion: 'push',
     },
     {
-      kicker: 'LA FRONTERA ALTA',
+      kicker: 'LA FRONTERA DEL SUR',
       title: 'Dos estados coetáneos',
-      text: 'Tiahuanaco comparte el culto del dios de los báculos y compite por influencia; no hay una guerra única documentada. La frontera se mide en presencia, caminos y andenes.',
-      seconds: 10,
+      text: 'Tiahuanaco comparte el culto del dios de los báculos y compite por influencia, sin una guerra única documentada. La frontera real estuvo en Moquegua, donde Wari levantó Cerro Baúl junto a colonias tiwanaku; el mapa la acerca.',
+      seconds: 13,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       map: {
-        // From the Ayacucho base to the provincial nodes and the high frontier.
+        // From the Conchopata base to the provincial nodes and the southern route.
         view: { x: 56, z: 40, size: 160 },
         marks: [
           { x: WARI_SITE_AT.x, z: WARI_SITE_AT.z - 10, label: 'Complejo Wari', side: 'place' },
-          { x: WARI_FRONTIER_AT.x - 20, z: WARI_FRONTIER_AT.z, label: 'Frontera alta', side: 'place' },
-          { x: WARI_NODE_A_AT.x - 6, z: WARI_NODE_A_AT.z, label: 'Centro fronterizo', side: 'place', delay: 3.4 },
+          { x: WARI_SOUTH_ROUTE_AT.x, z: WARI_SOUTH_ROUTE_AT.z + 16, label: 'Hacia Moquegua', side: 'place' },
+          { x: WARI_NODE_A_AT.x - 6, z: WARI_NODE_A_AT.z, label: 'Enclave del sur', side: 'place', delay: 3.4 },
           { x: WARI_NODE_B_AT.x - 6, z: WARI_NODE_B_AT.z, label: 'Centro provincial', side: 'place', delay: 4.6 },
-          { x: WARI_BASE_AT.x, z: WARI_BASE_AT.z + 8, label: 'Ayacucho', side: 'player', delay: 0.6 },
+          { x: WARI_BASE_AT.x, z: WARI_BASE_AT.z + 8, label: 'Conchopata', side: 'player', delay: 0.6 },
         ],
         routes: [
           {
@@ -106,9 +110,10 @@ export const m4Wari: MissionDef = {
   unitSpeedScale: 0.75,
   layout: {
     labels: [
-      { text: 'Ayacucho', ...WARI_BASE, kind: 'settlement' },
+      { text: 'Conchopata', ...WARI_BASE, kind: 'settlement' },
       { text: 'Complejo Wari', ...WARI_SITE_FOCUS, kind: 'settlement' },
-      { text: 'Frontera alta', ...WARI_FRONTIER, kind: 'region' },
+      { text: 'Valle de Ayacucho', x: 0.3, z: 0.82, kind: 'region' },
+      { text: 'Ruta del sur (hacia Moquegua)', ...WARI_SOUTH_ROUTE, kind: 'region' },
     ],
     base: { ...WARI_BASE },
     site: {
@@ -119,10 +124,10 @@ export const m4Wari: MissionDef = {
     },
     terrain: {
       flats: [
-        { name: 'Andenes de Ayacucho', ...WARI_BASE, rx: 0.16, rz: 0.12 },
+        { name: 'Andenes de Conchopata', ...WARI_BASE, rx: 0.16, rz: 0.12 },
         { name: 'Complejo Wari', ...WARI_SITE_FOCUS, rx: 0.2, rz: 0.17 },
-        { name: 'Frontera provincial', ...WARI_FRONTIER, rx: 0.13, rz: 0.1 },
-        { name: 'Terraza provincial wari', x: 0.7, z: 0.58, rx: 0.12, rz: 0.09 },
+        { name: 'Terraza provincial norte', ...WARI_NORTH_TERRACE, rx: 0.13, rz: 0.1 },
+        { name: 'Terraza del enclave del sur', x: 0.7, z: 0.58, rx: 0.12, rz: 0.09 },
       ],
     },
     roads: [
@@ -134,8 +139,10 @@ export const m4Wari: MissionDef = {
   },
   mapOverrides: {
     terrain: { terraceChance: 0.6, riverCount: 0 },
-    climate: { aridity: 0.12, moisture: 0.55, temperature: 0.25 },
-    vegetation: highValleyVegetation(0.5),
+    // The Ayacucho–Huanta valley (~2700–2900 m) is semi-arid, rains December–March, with molle-dominated
+    // xerophytic scrub and riverside willows; no pacay (Pulgar Vidal 1987, Quechua baja).
+    climate: { aridity: 0.4, moisture: 0.35, temperature: 0.25 },
+    vegetation: { density: 0.4, variants: { molle: 0.85, sauce: 0.15, pacay: 0, broad: 0, needle: 0 } },
     resources: { tree: 0.55, mine: 0.7, well: 0.5, hunt: 0.35 },
     culturalLandscape: null,
     groundTint: '#a99b78',
@@ -144,6 +151,8 @@ export const m4Wari: MissionDef = {
   atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d2d4' },
   timeOfDay: 'noon',
   startingEra: Era.TAHUANTINSUYO,
+  // Tahuantinsuyo is only the technical level of the Middle Horizon (periods.ts): the stats show the period.
+  statsPeriod: true,
   startingResources: { food: 350, wood: 300, silver: 100, stone: 40 },
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
@@ -203,7 +212,7 @@ export const m4Wari: MissionDef = {
       time: 60,
       hidden: true,
       requires: 'obj_red',
-      title: 'Ocupa el centro fronterizo frente a la esfera de Tiahuanaco',
+      title: 'Ocupa el enclave del sur, el que mira a la esfera de Tiahuanaco',
     },
     {
       id: 'obj_sostener',
@@ -277,7 +286,7 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto III · La frontera',
           title: 'Dos esferas',
           image: 'media/wari/intro-frontera.webp',
-          text: 'Los centros están enlazados. Sostén la frontera frente a la influencia de Tiahuanaco: presencia, caminos y andenes, no una guerra inventada.',
+          text: 'Los centros están enlazados. Sostén el enclave del sur frente a la influencia de Tiahuanaco: presencia, caminos y andenes, no una guerra inventada. En la realidad esa frontera estuvo en Moquegua, en Cerro Baúl.',
         },
         {
           type: 'dialogue',

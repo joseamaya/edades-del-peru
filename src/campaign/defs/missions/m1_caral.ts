@@ -46,9 +46,9 @@ export const m1Caral: MissionDef = {
   subtitle: 'Arcaico Tardío · c. 3000–1800 a.C.',
   history:
     'En Áspero, junto al mar, pescadores de anchoveta tejen sus redes con algodón que no crece en la playa. Río arriba, el valle de Supe guarda agua y tierra fértil.\n' +
-    'Vive cuatro momentos de una de las ciudades más antiguas de América: el pueblo pesquero, los campos del valle, la construcción de la Ciudad Sagrada y la sequía que llevó a su abandono. No hay guerra documentada.',
+    'Vive cuatro momentos de una de las ciudades más antiguas de América: el pueblo pesquero, los campos del valle, la construcción de la Ciudad Sagrada y la crisis que llevó a su abandono. No hay guerra documentada.',
   victory:
-    'La comunidad sella la Pirámide Mayor y parte hacia la costa. En Vichama, los relieves de barro se interpretan como memoria de la crisis.',
+    'La comunidad sella la Pirámide Mayor y parte hacia la costa. En Vichama, en el valle de Huaura, los relieves de barro se interpretan como memoria de la crisis.',
   defeat:
     'El valle no logra sostener a su comunidad. Una de las ciudades más antiguas de América no llega a consolidarse.',
   period: HistoricalPeriod.ARCHAIC,
@@ -86,7 +86,7 @@ export const m1Caral: MissionDef = {
     {
       kicker: 'RÍO ARRIBA',
       title: 'El valle',
-      text: 'Tierra adentro, el río corre entre sauces y huarangos. Con canales, el valle puede dar algodón, mates, zapallos y frijoles: lo que la costa necesita. Más arriba, sobre una terraza del desierto, se levantará Caral.',
+      text: 'Tierra adentro, el río corre entre sauces y huarangos. Con canales, el valle puede dar algodón, mates, zapallos y frijoles: lo que la costa necesita. Más arriba, sobre una terraza del desierto, se levanta Caral.',
       seconds: 12,
       source: 'docs/historia/campanas/caral.md',
       map: {
@@ -138,7 +138,7 @@ export const m1Caral: MissionDef = {
     {
       kicker: 'TU COMUNIDAD',
       title: 'Una ciudad hecha por todos',
-      text: 'No se conocen los nombres de sus autoridades: la ciudad la levantó el trabajo organizado de generaciones. Pesca, abre el canal, guarda excedente y levanta la Pirámide Mayor, plataforma sobre plataforma.',
+      text: 'No se conocen los nombres de sus autoridades ni de los especialistas que organizaban el trabajo de generaciones. Pesca, abre el canal, guarda excedente y levanta la Pirámide Mayor, plataforma sobre plataforma.',
       seconds: 11,
       source: 'docs/historia/campanas/caral.md',
       image: 'media/caral/cine-obra.webp',
@@ -331,7 +331,7 @@ export const m1Caral: MissionDef = {
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: 20,
       hidden: true,
-      title: 'Acto III · Entrega 120 de madera para las shicras de la Pirámide Mayor',
+      title: 'Acto III · Entrega 120 de madera (caña y fibra) para las shicras',
     },
     {
       id: 'a3_obra_relleno',
@@ -481,7 +481,7 @@ export const m1Caral: MissionDef = {
           kicker: 'Acto II · Generaciones después',
           title: 'El valle de Supe',
           image: 'media/caral/intro-valle.webp',
-          text: 'Río arriba, el bosque de sauces y huarangos bordea un río que corre pocos meses al año. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
+          text: 'Río arriba, el bosque de sauces y huarangos bordea un río que corre pocos meses al año. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes: pescadores y agricultores dependen unos de otros.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
       ],
@@ -628,9 +628,9 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · c. 1800 a.C.',
-          title: 'La sequía',
+          title: 'La crisis',
           image: 'media/caral/intro-sequia.webp',
-          text: 'Tras siglos de vida, el río falla y la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y parte hacia la costa.',
+          text: 'Tras siglos de vida, un gran sismo, las crecidas de El Niño y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y parte hacia la costa.',
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],

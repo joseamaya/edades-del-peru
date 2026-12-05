@@ -20,7 +20,7 @@ export function heroGarmentPieces(
 ): [THREE.BufferGeometry, THREE.Color][] {
   const { accent, cream, dark, stone, wood } = palette;
   switch (garment) {
-    // Ayar Cachi: the brother buried by deceit at Tambo Quiro (`docs/historia/campanas/tambotoco.md`).
+    // Ayar Cachi: the brother walled up by deceit in the Tambotoco cave (`docs/historia/campanas/tambotoco.md`).
     case 'stone':
       return [
         // A collar of cut stone over the shoulders, outside the mantle so it reads from the strategic camera.

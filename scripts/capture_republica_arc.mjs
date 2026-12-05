@@ -6,7 +6,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 /**
  * Capture the República arc's own in-engine intro, briefing and epilogue images:
  * Tarapacá (quebrada, heights, retreat), Miraflores (Lima, redoubts, withdrawal)
- * and La Breña (Mantaro, ambush pass, Huamachuco). Game captures, never photographs.
+ * and La Breña (Mantaro, ambush pass, Concepción). Game captures, never photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
  * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.

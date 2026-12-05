@@ -12,6 +12,7 @@ import type { RigVariantHandle } from './rigVariants';
  */
 export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant> = {
   mounted_realistas: 'realistas_soldier_m',
+  mounted_realistas_tricorn: 'realistas_tricorn_soldier_m',
   mounted_realistas_bicorn: 'realistas_bicorn_soldier_m',
   mounted_patriotas: 'patriotas_soldier_m',
   mounted_republica: 'republica_soldier_m',

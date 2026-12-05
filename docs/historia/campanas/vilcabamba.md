@@ -11,18 +11,26 @@
     (captura del Inca); aliados cañaris y nobles incas del Cusco.
 - **Contexto histórico**: tras la muerte de Titu Cusi (1571) y el asesinato del enviado Atilano de Anaya,
   Toledo declaró la guerra al Estado neoinca. La expedición entró en la selva y combatió en Huayna Pucará.
-  Vilcabamba fue ocupada e incendiada el 24 de junio de 1572. Túpac Amaru I huyó hacia el bajo Urubamba y
-  fue capturado; se le ejecutó en el Cusco el 24 de septiembre.
-- **Hitos**: guerra de 1572; Huayna Pucará; ocupación e incendio de Vilcabamba; huida y captura del Inca;
-  ejecución en el Cusco.
+  El 24 de junio de 1572 la expedición entró en Vilcabamba y la encontró desierta y humeante: la corte y sus
+  habitantes la habían incendiado la noche anterior antes de huir. En las semanas siguientes los españoles
+  capturaron a la mayoría de la corte; García Óñez de Loyola persiguió a Túpac Amaru I y a su tío Huallpa
+  Yupanqui río abajo hasta más allá de Momorí y los capturó. Se le ejecutó en el Cusco el 24 de septiembre.
+- **Hitos**: guerra de 1572; Huayna Pucará; la corte incendia y abandona Vilcabamba; ocupación por la
+  expedición; captura de la corte y del Inca; ejecución en el Cusco.
 - **Desenlace documentado**: fin del Estado neoinca. La resistencia armada termina; la memoria de
   Vilcabamba permanece.
 - **Mapa**: `jungle`, con un transecto comprimido Vilcabamba → Huayna Pucará → bajo Urubamba → camino a
-  Cusco.
-- **En el juego**: tres actos. El jugador defiende Huayna Pucará, evacúa Vilcabamba antes de que la
-  expedición la ocupe e incendie, y sostiene la huida de la corte. La captura y ejecución de Túpac Amaru I
-  se cuentan en el epílogo, fuera de pantalla; no se premia la violencia. La corte de Vilcabamba mantiene
-  **honderos**, telar y quipus; no hay mercados, caballería ni doctrina española.
+  Cusco. El cauce junto al refugio se rotula **río Chontabamba** (Espíritu Pampa está junto a este afluente,
+  a unos 1.450 m); el Urubamba es la ruta de huida río abajo. Compresión declarada: Huayna Pucará, en
+  realidad un poblado de cresta sobre el camino de Pampaconas a unos dos días de Vilcabamba, se dibuja
+  junto al refugio, y la entrada española está al noreste aunque la expedición venía de Vitcos y
+  Pampaconas, desde el sureste.
+- **En el juego**: tres actos. El jugador defiende Huayna Pucará, evacúa Vilcabamba (que arde al salir la
+  corte) y cubre la huida. La victoria cuenta que la corte fue capturada en las semanas siguientes; la
+  captura y ejecución de Túpac Amaru I se cuentan en el epílogo, fuera de pantalla; no se premia la
+  violencia. La corte de Vilcabamba mantiene **honderos**, telar y quipus; no hay mercados, caballería ni
+  doctrina española. La expedición es la **hueste indiana** (sin uniforme regimental: morrión, espada y
+  arcabuz), no los «realistas» de 1810–1824, y sus oleadas llevan **aliados andinos** (cañaris).
 
 ## Tabla de certeza
 
@@ -30,12 +38,15 @@
 | --- | --- | --- |
 | Guerra de 1572 | Documentado | Correspondencia de Toledo; Hemming. |
 | Huayna Pucará | Documentado | Crónicas y bibliografía; la ubicación exacta se discute. |
-| Ocupación e incendio de Vilcabamba (24 jun 1572) | Documentado | Bibliografía; Vilcabamba la Vieja se identifica con Espíritu Pampa. |
-| Captura de Túpac Amaru I | Documentado | García Óñez de Loyola; bibliografía. |
+| Ocupación de Vilcabamba (24 jun 1572) | Documentado | Bauer et al. 2016; Vilcabamba la Vieja se identifica con Espíritu Pampa. |
+| Captura de la corte y de Túpac Amaru I | Documentado | La mayoría de la corte fue capturada; García Óñez de Loyola alcanzó al Inca más allá de Momorí (Bauer et al. 2016). |
 | Ejecución en el Cusco (24 sep 1572) | Documentado | Bibliografía; el proceso es debatido. |
 | Discurso final del Inca | Tradición | Baltasar de Ocampo (1610), autor tardío; no se escenifica como cita textual. |
 | Curi Paucar | Documentado | Capitán neoinca citado en la bibliografía; su representación es una abstracción. |
-| Quema de Vilcabamba | Documentado (expedición) | La ciudad fue ocupada e incendiada por la expedición; la misión representa la evacuación previa, no una quema ordenada por el jugador. |
+| Quema de Vilcabamba | Documentado (corte) | La corte y los habitantes la incendiaron al abandonarla; la expedición la encontró humeante (Murúa y el parte de Arbieto, en Bauer et al. 2016). El fuego sigue a la evacuación del jugador. |
+| Aliados andinos de la expedición | Documentado | Cañaris y nobles del Cusco; se representan como «Aliado andino» en las oleadas. |
+| Río del refugio | Documentado | Chontabamba, afluente del Urubamba. |
+| Posición de Huayna Pucará y de la entrada española | Abstracción | Comprimidas junto al refugio; véase **Mapa**. |
 | Cifras de tropas | Aproximado | Las fuentes varían; no se muestran como dato duro. |
 | Legalidad del proceso | Debatido | La historiografía discute la razón de Estado y el reproche de Felipe II. |
 | Vilcabamba y la selva | Abstracción | El sitio se dibuja como refugio bajo de ceja de selva (casas de tapial y paja, muro perimetral, torre del Huayna Pucará); no es Espíritu Pampa ni una planta arqueológica. |
@@ -49,6 +60,8 @@
 - Hemming, J. *La conquista de los incas*.
 - Lee, V. *Forgotten Vilcabamba* (2000).
 - Guillén Guillén, E. *La guerra de reconquista inka* (1994).
+- Bauer, B. S., Halac-Higashimori, M. y Cantarutti, G. E. *Voices from Vilcabamba: Accounts Chronicling the
+  Fall of the Inca Empire*. University Press of Colorado, 2016, cap. 1.
 - Wikipedia: [Túpac Amaru I](https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I) ·
   [Incas de Vilcabamba](https://es.wikipedia.org/wiki/Incas_de_Vilcabamba).
 - Investigación previa: [`docs/historia/propuestas/virreinato.md`](../propuestas/virreinato.md).

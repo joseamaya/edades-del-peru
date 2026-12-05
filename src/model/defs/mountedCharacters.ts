@@ -5,6 +5,7 @@ import {
   postColonialCultureForCiv,
   type PostColonialCulture,
   type PostColonialSpec,
+  type RealistaHat,
 } from './postColonialCharacters';
 import { REBELDE_PALETTE } from './rebeldeCharacters';
 
@@ -14,6 +15,7 @@ import { REBELDE_PALETTE } from './rebeldeCharacters';
  */
 export const MOUNTED_VARIANTS = [
   'mounted_realistas',
+  'mounted_realistas_tricorn',
   'mounted_realistas_bicorn',
   'mounted_patriotas',
   'mounted_republica',
@@ -42,6 +44,12 @@ const HORSE_COATS: Record<PostColonialCulture | 'rebelde', HorsePalette> = {
 
 export const MOUNTED_SPECS: Record<MountedRigVariant, MountedSpec> = {
   mounted_realistas: { ...specFromCulture('realistas'), ...HORSE_COATS.realistas },
+  mounted_realistas_tricorn: {
+    ...specFromCulture('realistas'),
+    hat: 'tricorn',
+    hatColor: REALISTA_BICORN_HAT_COLOR,
+    ...HORSE_COATS.realistas,
+  },
   mounted_realistas_bicorn: {
     ...specFromCulture('realistas'),
     hat: 'bicorn',
@@ -76,12 +84,10 @@ const MOUNTED_BY_CULTURE: Record<PostColonialCulture, MountedRigVariant> = {
   chile: 'mounted_chile',
 };
 
-export function mountedVariantForCiv(
-  civ: CivId,
-  realistaHat: 'morion' | 'bicorn' = 'morion',
-): MountedRigVariant | null {
+export function mountedVariantForCiv(civ: CivId, realistaHat: RealistaHat = 'morion'): MountedRigVariant | null {
   if (civ === CivId.INCA) return 'mounted_rebelde';
   if (civ === CivId.REALISTAS && realistaHat === 'bicorn') return 'mounted_realistas_bicorn';
+  if (civ === CivId.REALISTAS && realistaHat === 'tricorn') return 'mounted_realistas_tricorn';
   const culture = postColonialCultureForCiv(civ);
   return culture ? MOUNTED_BY_CULTURE[culture] : null;
 }

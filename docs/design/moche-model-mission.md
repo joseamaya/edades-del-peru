@@ -60,11 +60,15 @@ builds; the exception is recorded here and in the quality bar.
   sling, not a firearm. The bow (`RIFLEMAN`) is not part of the roster; the arsenal and the market are
   labelled «Taller de armas» and «Plaza de intercambio».
 - The canal gate is the Act I mechanic (`canal_open`, heritage `moche_canal`); it irrigates nearby farms.
-- Recuay has its own camp in the sierra (`layout.enemyBase`, under the authored «Sierra recuay» label).
-  Without it the AI camp was placed at random and could land beside the huacas.
+- Recuay has its own camp south-east of the huacas (`layout.enemyBase`, under the authored «Ruta de la sierra
+  (hacia Áncash)» label). Without it the AI camp was placed at random and could land beside the huacas. The
+  attested Moche–Recuay contact is on the southern Moche frontier (Santa, Nepeña), ~250 km from the
+  Callejón de Huaylas; the map condenses that front into the huacas' valley and the texts say so.
+- The authored heightfield carves the Moche river north of the huacas (`MOCHE_RIVER_PATH`, one ford) and
+  the map labels Cerro Blanco behind the Huaca de la Luna.
 - The three columns answer the player's acts instead of fixed minutes: the first enters when the canal
-  opens, the other two when the huacas hold and the exchange opens, and all three enter from the sierra
-  (`spawn`) to the plaza instead of materialising on it. An idle player is no longer raided at 80 s by a wave
+  opens, the other two when the huacas hold and the exchange opens, and all three enter from the south-east and
+  east (`spawn`: the south-east quebrada, the flank behind Cerro Blanco, the valley south) to the plaza instead of materialising on it. An idle player is no longer raided at 80 s by a wave
   that was scheduled before the canal was even touched.
 - No firearms, horses or engines: the period roster and the Moche/Recuay architecture only.
 - The narrator is an anonymous **Voz del valle**: the dossier records that no Moche or Recuay ruler is known,

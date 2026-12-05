@@ -123,3 +123,21 @@ test('m4 network and frontier complete the mission without a battle', async ({ p
   expect(out.supplies).toBe('completed');
   expect(out.won).toBe(true);
 });
+
+test('m4 end-of-match stats show the Middle Horizon, not the internal Tahuantinsuyo level', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    let t = 0;
+    for (let i = 0; i < 60 * 6; i++) {
+      g.update(1 / 60, t);
+      t += 1 / 60;
+    }
+    g.endGame(0);
+  });
+  const stats = page.locator('#ed-stats-panel');
+  await expect(stats).toContainText('Horizonte Medio');
+  await expect(stats).not.toContainText('Tahuantinsuyo');
+});

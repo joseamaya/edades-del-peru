@@ -23,7 +23,7 @@ ni después/otra cultura (ámbito).
 | Textiles de Paracas (`paracas_textiles`) | Horizonte Temprano, solo Paracas | Textilería paracas y su intercambio; el efecto de capacidad es una abstracción. |
 | Fardos Funerarios (`paracas_funeral`) | Intermedio Temprano, solo Paracas | Fardos funerarios paracas; el efecto de armadura es una abstracción. |
 | Orejeras de Pashash (`recuay_gold`) | Intermedio Temprano, solo Recuay | Orfebrería y orejeras de Pashash. |
-| Mitimaes (`wari_mitimaes`) | Horizonte Medio, solo Wari | Reasentamientos y red vial wari; el efecto de velocidad es una abstracción logística. |
+| Colonos wari (`wari_mitimaes`) | Horizonte Medio, solo Wari | Colonos en los centros provinciales (hipótesis de Schreiber 1992; «mitimaes» es el nombre de la institución inca parecida); el efecto de velocidad es una abstracción logística. |
 | Monolitos de Tiahuanaco (`tiahuanaco_monoliths`) | Intermedio Temprano → Horizonte Medio, solo Tiahuanaco | Escultura lítica y monolitos tiahuanacotas, con su auge en el Horizonte Medio (m4); el efecto de armadura es una abstracción. |
 | Momia Ancestral (`chanca_mummy`) | Intermedio Tardío → Horizonte Tardío, solo Chanca | Los chancas llevaban la momia de sus antepasados al combate; la guerra chanca abre el Horizonte Tardío (m5). |
 | Tumi Ceremonial (`chimu_tumi`) | Intermedio Tardío → Horizonte Tardío, solo Chimú | Orfebrería y tumi chimú; la conquista inca del Chimú (c. 1470) cae en el Horizonte Tardío (m6). |

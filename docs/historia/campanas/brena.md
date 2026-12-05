@@ -9,8 +9,10 @@
 - **Bandos**: **Ejército de la Breña** y comunidades campesinas vs **Ejército de Chile**.
 - **Comandantes**:
   - Perú: **Andrés A. Cáceres**, **Isaac Recavarren**, **Leoncio Prado** (fusilado tras Huamachuco),
-    **Juan Gastó**, **Ambrosio Salazar**, **Máximo Tafur** y **Gregorio Albarracín**. En la política
-    peruana, **Miguel Iglesias** (Grito de Montán, 31 de agosto de 1882).
+    **Juan Gastó**, **Ambrosio Salazar** y **Máximo Tafur**. En la política peruana, **Miguel Iglesias**
+    (Grito de Montán, 31 de agosto de 1882). La resistencia del sur tuvo sus propios jefes:
+    **Gregorio Albarracín**, guerrillero de Tacna y Tarata, murió el 2 de octubre de 1882 en el combate
+    de Sausini–Chucatamani (Tarata), lejos de la sierra central.
   - Chile: **Ambrosio Letelier** (1881), **Estanislao del Canto** (1882), **Ignacio Carrera Pinto**
     (muerto en Concepción), **Alejandro Gorostiaga** (Huamachuco) y **Patricio Lynch**.
 - **Contexto histórico**: tras la caída de Lima, Cáceres organiza la resistencia en la sierra con columnas
@@ -21,10 +23,14 @@
   Huamachuco; retirada a Ayacucho; Tratado de Ancón.
 - **Desenlace documentado**: derrota en Huamachuco y fin de la guerra con el Tratado de Ancón. La
   resistencia no gana la guerra, pero sostiene la campaña y deja una memoria de guerrilla campesina.
-- **Mapa**: `andes`, con un transecto comprimido valle del Mantaro → pasos → Huamachuco → camino a Ayacucho.
-- **En el juego**: tres actos. El jugador organiza la red de comunidades, embosca una columna en el paso y
-  sostiene Huamachuco el tiempo suficiente para retirar a Cáceres. La victoria es la retirada, no la
-  aniquilación del adversario. La violencia contra combatientes y civiles se narra sin espectáculo. La única
+- **Mapa**: `andes`, con un transecto comprimido del valle del Mantaro: el río (permanente, con un vado),
+  las comunidades de la margen oeste, el paso, Concepción al norte, Marcavalle y Pucará al sur, y el camino a
+  Ayacucho. Huamachuco (La Libertad) queda a unos 540 km al norte y no está en el mapa.
+- **En el juego**: tres actos situados en 1882. El jugador organiza la red de comunidades, embosca una
+  columna en el paso y, en la **ofensiva de julio de 1882**, asalta la guarnición chilena de Concepción y
+  hostiga la evacuación chilena del valle hacia La Oroya. Huamachuco (10 de julio de 1883) —el ataque
+  peruano al cerro Sazón, la munición agotada, la carga chilena y la huida de Cáceres a Ayacucho— se cuenta
+  en el epílogo, no se juega. La violencia contra combatientes y civiles se narra sin espectáculo. La única
   pieza de artillería es capturada y scriptada: la guerrilla no tiene taller de artillería.
 
 ## Tabla de certeza
@@ -36,12 +42,14 @@
 | Galgas y emboscadas | Documentado | La investigación previa las describe como táctica central. |
 | Red de comunidades campesinas | Documentado en lo general | Manrique y Mallon discuten su agenda y autonomía. |
 | Pucará, Marcavalle y Concepción | Documentado | Partes y bibliografía; cifras dispares. |
-| Huamachuco (10 de julio de 1883) | Documentado | Unos 1440–1880 peruanos frente a unos 1736 chilenos; bajas peruanas muy altas. |
+| Huamachuco (10 de julio de 1883) | Documentado | Unos 1440–1880 peruanos frente a unos 1736 chilenos; bajas peruanas muy altas. Cáceres ocupó el pueblo el 8; Gorostiaga se replegó al cerro Sazón; el 10 los peruanos atacaron, se quedaron sin munición y la caballería chilena rompió su línea. |
+| Ofensiva de julio de 1882 y evacuación chilena del valle | Documentado | Marcavalle y Pucará (9 jul), Concepción (9–10 jul); evacuación chilena entre el 6 y el 18 de julio. Wikipedia: Campaña de la Breña. |
+| Río Mantaro con un vado | Abstracción | El Mantaro es un río permanente (Britannica); el mapa lo reduce a un cauce con agua y un solo vado. |
 | Fusilamiento de prisioneros y heridos | Documentado | Por orden de Lynch; se narra sin escenificarlo. |
 | Leoncio Prado fusilado | Documentado | Bibliografía. |
 | Tratado de Ancón (20 de octubre de 1883) | Documentado | Bibliografía. |
 | Grado de «nacionalismo» campesino | Debatido | Manrique, Mallon y Bonilla; el juego no lo resuelve. |
-| Sitio y campamento de la Breña | Abstracción | El `independence_site` de Ayacucho se reutiliza como campamento de la sierra central. |
+| Sitio y campamento de la Breña | Abstracción | El `brena_site` reutiliza el kit de arquitectura de la Independencia para el campamento, sobre el relieve propio de la misión (`MANTARO_HEIGHTFIELD`, `scripts/build_geographic_heightmaps.py`). |
 
 ## Fuentes
 

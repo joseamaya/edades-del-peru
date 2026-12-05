@@ -35,25 +35,26 @@ export const INCA_SHOTS = [
     shots: [
       {
         id: 'cine-cusco',
-        // Dusk over Cusco: the four pucarás around the centre, the pampa and the Chanca heights beyond.
-        center: [92, 159],
-        eye: [-34, 26, 30],
-        look: [26, 0, -18],
+        // Dusk over Cusco: the four pucarás around the centre, the pampa and the Chanca camp beyond, to the west
+        // (the field is sampled mirrored east-west, so these shots mirror x around 128).
+        center: [164, 159],
+        eye: [34, 26, 30],
+        look: [-26, 0, -18],
         fov: 48,
         time: 0.62,
         stage: [],
       },
       {
         id: 'cine-defensa',
-        // The Cusco line east of the pucarás as the first Chanca column crosses the pampa toward it.
-        center: [123, 154],
-        eye: [-4, 15, 28],
+        // The Cusco line west of the pucarás as the first Chanca column crosses the pampa toward it.
+        center: [133, 154],
+        eye: [4, 15, 28],
         look: [0, 0, -6],
         fov: 42,
         time: 0.6,
         stage: [
-          { kind: 'soldier', owner: 0, from: [114, 146], to: [116, 162], count: 10, rows: 2, face: [150, 152] },
-          { kind: 'chanca_warrior', owner: 1, from: [131, 144], to: [133, 160], count: 9, rows: 2, face: [100, 156] },
+          { kind: 'soldier', owner: 0, from: [142, 146], to: [140, 162], count: 10, rows: 2, face: [106, 152] },
+          { kind: 'chanca_warrior', owner: 1, from: [125, 144], to: [123, 160], count: 9, rows: 2, face: [156, 156] },
         ],
       },
     ],

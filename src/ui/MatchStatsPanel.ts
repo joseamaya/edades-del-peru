@@ -106,7 +106,8 @@ function table(rows: { label: string; values: string[] }[], players: PlayerSnaps
     .join('')}</tbody></table>`;
 }
 
-function summary(samples: MatchSnapshot[], players: PlayerSnapshot[], combat = true): string {
+function summary(samples: MatchSnapshot[], players: PlayerSnapshot[], combat = true, eraLabel?: string): string {
+  const era = (p: PlayerSnapshot): string => eraLabel ?? ERA_DEFS[p.era]?.name ?? '—';
   const rows = [
     ...(combat
       ? [
@@ -123,14 +124,14 @@ function summary(samples: MatchSnapshot[], players: PlayerSnapshot[], combat = t
     },
     {
       label: t('hud.stats.era'),
-      values: players.map((p) => esc(ERA_DEFS[p.era]?.name ?? '—')),
+      values: players.map((p) => esc(era(p))),
     },
   ];
   const cards = players
     .map(
       (p) => `<div class="ed-stats-card">
         <b style="--player-color:${p.colorHex}">${esc(p.name)}</b>
-        <span>${esc(civLabel(p.civ))} · ${esc(ERA_DEFS[p.era]?.name ?? '—')}</span>
+        <span>${esc(civLabel(p.civ))} · ${esc(era(p))}</span>
         ${
           combat
             ? `<strong>${p.kills}</strong><span>${t('hud.stats.killsShort', { lost: p.lost })}</span>`
@@ -221,6 +222,11 @@ export interface MatchStatsOptions {
   playerId?: number;
   /** False for peaceful missions: hides the Military tab and kill/loss rows. */
   combat?: boolean;
+  /**
+   * Label shown instead of the internal era level, e.g. the mission's historical period when its era level
+   * is only a technical mapping (Wari runs on the Tahuantinsuyo level).
+   */
+  eraLabel?: string;
 }
 
 export function mountMatchStats(
@@ -229,7 +235,7 @@ export function mountMatchStats(
   metas: MatchStatsPlayerMeta[],
   options: MatchStatsOptions = {},
 ): void {
-  const { playerId = 0, combat = true } = options;
+  const { playerId = 0, combat = true, eraLabel } = options;
   const players = metas
     .map((meta) => latest(samples, meta.id) ?? null)
     .filter((player): player is PlayerSnapshot => player !== null);
@@ -249,7 +255,7 @@ export function mountMatchStats(
       button.classList.toggle('active', active);
       button.setAttribute('aria-selected', String(active));
     });
-    if (tab === 'summary') body.innerHTML = summary(samples, players, combat);
+    if (tab === 'summary') body.innerHTML = summary(samples, players, combat, eraLabel);
     else if (tab === 'economy') body.innerHTML = economy(samples, players, playerId);
     else if (tab === 'military') body.innerHTML = military(samples, players);
     else if (tab === 'tech') body.innerHTML = tech(samples, players);

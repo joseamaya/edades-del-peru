@@ -1,12 +1,14 @@
 # Chavín
 
-- **Periodo**: Horizonte Temprano / Formativo (P1), 1200–200 a.C. (apogeo c. 500 a.C.).
+- **Periodo**: Horizonte Temprano / Formativo (P1). Centro activo c. 950–400 a.C. según Burger (2019);
+  Rick et al. (2009) llevan el inicio monumental antes de 1200 a.C. Ambos sitúan el abandono hacia
+  500–400 a.C. (Janabarriu, 700–400 cal a.C., es la fase final).
 - **Geografía**: sierra de **Áncash**, en el corazón del Callejón de **Conchucos**, al pie del río **Mosna**,
   a **3180 msnm**.
 - **Núcleo**: **Chavín de Huántar**, centro ceremonial y de peregrinaje (oráculo).
 - **Economía**: agricultura y ganadería; intercambio de larga distancia de **spondylus** (mullu), obsidiana
   y metales.
-- **Organización**: sociedad **teocrática** dominada por una casta sacerdotal; gran influencia cultural
+- **Organización**: sociedad **teocrática** liderada por especialistas religiosos; gran influencia cultural
   (arte, arquitectura, culto) sobre buena parte de los Andes centrales.
 - **Arte y creencias**: iconografía felínica-antropomorfa (jaguar, ave, serpiente); **Lanzón**, **Obelisco
   Tello**, cabezas clavas; uso ritual del cactus **San Pedro**, coca y conchas. El **Lanzón** es un monolito

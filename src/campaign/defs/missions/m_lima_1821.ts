@@ -3,10 +3,12 @@ import { LIMA1821_HEIGHTFIELD } from '../../../model/defs/lima1821Heightmap';
 import type { MissionDef } from '../../types';
 import { LIMA_SITE_ORIGIN } from '../../../model/defs/sites';
 
-// Lima 1821: the patriot camp, the capital, the Callao fortress and the supply roads.
+// Lima 1821: the patriot camp, the capital, the Callao fortress and the supply roads (+x east, +z south).
+// After Paracas the expedition re-embarked for Huacho and Huaura, north of Lima, and advanced on the capital
+// from there when La Serna evacuated it: the patriot camp sits north of the city, beyond the Rímac.
 const LIMA_1821_CITY = LIMA_SITE_ORIGIN;
 const LIMA_1821_CALLAO = { x: 52, z: 120 } as const;
-const LIMA_1821_CAMP = { x: 62, z: 192 } as const;
+const LIMA_1821_CAMP = { x: 80, z: 52 } as const;
 const LIMA_1821_LURIN = { x: 154, z: 206 } as const;
 const LIMA_1821_CARABAYLLO = { x: 96, z: 96 } as const;
 
@@ -16,7 +18,7 @@ export const mLima1821: MissionDef = {
   title: 'El cerco de Lima',
   subtitle: 'Lima y Callao · 1821',
   history:
-    'La Expedición Libertadora desembarca en Paracas en septiembre de 1820. Las montoneras cortan los caminos de Lima, Cochrane bloquea el Callao y el virrey La Serna evacua la capital en julio de 1821.\n' +
+    'La Expedición Libertadora desembarca en Paracas en septiembre de 1820 y se reembarca hacia Huacho y Huaura, al norte de Lima. Las montoneras cortan los caminos de Lima, Cochrane bloquea el Callao y el virrey La Serna evacua la capital en julio de 1821.\n' +
     'San Martín entra en Lima y proclama la independencia el 28 de julio. El primer sitio del Callao se extiende hasta septiembre: la guarnición de La Mar capitula, mientras Canterac se acerca desde la sierra y se retira sin dar batalla.',
   victory:
     'Lima proclama la independencia y el primer sitio del Callao termina con la capitulación de La Mar. La guerra no ha terminado: la sierra sigue en manos realistas y la campaña final esperará a Bolívar y Sucre.',
@@ -41,7 +43,7 @@ export const mLima1821: MissionDef = {
       { text: 'Carabayllo', x: LIMA_1821_CARABAYLLO.x / 256, z: LIMA_1821_CARABAYLLO.z / 256, kind: 'region' },
     ],
     base: { x: LIMA_1821_CAMP.x / 256, z: LIMA_1821_CAMP.z / 256 },
-    opening: { x: 82 / 256, z: 174 / 256 },
+    opening: { x: 88 / 256, z: 66 / 256 },
     enemyBase: { x: LIMA_1821_CALLAO.x / 256, z: LIMA_1821_CALLAO.z / 256 },
     discoveries: [{ heritageId: 'lima_plaza', initial: true }],
     decor: { model: 'patriotas_camp', at: 'player', dx: 7, dz: 4, yaw: 0.4, scale: 0.9 },
@@ -118,8 +120,8 @@ export const mLima1821: MissionDef = {
     {
       kicker: 'Costa peruana · 1820–1821',
       title: 'La Expedición Libertadora',
-      text: 'San Martín desembarca en Paracas y extiende la campaña a la sierra. Lima, la capital del virreinato, vive de los caminos que la abastecen y del puerto del Callao.',
-      seconds: 10,
+      text: 'San Martín desembarca en Paracas, se reembarca hacia Huaura, al norte, y extiende la campaña a la sierra. Lima, la capital del virreinato, vive de los caminos que la abastecen y del puerto del Callao.',
+      seconds: 12,
       source: 'docs/historia/campanas/lima_1821.md',
       image: 'media/lima-1821/cine-lima.webp',
       motion: 'push',
@@ -131,14 +133,14 @@ export const mLima1821: MissionDef = {
       seconds: 12,
       source: 'docs/historia/campanas/lima_1821.md',
       map: {
-        // The coast between the Callao (x 52) and the Lurín road (x 154), from Carabayllo (z 96) to the camp.
-        view: { x: 28, z: 80, size: 144 },
+        // The coast from the patriot camp north of the Rímac (z 52) to the Lurín road (x 154, z 206).
+        view: { x: 24, z: 36, size: 184 },
         marks: [
           { x: LIMA_1821_CITY.x + 4, z: LIMA_1821_CITY.z - 8, label: 'Lima', side: 'place' },
           { x: LIMA_1821_LURIN.x, z: LIMA_1821_LURIN.z + 8, label: 'Lurín', side: 'place' },
           { x: LIMA_1821_CARABAYLLO.x + 4, z: LIMA_1821_CARABAYLLO.z - 8, label: 'Carabayllo', side: 'place' },
           { x: LIMA_1821_CALLAO.x, z: LIMA_1821_CALLAO.z - 8, label: 'Callao', side: 'enemy', delay: 0.4 },
-          { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z + 8, label: 'San Martín', side: 'player', delay: 0.8 },
+          { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z - 8, label: 'San Martín', side: 'player', delay: 0.8 },
         ],
         routes: [
           {
@@ -146,6 +148,8 @@ export const mLima1821: MissionDef = {
             label: 'Montoneras',
             points: [
               { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z },
+              // Around the capital by the east, across the Rímac at the ford.
+              { x: 132, z: 120 },
               { x: LIMA_1821_LURIN.x - 6, z: LIMA_1821_LURIN.z },
             ],
             delay: 1.4,
@@ -155,7 +159,7 @@ export const mLima1821: MissionDef = {
             label: 'Expedición',
             points: [
               { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z },
-              { x: LIMA_1821_CITY.x, z: LIMA_1821_CITY.z + 6 },
+              { x: LIMA_1821_CITY.x, z: LIMA_1821_CITY.z - 6 },
             ],
             delay: 3.4,
           },
@@ -231,6 +235,9 @@ export const mLima1821: MissionDef = {
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
+  // The 1820 expedition was flintlock line infantry; muzzle-loading rifle companies are plausible, a
+  // telescopic «tirador de élite» is not.
+  unitNames: { [UnitKind.RIFLEMAN]: 'Cazador' },
   objectives: [
     {
       id: 'a1_cortar',
@@ -328,7 +335,8 @@ export const mLima1821: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · Agosto–septiembre de 1821',
+          // The land siege began on 13 July, before the proclamation, and ended on 19 September.
+          kicker: 'Acto III · Julio–septiembre de 1821',
           title: 'El primer sitio del Callao',
           image: 'media/lima-1821/intro-callao.webp',
           text: 'La independencia está proclamada, pero el Callao sigue en manos realistas. La Mar defiende las fortalezas; Canterac baja de la sierra para socorrerlas y se retira sin dar batalla.',

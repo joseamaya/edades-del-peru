@@ -10,7 +10,13 @@ import {
 import { TAMBOTOCO_LANDSCAPE } from '../../../model/defs/landscape';
 
 // Los hijos de Tambotoco: the cave, the Huanacaure huaca, the valley and Inticancha.
+// Tambo Quiro and Haysquisro share one stop on the path: Sinchi Roca is born at Tambo Quiro, and at Haysquisro
+// the brothers send Ayar Cachi back to the cave (Sarmiento ch. XII).
 const TAMBOTOCO_TAMBO_QUIRO = { x: 70, z: 91 } as const;
+/** Ayar Cachi's memory stands at the cave mouth, west of the cave's blocker (x 34.5–45.5, z 50.5–59.5). */
+const TAMBOTOCO_CAPAC_TOCCO = { x: TAMBOTOCO_CAVE.x - 8, z: TAMBOTOCO_CAVE.z + 6 } as const;
+/** Matahua, at the foot of Huanacaure on the way down to the valley (cinema map only). */
+const TAMBOTOCO_MATAHUA = { x: 146, z: 140 } as const;
 /** The party's start at the cave mouth (blocker z ≈ 50–60) and the Act I exit on the path. */
 const TAMBOTOCO_START = { x: 44, z: 65 } as const;
 const TAMBOTOCO_EXIT = { x: 60, z: 92 } as const;
@@ -56,8 +62,8 @@ export const mTambotoco: MissionDef = {
   title: 'Los hijos de Tambotoco',
   subtitle: 'Pacaritambo–Cusco · Leyenda',
   history:
-    'La tradición recogida por Sarmiento, Cieza y Betanzos cuenta que ocho hermanos salieron de la cueva de Tambotoco, en Pacaritambo. En el camino Ayar Cachi fue sepultado por engaño, Ayar Uchu se convirtió en piedra en Huanacaure y Ayar Auca dio nombre al sitio del Cusco.\n' +
-    'En el valle ya vivían huallas, sauaseray y alcabizas. Los recién llegados tomaron tierras, quitaron el agua a los alcabizas y fundaron Inticancha. La misión lo cuenta como Leyenda: el Códice señala que Sarmiento escribió para desacreditar a los incas y que Garcilaso da otra versión.',
+    'La tradición recogida por Sarmiento, Cieza y Betanzos cuenta que ocho hermanos salieron de la cueva de Tambotoco, en Pacaritambo. Sus hermanos engañaron a Ayar Cachi y lo emparedaron en la misma cueva, Ayar Uchu se convirtió en piedra en Huanacaure y Ayar Auca, vuelto piedra, dio nombre al sitio del Cusco.\n' +
+    'En el valle ya vivían huallas, sauaseray y alcabizas. Los recién llegados tomaron tierras, fundaron Inticancha y después quitaron el agua a los alcabizas; la misión adelanta este último episodio. Se cuenta como Leyenda: el Códice señala que Sarmiento escribió para desacreditar a los incas y que Garcilaso da otra versión.',
   victory:
     'Inticancha queda fundada y las cuatro canchas ordenan el sitio. La leyenda continúa: el señorío del Cusco crecerá hasta el Tahuantinsuyo.',
   defeat:
@@ -73,14 +79,15 @@ export const mTambotoco: MissionDef = {
   map: { seed: 1200, type: 'andes', size: 256 },
   mapOverrides: {
     culturalLandscape: TAMBOTOCO_LANDSCAPE,
-    // Tambotoco is a highland valley: the andes pack replaces the generic broad/needle trees with
-    // molle and pacay, keeps the riverbank willow and shifts the puna mix towards ichu at the E2b budget.
+    // Tambotoco is a highland valley (~3,400 m): the andes pack replaces the generic broad/needle trees with
+    // molle and keeps the riverbank willow; the pacay grows below ~3,000 m, so it stays out. The puna mix
+    // shifts towards ichu at the E2b budget.
     vegetationKit: 'andes',
     vegetation: {
       density: 0.22,
       groundCover: 0.08,
       groundCoverWeights: { grass: 0, ichu: 1.6, pebble: 0, gravel: 0 },
-      variants: { molle: 0.55, pacay: 0.25, sauce: 0.2, broad: 0, needle: 0 },
+      variants: { molle: 0.75, sauce: 0.25, broad: 0, needle: 0 },
     },
     resources: { tree: 0.22 },
   },
@@ -88,7 +95,12 @@ export const mTambotoco: MissionDef = {
     labels: [
       { text: 'Pacaritambo', x: 40 / 256, z: 58 / 256, kind: 'region' },
       { text: 'Tambotoco', x: TAMBOTOCO_CAVE.x / 256, z: TAMBOTOCO_CAVE.z / 256, kind: 'settlement' },
-      { text: 'Tambo Quiro', x: TAMBOTOCO_TAMBO_QUIRO.x / 256, z: TAMBOTOCO_TAMBO_QUIRO.z / 256, kind: 'region' },
+      {
+        text: 'Tambo Quiro · Haysquisro',
+        x: TAMBOTOCO_TAMBO_QUIRO.x / 256,
+        z: TAMBOTOCO_TAMBO_QUIRO.z / 256,
+        kind: 'region',
+      },
       { text: 'Huanacaure', x: TAMBOTOCO_HUANACAURE.x / 256, z: TAMBOTOCO_HUANACAURE.z / 256, kind: 'region' },
       { text: 'Valle del Cusco', x: 196 / 256, z: 190 / 256, kind: 'region' },
     ],
@@ -205,8 +217,8 @@ export const mTambotoco: MissionDef = {
     {
       kicker: 'La peregrinación',
       title: 'De Tambotoco al valle',
-      text: 'El camino pasa por Tambo Quiro y sube al cerro de Huanacaure, donde la tradición dice que Ayar Uchu se convierte en piedra. Abajo, el valle del Cusco ya está habitado por huallas, sauaseray y alcabizas.',
-      seconds: 13,
+      text: 'El camino pasa por Tambo Quiro y Haysquisro y sube al cerro de Huanacaure, donde la tradición dice que Ayar Uchu se convierte en piedra. Abajo, pasado Matahua, el valle del Cusco ya está habitado por huallas, sauaseray y alcabizas.',
+      seconds: 14,
       source: 'docs/historia/campanas/tambotoco.md',
       map: {
         // From the cave mouth to the valley ayllus' base: every point of the pilgrimage fits the crop.
@@ -215,6 +227,7 @@ export const mTambotoco: MissionDef = {
           { x: TAMBOTOCO_CAVE.x, z: TAMBOTOCO_CAVE.z, label: 'Tambotoco', side: 'place' },
           { x: TAMBOTOCO_TAMBO_QUIRO.x, z: TAMBOTOCO_TAMBO_QUIRO.z, label: 'Tambo Quiro', side: 'place' },
           { x: TAMBOTOCO_HUANACAURE.x, z: TAMBOTOCO_HUANACAURE.z, label: 'Huanacaure', side: 'place' },
+          { x: TAMBOTOCO_MATAHUA.x, z: TAMBOTOCO_MATAHUA.z, label: 'Matahua', side: 'place' },
           { x: TAMBOTOCO_INTICANCHA.x, z: TAMBOTOCO_INTICANCHA.z, label: 'Valle del Cusco', side: 'place' },
           { x: TAMBOTOCO_START.x, z: TAMBOTOCO_START.z, label: 'Ayar', side: 'player', delay: 0.6 },
           {
@@ -338,7 +351,7 @@ export const mTambotoco: MissionDef = {
       minUnits: 3,
       time: 60,
       hidden: true,
-      title: 'Resiste la oleada en Huanacaure',
+      title: 'Resiste la oleada al pie de Huanacaure',
     },
     {
       id: 'a3_acequia',
@@ -364,7 +377,7 @@ export const mTambotoco: MissionDef = {
       radius: 10,
       optional: true,
       hidden: true,
-      title: 'Visita la aldea hualla y aprovisiónate',
+      title: 'Ocupa las chacras de Huanaypata que abandonan los huallas',
     },
     {
       id: 'a4_inticancha',
@@ -409,13 +422,13 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'Ayar Cachi queda atrás, sepultado por engaño en Tambo Quiro; su memoria será una huaca. La peregrinación sigue.',
+          text: 'En Haysquisro, los hermanos engañan a Ayar Cachi y lo envían de vuelta a Tambotoco, donde queda emparedado en la cueva. La peregrinación sigue.',
         },
         {
           type: 'memory',
           tag: 'ayar_cachi',
-          pos: { dx: TAMBOTOCO_TAMBO_QUIRO.x, dz: TAMBOTOCO_TAMBO_QUIRO.z },
-          label: 'Huaca de Ayar Cachi',
+          pos: { dx: TAMBOTOCO_CAPAC_TOCCO.x, dz: TAMBOTOCO_CAPAC_TOCCO.z },
+          label: 'Ayar Cachi, emparedado en Capac Tocco',
         },
         { type: 'objective', objectiveId: 'a1_campamento', state: 'activate', announce: true },
       ],
@@ -469,14 +482,14 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'Ayar Uchu se ha vuelto piedra en Huanacaure. La huaca queda a la vista y el camino sigue al valle.',
+          text: 'Ayar Uchu se ha vuelto piedra en Huanacaure. Al bajar hacia el valle, los sauaseras de Copalimayta salen al paso.',
         },
         {
           type: 'act',
           kicker: 'Acto III · El valle',
           title: 'El agua de los alcabizas',
           image: 'media/tambotoco/intro-valle.webp',
-          text: 'El valle del Cusco ya tiene ayllus: huallas, sauaseray y alcabizas. La tradición cuenta que los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. El agua es la palanca.',
+          text: 'El valle del Cusco ya tiene ayllus: huallas, sauaseray y alcabizas. Según Sarmiento, Mama Huaco ideó quitar el agua a los alcabizas para obligarlos a ceder tierras; la tradición lo sitúa después de la fundación de Inticancha y la misión lo adelanta. El agua es la palanca.',
         },
         // Hold the camera on the wave/ring, not the far valley: the player must see what is coming.
         {
@@ -502,7 +515,8 @@ export const mTambotoco: MissionDef = {
       ],
     },
     {
-      // The optional hualla visit pays in stores, not in a new system: the village shares its harvest.
+      // The optional Huanaypata fields pay in stores, not in a new system: the huallas were driven out
+      // (Sarmiento ch. XIII) and their chacras are taken.
       id: 't_hualla',
       condition: { type: 'objective', objectiveId: 'a3_hualla', state: 'completed' },
       effects: [
@@ -510,7 +524,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 7,
-          text: 'La partida se aprovisiona en la aldea hualla: comida y madera para el campamento.',
+          text: 'Expulsados los huallas de Huanaypata, la partida ocupa sus chacras: comida y madera para el campamento.',
         },
         { type: 'resources', player: 0, amount: { food: 150, wood: 100 } },
       ],
@@ -521,9 +535,9 @@ export const mTambotoco: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
+          speaker: 'Mama Huaco',
           duration: 8,
-          text: 'La toma resiste. Los alcabizas ya no pueden cerrar el paso del agua: abre la compuerta y llévala a tus campos.',
+          text: '—La toma resiste. Quitémosles el agua a los alcabizas y cederán sus tierras: abre la compuerta y llévala a nuestros campos.',
         },
         // Point the camera at the stone plug so the unlocked gate is the next thing the player sees. The plug
         // is a bar across the channel: aim a metre downstream so it sits in frame with the water.
@@ -549,13 +563,21 @@ export const mTambotoco: MissionDef = {
           duration: 8,
           text: 'Sin el agua de la acequia, los alcabizas ceden sus tierras y se repliegan. La resistencia continuará bajo Mayta Cápac.',
         },
+        // Sarmiento (ch. XIII): Ayar Auca flew from Matahua to the site and became its stone of possession
+        // before the foundation, so his memory rises as Act IV opens, not after the store is built.
+        {
+          type: 'memory',
+          tag: 'ayar_auca',
+          pos: { dx: TAMBOTOCO_INTICANCHA.x + 6, dz: TAMBOTOCO_INTICANCHA.z + 6 },
+          label: 'Piedra de Ayar Auca',
+        },
         {
           type: 'act',
           kicker: 'Acto IV · La fundación',
           title: 'Ayar Auca en Inticancha',
           // The traced plaza and plots, not the founded settlement the epilogue shows.
           image: 'media/tambotoco/intro-traza.webp',
-          text: 'Con el agua y la tierra aseguradas, los ayllus fundan Inticancha y ordenan el sitio en cuatro canchas. La leyenda del Cusco empieza aquí.',
+          text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseras y fundan Inticancha en cuatro canchas. La leyenda del Cusco empieza aquí.',
         },
         { type: 'site_phase', phase: 'inticancha' },
         {
@@ -572,14 +594,8 @@ export const mTambotoco: MissionDef = {
       id: 't_inticancha',
       condition: { type: 'objective', objectiveId: 'a4_inticancha', state: 'completed' },
       effects: [
-        {
-          type: 'memory',
-          tag: 'ayar_auca',
-          pos: { dx: TAMBOTOCO_INTICANCHA.x + 6, dz: TAMBOTOCO_INTICANCHA.z + 6 },
-          label: 'Piedra de Ayar Auca',
-        },
-        // The foundation's reward beat: a hero shot of the plaza and the new store. The stone's own raise
-        // already fires the ritual dust, so no second burst is queued here.
+        // The foundation's reward beat: a hero shot of the plaza and the new store; Ayar Auca's stone already
+        // stands beside it.
         {
           type: 'camera',
           pos: { dx: TAMBOTOCO_INTICANCHA.x + 3, dz: TAMBOTOCO_INTICANCHA.z + 3 },
@@ -590,7 +606,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'Ayar Auca se convierte en piedra en el sitio y le da nombre. Inticancha se ordena en cuatro canchas: el valle ya tiene un centro.',
+          text: 'Junto a la piedra de Ayar Auca, Inticancha se ordena en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. El valle ya tiene un centro.',
         },
         { type: 'objective', objectiveId: 'a4_canchas', state: 'activate', announce: true },
       ],

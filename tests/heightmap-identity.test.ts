@@ -15,16 +15,21 @@ import { WARI_HEIGHTMAP } from '../src/model/defs/wariHeightmap';
 
 /** SHA-256 of the Float32Array bytes at the migration commit; pins the lossless decode. */
 const EXPECTED: Record<string, string> = {
-  arica: 'dccbc50f8c0ef8d26d75752dc7e4f5f00da1eba292fd719c17a028ba28d518a6',
+  // Regenerated with the Morro de Arica plateau (historical-fidelity pass).
+  arica: '4505c702fb6056e71cd45eda69a9fc74ac4f919f5f2df99f7ffc74272896fdb6',
   caral: '36ec7f5844486dd763a7aa81a9c0c64f8c2076bafe2dae55822d11c896f75e93',
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
-  chavin: 'f9efc8ff7916dd1de4959d76beaa1c4d530e16fa3d415ae8f82955689dd33a74',
+  // The Huachecsa ends in the Mosna, which runs past the temple's east flank (historical-fidelity pass).
+  chavin: '5cf3d9fb47a84208f669b82d64b1de7113d90be9426f66cfae7e1fe06d754c20',
   chimu: 'df2c5758cfb17b96c242c1bac96b3269de9505136a027da0f07faf591e317040',
-  colonial: '61ae5b93223d97c74f5a3b5205b5b4475849e9c405f53cfbcb3758e04950bcfc',
-  independence: 'dc83b9029eceb9560b7e7461adc1b327e24639fbfce9a3cbfa284213585ff2f3',
+  // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
+  colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',
+  // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).
+  independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
   junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
-  moche: '9ea8fbadeb3b356faec3e068128b85e2e528b756a6b6df85c2902b4d1bd8f6e3',
+  // Carved the Moche river north of the huacas (historical-fidelity pass).
+  moche: '4bb4b09f38277905b817068ebed62b0240bd69b843a955742bb80fea9667ea15',
   tambotoco: 'c445e4a92f3d59b21a072b4e765883722ade14c508271aae142d0f7a511576ee',
   wari: '35ca5939afa2c3e02c600fe32a5b0ea7e54addffc7afaeebd6b91daaa492d301',
 };

@@ -61,12 +61,18 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
   },
   m3_moche_recuay: {
     site: { label: 'Huacas de Moche', lat: -8.13, lon: -78.99, side: 'player' },
-    places: [{ label: 'Recuay', lat: -9.72, lon: -77.45, side: 'enemy' }],
+    places: [
+      // The attested contact zone is the southern Moche frontier (Santa, Nepeña), not the huacas.
+      { label: 'Pañamarca (Nepeña)', lat: -9.21, lon: -78.37, side: 'player' },
+      { label: 'Recuay', lat: -9.72, lon: -77.45, side: 'enemy' },
+    ],
   },
   m4_wari: {
     site: { label: 'Wari', lat: -13.06, lon: -74.2, side: 'player' },
     places: [
       { label: 'Pikillacta', lat: -13.61, lon: -71.72, side: 'player' },
+      // Cerro Baúl (Moquegua): the one well-documented Wari–Tiwanaku frontier (Williams 2001).
+      { label: 'Cerro Baúl', lat: -17.11, lon: -70.85, side: 'player' },
       { label: 'Tiahuanaco', lat: -16.55, lon: -68.67, side: 'enemy' },
     ],
   },
@@ -89,7 +95,8 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
   m6_chimu_inca: {
     site: { label: 'Chan Chan', lat: -8.11, lon: -79.07, side: 'enemy' },
     places: [{ label: 'Paramonga', lat: -10.67, lon: -77.83, side: 'player' }],
-    // Túpac Yupanqui's advance by Paramonga and the Santa valley, as the briefing tells it.
+    // Túpac Yupanqui's advance by Paramonga and the Santa valley: Garcilaso's version, the one the mission follows
+    // (Cieza brings him down the coast from Túmbez; Sarmiento has Cápac Yupanqui strike first at Cajamarca).
     routes: [
       {
         side: 'player',
@@ -109,6 +116,9 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
       { label: 'Quito', lat: -0.22, lon: -78.51, side: 'player' },
       { label: 'Cajamarca', lat: -7.16, lon: -78.51, side: 'player' },
       { label: 'Cusco', ...CUSCO, side: 'enemy' },
+      // Sarmiento (ch. LXIV-LXV): Chalco Chima took Huáscar in an ambush in the Cotabambas ravine; Quiuipay
+      // (Quipaipan), half a league from the Cusco, is where the victors camped with him.
+      { label: 'Cotabambas', lat: -13.75, lon: -72.35, side: 'neutral', labelLeft: true },
     ],
     // Atahualpa's generals march south from Quito by Cajamarca and Jauja to the Cusco (1531–1532).
     routes: [
@@ -195,22 +205,22 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
     ],
   },
   m_brena: {
-    site: { label: 'Huamachuco', lat: -7.81, lon: -78.05, side: 'player' },
+    site: { label: 'Concepción', lat: -11.92, lon: -75.31, side: 'player' },
     places: [
-      { label: 'Tarma', lat: -11.42, lon: -75.69, side: 'player' },
-      { label: 'Concepción', lat: -11.92, lon: -75.31, side: 'player' },
+      { label: 'Huancayo', lat: -12.07, lon: -75.21, side: 'enemy' },
+      { label: 'La Oroya', lat: -11.52, lon: -75.9, side: 'enemy' },
       { label: 'Lima', lat: -12.05, lon: -77.03, side: 'enemy' },
     ],
-    // Cáceres' march north from the central sierra to Huamachuco (June–July 1883).
+    // The Chilean evacuation of the Mantaro valley after the July 1882 offensive: Huancayo, Concepción,
+    // Jauja and out by La Oroya toward Lima.
     routes: [
       {
-        side: 'player',
+        side: 'enemy',
         points: [
-          [-11.42, -75.69],
-          [-10.68, -76.26],
-          [-9.93, -76.24],
-          [-8.8, -77.3],
-          [-7.85, -78.0],
+          [-12.07, -75.21],
+          [-11.92, -75.31],
+          [-11.78, -75.5],
+          [-11.52, -75.9],
         ],
       },
     ],

@@ -477,7 +477,7 @@ describe('rigged model assets', () => {
     expect(modelAssetIdsForMatch(HistoricalPeriod.INDEPENDENCE, [CivId.REALISTAS])).toContain('caral_worker');
   });
 
-  it('keeps the morion in 1535–1572 and wears the bicorn in 1780–1826', () => {
+  it('keeps the morion in 1535–1572, the tricorn in 1780 and wears the bicorn in 1810–1826', () => {
     expect(
       unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2, undefined, '', 'm_cusco_1536'),
     ).toEqual({ asset: 'caral_worker', variant: 'realistas_soldier_f' });
@@ -486,7 +486,7 @@ describe('rigged model assets', () => {
     ).toEqual({ asset: 'caral_worker', variant: 'realistas_soldier_f' });
     expect(
       unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2, undefined, '', 'm7_tupac_amaru'),
-    ).toEqual({ asset: 'caral_worker', variant: 'realistas_bicorn_soldier_f' });
+    ).toEqual({ asset: 'caral_worker', variant: 'realistas_tricorn_soldier_f' });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REPUBLIC, CivId.REALISTAS, 2, undefined, '', 'm_real_felipe')).toEqual({
       asset: 'caral_worker',
       variant: 'realistas_bicorn_soldier_f',
@@ -496,7 +496,7 @@ describe('rigged model assets', () => {
     ).toEqual({ asset: 'mounted_rig', variant: 'mounted_realistas' });
     expect(
       unitModelAsset(UnitKind.CAVALRY, Era.VICEROYALTY, CivId.REALISTAS, 2, undefined, '', 'm7_tupac_amaru'),
-    ).toEqual({ asset: 'mounted_rig', variant: 'mounted_realistas_bicorn' });
+    ).toEqual({ asset: 'mounted_rig', variant: 'mounted_realistas_tricorn' });
     expect(unitModelAsset(UnitKind.CAVALRY, Era.REPUBLIC, CivId.REALISTAS, 2)).toEqual({
       asset: 'mounted_rig',
       variant: 'mounted_realistas_bicorn',
@@ -882,6 +882,11 @@ describe('rigged model assets', () => {
     const late = acquireRig('ual_mannequin', 'realistas_bicorn_soldier_m')!;
     expect(late.root.getObjectByName('attire_post_bicorn')).toBeDefined();
     late.dispose();
+
+    const tricorn = acquireRig('ual_mannequin', 'realistas_tricorn_soldier_m')!;
+    expect(tricorn.root.getObjectByName('attire_post_tricorn')).toBeDefined();
+    expect(tricorn.root.getObjectByName('attire_post_bicorn')).toBeUndefined();
+    tricorn.dispose();
   });
 
   it('shapes the bicorn into a two-cornered hat', async () => {

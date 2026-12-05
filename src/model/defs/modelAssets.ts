@@ -145,7 +145,11 @@ const POST_COLONIAL_ROLE_CLIPS: Record<
 const POST_COLONIAL_VARIANT_CLIPS = {
   ...variantClips(POST_COLONIAL_CULTURES, POST_COLONIAL_ROLES, (role) => POST_COLONIAL_ROLE_CLIPS[role]),
   // The late realistas keep the same field clips as the 1535–1572 Spanish, only the headwear changes.
-  ...variantClips(['realistas_bicorn'], POST_COLONIAL_ROLES, (role) => POST_COLONIAL_ROLE_CLIPS[role]),
+  ...variantClips(
+    ['realistas_tricorn', 'realistas_bicorn'],
+    POST_COLONIAL_ROLES,
+    (role) => POST_COLONIAL_ROLE_CLIPS[role],
+  ),
 } as Partial<Record<PostColonialRigVariant, Partial<Record<RigClipState, string | null>>>>;
 
 const REBELDE_VARIANT_CLIPS = variantClips(
@@ -331,7 +335,7 @@ export function unitModelAsset(
   }
   const baseKind = unitBaseKind(kind);
   if (baseKind !== kind) return unitModelAsset(baseKind, era, civ, id, gender, tag, missionId);
-  // 1535/1536/1572 keep the morion; the 1780 and Independence realistas wear the bicorn.
+  // 1535/1536/1572 keep the morion; the 1780 army wears the tricorn and the Independence realistas the bicorn.
   const realistaHat: RealistaHat | null = civ === CivId.REALISTAS ? realistaHatFor(era, missionId) : null;
   if (tag === 'manco_capac' && civ === CivId.INCA_KILLKE) {
     return { asset: TAMBOTOCO_HERO_ASSET_ID, variant: 'inca_killke_soldier_m' };
@@ -405,7 +409,10 @@ export function unitModelAsset(
     const role = postColonialFieldRole(kind);
     if (role) {
       const suffix = unitGender === 'female' ? 'f' : 'm';
-      const culture = postColonial === 'realistas' && realistaHat === 'bicorn' ? 'realistas_bicorn' : postColonial;
+      const culture =
+        postColonial === 'realistas' && realistaHat !== null && realistaHat !== 'morion'
+          ? (`realistas_${realistaHat}` as const)
+          : postColonial;
       return { asset: CARAL_WORKER_ASSET_ID, variant: `${culture}_${role}_${suffix}` as PostColonialRigVariant };
     }
   }

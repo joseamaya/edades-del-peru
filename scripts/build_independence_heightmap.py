@@ -25,6 +25,17 @@ def smoothstep(a: float, b: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
+def mirror(z: float) -> float:
+    """Mirror the composition north-south (+z is south).
+
+    The terraces were authored with the patriot camp south-west and the royalist field north-east, which put
+    Ayacucho north-east of Junín. Ayacucho lies ~220 km south-east of Junín (11.1 S vs 13.0 S), so the field
+    is sampled mirrored: the Junín terrace now sits north-west and the Ayacucho terrace south-east. The
+    mirror is exact on the sample grid (row iz maps to row N-1-iz), so nothing else in the composition moves.
+    """
+    return SOURCE_SIZE - z
+
+
 def noise(x: float, z: float) -> float:
     return (
         math.sin(x * 0.18 + z * 0.13) * 0.22
@@ -34,6 +45,7 @@ def noise(x: float, z: float) -> float:
 
 
 def height(x: float, z: float) -> float:
+    z = mirror(z)
     h = VALLEY + 0.2 * noise(x, z)
     base = smoothstep(45.0, 53.0, x) * (1.0 - smoothstep(84.0, 92.0, x))
     base *= smoothstep(105.0, 113.0, z) * (1.0 - smoothstep(137.0, 145.0, z))
@@ -55,6 +67,7 @@ def height(x: float, z: float) -> float:
 
 def ground_weights(x: float, z: float) -> tuple[float, float, float, float]:
     """Painted ground weights (grass, dirt, sand, rock) in the former 192 m frame."""
+    z = mirror(z)
     base = smoothstep(45.0, 53.0, x) * (1.0 - smoothstep(84.0, 92.0, x))
     base *= smoothstep(105.0, 113.0, z) * (1.0 - smoothstep(137.0, 145.0, z))
     site = smoothstep(118.0, 126.0, x) * (1.0 - smoothstep(152.0, 160.0, x))

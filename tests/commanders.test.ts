@@ -240,7 +240,7 @@ describe('portrait renderer', () => {
 
   it('keeps the modern headwear on the commanders that declare it', () => {
     expect(portraitSvg(COMMANDERS.grau)).toContain('data-crown="bicorne"');
-    expect(portraitSvg(COMMANDERS.bolognesi)).toContain('data-crown="helmet"');
+    expect(portraitSvg(COMMANDERS.bolognesi)).toContain('data-crown="kepi"');
   });
 
   it('labels the image for assistive tech', () => {

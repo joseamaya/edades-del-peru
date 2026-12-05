@@ -156,6 +156,11 @@ function portraitHeadwear(cmd: CommanderDef, accent: string, secondary: string):
     case 'helmet':
       return wrapped(`<path d="M17 24 q15 -13 30 0 v3 h-30 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
         <rect x="15" y="25" width="34" height="2.4" rx="1" fill="${accent}" />`);
+    case 'kepi':
+      // A tall, slightly tapered cap with a band and a short forward visor.
+      return wrapped(`<path d="M21 26 L23 12.5 h17 L42 26 z" fill="${secondary}" stroke="${accent}" stroke-width="1" />
+        <rect x="20.5" y="23" width="22" height="2.4" rx="0.8" fill="${accent}" />
+        <path d="M20 26 h14 q-2 3 -8 3 q-5 0 -6 -3 z" fill="${accent}" opacity="0.85" />`);
     case 'hat':
       return wrapped(`<path d="M11 22 h42 v2.6 h-42 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />
         <path d="M21 22 q11 -11 22 0 z" fill="${secondary}" stroke="${accent}" stroke-width="0.8" />`);

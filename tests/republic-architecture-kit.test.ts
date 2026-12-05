@@ -168,14 +168,16 @@ describe('republican layouts', () => {
     expect(walkable).toEqual(['apron', 'pier']);
   });
 
-  it('closes the Real Felipe curtains and keeps the sally gates open', () => {
+  it('closes the pentagonal Real Felipe curtains and keeps the sally gates open', () => {
     const blockers = realFelipeCityBlockers();
     const anchor = AUTHORED_SITES.real_felipe_site.anchor;
-    expect(blockers).toHaveLength(14);
-    expect(blockersCover(blockers, anchor.x, anchor.z - 12), 'north curtain').toBe(true);
-    expect(blockersCover(blockers, anchor.x + 12, anchor.z), 'east curtain').toBe(true);
-    expect(blockersCover(blockers, anchor.x, anchor.z + 12), 'south gate').toBe(false);
-    expect(blockersCover(blockers, anchor.x - 12, anchor.z), 'west gate').toBe(false);
+    expect(blockers).toHaveLength(20);
+    // A pentagon with five bastions (Rey, Reina, San Felipe, San Carlos, San José), not a square.
+    expect(REAL_FELIPE_CITY_LAYOUT.filter((p) => p.asset === 'bastion')).toHaveLength(5);
+    expect(blockersCover(blockers, anchor.x, anchor.z - 16), 'north bastion').toBe(true);
+    expect(blockersCover(blockers, anchor.x, anchor.z + 12.9), 'south gate').toBe(false);
+    expect(blockersCover(blockers, anchor.x + 12.3, anchor.z + 4), 'east-south-east gate').toBe(false);
+    expect(blockersCover(blockers, anchor.x - 12.3, anchor.z + 4), 'west-south-west curtain').toBe(true);
   });
 
   it('draws every Tarapacá cluster and blocks the houses, not the plaza', () => {

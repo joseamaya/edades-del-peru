@@ -33,7 +33,7 @@ const CASES: CaseSpec[] = [
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
   { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
   { id: 'm_vilcabamba', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
-  { id: 'm_brena', size: 257, hasRiver: false, keepsWater: false, groves: true, bare: true },
+  { id: 'm_brena', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
 ];
 
 function countWeight(field: AuthoredHeightField, channel: number, min: number): number {
@@ -290,6 +290,35 @@ describe('mission-scoped heightfields', () => {
       expect(h, `m_vilcabamba ford depth at z=${z}`).toBeGreaterThan(0.45);
       expect(h, `m_vilcabamba ford is water at z=${z}`).toBeLessThan(2.55);
     }
+  });
+
+  it('runs the Mantaro as a river with one ford under the Breña roads', () => {
+    // The Mantaro is a permanent river, not a dry wash. The roads Pucará → pass (z ~139) and pass →
+    // Ayacucho road (z ~155) cross it on the one ford; elsewhere the channel is water.
+    const { override } = resolve('m_brena');
+    expect(override.river, 'm_brena river metadata').toBeDefined();
+    expect(override.fords?.length, 'm_brena ford metadata').toBeGreaterThan(0);
+    const bedAt = (z: number): number => {
+      const nearest = override.river!.path.reduce((best, p) =>
+        Math.abs(p[1]! - z) < Math.abs(best[1]! - z) ? p : best,
+      );
+      return sampleAuthoredHeight(override, nearest[0]!, z);
+    };
+    for (const z of [139, 155]) {
+      expect(bedAt(z), `m_brena ford depth at z=${z}`).toBeGreaterThan(WATER_LEVEL - 0.75);
+      expect(bedAt(z), `m_brena ford is water at z=${z}`).toBeLessThan(WATER_LEVEL);
+    }
+    for (const z of [60, 100, 200]) {
+      expect(bedAt(z), `m_brena channel at z=${z}`).toBeLessThan(WATER_LEVEL - 0.75);
+    }
+    // Only the river is water: a terrace dipping under the waterline left a pond on a community node.
+    const stray: string[] = [];
+    for (const [x, z] of sampleGrid(SAMPLE_STEPS)) {
+      if (sampleAuthoredHeight(override, x, z) >= WATER_LEVEL) continue;
+      const nearest = Math.min(...override.river!.path.map((p) => Math.hypot(p[0]! - x, p[1]! - z)));
+      if (nearest > override.river!.halfWidth) stray.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+    }
+    expect(stray, 'm_brena water away from the Mantaro').toEqual([]);
   });
 
   it('keeps the coastal and arid pairs apart by water and incision', () => {

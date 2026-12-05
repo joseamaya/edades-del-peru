@@ -134,7 +134,7 @@ export const REPUBLICA_SHOTS = [
       {
         id: 'cine-paso',
         // Guerrillas meeting a Chilean column in the open valley north-west of the camp (on the pass itself,
-        // live fire left blast rings in the frame); Huamachuco and the camp sit in the background.
+        // live fire left blast rings in the frame); Concepción and the camp sit in the background.
         center: [64, 126],
         eye: [-34, 24, 10],
         look: [8, 0, -2],

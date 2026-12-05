@@ -22,11 +22,12 @@ test(
     await expect(cinema.locator('.ed-cine-title')).toHaveText('Tres columnas');
     const map = page.locator('.cine-map-svg');
     await expect(map).toHaveCount(1);
-    // The map draws the mission's three columns and the dashed Pachica reinforcement.
+    // The map draws the mission's three columns (named for their commanders) and the dashed Pachica
+    // reinforcement.
     await expect(map.locator('.cine-map-route-label')).toHaveCount(4);
-    await expect(map.getByText('1.ª columna')).toBeVisible();
-    await expect(map.getByText('2.ª columna')).toBeVisible();
-    await expect(map.getByText('3.ª columna')).toBeVisible();
+    await expect(map.getByText('Ramírez')).toBeVisible();
+    await expect(map.getByText('Santa Cruz')).toBeVisible();
+    await expect(map.getByText('Arteaga')).toBeVisible();
     await expect(map.getByText('Refuerzos')).toBeVisible();
     await page.waitForTimeout(9200);
     await page.screenshot({ path: 'review/cinema-map.png' });

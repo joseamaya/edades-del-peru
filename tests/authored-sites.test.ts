@@ -57,7 +57,8 @@ describe('authored campaign sites', () => {
   it('keeps Yahuar Pampa on its authored Chanca site and heightfield', () => {
     const site = getAuthoredSite('chanca_site')!;
     expect(site.scale).toBeCloseTo(0.7 * CHANCA_COMPOSITION_SCALE, 3);
-    expect(site.anchor.x).toBeCloseTo(112.4 * CHANCA_COMPOSITION_SCALE, 3);
+    // Mirrored east-west (the Chancas came from the west): x 112.4 in the authored 160 m frame becomes 47.6.
+    expect(site.anchor.x).toBeCloseTo((160 - 112.4) * CHANCA_COMPOSITION_SCALE, 3);
     expect(site.anchor.z).toBeCloseTo(60.8 * CHANCA_COMPOSITION_SCALE, 3);
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.ground?.size).toBe(128);
@@ -102,7 +103,8 @@ describe('authored campaign sites', () => {
   it('keeps the colonial mission on its authored site and heightfield', () => {
     const site = getAuthoredSite('colonial_site')!;
     expect(site.scale).toBeCloseTo(0.8667, 3);
-    expect(site.anchor.x).toBeCloseTo(179.733, 3);
+    // The field is mirrored east-west so Cusco lies north-west of Tinta: x 134.8 becomes 192 - 134.8.
+    expect(site.anchor.x).toBeCloseTo(76.267, 3);
     expect(site.anchor.z).toBeCloseTo(97.333, 3);
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.ground?.size).toBe(128);
@@ -123,7 +125,8 @@ describe('authored campaign sites', () => {
     const site = getAuthoredSite('independence_site')!;
     expect(site.scale).toBeCloseTo(0.65 * INDEPENDENCE_COMPOSITION_SCALE, 3);
     expect(site.anchor.x).toBeCloseTo(134.8 * INDEPENDENCE_COMPOSITION_SCALE, 3);
-    expect(site.anchor.z).toBeCloseTo(71 * INDEPENDENCE_COMPOSITION_SCALE, 3);
+    // The field is mirrored north-south so Ayacucho lies south-east of Junín: z 71 becomes 192 - 71.
+    expect(site.anchor.z).toBeCloseTo(121 * INDEPENDENCE_COMPOSITION_SCALE, 3);
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.ground?.weights.length).toBe(128 * 128 * 4);

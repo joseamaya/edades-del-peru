@@ -9,7 +9,7 @@ Se definen tres grandes biomas jugables (más un cuarto opcional), con parámetr
 |---|---|---|---|
 | `costa` | Desierto costero + litoral + valles fluviales | océano Pacífico, arena, oasis de valle, ríos transversales, lomas, humedales | Caral-Supe, Paracas, Moche, Nazca, Chimú, Chincha |
 | `andes` | Cordillera de los Andes | quebradas, pisos ecológicos, laderas, mesetas, **andenes** (terrazas), nevados | Chavín, Recuay, Wari, Chanca, Huanca, Inca |
-| `altiplano` | Meseta del Collao / Titicaca | puna, bofedales, lagunas, **waru-warus** (camellones), chullpas | Tiahuanaco, Collas/Lupaca |
+| `altiplano` | Meseta del Collao / Titicaca | puna, bofedales, lagunas, **waru-warus** (camellones), chullpas (de los señoríos aymaras del Intermedio Tardío, no de Tiahuanaco) | Tiahuanaco, Collas/Lupaca |
 | `selva` (opcional) | Ceja de selva / amazonía | ríos, bosque húmedo, pendientes | escenarios de Chachapoyas o expansión oriental |
 
 ## Rasgos geográficos por civilización

@@ -3,18 +3,23 @@ import { highValleyVegetation } from '../../../model/defs/profiles';
 import { MANTARO_HEIGHTFIELD } from '../../../model/defs/mantaroHeightmap';
 import type { MissionDef } from '../../types';
 
-// La Breña: the Mantaro communities, the ambush passes and the road to Huamachuco/Ayacucho.
+// La Breña: the Mantaro communities, the ambush pass and the July 1882 offensive on the Chilean garrisons of
+// the valley. Huamachuco (La Libertad, 1883) is ~540 km north and is told in the epilogue, not placed here.
+// North-south order on the map follows the valley: Concepción (north), Marcavalle, Pucará (south).
 const BRENA_CAMP = { x: 0.35, z: 0.63 } as const;
 const BRENA_ENEMY = { x: 0.772, z: 0.37 } as const;
 const BRENA_COMMUNITY_1 = { x: 0.28, z: 0.46 } as const;
 const BRENA_COMMUNITY_2 = { x: 0.46, z: 0.54 } as const;
 const BRENA_COMMUNITY_3 = { x: 0.58, z: 0.42 } as const;
 const BRENA_PASS = { x: 0.6, z: 0.55 } as const;
-// Huamachuco is the town the battle is named after, 44 m west of the Chilean camp: at 0.702 the two
-// overlapped and the hold contained the enemy base.
-const BRENA_HUAMACHUCO = { x: 0.6, z: 0.37 } as const;
-const BRENA_RETREAT = { x: 0.28, z: 0.78 } as const;
-const BRENA_CONCEPCION = { x: 0.62, z: 0.5 } as const;
+// Concepción, the Chilean garrison town attacked on 9–10 July 1882, 26 m west of the Chilean camp (at
+// 0.702 the two overlapped and the objective contained the enemy base). East bank of the Mantaro.
+const BRENA_CONCEPCION = { x: 0.6, z: 0.37 } as const;
+const BRENA_AYACUCHO = { x: 0.28, z: 0.78 } as const;
+// The road north out of the valley, toward Jauja and La Oroya: where the evacuating column is harassed.
+const BRENA_OROYA = { x: 0.64, z: 0.2 } as const;
+// South of Concepción on the east bank, toward Huancayo: where the evacuating column starts its march.
+const BRENA_HUANCAYO_ROAD = { x: 0.7, z: 0.55 } as const;
 /** An anchor (0..1) as a world point on the 256 m map. */
 const brenaWorld = (a: { x: number; z: number }) => ({ x: a.x * 256, z: a.z * 256 });
 
@@ -22,17 +27,17 @@ export const mBrena: MissionDef = {
   id: 'm_brena',
   commanders: ['caceres'],
   title: 'El brujo de los Andes',
-  subtitle: 'Sierra central · 1882–1883',
+  subtitle: 'Valle del Mantaro · 1882',
   history:
-    'Tras la caída de Lima, Andrés A. Cáceres organiza la resistencia en la sierra central. La campaña de la Breña combina guerrillas, comunidades campesinas, emboscadas y galgas contra las columnas chilenas.\n' +
-    'La resistencia culmina en Huamachuco (10 de julio de 1883): la munición se agota y la batalla se pierde, pero Cáceres escapa a Ayacucho. El Tratado de Ancón cierra la guerra ese mismo año.',
+    'Tras la caída de Lima (1881), Andrés A. Cáceres organiza la resistencia en la sierra central. La campaña de la Breña combina guerrillas, comunidades campesinas, emboscadas y galgas contra las columnas chilenas que ocupan el valle del Mantaro.\n' +
+    'En julio de 1882 Cáceres lanza su ofensiva: el 9 de julio ataca Marcavalle y Pucará, y entre el 9 y el 10 cae la guarnición chilena de Concepción. Los chilenos evacúan el valle. Un año después la campaña terminará en Huamachuco, en el norte.',
   victory:
-    'Cáceres y parte de la fuerza escapan de Huamachuco. La campaña no gana la guerra, pero sostiene la resistencia hasta el Tratado de Ancón y deja una memoria de guerrilla campesina. La represión y los fusilamientos de Huamachuco se recuerdan sin convertirlos en espectáculo.',
+    'La ofensiva de julio de 1882 obliga a los chilenos a evacuar el valle del Mantaro. Un año después, Cáceres marcha al norte contra Miguel Iglesias, que desde Montán pide la paz con cesión territorial, y es derrotado en Huamachuco (10 de julio de 1883); escapa a Ayacucho. El Tratado de Ancón cierra la guerra en octubre, y Cáceres tardará meses en aceptarlo. Los fusilamientos de Huamachuco se recuerdan sin convertirlos en espectáculo.',
   defeat:
-    'La red de comunidades se deshace y Cáceres cae antes de la retirada. La resistencia de la Breña termina sin jefe y sin capacidad de prolongar la guerra.',
-  outcome: 'retirada',
+    'La red de comunidades se deshace y Cáceres cae antes de la ofensiva. La resistencia de la Breña queda sin jefe y sin capacidad de prolongar la guerra.',
+  outcome: 'resistencia',
   period: HistoricalPeriod.REPUBLIC,
-  periodNote: 'Campaña de la Breña · 1882–1883',
+  periodNote: 'Campaña de la Breña · 1881–1883 · la misión se sitúa en 1882',
   narrator: 'Campaña de la Breña',
   playerCiv: CivId.REPUBLIC,
   enemyCiv: CivId.CHILE,
@@ -46,8 +51,8 @@ export const mBrena: MissionDef = {
       { text: 'Pucará', x: BRENA_COMMUNITY_2.x, z: BRENA_COMMUNITY_2.z, kind: 'region' },
       { text: 'Marcavalle', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, kind: 'region' },
       { text: 'Concepción', x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, kind: 'region' },
-      { text: 'Huamachuco', x: BRENA_HUAMACHUCO.x, z: BRENA_HUAMACHUCO.z, kind: 'region' },
-      { text: 'Camino a Ayacucho', x: BRENA_RETREAT.x, z: BRENA_RETREAT.z, kind: 'region' },
+      { text: 'Río Mantaro', x: 0.54, z: 0.24, kind: 'region' },
+      { text: 'Camino a Ayacucho', x: BRENA_AYACUCHO.x, z: BRENA_AYACUCHO.z, kind: 'region' },
     ],
     base: BRENA_CAMP,
     opening: { x: 0.42, z: 0.58 },
@@ -57,16 +62,16 @@ export const mBrena: MissionDef = {
       flats: [
         { name: 'Valle del Mantaro', x: BRENA_CAMP.x, z: BRENA_CAMP.z, rx: 0.16, rz: 0.12 },
         { name: 'Paso de Marcavalle', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, rx: 0.12, rz: 0.1 },
-        { name: 'Huamachuco', x: BRENA_HUAMACHUCO.x, z: BRENA_HUAMACHUCO.z, rx: 0.12, rz: 0.1 },
+        { name: 'Concepción', x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.12, rz: 0.1 },
       ],
     },
     site: {
       id: 'brena_site',
       y: 5,
       heightField: MANTARO_HEIGHTFIELD,
-      focus: BRENA_HUAMACHUCO,
-      keepout: [{ x: BRENA_HUAMACHUCO.x, z: BRENA_HUAMACHUCO.z, rx: 0.075, rz: 0.075 }],
-      buildKeepout: [{ x: BRENA_HUAMACHUCO.x, z: BRENA_HUAMACHUCO.z, rx: 0.065, rz: 0.065 }],
+      focus: BRENA_CONCEPCION,
+      keepout: [{ x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.075, rz: 0.075 }],
+      buildKeepout: [{ x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.065, rz: 0.065 }],
     },
     roads: [
       {
@@ -81,12 +86,12 @@ export const mBrena: MissionDef = {
       },
       {
         from: { dx: BRENA_PASS.x * 256, dz: BRENA_PASS.z * 256 },
-        to: { dx: BRENA_HUAMACHUCO.x * 256, dz: BRENA_HUAMACHUCO.z * 256 },
+        to: { dx: BRENA_CONCEPCION.x * 256, dz: BRENA_CONCEPCION.z * 256 },
         width: 3,
       },
       {
         from: { dx: BRENA_PASS.x * 256, dz: BRENA_PASS.z * 256 },
-        to: { dx: BRENA_RETREAT.x * 256, dz: BRENA_RETREAT.z * 256 },
+        to: { dx: BRENA_AYACUCHO.x * 256, dz: BRENA_AYACUCHO.z * 256 },
         width: 3,
       },
     ],
@@ -122,7 +127,7 @@ export const mBrena: MissionDef = {
   epilogueImage: 'media/brena/intro-epilogo.webp',
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
   // uses the mission's own geometry (the camp, the three community nodes, the pass and the Chilean column's
-  // camp and target). It states the mission, not its outcome: the escape toward Ayacucho is not shown.
+  // camp and target). It states the mission, not its outcome: the July offensive is told by the act card.
   introStyle: 'cinema',
   intro: [
     {
@@ -137,7 +142,7 @@ export const mBrena: MissionDef = {
     {
       kicker: 'Margen del Mantaro · 1882',
       title: 'Galgas y emboscadas',
-      text: 'Galgas en los pasos, columnas móviles y las comunidades del Mantaro desgastan a las fuerzas chilenas. Desde el nordeste, una columna chilena baja hacia el paso.',
+      text: 'Galgas en los pasos, columnas móviles y las comunidades del Mantaro desgastan a las guarniciones chilenas del valle. Desde el nordeste, una columna chilena baja hacia el paso.',
       seconds: 10,
       source: 'docs/historia/campanas/brena.md',
       map: {
@@ -158,9 +163,9 @@ export const mBrena: MissionDef = {
             side: 'place',
           },
           {
-            x: brenaWorld(BRENA_HUAMACHUCO).x,
-            z: brenaWorld(BRENA_HUAMACHUCO).z - 8,
-            label: 'Huamachuco',
+            x: brenaWorld(BRENA_CONCEPCION).x,
+            z: brenaWorld(BRENA_CONCEPCION).z - 8,
+            label: 'Concepción',
             side: 'place',
           },
           {
@@ -198,7 +203,7 @@ export const mBrena: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'La red de la sierra',
-      text: 'Cáceres manda la resistencia. Organiza la red de comunidades, embosca a la columna chilena en el paso y mantén con vida a tu jefe: la campaña seguirá hasta Huamachuco.',
+      text: 'Cáceres manda la resistencia. Organiza la red de comunidades, embosca a la columna chilena en el paso y prepara la ofensiva contra las guarniciones del valle. Mantén con vida a tu jefe.',
       seconds: 11,
       source: 'docs/historia/campanas/brena.md',
       image: 'media/brena/cine-paso.webp',
@@ -264,25 +269,28 @@ export const mBrena: MissionDef = {
       title: 'Embosca la columna chilena en el paso',
     },
     {
-      id: 'a3_huamachuco',
-      kind: 'hold',
-      pos: { dx: BRENA_HUAMACHUCO.x * 256, dz: BRENA_HUAMACHUCO.z * 256 },
+      id: 'a3_concepcion',
+      kind: 'reach',
+      pos: { dx: BRENA_CONCEPCION.x * 256, dz: BRENA_CONCEPCION.z * 256 },
       radius: 20,
-      time: 60,
-      minUnits: 6,
+      // The garrison holds the town: arriving is not taking it, the town must be cleared. A wider clear
+      // radius stops a defender from stepping out and letting the objective count.
+      clearEnemies: true,
+      clearRadius: 28,
       hidden: true,
       requires: 'a2_galgas',
-      title: 'Sostén Huamachuco hasta agotar la munición',
+      title: 'Asalta la guarnición chilena de Concepción',
     },
     {
-      id: 'a3_retirada',
-      kind: 'reach',
-      entityTag: 'caceres',
-      pos: { dx: BRENA_RETREAT.x * 256, dz: BRENA_RETREAT.z * 256 },
-      radius: 16,
+      id: 'a3_oroya',
+      kind: 'hold',
+      pos: { dx: BRENA_OROYA.x * 256, dz: BRENA_OROYA.z * 256 },
+      radius: 18,
+      time: 40,
+      minUnits: 5,
       hidden: true,
-      requires: 'a3_huamachuco',
-      title: 'Retira a Cáceres hacia Ayacucho',
+      requires: 'a3_concepcion',
+      title: 'Hostiga la retirada chilena hacia La Oroya',
     },
     {
       id: 'a3_caceres',
@@ -351,47 +359,61 @@ export const mBrena: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · Huamachuco',
-          title: 'La última batalla',
+          kicker: 'Acto III · 9 de julio de 1882',
+          title: 'La ofensiva de julio',
           image: 'media/brena/intro-huamachuco.webp',
-          text: 'La campaña se traslada al norte. En Huamachuco la munición se agota; la resistencia debe sostener el campo el tiempo suficiente para retirar a Cáceres.',
+          text: 'Cáceres pasa a la ofensiva contra las guarniciones chilenas del valle: Marcavalle y Pucará son atacadas el 9 de julio, y la guarnición de Concepción, al norte, resiste hasta el día siguiente.',
         },
-        { type: 'objective', objectiveId: 'a3_huamachuco', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_concepcion', state: 'activate', announce: true },
         {
+          // The Concepción garrison: already in the town, it holds its ground instead of marching out.
+          type: 'reinforce',
+          owner: 1,
+          units: [
+            { kind: UnitKind.CHILE_INFANTE, count: 6 },
+            { kind: UnitKind.RIFLEMAN, count: 2 },
+          ],
+          pos: { dx: BRENA_CONCEPCION.x * 256, dz: BRENA_CONCEPCION.z * 256 },
+          radius: 6,
+          objective: 'position',
+        },
+      ],
+    },
+    {
+      id: 't_concepcion',
+      condition: { type: 'objective', objectiveId: 'a3_concepcion', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 9,
+          text: '—Concepción ha caído. Los chilenos evacúan el valle hacia La Oroya: que las montoneras no les den respiro.',
+        },
+        { type: 'objective', objectiveId: 'a3_oroya', state: 'activate', announce: true },
+        {
+          // The evacuating column marches north up the east bank, out of the valley.
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 10 },
-            { kind: UnitKind.RIFLEMAN, count: 3 },
+            { kind: UnitKind.CHILE_INFANTE, count: 6 },
+            { kind: UnitKind.RIFLEMAN, count: 2 },
           ],
-          pos: { dx: BRENA_ENEMY.x * 256, dz: BRENA_ENEMY.z * 256 },
-          radius: 14,
-          target: { dx: BRENA_HUAMACHUCO.x * 256, dz: BRENA_HUAMACHUCO.z * 256 },
+          spawn: { dx: BRENA_HUANCAYO_ROAD.x * 256, dz: BRENA_HUANCAYO_ROAD.z * 256 },
+          pos: { dx: BRENA_OROYA.x * 256, dz: BRENA_OROYA.z * 256 },
+          radius: 8,
+          target: { dx: BRENA_OROYA.x * 256, dz: BRENA_OROYA.z * 256 },
         },
       ],
     },
     {
-      id: 't_huamachuco',
-      condition: { type: 'objective', objectiveId: 'a3_huamachuco', state: 'completed' },
+      id: 't_oroya',
+      condition: { type: 'objective', objectiveId: 'a3_oroya', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—La batalla está perdida, pero no la campaña. Replieguémonos a Ayacucho; que la resistencia siga viva.',
-        },
-        { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_retirada',
-      condition: { type: 'objective', objectiveId: 'a3_retirada', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 9,
-          text: '—Hemos salvado al ejército y al jefe. La guerra terminará en una mesa, pero la sierra no se rindió.',
+          text: '—El valle del Mantaro vuelve a ser nuestro. No es el fin de la guerra: la sierra sigue en pie.',
         },
       ],
     },

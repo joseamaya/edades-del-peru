@@ -58,16 +58,18 @@ describe('culture and era building labels', () => {
     expect(POST_COLONIAL_SPECS.chile.hat).toBe('kepi');
   });
 
-  it('keeps the morion for 1535–1572 and gives the late realistas the bicorn', () => {
+  it('keeps the morion for 1535–1572, the tricorn for 1780 and gives the late realistas the bicorn', () => {
     expect(POST_COLONIAL_SPECS.realistas.hat).toBe('morion');
     expect(realistaHatFor(Era.VICEROYALTY, 'm_lima')).toBe('morion');
     expect(realistaHatFor(Era.VICEROYALTY, 'm_cusco_1536')).toBe('morion');
     expect(realistaHatFor(Era.VICEROYALTY, 'm_vilcabamba')).toBe('morion');
-    expect(realistaHatFor(Era.VICEROYALTY, 'm7_tupac_amaru')).toBe('bicorn');
+    // The bicorn replaced the regulation tricorn only in the late 1790s.
+    expect(realistaHatFor(Era.VICEROYALTY, 'm7_tupac_amaru')).toBe('tricorn');
     expect(realistaHatFor(Era.REPUBLIC, 'm_junta_cusco')).toBe('bicorn');
     expect(realistaHatFor(Era.REPUBLIC, 'm_real_felipe')).toBe('bicorn');
     expect(postColonialSpecForVariant('realistas_soldier_m').hat).toBe('morion');
     expect(postColonialSpecForVariant('realistas_bicorn_soldier_m').hat).toBe('bicorn');
+    expect(postColonialSpecForVariant('realistas_tricorn_soldier_m').hat).toBe('tricorn');
     expect(postColonialSpecForVariant('not_a_variant')).toBeNull();
   });
 

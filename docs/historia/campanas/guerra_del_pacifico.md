@@ -18,13 +18,17 @@
 - **Mapa**: `costa` con litoral y puerto.
 - **En el juego**: la misión representa la **defensa terrestre de Arica (7 de junio de 1880)**, no un combate
   naval. La campaña marítima de Grau y Angamos queda como contexto histórico; el juego no simula el Huáscar ni
-  la escuadra. La misión se juega en tres actos: el **rechazo al parlamento de Salvo** y la mina de los accesos
-  con zapadores; el **bombardeo**, sosteniendo el cuartel y el fuerte; y el **asalto final**, que termina con la
-  caída documentada de la plaza. La guarnición incluye **defensores de Arica** y el asalto chileno. No hay
-  establo, taller de artillería ni academia: las baterías pertenecen al fuerte y la defensa es de
-  **infantería de línea**; el mapa fija la terraza portuaria, la batería y un apostadero chileno. La victoria
-  es táctica: cumplir la defensa y sostener la última línea, no cambiar el desenlace. El epílogo cuenta la
-  caída, la muerte de Bolognesi y la inutilización del *Manco Cápac*.
+  la escuadra. La misión se juega en tres actos: el **rechazo al parlamento de Salvo** (5 de junio) y la
+  revisión de las minas que **Teodoro Elmore** había sembrado antes de caer prisionero (2 de junio); el
+  **bombardeo** de tierra y mar (5 y 6 de junio), sosteniendo los **fuertes del Este**; y el **asalto final**
+  del 7 de junio, que entra desde el este y termina en la **cumbre del Morro de Arica**, al sur de la ciudad,
+  donde cayeron Bolognesi y More. La guarnición incluye **defensores de Arica** y el asalto chileno (planeado
+  por Baquedano y dirigido por Pedro Lagos). No hay establo, taller de artillería ni academia: las baterías
+  pertenecen al fuerte y la defensa es de **infantería de línea**. El mapa fija la terraza portuaria, la
+  batería, el campamento chileno al este (valle de Azapa) y el **Morro** como meseta transitable al sur del
+  puerto, con rampa por el este. La victoria es táctica: cumplir la defensa y sostener la cumbre del Morro,
+  no cambiar el desenlace. El epílogo cuenta la caída, la muerte de Bolognesi y la inutilización del
+  *Manco Cápac*.
 
 ## Tabla de certeza
 
@@ -36,7 +40,10 @@
 | Bolognesi al mando de la guarnición | Documentado | Vicuña Mackenna; Sater. |
 | Parlamento de Juan de la Cruz Salvo y rechazo peruano (5 jun 1880) | Documentado | Vicuña Mackenna; el texto exacto de la respuesta se cita por esta fuente. |
 | «Hasta quemar el último cartucho» | Atribuido | La frase la recoge Vicuña Mackenna (1881); no es un parte oficial. |
-| Minas de Teodoro Elmore en los accesos | Documentado | Vicuña Mackenna; Sater. |
+| Minas de Teodoro Elmore en los accesos | Documentado | Vicuña Mackenna; Sater. Sembradas antes de la llegada chilena; Elmore fue capturado el 2 de junio, cuando estallaron dos minas al paso de la caballería chilena. En el Morro, las minas no estallaron cuando se intentó detonarlas. |
+| Bombardeos del 5 y el 6 de junio | Documentado | Artillería de tierra el 5; tierra y escuadra (*Cochrane*, *Covadonga*, *Magallanes*, *Loa*) el 6. El asalto del 7 empezó a oscuras hacia las 5:30. |
+| Asalto desde el este y caída del Morro | Documentado | El 3.º de Línea tomó la Ciudadela y el 4.º el fuerte Este antes de correr al Morro; el Lautaro atacó los fuertes de la playa al norte. Wikipedia: Batalla de Arica. |
+| Morro de Arica como meseta de 9 m | Abstracción | El promontorio real mide unos 130 m; el mapa conserva su posición (al sur del puerto, sobre el mar) con un relieve simbólico. |
 | Baterías y defensa de Juan Guillermo More | Documentado | Partes y bibliografía. |
 | Cifras de tropas | Aproximado | Perú ≈ 1858 hombres y el *Manco Cápac*; Chile ≈ 5300–6500 (Sater; Ekdahl; Dellepiane). No se muestran como dato duro. |
 | Inutilización del *Manco Cápac* | Documentado | Para evitar su captura; la misión la menciona, no la simula. |

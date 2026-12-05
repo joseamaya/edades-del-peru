@@ -182,7 +182,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   chavin_edificio_a: {
     id: 'chavin_edificio_a',
-    name: 'Edificio A · Pirámide Mayor',
+    name: 'Edificio A · El Castillo',
     sector: 'Chavín',
     role: 'Templo y terraza monumental',
     summary:
@@ -222,7 +222,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chavín',
     role: 'Red interna ceremonial',
     summary:
-      'El conjunto conserva una red de galerías, ductos y drenajes. El juego modela una secuencia representativa, no las 22 galerías completas; el recorrido es una abstracción didáctica de un espacio documentado.',
+      'El conjunto conserva una red de galerías, ductos y drenajes. El juego modela una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada de excavación); el recorrido es una abstracción didáctica de un espacio documentado.',
     confidence: 'documentado; secuencia representativa',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/civilizaciones/chavin.md', 'docs/historia/campanas/chavin.md'],
@@ -242,11 +242,11 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'moche_huaca_luna',
     name: 'Huaca de la Luna',
     sector: 'Moche',
-    role: 'Centro ceremonial y intercambio de élite',
+    role: 'Templo principal; ofrendas de élite',
     summary:
-      'La Huaca de la Luna articula plazas, terrazas y recintos ceremoniales. El intercambio de élite con la sierra está atestiguado por objetos y contactos; la operación de intercambio es una abstracción jugable, no un mercado documentado.',
+      'La Huaca de la Luna fue el templo principal del conjunto: plazas, terrazas, frisos y una plaza de sacrificios. Los talleres y las viviendas estaban en el núcleo urbano entre las dos huacas. El intercambio de élite con la sierra está atestiguado por objetos y contactos; la entrega de ofrendas es una abstracción jugable, no un mercado documentado.',
     confidence: 'planta documentada; secuencia ritual interpretada',
-    citation: 'Dossier de Moche · Huacas del Sol y de la Luna / PUCP',
+    citation: 'Dossier de Moche · Uceda y Morales 2010 / Bourget 2016',
     operation: 'trade',
     operationResource: 'silver',
     operationAmount: 50,
@@ -313,7 +313,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Moche',
     role: 'Agua y agricultura de valle',
     summary:
-      'Los canales moche llevaban agua del valle a los campos y sostenían la producción agrícola. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
+      'Los canales moche llevaban el agua del río Moche a los campos y sostenían la producción agrícola. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
     confidence: 'abstracción jugable sobre práctica documentada',
     citation: 'Dossier de Moche · Cultura moche',
     operation: 'toggle-canal',
@@ -325,9 +325,9 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chanca',
     role: 'Altura fortificada y campamento',
     summary:
-      'La campaña chanca se apoya en alturas y posiciones fortificadas. El pucará de Yahuar Pampa es una reconstrucción volumétrica de esa práctica defensiva; no se conserva una planta exacta de este campamento.',
-    confidence: 'práctica documentada; planta y remates plausibles',
-    citation: 'Dossier de Yahuar Pampa · Betanzos / Pachacuti Yamqui',
+      'Según Sarmiento, los chancas de Asto Huaraca y Tomay Huaraca acamparon en Ichupampa, unas cinco leguas al oeste del Cusco; el mapa acerca ese campamento a la ciudad. El pucará es una reconstrucción volumétrica de un campamento serrano fortificado; no se conserva su planta. «Yahuarpampa», el nombre de la misión, es el que da Garcilaso a la batalla.',
+    confidence: 'campamento documentado; planta, remates y distancia abstraídos',
+    citation: 'Dossier de Yahuar Pampa · Sarmiento, caps. XXVI–XXVIII; Cieza, Señorío, caps. XLIV–XLV; Betanzos',
     sources: ['docs/historia/campanas/yahuar_pampa.md', 'docs/historia/arquitectura.md'],
   },
   chimu_compound: {
@@ -343,13 +343,13 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   chimu_canal: {
     id: 'chimu_canal',
-    name: 'Canal que abastecía Chan Chan',
+    name: 'Canal que regaba los campos de Chan Chan',
     sector: 'Chimú',
-    role: 'Agua y agricultura de la capital',
+    role: 'Riego de los campos de la capital',
     summary:
-      'Las crónicas cuentan que Túpac Yupanqui secó el canal que llevaba agua a Chan Chan y que la ciudad, en el desierto, capituló. La compuerta es una abstracción jugable del corte del agua; no se reconstruye el trazado real.',
-    confidence: 'hecho documentado; trazado y compuerta abstraídos',
-    citation: 'Dossier de la Guerra chimú-inca · fuentes coloniales',
+      'Algunas versiones cuentan que los incas cortaron el agua de riego de Chan Chan; Cieza solo habla de una batalla muy reñida en el valle de Chimu, y Sarmiento no menciona el corte. La ciudad bebía sobre todo de más de 140 pozos escalonados: los canales, salidos del río Moche, regaban campos, así que cortarlos amenazaba las cosechas, no el agua de beber. La compuerta es una abstracción jugable; no se reconstruye el trazado real.',
+    confidence: 'tradición tardía, no confirmada en Cieza ni Sarmiento; trazado y compuerta abstraídos',
+    citation: 'Dossier de la Guerra chimú-inca · Cieza, Señorío, cap. LVIII; Moseley y Day 1982; Ortloff et al. 1982',
     operation: 'toggle-canal',
     sources: ['docs/historia/campanas/chimu_inca.md', 'docs/historia/arquitectura.md'],
   },
@@ -377,7 +377,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   independence_chapel: {
     id: 'independence_chapel',
-    name: 'Capilla y campamento patriota',
+    name: 'Capilla y campamento de campaña',
     sector: 'Independencia',
     role: 'Puesto de mando y campamento de campaña',
     summary:
@@ -414,7 +414,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Huaca de la peregrinación de los Ayar',
     summary:
-      'Huanacaure es el cerro donde Ayar Uchu se convierte en piedra según la tradición recogida por Sarmiento. La ficha lo presenta como huaca de la peregrinación, no como un santuario excavado: la identificación del cerro y su culto son tradición y lectura arqueológica.',
+      'Huanacaure es el cerro donde Ayar Uchu se convierte en piedra según la tradición recogida por Sarmiento; en la versión de Cieza, el petrificado es Ayar Cachi. La ficha lo presenta como huaca de la peregrinación, no como un santuario excavado: la identificación del cerro y su culto son tradición y lectura arqueológica.',
     confidence: 'tradición documentada; identificación del cerro, plausible',
     citation: 'Dossier de Tambotoco · Sarmiento, Cieza y Betanzos',
     sources: ['docs/historia/campanas/tambotoco.md', 'docs/historia/arquitectura.md'],
@@ -436,7 +436,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Riego de valle y palanca política',
     summary:
-      'Las crónicas cuentan que los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. La acequia es una abstracción jugable del riego andino y del control del agua como poder.',
+      'Sarmiento cuenta que, por idea de Mama Huaco, los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. Lo sitúa después de la fundación de Inticancha; la misión adelanta el episodio. La acequia es una abstracción jugable del riego andino y del control del agua como poder.',
     confidence: 'tradición documentada; trazado y compuerta abstraídos',
     citation: 'Dossier de Tambotoco · Sarmiento, segundo cap. XIV',
     operation: 'toggle-canal',

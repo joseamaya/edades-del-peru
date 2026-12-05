@@ -1,9 +1,12 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import { highValleyVegetation } from '../../../model/defs/profiles';
 import type { MissionDef } from '../../types';
 import { CUSCO_COLONIAL } from '../../../model/defs/colonialLayout';
 
 // La Junta del Cusco: the Cusco cabildo, the Apacheta pass, Umachiri and the royalist base.
+// A compressed transect, not a survey: the real campaign went Cusco → La Apacheta in the heights of Arequipa
+// (November 1814, south-west of the Cusco) → retreat to the Puno altiplano → Umachiri (March 1815), which lies
+// between the Cusco and the altiplano. The map strings the three fields on one road for play; the act cards
+// say that months and a change of front separate them.
 const JUNTA_CUSCO = CUSCO_COLONIAL.center;
 // The Junta's base west of the city: the opening army and the cuartel start here.
 const JUNTA_BASE = { x: 52, z: 96 } as const;
@@ -21,7 +24,7 @@ export const mJuntaCusco: MissionDef = {
   title: 'La Junta del Cusco',
   subtitle: 'Cusco–Umachiri · 1814–1815',
   history:
-    'En 1814 el Cusco se levanta contra la Real Audiencia: la junta de los hermanos Angulo nombra capitán general a José Angulo y jefe militar a Mateo García Pumacahua, y envía columnas a Puno, La Paz, Huamanga y Arequipa.\n' +
+    'En 1814 el Cusco se levanta contra la Real Audiencia: la junta de los hermanos Angulo nombra capitán general a José Angulo y jefe militar a Mateo García Pumacahua, y envía tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa.\n' +
     'La campaña se juega como la Junta la vivió: sostener el Cusco, ganar La Apacheta y resistir en Umachiri el tiempo suficiente para que los líderes no caigan todos. La historia terminó en derrota; el epílogo la cuenta.',
   victory:
     'La resistencia en Umachiri gana el tiempo que la Junta necesita para retirarse del campo. La historia documentada sigue su curso: la rebelión será derrotada, Pumacahua ejecutado en Sicuani y Melgar fusilado.',
@@ -78,9 +81,16 @@ export const mJuntaCusco: MissionDef = {
       },
     ],
   },
+  // The Cusco valley has molle and willow; La Apacheta and the Umachiri plain (~3900 m, suni/puna) are ichu
+  // grassland without trees, and the pacay is a warm-valley fruit tree (Pulgar Vidal). The vegetation is not
+  // zoned per area yet, so the whole map keeps a thin molle/willow cover and an ichu ground layer.
   mapOverrides: {
     vegetationKit: 'andes',
-    vegetation: highValleyVegetation(0.35),
+    vegetation: {
+      density: 0.2,
+      variants: { molle: 0.7, sauce: 0.3, pacay: 0, broad: 0, needle: 0 },
+      groundCoverWeights: { grass: 0.4, ichu: 1.6 },
+    },
   },
   atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d3d5' },
   timeOfDay: 'morning',
@@ -93,12 +103,15 @@ export const mJuntaCusco: MissionDef = {
     units: [
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 5 },
       { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 14 },
+      // The Junta had a few hundred flintlock muskets for thousands of men (lances, slings, maces): no rifles.
       { kind: UnitKind.MUSKETEER, dx: 10, dz: 2, count: 3 },
-      { kind: UnitKind.RIFLEMAN, dx: 10, dz: -2, count: 2 },
+      { kind: UnitKind.MUSKETEER, dx: 10, dz: -2, count: 2 },
       { kind: UnitKind.PATRIOTA_MONTONERA, dx: 14, dz: 0, count: 3 },
       { kind: UnitKind.ARTILLERY, dx: 6, dz: 8, count: 1, tag: 'artilleria_junta' },
       { kind: UnitKind.CAVALRY, dx: 6, dz: 0, count: 1, tag: 'pumacahua' },
-      { kind: UnitKind.RIFLEMAN, dx: 7, dz: 0, count: 1, tag: 'melgar' },
+      // Melgar was not in the Cusco in August 1814: he joined Pumacahua's column at Chuquibamba in November,
+      // on the road to Arequipa, as auditor de guerra. He waits on that road, short of La Apacheta.
+      { kind: UnitKind.MUSKETEER, dx: 56, dz: 62, count: 1, tag: 'melgar' },
     ],
   },
   mark: [{ tag: 'centro_realista', kind: BuildingKind.CENTER, owner: 1 }],
@@ -124,8 +137,8 @@ export const mJuntaCusco: MissionDef = {
     },
     {
       kicker: 'Expediciones · 1814–1815',
-      title: 'Cuatro columnas',
-      text: 'La Junta envía columnas a Puno, La Paz, Huamanga y Arequipa. Desde el Alto Perú baja la división de Ramírez: tropa veterana, con artillería y caballería, frente a miles de hombres mal armados.',
+      title: 'Tres expediciones',
+      text: 'La Junta envía expediciones a Huamanga, a Puno y La Paz, y a Arequipa. Desde el Alto Perú baja la división de Ramírez: tropa veterana y disciplinada frente a miles de hombres con pocos fusiles.',
       seconds: 12,
       source: 'docs/historia/campanas/junta_cusco.md',
       map: {
@@ -211,8 +224,8 @@ export const mJuntaCusco: MissionDef = {
     BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
-  // The two starting riflemen are the Junta's scarce elite; the trainable line is militia, muskets,
-  // montoneras, cavalry and artillery.
+  // The few muskets are the Junta's scarce firearms; the trainable line is militia, muskets, montoneras,
+  // cavalry and artillery.
   allowedTechs: [
     'irrigation_canal',
     'silver_metallurgy',
@@ -338,7 +351,7 @@ export const mJuntaCusco: MissionDef = {
           kicker: 'Acto II · 9–10 de noviembre de 1814',
           title: 'La Apacheta',
           image: 'media/junta/intro-apacheta.webp',
-          text: 'La columna de Pumacahua marcha sobre Arequipa. En La Apacheta derrota a la vanguardia de Picoaga; la ciudad se rinde, pero el ejército de Ramírez ya baja del Alto Perú.',
+          text: 'La columna de Pumacahua marcha sobre Arequipa; en el camino se le une Mariano Melgar. En La Apacheta derrota a las fuerzas de Picoaga y del intendente Moscoso, que caen prisioneros. La ciudad se rinde, pero el ejército de Ramírez ya baja del Alto Perú.',
         },
         { type: 'objective', objectiveId: 'a2_apacheta', state: 'activate', announce: true },
       ],
@@ -359,7 +372,7 @@ export const mJuntaCusco: MissionDef = {
           owner: 1,
           units: [
             { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.RIFLEMAN, count: 1 },
+            { kind: UnitKind.MUSKETEER, count: 1 },
             { kind: UnitKind.REALISTA_DRAGON, count: 1 },
           ],
           spawn: JUNTA_APACHETA_ENTRY,
@@ -378,7 +391,7 @@ export const mJuntaCusco: MissionDef = {
           kicker: 'Acto III · 11 de marzo de 1815',
           title: 'Umachiri',
           image: 'media/junta/intro-umachiri.webp',
-          text: 'La división de Ramírez, veterana del Alto Perú, alcanza a la Junta en el llano de Umachiri. Los rebeldes son muchos, pero tienen pocos fusiles; la artillería y la caballería realistas deciden el campo.',
+          text: 'Meses después, ya en el altiplano de Puno, la división de Ramírez alcanza a la Junta en el llano de Umachiri. Melgar dirige la artillería rebelde, pero la infantería veterana de Ramírez cruza el río Llalli bajo el fuego, con el agua al pecho, y carga: la línea de la Junta, con pocos fusiles, se rompe.',
         },
         { type: 'objective', objectiveId: 'a3_umachiri', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_melgar', state: 'activate' },
@@ -400,9 +413,10 @@ export const mJuntaCusco: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 7 },
-            { kind: UnitKind.RIFLEMAN, count: 3 },
-            { kind: UnitKind.REALISTA_DRAGON, count: 2 },
+            // Ramírez won with his veteran infantry crossing the Llalli and charging, not with horse or guns.
+            { kind: UnitKind.SOLDIER, count: 8 },
+            { kind: UnitKind.MUSKETEER, count: 3 },
+            { kind: UnitKind.REALISTA_DRAGON, count: 1 },
           ],
           spawn: JUNTA_UMACHIRI_ENTRY,
           pos: { dx: JUNTA_UMACHIRI.x, dz: JUNTA_UMACHIRI.z },

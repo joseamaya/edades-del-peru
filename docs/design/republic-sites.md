@@ -92,8 +92,10 @@ was checked against:
 - **Arica.** The 30 × 22 m packed terrace, the battery facing the Pacific, the warehouse behind it and the
   pier running west. Only the battery and warehouse block; the apron and pier are walkable. The battery
   card still points at the drawn piece.
-- **Real Felipe.** Four closed curtains on the north and east, four open 4 m sally gates on the south and
-  west (the scripted sortie leaves through them), four corner bastions, a 30 × 24 m courtyard, the magazine
+- **Real Felipe.** A regular pentagon of five bastions (the real trace is an irregular pentagon with five
+  bastions and the Rey and Reina towers, which the kit does not draw yet), curtains laid as short segments so
+  the slanted sides block tightly, 4 m sally gates on the south and east-south-east sides (the scripted sortie
+  leaves through them toward the Bellavista camp), the 30 × 24 m courtyard scaled to 18 × 18 m, the magazine
   in the north-west quadrant and the well in the south-east one. The courtyard stays open; the generic
   enemy centre and houses still spawn inside the fort, as the mission's besieged garrison.
 - **Tarapacá.** The 18 × 11 m plaza at the village centre, the chapel closing the west end, two rows of

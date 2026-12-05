@@ -1,5 +1,4 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import { highValleyVegetation } from '../../../model/defs/profiles';
 import type { MissionDef } from '../../types';
 import { chavinKeepout } from '../../../model/defs/chavinCity';
 
@@ -9,40 +8,47 @@ const CHAVIN_MAP_SIZE = 256;
 const CHAVIN_BASE = { x: 0.3, z: 0.61 } as const;
 /** The ceremonial terrace: the Old Temple's forecourt (what `ref: 'site'` resolves to). */
 const CHAVIN_SITE_FOCUS = { x: 0.51, z: 0.456 } as const;
-/** The Mosna's course across the map, and its ford. */
+/**
+ * The Huachecsa's course west to east, north of the terrace, and the pilgrims' crossing on it; the Mosna runs
+ * north to south past the temple's east flank, and the two meet at the terrace's north-east corner
+ * (UNESCO 330; scripts/build_chavin_heightmap.py draws both channels).
+ */
 const CHAVIN_RIVER_Z = 0.2;
 const CHAVIN_FORD_X = 0.36;
+const CHAVIN_MOSNA_X = 0.79;
 /** World metres of a map fraction, for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * CHAVIN_MAP_SIZE, z: p.z * CHAVIN_MAP_SIZE });
 const CHAVIN_BASE_AT = world(CHAVIN_BASE);
 const CHAVIN_SITE_AT = world(CHAVIN_SITE_FOCUS);
 const CHAVIN_FORD_AT = world({ x: CHAVIN_FORD_X, z: CHAVIN_RIVER_Z });
+const CHAVIN_MOSNA_AT = world({ x: CHAVIN_MOSNA_X, z: 0.62 });
 
 export const m2Chavin: MissionDef = {
   id: 'm2_chavin',
   title: 'El Oráculo de Chavín',
-  subtitle: 'Horizonte Temprano · c. 900–200 a.C.',
-  periodNote: 'La misión se sitúa c. 900–200 a.C.',
+  // Burger 2019 (AMS): Urabarriu 950–800, Chakinani 800–700, Janabarriu 700–400 cal a.C.; abandoned by 400.
+  subtitle: 'Horizonte Temprano · c. 950–400 a.C.',
+  periodNote: 'La misión se sitúa c. 950–400 a.C.',
   history:
     'Chavín de Huántar, a 3180 msnm en el Callejón de Conchucos, es el gran centro ceremonial de los Andes. Peregrinos de lejos traen ofrendas al oráculo; con ellas se construye y se sostiene el templo.\n' +
     'No hay guerra documentada: tu poder es el prestigio del culto. Acompaña el crecimiento del Templo Viejo y del Templo Nuevo, recibe peregrinos y sostén el centro hasta el declive que las fuentes describen.',
   victory:
-    'La influencia de Chavín se extendió por buena parte de los Andes centrales. Hacia 500–200 a.C. su prestigio se fragmentó y el centro ceremonial dejó de ser el eje del poder andino.',
+    'La influencia de Chavín se extendió por buena parte de los Andes centrales. Hacia 500–400 a.C. el centro ceremonial dejó de funcionar como oráculo; su influencia se fragmentó en tradiciones regionales.',
   defeat: 'El oráculo pierde su prestigio y el centro ceremonial declina antes de tiempo.',
   period: HistoricalPeriod.EARLY_HORIZON,
   narrator: 'Voz de los peregrinos',
   epilogueImage: 'media/chavin/intro-declive.webp',
-  // Played as a letterboxed film (scripts/capture_cinema.mjs): the temple in the Mosna valley, a map drawn
-  // from this mission's own geometry (the pilgrims' camp, the ford and the ceremonial terrace), then the
+  // Played as a letterboxed film (scripts/capture_cinema.mjs): the temple at the confluence, a map drawn
+  // from this mission's own geometry (the pilgrims' camp, the two rivers and the ceremonial terrace), then the
   // pilgrims at the plaza. There is no documented war, so the map has no enemy. It does not tell the
   // decline: the act cards and the epilogue do.
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'CALLEJÓN DE CONCHUCOS · c. 900 a.C.',
-      title: 'Entre el río y las alturas',
-      text: 'A 3180 msnm, el río Mosna cruza un valle estrecho entre montañas. Allí, donde se cruzan los caminos de la sierra y la costa, crece un centro ceremonial.',
-      seconds: 10,
+      kicker: 'CALLEJÓN DE CONCHUCOS · c. 950 a.C.',
+      title: 'Entre los ríos y las alturas',
+      text: 'A 3180 msnm, donde el Huachecsa se une al Mosna, en un valle estrecho entre montañas, se cruzan los caminos que unen la costa, la sierra y la selva. Allí crece un centro ceremonial.',
+      seconds: 12,
       source: 'docs/historia/campanas/chavin.md',
       image: 'media/chavin/cine-valle.webp',
       motion: 'push',
@@ -50,15 +56,16 @@ export const m2Chavin: MissionDef = {
     {
       kicker: 'EL ORÁCULO',
       title: 'Peregrinos y ofrendas',
-      text: 'El oráculo de Chavín atrae a peregrinos de lejos. Traen plata, conchas y obsidiana; a cambio buscan consejo y participación en un culto que se extiende por los Andes.',
+      text: 'El oráculo atrae a peregrinos de lejos. Traen conchas spondylus y strombus del mar cálido, obsidiana y cerámica fina; buscan consejo y un culto que se extiende por los Andes.',
       seconds: 11,
       source: 'docs/historia/civilizaciones/chavin.md',
       map: {
-        // The valley between the pilgrims' camp, the Mosna and the ceremonial terrace.
-        view: { x: 40, z: 30, size: 144 },
+        // The valley between the pilgrims' camp, the two rivers and the ceremonial terrace.
+        view: { x: 40, z: 30, size: 176 },
         marks: [
           { x: CHAVIN_SITE_AT.x, z: CHAVIN_SITE_AT.z - 12, label: 'Chavín de Huántar', side: 'place' },
-          { x: CHAVIN_SITE_AT.x - 2, z: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE - 8, label: 'Río Mosna', side: 'place' },
+          { x: CHAVIN_SITE_AT.x - 2, z: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE - 8, label: 'Río Huachecsa', side: 'place' },
+          { x: CHAVIN_MOSNA_AT.x - 4, z: CHAVIN_MOSNA_AT.z, label: 'Río Mosna', side: 'place' },
           { x: CHAVIN_BASE_AT.x, z: CHAVIN_BASE_AT.z + 8, label: 'Peregrinos', side: 'player', delay: 0.6 },
         ],
         routes: [
@@ -73,7 +80,7 @@ export const m2Chavin: MissionDef = {
           },
           {
             side: 'player',
-            label: 'Camino del Mosna',
+            label: 'Camino del Huachecsa',
             dashed: true,
             points: [
               { x: CHAVIN_FORD_AT.x, z: CHAVIN_FORD_AT.z },
@@ -107,7 +114,8 @@ export const m2Chavin: MissionDef = {
     labels: [
       { text: 'Chavín de Huántar', ...CHAVIN_SITE_FOCUS, kind: 'settlement' },
       { text: 'Callejón de Conchucos', ...CHAVIN_BASE, kind: 'region' },
-      { text: 'Río Mosna', x: 0.5, z: CHAVIN_RIVER_Z, kind: 'water' },
+      { text: 'Río Huachecsa', x: 0.4, z: CHAVIN_RIVER_Z, kind: 'water' },
+      { text: 'Río Mosna', x: CHAVIN_MOSNA_X, z: 0.62, kind: 'water' },
     ],
     base: { ...CHAVIN_BASE },
     site: {
@@ -120,9 +128,9 @@ export const m2Chavin: MissionDef = {
       phase: 'old_temple_foundation',
     },
     terrain: {
-      // The Mosna valley and the flat ceremonial terrace.
+      // The Huachecsa valley and the flat ceremonial terrace (the authored heightfield also draws the Mosna).
       river: {
-        name: 'Valle del Mosna',
+        name: 'Valle del Huachecsa',
         z: CHAVIN_RIVER_Z,
         width: 0.035,
         valleyWidth: 0.13,
@@ -135,14 +143,19 @@ export const m2Chavin: MissionDef = {
   },
   mapOverrides: {
     terrain: { riverCount: 0, terraceChance: 0.1 },
-    climate: { aridity: 0.05, moisture: 0.8, temperature: 0.3 },
-    vegetation: highValleyVegetation(0.8),
+    // Quechua region of Conchucos (~3150 m), with a marked dry season (Pulgar Vidal 1987): molle and riverside
+    // willows, no pacay (a lower-valley tree). Aliso and quishuar belong here too, but the andes kit has no
+    // model for them yet.
+    climate: { aridity: 0.2, moisture: 0.55, temperature: 0.3 },
+    vegetation: { density: 0.7, variants: { molle: 0.65, sauce: 0.35, pacay: 0, broad: 0, needle: 0 } },
     resources: { tree: 0.8, mine: 0.6, well: 0.5, hunt: 0.4, berry: 0.6 },
     culturalLandscape: null,
     groundTint: '#b9d29a',
     vegetationKit: 'andes',
   },
   startingEra: Era.REGIONAL_STATES,
+  // Regional States is a technical level here (docs/design/chavin-model-mission.md): the stats show the period.
+  statsPeriod: true,
   // Same 256 m transect and crossing band as Caral (see caral-model-mission.md §Pacing and map scale).
   unitSpeedScale: 0.75,
   // Chavín has no documented war: dwellings, storehouses, fields and the pilgrimage fair, no army.
@@ -177,7 +190,7 @@ export const m2Chavin: MissionDef = {
       // offering could be handed over before the column reached the ceremonial centre.
       hidden: true,
       requires: 'a1_llegada',
-      title: 'Acto I · Entrega 100 de plata como ofrenda en el Edificio B',
+      title: 'Acto I · Entrega 100 de ofrendas (plata en el juego) en el Edificio B',
     },
     {
       id: 'a1_plaza',
@@ -275,7 +288,7 @@ export const m2Chavin: MissionDef = {
       hidden: true,
       requires: 'a1_ofrenda',
       optional: true,
-      title: 'Acto II · Ofrenda mayor: entrega 400 de plata en el Edificio B',
+      title: 'Acto II · Ofrenda mayor: entrega 400 de ofrendas (plata en el juego) en el Edificio B',
     },
     {
       id: 'a3_portada',
@@ -308,7 +321,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Somos peregrinos del oráculo. Traemos ofrendas de lejos: plata, conchas y obsidiana. El templo nos recibe y nosotros lo sostenemos.',
+          text: 'Somos peregrinos del oráculo. Traemos ofrendas de lejos: conchas spondylus y strombus del mar cálido, obsidiana de la sierra sur y cerámica fina. El templo nos recibe y nosotros lo sostenemos.',
           duration: 9,
         },
       ],
@@ -371,7 +384,7 @@ export const m2Chavin: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 100, food: 100 } },
         {
           type: 'act',
-          kicker: 'Acto III · c. 500 a.C.',
+          kicker: 'Acto III · c. 700 a.C.',
           title: 'El Templo Nuevo',
           image: 'media/chavin/intro-nuevo.webp',
           text: 'Con el prestigio del oráculo, la comunidad amplía el centro ceremonial: el Templo Nuevo, la Portada de las Falcónidas y nuevas plazas. La influencia de Chavín se extiende por los Andes.',
@@ -401,7 +414,7 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'apogee' },
         {
           type: 'act',
-          kicker: 'Acto IV · c. 500–200 a.C.',
+          kicker: 'Acto IV · c. 500–400 a.C.',
           title: 'El último peregrinaje',
           image: 'media/chavin/intro-declive.webp',
           text: 'La influencia de Chavín empieza a fragmentarse. Los peregrinos siguen llegando, pero los centros regionales crecen. Recorre el centro ceremonial y sus testimonios: el epílogo retoma el declive documentado.',
@@ -425,7 +438,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las galerías, ductos y drenajes recorren el interior del templo. El juego modela una secuencia representativa, no las 22 galerías completas.',
+          text: 'Las galerías, ductos y drenajes recorren el interior del templo. El juego modela una secuencia representativa, no las más de treinta galerías conocidas: la cifra crece con cada temporada de excavación.',
         },
       ],
     },
@@ -445,7 +458,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los arqueólogos debaten la cronología de Chavín: la construcción monumental y su declive no tienen fechas cerradas. La secuencia del juego es una síntesis divulgativa.',
+          text: 'Los arqueólogos debaten la cronología de Chavín: Rick fecha el inicio de la construcción antes de 1200 a.C.; Burger, hacia 950 a.C. Ambos sitúan el abandono del centro hacia 500–400 a.C. La secuencia del juego es una síntesis divulgativa.',
         },
       ],
     },

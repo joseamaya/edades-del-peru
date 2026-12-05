@@ -49,7 +49,7 @@ const SHOTS = [
     mission: 'm_real_felipe',
     dir: 'real-felipe',
     id: 'baterias',
-    at: [129.3, 133.1],
+    at: [208.6, 140.8],
     height: 38,
     time: 0.55,
   },
@@ -97,8 +97,8 @@ try {
         if (shot.mission === 'm_real_felipe' && shot.id === 'baterias') {
           // The two batteries are the player's objective, not a starting building: stage the line the card
           // names, or the frame is empty sand.
-          g.spawnScriptedBuilding('fortress', 0, 0.46 * 256, 0.56 * 256);
-          g.spawnScriptedBuilding('fortress', 0, 0.55 * 256, 0.48 * 256);
+          g.spawnScriptedBuilding('fortress', 0, 0.83 * 256, 0.6 * 256);
+          g.spawnScriptedBuilding('fortress', 0, 0.8 * 256, 0.5 * 256);
         }
         let t = 1;
         for (let i = 0; i < 30; i++) {

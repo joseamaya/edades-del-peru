@@ -25,18 +25,24 @@ import {
   CARAL_RIVER_PATH,
 } from './caralHeightmap';
 import {
+  CHAVIN_FORDS,
   CHAVIN_GROUND,
   CHAVIN_GROUND_SIZE,
   CHAVIN_HEIGHTMAP,
   CHAVIN_HEIGHTMAP_SIZE,
   CHAVIN_HEIGHTMAP_WORLD_SIZE,
+  CHAVIN_RIVER_HALF_WIDTH,
+  CHAVIN_RIVER_PATH,
 } from './chavinHeightmap';
 import {
+  MOCHE_FORDS,
   MOCHE_GROUND,
   MOCHE_GROUND_SIZE,
   MOCHE_HEIGHTMAP,
   MOCHE_HEIGHTMAP_SIZE,
   MOCHE_HEIGHTMAP_WORLD_SIZE,
+  MOCHE_RIVER_HALF_WIDTH,
+  MOCHE_RIVER_PATH,
 } from './mocheHeightmap';
 import { mocheLength, mochePoint } from './mocheSite';
 import {
@@ -54,7 +60,7 @@ import {
   CHANCA_HEIGHTMAP_SIZE,
   CHANCA_HEIGHTMAP_WORLD_SIZE,
 } from './chancaHeightmap';
-import { chancaLength, chancaPoint } from './chancaSite';
+import { CHANCA_SITE_GROUND, CHANCA_SITE_HEIGHTMAP, chancaLength, chancaPoint } from './chancaSite';
 import {
   CHIMU_GROUND,
   CHIMU_GROUND_SIZE,
@@ -455,8 +461,11 @@ const TARAPACA_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
   { x: TARAPACA_CITY_ANCHOR.x / 256, z: TARAPACA_CITY_ANCHOR.z / 256, rx: 0.095, rz: 0.075 },
 ];
 
-/** The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. */
-export const COLONIAL_SITE_POINT = colonialPoint({ x: 134.8, z: 73 });
+/**
+ * The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. The field is mirrored east-west
+ * (Cusco lies north-west of Tinta), so the authored x 134.8 becomes 192 - 134.8.
+ */
+export const COLONIAL_SITE_POINT = colonialPoint({ x: 57.2, z: 73 });
 
 export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   caral_site: {
@@ -542,6 +551,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       worldSize: CHAVIN_HEIGHTMAP_WORLD_SIZE,
       heights: CHAVIN_HEIGHTMAP,
       ground: { size: CHAVIN_GROUND_SIZE, weights: CHAVIN_GROUND },
+      // The Huachecsa north of the terrace and the Mosna past its east flank, with one ford over the Mosna.
+      river: { path: CHAVIN_RIVER_PATH, halfWidth: CHAVIN_RIVER_HALF_WIDTH },
+      fords: CHAVIN_FORDS,
     },
     pathCellSize: 1,
     heritageProxies: [
@@ -594,6 +606,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       worldSize: MOCHE_HEIGHTMAP_WORLD_SIZE,
       heights: MOCHE_HEIGHTMAP,
       ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND },
+      // The Moche river north of the huacas, with one ford to the strip beyond it.
+      river: { path: MOCHE_RIVER_PATH, halfWidth: MOCHE_RIVER_HALF_WIDTH },
+      fords: MOCHE_FORDS,
     },
     pathCellSize: 1,
     heritageProxies: [
@@ -706,11 +721,13 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: chancaPoint({ x: 112.4, z: 60.8 }),
     cameraHeight: chancaLength(48),
     framing: 'site-biased',
+    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`); Vilcabamba keeps the
+    // authored field.
     heightField: {
       size: CHANCA_HEIGHTMAP_SIZE,
       worldSize: CHANCA_HEIGHTMAP_WORLD_SIZE,
-      heights: CHANCA_HEIGHTMAP,
-      ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_GROUND },
+      heights: CHANCA_SITE_HEIGHTMAP,
+      ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_SITE_GROUND },
     },
     pathCellSize: 1,
     heritageProxies: [
@@ -726,7 +743,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: [...chancaCityBlockers(), ...citySkirtBlockers('chanca_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),
-    buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],
+    buildKeepout: [{ x: 0.2975, z: 0.38, rx: 0.085, rz: 0.075 }],
     wallCollision: {
       // The Wari kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],
@@ -819,7 +836,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: [...colonialCityBlockers(COLONIAL_SITE_POINT), ...citySkirtBlockers('colonial_site')],
     simulationCollision: true,
     blockerPadding: colonialLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [{ x: 0.298, z: 0.38, rx: 0.1, rz: 0.11 }],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,
@@ -833,7 +850,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   independence_site: {
     id: 'independence_site',
-    label: 'Capilla y campamento patriota de Ayacucho',
+    label: 'Capilla y campamento de la pampa de Ayacucho',
     modelName: 'independence_site',
     hideModel: true,
     style: 'independence',
@@ -862,7 +879,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: independenceCityBlockers(),
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.37, rx: 0.065, rz: 0.065 }],
+    buildKeepout: [{ x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 }],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: independenceLength(1.2),
@@ -1008,7 +1025,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: brenaCityBlockers(),
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
-    // The mission overrides this with its Huamachuco keepout (0.6); this default covers the camp.
+    // The mission overrides this with its Concepción keepout (0.6); this default covers the camp.
     buildKeepout: [{ x: 0.702, z: 0.37, rx: 0.065, rz: 0.065 }],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: independenceLength(1.2) },
     walkableCorridor: { width: independenceLength(8) },
@@ -1223,7 +1240,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: chancaLength(1.2) },
     walkableCorridor: { width: chancaLength(8) },
-    // The Urubamba runs dark and quiet under the canopy: low foam keeps the narrow channel from reading
+    // The Chontabamba runs dark and quiet under the canopy: low foam keeps the narrow channel from reading
     // as a white ribbon, and the green water separates it from the coastal missions' turquoise sea.
     terrain: {
       ...DEFAULT_SITE_TERRAIN,

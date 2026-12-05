@@ -60,8 +60,9 @@ test('m_real_felipe builds two batteries with real commands', async ({ page }) =
       }
     };
 
-    placeBattery(0.46 * 256, 0.56 * 256);
-    placeBattery(0.55 * 256, 0.48 * 256);
+    // The batteries stand between Salom's Bellavista camp (east) and the fortress.
+    placeBattery(0.83 * 256, 0.6 * 256);
+    placeBattery(0.8 * 256, 0.5 * 256);
 
     const dt = 1 / 60;
     let t = 0;

@@ -326,7 +326,8 @@ export const TECHS: TechDef[] = [
   {
     id: 'moche_metallurgy',
     name: 'Metalurgia Moche',
-    description: 'Los talleres de la Huaca de la Luna templan las armas: +10% de ataque a las unidades.',
+    description:
+      'Los talleres del núcleo urbano entre las huacas endurecen a martillo las porras de cobre arsenical: +10% de ataque a las unidades.',
     cost: cost({ silver: 160, wood: 100 }),
     time: 55,
     minPeriod: HistoricalPeriod.EARLY_INTERMEDIATE,
@@ -416,8 +417,10 @@ export const TECHS: TechDef[] = [
   },
   {
     id: 'wari_mitimaes',
-    name: 'Mitimaes',
-    description: 'Los reasentamientos wari agilizan la logística: +10% de velocidad de las unidades.',
+    // The id keeps the old name for saves; mitmaq is an Inca institution, so the label is «Colonos wari».
+    name: 'Colonos wari',
+    description:
+      'Colonos asentados en los centros provinciales agilizan la logística (hipótesis arqueológica; los incas llamarán mitimaes a una institución parecida): +10% de velocidad de las unidades.',
     cost: cost({ food: 150, silver: 100 }),
     time: 55,
     minPeriod: HistoricalPeriod.MIDDLE_HORIZON,

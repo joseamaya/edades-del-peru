@@ -5,13 +5,18 @@
 - **Núcleo**: **Huaman Karpa** (capital); asentamientos en cimas de cerros.
 - **Organización**: confederación de pueblos (Hanan Chanca y Hurin Chanca); sociedad de jefatura teocrática
   y militarista; deidad felínica.
-- **Militar**: guerreros; se pintaban el rostro y llevaban la momia de sus antepasados. En **1438**, al mando
-  de **Anccu Hualloc** (Anco Huayllu), atacaron el Cusco con una gran fuerza.
-- **Personajes** (según crónicas): **Uscovilca** y **Ancovilca** (líderes míticos), **Anccu Hualloc**
-  (caudillo de 1438), generales **Asto Huaraca** y **Tomay Huaraca**.
-- **Desenlace**: derrota ante **Cusi Yupanqui** (luego **Pachacútec**) en **Yahuar Pampa** (1438); tras la
-  derrota se integraron al Tahuantinsuyo como aliados militares.
-- **En el juego**: mapa `andes`; enfrentamiento con **Inca** (1438).
+- **Militar**: guerreros; se pintaban el rostro y llevaban la momia de sus antepasados. Hacia **1438**
+  (cronología tradicional; el radiocarbono apunta a c. 1400), guiados por los sinchis **Asto Huaraca** y
+  **Tomay Huaraca** y con la imagen de **Uscovilca**, atacaron el Cusco desde el oeste (Sarmiento, caps.
+  XXVI–XXVIII; Cieza, *Señorío*, caps. XLIV–XLV).
+- **Personajes** (según crónicas): **Uscovilca** y **Ancovilca** (líderes míticos; Betanzos da a Uscovilca
+  como caudillo), los sinchis **Asto Huaraca** y **Tomay Huaraca**. **Hancohuallu** (Anco Huayllu) es el
+  caudillo de la versión de Garcilaso, donde el vencedor es el príncipe Viracocha; en Sarmiento, Anco Ayllo es
+  un capitán chanca posterior, ya al servicio inca.
+- **Desenlace**: derrota ante **Cusi Yupanqui** (luego **Pachacútec**), primero ante el Cusco y luego en
+  **Ichupampa**; «Yahuarpampa» es el nombre que da Garcilaso a la batalla. Tras la derrota se integraron al
+  Tahuantinsuyo como aliados militares.
+- **En el juego**: mapa `andes`; enfrentamiento con **Inca** (c. 1438).
 
 ## Fuentes
 

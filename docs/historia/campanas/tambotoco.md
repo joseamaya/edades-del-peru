@@ -1,8 +1,9 @@
 # Campaña — Los hijos de Tambotoco (leyenda, ss. XII–XIV)
 
 - **Periodo**: Intermedio Tardío (P4, 1000–1476 d.C.); el relato es **Leyenda** y no tiene fecha histórica.
-- **Lugares**: Pacaritambo / cueva de Tambotoco (Paruro), Tambo Quiro, Huanacaure, Matagua y el valle
-  del Cusco.
+- **Lugares**: Pacaritambo / cueva de Tambotoco (Capac Tocco, Paruro), Tambo Quiro, Haysquisro, Huanacaure,
+  Matagua (Matahua), Huanaypata y el valle del Cusco. Pacaritambo está unas seis leguas al sur-suroeste del
+  Cusco (Sarmiento, cap. XI; Bauer 1991): el recorrido real va de sur a norte.
 - **Bandos**: los **ayllus de Ayar** (peregrinos) frente a los **ayllus del valle** (huallas, sauaseray y
   alcabizas; también culunchimas y antasayas en las crónicas).
 - **Personajes**: los ocho hermanos — **Ayar Manco**, **Ayar Auca**, **Ayar Cachi**, **Ayar Uchu**, **Mama
@@ -17,11 +18,19 @@
 
 - **[MITO]** La salida de la cueva de Tambotoco y la peregrinación de los ocho hermanos (Sarmiento, caps.
   IX–XIV; Cieza, *Señorío*, caps. VI–VIII; Betanzos, *Suma*, parte I).
-- **[MITO]** Ayar Cachi es sepultado por engaño en Tambo Quiro; Ayar Uchu se convierte en piedra en
-  Huanacaure; Ayar Auca se convierte en piedra en el sitio del Cusco y le da nombre.
-- **[TRAD]** Mama Huaco mata a un hualla y los huallas huyen; los recién llegados capturan a Copalimayta y
-  toman las tierras de los sauaseray; fundan Inticancha y dividen el sitio en cuatro canchas.
-- **[TRAD]** Quitan el agua a los alcabizas para obligarlos a ceder tierras (Sarmiento, segundo cap. XIV).
+- **[MITO]** En **Haysquisro** los hermanos deciden deshacerse de Ayar Cachi: lo envían de vuelta a
+  **Tambotoco** y allí Tampu-chacay lo encierra dentro de la ventana **Capac Tocco** (Sarmiento, cap. XII).
+  En **Tambo Quiro** nace **Sinchi Roca**. Cieza (*Señorío*, caps. VI–VII) también lo encierra en «la boca de
+  una cueva» de origen, y los hermanos fundan Tampu Quiru después.
+- **[MITO]** Ayar Uchu se convierte en piedra en Huanacaure (Sarmiento, cap. XIII). En Cieza (cap. VII) son
+  tres hermanos y el que se vuelve piedra en Huanacaure es Ayar Cachi.
+- **[MITO]** Desde **Matahua**, Ayar Auca vuela al sitio, se convierte en la «piedra de posesión» y da nombre
+  al cozco, antes de que los ayllus entren en el valle (Sarmiento, cap. XIII).
+- **[TRAD]** Mama Huaco mata a un hualla y los huallas huyen de Huanaypata; los recién llegados capturan a
+  Copalimayta y toman las tierras de los sauaseray; fundan Inticancha y dividen el sitio en cuatro canchas:
+  Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha (Sarmiento, caps. XIII–XIV).
+- **[TRAD]** **Después** de la fundación, por idea de Mama Huaco, quitan el agua a los alcabizas para
+  obligarlos a ceder tierras (Sarmiento, segundo cap. XIV).
   Los alcabizas y culunchimas siguen resistiendo y son derrotados después, bajo Mayta Cápac.
 - **[DEB]** Betanzos, Sarmiento y Cieza dan versiones parecidas con nombres y orden distintos. Sarmiento
   escribe para demostrar la «tiranía» inca al virrey Toledo; su relato es hostil. Garcilaso (1609) da otra
@@ -35,15 +44,17 @@
 | --- | --- | --- |
 | Cueva de Tambotoco y peregrinación de los Ayar | Mito/tradición | Sarmiento, Cieza, Betanzos. |
 | Ocho hermanos y sus nombres | Tradición | Las listas varían entre crónicas; se sigue a Sarmiento. |
-| Ayar Cachi sepultado en Tambo Quiro | Mito | Sarmiento caps. XI–XII; Cieza. |
-| Ayar Uchu convertido en piedra en Huanacaure | Mito | Sarmiento; la huaca es tradición. |
-| Ayar Auca y el nombre del Cusco | Mito | Sarmiento caps. XIII–XIV. |
+| Ayar Cachi emparedado en la cueva de Tambotoco (Capac Tocco) | Mito | Sarmiento cap. XII; Cieza caps. VI–VII. En Tambo Quiro nace Sinchi Roca. |
+| Ayar Uchu convertido en piedra en Huanacaure | Mito | Sarmiento; en Cieza es Ayar Cachi. La huaca es tradición. |
+| Ayar Auca, piedra de posesión y nombre del Cusco, antes de la fundación | Mito | Sarmiento cap. XIII. |
 | Huallas, sauaseray, alcabizas y culunchimas | Tradición | Sarmiento; identificación arqueológica, plausible. |
-| Agua quitada a los alcabizas | Tradición | Sarmiento, segundo cap. XIV. |
+| Agua quitada a los alcabizas, después de la fundación e idea de Mama Huaco | Tradición | Sarmiento, segundo cap. XIV. La misión adelanta el episodio a antes de la fundación (acto III) y lo dice en la carta del acto. |
 | Inticancha y las cuatro canchas | Tradición | Sarmiento; planta arqueológica del Cusco, parcial. |
 | Fechas | No aplica | El relato es mítico; la ocupación Killke es c. 1000–1400. |
 | Violencia de Mama Huaco | Tradición, elidida | Se sugiere, no se muestra. |
-| Aprovisionarse en la aldea hualla | Abstracción de juego | La tradición solo dice que los huallas huyen tras la muerte de uno a manos de Mama Huaco; la recompensa (150 comida, 100 madera) es una concesión de juego, no un episodio narrado. |
+| Ocupar las chacras de Huanaypata que dejan los huallas | Abstracción de juego | Los huallas son expulsados con violencia y los recién llegados toman sus tierras en Huanaypata; la recompensa (150 comida, 100 madera) es una concesión de juego. |
+| Oleada al pie de Huanacaure | Abstracción de juego | Sarmiento no narra combate en Huanacauri; la oleada representa a los sauaseras de Copalimayta saliendo al paso. |
+| Orientación del mapa | Abstracción pendiente | El mapa pone la cueva al noroeste y el valle al sureste; en la realidad el Cusco está al norte-noreste de Pacaritambo. Espejar el transecto exige regenerar heightmap, layout, cueva y planos (ver nota de correcciones). |
 
 ## Fuentes
 
@@ -54,6 +65,8 @@
 - Betanzos, J. de. *Suma y narración de los incas* (1551), parte I:
   [DOI](https://doi.org/10.7560/755604-010).
 - Garcilaso de la Vega, I. *Comentarios reales* (1609), lib. I (versión del Titicaca).
+- Bauer, B. S. (1991). «Pacariqtambo and the Mythical Origins of the Inca», *Latin American Antiquity*
+  2(1): 7–26. [DOI](https://doi.org/10.2307/971893).
 - Bauer, B. y Covey, R. A. (2002). «Processes of State Formation in the Inca Heartland», *American
   Anthropologist* 104(3): [DOI](https://doi.org/10.1525/aa.2002.104.3.846).
 - Investigación previa: [`docs/historia/propuestas/tahuantinsuyo.md`](../propuestas/tahuantinsuyo.md),
