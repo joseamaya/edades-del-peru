@@ -99,7 +99,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'feria',
-        text: 'La feria es un edificio nuevo: con obreros seleccionados, búscala en la barra inferior y colócala junto al templo.',
+        text: 'La feria es un edificio nuevo: con obreros seleccionados, búscala en la barra inferior y colócala dentro de la marca al este del templo, en el camino de los peregrinos.',
         highlight: buildBottom,
         gateObjective: 'a2_feria',
         check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },

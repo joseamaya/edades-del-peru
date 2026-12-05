@@ -87,16 +87,25 @@ export class Mission {
   }
 
   /**
-   * Active `reach`/`hold` objectives with a ground point, for the world markers. The tutorial text
-   * ("hasta la marca del valle") only makes sense if the marker is drawn.
+   * Active objectives with a ground point, for the world markers: `reach`/`hold` (the tutorial text "hasta la
+   * marca del valle" only makes sense if the marker is drawn), and `build` with a location and each unbuilt
+   * `network` node, so the player sees where the building has to stand. Without the ring a "build the fair
+   * beside the temple" goal reads as anywhere near it, and a building outside the radius never counts.
    */
   activeGoals(): MissionGoal[] {
     const goals: MissionGoal[] = [];
     for (const o of this.def.objectives) {
-      if (!o.pos || (o.kind !== 'reach' && o.kind !== 'hold')) continue;
       if (this.objState.get(o.id) !== 'activo') continue;
-      const p = this.resolvePoint(o.pos);
-      goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? 8 });
+      if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build')) {
+        const p = this.resolvePoint(o.pos);
+        goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? (o.kind === 'build' ? 12 : 8) });
+      } else if (o.kind === 'network' && o.nodes) {
+        o.nodes.forEach((node, i) => {
+          const p = this.resolvePoint(node);
+          if (this.builtAt(o, p)) return;
+          goals.push({ id: `${o.id}:${i}`, x: p.x, z: p.z, radius: o.radius ?? 12 });
+        });
+      }
     }
     return goals;
   }
@@ -142,20 +151,22 @@ export class Mission {
     ).length;
   }
 
+  /** Whether a completed player building of the objective's kind stands within its radius of `p`. */
+  private builtAt(o: ObjectiveDef, p: { x: number; z: number }): boolean {
+    return [...this.game.buildings.values()].some(
+      (b) =>
+        b.owner === 0 &&
+        b.kind === o.buildingKind &&
+        b.constructionComplete &&
+        !b.dead &&
+        distance2D(b.pos.x, b.pos.z, p.x, p.z) < (o.radius ?? 12),
+    );
+  }
+
   /** Completed player buildings at each `network` node. */
   private countNetwork(o: ObjectiveDef): number {
     if (!o.buildingKind || !o.nodes) return 0;
-    return o.nodes.filter((node) => {
-      const p = this.resolvePoint(node);
-      return [...this.game.buildings.values()].some(
-        (b) =>
-          b.owner === 0 &&
-          b.kind === o.buildingKind &&
-          b.constructionComplete &&
-          !b.dead &&
-          distance2D(b.pos.x, b.pos.z, p.x, p.z) < (o.radius ?? 12),
-      );
-    }).length;
+    return o.nodes.filter((node) => this.builtAt(o, this.resolvePoint(node))).length;
   }
 
   /** Whether the gate is in the state the canal goal asks for (and a crew is there when scoped). */

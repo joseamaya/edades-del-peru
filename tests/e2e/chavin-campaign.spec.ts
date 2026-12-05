@@ -95,7 +95,8 @@ test('m2 plays the four acts from the offering to the documented decline', async
     m.recordDelivery('stone', 50);
     tick(2);
     recordPhase();
-    g.spawnScriptedBuilding('market', 0, anchor.x, anchor.z + 34);
+    const fair = g.resolveMissionPoint({ ref: 'site', dx: 34, dz: 10 });
+    g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
     // The pilgrims are fed from a depot while the hosting lasts.
     g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
     g.players[0].resources.food = 2000;

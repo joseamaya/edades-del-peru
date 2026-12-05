@@ -232,7 +232,22 @@ describe('Caral model mission', () => {
     expect(game.revealed).toContain('caral_pyramid_mayor');
   });
 
-  it('draws a goal marker for the active reach and hold objectives', () => {
+  it('draws a goal marker for an active build objective with a location', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    const save = mission.toSave();
+    mission.applySave({
+      ...save,
+      objState: save.objState.map(([id, st]) => [id, id === 'a2_campos' ? 'activo' : st]),
+    });
+    const goal = mission.activeGoals().find((g) => g.id === 'a2_campos');
+    const def = CARAL.objectives.find((o) => o.id === 'a2_campos')!;
+    expect(goal, 'the fields ring').toBeDefined();
+    expect(goal!.radius).toBe(def.radius);
+  });
+
+  it('draws a goal marker for the active reach, hold and build objectives', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
@@ -244,7 +259,9 @@ describe('Caral model mission', () => {
     const ids = mission.activeGoals().map((goal) => goal.id);
     expect(ids).toContain('a1_valle');
     expect(
-      ids.every((id) => CARAL.objectives.some((o) => o.id === id && (o.kind === 'reach' || o.kind === 'hold'))),
+      ids.every((id) =>
+        CARAL.objectives.some((o) => o.id === id && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build')),
+      ),
     ).toBe(true);
   });
 
