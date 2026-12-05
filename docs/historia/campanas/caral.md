@@ -1,7 +1,8 @@
 # Campaña 1 — La Ciudad Sagrada
 
 - **Periodo**: Arcaico Tardío / Formativo Inicial (P0).
-- **Fecha**: ocupación c. 3000–1800 a.C.; apogeo c. 3000–2600 a.C. (fechados radiocarbónicos de Caral).
+- **Fecha**: ocupación c. 3000–1800 a.C.; fundación en el Período Antiguo (c. 2900–2600 a.C.) y apogeo constructivo c. 2600–2000 a.C.
+  (2627 a.C. para la arquitectura monumental fechada; Shady, Haas y Creamer, _Science_ 2001).
 - **Lugar**: valle de **Supe** (a 182 km al norte de Lima y 23 km del litoral), con el asentamiento
   costero de **Áspero**.
 - **Bandos**: la sociedad de **Caral-Supe** (jugador). **Sin rival documentado** (no hay guerra atestiguada).

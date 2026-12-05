@@ -33,7 +33,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m1_caral: {
     briefing:
       'Valle de Supe, c. 3000–1800 a.C. Empiezas como pescadores en Áspero, subes al valle a sembrar algodón, ' +
-      'levantas la Pirámide Mayor por fases y vives la sequía que cerró la ciudad. No hay guerra documentada.',
+      'levantas la Pirámide Mayor por fases y vives la crisis que cerró la ciudad. No hay guerra documentada.',
     context:
       'En el valle de Supe, a 182 km al norte de Lima y a 23 km del litoral, Caral fue una de las ciudades ' +
       'más antiguas de América. Se formó con una economía pesquero-agraria complementaria —pesca con redes de algodón en ' +
@@ -45,8 +45,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     epilogue:
       'La comunidad de Supe sostuvo el valle combinando la pesca del litoral con la agricultura irrigada. ' +
       'Ese excedente y la organización del trabajo hicieron posible las plazas y pirámides. Hacia 1800 a.C., ' +
-      'una crisis climática llevó a sellar los edificios y a trasladarse hacia la costa, a lugares como Vichama; ' +
-      'las causas exactas aún se debaten.',
+      'una crisis ambiental —sequías, un gran sismo y crecidas de El Niño, según los estudios— llevó a sellar ' +
+      'los edificios y a trasladarse hacia lugares como Vichama, en el valle de Huaura; el peso de cada causa aún se debate.',
     sources: [
       { text: 'Shady Solís, R. Caral-Supe y su entorno natural y social en los orígenes de la civilización.' },
       { text: 'Zona Arqueológica Caral (Ministerio de Cultura)', url: 'https://zonacaral.gob.pe/' },
