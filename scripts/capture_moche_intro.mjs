@@ -17,8 +17,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const SHOTS = [
   {
     id: 'valle',
-    // The canal and the irrigated valley below the player's base.
-    cinematic: { center: 'canal', eye: [-22, 15, 24], look: [0, 1, 0], fov: 52, time: 0.62 },
+    // The canal and the irrigated plots it waters, looking north-west across the valley to the river.
+    cinematic: { center: 'canal', eye: [14, 16, 18], look: [-22, 0, -26], fov: 54, time: 0.62 },
   },
   { id: 'huacas', anchor: 'site', height: 46, time: 0.58 },
   {
@@ -29,7 +29,10 @@ const SHOTS = [
   {
     id: 'epilogo',
     anchor: 'site',
-    cinematic: { eye: [-42, 20, 38], look: [0, 3, 0], fov: 50, time: 0.24 },
+    // The new temple of the Huaca de la Luna, finished when the alliance is sealed.
+    phase: 'new_temple',
+    // Late light from the west falls on the Luna's façade.
+    cinematic: { eye: [-42, 20, 38], look: [0, 3, 0], fov: 50, time: 0.66 },
   },
 ];
 const only = cliArg('only', '');
@@ -73,6 +76,7 @@ try {
         const enemy = g.resolveMissionPoint({ ref: 'enemy', dx: 0, dz: 0 });
         const centre = shot.anchor === 'site' ? site : shot.anchor === 'enemy' ? enemy : canal;
         g.sky.setTimeOfDay(shot.time ?? 0.5);
+        if (shot.phase) g.setSitePhase(shot.phase);
         let t = 1;
         for (let i = 0; i < 30; i++) {
           g.update(0.05, t);

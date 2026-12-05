@@ -65,26 +65,29 @@ export const PREINCA_SHOTS = [
     shots: [
       {
         id: 'cine-huacas',
-        // Dusk over the Huacas del Sol y de la Luna, seen from the sierra side toward the valley.
-        center: [158.72, 97.28],
-        eye: [46, 34, -42],
-        look: [-10, 0, 12],
-        fov: 48,
+        // Dusk over the Huacas: the new temple's stepped façade of friezes over Plaza 1, the Huaca del Sol on
+        // the left and Cerro Blanco behind.
+        center: [164, 92],
+        eye: [-46, 30, 34],
+        look: [10, 4, -4],
+        fov: 46,
         time: 0.6,
+        phase: 'new_temple',
         stage: [],
       },
       {
         id: 'cine-plaza',
-        // The Moche line holds the plaza below the huacas as the first Recuay column comes through the gap.
-        center: [164, 108],
-        eye: [34, 20, 30],
-        look: [-8, 0, -8],
+        // The Moche line holds Plaza 1 in front of the Huaca de la Luna as a Recuay column comes up the avenue.
+        center: [164, 100],
+        eye: [-30, 18, 32],
+        look: [6, 2, -6],
         fov: 44,
         time: 0.58,
+        phase: 'adobe_yard',
         stage: [
-          { kind: 'soldier', owner: 0, from: [152, 112], to: [174, 112], count: 10, rows: 2, face: [163, 92] },
-          { kind: 'musketeer', owner: 0, from: [156, 118], to: [170, 118], count: 4, rows: 1, face: [163, 92] },
-          { kind: 'soldier', owner: 1, from: [161, 98], to: [166, 98], count: 6, rows: 3, face: [163, 112] },
+          { kind: 'soldier', owner: 0, from: [154, 100], to: [172, 100], count: 8, rows: 2, face: [162, 116] },
+          { kind: 'musketeer', owner: 0, from: [157, 95], to: [169, 95], count: 4, rows: 1, face: [162, 116] },
+          { kind: 'soldier', owner: 1, from: [158, 114], to: [166, 114], count: 6, rows: 2, face: [163, 98] },
         ],
       },
     ],

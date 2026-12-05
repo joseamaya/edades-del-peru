@@ -37,7 +37,7 @@ import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../m
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
-import { MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
+import { CHIMU_PHASE_PLAN, MOCHE_CREWS, MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
 import { WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
@@ -400,9 +400,46 @@ export class WorldViewDecor {
       // chosen by id, and the same layout owns its blockers.
       const layout = MOCHE_LAYOUTS[def.id as keyof typeof MOCHE_LAYOUTS];
       if (layout) {
-        spawnKitCity('moche_city', 'moche', layout, MOCHE_PHASE_PLAN, (city) => {
+        const plan = def.id === 'moche_site' ? MOCHE_PHASE_PLAN : CHIMU_PHASE_PLAN;
+        spawnKitCity('moche_city', 'moche', layout, plan, (city) => {
           this.game.mocheCity = city;
         });
+      }
+      if (def.id === 'moche_site' && !this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        const worker = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 2 === 0 ? 'moche_worker_m' : 'moche_worker_f',
+        });
+        // Townspeople and the procession: men and women of the valley, warriors and a priest, and llamas
+        // carrying the offerings up from the valley.
+        const townsfolk = (index: number): CrewCast => {
+          if (index % 5 === 4) return { asset: 'llama', variant: 'caravan' };
+          if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_soldier_m' };
+          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_amauta_m' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'moche_scout_m' : 'moche_worker_f' };
+        };
+        const crew = (spec: (typeof MOCHE_CREWS)[keyof typeof MOCHE_CREWS], options = {}) =>
+          new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+            countForPhase: (phase) => spec.phases[phase] ?? 0,
+            cast: worker,
+            ...options,
+          });
+        const walkers = {
+          workersFor: () => 0,
+          cast: townsfolk,
+          carry: false,
+          speed: 0.9,
+          dwell: [3, 8] as [number, number],
+          dwellClip: 'idle' as const,
+          visibleDistance: 120,
+        };
+        this.spawnSiteCrews(current, [
+          crew(MOCHE_CREWS.adobeMakers),
+          crew(MOCHE_CREWS.fillCarriers),
+          crew(MOCHE_CREWS.townspeople, walkers),
+          crew(MOCHE_CREWS.procession, walkers),
+        ]);
       }
     }
     if (def.style === 'wari') {

@@ -10,10 +10,11 @@ const MOCHE_ENEMY_ANCHOR = { x: 0.8, z: 0.74 } as const;
 const MOCHE_BASE = { x: 0.3, z: 0.66 } as const;
 const MOCHE_SITE_FOCUS = { x: 0.62, z: 0.38 } as const;
 const MOCHE_CANAL = { x: 0.45, z: 0.56 } as const;
-// The plaza the columns must reach: the same point the huacas hold defends.
-const MOCHE_PLAZA = { ref: 'site' as const, dx: mocheLength(4), dz: mocheLength(8) };
-// The Huaca de la Luna, where the exchange is delivered.
-const MOCHE_LUNA = { ref: 'site' as const, dx: mocheLength(13.5), dz: -mocheLength(2) };
+// The plaza the columns must reach: Plaza 1 in front of the Huaca de la Luna (MOCHE_CITY_ANCHOR), the same
+// point the huacas hold defends.
+const MOCHE_PLAZA = { ref: 'site' as const, dx: mocheLength(4), dz: -mocheLength(4) };
+// The foot of the Huaca de la Luna's façade on the plaza, where the exchange is delivered.
+const MOCHE_LUNA = { ref: 'site' as const, dx: mocheLength(10), dz: -mocheLength(4) };
 // Where the three Recuay columns enter the valley (south-east and east of the huacas, from the sierra
 // route toward Áncash): the dry quebrada south-east, the flank behind Cerro Blanco and the valley south.
 const MOCHE_COLUMN_SOUTHEAST = { ref: 'site' as const, dx: mocheLength(26), dz: mocheLength(34) };
@@ -22,7 +23,7 @@ const MOCHE_COLUMN_SOUTH = { ref: 'site' as const, dx: mocheLength(8), dz: moche
 // The Moche river runs north of the huacas (scripts/build_moche_heightmap.py) and Cerro Blanco rises
 // behind the Huaca de la Luna (Uceda & Morales 2010).
 const MOCHE_RIVER_LABEL = { x: 0.4, z: 0.12 } as const;
-const MOCHE_CERRO_BLANCO = { x: 0.82, z: 0.4 } as const;
+const MOCHE_CERRO_BLANCO = { x: 0.87, z: 0.36 } as const;
 
 /** World metres of a map fraction or of a point relative to the site, for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
@@ -144,7 +145,10 @@ export const m3MocheRecuay: MissionDef = {
       id: 'moche_site',
       y: 6,
       focus: { ...MOCHE_SITE_FOCUS },
-      keepout: [{ ...MOCHE_SITE_FOCUS, rx: 0.2, rz: 0.17 }],
+      keepout: [{ ...MOCHE_SITE_FOCUS, rx: 0.2, rz: 0.19 }],
+      // The older temple of the Huaca de la Luna; the acts open the adobe yard, raise the fill over the old
+      // temple and finish the new one.
+      phase: 'old_temple',
     },
     canal: {
       name: 'Canal del valle de Moche',
@@ -173,7 +177,8 @@ export const m3MocheRecuay: MissionDef = {
     vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 } },
     resources: { tree: 0.45, mine: 0.8, well: 0.35, hunt: 0.25 },
     culturalLandscape: null,
-    groundTint: '#c9a66b',
+    // A light sand tint: the desert plain stays pale and the irrigated plots keep their green.
+    groundTint: '#e2cc9a',
   },
   atmosphere: { fogDensity: 0.0018, sunWarmth: 1.05, skyTint: '#e2d8c6' },
   timeOfDay: 'dusk',
@@ -315,6 +320,8 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_canal',
       condition: { type: 'objective', objectiveId: 'obj_canal', state: 'completed' },
       effects: [
+        // Water for the mud: the adobe makers set up their yard beside the Huaca de la Luna.
+        { type: 'site_phase', phase: 'adobe_yard' },
         {
           type: 'act',
           kicker: 'Acto II · La frontera',
@@ -324,7 +331,7 @@ export const m3MocheRecuay: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La compuerta está abierta. Los campos recuperan agua; ahora asegura la plaza entre las huacas.',
+          text: 'La compuerta está abierta. Los campos recuperan agua y los adoberos ya tienen barro junto a la Huaca de la Luna; ahora asegura la plaza entre las huacas.',
         },
         // The first column answers the opened canal: the old timer shouted «defiende la plaza» while the
         // mission was still about the water.
@@ -348,6 +355,8 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_huacas',
       condition: { type: 'objective', objectiveId: 'obj_huacas', state: 'completed' },
       effects: [
+        // With the plaza held, the rebuild begins: the fill rises over the old temple.
+        { type: 'site_phase', phase: 'new_temple_fill' },
         {
           type: 'act',
           kicker: 'Acto III · El intercambio',
@@ -357,7 +366,7 @@ export const m3MocheRecuay: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La plaza resiste. Lleva las ofrendas a la Huaca de la Luna para sellar la alianza con la sierra.',
+          text: 'La plaza resiste y el templo nuevo empieza a cubrir al antiguo. Lleva las ofrendas a la Huaca de la Luna para sellar la alianza con la sierra.',
         },
         { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
         { type: 'objective', objectiveId: 'bonus_intercambio', state: 'activate' },
@@ -382,9 +391,11 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_intercambio',
       condition: { type: 'objective', objectiveId: 'obj_intercambio', state: 'completed' },
       effects: [
+        // The alliance sealed, the new temple is finished and its façade painted.
+        { type: 'site_phase', phase: 'new_temple' },
         {
           type: 'dialogue',
-          text: 'La alianza queda sellada. La plaza entre las huacas debe quedar asegurada antes de dar el valle por sostenido.',
+          text: 'La alianza queda sellada y el templo nuevo luce sus frisos. La plaza entre las huacas debe quedar asegurada antes de dar el valle por sostenido.',
         },
         // The last column comes up the valley from the south once the offering is sealed: with the south-east
         // entries closer than the old northern ones, it no longer lands on the plaza together with the east one.
