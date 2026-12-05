@@ -73,8 +73,6 @@ export const CITY_SKIRTS = {
     placements: [
       { asset: 'adobe_row', x: 90, z: 91, rotY: 0, scale: ONE },
       { asset: 'adobe_row', x: 90, z: 103, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 90, z: 205.36, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 90, z: 217.36, rotY: Math.PI, scale: ONE },
       { asset: 'adobe_row', x: 58.4, z: 91, rotY: 0, scale: ONE },
       { asset: 'adobe_row', x: 58.4, z: 103, rotY: Math.PI, scale: ONE },
       { asset: 'adobe_row', x: 108.8, z: 86.8, rotY: Math.PI / 2, scale: ONE },

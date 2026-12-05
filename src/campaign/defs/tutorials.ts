@@ -459,12 +459,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'parlamento',
-        text: 'Los zapadores son obreros: no los mandes al combate. Su trabajo es minar los accesos antes del asalto.',
+        text: 'Los zapadores son obreros: no los mandes al combate. Su trabajo es revisar y cebar las minas que sembró Elmore antes del asalto.',
         check: { type: 'elapsed', seconds: 12 },
       },
       {
         id: 'minas',
-        text: 'Lleva dos obreros a la marca de las minas y sostén el trabajo hasta que esté listo.',
+        text: 'Lleva dos obreros a la marca de las minas, en el acceso del este, y sostén el trabajo hasta que esté listo.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_minas' },
       },
     ],

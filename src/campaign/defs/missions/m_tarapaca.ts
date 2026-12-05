@@ -31,10 +31,10 @@ export const mTarapaca: MissionDef = {
   title: 'La quebrada',
   subtitle: 'Tarapacá · 27 de noviembre de 1879',
   history:
-    'Tras la campaña naval, el ejército peruano se repliega en Tarapacá. El 27 de noviembre de 1879, tres columnas chilenas atacan el pueblo y las alturas de la quebrada de Tarapacá.\n' +
-    'La resistencia peruana, sin caballería ni artillería al inicio, recibe refuerzos desde Pachica y captura piezas chilenas. La victoria táctica no cambia el curso de la guerra: la provincia se pierde y el ejército se retira a Arica.',
+    'Tras perder el mar y ser derrotado en San Francisco (19 de noviembre), el ejército peruano se repliega por el desierto hasta el oasis de Tarapacá. El 27 de noviembre de 1879, tres columnas chilenas atacan las alturas y el pueblo de la quebrada.\n' +
+    'La resistencia peruana, sin caballería ni artillería, toma los cañones Krupp de la columna de las alturas y recibe refuerzos desde Pachica. La victoria táctica no cambia el curso de la guerra: la provincia se pierde y el ejército se retira por la sierra hasta Arica.',
   victory:
-    'La quebrada queda en manos peruanas y se capturan cañones chilenos. La victoria es táctica: la provincia se pierde y la retirada por el desierto lleva al ejército hacia Arica.',
+    'La quebrada queda en manos peruanas y se capturan cañones chilenos. La victoria es táctica: la provincia se pierde y la retirada, quebrada arriba y por la sierra, lleva al ejército hasta Arica.',
   defeat:
     'Las columnas chilenas toman el pueblo y las alturas. La resistencia se deshace en la quebrada y la retirada hacia Arica se vuelve una huida.',
   period: HistoricalPeriod.REPUBLIC,
@@ -52,7 +52,7 @@ export const mTarapaca: MissionDef = {
       { text: 'Quebrada de Tarapacá', x: 132 / 256, z: 128 / 256, kind: 'region' },
       { text: 'Alturas de Tarapacá', x: TARAPACA_HEIGHTS.x / 256, z: TARAPACA_HEIGHTS.z / 256, kind: 'region' },
       { text: 'Pachica', x: TARAPACA_PACHICA.x / 256, z: TARAPACA_PACHICA.z / 256, kind: 'settlement' },
-      { text: 'Camino a Arica', x: TARAPACA_ARICA.x / 256, z: TARAPACA_ARICA.z / 256, kind: 'region' },
+      { text: 'Camino de la sierra a Arica', x: TARAPACA_ARICA.x / 256, z: TARAPACA_ARICA.z / 256, kind: 'region' },
     ],
     // The battle opens in the village itself: there is no generic town and no rear base.
     base: { x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256 },
@@ -96,7 +96,8 @@ export const mTarapaca: MissionDef = {
     ],
   },
   // Atacama: ochre ground, no palms and only a trace of scrub. The regional south-coast profile is
-  // already arid, but its palette and coastal vegetation still read green from the RTS camera.
+  // already arid, but its palette and coastal vegetation still read green from the RTS camera. The oasis of
+  // the quebrada floor is painted in the heightfield (scripts/build_geographic_heightmaps.py).
   mapOverrides: {
     climate: { aridity: 1, moisture: 0.12, temperature: 0.9 },
     vegetation: {
@@ -144,8 +145,8 @@ export const mTarapaca: MissionDef = {
     {
       kicker: 'Tarapacá · 27 de noviembre de 1879',
       title: 'La quebrada',
-      text: 'Tras perder el mar, el ejército peruano se repliega por el desierto hasta Tarapacá. Sin caballería ni artillería, la defensa se apoya en el pueblo y en las alturas de la quebrada.',
-      seconds: 11,
+      text: 'Tras perder el mar y ser derrotado en San Francisco (19 de noviembre), el ejército peruano se repliega por el desierto hasta el oasis de Tarapacá. Sin caballería ni artillería, la defensa se apoya en el pueblo y en las alturas de la quebrada.',
+      seconds: 15,
       source: 'docs/historia/campanas/tarapaca.md',
       image: 'media/tarapaca/cine-quebrada.webp',
       motion: 'push',
@@ -153,8 +154,8 @@ export const mTarapaca: MissionDef = {
     {
       kicker: 'El plan chileno',
       title: 'Tres columnas',
-      text: 'Las columnas chilenas avanzan de forma escalonada: la primera sobre el pueblo, las otras dos sobre las alturas. Desde Pachica pueden llegar refuerzos.',
-      seconds: 12,
+      text: 'Arteaga divide su fuerza en tres columnas. La de Santa Cruz, extraviada en la niebla, aparece en las alturas; Ramírez avanza por el fondo de la quebrada sobre el pueblo, y Arteaga por el borde. Desde Pachica pueden llegar refuerzos.',
+      seconds: 14,
       source: 'docs/historia/campanas/tarapaca.md',
       map: {
         // The theatre, wide enough to hold the columns' real entry points (the easternmost is at z 222).
@@ -163,13 +164,13 @@ export const mTarapaca: MissionDef = {
           { x: TARAPACA_VILLAGE.x, z: TARAPACA_VILLAGE.z - 9, label: 'Tarapacá', side: 'place' },
           { x: TARAPACA_HEIGHTS.x, z: TARAPACA_HEIGHTS.z - 9, label: 'Alturas', side: 'place' },
           { x: TARAPACA_PACHICA.x + 4, z: TARAPACA_PACHICA.z - 7, label: 'Pachica', side: 'place' },
-          { x: TARAPACA_ARICA.x, z: TARAPACA_ARICA.z + 6, label: 'Camino a Arica', side: 'place' },
+          { x: TARAPACA_ARICA.x, z: TARAPACA_ARICA.z + 6, label: 'Camino de la sierra a Arica', side: 'place' },
           { x: TARAPACA_VILLAGE.x - 4, z: TARAPACA_VILLAGE.z + 8, label: 'Perú', side: 'player', delay: 0.6 },
         ],
         routes: [
           {
             side: 'enemy',
-            label: '1.ª columna',
+            label: 'Ramírez',
             points: [
               { x: TARAPACA_COLUMN_EAST.x, z: TARAPACA_COLUMN_EAST.z },
               { x: TARAPACA_VILLAGE_EDGE.x, z: TARAPACA_VILLAGE_EDGE.z },
@@ -178,7 +179,7 @@ export const mTarapaca: MissionDef = {
           },
           {
             side: 'enemy',
-            label: '2.ª columna',
+            label: 'Santa Cruz',
             points: [
               { x: TARAPACA_COLUMN_NORTH.x, z: TARAPACA_COLUMN_NORTH.z },
               { x: TARAPACA_ROUTE_NORTH_BEND.x, z: TARAPACA_ROUTE_NORTH_BEND.z },
@@ -188,7 +189,7 @@ export const mTarapaca: MissionDef = {
           },
           {
             side: 'enemy',
-            label: '3.ª columna',
+            label: 'Arteaga',
             points: [
               { x: TARAPACA_COLUMN_SOUTH.x, z: TARAPACA_COLUMN_SOUTH.z },
               { x: TARAPACA_ROUTE_SOUTH_BEND.x, z: TARAPACA_ROUTE_SOUTH_BEND.z },
@@ -213,8 +214,8 @@ export const mTarapaca: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén el pueblo',
-      text: 'Cáceres manda su sector a pie. Aguanta la primera columna en el pueblo y mantén vivo al ejército: la quebrada se defiende con la línea que no se rompe.',
-      seconds: 11,
+      text: 'Cáceres manda la 2.ª División a pie. Aguanta a la columna de Ramírez en el pueblo, retoma las alturas y mantén vivo al ejército: la quebrada se defiende con la línea que no se rompe.',
+      seconds: 12,
       source: 'docs/historia/campanas/tarapaca.md',
       image: 'media/tarapaca/cine-linea.webp',
       motion: 'pan-right',
@@ -227,10 +228,12 @@ export const mTarapaca: MissionDef = {
   allowedTechs: [],
   buildingNames: { [BuildingKind.FORTRESS]: 'Fortín' },
   unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Tarapacá' },
-  // He commands from the rear: the mission is lost if he falls, and the assault is no place for him.
+  // His division opened the battle on the heights; in the game he is kept behind the line, because the
+  // mission is lost if he falls.
   commanderNotes: {
     buendia: 'Mando general · no en el campo',
-    caceres: 'Manda desde la retaguardia: no lo lleves al asalto. Si cae, la misión se pierde.',
+    caceres:
+      'Su división abrió el combate en las alturas; aquí manda desde la retaguardia: no lo lleves al asalto. Si cae, la misión se pierde.',
   },
   commanderRoles: { caceres: 'Perú · Tarapacá' },
   objectives: [
@@ -284,7 +287,7 @@ export const mTarapaca: MissionDef = {
       radius: 16,
       hidden: true,
       requires: 'a3_resistir',
-      title: 'Retira el ejército hacia Arica',
+      title: 'Retira el ejército por la sierra hacia Arica',
     },
     {
       id: 'a3_caceres',
@@ -307,9 +310,10 @@ export const mTarapaca: MissionDef = {
       ],
     },
     {
-      // The first Chilean column attacks the village, as it did historically. It enters east of the
-      // village and marches in; it never materialises on the hold position. The delay gives the
-      // player time to read the briefing, see the line and place the squads before contact.
+      // Ramírez's column comes up the quebrada floor onto the village. It enters east of the village and
+      // marches in; it never materialises on the hold position. The delay gives the player time to read
+      // the briefing, see the line and place the squads before contact. (Historically the fight on the
+      // heights opened first, around 8:00; the acts play the two sectors in turn.)
       id: 't_apertura',
       condition: { type: 'time', seconds: 20 },
       effects: [
@@ -355,7 +359,7 @@ export const mTarapaca: MissionDef = {
           kicker: 'Acto II · Las alturas',
           title: 'Tres columnas',
           image: 'media/tarapaca/intro-alturas.webp',
-          text: 'Las columnas chilenas se escalonan en la quebrada. La resistencia peruana debe recuperar las alturas con los refuerzos de Pachica.',
+          text: 'En las alturas, la columna de Santa Cruz emplaza sus cañones Krupp. La división de Cáceres —batallones Zepita y 2 de Mayo— sube a tomarlos; desde Pachica llegan las divisiones de Herrera y Dávila.',
         },
         { type: 'objective', objectiveId: 'a2_alturas', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_pachica', state: 'activate' },
@@ -391,7 +395,7 @@ export const mTarapaca: MissionDef = {
           kicker: 'Acto III · La quebrada',
           title: 'La victoria táctica',
           image: 'media/tarapaca/intro-retirada.webp',
-          text: 'Las alturas vuelven a manos peruanas y se capturan cañones chilenos. La victoria no cambia la guerra: hay que sostener la quebrada el tiempo suficiente para retirarse.',
+          text: 'Las alturas y los cañones Krupp quedan en manos peruanas. Por la tarde, tras una pausa, el combate se reanuda; en el pueblo cae Eleuterio Ramírez. La victoria no cambia la guerra: hay que sostener la quebrada el tiempo suficiente para retirarse.',
         },
         { type: 'objective', objectiveId: 'a3_resistir', state: 'activate', announce: true },
         {
@@ -425,7 +429,7 @@ export const mTarapaca: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—La quebrada es nuestra, pero la provincia no. Recojan los cañones y emprendamos la retirada: Arica nos espera.',
+          text: '—La quebrada es nuestra, pero la provincia no. Recojan los cañones y emprendamos la retirada por la sierra: Arica nos espera.',
         },
         { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
       ],

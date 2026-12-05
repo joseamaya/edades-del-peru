@@ -15,7 +15,8 @@ import { WARI_HEIGHTMAP } from '../src/model/defs/wariHeightmap';
 
 /** SHA-256 of the Float32Array bytes at the migration commit; pins the lossless decode. */
 const EXPECTED: Record<string, string> = {
-  arica: 'dccbc50f8c0ef8d26d75752dc7e4f5f00da1eba292fd719c17a028ba28d518a6',
+  // Regenerated with the Morro de Arica plateau (historical-fidelity pass).
+  arica: '4505c702fb6056e71cd45eda69a9fc74ac4f919f5f2df99f7ffc74272896fdb6',
   caral: '36ec7f5844486dd763a7aa81a9c0c64f8c2076bafe2dae55822d11c896f75e93',
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
   chavin: 'f9efc8ff7916dd1de4959d76beaa1c4d530e16fa3d415ae8f82955689dd33a74',

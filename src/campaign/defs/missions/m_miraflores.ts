@@ -3,19 +3,24 @@ import { MIRAFLORES_HEIGHTFIELD } from '../../../model/defs/mirafloresHeightmap'
 import type { MissionDef } from '../../types';
 import { LIMA_SITE_ORIGIN } from '../../../model/defs/sites';
 
-// Miraflores: Lima, the redoubt line south of the city and the withdrawal road to the sierra.
+// Miraflores: Lima, the redoubt line south of the city and the Chilean approach from Barranco and Chorrillos.
 const MIRAFLORES_LIMA = LIMA_SITE_ORIGIN;
 // East of the village (its casonas reach x ~113), clear of the redoubt line at z 190.
 const MIRAFLORES_CAMP = { x: 132, z: 162 } as const;
-const MIRAFLORES_ENEMY = { x: 196, z: 236 } as const;
+// Lagos' III Division, the nearest to the line, stood at Barranco and Chorrillos by the coast (south-west).
+const MIRAFLORES_ENEMY = { x: 64, z: 238 } as const;
 const MIRAFLORES_REDOUBT_1 = { x: 72, z: 190 } as const;
 const MIRAFLORES_REDOUBT_2 = { x: 112, z: 190 } as const;
 const MIRAFLORES_REDOUBT_3 = { x: 152, z: 190 } as const;
-const MIRAFLORES_RETREAT = { x: 230, z: 150 } as const;
+const MIRAFLORES_SIERRA = { x: 230, z: 150 } as const;
+// The wounded Cáceres is carried back to Lima (he left for the sierra secretly weeks later): a point on the
+// road just south of the village, clear of its houses.
+const MIRAFLORES_LIMA_ROAD = { x: 98, z: 166 } as const;
 // The line's centre (the Miraflores label, flat and road hub) and the San Juan and Chorrillos fields south of it.
+// Chorrillos sits north-east of the Morro Solar, which closes its bay to the south-west.
 const MIRAFLORES_LINE = { x: 112, z: 190 } as const;
 const MIRAFLORES_SAN_JUAN = { x: 168, z: 214 } as const;
-const MIRAFLORES_CHORRILLOS = { x: 40, z: 236 } as const;
+const MIRAFLORES_CHORRILLOS = { x: 50, z: 214 } as const;
 // The camp plus its front rank: the settled camera frames the reservists, not the redoubts 30 m south.
 const MIRAFLORES_OPENING = { x: MIRAFLORES_CAMP.x, z: MIRAFLORES_CAMP.z + 3 } as const;
 
@@ -25,12 +30,12 @@ export const mMiraflores: MissionDef = {
   title: 'Los reductos',
   subtitle: 'San Juan y Miraflores · 1881',
   history:
-    'En enero de 1881 el ejército chileno avanza sobre Lima. Tras San Juan y Chorrillos, la defensa se organiza en una línea de reductos en Miraflores, con reservistas limeños y tropas de Cáceres.\n' +
-    'La defensa de Lima dura dos jornadas; la línea de Miraflores resiste una de ellas. La misión no pide ganar la guerra: pide sostener los reductos el tiempo necesario para retirar a Cáceres y continuar la resistencia en la sierra.',
+    'En enero de 1881 el ejército chileno avanza sobre Lima. Tras la derrota de San Juan y Chorrillos (13 de enero), Nicolás de Piérola reúne lo que queda del ejército en la línea de reductos de Miraflores, levantada antes de la batalla, con reservistas limeños y tropas de Cáceres.\n' +
+    'El 15 de enero, en plena tregua, se rompe el fuego. La misión no pide ganar la guerra: pide sostener los reductos de la derecha el mayor tiempo posible y poner a salvo a Cáceres cuando la línea ceda.',
   victory:
-    'Los reductos resisten lo suficiente para retirar a Cáceres y parte de la fuerza. Lima cae y la guerra continúa en la sierra: la resistencia de la Breña empieza en esta retirada.',
+    'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; semanas después escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 de enero.',
   defeat:
-    'La línea se rompe antes de la retirada. Cáceres cae o es capturado y la resistencia de la sierra pierde a su jefe.',
+    'La línea se rompe y Cáceres cae o es capturado en el campo. La resistencia de la sierra pierde al jefe que habría de organizarla.',
   outcome: 'retirada',
   period: HistoricalPeriod.REPUBLIC,
   periodNote: 'Defensa de Lima · enero de 1881',
@@ -47,7 +52,7 @@ export const mMiraflores: MissionDef = {
       { text: 'Miraflores', x: MIRAFLORES_LINE.x / 256, z: MIRAFLORES_LINE.z / 256, kind: 'region' },
       { text: 'San Juan', x: MIRAFLORES_SAN_JUAN.x / 256, z: MIRAFLORES_SAN_JUAN.z / 256, kind: 'region' },
       { text: 'Chorrillos', x: MIRAFLORES_CHORRILLOS.x / 256, z: MIRAFLORES_CHORRILLOS.z / 256, kind: 'region' },
-      { text: 'Camino a la sierra', x: MIRAFLORES_RETREAT.x / 256, z: MIRAFLORES_RETREAT.z / 256, kind: 'region' },
+      { text: 'Camino a la sierra', x: MIRAFLORES_SIERRA.x / 256, z: MIRAFLORES_SIERRA.z / 256, kind: 'region' },
     ],
     base: { x: MIRAFLORES_CAMP.x / 256, z: MIRAFLORES_CAMP.z / 256 },
     // The camp and its front rank, not the redoubts 30 m south.
@@ -85,7 +90,7 @@ export const mMiraflores: MissionDef = {
       },
       {
         from: { dx: MIRAFLORES_LINE.x, dz: MIRAFLORES_LINE.z },
-        to: { dx: MIRAFLORES_RETREAT.x, dz: MIRAFLORES_RETREAT.z },
+        to: { dx: MIRAFLORES_SIERRA.x, dz: MIRAFLORES_SIERRA.z },
         width: 3,
       },
       {
@@ -118,15 +123,15 @@ export const mMiraflores: MissionDef = {
   epilogueImage: 'media/miraflores/intro-epilogo.webp',
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
   // uses the mission's own geometry (Lima, the camp, the three redoubt nodes and the Chilean column's camp and
-  // target). It states the mission, not its outcome: the withdrawal to the sierra and the optional fourth
+  // target). It states the mission, not its outcome: the collapse of the line and the optional fourth
   // redoubt are not shown; the act cards and the epilogue tell them.
   introStyle: 'cinema',
   intro: [
     {
       kicker: 'Lima · enero de 1881',
       title: 'La defensa de Lima',
-      text: 'Tras San Juan y Chorrillos, la defensa se organiza en Miraflores. Una línea de reductos cruza el sur de Lima; muchos defensores son reservistas de la ciudad.',
-      seconds: 10,
+      text: 'Tras San Juan y Chorrillos, Piérola reúne la defensa en Miraflores. La línea de diez reductos, levantada antes de la batalla, cruza el sur de Lima desde la costa; muchos defensores son reservistas de la ciudad.',
+      seconds: 12,
       source: 'docs/historia/campanas/miraflores.md',
       image: 'media/miraflores/cine-lima.webp',
       motion: 'push',
@@ -134,12 +139,12 @@ export const mMiraflores: MissionDef = {
     {
       kicker: 'Miraflores · 15 de enero de 1881',
       title: 'Los reductos',
-      text: 'La línea de Miraflores contará con diez reductos; los primeros tres deben quedar en pie antes del ataque. El ejército chileno avanza desde San Juan sobre el centro de la línea.',
-      seconds: 11,
+      text: 'El 15 de enero, en plena tregua mediada por el cuerpo diplomático, se rompe el fuego hacia las 14:30; quién la rompió sigue en disputa. La división de Lagos ataca desde Barranco los reductos junto al mar, con apoyo de la escuadra.',
+      seconds: 14,
       source: 'docs/historia/campanas/miraflores.md',
       map: {
-        // South Lima from the city to Chorrillos and the Chilean camp beyond San Juan, down to the map's edge.
-        view: { x: 28, z: 76, size: 180 },
+        // South Lima from the city to Chorrillos and the Chilean camp by the coast, down to the map's edge.
+        view: { x: 0, z: 76, size: 180 },
         marks: [
           { x: MIRAFLORES_LIMA.x, z: MIRAFLORES_LIMA.z - 8, label: 'Lima', side: 'place' },
           { x: MIRAFLORES_SAN_JUAN.x, z: MIRAFLORES_SAN_JUAN.z - 8, label: 'San Juan', side: 'place' },
@@ -148,7 +153,8 @@ export const mMiraflores: MissionDef = {
           { x: MIRAFLORES_REDOUBT_1.x, z: MIRAFLORES_REDOUBT_1.z, label: 'Reducto 1', side: 'player', delay: 1.2 },
           { x: MIRAFLORES_REDOUBT_2.x, z: MIRAFLORES_REDOUBT_2.z, label: 'Reducto 2', side: 'player', delay: 1.6 },
           { x: MIRAFLORES_REDOUBT_3.x, z: MIRAFLORES_REDOUBT_3.z, label: 'Reducto 3', side: 'player', delay: 2 },
-          { x: MIRAFLORES_ENEMY.x, z: MIRAFLORES_ENEMY.z + 6, label: 'Chile', side: 'enemy', delay: 2.6 },
+          { x: MIRAFLORES_ENEMY.x + 8, z: MIRAFLORES_ENEMY.z + 6, label: 'Chile', side: 'enemy', delay: 2.6 },
+          { x: 14, z: 190, label: 'Escuadra', side: 'enemy', delay: 3 },
         ],
         routes: [
           {
@@ -164,13 +170,20 @@ export const mMiraflores: MissionDef = {
           },
           {
             side: 'enemy',
-            label: 'Ejército de Chile',
+            label: 'División Lagos',
             points: [
               { x: MIRAFLORES_ENEMY.x, z: MIRAFLORES_ENEMY.z },
-              { x: MIRAFLORES_SAN_JUAN.x, z: MIRAFLORES_SAN_JUAN.z },
-              { x: MIRAFLORES_REDOUBT_2.x + 8, z: MIRAFLORES_REDOUBT_2.z + 6 },
+              { x: MIRAFLORES_REDOUBT_1.x, z: MIRAFLORES_REDOUBT_1.z + 8 },
             ],
             delay: 3.4,
+          },
+          {
+            side: 'enemy',
+            points: [
+              { x: MIRAFLORES_ENEMY.x + 8, z: MIRAFLORES_ENEMY.z - 4 },
+              { x: MIRAFLORES_REDOUBT_2.x, z: MIRAFLORES_REDOUBT_2.z + 8 },
+            ],
+            delay: 3.8,
           },
         ],
       },
@@ -178,7 +191,7 @@ export const mMiraflores: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén la línea',
-      text: 'Cáceres manda el sector derecho. Levanta los reductos, sostén la línea con los reservistas y mantén con vida a Cáceres: la línea debe resistir el asalto.',
+      text: 'Cáceres manda el sector derecho, junto al mar. Refuerza los reductos durante la tregua del 14, sostén la línea con los reservistas y mantén con vida a Cáceres.',
       seconds: 10,
       source: 'docs/historia/campanas/miraflores.md',
       image: 'media/miraflores/cine-linea.webp',
@@ -234,7 +247,9 @@ export const mMiraflores: MissionDef = {
         { dx: MIRAFLORES_REDOUBT_3.x, dz: MIRAFLORES_REDOUBT_3.z },
       ],
       radius: 14,
-      title: 'Levanta los reductos 1, 2 y 3',
+      // The redoubts already stood (built before 13 January); after San Juan their garrisons and works had to be
+      // made good. The build order is that repair, not a new line.
+      title: 'Refuerza y guarnece los reductos 1, 2 y 3',
     },
     {
       id: 'a1_cuarto',
@@ -243,7 +258,7 @@ export const mMiraflores: MissionDef = {
       pos: { dx: 192, dz: 190 },
       radius: 14,
       optional: true,
-      title: 'Levanta un cuarto reducto si te quedan madera y plata',
+      title: 'Refuerza un cuarto reducto si te quedan madera y plata',
     },
     {
       id: 'a2_linea',
@@ -252,7 +267,7 @@ export const mMiraflores: MissionDef = {
       radius: 28,
       time: 90,
       // Eight was brittle against the reservist army: the line's core is six, and the Chilean battery
-      // one-shots it, so the column is infantry and riflemen (same lesson as Huamachuco/Arica).
+      // one-shots it, so the column is infantry and riflemen (same lesson as the Breña assault/Arica).
       minUnits: 6,
       hidden: true,
       requires: 'a1_reductos',
@@ -261,13 +276,14 @@ export const mMiraflores: MissionDef = {
     {
       id: 'a3_retirada',
       kind: 'reach',
-      // The withdrawal is Cáceres' own: any scout reaching the road used to end the mission for him.
+      // Cáceres' own: any scout reaching the point used to end the mission for him. He was wounded and
+      // taken back to Lima, not marched off the field to the sierra.
       entityTag: 'caceres',
-      pos: { dx: MIRAFLORES_RETREAT.x, dz: MIRAFLORES_RETREAT.z },
-      radius: 16,
+      pos: { dx: MIRAFLORES_LIMA_ROAD.x, dz: MIRAFLORES_LIMA_ROAD.z },
+      radius: 14,
       hidden: true,
       requires: 'a2_linea',
-      title: 'Retira a Cáceres hacia la sierra',
+      title: 'Lleva a Cáceres, herido, de vuelta a Lima',
     },
     {
       id: 'a3_caceres',
@@ -285,7 +301,7 @@ export const mMiraflores: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—No defendemos una muralla, defendemos tiempo. Levanten los reductos y sostengan la línea; cuando Lima caiga, la sierra nos espera.',
+          text: '—No defendemos una muralla, defendemos tiempo. Refuercen los reductos mientras dure la tregua y sostengan la línea.',
         },
       ],
     },
@@ -298,21 +314,22 @@ export const mMiraflores: MissionDef = {
           kicker: 'Acto II · Miraflores',
           title: 'La línea de fuego',
           image: 'media/miraflores/intro-reductos.webp',
-          text: 'Los reductos están listos. La infantería chilena avanza sobre la línea; los reservistas y el sector derecho de Cáceres deben sostenerla.',
+          text: 'Hacia las 14:30 se rompe la tregua. La división de Lagos ataca desde Barranco los reductos junto al mar, con la escuadra batiendo la costa; los reservistas y el sector derecho de Cáceres deben sostenerlos.',
         },
         { type: 'objective', objectiveId: 'a2_linea', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
+          // Lagos' division strikes the seaward redoubt first (Cáceres' sector).
           units: [
             { kind: UnitKind.CHILE_INFANTE, count: 6 },
             { kind: UnitKind.RIFLEMAN, count: 2 },
           ],
           pos: { dx: MIRAFLORES_ENEMY.x, dz: MIRAFLORES_ENEMY.z },
           radius: 14,
-          target: { dx: MIRAFLORES_REDOUBT_2.x, dz: MIRAFLORES_REDOUBT_2.z },
+          target: { dx: MIRAFLORES_REDOUBT_1.x, dz: MIRAFLORES_REDOUBT_1.z },
         },
-        // A second Chilean column probes the flank while the centre is pinned.
+        // A second column presses redoubts 2 and 3, which Barceló's brigade took.
         {
           type: 'wave',
           owner: 1,
@@ -322,7 +339,7 @@ export const mMiraflores: MissionDef = {
           ],
           pos: { dx: MIRAFLORES_ENEMY.x, dz: MIRAFLORES_ENEMY.z },
           radius: 14,
-          target: { dx: MIRAFLORES_REDOUBT_1.x, dz: MIRAFLORES_REDOUBT_1.z },
+          target: { dx: MIRAFLORES_REDOUBT_2.x, dz: MIRAFLORES_REDOUBT_2.z },
         },
       ],
     },
@@ -332,22 +349,22 @@ export const mMiraflores: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · La retirada',
-          title: 'Lima cae',
+          kicker: 'Acto III · La dispersión',
+          title: 'La línea cede',
           image: 'media/miraflores/intro-retirada.webp',
-          text: 'La línea resiste, pero Lima está perdida. Cáceres organiza la retirada a la sierra: la guerra continúa lejos de la capital.',
+          text: 'La línea cede al caer la tarde y Piérola da el ejército por disuelto. Cáceres, herido, debe volver a Lima: la sierra tendrá que esperar.',
         },
         { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
-        // The Chilean horse follows the withdrawal instead of letting Cáceres walk away unopposed.
+        // The Chilean horse sweeps the dispersed defenders behind the broken line.
         {
           type: 'wave',
           owner: 1,
           units: [{ kind: UnitKind.CAVALRY, count: 4 }],
           pos: { dx: MIRAFLORES_ENEMY.x, dz: MIRAFLORES_ENEMY.z },
           radius: 12,
-          target: { dx: MIRAFLORES_RETREAT.x, dz: MIRAFLORES_RETREAT.z },
+          target: { dx: MIRAFLORES_LINE.x, dz: MIRAFLORES_LINE.z },
         },
-        { type: 'dialogue', text: 'La caballería chilena persigue la retirada hacia la sierra.' },
+        { type: 'dialogue', text: 'La caballería chilena persigue a los dispersos de la línea.' },
       ],
     },
     {
@@ -358,7 +375,7 @@ export const mMiraflores: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—Lima queda atrás. La resistencia sigue en la sierra; que nadie confunda la caída de la capital con el fin de la guerra.',
+          text: '—Me esconderé en Lima hasta poder salir a la sierra. Que nadie confunda la caída de la capital con el fin de la guerra.',
         },
       ],
     },

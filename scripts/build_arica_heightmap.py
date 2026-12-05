@@ -18,6 +18,11 @@ SITE_Y = 4.0
 COAST = 0.8
 BEACH = 1.7
 TERRACE = 4.0
+# The Morro de Arica: the coastal headland south of the town where the defence ended (7 June 1880). The real
+# bluff is ~130 m; a symbolic 9 m plateau keeps its relative position (south of the port, on the sea) and a
+# walkable ramp from the east, the side the Chilean assault climbed.
+MORRO = (44.0, 160.0)
+MORRO_TOP = 9.0
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/model/defs/aricaHeightmap.ts'
 
@@ -33,6 +38,13 @@ def noise(x: float, z: float) -> float:
         + math.sin(x * 0.051 - z * 0.15 + 1.1) * 0.09
         + math.sin(x * 0.29 + z * 0.24 + 0.4) * 0.04
     )
+
+
+def morro(x: float, z: float) -> float:
+    """Morro plateau mask (0..1): a flat summit, a long ramp east and a shorter seaward face."""
+    rx = 26.0 if x > MORRO[0] else 14.0
+    d = math.hypot((x - MORRO[0]) / rx, (z - MORRO[1]) / 16.0)
+    return 1.0 - smoothstep(0.4, 1.0, d)
 
 
 def height(x: float, z: float) -> float:
@@ -52,12 +64,14 @@ def height(x: float, z: float) -> float:
     flat = max(base, site, approach)
     h = h * (1.0 - flat) + TERRACE * flat
 
-    # The Morro is outside the playable height range; a low coastal ridge frames it.
+    # Low ridges frame the transect: the eastern hills, the northern edge and the southern coast.
     east = smoothstep(156.0, 186.0, x) * (7.0 + 2.0 * math.sin(z * 0.1 + 0.8))
     north = smoothstep(16.0, 0.0, z) * (1.8 + 0.8 * math.sin(x * 0.11))
     south = smoothstep(158.0, 188.0, z) * (3.0 + 1.2 * math.sin(x * 0.12 + 0.5))
     h += east + north + south
     h -= 0.4 * math.exp(-((z - 105.0) / 3.0) ** 2) * smoothstep(90.0, 108.0, x) * (1.0 - smoothstep(138.0, 156.0, x))
+    m = morro(x, z)
+    h = max(h, h * (1.0 - m) + MORRO_TOP * m)
     return max(0.7, h)
 
 
@@ -78,6 +92,7 @@ def ground_weights(x: float, z: float) -> tuple[float, float, float, float]:
         smoothstep(156.0, 186.0, x),
         smoothstep(16.0, 0.0, z),
         smoothstep(158.0, 188.0, z),
+        0.8 * morro(x, z),
     )
     sand = max(0.0, coast * 0.75)
     dirt = max(0.04, flat * 0.6 + (1.0 - coast) * 0.08)

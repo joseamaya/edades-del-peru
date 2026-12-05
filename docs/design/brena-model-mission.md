@@ -1,6 +1,6 @@
-# La Breña 1882–1883 — model mission
+# La Breña 1882 — model mission
 
-**Mission:** `m_brena` · **Campaign:** La República · **Period:** Republic (1882–1883) ·
+**Mission:** `m_brena` · **Campaign:** La República · **Period:** Republic (1882; Huamachuco 1883 in the epilogue) ·
 **Status:** implemented and art-accepted (the Independence kit draws the site since 2026-11-25); pending the human playtest.
 
 ## Historical problem
@@ -14,15 +14,16 @@ Huamachuco and the Treaty of Ancón. Sources and certainty: [`docs/historia/camp
 1. **Build the community network.** Three `HOUSE` nodes in the Mantaro valley represent the communities
    that provide guides, food and guerrillas; completing the network brings four community defenders.
 2. **Ambush at the pass.** Hold the pass for 45 s against a Chilean column.
-3. **Huamachuco and withdrawal.** Hold the field for 60 s while Cáceres survives (the town sits 44 m west
-   of the Chilean camp, so the hold no longer contains the enemy base), then reach the Ayacucho
-   road. Victory is the escape, not the destruction of the Chilean army. The final column is infantry and
-   riflemen, without the siege battery: the encounter was a knife-edge (the economy change's different RNG
-   flipped the real-order autopilot's hold from a win to a wipe) and the battery's long-range shells are what
-   empty the line, so it is left out of the assault — the same lesson as Arica's artillery. The player keeps
-   its own battery; only the defenders' 60 s infantry hold is spared the howitzer.
+3. **The July 1882 offensive.** Clear the Chilean garrison of Concepción (a `reach` with `clearEnemies`;
+   the town sits 26 m west of the Chilean camp, so the objective does not contain the enemy base), then hold
+   the road north toward La Oroya for 40 s against the evacuating column. Victory is the Chilean evacuation
+   of the valley (outcome `resistencia`). The Chilean forces are infantry and riflemen, without the siege
+   battery — the same lesson as Arica's artillery.
 
-The executions and violence of Concepción/Huamachuco are told in the epilogue and Codex, not staged.
+Huamachuco (La Libertad, 10 July 1883) is ~540 km north of the Mantaro and is not placed on this map: the
+victory text and the epilogue tell it (the Peruvian attack on the cerro Sazón, the exhausted ammunition, the
+Chilean charge, Cáceres' escape to Ayacucho and the executions), not staged. An earlier version put a
+"Huamachuco" hold inside the Mantaro valley with the roles reversed (historical-fidelity audit, 2026-12).
 
 ## Map and site
 
@@ -31,7 +32,10 @@ The executions and violence of Concepción/Huamachuco are told in the epilogue a
   ([`independence-site.md`](./independence-site.md)) on the Mantaro heightfield (`MANTARO_HEIGHTFIELD`, the mission's override): two community houses, the
   hacienda/camp store, three tents, a stone corral, an earth bank and the well around the parade ground.
   There is no chapel, so the camp reads as a guerrilla camp rather than a second Ayacucho. The site keeps
-  the camp anchor `(179.7, 94.7)` east of Huamachuco; the mission focus and hold stay on the town.
+  the camp anchor `(179.7, 94.7)` east of Concepción; the mission focus and act III objective stay on the town.
+- The Mantaro is a permanent river: a wet channel around x≈136 with one ford at z≈147 under both roads that
+  cross it (`scripts/build_geographic_heightmaps.py`). North-south order follows the valley: Concepción
+  (north), Marcavalle, Pucará (south).
 - The houses, hacienda, tents, corral, earth bank and well block from the same layout
   (`brenaCityBlockers`), and the site opts into `simulationCollision`; the central lane stays open for the
   columns.
@@ -47,21 +51,22 @@ The executions and violence of Concepción/Huamachuco are told in the epilogue a
 
 - The Chilean counter-guerrilla column is a **field force**: `enemy.economy: false` and
   `start.enemyOpeningUnits: false` keep its camp but stop the peasant economy, sawmill and mill. Its pressure
-  is the authored columns at Galgas and Huamachuco (infantry and riflemen; the battery is not part of the
-  assault).
+  is the authored columns at the pass, the Concepción garrison and the evacuating column (infantry and
+  riflemen; the battery is not part of the assault).
 
 ## Opening and closing
 
 - Cinema intro (`introStyle: 'cinema'`, as the Tarapacá pilot): the Mantaro valley with the camp and
-  Huamachuco beyond (`cine-mantaro`, push-in); a campaign map painted from this terrain with the camp, the
+  Concepción beyond (`cine-mantaro`, push-in); a campaign map painted from this terrain with the camp, the
   three community nodes (`BRENA_COMMUNITY_1..3`) and the Chilean column from `BRENA_ENEMY` to `BRENA_PASS`
   (the wave's own spawn and target); guerrillas and a Chilean column trading fire in the valley
-  (`cine-paso`, pan). The escape toward Ayacucho is not shown: the act cards and the epilogue tell it.
+  (`cine-paso`, pan). The July offensive is not shown: the act cards and the epilogue tell it.
   Regenerate the two 1920x1080 stills with `node scripts/capture_cinema.mjs --mission=m_brena
   [--only=cine-paso]`. The paso shot is staged in the open valley north-west of the camp: staged on the pass
   itself, live fire showed as yellow blast rings in the frame.
-- Briefing art `media/brena/intro-mantaro.webp`; act cards `intro-galgas` and `intro-huamachuco`;
-  epilogue `intro-epilogo`.
+- Briefing art `media/brena/intro-mantaro.webp`; act cards `intro-galgas` and `intro-huamachuco` (the file
+  name predates the July-offensive act; the still shows the camp composition by the town, with no Huamachuco
+  landmark); epilogue `intro-epilogo`.
 
 ## Tests and evidence
 

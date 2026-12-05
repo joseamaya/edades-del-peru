@@ -1008,7 +1008,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: brenaCityBlockers(),
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
-    // The mission overrides this with its Huamachuco keepout (0.6); this default covers the camp.
+    // The mission overrides this with its Concepción keepout (0.6); this default covers the camp.
     buildKeepout: [{ x: 0.702, z: 0.37, rx: 0.065, rz: 0.065 }],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: independenceLength(1.2) },
     walkableCorridor: { width: independenceLength(8) },

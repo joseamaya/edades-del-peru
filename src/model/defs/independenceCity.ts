@@ -18,7 +18,7 @@ const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: a
 
 /** The Ayacucho chapel/camp point on the 256 m map; Breña keeps the same camp anchor. */
 export const INDEPENDENCE_CITY_ANCHOR = independencePoint({ x: 134.8, z: 71 });
-/** Breña's camp shares the authored Ayacucho point; the mission focus and hold are Huamachuco. */
+/** Breña's camp shares the authored Ayacucho point; the mission focus and act III objective are Concepción. */
 export const BRENA_CITY_ANCHOR = INDEPENDENCE_CITY_ANCHOR;
 
 /** The Ayacucho chapel sits north of the parade ground, its door facing the open lane. */

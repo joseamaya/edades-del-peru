@@ -195,22 +195,22 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
     ],
   },
   m_brena: {
-    site: { label: 'Huamachuco', lat: -7.81, lon: -78.05, side: 'player' },
+    site: { label: 'Concepción', lat: -11.92, lon: -75.31, side: 'player' },
     places: [
-      { label: 'Tarma', lat: -11.42, lon: -75.69, side: 'player' },
-      { label: 'Concepción', lat: -11.92, lon: -75.31, side: 'player' },
+      { label: 'Huancayo', lat: -12.07, lon: -75.21, side: 'enemy' },
+      { label: 'La Oroya', lat: -11.52, lon: -75.9, side: 'enemy' },
       { label: 'Lima', lat: -12.05, lon: -77.03, side: 'enemy' },
     ],
-    // Cáceres' march north from the central sierra to Huamachuco (June–July 1883).
+    // The Chilean evacuation of the Mantaro valley after the July 1882 offensive: Huancayo, Concepción,
+    // Jauja and out by La Oroya toward Lima.
     routes: [
       {
-        side: 'player',
+        side: 'enemy',
         points: [
-          [-11.42, -75.69],
-          [-10.68, -76.26],
-          [-9.93, -76.24],
-          [-8.8, -77.3],
-          [-7.85, -78.0],
+          [-12.07, -75.21],
+          [-11.92, -75.31],
+          [-11.78, -75.5],
+          [-11.52, -75.9],
         ],
       },
     ],

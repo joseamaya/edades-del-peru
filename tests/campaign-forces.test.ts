@@ -185,7 +185,7 @@ describe('campaign force contract', () => {
     }
   });
 
-  it('keeps the Huamachuco assault infantry-only', () => {
+  it('keeps the Concepción assault infantry-only', () => {
     // The howitzer's 56 m, area shells one-shot the 60 s infantry hold; the battery is out of the assault
     // and stays a player asset (Arica precedent).
     const brena = MISSIONS.find((m) => m.id === 'm_brena')!;
@@ -332,14 +332,17 @@ describe('campaign force contract', () => {
         const target = game.resolveMissionPoint((wave.target ?? wave.pos)!);
         const nearest = Math.min(...before.map((p) => Math.hypot(p.x - target.x, p.z - target.z)));
         expect(nearest, 'a wave aims at the town instead of a defended line').toBeLessThan(1);
-        // It enters on the northern approach, clear of the ground it attacks (the contract only guarantees
-        // the radius; a column could still appear inside the town and march out).
+        // It enters on the landward side, clear of the ground it attacks (the contract only guarantees the
+        // radius; a column could still appear inside the town and march out). The main assault came from
+        // the east (Azapa), a smaller column down the coast from the north; none from the sea or the Morro.
         const entry = game.resolveMissionPoint((wave.spawn ?? wave.pos)!);
         const toLine = Math.min(...before.map((p) => Math.hypot(p.x - entry.x, p.z - entry.z)));
         expect(toLine, 'a wave spawns inside the defended ground').toBeGreaterThan(20);
-        expect(entry.z, 'a wave enters from the south instead of the northern approach').toBeLessThan(
-          Math.min(...before.map((p) => p.z)),
-        );
+        const port = game.playerCenter(0);
+        expect(
+          entry.x > port.x + 20 || entry.z < port.z - 20,
+          'a wave enters from the sea or the Morro side instead of the east or the north',
+        ).toBe(true);
         // A 56 m gun against 13 m weapons removes the garrison before it can fight; the bombardment is told.
         expect(wave.units.map((u) => u.kind)).not.toContain(UnitKind.ARTILLERY);
       }

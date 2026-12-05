@@ -101,7 +101,7 @@ export interface CommanderDef {
   /** Multiplier on the hero's build (Cachi is broader, the Mamas slightly lighter). */
   bulk?: number;
   /** Presentation-only portrait silhouette cues; not a claim of a documented uniform. */
-  headwear?: 'bicorne' | 'morion' | 'helmet' | 'hat' | 'headdress' | 'none';
+  headwear?: 'bicorne' | 'morion' | 'helmet' | 'kepi' | 'hat' | 'headdress' | 'none';
   beard?: boolean;
   uniform?: 'civil' | 'military' | 'cloth';
 }
@@ -290,7 +290,8 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.REPUBLIC,
     status: 'documented',
     source: 'docs/historia/campanas/guerra_del_pacifico.md',
-    headwear: 'helmet',
+    // The Peruvian army of 1879-1880 wore the kepi (docs/historia/atuendos.md), not a domed helmet.
+    headwear: 'kepi',
     beard: true,
     uniform: 'military',
     fieldCommander: true,

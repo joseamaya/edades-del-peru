@@ -3,7 +3,8 @@ import type { MissionDef } from '../../types';
 import { ARICA_MAP_SIZE, aricaLength, aricaPoint } from '../../../model/defs/aricaSite';
 
 // The authored Arica heightfield: the 192 m composition (sea to the west, the port terrace, the battery
-// site and the northern Chilean camp) sampled 4/3 larger on the 256 m map.
+// site, the eastern hills toward Azapa and the Morro headland south of the town) sampled 4/3 larger on the
+// 256 m map.
 const ARICA_BASE_SOURCE = { x: 73, z: 115 } as const;
 const ARICA_BASE_WORLD = aricaPoint(ARICA_BASE_SOURCE);
 /** A point authored in the former 192 m site frame, as an absolute mission point. */
@@ -15,26 +16,35 @@ const ARICA_BASE_ANCHOR = {
   x: ARICA_BASE_WORLD.x / ARICA_MAP_SIZE,
   z: ARICA_BASE_WORLD.z / ARICA_MAP_SIZE,
 } as const;
-const ARICA_MINES_WORLD = { dx: aricaLength(92), dz: aricaLength(104) } as const;
-const ARICA_CAMP_ANCHOR = { x: 0.78, z: 0.22 } as const;
-// The battery terrace (`arica_site`) and the Morro headland label, shared by the layout and the cinema map.
+// Elmore's mines on the eastern approach, in front of the eastern forts.
+const ARICA_MINES_WORLD = { dx: aricaLength(124), dz: aricaLength(110) } as const;
+// The Chilean army came down from Chacalluta and the Azapa valley: its camp is east of the town.
+const ARICA_CAMP_ANCHOR = { x: 0.84, z: 0.58 } as const;
+// The battery terrace (`arica_site`), shared by the layout and the cinema map.
 const ARICA_SITE_ANCHOR = { x: 0.702, z: 0.38 } as const;
-const ARICA_MORRO_ANCHOR = { x: 0.16, z: 0.26 } as const;
+// The Morro summit: the plateau `scripts/build_arica_heightmap.py` raises south of the port, on the sea.
+const ARICA_MORRO_SOURCE = { x: 44, z: 160 } as const;
+const ARICA_MORRO_WORLD_POINT = aricaPoint(ARICA_MORRO_SOURCE);
+const ARICA_MORRO_ANCHOR = {
+  x: ARICA_MORRO_WORLD_POINT.x / ARICA_MAP_SIZE,
+  z: ARICA_MORRO_WORLD_POINT.z / ARICA_MAP_SIZE,
+} as const;
 /** An anchor (0..1) as a world point on the cinema map. */
 const aricaMapPoint = (a: { x: number; z: number }) => ({ x: a.x * ARICA_MAP_SIZE, z: a.z * ARICA_MAP_SIZE });
 const ARICA_SITE_WORLD = aricaMapPoint(ARICA_SITE_ANCHOR);
 const ARICA_MORRO_WORLD = aricaMapPoint(ARICA_MORRO_ANCHOR);
 const ARICA_CAMP_WORLD = aricaMapPoint(ARICA_CAMP_ANCHOR);
-// The two lines the mission defends, north of the port terrace toward the Chilean camp. Authored world
-// points: anchored on `ref: 'player'` they followed the centre building, and the bombardment that razed
-// it silently moved both objectives mid-act. Each line sits outside the other's hold radius, so the
-// assault is a line to march to and not the ground the bombardment was already held on.
-const ARICA_CUARTEL_LINE = aricaWorldPoint(ARICA_BASE_SOURCE.x, ARICA_BASE_SOURCE.z - 20);
-const ARICA_LAST_LINE = aricaWorldPoint(ARICA_BASE_SOURCE.x - 8, ARICA_BASE_SOURCE.z - 32);
-// Entry points on the northern approach: the columns crest the ridge instead of appearing on the line
-// they must take.
-const ARICA_APPROACH_EAST = aricaWorldPoint(ARICA_BASE_SOURCE.x + 30, ARICA_BASE_SOURCE.z - 44);
-const ARICA_APPROACH_WEST = aricaWorldPoint(ARICA_BASE_SOURCE.x - 28, ARICA_BASE_SOURCE.z - 46);
+// The two lines the mission defends: the eastern forts (the Ciudadela and the fuerte Este, on the high
+// ground east of the town) and the last line on the Morro summit, where Bolognesi and More fell. Authored
+// world points: anchored on `ref: 'player'` they followed the centre building, and the bombardment that
+// razed it silently moved both objectives mid-act. Each line sits outside the other's hold radius.
+const ARICA_EAST_LINE = aricaWorldPoint(104, 112);
+const ARICA_LAST_LINE = aricaWorldPoint(ARICA_MORRO_SOURCE.x, ARICA_MORRO_SOURCE.z);
+// Entry points: the main assault comes from the east (Azapa) onto the eastern forts and on to the Morro; a
+// smaller column (the Lautaro) comes down the coast from the north, where it attacked the beach forts.
+const ARICA_APPROACH_EAST = aricaWorldPoint(146, 118);
+const ARICA_APPROACH_NORTH = aricaWorldPoint(40, 48);
+const ARICA_COAST_BEND = aricaWorldPoint(40, 116);
 
 export const m9GuerraPacifico: MissionDef = {
   id: 'm9_guerra_pacifico',
@@ -43,11 +53,11 @@ export const m9GuerraPacifico: MissionDef = {
   subtitle: 'Arica · 1880',
   history:
     'Tras el combate de Angamos (8 de octubre de 1879), la Guerra del Pacífico continúa en tierra. La derrota aliada en Tacna (26 de mayo de 1880) deja a Arica aislada; el 7 de junio el ejército chileno asalta la plaza: la guarnición de Francisco Bolognesi defiende el puerto hasta la caída.\n' +
-    'Rechaza el parlamento, mina los accesos y sostén la última línea hasta el asalto final. La historia termina con la caída; el epílogo la cuenta.',
+    'Rechaza el parlamento, ceba las minas que sembró Elmore y sostén la cumbre del Morro hasta el asalto final. La historia termina con la caída; el epílogo la cuenta.',
   victory:
     'La defensa de Arica cumple su deber: el asalto se cobra la plaza y Bolognesi y sus defensores quedan como símbolo de la resistencia peruana. La historia documentada sigue su curso.',
   defeat:
-    'La defensa de Arica se quiebra antes del asalto final. La plaza cae sin que la guarnición llegue a sostener la última línea.',
+    'La defensa de Arica se quiebra antes del asalto final. La plaza cae sin que la guarnición llegue a sostener la cumbre del Morro.',
   outcome: 'resistencia',
   period: HistoricalPeriod.REPUBLIC,
   periodNote: 'La misión se sitúa entre el 5 y el 7 de junio de 1880',
@@ -61,15 +71,15 @@ export const m9GuerraPacifico: MissionDef = {
   layout: {
     labels: [
       { text: 'Arica', x: ARICA_BASE_ANCHOR.x, z: ARICA_BASE_ANCHOR.z, kind: 'settlement' },
-      // The Morro is the coastal headland that closes the bay: in-world it sat far inland.
+      // The Morro is the coastal headland south of the town, raised as a plateau in the heightfield.
       { text: 'Morro de Arica', x: ARICA_MORRO_ANCHOR.x, z: ARICA_MORRO_ANCHOR.z, kind: 'region' },
-      { text: 'Campamento chileno', x: ARICA_CAMP_ANCHOR.x, z: ARICA_CAMP_ANCHOR.z, kind: 'region' },
+      { text: 'Campamento chileno (Azapa)', x: ARICA_CAMP_ANCHOR.x, z: ARICA_CAMP_ANCHOR.z, kind: 'region' },
     ],
     base: ARICA_BASE_ANCHOR,
     enemyBase: ARICA_CAMP_ANCHOR,
     terrain: {
-      // The port terrace above the Pacific; the Morro itself is outside the
-      // playable height range and is not invented as a new mesh.
+      // The port terrace above the Pacific; the Morro is a symbolic 9 m plateau in the authored heightfield
+      // (the real bluff is ~130 m), south of the town with a ramp from the east.
       flats: [
         { name: 'Terraza portuaria de Arica', x: ARICA_BASE_ANCHOR.x, z: ARICA_BASE_ANCHOR.z, rx: 0.15, rz: 0.12 },
       ],
@@ -115,7 +125,7 @@ export const m9GuerraPacifico: MissionDef = {
   tutorial: true,
   modelMission: true,
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
-  // uses the mission's own geometry (the sappers' mines, the columns' entry points and the two lines they
+  // uses the mission's own geometry (Elmore's mines, the columns' entry points and the two lines they
   // attack), so what the player sees here is what the mission will throw at them. It does not tell the fall
   // of the plaza: the act cards and the epilogue do.
   introStyle: 'cinema',
@@ -123,29 +133,29 @@ export const m9GuerraPacifico: MissionDef = {
     {
       kicker: 'Arica · 5 de junio de 1880',
       title: 'El parlamento',
-      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El parlamento de Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes y responde que defenderán Arica hasta quemar el último cartucho.',
-      seconds: 13,
+      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El parlamento de Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y responde que defenderán Arica hasta quemar el último cartucho.',
+      seconds: 14,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-puerto.webp',
       motion: 'push',
     },
     {
-      kicker: 'Arica · 7 de junio de 1880',
+      kicker: 'Arica · 5 y 6 de junio de 1880',
       title: 'El bombardeo',
-      text: 'Los zapadores de Elmore minan los accesos. La artillería chilena bate la plaza y las columnas bajan desde el norte sobre las líneas del cuartel.',
-      seconds: 10,
+      text: 'Las minas de Elmore guardan los accesos; él mismo cayó prisionero el 2 de junio. La artillería chilena y la escuadra bombardean la plaza, y las columnas chilenas caerán desde el este sobre los fuertes y seguirán hacia el Morro.',
+      seconds: 14,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       map: {
-        // The theatre from the Morro to the Chilean camp, wide enough to hold both entry points and the port.
-        view: { x: 28, z: 30, size: 184 },
+        // The theatre from the northern beach to the Morro and the Chilean camp in the east.
+        view: { x: 24, z: 44, size: 196 },
         marks: [
           { x: ARICA_BASE_WORLD.x, z: ARICA_BASE_WORLD.z + 8, label: 'Arica', side: 'place' },
           { x: ARICA_SITE_WORLD.x, z: ARICA_SITE_WORLD.z + 8, label: 'Batería', side: 'place' },
-          { x: ARICA_MORRO_WORLD.x + 4, z: ARICA_MORRO_WORLD.z, label: 'Morro de Arica', side: 'place' },
+          { x: ARICA_MORRO_WORLD.x + 4, z: ARICA_MORRO_WORLD.z + 8, label: 'Morro de Arica', side: 'place' },
           {
             x: ARICA_MINES_WORLD.dx + 6,
             z: ARICA_MINES_WORLD.dz + 6,
-            label: 'Minas de los zapadores',
+            label: 'Minas de Elmore',
             side: 'place',
             delay: 1.6,
           },
@@ -165,18 +175,20 @@ export const m9GuerraPacifico: MissionDef = {
           },
           {
             side: 'enemy',
-            label: '1.ª columna',
+            label: 'Asalto principal',
             points: [
               { x: ARICA_APPROACH_EAST.dx, z: ARICA_APPROACH_EAST.dz },
-              { x: ARICA_CUARTEL_LINE.dx, z: ARICA_CUARTEL_LINE.dz },
+              { x: ARICA_EAST_LINE.dx, z: ARICA_EAST_LINE.dz },
+              { x: ARICA_LAST_LINE.dx, z: ARICA_LAST_LINE.dz },
             ],
             delay: 3,
           },
           {
             side: 'enemy',
-            label: '2.ª columna',
+            label: 'Lautaro',
             points: [
-              { x: ARICA_APPROACH_WEST.dx, z: ARICA_APPROACH_WEST.dz },
+              { x: ARICA_APPROACH_NORTH.dx, z: ARICA_APPROACH_NORTH.dz },
+              { x: ARICA_COAST_BEND.dx, z: ARICA_COAST_BEND.dz },
               { x: ARICA_LAST_LINE.dx, z: ARICA_LAST_LINE.dz },
             ],
             delay: 5,
@@ -187,8 +199,8 @@ export const m9GuerraPacifico: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén la plaza',
-      text: 'Bolognesi manda la guarnición a pie. Mina los accesos, aguanta el bombardeo en el cuartel y sostén la última línea cuando llegue el asalto: la defensa depende de que la línea no se rompa.',
-      seconds: 12,
+      text: 'Bolognesi manda la guarnición a pie. Ceba las minas, aguanta el bombardeo en los fuertes del Este y sostén la cumbre del Morro cuando llegue el asalto: la defensa depende de que la línea no se rompa.',
+      seconds: 13,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-linea.webp',
       motion: 'pan-left',
@@ -247,7 +259,7 @@ export const m9GuerraPacifico: MissionDef = {
       unitKind: UnitKind.WORKER,
       consume: { resource: 'food', perSecond: 1 },
       hidden: true,
-      title: 'Acto I · Mina los accesos con los zapadores',
+      title: 'Acto I · Revisa y ceba las minas que sembró Elmore',
     },
     {
       id: 'bonus_bateria',
@@ -262,14 +274,14 @@ export const m9GuerraPacifico: MissionDef = {
     {
       id: 'a2_bombardeo',
       kind: 'hold',
-      // On the cuartel's forward line, not on the start position: anchored on the spawn the act completed
-      // after 60 s with the player doing nothing.
-      pos: ARICA_CUARTEL_LINE,
+      // On the eastern forts, not on the start position: anchored on the spawn the act completed after
+      // 60 s with the player doing nothing.
+      pos: ARICA_EAST_LINE,
       radius: aricaLength(10),
       time: 60,
       minUnits: 3,
       hidden: true,
-      title: 'Acto II · Sostén el cuartel durante el bombardeo',
+      title: 'Acto II · Sostén los fuertes del Este durante el bombardeo',
     },
     {
       id: 'a2_bolognesi',
@@ -281,23 +293,23 @@ export const m9GuerraPacifico: MissionDef = {
     {
       id: 'a3_asalto',
       kind: 'hold',
-      // The last line is a position to take and keep, not the ground the player already stands on.
+      // The last line is the Morro summit: a position to climb and keep, not the ground the player stands on.
       pos: ARICA_LAST_LINE,
       radius: aricaLength(12),
       time: 120,
       minUnits: 4,
       hidden: true,
-      title: 'Acto III · Sostén la última línea hasta el asalto final',
+      title: 'Acto III · Sostén la cumbre del Morro hasta el asalto final',
     },
   ],
   triggers: [
-    // The sappers' minefield is a real trap now: each charge fires once when a Chilean unit steps on it.
+    // Elmore's minefield is a real trap: each charge fires once when a Chilean unit steps on it.
     {
       id: 't_mina_1',
       condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx - 8, dz: ARICA_MINES_WORLD.dz }, radius: 14 },
       effects: [
         { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx - 8, dz: ARICA_MINES_WORLD.dz }, radius: 14, damage: 60 },
-        { type: 'dialogue', text: 'Una mina de los zapadores estalla bajo la columna chilena.' },
+        { type: 'dialogue', text: 'Una mina de Elmore estalla bajo la columna chilena.' },
       ],
     },
     {
@@ -335,7 +347,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 7,
-          text: '—Los zapadores minan los accesos. Que cada hombre sostenga su puesto: la batería y el cuartel son la plaza.',
+          text: '—Elmore ha caído prisionero; que los zapadores revisen las líneas de mecha. Cada hombre a su puesto: los fuertes y el Morro son la plaza.',
         },
         { type: 'objective', objectiveId: 'a1_minas', state: 'activate', announce: true },
       ],
@@ -346,15 +358,15 @@ export const m9GuerraPacifico: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto II · 7 de junio de 1880',
+          kicker: 'Acto II · 6 de junio de 1880',
           title: 'El bombardeo',
-          text: 'Al amanecer, la artillería chilena bate la plaza. Los defensores se aferran al cuartel y a la batería mientras la infantería enemiga se concentra para el asalto.',
+          text: 'La artillería chilena y la escuadra bombardean la plaza; el Manco Cápac responde. Los defensores se aferran a los fuertes del Este mientras la infantería enemiga se concentra para el asalto.',
         },
         {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 7,
-          text: '—Aguanten el cañoneo. Si el cuartel cede, la plaza entera cede con él.',
+          text: '—Aguanten el cañoneo. Si los fuertes del Este ceden, el enemigo tendrá el camino abierto al Morro.',
         },
         { type: 'objective', objectiveId: 'a2_bombardeo', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_bolognesi', state: 'activate' },
@@ -367,9 +379,9 @@ export const m9GuerraPacifico: MissionDef = {
           ],
           // The bombardment batters the line the garrison holds, not the town behind it.
           spawn: ARICA_APPROACH_EAST,
-          pos: ARICA_CUARTEL_LINE,
+          pos: ARICA_EAST_LINE,
           radius: aricaLength(6),
-          target: ARICA_CUARTEL_LINE,
+          target: ARICA_EAST_LINE,
         },
         {
           type: 'reinforce',
@@ -388,7 +400,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'act',
           kicker: 'Acto III · 7 de junio de 1880',
           title: 'El asalto',
-          text: 'La infantería chilena asalta la plaza. Bolognesi arenga a los suyos: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
+          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi y More se repliegan a la cumbre: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
         },
         { type: 'objective', objectiveId: 'a2_bolognesi', state: 'complete' },
         { type: 'objective', objectiveId: 'a3_asalto', state: 'activate', announce: true },
@@ -396,7 +408,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 8,
-          text: '—Sostengan la última línea. Que nadie diga que Arica cayó sin pelear.',
+          text: '—Al Morro. Sostengan la cumbre: que nadie diga que Arica cayó sin pelear.',
         },
         {
           type: 'wave',
@@ -418,7 +430,7 @@ export const m9GuerraPacifico: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 3 },
             { kind: UnitKind.RIFLEMAN, count: 1 },
           ],
-          spawn: ARICA_APPROACH_WEST,
+          spawn: ARICA_APPROACH_NORTH,
           pos: ARICA_LAST_LINE,
           radius: aricaLength(6),
           target: ARICA_LAST_LINE,
