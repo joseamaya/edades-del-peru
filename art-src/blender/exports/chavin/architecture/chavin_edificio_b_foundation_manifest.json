@@ -1,0 +1,80 @@
+{
+  "asset_id": "chavin_edificio_b_foundation",
+  "source_scene": "scenes/chavin_architecture_kit.blend",
+  "script": "scripts/blender/build_chavin_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "CHAVIN_CITY_BLOCKERS in src/model/defs/chavinCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/chavin.md",
+    "docs/design/chavin-sacred-site.md",
+    "docs/historia/arquitectura.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 2058,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_ChavinEarth",
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinStone"
+      ],
+      "bounds": {
+        "min": [
+          -12.255,
+          -12.0,
+          0.0
+        ],
+        "max": [
+          11.625,
+          8.71,
+          3.28
+        ],
+        "size": [
+          23.88,
+          20.71,
+          3.28
+        ]
+      },
+      "file": "chavin_edificio_b_foundation_lod0.glb",
+      "bytes": 191732
+    },
+    "LOD1": {
+      "triangles": 234,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_ChavinEarth",
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinStone"
+      ],
+      "bounds": {
+        "min": [
+          -11.648,
+          -12.0,
+          0.0
+        ],
+        "max": [
+          11.625,
+          8.65,
+          3.108
+        ],
+        "size": [
+          23.273,
+          20.65,
+          3.108
+        ]
+      },
+      "file": "chavin_edificio_b_foundation_lod1.glb",
+      "bytes": 25844
+    }
+  }
+}

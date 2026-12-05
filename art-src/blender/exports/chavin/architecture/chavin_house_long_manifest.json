@@ -1,0 +1,80 @@
+{
+  "asset_id": "chavin_house_long",
+  "source_scene": "scenes/chavin_architecture_kit.blend",
+  "script": "scripts/blender/build_chavin_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "CHAVIN_CITY_BLOCKERS in src/model/defs/chavinCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/chavin.md",
+    "docs/design/chavin-sacred-site.md",
+    "docs/historia/arquitectura.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 258,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_ChavinDark",
+        "MAT-Arch_ChavinStone",
+        "MAT-Arch_ChavinThatch"
+      ],
+      "bounds": {
+        "min": [
+          -6.65,
+          -2.55,
+          0.0
+        ],
+        "max": [
+          4.5,
+          2.55,
+          3.94
+        ],
+        "size": [
+          11.15,
+          5.1,
+          3.94
+        ]
+      },
+      "file": "chavin_house_long_lod0.glb",
+      "bytes": 24196
+    },
+    "LOD1": {
+      "triangles": 162,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_ChavinDark",
+        "MAT-Arch_ChavinStone",
+        "MAT-Arch_ChavinThatch"
+      ],
+      "bounds": {
+        "min": [
+          -6.65,
+          -2.55,
+          0.0
+        ],
+        "max": [
+          4.5,
+          2.55,
+          3.94
+        ],
+        "size": [
+          11.15,
+          5.1,
+          3.94
+        ]
+      },
+      "file": "chavin_house_long_lod1.glb",
+      "bytes": 15612
+    }
+  }
+}

@@ -182,11 +182,17 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_Shicra': { set: 'roof_thatch', tint: 0xa8957a, normal: 0.9 },
   'MAT-Arch_Wood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_CaneMat': { set: 'roof_thatch', tint: 0xcdbd9e, normal: 0.8 },
-  // Chavín: grey Andean stone with the gallery interiors kept darker than the facades.
-  'MAT-Arch_ChavinStone': { set: 'plaster_detail', normal: 0.7, keepColor: true },
-  'MAT-Arch_ChavinDark': { set: 'plaster_detail', normal: 0.7, keepColor: true },
-  'MAT-Arch_ChavinPlaster': { set: 'plaster_detail', normal: 0.6, keepColor: true },
+  // Chavín: the wide courses of quartzite and sandstone, the thin courses, cornice and heads of white granite,
+  // the black limestone of the Portada's south half, the plaza paving, earth, thatch, timber and the dark
+  // gallery and duct mouths.
+  'MAT-Arch_ChavinStone': { set: 'wall_drystone', tint: 0xe4e2dc, normal: 0.85, lift: 1.35, saturation: 0.45 },
+  'MAT-Arch_ChavinGranite': { set: 'wall_cutstone', tint: 0xf2eee6, normal: 0.75, lift: 1.3 },
+  'MAT-Arch_ChavinBlack': { set: 'wall_cutstone', tint: 0x6a6460, normal: 0.75, lift: 0.9 },
+  'MAT-Arch_ChavinPlaster': { set: 'ground_plaza', tint: 0xdcd6ca, normal: 0.35, lift: 1.15, saturation: 0.3 },
   'MAT-Arch_ChavinEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
+  'MAT-Arch_ChavinThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9 },
+  'MAT-Arch_ChavinWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
+  'MAT-Arch_ChavinDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Cusco: each cut stone is modelled, so the stones keep their colour under the fine grit of the plaster
   // set (a coursed-stone texture would draw a second set of joints across them).
   'MAT-Arch_IncaAshlar': { set: 'plaster_detail', normal: 0.8, keepColor: true },

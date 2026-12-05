@@ -1,0 +1,81 @@
+{
+  "asset_id": "chavin_wing",
+  "source_scene": "scenes/chavin_architecture_kit.blend",
+  "script": "scripts/blender/build_chavin_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "CHAVIN_CITY_BLOCKERS in src/model/defs/chavinCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/chavin.md",
+    "docs/design/chavin-sacred-site.md",
+    "docs/historia/arquitectura.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1150,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ChavinDark",
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinPlaster",
+        "MAT-Arch_ChavinStone"
+      ],
+      "bounds": {
+        "min": [
+          -8.5,
+          -4.5,
+          0.0
+        ],
+        "max": [
+          8.5,
+          4.5,
+          7.48
+        ],
+        "size": [
+          17.0,
+          9.0,
+          7.48
+        ]
+      },
+      "file": "chavin_wing_lod0.glb",
+      "bytes": 103456
+    },
+    "LOD1": {
+      "triangles": 60,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinPlaster",
+        "MAT-Arch_ChavinStone"
+      ],
+      "bounds": {
+        "min": [
+          -8.35,
+          -4.35,
+          0.0
+        ],
+        "max": [
+          8.35,
+          4.35,
+          7.48
+        ],
+        "size": [
+          16.7,
+          8.7,
+          7.48
+        ]
+      },
+      "file": "chavin_wing_lod1.glb",
+      "bytes": 8600
+    }
+  }
+}

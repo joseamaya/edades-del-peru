@@ -1,0 +1,81 @@
+{
+  "asset_id": "chavin_plaza_circular",
+  "source_scene": "scenes/chavin_architecture_kit.blend",
+  "script": "scripts/blender/build_chavin_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "CHAVIN_CITY_BLOCKERS in src/model/defs/chavinCity.ts",
+  "confidence": "documented",
+  "sources": [
+    "docs/historia/campanas/chavin.md",
+    "docs/design/chavin-sacred-site.md",
+    "docs/historia/arquitectura.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 2618,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ChavinDark",
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinPlaster",
+        "MAT-Arch_ChavinStone"
+      ],
+      "bounds": {
+        "min": [
+          -8.8,
+          -8.81,
+          -0.3
+        ],
+        "max": [
+          8.8,
+          8.81,
+          1.5
+        ],
+        "size": [
+          17.6,
+          17.62,
+          1.8
+        ]
+      },
+      "file": "chavin_plaza_circular_lod0.glb",
+      "bytes": 213244
+    },
+    "LOD1": {
+      "triangles": 286,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinPlaster",
+        "MAT-Arch_ChavinStone"
+      ],
+      "bounds": {
+        "min": [
+          -8.8,
+          -8.81,
+          -0.3
+        ],
+        "max": [
+          8.8,
+          8.81,
+          1.5
+        ],
+        "size": [
+          17.6,
+          17.62,
+          1.8
+        ]
+      },
+      "file": "chavin_plaza_circular_lod1.glb",
+      "bytes": 25716
+    }
+  }
+}

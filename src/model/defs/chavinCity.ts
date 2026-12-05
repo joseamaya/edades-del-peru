@@ -1,4 +1,4 @@
-import { layoutBlockers, type ArchPlacement } from './architectureKit';
+import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import type { SiteBlocker, SiteKeepoutRect } from './sites';
 import type { SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
@@ -27,41 +27,165 @@ export function chavinKeepout(r: SiteKeepoutRect): SiteKeepoutRect {
   };
 }
 
-/** The source kit keeps the original site frame: every piece is placed at the site origin and scaled. */
-const KIT = chavinPoint({ x: 96, z: 96, scale: [0.22, 0.22, 0.22] as [number, number, number] });
+const HALF_PI = Math.PI / 2;
+/** Yaw that turns a kit piece (front +Z, south) to face east (+X), west (-X) or north (-Z). */
+const FACE_EAST = HALF_PI;
+const FACE_WEST = -HALF_PI;
+const FACE_NORTH = Math.PI;
+const ONE: [number, number, number] = [1, 1, 1];
 
 /**
- * The ceremonial centre assembled from the Chavín architecture kit. The source is a representative
- * reconstruction, not a survey; the layout follows the heritage proxies in sites.ts. The Old Temple is
- * built first, then the New Temple and its Portada; the fair tents appear at the apogee.
+ * The ceremonial centre in the 192 m site frame (x east, z south; the Huachecsa runs north of the terrace and
+ * the Mosna past its east flank). The plan follows the documented arrangement (Rick 1998, Kembel 2001,
+ * docs/historia/campanas/chavin.md), compressed for the game:
+ *
+ * - The Old Temple is a U open to the east: Edificio B at its base and two wings, with the sunken Plaza Circular
+ *   between the arms and the stair from the plaza up to Edificio B.
+ * - The New Temple (Edificio A) is the enlargement of the south wing: it replaces that wing, faces east with the
+ *   Portada de las Falcónidas on its east wall, and the square sunken Plaza Mayor opens in front of the Portada.
+ * - Dwellings stand around the centre (residential sectors are documented; their plan is not).
  */
-export const CHAVIN_CITY_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'terraces', ...KIT, rotY: 0 },
-  { asset: 'plaza', ...KIT, rotY: 0 },
-  { asset: 'edificio_b_foundation', phaseAssets: { old_temple: 'edificio_b' }, ...KIT, rotY: 0 },
-  { asset: 'edificio_a_foundation', phaseAssets: { new_temple: 'edificio_a' }, ...KIT, rotY: 0 },
-  { asset: 'portada', ...KIT, rotY: 0, since: 'new_temple' },
-  // Fair tents use the game-unit Caral tent geometry, placed on the open ground outside the temple.
-  { asset: 'fair_tent', ...chavinPoint({ x: 92, z: 104 }), rotY: 0.2, scale: [1, 1, 1], since: 'apogee' },
-  { asset: 'fair_tent', ...chavinPoint({ x: 104, z: 106 }), rotY: -0.35, scale: [1, 1, 1], since: 'apogee' },
-  { asset: 'fair_tent', ...chavinPoint({ x: 112, z: 96 }), rotY: 0.55, scale: [1, 1, 1], since: 'apogee' },
-  // Pilgrims and offering bundles are presentation-only; they stand once the centre is at its apogee.
-  { asset: 'pilgrims', ...chavinPoint({ x: 100, z: 98 }), rotY: 0, scale: [1, 1, 1], since: 'apogee' },
+export const CHAVIN_TEMPLE_B = chavinPoint({ x: 84, z: 80 });
+export const CHAVIN_PLAZA_CIRCULAR = chavinPoint({ x: 106, z: 80 });
+export const CHAVIN_WING_NORTH = chavinPoint({ x: 97, z: 67 });
+export const CHAVIN_WING_SOUTH = chavinPoint({ x: 97, z: 93 });
+export const CHAVIN_TEMPLE_A = chavinPoint({ x: 97, z: 102 });
+export const CHAVIN_PORTADA = chavinPoint({ x: 108, z: 102 });
+export const CHAVIN_PLAZA_MAYOR = chavinPoint({ x: 122, z: 102 });
+/** The gallery mouths on Edificio B's plaza front, beside its stair. */
+export const CHAVIN_GALLERY = chavinPoint({ x: 92.5, z: 80 });
+
+/**
+ * Kit piece footprints in model space (+Z front), from the export manifests; stairs stay walkable. A temple is
+ * keyed by its foundation piece (the placement's base asset): the finished temple stands on the same ground.
+ */
+const FOOTPRINT: Record<string, ArchFootprint> = {
+  edificio_b_foundation: { minX: -9, maxX: 9, minZ: -8, maxZ: 8 },
+  wing_foundation: { minX: -8, maxX: 8, minZ: -4, maxZ: 4 },
+  edificio_a_foundation: { minX: -13, maxX: 13, minZ: -9, maxZ: 9 },
+  portada: { minX: -5, maxX: 5, minZ: -2, maxZ: 1.4 },
+  house: { minX: -2.8, maxX: 2.8, minZ: -2.3, maxZ: 2.3 },
+  house_long: { minX: -4.4, maxX: 4.4, minZ: -2.3, maxZ: 2.3 },
+  camp_ramada: { minX: -2.2, maxX: 2.2, minZ: -1.8, maxZ: 1.8 },
+  stone_yard: { minX: -2.6, maxX: 2.6, minZ: -1.3, maxZ: 1.3 },
+  fair_ramada: { minX: -2.4, maxX: 2.4, minZ: -1.9, maxZ: 1.9 },
+};
+
+const TEMPLES: readonly ArchPlacement[] = [
+  {
+    asset: 'edificio_b_foundation',
+    phaseAssets: { old_temple: 'edificio_b' },
+    ...CHAVIN_TEMPLE_B,
+    rotY: FACE_EAST,
+    scale: ONE,
+  },
+  { asset: 'wing_foundation', phaseAssets: { old_temple: 'wing' }, ...CHAVIN_WING_NORTH, rotY: 0, scale: ONE },
+  // The south wing is built over by the New Temple.
+  {
+    asset: 'wing_foundation',
+    phaseAssets: { old_temple: 'wing' },
+    ...CHAVIN_WING_SOUTH,
+    rotY: FACE_NORTH,
+    scale: ONE,
+    until: 'new_temple_foundation',
+  },
+  { asset: 'plaza_circular', ...CHAVIN_PLAZA_CIRCULAR, rotY: FACE_EAST, scale: ONE },
+  {
+    asset: 'edificio_a_foundation',
+    phaseAssets: { new_temple: 'edificio_a' },
+    ...CHAVIN_TEMPLE_A,
+    rotY: FACE_EAST,
+    scale: ONE,
+    since: 'new_temple_foundation',
+  },
+  { asset: 'portada', ...CHAVIN_PORTADA, rotY: FACE_EAST, scale: ONE, since: 'new_temple' },
+  { asset: 'plaza_mayor', ...CHAVIN_PLAZA_MAYOR, rotY: FACE_WEST, scale: ONE, since: 'new_temple' },
 ];
 
-/** The fair tents use the Caral game-unit tent geometry; their frame and cover block like Caral's. */
-const TENT_FOOTPRINT = { minX: -2.1, maxX: 2.1, minZ: -1.85, maxZ: 1.85 };
+/** The masons' camps: one beside the Old Temple while it goes up, one beside the New Temple. */
+export const CHAVIN_OLD_CAMP = { yard: chavinPoint({ x: 76, z: 96 }), wall: chavinPoint({ x: 81.5, z: 90.6 }) };
+export const CHAVIN_NEW_CAMP = { yard: chavinPoint({ x: 80, z: 106 }), wall: chavinPoint({ x: 87.4, z: 104 }) };
 
-export const CHAVIN_CITY_BLOCKERS: readonly SiteBlocker[] = [
-  { ...chavinPoint({ x: 90, z: 91 }), w: 20, d: 19, since: 'old_temple_foundation' },
-  { ...chavinPoint({ x: 107, z: 80 }), w: 25, d: 22, since: 'new_temple_foundation' },
-  { ...chavinPoint({ x: 110, z: 85 }), w: 9, d: 7, since: 'new_temple' },
-  // The three apogee tents stand on the open ground; the plaza floor and the pilgrims stay walkable.
-  ...layoutBlockers(
-    CHAVIN_CITY_LAYOUT.filter((p) => p.asset === 'fair_tent'),
-    { fair_tent: TENT_FOOTPRINT },
-  ),
+const CAMPS: readonly ArchPlacement[] = [
+  {
+    asset: 'stone_yard',
+    ...CHAVIN_OLD_CAMP.yard,
+    rotY: 0.3,
+    scale: ONE,
+    since: 'old_temple_foundation',
+    until: 'old_temple',
+  },
+  {
+    asset: 'camp_ramada',
+    ...chavinPoint({ x: 70, z: 99 }),
+    rotY: -0.2,
+    scale: ONE,
+    since: 'old_temple_foundation',
+    until: 'old_temple',
+  },
+  {
+    asset: 'stone_yard',
+    ...CHAVIN_NEW_CAMP.yard,
+    rotY: -0.4,
+    scale: ONE,
+    since: 'new_temple_foundation',
+    until: 'new_temple',
+  },
+  {
+    asset: 'camp_ramada',
+    ...chavinPoint({ x: 74, z: 111 }),
+    rotY: 0.25,
+    scale: ONE,
+    since: 'new_temple_foundation',
+    until: 'new_temple',
+  },
 ];
+
+/** Dwellings: x, z in the 192 m frame, yaw, and the long two-room house. Positions are a game abstraction. */
+const HOUSES: readonly [number, number, number, boolean][] = [
+  // West of the Old Temple, facing the temple.
+  [62, 64, FACE_EAST + 0.1, false],
+  [60, 73, FACE_EAST - 0.15, true],
+  [64, 83, FACE_EAST + 0.2, false],
+  [59, 92, FACE_EAST - 0.05, false],
+  [68, 70, FACE_EAST + 0.3, false],
+  // Along the Huachecsa, north of the wings, facing the plaza.
+  [84, 57, 0.1, true],
+  [97, 56, -0.15, false],
+  [108, 57, 0.2, false],
+  [119, 58, -0.1, true],
+  [128, 66, FACE_WEST + 0.4, false],
+  // South-east, past the Plaza Mayor.
+  [126, 124, FACE_NORTH - 0.1, false],
+  [134, 117, FACE_WEST - 0.2, false],
+  [100, 126, FACE_NORTH + 0.15, true],
+  // La Banda, across the Mosna (192 m frame x ~160).
+  [161, 76, FACE_WEST + 0.1, false],
+  [163, 88, FACE_WEST - 0.2, true],
+  [160, 101, FACE_WEST + 0.25, false],
+];
+
+const DWELLINGS: readonly ArchPlacement[] = HOUSES.map(([x, z, rotY, long]) => ({
+  asset: long ? 'house_long' : 'house',
+  ...chavinPoint({ x, z }),
+  rotY,
+  scale: ONE,
+}));
+
+/** The pilgrimage fair's ramadas on the open ground east of the Plaza Circular, raised at the apogee. */
+const FAIR: readonly ArchPlacement[] = (
+  [
+    [124, 72, 0.2],
+    [131, 79, -0.35],
+    [121, 91, 0.5],
+    [134, 92, -0.1],
+  ] as const
+).map(([x, z, rotY]) => ({ asset: 'fair_ramada', ...chavinPoint({ x, z }), rotY, scale: ONE, since: 'apogee' }));
+
+export const CHAVIN_CITY_LAYOUT: readonly ArchPlacement[] = [...TEMPLES, ...CAMPS, ...DWELLINGS, ...FAIR];
+
+/** One source for what is drawn and what blocks: every piece with a footprint blocks its turned bounds. */
+export const CHAVIN_CITY_BLOCKERS: readonly SiteBlocker[] = layoutBlockers(CHAVIN_CITY_LAYOUT, FOOTPRINT);
 
 /** Phase from which each heritage card stands; omitted cards stand from the opening. */
 export const CHAVIN_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {
@@ -71,3 +195,39 @@ export const CHAVIN_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> 
   chavin_edificio_a: 'new_temple_foundation',
   chavin_portada: 'new_temple',
 };
+
+/**
+ * The presentation-only crews (rigs, never units): masons carrying stone from each camp's yard to its temple
+ * wall while that temple goes up, and pilgrims walking from the Mosna ford to the Plaza Circular while the
+ * centre receives them.
+ */
+export const CHAVIN_CREWS = {
+  oldTemple: {
+    route: [CHAVIN_OLD_CAMP.yard, CHAVIN_OLD_CAMP.wall],
+    stations: [
+      { ...chavinPoint({ x: 77.2, z: 94.8 }), yaw: Math.PI },
+      { ...chavinPoint({ x: 80.5, z: 90.3 }), yaw: FACE_EAST },
+    ],
+    phases: { old_temple_foundation: 6 } as Record<string, number>,
+  },
+  newTemple: {
+    route: [CHAVIN_NEW_CAMP.yard, CHAVIN_NEW_CAMP.wall],
+    stations: [
+      { ...chavinPoint({ x: 81.2, z: 104.6 }), yaw: FACE_EAST },
+      { ...chavinPoint({ x: 87, z: 101.5 }), yaw: FACE_EAST },
+    ],
+    phases: { new_temple_foundation: 6 } as Record<string, number>,
+  },
+  pilgrims: {
+    // From the ford over the Mosna, west along the terrace's north edge, into the Plaza Circular's east stair.
+    route: [
+      chavinPoint({ x: 146, z: 118 }),
+      chavinPoint({ x: 138, z: 104 }),
+      chavinPoint({ x: 128, z: 86 }),
+      chavinPoint({ x: 117, z: 80 }),
+      chavinPoint({ x: 108, z: 80 }),
+    ],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { old_temple: 8, new_temple_foundation: 5, new_temple: 8, apogee: 12 } as Record<string, number>,
+  },
+} as const;

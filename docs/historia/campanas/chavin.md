@@ -8,7 +8,7 @@
   (Templo Nuevo), acto IV c. 500–400 a.C.
 - **Lugar**: **Chavín de Huántar**, en la confluencia del Huachecsa (Wacheqsa) con el Mosna, sobre la margen
   occidental del Mosna, Callejón de Conchucos (Áncash), 3180 msnm. Rick lee la confluencia como deliberada
-  (*tinkuy*).
+  (_tinkuy_).
 - **Bandos**: **Chavín** (jugador) frente a **Paracas** (costa sur; coetáneos).
 - **Comandantes**: **no se conocen nombres**; Chavín era una sociedad teocrática liderada por especialistas
   religiosos. No se inventan personajes.
@@ -29,24 +29,27 @@
 - **En el juego**: cuatro actos. El jugador entrega ofrendas en el Edificio B, completa el Templo Viejo,
   recibe peregrinos, abre la feria, investiga el Peregrinaje al Lanzón, amplía el Templo Nuevo y despide
   a la comunidad. El sitio usa un kit de arquitectura por fases (`old_temple_foundation`, `old_temple`,
-  `new_temple_foundation`, `new_temple`, `apogee`). El Lanzón del juego es una reconstrucción propia, no
+  `new_temple_foundation`, `new_temple`, `apogee`) orientado como el plano documentado: el Templo Viejo en U
+  abierto al este con la Plaza Circular entre sus brazos, el Templo Nuevo sobre el ala sur con la Portada en su
+  muro este y la Plaza Mayor delante; mampostería de hiladas anchas y delgadas alternas, cornisa y cabezas
+  clavas; viviendas de piedra alrededor y peregrinos que suben desde el vado del Mosna. El Lanzón del juego es una reconstrucción propia, no
   la malla escaneada de CyArk.
 
 ## Tabla de certeza
 
-| Elemento                                  | Estado                                        | En el juego                                                                   |
-| ----------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| Templo Viejo / Edificio B                 | Documentado en planta; alturas inferidas      | Volumen, terrazas y acceso; la cámara del Lanzón se simplifica.               |
-| Templo Nuevo / Edificio A / “Castillo”    | Documentado; secuencia y remates inferidos    | Terraza monumental y fachada este; proporciones de juego.                      |
-| Plaza Circular Hundida / atrio            | Documentado                                    | Pavimento, gradas y relación con el Templo Viejo.                              |
-| Portada de las Falcónidas                 | Documentado; relieves interpretativos         | Columnas, jambas y friso partido. Algunas síntesis describen un dintel tallado con falcónidas sobre las columnas; pendiente de verificar en Kembel (2008) antes de modelarlo. |
-| Galerías, ductos y drenajes               | Documentado                                    | Una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada). |
-| Lanzón                                    | Documentado; escaneo CyArk excluido            | Reconstrucción propia, baja en polígonos; no es la malla escaneada.            |
-| Confluencia Huachecsa–Mosna, Conchucos    | Documentado / inferido                         | Dos ríos, terraza, laderas y niebla de altura.                                 |
-| Peregrinación y ofrendas                  | Documentado                                    | Objetivos de `deliver`, `hold` y feria; el recurso «plata» representa las ofrendas. |
-| Bienes exóticos                           | Documentado (pututos de strombus, spondylus, obsidiana, cerámica fina) | Texto narrado; la plata no está documentada como ofrenda (metalurgia de oro laminado, plata solo en aleaciones). |
-| Secuencia exacta de construcción          | Debatida                                       | Fases de juego simplificadas y etiquetadas como síntesis divulgativa.          |
-| Fechas absolutas                          | Inicio debatido (Rick antes de 1200; Burger ~950 a.C.); final hacia 500–400 a.C. | Ventana c. 950–400 a.C.; el aviso del juego cita ambas escuelas.               |
+| Elemento                               | Estado                                                                           | En el juego                                                                                                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Templo Viejo / Edificio B              | Documentado en planta; alturas inferidas                                         | Volumen, terrazas y acceso; la cámara del Lanzón se simplifica.                                                                                                               |
+| Templo Nuevo / Edificio A / “Castillo” | Documentado; secuencia y remates inferidos                                       | Terraza monumental y fachada este; proporciones de juego.                                                                                                                     |
+| Plaza Circular Hundida / atrio         | Documentado                                                                      | Pavimento, gradas y relación con el Templo Viejo.                                                                                                                             |
+| Portada de las Falcónidas              | Documentado; relieves interpretativos                                            | Columnas, jambas y friso partido. Algunas síntesis describen un dintel tallado con falcónidas sobre las columnas; pendiente de verificar en Kembel (2008) antes de modelarlo. |
+| Galerías, ductos y drenajes            | Documentado                                                                      | Una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada).                                                                   |
+| Lanzón                                 | Documentado; escaneo CyArk excluido                                              | Reconstrucción propia, baja en polígonos; no es la malla escaneada.                                                                                                           |
+| Confluencia Huachecsa–Mosna, Conchucos | Documentado / inferido                                                           | Dos ríos, terraza, laderas y niebla de altura.                                                                                                                                |
+| Peregrinación y ofrendas               | Documentado                                                                      | Objetivos de `deliver`, `hold` y feria; el recurso «plata» representa las ofrendas.                                                                                           |
+| Bienes exóticos                        | Documentado (pututos de strombus, spondylus, obsidiana, cerámica fina)           | Texto narrado; la plata no está documentada como ofrenda (metalurgia de oro laminado, plata solo en aleaciones).                                                              |
+| Secuencia exacta de construcción       | Debatida                                                                         | Fases de juego simplificadas y etiquetadas como síntesis divulgativa.                                                                                                         |
+| Fechas absolutas                       | Inicio debatido (Rick antes de 1200; Burger ~950 a.C.); final hacia 500–400 a.C. | Ventana c. 950–400 a.C.; el aviso del juego cita ambas escuelas.                                                                                                              |
 
 ## Fuentes
 

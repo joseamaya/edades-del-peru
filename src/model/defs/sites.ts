@@ -7,6 +7,11 @@ import {
   CHAVIN_CITY_BLOCKERS,
   CHAVIN_HERITAGE_SINCE,
   CHAVIN_PHASE_PLAN,
+  CHAVIN_GALLERY,
+  CHAVIN_PLAZA_CIRCULAR,
+  CHAVIN_PORTADA,
+  CHAVIN_TEMPLE_A,
+  CHAVIN_TEMPLE_B,
   chavinKeepout,
   chavinPoint,
 } from './chavinCity';
@@ -543,7 +548,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     modelName: 'chavin_site',
     scale: 0.22,
     origin: chavinPoint({ x: 96, z: 96 }),
-    anchor: chavinPoint({ x: 98, z: 87.5 }),
+    anchor: chavinPoint({ x: 110, z: 84 }),
     cameraHeight: 60,
     framing: 'site-biased',
     heightField: {
@@ -557,11 +562,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     },
     pathCellSize: 1,
     heritageProxies: [
-      { ...chavinPoint({ x: 98, z: 86 }), id: 'chavin_plaza_circular', w: 18, d: 15, h: 5 },
-      { ...chavinPoint({ x: 107, z: 80 }), id: 'chavin_edificio_a', w: 25, d: 22, h: 18 },
-      { ...chavinPoint({ x: 90, z: 91 }), id: 'chavin_edificio_b', w: 20, d: 19, h: 13 },
-      { ...chavinPoint({ x: 110, z: 85 }), id: 'chavin_portada', w: 9, d: 7, h: 8 },
-      { ...chavinPoint({ x: 92, z: 86 }), id: 'chavin_galeria', w: 8, d: 10, h: 6 },
+      { ...CHAVIN_PLAZA_CIRCULAR, id: 'chavin_plaza_circular', w: 17, d: 17, h: 2 },
+      { ...CHAVIN_TEMPLE_A, id: 'chavin_edificio_a', w: 18, d: 26, h: 15 },
+      { ...CHAVIN_TEMPLE_B, id: 'chavin_edificio_b', w: 16, d: 18, h: 11.5 },
+      { ...CHAVIN_PORTADA, id: 'chavin_portada', w: 4, d: 10, h: 8.5 },
+      { ...CHAVIN_GALLERY, id: 'chavin_galeria', w: 2, d: 10, h: 3 },
     ],
     phases: CHAVIN_PHASE_PLAN,
     heritageSince: CHAVIN_HERITAGE_SINCE,
@@ -569,7 +574,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // The kit draws three temple masses; the headless match must block the same walls.
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [chavinKeepout({ x: 0.51, z: 0.456, rx: 0.17, rz: 0.14 })],
+    buildKeepout: [chavinKeepout({ x: 0.539, z: 0.4375, rx: 0.17, rz: 0.15 })],
     // The kit draws the city; walls taken from the hidden source GLB would be invisible obstacles.
     wallCollision: {
       meshPatterns: [],
@@ -578,7 +583,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     walkableCorridor: { width: 8 },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
-      palette: 'andean_valley',
+      palette: 'chavin_valley',
       flatNormals: true,
       suppressSnow: true,
       valleyHaze: true,

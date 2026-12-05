@@ -1,59 +1,111 @@
 import * as THREE from 'three';
 import { acquireRig, loadModelAsset } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
-import { CARAL_WORKER_ASSET_ID, type RigVariant } from '../model/defs/modelAssets';
-import type { CaralMayorPhase } from '../model/defs/caralPhases';
+import { CARAL_WORKER_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
 
 /** Workers on the Caral construction site in each phase (the camp is gone once the city is in use). */
-export function crewCountForPhase(phase: CaralMayorPhase): number {
+export function crewCountForPhase(phase: string): number {
   if (phase === 'foundation' || phase === 'fill') return 6;
   if (phase === 'finished') return 3;
   return 0;
 }
 
-/** Metres per second; a walking carrier, not a marching unit. */
-const CARRY_SPEED = 1.05;
-const VISIBLE_DISTANCE = 90;
+/** One figure of a crew: the rig asset, its variant, and whether it walks the route or works at a station. */
+export interface CrewCast {
+  asset: ModelAssetId;
+  variant?: RigVariant;
+}
+
+export interface SiteCrewOptions {
+  /** Figures in each site phase (0 hides the crew). */
+  countForPhase?: (phase: string) => number;
+  /** Stationary workers out of `target` figures; the rest walk the route. */
+  workersFor?: (target: number) => number;
+  /** The rig of figure `index`. */
+  cast?: (index: number) => CrewCast;
+  /** Walkers carry a load (masons) or walk empty-handed (pilgrims). */
+  carry?: boolean;
+  /** Metres per second along the route. */
+  speed?: number;
+  /** Seconds at the route's start and end before turning back. */
+  dwell?: [number, number];
+  /** The clip played while waiting at a route end. */
+  dwellClip?: 'build' | 'idle';
+  /** The crew hides when the camera focus is farther than this from the route's middle. */
+  visibleDistance?: number;
+}
+
+const CARAL_CAST = (index: number): CrewCast => ({
+  asset: CARAL_WORKER_ASSET_ID,
+  variant: index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f',
+});
+
 const MAX_DT = 0.1;
 
 interface Actor {
   rig: RigInstance;
   mode: 'carry' | 'work';
-  /** 0..1 along the route for carriers. */
+  /** 0..1 along the route for walkers. */
   progress: number;
   dir: 1 | -1;
   /** Seconds left at a route end before turning back. */
   dwell: number;
   station: { x: number; z: number; yaw: number };
+  walkClip: 'walk' | 'walk_carry';
 }
 
 /**
- * Presentation-only construction crew: carriers shuttle shicra bags from the camp heap to the Mayor's
- * west retaining wall and two workers kneel/build at the heap and the wall. They are rigs in the scene,
- * not `Unit`s: they never enter `game.units`, the pathfinder or the selection surface, and they do not
- * climb (no ramp or scaffold is attested, so the figures stay at ground level).
+ * Presentation-only crew: figures walking a route and kneeling or building at stations, shown only in the site
+ * phases that ask for them. At Caral, carriers shuttle shicra bags from the camp heap to the Pyramid Mayor's
+ * west retaining wall; at Chavín, masons haul stone to each temple while it goes up and pilgrims walk from the
+ * Mosna ford to the Plaza Circular. They are rigs in the scene, not `Unit`s: they never enter `game.units`, the
+ * pathfinder or the selection surface, and they stay at ground level (no ramp or scaffold is attested).
  */
 export class SiteCrew {
   readonly group = new THREE.Group();
   private actors: Actor[] = [];
-  private phase: CaralMayorPhase = 'foundation';
+  private phase = 'foundation';
   private loaded = false;
   private disposed = false;
   private readonly center = new THREE.Vector2();
+  /** Cumulative distance at each route point, for placing walkers along a polyline. */
+  private readonly marks: number[] = [0];
   private readonly length: number;
+  private readonly countFor: (phase: string) => number;
+  private readonly workersFor: (target: number) => number;
+  private readonly cast: (index: number) => CrewCast;
+  private readonly carry: boolean;
+  private readonly speed: number;
+  private readonly dwellTimes: [number, number];
+  private readonly dwellClip: 'build' | 'idle';
+  private readonly visibleDistance: number;
 
   constructor(
     private readonly scene: THREE.Scene,
     private readonly heightAt: (x: number, z: number) => number,
     private readonly route: readonly { x: number; z: number }[],
     private readonly stations: readonly { x: number; z: number; yaw: number }[],
+    options: SiteCrewOptions = {},
   ) {
+    this.countFor = options.countForPhase ?? crewCountForPhase;
+    // Four carriers and two kneeling workers at the full camp; two carriers and one worker when reduced.
+    this.workersFor =
+      options.workersFor ?? ((target) => (stations.length ? (target >= 6 ? 2 : target >= 3 ? 1 : 0) : 0));
+    this.cast = options.cast ?? CARAL_CAST;
+    this.carry = options.carry ?? true;
+    this.speed = options.speed ?? 1.05;
+    this.dwellTimes = options.dwell ?? [1.2, 1.6];
+    this.dwellClip = options.dwellClip ?? 'build';
+    this.visibleDistance = options.visibleDistance ?? 90;
     this.group.name = 'site-crew';
     this.scene.add(this.group);
-    this.center.set((route[0]!.x + route[route.length - 1]!.x) / 2, (route[0]!.z + route[route.length - 1]!.z) / 2);
+    const first = route[0]!;
+    const last = route[route.length - 1]!;
+    this.center.set((first.x + last.x) / 2, (first.z + last.z) / 2);
     let total = 0;
     for (let i = 1; i < route.length; i++) {
       total += Math.hypot(route[i]!.x - route[i - 1]!.x, route[i]!.z - route[i - 1]!.z);
+      this.marks.push(total);
     }
     this.length = Math.max(0.01, total);
   }
@@ -62,28 +114,30 @@ export class SiteCrew {
     return this.actors.length;
   }
 
-  get currentPhase(): CaralMayorPhase {
+  get currentPhase(): string {
     return this.phase;
   }
 
-  /** Load the worker rig once; the camp stays empty if the asset is unavailable. */
+  /** Load the rigs once; the crew stays empty if an asset is unavailable. */
   async load(): Promise<boolean> {
-    const asset = await loadModelAsset(CARAL_WORKER_ASSET_ID);
-    if (!asset || this.disposed) return false;
+    const ids = new Set<ModelAssetId>();
+    for (let i = 0; i < 16; i++) ids.add(this.cast(i).asset);
+    const assets = await Promise.all([...ids].map((id) => loadModelAsset(id)));
+    if (this.disposed || assets.every((a) => !a)) return false;
     this.loaded = true;
     this.syncActors();
-    return this.actors.length > 0 || crewCountForPhase(this.phase) === 0;
+    return this.actors.length > 0 || this.countFor(this.phase) === 0;
   }
 
-  setPhase(phase: CaralMayorPhase): void {
+  setPhase(phase: string): void {
     this.phase = phase;
     if (this.loaded) this.syncActors();
   }
 
   update(dt: number, focus?: { x: number; z: number }): void {
     if (this.disposed || !this.loaded) return;
-    const far = focus ? Math.hypot(this.center.x - focus.x, this.center.y - focus.z) > VISIBLE_DISTANCE : false;
-    this.group.visible = crewCountForPhase(this.phase) > 0 && !far && this.actors.length > 0;
+    const far = focus ? Math.hypot(this.center.x - focus.x, this.center.y - focus.z) > this.visibleDistance : false;
+    this.group.visible = this.countFor(this.phase) > 0 && !far && this.actors.length > 0;
     if (!this.group.visible) return;
     const step = Math.min(Math.max(0, dt), MAX_DT);
     for (const actor of this.actors) {
@@ -93,21 +147,21 @@ export class SiteCrew {
         actor.dwell -= step;
         if (actor.dwell <= 0) {
           actor.dir = actor.dir === 1 ? -1 : 1;
-          actor.rig.play('walk_carry');
+          actor.rig.play(actor.walkClip);
         }
         continue;
       }
-      actor.progress += ((CARRY_SPEED * step) / this.length) * actor.dir;
+      actor.progress += ((this.speed * step) / this.length) * actor.dir;
       if (actor.progress >= 1) {
         actor.progress = 1;
-        actor.dwell = 1.6;
-        actor.rig.play('build');
+        actor.dwell = this.dwellTimes[1];
+        actor.rig.play(this.dwellClip);
       } else if (actor.progress <= 0) {
         actor.progress = 0;
-        actor.dwell = 1.2;
-        actor.rig.play('build');
+        actor.dwell = this.dwellTimes[0];
+        actor.rig.play(this.dwellClip);
       }
-      this.placeCarrier(actor);
+      this.placeWalker(actor);
     }
   }
 
@@ -122,13 +176,12 @@ export class SiteCrew {
   }
 
   /**
-   * Rebuild the crew when the phase changes. A phase transition is rare (foundation -> fill -> finished
-   * -> in_use), and rebuilding keeps the carriers/workers split correct when the camp shrinks and grows
-   * again after a save.
+   * Rebuild the crew when the phase changes. A phase transition is rare, and rebuilding keeps the walkers and
+   * workers split correct when the crew shrinks and grows again after a save.
    */
   private syncActors(): void {
     if (this.disposed) return;
-    const target = crewCountForPhase(this.phase);
+    const target = this.countFor(this.phase);
     if (this.actors.length === target) {
       if (!target) this.group.visible = false;
       return;
@@ -139,34 +192,35 @@ export class SiteCrew {
       this.group.visible = false;
       return;
     }
-    // Four carriers and two kneeling workers at the full camp; two carriers and one worker when reduced.
-    const workers = target >= 6 ? 2 : target >= 3 ? 1 : 0;
-    const carriers = target - workers;
+    const workers = this.workersFor(target);
+    const walkers = target - workers;
     for (let index = 0; index < target; index++) {
-      const variant: RigVariant = index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f';
-      const rig = acquireRig(CARAL_WORKER_ASSET_ID, variant);
-      if (!rig) break;
+      const cast = this.cast(index);
+      const rig = acquireRig(cast.asset, cast.variant);
+      if (!rig) continue;
       this.group.add(rig.root);
-      const mode: Actor['mode'] = index < carriers ? 'carry' : 'work';
-      const station = this.stations[(index - carriers) % this.stations.length] ?? {
+      const mode: Actor['mode'] = index < walkers ? 'carry' : 'work';
+      const station = this.stations[(index - walkers) % Math.max(1, this.stations.length)] ?? {
         x: this.route[0]!.x,
         z: this.route[0]!.z,
         yaw: 0,
       };
+      const carrying = this.carry && cast.asset === CARAL_WORKER_ASSET_ID;
       const actor: Actor = {
         rig,
         mode,
-        progress: mode === 'carry' ? (index % Math.max(1, carriers)) / Math.max(1, carriers) : 0,
+        progress: mode === 'carry' ? (index % Math.max(1, walkers)) / Math.max(1, walkers) : 0,
         dir: index % 2 === 0 ? 1 : -1,
         dwell: 0,
         station,
+        walkClip: carrying ? 'walk_carry' : 'walk',
       };
       this.actors.push(actor);
-      // The carriers bring shicras (stone-filled fibre bags) from the heap to the wall.
-      rig.setCarrying(mode === 'carry', undefined, 'stone');
+      // Masons carry stone (shicras at Caral, dressed stone at Chavín); pilgrims walk empty-handed.
+      rig.setCarrying(mode === 'carry' && carrying, undefined, 'stone');
       if (mode === 'carry') {
-        rig.play('walk_carry');
-        this.placeCarrier(actor);
+        rig.play(actor.walkClip);
+        this.placeWalker(actor);
       } else {
         rig.play('build');
         rig.root.position.set(station.x, this.heightAt(station.x, station.z), station.z);
@@ -176,10 +230,17 @@ export class SiteCrew {
     if (!this.actors.length) this.group.visible = false;
   }
 
-  private placeCarrier(actor: Actor): void {
-    const x = this.route[0]!.x + (this.route[1]!.x - this.route[0]!.x) * actor.progress;
-    const z = this.route[0]!.z + (this.route[1]!.z - this.route[0]!.z) * actor.progress;
-    const yaw = Math.atan2(this.route[1]!.x - this.route[0]!.x, this.route[1]!.z - this.route[0]!.z);
+  private placeWalker(actor: Actor): void {
+    const d = actor.progress * this.length;
+    let i = 1;
+    while (i < this.route.length - 1 && this.marks[i]! < d) i++;
+    const a = this.route[i - 1]!;
+    const b = this.route[i]!;
+    const span = Math.max(0.0001, this.marks[i]! - this.marks[i - 1]!);
+    const t = Math.min(1, Math.max(0, (d - this.marks[i - 1]!) / span));
+    const x = a.x + (b.x - a.x) * t;
+    const z = a.z + (b.z - a.z) * t;
+    const yaw = Math.atan2(b.x - a.x, b.z - a.z);
     actor.rig.root.position.set(x, this.heightAt(x, z), z);
     actor.rig.root.rotation.y = actor.dir === 1 ? yaw : yaw + Math.PI;
   }

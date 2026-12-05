@@ -1,0 +1,81 @@
+{
+  "asset_id": "chavin_camp_ramada",
+  "source_scene": "scenes/chavin_architecture_kit.blend",
+  "script": "scripts/blender/build_chavin_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "CHAVIN_CITY_BLOCKERS in src/model/defs/chavinCity.ts",
+  "confidence": "assumed",
+  "sources": [
+    "docs/historia/campanas/chavin.md",
+    "docs/design/chavin-sacred-site.md",
+    "docs/historia/arquitectura.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 170,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_ChavinEarth",
+        "MAT-Arch_ChavinGranite",
+        "MAT-Arch_ChavinStone",
+        "MAT-Arch_ChavinThatch",
+        "MAT-Arch_ChavinWood"
+      ],
+      "bounds": {
+        "min": [
+          -2.25,
+          -1.85,
+          0.0
+        ],
+        "max": [
+          2.25,
+          1.85,
+          2.54
+        ],
+        "size": [
+          4.5,
+          3.7,
+          2.54
+        ]
+      },
+      "file": "chavin_camp_ramada_lod0.glb",
+      "bytes": 19324
+    },
+    "LOD1": {
+      "triangles": 74,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_ChavinThatch",
+        "MAT-Arch_ChavinWood"
+      ],
+      "bounds": {
+        "min": [
+          -2.25,
+          -1.85,
+          0.0
+        ],
+        "max": [
+          2.25,
+          1.85,
+          2.54
+        ],
+        "size": [
+          4.5,
+          3.7,
+          2.54
+        ]
+      },
+      "file": "chavin_camp_ramada_lod1.glb",
+      "bytes": 8496
+    }
+  }
+}

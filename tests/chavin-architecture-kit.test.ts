@@ -29,7 +29,9 @@ function glbJson(file: string): Record<string, any> {
   throw new Error(`no JSON chunk in ${file}`);
 }
 
-const assets = [...new Set(CHAVIN_CITY_LAYOUT.map((p) => p.asset))];
+const assets = [
+  ...new Set(CHAVIN_CITY_LAYOUT.flatMap((p) => [p.asset, ...(Object.values(p.phaseAssets ?? {}) as string[])])),
+];
 
 describe('Chavín architecture kit', () => {
   it('resolves every phase asset as LOD0 and LOD1', () => {
@@ -58,23 +60,50 @@ describe('Chavín architecture kit', () => {
     const site = AUTHORED_SITES.chavin_site;
     const origin = site.origin!;
     expect(origin).toEqual({ x: 128, z: 128 });
-    // Every phase piece is placed at the site origin; a resize must move the kit and the proxies together.
-    for (const piece of CHAVIN_CITY_LAYOUT.filter((p) => p.since === undefined)) {
-      expect({ x: piece.x, z: piece.z }, piece.asset).toEqual(origin);
-    }
     for (const proxy of site.heritageProxies) {
       expect(Math.abs(proxy.x - origin.x), `${proxy.id} x offset`).toBeLessThan(16);
       expect(Math.abs(proxy.z - origin.z), `${proxy.id} z offset`).toBeLessThan(18);
     }
-    for (const blocker of CHAVIN_CITY_BLOCKERS.filter((b) => b.since !== 'apogee')) {
-      const matchesProxy = site.heritageProxies.some(
-        (p) => Math.abs(p.x - blocker.x) < 2 && Math.abs(p.z - blocker.z) < 2,
-      );
-      expect(matchesProxy, `blocker ${blocker.x},${blocker.z} has no heritage proxy`).toBe(true);
+    // Each temple card sits on the piece the kit draws for it, and that piece blocks its own footprint.
+    const at = (asset: string) => CHAVIN_CITY_LAYOUT.filter((p) => p.asset === asset);
+    const proxy = (id: string) => site.heritageProxies.find((p) => p.id === id)!;
+    for (const [id, asset] of [
+      ['chavin_edificio_b', 'edificio_b_foundation'],
+      ['chavin_edificio_a', 'edificio_a_foundation'],
+      ['chavin_portada', 'portada'],
+      ['chavin_plaza_circular', 'plaza_circular'],
+    ] as const) {
+      const piece = at(asset)[0]!;
+      expect({ x: piece.x, z: piece.z }, id).toEqual({ x: proxy(id).x, z: proxy(id).z });
     }
-    // The apogee tents are solid in both paths (the plaza floor and the pilgrims stay open).
-    const tents = CHAVIN_CITY_BLOCKERS.filter((b) => b.since === 'apogee');
-    expect(tents).toHaveLength(3);
+    for (const asset of ['edificio_b_foundation', 'edificio_a_foundation', 'portada']) {
+      const piece = at(asset)[0]!;
+      expect(
+        CHAVIN_CITY_BLOCKERS.some((b) => Math.abs(b.x - piece.x) < 2 && Math.abs(b.z - piece.z) < 2),
+        `${asset} blocks`,
+      ).toBe(true);
+    }
+    // The plazas stay open: the pilgrims are hosted inside the Plaza Circular.
+    const plaza = proxy('chavin_plaza_circular');
+    expect(
+      CHAVIN_CITY_BLOCKERS.some((b) => Math.abs(b.x - plaza.x) < b.w / 2 && Math.abs(b.z - plaza.z) < b.d / 2),
+    ).toBe(false);
+    // The apogee ramadas are solid.
+    expect(CHAVIN_CITY_BLOCKERS.filter((b) => b.since === 'apogee')).toHaveLength(4);
+  });
+
+  it('follows the documented plan: the U opens east and the New Temple is the south wing', () => {
+    const site = AUTHORED_SITES.chavin_site;
+    const proxy = (id: string) => site.heritageProxies.find((p) => p.id === id)!;
+    const b = proxy('chavin_edificio_b');
+    const a = proxy('chavin_edificio_a');
+    const plaza = proxy('chavin_plaza_circular');
+    const portada = proxy('chavin_portada');
+    // North is -z (the Huachecsa runs north of the terrace).
+    expect(plaza.x, 'the Plaza Circular is east of Edificio B').toBeGreaterThan(b.x);
+    expect(a.z, 'the New Temple lies south of the Old Temple').toBeGreaterThan(b.z);
+    expect(portada.x, 'the Portada is on the New Temple east face').toBeGreaterThan(a.x);
+    expect(Math.abs(portada.z - a.z)).toBeLessThan(2);
   });
 
   it('paints the valley ground and reserves the highland flora', () => {
@@ -100,15 +129,13 @@ describe('Chavín architecture kit', () => {
   });
 
   it('records every piece unreviewed until the human art gate', () => {
-    for (const asset of assets.filter((id) => id !== 'fair_tent')) {
-      for (const lod of [0, 1] as const) {
-        const file = path.resolve(
-          `art-src/blender/exports/chavin/architecture/chavin_${asset}_manifest_lod${lod}.json`,
-        );
-        const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-        expect(manifest.reviewed, `${asset} LOD${lod}`).toBe(false);
-        expect(manifest.confidence).toBe('inferred');
-      }
+    const pieces = new Set(CHAVIN_CITY_LAYOUT.flatMap((p) => [p.asset, ...Object.values(p.phaseAssets ?? {})]));
+    for (const asset of pieces) {
+      const file = path.resolve(`art-src/blender/exports/chavin/architecture/chavin_${asset}_manifest.json`);
+      const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+      expect(manifest.reviewed, asset).toBe(false);
+      expect(['documented', 'inferred', 'assumed']).toContain(manifest.confidence);
+      expect(manifest.license).toMatch(/project-owned/);
     }
   });
 });

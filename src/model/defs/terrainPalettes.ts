@@ -10,6 +10,7 @@ export type TerrainPaletteId =
   | 'andean_valley'
   | 'high_andes'
   | 'cusco_valley'
+  | 'chavin_valley'
   | 'altiplano'
   | 'amazon'
   | 'caral';
@@ -160,6 +161,20 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     // E7: the 1920 captures exposed large turf patches around the hamlet; soften the macro/AO blend
     // here instead of changing the shared terrain look for every campaign.
     macro: { blend: 0.45, ao: 0.45, contrast: 1.06 },
+  },
+  // Callejón de Conchucos (~3150 m) in the dry season: ichu and grass read yellow-green, the worn earth of the
+  // ceremonial centre ochre. Mission-scoped through chavin_site, like cusco_valley.
+  chavin_valley: {
+    materials: {
+      grass: '#dde0b0',
+      dirt: '#dcc6a2',
+      sand: '#e4d8b8',
+      rock: '#d4d0c8',
+      snow: '#ffffff',
+    },
+    bands: { valley: '#6c7a40', slope: '#857f52', loma: '#9a9068', summit: '#c4c0b0' },
+    textureMix: 0.82,
+    macro: { blend: 0.5, ao: 0.45, contrast: 1.06 },
   },
   high_andes: {
     materials: {
