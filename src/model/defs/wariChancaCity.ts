@@ -1,30 +1,60 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { chancaPoint } from './chancaSite';
-import { wariPoint } from './wariSite';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
+import type { HeritageBuildingId } from './heritage';
 
 /**
  * The highland sites, assembled from the shared Wari architecture kit
- * (`scripts/blender/build_wari_architecture_kit.py`): the Wari complex (`m4_wari`) and the Chanca pucará of
- * Yahuar Pampa (`m5_yahuar_pampa`).
+ * (`scripts/blender/build_wari_architecture_kit.py`): the Wari capital (`m4_wari`), the Chanca pucará of
+ * Yahuar Pampa (`m5_yahuar_pampa`) and the Vilcabamba refuge.
  *
- * Both are representative massings, not surveys. The Wari complex is a D-shaped temple, a walled plaza and
- * the long galleries; the pucará is a terraced enclosure of thick stone walls, round towers and a gate. One
- * placement list and one blocker list per site keep what is drawn and what blocks in sync.
+ * The capital follows the documented sectors of Huari (Isbell, Brewster-Wray and Spickard 1991; Isbell and
+ * McEwan 1991), compressed for the game; the pucará is a representative massing. One placement list and one
+ * blocker list per site keep what is drawn and what blocks in sync.
  */
-export const WARI_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
+/**
+ * At Moraduchayuq the Wari dismantled a semi-subterranean temple of fine cut stone and built an orthogonal
+ * compound of patio groups over it (Isbell, Brewster-Wray and Spickard 1991). The mission plays that
+ * rebuild with its acts: the capital with the old temple, the compound going up while the provincial network
+ * is laid out, and the finished patio groups once the network holds.
+ */
+export const WARI_PHASE_PLAN: SitePhasePlan = {
+  phases: ['capital', 'patio_works', 'patio_groups'],
+  initial: 'capital',
+};
+/** The Chanca pucará and the Vilcabamba refuge stay single-phase compositions. */
+export const HIGHLAND_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
 const ONE: [number, number, number] = [1, 1, 1];
 const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: anchor.x + dx, z: anchor.z + dz });
+const HALF_PI = Math.PI / 2;
+/** Yaw that turns a kit piece (front +Z, south) to face west (-X). */
+const FACE_WEST = -HALF_PI;
 
-/** The ceremonial centre of the Wari complex, on the 256 m transect. */
-export const WARI_CITY_ANCHOR = wariPoint({ x: 107.5, z: 92 });
+/**
+ * The Wari capital in world metres on the 256 m map (x east, z south). The ceremonial plaza sits in the
+ * middle with the provincial road entering from the south; the D-shaped temple of Vegachayoq Moqo closes its
+ * north, Moraduchayuq stands east of it, the chambers of Cheqo Wasi south-east and a great walled enclosure
+ * west.
+ */
+export const WARI_CITY_ANCHOR = { x: 143.3, z: 122 };
+/** The middle of the D-shaped temple's straight wall, where its single doorway opens on the plaza. */
+export const WARI_TEMPLE_D = { x: 143.3, z: 110 };
+/** Moraduchayuq: the old semi-subterranean temple, then the patio-group compound over it. */
+export const WARI_MORADUCHAYUQ = { x: 165, z: 104 };
+/** The masons' yard south of the compound while it goes up. */
+export const WARI_STONE_YARD = { x: 167, z: 127 };
+/** Cheqo Wasi, the megalithic chambers. */
+export const WARI_CHEQO_WASI = { x: 166, z: 139 };
+/** The great walled enclosure west of the plaza. */
+export const WARI_ENCLOSURE = { x: 117, z: 108 };
 /** The Chanca pucará, on the 256 m transect. */
 export const CHANCA_CITY_ANCHOR = chancaPoint({ x: 112.4, z: 60.8 });
 
 /**
  * Solid footprints in model space (Blender bounds, game +Z = Blender -Y). The plaza floor has none and the
- * andén is a low step (1.2 m), so both stay walkable; the walls, towers and buildings block.
+ * andén is a low step (1.2 m), so both stay walkable; the walls, towers and buildings block. The compound
+ * is keyed by its foundation (the placement's base asset): the finished patio groups stand on the same plan.
  */
 export const WARI_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   d_temple: { minX: -9, maxX: 9, minZ: -9, maxZ: 9.5 },
@@ -36,25 +66,108 @@ export const WARI_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   mural: { minX: -5.1, maxX: 5.1, minZ: -0.35, maxZ: 0.35 },
   // The andén is a low step (1.2 m): it reads as ground and stays walkable, like the plaza floor.
   altar: { minX: -1.6, maxX: 1.6, minZ: -1.2, maxZ: 1.2 },
+  d_enclosure: { minX: -10.3, maxX: 10.3, minZ: -10.3, maxZ: 0.75 },
+  sunken_temple: { minX: -7.5, maxX: 7.5, minZ: -7.5, maxZ: 7.7 },
+  patio_foundation: { minX: -16.25, maxX: 16.25, minZ: -8.25, maxZ: 8.25 },
+  chambers: { minX: -7, maxX: 7, minZ: -5.05, maxZ: 5.05 },
+  great_wall: { minX: -5, maxX: 5, minZ: -0.85, maxZ: 0.85 },
+  stone_yard: { minX: -3.9, maxX: 3.5, minZ: -2.4, maxZ: 2.5 },
 };
 
-/**
- * Wari: the D-shaped temple closing the north of the ceremonial plaza, the walled plaza with its painted
- * panels and altar, the long galleries on the flanks, two highland houses behind and the andenes. The
- * provincial road enters from the south, so its south edge stays open.
- */
-export const WARI_CITY_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'plaza', ...at(WARI_CITY_ANCHOR, 0, 7), rotY: 0, scale: ONE, lift: 0.02 },
-  { asset: 'd_temple', ...at(WARI_CITY_ANCHOR, 0, -10), rotY: 0, scale: ONE },
-  // The galleries flank the plaza on the flat core of the pad (the western edge falls away at x < 127).
-  { asset: 'gallery', ...at(WARI_CITY_ANCHOR, -12.8, 7), rotY: 0, scale: [0.7, 1, 1] },
-  { asset: 'gallery', ...at(WARI_CITY_ANCHOR, 12.8, 7), rotY: 0, scale: [0.7, 1, 1] },
-  { asset: 'mural', ...at(WARI_CITY_ANCHOR, -8, 18), rotY: Math.PI, scale: ONE },
-  { asset: 'mural', ...at(WARI_CITY_ANCHOR, 8, 18), rotY: Math.PI, scale: ONE },
-  { asset: 'altar', ...at(WARI_CITY_ANCHOR, 2.7, 14), rotY: 0, scale: ONE },
-  { asset: 'room', ...at(WARI_CITY_ANCHOR, -9.3, -26), rotY: 0, scale: ONE },
-  { asset: 'room', ...at(WARI_CITY_ANCHOR, 9.3, -26), rotY: 0, scale: ONE },
+/** The ceremonial core: the plaza, the D-shaped temple, the altar before its door and the painted panels. */
+const WARI_CORE: readonly ArchPlacement[] = [
+  { asset: 'plaza', ...WARI_CITY_ANCHOR, rotY: 0, scale: [0.85, 1, 1], lift: 0.02 },
+  { asset: 'd_enclosure', ...WARI_TEMPLE_D, rotY: 0, scale: ONE },
+  { asset: 'altar', ...at(WARI_CITY_ANCHOR, 0, -3.5), rotY: 0, scale: ONE },
+  // The painted panels flank the plaza's south entrance, where the road comes in.
+  { asset: 'mural', ...at(WARI_CITY_ANCHOR, -8.3, 11.5), rotY: Math.PI, scale: ONE },
+  { asset: 'mural', ...at(WARI_CITY_ANCHOR, 8.3, 11.5), rotY: Math.PI, scale: ONE },
 ];
+
+/** Moraduchayuq: the old temple until the works begin, then the compound's foundation and its patio groups. */
+const WARI_COMPOUND: readonly ArchPlacement[] = [
+  { asset: 'sunken_temple', ...WARI_MORADUCHAYUQ, rotY: 0, scale: ONE, until: 'patio_works' },
+  {
+    asset: 'patio_foundation',
+    phaseAssets: { patio_groups: 'patio_group' },
+    ...WARI_MORADUCHAYUQ,
+    // The doorways face the plaza.
+    rotY: FACE_WEST,
+    scale: ONE,
+    since: 'patio_works',
+  },
+  { asset: 'stone_yard', ...WARI_STONE_YARD, rotY: 0, scale: ONE, since: 'patio_works', until: 'patio_groups' },
+  { asset: 'chambers', ...WARI_CHEQO_WASI, rotY: 0, scale: ONE },
+];
+
+/**
+ * The great enclosure: high walls round a gallery and two houses, its gate on the south; and the houses of
+ * the capital north-west and south-west of it. Positions are a game abstraction of the walled sectors.
+ */
+const WALL_LONG: [number, number, number] = [1.2, 1, 1];
+const WALL_GATE: [number, number, number] = [0.7, 1, 1];
+const WARI_ENCLOSURES: readonly ArchPlacement[] = [
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -6, -10), rotY: 0, scale: WALL_LONG },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 6, -10), rotY: 0, scale: WALL_LONG },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -8.5, 10), rotY: Math.PI, scale: WALL_GATE },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 8.5, 10), rotY: Math.PI, scale: WALL_GATE },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -12, -5), rotY: HALF_PI, scale: ONE },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -12, 5), rotY: HALF_PI, scale: ONE },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 12, -5), rotY: -HALF_PI, scale: ONE },
+  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 12, 5), rotY: -HALF_PI, scale: ONE },
+  { asset: 'gallery', ...at(WARI_ENCLOSURE, 0, -4.5), rotY: 0, scale: [0.85, 1, 1] },
+  { asset: 'room', ...at(WARI_ENCLOSURE, -5.4, 4), rotY: 0, scale: ONE },
+  { asset: 'room', ...at(WARI_ENCLOSURE, 5.3, 4), rotY: 0, scale: ONE },
+  { asset: 'room_row', x: 118.5, z: 89, rotY: 0, scale: ONE },
+  { asset: 'room_row', x: 118, z: 128, rotY: Math.PI, scale: ONE },
+];
+
+export const WARI_CITY_LAYOUT: readonly ArchPlacement[] = [...WARI_CORE, ...WARI_COMPOUND, ...WARI_ENCLOSURES];
+
+/** Phase from which each heritage card stands; omitted cards stand from the opening. */
+export const WARI_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {};
+
+/**
+ * The presentation-only crews (rigs, never units): masons hauling stone from the yard to the compound's
+ * walls while they go up, townspeople between the plaza and the temple, mourners to Cheqo Wasi, a procession
+ * of officiants from the old temple to the D-shaped temple, and llama caravans bringing the provinces' goods
+ * into the finished patio groups.
+ */
+export const WARI_CREWS = {
+  masons: {
+    route: [at(WARI_STONE_YARD, -1, -2.6), { x: 155.4, z: 122.6 }, { x: 155.4, z: 100 }],
+    stations: [
+      { x: 155.8, z: 96, yaw: HALF_PI },
+      { x: 161, z: 121.2, yaw: Math.PI },
+      { x: 169, z: 121.2, yaw: Math.PI },
+    ],
+    phases: { patio_works: 8 } as Record<string, number>,
+  },
+  townspeople: {
+    // From the south entrance across the plaza to the temple's doorway.
+    route: [at(WARI_CITY_ANCHOR, -1, 10), at(WARI_CITY_ANCHOR, -1.5, 0), { x: 142.4, z: 111.6 }],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { capital: 5, patio_works: 5, patio_groups: 5 } as Record<string, number>,
+  },
+  mourners: {
+    // From the plaza's south-east corner to the chambers' gate.
+    route: [at(WARI_CITY_ANCHOR, 8, 9), { x: 157.5, z: 140 }, { x: 160.5, z: 145.6 }, { x: 166, z: 145.6 }],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { capital: 4, patio_works: 3, patio_groups: 4 } as Record<string, number>,
+  },
+  procession: {
+    // From the old temple's stair, west along the plaza's north edge, to the D-shaped temple's doorway.
+    route: [at(WARI_MORADUCHAYUQ, 0, 9), { x: 156, z: 114 }, { x: 150, z: 113 }, { x: 144.2, z: 111.6 }],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { capital: 7 } as Record<string, number>,
+  },
+  caravans: {
+    // Up the provincial road from the south, across the plaza to the compound's south doorway.
+    route: [{ x: 143.3, z: 152 }, at(WARI_CITY_ANCHOR, 0, 12.5), at(WARI_CITY_ANCHOR, 7, 6), { x: 155.4, z: 112 }],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { patio_groups: 10 } as Record<string, number>,
+  },
+} as const;
 
 /**
  * Chanca: the terraced enclosure, the thick walls on three sides and the two southern segments that leave

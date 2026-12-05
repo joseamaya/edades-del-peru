@@ -272,6 +272,7 @@ export class RuntimeController {
       reachableToNode: (sx, sz, tx, tz, standRadius: number, owner?: number, opts?) =>
         this.game.pathfinder.reachableToNode(sx, sz, tx, tz, standRadius, owner, opts),
       isWalkable: (x, z, owner) => this.game.pathfinder.isWalkable(x, z, owner),
+      segmentWalkable: (ax, az, bx, bz, owner) => this.game.pathfinder.segmentWalkable(ax, az, bx, bz, owner),
       isWater: (x, z) => this.game.pathfinder.isWaterAt(x, z),
       nearestWalkable: (x, z, fromX?, fromZ?) => {
         const component =

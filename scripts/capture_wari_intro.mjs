@@ -5,7 +5,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Wari intro, chapter-card and epilogue images from the game itself (an in-engine
- * recreation, never a historical photograph): the Ayacucho basin and andenes, the Wari complex and the
+ * recreation, never a historical photograph): the Ayacucho basin and andenes, the Wari capital and the
  * highland frontier, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
  * and stored as 960x540 WebP in public/media/wari/.
  *
@@ -19,7 +19,8 @@ const SHOTS = [
     id: 'ayacucho',
     cinematic: { centre: 'player', eye: [-26, 15, 24], look: [0, 1, 0], fov: 52, time: 0.6 },
   },
-  { id: 'complejo', anchor: 'site', height: 46, time: 0.58 },
+  // Act II: the provincial network is laid out while the patio groups go up over Moraduchayuq's old temple.
+  { id: 'complejo', anchor: 'site', height: 46, time: 0.58, phase: 'patio_works' },
   {
     id: 'frontera',
     centre: 'frontier',
@@ -28,7 +29,9 @@ const SHOTS = [
   {
     id: 'epilogo',
     anchor: 'site',
-    cinematic: { eye: [-42, 20, 38], look: [0, 3, 0], fov: 50, time: 0.24 },
+    // The capital with its finished patio groups.
+    phase: 'patio_groups',
+    cinematic: { eye: [-30, 24, 46], look: [12, 3, -6], fov: 50, time: 0.3 },
   },
 ];
 const only = cliArg('only', '');
@@ -71,6 +74,7 @@ try {
         const frontier = g.resolveMissionPoint(frontierDef.pos);
         const centre = shot.anchor === 'site' ? site : shot.centre === 'frontier' ? frontier : { x: base.x, z: base.z };
         g.sky.setTimeOfDay(shot.time ?? 0.5);
+        if (shot.phase) g.setSitePhase(shot.phase);
         let t = 1;
         for (let i = 0; i < 30; i++) {
           g.update(0.05, t);

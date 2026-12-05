@@ -153,7 +153,19 @@ import {
   chimuCityBlockers,
   mocheCityBlockers,
 } from './mocheChimuCity';
-import { CHANCA_CITY_ANCHOR, chancaCityBlockers, vilcabambaRefugeBlockers, wariCityBlockers } from './wariChancaCity';
+import {
+  CHANCA_CITY_ANCHOR,
+  WARI_CHEQO_WASI,
+  WARI_CITY_ANCHOR,
+  WARI_ENCLOSURE,
+  WARI_HERITAGE_SINCE,
+  WARI_MORADUCHAYUQ,
+  WARI_PHASE_PLAN,
+  WARI_TEMPLE_D,
+  chancaCityBlockers,
+  vilcabambaRefugeBlockers,
+  wariCityBlockers,
+} from './wariChancaCity';
 
 import {
   LIMA_GROUND,
@@ -670,8 +682,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     scale: wariLength(0.25),
     origin: wariPoint({ x: 107.5, z: 86.4 }),
     // The site anchor frames the kit composition (the mission focus is its own point).
-    anchor: wariPoint({ x: 107.5, z: 97.5 }),
-    cameraHeight: wariLength(70),
+    anchor: { x: 141, z: 115 },
+    cameraHeight: wariLength(74),
     framing: 'site-biased',
     heightField: {
       size: WARI_HEIGHTMAP_SIZE,
@@ -680,17 +692,18 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: WARI_GROUND_SIZE, weights: WARI_GROUND },
     },
     pathCellSize: 1,
+    // Moraduchayuq is rebuilt with the mission's acts: the old temple, the works, the patio groups.
+    phases: WARI_PHASE_PLAN,
+    heritageSince: WARI_HERITAGE_SINCE,
     heritageProxies: [
-      {
-        id: 'wari_templo_d',
-        ...wariPoint({ x: 107.5, z: 88.4 }),
-        w: 18,
-        d: 18.4,
-        h: 6.7,
-      },
-      { id: 'wari_plaza', ...wariPoint({ x: 107.5, z: 98.3 }), w: 26, d: 18, h: 0.4 },
-      { id: 'wari_galeria', ...wariPoint({ x: 86.4, z: 97.5 }), w: 14.3, d: 5.3, h: 3.75 },
-      { id: 'wari_mural', ...wariPoint({ x: 101.5, z: 107 }), w: 10.2, d: 0.7, h: 2.6 },
+      // The D-shaped precinct north of its straight wall.
+      { id: 'wari_templo_d', x: WARI_TEMPLE_D.x, z: WARI_TEMPLE_D.z - 4.8, w: 21, d: 11, h: 4.2 },
+      { id: 'wari_plaza', ...WARI_CITY_ANCHOR, w: 22, d: 18, h: 0.4 },
+      { id: 'wari_galeria', ...WARI_ENCLOSURE, w: 25, d: 21, h: 7 },
+      { id: 'wari_mural', x: WARI_CITY_ANCHOR.x - 8.3, z: WARI_CITY_ANCHOR.z + 11.5, w: 10.2, d: 0.7, h: 2.6 },
+      // The compound turns its long side north-south; the same box covers the old temple.
+      { id: 'wari_moraduchayuq', ...WARI_MORADUCHAYUQ, w: 16.5, d: 32.5, h: 6.5 },
+      { id: 'wari_cheqo_wasi', ...WARI_CHEQO_WASI, w: 14, d: 10.1, h: 1.6 },
     ],
     // The kit composition around the ceremonial plaza; the same layout derives the blockers.
     blockers: [...wariCityBlockers(), ...citySkirtBlockers('wari_site')],
@@ -705,6 +718,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     walkableCorridor: { width: wariLength(8) },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
+      palette: 'ayacucho_basin',
       flatNormals: true,
       suppressSnow: true,
     },

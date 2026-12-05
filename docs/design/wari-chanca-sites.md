@@ -1,9 +1,10 @@
-# Wari kit: Wari complex and Chanca pucará
+# Wari kit: Wari capital and Chanca pucará
 
-The highland missions draw their architecture from a shared Blender kit: the Wari complex (`m4_wari`), the
+The highland missions draw their architecture from a shared Blender kit: the Wari capital (`m4_wari`), the
 Chanca pucará of Yahuar Pampa (`m5_yahuar_pampa`) and the Vilcabamba refuge (`m_vilcabamba`, which uses the
-kit's domestic pieces). They are project-owned representative massings, **not surveys and not historical
-photographs**.
+kit's domestic pieces). The capital follows the documented sectors of Huari, compressed for the game; the
+pucará and the refuge are representative massings. All are project-owned reconstructions, **not surveys and
+not historical photographs**.
 
 ## Sources
 
@@ -14,7 +15,7 @@ photographs**.
 
 ## Runtime source
 
-- Pieces: `src/assets/architecture/wari/wari_<piece>_lod{0,1}.glb` (10 pieces, 20 files).
+- Pieces: `src/assets/architecture/wari/wari_<piece>_lod{0,1}.glb` (17 pieces, 34 files).
 - Builder: `scripts/blender/build_wari_architecture_kit.py` on the shared `scripts/blender/arch_kit.py`.
   Kit scene `art-src/blender/scenes/wari_architecture_kit.blend` (Git LFS); uncompressed exports and
   per-piece manifests in `art-src/blender/exports/wari/architecture/`; the game copies are meshopt-
@@ -41,12 +42,12 @@ below the temple.
 
 | Site | Pad |
 | --- | --- |
-| Complejo Wari (`wariHeightmap.ts`) | 5.0 m (x 127–175, z 90–142 flat) |
+| Capital wari (`wariHeightmap.ts`) | 5.0 m (x 103–176, z 84–145 flat) |
 | Pucará chanca (`chancaHeightmap.ts`) | 5.0 m (x 168–196, z 82–110 flat) |
 | Refugio de Vilcabamba (`vilcabambaHeightmap.ts`) | 5.0 m (x 168–196, z 85–109 flat) |
 
-The Wari composition stays on that flat core (the pad falls away west of x 127), so every piece seats within
-0.1 m; the pucará sits on its own 5.0 m terrace.
+The pad was widened for the capital's plan (west to the great enclosure, north to the temple's houses), so
+every piece seats within 0.1 m; the pucará sits on its own 5.0 m terrace.
 
 ## Materials
 
@@ -64,14 +65,21 @@ PBR detail sets are mapped by `ARCH_SURFACES`.
 | `MAT-Arch_WariWood` | `wood` | Door lintels |
 | `MAT-Arch_WariDark` | `plaster_detail`, kept colour | Doors, niches |
 
-LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece, with the D-shaped temple as the monument piece
-(≤ 8k / 2.4k).
+LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi use the monument budget
+(≤ 8k / 2.4k), the house row and the Moraduchayuq compound the block budget (≤ 12k / 3.6k).
 
 ## Pieces
 
 | Asset | Composition | Footprint |
 | --- | --- | --- |
-| `d_temple` | D-shaped plastered platform, red band, stone facade with three niches and a summit altar | 18 × 18 m |
+| `d_enclosure` | The D-shaped temple: a roofless precinct, curved plastered wall with a red band and inner niches, straight wall with one doorway | 20.6 × 11 m |
+| `sunken_temple` | Moraduchayuq's semi-subterranean temple: a court lined with cut stone inside a stone-faced bank, stair on the south | 15 × 15.2 m |
+| `patio_foundation` | The patio-group compound going up: fieldstone courses at several heights, heaps of stone and mortar | 32.5 × 16.5 m |
+| `patio_group` | The finished compound: high plastered enclosure, two square patios ringed by thatch-roofed galleries, a doorway per group | 32.5 × 16.5 m |
+| `chambers` | Cheqo Wasi: five megalithic cut-slab chambers inside a low fieldstone enclosure | 14 × 10.1 m |
+| `great_wall` | A 10 m run of a great enclosure wall: stone footing, plastered body, dressed coping | 10 × 1.7 m |
+| `stone_yard` | The masons' yard: salvaged cut blocks, fieldstone heaps and a ramada | 7.4 × 4.9 m |
+| `d_temple` | The former D-shaped platform (no longer placed): red band, stone facade, summit altar | 18 × 18 m |
 | `plaza` | Packed floor inside a cut-stone kerb | none (walkable) |
 | `gallery` | Long stone range with three niches and a parapeted flat roof | 14.3 × 5.3 m |
 | `room` | Highland house, plastered walls, deep-eave thatch roof | 7.2 × 5.4 m |
@@ -83,9 +91,15 @@ LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece, with the D-shaped temple as t
 
 ## Compositions
 
-- **Wari (`m4_wari`).** The D-shaped temple closes the north of a 26 × 18 m plaza; two painted panels sit on
-  its south edge with the altar inside the plaza, the long galleries flank it, and two highland houses stand
-  behind the temple. The provincial roads enter from the south, so that edge stays open.
+- **Wari (`m4_wari`).** The ceremonial plaza sits in the middle with the provincial road entering from the
+  south between two painted panels. The D-shaped temple of Vegachayoq Moqo closes its north, with the altar
+  before its doorway. Moraduchayuq stands east: the semi-subterranean temple in the capital phase, the
+  compound's foundation and the masons' yard during the works (`patio_works`), the two patio groups
+  afterwards (`patio_groups`). The chambers of Cheqo Wasi lie south-east, and a great walled enclosure with a
+  gallery and two houses stands west, its gate on the south. House rows stand north-west and south-west, and
+  the generated skirts add the outer manzanas. Presentation-only crews (`WARI_CREWS`): masons during the
+  works, townspeople and mourners, a procession of officiants in the capital phase and llama caravans once
+  the patio groups stand.
 - **Chanca (`m5_yahuar_pampa`).** The terraced enclosure inside thick stone walls on three sides, the two
   southern segments leaving the 4.4 m gate, four round towers at the corners and the altar on the terrace.
 - **Vilcabamba (`m_vilcabamba`).** The refuge uses only the kit's domestic pieces: three thatch longhouses, a
@@ -100,8 +114,12 @@ through the south side. The terrace is a walkable step, not an obstacle.
 
 | Element | Source status | In game |
 | --- | --- | --- |
-| D-shaped temple | Documented Wari plan type | Plastered D platform with the red band, facade and summit altar. |
-| Walled plaza and galleries | Documented Wari ceremonial architecture | Plaza and two galleries. |
+| D-shaped temple | Documented Wari plan type (Vegachayoq Moqo, Conchopata) | Roofless D precinct with inner niches and one doorway; its size is inferred. |
+| Semi-subterranean temple dismantled for patio groups | Documented at Moraduchayuq (Isbell, Brewster-Wray and Spickard 1991) | `sunken_temple`, then `patio_foundation` and `patio_group` by phase; dates compressed into the acts. |
+| Patio groups | Documented Wari orthogonal cell | Two square patios ringed by galleries; the thatch covering is inferred. |
+| Megalithic chambers | Documented at Cheqo Wasi | Five slab chambers; number and layout representative. |
+| Great walled enclosures | Documented (walls over 10 m) | 7 m walls, readable from the RTS camera. |
+| Walled plaza and galleries | Documented Wari ceremonial architecture | Plaza, the enclosure's gallery and the patio galleries. |
 | Red/cream facade painting | Documented Wari practice | Abstract registers on the temple and panels. |
 | Chanca pucará walls and gate | Documented highland defensive practice (the tower typology is an RTS abstraction) | Thick merloned walls, four round towers, one gate. |
 | Vilcabamba refuge | Documented Espíritu Pampa occupation; its plan and the Huayna Pucará location are debated | Domestic longhouses, plaza, perimeter wall with a south gate and a tower. |

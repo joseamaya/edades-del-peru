@@ -186,12 +186,14 @@
               "azimuth": 8
             }
           },
-          "fov": 44
+          "fov": 44,
+          "phases": [[0, "new_temple"]]
         },
         {
           "name": "momento",
           "preset": "moche",
-          "seconds": 5.5
+          "seconds": 5.5,
+          "phases": [[0, "new_temple"]]
         },
         {
           "name": "juego",
@@ -201,7 +203,8 @@
           "rts": {
             "anchor": "site",
             "height": [46, 42]
-          }
+          },
+          "phases": [[0, "new_temple"]]
         },
         {
           "name": "cierre",
@@ -220,7 +223,8 @@
               "azimuth": -20
             }
           },
-          "fov": 44
+          "fov": 44,
+          "phases": [[0, "new_temple"]]
         }
       ]
     },
@@ -248,7 +252,8 @@
               "azimuth": 8
             }
           },
-          "fov": 44
+          "fov": 44,
+          "phases": [[0, "patio_groups"]]
         },
         {
           "name": "momento",
@@ -260,10 +265,10 @@
               "kind": "wari_guardian",
               "owner": 0,
               "count": 4,
-              "dx": -20,
-              "dz": 14,
-              "toDx": 26,
-              "toDz": -10,
+              "dx": 0,
+              "dz": 30,
+              "toDx": 0,
+              "toDz": -16,
               "order": "move"
             },
             {
@@ -271,10 +276,10 @@
               "kind": "worker",
               "owner": 0,
               "count": 12,
-              "dx": -24,
-              "dz": 18,
-              "toDx": 26,
-              "toDz": -8,
+              "dx": -3,
+              "dz": 34,
+              "toDx": 0,
+              "toDz": -16,
               "order": "move"
             }
           ],
@@ -291,7 +296,8 @@
               "azimuth": 46
             }
           },
-          "fov": 44
+          "fov": 44,
+          "phases": [[0, "patio_groups"]]
         },
         {
           "name": "juego",
@@ -304,10 +310,10 @@
               "kind": "wari_guardian",
               "owner": 0,
               "count": 4,
-              "dx": -20,
-              "dz": 14,
-              "toDx": 26,
-              "toDz": -10,
+              "dx": 0,
+              "dz": 30,
+              "toDx": 0,
+              "toDz": -16,
               "order": "move",
               "select": true
             },
@@ -316,10 +322,10 @@
               "kind": "worker",
               "owner": 0,
               "count": 12,
-              "dx": -24,
-              "dz": 18,
-              "toDx": 26,
-              "toDz": -8,
+              "dx": -3,
+              "dz": 34,
+              "toDx": 0,
+              "toDz": -16,
               "order": "move",
               "select": false
             }
@@ -329,7 +335,8 @@
             "height": [46, 42],
             "follow": true
           },
-          "time": 0.36
+          "time": 0.36,
+          "phases": [[0, "patio_groups"]]
         },
         {
           "name": "cierre",
@@ -348,7 +355,8 @@
               "azimuth": -20
             }
           },
-          "fov": 44
+          "fov": 44,
+          "phases": [[0, "patio_groups"]]
         }
       ]
     },

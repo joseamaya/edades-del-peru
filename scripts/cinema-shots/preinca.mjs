@@ -98,12 +98,14 @@ export const PREINCA_SHOTS = [
     shots: [
       {
         id: 'cine-complejo',
-        // The Wari complex at noon: the D-shaped temple, the plaza and the galleries among the andenes.
-        center: [143.36, 115.2],
-        eye: [-44, 30, 44],
-        look: [8, 0, -8],
+        // The Wari capital at noon: the D-shaped temple over the plaza, the patio groups of Moraduchayuq, the
+        // great enclosure and the chambers of Cheqo Wasi.
+        center: [141, 115],
+        eye: [-40, 34, 46],
+        look: [6, 0, -6],
         fov: 48,
         time: 0.45,
+        phase: 'patio_groups',
         stage: [],
       },
       {

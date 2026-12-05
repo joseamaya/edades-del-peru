@@ -12,6 +12,7 @@ export type TerrainPaletteId =
   | 'cusco_valley'
   | 'chavin_valley'
   | 'moche_coast'
+  | 'ayacucho_basin'
   | 'altiplano'
   | 'amazon'
   | 'caral';
@@ -189,6 +190,20 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     },
     bands: { valley: '#b49c72', slope: '#a48a68', loma: '#ae9470', summit: '#bcb2a0' },
     textureMix: 0.8,
+  },
+  // The Ayacucho–Huanta basin (~2800 m) in the dry season: semi-arid ground of ochre earth and pale ichu,
+  // molle scrub rather than turf; the ridges grey rock. Mission-scoped through wari_site.
+  ayacucho_basin: {
+    materials: {
+      grass: '#d4c890',
+      dirt: '#d6b98e',
+      sand: '#e6d4b0',
+      rock: '#cfc6b8',
+      snow: '#ffffff',
+    },
+    bands: { valley: '#8e8458', slope: '#9c8762', loma: '#a8946e', summit: '#c2b8a4' },
+    textureMix: 0.82,
+    macro: { blend: 0.5, ao: 0.45, contrast: 1.06 },
   },
   high_andes: {
     materials: {

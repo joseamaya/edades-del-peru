@@ -301,16 +301,19 @@ describe('authored campaign sites', () => {
   it('keeps Wari on its authored site and network layout', () => {
     const wari = getAuthoredSite('wari_site')!;
     expect(wari.scale).toBeCloseTo(0.25 * WARI_COMPOSITION_SCALE, 3);
-    expect(wari.anchor.x).toBeCloseTo(107.5 * WARI_COMPOSITION_SCALE, 3);
-    expect(wari.anchor.z).toBeCloseTo(97.5 * WARI_COMPOSITION_SCALE, 3);
+    // The anchor frames the capital's kit composition, in world metres.
+    expect(wari.anchor).toEqual({ x: 141, z: 115 });
     expect(wari.heritageProxies.map((p) => p.id)).toEqual([
       'wari_templo_d',
       'wari_plaza',
       'wari_galeria',
       'wari_mural',
+      'wari_moraduchayuq',
+      'wari_cheqo_wasi',
     ]);
-    expect(wari.heritageProxies[0]?.w).toBeCloseTo(18, 3);
-    expect(wari.blockers.length).toBeGreaterThanOrEqual(8);
+    expect(wari.heritageProxies[0]?.w).toBeCloseTo(21, 3);
+    expect(wari.phases?.phases).toEqual(['capital', 'patio_works', 'patio_groups']);
+    expect(wari.blockers.length).toBeGreaterThanOrEqual(20);
     expect(wari.walkableCorridor?.width).toBeCloseTo(10.667, 3);
     const painted = sampleAuthoredGround(wari.heightField!, wari.anchor.x, wari.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);

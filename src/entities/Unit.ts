@@ -84,6 +84,8 @@ export interface UnitContext {
   ): boolean;
   /** Terrain navigability (water/steep/obstacles); guards the pathless fallback. */
   isWalkable(x: number, z: number, owner?: number): boolean;
+  /** Whether the straight segment stays on walkable cells (the path smoother's own test). */
+  segmentWalkable?(ax: number, az: number, bx: number, bz: number, owner?: number): boolean;
   /** Terrain-only water test (ignores obstacles and gates), for clamping orders off the sea. */
   isWater(x: number, z: number): boolean;
   /**
@@ -1108,7 +1110,15 @@ export class Unit {
         const dx = wp.x - this.pos.x;
         const dz = wp.z - this.pos.z;
         const dist = Math.sqrt(dx * dx + dz * dz);
-        if (dist < MOVE_STOP_DIST) {
+        // A waypoint counts as reached only when the leg from here to the next one is clear: the smoother
+        // checked the leg from the waypoint itself, and a unit turning up to MOVE_STOP_DIST early can clip a
+        // house corner and slide along it until the order is dropped as stuck.
+        const next = this.path[this.pathIdx + 1];
+        const clear =
+          !next ||
+          !this.ctx.segmentWalkable ||
+          this.ctx.segmentWalkable(this.pos.x, this.pos.z, next.x, next.z, this.owner);
+        if (dist < MOVE_STOP_DIST && (clear || dist < 0.12)) {
           this.pathIdx++;
           if (this.pathIdx < this.path.length) {
             const nw = this.path[this.pathIdx];

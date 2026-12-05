@@ -30,6 +30,8 @@ describe('campaign heritage buildings', () => {
       'wari_plaza',
       'wari_galeria',
       'wari_mural',
+      'wari_moraduchayuq',
+      'wari_cheqo_wasi',
       'moche_canal',
       'chanca_pucara',
       'chimu_compound',

@@ -50,8 +50,8 @@ export const m4Wari: MissionDef = {
     {
       kicker: 'VALLE DE AYACUCHO · c. 600–1000 d.C.',
       title: 'El Horizonte Medio',
-      text: 'Wari, para muchos arqueólogos el primer estado expansivo andino, levanta centros planificados unidos por caminos. El templo en D, la plaza y las galerías articulan administración, culto y almacenamiento.',
-      seconds: 11,
+      text: 'Wari, para muchos arqueólogos el primer estado expansivo andino, levanta centros planificados unidos por caminos. El templo en D, los patios rodeados de galerías y los grandes recintos amurallados articulan culto, administración y almacenamiento.',
+      seconds: 12,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-complejo.webp',
       motion: 'push',
@@ -121,6 +121,8 @@ export const m4Wari: MissionDef = {
       y: 5.0,
       focus: { ...WARI_SITE_FOCUS },
       keepout: [{ ...WARI_SITE_FOCUS, rx: 0.2, rz: 0.17 }],
+      // The capital with Moraduchayuq's old temple; the acts raise the patio groups over it.
+      phase: 'capital',
     },
     terrain: {
       flats: [
@@ -289,9 +291,11 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto II · La red',
           title: 'Los centros provinciales',
           image: 'media/wari/intro-complejo.webp',
-          text: 'Los andenes producen. Levanta un centro administrativo wari en dos nodos de la red para articular la esfera; los caminos ya unen el territorio.',
+          text: 'Los andenes producen. Levanta un centro administrativo wari en dos nodos de la red para articular la esfera. En la capital, los canteros desmontan el viejo templo de Moraduchayuq para levantar encima los patios del estado.',
         },
         { type: 'objective', objectiveId: 'obj_red', state: 'activate' },
+        // The state grows at home too: the old temple of Moraduchayuq is dismantled and the patio groups go up.
+        { type: 'site_phase', phase: 'patio_works' },
         // The Quelccaya ice cores record a long drought around AD 562-594, during the rise of Wari: the
         // harvests fall while the network is laid out.
         { type: 'environment', event: 'drought' },
@@ -307,6 +311,8 @@ export const m4Wari: MissionDef = {
       id: 't_red',
       condition: { type: 'objective', objectiveId: 'obj_red', state: 'completed' },
       effects: [
+        // The network holds and the patio groups are finished: the caravans bring the provinces' goods home.
+        { type: 'site_phase', phase: 'patio_groups' },
         {
           type: 'act',
           kicker: 'Acto III · La frontera',
@@ -316,7 +322,7 @@ export const m4Wari: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'Los centros provinciales están enlazados. La frontera con Tiahuanaco se mide ahora en presencia y caminos.',
+          text: 'Los centros provinciales están enlazados y los patios de Moraduchayuq ya reciben las caravanas. La frontera con Tiahuanaco se mide ahora en presencia y caminos.',
         },
         { type: 'objective', objectiveId: 'obj_frontera', state: 'activate' },
       ],

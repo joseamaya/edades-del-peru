@@ -26,6 +26,8 @@ export type HeritageBuildingId =
   | 'wari_plaza'
   | 'wari_galeria'
   | 'wari_mural'
+  | 'wari_moraduchayuq'
+  | 'wari_cheqo_wasi'
   | 'chanca_pucara'
   | 'chimu_compound'
   | 'chimu_canal'
@@ -305,8 +307,8 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Arquitectura ceremonial wari',
     summary:
-      'Los templos en D son una forma diagnóstica de Wari: un recinto ceremonial con muro curvo y acceso recto. La reconstrucción sintetiza el volumen documentado; no reproduce un edificio específico del complejo.',
-    confidence: 'forma documentada; planta específica interpretada',
+      'Los templos en D son una forma diagnóstica de Wari: un recinto sin techo con muro curvo, nichos en su cara interior y un muro recto con un solo acceso. Hay ejemplos excavados en Vegachayoq Moqo, en la capital, y en Conchopata. El juego sintetiza esa forma; sus medidas no reproducen un templo concreto.',
+    confidence: 'forma documentada; medidas interpretadas',
     citation: 'Dossier de Wari · Ministerio de Cultura / Ochatoma y Cabrera',
     sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
   },
@@ -323,12 +325,12 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   wari_galeria: {
     id: 'wari_galeria',
-    name: 'Galerías y almacenes',
+    name: 'Grandes recintos',
     sector: 'Wari',
     role: 'Administración y almacenamiento',
     summary:
-      'Las galerías y recintos de almacenamiento articulaban la producción y la administración wari. El juego modela una secuencia representativa, no el inventario completo del complejo.',
-    confidence: 'documentado; secuencia representativa',
+      'La capital se organizó en grandes recintos de muros altos de piedra con mortero de barro, enlucidos, que encerraban galerías, patios y viviendas. Los muros llegaron a superar los diez metros; el juego los deja en siete para leerlos desde la cámara.',
+    confidence: 'documentado; recinto representativo',
     citation: 'Dossier de Wari · Isbell / Ministerio de Cultura',
     sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/arquitectura.md'],
   },
@@ -342,6 +344,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'revoque documentado; motivos interpretados',
     citation: 'Dossier de Wari · Metropolitan Museum / Ministerio de Cultura',
     sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/arquitectura.md'],
+  },
+  wari_moraduchayuq: {
+    id: 'wari_moraduchayuq',
+    name: 'Moraduchayuq',
+    sector: 'Wari',
+    role: 'Del templo hundido a los patios',
+    summary:
+      'En Moraduchayuq hubo primero un templo semisubterráneo de piedra finamente labrada. Los wari lo desmontaron y levantaron encima un conjunto ortogonal de grupos de patio: patios cuadrados rodeados de galerías largas y estrechas, la celda que repitieron en la capital y en los centros provinciales. El juego condensa esa secuencia en las fases de la misión.',
+    confidence: 'secuencia documentada; fechas y cubiertas interpretadas',
+    citation: 'Isbell, Brewster-Wray y Spickard (1991)',
+    sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/arquitectura.md'],
+  },
+  wari_cheqo_wasi: {
+    id: 'wari_cheqo_wasi',
+    name: 'Cheqo Wasi',
+    sector: 'Wari',
+    role: 'Cámaras funerarias megalíticas',
+    summary:
+      'En el sector de Cheqo Wasi se levantaron cámaras de grandes losas de piedra labrada, ligadas a enterramientos de élite. El juego reúne unas pocas dentro de un recinto bajo; el número y la disposición son representativos.',
+    confidence: 'documentado; disposición representativa',
+    citation: 'Dossier de Wari · Ministerio de Cultura',
+    sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/arquitectura.md'],
   },
   moche_canal: {
     id: 'moche_canal',
