@@ -739,7 +739,8 @@ test('m4 network opens the contested frontier', async ({ page }) => {
     const center = g.playerCenter(0);
     g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
     g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
-    g.players[0].resources.food = 600;
+    // Enough stores for the enclave's upkeep and the closing act's 500 food.
+    g.players[0].resources.food = 1200;
     g.update(1 / 60, 0);
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     const o = m.def.objectives.find((x: any) => x.id === 'obj_red');
@@ -748,11 +749,12 @@ test('m4 network opens the contested frontier', async ({ page }) => {
     g.update(1 / 60, 0.02);
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     const active = m.getObjectiveState('obj_frontera') as string;
-    const unit = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead) as any;
+    // The enclave is held by two people.
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
     const dt = 1 / 60;
     for (let i = 0; i < Math.ceil(65 / dt) && !m.ended; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
+      for (const unit of crew) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
       g.update(dt, i * dt);
     }
     return {
@@ -1275,6 +1277,9 @@ test('a bonus objective does not gate victory', async ({ page }) => {
     for (let i = 0; i < 3; i++) m.recordDelivery('stone', 50);
     tick(2);
     g.spawnScriptedBuilding('market', 0, anchor.x, anchor.z + 34);
+    // The pilgrims are fed from a depot.
+    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
+    g.players[0].resources.food = 2000;
     tick(62);
     for (let i = 0; i < 4; i++) m.recordDelivery('stone', 50);
     tick(2);

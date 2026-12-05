@@ -93,7 +93,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'pilgrimage',
-        text: 'Recibir peregrinos es un objetivo de permanencia: mantén un obrero dentro del círculo de la Plaza Circular. Si sale, el contador vuelve a empezar.',
+        text: 'Acoger peregrinos es un turno de trabajo: mantén un obrero dentro del círculo de la Plaza Circular y comida en el depósito. Si el depósito se vacía, la acogida se detiene hasta reponerla; si no tienes depósito, constrúyelo.',
         gateObjective: 'a2_peregrinaje',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_peregrinaje' },
       },
@@ -153,7 +153,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'frontier',
-        text: 'Un centro se sostiene con presencia: deja una unidad en el círculo del enclave del sur. Usa {key:centerBase} para volver a tu ciudad y la barra espaciadora para saltar a la última batalla.',
+        text: 'Un enclave se sostiene con presencia y comida: deja dos unidades en el círculo y mantén la despensa llena, porque comen mientras dura. Con la sequía, más andenes o los canales de regadío del centro ayudan. Usa {key:centerBase} para volver a tu ciudad.',
         gateObjective: 'obj_frontera',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_frontera' },
       },

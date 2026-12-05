@@ -170,6 +170,25 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              // A work turn eats from the stores (Caral's crews, Chavín's pilgrims, Wari's enclave): keep them
+              // stocked and raise the store it draws from, as the player would.
+              if (o.consume) {
+                const res = o.consume.resource;
+                if (g.players[0].resources[res] < 400) g.players[0].resources[res] = 400;
+                const store = o.consume.store;
+                if (
+                  store &&
+                  ![...g.buildings.values()].some(
+                    (b: any) => b.owner === 0 && !b.dead && b.kind === store && b.constructionComplete,
+                  )
+                ) {
+                  // Beside the plaza, or by the base when the terrace keep-out leaves no free ground there.
+                  const c = centerOf(0);
+                  const spot = g.findFreeSpot(tp.x - 14, tp.z + 14, 4) ?? g.findFreeSpot(c.x + 12, c.z + 12, 4);
+                  const store0 = spot && g.spawnScriptedBuilding(store, 0, spot.x, spot.z);
+                  if (store0 && !store0.constructionComplete) store0.addBuildProgress?.(99999);
+                }
+              }
               break;
             }
             case 'build': {

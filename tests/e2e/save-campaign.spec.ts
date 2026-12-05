@@ -231,8 +231,9 @@ test('saves and loads the Wari network and frontier', async ({ page }) => {
     for (let i = 0; i < Math.ceil(10 / dt); i++) {
       // Completing the network opens the Act III card; it pauses the clock until dismissed.
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      const unit = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead) as any;
-      if (unit) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
+      // The enclave is held by two people, fed from the stores.
+      const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+      for (const unit of crew) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
       g.update(dt, t);
       t += dt;
     }

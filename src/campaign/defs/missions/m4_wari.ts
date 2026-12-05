@@ -183,8 +183,12 @@ export const m4Wari: MissionDef = {
       id: 'obj_suministros',
       kind: 'gather',
       resource: 'food',
-      count: 600,
-      title: 'Reúne suministros para la expansión (600 de comida)',
+      count: 400,
+      // The closing act, not a stock that ticks in the background from the opening: once the enclave holds,
+      // the network has to fill its stores through the drought.
+      hidden: true,
+      requires: 'obj_frontera',
+      title: 'Llena los depósitos de la red pese a la sequía (400 de comida)',
     },
     {
       id: 'obj_andenes',
@@ -210,6 +214,9 @@ export const m4Wari: MissionDef = {
       pos: WARI_NODE_A,
       radius: wariLength(14),
       time: 60,
+      minUnits: 2,
+      // An enclave lives off the network's stores: the crew eats while it holds, so the drought bites here.
+      consume: { resource: 'food', perSecond: 2 },
       hidden: true,
       requires: 'obj_red',
       title: 'Ocupa el enclave del sur, el que mira a la esfera de Tiahuanaco',
@@ -222,11 +229,21 @@ export const m4Wari: MissionDef = {
       kind: 'hold',
       pos: WARI_BONUS_NODE,
       radius: wariLength(16),
-      time: 480,
-      minUnits: 1,
+      time: 120,
+      minUnits: 2,
+      consume: { resource: 'food', perSecond: 1 },
       optional: true,
       hidden: true,
-      title: 'Sostén el tercer centro wari 8 minutos (opcional)',
+      title: 'Abastece el tercer centro wari durante dos minutos (opcional)',
+    },
+    {
+      // The drought's answer the Wari actually used: canals and terraces. Optional, it softens the harvest.
+      id: 'bonus_riego',
+      kind: 'research',
+      tech: 'irrigation_canal',
+      optional: true,
+      hidden: true,
+      title: 'Investiga los canales de regadío para resistir la sequía',
     },
     {
       id: 'bonus_red',
@@ -249,7 +266,7 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto I · Los andenes',
           title: 'La despensa y la tierra',
           image: 'media/wari/intro-ayacucho.webp',
-          text: 'La despensa está corta. Acondiciona andenes y reúne suministros antes de tender la red.',
+          text: 'La despensa está corta. Acondiciona andenes antes de tender la red: sus cosechas la sostendrán.',
         },
       ],
     },
@@ -259,7 +276,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La despensa está corta, pero nuestros caminos no. Reúne suministros y conecta dos centros provinciales.',
+          text: 'La despensa está corta, pero nuestros caminos no. Prepara los andenes y luego levanta dos centros provinciales.',
         },
       ],
     },
@@ -275,6 +292,15 @@ export const m4Wari: MissionDef = {
           text: 'Los andenes producen. Levanta un centro administrativo wari en dos nodos de la red para articular la esfera; los caminos ya unen el territorio.',
         },
         { type: 'objective', objectiveId: 'obj_red', state: 'activate' },
+        // The Quelccaya ice cores record a long drought around AD 562-594, during the rise of Wari: the
+        // harvests fall while the network is laid out.
+        { type: 'environment', event: 'drought' },
+        {
+          type: 'dialogue',
+          text: 'Las lluvias fallan. Los núcleos de hielo del Quelccaya registran una gran sequía hacia 562–594 d.C., en pleno auge wari: las cosechas bajan y la red tendrá que vivir de sus depósitos.',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'bonus_riego', state: 'activate', announce: true },
       ],
     },
     {
@@ -286,7 +312,7 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto III · La frontera',
           title: 'Dos esferas',
           image: 'media/wari/intro-frontera.webp',
-          text: 'Los centros están enlazados. Sostén el enclave del sur frente a la influencia de Tiahuanaco: presencia, caminos y andenes, no una guerra inventada. En la realidad esa frontera estuvo en Moquegua, en Cerro Baúl.',
+          text: 'Los centros están enlazados. Sostén el enclave del sur frente a la influencia de Tiahuanaco con al menos dos personas y comida para ellas: presencia, caminos y andenes, no una guerra inventada. En la realidad esa frontera estuvo en Moquegua, en Cerro Baúl.',
         },
         {
           type: 'dialogue',
@@ -311,8 +337,9 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La frontera sostiene la red. Wari articula andenes, almacenes y centros sin una guerra única documentada.',
+          text: 'La frontera sostiene la red. Ahora llena los depósitos: la sequía sigue y la red solo aguanta si sus almacenes están llenos.',
         },
+        { type: 'objective', objectiveId: 'obj_suministros', state: 'activate', announce: true },
       ],
     },
     {

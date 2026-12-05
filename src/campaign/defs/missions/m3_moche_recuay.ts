@@ -190,7 +190,8 @@ export const m3MocheRecuay: MissionDef = {
       { kind: UnitKind.SCOUT, dx: mocheLength(8), dz: mocheLength(8), count: 1 },
     ],
   },
-  mark: [],
+  // The Recuay camp on the route to the sierra: the optional raid goal targets it.
+  mark: [{ tag: 'campamento_recuay', kind: BuildingKind.CENTER, owner: 1 }],
   // A Recuay camp under pressure, not a skirmish player: no peasant economy behind the waves (its centre
   // and houses remain).
   // A field battle on the valley: the Recuay camp keeps the AI's own attacks, which can pull its watch and
@@ -269,6 +270,17 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Ofrenda mayor: completa 400 de plata en la Huaca de la Luna',
     },
     {
+      // The Recuay raids come from one camp on the route to the sierra: taking it is the aggressive answer,
+      // optional because the mission is about holding the valley, not conquering the highlands.
+      id: 'bonus_campamento',
+      kind: 'destroy',
+      entityTag: 'campamento_recuay',
+      optional: true,
+      hidden: true,
+      requires: 'obj_huacas',
+      title: 'Arrasa el campamento recuay de la ruta de la sierra',
+    },
+    {
       // A closing beat after the required exchange: it gives the optional 400 a real window instead of
       // ending the mission the instant the 250th silver arrives.
       id: 'obj_cierre',
@@ -319,7 +331,10 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 5 }],
+          units: [
+            { kind: UnitKind.SOLDIER, count: 6 },
+            { kind: UnitKind.MUSKETEER, count: 2 },
+          ],
           spawn: MOCHE_COLUMN_SOUTHEAST,
           pos: MOCHE_PLAZA,
           target: MOCHE_PLAZA,
@@ -346,6 +361,7 @@ export const m3MocheRecuay: MissionDef = {
         },
         { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
         { type: 'objective', objectiveId: 'bonus_intercambio', state: 'activate' },
+        { type: 'objective', objectiveId: 'bonus_campamento', state: 'activate', announce: true },
         // The escalation arrives with the act that opens it, not on a clock the player cannot influence.
         {
           type: 'wave',
@@ -375,7 +391,10 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
+          units: [
+            { kind: UnitKind.SOLDIER, count: 7 },
+            { kind: UnitKind.MUSKETEER, count: 2 },
+          ],
           spawn: MOCHE_COLUMN_SOUTH,
           pos: MOCHE_PLAZA,
           target: MOCHE_PLAZA,
@@ -383,6 +402,61 @@ export const m3MocheRecuay: MissionDef = {
         },
         { type: 'dialogue', text: 'Una última columna recuay sube por el valle desde el sur. ¡Sostén la plaza!' },
         { type: 'objective', objectiveId: 'obj_cierre', state: 'activate', announce: true },
+      ],
+    },
+    {
+      // While the plaza is held, the sierra keeps testing it: two small bands come down the east flank (the
+      // first with the opening column, the second 40 s later).
+      id: 't_huacas_hostigamiento',
+      condition: { type: 'objective', objectiveId: 'obj_huacas', state: 'activate' },
+      repeat: true,
+      cooldown: 40,
+      maxFires: 2,
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.SOLDIER, count: 3 }],
+          spawn: MOCHE_COLUMN_EAST,
+          pos: MOCHE_PLAZA,
+          target: MOCHE_PLAZA,
+          radius: mocheLength(6),
+        },
+      ],
+    },
+    {
+      // While the silver is gathered, raiders go for the valley's fields and workers, not the plaza: the
+      // exchange has to be defended too. The first band waits a beat after the act card.
+      id: 't_saqueo',
+      condition: { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
+      repeat: true,
+      cooldown: 60,
+      maxFires: 2,
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 3 },
+            { kind: UnitKind.MUSKETEER, count: 1 },
+          ],
+          spawn: MOCHE_COLUMN_SOUTH,
+          pos: { ref: 'player', dx: 0, dz: 0 },
+          target: { ref: 'player', dx: 0, dz: 0 },
+          radius: mocheLength(6),
+        },
+        { type: 'dialogue', text: 'Una partida recuay baja a saquear los campos del valle. ¡Protege a los obreros!' },
+      ],
+    },
+    {
+      id: 't_campamento',
+      condition: { type: 'objective', objectiveId: 'bonus_campamento', state: 'completed' },
+      effects: [
+        { type: 'resources', player: 0, amount: { silver: 120 } },
+        {
+          type: 'dialogue',
+          text: 'El campamento recuay cae y su botín queda en el valle. La sierra pierde su base más cercana.',
+        },
       ],
     },
     {

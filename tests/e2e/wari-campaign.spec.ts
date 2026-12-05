@@ -82,7 +82,8 @@ test('m4 network and frontier complete the mission without a battle', async ({ p
     const center = g.playerCenter(0);
     g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
     g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
-    g.players[0].resources.food = 600;
+    // Enough stores for the enclave's upkeep and the closing act's 500 food.
+    g.players[0].resources.food = 1200;
     const site = g.siteCenter as { x: number; z: number };
     const network = m.def.objectives.find((o: any) => o.id === 'obj_red');
     const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
@@ -92,8 +93,9 @@ test('m4 network and frontier complete the mission without a battle', async ({ p
     const step = (seconds: number): void => {
       for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
         document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        const unit = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead) as any;
-        if (unit) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
+        // The enclave is held by two people, fed from the stores.
+        const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+        for (const unit of crew) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
         g.update(dt, t);
         t += dt;
       }
