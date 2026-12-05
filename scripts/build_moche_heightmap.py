@@ -66,6 +66,18 @@ def river_distance(x: float, z: float) -> float:
     return best
 
 
+CERRO = (170.0, 70.0)
+
+
+def cerro_blanco(x: float, z: float) -> float:
+    """A bare granite hill, steeper on its west face toward the huacas, with an uneven crest."""
+    dx, dz = x - CERRO[0], z - CERRO[1]
+    r = math.hypot(dx, dz)
+    ang = math.atan2(dz, dx)
+    radius = 12.5 * (1.0 + 0.12 * math.sin(ang * 3.0 + 0.6) + 0.06 * math.sin(ang * 7.0))
+    return 26.0 * math.exp(-((r / radius) ** 2)) * (1.0 + 0.04 * noise(x * 2.0, z * 2.0))
+
+
 def height(x: float, z: float) -> float:
     # Pacific shore in the west, irrigated valley and the Huacas terrace inland.
     if x < 16.0:
@@ -76,8 +88,8 @@ def height(x: float, z: float) -> float:
         h = VALLEY + 0.15 * noise(x, z)
 
     # The Huacas de Moche and the player's valley base are broad flat terraces.
-    site = smoothstep(87.0, 96.0, x) * (1.0 - smoothstep(147.0, 156.0, x))
-    site *= smoothstep(42.0, 51.0, z) * (1.0 - smoothstep(103.0, 112.0, z))
+    site = smoothstep(80.0, 89.0, x) * (1.0 - smoothstep(147.0, 156.0, x))
+    site *= smoothstep(36.0, 45.0, z) * (1.0 - smoothstep(108.0, 117.0, z))
     base = smoothstep(39.0, 47.0, x) * (1.0 - smoothstep(77.0, 85.0, x))
     base *= smoothstep(108.0, 116.0, z) * (1.0 - smoothstep(139.0, 147.0, z))
     flat = max(site, base)
@@ -89,8 +101,11 @@ def height(x: float, z: float) -> float:
     south = smoothstep(158.0, 188.0, z) * (3.0 + 1.5 * math.sin(x * 0.13 + 0.6))
     h += east + north + south
 
-    # A shallow dry quebrada east of the huacas.
-    h -= 1.2 * math.exp(-((x - 151.0) / 5.5) ** 2) * smoothstep(52.0, 70.0, z) * (1.0 - smoothstep(105.0, 125.0, z))
+    # Cerro Blanco behind the Huaca de la Luna: the temple is built against its foot (Uceda and Morales 2010).
+    h += cerro_blanco(x, z)
+
+    # A shallow dry quebrada south-east of the huacas, the Recuay columns' way down.
+    h -= 1.2 * math.exp(-((x - 151.0) / 5.5) ** 2) * smoothstep(88.0, 100.0, z) * (1.0 - smoothstep(118.0, 132.0, z))
 
     # The Moche river: a wet channel with a low green floodplain, applied last so the dunes and the
     # foothills cannot fill it back in. The banks stay above the waterline (no stray ponds).
@@ -109,25 +124,39 @@ def ground_weights(x: float, z: float) -> tuple[float, float, float, float]:
     """Painted ground weights (grass, dirt, sand, rock) in the former 192 m frame."""
     # Pacific beach in the west, irrigated valley inland, and the dry quebrada east of the huacas.
     beach = 1.0 - smoothstep(25.0, 34.0, x)
-    site = smoothstep(87.0, 96.0, x) * (1.0 - smoothstep(147.0, 156.0, x))
-    site *= smoothstep(42.0, 51.0, z) * (1.0 - smoothstep(103.0, 112.0, z))
+    site = smoothstep(80.0, 89.0, x) * (1.0 - smoothstep(147.0, 156.0, x))
+    site *= smoothstep(36.0, 45.0, z) * (1.0 - smoothstep(108.0, 117.0, z))
     base = smoothstep(39.0, 47.0, x) * (1.0 - smoothstep(77.0, 85.0, x))
     base *= smoothstep(108.0, 116.0, z) * (1.0 - smoothstep(139.0, 147.0, z))
     terrace = max(site, base)
     east = smoothstep(145.0, 180.0, x)
-    quebrada = math.exp(-((x - 151.0) / 5.5) ** 2) * smoothstep(52.0, 70.0, z) * (1.0 - smoothstep(105.0, 125.0, z))
+    hill = min(1.0, cerro_blanco(x, z) / 3.0)
+    quebrada = math.exp(-((x - 151.0) / 5.5) ** 2) * smoothstep(88.0, 100.0, z) * (1.0 - smoothstep(118.0, 132.0, z))
     dune = max(smoothstep(16.0, 0.0, z), smoothstep(158.0, 192.0, z))
     # The river's floodplain is green; its bed and the ford are gravel.
     d = river_distance(x, z)
     floodplain = (1.0 - smoothstep(RIVER_HALF_WIDTH, 16.0, d)) * (1.0 - beach)
     bed = 1.0 - smoothstep(RIVER_HALF_WIDTH - 1.0, RIVER_HALF_WIDTH + 1.0, d)
     dune *= 1.0 - floodplain
+    # The irrigated valley west of the huacas: chacras in a grid of plots with earth borders and some fallow
+    # plots. East of the fields the coast is desert (the huacas stand on the dry plain).
+    # The plots reach the canal (x ~68-104, z ~107) but stop at the base and at the urban core on the huacas
+    # terrace (north of z ~100).
+    town = site * (1.0 - smoothstep(99.0, 104.0, z))
+    irrigated = smoothstep(25.0, 34.0, x) * (1.0 - smoothstep(94.0, 106.0, x)) * (1.0 - dune) * (1.0 - base) * (1.0 - town)
+    fx, fz = (x + 1.3) / 9.0, (z + 0.7) / 7.0
+    ux, uz = fx - math.floor(fx), fz - math.floor(fz)
+    border = min(ux, 1.0 - ux, uz, 1.0 - uz) < 0.14
+    plot = (math.floor(fx) * 7 + math.floor(fz) * 13) % 5
+    crop = 0.0 if border or plot == 0 else (0.35 if plot == 1 else 1.0)
+    desert = (1.0 - beach) * (1.0 - irrigated) * (1.0 - floodplain)
     mottle = 0.85 + 0.3 * (0.5 + 0.5 * math.sin(x * 0.11 + 0.7) * math.sin(z * 0.09 + 0.4))
 
-    sand = max(0.03, beach * 1.1 + dune * 0.8 + quebrada * 0.25 + bed * 0.6)
-    dirt = max(0.04, terrace * 0.85 + quebrada * 0.45 + (1.0 - beach) * 0.12)
-    rock = max(0.02, (east * 1.1 + quebrada * 0.35) * (1.0 - floodplain) + bed * 0.3)
-    grass = max(0.02, (1.0 - beach) * (1.0 - east) * (1.0 - terrace) * 0.9 * mottle + floodplain * (1.0 - bed) * 1.2)
+    sand = max(0.03, beach * 1.1 + dune * 0.8 + quebrada * 0.25 + bed * 0.6 + desert * (1.0 - terrace) * 0.55 * mottle
+               + hill * 0.25)
+    dirt = max(0.04, terrace * 0.85 + quebrada * 0.45 + irrigated * (1.0 - crop) * 0.8 + desert * 0.25)
+    rock = max(0.02, (east * 0.7 + hill * 1.1 + quebrada * 0.35) * (1.0 - floodplain) + bed * 0.3)
+    grass = max(0.02, irrigated * crop * 1.1 * mottle + floodplain * (1.0 - bed) * 1.2)
     total = grass + dirt + sand + rock
     return (grass / total, dirt / total, sand / total, rock / total)
 

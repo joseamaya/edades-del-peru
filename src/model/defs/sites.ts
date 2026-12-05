@@ -142,9 +142,14 @@ import {
 import {
   CHIMU_CITY_ANCHOR,
   CHIMU_SITE_ANCHOR,
+  MOCHE_ADOBE_YARD,
   MOCHE_CITY_ANCHOR,
+  MOCHE_HERITAGE_SINCE,
   MOCHE_HUACA_LUNA_ANCHOR,
   MOCHE_HUACA_SOL_ANCHOR,
+  MOCHE_LUNA_FACADE,
+  MOCHE_PHASE_PLAN,
+  MOCHE_URBAN_CORE,
   chimuCityBlockers,
   mocheCityBlockers,
 } from './mocheChimuCity';
@@ -616,34 +621,24 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       fords: MOCHE_FORDS,
     },
     pathCellSize: 1,
+    // The Luna rebuild runs with the mission's acts: the old temple, the adobe yard, the fill, the new temple.
+    phases: MOCHE_PHASE_PLAN,
+    heritageSince: MOCHE_HERITAGE_SINCE,
     heritageProxies: [
-      {
-        id: 'moche_huaca_sol',
-        ...MOCHE_HUACA_SOL_ANCHOR,
-        w: 24,
-        d: 18.5,
-        h: 13.6,
-      },
-      {
-        id: 'moche_huaca_luna',
-        ...MOCHE_HUACA_LUNA_ANCHOR,
-        w: 14,
-        d: 12.8,
-        h: 6.5,
-      },
-      {
-        id: 'moche_plaza',
-        ...MOCHE_CITY_ANCHOR,
-        w: 30,
-        d: 20,
-        h: 0.4,
-      },
+      // The Sol turns its ramp north: the proxy covers the body and the front arm.
+      { id: 'moche_huaca_sol', ...MOCHE_HUACA_SOL_ANCHOR, w: 30, d: 30, h: 13.5 },
+      { id: 'moche_huaca_luna', ...MOCHE_HUACA_LUNA_ANCHOR, w: 24, d: 30, h: 14.5 },
+      { id: 'moche_plaza', ...MOCHE_CITY_ANCHOR, w: 20, d: 26, h: 0.4 },
+      // A thin slab on the Luna's stepped front, so the façade opens its own card.
+      { id: 'moche_frisos', ...MOCHE_LUNA_FACADE, w: 1.6, d: 26, h: 10 },
+      { id: 'moche_nucleo_urbano', ...MOCHE_URBAN_CORE, w: 26, d: 32, h: 2.6 },
+      { id: 'moche_adobes', ...MOCHE_ADOBE_YARD, w: 12, d: 7, h: 1.4 },
     ],
     // The kit composition around the plaza; the same layout derives the blockers.
     blockers: mocheCityBlockers(),
     simulationCollision: true,
     blockerPadding: mocheLength(0.5),
-    buildKeepout: [{ x: 0.62, z: 0.38, rx: 0.18, rz: 0.15 }],
+    buildKeepout: [{ x: 0.62, z: 0.38, rx: 0.18, rz: 0.18 }],
     wallCollision: {
       // The Moche kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],
@@ -652,6 +647,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     walkableCorridor: { width: mocheLength(8) },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
+      palette: 'moche_coast',
       flatNormals: true,
       suppressSnow: true,
       pbr: {

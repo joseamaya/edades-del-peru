@@ -271,10 +271,26 @@ describe('authored campaign sites', () => {
     expect(painted[1], 'the huacas terrace is painted dirt').toBeGreaterThan(0.2);
     const beach = sampleAuthoredGround(moche.heightField!, 10, 128)!;
     expect(beach[2], 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
-    const valley = sampleAuthoredGround(moche.heightField!, 80, 100)!;
-    expect(valley[0], 'the irrigated valley is painted grass').toBeGreaterThan(0.25);
-    expect(moche.heritageProxies.map((p) => p.id)).toEqual(['moche_huaca_sol', 'moche_huaca_luna', 'moche_plaza']);
-    expect(moche.heritageProxies[0]?.w).toBeCloseTo(24, 3);
+    // The irrigated valley is a grid of plots with earth borders and fallow plots: on average it is grass,
+    // while the desert plain around the huacas is not.
+    const meanGrass = (x0: number, z0: number) => {
+      let sum = 0;
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 5; j++) sum += sampleAuthoredGround(moche.heightField!, x0 + i * 5, z0 + j * 5)![0];
+      return sum / 25;
+    };
+    expect(meanGrass(70, 90), 'the irrigated valley is painted grass').toBeGreaterThan(0.4);
+    expect(meanGrass(150, 135), 'the desert plain south of the huacas').toBeLessThan(0.1);
+    expect(moche.heritageProxies.map((p) => p.id)).toEqual([
+      'moche_huaca_sol',
+      'moche_huaca_luna',
+      'moche_plaza',
+      'moche_frisos',
+      'moche_nucleo_urbano',
+      'moche_adobes',
+    ]);
+    expect(moche.heritageProxies[0]?.w).toBeCloseTo(30, 3);
+    expect(moche.phases?.initial).toBe('old_temple');
     expect(moche.blockers.length).toBeGreaterThanOrEqual(8);
     expect(moche.walkableCorridor?.width).toBeCloseTo(10.667, 3);
     const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
