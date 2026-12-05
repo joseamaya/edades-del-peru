@@ -955,8 +955,9 @@ test('plays m2 Chavín through the four acts with real construction and offering
     while (bot.state('a1_ofrenda') === 'pendiente' && !bot.ended()) bot.run(2);
     const offers = deliverUntil('chavin_edificio_b', 'a1_ofrenda');
 
-    // Act II: raise the fair beside the temple while the quarry opens the stone for the Old Temple.
-    const spot = g.findFreeSpot(anchor.x, anchor.z + 34, 5);
+    // Act II: raise the fair in its ring east of the temple while the quarry opens the stone for the Old Temple.
+    const fair = g.resolveMissionPoint({ ref: 'site', dx: 34, dz: 10 });
+    const spot = g.findFreeSpot(fair.x, fair.z, 5);
     if (!spot || !g.executeCommand({ kind: 'place', building: 'market', x: spot.x, z: spot.z }, false)) {
       return { setup: false, reason: 'market placement' };
     }

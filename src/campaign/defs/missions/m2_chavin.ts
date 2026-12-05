@@ -239,11 +239,13 @@ export const m2Chavin: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.MARKET,
       count: 1,
-      pos: { ref: 'site', dx: 0, dz: 34 },
+      // East of the temple, on the pilgrims' way up from the Mosna ford, where the apogee fair later stands.
+      // The ring marks it: the centre itself is reserved, so the fair goes on the open ground beside it.
+      pos: { ref: 'site', dx: 34, dz: 10 },
       radius: 16,
       hidden: true,
       requires: 'a1_ofrenda',
-      title: 'Acto II · Abre la feria de peregrinos junto al templo',
+      title: 'Acto II · Abre la feria de peregrinos en la marca al este del templo',
     },
     {
       id: 'a2_galeria',

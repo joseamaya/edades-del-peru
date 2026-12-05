@@ -642,6 +642,8 @@ describe('mission delivery objectives', () => {
     const m = new Mission(game, networkDef, () => {});
     m.start();
     expect(m.getObjectiveProgress('red')).toEqual({ current: 1, target: 2, format: 'count' });
+    // Only the node still waiting for its building keeps a ground ring.
+    expect(m.activeGoals().map((goal) => [goal.id, goal.x, goal.z, goal.radius])).toEqual([['red:1', 30, 10, 6]]);
     game.buildings.set(2, {
       owner: 0,
       kind: BuildingKind.MARKET,

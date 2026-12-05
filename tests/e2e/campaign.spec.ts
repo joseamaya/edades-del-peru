@@ -1276,7 +1276,8 @@ test('a bonus objective does not gate victory', async ({ page }) => {
     tick(2);
     for (let i = 0; i < 3; i++) m.recordDelivery('stone', 50);
     tick(2);
-    g.spawnScriptedBuilding('market', 0, anchor.x, anchor.z + 34);
+    const fair = g.resolveMissionPoint({ ref: 'site', dx: 34, dz: 10 });
+    g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
     // The pilgrims are fed from a depot.
     g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
     g.players[0].resources.food = 2000;
