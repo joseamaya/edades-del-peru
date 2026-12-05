@@ -118,6 +118,12 @@ export const m2Chavin: MissionDef = {
       { text: 'Río Mosna', x: CHAVIN_MOSNA_X, z: 0.62, kind: 'water' },
     ],
     base: { ...CHAVIN_BASE },
+    // The temple stone was quarried close to the site (granite, sandstone and limestone from the valley
+    // sides): two outcrops beside the fair keep the Old and New Temple hauls short.
+    quarries: [
+      { x: CHAVIN_SITE_FOCUS.x - 0.065, z: CHAVIN_SITE_FOCUS.z + 0.15, amount: 320 },
+      { x: CHAVIN_SITE_FOCUS.x + 0.065, z: CHAVIN_SITE_FOCUS.z + 0.15, amount: 320 },
+    ],
     site: {
       id: 'chavin_site',
       y: 4.6,
@@ -220,9 +226,11 @@ export const m2Chavin: MissionDef = {
       radius: 14,
       time: 60,
       unitKind: UnitKind.WORKER,
+      // Hosting pilgrims is a work turn, not a wait: the depot feeds them, so the economy has to keep up.
+      consume: { resource: 'food', perSecond: 2, store: BuildingKind.MILL },
       hidden: true,
       requires: 'a2_templo',
-      title: 'Acto II · Recibe a los peregrinos en la Plaza Circular',
+      title: 'Acto II · Acoge a los peregrinos en la Plaza Circular',
     },
     {
       id: 'a2_feria',
@@ -248,14 +256,14 @@ export const m2Chavin: MissionDef = {
       id: 'a3_templo',
       kind: 'deliver',
       resource: 'stone',
-      count: 200,
-      step: 50,
+      count: 160,
+      step: 40,
       heritageId: 'chavin_edificio_a',
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: 22,
       hidden: true,
       requires: 'a2_peregrinaje',
-      title: 'Acto III · Entrega 200 de piedra para el Templo Nuevo',
+      title: 'Acto III · Entrega 160 de piedra para el Templo Nuevo',
     },
     {
       id: 'a3_intercambio',
@@ -272,9 +280,10 @@ export const m2Chavin: MissionDef = {
       radius: 14,
       time: 90,
       unitKind: UnitKind.WORKER,
+      consume: { resource: 'food', perSecond: 3, store: BuildingKind.MILL },
       hidden: true,
       requires: 'a3_templo',
-      title: 'Acto III · Recibe la gran peregrinación en la Plaza Circular',
+      title: 'Acto III · Acoge la gran peregrinación en la Plaza Circular',
     },
     {
       id: 'bonus_ofrenda_mayor',
@@ -362,9 +371,17 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'old_temple' },
         {
           type: 'dialogue',
-          text: 'El Templo Viejo está terminado. Recibe a los peregrinos en la Plaza Circular para que el oráculo mantenga su prestigio.',
+          text: 'El Templo Viejo está terminado y llegan los peregrinos. Acógelos en la Plaza Circular: el depósito debe tener comida para alimentarlos mientras dura la acogida.',
         },
         { type: 'objective', objectiveId: 'a2_peregrinaje', state: 'activate', announce: true },
+        // The pilgrims themselves: a caravan train walks up the valley to the plaza.
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.CARAVAN, count: 3 }],
+          pos: { ref: 'site', dx: 0, dz: 10 },
+          radius: 8,
+        },
       ],
     },
     {
@@ -382,6 +399,18 @@ export const m2Chavin: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_peregrinaje', state: 'completed' },
       effects: [
         { type: 'resources', player: 0, amount: { silver: 100, food: 100 } },
+        // Some pilgrims stay to work on the New Temple: the stone haul of act III is shared by more hands.
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.WORKER, count: 3 }],
+          pos: { ref: 'site', dx: 0, dz: 18 },
+          radius: 6,
+        },
+        {
+          type: 'dialogue',
+          text: 'Los peregrinos agradecen la acogida. Algunos se quedan a trabajar en el Templo Nuevo: el prestigio del oráculo también es mano de obra.',
+        },
         {
           type: 'act',
           kicker: 'Acto III · c. 700 a.C.',
@@ -402,9 +431,16 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'new_temple' },
         {
           type: 'dialogue',
-          text: 'El Templo Nuevo y su Portada miran al este. Atrae una gran peregrinación para que el prestigio de Chavín llegue a todo el horizonte.',
+          text: 'El Templo Nuevo y su Portada miran al este. Llega la gran peregrinación: es más numerosa y come más. Llena el depósito antes de acogerla.',
         },
         { type: 'objective', objectiveId: 'a3_peregrinaje', state: 'activate', announce: true },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.CARAVAN, count: 5 }],
+          pos: { ref: 'site', dx: 0, dz: 10 },
+          radius: 10,
+        },
       ],
     },
     {

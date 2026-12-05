@@ -965,10 +965,21 @@ test('plays m2 Chavín through the four acts with real construction and offering
     ) as any;
     if (!market) return { setup: false, reason: 'market missing' };
     bot.build([builder.id], market.id);
+    // The pilgrims are fed from a depot: the first quarry worker raises it near the terrace, then quarries.
+    const depotSpot = g.findFreeSpot(anchor.x - 16, anchor.z + 30, 4);
+    if (!depotSpot || !g.executeCommand({ kind: 'place', building: 'mill', x: depotSpot.x, z: depotSpot.z }, false)) {
+      return { setup: false, reason: 'depot placement' };
+    }
+    const depot = [...g.buildings.values()].find(
+      (b: any) => b.owner === 0 && b.kind === 'mill' && !b.dead && b.pos.x === depotSpot.x && b.pos.z === depotSpot.z,
+    ) as any;
+    if (!depot) return { setup: false, reason: 'depot missing' };
+    const [depotBuilder] = quarry.splice(0, 1);
+    bot.build([depotBuilder.id], depot.id);
     bot.gather(
       quarry.map((u) => u.id),
       'stone',
-      anchor,
+      market.pos,
     );
 
     let quarried = 0;
@@ -977,20 +988,45 @@ test('plays m2 Chavín through the four acts with real construction and offering
       bot.gather(
         quarry.map((u) => u.id),
         'stone',
-        anchor,
+        market.pos,
       );
       quarried += 5;
     }
 
     const oldTemple = deliverUntil('chavin_edificio_b', 'a2_templo');
-    // The pilgrims hold the plaza for 60 s while the quarry keeps working and the fair rises.
-    for (let i = 0; i < 14; i++) {
+    // Once the depot stands its builder feeds it: the hosting eats 2 food a second.
+    const feeders: any[] = [];
+    // Pilgrims who stay to work join the quarry, as a player puts new hands to work.
+    const enlist = () => {
+      for (const u of g.units.values()) {
+        if (u.owner !== 0 || u.dead || u.kind !== 'worker') continue;
+        if (u === builder || u === carrier || feeders.includes(u) || quarry.includes(u) || u === depotBuilder) continue;
+        quarry.push(u);
+      }
+    };
+    const feed = () => {
+      enlist();
+      if (depot.constructionComplete && !feeders.length) feeders.push(depotBuilder);
+      if (feeders.length)
+        bot.gather(
+          feeders.map((u) => u.id),
+          'food',
+          depot.pos,
+        );
+    };
+    // The carrier hosts the pilgrims inside the plaza circle while the quarry keeps working and the fair rises.
+    const plaza = m.getObjectiveAnchor('a2_peregrinaje') as { x: number; z: number };
+    bot.move([carrier.id], plaza.x, plaza.z);
+    let hosting = 0;
+    while (bot.state('a2_peregrinaje') !== 'completed' && hosting < 240 && !bot.ended()) {
       bot.run(5);
+      feed();
       bot.gather(
         quarry.map((u) => u.id),
         'stone',
-        anchor,
+        market.pos,
       );
+      hosting += 5;
     }
     // Once the fair is finished its builder joins the quarry: the New Temple needs 200 more stone.
     if (market.constructionComplete) quarry.push(builder);
@@ -998,18 +1034,27 @@ test('plays m2 Chavín through the four acts with real construction and offering
     // Research is queued at the centre, like the HUD's tech button; it runs while the quarry works.
     const researched = bot.research('chavin_pilgrimage');
     let extra = 0;
-    while (bot.resources().stone < 200 && extra < 600 && !bot.ended()) {
+    const quarryStart = bot.time();
+    while (bot.resources().stone < 160 && extra < 600 && !bot.ended()) {
       bot.run(5);
+      feed();
       bot.gather(
         quarry.map((u) => u.id),
         'stone',
-        anchor,
+        market.pos,
       );
       extra += 5;
     }
-    bot.run(55);
     const newTemple = deliverUntil('chavin_edificio_a', 'a3_templo');
-    bot.run(95);
+    // The great pilgrimage eats 3 food a second: with the temple built, the quarry turns to the fields.
+    feeders.push(...quarry.splice(0));
+    bot.move([carrier.id], plaza.x, plaza.z);
+    let great = 0;
+    while (bot.state('a3_peregrinaje') !== 'completed' && great < 300 && !bot.ended()) {
+      bot.run(5);
+      feed();
+      great += 5;
+    }
 
     const progress = {
       setup: true,
@@ -1018,6 +1063,11 @@ test('plays m2 Chavín through the four acts with real construction and offering
       offers,
       oldTemple,
       newTemple,
+      hosting,
+      great,
+      quarrySeconds: Math.round(bot.time() - quarryStart),
+      food: Math.round(bot.resources().food),
+      quarrySize: quarry.length,
       researched,
       marketComplete: market.constructionComplete,
       stone: bot.resources().stone,
@@ -1048,6 +1098,16 @@ test('plays m2 Chavín through the four acts with real construction and offering
     };
   });
 
+  console.log(
+    '[chavin-pace]',
+    JSON.stringify({
+      quarrySeconds: out.quarrySeconds,
+      quarrySize: out.quarrySize,
+      hosting: out.hosting,
+      great: out.great,
+      time: out.time,
+    }),
+  );
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.aborted, JSON.stringify(out)).toBeUndefined();
   expect(out.arrived, JSON.stringify(out)).toBe(true);
@@ -1062,7 +1122,7 @@ test('plays m2 Chavín through the four acts with real construction and offering
   expect(out.states.a2_feria).toBe('completed');
   expect(out.states.a3_templo).toBe('completed');
   expect(out.states.a3_intercambio).toBe('completed');
-  expect(out.states.a3_peregrinaje).toBe('completed');
+  expect(out.states.a3_peregrinaje, JSON.stringify(out)).toBe('completed');
   expect(out.states.a4_registro).toBe('completed');
   expect(out.phases).toBe('apogee');
   expect(out.won, JSON.stringify(out)).toBe(true);
@@ -1096,23 +1156,64 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     const fighters = own.filter((u) => u.kind !== 'worker');
     if (!anchor || workers.length < 3 || fighters.length < 2) return { setup: false };
 
-    const [carrier, ...quarry] = workers;
+    let carrier = workers[0];
+    const quarry = workers.slice(1);
     const quarryIds = quarry.map((u) => u.id);
     // The starting ring around the camp is the short, reachable silver run; the army holds the plaza.
     const base = g.playerCenter(0) as { x: number; z: number };
     g.toggleCanal();
-    bot.move(
-      [...fighters, carrier].map((u) => u.id),
-      anchor.x,
-      anchor.z,
+    // The army advances fighting, as a player orders it (attack-move); the carrier just walks.
+    const fight = (x: number, z: number) =>
+      g.executeCommand(
+        {
+          kind: 'order',
+          unitIds: fighters.filter((u) => !u.dead).map((u) => u.id),
+          order: { kind: 'attack_move', target: { x, z } },
+          clear: true,
+        },
+        false,
+      );
+    fight(anchor.x, anchor.z);
+    bot.move([carrier.id], anchor.x, anchor.z);
+    // Like a player, raise a barracks at once and keep training warriors from the spare treasury: the
+    // valley is defended for the whole mission, not only with the starting column.
+    const barracksSpot = g.findFreeSpot(base.x + 10, base.z - 8, 5);
+    if (barracksSpot)
+      g.executeCommand({ kind: 'place', building: 'barracks', x: barracksSpot.x, z: barracksSpot.z }, false);
+    const barracks = [...g.buildings.values()].find(
+      (b: any) => b.owner === 0 && b.kind === 'barracks' && !b.dead,
+    ) as any;
+    const mason = quarry[0];
+    if (barracks && mason) bot.build([mason.id], barracks.id);
+    const train = () => {
+      if (!barracks?.constructionComplete || barracks.dead) return;
+      if (mason && !mason.dead && quarryIds.indexOf(mason.id) >= 0 && mason.orderQueue[0]?.kind === 'build') {
+        // The mason goes back to the silver once the barracks stands.
+        mason.clearOrders?.();
+      }
+      if ((barracks.productionQueue?.length ?? 0) < 2)
+        g.executeCommand({ kind: 'train', buildingId: barracks.id, unit: 'soldier' }, false);
+      for (const u of g.units.values()) {
+        if (u.owner === 0 && !u.dead && u.kind === 'soldier' && !fighters.includes(u)) fighters.push(u);
+      }
+    };
+    bot.gather(
+      quarryIds.filter((id) => id !== mason?.id),
+      'silver',
+      base,
     );
-    bot.gather(quarryIds, 'silver', base);
 
     // The plaza hold needs 90 s; the quarry works the silver mines in parallel.
     let waited = 0;
     while (bot.state('obj_huacas') !== 'completed' && waited < 220 && !bot.ended()) {
       bot.run(5);
-      bot.gather(quarryIds, 'silver', base);
+      train();
+      fight(anchor.x, anchor.z);
+      bot.gather(
+        quarryIds.filter((id) => id !== mason?.id || barracks?.constructionComplete),
+        'silver',
+        base,
+      );
       waited += 5;
     }
     const held = bot.state('obj_huacas');
@@ -1123,11 +1224,16 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     const trade = m.def.objectives.find((o: any) => o.id === 'obj_intercambio');
     const luna = g.resolveMissionPoint(trade.pos);
     const safe = { x: (luna.x + anchor.x) / 2, z: (luna.z + anchor.z) / 2 };
-    bot.move(
-      [...fighters, carrier].map((u) => u.id),
-      safe.x,
-      safe.z,
-    );
+    // The plaza fight can cost the carrier: like a player, send another worker once the plaza is held.
+    if (carrier.dead) {
+      const spare = quarry.find((u) => !u.dead);
+      if (spare) {
+        carrier = spare;
+        quarryIds.splice(quarryIds.indexOf(spare.id), 1);
+      }
+    }
+    fight(safe.x, safe.z);
+    bot.move([carrier.id], safe.x, safe.z);
     bot.run(18);
     const deliverUntil = (objectiveId: string, cap = 60): number => {
       let handed = 0;
@@ -1137,12 +1243,18 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
         if (bot.deliver('moche_huaca_luna')) handed++;
         bot.run(0.25);
         if (handed % 4 === 0) bot.gather(quarryIds, 'silver', base);
+        if (Math.round(extra * 4) % 20 === 0) train();
         extra += 0.25;
       }
       return handed;
     };
     // One burst charges the required 250; the optional 400 is credited in parallel and stays open
     // until the player chooses to close the act (the unit test proves the 400 itself is reachable).
+    const gateBefore = JSON.stringify(g.deliveryGate('moche_huaca_luna'));
+    const carrierState = {
+      dead: carrier.dead,
+      dist: Math.round(Math.hypot(carrier.pos.x - luna.x, carrier.pos.z - luna.z)),
+    };
     const handed = deliverUntil('obj_intercambio', 600);
     const required = m.getObjectiveState('obj_intercambio');
     const optional = m.getObjectiveState('bonus_intercambio');
@@ -1150,14 +1262,12 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     const closing = m.def.objectives.find((o: any) => o.id === 'obj_cierre');
 
     // Back to the plaza: the closing beat gives the optional 400 its window before victory.
-    bot.move(
-      [...fighters, carrier].map((u) => u.id),
-      anchor.x,
-      anchor.z,
-    );
+    fight(anchor.x, anchor.z);
     let heldClose = 0;
-    while (bot.state('obj_cierre') !== 'completed' && heldClose < 120 && !bot.ended()) {
+    while (bot.state('obj_cierre') !== 'completed' && heldClose < 160 && !bot.ended()) {
       bot.run(5);
+      train();
+      fight(anchor.x, anchor.z);
       heldClose += 5;
     }
     m.update(1 / 60, bot.time());
@@ -1166,6 +1276,10 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
       reached,
       held,
       handed,
+      gateBefore,
+      carrierState,
+      fightersAlive: fighters.filter((u) => !u.dead).length,
+      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
       required,
       optional,
       optionalProgress,
@@ -1194,7 +1308,7 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
   expect(out.required).toBe('completed');
   expect(out.optional, 'the 400 optional stays open for the player').toBe('activo');
   expect(out.optionalProgress, 'the required and optional hand-over advance together').toBe(250);
-  expect(out.close).toBe('completed');
+  expect(out.close, JSON.stringify(out)).toBe('completed');
   expect(out.won, JSON.stringify(out)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -1290,11 +1404,12 @@ test('plays m4 Wari with real construction and the provincial network', async ({
         }
       }
       if (markets.length === 2 && markets.every((m) => m.constructionComplete) && !reached) {
-        const mover = workers[4] ?? workers[3];
+        // The enclave is held by two people and fed from the stores while the drought lasts.
+        const movers = [workers[2], workers[4] ?? workers[3]];
         g.executeCommand(
           {
             kind: 'order',
-            unitIds: [mover.id],
+            unitIds: movers.map((u) => u.id),
             order: { kind: 'move', target: { x: nodes[0].x, z: nodes[0].z } },
             clear: true,
           },
@@ -1331,8 +1446,8 @@ test('plays m4 Wari with real construction and the provincial network', async ({
   expect(out.objectives.obj_andenes).toBe('completed');
   expect(out.objectives.obj_red).toBe('completed');
   expect(out.objectives.obj_suministros).toBe('completed');
-  expect(out.objectives.obj_frontera).toBe('completed');
-  expect(out.objectives.obj_sostener, 'the 8-minute endurance is optional').not.toBe('failed');
+  expect(out.objectives.obj_frontera, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.obj_sostener, 'the supplied third centre is optional').not.toBe('failed');
   expect(out.won, JSON.stringify(out)).toBe(true);
   expect(errors).toEqual([]);
 });

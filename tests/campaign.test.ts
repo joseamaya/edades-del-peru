@@ -141,9 +141,15 @@ describe('campaign educational content', () => {
       for (const o of mis.objectives) {
         if (o.kind === 'build' && o.buildingKind) expect(preBuilt, `${id}/${o.id}`).not.toContain(o.buildingKind);
       }
-      // no scripted combat waves/reinforcements
+      // no scripted combat waves; a reinforcement may only bring people who do not fight (Chavín's pilgrims)
       for (const t of mis.triggers) {
-        for (const fx of t.effects) expect(['wave', 'reinforce'], `${id}/${t.id}`).not.toContain(fx.type);
+        for (const fx of t.effects) {
+          expect(fx.type, `${id}/${t.id}`).not.toBe('wave');
+          if (fx.type === 'reinforce') {
+            expect(fx.owner, `${id}/${t.id} owner`).toBe(0);
+            for (const u of fx.units) expect([UnitKind.WORKER, UnitKind.CARAVAN], `${id}/${t.id}`).toContain(u.kind);
+          }
+        }
       }
       // non-combat objectives only, and it teaches building
       const nonCombat =

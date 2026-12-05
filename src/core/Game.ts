@@ -517,7 +517,11 @@ export class Game {
     }
     // Headless games must start with the authored roster too: the sim/parity harness should not run a
     // campaign mission on generic opening units only.
-    if (mis && !this.pendingSnapshot) this.applyMissionSetup(mis);
+    if (mis && !this.pendingSnapshot) {
+      this.applyMissionSetup(mis);
+      // Authored quarries are part of the opening map; a save already holds them among its nodes.
+      this.world.placeQuarries();
+    }
     if (this.pendingSnapshot) {
       this.applySnapshot(this.pendingSnapshot);
       // A loaded Caral save skips the opening-base pass that usually draws the valley: regenerate the

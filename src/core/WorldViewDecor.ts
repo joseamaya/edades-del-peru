@@ -1256,6 +1256,29 @@ export class WorldViewDecor {
   }
 
   /**
+   * Stone outcrops the mission places by hand (`MissionLayout.quarries`): Chavín's temple stone was cut
+   * close to the site, and the procedural scatter left every quarry a valley away from it. Each anchor
+   * takes the nearest free spot, so a quarry never lands on a building or the terrace keep-out.
+   */
+  placeQuarries(): void {
+    const size = this.game.settings.mapSize;
+    for (const q of this.game.missionLayout?.quarries ?? []) {
+      const spot = this.game.findFreeSpot(q.x * size, q.z * size, 2);
+      if (!spot) continue;
+      const node = new ResourceNode('well', spot.x, spot.z, q.amount ?? 400);
+      node.pos.y = this.game.terrain.getHeight(spot.x, spot.z);
+      this.game.attachResourceNode(
+        node,
+        this.game.mapProfile.baseMapType,
+        this.game.trees,
+        this.game.mapProfile.vegetation.variants,
+      );
+      this.game.resourceNodes.set(node.id, node);
+      this.game.registerResourceObstacle(node.id, spot.x, spot.z, 'well');
+    }
+  }
+
+  /**
    * Place the mission's authored banks first (the Caral coast anchors), then fill the remaining
    * guaranteed supply procedurally from the sea, never from an authored river channel. Safe to call on
    * an older save.

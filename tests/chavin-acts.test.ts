@@ -18,6 +18,13 @@ function stubGame() {
     dialogues: [] as string[],
     visited: new Set<string>(),
     hasBuildings: () => true,
+    buildingName: (kind: string) => kind,
+    // Pilgrims arriving with the hosting goals: the stub only counts them.
+    spawned: [] as string[],
+    spawnScriptedUnit(kind: string) {
+      this.spawned.push(kind);
+      return null;
+    },
     getPaused: () => false,
     isCinematicActive: () => false,
     togglePause: () => {},
@@ -86,8 +93,17 @@ describe('Chavín model mission', () => {
     expect(game.sitePhase).toBe('old_temple');
     build(game, BuildingKind.MARKET, 1);
     tick(2);
+    // Hosting the pilgrims is a work turn fed by the depot: with no depot it stalls.
+    tick(61);
+    expect(game.acts).toHaveLength(1);
+    build(game, BuildingKind.MILL, 1);
+    game.players[0].resources.food = 1000;
     tick(61);
     expect(game.acts).toHaveLength(2);
+    expect(game.players[0].resources.food, 'the depot fed 2 food a second').toBeLessThanOrEqual(1000 - 118 + 100);
+    expect(game.spawned, 'pilgrims arrive and some stay to work').toEqual(
+      expect.arrayContaining([UnitKind.CARAVAN, UnitKind.WORKER]),
+    );
 
     // Act III: raise the New Temple, research the pilgrimage and receive the great pilgrimage.
     tick(3);
@@ -97,6 +113,7 @@ describe('Chavín model mission', () => {
     expect(game.sitePhase).toBe('new_temple');
     game.players[0].techs.add('chavin_pilgrimage');
     tick(2);
+    game.players[0].resources.food = 1000;
     tick(91);
     expect(game.acts).toHaveLength(3);
     expect(game.sitePhase).toBe('apogee');
