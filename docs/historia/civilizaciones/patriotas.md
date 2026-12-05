@@ -1,6 +1,7 @@
 # Patriotas (Independencia)
 
-- **Periodo**: Independencia (P7, 1821–1824).
+- **Periodo**: Independencia (P7, 1821–1824 en el calendario del juego). La campaña «La Independencia» cubre
+  1814–1826, de la Junta del Cusco a la capitulación del Real Felipe.
 - **Origen**: ejércitos libertadores del Río de la Plata y la Gran Colombia; apoyos criollos, indígenas y
   afroperuanos.
 - **Personajes**: **José de San Martín** (proclamó la independencia en Lima el **28 de julio de 1821**),

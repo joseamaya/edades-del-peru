@@ -935,7 +935,7 @@ test('m9 fails when the plaza falls before the final assault', async ({ page }) 
   expect(out.won).toBe(false);
 });
 
-test('m8 holds Junín, marches and then Ayacucho with Sucre alive', async ({ page }) => {
+test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ page }) => {
   await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -990,7 +990,7 @@ test('m8 holds Junín, marches and then Ayacucho with Sucre alive', async ({ pag
       afterJunin,
       afterMarcha,
       ayacucho: m.getObjectiveState('obj_ayacucho'),
-      sucre: m.getObjectiveState('obj_sucre'),
+      miller: m.getObjectiveState('obj_miller'),
       won: m.won as boolean | null,
     };
   });
@@ -1001,7 +1001,7 @@ test('m8 holds Junín, marches and then Ayacucho with Sucre alive', async ({ pag
   expect(out.afterMarcha.marcha).toBe('completed');
   expect(out.afterMarcha.ayacucho).toBe('activo');
   expect(out.ayacucho).toBe('completed');
-  expect(out.sucre).not.toBe('failed');
+  expect(out.miller).not.toBe('failed');
   expect(out.won).toBe(true);
 });
 

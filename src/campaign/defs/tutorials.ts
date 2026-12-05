@@ -390,13 +390,14 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // A cavalry-only hold, and following a unit with the camera on a long march.
+  // A cavalry-only hold, and following a unit with the camera on a long march. Bolívar commanded at Junín
+  // and led the march south; Sucre's infantry did not fight in the charge.
   m8_independencia: {
-    advisor: { name: 'Antonio José de Sucre', portrait: 'sucre' },
+    advisor: { name: 'Simón Bolívar', portrait: 'bolivar' },
     steps: [
       {
         id: 'charge',
-        text: 'Junín es solo de caballería y sin disparos: la carga se gana sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
+        text: 'Junín es solo de caballería y sin disparos: la carga realista se resiste sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_junin' },
       },
       {

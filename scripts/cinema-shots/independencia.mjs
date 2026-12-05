@@ -82,34 +82,26 @@ export const INDEPENDENCIA_SHOTS = [
     shots: [
       {
         id: 'cine-ayacucho',
-        // The high pampa of Ayacucho and the royalist field below the ridges.
-        center: [180, 95],
-        eye: [-40, 40, 34],
-        look: [4, 0, -4],
+        // The pampa of Ayacucho and the royalist camp under the Condorcunca (the field is mirrored north-south
+        // so Ayacucho lies south-east of Junín; these stills were captured before the mirror).
+        center: [180, 161],
+        eye: [-40, 40, -34],
+        look: [4, 0, 4],
         fov: 48,
         time: 0.3,
         stage: [],
       },
       {
         id: 'cine-junin',
-        // The patriot cavalry formed on the Junín pampa, facing the royalist charge from the east.
-        center: [132, 161],
-        eye: [30, 18, 26],
-        look: [-6, 0, -4],
+        // The patriot cavalry formed on the Junín pampa, facing the royalist charge from the south-east.
+        center: [132, 95],
+        eye: [30, 18, -26],
+        look: [-6, 0, 4],
         fov: 42,
         time: 0.42,
         stage: [
-          { kind: 'cavalry', owner: 0, from: [128, 152], to: [128, 168], count: 8, rows: 2, face: [160, 170] },
-          {
-            kind: 'patriota_montonera',
-            owner: 0,
-            from: [122, 170],
-            to: [128, 176],
-            count: 4,
-            rows: 1,
-            face: [160, 170],
-          },
-          { kind: 'realista_dragon', owner: 1, from: [146, 156], to: [150, 170], count: 6, rows: 2, face: [124, 160] },
+          { kind: 'cavalry', owner: 0, from: [128, 104], to: [128, 88], count: 8, rows: 2, face: [160, 86] },
+          { kind: 'realista_dragon', owner: 1, from: [146, 100], to: [150, 86], count: 6, rows: 2, face: [124, 96] },
         ],
       },
     ],
@@ -130,15 +122,16 @@ export const INDEPENDENCIA_SHOTS = [
       },
       {
         id: 'cine-baterias',
-        // A siege battery on the approaches, its guns turned on the fortress.
-        center: [141, 123],
-        eye: [-26, 16, 24],
-        look: [14, 0, -10],
+        // A siege battery on the eastern approaches (Bellavista side), its guns turned on the fortress. The
+        // published still was captured with the former south-west camp.
+        center: [205, 128],
+        eye: [26, 16, 24],
+        look: [-14, 0, -10],
         fov: 42,
         time: 0.4,
         stage: [
-          { kind: 'artillery', owner: 0, from: [138, 120], to: [146, 126], count: 3, rows: 1, face: [180, 97] },
-          { kind: 'rifleman', owner: 0, from: [132, 126], to: [142, 132], count: 8, rows: 2, face: [180, 97] },
+          { kind: 'artillery', owner: 0, from: [200, 124], to: [208, 130], count: 3, rows: 1, face: [180, 97] },
+          { kind: 'rifleman', owner: 0, from: [208, 132], to: [216, 138], count: 8, rows: 2, face: [180, 97] },
         ],
       },
     ],

@@ -6,8 +6,9 @@
 - **Lugar**: el Callao: la fortaleza del Real Felipe, el puerto y la costa central.
 - **Bandos**: **Ejército sitiador patriota** vs **Guarnición realista del Real Felipe**.
 - **Comandantes**:
-  - Patriotas: **Bartolomé Salom** (sitio por tierra), **Manuel Blanco Encalada** y **John Illingworth**
-    (bloqueo naval), **Simón Bolívar** (mando político-militar).
+  - Patriotas: **Bartolomé Salom** (sitio por tierra, con cuartel general en Bellavista), **Martin Guise**
+    (escuadra peruana), **Manuel Blanco Encalada** (Chile, hasta junio de 1825) y **John Illingworth** (Gran
+    Colombia) en el bloqueo naval, y **Simón Bolívar** (mando político-militar).
   - Realistas: el brigadier **José Ramón Rodil**, con el coronel **Isidro Alaix**.
 - **Contexto histórico**: en febrero de 1824 la guarnición del Callao se sublevó y entregó la plaza a los
   realistas. Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a acogerse a la capitulación.
@@ -18,8 +19,11 @@
   salidas de la guarnición; expulsión de civiles; capitulación (22–23 de enero de 1826).
 - **Desenlace documentado**: capitulación del Real Felipe. Rodil sale con honores y conserva dos banderas.
   Es el último bastión español en el Perú.
-- **Mapa**: `coast`, con un transecto comprimido campamento sitiador → baterías → Real Felipe y la costa.
-- **En el juego**: tres actos. El jugador levanta dos baterías, mantiene el bloqueo con artillería, rechaza
+- **Mapa**: `coast`, con un transecto comprimido campamento sitiador → baterías → Real Felipe y la costa. El
+  campamento (Bellavista), las baterías y el camino de Lima están al este y sureste de la fortaleza, como en
+  el sitio real; al oeste solo quedan la bahía, la punta y San Lorenzo.
+- **En el juego**: tres actos. El jugador levanta dos baterías, cubre la playa con artillería para que la
+  escuadra mantenga el bloqueo (el bloqueo fue naval), rechaza
   las salidas de Rodil y fuerza la capitulación consumiendo víveres. La crisis civil se narra en el epílogo
   y en el Códice; no se convierte en una mecánica que premie la crueldad.
 
@@ -29,7 +33,8 @@
 | --- | --- | --- |
 | Rodil se encierra en el Real Felipe | Documentado | García Camba; Paz Soldán; bibliografía sobre el segundo sitio. |
 | Salom dirige el sitio por tierra | Documentado | Partes y bibliografía. |
-| Bloqueo naval patriota | Documentado | Blanco Encalada e Illingworth; bibliografía. |
+| Bloqueo naval patriota | Documentado | Guise, Blanco Encalada e Illingworth; Segundo sitio del Callao (Wikipedia). |
+| Cuartel general de Salom en Bellavista | Documentado | Segundo sitio del Callao (Wikipedia). |
 | Guarnición de 2000–4000 hombres | Aproximado | Los informes españoles dan 3003; las cifras varían. |
 | Sitiadores de 3000–4700 | Aproximado | Bibliografía; no se muestran como dato duro. |
 | Miles de civiles refugiados y muertes por hambre/enfermedad | Documentado en lo general | Se estiman más de 8000 refugiados y unos 6000 muertos, sobre todo por escorbuto; las cifras son inconsistentes entre fuentes. |
@@ -37,7 +42,7 @@
 | Capitulación del 22–23 de enero de 1826 | Documentado | Partes y bibliografía; las fechas exactas varían según la fuente. |
 | Rodil sale con honores y dos banderas | Documentado | Bibliografía. |
 | «El heroísmo no es digno de castigo» | Tradición | Frase atribuida a Bolívar en la literatura; se cita como tradición, no como documento. |
-| Fortaleza del Real Felipe | Documentado | La fortaleza existe; el juego dibuja una traza abaluartada mínima (cuatro bastiones, foso y cortinas), no una planta exacta. |
+| Fortaleza del Real Felipe | Documentado | Pentágono irregular con cinco baluartes (Rey, Reina, San Felipe, San Carlos y San José) y los torreones del Rey y de la Reina; obra iniciada en 1747 bajo José Amich (UNESCO, lista indicativa). El juego dibuja un pentágono regular de cinco baluartes con el kit republicano, sin los torreones (pendientes en el kit); no es una planta exacta. |
 | Crisis civil y muertes | Documentado | Se narra en el epílogo y el Códice; no se escenifica como mecánica de recompensa. |
 
 ## Fuentes

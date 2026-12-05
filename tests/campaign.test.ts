@@ -678,10 +678,15 @@ describe('campaign educational content', () => {
     expect(junin?.unitKind).toBe(UnitKind.CAVALRY);
     expect(ayacucho?.kind).toBe('hold');
     expect(ayacucho?.hidden).toBe(true);
-    expect(m8.start.units?.some((u) => u.tag === 'sucre')).toBe(true);
-    expect(m8.objectives.some((o) => o.entityTag === 'sucre')).toBe(true);
+    // Bolívar commanded at Junín and Sucre's infantry did not fight there: the protected rider is Miller,
+    // who took over the cavalry when Necochea fell, and Sucre is not a horseman in the charge.
+    expect(m8.commanders).toEqual(['bolivar', 'sucre']);
+    const miller = m8.start.units?.find((u) => u.tag === 'miller');
+    expect(miller?.kind).toBe(UnitKind.CAVALRY);
+    expect(m8.start.units?.some((u) => u.tag === 'sucre')).toBe(false);
+    expect(m8.objectives.some((o) => o.kind === 'protect' && o.entityTag === 'miller')).toBe(true);
     expect(m8.modelMission).toBe(true);
-    expect(m8.narrator).toBe('Antonio José de Sucre');
+    expect(m8.narrator).toBe('Simón Bolívar');
     expect(m8.map.size).toBe(256);
     expect(m8.unitSpeedScale).toBe(0.75);
     expect(m8.intro?.length).toBe(3);
@@ -698,7 +703,18 @@ describe('campaign educational content', () => {
     expect(marcha.pos?.ref).toBe('enemy');
     // Junín and Ayacucho must be two fields, not one: each anchors to its own side of the campaign.
     expect(junin!.pos?.ref, 'Junín is the patriot approach').toBe('player');
-    expect(ayacucho!.pos?.ref, 'Ayacucho is the royalist field').toBe('enemy');
+    expect(ayacucho!.pos?.ref, 'Ayacucho is the field under the royalist camp').toBe('enemy');
+    // Ayacucho lies south-east of Junín (+x east, +z south).
+    const base = m8.layout!.base!;
+    const royalist = m8.layout!.enemyBase!;
+    expect(royalist.x).toBeGreaterThan(base.x);
+    expect(royalist.z).toBeGreaterThan(base.z);
+    // The patriots waited on the pampa and the royalists came down to attack: the hold sits west of the
+    // royalist camp and a royalist wave marches onto it when the act opens.
+    expect(ayacucho!.pos!.dx).toBeLessThan(0);
+    const attack = m8.triggers.find((t) => t.id === 't_marcha')!.effects.find((e) => e.type === 'wave');
+    expect(attack?.type).toBe('wave');
+    if (attack?.type === 'wave') expect(attack.pos).toEqual(ayacucho!.pos);
     expect(marcha.pos!.ref).toBe('enemy');
     // The royalist charge must defend the Junín hold it is named after, not a point of its own.
     const juninWave = m8.triggers.find((t) => t.id === 't_wave_1')!.effects.find((e) => e.type === 'wave');

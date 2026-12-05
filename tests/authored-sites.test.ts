@@ -123,7 +123,8 @@ describe('authored campaign sites', () => {
     const site = getAuthoredSite('independence_site')!;
     expect(site.scale).toBeCloseTo(0.65 * INDEPENDENCE_COMPOSITION_SCALE, 3);
     expect(site.anchor.x).toBeCloseTo(134.8 * INDEPENDENCE_COMPOSITION_SCALE, 3);
-    expect(site.anchor.z).toBeCloseTo(71 * INDEPENDENCE_COMPOSITION_SCALE, 3);
+    // The field is mirrored north-south so Ayacucho lies south-east of Junín: z 71 becomes 192 - 71.
+    expect(site.anchor.z).toBeCloseTo(121 * INDEPENDENCE_COMPOSITION_SCALE, 3);
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.ground?.weights.length).toBe(128 * 128 * 4);

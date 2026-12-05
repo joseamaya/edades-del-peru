@@ -4,7 +4,7 @@ import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
  * The Independence sites, assembled from the shared Independence architecture kit
- * (`scripts/blender/build_independence_architecture_kit.py`): the Ayacucho chapel and patriot camp
+ * (`scripts/blender/build_independence_architecture_kit.py`): the chapel and camp on the Ayacucho field
  * (`m8_independencia`) and the sierra-central camp of La Breña (`m_brena`).
  *
  * Both are representative abstractions, not surveys. The camp composition leaves the east-west lane
@@ -16,10 +16,16 @@ export const INDEPENDENCE_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 const ONE: [number, number, number] = [1, 1, 1];
 const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: anchor.x + dx, z: anchor.z + dz });
 
-/** The Ayacucho chapel/camp point on the 256 m map; Breña keeps the same camp anchor. */
-export const INDEPENDENCE_CITY_ANCHOR = independencePoint({ x: 134.8, z: 71 });
-/** Breña's camp shares the authored Ayacucho point; the mission focus and act III objective are Concepción. */
-export const BRENA_CITY_ANCHOR = INDEPENDENCE_CITY_ANCHOR;
+/**
+ * The royalist chapel/camp point under the Condorcunca on the 256 m map. The Junín–Ayacucho heightfield is
+ * mirrored north-south (Ayacucho lies south-east of Junín), so the authored z 71 becomes 192 - 71 = 121.
+ */
+export const INDEPENDENCE_CITY_ANCHOR = independencePoint({ x: 134.8, z: 121 });
+/**
+ * Breña keeps the original camp point on its own Mantaro heightfield; the mission focus and act III
+ * objective are Concepción.
+ */
+export const BRENA_CITY_ANCHOR = independencePoint({ x: 134.8, z: 71 });
 
 /** The Ayacucho chapel sits north of the parade ground, its door facing the open lane. */
 export const INDEPENDENCE_CHAPEL_ANCHOR = at(INDEPENDENCE_CITY_ANCHOR, 0, -12.2);

@@ -833,7 +833,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   independence_site: {
     id: 'independence_site',
-    label: 'Capilla y campamento patriota de Ayacucho',
+    label: 'Capilla y campamento de la pampa de Ayacucho',
     modelName: 'independence_site',
     hideModel: true,
     style: 'independence',
@@ -862,7 +862,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: independenceCityBlockers(),
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.37, rx: 0.065, rz: 0.065 }],
+    buildKeepout: [{ x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 }],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: independenceLength(1.2),

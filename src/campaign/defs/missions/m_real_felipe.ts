@@ -2,11 +2,14 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import { CALLAO_HEIGHTFIELD } from '../../../model/defs/callaoHeightmap';
 import type { MissionDef } from '../../types';
 
-// The Callao fortress and the patriot siege camp. Normalized coordinates over the 256 m map.
+// The Callao fortress and the patriot siege camp. Normalized coordinates over the 256 m map (+x east, +z south).
+// Salom's headquarters were at Bellavista, east of the Callao on the road to Lima (Lima lies ~12 km east);
+// west and south-west of the fort there is only the bay, the point and San Lorenzo. The camp, the batteries
+// and the Lima road therefore sit east and south-east of the fortress.
 const REAL_FELIPE = { x: 0.702, z: 0.38 } as const;
-const REAL_FELIPE_CAMP = { x: 0.34, z: 0.66 } as const;
-const REAL_FELIPE_BATTERY_A = { x: 0.46, z: 0.56 } as const;
-const REAL_FELIPE_BATTERY_B = { x: 0.55, z: 0.48 } as const;
+const REAL_FELIPE_CAMP = { x: 0.86, z: 0.7 } as const;
+const REAL_FELIPE_BATTERY_A = { x: 0.83, z: 0.6 } as const;
+const REAL_FELIPE_BATTERY_B = { x: 0.8, z: 0.5 } as const;
 // The bay's east shore beside the fortress: the squadron blockades the port in front of the Real Felipe,
 // not the Pacific shore 134 m away on the far side of the bay. Guarded by geographic-heightfields.
 const REAL_FELIPE_BLOCKADE = { x: 0.613, z: 0.4 } as const;
@@ -27,7 +30,7 @@ export const mRealFelipe: MissionDef = {
   title: 'El último bastión',
   subtitle: 'Callao · 1824–1826',
   history:
-    'En febrero de 1824 la guarnición del Callao se sublevó y entregó la plaza a los realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a acogerse a la capitulación. El general Bartolomé Salom sitió la fortaleza por tierra y la escuadra patriota la bloqueó por mar.\n' +
+    'En febrero de 1824 la guarnición del Callao se sublevó y entregó la plaza a los realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a acogerse a la capitulación. El general Bartolomé Salom sitió la fortaleza por tierra desde Bellavista, y la escuadra de Martin Guise, con buques chilenos y grancolombianos, la bloqueó por mar.\n' +
     'Miles de civiles se refugiaron en la fortaleza y la escasez de víveres provocó una crisis humanitaria. Rodil resistió hasta enero de 1826, cuando capituló y salió con honores: fue el último bastión español en el Perú.',
   victory:
     'El Real Felipe capitula en enero de 1826. Rodil sale con honores y la guerra de independencia termina en el Perú; la resistencia realista ya no tiene base en el país.',
@@ -48,16 +51,16 @@ export const mRealFelipe: MissionDef = {
       { text: 'Bahía del Callao', x: REAL_FELIPE_BAY.x, z: REAL_FELIPE_BAY.z, kind: 'water' },
       { text: 'Callao', x: REAL_FELIPE.x, z: REAL_FELIPE.z, kind: 'settlement' },
       { text: 'Real Felipe', x: REAL_FELIPE.x, z: REAL_FELIPE.z, kind: 'settlement' },
-      { text: 'Campamento sitiador', x: REAL_FELIPE_CAMP.x, z: REAL_FELIPE_CAMP.z, kind: 'region' },
-      { text: 'Camino de Lima', x: 0.52, z: 0.55, kind: 'region' },
+      { text: 'Bellavista', x: REAL_FELIPE_CAMP.x, z: REAL_FELIPE_CAMP.z, kind: 'settlement' },
+      { text: 'Camino de Lima', x: 0.93, z: 0.56, kind: 'region' },
     ],
     base: REAL_FELIPE_CAMP,
-    opening: { x: 0.42, z: 0.58 },
+    opening: { x: 0.8, z: 0.64 },
     enemyBase: REAL_FELIPE,
     discoveries: [],
     terrain: {
       flats: [
-        { name: 'Campamento sitiador', x: REAL_FELIPE_CAMP.x, z: REAL_FELIPE_CAMP.z, rx: 0.16, rz: 0.12 },
+        { name: 'Bellavista', x: REAL_FELIPE_CAMP.x, z: REAL_FELIPE_CAMP.z, rx: 0.12, rz: 0.12 },
         { name: 'Real Felipe', x: REAL_FELIPE.x, z: REAL_FELIPE.z, rx: 0.12, rz: 0.1 },
         { name: 'Playas del Callao', x: 0.61, z: 0.41, rx: 0.07, rz: 0.07 },
       ],
@@ -75,6 +78,12 @@ export const mRealFelipe: MissionDef = {
       {
         from: { dx: REAL_FELIPE_CAMP.x * 256, dz: REAL_FELIPE_CAMP.z * 256 },
         to: { dx: REAL_FELIPE.x * 256, dz: REAL_FELIPE.z * 256 },
+        width: 3,
+      },
+      // The road to Lima leaves Bellavista eastward.
+      {
+        from: { dx: REAL_FELIPE_CAMP.x * 256, dz: REAL_FELIPE_CAMP.z * 256 },
+        to: { dx: 252, dz: 150 },
         width: 3,
       },
     ],
@@ -127,12 +136,12 @@ export const mRealFelipe: MissionDef = {
     {
       kicker: 'Callao · 1824–1826',
       title: 'El cerco',
-      text: 'Bartolomé Salom sitia la fortaleza por tierra y la escuadra patriota la bloquea por mar. Miles de civiles se refugian dentro; la comida y el agua se vuelven el problema central.',
-      seconds: 11,
+      text: 'Bartolomé Salom sitia la fortaleza por tierra desde Bellavista, y la escuadra de Guise la bloquea por mar. Miles de civiles se refugian dentro; la comida y el agua se vuelven el problema central.',
+      seconds: 12,
       source: 'docs/historia/campanas/real_felipe.md',
       map: {
-        // From the siege camp (x 87, z 169) to the fortress on the bay (x 180, z 97).
-        view: { x: 64, z: 64, size: 136 },
+        // From the Bellavista camp (x 220, z 179) to the fortress on the bay (x 180, z 97).
+        view: { x: 96, z: 56, size: 152 },
         marks: [
           { x: MAP_BAY.x, z: MAP_BAY.z, label: 'Bahía del Callao', side: 'place' },
           { x: MAP_FORT.x, z: MAP_FORT.z - 9, label: 'Real Felipe', side: 'enemy', delay: 0.4 },
@@ -143,7 +152,7 @@ export const mRealFelipe: MissionDef = {
             side: 'player',
             label: 'Baterías',
             points: [
-              { x: MAP_CAMP.x + 4, z: MAP_CAMP.z - 4 },
+              { x: MAP_CAMP.x - 4, z: MAP_CAMP.z - 4 },
               { x: MAP_BATTERY_A.x, z: MAP_BATTERY_A.z },
               { x: MAP_BATTERY_B.x, z: MAP_BATTERY_B.z },
             ],
@@ -156,6 +165,7 @@ export const mRealFelipe: MissionDef = {
             dashed: true,
             points: [
               { x: MAP_BATTERY_B.x, z: MAP_BATTERY_B.z },
+              { x: MAP_FORT.x - 4, z: MAP_FORT.z + 26 },
               { x: MAP_BLOCKADE.x, z: MAP_BLOCKADE.z },
             ],
             delay: 4.4,
@@ -164,9 +174,9 @@ export const mRealFelipe: MissionDef = {
             side: 'enemy',
             label: 'Salidas',
             points: [
-              { x: MAP_FORT.x - 2, z: MAP_FORT.z + 6 },
-              { x: MAP_BATTERY_B.x + 10, z: MAP_BATTERY_B.z + 14 },
-              { x: MAP_CAMP.x + 10, z: MAP_CAMP.z + 2 },
+              { x: MAP_FORT.x + 2, z: MAP_FORT.z + 8 },
+              { x: MAP_BATTERY_B.x - 12, z: MAP_BATTERY_B.z + 12 },
+              { x: MAP_CAMP.x - 10, z: MAP_CAMP.z - 2 },
             ],
             delay: 6.4,
             draw: 2.8,
@@ -177,8 +187,8 @@ export const mRealFelipe: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Estrecha el cerco',
-      text: 'Salom manda el sitio. Levanta dos baterías en los accesos y cierra la costa: Rodil no se rendirá por palabras, y cada bote con víveres que entra alarga el sitio meses.',
-      seconds: 11,
+      text: 'Salom manda el sitio. Levanta dos baterías en los accesos y cubre la playa para que la escuadra mantenga el bloqueo: Rodil no se rendirá por palabras, y cada bote con víveres que entra alarga el sitio meses.',
+      seconds: 13,
       source: 'docs/historia/campanas/real_felipe.md',
       image: 'media/real-felipe/cine-baterias.webp',
       motion: 'pan-left',
@@ -246,7 +256,8 @@ export const mRealFelipe: MissionDef = {
       unitKind: UnitKind.ARTILLERY,
       hidden: true,
       requires: 'a1_baterias',
-      title: 'Mantén el bloqueo de la costa con la artillería',
+      // The blockade itself was naval (Guise, Blanco Encalada, Illingworth): the land guns cover the beach.
+      title: 'Cubre la playa con la artillería para que la escuadra mantenga el bloqueo',
     },
     {
       id: 'a3_salidas',
@@ -297,7 +308,7 @@ export const mRealFelipe: MissionDef = {
           type: 'dialogue',
           speaker: 'Salom',
           duration: 8,
-          text: '—Las baterías están listas. Ahora cerremos la costa: si entra un bote con víveres, el sitio se alarga meses.',
+          text: '—Las baterías están listas. Ahora cubramos la playa para que la escuadra mantenga el bloqueo: si entra un bote con víveres, el sitio se alarga meses.',
         },
         { type: 'objective', objectiveId: 'a2_bloqueo', state: 'activate', announce: true },
       ],

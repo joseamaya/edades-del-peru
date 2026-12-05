@@ -6,6 +6,7 @@ import { getAuthoredSite } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
 import { CUSCO_SITE_POINT, CUSCO_SITE_SACSAY } from '../src/campaign/defs/cuscoSite';
 import { CUSCO_CITY_LAYOUT } from '../src/model/defs/cuscoCity';
+import { REAL_FELIPE_VERTEX_RADIUS, realFelipeSideAngle } from '../src/model/defs/republicCity';
 
 function mission(id: string) {
   const found = MISSIONS.find((m) => m.id === id);
@@ -81,21 +82,25 @@ describe('mission site landmarks', () => {
     expect(layout.site?.y).toBeCloseTo(6.942, 3);
   });
 
-  it('registers the Real Felipe walls with the sally gates open', () => {
+  it('registers the pentagonal Real Felipe walls with the sally gates open', () => {
     const site = getAuthoredSite('real_felipe_site')!;
     const blockers = site.blockers;
-    // Four curtains per side pair, four bastions, the magazine and the well.
-    expect(blockers).toHaveLength(14);
-    expect(
-      blockers.some((blocker) => blocker.w > 12 && blocker.d > 12),
-      'a bastion',
-    ).toBe(true);
+    // Five bastions, three closed curtains of three segments, two gated curtains of two, the magazine and the well.
+    expect(blockers).toHaveLength(20);
     const anchor = site.anchor;
-    expect(blockersCover(blockers, anchor.x, anchor.z - 12), 'north curtain').toBe(true);
-    expect(blockersCover(blockers, anchor.x + 12, anchor.z), 'east curtain').toBe(true);
-    expect(blockersCover(blockers, anchor.x - 12, anchor.z - 12), 'north-west bastion').toBe(true);
-    expect(blockersCover(blockers, anchor.x, anchor.z + 12), 'south sally gate').toBe(false);
-    expect(blockersCover(blockers, anchor.x - 12, anchor.z), 'west sally gate').toBe(false);
+    const inradius = REAL_FELIPE_VERTEX_RADIUS * Math.cos(Math.PI / 5);
+    const side = (k: number, r = inradius) => {
+      const phi = realFelipeSideAngle(k);
+      return [anchor.x + r * Math.cos(phi), anchor.z + r * Math.sin(phi)] as const;
+    };
+    expect(blockersCover(blockers, anchor.x, anchor.z - REAL_FELIPE_VERTEX_RADIUS), 'north bastion').toBe(true);
+    expect(blockersCover(blockers, ...side(0)), 'north-east curtain').toBe(true);
+    expect(blockersCover(blockers, ...side(3)), 'west-south-west curtain').toBe(true);
+    expect(blockersCover(blockers, ...side(4)), 'north-west curtain').toBe(true);
+    // The sortie leaves toward the Bellavista camp, east and south-east of the fort.
+    expect(blockersCover(blockers, ...side(1)), 'east-south-east sally gate').toBe(false);
+    expect(blockersCover(blockers, ...side(2)), 'south sally gate').toBe(false);
+    expect(side(2)[1]).toBeGreaterThan(anchor.z);
     // The courtyard stays open for the sortie.
     expect(blockersCover(blockers, anchor.x, anchor.z), 'courtyard').toBe(false);
   });

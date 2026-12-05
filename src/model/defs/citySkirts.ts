@@ -43,10 +43,12 @@ export const CITY_SKIRTS = {
   lima_site: {
     kit: 'colonial',
     placements: [
-      { asset: 'casona_row', x: 54.6, z: 71.55, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 54.6, z: 85.75, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 125.4, z: 71.55, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 125.4, z: 85.75, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 90, z: 208.6, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 90, z: 222.8, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 54.6, z: 208.6, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 54.6, z: 222.8, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 125.4, z: 71.55, rotY: 0, scale: ONE, since: 'ciudad' },
+      { asset: 'casona_row', x: 125.4, z: 85.75, rotY: Math.PI, scale: ONE, since: 'ciudad' },
       { asset: 'casona_row', x: 168.4, z: 150, rotY: Math.PI / 2, scale: ONE, since: 'ciudad' },
       { asset: 'casona_row', x: 182.6, z: 150, rotY: -Math.PI / 2, scale: ONE, since: 'ciudad' },
       { asset: 'casona_row', x: 168.4, z: 185.4, rotY: Math.PI / 2, scale: ONE, since: 'ciudad' },

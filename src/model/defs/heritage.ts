@@ -377,7 +377,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   independence_chapel: {
     id: 'independence_chapel',
-    name: 'Capilla y campamento patriota',
+    name: 'Capilla y campamento de campaña',
     sector: 'Independencia',
     role: 'Puesto de mando y campamento de campaña',
     summary:

@@ -61,40 +61,79 @@ export const ARICA_CITY_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * Real Felipe: four curtains and four corner bastions around a paved courtyard, with a 4 m sally gate
- * on the south and west sides (the sortie leaves through them). The magazine sits in the north-west
+ * Real Felipe: a pentagonal bastioned trace around a paved courtyard. The fortress (begun 1747 under José
+ * Amich) is an irregular pentagon with five bastions (Rey, Reina, San Felipe, San Carlos and San José); this
+ * is a regular pentagon from the shared kit, not a survey. The Rey and Reina towers (torreones) are not in
+ * the kit yet. One vertex points north; each curtain is laid as short segments so the axis-aligned blockers
+ * of the slanted sides stay close to the wall. The south and east-south-east curtains open a 4 m sally gate
+ * toward the Bellavista siege camp (the sortie leaves through them). The magazine sits in the north-west
  * quadrant and the well in the south-east one, clear of the gates.
  */
+export const REAL_FELIPE_VERTEX_RADIUS = 16;
+const REAL_FELIPE_SIDES = 5;
+/** Curtain run between the two bastion flanks of one side. */
+const REAL_FELIPE_CURTAIN = 10.8;
+const REAL_FELIPE_GATE = 4;
+/** Sides (0 = north-east, clockwise in screen space) that carry a sally gate: east-south-east and south. */
+const REAL_FELIPE_GATED_SIDES = new Set([1, 2]);
+
+/** Centre of side `k` (between vertex k and k+1) as an angle in the x-z plane (+x east, +z south). */
+export function realFelipeSideAngle(k: number): number {
+  return -Math.PI / 2 + ((k + 0.5) * 2 * Math.PI) / REAL_FELIPE_SIDES;
+}
+
 export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = (() => {
   const a = REAL_FELIPE_CITY_ANCHOR;
-  const SIDE = 12;
-  // A 10 m curtain leaves room for the 4 m gate between the two segments of a side.
-  const segment = 10 / 12;
-  const wall = (dx: number, dz: number, rotY: number, scale: [number, number, number] = ONE): ArchPlacement => ({
-    asset: 'curtain',
-    ...at(a, dx, dz),
-    rotY,
-    scale,
-  });
-  return [
-    { asset: 'fort_plaza', ...a, rotY: 0, scale: ONE, lift: 0.02 },
-    // North and east curtains are closed; south and west split around their sally gates.
-    wall(-6, -SIDE, 0),
-    wall(6, -SIDE, 0),
-    wall(SIDE, -6, Math.PI / 2),
-    wall(SIDE, 6, Math.PI / 2),
-    wall(-7, SIDE, 0, [segment, 1, 1]),
-    wall(7, SIDE, 0, [segment, 1, 1]),
-    wall(-SIDE, -7, Math.PI / 2, [segment, 1, 1]),
-    wall(-SIDE, 7, Math.PI / 2, [segment, 1, 1]),
-    // The four bastions turn their salient diagonally outward.
-    { asset: 'bastion', ...at(a, -SIDE, -SIDE), rotY: (-3 * Math.PI) / 4, scale: ONE },
-    { asset: 'bastion', ...at(a, SIDE, -SIDE), rotY: (3 * Math.PI) / 4, scale: ONE },
-    { asset: 'bastion', ...at(a, -SIDE, SIDE), rotY: -Math.PI / 4, scale: ONE },
-    { asset: 'bastion', ...at(a, SIDE, SIDE), rotY: Math.PI / 4, scale: ONE },
-    { asset: 'magazine', ...at(a, -6, -6), rotY: 0, scale: ONE },
-    { asset: 'well', ...at(a, 7, 7), rotY: 0, scale: ONE },
+  const inradius = REAL_FELIPE_VERTEX_RADIUS * Math.cos(Math.PI / REAL_FELIPE_SIDES);
+  const out: ArchPlacement[] = [
+    // The 30 x 24 m courtyard scaled to 18 x 18 so its corners stay inside the pentagon.
+    { asset: 'fort_plaza', ...a, rotY: 0, scale: [0.6, 1, 0.75], lift: 0.02 },
   ];
+  for (let k = 0; k < REAL_FELIPE_SIDES; k++) {
+    // Bastion on vertex k, its salient (+Z in model space) turned outward: rotY = pi/2 - theta.
+    const theta = -Math.PI / 2 + (k * 2 * Math.PI) / REAL_FELIPE_SIDES;
+    out.push({
+      asset: 'bastion',
+      ...at(a, REAL_FELIPE_VERTEX_RADIUS * Math.cos(theta), REAL_FELIPE_VERTEX_RADIUS * Math.sin(theta)),
+      rotY: Math.PI / 2 - theta,
+      scale: ONE,
+    });
+    // Curtain segments along side k: the model's +X runs along the side when rotY = -phi - pi/2.
+    const phi = realFelipeSideAngle(k);
+    const mx = inradius * Math.cos(phi);
+    const mz = inradius * Math.sin(phi);
+    const tx = -Math.sin(phi);
+    const tz = Math.cos(phi);
+    const rotY = -phi - Math.PI / 2;
+    const pieces: Array<[number, number]> = REAL_FELIPE_GATED_SIDES.has(k)
+      ? (() => {
+          const len = (REAL_FELIPE_CURTAIN - REAL_FELIPE_GATE) / 2;
+          const off = REAL_FELIPE_GATE / 2 + len / 2;
+          return [
+            [-off, len],
+            [off, len],
+          ];
+        })()
+      : (() => {
+          const len = REAL_FELIPE_CURTAIN / 3;
+          return [
+            [-len, len],
+            [0, len],
+            [len, len],
+          ];
+        })();
+    for (const [offset, len] of pieces) {
+      out.push({
+        asset: 'curtain',
+        ...at(a, mx + tx * offset, mz + tz * offset),
+        rotY,
+        scale: [len / 12, 1, 1],
+      });
+    }
+  }
+  out.push({ asset: 'magazine', ...at(a, -5, -5), rotY: 0, scale: ONE });
+  out.push({ asset: 'well', ...at(a, 6, 6), rotY: 0, scale: ONE });
+  return out;
 })();
 
 const TARAPACA_PACHICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [

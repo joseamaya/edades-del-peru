@@ -90,7 +90,7 @@ CALLAO_Y = 4.0
 TARAPACA_Y = 4.0
 CHANCA_SITE = (179.84, 97.28)  # chancaPoint(112.4, 60.8)
 VILCABAMBA_Y = 5.0
-INDEPENDENCE_SITE = (179.7333, 94.6667)  # independencePoint(134.8, 71)
+INDEPENDENCE_SITE = (179.7333, 94.6667)  # BRENA_CITY_ANCHOR = independencePoint(134.8, 71)
 BRENA_Y = 5.0
 
 Height = Callable[[float, float], float]

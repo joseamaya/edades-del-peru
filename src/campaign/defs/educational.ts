@@ -267,9 +267,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'La revolución del Cusco de 1814 nació del conflicto entre el cabildo constitucional de Cádiz y la Real ' +
       'Audiencia. La Junta, presidida por José Angulo y con Mateo García Pumacahua como jefe militar, envió ' +
-      'expediciones a Puno, La Paz, Huamanga y Arequipa. Pumacahua venció en La Apacheta (9–10 de noviembre de 1814; las fuentes discrepan) ' +
-      'y ocupó Arequipa, pero la división de Juan Ramírez Orozco, veterana del Alto Perú, derrotó a los rebeldes ' +
-      'en Umachiri (11 de marzo de 1815). La historiografía debate si el movimiento fue separatista o autonomista ' +
+      'tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Pumacahua venció en La Apacheta (9–10 de ' +
+      'noviembre de 1814; las fuentes discrepan), donde cayeron prisioneros Picoaga y el intendente Moscoso, y ' +
+      'ocupó Arequipa. La división de Juan Ramírez Orozco, veterana del Alto Perú, alcanzó a los rebeldes en ' +
+      'Umachiri (11 de marzo de 1815): su infantería cruzó el río Llalli bajo el fuego de la artillería rebelde y ' +
+      'rompió la línea con una carga. La historiografía debate si el movimiento fue separatista o autonomista ' +
       'dentro de la monarquía; sus líderes fueron ejecutados y Mariano Melgar, fusilado.',
     didYouKnow:
       'Pumacahua había combatido contra Túpac Amaru II en 1780–1781; en 1814 encabezó la mayor rebelión del sur andino desde entonces.',
@@ -315,17 +317,30 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m8_independencia: {
     briefing:
       'Sierra del Perú, 1824. Tras la proclamación de Lima, la campaña final se decide en dos encuentros: ' +
-      'Junín (6 de agosto) y Ayacucho (9 de diciembre), donde el ejército de Sucre sella la independencia.',
+      'Junín (6 de agosto), donde manda Bolívar, y Ayacucho (9 de diciembre), donde el ejército de Sucre sella ' +
+      'la independencia.',
     context:
-      'San Martín proclamó la independencia en Lima el 28 de julio de 1821. La campaña continuó en la sierra ' +
-      'con Bolívar y Sucre: la batalla de Junín (6 de agosto de 1824) y la de Ayacucho (9 de diciembre de 1824) ' +
-      'sellaron la independencia del Perú; el último bastión realista, el Callao, resistió hasta 1826.',
+      'San Martín proclamó la independencia en Lima el 28 de julio de 1821. La campaña continuó en la sierra. ' +
+      'En Junín (6 de agosto de 1824), con Bolívar al mando, solo combatió la caballería, a lanza y sable: la ' +
+      'dirigió Necochea y, cuando cayó herido, Miller; la carga por el flanco de los Húsares del Perú de Isidoro ' +
+      'Suárez decidió la acción frente a Canterac. Sucre mandaba la infantería, que no llegó a combatir. En ' +
+      'Ayacucho (9 de diciembre de 1824), sin Bolívar, Sucre esperó en la pampa de la Quinua; los realistas de La ' +
+      'Serna y Canterac bajaron del cerro Condorcunca a atacar y fueron derrotados. La Serna cayó herido y ' +
+      'prisionero, y Canterac firmó la capitulación ese mismo día. El Callao resistió hasta 1826.',
     didYouKnow:
-      'San Martín desembarcó en Paracas en 1820; la victoria militar la completaron Bolívar y Sucre en la sierra.',
+      'La ciudad de Ayacucho se llamaba Huamanga en 1824: Bolívar le dio el nombre de la batalla por decreto ' +
+      'del 15 de febrero de 1825. La batalla se libró a unos 37 km, en la pampa de la Quinua.',
     epilogue:
       'La victoria de Ayacucho selló la independencia; el Callao resistió hasta 1826. La campaña del juego ' +
       'representa sus dos encuentros como posiciones que deben sostenerse, no como una batalla única.',
     sources: [
+      { text: 'Wikipedia: Batalla de Junín', url: 'https://es.wikipedia.org/wiki/Batalla_de_Jun%C3%ADn' },
+      { text: 'Wikipedia: Batalla de Ayacucho', url: 'https://es.wikipedia.org/wiki/Batalla_de_Ayacucho' },
+      {
+        text: 'Wikipedia: Capitulación de Ayacucho',
+        url: 'https://es.wikipedia.org/wiki/Capitulaci%C3%B3n_de_Ayacucho',
+      },
+      { text: 'Sherwell, G. A. Antonio José de Sucre (1924), cap. VII.' },
       { text: 'Wikipedia: Independencia del Perú', url: 'https://es.wikipedia.org/wiki/Independencia_del_Per%C3%BA' },
       { text: 'Basadre, J. Historia de la República del Perú.' },
     ],
@@ -334,7 +349,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     briefing:
       'Callao, 1824–1826. La guarnición del Callao se sublevó en febrero de 1824 y entregó la plaza a los ' +
       'realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a capitular. El ' +
-      'general Salom lo sitió por tierra y la escuadra patriota bloqueó el puerto. La fortaleza capituló en enero de 1826.',
+      'general Salom lo sitió por tierra desde Bellavista y la escuadra de Martin Guise, con buques chilenos y ' +
+      'grancolombianos, bloqueó el puerto. La fortaleza capituló en enero de 1826.',
     context:
       'El segundo sitio del Callao fue el último episodio de la guerra de independencia en el Perú. Rodil resistió ' +
       'con una guarnición de entre dos mil y cuatro mil hombres y miles de civiles refugiados. El hambre y el ' +

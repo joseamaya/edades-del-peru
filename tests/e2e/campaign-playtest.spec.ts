@@ -212,18 +212,19 @@ test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
     const center = g.playerCenter(0) as { x: number; z: number };
-    const sucre = [...g.units.values()].find((u: any) => u.tag === 'sucre') as any;
+    const ayacucho = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
+    const miller = [...g.units.values()].find((u: any) => u.tag === 'miller') as any;
     const cavalry = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'cavalry' && u.tag !== 'sucre')
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'cavalry' && u.tag !== 'miller')
       .map((u: any) => u.id);
     const move = (ids: number[], x: number, z: number) =>
       g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
     const dt = 1 / 60;
     let t = 0;
     // Junín is cavalry-only: the infantry, montoneras and artillery join after the hold.
-    move([sucre.id], g.settings.mapSize * 0.1, g.settings.mapSize * 0.9);
+    // Miller is kept out of the melee, in the corner behind the patriot camp (the royalists are south-east).
+    move([miller.id], g.settings.mapSize * 0.1, g.settings.mapSize * 0.1);
     const junin = m.getObjectiveAnchor('obj_junin') as { x: number; z: number };
     move(cavalry, junin.x, junin.z);
     for (let i = 0; i < Math.ceil(140 / dt) && !m.ended; i++) {
@@ -236,7 +237,7 @@ test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }
     const juninState = m.getObjectiveState('obj_junin') as string;
     // The infantry, montoneras and artillery join after the cavalry action, for the march and Ayacucho.
     const joinedRifles = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'rifleman' && u.tag !== 'sucre')
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'rifleman')
       .map((u: any) => u.id);
     const joinedMontoneras = [...g.units.values()]
       .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'patriota_montonera')
@@ -259,8 +260,9 @@ test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }
     for (let i = 0; i < Math.ceil(360 / dt) && !m.ended; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       if (i % Math.ceil(20 / dt) === 0) {
-        move([...cavalry, ...joinedMontoneras, ...joinedArtillery], enemy.pos.x, enemy.pos.z);
-        move(field, enemy.pos.x - 12, enemy.pos.z + 10);
+        // The patriot line waits on the pampa; the royalists come down from their camp to attack it.
+        move([...cavalry, ...joinedMontoneras, ...joinedArtillery], ayacucho.x, ayacucho.z);
+        move(field, ayacucho.x - 6, ayacucho.z + 6);
         move(homeGuard, center.x, center.z + 8);
       }
       for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
@@ -276,7 +278,7 @@ test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }
       junin: juninState,
       marcha: m.getObjectiveState('obj_marcha') as string,
       ayacucho: m.getObjectiveState('obj_ayacucho') as string,
-      sucre: m.getObjectiveState('obj_sucre') as string,
+      miller: m.getObjectiveState('obj_miller') as string,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       won: m.won as boolean | null,
@@ -285,7 +287,7 @@ test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }
   expect(out.junin).toBe('completed');
   expect(out.marcha).toBe('completed');
   expect(out.ayacucho, JSON.stringify(out)).toBe('completed');
-  expect(out.sucre).not.toBe('failed');
+  expect(out.miller).not.toBe('failed');
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('independence_site');
   expect(out.won).toBe(true);

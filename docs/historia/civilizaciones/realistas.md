@@ -6,7 +6,8 @@
 - **Militar**: ejército realista, milicias y compañías; defensa de las plazas.
 - **Personajes**: **Francisco Pizarro** (1532, Cajamarca); **Antonio de Arriaga** (corregidor de Tinta,
   ejecutado en 1780); virreyes y generales realistas (p. ej. **José de la Serna**, **José de Canterac**).
-- **En el juego**: facción enemiga en las campañas de **Túpac Amaru II** (1780) e **Independencia** (1821–1824).
+- **En el juego**: facción enemiga en las campañas de **Túpac Amaru II** (1780) e **Independencia** (la campaña
+  cubre 1814–1826, de la Junta del Cusco al Real Felipe; el periodo P7 del juego es 1821–1824).
 
 ## Fuentes
 

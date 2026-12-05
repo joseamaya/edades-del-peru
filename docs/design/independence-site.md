@@ -76,7 +76,8 @@ Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the
 - **Breña (`m_brena`).** A tighter sierra camp without the chapel: two community houses north, the
   hacienda/camp store south, three tents, a stone corral in the south-west, the earth bank on the north
   edge and the well. The central lane stays open for the mission's columns. The site keeps the camp anchor
-  `(179.7, 94.7)` — the camp east of Huamachuco — while the mission focus and hold stay at Huamachuco.
+  `(179.7, 94.7)` on its own Mantaro heightfield, while the mission focus and hold stay at Concepción. The
+  Ayacucho site moved to `(179.7, 161.3)` when the Junín–Ayacucho field was mirrored north-south.
 
 ## Attested elements and abstractions
 

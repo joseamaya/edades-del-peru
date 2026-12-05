@@ -22,7 +22,8 @@ const EXPECTED: Record<string, string> = {
   chavin: 'f9efc8ff7916dd1de4959d76beaa1c4d530e16fa3d415ae8f82955689dd33a74',
   chimu: 'df2c5758cfb17b96c242c1bac96b3269de9505136a027da0f07faf591e317040',
   colonial: '61ae5b93223d97c74f5a3b5205b5b4475849e9c405f53cfbcb3758e04950bcfc',
-  independence: 'dc83b9029eceb9560b7e7461adc1b327e24639fbfce9a3cbfa284213585ff2f3',
+  // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).
+  independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
   junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
   moche: '9ea8fbadeb3b356faec3e068128b85e2e528b756a6b6df85c2902b4d1bd8f6e3',

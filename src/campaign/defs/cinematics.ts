@@ -226,7 +226,7 @@ export const INDEPENDENCIA_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'SIERRA DEL PERÚ · 1824',
     title: 'Junín y Ayacucho',
-    text: 'La caballería patriota sostiene Junín el 6 de agosto de 1824. El 9 de diciembre, el ejército de Sucre resiste en Ayacucho y sella la independencia del Perú.',
+    text: 'El 6 de agosto de 1824, la caballería patriota que manda Bolívar vence en Junín. El 9 de diciembre, el ejército de Sucre vence en la pampa de Ayacucho y sella la independencia del Perú.',
     seconds: 8,
     source: 'docs/historia/campanas/independencia.md',
   },
