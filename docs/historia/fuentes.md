@@ -43,6 +43,7 @@ oficiales (Ministerio de Cultura, UNESCO, Marina de Guerra del Perú) y enciclop
 
 - Wikipedia: [Horizonte Medio](https://es.wikipedia.org/wiki/Horizonte_Medio), [Cultura wari](https://es.wikipedia.org/wiki/Cultura_wari), [Tiahuanaco](https://es.wikipedia.org/wiki/Tiahuanaco).
 - lore: [El Horizonte Medio y los fundamentos cosmológicos Moche-sierra] (PUCP).
+- Isbell, W. H., Brewster-Wray, C. y Spickard, L. E. (1991). «Architecture and Spatial Organization at Huari», en Isbell y McEwan (eds.), _Huari Administrative Structure_ (Dumbarton Oaks): sectores de la capital, el templo semisubterráneo de Moraduchayuq y los grupos de patio construidos encima.
 
 ## Intermedio Tardío: Chimú, Chincha, Chanca, Collas, Huanca
 

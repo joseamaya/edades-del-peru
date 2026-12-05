@@ -31,7 +31,7 @@ const EXPECTED: Record<string, string> = {
   // Carved the Moche river north of the huacas (historical-fidelity pass).
   moche: '607f68cbb9f44f6c3a7deda299c9ea33edb96c1f250998d99b210e64da4f5387',
   tambotoco: 'c445e4a92f3d59b21a072b4e765883722ade14c508271aae142d0f7a511576ee',
-  wari: '35ca5939afa2c3e02c600fe32a5b0ea7e54addffc7afaeebd6b91daaa492d301',
+  wari: 'e2e1e0664425cd6a6048a78f56bc178b2705ca40bbf6fdcff81da1f1c6d7ad5d',
 };
 
 const FIELDS: Record<string, Float32Array> = {

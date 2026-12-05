@@ -38,7 +38,7 @@ import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCit
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import { CHIMU_PHASE_PLAN, MOCHE_CREWS, MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
-import { WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
+import { HIGHLAND_PHASE_PLAN, WARI_CREWS, WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
@@ -448,9 +448,54 @@ export class WorldViewDecor {
       const layout = WARI_LAYOUTS[def.id as keyof typeof WARI_LAYOUTS];
       if (layout) {
         const places = [...layout, ...skirtFor(def.id)];
-        spawnKitCity('wari_city', 'wari', places, WARI_PHASE_PLAN, (city) => {
+        const plan = def.id === 'wari_site' ? WARI_PHASE_PLAN : HIGHLAND_PHASE_PLAN;
+        spawnKitCity('wari_city', 'wari', places, plan, (city) => {
           this.game.wariCity = city;
         });
+      }
+      if (def.id === 'wari_site' && !this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        const worker = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 2 === 0 ? 'wari_worker_m' : 'wari_worker_f',
+        });
+        // Townspeople of the capital: men and women, a guard now and then and an official.
+        const townsfolk = (index: number): CrewCast => {
+          if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'wari_soldier_m' };
+          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'wari_amauta_m' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_scout_m' : 'wari_worker_f' };
+        };
+        // The officiants walking to the D-shaped temple.
+        const officiants = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 3 === 0 ? 'wari_worker_f' : 'wari_amauta_m',
+        });
+        // Herders driving llama trains with the provinces' goods.
+        const caravan = (index: number): CrewCast =>
+          index % 3 === 0
+            ? { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_worker_m' : 'wari_worker_f' }
+            : { asset: 'llama', variant: 'caravan' };
+        const crew = (spec: (typeof WARI_CREWS)[keyof typeof WARI_CREWS], options = {}) =>
+          new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+            countForPhase: (phase) => spec.phases[phase] ?? 0,
+            cast: worker,
+            ...options,
+          });
+        const walkers = {
+          workersFor: () => 0,
+          carry: false,
+          speed: 0.9,
+          dwell: [3, 8] as [number, number],
+          dwellClip: 'idle' as const,
+          visibleDistance: 120,
+        };
+        this.spawnSiteCrews(current, [
+          crew(WARI_CREWS.masons),
+          crew(WARI_CREWS.townspeople, { ...walkers, cast: townsfolk }),
+          crew(WARI_CREWS.mourners, { ...walkers, cast: townsfolk }),
+          crew(WARI_CREWS.procession, { ...walkers, cast: officiants, speed: 0.7 }),
+          crew(WARI_CREWS.caravans, { ...walkers, cast: caravan, speed: 0.8 }),
+        ]);
       }
     }
     if (def.style === 'ayllu') {

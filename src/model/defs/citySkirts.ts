@@ -106,14 +106,14 @@ export const CITY_SKIRTS = {
   wari_site: {
     kit: 'wari',
     placements: [
-      { asset: 'room_row', x: 143.33, z: 76.87, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 143.33, z: 88.27, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 143.33, z: 169.52, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 143.33, z: 180.92, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 173.03, z: 169.52, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 173.03, z: 180.92, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 143.33, z: 54.07, rotY: 0, scale: ONE },
-      { asset: 'room_row', x: 143.33, z: 65.47, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 113.6, z: 69.2, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 113.6, z: 80.6, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 143.3, z: 172.55, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 143.3, z: 183.95, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 173, z: 172.55, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 173, z: 183.95, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 143.3, z: 46.4, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 143.3, z: 57.8, rotY: Math.PI, scale: ONE },
     ],
   },
   chanca_site: {

@@ -25,6 +25,13 @@ def smoothstep(a: float, b: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
+def site_pad(x: float, z: float) -> float:
+    """The capital's flat pad in the 192 m frame. It reaches west to the great enclosure and north to the
+    D-shaped temple's houses (world x ~103-176, z ~84-145 on the 256 m map)."""
+    pad = smoothstep(68.0, 77.0, x) * (1.0 - smoothstep(132.0, 141.0, x))
+    return pad * smoothstep(54.0, 63.0, z) * (1.0 - smoothstep(109.0, 118.0, z))
+
+
 def noise(x: float, z: float) -> float:
     return (
         math.sin(x * 0.18 + z * 0.14) * 0.26
@@ -37,8 +44,7 @@ def height(x: float, z: float) -> float:
     # High Andean basin with broad terraces and dry quebradas.
     h = VALLEY + 0.2 * noise(x, z)
 
-    site = smoothstep(86.0, 95.0, x) * (1.0 - smoothstep(131.0, 140.0, x))
-    site *= smoothstep(59.0, 68.0, z) * (1.0 - smoothstep(108.0, 117.0, z))
+    site = site_pad(x, z)
     base = smoothstep(38.0, 46.0, x) * (1.0 - smoothstep(76.0, 84.0, x))
     base *= smoothstep(108.0, 116.0, z) * (1.0 - smoothstep(139.0, 147.0, z))
     node_a = smoothstep(126.0, 133.0, x) * (1.0 - smoothstep(152.0, 159.0, x))
@@ -70,8 +76,7 @@ def height(x: float, z: float) -> float:
 
 def ground_weights(x: float, z: float) -> tuple[float, float, float, float]:
     """Painted ground weights (grass, dirt, sand, rock) in the former 192 m frame."""
-    site = smoothstep(86.0, 95.0, x) * (1.0 - smoothstep(131.0, 140.0, x))
-    site *= smoothstep(59.0, 68.0, z) * (1.0 - smoothstep(108.0, 117.0, z))
+    site = site_pad(x, z)
     base = smoothstep(38.0, 46.0, x) * (1.0 - smoothstep(76.0, 84.0, x))
     base *= smoothstep(108.0, 116.0, z) * (1.0 - smoothstep(139.0, 147.0, z))
     node_a = smoothstep(126.0, 133.0, x) * (1.0 - smoothstep(152.0, 159.0, x))
@@ -91,15 +96,15 @@ def ground_weights(x: float, z: float) -> tuple[float, float, float, float]:
         math.exp(-((z - 103.0) / 3.0) ** 2)
         * smoothstep(70.0, 92.0, x)
         * (1.0 - smoothstep(142.0, 160.0, x))
-        * (1.0 - (smoothstep(86.0, 95.0, x) * (1.0 - smoothstep(131.0, 140.0, x))
-                  * smoothstep(59.0, 68.0, z) * (1.0 - smoothstep(108.0, 117.0, z)))),
+        * (1.0 - site_pad(x, z)),
         math.exp(-((x - 142.0) / 4.0) ** 2) * smoothstep(70.0, 88.0, z) * (1.0 - smoothstep(125.0, 145.0, z)),
     )
     mottle = 0.85 + 0.3 * (0.5 + 0.5 * math.sin(x * 0.12 + 0.6) * math.sin(z * 0.1 + 0.3))
 
-    grass = max(0.02, (1.0 - ridge) * (1.0 - terrace * 0.4) * 0.9 * mottle)
-    dirt = max(0.03, terrace * 0.9 + quebrada * 0.3)
-    sand = max(0.02, quebrada * 0.5)
+    # A semi-arid basin: ichu and scrub over ochre earth, not turf; the terraces are worn bare.
+    grass = max(0.02, (1.0 - ridge) * (1.0 - terrace * 0.6) * 0.5 * mottle)
+    dirt = max(0.03, terrace * 0.9 + quebrada * 0.3 + (1.0 - ridge) * 0.32 * (1.6 - mottle))
+    sand = max(0.02, quebrada * 0.5 + (1.0 - ridge) * 0.08)
     rock = max(0.02, ridge * 1.0)
     total = grass + dirt + sand + rock
     return (grass / total, dirt / total, sand / total, rock / total)

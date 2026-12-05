@@ -824,6 +824,11 @@ export class Pathfinder {
     return out;
   }
 
+  /** Whether a unit can walk the straight segment a→b on open cells (no corner cutting). */
+  segmentWalkable(ax: number, az: number, bx: number, bz: number, owner?: number): boolean {
+    return this.segmentClear({ x: ax, z: az }, { x: bx, z: bz }, owner);
+  }
+
   private segmentClear(a: { x: number; z: number }, b: { x: number; z: number }, owner?: number): boolean {
     const { cols, cell } = this.grid;
     const dist = Math.hypot(b.x - a.x, b.z - a.z);

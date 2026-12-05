@@ -1,9 +1,14 @@
 """Build the highland architecture kit: the Wari complex and the Chanca pucará.
 
-One script, nine pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
+One script, seventeen pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. Run with
 
     blender --background --python scripts/blender/build_wari_architecture_kit.py -- --only=d_temple
+
+The Wari capital follows the documented sectors of Huari, compressed: the D-shaped temple of Vegachayoq
+Moqo, the semi-subterranean temple of Moraduchayuq that was dismantled for the orthogonal patio groups built
+over it (the foundation and the finished compound are separate pieces, as the mission's phases raise them),
+the megalithic chambers of Cheqo Wasi and the high walls of the great enclosures.
 
 The pieces are placed by `src/model/defs/wariChancaCity.ts`, which also derives the site blockers from the
 same layout. Sources: `docs/historia/arquitectura.md`, `docs/design/wari-sacred-site.md`,
@@ -61,9 +66,24 @@ CONFIDENCE = {
     'mural': 'documented',
     'terrace': 'documented',
     'altar': 'inferred',
+    'd_enclosure': 'documented',
+    'sunken_temple': 'documented',
+    'patio_foundation': 'inferred',
+    'patio_group': 'documented',
+    'chambers': 'documented',
+    'great_wall': 'documented',
+    'stone_yard': 'inferred',
 }
 
-BUDGET = {'d_temple': ak.MONUMENT_BUDGET, 'room_row': ak.BLOCK_BUDGET}
+BUDGET = {
+    'd_temple': ak.MONUMENT_BUDGET,
+    'room_row': ak.BLOCK_BUDGET,
+    'd_enclosure': ak.MONUMENT_BUDGET,
+    'sunken_temple': ak.MONUMENT_BUDGET,
+    'patio_foundation': ak.BLOCK_BUDGET,
+    'patio_group': ak.BLOCK_BUDGET,
+    'chambers': ak.MONUMENT_BUDGET,
+}
 
 
 def d_temple(mats, lod):
@@ -182,6 +202,257 @@ def altar(mats, lod):
     return kit
 
 
+# ------------------------------------------------------------------------------------- the Wari capital
+
+def arc_wall(kit, radius, thick, z0, height, a0, a1, segments, key):
+    """A curved wall from angle a0 to a1 (radians, counter-clockwise from +X), as straight slabs whose ends
+    overlap a little so the curve never shows a gap."""
+    for i in range(segments):
+        t0 = a0 + (a1 - a0) * i / segments
+        t1 = a0 + (a1 - a0) * (i + 1) / segments
+        pad = (t1 - t0) * 0.06
+        p0 = (math.cos(t0 - pad) * radius, math.sin(t0 - pad) * radius)
+        p1 = (math.cos(t1 + pad) * radius, math.sin(t1 + pad) * radius)
+        length = math.dist(p0, p1)
+        # slab() extrudes the outline in (u, v) from z = 0; lift it with the outline itself.
+        kit.slab(p0, p1, thick, [(0, z0), (length, z0), (length, z0 + height), (0, z0 + height)], key)
+
+
+def d_enclosure(mats, lod):
+    """The D-shaped temple (Vegachayoq Moqo, Conchopata): a roofless precinct with a curved wall on the north
+    and a straight wall on the south pierced by its single doorway; niches run round the inside of the curve.
+    Plastered white with a red band under the coping. The origin is the middle of the straight wall."""
+    kit = ak.Kit(mats, MATERIALS, lod, 301)
+    radius, thick, height = 9.6, 1.1, 4.2
+    segments = 14 if lod == 0 else 8
+    # The fieldstone footing, the plastered body and the red band under the coping.
+    arc_wall(kit, radius, thick + 0.3, 0.0, 0.7, 0.0, math.pi, segments, 'stone')
+    arc_wall(kit, radius, thick, 0.7, height - 1.3, 0.0, math.pi, segments, 'plaster_white')
+    arc_wall(kit, radius, thick + 0.06, height - 0.6, 0.6, 0.0, math.pi, segments, 'plaster_red')
+    # The straight wall with the single doorway.
+    door, door_h = 1.8, 2.5
+    outline = [(0, 0), (radius - door / 2, 0), (radius - door / 2, door_h), (radius + door / 2, door_h),
+               (radius + door / 2, 0), (2 * radius, 0), (2 * radius, height), (0, height)]
+    kit.slab((radius + thick / 2, 0.0), (-radius - thick / 2, 0.0), thick, outline, 'plaster_white')
+    kit.box(0.0, 0.0, 0.0, 2 * radius + thick + 0.3, thick + 0.3, 0.7, 'stone')
+    kit.box(0.0, 0.0, height - 0.6, 2 * radius + thick + 0.06, thick + 0.06, 0.6, 'plaster_red')
+    kit.box(0.0, -thick / 2 - 0.02, 0.0, door, 0.06, door_h, 'dark')
+    # The plastered floor inside and the niches round the curve.
+    floor = [(math.cos(math.pi * i / segments) * (radius - 0.4), math.sin(math.pi * i / segments) * (radius - 0.4))
+             for i in range(segments + 1)]
+    kit.prism(floor, 0.0, 0.08, 'plaster_white')
+    niches = 9 if lod == 0 else 5
+    for i in range(niches):
+        a = math.pi * (i + 0.5) / niches
+        r = radius - thick / 2 - 0.05
+        cx, cy = math.cos(a) * r, math.sin(a) * r
+        # A thin dark panel set on the inner face, turned to the centre.
+        tx, ty = -math.sin(a), math.cos(a)
+        p0 = (cx - tx * 0.45, cy - ty * 0.45)
+        p1 = (cx + tx * 0.45, cy + ty * 0.45)
+        kit.slab(p0, p1, 0.08, [(0, 1.3), (0.9, 1.3), (0.9, 2.6), (0, 2.6)], 'dark')
+    return kit
+
+
+def sunken_temple(mats, lod):
+    """The semi-subterranean temple of Moraduchayuq: a square court lined with fine cut stone, its floor
+    below the surrounding ground and a stair down on the south. The ground cannot be dug, so the court is
+    raised inside a battered earth bank and its inner faces read as the sunken walls."""
+    kit = ak.Kit(mats, MATERIALS, lod, 311)
+    outer, inner, rim = 15.0, 11.0, 1.4
+    # The bank: four battered runs faced with fieldstone, their earth tops level with the court's rim.
+    half_o, half_i = outer / 2, inner / 2
+    for sx, sy, lx, ly in ((0, -1, outer, half_o - half_i), (0, 1, outer, half_o - half_i),
+                           (-1, 0, half_o - half_i, outer), (1, 0, half_o - half_i, outer)):
+        cx = sx * (half_i + (half_o - half_i) / 2)
+        cy = sy * (half_i + (half_o - half_i) / 2)
+        kit.frustum(cx, cy, lx, ly, 0.0, rim, 0.25, 'stone', top_key='earth')
+    # The cut-stone lining of the court and its coping.
+    for sx, sy, lx, ly in ((0, -1, inner, 0.5), (0, 1, inner, 0.5), (-1, 0, 0.5, inner), (1, 0, 0.5, inner)):
+        kit.box(sx * (half_i - 0.25), sy * (half_i - 0.25), 0.0, lx, ly, rim + 0.08, 'cutstone')
+    if lod == 0:
+        # The tenoned-in pilasters of the lining, spaced along each wall.
+        for i in range(5):
+            u = -half_i + inner * (i + 0.5) / 5
+            for sx, sy in ((0, -1), (0, 1)):
+                kit.box(u, sy * (half_i - 0.55), 0.0, 0.5, 0.2, rim, 'stone')
+            for sx in (-1, 1):
+                kit.box(sx * (half_i - 0.55), u, 0.0, 0.2, 0.5, rim, 'stone')
+    kit.box(0.0, 0.0, 0.0, inner - 1.0, inner - 1.0, 0.06, 'stone')
+    # The stair down from the south bank into the court.
+    ak.stairs(kit, 0.0, -half_o - 0.2, -half_i + 0.4, 2.4, rim, 4 if lod == 0 else 2, 'cutstone')
+    return kit
+
+
+# The Moraduchayuq compound: two square patio groups side by side behind one enclosure wall, each a patio
+# ringed by long narrow galleries, the cell the Wari repeated across the capital and the provinces.
+PATIO_W, PATIO_D = 32.0, 16.0
+GALLERY = 3.6
+
+
+def patio_plan():
+    """The gallery runs of each patio group: (cx, cy, length, along_x, inward) in model space, where `inward`
+    is the unit step from the run toward its patio."""
+    runs = []
+    for gx in (-PATIO_W / 4, PATIO_W / 4):
+        side = PATIO_W / 2
+        runs.append((gx, -PATIO_D / 2 + GALLERY / 2, side, True, 1))
+        runs.append((gx, PATIO_D / 2 - GALLERY / 2, side, True, -1))
+        runs.append((gx - side / 2 + GALLERY / 2, 0.0, PATIO_D - 2 * GALLERY, False, 1))
+        runs.append((gx + side / 2 - GALLERY / 2, 0.0, PATIO_D - 2 * GALLERY, False, -1))
+    return runs
+
+
+def patio_group(mats, lod):
+    """The finished compound: the high plastered enclosure wall and, inside it, two patio groups whose
+    galleries carry thatch roofs (the roof covering is inferred). Each group opens one doorway on the front."""
+    kit = ak.Kit(mats, MATERIALS, lod, 321)
+    height, thick = 5.6, 1.0
+    # The enclosure: its front doorways are real holes into the patios.
+    ak.wall(kit, PATIO_W, PATIO_D, height, thick,
+            front=[(PATIO_W / 4, 1.4, 2.4, 0.0), (3 * PATIO_W / 4, 1.4, 2.4, 0.0)],
+            wall_key='plaster_white', hole_key='dark')
+    # The fieldstone footing round the outside.
+    for sx, sy, lx, ly in ((0, -1, PATIO_W + 0.4, 0.4), (0, 1, PATIO_W + 0.4, 0.4),
+                           (-1, 0, 0.4, PATIO_D), (1, 0, 0.4, PATIO_D)):
+        kit.box(sx * (PATIO_W / 2 + 0.05), sy * (PATIO_D / 2 + 0.05), 0.0, lx, ly, 0.8, 'stone')
+    # The wall between the two groups.
+    kit.box(0.0, 0.0, 0.0, thick, PATIO_D - thick, height, 'plaster_white')
+    # The galleries: an inner wall facing the patio and a thatch roof over each run.
+    for cx, cy, length, along_x, off in patio_plan():
+        inner = GALLERY - thick / 2
+        if along_x:
+            kit.box(cx, cy + off * (inner / 2), 0.0, length - 2 * GALLERY + 0.6, 0.6, height - 1.0, 'plaster_white')
+        else:
+            kit.box(cx + off * (inner / 2), cy, 0.0, 0.6, length + 0.6, height - 1.0, 'plaster_white')
+        rise = 1.1
+        w, d = (length - 0.2, GALLERY) if along_x else (GALLERY, length + 0.4)
+        sub = ak.Kit(mats, MATERIALS, lod, 322)
+        if along_x:
+            ak.gable_roof(sub, w, d, height - 0.3, rise, 'thatch', overhang=0.25, end_overhang=0.0, thick=0.25)
+        else:
+            ak.gable_roof(sub, d, w, height - 0.3, rise, 'thatch', overhang=0.25, end_overhang=0.0, thick=0.25)
+            rotate_kit(sub, math.pi / 2)
+        ak.merge_kit(kit, sub, (cx, cy, 0.0))
+    if lod == 0:
+        # The gallery doorways onto each patio.
+        for gx in (-PATIO_W / 4, PATIO_W / 4):
+            for sy in (-1, 1):
+                y = sy * (PATIO_D / 2 - GALLERY + 0.05 - 0.3)
+                for dx in (-3.0, 3.0):
+                    kit.box(gx + dx, y, 0.0, 1.0, 0.7, 1.9, 'dark')
+    return kit
+
+
+def rotate_kit(kit, angle):
+    """Turn a kit's geometry about the Z axis."""
+    c, s = math.cos(angle), math.sin(angle)
+    for v in kit.bm.verts:
+        x, y = v.co.x, v.co.y
+        v.co.x, v.co.y = x * c - y * s, x * s + y * c
+
+
+def patio_foundation(mats, lod):
+    """The compound going up: the enclosure and gallery walls stand as fieldstone courses at different
+    heights, with heaps of stone and earth mortar inside. The same plan as `patio_group`."""
+    kit = ak.Kit(mats, MATERIALS, lod, 331)
+    thick = 1.0
+    hx, hy = PATIO_W / 2, PATIO_D / 2
+    # The enclosure: the back wall highest, the front still low with its doorways left open.
+    kit.box(0.0, hy - thick / 2, 0.0, PATIO_W, thick, 2.6, 'stone')
+    kit.box(-hx + thick / 2, 0.0, 0.0, thick, PATIO_D - 2 * thick, 2.0, 'stone')
+    kit.box(hx - thick / 2, 0.0, 0.0, thick, PATIO_D - 2 * thick, 1.4, 'stone')
+    for x0, x1 in ((-hx, PATIO_W / 4 - hx - 0.7), (PATIO_W / 4 - hx + 0.7, 3 * PATIO_W / 4 - hx - 0.7),
+                   (3 * PATIO_W / 4 - hx + 0.7, hx)):
+        kit.box((x0 + x1) / 2, -hy + thick / 2, 0.0, x1 - x0, thick, 0.9, 'stone')
+    kit.box(0.0, 0.0, 0.0, thick, PATIO_D - thick, 1.6, 'stone')
+    # The gallery walls, laid out a course or two high.
+    for cx, cy, length, along_x, off in patio_plan():
+        inner = GALLERY - thick / 2
+        if along_x:
+            kit.box(cx, cy + off * (inner / 2), 0.0, length - 2 * GALLERY + 0.6, 0.6, 0.6, 'stone')
+        else:
+            kit.box(cx + off * (inner / 2), cy, 0.0, 0.6, length + 0.6, 0.6, 'stone')
+    # A few courses capped with earth mortar where the masons are working.
+    kit.box(-hx + thick / 2, -2.0, 2.0, thick + 0.1, 5.0, 0.12, 'earth')
+    kit.box(4.0, hy - thick / 2, 2.6, 8.0, thick + 0.1, 0.12, 'earth')
+    # Heaps of fieldstone and mortar in the patios.
+    heaps = [(-PATIO_W / 4 - 1.5, 1.0, 2.2), (PATIO_W / 4 + 2.0, -0.5, 2.6), (-PATIO_W / 4 + 3.5, -1.5, 1.6)]
+    for x, y, size in heaps:
+        kit.frustum(x, y, size, size * 0.8, 0.0, size * 0.42, size * 0.28, 'stone')
+    if lod == 0:
+        rng = kit.rng
+        for _ in range(14):
+            x = rng.uniform(-hx + 2.5, hx - 2.5)
+            y = rng.uniform(-hy + 2.5, hy - 2.5)
+            kit.box(x, y, 0.0, rng.uniform(0.4, 0.8), rng.uniform(0.3, 0.6), rng.uniform(0.25, 0.45), 'stone')
+        kit.frustum(PATIO_W / 4 - 2.5, 2.0, 2.0, 1.6, 0.0, 0.5, 0.45, 'earth')
+    return kit
+
+
+def chambers(mats, lod):
+    """Cheqo Wasi: megalithic chambers of large cut slabs, each a box of dressed stone with its lid slab and
+    a small opening, inside a low fieldstone enclosure."""
+    kit = ak.Kit(mats, MATERIALS, lod, 341)
+    w, d, wall_h, thick = 14.0, 10.0, 1.3, 0.8
+    ak.wall(kit, w, d, wall_h, thick, front=[(w / 2, 2.0, wall_h, 0.0)], wall_key='stone', hole_key='earth')
+    kit.box(0.0, 0.0, 0.0, w - 1.0, d - 1.0, 0.05, 'earth')
+    cells = [(-4.2, 1.8, 0.2), (-0.6, 2.2, -0.1), (3.2, 1.6, 0.15), (-2.6, -1.8, -0.2), (2.0, -2.0, 0.05)]
+    for x, y, turn in cells:
+        sub = ak.Kit(mats, MATERIALS, lod, 342)
+        # Four upright slabs, the lid laid across them and the small dark mouth on the front.
+        sub.box(0.0, -0.95, 0.0, 2.6, 0.3, 1.1, 'cutstone')
+        sub.box(0.0, 0.95, 0.0, 2.6, 0.3, 1.1, 'cutstone')
+        sub.box(-1.15, 0.0, 0.0, 0.3, 1.6, 1.1, 'cutstone')
+        sub.box(1.15, 0.0, 0.0, 0.3, 1.6, 1.1, 'cutstone')
+        sub.box(0.0, 0.0, 1.1, 2.9, 2.3, 0.32, 'cutstone')
+        sub.box(0.0, -1.12, 0.15, 0.7, 0.06, 0.6, 'dark')
+        rotate_kit(sub, turn)
+        ak.merge_kit(kit, sub, (x, y, 0.0))
+    return kit
+
+
+def great_wall(mats, lod):
+    """A run of a great enclosure wall: fieldstone in mud mortar, battered, plastered above a stone footing
+    and capped with dressed stone. Wari enclosure walls rose far higher; 7 m keeps them readable from the RTS
+    camera."""
+    kit = ak.Kit(mats, MATERIALS, lod, 351)
+    length, height, thick = 10.0, 7.0, 1.4
+    kit.slab((-length / 2, 0.0), (length / 2, 0.0), thick + 0.3, [(0, 0), (length, 0), (length, 1.2), (0, 1.2)],
+             'stone')
+    kit.slab((-length / 2, 0.0), (length / 2, 0.0), thick, [(0, 1.2), (length, 1.2), (length, height), (0, height)],
+             'plaster_white')
+    kit.box(0.0, 0.0, height, length, thick - 0.2, 0.2, 'cutstone')
+    if lod == 0:
+        # Put-log holes left by the scaffolding of the upper courses.
+        for i in range(4):
+            for side in (-1, 1):
+                kit.box(-length / 2 + length * (i + 0.5) / 4, side * (thick / 2 + 0.01), 4.6, 0.25, 0.04, 0.25,
+                        'stone')
+    return kit
+
+
+def stone_yard(mats, lod):
+    """The masons' yard: the cut blocks salvaged from the dismantled temple stacked for reuse, heaps of
+    fieldstone and a ramada for shade."""
+    kit = ak.Kit(mats, MATERIALS, lod, 361)
+    for x, y in ((-2.2, 0.6), (-0.8, 0.6), (-2.2, -0.6), (-1.5, 0.0)):
+        kit.box(x, y, 0.0, 1.2, 1.0, 0.6, 'cutstone')
+    kit.box(-1.5, 0.0, 0.6, 1.2, 1.0, 0.6, 'cutstone')
+    kit.frustum(1.8, 1.0, 2.6, 2.0, 0.0, 1.0, 0.75, 'stone')
+    kit.frustum(2.6, -1.3, 1.8, 1.5, 0.0, 0.7, 0.5, 'stone')
+    # The ramada: four posts and a flat thatch roof.
+    for x, y in ((-3.6, -2.2), (-0.4, -2.2), (-3.6, -0.6), (-0.4, -0.6)):
+        kit.box(x, y, 0.0, 0.16, 0.16, 2.3, 'wood')
+    kit.box(-2.0, -1.4, 2.3, 3.8, 2.2, 0.2, 'thatch')
+    if lod == 0:
+        rng = kit.rng
+        for _ in range(8):
+            kit.box(rng.uniform(0.0, 3.5), rng.uniform(-2.4, 2.4), 0.0, rng.uniform(0.3, 0.6), rng.uniform(0.3, 0.5),
+                    rng.uniform(0.2, 0.4), 'stone')
+    return kit
+
+
 ASSETS = {
     'd_temple': d_temple,
     'plaza': plaza,
@@ -193,6 +464,13 @@ ASSETS = {
     'mural': mural,
     'terrace': terrace,
     'altar': altar,
+    'd_enclosure': d_enclosure,
+    'sunken_temple': sunken_temple,
+    'patio_foundation': patio_foundation,
+    'patio_group': patio_group,
+    'chambers': chambers,
+    'great_wall': great_wall,
+    'stone_yard': stone_yard,
 }
 
 

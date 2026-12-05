@@ -55,17 +55,18 @@ export const SHOTS = {
     time: 0.5,
     warmup: 2.6,
     rows: [
-      { kind: 'soldier', owner: 0, count: 14, at: [154, 114], to: [174, 102], order: 'attack_move' },
-      { kind: 'musketeer', owner: 0, count: 4, at: [150, 117], to: [174, 102], order: 'attack_move' },
-      { kind: 'soldier', owner: 1, count: 14, at: [174, 102], to: [154, 114], order: 'attack_move' },
+      // Plaza 1, with the Huaca de la Luna's façade behind: the Moche line meets a Recuay column coming up the avenue.
+      { kind: 'soldier', owner: 0, count: 14, at: [164, 88], to: [160, 108], order: 'attack_move' },
+      { kind: 'musketeer', owner: 0, count: 4, at: [167, 84], to: [160, 108], order: 'attack_move' },
+      { kind: 'soldier', owner: 1, count: 14, at: [160, 112], to: [164, 90], order: 'attack_move' },
     ],
     eye: [
-      [178, 9, 127],
-      [172, 7, 122],
+      [143, 9, 116],
+      [146, 7, 112],
     ],
     look: [
-      [162, 1, 109],
-      [163, 3, 101],
+      [166, 2, 96],
+      [168, 3, 92],
     ],
     fov: 42,
   },

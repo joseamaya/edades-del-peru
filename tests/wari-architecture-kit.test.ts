@@ -6,8 +6,15 @@ import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   CHANCA_CITY_ANCHOR,
   CHANCA_CITY_LAYOUT,
+  WARI_CHEQO_WASI,
   WARI_CITY_ANCHOR,
   WARI_CITY_LAYOUT,
+  WARI_CREWS,
+  WARI_ENCLOSURE,
+  WARI_MORADUCHAYUQ,
+  WARI_PHASE_PLAN,
+  WARI_STONE_YARD,
+  WARI_TEMPLE_D,
   VILCABAMBA_REFUGE_ANCHOR,
   VILCABAMBA_REFUGE_LAYOUT,
   WARI_KIT_FOOTPRINTS,
@@ -19,6 +26,7 @@ import {
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 import { blockersCover } from './site-blockers';
+import { standsIn } from '../src/model/defs/sitePhases';
 
 interface LodStats {
   triangles: number;
@@ -77,18 +85,27 @@ describe('wari architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
       'altar',
+      'chambers',
+      'd_enclosure',
       'd_temple',
       'gallery',
+      'great_wall',
       'mural',
+      'patio_foundation',
+      'patio_group',
       'plaza',
       'pukara_wall',
       'room',
       'room_row',
+      'stone_yard',
+      'sunken_temple',
       'terrace',
       'tower',
     ]);
+    const monuments = ['d_temple', 'd_enclosure', 'sunken_temple', 'chambers'];
+    const blocks = ['room_row', 'patio_foundation', 'patio_group'];
     for (const [name, manifest] of manifests) {
-      const budget = name === 'd_temple' ? MONUMENT : name === 'room_row' ? BLOCK : { LOD0, LOD1 };
+      const budget = monuments.includes(name) ? MONUMENT : blocks.includes(name) ? BLOCK : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -156,14 +173,37 @@ describe('runtime surfaces', () => {
 });
 
 describe('highland layouts', () => {
-  it('blocks the temple, the galleries and the panels but keeps the plaza and its south road open', () => {
-    const blockers = wariCityBlockers();
+  it('blocks the temple, the enclosures and the compound but keeps the plaza and its south road open', () => {
+    const all = wariCityBlockers();
+    const at = (phase: string) => all.filter((b) => standsIn(b.since, b.until, phase, WARI_PHASE_PLAN));
     const a = WARI_CITY_ANCHOR;
-    expect(blockers).toHaveLength(8);
-    expect(blockersCover(blockers, a.x, a.z - 4), 'temple').toBe(true);
-    expect(blockersCover(blockers, a.x - 12.8, a.z + 7), 'west gallery').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 7), 'plaza floor').toBe(false);
-    expect(blockersCover(blockers, a.x, a.z + 20), 'south road').toBe(false);
+    for (const phase of WARI_PHASE_PLAN.phases) {
+      const blockers = at(phase);
+      expect(blockersCover(blockers, WARI_TEMPLE_D.x, WARI_TEMPLE_D.z - 5), `${phase} D-shaped temple`).toBe(true);
+      expect(blockersCover(blockers, WARI_ENCLOSURE.x, WARI_ENCLOSURE.z - 10), `${phase} enclosure wall`).toBe(true);
+      expect(blockersCover(blockers, WARI_ENCLOSURE.x, WARI_ENCLOSURE.z + 10), `${phase} enclosure gate`).toBe(false);
+      expect(blockersCover(blockers, WARI_CHEQO_WASI.x, WARI_CHEQO_WASI.z), `${phase} Cheqo Wasi`).toBe(true);
+      expect(blockersCover(blockers, WARI_MORADUCHAYUQ.x, WARI_MORADUCHAYUQ.z), `${phase} Moraduchayuq`).toBe(true);
+      expect(blockersCover(blockers, a.x, a.z), `${phase} plaza floor`).toBe(false);
+      expect(blockersCover(blockers, a.x, a.z + 14), `${phase} south road`).toBe(false);
+    }
+    // The old temple covers less ground than the compound that replaces it; the yard only stands during the works.
+    expect(blockersCover(at('capital'), WARI_MORADUCHAYUQ.x, WARI_MORADUCHAYUQ.z - 14)).toBe(false);
+    expect(blockersCover(at('patio_works'), WARI_MORADUCHAYUQ.x, WARI_MORADUCHAYUQ.z - 14)).toBe(true);
+    expect(blockersCover(at('patio_works'), WARI_STONE_YARD.x, WARI_STONE_YARD.z)).toBe(true);
+    expect(blockersCover(at('patio_groups'), WARI_STONE_YARD.x, WARI_STONE_YARD.z)).toBe(false);
+  });
+
+  it('runs the Moraduchayuq rebuild with the acts and keeps the other highland sites single-phase', () => {
+    expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups']);
+    expect(AUTHORED_SITES.wari_site.phases).toBe(WARI_PHASE_PLAN);
+    expect(AUTHORED_SITES.chanca_site.phases).toBeUndefined();
+    const compound = WARI_CITY_LAYOUT.find((p) => p.asset === 'patio_foundation')!;
+    expect(compound.phaseAssets).toEqual({ patio_groups: 'patio_group' });
+    expect(WARI_CITY_LAYOUT.find((p) => p.asset === 'sunken_temple')?.until).toBe('patio_works');
+    for (const crew of Object.values(WARI_CREWS)) {
+      for (const phase of Object.keys(crew.phases)) expect(WARI_PHASE_PLAN.phases).toContain(phase);
+    }
   });
 
   it('blocks the pucará walls and towers but keeps the gate open', () => {
@@ -198,6 +238,12 @@ describe('highland layouts', () => {
           const b = solid[j]!;
           const dx = Math.abs(a.x - b.x) - (a.w + b.w) / 2;
           const dz = Math.abs(a.z - b.z) - (a.d + b.d) / 2;
+          // Moraduchayuq's old temple gives way to the compound: pieces of different phases share ground.
+          const together = WARI_PHASE_PLAN.phases.some(
+            (phase) =>
+              standsIn(a.since, a.until, phase, WARI_PHASE_PLAN) && standsIn(b.since, b.until, phase, WARI_PHASE_PLAN),
+          );
+          if (!together) continue;
           if (dx < 0 && dz < 0) {
             expect(isTrace(a) && isTrace(b), `pieces ${i}/${j} overlap`).toBe(true);
             continue;
@@ -250,7 +296,7 @@ describe('highland layouts', () => {
     }
     const temple = AUTHORED_SITES.wari_site.heritageProxies[0]!;
     expect(temple.id).toBe('wari_templo_d');
-    expect([temple.w, temple.d]).toEqual([18, 18.4]);
+    expect([temple.w, temple.d]).toEqual([21, 11]);
     const pucara = AUTHORED_SITES.chanca_site.heritageProxies[0]!;
     expect(pucara.id).toBe('chanca_pucara');
     expect(pucara.x).toBeCloseTo(CHANCA_CITY_ANCHOR.x, 6);
