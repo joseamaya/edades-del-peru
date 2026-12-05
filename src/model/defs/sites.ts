@@ -25,18 +25,24 @@ import {
   CARAL_RIVER_PATH,
 } from './caralHeightmap';
 import {
+  CHAVIN_FORDS,
   CHAVIN_GROUND,
   CHAVIN_GROUND_SIZE,
   CHAVIN_HEIGHTMAP,
   CHAVIN_HEIGHTMAP_SIZE,
   CHAVIN_HEIGHTMAP_WORLD_SIZE,
+  CHAVIN_RIVER_HALF_WIDTH,
+  CHAVIN_RIVER_PATH,
 } from './chavinHeightmap';
 import {
+  MOCHE_FORDS,
   MOCHE_GROUND,
   MOCHE_GROUND_SIZE,
   MOCHE_HEIGHTMAP,
   MOCHE_HEIGHTMAP_SIZE,
   MOCHE_HEIGHTMAP_WORLD_SIZE,
+  MOCHE_RIVER_HALF_WIDTH,
+  MOCHE_RIVER_PATH,
 } from './mocheHeightmap';
 import { mocheLength, mochePoint } from './mocheSite';
 import {
@@ -545,6 +551,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       worldSize: CHAVIN_HEIGHTMAP_WORLD_SIZE,
       heights: CHAVIN_HEIGHTMAP,
       ground: { size: CHAVIN_GROUND_SIZE, weights: CHAVIN_GROUND },
+      // The Huachecsa north of the terrace and the Mosna past its east flank, with one ford over the Mosna.
+      river: { path: CHAVIN_RIVER_PATH, halfWidth: CHAVIN_RIVER_HALF_WIDTH },
+      fords: CHAVIN_FORDS,
     },
     pathCellSize: 1,
     heritageProxies: [
@@ -597,6 +606,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       worldSize: MOCHE_HEIGHTMAP_WORLD_SIZE,
       heights: MOCHE_HEIGHTMAP,
       ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND },
+      // The Moche river north of the huacas, with one ford to the strip beyond it.
+      river: { path: MOCHE_RIVER_PATH, halfWidth: MOCHE_RIVER_HALF_WIDTH },
+      fords: MOCHE_FORDS,
     },
     pathCellSize: 1,
     heritageProxies: [

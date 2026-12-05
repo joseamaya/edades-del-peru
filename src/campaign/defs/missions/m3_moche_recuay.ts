@@ -2,8 +2,10 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import type { MissionDef } from '../../types';
 import { MOCHE_MAP_SIZE, mocheLength } from '../../../model/defs/mocheSite';
 
-// Recuay's camp, its label and its terrain pad sit on the same anchor so they cannot drift apart.
-const MOCHE_ENEMY_ANCHOR = { x: 0.78, z: 0.28 } as const;
+// Recuay's camp, its label and its terrain pad sit on the same anchor so they cannot drift apart. The
+// Recuay heartland is the Callejón de Huaylas, south-east of the Moche valley (Lau 2004): the camp and
+// its columns come from the south-east, along the route toward Áncash.
+const MOCHE_ENEMY_ANCHOR = { x: 0.8, z: 0.74 } as const;
 // The Moche valley base and the huacas' site focus (map fractions), shared by the layout and the cinema map.
 const MOCHE_BASE = { x: 0.3, z: 0.66 } as const;
 const MOCHE_SITE_FOCUS = { x: 0.62, z: 0.38 } as const;
@@ -12,10 +14,15 @@ const MOCHE_CANAL = { x: 0.45, z: 0.56 } as const;
 const MOCHE_PLAZA = { ref: 'site' as const, dx: mocheLength(4), dz: mocheLength(8) };
 // The Huaca de la Luna, where the exchange is delivered.
 const MOCHE_LUNA = { ref: 'site' as const, dx: mocheLength(13.5), dz: -mocheLength(2) };
-// Where the three Recuay columns come down from the sierra (north of the huacas).
-const MOCHE_COLUMN_NORTHWEST = { ref: 'site' as const, dx: -mocheLength(20), dz: -mocheLength(26) };
-const MOCHE_COLUMN_EAST = { ref: 'site' as const, dx: mocheLength(22), dz: -mocheLength(24) };
-const MOCHE_COLUMN_NORTH = { ref: 'site' as const, dx: 0, dz: -mocheLength(30) };
+// Where the three Recuay columns enter the valley (south-east and east of the huacas, from the sierra
+// route toward Áncash): the dry quebrada south-east, the flank behind Cerro Blanco and the valley south.
+const MOCHE_COLUMN_SOUTHEAST = { ref: 'site' as const, dx: mocheLength(26), dz: mocheLength(34) };
+const MOCHE_COLUMN_EAST = { ref: 'site' as const, dx: mocheLength(34), dz: mocheLength(2) };
+const MOCHE_COLUMN_SOUTH = { ref: 'site' as const, dx: mocheLength(8), dz: mocheLength(48) };
+// The Moche river runs north of the huacas (scripts/build_moche_heightmap.py) and Cerro Blanco rises
+// behind the Huaca de la Luna (Uceda & Morales 2010).
+const MOCHE_RIVER_LABEL = { x: 0.4, z: 0.12 } as const;
+const MOCHE_CERRO_BLANCO = { x: 0.82, z: 0.4 } as const;
 
 /** World metres of a map fraction or of a point relative to the site, for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
@@ -29,42 +36,44 @@ const MOCHE_PLAZA_AT = atSite(MOCHE_PLAZA);
 export const m3MocheRecuay: MissionDef = {
   id: 'm3_moche_recuay',
   title: 'La Frontera de los Valles',
-  subtitle: 'Intermedio Temprano · c. 300–800 d.C.',
+  // The overlap of the southern Moche (to c. 800–850 d.C.) and Recuay (c. 1–700 d.C., Lau 2004).
+  subtitle: 'Intermedio Temprano · c. 300–650 d.C.',
   history:
-    'Los señores de Moche dominan los valles de Chicama, Moche y Virú. Desde la sierra recuay, los Recuay presionan la frontera.\n' +
+    'Los señores del valle de Moche dominan Chicama, Moche y Virú, y extienden su poder hacia el sur, hasta Santa y Nepeña, donde chocan con los pueblos recuay de la sierra de Áncash. La misión condensa ese frente lejano en el valle de las huacas.\n' +
     'Asegura los valles y sus canales, defiende las huacas y sostén el intercambio de élite con la sierra.',
   victory:
-    'Moche impone su dominio sobre la costa norte. Sus huacas y su cerámica marcan el apogeo del Intermedio Temprano.',
+    'Los señores del valle de Moche consolidan su dominio sobre los valles del sur de la costa norte. Sus huacas y su cerámica marcan el apogeo del Intermedio Temprano.',
   defeat: 'Los valles caen ante las incursiones de la sierra y el poder moche se desmorona.',
   period: HistoricalPeriod.EARLY_INTERMEDIATE,
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los valles moche',
   // Played as a letterboxed film (scripts/capture_cinema.mjs): the huacas at dusk, a map drawn from this
-  // mission's own geometry (the base, the canal, the plaza and the three Recuay columns' real entry points),
+  // mission's own geometry (the base, the river, the canal, the plaza and the three Recuay columns' entry points),
   // then the Moche line at the plaza. It does not tell the outcome: the act cards and the epilogue do.
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'VALLE DE MOCHE · c. 300–800 d.C.',
+      kicker: 'VALLE DE MOCHE · c. 300–650 d.C.',
       title: 'La Frontera de los Valles',
-      text: 'Los señores de Moche dominan los valles de Chicama, Moche y Virú. El agua de los canales sostiene los campos, las huacas y el poder del valle.',
+      text: 'Los señores de Moche dominan Chicama, Moche y Virú. Los canales llevan el agua del río Moche a los campos: de ella viven las huacas y el poder del valle.',
       seconds: 10,
       source: 'docs/historia/campanas/moche_recuay.md',
       image: 'media/moche/cine-huacas.webp',
       motion: 'push',
     },
     {
-      kicker: 'CALLEJÓN DE HUAYLAS',
+      kicker: 'LA FRONTERA SUR',
       title: 'La presión recuay',
-      text: 'Desde la sierra, los Recuay presionan la frontera. La guerra no es una batalla única: es defender los valles y mantener abierto el intercambio de élite.',
-      seconds: 10,
+      text: 'Los recuay, de la sierra de Áncash, chocan con los moche en Santa y Nepeña, la frontera sur. El mapa acerca ese frente a las huacas: defender los valles y mantener abierto el intercambio, no una batalla única.',
+      seconds: 13,
       source: 'docs/historia/campanas/moche_recuay.md',
       map: {
-        // From the valley base to the Recuay sierra, wide enough for the three columns' entry points.
-        view: { x: 56, z: 36, size: 164 },
+        // From the river to the Recuay camp south-east, wide enough for the three columns' entry points.
+        view: { x: 48, z: 24, size: 176 },
         marks: [
           { x: MOCHE_SITE_AT.x - 14, z: MOCHE_SITE_AT.z + 16, label: 'Huacas', side: 'place' },
+          { x: world(MOCHE_RIVER_LABEL).x, z: world(MOCHE_RIVER_LABEL).z + 6, label: 'Río Moche', side: 'place' },
           { x: MOCHE_CANAL_AT.x, z: MOCHE_CANAL_AT.z + 8, label: 'Canal', side: 'place' },
           { x: MOCHE_BASE_AT.x, z: MOCHE_BASE_AT.z + 8, label: 'Moche', side: 'player', delay: 0.6 },
           { x: MOCHE_ENEMY_AT.x, z: MOCHE_ENEMY_AT.z, label: 'Recuay', side: 'enemy', delay: 0.9 },
@@ -82,13 +91,13 @@ export const m3MocheRecuay: MissionDef = {
           },
           {
             side: 'enemy',
-            label: 'Quebrada norte',
-            points: [atSite(MOCHE_COLUMN_NORTHWEST), MOCHE_PLAZA_AT],
+            label: 'Quebrada del sureste',
+            points: [atSite(MOCHE_COLUMN_SOUTHEAST), MOCHE_PLAZA_AT],
             delay: 3,
           },
           {
             side: 'enemy',
-            points: [atSite(MOCHE_COLUMN_NORTH), MOCHE_PLAZA_AT],
+            points: [atSite(MOCHE_COLUMN_SOUTH), MOCHE_PLAZA_AT],
             delay: 4.4,
             dashed: true,
           },
@@ -105,8 +114,8 @@ export const m3MocheRecuay: MissionDef = {
     {
       kicker: 'TU MANDO',
       title: 'El centro del valle',
-      text: 'Las huacas reúnen la plaza, los templos y el intercambio. Abre el canal y sostén la plaza: sostenerla es sostener el orden del valle frente a la sierra.',
-      seconds: 10,
+      text: 'Entre las huacas del Sol y de la Luna se extiende el núcleo urbano. Abre el canal y sostén la plaza: sostenerla es sostener el orden del valle frente a la sierra.',
+      seconds: 11,
       source: 'docs/historia/campanas/moche_recuay.md',
       image: 'media/moche/cine-plaza.webp',
       motion: 'pan-right',
@@ -123,10 +132,12 @@ export const m3MocheRecuay: MissionDef = {
     labels: [
       { text: 'Valle de Moche', ...MOCHE_BASE, kind: 'settlement' },
       { text: 'Huacas del Sol y de la Luna', ...MOCHE_SITE_FOCUS, kind: 'region' },
-      { text: 'Sierra recuay', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, kind: 'region' },
+      { text: 'Río Moche', ...MOCHE_RIVER_LABEL, kind: 'water' },
+      { text: 'Cerro Blanco', ...MOCHE_CERRO_BLANCO, kind: 'region' },
+      { text: 'Ruta de la sierra (hacia Áncash)', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, kind: 'region' },
     ],
     base: { ...MOCHE_BASE },
-    // Recuay sits in its own sierra, under the authored label; without this the AI camp landed at random
+    // Recuay sits on the sierra route, under the authored label; without this the AI camp landed at random
     // and could appear next to the huacas.
     enemyBase: { x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z },
     site: {
@@ -148,15 +159,18 @@ export const m3MocheRecuay: MissionDef = {
       flats: [
         { name: 'Valles de Moche y Chicama', ...MOCHE_BASE, rx: 0.18, rz: 0.14 },
         { name: 'Huacas de Moche', ...MOCHE_SITE_FOCUS, rx: 0.2, rz: 0.17 },
-        { name: 'Sierra recuay', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, rx: 0.1, rz: 0.08 },
+        { name: 'Ruta de la sierra', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, rx: 0.1, rz: 0.08 },
       ],
     },
     decor: { model: 'recuay_pashash', at: 'enemy', dx: mocheLength(10), dz: 0, scale: 1.05 },
   },
   mapOverrides: {
+    // The Moche river is carved in the authored heightfield, not by the procedural generator.
     terrain: { terraceChance: 0.08, riverCount: 0 },
     climate: { aridity: 0.78, moisture: 0.24 },
-    vegetation: { density: 0.24 },
+    // The valley's dry forest of algarrobo with riverside willows (Pulgar Vidal 1987, Chala/Yunga): the two
+    // species the coastal kit draws, instead of the profile's generic broadleaf.
+    vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 } },
     resources: { tree: 0.45, mine: 0.8, well: 0.35, hunt: 0.25 },
     culturalLandscape: null,
     groundTint: '#c9a66b',
@@ -240,7 +254,7 @@ export const m3MocheRecuay: MissionDef = {
       count: 250,
       hidden: true,
       requires: 'obj_huacas',
-      title: 'Intercambia 250 de plata en la Huaca de la Luna',
+      title: 'Ofrenda 250 de plata en la Huaca de la Luna para sellar la alianza',
     },
     {
       id: 'bonus_intercambio',
@@ -252,7 +266,7 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'obj_huacas',
-      title: 'Intercambio de élite: completa 400 de plata',
+      title: 'Ofrenda mayor: completa 400 de plata en la Huaca de la Luna',
     },
     {
       // A closing beat after the required exchange: it gives the optional 400 a real window instead of
@@ -298,7 +312,7 @@ export const m3MocheRecuay: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La compuerta está abierta. Los andenes recuperan agua; ahora asegura la plaza entre las huacas.',
+          text: 'La compuerta está abierta. Los campos recuperan agua; ahora asegura la plaza entre las huacas.',
         },
         // The first column answers the opened canal: the old timer shouted «defiende la plaza» while the
         // mission was still about the water.
@@ -306,12 +320,12 @@ export const m3MocheRecuay: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [{ kind: UnitKind.SOLDIER, count: 5 }],
-          spawn: MOCHE_COLUMN_NORTHWEST,
+          spawn: MOCHE_COLUMN_SOUTHEAST,
           pos: MOCHE_PLAZA,
           target: MOCHE_PLAZA,
           radius: mocheLength(6),
         },
-        { type: 'dialogue', text: '¡Recuay cruza la quebrada por el norte! Asegura la plaza entre las huacas.' },
+        { type: 'dialogue', text: '¡Los recuay bajan por la quebrada del sureste! Asegura la plaza entre las huacas.' },
         { type: 'objective', objectiveId: 'obj_huacas', state: 'activate' },
       ],
     },
@@ -324,11 +338,11 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto III · El intercambio',
           title: 'El intercambio con la sierra',
           image: 'media/moche/intro-sierra.webp',
-          text: 'La plaza resiste. El intercambio de élite con la sierra se cierra en la Huaca de la Luna: plata y cerámica por prestigio y alianzas.',
+          text: 'La plaza resiste. La alianza con los señores de la sierra se sella con ofrendas en la Huaca de la Luna, el templo principal: plata y cerámica fina por prestigio.',
         },
         {
           type: 'dialogue',
-          text: 'La plaza resiste. El intercambio de élite con la sierra puede continuar en la Huaca de la Luna.',
+          text: 'La plaza resiste. Lleva las ofrendas a la Huaca de la Luna para sellar la alianza con la sierra.',
         },
         { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
         { type: 'objective', objectiveId: 'bonus_intercambio', state: 'activate' },
@@ -345,16 +359,7 @@ export const m3MocheRecuay: MissionDef = {
           target: MOCHE_PLAZA,
           radius: mocheLength(6),
         },
-        { type: 'dialogue', text: 'Otra columna baja desde la sierra recuay. ¡Refuerza el flanco este!' },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
-          spawn: MOCHE_COLUMN_NORTH,
-          pos: MOCHE_PLAZA,
-          target: MOCHE_PLAZA,
-          radius: mocheLength(6),
-        },
+        { type: 'dialogue', text: 'Otra columna recuay rodea el Cerro Blanco. ¡Refuerza el flanco este!' },
       ],
     },
     {
@@ -363,8 +368,20 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El intercambio de élite se ha cerrado. La plaza entre las huacas debe quedar asegurada antes de dar el valle por sostenido.',
+          text: 'La alianza queda sellada. La plaza entre las huacas debe quedar asegurada antes de dar el valle por sostenido.',
         },
+        // The last column comes up the valley from the south once the offering is sealed: with the south-east
+        // entries closer than the old northern ones, it no longer lands on the plaza together with the east one.
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
+          spawn: MOCHE_COLUMN_SOUTH,
+          pos: MOCHE_PLAZA,
+          target: MOCHE_PLAZA,
+          radius: mocheLength(6),
+        },
+        { type: 'dialogue', text: 'Una última columna recuay sube por el valle desde el sur. ¡Sostén la plaza!' },
         { type: 'objective', objectiveId: 'obj_cierre', state: 'activate', announce: true },
       ],
     },

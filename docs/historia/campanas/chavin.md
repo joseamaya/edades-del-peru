@@ -1,12 +1,17 @@
 # Campaña 2 — El Oráculo de Chavín
 
 - **Periodo**: Horizonte Temprano / Formativo (P1).
-- **Fecha de la misión**: c. 900–200 a.C. (Templo Viejo, Templo Nuevo y declive). El periodo completo
-  del Horizonte Temprano se fecha en 1200–200 a.C.; la misión cubre su tramo monumental.
-- **Lugar**: **Chavín de Huántar**, río Mosna, Callejón de Conchucos (Áncash), 3180 msnm.
+- **Fecha de la misión**: c. 950–400 a.C. (Templo Viejo, Templo Nuevo y abandono). Burger (2019) fecha
+  por AMS Urabarriu 950–800, Chakinani 800–700 y Janabarriu 700–400 cal a.C., con el sitio abandonado
+  hacia 400 a.C.; Rick et al. (2009) sitúan el inicio monumental antes de 1200 a.C. y el fin de la función
+  ceremonial antes de 500–400 a.C. Discrepan sobre el inicio, no sobre el final. Acto III c. 700 a.C.
+  (Templo Nuevo), acto IV c. 500–400 a.C.
+- **Lugar**: **Chavín de Huántar**, en la confluencia del Huachecsa (Wacheqsa) con el Mosna, sobre la margen
+  occidental del Mosna, Callejón de Conchucos (Áncash), 3180 msnm. Rick lee la confluencia como deliberada
+  (*tinkuy*).
 - **Bandos**: **Chavín** (jugador) frente a **Paracas** (costa sur; coetáneos).
-- **Comandantes**: **no se conocen nombres**; Chavín era una sociedad teocrática liderada por una casta
-  sacerdotal. No se inventan personajes.
+- **Comandantes**: **no se conocen nombres**; Chavín era una sociedad teocrática liderada por especialistas
+  religiosos. No se inventan personajes.
 - **Contexto histórico**: Chavín de Huántar fue un centro ceremonial y de peregrinaje (oráculo) cuya
   influencia artística y religiosa se difundió por buena parte de los Andes centrales.
 - **Objetivos históricos (adaptados al juego)**:
@@ -14,9 +19,12 @@
   2. Construir el Templo Viejo y su cámara del Lanzón.
   3. Ampliar el centro con el Templo Nuevo y la Portada de las Falcónidas.
   4. Sostener el prestigio y cerrar el ciclo con el declive documentado, sin guerra inventada.
-- **Mapa**: `andes` — quebradas, valle del Mosna y terraza ceremonial.
-- **Desenlace documentado**: Chavín declina hacia 500–200 a.C.; su influencia se fragmenta y da paso a
-  las culturas regionales del Intermedio Temprano.
+- **Mapa**: `andes` con heightfield autorado (`scripts/build_chavin_heightmap.py`): el Huachecsa corre de
+  oeste a este al norte de la terraza y se une al Mosna, que baja de norte a sur junto al flanco este del
+  templo; un vado cruza el Mosna al este de la terraza. La posición intermedia entre costa, sierra y selva
+  (vía Mosna–Puchka–Marañón) explica la fauna tropical de su iconografía.
+- **Desenlace documentado**: hacia 500–400 a.C. el centro dejó de funcionar como oráculo; su influencia se
+  fragmentó en tradiciones regionales que dan paso al Intermedio Temprano.
 - **Nota**: **no hay guerra directa documentada** Chavín–Paracas; el emparejamiento es de coetaneidad.
 - **En el juego**: cuatro actos. El jugador entrega ofrendas en el Edificio B, completa el Templo Viejo,
   recibe peregrinos, abre la feria, investiga el Peregrinaje al Lanzón, amplía el Templo Nuevo y despide
@@ -31,14 +39,14 @@
 | Templo Viejo / Edificio B                 | Documentado en planta; alturas inferidas      | Volumen, terrazas y acceso; la cámara del Lanzón se simplifica.               |
 | Templo Nuevo / Edificio A / “Castillo”    | Documentado; secuencia y remates inferidos    | Terraza monumental y fachada este; proporciones de juego.                      |
 | Plaza Circular Hundida / atrio            | Documentado                                    | Pavimento, gradas y relación con el Templo Viejo.                              |
-| Portada de las Falcónidas                 | Documentado; relieves interpretativos         | Columnas, jambas y friso partido; no se inventa un dintel.                     |
-| Galerías, ductos y drenajes               | Documentado                                    | Una secuencia representativa, no las 22 galerías completas.                    |
+| Portada de las Falcónidas                 | Documentado; relieves interpretativos         | Columnas, jambas y friso partido. Algunas síntesis describen un dintel tallado con falcónidas sobre las columnas; pendiente de verificar en Kembel (2008) antes de modelarlo. |
+| Galerías, ductos y drenajes               | Documentado                                    | Una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada). |
 | Lanzón                                    | Documentado; escaneo CyArk excluido            | Reconstrucción propia, baja en polígonos; no es la malla escaneada.            |
-| Valle del Mosna y Callejón de Conchucos   | Documentado / inferido                         | Río, terraza, laderas y niebla de altura.                                      |
-| Peregrinación y ofrendas                  | Documentado                                    | Objetivos de `deliver`, `hold` y feria; la plata representa el tributo.        |
-| Intercambio de larga distancia            | Documentado (spondylus, obsidiana, metales)    | Tecnología `chavin_pilgrimage` y feria; sin inventar una ruta concreta.        |
+| Confluencia Huachecsa–Mosna, Conchucos    | Documentado / inferido                         | Dos ríos, terraza, laderas y niebla de altura.                                 |
+| Peregrinación y ofrendas                  | Documentado                                    | Objetivos de `deliver`, `hold` y feria; el recurso «plata» representa las ofrendas. |
+| Bienes exóticos                           | Documentado (pututos de strombus, spondylus, obsidiana, cerámica fina) | Texto narrado; la plata no está documentada como ofrenda (metalurgia de oro laminado, plata solo en aleaciones). |
 | Secuencia exacta de construcción          | Debatida                                       | Fases de juego simplificadas y etiquetadas como síntesis divulgativa.          |
-| Fechas absolutas                          | Debatidas (Burger, Lumbreras, Rick, Kembel)    | Ventana c. 900–200 a.C.; se evita presentar una cronología cerrada.            |
+| Fechas absolutas                          | Inicio debatido (Rick antes de 1200; Burger ~950 a.C.); final hacia 500–400 a.C. | Ventana c. 950–400 a.C.; el aviso del juego cita ambas escuelas.               |
 
 ## Fuentes
 
@@ -46,6 +54,9 @@
 - Ministerio de Cultura, Plan de Manejo 2020 y ficha de Patrimonio Mundial: Chavín.
 - Rick, J. W. et al. (1998). «La arquitectura del complejo ceremonial de Chavín de Huántar». _Boletín de Arqueología PUCP_.
 - Rick, J. W. et al. (2009). «La cronología de Chavín de Huántar y sus implicancias para el Periodo Formativo». _Boletín de Arqueología PUCP_.
-- Burger, R. (1995). _Chavín and the Origins of Andean Civilization_.
+- Burger, R. L. (1992). _Chavín and the Origins of Andean Civilization_. Londres: Thames & Hudson (reed. en rústica, 1995).
+- Burger, R. L. (2019). «Understanding the Socioeconomic Trajectory of Chavín de Huántar: A New Radiocarbon Sequence and Its Wider Implications». _Latin American Antiquity_ 30(2): 373–392. <https://doi.org/10.1017/laq.2019.17>.
+- Stanford CCRMA, Chavín de Huántar Archaeological Acoustics Project (pututos): <https://ccrma.stanford.edu/groups/chavin/pututus.html>.
+- Pulgar Vidal, J. (1987). _Geografía del Perú: las ocho regiones naturales_ (región Quechua; vegetación del mapa).
 - Kembel, S. R. (2001). _Architectural Sequence and Chronology at Chavín de Huántar, Perú_ (tesis doctoral).
 - Wikipedia: [Cultura chavín](https://es.wikipedia.org/wiki/Cultura_chav%C3%ADn), [Horizonte Temprano](https://es.wikipedia.org/wiki/Horizonte_Temprano).

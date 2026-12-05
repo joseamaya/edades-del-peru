@@ -182,7 +182,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   chavin_edificio_a: {
     id: 'chavin_edificio_a',
-    name: 'Edificio A · Pirámide Mayor',
+    name: 'Edificio A · El Castillo',
     sector: 'Chavín',
     role: 'Templo y terraza monumental',
     summary:
@@ -222,7 +222,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chavín',
     role: 'Red interna ceremonial',
     summary:
-      'El conjunto conserva una red de galerías, ductos y drenajes. El juego modela una secuencia representativa, no las 22 galerías completas; el recorrido es una abstracción didáctica de un espacio documentado.',
+      'El conjunto conserva una red de galerías, ductos y drenajes. El juego modela una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada de excavación); el recorrido es una abstracción didáctica de un espacio documentado.',
     confidence: 'documentado; secuencia representativa',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/civilizaciones/chavin.md', 'docs/historia/campanas/chavin.md'],
@@ -242,11 +242,11 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'moche_huaca_luna',
     name: 'Huaca de la Luna',
     sector: 'Moche',
-    role: 'Centro ceremonial y intercambio de élite',
+    role: 'Templo principal; ofrendas de élite',
     summary:
-      'La Huaca de la Luna articula plazas, terrazas y recintos ceremoniales. El intercambio de élite con la sierra está atestiguado por objetos y contactos; la operación de intercambio es una abstracción jugable, no un mercado documentado.',
+      'La Huaca de la Luna fue el templo principal del conjunto: plazas, terrazas, frisos y una plaza de sacrificios. Los talleres y las viviendas estaban en el núcleo urbano entre las dos huacas. El intercambio de élite con la sierra está atestiguado por objetos y contactos; la entrega de ofrendas es una abstracción jugable, no un mercado documentado.',
     confidence: 'planta documentada; secuencia ritual interpretada',
-    citation: 'Dossier de Moche · Huacas del Sol y de la Luna / PUCP',
+    citation: 'Dossier de Moche · Uceda y Morales 2010 / Bourget 2016',
     operation: 'trade',
     operationResource: 'silver',
     operationAmount: 50,
@@ -313,7 +313,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Moche',
     role: 'Agua y agricultura de valle',
     summary:
-      'Los canales moche llevaban agua del valle a los campos y sostenían la producción agrícola. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
+      'Los canales moche llevaban el agua del río Moche a los campos y sostenían la producción agrícola. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
     confidence: 'abstracción jugable sobre práctica documentada',
     citation: 'Dossier de Moche · Cultura moche',
     operation: 'toggle-canal',

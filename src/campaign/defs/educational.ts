@@ -55,18 +55,19 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m2_chavin: {
     briefing:
-      'Chavín de Huántar, c. 900–200 a.C. El templo y su oráculo atraen peregrinos y ofrendas de buena parte de los Andes. Acompaña el crecimiento del Templo Viejo y del Templo Nuevo, recibe peregrinos, abre la feria y sostén el prestigio del centro ceremonial hasta su declive documentado.',
+      'Chavín de Huántar, c. 950–400 a.C. El templo y su oráculo atraen peregrinos y ofrendas de buena parte de los Andes. Acompaña el crecimiento del Templo Viejo y del Templo Nuevo, recibe peregrinos, abre la feria y sostén el prestigio del centro ceremonial hasta su declive documentado.',
     context:
-      'Chavín de Huántar, a 3180 msnm en el Callejón de Conchucos (Áncash), fue el gran centro ceremonial y ' +
-      'de peregrinaje de los Andes. Su oráculo atraía ofrendas de lejos y su arte se difundió por buena parte ' +
-      'de los Andes centrales. Fue una sociedad teocrática liderada por una casta sacerdotal; no se conocen ' +
-      'nombres de gobernantes. El juego representa las ofrendas con plata; las fuentes citan conchas, ' +
-      'obsidiana y metales.',
+      'Chavín de Huántar, a 3180 msnm en el Callejón de Conchucos (Áncash), donde el Huachecsa se une al ' +
+      'Mosna, fue el gran centro ceremonial y de peregrinaje de los Andes. Su oráculo atraía ofrendas de lejos ' +
+      'y su arte se difundió por buena parte de los Andes centrales. Fue una sociedad teocrática liderada por ' +
+      'especialistas religiosos; no se conocen nombres de gobernantes. El juego representa las ofrendas con ' +
+      'el recurso «plata»; las excavaciones hallaron pututos de strombus, spondylus, obsidiana importada y ' +
+      'cerámica fina, no plata como ofrenda.',
     didYouKnow:
-      'No hay guerra directa documentada entre Chavín y Paracas: su emparejamiento en el juego es de coetaneidad. La cronología de las fases del templo sigue siendo debatida por los arqueólogos.',
+      'No hay guerra directa documentada entre Chavín y Paracas: su emparejamiento en el juego es de coetaneidad. La cronología del templo sigue debatida: Rick fecha el inicio de la construcción antes de 1200 a.C. y Burger hacia 950 a.C., pero ambos sitúan su abandono hacia 500–400 a.C.',
     epilogue:
-      'Chavín declinó hacia 500–200 a.C.; su influencia artística y religiosa se fragmentó y dio paso a las ' +
-      'culturas regionales del Intermedio Temprano. El centro ceremonial dejó de ser el eje del poder andino.',
+      'Hacia 500–400 a.C. el centro ceremonial dejó de funcionar como oráculo; su influencia artística y ' +
+      'religiosa se fragmentó en tradiciones regionales que darían paso al Intermedio Temprano.',
     sources: [
       { text: 'UNESCO: Chavín (Archaeological Site)', url: 'https://whc.unesco.org/en/list/330/' },
       { text: 'Ministerio de Cultura: Plan de Manejo 2020 de Chavín.' },
@@ -74,25 +75,48 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Rick, J. W. et al. (2009). La cronología de Chavín de Huántar y sus implicancias para el Periodo Formativo.',
       },
-      { text: 'Burger, R. (1995). Chavín and the Origins of Andean Civilization.' },
+      { text: 'Burger, R. L. (1992). Chavín and the Origins of Andean Civilization. Londres: Thames & Hudson.' },
+      {
+        text: 'Burger, R. L. (2019). Understanding the Socioeconomic Trajectory of Chavín de Huántar: A New Radiocarbon Sequence. Latin American Antiquity 30(2).',
+        url: 'https://doi.org/10.1017/laq.2019.17',
+      },
+      {
+        text: 'Stanford CCRMA: Chavín de Huántar Archaeological Acoustics Project (pututos)',
+        url: 'https://ccrma.stanford.edu/groups/chavin/pututus.html',
+      },
     ],
   },
   m3_moche_recuay: {
     briefing:
-      'Valles de Moche y Chicama, c. 300–800 d.C. El agua del canal sostiene los campos y el prestigio ' +
+      'Valles de Moche y Chicama, c. 300–650 d.C. El agua del canal sostiene los campos y el prestigio ' +
       'del valle. No hay una batalla única documentada: defiende el valle sin inventar un rey ni una guerra. ' +
       'Cada bando alista su unidad única: el Guerrero Moche y el Guerrero Recuay.',
     context:
-      'Moche dominó los valles de la costa norte (Chicama, Moche, Virú) mientras Recuay señoreaba el Callejón ' +
-      'de Huaylas. Fueron coetáneos y mantuvieron interacciones de largo alcance con un componente bélico ' +
-      'atestiguado: fortificaciones, intercambio de élite y piezas de filiación moche halladas en la sierra.',
+      'Los moche del sur dominaron los valles de Chicama, Moche y Virú, y se extendieron hasta Santa y Nepeña, ' +
+      'mientras Recuay (c. 1–700 d.C.) señoreaba el Callejón de Huaylas. Fueron coetáneos y mantuvieron ' +
+      'interacciones con un componente bélico atestiguado en la frontera sur: sitios defensivos en los valles ' +
+      'medios de Santa y Nepeña, cerámica recuay en el bajo Santa y escenas moche de combate contra guerreros ' +
+      'recuay. La misión condensa ese frente lejano en el valle de las huacas, a unos 250 km del Callejón.',
     didYouKnow:
       'No hay una batalla única documentada Moche–Recuay, pero sí evidencia arqueológica de conflicto y contactos de largo alcance.',
     epilogue:
-      'Moche dominó la costa norte durante el Intermedio Temprano y se fragmentó hacia el 800 d.C. La ' +
+      'Los moche del sur, desde el valle de Moche, y los del norte, en Lambayeque y Jequetepeque, fueron ' +
+      'probablemente entidades políticas distintas; el poder del sur se fragmentó hacia 800–850 d.C. La ' +
       'interacción con Recuay combinó conflicto, intercambio de élite y circulación de objetos entre costa y sierra.',
     sources: [
-      { text: 'PUCP: interacciones Moche–Recuay (revistas de arqueología).' },
+      {
+        text: 'Lau, G. F. (2004). Object of Contention: An Examination of Recuay–Moche Combat Imagery. Cambridge Archaeological Journal 14(2).',
+        url: 'https://ueaeprints.uea.ac.uk/id/eprint/9319/',
+      },
+      {
+        text: 'Lau, G. F. (2004). The Recuay Culture of Peru’s North-Central Highlands: A Reappraisal of Chronology. Journal of Field Archaeology 29.',
+      },
+      {
+        text: 'Proulx, D. A. (1982). Territoriality in the Early Intermediate Period: The Case of Moche and Recuay. Ñawpa Pacha 20.',
+      },
+      {
+        text: 'Chapdelaine, C. (2011). Recent Advances in Moche Archaeology. Journal of Archaeological Research 19(2).',
+      },
       { text: 'Wikipedia: Cultura moche', url: 'https://es.wikipedia.org/wiki/Cultura_moche' },
     ],
   },
@@ -102,9 +126,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Tiahuanaco compite por la misma esfera de influencia sin una guerra única documentada. Conecta dos ' +
       'centros provinciales y sostén la esfera wari. Wari alista al Guardián Wari como unidad única.',
     context:
-      'Wari (núcleo en Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
-      'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari extendió ciudades ' +
-      'planificadas y caminos, y aseguró los andenes agrícolas. Ambos colapsan hacia 1000–1100 d.C.',
+      'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
+      'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +
+      'provinciales planificados unidos por caminos —muchos reutilizados después por los incas— y aseguró los ' +
+      'andenes agrícolas; el grado de control territorial sigue en debate. Su único contacto directo bien ' +
+      'documentado fue en Moquegua, donde el enclave wari de Cerro Baúl convivió con colonias tiwanaku; el ' +
+      'mapa acerca esa frontera para jugarla. Ambos colapsan hacia 1000–1100 d.C.',
     didYouKnow:
       'No existe una guerra única documentada Wari–Tiahuanaco: su rivalidad fue de coetaneidad y competencia de influencia.',
     epilogue:
@@ -113,6 +140,13 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     sources: [
       { text: 'Wikipedia: Horizonte Medio', url: 'https://es.wikipedia.org/wiki/Horizonte_Medio' },
       { text: 'Wikipedia: Cultura wari', url: 'https://es.wikipedia.org/wiki/Cultura_wari' },
+      {
+        text: 'Williams, P. R. (2001). Cerro Baúl: A Wari Center on the Tiwanaku Frontier. Latin American Antiquity 12(1).',
+      },
+      { text: 'Schreiber, K. J. (1992). Wari Imperialism in Middle Horizon Peru. Universidad de Michigan.' },
+      {
+        text: 'Jennings, J. (2006). Understanding Middle Horizon Peru: Wari Administrative Centers. Latin American Antiquity 17(3).',
+      },
     ],
   },
   m_tambotoco: {

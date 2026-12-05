@@ -61,12 +61,18 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
   },
   m3_moche_recuay: {
     site: { label: 'Huacas de Moche', lat: -8.13, lon: -78.99, side: 'player' },
-    places: [{ label: 'Recuay', lat: -9.72, lon: -77.45, side: 'enemy' }],
+    places: [
+      // The attested contact zone is the southern Moche frontier (Santa, Nepeña), not the huacas.
+      { label: 'Pañamarca (Nepeña)', lat: -9.21, lon: -78.37, side: 'player' },
+      { label: 'Recuay', lat: -9.72, lon: -77.45, side: 'enemy' },
+    ],
   },
   m4_wari: {
     site: { label: 'Wari', lat: -13.06, lon: -74.2, side: 'player' },
     places: [
       { label: 'Pikillacta', lat: -13.61, lon: -71.72, side: 'player' },
+      // Cerro Baúl (Moquegua): the one well-documented Wari–Tiwanaku frontier (Williams 2001).
+      { label: 'Cerro Baúl', lat: -17.11, lon: -70.85, side: 'player' },
       { label: 'Tiahuanaco', lat: -16.55, lon: -68.67, side: 'enemy' },
     ],
   },

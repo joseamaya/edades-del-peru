@@ -1688,7 +1688,11 @@ export class HUD {
           civ: player.civ,
           colorHex: player.colorHex,
         })),
-        { playerId: 0, combat: !peaceful && !documentedEnding },
+        {
+          playerId: 0,
+          combat: !peaceful && !documentedEnding,
+          eraLabel: mis?.statsPeriod ? getPeriod(mis.period)?.name : undefined,
+        },
       );
     }
     const row = this.el('div', 'row', panel);

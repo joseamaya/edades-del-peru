@@ -15,7 +15,7 @@ inventado.
 | Paracas | — (hueco documentado) | — | Textiles de Paracas / Fardos Funerarios | [`civilizaciones/paracas.md`](./civilizaciones/paracas.md) |
 | Cultura Moche | Guerrero Moche | Guerrero (`soldier`) | Metalurgia Moche | [`civilizaciones/moche.md`](./civilizaciones/moche.md), [`atuendos.md`](./atuendos.md) §2 |
 | Cultura Recuay | Guerrero Recuay | Guerrero (`soldier`) | Orejeras de Pashash | [`civilizaciones/recuay.md`](./civilizaciones/recuay.md), [`atuendos.md`](./atuendos.md) §2 |
-| Imperio Wari | Guardián Wari | Guerrero (`soldier`) | Mitimaes | [`civilizaciones/wari.md`](./civilizaciones/wari.md), [`atuendos.md`](./atuendos.md) §2 |
+| Imperio Wari | Guardián Wari | Guerrero (`soldier`) | Colonos wari | [`civilizaciones/wari.md`](./civilizaciones/wari.md), [`atuendos.md`](./atuendos.md) §2 |
 | Tiahuanaco | — (hueco documentado) | — | Monolitos de Tiahuanaco / Puerta del Sol | [`civilizaciones/tiahuanaco.md`](./civilizaciones/tiahuanaco.md) |
 
 ### Cultura Moche
@@ -35,8 +35,9 @@ refuerza la armadura. — [`civilizaciones/recuay.md`](./civilizaciones/recuay.m
 
 ### Imperio Wari
 
-El primer imperio andino documentó mitimaes (reasentamientos), red vial y el disco pectoral del guerrero.
-El «Guardián Wari» es una infantería resistente; «Mitimaes» mejora la velocidad de las unidades. —
+Para muchos arqueólogos el primer estado expansivo andino; se le atribuyen colonos en centros provinciales
+(hipótesis), caminos y el disco pectoral del guerrero.
+El «Guardián Wari» es una infantería resistente; «Colonos wari» mejora la velocidad de las unidades. —
 [`civilizaciones/wari.md`](./civilizaciones/wari.md), [`atuendos.md`](./atuendos.md) §2.
 
 ### Caral-Supe, Chavín, Paracas y Tiahuanaco

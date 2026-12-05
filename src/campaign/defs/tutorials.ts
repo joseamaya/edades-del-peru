@@ -82,7 +82,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'site',
-        text: 'Chavín se levanta con ofrendas, no con tropas: tus obreros cargan la plata y la piedra del templo. Lleva uno al centro ceremonial; el círculo dorado marca el sitio.',
+        text: 'Chavín se levanta con ofrendas, no con tropas: tus obreros cargan las ofrendas (la plata del juego) y la piedra del templo. Lleva uno al centro ceremonial; el círculo dorado marca el sitio.',
         check: { type: 'approachSite', radius: 14, unitKind: UnitKind.WORKER },
       },
       {
@@ -118,18 +118,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'canal',
-        text: 'En la costa el agua manda: haz clic en la compuerta del canal y ábrela desde su ficha. Sin agua, los andenes y las huacas no producen.',
+        text: 'En la costa el agua manda: haz clic en la compuerta del canal y ábrela desde su ficha. Sin agua, las chacras del valle no producen.',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
       {
         id: 'plaza',
-        text: 'Las incursiones recuay bajan por los cerros. Pulsa {key:selectArmy} para seleccionar a todo tu ejército y haz clic derecho dentro del círculo de la plaza: quien está dentro cuenta para sostenerla.',
+        text: 'Las incursiones recuay llegan por la quebrada del sureste. Pulsa {key:selectArmy} para seleccionar a todo tu ejército y haz clic derecho dentro del círculo de la plaza: quien está dentro cuenta para sostenerla.',
         gateObjective: 'obj_huacas',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_huacas' },
       },
       {
         id: 'trade',
-        text: 'El intercambio es una entrega: con un obrero junto a la Huaca de la Luna, abre su ficha y pulsa «Entregar materiales» para cambiar plata con la sierra. El intercambio de élite es un objetivo secundario.',
+        text: 'El intercambio es una entrega: con un obrero junto a la Huaca de la Luna, abre su ficha y pulsa «Entregar materiales» para ofrendar plata y sellar la alianza con la sierra. La ofrenda mayor es un objetivo secundario.',
         gateObjective: 'obj_intercambio',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
       },
@@ -153,7 +153,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'frontier',
-        text: 'Un centro se sostiene con presencia: deja una unidad en el círculo del centro fronterizo. Usa {key:centerBase} para volver a tu ciudad y la barra espaciadora para saltar a la última batalla.',
+        text: 'Un centro se sostiene con presencia: deja una unidad en el círculo del enclave del sur. Usa {key:centerBase} para volver a tu ciudad y la barra espaciadora para saltar a la última batalla.',
         gateObjective: 'obj_frontera',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_frontera' },
       },
