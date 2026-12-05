@@ -28,10 +28,10 @@ export const mVilcabamba: MissionDef = {
   title: 'El último Inca',
   subtitle: 'Vilcabamba · 1572',
   history:
-    'En abril de 1572 el virrey Francisco de Toledo declara la guerra a Vilcabamba. La expedición de Martín Hurtado de Arbieto entra en la selva y combate en Huayna Pucará.\n' +
-    'Vilcabamba es ocupada e incendiada por la expedición el 24 de junio. Túpac Amaru I huye hacia el bajo Urubamba y es capturado; el epílogo cuenta su ejecución en el Cusco el 24 de septiembre. La misión no cambia el desenlace: se juega la resistencia, la evacuación y la huida de la corte.',
+    'En abril de 1572 el virrey Francisco de Toledo declara la guerra a Vilcabamba. La expedición de Martín Hurtado de Arbieto, con aliados cañaris y nobles del Cusco, entra en la selva y combate en Huayna Pucará.\n' +
+    'El 24 de junio la expedición entra en Vilcabamba y la encuentra desierta y humeante: la corte y sus habitantes la han incendiado antes de huir. Túpac Amaru I huye hacia el bajo Urubamba y es capturado; el epílogo cuenta su ejecución en el Cusco el 24 de septiembre. La misión no cambia el desenlace: se juega la resistencia, la evacuación y la huida de la corte.',
   victory:
-    'La corte y parte de los nobles escapan hacia el bajo Urubamba. Vilcabamba queda en ruinas y Túpac Amaru I es capturado; el epílogo cuenta su ejecución y el fin del Estado neoinca.',
+    'La corte sale de Vilcabamba antes de que llegue la expedición. Durante semanas evita a los españoles en la selva, pero sus miembros son capturados uno a uno; Martín García Óñez de Loyola alcanza a Túpac Amaru I más allá de Momorí. El epílogo cuenta su ejecución y el fin del Estado neoinca.',
   defeat:
     'La defensa de Huayna Pucará se quiebra y la corte no logra salir. La expedición de Toledo ocupa Vilcabamba y captura a Túpac Amaru I.',
   outcome: 'retirada',
@@ -39,7 +39,9 @@ export const mVilcabamba: MissionDef = {
   periodNote: 'Campaña de Vilcabamba · 1572',
   narrator: 'Vilcabamba',
   playerCiv: CivId.INCA,
-  enemyCiv: CivId.REALISTAS,
+  // The 1572 hueste: no regimental uniform and no «realistas» (an 1810–1824 term); Arbieto's column marched
+  // with Cañari allies and Cusco nobles, fielded as Andean units in its waves.
+  enemyCiv: CivId.HUESTE_INDIANA,
   playerName: 'Corte de Vilcabamba',
   enemyName: 'Expedición de Toledo',
   region: 'amazon',
@@ -48,7 +50,8 @@ export const mVilcabamba: MissionDef = {
     labels: [
       { text: 'Vilcabamba', x: VILCABAMBA_TOWN_LABEL.x / 256, z: VILCABAMBA_TOWN_LABEL.z / 256, kind: 'settlement' },
       { text: 'Huayna Pucará', x: VILCABAMBA_FORT.x / 256, z: VILCABAMBA_FORT.z / 256, kind: 'region' },
-      { text: 'Río Urubamba', x: VILCABAMBA_RIVER[0] / 256, z: VILCABAMBA_RIVER[1] / 256, kind: 'water' },
+      // Espíritu Pampa lies on the Chontabamba, a tributary; the Urubamba is the escape route downstream.
+      { text: 'Río Chontabamba', x: VILCABAMBA_RIVER[0] / 256, z: VILCABAMBA_RIVER[1] / 256, kind: 'water' },
       { text: 'Bajo Urubamba', x: VILCABAMBA_ESCAPE.x / 256, z: VILCABAMBA_ESCAPE.z / 256, kind: 'region' },
       { text: 'Camino a Cusco', x: VILCABAMBA_CUSCO_ROAD.x / 256, z: VILCABAMBA_CUSCO_ROAD.z / 256, kind: 'region' },
     ],
@@ -146,8 +149,8 @@ export const mVilcabamba: MissionDef = {
     {
       kicker: 'Huayna Pucará · 1572',
       title: 'La defensa',
-      text: 'La expedición baja por el camino del Cusco. La resistencia se apoya en Huayna Pucará y en los senderos de la selva: la defensa debe ganar tiempo para la corte.',
-      seconds: 10,
+      text: 'La expedición, con sus aliados cañaris, baja por el camino del Cusco. La resistencia se apoya en Huayna Pucará y en los senderos de la selva: la defensa debe ganar tiempo para la corte.',
+      seconds: 12,
       source: 'docs/historia/campanas/vilcabamba.md',
       map: {
         // From the court's camp to the Cusco road beyond Arbieto's camp (z 56).
@@ -155,7 +158,7 @@ export const mVilcabamba: MissionDef = {
         marks: [
           { x: VILCABAMBA_FORT.x - 4, z: VILCABAMBA_FORT.z + 10, label: 'Huayna Pucará', side: 'place' },
           { x: VILCABAMBA_TOWN_LABEL.x - 6, z: VILCABAMBA_TOWN_LABEL.z + 8, label: 'Vilcabamba', side: 'place' },
-          { x: VILCABAMBA_RIVER[0], z: VILCABAMBA_RIVER[1], label: 'Río Urubamba', side: 'place' },
+          { x: VILCABAMBA_RIVER[0], z: VILCABAMBA_RIVER[1], label: 'Río Chontabamba', side: 'place' },
           { x: VILCABAMBA_CUSCO_ROAD.x - 4, z: VILCABAMBA_CUSCO_ROAD.z - 8, label: 'Camino a Cusco', side: 'place' },
           { x: VILCABAMBA_CAMP.x, z: VILCABAMBA_CAMP.z + 9, label: 'Corte', side: 'player', delay: 0.6 },
           { x: VILCABAMBA_ENEMY.x + 6, z: VILCABAMBA_ENEMY.z + 6, label: 'Arbieto', side: 'enemy', delay: 1 },
@@ -217,7 +220,8 @@ export const mVilcabamba: MissionDef = {
     [BuildingKind.ARSENAL]: 'Casa de armas',
   },
   unitNames: { [UnitKind.SOLDIER]: 'Milicia inca' },
-  // The refuge burns while the court evacuates: the fire follows `a2_evacua`, not a clock.
+  // The court and its people fire the refuge as they leave it (the expedition found it smoking on 24 June):
+  // the fire follows `a2_evacua`, not a clock.
   fires: [
     // The refuge's longhouses, read from the kit layout: the fire burns houses, not the open valley floor.
     ...VILCABAMBA_REFUGE_FIRES.map((fire) => ({ objectiveId: 'a2_evacua', ...fire })),
@@ -268,7 +272,7 @@ export const mVilcabamba: MissionDef = {
       minUnits: 5,
       hidden: true,
       requires: 'a2_evacua',
-      title: 'Salva a la corte en el bajo Urubamba',
+      title: 'Cubre la huida de la corte hacia el bajo Urubamba',
     },
   ],
   triggers: [
@@ -310,7 +314,7 @@ export const mVilcabamba: MissionDef = {
           kicker: 'Acto II · Vilcabamba',
           title: 'La ciudad en llamas',
           image: 'media/vilcabamba/cine-llamas.webp',
-          text: 'Huayna Pucará resiste el tiempo suficiente. La corte abandona Vilcabamba antes de que la expedición la ocupe; el camino al bajo Urubamba queda abierto.',
+          text: 'Huayna Pucará resiste el tiempo suficiente. La corte y sus habitantes abandonan Vilcabamba y le prenden fuego antes de que llegue la expedición; el camino al bajo Urubamba queda abierto.',
         },
         { type: 'objective', objectiveId: 'a2_evacua', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_senderos', state: 'activate' },
@@ -318,7 +322,8 @@ export const mVilcabamba: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 5 },
+            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.INCA_WARRIOR, count: 2 },
             { kind: UnitKind.CAVALRY, count: 2 },
             { kind: UnitKind.MUSKETEER, count: 1 },
           ],
@@ -348,14 +353,15 @@ export const mVilcabamba: MissionDef = {
           kicker: 'Acto III · La huida',
           title: 'El bajo Urubamba',
           image: 'media/vilcabamba/intro-captura.webp',
-          text: 'Vilcabamba queda atrás. La corte corre hacia el bajo Urubamba; la resistencia debe sostener la huida el tiempo suficiente para salvar a los suyos.',
+          text: 'Vilcabamba arde a sus espaldas. La corte corre hacia el bajo Urubamba; la resistencia debe cubrir la huida el tiempo suficiente para que los suyos se adentren en la selva.',
         },
         { type: 'objective', objectiveId: 'a3_huida', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.SOLDIER, count: 3 },
+            { kind: UnitKind.INCA_WARRIOR, count: 1 },
             { kind: UnitKind.CAVALRY, count: 1 },
           ],
           // On the escape road, not back at the Spanish camp: a 200 m march never reached the hold.
@@ -374,7 +380,7 @@ export const mVilcabamba: MissionDef = {
           type: 'dialogue',
           speaker: 'Túpac Amaru I',
           duration: 9,
-          text: '—Parte de la corte ha escapado. Lo que venga después, la memoria de Vilcabamba no se apaga.',
+          text: '—La corte ha salido de Vilcabamba. Nos buscarán en la selva; lo que venga después, la memoria de Vilcabamba no se apaga.',
         },
       ],
     },

@@ -109,9 +109,9 @@ export const VIRREINATO_SHOTS = [
       {
         id: 'cine-valle',
         // The Vilcanota valley from Tinta, the Sangarará road leading toward Cusco.
-        center: [92, 159],
-        eye: [-40, 36, 44],
-        look: [34, 0, -20],
+        center: [164, 159],
+        eye: [40, 36, 44],
+        look: [-34, 0, -20],
         fov: 48,
         time: 0.32,
         stage: [],
@@ -119,15 +119,15 @@ export const VIRREINATO_SHOTS = [
       {
         id: 'cine-rebelion',
         // The rebel army mustered at the Tinta camp, ready to march.
-        center: [100, 154],
-        eye: [-30, 17, 22],
-        look: [12, 0, -10],
+        center: [156, 154],
+        eye: [30, 17, 22],
+        look: [-12, 0, -10],
         fov: 42,
         time: 0.4,
         stage: [
-          { kind: 'soldier', owner: 0, from: [100, 146], to: [112, 158], count: 10, rows: 2, face: [140, 107] },
-          { kind: 'rifleman', owner: 0, from: [96, 152], to: [104, 160], count: 4, rows: 1, face: [140, 107] },
-          { kind: 'cavalry', owner: 0, from: [110, 162], to: [114, 166], count: 2, rows: 1, face: [140, 107] },
+          { kind: 'soldier', owner: 0, from: [156, 146], to: [144, 158], count: 10, rows: 2, face: [116, 107] },
+          { kind: 'rifleman', owner: 0, from: [160, 152], to: [152, 160], count: 4, rows: 1, face: [116, 107] },
+          { kind: 'cavalry', owner: 0, from: [146, 162], to: [142, 166], count: 2, rows: 1, face: [116, 107] },
         ],
       },
     ],

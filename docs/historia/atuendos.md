@@ -127,7 +127,7 @@ era). Donde un dato no está atestiguado se indica **«no documentado»**; no se
   sin maskapaycha ni metal imperial. Los honderos y porras son la abstracción de juego del señorío
   (`docs/design/tambotoco-model-mission.md`); no hay una prenda Killke documentada pieza por pieza.
 
-| Virreinato (Realistas) | s. XVI: jubón/calzas/botas (reconstrucción plausible); s. XVIII: casaca/chupa azul, divisa roja | morrión (1535–1572) / bicornio (1780–1826) | fusil/arcabuz + sable/lanza | cuera (frontera) | — |
+| Virreinato (Realistas) | s. XVI: jubón/calzas/botas (reconstrucción plausible); s. XVIII: casaca/chupa azul, divisa roja | morrión (1535–1572) / tricornio (1780; el bicornio lo sustituye a finales de los años 1790) / bicornio (1810–1826) | fusil/arcabuz + sable/lanza | cuera (frontera) | — |
 | República (Patriotas/Guerra del Pacífico) | guerrera/dormán azul, pantalón | kepí (chacó en gala) | Perú: Comblain II, Castañón (Chassepot modificado), Peabody(-Martini), Remington; Chile: Comblain II, Gras | — | — |
 | Contemporáneo (Perú) | uniforme de campaña | casco | fusil de asalto | chaleco | — |
 

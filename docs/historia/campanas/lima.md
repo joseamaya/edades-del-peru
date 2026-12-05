@@ -6,19 +6,25 @@
 - **Lugar**: valle del Rímac, costa central del Perú.
 - **Bandos**: **Hueste indiana** de Pizarro y sus aliados andinos vs el **ejército de Manco Inca** al mando
   de **Quizu (Quizo) Yupanqui**.
-- **Personajes**: **Francisco Pizarro**; **Quizu Yupanqui**; curacas y señores de la costa y la sierra
-  central que apoyaron a Pizarro (huancas entre ellos).
+- **Personajes**: **Francisco Pizarro**; **Quizu Yupanqui**; **Contarhuacho**, curaca de Huaylas y madre de
+  Quispe Sisa (Inés Huaylas), que avisó a Pizarro y le envió una fuerza de socorro (unos mil hombres según
+  una probanza de 1562, 4.000 según otras fuentes); curacas y señores de la costa y la sierra central que
+  apoyaron a Pizarro (huancas entre ellos).
 - **Contexto**: tras Cajamarca, Pizarro funda Lima junto al Rímac, en tierras del curacazgo de Lima. La
   ciudad se levanta con trabajo y alianzas andinas, no sobre un valle vacío.
 - **Hitos**: fundación (18 ene 1535); destrucción de las columnas de socorro al Cusco; cerco de Lima
-  (10–26 ago 1536); muerte de Quizu; fin del cerco. El Cusco sigue cercado.
+  (10–26 ago 1536); llegada del socorro de Huaylas enviado por Contarhuacho; muerte de Quizu; fin del cerco.
+  El Cusco sigue cercado.
 - **Desenlace documentado**: el asalto fracasa en el llano, terreno favorable a la caballería; Quizu muere y
   el cerco se levanta. Las cifras del ejército inca son discutidas.
-- **Mapa**: `coast`, con el mar al oeste, el Rímac, el llano de Lima y los cerros de Quizu.
+- **Mapa**: `coast`, con el mar al oeste, el Rímac, el llano de Lima y los cerros de Quizu. El socorro de
+  Huaylas llega por el norte del valle («Camino de Huaylas», en la orilla norte) y cruza el puente.
 - **En el juego**: fundar la traza, sostener el cerco y romperlo tomando el campamento de Quizu. La victoria
   no cambia el resto de la guerra: el Cusco sigue cercado. La artillería ligera (falconete) llega con el
   cerco de 1536, no con la fundación de 1535. La hueste no investiga asedio ni talleres de artillería:
-  el falconete es un refuerzo scriptado.
+  el falconete es un refuerzo scriptado. El objetivo opcional es recibir el socorro de Contarhuacho. No se
+  construyen murallas, puertas ni fortaleza: la defensa de 1536 se libró en el llano y en las calles, y la
+  muralla de Lima es de 1684–1687.
 
 ## Tabla de certeza
 
@@ -34,6 +40,8 @@
 | Muerte de Quizu | Documentado | El lugar exacto y el momento se debaten. |
 | Cifras del ejército inca | Aproximado | Las fuentes varían; no se muestran como dato duro. |
 | Aliados andinos en la fundación y la defensa | Documentado en lo general | La ciudad se levanta con aliados andinos; Hemming y la historiografía reciente los subrayan. |
+| Socorro de Contarhuacho (Huaylas) | Documentado | Cifras discutidas (1.000–4.000); varios historiadores lo consideran un factor determinante. Cerco de Lima (Wikipedia). |
+| Murallas | No consta en 1536 | La muralla de Lima es de 1684–1687; la misión no permite murallas ni puertas. |
 | Caballería decisiva en el llano | Documentado / interpretación | El terreno favoreció a los jinetes; el peso relativo se debate. |
 | Periodo del modelo | Aproximación | El motor no tiene un periodo de conquista; la misión usa P6 (1542–1821) con la nota 1535–1536. |
 
@@ -44,6 +52,8 @@
 - Cartas de Pizarro y documentos de la fundación de Lima.
 - Hemming, J. *The Conquest of the Incas* (1970), cap. «The Great Rebellion».
 - Wikipedia: [Sitio de Lima](https://es.wikipedia.org/wiki/Sitio_de_Lima) ·
+  [Cerco de Lima](https://es.wikipedia.org/wiki/Cerco_de_Lima) ·
+  [Murallas de Lima](https://es.wikipedia.org/wiki/Murallas_de_Lima) ·
   [Fundación de Lima](https://es.wikipedia.org/wiki/Fundaci%C3%B3n_de_Lima) ·
   [Conquista del Perú](https://es.wikipedia.org/wiki/Conquista_del_Per%C3%BA).
 - Investigación previa: [`docs/historia/propuestas/virreinato.md`](../propuestas/virreinato.md), hito 1.

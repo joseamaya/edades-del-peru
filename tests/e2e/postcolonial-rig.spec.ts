@@ -62,7 +62,7 @@ test('a Viceroyalty skirmish keeps the morion', async ({ page }) => {
   expect(result.hatType).toBe('morion');
 });
 
-test('m7 Túpac Amaru gives the realista enemy the bicorn', async ({ page }) => {
+test('m7 Túpac Amaru gives the 1780 realista enemy the tricorn', async ({ page }) => {
   await page.goto('/?mission=m7_tupac_amaru&intro=0&seed=777&fog=0&low=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
     timeout: 30_000,
@@ -73,9 +73,9 @@ test('m7 Túpac Amaru gives the realista enemy the bicorn', async ({ page }) => 
     const soldier = g.spawnScriptedUnit('soldier', 1, c.x + 6, c.z + 4);
     return {
       variant: soldier.rig?.variantId ?? null,
-      hatType: soldier.rig?.root.getObjectByName('attire_post_bicorn') ? 'bicorn' : null,
+      hatType: soldier.rig?.root.getObjectByName('attire_post_tricorn') ? 'tricorn' : null,
     };
   });
-  expect(result.variant).toMatch(/^realistas_bicorn_soldier_[fm]$/);
-  expect(result.hatType).toBe('bicorn');
+  expect(result.variant).toMatch(/^realistas_tricorn_soldier_[fm]$/);
+  expect(result.hatType).toBe('tricorn');
 });

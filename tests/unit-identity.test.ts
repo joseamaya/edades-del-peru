@@ -33,6 +33,8 @@ describe('ranged unit identity', () => {
     expect(getUnitModel(UnitKind.MUSKETEER, Era.VICEROYALTY).type).toBe('arquebusier');
 
     expect(unitDisplayName(UnitKind.RIFLEMAN, undefined, Era.VICEROYALTY)).toBe('Mosquetero');
+    // The realistas are the 1780 army: the flintlock line is «Fusilero» (m7).
+    expect(unitDisplayName(UnitKind.RIFLEMAN, CivId.REALISTAS, Era.VICEROYALTY)).toBe('Fusilero');
     expect(unitRangedWeapon(UnitKind.RIFLEMAN, Era.VICEROYALTY)).toBe('musket');
     expect(getUnitModel(UnitKind.RIFLEMAN, Era.VICEROYALTY).type).toBe('musketeer_line');
 

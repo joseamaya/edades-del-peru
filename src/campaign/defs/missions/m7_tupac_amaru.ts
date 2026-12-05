@@ -4,11 +4,14 @@ import type { MissionDef } from '../../types';
 import { COLONIAL_MAP_SIZE, colonialLength } from '../../../model/defs/colonialSite';
 
 // The 256 m Andean transect compresses Tinta/Tungasuca, the Sangarará road and Cusco. The composition
-// was authored for 192 m and is sampled 4/3 larger. The retreat leaves the valley to Langui.
+// was authored for 192 m and is sampled 4/3 larger. Cusco (-13.52, -71.97) and Sangarará (-13.95, -71.61)
+// lie north-west of Tinta (-14.14, -71.41), so the camp is east and the city west (north is -z); the
+// heightfield is sampled mirrored east-west to match (scripts/build_colonial_heightmap.py). Tungasuca, a few
+// kilometres from Tinta, is compressed beside the camp. The January 1781 retreat goes back to Tungasuca.
 const TUPAC_MAP_SIZE = COLONIAL_MAP_SIZE;
-const TUPAC_TUNGASUCA = { dx: colonialLength(50), dz: colonialLength(138) } as const;
-const TUPAC_SANGARARA = { dx: colonialLength(105), dz: colonialLength(80) } as const;
-const TUPAC_SIEGE = { dx: colonialLength(120), dz: colonialLength(88) } as const;
+const TUPAC_TUNGASUCA = { dx: colonialLength(142), dz: colonialLength(138) } as const;
+const TUPAC_SANGARARA = { dx: colonialLength(87), dz: colonialLength(80) } as const;
+const TUPAC_SIEGE = { dx: colonialLength(72), dz: colonialLength(88) } as const;
 const TUPAC_TUNGASUCA_ANCHOR = {
   x: TUPAC_TUNGASUCA.dx / TUPAC_MAP_SIZE,
   z: TUPAC_TUNGASUCA.dz / TUPAC_MAP_SIZE,
@@ -22,13 +25,15 @@ const TUPAC_SIEGE_ANCHOR = {
   z: TUPAC_SIEGE.dz / TUPAC_MAP_SIZE,
 } as const;
 // The rebel camp at Tinta and the Cusco site (map fractions, as the layout takes them).
-const TUPAC_CAMP_ANCHOR = { x: 0.36, z: 0.62 } as const;
-const TUPAC_CUSCO_ANCHOR = { x: 0.702, z: 0.38 } as const;
+const TUPAC_CAMP_ANCHOR = { x: 0.64, z: 0.62 } as const;
+const TUPAC_CUSCO_ANCHOR = { x: 0.298, z: 0.38 } as const;
+// The road back to Tungasuca, past the camp: where the January retreat ends.
+const TUPAC_DEPARTURE = { x: 0.8, z: 0.78 } as const;
 // The Sangarará garrison enters from the far side of the town, so it does not materialise on top of the
 // column that has just marched there.
 const TUPAC_SANGARARA_GARRISON = { dx: TUPAC_SANGARARA.dx, dz: TUPAC_SANGARARA.dz - colonialLength(32) } as const;
-// The Cusco sortie musters east of the city before marching on the siege line.
-const TUPAC_CUSCO_SORTIE = { dx: colonialLength(160), dz: colonialLength(80) } as const;
+// The Cusco sortie musters west of the city, on the far side from the siege line, before marching on it.
+const TUPAC_CUSCO_SORTIE = { dx: colonialLength(32), dz: colonialLength(80) } as const;
 const ROYALIST_COLUMN = [
   { kind: UnitKind.SOLDIER, count: 3 },
   { kind: UnitKind.RIFLEMAN, count: 1 },
@@ -44,7 +49,7 @@ export const m7TupacAmaru: MissionDef = {
     'José Gabriel Condorcanqui, Túpac Amaru II, se alza contra los abusos del Virreinato: la mita, el reparto y los obrajes. Micaela Bastidas organiza el avituallamiento y la red de apoyo.\n' +
     'Sostén la rebelión, vence en Sangarará y retira el ejército cuando el cerco del Cusco fracase. La historia termina con la captura y la ejecución; el epílogo la cuenta.',
   victory:
-    'La rebelión se retira del Cusco: el cerco no toma la ciudad, pero la causa sobrevive. La historia documentada sigue su curso: Túpac Amaru II y Micaela Bastidas serán capturados y ejecutados en 1781.',
+    'La rebelión se retira del Cusco y vuelve a Tungasuca: el cerco no toma la ciudad, pero la causa sobrevive. La historia documentada sigue su curso: en febrero llega de Lima el ejército de José del Valle con el visitador Areche, y Túpac Amaru II y Micaela Bastidas serán capturados y ejecutados en 1781.',
   defeat:
     'La rebelión se deshace antes de retirarse. El Virreinato alcanza a sus líderes y la Gran Rebelión se ahoga en sangre.',
   outcome: 'retirada',
@@ -63,24 +68,24 @@ export const m7TupacAmaru: MissionDef = {
       { text: 'Tungasuca', x: TUPAC_TUNGASUCA_ANCHOR.x, z: TUPAC_TUNGASUCA_ANCHOR.z, kind: 'settlement' },
       { text: 'Sangarará', x: TUPAC_SANGARARA_ANCHOR.x, z: TUPAC_SANGARARA_ANCHOR.z, kind: 'region' },
       { text: 'Cusco', x: TUPAC_CUSCO_ANCHOR.x, z: TUPAC_CUSCO_ANCHOR.z, kind: 'settlement' },
-      { text: 'Camino a Langui', x: 0.2, z: 0.78, kind: 'region' },
+      { text: 'Camino a Tungasuca', x: TUPAC_DEPARTURE.x, z: TUPAC_DEPARTURE.z, kind: 'region' },
     ],
     base: { x: TUPAC_CAMP_ANCHOR.x, z: TUPAC_CAMP_ANCHOR.z },
-    departure: { x: 0.2, z: 0.78 },
-    enemyBase: { x: 0.8, z: 0.38 },
+    departure: { x: TUPAC_DEPARTURE.x, z: TUPAC_DEPARTURE.z },
+    enemyBase: { x: 0.2, z: 0.38 },
     discoveries: [{ heritageId: 'colonial_church', initial: true }],
     // Sangarará's church is a typological landmark: the mission's authored site is the Cusco church.
     decor: {
       model: 'colonial_church',
       at: 'player',
-      dx: colonialLength(36),
+      dx: -colonialLength(36),
       dz: -colonialLength(39),
-      yaw: 0.4,
+      yaw: -0.4,
       scale: 0.45,
     },
     terrain: {
       flats: [
-        { name: 'Tinta–Tungasuca', x: 0.36, z: 0.62, rx: 0.15, rz: 0.12 },
+        { name: 'Tinta–Tungasuca', x: TUPAC_CAMP_ANCHOR.x, z: TUPAC_CAMP_ANCHOR.z, rx: 0.15, rz: 0.12 },
         { name: 'Ruta de Sangarará', x: TUPAC_SANGARARA_ANCHOR.x, z: TUPAC_SANGARARA_ANCHOR.z, rx: 0.1, rz: 0.09 },
         {
           name: 'Laderas del Cusco',
@@ -94,9 +99,9 @@ export const m7TupacAmaru: MissionDef = {
     site: {
       id: 'colonial_site',
       y: 5,
-      focus: { x: 0.702, z: 0.38 },
-      keepout: [{ x: 0.702, z: 0.38, rx: 0.1, rz: 0.11 }],
-      buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.065, rz: 0.065 }],
+      focus: { x: TUPAC_CUSCO_ANCHOR.x, z: TUPAC_CUSCO_ANCHOR.z },
+      keepout: [{ x: TUPAC_CUSCO_ANCHOR.x, z: TUPAC_CUSCO_ANCHOR.z, rx: 0.1, rz: 0.11 }],
+      buildKeepout: [{ x: TUPAC_CUSCO_ANCHOR.x, z: TUPAC_CUSCO_ANCHOR.z, rx: 0.065, rz: 0.065 }],
     },
   },
   mapOverrides: {
@@ -118,19 +123,20 @@ export const m7TupacAmaru: MissionDef = {
       { kind: UnitKind.CAVALRY, dx: colonialLength(12), dz: -colonialLength(4), count: 2 },
     ],
   },
-  // The royalist pressure is scripted (Sangarará, the Cusco sortie and the relief); the city does not
-  // run an economy of its own. The rebels had no artillery train and no professional fortifications.
+  // The royalist pressure is scripted (Sangarará, the Cusco sorties and the pursuit); the city does not
+  // run an economy of its own. The rebels had a few light pieces, cast or captured, but no professional
+  // artillery train and no professional fortifications.
   enemy: { active: false, difficulty: 'normal', aggression: 0 },
   tutorial: true,
   modelMission: true,
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
   // uses the mission's own geometry (the Tinta camp, Tungasuca, Sangarará, the Cusco slopes and the royalist
   // columns' entry points), so what the player sees is the campaign they will march. It does not tell the
-  // outcome: Sangarará, the relief and the retreat open as act cards, the capture in the epilogue.
+  // outcome: Sangarará, the failed siege and the retreat open as act cards, the capture in the epilogue.
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Valle del Cusco · 1780',
+      kicker: 'Tinta · noviembre de 1780',
       title: 'La Gran Rebelión',
       text: 'José Gabriel Condorcanqui, Túpac Amaru II, se alza contra el reparto, la mita y los obrajes. Micaela Bastidas organiza el avituallamiento y la red de comunidades del sur andino.',
       seconds: 10,
@@ -139,23 +145,23 @@ export const m7TupacAmaru: MissionDef = {
       motion: 'push',
     },
     {
-      kicker: 'Noviembre de 1780',
+      kicker: 'Canchis y Canas · 1780',
       title: 'El camino del Cusco',
-      text: 'Desde Tinta, la rebelión reúne a las comunidades en Tungasuca. Una columna realista sale hacia Sangarará; más allá, la capital espera con sus milicias.',
-      seconds: 10,
+      text: 'Desde Tinta, la rebelión reúne a las comunidades en Tungasuca, el cacicazgo de Túpac Amaru. Una expedición de milicias sale del Cusco contra ella y acampa en Sangarará; la capital queda detrás, con su guarnición.',
+      seconds: 12,
       source: 'docs/historia/campanas/tupac_amaru.md',
       map: {
-        // From Tungasuca (z 184) to the sortie's muster east of the city (x 213).
-        view: { x: 44, z: 36, size: 196 },
+        // From the sortie's muster west of the city (x 43) to Tungasuca (z 184), mirrored with the field.
+        view: { x: 16, z: 36, size: 196 },
         marks: [
           { x: TUPAC_TUNGASUCA.dx, z: TUPAC_TUNGASUCA.dz + 9, label: 'Tungasuca', side: 'place' },
           {
-            x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE + 6,
+            x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE - 6,
             z: TUPAC_CAMP_ANCHOR.z * TUPAC_MAP_SIZE - 9,
             label: 'Tinta',
             side: 'place',
           },
-          { x: TUPAC_SANGARARA.dx - 6, z: TUPAC_SANGARARA.dz + 9, label: 'Sangarará', side: 'place' },
+          { x: TUPAC_SANGARARA.dx + 6, z: TUPAC_SANGARARA.dz + 9, label: 'Sangarará', side: 'place' },
           {
             x: TUPAC_CUSCO_ANCHOR.x * TUPAC_MAP_SIZE,
             z: TUPAC_CUSCO_ANCHOR.z * TUPAC_MAP_SIZE - 10,
@@ -163,7 +169,7 @@ export const m7TupacAmaru: MissionDef = {
             side: 'place',
           },
           {
-            x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE - 4,
+            x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE + 4,
             z: TUPAC_CAMP_ANCHOR.z * TUPAC_MAP_SIZE + 8,
             label: 'Rebelión',
             side: 'player',
@@ -175,7 +181,7 @@ export const m7TupacAmaru: MissionDef = {
             side: 'player',
             points: [
               { x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE, z: TUPAC_CAMP_ANCHOR.z * TUPAC_MAP_SIZE },
-              { x: TUPAC_TUNGASUCA.dx + 4, z: TUPAC_TUNGASUCA.dz - 4 },
+              { x: TUPAC_TUNGASUCA.dx - 4, z: TUPAC_TUNGASUCA.dz - 4 },
             ],
             delay: 1.2,
             draw: 1.4,
@@ -185,14 +191,14 @@ export const m7TupacAmaru: MissionDef = {
             label: 'La rebelión',
             points: [
               { x: TUPAC_TUNGASUCA.dx, z: TUPAC_TUNGASUCA.dz },
-              { x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE + 8, z: TUPAC_CAMP_ANCHOR.z * TUPAC_MAP_SIZE - 4 },
-              { x: TUPAC_SANGARARA.dx - 6, z: TUPAC_SANGARARA.dz + 6 },
+              { x: TUPAC_CAMP_ANCHOR.x * TUPAC_MAP_SIZE - 8, z: TUPAC_CAMP_ANCHOR.z * TUPAC_MAP_SIZE - 4 },
+              { x: TUPAC_SANGARARA.dx + 6, z: TUPAC_SANGARARA.dz + 6 },
             ],
             delay: 2.8,
           },
           {
             side: 'enemy',
-            label: 'Columna realista',
+            label: 'Columna del Cusco',
             points: [
               { x: TUPAC_SANGARARA_GARRISON.dx, z: TUPAC_SANGARARA_GARRISON.dz },
               { x: TUPAC_SANGARARA.dx, z: TUPAC_SANGARARA.dz - 6 },
@@ -205,7 +211,7 @@ export const m7TupacAmaru: MissionDef = {
             dashed: true,
             points: [
               { x: TUPAC_CUSCO_SORTIE.dx, z: TUPAC_CUSCO_SORTIE.dz },
-              { x: TUPAC_SIEGE.dx + 6, z: TUPAC_SIEGE.dz },
+              { x: TUPAC_SIEGE.dx - 6, z: TUPAC_SIEGE.dz },
             ],
             delay: 6,
           },
@@ -223,7 +229,7 @@ export const m7TupacAmaru: MissionDef = {
     },
   ],
   epilogueImage: 'media/cusco/intro-epilogo.webp',
-  // The few captured muskets and the two horses open the mission; the militia, not a firearm train,
+  // The few captured firelocks and the two horses open the mission; the militia, not a firearm train,
   // is what the rebellion can raise.
   allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.SCOUT, UnitKind.MISSIONARY],
   allowedBuildings: [
@@ -240,7 +246,8 @@ export const m7TupacAmaru: MissionDef = {
   // No artillery, fortifications or cavalry school: the town economy, the cuartel and the smelter.
   allowedTechs: ['irrigation_canal', 'silver_metallurgy', 'evangelization'],
   buildingNames: { [BuildingKind.BARRACKS]: 'Cuartel' },
-  unitNames: { [UnitKind.SOLDIER]: 'Miliciano' },
+  // 1780 infantry carried the flintlock fusil: «Fusilero», not the early-colonial «Mosquetero».
+  unitNames: { [UnitKind.SOLDIER]: 'Miliciano', [UnitKind.RIFLEMAN]: 'Fusilero' },
   objectives: [
     {
       id: 'a1_cuartel',
@@ -315,7 +322,7 @@ export const m7TupacAmaru: MissionDef = {
       radius: colonialLength(12),
       entityTag: 'tupac_amaru',
       hidden: true,
-      title: 'Acto III · Retira a Túpac Amaru cuando llegue el socorro',
+      title: 'Acto III · Retira a Túpac Amaru hacia Tungasuca',
     },
     {
       id: 'bonus_micaela',
@@ -360,13 +367,13 @@ export const m7TupacAmaru: MissionDef = {
           kicker: 'Acto II · 18 de noviembre de 1780',
           title: 'Sangarará',
           image: 'media/cusco/intro-sangarara.webp',
-          text: 'La rebelión ha tomado Tungasuca: el corregidor Arriaga fue capturado y ejecutado. La columna realista se retira hacia Sangarará y la rebelión la persigue. El Cusco sigue en pie.',
+          text: 'En Tungasuca, su propio cacicazgo, Túpac Amaru hizo ejecutar al corregidor Arriaga (10 de noviembre). Una expedición de milicias salida del Cusco al mando de Tiburcio Landa marcha contra la rebelión y acampa en Sangarará. Al amanecer del 18 la rebelión la rodea; los realistas se encierran en la iglesia.',
         },
         {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 8,
-          text: '—La columna se retira a Sangarará. No la dejemos reorganizarse: la sierra entera nos mira.',
+          text: '—La columna del Cusco ha acampado en Sangarará. Rodeémosla antes del alba: la sierra entera nos mira.',
         },
         { type: 'objective', objectiveId: 'a2_sangarara', state: 'activate', announce: true },
         {
@@ -386,7 +393,7 @@ export const m7TupacAmaru: MissionDef = {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 7,
-          text: '—La columna se ha encerrado en el pueblo. Sostengan el cerco: si rompen la línea, la victoria no sirve de nada.',
+          text: '—Se han encerrado en la iglesia del pueblo. Sostengan el cerco: si rompen la línea, la victoria no sirve de nada.',
         },
         { type: 'objective', objectiveId: 'a2_batalla', state: 'activate', announce: true },
         {
@@ -409,7 +416,7 @@ export const m7TupacAmaru: MissionDef = {
           kicker: 'Acto III · Enero de 1781',
           title: 'El cerco del Cusco',
           image: 'media/cusco/intro-cusco.webp',
-          text: 'La rebelión pone cerco al Cusco. La ciudad resiste y el socorro realista baja de Lima: el cerco fracasará, y con él la oportunidad de tomar la capital.',
+          text: 'Tras Sangarará, Túpac Amaru volvió a Tungasuca y marchó al Collao; no regresó hasta mediados de diciembre. Cuando la rebelión llega al Cusco, la guarnición ya ha recibido el socorro de Lima (Avilés entró el 1 de enero) y cuenta con las milicias de curacas leales como Mateo Pumacahua.',
         },
         {
           type: 'dialogue',
@@ -419,9 +426,15 @@ export const m7TupacAmaru: MissionDef = {
         },
         {
           type: 'dialogue',
+          speaker: 'Micaela Bastidas',
+          duration: 8,
+          text: '—Te lo escribí: debimos marchar sobre el Cusco tras Sangarará. Ahora la ciudad tiene refuerzos.',
+        },
+        {
+          type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 8,
-          text: '—El Cusco está cercado, pero no cae. Ocupemos las laderas y cortemos sus salidas: aún podemos quebrarlo por hambre.',
+          text: '—Entonces cerquémosla. Ocupemos las laderas y cortemos sus salidas: aún podemos quebrarla por hambre.',
         },
         { type: 'objective', objectiveId: 'a3_cerco', state: 'activate', announce: true },
         {
@@ -452,8 +465,8 @@ export const m7TupacAmaru: MissionDef = {
           radius: colonialLength(8),
           target: TUPAC_SIEGE,
         },
-        // A second column leaves by the north gate while the first pins the line: the siege has to be
-        // held against more than one sortie.
+        // A second column, with the loyal curacas' militia, leaves the city while the first pins the line:
+        // the siege has to be held against more than one sortie.
         {
           type: 'wave',
           owner: 1,
@@ -461,7 +474,7 @@ export const m7TupacAmaru: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 3 },
             { kind: UnitKind.RIFLEMAN, count: 1 },
           ],
-          spawn: { dx: colonialLength(162), dz: colonialLength(102) },
+          spawn: { dx: colonialLength(30), dz: colonialLength(102) },
           pos: TUPAC_SIEGE,
           radius: colonialLength(8),
           target: TUPAC_SIEGE,
@@ -470,7 +483,7 @@ export const m7TupacAmaru: MissionDef = {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 7,
-          text: '—Una segunda columna sale por el norte. ¡Que la línea aguante!',
+          text: '—Otra columna sale de la ciudad, con las milicias de los curacas leales. ¡Que la línea aguante!',
         },
       ],
     },
@@ -480,16 +493,16 @@ export const m7TupacAmaru: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · El socorro',
+          kicker: 'Acto III · Hacia el 10 de enero de 1781',
           title: 'El Cusco no cae',
           image: 'media/cusco/intro-epilogo.webp',
-          text: 'La columna de Lima rompe el cerco. La rebelión no puede tomar la ciudad: retirar el ejército y a sus líderes es la única salida.',
+          text: 'Las deserciones vacían el campamento de las laderas y la ciudad resiste. Túpac Amaru levanta el cerco y ordena volver a Tinta y Tungasuca: retirar el ejército y a sus líderes es la única salida.',
         },
         {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 9,
-          text: '—El socorro ha llegado. No tomaremos el Cusco hoy: salvemos al ejército y a nuestra gente. ¡Retirada!',
+          text: '—La gente se nos va y el Cusco no cae. No lo tomaremos: salvemos al ejército y a nuestra gente. ¡A Tungasuca!',
         },
         { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
         {
@@ -500,7 +513,7 @@ export const m7TupacAmaru: MissionDef = {
             { kind: UnitKind.RIFLEMAN, count: 2 },
             { kind: UnitKind.REALISTA_DRAGON, count: 1 },
           ],
-          pos: { dx: colonialLength(165), dz: colonialLength(60) },
+          pos: { dx: colonialLength(27), dz: colonialLength(60) },
           radius: colonialLength(8),
           target: TUPAC_SIEGE,
         },

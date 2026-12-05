@@ -284,6 +284,46 @@ export function dressUniform(
         headPos,
         'attire_post_bicorn',
       );
+    } else if (spec.hat === 'tricorn') {
+      // The 1780 cocked hat: from the RTS camera the read is a three-pointed brim, one point forward
+      // (+z is the face) and two behind, its sides bowed in toward a low crown. The cocked points are
+      // turned up; the side midpoints stay just outside the crown so the triangle reads from above.
+      const r = 0.25;
+      const corners = [0, 1, 2].map((i) => {
+        const a = Math.PI / 2 + (i * 2 * Math.PI) / 3;
+        // Shape +y becomes world -z after the rotation below: the first corner is the front point.
+        return new THREE.Vector2(Math.cos(a) * r, -Math.sin(a) * r);
+      });
+      const brimShape = new THREE.Shape();
+      brimShape.moveTo(corners[0]!.x, corners[0]!.y);
+      for (let i = 0; i < 3; i++) {
+        const a = corners[i]!;
+        const b = corners[(i + 1) % 3]!;
+        // Bowed-in sides: the control point is pulled toward the crown.
+        brimShape.quadraticCurveTo((a.x + b.x) * 0.42, (a.y + b.y) * 0.42, b.x, b.y);
+      }
+      const brim = extrudedPlate(brimShape, 0.03, 8);
+      brim.rotateX(-Math.PI / 2);
+      const brimPosition = brim.getAttribute('position');
+      for (let i = 0; i < brimPosition.count; i++) {
+        const d = Math.hypot(brimPosition.getX(i), brimPosition.getZ(i));
+        const t = Math.max(0, Math.min(1, (d - 0.11) / 0.14));
+        brimPosition.setY(i, brimPosition.getY(i) + 0.05 * t * t);
+      }
+      brim.computeVertexNormals();
+      brim.translate(0, 0.25, 0);
+      const crown = new THREE.SphereGeometry(0.11, 12, 8);
+      crown.scale(1, 0.8, 1);
+      crown.translate(0, 0.3, 0);
+      mergeGear(
+        [
+          [brim, spec.hatColor],
+          [crown, spec.hatColor],
+        ],
+        'Head',
+        headPos,
+        'attire_post_tricorn',
+      );
     } else {
       const crown = new THREE.CylinderGeometry(0.12, 0.13, 0.13, 12);
       crown.translate(0, 0.2, 0);

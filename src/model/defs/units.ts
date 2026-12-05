@@ -1398,6 +1398,11 @@ export const UNIT_INFO: Record<UnitKind, { name: string; icon: string; category:
 /** Player-facing unit name for an era; the Chasqui label is reserved for the Inca. */
 export function unitDisplayName(kind: UnitKind, civ: CivId | undefined, era: Era): string {
   if (kind === UnitKind.SCOUT && civ === CivId.INCA) return 'Chasqui';
+  // The realistas are the late-colonial army (1780 onward): its line carried the flintlock fusil, not the
+  // early-colonial musket the Viceroyalty identity names.
+  if (kind === UnitKind.RIFLEMAN && civ === CivId.REALISTAS && era === Era.VICEROYALTY) return 'Fusilero';
+  // The hueste's Andean allies (Cañaris, Chachapoyas, Huaylas) fight in its waves as Andean units.
+  if (kind === UnitKind.INCA_WARRIOR && civ === CivId.HUESTE_INDIANA) return 'Aliado andino';
   return eraIdentityFor(kind, era)?.name ?? UNIT_ARCHETYPES[kind].name;
 }
 

@@ -194,7 +194,7 @@ export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'SANGARARÁ · NOVIEMBRE DE 1780',
     title: 'Una rebelión que se extiende',
-    text: 'Túpac Amaru II vence en Sangarará y decreta la abolición de la esclavitud. Micaela Bastidas organiza el avituallamiento y la red de apoyo de la rebelión.',
+    text: 'Túpac Amaru II decreta la libertad de los esclavos (16 de noviembre) y dos días después vence en Sangarará. Micaela Bastidas organiza el avituallamiento y la red de apoyo de la rebelión.',
     seconds: 7,
     source: 'docs/historia/campanas/tupac_amaru.md',
   },

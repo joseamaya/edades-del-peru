@@ -24,10 +24,10 @@ export const mCusco1536: MissionDef = {
   title: 'Cusco en llamas',
   subtitle: 'Cusco · 1536',
   history:
-    'En abril–mayo de 1536 Manco Inca se alza contra los conquistadores y reúne un gran ejército para cercar el Cusco. Los españoles quedan encerrados en dos edificios de la plaza; los combates se extienden a Sacsayhuamán.\n' +
-    'El cerco se debilita cuando el ejército debe volver a sembrar y Manco se retira a Ollantaytambo. La ciudad no cae: la misión termina con la retirada, no con una victoria inventada.',
+    'En abril–mayo de 1536 Manco Inca se alza contra los conquistadores y reúne un gran ejército para cercar el Cusco. Los españoles y sus auxiliares cañaris y chachapoyas quedan encerrados en dos edificios de la plaza; los combates se extienden a Sacsayhuamán, que la salida de Juan Pizarro recupera a mediados de mayo.\n' +
+    'En agosto buena parte del ejército vuelve a sus tierras para la siembra y el cerco se afloja; Manco, con su cuartel en Ollantaytambo, sostiene la presión hasta comienzos de 1537. La ciudad no cae: la misión termina con la retirada, no con una victoria inventada.',
   victory:
-    'El ejército inca disputa Sacsayhuamán y obliga a los españoles a pelear por la ciudad. El calendario agrícola fuerza la retirada: Manco no toma el Cusco, pero conserva el ejército y la resistencia continúa en Vilcabamba.',
+    'El ejército inca disputa Sacsayhuamán y obliga a los españoles a pelear por la ciudad. La siembra afloja el cerco y a comienzos de 1537 termina: Manco no toma el Cusco, pero conserva el ejército y la resistencia continúa en Vilcabamba.',
   defeat:
     'Los contraataques rompen el cerco y Manco cae o es capturado antes de la retirada. La rebelión pierde a su jefe y el Cusco queda en manos de los Pizarro.',
   outcome: 'retirada',
@@ -37,7 +37,7 @@ export const mCusco1536: MissionDef = {
   playerCiv: CivId.INCA,
   enemyCiv: CivId.HUESTE_INDIANA,
   playerName: 'Ejército de Manco Inca',
-  enemyName: 'Hueste de los Pizarro',
+  enemyName: 'Hueste de los Pizarro y auxiliares cañaris',
   region: 'high_andes',
   map: { seed: 1536, type: 'andes', size: 256 },
   layout: {
@@ -140,7 +140,7 @@ export const mCusco1536: MissionDef = {
       motion: 'push',
     },
     {
-      kicker: 'Sacsayhuamán · mayo–junio',
+      kicker: 'Sacsayhuamán · mayo de 1536',
       title: 'La fortaleza',
       text: 'La lucha por Sacsayhuamán decide el cerco. Los incas ocupan la fortaleza y los españoles salen de la plaza para recuperarla; Juan Pizarro es herido de muerte en el asalto y muere días después.',
       seconds: 12,
@@ -242,7 +242,7 @@ export const mCusco1536: MissionDef = {
       consume: { resource: 'food', perSecond: 6 },
       hidden: true,
       requires: 'a1_sacsay',
-      title: 'Sostén el cerco durante la siembra',
+      title: 'Sostén el cerco hasta la siembra',
     },
     {
       id: 'a2_suministros',
@@ -313,8 +313,10 @@ export const mCusco1536: MissionDef = {
         {
           type: 'wave',
           owner: 1,
+          // The defenders fought with thousands of Andean auxiliaries (Cañaris, Chachapoyas, Huancas).
           units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
+            { kind: UnitKind.SOLDIER, count: 2 },
+            { kind: UnitKind.INCA_WARRIOR, count: 2 },
             { kind: UnitKind.CAVALRY, count: 1 },
           ],
           pos: { dx: CUSCO_SITE_POINT.x, dz: CUSCO_SITE_POINT.z },
@@ -332,7 +334,7 @@ export const mCusco1536: MissionDef = {
           kicker: 'Acto II · El cerco',
           title: 'La ciudad en llamas',
           image: 'media/cusco-1536/intro-sacsay.webp',
-          text: 'Sacsayhuamán está en manos incas. El cerco se cierra sobre la plaza; los españoles contraatacan para romperlo.',
+          text: 'Los incas ocupan Sacsayhuamán y la ciudad arde. El cerco se cierra sobre la plaza; los españoles y sus auxiliares cañaris contraatacan para romperlo.',
         },
         { type: 'objective', objectiveId: 'a2_cerco', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_suministros', state: 'activate' },
@@ -342,6 +344,7 @@ export const mCusco1536: MissionDef = {
           owner: 1,
           units: [
             { kind: UnitKind.SOLDIER, count: 2 },
+            { kind: UnitKind.INCA_WARRIOR, count: 1 },
             { kind: UnitKind.CAVALRY, count: 1 },
           ],
           spawn: CUSCO_1536_SORTIE,
@@ -372,10 +375,10 @@ export const mCusco1536: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · La siembra',
+          kicker: 'Acto III · Agosto de 1536',
           title: 'La retirada',
           image: 'media/cusco-1536/intro-retirada.webp',
-          text: 'El cerco resiste, pero el ejército debe volver a sembrar. Manco ordena la retirada a Ollantaytambo: la ciudad no cae y la resistencia continúa.',
+          text: 'Tras una semana de lucha, la salida de Juan Pizarro recuperó Sacsayhuamán; el orejón Titu Cusi Gualpa resistió en las torres hasta el final, y el cerco siguió desde las alturas. En agosto buena parte del ejército vuelve a sus tierras para la siembra y el cerco se afloja. Manco se repliega a Ollantaytambo, desde donde sostendrá la presión hasta comienzos de 1537: la ciudad no cae y la resistencia continúa.',
         },
         { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
       ],

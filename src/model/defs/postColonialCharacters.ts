@@ -14,8 +14,11 @@ export const EARLY_SPANISH_COAT = 0x4a3a2c;
 /** The 1532–1572 breeches, worn under the coleto. */
 export const EARLY_SPANISH_TROUSERS = 0x5a4632;
 
-/** The 1535–1572 Spanish keep the morion; 1780–1826 realistas wear the bicorn. */
-export type RealistaHat = 'morion' | 'bicorn';
+/**
+ * The 1535–1572 Spanish keep the morion; the 1780 army still wears the regulation tricorn, which the bicorn
+ * only replaced in the late 1790s; the 1810–1826 realistas wear the bicorn.
+ */
+export type RealistaHat = 'morion' | 'tricorn' | 'bicorn';
 export type PostColonialRigVariant =
   | `${PostColonialCulture}_${PostColonialRole}_${'f' | 'm'}`
   | `realistas_${RealistaHat}_${PostColonialRole}_${'f' | 'm'}`;
@@ -31,7 +34,7 @@ export interface PostColonialSpec {
   coat: number;
   trim: number;
   trousers: number;
-  hat: 'morion' | 'bicorn' | 'kepi' | 'none';
+  hat: 'morion' | 'tricorn' | 'bicorn' | 'kepi' | 'none';
   hatColor: number;
   weapon: PostColonialFirearm;
   sidearm: 'sword' | 'none';
@@ -56,20 +59,21 @@ export function postColonialWeaponFor(
   return weapon;
 }
 
-/** Bicorn colour shared with the patriotas; the late realistas are the same dark felt. */
+/** Bicorn colour shared with the patriotas; the late realistas (and the 1780 tricorn) are the same dark felt. */
 export const REALISTA_BICORN_HAT_COLOR = 0x2b2f36;
 
 /** The 1780 campaign is the only Viceroyalty mission whose realistas are late-colonial. */
-export const REALISTA_BICORN_MISSION_ID = 'm7_tupac_amaru';
+export const REALISTA_TRICORN_MISSION_ID = 'm7_tupac_amaru';
 
 /**
- * Headwear for the Spanish/realista humanoids. The Independence missions run on `Era.REPUBLIC`;
- * the 1780 m7 campaign is still `Era.VICEROYALTY` but already late-colonial. 1535, 1536 and 1572
- * keep the morion. A Viceroyalty skirmish has no date, so it keeps the conservative early default.
+ * Headwear for the Spanish/realista humanoids. The Independence missions run on `Era.REPUBLIC` and wear the
+ * bicorn; the 1780 m7 campaign is still `Era.VICEROYALTY` and wears the tricorn (the regulation hat of the
+ * 1780 army; the bicorn replaces it in the late 1790s). 1535, 1536 and 1572 keep the morion. A Viceroyalty
+ * skirmish has no date, so it keeps the conservative early default.
  */
 export function realistaHatFor(era: Era, missionId: string): RealistaHat {
   if (era === Era.REPUBLIC) return 'bicorn';
-  if (missionId === REALISTA_BICORN_MISSION_ID) return 'bicorn';
+  if (missionId === REALISTA_TRICORN_MISSION_ID) return 'tricorn';
   return 'morion';
 }
 
@@ -120,8 +124,8 @@ export const POST_COLONIAL_SPECS: Record<PostColonialCulture, PostColonialSpec> 
 };
 
 /**
- * Spec for a variant. `realistas_bicorn_*` is the same culture and coat as `realistas_*`, with
- * the late-colonial headwear; every other culture keeps its own spec.
+ * Spec for a variant. `realistas_tricorn_*` and `realistas_bicorn_*` are the same culture and coat as
+ * `realistas_*`, with the late-colonial headwear; every other culture keeps its own spec.
  */
 export function postColonialSpecForVariant(variant: string): PostColonialSpec | null {
   const culture = postColonialCultureForVariant(variant);
@@ -129,6 +133,9 @@ export function postColonialSpecForVariant(variant: string): PostColonialSpec | 
   const spec = POST_COLONIAL_SPECS[culture];
   if (variant.startsWith('realistas_bicorn_')) {
     return { ...spec, hat: 'bicorn', hatColor: REALISTA_BICORN_HAT_COLOR };
+  }
+  if (variant.startsWith('realistas_tricorn_')) {
+    return { ...spec, hat: 'tricorn', hatColor: REALISTA_BICORN_HAT_COLOR };
   }
   return spec;
 }

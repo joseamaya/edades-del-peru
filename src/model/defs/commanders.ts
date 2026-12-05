@@ -162,7 +162,8 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     id: 'micaela_bastidas',
     name: 'Micaela Bastidas',
     role: 'Rebelión · intendencia',
-    civ: CivId.PATRIOTAS,
+    // The 1780 rebellion, like Túpac Amaru II: «Patriotas» is the 1820 faction.
+    civ: CivId.INCA,
     status: 'documented',
     source: 'docs/historia/campanas/tupac_amaru.md',
   },

@@ -25,6 +25,18 @@ def smoothstep(a: float, b: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
+def mirror(x: float) -> float:
+    """Mirror the composition east-west.
+
+    The terraces were authored with the Tinta camp south-west and the Cusco site north-east, which put Cusco and
+    Sangarará north-east of Tinta. Both lie north-west of Tinta (Cusco -13.52, -71.97; Tinta -14.14, -71.41), so
+    the field is sampled mirrored: the camp terrace now sits south-east and the Cusco terrace north-west. The
+    mirror is exact on the sample grid (column ix maps to column N-1-ix), so nothing else in the composition
+    moves.
+    """
+    return SOURCE_SIZE - x
+
+
 def noise(x: float, z: float) -> float:
     return (
         math.sin(x * 0.19 + z * 0.14) * 0.24
@@ -90,7 +102,7 @@ for iz in range(GROUND_SIZE):
     z = (iz + 0.5) * SIZE / GROUND_SIZE
     for ix in range(GROUND_SIZE):
         x = (ix + 0.5) * SIZE / GROUND_SIZE
-        weights = ground_weights(x * SOURCE_SIZE / SIZE, z * SOURCE_SIZE / SIZE)
+        weights = ground_weights(mirror(x * SOURCE_SIZE / SIZE), z * SOURCE_SIZE / SIZE)
         for w in weights:
             ground_values.append(max(0, min(255, round(w * 255))))
 
@@ -102,7 +114,7 @@ for iz in range(N):
     z = iz * SIZE / (N - 1)
     for ix in range(N):
         x = ix * SIZE / (N - 1)
-        values.append(round(height(x * SOURCE_SIZE / SIZE, z * SOURCE_SIZE / SIZE) * 1000.0))
+        values.append(round(height(mirror(x * SOURCE_SIZE / SIZE), z * SOURCE_SIZE / SIZE) * 1000.0))
 
 raw = bytearray()
 for v in values:

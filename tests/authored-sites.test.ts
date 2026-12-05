@@ -102,7 +102,8 @@ describe('authored campaign sites', () => {
   it('keeps the colonial mission on its authored site and heightfield', () => {
     const site = getAuthoredSite('colonial_site')!;
     expect(site.scale).toBeCloseTo(0.8667, 3);
-    expect(site.anchor.x).toBeCloseTo(179.733, 3);
+    // The field is mirrored east-west so Cusco lies north-west of Tinta: x 134.8 becomes 192 - 134.8.
+    expect(site.anchor.x).toBeCloseTo(76.267, 3);
     expect(site.anchor.z).toBeCloseTo(97.333, 3);
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.ground?.size).toBe(128);

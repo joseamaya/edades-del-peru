@@ -93,11 +93,11 @@ The mission follows the documented arc (1780–1781), not a counterfactual captu
    camp, the rebels raise a barracks and the player marches to Tungasuca; the capture of Arriaga is
    narrated, not played.
 2. **Act II · Sangarará (18 November 1780).** The column marches to the Sangarará road, where the
-   royalists hold the town and its chapel. The player surrounds it and holds the field: it is the
+   militia expedition from Cusco (Tiburcio Landa) has camped and shut itself in the church. The player surrounds it and holds the field: it is the
    campaign's documented victory.
 3. **Act III · the Cusco siege (January 1781).** The rebels occupy the slopes above the city and hold the
-   siege lines. The relief from Lima breaks the siege; the player must withdraw Túpac Amaru to the
-   departure point. The city is never taken; the epilogue tells the capture at Langui and the execution
+   siege lines. Desertions break the siege up (the Lima relief had entered the city before it began); the
+   player must withdraw Túpac Amaru to the departure point on the road to Tungasuca. The city is never taken; the epilogue tells the capture at Langui and the execution
    of 18 May 1781.
 
 The cathedral is the Cusco plaza card; a smaller typological chapel anchors Sangarará on the road.

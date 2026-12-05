@@ -353,10 +353,11 @@ describe('campaign educational content', () => {
     // The 4/3 composition scale reaches the mission anchors and hold radii, not only the heightfield.
     const scale = COLONIAL_COMPOSITION_SCALE;
     const tungsten = amaru.objectives.find((o) => o.id === 'a1_tungasuca')!.pos!;
-    expect(tungsten.dx).toBeCloseTo(50 * scale);
+    // Mirrored east-west with the heightfield (Cusco and Sangarará lie north-west of Tinta): x -> 192 - x.
+    expect(tungsten.dx).toBeCloseTo(142 * scale);
     expect(tungsten.dz).toBeCloseTo(138 * scale);
     const sangarara = amaru.objectives.find((o) => o.id === 'a2_batalla')!.pos!;
-    expect(sangarara.dx).toBeCloseTo(105 * scale);
+    expect(sangarara.dx).toBeCloseTo(87 * scale);
     expect(sangarara.dz).toBeCloseTo(80 * scale);
     expect(amaru.objectives.find((o) => o.id === 'a1_avituallamiento')!.radius).toBeCloseTo(18 * scale);
     expect(amaru.objectives.find((o) => o.id === 'a2_batalla')!.radius).toBeCloseTo(18 * scale);

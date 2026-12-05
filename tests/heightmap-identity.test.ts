@@ -21,7 +21,8 @@ const EXPECTED: Record<string, string> = {
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
   chavin: 'f9efc8ff7916dd1de4959d76beaa1c4d530e16fa3d415ae8f82955689dd33a74',
   chimu: 'df2c5758cfb17b96c242c1bac96b3269de9505136a027da0f07faf591e317040',
-  colonial: '61ae5b93223d97c74f5a3b5205b5b4475849e9c405f53cfbcb3758e04950bcfc',
+  // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
+  colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',
   // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).
   independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
   junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',

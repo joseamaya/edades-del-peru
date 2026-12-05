@@ -6,7 +6,9 @@ import { LIMA_SITE_ORIGIN } from '../../../model/defs/sites';
 const LIMA_CITY = LIMA_SITE_ORIGIN;
 const LIMA_BRIDGE = { x: 120, z: 124 } as const;
 const LIMA_ENEMY = { x: 205, z: 70 } as const;
-const LIMA_CURACAS = { x: 55, z: 200 } as const;
+// Contarhuacho's relief came from Huaylas, to the north: it reaches the valley on the north bank, by the
+// coast road, and crosses to the city by the bridge.
+const LIMA_HUAYLAS = { x: 60, z: 88 } as const;
 const LIMA_SEA = { x: 24, z: 150 } as const;
 // The hueste's camp on the llano south-west of the traza, and where the opening crew stands.
 // Clear of the colonial kit's cabildo (x 81.9..98.1, z 163.3..173.7).
@@ -23,7 +25,7 @@ export const mLima: MissionDef = {
   subtitle: 'Lima · 1535–1536',
   history:
     'El 18 de enero de 1535 Francisco Pizarro funda la Ciudad de los Reyes junto al Rímac, sobre señoríos del curacazgo de Lima y con aliados andinos.\n' +
-    'En agosto de 1536 el ejército de Quizu Yupanqui, enviado por Manco Inca, baja de los cerros y cerca la ciudad. La caballería y los aliados sostienen el llano; Quizu muere y el cerco se levanta. El Cusco sigue cercado.',
+    'En agosto de 1536 el ejército de Quizu Yupanqui, enviado por Manco Inca, baja de los cerros y cerca la ciudad. La caballería y los aliados andinos, con el socorro que envía Contarhuacho, curaca de Huaylas, sostienen el llano; Quizu muere y el cerco se levanta. El Cusco sigue cercado.',
   victory:
     'El cerco de Lima se rompe: Quizu Yupanqui cae y la ciudad queda en pie. La victoria no termina la guerra: el Cusco sigue cercado y la conquista continuará.',
   defeat: 'Lima cae ante el ejército de Quizu. La Ciudad de los Reyes deja de ser la cabeza de la conquista.',
@@ -42,7 +44,7 @@ export const mLima: MissionDef = {
       { text: 'Río Rímac', x: LIMA_BRIDGE.x / 256, z: LIMA_BRIDGE.z / 256, kind: 'water' },
       { text: 'Ciudad de los Reyes', x: LIMA_CITY.x / 256, z: LIMA_CITY.z / 256, kind: 'settlement' },
       { text: 'Cerros de Quizu', x: LIMA_ENEMY.x / 256, z: LIMA_ENEMY.z / 256, kind: 'region' },
-      { text: 'Curacazgo de Lima', x: LIMA_CURACAS.x / 256, z: LIMA_CURACAS.z / 256, kind: 'region' },
+      { text: 'Camino de Huaylas', x: LIMA_HUAYLAS.x / 256, z: LIMA_HUAYLAS.z / 256, kind: 'region' },
     ],
     base: { x: LIMA_BASE.x / 256, z: LIMA_BASE.z / 256 },
     opening: { x: LIMA_OPENING.x / 256, z: LIMA_OPENING.z / 256 },
@@ -140,7 +142,7 @@ export const mLima: MissionDef = {
           { x: LIMA_CITY.x, z: LIMA_CITY.z - 9, label: 'Ciudad de los Reyes', side: 'place' },
           { x: LIMA_BRIDGE.x + 6, z: LIMA_BRIDGE.z - 6, label: 'Río Rímac', side: 'place' },
           { x: LIMA_ENEMY.x, z: LIMA_ENEMY.z - 9, label: 'Cerros de Quizu', side: 'place' },
-          { x: LIMA_CURACAS.x, z: LIMA_CURACAS.z + 8, label: 'Curacazgo de Lima', side: 'place' },
+          { x: LIMA_HUAYLAS.x, z: LIMA_HUAYLAS.z - 8, label: 'Camino de Huaylas', side: 'place' },
           { x: LIMA_SEA.x + 4, z: LIMA_SEA.z, label: 'Mar del Sur', side: 'place' },
           { x: LIMA_BASE.x - 4, z: LIMA_BASE.z + 8, label: 'Hueste', side: 'player', delay: 0.6 },
           { x: LIMA_ENEMY.x + 4, z: LIMA_ENEMY.z + 8, label: 'Quizu', side: 'enemy', delay: 1 },
@@ -168,11 +170,12 @@ export const mLima: MissionDef = {
           },
           {
             side: 'player',
-            label: 'Aliados andinos',
+            label: 'Socorro de Huaylas',
             dashed: true,
             points: [
-              { x: LIMA_CURACAS.x, z: LIMA_CURACAS.z },
-              { x: LIMA_CITY.x - 6, z: LIMA_CITY.z + 6 },
+              { x: LIMA_HUAYLAS.x, z: LIMA_HUAYLAS.z },
+              { x: LIMA_BRIDGE.x - 4, z: LIMA_BRIDGE.z - 4 },
+              { x: LIMA_CITY.x - 6, z: LIMA_CITY.z - 6 },
             ],
             delay: 5.6,
           },
@@ -197,6 +200,8 @@ export const mLima: MissionDef = {
     UnitKind.SCOUT,
     UnitKind.MISSIONARY,
   ],
+  // No walls, gates or fortress: the 1536 defence was fought on the llano and in the streets; Lima's wall is
+  // of 1684–1687.
   allowedBuildings: [
     BuildingKind.CENTER,
     BuildingKind.HOUSE,
@@ -206,9 +211,6 @@ export const mLima: MissionDef = {
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
     BuildingKind.STABLE,
-    BuildingKind.FORTRESS,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
     BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
@@ -247,11 +249,11 @@ export const mLima: MissionDef = {
     {
       id: 'a2_curacas',
       kind: 'reach',
-      pos: { dx: LIMA_CURACAS.x, dz: LIMA_CURACAS.z },
+      pos: { dx: LIMA_HUAYLAS.x, dz: LIMA_HUAYLAS.z },
       radius: 10,
       optional: true,
       hidden: true,
-      title: 'Pacta con los curacas del valle',
+      title: 'Recibe el socorro de Contarhuacho, curaca de Huaylas',
     },
     {
       id: 'a3_ruptura',
@@ -348,7 +350,7 @@ export const mLima: MissionDef = {
           type: 'dialogue',
           speaker: 'Pizarro',
           duration: 7,
-          text: '—Los curacas del valle se suman. Sin sus hombres, Lima no aguanta el cerco.',
+          text: '—Llega la gente que envía Contarhuacho desde Huaylas. Sin ellos, Lima no aguanta.',
         },
         {
           type: 'reinforce',

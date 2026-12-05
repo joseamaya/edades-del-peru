@@ -455,8 +455,11 @@ const TARAPACA_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
   { x: TARAPACA_CITY_ANCHOR.x / 256, z: TARAPACA_CITY_ANCHOR.z / 256, rx: 0.095, rz: 0.075 },
 ];
 
-/** The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. */
-export const COLONIAL_SITE_POINT = colonialPoint({ x: 134.8, z: 73 });
+/**
+ * The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. The field is mirrored east-west
+ * (Cusco lies north-west of Tinta), so the authored x 134.8 becomes 192 - 134.8.
+ */
+export const COLONIAL_SITE_POINT = colonialPoint({ x: 57.2, z: 73 });
 
 export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   caral_site: {
@@ -819,7 +822,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: [...colonialCityBlockers(COLONIAL_SITE_POINT), ...citySkirtBlockers('colonial_site')],
     simulationCollision: true,
     blockerPadding: colonialLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [{ x: 0.298, z: 0.38, rx: 0.1, rz: 0.11 }],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,
@@ -1223,7 +1226,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: chancaLength(1.2) },
     walkableCorridor: { width: chancaLength(8) },
-    // The Urubamba runs dark and quiet under the canopy: low foam keeps the narrow channel from reading
+    // The Chontabamba runs dark and quiet under the canopy: low foam keeps the narrow channel from reading
     // as a white ribbon, and the green water separates it from the coastal missions' turquoise sea.
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
