@@ -6,7 +6,7 @@ import { bus } from '../src/core/EventBus';
 import { CUSCO_CITY_PLAZA } from '../src/model/defs/cuscoCity';
 import { headlessMission } from './headless';
 import { CARAL_CAMP_BLOCKERS, CARAL_CITY_HOUSE_BLOCKERS } from '../src/model/defs/caralCity';
-import { CHAVIN_CITY_BLOCKERS } from '../src/model/defs/chavinCity';
+import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR } from '../src/model/defs/chavinCity';
 
 describe('headless Game', () => {
   it('runs an AI-vs-AI match without DOM or renderer', () => {
@@ -319,13 +319,14 @@ describe('headless authored-site collision', () => {
       true,
     );
     const temple = CHAVIN_CITY_BLOCKERS[0]!;
-    const portada = CHAVIN_CITY_BLOCKERS[2]!;
+    const portada = CHAVIN_CITY_BLOCKERS.find((b) => b.since === 'new_temple')!;
     expect(game.pathfinder.isWalkable(temple.x, temple.z)).toBe(false);
     // The portada waits for the New Temple.
     expect(game.pathfinder.isWalkable(portada.x, portada.z)).toBe(true);
     game.setSitePhase('new_temple');
     expect(game.pathfinder.isWalkable(portada.x, portada.z)).toBe(false);
-    expect(game.pathfinder.isWalkable(temple.x + 25, temple.z + 25)).toBe(true);
+    // The Plaza Circular stays open: the pilgrims are hosted inside it.
+    expect(game.pathfinder.isWalkable(CHAVIN_PLAZA_CIRCULAR.x, CHAVIN_PLAZA_CIRCULAR.z)).toBe(true);
     game.destroy();
     setAutoStart(true);
   });

@@ -15,9 +15,11 @@ const OUT = path.join(process.cwd(), 'public', 'media', 'chavin');
 fs.mkdirSync(OUT, { recursive: true });
 
 const SHOTS = [
-  { id: 'intro-templo', phase: 'old_temple', at: [126, 127], height: 38, people: 5 },
-  { id: 'intro-nuevo', phase: 'apogee', at: [132, 128], height: 40, people: 10 },
-  { id: 'intro-declive', phase: 'apogee', at: [130, 126], height: 50, people: 2 },
+  // The Old Temple's U and the Plaza Circular; the New Temple, its Portada and the Plaza Mayor at the apogee;
+  // the whole centre from higher up for the decline.
+  { id: 'intro-templo', phase: 'old_temple', at: [132, 118], height: 38, people: 5 },
+  { id: 'intro-nuevo', phase: 'apogee', at: [142, 130], height: 40, people: 10 },
+  { id: 'intro-declive', phase: 'apogee', at: [134, 122], height: 52, people: 2 },
 ];
 
 const { base, close } = await withViteServer();
@@ -51,7 +53,7 @@ try {
         g.trees.kitLod0Radius = 70;
         g.setSitePhase(shot.phase);
         for (let i = 0; i < shot.people; i++) {
-          g.spawnScriptedUnit('worker', 0, 122 + (i % 6) * 4, 132 + Math.floor(i / 6) * 3);
+          g.spawnScriptedUnit('worker', 0, 146 + (i % 6) * 3, 106 + Math.floor(i / 6) * 3);
         }
         g.camera.moveTo(shot.at[0], shot.at[1], true);
         g.camera.setHeight(shot.height);

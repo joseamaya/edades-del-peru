@@ -19,8 +19,8 @@ const EXPECTED: Record<string, string> = {
   arica: '4505c702fb6056e71cd45eda69a9fc74ac4f919f5f2df99f7ffc74272896fdb6',
   caral: '36ec7f5844486dd763a7aa81a9c0c64f8c2076bafe2dae55822d11c896f75e93',
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
-  // The Huachecsa ends in the Mosna, which runs past the temple's east flank (historical-fidelity pass).
-  chavin: '5cf3d9fb47a84208f669b82d64b1de7113d90be9426f66cfae7e1fe06d754c20',
+  // The Huachecsa is a narrow stream carved through to the Mosna, under steep Conchucos slopes with andenes.
+  chavin: '807acccf8e32b1fbaa6f019559e21e02f6b2d201069085777bc8703ebef464c8',
   chimu: 'df2c5758cfb17b96c242c1bac96b3269de9505136a027da0f07faf591e317040',
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
   colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',

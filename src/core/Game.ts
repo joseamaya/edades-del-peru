@@ -38,7 +38,6 @@ import { OrderMarkers } from '../entities/OrderMarker';
 import { TreeInstances, kitLod0RadiusFor } from '../rendering/TreeInstances';
 import { PropKitInstances } from '../rendering/PropKitInstances';
 import type { SiteCrew } from '../rendering/SiteCrew';
-import type { CaralMayorPhase } from '../model/defs/caralPhases';
 import { loadPropsKit } from '../rendering/propsKit';
 import { isCoastalRegion, loadKitModel, VEGETATION_PACKS } from '../rendering/vegetationKit';
 import { attachVegetationKit } from '../rendering/vegetationKitLoader';
@@ -247,7 +246,12 @@ export class Game {
   /** The loaded authored site GLB, so a founding can hide it until the city phase. */
   siteModel: THREE.Group | null = null;
   /** Presentation-only construction crew in the Caral camp (issue 422); null elsewhere. */
-  siteCrew: SiteCrew | null = null;
+  /** Presentation-only site crews (Caral's camp; Chavín's two camps and its pilgrims). */
+  siteCrews: SiteCrew[] = [];
+  /** The first crew (Caral's camp), kept for the capture scripts and tests that read it. */
+  get siteCrew(): SiteCrew | null {
+    return this.siteCrews[0] ?? null;
+  }
   /** Named environmental events and their progress (0 = off, 1 = fully applied). */
   environment: Record<string, number> = {};
   private environmentTargets: Record<string, number> = {};
@@ -1581,7 +1585,7 @@ export class Game {
     this.wariCity?.setPhase(phase);
     this.colonialSite?.setPhase(phase);
     this.syncSiteModelVisibility();
-    this.siteCrew?.setPhase(phase as CaralMayorPhase);
+    for (const crew of this.siteCrews) crew.setPhase(phase);
     this.world.syncSitePhase(phase);
     this.syncSealCap(phase === 'sealed');
   }
@@ -2348,8 +2352,8 @@ export class Game {
     this.props.dispose();
     this.quarries?.dispose();
     this.pacae?.dispose();
-    this.siteCrew?.dispose();
-    this.siteCrew = null;
+    for (const crew of this.siteCrews) crew.dispose();
+    this.siteCrews = [];
     this.aylluSite?.dispose();
     this.aylluSite = null;
     this.colonialSite?.dispose();

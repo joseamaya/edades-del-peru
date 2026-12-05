@@ -1,13 +1,14 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { chavinKeepout } from '../../../model/defs/chavinCity';
+import { CHAVIN_LANDSCAPE } from '../../../model/defs/landscape';
 
 // The geography of the Mosna valley, shared by the layout, the objectives and the cinema map (map fractions).
 const CHAVIN_MAP_SIZE = 256;
 /** The pilgrims' camp in the Callejón de Conchucos, where the mission starts. */
 const CHAVIN_BASE = { x: 0.3, z: 0.61 } as const;
-/** The ceremonial terrace: the Old Temple's forecourt (what `ref: 'site'` resolves to). */
-const CHAVIN_SITE_FOCUS = { x: 0.51, z: 0.456 } as const;
+/** The Plaza Circular, between the arms of the Old Temple's U (what `ref: 'site'` resolves to). */
+const CHAVIN_SITE_FOCUS = { x: 0.539, z: 0.4375 } as const;
 /**
  * The Huachecsa's course west to east, north of the terrace, and the pilgrims' crossing on it; the Mosna runs
  * north to south past the temple's east flank, and the two meet at the terrace's north-east corner
@@ -129,7 +130,7 @@ export const m2Chavin: MissionDef = {
       y: 4.6,
       focus: { ...CHAVIN_SITE_FOCUS },
       keepout: [chavinKeepout({ ...CHAVIN_SITE_FOCUS, rx: 0.19, rz: 0.17 })],
-      buildKeepout: [chavinKeepout({ ...CHAVIN_SITE_FOCUS, rx: 0.17, rz: 0.14 })],
+      buildKeepout: [chavinKeepout({ ...CHAVIN_SITE_FOCUS, rx: 0.17, rz: 0.15 })],
       // The Old Temple starts as a foundation; acts II and III complete it and raise the New Temple.
       phase: 'old_temple_foundation',
     },
@@ -155,8 +156,9 @@ export const m2Chavin: MissionDef = {
     climate: { aridity: 0.2, moisture: 0.55, temperature: 0.3 },
     vegetation: { density: 0.7, variants: { molle: 0.65, sauce: 0.35, pacay: 0, broad: 0, needle: 0 } },
     resources: { tree: 0.8, mine: 0.6, well: 0.5, hunt: 0.4, berry: 0.6 },
-    culturalLandscape: null,
-    groundTint: '#b9d29a',
+    culturalLandscape: CHAVIN_LANDSCAPE,
+    // Dry-season ichu and grass at ~3150 m: a yellow-green, not a lawn.
+    groundTint: '#c6c896',
     vegetationKit: 'andes',
   },
   startingEra: Era.REGIONAL_STATES,
@@ -379,7 +381,7 @@ export const m2Chavin: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [{ kind: UnitKind.CARAVAN, count: 3 }],
-          pos: { ref: 'site', dx: 0, dz: 10 },
+          pos: { ref: 'site', dx: 14, dz: 4 },
           radius: 8,
         },
       ],
@@ -404,7 +406,7 @@ export const m2Chavin: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [{ kind: UnitKind.WORKER, count: 3 }],
-          pos: { ref: 'site', dx: 0, dz: 18 },
+          pos: { ref: 'site', dx: 14, dz: 10 },
           radius: 6,
         },
         {
@@ -438,7 +440,7 @@ export const m2Chavin: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [{ kind: UnitKind.CARAVAN, count: 5 }],
-          pos: { ref: 'site', dx: 0, dz: 10 },
+          pos: { ref: 'site', dx: 14, dz: 4 },
           radius: 10,
         },
       ],

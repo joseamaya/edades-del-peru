@@ -35,10 +35,11 @@ describe('terrain palettes', () => {
     expect(valley.valley + valley.slope + valley.loma + valley.summit).toBeCloseTo(1, 5);
   });
 
-  it('scopes the macro/AO softening to the Cusco valley palette', () => {
+  it('scopes the macro/AO softening to the mission valley palettes', () => {
     expect(TERRAIN_PALETTES.cusco_valley.macro).toEqual({ blend: 0.45, ao: 0.45, contrast: 1.06 });
+    expect(TERRAIN_PALETTES.chavin_valley.macro).toEqual({ blend: 0.5, ao: 0.45, contrast: 1.06 });
     for (const [id, palette] of Object.entries(TERRAIN_PALETTES)) {
-      if (id === 'cusco_valley') continue;
+      if (id === 'cusco_valley' || id === 'chavin_valley') continue;
       expect(palette.macro, id).toBeUndefined();
     }
   });

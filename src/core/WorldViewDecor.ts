@@ -31,7 +31,7 @@ import {
   CARAL_CITY_BLOCKERS,
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
-import { CHAVIN_CITY_LAYOUT, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
+import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN } from '../model/defs/cuscoCity';
 import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
@@ -42,8 +42,8 @@ import { WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
-import { SiteCrew } from '../rendering/SiteCrew';
-import type { CaralMayorPhase } from '../model/defs/caralPhases';
+import { SiteCrew, type CrewCast } from '../rendering/SiteCrew';
+import { CARAL_WORKER_ASSET_ID } from '../model/defs/modelAssets';
 import { buildCanalGeometry, canalFlowTexture } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
 import { DEFAULT_CANAL_WIDTH } from '../model/defs/canal';
@@ -467,31 +467,55 @@ export class WorldViewDecor {
         );
         attachCity(city, () => (this.game.caralCity = city));
         // Presentation-only crew: rigs in the scene, never units or obstacles (issue 422).
-        this.game.siteCrew?.dispose();
-        const crew = new SiteCrew(
-          this.game.scene,
-          (x, z) => this.game.terrain.getHeight(x, z),
-          CARAL_CAMP_ROUTE,
-          CARAL_CAMP_STATIONS,
-        );
-        this.game.siteCrew = crew;
-        crew.setPhase(this.game.sitePhase as CaralMayorPhase);
-        void crew.load().then((ok) => {
-          if (!current()) {
-            crew.dispose();
-            if (this.game.siteCrew === crew) this.game.siteCrew = null;
-            return;
-          }
-          if (!ok) console.warn('[site-crew] the worker rig did not load; the camp stays empty');
-        });
+        this.spawnSiteCrews(current, [
+          new SiteCrew(
+            this.game.scene,
+            (x, z) => this.game.terrain.getHeight(x, z),
+            CARAL_CAMP_ROUTE,
+            CARAL_CAMP_STATIONS,
+          ),
+        ]);
       }
     }
     if (def.id === 'chavin_site') {
-      // The kit draws the temple in its construction phase; the source GLB stays hidden and keeps the
-      // heritage click proxies.
+      // The kit draws the temples in their construction phase, the dwellings and the fair; the source GLB
+      // stays hidden and keeps the heritage click proxies.
       spawnKitCity('chavin_city', 'chavin', CHAVIN_CITY_LAYOUT, CHAVIN_PHASE_PLAN, (city) => {
         this.game.chavinCity = city;
       });
+      if (!this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        const mason = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 2 === 0 ? 'chavin_worker_m' : 'chavin_worker_f',
+        });
+        // Pilgrims: men and women of the valley, a religious specialist, and llamas carrying the offerings.
+        const pilgrim = (index: number): CrewCast => {
+          if (index % 4 === 3) return { asset: 'llama', variant: 'caravan' };
+          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'chavin_amauta_m' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'chavin_scout_m' : 'chavin_worker_f' };
+        };
+        const camp = (crew: (typeof CHAVIN_CREWS)['oldTemple']) =>
+          new SiteCrew(this.game.scene, heightAt, crew.route, crew.stations, {
+            countForPhase: (phase) => crew.phases[phase] ?? 0,
+            cast: mason,
+          });
+        const walk = CHAVIN_CREWS.pilgrims;
+        this.spawnSiteCrews(current, [
+          camp(CHAVIN_CREWS.oldTemple),
+          camp(CHAVIN_CREWS.newTemple),
+          new SiteCrew(this.game.scene, heightAt, walk.route, walk.stations, {
+            countForPhase: (phase) => walk.phases[phase] ?? 0,
+            workersFor: () => 0,
+            cast: pilgrim,
+            carry: false,
+            speed: 0.9,
+            dwell: [3, 9],
+            dwellClip: 'idle',
+            visibleDistance: 120,
+          }),
+        ]);
+      }
     }
     if (def.id === 'cusco_inca_site') {
       // The Blender kit draws the plaza, its buildings and Sacsayhuamán; the bare source GLB stays hidden.
@@ -581,6 +605,26 @@ export class WorldViewDecor {
   }
 
   /** Frame the authored site relative to a point (the pre-briefing backdrop). */
+  /**
+   * Replace the site's presentation-only crews: each takes the current phase and loads its rigs; a crew whose
+   * site was replaced while loading is disposed, and a rig that fails to load leaves its crew empty.
+   */
+  private spawnSiteCrews(current: () => boolean, crews: SiteCrew[]): void {
+    for (const crew of this.game.siteCrews) crew.dispose();
+    this.game.siteCrews = crews;
+    for (const crew of crews) {
+      crew.setPhase(this.game.sitePhase);
+      void crew.load().then((ok) => {
+        if (!current()) {
+          crew.dispose();
+          this.game.siteCrews = this.game.siteCrews.filter((c) => c !== crew);
+          return;
+        }
+        if (!ok) console.warn('[site-crew] a crew rig did not load; that crew stays empty');
+      });
+    }
+  }
+
   frameAuthoredSite(x: number, z: number): void {
     const framing = this.missionFraming(x, z);
     this.game.camera.moveTo(framing.x, framing.z, true);
