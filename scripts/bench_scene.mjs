@@ -159,7 +159,9 @@ const BUDGETS = {
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
   // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
   // and the 8-call cap leaves two calls of headroom.
-  m6_chimu_inca: { sceneTriangles: 530_000, sceneDrawCalls: 290, kitTriangles: 15_000, kitDrawCalls: 8 },
+  // 2026-12-06 (`--gpu`, the four-act rebuild: the ciudadela wall, the crew's heaps at the intake, a morning
+  // light): 425,747 / 256 with a 14,776 / 6 kit. Ratcheted to 470k / 282 (~10 %).
+  m6_chimu_inca: { sceneTriangles: 470_000, sceneDrawCalls: 282, kitTriangles: 15_000, kitDrawCalls: 8 },
   // Inca civil war opening: the Quito camp and Quipaipan. Measured 689,709 / 418; over the 600k target.
   // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
   // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
@@ -237,7 +239,9 @@ const BUDGETS = {
   m5_yahuar_pampa_late: { sceneTriangles: 565_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 18 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
-  m6_chimu_inca_late: { sceneTriangles: 815_000, sceneDrawCalls: 550, kitTriangles: 15_000, kitDrawCalls: 8 },
+  // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
+  // capitulated city): 545,190 / 477 with a 14,696 / 6 kit; ratcheted to 600k / 525 (~10 %).
+  m6_chimu_inca_late: { sceneTriangles: 600_000, sceneDrawCalls: 525, kitTriangles: 15_000, kitDrawCalls: 8 },
   // The battle of Quipaipan: measured ~967k / 673 before the mission-scoped arroyo and field. The late scene
   // includes the 0.5 s opening garrison (`t_guarnicion`); the probe disables the intro guard so the settle
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
@@ -412,7 +416,10 @@ try {
                 ? 'fundada'
                 : mission === 'm_lima'
                   ? 'ciudad'
-                  : 'in_use',
+                  : mission === 'm6_chimu_inca'
+                    ? // Act IV: the bank and the finished Inca centre stand beside the capitulated city.
+                      'inca_admin'
+                    : 'in_use',
           );
         }
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas

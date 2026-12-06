@@ -143,6 +143,8 @@ import {
 import {
   CHIMU_CITY_ANCHOR,
   CHIMU_SITE_ANCHOR,
+  CHIMU_PHASE_PLAN,
+  CHIMU_TAMBO,
   MOCHE_ADOBE_YARD,
   MOCHE_CITY_ANCHOR,
   MOCHE_HERITAGE_SINCE,
@@ -792,6 +794,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     scale: chimuLength(0.7),
     origin: chimuPoint({ x: 142.8, z: 65 }),
     anchor: CHIMU_SITE_ANCHOR,
+    phases: CHIMU_PHASE_PLAN,
+    // The Inca centre's card answers once its works stand.
+    heritageSince: { chimu_tambo: 'inca_works' },
     cameraHeight: chimuLength(55),
     framing: 'site-biased',
     heightField: {
@@ -809,12 +814,17 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 20,
         h: 11,
       },
+      // The Inca centre, turned to face the ciudadela (18 x 24 m on the ground).
+      { id: 'chimu_tambo', ...CHIMU_TAMBO, w: 18, d: 24, h: 4 },
     ],
     // The kit composition around the compound; the same layout derives the blockers.
     blockers: chimuCityBlockers(),
     simulationCollision: true,
     blockerPadding: chimuLength(0.5),
-    buildKeepout: [{ x: 0.744, z: 0.339, rx: 0.075, rz: 0.065 }],
+    buildKeepout: [
+      { x: 0.744, z: 0.339, rx: 0.075, rz: 0.065 },
+      { x: 0.609, z: 0.422, rx: 0.042, rz: 0.052 },
+    ],
     wallCollision: {
       // The north-coast kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],

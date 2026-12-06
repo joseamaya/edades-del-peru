@@ -38,6 +38,7 @@ describe('campaign heritage buildings', () => {
       'yahuar_carmenca',
       'chimu_compound',
       'chimu_canal',
+      'chimu_tambo',
       'colonial_church',
       'cusco_cabildo_1814',
       'independence_chapel',

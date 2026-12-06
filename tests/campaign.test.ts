@@ -578,11 +578,12 @@ describe('campaign educational content', () => {
     expect(m6Stills.every((image) => image.startsWith('media/chimu/cine-'))).toBe(true);
     expect(m6.epilogueImage).toContain('media/chimu/');
     const actTitles = m6.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(3);
+    // Four acts: Paramonga, the canal bank, the capitulation and the Inca centre.
+    expect(actTitles).toHaveLength(4);
     expect(actTitles[2]).toContain('Chan Chan');
     const surrender = m6.objectives.find((o) => o.id === 'obj_rendicion')!;
     expect(surrender.kind).toBe('hold');
-    expect(surrender.requires).toBe('obj_canal');
+    expect(surrender.requires).toBe('a2_defensa');
     expect(surrender.hidden).toBe(true);
     expect(m6.layout?.canal?.heritageId).toBe('chimu_canal');
     expect(m6.layout?.canal?.initiallyOpen).toBe(true);

@@ -32,10 +32,10 @@ representative massings, **not surveys and not historical photographs**.
 Sampled from the authored heightfields before placing. `ArchitectureCity` seats each piece on the lowest
 ground under its footprint and sinks it 0.08 m; the pads below are what the layouts were checked against:
 
-| Site | Pad |
-| --- | --- |
+| Site                                                           | Pad   |
+| -------------------------------------------------------------- | ----- |
 | Huacas de Moche (the flat huacas terrace, `mocheHeightmap.ts`) | 6.0 m |
-| Chan Chan (the Chimú terrace, `chimuHeightmap.ts`) | 5.0 m |
+| Chan Chan (the Chimú terrace, `chimuHeightmap.ts`)             | 5.0 m |
 
 Every placement seats within 0.1 m of its pad (a piece whose footprint reaches the pad edge sits on the
 lowest ground under it). The Huaca de la Luna's back reaches the foot of Cerro Blanco, which buries it by up
@@ -47,40 +47,47 @@ it lands flush on the 4.4 m terrace instead of floating on the 0.08 m sink.
 Ten Principled materials for the whole kit, ≤ 4 per piece, no textures in the GLBs. At runtime the shared
 PBR detail sets are mapped by `ARCH_SURFACES`.
 
-| Material | Runtime set | Use |
-| --- | --- | --- |
-| `MAT-Arch_MocheAdobe` | `plaster_detail`, kept colour | Huaca tiers, walls, halls, platforms |
-| `MAT-Arch_MocheAdobeDark` | `plaster_detail`, kept colour | Copings, kerbs, shadowed adobe |
-| `MAT-Arch_MochePlaster` | `plaster_detail`, kept colour | Lime-plastered summit rooms |
-| `MAT-Arch_MocheFriezeCream` | `plaster_detail`, kept colour | White frieze registers |
-| `MAT-Arch_MocheFriezeRed` | `plaster_detail`, kept colour | Red frieze registers and bands, elite dado |
-| `MAT-Arch_MocheOchre` | `plaster_detail`, kept colour | Yellow frieze registers and bands |
-| `MAT-Arch_MocheEarth` | `plaster_detail`, kept colour | Packed plaza floor, earth roofs, ramps |
-| `MAT-Arch_MocheWood` | `wood` | Door leaves, lintels, benches |
-| `MAT-Arch_MocheDark` | `plaster_detail`, kept colour | Doors, niches, openings, jars |
-| `MAT-Arch_MocheCane` | `plaster_detail`, kept colour | Cane-mat roofs of the compounds and workshops |
+| Material                    | Runtime set                   | Use                                           |
+| --------------------------- | ----------------------------- | --------------------------------------------- |
+| `MAT-Arch_MocheAdobe`       | `plaster_detail`, kept colour | Huaca tiers, walls, halls, platforms          |
+| `MAT-Arch_MocheAdobeDark`   | `plaster_detail`, kept colour | Copings, kerbs, shadowed adobe                |
+| `MAT-Arch_MochePlaster`     | `plaster_detail`, kept colour | Lime-plastered summit rooms                   |
+| `MAT-Arch_MocheFriezeCream` | `plaster_detail`, kept colour | White frieze registers                        |
+| `MAT-Arch_MocheFriezeRed`   | `plaster_detail`, kept colour | Red frieze registers and bands, elite dado    |
+| `MAT-Arch_MocheOchre`       | `plaster_detail`, kept colour | Yellow frieze registers and bands             |
+| `MAT-Arch_MocheEarth`       | `plaster_detail`, kept colour | Packed plaza floor, earth roofs, ramps        |
+| `MAT-Arch_MocheWood`        | `wood`                        | Door leaves, lintels, benches                 |
+| `MAT-Arch_MocheDark`        | `plaster_detail`, kept colour | Doors, niches, openings, jars                 |
+| `MAT-Arch_MocheCane`        | `plaster_detail`, kept colour | Cane-mat roofs of the compounds and workshops |
 
-LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece, with the three Luna stages, the Sol and the audiencia as
+LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece, with the three Luna stages, the Sol, the audiencia and the two Inca-centre stages as
 monument pieces
 (≤ 8k / 2.4k).
 
 ## Pieces
 
-| Asset | Composition | Footprint |
-| --- | --- | --- |
-| `luna_old` | The older Huaca de la Luna temple: five stepped tiers with frieze registers, upper temple, ramp | 22 × 20 m |
-| `luna_fill` | The rebuild: the new platform's first tiers, the old temple's upper tiers and the chambered fill | 30 × 24 m |
-| `luna_new` | The new temple: seven stepped tiers with frieze registers, upper temple on pillars, long ramp | 30 × 24 m |
-| `plaza_luna` | Plaza 1: packed floor, low walls on three sides with a gate, altar bench | none (walkable) |
-| `sol` | Four battered bodies stepping up to the back, painted bands, summit rooms, front arm and ramp | 30 × 30 m |
-| `compound` | Walled patio, partitions, two rooms under a cane roof, bench, jars | 10 × 8 m |
-| `compound_elite` | Plastered walls with a red dado, bench patio, roofed portico on posts | 14 × 11 m |
-| `workshop` | Low-walled yard, cane ramada, large jars, hearth | 10 × 8 m |
-| `adobe_yard` | Mud pit, drying rows of adobes, cured stacks, ramada | none (walkable) |
-| `platform` | Chimú: two battered tiers, a plastered summit room and a stepped front ramp | 14 × 14.4 m (with the ramp) |
-| `plaza` | Chimú: packed-earth floor inside a low adobe kerb | none (walkable) |
-| `niche_wall` | Chimú wall with four recessed niches on the front | 10.1 × 1.5 m |
-| `audiencia` | Raised Chimú hall with niches and a stepped upper volume | 9 × 7 m |
+| Asset              | Composition                                                                                      | Footprint                   |
+| ------------------ | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| `luna_old`         | The older Huaca de la Luna temple: five stepped tiers with frieze registers, upper temple, ramp  | 22 × 20 m                   |
+| `luna_fill`        | The rebuild: the new platform's first tiers, the old temple's upper tiers and the chambered fill | 30 × 24 m                   |
+| `luna_new`         | The new temple: seven stepped tiers with frieze registers, upper temple on pillars, long ramp    | 30 × 24 m                   |
+| `plaza_luna`       | Plaza 1: packed floor, low walls on three sides with a gate, altar bench                         | none (walkable)             |
+| `sol`              | Four battered bodies stepping up to the back, painted bands, summit rooms, front arm and ramp    | 30 × 30 m                   |
+| `compound`         | Walled patio, partitions, two rooms under a cane roof, bench, jars                               | 10 × 8 m                    |
+| `compound_elite`   | Plastered walls with a red dado, bench patio, roofed portico on posts                            | 14 × 11 m                   |
+| `workshop`         | Low-walled yard, cane ramada, large jars, hearth                                                 | 10 × 8 m                    |
+| `adobe_yard`       | Mud pit, drying rows of adobes, cured stacks, ramada                                             | none (walkable)             |
+| `platform`         | Chimú: two battered tiers, a plastered summit room and a stepped front ramp                      | 14 × 14.4 m (with the ramp) |
+| `plaza`            | Chimú: packed-earth floor inside a low adobe kerb                                                | none (walkable)             |
+| `niche_wall`       | Chimú wall with four recessed niches on the front                                                | 10.1 × 1.5 m                |
+| `audiencia`        | Raised Chimú hall with niches and a stepped upper volume                                         | 9 × 7 m                     |
+| `ciudadela_wall`   | Chimú: a 12 m run of the battered perimeter wall, 6.5 m high, with a checker frieze              | 12.2 × 2.9 m                |
+| `ciudadela_gate`   | Chimú: the same wall with the single 3 m doorway and plastered jambs                             | 12.2 × 2.9 m (doorway open) |
+| `depositos`        | Chimú: a block of storerooms in rows with trapezoid niches                                       | 9.1 × 7.1 m                 |
+| `dam_works`        | The crew's heaps at the canal intake: stone, earth baskets, stakes                               | 5.8 × 3.6 m                 |
+| `dam`              | A stone-and-earth bank across the canal with a row of stakes                                     | 7 × 3.4 m                   |
+| `inca_tambo_works` | Inca centre under construction: footings, half-raised walls, scaffolds, adobe stacks             | 24.4 × 18.6 m               |
+| `inca_tambo`       | Inca centre: adobe enclosure, kallanka under a cane roof, ushnu, trapezoid doorways              | 24.4 × 18.6 m               |
 
 ## Compositions
 
@@ -93,23 +100,31 @@ monument pieces
   temple.
 - **Chan Chan (`m6_chimu_inca`).** A 24 × 17 m compound plaza, the terraced platform with the audiencia on
   its summit, two niched walls on the flanks, two on the north and two on the south with the **6 m central
-  gate** the approach passes through.
+  gate** the approach passes through. Around it stands a **ciudadela**: a perimeter of `ciudadela_wall`
+  runs on the north, south and west with the single doorway (`ciudadela_gate`) in the north wall and two
+  `depositos` inside. West of the city, on the level strip, the canal intake carries `dam_works` until the
+  `dam` phase and then the `dam`; the Inca centre (`inca_tambo_works`, then `inca_tambo` in `inca_admin`)
+  faces east towards the city. See [`chimu-site.md`](./chimu-site.md) for the four phases.
 
 At Chan Chan the ramps are solid and included in the footprints. At the Huacas de Moche the Luna and Sol
 ramps stay walkable so units reach the façade foot; the Sol's front arm is solid.
 
 ## Attested elements and abstractions
 
-| Element | Source status | In game |
-| --- | --- | --- |
-| Huaca del Sol | Documented platform built in segments of marked adobes; original height inferred | Four battered bodies, painted bands, front arm and ramp. |
-| Huaca de la Luna | Documented superposed temples, each filling and encasing the one before | Three stages: old temple, fill, new temple. |
-| Stepped façade with friezes | Documented (registers in red, yellow, white and black) | Colour panels per tier, never iconographic copies. |
-| Plaza 1 | Documented plaza in front of the façade | Walled plaza with a gate and an altar bench. |
-| Urban core | Documented compounds and workshops between the huacas | Representative compounds, elite residences and workshops. |
-| Adobe yard | Marked adobes documented; yard location and plan not | A yard beside the Luna, opened by the canal. |
-| Chan Chan compound and audiencias | Documented adobe compounds and audiencias | Niched walls, terraced platform and audiencia. |
-| Exact dimensions, tier counts, niche counts | Not reproduced | Marked `inferred` in the manifests; never a survey. |
+| Element                                     | Source status                                                                    | In game                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Huaca del Sol                               | Documented platform built in segments of marked adobes; original height inferred | Four battered bodies, painted bands, front arm and ramp.          |
+| Huaca de la Luna                            | Documented superposed temples, each filling and encasing the one before          | Three stages: old temple, fill, new temple.                       |
+| Stepped façade with friezes                 | Documented (registers in red, yellow, white and black)                           | Colour panels per tier, never iconographic copies.                |
+| Plaza 1                                     | Documented plaza in front of the façade                                          | Walled plaza with a gate and an altar bench.                      |
+| Urban core                                  | Documented compounds and workshops between the huacas                            | Representative compounds, elite residences and workshops.         |
+| Adobe yard                                  | Marked adobes documented; yard location and plan not                             | A yard beside the Luna, opened by the canal.                      |
+| Chan Chan compound and audiencias           | Documented adobe compounds and audiencias                                        | Niched walls, terraced platform and audiencia.                    |
+| Ciudadela perimeter and single entrance     | Documented: high battered walls with one north entrance                          | A compressed perimeter with one doorway; height and run inferred. |
+| Storerooms (depósitos)                      | Documented rows of storerooms inside the ciudadelas                              | Two blocks with trapezoid niches; counts inferred.                |
+| The bank at the intake                      | Not recorded; a playable abstraction of the canal cut                            | Heaps, then a stone-and-earth bank.                               |
+| Inca administrative centre                  | Documented on the north coast (Farfán, Mackey 2010); this one is inferred        | Kallanka, ushnu and enclosure; not a specific site.               |
+| Exact dimensions, tier counts, niche counts | Not reproduced                                                                   | Marked `inferred` in the manifests; never a survey.               |
 
 ## Evidence
 

@@ -681,132 +681,228 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
   expect(errors).toEqual([]);
 });
 
-test('plays m6 by advancing and cutting the canal with real orders', async ({ page }) => {
-  test.setTimeout(120_000);
+test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the Inca centre', async ({ page }) => {
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&noloop=1');
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
-  const start = page.getByRole('button', { name: /COMENZAR MISIÓN/ });
-  await start.waitFor({ state: 'visible', timeout: 15_000 });
-  await start.click();
-  await start.waitFor({ state: 'detached', timeout: 15_000 });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra del Norte' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const ids = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).map((u: any) => u.id);
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     const hero = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'tupac_yupanqui') as any;
-    const armyIds = ids.filter((id) => id !== hero?.id);
-    const base = g.playerCenter(0) as { x: number; z: number };
-    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    const canal = g.canalSite as { x: number; z: number } | null;
-    const orderUnits = (unitIds: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const order = (x: number, z: number) => orderUnits(ids, x, z);
-    const dt = 1 / 60;
-    let t = 0;
-    const advance = m.getObjectiveAnchor('obj_avanzar') ?? { x: enemy.pos.x - 18, z: enemy.pos.z };
-    order(advance.x, advance.z);
-    // Stop at the objective, not after a fixed window: a 300 s stroll let the 260 s counterattack raze
-    // the empty camp while the army stood at Chan Chan.
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !hero || workers.length < 5) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u.id !== hero.id)
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Like a player: an idle worker goes back to the seam the act needs, nearest to the camp, even when it
+    // still holds a partial load of something else.
+    const mine = (resource: string) => {
+      for (const u of workers) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) =>
+              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+
+    // Act I: the line clears Paramonga and the prince follows it in; the workers quarry behind.
+    const paramonga = point('obj_avanzar');
     let clearFor = 0;
-    for (let i = 0; i < Math.ceil(180 / dt) && !m.ended && m.getObjectiveState('obj_avanzar') !== 'completed'; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      // Paramonga is garrisoned: the line clears it while the protected prince waits at the camp, then
-      // the whole column advances together.
-      if (i % Math.ceil(4 / dt) === 0) orderUnits(armyIds, advance.x, advance.z);
-      const threats = [...g.units.values()].some(
-        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - advance.x, u.pos.z - advance.z) < 30,
-      );
-      clearFor = threats ? 0 : clearFor + dt;
-      if (clearFor > 6 && hero && !hero.dead) order(advance.x, advance.z);
-      g.update(dt, t);
-      t += dt;
-    }
-    const afterParamonga = m.getObjectiveState('obj_avanzar') as string;
-    // The prince is the protected commander; the harness restores him before the retreat so the
-    // protect goal tests the mission flow, not one stray sling stone from the Paramonga garrison.
-    if (hero && !hero.dead) hero.hp = hero.maxHp;
-    // The prince has done his part at Paramonga: back to the camp while the line takes the canal.
-    if (hero) orderUnits([hero.id], base.x, base.z);
-    if (canal) orderUnits(armyIds, canal.x, canal.z);
-    for (let i = 0; i < Math.ceil(120 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-      // Reaching the canal is enough to open its field card; do not spend the whole window there.
-      const nearCanal = [...g.units.values()].filter(
-        (u: any) => u.owner === 0 && !u.dead && Math.hypot(u.pos.x - canal!.x, u.pos.z - canal!.z) < 12,
-      ).length;
-      if (nearCanal >= 4) break;
-    }
-    // Reaching the canal only activates the gate: the player must close it through its field card.
-    const atCanal = m.getObjectiveState('obj_canal') as string;
-    const openAtCanal = g.isCanalOpen() as boolean;
-    const wonAtCanal = m.won as boolean | null;
-    g.selectedUnits = [];
-    g.selectedBuilding = null;
-    g.selectedHeritage = 'chimu_canal';
-    g.refreshSelectionVisuals();
-    // The arrival at the canal opens its act card, and the card pauses the mission clock.
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    for (let i = 0; i < 12; i++) g.update(dt, t + i * dt);
-    const close = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Cerrar compuerta'));
-    close?.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }));
-    // Evaluate the mission directly: the act card may pause the runtime on the same frame.
-    for (let i = 0; i < 20; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      m.update(dt, t + 0.2 + i * dt);
-    }
-    const atSurrender = m.getObjectiveState('obj_rendicion') as string;
-    const wonAtSurrender = m.won as boolean | null;
-    // Act III: march to Chan Chan with a real move order and hold the surrender for 30 s.
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).map((u: any) => u.id);
-    g.executeCommand(
-      { kind: 'order', unitIds: army, order: { kind: 'move', target: { x: anchor.x, z: anchor.z } }, clear: true },
-      false,
+    const avanzar = runUntil(
+      'obj_avanzar',
+      240,
+      () => {
+        const alive = army();
+        if (alive.length)
+          g.executeCommand(
+            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: paramonga }, clear: true },
+            false,
+          );
+        const threats = [...g.units.values()].some(
+          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - paramonga.x, u.pos.z - paramonga.z) < 30,
+        );
+        clearFor = threats ? 0 : clearFor + 4;
+        if (clearFor >= 8 && !hero.dead) bot.move([hero.id], paramonga.x, paramonga.z);
+        mine('stone');
+      },
+      4,
     );
-    for (let i = 0; i < Math.ceil(90 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-    }
+    const piedraBefore = bot.state('a2_piedra');
+
+    // Act II: the stone goes to the intake, the crew throws the bank, the gate is closed and the bank held.
+    const intake = point('a2_piedra');
+    bot.move([hero.id], center.pos.x, center.pos.z);
+    bot.move(army(), intake.x + 4, intake.z - 6);
+    const stoneII = stockUp('stone', 150, 240);
+    bot.move(ids(workers), intake.x, intake.z);
+    let loadsII = 0;
+    const piedra = runUntil('a2_piedra', 120, () => {
+      if (bot.deliver('chimu_canal')) loadsII++;
+    });
+    const dique = runUntil('a2_dique', 120, () => bot.move(ids(workers), intake.x, intake.z));
+    phases.dique = g.sitePhase;
+    const openBefore = g.isCanalOpen() as boolean;
+    bot.visit('chimu_canal', 'Cerrar compuerta');
+    bot.run(1);
+    const canal = bot.state('obj_canal');
+    // The soldiers hold the bank against the column from the city; the workers go to the silver seams.
+    const defensa = runUntil(
+      'a2_defensa',
+      200,
+      () => {
+        const alive = army();
+        if (alive.length)
+          g.executeCommand(
+            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: intake }, clear: true },
+            false,
+          );
+        mine('silver');
+      },
+      4,
+    );
+
+    // Act III: the army marches to Chan Chan and holds the capitulation.
+    const rendicionBefore = bot.state('obj_rendicion');
+    const anchor = point('obj_rendicion');
+    const rendicion = runUntil(
+      'obj_rendicion',
+      200,
+      () => {
+        bot.move(army(), anchor.x, anchor.z + 16);
+        mine('silver');
+      },
+      5,
+    );
+    const teams = g.players.map((p: any) => p.team);
+
+    // Act IV: the goldsmiths' silver, then the Inca centre: lay it out, hand over the adobes, raise it.
+    const silver = stockUp('silver', 200, 240);
+    const site = point('a4_orfebres');
+    bot.move(ids(workers), site.x, site.z + 18);
+    let loadsSilver = 0;
+    const orfebres = runUntil('a4_orfebres', 150, () => {
+      if (bot.deliver('chimu_compound')) loadsSilver++;
+    });
+    const tambo = point('a4_trazo');
+    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), tambo.x, tambo.z));
+    phases.trazo = g.sitePhase;
+    const stoneIV = stockUp('stone', 200, 300);
+    bot.move(ids(workers), tambo.x, tambo.z);
+    let loadsIV = 0;
+    const adobes = runUntil('a4_adobes', 120, () => {
+      if (bot.deliver('chimu_tambo')) loadsIV++;
+    });
+    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), tambo.x, tambo.z));
+    phases.obra = g.sitePhase;
+    bot.run(3);
     return {
-      afterParamonga,
-      atCanal,
-      openAtCanal,
-      wonAtCanal,
-      card: !!close,
-      closed: !g.isCanalOpen(),
-      canal: m.getObjectiveState('obj_canal') as string,
-      atSurrender,
-      wonAtSurrender,
-      surrender: m.getObjectiveState('obj_rendicion') as string,
+      setup: true,
+      avanzar,
+      piedraBefore,
+      stoneII,
+      piedra,
+      loadsII,
+      dique,
+      openBefore,
+      canal,
+      defensa,
+      rendicionBefore,
+      rendicion,
+      teams,
+      silver,
+      orfebres,
+      loadsSilver,
+      trazo,
+      stoneIV,
+      adobes,
+      loadsIV,
+      obra,
+      phases,
+      marks,
+      hero: hero.dead ? 'dead' : 'alive',
+      minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
   });
-  expect(out.afterParamonga).toBe('completed');
-  expect(out.atCanal, JSON.stringify(out)).toBe('activo');
-  expect(out.openAtCanal, JSON.stringify(out)).toBe(true);
-  expect(out.wonAtCanal, 'the mission is not won at the canal').not.toBe(true);
-  expect(out.card, 'the field card exposes the close action').toBe(true);
-  expect(out.closed, JSON.stringify(out)).toBe(true);
-  expect(out.canal, JSON.stringify(out)).toBe('completed');
-  expect(out.atSurrender, 'closing the gate opens the surrender').toBe('activo');
-  expect(out.wonAtSurrender, 'the canal alone does not end the mission').not.toBe(true);
-  expect(out.surrender).toBe('completed');
+  const why = JSON.stringify(out);
+  expect(out.setup, why).toBe(true);
+  expect(out.avanzar, why).toBe('completed');
+  expect(out.piedraBefore, 'Paramonga opens the canal act').toBe('activo');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.dique, why).toBe('completed');
+  expect(out.phases?.dique, 'the bank stands after the work turn').toBe('dam');
+  expect(out.openBefore, 'the bank alone does not close the gate').toBe(true);
+  expect(out.canal, why).toBe('completed');
+  expect(out.defensa, why).toBe('completed');
+  expect(out.rendicionBefore, 'the capitulation waits for the bank to hold').toBe('activo');
+  expect(out.rendicion, why).toBe('completed');
+  expect(out.teams?.[0], 'Chan Chan capitulates into a truce').toBe(out.teams?.[1]);
+  expect(out.orfebres, why).toBe('completed');
+  expect(out.trazo, why).toBe('completed');
+  expect(out.phases?.trazo, 'the Inca centre goes up').toBe('inca_works');
+  expect(out.adobes, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.obra, 'the Inca centre stands').toBe('inca_admin');
+  expect(out.objectives?.obj_comandante, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~10.4 simulated minutes, locked to 9–20 like Moche (a player,
+  // slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('chimu_site');
-  expect(out.won).toBe(true);
+  expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
 

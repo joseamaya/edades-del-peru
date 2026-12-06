@@ -85,6 +85,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm5_yahuar_pampa') return null;
     return { ...save, version: 14 };
   },
+  // v14 → v15 rebuilt m6 into four acts (Paramonga, the canal bank, the capitulation and the Inca centre)
+  // with new hidden objectives and site phases: a mid-mission save points at objectives that no longer exist.
+  14: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm6_chimu_inca') return null;
+    return { ...save, version: 15 };
+  },
 };
 
 export type MigrationResult =

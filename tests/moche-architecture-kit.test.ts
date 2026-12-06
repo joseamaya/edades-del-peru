@@ -76,8 +76,15 @@ describe('moche architecture kit', () => {
     expect(names).toEqual([
       'adobe_yard',
       'audiencia',
+      'ciudadela_gate',
+      'ciudadela_wall',
       'compound',
       'compound_elite',
+      'dam',
+      'dam_works',
+      'depositos',
+      'inca_tambo',
+      'inca_tambo_works',
       'luna_fill',
       'luna_new',
       'luna_old',
@@ -88,7 +95,15 @@ describe('moche architecture kit', () => {
       'sol',
       'workshop',
     ]);
-    const monuments = new Set(['luna_old', 'luna_fill', 'luna_new', 'sol', 'audiencia']);
+    const monuments = new Set([
+      'luna_old',
+      'luna_fill',
+      'luna_new',
+      'sol',
+      'audiencia',
+      'inca_tambo',
+      'inca_tambo_works',
+    ]);
     for (const [name, manifest] of manifests) {
       const budget = monuments.has(name) ? MONUMENT : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
@@ -221,7 +236,9 @@ describe('north-coast layouts', () => {
   it('blocks the Chimú compound but keeps the south gate open', () => {
     const blockers = chimuCityBlockers();
     const a = CHIMU_CITY_ANCHOR;
-    expect(blockers).toHaveLength(8);
+    // The compound (8), the ciudadela's eight wall stretches and two storerooms, the works (3) and the
+    // doorway's two halves.
+    expect(blockers).toHaveLength(23);
     expect(blockersCover(blockers, a.x, a.z - 1), 'platform').toBe(true);
     expect(blockersCover(blockers, a.x, a.z + 11.5), 'south gate').toBe(false);
     expect(blockersCover(blockers, a.x - 8, a.z + 11.5), 'south wall').toBe(true);
@@ -229,19 +246,28 @@ describe('north-coast layouts', () => {
   });
 
   it('has no overlapping buildings and ≥2 m gaps, except the stacked audiencia and the Luna stages', () => {
+    // The ciudadela's wall stretches join at the corners, and its storerooms stand against the perimeter and
+    // the compound as in the excavated plans: they must not overlap the buildings, but no street runs there.
+    const perimeter = new Set(['ciudadela_wall', 'ciudadela_gate']);
+    const abutting = new Set([...perimeter, 'depositos']);
     for (const layout of [MOCHE_CITY_LAYOUT, CHIMU_CITY_LAYOUT]) {
       // The old temple and its rebuild never stand together: the rebuild replaces it.
-      const solid = layoutBlockers(
-        layout.filter((placement) => !placement.lift && placement.asset !== 'luna_old'),
-        MOCHE_KIT_FOOTPRINTS,
-      );
+      const placed = layout.filter((placement) => !placement.lift && placement.asset !== 'luna_old');
+      const solid = layoutBlockers(placed, MOCHE_KIT_FOOTPRINTS);
+      const kept = placed.filter((placement) => MOCHE_KIT_FOOTPRINTS[placement.asset]);
       for (let i = 0; i < solid.length; i++) {
         for (let j = i + 1; j < solid.length; j++) {
           const a = solid[i]!;
           const b = solid[j]!;
           const dx = Math.abs(a.x - b.x) - (a.w + b.w) / 2;
           const dz = Math.abs(a.z - b.z) - (a.d + b.d) / 2;
+          const pa = kept[i]!.asset;
+          const pb = kept[j]!.asset;
+          if (perimeter.has(pa) && perimeter.has(pb)) continue;
+          // A piece that stands until a phase and one that stands from it never share the ground.
+          if ((a.until && a.until === b.since) || (b.until && b.until === a.since)) continue;
           expect(dx < 0 && dz < 0, `pieces ${i}/${j} overlap`).toBe(false);
+          if (abutting.has(pa) || abutting.has(pb)) continue;
           if (dx >= 0 && dz < 0) expect(dx, `x passage ${i}/${j}`).toBeGreaterThanOrEqual(2);
           if (dz >= 0 && dx < 0) expect(dz, `z passage ${i}/${j}`).toBeGreaterThanOrEqual(2);
         }

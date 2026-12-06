@@ -537,32 +537,45 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
     const canal = g.canalSite as { x: number; z: number } | null;
     const setPos = (x: number, z: number) => tupac.pos.set(x, g.terrain.getHeight(x, z), z);
     const group = g.scene.getObjectByName('canal');
-    // The gate is locked until the army reaches Paramonga and the canal objective activates.
+    let t = 0;
+    const run = (seconds: number) => {
+      for (let i = 0; i < Math.ceil(seconds * 60) && !m.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(1 / 60, t);
+        t += 1 / 60;
+      }
+    };
+    // The gate is locked until the bank stands: reaching Paramonga only opens the stone deliveries.
     const lockedOpen = g.toggleCanal() as boolean;
-    // Paramonga is its own point in the valley now, not an offset from Chan Chan.
     const paramonga = m.getObjectiveAnchor('obj_avanzar') as { x: number; z: number };
     setPos(paramonga.x, paramonga.z);
-    g.update(1 / 60, 0);
-    // The Act II card opens on reaching Paramonga; the player closes it before acting.
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    g.update(1 / 60, 0.01);
-    const afterParamonga = m.getObjectiveState('obj_canal') as string;
+    run(0.5);
+    const afterParamonga = {
+      piedra: m.getObjectiveState('a2_piedra') as string,
+      canal: m.getObjectiveState('obj_canal') as string,
+      stillLocked: g.toggleCanal() as boolean,
+    };
+    // The deliveries and the work turn are played in campaign-playtest: mark them done so the bank stands.
+    for (const id of ['a2_piedra', 'a2_dique']) m.objState.set(id, 'completed');
+    run(1);
     if (!canal) return { afterParamonga, canal: false, won: m.won as boolean | null };
     // Reaching the canal is not cutting it: the objective stays active and the water keeps running.
     setPos(canal.x, canal.z);
-    g.update(1 / 60, 0);
+    run(0.2);
     // Open the field card the way clicking the canal does, so the HUD renders its action.
     g.selectedUnits = [];
     g.selectedBuilding = null;
     g.selectedHeritage = 'chimu_canal';
     g.refreshSelectionVisuals();
     // Let the stopped loop's HUD tick render the field card before the click.
-    for (let i = 1; i <= 12; i++) g.update(1 / 60, 0.05 + i / 60);
+    for (let i = 1; i <= 12; i++) g.update(1 / 60, t + i / 60);
+    t += 0.25;
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     return {
       afterParamonga,
       canal: true,
       lockedOpen,
+      phase: g.sitePhase as string,
       atCanal: m.getObjectiveState('obj_canal') as string,
       openAtCanal: g.isCanalOpen() as boolean,
       wonAtCanal: m.won as boolean | null,
@@ -575,7 +588,8 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
   });
   expect(setup.canal).toBe(true);
   expect(setup.lockedOpen, 'the gate is locked before Paramonga').toBe(true);
-  expect(setup.afterParamonga).toBe('activo');
+  expect(setup.afterParamonga).toEqual({ piedra: 'activo', canal: 'pendiente', stillLocked: true });
+  expect(setup.phase, 'the work turn raised the bank').toBe('dam');
   expect(setup.atCanal, 'reaching the canal does not complete the objective').toBe('activo');
   expect(setup.openAtCanal).toBe(true);
   expect(setup.wonAtCanal, 'the mission cannot be won from the canal alone').not.toBe(true);
@@ -595,45 +609,64 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
     return {
       closed: !g.isCanalOpen(),
       canalObjective: g.mission.getObjectiveState('obj_canal') as string,
+      defence: g.mission.getObjectiveState('a2_defensa') as string,
       surrender: g.mission.getObjectiveState('obj_rendicion') as string,
       won: g.mission.won as boolean | null,
     };
   });
   expect(closed.closed).toBe(true);
   expect(closed.canalObjective).toBe('completed');
-  expect(closed.surrender, 'closing the gate opens the surrender, not victory').toBe('activo');
+  expect(closed.defence, 'closing the gate brings Chan Chan out against the bank').toBe('activo');
+  expect(closed.surrender).toBe('pendiente');
   expect(closed.won).not.toBe(true);
 
-  // Act III: the army marches to Chan Chan and holds the surrender.
+  // Act III: once the bank is held, the army marches to Chan Chan and holds the surrender.
   const surrender = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const m = g.mission;
-    // The surrender anchors on the mission focus (Chan Chan), not on the kit's composition anchor.
-    const anchor = m.getObjectiveAnchor('obj_rendicion') as { x: number; z: number };
-    // The whole army marches: the commander is a required protect objective, and the four-unit slice
-    // left him behind at the canal.
+    m.objState.set('a2_defensa', 'completed');
+    // The whole army marches: the commander is a required protect objective.
     const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead) as any[];
     const placeAt = (point: { x: number; z: number }): void => {
       for (const u of army) u.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
     };
-    placeAt(anchor);
     const dt = 1 / 60;
     let t = 0.1;
-    // The hold is 30 s; leave margin for the act card that opens when the gate closes.
-    for (let i = 0; i < Math.ceil(36 / dt) && !m.ended; i++) {
+    for (let i = 0; i < 30; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      placeAt(anchor);
+      g.update(dt, t);
+      t += dt;
+    }
+    // The surrender anchors on the mission focus (Chan Chan), not on the kit's composition anchor.
+    const anchor = m.getObjectiveAnchor('obj_rendicion') as { x: number; z: number };
+    const hold = { x: anchor.x, z: anchor.z };
+    placeAt(hold);
+    // The hold is 30 s; leave margin for the act card.
+    for (let i = 0; i < Math.ceil(36 / dt) && m.getObjectiveState('obj_rendicion') !== 'completed'; i++) {
+      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      placeAt(hold);
+      g.update(dt, t);
+      t += dt;
+    }
+    for (let i = 0; i < 30; i++) {
+      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(dt, t);
       t += dt;
     }
     return {
       surrender: m.getObjectiveState('obj_rendicion') as string,
       won: m.won as boolean | null,
+      teams: g.players.map((p: any) => p.team),
+      goldsmiths: m.getObjectiveState('a4_orfebres') as string,
+      layout: m.getObjectiveState('a4_trazo') as string,
       progress: m.getObjectiveProgress('obj_rendicion'),
     };
   });
   expect(surrender.surrender, JSON.stringify(surrender)).toBe('completed');
-  expect(surrender.won).toBe(true);
+  expect(surrender.won, 'the surrender opens the Inca centre, not victory').not.toBe(true);
+  expect(surrender.teams[1], 'Chan Chan capitulates into a truce').toBe(surrender.teams[0]);
+  expect(surrender.goldsmiths).toBe('activo');
+  expect(surrender.layout).toBe('activo');
 });
 
 test('authored campaign geography spawns its local base and features', async ({ context }) => {

@@ -33,6 +33,7 @@ export type HeritageBuildingId =
   | 'yahuar_carmenca'
   | 'chimu_compound'
   | 'chimu_canal'
+  | 'chimu_tambo'
   | 'colonial_church'
   | 'cusco_cabildo_1814'
   | 'independence_chapel'
@@ -436,6 +437,17 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: 'Dossier de la Guerra chimú-inca · Cieza, Señorío, cap. LVIII; Moseley y Day 1982; Ortloff et al. 1982',
     operation: 'toggle-canal',
     sources: ['docs/historia/campanas/chimu_inca.md', 'docs/historia/arquitectura.md'],
+  },
+  chimu_tambo: {
+    id: 'chimu_tambo',
+    name: 'Centro administrativo inca',
+    sector: 'Chimú',
+    role: 'Sede del orden inca en el valle de Moche',
+    summary:
+      'Tras la conquista, los incas gobernaron la costa norte desde centros administrativos levantados junto a los centros chimúes, con adobe de la costa y formas del Cusco: portadas y nichos trapezoidales, una kallanka y un ushnu. En el valle de Jequetepeque, Farfán se rehízo así sobre un centro chimú. El juego levanta uno al oeste de Chan Chan; su sitio y su planta son una abstracción.',
+    confidence: 'práctica documentada en la costa norte (Farfán); sitio y planta abstraídos',
+    citation: 'Mackey 2010, Farfán bajo el dominio inca; dossier de la Guerra chimú-inca',
+    sources: ['docs/historia/campanas/chimu_inca.md'],
   },
   colonial_church: {
     id: 'colonial_church',

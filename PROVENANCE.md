@@ -775,17 +775,18 @@ slot is absent (offline / without assets).
 
 ### Chimú (m6) intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/chimu/intro-{paramonga,canal,rendicion,epilogo}.webp` (960x540, WebP q58).
+- **Location**: `public/media/chimu/intro-{paramonga,canal,rendicion,tambo,epilogo}.webp` (960x540, WebP q58).
 - **Source**: captured from the game itself by `scripts/capture_chimu_intro.mjs` on the 256 m north-coast
-  transect: the Inca camp, Paramonga and the Chan Chan canal, plus a dusk epilogue. Rendered without the
+  transect, each at its site phase: Paramonga, the bank across the canal, the ciudadela and the Inca
+  centre, plus a dusk epilogue. Rendered without the
   HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_chimu_intro.mjs` (one with `--only=ID`) after art changes.
 - **Runtime**: the briefing and the "Tu senda" card use the approved Blender render
-  `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`. The act cards use the Paramonga, canal
-  and capitulation captures; the intro beats are cinema stills (`cine-*`, below); the victory epilogue
+  `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`. The act cards use the Paramonga, canal,
+  ciudadela and Inca-centre captures; the intro beats are cinema stills (`cine-*`, below); the victory epilogue
   uses `intro-epilogo`.
-- **Content**: project-owned game captures (authored Chimú heightfield, the reused `chimu_site` compound and
-  the procedural camps). The captures are recreations of the game's own scenes: never historical
+- **Content**: project-owned game captures (authored Chimú heightfield, the `chimu_site` compound with
+  the Moche-kit ciudadela, bank and Inca-centre pieces, and the procedural camps). The captures are recreations of the game's own scenes: never historical
   photographs and not Blender renders. The briefing render is the `m6_chimu-intro` manifest record.
 - **Review**: no human art-review gate applies to the in-engine captures; the authored briefing render was
   approved by a recorded human review, and the reused Chimú GLB is tracked in #343, not in the manifest.

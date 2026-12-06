@@ -5,8 +5,8 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Chimú–Inca intro, chapter-card and epilogue images from the game itself (an in-engine
- * recreation, never a historical photograph): the north coast, Paramonga, the Chan Chan canal, the
- * capitulation and a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900 and stored as 960x540 WebP in
+ * recreation, never a historical photograph): the north coast, Paramonga, the canal bank, the
+ * ciudadela, the Inca centre and a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900 and stored as 960x540 WebP in
  * public/media/chimu/.
  *
  * Usage: node scripts/capture_chimu_intro.mjs [--only=canal]
@@ -20,15 +20,31 @@ const SHOTS = [
     centre: 'paramonga',
     cinematic: { eye: [-28, 16, 22], look: [0, 3, 0], fov: 50, time: 0.5 },
   },
-  { id: 'canal', anchor: 'canal', height: 38, time: 0.56 },
+  // Act II: the crew's bank across the intake, with the ciudadela beyond.
+  {
+    id: 'canal',
+    anchor: 'canal',
+    phase: 'dam',
+    cinematic: { eye: [2, 11, 14], look: [17, 1, -3], fov: 50, time: 0.56 },
+  },
+  // Act III: the ciudadela wall and its single doorway.
   {
     id: 'rendicion',
     anchor: 'site',
-    cinematic: { eye: [-36, 18, 30], look: [0, 3, 0], fov: 50, time: 0.4 },
+    phase: 'dam',
+    cinematic: { eye: [-30, 18, -42], look: [0, 3, -10], fov: 50, time: 0.4 },
+  },
+  // Act IV: the Inca administrative centre beside the conquered city.
+  {
+    id: 'tambo',
+    anchor: 'tambo',
+    phase: 'inca_admin',
+    cinematic: { eye: [-30, 18, 26], look: [2, 2, 0], fov: 50, time: 0.45 },
   },
   {
     id: 'epilogo',
     anchor: 'site',
+    phase: 'inca_admin',
     cinematic: { eye: [-42, 20, 38], look: [0, 3, 0], fov: 50, time: 0.24 },
   },
 ];
@@ -70,16 +86,21 @@ try {
         const enemy = g.resolveMissionPoint({ ref: 'enemy', dx: 0, dz: 0 });
         const canal = g.canalSite ?? site;
         const base = g.playerCenter(0);
-        // Paramonga is the approach west of Chan Chan's centre, not the capital itself.
-        const paramonga = { x: enemy.x - 24, z: enemy.z };
+        // Paramonga is its own fortress up the valley, not an offset from the capital.
+        const paramonga = g.mission.getObjectiveAnchor('obj_avanzar') ?? { x: enemy.x - 24, z: enemy.z };
+        // The Inca centre stands on the level strip west of the city (CHIMU_TAMBO).
+        const tambo = { x: 156, z: 108 };
+        if (shot.phase) g.setSitePhase(shot.phase);
         const centre =
           shot.anchor === 'canal'
             ? canal
-            : shot.anchor === 'site'
-              ? site
-              : shot.centre === 'paramonga'
-                ? paramonga
-                : { x: base.x, z: base.z };
+            : shot.anchor === 'tambo'
+              ? tambo
+              : shot.anchor === 'site'
+                ? site
+                : shot.centre === 'paramonga'
+                  ? paramonga
+                  : { x: base.x, z: base.z };
         g.sky.setTimeOfDay(shot.time ?? 0.5);
         let t = 1;
         for (let i = 0; i < 30; i++) {

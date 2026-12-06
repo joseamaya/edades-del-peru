@@ -1,10 +1,8 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { CHIMU_MAP_SIZE, chimuLength } from '../../../model/defs/chimuSite';
+import { CHIMU_INTAKE, CHIMU_TAMBO_GATE } from '../../../model/defs/mocheChimuCity';
 
-// The counterattack's entry: east of the Chan Chan canal, on the city side (the old point straddled the
-// acequia bed).
-const CHIMU_COUNTER_ENTRY = { dx: 150, dz: 110 } as const;
 // Paramonga is its own point on the advance (world metres), on the map's south edge: the fortress stands in
 // the Fortaleza valley, some 400 km south-south-east of Chan Chan (Cieza, Señorío ch. LVIII, n. 219: near the
 // coast, south of Huarmey). The map compresses that march; it no longer sits beside the Chimú capital.
@@ -14,6 +12,15 @@ const CHIMU_CAMP = { x: 0.35, z: 0.62 } as const;
 const CHIMU_CANAL = { x: 0.5, z: 0.5 } as const;
 const CHIMU_CHAN_CHAN = { x: 0.744, z: 0.339 } as const;
 const CHIMU_CITY = { x: 0.814, z: 0.339 } as const;
+
+/** The canal intake, where the stone is handed over and the bank is thrown across (world metres). */
+const INTAKE = { dx: CHIMU_INTAKE.x, dz: CHIMU_INTAKE.z } as const;
+/** In front of the Inca centre's doorway, west of the ciudadela. */
+const TAMBO_GATE = { dx: CHIMU_TAMBO_GATE.x, dz: CHIMU_TAMBO_GATE.z } as const;
+/** The Chimú column that answers the cut: it leaves the city by the south and marches on the bank. */
+const CHIMU_DAM_COUNTER = { dx: 196, dz: 114 } as const;
+/** Like Caral's work turns: the crew eats from the store while it works. */
+const CHIMU_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 /** A normalized layout point, or a world-metre offset, as a world point for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * CHIMU_MAP_SIZE, z: p.z * CHIMU_MAP_SIZE });
@@ -75,7 +82,7 @@ export const m6ChimuInca: MissionDef = {
           {
             side: 'enemy',
             label: 'Contraataque chimú',
-            points: [at(CHIMU_COUNTER_ENTRY), world(CHIMU_CAMP)],
+            points: [at(CHIMU_DAM_COUNTER), at(INTAKE)],
             delay: 4.6,
           },
         ],
@@ -84,8 +91,8 @@ export const m6ChimuInca: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Avanza hasta Paramonga',
-      text: 'Túpac Yupanqui manda la vanguardia. Llévalo hasta Paramonga y mantenlo con vida: Minchancaman no se someterá, y el camino a Chan Chan empieza en la costa.',
-      seconds: 10,
+      text: 'Túpac Yupanqui manda la vanguardia y los obreros siguen al ejército. Llévalo hasta Paramonga y mantenlo con vida: Minchancaman no se someterá, y el camino a Chan Chan empieza en la costa.',
+      seconds: 12,
       source: 'docs/historia/campanas/chimu_inca.md',
       image: 'media/chimu/cine-vanguardia.webp',
       motion: 'pan-right',
@@ -115,8 +122,17 @@ export const m6ChimuInca: MissionDef = {
       id: 'chimu_site',
       y: 5,
       focus: { x: CHIMU_CHAN_CHAN.x, z: CHIMU_CHAN_CHAN.z },
-      keepout: [{ x: CHIMU_CHAN_CHAN.x, z: CHIMU_CHAN_CHAN.z, rx: 0.085, rz: 0.075 }],
-      buildKeepout: [{ x: CHIMU_CHAN_CHAN.x, z: CHIMU_CHAN_CHAN.z, rx: 0.075, rz: 0.065 }],
+      // The ciudadela with the open ground before its north doorway, the Inca centre and the canal intake.
+      keepout: [
+        { x: CHIMU_CHAN_CHAN.x, z: 0.33, rx: 0.088, rz: 0.1 },
+        { x: 0.609, z: 0.422, rx: 0.055, rz: 0.065 },
+        { x: 0.57, z: 0.49, rx: 0.03, rz: 0.03 },
+      ],
+      buildKeepout: [
+        { x: CHIMU_CHAN_CHAN.x, z: 0.33, rx: 0.08, rz: 0.09 },
+        { x: 0.609, z: 0.422, rx: 0.045, rz: 0.055 },
+        { x: 0.57, z: 0.49, rx: 0.025, rz: 0.025 },
+      ],
     },
     // The gate answers once Paramonga falls: closing it is the mission's own mechanic.
     canal: {
@@ -128,7 +144,7 @@ export const m6ChimuInca: MissionDef = {
       initiallyOpen: true,
       heritageId: 'chimu_canal',
       lockedUntilObjective: 'obj_canal',
-      lockedHint: 'Primero avanza hasta Paramonga y alcanza el canal de Chan Chan.',
+      lockedHint: 'Primero lleva piedra a la bocatoma y levanta el dique: la compuerta sola no corta el agua.',
     },
     terrain: {
       flats: [
@@ -139,9 +155,12 @@ export const m6ChimuInca: MissionDef = {
   },
   mapOverrides: { culturalLandscape: null },
   atmosphere: { fogDensity: 0.0016, sunWarmth: 1.04, skyTint: '#e2d8c6' },
-  timeOfDay: 'dusk',
+  // Morning light: the low dusk sun turned the adobe grey-blue and cost more to draw.
+  timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
-  startingResources: { food: 1000, wood: 700, silver: 900, stone: 400 },
+  // The army carries food; the stone for the bank and the centre, and the silver for the Chimú goldsmiths,
+  // come from the valley's quarries and seams.
+  startingResources: { food: 1000, wood: 700, silver: 120, stone: 60 },
   start: {
     enemyOpeningUnits: false,
     units: [
@@ -149,9 +168,14 @@ export const m6ChimuInca: MissionDef = {
       { kind: UnitKind.INCA_SLINGER, dx: chimuLength(12), dz: -chimuLength(8), count: 1 },
       { kind: UnitKind.INCA_SLINGER, dx: chimuLength(6), dz: chimuLength(10), count: 2 },
       { kind: UnitKind.INCA_SLINGER, dx: chimuLength(4), dz: -chimuLength(6), count: 4 },
+      // The workers who follow the army: with the base's four, six hands for the bank and the centre.
+      { kind: UnitKind.WORKER, dx: -chimuLength(3), dz: chimuLength(2), count: 2 },
     ],
   },
-  mark: [{ tag: 'chan_chan', kind: BuildingKind.CENTER, owner: 1 }],
+  mark: [
+    { tag: 'chan_chan', kind: BuildingKind.CENTER, owner: 1 },
+    { tag: 'campamento', kind: BuildingKind.CENTER, owner: 0 },
+  ],
   // Chan Chan keeps its centre and houses (a capital, not a camp), but it does not play the skirmish
   // economy: its defence is the authored counterattack from Paramonga.
   enemy: { active: true, difficulty: 'hard', aggression: 1.2, economy: false, attacks: false },
@@ -192,13 +216,47 @@ export const m6ChimuInca: MissionDef = {
     [BuildingKind.ARSENAL]: 'Casa de armas',
   },
   objectives: [
+    // --- Act I: Paramonga (Garcilaso, Comentarios reales, book VI) ---
     {
       id: 'obj_avanzar',
       kind: 'reach',
       entityTag: 'tupac_yupanqui',
       pos: CHIMU_PARAMONGA_WORLD,
       radius: chimuLength(8),
-      title: 'Avanza hasta Paramonga',
+      title: 'Acto I · Avanza hasta Paramonga',
+    },
+    {
+      id: 'obj_comandante',
+      kind: 'protect',
+      entityTag: 'tupac_yupanqui',
+      title: 'Mantén con vida a Túpac Yupanqui',
+    },
+    // --- Act II: the canal (a late tradition; see the dossier) ---
+    {
+      id: 'a2_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 150,
+      step: 50,
+      heritageId: 'chimu_canal',
+      pos: INTAKE,
+      radius: 12,
+      hidden: true,
+      requires: 'obj_avanzar',
+      title: 'Acto II · Entrega 150 de piedra en la bocatoma del canal',
+    },
+    {
+      // Throwing the bank across the intake is a work turn: the crew eats from the store while it works.
+      id: 'a2_dique',
+      kind: 'hold',
+      pos: INTAKE,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      ...CHIMU_WORK_TURN,
+      afterPhase: 'dam',
+      hidden: true,
+      requires: 'a2_piedra',
+      title: 'Acto II · Levanta el dique: mantén obreros en la bocatoma',
     },
     {
       id: 'obj_canal',
@@ -207,14 +265,23 @@ export const m6ChimuInca: MissionDef = {
       pos: { ref: 'canal', dx: 0, dz: 0 },
       radius: chimuLength(16),
       hidden: true,
-      title: 'Corta el riego de Chan Chan: cierra la compuerta',
+      requires: 'a2_dique',
+      title: 'Acto II · Corta el riego de Chan Chan: cierra la compuerta',
     },
     {
-      id: 'obj_comandante',
-      kind: 'protect',
-      entityTag: 'tupac_yupanqui',
-      title: 'Mantén con vida a Túpac Yupanqui',
+      // The column from the city tries to reopen the intake: hold the bank with soldiers, not workers.
+      id: 'a2_defensa',
+      kind: 'hold',
+      pos: INTAKE,
+      radius: 14,
+      time: 60,
+      minUnits: 4,
+      clearEnemies: true,
+      hidden: true,
+      requires: 'obj_canal',
+      title: 'Acto II · Defiende el dique del contraataque chimú',
     },
+    // --- Act III: the capitulation (Rowe 1948; Cieza, Señorío ch. LVIII) ---
     {
       id: 'obj_rendicion',
       kind: 'hold',
@@ -223,8 +290,8 @@ export const m6ChimuInca: MissionDef = {
       time: 30,
       minUnits: 4,
       hidden: true,
-      requires: 'obj_canal',
-      title: 'Recibe la capitulación de Chan Chan',
+      requires: 'a2_defensa',
+      title: 'Acto III · Recibe la capitulación de Chan Chan',
     },
     {
       id: 'obj_kill',
@@ -233,7 +300,69 @@ export const m6ChimuInca: MissionDef = {
       optional: true,
       title: 'Toma Chan Chan si resiste',
     },
-    { id: 'obj_hold', kind: 'survive', time: 600, optional: true, title: 'Mantén el campamento 10 minutos' },
+    // --- Act IV: the Inca order on the north coast (Cieza, Señorío ch. LVIII; Mackey 2010) ---
+    {
+      // The goldsmiths of Chimor go to Cusco with the metal they will work there.
+      id: 'a4_orfebres',
+      kind: 'deliver',
+      resource: 'silver',
+      count: 200,
+      step: 50,
+      heritageId: 'chimu_compound',
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      radius: 22,
+      hidden: true,
+      requires: 'obj_rendicion',
+      title: 'Acto IV · Entrega 200 de plata a los orfebres chimúes que parten al Cusco',
+    },
+    {
+      // The ground is laid out before the walls go up.
+      id: 'a4_trazo',
+      kind: 'hold',
+      pos: TAMBO_GATE,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 20,
+      afterPhase: 'inca_works',
+      hidden: true,
+      requires: 'obj_rendicion',
+      title: 'Acto IV · Traza el centro administrativo inca: mantén obreros en su puerta',
+    },
+    {
+      id: 'a4_adobes',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 200,
+      step: 50,
+      heritageId: 'chimu_tambo',
+      pos: TAMBO_GATE,
+      radius: 12,
+      hidden: true,
+      requires: 'a4_trazo',
+      title: 'Acto IV · Entrega 200 de adobes (piedra en el juego) para el centro inca',
+    },
+    {
+      id: 'a4_obra',
+      kind: 'hold',
+      pos: TAMBO_GATE,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      ...CHIMU_WORK_TURN,
+      time: 35,
+      afterPhase: 'inca_admin',
+      hidden: true,
+      requires: 'a4_adobes',
+      title: 'Acto IV · Levanta el centro inca: mantén obreros en la obra',
+    },
+    {
+      id: 'a4_recorrido',
+      kind: 'inspect',
+      heritageIds: ['chimu_compound', 'chimu_tambo', 'chimu_canal'],
+      optional: true,
+      hidden: true,
+      requires: 'obj_rendicion',
+      title: 'Acto IV · Recorre la ciudadela, el centro inca y el canal',
+    },
   ],
   triggers: [
     {
@@ -282,7 +411,7 @@ export const m6ChimuInca: MissionDef = {
           kicker: 'Acto I · Paramonga',
           title: 'La avanzada del norte',
           image: 'media/chimu/intro-paramonga.webp',
-          text: 'Minchancaman no se someterá. Avanza por los valles hasta Paramonga; el camino a Chan Chan empieza en la costa.',
+          text: 'Minchancaman no se someterá. Avanza por los valles hasta Paramonga con Túpac Yupanqui; mientras tanto, que los obreros saquen piedra de la cantera: la necesitarás en el canal.',
         },
       ],
     },
@@ -302,11 +431,61 @@ export const m6ChimuInca: MissionDef = {
       effects: [{ type: 'camera', pos: { ref: 'enemy', dx: 0, dz: 0 } }],
     },
     {
-      // The counteroffensive answers the cut canal, not a clock the player may never reach; firing on
-      // activation made the wave reach the unguarded camp while the player was still closing the gate.
+      id: 't_paramonga',
+      condition: { type: 'objective', objectiveId: 'obj_avanzar', state: 'completed' },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto II · El canal',
+          title: 'El riego de Chan Chan',
+          image: 'media/chimu/intro-canal.webp',
+          text: 'Paramonga ha caído y los curacas de Pachacámac y Runahuanac se suman con sus hombres. Tras semanas de marcha, el ejército llega al valle de Moche: lleva piedra a la bocatoma del canal y cierra el paso del agua a los campos de Chan Chan.',
+        },
+        {
+          type: 'dialogue',
+          text: 'Túpac Yupanqui: —¡Paramonga ha caído! Al norte, el canal de Chan Chan: piedra a la bocatoma, y que los obreros levanten el dique.',
+        },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 4 },
+            { kind: UnitKind.INCA_SLINGER, count: 2 },
+          ],
+          pos: CHIMU_PARAMONGA_WORLD,
+          radius: chimuLength(4),
+          objective: 'position',
+        },
+        { type: 'objective', objectiveId: 'a2_piedra', state: 'activate' },
+        { type: 'camera', pos: INTAKE, zoom: 48, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_piedra',
+      condition: { type: 'objective', objectiveId: 'a2_piedra', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a2_dique', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: 'La piedra está en la bocatoma. Que los obreros echen tierra, piedra y fajina de orilla a orilla.',
+        },
+      ],
+    },
+    {
+      id: 't_dique',
+      condition: { type: 'objective', objectiveId: 'a2_dique', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'dam' },
+        { type: 'objective', objectiveId: 'obj_canal', state: 'activate' },
+        { type: 'dialogue', text: 'El dique está en pie. Ahora cierra la compuerta: abre su ficha junto al canal.' },
+      ],
+    },
+    {
+      // The counteroffensive answers the cut canal, not a clock: it marches on the bank the player must hold.
       id: 't_wave_1',
       condition: { type: 'objective', objectiveId: 'obj_canal', state: 'completed' },
       effects: [
+        { type: 'objective', objectiveId: 'a2_defensa', state: 'activate' },
         {
           type: 'wave',
           owner: 1,
@@ -314,46 +493,24 @@ export const m6ChimuInca: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 6 },
             { kind: UnitKind.MUSKETEER, count: 3 },
           ],
-          spawn: CHIMU_COUNTER_ENTRY,
-          pos: { ref: 'player', dx: 0, dz: 0 },
-          radius: chimuLength(7),
+          spawn: CHIMU_DAM_COUNTER,
+          pos: INTAKE,
+          target: INTAKE,
+          radius: chimuLength(5),
         },
-        { type: 'dialogue', text: '¡Los chimúes contraatacan desde Chan Chan!' },
-      ],
-    },
-    {
-      id: 't_paramonga',
-      condition: {
-        type: 'unit_near',
-        entityTag: 'tupac_yupanqui',
-        pos: CHIMU_PARAMONGA_WORLD,
-        radius: chimuLength(8),
-      },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto II · El canal',
-          title: 'El riego de Chan Chan',
-          image: 'media/chimu/intro-canal.webp',
-          text: 'Paramonga ha caído. Tras semanas de marcha por Huarmey y el Santa, el ejército llega al valle de Moche: el canal de Chan Chan está adelante. Cierra su compuerta y los campos de la ciudad se quedarán sin riego.',
-        },
-        {
-          type: 'dialogue',
-          text: 'Túpac Yupanqui: —¡Paramonga ha caído! Al norte, en el valle de Moche, el canal de Chan Chan: cierra su compuerta y sus campos se quedarán sin riego.',
-        },
-        { type: 'objective', objectiveId: 'obj_canal', state: 'activate' },
+        { type: 'dialogue', text: '¡Los chimúes salen de Chan Chan a romper el dique! ¡Sostenedlo!' },
       ],
     },
     {
       id: 't_canal',
-      condition: { type: 'objective', objectiveId: 'obj_canal', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a2_defensa', state: 'completed' },
       effects: [
         {
           type: 'act',
           kicker: 'Acto III · La capitulación',
           title: 'Chan Chan se rinde',
           image: 'media/chimu/intro-rendicion.webp',
-          text: 'El canal está cortado. Marcha a Chan Chan y recibe la capitulación de Minchancaman: sin cosechas, la ciudad no puede sostener un asedio largo.',
+          text: 'El canal está cortado y el dique resiste. Marcha a Chan Chan y recibe la capitulación de Minchancaman: sin cosechas, la ciudad no puede sostener un asedio largo.',
         },
         {
           type: 'dialogue',
@@ -366,9 +523,46 @@ export const m6ChimuInca: MissionDef = {
       id: 't_rendicion',
       condition: { type: 'objective', objectiveId: 'obj_rendicion', state: 'completed' },
       effects: [
+        { type: 'truce' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · El orden inca',
+          title: 'La costa del Tahuantinsuyo',
+          image: 'media/chimu/intro-tambo.webp',
+          text: 'Minchancaman capitula y será llevado al Cusco, con los orfebres de Chimor. Junto a Chan Chan, el Tahuantinsuyo levanta su propio centro, de adobe de la costa y portadas del Cusco, para gobernar el valle.',
+        },
         {
           type: 'dialogue',
           text: 'Minchancaman capitula. Chan Chan se rinde y el norte queda integrado al Tahuantinsuyo.',
+        },
+        { type: 'objective', objectiveId: 'a4_orfebres', state: 'activate' },
+        { type: 'objective', objectiveId: 'a4_trazo', state: 'activate' },
+        { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate' },
+        { type: 'camera', pos: TAMBO_GATE, zoom: 50, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_trazo',
+      condition: { type: 'objective', objectiveId: 'a4_trazo', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'inca_works' },
+        { type: 'objective', objectiveId: 'a4_adobes', state: 'activate' },
+        { type: 'dialogue', text: 'El trazo está hecho. Traed adobes para los muros y la kallanka.' },
+      ],
+    },
+    {
+      id: 't_adobes',
+      condition: { type: 'objective', objectiveId: 'a4_adobes', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a4_obra', state: 'activate' }],
+    },
+    {
+      id: 't_obra',
+      condition: { type: 'objective', objectiveId: 'a4_obra', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'inca_admin' },
+        {
+          type: 'dialogue',
+          text: 'El centro inca está en pie junto a la ciudadela. Desde aquí se gobierna la costa norte.',
         },
       ],
     },

@@ -170,6 +170,16 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              // A contested hold (m6's bank, Tarapacá's ridge) needs its ring cleared; the harness proves the
+              // evaluator, not the fight, so it clears the ring as the player's army would.
+              if (o.clearEnemies) {
+                const ring = o.clearRadius ?? o.radius ?? 6;
+                const team = g.players[0].team;
+                for (const u of g.units.values()) {
+                  if (u.owner === 0 || u.dead || g.players[u.owner]?.team === team) continue;
+                  if (Math.hypot(u.pos.x - tp.x, u.pos.z - tp.z) < ring) u.die();
+                }
+              }
               // A work turn eats from the stores (Caral's crews, Chavín's pilgrims, Wari's enclave): keep them
               // stocked and raise the store it draws from, as the player would.
               if (o.consume) {
