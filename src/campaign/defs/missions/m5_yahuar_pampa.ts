@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { CHANCA_MAP_SIZE, chancaLength } from '../../../model/defs/chancaSite';
+import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA_GATE } from '../../../model/defs/yahuarCusco';
 
 // The field is sampled mirrored east-west (`chancaPoint`, `CHANCA_SITE_HEIGHTMAP`): the Chancas came from the
 // west and north-west (Sarmiento ch. XXVI: Ichupampa, five leagues west of Cusco; Cieza, Señorío ch. XLV: by
@@ -17,6 +18,16 @@ const CHANCA_HEIGHTS = { x: 0.2975, z: 0.38 } as const;
 // Apurímac road from the west.
 const CHANCA_WAVE_CARMENCA = { ref: 'player' as const, dx: -chancaLength(34), dz: -chancaLength(20) };
 const CHANCA_WAVE_WEST = { ref: 'player' as const, dx: -chancaLength(40), dz: chancaLength(4) };
+
+// The third column (Sarmiento: «in four directions») comes from the south-west, by the Chocos-chacona side.
+const CHANCA_WAVE_SOUTH = { ref: 'player' as const, dx: -chancaLength(26), dz: chancaLength(20) };
+/** The hills east of the city, where the onlookers came down from. */
+const ALLIES_HILLS = { dx: 226, dz: 128 };
+/** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
+const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
+const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GATE.z };
+/** A work turn at the pircas and at the House of the Sun: the crew eats from the store while it builds. */
+const YAHUAR_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 /** A normalized layout point, or an offset from the player's base, in world metres for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * CHANCA_MAP_SIZE, z: p.z * CHANCA_MAP_SIZE });
@@ -94,7 +105,7 @@ export const m5YahuarPampa: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Defiende el Cusco',
-      text: 'Cusi Yupanqui manda la defensa desde los pucarás. Sostén el Cusco ocho minutos frente a las columnas chancas y mantén con vida al príncipe: sin él, la defensa se deshace.',
+      text: 'Cusi Yupanqui manda la defensa desde los pucarás. Cierra Carmenca con pircas, resiste las columnas chancas y mantén con vida al príncipe: sin él, la defensa se deshace.',
       seconds: 11,
       source: 'docs/historia/campanas/yahuar_pampa.md',
       image: 'media/chanca/cine-defensa.webp',
@@ -120,8 +131,17 @@ export const m5YahuarPampa: MissionDef = {
       id: 'chanca_site',
       y: 5,
       focus: { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z },
-      keepout: [{ x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.1, rz: 0.09 }],
-      buildKeepout: [{ x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.085, rz: 0.075 }],
+      // The pucará, the House of the Sun's terrace and the Carmenca works stay clear of trees and buildings.
+      keepout: [
+        { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.1, rz: 0.09 },
+        { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
+        { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+      ],
+      buildKeepout: [
+        { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.085, rz: 0.075 },
+        { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
+        { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+      ],
     },
     terrain: {
       flats: [
@@ -143,9 +163,10 @@ export const m5YahuarPampa: MissionDef = {
     },
   },
   atmosphere: { fogDensity: 0.0012, sunWarmth: 0.94, skyTint: '#c9cdd2' },
-  timeOfDay: 'dusk',
+  timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
-  startingResources: { food: 700, wood: 600, silver: 400, stone: 200 },
+  // Little stone in store: the pircas and, years later, the House of the Sun are quarried by hand.
+  startingResources: { food: 700, wood: 600, silver: 400, stone: 60 },
   start: {
     enemyOpeningUnits: false,
     buildings: [
@@ -158,6 +179,8 @@ export const m5YahuarPampa: MissionDef = {
       { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(8), dz: chancaLength(8), tag: 'cusi_yupanqui', count: 1 },
       { kind: UnitKind.SOLDIER, dx: chancaLength(6), dz: chancaLength(10), count: 6 },
       { kind: UnitKind.INCA_SLINGER, dx: chancaLength(10), dz: chancaLength(10), count: 2 },
+      // The townspeople who stayed: they bring the stone for the Carmenca pircas.
+      { kind: UnitKind.WORKER, dx: -chancaLength(4), dz: -chancaLength(2), count: 5 },
     ],
   },
   mark: [
@@ -167,7 +190,9 @@ export const m5YahuarPampa: MissionDef = {
   // The Chanca host is a marching army: its camp and a scripted city garrison, no peasant economy.
   // A field battle: the garrison opens at the centre and the host keeps the AI's own attacks, which can
   // pull it and the columns toward the player's base after their authored move.
-  enemy: { active: true, difficulty: 'hard', aggression: 1.3, economy: false },
+  // The authored columns carry the offensive (`attacks: false`): the Act I works are not raided before the
+  // assault, and the integrated Chancas stay quiet through the rebuild.
+  enemy: { active: true, difficulty: 'hard', aggression: 1.3, economy: false, attacks: false },
   // The Inca line is melee and slings: no bow (RIFLEMAN) and no market economy in the Cusco defence.
   allowedUnits: [
     UnitKind.WORKER,
@@ -205,16 +230,67 @@ export const m5YahuarPampa: MissionDef = {
     [BuildingKind.ARSENAL]: 'Casa de armas',
   },
   objectives: [
-    { id: 'obj_defend', kind: 'defend', entityTag: 'cusco', time: 480, title: 'Defiende el Cusco 8 minutos' },
+    // --- Act I: el Cusco abandonado (Sarmiento ch. XXVII; Cieza, Señorío ch. XLV) ---
+    {
+      id: 'a1_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 150,
+      step: 50,
+      heritageId: 'yahuar_carmenca',
+      pos: CARMENCA,
+      radius: 12,
+      title: 'Acto I · Entrega 150 de piedra para las pircas de Carmenca',
+    },
+    {
+      // Raising the pircas is a work turn: the townspeople eat from the store while they build.
+      id: 'a1_pircas',
+      kind: 'hold',
+      pos: CARMENCA,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      ...YAHUAR_WORK_TURN,
+      afterPhase: 'defences',
+      hidden: true,
+      requires: 'a1_piedra',
+      title: 'Acto I · Levanta las pircas: mantén obreros en la entrada de Carmenca',
+    },
+    {
+      id: 'a1_inticancha',
+      kind: 'inspect',
+      heritageIds: ['cusco_inticancha'],
+      optional: true,
+      title: 'Acto I · Visita la Inticancha, la casa del Sol',
+    },
+    { id: 'obj_cusi', kind: 'protect', entityTag: 'cusi_yupanqui', title: 'Mantén con vida a Cusi Yupanqui' },
+    // --- Act II: por cuatro partes (Sarmiento ch. XXVII) ---
+    {
+      id: 'obj_defend',
+      kind: 'defend',
+      entityTag: 'cusco',
+      time: 150,
+      hidden: true,
+      requires: 'a1_pircas',
+      title: 'Acto II · Resiste el asalto chanca por Carmenca y por el oeste',
+    },
+    {
+      id: 'a2_cerros',
+      kind: 'defend',
+      entityTag: 'cusco',
+      time: 120,
+      hidden: true,
+      requires: 'obj_defend',
+      title: 'Acto II · Sostén el Cusco con los que bajan de los cerros',
+    },
+    // --- Act III: Ichupampa (Sarmiento ch. XXVIII) ---
     {
       id: 'obj_kill',
       kind: 'destroy',
       entityTag: 'centro_chanca',
       hidden: true,
-      requires: 'obj_defend',
-      title: 'Contraataca y destruye el campamento chanca de Ichupampa',
+      requires: 'a2_cerros',
+      title: 'Acto III · Contraataca y destruye el campamento chanca de Ichupampa',
     },
-    { id: 'obj_cusi', kind: 'protect', entityTag: 'cusi_yupanqui', title: 'Mantén con vida a Cusi Yupanqui' },
     {
       id: 'obj_persecucion',
       kind: 'reach',
@@ -222,14 +298,61 @@ export const m5YahuarPampa: MissionDef = {
       radius: chancaLength(10),
       hidden: true,
       requires: 'obj_kill',
-      title: 'Persigue a los chancas hacia Andahuaylas',
+      title: 'Acto III · Persigue a los chancas hacia Andahuaylas',
+    },
+    // --- Act IV: Pachacútec rehace la casa del Sol (Sarmiento chs. XXX–XXXI) ---
+    {
+      // The old Inticancha is taken down before the new House of the Sun goes up on its ground.
+      id: 'a4_desmonte',
+      kind: 'hold',
+      pos: INTICANCHA_GATE,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 20,
+      afterPhase: 'rebuild_works',
+      hidden: true,
+      requires: 'obj_persecucion',
+      title: 'Acto IV · Desmonta la vieja Inticancha: mantén obreros ante su puerta',
+    },
+    {
+      id: 'a4_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 200,
+      step: 50,
+      heritageId: 'cusco_inticancha',
+      pos: INTICANCHA_GATE,
+      radius: 12,
+      hidden: true,
+      requires: 'a4_desmonte',
+      title: 'Acto IV · Entrega 200 de piedra labrada para los muros de la casa del Sol',
+    },
+    {
+      id: 'a4_obra',
+      kind: 'hold',
+      pos: INTICANCHA_GATE,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      ...YAHUAR_WORK_TURN,
+      time: 35,
+      afterPhase: 'coricancha',
+      hidden: true,
+      requires: 'a4_piedra',
+      title: 'Acto IV · Levanta la casa del Sol: mantén obreros en la obra',
+    },
+    {
+      id: 'a4_recorrido',
+      kind: 'inspect',
+      heritageIds: ['cusco_inticancha', 'chanca_pucara'],
+      optional: true,
+      hidden: true,
+      requires: 'obj_persecucion',
+      title: 'Acto IV · Recorre la casa del Sol y el viejo pucará chanca',
     },
   ],
   triggers: [
     {
-      // The Chanca centre is not empty: with no peasant economy the host still garrisons it. The guard
-      // opens on the centre, so `obj_kill` is contested while it stands; the AI's own offensive can pull
-      // it away later.
+      // The Chanca centre is not empty: with no peasant economy the host still garrisons it, holding its post.
       id: 't_guarnicion',
       condition: { type: 'time', seconds: 0.5 },
       effects: [
@@ -242,81 +365,68 @@ export const m5YahuarPampa: MissionDef = {
           ],
           pos: { dx: CHANCA_CITY.x * CHANCA_MAP_SIZE, dz: CHANCA_CITY.z * CHANCA_MAP_SIZE },
           radius: chancaLength(4),
-          // `reinforce` defaults to an attack-move on the player's camp; this garrison opens holding its post,
-          // but the AI's strategic offensive can later pull it toward the player's base.
           objective: 'position',
         },
       ],
     },
     {
-      id: 't_dial_0',
-      condition: { type: 'time', seconds: 15 },
+      id: 't_acto_1',
+      condition: { type: 'time', seconds: 12 },
       effects: [
         {
           type: 'act',
-          kicker: 'Acto I · La defensa del Cusco',
-          title: 'La pampa de sangre',
-          image: 'media/chanca/intro-cusco.webp',
-          text: 'Los chancas creen que huiremos como los nobles. Atacarán el Cusco por varios lados: defiéndelo y sostén la pampa antes de pensar en el contraataque.',
+          kicker: 'Acto I · El Cusco abandonado',
+          title: 'Los que se quedaron',
+          image: 'media/chanca/intro-inticancha.webp',
+          text: 'El inca Viracocha y su heredero han huido. Cusi Yupanqui se queda con unos pocos: los chancas entrarán por Carmenca, la ladera del noroeste. Antes de que lleguen, cierra esa entrada con pircas de piedra.',
         },
         {
           type: 'dialogue',
-          text: 'Los chancas creen que huiremos como los nobles. ¡Aquí se defiende el Cusco!',
+          text: 'Los nobles se han ido a los cerros. Los que quedamos cerraremos Carmenca con piedra.',
+        },
+        { type: 'camera', pos: CARMENCA, zoom: 46, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_piedra',
+      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a1_pircas', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: 'La piedra está en Carmenca. Que los obreros levanten las pircas y caven los hoyos.',
         },
       ],
     },
     {
-      id: 't_wave_1',
-      condition: { type: 'time', seconds: 90 },
+      id: 't_pircas',
+      condition: { type: 'objective', objectiveId: 'a1_pircas', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'defences' },
+        {
+          type: 'act',
+          kicker: 'Acto II · Por cuatro partes',
+          title: 'La pampa de sangre',
+          image: 'media/chanca/intro-carmenca.webp',
+          text: 'Los chancas de Asto Huaraca y Tomay Huaraca llegan con la imagen de Uscovilca y atacan el Cusco por varias partes. Muchos miran desde los cerros sin decidirse: resiste, y acude a cada entrada que ceda.',
+        },
+        { type: 'objective', objectiveId: 'obj_defend', state: 'activate' },
+        { type: 'dialogue', text: '¡Los chancas bajan por Carmenca! ¡A las pircas!' },
         {
           type: 'wave',
           owner: 1,
           units: [{ kind: UnitKind.SOLDIER, count: 6 }],
-          // The line says «por Carmenca»: enter from the north-west instead of materialising at the camp.
           spawn: CHANCA_WAVE_CARMENCA,
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),
         },
-        { type: 'dialogue', text: '¡Los chancas de Asto Huaraca bajan por Carmenca! ¡A las armas!' },
       ],
     },
     {
-      id: 't_defend',
-      condition: { type: 'objective', objectiveId: 'obj_defend', state: 'completed' },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto II · El contraataque',
-          title: 'Ichupampa',
-          image: 'media/chanca/intro-pampa.webp',
-          text: 'El Cusco resiste. Los chancas se repliegan a su campamento de Ichupampa, al oeste: marcha sobre él y destruye el campamento de Asto Huaraca y Tomay Huaraca.',
-        },
-        {
-          type: 'dialogue',
-          text: 'El Cusco resiste. ¡Marcha al oeste, a Ichupampa, y destruye el campamento chanca!',
-        },
-        { type: 'objective', objectiveId: 'obj_kill', state: 'activate' },
-      ],
-    },
-    {
-      id: 't_kill',
-      condition: { type: 'objective', objectiveId: 'obj_kill', state: 'completed' },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto III · Andahuaylas',
-          title: 'El camino a Pachacútec',
-          image: 'media/chanca/intro-andahuaylas.webp',
-          text: 'El campamento ha caído. Persigue a los restos chancas hacia Andahuaylas: la victoria se cierra en el camino, y Cusi Yupanqui asumirá el poder como Pachacútec.',
-        },
-        { type: 'objective', objectiveId: 'obj_persecucion', state: 'activate' },
-      ],
-    },
-    {
+      // The second column comes up the Apurímac road once the first is at the pircas.
       id: 't_wave_2',
-      condition: { type: 'time', seconds: 200 },
+      condition: { type: 'enemy_in_area', pos: CARMENCA, radius: 22 },
       effects: [
         {
           type: 'wave',
@@ -329,6 +439,117 @@ export const m5YahuarPampa: MissionDef = {
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),
+        },
+        { type: 'dialogue', text: '¡Otra columna sube por el camino del Apurímac, al oeste!' },
+      ],
+    },
+    {
+      // Sarmiento: as the Chancas pressed, «great numbers of men» came down from the hills; the Cusco
+      // tradition turned them into the pururaucas, stones become warriors. The game shows the men, and names
+      // the legend as legend.
+      id: 't_cerros',
+      condition: { type: 'objective', objectiveId: 'obj_defend', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a2_cerros', state: 'activate' },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 6 },
+            { kind: UnitKind.INCA_SLINGER, count: 3 },
+          ],
+          pos: ALLIES_HILLS,
+          radius: chancaLength(4),
+          objective: 'position',
+        },
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 6 },
+            { kind: UnitKind.MUSKETEER, count: 3 },
+          ],
+          spawn: CHANCA_WAVE_SOUTH,
+          pos: CHANCA_CAMP_STAND,
+          target: CHANCA_CAMP_STAND,
+          radius: chancaLength(6),
+        },
+        {
+          type: 'dialogue',
+          text: '¡Bajan de los cerros a ayudarnos! La tradición dirá que eran piedras hechas guerreros, los pururaucas.',
+        },
+      ],
+    },
+    {
+      id: 't_defend',
+      condition: { type: 'objective', objectiveId: 'a2_cerros', state: 'completed' },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto III · Ichupampa',
+          title: 'La segunda batalla',
+          image: 'media/chanca/intro-andahuaylas.webp',
+          text: 'El Cusco resiste y la imagen de Uscovilca ha caído. Los chancas se rehacen en su campamento de Ichupampa, al oeste: marcha sobre él, destrúyelo y persigue a los que huyen hacia Andahuaylas.',
+        },
+        { type: 'dialogue', text: 'El Cusco resiste. ¡Marcha al oeste, a Ichupampa, y destruye el campamento chanca!' },
+        { type: 'objective', objectiveId: 'obj_kill', state: 'activate' },
+      ],
+    },
+    {
+      id: 't_kill',
+      condition: { type: 'objective', objectiveId: 'obj_kill', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'obj_persecucion', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: 'Asto Huaraca y Tomay Huaraca han caído. ¡Que no se rehagan en el camino a Andahuaylas!',
+        },
+      ],
+    },
+    {
+      // The documented outcome: the Chancas join the Inca as military allies, and Cusi Yupanqui takes the
+      // fringe as Pachacútec. The rebuild of Cusco and of the House of the Sun follows (Sarmiento chs. XXIX–XXXI).
+      id: 't_persecucion',
+      condition: { type: 'objective', objectiveId: 'obj_persecucion', state: 'completed' },
+      effects: [
+        { type: 'truce' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · Pachacútec',
+          title: 'El que transforma el mundo',
+          image: 'media/chanca/intro-coricancha.webp',
+          text: 'Pasan los años. Cusi Yupanqui reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada y vuelve a levantar la casa del Sol: primero desmonta la vieja Inticancha.',
+        },
+        { type: 'objective', objectiveId: 'a4_desmonte', state: 'activate' },
+        { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate' },
+        { type: 'camera', pos: INTICANCHA_GATE, zoom: 50, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_desmonte',
+      condition: { type: 'objective', objectiveId: 'a4_desmonte', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'rebuild_works' },
+        { type: 'objective', objectiveId: 'a4_piedra', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: 'La vieja casa del Sol está desmontada. Traed piedra labrada para los nuevos muros.',
+        },
+      ],
+    },
+    {
+      id: 't_piedra_sol',
+      condition: { type: 'objective', objectiveId: 'a4_piedra', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a4_obra', state: 'activate' }],
+    },
+    {
+      id: 't_obra',
+      condition: { type: 'objective', objectiveId: 'a4_obra', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'coricancha' },
+        {
+          type: 'dialogue',
+          text: 'La casa del Sol se levanta otra vez, con muros de piedra ajustada. Desde aquí empieza el Tahuantinsuyo.',
         },
       ],
     },

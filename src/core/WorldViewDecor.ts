@@ -39,6 +39,7 @@ import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/def
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import { CHIMU_PHASE_PLAN, MOCHE_CREWS, MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
 import { HIGHLAND_PHASE_PLAN, WARI_CREWS, WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
+import { YAHUAR_CREWS, YAHUAR_CUSCO_LAYOUT, YAHUAR_KILLKE_LAYOUT, YAHUAR_PHASE_PLAN } from '../model/defs/yahuarCusco';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
@@ -448,10 +449,51 @@ export class WorldViewDecor {
       const layout = WARI_LAYOUTS[def.id as keyof typeof WARI_LAYOUTS];
       if (layout) {
         const places = [...layout, ...skirtFor(def.id)];
-        const plan = def.id === 'wari_site' ? WARI_PHASE_PLAN : HIGHLAND_PHASE_PLAN;
+        const plan = def.id === 'wari_site' ? WARI_PHASE_PLAN : (def.phases ?? HIGHLAND_PHASE_PLAN);
         spawnKitCity('wari_city', 'wari', places, plan, (city) => {
           this.game.wariCity = city;
         });
+      }
+      if (def.id === 'chanca_site') {
+        // Yahuar Pampa's Cusco: the Killke town round the old Inticancha (Killke kit) and Pachacútec's House
+        // of the Sun (Cusco kit), both following the mission's phases with the pucará.
+        spawnKitCity('cusco_killke_city', KILLKE_KIT, YAHUAR_KILLKE_LAYOUT, YAHUAR_PHASE_PLAN, (city) => {
+          this.game.tambotocoCity = city;
+        });
+        spawnKitCity('cusco_city', 'cusco', YAHUAR_CUSCO_LAYOUT, YAHUAR_PHASE_PLAN, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          const mason = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          // The people of Cusco: men and women, a warrior now and then and an amauta.
+          const townsfolk = (index: number): CrewCast => {
+            if (index % 5 === 3) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
+            if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
+            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_scout_m' : 'inca_worker_f' };
+          };
+          const crew = (spec: (typeof YAHUAR_CREWS)[keyof typeof YAHUAR_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: mason,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(YAHUAR_CREWS.masons),
+            crew(YAHUAR_CREWS.townspeople, {
+              workersFor: () => 0,
+              cast: townsfolk,
+              carry: false,
+              speed: 0.9,
+              dwell: [3, 8] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
       }
       if (def.id === 'wari_site' && !this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);

@@ -16,6 +16,7 @@ import {
   chavinPoint,
 } from './chavinCity';
 import { CUSCO_CITY_BLOCKERS } from './cuscoCity';
+import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
 import type { SitePhasePlan } from './sitePhases';
 import {
   CARAL_COAST_STEP,
@@ -745,6 +746,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_SITE_GROUND },
     },
     pathCellSize: 1,
+    // The Cusco of the mission: the Killke town, the Carmenca pircas, then Pachacútec's House of the Sun.
+    phases: YAHUAR_PHASE_PLAN,
     heritageProxies: [
       {
         id: 'chanca_pucara',
@@ -753,12 +756,19 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 24,
         h: 8,
       },
+      { id: 'cusco_inticancha', ...YAHUAR_INTICANCHA, w: 26, d: 28, h: 5 },
+      { id: 'yahuar_carmenca', ...YAHUAR_CARMENCA, w: 14, d: 14, h: 2 },
     ],
-    // The kit composition around the pucará terrace; the same layout derives the blockers.
-    blockers: [...chancaCityBlockers(), ...citySkirtBlockers('chanca_site')],
+    // The kit compositions (the pucará and the pircas; the town and the House of the Sun) derive the blockers.
+    blockers: [...chancaCityBlockers(), ...yahuarCuscoBlockers(), ...citySkirtBlockers('chanca_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),
-    buildKeepout: [{ x: 0.2975, z: 0.38, rx: 0.085, rz: 0.075 }],
+    buildKeepout: [
+      { x: 0.2975, z: 0.38, rx: 0.085, rz: 0.075 },
+      // The House of the Sun's terrace and the Carmenca works stay clear of player buildings.
+      { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
+      { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+    ],
     wallCollision: {
       // The Wari kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],

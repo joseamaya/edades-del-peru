@@ -78,6 +78,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm3_moche_recuay' || settings?.missionId === 'm4_wari') return null;
     return { ...save, version: 13 };
   },
+  // v13 → v14 rebuilt m5 into four acts (the Carmenca pircas, the defence, Ichupampa and the House of the Sun)
+  // with new hidden objectives and site phases: a mid-mission save points at objectives that no longer exist.
+  13: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm5_yahuar_pampa') return null;
+    return { ...save, version: 14 };
+  },
 };
 
 export type MigrationResult =

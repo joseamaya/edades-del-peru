@@ -29,6 +29,8 @@ export type HeritageBuildingId =
   | 'wari_moraduchayuq'
   | 'wari_cheqo_wasi'
   | 'chanca_pucara'
+  | 'cusco_inticancha'
+  | 'yahuar_carmenca'
   | 'chimu_compound'
   | 'chimu_canal'
   | 'colonial_church'
@@ -389,6 +391,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'campamento documentado; planta, remates y distancia abstraídos',
     citation: 'Dossier de Yahuar Pampa · Sarmiento, caps. XXVI–XXVIII; Cieza, Señorío, caps. XLIV–XLV; Betanzos',
     sources: ['docs/historia/campanas/yahuar_pampa.md', 'docs/historia/arquitectura.md'],
+  },
+  cusco_inticancha: {
+    id: 'cusco_inticancha',
+    name: 'Inticancha · Coricancha',
+    sector: 'Cusco',
+    role: 'La casa del Sol, rehecha por Pachacútec',
+    summary:
+      'La Inticancha era la casa del Sol del Cusco desde los primeros incas. Tras la guerra con los chancas, según Sarmiento, Pachacútec rehízo la ciudad con mampostería de piedra muy ajustada y reconstruyó la casa del Sol, donde puso los cuerpos de los incas anteriores y nuevas imágenes. De ese templo, el Coricancha, se conserva el muro curvo bajo Santo Domingo. El juego condensa en unos minutos una obra de años y dibuja una planta representativa, no la del templo.',
+    confidence: 'reconstrucción documentada por las crónicas; planta, salas y tiempos interpretados',
+    citation: 'Sarmiento de Gamboa, Historia de los Incas, caps. XXX–XXXI',
+    sources: ['docs/historia/campanas/yahuar_pampa.md', 'docs/historia/civilizaciones/inca.md'],
+  },
+  yahuar_carmenca: {
+    id: 'yahuar_carmenca',
+    name: 'Defensas de Carmenca',
+    sector: 'Cusco',
+    role: 'Pircas y hoyos en la entrada del noroeste',
+    summary:
+      'Los chancas entraron al Cusco por Carmenca, la ladera del noroeste. Cieza cuenta que los defensores cavaron en los accesos hoyos con piedras ocultos. El juego dibuja pircas bajas de piedra suelta en esa entrada; los hoyos no se ven y el trazado es una abstracción.',
+    confidence: 'defensa documentada por Cieza; trazado y pircas abstraídos',
+    citation: 'Cieza de León, El señorío de los Incas, cap. XLV; Sarmiento, cap. XXVII',
+    sources: ['docs/historia/campanas/yahuar_pampa.md'],
   },
   chimu_compound: {
     id: 'chimu_compound',

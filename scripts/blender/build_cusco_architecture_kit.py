@@ -37,7 +37,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -529,6 +529,166 @@ def sacsay_section(mats, lod, tower):
     return kit
 
 
+def turned(kit, angle, offset):
+    """Rotate a piece's geometry about its origin (Blender Z), then translate it."""
+    bmesh.ops.rotate(kit.bm, verts=kit.bm.verts, cent=(0.0, 0.0, 0.0), matrix=Matrix.Rotation(angle, 3, 'Z'))
+    bmesh.ops.translate(kit.bm, verts=kit.bm.verts, vec=Vector(offset))
+    return kit
+
+
+# The rebuilt House of the Sun (Coricancha): a kancha of fine coursed masonry, 28 × 22 m in the game, its
+# gateway on the front (-Y) and the curved wall closing the back.
+CORI_W, CORI_D = 28.0, 22.0
+CORI_WALL, CORI_THICK = 3.2, 1.0
+CORI_APSE_R = 5.2
+CORI_GATE = 2.4
+
+
+def cori_ring():
+    """The enclosure's outer corners, counter-clockwise from the front-left, the back wall bending out into
+    the curved wall at its middle."""
+    hx, hy = CORI_W / 2, CORI_D / 2
+    return [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+
+
+def apse_points(segs):
+    """The curved wall: a half circle bulging out of the back (+Y) wall, from its right end to its left."""
+    hy = CORI_D / 2
+    return [(CORI_APSE_R * math.cos(math.pi * i / segs), hy + CORI_APSE_R * 0.75 * math.sin(math.pi * i / segs))
+            for i in range(segs + 1)]
+
+
+def cori_enclosure(kit, heights, coursed=True):
+    """The outer walls. `heights` gives the front, right, back and left wall tops (the works phase leaves them
+    at different courses); the front keeps its gateway open and the back opens into the curved wall."""
+    hx, hy = CORI_W / 2, CORI_D / 2
+    c = cori_ring()
+    segs = 8 if kit.lod == 0 else 5
+    apse = apse_points(segs)
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        top = heights[i]
+        if top <= 0:
+            continue
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        q0 = (p0[0] - nx * CORI_THICK / 2, p0[1] - ny * CORI_THICK / 2)
+        q1 = (p1[0] - nx * CORI_THICK / 2, p1[1] - ny * CORI_THICK / 2)
+        doors = []
+        spans = [(0.0, length)]
+        if i == 0:
+            doors = [(length / 2, CORI_GATE, CORI_GATE * 0.78, min(top, 2.6))]
+        if i == 2:
+            # The back wall stops where the curved wall takes over.
+            spans = [(0.0, length / 2 - CORI_APSE_R), (length / 2 + CORI_APSE_R, length)]
+        for s0, s1 in spans:
+            a = (q0[0] + dx * s0, q0[1] + dy * s0)
+            b = (q0[0] + dx * s1, q0[1] + dy * s1)
+            part = s1 - s0
+            local = [(uc - s0, bw, tw, h) for uc, bw, tw, h in doors if s0 < uc < s1]
+            kit.slab(a, b, CORI_THICK, door_outline(part, top, local), 'joint')
+            if coursed:
+                pa = (p0[0] + dx * s0, p0[1] + dy * s0)
+                pb = (p0[0] + dx * s1, p0[1] + dy * s1)
+                gaps = [trapezoid_gap(uc, bw, tw, h) for uc, bw, tw, h in local]
+                kit.coursed_face(pa, pb, 0.0, top, 'ashlar', course=0.55, width=(1.4, 2.2), bulge=0.035,
+                                 batter=0.025, gaps=gaps)
+            kit.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, top, abs(b[0] - a[0]) + (CORI_THICK if i % 2 else 0.06),
+                    abs(b[1] - a[1]) + (0.06 if i % 2 else CORI_THICK - 0.1), 0.14, 'ashlar')
+    # The curved wall, as straight runs along the half circle; it stands as high as the back wall.
+    top = heights[2]
+    if top > 0:
+        for j in range(segs):
+            p0, p1 = apse[j], apse[j + 1]
+            kit.slab((p0[0], p0[1] - 0.0), (p1[0], p1[1]), CORI_THICK,
+                     [(0, 0), (math.dist(p0, p1), 0), (math.dist(p0, p1), top), (0, top)], 'joint')
+            if coursed:
+                # The outer face of the bulge runs right to left seen from outside, i.e. counter-clockwise.
+                kit.coursed_face(p0, p1, 0.0, top, 'ashlar', course=0.46, width=(0.8, 1.2), bulge=0.03,
+                                 batter=0.03)
+    return hx, hy
+
+
+def coricancha(mats, lod):
+    """The House of the Sun as Pachacútec rebuilt it (Sarmiento, ch. XXXI): a walled kancha of fine coursed
+    masonry, halls of ashlar and thatch round a sanded court, and the curved wall at the back (the surviving
+    curved wall under Santo Domingo is the documented model). Assumed: the halls' number and sizes, the
+    compression to 28 × 22 m, the curved wall's place on the plan."""
+    kit = Kit(mats, lod, 71)
+    hx, hy = cori_enclosure(kit, (CORI_WALL, CORI_WALL, CORI_WALL, CORI_WALL))
+    # The court: sand inside a kerb, open towards the gateway.
+    kit.box(0.0, -1.0, 0.0, 10.0, 9.0, 0.1, 'earth', top_key='sand')
+    # The back hall faces the gateway across the court; the side halls face the court.
+    ak.merge_kit(kit, turned(hall_kit(mats, lod, 12.0, 5.6, 2), 0.0, (0.0, hy - 4.2, 0.0)))
+    for side in (-1, 1):
+        ak.merge_kit(kit, turned(hall_kit(mats, lod, 9.0, 5.0, 1), side * math.pi / 2, (side * (hx - 3.8), -1.2, 0.0)))
+    # The sanctuary inside the curved wall: a low ashlar dais under the bulge.
+    kit.box(0.0, hy + 1.4, 0.0, 6.0, 2.4, 0.45, 'megalith')
+    return kit
+
+
+def hall_kit(mats, lod, w, d, doors):
+    """A standalone hall (ashlar socle, adobe above, ichu roof) to place inside a compound."""
+    kit = Kit(mats, lod, 72 + doors)
+    hall(kit, w, d, socle=1.4, wall_h=2.9, rise=2.6, door_count=doors, thick=0.7)
+    return kit
+
+
+def coricancha_works(mats, lod):
+    """The House of the Sun going up on the same plan: the enclosure at different courses, the gateway left
+    open, the halls laid out a course or two high, heaps of cut blocks and an earth ramp against the back
+    wall for hauling the upper courses."""
+    kit = Kit(mats, lod, 81)
+    hx, hy = cori_enclosure(kit, (1.2, 2.2, 2.6, 1.6))
+    # The halls' footings.
+    for cx, cy, w, d in ((0.0, hy - 4.2, 12.0, 5.6), (-(hx - 3.8), -1.2, 5.0, 9.0), (hx - 3.8, -1.2, 5.0, 9.0)):
+        for sx in (-1, 1):
+            kit.box(cx + sx * (w / 2 - 0.35), cy, 0.0, 0.7, d, 0.7, 'ashlar')
+            kit.box(cx, cy + sx * (d / 2 - 0.35), 0.0, w, 0.7, 0.55, 'ashlar')
+    # The earth ramp against the back wall, its top level with the highest course.
+    ramp = [(4.0, hy - 1.0), (9.5, hy - 1.0), (9.5, hy - 7.0), (4.0, hy - 7.0)]
+    lo = [kit.bm.verts.new((x, y, 0.0)) for x, y in ramp]
+    hi = [kit.bm.verts.new((x, y, 2.4 if y > hy - 2 else 0.0)) for x, y in ramp]
+    for quad in ((hi[0], hi[1], hi[2], hi[3]), (lo[0], lo[1], hi[1], hi[0]), (lo[1], lo[2], hi[2], hi[1]),
+                 (lo[3], lo[0], hi[0], hi[3])):
+        f = kit.bm.faces.new(quad)
+        f.material_index = kit.mat('earth')
+    # Cut blocks waiting to be set, and a heap of rubble fill.
+    rng = kit.rng
+    for x, y in ((-4.0, -3.0), (-2.6, -3.2), (-3.3, -1.8), (3.0, -4.0), (-7.0, 3.0), (6.5, 2.0)):
+        kit.box(x, y, 0.0, rng.uniform(0.9, 1.3), rng.uniform(0.7, 1.0), rng.uniform(0.55, 0.8), 'megalith')
+    kit.box(-3.2, -2.6, 0.7, 1.1, 0.9, 0.6, 'megalith')
+    kit.prism([(-1.5, 2.0), (1.8, 1.6), (2.2, 4.2), (-1.0, 4.6)], 0.0, 0.9, 'earth')
+    if lod == 0:
+        for _ in range(12):
+            kit.box(rng.uniform(-hx + 3, hx - 3), rng.uniform(-hy + 3, hy - 4), 0.0, rng.uniform(0.35, 0.7),
+                    rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4), 'ashlar')
+    return kit
+
+
+def stone_yard(mats, lod):
+    """The masons' yard: blocks brought from the quarries, dressed and stacked for the House of the Sun, a
+    heap of rough stone, the hammerstones' spoil and a ramada for shade."""
+    kit = Kit(mats, lod, 91)
+    rng = kit.rng
+    for x, y, z in ((-2.4, 0.8, 0), (-1.1, 0.8, 0), (-2.4, -0.4, 0), (-1.1, -0.4, 0), (-1.75, 0.2, 0.62)):
+        kit.box(x, y, z, 1.2, 1.1, 0.62, 'megalith')
+    kit.prism([(1.0, 0.0), (3.4, -0.6), (4.0, 1.6), (1.6, 2.4)], 0.0, 1.1, 'joint', top_key='ashlar')
+    kit.box(3.0, -2.2, 0.0, 2.2, 1.4, 0.18, 'earth', top_key='sand')
+    for x, y in ((-4.0, -2.6), (-0.6, -2.6), (-4.0, -1.0), (-0.6, -1.0)):
+        kit.box(x, y, 0.0, 0.16, 0.16, 2.3, 'joint')
+    kit.box(-2.3, -1.8, 2.3, 3.9, 2.1, 0.2, 'thatch')
+    if lod == 0:
+        for _ in range(8):
+            kit.box(rng.uniform(0.0, 4.0), rng.uniform(-3.0, 2.8), 0.0, rng.uniform(0.3, 0.6), rng.uniform(0.3, 0.5),
+                    rng.uniform(0.2, 0.4), 'ashlar')
+    return kit
+
+
+# The Yahuar Pampa rebuild of the House of the Sun (Act IV of `m5_yahuar_pampa`).
+YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'stone_yard')
+
 ASSETS = {
     'kallanka': kallanka,
     'wasi': wasi,
@@ -538,6 +698,9 @@ ASSETS = {
     'plaza': plaza,
     'sacsay_round': lambda mats, lod: sacsay_section(mats, lod, 'round'),
     'sacsay_square': lambda mats, lod: sacsay_section(mats, lod, 'square'),
+    'coricancha': coricancha,
+    'coricancha_works': coricancha_works,
+    'stone_yard': stone_yard,
 }
 
 CONFIDENCE = {
@@ -549,12 +712,18 @@ CONFIDENCE = {
     'plaza': 'inferred',
     'sacsay_round': 'inferred',
     'sacsay_square': 'inferred',
+    'coricancha': 'inferred',
+    'coricancha_works': 'inferred',
+    'stone_yard': 'inferred',
 }
 
 BUDGET = {
     'sacsay_round': MONUMENT_BUDGET,
     'sacsay_square': MONUMENT_BUDGET,
     'wasi_row': ak.BLOCK_BUDGET,
+    # The House of the Sun is a compound of three halls inside its enclosure: a block piece.
+    'coricancha': ak.BLOCK_BUDGET,
+    'coricancha_works': MONUMENT_BUDGET,
 }
 
 
@@ -650,7 +819,9 @@ def main():
                     'front': '+Z', 'pivot': 'footprint centre at ground level',
                     'collision': 'layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts',
                     'confidence': CONFIDENCE[asset],
-                    'sources': ['docs/historia/civilizaciones/inca.md', 'docs/historia/campanas/cusco_1536.md'],
+                    'sources': ['docs/historia/civilizaciones/inca.md',
+                                'docs/historia/campanas/yahuar_pampa.md' if asset in YAHUAR_PIECES
+                                else 'docs/historia/campanas/cusco_1536.md'],
                     'license': 'project-owned procedural geometry (no third-party asset)',
                     'budget': {'LOD0': budgets[0], 'LOD1': budgets[1]}, 'reviewed': False, 'lods': {}}
         for lod in (0, 1):

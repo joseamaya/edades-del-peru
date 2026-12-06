@@ -226,7 +226,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     advisor: { name: 'Cusi Yupanqui', portrait: 'cusi_yupanqui' },
     steps: [
       {
+        id: 'pircas',
+        text: 'Las pircas crecen con entregas: lleva un obrero con piedra junto a Carmenca, haz clic en la ficha de las defensas y pulsa «Entregar materiales». Luego mantén obreros en el círculo: comen de tu reserva mientras levantan los muros.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_pircas' },
+      },
+      {
         id: 'army',
+        gateObjective: 'obj_defend',
         text: 'Es tu primera batalla abierta: pulsa {key:selectArmy} para seleccionar a todo el ejército, o haz doble clic en un guerrero para elegir a todos los de su tipo.',
         check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
       },

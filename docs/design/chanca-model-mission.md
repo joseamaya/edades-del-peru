@@ -11,18 +11,22 @@ references them.
 In 1438 the Chanca confederation marched on Cusco. Viracocha and Inca Urco fled; Cusi Yupanqui organised
 the defence with Cusco's allies and won. The tradition of the pururaucas turns the defence into legend, and
 the documented outcome is the Chanca surrender and later integration as military allies, with Cusi taking
-power as Pachacútec. The mission's mechanic is the arc: hold the pampa, counterattack the heights, and
-close with the pursuit and the accession.
+power as Pachacútec, who rebuilt the House of the Sun (Sarmiento, chs. XXX–XXXI). The mission's arc: raise
+the pircas with the people who stayed, hold the assault, beat the host at Ichupampa, and rebuild the
+Inticancha as the House of the Sun.
 
 ## Acts
 
-| Act                  | Place          | Player action                                                       | Historical idea                                                  |
-| -------------------- | -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| I · El asedio        | Yahuar Pampa   | Defend the Cusco centre for 8 minutes against the Chanca waves      | The defence of Cusco is the battle that founds the Tahuantinsuyo |
-| II · El contraataque | Chanca heights | March on the pucará and destroy the Chanca camp                     | The counterattack breaks the confederation                       |
-| III · Andahuaylas    | Pursuit road   | Pursue the Chanca remnants toward Andahuaylas and close the victory | The victory is followed by surrender, integration and Pachacútec |
+| Act                             | Place               | Player action                                                                                                                          | Historical idea                                                                   |
+| ------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| I · Los que se quedaron         | Carmenca approach   | Deliver 150 stone at Carmenca, then hold workers there for a 25 s work turn that raises the pircas (optional: visit the Inticancha)    | The people who stayed defend the city; Cieza describes defences in the approaches |
+| II · La pampa de sangre         | Cusco and the pampa | Hold 150 s against the columns from Carmenca and the west, then 120 s more as the allies come down from the hills                      | The assault «by four parts» is repulsed; the pururaucas are tradition             |
+| III · La segunda batalla        | Ichupampa (heights) | Destroy the Chanca camp and pursue the remnants toward Andahuaylas                                                                     | Asto and Tomay Huaraca die at Ichupampa; the host surrenders                      |
+| IV · El que transforma el mundo | The Inticancha      | Take the old shrine down (hold 20 s at the gate), deliver 200 stone, then a 35 s work turn raises the House of the Sun (optional tour) | Pachacútec rebuilds the House of the Sun                                          |
 
-The pursuit is the Act III closure. The epilogue narrates the Chanca integration and the start of the empire.
+Each act's goals are hidden until a trigger reveals them with its chapter card. The pursuit declares the truce
+(`truce` effect): the Chancas join the Inca, so Act IV is built in peace. The work turns consume food
+(1.5 per second) like Caral's, and need a worker inside the objective's radius.
 
 ## Map
 
@@ -32,7 +36,9 @@ sampling the former **160 m** composition 1.6× larger. The mission samples it *
 the grid): the Chancas came from the west and north-west (Sarmiento ch. XXVI: Ichupampa, five leagues west of
 Cusco; Cieza, _Señorío_ ch. XLV: Vilcaconga and Carmenca). Vilcabamba reuses the unmirrored field.
 
-- **Cusco and the pampa** (south-east): the base, the four fortresses and the defending line.
+- **Cusco and the pampa** (south-east): the base, the four fortresses and the defending line; the Killke
+  town and the Inticancha on the terrace east of the plaza (`YAHUAR_INTICANCHA`, `(205, 148)`, gateway facing
+  west), and the Carmenca approach north-west of the base (`YAHUAR_CARMENCA`, `(139, 142)`).
 - **Chanca camp and pucará** (north-west): the authored `chanca_site`, standing in for Ichupampa, and the
   approach pampa.
 - **Andahuaylas pursuit point** (far west): the destination that closes Act III. It is a reach point,
@@ -49,19 +55,33 @@ placed in world metres on the flat pucará terrace. Both are presentation trade-
 
 ## Site
 
-`chanca_site` (anchor `(179.8, 97.3)`, camera height 76.8) draws the pucará from the shared Wari kit
-([`wari-chanca-sites.md`](./wari-chanca-sites.md)); its heritage proxy, blockers and gate follow the same
-layout. The site has **no construction
-phases**: it is the Chanca camp in use, not a monument the player builds; the exception is recorded here and
-in the quality bar.
+`chanca_site` (anchor `(179.8, 97.3)`, camera height 76.8) draws the Chanca pucará from the shared Wari kit
+([`wari-chanca-sites.md`](./wari-chanca-sites.md)), and since the Caral-quality pass it also draws Cusco
+itself, moved by four phases (`YAHUAR_PHASE_PLAN` in `src/model/defs/yahuarCusco.ts`):
+
+| Phase           | Set by                | What stands                                                                                                                  |
+| --------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `killke`        | start                 | The Killke town (Killke kit) round the old Inticancha shrine; a fieldstone heap marks Carmenca                               |
+| `defences`      | `a1_pircas` work turn | Three low pircas across the Carmenca approach, with gaps for sallies (Wari kit `pukara_wall`, scaled)                        |
+| `rebuild_works` | `a4_desmonte`         | The shrine and the pircas are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard` |
+| `coricancha`    | `a4_obra` work turn   | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                        |
+
+The new Cusco kit pieces (`coricancha`, `coricancha_works`, `stone_yard`) come from
+[`scripts/blender/build_cusco_architecture_kit.py`](../../scripts/blender/build_cusco_architecture_kit.py)
+(`YAHUAR_PIECES`, confidence _inferred_): LOD0 11,220 / 4,258 / 200 tris. Two heritage proxies anchor the
+deliveries: `cusco_inticancha` and `yahuar_carmenca`. Presentation crews (rigs, never units) walk the town,
+haul blocks from the yard during the works and visit the finished House of the Sun (`YAHUAR_CREWS`).
+The plan of the House of the Sun is inferred from the surviving Inca walls under Santo Domingo, including the
+curved wall; the halls are simplified.
 
 ## Economy and units
 
 - The Chanca host is a marching army: `enemy.economy: false` and `start.enemyOpeningUnits: false`
   keep its camp but skip the peasant economy; a garrison of five warriors and two honderos opens at the
-  Chanca centre, and the host keeps the AI's own attacks, which can pull it and the columns toward the
-  player's base after their authored move (it targets a building, not the columns). The kill objective is
-  contested while the guard still stands.
+  Chanca centre. `enemy.attacks: false`: the authored columns carry the offensive, so nothing reaches the base
+  while the pircas go up. The kill objective is contested while the guard still stands.
+- The player starts with five workers (the townspeople who stayed) and 60 stone; the quarries feed both
+  deliveries.
 
 - Inca workers, warriors and honderos; the Chanca side fields warriors and honderos. No archers, no market
   and no Spanish techs: the Inca line is `UnitKind.INCA_SLINGER`; the legacy `MUSKETEER` remains the
@@ -79,46 +99,52 @@ in the quality bar.
   waves' real spawns (`CHANCA_WAVE_CARMENCA`, north-west; `CHANCA_WAVE_WEST`, the Apurímac road) to
   `CHANCA_CAMP_STAND`; the Cusco line facing
   the first column on the pampa (`cine-defensa`, pan). It states the siege, not the counterattack or
-  Pachacútec. Regenerate with `node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa [--only=cine-defensa]`.
-  The published stills and act cards were captured before the east-west mirror and still show the old
-  orientation; they need recapturing.
-- The three act cards captured in engine by
-  [`scripts/capture_chanca_intro.mjs`](../../scripts/capture_chanca_intro.mjs): Cusco and the pampa, the
-  Chanca pucará and the Andahuaylas road, plus a dusk epilogue.
+  Pachacútec. Regenerate with `node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa [--only=cine-defensa]`
+  (recaptured on 2026-12-05 in the mirrored field).
+- The four act cards captured in engine by
+  [`scripts/capture_chanca_intro.mjs`](../../scripts/capture_chanca_intro.mjs), each in its site phase: the
+  Killke town and the Inticancha (`intro-inticancha`), the pircas at Carmenca (`intro-carmenca`), the Chanca
+  pucará from the pampa (`intro-andahuaylas`) and the finished House of the Sun (`intro-coricancha`), plus a
+  dusk epilogue at the House of the Sun (`intro-epilogo`).
 - `MISSION_ART` (`m5_yahuar_pampa` → `media/generated/campaigns/la-senda-del-sol/m5_yahuar/intro.webp`) uses the approved
   EEVEE render from `art-src/blender/chanca/chanca_intro.blend`; the in-engine captures remain the act-card and
   epilogue evidence.
-- Victory: the pampa holds and the Chanca camp falls. The epilogue (`media/chanca/intro-epilogo.webp`)
+- Victory: the House of the Sun stands after the Chanca camp falls. The epilogue (`media/chanca/intro-epilogo.webp`)
   narrates the integration and Pachacútec. Defeat: Cusco falls or Cusi dies.
 
 ## Tutorial
 
-The existing non-blocking steps cover selection, the defence, the counterattack and Cusi; the historical
-context stays in the briefing, the chapter cards and the Codex.
+Non-blocking steps: the pircas (deliver with «Entregar materiales», then keep workers in the work turn;
+checked on `a1_pircas`), the army (gated on `obj_defend`), groups and the counterattack. The historical context
+stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
 
-- Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`.
+- Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`,
+  `tests/yahuar-cusco.test.ts` (phases, kit GLBs, reachable gateway and pirca gaps, the four-act chain, truce),
+  `tests/wari-architecture-kit.test.ts` (blockers) and `tests/mission.test.ts` (a truce survives save/load).
 - Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
-- E2E: `campaign-playtest.spec.ts` (real orders, no cheats), `campaign-completable.spec.ts`,
-  `save-campaign.spec.ts` (later missions) and `hud-layout.spec.ts`.
-- Bench: `scripts/bench_scene.mjs` measures the opening (~682k tris / 362 calls, over the 600k target) and
-  the counterattack (~761k / 521); `yarn bench:check`.
+- E2E: `campaign-playtest.spec.ts` plays the four acts with real orders (quarry, deliver, work turns, hold,
+  attack-move, pursue, rebuild), `campaign-completable.spec.ts`, `save-campaign.spec.ts` (saves during the
+  House of the Sun works: phase, truce and delivery state survive) and `hud-layout.spec.ts`.
+- Bench (`--gpu`, 2026-12-05): the opening 580,295 tris / 367 calls (kit 89,332 / 16), capped at 640k / 378;
+  the late view (House of the Sun) 511,759 / 434 (kit 85,956 / 13), capped at 565k / 480. Morning light is
+  cheaper than the old dusk (≈620k). `yarn bench:check`.
 - Evidence: `yarn record --mission=m5_yahuar_pampa --mode=clip` and the intro/epilogue captures.
-- Save compatibility: `SAVE_VERSION` 9 rejects v8 m5 saves (their 160 m coordinates cannot be carried
-  over); `REPLAY_VERSION` 36.
+- Save compatibility: `SAVE_VERSION` 14 rejects m5 saves from before the four-act rebuild (their objectives
+  and phases cannot be carried over); `REPLAY_VERSION` 67.
 
 ## Pacing
 
-The real-command bot holds the full eight-minute siege and reaches the ending in about 41 s of wall-clock
-simulation in the E2E; a human playtest is still needed to measure the 20–30 min path. The model pattern's
-30–40 min band is not claimed.
+The real-command bot finishes in about **12.8 min** of simulated time (pircas ≈1:12, defence ≈3:42, hills
+≈5:42, Ichupampa ≈7:17, House of the Sun ≈12:48); the E2E locks it to 10–20 min. Caral's bot takes about 27;
+a human playtest is still needed to measure the full path.
 
 ## Open items
 
-1. The site view was approved on 2026-11-23 (see the quality bar's Art review record); the Blender intro
-   render is approved (`m5_chanca-intro`, EEVEE, `chanca/chanca_intro.blend`), and the in-engine captures
-   remain act-card evidence. Revisit the render if the pucará geometry or the cast changes.
+1. The 2026-11-23 site-view approval covered the pucará before the Caral-quality pass; the new Cusco pieces
+   (Killke town, pircas, House of the Sun) and the recaptured cards await a human review. The Blender intro
+   render (`m5_chanca-intro`) stays approved.
 2. Real-GPU performance measured on the reference iGPU:
    [`../development/site-view-performance.md`](../development/site-view-performance.md).
 3. A human playtest to measure the full path.

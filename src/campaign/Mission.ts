@@ -994,6 +994,14 @@ export class Mission {
       }
       if (phase) this.game.setSitePhase(phase);
     }
+  }
+
+  /**
+   * Re-apply what fired triggers left on the world but the save does not hold: environmental events and
+   * truces. It runs whether or not the save carried its site phase (a save's phase used to end the restore
+   * early, so a truce was lost on load and the integrated side fought again).
+   */
+  private restoreTriggerWorldState(): void {
     const events = new Set<string>();
     for (const tr of this.def.triggers) {
       if (!this.fired.has(tr.id)) continue;
@@ -1196,6 +1204,7 @@ export class Mission {
     this.delivered = new Map(s.delivered ?? []);
     this.game.setVisitedHeritage(s.heritage ?? []);
     this.restoreSitePhase();
+    this.restoreTriggerWorldState();
     // The huaca markers are presentation only and are not saved: rebuild the ones whose trigger
     // already ran, so a loaded match keeps the legend's places on the board.
     for (const trigger of this.def.triggers) {

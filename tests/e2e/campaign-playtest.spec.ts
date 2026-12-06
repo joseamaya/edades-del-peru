@@ -478,105 +478,206 @@ test('plays m6b by holding Quipaipan and capturing Huáscar with real orders', a
   expect(errors).toEqual([]);
 });
 
-test('plays m5 by holding Cusco and counterattacking with real orders', async ({ page }) => {
-  test.setTimeout(120_000);
+test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and the House of the Sun', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&noloop=1');
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Yahuar Pampa' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    const dt = 1 / 60;
-    let t = 0;
-    const killBefore = m.getObjectiveState('obj_kill') as string;
-    const move = (ids: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const attackMove = (ids: number[], x: number, z: number) =>
-      g.executeCommand(
-        { kind: 'order', unitIds: ids, order: { kind: 'attack_move', target: { x, z } }, clear: true },
-        false,
-      );
-    const camp = g.playerCenter(0) as { x: number; z: number };
-    // Act I: hold the Cusco camp for the eight-minute defence. Attacking at t=0 met the Chanca columns in
-    // the open and left the centre standing.
-    for (let i = 0; i < Math.ceil(500 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      if (i % Math.ceil(20 / dt) === 0) {
-        const alive = [...g.units.values()]
-          .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'cusi_yupanqui')
-          .map((u: any) => u.id);
-        if (alive.length) move(alive, camp.x, camp.z);
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !enemy || workers.length < 4) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'cusi_yupanqui')
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway.
+    const quarry = (list: any[]) => {
+      for (const u of list) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
+          .sort(
+            (a, b) =>
+              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
       }
-      g.update(dt, t);
-      t += dt;
-    }
-    // Act II: with the camp held, counterattack the Chanca camp.
-    if (!m.ended && m.getObjectiveState('obj_kill') === 'activo') {
-      for (let i = 0; i < Math.ceil(240 / dt) && !m.ended && m.getObjectiveState('obj_kill') !== 'completed'; i++) {
-        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        if (i % Math.ceil(15 / dt) === 0) {
-          const alive = [...g.units.values()]
-            .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'cusi_yupanqui')
-            .map((u: any) => u.id);
-          if (alive.length && enemy && !enemy.dead) attackMove(alive, enemy.pos.x, enemy.pos.z);
-        }
-        g.update(dt, t);
-        t += dt;
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
       }
-      // A building is not a point: once the army is there, order the assault on the centre itself.
-      for (let i = 0; i < Math.ceil(120 / dt) && !m.ended && m.getObjectiveState('obj_kill') !== 'completed'; i++) {
-        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        if (i % Math.ceil(15 / dt) === 0) {
-          const alive = [...g.units.values()]
-            .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'cusi_yupanqui')
-            .map((u: any) => u.id);
-          if (alive.length && enemy && !enemy.dead) {
-            g.executeCommand(
-              { kind: 'order', unitIds: alive, order: { kind: 'attack', entityId: enemy.id }, clear: true },
-              false,
-            );
-          }
-        }
-        g.update(dt, t);
-        t += dt;
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    const stockUp = (amount: number, cap: number) => {
+      let wait = 0;
+      while (res().stone < amount && wait < cap && !bot.ended()) {
+        quarry(workers);
+        bot.run(3);
+        wait += 3;
       }
-    }
-    // Act III: pursue the remnants toward Andahuaylas.
-    if (!m.ended && m.getObjectiveState('obj_persecucion') === 'activo') {
-      const target = m.getObjectiveAnchor('obj_persecucion') as { x: number; z: number };
-      const alive = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).map((u: any) => u.id);
-      g.executeCommand({ kind: 'order', unitIds: alive, order: { kind: 'move', target }, clear: true }, false);
-      for (let i = 0; i < Math.ceil(90 / dt) && !m.ended; i++) {
-        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        g.update(dt, t);
-        t += dt;
-      }
-    }
+      return { wait, stone: Math.round(res().stone) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+
+    // Act I: quarry the stone, hand it over at Carmenca, then raise the pircas.
+    const carmenca = point('a1_piedra');
+    const stoneI = stockUp(150, 240);
+    bot.move(ids(workers), carmenca.x, carmenca.z);
+    let loadsI = 0;
+    const piedra = runUntil('a1_piedra', 90, () => {
+      if (bot.deliver('yahuar_carmenca')) loadsI++;
+    });
+    const pircas = runUntil('a1_pircas', 120, () => bot.move(ids(workers), carmenca.x, carmenca.z));
+    phases.pircas = g.sitePhase;
+
+    // Act II: the army holds the city while the columns come, the workers quarry behind the line.
+    const defendBefore = bot.state('obj_defend');
+    const hold = () => {
+      const alive = army();
+      if (alive.length) bot.move(alive, center.pos.x - 8, center.pos.z);
+      quarry(workers);
+    };
+    const defend = runUntil('obj_defend', 260, hold, 10);
+    const killBefore = bot.state('obj_kill');
+    const cerros = runUntil('a2_cerros', 220, hold, 10);
+
+    // Act III: counterattack the Chanca camp, assault its centre, then pursue toward Andahuaylas.
+    const census = () => ({
+      army: army().length,
+      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
+      foesAtCamp: [...g.units.values()].filter(
+        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 25,
+      ).length,
+      centreHp: Math.round(enemy.hp),
+    });
+    const before = census();
+    // Like a player: attack-move onto the camp until its guard is down, then strike the centre itself.
+    runUntil(
+      'obj_kill',
+      300,
+      () => {
+        const alive = army();
+        if (!alive.length || enemy.dead) return;
+        const guard = [...g.units.values()].some(
+          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 30,
+        );
+        g.executeCommand(
+          guard
+            ? { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: enemy.pos }, clear: true }
+            : { kind: 'order', unitIds: alive, order: { kind: 'attack', entityId: enemy.id }, clear: true },
+          false,
+        );
+        quarry(workers);
+      },
+      5,
+    );
+    const after = census();
+    const pursuitTarget = m.getObjectiveAnchor('obj_persecucion') as { x: number; z: number };
+    runUntil(
+      'obj_persecucion',
+      150,
+      () => {
+        bot.move(army(), pursuitTarget.x, pursuitTarget.z);
+        quarry(workers);
+      },
+      10,
+    );
+
+    // Act IV: years later, take the old Inticancha down, hand over the cut stone, raise the House of the Sun.
+    const gate = point('a4_desmonte');
+    const desmonte = runUntil('a4_desmonte', 120, () => bot.move(ids(workers).slice(0, 2), gate.x, gate.z));
+    phases.desmonte = g.sitePhase;
+    const stoneIV = stockUp(200, 300);
+    bot.move(ids(workers), gate.x, gate.z);
+    let loadsIV = 0;
+    const piedraSol = runUntil('a4_piedra', 90, () => {
+      if (bot.deliver('cusco_inticancha')) loadsIV++;
+    });
+    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), gate.x, gate.z));
+    phases.obra = g.sitePhase;
+    bot.run(3);
     return {
+      setup: true,
+      before,
+      after,
+      stoneI,
+      piedra,
+      loadsI,
+      pircas,
+      defendBefore,
+      defend,
       killBefore,
-      defend: m.getObjectiveState('obj_defend') as string,
-      kill: m.getObjectiveState('obj_kill') as string,
-      cusi: m.getObjectiveState('obj_cusi') as string,
-      persecucion: m.getObjectiveState('obj_persecucion') as string,
+      cerros,
+      desmonte,
+      stoneIV,
+      piedraSol,
+      loadsIV,
+      obra,
+      phases,
+      marks,
+      minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
   });
-  expect(out.killBefore, 'the counterattack waits for the siege').toBe('pendiente');
-  expect(out.defend).toBe('completed');
-  expect(out.kill, JSON.stringify(out)).toBe('completed');
-  expect(out.cusi).not.toBe('failed');
-  expect(out.persecucion).toBe('completed');
+  const why = JSON.stringify(out);
+  expect(out.setup, why).toBe(true);
+  expect(out.piedra, why).toBe('completed');
+  expect(out.pircas, why).toBe('completed');
+  expect(out.phases?.pircas, 'the pircas stand after the work turn').toBe('defences');
+  expect(out.defendBefore, 'the assault waits for the pircas').not.toBe('completed');
+  expect(out.defend, why).toBe('completed');
+  expect(out.killBefore, 'the counterattack waits for the defence').toBe('pendiente');
+  expect(out.cerros, why).toBe('completed');
+  expect(out.objectives?.obj_kill, why).toBe('completed');
+  expect(out.objectives?.obj_cusi, why).not.toBe('failed');
+  expect(out.objectives?.obj_persecucion, why).toBe('completed');
+  expect(out.desmonte, why).toBe('completed');
+  expect(out.phases?.desmonte, 'the old Inticancha comes down').toBe('rebuild_works');
+  expect(out.piedraSol, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.obra, 'the House of the Sun stands').toBe('coricancha');
+  // Pacing lock: the four acts take the bot 10–20 simulated minutes (a player, slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(10);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('chanca_site');
-  expect(out.won).toBe(true);
+  expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
 

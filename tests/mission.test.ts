@@ -469,6 +469,30 @@ describe('mission optional (bonus) objectives', () => {
     expect(calls).toEqual([[1, undefined]]);
   });
 
+  it('re-applies a fired truce on load, even when the save carries its site phase', () => {
+    const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
+    const truceDef = {
+      ...def,
+      triggers: [
+        { id: 't_truce', condition: { type: 'time' as const, seconds: 0 }, effects: [{ type: 'truce' as const }] },
+      ],
+    };
+    const first = stubGame(unit);
+    first.declareTruce = () => {};
+    const m = new Mission(first as any, truceDef, () => {});
+    m.start();
+    m.update(0.1, 0);
+    const save = m.toSave();
+    const game = stubGame(unit);
+    const calls: Array<[number, boolean | undefined]> = [];
+    game.declareTruce = (owner: number, restored?: boolean) => calls.push([owner, restored]);
+    // Every current save stores its site phase; that used to end the restore before the truce.
+    game.sitePhaseRestored = true;
+    const loaded = new Mission(game as any, truceDef, () => {});
+    loaded.applySave(save);
+    expect(calls).toEqual([[1, true]]);
+  });
+
   it('fires the closing trigger of the goal that wins the mission', () => {
     const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
     const game = stubGame(unit);

@@ -736,7 +736,7 @@ test('saves and loads La Junta during the Umachiri resistance', async ({ page })
   expect(after).toEqual(before);
 });
 
-test('saves and loads m5 mid-siege', async ({ page }) => {
+test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) => {
   await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -747,27 +747,45 @@ test('saves and loads m5 mid-siege', async ({ page }) => {
     null,
     { timeout: 20_000 },
   );
-  const before = await page.evaluate(() => {
+  const snapshot = () => {
     const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(120 / dt) && !g.mission.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-    g.saveMatch();
     return {
-      defend: g.mission.getObjectiveProgress('obj_defend'),
-      counterattack: g.mission.getObjectiveState('obj_kill'),
+      phase: g.sitePhase as string,
+      teams: g.players.map((p: any) => p.team),
+      desmonte: g.mission.getObjectiveState('a4_desmonte'),
+      piedra: g.mission.getObjectiveState('a4_piedra'),
+      progress: g.mission.getObjectiveProgress('a4_piedra'),
       cusi: g.mission.getObjectiveState('obj_cusi'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
-  });
-  expect(before.defend?.current ?? 0).toBeGreaterThan(60);
-  expect(before.counterattack).toBe('pendiente');
+  };
+  const before = await page.evaluate((snap) => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    // Acts I–III (the pircas, the defence, Ichupampa) are played in campaign-playtest: mark them done so the
+    // save lands in Act IV, after the old Inticancha came down and with the Chancas integrated.
+    for (const id of ['a1_piedra', 'a1_pircas', 'obj_defend', 'a2_cerros', 'obj_kill', 'obj_persecucion'])
+      g.mission.objState.set(id, 'completed');
+    const dt = 1 / 60;
+    let t = 0;
+    const run = (seconds: number) => {
+      for (let i = 0; i < Math.ceil(seconds / dt) && !g.mission.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(dt, t);
+        t += dt;
+      }
+    };
+    run(2);
+    g.mission.objState.set('a4_desmonte', 'completed');
+    run(3);
+    g.saveMatch();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
+  expect(before.phase).toBe('rebuild_works');
+  expect(before.desmonte).toBe('completed');
+  expect(before.piedra).toBe('activo');
+  expect(before.teams[1], 'the Chancas joined the Inca').toBe(before.teams[0]);
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -778,16 +796,11 @@ test('saves and loads m5 mid-siege', async ({ page }) => {
     null,
     { timeout: 20_000 },
   );
-  const after = await page.evaluate(() => {
+  const after = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
-    return {
-      defend: g.mission.getObjectiveProgress('obj_defend'),
-      counterattack: g.mission.getObjectiveState('obj_kill'),
-      cusi: g.mission.getObjectiveState('obj_cusi'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
   expect(after).toEqual(before);
 });
 

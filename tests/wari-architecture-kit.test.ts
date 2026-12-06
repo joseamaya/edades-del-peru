@@ -1,3 +1,4 @@
+import { YAHUAR_CARMENCA_LAYOUT, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from '../src/model/defs/yahuarCusco';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -194,10 +195,11 @@ describe('highland layouts', () => {
     expect(blockersCover(at('patio_groups'), WARI_STONE_YARD.x, WARI_STONE_YARD.z)).toBe(false);
   });
 
-  it('runs the Moraduchayuq rebuild with the acts and keeps the other highland sites single-phase', () => {
+  it('runs the Moraduchayuq rebuild with the acts; the pucará follows Yahuar Pampa and Vilcabamba stays single-phase', () => {
     expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups']);
     expect(AUTHORED_SITES.wari_site.phases).toBe(WARI_PHASE_PLAN);
-    expect(AUTHORED_SITES.chanca_site.phases).toBeUndefined();
+    expect(AUTHORED_SITES.chanca_site.phases).toBe(YAHUAR_PHASE_PLAN);
+    expect(AUTHORED_SITES.vilcabamba_site.phases).toBeUndefined();
     const compound = WARI_CITY_LAYOUT.find((p) => p.asset === 'patio_foundation')!;
     expect(compound.phaseAssets).toEqual({ patio_groups: 'patio_group' });
     expect(WARI_CITY_LAYOUT.find((p) => p.asset === 'sunken_temple')?.until).toBe('patio_works');
@@ -207,9 +209,10 @@ describe('highland layouts', () => {
   });
 
   it('blocks the pucará walls and towers but keeps the gate open', () => {
+    // The pucará's ten solid pieces, then the Carmenca works drawn by the same kit.
     const blockers = chancaCityBlockers();
     const a = CHANCA_CITY_ANCHOR;
-    expect(blockers).toHaveLength(10);
+    expect(blockers).toHaveLength(10 + YAHUAR_CARMENCA_LAYOUT.length);
     expect(blockersCover(blockers, a.x, a.z - 6.2), 'north wall').toBe(true);
     expect(blockersCover(blockers, a.x + 3, a.z + 2), 'terrace').toBe(false);
     expect(blockersCover(blockers, a.x, a.z + 6.4), 'gate').toBe(false);
@@ -283,7 +286,11 @@ describe('highland layouts', () => {
 
   it('is the collision each site uses, the urban fabric included', () => {
     expect(AUTHORED_SITES.wari_site.blockers).toEqual([...wariCityBlockers(), ...citySkirtBlockers('wari_site')]);
-    expect(AUTHORED_SITES.chanca_site.blockers).toEqual([...chancaCityBlockers(), ...citySkirtBlockers('chanca_site')]);
+    expect(AUTHORED_SITES.chanca_site.blockers).toEqual([
+      ...chancaCityBlockers(),
+      ...yahuarCuscoBlockers(),
+      ...citySkirtBlockers('chanca_site'),
+    ]);
     expect(AUTHORED_SITES.vilcabamba_site.blockers).toEqual([
       ...vilcabambaRefugeBlockers(),
       ...citySkirtBlockers('vilcabamba_site'),

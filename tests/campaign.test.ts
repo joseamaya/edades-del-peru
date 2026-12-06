@@ -659,7 +659,7 @@ describe('campaign educational content', () => {
     expect(network.requires).toBe('a2_obra');
   });
 
-  it('m5 is a model mission with three acts and in-engine images', () => {
+  it('m5 is a model mission with four acts and in-engine images', () => {
     const m5 = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
     expect(m5.modelMission).toBe(true);
     expect(m5.narrator).toBe('Cusi Yupanqui');
@@ -674,12 +674,12 @@ describe('campaign educational content', () => {
     expect(m5Stills.every((image) => image.startsWith('media/chanca/cine-'))).toBe(true);
     expect(m5.epilogueImage).toContain('media/chanca/');
     const actTitles = m5.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(3);
-    expect(actTitles[2]).toContain('Pachacútec');
+    expect(actTitles).toHaveLength(4);
+    expect(actTitles[3]).toContain('transforma el mundo');
     expect(m5.objectives.find((o) => o.id === 'obj_persecucion')?.optional).toBeUndefined();
     const counterattack = m5.objectives.find((o) => o.id === 'obj_kill')!;
     expect(counterattack.hidden).toBe(true);
-    expect(counterattack.requires).toBe('obj_defend');
+    expect(counterattack.requires).toBe('a2_cerros');
   });
 
   it('m4 has a two-node network, a contested frontier and andenes', () => {

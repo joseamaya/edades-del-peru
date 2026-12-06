@@ -1,0 +1,85 @@
+{
+  "asset_id": "cusco_stone_yard",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/yahuar_pampa.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 200,
+      "draw_calls": 6,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaMegalith",
+        "MAT-Arch_IncaSand",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -4.25,
+          -2.9,
+          0.0
+        ],
+        "max": [
+          4.1,
+          2.4,
+          2.5
+        ],
+        "size": [
+          8.35,
+          5.3,
+          2.5
+        ]
+      },
+      "file": "cusco_stone_yard_lod0.glb",
+      "bytes": 23888
+    },
+    "LOD1": {
+      "triangles": 120,
+      "draw_calls": 6,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaMegalith",
+        "MAT-Arch_IncaSand",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -4.25,
+          -2.9,
+          0.0
+        ],
+        "max": [
+          4.1,
+          2.4,
+          2.5
+        ],
+        "size": [
+          8.35,
+          5.3,
+          2.5
+        ]
+      },
+      "file": "cusco_stone_yard_lod1.glb",
+      "bytes": 16824
+    }
+  }
+}
