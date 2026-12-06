@@ -184,7 +184,7 @@ describe('campaign force contract', () => {
         setAutoStart(true);
       }
     }
-  });
+  }, 30_000); // 62 s of simulation over three missions (~2.2 s locally); the default 5 s is too tight on CI.
 
   it('keeps the Concepción assault infantry-only', () => {
     // The howitzer's 56 m, area shells one-shot the 60 s infantry hold; the battery is out of the assault
