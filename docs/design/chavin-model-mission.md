@@ -131,7 +131,11 @@ representative rather than surveyed forms. Contact sheet:
   within the 450k / 600k budgets.
 - Remeasured on 2026-12-05 after the Caral-quality rebuild (hardware, `--gpu`): opening 687,132 triangles /
   254 calls, over the 450k / 220 budget. The rebuilt temple itself is ~20k triangles; the cost is the biome
-  ground cover (~230k), the site crews (~67k) and the units. A performance pass is pending.
+  ground cover (~230k), the site crews (~67k) and the units.
+- After the 2026-12-05 performance pass: 424,648 / 254 in hardware (380,834 / 249 in software), under 450k.
+  The ground cover uploads only the chunks in view (231k → 34k) and rigs past 40 m from the camera draw a
+  simplified far geometry (crew 56k → 20k, units 45k → 15k). The call cap is re-recorded from 220 to 265:
+  the six-mason crew is 40 draws of skinned rigs, which cannot be instanced.
 
 ## Open items
 

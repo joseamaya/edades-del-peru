@@ -909,7 +909,7 @@ export class RuntimeController {
     this.game.trees.update(d, focus);
     this.game.quarries?.update(focus);
     this.game.pacae?.update(focus, realTime);
-    for (const crew of this.game.siteCrews) crew.update(d, focus);
+    for (const crew of this.game.siteCrews) crew.update(d, focus, this.game.camera.camera.position);
     for (const dressing of this.game.settlementDressing) dressing.update(focus);
     this.game.wildlife.update(d);
 
@@ -922,6 +922,7 @@ export class RuntimeController {
     // Fit the shadow frustum and the terrain LOD to where the camera is this frame, not the last one.
     this.frameShadows();
     this.game.terrain.updateLod(this.game.camera.camera.position);
+    this.game.groundCover?.cull(this.game.camera.camera);
     this.game.caralCity?.update(this.game.camera.camera.position);
     this.game.chavinCity?.update(this.game.camera.camera.position);
     this.game.cuscoCity?.update(this.game.camera.camera.position);
@@ -944,6 +945,7 @@ export class RuntimeController {
       u.view?.showHealthBar(u.selected || u.hp < u.maxHp, this.game.players[u.owner].color);
       u.update(d, t);
       u.unitView?.sync(d, t);
+      u.unitView?.updateLod(this.game.camera.camera.position);
       u.view?.faceHealthBar(this.game.camera.camera.quaternion);
     }
     // buildings

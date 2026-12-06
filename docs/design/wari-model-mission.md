@@ -117,6 +117,15 @@ about 14 min of simulated time; `campaign-playtest.spec.ts` locks it between 10 
 idles and Caral's takes ~27 min, so a human path should be longer, but it has not been measured: the model
 pattern's 30–40 min band is not claimed.
 
+## Performance
+
+`scripts/bench_scene.mjs` asserts the opening (`yarn bench:check`). The 2026-12-05 hardware re-run (`--gpu`)
+read 754,968 triangles / 216 calls after the capital's rebuild: the ground cover counted all its instances
+(~246k) and the four site crews (16 figures) ~95k. With the cover culled to the chunks in view and rigs
+past 40 m on their far geometry (`src/rendering/rigLod.ts`), the opening is 453,134 / 216 in hardware and
+407,776 / 211 in software. The old 445k / 211 cap was a software figure, without the ground cover; it is
+re-recorded at 480k / 228.
+
 ## Open items
 
 1. Human art review of the mission's in-engine art: done on 2026-11-23 (site view approved, see the quality

@@ -124,6 +124,15 @@ time; `campaign-playtest.spec.ts` locks it between 9 and 20 min. The bot never i
 min, so a human path should be longer, but it has not been measured: the model pattern's 30–40 min band is
 not claimed.
 
+## Performance
+
+`scripts/bench_scene.mjs` asserts the opening (`yarn bench:check`). The 2026-12-05 hardware re-run (`--gpu`)
+read 765,774 triangles / 278 calls after the rebuild: the ground cover counted all its instances (~200k) and
+the 16 rigged units ~152k. With the cover culled to the chunks in view and rigs past 40 m on their far
+geometry (`src/rendering/rigLod.ts`), the opening is 460,018 / 278 in hardware and 436,076 / 275 in
+software, under the cap ratcheted to 495k / 295. The vegetation kit (98,356 / 22) now includes the
+algarrobo and sauce kits the bench waits for; its cap is 105k / 24.
+
 ## Open items
 
 1. Human art review of the mission's in-engine art: done on 2026-11-23 (site view approved, see the quality

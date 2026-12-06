@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { acquireRig, loadModelAsset } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
+import { RIG_FAR_DISTANCE, rigLodReady, setRigFar } from './rigLod';
 import { CARAL_WORKER_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
 
 /** Workers on the Caral construction site in each phase (the camp is gone once the city is in use). */
@@ -52,6 +53,8 @@ interface Actor {
   dwell: number;
   station: { x: number; z: number; yaw: number };
   walkClip: 'walk' | 'walk_carry';
+  /** Drawing the far geometry. */
+  far: boolean;
 }
 
 /**
@@ -122,7 +125,7 @@ export class SiteCrew {
   async load(): Promise<boolean> {
     const ids = new Set<ModelAssetId>();
     for (let i = 0; i < 16; i++) ids.add(this.cast(i).asset);
-    const assets = await Promise.all([...ids].map((id) => loadModelAsset(id)));
+    const [assets] = await Promise.all([Promise.all([...ids].map((id) => loadModelAsset(id))), rigLodReady()]);
     if (this.disposed || assets.every((a) => !a)) return false;
     this.loaded = true;
     this.syncActors();
@@ -134,7 +137,11 @@ export class SiteCrew {
     if (this.loaded) this.syncActors();
   }
 
-  update(dt: number, focus?: { x: number; z: number }): void {
+  /**
+   * Advance the figures. `eye` (the camera position) picks each figure's level of detail; without it the
+   * figures keep the detail they had.
+   */
+  update(dt: number, focus?: { x: number; z: number }, eye?: THREE.Vector3): void {
     if (this.disposed || !this.loaded) return;
     const far = focus ? Math.hypot(this.center.x - focus.x, this.center.y - focus.z) > this.visibleDistance : false;
     this.group.visible = this.countFor(this.phase) > 0 && !far && this.actors.length > 0;
@@ -142,6 +149,13 @@ export class SiteCrew {
     const step = Math.min(Math.max(0, dt), MAX_DT);
     for (const actor of this.actors) {
       actor.rig.update(step);
+      if (eye) {
+        const far = actor.rig.root.position.distanceTo(eye) > RIG_FAR_DISTANCE;
+        if (far !== actor.far) {
+          actor.far = far;
+          setRigFar(actor.rig.root, far);
+        }
+      }
       if (actor.mode === 'work') continue;
       if (actor.dwell > 0) {
         actor.dwell -= step;
@@ -214,6 +228,7 @@ export class SiteCrew {
         dwell: 0,
         station,
         walkClip: carrying ? 'walk_carry' : 'walk',
+        far: false,
       };
       this.actors.push(actor);
       // Masons carry stone (shicras at Caral, dressed stone at Chavín); pilgrims walk empty-handed.

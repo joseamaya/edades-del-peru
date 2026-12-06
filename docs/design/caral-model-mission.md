@@ -279,7 +279,7 @@ use, the drought and 35 workers in view over the Sacred City.
 
 | View    | Before the worker cuts | Now          | Budget     |
 | ------- | ---------------------- | ------------ | ---------- |
-| Opening | 474k tris / 224 calls  | ~332k / ~205 | 400k / 230 |
+| Opening | 474k tris / 224 calls  | ~346k / ~164 | 375k / 230 |
 | Late    | 1.57M tris / 396 calls | ~582k / ~262 | 600k / 275 |
 
 The workers dominated the late view. `scripts/simplify_caral_worker.mjs` (run by `yarn models:build`)
@@ -289,6 +289,14 @@ body is in the shadow pass, and the eyes are hidden. Skinned workers cannot be i
 view still costs about six draws; that is why the late call budget sits above the opening's. Pebbles and
 gravel drop their downward faces, a third of the ground cover's triangles on a GPU (the software-rendered
 bench runs without ground cover).
+
+On 2026-12-05 a hardware re-run (`--gpu`) read the opening at 539,717 / 164: the earlier figures were software
+runs, and the ground cover, which hid off-screen instances only in its vertex shader, counted all ~16k of
+them (196k triangles). The cover now uploads only the 24 m chunks in the view frustum and fade ring, and
+any rig more than 40 m from the camera draws a simplified index buffer over the same skinned vertices
+(`src/rendering/rigLod.ts`, ~30 % of the triangles; at zoom 54 every figure in view is past it). The
+opening measures 346,355 / 164 in hardware and 305,537 / 161 in software, and the cap was ratcheted to
+375k.
 
 ## Open items
 
