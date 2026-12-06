@@ -158,15 +158,16 @@ describe('authored campaign sites', () => {
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza']);
     expect(site.style).toBe('colonial');
-    expect(site.phases?.phases).toEqual(['traza', 'ciudad']);
+    expect(site.phases?.phases).toEqual(['traza', 'obras', 'ciudad']);
     expect(site.phases?.initial).toBe('traza');
     expect(site.modelSince).toBe('ciudad');
-    // The kit's plaza frontage and its two residential manzanas rise in Act II; the procedural houses
-    // behind the cathedral are always there.
+    // The kit's plaza frontage and its two residential manzanas go up after Act I's work turn (as works that
+    // already block) and stand in Act II; the procedural houses behind the cathedral are always there.
     const solid = colonialLayoutAt(LIMA_SITE_ORIGIN, 'ciudad').filter((p) => COLONIAL_KIT_FOOTPRINTS[p.asset]);
     const skirt = citySkirtBlockers('lima_site');
     const phased = solid.length + LIMA_COLONIAL.houses.length + skirt.filter((b) => b.since === 'ciudad').length;
-    expect(site.blockers.filter((b) => b.since === 'ciudad').length).toBe(phased);
+    expect(site.blockers.filter((b) => b.since === 'ciudad' || b.since === 'obras').length).toBe(phased);
+    expect(site.blockers.filter((b) => b.since === 'obras').length).toBe(14);
     expect(site.blockers.length).toBe(phased + skirt.filter((b) => !b.since).length);
     const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
     expect(mission.layout?.site?.id).toBe('lima_site');

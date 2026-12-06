@@ -296,21 +296,26 @@ export class ColonialLife {
     this.geometries.push(merged);
   }
 
-  /** Show the phase the mission reached; the plan owns the order. */
+  /**
+   * Show the phase the mission reached; the plan owns the order. The founding traza (packed earth, shelters,
+   * the brazier) stays while the city goes up and gives way to the city once it stands.
+   */
   setPhase(phase: string): void {
     this.phase = isKnownPhase(this.plan, phase) ? phase : this.plan.initial;
     for (const entry of this.phases) {
-      entry.group.visible = entry.phase === this.phase;
+      entry.group.visible = this.shows(entry.phase);
     }
+  }
+
+  private shows(phase: string): boolean {
+    const city =
+      isKnownPhase(this.plan, PHASE_CIUDAD) && phaseOrder(this.plan, this.phase) >= phaseOrder(this.plan, PHASE_CIUDAD);
+    return phase === PHASE_CIUDAD ? city : !city;
   }
 
   /** Cooking smoke and the plaza brazier, from the same presentation tick as Caral and the ayllu. */
   updateLife(focus: { x: number; z: number }, particles: Particles, lifeTurn: number): void {
-    const nearby = this.life.filter(
-      (s) =>
-        phaseOrder(this.plan, s.phase) <= phaseOrder(this.plan, this.phase) &&
-        Math.hypot(s.x - focus.x, s.z - focus.z) < 55,
-    );
+    const nearby = this.life.filter((s) => this.shows(s.phase) && Math.hypot(s.x - focus.x, s.z - focus.z) < 55);
     if (!nearby.length) return;
     const emit = (source: LifeSource, count: number): void => {
       particles.emit({

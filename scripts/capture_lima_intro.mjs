@@ -6,7 +6,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 /**
  * Capture the La Ciudad de los Reyes intro, chapter-card and epilogue images from the game itself
  * (in-engine recreations, never historical photographs): the plaza and church, the Rímac crossing, the
- * hills of Quizu and the city at dusk.
+ * hills of Quizu, the city going up and the city at dusk.
  *
  * Usage: node scripts/capture_lima_intro.mjs [--only=ciudad]
  */
@@ -15,6 +15,12 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const SHOTS = [
   { id: 'ciudad', at: [90, 150], height: 38, time: 0.62 },
+  // Act II's card: the city going up round the traced plaza (the `obras` phase).
+  {
+    id: 'obras',
+    phase: 'obras',
+    cinematic: { center: [96, 150], eye: [34, 20, 40], look: [-2, 2, -4], fov: 50, time: 0.4 },
+  },
   { id: 'rimac', at: [118, 126], height: 36, time: 0.5 },
   { id: 'cerco', at: [190, 85], height: 46, time: 0.55 },
   {
@@ -50,8 +56,10 @@ try {
         if (rings) rings.visible = false;
         const ui = document.getElementById('ui-root');
         if (ui) ui.style.display = 'none';
+        const labels = document.getElementById('ed-world-labels');
+        if (labels) labels.style.display = 'none';
         if (g.getPaused()) g.togglePause();
-        g.setSitePhase('ciudad');
+        g.setSitePhase(shot.phase ?? 'ciudad');
         g.applyQualityPreset('high');
         g.trees.kitLod0Radius = 60;
         g.sky.setTimeOfDay(shot.time ?? 0.5);

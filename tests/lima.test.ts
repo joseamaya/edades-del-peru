@@ -28,28 +28,63 @@ describe('La Ciudad de los Reyes', () => {
     expect(site?.heightField?.ground?.size).toBe(128);
     expect(site?.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza']);
     expect(site?.style).toBe('colonial');
-    expect(site?.phases?.phases).toEqual(['traza', 'ciudad']);
+    expect(site?.phases?.phases).toEqual(['traza', 'obras', 'ciudad']);
     const phases = LIMA.triggers.flatMap((t) =>
       t.effects.filter((fx) => fx.type === 'site_phase').map((fx) => (fx.type === 'site_phase' ? fx.phase : '')),
     );
-    expect(phases).toEqual(['ciudad']);
+    expect(phases).toEqual(['obras', 'ciudad']);
   });
 
-  it('plays three acts: found, hold and break the siege', () => {
-    expect(LIMA.objectives.find((o) => o.id === 'a1_traza')!.kind).toBe('inspect');
-    expect(LIMA.objectives.find((o) => o.id === 'a1_cabildo')!.buildingKind).toBe(BuildingKind.MARKET);
-    expect(LIMA.objectives.find((o) => o.id === 'a2_cerco')!.kind).toBe('hold');
-    expect(LIMA.objectives.find((o) => o.id === 'a3_ruptura')!.kind).toBe('destroy');
-    expect(LIMA.objectives.find((o) => o.id === 'a3_pizarro')!.kind).toBe('protect');
+  it('plays four acts: found, raise the city, hold and break the siege', () => {
+    const goal = (id: string) => LIMA.objectives.find((o) => o.id === id)!;
+    expect(goal('a1_traza').kind).toBe('inspect');
+    expect(goal('a1_solares')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'obras' });
+    expect(goal('a1_solares').consume).toEqual({ resource: 'food', perSecond: 1.5 });
+    expect(goal('a1_cabildo').buildingKind).toBe(BuildingKind.MARKET);
+    expect(goal('a2_madera')).toMatchObject({
+      kind: 'deliver',
+      resource: 'wood',
+      count: 300,
+      heritageId: 'lima_plaza',
+    });
+    expect(goal('a2_piedra')).toMatchObject({
+      kind: 'deliver',
+      resource: 'stone',
+      count: 150,
+      heritageId: 'lima_plaza',
+    });
+    expect(goal('a2_obra')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'ciudad' });
+    expect(goal('a3_cerco').kind).toBe('hold');
+    expect(goal('a4_ruptura').kind).toBe('destroy');
+    expect(goal('obj_pizarro').kind).toBe('protect');
+    // Every act goal after the first waits for its act; the deliveries outweigh the starting stock.
+    for (const o of LIMA.objectives.filter((o) => o.id !== 'a1_traza' && o.id !== 'obj_pizarro')) {
+      expect(o.hidden, o.id).toBe(true);
+    }
+    expect(LIMA.startingResources.wood).toBeLessThan(300);
+    expect(LIMA.startingResources.stone).toBeLessThan(150);
     const acts = LIMA.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
-    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual(['Acto II', 'Acto III']);
+    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
+      'Acto II',
+      'Acto III',
+      'Acto IV',
+    ]);
+  });
+
+  it('keeps the founding works out of reach of the siege until August 1536', () => {
+    expect(LIMA.enemy.attacks).toBe(false);
+    const waves = LIMA.triggers.filter((t) => t.effects.some((fx) => fx.type === 'wave'));
+    for (const t of waves) {
+      const after = t.condition.type === 'objective' ? t.condition.objectiveId : t.condition.type;
+      expect(['a2_obra', 'a3_cerco'], t.id).toContain(after);
+    }
   });
 
   it('keeps the founding and the siege as the historical problem', () => {
     expect(LIMA.layout?.canal).toBeUndefined();
     expect(LIMA.history).toContain('1535');
     expect(LIMA.victory).toContain('Cusco');
-    expect(LIMA.objectives.find((o) => o.id === 'a2_curacas')!.optional).toBe(true);
+    expect(LIMA.objectives.find((o) => o.id === 'a3_curacas')!.optional).toBe(true);
   });
 
   it('keeps the roster inside the conquest', () => {
@@ -72,9 +107,9 @@ describe('La Ciudad de los Reyes', () => {
     expect(LIMA.allowedTechs).not.toContain('bow_and_bolas');
     expect(LIMA.allowedTechs).toContain('shock_cavalry');
     expect(LIMA.unitNames?.[UnitKind.ARTILLERY]).toBe('Falconete');
-    const cabildo = LIMA.triggers.find((t) => t.id === 't_cabildo')!;
+    const siege = LIMA.triggers.find((t) => t.id === 't_obra')!;
     expect(
-      cabildo.effects.some((e) => e.type === 'reinforce' && e.units.some((u) => u.kind === UnitKind.ARTILLERY)),
+      siege.effects.some((e) => e.type === 'reinforce' && e.units.some((u) => u.kind === UnitKind.ARTILLERY)),
     ).toBe(true);
   });
 
@@ -89,7 +124,7 @@ describe('La Ciudad de los Reyes', () => {
 
   it('ships a tutorial and an epilogue that leaves Cusco besieged', () => {
     const tutorial = tutorialForMission('m_lima')!;
-    expect(tutorial.steps.map((s) => s.id)).toEqual(expect.arrayContaining(['traza', 'cabildo', 'cerco']));
+    expect(tutorial.steps.map((s) => s.id)).toEqual(['select', 'traza', 'solares', 'cabildo', 'entregas', 'cerco']);
     const edu = getEducational('m_lima')!;
     expect(edu.epilogue).toContain('Cusco');
     expect(edu.sources.length).toBeGreaterThan(0);

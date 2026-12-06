@@ -1961,7 +1961,7 @@ export class Game {
   private placeBuilding(kind: BuildingKind, x: number, z: number): Building | null {
     if (!this.canBuildKind(kind)) return null;
     const stats = getBuildingStats(kind, this.players[0].era);
-    if (!this.canPlace(x, z, stats.size)) return null;
+    if (!this.canPlace(x, z, stats.size, kind)) return null;
     if (!this.spendResource(0, stats.cost)) return null;
     const b = new Building(kind, 0, this.players[0].era);
     b.pos.set(x, this.terrain.getHeight(x, z), z);
@@ -2453,11 +2453,19 @@ export class Game {
     return null;
   }
 
-  canPlace(x: number, z: number, foot: number): boolean {
+  canPlace(x: number, z: number, foot: number, kind?: BuildingKind): boolean {
     const r = foot / 2;
     if (this.terrain.isWater(x, z) || !this.terrain.isBuildable(x, z)) return false;
     for (const plot of this.missionLayout?.site?.reservedPlots ?? []) {
       if (Math.abs(x - plot.x) > plot.w / 2 + r || Math.abs(z - plot.z) > plot.d / 2 + r) continue;
+      // The plot's own building goes on it, as long as it stands inside the plot.
+      if (
+        kind !== undefined &&
+        kind === plot.allows &&
+        Math.abs(x - plot.x) <= plot.w / 2 &&
+        Math.abs(z - plot.z) <= plot.d / 2
+      )
+        continue;
       const now = performance.now();
       if (now - this.lastReservedToast > 3000) {
         this.lastReservedToast = now;

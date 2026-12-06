@@ -546,10 +546,10 @@ test('saves and loads Lima during the ciudad siege', async ({ page }) => {
     g.setSitePhase('ciudad');
     if (g.sitePhase !== 'ciudad') return { phase: g.sitePhase, setup: false };
     const m = g.mission;
-    m.objState.set('a1_traza', 'completed');
-    m.objState.set('a1_cabildo', 'completed');
-    m.objState.set('a2_cerco', 'activo');
-    const anchor = m.getObjectiveAnchor('a2_cerco') as { x: number; z: number };
+    for (const id of ['a1_traza', 'a1_solares', 'a1_cabildo', 'a2_madera', 'a2_piedra', 'a2_obra'])
+      m.objState.set(id, 'completed');
+    m.objState.set('a3_cerco', 'activo');
+    const anchor = m.getObjectiveAnchor('a3_cerco') as { x: number; z: number };
     for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
       u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     }
@@ -564,7 +564,7 @@ test('saves and loads Lima during the ciudad siege', async ({ page }) => {
     return {
       phase: g.sitePhase,
       timer: g.mission.timer,
-      cerco: g.mission.getObjectiveProgress('a2_cerco'),
+      cerco: g.mission.getObjectiveProgress('a3_cerco'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),
@@ -573,7 +573,7 @@ test('saves and loads Lima during the ciudad siege', async ({ page }) => {
   });
   expect(before.phase).toBe('ciudad');
   expect(before.tutorialStep).not.toBeNull();
-  expect(before.objectives.a2_cerco).toBe('activo');
+  expect(before.objectives.a3_cerco).toBe('activo');
   expect(before.cerco?.current ?? 0).toBeGreaterThan(0);
 
   await page.goto('/?load=1');
@@ -591,7 +591,7 @@ test('saves and loads Lima during the ciudad siege', async ({ page }) => {
     return {
       phase: g.sitePhase,
       timer: g.mission.timer,
-      cerco: g.mission.getObjectiveProgress('a2_cerco'),
+      cerco: g.mission.getObjectiveProgress('a3_cerco'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),

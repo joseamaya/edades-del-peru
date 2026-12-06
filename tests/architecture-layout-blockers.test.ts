@@ -70,7 +70,7 @@ describe('colonial city', () => {
 
   it('is the collision the three colonial sites use, from their own layout', () => {
     expect(AUTHORED_SITES.lima_site.blockers).toEqual([
-      ...colonialCityBlockers(anchor, 'ciudad'),
+      ...colonialCityBlockers(anchor, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
     ]);

@@ -1548,7 +1548,7 @@ test('the ayllu site grows through its phases', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Lima grows from a traced plaza into the colonial city', async ({ page }) => {
+test('Lima grows from a traced plaza through its works into the colonial city', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -1604,9 +1604,11 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
       life(...args);
     };
     for (let i = 0; i < 60; i++) g.update(1 / 60, i / 60);
+    g.setSitePhase('obras');
+    const works = { phase: g.sitePhase, groups: phaseGroups(), model: city() };
     g.setSitePhase('ciudad');
     const after = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
-    return { before, after, lifeCalls };
+    return { before, works, after, lifeCalls };
   });
   expect(out.before.phase).toBe('traza');
   expect(out.before.groups).toEqual([
@@ -1623,6 +1625,16 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
   // The only pieces standing at `traza` are those rows, so a non-empty bake proves they were drawn, not
   // merely planned.
   expect(out.before.model.meshes).toBeGreaterThan(0);
+  // Act I's work turn raises the city: the traza stays round its works, which carry no roofs yet.
+  expect(out.works.groups).toEqual([
+    { name: 'colonial:traza', visible: true },
+    { name: 'colonial:ciudad', visible: false },
+  ]);
+  expect(out.works.model.assets).toEqual(
+    expect.arrayContaining(['catedral_works', 'portal_works', 'casona_works', 'casona_row_works', 'patio_wall']),
+  );
+  expect(out.works.model.assets).not.toContain('catedral');
+  expect(out.works.model.assets).not.toContain('plaza');
   expect(out.after.groups).toEqual([
     { name: 'colonial:traza', visible: false },
     { name: 'colonial:ciudad', visible: true },
@@ -1635,6 +1647,7 @@ test('Lima grows from a traced plaza into the colonial city', async ({ page }) =
   expect(out.after.model.phase).toBe('ciudad');
   // `m_lima` omits the kit's cabildo: the mission's own market is the cabildo the player raises.
   expect(out.after.model.assets).toEqual(expect.arrayContaining(['plaza', 'pileta', 'catedral']));
+  expect(out.after.model.assets).not.toContain('catedral_works');
   expect(out.after.model.assets.length).toBeGreaterThan(out.before.model.assets.length);
   expect(out.after.model.meshes).toBeGreaterThan(out.before.model.meshes);
   expect(out.lifeCalls).toBeGreaterThan(0);

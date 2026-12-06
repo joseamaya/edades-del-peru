@@ -143,6 +143,13 @@ describe('save migrations', () => {
     const m2V16 = snapshot(16);
     m2V16.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V16).status).toBe('migrated');
+    // Lima was rebuilt into four acts, with the city raised by deliveries and work turns.
+    const oldLima = snapshot(17);
+    oldLima.settings = { missionId: 'm_lima' } as never;
+    expect(migrateSave(oldLima).status).toBe('too-old');
+    const m2V17 = snapshot(17);
+    m2V17.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V17).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {
