@@ -1127,6 +1127,10 @@ test('plays m2 Chavín through the four acts with real construction and offering
   expect(out.states.a4_registro).toBe('completed');
   expect(out.phases).toBe('apogee');
   expect(out.won, JSON.stringify(out)).toBe(true);
+  // The bot's path is ~6.5 min (docs/design/chavin-model-mission.md records it under the 30–40 min target);
+  // lock it so a change that drops or stalls an act is caught.
+  expect(out.time / 60, JSON.stringify(out)).toBeGreaterThan(5);
+  expect(out.time / 60, JSON.stringify(out)).toBeLessThan(12);
   expect(errors).toEqual([]);
 });
 
@@ -1204,7 +1208,86 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
       base,
     );
 
-    // The plaza hold needs 90 s; the quarry works the silver mines in parallel.
+    // Act I: two irrigated plots beside the opened canal, raised by the farmers.
+    const canal = g.resolveMissionPoint({ ref: 'canal', dx: 0, dz: 0 }) as { x: number; z: number };
+    const farmers = quarry.slice(1, 3);
+    const farms: any[] = [];
+    for (const [i, farmer] of farmers.entries()) {
+      const spot = g.findFreeSpot(canal.x - 6 + i * 8, canal.z + 8, 3);
+      if (!spot || !g.executeCommand({ kind: 'place', building: 'farm', x: spot.x, z: spot.z }, false)) continue;
+      const farm = [...g.buildings.values()].find(
+        (b: any) => b.owner === 0 && b.kind === 'farm' && !b.dead && b.pos.x === spot.x && b.pos.z === spot.z,
+      );
+      if (farm) {
+        farms.push(farm);
+        bot.build([farmer.id], farm.id);
+      }
+    }
+    let sowing = 0;
+    while (bot.state('a1_campos') !== 'completed' && sowing < 150 && !bot.ended()) {
+      bot.run(5);
+      train();
+      sowing += 5;
+    }
+    const sown = bot.state('a1_campos');
+
+    // Act II: the adobes (stone in the game) are handed over at the Luna, then the crew fills the old temple.
+    const adobes = m.def.objectives.find((o: any) => o.id === 'a2_adobes');
+    const lunaWork = g.resolveMissionPoint(adobes.pos) as { x: number; z: number };
+    const crewIds = [carrier.id, ...farmers.map((u) => u.id)];
+    // The adobes are made, not taken from the stock: the crew quarries them first (the farmers leave the
+    // fields they started tending once their farms stood).
+    let making = 0;
+    let first = true;
+    while (bot.resources().stone < 160 && making < 300 && !bot.ended()) {
+      for (const id of crewIds) {
+        const u = g.units.get(id);
+        // An idle worker still holding a partial load goes back to the quarry too, as a player sends it.
+        if (!u || u.dead || (!first && u.orderQueue.length > 0)) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - base.x, a.pos.z - base.z) - Math.hypot(b.pos.x - base.x, b.pos.z - base.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+      first = false;
+      bot.run(3);
+      train();
+      making += 3;
+    }
+    bot.move(crewIds, lunaWork.x, lunaWork.z);
+    let hauling = 0;
+    let adobeLoads = 0;
+    while (bot.state('a2_adobes') !== 'completed' && hauling < 120 && !bot.ended()) {
+      if (bot.deliver('moche_huaca_luna')) adobeLoads++;
+      bot.run(1);
+      hauling += 1;
+    }
+    let building = 0;
+    while (bot.state('a2_obra') !== 'completed' && building < 120 && !bot.ended()) {
+      bot.move(crewIds, lunaWork.x, lunaWork.z);
+      bot.run(5);
+      train();
+      building += 5;
+    }
+    const rebuilt = bot.state('a2_obra');
+    const phaseAfterWork = g.sitePhase;
+    // The farmers go back to the fields; the carrier waits for the exchange.
+    for (const [i, farmer] of farmers.entries()) {
+      if (farms[i] && !farms[i].dead)
+        g.executeCommand(
+          { kind: 'order', unitIds: [farmer.id], order: { kind: 'gather', entityId: farms[i].id }, clear: true },
+          false,
+        );
+    }
+    for (const farmer of farmers) quarryIds.splice(quarryIds.indexOf(farmer.id), 1);
+
+    // Act III: the plaza hold needs 90 s; the quarry works the silver mines in parallel.
     let waited = 0;
     while (bot.state('obj_huacas') !== 'completed' && waited < 220 && !bot.ended()) {
       bot.run(5);
@@ -1218,7 +1301,8 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
       waited += 5;
     }
     const held = bot.state('obj_huacas');
-    const reached = Math.hypot(carrier.pos.x - anchor.x, carrier.pos.z - anchor.z) < 14;
+    // The carrier walked to the Luna's working tiers for the adobes and stayed with the crew.
+    const reached = Math.hypot(carrier.pos.x - lunaWork.x, carrier.pos.z - lunaWork.z) < 14;
 
     // Stand the army between the plaza and the Huaca de la Luna: the hand-over anchor is the huaca, but
     // its 18 m radius reaches this point, so the carrier is not alone in front of the next wave.
@@ -1274,6 +1358,11 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     m.update(1 / 60, bot.time());
     return {
       setup: true,
+      sown,
+      adobeLoads,
+      rebuilt,
+      phaseAfterWork,
+      minutes: Math.round(bot.time() / 6) / 10,
       reached,
       held,
       handed,
@@ -1304,6 +1393,10 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('moche_site');
   expect(out.canal, JSON.stringify(out)).toBe('completed');
+  expect(out.sown, JSON.stringify(out)).toBe('completed');
+  expect(out.adobeLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(4);
+  expect(out.rebuilt, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterWork).toBe('new_temple_fill');
   expect(out.held).toBe('completed');
   expect(out.handed, JSON.stringify(out)).toBeGreaterThanOrEqual(5);
   expect(out.required).toBe('completed');
@@ -1311,14 +1404,21 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
   expect(out.optionalProgress, 'the required and optional hand-over advance together').toBe(250);
   expect(out.close, JSON.stringify(out)).toBe('completed');
   expect(out.won, JSON.stringify(out)).toBe(true);
+  test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min` });
+  // The four-act path (docs/design/moche-model-mission.md): ~13 min for the bot, which never idles. Lock it so
+  // a change that collapses an act back into a hand-over, or stalls one, is caught.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(9);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(20);
   expect(errors).toEqual([]);
 });
 
 test('plays m4 Wari with real construction and the provincial network', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
+  await installCampaignBot(page);
+  await installHeritageClick(page);
   await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -1329,107 +1429,153 @@ test('plays m4 Wari with real construction and the provincial network', async ({
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     if (!center || workers.length < 4) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
 
-    const nearest = (kind: string, from: any) =>
-      ([...g.resourceNodes.values()].filter((n: any) => !n.dead && n.resource === kind) as any[]).sort(
-        (a: any, b: any) =>
-          (a.pos.x - from.pos.x) ** 2 +
-          (a.pos.z - from.pos.z) ** 2 -
-          ((b.pos.x - from.pos.x) ** 2 + (b.pos.z - from.pos.z) ** 2),
-      )[0];
-    const orderGather = (worker: any, kind: string) => {
-      const node = nearest(kind, worker);
-      if (node) {
-        g.executeCommand(
-          { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-          false,
-        );
-      }
-      return !!node;
-    };
     const placeAndBuild = (kind: string, x: number, z: number, worker: any): any => {
       const spot = g.findFreeSpot(x, z, kind === 'farm' ? 3 : 5);
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
       const building = [...g.buildings.values()].find(
         (b: any) => b.owner === 0 && b.kind === kind && !b.dead && b.pos.x === spot.x && b.pos.z === spot.z,
       ) as any;
-      if (!building) return null;
-      g.executeCommand(
-        { kind: 'order', unitIds: [worker.id], order: { kind: 'build', entityId: building.id }, clear: true },
-        false,
-      );
-      return building;
+      if (building) bot.build([worker.id], building.id);
+      return building ?? null;
     };
+    const farmOn = (worker: any, farm: any) => {
+      if (farm && !farm.dead && worker.orderQueue[0]?.entityId !== farm.id)
+        g.executeCommand(
+          { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: farm.id }, clear: true },
+          false,
+        );
+    };
+    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway (the
+    // shared helper leaves loaded workers alone so it never strands a full one at the node).
+    const quarry = (list: any[]) => {
+      for (const u of list) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
+          .sort(
+            (a, b) =>
+              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(2);
+        waited += 2;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Four workers in the camp: two on the andenes, a builder and a quarryman (a fifth, if any, helps).
+    const [farmerA, farmerB, builder, quarryA] = workers;
+    const quarryB = workers[4] ?? quarryA;
 
+    // Act I: two andenes by the camp, then the depósito that will feed the masons.
     const farms = [
-      placeAndBuild('farm', center.pos.x + 10, center.pos.z + 4, workers[0]),
-      placeAndBuild('farm', center.pos.x - 10, center.pos.z + 4, workers[1]),
+      placeAndBuild('farm', center.pos.x + 10, center.pos.z + 4, farmerA),
+      placeAndBuild('farm', center.pos.x - 10, center.pos.z + 4, farmerB),
     ];
     if (!farms[0] || !farms[1]) return { setup: false, reason: 'farm placement' };
-    orderGather(workers[2], 'wood');
-    orderGather(workers[3], 'wood');
-    orderGather(workers[4] ?? workers[3], 'silver');
+    bot.gather([builder.id], 'wood');
+    bot.gather(ids([quarryA, quarryB]), 'stone', center.pos);
+    const terraces = runUntil('obj_andenes', 160);
+    farmOn(farmerA, farms[0]);
+    farmOn(farmerB, farms[1]);
+    const store = placeAndBuild('mill', center.pos.x, center.pos.z + 10, builder);
+    const deposito = runUntil('a1_deposito', 120, () => bot.gather(ids([quarryA, quarryB]), 'stone', center.pos));
 
+    // Act II: the crew dismantles the old temple, hands the stone over at Moraduchayuq, then raises the
+    // patio groups.
+    const haul = g.mission.def.objectives.find((o: any) => o.id === 'a2_piedra');
+    const works = g.resolveMissionPoint(haul.pos) as { x: number; z: number };
+    const razers = ids([builder, quarryA]);
+    const razed = runUntil('a2_desmonte', 120, () => bot.move(razers, works.x, works.z));
+    const phaseAfterRazing = g.sitePhase;
+    let stoneWait = 0;
+    while (res().stone < 150 && stoneWait < 300 && !bot.ended()) {
+      quarry([quarryA, quarryB, builder]);
+      bot.run(3);
+      stoneWait += 3;
+    }
+    const stoneReady = { wait: stoneWait, stone: Math.round(res().stone) };
+    const crew = ids([builder, quarryA, quarryB]);
+    bot.move(crew, works.x, works.z);
+    let stoneLoads = 0;
+    const stone = runUntil('a2_piedra', 90, () => {
+      if (bot.deliver('wari_moraduchayuq')) stoneLoads++;
+    });
+    const patios = runUntil('a2_obra', 120, () => bot.move(crew, works.x, works.z));
+    const phaseAfterWork = g.sitePhase;
+
+    // Act III: two provincial centres on the marked nodes, built from wood and silver.
     const site = g.siteCenter as { x: number; z: number };
     const network = g.mission.def.objectives.find((o: any) => o.id === 'obj_red');
     const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
     const markets: any[] = [];
-    const dt = 1 / 60;
-    let t = 0;
-    let reached = false;
-    for (let i = 0; i < Math.ceil(620 / dt) && !g.mission.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      if (markets.length < 2 && g.players[0].resources.wood >= 120 && g.players[0].resources.silver >= 40) {
-        const builder = markets.length === 0 ? workers[2] : workers[3];
-        const market = placeAndBuild('market', nodes[markets.length].x, nodes[markets.length].z, builder);
+    bot.gather(ids([quarryA, builder]), 'wood');
+    bot.gather(ids([quarryB]), 'silver');
+    const net = runUntil('obj_red', 400, () => {
+      if (markets.length < 2 && res().wood >= 120 && res().silver >= 40) {
+        const who = markets.length === 0 ? builder : quarryA;
+        const market = placeAndBuild('market', nodes[markets.length].x, nodes[markets.length].z, who);
         if (market) markets.push(market);
       }
-      if (markets.length === 1 && g.players[0].resources.wood < 120) {
-        orderGather(workers[3], 'wood');
-        orderGather(workers[4] ?? workers[3], 'wood');
+      for (const m of markets) if (!m.constructionComplete) bot.build(ids([builder, quarryA]), m.id);
+      if (markets.every((m) => m.constructionComplete)) {
+        bot.gather(ids([quarryA, builder]), 'wood');
+        bot.gather(ids([quarryB]), 'silver');
       }
-      if (farms.every((f) => f?.constructionComplete) && workers[0].orderQueue.length === 0) {
-        for (const [idx, worker] of [workers[0], workers[1]].entries()) {
-          const farm = farms[idx];
-          if (farm && !farm.dead) {
-            g.executeCommand(
-              { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: farm.id }, clear: true },
-              false,
-            );
-          }
-        }
-      }
-      if (markets.length === 2 && markets.every((m) => m.constructionComplete) && !reached) {
-        // The enclave is held by two people and fed from the stores while the drought lasts.
-        const movers = [workers[2], workers[4] ?? workers[3]];
-        g.executeCommand(
-          {
-            kind: 'order',
-            unitIds: movers.map((u) => u.id),
-            order: { kind: 'move', target: { x: nodes[0].x, z: nodes[0].z } },
-            clear: true,
-          },
-          false,
-        );
-        reached = true;
-      }
-      g.update(dt, t);
-      t += dt;
-    }
+      farmOn(farmerA, farms[0]);
+      farmOn(farmerB, farms[1]);
+    });
+
+    // Act IV: two people hold the southern enclave, fed from the stores, then the stores are refilled.
+    const holders = ids([builder, quarryA]);
+    bot.move(holders, nodes[0].x, nodes[0].z);
+    runUntil('obj_frontera', 200, () => bot.move(holders, nodes[0].x, nodes[0].z));
+    runUntil('obj_suministros', 600, () => {
+      farmOn(farmerA, farms[0]);
+      farmOn(farmerB, farms[1]);
+    });
+    bot.run(2);
     return {
       setup: true,
-      farms: farms.every((f) => f?.constructionComplete),
+      terraces,
+      deposito,
+      store: !!store,
+      razed,
+      phaseAfterRazing,
+      stoneReady,
+      stone,
+      stoneLoads,
+      patios,
+      phaseAfterWork,
+      net,
       markets: markets.length,
       marketsComplete: markets.every((m) => m.constructionComplete),
-      reached,
+      minutes: Math.round(bot.time() / 6) / 10,
+      marks,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
-      resources: { ...g.players[0].resources },
+      resources: { ...res() },
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),
@@ -1438,18 +1584,26 @@ test('plays m4 Wari with real construction and the provincial network', async ({
   });
 
   expect(out.setup, JSON.stringify(out)).toBe(true);
-  expect(out.farms, JSON.stringify(out)).toBe(true);
-  expect(out.markets, JSON.stringify(out)).toBe(2);
-  expect(out.marketsComplete, JSON.stringify(out)).toBe(true);
-  expect(out.reached, JSON.stringify(out)).toBe(true);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('wari_site');
-  expect(out.objectives.obj_andenes).toBe('completed');
+  expect(out.terraces, JSON.stringify(out)).toBe('completed');
+  expect(out.deposito, JSON.stringify(out)).toBe('completed');
+  expect(out.razed, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterRazing).toBe('patio_works');
+  expect(out.stoneLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(3);
+  expect(out.patios, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterWork).toBe('patio_groups');
+  expect(out.markets, JSON.stringify(out)).toBe(2);
+  expect(out.marketsComplete, JSON.stringify(out)).toBe(true);
   expect(out.objectives.obj_red).toBe('completed');
-  expect(out.objectives.obj_suministros).toBe('completed');
   expect(out.objectives.obj_frontera, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.obj_suministros, JSON.stringify(out)).toBe('completed');
   expect(out.objectives.obj_sostener, 'the supplied third centre is optional').not.toBe('failed');
   expect(out.won, JSON.stringify(out)).toBe(true);
+  test.info().annotations.push({ type: 'wari-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
+  // The four-act path (docs/design/wari-model-mission.md): ~14 min for the bot, which never idles.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(10);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(22);
   expect(errors).toEqual([]);
 });
 

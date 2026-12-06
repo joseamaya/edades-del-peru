@@ -495,12 +495,14 @@ test('the network objective needs both provincial nodes', async ({ page }) => {
     const base = g.siteCenter as { x: number; z: number };
     const nodes = o.nodes.map((n: any) => ({ x: base.x + n.dx, z: base.z + n.dz }));
     const home = g.playerCenter(0);
-    // Act I first: the network is hidden until the andenes stand.
-    g.spawnScriptedBuilding('farm', 0, home.x + 8, home.z + 8);
-    g.spawnScriptedBuilding('farm', 0, home.x - 8, home.z + 8);
+    // Acts I–II first (played in campaign-playtest): the network is hidden until Moraduchayuq's patios stand.
+    for (const id of ['obj_andenes', 'a1_deposito', 'a2_desmonte', 'a2_piedra', 'a2_obra'])
+      m.objState.set(id, 'completed');
     g.players[0].resources.food = 600;
-    m.update(0.1, 0);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    for (let i = 0; i < 8; i++) {
+      m.update(0.1, i * 0.1);
+      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    }
     g.spawnScriptedBuilding('market', 0, home.x + 8, home.z + 8);
     m.update(0.1, 0);
     const atHome = m.getObjectiveState('obj_red');
@@ -735,14 +737,15 @@ test('m4 network opens the contested frontier', async ({ page }) => {
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
     const base = g.siteCenter as { x: number; z: number };
-    // Act I first: the network is hidden until the andenes stand.
-    const center = g.playerCenter(0);
-    g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
-    g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
-    // Enough stores for the enclave's upkeep and the closing act's 500 food.
-    g.players[0].resources.food = 1200;
-    g.update(1 / 60, 0);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    // Acts I–II first (played in campaign-playtest): the network is hidden until Moraduchayuq's patios stand.
+    for (const id of ['obj_andenes', 'a1_deposito', 'a2_desmonte', 'a2_piedra', 'a2_obra'])
+      m.objState.set(id, 'completed');
+    // Enough stores for the enclave's upkeep and the closing act's 1000 food.
+    g.players[0].resources.food = 1600;
+    for (let i = 0; i < 8; i++) {
+      g.update(1 / 60, i / 60);
+      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    }
     const o = m.def.objectives.find((x: any) => x.id === 'obj_red');
     const nodes = o.nodes.map((n: any) => ({ x: base.x + n.dx, z: base.z + n.dz }));
     for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);

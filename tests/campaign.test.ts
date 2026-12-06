@@ -518,7 +518,7 @@ describe('campaign educational content', () => {
     }
   });
 
-  it('m3 is a model mission with three acts and in-engine images', () => {
+  it('m3 is a model mission with four acts and in-engine images', () => {
     const m3 = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
     expect(m3.modelMission).toBe(true);
     expect(m3.narrator).toBe('Voz de los valles moche');
@@ -538,8 +538,15 @@ describe('campaign educational content', () => {
       }
     }
     const actTitles = m3.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(3);
-    expect(actTitles[2]).toContain('intercambio');
+    expect(actTitles).toHaveLength(4);
+    expect(actTitles[1]).toContain('templo');
+    expect(actTitles[3]).toContain('intercambio');
+    // Caral's pattern: the Luna's rebuild is the player's work (adobes delivered, then a work turn).
+    const work = m3.objectives.find((o) => o.id === 'a2_obra')!;
+    expect(work.kind).toBe('hold');
+    expect(work.requires).toBe('a2_adobes');
+    expect(work.afterPhase).toBe('new_temple_fill');
+    expect(m3.objectives.find((o) => o.id === 'obj_huacas')?.requires).toBe('a2_obra');
   });
 
   it('m3 opens the canal, holds the huacas and sustains elite exchange', () => {
@@ -623,7 +630,7 @@ describe('campaign educational content', () => {
     expect(capture.hidden).toBe(true);
   });
 
-  it('m4 is a model mission with three acts and in-engine images', () => {
+  it('m4 is a model mission with four acts and in-engine images', () => {
     const m4 = MISSIONS.find((m) => m.id === 'm4_wari')!;
     expect(m4.modelMission).toBe(true);
     expect(m4.narrator).toBe('Voz de los Andes');
@@ -638,11 +645,18 @@ describe('campaign educational content', () => {
     expect(m4Stills.every((image) => image.startsWith('media/wari/cine-'))).toBe(true);
     expect(m4.epilogueImage).toContain('media/wari/');
     const actTitles = m4.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(3);
-    expect(actTitles[2]).toContain('Dos esferas');
+    expect(actTitles).toHaveLength(4);
+    expect(actTitles[1]).toContain('patios');
+    expect(actTitles[3]).toContain('Dos esferas');
+    // Caral's pattern: Moraduchayuq's patio groups are the player's work, fed from the depósito.
+    const work = m4.objectives.find((o) => o.id === 'a2_obra')!;
+    expect(work.kind).toBe('hold');
+    expect(work.requires).toBe('a2_piedra');
+    expect(work.afterPhase).toBe('patio_groups');
+    expect(work.consume?.store).toBe('mill');
     const network = m4.objectives.find((o) => o.id === 'obj_red')!;
     expect(network.hidden).toBe(true);
-    expect(network.requires).toBe('obj_andenes');
+    expect(network.requires).toBe('a2_obra');
   });
 
   it('m5 is a model mission with three acts and in-engine images', () => {

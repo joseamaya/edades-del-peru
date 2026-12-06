@@ -129,9 +129,14 @@ representative rather than surveyed forms. Contact sheet:
   asserts both.
 - Measured after the 256 m resize: opening ~413k triangles / 160 calls; late ~463k / 223 calls, both
   within the 450k / 600k budgets.
+- Remeasured on 2026-12-05 after the Caral-quality rebuild (hardware, `--gpu`): opening 687,132 triangles /
+  254 calls, over the 450k / 220 budget. The rebuilt temple itself is ~20k triangles; the cost is the biome
+  ground cover (~230k), the site crews (~67k) and the units. A performance pass is pending.
 
 ## Open items
 
 1. The kit is a source-derived simplification; the exact construction sequence is debated.
 2. Seasonal flood and the late-period details of the decline are not simulated.
-3. A manual 30–40 minute playtest is pending; the automated playtest reaches victory through the mission API (market/offerings use real commands).
+3. A manual 30–40 minute playtest is pending. The real-command bot reaches victory in ~6.5 min of simulated
+   time (`campaign-playtest.spec.ts` locks it between 5 and 12 min), far under Caral's ~27: the acts are
+   complete, but their quantities are light.

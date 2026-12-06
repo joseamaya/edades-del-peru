@@ -353,8 +353,14 @@ describe('authored campaign sites', () => {
       'feria',
       'research',
     ]);
-    expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual(['canal', 'plaza', 'trade']);
-    expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['idle', 'network', 'frontier']);
+    expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
+      'canal',
+      'adobes',
+      'obra',
+      'plaza',
+      'trade',
+    ]);
+    expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['idle', 'obra', 'network', 'frontier']);
   });
 
   it('marks only the Caral drought as the site late period', () => {

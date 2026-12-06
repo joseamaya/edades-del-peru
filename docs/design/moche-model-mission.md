@@ -16,13 +16,20 @@ exchange that keeps the frontier open.
 
 ## Acts
 
-| Act                       | Place                  | Player action                                           | Historical idea                                                         |
-| ------------------------- | ---------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------- |
-| I · El valle (c. 300–800) | Moche valley and canal | Open the canal gate; the fields and huacas recover      | Water is the valley's power and the canal is its infrastructure         |
-| II · La frontera          | Huacas plaza           | Hold the plaza 90 s against Recuay waves                | The conflict is attested, but as frontier pressure, not one battle      |
-| III · El intercambio      | Huaca de la Luna       | Deliver 250 silver in the elite exchange (400 optional) | Moche and Recuay kept long-distance elite exchange through the frontier |
+Four acts on the model pattern: each one is a short chain of hidden goals revealed by the previous one, and
+the Huaca de la Luna's documented rebuild (Uceda and Morales 2010) is the player's own work, as Caral's
+Pyramid Mayor is.
 
-Optional: complete 400 silver (elite exchange). The epilogue narrates the Moche fragmentation toward 800 AD.
+| Act                       | Place                  | Player action                                                                                  | Historical idea                                                          |
+| ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| I · El valle (c. 300–800) | Moche valley and canal | Open the canal gate, then sow two irrigated plots beside it                                    | Water is the valley's power and the canal is its infrastructure          |
+| II · La obra de la Luna   | Huaca de la Luna       | Deliver 160 adobes (stone in the game) at the Luna, then a 25 s work turn fills the old temple | Each temple was filled and encased by the next; marked adobes count work |
+| III · La frontera         | Huacas plaza           | Hold the plaza 90 s against Recuay waves                                                       | The conflict is attested, but as frontier pressure, not one battle       |
+| IV · El intercambio       | Huaca de la Luna       | Deliver 250 silver in the elite exchange (400 optional), then hold the plaza while it closes   | Moche and Recuay kept long-distance elite exchange through the frontier  |
+
+Optional: visit the Huaca de la Luna (Act I); walk the friezes, the urban core and the marked adobes (Act II);
+raze the Recuay camp (Act III); complete 400 silver (Act IV). The epilogue narrates the Moche fragmentation
+toward 800 AD. The player starts with 60 stone, so the adobes are quarried, not taken from the stock.
 
 ## Map
 
@@ -45,8 +52,10 @@ composition: a presentation trade-off, not a survey.
 `moche_site` (anchor `(164, 108)`, camera height 90.7) draws the Huacas del Sol y de la Luna from the shared
 Moche kit ([`moche-chimu-sites.md`](./moche-chimu-sites.md)); its heritage proxies, blockers, corridor and
 construction keepout follow the same layout.
-The site has **no construction phases**: the huacas are a living ceremonial centre, not a monument the player
-builds; the exception is recorded here and in the quality bar.
+The Huaca de la Luna is rebuilt by phase with the acts ([`moche-sacred-site.md`](./moche-sacred-site.md)):
+the old temple stands at the start, the adobe yard opens with the irrigated plots (Act II), the chambered fill
+encases the old temple when the player's work turn ends, and the new temple with its frieze tiers is finished
+by the exchange.
 
 ## Economy and units
 
@@ -66,8 +75,8 @@ builds; the exception is recorded here and in the quality bar.
   Callejón de Huaylas; the map condenses that front into the huacas' valley and the texts say so.
 - The authored heightfield carves the Moche river north of the huacas (`MOCHE_RIVER_PATH`, one ford) and
   the map labels Cerro Blanco behind the Huaca de la Luna.
-- The three columns answer the player's acts instead of fixed minutes: the first enters when the canal
-  opens, the other two when the huacas hold and the exchange opens, and all three enter from the south-east and
+- The three columns answer the player's acts instead of fixed minutes: the first enters when the Luna's fill
+  is done (Act III), the other two when the huacas hold and the exchange opens, and all three enter from the south-east and
   east (`spawn`: the south-east quebrada, the flank behind Cerro Blanco, the valley south) to the plaza instead of materialising on it. An idle player is no longer raided at 80 s by a wave
   that was scheduled before the canal was even touched.
 - No firearms, horses or engines: the period roster and the Moche/Recuay architecture only.
@@ -109,11 +118,11 @@ Huaca de la Luna. The historical context stays in the briefing, the chapter card
 
 ## Pacing
 
-The real-command bot reaches the documented ending in about 6 min of simulated time. The player starts with
-100 silver (not 300), so the 250-unit exchange needs real gathering; the required hand-over and the optional
-400 advance in parallel, and a closing 45 s plaza hold replaces the old instant victory and gives the optional
-a window. A human playtest is still needed to measure the 20–30 min path. The model pattern's 30–40 min band
-is not claimed.
+The real-command bot plays the four acts with ordinary orders (plots, quarrying, the Luna's hand-over and work
+turn, the plaza under the columns, the silver exchange) and reaches the ending in about 13 min of simulated
+time; `campaign-playtest.spec.ts` locks it between 9 and 20 min. The bot never idles and Caral's takes ~27
+min, so a human path should be longer, but it has not been measured: the model pattern's 30–40 min band is
+not claimed.
 
 ## Open items
 
