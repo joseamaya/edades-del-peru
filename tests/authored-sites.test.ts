@@ -70,7 +70,7 @@ describe('authored campaign sites', () => {
     expect(pampa[0], 'the pampa is painted grass').toBeGreaterThan(0.2);
     const ridge = sampleAuthoredGround(site.heightField!, 12, 20)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['chanca_pucara']);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['chanca_pucara', 'cusco_inticancha', 'yahuar_carmenca']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(22, 3);
     expect(site.walkableCorridor?.width).toBeCloseTo(12.8, 3);
     const mission = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;

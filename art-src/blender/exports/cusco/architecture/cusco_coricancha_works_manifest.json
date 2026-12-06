@@ -1,0 +1,81 @@
+{
+  "asset_id": "cusco_coricancha_works",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/yahuar_pampa.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 4258,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaMegalith"
+      ],
+      "bounds": {
+        "min": [
+          -14.055,
+          -11.055,
+          0.0
+        ],
+        "max": [
+          14.055,
+          15.395,
+          2.74
+        ],
+        "size": [
+          28.109,
+          26.449,
+          2.74
+        ]
+      },
+      "file": "cusco_coricancha_works_lod0.glb",
+      "bytes": 370076
+    },
+    "LOD1": {
+      "triangles": 1116,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaMegalith"
+      ],
+      "bounds": {
+        "min": [
+          -14.03,
+          -11.03,
+          0.0
+        ],
+        "max": [
+          14.03,
+          15.209,
+          2.74
+        ],
+        "size": [
+          28.06,
+          26.239,
+          2.74
+        ]
+      },
+      "file": "cusco_coricancha_works_lod1.glb",
+      "bytes": 99884
+    }
+  }
+}

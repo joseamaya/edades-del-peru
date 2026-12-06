@@ -9,7 +9,7 @@ an abstraction of documented highland defensive practice, **not** a survey and
 
 - `docs/historia/campanas/yahuar_pampa.md`
 - `docs/historia/arquitectura.md`
-- Betanzos, J. (1551). *Suma y narración de los incas*.
+- Betanzos, J. (1551). _Suma y narración de los incas_.
 - Pachacuti Yamqui Salcamaygua, J. de S. C. (1613).
 
 ## Runtime source
@@ -30,13 +30,15 @@ an abstraction of documented highland defensive practice, **not** a survey and
 
 ## Attested elements and abstractions
 
-| Element | Source status | In game |
-| --- | --- | --- |
-| Chanca fortified height / pucará | Defensive practice documented | Terraced enclosure, thick walls and four round towers as a legible abstraction. |
-| Chanca camp | Campaign context | Walled enclosure and gate; no exact camp plan is claimed. |
-| Cusco pampa and approach | Documented setting | Authored highland terrain and flat approach corridor. |
-| Cusco defenses | Scenario abstraction | Four starting pucarás around the player center keep the siege playable. |
-| Exact fortress plan | Not preserved | Marked plausible; not presented as a survey. |
+| Element                          | Source status                                                          | In game                                                                              |
+| -------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Chanca fortified height / pucará | Defensive practice documented                                          | Terraced enclosure, thick walls and four round towers as a legible abstraction.      |
+| Chanca camp                      | Campaign context                                                       | Walled enclosure and gate; no exact camp plan is claimed.                            |
+| Cusco pampa and approach         | Documented setting                                                     | Authored highland terrain and flat approach corridor.                                |
+| Cusco defenses                   | Scenario abstraction                                                   | Four starting pucarás around the player center keep the siege playable.              |
+| Carmenca pircas                  | Abstraction of documented approach defences (Cieza, _Señorío_ ch. XLV) | Three low parapets with gaps, raised in Act I.                                       |
+| House of the Sun                 | Documented rebuild (Sarmiento chs. XXX–XXXI); plan inferred            | Kancha with a curved wall and three halls, raised in Act IV over the old Inticancha. |
+| Exact fortress plan              | Not preserved                                                          | Marked plausible; not presented as a survey.                                         |
 
 ## Implementation
 

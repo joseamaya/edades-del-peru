@@ -2,6 +2,7 @@ import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './archit
 import { chancaPoint } from './chancaSite';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
+import { YAHUAR_CARMENCA_LAYOUT } from './yahuarCusco';
 
 /**
  * The highland sites, assembled from the shared Wari architecture kit
@@ -22,7 +23,7 @@ export const WARI_PHASE_PLAN: SitePhasePlan = {
   phases: ['capital', 'patio_works', 'patio_groups'],
   initial: 'capital',
 };
-/** The Chanca pucará and the Vilcabamba refuge stay single-phase compositions. */
+/** The Vilcabamba refuge stays a single-phase composition; the Chanca pucará follows Yahuar Pampa's plan. */
 export const HIGHLAND_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
 const ONE: [number, number, number] = [1, 1, 1];
@@ -193,8 +194,11 @@ export function wariCityBlockers() {
   return layoutBlockers(WARI_CITY_LAYOUT, WARI_KIT_FOOTPRINTS);
 }
 
+/** The pucará and the Carmenca works of Yahuar Pampa (`yahuarCusco.ts`), drawn by the same highland kit. */
+export const YAHUAR_HIGHLAND_LAYOUT: readonly ArchPlacement[] = [...CHANCA_CITY_LAYOUT, ...YAHUAR_CARMENCA_LAYOUT];
+
 export function chancaCityBlockers() {
-  return layoutBlockers(CHANCA_CITY_LAYOUT, WARI_KIT_FOOTPRINTS);
+  return layoutBlockers(YAHUAR_HIGHLAND_LAYOUT, WARI_KIT_FOOTPRINTS);
 }
 
 /**
@@ -238,6 +242,6 @@ export function vilcabambaRefugeBlockers() {
 /** The composition each highland site draws; all three share the kit and its materials. */
 export const WARI_LAYOUTS = {
   wari_site: WARI_CITY_LAYOUT,
-  chanca_site: CHANCA_CITY_LAYOUT,
+  chanca_site: YAHUAR_HIGHLAND_LAYOUT,
   vilcabamba_site: VILCABAMBA_REFUGE_LAYOUT,
 } as const;

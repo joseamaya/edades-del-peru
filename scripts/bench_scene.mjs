@@ -150,7 +150,12 @@ const BUDGETS = {
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
   // This row was a 0/0 placeholder: the andes molle/sauce kit and the Chanca household dressing (#685)
   // draw in the measured frame as 73,708 tris / 11 calls. The 85k/15 caps keep ~15 % and the fieldstone prop's two calls.
-  m5_yahuar_pampa: { sceneTriangles: 725_000, sceneDrawCalls: 378, kitTriangles: 85_000, kitDrawCalls: 15 },
+  // 2026-12-05 (`--gpu`, after the ground cover was culled to the view): main measured 601,139 / 342 with an
+  // 86,102 / 16 kit, already over the kit cap. The four-act rebuild (the Killke town round the Inticancha, the
+  // Carmenca works and their crews, a morning light) measures 580,295 / 367; the clearings round the House of
+  // the Sun reseat the trees, 89,332 / 16 kit. Scene cap ratcheted to 640k (~10 %), the kit cap re-recorded at
+  // 95k / 17.
+  m5_yahuar_pampa: { sceneTriangles: 640_000, sceneDrawCalls: 378, kitTriangles: 95_000, kitDrawCalls: 17 },
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
   // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
   // and the 8-call cap leaves two calls of headroom.
@@ -227,7 +232,9 @@ const BUDGETS = {
   // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target. The same
   // trees + Chanca dressing kit measures 86,738 / 14 late; the 0/0 placeholder becomes 100k/16 with the
   // same ~15 % triangle headroom.
-  m5_yahuar_pampa_late: { sceneTriangles: 810_000, sceneDrawCalls: 548, kitTriangles: 100_000, kitDrawCalls: 18 },
+  // 2026-12-05 (`--gpu`, the four-act rebuild): 511,759 / 434 with an 85,956 / 13 kit; ratcheted to
+  // 565k / 480 (~10 %).
+  m5_yahuar_pampa_late: { sceneTriangles: 565_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 18 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   m6_chimu_inca_late: { sceneTriangles: 815_000, sceneDrawCalls: 550, kitTriangles: 15_000, kitDrawCalls: 8 },

@@ -34,6 +34,8 @@ describe('campaign heritage buildings', () => {
       'wari_cheqo_wasi',
       'moche_canal',
       'chanca_pucara',
+      'cusco_inticancha',
+      'yahuar_carmenca',
       'chimu_compound',
       'chimu_canal',
       'colonial_church',

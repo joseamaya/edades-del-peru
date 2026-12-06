@@ -5,8 +5,8 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Yahuar Pampa intro, chapter-card and epilogue images from the game itself (an in-engine
- * recreation, never a historical photograph): Cusco and the pampa, the Chanca pucará and the pursuit
- * toward Andahuaylas, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
+ * recreation, never a historical photograph): the Killke town round the old Inticancha, the Carmenca pircas,
+ * the pursuit toward Andahuaylas and Pachacútec's House of the Sun, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
  * and stored as 960x540 WebP in public/media/chanca/.
  *
  * Usage: node scripts/capture_chanca_intro.mjs [--only=pampa]
@@ -14,21 +14,44 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 const OUT = path.join(process.cwd(), 'public', 'media', 'chanca');
 fs.mkdirSync(OUT, { recursive: true });
 
+/** The House of the Sun and the Carmenca works, in world metres (`src/model/defs/yahuarCusco.ts`). */
+const INTICANCHA = { x: 205, z: 148 };
+const CARMENCA = { x: 139, z: 142 };
+
 const SHOTS = [
+  // Act I: the Killke town round the old Inticancha, seen from the plaza side.
   {
-    id: 'cusco',
-    cinematic: { centre: 'player', eye: [-26, 15, 24], look: [0, 1, 0], fov: 52, time: 0.56 },
+    id: 'inticancha',
+    phase: 'killke',
+    point: INTICANCHA,
+    cinematic: { eye: [-30, 17, 22], look: [2, 2, 0], fov: 50, time: 0.55 },
   },
-  { id: 'pampa', anchor: 'site', height: 48, time: 0.5 },
+  // Act II: the pircas across the Carmenca approach, the pampa and the Chanca heights beyond.
+  {
+    id: 'carmenca',
+    phase: 'defences',
+    point: CARMENCA,
+    cinematic: { eye: [-4, 12, 24], look: [-10, 2, -14], fov: 54, time: 0.55 },
+  },
+  // Act IV: Pachacútec's House of the Sun, finished, seen from the east past its curved wall.
+  {
+    id: 'coricancha',
+    phase: 'coricancha',
+    point: INTICANCHA,
+    cinematic: { eye: [36, 19, 24], look: [-2, 2, 0], fov: 48, time: 0.55 },
+  },
+  // Act III: Ichupampa, the Chanca pucará on the heights, seen from the pampa the Inca host crosses.
   {
     id: 'andahuaylas',
-    centre: 'pursuit',
-    cinematic: { eye: [-30, 16, 20], look: [0, 4, 0], fov: 50, time: 0.44 },
+    anchor: 'site',
+    cinematic: { eye: [34, 16, 22], look: [0, 4, 0], fov: 50, time: 0.5 },
   },
+  // The epilogue: the finished House of the Sun at dusk, the empire beginning.
   {
     id: 'epilogo',
-    anchor: 'site',
-    cinematic: { eye: [-42, 20, 38], look: [0, 3, 0], fov: 50, time: 0.24 },
+    phase: 'coricancha',
+    point: INTICANCHA,
+    cinematic: { eye: [-38, 16, -26], look: [0, 2, 2], fov: 50, time: 0.26 },
   },
 ];
 const only = cliArg('only', '');
@@ -43,7 +66,11 @@ try {
       waitUntil: 'networkidle',
     });
     await page.waitForFunction(
-      () => window.game?.mission !== undefined && !!window.game?.landmark?.getObjectByName('chanca_site'),
+      () =>
+        window.game?.mission !== undefined &&
+        !!window.game?.landmark?.getObjectByName('chanca_site') &&
+        (window.game?.cuscoCity?.group?.children?.length ?? 0) > 0 &&
+        (window.game?.tambotocoCity?.group?.children?.length ?? 0) > 0,
       null,
       { timeout: 90_000 },
     );
@@ -71,7 +98,14 @@ try {
         const base = g.playerCenter(0);
         const pursuitDef = g.mission.def.objectives.find((o) => o.id === 'obj_persecucion');
         const pursuit = pursuitDef ? g.resolveMissionPoint(pursuitDef.pos) : { x: base.x, z: base.z };
-        const centre = shot.anchor === 'site' ? site : shot.centre === 'pursuit' ? pursuit : { x: base.x, z: base.z };
+        if (shot.phase) g.setSitePhase(shot.phase);
+        const centre = shot.point
+          ? shot.point
+          : shot.anchor === 'site'
+            ? site
+            : shot.centre === 'pursuit'
+              ? pursuit
+              : { x: base.x, z: base.z };
         g.sky.setTimeOfDay(shot.time ?? 0.5);
         let t = 1;
         for (let i = 0; i < 30; i++) {
