@@ -12,6 +12,7 @@ import {
   TAMBOTOCO_PLAZA_RADIUS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_TERRACES,
   TAMBOTOCO_VILLAGES,
   type AylluHut,
@@ -41,6 +42,7 @@ import { disposeStaticGltf } from './StaticModel';
 import type { TambotocoHeroAssets, TambotocoHeroModel } from './tambotocoHeroKit';
 
 const PHASE_CAVE = 'cave';
+const PHASE_TAMBO = 'tambo';
 const PHASE_SHRINE = 'huanacaure';
 const PHASE_INTICANCHA = 'inticancha';
 const PHASE_FOUNDED = 'fundada';
@@ -141,6 +143,8 @@ export class AylluSite {
     shrineOfferings(caveParts, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z, platformTop);
     villagers(caveParts, TAMBOTOCO_SHRINE.x - 1.8, platformTop, TAMBOTOCO_SHRINE.z + 1.8, 2);
     for (const h of TAMBOTOCO_SHRINE_HUTS) this.smoke(h, ground, PHASE_CAVE);
+    // The tambo at Tambo Quiro smokes once Act I's work turn has raised it.
+    for (const h of TAMBOTOCO_TAMBO_HUTS) this.smoke(h, ground, PHASE_TAMBO);
     for (const village of TAMBOTOCO_VILLAGES) {
       for (const h of village.huts) this.smoke(h, ground, PHASE_CAVE);
       // The household detail (loom, jars) and the field cairn merge into the stone/earth families: triangles

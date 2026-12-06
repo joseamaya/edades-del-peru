@@ -16,16 +16,18 @@ history.
 
 ## Acts
 
-| Act             | Place                   | Player action                                        | Historical idea                                                 |
-| --------------- | ----------------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| I · La cueva    | Tambotoco / Pacaritambo | Leave the cave, raise the first camp, hunt 60 food   | The peregrination starts as a movement of families, not an army |
-| II · Huanacaure | Huanacaure hill         | Reach and visit the huaca                            | Ayar Uchu becomes stone; the huaca marks the route              |
-| III · El agua   | Cusco valley            | Hold Huanacaure through the wave, open the acequia, irrigate a farm (optional) | Water as political leverage (Sarmiento)                         |
-| IV · Inticancha | Cusco valley            | Build the communal store and lay out four canchas    | The ayllu settlement becomes the future Cusco                   |
+| Act             | Place                   | Player action                                                                                                             | Historical idea                                                                                            |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| I · La cueva    | Tambotoco / Tambo Quiro | Leave the cave, raise the communal store, hunt 60 food, raise the tambo in a 25 s work turn                               | The peregrination starts as a movement of families; Sinchi Roca is born at Tambo Quiro (Sarmiento ch. XII) |
+| II · Huanacaure | Huanacaure hill         | Reach and visit the huaca                                                                                                 | Ayar Uchu becomes stone; the huaca marks the route                                                         |
+| III · El agua   | Cusco valley            | Hold Huanacaure through the wave, open the acequia, irrigate a farm (optional)                                            | Water as political leverage (Sarmiento)                                                                    |
+| IV · Inticancha | Cusco valley            | Trace the plaza (20 s), deliver 250 maize and 160 timber at Inticancha's card, raise the four canchas in a 35 s work turn | The ayllu settlement becomes the future Cusco                                                              |
 
-The four canchas accept a house centre within 6 m of the marked plot. Adjacent plots are 17–24 m apart, so
-6 m leaves a dead band at the midpoint; the earlier 9 m was wide enough for one house to satisfy two plots
-(the closest pair is 17.1 m). The radius also absorbs a tree, rock or unit offset on the uneven bank.
+Since 2026-12-06 the mission follows Caral's pattern: the tambo and Inticancha are **raised by hand**. A work
+turn is a worker `hold` that eats 1.5 food/s from the stores (`WORK_TURN`); the deliveries use the field card
+«Entregar materiales» at the `tambotoco_inticancha` heritage proxy, clickable once the plaza is traced. Before,
+Act IV built a communal store and four houses (a `network` objective on the cancha plots); the plots are now
+drawn by the site and the houses rise in its phases, so no house can stand on the wrong plot.
 
 Opening the acequia is the documented leverage made mechanical: its trigger fires a `truce` effect, so the
 valley ayllus join the player's team, their AI stops campaigning and their warriors return home. Without it
@@ -39,8 +41,8 @@ and `fundada` fires on the victory tick.
 
 Optional: keep Ayar Manco alive, visit the hualla village (it yields 150 food and 100 wood; a game abstraction
 noted in the dossier) and build one farm within 4.0 m of the acequia outlet (`a3_riego`). The 3.2 m building keepout leaves a legal, irrigated band at the bank; the canal's
-`authoredCanalAt` reach is 4.5 m for this mission, so the farm receives the yield. Victory = Inticancha
-founded and four canchas built.
+`authoredCanalAt` reach is 4.5 m for this mission, so the farm receives the yield. Victory = the four canchas
+raised (`a4_canchas`), which founds Inticancha.
 
 ## Map
 
@@ -66,7 +68,7 @@ Painted ground is sampled at 128 × 128 over 256 m; the worker crosses in ≈2:2
 `tambotoco_site` draws its **buildings from the Killke/ayllu architecture kit**
 (`rendering/architectureKit.ts` + `model/defs/tambotocoCity.ts`): the Huanacaure stepped platform, the two
 shrine huts, every hualla/sauaseray/alcabizas house, qollqa and ramada, and the Inticancha ring. The kit
-(`scripts/blender/build_killke_architecture_kit.py`, five pieces, seven materials) carries fieldstone
+(`scripts/blender/build_killke_architecture_kit.py`, six pieces, seven materials) carries fieldstone
 footings with mud mortar, earth or plaster walls, deep-eave thatch roofs with exposed ridge poles, round
 qollqas with a corbel ring and raised threshold, open ramadas and the shrine's three tiers. Each authored hut
 maps to a piece scaled to its dimensions, and the same layout yields the site blockers, so a house cannot be
@@ -83,12 +85,19 @@ must follow the relief vertex by vertex because the player builds and walks on i
 The ground surfaces follow the relief vertex by vertex; the kit buildings seat at the ground under their
 centre and each carries a 4.2 m footing, so a hillside hut cuts into the slope and its downhill face shows a
 coursed foundation instead of floating (the layout test pins the footing against the lowest ground). The fields
-and terraces also live on dry, gently sloping ground (`tests/tambotoco-layout.test.ts`). Inticancha grows in two
-phases: `inticancha` (Act IV) only traces the
-plaza, its ring and the four cancha plots for the player's store and houses; `fundada` (the four canchas
-built) adds the houses, terraces, fields, people and fire, so the settlement never stands before the ayllus
-build it. The plaza and the plots stay walkable and buildable; the ring houses block from the `fundada`
-phase.
+and terraces also live on dry, gently sloping ground (`tests/tambotoco-layout.test.ts`). The site's phases follow the acts:
+`cave → tambo → huanacaure → inticancha → inticancha_works → fundada`. The tambo at Tambo Quiro (an earth
+house, a qollqa and a ramada north of the path) stands as half-raised walls (`hut_works`) from the start and
+as finished huts from `tambo`. Inticancha grows in three steps: `inticancha` (the trace) draws the plaza, its
+ring and the four cancha plots; `inticancha_works` (the maize and timber delivered) puts `hut_works` on every
+ring house; `fundada` (the last work turn) adds the houses, terraces, fields, people and fire, so the
+settlement never stands before the ayllus build it. The plaza and the plots stay walkable; the ring houses
+block from `inticancha_works` (their works) and the mission keeps their plots out of the build grid.
+
+`hut_works` (inferred, 200 / 130 triangles, four materials) is a dwelling going up in the same 6.4 × 4.4 m frame
+as `house`: the footing, fieldstone walls raised unevenly to about a metre around the doorway gap, stone
+heaped inside, ichu sheaves and the roof poles. `tambotocoCity.ts` scales it to each hut
+(`hutWorksPlacement`); it leaves in the phase the finished hut arrives.
 
 The **acequia** is authored around the north-east perimeter of Inticancha, not through its plaza or canchas.
 Its water scrolls a flow map while the gate is open, the banks keep their dry colour, and only the
@@ -126,8 +135,10 @@ cap would read «20/7», so a base-less start raises the cap to the party that l
 market, silver, stable or artillery, and no research: the economy is an ayllu economy, and the only
 "engine" of the mission is water.
 
-The opening hunt is 60 food (about 90 s in the full recording); the optional hualla stop pays stores on the way
-to Inticancha, so Act IV starts with wood in hand.
+The party leaves with 120 food and 140 wood. The opening hunt is 60 food; the tambo's work turn eats about 38.
+The optional hualla stop pays 150 food and 100 wood on the way to Inticancha, which covers part of Act IV: the
+250 maize, the 160 timber and the last turn's ~53 food still need hunting, berries or the irrigated farm, and
+timber from the valley wood, with a storehouse and a sawmill near the plaza.
 
 ## Characters
 
@@ -221,12 +232,14 @@ checks the panels geometrically at 1280x720, 1600x900 and 1920x1080. Captures:
 ## Tutorial
 
 Objectives say **what** to do and **where**; the tutorial only teaches **how**, the first time a control is
-needed, because the Inca campaign opens from a fresh save and can be a player's first mission. Six
+needed, because the Inca campaign opens from a fresh save and can be a player's first mission. Seven
 non-blocking steps, each gated on its objective: move the party (box select, right-click), place the
-communal store (build bar), hunt (right-click on animals), visit the huaca (card → «Visitar»), hold
+communal store (build bar), hunt (right-click on animals), a work turn (workers in the tambo's ring, fed from
+the stores), visit the huaca (card → «Visitar»), hold
 Huanacaure through the valley wave and open the acequia in one step ({key:selectArmy}, right-click; the gate
 stays locked until the 60 s hold; card → «Abrir compuerta», so no «attack» advice outlives the truce) and
-place the four cancha houses ({key:buildHouse}). The eight siblings and the myth stay in the briefing and the
+the deliveries (Inticancha's card → «Entregar materiales», then the last work turn). As the campaign's first
+mission it teaches deliveries and work turns; m5 repeats them only for its pircas. The eight siblings and the myth stay in the briefing and the
 dialogue.
 
 ## Tests
@@ -237,8 +250,13 @@ dialogue.
 - `tests/campaign-scale.test.ts`: 256 m, 128² ground, crossing band.
 - Campaign E2E: briefing (eight cards, no scroll at 1280×720), visible nameplates, a named party
   selection, epilogue, intro art, geography, layout, save/load and the campaign path.
-- A real-command playtest through the four acts that holds the Huanacaure ring through the wave, verifies the
-  gate stays locked before the hold and opens it after.
+- A real-command playtest (`campaign-playtest.spec.ts`) plays the four acts with the bot: the hunt and the
+  tambo's work turn, the huaca, the hold with the gate locked before it, the irrigation farm, the trace, the
+  maize and timber gathered and delivered at Inticancha's card, and the last work turn. The bot takes ~12
+  simulated minutes (tambo 2:49, Huanacaure 5:21, the water 6:23, Inticancha 11:58); the pacing lock is
+  9–20 min, as in the other Inca missions. A human 30–40 min playtest is still recommended.
+- `save-campaign.spec.ts` saves and loads while the canchas go up (`inticancha_works`). `SAVE_VERSION` 17
+  rejects v16 Tambotoco saves (their objectives and phases predate the rework); `REPLAY_VERSION` 70.
 - `yarn record --mission=m_tambotoco --mode=clip|full`: in-engine recording for review, with a JSON timeline.
 
 ## Evidence
@@ -292,7 +310,10 @@ macro, Inticancha yard and Huanacaure offerings).
 
 ## Open items
 
-1. Performance (measured 2026-11-17; E7 numbers): software (SwiftShader) measures **425,328 triangles /
+1. Performance after the 2026-12-06 rework (hardware `--gpu`, structural): opening **293,290 / 216** (base
+   288,524 / 210) and founded Inticancha **515,718 / 322** (base 514,050 / 322), inside the unchanged caps. The
+   history below is the E7 pass.
+   Performance (measured 2026-11-17; E7 numbers): software (SwiftShader) measures **425,328 triangles /
    269 draw calls** at the opening and **634,134 / 357** on the founded Inticancha (vegetation kit 9,352/9 and
    34,306/12); the pre-E1 baseline was 436,880 / 265 and 608,324 / 347, E1 measured 437,976 / 264 and
    614,594 / 357, E2a 438,856 / 269 and 615,532 / 354, and E2b 430,488 / 269 and 613,692 / 354. E3b hardware
@@ -314,5 +335,6 @@ macro, Inticancha yard and Huanacaure offerings).
 2. The buildings are Killke kit GLBs since 2026-11-26 (`art-src/blender/exports/killke`, seven materials);
    the cave/huaca heroes and the continuous ground (paving, terraces, fields, paths, people) stay
    procedural by design.
-3. A manual 30–40 minute playtest without isolated attrition, checking that the eight nameplates stay
+3. Human art review of `hut_works` (manifest `reviewed: false`) and of the tambo at Tambo Quiro.
+4. A manual 30–40 minute playtest without isolated attrition, checking that the eight nameplates stay
    readable at the default zoom.

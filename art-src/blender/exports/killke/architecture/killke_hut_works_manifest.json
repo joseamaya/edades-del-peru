@@ -1,0 +1,83 @@
+{
+  "asset_id": "killke_hut_works",
+  "source_scene": "scenes/killke_architecture_kit.blend",
+  "script": "scripts/blender/build_killke_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "tambotocoBlockers in src/model/defs/tambotocoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/tambotoco-model-mission.md",
+    "docs/design/art-direction.md",
+    "docs/historia/campanas/tambotoco.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 200,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_KillkeCutstone",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch",
+        "MAT-Arch_KillkeWood"
+      ],
+      "bounds": {
+        "min": [
+          -3.4,
+          -2.4,
+          -4.2
+        ],
+        "max": [
+          3.4,
+          2.4,
+          1.93
+        ],
+        "size": [
+          6.8,
+          4.8,
+          6.13
+        ]
+      },
+      "file": "killke_hut_works_lod0.glb",
+      "bytes": 21436
+    },
+    "LOD1": {
+      "triangles": 130,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_KillkeCutstone",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch",
+        "MAT-Arch_KillkeWood"
+      ],
+      "bounds": {
+        "min": [
+          -3.4,
+          -2.4,
+          -4.2
+        ],
+        "max": [
+          3.4,
+          2.4,
+          1.71
+        ],
+        "size": [
+          6.8,
+          4.8,
+          5.91
+        ]
+      },
+      "file": "killke_hut_works_lod1.glb",
+      "bytes": 15700
+    }
+  }
+}

@@ -432,7 +432,7 @@ test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads Tambotoco mid Act IV (Inticancha phase)', async ({ page }) => {
+test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({ page }) => {
   await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -447,19 +447,22 @@ test('saves and loads Tambotoco mid Act IV (Inticancha phase)', async ({ page })
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    g.setSitePhase('inticancha');
-    if (g.sitePhase !== 'inticancha') return { phase: g.sitePhase };
+    g.setSitePhase('inticancha_works');
+    if (g.sitePhase !== 'inticancha_works') return { phase: g.sitePhase };
     const m = g.mission;
     for (const id of [
       'a1_salida',
       'a1_campamento',
       'a1_caza',
+      'a1_tambo',
       'a1_manco',
       'a2_huanacaure',
       'a3_oleada',
       'a3_acequia',
       'a3_hualla',
-      'a4_inticancha',
+      'a4_traza',
+      'a4_maiz',
+      'a4_madera',
     ]) {
       m.objState.set(id, 'completed');
     }
@@ -488,9 +491,9 @@ test('saves and loads Tambotoco mid Act IV (Inticancha phase)', async ({ page })
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
-  expect(before.phase).toBe('inticancha');
+  expect(before.phase).toBe('inticancha_works');
   expect(before.tutorialStep).not.toBeNull();
-  expect(before.objectives.a4_inticancha).toBe('completed');
+  expect(before.objectives.a4_madera).toBe('completed');
   expect(before.objectives.a4_canchas).toBe('activo');
   expect(before.canchas?.current).toBe(0);
 

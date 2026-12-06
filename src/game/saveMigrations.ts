@@ -99,6 +99,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6b_guerra_civil') return null;
     return { ...save, version: 16 };
   },
+  // v16 → v17 rebuilt Tambotoco with the tambo at Tambo Quiro and Inticancha raised by deliveries and work
+  // turns: a mid-mission save points at objectives and site phases that no longer exist.
+  16: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tambotoco') return null;
+    return { ...save, version: 17 };
+  },
 };
 
 export type MigrationResult =

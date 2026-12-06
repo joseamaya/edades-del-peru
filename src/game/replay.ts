@@ -13,9 +13,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * is clear; 67: Yahuar Pampa in four acts, with the Carmenca pircas and the House of the Sun raised by
  * deliveries and work turns, and the Chanca host attacking only in authored columns; 68: the Guerra del Norte in
  * four acts, with the canal bank and the Inca centre raised by deliveries and work turns; 69: La Guerra Civil in
- * four acts on its own site, with the qollqas and the camp at Quiuipay raised by deliveries and work turns).
+ * four acts on its own site, with the qollqas and the camp at Quiuipay raised by deliveries and work turns; 70:
+ * Los hijos de Tambotoco with the tambo at Tambo Quiro and Inticancha raised by deliveries and work turns).
  */
-export const REPLAY_VERSION = 69;
+export const REPLAY_VERSION = 70;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

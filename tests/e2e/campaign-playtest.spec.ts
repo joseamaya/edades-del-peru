@@ -2060,134 +2060,49 @@ test('plays La Junta del Cusco through its three acts with real orders', async (
   expect(errors).toEqual([]);
 });
 
-test('plays Los hijos de Tambotoco through its four acts with real orders', async ({ page }) => {
-  test.setTimeout(240_000);
+test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the water and Inticancha', async ({ page }) => {
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
   await installHeritageClick(page);
-  await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&noloop=1');
+  await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Los hijos de Tambotoco' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
   const points = { hold: TAMBOTOCO_HOLD, outlet: TAMBOTOCO_OUTLET };
   const out = await page.evaluate((points) => {
     const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const dt = 1 / 60;
-    let t = 0;
-    const dismissCard = () => document.querySelector('.ed-mission-card')?.click();
-    const step = (seconds: number) => {
-      for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
-        if (i % 15 === 0) dismissCard();
-        g.update(dt, t);
-        t += dt;
-      }
-      dismissCard();
-    };
     const clickHeritage = (id: HeritageBuildingId, labelSource: string) =>
       (window as unknown as HeritageClickWindow).__heritageClick(id, labelSource);
-    const move = (ids: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const gather = (ids: number[], entityId: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'gather', entityId }, clear: true }, false);
-    const build = (ids: number[], entityId: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'build', entityId }, clear: true }, false);
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker') as any;
-    move([worker.id], 60, 92);
-    for (let i = 0; i < Math.ceil(60 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      if (Math.hypot(worker.pos.x - 60, worker.pos.z - 92) <= 9) break;
-    }
-    const salida = m.getObjectiveState('a1_salida') as string;
-
-    const workers = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead)
-      .map((u: any) => u.id);
-    // The party starts with nothing built: the workers raise the camp's communal store first.
-    const startBuildings = [...g.buildings.values()].filter((b: any) => b.owner === 0 && !b.dead).length;
-    let camp: any = null;
-    for (const [ox, oz] of [
-      [0, 0],
-      [4, 0],
-      [-4, 0],
-      [0, 4],
-      [0, -4],
-      [7, 7],
-      [-7, -7],
-    ]) {
-      camp = g.placeBuilding('mill', 54 + ox, 84 + oz);
-      if (camp) break;
-    }
-    if (camp) build(workers, camp.id);
-    for (let i = 0; i < Math.ceil(90 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('a1_campamento') === 'completed') break;
-    }
-    const campamento = m.getObjectiveState('a1_campamento') as string;
-    const hunts = [...g.resourceNodes.values()].filter((n: any) => !n.dead && n.kind === 'hunt') as any[];
-    if (hunts.length) {
-      for (const [i, id] of workers.entries()) {
-        const node = hunts[i % hunts.length];
-        gather([id], node.id);
+    const res = () => g.players[0].resources;
+    const order = (unitIds: number[], o: any) =>
+      unitIds.length && g.executeCommand({ kind: 'order', unitIds, order: o, clear: true }, false);
+    const workerUnits = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const workers = () => workerUnits().map((u) => u.id);
+    const army = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker').map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
       }
-    }
-    for (let i = 0; i < Math.ceil(210 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('a1_caza') === 'completed') break;
-    }
-    const caza = m.getObjectiveState('a1_caza') as string;
-
-    const army = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')
-      .map((u: any) => u.id);
-    move([...army, ...workers], 120, 106);
-    for (let i = 0; i < Math.ceil(120 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      const near = [...g.units.values()].some(
-        (u: any) => u.owner === 0 && !u.dead && Math.hypot(u.pos.x - 120, u.pos.z - 106) <= 15,
-      );
-      // Inspect only once the card is active, or the hold would start during the travel loop.
-      if (near && m.getObjectiveState('a2_huanacaure') === 'active') break;
-    }
-    clickHeritage('tambotoco_huanacaure', 'Visitar');
-    step(2);
-    const huanacaure = m.getObjectiveState('a2_huanacaure') as string;
-
-    // The acequia is locked until the party has held Huanacaure through the alcabizas' wave.
-    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
-    const gateLocked = g.isCanalOpen();
-    const lockedAcequia = m.getObjectiveState('a3_acequia') as string;
-    const holdHpBefore = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead)
-      .reduce((sum: number, u: any) => sum + u.hp, 0);
-    move([...army, ...workers], points.hold.x, points.hold.z);
-    for (let i = 0; i < Math.ceil(90 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      // Keep the party in the hold ring; idle soldiers auto-attack the wave.
-      if (i % 600 === 0) move([...army, ...workers], points.hold.x, points.hold.z);
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('a3_oleada') === 'completed') break;
-    }
-    const holdHpAfter = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead)
-      .reduce((sum: number, u: any) => sum + u.hp, 0);
-    const holdDamage = holdHpBefore - holdHpAfter;
-    const oleada = m.getObjectiveState('a3_oleada') as string;
-    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
-    step(2);
-    const acequia = m.getObjectiveState('a3_acequia') as string;
-
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
     const placeNear = (kind: string, x: number, z: number) => {
       for (const [ox, oz] of [
         [0, 0],
@@ -2197,63 +2112,130 @@ test('plays Los hijos de Tambotoco through its four acts with real orders', asyn
         [0, -4],
         [7, 7],
         [-7, -7],
+        [9, -5],
       ]) {
         const placed = g.placeBuilding(kind, x + ox, z + oz);
         if (placed) return placed;
       }
       return null;
     };
-    // The optional irrigation farm: a legal centre 4 m from the outlet (the canal keepout is 3.2 m).
-    // 3.8 m from the outlet: outside the 3.2 m keepout and still above 0.1 canal strength.
-    const farmX = points.outlet.x + 3.8;
-    const riegoFarm = placeNear('farm', farmX, points.outlet.z);
-    if (riegoFarm) build(workers, riegoFarm.id);
-    for (let i = 0; i < Math.ceil(90 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('a3_riego') === 'completed') break;
+    const raise = (kind: string, x: number, z: number, objectiveId?: string) => {
+      const b = placeNear(kind, x, z);
+      if (b) order(workers(), { kind: 'build', entityId: b.id });
+      let wait = 0;
+      while (b && !b.constructionComplete && !b.dead && wait < 90 && !bot.ended()) {
+        bot.run(2);
+        wait += 2;
+      }
+      if (objectiveId) marks[objectiveId] = Math.round(bot.time());
+      return b;
+    };
+    // Like a player: an idle worker goes to the nearest node of what the act needs.
+    const mine = (resource: string, near: { x: number; z: number }, kind?: string) => {
+      for (const u of workerUnits()) {
+        if (u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource && (!kind || n.kind === kind))
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node) order([u.id], { kind: 'gather', entityId: node.id });
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+
+    // Act I: out of the cave, the communal store, the hunt and the tambo at Tambo Quiro raised by a work turn.
+    const exit = point('a1_salida');
+    bot.move(workers().slice(0, 1), exit.x, exit.z);
+    const salida = runUntil('a1_salida', 60);
+    const startBuildings = [...g.buildings.values()].filter((b: any) => b.owner === 0 && !b.dead).length;
+    raise('mill', 54, 84);
+    const campamento = runUntil('a1_campamento', 30);
+    const caza = runUntil('a1_caza', 240, () => mine('food', { x: 54, z: 84 }, 'hunt'), 3);
+    const tambo = point('a1_tambo');
+    const tamboDone = runUntil('a1_tambo', 120, () => bot.move(workers(), tambo.x, tambo.z));
+    phases.tambo = g.sitePhase;
+
+    // Act II: up to Huanacaure and the huaca's card.
+    const shrine = point('a2_huanacaure');
+    bot.move([...army(), ...workers()], shrine.x, shrine.z + 6);
+    let waited = 0;
+    while (waited < 150 && !bot.ended()) {
+      bot.run(2);
+      waited += 2;
+      const near = [...g.units.values()].some(
+        (u: any) => u.owner === 0 && !u.dead && Math.hypot(u.pos.x - shrine.x, u.pos.z - shrine.z) <= 14,
+      );
+      if (near && bot.state('a2_huanacaure') === 'active') break;
     }
-    const riego = m.getObjectiveState('a3_riego') as string;
+    clickHeritage('tambotoco_huanacaure', 'Visitar');
+    const huanacaure = runUntil('a2_huanacaure', 10);
+
+    // Act III: the acequia stays locked while the intake is defended; hold the ring, then open the gate.
+    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
+    const gateLocked = g.isCanalOpen();
+    const lockedAcequia = bot.state('a3_acequia');
+    const hpOf = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).reduce((sum: number, u: any) => sum + u.hp, 0);
+    const holdHpBefore = hpOf();
+    const oleada = runUntil(
+      'a3_oleada',
+      120,
+      () => bot.move([...army(), ...workers()], points.hold.x, points.hold.z),
+      5,
+    );
+    const holdDamage = holdHpBefore - hpOf();
+    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
+    const acequia = runUntil('a3_acequia', 10);
+
+    // The optional irrigation farm, 3.8 m from the outlet: outside the 3.2 m keepout, inside the reach.
+    const riegoFarm = raise('farm', points.outlet.x + 3.8, points.outlet.z, 'a3_riego');
+    const riego = runUntil('a3_riego', 30);
     const openYield = (riegoFarm as any)?.terrainYield ?? 0;
     if (g.isCanalOpen()) g.toggleCanal();
     const closedYield = (riegoFarm as any)?.terrainYield ?? 0;
     if (!g.isCanalOpen()) g.toggleCanal();
     const riegoYield = openYield - closedYield;
 
-    const mill = placeNear('mill', 168, 190);
-    if (mill) build(workers, mill.id);
-    for (let i = 0; i < Math.ceil(150 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('a4_inticancha') === 'completed') break;
-    }
-    const inticancha = m.getObjectiveState('a4_inticancha') as string;
-
-    const canchaHouses: number[] = [];
-    for (const [x, z] of [
-      [156, 190],
-      [180, 190],
-      [168, 178],
-      [168, 202],
-    ]) {
-      const house = placeNear('house', x, z);
-      if (house) canchaHouses.push(house.id);
-    }
-    // One worker per plot: re-issuing the same build order to every worker would abandon all but the last.
-    for (const [i, id] of canchaHouses.entries()) build([workers[i % workers.length]], id);
-    for (let i = 0; i < Math.ceil(240 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('a4_canchas') === 'completed') break;
-    }
+    // Act IV: trace Inticancha, gather maize and timber in the valley, hand them over and raise the canchas.
+    const plaza = point('a4_traza');
+    const trazaBefore = bot.state('a4_traza');
+    const traza = runUntil('a4_traza', 120, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
+    phases.traza = g.sitePhase;
+    raise('mill', plaza.x + 26, plaza.z - 6);
+    const food = stockUp('food', 250, 360, { x: plaza.x + 30, z: plaza.z - 6 });
+    bot.move(workers(), plaza.x, plaza.z);
+    let loadsFood = 0;
+    const maiz = runUntil('a4_maiz', 90, () => {
+      if (bot.deliver('tambotoco_inticancha')) loadsFood++;
+    });
+    raise('sawmill', plaza.x + 22, plaza.z + 2);
+    const wood = stockUp('wood', 160, 360, { x: plaza.x + 22, z: plaza.z + 2 });
+    bot.move(workers(), plaza.x, plaza.z);
+    let loadsWood = 0;
+    const madera = runUntil('a4_madera', 90, () => {
+      if (bot.deliver('tambotoco_inticancha')) loadsWood++;
+    });
+    phases.madera = g.sitePhase;
+    const turnFood = stockUp('food', 60, 240, { x: plaza.x + 30, z: plaza.z - 6 });
+    const canchas = runUntil('a4_canchas', 150, () => bot.move(workers(), plaza.x, plaza.z));
+    phases.canchas = g.sitePhase;
+    bot.run(3);
     return {
       salida,
       startBuildings,
       campamento,
       caza,
+      tamboDone,
       huanacaure,
       gateLocked,
       lockedAcequia,
@@ -2262,29 +2244,53 @@ test('plays Los hijos de Tambotoco through its four acts with real orders', asyn
       acequia,
       riego,
       riegoYield,
-      inticancha,
-      canchas: m.getObjectiveState('a4_canchas') as string,
-      phase: g.sitePhase as string,
+      trazaBefore,
+      traza,
+      food,
+      maiz,
+      loadsFood,
+      wood,
+      madera,
+      loadsWood,
+      turnFood,
+      canchas,
+      phases,
+      marks,
+      minutes: Math.round(bot.time() / 6) / 10,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
   }, points);
-  expect(out.salida).toBe('completed');
+  const why = JSON.stringify(out);
+  expect(out.salida, why).toBe('completed');
   expect(out.startBuildings, 'the Ayar leave the cave with nothing built').toBe(0);
-  expect(out.campamento).toBe('completed');
-  expect(out.caza).toBe('completed');
-  expect(out.huanacaure).toBe('completed');
+  expect(out.campamento, why).toBe('completed');
+  expect(out.caza, why).toBe('completed');
+  expect(out.tamboDone, why).toBe('completed');
+  expect(out.phases.start).toBe('cave');
+  expect(out.phases.tambo, 'the tambo stands after the work turn').toBe('tambo');
+  expect(out.huanacaure, why).toBe('completed');
   expect(out.gateLocked, 'the gate stays closed while the intake is defended').toBe(false);
   expect(out.lockedAcequia, 'the water objective waits for the wave').toBe('pendiente');
   expect(out.holdDamage, 'the wave must engage the party during the hold').toBeGreaterThan(0);
-  expect(out.oleada).toBe('completed');
-  expect(out.acequia).toBe('completed');
+  expect(out.oleada, why).toBe('completed');
+  expect(out.acequia, why).toBe('completed');
   expect(out.riego, 'the optional farm must be placeable and complete after the gate').toBe('completed');
   expect(out.riegoYield, 'the farm yield drops when the canal closes').toBeGreaterThan(0);
-  expect(out.inticancha).toBe('completed');
-  expect(out.canchas).toBe('completed');
+  expect(out.trazaBefore, 'Inticancha is traced only once the water has been taken').toBe('activo');
+  expect(out.traza, why).toBe('completed');
+  expect(out.phases.traza, 'the plaza and plots are traced').toBe('inticancha');
+  expect(out.maiz, why).toBe('completed');
+  expect(out.madera, why).toBe('completed');
+  expect(out.phases.madera, 'the canchas start to rise once the materials are in').toBe('inticancha_works');
+  expect(out.canchas, why).toBe('completed');
   // The goal that wins also founds Inticancha: its closing trigger must fire on the victory tick.
-  expect(out.phase).toBe('fundada');
-  expect(out.won).toBe(true);
+  expect(out.phases.canchas).toBe('fundada');
+  // Pacing lock: the four acts take the bot ~12 simulated minutes (tambo 2:49, Huanacaure 5:21, the water 6:23,
+  // Inticancha 11:58), locked to 9–20 like the other Inca missions (a player, slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
 

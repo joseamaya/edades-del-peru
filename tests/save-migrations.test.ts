@@ -136,6 +136,13 @@ describe('save migrations', () => {
     const m2V15 = snapshot(15);
     m2V15.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V15).status).toBe('migrated');
+    // Tambotoco was rebuilt with the tambo and Inticancha raised by deliveries and work turns.
+    const oldTambotoco = snapshot(16);
+    oldTambotoco.settings = { missionId: 'm_tambotoco' } as never;
+    expect(migrateSave(oldTambotoco).status).toBe('too-old');
+    const m2V16 = snapshot(16);
+    m2V16.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V16).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

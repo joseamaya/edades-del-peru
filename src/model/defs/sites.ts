@@ -119,7 +119,7 @@ import {
   TAMBOTOCO_STREAM_HALF_WIDTH,
   TAMBOTOCO_STREAM_PATH,
 } from './tambotocoHeightmap';
-import { TAMBOTOCO_SHRINE } from './tambotocoLayout';
+import { TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHRINE } from './tambotocoLayout';
 import { TAMBOTOCO_PHASE_PLAN, tambotocoBlockers } from './tambotocoCity';
 import { CUSCO_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from './colonialLayout';
 import { colonialCityBlockers } from './colonialCity';
@@ -1362,7 +1362,12 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     },
     pathCellSize: 1,
     phases: TAMBOTOCO_PHASE_PLAN,
-    heritageProxies: [{ id: 'tambotoco_huanacaure', x: TAMBOTOCO_SHRINE.x, z: TAMBOTOCO_SHRINE.z, w: 12, d: 10, h: 5 }],
+    // Inticancha's card takes the Act IV deliveries; it is clickable once the plaza is traced.
+    heritageSince: { tambotoco_inticancha: 'inticancha' },
+    heritageProxies: [
+      { id: 'tambotoco_huanacaure', x: TAMBOTOCO_SHRINE.x, z: TAMBOTOCO_SHRINE.z, w: 12, d: 10, h: 5 },
+      { id: 'tambotoco_inticancha', x: TAMBOTOCO_INTICANCHA.x, z: TAMBOTOCO_INTICANCHA.z, w: 12, d: 12, h: 1.5 },
+    ],
     // One source: the cave footprint plus every solid Killke piece, derived from the same layout that draws them.
     blockers: tambotocoBlockers(),
     simulationCollision: true,

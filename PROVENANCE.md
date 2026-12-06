@@ -1481,12 +1481,14 @@ slot is absent (offline / without assets).
 
 - **Location**: `src/assets/architecture/killke/killke_<piece>_lod0.glb` and `_lod1.glb`: `house` (plastered
   dwelling), `house_earth` (packed-earth variant), `qollqa` (round storehouse with corbel ring and raised
-  threshold), `ramada` (open brush-roof shed) and `shrine` (Huanacaure's three tiers with its south stair).
+  threshold), `ramada` (open brush-roof shed), `shrine` (Huanacaure's three tiers with its south stair) and
+  `hut_works` (a dwelling going up: footing, fieldstone walls raised unevenly to about a metre around the
+  doorway gap, stone heaped inside, ichu sheaves and roof poles; added 2026-12-06, `inferred`, review pending).
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_killke_architecture_kit.py` on the shared
   `scripts/blender/arch_kit.py`; kit scene `art-src/blender/scenes/killke_architecture_kit.blend` (Git LFS).
-  Uncompressed exports and per-piece manifests in `art-src/blender/exports/killke/architecture/`; the ten
-  game copies were meshopt-compressed with `yarn art:models --only=killke_<piece>_lod<0|1>` (130,688 B total;
-  the uncompressed exports are 224,972 B).
+  Uncompressed exports and per-piece manifests in `art-src/blender/exports/killke/architecture/`; the twelve
+  game copies were meshopt-compressed with `yarn art:models --only=killke_<piece>_lod<0|1>` (130,688 B for the
+  first ten, whose uncompressed exports are 224,972 B; `hut_works` adds 25,132 B).
 - **Content**: project-owned procedural geometry (no third-party asset). Seven Principled materials —
   fieldstone (`MAT-Arch_KillkeStone`), dressed fieldstone caps/thresholds (`MAT-Arch_KillkeCutstone`), earth
   or plaster walls, packed earth, thatch, timber and dark openings — with world-scale box-projected UVs and a
@@ -1505,7 +1507,9 @@ slot is absent (offline / without assets).
   headless match blocks the same houses. Pieces seat at the ground under their centre (`seat: 'centre'`) with
   a 4.2 m modelled footing. The cave and huaca hero GLBs, the paving/canchas/terraces/fields/paths and the
   people stay in `AylluSite` (continuous ground, art-direction §4.2). This retired the procedural
-  `aylluHut`/`shrinePlatform` builders.
+  `aylluHut`/`shrinePlatform` builders. Since 2026-12-06 `hutWorksPlacement` draws `hut_works` in each raised
+  hut's frame (the tambo at Tambo Quiro until `tambo`, Inticancha's ring from `inticancha_works` until
+  `fundada`), so the player's work turns raise them.
 - **Evidence**: `docs/media/tambotoco-killke-before-after.webp` (1772x1862 WebP q74). Command:
   `node scripts/capture_ayllu_kit.mjs --tag=killke-after` (writes `review/ayllu-killke-after-<view>.png`); the
   before row is the same script in a worktree at `main` (`47d4b1ef`) with `--tag=before-kit`. The sheet tool

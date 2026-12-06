@@ -32,6 +32,17 @@ export const TAMBOTOCO_SHRINE_HUTS: readonly AylluHut[] = [
   { x: 128, z: 101, w: 2.6, d: 2.3, wall: 1.9, smoke: true, kind: 'storehouse' },
 ];
 
+/**
+ * Tambo Quiro, the first stop on the path, where Sarmiento has Sinchi Roca born (ch. XII): the party's camp
+ * north of the path, raised by Act I's work turn. The crew works on the path side, in front of the huts.
+ */
+export const TAMBOTOCO_TAMBO = { x: 74, z: 90 } as const;
+export const TAMBOTOCO_TAMBO_HUTS: readonly AylluHut[] = [
+  { x: 70, z: 83, w: 3.2, d: 2.8, wall: 2.0, smoke: true, ry: 0.12, wallColor: 'earth' },
+  { x: 77, z: 82, w: 2.6, d: 2.3, wall: 1.9, smoke: false, kind: 'storehouse' },
+  { x: 81.5, z: 86, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.3 },
+];
+
 export const TAMBOTOCO_CANCHAS = [
   { dx: TAMBOTOCO_INTICANCHA.x - 12, dz: TAMBOTOCO_INTICANCHA.z },
   { dx: TAMBOTOCO_INTICANCHA.x + 12, dz: TAMBOTOCO_INTICANCHA.z },

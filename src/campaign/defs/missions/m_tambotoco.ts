@@ -1,10 +1,11 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import {
-  TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_INTICANCHA,
+  TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE as TAMBOTOCO_HUANACAURE,
+  TAMBOTOCO_TAMBO,
   TAMBOTOCO_VILLAGES,
 } from '../../../model/defs/tambotocoLayout';
 import { TAMBOTOCO_LANDSCAPE } from '../../../model/defs/landscape';
@@ -12,7 +13,10 @@ import { TAMBOTOCO_LANDSCAPE } from '../../../model/defs/landscape';
 // Los hijos de Tambotoco: the cave, the Huanacaure huaca, the valley and Inticancha.
 // Tambo Quiro and Haysquisro share one stop on the path: Sinchi Roca is born at Tambo Quiro, and at Haysquisro
 // the brothers send Ayar Cachi back to the cave (Sarmiento ch. XII).
-const TAMBOTOCO_TAMBO_QUIRO = { x: 70, z: 91 } as const;
+const TAMBOTOCO_TAMBO_QUIRO = TAMBOTOCO_TAMBO;
+/** A work turn: the crew eats from the stores while it builds (Caral's pattern). */
+const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
+const INTICANCHA = { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z };
 /** Ayar Cachi's memory stands at the cave mouth, west of the cave's blocker (x 34.5–45.5, z 50.5–59.5). */
 const TAMBOTOCO_CAPAC_TOCCO = { x: TAMBOTOCO_CAVE.x - 8, z: TAMBOTOCO_CAVE.z + 6 } as const;
 /** Matahua, at the foot of Huanacaure on the way down to the valley (cinema map only). */
@@ -40,6 +44,7 @@ const TAMBOTOCO_CAMERA_REVEAL = 45;
  * stall the mission clock.
  */
 const TAMBOTOCO_SHOT = {
+  tambo: { zoom: 32, seconds: 1.8 },
   huanacaure: { zoom: 34, seconds: 2.0 },
   valley: { zoom: 46, seconds: 2.4 },
   gate: { zoom: 36, seconds: 1.8 },
@@ -125,7 +130,12 @@ export const mTambotoco: MissionDef = {
         // No trees or props in Inticancha's plaza and cancha plots (one grew in the middle of the plaza).
         { x: TAMBOTOCO_INTICANCHA.x / 256, z: TAMBOTOCO_INTICANCHA.z / 256, rx: 0.075, rz: 0.075 },
       ],
-      buildKeepout: [{ x: TAMBOTOCO_HUANACAURE.x / 256, z: TAMBOTOCO_HUANACAURE.z / 256, rx: 0.07, rz: 0.065 }],
+      buildKeepout: [
+        { x: TAMBOTOCO_HUANACAURE.x / 256, z: TAMBOTOCO_HUANACAURE.z / 256, rx: 0.07, rz: 0.065 },
+        // The tambo at Tambo Quiro and Inticancha's house plots rise in place: nothing is built on them.
+        { x: 76 / 256, z: 84 / 256, rx: 0.035, rz: 0.02 },
+        ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => ({ x: hut.x / 256, z: hut.z / 256, rx: 0.014, rz: 0.012 })),
+      ],
     },
     canal: {
       name: 'Acequia de los alcabizas',
@@ -179,7 +189,9 @@ export const mTambotoco: MissionDef = {
   startingEra: Era.TAHUANTINSUYO,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 700, wood: 500, silver: 0, stone: 300 },
+  // The party leaves the cave with little: the hunt feeds the camp and its work turn, and Inticancha's
+  // maize and timber are gathered in the valley.
+  startingResources: { food: 120, wood: 140, silver: 0, stone: 0 },
   start: {
     // The Ayar leave the cave with their people and nothing built: the workers raise the first camp.
     base: false,
@@ -275,7 +287,7 @@ export const mTambotoco: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Tierra y agua',
-      text: 'Guía a los Ayar y a sus familias fuera de la cueva. Levanta el campamento, caza para sostenerlo y sigue el camino: la tradición cuenta que los recién llegados quitaron el agua a los alcabizas para forzar la cesión.',
+      text: 'Guía a los Ayar fuera de la cueva y levanta el tambo de Tambo Quiro. La tradición cuenta que quitaron el agua a los alcabizas para forzar la cesión; en el valle, con maíz y madera, levantarás Inticancha.',
       seconds: 13,
       source: 'docs/historia/campanas/tambotoco.md',
       image: 'media/tambotoco/cine-partida.webp',
@@ -325,6 +337,19 @@ export const mTambotoco: MissionDef = {
       count: 60,
       hidden: true,
       title: 'Caza 60 de comida y llévala al depósito para sostener a las familias',
+    },
+    {
+      id: 'a1_tambo',
+      kind: 'hold',
+      pos: { dx: TAMBOTOCO_TAMBO.x, dz: TAMBOTOCO_TAMBO.z },
+      radius: 8,
+      unitKind: UnitKind.WORKER,
+      time: 25,
+      ...WORK_TURN,
+      afterPhase: 'tambo',
+      hidden: true,
+      requires: 'a1_caza',
+      title: 'Levanta el tambo de Tambo Quiro: mantén obreros en la obra',
     },
     {
       id: 'a1_manco',
@@ -380,25 +405,55 @@ export const mTambotoco: MissionDef = {
       title: 'Ocupa las chacras de Huanaypata que abandonan los huallas',
     },
     {
-      id: 'a4_inticancha',
-      kind: 'build',
-      buildingKind: BuildingKind.MILL,
-      pos: { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z },
-      radius: 16,
+      id: 'a4_traza',
+      kind: 'hold',
+      pos: INTICANCHA,
+      radius: 8,
+      unitKind: UnitKind.WORKER,
+      time: 20,
+      afterPhase: 'inticancha',
       hidden: true,
-      title: 'Funda Inticancha: construye su depósito comunal en el sitio marcado',
+      requires: 'a3_acequia',
+      title: 'Traza Inticancha: mantén obreros junto a la piedra de Ayar Auca',
+    },
+    {
+      id: 'a4_maiz',
+      kind: 'deliver',
+      resource: 'food',
+      count: 250,
+      step: 50,
+      heritageId: 'tambotoco_inticancha',
+      pos: INTICANCHA,
+      radius: 12,
+      hidden: true,
+      requires: 'a4_traza',
+      title: 'Lleva 250 de maíz a Inticancha para la minka',
+    },
+    {
+      id: 'a4_madera',
+      kind: 'deliver',
+      resource: 'wood',
+      count: 160,
+      step: 40,
+      heritageId: 'tambotoco_inticancha',
+      pos: INTICANCHA,
+      radius: 12,
+      hidden: true,
+      requires: 'a4_maiz',
+      title: 'Lleva 160 de madera para los techos de las canchas',
     },
     {
       id: 'a4_canchas',
-      kind: 'network',
-      buildingKind: BuildingKind.HOUSE,
-      nodes: TAMBOTOCO_CANCHAS,
-      // Adjacent plots are 17-24 m apart: 6 m leaves a dead band at the midpoint (the old 9 m could
-      // count one house twice) while absorbing a tree, rock or unit offset on the plot.
-      radius: 6,
-      count: 4,
+      kind: 'hold',
+      pos: INTICANCHA,
+      radius: 9,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'fundada',
       hidden: true,
-      title: 'Construye cuatro viviendas en las canchas marcadas de Inticancha',
+      requires: 'a4_madera',
+      title: 'Levanta las cuatro canchas: mantén obreros en la obra',
     },
   ],
   triggers: [
@@ -422,13 +477,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'En Haysquisro, los hermanos engañan a Ayar Cachi y lo envían de vuelta a Tambotoco, donde queda emparedado en la cueva. La peregrinación sigue.',
-        },
-        {
-          type: 'memory',
-          tag: 'ayar_cachi',
-          pos: { dx: TAMBOTOCO_CAPAC_TOCCO.x, dz: TAMBOTOCO_CAPAC_TOCCO.z },
-          label: 'Ayar Cachi, emparedado en Capac Tocco',
+          text: 'La partida deja la cueva y baja hacia Tambo Quiro, la primera parada del camino. Allí hará su campamento.',
         },
         { type: 'objective', objectiveId: 'a1_campamento', state: 'activate', announce: true },
       ],
@@ -450,6 +499,38 @@ export const mTambotoco: MissionDef = {
       id: 't_caza',
       condition: { type: 'objective', objectiveId: 'a1_caza', state: 'completed' },
       effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Mama Ocllo',
+          duration: 8,
+          text: '—Hay comida en el depósito. Que los obreros levanten el tambo junto al camino: comerán de la reserva mientras trabajan.',
+        },
+        {
+          type: 'camera',
+          pos: { dx: TAMBOTOCO_TAMBO.x, dz: TAMBOTOCO_TAMBO.z - 3 },
+          reveal: TAMBOTOCO_CAMERA_REVEAL,
+          ...TAMBOTOCO_SHOT.tambo,
+        },
+        { type: 'objective', objectiveId: 'a1_tambo', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_tambo',
+      condition: { type: 'objective', objectiveId: 'a1_tambo', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'tambo' },
+        {
+          type: 'dialogue',
+          speaker: 'Memoria de los Ayar',
+          duration: 9,
+          text: 'En Tambo Quiro nace Sinchi Roca, hijo de Manco y Mama Ocllo. Más adelante, en Haysquisro, los hermanos engañan a Ayar Cachi y lo envían de vuelta a Tambotoco, donde queda emparedado en la cueva.',
+        },
+        {
+          type: 'memory',
+          tag: 'ayar_cachi',
+          pos: { dx: TAMBOTOCO_CAPAC_TOCCO.x, dz: TAMBOTOCO_CAPAC_TOCCO.z },
+          label: 'Ayar Cachi, emparedado en Capac Tocco',
+        },
         // Act II opens on the destination: a detail shot of the huaca, revealed so it never reads as a black cut.
         {
           type: 'camera',
@@ -579,23 +660,22 @@ export const mTambotoco: MissionDef = {
           image: 'media/tambotoco/intro-traza.webp',
           text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseras y fundan Inticancha en cuatro canchas. La leyenda del Cusco empieza aquí.',
         },
-        { type: 'site_phase', phase: 'inticancha' },
         {
           type: 'camera',
           pos: { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z },
           reveal: TAMBOTOCO_CAMERA_REVEAL,
           ...TAMBOTOCO_SHOT.inticancha,
         },
-        { type: 'objective', objectiveId: 'a4_inticancha', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_traza', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_riego', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_inticancha',
-      condition: { type: 'objective', objectiveId: 'a4_inticancha', state: 'completed' },
+      // The plaza and the four cancha plots are traced around Ayar Auca's stone: the foundation's hero shot.
+      id: 't_traza',
+      condition: { type: 'objective', objectiveId: 'a4_traza', state: 'completed' },
       effects: [
-        // The foundation's reward beat: a hero shot of the plaza and the new store; Ayar Auca's stone already
-        // stands beside it.
+        { type: 'site_phase', phase: 'inticancha' },
         {
           type: 'camera',
           pos: { dx: TAMBOTOCO_INTICANCHA.x + 3, dz: TAMBOTOCO_INTICANCHA.z + 3 },
@@ -606,7 +686,35 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'Junto a la piedra de Ayar Auca, Inticancha se ordena en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. El valle ya tiene un centro.',
+          text: 'Junto a la piedra de Ayar Auca, Inticancha se traza en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Para levantarlas hacen falta maíz para la minka y madera para los techos.',
+        },
+        { type: 'objective', objectiveId: 'a4_maiz', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_maiz',
+      condition: { type: 'objective', objectiveId: 'a4_maiz', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Mama Huaco',
+          duration: 7,
+          text: '—El maíz está en la plaza. Ahora los palos y el ichu para los techos: que corten madera en el bosque del valle.',
+        },
+        { type: 'objective', objectiveId: 'a4_madera', state: 'activate', announce: true },
+      ],
+    },
+    {
+      // The materials are in: the canchas' walls start to rise and the last work turn opens.
+      id: 't_madera',
+      condition: { type: 'objective', objectiveId: 'a4_madera', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'inticancha_works' },
+        {
+          type: 'dialogue',
+          speaker: 'Mama Ocllo',
+          duration: 7,
+          text: '—Ya suben los muros de las canchas. Que los obreros sigan en la obra hasta techarlas.',
         },
         { type: 'objective', objectiveId: 'a4_canchas', state: 'activate', announce: true },
       ],
