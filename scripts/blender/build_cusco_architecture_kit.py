@@ -686,8 +686,161 @@ def stone_yard(mats, lod):
     return kit
 
 
+# ------------------------------------------------------------------ La Guerra Civil (`m6b_guerra_civil`)
+# The army's qollqas on the Quito road (Act I) and the camp at Quiuipay where the victors held Huáscar, half a
+# league from Cusco (Act IV; Sarmiento, ch. LXV). Storehouses in rows on a levelled terrace are documented
+# along the Inca roads (LeVine, *Inka Storage Systems*); the camp's plan is inferred.
+
+QOLLQA_W, QOLLQA_D = 4.2, 3.6
+QOLLQA_STEP = 5.6
+TERRACE = (23.6, 5.6, 0.5)
+
+
+def qollqa_terrace(kit):
+    """The levelled terrace the row stands on: an earth fill faced with fieldstone at the front."""
+    w, d, h = TERRACE
+    kit.box(0.0, 0.0, 0.0, w, d, h, 'joint', top_key='earth')
+    kit.coursed_face((-w / 2, -d / 2), (w / 2, -d / 2), 0.0, h, 'ashlar', course=0.25, width=(0.5, 0.9),
+                     bulge=0.03)
+    return h
+
+
+def low_walls(kit, cx, cy, w, d, top, thick=0.5, door=True):
+    """A building's walls standing only `top` high: the works phase, a course or a few above the footing."""
+    hx, hy = w / 2, d / 2
+    c = [(cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)]
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        q0 = (p0[0] - nx * thick / 2, p0[1] - ny * thick / 2)
+        q1 = (p1[0] - nx * thick / 2, p1[1] - ny * thick / 2)
+        doors = [(length / 2, 1.0, 0.8, min(top, 1.9))] if (i == 0 and door) else []
+        kit.slab(q0, q1, thick, door_outline(length, top, doors), 'joint')
+        if kit.lod == 0:
+            kit.coursed_face(p0, p1, 0.0, top, 'ashlar', course=0.36, width=(0.5, 0.95), bulge=0.04,
+                             gaps=[trapezoid_gap(uc, b, t, h) for uc, b, t, h in doors])
+
+
+def ichu_bundles(kit, x, y, z=0.0, count=3):
+    """Sheaves of ichu grass for the roofs, stacked."""
+    for k in range(count):
+        kit.box(x + (k % 2) * 0.15, y + k * 0.55, z + (k // 2) * 0.4, 1.6, 0.5, 0.42, 'thatch')
+
+
+def fieldstone_heap(kit, x, y, w=2.2, d=1.6, h=0.8):
+    kit.prism([(x - w / 2, y - d / 2), (x + w / 2, y - d / 2 + 0.2), (x + w / 2 - 0.2, y + d / 2),
+               (x - w / 2 + 0.3, y + d / 2 - 0.1)], 0.0, h, 'joint', top_key='ashlar')
+
+
+def qollqa_row(mats, lod):
+    """Four storehouses in a row on their terrace: single rooms of stone and adobe under ichu gables, a
+    small high doorway each. Assumed: the count, the sizes, the shared terrace."""
+    kit = Kit(mats, lod, 101)
+    z = qollqa_terrace(kit)
+    for k in range(4):
+        house = Kit(mats, lod, 102 + k)
+        hall(house, QOLLQA_W, QOLLQA_D, socle=1.0, wall_h=2.3, rise=1.7, door_count=1, thick=0.5)
+        ak.merge_kit(kit, house, ((k - 1.5) * QOLLQA_STEP, 0.2, z))
+    return kit
+
+
+def qollqa_works(mats, lod):
+    """The same row going up: the terrace laid, two storehouses at the first courses, the other two marked
+    out by their footings, ichu sheaves and fieldstone heaps waiting, and a ramada for the crew."""
+    kit = Kit(mats, lod, 111)
+    z = qollqa_terrace(kit)
+    for k, top in enumerate((1.3, 0.9, 0.35, 0.35)):
+        cx = (k - 1.5) * QOLLQA_STEP
+        house = Kit(mats, lod, 112 + k)
+        low_walls(house, 0.0, 0.0, QOLLQA_W, QOLLQA_D, top, door=top > 0.5)
+        ak.merge_kit(kit, house, (cx, 0.2, z))
+    ichu_bundles(kit, -7.5, -4.6, 0.0)
+    ichu_bundles(kit, -5.4, -4.6, 0.0, 2)
+    fieldstone_heap(kit, 4.6, -4.5)
+    fieldstone_heap(kit, 8.0, -4.2, 1.6, 1.3, 0.6)
+    for x, y in ((0.0, -5.6), (2.6, -5.6), (0.0, -3.9), (2.6, -3.9)):
+        kit.box(x - 1.2, y, 0.0, 0.14, 0.14, 2.2, 'joint')
+    kit.box(0.1, -4.75, 2.2, 3.2, 2.2, 0.18, 'thatch')
+    return kit
+
+
+QUIUIPAY_W, QUIUIPAY_D = 26.0, 20.0
+QUIUIPAY_WALL, QUIUIPAY_THICK = 2.4, 0.85
+QUIUIPAY_GATE = 2.6
+
+
+def camp_enclosure(kit, heights):
+    """The camp's walled kancha of fieldstone: `heights` are the front, right, back and left wall tops (the
+    works leave them at different courses); the front keeps one gateway."""
+    hx, hy = QUIUIPAY_W / 2, QUIUIPAY_D / 2
+    c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    for i in range(4):
+        top = heights[i]
+        if top <= 0:
+            continue
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        q0 = (p0[0] - nx * QUIUIPAY_THICK / 2, p0[1] - ny * QUIUIPAY_THICK / 2)
+        q1 = (p1[0] - nx * QUIUIPAY_THICK / 2, p1[1] - ny * QUIUIPAY_THICK / 2)
+        doors = [(length / 2, QUIUIPAY_GATE, QUIUIPAY_GATE * 0.8, top + 1.0)] if i == 0 else []
+        if doors:
+            # The gateway is an open passage through the wall: split the run either side of it.
+            half = QUIUIPAY_GATE / 2
+            spans = [(0.0, length / 2 - half), (length / 2 + half, length)]
+        else:
+            spans = [(0.0, length)]
+        for s0, s1 in spans:
+            a = (q0[0] + dx * s0, q0[1] + dy * s0)
+            b = (q0[0] + dx * s1, q0[1] + dy * s1)
+            kit.slab(a, b, QUIUIPAY_THICK, [(0, 0), (s1 - s0, 0), (s1 - s0, top), (0, top)], 'joint')
+            pa = (p0[0] + dx * s0, p0[1] + dy * s0)
+            pb = (p0[0] + dx * s1, p0[1] + dy * s1)
+            kit.coursed_face(pa, pb, 0.0, top, 'ashlar', course=0.48, width=(0.8, 1.4), bulge=0.05,
+                             batter=0.02)
+            kit.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, top,
+                    abs(b[0] - a[0]) + (QUIUIPAY_THICK if i % 2 else 0.06),
+                    abs(b[1] - a[1]) + (0.06 if i % 2 else QUIUIPAY_THICK - 0.1), 0.14, 'ashlar')
+    return hx, hy
+
+
+def quiuipay(mats, lod):
+    """The victors' camp at Quiuipay: a walled kancha with one gateway, the guard's hall across the court and
+    a house on the side where the prisoner was kept. Assumed: the whole plan; Sarmiento only says they
+    camped there with Huáscar."""
+    kit = Kit(mats, lod, 121)
+    hx, hy = camp_enclosure(kit, (QUIUIPAY_WALL,) * 4)
+    kit.box(0.0, -1.0, 0.0, 12.0, 8.0, 0.1, 'earth', top_key='sand')
+    ak.merge_kit(kit, turned(hall_kit(mats, lod, 14.0, 5.6, 3), 0.0, (0.0, hy - 3.9, 0.0)))
+    ak.merge_kit(kit, turned(hall_kit(mats, lod, 8.0, 5.0, 1), -math.pi / 2, (hx - 3.6, -1.8, 0.0)))
+    return kit
+
+
+def quiuipay_works(mats, lod):
+    """The camp going up: the enclosure at different courses with its gateway open, the halls marked by
+    their first courses, fieldstone heaps and ichu sheaves in the court."""
+    kit = Kit(mats, lod, 131)
+    hx, hy = camp_enclosure(kit, (1.2, 1.8, 2.0, 0.7))
+    low_walls(kit, 0.0, hy - 3.9, 14.0, 5.6, 0.7, thick=0.7)
+    low_walls(kit, hx - 3.6, -1.8, 5.0, 8.0, 0.4, thick=0.65, door=False)
+    fieldstone_heap(kit, -6.0, -3.0, 2.6, 2.0, 0.9)
+    fieldstone_heap(kit, -2.0, -5.5, 2.0, 1.6, 0.7)
+    ichu_bundles(kit, -9.0, 1.0, 0.0)
+    ichu_bundles(kit, 3.0, -5.5, 0.0, 2)
+    if lod == 0:
+        rng = kit.rng
+        for _ in range(10):
+            kit.box(rng.uniform(-hx + 3, hx - 6), rng.uniform(-hy + 3, hy - 7), 0.0, rng.uniform(0.35, 0.7),
+                    rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4), 'ashlar')
+    return kit
+
+
 # The Yahuar Pampa rebuild of the House of the Sun (Act IV of `m5_yahuar_pampa`).
 YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'stone_yard')
+CIVIL_WAR_PIECES = ('qollqa_row', 'qollqa_works', 'quiuipay', 'quiuipay_works')
 
 ASSETS = {
     'kallanka': kallanka,
@@ -701,6 +854,10 @@ ASSETS = {
     'coricancha': coricancha,
     'coricancha_works': coricancha_works,
     'stone_yard': stone_yard,
+    'qollqa_row': qollqa_row,
+    'qollqa_works': qollqa_works,
+    'quiuipay': quiuipay,
+    'quiuipay_works': quiuipay_works,
 }
 
 CONFIDENCE = {
@@ -715,6 +872,10 @@ CONFIDENCE = {
     'coricancha': 'inferred',
     'coricancha_works': 'inferred',
     'stone_yard': 'inferred',
+    'qollqa_row': 'documented',
+    'qollqa_works': 'inferred',
+    'quiuipay': 'inferred',
+    'quiuipay_works': 'inferred',
 }
 
 BUDGET = {
@@ -724,6 +885,10 @@ BUDGET = {
     # The House of the Sun is a compound of three halls inside its enclosure: a block piece.
     'coricancha': ak.BLOCK_BUDGET,
     'coricancha_works': MONUMENT_BUDGET,
+    'qollqa_row': ak.BLOCK_BUDGET,
+    'qollqa_works': MONUMENT_BUDGET,
+    'quiuipay': ak.BLOCK_BUDGET,
+    'quiuipay_works': MONUMENT_BUDGET,
 }
 
 
@@ -821,6 +986,7 @@ def main():
                     'confidence': CONFIDENCE[asset],
                     'sources': ['docs/historia/civilizaciones/inca.md',
                                 'docs/historia/campanas/yahuar_pampa.md' if asset in YAHUAR_PIECES
+                                else 'docs/historia/campanas/guerra_civil_inca.md' if asset in CIVIL_WAR_PIECES
                                 else 'docs/historia/campanas/cusco_1536.md'],
                     'license': 'project-owned procedural geometry (no third-party asset)',
                     'budget': {'LOD0': budgets[0], 'LOD1': budgets[1]}, 'reviewed': False, 'lods': {}}

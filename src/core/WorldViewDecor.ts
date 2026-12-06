@@ -33,6 +33,7 @@ import {
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN } from '../model/defs/cuscoCity';
+import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
@@ -692,6 +693,44 @@ export class WorldViewDecor {
       spawnKitCity('cusco_city', 'cusco', places, CUSCO_PHASE_PLAN, (city) => {
         this.game.cuscoCity = city;
       });
+    }
+    if (def.id === 'quipaipan_site') {
+      // La Guerra Civil: the same Cusco plus the army's qollqas and the camp at Quiuipay, by phase.
+      const places = [...QUIPAIPAN_LAYOUT, ...skirtFor(def.id)];
+      spawnKitCity('cusco_city', 'cusco', places, QUIPAIPAN_PHASE_PLAN, (city) => {
+        this.game.cuscoCity = city;
+      });
+      if (!this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        // Atahualpa's army: porters and masons in Inca dress, the guard at the finished camp.
+        const porter = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+        });
+        const guard = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 4 === 1 ? 'inca_amauta_m' : 'inca_soldier_m',
+        });
+        const crew = (spec: (typeof QUIPAIPAN_CREWS)[keyof typeof QUIPAIPAN_CREWS], options = {}) =>
+          new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+            countForPhase: (phase) => spec.phases[phase] ?? 0,
+            cast: porter,
+            ...options,
+          });
+        this.spawnSiteCrews(current, [
+          crew(QUIPAIPAN_CREWS.porters),
+          crew(QUIPAIPAN_CREWS.masons),
+          crew(QUIPAIPAN_CREWS.guard, {
+            workersFor: () => 0,
+            cast: guard,
+            carry: false,
+            speed: 0.8,
+            dwell: [4, 9] as [number, number],
+            dwellClip: 'idle' as const,
+            visibleDistance: 120,
+          }),
+        ]);
+      }
     }
     if (def.hideModel || site.hideModel) return;
     void loadSiteModel(def.id)

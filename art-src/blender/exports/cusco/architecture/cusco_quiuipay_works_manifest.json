@@ -1,0 +1,79 @@
+{
+  "asset_id": "cusco_quiuipay_works",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/guerra_civil_inca.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 4872,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -13.07,
+          -10.07,
+          0.0
+        ],
+        "max": [
+          13.07,
+          10.07,
+          2.14
+        ],
+        "size": [
+          26.14,
+          20.14,
+          2.14
+        ]
+      },
+      "file": "cusco_quiuipay_works_lod0.glb",
+      "bytes": 419788
+    },
+    "LOD1": {
+      "triangles": 898,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -13.03,
+          -10.03,
+          0.0
+        ],
+        "max": [
+          13.03,
+          10.03,
+          2.14
+        ],
+        "size": [
+          26.06,
+          20.06,
+          2.14
+        ]
+      },
+      "file": "cusco_quiuipay_works_lod1.glb",
+      "bytes": 78024
+    }
+  }
+}
