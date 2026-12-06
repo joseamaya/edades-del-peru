@@ -6,6 +6,7 @@
  * draw and block the same houses. Run `yarn skirts` after changing a site, its blockers or a mission that
  * uses it; `tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
  */
+import { quipaipanWorksBlockers } from '../src/model/defs/quipaipanCamp';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +83,13 @@ export const ROWS: Record<Kit, RowSpec> = {
 };
 
 export type SkirtSiteId =
-  'colonial_site' | 'cusco_inca_site' | 'cusco_junta_site' | 'lima_site' | 'miraflores_site' | 'tarapaca_site';
+  | 'colonial_site'
+  | 'cusco_inca_site'
+  | 'quipaipan_site'
+  | 'cusco_junta_site'
+  | 'lima_site'
+  | 'miraflores_site'
+  | 'tarapaca_site';
 
 export interface SitePlan {
   id: SkirtSiteId;
@@ -137,6 +144,14 @@ export const PLANS: readonly SitePlan[] = [
     kit: 'cusco',
     anchor: CUSCO_CITY_PLAZA,
     baseBlockers: CUSCO_CITY_BLOCKERS,
+    target: 5,
+  },
+  {
+    // La Guerra Civil's Cusco: the same city, its fabric clear of the army's qollqas and the camp at Quiuipay.
+    id: 'quipaipan_site',
+    kit: 'cusco',
+    anchor: CUSCO_CITY_PLAZA,
+    baseBlockers: [...CUSCO_CITY_BLOCKERS, ...quipaipanWorksBlockers()],
     target: 5,
   },
   {

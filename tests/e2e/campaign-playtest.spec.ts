@@ -395,86 +395,176 @@ test('plays m9 by refusing the summons, mining the approaches and holding the la
   expect(errors).toEqual([]);
 });
 
-test('plays m6b by holding Quipaipan and capturing Huáscar with real orders', async ({ page }) => {
-  test.setTimeout(180_000);
+test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp at Quiuipay', async ({ page }) => {
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
   await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra Civil' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    const site = g.siteCenter as { x: number; z: number };
-    const quizquiz = [...g.units.values()].find((u: any) => u.tag === 'quizquiz') as any;
+    const quizquiz = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'quizquiz') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !enemy || !quizquiz || workers.length < 5) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
     const army = () =>
       [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'quizquiz')
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== quizquiz)
         .map((u: any) => u.id);
-    const move = (ids: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const attackMove = (ids: number[], x: number, z: number) =>
-      g.executeCommand(
-        { kind: 'order', unitIds: ids, order: { kind: 'attack_move', target: { x, z } }, clear: true },
-        false,
-      );
-    // Quizquiz stays behind the line; the army marches to the pampa de Quipaipan.
-    move([quizquiz.id], site.x - 30, site.z + 18);
-    attackMove(army(), site.x, site.z);
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(240 / dt) && !m.ended && m.getObjectiveState('obj_avanzar') !== 'completed'; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-    const reach = m.getObjectiveState('obj_avanzar') as string;
-    // Hold the field for 90 s: the line is re-ordered to the marker so it does not chase the waves away.
-    for (let i = 0; i < Math.ceil(150 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      if (i % 300 === 0) attackMove(army(), site.x, site.z);
-      g.update(dt, t);
-      t += dt;
-    }
-    const progress = m.getObjectiveProgress('obj_quipaipan') as { current: number; target: number } | null;
-    // Act III: move from the pampa to Huáscar's centre and hold the capture.
-    if (!m.ended && m.getObjectiveState('obj_captura') === 'activo') {
-      const capture = m.getObjectiveAnchor('obj_captura') as { x: number; z: number };
-      move(army(), capture.x, capture.z);
-      for (let i = 0; i < Math.ceil(45 / dt) && !m.ended; i++) {
-        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        g.update(dt, t);
-        t += dt;
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
       }
-    }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
+    const mine = (resource: string, near: { x: number; z: number }) => {
+      for (const u of workers) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+
+    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
+    const qollqas = point('a1_maiz');
+    const avanzarBefore = bot.state('obj_avanzar');
+    const maizStock = stockUp('food', 200, 240, camp);
+    bot.move(ids(workers), qollqas.x, qollqas.z);
+    let loadsI = 0;
+    const maiz = runUntil('a1_maiz', 120, () => {
+      if (bot.deliver('quipaipan_qollqas')) loadsI++;
+      else if (res().food < 50) mine('food', camp);
+    });
+    const turnFood = stockUp('food', 60, 120, camp);
+    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
+    phases.qollqas = g.sitePhase;
+
+    // Act II: Quizquiz stays behind the line; the army marches to the pampa and holds it against the waves.
+    const site = point('obj_avanzar');
+    bot.move([quizquiz.id], site.x - 30, site.z + 18);
+    const avanzar = runUntil('obj_avanzar', 240, () => attackMove(army(), site), 4);
+    const quipaipan = runUntil('obj_quipaipan', 200, () => attackMove(army(), site), 5);
+
+    // Act III: from the pampa to Huáscar's centre, and hold the capture.
+    const capture = point('obj_captura');
+    // Huáscar's guard stands at his centre: the army fights its way in (attack-move) and holds there.
+    const captura = runUntil('obj_captura', 150, () => attackMove(army(), capture), 5);
+    const teams = g.players.map((p: any) => p.team);
+
+    // Act IV: trace the camp at Quiuipay, quarry the stone by the road, hand it over and raise the walls.
+    const quiuipay = point('a4_trazo');
+    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), quiuipay.x, quiuipay.z));
+    phases.trazo = g.sitePhase;
+    const stoneIV = stockUp('stone', 200, 360, quiuipay);
+    bot.move(ids(workers), quiuipay.x, quiuipay.z);
+    let loadsIV = 0;
+    const piedra = runUntil('a4_piedra', 120, () => {
+      if (bot.deliver('quiuipay')) loadsIV++;
+    });
+    const foodIV = stockUp('food', 70, 180, camp);
+    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), quiuipay.x, quiuipay.z));
+    phases.obra = g.sitePhase;
+    bot.run(3);
     return {
-      reach,
-      quipaipan: m.getObjectiveState('obj_quipaipan') as string,
-      held: progress?.current ?? 0,
-      target: progress?.target ?? 0,
+      setup: true,
+      avanzarBefore,
+      maizStock,
+      maiz,
+      loadsI,
+      turnFood,
+      qollqasDone,
+      avanzar,
+      quipaipan,
+      captura,
+      teams,
+      trazo,
+      stoneIV,
+      piedra,
+      loadsIV,
+      foodIV,
+      obra,
+      phases,
+      marks,
       enemyAlive: !enemy.dead,
       enemyTag: enemy.tag ?? null,
-      quizquiz: m.getObjectiveState('obj_quizquiz') as string,
-      captura: m.getObjectiveState('obj_captura') as string,
+      minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
   });
-  expect(out.reach).toBe('completed');
-  expect(out.quipaipan, JSON.stringify(out)).toBe('completed');
-  expect(out.held).toBeGreaterThanOrEqual(out.target);
+  const why = JSON.stringify(out);
+  expect(out.setup, why).toBe(true);
+  expect(out.avanzarBefore, 'the march waits for the qollqas').toBe('pendiente');
+  expect(out.maiz, why).toBe('completed');
+  expect(out.qollqasDone, why).toBe('completed');
+  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
+  expect(out.avanzar, why).toBe('completed');
+  expect(out.quipaipan, why).toBe('completed');
+  expect(out.captura, why).toBe('completed');
+  expect(out.teams?.[0], 'Huáscar is taken: his army stands down').toBe(out.teams?.[1]);
+  expect(out.trazo, why).toBe('completed');
+  expect(out.phases?.trazo, 'the camp at Quiuipay goes up').toBe('quiuipay_works');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.obra, 'the camp at Quiuipay stands').toBe('quiuipay');
   expect(out.enemyAlive, 'the Cusco centre is not razed to win').toBe(true);
   expect(out.enemyTag, 'no fabricated Huáscar tag on a generic centre').toBeNull();
-  expect(out.quizquiz).not.toBe('failed');
-  expect(out.captura, 'the hold opens the capture, which closes the mission').toBe('completed');
+  expect(out.objectives?.obj_quizquiz, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~11.6 simulated minutes, locked to 9–20 like m5 and m6 (a player,
+  // slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('cusco_inca_site');
-  expect(out.won).toBe(true);
+  expect(out.site).toBe('quipaipan_site');
+  expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
 

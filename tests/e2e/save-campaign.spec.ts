@@ -874,7 +874,7 @@ test('saves and loads m6 while the Inca centre goes up', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads m6b mid-capture', async ({ page }) => {
+test('saves and loads m6b while the camp at Quiuipay goes up', async ({ page }) => {
   await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -885,42 +885,45 @@ test('saves and loads m6b mid-capture', async ({ page }) => {
     null,
     { timeout: 20_000 },
   );
-  const before = await page.evaluate(() => {
+  const snapshot = () => {
+    const g = (window as unknown as { game: any }).game;
+    return {
+      phase: g.sitePhase as string,
+      teams: g.players.map((p: any) => p.team),
+      captura: g.mission.getObjectiveState('obj_captura'),
+      trazo: g.mission.getObjectiveState('a4_trazo'),
+      piedra: g.mission.getObjectiveState('a4_piedra'),
+      progress: g.mission.getObjectiveProgress('a4_piedra'),
+      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    };
+  };
+  const before = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const step = () => {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(1 / 60, 0);
-    };
-    m.objState.set('obj_avanzar', 'completed');
-    step();
-    m.objState.set('obj_quipaipan', 'completed');
-    step();
-    const anchor = m.getObjectiveAnchor('obj_captura') as { x: number; z: number };
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 8) as any[];
-    for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+    // Acts I–III (the qollqas, the pampa, the capture) are played in campaign-playtest: mark them done so the
+    // save lands in Act IV, with the qollqas standing and Huáscar's army stood down.
+    for (const id of ['a1_maiz', 'a1_qollqas', 'obj_avanzar', 'obj_quipaipan', 'obj_captura'])
+      g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
-    let t = 0.1;
-    // Stop as soon as the capture clock passes the threshold; the enemy can still defeat the camp
-    // if the test keeps simulating after the save point.
-    for (let i = 0; i < Math.ceil(6 / dt) && !m.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-      g.update(dt, t);
-      t += dt;
-      if ((m.getObjectiveProgress('obj_captura')?.current ?? 0) > 2) break;
-    }
-    g.saveMatch();
-    return {
-      capture: g.mission.getObjectiveProgress('obj_captura'),
-      hold: m.getObjectiveState('obj_quipaipan'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    let t = 0;
+    const run = (seconds: number) => {
+      for (let i = 0; i < Math.ceil(seconds / dt) && !g.mission.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(dt, t);
+        t += dt;
+      }
     };
-  });
-  expect(before.capture?.current ?? 0).toBeGreaterThan(2);
-  expect(before.hold).toBe('completed');
+    run(2);
+    g.mission.objState.set('a4_trazo', 'completed');
+    run(3);
+    g.saveMatch();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
+  expect(before.phase).toBe('quiuipay_works');
+  expect(before.trazo).toBe('completed');
+  expect(before.piedra).toBe('activo');
+  expect(before.teams[1], 'Huáscar is taken: his army stood down').toBe(before.teams[0]);
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -931,15 +934,11 @@ test('saves and loads m6b mid-capture', async ({ page }) => {
     null,
     { timeout: 45_000 },
   );
-  const after = await page.evaluate(() => {
+  const after = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
-    return {
-      capture: g.mission.getObjectiveProgress('obj_captura'),
-      hold: g.mission.getObjectiveState('obj_quipaipan'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
   expect(after).toEqual(before);
 });
 

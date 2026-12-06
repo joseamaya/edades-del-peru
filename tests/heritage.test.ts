@@ -44,6 +44,8 @@ describe('campaign heritage buildings', () => {
       'independence_chapel',
       'arica_battery',
       'cusco_ushnu',
+      'quipaipan_qollqas',
+      'quiuipay',
       'tambotoco_huanacaure',
       'lima_plaza',
       'tambotoco_acequia',

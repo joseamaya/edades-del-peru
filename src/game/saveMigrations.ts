@@ -92,6 +92,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6_chimu_inca') return null;
     return { ...save, version: 15 };
   },
+  // v15 → v16 rebuilt m6b into four acts (the qollqas, the pampa, the capture and the camp at Quiuipay) on its
+  // own site with phases: a mid-mission save points at objectives and a site that no longer exist.
+  15: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm6b_guerra_civil') return null;
+    return { ...save, version: 16 };
+  },
 };
 
 export type MigrationResult =

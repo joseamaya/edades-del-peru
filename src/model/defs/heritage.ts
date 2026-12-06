@@ -39,6 +39,8 @@ export type HeritageBuildingId =
   | 'independence_chapel'
   | 'arica_battery'
   | 'cusco_ushnu'
+  | 'quipaipan_qollqas'
+  | 'quiuipay'
   | 'tambotoco_huanacaure'
   | 'tambotoco_acequia'
   | 'lima_plaza';
@@ -503,6 +505,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'tipología documentada; planta y remates plausibles',
     citation: 'Dossier de la Guerra Civil Inca · crónicas y arqueología del Cusco',
     sources: ['docs/historia/civilizaciones/inca.md', 'docs/historia/campanas/guerra_civil_inca.md'],
+  },
+  quipaipan_qollqas: {
+    id: 'quipaipan_qollqas',
+    name: 'Qollqas del camino',
+    sector: 'Guerra Civil Inca',
+    role: 'Depósitos que sostienen la marcha del ejército',
+    summary:
+      'El Tahuantinsuyo guardaba maíz, chuño, ropa y armas en qollqas: depósitos en hileras sobre terrazas junto a los tambos del Qhapaq Ñan. Los ejércitos marchaban de depósito en depósito, y en la guerra civil tomar o vaciar las qollqas del rival era parte de la campaña. La hilera del juego es representativa; su lugar y su número son una abstracción.',
+    confidence: 'práctica documentada en los caminos incas; hilera y sitio abstraídos',
+    citation: 'LeVine 1992, Inka Storage Systems; Cieza, Crónica del Perú',
+    sources: ['docs/historia/campanas/guerra_civil_inca.md', 'docs/historia/civilizaciones/inca.md'],
+  },
+  quiuipay: {
+    id: 'quiuipay',
+    name: 'Campamento de Quiuipay',
+    sector: 'Guerra Civil Inca',
+    role: 'Donde los vencedores retienen a Huáscar',
+    summary:
+      'Tras la captura, Chalcuchímac y Quizquiz acampan en Quiuipay, a media legua del Cusco, con Huáscar prisionero; desde allí llaman a los señores de la ciudad a reconocer a Atahualpa. Sarmiento nombra el campamento, no su planta: el recinto amurallado con la sala de la guardia y la casa del prisionero es una reconstrucción inferida.',
+    confidence: 'campamento documentado (Sarmiento); planta inferida',
+    citation: 'Sarmiento de Gamboa 1572, cap. LXV',
+    sources: ['docs/historia/campanas/guerra_civil_inca.md'],
   },
   tambotoco_huanacaure: {
     id: 'tambotoco_huanacaure',

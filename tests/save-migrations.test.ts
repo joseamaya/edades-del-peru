@@ -101,9 +101,10 @@ describe('save migrations', () => {
     const oldM8 = snapshot(11);
     oldM8.settings = { missionId: 'm8_independencia' } as never;
     expect(migrateSave(oldM8).status).toBe('too-old');
-    const m6bV11 = snapshot(11);
-    m6bV11.settings = { missionId: 'm6b_guerra_civil' } as never;
-    expect(migrateSave(m6bV11).status).toBe('migrated');
+    // (m6b itself is dropped again at v15, so an untouched mission stands in for it.)
+    const m2V11 = snapshot(11);
+    m2V11.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V11).status).toBe('migrated');
     // m3 and m4 were rebuilt into four acts on the next version.
     for (const missionId of ['m3_moche_recuay', 'm4_wari']) {
       const old = snapshot(12);
@@ -117,16 +118,24 @@ describe('save migrations', () => {
     const oldM5Acts = snapshot(13);
     oldM5Acts.settings = { missionId: 'm5_yahuar_pampa' } as never;
     expect(migrateSave(oldM5Acts).status).toBe('too-old');
-    const m6bV13 = snapshot(13);
-    m6bV13.settings = { missionId: 'm6b_guerra_civil' } as never;
-    expect(migrateSave(m6bV13).status).toBe('migrated');
+    const m2V13 = snapshot(13);
+    m2V13.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V13).status).toBe('migrated');
     // m6 was rebuilt into four acts on the next version.
     const oldM6Acts = snapshot(14);
     oldM6Acts.settings = { missionId: 'm6_chimu_inca' } as never;
     expect(migrateSave(oldM6Acts).status).toBe('too-old');
-    const m6bV14 = snapshot(14);
-    m6bV14.settings = { missionId: 'm6b_guerra_civil' } as never;
-    expect(migrateSave(m6bV14).status).toBe('migrated');
+    // (m6b itself is dropped again at v15, so an untouched mission stands in for it.)
+    const m2V14 = snapshot(14);
+    m2V14.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V14).status).toBe('migrated');
+    // m6b was rebuilt into four acts on the next version.
+    const oldM6bActs = snapshot(15);
+    oldM6bActs.settings = { missionId: 'm6b_guerra_civil' } as never;
+    expect(migrateSave(oldM6bActs).status).toBe('too-old');
+    const m2V15 = snapshot(15);
+    m2V15.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V15).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

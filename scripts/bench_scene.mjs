@@ -166,7 +166,10 @@ const BUDGETS = {
   // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
   // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
   // The 2.5k/6 caps cover it plus headroom for one more draw.
-  m6b_guerra_civil: { sceneTriangles: 745_000, sceneDrawCalls: 465, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-06: main already measured 840,274 / 374 (`--gpu`), over the 745k cap; the four-act rebuild (the
+  // qollqa works and porters by the camp, two more workers) measures 842,430 / 421 (`--gpu`) and 776,204 / 401
+  // in software. Re-recorded at 930k / 465 (~10 % over the GPU figure). Over the 600k target, as before.
+  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 465, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
   // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
@@ -247,7 +250,9 @@ const BUDGETS = {
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
   // under load the row stays at 724-726, so the 740 draw cap keeps ~2% headroom. The 1,025k triangle cap
   // covers 1,011k. Over 600k. The same Inca household dressing measures 640 / 4 late; 2.5k/6 covers both.
-  m6b_guerra_civil_late: { sceneTriangles: 1_025_000, sceneDrawCalls: 740, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-06, the four-act rebuild with the late scene set to `quiuipay` (the qollqas and the finished camp):
+  // 836,032 / 451 (`--gpu`; main 838,786 / 550) and 790,852 / 447 in software. Ratcheted to 920k / 500.
+  m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 500, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Ayacucho: measured ~867k / 1246; over the 600k/200 targets. The camps draw 1,816 / 4 late; the 8-call cap
   // matches the opening and covers the royalist seat too.
   m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
@@ -419,7 +424,10 @@ try {
                   : mission === 'm6_chimu_inca'
                     ? // Act IV: the bank and the finished Inca centre stand beside the capitulated city.
                       'inca_admin'
-                    : 'in_use',
+                    : mission === 'm6b_guerra_civil'
+                      ? // Act IV: the qollqas and the finished camp at Quiuipay stand by the city.
+                        'quiuipay'
+                      : 'in_use',
           );
         }
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas

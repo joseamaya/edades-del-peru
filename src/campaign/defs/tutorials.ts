@@ -277,9 +277,16 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     advisor: { name: 'Atahualpa', portrait: 'atahualpa' },
     steps: [
       {
+        id: 'qollqas',
+        text: 'El ejército marcha de depósito en depósito: recoge maíz con los obreros (bayas y caza junto al campamento), llévalos a la terraza de las qollqas y usa «Entregar materiales» en su ficha.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_maiz' },
+      },
+      {
         id: 'formation',
         text: 'Antes de la batalla, elige la formación: con el ejército seleccionado pulsa «Formación» para pasar de caja a línea o dispersa. En la pampa, la línea aprovecha a todos tus guerreros.',
-        check: { type: 'elapsed', seconds: 14 },
+        // The march opens once the qollqas stand (Act I's deliveries and work turn were taught in Yahuar Pampa).
+        gateObjective: 'obj_avanzar',
+        check: { type: 'objectiveCompleted', objectiveId: 'obj_avanzar' },
       },
       {
         id: 'captura',
