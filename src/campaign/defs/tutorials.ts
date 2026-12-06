@@ -112,7 +112,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // What is new on the north coast: the canal gate, holding a plaza with the whole army, and trade as a delivery.
+  // What is new on the north coast: the canal gate, a monument raised by deliveries and work turns, holding a
+  // plaza with the whole army, and trade as a delivery.
   m3_moche_recuay: {
     advisor: { name: 'Voz de los valles moche' },
     steps: [
@@ -122,6 +123,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
       {
+        id: 'adobes',
+        text: 'La Huaca de la Luna crece con entregas: deja un obrero junto al templo, haz clic sobre él y pulsa «Entregar materiales» en su ficha. Los adobes salen de tu piedra y la barra del objetivo avanza.',
+        gateObjective: 'a2_adobes',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_adobes' },
+      },
+      {
+        id: 'obra',
+        text: 'Rellenar el templo es un turno de trabajo: mantén obreros dentro del círculo de la obra. Comen de tu reserva mientras trabajan; si la comida se acaba, la obra se detiene hasta reponerla.',
+        gateObjective: 'a2_obra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
+      },
+      {
         id: 'plaza',
         text: 'Las incursiones recuay llegan por la quebrada del sureste. Pulsa {key:selectArmy} para seleccionar a todo tu ejército y haz clic derecho dentro del círculo de la plaza: quien está dentro cuenta para sostenerla.',
         gateObjective: 'obj_huacas',
@@ -129,13 +142,14 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'trade',
-        text: 'El intercambio es una entrega: con un obrero junto a la Huaca de la Luna, abre su ficha y pulsa «Entregar materiales» para ofrendar plata y sellar la alianza con la sierra. La ofrenda mayor es un objetivo secundario.',
+        text: 'El intercambio es otra entrega en la Huaca de la Luna, esta vez de plata: ofrendarla sella la alianza con la sierra. La ofrenda mayor es un objetivo secundario.',
         gateObjective: 'obj_intercambio',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
       },
     ],
   },
-  // The first network mission: provincial centres on marked nodes, and camera shortcuts for a spread-out map.
+  // The first network mission: the capital's works, provincial centres on marked nodes, and camera shortcuts
+  // for a spread-out map.
   m4_wari: {
     advisor: { name: 'Voz de los Andes' },
     steps: [
@@ -143,6 +157,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         id: 'idle',
         text: 'La red se sostiene con suministros: que ningún obrero quede parado. Pulsa {key:nextIdleWorker} para saltar al siguiente obrero ocioso, o Ctrl + {key:nextIdleWorker} para seleccionarlos a todos.',
         check: { type: 'elapsed', seconds: 14 },
+      },
+      {
+        id: 'obra',
+        text: 'Moraduchayuq crece con turnos de trabajo y entregas: mantén obreros dentro del círculo de la obra (comen de tu depósito; si se vacía, la obra se detiene) y, para la piedra, abre la ficha de Moraduchayuq con un obrero al lado y pulsa «Entregar materiales».',
+        gateObjective: 'a2_desmonte',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
       },
       {
         id: 'network',

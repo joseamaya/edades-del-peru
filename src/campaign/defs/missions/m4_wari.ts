@@ -16,6 +16,14 @@ const WARI_NODE_A = { ref: 'site' as const, dx: wariLength(38), dz: wariLength(3
 const WARI_NODE_B = { ref: 'site' as const, dx: wariLength(40), dz: -wariLength(32) };
 const WARI_BONUS_NODE = { ref: 'site' as const, dx: -wariLength(40), dz: 0 };
 const WARI_JUNCTION = { ref: 'site' as const, dx: 0, dz: wariLength(14) };
+// Moraduchayuq, east of the D temple (WARI_MORADUCHAYUQ in wariChancaCity.ts, relative to the site focus):
+// where the old temple is razed and the patio groups go up.
+const WARI_PATIOS = { ref: 'site' as const, dx: 21.6, dz: -11.2 };
+// A construction turn as at Caral: the masons stay on the works and eat from the depósito's stores.
+const WARI_WORK_TURN = {
+  time: 30,
+  consume: { resource: 'food', perSecond: 1.5, store: BuildingKind.MILL },
+} as const;
 
 /** World metres of a map fraction or of a point relative to the complex, for the cinema map. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * WARI_MAP_SIZE, z: p.z * WARI_MAP_SIZE });
@@ -185,19 +193,82 @@ export const m4Wari: MissionDef = {
       id: 'obj_suministros',
       kind: 'gather',
       resource: 'food',
-      count: 400,
+      count: 1000,
       // The closing act, not a stock that ticks in the background from the opening: once the enclave holds,
       // the network has to fill its stores through the drought.
       hidden: true,
       requires: 'obj_frontera',
-      title: 'Llena los depósitos de la red pese a la sequía (400 de comida)',
+      title: 'Acto IV · Llena los depósitos de la red pese a la sequía (1000 de comida)',
     },
     {
       id: 'obj_andenes',
       kind: 'build',
       buildingKind: BuildingKind.FARM,
       count: 2,
-      title: 'Acondiciona dos andenes para la red wari',
+      title: 'Acto I · Acondiciona dos andenes para la red wari',
+    },
+    {
+      id: 'a1_deposito',
+      kind: 'build',
+      buildingKind: BuildingKind.MILL,
+      count: 1,
+      hidden: true,
+      requires: 'obj_andenes',
+      title: 'Acto I · Levanta un depósito para guardar las cosechas de los andenes',
+    },
+    {
+      id: 'a1_templo',
+      kind: 'inspect',
+      heritageIds: ['wari_templo_d'],
+      optional: true,
+      title: 'Acto I · Visita el templo en D de la capital',
+    },
+    // --- Act II: Moraduchayuq (Isbell, Brewster-Wray & Spickard 1991) ---
+    {
+      // The old sunken temple is dismantled before the patio groups go up over it: the first work turn.
+      id: 'a2_desmonte',
+      kind: 'hold',
+      pos: WARI_PATIOS,
+      radius: 18,
+      ...WARI_WORK_TURN,
+      unitKind: UnitKind.WORKER,
+      afterPhase: 'patio_works',
+      hidden: true,
+      requires: 'a1_deposito',
+      title: 'Acto II · Desmonta el viejo templo hundido de Moraduchayuq',
+    },
+    {
+      id: 'a2_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 150,
+      step: 50,
+      heritageId: 'wari_moraduchayuq',
+      pos: WARI_PATIOS,
+      radius: 20,
+      hidden: true,
+      requires: 'a2_desmonte',
+      title: 'Acto II · Entrega 150 de piedra para los muros de los patios de Moraduchayuq',
+    },
+    {
+      id: 'a2_obra',
+      kind: 'hold',
+      pos: WARI_PATIOS,
+      radius: 18,
+      ...WARI_WORK_TURN,
+      unitKind: UnitKind.WORKER,
+      requires: 'a2_piedra',
+      afterPhase: 'patio_groups',
+      hidden: true,
+      title: 'Acto II · Levanta los patios y sus galerías',
+    },
+    {
+      id: 'a2_recorrido',
+      kind: 'inspect',
+      heritageIds: ['wari_cheqo_wasi', 'wari_galeria', 'wari_mural'],
+      optional: true,
+      hidden: true,
+      title: 'Acto II · Recorre Cheqo Wasi, los grandes recintos y los muros pintados',
     },
     {
       id: 'obj_red',
@@ -207,8 +278,8 @@ export const m4Wari: MissionDef = {
       nodes: [WARI_NODE_A, WARI_NODE_B],
       radius: wariLength(16),
       hidden: true,
-      requires: 'obj_andenes',
-      title: 'Levanta dos centros provinciales en los nodos de la frontera',
+      requires: 'a2_obra',
+      title: 'Acto III · Levanta dos centros provinciales en los nodos de la frontera',
     },
     {
       id: 'obj_frontera',
@@ -221,7 +292,7 @@ export const m4Wari: MissionDef = {
       consume: { resource: 'food', perSecond: 2 },
       hidden: true,
       requires: 'obj_red',
-      title: 'Ocupa el enclave del sur, el que mira a la esfera de Tiahuanaco',
+      title: 'Acto IV · Ocupa el enclave del sur, el que mira a la esfera de Tiahuanaco',
     },
     {
       id: 'obj_sostener',
@@ -245,7 +316,7 @@ export const m4Wari: MissionDef = {
       tech: 'irrigation_canal',
       optional: true,
       hidden: true,
-      title: 'Investiga los canales de regadío para resistir la sequía',
+      title: 'Acto III · Investiga los canales de regadío para resistir la sequía',
     },
     {
       id: 'bonus_red',
@@ -268,7 +339,7 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto I · Los andenes',
           title: 'La despensa y la tierra',
           image: 'media/wari/intro-ayacucho.webp',
-          text: 'La despensa está corta. Acondiciona andenes antes de tender la red: sus cosechas la sostendrán.',
+          text: 'La despensa está corta. Acondiciona andenes y guarda sus cosechas en un depósito: el estado wari se sostiene con lo que almacena.',
         },
       ],
     },
@@ -278,7 +349,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La despensa está corta, pero nuestros caminos no. Prepara los andenes y luego levanta dos centros provinciales.',
+          text: 'La despensa está corta, pero nuestros caminos no. Prepara los andenes; la capital y la red vendrán después.',
         },
       ],
     },
@@ -287,15 +358,70 @@ export const m4Wari: MissionDef = {
       condition: { type: 'objective', objectiveId: 'obj_andenes', state: 'completed' },
       effects: [
         {
+          type: 'dialogue',
+          text: 'Los andenes producen. Ahora levanta un depósito, porque sus reservas alimentarán a los canteros de la capital y, más tarde, a la red.',
+        },
+        { type: 'objective', objectiveId: 'a1_deposito', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_deposito',
+      condition: { type: 'objective', objectiveId: 'a1_deposito', state: 'completed' },
+      effects: [
+        {
           type: 'act',
-          kicker: 'Acto II · La red',
-          title: 'Los centros provinciales',
+          kicker: 'Acto II · Moraduchayuq',
+          title: 'Los patios del estado',
           image: 'media/wari/intro-complejo.webp',
-          text: 'Los andenes producen. Levanta un centro administrativo wari en dos nodos de la red para articular la esfera. En la capital, los canteros desmontan el viejo templo de Moraduchayuq para levantar encima los patios del estado.',
+          text: 'En la capital, los canteros desmontan el viejo templo hundido de Moraduchayuq para levantar encima los patios rodeados de galerías. Desmonta, lleva piedra a la obra y mantén a la cuadrilla trabajando.',
+        },
+        {
+          type: 'dialogue',
+          text: 'Primero hay que desmontar el viejo templo hundido. Deja obreros en Moraduchayuq y comida en el depósito mientras trabajan.',
+        },
+        { type: 'objective', objectiveId: 'a2_desmonte', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_desmonte',
+      condition: { type: 'objective', objectiveId: 'a2_desmonte', state: 'completed' },
+      effects: [
+        // The old temple is gone: foundations and a stone yard mark the patio works.
+        { type: 'site_phase', phase: 'patio_works' },
+        {
+          type: 'dialogue',
+          text: 'Los patios wari se construyeron por módulos: un patio cuadrado rodeado de galerías largas, repetido una y otra vez. La misma idea ordenará los centros provinciales. Lleva piedra para sus muros.',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'a2_piedra', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_piedra',
+      condition: { type: 'objective', objectiveId: 'a2_piedra', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'La piedra está en la obra. Deja obreros en Moraduchayuq y comida en el depósito: los canteros levantan los muros de los patios.',
+        },
+        { type: 'objective', objectiveId: 'a2_obra', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_obra',
+      condition: { type: 'objective', objectiveId: 'a2_obra', state: 'completed' },
+      effects: [
+        // The patio groups are finished: the caravans will bring the provinces' goods home.
+        { type: 'site_phase', phase: 'patio_groups' },
+        {
+          type: 'act',
+          kicker: 'Acto III · La red',
+          title: 'Los centros provinciales',
+          image: 'media/wari/cine-camino.webp',
+          text: 'Los patios de la capital están en pie. Ahora el estado sale del valle: levanta un centro administrativo wari en dos nodos de la red para articular la esfera.',
         },
         { type: 'objective', objectiveId: 'obj_red', state: 'activate' },
-        // The state grows at home too: the old temple of Moraduchayuq is dismantled and the patio groups go up.
-        { type: 'site_phase', phase: 'patio_works' },
         // The Quelccaya ice cores record a long drought around AD 562-594, during the rise of Wari: the
         // harvests fall while the network is laid out.
         { type: 'environment', event: 'drought' },
@@ -311,11 +437,9 @@ export const m4Wari: MissionDef = {
       id: 't_red',
       condition: { type: 'objective', objectiveId: 'obj_red', state: 'completed' },
       effects: [
-        // The network holds and the patio groups are finished: the caravans bring the provinces' goods home.
-        { type: 'site_phase', phase: 'patio_groups' },
         {
           type: 'act',
-          kicker: 'Acto III · La frontera',
+          kicker: 'Acto IV · La frontera',
           title: 'Dos esferas',
           image: 'media/wari/intro-frontera.webp',
           text: 'Los centros están enlazados. Sostén el enclave del sur frente a la influencia de Tiahuanaco con al menos dos personas y comida para ellas: presencia, caminos y andenes, no una guerra inventada. En la realidad esa frontera estuvo en Moquegua, en Cerro Baúl.',

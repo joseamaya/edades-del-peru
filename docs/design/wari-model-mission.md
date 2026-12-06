@@ -15,14 +15,21 @@ competition is measured in influence, not in an invented battle.
 
 ## Acts
 
-| Act                      | Place                      | Player action                                                   | Historical idea                                                          |
-| ------------------------ | -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| I · Los andenes          | Ayacucho basin             | Gather 600 food and condition two andenes                       | Agriculture and stored surplus fund the state                            |
-| II · La red              | Core and provincial nodes  | Build a market at two provincial nodes and connect them         | Planned centres and roads articulate the first Andean empire             |
-| III · La frontera        | Frontier node              | Hold the frontier node 60 s; the 8-minute endurance is optional | Coetaneity and influence, not a documented war, define the rivalry       |
+Four acts on the model pattern: each one is a short chain of hidden goals revealed by the previous one, and
+Moraduchayuq's documented rebuild (Isbell, Brewster-Wray and Spickard 1991) is the player's own work, fed
+from the depósito as Caral's works are fed from the communal store.
 
-Optional: extend the network with a third provincial centre, or sustain the sphere for eight minutes. The
-epilogue narrates the collapse of both states toward 1000–1100 AD.
+| Act               | Place                     | Player action                                                                                               | Historical idea                                                    |
+| ----------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| I · Los andenes   | Ayacucho basin            | Condition two andenes, then raise a depósito for their harvests                                             | Agriculture and stored surplus fund the state                      |
+| II · Moraduchayuq | Wari capital              | A 30 s work turn dismantles the sunken temple, 150 stone is delivered, a second work turn raises the patios | The modular patio group is the state's architecture                |
+| III · La red      | Core and provincial nodes | Build an administrative centre at two provincial nodes while the drought lowers the harvests                | Planned centres and roads articulate the first Andean empire       |
+| IV · La frontera  | Frontier node             | Hold the southern enclave 60 s with two people fed from the stores, then refill them to 1000 food           | Coetaneity and influence, not a documented war, define the rivalry |
+
+Optional: visit the D-shaped temple (Act I); walk Cheqo Wasi, the great enclosures and the painted walls
+(Act II); research irrigation canals against the drought (Act III); extend the network with a third
+provincial centre and supply it for two minutes. The epilogue narrates the collapse of both states toward
+1000–1100 AD.
 
 ## Map
 
@@ -48,9 +55,9 @@ flat site pad. Both are presentation trade-offs, not a survey.
 `wari_site` (anchor `(141, 115)`, camera height 98.7) draws the capital from the shared Wari kit
 ([`wari-chanca-sites.md`](./wari-chanca-sites.md)); its heritage proxies, blockers, corridor and construction
 keepout follow the same layout. The capital is in use, but one of its sectors is rebuilt with the acts:
-Moraduchayuq's semi-subterranean temple stands in Act I, is dismantled while the compound goes up in Act II
-(`patio_works`, with the masons' yard and crew) and gives way to the finished patio groups in Act III
-(`patio_groups`, with llama caravans bringing the provinces' goods). Heritage cards: the D-shaped temple, the
+Moraduchayuq's semi-subterranean temple stands in Act I; the player's first work turn dismantles it
+(`patio_works`, with the masons' yard and crew) and the second, after the stone is delivered, finishes the
+patio groups (`patio_groups`, with llama caravans bringing the provinces' goods). Heritage cards: the D-shaped temple, the
 plaza, the great enclosures, the painted panels, Moraduchayuq and Cheqo Wasi.
 
 ## Economy and units
@@ -104,10 +111,11 @@ historical context stays in the briefing, the chapter cards and the Codex.
 
 ## Pacing
 
-The real-command bot builds both farms and the two provincial centres with ordinary gather/build orders and
-reaches the documented ending inside the E2E's 620 s simulation cap. The harness no longer builds the network
-instantly; a human playtest is still needed to measure the 20–30 min path. The model pattern's 30–40 min band
-is not claimed, and the eight-minute survival is optional rather than a gate.
+The real-command bot plays the four acts with ordinary orders (andenes, depósito, quarrying, the two work
+turns and the hand-over, the two provincial centres, the enclave and the refill) and reaches the ending in
+about 14 min of simulated time; `campaign-playtest.spec.ts` locks it between 10 and 22 min. The bot never
+idles and Caral's takes ~27 min, so a human path should be longer, but it has not been measured: the model
+pattern's 30–40 min band is not claimed.
 
 ## Open items
 

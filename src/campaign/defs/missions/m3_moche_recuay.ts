@@ -33,6 +33,9 @@ const MOCHE_BASE_AT = world(MOCHE_BASE);
 const MOCHE_ENEMY_AT = world(MOCHE_ENEMY_ANCHOR);
 const MOCHE_CANAL_AT = world(MOCHE_CANAL);
 const MOCHE_PLAZA_AT = atSite(MOCHE_PLAZA);
+// A construction turn at the Luna, as at Caral: the crew stays on the working tiers and eats from the
+// reserve while it works; the timer pauses (it does not reset) when the food runs out.
+const MOCHE_WORK_TURN = { time: 25, consume: { resource: 'food', perSecond: 1.5 } } as const;
 
 export const m3MocheRecuay: MissionDef = {
   id: 'm3_moche_recuay',
@@ -183,8 +186,9 @@ export const m3MocheRecuay: MissionDef = {
   atmosphere: { fogDensity: 0.0018, sunWarmth: 1.05, skyTint: '#e2d8c6' },
   timeOfDay: 'dusk',
   startingEra: Era.REGIONAL_STATES,
-  // 100 silver: the exchange is a goal to sustain, not a treasury the player can hand over untouched.
-  startingResources: { food: 700, wood: 600, silver: 100, stone: 200 },
+  // 100 silver: the exchange is a goal to sustain, not a treasury the player can hand over untouched. The
+  // same for the stone: the Luna's adobes have to be made (quarried in the game), not taken from the stock.
+  startingResources: { food: 700, wood: 600, silver: 100, stone: 60 },
   start: {
     enemyOpeningUnits: false,
     // `UnitKind.MUSKETEER` is the legacy id of the basic ranged slot: in this era it renders as a
@@ -236,11 +240,65 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.MILL]: 'Depósito',
   },
   objectives: [
+    // --- Act I: the valley and its water ---
     {
       id: 'obj_canal',
       kind: 'canal_open',
-      title: 'Abre la compuerta del canal de Moche',
+      title: 'Acto I · Abre la compuerta del canal de Moche',
     },
+    {
+      id: 'a1_campos',
+      kind: 'build',
+      buildingKind: BuildingKind.FARM,
+      count: 2,
+      pos: { ref: 'canal', dx: 0, dz: 0 },
+      radius: mocheLength(30),
+      hidden: true,
+      requires: 'obj_canal',
+      title: 'Acto I · Siembra dos chacras regadas junto al canal',
+    },
+    {
+      id: 'a1_luna',
+      kind: 'inspect',
+      heritageIds: ['moche_huaca_luna'],
+      optional: true,
+      title: 'Acto I · Visita la Huaca de la Luna, el templo principal del valle',
+    },
+    // --- Act II: the Luna's rebuild (Uceda & Morales 2010) ---
+    {
+      id: 'a2_adobes',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 160,
+      step: 40,
+      heritageId: 'moche_huaca_luna',
+      pos: MOCHE_LUNA,
+      radius: mocheLength(16),
+      hidden: true,
+      requires: 'a1_campos',
+      title: 'Acto II · Entrega 160 de adobes (piedra en el juego) en la Huaca de la Luna',
+    },
+    {
+      id: 'a2_obra',
+      kind: 'hold',
+      pos: MOCHE_LUNA,
+      radius: mocheLength(14),
+      ...MOCHE_WORK_TURN,
+      unitKind: UnitKind.WORKER,
+      requires: 'a2_adobes',
+      afterPhase: 'new_temple_fill',
+      hidden: true,
+      title: 'Acto II · Rellena el templo viejo con cámaras de adobe',
+    },
+    {
+      id: 'a2_recorrido',
+      kind: 'inspect',
+      heritageIds: ['moche_frisos', 'moche_nucleo_urbano', 'moche_adobes'],
+      optional: true,
+      hidden: true,
+      title: 'Acto II · Recorre los frisos, el núcleo urbano y los adobes marcados',
+    },
+    // --- Act III: the frontier ---
     {
       id: 'obj_huacas',
       kind: 'hold',
@@ -248,8 +306,8 @@ export const m3MocheRecuay: MissionDef = {
       radius: mocheLength(18),
       time: 90,
       hidden: true,
-      requires: 'obj_canal',
-      title: 'Sostén la plaza de las huacas 90 segundos',
+      requires: 'a2_obra',
+      title: 'Acto III · Sostén la plaza de las huacas 90 segundos',
     },
     {
       id: 'obj_intercambio',
@@ -260,7 +318,7 @@ export const m3MocheRecuay: MissionDef = {
       count: 250,
       hidden: true,
       requires: 'obj_huacas',
-      title: 'Ofrenda 250 de plata en la Huaca de la Luna para sellar la alianza',
+      title: 'Acto IV · Ofrenda 250 de plata en la Huaca de la Luna para sellar la alianza',
     },
     {
       id: 'bonus_intercambio',
@@ -272,7 +330,7 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'obj_huacas',
-      title: 'Ofrenda mayor: completa 400 de plata en la Huaca de la Luna',
+      title: 'Acto IV · Ofrenda mayor: completa 400 de plata en la Huaca de la Luna',
     },
     {
       // The Recuay raids come from one camp on the route to the sierra: taking it is the aggressive answer,
@@ -283,7 +341,7 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'obj_huacas',
-      title: 'Arrasa el campamento recuay de la ruta de la sierra',
+      title: 'Acto III · Arrasa el campamento recuay de la ruta de la sierra',
     },
     {
       // A closing beat after the required exchange: it gives the optional 400 a real window instead of
@@ -295,7 +353,7 @@ export const m3MocheRecuay: MissionDef = {
       time: 45,
       hidden: true,
       requires: 'obj_intercambio',
-      title: 'Sostén la plaza de las huacas mientras se cierra el intercambio',
+      title: 'Acto IV · Sostén la plaza de las huacas mientras se cierra el intercambio',
     },
   ],
   triggers: [
@@ -308,7 +366,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto I · El valle',
           title: 'El agua del valle',
           image: 'media/moche/intro-valle.webp',
-          text: 'El canal alimenta los campos y las huacas. Ábrelo antes de que la sierra ponga a prueba la frontera.',
+          text: 'El canal alimenta los campos y las huacas. Ábrelo y siembra chacras regadas: sin cosechas no hay adoberos ni ofrendas.',
         },
         {
           type: 'dialogue',
@@ -320,21 +378,60 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_canal',
       condition: { type: 'objective', objectiveId: 'obj_canal', state: 'completed' },
       effects: [
+        {
+          type: 'dialogue',
+          text: 'La compuerta está abierta y el agua llega a los campos. Siembra dos chacras junto al canal.',
+        },
+        { type: 'objective', objectiveId: 'a1_campos', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_campos',
+      condition: { type: 'objective', objectiveId: 'a1_campos', state: 'completed' },
+      effects: [
         // Water for the mud: the adobe makers set up their yard beside the Huaca de la Luna.
         { type: 'site_phase', phase: 'adobe_yard' },
         {
           type: 'act',
-          kicker: 'Acto II · La frontera',
-          title: 'Las huacas',
+          kicker: 'Acto II · La obra de la Luna',
+          title: 'Un templo sobre otro',
           image: 'media/moche/intro-huacas.webp',
-          text: 'El agua corre. Ahora la plaza entre las huacas debe resistir las incursiones que bajan de la sierra.',
+          text: 'Cada generación rellenó el templo de la Luna y levantó otro encima. Lleva adobes al templo y mantén a la cuadrilla trabajando: el templo viejo quedará sellado dentro del nuevo.',
         },
         {
           type: 'dialogue',
-          text: 'La compuerta está abierta. Los campos recuperan agua y los adoberos ya tienen barro junto a la Huaca de la Luna; ahora asegura la plaza entre las huacas.',
+          text: 'Los adoberos ya tienen barro junto a la Huaca de la Luna. Muchos adobes llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo.',
+          duration: 9,
         },
-        // The first column answers the opened canal: the old timer shouted «defiende la plaza» while the
-        // mission was still about the water.
+        { type: 'objective', objectiveId: 'a2_adobes', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_adobes',
+      condition: { type: 'objective', objectiveId: 'a2_adobes', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Los adobes están al pie del templo. Deja obreros en la obra y comida en la reserva: la cuadrilla rellena las salas del templo viejo.',
+        },
+        { type: 'objective', objectiveId: 'a2_obra', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_obra',
+      condition: { type: 'objective', objectiveId: 'a2_obra', state: 'completed' },
+      effects: [
+        // The fill rises over the old temple: the rebuild is now under way.
+        { type: 'site_phase', phase: 'new_temple_fill' },
+        {
+          type: 'act',
+          kicker: 'Acto III · La frontera',
+          title: 'Las huacas',
+          image: 'media/moche/cine-plaza.webp',
+          text: 'El relleno cubre el templo viejo. La obra atrae a la sierra: la plaza entre las huacas debe resistir las incursiones recuay.',
+        },
+        // The first column answers the rising temple.
         {
           type: 'wave',
           owner: 1,
@@ -355,18 +452,16 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_huacas',
       condition: { type: 'objective', objectiveId: 'obj_huacas', state: 'completed' },
       effects: [
-        // With the plaza held, the rebuild begins: the fill rises over the old temple.
-        { type: 'site_phase', phase: 'new_temple_fill' },
         {
           type: 'act',
-          kicker: 'Acto III · El intercambio',
+          kicker: 'Acto IV · El intercambio',
           title: 'El intercambio con la sierra',
           image: 'media/moche/intro-sierra.webp',
           text: 'La plaza resiste. La alianza con los señores de la sierra se sella con ofrendas en la Huaca de la Luna, el templo principal: plata y cerámica fina por prestigio.',
         },
         {
           type: 'dialogue',
-          text: 'La plaza resiste y el templo nuevo empieza a cubrir al antiguo. Lleva las ofrendas a la Huaca de la Luna para sellar la alianza con la sierra.',
+          text: 'La plaza resiste y el relleno ya cubre el templo antiguo. Lleva las ofrendas a la Huaca de la Luna para sellar la alianza con la sierra.',
         },
         { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
         { type: 'objective', objectiveId: 'bonus_intercambio', state: 'activate' },

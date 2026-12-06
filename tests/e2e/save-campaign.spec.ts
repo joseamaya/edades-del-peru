@@ -154,8 +154,12 @@ test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {
     const anchor = g.siteAnchor as { x: number; z: number };
     const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
     g.toggleCanal();
+    // Acts I–II (the plots and the Luna's rebuild) are played in campaign-playtest: mark them done so the
+    // save lands in the hold and the exchange, with the rebuilt site phase.
+    g.update(1 / 60, 0);
+    for (const id of ['a1_campos', 'a2_adobes', 'a2_obra']) g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
-    let t = 0;
+    let t = dt;
     for (let i = 0; i < Math.ceil(92 / dt) && !g.mission.ended; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
@@ -173,11 +177,13 @@ test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {
       trade: g.mission.getObjectiveProgress('obj_intercambio'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       silver: g.players[0].resources.silver,
+      phase: g.sitePhase,
     };
   });
   expect(before.canal).toBe(true);
   expect(before.hold?.current).toBe(90);
   expect(before.trade?.current).toBe(100);
+  expect(before.phase).toBe('new_temple_fill');
   expect(before.tutorialStep).not.toBeNull();
 
   await page.goto('/?load=1');
@@ -198,6 +204,7 @@ test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {
       trade: g.mission.getObjectiveProgress('obj_intercambio'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       silver: g.players[0].resources.silver,
+      phase: g.sitePhase,
     };
   });
   expect(after).toEqual(before);
@@ -218,9 +225,10 @@ test('saves and loads the Wari network and frontier', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const center = g.playerCenter(0);
-    g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
-    g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
+    // Acts I–II (the andenes, the depósito and Moraduchayuq's patios) are played in campaign-playtest: mark
+    // them done so the save lands in the network and the frontier, with the finished patio groups.
+    for (const id of ['obj_andenes', 'a1_deposito', 'a2_desmonte', 'a2_piedra', 'a2_obra'])
+      g.mission.objState.set(id, 'completed');
     g.players[0].resources.food = 600;
     const site = g.siteCenter as { x: number; z: number };
     const network = g.mission.def.objectives.find((o: any) => o.id === 'obj_red');
@@ -243,10 +251,12 @@ test('saves and loads the Wari network and frontier', async ({ page }) => {
       frontier: g.mission.getObjectiveProgress('obj_frontera'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       roads: g.settlements.filter((s: any) => s.group?.name?.startsWith('mission-roads')).length,
+      phase: g.sitePhase,
     };
   });
   expect(before.network?.current).toBe(2);
   expect(before.frontier?.current).toBeGreaterThan(0);
+  expect(before.phase).toBe('patio_groups');
   expect(before.tutorialStep).not.toBeNull();
 
   await page.goto('/?load=1');
@@ -266,6 +276,7 @@ test('saves and loads the Wari network and frontier', async ({ page }) => {
       frontier: g.mission.getObjectiveProgress('obj_frontera'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       roads: g.settlements.filter((s: any) => s.group?.name?.startsWith('mission-roads')).length,
+      phase: g.sitePhase,
     };
   });
   expect(after).toEqual(before);

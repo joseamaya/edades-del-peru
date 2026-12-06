@@ -8,9 +8,11 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * parallel; 59: objective-bound relief waves and the puna vegetation; 60: the Junta cabildo and the
  * independence optionals; 61: the republic field commanders and the tightened late sieges; 62: the Arica
  * minefield and the Breña galgas; 63: the Lima cabildo plot and its reserved stakes; 64: the Breña act III
- * trigger id collision; 65: Tarapacá's retreat is Cáceres's).
+ * trigger id collision; 65: Tarapacá's retreat is Cáceres's; 66: Moche and Wari in four acts, with
+ * the Luna and Moraduchayuq raised by deliveries and work turns, and a waypoint only passed once the next leg
+ * is clear).
  */
-export const REPLAY_VERSION = 65;
+export const REPLAY_VERSION = 66;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

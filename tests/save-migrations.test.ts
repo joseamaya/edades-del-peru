@@ -70,16 +70,17 @@ describe('save migrations', () => {
     const oldM4 = snapshot(7);
     oldM4.settings = { missionId: 'm4_wari' } as never;
     expect(migrateSave(oldM4).status).toBe('too-old');
-    const m3V7 = snapshot(7);
-    m3V7.settings = { missionId: 'm3_moche_recuay' } as never;
-    expect(migrateSave(m3V7).status).toBe('migrated');
+    // (m3 and m4 themselves are dropped again at v12, so an untouched mission stands in for them.)
+    const m2V7 = snapshot(7);
+    m2V7.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V7).status).toBe('migrated');
     // m5 moved from its 160 m map to 256 m on the next version.
     const oldM5 = snapshot(8);
     oldM5.settings = { missionId: 'm5_yahuar_pampa' } as never;
     expect(migrateSave(oldM5).status).toBe('too-old');
-    const m4V8 = snapshot(8);
-    m4V8.settings = { missionId: 'm4_wari' } as never;
-    expect(migrateSave(m4V8).status).toBe('migrated');
+    const m2V8 = snapshot(8);
+    m2V8.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V8).status).toBe('migrated');
     // m6 moved from 192 m to 256 m on the next version.
     const oldM6 = snapshot(9);
     oldM6.settings = { missionId: 'm6_chimu_inca' } as never;
@@ -101,6 +102,15 @@ describe('save migrations', () => {
     const m6bV11 = snapshot(11);
     m6bV11.settings = { missionId: 'm6b_guerra_civil' } as never;
     expect(migrateSave(m6bV11).status).toBe('migrated');
+    // m3 and m4 were rebuilt into four acts on the next version.
+    for (const missionId of ['m3_moche_recuay', 'm4_wari']) {
+      const old = snapshot(12);
+      old.settings = { missionId } as never;
+      expect(migrateSave(old).status, missionId).toBe('too-old');
+    }
+    const m8V12 = snapshot(12);
+    m8V12.settings = { missionId: 'm8_independencia' } as never;
+    expect(migrateSave(m8V12).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

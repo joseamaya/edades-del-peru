@@ -82,8 +82,11 @@ test('m4 network and frontier complete the mission without a battle', async ({ p
     const center = g.playerCenter(0);
     g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
     g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
-    // Enough stores for the enclave's upkeep and the closing act's 500 food.
-    g.players[0].resources.food = 1200;
+    g.spawnScriptedBuilding('mill', 0, center.x, center.z + 12);
+    // Act II (Moraduchayuq's works) is played in campaign-playtest; mark it done here.
+    for (const id of ['a2_desmonte', 'a2_piedra', 'a2_obra']) m.objState.set(id, 'completed');
+    // Enough stores for the enclave's upkeep and the closing act's 1000 food.
+    g.players[0].resources.food = 1600;
     const site = g.siteCenter as { x: number; z: number };
     const network = m.def.objectives.find((o: any) => o.id === 'obj_red');
     const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
@@ -116,8 +119,8 @@ test('m4 network and frontier complete the mission without a battle', async ({ p
       won: m.won as boolean | null,
     };
   });
-  expect(out.redBefore, 'the network waits for Act I').toBe('pendiente');
-  expect(out.redAfter, 'the network activates after Act I').not.toBe('pendiente');
+  expect(out.redBefore, 'the network waits for Acts I and II').toBe('pendiente');
+  expect(out.redAfter, 'the network activates after Act II').not.toBe('pendiente');
   expect(out.network).toBe('completed');
   expect(out.frontierActive).toBe('activo');
   expect(out.frontierDone).toBe('completed');

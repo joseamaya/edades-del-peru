@@ -71,6 +71,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm8_independencia') return null;
     return { ...save, version: 12 };
   },
+  // v12 → v13 rebuilt m3 and m4 into four acts with new hidden objectives and a moved site: a mid-mission
+  // save points at objectives and positions that no longer mean the same thing.
+  12: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay' || settings?.missionId === 'm4_wari') return null;
+    return { ...save, version: 13 };
+  },
 };
 
 export type MigrationResult =

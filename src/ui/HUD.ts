@@ -1267,6 +1267,9 @@ export class HUD {
         t('hud.objectives.main'),
         main,
       )}${section(t('hud.objectives.bonus'), bonus)}</div>` + archive;
+    // Size the active list first: its whole-row max-height changes how much room the archive gets, so a
+    // scroll restored before it lands on a different row once the archive is long enough to scroll.
+    this.syncObjectivesScroll();
     const details = this.objListEl.querySelector('details');
     if (details) {
       // Force layout before restoring: Chromium clamps scrollTop on a node that has not received its
@@ -1278,8 +1281,8 @@ export class HUD {
     if (currentEl) {
       void currentEl.offsetHeight;
       currentEl.scrollTop = currentScroll;
+      this.syncObjectivesFade();
     }
-    this.syncObjectivesScroll();
   }
 
   /**
