@@ -74,8 +74,12 @@ const BUDGETS = {
   // shadow pass (+2), and the pacae shrubs add 3 materials x 2 LODs with their shadows (up to +12).
   // Measured opening: 371 147-390 999 tris / 170-174 calls, kit 92 512-112 364 / 51-55; the five
   // started complexes at foundation add ~25k tris and the Act III valley groves add ~9-17k more,
-  // depending on which clusters fall inside the 30 m LOD0 ring. Cap keeps ~7 % headroom.
-  m1_caral: { sceneTriangles: 400_000, sceneDrawCalls: 230, kitTriangles: 120_000, kitDrawCalls: 56 },
+  // depending on which clusters fall inside the 30 m LOD0 ring.
+  // 2026-12-05: those numbers were software runs, where the ground cover is off. With `--gpu` the cover
+  // drew all ~16k instances (196k tris) and the opening measured 539,717 / 164. The cover now uploads only
+  // the chunks in view (33.5k) and rigs beyond 40 m draw their far geometry (rigLod.ts, units 45k -> 15k):
+  // 346,355 / 164 hardware, 305,537 / 161 software. The cap is ratcheted 400k -> 375k (~8 % for the groves).
+  m1_caral: { sceneTriangles: 375_000, sceneDrawCalls: 230, kitTriangles: 120_000, kitDrawCalls: 56 },
   // End game over the city with 35 workers in view: art-direction §7 (600k triangles). It measured
   // 1.57M / 396 before the worker cuts and ~582k / 261 after. Skinned workers cannot be instanced, so
   // each one in view is ~6 draws (body, hair, garments, tool, team ring, body shadow) on top of the
@@ -86,8 +90,13 @@ const BUDGETS = {
   // tris / 105-106 calls, kit 84 132-92 716 / 31; the camera sees fewer trees than the opening because
   // it looks at the terrace. The cap leaves ~4 % headroom for an async load outlier.
   m1_caral_camp: { sceneTriangles: 440_000, sceneDrawCalls: 120, kitTriangles: 110_000, kitDrawCalls: 40 },
-  // Chavín opening: the phased kit, highland vegetation and the base. Measure first, then ratchet down.
-  m2_chavin: { sceneTriangles: 450_000, sceneDrawCalls: 220, kitTriangles: 100_000, kitDrawCalls: 40 },
+  // Chavín opening: the phased kit, highland vegetation and the base. The rebuild (#744) measured 687,132 /
+  // 254 with `--gpu`: the ground cover's 231k (all instances) and a six-mason crew of 56k / 40 calls. With
+  // the cover culled to the view (34k) and far rigs (crew 20k, units 15k): 424,648 / 254 hardware, 380,834 /
+  // 249 software. The call cap was a pre-rebuild guess: the crew's six skinned rigs are ~6.7 draws each
+  // (body, hair, tunic, garments, consolidated attire, body shadow) and cannot be instanced, and the cover
+  // adds four draws in hardware only. 265 keeps ~4 %.
+  m2_chavin: { sceneTriangles: 450_000, sceneDrawCalls: 265, kitTriangles: 100_000, kitDrawCalls: 40 },
   m2_chavin_late: { sceneTriangles: 600_000, sceneDrawCalls: 310, kitTriangles: 100_000, kitDrawCalls: 40 },
   // Tambotoco opening: the ayllu site, eight nameplates and the hero rings/banners/tunic accents.
   // 2026-11-16 art pass: 479,416/264 on the Intel RPL-S (hardware high) and 436,666/265 in software.
@@ -122,13 +131,22 @@ const BUDGETS = {
   // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
   // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
   // to 5,744 / 6 (the old 4-call cap predated it); the 8-call cap leaves two calls of headroom.
-  m3_moche_recuay: { sceneTriangles: 590_000, sceneDrawCalls: 372, kitTriangles: 12_000, kitDrawCalls: 8 },
+  // 2026-12-05: the bench now waits for the algarrobo and sauce tree kits, which the kit counter includes:
+  // 98,356 / 22 hardware, 88,624 / 22 software (the 12k / 8 cap predated them). The scene measured 765,774 /
+  // 278 with `--gpu` (ground cover 200k, 16 rigged units 152k); with the cover culled to the view and far
+  // rigs (units 51k): 460,018 / 278 hardware, 436,076 / 275 software. Ratcheted to ~7 % / 6 % headroom.
+  m3_moche_recuay: { sceneTriangles: 495_000, sceneDrawCalls: 295, kitTriangles: 105_000, kitDrawCalls: 24 },
   // Wari highland opening: the basin, the andenes, the complex and the highland kit. Measured
   // 402,391 / 202 with 85,910 / 16 kit after the Wari household dressing (#679) took the kit from 12 to
   // 16 draws; the scene is two calls over §7's 200-call target. The 20-call cap keeps the fieldstone prop's two and 12 % call headroom
   // (the 100k triangle cap is 16 % over the measured kit).
   // The andes fieldstone prop adds two kit draws (colour + shadow) to every highland row.
-  m4_wari: { sceneTriangles: 445_000, sceneDrawCalls: 211, kitTriangles: 100_000, kitDrawCalls: 20 },
+  // 2026-12-05: the 445k / 211 cap was a software figure (no ground cover). The capital's rebuild (#747)
+  // measured 754,968 / 216 with `--gpu`: the cover's 246k and four crews of 16 figures, 95k / 38 calls.
+  // With the cover culled to the view (40k) and far rigs (crews 28k, units 15k): 453,134 / 216 hardware,
+  // 407,776 / 211 software. The crews' 38 draws are skinned rigs (no instancing) and the cover's four are
+  // hardware only, so the cap is re-recorded at ~6 % / 5 % over the hardware run.
+  m4_wari: { sceneTriangles: 480_000, sceneDrawCalls: 228, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
   // This row was a 0/0 placeholder: the andes molle/sauce kit and the Chanca household dressing (#685)
   // draw in the measured frame as 73,708 tris / 11 calls. The 85k/15 caps keep ~15 % and the fieldstone prop's two calls.
@@ -543,11 +561,14 @@ try {
       g.trees.update(0, focus);
       g.quarries?.update(focus);
       g.pacae?.update(focus);
-      g.siteCrew?.update(0, focus);
       for (const d of g.settlementDressing ?? []) d.update(focus);
       for (let i = 0; i < 120; i++) g.camera.update(1 / 30, i / 30);
       g.camera.camera.updateMatrixWorld();
       g.terrain.updateLod(g.camera.camera.position, true);
+      g.groundCover?.cull(g.camera.camera);
+      // Every crew, at the settled eye: the eye picks each figure's level of detail.
+      for (const crew of g.siteCrews ?? []) crew.update(0, focus, g.camera.camera.position);
+      for (const u of g.units.values()) u.unitView?.updateLod(g.camera.camera.position);
       // Refit the sun's shadow frustum to this view, as the frame loop does.
       g.runtime.frameShadows();
       g.sky.update(0);
@@ -586,6 +607,16 @@ try {
         };
         const rows = [delta('units', unitGroups), delta('landmark', g.landmark ? [g.landmark] : [])];
         if (g.terrain?.group) rows.push(delta('terrain', [g.terrain.group]));
+        if (g.groundCover?.group) rows.push(delta('ground-cover', [g.groundCover.group]));
+        const crewRoots = (g.siteCrews ?? []).map((c) => c.group).filter(Boolean);
+        if (crewRoots.length) {
+          rows.push(delta('site-crew', crewRoots));
+          // Per crew, so a costly cast or a crew that should be culled stands out.
+          (g.siteCrews ?? []).forEach((c, i) => {
+            if (!c.group.visible || !c.group.children.length) return;
+            rows.push(delta(`  crew#${i} (${c.group.children.length} figures)`, [c.group]));
+          });
+        }
         // The shadow pass draws each caster again: turn them off instead of hiding the units.
         const casters = [];
         for (const root of rigRoots) {

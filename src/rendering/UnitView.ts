@@ -3,6 +3,7 @@ import { EntityView } from '../entities/EntityView';
 import { commanderAccent, commanderById, hasFieldMarker, type CommanderDef } from '../model/defs/commanders';
 import { acquireRig } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
+import { RIG_FAR_DISTANCE, setRigFar } from './rigLod';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
 import { getUnitModel } from '../model/defs/units';
 import {
@@ -42,6 +43,8 @@ const CARRY_COLORS: Record<keyof Resources, number> = {
 export class UnitView {
   readonly view: EntityView;
   rig: RigInstance | null = null;
+  /** The rig draws its far geometry. */
+  private far = false;
   private gunPivot: THREE.Group | null = null;
   private turretPivot: THREE.Group | null = null;
   private legL: THREE.Group | null = null;
@@ -321,6 +324,15 @@ export class UnitView {
         }
       }
     });
+  }
+
+  /** Pick the rig's level of detail from the camera position (rigLod.ts); procedural models have one. */
+  updateLod(eye: THREE.Vector3): void {
+    if (!this.rig) return;
+    const far = this.view.group.position.distanceTo(eye) > RIG_FAR_DISTANCE;
+    if (far === this.far) return;
+    this.far = far;
+    setRigFar(this.rig.root, far);
   }
 
   sync(dt: number, time: number): void {

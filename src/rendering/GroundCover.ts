@@ -23,6 +23,28 @@ const _scale = new THREE.Vector3();
 const CHUNK_SIZE = 24;
 const FADE_START = 0.45;
 const FADE_END = 0.75;
+/** Metres a chunk's box grows by for the culling test: the tallest tuft, its wind sway and its spread. */
+const CULL_MARGIN = 1;
+
+/** One species' instances in a 24 m chunk: a contiguous range of the chunk-sorted source arrays. */
+interface CoverChunk {
+  start: number;
+  end: number;
+  box: THREE.Box3;
+  /** Centre of the chunk on the ground plane, for the fade-distance cut. */
+  cx: number;
+  cz: number;
+}
+
+/** One species: the full chunk-sorted placement (source) and the instances currently uploaded. */
+interface CoverLayer {
+  mesh: THREE.InstancedMesh;
+  entries: GroundCoverPlacement[];
+  matrices: Float32Array;
+  colors: Float32Array;
+  alive: Uint8Array;
+  chunks: CoverChunk[];
+}
 
 const COLORS: Record<GroundCoverSpecies, readonly string[]> = {
   grass: ['#8ea05a', '#9aac64', '#7d9148', '#a6b76d'],
@@ -35,8 +57,13 @@ const COLORS: Record<GroundCoverSpecies, readonly string[]> = {
 /**
  * Instanced low ground cover: ichu/grass tufts, ferns and gravel/pebbles.
  * Deterministic from the terrain splat, moisture and slope; one draw call per
- * species. Instances fade/cull by their own distance in the vertex shader and bend
+ * species. Instances fade by their own distance in the vertex shader and bend
  * slightly with the wind. Visual only: no entities, no obstacles, no gameplay.
+ *
+ * `cull(camera)` uploads only the 24 m chunks inside the view frustum and the fade ring: the GPU still
+ * ran the vertex shader for every one of the ~16k instances (and the renderer counted their ~220k
+ * triangles) when the shader alone hid the off-screen ones. The fade stays per instance, so there is no
+ * popping at the ring; chunks enter and leave only outside the frustum.
  */
 export class GroundCover {
   readonly group = new THREE.Group();
@@ -46,8 +73,12 @@ export class GroundCover {
   readonly speciesCounts: Record<GroundCoverSpecies, number>;
   enabled = true;
 
-  private readonly meshes = new Map<GroundCoverSpecies, THREE.InstancedMesh>();
-  private readonly entries = new Map<GroundCoverSpecies, GroundCoverPlacement[]>();
+  private readonly layers = new Map<GroundCoverSpecies, CoverLayer>();
+  /** Instances uploaded by the last `cull`, across species. */
+  visibleCount = 0;
+  private cullKey = '';
+  private readonly frustum = new THREE.Frustum();
+  private readonly projView = new THREE.Matrix4();
   private readonly materials: THREE.Material[] = [];
   private readonly timeUniform = { value: 0 };
   private readonly sunDirUniform = { value: new THREE.Vector3(0, 1, 0) };
@@ -96,9 +127,10 @@ export class GroundCover {
     const chunks = new Set<string>();
     const counts = Object.fromEntries(GROUND_COVER_SPECIES.map((id) => [id, 0])) as Record<GroundCoverSpecies, number>;
     const bySpecies = new Map<GroundCoverSpecies, GroundCoverPlacement[]>();
+    const chunkOf = (p: GroundCoverPlacement) => `${Math.floor(p.x / chunkSize)}:${Math.floor(p.z / chunkSize)}`;
     for (const p of placements) {
       counts[p.species]++;
-      chunks.add(`${Math.floor(p.x / chunkSize)}:${Math.floor(p.z / chunkSize)}`);
+      chunks.add(chunkOf(p));
       const list = bySpecies.get(p.species);
       if (list) list.push(p);
       else bySpecies.set(p.species, [p]);
@@ -108,9 +140,13 @@ export class GroundCover {
     this.speciesCounts = counts;
 
     for (const id of GROUND_COVER_SPECIES) {
-      const list = bySpecies.get(id);
-      if (!list?.length) continue;
-      this.entries.set(id, list);
+      const unsorted = bySpecies.get(id);
+      if (!unsorted?.length) continue;
+      // Chunk-sorted (stable, so the colour sequence below stays the same per instance order), so each
+      // chunk is one contiguous range to copy when it is in view.
+      const keyed = unsorted.map((p, i) => ({ p, i, key: chunkOf(p) }));
+      keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i));
+      const list = keyed.map((k) => k.p);
       const material = this.makeMaterial();
       const mesh = new THREE.InstancedMesh(coverGeometry(id), material, list.length);
       mesh.name = `cover_${id}`;
@@ -121,23 +157,114 @@ export class GroundCover {
       const color = new THREE.Color();
       const palette = COLORS[id];
       const rng = new RNG((seed ^ (id.length * 2654435761) ^ 0x9e3779b9) >>> 0);
+      const matrices = new Float32Array(list.length * 16);
+      const colors = new Float32Array(list.length * 3);
+      // The palette pick follows the original (unsorted) order, so sorting does not recolour the cover.
+      const colorOf = new Array<THREE.Color>(list.length);
+      for (let i = 0; i < unsorted.length; i++) {
+        colorOf[i] = new THREE.Color(palette[Math.floor(rng.float() * palette.length)]);
+      }
+      const chunkList: CoverChunk[] = [];
       for (let i = 0; i < list.length; i++) {
         const p = list[i];
-        _pos.set(p.x, this.terrain.getHeight(p.x, p.z), p.z);
+        const y = this.terrain.getHeight(p.x, p.z);
+        _pos.set(p.x, y, p.z);
         _e.set(0, p.rotY, 0);
         _q.setFromEuler(_e);
         _scale.setScalar(p.scale);
         _m.compose(_pos, _q, _scale);
+        _m.toArray(matrices, i * 16);
+        color.copy(colorOf[keyed[i].i]);
+        color.toArray(colors, i * 3);
         mesh.setMatrixAt(i, _m);
-        color.set(palette[Math.floor(rng.float() * palette.length)]);
         mesh.setColorAt(i, color);
+        const last = chunkList[chunkList.length - 1];
+        if (!last || keyed[i].key !== keyed[last.start].key) {
+          const cx = (Math.floor(p.x / chunkSize) + 0.5) * chunkSize;
+          const cz = (Math.floor(p.z / chunkSize) + 0.5) * chunkSize;
+          chunkList.push({ start: i, end: i + 1, box: new THREE.Box3(_pos.clone(), _pos.clone()), cx, cz });
+        } else {
+          last.end = i + 1;
+          last.box.expandByPoint(_pos);
+        }
+      }
+      for (const c of chunkList) {
+        c.box.min.addScalar(-CULL_MARGIN);
+        c.box.max.addScalar(CULL_MARGIN);
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      this.meshes.set(id, mesh);
+      this.layers.set(id, {
+        mesh,
+        entries: list,
+        matrices,
+        colors,
+        alive: new Uint8Array(list.length).fill(1),
+        chunks: chunkList,
+      });
       this.materials.push(material);
       this.group.add(mesh);
     }
+    this.visibleCount = this.instanceCount;
+  }
+
+  /**
+   * Upload only the chunks this camera can see, within the fade ring. Cheap when the set of chunks in
+   * view is unchanged (the usual frame): it re-tests ~100 boxes and copies nothing.
+   */
+  cull(camera: THREE.Camera): void {
+    if (!this.enabled) return;
+    camera.updateMatrixWorld();
+    this.projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.projView);
+    const cam = camera.getWorldPosition(_pos);
+    // A chunk is kept while any part of it may be inside the fade ring: centre distance minus its half-diagonal.
+    const reach = this.fadeEnd + CHUNK_SIZE * Math.SQRT1_2;
+    let key = '';
+    const picks = new Map<CoverLayer, CoverChunk[]>();
+    for (const layer of this.layers.values()) {
+      const picked: CoverChunk[] = [];
+      for (let c = 0; c < layer.chunks.length; c++) {
+        const chunk = layer.chunks[c];
+        if (Math.hypot(chunk.cx - cam.x, chunk.cz - cam.z) > reach) continue;
+        if (!this.frustum.intersectsBox(chunk.box)) continue;
+        picked.push(chunk);
+        key += `${c},`;
+      }
+      key += '|';
+      picks.set(layer, picked);
+    }
+    if (key === this.cullKey) return;
+    this.cullKey = key;
+    this.upload(picks);
+  }
+
+  private upload(picks: Map<CoverLayer, CoverChunk[]>): void {
+    let total = 0;
+    for (const [layer, picked] of picks) {
+      const dst = layer.mesh.instanceMatrix.array as Float32Array;
+      const dstColor = layer.mesh.instanceColor?.array as Float32Array | undefined;
+      let n = 0;
+      for (const chunk of picked) {
+        for (let i = chunk.start; i < chunk.end; i++) {
+          if (!layer.alive[i]) continue;
+          dst.set(layer.matrices.subarray(i * 16, i * 16 + 16), n * 16);
+          dstColor?.set(layer.colors.subarray(i * 3, i * 3 + 3), n * 3);
+          n++;
+        }
+      }
+      layer.mesh.count = n;
+      layer.mesh.instanceMatrix.clearUpdateRanges();
+      layer.mesh.instanceMatrix.addUpdateRange(0, n * 16);
+      layer.mesh.instanceMatrix.needsUpdate = true;
+      if (layer.mesh.instanceColor) {
+        layer.mesh.instanceColor.clearUpdateRanges();
+        layer.mesh.instanceColor.addUpdateRange(0, n * 3);
+        layer.mesh.instanceColor.needsUpdate = true;
+      }
+      total += n;
+    }
+    this.visibleCount = total;
   }
 
   private makeMaterial(): THREE.ShaderMaterial {
@@ -221,6 +348,8 @@ export class GroundCover {
   setEnabled(on: boolean): void {
     this.enabled = on;
     this.group.visible = on;
+    // Re-upload on the next cull: the camera may have moved while the cover was off.
+    this.cullKey = '';
   }
 
   update(time: number): void {
@@ -255,30 +384,31 @@ export class GroundCover {
   /** Remove instances matching a keep-out test (fields, roads, site footprints). */
   excludeWhere(test: (x: number, z: number) => boolean): void {
     let changed = false;
-    for (const [id, list] of this.entries) {
-      const mesh = this.meshes.get(id);
-      if (!mesh) continue;
+    for (const layer of this.layers.values()) {
+      const list = layer.entries;
       for (let i = 0; i < list.length; i++) {
+        if (!layer.alive[i]) continue;
         const p = list[i];
         if (!test(p.x, p.z)) continue;
-        _m.makeScale(0, 0, 0);
-        mesh.setMatrixAt(i, _m);
+        // Dropped from the source, so the next cull uploads (and the GPU draws) one instance fewer.
+        layer.alive[i] = 0;
         changed = true;
       }
-      if (changed) mesh.instanceMatrix.needsUpdate = true;
     }
-    if (changed) this.group.updateMatrixWorld();
+    if (!changed) return;
+    // Before the first cull (and with the cover off) every live instance stays uploaded.
+    this.cullKey = '';
+    this.upload(new Map([...this.layers.values()].map((layer) => [layer, layer.chunks])));
   }
 
   dispose(): void {
-    for (const mesh of this.meshes.values()) {
+    for (const { mesh } of this.layers.values()) {
       mesh.geometry.dispose();
       mesh.removeFromParent();
     }
     this.materials.forEach((m) => m.dispose());
     this.materials.length = 0;
-    this.meshes.clear();
-    this.entries.clear();
+    this.layers.clear();
     this.group.removeFromParent();
   }
 }
