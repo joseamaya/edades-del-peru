@@ -37,7 +37,13 @@ import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../m
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
-import { CHIMU_PHASE_PLAN, MOCHE_CREWS, MOCHE_LAYOUTS, MOCHE_PHASE_PLAN } from '../model/defs/mocheChimuCity';
+import {
+  CHIMU_CREWS,
+  CHIMU_PHASE_PLAN,
+  MOCHE_CREWS,
+  MOCHE_LAYOUTS,
+  MOCHE_PHASE_PLAN,
+} from '../model/defs/mocheChimuCity';
 import { HIGHLAND_PHASE_PLAN, WARI_CREWS, WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
 import { YAHUAR_CREWS, YAHUAR_CUSCO_LAYOUT, YAHUAR_KILLKE_LAYOUT, YAHUAR_PHASE_PLAN } from '../model/defs/yahuarCusco';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
@@ -440,6 +446,45 @@ export class WorldViewDecor {
           crew(MOCHE_CREWS.fillCarriers),
           crew(MOCHE_CREWS.townspeople, walkers),
           crew(MOCHE_CREWS.procession, walkers),
+        ]);
+      }
+      if (def.id === 'chimu_site' && !this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        // The Inca masons at the administrative centre's works.
+        const mason = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+        });
+        // The people of Chan Chan (north-coast dress, shared with the Moche cast) and a guard now and then.
+        const chimu = (index: number): CrewCast => {
+          if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_soldier_m' };
+          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_amauta_m' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'moche_scout_m' : 'moche_worker_f' };
+        };
+        // Under the Inca order: officials and soldiers of the Inca among the Chimú townspeople.
+        const officials = (index: number): CrewCast => {
+          if (index % 3 === 0) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
+          if (index % 4 === 1) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
+          return chimu(index);
+        };
+        const crew = (spec: (typeof CHIMU_CREWS)[keyof typeof CHIMU_CREWS], options = {}) =>
+          new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+            countForPhase: (phase) => spec.phases[phase] ?? 0,
+            cast: mason,
+            ...options,
+          });
+        const walkers = {
+          workersFor: () => 0,
+          carry: false,
+          speed: 0.9,
+          dwell: [3, 8] as [number, number],
+          dwellClip: 'idle' as const,
+          visibleDistance: 120,
+        };
+        this.spawnSiteCrews(current, [
+          crew(CHIMU_CREWS.masons),
+          crew(CHIMU_CREWS.townspeople, { ...walkers, cast: chimu }),
+          crew(CHIMU_CREWS.officials, { ...walkers, cast: officials }),
         ]);
       }
     }

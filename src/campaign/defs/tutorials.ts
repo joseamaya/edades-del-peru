@@ -260,8 +260,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'canal',
-        text: 'Los campos de Chan Chan viven del riego: lleva a Túpac Yupanqui junto a la compuerta del canal, abre su ficha y ciérrala. Un asedio puede ganarse sin asaltar los muros.',
-        gateObjective: 'obj_canal',
+        text: 'Los campos de Chan Chan viven del riego. Lleva piedra a la bocatoma, deja obreros en el dique hasta que lo levanten, y luego abre la ficha del canal y cierra la compuerta. Un asedio puede ganarse sin asaltar los muros.',
+        gateObjective: 'a2_piedra',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
       {

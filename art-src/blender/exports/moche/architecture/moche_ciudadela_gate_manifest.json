@@ -1,0 +1,86 @@
+{
+  "asset_id": "moche_ciudadela_gate",
+  "source_scene": "scenes/moche_architecture_kit.blend",
+  "script": "scripts/blender/build_moche_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "mocheCityBlockers / chimuCityBlockers in src/model/defs/mocheChimuCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/moche-chimu-sites.md",
+    "docs/historia/civilizaciones/moche.md",
+    "docs/historia/campanas/moche_recuay.md",
+    "docs/historia/campanas/chimu_inca.md",
+    "docs/design/moche-sacred-site.md",
+    "docs/design/chimu-site.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 214,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_MocheAdobe",
+        "MAT-Arch_MocheAdobeDark",
+        "MAT-Arch_MocheEarth",
+        "MAT-Arch_MochePlaster"
+      ],
+      "bounds": {
+        "min": [
+          -6.05,
+          -2.5,
+          0.0
+        ],
+        "max": [
+          6.05,
+          1.6,
+          6.72
+        ],
+        "size": [
+          12.1,
+          4.1,
+          6.72
+        ]
+      },
+      "file": "moche_ciudadela_gate_lod0.glb",
+      "bytes": 22976
+    },
+    "LOD1": {
+      "triangles": 94,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_MocheAdobe",
+        "MAT-Arch_MocheAdobeDark",
+        "MAT-Arch_MocheEarth",
+        "MAT-Arch_MochePlaster"
+      ],
+      "bounds": {
+        "min": [
+          -6.05,
+          -2.5,
+          0.0
+        ],
+        "max": [
+          6.05,
+          1.6,
+          6.72
+        ],
+        "size": [
+          12.1,
+          4.1,
+          6.72
+        ]
+      },
+      "file": "moche_ciudadela_gate_lod1.glb",
+      "bytes": 12636
+    }
+  }
+}

@@ -11,9 +11,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * trigger id collision; 65: Tarapacá's retreat is Cáceres's; 66: Moche and Wari in four acts, with
  * the Luna and Moraduchayuq raised by deliveries and work turns, and a waypoint only passed once the next leg
  * is clear; 67: Yahuar Pampa in four acts, with the Carmenca pircas and the House of the Sun raised by
- * deliveries and work turns, and the Chanca host attacking only in authored columns).
+ * deliveries and work turns, and the Chanca host attacking only in authored columns; 68: the Guerra del Norte in
+ * four acts, with the canal bank and the Inca centre raised by deliveries and work turns).
  */
-export const REPLAY_VERSION = 67;
+export const REPLAY_VERSION = 68;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

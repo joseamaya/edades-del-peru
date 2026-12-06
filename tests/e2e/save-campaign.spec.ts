@@ -804,7 +804,7 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
   expect(after).toEqual(before);
 });
 
-test('saves and loads m6 mid-surrender', async ({ page }) => {
+test('saves and loads m6 while the Inca centre goes up', async ({ page }) => {
   await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -815,42 +815,47 @@ test('saves and loads m6 mid-surrender', async ({ page }) => {
     null,
     { timeout: 20_000 },
   );
-  const before = await page.evaluate(() => {
+  const snapshot = () => {
+    const g = (window as unknown as { game: any }).game;
+    return {
+      phase: g.sitePhase as string,
+      teams: g.players.map((p: any) => p.team),
+      canal: g.mission.getObjectiveState('obj_canal'),
+      trazo: g.mission.getObjectiveState('a4_trazo'),
+      adobes: g.mission.getObjectiveState('a4_adobes'),
+      progress: g.mission.getObjectiveProgress('a4_adobes'),
+      orfebres: g.mission.getObjectiveState('a4_orfebres'),
+      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    };
+  };
+  const before = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const tupac = [...g.units.values()].find((u: any) => u.tag === 'tupac_yupanqui') as any;
-    const advance = m.getObjectiveAnchor('obj_avanzar') as { x: number; z: number };
-    tupac.pos.set(advance.x, g.terrain.getHeight(advance.x, advance.z), advance.z);
-    g.update(1 / 60, 0);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    const canal = g.canalSite as { x: number; z: number };
-    tupac.pos.set(canal.x, g.terrain.getHeight(canal.x, canal.z), canal.z);
-    g.update(1 / 60, 0.01);
-    g.toggleCanal();
-    g.update(1 / 60, 0.02);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 8) as any[];
-    for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+    // Acts I–III (Paramonga, the canal bank, the capitulation) are played in campaign-playtest: mark them done
+    // so the save lands in Act IV, with the bank standing and Chan Chan under truce.
+    for (const id of ['obj_avanzar', 'a2_piedra', 'a2_dique', 'obj_canal', 'a2_defensa', 'obj_rendicion'])
+      g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
-    let t = 0.1;
-    for (let i = 0; i < Math.ceil(10 / dt) && !m.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-      g.update(dt, t);
-      t += dt;
-    }
-    g.saveMatch();
-    return {
-      surrender: g.mission.getObjectiveProgress('obj_rendicion'),
-      canal: m.getObjectiveState('obj_canal'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    let t = 0;
+    const run = (seconds: number) => {
+      for (let i = 0; i < Math.ceil(seconds / dt) && !g.mission.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(dt, t);
+        t += dt;
+      }
     };
-  });
-  expect(before.surrender?.current ?? 0).toBeGreaterThan(5);
-  expect(before.canal).toBe('completed');
+    run(2);
+    g.mission.objState.set('a4_trazo', 'completed');
+    run(3);
+    g.saveMatch();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
+  expect(before.phase).toBe('inca_works');
+  expect(before.trazo).toBe('completed');
+  expect(before.adobes).toBe('activo');
+  expect(before.orfebres).toBe('activo');
+  expect(before.teams[1], 'Chan Chan capitulated into a truce').toBe(before.teams[0]);
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -861,15 +866,11 @@ test('saves and loads m6 mid-surrender', async ({ page }) => {
     null,
     { timeout: 20_000 },
   );
-  const after = await page.evaluate(() => {
+  const after = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
-    return {
-      surrender: g.mission.getObjectiveProgress('obj_rendicion'),
-      canal: g.mission.getObjectiveState('obj_canal'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
   expect(after).toEqual(before);
 });
 

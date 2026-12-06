@@ -35,14 +35,23 @@
   (Cieza, cap. LVIII). El territorio chimú queda bajo el Tahuantinsuyo. La revuelta de Querrotumi de 1475 es
   tradición de fuente tardía.
 - **Mapa**: `costa` con canal y Chan Chan.
-- **En el juego**: el canal arranca abierto y su compuerta es operable (field card `chimu_canal`). Tres actos:
-  I tomar **Paramonga**, en el borde sur del mapa, II cerrar la compuerta del canal que riega los campos de
-  Chan Chan, III marchar a Chan Chan y sostener la capitulación. El mapa comprime los ~400 km de costa entre
-  Paramonga y el valle de Moche, y lo declara en la intro y en el acto II. El contraataque chimú sale del lado
-  de la ciudad y ya no se atribuye a Querrotumi. Cerrar el agua no termina la misión: la ciudad se rinde al
-  llegar. Chan Chan se representa con el centro enemigo y un compuesto adobe; la geometría del canal y el
-  conjunto son visual-only. La línea a distancia inca es de **honderos** (`INCA_SLINGER`); no se añaden
-  arqueros ni mercado, y el arsenal se etiqueta «Casa de armas».
+- **En el juego**: el canal arranca abierto y su compuerta solo responde cuando el dique está en pie (field
+  card `chimu_canal`). Cuatro actos: I tomar **Paramonga**, en el borde sur del mapa; II llevar 150 de piedra
+  a la toma del canal, levantar un dique en un turno de trabajo, cerrar la compuerta y sostener el dique
+  contra la columna que sale de la ciudad; III marchar a la ciudadela y sostener la capitulación, que es una
+  tregua; IV llevar 200 de plata al conjunto (los orfebres que van al Cusco), trazar y levantar un **centro
+  administrativo inca** junto a la ciudad conquistada. El mapa comprime los ~400 km de costa entre Paramonga y
+  el valle de Moche, y lo declara en la intro y en el acto II. El contraataque chimú sale del lado de la
+  ciudad y ya no se atribuye a Querrotumi. Cerrar el agua no termina la misión. Chan Chan se representa con
+  el centro enemigo, un compuesto de adobe y una ciudadela con muro perimetral de una sola entrada y
+  depósitos; la geometría del canal, el dique y el centro inca son visual-only. La línea a distancia inca es
+  de **honderos** (`INCA_SLINGER`); no se añaden arqueros ni mercado, y el arsenal se etiqueta «Casa de
+  armas».
+- **El centro inca**: tras la conquista, el Tahuantinsuyo gobernó la costa norte desde centros
+  administrativos nuevos o reformados, como **Farfán** en el valle de Jequetepeque, donde un recinto de
+  estilo chimú recibió arquitectura y funciones incas (Mackey 2010). El centro del juego (kallanka, ushnu y
+  recinto de adobe) es una composición inferida de esos rasgos, no la reconstrucción de un sitio concreto, y
+  se coloca junto a Chan Chan por compresión del mapa.
 - **Pendiente**: en la realidad los canales de Chan Chan salen del río Moche, al este y sureste de la
   ciudad. En el mapa el canal queda al suroeste de Chan Chan, sobre el corredor tallado en
   `scripts/build_chimu_heightmap.py`; moverlo exige regenerar el heightmap.
@@ -61,6 +70,10 @@
 | Paramonga a la distancia del mapa                                   | Abstracción (son ~400 km)                                                             | Este dossier                                               |
 | El trazado exacto del canal y la compuerta                          | Abstracción jugable                                                                   | Este dossier y `docs/design/chimu-model-mission.md`        |
 | Los actos, la rendición de 30 s y la toma opcional del centro       | Abstracción jugable                                                                   | Este dossier                                               |
+| El dique de tierra y piedra en la toma del canal                    | Abstracción jugable: convierte el corte en una tarea; no es una estructura registrada | Este dossier                                               |
+| El traslado de orfebres chimúes al Cusco                            | Documentado                                                                           | Cieza cap. LVIII                                           |
+| Centros administrativos incas en la costa norte (p. ej. Farfán)     | Documentado por la arqueología                                                        | Mackey 2010                                                |
+| El centro inca junto a Chan Chan, su forma y su construcción        | Inferido: composición de rasgos incas, ubicada por compresión del mapa                | Este dossier y `docs/design/chimu-model-mission.md`        |
 
 ## Fuentes
 
@@ -71,6 +84,8 @@
 - Garcilaso de la Vega, I. _Comentarios reales_ (1609), lib. VI.
 - Calancha, A. de la (1638). _Corónica moralizada del orden de San Agustín en el Perú_.
 - Rowe, J. H. (1948). «The Kingdom of Chimor». _Acta Americana_ 6: 26–59.
+- Mackey, C. J. (2010). «The Socioeconomic and Ideological Transformation of Farfán under Inka Rule». En
+  M. Malpass y S. Alconini (eds.), _Distant Provinces in the Inka Empire_. Univ. of Iowa Press.
 - Moseley, M. E. y Day, K. C. (eds.) (1982). _Chan Chan: Andean Desert City_. Univ. of New Mexico Press.
 - Ortloff, C., Moseley, M. y Feldman, R. (1982). «Hydraulic Engineering Aspects of the Chimu Chicama-Moche
   Intervalley Canal». _American Antiquity_ 47(3): 572–595. https://doi.org/10.2307/280236

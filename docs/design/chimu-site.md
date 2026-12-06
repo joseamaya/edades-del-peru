@@ -13,7 +13,7 @@ is **not** a survey and **not** a historical photograph.
 ## Runtime source
 
 - Architecture kit: [`moche-chimu-sites.md`](./moche-chimu-sites.md) (`src/assets/architecture/moche/`,
-  nine pieces, built by `scripts/blender/build_moche_architecture_kit.py`).
+  twenty pieces, built by `scripts/blender/build_moche_architecture_kit.py`).
 - Layout and blockers: `CHIMU_CITY_LAYOUT` / `chimuCityBlockers()` in `src/model/defs/mocheChimuCity.ts`;
   the site sets `hideModel` and `simulationCollision`.
 - The retired `chimu_compound` GLB (`src/assets/sites/chimu/`, `build_mission_decor.py`) stays in the
@@ -30,24 +30,32 @@ is **not** a survey and **not** a historical photograph.
 
 ## Attested elements and abstractions
 
-| Element                 | Source status                      | In game                                                                           |
-| ----------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
-| Chimú adobe compound    | Documented architectural tradition | Walled compound, audience and rooms as a legible abstraction.                     |
-| Chan Chan               | Documented capital                 | Represented by the compound and the enemy center; no single ciudadela is claimed. |
-| Canal and water control | Documented campaign mechanic       | Operable gate (`canal_closed`) and a 30 s surrender hold at the city.             |
-| Exact compound plan     | Not reproduced                     | Marked plausible; not presented as a survey.                                      |
+| Element                 | Source status                      | In game                                                                                                                                                            |
+| ----------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chimú adobe compound    | Documented architectural tradition | Walled compound, audience and rooms as a legible abstraction.                                                                                                      |
+| Chan Chan               | Documented capital                 | Represented by the compound, the enemy center and a compressed ciudadela perimeter with one north doorway and two depósitos; no single named ciudadela is claimed. |
+| Canal and water control | Late tradition (see the dossier)   | A bank raised at the intake, then the operable gate (`canal_closed`), the bank's defence and a 30 s surrender hold at the city.                                    |
+| Inca centre             | Inferred (cf. Farfán, Mackey 2010) | Footings and scaffolds, then a kallanka, ushnu and enclosure west of the city.                                                                                     |
+| Exact compound plan     | Not reproduced                     | Marked plausible; not presented as a survey.                                                                                                                       |
+
+## Phases
+
+`CHIMU_PHASE_PLAN` moves the site through `chimor` (the city and the crew's heaps at the intake), `dam` (the
+bank), `inca_works` (the Inca centre's works) and `inca_admin` (the finished centre). Crews follow the phases
+(`CHIMU_CREWS`): Chimú townspeople, then Inca masons, then officials. The centre carries its own heritage
+proxy, `chimu_tambo`, from `inca_works`.
 
 ## Implementation
 
 - Mission data: `src/campaign/defs/missions/m6_chimu_inca.ts`.
 - Site registry: `src/model/defs/sites.ts`; loader: `src/rendering/siteModels.ts`.
 - Heightfield: `scripts/build_chimu_heightmap.py` → `src/model/defs/chimuHeightmap.ts`.
-- Heritage: `chimu_compound` in `src/model/defs/heritage.ts`.
-- Tests: `tests/e2e/campaign.spec.ts`, `tests/authored-sites.test.ts`,
-  `tests/e2e/campaign-playtest.spec.ts`.
+- Heritage: `chimu_compound`, `chimu_canal` and `chimu_tambo` in `src/model/defs/heritage.ts`.
+- Tests: `tests/chimu-inca.test.ts`, `tests/moche-architecture-kit.test.ts`, `tests/e2e/campaign.spec.ts`,
+  `tests/authored-sites.test.ts`, `tests/e2e/campaign-playtest.spec.ts`.
 
 ## Status
 
-The site, heightfield, collision, heritage card, canal victory path and save/load
-path are implemented. Current captures are local review artifacts; there is no CI
+The site, its four phases, heightfield, collision, heritage cards, the four-act path
+and save/load are implemented. Current captures are local review artifacts; there is no CI
 pixel gate. The model remains a representative low-poly abstraction.

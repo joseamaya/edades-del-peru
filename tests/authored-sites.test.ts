@@ -93,7 +93,7 @@ describe('authored campaign sites', () => {
     expect(beach[2], 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
     const valley = sampleAuthoredGround(site.heightField!, 80, 60)!;
     expect(valley[0], 'the irrigated valley is painted grass').toBeGreaterThan(0.2);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['chimu_compound']);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['chimu_compound', 'chimu_tambo']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(24, 3);
     expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
     const mission = MISSIONS.find((m) => m.id === 'm6_chimu_inca')!;

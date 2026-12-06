@@ -1,6 +1,7 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { chimuPoint } from './chimuSite';
-import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
+import type { SitePhasePlan } from './sitePhases';
+import type { SiteBlocker } from './sites';
 import type { HeritageBuildingId } from './heritage';
 
 /**
@@ -22,8 +23,17 @@ export const MOCHE_PHASE_PLAN: SitePhasePlan = {
   phases: ['old_temple', 'adobe_yard', 'new_temple_fill', 'new_temple'],
   initial: 'old_temple',
 };
-/** Chan Chan stays a single-phase composition. */
-export const CHIMU_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
+/**
+ * Chan Chan and the Inca order on the north coast (`m6_chimu_inca`):
+ * - `chimor`: the ciudadela in use, and the Inca crew's earth and stone heaped at the canal intake.
+ * - `dam`: the bank thrown across the canal at its intake (Act II's work turn).
+ * - `inca_works`: after the capitulation, the Inca administrative centre goes up west of the ciudadela.
+ * - `inca_admin`: the centre stands finished beside the conquered capital.
+ */
+export const CHIMU_PHASE_PLAN: SitePhasePlan = {
+  phases: ['chimor', 'dam', 'inca_works', 'inca_admin'],
+  initial: 'chimor',
+};
 
 const ONE: [number, number, number] = [1, 1, 1];
 const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: anchor.x + dx, z: anchor.z + dz });
@@ -52,6 +62,24 @@ export const MOCHE_URBAN_CORE = { x: 133, z: 115 };
 export const CHIMU_CITY_ANCHOR = chimuPoint({ x: 142.8, z: 65 });
 /** The walkable plaza point south of the platform; the site anchor and camera frame read from it. */
 export const CHIMU_SITE_ANCHOR = at(CHIMU_CITY_ANCHOR, 0, 4.5);
+/**
+ * The ciudadela's single doorway, in its north wall (the ciudadelas opened to the north). The perimeter runs
+ * round the terrace's west, north and south edges; the hills close it on the east.
+ */
+export const CHIMU_CIUDADELA_GATE = { x: CHIMU_CITY_ANCHOR.x, z: 68 } as const;
+/** The canal intake: the gate end of the Chan Chan canal (centre (128, 128), 37.3 m long, yaw 0.2). */
+export const CHIMU_CANAL_GATE = { x: 146.3, z: 124.3 } as const;
+/** Beside the gate on the canal's line, clear of the bank: where the stone is handed over and the crew works. */
+export const CHIMU_INTAKE = { x: 149.2, z: 123.7 } as const;
+/** The bank across the canal, 3 m inside the gate. */
+export const CHIMU_DAM = { x: 143.4, z: 124.9 } as const;
+/** The canal's axis yaw (`m6_chimu_inca` layout.canal.yaw): the dam is turned across it. */
+const CHIMU_CANAL_YAW = 0.2;
+/** The Inca administrative centre on the level strip west of the ciudadela, its doorway facing the capital. */
+export const CHIMU_TAMBO = { x: 156, z: 108 } as const;
+/** In front of the centre's doorway (its front faces east): where the deliveries and the crew stand. */
+export const CHIMU_TAMBO_GATE = { x: 168.5, z: 108 } as const;
+const FACE_EAST = HALF_PI;
 
 /**
  * Solid footprints in model space (Blender bounds, game +Z = Blender -Y). The Luna and Sol ramps stay
@@ -69,6 +97,12 @@ export const MOCHE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   platform: { minX: -7, maxX: 7, minZ: -5, maxZ: 9.4 },
   audiencia: { minX: -4.5, maxX: 4.5, minZ: -3.5, maxZ: 3.5 },
   niche_wall: { minX: -5.07, maxX: 5.07, minZ: -0.76, maxZ: 0.76 },
+  ciudadela_wall: { minX: -6.1, maxX: 6.1, minZ: -1.45, maxZ: 1.45 },
+  depositos: { minX: -4.55, maxX: 4.55, minZ: -3.56, maxZ: 3.56 },
+  dam_works: { minX: -2.9, maxX: 2.9, minZ: -1.8, maxZ: 1.8 },
+  dam: { minX: -3.5, maxX: 3.5, minZ: -1.7, maxZ: 1.7 },
+  inca_tambo_works: { minX: -12.2, maxX: 12.2, minZ: -9.3, maxZ: 9.3 },
+  inca_tambo: { minX: -12.2, maxX: 12.2, minZ: -9.3, maxZ: 9.3 },
 };
 
 const HUACAS: readonly ArchPlacement[] = [
@@ -172,9 +206,9 @@ export const MOCHE_CREWS = {
 
 /**
  * Chimú: the compound plaza, the terraced platform with the audiencia on its summit, four niched walls on
- * the flanks and north, and the southern niched walls with the 6 m gate the approach passes through.
+ * the flanks and north, and the southern niched walls with the 6 m gate.
  */
-export const CHIMU_CITY_LAYOUT: readonly ArchPlacement[] = [
+const CHIMU_COMPOUND: readonly ArchPlacement[] = [
   { asset: 'plaza', ...CHIMU_CITY_ANCHOR, rotY: 0, scale: [0.8, 1, 0.85], lift: 0.02 },
   { asset: 'platform', ...at(CHIMU_CITY_ANCHOR, 0, -1), rotY: 0, scale: ONE },
   { asset: 'audiencia', ...at(CHIMU_CITY_ANCHOR, 0, -1), rotY: 0, scale: ONE, lift: 4.32 },
@@ -186,13 +220,114 @@ export const CHIMU_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'niche_wall', ...at(CHIMU_CITY_ANCHOR, 8, 11.5), rotY: Math.PI, scale: ONE },
 ];
 
+/**
+ * The ciudadela: tall battered perimeter walls with their relief band facing out, on the west, north and
+ * south edges of the terrace, the single doorway in the north wall on the compound's axis, and two blocks of
+ * storerooms between the north wall and the compound. The real ciudadelas are several hundred metres long;
+ * this one encloses the terrace (36 x 36 m).
+ */
+const WALL_STEP = 12;
+const CIUDADELA_X = [-12, 0, 12].map((dx) => CHIMU_CITY_ANCHOR.x + dx);
+const CIUDADELA_WEST_X = CHIMU_CITY_ANCHOR.x - 19.2;
+const CIUDADELA_NORTH_Z = CHIMU_CIUDADELA_GATE.z;
+const CIUDADELA_SOUTH_Z = CIUDADELA_NORTH_Z + 3 * WALL_STEP;
+const CHIMU_CIUDADELA: readonly ArchPlacement[] = [
+  ...CIUDADELA_X.filter((x) => x !== CHIMU_CIUDADELA_GATE.x).map((x): ArchPlacement => ({
+    asset: 'ciudadela_wall',
+    x,
+    z: CIUDADELA_NORTH_Z,
+    rotY: FACE_NORTH,
+    scale: ONE,
+  })),
+  { asset: 'ciudadela_gate', ...CHIMU_CIUDADELA_GATE, rotY: FACE_NORTH, scale: ONE },
+  ...CIUDADELA_X.map((x): ArchPlacement => ({ asset: 'ciudadela_wall', x, z: CIUDADELA_SOUTH_Z, rotY: 0, scale: ONE })),
+  ...[0.5, 1.5, 2.5].map((k): ArchPlacement => ({
+    asset: 'ciudadela_wall',
+    x: CIUDADELA_WEST_X,
+    z: CIUDADELA_NORTH_Z + k * WALL_STEP,
+    rotY: FACE_WEST,
+    scale: ONE,
+  })),
+  { asset: 'depositos', x: CIUDADELA_X[0]!, z: CIUDADELA_NORTH_Z + 4.5, rotY: 0, scale: [1, 1, 0.85] },
+  { asset: 'depositos', x: CIUDADELA_X[2]!, z: CIUDADELA_NORTH_Z + 4.5, rotY: 0, scale: [1, 1, 0.85] },
+];
+
+/**
+ * The Inca works: the crew's heaps at the canal intake until the bank closes it, and the administrative
+ * centre west of the ciudadela after the capitulation.
+ */
+const CHIMU_INCA_WORKS: readonly ArchPlacement[] = [
+  {
+    asset: 'dam_works',
+    x: CHIMU_CANAL_GATE.x + 4.5 * Math.sin(CHIMU_CANAL_YAW),
+    z: CHIMU_CANAL_GATE.z + 4.5 * Math.cos(CHIMU_CANAL_YAW),
+    rotY: CHIMU_CANAL_YAW,
+    scale: ONE,
+    until: 'dam',
+  },
+  { asset: 'dam', ...CHIMU_DAM, rotY: CHIMU_CANAL_YAW + HALF_PI, scale: ONE, since: 'dam' },
+  {
+    asset: 'inca_tambo_works',
+    phaseAssets: { inca_admin: 'inca_tambo' },
+    ...CHIMU_TAMBO,
+    rotY: FACE_EAST,
+    scale: ONE,
+    since: 'inca_works',
+  },
+];
+
+export const CHIMU_CITY_LAYOUT: readonly ArchPlacement[] = [...CHIMU_COMPOUND, ...CHIMU_CIUDADELA, ...CHIMU_INCA_WORKS];
+
+/**
+ * The doorway's two halves block on their own (one footprint for the piece would close the passage). The gate
+ * faces north, so its jambs step out to the north of the wall line.
+ */
+const GATE_HALF = { offset: 3.78, w: 4.55, dzMin: -2.55, dzMax: 1.45 };
+function ciudadelaGateBlockers(): SiteBlocker[] {
+  const { x, z } = CHIMU_CIUDADELA_GATE;
+  const d = GATE_HALF.dzMax - GATE_HALF.dzMin;
+  const cz = z + (GATE_HALF.dzMin + GATE_HALF.dzMax) / 2;
+  return [-1, 1].map((side) => ({ x: x + side * GATE_HALF.offset, z: cz, w: GATE_HALF.w, d }));
+}
+
+/**
+ * The presentation-only crews (rigs, never units): the people of Chan Chan between the doorway and the
+ * plaza while the city is Chimú, the Inca masons at the centre's works, and Inca officials and Chimú
+ * townspeople between the finished centre and the ciudadela.
+ */
+export const CHIMU_CREWS = {
+  townspeople: {
+    route: [
+      { x: CHIMU_CIUDADELA_GATE.x, z: CHIMU_CIUDADELA_GATE.z - 6 },
+      { x: CHIMU_CIUDADELA_GATE.x, z: CHIMU_CIUDADELA_GATE.z + 4 },
+      { x: CHIMU_CITY_ANCHOR.x, z: CHIMU_CITY_ANCHOR.z - 4 },
+    ],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { chimor: 6, dam: 6, inca_works: 4 } as Record<string, number>,
+  },
+  masons: {
+    route: [at(CHIMU_TAMBO_GATE, 2, 6), at(CHIMU_TAMBO_GATE, 0, 0), at(CHIMU_TAMBO_GATE, 2, -6)],
+    stations: [
+      { ...at(CHIMU_TAMBO, 9.8, -10), yaw: Math.PI },
+      { ...at(CHIMU_TAMBO, 9.8, 10), yaw: 0 },
+      { ...at(CHIMU_TAMBO, -10, 0), yaw: HALF_PI },
+    ],
+    phases: { inca_works: 8 } as Record<string, number>,
+  },
+  officials: {
+    route: [at(CHIMU_TAMBO_GATE, 1, 0), { x: 172, z: 112 }, { x: CHIMU_CITY_ANCHOR.x - 4, z: 110 }],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { inca_admin: 6 } as Record<string, number>,
+  },
+} as const;
+
 /** Every solid piece blocks; the plaza floor and the audiencia's own hall stay as drawn. */
 export function mocheCityBlockers() {
   return layoutBlockers(MOCHE_CITY_LAYOUT, MOCHE_KIT_FOOTPRINTS);
 }
 
-export function chimuCityBlockers() {
-  return layoutBlockers(CHIMU_CITY_LAYOUT, MOCHE_KIT_FOOTPRINTS);
+export function chimuCityBlockers(): SiteBlocker[] {
+  return [...layoutBlockers(CHIMU_CITY_LAYOUT, MOCHE_KIT_FOOTPRINTS), ...ciudadelaGateBlockers()];
 }
 
 /** The composition each north-coast site draws; both share the kit and its materials. */
