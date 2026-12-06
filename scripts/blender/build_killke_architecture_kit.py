@@ -1,6 +1,6 @@
 """Build the Killke/ayllu architecture kit: the domestic language of Tambotoco and Inticancha.
 
-One script, five pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
+One script, six pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. Run with
 
     blender --background --python scripts/blender/build_killke_architecture_kit.py -- --only=house
@@ -55,6 +55,7 @@ CONFIDENCE = {
     'qollqa': 'plausible',
     'ramada': 'inferred',
     'shrine': 'stylized',
+    'hut_works': 'inferred',
 }
 
 # The plinth reaches 4.2 m below the model datum; each piece is seated at the ground under its centre,
@@ -221,12 +222,52 @@ def shrine(mats, lod):
     return kit
 
 
+def hut_works(mats, lod):
+    """A dwelling going up, the works phase of Tambotoco's tambo and of Inticancha's canchas: the footing
+    laid, the fieldstone walls raised unevenly to about a metre around the doorway gap, fieldstone heaped
+    inside, sheaves of ichu and the roof poles waiting. Same 6.4 x 4.4 m frame as `house`, so
+    `tambotocoCity.ts` scales it to each hut. Assumed: the order of work and the heights."""
+    kit = ak.Kit(mats, MATERIALS, lod, 351)
+    w, d, thick = 6.4, 4.4, 0.45
+    base = 0.56
+    kit.frustum(0.0, 0.0, w + 0.4, d + 0.4, PLINTH, 4.65, 0.12, 'stone')
+    kit.box(0.0, 0.0, 0.45, w + 0.16, d + 0.16, 0.11, 'stone')
+    door = 1.05
+    side = (w - door) / 2
+    # Uneven courses: the back wall is highest, the front stands lowest beside the doorway gap.
+    for cx, cy, sx, sy, h in (
+        (-(door + side) / 2, -d / 2 + thick / 2, side, thick, 0.75),
+        ((door + side) / 2, -d / 2 + thick / 2, side, thick, 0.55),
+        (0.0, d / 2 - thick / 2, w, thick, 1.15),
+        (-w / 2 + thick / 2, 0.0, thick, d - 2 * thick, 0.95),
+        (w / 2 - thick / 2, 0.0, thick, d - 2 * thick, 0.8),
+    ):
+        kit.box(cx, cy, base, sx, sy, h, 'stone', top_key='cutstone')
+    # Door jamb stones mark where the lintel will sit.
+    kit.box(-door / 2 - 0.12, -d / 2 + thick / 2, base, 0.3, thick + 0.06, 0.95, 'cutstone')
+    kit.box(door / 2 + 0.12, -d / 2 + thick / 2, base, 0.3, thick + 0.06, 0.95, 'cutstone')
+    # Fieldstone heaped inside the room, waiting for the next courses.
+    kit.prism([(-1.9, -0.9), (0.2, -1.1), (0.5, 0.6), (-1.6, 0.9)], base, base + 0.62, 'stone')
+    # Sheaves of ichu for the roof and the poles laid along the back wall.
+    for k in range(3 if lod == 0 else 2):
+        kit.box(1.55 + (k % 2) * 0.12, -0.9 + k * 0.5, base + (k // 2) * 0.36, 1.3, 0.44, 0.36, 'thatch')
+    for k in range(3 if lod == 0 else 1):
+        kit.box(-0.4 + k * 0.16, 1.25, base + k * 0.12, w - 1.6, 0.12, 0.12, 'wood')
+    if lod == 0:
+        # Loose stones set on the wall heads: the next course being laid.
+        for x, y, z in ((-2.0, d / 2 - thick / 2, 1.15), (0.9, d / 2 - thick / 2, 1.15),
+                        (-w / 2 + thick / 2, 0.8, 0.95), (w / 2 - thick / 2, -0.6, 0.8)):
+            kit.box(x, y, base + z, 0.5, 0.36, 0.22, 'stone')
+    return kit
+
+
 ASSETS = {
     'house': house,
     'house_earth': house_earth,
     'qollqa': qollqa,
     'ramada': ramada,
     'shrine': shrine,
+    'hut_works': hut_works,
 }
 
 

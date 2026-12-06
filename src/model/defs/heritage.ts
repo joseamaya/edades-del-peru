@@ -43,6 +43,7 @@ export type HeritageBuildingId =
   | 'quiuipay'
   | 'tambotoco_huanacaure'
   | 'tambotoco_acequia'
+  | 'tambotoco_inticancha'
   | 'lima_plaza';
 
 export type HeritageSector =
@@ -560,6 +561,17 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'tradición documentada; trazado y compuerta abstraídos',
     citation: 'Dossier de Tambotoco · Sarmiento, segundo cap. XIV',
     operation: 'toggle-canal',
+    sources: ['docs/historia/campanas/tambotoco.md', 'docs/historia/arquitectura.md'],
+  },
+  tambotoco_inticancha: {
+    id: 'tambotoco_inticancha',
+    name: 'Inticancha',
+    sector: 'Cusco',
+    role: 'Primer asiento de Manco Cápac en el valle',
+    summary:
+      'Sarmiento cuenta que Manco Cápac y los suyos se asentaron donde después estuvo el Coricancha y que el sitio se ordenó en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. La misión levanta sus casas con entregas de maíz y madera y turnos de obra; la planta y el tamaño de las casas son una reconstrucción inferida.',
+    confidence: 'tradición documentada; planta inferida',
+    citation: 'Dossier de Tambotoco · Sarmiento, cap. XIII',
     sources: ['docs/historia/campanas/tambotoco.md', 'docs/historia/arquitectura.md'],
   },
 };

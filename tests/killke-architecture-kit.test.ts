@@ -10,6 +10,7 @@ import {
   hutApex,
   hutPieceId,
   hutPlacement,
+  hutWorksPlacement,
   tambotocoBlockers,
 } from '../src/model/defs/tambotocoCity';
 import {
@@ -18,6 +19,7 @@ import {
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_VILLAGES,
   type AylluHut,
 } from '../src/model/defs/tambotocoLayout';
@@ -60,8 +62,12 @@ const manifests = new Map<string, Manifest>(
 const HUTS: readonly AylluHut[] = [
   ...TAMBOTOCO_SHRINE_HUTS,
   ...TAMBOTOCO_VILLAGES.flatMap((village) => village.huts),
+  ...TAMBOTOCO_TAMBO_HUTS,
   ...TAMBOTOCO_INTICANCHA_HUTS,
 ];
+/** Huts the player raises: each has a works piece before its finished piece. */
+const RAISED: readonly AylluHut[] = [...TAMBOTOCO_TAMBO_HUTS, ...TAMBOTOCO_INTICANCHA_HUTS];
+const isWorks = (p: { asset: string }) => p.asset === 'hut_works';
 
 function glbJson(file: string): Record<string, any> {
   const data = fs.readFileSync(file);
@@ -84,8 +90,8 @@ function glbJson(file: string): Record<string, any> {
 }
 
 describe('killke architecture kit', () => {
-  it('ships the five pieces within the §4.2 triangle and material budgets', () => {
-    expect(names).toEqual(['house', 'house_earth', 'qollqa', 'ramada', 'shrine']);
+  it('ships the six pieces within the §4.2 triangle and material budgets', () => {
+    expect(names).toEqual(['house', 'house_earth', 'hut_works', 'qollqa', 'ramada', 'shrine']);
     for (const [name, manifest] of manifests) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
@@ -129,7 +135,7 @@ describe('killke architecture kit', () => {
   });
 
   it('maps every authored hut to a kit piece and keeps the shrine on its anchor', () => {
-    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + 1);
+    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1);
     for (const hut of HUTS) {
       const placement = hutPlacement(hut);
       expect(placement.asset, `${hut.x},${hut.z}`).toBe(hutPieceId(hut));
@@ -145,6 +151,23 @@ describe('killke architecture kit', () => {
     expect(shrine.asset).toBe('shrine');
     expect(shrine.x).toBe(TAMBOTOCO_SHRINE.x);
     expect(shrine.z).toBe(TAMBOTOCO_SHRINE.z);
+  });
+
+  it("raises the tambo and the canchas from a works piece in each hut's frame", () => {
+    for (const hut of RAISED) {
+      const works = TAMBOTOCO_KIT_LAYOUT.find((p) => isWorks(p) && p.x === hut.x && p.z === hut.z)!;
+      const done = TAMBOTOCO_KIT_LAYOUT.find((p) => !isWorks(p) && p.x === hut.x && p.z === hut.z)!;
+      expect(works, `${hut.x},${hut.z} works`).toBeDefined();
+      // The works leave in the phase the finished hut arrives, so the two never stand together.
+      expect(works.until, `${hut.x},${hut.z}`).toBe(done.since);
+      expect(works.rotY).toBe(done.rotY);
+      // Inside the finished hut's blocker: the works never block ground the hut leaves open.
+      const [wb] = layoutBlockers([{ ...works, since: undefined, until: undefined }], KILLKE_KIT_FOOTPRINTS);
+      const [hb] = layoutBlockers([{ ...done, since: undefined }], KILLKE_KIT_FOOTPRINTS);
+      expect(wb!.w).toBeLessThanOrEqual(hb!.w + 0.01);
+      expect(wb!.d).toBeLessThanOrEqual(hb!.d + 0.01);
+    }
+    expect(hutWorksPlacement(TAMBOTOCO_TAMBO_HUTS[0]!, undefined, 'tambo').since).toBeUndefined();
   });
 
   it('starts each hut smoke at the modelled roof apex', () => {
@@ -176,19 +199,27 @@ describe('killke architecture kit', () => {
   });
 
   it('shows the Inticancha ring only once the settlement is founded', () => {
-    const inticancha = TAMBOTOCO_KIT_LAYOUT.filter((p) =>
-      TAMBOTOCO_INTICANCHA_HUTS.some((h) => h.x === p.x && h.z === p.z),
-    );
+    const at = (huts: readonly AylluHut[]) => (p: { x: number; z: number }) =>
+      huts.some((h) => h.x === p.x && h.z === p.z);
+    const inticancha = TAMBOTOCO_KIT_LAYOUT.filter((p) => !isWorks(p) && at(TAMBOTOCO_INTICANCHA_HUTS)(p));
     expect(inticancha).toHaveLength(TAMBOTOCO_INTICANCHA_HUTS.length);
     for (const placement of inticancha) expect(placement.since).toBe('fundada');
-    const rest = TAMBOTOCO_KIT_LAYOUT.filter((p) => !TAMBOTOCO_INTICANCHA_HUTS.some((h) => h.x === p.x && h.z === p.z));
+    for (const placement of TAMBOTOCO_KIT_LAYOUT.filter((p) => isWorks(p) && at(TAMBOTOCO_INTICANCHA_HUTS)(p)))
+      expect([placement.since, placement.until]).toEqual(['inticancha_works', 'fundada']);
+    const tambo = TAMBOTOCO_KIT_LAYOUT.filter((p) => !isWorks(p) && at(TAMBOTOCO_TAMBO_HUTS)(p));
+    for (const placement of tambo) expect(placement.since).toBe('tambo');
+    const rest = TAMBOTOCO_KIT_LAYOUT.filter((p) => !at(RAISED)(p));
     expect(rest.every((p) => p.since === undefined)).toBe(true);
-    const blocker = tambotocoBlockers().find(
+    // The plot blocks while its walls rise and once the house stands, never before the materials arrive.
+    const blockers = tambotocoBlockers().filter(
       (b) =>
         Math.abs(b.x - TAMBOTOCO_INTICANCHA_HUTS[0]!.x) < 0.01 &&
         Math.abs(b.z - TAMBOTOCO_INTICANCHA_HUTS[0]!.z) < 0.01,
     );
-    expect(blocker?.since).toBe('fundada');
+    expect(blockers.map((b) => [b.since, b.until])).toEqual([
+      ['inticancha_works', 'fundada'],
+      ['fundada', undefined],
+    ]);
   });
 });
 

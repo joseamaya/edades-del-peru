@@ -53,6 +53,8 @@
 | Fechas | No aplica | El relato es mítico; la ocupación Killke es c. 1000–1400. |
 | Violencia de Mama Huaco | Tradición, elidida | Se sugiere, no se muestra. |
 | Ocupar las chacras de Huanaypata que dejan los huallas | Abstracción de juego | Los huallas son expulsados con violencia y los recién llegados toman sus tierras en Huanaypata; la recompensa (150 comida, 100 madera) es una concesión de juego. |
+| Tambo levantado en Tambo Quiro (una casa, una qollqa y una ramada) | Abstracción de juego | Sarmiento nombra la parada y el nacimiento de Sinchi Roca, no un campamento construido; el turno de obra del acto I lo representa. |
+| Inticancha levantada con maíz, madera y turnos de obra | Abstracción de juego | Las cuatro canchas son tradición (Sarmiento, caps. XIII–XIV); la minka con entregas y la planta de las casas son una reconstrucción inferida. |
 | Oleada al pie de Huanacaure | Abstracción de juego | Sarmiento no narra combate en Huanacauri; la oleada representa a los sauaseras de Copalimayta saliendo al paso. |
 | Orientación del mapa | Abstracción pendiente | El mapa pone la cueva al noroeste y el valle al sureste; en la realidad el Cusco está al norte-noreste de Pacaritambo. Espejar el transecto exige regenerar heightmap, layout, cueva y planos (ver nota de correcciones). |
 

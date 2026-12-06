@@ -23,11 +23,14 @@ const TAMBOTOCO = MISSIONS.find((m) => m.id === 'm_tambotoco')!;
 const HIDDEN_OBJECTIVE_IDS = [
   'a1_campamento',
   'a1_caza',
+  'a1_tambo',
   'a2_huanacaure',
   'a3_oleada',
   'a3_acequia',
   'a3_riego',
-  'a4_inticancha',
+  'a4_traza',
+  'a4_maiz',
+  'a4_madera',
   'a4_canchas',
 ] as const;
 
@@ -49,7 +52,8 @@ describe('Los hijos de Tambotoco', () => {
     expect(site?.heightField?.worldSize).toBe(256);
     expect(site?.heightField?.size).toBe(129);
     expect(site?.heightField?.ground?.size).toBe(128);
-    expect(site?.heritageProxies.map((p) => p.id)).toEqual(['tambotoco_huanacaure']);
+    expect(site?.heritageProxies.map((p) => p.id)).toEqual(['tambotoco_huanacaure', 'tambotoco_inticancha']);
+    expect(site?.heritageSince).toEqual({ tambotoco_inticancha: 'inticancha' });
   });
 
   it('plays four acts with the later ones hidden and revealed by triggers', () => {
@@ -85,8 +89,11 @@ describe('Los hijos de Tambotoco', () => {
       return fx;
     };
 
-    // Detail: the huaca is framed where the pilgrimage arrives, and the ground is revealed before the card closes.
-    const huanacaure = shot('t_caza');
+    // Detail: the tambo the work turn raises, then the huaca where the pilgrimage arrives, revealed before the
+    // card closes.
+    const tambo = shot('t_caza');
+    expect(tambo.zoom).toBe(32);
+    const huanacaure = shot('t_tambo');
     expect(huanacaure.pos).toEqual({ dx: TAMBOTOCO_SHRINE.x, dz: TAMBOTOCO_SHRINE.z });
     expect(huanacaure.zoom).toBe(34);
     expect(huanacaure.reveal).toBe(45);
@@ -109,12 +116,12 @@ describe('Los hijos de Tambotoco', () => {
 
     // Hero: the foundation reward. Ayar Auca's stone rises earlier, as Act IV opens: in Sarmiento (ch. XIII)
     // he becomes the stone of possession before Inticancha is founded.
-    const foundation = shot('t_inticancha');
+    const foundation = shot('t_traza');
     expect(foundation.zoom).toBe(29);
     expect(foundation.seconds).toBeGreaterThanOrEqual(2);
     const opening = TAMBOTOCO.triggers.find((t) => t.id === 't_acequia')!.effects;
     expect(opening.some((fx) => fx.type === 'memory' && fx.tag === 'ayar_auca')).toBe(true);
-    const effects = TAMBOTOCO.triggers.find((t) => t.id === 't_inticancha')!.effects;
+    const effects = TAMBOTOCO.triggers.find((t) => t.id === 't_traza')!.effects;
     expect(effects.some((fx) => fx.type === 'memory')).toBe(false);
   });
 
@@ -203,13 +210,30 @@ describe('Los hijos de Tambotoco', () => {
     // Its own locked-gate hint: the gate waits for the defended intake, not Caral's valley fields.
     expect(TAMBOTOCO.layout?.canal?.lockedHint).toContain('oleada');
     expect(TAMBOTOCO.layout?.canal?.lockedHint).toContain('compuerta');
-    const inticancha = TAMBOTOCO.objectives.find((o) => o.id === 'a4_inticancha')!;
-    expect(inticancha.kind).toBe('build');
-    expect(inticancha.buildingKind).toBe(BuildingKind.MILL);
-    const canchas = TAMBOTOCO.objectives.find((o) => o.id === 'a4_canchas')!;
-    expect(canchas.kind).toBe('network');
-    expect(canchas.buildingKind).toBe(BuildingKind.HOUSE);
-    expect(canchas.nodes).toHaveLength(4);
+    // Act IV raises Inticancha by hand, as Caral: trace, maize and timber delivered at its card, a work turn.
+    const objective = (id: string) => TAMBOTOCO.objectives.find((o) => o.id === id)!;
+    expect(objective('a4_traza')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'inticancha' });
+    expect(objective('a4_maiz')).toMatchObject({
+      kind: 'deliver',
+      resource: 'food',
+      heritageId: 'tambotoco_inticancha',
+    });
+    expect(objective('a4_madera')).toMatchObject({ kind: 'deliver', resource: 'wood', requires: 'a4_maiz' });
+    expect(objective('a4_canchas')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'fundada' });
+    expect(objective('a4_canchas').consume).toEqual({ resource: 'food', perSecond: 1.5 });
+  });
+
+  it("raises the tambo at Tambo Quiro with Act I's work turn before the pilgrimage goes on", () => {
+    const tambo = TAMBOTOCO.objectives.find((o) => o.id === 'a1_tambo')!;
+    expect(tambo).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'tambo', requires: 'a1_caza' });
+    expect(tambo.consume).toEqual({ resource: 'food', perSecond: 1.5 });
+    const raised = TAMBOTOCO.triggers.find((t) => t.id === 't_tambo')!;
+    expect(raised.effects).toContainEqual({ type: 'site_phase', phase: 'tambo' });
+    // Sarmiento (ch. XII): Sinchi Roca is born at Tambo Quiro; Ayar Cachi is sent back from Haysquisro after.
+    const said = raised.effects.flatMap((fx) => (fx.type === 'dialogue' ? [fx.text] : [])).join(' ');
+    expect(said).toContain('Sinchi Roca');
+    expect(said.indexOf('Tambo Quiro')).toBeLessThan(said.indexOf('Haysquisro'));
+    expect(raised.effects.some((fx) => fx.type === 'act' && fx.kicker.startsWith('Acto II'))).toBe(true);
   });
 
   it('keeps the opening hunt short and its title in step with the count', () => {
@@ -226,23 +250,6 @@ describe('Los hijos de Tambotoco', () => {
     expect(hualla.effects).toContainEqual({ type: 'resources', player: 0, amount: { food: 150, wood: 100 } });
     expect(hualla.effects.some((fx) => fx.type === 'dialogue')).toBe(true);
     expect(hualla.repeat).toBeFalsy();
-  });
-
-  it('keeps each cancha house on its marked plot and never lets one house satisfy two', () => {
-    const canchas = TAMBOTOCO.objectives.find((o) => o.id === 'a4_canchas')!;
-    expect(canchas.radius).toBe(6);
-    const nodes = canchas.nodes ?? [];
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i]!;
-        const b = nodes[j]!;
-        const ax = a.x ?? a.dx ?? 0;
-        const az = a.z ?? a.dz ?? 0;
-        const bx = b.x ?? b.dx ?? 0;
-        const bz = b.z ?? b.dz ?? 0;
-        expect(Math.hypot(ax - bx, az - bz)).toBeGreaterThan(2 * (canchas.radius ?? 0));
-      }
-    }
   });
 
   it('puts the optional farm inside the acequia reach and not on the plaza', () => {
@@ -278,10 +285,10 @@ describe('Los hijos de Tambotoco', () => {
     const tutorial = tutorialForMission('m_tambotoco')!;
     const ids = tutorial.steps.map((step) => step.id);
     expect(ids).toContain('huanacaure');
-    expect(ids).toContain('canchas');
+    expect(ids).toContain('entregas');
     // The tutorial teaches controls; the cast and the myth live in the briefing and the dialogue.
     expect(ids).not.toContain('ayar');
-    expect(ids).toEqual(['mover', 'campamento', 'caza', 'huanacaure', 'agua', 'canchas']);
+    expect(ids).toEqual(['mover', 'campamento', 'caza', 'tambo', 'huanacaure', 'agua', 'entregas']);
     const objectiveIds = new Set(TAMBOTOCO.objectives.map((o) => o.id));
     for (const step of tutorial.steps.slice(1)) {
       expect(step.gateObjective && objectiveIds.has(step.gateObjective), step.id).toBe(true);
@@ -341,7 +348,7 @@ describe('Los hijos de Tambotoco', () => {
     expect(TAMBOTOCO.objectives.find((o) => o.id === 'a1_caza')!.title).toContain('familias');
     // Each title names the action the objective measures.
     expect(TAMBOTOCO.objectives.find((o) => o.id === 'a2_huanacaure')!.title).toContain('abre la ficha');
-    expect(TAMBOTOCO.objectives.find((o) => o.id === 'a4_canchas')!.title).toContain('cuatro viviendas');
+    expect(TAMBOTOCO.objectives.find((o) => o.id === 'a4_canchas')!.title).toContain('cuatro canchas');
     const acts = TAMBOTOCO.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
     expect(acts.map((fx) => (fx.type === 'act' ? fx.title : ''))).toEqual([
       'Ayar Uchu en Huanacaure',
@@ -354,10 +361,10 @@ describe('Los hijos de Tambotoco', () => {
     const phases = TAMBOTOCO.triggers.flatMap((t) =>
       t.effects.filter((fx) => fx.type === 'site_phase').map((fx) => (fx.type === 'site_phase' ? fx.phase : '')),
     );
-    expect(phases).toEqual(['huanacaure', 'inticancha', 'fundada']);
+    expect(phases).toEqual(['tambo', 'huanacaure', 'inticancha', 'inticancha_works', 'fundada']);
     const site = getAuthoredSite('tambotoco_site')!;
     expect(site.modelName).toBe('ayllu_site');
-    expect(site.phases?.phases).toEqual(['cave', 'huanacaure', 'inticancha', 'fundada']);
+    expect(site.phases?.phases).toEqual(['cave', 'tambo', 'huanacaure', 'inticancha', 'inticancha_works', 'fundada']);
   });
 
   it('is covered by the performance gate, opening and founded Inticancha', () => {

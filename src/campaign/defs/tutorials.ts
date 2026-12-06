@@ -201,6 +201,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'a1_caza' },
       },
       {
+        id: 'tambo',
+        text: 'Un turno de obra levanta el tambo: lleva obreros al círculo dorado de Tambo Quiro y déjalos allí. Comen de tu reserva mientras trabajan; si la comida se acaba, la obra se detiene.',
+        gateObjective: 'a1_tambo',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_tambo' },
+      },
+      {
         id: 'huanacaure',
         text: 'Lleva a alguien junto a la huaca, haz clic sobre ella y pulsa «🔎 Visitar» en su ficha.',
         gateObjective: 'a2_huanacaure',
@@ -213,10 +219,9 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'a3_acequia' },
       },
       {
-        id: 'canchas',
-        text: 'Selecciona obreros, pulsa {key:buildHouse} (o el botón Vivienda) y coloca una vivienda en cada cancha marcada.',
-        highlight: buildBottom,
-        gateObjective: 'a4_canchas',
+        id: 'entregas',
+        text: 'Inticancha crece con entregas: junta maíz y madera, lleva un obrero a la plaza, haz clic en la ficha de Inticancha y pulsa «Entregar materiales». Luego un último turno de obra levanta las canchas.',
+        gateObjective: 'a4_maiz',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_canchas' },
       },
     ],

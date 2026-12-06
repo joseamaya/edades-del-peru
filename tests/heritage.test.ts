@@ -49,6 +49,7 @@ describe('campaign heritage buildings', () => {
       'tambotoco_huanacaure',
       'lima_plaza',
       'tambotoco_acequia',
+      'tambotoco_inticancha',
     ]);
     for (const id of ids) {
       expect(HERITAGE_BUILDINGS[id as keyof typeof HERITAGE_BUILDINGS].id).toBe(id);

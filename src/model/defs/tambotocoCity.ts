@@ -5,6 +5,7 @@ import {
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_VILLAGES,
   type AylluHut,
 } from './tambotocoLayout';
@@ -20,9 +21,13 @@ import type { SiteBlocker } from './sites';
  */
 export const KILLKE_KIT: ArchitectureKitId = 'killke';
 
-/** The four acts are the site's construction phases; the gate is the `fundada` act card. */
+/**
+ * The site's construction phases follow the acts: the tambo at Tambo Quiro goes up (Act I's work turn), the
+ * huaca is reached, Inticancha is traced, its canchas rise once maize and timber are delivered
+ * (`inticancha_works`) and stand after the last work turn (`fundada`).
+ */
 export const TAMBOTOCO_PHASE_PLAN: SitePhasePlan = {
-  phases: ['cave', 'huanacaure', 'inticancha', 'fundada'],
+  phases: ['cave', 'tambo', 'huanacaure', 'inticancha', 'inticancha_works', 'fundada'],
   initial: 'cave',
 };
 
@@ -88,6 +93,8 @@ export const KILLKE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
     ArchFootprint
   >),
   shrine: { minX: -4.7, maxX: 4.7, minZ: -5.45, maxZ: 4.0 },
+  // The half-raised walls have no eaves: the footing's top is the solid outline.
+  hut_works: { minX: -3.45, maxX: 3.45, minZ: -2.45, maxZ: 2.45 },
 };
 
 /** The kit piece an authored hut draws. */
@@ -119,6 +126,30 @@ export function hutPlacement(hut: AylluHut, since?: string): ArchPlacement {
   };
 }
 
+/**
+ * The same hut going up: the works piece in the hut's frame, standing from `since` until the hut replaces it.
+ * A round qollqa keeps one scale on both ground axes, as its finished piece does.
+ */
+export function hutWorksPlacement(hut: AylluHut, since: string | undefined, until: string): ArchPlacement {
+  const house = PIECES.house;
+  const round = hutPieceId(hut) === 'qollqa';
+  const side = (hut.w + hut.d) / 2;
+  return {
+    asset: 'hut_works',
+    x: hut.x,
+    z: hut.z,
+    rotY: hut.ry ?? 0,
+    scale: [
+      round ? side / house.width : hut.w / house.width,
+      hut.wall / house.wall,
+      round ? side / house.width : hut.d / house.depth,
+    ],
+    seat: 'centre',
+    ...(since ? { since } : {}),
+    until,
+  };
+}
+
 /** Roof apex above the hut's ground, used to start its smoke at the ridge instead of mid-air. */
 export function hutApex(hut: AylluHut): number {
   const model = PIECES[hutPieceId(hut)];
@@ -134,11 +165,18 @@ const SHRINE_PLACEMENT: ArchPlacement = {
   scale: [1, 1, 1],
 };
 
-/** All kit pieces of the site: the shrine, the two shrine huts, the three hamlets and Inticancha. */
+/**
+ * All kit pieces of the site: the shrine, the two shrine huts, the three hamlets, the tambo at Tambo Quiro
+ * (its works from the start, its huts from `tambo`) and Inticancha (its works from `inticancha_works`, its
+ * huts from `fundada`).
+ */
 export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
   SHRINE_PLACEMENT,
   ...TAMBOTOCO_SHRINE_HUTS.map((hut) => hutPlacement(hut)),
   ...TAMBOTOCO_VILLAGES.flatMap((village) => village.huts.map((hut) => hutPlacement(hut))),
+  ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutWorksPlacement(hut, undefined, 'tambo')),
+  ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutPlacement(hut, 'tambo')),
+  ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => hutWorksPlacement(hut, 'inticancha_works', 'fundada')),
   ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => hutPlacement(hut, 'fundada')),
 ];
 
