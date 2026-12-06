@@ -793,15 +793,17 @@ slot is absent (offline / without assets).
 
 ### Inca civil war (m6b) intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/cusco-inca/intro-{guerra,quipaipan,captura,epilogo}.webp` (960x540, WebP q58).
+- **Location**: `public/media/cusco-inca/intro-{guerra,quipaipan,captura,quiuipay,epilogo}.webp` (960x540,
+  WebP q58).
 - **Source**: captured from the game itself by `scripts/capture_cusco_inca_intro.mjs` on the 256 m
-  Cusco–Quipaipan transect: the Quito camp, the Quipaipan ushnu and the Cusco centre, plus a dusk epilogue.
+  Cusco–Quipaipan transect, each shot at its site phase: the qollqa works by the Quito camp, the Quipaipan
+  ushnu, the Cusco centre and the camp at Quiuipay going up, plus a dusk epilogue over the finished camp.
   Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_cusco_inca_intro.mjs` (one with `--only=ID`) after art changes.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-quipaipan`; the three intro beats and the act
-  cards use the war, Quipaipan and capture captures; the victory epilogue uses `intro-epilogo`.
-- **Content**: project-owned game renders (authored Cusco heightfield, the reused `cusco_inca_site` ushnu and
-  the procedural camps). Recreations of the game's own scenes: never historical photographs, and not
+  cards use the war, Quipaipan, capture and Quiuipay captures; the victory epilogue uses `intro-epilogo`.
+- **Content**: project-owned game renders (authored Cusco heightfield, the Cusco architecture kit with the
+  army's qollqas and the Quiuipay camp, and the procedural camps). Recreations of the game's own scenes: never historical photographs, and not
   Blender renders (so not in `src/art/manifest.json`).
 - **Review**: no human art-review gate applies to in-engine captures; the reused Cusco GLB keeps its own
   review status in `src/art/manifest.json` (#343).
@@ -1009,6 +1011,12 @@ slot is absent (offline / without assets).
   bundled `cusco_inca_site` GLB stays hidden.
 - **Evidence**: `docs/media/cusco-kit-before-after.webp` (1600x1000 WebP q72): top row the procedural boxes,
   bottom row the kit, same camera and light, from `m_cusco_1536`.
+- **m6b works** (`quipaipan_site` only): `qollqa_works` and `qollqa_row` (a levelled terrace with its crew's
+  heaps, then four storehouses on it; the row `documented`, LeVine, _Inka Storage Systems_) and
+  `quiuipay_works` and `quiuipay` (the victors' walled camp half-raised, then finished with the guard's hall and
+  the prisoner's house; `inferred`: Sarmiento ch. LXV documents the camp, not its plan). Placed by
+  `src/model/defs/quipaipanCamp.ts` and swapped by the site's phases; manifests cite
+  `docs/historia/campanas/guerra_civil_inca.md`. Art review pending.
 
 ### Independence architecture kit (m8_independencia, m_brena)
 

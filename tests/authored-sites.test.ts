@@ -221,7 +221,11 @@ describe('authored campaign sites', () => {
     expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
 
     const quipaipan = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
-    expect(quipaipan.layout?.site?.id).toBe('cusco_inca_site');
+    // m6b draws the same city under its own id, with the army's works by phase.
+    expect(quipaipan.layout?.site?.id).toBe('quipaipan_site');
+    const own = getAuthoredSite('quipaipan_site')!;
+    expect(own.anchor).toEqual(site.anchor);
+    expect(own.heritageProxies.map((p) => p.id)).toEqual(['cusco_ushnu', 'quipaipan_qollqas', 'quiuipay']);
     const pampaField = quipaipan.layout!.site!.heightField!;
     expect(pampaField.worldSize).toBe(256);
     expect(pampaField.ground?.size).toBe(128);

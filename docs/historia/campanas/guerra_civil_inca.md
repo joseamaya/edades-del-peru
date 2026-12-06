@@ -23,7 +23,11 @@
 - **Desenlace documentado**: Atahualpa gana la guerra civil, pero es capturado por los españoles en
   **Cajamarca** (16 de noviembre de 1532). La guerra civil no se presenta como una guerra contra España.
 - **Mapa**: `andes`, con el ejército de Atahualpa avanzando desde el norte hacia Quipaipan y el Cusco.
-- **En el juego**: una misión de avance y batalla: llegar a Quipaipan, **sostener la pampa durante 90 s con al
+- **En el juego**: cuatro actos. **I · Las qollqas**: entregar maíz a las **qollqas** del camino y hacer el turno
+  de obra que las levanta en su terraza (la fila de depósitos aparece por fases); luego avanzar a Quipaipan.
+  **II · Quipaipan** y **III · La captura** son la batalla y la captura. **IV · Quiuipay**: tras la tregua, los
+  vencedores trazan su campamento a media legua del Cusco, se le entrega piedra y la cuadrilla levanta sus
+  muros, el galpón de la guardia y la casa del prisionero. En la batalla hay que **sostener la pampa durante 90 s con al
   menos seis guerreros** mientras las oleadas de Huáscar contraatacan, capturar a Huáscar en su cuartel y
   mantener vivo a **Quizquiz**. **Chalcuchímac** aparece como comandante y anuncia la emboscada. La captura se
   condensa ante el Cusco; la carta del acto III dice que Sarmiento la sitúa en la quebrada de Cotabambas y la
@@ -34,18 +38,23 @@
 
 ## Certeza
 
-| Afirmación                                                                  | Certeza                                  | Base                                                       |
-| --------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| La guerra civil entre Huáscar y Atahualpa tras la muerte de Huayna Cápac    | Documentado                              | Crónicas y tradición inca                                  |
-| Fechas de la muerte de Huayna Cápac y del inicio de la guerra               | Inciertas (c. 1525–1531)                 | Hemming 1970; Rowe 2006                                    |
-| La derrota del ejército de Huáscar (1532)                                   | Documentado                              | Sarmiento caps. LXIV–LXV; crónicas                         |
-| La captura de Huáscar por Chalcuchímac en la quebrada de Cotabambas         | Documentado por las crónicas             | Sarmiento cap. LXV                                         |
-| Quipaipan como campamento junto al Cusco y nombre usual de la batalla final | Documentado / convención historiográfica | Sarmiento cap. LXV; Hemming 1970                           |
-| Atahualpa en Huamachuco/Cajamarca durante la campaña                        | Documentado                              | Sarmiento cap. LXV                                         |
-| La captura de Atahualpa en Cajamarca (1532)                                 | Documentado                              | Crónicas españolas                                         |
-| Las cifras de ejércitos                                                     | Tradicional, no verificable              | Crónicas                                                   |
-| La captura condensada ante el Cusco                                         | Abstracción del mapa                     | Este dossier                                               |
-| El hold, la captura de 20 s y la pampa                                      | Abstracción jugable                      | Este dossier y `docs/design/guerra-civil-model-mission.md` |
+| Afirmación                                                                             | Certeza                                  | Base                                                       |
+| -------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| La guerra civil entre Huáscar y Atahualpa tras la muerte de Huayna Cápac               | Documentado                              | Crónicas y tradición inca                                  |
+| Fechas de la muerte de Huayna Cápac y del inicio de la guerra                          | Inciertas (c. 1525–1531)                 | Hemming 1970; Rowe 2006                                    |
+| La derrota del ejército de Huáscar (1532)                                              | Documentado                              | Sarmiento caps. LXIV–LXV; crónicas                         |
+| La captura de Huáscar por Chalcuchímac en la quebrada de Cotabambas                    | Documentado por las crónicas             | Sarmiento cap. LXV                                         |
+| Quipaipan como campamento junto al Cusco y nombre usual de la batalla final            | Documentado / convención historiográfica | Sarmiento cap. LXV; Hemming 1970                           |
+| Atahualpa en Huamachuco/Cajamarca durante la campaña                                   | Documentado                              | Sarmiento cap. LXV                                         |
+| La captura de Atahualpa en Cajamarca (1532)                                            | Documentado                              | Crónicas españolas                                         |
+| Las cifras de ejércitos                                                                | Tradicional, no verificable              | Crónicas                                                   |
+| Depósitos (qollqas) en filas junto a los caminos reales para abastecer a los ejércitos | Documentado                              | LeVine 1992; D'Altroy 2015                                 |
+| La fila concreta de cuatro qollqas en una terraza                                      | Inferido (representativo)                | Este dossier                                               |
+| El campamento de los vencedores en Quiuipay con Huáscar prisionero                     | Documentado                              | Sarmiento cap. LXV                                         |
+| La planta del campamento (recinto amurallado, galpón y casa del prisionero)            | Inferido                                 | Este dossier; lenguaje de la kancha inca                   |
+| Los turnos de obra y las entregas de maíz y piedra                                     | Abstracción jugable                      | Este dossier                                               |
+| La captura condensada ante el Cusco                                                    | Abstracción del mapa                     | Este dossier                                               |
+| El hold, la captura de 20 s y la pampa                                                 | Abstracción jugable                      | Este dossier y `docs/design/guerra-civil-model-mission.md` |
 
 ## Fuentes
 
@@ -55,5 +64,7 @@
 - Rowe, J. H. (2006). «The Inca Civil War and the Establishment of Spanish Power in Peru». _Ñawpa Pacha_
   28: 1–9.
 - Wikipedia: [Guerra civil incaica](https://es.wikipedia.org/wiki/Guerra_civil_incaica), [Inca Civil War](https://en.wikipedia.org/wiki/Inca_Civil_War), [Atahualpa](https://es.wikipedia.org/wiki/Atahualpa), [Huáscar](https://es.wikipedia.org/wiki/Hu%C3%A1scar).
+- LeVine, T. Y. (ed.) (1992). _Inka Storage Systems_. University of Oklahoma Press.
+- D'Altroy, T. N. (2015). _The Incas_ (2.ª ed.). Wiley-Blackwell, cap. 12.
 - Betanzos, J. (1551). _Suma y narración de los incas_.
 - Cieza de León, P. _Crónica del Perú_.

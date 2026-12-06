@@ -18,10 +18,10 @@ describe('mission site landmarks', () => {
   it('draws Cusco from the architecture kit for both missions on the site, not from code', () => {
     // Quipaipán and Cusco 1536 share one authored site and one composition (cuscoCity.ts): showing the grey
     // ushnu GLB in one campaign and the finished city in the other was the inconsistency this pins shut.
-    for (const id of ['m_cusco_1536', 'm6b_guerra_civil']) {
-      expect(mission(id).layout?.site?.id, id).toBe('cusco_inca_site');
-      expect(mission(id).layout?.site?.hideModel, id).toBe(true);
-    }
+    // m6b draws the same composition under its own site id, which adds the army's works by phase.
+    expect(mission('m_cusco_1536').layout?.site?.id).toBe('cusco_inca_site');
+    expect(mission('m6b_guerra_civil').layout?.site?.id).toBe('quipaipan_site');
+    for (const id of ['m_cusco_1536', 'm6b_guerra_civil']) expect(mission(id).layout?.site?.hideModel, id).toBe(true);
     expect(getAuthoredSite('cusco_inca_site')?.hideModel).toBeUndefined();
     // The kit is anchored on the site points the missions use.
     const ushnu = CUSCO_CITY_LAYOUT.find((p) => p.asset === 'ushnu')!;

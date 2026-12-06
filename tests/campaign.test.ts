@@ -619,7 +619,8 @@ describe('campaign educational content', () => {
     expect(m6bStills.every((image) => image.startsWith('media/cusco-inca/cine-'))).toBe(true);
     expect(m6b.epilogueImage).toContain('media/cusco-inca/');
     const m6bActTitles = m6b.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(m6bActTitles).toHaveLength(3);
+    // Four acts: the qollqas, the pampa, the capture and the camp at Quiuipay.
+    expect(m6bActTitles).toHaveLength(4);
     expect(m6bActTitles[2]).toContain('Huáscar');
     const capture = m6b.objectives.find((o) => o.id === 'obj_captura')!;
     expect(capture.kind).toBe('hold');

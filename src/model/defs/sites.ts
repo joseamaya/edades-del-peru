@@ -16,6 +16,7 @@ import {
   chavinPoint,
 } from './chavinCity';
 import { CUSCO_CITY_BLOCKERS } from './cuscoCity';
+import { QUIPAIPAN_PHASE_PLAN, QUIPAIPAN_QOLLQAS, QUIPAIPAN_QUIUIPAY, quipaipanWorksBlockers } from './quipaipanCamp';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
 import type { SitePhasePlan } from './sitePhases';
 import {
@@ -194,6 +195,7 @@ export type AuthoredSiteId =
   | 'tarapaca_site'
   | 'brena_site'
   | 'cusco_inca_site'
+  | 'quipaipan_site'
   | 'cusco_junta_site'
   | 'tambotoco_site'
   | 'lima_site'
@@ -1095,6 +1097,57 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     simulationCollision: true,
     blockerPadding: 0.4,
     buildKeepout: [{ x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 }],
+    wallCollision: {
+      meshPatterns: [/cusco/i],
+      maxStartYAboveBase: cuscoIncaLength(1.2),
+    },
+    walkableCorridor: { width: cuscoIncaLength(8) },
+    terrain: {
+      ...DEFAULT_SITE_TERRAIN,
+      flatNormals: true,
+      suppressSnow: true,
+    },
+  },
+  quipaipan_site: {
+    id: 'quipaipan_site',
+    label: 'Quipaipan y el Cusco incaico',
+    modelName: 'cusco_inca_site',
+    // The 192 m composition is scaled by 4/3 into the 256 m transect; the model, proxies and blockers
+    // scale with it so the ushnu still covers its plaza.
+    scale: cuscoIncaLength(0.7),
+    origin: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
+    anchor: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
+    cameraHeight: cuscoIncaLength(58),
+    framing: 'site-biased',
+    // La Guerra Civil's own copy of the Cusco site: the same city and field, plus the army's qollqas and the
+    // camp at Quiuipay by phase (`quipaipanCamp.ts`). `m_cusco_1536` keeps `cusco_inca_site` unchanged.
+    phases: QUIPAIPAN_PHASE_PLAN,
+    heritageSince: { quiuipay: 'quiuipay_works' },
+    pathCellSize: 1,
+    heritageProxies: [
+      {
+        id: 'cusco_ushnu',
+        // The drawn ushnu is the 20 x 15 m kit piece at 3/4: its pick volume matches the model, not the
+        // old full-size footprint that stuck ~1 m out and 3 m up.
+        ...cuscoIncaPoint({ x: 124.8, z: 130.6 }),
+        w: cuscoIncaLength(11.4),
+        d: cuscoIncaLength(8.55),
+        h: cuscoIncaLength(3.9),
+      },
+      // The qollqa row faces west (its long side runs north-south); the camp is one walled compound.
+      { id: 'quipaipan_qollqas', ...QUIPAIPAN_QOLLQAS, w: 5.6, d: 23.6, h: 4.7 },
+      { id: 'quiuipay', ...QUIPAIPAN_QUIUIPAY, w: 26, d: 20, h: 5.7 },
+    ],
+    // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
+    blockers: [...CUSCO_CITY_BLOCKERS, ...quipaipanWorksBlockers(), ...citySkirtBlockers('quipaipan_site')],
+    simulationCollision: true,
+    blockerPadding: 0.4,
+    // The field, the qollqa terrace and the camp at Quiuipay with the ground before its gateway.
+    buildKeepout: [
+      { x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 },
+      { x: 0.459, z: 0.305, rx: 0.035, rz: 0.055 },
+      { x: 0.383, z: 0.555, rx: 0.06, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [/cusco/i],
       maxStartYAboveBase: cuscoIncaLength(1.2),

@@ -39,22 +39,40 @@ landmarks are retired.
 - A 1 m pathfinding grid, monument blocker and an 8 m walkable corridor connect
   the northern base to Quipaipan.
 
+## The army's works (m6b only)
+
+`m6b_guerra_civil` uses `quipaipan_site`: this composition plus the works of Atahualpa's army
+(`src/model/defs/quipaipanCamp.ts`), built by `scripts/blender/build_cusco_architecture_kit.py`
+(`--only=qollqa_row,qollqa_works,quiuipay,quiuipay_works`) into `src/assets/architecture/cusco/`:
+
+| Piece            | What it draws                                                                       | Confidence | Footprint    | Tris LOD0/LOD1 |
+| ---------------- | ----------------------------------------------------------------------------------- | ---------- | ------------ | -------------- |
+| `qollqa_works`   | The levelled terrace, low walls, ichu bundles, fieldstone heaps and a ramada        | inferred   | 23.6 × 5.6 m | 3,014 / 486    |
+| `qollqa_row`     | Four storehouses on the terrace                                                     | documented | 23.6 × 5.6 m | 4,418 / 1,442  |
+| `quiuipay_works` | The camp's walls part-raised, with heaps and bundles                                | inferred   | 26 × 20 m    | 4,872 / 898    |
+| `quiuipay`       | The walled camp (gate north), the guard's hall at the back and the prisoner's house | inferred   | 26 × 20 m    | 9,228 / 2,284  |
+
+The qollqas stand east of the army's camp at `(122, 78)`, facing it; the camp at Quiuipay north-west of the
+city at `(98, 146)`, its gate to the north. `m_cusco_1536` does not draw them.
+
 ## Attested elements and abstractions
 
-| Element | Source status | In game |
-| --- | --- | --- |
-| Ushnu / ceremonial platform | Documented Inca form | Stepped platform and gold-marked summit. |
-| Plaza and walled precinct | Documented Inca urban language | Open plaza, walls and gate. |
-| Cusco / Quipaipan setting | Documented campaign | Authored highland terrain and approach. |
-| Residential manzanas | Documented Inca urban language (`kancha` blocks); count and plan inferred | Two blocks of `wasi_row` around a street, shown as a typological abstraction. |
-| Exact Cusco plan | Not reproduced | Marked plausible; not presented as a survey. |
+| Element                     | Source status                                                             | In game                                                                       |
+| --------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Ushnu / ceremonial platform | Documented Inca form                                                      | Stepped platform and gold-marked summit.                                      |
+| Plaza and walled precinct   | Documented Inca urban language                                            | Open plaza, walls and gate.                                                   |
+| Cusco / Quipaipan setting   | Documented campaign                                                       | Authored highland terrain and approach.                                       |
+| Residential manzanas        | Documented Inca urban language (`kancha` blocks); count and plan inferred | Two blocks of `wasi_row` around a street, shown as a typological abstraction. |
+| Qollqas on the road         | Documented (LeVine 1992); the row of four is representative               | `qollqa_row` on its terrace.                                                  |
+| Camp at Quiuipay            | Documented (Sarmiento ch. LXV); plan inferred                             | Walled kancha with hall and house.                                            |
+| Exact Cusco plan            | Not reproduced                                                            | Marked plausible; not presented as a survey.                                  |
 
 ## Implementation
 
 - Mission data: `src/campaign/defs/missions/m6b_guerra_civil.ts`.
 - Site registry: `src/model/defs/sites.ts`; loader: `src/rendering/siteModels.ts`.
 - Heightfield: `scripts/build_cusco_heightmap.py` → `src/model/defs/cuscoHeightmap.ts`.
-- Heritage: `cusco_ushnu` in `src/model/defs/heritage.ts`.
+- Heritage: `cusco_ushnu`, and for m6b `quipaipan_qollqas` and `quiuipay`, in `src/model/defs/heritage.ts`.
 - Tests: `tests/e2e/campaign.spec.ts`, `tests/authored-sites.test.ts`,
   `tests/e2e/campaign-playtest.spec.ts`.
 
