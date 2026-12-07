@@ -192,12 +192,25 @@ the resource/tree materials likewise overlay generated slots via
 
 ## Vegetation
 
-Trees are instanced (`src/rendering/TreeInstances.ts`) with three canopy
-variants: `broad`, `needle` (conifer / high Andes), `frond` (jungle). The region
-profile sets `vegetation.density` and a `variants` weight map, so the Amazon is
-dense and frond-heavy while the coast is nearly bare and the high Andes mixes
-`broad`/`needle`. Tree chopping, fog culling and fall animation all run through
-the instance manager.
+Trees are instanced (`src/rendering/TreeInstances.ts`). The procedural canopies are the native
+`algarrobo`, `molle`, `sauce` and `pacay` plus the generic `broad`, `needle` and `frond` (jungle);
+a mission's Blender pack (`vegetationKit`) replaces them with modelled trees. The region profile sets
+`vegetation.density` and a `variants` weight map: the desert coasts carry algarrobo (huarango) and a few
+molles, the Andean valleys molle, pacay and willow, the high Andes molle and willow, and only the
+Amazon keeps `frond`. No regional default uses `needle`: there are no native conifers in the Andes.
+Tree chopping, fog culling and fall animation all run through the instance manager.
+
+Foliage colour is per map and per tree. The terrain palette's `foliage` multiplier tints every canopy
+(dusty olive on the desert coast, fresh green in the valleys, dark grey-green in the puna, saturated
+green in the montaña), and `foliageTintFor` adds a deterministic jitter from each tree's position (lighter
+or darker, yellower or bluer), so a stand reads as many trees instead of one stamp.
+
+Ground colour has the same per-palette control: the palette `grade` (saturation and white balance)
+applies to the final ground albedo after the mission's `groundTint`. The shared photo textures lean warm
+and the tints compound it, which made every Andean and coastal map read the same mustard. The puna
+grades to ochre, the north coast to warm sand, Lima's garúa coast to a greyer beige, and Arica to brown
+gravel; the Ayacucho basin takes a light one. Caral, Chavín, Moche, the Cusco valley and the Amazon keep
+no grade.
 
 **Ambient props and fauna** add life on top of the trees, also data-driven and
 visual-only: `src/model/defs/props.ts` scatters cacti, totora, rock clusters and

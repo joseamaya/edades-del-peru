@@ -21,6 +21,34 @@ const _euler = new THREE.Euler();
 const _swayM = new THREE.Matrix4();
 
 /**
+ * Per-tree foliage colour: the region's tint times a deterministic jitter from the tree's position, so
+ * a stand reads as many trees (some yellower, some bluer, lighter and darker) rather than one stamp.
+ * Pure: the same tree keeps its colour across reloads and saves.
+ */
+export function foliageTintFor(
+  x: number,
+  z: number,
+  region: readonly [number, number, number],
+  out = new THREE.Color(),
+) {
+  const h1 = fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453);
+  const h2 = fract(Math.sin(x * 39.3467 + z * 11.135) * 24634.6345);
+  const light = 0.86 + 0.24 * h1;
+  // -1 = drier, yellower leaf; +1 = fresher, bluer green.
+  const hue = h2 * 2 - 1;
+  out.setRGB(
+    region[0] * light * (1 - 0.07 * hue),
+    region[1] * light * (1 + 0.02 * hue),
+    region[2] * light * (1 + 0.1 * hue),
+  );
+  return out;
+}
+
+function fract(v: number): number {
+  return v - Math.floor(v);
+}
+
+/**
  * Smaller LOD0 radius on low quality / software rendering: LOD1 cards read as noisy discs up close,
  * while LOD0 near the camera costs only ~20k triangles.
  */
@@ -53,6 +81,8 @@ interface Slot {
   phase: number;
   visible: boolean;
   fallTime: number;
+  /** Canopy colour multiplier (region tint x per-tree jitter). */
+  tint: THREE.Color;
 }
 
 /**
@@ -79,8 +109,14 @@ export class TreeInstances {
   /** Distance from the camera focus inside which kit trees use LOD0 (0 = always LOD1). */
   kitLod0Radius = KIT_LOD0_RADIUS;
   private disposed = false;
+  private readonly foliage: readonly [number, number, number];
 
-  constructor(private scene: THREE.Scene) {
+  /** `foliage`: the map's canopy tint (terrain palette `foliage`), multiplied into every leaf. */
+  constructor(
+    private scene: THREE.Scene,
+    options: { foliage?: readonly [number, number, number] } = {},
+  ) {
+    this.foliage = options.foliage ?? [1, 1, 1];
     const trunkGeo = this.buildTrunkGeo();
     const canopyGeos: Record<TreeVariant, THREE.BufferGeometry> = {
       broad: this.buildCanopyGeo(2.35, 2.0, 3.15),
@@ -135,6 +171,8 @@ export class TreeInstances {
       mesh.receiveShadow = false;
       mesh.frustumCulled = false;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      // Allocated up front so the program compiles once with instance colours.
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3).fill(1), 3);
       mesh.name = `trees_canopy_${variant}`;
       this.canopyMesh[variant] = mesh;
       this.scene.add(mesh);
@@ -154,6 +192,7 @@ export class TreeInstances {
         phase: 0,
         visible: false,
         fallTime: 0,
+        tint: new THREE.Color(1, 1, 1),
       });
     }
     // Hand out low slots first so the procedural meshes only draw up to the highest slot in use
@@ -237,12 +276,16 @@ export class TreeInstances {
     s.phase = Math.random() * Math.PI * 2;
     s.visible = true;
     s.fallTime = 0;
+    foliageTintFor(x, z, this.foliage, s.tint);
     this.variantUse.set(variant, (this.variantUse.get(variant) ?? 0) + 1);
     if (slot >= this.highWater) this.highWater = slot + 1;
     this.syncCounts();
     if (this.kits.has(variant)) this.writeZero(slot);
     this.writeSlot(slot);
     this.zeroOtherCanopies(slot, variant);
+    const canopy = this.canopyMesh[variant];
+    canopy.setColorAt(slot, s.tint);
+    canopy.instanceColor!.needsUpdate = true;
     return slot;
   }
 
@@ -335,6 +378,10 @@ export class TreeInstances {
         mesh.receiveShadow = !part.leaf;
         mesh.frustumCulled = false;
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        if (part.leaf) {
+          mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3).fill(1), 3);
+          mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+        }
         mesh.name = `trees_kit_${model.id}_lod${lod}`;
         this.scene.add(mesh);
         return mesh;
@@ -373,7 +420,14 @@ export class TreeInstances {
         _scale.setScalar(s.scale);
         _swayM.compose(_pos, _q2, _scale);
         const parts = kit.model.lods[lod];
-        kit.meshes[lod].forEach((mesh, j) => mesh.setMatrixAt(n, parts[j].leaf ? _swayM : _m));
+        kit.meshes[lod].forEach((mesh, j) => {
+          if (parts[j].leaf) {
+            mesh.setMatrixAt(n, _swayM);
+            mesh.setColorAt(n, s.tint);
+          } else {
+            mesh.setMatrixAt(n, _m);
+          }
+        });
         kit.slots[lod].push(i);
       }
       kit.meshes.forEach((parts, lod) => {
@@ -385,6 +439,11 @@ export class TreeInstances {
           mesh.instanceMatrix.clearUpdateRanges();
           mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
           mesh.instanceMatrix.needsUpdate = true;
+          if (mesh.instanceColor) {
+            mesh.instanceColor.clearUpdateRanges();
+            mesh.instanceColor.addUpdateRange(0, mesh.count * 3);
+            mesh.instanceColor.needsUpdate = true;
+          }
         }
       });
     }

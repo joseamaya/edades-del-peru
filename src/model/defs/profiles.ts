@@ -329,7 +329,8 @@ export const MAP_PROFILES: Record<GeographicRegion, HistoricalMapProfile> = {
     elevation: { snowLine: 20 },
     climate: { aridity: 0.92, moisture: 0.28, temperature: 0.82 },
     water: { level: WATER_LEVEL, inland: false, wetland: true },
-    vegetation: { density: 0.06, variants: { broad: 1 } },
+    // Desert-coast trees: algarrobo (huarango) along the dry riverbeds, a few molles.
+    vegetation: { density: 0.06, variants: { algarrobo: 0.8, molle: 0.2 } },
     resources: { tree: 0.3, mine: 0.4, well: 0.2, berry: 0.15, hunt: 12, fishing: 8 },
     atmosphere: { fogDensity: 0.0016, sunWarmth: 1.05, skyTint: '#dfe4d8' },
     landmark: null,
@@ -359,7 +360,8 @@ export const MAP_PROFILES: Record<GeographicRegion, HistoricalMapProfile> = {
     elevation: { snowLine: 20 },
     climate: { aridity: 0.95, moisture: 0.22, temperature: 0.85 },
     water: { level: WATER_LEVEL, inland: false, wetland: false },
-    vegetation: { density: 0.04, variants: { broad: 1 } },
+    // Huarango groves of the southern quebradas, a few molles.
+    vegetation: { density: 0.04, variants: { algarrobo: 0.85, molle: 0.15 } },
     groundPbr: { sand: 'coastal_gravel' },
     resources: { tree: 0.25, mine: 0.45, well: 0.15, berry: 0.1, hunt: 8, fishing: 10 },
     atmosphere: { fogDensity: 0.0012, sunWarmth: 1.08, skyTint: '#e6e2d6' },
@@ -375,7 +377,8 @@ export const MAP_PROFILES: Record<GeographicRegion, HistoricalMapProfile> = {
     elevation: { snowLine: 15 },
     climate: { aridity: 0.1, moisture: 0.75, temperature: 0.45 },
     water: { level: WATER_LEVEL, inland: true, wetland: false },
-    vegetation: { density: 0.55, variants: { broad: 0.7, needle: 0.3 } },
+    // No conifers in the native Andes: the high-valley molle, pacay and riverbank willow.
+    vegetation: { density: 0.55, variants: { ...HIGH_VALLEY_TREE_MIX } },
     resources: { tree: 0.45, mine: 0.35, well: 0.2, berry: 0.2, hunt: 14, fishing: 0 },
     atmosphere: { fogDensity: 0.002, sunWarmth: 0.95, skyTint: '#cdd8d2' },
     landmark: null,
@@ -390,7 +393,8 @@ export const MAP_PROFILES: Record<GeographicRegion, HistoricalMapProfile> = {
     elevation: { snowLine: 13 },
     climate: { aridity: 0.15, moisture: 0.6, temperature: 0.3 },
     water: { level: WATER_LEVEL, inland: true, wetland: false },
-    vegetation: { density: 0.5, variants: { broad: 0.5, needle: 0.5 } },
+    // Molle on the dry slopes and willow by the streams; the warm-valley pacay stays below.
+    vegetation: { density: 0.5, variants: { molle: 0.6, sauce: 0.4, pacay: 0, broad: 0, needle: 0 } },
     groundPbr: { grass: 'puna_grass' },
     resources: { tree: 0.4, mine: 0.4, well: 0.25, berry: 0.15, hunt: 12, fishing: 0 },
     atmosphere: { fogDensity: 0.0008, sunWarmth: 0.98, skyTint: '#c8d4d8' },
@@ -406,7 +410,8 @@ export const MAP_PROFILES: Record<GeographicRegion, HistoricalMapProfile> = {
     elevation: { snowLine: 14 },
     climate: { aridity: 0.4, moisture: 0.5, temperature: 0.25 },
     water: { level: WATER_LEVEL, inland: true, wetland: true },
-    vegetation: { density: 0.15, variants: { needle: 0.7, broad: 0.3 } },
+    // Sparse willow and molle by the lake shore and the hamlets; no conifers.
+    vegetation: { density: 0.15, variants: { sauce: 0.6, molle: 0.4 } },
     groundPbr: { grass: 'puna_grass' },
     resources: { tree: 0.1, mine: 0.3, well: 0.4, berry: 0.15, hunt: 16, fishing: 6 },
     atmosphere: { fogDensity: 0.0015, sunWarmth: 0.9, skyTint: '#d2dadf' },

@@ -90,6 +90,11 @@ export class Terrain {
   /** Untouched weights, used as the base for wear/path painting. */
   private readonly splatBase: Uint8Array;
 
+  /** The map's canopy tint (palette `foliage`), handed to the tree instancer. */
+  get foliageTint(): [number, number, number] {
+    return this.palette.foliage ?? [1, 1, 1];
+  }
+
   constructor(
     size: number,
     resolution: number,
@@ -437,6 +442,8 @@ export class Terrain {
       rockTint: { value: paletteColor(this.palette.materials.rock) },
       snowTint: { value: paletteColor(this.palette.materials.snow) },
       textureMix: { value: this.palette.textureMix },
+      groundSaturation: { value: this.palette.grade?.saturation ?? 1 },
+      groundBalance: { value: new THREE.Vector3(...(this.palette.grade?.balance ?? [1, 1, 1])) },
       groundTint: { value: paletteColor(this.profile.groundTint ?? '#ffffff') },
       fogCapBoost: { value: this.palette.fogCapBoost ?? 0 },
       suppressSnow: { value: this.suppressSnow ? 1 : 0 },
@@ -508,6 +515,8 @@ export class Terrain {
         uniform vec3 rockTint;
         uniform vec3 snowTint;
         uniform float textureMix;
+        uniform float groundSaturation;
+        uniform vec3 groundBalance;
         uniform vec3 groundTint;
         uniform float fogCapBoost;
         uniform float suppressSnow;
@@ -671,6 +680,10 @@ ${FOW_DIM_GLSL}
           ground = (ground - 0.5) * groundContrast + 0.5;
           col = mix(col, ground, textureMix);
           col *= groundTint;
+          // Per-palette grade of the final albedo, after the mission tint: the shared photo textures carry a
+          // warm cast that the tints compound, so a palette pulls saturation and white balance back towards
+          // its own landscape (the palette grade in terrainPalettes.ts).
+          col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, groundSaturation) * groundBalance;
           col = mix(col, col * vec3(0.55, 0.52, 0.45), shore * 0.6);
           col = mix(col, col * (0.9 + 0.2 * detail2), 0.25);
 

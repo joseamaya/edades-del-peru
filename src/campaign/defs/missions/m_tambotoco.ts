@@ -92,7 +92,7 @@ export const mTambotoco: MissionDef = {
       density: 0.22,
       groundCover: 0.08,
       groundCoverWeights: { grass: 0, ichu: 1.6, pebble: 0, gravel: 0 },
-      variants: { molle: 0.75, sauce: 0.25, broad: 0, needle: 0 },
+      variants: { molle: 0.75, sauce: 0.25, pacay: 0, broad: 0, needle: 0 },
     },
     resources: { tree: 0.22 },
   },
