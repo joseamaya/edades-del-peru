@@ -59,8 +59,10 @@ describe('Tarapacá battle simulation', () => {
       game.destroy();
       setAutoStart(true);
     }
-    // The fixed-step simulation runs 70 s of game time; CI workers need more than Vitest's 5 s default.
-  }, 20_000);
+    // The fixed-step simulation runs 70 s of game time; CI workers need more than Vitest's 5 s default. Since
+    // the period tactics the Chilean line halts and fires before it closes, so the fight costs more to simulate
+    // (~11 s locally, ~27 s on CI).
+  }, 60_000);
 
   it('has no harvestable nodes on a one-day battle map', () => {
     const game = headlessMission('m_tarapaca');

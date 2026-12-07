@@ -87,7 +87,8 @@ describe('period tactics: authoring', () => {
   });
 });
 
-describe('period tactics: play', () => {
+// Each test simulates up to a few minutes of battle headless: seconds locally, several times that on CI.
+describe('period tactics: play', { timeout: 60_000 }, () => {
   it('halts the line at firing range, fires by ranks, then goes in with the bayonet', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
