@@ -29,3 +29,4 @@ Los valores viven en `src/model/defs/units.ts` (`bonusVs`) y se aplican en `comp
 - [`fuentes.md`](./fuentes.md) — bibliografía general del proyecto.
 - [`atuendos.md`](./atuendos.md) — armamento y protección por cultura (honda, arco, lanza, macana).
 - [`periodizacion.md`](./periodizacion.md) — corte 1532 para caballos y armas de fuego.
+- [`../design/batallas-de-epoca.md`](../design/batallas-de-epoca.md) — tácticas de cada periodo con fuentes y formaciones de las oleadas.

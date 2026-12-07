@@ -19,6 +19,7 @@ import type { SetpieceId } from '../model/defs/setpieces';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { AuthoredSiteId, DecorModelId } from '../model/defs/sites';
 import type { ModelSpec } from '../model/defs/units';
+import type { WaveOrder, WaveTactic } from './waveFormation';
 
 /** Normalized map point (0..1); resolved to world units from the mission map size. */
 export interface MissionAnchor {
@@ -367,6 +368,13 @@ export type TriggerEffect =
       objective?: 'base' | 'position';
       /** Attack-move here instead (a siege column marching on the city); overrides `objective`. */
       target?: MissionPoint;
+      /**
+       * Spawn the wave in its period's battle order (`waveFormation.ts`), facing its objective, instead of a
+       * random scatter inside `radius`; the body marches at its slowest man's pace.
+       */
+      formation?: WaveOrder;
+      /** The period tactic the formed wave plays at its objective (`BattleGroups`); needs `formation`. */
+      tactic?: WaveTactic;
     }
   | {
       type: 'reinforce';
@@ -375,6 +383,9 @@ export type TriggerEffect =
       pos: MissionPoint;
       radius?: number;
       objective?: 'base' | 'position';
+      /** Stand in this battle order, facing `facing` (an offset like `pos`), instead of a random scatter. */
+      formation?: WaveOrder;
+      facing?: MissionPoint;
     }
   /**
    * Retire a side's units: those within `radius` of `from` (all of them when `from` is omitted) march

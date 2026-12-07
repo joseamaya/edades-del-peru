@@ -1,5 +1,5 @@
 import type { Game } from '../core/Game';
-import type { Unit } from '../entities/Unit';
+import { unitSpacing, type Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 import {
   MissionDef,
@@ -15,7 +15,7 @@ import {
 } from './types';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import { BuildingKind, OrderKind, Resources, UnitKind } from '../core/types';
-import { distance2D } from '../util/math';
+import { angleTo, distance2D } from '../util/math';
 import { t } from '../i18n';
 import { commanderFor } from '../model/defs/commanders';
 import { BUILDING_DEFS } from '../model/defs/buildings';
@@ -24,9 +24,13 @@ import { unitBaseKind, unitClassFor, unitTrainableInPeriod } from '../model/defs
 import { phaseOrder } from '../model/defs/sitePhases';
 import type { MissionSave } from '../game/saveTypes';
 import { CAMERA_PITCH } from '../core/cameraMath';
+import { BattleGroups, type BattleMember } from './BattleGroups';
+import { facing, formationSlots, slotToWorld } from './waveFormation';
 
 /** Seconds between fire emissions. A shared tick keeps a burning skyline cheap and evenly paced. */
 const FIRE_TICK = 0.12;
+/** The two effects that put men on the board. */
+type WaveEffect = Extract<TriggerEffect, { type: 'wave' | 'reinforce' }>;
 
 /**
  * Mission controller: evaluates objectives and triggers every frame,
@@ -59,11 +63,14 @@ export class Mission {
   /** Fire ticks elapsed, so embers can be periodic without a second timer. */
   private fireTicks = 0;
   private onEnd: (win: boolean) => void;
+  /** Formed enemy waves playing their period tactic (`waveFormation.ts`). */
+  readonly battleGroups: BattleGroups;
 
   constructor(game: Game, def: MissionDef, onEnd: (win: boolean) => void) {
     this.game = game;
     this.def = def;
     this.onEnd = onEnd;
+    this.battleGroups = new BattleGroups(game);
     for (const o of def.objectives) this.objState.set(o.id, this.defaultState(o));
     if (def.layout?.site?.phase) game.setSitePhase(def.layout.site.phase);
   }
@@ -251,6 +258,7 @@ export class Mission {
     this.timer += dt;
     this.updateHoldTimers(dt);
     this.updateFires(dt);
+    this.battleGroups.update(dt);
     this.evalObjectives();
     if (this.ended) return;
     this.evalTriggers();
@@ -653,6 +661,18 @@ export class Mission {
     }
   }
 
+  /**
+   * Fire an authored trigger now, as if its condition held. The scene bench and the battle tests stage a
+   * mission's battles with it instead of playing the acts that lead to them.
+   */
+  runTrigger(id: string): boolean {
+    const tr = this.def.triggers.find((t) => t.id === id);
+    if (!tr) return false;
+    this.markFired(tr);
+    for (const fx of tr.effects) this.applyEffect(fx);
+    return true;
+  }
+
   private evalTriggers(): void {
     for (const tr of this.def.triggers) {
       const last = this.lastFired.get(tr.id);
@@ -706,22 +726,10 @@ export class Mission {
       // Reinforcements keep spawning at `pos`, next to the unit they join.
       const origin = this.resolvePoint(fx.type === 'wave' ? (fx.spawn ?? fx.pos) : fx.pos);
       const position = this.resolvePoint(fx.pos);
-      for (const u of fx.units) {
-        for (let i = 0; i < u.count; i++) {
-          const jitter = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
-          const k = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
-          const unit = this.game.spawnScriptedUnit(u.kind, fx.owner, origin.x + jitter, origin.z + k);
-          if (fx.owner === 1) {
-            // enemy waves attack a target: an explicit point, the objective position, or the player base
-            const t =
-              fx.type === 'wave' && fx.target
-                ? this.resolvePoint(fx.target)
-                : fx.objective === 'position'
-                  ? position
-                  : this.game.playerCenter(0);
-            unit.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: { x: t.x, z: t.z } });
-          }
-        }
+      if (fx.formation) {
+        this.spawnFormed(fx, origin, position);
+      } else {
+        this.spawnScattered(fx, origin, position);
       }
       // only waves heading to the player base announce the danger
       if (fx.type === 'wave' && (fx.objective === undefined || fx.objective === 'base')) {
@@ -729,6 +737,82 @@ export class Mission {
       }
       return;
     }
+    this.applyOtherEffect(fx);
+  }
+
+  /** Where an enemy wave presses: an explicit point, its objective position, or the player base. */
+  private waveObjective(fx: WaveEffect, position: { x: number; z: number }): { x: number; z: number } {
+    return fx.type === 'wave' && fx.target
+      ? this.resolvePoint(fx.target)
+      : fx.objective === 'position'
+        ? position
+        : this.game.playerCenter(0);
+  }
+
+  /**
+   * A formed wave: the men stand in their period's battle order at the spawn, facing the objective, and
+   * march as one body. An enemy wave with a tactic hands over to `BattleGroups`; without one each man
+   * attack-moves to his own file at the objective, at the slowest man's pace.
+   */
+  private spawnFormed(fx: WaveEffect, origin: { x: number; z: number }, position: { x: number; z: number }): void {
+    const order = fx.formation!;
+    const kinds = fx.units.flatMap((u) => new Array<UnitKind>(u.count).fill(u.kind));
+    const ranged = kinds.map((k) => unitClassFor(k) === 'ranged');
+    const objective = fx.owner === 1 ? this.waveObjective(fx, position) : null;
+    // A standing force (a reinforcement, a garrison) faces where it is told; a wave faces its objective.
+    const faceTo = fx.type === 'reinforce' && fx.facing ? this.resolvePoint(fx.facing) : objective;
+    const fwd = faceTo ? facing(origin, faceTo) : { x: 0, z: 1 };
+    const spacing = Math.max(1.5, ...kinds.map((k) => unitSpacing(k) + 0.1));
+    const slots = formationSlots(ranged, order, spacing);
+    // The Andean host is a crowd, not a drilled rank: loosen each man's place a little.
+    const jitter = order === 'host' ? spacing * 0.35 : 0;
+    const members: BattleMember[] = [];
+    const units: Unit[] = [];
+    kinds.forEach((kind, i) => {
+      const jx = (this.game.rng.float() - 0.5) * 2 * jitter;
+      const jz = (this.game.rng.float() - 0.5) * 2 * jitter;
+      const slot = { lateral: slots[i].lateral + jx, depth: slots[i].depth + jz };
+      const at = slotToWorld(origin, fwd, slot);
+      const unit = this.game.spawnScriptedUnit(kind, fx.owner, at.x, at.z);
+      unit.yaw = unit.targetYaw = angleTo(0, 0, fwd.x, fwd.z);
+      members.push({ id: unit.id, ranged: ranged[i], ...slot });
+      units.push(unit);
+    });
+    if (!objective) return;
+    if (fx.type === 'wave' && fx.tactic) {
+      this.battleGroups.add(fx.owner, objective, fwd, fx.tactic, members);
+      return;
+    }
+    // A force told to hold (`objective: 'position'`) keeps its ranks where it stands; a wave marches its
+    // files onto the objective at the slowest man's pace.
+    const holds = fx.objective === 'position' && !(fx.type === 'wave' && fx.target);
+    const slowest = Math.min(...units.map((u) => u.stats.speed));
+    units.forEach((unit, i) => {
+      const goal = holds
+        ? { x: unit.pos.x, z: unit.pos.z }
+        : slotToWorld(objective, fwd, { lateral: members[i].lateral, depth: 0 });
+      unit.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: goal });
+      if (!holds) unit.moveSpeedLimit = slowest;
+    });
+  }
+
+  /** The legacy wave: each man at a random point inside `radius`, each on his own attack-move. */
+  private spawnScattered(fx: WaveEffect, origin: { x: number; z: number }, position: { x: number; z: number }): void {
+    for (const u of fx.units) {
+      for (let i = 0; i < u.count; i++) {
+        const jitter = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
+        const k = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
+        const unit = this.game.spawnScriptedUnit(u.kind, fx.owner, origin.x + jitter, origin.z + k);
+        if (fx.owner === 1) {
+          // enemy waves attack a target: an explicit point, the objective position, or the player base
+          const t = this.waveObjective(fx, position);
+          unit.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: { x: t.x, z: t.z } });
+        }
+      }
+    }
+  }
+
+  private applyOtherEffect(fx: Exclude<TriggerEffect, WaveEffect>): void {
     switch (fx.type) {
       case 'strike': {
         const p = this.resolvePoint(fx.pos);
@@ -1172,6 +1256,7 @@ export class Mission {
       delivered: [...this.delivered.entries()],
       heritage: this.game.getVisitedHeritage(),
       deferredActivations: [...this.deferredActivations.entries()],
+      battleGroups: this.battleGroups.toSave(),
     };
   }
 
@@ -1202,6 +1287,7 @@ export class Mission {
     this.stalledHolds.clear();
     this.deferredActivations = new Map(s.deferredActivations ?? []);
     this.delivered = new Map(s.delivered ?? []);
+    this.battleGroups.applySave(s.battleGroups);
     this.game.setVisitedHeritage(s.heritage ?? []);
     this.restoreSitePhase();
     this.restoreTriggerWorldState();

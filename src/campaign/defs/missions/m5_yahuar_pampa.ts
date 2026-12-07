@@ -26,6 +26,12 @@ const ALLIES_HILLS = { dx: 226, dz: 128 };
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
 const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GATE.z };
+/**
+ * The Chanca columns fight as an Andean host (`waveFormation.ts`): the slingers open the battle as a screen
+ * ahead of the club-and-mace mass, which holds behind them and then closes (Cobo, lib. XIV; Sarmiento
+ * ch. XXVII). They halt this far short of the Cusco stand, about the Carmenca works on the first column's road.
+ */
+const CHANCA_ASSAULT = { kind: 'barrage' as const, seconds: 15, standoff: 30 };
 /** A work turn at the pircas and at the House of the Sun: the crew eats from the store while it builds. */
 const YAHUAR_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
 
@@ -177,8 +183,8 @@ export const m5YahuarPampa: MissionDef = {
     ],
     units: [
       { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(8), dz: chancaLength(8), tag: 'cusi_yupanqui', count: 1 },
-      { kind: UnitKind.SOLDIER, dx: chancaLength(6), dz: chancaLength(10), count: 6 },
-      { kind: UnitKind.INCA_SLINGER, dx: chancaLength(10), dz: chancaLength(10), count: 2 },
+      { kind: UnitKind.SOLDIER, dx: chancaLength(6), dz: chancaLength(10), count: 12 },
+      { kind: UnitKind.INCA_SLINGER, dx: chancaLength(10), dz: chancaLength(10), count: 8 },
       // The townspeople who stayed: they bring the stone for the Carmenca pircas.
       { kind: UnitKind.WORKER, dx: -chancaLength(4), dz: -chancaLength(2), count: 5 },
     ],
@@ -360,12 +366,14 @@ export const m5YahuarPampa: MissionDef = {
           type: 'reinforce',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 5 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
+            { kind: UnitKind.SOLDIER, count: 10 },
+            { kind: UnitKind.MUSKETEER, count: 4 },
           ],
           pos: { dx: CHANCA_CITY.x * CHANCA_MAP_SIZE, dz: CHANCA_CITY.z * CHANCA_MAP_SIZE },
           radius: chancaLength(4),
           objective: 'position',
+          formation: 'host',
+          facing: { ref: 'player', dx: 0, dz: 0 },
         },
       ],
     },
@@ -415,11 +423,17 @@ export const m5YahuarPampa: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
+          // `musketeer` is the legacy ranged id: in this era, the Chanca slingers.
+          units: [
+            { kind: UnitKind.SOLDIER, count: 12 },
+            { kind: UnitKind.MUSKETEER, count: 6 },
+          ],
           spawn: CHANCA_WAVE_CARMENCA,
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),
+          formation: 'host',
+          tactic: CHANCA_ASSAULT,
         },
       ],
     },
@@ -432,13 +446,15 @@ export const m5YahuarPampa: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 5 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
+            { kind: UnitKind.SOLDIER, count: 10 },
+            { kind: UnitKind.MUSKETEER, count: 4 },
           ],
           spawn: CHANCA_WAVE_WEST,
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),
+          formation: 'host',
+          tactic: CHANCA_ASSAULT,
         },
         { type: 'dialogue', text: '¡Otra columna sube por el camino del Apurímac, al oeste!' },
       ],
@@ -455,24 +471,28 @@ export const m5YahuarPampa: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 6 },
-            { kind: UnitKind.INCA_SLINGER, count: 3 },
+            { kind: UnitKind.INCA_WARRIOR, count: 12 },
+            { kind: UnitKind.INCA_SLINGER, count: 6 },
           ],
           pos: ALLIES_HILLS,
           radius: chancaLength(4),
           objective: 'position',
+          formation: 'host',
+          facing: CARMENCA,
         },
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 6 },
-            { kind: UnitKind.MUSKETEER, count: 3 },
+            { kind: UnitKind.SOLDIER, count: 14 },
+            { kind: UnitKind.MUSKETEER, count: 6 },
           ],
           spawn: CHANCA_WAVE_SOUTH,
           pos: CHANCA_CAMP_STAND,
           target: CHANCA_CAMP_STAND,
           radius: chancaLength(6),
+          formation: 'host',
+          tactic: CHANCA_ASSAULT,
         },
         {
           type: 'dialogue',
@@ -520,6 +540,17 @@ export const m5YahuarPampa: MissionDef = {
           image: 'media/chanca/intro-coricancha.webp',
           text: 'Pasan los años. Cusi Yupanqui reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada y vuelve a levantar la casa del Sol: primero desmonta la vieja Inticancha.',
         },
+        // Years have passed and the works are the state's: crews come by turns (mit'a), not only the townspeople
+        // who carried stone to Carmenca and may have fallen in the assault (D'Altroy, The Incas, on labour duty).
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.WORKER, count: 6 }],
+          pos: INTICANCHA_GATE,
+          radius: chancaLength(3),
+          objective: 'position',
+        },
+        { type: 'dialogue', text: "Llegan por turnos las cuadrillas de la mit'a para la obra de la casa del Sol." },
         { type: 'objective', objectiveId: 'a4_desmonte', state: 'activate' },
         { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate' },
         { type: 'camera', pos: INTICANCHA_GATE, zoom: 50, seconds: 2.5 },

@@ -12,6 +12,7 @@ import type {
 } from '../core/types';
 import type { GameSettings } from '../core/Config';
 import type { ObjState } from '../campaign/types';
+import type { BattleGroupSave } from '../campaign/BattleGroups';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { MatchStatsSave } from './matchStats';
 
@@ -132,6 +133,8 @@ export interface MissionSave {
   heritage?: HeritageBuildingId[];
   /** Triggers that requested an objective whose prerequisite was still pending (optional for older saves). */
   deferredActivations?: [string, boolean][];
+  /** Formed enemy waves still marching or in their barrage (optional for older saves). */
+  battleGroups?: BattleGroupSave[];
 }
 
 export interface TutorialSave {

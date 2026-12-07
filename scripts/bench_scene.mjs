@@ -30,6 +30,7 @@ import {
  * fire, cooking smoke), the act IV drought and 30 extra workers, viewed over the Sacred City.
  * `--stage=camp` measures Act III at `foundation`: the Pyramid Mayor under construction, the camp and
  * its six-worker crew, viewed from the south-west.
+ * `--stage=battle` measures the mission's peak battle from its own authored waves (`BATTLE_STAGES`).
  */
 const mission = cliArg('mission') ?? 'm1_caral';
 const stage = cliArg('stage') ?? 'opening';
@@ -155,7 +156,10 @@ const BUDGETS = {
   // Carmenca works and their crews, a morning light) measures 580,295 / 367; the clearings round the House of
   // the Sun reseat the trees, 89,332 / 16 kit. Scene cap ratcheted to 640k (~10 %), the kit cap re-recorded at
   // 95k / 17.
-  m5_yahuar_pampa: { sceneTriangles: 640_000, sceneDrawCalls: 378, kitTriangles: 95_000, kitDrawCalls: 17 },
+  // 2026-12-07 (`--gpu`, period battles): the Cusco defenders grow from 9 to 21 and the Ichupampa garrison from
+  // 7 to 14 (docs/design/batallas-de-epoca.md). Each soldier is a skinned rig of ~5 draws with its shadow, so the
+  // opening measures 626,183 / 453 (45 rigs). Re-recorded at 660k / 495 (~5 % / ~9 %).
+  m5_yahuar_pampa: { sceneTriangles: 660_000, sceneDrawCalls: 495, kitTriangles: 95_000, kitDrawCalls: 17 },
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
   // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
   // and the 8-call cap leaves two calls of headroom.
@@ -246,7 +250,14 @@ const BUDGETS = {
   // same ~15 % triangle headroom.
   // 2026-12-05 (`--gpu`, the four-act rebuild): 511,759 / 434 with an 85,956 / 13 kit; ratcheted to
   // 565k / 480 (~10 %).
-  m5_yahuar_pampa_late: { sceneTriangles: 565_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 18 },
+  // 2026-12-07 (`--gpu`, period battles): the doubled garrison stands in this view; 553,005 / 516 (69 rigs at
+  // ~5 draws each). Re-recorded at 580k / 550 (~5 % / ~7 %).
+  m5_yahuar_pampa_late: { sceneTriangles: 580_000, sceneDrawCalls: 550, kitTriangles: 100_000, kitDrawCalls: 18 },
+  // The peak of the battle (`--stage=battle`, `BATTLE_STAGES`): the Carmenca and western columns in host order
+  // against the Cusco defenders, 77 rigs on screen. First measured 2026-12-07 (`--gpu`): 669,714 / 549 with a
+  // 57,604 / 10 kit. Over §7's targets like every battle view; the rigs are ~64 % of the calls (no instancing,
+  // see the plan's crowd-rendering step). Caps ~7 % / ~9 % over.
+  m5_yahuar_pampa_battle: { sceneTriangles: 720_000, sceneDrawCalls: 600, kitTriangles: 95_000, kitDrawCalls: 17 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
@@ -285,6 +296,16 @@ const BUDGETS = {
     kitDrawCalls: 8,
   },
 };
+/**
+ * `--stage=battle`: the battle at its peak, from the mission's own authored waves fired through
+ * `Mission.runTrigger` (not a hand-staged roster), played `seconds` so the formed hosts stand on their halt
+ * line, and framed at `focus` (world metres).
+ */
+const BATTLE_STAGES = {
+  // Act II: the Carmenca and western columns (18 + 14 Chancas in host order) against the Cusco defenders.
+  m5_yahuar_pampa: { triggers: ['t_pircas', 't_wave_2'], seconds: 22, focus: { x: 139, z: 142 } },
+};
+
 /** Late views staged from the mission's own roster (see the late branch below). */
 const ROSTER_LATE_MISSIONS = [
   'm_lima_1821',
@@ -406,7 +427,7 @@ try {
   }
   await page.waitForTimeout(2000);
   const result = await page.evaluate(
-    ({ kitPattern, stage, mission, quality, attribute, rosterLate }) => {
+    ({ kitPattern, stage, mission, quality, attribute, rosterLate, battle }) => {
       const g = window.game;
       const kit = new RegExp(kitPattern);
       // Pin the requested preset (same call as bench.mjs: it does not persist the choice) and freeze the
@@ -424,6 +445,19 @@ try {
         g.setSitePhase('foundation');
         const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
         p = { x: site.x - 10, z: site.z + 30 };
+      }
+      if (stage === 'battle') {
+        // The act card the first wave opens would hold the mission clock: play the battle through it.
+        g.isCinematicActive = () => false;
+        // The mission card pauses the match: play it, or the columns stand at their spawn.
+        if (g.getPaused()) g.togglePause();
+        for (const id of battle.triggers) g.mission.runTrigger(id);
+        let t = 1;
+        for (let i = 0; i < battle.seconds * 20; i++) {
+          g.update(0.05, t);
+          t += 0.05;
+        }
+        p = battle.focus;
       }
       if (stage === 'late') {
         if (g.sitePhasePlan) {
@@ -692,6 +726,7 @@ try {
       quality,
       attribute,
       rosterLate: ROSTER_LATE_MISSIONS.includes(mission),
+      battle: BATTLE_STAGES[mission] ?? null,
     },
   );
   if (shotFile) {
@@ -772,8 +807,7 @@ try {
       )
     : null;
 
-  const budget =
-    stage === 'late' ? BUDGETS[`${mission}_late`] : stage === 'camp' ? BUDGETS[`${mission}_camp`] : BUDGETS[mission];
+  const budget = stage === 'opening' ? BUDGETS[mission] : BUDGETS[`${mission}_${stage}`];
   const gl = await readGlRenderer(page);
   const gpuInfo = { ...gl, software: isSoftwareRenderer(`${gl.renderer} ${gl.vendor}`) };
   const report = {

@@ -722,7 +722,7 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
     const m = g.mission;
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    let workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !enemy || workers.length < 4) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
     const res = () => g.players[0].resources;
@@ -837,6 +837,9 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
     );
 
     // Act IV: years later, take the old Inticancha down, hand over the cut stone, raise the House of the Sun.
+    const townsfolk = ids(workers).length;
+    // The mit'a crews join the survivors: like a player, select every living worker for the works.
+    workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead);
     const gate = point('a4_desmonte');
     const desmonte = runUntil('a4_desmonte', 120, () => bot.move(ids(workers).slice(0, 2), gate.x, gate.z));
     phases.desmonte = g.sitePhase;
@@ -866,6 +869,7 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
       piedraSol,
       loadsIV,
       obra,
+      townsfolk,
       phases,
       marks,
       minutes: Math.round(bot.time() / 6) / 10,
