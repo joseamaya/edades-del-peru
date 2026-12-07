@@ -126,6 +126,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_vilcabamba') return null;
     return { ...save, version: 20 };
   },
+  // v20 → v21 rebuilt m7_tupac_amaru into four acts (the provisions at Tungasuca, Sangarará, the siege line,
+  // the retreat) with site phases: a mid-mission save points at objectives that no longer exist.
+  20: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm7_tupac_amaru') return null;
+    return { ...save, version: 21 };
+  },
 };
 
 export type MigrationResult =

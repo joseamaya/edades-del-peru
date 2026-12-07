@@ -722,6 +722,11 @@ slot is absent (offline / without assets).
   Regenerate with `node scripts/capture_colonial_intro.mjs` (one with `--only=ID`) after art changes.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-valle`; the three intro beats use the
   valley, Sangarará and Cusco captures; the victory epilogue uses `intro-epilogo`.
+- **Act cards (2026-12-06)**: `intro-alzamiento.webp` (Act I: the provisions ramada going up at Tungasuca,
+  the camp and its chapel behind) and `intro-trincheras.webp` (Act III: the siege parapets going up on the edge
+  of the city's terrace, the diggers at work) are captured by `scripts/capture_virreinato_arc.mjs
+  --mission=m7_tupac_amaru` at their site phases (`alzamiento`, `cerco_obras`), 960x540 WebP q58 with the
+  label layer hidden; Act II uses `intro-sangarara` and Act IV `intro-cusco`.
 - **Content**: project-owned game renders (authored Cusco heightfield, the reused `colonial_site` plaza and
   chapel, the procedural camp and the units). They are recreations of the game's own scenes: never
   historical photographs, and not Blender renders (so not in `src/art/manifest.json`).
@@ -1040,6 +1045,11 @@ slot is absent (offline / without assets).
   The mission heightfield levels a terrace under the parapet and a pad under the ramada
   (`scripts/build_geographic_heightmaps.py`, `VILCABAMBA_GALGAS` / `VILCABAMBA_FARDOS`). Manifests cite
   `docs/historia/campanas/vilcabamba.md`. Art review pending.
+- **m7_tupac_amaru works** (`colonial_site`): the same `fardos_works` / `fardos` as the provisions ramada at
+  Tungasuca, and two `pirca_works` / `pirca` runs as the siege line on the eastern edge of the city's terrace,
+  either side of a 5 m gate. `inferred`: Micaela Bastidas's provisioning and the rebel camp above Cusco are
+  documented (Stavig 1999; Walker 2014), not their form. Placed by `src/model/defs/tupacWorks.ts` and swapped
+  by the site's phases; no new files. Manifests cite their first missions. Art review pending.
 
 ### Independence architecture kit (m8_independencia, m_brena)
 

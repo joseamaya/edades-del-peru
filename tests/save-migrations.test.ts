@@ -63,9 +63,10 @@ describe('save migrations', () => {
     const oldM3 = snapshot(6);
     oldM3.settings = { missionId: 'm3_moche_recuay' } as never;
     expect(migrateSave(oldM3).status).toBe('too-old');
-    const m7V6 = snapshot(6);
-    m7V6.settings = { missionId: 'm7_tupac_amaru' } as never;
-    expect(migrateSave(m7V6).status).toBe('migrated');
+    // (m7 itself is dropped again at v21, so an untouched mission stands in for it.)
+    const m2V6 = snapshot(6);
+    m2V6.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V6).status).toBe('migrated');
     // m4 moved from 192 m to 256 m on the next version.
     const oldM4 = snapshot(7);
     oldM4.settings = { missionId: 'm4_wari' } as never;
@@ -164,6 +165,13 @@ describe('save migrations', () => {
     const m2V19 = snapshot(19);
     m2V19.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V19).status).toBe('migrated');
+    // La Gran Rebelión was rebuilt into four acts, with the provisions and the siege line raised by work turns.
+    const oldAmaru = snapshot(20);
+    oldAmaru.settings = { missionId: 'm7_tupac_amaru' } as never;
+    expect(migrateSave(oldAmaru).status).toBe('too-old');
+    const m2V20 = snapshot(20);
+    m2V20.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V20).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

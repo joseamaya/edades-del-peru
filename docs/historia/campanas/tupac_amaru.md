@@ -30,17 +30,21 @@
   ciudad al noroeste. El transecto de 256 m comprime unos 100 km del valle del Vilcanota; Tungasuca, a pocos
   kilómetros de Tinta, se dibuja junto al campamento (al sureste, aunque en el terreno queda al
   suroeste).
-- **En el juego**: tres actos. **Tinta–Tungasuca (1780)**: la rebelión reúne el avituallamiento con
-  Micaela y levanta el cuartel. **Sangarará (18 nov 1780)**: la expedición de Landa, salida del Cusco,
-  acampa en el pueblo, se encierra en la iglesia y la rebelión la vence. **El cerco del Cusco (ene 1781)**:
-  la carta del acto cuenta la campaña del Collao y que el socorro de Avilés ya ha entrado en la ciudad;
-  Micaela recuerda que pidió marchar sobre el Cusco tras Sangarará. Las laderas se ocupan, las salidas de la
-  guarnición y de las milicias leales presionan la línea y el cerco se deshace por las deserciones: la misión
-  termina con la retirada de Túpac Amaru hacia Tungasuca, no con la toma de la ciudad. La llegada de Del
-  Valle y Areche, la captura en Langui y la ejecución del 18 de mayo de 1781 quedan en la victoria y el
-  epílogo. La victoria es táctica: salvar a la dirigencia y al ejército cuando la historia ya había decidido
-  la derrota. Los rebeldes tuvieron **pocas piezas ligeras, fundidas o capturadas**, pero ningún tren de
-  artillería profesional ni fortificaciones; la misión no les da artillería entrenable. Las oleadas realistas
+- **En el juego**: cuatro actos. **I · El alzamiento (nov 1780)**: la rebelión levanta el cuartel, lleva
+  350 de comida a la ramada de Tungasuca y los obreros arman las cargas para la marcha (un turno de trabajo):
+  el avituallamiento de Micaela es la economía del acto. **II · Sangarará (18 nov 1780)**: la expedición de
+  Landa, salida del Cusco, acampa en el pueblo, se encierra en la iglesia y la rebelión la vence.
+  **III · El cerco del Cusco (ene 1781)**: la carta del acto cuenta la campaña del Collao y que el socorro de
+  Lima ya ha entrado en la ciudad; Micaela recuerda que pidió marchar sobre el Cusco tras Sangarará. La
+  rebelión lleva 300 de piedra a una línea frente a la ciudad y alza pircas con fosos delante mientras una
+  partida tantea las obras; después sostiene la línea contra las salidas de la guarnición y de las milicias
+  leales. **IV · La retirada**: el cerco se deshace por las deserciones y la misión termina con la retirada de
+  Túpac Amaru hacia Tungasuca, no con la toma de la ciudad. La llegada de Del Valle y Areche, la captura en
+  Langui y la ejecución del 18 de mayo de 1781 quedan en la victoria y el epílogo. La victoria es táctica:
+  salvar a la dirigencia y al ejército cuando la historia ya había decidido la derrota. Los rebeldes tuvieron
+  **pocas piezas ligeras, fundidas o capturadas**, pero ningún tren de artillería profesional; la misión no
+  les da artillería entrenable. La ramada de víveres y la línea de pircas y fosos son **inferidas**: el
+  avituallamiento y el campamento sobre el Cusco están documentados, no su forma. Las oleadas realistas
   son una abstracción del asalto, no una orden de batalla literal. El jugador entrena **milicias**; los
   pocos **fusileros** y los dos jinetes del inicio representan armas y caballos capturados y no se
   reemplazan. Los realistas de 1780 llevan **tricornio** (el bicornio lo sustituye a finales de los años
@@ -61,6 +65,8 @@
 | Ejército de Del Valle y Areche (24 feb 1781) | Documentado | Se cuenta en la victoria y el epílogo. |
 | Checacupe/Combapata y captura en Langui | Documentado | Abril de 1781; cifras aproximadas. |
 | Micaela Bastidas y el avituallamiento | Documentado | Papel central en la organización y la intendencia. |
+| Ramada de víveres en Tungasuca | Inferido | El acopio de víveres está documentado (cartas de Micaela; Stavig; Walker); la ramada y las cargas son una forma plausible. |
+| Línea de pircas y fosos frente al Cusco | Inferido | El campamento rebelde sobre la ciudad está documentado; su traza y sus parapetos no. La línea se dibuja al este de la ciudad por la geometría del mapa. |
 | Diego Cristóbal Túpac Amaru y la continuidad hasta 1783 | Documentado | La rebelión no termina con la ejecución de mayo de 1781. |
 | Ejecución de Túpac Amaru y Micaela (18 may 1781) | Documentado | Se cuenta en el epílogo, fuera de pantalla. |
 | Cifras de tropas | Aproximado | Las fuentes varían; no se muestran como dato duro. |

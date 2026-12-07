@@ -112,7 +112,7 @@ describe('authored campaign sites', () => {
     const painted = sampleAuthoredGround(site.heightField!, site.anchor.x, site.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the Cusco plaza is painted dirt').toBeGreaterThan(0.2);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['colonial_church']);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['colonial_church', 'tupac_viveres', 'tupac_trincheras']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(25, 3);
     expect(site.heritageProxies[0]?.d).toBeCloseTo(13.5, 3);
     expect(site.heritageProxies[0]?.h).toBeCloseTo(15, 3);

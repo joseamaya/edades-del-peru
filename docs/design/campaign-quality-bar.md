@@ -374,8 +374,33 @@ intro/epilogue and bench scenes); its art was approved on 2026-11-23. The HUD la
 | Art         | Met                 | The draft `m7_colonial-intro` record was removed in the art reconciliation (a Workbench blockout with no ground, sky or people; the opening uses the in-engine capture). The colonial site view was approved on 2026-11-23 (see the review record). |
 | Performance | Met                 | `bench_scene.mjs`: opening ~537k tris / 661–665 calls, late ~811k / 1083, under the recorded first-pass caps; `yarn bench:check` green.                                                                                                             |
 | Scale       | Met                 | 256 m map, 128² painted ground over 256 m, `unitSpeedScale: 0.75` → worker crossing ≈2:22; `tests/campaign-scale.test.ts`.                                                                                                                          |
-| Pacing      | Pending (exception) | The real-command bot reaches the ending in ~7 min of simulated time; the agreed 20–30 min human path is still unmeasured. The model pattern's 30–40 band is documented as an exception in `colonial-model-mission.md`.                              |
-| Site        | Met (exception)     | No construction phases: Cusco is a city in use, not a monument the player builds; recorded here and in `colonial-site.md`.                                                                                                                          |
+| Pacing      | Met (2026-12-06)    | Superseded by the four-act rebuild below: the bot takes ~10.1 simulated minutes, locked to 9–20.                                                                                                                                                    |
+| Site        | Met (2026-12-06)    | Superseded by the four-act rebuild below: the city stays in use, and the rebellion's works are the site's phases.                                                                                                                                  |
+
+## La Gran Rebelión playable status (m7_tupac_amaru)
+
+Raised to Caral quality on 2026-12-06: four acts, with the provisions at Tungasuca and the siege line before Cusco
+raised by deliveries and work turns on the site's own phases (`alzamiento` → `acopio` → `cerco_obras` → `cerco`).
+
+| Gate        | m7_tupac_amaru                                                                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| History     | Met: `docs/historia/campanas/tupac_amaru.md` with a certainty table; the provisions ramada and the siege line carry their own (inferred) rows.                                 |
+| Identity    | Met: raise the cuartel and the provisions, win at Sangarará, lay the siege line, hold it and withdraw Túpac; Micaela optional.                                                 |
+| Play        | Met (automated): four acts complete with real build/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~10.1). A human playtest remains recommended. |
+| Contract    | Met: Acts I–IV goals hidden until their act after the cuartel, the deliveries show live progress, Túpac's death an explicit defeat.                                           |
+| Onboarding  | Met: three-step tutorial (the cuartel, delivering the provisions, guarding the diggers in «Agresivo»), briefing and Codex.                                                   |
+| Closure     | Met: the retreat; the victory text and epilogue tell the capture at Langui and the execution of 18 May 1781.                                                                 |
+| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                              |
+| Visuals     | Partial: the approved colonial site, the provisions ramada and the parapets (Cusco kit pieces reused from Vilcabamba and Cusco 1536) with crews.                             |
+| Site        | Met: `alzamiento` (the ramada going up) → `acopio` (the loads made up) → `cerco_obras` (the parapets going up) → `cerco` (standing, a watch behind); both are work turns.     |
+| Persistence | Met: save/load round-trip during the Sangarará hold keeps the `acopio` phase (`save-campaign.spec.ts`); `SAVE_VERSION` 21 drops pre-rework saves.                            |
+| Tests       | Met: `tests/tupac-amaru.test.ts`, the colonial layout and authored-site tests, scale, `campaign.spec.ts` and the four-act playtest.                                         |
+| Docs        | Met: dossier, `colonial-model-mission.md`, `colonial-site.md`, PROVENANCE and this table.                                                                                    |
+| Performance | Met (2026-12-06, `--gpu`): opening 531,084 tris / 363 calls under 595k / 710, late (`cerco`) 503,462 / 401 under 860k / 1,140.                                               |
+| Art         | Pending: the reused `fardos_works`, `fardos`, `pirca_works` and `pirca` (`confidence: inferred`) stay `reviewed: false` until the owner approves them.                      |
+| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                 |
+| Opening     | Met: three narrated beats, four act cards (`intro-alzamiento` and `intro-trincheras` new) and the epilogue backdrop.                                                         |
+| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                          |
 
 ## La Independencia gold-master status (m8)
 

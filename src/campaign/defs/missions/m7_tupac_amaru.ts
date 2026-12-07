@@ -2,6 +2,7 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import { highValleyVegetation } from '../../../model/defs/profiles';
 import type { MissionDef } from '../../types';
 import { COLONIAL_MAP_SIZE, colonialLength } from '../../../model/defs/colonialSite';
+import { TUPAC_TRINCHERA_GATE, TUPAC_TRINCHERA_REAR, TUPAC_VIVERES_FRONT } from '../../../model/defs/tupacWorks';
 
 // The 256 m Andean transect compresses Tinta/Tungasuca, the Sangarará road and Cusco. The composition
 // was authored for 192 m and is sampled 4/3 larger. Cusco (-13.52, -71.97) and Sangarará (-13.95, -71.61)
@@ -34,6 +35,17 @@ const TUPAC_DEPARTURE = { x: 0.8, z: 0.78 } as const;
 const TUPAC_SANGARARA_GARRISON = { dx: TUPAC_SANGARARA.dx, dz: TUPAC_SANGARARA.dz - colonialLength(32) } as const;
 // The Cusco sortie musters west of the city, on the far side from the siege line, before marching on it.
 const TUPAC_CUSCO_SORTIE = { dx: colonialLength(32), dz: colonialLength(80) } as const;
+// The works of the rebellion (world metres, as objective points take them): the provisions ramada at
+// Tungasuca and the siege line on the eastern edge of the city's terrace (src/model/defs/tupacWorks.ts).
+const VIVERES = { dx: TUPAC_VIVERES_FRONT.x, dz: TUPAC_VIVERES_FRONT.z } as const;
+const TRINCHERA_REAR = { dx: TUPAC_TRINCHERA_REAR.x, dz: TUPAC_TRINCHERA_REAR.z } as const;
+const TRINCHERA_GATE = { dx: TUPAC_TRINCHERA_GATE.x, dz: TUPAC_TRINCHERA_GATE.z } as const;
+// Behind the line, where the rebels hold it against the sorties.
+const LINE_HOLD = { dx: TUPAC_TRINCHERA_GATE.x + 6, dz: TUPAC_TRINCHERA_GATE.z } as const;
+// The sorties come out along the street that leaves the city east, towards the line's gate.
+const CUSCO_STREET = { dx: 104, dz: 120 } as const;
+// A work turn: the crew raising a work eats from the store while it stands at it.
+const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
 const ROYALIST_COLUMN = [
   { kind: UnitKind.SOLDIER, count: 3 },
   { kind: UnitKind.RIFLEMAN, count: 1 },
@@ -113,7 +125,8 @@ export const m7TupacAmaru: MissionDef = {
   startingEra: Era.VICEROYALTY,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 1000, wood: 700, silver: 900, stone: 400 },
+  // Below what the acts ask for: the provisions and the siege stone are gathered, not found in the store.
+  startingResources: { food: 150, wood: 500, silver: 400, stone: 40 },
   start: {
     units: [
       { kind: UnitKind.RIFLEMAN, dx: colonialLength(6), dz: -colonialLength(6), count: 1, tag: 'tupac_amaru' },
@@ -125,7 +138,7 @@ export const m7TupacAmaru: MissionDef = {
   },
   // The royalist pressure is scripted (Sangarará, the Cusco sorties and the pursuit); the city does not
   // run an economy of its own. The rebels had a few light pieces, cast or captured, but no professional
-  // artillery train and no professional fortifications.
+  // artillery train; the siege line is field pircas and ditches, not a fortress.
   enemy: { active: false, difficulty: 'normal', aggression: 0 },
   tutorial: true,
   modelMission: true,
@@ -221,7 +234,7 @@ export const m7TupacAmaru: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Levanta la rebelión',
-      text: 'Túpac Amaru II manda el ejército y Micaela Bastidas, el avituallamiento. Levanta el cuartel, reúne las provisiones en el campamento y prepara la marcha: las comunidades esperan.',
+      text: 'Túpac Amaru II manda el ejército y Micaela Bastidas, el avituallamiento. Levanta el cuartel, lleva los víveres a la ramada de Tungasuca y arma las cargas para la marcha: las comunidades esperan.',
       seconds: 11,
       source: 'docs/historia/campanas/tupac_amaru.md',
       image: 'media/cusco/cine-rebelion.webp',
@@ -249,6 +262,7 @@ export const m7TupacAmaru: MissionDef = {
   // 1780 infantry carried the flintlock fusil: «Fusilero», not the early-colonial «Mosquetero».
   unitNames: { [UnitKind.SOLDIER]: 'Miliciano', [UnitKind.RIFLEMAN]: 'Fusilero' },
   objectives: [
+    // --- Act I: the rising at Tinta and Tungasuca ---
     {
       id: 'a1_cuartel',
       kind: 'build',
@@ -257,33 +271,39 @@ export const m7TupacAmaru: MissionDef = {
       title: 'Acto I · Levanta el cuartel de la rebelión',
     },
     {
-      id: 'a1_avituallamiento',
-      kind: 'hold',
-      // Off the camp centre: with the anchor on the start point the goal completed after 20 s without the
-      // player doing anything. The crew has to reach the camp's stores and hold them.
-      pos: { ref: 'player', dx: colonialLength(24), dz: 0 },
-      radius: colonialLength(18),
-      time: 30,
-      minUnits: 3,
-      unitKind: UnitKind.WORKER,
-      consume: { resource: 'food', perSecond: 1 },
-      title: 'Acto I · Reúne el avituallamiento en el campamento',
-    },
-    {
-      id: 'a1_tungasuca',
-      kind: 'reach',
-      pos: TUPAC_TUNGASUCA,
-      radius: colonialLength(12),
+      id: 'a1_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 350,
+      step: 50,
+      heritageId: 'tupac_viveres',
+      pos: VIVERES,
+      radius: 12,
       hidden: true,
       requires: 'a1_cuartel',
-      title: 'Acto I · Alcanza Tungasuca',
+      title: 'Acto I · Lleva 350 de comida a la ramada de Tungasuca',
     },
+    {
+      id: 'a1_acopio',
+      kind: 'hold',
+      pos: VIVERES,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'acopio',
+      hidden: true,
+      requires: 'a1_viveres',
+      title: 'Acto I · Arma las cargas para la marcha: mantén obreros en la ramada',
+    },
+    // --- Act II: Sangarará ---
     {
       id: 'a2_sangarara',
       kind: 'reach',
       pos: TUPAC_SANGARARA,
       radius: colonialLength(14),
       hidden: true,
+      requires: 'a1_acopio',
       title: 'Acto II · Marcha a Sangarará',
     },
     {
@@ -291,38 +311,60 @@ export const m7TupacAmaru: MissionDef = {
       kind: 'hold',
       pos: TUPAC_SANGARARA,
       radius: colonialLength(18),
-      time: 60,
+      time: 75,
       minUnits: 4,
       hidden: true,
+      requires: 'a2_sangarara',
       title: 'Acto II · Sostén Sangarará y que la columna no rompa el cerco',
     },
+    // --- Act III: the siege of Cusco ---
     {
-      id: 'a3_cerco',
-      kind: 'reach',
-      pos: TUPAC_SIEGE,
-      radius: colonialLength(16),
+      id: 'a3_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 300,
+      step: 50,
+      heritageId: 'tupac_trincheras',
+      pos: TRINCHERA_REAR,
+      radius: 12,
       hidden: true,
       requires: 'a2_batalla',
-      title: 'Acto III · Llega a las laderas del Cusco',
+      title: 'Acto III · Lleva 300 de piedra a la línea del cerco',
+    },
+    {
+      id: 'a3_trincheras',
+      kind: 'hold',
+      pos: TRINCHERA_REAR,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'cerco',
+      hidden: true,
+      requires: 'a3_piedra',
+      title: 'Acto III · Alza las pircas y cava los fosos: mantén obreros en la línea',
     },
     {
       id: 'a3_sostener',
       kind: 'hold',
-      pos: TUPAC_SIEGE,
-      radius: colonialLength(24),
-      time: 60,
-      minUnits: 3,
+      pos: LINE_HOLD,
+      radius: 16,
+      time: 90,
+      minUnits: 4,
       hidden: true,
-      title: 'Acto III · Sostén el cerco del Cusco',
+      requires: 'a3_trincheras',
+      title: 'Acto III · Sostén el cerco contra las salidas de la ciudad',
     },
+    // --- Act IV: the retreat ---
     {
-      id: 'a3_retirada',
+      id: 'a4_retirada',
       kind: 'reach',
       pos: { ref: 'departure', dx: 0, dz: 0 },
       radius: colonialLength(12),
       entityTag: 'tupac_amaru',
       hidden: true,
-      title: 'Acto III · Retira a Túpac Amaru hacia Tungasuca',
+      requires: 'a3_sostener',
+      title: 'Acto IV · Retira a Túpac Amaru hacia Tungasuca',
     },
     {
       id: 'bonus_micaela',
@@ -341,33 +383,60 @@ export const m7TupacAmaru: MissionDef = {
           type: 'dialogue',
           speaker: 'Micaela Bastidas',
           duration: 8,
-          text: '—Las comunidades responden; hay hombres, caballos y algo de pólvora. Reunamos el avituallamiento antes de marchar.',
+          text: '—Las comunidades responden; hay hombres, caballos y algo de pólvora. Levantemos el cuartel y juntemos los víveres antes de marchar.',
         },
       ],
     },
     {
-      id: 't_tungasuca',
-      condition: { type: 'objective', objectiveId: 'a1_avituallamiento', state: 'completed' },
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 14 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · Noviembre de 1780',
+          title: 'El alzamiento',
+          image: 'media/cusco/intro-alzamiento.webp',
+          text: 'El 4 de noviembre Túpac Amaru apresa al corregidor Arriaga; el 10 lo hace ejecutar en Tungasuca. Desde allí, Micaela Bastidas reúne víveres, mulas y gente de las comunidades: levanta el cuartel, lleva comida a la ramada de Tungasuca y deja que los obreros armen las cargas para la marcha.',
+        },
+      ],
+    },
+    {
+      id: 't_viveres',
+      condition: { type: 'objective', objectiveId: 'a1_cuartel', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
           speaker: 'Micaela Bastidas',
           duration: 8,
-          text: '—El avituallamiento está listo. Marcha a Tungasuca y reúne a los curacas: la rebelión necesita su juramento.',
+          text: '—El cuartel está en pie. Ahora la comida: llévala a la ramada de Tungasuca, que sin víveres no hay ejército.',
         },
-        { type: 'objective', objectiveId: 'a1_tungasuca', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a1_viveres', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_acopio',
+      condition: { type: 'objective', objectiveId: 'a1_viveres', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Micaela Bastidas',
+          duration: 7,
+          text: '—Los víveres están en la ramada. Que los obreros armen las cargas: la marcha sale cuando estén listas.',
+        },
+        { type: 'objective', objectiveId: 'a1_acopio', state: 'activate', announce: true },
       ],
     },
     {
       id: 't_acto2',
-      condition: { type: 'objective', objectiveId: 'a1_tungasuca', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a1_acopio', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'acopio' },
         {
           type: 'act',
           kicker: 'Acto II · 18 de noviembre de 1780',
           title: 'Sangarará',
           image: 'media/cusco/intro-sangarara.webp',
-          text: 'En Tungasuca, su propio cacicazgo, Túpac Amaru hizo ejecutar al corregidor Arriaga (10 de noviembre). Una expedición de milicias salida del Cusco al mando de Tiburcio Landa marcha contra la rebelión y acampa en Sangarará. Al amanecer del 18 la rebelión la rodea; los realistas se encierran en la iglesia.',
+          text: 'Una expedición de milicias salida del Cusco al mando de Tiburcio Landa marcha contra la rebelión y acampa en Sangarará. Al amanecer del 18 la rebelión la rodea; los realistas se encierran en la iglesia.',
         },
         {
           type: 'dialogue',
@@ -411,18 +480,13 @@ export const m7TupacAmaru: MissionDef = {
       id: 't_acto3',
       condition: { type: 'objective', objectiveId: 'a2_batalla', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'cerco_obras' },
         {
           type: 'act',
           kicker: 'Acto III · Enero de 1781',
           title: 'El cerco del Cusco',
-          image: 'media/cusco/intro-cusco.webp',
-          text: 'Tras Sangarará, Túpac Amaru volvió a Tungasuca y marchó al Collao; no regresó hasta mediados de diciembre. Cuando la rebelión llega al Cusco, la guarnición ya ha recibido el socorro de Lima (Avilés entró el 1 de enero) y cuenta con las milicias de curacas leales como Mateo Pumacahua.',
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Túpac Amaru II',
-          duration: 8,
-          text: '—Sangarará ha caído. Que la noticia corra por la sierra: el Virreinato no es invencible.',
+          image: 'media/cusco/intro-trincheras.webp',
+          text: 'Tras Sangarará, Túpac Amaru marchó al Collao y no volvió hasta diciembre. Cuando la rebelión llega al Cusco, la guarnición ya ha recibido el socorro de Lima y las milicias de curacas leales como Mateo Pumacahua. Lleva piedra a la línea del cerco y alza las pircas frente a la ciudad.',
         },
         {
           type: 'dialogue',
@@ -434,9 +498,10 @@ export const m7TupacAmaru: MissionDef = {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 8,
-          text: '—Entonces cerquémosla. Ocupemos las laderas y cortemos sus salidas: aún podemos quebrarla por hambre.',
+          text: '—Entonces cerquémosla. Una línea de piedra frente a sus salidas: aún podemos quebrarla por hambre.',
         },
-        { type: 'objective', objectiveId: 'a3_cerco', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
+        { type: 'camera', pos: TRINCHERA_GATE, seconds: 2.5 },
         {
           type: 'reinforce',
           owner: 0,
@@ -447,23 +512,65 @@ export const m7TupacAmaru: MissionDef = {
       ],
     },
     {
-      id: 't_cerco',
-      condition: { type: 'objective', objectiveId: 'a3_cerco', state: 'completed' },
+      id: 't_trincheras',
+      condition: { type: 'objective', objectiveId: 'a3_piedra', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
           speaker: 'Micaela Bastidas',
           duration: 7,
-          text: '—Las laderas están tomadas. Que nadie baje al valle: el Cusco no debe recibir ni un saco de maíz.',
+          text: '—La piedra está en la línea. Que los obreros alcen las pircas y caven los fosos contra los caballos.',
+        },
+        { type: 'objective', objectiveId: 'a3_trincheras', state: 'activate', announce: true },
+      ],
+    },
+    {
+      // The garrison tests the works while the crew raises them: a probe, not the sortie.
+      id: 't_tanteo',
+      condition: { type: 'objective', objectiveId: 'a3_trincheras', state: 'activate' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 2 },
+            { kind: UnitKind.RIFLEMAN, count: 1 },
+          ],
+          spawn: CUSCO_STREET,
+          pos: TRINCHERA_GATE,
+          target: TRINCHERA_GATE,
+          radius: 6,
+          // The small probe is not a general wave: keep the generic "¡Oleada enemiga!" toast out of it.
+          objective: 'position',
+        },
+        {
+          type: 'dialogue',
+          speaker: 'Túpac Amaru II',
+          duration: 7,
+          text: '—Una partida sale de la ciudad a tantear las obras. ¡Que no toquen a los que cavan!',
+        },
+      ],
+    },
+    {
+      id: 't_cerco',
+      condition: { type: 'objective', objectiveId: 'a3_trincheras', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'cerco' },
+        {
+          type: 'dialogue',
+          speaker: 'Micaela Bastidas',
+          duration: 7,
+          text: '—Las pircas están en pie. Que nadie baje al valle: el Cusco no debe recibir ni un saco de maíz.',
         },
         { type: 'objective', objectiveId: 'a3_sostener', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
           units: [...ROYALIST_COLUMN],
-          pos: TUPAC_CUSCO_SORTIE,
-          radius: colonialLength(8),
-          target: TUPAC_SIEGE,
+          spawn: CUSCO_STREET,
+          pos: TRINCHERA_GATE,
+          radius: colonialLength(6),
+          target: LINE_HOLD,
         },
         // A second column, with the loyal curacas' militia, leaves the city while the first pins the line:
         // the siege has to be held against more than one sortie.
@@ -474,29 +581,29 @@ export const m7TupacAmaru: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 3 },
             { kind: UnitKind.RIFLEMAN, count: 1 },
           ],
-          spawn: { dx: colonialLength(30), dz: colonialLength(102) },
-          pos: TUPAC_SIEGE,
-          radius: colonialLength(8),
-          target: TUPAC_SIEGE,
+          spawn: TUPAC_CUSCO_SORTIE,
+          pos: TRINCHERA_GATE,
+          radius: colonialLength(6),
+          target: LINE_HOLD,
         },
         {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 7,
-          text: '—Otra columna sale de la ciudad, con las milicias de los curacas leales. ¡Que la línea aguante!',
+          text: '—Salen de la ciudad, con las milicias de los curacas leales. ¡Que la línea aguante!',
         },
       ],
     },
     {
-      id: 't_socorro',
+      id: 't_acto4',
       condition: { type: 'objective', objectiveId: 'a3_sostener', state: 'completed' },
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · Hacia el 10 de enero de 1781',
-          title: 'El Cusco no cae',
-          image: 'media/cusco/intro-epilogo.webp',
-          text: 'Las deserciones vacían el campamento de las laderas y la ciudad resiste. Túpac Amaru levanta el cerco y ordena volver a Tinta y Tungasuca: retirar el ejército y a sus líderes es la única salida.',
+          kicker: 'Acto IV · Hacia el 10 de enero de 1781',
+          title: 'La retirada',
+          image: 'media/cusco/intro-cusco.webp',
+          text: 'Las deserciones vacían el campamento y la ciudad resiste. Túpac Amaru levanta el cerco y ordena volver a Tinta y Tungasuca: retirar el ejército y a sus líderes es la única salida.',
         },
         {
           type: 'dialogue',
@@ -504,7 +611,7 @@ export const m7TupacAmaru: MissionDef = {
           duration: 9,
           text: '—La gente se nos va y el Cusco no cae. No lo tomaremos: salvemos al ejército y a nuestra gente. ¡A Tungasuca!',
         },
-        { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_retirada', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
@@ -513,15 +620,16 @@ export const m7TupacAmaru: MissionDef = {
             { kind: UnitKind.RIFLEMAN, count: 2 },
             { kind: UnitKind.REALISTA_DRAGON, count: 1 },
           ],
-          pos: { dx: colonialLength(27), dz: colonialLength(60) },
+          spawn: CUSCO_STREET,
+          pos: TRINCHERA_GATE,
           radius: colonialLength(8),
-          target: TUPAC_SIEGE,
+          target: LINE_HOLD,
         },
       ],
     },
     {
       id: 't_final',
-      condition: { type: 'objective', objectiveId: 'a3_retirada', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a4_retirada', state: 'completed' },
       effects: [
         {
           type: 'dialogue',

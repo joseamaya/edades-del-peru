@@ -23,6 +23,7 @@ import {
   CUSCO_1536_QOLLQAS,
   cusco1536WorksBlockers,
 } from './cusco1536Works';
+import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
   VILCABAMBA_FARDOS,
   VILCABAMBA_GALGAS,
@@ -870,6 +871,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       heights: COLONIAL_HEIGHTMAP,
       ground: { size: COLONIAL_GROUND_SIZE, weights: COLONIAL_GROUND },
     },
+    // The rebellion's works by phase (`tupacWorks.ts`): the provisions at Tungasuca, then the siege parapets.
+    phases: TUPAC_PHASE_PLAN,
+    heritageSince: { tupac_trincheras: 'cerco_obras' },
     pathCellSize: 1,
     heritageProxies: [
       {
@@ -880,12 +884,24 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 13.5,
         h: 15,
       },
+      { id: 'tupac_viveres', ...TUPAC_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
+      // The parapet line runs north-south across the road, its ditches in front.
+      { id: 'tupac_trincheras', x: TUPAC_TRINCHERA_GATE.x - 1.5, z: TUPAC_TRINCHERA_GATE.z, w: 8, d: 30, h: 1.6 },
     ],
-    // The kit composition around this anchor; the plaza stays open.
-    blockers: [...colonialCityBlockers(COLONIAL_SITE_POINT), ...citySkirtBlockers('colonial_site')],
+    // The kit composition around this anchor (the plaza stays open) and the rebellion's works.
+    blockers: [
+      ...colonialCityBlockers(COLONIAL_SITE_POINT),
+      ...tupacWorksBlockers(),
+      ...citySkirtBlockers('colonial_site'),
+    ],
     simulationCollision: true,
     blockerPadding: colonialLength(0.5),
-    buildKeepout: [{ x: 0.298, z: 0.38, rx: 0.1, rz: 0.11 }],
+    // The city, the provisions at Tungasuca and the siege line.
+    buildKeepout: [
+      { x: 0.298, z: 0.38, rx: 0.1, rz: 0.11 },
+      { x: 0.758, z: 0.752, rx: 0.02, rz: 0.022 },
+      { x: 0.52, z: 0.492, rx: 0.025, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,

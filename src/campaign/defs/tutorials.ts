@@ -401,7 +401,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Training units at a barracks with a rally point, and workers holding a camp.
+  // Training units at a barracks with a rally point, supplying a work by delivery and guarding a work turn.
   m7_tupac_amaru: {
     advisor: { name: 'Micaela Bastidas', portrait: 'micaela_bastidas' },
     steps: [
@@ -412,10 +412,16 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
       },
       {
-        id: 'camp',
-        text: 'El avituallamiento es trabajo, no combate: lleva tres obreros al círculo del campamento y déjalos allí. Si alguno sale, el avance se detiene.',
-        gateObjective: 'a1_avituallamiento',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_avituallamiento' },
+        id: 'viveres',
+        text: 'Una rebelión come antes de marchar: recoge comida con los obreros, llévalos a la ramada de Tungasuca y usa «Entregar materiales» en su ficha. Después déjalos allí para que armen las cargas.',
+        gateObjective: 'a1_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_acopio' },
+      },
+      {
+        id: 'trincheras',
+        text: 'Un cerco se cava: lleva piedra a la línea frente al Cusco y entrégala en su ficha. Mientras los obreros alzan las pircas, deja milicianos junto a ellos en postura «Agresivo» para que salgan a protegerlos.',
+        gateObjective: 'a3_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_trincheras' },
       },
     ],
   },

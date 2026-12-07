@@ -1043,7 +1043,7 @@ test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ pa
   expect(out.won).toBe(true);
 });
 
-test('m7 wins at Sangarará and withdraws from Cusco', async ({ page }) => {
+test('m7 raises the rebellion, wins at Sangarará, lays the siege line and withdraws from Cusco', async ({ page }) => {
   await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -1057,49 +1057,42 @@ test('m7 wins at Sangarará and withdraws from Cusco', async ({ page }) => {
       g.update(1 / 60, 0);
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     };
-    // Act I: barracks and supplies open the march to Tungasuca, and Tungasuca opens Sangarará.
-    m.objState.set('a1_cuartel', 'completed');
-    m.objState.set('a1_avituallamiento', 'completed');
-    step();
-    const tungasuca = m.getObjectiveState('a1_tungasuca') as string;
-    m.objState.set('a1_tungasuca', 'completed');
-    step();
-    const sangarara = m.getObjectiveState('a2_sangarara') as string;
-    m.objState.set('a2_sangarara', 'completed');
-    step();
-    const batalla = m.getObjectiveState('a2_batalla') as string;
-    m.objState.set('a2_batalla', 'completed');
-    step();
-    const cerco = m.getObjectiveState('a3_cerco') as string;
-    m.objState.set('a3_cerco', 'completed');
-    step();
-    const sostener = m.getObjectiveState('a3_sostener') as string;
-    m.objState.set('a3_sostener', 'completed');
-    step();
-    const retirada = m.getObjectiveState('a3_retirada') as string;
-    // The relief breaks the siege: only reaching the departure with Túpac wins.
-    const anchor = m.getObjectiveAnchor('a3_retirada') as { x: number; z: number };
+    const states: Record<string, string> = {};
+    const phases: Record<string, string> = { start: g.sitePhase };
+    // Each goal opens the next: the cuartel, the provisions and their work turn, Sangarará, the siege stone
+    // and its work turn, the hold, the retreat.
+    const chain = [
+      'a1_cuartel',
+      'a1_viveres',
+      'a1_acopio',
+      'a2_sangarara',
+      'a2_batalla',
+      'a3_piedra',
+      'a3_trincheras',
+      'a3_sostener',
+    ];
+    for (const id of chain) {
+      states[id] = m.getObjectiveState(id) as string;
+      m.objState.set(id, 'completed');
+      step();
+      phases[id] = g.sitePhase;
+    }
+    const retirada = m.getObjectiveState('a4_retirada') as string;
+    // Only reaching the departure with Túpac wins.
+    const anchor = m.getObjectiveAnchor('a4_retirada') as { x: number; z: number };
     const tupac = [...g.units.values()].find((u: any) => u.tag === 'tupac_amaru') as any;
     tupac.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     step();
-    return {
-      tungasuca,
-      sangarara,
-      batalla,
-      cerco,
-      sostener,
-      retirada,
-      ended: m.ended as boolean,
-      won: m.won as boolean | null,
-    };
+    return { states, phases, retirada, ended: m.ended as boolean, won: m.won as boolean | null };
   });
-  expect(out.tungasuca).toBe('activo');
-  expect(out.sangarara).toBe('activo');
-  expect(out.batalla).toBe('activo');
-  expect(out.cerco).toBe('activo');
-  expect(out.sostener).toBe('activo');
+  const why = JSON.stringify(out);
+  for (const state of Object.values(out.states)) expect(state, why).toBe('activo');
+  expect(out.phases.start).toBe('alzamiento');
+  expect(out.phases.a1_acopio, 'the loads are made up after the work turn').toBe('acopio');
+  expect(out.phases.a2_batalla, 'the siege works start with Act III').toBe('cerco_obras');
+  expect(out.phases.a3_trincheras, 'the parapets stand after the work turn').toBe('cerco');
   expect(out.retirada).toBe('activo');
-  expect(out.ended, JSON.stringify(out)).toBe(true);
+  expect(out.ended, why).toBe(true);
   expect(out.won).toBe(true);
 });
 

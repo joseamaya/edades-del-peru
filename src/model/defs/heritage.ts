@@ -48,7 +48,9 @@ export type HeritageBuildingId =
   | 'cusco_qollqas'
   | 'cusco_pircas'
   | 'vilcabamba_galgas'
-  | 'vilcabamba_fardos';
+  | 'vilcabamba_fardos'
+  | 'tupac_viveres'
+  | 'tupac_trincheras';
 
 export type HeritageSector =
   | 'Áspero'
@@ -598,6 +600,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'evacuación documentada; la carga es una abstracción',
     citation: 'Murúa, Historia general del Perú; parte de Arbieto, en Bauer et al. 2016',
     sources: ['docs/historia/campanas/vilcabamba.md'],
+  },
+  tupac_viveres: {
+    id: 'tupac_viveres',
+    name: 'Avituallamiento de Tungasuca',
+    sector: 'Virreinato',
+    role: 'Los víveres que Micaela Bastidas reúne para la rebelión',
+    summary:
+      'Micaela Bastidas organizó la intendencia de la rebelión desde Tungasuca: pedía a las comunidades víveres, coca, mulas y pólvora, y despachaba cartas y salvoconductos. Sus cartas y el proceso de 1781 lo documentan; esta ramada con sus fardos es una abstracción del acopio.',
+    confidence: 'papel documentado; la ramada es una abstracción',
+    citation: 'Walker 2014, The Tupac Amaru Rebellion; Stavig 1999, The World of Túpac Amaru',
+    sources: ['docs/historia/campanas/tupac_amaru.md'],
+  },
+  tupac_trincheras: {
+    id: 'tupac_trincheras',
+    name: 'Pircas del cerco del Cusco',
+    sector: 'Virreinato',
+    role: 'Parapetos de campaña frente a una salida de la ciudad',
+    summary:
+      'En enero de 1781 el ejército rebelde ocupó las alturas sobre el Cusco y trató de cortar sus salidas. La rebelión no tuvo fortificaciones permanentes: estos dos tramos de pirca con fosos delante, a ambos lados de una salida, son una reconstrucción inferida de un parapeto de campaña.',
+    confidence: 'ocupación de las alturas documentada; parapetos inferidos',
+    citation: "O'Phelan 2021; Walker 2014, The Tupac Amaru Rebellion",
+    sources: ['docs/historia/campanas/tupac_amaru.md'],
   },
   tambotoco_acequia: {
     id: 'tambotoco_acequia',
