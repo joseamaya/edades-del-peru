@@ -838,9 +838,94 @@ def quiuipay_works(mats, lod):
     return kit
 
 
+# The siege works of 1536 (Act III of `m_cusco_1536`): Manco's besiegers dug pits and flooded the fields against
+# the horses and closed the approaches with barricades (Hemming, *The Conquest of the Incas*, ch. 10). The crónicas
+# describe the practice, not a plan: a stretch of dry fieldstone pirca with its pits in front is inferred.
+
+PIRCA_L, PIRCA_THICK, PIRCA_H = 12.0, 1.0, 1.5
+PIRCA_PITS = (-4.0, 0.0, 4.0)
+PIT_W, PIT_D, PIT_Y = 2.4, 1.6, -2.7
+
+
+def pirca_run(kit, x0, x1, top):
+    """A stretch of the dry fieldstone barricade from x0 to x1, `top` high: rough courses on its front (-Y,
+    facing the city) and a ragged capping of loose stones."""
+    if top <= 0:
+        return
+    kit.slab((x0, 0.0), (x1, 0.0), PIRCA_THICK, [(0, 0), (x1 - x0, 0), (x1 - x0, top), (0, top)], 'joint')
+    if kit.lod == 0:
+        kit.coursed_face((x0, -PIRCA_THICK / 2), (x1, -PIRCA_THICK / 2), 0.0, top, 'ashlar', course=0.32,
+                         width=(0.35, 0.8), bulge=0.06, batter=0.03)
+        rng = kit.rng
+        x = x0 + 0.2
+        while x < x1 - 0.4:
+            w = rng.uniform(0.35, 0.7)
+            kit.box(x + w / 2, rng.uniform(-0.2, 0.2), top, w, rng.uniform(0.4, 0.75), rng.uniform(0.12, 0.26),
+                    'ashlar')
+            x += w + rng.uniform(0.05, 0.25)
+
+
+def ring(cx, cy, hx, hy, z):
+    return [(cx - hx, cy - hy, z), (cx + hx, cy - hy, z), (cx + hx, cy + hy, z), (cx - hx, cy + hy, z)]
+
+
+def pit(kit, x, y, dug=True):
+    """A pit against the horses: a dark hollow inside a berm of its own spoil, sloped outside and in. Undug,
+    only a low cord-marked bank of earth round the ground still to dig."""
+    hx, hy = PIT_W / 2, PIT_D / 2
+    ridge_h = 0.45 if dug else 0.16
+    berm = 0.55 if dug else 0.3
+    floor_z = 0.16 if dug else 0.12
+    outer = ring(x, y, hx + berm, hy + berm, 0.0)
+    ridge = ring(x, y, hx + berm * 0.45, hy + berm * 0.45, ridge_h)
+    inner = ring(x, y, hx, hy, floor_z)
+    for i in range(4):
+        j = (i + 1) % 4
+        kit.face((outer[i], outer[j], ridge[j], ridge[i]), 'earth')
+        kit.face((ridge[i], ridge[j], inner[j], inner[i]), 'earth')
+    # The hollow: dark where dug, the bare ground marked out where not.
+    kit.face(inner, 'joint' if dug else 'earth')
+
+
+def pirca(mats, lod):
+    """The barricade standing: 12 m of dry fieldstone 1.5 m high, three pits dug in front of it. Assumed: the
+    length, height and spacing; the crónicas give the practice, not the plan."""
+    kit = Kit(mats, lod, 141)
+    pirca_run(kit, -PIRCA_L / 2, PIRCA_L / 2, PIRCA_H)
+    for x in PIRCA_PITS:
+        pit(kit, x, PIT_Y)
+    # The spoil of the pits thrown behind the wall.
+    for x in (-3.0, 2.5):
+        kit.prism([(x - 1.4, 1.0), (x + 1.4, 1.0), (x + 1.0, 2.0), (x - 1.0, 2.0)], 0.0, 0.4, 'earth')
+    return kit
+
+
+def pirca_works(mats, lod):
+    """The barricade going up: the run at different courses with a gap still open, one pit dug and two marked
+    out, fieldstone heaps and spoil waiting."""
+    kit = Kit(mats, lod, 151)
+    pirca_run(kit, -PIRCA_L / 2, -2.4, 0.9)
+    pirca_run(kit, -2.4, 0.6, 0.45)
+    pirca_run(kit, 2.4, PIRCA_L / 2, 0.6)
+    pit(kit, PIRCA_PITS[0], PIT_Y)
+    pit(kit, PIRCA_PITS[1], PIT_Y, dug=False)
+    pit(kit, PIRCA_PITS[2], PIT_Y, dug=False)
+    fieldstone_heap(kit, 1.4, 1.6, 2.2, 1.5, 0.75)
+    fieldstone_heap(kit, 4.6, 1.8, 1.8, 1.3, 0.6)
+    fieldstone_heap(kit, -4.2, 1.7, 1.6, 1.2, 0.55)
+    kit.prism([(-1.6, -4.2), (0.8, -4.2), (0.5, -3.6), (-1.3, -3.6)], 0.0, 0.35, 'earth')
+    if lod == 0:
+        rng = kit.rng
+        for _ in range(8):
+            kit.box(rng.uniform(-5.5, 5.5), rng.uniform(0.9, 2.6), 0.0, rng.uniform(0.3, 0.6),
+                    rng.uniform(0.3, 0.5), rng.uniform(0.18, 0.32), 'ashlar')
+    return kit
+
+
 # The Yahuar Pampa rebuild of the House of the Sun (Act IV of `m5_yahuar_pampa`).
 YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'stone_yard')
 CIVIL_WAR_PIECES = ('qollqa_row', 'qollqa_works', 'quiuipay', 'quiuipay_works')
+# `qollqa_*` also serve Manco's army in `m_cusco_1536`; the pircas are its own.
 
 ASSETS = {
     'kallanka': kallanka,
@@ -858,6 +943,8 @@ ASSETS = {
     'qollqa_works': qollqa_works,
     'quiuipay': quiuipay,
     'quiuipay_works': quiuipay_works,
+    'pirca': pirca,
+    'pirca_works': pirca_works,
 }
 
 CONFIDENCE = {
@@ -876,6 +963,8 @@ CONFIDENCE = {
     'qollqa_works': 'inferred',
     'quiuipay': 'inferred',
     'quiuipay_works': 'inferred',
+    'pirca': 'inferred',
+    'pirca_works': 'inferred',
 }
 
 BUDGET = {

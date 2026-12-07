@@ -866,7 +866,9 @@ slot is absent (offline / without assets).
   and 1572 Vilcabamba transects: the Inca plaza and Sacsayhuamán, the cloud-forest fort and the escape
   road. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
   `node scripts/capture_virreinato_arc.mjs --mission=ID --only=ID` after art changes.
-- **Runtime**: `m_cusco_1536` uses `intro-{ciudad,sacsay,retirada,epilogo}`; `m_vilcabamba` uses
+- **Runtime**: `m_cusco_1536` uses `intro-{ciudad,alzamiento,sacsay,pircas,retirada,epilogo}` (`alzamiento` is
+  Act I's card over the qollqas going up beside the camp; `pircas` is Act III's, the barricades traced across the
+  campiña road with the crew, captured in the `pircas_obras` phase); `m_vilcabamba` uses
   `intro-{pucara,captura,epilogo}`.
 - **Content**: project-owned game renders (the reused `cusco_inca_site` and `chanca_site` compositions,
   procedural units and camps). Vilcabamba is a labelled abstraction; the images are recreations of the
@@ -1019,6 +1021,14 @@ slot is absent (offline / without assets).
   the prisoner's house; `inferred`: Sarmiento ch. LXV documents the camp, not its plan). Placed by
   `src/model/defs/quipaipanCamp.ts` and swapped by the site's phases; manifests cite
   `docs/historia/campanas/guerra_civil_inca.md`. Art review pending.
+- **m_cusco_1536 works** (`cusco_inca_site`): the same `qollqa_works` / `qollqa_row` beside Manco's camp, and
+  `pirca_works` and `pirca` (12 m of dry fieldstone barricade 1.5 m high with three pits against the horses in
+  front, each inside a berm of its spoil; half-raised with one pit dug and two marked out, then finished;
+  `inferred`: the pits, the flooded fields and the barricades are documented in general, Hemming ch. 10, not
+  their plan). Placed by `src/model/defs/cusco1536Works.ts` and swapped by the site's phases; the four pirca
+  files add 89,992 B. The mission heightfield levels a pad under the line
+  (`scripts/build_geographic_heightmaps.py`, `CUSCO1536_PIRCAS`) so the pits are not buried in the campiña's
+  terraces. Manifests cite `docs/historia/campanas/cusco_1536.md`. Art review pending.
 
 ### Independence architecture kit (m8_independencia, m_brena)
 

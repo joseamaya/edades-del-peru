@@ -325,7 +325,7 @@ describe('campaign mission contract', () => {
 
     const cusco = MISSIONS.find((m) => m.id === 'm_cusco_1536')!;
     const city = cusco.layout!.labels!.find((l) => l.text === 'Cusco')!;
-    const retreat = cusco.objectives!.find((o) => o.id === 'a3_retirada')!.pos!;
+    const retreat = cusco.objectives!.find((o) => o.id === 'a4_retirada')!.pos!;
     // Ollantaytambo is north-west of Cusco: north is -z, so both coordinates must be smaller.
     expect(retreat.dx).toBeLessThan(city.x * 256);
     expect(retreat.dz).toBeLessThan(city.z * 256);

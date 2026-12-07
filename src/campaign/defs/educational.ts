@@ -547,7 +547,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'quedaron encerrados en dos edificios de la plaza, con miles de auxiliares cañaris, chachapoyas y de otros ' +
       'pueblos. La lucha por Sacsayhuamán fue decisiva: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
       'de muerte por una pedrada, recuperó la fortaleza, y el orejón Titu Cusi Gualpa resistió en las torres ' +
-      'hasta el final. El cerco siguió desde las alturas; en agosto buena parte del ejército volvió a sus ' +
+      'hasta el final. Para frenar a los caballos, los sitiadores cavaron hoyos, anegaron los campos y cerraron ' +
+      'los accesos con barreras de piedra; el ejército comía de sus depósitos y cosechas. ' +
+      'El cerco siguió desde las alturas; en agosto buena parte del ejército volvió a sus ' +
       'tierras para la siembra y el asedio se aflojó. Manco, con su cuartel en Ollantaytambo, sostuvo la ' +
       'presión hasta comienzos de 1537. La resistencia continuó en Vilcabamba. La «aparición» de Santiago es ' +
       'hagiografía colonial, no un hecho militar.',

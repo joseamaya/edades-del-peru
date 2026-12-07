@@ -44,7 +44,9 @@ export type HeritageBuildingId =
   | 'tambotoco_huanacaure'
   | 'tambotoco_acequia'
   | 'tambotoco_inticancha'
-  | 'lima_plaza';
+  | 'lima_plaza'
+  | 'cusco_qollqas'
+  | 'cusco_pircas';
 
 export type HeritageSector =
   | 'Áspero'
@@ -550,6 +552,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'fundación documentada; planta y edificios, abstracción',
     citation: 'Dossier de La Ciudad de los Reyes · actas de fundación y crónicas',
     sources: ['docs/historia/campanas/lima.md', 'docs/historia/arquitectura.md'],
+  },
+  cusco_qollqas: {
+    id: 'cusco_qollqas',
+    name: 'Qollqas del ejército de Manco',
+    sector: 'Virreinato',
+    role: 'Depósitos que sostienen el cerco del Cusco',
+    summary:
+      'En 1536 Manco Inca reunió en el valle un ejército que debía comer durante meses: el cerco se sostuvo con el maíz de los depósitos y de las cosechas, y en agosto buena parte de los guerreros volvió a sus tierras para sembrar. Las qollqas en hileras sobre terrazas están documentadas en los caminos incas; esta hilera junto al campamento es representativa y su lugar, una abstracción.',
+    confidence: 'práctica documentada; hilera y sitio abstraídos',
+    citation: 'LeVine 1992, Inka Storage Systems; Hemming, La conquista de los incas, cap. 10',
+    sources: ['docs/historia/campanas/cusco_1536.md', 'docs/historia/civilizaciones/inca.md'],
+  },
+  cusco_pircas: {
+    id: 'cusco_pircas',
+    name: 'Pircas y hoyos del cerco',
+    sector: 'Virreinato',
+    role: 'Obras contra los caballos en los accesos a la ciudad',
+    summary:
+      'Para frenar a la caballería, los sitiadores cavaron hoyos, anegaron los campos y cerraron los accesos con barreras de piedra. Las crónicas cuentan la práctica, no un plano: estos dos tramos de pirca con sus hoyos delante, a ambos lados del camino de la campiña, son una reconstrucción inferida.',
+    confidence: 'práctica documentada en general; trazado y forma inferidos',
+    citation: 'Hemming, La conquista de los incas, cap. 10; Relación del sitio del Cuzco',
+    sources: ['docs/historia/campanas/cusco_1536.md'],
   },
   tambotoco_acequia: {
     id: 'tambotoco_acequia',

@@ -1,0 +1,78 @@
+{
+  "asset_id": "cusco_pirca",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/cusco_1536.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1316,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -6.0,
+          -4.05,
+          0.0
+        ],
+        "max": [
+          6.0,
+          2.0,
+          1.759
+        ],
+        "size": [
+          12.0,
+          6.05,
+          1.759
+        ]
+      },
+      "file": "cusco_pirca_lod0.glb",
+      "bytes": 116688
+    },
+    "LOD1": {
+      "triangles": 86,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -6.0,
+          -4.05,
+          0.0
+        ],
+        "max": [
+          6.0,
+          2.0,
+          1.5
+        ],
+        "size": [
+          12.0,
+          6.05,
+          1.5
+        ]
+      },
+      "file": "cusco_pirca_lod1.glb",
+      "bytes": 9764
+    }
+  }
+}

@@ -83,6 +83,10 @@ QUIPAIPAN_SITE = (166.4, 174.1333)  # cuscoIncaPoint(124.8, 130.6)
 QUIPAIPAN_Y = 5.0
 CUSCO1536_SITE = (166.4, 174.1333)
 CUSCO1536_Y = 5.0
+# The siege barricades across the campiña road (`CUSCO_1536_PIRCA_GATE` in src/model/defs/cusco1536Works.ts):
+# a north-south line 24 m long with its pits 4 m in front, levelled so the pits are not buried in a terrace.
+CUSCO1536_PIRCAS = (114.5, 116.6)
+CUSCO1536_PIRCAS_Y = 4.6
 LIMA_SITE = (90.0, 150.0)  # LIMA_SITE_ORIGIN
 LIMA_Y = 5.6
 ARICA_SITE = (179.7333, 97.3333)  # aricaPoint(134.8, 73)
@@ -254,6 +258,10 @@ def cusco1536(x: float, z: float) -> float:
     h = h * (1.0 - retreat) + 4.6 * retreat
     h += smooth(236.0, 256.0, x) * 9.0 + smooth(240.0, 256.0, z) * 7.0
     h += smooth(0.0, 22.0, 22.0 - z) * 6.0 + smooth(0.0, 20.0, 20.0 - x) * 5.0
+    # The barricade line: a soft rectangular pad over the walls and their pits.
+    px, pz = CUSCO1536_PIRCAS
+    line = (1.0 - smooth(6.0, 12.0, abs(x - px))) * (1.0 - smooth(17.0, 25.0, abs(z - pz)))
+    h = h * (1.0 - line) + CUSCO1536_PIRCAS_Y * line
     return site_pad(max(3.2, h), x, z, CUSCO1536_SITE, CUSCO1536_Y)
 
 

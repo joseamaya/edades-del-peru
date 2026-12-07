@@ -48,6 +48,8 @@ describe('campaign heritage buildings', () => {
       'quiuipay',
       'tambotoco_huanacaure',
       'lima_plaza',
+      'cusco_qollqas',
+      'cusco_pircas',
       'tambotoco_acequia',
       'tambotoco_inticancha',
     ]);

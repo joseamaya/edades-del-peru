@@ -150,6 +150,13 @@ describe('save migrations', () => {
     const m2V17 = snapshot(17);
     m2V17.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V17).status).toBe('migrated');
+    // Cusco 1536 was rebuilt into four acts, with the qollqas and the siege pircas raised by work turns.
+    const oldCusco = snapshot(18);
+    oldCusco.settings = { missionId: 'm_cusco_1536' } as never;
+    expect(migrateSave(oldCusco).status).toBe('too-old');
+    const m2V18 = snapshot(18);
+    m2V18.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V18).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

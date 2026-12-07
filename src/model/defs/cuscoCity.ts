@@ -1,9 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { cuscoIncaPoint } from './cuscoIncaSite';
-import type { SitePhasePlan } from './sitePhases';
-
-/** Cusco stands whole in both missions (1532, 1536): one phase. */
-export const CUSCO_PHASE_PLAN: SitePhasePlan = { phases: ['standing'], initial: 'standing' };
 
 /** The Haukaypata and Sacsayhuamán anchors, in the 256 m map; `cuscoSite.ts` re-exports them. */
 export const CUSCO_CITY_PLAZA = cuscoIncaPoint({ x: 124.8, z: 130.6 });

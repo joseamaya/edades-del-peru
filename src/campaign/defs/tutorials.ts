@@ -343,20 +343,32 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Holding a fortress with a unit count, and a siege that eats food.
+  // Supplying an army, holding a fortress with a unit count, guarding a work turn, and a siege that eats food.
   m_cusco_1536: {
     advisor: { name: 'Manco Inca', portrait: 'manco_inca' },
     steps: [
       {
+        id: 'qollqas',
+        text: 'Un ejército se sostiene con sus depósitos: recoge maíz con los obreros (bayas y caza junto al campamento), llévalos a la terraza de las qollqas y usa «Entregar materiales» en su ficha.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_maiz' },
+      },
+      {
         id: 'sacsay',
         text: 'Una fortaleza se ocupa con número: el círculo dorado cuenta cuántas unidades tienes dentro. Lleva al menos seis y no las saques para perseguir.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_sacsay' },
+        gateObjective: 'a2_sacsay',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_sacsay' },
+      },
+      {
+        id: 'pircas',
+        text: 'Los jinetes salen contra la obra: deja a tus guerreros junto a los obreros de la pirca mientras alzan la línea y cavan los hoyos.',
+        gateObjective: 'a3_pircas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_pircas' },
       },
       {
         id: 'cerco',
         text: 'El cerco consume comida mientras dura: vigila la reserva en la barra superior. Si se vacía, el cerco se detiene hasta reponerla.',
-        gateObjective: 'a2_cerco',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerco' },
+        gateObjective: 'a3_cerco',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_cerco' },
       },
     ],
   },

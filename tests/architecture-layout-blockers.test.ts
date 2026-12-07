@@ -6,6 +6,7 @@ import { LIMA_COLONIAL, CUSCO_COLONIAL, colonialHouseBlockers } from '../src/mod
 import { mirafloresCityBlockers } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 import { citySkirtBlockers } from '../src/model/defs/cityFabric';
+import { cusco1536WorksBlockers } from '../src/model/defs/cusco1536Works';
 
 describe('layoutBlockers', () => {
   it('turns and scales a footprint with its placement', () => {
@@ -50,10 +51,20 @@ describe('Cusco city', () => {
   });
 
   it('is the site the simulation blocks', () => {
+    // Cusco en llamas adds Manco's qollqas and the siege pircas, by phase.
     expect(AUTHORED_SITES.cusco_inca_site.blockers).toEqual([
       ...CUSCO_CITY_BLOCKERS,
+      ...cusco1536WorksBlockers(),
       ...citySkirtBlockers('cusco_inca_site'),
     ]);
+    const pircas = cusco1536WorksBlockers().filter((b) => b.since === 'pircas_obras');
+    // Two 12 m walls either side of the road's gate, their blockers the walls and not a box round a diagonal.
+    expect(pircas).toHaveLength(2);
+    for (const b of pircas) {
+      expect(b.w).toBeCloseTo(1, 3);
+      expect(b.d).toBeCloseTo(12, 3);
+    }
+    expect(Math.abs(pircas[0]!.z - pircas[1]!.z)).toBeCloseTo(18, 3);
   });
 });
 

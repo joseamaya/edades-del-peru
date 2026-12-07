@@ -16,8 +16,25 @@ const only = cliArg('only', '');
 const onlyMission = cliArg('mission', '');
 
 const SHOTS = [
-  { mission: 'm_cusco_1536', dir: 'cusco-1536', id: 'ciudad', at: [166, 174], height: 30, time: 0.55 },
+  { mission: 'm_cusco_1536', dir: 'cusco-1536', id: 'ciudad', at: [166, 174], height: 30, time: 0.55, burn: true },
+  // Act I: Manco's camp in the campiña, the qollqa row going up beside it (the opening `alzamiento` phase).
+  {
+    mission: 'm_cusco_1536',
+    dir: 'cusco-1536',
+    id: 'alzamiento',
+    cinematic: { center: [99, 77], eye: [-1, 13, 18], look: [0, 1.5, 0], fov: 50, time: 0.62 },
+  },
   { mission: 'm_cusco_1536', dir: 'cusco-1536', id: 'sacsay', at: [158, 141], height: 40, time: 0.5 },
+  // Act III: the barricades traced across the campiña road (`pircas_obras`), seen from the city side with the
+  // pits in front and the crew at work; the roofs are lit so the smoke drifts over the card.
+  {
+    mission: 'm_cusco_1536',
+    dir: 'cusco-1536',
+    id: 'pircas',
+    burn: true,
+    phase: 'pircas_obras',
+    cinematic: { center: [114, 117], eye: [14, 11, 7], look: [0, 5, 0], fov: 52, time: 0.36 },
+  },
   {
     mission: 'm_cusco_1536',
     dir: 'cusco-1536',
@@ -83,12 +100,20 @@ try {
           g.update(0.05, t);
           t += 0.05;
         }
-        if (shot.mission === 'm_cusco_1536' && shot.id === 'ciudad') {
+        if (shot.burn) {
           // The card is the documented fire: light it through the objective the mission reads (ADR 0011).
           // Completing it opens the "La ciudad en llamas" act card, which blocks the mission tick, so the
           // card is cleared on every step until the roofs are burning.
-          g.mission.objState.set('a1_sacsay', 'completed');
+          g.mission.objState.set('a2_sacsay', 'completed');
           for (let i = 0; i < 40; i++) {
+            document.querySelector('.ed-mission-card')?.remove();
+            g.update(0.05, t);
+            t += 0.05;
+          }
+        }
+        if (shot.phase) {
+          g.setSitePhase(shot.phase);
+          for (let i = 0; i < 20; i++) {
             document.querySelector('.ed-mission-card')?.remove();
             g.update(0.05, t);
             t += 0.05;
