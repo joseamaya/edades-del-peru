@@ -106,6 +106,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tambotoco') return null;
     return { ...save, version: 17 };
   },
+  // La Ciudad de los Reyes was rebuilt into four acts, with the city raised by deliveries and work turns.
+  17: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_lima') return null;
+    return { ...save, version: 18 };
+  },
 };
 
 export type MigrationResult =

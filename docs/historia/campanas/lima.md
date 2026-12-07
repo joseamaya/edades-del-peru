@@ -19,7 +19,10 @@
   el cerco se levanta. Las cifras del ejército inca son discutidas.
 - **Mapa**: `coast`, con el mar al oeste, el Rímac, el llano de Lima y los cerros de Quizu. El socorro de
   Huaylas llega por el norte del valle («Camino de Huaylas», en la orilla norte) y cruza el puente.
-- **En el juego**: fundar la traza, sostener el cerco y romperlo tomando el campamento de Quizu. La victoria
+- **En el juego**: cuatro actos. Fundar la traza, repartir los solares y levantar el cabildo (1535); levantar la
+  ciudad con madera y piedra del Rímac y un turno de obra (1535–1536); sostener el cerco (agosto de 1536) y
+  romperlo tomando el campamento de Quizu. Entre la fundación y el cerco no hay ataques: el ejército de Quizu
+  baja en agosto de 1536. La victoria
   no cambia el resto de la guerra: el Cusco sigue cercado. La artillería ligera (falconete) llega con el
   cerco de 1536, no con la fundación de 1535. La hueste no investiga asedio ni talleres de artillería:
   el falconete es un refuerzo scriptado. El objetivo opcional es recibir el socorro de Contarhuacho. No se
@@ -32,6 +35,10 @@
 | --- | --- | --- |
 | Fundación de Lima (18 ene 1535) | Documentado | Actas y crónicas; Pizarro. |
 | Traza, plaza, cabildo e iglesia | Documentado en lo general | Fundación y cabildo; la plaza, la catedral con su torre, el cabildo, los portales y las casonas con balcón son el kit colonial de Blender (`colonialCity.ts`); planta y medidas son una abstracción. |
+| Reparto de solares por el cabildo | Documentado | El acta de fundación y los primeros libros del cabildo reparten solares y obligan a poblarlos; el turno de obra que los «reparte» es una abstracción jugable. |
+| Casas e iglesia de adobe sobre cimientos de canto rodado, con vigas de madera | Documentado en lo general | Harth-Terré; Gutiérrez. Las piezas de obra del kit colonial (muros a medio subir, andamios, adobes apilados) son una reconstrucción; alturas y disposición, abstracción. |
+| Cantidades entregadas (300 de madera, 150 de piedra) | Abstracción | Medida jugable del esfuerzo; no hay cifras de la obra de 1535–1536. |
+| Paz entre la fundación y el cerco | Documentado en lo general | El cerco de Quizu es de agosto de 1536; la misión no lanza ataques antes del Acto III. |
 | Valle ya habitado (curacazgo de Lima) | Documentado | Fuentes locales y arqueología; la ciudad no se funda en un vacío. |
 | Cerco de Quizu (ago 1536) | Documentado | Pedro Pizarro, Zárate; Hemming. |
 | Artillería en el cerco (ago 1536) | Documentado | «Varias piezas de artillería» en la defensa; las piezas de la conquista eran ligeras (falconetes/versos). Sitio de Lima (Wikipedia); Pedro Pizarro, Zárate; Hemming. |

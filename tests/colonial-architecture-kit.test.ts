@@ -4,7 +4,7 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { ARCH_SURFACES } from '../src/rendering/architectureKit';
 import { applyFow, createFowUniforms } from '../src/rendering/FowMaterial';
-import { colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
+import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
 import { getAuthoredSite, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 
@@ -63,9 +63,22 @@ function glbJson(file: string): Record<string, any> {
 
 describe('colonial architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
-    expect(names).toEqual(['cabildo', 'casona', 'casona_row', 'catedral', 'patio_wall', 'pileta', 'plaza', 'portal']);
+    expect(names).toEqual([
+      'cabildo',
+      'casona',
+      'casona_row',
+      'casona_row_works',
+      'casona_works',
+      'catedral',
+      'catedral_works',
+      'patio_wall',
+      'pileta',
+      'plaza',
+      'portal',
+      'portal_works',
+    ]);
     for (const [name, manifest] of manifests) {
-      const budget = name === 'catedral' ? MONUMENT : name === 'casona_row' ? BLOCK : { LOD0, LOD1 };
+      const budget = name.startsWith('catedral') ? MONUMENT : name.startsWith('casona_row') ? BLOCK : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -125,6 +138,43 @@ describe('fog material program keys', () => {
     material.customProgramCacheKey = () => 'arch-saturation-0.55';
     applyFow(material, createFowUniforms());
     expect(material.customProgramCacheKey()).toBe('arch-saturation-0.55|fow-v2');
+  });
+});
+
+describe('Lima founding works', () => {
+  it('raises each building through its works piece and lays the paving and fountain only on the city', () => {
+    const anchor = { x: 0, z: 0 };
+    const layout = colonialLayoutAt(anchor, 'ciudad', { works: 'obras' });
+    const finished = colonialLayoutAt(anchor, 'ciudad');
+    expect(layout).toHaveLength(finished.length);
+    for (const [i, p] of layout.entries()) {
+      const done = finished[i]!;
+      if (['catedral', 'portal', 'casona', 'casona_row'].includes(done.asset)) {
+        expect(p, done.asset).toMatchObject({
+          asset: `${done.asset}_works`,
+          since: 'obras',
+          phaseAssets: { ciudad: done.asset },
+        });
+        expect(COLONIAL_KIT_FOOTPRINTS[p.asset], p.asset).toEqual(COLONIAL_KIT_FOOTPRINTS[done.asset]);
+      } else if (done.asset === 'patio_wall') {
+        expect(p.since).toBe('obras');
+      } else {
+        expect(p, done.asset).toEqual(done);
+      }
+    }
+    // Every works piece blocks from the works phase; the founding blockers follow the same placements.
+    expect(colonialCityBlockers(anchor, 'ciudad', { works: 'obras' }).filter((b) => b.since === 'obras').length).toBe(
+      layout.filter((p) => p.since === 'obras').length,
+    );
+    // The works piece the cabildo plot would hide is omitted by its finished name.
+    expect(
+      colonialLayoutAt(anchor, 'ciudad', { works: 'obras', omit: ['casona'] }).some(
+        (p) => p.phaseAssets?.ciudad === 'casona',
+      ),
+    ).toBe(false);
+    for (const name of ['catedral_works', 'portal_works', 'casona_works', 'casona_row_works']) {
+      expect(manifests.get(name)!.lods.LOD0.materials, name).not.toContain('MAT-Arch_ColonialTile');
+    }
   });
 });
 

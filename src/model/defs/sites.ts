@@ -1238,10 +1238,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
     },
     pathCellSize: 1,
-    phases: { phases: ['traza', 'ciudad'], initial: 'traza' },
+    // The traced plaza, the city going up (Act I's work turn) and the city standing (Act II's last turn).
+    phases: { phases: ['traza', 'obras', 'ciudad'], initial: 'traza' },
     heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
     blockers: [
-      ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'),
+      ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
     ],

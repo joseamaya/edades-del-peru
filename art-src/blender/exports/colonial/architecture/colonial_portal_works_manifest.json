@@ -1,0 +1,85 @@
+{
+  "asset_id": "colonial_portal_works",
+  "source_scene": "scenes/colonial_architecture_kit.blend",
+  "script": "scripts/blender/build_colonial_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "colonialCityBlockers(anchor) in src/model/defs/colonialCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/colonial-site.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/lima_1821.md",
+    "docs/historia/campanas/junta_cusco.md",
+    "docs/historia/campanas/miraflores.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 466,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialStone",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -5.3,
+          -4.4,
+          0.0
+        ],
+        "max": [
+          5.3,
+          2.3,
+          3.6
+        ],
+        "size": [
+          10.6,
+          6.7,
+          3.6
+        ]
+      },
+      "file": "colonial_portal_works_lod0.glb",
+      "bytes": 40724
+    },
+    "LOD1": {
+      "triangles": 426,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialStone",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -5.3,
+          -4.4,
+          0.0
+        ],
+        "max": [
+          5.3,
+          2.3,
+          3.6
+        ],
+        "size": [
+          10.6,
+          6.7,
+          3.6
+        ]
+      },
+      "file": "colonial_portal_works_lod1.glb",
+      "bytes": 36672
+    }
+  }
+}

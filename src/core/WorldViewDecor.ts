@@ -34,7 +34,12 @@ import {
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN } from '../model/defs/cuscoCity';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
-import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
+import {
+  COLONIAL_CITY_PHASE,
+  COLONIAL_PHASE_PLAN,
+  COLONIAL_WORKS_PHASE,
+  colonialLayoutAt,
+} from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
@@ -355,10 +360,12 @@ export class WorldViewDecor {
       // The kit draws the Plaza Mayor; the procedural life keeps the founding traza, the stalls and the
       // people, and no longer draws the houses the kit replaced.
       const since = def.phases ? COLONIAL_CITY_PHASE : undefined;
+      // A founding plan with a works phase (Lima 1535) raises the buildings before they stand.
+      const works = def.phases?.phases.includes(COLONIAL_WORKS_PHASE) ? COLONIAL_WORKS_PHASE : undefined;
       spawnKitCity(
         'colonial_city',
         'colonial',
-        [...colonialLayoutAt(def.anchor, since, { omit: site.kitOmit }), ...skirtFor(def.id)],
+        [...colonialLayoutAt(def.anchor, since, { omit: site.kitOmit, works }), ...skirtFor(def.id)],
         def.phases ?? COLONIAL_PHASE_PLAN,
         (city) => {
           this.game.colonialCity = city;

@@ -132,7 +132,7 @@ export class InputController {
           }
           // recompute with the real click point (do not trust the mousemove state)
           const foot = getBuildingStats(this.placingBuilding.kind, this.game.players[0].era).size;
-          if (this.game.canPlace(wp.x, wp.z, foot)) this.commitPlacement(wp.x, wp.z);
+          if (this.game.canPlace(wp.x, wp.z, foot, this.placingBuilding.kind)) this.commitPlacement(wp.x, wp.z);
           else this.updatePlacementGhost(wp.x, wp.z);
         }
       } else if (e.button === 2) {
@@ -776,7 +776,7 @@ export class InputController {
     const stats = getBuildingStats(this.placingBuilding.kind, this.game.players[0].era);
     const foot = stats.size;
     const y = this.game.terrain.getHeight(x, z);
-    const valid = this.game.canPlace(x, z, foot);
+    const valid = this.game.canPlace(x, z, foot, this.placingBuilding.kind);
     this.placingBuilding.valid = valid;
     this.placingBuilding.ghost.position.set(x, y + 0.1, z);
     this.placingBuilding.ghost.visible = true;
@@ -820,7 +820,7 @@ export class InputController {
   /** Place one segment and send the selected workers to it. */
   private placeAndOrder(kind: BuildingKind, x: number, z: number): Building | null {
     const stats = getBuildingStats(kind, this.game.players[0].era);
-    if (!this.game.canPlace(x, z, stats.size)) return null;
+    if (!this.game.canPlace(x, z, stats.size, kind)) return null;
     const b = this.commandPlace(kind, x, z);
     if (!b) {
       this.game.hud.showToast('Recursos insuficientes', 'error');

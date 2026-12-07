@@ -134,8 +134,11 @@ export interface MissionSite {
   heightField?: AuthoredHeightField;
   /** Kit pieces this mission leaves for the player to build (Lima 1535: the cabildo). */
   kitOmit?: readonly string[];
-  /** Plots reserved for a player-built building; the traza marks them and placement explains them. */
-  reservedPlots?: readonly { x: number; z: number; w: number; d: number; label: string }[];
+  /**
+   * Plots reserved for a player-built building; the traza marks them and placement explains them. `allows` is
+   * the building the plot is for: it may stand there, nothing else may.
+   */
+  reservedPlots?: readonly { x: number; z: number; w: number; d: number; label: string; allows?: BuildingKind }[];
 }
 
 /** Source-backed geography named on the map and minimap (toponyms are proper nouns, never translated). */

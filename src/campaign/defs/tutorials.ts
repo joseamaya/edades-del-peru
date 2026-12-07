@@ -301,7 +301,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The Viceroyalty campaign’s opener: selection and orders, heritage cards, placing a building and stances.
+  // The Viceroyalty campaign’s opener: selection and orders, heritage cards, work turns, placing a building,
+  // deliveries and stances (a player may start the saga here).
   m_lima: {
     advisor: { name: 'Francisco Pizarro', portrait: 'pizarro' },
     steps: [
@@ -316,17 +317,29 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'a1_traza' },
       },
       {
+        id: 'solares',
+        text: 'Un turno de obra reparte los solares: lleva obreros al círculo dorado de la plaza y déjalos allí. Comen de tu reserva mientras trabajan; si la comida se acaba, la obra se detiene.',
+        gateObjective: 'a1_solares',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_solares' },
+      },
+      {
         id: 'cabildo',
-        text: 'Con obreros seleccionados, elige el cabildo en la barra inferior y haz clic en el suelo para colocarlo. Los obreros lo levantan solos.',
+        text: 'Con obreros seleccionados, elige el cabildo en la barra inferior y haz clic en su solar para colocarlo. Los obreros lo levantan solos.',
         highlight: buildBottom,
         gateObjective: 'a1_cabildo',
         check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
       },
       {
+        id: 'entregas',
+        text: 'La ciudad crece con entregas: junta madera y piedra, lleva un obrero a la plaza, haz clic en la ficha de la Plaza Mayor y pulsa «Entregar materiales». Luego un último turno de obra la levanta.',
+        gateObjective: 'a2_madera',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
+      },
+      {
         id: 'cerco',
         text: 'Durante el cerco, cambia la postura de tus tropas en su ficha: «Defensivo» las mantiene en la plaza en vez de perseguir a los guerreros de Quizu.',
-        gateObjective: 'a2_cerco',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerco' },
+        gateObjective: 'a3_cerco',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_cerco' },
       },
     ],
   },

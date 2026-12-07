@@ -18,6 +18,13 @@ const LIMA_OPENING = { x: 96, z: 150 } as const;
 // The relief column musters outside its camp instead of inside it.
 const LIMA_RELIEF_ENTRY = { dx: LIMA_ENEMY.x + 30, dz: LIMA_ENEMY.z } as const;
 
+/** The plaza, where the materials are handed over at the Plaza Mayor's card. */
+const PLAZA = { dx: LIMA_CITY.x, dz: LIMA_CITY.z } as const;
+/** The work crew stands on the plaza's south side, between the fountain's place and the cabildo's plot. */
+const PLAZA_WORKS = { dx: LIMA_CITY.x, dz: LIMA_CITY.z + 7 } as const;
+/** A work turn: the crew eats from the store while it works. */
+const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
+
 export const mLima: MissionDef = {
   id: 'm_lima',
   commanders: ['pizarro', 'quizu_yupanqui'],
@@ -72,6 +79,7 @@ export const mLima: MissionDef = {
           w: 16,
           d: 9,
           label: 'Solar reservado para el cabildo',
+          allows: BuildingKind.MARKET,
         },
       ],
     },
@@ -86,7 +94,8 @@ export const mLima: MissionDef = {
   startingEra: Era.VICEROYALTY,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 900, wood: 700, silver: 400, stone: 400 },
+  // Timber and stone are short on the coastal plain: the city's deliveries are gathered, not drawn from stock.
+  startingResources: { food: 600, wood: 200, silver: 400, stone: 60 },
   start: {
     units: [
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 5 },
@@ -99,7 +108,10 @@ export const mLima: MissionDef = {
     ],
   },
   mark: [{ tag: 'campamento_quizu', kind: BuildingKind.CENTER, owner: 1 }],
-  enemy: { active: true, difficulty: 'normal', aggression: 0.8 },
+  // Quizu's army comes down in August 1536, more than a year after the foundation: the besieging camp keeps
+  // its economy and garrison, but its assaults on the city are authored columns, so the founding works are
+  // not raided before the siege.
+  enemy: { active: true, difficulty: 'normal', aggression: 0.8, attacks: false },
   tutorial: true,
   modelMission: true,
   epilogueImage: 'media/lima/intro-epilogo.webp',
@@ -185,7 +197,7 @@ export const mLima: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén Lima',
-      text: 'Pizarro manda la hueste. Traza la plaza, levanta el cabildo y prepara el llano: cuando el ejército baje de los cerros, la caballería y los aliados andinos deberán sostener la ciudad.',
+      text: 'Pizarro manda la hueste. Traza la plaza, reparte los solares y levanta la ciudad con adobe y madera: cuando el ejército baje de los cerros, la caballería y los aliados andinos deberán sostenerla.',
       seconds: 11,
       source: 'docs/historia/campanas/lima.md',
       image: 'media/lima/cine-llano.webp',
@@ -217,14 +229,28 @@ export const mLima: MissionDef = {
   // No siege train and no Inca research: the falconetes are a scripted reinforcement, not a workshop unit.
   allowedTechs: ['irrigation_canal', 'shock_cavalry', 'evangelization'],
   objectives: [
+    // --- Act I: the foundation (18 January 1535) ---
     {
       id: 'a1_traza',
       kind: 'inspect',
       heritageIds: ['lima_plaza'],
       inspectRadius: 16,
-      pos: { dx: LIMA_CITY.x, dz: LIMA_CITY.z },
+      pos: PLAZA,
       radius: 20,
-      title: 'Traza la Plaza Mayor junto al Rímac',
+      title: 'Acto I · Traza la Plaza Mayor junto al Rímac',
+    },
+    {
+      id: 'a1_solares',
+      kind: 'hold',
+      pos: PLAZA_WORKS,
+      radius: 9,
+      unitKind: UnitKind.WORKER,
+      time: 25,
+      ...WORK_TURN,
+      afterPhase: 'obras',
+      hidden: true,
+      requires: 'a1_traza',
+      title: 'Acto I · Reparte los solares: mantén obreros en la traza',
     },
     {
       id: 'a1_cabildo',
@@ -234,36 +260,82 @@ export const mLima: MissionDef = {
       pos: { dx: LIMA_CITY.x, dz: LIMA_CITY.z + 18.5 },
       radius: 24,
       hidden: true,
-      title: 'Levanta el cabildo y la plaza',
+      requires: 'a1_solares',
+      title: 'Acto I · Levanta el cabildo en su solar',
+    },
+    // --- Act II: the city goes up (1535–1536), adobe on footings of river cobbles and timber for the beams ---
+    {
+      id: 'a2_madera',
+      kind: 'deliver',
+      resource: 'wood',
+      count: 300,
+      step: 50,
+      heritageId: 'lima_plaza',
+      pos: PLAZA,
+      radius: 14,
+      hidden: true,
+      requires: 'a1_cabildo',
+      title: 'Acto II · Entrega 300 de madera para las vigas',
     },
     {
-      id: 'a2_cerco',
+      id: 'a2_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 150,
+      step: 50,
+      heritageId: 'lima_plaza',
+      pos: PLAZA,
+      radius: 14,
+      hidden: true,
+      requires: 'a2_madera',
+      title: 'Acto II · Entrega 150 de piedra del Rímac para los cimientos',
+    },
+    {
+      id: 'a2_obra',
       kind: 'hold',
-      pos: { dx: LIMA_CITY.x, dz: LIMA_CITY.z },
+      pos: PLAZA_WORKS,
+      radius: 9,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'ciudad',
+      hidden: true,
+      requires: 'a2_piedra',
+      title: 'Acto II · Levanta la ciudad: mantén obreros en la obra',
+    },
+    // --- Act III: the siege (10–26 August 1536) ---
+    {
+      id: 'a3_cerco',
+      kind: 'hold',
+      pos: PLAZA,
       radius: 22,
       time: 90,
       minUnits: 6,
       hidden: true,
-      title: 'Sostén Lima durante el cerco',
+      requires: 'a2_obra',
+      title: 'Acto III · Sostén Lima durante el cerco',
     },
     {
-      id: 'a2_curacas',
+      id: 'a3_curacas',
       kind: 'reach',
       pos: { dx: LIMA_HUAYLAS.x, dz: LIMA_HUAYLAS.z },
       radius: 10,
       optional: true,
       hidden: true,
+      requires: 'a2_obra',
       title: 'Recibe el socorro de Contarhuacho, curaca de Huaylas',
     },
+    // --- Act IV: the break-out ---
     {
-      id: 'a3_ruptura',
+      id: 'a4_ruptura',
       kind: 'destroy',
       entityTag: 'campamento_quizu',
       hidden: true,
-      title: 'Rompe el cerco: toma el campamento de Quizu',
+      requires: 'a3_cerco',
+      title: 'Acto IV · Rompe el cerco: toma el campamento de Quizu',
     },
     {
-      id: 'a3_pizarro',
+      id: 'obj_pizarro',
       kind: 'protect',
       entityTag: 'pizarro',
       title: 'Mantén con vida a Francisco Pizarro',
@@ -278,7 +350,7 @@ export const mLima: MissionDef = {
           type: 'dialogue',
           speaker: 'Pizarro',
           duration: 9,
-          text: '—Este valle es la cabeza de la conquista. Tracemos la plaza, levantemos el cabildo y ganémonos a los curacas.',
+          text: '—Este valle es la cabeza de la conquista. Tracemos la plaza, repartamos los solares y ganémonos a los curacas.',
         },
       ],
     },
@@ -290,7 +362,22 @@ export const mLima: MissionDef = {
           type: 'dialogue',
           speaker: 'Pizarro',
           duration: 8,
-          text: '—La traza está hecha. Levantemos el cabildo y la plaza antes de que los cerros se muevan.',
+          text: '—La traza está hecha. Que los obreros tiren los cordeles y repartan los solares: cada vecino levantará su casa.',
+        },
+        { type: 'objective', objectiveId: 'a1_solares', state: 'activate', announce: true },
+        { type: 'camera', pos: PLAZA_WORKS, zoom: 40, seconds: 2 },
+      ],
+    },
+    {
+      id: 't_solares',
+      condition: { type: 'objective', objectiveId: 'a1_solares', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'obras' },
+        {
+          type: 'dialogue',
+          speaker: 'Pizarro',
+          duration: 8,
+          text: '—Los solares están repartidos y los muros empiezan a subir. Falta el cabildo: sin él no hay ciudad, solo un campamento.',
         },
         { type: 'objective', objectiveId: 'a1_cabildo', state: 'activate', announce: true },
       ],
@@ -301,15 +388,48 @@ export const mLima: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto II · Agosto de 1536',
+          kicker: 'Acto II · 1535–1536',
+          title: 'La ciudad',
+          image: 'media/lima/intro-obras.webp',
+          text: 'El cabildo reparte solares y obliga a los vecinos a poblarlos. Las casas y la iglesia se levantan con adobe sobre cimientos de canto rodado, con madera para las vigas y con el trabajo de la gente del valle.',
+        },
+        { type: 'objective', objectiveId: 'a2_madera', state: 'activate', announce: true },
+        { type: 'camera', pos: PLAZA, zoom: 46, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_madera',
+      condition: { type: 'objective', objectiveId: 'a2_madera', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Pizarro',
+          duration: 7,
+          text: '—Hay madera para las vigas. Traed ahora piedra del Rímac para los cimientos.',
+        },
+        { type: 'objective', objectiveId: 'a2_piedra', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_piedra',
+      condition: { type: 'objective', objectiveId: 'a2_piedra', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a2_obra', state: 'activate', announce: true }],
+    },
+    {
+      id: 't_obra',
+      condition: { type: 'objective', objectiveId: 'a2_obra', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'ciudad' },
+        {
+          type: 'act',
+          kicker: 'Acto III · Agosto de 1536',
           title: 'El cerco',
           image: 'media/lima/intro-rimac.webp',
           text: 'Las columnas de socorro al Cusco se pierden en la sierra. Quizu Yupanqui baja de los cerros con el ejército de Manco Inca. Lima debe resistir. Los falconetes de la hueste se suman a la defensa del llano.',
         },
-        { type: 'site_phase', phase: 'ciudad' },
-        { type: 'objective', objectiveId: 'a2_cerco', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_curacas', state: 'activate', announce: true },
-        // The artillery is documented for the 1536 siege, not for the 1535 foundation: it joins with Act II.
+        { type: 'objective', objectiveId: 'a3_cerco', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_curacas', state: 'activate', announce: true },
+        // The artillery is documented for the 1536 siege, not for the 1535 foundation: it joins with Act III.
         {
           type: 'reinforce',
           owner: 0,
@@ -324,27 +444,56 @@ export const mLima: MissionDef = {
           pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
           radius: 10,
           // The siege column marches on the city: «Sostén Lima» was an uncontested wait otherwise.
-          target: { dx: LIMA_CITY.x, dz: LIMA_CITY.z },
+          target: PLAZA,
+        },
+      ],
+    },
+    {
+      // Two more assaults while the city holds, not an endless stream.
+      id: 't_asalto',
+      condition: { type: 'objective', objectiveId: 'a3_cerco', state: 'activate' },
+      repeat: true,
+      cooldown: 35,
+      maxFires: 2,
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.SOLDIER, count: 4 }],
+          spawn: { dx: LIMA_ENEMY.x - 10, dz: LIMA_ENEMY.z + 12 },
+          pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
+          radius: 8,
+          target: PLAZA,
         },
       ],
     },
     {
       id: 't_cerco',
-      condition: { type: 'objective', objectiveId: 'a2_cerco', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_cerco', state: 'completed' },
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · El llano',
+          kicker: 'Acto IV · El llano',
           title: 'La ruptura',
           image: 'media/lima/intro-cerco.webp',
           text: 'El asalto se detiene en el llano. La caballería y los aliados andinos pueden pasar al ataque: el campamento de Quizu está en los cerros.',
         },
-        { type: 'objective', objectiveId: 'a3_ruptura', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_ruptura', state: 'activate', announce: true },
+        // Two relief columns reach the camp from the sierra: the break-out meets them there.
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.SOLDIER, count: 3 }],
+          spawn: LIMA_RELIEF_ENTRY,
+          pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
+          radius: 10,
+          objective: 'position',
+        },
       ],
     },
     {
       id: 't_curacas',
-      condition: { type: 'objective', objectiveId: 'a2_curacas', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_curacas', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
@@ -356,27 +505,8 @@ export const mLima: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [{ kind: UnitKind.INCA_WARRIOR, count: 3 }],
-          pos: { dx: LIMA_CITY.x, dz: LIMA_CITY.z },
+          pos: PLAZA,
           radius: 10,
-        },
-      ],
-    },
-    {
-      id: 't_refuerzos',
-      condition: { type: 'time', seconds: 300 },
-      repeat: true,
-      cooldown: 75,
-      // Two relief columns, not an endless one: the old trigger added ~36 men over twenty minutes.
-      maxFires: 2,
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 3 }],
-          spawn: LIMA_RELIEF_ENTRY,
-          pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
-          radius: 10,
-          objective: 'position',
         },
       ],
     },

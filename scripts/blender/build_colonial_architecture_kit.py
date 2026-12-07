@@ -16,6 +16,9 @@ estudio de la arquitectura colonial*; Gutiérrez, *Arquitectura virreinal*):
 - Plaza. Documented: an open, paved square with a fountain. Assumed: paving pattern and kerb.
 - Fountain. Documented: the colonial plaza fountain (the Lima pileta). Assumed: basin and column profile.
 - Patio wall. Documented: adobe/quincha walls with a stone coping. Assumed: height and length.
+- Works (`catedral_works`, `portal_works`, `casona_works`, `casona_row_works`): the founding city going up
+  (Lima 1535–1536). Documented: adobe walls on footings of river cobbles and timber beams. Assumed: the
+  heights reached, the scaffolds and the stacks of adobes.
 
 Game-safe output follows the Caral/Cusco kits: Principled BSDF only, flat colours, irregularity in geometry
 and a COLOR_0 tint, at most 8 materials for the whole kit. Units are game metres (a person is 1.86). +Z up in
@@ -190,7 +193,7 @@ def opening_outline(length, height, openings):
     return pts
 
 
-def wall(kit, w, d, height, thick, front=(), sides=(), back=()):
+def wall(kit, w, d, height, thick, front=(), sides=(), back=(), key='plaster'):
     """Four walls of a rectangular building; ground-level openings are real holes, the outer face sits on
     the footprint. Openings are `(u_center, width, spring, rise)` in wall coordinates."""
     hx, hy = w / 2, d / 2
@@ -203,7 +206,7 @@ def wall(kit, w, d, height, thick, front=(), sides=(), back=()):
         q0 = (p0[0] - nx * thick / 2, p0[1] - ny * thick / 2)
         q1 = (p1[0] - nx * thick / 2, p1[1] - ny * thick / 2)
         openings = (front, sides, back, sides)[i]
-        kit.slab(q0, q1, thick, opening_outline(length, height, openings), 'plaster')
+        kit.slab(q0, q1, thick, opening_outline(length, height, openings), key)
         for uc, width, spring, rise in openings:
             ox, oz = p0[0] + dx * uc + nx * 0.02, p0[1] + dy * uc + ny * 0.02
             kit.box(ox, oz, 0.0, width, 0.06, spring + rise, 'dark')
@@ -393,6 +396,122 @@ def patio_wall(mats, lod):
     return kit
 
 
+# ------------------------------------------------------------------------------------------------ works
+# The city going up (Lima 1535–1536): the same footprints as the finished pieces, their adobe walls half
+# raised on a coursed stone footing, with timber scaffolds, the first roof beams and stacks of adobes.
+# Documented: adobe walls on footings of river cobbles, timber brought to the coast for beams and lintels
+# (Harth-Terré; Gutiérrez). Assumed: the heights reached, the scaffold layout, the stacks.
+
+def footing(kit, w, d, height=0.45, margin=0.12, thick=1.1):
+    """The coursed stone footing the adobe walls rise from, a little proud of the wall face: a ring under the
+    walls, so the floor inside stays bare earth."""
+    ow, od = w + margin * 2, d + margin * 2
+    for sy in (-1, 1):
+        kit.box(0.0, sy * (od - thick) / 2, 0.0, ow, thick, height, 'stone')
+    for sx in (-1, 1):
+        kit.box(sx * (ow - thick) / 2, 0.0, 0.0, thick, od - thick * 2, height, 'stone')
+
+
+def ragged_courses(kit, w, d, height, thick, rng, steps=4):
+    """Stepped adobe courses on the wall heads, so the top reads as work in progress, not a ruin."""
+    hx, hy = w / 2, d / 2
+    for (x0, y0), (x1, y1) in (((-hx, -hy), (hx, -hy)), ((hx, -hy), (hx, hy)), ((hx, hy), (-hx, hy)),
+                               ((-hx, hy), (-hx, -hy))):
+        length = math.dist((x0, y0), (x1, y1))
+        count = max(1, int(length / 4.5)) if kit.lod == 0 else 1
+        for i in range(count):
+            t = (i + rng.uniform(0.25, 0.75)) / count
+            cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            span = min(length / count * 0.6, rng.uniform(1.4, 2.6))
+            rise = 0.3 * rng.randint(1, steps)
+            along_x = abs(x1 - x0) > abs(y1 - y0)
+            kit.box(cx, cy, height, span if along_x else thick, thick if along_x else span, rise, 'adobe')
+
+
+def scaffold(kit, length, y, height, bays, outward=-1):
+    """A timber scaffold along a facade at `y`: standards, two ledgers and a plank deck at mid height."""
+    off = y + outward * 0.9
+    xs = [-length / 2 + length * i / bays for i in range(bays + 1)]
+    for x in xs:
+        kit.box(x, off, 0.0, 0.14, 0.14, height + 0.6, 'wood')
+        kit.box(x, y + outward * 0.15, 0.0, 0.12, 0.12, height + 0.4, 'wood')
+    for z in ((height * 0.5, height) if kit.lod == 0 else (height * 0.55,)):
+        kit.box(0.0, off, z, length + 0.2, 0.1, 0.1, 'wood')
+    deck = height * 0.5 + 0.1
+    kit.box(0.0, y + outward * 0.52, deck, length, 0.9, 0.06, 'wood')
+
+
+def adobe_stack(kit, x, y, rot, rng):
+    """A stack of sun-dried adobes waiting at the foot of the wall."""
+    w, d = (1.3, 0.8) if not rot else (0.8, 1.3)
+    rows = rng.randint(2, 4)
+    kit.box(x, y, 0.0, w, d, 0.16 * rows, 'adobe')
+    if kit.lod == 0:
+        kit.box(x + rng.uniform(-0.15, 0.15), y + rng.uniform(-0.1, 0.1), 0.16 * rows, w * 0.6, d * 0.7, 0.16, 'adobe')
+
+
+def beams(kit, w, d, z, count):
+    """The first roof beams laid across the walls."""
+    for i in range(count):
+        x = -w / 2 + w * (i + 0.5) / count
+        kit.box(x, 0.0, z, 0.24, d + 0.6, 0.24, 'wood')
+
+
+def catedral_works(mats, lod):
+    """The church going up: the nave walls half raised round their doorways, the tower's base, scaffolds on
+    the front and the first beams across the nave."""
+    kit = Kit(mats, lod, 201)
+    w, d, height, thick = 24.0, 12.0, 4.2, 0.9
+    footing(kit, w, d)
+    front = [(13.0, 2.8, 3.0, 0.0), (8.0, 1.8, 2.4, 0.0), (18.0, 1.8, 2.4, 0.0)]
+    wall(kit, w, d, height, thick, front=front, key='adobe')
+    ragged_courses(kit, w, d, height, thick, kit.rng)
+    # The tower's base at the front-left, a storey above the nave walls.
+    tx, ty, tw = -8.0, -3.0, 5.4
+    kit.box(tx, ty, 0.0, tw, tw, 6.2, 'adobe')
+    kit.box(tx, ty, 0.0, tw + 0.3, tw + 0.3, 0.5, 'stone')
+    scaffold(kit, 13.0, -d / 2, height, 4 if lod == 0 else 2)
+    beams(kit, 8.0, d, height + 0.3, 3 if lod == 0 else 2)
+    for x, y, rot in ((6.0, -d / 2 - 2.6, 0), (10.5, -d / 2 - 2.2, 1), (w / 2 + 1.6, 2.5, 1)):
+        adobe_stack(kit, x, y, rot, kit.rng)
+    return kit
+
+
+def portal_works(mats, lod):
+    """The arcade going up: the piers and the springing of the arches, a scaffold in front."""
+    kit = Kit(mats, lod, 231)
+    w, d, height, thick = 10.0, 4.0, 2.7, 0.6
+    footing(kit, w, d, height=0.35)
+    arches = [(w * (i + 0.5) / 4, 2.0, 2.2, 0.0) for i in range(4)]
+    wall(kit, w, d, height, thick, front=arches, back=[(w * (i + 0.5) / 4, 1.2, 2.2, 0.0) for i in range(4)],
+         key='adobe')
+    ragged_courses(kit, w, d, height, thick, kit.rng, steps=3)
+    scaffold(kit, w, -d / 2, height, 2)
+    adobe_stack(kit, 3.2, -d / 2 - 2.0, 0, kit.rng)
+    return kit
+
+
+def casona_works(mats, lod, height=3.4, seed=221):
+    """A house going up: the ground storey's walls round the door, a scaffold on the street front and a
+    stack of adobes."""
+    kit = Kit(mats, lod, seed)
+    w, d, thick = 9.0, 8.0, 0.7
+    footing(kit, w, d, height=0.4)
+    wall(kit, w, d, height, thick, front=[(w / 2, 1.5, 2.4, 0.0)], key='adobe')
+    ragged_courses(kit, w, d, height, thick, kit.rng, steps=3)
+    scaffold(kit, w - 1.0, -d / 2, height, 2)
+    adobe_stack(kit, 2.6, -d / 2 - 2.0, kit.rng.randint(0, 1), kit.rng)
+    return kit
+
+
+def casona_row_works(mats, lod):
+    """Three houses going up in a row, each at its own height."""
+    kit = Kit(mats, lod, 222)
+    for dx, height, seed in ((-10.2, 3.6, 223), (0.0, 2.6, 224), (10.2, 3.2, 225)):
+        ak.merge_kit(kit, casona_works(mats, lod, height, seed), (dx, 0.0, 0.0))
+    return kit
+
+
 ASSETS = {
     'catedral': catedral,
     'cabildo': cabildo,
@@ -402,6 +521,10 @@ ASSETS = {
     'plaza': plaza,
     'pileta': pileta,
     'patio_wall': patio_wall,
+    'catedral_works': catedral_works,
+    'portal_works': portal_works,
+    'casona_works': casona_works,
+    'casona_row_works': casona_row_works,
 }
 
 CONFIDENCE = {
@@ -413,9 +536,14 @@ CONFIDENCE = {
     'plaza': 'documented',
     'pileta': 'documented',
     'patio_wall': 'documented',
+    'catedral_works': 'inferred',
+    'portal_works': 'inferred',
+    'casona_works': 'inferred',
+    'casona_row_works': 'inferred',
 }
 
-BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET}
+BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET, 'catedral_works': MONUMENT_BUDGET,
+          'casona_row_works': ak.BLOCK_BUDGET}
 
 
 
