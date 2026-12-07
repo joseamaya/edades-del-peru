@@ -574,8 +574,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'en la selva; Huayna Pucará resiste mientras la corte busca salir hacia el bajo Urubamba.',
     context:
       'La campaña de 1572 fue el último capítulo militar del Estado neoinca. Toledo envió a Martín Hurtado de ' +
-      'Arbieto contra Vilcabamba, con aliados cañaris y nobles del Cusco. El 24 de junio la expedición entró en ' +
-      'la ciudad y la encontró desierta y humeante: la corte y sus habitantes la habían incendiado antes de huir. ' +
+      'Arbieto contra Vilcabamba, con aliados cañaris y nobles del Cusco. En Huayna Pucará los defensores la ' +
+      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino. El 24 de junio la expedición entró en ' +
+      'la ciudad y la encontró desierta y humeante: la corte y sus habitantes se habían llevado lo que podían ' +
+      'cargar y la habían incendiado antes de huir. ' +
       'En las semanas siguientes los españoles capturaron a la mayoría de la corte, y Martín García Óñez de ' +
       'Loyola alcanzó a Túpac Amaru I río abajo, más allá de Momorí; se le ejecutó en el Cusco el 24 de ' +
       'septiembre de 1572. La ' +

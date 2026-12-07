@@ -25,8 +25,9 @@
   realidad un poblado de cresta sobre el camino de Pampaconas a unos dos días de Vilcabamba, se dibuja
   junto al refugio, y la entrada española está al noreste aunque la expedición venía de Vitcos y
   Pampaconas, desde el sureste.
-- **En el juego**: tres actos. El jugador defiende Huayna Pucará, evacúa Vilcabamba (que arde al salir la
-  corte) y cubre la huida. La victoria cuenta que la corte fue capturada en las semanas siguientes; la
+- **En el juego**: cuatro actos (desde el 2026-12-06). El jugador lleva piedra a la cresta y alza las galgas
+  de Huayna Pucará, defiende el pucará ante la columna, lleva comida a la ramada donde la corte prepara sus
+  fardos, evacúa Vilcabamba (que arde al salir la corte) y cubre la huida hacia el bajo Urubamba. La victoria cuenta que la corte fue capturada en las semanas siguientes; la
   captura y ejecución de Túpac Amaru I se cuentan en el epílogo, fuera de pantalla; no se premia la
   violencia. La corte de Vilcabamba mantiene **honderos**, telar y quipus; no hay mercados, caballería ni
   doctrina española. La expedición es la **hueste indiana** (sin uniforme regimental: morrión, espada y
@@ -43,6 +44,8 @@
 | Ejecución en el Cusco (24 sep 1572) | Documentado | Bibliografía; el proceso es debatido. |
 | Discurso final del Inca | Tradición | Baltasar de Ocampo (1610), autor tardío; no se escenifica como cita textual. |
 | Curi Paucar | Documentado | Capitán neoinca citado en la bibliografía; su representación es una abstracción. |
+| Galgas de Huayna Pucará | Documentado (práctica) | Los defensores esperaron a la expedición con piedras listas para despeñarlas sobre el camino (Hemming; Bauer et al. 2016). El parapeto y los montones del juego son inferidos. |
+| Carga de la corte | Abstracción | La corte se llevó lo que podía cargar (Murúa; parte de Arbieto). La ramada con fardos y cántaros, y la comida que el jugador entrega, son una abstracción. |
 | Quema de Vilcabamba | Documentado (corte) | La corte y los habitantes la incendiaron al abandonarla; la expedición la encontró humeante (Murúa y el parte de Arbieto, en Bauer et al. 2016). El fuego sigue a la evacuación del jugador. |
 | Aliados andinos de la expedición | Documentado | Cañaris y nobles del Cusco; se representan como «Aliado andino» en las oleadas. |
 | Río del refugio | Documentado | Chontabamba, afluente del Urubamba. |

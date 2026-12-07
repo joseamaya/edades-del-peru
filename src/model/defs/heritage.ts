@@ -46,7 +46,9 @@ export type HeritageBuildingId =
   | 'tambotoco_inticancha'
   | 'lima_plaza'
   | 'cusco_qollqas'
-  | 'cusco_pircas';
+  | 'cusco_pircas'
+  | 'vilcabamba_galgas'
+  | 'vilcabamba_fardos';
 
 export type HeritageSector =
   | 'Áspero'
@@ -574,6 +576,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'práctica documentada en general; trazado y forma inferidos',
     citation: 'Hemming, La conquista de los incas, cap. 10; Relación del sitio del Cuzco',
     sources: ['docs/historia/campanas/cusco_1536.md'],
+  },
+  vilcabamba_galgas: {
+    id: 'vilcabamba_galgas',
+    name: 'Galgas de Huayna Pucará',
+    sector: 'Virreinato',
+    role: 'Piedras listas en la cresta para echarlas sobre la columna',
+    summary:
+      'En 1572 los defensores de Huayna Pucará esperaron a la expedición de Arbieto con piedras grandes preparadas en lo alto para despeñarlas sobre el camino. La práctica está en las crónicas y en los partes de la expedición; este parapeto de pirca con sus montones de galgas detrás es una reconstrucción inferida, y su lugar junto al refugio, una compresión del mapa.',
+    confidence: 'práctica documentada; parapeto y sitio inferidos',
+    citation: 'Hemming, La conquista de los incas; Bauer et al. 2016, Voices from Vilcabamba',
+    sources: ['docs/historia/campanas/vilcabamba.md'],
+  },
+  vilcabamba_fardos: {
+    id: 'vilcabamba_fardos',
+    name: 'Fardos de la corte',
+    sector: 'Virreinato',
+    role: 'La carga con que la corte deja Vilcabamba',
+    summary:
+      'La corte y los habitantes abandonaron Vilcabamba la noche antes de que llegara la expedición, llevándose lo que podían cargar y prendiendo fuego al resto: los españoles la encontraron desierta y humeante el 24 de junio de 1572. La ramada con sus fardos y cántaros es una abstracción de esa carga.',
+    confidence: 'evacuación documentada; la carga es una abstracción',
+    citation: 'Murúa, Historia general del Perú; parte de Arbieto, en Bauer et al. 2016',
+    sources: ['docs/historia/campanas/vilcabamba.md'],
   },
   tambotoco_acequia: {
     id: 'tambotoco_acequia',

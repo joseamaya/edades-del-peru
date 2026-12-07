@@ -14,9 +14,9 @@ import { installHeritageClick, type HeritageClickWindow } from './heritage';
  * centre (a stray wave otherwise kills him), while Cáceres stays with the army in the Breña. In Tarapacá
  * he stays behind the line until the final retreat, when he is the unit that must reach Arica.
  */
-// `m_cusco_1536` left this list when it gained deliveries and work turns (2026-12-06): this generic driver
-// cannot hand materials over, and its own four-act playtest lives in campaign-playtest.spec.ts.
-const MISSIONS = ['m_vilcabamba', 'm_lima_1821', 'm_real_felipe', 'm_tarapaca', 'm_miraflores', 'm_brena'] as const;
+// `m_cusco_1536` and `m_vilcabamba` left this list when they gained deliveries and work turns (2026-12-06): this
+// generic driver cannot hand materials over, and their own four-act playtests live in campaign-playtest.spec.ts.
+const MISSIONS = ['m_lima_1821', 'm_real_felipe', 'm_tarapaca', 'm_miraflores', 'm_brena'] as const;
 
 interface PlaytestResult {
   ended: boolean;

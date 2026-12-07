@@ -219,8 +219,10 @@ const BUDGETS = {
   m_real_felipe_late: { sceneTriangles: 990_000, sceneDrawCalls: 680, kitTriangles: 60_000, kitDrawCalls: 24 },
   // Tarapacá: 648,623 / 357, kit 720 / 2.
   m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 390, kitTriangles: 10_000, kitDrawCalls: 4 },
-  // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0.
-  m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 400, kitTriangles: 5_000, kitDrawCalls: 6 },
+  // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0. Four acts
+  // (2026-12-06), the `fardos` phase with the galgas, the cargo and the court's porters: 532,341 / 399 (main
+  // 512,919 / 360); the call cap moved from 400 to 440.
+  m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 440, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Cusco 1536: 856,952 / 437, kit 78,100 / 10. Four acts (2026-12-06), the `pircas` phase with the qollqas and
   // the barricades standing: 793,708 / 461 (main 756,135 / 436).
   m_cusco_1536_late: { sceneTriangles: 900_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 20 },
@@ -433,7 +435,10 @@ try {
                       : mission === 'm_cusco_1536'
                         ? // Act III–IV: the qollqas and the finished barricades stand, the roofs burning.
                           'pircas'
-                        : 'in_use',
+                        : mission === 'm_vilcabamba'
+                          ? // Act III–IV: the galgas stand and the court's loads are ready by the south gate.
+                            'fardos'
+                          : 'in_use',
           );
         }
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas

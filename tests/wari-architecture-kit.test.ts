@@ -1,3 +1,4 @@
+import { VILCABAMBA_PHASE_PLAN, vilcabambaWorksBlockers } from '../src/model/defs/vilcabambaWorks';
 import { YAHUAR_CARMENCA_LAYOUT, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from '../src/model/defs/yahuarCusco';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -195,11 +196,13 @@ describe('highland layouts', () => {
     expect(blockersCover(at('patio_groups'), WARI_STONE_YARD.x, WARI_STONE_YARD.z)).toBe(false);
   });
 
-  it('runs the Moraduchayuq rebuild with the acts; the pucará follows Yahuar Pampa and Vilcabamba stays single-phase', () => {
+  it('runs the Moraduchayuq rebuild with the acts; the pucará follows Yahuar Pampa and Vilcabamba the court works', () => {
     expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups']);
     expect(AUTHORED_SITES.wari_site.phases).toBe(WARI_PHASE_PLAN);
     expect(AUTHORED_SITES.chanca_site.phases).toBe(YAHUAR_PHASE_PLAN);
-    expect(AUTHORED_SITES.vilcabamba_site.phases).toBeUndefined();
+    // The refuge itself stays one composition; the phases are the court's works (`vilcabambaWorks.ts`).
+    expect(AUTHORED_SITES.vilcabamba_site.phases).toBe(VILCABAMBA_PHASE_PLAN);
+    expect(VILCABAMBA_REFUGE_LAYOUT.every((p) => !p.since && !p.until)).toBe(true);
     const compound = WARI_CITY_LAYOUT.find((p) => p.asset === 'patio_foundation')!;
     expect(compound.phaseAssets).toEqual({ patio_groups: 'patio_group' });
     expect(WARI_CITY_LAYOUT.find((p) => p.asset === 'sunken_temple')?.until).toBe('patio_works');
@@ -293,6 +296,7 @@ describe('highland layouts', () => {
     ]);
     expect(AUTHORED_SITES.vilcabamba_site.blockers).toEqual([
       ...vilcabambaRefugeBlockers(),
+      ...vilcabambaWorksBlockers(),
       ...citySkirtBlockers('vilcabamba_site'),
     ]);
     for (const id of ['wari_site', 'chanca_site', 'vilcabamba_site'] as const) {

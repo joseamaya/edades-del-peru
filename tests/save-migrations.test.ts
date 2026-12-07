@@ -157,6 +157,13 @@ describe('save migrations', () => {
     const m2V18 = snapshot(18);
     m2V18.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V18).status).toBe('migrated');
+    // Vilcabamba was rebuilt into four acts, with the galgas and the court's cargo raised by work turns.
+    const oldVilcabamba = snapshot(19);
+    oldVilcabamba.settings = { missionId: 'm_vilcabamba' } as never;
+    expect(migrateSave(oldVilcabamba).status).toBe('too-old');
+    const m2V19 = snapshot(19);
+    m2V19.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V19).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

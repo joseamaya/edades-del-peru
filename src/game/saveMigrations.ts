@@ -119,6 +119,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_cusco_1536') return null;
     return { ...save, version: 19 };
   },
+  // v19 → v20 rebuilt m_vilcabamba into four acts (the galgas, Huayna Pucará, the court's cargo and the
+  // evacuation, the flight) with site phases: a mid-mission save points at objectives that no longer exist.
+  19: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_vilcabamba') return null;
+    return { ...save, version: 20 };
+  },
 };
 
 export type MigrationResult =

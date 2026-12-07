@@ -48,11 +48,22 @@ const SHOTS = [
     cinematic: { center: [100, 190], eye: [28, 18, -34], look: [0, 3, 0], fov: 50, time: 0.26 },
   },
   { mission: 'm_vilcabamba', dir: 'vilcabamba', id: 'pucara', at: [180, 97], height: 42, time: 0.35 },
+  // Act I: the galgas parapet going up on the ridge north of Huayna Pucará (the opening `huayna` phase), seen
+  // from the refuge side with the crew rolling up the first boulders.
   {
     mission: 'm_vilcabamba',
     dir: 'vilcabamba',
-    id: 'captura',
-    cinematic: { center: [109, 175], eye: [-30, 16, 34], look: [0, 3, 0], fov: 52, time: 0.3 },
+    id: 'galgas',
+    phase: 'huayna',
+    cinematic: { center: [172, 78], eye: [-7, 14, 11], look: [1, 7.4, -1], fov: 50, time: 0.4 },
+  },
+  // Act III: the court's cargo being made up by the refuge's south gate (`carga`), the refuge behind it.
+  {
+    mission: 'm_vilcabamba',
+    dir: 'vilcabamba',
+    id: 'fardos',
+    phase: 'carga',
+    cinematic: { center: [164, 120], eye: [-13, 14, 15], look: [2, 7, -3], fov: 52, time: 0.33 },
   },
   {
     mission: 'm_vilcabamba',
@@ -104,7 +115,7 @@ try {
           // The card is the documented fire: light it through the objective the mission reads (ADR 0011).
           // Completing it opens the "La ciudad en llamas" act card, which blocks the mission tick, so the
           // card is cleared on every step until the roofs are burning.
-          g.mission.objState.set('a2_sacsay', 'completed');
+          g.mission.objState.set(typeof shot.burn === 'string' ? shot.burn : 'a2_sacsay', 'completed');
           for (let i = 0; i < 40; i++) {
             document.querySelector('.ed-mission-card')?.remove();
             g.update(0.05, t);

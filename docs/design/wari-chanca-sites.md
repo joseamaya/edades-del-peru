@@ -108,7 +108,9 @@ LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi us
 - **Vilcabamba (`m_vilcabamba`).** The refuge uses only the kit's domestic pieces: three thatch longhouses, a
   small plaza, the Huayna Pucará tower and a stone perimeter wall with a **wide south gate** (the refuge is
   never a sealed box). It is a late-Inca settlement, so the temple, galleries and niches stay out of it; the
-  procedural `SiteLandmarks` composition is retired.
+  procedural `SiteLandmarks` composition is retired. The refuge itself is one composition; since 2026-12-06 the
+  site's phases (`huayna` → `galgas` → `carga` → `fardos`) belong to the court's works, Inca pieces of the Cusco kit
+  drawn beside it (`src/model/defs/vilcabambaWorks.ts`, `vilcabamba-model-mission.md`).
 
 The pucará walls and towers form one trace: their corners close to a joint, and the gate is the only passage
 through the south side. The terrace is a walkable step, not an obstacle.

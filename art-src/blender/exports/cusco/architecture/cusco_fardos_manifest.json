@@ -1,0 +1,83 @@
+{
+  "asset_id": "cusco_fardos",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/vilcabamba.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 621,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaSand",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -3.3,
+          -3.25,
+          0.0
+        ],
+        "max": [
+          4.55,
+          2.3,
+          2.5
+        ],
+        "size": [
+          7.85,
+          5.55,
+          2.5
+        ]
+      },
+      "file": "cusco_fardos_lod0.glb",
+      "bytes": 57996
+    },
+    "LOD1": {
+      "triangles": 357,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaSand",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -3.3,
+          -3.175,
+          0.0
+        ],
+        "max": [
+          4.55,
+          2.3,
+          2.5
+        ],
+        "size": [
+          7.85,
+          5.475,
+          2.5
+        ]
+      },
+      "file": "cusco_fardos_lod1.glb",
+      "bytes": 36012
+    }
+  }
+}

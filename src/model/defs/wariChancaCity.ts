@@ -23,7 +23,10 @@ export const WARI_PHASE_PLAN: SitePhasePlan = {
   phases: ['capital', 'patio_works', 'patio_groups'],
   initial: 'capital',
 };
-/** The Vilcabamba refuge stays a single-phase composition; the Chanca pucará follows Yahuar Pampa's plan. */
+/**
+ * The default for a highland site without its own plan. The Vilcabamba refuge draws no phased piece: its phases
+ * are the court's works (`vilcabambaWorks.ts`); the Chanca pucará follows Yahuar Pampa's plan.
+ */
 export const HIGHLAND_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
 const ONE: [number, number, number] = [1, 1, 1];
@@ -225,7 +228,7 @@ export const VILCABAMBA_REFUGE_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * The longhouses the 1572 fire lights (`MissionDef.fires`, on `a2_evacua`): the refuge burns behind the court.
+ * The longhouses the 1572 fire lights (`MissionDef.fires`, on `a3_evacua`): the refuge burns behind the court.
  * A `room` walls up to 2.6 m under a ~1.5 m thatch gable, so the flames sit mid-roof; the positions are read
  * from the layout so a moved house takes its fire with it.
  */

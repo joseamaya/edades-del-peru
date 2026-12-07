@@ -922,10 +922,141 @@ def pirca_works(mats, lod):
     return kit
 
 
+# The neo-Inca works of 1572 (`m_vilcabamba`): the galgas of Huayna Pucará and the court's cargo for the flight.
+# The defenders of Huayna Pucará had boulders ready on the ridge to roll down on the column (Hemming, *The
+# Conquest of the Incas*; Bauer et al. 2016); the court left Vilcabamba with what it could carry
+# (Murúa; Arbieto's report). The parapet, the heaps and the ramada are inferred.
+
+GALGA_L = 12.0
+
+
+def boulder(kit, x, y, r, h=None, z=0.0):
+    """A rounded boulder: an irregular octagon swelling from its foot to the shoulder, capped by a smaller one."""
+    rng = kit.rng
+    h = h or r * 1.5
+    sides = 7 if kit.lod == 0 else 5
+    turn = rng.uniform(0.0, math.pi)
+
+    def outline(scale):
+        return [(x + math.cos(turn + 2 * math.pi * i / sides) * scale * rng.uniform(0.85, 1.1),
+                 y + math.sin(turn + 2 * math.pi * i / sides) * scale * rng.uniform(0.85, 1.1))
+                for i in range(sides)]
+
+    kit.prism(outline(r), z, z + h * 0.62, 'megalith')
+    kit.prism(outline(r * 0.7), z + h * 0.62, z + h, 'megalith')
+
+
+def galga_heap(kit, x, y, count, r=0.45):
+    """Boulders piled behind the parapet, held back by a stake and a cross-log until they are levered over."""
+    rng = kit.rng
+    for k in range(count):
+        boulder(kit, x + rng.uniform(-0.9, 0.9), y + rng.uniform(-0.4, 0.5), r * rng.uniform(0.8, 1.2))
+    if count >= 3:
+        kit.box(x, y - 0.7, 0.0, 0.14, 0.14, 1.3, 'joint')
+        kit.box(x, y - 0.7, 1.05, 2.0, 0.16, 0.16, 'joint')
+
+
+def galgas(mats, lod):
+    """The ridge parapet of Huayna Pucará, readied: 12 m of dry fieldstone, boulders heaped behind it at four
+    places with stakes holding them, more set on the coping. Assumed: the length, height and heaps."""
+    kit = Kit(mats, lod, 161)
+    pirca_run(kit, -GALGA_L / 2, GALGA_L / 2, 1.1)
+    for x in (-4.5, -1.5, 1.5, 4.5):
+        galga_heap(kit, x, 1.6, 4 if lod == 0 else 3)
+    if lod == 0:
+        for x in (-3.0, 0.2, 3.4):
+            boulder(kit, x, 0.0, 0.3, 0.4, z=1.1)
+    # The lever poles laid ready by the heaps.
+    for x in (-3.0, 3.0):
+        kit.box(x, 2.8, 0.0, 2.6, 0.14, 0.14, 'joint')
+    return kit
+
+
+def galgas_works(mats, lod):
+    """The parapet going up: low courses with a gap, the first boulders rolled up and fieldstone heaps waiting."""
+    kit = Kit(mats, lod, 171)
+    pirca_run(kit, -GALGA_L / 2, -1.5, 0.6)
+    pirca_run(kit, 1.5, GALGA_L / 2, 0.35)
+    galga_heap(kit, -4.0, 1.6, 2)
+    boulder(kit, 3.5, 1.8, 0.5)
+    fieldstone_heap(kit, 0.4, 2.0, 2.2, 1.5, 0.7)
+    fieldstone_heap(kit, 4.8, 2.6, 1.6, 1.2, 0.55)
+    if lod == 0:
+        rng = kit.rng
+        for _ in range(6):
+            kit.box(rng.uniform(-5.5, 5.5), rng.uniform(1.0, 3.0), 0.0, rng.uniform(0.3, 0.6),
+                    rng.uniform(0.3, 0.5), rng.uniform(0.18, 0.32), 'ashlar')
+    return kit
+
+
+FARDO_W, FARDO_D = 6.0, 4.0
+
+
+def ramada(kit, w, d, h=2.3):
+    """A thatched shelter on four posts, open on every side."""
+    for x in (-w / 2 + 0.2, w / 2 - 0.2):
+        for y in (-d / 2 + 0.2, d / 2 - 0.2):
+            kit.box(x, y, 0.0, 0.16, 0.16, h, 'joint')
+    kit.box(0.0, 0.0, h, w + 0.6, d + 0.6, 0.2, 'thatch')
+
+
+def bundle(kit, x, y, z=0.0, w=0.9, d=0.6, h=0.55):
+    """A cloth bundle tied for carrying: a soft block, its cord a dark band."""
+    kit.box(x, y, z, w, d, h, 'adobe', top_key='sand')
+    if kit.lod == 0:
+        kit.box(x, y, z + h * 0.45, w + 0.02, 0.08, 0.08, 'joint')
+
+
+def jar(kit, x, y, r=0.32, h=0.8):
+    """An aríbalo: a narrow foot, a full body and a short neck."""
+    sides = 7 if kit.lod == 0 else 5
+    ring_at = lambda s: [(x + math.cos(2 * math.pi * i / sides) * s, y + math.sin(2 * math.pi * i / sides) * s)
+                         for i in range(sides)]
+    kit.prism(ring_at(r * 0.6), 0.0, h * 0.25, 'earth')
+    kit.prism(ring_at(r), h * 0.25, h * 0.8, 'earth')
+    kit.prism(ring_at(r * 0.4), h * 0.8, h, 'earth')
+
+
+def fardos(mats, lod):
+    """The court's cargo, ready: a ramada stacked with bundles, jars and rolled cloth, more loads lined up in
+    front for the porters. Assumed: the whole arrangement."""
+    kit = Kit(mats, lod, 181)
+    ramada(kit, FARDO_W, FARDO_D)
+    for i, x in enumerate((-2.0, -1.0, 0.0, 1.0, 2.0)):
+        bundle(kit, x, 0.9, 0.0)
+        bundle(kit, x + 0.1, 0.9, 0.55, 0.8, 0.55, 0.5)
+        if i % 2 == 0:
+            bundle(kit, x, -0.2, 0.0, 0.8, 0.6, 0.5)
+    for x in (-2.4, -1.7, 2.3):
+        jar(kit, x, -1.0)
+    # The loads lined up in front of the shelter, each with its carrying frame.
+    for x in (-2.2, -0.8, 0.6, 2.0):
+        bundle(kit, x, -2.9, 0.0, 0.8, 0.55, 0.6)
+        if lod == 0:
+            kit.box(x, -3.2, 0.0, 0.7, 0.1, 0.9, 'joint')
+    ichu_bundles(kit, 3.6, -1.0, 0.0, 2)
+    return kit
+
+
+def fardos_works(mats, lod):
+    """The cargo being made up: the ramada with a few bundles, jars still to fill and cloth laid out."""
+    kit = Kit(mats, lod, 191)
+    ramada(kit, FARDO_W, FARDO_D)
+    for x in (-2.0, -0.8):
+        bundle(kit, x, 0.9, 0.0)
+    for x in (-2.4, 2.3):
+        jar(kit, x, -1.0)
+    # Cloth spread on the ground to be rolled.
+    kit.box(0.8, -0.4, 0.0, 2.4, 1.6, 0.05, 'sand')
+    kit.box(1.6, -2.7, 0.0, 1.8, 1.2, 0.05, 'adobe')
+    return kit
+
+
 # The Yahuar Pampa rebuild of the House of the Sun (Act IV of `m5_yahuar_pampa`).
 YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'stone_yard')
 CIVIL_WAR_PIECES = ('qollqa_row', 'qollqa_works', 'quiuipay', 'quiuipay_works')
 # `qollqa_*` also serve Manco's army in `m_cusco_1536`; the pircas are its own.
+VILCABAMBA_PIECES = ('galgas', 'galgas_works', 'fardos', 'fardos_works')
 
 ASSETS = {
     'kallanka': kallanka,
@@ -945,6 +1076,10 @@ ASSETS = {
     'quiuipay_works': quiuipay_works,
     'pirca': pirca,
     'pirca_works': pirca_works,
+    'galgas': galgas,
+    'galgas_works': galgas_works,
+    'fardos': fardos,
+    'fardos_works': fardos_works,
 }
 
 CONFIDENCE = {
@@ -965,6 +1100,10 @@ CONFIDENCE = {
     'quiuipay_works': 'inferred',
     'pirca': 'inferred',
     'pirca_works': 'inferred',
+    'galgas': 'inferred',
+    'galgas_works': 'inferred',
+    'fardos': 'inferred',
+    'fardos_works': 'inferred',
 }
 
 BUDGET = {
@@ -1076,6 +1215,7 @@ def main():
                     'sources': ['docs/historia/civilizaciones/inca.md',
                                 'docs/historia/campanas/yahuar_pampa.md' if asset in YAHUAR_PIECES
                                 else 'docs/historia/campanas/guerra_civil_inca.md' if asset in CIVIL_WAR_PIECES
+                                else 'docs/historia/campanas/vilcabamba.md' if asset in VILCABAMBA_PIECES
                                 else 'docs/historia/campanas/cusco_1536.md'],
                     'license': 'project-owned procedural geometry (no third-party asset)',
                     'budget': {'LOD0': budgets[0], 'LOD1': budgets[1]}, 'reviewed': False, 'lods': {}}

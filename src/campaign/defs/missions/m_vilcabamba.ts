@@ -1,12 +1,14 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { VILCABAMBA_HEIGHTFIELD, VILCABAMBA_RIVER_PATH } from '../../../model/defs/vilcabambaHeightmap';
 import { VILCABAMBA_REFUGE_FIRES } from '../../../model/defs/wariChancaCity';
+import { VILCABAMBA_FARDOS_FRONT, VILCABAMBA_GALGAS_REAR } from '../../../model/defs/vilcabambaWorks';
 import type { MissionDef } from '../../types';
 
 // Vilcabamba 1572: Huayna Pucará, the burning refuge and the escape route to the lower Urubamba.
 const VILCABAMBA_FORT = { x: 180, z: 97 } as const;
-// The court's way out of the refuge, where the escape road leaves for the lower Urubamba (Act II).
-const VILCABAMBA_EXIT = { x: 150, z: 132 } as const;
+// The court's way out of the refuge, where the escape road leaves for the lower Urubamba (Act III): past the
+// cargo ramada, so the evacuation is a march and not a step from the porters.
+const VILCABAMBA_EXIT = { x: 144, z: 138 } as const;
 // The settlement label sits below the refuge's south gate, so it does not cover the Huayna Pucará name.
 const VILCABAMBA_TOWN_LABEL = { x: VILCABAMBA_FORT.x - 2, z: VILCABAMBA_FORT.z + 15 } as const;
 const VILCABAMBA_CAMP = { x: 90, z: 166 } as const;
@@ -18,6 +20,12 @@ const VILCABAMBA_FORT_POINT = { dx: VILCABAMBA_FORT.x, dz: VILCABAMBA_FORT.z } a
 // Where the Act III column meets the escape road, instead of the Spanish camp 200 m away.
 const VILCABAMBA_ESCAPE_ROAD = { dx: VILCABAMBA_ESCAPE.x + 55, dz: VILCABAMBA_ESCAPE.z - 45 } as const;
 // The label sits on the generated centreline (the river meanders), not on a copied constant.
+// Where the stone is delivered and the garrison raises the galgas (Act I), and where the court's food is
+// delivered and the porters make up the cargo (Act III).
+const GALGAS = { dx: VILCABAMBA_GALGAS_REAR.x, dz: VILCABAMBA_GALGAS_REAR.z } as const;
+const FARDOS = { dx: VILCABAMBA_FARDOS_FRONT.x, dz: VILCABAMBA_FARDOS_FRONT.z } as const;
+// A work turn is a worker hold that eats from the stores (Caral's pattern).
+const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
 const VILCABAMBA_RIVER = VILCABAMBA_RIVER_PATH.reduce((best, p) =>
   Math.abs(p[1]! - 141) < Math.abs(best[1]! - 141) ? p : best,
 );
@@ -71,7 +79,12 @@ export const mVilcabamba: MissionDef = {
       y: 5,
       heightField: VILCABAMBA_HEIGHTFIELD,
       focus: { x: VILCABAMBA_FORT.x / 256, z: VILCABAMBA_FORT.z / 256 },
-      keepout: [{ x: VILCABAMBA_FORT.x / 256, z: VILCABAMBA_FORT.z / 256, rx: 0.075, rz: 0.07 }],
+      // The refuge, and the court's works: the galgas terrace and the cargo ramada stay clear of the canopy.
+      keepout: [
+        { x: VILCABAMBA_FORT.x / 256, z: VILCABAMBA_FORT.z / 256, rx: 0.075, rz: 0.07 },
+        { x: VILCABAMBA_GALGAS_REAR.x / 256, z: (VILCABAMBA_GALGAS_REAR.z - 4) / 256, rx: 0.04, rz: 0.025 },
+        { x: VILCABAMBA_FARDOS_FRONT.x / 256, z: (VILCABAMBA_FARDOS_FRONT.z - 3) / 256, rx: 0.03, rz: 0.03 },
+      ],
       buildKeepout: [{ x: VILCABAMBA_FORT.x / 256, z: VILCABAMBA_FORT.z / 256, rx: 0.065, rz: 0.06 }],
     },
     roads: [
@@ -111,7 +124,9 @@ export const mVilcabamba: MissionDef = {
   startingEra: Era.VICEROYALTY,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 900, wood: 600, silver: 300, stone: 300 },
+  // The refuge lives on what it gathers: the galgas' stone and the court's food come from the valley (the
+  // quarry and the berries by the camp), not from a stocked store.
+  startingResources: { food: 150, wood: 500, silver: 300, stone: 40 },
   start: {
     enemyOpeningUnits: false,
     units: [
@@ -190,8 +205,8 @@ export const mVilcabamba: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Defiende Huayna Pucará',
-      text: 'La guarnición sube al pucará con el capitán Curi Paucar. Sostén la posición ante la vanguardia española y protege al capitán: sin él, la corte queda indefensa.',
-      seconds: 10,
+      text: 'La guarnición sube al pucará con el capitán Curi Paucar. Prepara las galgas en la cresta, sostén la posición ante la columna española y protege al capitán: sin él, la corte queda indefensa.',
+      seconds: 11,
       source: 'docs/historia/campanas/vilcabamba.md',
       image: 'media/vilcabamba/cine-pucara.webp',
       motion: 'pan-right',
@@ -221,58 +236,116 @@ export const mVilcabamba: MissionDef = {
   },
   unitNames: { [UnitKind.SOLDIER]: 'Milicia inca' },
   // The court and its people fire the refuge as they leave it (the expedition found it smoking on 24 June):
-  // the fire follows `a2_evacua`, not a clock.
+  // the fire follows `a3_evacua`, not a clock.
   fires: [
     // The refuge's longhouses, read from the kit layout: the fire burns houses, not the open valley floor.
-    ...VILCABAMBA_REFUGE_FIRES.map((fire) => ({ objectiveId: 'a2_evacua', ...fire })),
+    ...VILCABAMBA_REFUGE_FIRES.map((fire) => ({ objectiveId: 'a3_evacua', ...fire })),
   ],
   objectives: [
+    // --- Act I: the galgas. The garrison readies the ridge north of Huayna Pucará ---
     {
-      id: 'a1_huayna',
+      id: 'a1_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 250,
+      step: 50,
+      heritageId: 'vilcabamba_galgas',
+      pos: GALGAS,
+      radius: 12,
+      title: 'Acto I · Lleva 250 de piedra al parapeto de Huayna Pucará',
+    },
+    {
+      id: 'a1_galgas',
+      kind: 'hold',
+      pos: GALGAS,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'galgas',
+      hidden: true,
+      requires: 'a1_piedra',
+      title: 'Acto I · Alza el parapeto y sube las galgas: mantén obreros en la cresta',
+    },
+    // --- Act II: the defence of Huayna Pucará ---
+    {
+      id: 'a2_huayna',
       kind: 'hold',
       pos: { dx: VILCABAMBA_FORT.x, dz: VILCABAMBA_FORT.z },
       radius: 18,
-      time: 45,
-      minUnits: 5,
-      title: 'Defiende Huayna Pucará',
+      time: 75,
+      minUnits: 6,
+      hidden: true,
+      requires: 'a1_galgas',
+      title: 'Acto II · Defiende Huayna Pucará durante 75 segundos',
+    },
+    // --- Act III: the court leaves Vilcabamba with what it can carry and fires the rest ---
+    {
+      id: 'a3_maiz',
+      kind: 'deliver',
+      resource: 'food',
+      count: 300,
+      step: 50,
+      heritageId: 'vilcabamba_fardos',
+      pos: FARDOS,
+      radius: 12,
+      hidden: true,
+      requires: 'a2_huayna',
+      title: 'Acto III · Lleva 300 de comida a los fardos de la corte',
     },
     {
-      id: 'a2_evacua',
+      id: 'a3_fardos',
+      kind: 'hold',
+      pos: FARDOS,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 30,
+      ...WORK_TURN,
+      afterPhase: 'fardos',
+      hidden: true,
+      requires: 'a3_maiz',
+      title: 'Acto III · Prepara la carga: mantén obreros junto a la ramada',
+    },
+    {
+      id: 'a3_evacua',
       kind: 'reach',
       pos: { dx: VILCABAMBA_EXIT.x, dz: VILCABAMBA_EXIT.z },
-      radius: 16,
+      radius: 12,
       hidden: true,
-      requires: 'a1_huayna',
-      title: 'Evacúa Vilcabamba y abre la huida',
+      requires: 'a3_fardos',
+      title: 'Acto III · Evacúa Vilcabamba y abre la huida',
     },
     {
-      id: 'a2_senderos',
+      id: 'a3_senderos',
       kind: 'reach',
-      pos: { dx: 140, dz: 140 },
+      // The jungle trails across the ford, west of the way out.
+      pos: { dx: 112, dz: 128 },
       radius: 12,
       optional: true,
       hidden: true,
-      title: 'Abre los senderos de la selva',
+      requires: 'a2_huayna',
+      title: 'Acto III · Abre los senderos de la selva',
+    },
+    // --- Act IV: the flight to the lower Urubamba ---
+    {
+      id: 'a4_huida',
+      kind: 'hold',
+      pos: { dx: VILCABAMBA_ESCAPE.x, dz: VILCABAMBA_ESCAPE.z },
+      radius: 18,
+      // Long enough for the column to reach the road and fight it: at 20 s the mission ended before it arrived.
+      time: 60,
+      minUnits: 5,
+      hidden: true,
+      requires: 'a3_evacua',
+      title: 'Acto IV · Cubre la huida de la corte hacia el bajo Urubamba durante 60 segundos',
     },
     {
-      id: 'a2_curi',
+      id: 'obj_curi',
       kind: 'protect',
       entityTag: 'curi_paucar',
       // Required and visible from the start: the captain who opens the escape is the mission's own way to
       // lose the court, and the player must know he is at risk from Act I.
       title: 'Protege al capitán Curi Paucar',
-    },
-    {
-      id: 'a3_huida',
-      kind: 'hold',
-      pos: { dx: VILCABAMBA_ESCAPE.x, dz: VILCABAMBA_ESCAPE.z },
-      radius: 18,
-      // Long enough for the column to reach the road: at 20 s the mission ended before it arrived.
-      time: 45,
-      minUnits: 5,
-      hidden: true,
-      requires: 'a2_evacua',
-      title: 'Cubre la huida de la corte hacia el bajo Urubamba',
     },
   ],
   triggers: [
@@ -284,58 +357,179 @@ export const mVilcabamba: MissionDef = {
           type: 'dialogue',
           speaker: 'Túpac Amaru I',
           duration: 9,
-          text: '—No podemos detener a Toledo en campo abierto. Defendamos Huayna Pucará y salvemos a la corte; la selva es nuestro último aliado.',
+          text: '—No podemos detener a Toledo en campo abierto. Preparad Huayna Pucará y salvemos a la corte; la selva es nuestro último aliado.',
         },
       ],
     },
     {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 12 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · Abril de 1572',
+          title: 'Las galgas',
+          image: 'media/vilcabamba/intro-galgas.webp',
+          text: 'La expedición de Arbieto sube por el camino del Cusco. Sobre él, en la cresta de Huayna Pucará, los defensores juntan piedras grandes para echarlas sobre la columna: extrae piedra con los obreros, llévala al parapeto y súbela antes de que llegue.',
+        },
+      ],
+    },
+    {
+      id: 't_piedra',
+      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a1_galgas', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          text: 'La piedra está en la cresta. Que los obreros alcen el parapeto y suban las galgas.',
+        },
+      ],
+    },
+    {
+      // The vanguard scouts the ridge while the crew works: a probe, not the column.
       id: 't_probe',
-      // Act I had no pressure at all: the Spanish vanguard probes the pucará inside the 45 s hold.
-      condition: { type: 'time', seconds: 20 },
+      condition: { type: 'objective', objectiveId: 'a1_galgas', state: 'activate' },
       effects: [
         {
           type: 'wave',
           owner: 1,
           units: [{ kind: UnitKind.SOLDIER, count: 2 }],
           spawn: { dx: VILCABAMBA_ENEMY.x, dz: VILCABAMBA_ENEMY.z },
-          pos: VILCABAMBA_FORT_POINT,
-          target: VILCABAMBA_FORT_POINT,
-          radius: 10,
+          pos: GALGAS,
+          target: GALGAS,
+          radius: 8,
+          // The small probe is not a general wave: keep the generic "¡Oleada enemiga!" toast out of it.
+          objective: 'position',
         },
-        { type: 'dialogue', text: '—La vanguardia española tantea Huayna Pucará. Son pocos: que sirvan de aviso.' },
+        { type: 'dialogue', text: '—La vanguardia española tantea la cresta. Son pocos: que no toquen a los obreros.' },
       ],
     },
     {
-      id: 't_huayna',
-      condition: { type: 'objective', objectiveId: 'a1_huayna', state: 'completed' },
+      id: 't_galgas',
+      condition: { type: 'objective', objectiveId: 'a1_galgas', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'galgas' },
         {
           type: 'act',
-          kicker: 'Acto II · Vilcabamba',
-          title: 'La ciudad en llamas',
-          image: 'media/vilcabamba/cine-llamas.webp',
-          text: 'Huayna Pucará resiste el tiempo suficiente. La corte y sus habitantes abandonan Vilcabamba y le prenden fuego antes de que llegue la expedición; el camino al bajo Urubamba queda abierto.',
+          kicker: 'Acto II · Huayna Pucará',
+          title: 'La defensa',
+          image: 'media/vilcabamba/intro-pucara.webp',
+          text: 'Las galgas están listas sobre el camino. La columna, con sus aliados cañaris, carga contra el pucará: sostén la posición con seis unidades el tiempo suficiente para que la corte prepare su salida.',
         },
-        { type: 'objective', objectiveId: 'a2_evacua', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_senderos', state: 'activate' },
+        { type: 'objective', objectiveId: 'a2_huayna', state: 'activate', announce: true },
+        { type: 'camera', pos: VILCABAMBA_FORT_POINT, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_columna',
+      condition: { type: 'objective', objectiveId: 'a2_huayna', state: 'activate' },
+      effects: [
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.SOLDIER, count: 3 },
             { kind: UnitKind.INCA_WARRIOR, count: 2 },
-            { kind: UnitKind.CAVALRY, count: 2 },
+            { kind: UnitKind.CAVALRY, count: 1 },
             { kind: UnitKind.MUSKETEER, count: 1 },
           ],
           pos: { dx: VILCABAMBA_ENEMY.x, dz: VILCABAMBA_ENEMY.z },
           radius: 12,
-          target: { dx: VILCABAMBA_FORT.x, dz: VILCABAMBA_FORT.z },
+          target: VILCABAMBA_FORT_POINT,
+        },
+      ],
+    },
+    {
+      // The column climbs into the galgas' reach: the boulders go down on it (narrated, presentation only).
+      id: 't_soltar',
+      condition: { type: 'enemy_in_area', pos: VILCABAMBA_FORT_POINT, radius: 26 },
+      effects: [
+        { type: 'dialogue', speaker: 'Curi Paucar', text: '—¡Soltad las galgas! Que el cerro baje sobre ellos.' },
+      ],
+    },
+    {
+      id: 't_huayna',
+      condition: { type: 'objective', objectiveId: 'a2_huayna', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'carga' },
+        {
+          type: 'act',
+          kicker: 'Acto III · Vilcabamba',
+          title: 'La salida de la corte',
+          image: 'media/vilcabamba/intro-fardos.webp',
+          text: 'Huayna Pucará resiste el tiempo suficiente. La corte y sus habitantes se preparan para abandonar Vilcabamba antes de que llegue la expedición: lleva comida a la ramada de los fardos, deja que los cargadores preparen la carga y abre el camino al bajo Urubamba.',
+        },
+        { type: 'objective', objectiveId: 'a3_maiz', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_senderos', state: 'activate' },
+        { type: 'camera', pos: FARDOS, zoom: 50, seconds: 2.5 },
+      ],
+    },
+    {
+      // The expedition answers the fall of the pucará: a column marches on the fortress behind the court.
+      id: 't_persecucion',
+      condition: { type: 'objective', objectiveId: 'a2_huayna', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 2 },
+            { kind: UnitKind.INCA_WARRIOR, count: 2 },
+            { kind: UnitKind.CAVALRY, count: 1 },
+          ],
+          pos: { dx: VILCABAMBA_ENEMY.x, dz: VILCABAMBA_ENEMY.z },
+          radius: 12,
+          target: VILCABAMBA_FORT_POINT,
+        },
+      ],
+    },
+    {
+      id: 't_maiz',
+      condition: { type: 'objective', objectiveId: 'a3_maiz', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a3_fardos', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          text: 'Los víveres están en la ramada. Que los cargadores aten los fardos para el camino.',
+        },
+      ],
+    },
+    {
+      // Cañari scouts find the porters while they load: guard the work turn.
+      id: 't_canaris',
+      condition: { type: 'objective', objectiveId: 'a3_fardos', state: 'activate' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 2 },
+            { kind: UnitKind.CAVALRY, count: 1 },
+          ],
+          spawn: VILCABAMBA_FORT_POINT,
+          pos: FARDOS,
+          target: FARDOS,
+          radius: 6,
+        },
+        { type: 'dialogue', text: '—¡Exploradores cañaris en la puerta del sur! Proteged a los cargadores.' },
+      ],
+    },
+    {
+      id: 't_fardos',
+      condition: { type: 'objective', objectiveId: 'a3_fardos', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'fardos' },
+        { type: 'objective', objectiveId: 'a3_evacua', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          speaker: 'Túpac Amaru I',
+          text: '—Lo que no podamos llevar, que no lo encuentren. Sacad a la corte por el camino del río.',
         },
       ],
     },
     {
       id: 't_senderos',
-      condition: { type: 'objective', objectiveId: 'a2_senderos', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_senderos', state: 'completed' },
       effects: [
         { type: 'resources', player: 0, amount: { wood: 150, food: 100 } },
         {
@@ -346,16 +540,16 @@ export const mVilcabamba: MissionDef = {
     },
     {
       id: 't_evacua',
-      condition: { type: 'objective', objectiveId: 'a2_evacua', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_evacua', state: 'completed' },
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · La huida',
-          title: 'El bajo Urubamba',
-          image: 'media/vilcabamba/intro-captura.webp',
-          text: 'Vilcabamba arde a sus espaldas. La corte corre hacia el bajo Urubamba; la resistencia debe cubrir la huida el tiempo suficiente para que los suyos se adentren en la selva.',
+          kicker: 'Acto IV · 24 de junio de 1572',
+          title: 'La ciudad en llamas',
+          image: 'media/vilcabamba/cine-llamas.webp',
+          text: 'Vilcabamba arde a sus espaldas: la corte le ha prendido fuego antes de partir, y la expedición la encontrará desierta y humeante. La corte corre hacia el bajo Urubamba; la resistencia debe cubrir la huida el tiempo suficiente para que los suyos se adentren en la selva.',
         },
-        { type: 'objective', objectiveId: 'a3_huida', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_huida', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
@@ -374,7 +568,7 @@ export const mVilcabamba: MissionDef = {
     },
     {
       id: 't_huida',
-      condition: { type: 'objective', objectiveId: 'a3_huida', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a4_huida', state: 'completed' },
       effects: [
         {
           type: 'dialogue',

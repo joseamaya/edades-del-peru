@@ -869,7 +869,9 @@ slot is absent (offline / without assets).
 - **Runtime**: `m_cusco_1536` uses `intro-{ciudad,alzamiento,sacsay,pircas,retirada,epilogo}` (`alzamiento` is
   Act I's card over the qollqas going up beside the camp; `pircas` is Act III's, the barricades traced across the
   campiña road with the crew, captured in the `pircas_obras` phase); `m_vilcabamba` uses
-  `intro-{pucara,captura,epilogo}`.
+  `intro-{galgas,pucara,fardos,epilogo}` (`galgas` is Act I's card over the parapet going up on the ridge, captured
+  in the `huayna` phase; `fardos` is Act III's, the court's cargo being made up by the refuge, in the `carga` phase;
+  the escape-road `intro-captura` card was retired with the four-act rework).
 - **Content**: project-owned game renders (the reused `cusco_inca_site` and `chanca_site` compositions,
   procedural units and camps). Vilcabamba is a labelled abstraction; the images are recreations of the
   game's own scenes, never historical photographs.
@@ -1029,6 +1031,15 @@ slot is absent (offline / without assets).
   files add 89,992 B. The mission heightfield levels a pad under the line
   (`scripts/build_geographic_heightmaps.py`, `CUSCO1536_PIRCAS`) so the pits are not buried in the campiña's
   terraces. Manifests cite `docs/historia/campanas/cusco_1536.md`. Art review pending.
+- **m_vilcabamba works** (`vilcabamba_site`, beside the Wari kit's refuge): `galgas_works` and `galgas` (12 m of
+  dry fieldstone parapet with boulders heaped behind it, held by stakes and cross-logs; half-raised with the first
+  boulders, then readied) and `fardos_works` and `fardos` (a thatched ramada with cloth bundles, aríbalos and
+  loads lined up with their carrying frames; half-made, then ready). `inferred`: the galgas of Huayna Pucará and
+  the court's flight with what it could carry are documented (Hemming, The Conquest of the Incas; Bauer et al. 2016), not their form.
+  Placed by `src/model/defs/vilcabambaWorks.ts` and swapped by the site's phases; the eight files add 185,396 B.
+  The mission heightfield levels a terrace under the parapet and a pad under the ramada
+  (`scripts/build_geographic_heightmaps.py`, `VILCABAMBA_GALGAS` / `VILCABAMBA_FARDOS`). Manifests cite
+  `docs/historia/campanas/vilcabamba.md`. Art review pending.
 
 ### Independence architecture kit (m8_independencia, m_brena)
 

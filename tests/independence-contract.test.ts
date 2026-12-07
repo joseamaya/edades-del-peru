@@ -30,7 +30,7 @@ describe('independence campaign contract', () => {
   it('pays the Cusco and Vilcabamba optional goals', () => {
     for (const [id, objectiveId, triggerId] of [
       ['m_cusco_1536', 'a3_suministros', 't_suministros'],
-      ['m_vilcabamba', 'a2_senderos', 't_senderos'],
+      ['m_vilcabamba', 'a3_senderos', 't_senderos'],
     ] as const) {
       const trigger = mission(id).triggers.find((tr) => tr.id === triggerId)!;
       expect(trigger.condition).toEqual({ type: 'objective', objectiveId, state: 'completed' });
@@ -38,11 +38,11 @@ describe('independence campaign contract', () => {
     }
   });
 
-  it('gives the Vilcabamba Act II card its own image', () => {
+  it('gives the Vilcabamba Act IV card its own image', () => {
     const vilcabamba = mission('m_vilcabamba');
-    const act = vilcabamba.triggers.find((tr) => tr.id === 't_huayna')!;
+    const act = vilcabamba.triggers.find((tr) => tr.id === 't_evacua')!;
     const card = act.effects.find((fx) => fx.type === 'act');
-    if (card?.type !== 'act') throw new Error('missing Act II card');
+    if (card?.type !== 'act') throw new Error('missing Act IV card');
     // The burning refuge, not the briefing's cloud-forest still.
     expect(card.image).toBe('media/vilcabamba/cine-llamas.webp');
     const briefing = vilcabamba.intro?.map((beat) => beat.image) ?? [];

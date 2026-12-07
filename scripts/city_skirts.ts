@@ -8,6 +8,7 @@
  */
 import { quipaipanWorksBlockers } from '../src/model/defs/quipaipanCamp';
 import { cusco1536WorksBlockers } from '../src/model/defs/cusco1536Works';
+import { vilcabambaWorksBlockers } from '../src/model/defs/vilcabambaWorks';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -176,7 +177,7 @@ export const PLANS: readonly SitePlan[] = [
     id: 'vilcabamba_site',
     kit: 'wari',
     anchor: VILCABAMBA_REFUGE_ANCHOR,
-    baseBlockers: vilcabambaRefugeBlockers(),
+    baseBlockers: [...vilcabambaRefugeBlockers(), ...vilcabambaWorksBlockers()],
     target: 3,
     // A cloud-forest refuge: the houses stand back from the road, like Miraflores.
     contiguity: 30,
