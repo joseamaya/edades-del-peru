@@ -351,6 +351,7 @@ export const mLima1821: MissionDef = {
             { kind: UnitKind.RIFLEMAN, count: 4 },
           ],
           formation: 'line',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           pos: { dx: LIMA_1821_CARABAYLLO.x, dz: LIMA_1821_CARABAYLLO.z },
           radius: 12,
           target: { dx: LIMA_1821_CALLAO.x, dz: LIMA_1821_CALLAO.z },

@@ -373,7 +373,10 @@ export type TriggerEffect =
        * random scatter inside `radius`; the body marches at its slowest man's pace.
        */
       formation?: WaveOrder;
-      /** The period tactic the formed wave plays at its objective (`BattleGroups`); needs `formation`. */
+      /**
+       * The period tactic the formed wave plays at its objective (`BattleGroups`; `hold_works` holds the
+       * position instead); needs `formation`.
+       */
       tactic?: WaveTactic;
     }
   | {
@@ -386,6 +389,8 @@ export type TriggerEffect =
       /** Stand in this battle order, facing `facing` (an offset like `pos`), instead of a random scatter. */
       formation?: WaveOrder;
       facing?: MissionPoint;
+      /** `hold_works`: a garrison that holds its places on the position in a defensive stance; needs `formation`. */
+      tactic?: Extract<WaveTactic, { kind: 'hold_works' }>;
     }
   /**
    * Retire a side's units: those within `radius` of `from` (all of them when `from` is omitted) march

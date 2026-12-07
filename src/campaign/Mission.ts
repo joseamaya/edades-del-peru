@@ -758,6 +758,7 @@ export class Mission {
     const order = fx.formation!;
     const kinds = fx.units.flatMap((u) => new Array<UnitKind>(u.count).fill(u.kind));
     const ranged = kinds.map((k) => unitClassFor(k) === 'ranged');
+    const mounted = kinds.map((k) => unitClassFor(k) === 'cavalry');
     const objective = fx.owner === 1 ? this.waveObjective(fx, position) : null;
     // A standing force (a reinforcement, a garrison) faces where it is told; a wave faces its objective. A
     // force that forms where it spawns, with nowhere to march, faces the other side's base.
@@ -782,15 +783,25 @@ export class Mission {
       const at = slotToWorld(origin, fwd, slot);
       const unit = this.game.spawnScriptedUnit(kind, fx.owner, at.x, at.z);
       unit.yaw = unit.targetYaw = angleTo(0, 0, fwd.x, fwd.z);
-      members.push({ id: unit.id, ranged: ranged[i], ...slot });
+      members.push({ id: unit.id, ranged: ranged[i], mounted: mounted[i], ...slot });
       units.push(unit);
     });
+    if (fx.tactic?.kind === 'hold_works') {
+      // A garrison on its works: each man takes his place on the position and holds it, shooting from it
+      // and answering what comes close, never leaving it to chase (the defensive stance's leash).
+      units.forEach((unit, i) => {
+        unit.setCombatStance('defensivo');
+        unit.issueOrder({ kind: OrderKind.MOVE, target: slotToWorld(position, fwd, members[i]) });
+      });
+      return;
+    }
     if (!objective) return;
     const march = distance2D(origin.x, origin.z, objective.x, objective.z);
     if (fx.type === 'wave' && fx.tactic) {
       // The halt line never falls behind the spawn: a short approach halts half way.
-      const standoff = Math.min(fx.tactic.standoff, march / 2);
-      this.battleGroups.add(fx.owner, objective, fwd, { ...fx.tactic, standoff }, members);
+      const tactic = fx.tactic;
+      const standoff = Math.min(tactic.standoff, march / 2);
+      this.battleGroups.add(fx.owner, objective, fwd, { ...tactic, standoff }, members);
       return;
     }
     // A force told to hold (`objective: 'position'`) forms its ranks on that position; a wave marches its

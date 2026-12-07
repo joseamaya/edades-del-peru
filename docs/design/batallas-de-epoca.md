@@ -170,6 +170,7 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
      realistas).
    - `flank`: un ala de la oleada da un rodeo amplio.
    - `hold_works`: defender un reducto o un pucará en postura defensiva, con fuego desde la obra.
+   Hecha en la tercera entrega; el detalle está en la sección 7.
 4. **Reglas de combate (coste medio-alto, exige balance).** Bono por flanco o retaguardia según la
    orientación, bono de carga y moral de grupo: un grupo que pierde la mitad de sus hombres se desbanda.
 5. **Formaciones del jugador por periodo (coste medio).** Plantillas de época en el ciclo de formación y
@@ -296,4 +297,37 @@ corresponde, `tactic: barrage`, y la mayoría duplica su tamaño.
 - **Pendiente, fuera de esta entrega.** Los topes de vegetación (`kit`) de Moche (final), Chimú (final),
   Arica (apertura) y Miraflores (apertura) ya fallan en main tras #759 y #760, con o sin estas tropas. No
   se tocan aquí.
+
+## 7. Tercera entrega: las tácticas de cada periodo
+
+Las oleadas formadas ya no solo marchan en orden: cada una juega la táctica de su época al llegar.
+`BattleGroups` las lleva por fases (marcha, fuego o descarga, carga y choque) y las entrega a la IA cuando
+la carga ha llegado. El estado se guarda en la partida, con el ala y los jinetes de cada grupo.
+
+- **Las tácticas.** La descarga de hondas (`barrage`) es la de la primera entrega. Las nuevas:
+
+  | Táctica | Qué hace | Por qué |
+  | --- | --- | --- |
+  | `volley` | La línea se detiene a 14 m del objetivo, a distancia de tiro. Cada hombre queda en su puesto en postura defensiva: dispara a lo que entra en su alcance y no persigue. La fila de atrás empieza medio ciclo de recarga detrás de la de delante, así que las filas tiran por turnos. A los 15 s, o con el enemigo a 5 m, carga a la bayoneta. | Fuego por descargas de la infantería de línea (1780–1881), sección 2. |
+  | `flank` | Un 35 % de la oleada, primero los jinetes y luego la derecha de la línea, da un rodeo hasta 26 m al costado del objetivo, mientras el frente se detiene y lo fija con fuego. Cuando el ala está en su sitio, o a los 25 s, carga toda la oleada; el ala entra por el costado. | Chile ataca de frente y por los flancos (Miraflores, Arica); los Húsares cargan por el flanco en Junín. |
+  | `charge` | El escuadrón va al trote (60 % de su velocidad) hasta su línea de partida, a 35 m, y desde ahí galopa. Cada jinete descarga un golpe de choque (1,5 veces su ataque) sobre el primer enemigo que alcanza, una sola vez. | La carga de caballería con lanza y sable: Junín, la caballería española de 1536. |
+  | `hold_works` | Una guarnición toma sus puestos sobre la posición en postura defensiva y no la abandona para perseguir. No hace falta un grupo: la postura y su ancla se guardan con cada unidad. | Defender un reducto, una fortaleza o una iglesia. |
+
+  En cualquier táctica, si la oleada trae jinetes, el grupo sigue vivo tras la carga hasta que todos hayan
+  dado su golpe de choque (o pasen 12 s).
+- **La línea.** En `line`, los tiradores toman el centro de la línea en las dos filas, alternando delante y
+  detrás, y las bayonetas llenan las alas. Antes la línea ponía a los hombres por tipo y todos los fusiles
+  acababan en la fila de atrás, sin fuego por filas posible.
+- **Qué juega cada misión:**
+
+  | Táctica | Oleadas |
+  | --- | --- |
+  | `hold_works` | La guarnición del centro chanca (Yahuar Pampa), la guardia de Chan Chan y la fortaleza de Paramonga (Chimú), la guardia del cuartel de Huáscar (Guerra Civil), Sangarará (los realistas en la iglesia) y la guarnición chilena de Concepción (la Breña). |
+  | `volley` | Los realistas de Túpac Amaru (tanteo, cerco y Acto IV), Umachiri, la plaza de Lima 1821, las salidas del Real Felipe, Tarapacá (apertura y alturas), Arica (Acto II y la segunda columna del Acto III), el primer asalto a los reductos de Miraflores y la columna chilena que evacúa el valle del Mantaro. |
+  | `flank` | El contraataque de 1536 en el Cusco, Tarapacá (el pueblo), la primera columna del Acto III de Arica, el segundo asalto a los reductos de Miraflores y las columnas chilenas que avanzan por los pasos de la Breña. |
+  | `charge` | Los jinetes de 1536, la caballería chilena de Miraflores y la carga realista de Junín. |
+
+- **Fuera de esta entrega.** El jugador sigue sin tácticas propias (paso 5 del plan), y las reglas de
+  combate (bono por flanco, moral) son el paso 4. El golpe de choque es la única regla de daño nueva, y
+  solo la dan los jinetes de una oleada formada.
 

@@ -346,6 +346,7 @@ export const m8Independencia: MissionDef = {
             { kind: UnitKind.CAVALRY, count: 4 },
           ],
           formation: 'line',
+          tactic: { kind: 'charge', standoff: 35 },
           spawn: INDEPENDENCE_JUNIN_ENTRY,
           // The charge defends the Junín hold: sharing its constant is what keeps the two in step.
           pos: INDEPENDENCE_JUNIN,

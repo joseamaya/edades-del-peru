@@ -291,7 +291,8 @@ const BUDGETS = {
   // m_lima: 723,093 / 466, 62 rigs.
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
   // m_cusco_1536: 785,594 / 397, 73 rigs.
-  m_cusco_1536_battle: { sceneTriangles: 845_000, sceneDrawCalls: 430, kitTriangles: 74_000, kitDrawCalls: 10 },
+  // 2026-12-07 (`--gpu`, period tactics): the flanking wing pulls the framed centroid aside; 67,666 / 12 kit.
+  m_cusco_1536_battle: { sceneTriangles: 845_000, sceneDrawCalls: 430, kitTriangles: 74_000, kitDrawCalls: 14 },
   // m_vilcabamba: 483,225 / 269, 51 rigs.
   m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 295, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru: 558,831 / 427, 57 rigs.
@@ -301,7 +302,9 @@ const BUDGETS = {
   // m_lima_1821: 838,770 / 692, 74 rigs.
   m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 76_000, kitDrawCalls: 21 },
   // m8_independencia: 563,219 / 364, 28 rigs.
-  m8_independencia_battle: { sceneTriangles: 605_000, sceneDrawCalls: 395, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-07 (`--gpu`, period tactics): the squadron trots then gallops onto Junín, so the framed centroid
+  // moves on; 592,266 / 404. Re-recorded ~8 % over.
+  m8_independencia_battle: { sceneTriangles: 605_000, sceneDrawCalls: 435, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m_real_felipe: 561,195 / 557, 59 rigs.
   m_real_felipe_battle: { sceneTriangles: 605_000, sceneDrawCalls: 605, kitTriangles: 29_000, kitDrawCalls: 24 },
   // m_tarapaca: 339,944 / 286, 55 rigs.

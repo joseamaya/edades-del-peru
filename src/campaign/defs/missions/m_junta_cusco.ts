@@ -420,6 +420,7 @@ export const mJuntaCusco: MissionDef = {
             { kind: UnitKind.REALISTA_DRAGON, count: 2 },
           ],
           formation: 'line',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           spawn: JUNTA_UMACHIRI_ENTRY,
           pos: { dx: JUNTA_UMACHIRI.x, dz: JUNTA_UMACHIRI.z },
           radius: 14,

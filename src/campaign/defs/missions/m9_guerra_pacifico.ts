@@ -378,6 +378,7 @@ export const m9GuerraPacifico: MissionDef = {
             { kind: UnitKind.RIFLEMAN, count: 4 },
           ],
           formation: 'open',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           // The bombardment batters the line the garrison holds, not the town behind it.
           spawn: ARICA_APPROACH_EAST,
           pos: ARICA_EAST_LINE,
@@ -421,6 +422,7 @@ export const m9GuerraPacifico: MissionDef = {
             { kind: UnitKind.CHILE_INFANTE, count: 2 },
           ],
           formation: 'open',
+          tactic: { kind: 'flank', seconds: 25, standoff: 18, share: 0.35, reach: 26 },
           spawn: ARICA_APPROACH_EAST,
           pos: ARICA_LAST_LINE,
           radius: aricaLength(7),
@@ -434,6 +436,7 @@ export const m9GuerraPacifico: MissionDef = {
             { kind: UnitKind.RIFLEMAN, count: 2 },
           ],
           formation: 'open',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           spawn: ARICA_APPROACH_NORTH,
           pos: ARICA_LAST_LINE,
           radius: aricaLength(6),
