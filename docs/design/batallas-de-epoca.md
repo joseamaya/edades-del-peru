@@ -1,0 +1,225 @@
+# Batallas de época: auditoría, tácticas y plan
+
+El jugador ve batallas con pocos soldados y sin forma: las oleadas llegan como un goteo. Este documento
+mide cuántos hombres combaten en cada misión y qué limita ese número, resume las tácticas documentadas de
+cada periodo con sus fuentes y propone un plan por entregas. La primera entrega ya está hecha: las oleadas
+con formación y táctica, aplicadas a Yahuar Pampa.
+
+## 1. Auditoría (diciembre de 2026, antes de la primera entrega)
+
+Recuento estático de `src/campaign/defs/missions/*.ts`: soldados, sin obreros, exploradores ni caravanas.
+«Inicio» son las unidades con las que empieza el jugador. «Refuerzos» son los efectos `wave` y `reinforce`
+del jugador. «Oleadas enemigas» son los efectos `wave` y `reinforce` del bando 1: cuántos hay, cuántos
+hombres suman y cuántos trae el mayor. «Tráiler» es la batalla escenificada en
+`scripts/trailer_campaign_capture.mjs` (jugador / enemigo).
+
+| Misión | Inicio | Refuerzos | Oleadas enemigas (n · total · mayor) | IA enemiga | Tráiler |
+| --- | ---: | ---: | --- | --- | --- |
+| m1_caral | 0 | 0 | — | apagada | multitud, sin batalla |
+| m2_chavin | 0 | 0 | — | apagada | multitud, sin batalla |
+| m3_moche_recuay | 10 | 0 | 5 · 30 · 9 (2 repetibles) | normal, sin economía | 22 / 22 |
+| m4_wari | 0 | 0 | — | apagada | multitud, sin batalla |
+| m_tambotoco | 9 | 0 | 1 · 5 · 5 (más su ejército de IA) | normal, con economía | 18 / 18 |
+| **m5_yahuar_pampa (antes)** | 9 | 9 | 4 · 29 · 9 | difícil, guion | 28 / 26 |
+| **m5_yahuar_pampa (después)** | 21 | 18 | 4 · 66 · 20 | difícil, guion | 28 / 26 |
+| m6_chimu_inca | 8 | 6 | 3 · 19 · 9 | difícil, guion | 22 / 22 |
+| m6b_guerra_civil | 19 | 0 | 3 · 24 · 10 | normal, ataca | 26 / 26 |
+| m_lima | 17 | 5 | 3 · 13 · 6 (1 repetible) | normal, con economía | 18 / 20 |
+| m_cusco_1536 | 23 | 0 | 4 · 15 · 5 | normal, guion | 22 / 16 |
+| m_vilcabamba | 18 | 0 | 5 · 22 · 7 | difícil, guion | 18 / 15 |
+| m7_tupac_amaru | 17 | 8 | 5 · 24 · 7 | apagada | 23 / 21 |
+| m_junta_cusco | 25 | 0 | 2 · 18 · 12 | normal, guion | 24 / 20 |
+| m_lima_1821 | 23 | 0 | 1 · 11 · 11 | normal, guion | 23 / 19 |
+| m8_independencia | 6 | 14 | 3 · 17 · 6 | normal, guion | 16 / 16 |
+| m_real_felipe | 22 | 0 | 1 · 8 · 8 (repetible) | normal, guion | 19 / 16 |
+| m_tarapaca | 16 | 10 | 3 · 23 · 10 | normal, guion | 20 / 22 |
+| m9_guerra_pacifico (Arica) | 11 | 6 | 3 · 16 · 6 | normal, guion | 20 / 22 |
+| m_miraflores | 16 | 0 | 3 · 19 · 8 | normal, guion | 21 / 24 |
+| m_brena | 19 | 4 | 3 · 26 · 10 | normal, guion | 20 / 21 |
+
+Lectura: el mayor choque autoral de casi todas las misiones es de 5 a 12 enemigos contra 10 a 25
+defensores. Con una segunda oleada encima, el pico ronda los 30 a 40 hombres. Los tráileres escenifican
+más (unos 40 a 54) que lo que el jugador ve en la partida.
+
+### Qué limita el número
+
+- **Datos.** El tamaño de cada oleada está escrito a mano en la misión. Ningún sistema lo escala.
+- **Población.** `populationCap` es 100 por partida (`src/core/Config.ts`), más casas y bonos
+  (`PopulationSystem.ts`). Solo limita lo que entrena el jugador: `spawnScriptedUnit` no consulta el tope.
+- **Forma.** `Mission.applyEffect` soltaba cada hombre en un punto al azar dentro de `radius` y le daba su
+  propio `attack_move`. Sin paso común, la columna se estiraba y llegaba como un goteo. Las formaciones
+  (`box`, `line`, `dispersed`) solo existían para las órdenes del jugador (`InputController.issueMoveFormation`).
+- **Coste de dibujo.** Cada soldado es un rig con piel propio (`UnitView`, `acquireRig`), sin instancing.
+  El LOD de `rigLod.ts` reduce los triángulos al 30 % a más de 40 m, pero no las llamadas. Medido con
+  `bench_scene --gpu --attribute` en Yahuar Pampa: **unas 5 llamadas y unos 2,9 mil triángulos por
+  soldado**, sombra incluida (`late`: 50 rigs, 273 + 50 llamadas). Doblar la tropa visible dobla esas
+  llamadas. Es el techo real para batallas grandes.
+- **Presupuestos.** `scripts/bench_scene.mjs` fija topes por misión en la vista de apertura y en la vista
+  final (`late`). La meta de art-direction §7 (600 mil triángulos, 200 llamadas) ya se supera en casi todas
+  las misiones de batalla. Hasta ahora ninguna fila medía el pico de una batalla.
+
+## 2. Tácticas de cada periodo, con fuentes
+
+### Guerra andina prehispánica e inca
+
+- **Orden de combate.** Los honderos abren la batalla desde lejos. Después avanzan los de lanza y, al
+  choque, los de porra estrellada (*champi*), macana y hacha. Las boleadoras (*ayllu*) traban piernas y,
+  más tarde, caballos. Las huestes forman por pueblos, cada una bajo su propio señor; no hay filas de
+  ejercicio. Fuentes: Cobo, *Historia del Nuevo Mundo* (1653), lib. XIV, armas y modo de pelear;
+  Guaman Poma, *Nueva corónica y buen gobierno* (1615), dibujos de capitanes; D'Altroy, *The Incas*
+  (2002), capítulo militar.
+- **Maniobra.** Envolver por los flancos, fingir retiradas y emboscar en quebradas. La reserva entra
+  cuando el enemigo ya está empeñado. Fuente: D'Altroy (2002); Hemming, *The Conquest of the Incas* (1970),
+  para su uso contra los españoles.
+- **Pucará y galgas.** Fuertes en cumbres con murallas concéntricas, parapetos y montones de piedras de
+  honda. Desde las alturas se dejan caer galgas. Fuentes: Arkush, *Hillforts of the Ancient Andes* (2011);
+  Arkush y Stanish, «Interpreting Conflict in the Ancient Andes», *Current Anthropology* 46(1), 2005.
+- **Yahuar Pampa (c. 1438).** Los chancas atacan el Cusco «por cuatro partes». Gente que miraba desde los
+  cerros baja en ayuda, y la tradición la convierte en los *pururaucas*. Después viene la batalla de
+  Ichupampa. Fuentes: Sarmiento de Gamboa, *Historia de los Incas* (1572), caps. XXVI–XXVIII; Cieza de León,
+  *El señorío de los Incas*, cap. XLV; Garcilaso, *Comentarios reales* (1609), lib. V.
+
+### El cerco del Cusco (1536) y la resistencia inca frente a la caballería
+
+- Los incas llenan la ciudad de gente y prenden los techos con piedras de honda candentes. Cavan hoyos y
+  anegan los campos para frenar a los caballos. Usan boleadoras contra las patas y pelean desde terrazas y
+  pendientes, donde el caballo no carga. Sacsayhuamán se toma al asalto (allí muere Juan Pizarro).
+- En Ollantaytambo (1537), Manco Inca inunda el llano y defiende las terrazas con honderos y flecheros
+  antis, y Hernando Pizarro se retira.
+- Fuentes: Titu Cusi Yupanqui, *Instrucción* (1570); Pedro Pizarro, *Relación* (1571); *Relación del sitio
+  del Cusco* (anónima, 1539); Hemming (1970), caps. 9–11.
+
+### La conquista española
+
+- La caballería decide en campo abierto: carga con lanza y espada, y persigue. Los infantes de espada y
+  rodela (rodeleros) sostienen la línea. Arcabuces y ballestas son pocos y lentos, más útiles para el
+  efecto que para la matanza. Sobre todo pesan los grandes contingentes de aliados indígenas (cañaris,
+  chachapoyas, huancas). En las cuestas el caballo es vulnerable (Vilcaconga, 1533).
+- Fuentes: Hemming (1970); Restall, *Seven Myths of the Spanish Conquest* (2003); Pedro Pizarro (1571).
+
+### Siglo XVIII: la rebelión de Túpac Amaru (1780–1781)
+
+- El ejército rebelde reúne decenas de miles de hombres con hondas, lanzas, rejones y porras, pocas
+  armas de fuego y algunos cañones. Ocupa las alturas y combate con galgas y hondas (Sangarará, 1780).
+  Las columnas realistas son pocas tropas regladas con fuego de fusil y artillería ligera, más grandes
+  contingentes de indios leales (los de Pumacahua en la defensa del Cusco, enero de 1781).
+- Fuentes: Walker, *The Tupac Amaru Rebellion* (2014); O'Phelan Godoy, *Un siglo de rebeliones
+  anticoloniales* (1988).
+
+### La Independencia (1820–1824)
+
+- La infantería de línea combate en dos o tres filas con fuego por descargas. Ataca en columna y lleva
+  tiradores (cazadores) delante. Contra la caballería forma el cuadro. La caballería carga con lanza y
+  sable.
+- **Junín (6 de agosto de 1824).** Es un choque solo de caballería, a lanza y sable y sin un disparo.
+  Los Húsares del Perú cargan por el flanco y la retaguardia realista, y por eso pasan a llamarse Húsares
+  de Junín.
+- **Ayacucho (9 de diciembre de 1824).** El ejército realista baja del Condorcunca en columnas. La
+  división de Córdova lo ataca antes de que se despliegue, y la caballería de Miller remata.
+- Fuentes: *Memoirs of General Miller* (1828); *Colección Documental de la Independencia del Perú*
+  (1971–); Thibaud, *Repúblicas en armas* (2003).
+
+### Guerra del Pacífico (1879–1884)
+
+- **Orden disperso.** Compañías en guerrilla avanzan por saltos y aprovechan el terreno. Las armas son de
+  retrocarga: Comblain II y Gras del lado chileno; Peabody-Martini, Remington y Castañón del peruano.
+  Chile tiene artillería Krupp.
+- **Tarapacá (27 de noviembre de 1879).** Las divisiones chilenas bajan a la quebrada y el ejército
+  peruano (con Cáceres) las rechaza.
+- **Arica (7 de junio de 1880).** Asalto chileno al alba sobre los fuertes y el Morro, que tienen minas.
+  El Morro cae en menos de una hora.
+- **San Juan y Chorrillos (13 de enero de 1881) y Miraflores (15 de enero de 1881).** La línea peruana es
+  una cadena de reductos de tierra, defendida en Miraflores por los batallones de la Reserva. Chile ataca
+  de frente y por los flancos con fuerzas mayores.
+- Fuentes: Sater, *Andean Tragedy* (2007); Farcau, *The Ten Cents War* (2000); Bulnes, *Guerra del
+  Pacífico* (1911–1919); Paz Soldán, *Narración histórica* (1884); Basadre, *Historia de la República*.
+
+### Escala
+
+Las crónicas hablan de ejércitos de miles o decenas de miles. El juego no puede mostrar esa cifra, y cada
+figura representa a muchos hombres. Lo que sí puede ser fiel es la **forma** de la batalla: quién abre el
+fuego, quién carga, cómo se defiende una obra y qué proporción guardan los bandos.
+
+## 3. Qué expresa hoy el juego
+
+| Recurso táctico | Antes | Con la primera entrega |
+| --- | --- | --- |
+| Formaciones enemigas | ninguna (dispersión al azar) | `host`, `line`, `column`, `open` en oleadas autorales |
+| Formaciones del jugador | `box`, `line`, `dispersed` al mover | sin cambio |
+| Marcha como un cuerpo | no | sí, al paso del más lento |
+| Fuego a distancia antes del choque | casual | `barrage`: honderos delante y masa en espera |
+| Descarga sincronizada | no | no (siguiente entrega) |
+| Flanqueo, retaguardia, carga | no hay orientación ni bono de carga | sin cambio |
+| Altura | ±25 % de daño (`elevationDamageMultiplier`) | sin cambio |
+| Posturas | `agresivo`, `defensivo`, `pasivo` | sin cambio |
+| Obras y galgas | fortalezas, fases de obra, efecto `strike` | sin cambio |
+| Moral y desbandada | solo la retirada de la IA con poca vida | sin cambio |
+
+## 4. Plan por entregas, de más a menos impacto por coste
+
+1. **Oleadas con formación y táctica, más grandes, en Yahuar Pampa.** Hecha en esta entrega; el detalle
+   está en la sección 5.
+2. **Llevar las formaciones al resto de misiones (solo datos, coste bajo).** `host` para Moche, Chimú,
+   la Guerra Civil, Cusco 1536, Vilcabamba y Túpac Amaru. `line` y `column` para la Junta del Cusco,
+   Lima 1821, Junín y Ayacucho, y el Real Felipe. `open` para Tarapacá, Arica, Miraflores y la Breña.
+   Cada misión, con oleadas de dos a tres veces su tamaño y una fila `battle` en el bench.
+3. **Más tácticas en `BattleGroups` (coste medio).**
+   - `volley`: la línea se detiene a distancia de tiro y dispara por filas sincronizadas.
+   - `charge`: la caballería acelera y hace daño de impacto en el primer contacto (Junín, los dragones
+     realistas).
+   - `flank`: un ala de la oleada da un rodeo amplio.
+   - `hold_works`: defender un reducto o un pucará en postura defensiva, con fuego desde la obra.
+4. **Reglas de combate (coste medio-alto, exige balance).** Bono por flanco o retaguardia según la
+   orientación, bono de carga y moral de grupo: un grupo que pierde la mitad de sus hombres se desbanda.
+5. **Formaciones del jugador por periodo (coste medio).** Plantillas de época en el ciclo de formación y
+   una orden de descarga.
+6. **Multitudes más baratas (coste alto).** Es lo que permitiría pasar de unos 80 a 200–300 figuras en
+   pantalla.
+   - Sin sombra para los rigs lejanos: una llamada menos por soldado, barato.
+   - Soldados lejanos instanciados con animación horneada en textura.
+   - Figurantes no simulados detrás de la línea, que sugieran el resto de la hueste.
+
+## 5. Primera entrega: oleadas con formación en Yahuar Pampa
+
+- `src/campaign/waveFormation.ts` genera las plantillas de época:
+  - `host`: pantalla de honderos holgada delante y masa detrás, con un desorden leve;
+  - `line`: dos filas;
+  - `column`: cuatro hileras;
+  - `open`: una fila a dos intervalos y medio.
+- `src/campaign/BattleGroups.ts` juega la táctica `barrage` en tres fases:
+  1. La hueste marcha formada hasta su línea de alto, a `standoff` metros del objetivo.
+  2. Los honderos avanzan y tiran mientras la masa espera `seconds`. El contacto adelanta la carga.
+  3. La masa carga y el grupo queda en manos de la IA.
+
+  El estado se guarda en la partida (`MissionSave.battleGroups`).
+- Yahuar Pampa pasa a estas fuerzas:
+
+  | Fuerza | Antes | Ahora |
+  | --- | ---: | ---: |
+  | Columna de Carmenca | 6 | 18 (6 honderos) |
+  | Columna del oeste | 7 | 14 |
+  | Columna del sur | 9 | 20 |
+  | Guarnición de Ichupampa | 7 | 14, formada |
+  | Defensores del Cusco | 9 | 21 |
+  | Aliados que bajan de los cerros | 9 | 18, formados |
+
+  La proporción del primer asalto se mantiene en unos 1,5 atacantes por defensor, la misma de antes. Así
+  la partida sigue siendo ganable con el bot de la prueba E2E, y se ve el doble o el triple de gente.
+
+- Acto IV: como los asaltos más grandes pueden matar a los vecinos que cargaron la piedra, la obra de la
+  casa del Sol trae cuadrillas de la mit'a (6 obreros). Pasan años entre el Acto III y el IV, y la obra es
+  del Estado.
+- `bench_scene --stage=battle` mide el pico del Acto II con las oleadas reales, disparadas con
+  `Mission.runTrigger`: 77 rigs en pantalla, 669.714 triángulos y 549 llamadas (`--gpu`). Se fija el
+  tope `m5_yahuar_pampa_battle` (720 mil / 600).
+- Apertura y vista final, medidas otra vez con `--gpu`:
+
+  | Vista | Antes | Ahora | Tope nuevo |
+  | --- | --- | --- | --- |
+  | Apertura | 580.295 / 367 | 626.183 / 453 | 660 mil / 495 |
+  | Final | 511.759 / 434 | 553.005 / 516 | 580 mil / 550 |
+
+  Las llamadas suben unas 5 por soldado añadido. Los topes se vuelven a fijar con este motivo escrito en
+  el bench.
+- `scripts/capture_period_battle.mjs` fotografía el Acto II en tres momentos: la marcha, la descarga y el
+  choque. Con `--legacy` hace la misma toma con las oleadas antiguas.
