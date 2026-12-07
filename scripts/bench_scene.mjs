@@ -161,7 +161,9 @@ const BUDGETS = {
   // and the 8-call cap leaves two calls of headroom.
   // 2026-12-06 (`--gpu`, the four-act rebuild: the ciudadela wall, the crew's heaps at the intake, a morning
   // light): 425,747 / 256 with a 14,776 / 6 kit. Ratcheted to 470k / 282 (~10 %).
-  m6_chimu_inca: { sceneTriangles: 470_000, sceneDrawCalls: 282, kitTriangles: 15_000, kitDrawCalls: 8 },
+  // 2026-12-07: the north coast now plants algarrobo (huarango) instead of the generic broad crown, so the
+  // coastal pack's huarango draws here as at Caral and Lima: 73,872 / 14 (software). Scene 444,091 / 243.
+  m6_chimu_inca: { sceneTriangles: 470_000, sceneDrawCalls: 282, kitTriangles: 85_000, kitDrawCalls: 16 },
   // Inca civil war opening: the Quito camp and Quipaipan. Measured 689,709 / 418; over the 600k target.
   // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
   // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
@@ -249,7 +251,8 @@ const BUDGETS = {
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
   // capitulated city): 545,190 / 477 with a 14,696 / 6 kit; ratcheted to 600k / 525 (~10 %).
-  m6_chimu_inca_late: { sceneTriangles: 600_000, sceneDrawCalls: 525, kitTriangles: 15_000, kitDrawCalls: 8 },
+  // 2026-12-07: the huarango grove (see the opening row) measures 70,476 / 14 late; scene 571,802 / 482.
+  m6_chimu_inca_late: { sceneTriangles: 600_000, sceneDrawCalls: 525, kitTriangles: 85_000, kitDrawCalls: 16 },
   // The battle of Quipaipan: measured ~967k / 673 before the mission-scoped arroyo and field. The late scene
   // includes the 0.5 s opening garrison (`t_guarnicion`); the probe disables the intro guard so the settle
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
@@ -269,14 +272,17 @@ const BUDGETS = {
   // first-pass cap with ~6 % headroom (the call count is over art-direction §7's 200 target, as Lima and the
   // Junta). Only the republican seat has a base here (the Chilean side is a scripted force), so the camp adds
   // at most three material draws; the frame measures 10,172 / 5 and the 6-call cap leaves one.
-  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 20_000, kitDrawCalls: 6 },
+  // 2026-12-07: the south coast now plants huarango instead of the generic broad crown: 36,380 / 13
+  // (software), scene 365,419 / 302.
+  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 42_000, kitDrawCalls: 15 },
   // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camp measures
   // 8,640 / 2 late (one material culled in the fall view); the 4-call cap leaves two.
   m9_guerra_pacifico_late: {
     sceneTriangles: 860_000,
     sceneDrawCalls: 1_160,
-    kitTriangles: 20_000,
-    kitDrawCalls: 4,
+    // 2026-12-07: with the huarango the fall view measures 19,292 / 6 (software).
+    kitTriangles: 24_000,
+    kitDrawCalls: 8,
   },
 };
 /** Late views staged from the mission's own roster (see the late branch below). */
