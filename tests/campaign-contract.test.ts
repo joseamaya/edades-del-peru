@@ -331,12 +331,14 @@ describe('campaign mission contract', () => {
     expect(retreat.dz).toBeLessThan(city.z * 256);
   });
 
-  it('does not finish the Tupac Amaru supply hold while the player does nothing', () => {
-    // The goal lasts 20 s and used to sit on the start position: it completed without an order.
+  it('does not hand La Gran Rebelión its provisions while the player does nothing', () => {
+    // The provisions are delivered after the cuartel stands: an idle camp neither builds nor delivers.
     const game = headlessMission('m7_tupac_amaru');
     try {
       for (let i = 0; i < 25 * 60; i++) game.update(1 / 60, i / 60);
-      expect(game.mission!.getObjectiveState('a1_avituallamiento')).toBe('activo');
+      expect(game.mission!.getObjectiveState('a1_cuartel')).toBe('activo');
+      expect(game.mission!.getObjectiveState('a1_viveres')).toBe('pendiente');
+      expect(game.sitePhase).toBe('alzamiento');
     } finally {
       game.destroy();
       setAutoStart(true);

@@ -52,6 +52,8 @@ describe('campaign heritage buildings', () => {
       'cusco_pircas',
       'vilcabamba_galgas',
       'vilcabamba_fardos',
+      'tupac_viveres',
+      'tupac_trincheras',
       'tambotoco_acequia',
       'tambotoco_inticancha',
     ]);

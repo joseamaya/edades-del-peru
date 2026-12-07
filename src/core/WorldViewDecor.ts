@@ -33,6 +33,7 @@ import {
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_1536_CREWS, CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
+import { TUPAC_CREWS, TUPAC_PHASE_PLAN, TUPAC_WORKS_LAYOUT } from '../model/defs/tupacWorks';
 import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import {
@@ -360,7 +361,8 @@ export class WorldViewDecor {
     if (def.style === 'colonial') {
       // The kit draws the Plaza Mayor; the procedural life keeps the founding traza, the stalls and the
       // people, and no longer draws the houses the kit replaced.
-      const since = def.phases ? COLONIAL_CITY_PHASE : undefined;
+      // Only a founding plan (Lima 1535) has a `ciudad` phase; a standing city (Cusco 1780) draws from the start.
+      const since = def.phases?.phases.includes(COLONIAL_CITY_PHASE) ? COLONIAL_CITY_PHASE : undefined;
       // A founding plan with a works phase (Lima 1535) raises the buildings before they stand.
       const works = def.phases?.phases.includes(COLONIAL_WORKS_PHASE) ? COLONIAL_WORKS_PHASE : undefined;
       spawnKitCity(
@@ -388,6 +390,40 @@ export class WorldViewDecor {
         colonial.setPhase(this.game.sitePhase);
         applyFowToObject(colonial.group, this.game.fowUniforms);
         this.game.colonialSite = colonial;
+      }
+      if (def.id === 'colonial_site') {
+        // La Gran Rebelión: the provisions at Tungasuca and the siege parapets are Cusco kit pieces, by phase.
+        spawnKitCity('cusco_city', 'cusco', TUPAC_WORKS_LAYOUT, TUPAC_PHASE_PLAN, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The communities' porters and diggers in Andean dress; rebel militia watch the finished line.
+          const porter = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'rebelde_soldier_m' });
+          const crew = (spec: (typeof TUPAC_CREWS)[keyof typeof TUPAC_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: porter,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(TUPAC_CREWS.porters),
+            crew(TUPAC_CREWS.diggers),
+            crew(TUPAC_CREWS.watch, {
+              workersFor: () => 0,
+              cast: watch,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
       }
     }
     if (def.style === 'republic') {

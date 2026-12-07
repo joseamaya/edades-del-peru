@@ -385,12 +385,11 @@ test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
       t += dt;
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     };
-    // Act I -> Tungasuca -> Sangarará: the hold and its waves become active.
-    m.objState.set('a1_cuartel', 'completed');
-    m.objState.set('a1_avituallamiento', 'completed');
-    step();
-    m.objState.set('a1_tungasuca', 'completed');
-    step();
+    // Act I (the cuartel, the provisions and their work turn) -> Sangarará: the hold and its waves become active.
+    for (const id of ['a1_cuartel', 'a1_viveres', 'a1_acopio']) {
+      m.objState.set(id, 'completed');
+      step();
+    }
     m.objState.set('a2_sangarara', 'completed');
     step();
     const anchor = m.getObjectiveAnchor('a2_batalla') as { x: number; z: number };
@@ -400,12 +399,14 @@ test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
     for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) step();
     g.saveMatch();
     return {
+      phase: g.sitePhase,
       sangarara: m.getObjectiveState('a2_sangarara'),
       batalla: m.getObjectiveState('a2_batalla'),
       hold: m.getObjectiveProgress('a2_batalla'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
+  expect(before.phase, 'the loads made up at Tungasuca survive the save').toBe('acopio');
   expect(before.sangarara).toBe('completed');
   expect(before.batalla).toBe('activo');
   expect(before.hold?.current ?? 0).toBeGreaterThan(0);
@@ -423,6 +424,7 @@ test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     return {
+      phase: g.sitePhase,
       sangarara: g.mission.getObjectiveState('a2_sangarara'),
       batalla: g.mission.getObjectiveState('a2_batalla'),
       hold: g.mission.getObjectiveProgress('a2_batalla'),

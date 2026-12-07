@@ -81,7 +81,7 @@ enemy. The feria uses the game's `Mercado` building as an abstraction and says s
 | m5 Yahuar Pampa        | Defence of Cusco                         | Hold Cusco, protect Cusi Yupanqui, counter-attack | Resist vs sortie                   | Survival or fall                       |
 | m6 Chimú–Inca          | Water as power                           | Advance, close the gate, force surrender          | Assault vs siege                   | Chan Chan capitulates                  |
 | m6b Guerra Civil Inca  | Dynastic war and division                | Hold Quipaipan, capture Huáscar                   | Advance vs consolidate             | Atahualpa wins; the empire is weakened |
-| m7 Túpac Amaru         | Rebellion, the failed siege and memory   | Muster supplies, win at Sangarará, withdraw       | Hold vs. withdraw                  | Defeat, execution and legacy           |
+| m7 Túpac Amaru         | Rebellion, the failed siege and memory   | Provision, win at Sangarará, dig in, withdraw     | Hold vs. withdraw                  | Defeat, execution and legacy           |
 | m_lima_1821           | Pressure and legitimacy in 1821          | Cut the roads, proclaim independence, hold Callao | Siege vs. assault                  | Independence proclaimed; war continues |
 | m_cusco_1536          | The 1536 siege and the farming calendar  | Take Sacsayhuamán, hold the siege, withdraw | Assault vs. endure                 | City not taken; resistance continues   |
 | m_vilcabamba          | The last neo-Inca state                  | Defend Huayna Pucará, evacuate the refuge, escape | Resist vs. save the court          | Inca captured; memory remains          |

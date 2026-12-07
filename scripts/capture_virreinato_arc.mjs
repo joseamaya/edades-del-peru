@@ -4,8 +4,8 @@ import sharp from 'sharp';
 import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
- * Capture the Virreinato arc's own in-engine images: the 1536 Cusco siege and
- * the 1572 Vilcabamba withdrawal. Game captures, never historical photographs.
+ * Capture the Virreinato arc's own in-engine images: the 1536 Cusco siege, the 1572 Vilcabamba withdrawal
+ * and the works of the 1780 rebellion. Game captures, never historical photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
  * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.
@@ -64,6 +64,24 @@ const SHOTS = [
     id: 'fardos',
     phase: 'carga',
     cinematic: { center: [164, 120], eye: [-13, 14, 15], look: [2, 7, -3], fov: 52, time: 0.33 },
+  },
+  // La Gran Rebelión, Act I: the provisions gathered under the ramada at Tungasuca (the opening `alzamiento`
+  // phase), the porters at the loads and the cacicazgo's houses behind.
+  {
+    mission: 'm7_tupac_amaru',
+    dir: 'cusco',
+    id: 'alzamiento',
+    phase: 'alzamiento',
+    cinematic: { center: [194, 190], eye: [5, 9, 12], look: [-2, 5, -10], fov: 48, time: 0.4 },
+  },
+  // Act III: the siege line going up on the edge of the city's terrace (`cerco_obras`), seen from the rebel side
+  // with the diggers at work and the city's roofs beyond.
+  {
+    mission: 'm7_tupac_amaru',
+    dir: 'cusco',
+    id: 'trincheras',
+    phase: 'cerco_obras',
+    cinematic: { center: [131, 126], eye: [15, 12, 9], look: [-3, 6.5, -1], fov: 52, time: 0.38 },
   },
   {
     mission: 'm_vilcabamba',

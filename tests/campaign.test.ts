@@ -333,13 +333,13 @@ describe('campaign educational content', () => {
       ),
       'Túpac dying must end the mission',
     ).toBe(true);
-    // Acts: muster and supply, Tungasuca, Sangarará, the failed siege and the retreat.
+    // Acts: the rising and its provisions, Sangarará, the siege line that does not take the city, the retreat.
     expect(amaru.objectives.some((o) => o.id === 'a1_cuartel' && o.kind === 'build')).toBe(true);
-    expect(amaru.objectives.some((o) => o.id === 'a1_avituallamiento' && o.kind === 'hold')).toBe(true);
-    expect(amaru.objectives.some((o) => o.id === 'a1_tungasuca' && o.kind === 'reach')).toBe(true);
+    expect(amaru.objectives.some((o) => o.id === 'a1_viveres' && o.kind === 'deliver')).toBe(true);
     expect(amaru.objectives.some((o) => o.id === 'a2_batalla' && o.kind === 'hold')).toBe(true);
+    expect(amaru.objectives.some((o) => o.id === 'a3_piedra' && o.kind === 'deliver')).toBe(true);
     expect(amaru.objectives.some((o) => o.id === 'a3_sostener' && o.kind === 'hold')).toBe(true);
-    const retreat = amaru.objectives.find((o) => o.id === 'a3_retirada')!;
+    const retreat = amaru.objectives.find((o) => o.id === 'a4_retirada')!;
     expect(retreat.kind).toBe('reach');
     expect(retreat.entityTag).toBe('tupac_amaru');
     expect(amaru.layout?.departure).toBeDefined();
@@ -358,16 +358,14 @@ describe('campaign educational content', () => {
     expect(amaru.epilogueImage).toContain('media/cusco/');
     // The 4/3 composition scale reaches the mission anchors and hold radii, not only the heightfield.
     const scale = COLONIAL_COMPOSITION_SCALE;
-    const tungsten = amaru.objectives.find((o) => o.id === 'a1_tungasuca')!.pos!;
     // Mirrored east-west with the heightfield (Cusco and Sangarará lie north-west of Tinta): x -> 192 - x.
-    expect(tungsten.dx).toBeCloseTo(142 * scale);
-    expect(tungsten.dz).toBeCloseTo(138 * scale);
+    // The provisions are delivered at the ramada beside Tungasuca (142, 138 in the 192 m composition).
+    const viveres = amaru.objectives.find((o) => o.id === 'a1_viveres')!.pos!;
+    expect(Math.hypot(viveres.dx - 142 * scale, viveres.dz - 138 * scale)).toBeLessThan(14);
     const sangarara = amaru.objectives.find((o) => o.id === 'a2_batalla')!.pos!;
     expect(sangarara.dx).toBeCloseTo(87 * scale);
     expect(sangarara.dz).toBeCloseTo(80 * scale);
-    expect(amaru.objectives.find((o) => o.id === 'a1_avituallamiento')!.radius).toBeCloseTo(18 * scale);
     expect(amaru.objectives.find((o) => o.id === 'a2_batalla')!.radius).toBeCloseTo(18 * scale);
-    expect(amaru.objectives.find((o) => o.id === 'a3_sostener')!.radius).toBeCloseTo(24 * scale);
     // Every chapter card carries its own image.
     for (const trigger of amaru.triggers) {
       for (const effect of trigger.effects) {

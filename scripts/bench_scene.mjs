@@ -262,6 +262,8 @@ const BUDGETS = {
   // matches the opening and covers the royalist seat too.
   m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
   // The siege/retreat crowd at Cusco: measured 838,094 / 746 with 24,050 / 12 kit; over §7's 600k target.
+  // Four acts (2026-12-06, `--gpu`), the `cerco` phase with the provisions and the siege line standing:
+  // 503,462 / 401 (opening 531,084 / 363).
   m7_tupac_amaru_late: { sceneTriangles: 860_000, sceneDrawCalls: 1_140, kitTriangles: 30_000, kitDrawCalls: 16 },
   // Arica opening on the 256 m terrace: the fort, the cuartel and the garrison. Measured ~535k / 600;
   // first-pass cap with ~6 % headroom (the call count is over art-direction §7's 200 target, as Lima and the
@@ -438,7 +440,10 @@ try {
                         : mission === 'm_vilcabamba'
                           ? // Act III–IV: the galgas stand and the court's loads are ready by the south gate.
                             'fardos'
-                          : 'in_use',
+                          : mission === 'm7_tupac_amaru'
+                            ? // Act III–IV: the provisions made up at Tungasuca and the siege line standing.
+                              'cerco'
+                            : 'in_use',
           );
         }
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas

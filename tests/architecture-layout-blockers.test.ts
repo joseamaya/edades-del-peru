@@ -7,6 +7,7 @@ import { mirafloresCityBlockers } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 import { cusco1536WorksBlockers } from '../src/model/defs/cusco1536Works';
+import { tupacWorksBlockers } from '../src/model/defs/tupacWorks';
 
 describe('layoutBlockers', () => {
   it('turns and scales a footprint with its placement', () => {
@@ -96,6 +97,7 @@ describe('colonial city', () => {
     ]);
     expect(AUTHORED_SITES.colonial_site.blockers).toEqual([
       ...colonialCityBlockers(AUTHORED_SITES.colonial_site.anchor),
+      ...tupacWorksBlockers(),
       ...citySkirtBlockers('colonial_site'),
     ]);
     // The cathedral closes the north side; the plaza centre holds the fountain, not a building.
