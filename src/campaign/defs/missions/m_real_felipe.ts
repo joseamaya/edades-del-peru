@@ -344,6 +344,7 @@ export const mRealFelipe: MissionDef = {
             { kind: UnitKind.RIFLEMAN, count: 2 },
           ],
           formation: 'line',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           pos: { dx: REAL_FELIPE.x * 256, dz: REAL_FELIPE.z * 256 },
           radius: 10,
           target: { dx: REAL_FELIPE_CAMP.x * 256, dz: REAL_FELIPE_CAMP.z * 256 },

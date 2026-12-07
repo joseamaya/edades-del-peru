@@ -373,6 +373,7 @@ export const m5YahuarPampa: MissionDef = {
           radius: chancaLength(4),
           objective: 'position',
           formation: 'host',
+          tactic: { kind: 'hold_works' },
           facing: { ref: 'player', dx: 0, dz: 0 },
         },
       ],

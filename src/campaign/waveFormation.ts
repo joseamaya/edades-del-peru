@@ -7,22 +7,40 @@
  *   follow massed behind it (Cobo, Historia del Nuevo Mundo, lib. XIV, on arms and the manner of fighting;
  *   Sarmiento, Historia de los Incas, chs. XXVII–XXVIII). Not a drilled line: the spawn adds a jitter so it
  *   reads as a crowd.
- * - `line`: line infantry, two ranks deep with a wide front (the Independence-era firing line).
+ * - `line`: line infantry, two ranks deep with a wide front (the Independence-era firing line); the shooters
+ *   stand at its centre in both ranks.
  * - `column`: the column of attack, a narrow front four files wide and deep behind it.
  * - `open`: open (skirmish) order, one loose rank at two and a half intervals (the 1879–1881 rifle fight).
  */
 export type WaveOrder = 'host' | 'line' | 'column' | 'open';
 
 /**
- * The tactic a formed enemy wave plays once it arrives. `barrage`: the wave halts `standoff` metres short of
- * its objective, the ranged men go forward and shoot, and the melee mass holds behind them for `seconds`
- * before it charges; contact with the enemy brings the charge forward.
+ * The tactic a formed enemy wave plays once it arrives (`BattleGroups`). Every tactic but `hold_works` marches
+ * the wave formed to a halt line `standoff` metres short of its objective and ends in a charge that hands the
+ * men to the AI; contact with the enemy brings the charge forward. Riders who charge strike a shock blow on
+ * their first contact.
+ *
+ * - `barrage`: the Andean opening. The slingers go forward and shoot while the club-and-mace mass holds for
+ *   `seconds`, then the mass charges.
+ * - `volley`: the line infantry of 1780–1881. The line halts at firing range and fires by ranks (the ranks
+ *   reload in turn, so the fire never stops), holding its ground for `seconds`; then it goes in with the
+ *   bayonet.
+ * - `flank`: a `share` of the wave (riders first, then the right of the line) makes a wide detour to strike
+ *   the objective from the side, `reach` metres out, while the front halts and pins it with fire. The whole
+ *   wave charges when the wing is in place, or after `seconds`.
+ * - `charge`: cavalry. The squadron trots to its launch line and gallops in; the foot with it follow.
+ * - `hold_works`: a garrison on works (a fortress, a church, a redoubt). Each man holds his place in a
+ *   defensive stance and fires from it; he answers what comes close but never leaves the works to chase.
  */
-export interface WaveTactic {
-  kind: 'barrage';
-  seconds: number;
-  standoff: number;
-}
+export type WaveTactic =
+  | { kind: 'barrage'; seconds: number; standoff: number }
+  | { kind: 'volley'; seconds: number; standoff: number }
+  | { kind: 'flank'; seconds: number; standoff: number; share: number; reach: number }
+  | { kind: 'charge'; standoff: number }
+  | { kind: 'hold_works' };
+
+/** The tactics `BattleGroups` plays: every one but the garrison's, which needs no group. */
+export type GroupTactic = Exclude<WaveTactic, { kind: 'hold_works' }>;
 
 /** A slot in the formation, in metres: `lateral` to the right of the front's centre, `depth` behind the front. */
 export interface FormationSlot {
@@ -84,7 +102,30 @@ export function formationSlots(ranged: readonly boolean[], order: WaveOrder, spa
   }
   if (order === 'column') return block(n, Math.min(n, COLUMN_FILES), spacing, 0);
   if (order === 'open') return block(n, n, spacing * OPEN_SPREAD, 0);
-  return block(n, Math.ceil(n / LINE_RANKS), spacing, 0);
+  return lineSlots(ranged, spacing);
+}
+
+/**
+ * A firing line: the shooters take the centre of the line in both ranks, front and rear in turn, so the
+ * ranks can fire by turns; the bayonets fill the rest of the line out to the wings.
+ */
+function lineSlots(ranged: readonly boolean[], spacing: number): FormationSlot[] {
+  const n = ranged.length;
+  const slots = block(n, Math.ceil(n / LINE_RANKS), spacing, 0);
+  // Centre-out, a front slot then the rear slot behind it.
+  const order = slots
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => Math.abs(a.s.lateral) - Math.abs(b.s.lateral) || a.s.depth - b.s.depth)
+    .map((e) => e.i);
+  const out: FormationSlot[] = new Array(n);
+  let next = 0;
+  const take = (want: boolean) =>
+    ranged.forEach((r, i) => {
+      if (r === want) out[i] = slots[order[next++]];
+    });
+  take(true);
+  take(false);
+  return out;
 }
 
 /** World position of a slot, for a formation whose front centre is `anchor` and which faces along `fwd`. */

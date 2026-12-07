@@ -319,6 +319,7 @@ export const m6bGuerraCivil: MissionDef = {
             { kind: UnitKind.INCA_SLINGER, count: 6 },
           ],
           formation: 'host',
+          tactic: { kind: 'hold_works' },
           pos: { ref: 'enemy', dx: 0, dz: 0 },
           radius: cuscoIncaLength(4),
           // `reinforce` defaults to an attack-move on the player's camp; this garrison opens holding its post,
