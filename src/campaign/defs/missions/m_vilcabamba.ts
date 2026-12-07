@@ -133,9 +133,9 @@ export const mVilcabamba: MissionDef = {
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 3 },
       // The garrison holds Huayna Pucará: a defensive stance keeps the forty-five second hold from
       // unravelling when the Spanish probe crosses the aggro radius and the line chases it downhill.
-      { kind: UnitKind.INCA_WARRIOR, dx: 8, dz: 0, count: 10, stance: 'defensivo' },
-      { kind: UnitKind.INCA_SLINGER, dx: 10, dz: -2, count: 3, stance: 'defensivo' },
-      { kind: UnitKind.SOLDIER, dx: 12, dz: 2, count: 4, stance: 'defensivo' },
+      { kind: UnitKind.INCA_WARRIOR, dx: 8, dz: 0, count: 20, stance: 'defensivo' },
+      { kind: UnitKind.INCA_SLINGER, dx: 10, dz: -2, count: 6, stance: 'defensivo' },
+      { kind: UnitKind.SOLDIER, dx: 12, dz: 2, count: 8, stance: 'defensivo' },
       { kind: UnitKind.SCOUT, dx: 14, dz: 0, count: 1 },
       { kind: UnitKind.INCA_WARRIOR, dx: 6, dz: 0, count: 1, tag: 'curi_paucar', stance: 'defensivo' },
     ],

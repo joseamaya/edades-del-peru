@@ -759,9 +759,16 @@ export class Mission {
     const kinds = fx.units.flatMap((u) => new Array<UnitKind>(u.count).fill(u.kind));
     const ranged = kinds.map((k) => unitClassFor(k) === 'ranged');
     const objective = fx.owner === 1 ? this.waveObjective(fx, position) : null;
-    // A standing force (a reinforcement, a garrison) faces where it is told; a wave faces its objective.
-    const faceTo = fx.type === 'reinforce' && fx.facing ? this.resolvePoint(fx.facing) : objective;
-    const fwd = faceTo ? facing(origin, faceTo) : { x: 0, z: 1 };
+    // A standing force (a reinforcement, a garrison) faces where it is told; a wave faces its objective. A
+    // force that forms where it spawns, with nowhere to march, faces the other side's base.
+    const away = this.game.playerCenter(fx.owner === 1 ? 0 : 1);
+    const faceTo =
+      fx.type === 'reinforce' && fx.facing
+        ? this.resolvePoint(fx.facing)
+        : objective && distance2D(origin.x, origin.z, objective.x, objective.z) > 1
+          ? objective
+          : away;
+    const fwd = facing(origin, faceTo);
     const spacing = Math.max(1.5, ...kinds.map((k) => unitSpacing(k) + 0.1));
     const slots = formationSlots(ranged, order, spacing);
     // The Andean host is a crowd, not a drilled rank: loosen each man's place a little.
@@ -779,20 +786,24 @@ export class Mission {
       units.push(unit);
     });
     if (!objective) return;
+    const march = distance2D(origin.x, origin.z, objective.x, objective.z);
     if (fx.type === 'wave' && fx.tactic) {
-      this.battleGroups.add(fx.owner, objective, fwd, fx.tactic, members);
+      // The halt line never falls behind the spawn: a short approach halts half way.
+      const standoff = Math.min(fx.tactic.standoff, march / 2);
+      this.battleGroups.add(fx.owner, objective, fwd, { ...fx.tactic, standoff }, members);
       return;
     }
-    // A force told to hold (`objective: 'position'`) keeps its ranks where it stands; a wave marches its
-    // files onto the objective at the slowest man's pace.
+    // A force told to hold (`objective: 'position'`) forms its ranks on that position; a wave marches its
+    // files onto the objective at the pace of its slowest man on foot or horse (guns follow at their own).
     const holds = fx.objective === 'position' && !(fx.type === 'wave' && fx.target);
-    const slowest = Math.min(...units.map((u) => u.stats.speed));
+    const marching = units.filter((u) => unitClassFor(u.kind) !== 'siege');
+    const slowest = Math.min(...(marching.length ? marching : units).map((u) => u.stats.speed));
     units.forEach((unit, i) => {
       const goal = holds
-        ? { x: unit.pos.x, z: unit.pos.z }
+        ? slotToWorld(objective, fwd, members[i])
         : slotToWorld(objective, fwd, { lateral: members[i].lateral, depth: 0 });
       unit.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: goal });
-      if (!holds) unit.moveSpeedLimit = slowest;
+      if (!holds && unitClassFor(unit.kind) !== 'siege') unit.moveSpeedLimit = slowest;
     });
   }
 

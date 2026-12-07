@@ -110,9 +110,9 @@ export const mMiraflores: MissionDef = {
     enemyOpeningUnits: false,
     units: [
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 4 },
-      { kind: UnitKind.REPUBLICA_DEFENSOR, dx: 8, dz: 0, count: 10 },
-      { kind: UnitKind.RIFLEMAN, dx: 10, dz: 2, count: 3 },
-      { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 2 },
+      { kind: UnitKind.REPUBLICA_DEFENSOR, dx: 8, dz: 0, count: 20 },
+      { kind: UnitKind.RIFLEMAN, dx: 10, dz: 2, count: 6 },
+      { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 4 },
       { kind: UnitKind.RIFLEMAN, dx: 6, dz: 0, count: 1, tag: 'caceres' },
     ],
   },
@@ -322,9 +322,10 @@ export const mMiraflores: MissionDef = {
           owner: 1,
           // Lagos' division strikes the seaward redoubt first (Cáceres' sector).
           units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 6 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
+            { kind: UnitKind.CHILE_INFANTE, count: 12 },
+            { kind: UnitKind.RIFLEMAN, count: 4 },
           ],
+          formation: 'open',
           pos: { dx: MIRAFLORES_ENEMY.x, dz: MIRAFLORES_ENEMY.z },
           radius: 14,
           target: { dx: MIRAFLORES_REDOUBT_1.x, dz: MIRAFLORES_REDOUBT_1.z },
@@ -334,9 +335,10 @@ export const mMiraflores: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 5 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
+            { kind: UnitKind.CHILE_INFANTE, count: 10 },
+            { kind: UnitKind.RIFLEMAN, count: 4 },
           ],
+          formation: 'open',
           pos: { dx: MIRAFLORES_ENEMY.x, dz: MIRAFLORES_ENEMY.z },
           radius: 14,
           target: { dx: MIRAFLORES_REDOUBT_2.x, dz: MIRAFLORES_REDOUBT_2.z },
@@ -359,7 +361,8 @@ export const mMiraflores: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.CAVALRY, count: 4 }],
+          units: [{ kind: UnitKind.CAVALRY, count: 8 }],
+          formation: 'open',
           pos: { dx: MIRAFLORES_ENEMY.x, dz: MIRAFLORES_ENEMY.z },
           radius: 12,
           target: { dx: MIRAFLORES_LINE.x, dz: MIRAFLORES_LINE.z },

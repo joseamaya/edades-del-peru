@@ -13,7 +13,7 @@ describe('republic campaign contract', () => {
     expect(COMMANDERS.caceres.accent).toBeTruthy();
   });
 
-  it('puts the Junín label on the pampa and gives the charge six riders', () => {
+  it('puts the Junín label on the pampa and gives the charge twelve riders', () => {
     const m8 = mission('m8_independencia');
     const label = m8.layout!.labels!.find((entry) => entry.text === 'Junín')!;
     // The camp is at 0.35; the hold is 32 m east of it.
@@ -22,8 +22,8 @@ describe('republic campaign contract', () => {
     const wave = charge.effects.find((fx) => fx.type === 'wave');
     if (wave?.type !== 'wave') throw new Error('missing Junín charge');
     expect(wave.units).toEqual([
-      { kind: UnitKind.REALISTA_DRAGON, count: 4 },
-      { kind: UnitKind.CAVALRY, count: 2 },
+      { kind: UnitKind.REALISTA_DRAGON, count: 8 },
+      { kind: UnitKind.CAVALRY, count: 4 },
     ]);
     const junin = m8.triggers.find((tr) => tr.id === 't_junin')!;
     expect(junin.effects.some((fx) => fx.type === 'withdraw')).toBe(true);
@@ -47,6 +47,6 @@ describe('republic campaign contract', () => {
     const retreat = miraflores.triggers.find((tr) => tr.id === 't_linea')!;
     const pursuit = retreat.effects.find((fx) => fx.type === 'wave');
     if (pursuit?.type !== 'wave') throw new Error('missing Miraflores pursuit');
-    expect(pursuit.units).toEqual([{ kind: UnitKind.CAVALRY, count: 4 }]);
+    expect(pursuit.units).toEqual([{ kind: UnitKind.CAVALRY, count: 8 }]);
   });
 });

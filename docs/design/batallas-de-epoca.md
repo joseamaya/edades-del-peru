@@ -163,6 +163,7 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
    la Guerra Civil, Cusco 1536, Vilcabamba y Túpac Amaru. `line` y `column` para la Junta del Cusco,
    Lima 1821, Junín y Ayacucho, y el Real Felipe. `open` para Tarapacá, Arica, Miraflores y la Breña.
    Cada misión, con oleadas de dos a tres veces su tamaño y una fila `battle` en el bench.
+   Hecha en la segunda entrega; el detalle y lo que se quedó fuera están en la sección 6.
 3. **Más tácticas en `BattleGroups` (coste medio).**
    - `volley`: la línea se detiene a distancia de tiro y dispara por filas sincronizadas.
    - `charge`: la caballería acelera y hace daño de impacto en el primer contacto (Junín, los dragones
@@ -223,3 +224,76 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
   el bench.
 - `scripts/capture_period_battle.mjs` fotografía el Acto II en tres momentos: la marcha, la descarga y el
   choque. Con `--legacy` hace la misma toma con las oleadas antiguas.
+
+## 6. Segunda entrega: las formaciones en el resto de la campaña
+
+Solo datos de misión, más dos líneas en `Mission.ts`. Las oleadas ya usan `formation` y, donde
+corresponde, `tactic: barrage`, y la mayoría duplica su tamaño.
+
+- **Qué orden lleva cada misión**, según las fuentes de la sección 2:
+
+  | Misiones | Enemigo | Jugador |
+  | --- | --- | --- |
+  | Moche, Chimú, Guerra Civil | `host` (Chimú y Guerra Civil con descarga) | `host` |
+  | Lima (1535) | `host`, con descarga: la hueste de Quizo Yupanqui | `column` |
+  | Cusco 1536 | `column`: la columna española a caballo | `host` |
+  | Túpac Amaru | `line`: los realistas | `host` |
+  | Junta del Cusco, Lima 1821, Junín y Ayacucho, Real Felipe | `line` | `line` |
+  | Tarapacá, Arica, Miraflores, la Breña | `open` | `open` |
+
+- **Tamaño.** Se duplican las unidades de combate del inicio del jugador y de las oleadas y refuerzos. No
+  se tocan obreros, exploradores, caravanas, artillería, morteros, unidades con nombre (`tag`) ni las
+  oleadas que se repiten.
+- **`Mission.ts`.**
+  - Una fuerza con orden de mantener posición (`objective: 'position'`) forma sus filas sobre esa
+    posición, en lugar de quedarse donde apareció.
+  - Una formación sin marcha (aparece sobre su objetivo, o no lo tiene) mira hacia la base del otro bando.
+  - El paso común de la marcha ignora la artillería, que sigue a su propio paso. Antes los cañones frenaban
+    a toda la columna.
+  - El `standoff` de la descarga nunca supera la mitad de la marcha. Así, una oleada que aparece cerca no
+    se planta detrás de su punto de partida.
+- **Tres excepciones**, para que la prueba E2E de cada misión siga ganándose con el bot de guion:
+  - **Moche.** El jugador se duplica, pero las huestes enemigas conservan su tamaño y no hacen la pausa de
+    descarga. Con la pausa, la hueste se queda plantada en la plaza de las huacas y el portador de la
+    plata no llega al intercambio. Los mochicas no tenían un cuerpo de honderos comparable al inca, así
+    que es defendible.
+  - **Vilcabamba.** Las columnas españolas conservan su tamaño y marchan sin formación: una columna formada
+    del doble alcanza a Curi Paucar donde espera, y la misión se pierde. Hay base histórica: en 1572 la
+    expedición de Martín Hurtado de Arbieto avanzó en fila por senderos de selva, y la caballería sirvió
+    de poco.
+  - **Tambotoco.** Queda como en main: su economía de maíz no aguanta el doble de bocas.
+- **Recuento nuevo.** Mismas columnas que la tabla de la sección 1; la última dice qué orden lleva cada
+  misión:
+
+  | Misión | Inicio | Refuerzos | Oleadas enemigas (n · total · mayor) | Orden |
+  | --- | ---: | ---: | --- | --- |
+  | m1_caral | 0 | 0 | 0 · 0 · 0 | — |
+  | m2_chavin | 0 | 0 | 0 · 0 · 0 | — |
+  | m3_moche_recuay | 20 | 0 | 5 · 30 · 9 | host |
+  | m4_wari | 0 | 0 | 0 · 0 · 0 | — |
+  | m_tambotoco | 9 | 0 | 1 · 5 · 5 | — |
+  | m5_yahuar_pampa | 21 | 18 | 4 · 66 · 20 | host, host+barrage |
+  | m6_chimu_inca | 15 | 12 | 3 · 38 · 18 | host, host+barrage |
+  | m6b_guerra_civil | 37 | 0 | 3 · 48 · 20 | host, host+barrage |
+  | m_lima | 31 | 8 | 3 · 22 · 12 | host+barrage, host |
+  | m_cusco_1536 | 45 | 0 | 4 · 30 · 10 | column |
+  | m_vilcabamba | 35 | 0 | 5 · 22 · 7 | — |
+  | m7_tupac_amaru | 33 | 16 | 5 · 48 · 14 | line |
+  | m_junta_cusco | 47 | 0 | 2 · 36 · 24 | line |
+  | m_lima_1821 | 44 | 0 | 1 · 22 · 22 | line |
+  | m8_independencia | 11 | 26 | 3 · 34 · 12 | line |
+  | m_real_felipe | 40 | 0 | 1 · 8 · 8 | line |
+  | m_tarapaca | 31 | 18 | 3 · 45 · 19 | open |
+  | m9_guerra_pacifico | 21 | 12 | 3 · 32 · 12 | open |
+  | m_miraflores | 31 | 0 | 3 · 38 · 16 | open |
+  | m_brena | 36 | 8 | 3 · 52 · 20 | open |
+
+  El mayor choque pasa de 5–12 enemigos contra 10–25 defensores a 10–24 contra 20–47. Con dos oleadas
+  encima, el bench ve de 55 a 85 figuras en pantalla.
+- **Bench.** Cada misión tiene ya una etapa `battle` (`BATTLE_STAGES`) y su tope `<misión>_battle`, que
+  forma parte de `bench:check`. Donde el inicio duplicado supera los topes de apertura o vista final, se
+  vuelven a fijar con la medida escrita en el bench. Las llamadas suben unas 5 por soldado.
+- **Pendiente, fuera de esta entrega.** Los topes de vegetación (`kit`) de Moche (final), Chimú (final),
+  Arica (apertura) y Miraflores (apertura) ya fallan en main tras #759 y #760, con o sin estas tropas. No
+  se tocan aquí.
+

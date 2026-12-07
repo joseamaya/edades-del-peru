@@ -8,7 +8,7 @@ describe('Tarapacá battle simulation', () => {
     const game = headlessMission('m_tarapaca');
     try {
       const playerUnits = [...game.units.values()].filter((u) => u.owner === 0 && !u.dead);
-      expect(playerUnits).toHaveLength(16);
+      expect(playerUnits).toHaveLength(31);
       expect(playerUnits.some((u) => u.kind === UnitKind.WORKER)).toBe(false);
       expect(game.buildings.size).toBe(0);
       expect(game.players[0].resources).toEqual({ food: 0, wood: 0, silver: 0, stone: 0 });

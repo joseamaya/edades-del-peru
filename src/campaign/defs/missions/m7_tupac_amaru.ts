@@ -47,9 +47,9 @@ const CUSCO_STREET = { dx: 104, dz: 120 } as const;
 // A work turn: the crew raising a work eats from the store while it stands at it.
 const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
 const ROYALIST_COLUMN = [
-  { kind: UnitKind.SOLDIER, count: 3 },
-  { kind: UnitKind.RIFLEMAN, count: 1 },
-  { kind: UnitKind.REALISTA_DRAGON, count: 1 },
+  { kind: UnitKind.SOLDIER, count: 6 },
+  { kind: UnitKind.RIFLEMAN, count: 2 },
+  { kind: UnitKind.REALISTA_DRAGON, count: 2 },
 ] as const;
 
 export const m7TupacAmaru: MissionDef = {
@@ -131,9 +131,9 @@ export const m7TupacAmaru: MissionDef = {
     units: [
       { kind: UnitKind.RIFLEMAN, dx: colonialLength(6), dz: -colonialLength(6), count: 1, tag: 'tupac_amaru' },
       { kind: UnitKind.WORKER, dx: colonialLength(3), dz: colonialLength(4), count: 1, tag: 'micaela_bastidas' },
-      { kind: UnitKind.SOLDIER, dx: colonialLength(8), dz: 0, count: 10 },
-      { kind: UnitKind.RIFLEMAN, dx: colonialLength(10), dz: colonialLength(2), count: 4 },
-      { kind: UnitKind.CAVALRY, dx: colonialLength(12), dz: -colonialLength(4), count: 2 },
+      { kind: UnitKind.SOLDIER, dx: colonialLength(8), dz: 0, count: 20 },
+      { kind: UnitKind.RIFLEMAN, dx: colonialLength(10), dz: colonialLength(2), count: 8 },
+      { kind: UnitKind.CAVALRY, dx: colonialLength(12), dz: -colonialLength(4), count: 4 },
     ],
   },
   // The royalist pressure is scripted (Sangarará, the Cusco sorties and the pursuit); the city does not
@@ -448,7 +448,8 @@ export const m7TupacAmaru: MissionDef = {
         {
           type: 'reinforce',
           owner: 0,
-          units: [{ kind: UnitKind.SOLDIER, count: 4 }],
+          units: [{ kind: UnitKind.SOLDIER, count: 8 }],
+          formation: 'host',
           pos: { ref: 'player', dx: colonialLength(4), dz: colonialLength(4) },
           radius: colonialLength(4),
         },
@@ -469,6 +470,7 @@ export const m7TupacAmaru: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [...ROYALIST_COLUMN],
+          formation: 'line',
           spawn: TUPAC_SANGARARA_GARRISON,
           pos: TUPAC_SANGARARA,
           radius: colonialLength(10),
@@ -505,7 +507,8 @@ export const m7TupacAmaru: MissionDef = {
         {
           type: 'reinforce',
           owner: 0,
-          units: [{ kind: UnitKind.SOLDIER, count: 4 }],
+          units: [{ kind: UnitKind.SOLDIER, count: 8 }],
+          formation: 'host',
           pos: { ref: 'player', dx: -colonialLength(4), dz: colonialLength(4) },
           radius: colonialLength(4),
         },
@@ -533,9 +536,10 @@ export const m7TupacAmaru: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 2 },
-            { kind: UnitKind.RIFLEMAN, count: 1 },
+            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.RIFLEMAN, count: 2 },
           ],
+          formation: 'line',
           spawn: CUSCO_STREET,
           pos: TRINCHERA_GATE,
           target: TRINCHERA_GATE,
@@ -567,6 +571,7 @@ export const m7TupacAmaru: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [...ROYALIST_COLUMN],
+          formation: 'line',
           spawn: CUSCO_STREET,
           pos: TRINCHERA_GATE,
           radius: colonialLength(6),
@@ -578,9 +583,10 @@ export const m7TupacAmaru: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
-            { kind: UnitKind.RIFLEMAN, count: 1 },
+            { kind: UnitKind.SOLDIER, count: 6 },
+            { kind: UnitKind.RIFLEMAN, count: 2 },
           ],
+          formation: 'line',
           spawn: TUPAC_CUSCO_SORTIE,
           pos: TRINCHERA_GATE,
           radius: colonialLength(6),
@@ -616,10 +622,11 @@ export const m7TupacAmaru: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
-            { kind: UnitKind.REALISTA_DRAGON, count: 1 },
+            { kind: UnitKind.SOLDIER, count: 8 },
+            { kind: UnitKind.RIFLEMAN, count: 4 },
+            { kind: UnitKind.REALISTA_DRAGON, count: 2 },
           ],
+          formation: 'line',
           spawn: CUSCO_STREET,
           pos: TRINCHERA_GATE,
           radius: colonialLength(8),

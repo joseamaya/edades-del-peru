@@ -311,7 +311,7 @@ describe('campaign force contract', () => {
     const sizes = waves.flatMap((t) =>
       t.effects.filter((e) => e.type === 'wave').map((e) => e.units.reduce((sum, u) => sum + u.count, 0)),
     );
-    expect(sizes).toEqual([6, 6, 4]);
+    expect(sizes).toEqual([12, 12, 8]);
   });
 
   it('pins Arica’s lines to the ground and sends its waves at them', () => {
