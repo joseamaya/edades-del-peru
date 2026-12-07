@@ -15,1120 +15,12 @@ const CARAL_ACTS_III_IV = [
   'a4_partida',
 ] as const;
 
-/**
- * A bounded campaign playtest that does not satisfy objectives directly: it issues ordinary gather
- * commands to the player's workers and lets the mission run, so the economy works without cheats.
- */
-test('plays m7 with real gathering and no objective cheats', async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-
-  await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1');
-  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-
-    const nodes = [...g.resourceNodes.values()].filter((n: any) => !n.dead && n.resource === 'wood') as any[];
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    const nearest = (worker: any) =>
-      nodes.reduce((best: any, node: any) => {
-        if (!best) return node;
-        const dx = node.pos.x - worker.pos.x;
-        const dz = node.pos.z - worker.pos.z;
-        const bx = best.pos.x - worker.pos.x;
-        const bz = best.pos.z - worker.pos.z;
-        return dx * dx + dz * dz < bx * bx + bz * bz ? node : best;
-      }, null);
-
-    const before = { ...g.players[0].resources };
-    for (const worker of workers) {
-      const node = nearest(worker);
-      if (node) {
-        g.executeCommand(
-          { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-          false,
-        );
-      }
-    }
-
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(45 / dt) && !g.mission.ended; i++) {
-      g.update(dt, t);
-      t += dt;
-    }
-
-    return {
-      before,
-      after: { ...g.players[0].resources },
-      workers: workers.length,
-      cuartel: g.mission.getObjectiveState('a1_cuartel') as string,
-      ended: g.mission.ended as boolean,
-      won: g.mission.won as boolean | null,
-    };
-  });
-
-  expect(out.workers).toBeGreaterThan(0);
-  expect(out.after.wood, 'the player economy did not gather wood').toBeGreaterThan(out.before.wood);
-  expect(out.cuartel, 'the mission advanced without meeting its goals').toBe('activo');
-  expect(out.ended).toBe(false);
-  expect(out.won).toBe(null);
-  expect(errors).toEqual([]);
-});
-
-test('plays La Gran Rebelión in four acts: the provisions, Sangarará, the siege line, the retreat', async ({
-  page,
-}) => {
-  test.setTimeout(300_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await installCampaignBot(page);
-  await installHeritageClick(page);
-  await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const overlay = page.locator('.ed-overlay', { hasText: 'La Gran Rebelión' });
-  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
-  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const tupac = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'tupac_amaru') as any;
-    const micaela = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'micaela_bastidas') as any;
-    // Micaela Bastidas runs the provisioning from the camp: the crew is the other workers.
-    const workers = [...g.units.values()].filter(
-      (u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead && u !== micaela,
-    ) as any[];
-    if (!center || !tupac || workers.length < 3) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    // Túpac Amaru stays with the camp until the retreat: his death ends the rebellion.
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== tupac)
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
-    };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
-      for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-    const keepMicaela = () => {
-      if (micaela && !micaela.dead) mine('food', camp, [micaela]);
-    };
-
-    // Act I: two workers raise the cuartel by the camp while the rest gather food; the food goes to the ramada
-    // at Tungasuca and the crew makes up the loads.
-    const builders = workers.slice(-2);
-    let barracks: any = null;
-    for (const [ox, oz] of [
-      [-14, 0],
-      [0, -14],
-      [14, 0],
-      [0, 14],
-      [-12, -12],
-      [12, 12],
-    ]) {
-      const spot = g.findFreeSpot(camp.x + ox, camp.z + oz, 2);
-      if (spot && g.executeCommand({ kind: 'place', building: 'barracks', x: spot.x, z: spot.z }, false)) {
-        barracks = [...g.buildings.values()]
-          .filter((b: any) => b.owner === 0 && b.kind === 'barracks' && !b.dead)
-          .sort((a: any, b: any) => b.id - a.id)[0];
-        break;
-      }
-    }
-    if (barracks) bot.build(ids(builders), barracks.id);
-    const viveresBefore = bot.state('a1_viveres');
-    const cuartel = runUntil(
-      'a1_cuartel',
-      240,
-      () => {
-        mine(
-          'food',
-          camp,
-          workers.filter((u) => !builders.includes(u)),
-        );
-        keepMicaela();
-      },
-      3,
-    );
-    const viveres = point('a1_viveres');
-    const foodI = stockUp('food', 410, 420, camp);
-    bot.move(ids(workers), viveres.x, viveres.z);
-    let loadsI = 0;
-    const viveresDone = runUntil('a1_viveres', 150, () => {
-      if (bot.deliver('tupac_viveres')) loadsI++;
-    });
-    const acopio = runUntil('a1_acopio', 120, () => bot.move(ids(workers), viveres.x, viveres.z), 3);
-    phases.acopio = g.sitePhase;
-
-    // Act II: the army surrounds Sangarará and holds it against the column; the workers quarry the siege stone.
-    const sangarara = point('a2_batalla');
-    const reach = runUntil(
-      'a2_sangarara',
-      180,
-      () => {
-        attackMove(army(), sangarara);
-        mine('stone', camp);
-        keepMicaela();
-      },
-      4,
-    );
-    const batalla = runUntil(
-      'a2_batalla',
-      240,
-      () => {
-        attackMove(army(), sangarara);
-        mine('stone', camp);
-      },
-      4,
-    );
-
-    // Act III: the stone goes to the line on the city's edge under the army's guard; the crew raises the parapets
-    // while a party tests the works, and the army holds the line against the sorties.
-    phases.cerco_obras = g.sitePhase;
-    const rear = point('a3_piedra');
-    const hold = point('a3_sostener');
-    attackMove(army(), hold);
-    const stoneIII = stockUp('stone', 300, 420, camp);
-    const foodIII = stockUp('food', 70, 240, camp);
-    bot.move(ids(workers), rear.x, rear.z);
-    attackMove(army(), hold);
-    let loadsIII = 0;
-    const piedra = runUntil('a3_piedra', 150, () => {
-      if (bot.deliver('tupac_trincheras')) loadsIII++;
-    });
-    const trincheras = runUntil(
-      'a3_trincheras',
-      120,
-      () => {
-        bot.move(ids(workers), rear.x, rear.z);
-        attackMove(army(), { x: hold.x - 4, z: hold.z });
-      },
-      3,
-    );
-    phases.cerco = g.sitePhase;
-    bot.move(ids(workers), camp.x, camp.z);
-    const sostener = runUntil('a3_sostener', 240, () => attackMove(army(), hold), 4);
-
-    // Act IV: Túpac Amaru and the army fall back to the road to Tungasuca.
-    const departure = point('a4_retirada');
-    const retirada = runUntil(
-      'a4_retirada',
-      300,
-      () => {
-        bot.move([tupac.id], departure.x, departure.z);
-        attackMove(army(), departure);
-      },
-      4,
-    );
-    bot.run(3);
-    return {
-      setup: true,
-      viveresBefore,
-      cuartel,
-      foodI,
-      viveresDone,
-      loadsI,
-      acopio,
-      reach,
-      batalla,
-      stoneIII,
-      foodIII,
-      piedra,
-      loadsIII,
-      trincheras,
-      sostener,
-      retirada,
-      phases,
-      marks,
-      tupacAlive: !tupac.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      baseHeight: g.terrain.getHeight(camp.x, camp.z),
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-    };
-  });
-  const why = JSON.stringify(out);
-  test.info().annotations.push({ type: 'm7-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.viveresBefore, 'the provisions wait for the cuartel').toBe('pendiente');
-  expect(out.cuartel, why).toBe('completed');
-  expect(out.viveresDone, why).toBe('completed');
-  expect(out.acopio, why).toBe('completed');
-  expect(out.phases?.acopio, 'the loads are made up after the work turn').toBe('acopio');
-  expect(out.reach, why).toBe('completed');
-  expect(out.batalla, why).toBe('completed');
-  expect(out.phases?.cerco_obras, 'the siege works start with Act III').toBe('cerco_obras');
-  expect(out.piedra, why).toBe('completed');
-  expect(out.trincheras, why).toBe('completed');
-  expect(out.phases?.cerco, 'the parapets stand after the work turn').toBe('cerco');
-  expect(out.sostener, why).toBe('completed');
-  expect(out.retirada, why).toBe('completed');
-  expect(out.tupacAlive, why).toBe(true);
-  // Pacing lock: the four acts take the bot ~10.1 simulated minutes (cuartel 0:30, provisions 2:41, loads 3:17,
-  // Sangarará 3:41 and held 5:01, stone 7:34, parapets 8:10, the line held 9:38, the retreat 10:08), locked to
-  // 9–20 like the other four-act missions.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('colonial_site');
-  expect(out.baseHeight).toBeCloseTo(5, 1);
-  expect(out.won, why).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }) => {
-  test.setTimeout(180_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = g.playerCenter(0) as { x: number; z: number };
-    const ayacucho = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
-    const miller = [...g.units.values()].find((u: any) => u.tag === 'miller') as any;
-    const cavalry = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'cavalry' && u.tag !== 'miller')
-      .map((u: any) => u.id);
-    const move = (ids: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const dt = 1 / 60;
-    let t = 0;
-    // Junín is cavalry-only: the infantry, montoneras and artillery join after the hold.
-    // Miller is kept out of the melee, in the corner behind the patriot camp (the royalists are south-east).
-    move([miller.id], g.settings.mapSize * 0.1, g.settings.mapSize * 0.1);
-    const junin = m.getObjectiveAnchor('obj_junin') as { x: number; z: number };
-    move(cavalry, junin.x, junin.z);
-    for (let i = 0; i < Math.ceil(140 / dt) && !m.ended; i++) {
-      if (i % Math.ceil(20 / dt) === 0) move(cavalry, junin.x, junin.z);
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-    }
-    const juninState = m.getObjectiveState('obj_junin') as string;
-    // The infantry, montoneras and artillery join after the cavalry action, for the march and Ayacucho.
-    const joinedRifles = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'rifleman')
-      .map((u: any) => u.id);
-    const joinedMontoneras = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'patriota_montonera')
-      .map((u: any) => u.id);
-    const joinedArtillery = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'artillery')
-      .map((u: any) => u.id);
-    const homeGuard = joinedRifles.slice(0, 3);
-    const field = joinedRifles.slice(3);
-    // Act II: march to the Ayacucho marker before the final hold.
-    const marcha = m.getObjectiveAnchor('obj_marcha') as { x: number; z: number };
-    move([...cavalry, ...joinedMontoneras, ...field, ...joinedArtillery], marcha.x, marcha.z);
-    for (let i = 0; i < Math.ceil(20 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-    // 120 s hold plus the march from Junín. Units that chase an enemy out of the radius reset the hold,
-    // so the line is re-formed every 20 s, as a player would; a fixed 150 s budget flipped with timing.
-    for (let i = 0; i < Math.ceil(360 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      if (i % Math.ceil(20 / dt) === 0) {
-        // The patriot line waits on the pampa; the royalists come down from their camp to attack it.
-        move([...cavalry, ...joinedMontoneras, ...joinedArtillery], ayacucho.x, ayacucho.z);
-        move(field, ayacucho.x - 6, ayacucho.z + 6);
-        move(homeGuard, center.x, center.z + 8);
-      }
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('obj_ayacucho') === 'completed') break;
-    }
-    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) {
-      g.update(dt, t);
-      t += dt;
-    }
-    return {
-      junin: juninState,
-      marcha: m.getObjectiveState('obj_marcha') as string,
-      ayacucho: m.getObjectiveState('obj_ayacucho') as string,
-      miller: m.getObjectiveState('obj_miller') as string,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      won: m.won as boolean | null,
-    };
-  });
-  expect(out.junin).toBe('completed');
-  expect(out.marcha).toBe('completed');
-  expect(out.ayacucho, JSON.stringify(out)).toBe('completed');
-  expect(out.miller).not.toBe('failed');
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('independence_site');
-  expect(out.won).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('plays m9 by refusing the summons, mining the approaches and holding the last line', async ({ page }) => {
-  test.setTimeout(240_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const dt = 1 / 60;
-    let t = 0;
-    const dismissCard = () => document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    const order = (ids: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const own = (kind?: string) =>
-      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && (!kind || u.kind === kind)) as any[];
-    const fort = [...g.buildings.values()].find((b: any) => b.tag === 'puerto') as any;
-    // Each act has its own line, ~19 m apart and outside each other's hold radius, so the squad has to move.
-    const lineFor = (): { x: number; z: number } | null => {
-      const id = m.getObjectiveState('a3_asalto') === 'activo' ? 'a3_asalto' : null;
-      const active = id ?? (m.getObjectiveState('a2_bombardeo') === 'activo' ? 'a2_bombardeo' : null);
-      return active ? (m.getObjectiveAnchor(active) as { x: number; z: number } | null) : null;
-    };
-    const mines = m.getObjectiveAnchor('a1_minas') as { x: number; z: number } | null;
-    if (!mines) return { setup: false };
-    // The sappers march while the summons beat runs; the line re-forms around the cuartel.
-    order(
-      own('worker').map((u) => u.id),
-      mines.x,
-      mines.z,
-    );
-    for (let i = 0; i < Math.ceil(430 / dt) && !m.ended; i++) {
-      if (i % 15 === 0) dismissCard();
-      if (i % Math.ceil(4 / dt) === 0) {
-        const fighters = own().filter((u) => u.kind !== 'worker' && u.tag !== 'bolognesi');
-        const line = lineFor();
-        if (line) {
-          // Hold the line in a ring (a clump eats the bombardment) and focus what comes near it. The
-          // garrison is `defensivo`, so it returns to the ring instead of chasing a column off the line.
-          const enemies = [...g.units.values()].filter(
-            (u: any) => u.owner === 1 && !u.dead && u.kind !== 'worker',
-          ) as any[];
-          const focus = enemies
-            .filter((e) => Math.hypot(e.pos.x - line.x, e.pos.z - line.z) <= 20)
-            .sort(
-              (a, b) => Math.hypot(a.pos.x - line.x, a.pos.z - line.z) - Math.hypot(b.pos.x - line.x, b.pos.z - line.z),
-            )[0];
-          fighters.forEach((u, k) => {
-            if (focus) {
-              g.executeCommand(
-                {
-                  kind: 'order',
-                  unitIds: [u.id],
-                  order: { kind: 'attack', target: { entityId: focus.id } },
-                  clear: true,
-                },
-                false,
-              );
-              return;
-            }
-            const ang = (k / Math.max(1, fighters.length)) * Math.PI * 2;
-            order([u.id], line.x + Math.cos(ang) * 6, line.z + Math.sin(ang) * 6);
-          });
-        }
-        const hero = own().find((u) => u.tag === 'bolognesi');
-        if (hero && fort && !fort.dead) order([hero.id], fort.pos.x - 4, fort.pos.z - 4);
-        if (m.getObjectiveState('a1_minas') === 'activo') {
-          const workers = own('worker').map((u) => u.id);
-          if (workers.length) order(workers, mines.x, mines.z);
-        }
-      }
-      g.update(dt, t);
-      t += dt;
-    }
-    return {
-      setup: true,
-      minutes: Math.round(t / 6) / 10,
-      hold: m.getObjectiveProgress('a3_asalto'),
-      defenders: own().length,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      ended: m.ended as boolean,
-      won: m.won as boolean | null,
-    };
-  });
-  expect(out.setup, JSON.stringify(out)).toBe(true);
-  test.info().annotations.push({ type: 'm9-bot', description: `${out.minutes} min` });
-  expect(out.objectives.a1_parlamento, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.a1_minas, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.a2_bombardeo, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.a2_bolognesi, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.a3_asalto, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.obj_puerto).not.toBe('failed');
-  expect(out.ended, JSON.stringify(out)).toBe(true);
-  expect(out.won, JSON.stringify(out)).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp at Quiuipay', async ({ page }) => {
-  test.setTimeout(300_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await installCampaignBot(page);
-  await installHeritageClick(page);
-  await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra Civil' });
-  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
-  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    const quizquiz = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'quizquiz') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !enemy || !quizquiz || workers.length < 5) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== quizquiz)
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
-    };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
-    const mine = (resource: string, near: { x: number; z: number }) => {
-      for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-
-    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
-    const qollqas = point('a1_maiz');
-    const avanzarBefore = bot.state('obj_avanzar');
-    const maizStock = stockUp('food', 200, 240, camp);
-    bot.move(ids(workers), qollqas.x, qollqas.z);
-    let loadsI = 0;
-    const maiz = runUntil('a1_maiz', 120, () => {
-      if (bot.deliver('quipaipan_qollqas')) loadsI++;
-      else if (res().food < 50) mine('food', camp);
-    });
-    const turnFood = stockUp('food', 60, 120, camp);
-    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
-    phases.qollqas = g.sitePhase;
-
-    // Act II: Quizquiz stays behind the line; the army marches to the pampa and holds it against the waves.
-    const site = point('obj_avanzar');
-    bot.move([quizquiz.id], site.x - 30, site.z + 18);
-    const avanzar = runUntil('obj_avanzar', 240, () => attackMove(army(), site), 4);
-    const quipaipan = runUntil('obj_quipaipan', 200, () => attackMove(army(), site), 5);
-
-    // Act III: from the pampa to Huáscar's centre, and hold the capture.
-    const capture = point('obj_captura');
-    // Huáscar's guard stands at his centre: the army fights its way in (attack-move) and holds there.
-    const captura = runUntil('obj_captura', 150, () => attackMove(army(), capture), 5);
-    const teams = g.players.map((p: any) => p.team);
-
-    // Act IV: trace the camp at Quiuipay, quarry the stone by the road, hand it over and raise the walls.
-    const quiuipay = point('a4_trazo');
-    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), quiuipay.x, quiuipay.z));
-    phases.trazo = g.sitePhase;
-    const stoneIV = stockUp('stone', 200, 360, quiuipay);
-    bot.move(ids(workers), quiuipay.x, quiuipay.z);
-    let loadsIV = 0;
-    const piedra = runUntil('a4_piedra', 120, () => {
-      if (bot.deliver('quiuipay')) loadsIV++;
-    });
-    const foodIV = stockUp('food', 70, 180, camp);
-    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), quiuipay.x, quiuipay.z));
-    phases.obra = g.sitePhase;
-    bot.run(3);
-    return {
-      setup: true,
-      avanzarBefore,
-      maizStock,
-      maiz,
-      loadsI,
-      turnFood,
-      qollqasDone,
-      avanzar,
-      quipaipan,
-      captura,
-      teams,
-      trazo,
-      stoneIV,
-      piedra,
-      loadsIV,
-      foodIV,
-      obra,
-      phases,
-      marks,
-      enemyAlive: !enemy.dead,
-      enemyTag: enemy.tag ?? null,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-    };
-  });
-  const why = JSON.stringify(out);
-  expect(out.setup, why).toBe(true);
-  expect(out.avanzarBefore, 'the march waits for the qollqas').toBe('pendiente');
-  expect(out.maiz, why).toBe('completed');
-  expect(out.qollqasDone, why).toBe('completed');
-  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
-  expect(out.avanzar, why).toBe('completed');
-  expect(out.quipaipan, why).toBe('completed');
-  expect(out.captura, why).toBe('completed');
-  expect(out.teams?.[0], 'Huáscar is taken: his army stands down').toBe(out.teams?.[1]);
-  expect(out.trazo, why).toBe('completed');
-  expect(out.phases?.trazo, 'the camp at Quiuipay goes up').toBe('quiuipay_works');
-  expect(out.piedra, why).toBe('completed');
-  expect(out.obra, why).toBe('completed');
-  expect(out.phases?.obra, 'the camp at Quiuipay stands').toBe('quiuipay');
-  expect(out.enemyAlive, 'the Cusco centre is not razed to win').toBe(true);
-  expect(out.enemyTag, 'no fabricated Huáscar tag on a generic centre').toBeNull();
-  expect(out.objectives?.obj_quizquiz, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~11.6 simulated minutes, locked to 9–20 like m5 and m6 (a player,
-  // slower, lands later).
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('quipaipan_site');
-  expect(out.won, why).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and the House of the Sun', async ({
-  page,
-}) => {
-  test.setTimeout(300_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await installCampaignBot(page);
-  await installHeritageClick(page);
-  await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const overlay = page.locator('.ed-overlay', { hasText: 'Yahuar Pampa' });
-  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
-  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    let workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !enemy || workers.length < 4) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'cusi_yupanqui')
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway.
-    const quarry = (list: any[]) => {
-      for (const u of list) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
-          .sort(
-            (a, b) =>
-              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
-              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const stockUp = (amount: number, cap: number) => {
-      let wait = 0;
-      while (res().stone < amount && wait < cap && !bot.ended()) {
-        quarry(workers);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, stone: Math.round(res().stone) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-
-    // Act I: quarry the stone, hand it over at Carmenca, then raise the pircas.
-    const carmenca = point('a1_piedra');
-    const stoneI = stockUp(150, 240);
-    bot.move(ids(workers), carmenca.x, carmenca.z);
-    let loadsI = 0;
-    const piedra = runUntil('a1_piedra', 90, () => {
-      if (bot.deliver('yahuar_carmenca')) loadsI++;
-    });
-    const pircas = runUntil('a1_pircas', 120, () => bot.move(ids(workers), carmenca.x, carmenca.z));
-    phases.pircas = g.sitePhase;
-
-    // Act II: the army holds the city while the columns come, the workers quarry behind the line.
-    const defendBefore = bot.state('obj_defend');
-    const hold = () => {
-      const alive = army();
-      if (alive.length) bot.move(alive, center.pos.x - 8, center.pos.z);
-      quarry(workers);
-    };
-    const defend = runUntil('obj_defend', 260, hold, 10);
-    const killBefore = bot.state('obj_kill');
-    const cerros = runUntil('a2_cerros', 220, hold, 10);
-
-    // Act III: counterattack the Chanca camp, assault its centre, then pursue toward Andahuaylas.
-    const census = () => ({
-      army: army().length,
-      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      foesAtCamp: [...g.units.values()].filter(
-        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 25,
-      ).length,
-      centreHp: Math.round(enemy.hp),
-    });
-    const before = census();
-    // Like a player: attack-move onto the camp until its guard is down, then strike the centre itself.
-    runUntil(
-      'obj_kill',
-      300,
-      () => {
-        const alive = army();
-        if (!alive.length || enemy.dead) return;
-        const guard = [...g.units.values()].some(
-          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 30,
-        );
-        g.executeCommand(
-          guard
-            ? { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: enemy.pos }, clear: true }
-            : { kind: 'order', unitIds: alive, order: { kind: 'attack', entityId: enemy.id }, clear: true },
-          false,
-        );
-        quarry(workers);
-      },
-      5,
-    );
-    const after = census();
-    const pursuitTarget = m.getObjectiveAnchor('obj_persecucion') as { x: number; z: number };
-    runUntil(
-      'obj_persecucion',
-      150,
-      () => {
-        bot.move(army(), pursuitTarget.x, pursuitTarget.z);
-        quarry(workers);
-      },
-      10,
-    );
-
-    // Act IV: years later, take the old Inticancha down, hand over the cut stone, raise the House of the Sun.
-    const townsfolk = ids(workers).length;
-    // The mit'a crews join the survivors: like a player, select every living worker for the works.
-    workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead);
-    const gate = point('a4_desmonte');
-    const desmonte = runUntil('a4_desmonte', 120, () => bot.move(ids(workers).slice(0, 2), gate.x, gate.z));
-    phases.desmonte = g.sitePhase;
-    const stoneIV = stockUp(200, 300);
-    bot.move(ids(workers), gate.x, gate.z);
-    let loadsIV = 0;
-    const piedraSol = runUntil('a4_piedra', 90, () => {
-      if (bot.deliver('cusco_inticancha')) loadsIV++;
-    });
-    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), gate.x, gate.z));
-    phases.obra = g.sitePhase;
-    bot.run(3);
-    return {
-      setup: true,
-      before,
-      after,
-      stoneI,
-      piedra,
-      loadsI,
-      pircas,
-      defendBefore,
-      defend,
-      killBefore,
-      cerros,
-      desmonte,
-      stoneIV,
-      piedraSol,
-      loadsIV,
-      obra,
-      townsfolk,
-      phases,
-      marks,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-    };
-  });
-  const why = JSON.stringify(out);
-  expect(out.setup, why).toBe(true);
-  expect(out.piedra, why).toBe('completed');
-  expect(out.pircas, why).toBe('completed');
-  expect(out.phases?.pircas, 'the pircas stand after the work turn').toBe('defences');
-  expect(out.defendBefore, 'the assault waits for the pircas').not.toBe('completed');
-  expect(out.defend, why).toBe('completed');
-  expect(out.killBefore, 'the counterattack waits for the defence').toBe('pendiente');
-  expect(out.cerros, why).toBe('completed');
-  expect(out.objectives?.obj_kill, why).toBe('completed');
-  expect(out.objectives?.obj_cusi, why).not.toBe('failed');
-  expect(out.objectives?.obj_persecucion, why).toBe('completed');
-  expect(out.desmonte, why).toBe('completed');
-  expect(out.phases?.desmonte, 'the old Inticancha comes down').toBe('rebuild_works');
-  expect(out.piedraSol, why).toBe('completed');
-  expect(out.obra, why).toBe('completed');
-  expect(out.phases?.obra, 'the House of the Sun stands').toBe('coricancha');
-  // Pacing lock: the four acts take the bot 10–20 simulated minutes (a player, slower, lands later).
-  expect(out.minutes, why).toBeGreaterThanOrEqual(10);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('chanca_site');
-  expect(out.won, why).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the Inca centre', async ({ page }) => {
-  test.setTimeout(300_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await installCampaignBot(page);
-  await installHeritageClick(page);
-  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra del Norte' });
-  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
-  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const hero = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'tupac_yupanqui') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !hero || workers.length < 5) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u.id !== hero.id)
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    // Like a player: an idle worker goes back to the seam the act needs, nearest to the camp, even when it
-    // still holds a partial load of something else.
-    const mine = (resource: string) => {
-      for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) =>
-              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
-              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-
-    // Act I: the line clears Paramonga and the prince follows it in; the workers quarry behind.
-    const paramonga = point('obj_avanzar');
-    let clearFor = 0;
-    const avanzar = runUntil(
-      'obj_avanzar',
-      240,
-      () => {
-        const alive = army();
-        if (alive.length)
-          g.executeCommand(
-            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: paramonga }, clear: true },
-            false,
-          );
-        const threats = [...g.units.values()].some(
-          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - paramonga.x, u.pos.z - paramonga.z) < 30,
-        );
-        clearFor = threats ? 0 : clearFor + 4;
-        if (clearFor >= 8 && !hero.dead) bot.move([hero.id], paramonga.x, paramonga.z);
-        mine('stone');
-      },
-      4,
-    );
-    const piedraBefore = bot.state('a2_piedra');
-
-    // Act II: the stone goes to the intake, the crew throws the bank, the gate is closed and the bank held.
-    const intake = point('a2_piedra');
-    bot.move([hero.id], center.pos.x, center.pos.z);
-    bot.move(army(), intake.x + 4, intake.z - 6);
-    const stoneII = stockUp('stone', 150, 240);
-    bot.move(ids(workers), intake.x, intake.z);
-    let loadsII = 0;
-    const piedra = runUntil('a2_piedra', 120, () => {
-      if (bot.deliver('chimu_canal')) loadsII++;
-    });
-    const dique = runUntil('a2_dique', 120, () => bot.move(ids(workers), intake.x, intake.z));
-    phases.dique = g.sitePhase;
-    const openBefore = g.isCanalOpen() as boolean;
-    bot.visit('chimu_canal', 'Cerrar compuerta');
-    bot.run(1);
-    const canal = bot.state('obj_canal');
-    // The soldiers hold the bank against the column from the city; the workers go to the silver seams.
-    const defensa = runUntil(
-      'a2_defensa',
-      200,
-      () => {
-        const alive = army();
-        if (alive.length)
-          g.executeCommand(
-            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: intake }, clear: true },
-            false,
-          );
-        mine('silver');
-      },
-      4,
-    );
-
-    // Act III: the army marches to Chan Chan and holds the capitulation.
-    const rendicionBefore = bot.state('obj_rendicion');
-    const anchor = point('obj_rendicion');
-    const rendicion = runUntil(
-      'obj_rendicion',
-      200,
-      () => {
-        bot.move(army(), anchor.x, anchor.z + 16);
-        mine('silver');
-      },
-      5,
-    );
-    const teams = g.players.map((p: any) => p.team);
-
-    // Act IV: the goldsmiths' silver, then the Inca centre: lay it out, hand over the adobes, raise it.
-    const silver = stockUp('silver', 200, 240);
-    const site = point('a4_orfebres');
-    bot.move(ids(workers), site.x, site.z + 18);
-    let loadsSilver = 0;
-    const orfebres = runUntil('a4_orfebres', 150, () => {
-      if (bot.deliver('chimu_compound')) loadsSilver++;
-    });
-    const tambo = point('a4_trazo');
-    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), tambo.x, tambo.z));
-    phases.trazo = g.sitePhase;
-    const stoneIV = stockUp('stone', 200, 300);
-    bot.move(ids(workers), tambo.x, tambo.z);
-    let loadsIV = 0;
-    const adobes = runUntil('a4_adobes', 120, () => {
-      if (bot.deliver('chimu_tambo')) loadsIV++;
-    });
-    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), tambo.x, tambo.z));
-    phases.obra = g.sitePhase;
-    bot.run(3);
-    return {
-      setup: true,
-      avanzar,
-      piedraBefore,
-      stoneII,
-      piedra,
-      loadsII,
-      dique,
-      openBefore,
-      canal,
-      defensa,
-      rendicionBefore,
-      rendicion,
-      teams,
-      silver,
-      orfebres,
-      loadsSilver,
-      trazo,
-      stoneIV,
-      adobes,
-      loadsIV,
-      obra,
-      phases,
-      marks,
-      hero: hero.dead ? 'dead' : 'alive',
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-    };
-  });
-  const why = JSON.stringify(out);
-  expect(out.setup, why).toBe(true);
-  expect(out.avanzar, why).toBe('completed');
-  expect(out.piedraBefore, 'Paramonga opens the canal act').toBe('activo');
-  expect(out.piedra, why).toBe('completed');
-  expect(out.dique, why).toBe('completed');
-  expect(out.phases?.dique, 'the bank stands after the work turn').toBe('dam');
-  expect(out.openBefore, 'the bank alone does not close the gate').toBe(true);
-  expect(out.canal, why).toBe('completed');
-  expect(out.defensa, why).toBe('completed');
-  expect(out.rendicionBefore, 'the capitulation waits for the bank to hold').toBe('activo');
-  expect(out.rendicion, why).toBe('completed');
-  expect(out.teams?.[0], 'Chan Chan capitulates into a truce').toBe(out.teams?.[1]);
-  expect(out.orfebres, why).toBe('completed');
-  expect(out.trazo, why).toBe('completed');
-  expect(out.phases?.trazo, 'the Inca centre goes up').toBe('inca_works');
-  expect(out.adobes, why).toBe('completed');
-  expect(out.obra, why).toBe('completed');
-  expect(out.phases?.obra, 'the Inca centre stands').toBe('inca_admin');
-  expect(out.objectives?.obj_comandante, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~10.4 simulated minutes, locked to 9–20 like Moche (a player,
-  // slower, lands later).
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('chimu_site');
-  expect(out.won, why).toBe(true);
-  expect(errors).toEqual([]);
-});
+// The PR `campaign` job runs this file in four CI shards. The `slow` project is not fullyParallel,
+// so Playwright would shard it by file and hand all of it to shard 1 (~14 min, the rest idle).
+// Parallel mode lets it shard test by test; the tests share no state. Each shard takes four
+// consecutive tests, so the order below groups them into four runs of ~3.5 min each on CI
+// (from PR #763's timings): keep that balance in mind when adding or moving a playtest.
+test.describe.configure({ mode: 'parallel' });
 
 /**
  * Caral is the campaign's gold standard: this plays its four acts through the ordinary command layer
@@ -1315,6 +207,631 @@ test('plays m1 Caral with real construction and gathering, without objective che
   // scale or a shortened mission fails.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(15);
   expect(out.minutes, JSON.stringify(out)).toBeLessThan(30);
+  expect(errors).toEqual([]);
+});
+
+test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the water and Inticancha', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Los hijos de Tambotoco' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+  const points = { hold: TAMBOTOCO_HOLD, outlet: TAMBOTOCO_OUTLET };
+  const out = await page.evaluate((points) => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const clickHeritage = (id: HeritageBuildingId, labelSource: string) =>
+      (window as unknown as HeritageClickWindow).__heritageClick(id, labelSource);
+    const res = () => g.players[0].resources;
+    const order = (unitIds: number[], o: any) =>
+      unitIds.length && g.executeCommand({ kind: 'order', unitIds, order: o, clear: true }, false);
+    const workerUnits = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const workers = () => workerUnits().map((u) => u.id);
+    const army = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker').map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    const placeNear = (kind: string, x: number, z: number) => {
+      for (const [ox, oz] of [
+        [0, 0],
+        [4, 0],
+        [-4, 0],
+        [0, 4],
+        [0, -4],
+        [7, 7],
+        [-7, -7],
+        [9, -5],
+      ]) {
+        const placed = g.placeBuilding(kind, x + ox, z + oz);
+        if (placed) return placed;
+      }
+      return null;
+    };
+    const raise = (kind: string, x: number, z: number, objectiveId?: string) => {
+      const b = placeNear(kind, x, z);
+      if (b) order(workers(), { kind: 'build', entityId: b.id });
+      let wait = 0;
+      while (b && !b.constructionComplete && !b.dead && wait < 90 && !bot.ended()) {
+        bot.run(2);
+        wait += 2;
+      }
+      if (objectiveId) marks[objectiveId] = Math.round(bot.time());
+      return b;
+    };
+    // Like a player: an idle worker goes to the nearest node of what the act needs.
+    const mine = (resource: string, near: { x: number; z: number }, kind?: string) => {
+      for (const u of workerUnits()) {
+        if (u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource && (!kind || n.kind === kind))
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node) order([u.id], { kind: 'gather', entityId: node.id });
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+
+    // Act I: out of the cave, the communal store, the hunt and the tambo at Tambo Quiro raised by a work turn.
+    const exit = point('a1_salida');
+    bot.move(workers().slice(0, 1), exit.x, exit.z);
+    const salida = runUntil('a1_salida', 60);
+    const startBuildings = [...g.buildings.values()].filter((b: any) => b.owner === 0 && !b.dead).length;
+    raise('mill', 54, 84);
+    const campamento = runUntil('a1_campamento', 30);
+    const caza = runUntil('a1_caza', 240, () => mine('food', { x: 54, z: 84 }, 'hunt'), 3);
+    const tambo = point('a1_tambo');
+    const tamboDone = runUntil('a1_tambo', 120, () => bot.move(workers(), tambo.x, tambo.z));
+    phases.tambo = g.sitePhase;
+
+    // Act II: up to Huanacaure and the huaca's card.
+    const shrine = point('a2_huanacaure');
+    bot.move([...army(), ...workers()], shrine.x, shrine.z + 6);
+    let waited = 0;
+    while (waited < 150 && !bot.ended()) {
+      bot.run(2);
+      waited += 2;
+      const near = [...g.units.values()].some(
+        (u: any) => u.owner === 0 && !u.dead && Math.hypot(u.pos.x - shrine.x, u.pos.z - shrine.z) <= 14,
+      );
+      if (near && bot.state('a2_huanacaure') === 'active') break;
+    }
+    clickHeritage('tambotoco_huanacaure', 'Visitar');
+    const huanacaure = runUntil('a2_huanacaure', 10);
+
+    // Act III: the acequia stays locked while the intake is defended; hold the ring, then open the gate.
+    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
+    const gateLocked = g.isCanalOpen();
+    const lockedAcequia = bot.state('a3_acequia');
+    const hpOf = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).reduce((sum: number, u: any) => sum + u.hp, 0);
+    const holdHpBefore = hpOf();
+    const oleada = runUntil(
+      'a3_oleada',
+      120,
+      () => bot.move([...army(), ...workers()], points.hold.x, points.hold.z),
+      5,
+    );
+    const holdDamage = holdHpBefore - hpOf();
+    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
+    const acequia = runUntil('a3_acequia', 10);
+
+    // The optional irrigation farm, 3.8 m from the outlet: outside the 3.2 m keepout, inside the reach.
+    const riegoFarm = raise('farm', points.outlet.x + 3.8, points.outlet.z, 'a3_riego');
+    const riego = runUntil('a3_riego', 30);
+    const openYield = (riegoFarm as any)?.terrainYield ?? 0;
+    if (g.isCanalOpen()) g.toggleCanal();
+    const closedYield = (riegoFarm as any)?.terrainYield ?? 0;
+    if (!g.isCanalOpen()) g.toggleCanal();
+    const riegoYield = openYield - closedYield;
+
+    // Act IV: trace Inticancha, gather maize and timber in the valley, hand them over and raise the canchas.
+    const plaza = point('a4_traza');
+    const trazaBefore = bot.state('a4_traza');
+    const traza = runUntil('a4_traza', 120, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
+    phases.traza = g.sitePhase;
+    raise('mill', plaza.x + 26, plaza.z - 6);
+    const food = stockUp('food', 250, 360, { x: plaza.x + 30, z: plaza.z - 6 });
+    bot.move(workers(), plaza.x, plaza.z);
+    let loadsFood = 0;
+    const maiz = runUntil('a4_maiz', 90, () => {
+      if (bot.deliver('tambotoco_inticancha')) loadsFood++;
+    });
+    raise('sawmill', plaza.x + 22, plaza.z + 2);
+    const wood = stockUp('wood', 160, 360, { x: plaza.x + 22, z: plaza.z + 2 });
+    bot.move(workers(), plaza.x, plaza.z);
+    let loadsWood = 0;
+    const madera = runUntil('a4_madera', 90, () => {
+      if (bot.deliver('tambotoco_inticancha')) loadsWood++;
+    });
+    phases.madera = g.sitePhase;
+    const turnFood = stockUp('food', 60, 240, { x: plaza.x + 30, z: plaza.z - 6 });
+    const canchas = runUntil('a4_canchas', 150, () => bot.move(workers(), plaza.x, plaza.z));
+    phases.canchas = g.sitePhase;
+    bot.run(3);
+    return {
+      salida,
+      startBuildings,
+      campamento,
+      caza,
+      tamboDone,
+      huanacaure,
+      gateLocked,
+      lockedAcequia,
+      holdDamage,
+      oleada,
+      acequia,
+      riego,
+      riegoYield,
+      trazaBefore,
+      traza,
+      food,
+      maiz,
+      loadsFood,
+      wood,
+      madera,
+      loadsWood,
+      turnFood,
+      canchas,
+      phases,
+      marks,
+      minutes: Math.round(bot.time() / 6) / 10,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      won: m.won as boolean | null,
+    };
+  }, points);
+  const why = JSON.stringify(out);
+  expect(out.salida, why).toBe('completed');
+  expect(out.startBuildings, 'the Ayar leave the cave with nothing built').toBe(0);
+  expect(out.campamento, why).toBe('completed');
+  expect(out.caza, why).toBe('completed');
+  expect(out.tamboDone, why).toBe('completed');
+  expect(out.phases.start).toBe('cave');
+  expect(out.phases.tambo, 'the tambo stands after the work turn').toBe('tambo');
+  expect(out.huanacaure, why).toBe('completed');
+  expect(out.gateLocked, 'the gate stays closed while the intake is defended').toBe(false);
+  expect(out.lockedAcequia, 'the water objective waits for the wave').toBe('pendiente');
+  expect(out.holdDamage, 'the wave must engage the party during the hold').toBeGreaterThan(0);
+  expect(out.oleada, why).toBe('completed');
+  expect(out.acequia, why).toBe('completed');
+  expect(out.riego, 'the optional farm must be placeable and complete after the gate').toBe('completed');
+  expect(out.riegoYield, 'the farm yield drops when the canal closes').toBeGreaterThan(0);
+  expect(out.trazaBefore, 'Inticancha is traced only once the water has been taken').toBe('activo');
+  expect(out.traza, why).toBe('completed');
+  expect(out.phases.traza, 'the plaza and plots are traced').toBe('inticancha');
+  expect(out.maiz, why).toBe('completed');
+  expect(out.madera, why).toBe('completed');
+  expect(out.phases.madera, 'the canchas start to rise once the materials are in').toBe('inticancha_works');
+  expect(out.canchas, why).toBe('completed');
+  // The goal that wins also founds Inticancha: its closing trigger must fire on the victory tick.
+  expect(out.phases.canchas).toBe('fundada');
+  // Pacing lock: the four acts take the bot ~12 simulated minutes (tambo 2:49, Huanacaure 5:21, the water 6:23,
+  // Inticancha 11:58), locked to 9–20 like the other Inca missions (a player, slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.won, why).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('plays m4 Wari with real construction and the provincial network', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'El Horizonte Medio' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    if (!center || workers.length < 4) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+
+    const placeAndBuild = (kind: string, x: number, z: number, worker: any): any => {
+      const spot = g.findFreeSpot(x, z, kind === 'farm' ? 3 : 5);
+      if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
+      const building = [...g.buildings.values()].find(
+        (b: any) => b.owner === 0 && b.kind === kind && !b.dead && b.pos.x === spot.x && b.pos.z === spot.z,
+      ) as any;
+      if (building) bot.build([worker.id], building.id);
+      return building ?? null;
+    };
+    const farmOn = (worker: any, farm: any) => {
+      if (farm && !farm.dead && worker.orderQueue[0]?.entityId !== farm.id)
+        g.executeCommand(
+          { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: farm.id }, clear: true },
+          false,
+        );
+    };
+    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway (the
+    // shared helper leaves loaded workers alone so it never strands a full one at the node).
+    const quarry = (list: any[]) => {
+      for (const u of list) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
+          .sort(
+            (a, b) =>
+              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(2);
+        waited += 2;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Four workers in the camp: two on the andenes, a builder and a quarryman (a fifth, if any, helps).
+    const [farmerA, farmerB, builder, quarryA] = workers;
+    const quarryB = workers[4] ?? quarryA;
+
+    // Act I: two andenes by the camp, then the depósito that will feed the masons.
+    const farms = [
+      placeAndBuild('farm', center.pos.x + 10, center.pos.z + 4, farmerA),
+      placeAndBuild('farm', center.pos.x - 10, center.pos.z + 4, farmerB),
+    ];
+    if (!farms[0] || !farms[1]) return { setup: false, reason: 'farm placement' };
+    bot.gather([builder.id], 'wood');
+    bot.gather(ids([quarryA, quarryB]), 'stone', center.pos);
+    const terraces = runUntil('obj_andenes', 160);
+    farmOn(farmerA, farms[0]);
+    farmOn(farmerB, farms[1]);
+    const store = placeAndBuild('mill', center.pos.x, center.pos.z + 10, builder);
+    const deposito = runUntil('a1_deposito', 120, () => bot.gather(ids([quarryA, quarryB]), 'stone', center.pos));
+
+    // Act II: the crew dismantles the old temple, hands the stone over at Moraduchayuq, then raises the
+    // patio groups.
+    const haul = g.mission.def.objectives.find((o: any) => o.id === 'a2_piedra');
+    const works = g.resolveMissionPoint(haul.pos) as { x: number; z: number };
+    const razers = ids([builder, quarryA]);
+    const razed = runUntil('a2_desmonte', 120, () => bot.move(razers, works.x, works.z));
+    const phaseAfterRazing = g.sitePhase;
+    let stoneWait = 0;
+    while (res().stone < 150 && stoneWait < 300 && !bot.ended()) {
+      quarry([quarryA, quarryB, builder]);
+      bot.run(3);
+      stoneWait += 3;
+    }
+    const stoneReady = { wait: stoneWait, stone: Math.round(res().stone) };
+    const crew = ids([builder, quarryA, quarryB]);
+    bot.move(crew, works.x, works.z);
+    let stoneLoads = 0;
+    const stone = runUntil('a2_piedra', 90, () => {
+      if (bot.deliver('wari_moraduchayuq')) stoneLoads++;
+    });
+    const patios = runUntil('a2_obra', 120, () => bot.move(crew, works.x, works.z));
+    const phaseAfterWork = g.sitePhase;
+
+    // Act III: two provincial centres on the marked nodes, built from wood and silver.
+    const site = g.siteCenter as { x: number; z: number };
+    const network = g.mission.def.objectives.find((o: any) => o.id === 'obj_red');
+    const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
+    const markets: any[] = [];
+    bot.gather(ids([quarryA, builder]), 'wood');
+    bot.gather(ids([quarryB]), 'silver');
+    const net = runUntil('obj_red', 400, () => {
+      if (markets.length < 2 && res().wood >= 120 && res().silver >= 40) {
+        const who = markets.length === 0 ? builder : quarryA;
+        const market = placeAndBuild('market', nodes[markets.length].x, nodes[markets.length].z, who);
+        if (market) markets.push(market);
+      }
+      for (const m of markets) if (!m.constructionComplete) bot.build(ids([builder, quarryA]), m.id);
+      if (markets.every((m) => m.constructionComplete)) {
+        bot.gather(ids([quarryA, builder]), 'wood');
+        bot.gather(ids([quarryB]), 'silver');
+      }
+      farmOn(farmerA, farms[0]);
+      farmOn(farmerB, farms[1]);
+    });
+
+    // Act IV: two people hold the southern enclave, fed from the stores, then the stores are refilled.
+    const holders = ids([builder, quarryA]);
+    bot.move(holders, nodes[0].x, nodes[0].z);
+    runUntil('obj_frontera', 200, () => bot.move(holders, nodes[0].x, nodes[0].z));
+    runUntil('obj_suministros', 600, () => {
+      farmOn(farmerA, farms[0]);
+      farmOn(farmerB, farms[1]);
+    });
+    bot.run(2);
+    return {
+      setup: true,
+      terraces,
+      deposito,
+      store: !!store,
+      razed,
+      phaseAfterRazing,
+      stoneReady,
+      stone,
+      stoneLoads,
+      patios,
+      phaseAfterWork,
+      net,
+      markets: markets.length,
+      marketsComplete: markets.every((m) => m.constructionComplete),
+      minutes: Math.round(bot.time() / 6) / 10,
+      marks,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      resources: { ...res() },
+      objectives: Object.fromEntries(
+        g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
+      ),
+      won: g.mission.won as boolean | null,
+    };
+  });
+
+  expect(out.setup, JSON.stringify(out)).toBe(true);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('wari_site');
+  expect(out.terraces, JSON.stringify(out)).toBe('completed');
+  expect(out.deposito, JSON.stringify(out)).toBe('completed');
+  expect(out.razed, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterRazing).toBe('patio_works');
+  expect(out.stoneLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(3);
+  expect(out.patios, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterWork).toBe('patio_groups');
+  expect(out.markets, JSON.stringify(out)).toBe(2);
+  expect(out.marketsComplete, JSON.stringify(out)).toBe(true);
+  expect(out.objectives.obj_red).toBe('completed');
+  expect(out.objectives.obj_frontera, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.obj_suministros, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.obj_sostener, 'the supplied third centre is optional').not.toBe('failed');
+  expect(out.won, JSON.stringify(out)).toBe(true);
+  test.info().annotations.push({ type: 'wari-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
+  // The four-act path (docs/design/wari-model-mission.md): ~14 min for the bot, which never idles.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(10);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(22);
+  expect(errors).toEqual([]);
+});
+
+test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas and the siege, the withdrawal', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Cusco en llamas' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const manco = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'manco_inca') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !manco || workers.length < 4) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== manco)
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
+    const mine = (resource: string, near: { x: number; z: number }) => {
+      for (const u of workers) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+
+    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
+    const qollqas = point('a1_maiz');
+    const sacsayBefore = bot.state('a2_sacsay');
+    const maizStock = stockUp('food', 300, 360, camp);
+    bot.move(ids(workers), qollqas.x, qollqas.z);
+    let loadsI = 0;
+    const maiz = runUntil('a1_maiz', 120, () => {
+      if (bot.deliver('cusco_qollqas')) loadsI++;
+      else if (res().food < 50) mine('food', camp);
+    });
+    const turnFood = stockUp('food', 60, 120, camp);
+    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
+    phases.qollqas = g.sitePhase;
+
+    // Act II: Manco stays at the camp; the army climbs to the fortress and holds it against the picket.
+    // Meanwhile the workers bring fieldstone from the quarries by the camp for the coming pircas.
+    const sacsay = point('a2_sacsay');
+    const sacsayDone = runUntil(
+      'a2_sacsay',
+      240,
+      () => {
+        attackMove(army(), sacsay);
+        mine('stone', camp);
+      },
+      4,
+    );
+
+    // Act III: hand the stone over behind the line, then guard the crew from the cavalry while it digs.
+    const pircas = point('a3_piedra');
+    phases.trazo = g.sitePhase;
+    const stoneIII = stockUp('stone', 200, 360, camp);
+    bot.move(ids(workers), pircas.x, pircas.z);
+    attackMove(army(), pircas);
+    let loadsIII = 0;
+    const piedra = runUntil('a3_piedra', 150, () => {
+      if (bot.deliver('cusco_pircas')) loadsIII++;
+    });
+    const foodIII = stockUp('food', 70, 180, camp);
+    const pircasDone = runUntil(
+      'a3_pircas',
+      150,
+      () => {
+        bot.move(ids(workers), pircas.x, pircas.z);
+        attackMove(army(), { x: pircas.x + 4, z: pircas.z });
+      },
+      3,
+    );
+    phases.pircas = g.sitePhase;
+    // The siege eats 6 food a second: the army closes on the plaza while the workers keep the store full.
+    const plaza = point('a3_cerco');
+    const cerco = runUntil(
+      'a3_cerco',
+      420,
+      () => {
+        attackMove(army(), plaza);
+        mine('food', camp);
+      },
+      4,
+    );
+
+    // Act IV: the army leaves the ring and regroups on the road to Ollantaytambo with Manco.
+    const retreat = point('a4_retirada');
+    const retirada = runUntil('a4_retirada', 120, () => bot.move([manco.id], retreat.x, retreat.z), 4);
+    const repliegue = runUntil('a4_repliegue', 240, () => bot.move(army(), retreat.x, retreat.z), 4);
+    bot.run(3);
+    return {
+      setup: true,
+      sacsayBefore,
+      maizStock,
+      maiz,
+      loadsI,
+      turnFood,
+      qollqasDone,
+      sacsayDone,
+      stoneIII,
+      piedra,
+      loadsIII,
+      foodIII,
+      pircasDone,
+      cerco,
+      retirada,
+      repliegue,
+      phases,
+      marks,
+      mancoAlive: !manco.dead,
+      minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      won: m.won as boolean | null,
+    };
+  });
+  const why = JSON.stringify(out);
+  test.info().annotations.push({ type: 'cusco-1536-bot', description: why });
+  expect(out.setup, why).toBe(true);
+  expect(out.sacsayBefore, 'the fortress waits for the qollqas').toBe('pendiente');
+  expect(out.maiz, why).toBe('completed');
+  expect(out.qollqasDone, why).toBe('completed');
+  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
+  expect(out.sacsayDone, why).toBe('completed');
+  expect(out.phases?.trazo, 'the barricades are traced when Act III opens').toBe('pircas_obras');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.pircasDone, why).toBe('completed');
+  expect(out.phases?.pircas, 'the barricades stand after the work turn').toBe('pircas');
+  expect(out.cerco, why).toBe('completed');
+  expect(out.retirada, why).toBe('completed');
+  expect(out.repliegue, why).toBe('completed');
+  expect(out.mancoAlive, why).toBe(true);
+  expect(out.objectives?.obj_manco, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~9.7 simulated minutes (qollqas 2:04, Sacsayhuamán 3:44, pircas 5:46,
+  // the siege 8:18, the regrouped army 9:45), locked to 9–20 like m6b and Lima.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('cusco_inca_site');
+  expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -1833,18 +1350,17 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('plays m4 Wari with real construction and the provincial network', async ({ page }) => {
+test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp at Quiuipay', async ({ page }) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-
   await installCampaignBot(page);
   await installHeritageClick(page);
-  await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
+  await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
-  const overlay = page.locator('.ed-overlay', { hasText: 'El Horizonte Medio' });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra Civil' });
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
 
@@ -1853,30 +1369,296 @@ test('plays m4 Wari with real construction and the provincial network', async ({
     const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const m = g.mission;
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    if (!center || workers.length < 4) return { setup: false, workers: workers.length };
+    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
+    const quizquiz = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'quizquiz') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !enemy || !quizquiz || workers.length < 5) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
     const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== quizquiz)
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
+    const mine = (resource: string, near: { x: number; z: number }) => {
+      for (const u of workers) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
 
-    const placeAndBuild = (kind: string, x: number, z: number, worker: any): any => {
-      const spot = g.findFreeSpot(x, z, kind === 'farm' ? 3 : 5);
-      if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
-      const building = [...g.buildings.values()].find(
-        (b: any) => b.owner === 0 && b.kind === kind && !b.dead && b.pos.x === spot.x && b.pos.z === spot.z,
-      ) as any;
-      if (building) bot.build([worker.id], building.id);
-      return building ?? null;
+    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
+    const qollqas = point('a1_maiz');
+    const avanzarBefore = bot.state('obj_avanzar');
+    const maizStock = stockUp('food', 200, 240, camp);
+    bot.move(ids(workers), qollqas.x, qollqas.z);
+    let loadsI = 0;
+    const maiz = runUntil('a1_maiz', 120, () => {
+      if (bot.deliver('quipaipan_qollqas')) loadsI++;
+      else if (res().food < 50) mine('food', camp);
+    });
+    const turnFood = stockUp('food', 60, 120, camp);
+    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
+    phases.qollqas = g.sitePhase;
+
+    // Act II: Quizquiz stays behind the line; the army marches to the pampa and holds it against the waves.
+    const site = point('obj_avanzar');
+    bot.move([quizquiz.id], site.x - 30, site.z + 18);
+    const avanzar = runUntil('obj_avanzar', 240, () => attackMove(army(), site), 4);
+    const quipaipan = runUntil('obj_quipaipan', 200, () => attackMove(army(), site), 5);
+
+    // Act III: from the pampa to Huáscar's centre, and hold the capture.
+    const capture = point('obj_captura');
+    // Huáscar's guard stands at his centre: the army fights its way in (attack-move) and holds there.
+    const captura = runUntil('obj_captura', 150, () => attackMove(army(), capture), 5);
+    const teams = g.players.map((p: any) => p.team);
+
+    // Act IV: trace the camp at Quiuipay, quarry the stone by the road, hand it over and raise the walls.
+    const quiuipay = point('a4_trazo');
+    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), quiuipay.x, quiuipay.z));
+    phases.trazo = g.sitePhase;
+    const stoneIV = stockUp('stone', 200, 360, quiuipay);
+    bot.move(ids(workers), quiuipay.x, quiuipay.z);
+    let loadsIV = 0;
+    const piedra = runUntil('a4_piedra', 120, () => {
+      if (bot.deliver('quiuipay')) loadsIV++;
+    });
+    const foodIV = stockUp('food', 70, 180, camp);
+    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), quiuipay.x, quiuipay.z));
+    phases.obra = g.sitePhase;
+    bot.run(3);
+    return {
+      setup: true,
+      avanzarBefore,
+      maizStock,
+      maiz,
+      loadsI,
+      turnFood,
+      qollqasDone,
+      avanzar,
+      quipaipan,
+      captura,
+      teams,
+      trazo,
+      stoneIV,
+      piedra,
+      loadsIV,
+      foodIV,
+      obra,
+      phases,
+      marks,
+      enemyAlive: !enemy.dead,
+      enemyTag: enemy.tag ?? null,
+      minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      won: m.won as boolean | null,
     };
-    const farmOn = (worker: any, farm: any) => {
-      if (farm && !farm.dead && worker.orderQueue[0]?.entityId !== farm.id)
-        g.executeCommand(
-          { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: farm.id }, clear: true },
-          false,
-        );
+  });
+  const why = JSON.stringify(out);
+  expect(out.setup, why).toBe(true);
+  expect(out.avanzarBefore, 'the march waits for the qollqas').toBe('pendiente');
+  expect(out.maiz, why).toBe('completed');
+  expect(out.qollqasDone, why).toBe('completed');
+  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
+  expect(out.avanzar, why).toBe('completed');
+  expect(out.quipaipan, why).toBe('completed');
+  expect(out.captura, why).toBe('completed');
+  expect(out.teams?.[0], 'Huáscar is taken: his army stands down').toBe(out.teams?.[1]);
+  expect(out.trazo, why).toBe('completed');
+  expect(out.phases?.trazo, 'the camp at Quiuipay goes up').toBe('quiuipay_works');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.obra, 'the camp at Quiuipay stands').toBe('quiuipay');
+  expect(out.enemyAlive, 'the Cusco centre is not razed to win').toBe(true);
+  expect(out.enemyTag, 'no fabricated Huáscar tag on a generic centre').toBeNull();
+  expect(out.objectives?.obj_quizquiz, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~11.6 simulated minutes, locked to 9–20 like m5 and m6 (a player,
+  // slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('quipaipan_site');
+  expect(out.won, why).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('plays m9 by refusing the summons, mining the approaches and holding the last line', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const dt = 1 / 60;
+    let t = 0;
+    const dismissCard = () => document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    const order = (ids: number[], x: number, z: number) =>
+      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
+    const own = (kind?: string) =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && (!kind || u.kind === kind)) as any[];
+    const fort = [...g.buildings.values()].find((b: any) => b.tag === 'puerto') as any;
+    // Each act has its own line, ~19 m apart and outside each other's hold radius, so the squad has to move.
+    const lineFor = (): { x: number; z: number } | null => {
+      const id = m.getObjectiveState('a3_asalto') === 'activo' ? 'a3_asalto' : null;
+      const active = id ?? (m.getObjectiveState('a2_bombardeo') === 'activo' ? 'a2_bombardeo' : null);
+      return active ? (m.getObjectiveAnchor(active) as { x: number; z: number } | null) : null;
     };
-    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway (the
-    // shared helper leaves loaded workers alone so it never strands a full one at the node).
+    const mines = m.getObjectiveAnchor('a1_minas') as { x: number; z: number } | null;
+    if (!mines) return { setup: false };
+    // The sappers march while the summons beat runs; the line re-forms around the cuartel.
+    order(
+      own('worker').map((u) => u.id),
+      mines.x,
+      mines.z,
+    );
+    for (let i = 0; i < Math.ceil(430 / dt) && !m.ended; i++) {
+      if (i % 15 === 0) dismissCard();
+      if (i % Math.ceil(4 / dt) === 0) {
+        const fighters = own().filter((u) => u.kind !== 'worker' && u.tag !== 'bolognesi');
+        const line = lineFor();
+        if (line) {
+          // Hold the line in a ring (a clump eats the bombardment) and focus what comes near it. The
+          // garrison is `defensivo`, so it returns to the ring instead of chasing a column off the line.
+          const enemies = [...g.units.values()].filter(
+            (u: any) => u.owner === 1 && !u.dead && u.kind !== 'worker',
+          ) as any[];
+          const focus = enemies
+            .filter((e) => Math.hypot(e.pos.x - line.x, e.pos.z - line.z) <= 20)
+            .sort(
+              (a, b) => Math.hypot(a.pos.x - line.x, a.pos.z - line.z) - Math.hypot(b.pos.x - line.x, b.pos.z - line.z),
+            )[0];
+          fighters.forEach((u, k) => {
+            if (focus) {
+              g.executeCommand(
+                {
+                  kind: 'order',
+                  unitIds: [u.id],
+                  order: { kind: 'attack', target: { entityId: focus.id } },
+                  clear: true,
+                },
+                false,
+              );
+              return;
+            }
+            const ang = (k / Math.max(1, fighters.length)) * Math.PI * 2;
+            order([u.id], line.x + Math.cos(ang) * 6, line.z + Math.sin(ang) * 6);
+          });
+        }
+        const hero = own().find((u) => u.tag === 'bolognesi');
+        if (hero && fort && !fort.dead) order([hero.id], fort.pos.x - 4, fort.pos.z - 4);
+        if (m.getObjectiveState('a1_minas') === 'activo') {
+          const workers = own('worker').map((u) => u.id);
+          if (workers.length) order(workers, mines.x, mines.z);
+        }
+      }
+      g.update(dt, t);
+      t += dt;
+    }
+    return {
+      setup: true,
+      minutes: Math.round(t / 6) / 10,
+      hold: m.getObjectiveProgress('a3_asalto'),
+      defenders: own().length,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      ended: m.ended as boolean,
+      won: m.won as boolean | null,
+    };
+  });
+  expect(out.setup, JSON.stringify(out)).toBe(true);
+  test.info().annotations.push({ type: 'm9-bot', description: `${out.minutes} min` });
+  expect(out.objectives.a1_parlamento, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.a1_minas, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.a2_bombardeo, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.a2_bolognesi, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.a3_asalto, JSON.stringify(out)).toBe('completed');
+  expect(out.objectives.obj_puerto).not.toBe('failed');
+  expect(out.ended, JSON.stringify(out)).toBe(true);
+  expect(out.won, JSON.stringify(out)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and the House of the Sun', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Yahuar Pampa' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
+    let workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !enemy || workers.length < 4) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.tag !== 'cusi_yupanqui')
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway.
     const quarry = (list: any[]) => {
       for (const u of list) {
         if (!u || u.dead || u.orderQueue.length > 0) continue;
@@ -1895,136 +1677,382 @@ test('plays m4 Wari with real construction and the provincial network', async ({
       }
     };
     const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void) => {
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
       let waited = 0;
       while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
         each?.();
-        bot.run(2);
-        waited += 2;
+        bot.run(step);
+        waited += step;
       }
       marks[objectiveId] = Math.round(bot.time());
       return bot.state(objectiveId);
     };
-    // Four workers in the camp: two on the andenes, a builder and a quarryman (a fifth, if any, helps).
-    const [farmerA, farmerB, builder, quarryA] = workers;
-    const quarryB = workers[4] ?? quarryA;
-
-    // Act I: two andenes by the camp, then the depósito that will feed the masons.
-    const farms = [
-      placeAndBuild('farm', center.pos.x + 10, center.pos.z + 4, farmerA),
-      placeAndBuild('farm', center.pos.x - 10, center.pos.z + 4, farmerB),
-    ];
-    if (!farms[0] || !farms[1]) return { setup: false, reason: 'farm placement' };
-    bot.gather([builder.id], 'wood');
-    bot.gather(ids([quarryA, quarryB]), 'stone', center.pos);
-    const terraces = runUntil('obj_andenes', 160);
-    farmOn(farmerA, farms[0]);
-    farmOn(farmerB, farms[1]);
-    const store = placeAndBuild('mill', center.pos.x, center.pos.z + 10, builder);
-    const deposito = runUntil('a1_deposito', 120, () => bot.gather(ids([quarryA, quarryB]), 'stone', center.pos));
-
-    // Act II: the crew dismantles the old temple, hands the stone over at Moraduchayuq, then raises the
-    // patio groups.
-    const haul = g.mission.def.objectives.find((o: any) => o.id === 'a2_piedra');
-    const works = g.resolveMissionPoint(haul.pos) as { x: number; z: number };
-    const razers = ids([builder, quarryA]);
-    const razed = runUntil('a2_desmonte', 120, () => bot.move(razers, works.x, works.z));
-    const phaseAfterRazing = g.sitePhase;
-    let stoneWait = 0;
-    while (res().stone < 150 && stoneWait < 300 && !bot.ended()) {
-      quarry([quarryA, quarryB, builder]);
-      bot.run(3);
-      stoneWait += 3;
-    }
-    const stoneReady = { wait: stoneWait, stone: Math.round(res().stone) };
-    const crew = ids([builder, quarryA, quarryB]);
-    bot.move(crew, works.x, works.z);
-    let stoneLoads = 0;
-    const stone = runUntil('a2_piedra', 90, () => {
-      if (bot.deliver('wari_moraduchayuq')) stoneLoads++;
-    });
-    const patios = runUntil('a2_obra', 120, () => bot.move(crew, works.x, works.z));
-    const phaseAfterWork = g.sitePhase;
-
-    // Act III: two provincial centres on the marked nodes, built from wood and silver.
-    const site = g.siteCenter as { x: number; z: number };
-    const network = g.mission.def.objectives.find((o: any) => o.id === 'obj_red');
-    const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
-    const markets: any[] = [];
-    bot.gather(ids([quarryA, builder]), 'wood');
-    bot.gather(ids([quarryB]), 'silver');
-    const net = runUntil('obj_red', 400, () => {
-      if (markets.length < 2 && res().wood >= 120 && res().silver >= 40) {
-        const who = markets.length === 0 ? builder : quarryA;
-        const market = placeAndBuild('market', nodes[markets.length].x, nodes[markets.length].z, who);
-        if (market) markets.push(market);
+    const stockUp = (amount: number, cap: number) => {
+      let wait = 0;
+      while (res().stone < amount && wait < cap && !bot.ended()) {
+        quarry(workers);
+        bot.run(3);
+        wait += 3;
       }
-      for (const m of markets) if (!m.constructionComplete) bot.build(ids([builder, quarryA]), m.id);
-      if (markets.every((m) => m.constructionComplete)) {
-        bot.gather(ids([quarryA, builder]), 'wood');
-        bot.gather(ids([quarryB]), 'silver');
-      }
-      farmOn(farmerA, farms[0]);
-      farmOn(farmerB, farms[1]);
-    });
+      return { wait, stone: Math.round(res().stone) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
 
-    // Act IV: two people hold the southern enclave, fed from the stores, then the stores are refilled.
-    const holders = ids([builder, quarryA]);
-    bot.move(holders, nodes[0].x, nodes[0].z);
-    runUntil('obj_frontera', 200, () => bot.move(holders, nodes[0].x, nodes[0].z));
-    runUntil('obj_suministros', 600, () => {
-      farmOn(farmerA, farms[0]);
-      farmOn(farmerB, farms[1]);
+    // Act I: quarry the stone, hand it over at Carmenca, then raise the pircas.
+    const carmenca = point('a1_piedra');
+    const stoneI = stockUp(150, 240);
+    bot.move(ids(workers), carmenca.x, carmenca.z);
+    let loadsI = 0;
+    const piedra = runUntil('a1_piedra', 90, () => {
+      if (bot.deliver('yahuar_carmenca')) loadsI++;
     });
-    bot.run(2);
+    const pircas = runUntil('a1_pircas', 120, () => bot.move(ids(workers), carmenca.x, carmenca.z));
+    phases.pircas = g.sitePhase;
+
+    // Act II: the army holds the city while the columns come, the workers quarry behind the line.
+    const defendBefore = bot.state('obj_defend');
+    const hold = () => {
+      const alive = army();
+      if (alive.length) bot.move(alive, center.pos.x - 8, center.pos.z);
+      quarry(workers);
+    };
+    const defend = runUntil('obj_defend', 260, hold, 10);
+    const killBefore = bot.state('obj_kill');
+    const cerros = runUntil('a2_cerros', 220, hold, 10);
+
+    // Act III: counterattack the Chanca camp, assault its centre, then pursue toward Andahuaylas.
+    const census = () => ({
+      army: army().length,
+      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
+      foesAtCamp: [...g.units.values()].filter(
+        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 25,
+      ).length,
+      centreHp: Math.round(enemy.hp),
+    });
+    const before = census();
+    // Like a player: attack-move onto the camp until its guard is down, then strike the centre itself.
+    runUntil(
+      'obj_kill',
+      300,
+      () => {
+        const alive = army();
+        if (!alive.length || enemy.dead) return;
+        const guard = [...g.units.values()].some(
+          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 30,
+        );
+        g.executeCommand(
+          guard
+            ? { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: enemy.pos }, clear: true }
+            : { kind: 'order', unitIds: alive, order: { kind: 'attack', entityId: enemy.id }, clear: true },
+          false,
+        );
+        quarry(workers);
+      },
+      5,
+    );
+    const after = census();
+    const pursuitTarget = m.getObjectiveAnchor('obj_persecucion') as { x: number; z: number };
+    runUntil(
+      'obj_persecucion',
+      150,
+      () => {
+        bot.move(army(), pursuitTarget.x, pursuitTarget.z);
+        quarry(workers);
+      },
+      10,
+    );
+
+    // Act IV: years later, take the old Inticancha down, hand over the cut stone, raise the House of the Sun.
+    const townsfolk = ids(workers).length;
+    // The mit'a crews join the survivors: like a player, select every living worker for the works.
+    workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead);
+    const gate = point('a4_desmonte');
+    const desmonte = runUntil('a4_desmonte', 120, () => bot.move(ids(workers).slice(0, 2), gate.x, gate.z));
+    phases.desmonte = g.sitePhase;
+    const stoneIV = stockUp(200, 300);
+    bot.move(ids(workers), gate.x, gate.z);
+    let loadsIV = 0;
+    const piedraSol = runUntil('a4_piedra', 90, () => {
+      if (bot.deliver('cusco_inticancha')) loadsIV++;
+    });
+    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), gate.x, gate.z));
+    phases.obra = g.sitePhase;
+    bot.run(3);
     return {
       setup: true,
-      terraces,
-      deposito,
-      store: !!store,
-      razed,
-      phaseAfterRazing,
-      stoneReady,
-      stone,
-      stoneLoads,
-      patios,
-      phaseAfterWork,
-      net,
-      markets: markets.length,
-      marketsComplete: markets.every((m) => m.constructionComplete),
-      minutes: Math.round(bot.time() / 6) / 10,
+      before,
+      after,
+      stoneI,
+      piedra,
+      loadsI,
+      pircas,
+      defendBefore,
+      defend,
+      killBefore,
+      cerros,
+      desmonte,
+      stoneIV,
+      piedraSol,
+      loadsIV,
+      obra,
+      townsfolk,
+      phases,
       marks,
+      minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
-      resources: { ...res() },
-      objectives: Object.fromEntries(
-        g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
-      ),
-      won: g.mission.won as boolean | null,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      won: m.won as boolean | null,
     };
   });
-
-  expect(out.setup, JSON.stringify(out)).toBe(true);
+  const why = JSON.stringify(out);
+  expect(out.setup, why).toBe(true);
+  expect(out.piedra, why).toBe('completed');
+  expect(out.pircas, why).toBe('completed');
+  expect(out.phases?.pircas, 'the pircas stand after the work turn').toBe('defences');
+  expect(out.defendBefore, 'the assault waits for the pircas').not.toBe('completed');
+  expect(out.defend, why).toBe('completed');
+  expect(out.killBefore, 'the counterattack waits for the defence').toBe('pendiente');
+  expect(out.cerros, why).toBe('completed');
+  expect(out.objectives?.obj_kill, why).toBe('completed');
+  expect(out.objectives?.obj_cusi, why).not.toBe('failed');
+  expect(out.objectives?.obj_persecucion, why).toBe('completed');
+  expect(out.desmonte, why).toBe('completed');
+  expect(out.phases?.desmonte, 'the old Inticancha comes down').toBe('rebuild_works');
+  expect(out.piedraSol, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.obra, 'the House of the Sun stands').toBe('coricancha');
+  // Pacing lock: the four acts take the bot 10–20 simulated minutes (a player, slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(10);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('wari_site');
-  expect(out.terraces, JSON.stringify(out)).toBe('completed');
-  expect(out.deposito, JSON.stringify(out)).toBe('completed');
-  expect(out.razed, JSON.stringify(out)).toBe('completed');
-  expect(out.phaseAfterRazing).toBe('patio_works');
-  expect(out.stoneLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(3);
-  expect(out.patios, JSON.stringify(out)).toBe('completed');
-  expect(out.phaseAfterWork).toBe('patio_groups');
-  expect(out.markets, JSON.stringify(out)).toBe(2);
-  expect(out.marketsComplete, JSON.stringify(out)).toBe(true);
-  expect(out.objectives.obj_red).toBe('completed');
-  expect(out.objectives.obj_frontera, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.obj_suministros, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.obj_sostener, 'the supplied third centre is optional').not.toBe('failed');
-  expect(out.won, JSON.stringify(out)).toBe(true);
-  test.info().annotations.push({ type: 'wari-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
-  // The four-act path (docs/design/wari-model-mission.md): ~14 min for the bot, which never idles.
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(10);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(22);
+  expect(out.site).toBe('chanca_site');
+  expect(out.won, why).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the Inca centre', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra del Norte' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const hero = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'tupac_yupanqui') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !hero || workers.length < 5) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u.id !== hero.id)
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Like a player: an idle worker goes back to the seam the act needs, nearest to the camp, even when it
+    // still holds a partial load of something else.
+    const mine = (resource: string) => {
+      for (const u of workers) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) =>
+              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+
+    // Act I: the line clears Paramonga and the prince follows it in; the workers quarry behind.
+    const paramonga = point('obj_avanzar');
+    let clearFor = 0;
+    const avanzar = runUntil(
+      'obj_avanzar',
+      240,
+      () => {
+        const alive = army();
+        if (alive.length)
+          g.executeCommand(
+            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: paramonga }, clear: true },
+            false,
+          );
+        const threats = [...g.units.values()].some(
+          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - paramonga.x, u.pos.z - paramonga.z) < 30,
+        );
+        clearFor = threats ? 0 : clearFor + 4;
+        if (clearFor >= 8 && !hero.dead) bot.move([hero.id], paramonga.x, paramonga.z);
+        mine('stone');
+      },
+      4,
+    );
+    const piedraBefore = bot.state('a2_piedra');
+
+    // Act II: the stone goes to the intake, the crew throws the bank, the gate is closed and the bank held.
+    const intake = point('a2_piedra');
+    bot.move([hero.id], center.pos.x, center.pos.z);
+    bot.move(army(), intake.x + 4, intake.z - 6);
+    const stoneII = stockUp('stone', 150, 240);
+    bot.move(ids(workers), intake.x, intake.z);
+    let loadsII = 0;
+    const piedra = runUntil('a2_piedra', 120, () => {
+      if (bot.deliver('chimu_canal')) loadsII++;
+    });
+    const dique = runUntil('a2_dique', 120, () => bot.move(ids(workers), intake.x, intake.z));
+    phases.dique = g.sitePhase;
+    const openBefore = g.isCanalOpen() as boolean;
+    bot.visit('chimu_canal', 'Cerrar compuerta');
+    bot.run(1);
+    const canal = bot.state('obj_canal');
+    // The soldiers hold the bank against the column from the city; the workers go to the silver seams.
+    const defensa = runUntil(
+      'a2_defensa',
+      200,
+      () => {
+        const alive = army();
+        if (alive.length)
+          g.executeCommand(
+            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: intake }, clear: true },
+            false,
+          );
+        mine('silver');
+      },
+      4,
+    );
+
+    // Act III: the army marches to Chan Chan and holds the capitulation.
+    const rendicionBefore = bot.state('obj_rendicion');
+    const anchor = point('obj_rendicion');
+    const rendicion = runUntil(
+      'obj_rendicion',
+      200,
+      () => {
+        bot.move(army(), anchor.x, anchor.z + 16);
+        mine('silver');
+      },
+      5,
+    );
+    const teams = g.players.map((p: any) => p.team);
+
+    // Act IV: the goldsmiths' silver, then the Inca centre: lay it out, hand over the adobes, raise it.
+    const silver = stockUp('silver', 200, 240);
+    const site = point('a4_orfebres');
+    bot.move(ids(workers), site.x, site.z + 18);
+    let loadsSilver = 0;
+    const orfebres = runUntil('a4_orfebres', 150, () => {
+      if (bot.deliver('chimu_compound')) loadsSilver++;
+    });
+    const tambo = point('a4_trazo');
+    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), tambo.x, tambo.z));
+    phases.trazo = g.sitePhase;
+    const stoneIV = stockUp('stone', 200, 300);
+    bot.move(ids(workers), tambo.x, tambo.z);
+    let loadsIV = 0;
+    const adobes = runUntil('a4_adobes', 120, () => {
+      if (bot.deliver('chimu_tambo')) loadsIV++;
+    });
+    const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), tambo.x, tambo.z));
+    phases.obra = g.sitePhase;
+    bot.run(3);
+    return {
+      setup: true,
+      avanzar,
+      piedraBefore,
+      stoneII,
+      piedra,
+      loadsII,
+      dique,
+      openBefore,
+      canal,
+      defensa,
+      rendicionBefore,
+      rendicion,
+      teams,
+      silver,
+      orfebres,
+      loadsSilver,
+      trazo,
+      stoneIV,
+      adobes,
+      loadsIV,
+      obra,
+      phases,
+      marks,
+      hero: hero.dead ? 'dead' : 'alive',
+      minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      won: m.won as boolean | null,
+    };
+  });
+  const why = JSON.stringify(out);
+  expect(out.setup, why).toBe(true);
+  expect(out.avanzar, why).toBe('completed');
+  expect(out.piedraBefore, 'Paramonga opens the canal act').toBe('activo');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.dique, why).toBe('completed');
+  expect(out.phases?.dique, 'the bank stands after the work turn').toBe('dam');
+  expect(out.openBefore, 'the bank alone does not close the gate').toBe(true);
+  expect(out.canal, why).toBe('completed');
+  expect(out.defensa, why).toBe('completed');
+  expect(out.rendicionBefore, 'the capitulation waits for the bank to hold').toBe('activo');
+  expect(out.rendicion, why).toBe('completed');
+  expect(out.teams?.[0], 'Chan Chan capitulates into a truce').toBe(out.teams?.[1]);
+  expect(out.orfebres, why).toBe('completed');
+  expect(out.trazo, why).toBe('completed');
+  expect(out.phases?.trazo, 'the Inca centre goes up').toBe('inca_works');
+  expect(out.adobes, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.obra, 'the Inca centre stands').toBe('inca_admin');
+  expect(out.objectives?.obj_comandante, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~10.4 simulated minutes, locked to 9–20 like Moche (a player,
+  // slower, lands later).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('chimu_site');
+  expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -2194,38 +2222,211 @@ test('plays La Junta del Cusco through its three acts with real orders', async (
   expect(errors).toEqual([]);
 });
 
-test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the water and Inticancha', async ({ page }) => {
+test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = g.playerCenter(0) as { x: number; z: number };
+    const ayacucho = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
+    const miller = [...g.units.values()].find((u: any) => u.tag === 'miller') as any;
+    const cavalry = [...g.units.values()]
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'cavalry' && u.tag !== 'miller')
+      .map((u: any) => u.id);
+    const move = (ids: number[], x: number, z: number) =>
+      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
+    const dt = 1 / 60;
+    let t = 0;
+    // Junín is cavalry-only: the infantry, montoneras and artillery join after the hold.
+    // Miller is kept out of the melee, in the corner behind the patriot camp (the royalists are south-east).
+    move([miller.id], g.settings.mapSize * 0.1, g.settings.mapSize * 0.1);
+    const junin = m.getObjectiveAnchor('obj_junin') as { x: number; z: number };
+    move(cavalry, junin.x, junin.z);
+    for (let i = 0; i < Math.ceil(140 / dt) && !m.ended; i++) {
+      if (i % Math.ceil(20 / dt) === 0) move(cavalry, junin.x, junin.z);
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
+      g.update(dt, t);
+      t += dt;
+    }
+    const juninState = m.getObjectiveState('obj_junin') as string;
+    // The infantry, montoneras and artillery join after the cavalry action, for the march and Ayacucho.
+    const joinedRifles = [...g.units.values()]
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'rifleman')
+      .map((u: any) => u.id);
+    const joinedMontoneras = [...g.units.values()]
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'patriota_montonera')
+      .map((u: any) => u.id);
+    const joinedArtillery = [...g.units.values()]
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'artillery')
+      .map((u: any) => u.id);
+    const homeGuard = joinedRifles.slice(0, 3);
+    const field = joinedRifles.slice(3);
+    // Act II: march to the Ayacucho marker before the final hold.
+    const marcha = m.getObjectiveAnchor('obj_marcha') as { x: number; z: number };
+    move([...cavalry, ...joinedMontoneras, ...field, ...joinedArtillery], marcha.x, marcha.z);
+    for (let i = 0; i < Math.ceil(20 / dt) && !m.ended; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      g.update(dt, t);
+      t += dt;
+    }
+    // 120 s hold plus the march from Junín. Units that chase an enemy out of the radius reset the hold,
+    // so the line is re-formed every 20 s, as a player would; a fixed 150 s budget flipped with timing.
+    for (let i = 0; i < Math.ceil(360 / dt) && !m.ended; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      if (i % Math.ceil(20 / dt) === 0) {
+        // The patriot line waits on the pampa; the royalists come down from their camp to attack it.
+        move([...cavalry, ...joinedMontoneras, ...joinedArtillery], ayacucho.x, ayacucho.z);
+        move(field, ayacucho.x - 6, ayacucho.z + 6);
+        move(homeGuard, center.x, center.z + 8);
+      }
+      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
+      g.update(dt, t);
+      t += dt;
+      if (m.getObjectiveState('obj_ayacucho') === 'completed') break;
+    }
+    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) {
+      g.update(dt, t);
+      t += dt;
+    }
+    return {
+      junin: juninState,
+      marcha: m.getObjectiveState('obj_marcha') as string,
+      ayacucho: m.getObjectiveState('obj_ayacucho') as string,
+      miller: m.getObjectiveState('obj_miller') as string,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      won: m.won as boolean | null,
+    };
+  });
+  expect(out.junin).toBe('completed');
+  expect(out.marcha).toBe('completed');
+  expect(out.ayacucho, JSON.stringify(out)).toBe('completed');
+  expect(out.miller).not.toBe('failed');
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('independence_site');
+  expect(out.won).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+/**
+ * A bounded campaign playtest that does not satisfy objectives directly: it issues ordinary gather
+ * commands to the player's workers and lets the mission run, so the economy works without cheats.
+ */
+test('plays m7 with real gathering and no objective cheats', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1');
+  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+
+    const nodes = [...g.resourceNodes.values()].filter((n: any) => !n.dead && n.resource === 'wood') as any[];
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const nearest = (worker: any) =>
+      nodes.reduce((best: any, node: any) => {
+        if (!best) return node;
+        const dx = node.pos.x - worker.pos.x;
+        const dz = node.pos.z - worker.pos.z;
+        const bx = best.pos.x - worker.pos.x;
+        const bz = best.pos.z - worker.pos.z;
+        return dx * dx + dz * dz < bx * bx + bz * bz ? node : best;
+      }, null);
+
+    const before = { ...g.players[0].resources };
+    for (const worker of workers) {
+      const node = nearest(worker);
+      if (node) {
+        g.executeCommand(
+          { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+          false,
+        );
+      }
+    }
+
+    const dt = 1 / 60;
+    let t = 0;
+    for (let i = 0; i < Math.ceil(45 / dt) && !g.mission.ended; i++) {
+      g.update(dt, t);
+      t += dt;
+    }
+
+    return {
+      before,
+      after: { ...g.players[0].resources },
+      workers: workers.length,
+      cuartel: g.mission.getObjectiveState('a1_cuartel') as string,
+      ended: g.mission.ended as boolean,
+      won: g.mission.won as boolean | null,
+    };
+  });
+
+  expect(out.workers).toBeGreaterThan(0);
+  expect(out.after.wood, 'the player economy did not gather wood').toBeGreaterThan(out.before.wood);
+  expect(out.cuartel, 'the mission advanced without meeting its goals').toBe('activo');
+  expect(out.ended).toBe(false);
+  expect(out.won).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('plays La Gran Rebelión in four acts: the provisions, Sangarará, the siege line, the retreat', async ({
+  page,
+}) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
   await installHeritageClick(page);
-  await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
-  const overlay = page.locator('.ed-overlay', { hasText: 'Los hijos de Tambotoco' });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Gran Rebelión' });
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-  const points = { hold: TAMBOTOCO_HOLD, outlet: TAMBOTOCO_OUTLET };
-  const out = await page.evaluate((points) => {
+
+  const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const clickHeritage = (id: HeritageBuildingId, labelSource: string) =>
-      (window as unknown as HeritageClickWindow).__heritageClick(id, labelSource);
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const tupac = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'tupac_amaru') as any;
+    const micaela = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'micaela_bastidas') as any;
+    // Micaela Bastidas runs the provisioning from the camp: the crew is the other workers.
+    const workers = [...g.units.values()].filter(
+      (u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead && u !== micaela,
+    ) as any[];
+    if (!center || !tupac || workers.length < 3) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
     const res = () => g.players[0].resources;
-    const order = (unitIds: number[], o: any) =>
-      unitIds.length && g.executeCommand({ kind: 'order', unitIds, order: o, clear: true }, false);
-    const workerUnits = () =>
-      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    const workers = () => workerUnits().map((u) => u.id);
+    // Túpac Amaru stays with the camp until the retreat: his death ends the rebellion.
     const army = () =>
-      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker').map((u: any) => u.id);
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== tupac)
+        .map((u: any) => u.id);
     const point = (id: string) =>
       g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
     const marks: Record<string, number> = {};
     const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
       let waited = 0;
@@ -2237,43 +2438,19 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the wate
       marks[objectiveId] = Math.round(bot.time());
       return bot.state(objectiveId);
     };
-    const placeNear = (kind: string, x: number, z: number) => {
-      for (const [ox, oz] of [
-        [0, 0],
-        [4, 0],
-        [-4, 0],
-        [0, 4],
-        [0, -4],
-        [7, 7],
-        [-7, -7],
-        [9, -5],
-      ]) {
-        const placed = g.placeBuilding(kind, x + ox, z + oz);
-        if (placed) return placed;
-      }
-      return null;
-    };
-    const raise = (kind: string, x: number, z: number, objectiveId?: string) => {
-      const b = placeNear(kind, x, z);
-      if (b) order(workers(), { kind: 'build', entityId: b.id });
-      let wait = 0;
-      while (b && !b.constructionComplete && !b.dead && wait < 90 && !bot.ended()) {
-        bot.run(2);
-        wait += 2;
-      }
-      if (objectiveId) marks[objectiveId] = Math.round(bot.time());
-      return b;
-    };
-    // Like a player: an idle worker goes to the nearest node of what the act needs.
-    const mine = (resource: string, near: { x: number; z: number }, kind?: string) => {
-      for (const u of workerUnits()) {
-        if (u.orderQueue.length > 0) continue;
+    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
+      for (const u of crew) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
         const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource && (!kind || n.kind === kind))
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
             (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
           )[0];
-        if (node) order([u.id], { kind: 'gather', entityId: node.id });
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
       }
     };
     const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
@@ -2286,144 +2463,170 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the wate
       return { wait, have: Math.round(res()[resource]) };
     };
     const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+    const keepMicaela = () => {
+      if (micaela && !micaela.dead) mine('food', camp, [micaela]);
+    };
 
-    // Act I: out of the cave, the communal store, the hunt and the tambo at Tambo Quiro raised by a work turn.
-    const exit = point('a1_salida');
-    bot.move(workers().slice(0, 1), exit.x, exit.z);
-    const salida = runUntil('a1_salida', 60);
-    const startBuildings = [...g.buildings.values()].filter((b: any) => b.owner === 0 && !b.dead).length;
-    raise('mill', 54, 84);
-    const campamento = runUntil('a1_campamento', 30);
-    const caza = runUntil('a1_caza', 240, () => mine('food', { x: 54, z: 84 }, 'hunt'), 3);
-    const tambo = point('a1_tambo');
-    const tamboDone = runUntil('a1_tambo', 120, () => bot.move(workers(), tambo.x, tambo.z));
-    phases.tambo = g.sitePhase;
-
-    // Act II: up to Huanacaure and the huaca's card.
-    const shrine = point('a2_huanacaure');
-    bot.move([...army(), ...workers()], shrine.x, shrine.z + 6);
-    let waited = 0;
-    while (waited < 150 && !bot.ended()) {
-      bot.run(2);
-      waited += 2;
-      const near = [...g.units.values()].some(
-        (u: any) => u.owner === 0 && !u.dead && Math.hypot(u.pos.x - shrine.x, u.pos.z - shrine.z) <= 14,
-      );
-      if (near && bot.state('a2_huanacaure') === 'active') break;
+    // Act I: two workers raise the cuartel by the camp while the rest gather food; the food goes to the ramada
+    // at Tungasuca and the crew makes up the loads.
+    const builders = workers.slice(-2);
+    let barracks: any = null;
+    for (const [ox, oz] of [
+      [-14, 0],
+      [0, -14],
+      [14, 0],
+      [0, 14],
+      [-12, -12],
+      [12, 12],
+    ]) {
+      const spot = g.findFreeSpot(camp.x + ox, camp.z + oz, 2);
+      if (spot && g.executeCommand({ kind: 'place', building: 'barracks', x: spot.x, z: spot.z }, false)) {
+        barracks = [...g.buildings.values()]
+          .filter((b: any) => b.owner === 0 && b.kind === 'barracks' && !b.dead)
+          .sort((a: any, b: any) => b.id - a.id)[0];
+        break;
+      }
     }
-    clickHeritage('tambotoco_huanacaure', 'Visitar');
-    const huanacaure = runUntil('a2_huanacaure', 10);
-
-    // Act III: the acequia stays locked while the intake is defended; hold the ring, then open the gate.
-    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
-    const gateLocked = g.isCanalOpen();
-    const lockedAcequia = bot.state('a3_acequia');
-    const hpOf = () =>
-      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).reduce((sum: number, u: any) => sum + u.hp, 0);
-    const holdHpBefore = hpOf();
-    const oleada = runUntil(
-      'a3_oleada',
-      120,
-      () => bot.move([...army(), ...workers()], points.hold.x, points.hold.z),
-      5,
+    if (barracks) bot.build(ids(builders), barracks.id);
+    const viveresBefore = bot.state('a1_viveres');
+    const cuartel = runUntil(
+      'a1_cuartel',
+      240,
+      () => {
+        mine(
+          'food',
+          camp,
+          workers.filter((u) => !builders.includes(u)),
+        );
+        keepMicaela();
+      },
+      3,
     );
-    const holdDamage = holdHpBefore - hpOf();
-    clickHeritage('tambotoco_acequia', 'Abrir compuerta');
-    const acequia = runUntil('a3_acequia', 10);
-
-    // The optional irrigation farm, 3.8 m from the outlet: outside the 3.2 m keepout, inside the reach.
-    const riegoFarm = raise('farm', points.outlet.x + 3.8, points.outlet.z, 'a3_riego');
-    const riego = runUntil('a3_riego', 30);
-    const openYield = (riegoFarm as any)?.terrainYield ?? 0;
-    if (g.isCanalOpen()) g.toggleCanal();
-    const closedYield = (riegoFarm as any)?.terrainYield ?? 0;
-    if (!g.isCanalOpen()) g.toggleCanal();
-    const riegoYield = openYield - closedYield;
-
-    // Act IV: trace Inticancha, gather maize and timber in the valley, hand them over and raise the canchas.
-    const plaza = point('a4_traza');
-    const trazaBefore = bot.state('a4_traza');
-    const traza = runUntil('a4_traza', 120, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
-    phases.traza = g.sitePhase;
-    raise('mill', plaza.x + 26, plaza.z - 6);
-    const food = stockUp('food', 250, 360, { x: plaza.x + 30, z: plaza.z - 6 });
-    bot.move(workers(), plaza.x, plaza.z);
-    let loadsFood = 0;
-    const maiz = runUntil('a4_maiz', 90, () => {
-      if (bot.deliver('tambotoco_inticancha')) loadsFood++;
+    const viveres = point('a1_viveres');
+    const foodI = stockUp('food', 410, 420, camp);
+    bot.move(ids(workers), viveres.x, viveres.z);
+    let loadsI = 0;
+    const viveresDone = runUntil('a1_viveres', 150, () => {
+      if (bot.deliver('tupac_viveres')) loadsI++;
     });
-    raise('sawmill', plaza.x + 22, plaza.z + 2);
-    const wood = stockUp('wood', 160, 360, { x: plaza.x + 22, z: plaza.z + 2 });
-    bot.move(workers(), plaza.x, plaza.z);
-    let loadsWood = 0;
-    const madera = runUntil('a4_madera', 90, () => {
-      if (bot.deliver('tambotoco_inticancha')) loadsWood++;
+    const acopio = runUntil('a1_acopio', 120, () => bot.move(ids(workers), viveres.x, viveres.z), 3);
+    phases.acopio = g.sitePhase;
+
+    // Act II: the army surrounds Sangarará and holds it against the column; the workers quarry the siege stone.
+    const sangarara = point('a2_batalla');
+    const reach = runUntil(
+      'a2_sangarara',
+      180,
+      () => {
+        attackMove(army(), sangarara);
+        mine('stone', camp);
+        keepMicaela();
+      },
+      4,
+    );
+    const batalla = runUntil(
+      'a2_batalla',
+      240,
+      () => {
+        attackMove(army(), sangarara);
+        mine('stone', camp);
+      },
+      4,
+    );
+
+    // Act III: the stone goes to the line on the city's edge under the army's guard; the crew raises the parapets
+    // while a party tests the works, and the army holds the line against the sorties.
+    phases.cerco_obras = g.sitePhase;
+    const rear = point('a3_piedra');
+    const hold = point('a3_sostener');
+    attackMove(army(), hold);
+    const stoneIII = stockUp('stone', 300, 420, camp);
+    const foodIII = stockUp('food', 70, 240, camp);
+    bot.move(ids(workers), rear.x, rear.z);
+    attackMove(army(), hold);
+    let loadsIII = 0;
+    const piedra = runUntil('a3_piedra', 150, () => {
+      if (bot.deliver('tupac_trincheras')) loadsIII++;
     });
-    phases.madera = g.sitePhase;
-    const turnFood = stockUp('food', 60, 240, { x: plaza.x + 30, z: plaza.z - 6 });
-    const canchas = runUntil('a4_canchas', 150, () => bot.move(workers(), plaza.x, plaza.z));
-    phases.canchas = g.sitePhase;
+    const trincheras = runUntil(
+      'a3_trincheras',
+      120,
+      () => {
+        bot.move(ids(workers), rear.x, rear.z);
+        attackMove(army(), { x: hold.x - 4, z: hold.z });
+      },
+      3,
+    );
+    phases.cerco = g.sitePhase;
+    bot.move(ids(workers), camp.x, camp.z);
+    const sostener = runUntil('a3_sostener', 240, () => attackMove(army(), hold), 4);
+
+    // Act IV: Túpac Amaru and the army fall back to the road to Tungasuca.
+    const departure = point('a4_retirada');
+    const retirada = runUntil(
+      'a4_retirada',
+      300,
+      () => {
+        bot.move([tupac.id], departure.x, departure.z);
+        attackMove(army(), departure);
+      },
+      4,
+    );
     bot.run(3);
     return {
-      salida,
-      startBuildings,
-      campamento,
-      caza,
-      tamboDone,
-      huanacaure,
-      gateLocked,
-      lockedAcequia,
-      holdDamage,
-      oleada,
-      acequia,
-      riego,
-      riegoYield,
-      trazaBefore,
-      traza,
-      food,
-      maiz,
-      loadsFood,
-      wood,
-      madera,
-      loadsWood,
-      turnFood,
-      canchas,
+      setup: true,
+      viveresBefore,
+      cuartel,
+      foodI,
+      viveresDone,
+      loadsI,
+      acopio,
+      reach,
+      batalla,
+      stoneIII,
+      foodIII,
+      piedra,
+      loadsIII,
+      trincheras,
+      sostener,
+      retirada,
       phases,
       marks,
+      tupacAlive: !tupac.dead,
       minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      baseHeight: g.terrain.getHeight(camp.x, camp.z),
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
-  }, points);
+  });
   const why = JSON.stringify(out);
-  expect(out.salida, why).toBe('completed');
-  expect(out.startBuildings, 'the Ayar leave the cave with nothing built').toBe(0);
-  expect(out.campamento, why).toBe('completed');
-  expect(out.caza, why).toBe('completed');
-  expect(out.tamboDone, why).toBe('completed');
-  expect(out.phases.start).toBe('cave');
-  expect(out.phases.tambo, 'the tambo stands after the work turn').toBe('tambo');
-  expect(out.huanacaure, why).toBe('completed');
-  expect(out.gateLocked, 'the gate stays closed while the intake is defended').toBe(false);
-  expect(out.lockedAcequia, 'the water objective waits for the wave').toBe('pendiente');
-  expect(out.holdDamage, 'the wave must engage the party during the hold').toBeGreaterThan(0);
-  expect(out.oleada, why).toBe('completed');
-  expect(out.acequia, why).toBe('completed');
-  expect(out.riego, 'the optional farm must be placeable and complete after the gate').toBe('completed');
-  expect(out.riegoYield, 'the farm yield drops when the canal closes').toBeGreaterThan(0);
-  expect(out.trazaBefore, 'Inticancha is traced only once the water has been taken').toBe('activo');
-  expect(out.traza, why).toBe('completed');
-  expect(out.phases.traza, 'the plaza and plots are traced').toBe('inticancha');
-  expect(out.maiz, why).toBe('completed');
-  expect(out.madera, why).toBe('completed');
-  expect(out.phases.madera, 'the canchas start to rise once the materials are in').toBe('inticancha_works');
-  expect(out.canchas, why).toBe('completed');
-  // The goal that wins also founds Inticancha: its closing trigger must fire on the victory tick.
-  expect(out.phases.canchas).toBe('fundada');
-  // Pacing lock: the four acts take the bot ~12 simulated minutes (tambo 2:49, Huanacaure 5:21, the water 6:23,
-  // Inticancha 11:58), locked to 9–20 like the other Inca missions (a player, slower, lands later).
+  test.info().annotations.push({ type: 'm7-bot', description: why });
+  expect(out.setup, why).toBe(true);
+  expect(out.viveresBefore, 'the provisions wait for the cuartel').toBe('pendiente');
+  expect(out.cuartel, why).toBe('completed');
+  expect(out.viveresDone, why).toBe('completed');
+  expect(out.acopio, why).toBe('completed');
+  expect(out.phases?.acopio, 'the loads are made up after the work turn').toBe('acopio');
+  expect(out.reach, why).toBe('completed');
+  expect(out.batalla, why).toBe('completed');
+  expect(out.phases?.cerco_obras, 'the siege works start with Act III').toBe('cerco_obras');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.trincheras, why).toBe('completed');
+  expect(out.phases?.cerco, 'the parapets stand after the work turn').toBe('cerco');
+  expect(out.sostener, why).toBe('completed');
+  expect(out.retirada, why).toBe('completed');
+  expect(out.tupacAlive, why).toBe(true);
+  // Pacing lock: the four acts take the bot ~10.1 simulated minutes (cuartel 0:30, provisions 2:41, loads 3:17,
+  // Sangarará 3:41 and held 5:01, stone 7:34, parapets 8:10, the line held 9:38, the retreat 10:08), locked to
+  // 9–20 like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('colonial_site');
+  expect(out.baseHeight).toBeCloseTo(5, 1);
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -2631,202 +2834,6 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
   // player, slower, lands later).
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.won, why).toBe(true);
-  expect(errors).toEqual([]);
-});
-
-test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas and the siege, the withdrawal', async ({
-  page,
-}) => {
-  test.setTimeout(300_000);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await installCampaignBot(page);
-  await installHeritageClick(page);
-  await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const overlay = page.locator('.ed-overlay', { hasText: 'Cusco en llamas' });
-  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
-  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const manco = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'manco_inca') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !manco || workers.length < 4) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== manco)
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
-    };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
-    const mine = (resource: string, near: { x: number; z: number }) => {
-      for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-
-    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
-    const qollqas = point('a1_maiz');
-    const sacsayBefore = bot.state('a2_sacsay');
-    const maizStock = stockUp('food', 300, 360, camp);
-    bot.move(ids(workers), qollqas.x, qollqas.z);
-    let loadsI = 0;
-    const maiz = runUntil('a1_maiz', 120, () => {
-      if (bot.deliver('cusco_qollqas')) loadsI++;
-      else if (res().food < 50) mine('food', camp);
-    });
-    const turnFood = stockUp('food', 60, 120, camp);
-    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
-    phases.qollqas = g.sitePhase;
-
-    // Act II: Manco stays at the camp; the army climbs to the fortress and holds it against the picket.
-    // Meanwhile the workers bring fieldstone from the quarries by the camp for the coming pircas.
-    const sacsay = point('a2_sacsay');
-    const sacsayDone = runUntil(
-      'a2_sacsay',
-      240,
-      () => {
-        attackMove(army(), sacsay);
-        mine('stone', camp);
-      },
-      4,
-    );
-
-    // Act III: hand the stone over behind the line, then guard the crew from the cavalry while it digs.
-    const pircas = point('a3_piedra');
-    phases.trazo = g.sitePhase;
-    const stoneIII = stockUp('stone', 200, 360, camp);
-    bot.move(ids(workers), pircas.x, pircas.z);
-    attackMove(army(), pircas);
-    let loadsIII = 0;
-    const piedra = runUntil('a3_piedra', 150, () => {
-      if (bot.deliver('cusco_pircas')) loadsIII++;
-    });
-    const foodIII = stockUp('food', 70, 180, camp);
-    const pircasDone = runUntil(
-      'a3_pircas',
-      150,
-      () => {
-        bot.move(ids(workers), pircas.x, pircas.z);
-        attackMove(army(), { x: pircas.x + 4, z: pircas.z });
-      },
-      3,
-    );
-    phases.pircas = g.sitePhase;
-    // The siege eats 6 food a second: the army closes on the plaza while the workers keep the store full.
-    const plaza = point('a3_cerco');
-    const cerco = runUntil(
-      'a3_cerco',
-      420,
-      () => {
-        attackMove(army(), plaza);
-        mine('food', camp);
-      },
-      4,
-    );
-
-    // Act IV: the army leaves the ring and regroups on the road to Ollantaytambo with Manco.
-    const retreat = point('a4_retirada');
-    const retirada = runUntil('a4_retirada', 120, () => bot.move([manco.id], retreat.x, retreat.z), 4);
-    const repliegue = runUntil('a4_repliegue', 240, () => bot.move(army(), retreat.x, retreat.z), 4);
-    bot.run(3);
-    return {
-      setup: true,
-      sacsayBefore,
-      maizStock,
-      maiz,
-      loadsI,
-      turnFood,
-      qollqasDone,
-      sacsayDone,
-      stoneIII,
-      piedra,
-      loadsIII,
-      foodIII,
-      pircasDone,
-      cerco,
-      retirada,
-      repliegue,
-      phases,
-      marks,
-      mancoAlive: !manco.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-    };
-  });
-  const why = JSON.stringify(out);
-  test.info().annotations.push({ type: 'cusco-1536-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.sacsayBefore, 'the fortress waits for the qollqas').toBe('pendiente');
-  expect(out.maiz, why).toBe('completed');
-  expect(out.qollqasDone, why).toBe('completed');
-  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
-  expect(out.sacsayDone, why).toBe('completed');
-  expect(out.phases?.trazo, 'the barricades are traced when Act III opens').toBe('pircas_obras');
-  expect(out.piedra, why).toBe('completed');
-  expect(out.pircasDone, why).toBe('completed');
-  expect(out.phases?.pircas, 'the barricades stand after the work turn').toBe('pircas');
-  expect(out.cerco, why).toBe('completed');
-  expect(out.retirada, why).toBe('completed');
-  expect(out.repliegue, why).toBe('completed');
-  expect(out.mancoAlive, why).toBe(true);
-  expect(out.objectives?.obj_manco, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~9.7 simulated minutes (qollqas 2:04, Sacsayhuamán 3:44, pircas 5:46,
-  // the siege 8:18, the regrouped army 9:45), locked to 9–20 like m6b and Lima.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('cusco_inca_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
