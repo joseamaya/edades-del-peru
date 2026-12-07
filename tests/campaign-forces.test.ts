@@ -27,6 +27,22 @@ const SCRIPTED_ENEMY = [
 ] as const;
 
 describe('campaign force contract', () => {
+  it("leaves room to train over every mission's starting army", () => {
+    // The period battles doubled the garrisons; a roster that fills the cap to the last man (Moche, Arica)
+    // left the barracks unable to queue anyone.
+    for (const def of MISSIONS) {
+      if (!def.start.units?.length) continue;
+      const game = headlessMission(def.id);
+      try {
+        const p = game.players[0];
+        expect(p.populationCap - p.populationUsed, def.id).toBeGreaterThan(0);
+      } finally {
+        game.destroy();
+        setAutoStart(true);
+      }
+    }
+  });
+
   it('never gives a base-less party the generic four workers and scout', () => {
     const game = headlessMission('m_tambotoco');
     try {

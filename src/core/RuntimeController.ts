@@ -21,7 +21,7 @@ import { saveReplay } from '../game/replay';
 import type { DiscoverySite } from '../game/Discoveries';
 import { applyMarketSave, tickMarket, type MarketState } from '../game/market';
 import type { MissionDef } from '../campaign/types';
-import { applyPopulation } from '../game/systems/PopulationSystem';
+import { applyPopulation, POP_HEADROOM } from '../game/systems/PopulationSystem';
 import { resolveConquest } from '../game/systems/VictorySystem';
 import { areaDamage, resolveAttackDamage, selectAreaTargets, selectNearestTarget } from '../game/systems/CombatSystem';
 import type { SaveData } from '../game/saveTypes';
@@ -67,11 +67,12 @@ export class RuntimeController {
         if (u.stance) unit.setCombatStance(u.stance);
       }
     }
-    // The authored roster always fits: Tambotoco's party has no dwellings («20/7») and Lima, the Junta
-    // and m8 start with more people than their houses hold («31/22»). The bonus lives in the save, so it
-    // is applied once, at setup.
+    // The authored roster always fits, with the usual headroom on top so the barracks can still train:
+    // Tambotoco's party has no dwellings («20/7»), Lima, the Junta and m8 start with more people than
+    // their houses hold («31/22»), and the period battles' doubled garrisons (Moche, Chimú, Arica) filled
+    // the cap to the last man. The bonus lives in the save, so it is applied once, at setup.
     this.updatePopulation();
-    p.bonus.population += Math.max(0, p.populationUsed - p.populationCap);
+    p.bonus.population += Math.max(0, p.populationUsed + POP_HEADROOM - p.populationCap);
     this.updatePopulation();
     const focus = this.game.seatFocus(0);
     this.game.world.frameSeat(focus.x, focus.z);
