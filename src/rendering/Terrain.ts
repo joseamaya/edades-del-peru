@@ -90,6 +90,11 @@ export class Terrain {
   /** Untouched weights, used as the base for wear/path painting. */
   private readonly splatBase: Uint8Array;
 
+  /** The ground grade: the site's own override, else its palette's. */
+  private get grade(): TerrainPalette['grade'] {
+    return this.siteTerrain?.grade ?? this.palette.grade;
+  }
+
   /** The map's canopy tint (palette `foliage`), handed to the tree instancer. */
   get foliageTint(): [number, number, number] {
     return this.palette.foliage ?? [1, 1, 1];
@@ -127,7 +132,11 @@ export class Terrain {
     this.canalPaths = this.data.canalPaths;
     this.canalWidth = this.data.canalWidth;
     this.waterLevel = this.data.waterLevel;
-    this.splat = buildTerrainSplat(this.data, profile, { size: TERRAIN_SPLAT_SIZE, seed });
+    this.splat = buildTerrainSplat(this.data, profile, {
+      size: TERRAIN_SPLAT_SIZE,
+      seed,
+      dryGround: style?.dryGround,
+    });
     this.splatBase = new Uint8Array(this.splat.data);
     const splatTexture = new THREE.DataTexture(this.splat.data, this.splat.size, this.splat.size, THREE.RGBAFormat);
     splatTexture.minFilter = THREE.LinearFilter;
@@ -442,8 +451,8 @@ export class Terrain {
       rockTint: { value: paletteColor(this.palette.materials.rock) },
       snowTint: { value: paletteColor(this.palette.materials.snow) },
       textureMix: { value: this.palette.textureMix },
-      groundSaturation: { value: this.palette.grade?.saturation ?? 1 },
-      groundBalance: { value: new THREE.Vector3(...(this.palette.grade?.balance ?? [1, 1, 1])) },
+      groundSaturation: { value: this.grade?.saturation ?? 1 },
+      groundBalance: { value: new THREE.Vector3(...(this.grade?.balance ?? [1, 1, 1])) },
       groundTint: { value: paletteColor(this.profile.groundTint ?? '#ffffff') },
       fogCapBoost: { value: this.palette.fogCapBoost ?? 0 },
       suppressSnow: { value: this.suppressSnow ? 1 : 0 },

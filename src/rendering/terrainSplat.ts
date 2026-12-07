@@ -16,6 +16,8 @@ export interface TerrainSplat {
 export interface TerrainSplatOptions {
   size?: number;
   seed?: number;
+  /** Authored sites only: dry the painted turf towards earth and sand (SiteTerrainStyle `dryGround`). */
+  dryGround?: { amount: number; sand: number; dirt?: number; wetBand?: number };
 }
 
 /**
@@ -34,6 +36,7 @@ export function buildTerrainSplat(
   const water = data.waterLevel;
   const aridity = profile.climate.aridity;
   const veg = profile.vegetation.density;
+  const dry = options.dryGround;
 
   for (let z = 0; z < size; z++) {
     const wz = ((z + 0.5) / size) * data.size;
@@ -64,6 +67,17 @@ export function buildTerrainSplat(
           Math.max(0, painted[2] - j * 0.5) * (1 - steep),
           painted[3] * (1 - steep) + steep,
         ];
+        if (dry) {
+          // Green survives on the wet banks and in scattered irrigated plots; the rest turns to earth and sand.
+          const wet = 1 - smoothstep(water + 0.4, water + 0.4 + (dry.wetBand ?? 2), h);
+          const plot = smoothstep(0.56, 0.66, fbm2(wx * 0.035 + seedOffset + 41, wz * 0.035 - seedOffset - 23, 3));
+          const moved = w[0]! * dry.amount * (1 - wet) * (1 - plot * 0.85);
+          // The shared dirt texture is a dark loam: on the desert coast part of it turns to sand as well.
+          const loam = w[1]! * (dry.dirt ?? 0) * (1 - wet);
+          w[0] = w[0]! - moved;
+          w[1] = w[1]! - loam + moved * (1 - dry.sand);
+          w[2] = w[2]! + loam + moved * dry.sand;
+        }
         const total = Math.max(1e-6, w[0]! + w[1]! + w[2]! + w[3]!);
         const i = (z * size + x) * 4;
         for (let c = 0; c < 4; c++) out[i + c] = Math.round((w[c]! / total) * 255);

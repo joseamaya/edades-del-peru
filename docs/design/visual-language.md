@@ -208,9 +208,14 @@ or darker, yellower or bluer), so a stand reads as many trees instead of one sta
 Ground colour has the same per-palette control: the palette `grade` (saturation and white balance)
 applies to the final ground albedo after the mission's `groundTint`. The shared photo textures lean warm
 and the tints compound it, which made every Andean and coastal map read the same mustard. The puna
-grades to ochre, the north coast to warm sand, Lima's garúa coast to a greyer beige, and Arica to brown
-gravel; the Ayacucho basin takes a light one. Caral, Chavín, Moche, the Cusco valley and the Amazon keep
-no grade.
+grades to a dry ichu ochre, the north coast to warm sand, Lima's garúa coast to a greyer beige, and Arica
+to brown gravel; the Ayacucho basin takes a light one. Caral, Chavín, Moche, the Cusco valley and the Amazon
+keep no grade. An authored site may override its palette's grade (`SiteTerrainStyle.grade`).
+
+The grade cannot turn turf into desert: the authored ground of Chan Chan, Lima and Miraflores was painted
+mostly grass, and the shared dirt texture is a dark loam that reads green from the RTS camera. Those sites
+set `dryGround`, which moves most of the painted grass (and, where asked, part of the loam) to sand,
+except on the low banks near the water and in scattered irrigated plots. Arica dries its paint the same way.
 
 **Ambient props and fauna** add life on top of the trees, also data-driven and
 visual-only: `src/model/defs/props.ts` scatters cacti, totora, rock clusters and
