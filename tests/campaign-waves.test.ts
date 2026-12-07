@@ -16,15 +16,15 @@ describe('objective-bound campaign waves', () => {
     });
   });
 
-  it('garrisons Paramonga with four soldiers and two slingers', () => {
+  it('garrisons Paramonga with eight soldiers and four slingers', () => {
     const m6 = mission('m6_chimu_inca');
     const garrison = m6.triggers.find((t) => t.id === 't_paramonga_guarnicion')!;
     const reinforce = garrison.effects.find((fx) => fx.type === 'reinforce');
     expect(reinforce).toBeDefined();
     if (reinforce?.type !== 'reinforce') return;
     expect(reinforce.units).toEqual([
-      { kind: UnitKind.SOLDIER, count: 4 },
-      { kind: UnitKind.MUSKETEER, count: 2 },
+      { kind: UnitKind.SOLDIER, count: 8 },
+      { kind: UnitKind.MUSKETEER, count: 4 },
     ]);
     expect(reinforce.objective).toBe('position');
   });

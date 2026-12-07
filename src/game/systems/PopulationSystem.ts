@@ -7,7 +7,8 @@ export type PopulationBuilding = Pick<Building, 'owner' | 'constructionComplete'
 export type PopulationPlayer = Pick<PlayerState, 'id' | 'populationUsed' | 'populationCap' | 'bonus'>;
 
 const STARTING_POP = 3;
-const POP_HEADROOM = 4;
+/** Room over the housing a player always has to train in, so a full town can still raise one more squad. */
+export const POP_HEADROOM = 4;
 
 /**
  * Recompute population used/cap for every player. Buildings under construction

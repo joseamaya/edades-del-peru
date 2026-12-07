@@ -99,11 +99,11 @@ export const mLima: MissionDef = {
   start: {
     units: [
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 5 },
-      { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 8 },
-      { kind: UnitKind.MUSKETEER, dx: 10, dz: 2, count: 3 },
-      { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 2 },
+      { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 16 },
+      { kind: UnitKind.MUSKETEER, dx: 10, dz: 2, count: 6 },
+      { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 4 },
       { kind: UnitKind.CAVALRY, dx: 6, dz: 0, count: 1, tag: 'pizarro' },
-      { kind: UnitKind.INCA_WARRIOR, dx: 2, dz: 6, count: 2 },
+      { kind: UnitKind.INCA_WARRIOR, dx: 2, dz: 6, count: 4 },
       { kind: UnitKind.MISSIONARY, dx: 8, dz: 8, count: 1 },
     ],
   },
@@ -440,7 +440,9 @@ export const mLima: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
+          units: [{ kind: UnitKind.SOLDIER, count: 12 }],
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
           pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
           radius: 10,
           // The siege column marches on the city: «Sostén Lima» was an uncontested wait otherwise.
@@ -460,6 +462,8 @@ export const mLima: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [{ kind: UnitKind.SOLDIER, count: 4 }],
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
           spawn: { dx: LIMA_ENEMY.x - 10, dz: LIMA_ENEMY.z + 12 },
           pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
           radius: 8,
@@ -483,7 +487,8 @@ export const mLima: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 3 }],
+          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
+          formation: 'host',
           spawn: LIMA_RELIEF_ENTRY,
           pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
           radius: 10,
@@ -504,7 +509,8 @@ export const mLima: MissionDef = {
         {
           type: 'reinforce',
           owner: 0,
-          units: [{ kind: UnitKind.INCA_WARRIOR, count: 3 }],
+          units: [{ kind: UnitKind.INCA_WARRIOR, count: 6 }],
+          formation: 'column',
           pos: PLAZA,
           radius: 10,
         },

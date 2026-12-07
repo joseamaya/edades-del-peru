@@ -128,7 +128,9 @@ const BUDGETS = {
   // rigged units are 220 calls and their shadow pass 42, so the call margin needs a rig or Blender pass,
   // not more scene merging. The colonial and republican camp dressing (crate/barrel, four materials per
   // base) measures 11,408 / 15 at the frame; the 19-call cap leaves two.
-  m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 470, kitTriangles: 20_000, kitDrawCalls: 19 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 583,523 / 553.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 590, kitTriangles: 20_000, kitDrawCalls: 19 },
   // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
   // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
   // to 5,744 / 6 (the old 4-call cap predated it); the 8-call cap leaves two calls of headroom.
@@ -136,7 +138,9 @@ const BUDGETS = {
   // 98,356 / 22 hardware, 88,624 / 22 software (the 12k / 8 cap predated them). The scene measured 765,774 /
   // 278 with `--gpu` (ground cover 200k, 16 rigged units 152k); with the cover culled to the view and far
   // rigs (units 51k): 460,018 / 278 hardware, 436,076 / 275 software. Ratcheted to ~7 % / 6 % headroom.
-  m3_moche_recuay: { sceneTriangles: 495_000, sceneDrawCalls: 295, kitTriangles: 105_000, kitDrawCalls: 24 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 490,791 / 350.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m3_moche_recuay: { sceneTriangles: 495_000, sceneDrawCalls: 375, kitTriangles: 105_000, kitDrawCalls: 24 },
   // Wari highland opening: the basin, the andenes, the complex and the highland kit. Measured
   // 402,391 / 202 with 85,910 / 16 kit after the Wari household dressing (#679) took the kit from 12 to
   // 16 draws; the scene is two calls over §7's 200-call target. The 20-call cap keeps the fieldstone prop's two and 12 % call headroom
@@ -167,7 +171,9 @@ const BUDGETS = {
   // light): 425,747 / 256 with a 14,776 / 6 kit. Ratcheted to 470k / 282 (~10 %).
   // 2026-12-07: the north coast now plants algarrobo (huarango) instead of the generic broad crown, so the
   // coastal pack's huarango draws here as at Caral and Lima: 73,872 / 14 (software). Scene 444,091 / 243.
-  m6_chimu_inca: { sceneTriangles: 470_000, sceneDrawCalls: 282, kitTriangles: 85_000, kitDrawCalls: 16 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 537,177 / 314.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m6_chimu_inca: { sceneTriangles: 575_000, sceneDrawCalls: 340, kitTriangles: 85_000, kitDrawCalls: 16 },
   // Inca civil war opening: the Quito camp and Quipaipan. Measured 689,709 / 418; over the 600k target.
   // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
   // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
@@ -175,7 +181,9 @@ const BUDGETS = {
   // 2026-12-06: main already measured 840,274 / 374 (`--gpu`), over the 745k cap; the four-act rebuild (the
   // qollqa works and porters by the camp, two more workers) measures 842,430 / 421 (`--gpu`) and 776,204 / 401
   // in software. Re-recorded at 930k / 465 (~10 % over the GPU figure). Over the 600k target, as before.
-  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 465, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 913,272 / 555.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 595, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
   // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
@@ -188,7 +196,9 @@ const BUDGETS = {
   // its own hardware `--gpu --frames` check. The 20-call kit cap leaves two calls. Four acts (2026-12-06): main
   // read 787,958 / 410; Manco's qollqa works, their porters and the levelled pircas pad read 805,873 / 437, so
   // the scene cap moves to 830k (the late view stays under its own).
-  m_cusco_1536: { sceneTriangles: 830_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 20 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 871,949 / 594.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_cusco_1536: { sceneTriangles: 930_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
   // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 22-call cap leaves two.
@@ -220,26 +230,38 @@ const BUDGETS = {
   // Lima 1821: 1,169,039 / 641, kit 108,964 / 13. The heaviest of the seven (over m6b late's 1.01M).
   m_lima_1821_late: { sceneTriangles: 1_230_000, sceneDrawCalls: 700, kitTriangles: 190_000, kitDrawCalls: 23 },
   // Miraflores: 924,717 / 502-503, kit 50,480 / 16.
-  m_miraflores_late: { sceneTriangles: 975_000, sceneDrawCalls: 550, kitTriangles: 210_000, kitDrawCalls: 20 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 712,402 / 613.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_miraflores_late: { sceneTriangles: 975_000, sceneDrawCalls: 655, kitTriangles: 210_000, kitDrawCalls: 20 },
   // Real Felipe: 942,257-942,297 / 624-626, kit 25,656 / 22; the kit call cap leaves two.
-  m_real_felipe_late: { sceneTriangles: 990_000, sceneDrawCalls: 680, kitTriangles: 60_000, kitDrawCalls: 24 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 678,629 / 727.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_real_felipe_late: { sceneTriangles: 990_000, sceneDrawCalls: 780, kitTriangles: 60_000, kitDrawCalls: 24 },
   // Tarapacá: 648,623 / 357, kit 720 / 2.
-  m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 390, kitTriangles: 10_000, kitDrawCalls: 4 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 413,568 / 456.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 490, kitTriangles: 10_000, kitDrawCalls: 4 },
   // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0. Four acts
   // (2026-12-06), the `fardos` phase with the galgas, the cargo and the court's porters: 532,341 / 399 (main
   // 512,919 / 360); the call cap moved from 400 to 440.
   m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 440, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Cusco 1536: 856,952 / 437, kit 78,100 / 10. Four acts (2026-12-06), the `pircas` phase with the qollqas and
   // the barricades standing: 793,708 / 461 (main 756,135 / 436).
-  m_cusco_1536_late: { sceneTriangles: 900_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 20 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 827,192 / 505.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_cusco_1536_late: { sceneTriangles: 900_000, sceneDrawCalls: 540, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Breña: 984,606-984,726 / 559-562, kit 78,630 / 18.
-  m_brena_late: { sceneTriangles: 1_035_000, sceneDrawCalls: 610, kitTriangles: 100_000, kitDrawCalls: 22 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 778,881 / 659.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m_brena_late: { sceneTriangles: 1_035_000, sceneDrawCalls: 705, kitTriangles: 100_000, kitDrawCalls: 22 },
   // Túpac Amaru opening on the 256 m valley: the camp, the chapel, the starting column and the highland
   // kit. Measured 521,318/491 before the late-era site/kit rebuild (621e3fae) and 573,562-575,966/455-458
   // after it (18,644/12 kit before the dressing). The current pass measures 15,106-17,760 / 12-16 kit with
   // the rebel camp dressing; the 20-call cap leaves the fieldstone prop's two calls. 595k gives 3.3% headroom and
   // stays under §7's 600k target; the call count is over §7's 200 target.
-  m7_tupac_amaru: { sceneTriangles: 595_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 20 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 595,397 / 461.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m7_tupac_amaru: { sceneTriangles: 635_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 20 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
   // Kit 4,172 / 6 with the Moche household dressing (#679); the late call cap matches the opening's 8.
   m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 12_000, kitDrawCalls: 8 },
@@ -258,12 +280,46 @@ const BUDGETS = {
   // 57,604 / 10 kit. Over §7's targets like every battle view; the rigs are ~64 % of the calls (no instancing,
   // see the plan's crowd-rendering step). Caps ~7 % / ~9 % over.
   m5_yahuar_pampa_battle: { sceneTriangles: 720_000, sceneDrawCalls: 600, kitTriangles: 95_000, kitDrawCalls: 17 },
+  // Each mission's battle peak (`--stage=battle`, `BATTLE_STAGES`): its own authored waves in period order,
+  // fired through `Mission.runTrigger`. First measured 2026-12-07 (`--gpu`); caps ~7 % (tris) / ~8 % (calls) over.
+  // m3_moche_recuay: 403,280 / 327, 34 rigs.
+  m3_moche_recuay_battle: { sceneTriangles: 435_000, sceneDrawCalls: 355, kitTriangles: 62_000, kitDrawCalls: 12 },
+  // m6_chimu_inca: 603,069 / 441, 60 rigs.
+  m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 16 },
+  // m6b_guerra_civil: 853,544 / 475, 83 rigs.
+  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 515, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // m_lima: 723,093 / 466, 62 rigs.
+  m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
+  // m_cusco_1536: 785,594 / 397, 73 rigs.
+  m_cusco_1536_battle: { sceneTriangles: 845_000, sceneDrawCalls: 430, kitTriangles: 74_000, kitDrawCalls: 10 },
+  // m_vilcabamba: 483,225 / 269, 51 rigs.
+  m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 295, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // m7_tupac_amaru: 558,831 / 427, 57 rigs.
+  m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 465, kitTriangles: 17_000, kitDrawCalls: 10 },
+  // m_junta_cusco: 575,357 / 526, 81 rigs.
+  m_junta_cusco_battle: { sceneTriangles: 620_000, sceneDrawCalls: 570, kitTriangles: 14_000, kitDrawCalls: 11 },
+  // m_lima_1821: 838,770 / 692, 74 rigs.
+  m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 76_000, kitDrawCalls: 21 },
+  // m8_independencia: 563,219 / 364, 28 rigs.
+  m8_independencia_battle: { sceneTriangles: 605_000, sceneDrawCalls: 395, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // m_real_felipe: 561,195 / 557, 59 rigs.
+  m_real_felipe_battle: { sceneTriangles: 605_000, sceneDrawCalls: 605, kitTriangles: 29_000, kitDrawCalls: 24 },
+  // m_tarapaca: 339,944 / 286, 55 rigs.
+  m_tarapaca_battle: { sceneTriangles: 365_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 4 },
+  // m9_guerra_pacifico: 537,440 / 510, 57 rigs.
+  m9_guerra_pacifico_battle: { sceneTriangles: 580_000, sceneDrawCalls: 555, kitTriangles: 43_000, kitDrawCalls: 15 },
+  // m_miraflores: 732,571 / 634, 70 rigs.
+  m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 685, kitTriangles: 104_000, kitDrawCalls: 24 },
+  // m_brena: 722,586 / 593, 73 rigs.
+  m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 16 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
   // capitulated city): 545,190 / 477 with a 14,696 / 6 kit; ratcheted to 600k / 525 (~10 %).
   // 2026-12-07: the huarango grove (see the opening row) measures 70,476 / 14 late; scene 571,802 / 482.
-  m6_chimu_inca_late: { sceneTriangles: 600_000, sceneDrawCalls: 525, kitTriangles: 85_000, kitDrawCalls: 16 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 654,944 / 539.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m6_chimu_inca_late: { sceneTriangles: 700_000, sceneDrawCalls: 580, kitTriangles: 85_000, kitDrawCalls: 16 },
   // The battle of Quipaipan: measured ~967k / 673 before the mission-scoped arroyo and field. The late scene
   // includes the 0.5 s opening garrison (`t_guarnicion`); the probe disables the intro guard so the settle
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
@@ -271,7 +327,9 @@ const BUDGETS = {
   // covers 1,011k. Over 600k. The same Inca household dressing measures 640 / 4 late; 2.5k/6 covers both.
   // 2026-12-06, the four-act rebuild with the late scene set to `quiuipay` (the qollqas and the finished camp):
   // 836,032 / 451 (`--gpu`; main 838,786 / 550) and 790,852 / 447 in software. Ratcheted to 920k / 500.
-  m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 500, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 886,478 / 531.
+  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
+  m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 570, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Ayacucho: measured ~867k / 1246; over the 600k/200 targets. The camps draw 1,816 / 4 late; the 8-call cap
   // matches the opening and covers the royalist seat too.
   m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
@@ -304,6 +362,22 @@ const BUDGETS = {
 const BATTLE_STAGES = {
   // Act II: the Carmenca and western columns (18 + 14 Chancas in host order) against the Cusco defenders.
   m5_yahuar_pampa: { triggers: ['t_pircas', 't_wave_2'], seconds: 22, focus: { x: 139, z: 142 } },
+  // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
+  m3_moche_recuay: { triggers: ['t_obra'], seconds: 20 },
+  m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
+  m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
+  m_lima: { triggers: ['t_obra'], seconds: 20 },
+  m_cusco_1536: { triggers: ['t_counter', 't_jinetes'], seconds: 15 },
+  m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
+  m7_tupac_amaru: { triggers: ['t_cerco'], seconds: 15 },
+  m_junta_cusco: { triggers: ['t_umachiri'], seconds: 15 },
+  m_lima_1821: { triggers: ['t_plaza'], seconds: 15 },
+  m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
+  m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
+  m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
+  m9_guerra_pacifico: { triggers: ['t_acto3'], seconds: 15 },
+  m_miraflores: { triggers: ['t_reductos'], seconds: 15 },
+  m_brena: { triggers: ['t_comunidades'], seconds: 15 },
 };
 
 /** Late views staged from the mission's own roster (see the late branch below). */
@@ -451,13 +525,18 @@ try {
         g.isCinematicActive = () => false;
         // The mission card pauses the match: play it, or the columns stand at their spawn.
         if (g.getPaused()) g.togglePause();
+        const before = new Set(g.units.keys());
         for (const id of battle.triggers) g.mission.runTrigger(id);
         let t = 1;
         for (let i = 0; i < battle.seconds * 20; i++) {
           g.update(0.05, t);
           t += 0.05;
         }
-        p = battle.focus;
+        const fresh = [...g.units.values()].filter((u) => !before.has(u.id) && !u.dead);
+        p = battle.focus ?? {
+          x: fresh.reduce((sum, u) => sum + u.pos.x, 0) / Math.max(1, fresh.length),
+          z: fresh.reduce((sum, u) => sum + u.pos.z, 0) / Math.max(1, fresh.length),
+        };
       }
       if (stage === 'late') {
         if (g.sitePhasePlan) {
