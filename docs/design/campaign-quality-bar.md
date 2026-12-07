@@ -58,7 +58,7 @@ and `m_vilcabamba` rows were added on 2026-11-18; the rest is the 2026-11-14 aud
 | m6b_guerra_civil   | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
 | m_lima             | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | P    | M     |
 | m_cusco_1536       | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
-| m_vilcabamba       | M    | M     | P    | M     | M   | M    | M   | P   | P    | M     | M    | M      | M    | M   | M    | M     |
+| m_vilcabamba       | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
 | m7_tupac_amaru     | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
 | m_junta_cusco      | M    | M     | M    | M     | M   | M    | M   | P   | M    | M     | P    | M      | M    | M   | P    | M     |
 | m_lima_1821        | M    | M     | P    | M     | M   | M    | M   | P   | M    | M     | M    | M      | M    | M   | M    | M     |
@@ -514,15 +514,37 @@ The 2026-11-18 pass completed the conquest-to-Vilcabamba arc:
 - **`m_cusco_1536`** reuses `cusco_inca_site`, drawing its own plaza, ushnu and Sacsayhuamán wall front from
   the Cusco Blender kit (shared with `m6b`). Raised to Caral quality on 2026-12-06 (table below).
 - **`m_vilcabamba`** adds `vilcabamba_site`, drawing a low cloud-forest refuge from the highland kit's domestic pieces in place of the
-  Chanca hillfort GLB. It defends Huayna Pucará, evacuates Vilcabamba (the expedition burns it) and saves
-  the court at the lower
-  Urubamba; the capture and execution are told in the epilogue. Real-command test:
-  `tests/e2e/vilcabamba.spec.ts`. The kit refuge keeps the abstraction accepted on 2026-11-23 (Miguel
-  Amaya); open: human no-cheat playtest.
+  Chanca hillfort GLB; the capture and execution are told in the epilogue. Raised to Caral quality on 2026-12-06
+  (table below). The kit refuge keeps the abstraction accepted on 2026-11-23 (Miguel Amaya).
 
 Both have dossier, design document, tutorial, educational entry, own in-engine captures, epilogue and the
 generic completable path; they pass the scale and HUD layout guards. Play/Persistence/Tests remain Partial
 until the human no-cheat playtest and later save coverage are recorded.
+
+## El último Inca playable status (m_vilcabamba)
+
+Raised to Caral quality on 2026-12-06: four acts, with the galgas of Huayna Pucará and the court's cargo raised by
+deliveries and work turns on the site's own phases (`huayna` → `galgas` → `carga` → `fardos`).
+
+| Gate        | m_vilcabamba                                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| History     | Met: `docs/historia/campanas/vilcabamba.md` with a certainty table; the galgas, the court's cargo and the fire carry their own rows.                                         |
+| Identity    | Met: ready the ridge, hold the pucará, make up the cargo, leave the refuge burning and cover the flight; the jungle trails are optional.                                     |
+| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.3). A human playtest remains recommended.   |
+| Contract    | Met: Acts I–IV goals hidden until their act after the first delivery, the deliveries show live progress, the trails optional, Curi Paucar protected from the start.          |
+| Onboarding  | Met: four-step tutorial (supplying the ridge, the pucará in defensive stance, guarding the porters, the queued escape route), briefing and Codex.                             |
+| Closure     | Met: the court leaves; the victory text and epilogue state the capture and the end of the neo-Inca state.                                                                   |
+| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                            |
+| Visuals     | Partial: the accepted kit refuge, and the new galgas and cargo pieces (Cusco kit) with crews; the new pieces await art review.                                              |
+| Site        | Met: `huayna` (the parapet going up) → `galgas` → `carga` (the ramada with a few bundles) → `fardos` (the loads ready, the court carrying them out); both are work turns.    |
+| Persistence | Met: save/load round-trip while the court makes up its cargo in `save-campaign.spec.ts`; `SAVE_VERSION` 20 drops pre-rework saves.                                          |
+| Tests       | Met: `tests/vilcabamba.test.ts`, the Wari kit layout test, scale, `vilcabamba.spec.ts` and the four-act playtest.                                                           |
+| Docs        | Met: dossier, `vilcabamba-model-mission.md`, PROVENANCE and this table.                                                                                                     |
+| Performance | Met (2026-12-06, `--gpu`): opening 505,128 tris / 354 calls under 700k / 540, late ~532,000 / ~400 under 820k / 440 (call cap re-recorded 400 → 440 for the works and crews). |
+| Art         | Pending: `galgas_works`, `galgas`, `fardos_works` and `fardos` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                |
+| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                               |
+| Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-galgas` and `intro-fardos` new) and the epilogue backdrop.                                        |
+| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                        |
 
 ## Cusco en llamas playable status (m_cusco_1536)
 

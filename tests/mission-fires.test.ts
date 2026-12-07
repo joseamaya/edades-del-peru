@@ -15,7 +15,7 @@ describe('documented mission fires', () => {
   it('burns the Vilcabamba refuge during the evacuation', () => {
     const fires = mission('m_vilcabamba').fires ?? [];
     expect(fires.length).toBeGreaterThan(0);
-    expect(fires.every((fire) => fire.objectiveId === 'a2_evacua')).toBe(true);
+    expect(fires.every((fire) => fire.objectiveId === 'a3_evacua')).toBe(true);
   });
 });
 

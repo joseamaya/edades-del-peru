@@ -23,6 +23,12 @@ import {
   CUSCO_1536_QOLLQAS,
   cusco1536WorksBlockers,
 } from './cusco1536Works';
+import {
+  VILCABAMBA_FARDOS,
+  VILCABAMBA_GALGAS,
+  VILCABAMBA_PHASE_PLAN,
+  vilcabambaWorksBlockers,
+} from './vilcabambaWorks';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
 import type { SitePhasePlan } from './sitePhases';
 import {
@@ -1338,13 +1344,25 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       heights: CHANCA_HEIGHTMAP,
       ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_GROUND },
     },
+    // The court's works by phase (`vilcabambaWorks.ts`): the galgas on the ridge, then the cargo for the flight.
+    phases: VILCABAMBA_PHASE_PLAN,
+    heritageSince: { vilcabamba_fardos: 'carga' },
     pathCellSize: 1,
-    heritageProxies: [],
+    heritageProxies: [
+      // The parapet faces north; the heaps behind it are part of the pick volume.
+      { id: 'vilcabamba_galgas', x: VILCABAMBA_GALGAS.x, z: VILCABAMBA_GALGAS.z + 0.9, w: 12, d: 3.4, h: 1.5 },
+      { id: 'vilcabamba_fardos', ...VILCABAMBA_FARDOS, w: 6.6, d: 5.6, h: 2.5 },
+    ],
     // The refuge drawn from the highland kit's domestic pieces; its perimeter wall keeps a wide south gate.
-    blockers: [...vilcabambaRefugeBlockers(), ...citySkirtBlockers('vilcabamba_site')],
+    blockers: [...vilcabambaRefugeBlockers(), ...vilcabambaWorksBlockers(), ...citySkirtBlockers('vilcabamba_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),
-    buildKeepout: [{ x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 }],
+    // The refuge, the galgas line north of it and the cargo by its south gate.
+    buildKeepout: [
+      { x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 },
+      { x: 0.672, z: 0.3, rx: 0.03, rz: 0.016 },
+      { x: 0.641, z: 0.479, rx: 0.02, rz: 0.02 },
+    ],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: chancaLength(1.2) },
     walkableCorridor: { width: chancaLength(8) },
     // The Chontabamba runs dark and quiet under the canopy: low foam keeps the narrow channel from reading

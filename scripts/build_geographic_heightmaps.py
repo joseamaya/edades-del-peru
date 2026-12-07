@@ -94,6 +94,12 @@ CALLAO_Y = 4.0
 TARAPACA_Y = 4.0
 CHANCA_SITE = (179.84, 97.28)  # chancaPoint(112.4, 60.8)
 VILCABAMBA_Y = 5.0
+# The court's works (src/model/defs/vilcabambaWorks.ts): the galgas parapet on the slope north of the refuge,
+# levelled as a terrace cut into it, and the cargo ramada by the south gate.
+VILCABAMBA_GALGAS = (172.0, 77.0)
+VILCABAMBA_GALGAS_Y = 7.0
+VILCABAMBA_FARDOS = (164.0, 122.0)
+VILCABAMBA_FARDOS_Y = 6.2
 INDEPENDENCE_SITE = (179.7333, 94.6667)  # BRENA_CITY_ANCHOR = independencePoint(134.8, 71)
 BRENA_Y = 5.0
 
@@ -363,7 +369,13 @@ def vilcabamba(x: float, z: float) -> float:
     bed = 0.7 + 1.2 * ford
     h = h * (1.0 - channel) + bed * channel
     h += smooth(236, 256, z) * 6 + smooth(236, 256, x) * 5
-    return site_pad(max(0.9, h), x, z, CHANCA_SITE, VILCABAMBA_Y)
+    h = site_pad(max(0.9, h), x, z, CHANCA_SITE, VILCABAMBA_Y)
+    # The works' pads go over the site pad: the galgas terrace sits on its rim.
+    for (px, pz), y, (hx, hz) in ((VILCABAMBA_GALGAS, VILCABAMBA_GALGAS_Y, (8.0, 4.5)),
+                                  (VILCABAMBA_FARDOS, VILCABAMBA_FARDOS_Y, (5.0, 5.0))):
+        pad = (1.0 - smooth(hx, hx + 5.0, abs(x - px))) * (1.0 - smooth(hz, hz + 4.0, abs(z - pz)))
+        h = h * (1.0 - pad) + y * pad
+    return h
 
 
 def mantaro_x(z: float) -> float:

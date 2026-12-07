@@ -372,20 +372,32 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Defensive stance on a wall, and queued waypoints for an escape.
+  // Supplying a defence with stone, defensive stance on a wall, guarding a work turn and queued waypoints.
   m_vilcabamba: {
     advisor: { name: 'Curi Paucar', portrait: 'curi_paucar' },
     steps: [
       {
+        id: 'galgas',
+        text: 'Una cresta se defiende con piedra: extrae piedra con los obreros (la cantera junto al campamento), llévalos al parapeto de Huayna Pucará y usa «Entregar materiales» en su ficha.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_piedra' },
+      },
+      {
         id: 'huayna',
         text: 'Defender un pucará es aguantar dentro: selecciona a tus guerreros y ponlos en postura «Defensivo» para que no abandonen la muralla.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_huayna' },
+        gateObjective: 'a2_huayna',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_huayna' },
+      },
+      {
+        id: 'fardos',
+        text: 'La corte no sale con las manos vacías: lleva comida a la ramada de los fardos y deja guerreros junto a los cargadores en postura «Agresivo»; en «Defensivo» no salen a proteger a los obreros.',
+        gateObjective: 'a3_fardos',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_fardos' },
       },
       {
         id: 'evacua',
         text: 'Una retirada también se gana: marca el camino con clic derecho y encola los tramos con Shift + clic derecho, para que la columna siga la ruta de la selva sin detenerse.',
-        gateObjective: 'a2_evacua',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_evacua' },
+        gateObjective: 'a3_evacua',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_evacua' },
       },
     ],
   },

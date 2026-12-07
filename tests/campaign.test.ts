@@ -447,7 +447,7 @@ describe('campaign educational content', () => {
   it('chapter IV has briefings and guided tutorials', () => {
     for (const [id, steps] of [
       ['m_cusco_1536', 4],
-      ['m_vilcabamba', 2],
+      ['m_vilcabamba', 4],
       ['m_lima_1821', 2],
       ['m8_independencia', 2],
       ['m_real_felipe', 2],

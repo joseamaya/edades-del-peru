@@ -33,6 +33,7 @@ import {
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_1536_CREWS, CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
+import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import {
   COLONIAL_CITY_PHASE,
@@ -543,6 +544,52 @@ export class WorldViewDecor {
               speed: 0.9,
               dwell: [3, 8] as [number, number],
               dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
+      }
+      if (def.id === 'vilcabamba_site') {
+        // The court's works (the galgas, then the cargo for the flight) are Inca pieces of the Cusco kit, drawn
+        // by phase beside the Wari kit's refuge.
+        spawnKitCity('cusco_city', 'cusco', VILCABAMBA_WORKS_LAYOUT, VILCABAMBA_PHASE_PLAN, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          const porter = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' });
+          // The court on the move: porters, women and a noble now and then.
+          const court = (index: number): CrewCast => {
+            if (index % 5 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
+            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f' };
+          };
+          const crew = (spec: (typeof VILCABAMBA_CREWS)[keyof typeof VILCABAMBA_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: porter,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(VILCABAMBA_CREWS.masons),
+            crew(VILCABAMBA_CREWS.porters),
+            crew(VILCABAMBA_CREWS.watch, {
+              workersFor: () => 0,
+              cast: watch,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+            crew(VILCABAMBA_CREWS.court, {
+              workersFor: () => 0,
+              cast: court,
+              speed: 0.85,
+              dwell: [1, 3] as [number, number],
               visibleDistance: 120,
             }),
           ]);

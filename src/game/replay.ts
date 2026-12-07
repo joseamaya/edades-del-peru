@@ -16,9 +16,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * four acts on its own site, with the qollqas and the camp at Quiuipay raised by deliveries and work turns; 70:
  * Los hijos de Tambotoco with the tambo at Tambo Quiro and Inticancha raised by deliveries and work turns; 71:
  * La Ciudad de los Reyes in four acts, with the city raised by deliveries and work turns; 72: Cusco en llamas in
- * four acts, with Manco's qollqas and the siege pircas raised by deliveries and work turns).
+ * four acts, with Manco's qollqas and the siege pircas raised by deliveries and work turns; 73: El último Inca in
+ * four acts, with the galgas of Huayna Pucará and the court's cargo raised by deliveries and work turns).
  */
-export const REPLAY_VERSION = 72;
+export const REPLAY_VERSION = 73;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';
