@@ -9,7 +9,7 @@ describe('documented mission fires', () => {
   it('lights the Cusco roofs when Sacsayhuamán falls', () => {
     const fires = mission('m_cusco_1536').fires ?? [];
     expect(fires.length).toBeGreaterThan(0);
-    expect(fires.every((fire) => fire.objectiveId === 'a1_sacsay')).toBe(true);
+    expect(fires.every((fire) => fire.objectiveId === 'a2_sacsay')).toBe(true);
   });
 
   it('burns the Vilcabamba refuge during the evacuation', () => {

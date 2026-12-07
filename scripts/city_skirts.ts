@@ -7,6 +7,7 @@
  * uses it; `tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
  */
 import { quipaipanWorksBlockers } from '../src/model/defs/quipaipanCamp';
+import { cusco1536WorksBlockers } from '../src/model/defs/cusco1536Works';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,10 +141,11 @@ export const PLANS: readonly SitePlan[] = [
     early: 2,
   },
   {
+    // Cusco en llamas: the same city, its fabric clear of Manco's qollqas and the siege barricades.
     id: 'cusco_inca_site',
     kit: 'cusco',
     anchor: CUSCO_CITY_PLAZA,
-    baseBlockers: CUSCO_CITY_BLOCKERS,
+    baseBlockers: [...CUSCO_CITY_BLOCKERS, ...cusco1536WorksBlockers()],
     target: 5,
   },
   {

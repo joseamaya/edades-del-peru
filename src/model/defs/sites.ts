@@ -17,6 +17,12 @@ import {
 } from './chavinCity';
 import { CUSCO_CITY_BLOCKERS } from './cuscoCity';
 import { QUIPAIPAN_PHASE_PLAN, QUIPAIPAN_QOLLQAS, QUIPAIPAN_QUIUIPAY, quipaipanWorksBlockers } from './quipaipanCamp';
+import {
+  CUSCO_1536_PHASE_PLAN,
+  CUSCO_1536_PIRCA_GATE,
+  CUSCO_1536_QOLLQAS,
+  cusco1536WorksBlockers,
+} from './cusco1536Works';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
 import type { SitePhasePlan } from './sitePhases';
 import {
@@ -1079,7 +1085,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
     cameraHeight: cuscoIncaLength(58),
     framing: 'site-biased',
-    // Both missions that use this site supply their own field (`m6b` Quipaipan, `m_cusco_1536`).
+    // Cusco en llamas (`m_cusco_1536`) supplies its own field; the city is the shared composition plus Manco's
+    // qollqas and the siege barricades by phase (`cusco1536Works.ts`).
+    phases: CUSCO_1536_PHASE_PLAN,
+    heritageSince: { cusco_pircas: 'pircas_obras' },
     pathCellSize: 1,
     heritageProxies: [
       {
@@ -1091,12 +1100,21 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: cuscoIncaLength(8.55),
         h: cuscoIncaLength(3.9),
       },
+      // The qollqa row faces west (its long side runs north-south); the barricade line runs north-south across
+      // the road, its pits in front.
+      { id: 'cusco_qollqas', ...CUSCO_1536_QOLLQAS, w: 5.6, d: 23.6, h: 4.7 },
+      { id: 'cusco_pircas', x: CUSCO_1536_PIRCA_GATE.x + 1.5, z: CUSCO_1536_PIRCA_GATE.z, w: 8, d: 30, h: 1.6 },
     ],
     // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
-    blockers: [...CUSCO_CITY_BLOCKERS, ...citySkirtBlockers('cusco_inca_site')],
+    blockers: [...CUSCO_CITY_BLOCKERS, ...cusco1536WorksBlockers(), ...citySkirtBlockers('cusco_inca_site')],
     simulationCollision: true,
     blockerPadding: 0.4,
-    buildKeepout: [{ x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 }],
+    // The field, the qollqa terrace by the camp and the barricade line on the approach.
+    buildKeepout: [
+      { x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 },
+      { x: 0.398, z: 0.297, rx: 0.035, rz: 0.055 },
+      { x: 0.443, z: 0.455, rx: 0.06, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [/cusco/i],
       maxStartYAboveBase: cuscoIncaLength(1.2),
@@ -1120,7 +1138,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     cameraHeight: cuscoIncaLength(58),
     framing: 'site-biased',
     // La Guerra Civil's own copy of the Cusco site: the same city and field, plus the army's qollqas and the
-    // camp at Quiuipay by phase (`quipaipanCamp.ts`). `m_cusco_1536` keeps `cusco_inca_site` unchanged.
+    // camp at Quiuipay by phase (`quipaipanCamp.ts`). `m_cusco_1536` has its own works on `cusco_inca_site`.
     phases: QUIPAIPAN_PHASE_PLAN,
     heritageSince: { quiuipay: 'quiuipay_works' },
     pathCellSize: 1,

@@ -2500,3 +2500,199 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas and the siege, the withdrawal', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Cusco en llamas' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const manco = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'manco_inca') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !manco || workers.length < 4) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== manco)
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
+    const mine = (resource: string, near: { x: number; z: number }) => {
+      for (const u of workers) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+
+    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
+    const qollqas = point('a1_maiz');
+    const sacsayBefore = bot.state('a2_sacsay');
+    const maizStock = stockUp('food', 300, 360, camp);
+    bot.move(ids(workers), qollqas.x, qollqas.z);
+    let loadsI = 0;
+    const maiz = runUntil('a1_maiz', 120, () => {
+      if (bot.deliver('cusco_qollqas')) loadsI++;
+      else if (res().food < 50) mine('food', camp);
+    });
+    const turnFood = stockUp('food', 60, 120, camp);
+    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
+    phases.qollqas = g.sitePhase;
+
+    // Act II: Manco stays at the camp; the army climbs to the fortress and holds it against the picket.
+    // Meanwhile the workers bring fieldstone from the quarries by the camp for the coming pircas.
+    const sacsay = point('a2_sacsay');
+    const sacsayDone = runUntil(
+      'a2_sacsay',
+      240,
+      () => {
+        attackMove(army(), sacsay);
+        mine('stone', camp);
+      },
+      4,
+    );
+
+    // Act III: hand the stone over behind the line, then guard the crew from the cavalry while it digs.
+    const pircas = point('a3_piedra');
+    phases.trazo = g.sitePhase;
+    const stoneIII = stockUp('stone', 200, 360, camp);
+    bot.move(ids(workers), pircas.x, pircas.z);
+    attackMove(army(), pircas);
+    let loadsIII = 0;
+    const piedra = runUntil('a3_piedra', 150, () => {
+      if (bot.deliver('cusco_pircas')) loadsIII++;
+    });
+    const foodIII = stockUp('food', 70, 180, camp);
+    const pircasDone = runUntil(
+      'a3_pircas',
+      150,
+      () => {
+        bot.move(ids(workers), pircas.x, pircas.z);
+        attackMove(army(), { x: pircas.x + 4, z: pircas.z });
+      },
+      3,
+    );
+    phases.pircas = g.sitePhase;
+    // The siege eats 6 food a second: the army closes on the plaza while the workers keep the store full.
+    const plaza = point('a3_cerco');
+    const cerco = runUntil(
+      'a3_cerco',
+      420,
+      () => {
+        attackMove(army(), plaza);
+        mine('food', camp);
+      },
+      4,
+    );
+
+    // Act IV: the army leaves the ring and regroups on the road to Ollantaytambo with Manco.
+    const retreat = point('a4_retirada');
+    const retirada = runUntil('a4_retirada', 120, () => bot.move([manco.id], retreat.x, retreat.z), 4);
+    const repliegue = runUntil('a4_repliegue', 240, () => bot.move(army(), retreat.x, retreat.z), 4);
+    bot.run(3);
+    return {
+      setup: true,
+      sacsayBefore,
+      maizStock,
+      maiz,
+      loadsI,
+      turnFood,
+      qollqasDone,
+      sacsayDone,
+      stoneIII,
+      piedra,
+      loadsIII,
+      foodIII,
+      pircasDone,
+      cerco,
+      retirada,
+      repliegue,
+      phases,
+      marks,
+      mancoAlive: !manco.dead,
+      minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      won: m.won as boolean | null,
+    };
+  });
+  const why = JSON.stringify(out);
+  test.info().annotations.push({ type: 'cusco-1536-bot', description: why });
+  expect(out.setup, why).toBe(true);
+  expect(out.sacsayBefore, 'the fortress waits for the qollqas').toBe('pendiente');
+  expect(out.maiz, why).toBe('completed');
+  expect(out.qollqasDone, why).toBe('completed');
+  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
+  expect(out.sacsayDone, why).toBe('completed');
+  expect(out.phases?.trazo, 'the barricades are traced when Act III opens').toBe('pircas_obras');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.pircasDone, why).toBe('completed');
+  expect(out.phases?.pircas, 'the barricades stand after the work turn').toBe('pircas');
+  expect(out.cerco, why).toBe('completed');
+  expect(out.retirada, why).toBe('completed');
+  expect(out.repliegue, why).toBe('completed');
+  expect(out.mancoAlive, why).toBe(true);
+  expect(out.objectives?.obj_manco, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~9.7 simulated minutes (qollqas 2:04, Sacsayhuamán 3:44, pircas 5:46,
+  // the siege 8:18, the regrouped army 9:45), locked to 9–20 like m6b and Lima.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('cusco_inca_site');
+  expect(out.won, why).toBe(true);
+  expect(errors).toEqual([]);
+});

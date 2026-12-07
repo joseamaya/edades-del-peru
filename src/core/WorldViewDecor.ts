@@ -32,7 +32,7 @@ import {
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
-import { CUSCO_CITY_LAYOUT, CUSCO_PHASE_PLAN } from '../model/defs/cuscoCity';
+import { CUSCO_1536_CREWS, CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import {
   COLONIAL_CITY_PHASE,
@@ -695,11 +695,40 @@ export class WorldViewDecor {
       }
     }
     if (def.id === 'cusco_inca_site') {
-      // The Blender kit draws the plaza, its buildings and Sacsayhuamán; the bare source GLB stays hidden.
-      const places = [...CUSCO_CITY_LAYOUT, ...skirtFor(def.id)];
-      spawnKitCity('cusco_city', 'cusco', places, CUSCO_PHASE_PLAN, (city) => {
+      // Cusco en llamas: the Blender kit draws the plaza, its buildings and Sacsayhuamán (the bare source GLB
+      // stays hidden) plus Manco's qollqas and the siege barricades, by phase.
+      const places = [...CUSCO_1536_LAYOUT, ...skirtFor(def.id)];
+      spawnKitCity('cusco_city', 'cusco', places, CUSCO_1536_PHASE_PLAN, (city) => {
         this.game.cuscoCity = city;
       });
+      if (!this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        // Manco's army: porters and diggers in Inca dress, warriors watching the finished line.
+        const porter = (index: number): CrewCast => ({
+          asset: CARAL_WORKER_ASSET_ID,
+          variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+        });
+        const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' });
+        const crew = (spec: (typeof CUSCO_1536_CREWS)[keyof typeof CUSCO_1536_CREWS], options = {}) =>
+          new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+            countForPhase: (phase) => spec.phases[phase] ?? 0,
+            cast: porter,
+            ...options,
+          });
+        this.spawnSiteCrews(current, [
+          crew(CUSCO_1536_CREWS.porters),
+          crew(CUSCO_1536_CREWS.diggers),
+          crew(CUSCO_1536_CREWS.watch, {
+            workersFor: () => 0,
+            cast: watch,
+            carry: false,
+            speed: 0.8,
+            dwell: [4, 9] as [number, number],
+            dwellClip: 'idle' as const,
+            visibleDistance: 120,
+          }),
+        ]);
+      }
     }
     if (def.id === 'quipaipan_site') {
       // La Guerra Civil: the same Cusco plus the army's qollqas and the camp at Quiuipay, by phase.

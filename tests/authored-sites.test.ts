@@ -214,7 +214,7 @@ describe('authored campaign sites', () => {
     expect(site.anchor.z).toBeCloseTo(130.6 * CUSCO_INCA_COMPOSITION_SCALE, 3);
     // Both missions on this site supply their own field: the site itself no longer carries one.
     expect(site.heightField).toBeUndefined();
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['cusco_ushnu']);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['cusco_ushnu', 'cusco_qollqas', 'cusco_pircas']);
     // The pick volume matches the drawn 3/4 ushnu (15.2 x 11.4 m), not the old full-size footprint.
     expect(site.heritageProxies[0]?.w).toBeCloseTo(15.2, 3);
     expect(site.heritageProxies[0]?.d).toBeCloseTo(11.4, 3);

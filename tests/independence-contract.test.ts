@@ -29,7 +29,7 @@ describe('independence campaign contract', () => {
 
   it('pays the Cusco and Vilcabamba optional goals', () => {
     for (const [id, objectiveId, triggerId] of [
-      ['m_cusco_1536', 'a2_suministros', 't_suministros'],
+      ['m_cusco_1536', 'a3_suministros', 't_suministros'],
       ['m_vilcabamba', 'a2_senderos', 't_senderos'],
     ] as const) {
       const trigger = mission(id).triggers.find((tr) => tr.id === triggerId)!;

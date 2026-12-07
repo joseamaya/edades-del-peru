@@ -945,6 +945,67 @@ test('saves and loads m6b while the camp at Quiuipay goes up', async ({ page }) 
   expect(after).toEqual(before);
 });
 
+test('saves and loads Cusco 1536 while the siege pircas go up', async ({ page }) => {
+  await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  await page.waitForFunction(
+    () => {
+      const g = (window as unknown as { game?: any }).game;
+      return !!g?.mission && g.units.size > 0;
+    },
+    null,
+    { timeout: 20_000 },
+  );
+  const snapshot = () => {
+    const g = (window as unknown as { game: any }).game;
+    return {
+      phase: g.sitePhase as string,
+      sacsay: g.mission.getObjectiveState('a2_sacsay'),
+      piedra: g.mission.getObjectiveState('a3_piedra'),
+      progress: g.mission.getObjectiveProgress('a3_piedra'),
+      cerco: g.mission.getObjectiveState('a3_cerco'),
+      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    };
+  };
+  const before = await page.evaluate((snap) => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    // Acts I–II (the qollqas, Sacsayhuamán) are played in campaign-playtest: mark them done so the save lands
+    // in Act III, with the qollqas standing, the roofs burning and the barricades traced.
+    for (const id of ['a1_maiz', 'a1_qollqas', 'a2_sacsay']) g.mission.objState.set(id, 'completed');
+    const dt = 1 / 60;
+    let t = 0;
+    for (let i = 0; i < Math.ceil(4 / dt) && !g.mission.ended; i++) {
+      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      g.update(dt, t);
+      t += dt;
+    }
+    g.saveMatch();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
+  expect(before.phase).toBe('pircas_obras');
+  expect(before.sacsay).toBe('completed');
+  expect(before.piedra).toBe('activo');
+  expect(before.cerco).toBe('pendiente');
+
+  await page.goto('/?load=1');
+  await page.waitForFunction(
+    () => {
+      const g = (window as unknown as { game?: any }).game;
+      return !!g?.mission && g.units.size > 0;
+    },
+    null,
+    { timeout: 45_000 },
+  );
+  const after = await page.evaluate((snap) => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
+  expect(after).toEqual(before);
+});
+
 test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
   await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&intro=0');
   await startMission(page);

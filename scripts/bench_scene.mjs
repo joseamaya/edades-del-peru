@@ -179,8 +179,10 @@ const BUDGETS = {
   // Measured 760,532 / 604 with 87,542 / 12 kit at ratification. The current structural pass reads
   // 640,346 / 389 with 71,454 / 16 kit after the Inca household dressing (#679). The scene cap is not
   // re-ratcheted here: the drop is not attributable to this dress-only diff and a scene tightening needs
-  // its own hardware `--gpu --frames` check. The 20-call kit cap leaves two calls.
-  m_cusco_1536: { sceneTriangles: 800_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 20 },
+  // its own hardware `--gpu --frames` check. The 20-call kit cap leaves two calls. Four acts (2026-12-06): main
+  // read 787,958 / 410; Manco's qollqa works, their porters and the levelled pircas pad read 805,873 / 437, so
+  // the scene cap moves to 830k (the late view stays under its own).
+  m_cusco_1536: { sceneTriangles: 830_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
   // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 22-call cap leaves two.
@@ -219,7 +221,8 @@ const BUDGETS = {
   m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 390, kitTriangles: 10_000, kitDrawCalls: 4 },
   // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0.
   m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 400, kitTriangles: 5_000, kitDrawCalls: 6 },
-  // Cusco 1536: 856,952 / 437, kit 78,100 / 10.
+  // Cusco 1536: 856,952 / 437, kit 78,100 / 10. Four acts (2026-12-06), the `pircas` phase with the qollqas and
+  // the barricades standing: 793,708 / 461 (main 756,135 / 436).
   m_cusco_1536_late: { sceneTriangles: 900_000, sceneDrawCalls: 480, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Breña: 984,606-984,726 / 559-562, kit 78,630 / 18.
   m_brena_late: { sceneTriangles: 1_035_000, sceneDrawCalls: 610, kitTriangles: 100_000, kitDrawCalls: 22 },
@@ -427,7 +430,10 @@ try {
                     : mission === 'm6b_guerra_civil'
                       ? // Act IV: the qollqas and the finished camp at Quiuipay stand by the city.
                         'quiuipay'
-                      : 'in_use',
+                      : mission === 'm_cusco_1536'
+                        ? // Act III–IV: the qollqas and the finished barricades stand, the roofs burning.
+                          'pircas'
+                        : 'in_use',
           );
         }
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas

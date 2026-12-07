@@ -55,6 +55,20 @@ landmarks are retired.
 The qollqas stand east of the army's camp at `(122, 78)`, facing it; the camp at Quiuipay north-west of the
 city at `(98, 146)`, its gate to the north. `m_cusco_1536` does not draw them.
 
+## Manco's works (m_cusco_1536)
+
+`cusco_inca_site` itself has four phases since 2026-12-06 (`src/model/defs/cusco1536Works.ts`): the same qollqa
+pieces east of Manco's camp at `(102, 76)`, facing it (`alzamiento` → `qollqas`), and two barricades either side
+of the campiña road at `(113.5, 107.6)` and `(113.5, 125.6)`, facing the city (`pircas_obras` → `pircas`):
+
+| Piece         | What it draws                                                                     | Confidence | Footprint | Tris LOD0/LOD1 |
+| ------------- | --------------------------------------------------------------------------------- | ---------- | --------- | -------------- |
+| `pirca_works` | The barricade at different courses with a gap, one pit dug, two marked out, heaps | inferred   | 12 × 1 m  | 770 / 130      |
+| `pirca`       | 12 m of dry fieldstone 1.5 m high, three pits in their spoil berms in front       | inferred   | 12 × 1 m  | 1,316 / 86     |
+
+The footprint is the wall only: the pits stay walkable. The line runs north-south so the blockers are the walls
+and the road keeps a 6 m gate; the mission heightfield levels a pad under it.
+
 ## Attested elements and abstractions
 
 | Element                     | Source status                                                             | In game                                                                       |

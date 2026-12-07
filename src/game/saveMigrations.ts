@@ -112,6 +112,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_lima') return null;
     return { ...save, version: 18 };
   },
+  // v18 → v19 rebuilt m_cusco_1536 into four acts (the qollqas, Sacsayhuamán, the pircas and the siege, the
+  // withdrawal) with site phases: a mid-mission save points at objectives and phases that no longer exist.
+  18: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_cusco_1536') return null;
+    return { ...save, version: 19 };
+  },
 };
 
 export type MigrationResult =
