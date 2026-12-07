@@ -246,8 +246,8 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     bands: { valley: '#7a7a4a', slope: '#a08860', loma: '#b89a68', summit: '#d0c8b8' },
     textureMix: 0.82,
     foliage: [0.88, 0.95, 0.92],
-    // Ochre puna (ichu) with a hint of green, instead of the puna texture's mustard.
-    grade: { saturation: 0.85, balance: [0.98, 1.03, 1.65] },
+    // Dry ochre puna (ichu): warmer than grey, short of the puna texture's mustard.
+    grade: { saturation: 0.9, balance: [1.05, 0.99, 1.45] },
   },
   altiplano: {
     materials: {

@@ -276,6 +276,15 @@ export interface SiteTerrainStyle {
   suppressSnow: boolean;
   valleyHaze: boolean;
   moisture: SiteTerrainMoisture;
+  /**
+   * Dry out a painted ground that reads as turf: moves `amount` of the grass weight to bare earth, `sand` of
+   * it to sand, except on the low wet banks (`wetBand` metres above the water) and in scattered irrigated
+   * plots; `dirt` turns that share of the (dark loam) earth to sand too. The desert coast (Chan Chan, Lima,
+   * Miraflores) was painted green around its cities.
+   */
+  dryGround?: { amount: number; sand: number; dirt?: number; wetBand?: number };
+  /** Per-site override of the palette's ground grade (terrainPalettes.ts `grade`). */
+  grade?: { saturation?: number; balance?: [number, number, number] };
   /** Optional sea/river colours (art-direction palette) and sun sheen. */
   water?: {
     deep: string;
@@ -850,6 +859,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // Chan Chan stands in open desert: the painted turf and the dark loam turn to sand, with green only
+      // on the Moche river's banks and the irrigated plots.
+      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.7, wetBand: 0.4 },
+      grade: { saturation: 0.9, balance: [1.05, 1, 1.2] },
     },
   },
   colonial_site: {
@@ -998,6 +1011,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // The Arica transect is bare gravel and sand under the Morro; no turf.
+      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.5 },
     },
   },
   // Callao (1824–1826): the Arica battery GLB is kept as a registry fallback, and the Republican kit
@@ -1298,6 +1313,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // The Rímac valley: irrigated plots and the river banks stay green, the rest is the pale desert of the
+      // coast (the painted ground read as turf); a lighter grade than the central coast's, warm sand.
+      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.3 },
+      grade: { saturation: 0.9, balance: [1.02, 1, 1.2] },
       moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
       water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
     },
@@ -1337,6 +1356,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // The Rímac valley: irrigated plots and the river banks stay green, the rest is the pale desert of the
+      // coast (the painted ground read as turf); a lighter grade than the central coast's, warm sand.
+      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.3 },
+      grade: { saturation: 0.9, balance: [1.02, 1, 1.2] },
       moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
       water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
     },
