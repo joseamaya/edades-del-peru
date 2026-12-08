@@ -7,20 +7,19 @@ import { slotToWorld, type FormationSlot, type GroupTactic } from './waveFormati
 export interface BattleMember extends FormationSlot {
   id: number;
   ranged: boolean;
-  /** A rider: he strikes a shock blow on his first contact after the charge. */
+  /** A rider: the riders go first into a `flank` wing (and a squadron trots before its charge). */
   mounted?: boolean;
   /** One of the `flank` tactic's wing, who make the detour instead of halting with the front. */
   wing?: boolean;
-  /** A rider who has struck his shock blow. */
-  struck?: boolean;
 }
 
 /**
  * Phases of a formed wave. `march`: to the halt line (the wing to its flank point). `barrage`: the slingers
  * shoot while the mass holds. `fire`: the line holds its ground and fires by ranks (the `flank` front pins the
- * objective while the wing goes round). `shock`: the charge is on and the riders have not all struck yet.
+ * objective while the wing goes round). The charge ends the group.
  */
-export type BattlePhase = 'march' | 'barrage' | 'fire' | 'shock';
+export type BattlePhase = 'march' | 'barrage' | 'fire';
+const PHASES: readonly string[] = ['march', 'barrage', 'fire'];
 
 /** Saved state of a formed wave playing its tactic (`MissionSave.battleGroups`). */
 export interface BattleGroupSave {
@@ -34,6 +33,21 @@ export interface BattleGroupSave {
   /** Seconds the march may take before the next phase starts anyway (a blocked or straggling column). */
   marchLimit: number;
   members: BattleMember[];
+}
+
+/**
+ * A formed enemy wave, from its spawn until it breaks or dies (`MissionSave.waveBodies`): its morale outlives
+ * the tactic's group, which hands its men to the AI at the charge.
+ */
+export interface WaveBodySave {
+  owner: number;
+  ids: number[];
+  /** Men the wave started with. */
+  start: number;
+  /** Where it came from: a broken wave runs back here. */
+  home: { x: number; z: number };
+  /** Seconds since it broke; null while it still stands. */
+  routedFor: number | null;
 }
 
 export interface BattleHost {
@@ -56,14 +70,20 @@ const CONTACT = 12;
 const CLOSE = 5;
 /** The charge closes the files a little: the mass converges on the objective. */
 const CHARGE_LATERAL = 0.6;
-/** Squadrons trot to the launch line at this share of their speed, and gallop from it. */
+/**
+ * Squadrons trot to the launch line at this share of their speed, and gallop from it: the gallop is what builds
+ * a rider's charge (`Unit.chargeRun`).
+ */
 const TROT = 0.6;
-/** A galloping rider strikes the first enemy within this reach of his body (metres). */
-const SHOCK_REACH = 1.5;
-/** The shock blow, as a share of the rider's attack, on top of his normal blows. */
-const SHOCK_BLOW = 1.5;
-/** Seconds the riders have to reach the enemy before the group hands them over without a shock. */
-const SHOCK_TIME = 12;
+/**
+ * Morale (plan step 4): a formed wave that has lost this share of its men breaks. The survivors stop fighting
+ * and run back the way they came; a column of the period did not fight to the last man once its ranks were gone.
+ */
+const ROUT_LOSS = 0.5;
+/** A wave this small is a patrol, not a body with ranks to lose: it does not break. */
+const ROUT_MIN = 4;
+/** Seconds a broken wave runs before its officers rally it to hold its home. */
+const RALLY = 25;
 
 /** Seconds the wave holds its fire beat before it charges (none for a squadron's charge). */
 function holdSeconds(t: GroupTactic): number {
@@ -71,18 +91,32 @@ function holdSeconds(t: GroupTactic): number {
 }
 
 /**
- * Formed enemy waves playing a period tactic (`GroupTactic`). The march, the fire and the charge are authored
- * beats; once the charge has landed, the group dissolves and the AI's combat micro and the attack-move carry
- * the melee.
+ * Formed enemy waves playing a period tactic (`GroupTactic`), and their morale. The march, the fire and the
+ * charge are authored beats; at the charge the group dissolves and the AI's combat micro and the attack-move
+ * carry the melee. A wave's morale is tracked from its spawn to the end: once it has lost half its men it
+ * breaks and runs for home, where it rallies later to hold its ground.
  */
 export class BattleGroups {
   private groups: BattleGroupSave[] = [];
+  private bodies: WaveBodySave[] = [];
   private tickTimer = 0;
 
   constructor(private readonly host: BattleHost) {}
 
   get count(): number {
     return this.groups.length;
+  }
+
+  /** Whether the wave of unit `id` stands, has broken, or is not tracked (tests). */
+  moraleOf(id: number): 'standing' | 'routed' | null {
+    const body = this.bodies.find((b) => b.ids.includes(id));
+    return body ? (body.routedFor === null ? 'standing' : 'routed') : null;
+  }
+
+  /** Track a formed enemy wave's morale from its spawn (`home`). */
+  track(owner: number, ids: number[], home: { x: number; z: number }): void {
+    if (ids.length < ROUT_MIN) return;
+    this.bodies.push({ owner, ids: [...ids], start: ids.length, home: { ...home }, routedFor: null });
   }
 
   /** Phase of the group that holds unit `id` (tests and the bench). */
@@ -128,9 +162,7 @@ export class BattleGroups {
   }
 
   update(dt: number): void {
-    if (this.groups.length === 0) return;
-    // The shock is a moment, not a beat: the riders are checked every step while they gallop.
-    for (const g of this.groups) if (g.phase === 'shock') this.strike(g);
+    if (this.groups.length === 0 && this.bodies.length === 0) return;
     this.tickTimer += dt;
     if (this.tickTimer < TICK) return;
     const step = this.tickTimer;
@@ -146,6 +178,42 @@ export class BattleGroups {
       if (this.advance(g)) kept.push(g);
     }
     this.groups = kept;
+    this.bodies = this.bodies.filter((b) => this.morale(b, step));
+  }
+
+  /** One beat of a wave's morale; false when the wave is gone or has rallied. */
+  private morale(b: WaveBodySave, step: number): boolean {
+    const alive = b.ids.map((id) => this.host.units.get(id)).filter((u): u is Unit => !!u && !u.dead);
+    b.ids = alive.map((u) => u.id);
+    if (alive.length === 0) return false;
+    if (b.routedFor === null) {
+      if (alive.length > b.start * (1 - ROUT_LOSS)) return true;
+      this.rout(b, alive);
+      return true;
+    }
+    b.routedFor += step;
+    if (b.routedFor < RALLY) return true;
+    // Rallied: the officers re-form the men at home and they hold it. A broken column of the period did not
+    // go back into the same fight; left loose where they stood, the survivors would hunt the field one by one.
+    for (const u of alive) {
+      u.routed = false;
+      u.setCombatStance('defensivo');
+      u.issueOrder({ kind: OrderKind.MOVE, target: b.home });
+    }
+    return false;
+  }
+
+  /** The wave breaks: its men leave any formed group and run for home, turning on no one. */
+  private rout(b: WaveBodySave, alive: Unit[]): void {
+    b.routedFor = 0;
+    const gone = new Set(b.ids);
+    for (const g of this.groups) g.members = g.members.filter((m) => !gone.has(m.id));
+    this.groups = this.groups.filter((g) => g.members.length > 0);
+    for (const u of alive) {
+      if (u.combatStance === 'defensivo') u.setCombatStance('agresivo');
+      u.issueOrder({ kind: OrderKind.MOVE, target: b.home });
+      u.routed = true;
+    }
   }
 
   /** Play one beat of the group; false when it has handed its men over. */
@@ -177,9 +245,6 @@ export class BattleGroups {
           return this.charge(g);
         return true;
       }
-      case 'shock':
-        // Every rider has struck, or the time is up: the men are the AI's now.
-        return g.elapsed < SHOCK_TIME && g.members.some((m) => m.mounted && !m.struck);
     }
   }
 
@@ -222,10 +287,6 @@ export class BattleGroups {
       if (this.host.enemiesNear(u.pos.x, u.pos.z, radius, g.owner).some((e) => !e.dead)) return true;
     }
     return false;
-  }
-
-  private hasRiders(g: BattleGroupSave): boolean {
-    return g.members.some((m) => m.mounted);
   }
 
   /** The beat after the march, by tactic; false when the group hands its men over at once. */
@@ -275,8 +336,11 @@ export class BattleGroups {
     }
   }
 
-  /** Every man presses the objective; with riders in the wave, the group stays on to land their shock (false: handed over). */
-  private charge(g: BattleGroupSave): boolean {
+  /**
+   * Every man presses the objective and the group hands them to the AI (always false, for `advance`). The
+   * riders gallop in at full pace, which lands their charging blow (`Unit.chargeRun`).
+   */
+  private charge(g: BattleGroupSave): false {
     const wasBarrage = g.phase === 'barrage';
     for (const m of g.members) {
       const u = this.host.units.get(m.id)!;
@@ -287,34 +351,29 @@ export class BattleGroups {
       const lateral = m.wing ? 0 : m.ranged ? m.lateral : m.lateral * CHARGE_LATERAL;
       u.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: slotToWorld(g.target, g.fwd, { lateral, depth: 0 }) });
     }
-    if (!this.hasRiders(g)) return false;
-    g.phase = 'shock';
-    g.elapsed = 0;
-    return true;
-  }
-
-  /** A galloping rider who reaches an enemy strikes him once with the weight of the horse. */
-  private strike(g: BattleGroupSave): void {
-    for (const m of g.members) {
-      if (!m.mounted || m.struck) continue;
-      const u = this.host.units.get(m.id);
-      if (!u || u.dead) continue;
-      const foe = this.host
-        .enemiesNear(u.pos.x, u.pos.z, u.radius + SHOCK_REACH + 1, g.owner)
-        .find((e) => !e.dead && distance2D(u.pos.x, u.pos.z, e.pos.x, e.pos.z) <= u.radius + e.radius + SHOCK_REACH);
-      if (!foe) continue;
-      foe.takeDamage(u.stats.attack * SHOCK_BLOW, u.id);
-      m.struck = true;
-    }
+    return false;
   }
 
   toSave(): BattleGroupSave[] {
     return this.groups.map((g) => ({ ...g, members: g.members.map((m) => ({ ...m })) }));
   }
 
-  /** Restore saved groups; men who no longer exist drop out on the next tick. */
+  /**
+   * Restore saved groups; men who no longer exist drop out on the next tick. A group saved in the old `shock`
+   * phase had already charged: its men are the AI's.
+   */
   applySave(groups: BattleGroupSave[] | undefined): void {
-    this.groups = (groups ?? []).map((g) => ({ ...g, members: g.members.map((m) => ({ ...m })) }));
+    this.groups = (groups ?? [])
+      .filter((g) => PHASES.includes(g.phase))
+      .map((g) => ({ ...g, members: g.members.map((m) => ({ ...m })) }));
     this.tickTimer = 0;
+  }
+
+  bodiesToSave(): WaveBodySave[] {
+    return this.bodies.map((b) => ({ ...b, ids: [...b.ids], home: { ...b.home } }));
+  }
+
+  applyBodies(bodies: WaveBodySave[] | undefined): void {
+    this.bodies = (bodies ?? []).map((b) => ({ ...b, ids: [...b.ids], home: { ...b.home } }));
   }
 }

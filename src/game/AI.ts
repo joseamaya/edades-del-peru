@@ -179,8 +179,9 @@ export class AI {
     return [...this.game.buildings.values()].filter((b) => b.owner === this.playerId && !b.dead);
   }
 
+  /** The AI's fighting men; a broken wave running for the rear is not one of them until it rallies. */
   private soldiers(): Unit[] {
-    return this.myUnits().filter(isSoldier);
+    return this.myUnits().filter((u) => isSoldier(u) && !u.routed);
   }
 
   private center(): Building | null {

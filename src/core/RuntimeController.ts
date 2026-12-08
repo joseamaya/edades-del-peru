@@ -11,7 +11,7 @@ import { Projectile } from '../entities/Projectile';
 import { ProjectileView, updateProjectilePools } from '../rendering/ProjectileView';
 import { EntityView, reserveIds } from '../entities/EntityView';
 import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSync';
-import { elevationDamageMultiplier, ArmorProfile } from '../game/combat';
+import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../game/combat';
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
 import { distance2D } from '../util/math';
 import { CANAL_DRY_DROUGHT, CANAL_IRRIGATION_REACH, CANAL_WET_FLOW, canalIrrigationAt } from '../model/defs/canal';
@@ -385,6 +385,14 @@ export class RuntimeController {
     const bonusVs = from instanceof Unit ? from.stats.bonusVs : from?.bonusVs;
     const classBonus = attackerClass && bonusVs ? (bonusVs[targetClass] ?? 0) : 0;
     const elevated = target instanceof Unit && from?.pos ? elevationDamageMultiplier(from.pos.y, target.pos.y) : 1;
+    // The side the blow comes from: a man's own blow from where he stands, a shot from where it was fired.
+    // Guns and towers have no flank to find: a shell or a tower's arrow falls the same from any side.
+    // A named commander fights inside his guard, which closes round him: no one takes him from behind.
+    const source = from instanceof Unit ? from.pos : from?.origin;
+    const flanked =
+      target instanceof Unit && !target.tag && source && attackerClass && attackerClass !== 'siege'
+        ? flankMultiplier(target.yaw, target.pos, source, !(from instanceof Unit) || from.stats.range > 0)
+        : 1;
     const final = resolveAttackDamage({
       damage,
       damageType,
@@ -392,6 +400,7 @@ export class RuntimeController {
       armorMultiplier: armorMult,
       classBonus,
       elevation: elevated,
+      flank: flanked,
     });
     target.takeDamage(final, attackerId);
     bus.emit('fx:hit', { x: target.pos.x, z: target.pos.z });
@@ -511,7 +520,7 @@ export class RuntimeController {
   applyProjectileDamage(o: any, targetId: number | undefined): void {
     const impact = o.target as THREE.Vector3;
     const damageType: DamageClass = o.damageType ?? 'heavy';
-    const from = { owner: o.owner, attackerKind: o.attackerKind, bonusVs: o.bonusVs };
+    const from = { owner: o.owner, attackerKind: o.attackerKind, bonusVs: o.bonusVs, origin: o.from };
     if (o.area && o.area > 0) {
       const ground = new THREE.Vector3(impact.x, this.game.terrain.getHeight(impact.x, impact.z), impact.z);
       const targets = selectAreaTargets<Unit | Building>(

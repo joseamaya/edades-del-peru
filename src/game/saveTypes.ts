@@ -12,7 +12,7 @@ import type {
 } from '../core/types';
 import type { GameSettings } from '../core/Config';
 import type { ObjState } from '../campaign/types';
-import type { BattleGroupSave } from '../campaign/BattleGroups';
+import type { BattleGroupSave, WaveBodySave } from '../campaign/BattleGroups';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { MatchStatsSave } from './matchStats';
 
@@ -55,6 +55,10 @@ export interface UnitSave {
   combatStance: CombatStance;
   leashOrigin: { x: number; z: number } | null;
   moveSpeedLimit?: number | null;
+  /** Metres galloped toward a charge (`Unit.chargeRun`). */
+  chargeRun?: number;
+  /** A man of a broken wave (`Unit.routed`). */
+  routed?: boolean;
   buildEfficiency: number;
   gatherMultiplier: number;
   attackMultiplier: number;
@@ -135,6 +139,8 @@ export interface MissionSave {
   deferredActivations?: [string, boolean][];
   /** Formed enemy waves still marching or in their barrage (optional for older saves). */
   battleGroups?: BattleGroupSave[];
+  /** Formed enemy waves whose morale is tracked: standing, or broken and running (optional for older saves). */
+  waveBodies?: WaveBodySave[];
 }
 
 export interface TutorialSave {

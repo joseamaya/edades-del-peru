@@ -211,6 +211,16 @@ const NO_DROPSITE_GIVEUP = 2.5;
 const BLOCKED_GOAL_ARRIVAL_DIST = 12;
 /** Minimum defensive leash around the stance origin. */
 const LEASH_MIN_RADIUS = 6;
+/**
+ * The charge (plan step 4): a rider who has galloped this far (metres) at three quarters of his pace or more
+ * lands his first blow with the weight of the horse behind it.
+ */
+const CHARGE_RUN = 8;
+/** The charging blow, as a multiple of the rider's attack. */
+const CHARGE_BLOW = 1.5;
+/** Share of his top speed a rider must keep for the run to count; below a third he has reined in. */
+const CHARGE_PACE = 0.75;
+const CHARGE_STALL = 0.33;
 /** Distance from the leash origin at which a defensive unit stops returning. */
 const LEASH_RETURN_DIST = 1.5;
 /**
@@ -298,6 +308,10 @@ export class Unit {
   private retaliationTimer = 0;
   /** Group move speed cap (the slowest member), cleared by any non-move order. */
   moveSpeedLimit: number | null = null;
+  /** Metres a rider has galloped without striking (`CHARGE_RUN`); 0 for everyone else. */
+  chargeRun = 0;
+  /** A man of a broken wave running for the rear (`BattleGroups`): he does not turn to fight. */
+  routed = false;
   buildEfficiency = 1;
   gatherMultiplier = 1;
   attackMultiplier = 1;
@@ -975,7 +989,7 @@ export class Unit {
 
   /** Auto-attack of idle military units (AoE2 style). */
   private autoAttack(dt: number, time: number): void {
-    if (this.combatStance === 'pasivo') return;
+    if (this.combatStance === 'pasivo' || this.routed) return;
     if (this.kind === UnitKind.WORKER || this.kind === UnitKind.SCOUT || this.kind === UnitKind.CARAVAN) return;
     if (this.combatStance === 'defensivo') {
       const enemy = this.defensiveTarget();
@@ -1156,12 +1170,20 @@ export class Unit {
 
     // integrate without entering blocked terrain (slides along walls; escape allowed)
     this.integrateSafely(dt);
+    this.trackCharge(speed > cap ? cap : speed, dt);
 
     // smooth rotation
     let dy = this.targetYaw - this.yaw;
     while (dy > Math.PI) dy -= Math.PI * 2;
     while (dy < -Math.PI) dy += Math.PI * 2;
     this.yaw += dy * Math.min(1, dt * 10);
+  }
+
+  /** A rider's gallop builds the charge; reining in spends it (`CHARGE_RUN`). */
+  private trackCharge(speed: number, dt: number): void {
+    if (unitClassFor(this.kind) !== 'cavalry') return;
+    if (speed >= this.stats.speed * CHARGE_PACE) this.chargeRun += speed * dt;
+    else if (speed < this.stats.speed * CHARGE_STALL) this.chargeRun = 0;
   }
 
   /** Walking dust (shared by path and direct-approach movement). */
@@ -1522,7 +1544,10 @@ export class Unit {
 
   private attackTarget(target: any, time: number): void {
     if (this.attackCooldown <= 0) {
-      const dmg = this.stats.attack * this.attackMultiplier;
+      let dmg = this.stats.attack * this.attackMultiplier;
+      // A rider at the end of a gallop strikes with the horse's weight, once; then the melee is a melee.
+      if (this.chargeRun >= CHARGE_RUN) dmg *= CHARGE_BLOW;
+      this.chargeRun = 0;
       this.ctx.resolveDamage(this.id, target.id, dmg, this, this.stats.damageType);
       this.attackCooldown = this.stats.attackSpeed;
     }
@@ -2245,6 +2270,8 @@ export class Unit {
       combatStance: this.combatStance,
       leashOrigin: this.leashOrigin ? { ...this.leashOrigin } : null,
       moveSpeedLimit: this.moveSpeedLimit,
+      chargeRun: this.chargeRun,
+      routed: this.routed,
       buildEfficiency: this.buildEfficiency,
       gatherMultiplier: this.gatherMultiplier,
       attackMultiplier: this.attackMultiplier,
@@ -2275,6 +2302,8 @@ export class Unit {
       : this.combatStance === 'defensivo'
         ? { x: s.pos.x, z: s.pos.z }
         : null;
+    this.chargeRun = s.chargeRun ?? 0;
+    this.routed = s.routed ?? false;
     this.buildEfficiency = s.buildEfficiency;
     this.gatherMultiplier = s.gatherMultiplier;
     this.attackMultiplier = s.attackMultiplier;
