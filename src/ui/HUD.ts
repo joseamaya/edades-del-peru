@@ -251,7 +251,21 @@ const CSS = /* css */ `
   #ed-bottom-body { padding: 6px 8px; display: flex; flex-direction: row; align-items: flex-start; gap: 10px; }
   #ed-desc { flex: 0 0 250px; max-height: 140px; overflow-y: auto; font-size: 12px; color: var(--text-dim); line-height: 1.35; padding-right: 10px; border-right: 1px solid var(--line); }
   #ed-desc:empty { display: none; }
-  #ed-desc h3 { margin: 0 0 3px; font-size: 14px; color: var(--text); }
+  #ed-desc h3 { margin: 0; font-size: 14px; color: var(--text); font-family: Georgia, 'Times New Roman', serif; line-height: 1.15; }
+  #ed-desc .ed-desc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; }
+  #ed-desc .ed-desc-portrait { flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; border: 1px solid rgba(232,195,106,.55); border-radius: 2px;
+    background: radial-gradient(circle at 50% 35%, rgba(232,195,106,.18), rgba(10,9,7,.9) 70%); box-shadow: inset 0 0 0 2px rgba(8,7,5,.85), 0 0 0 1px rgba(0,0,0,.6); overflow: hidden; }
+  #ed-desc .ed-desc-portrait .ed-portrait, #ed-desc .ed-desc-portrait svg { width: 34px; height: 34px; }
+  #ed-desc .ed-hp { position: relative; height: 14px; margin: 2px 0 5px; border-radius: 2px; background: rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.25); overflow: hidden; }
+  #ed-desc .ed-hp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #7fd36f, #3f8f37); }
+  #ed-desc .ed-hp--mid i { background: linear-gradient(180deg, #f0c85a, #b08422); }
+  #ed-desc .ed-hp--low i { background: linear-gradient(180deg, #e8735a, #a3301f); }
+  #ed-desc .ed-hp span { position: relative; display: block; text-align: center; font-size: 10px; font-weight: 700; line-height: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
+  #ed-desc .ed-stat-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  #ed-desc .ed-stat { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid rgba(232,195,106,.22); border-radius: 2px; background: rgba(232,195,106,.06); font-size: 11px; color: var(--text-dim); }
+  #ed-desc .ed-stat b { color: var(--text); font-weight: 700; }
+  #ed-desc .ed-stance { color: var(--gold); }
+  #ed-desc .ed-counters { font-size: 11px; color: var(--text-dim); }
   #ed-desc .ed-hero-chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 5px; }
   #ed-desc .ed-hero-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px 1px 2px; border: 1px solid var(--line); border-left: 2px solid var(--accent, var(--gold)); border-radius: 3px; background: var(--panel-2); color: var(--text); font-size: 11px; line-height: 1.2; }
   #ed-desc .ed-hero-chip .ed-portrait { width: 18px; height: 18px; }
@@ -749,6 +763,16 @@ const MAX_TOASTS = 4;
 const MAX_ALERTS = 3;
 /** How long an idle toast stays before fading (ms). */
 const TOAST_LIFETIME = 2600;
+
+/** Small gilt glyphs for the selection card's stat chips (inline SVG, no assets). */
+const statSvg = (body: string): string =>
+  `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="#e8c36a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const STAT_ICON = {
+  attack: statSvg('<path d="M3 13L12 4M12 4h-3M12 4v3M5 9l2 2M2.5 13.5l1-1"/>'),
+  melee: statSvg('<path d="M3 3l10 10M13 3L3 13M3 5.5V3h2.5M13 5.5V3h-2.5"/>'),
+  range: statSvg('<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>'),
+  armor: statSvg('<path d="M8 1.8l5 1.8v4c0 3.2-2.2 5.4-5 6.6-2.8-1.2-5-3.4-5-6.6v-4z"/>'),
+};
 
 export class HUD {
   game: Game;
@@ -1922,7 +1946,7 @@ export class HUD {
   // --- panels ---
 
   private setDesc(icon: string, title: string, subtitle: string): void {
-    this.descEl.innerHTML = `<h3>${icon} ${title}</h3><div>${subtitle}</div>`;
+    this.descEl.innerHTML = `<div class="ed-desc-head"><span class="ed-desc-portrait">${icon}</span><h3>${title}</h3></div><div class="ed-desc-text">${subtitle}</div>`;
   }
 
   private clearGrid(): void {
@@ -2359,17 +2383,31 @@ export class HUD {
       const label = UNIT_CLASS_LABEL[unitClassFor(kind as keyof typeof UNIT_ARCHETYPES)];
       if (!weak.some((w) => w.startsWith(label))) weak.push(label);
     }
-    const counters = `${strong.length ? t('hud.unit.strong', { targets: strong.join(', ') }) : ''}${weak.length ? t('hud.unit.weak', { targets: weak.join(', ') }) : ''}`;
-    return t('hud.unit.stats', {
+    const counters = [
+      strong.length ? t('hud.unit.strong', { targets: strong.join(', ') }) : '',
+      weak.length ? t('hud.unit.weak', { targets: weak.join(', ') }) : '',
+    ]
+      .filter(Boolean)
+      .join('<br>');
+    const hpPct = u.maxHp > 0 ? Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)) : 0;
+    const hpTone = hpPct > 60 ? 'ok' : hpPct > 30 ? 'mid' : 'low';
+    const chip = (icon: string, label: string, value: string): string =>
+      `<span class="ed-stat" title="${label}" aria-label="${label}: ${value}">${icon}<b>${value}</b></span>`;
+    const ranged = myClass === 'ranged';
+    return `<div class="ed-hp ed-hp--${hpTone}"><i style="width:${hpPct.toFixed(1)}%"></i><span>${t('hud.unit.hp', {
       hp: Math.ceil(u.hp),
       maxHp: Math.ceil(u.maxHp),
-      attack: formatStat(stats.attack),
-      range: formatStat(stats.range),
-      armor: formatStat(stats.heavyArmor),
-      counters,
-      stance,
-      stanceLabel: STANCE_LABEL[u.combatStance],
-    });
+    })}</span></div><div class="ed-stat-row">${chip(STAT_ICON.attack, t('hud.unit.stat.attack'), formatStat(stats.attack))}${chip(
+      ranged ? STAT_ICON.range : STAT_ICON.melee,
+      t('hud.unit.stat.range'),
+      ranged ? formatStat(stats.range) : t('hud.unit.stat.melee'),
+    )}${chip(
+      STAT_ICON.armor,
+      t('hud.unit.stat.armor'),
+      `${formatStat(stats.lightArmor)} / ${formatStat(stats.heavyArmor)}`,
+    )}<span class="ed-stat ed-stance" title="${stance}">${STANCE_LABEL[u.combatStance]}</span></div>${
+      counters ? `<div class="ed-counters">${counters}</div>` : ''
+    }`;
   }
 
   private renderBuildingPanel(b: Building): void {

@@ -211,10 +211,13 @@ export const es = {
   'hud.unit.defensive': '🛡️ Defensivo',
   'hud.unit.passive': '🚶 Pasivo',
   'hud.unit.patrol': '⭕ Patrullar',
-  'hud.unit.strong': ' · Fuerte contra: {targets}',
-  'hud.unit.weak': ' · Débil contra: {targets}',
-  'hud.unit.stats':
-    'HP {hp}/{maxHp} · Daño {attack} · Rango {range} · Blindaje {armor}{counters} · <span title="{stance}">Postura: {stanceLabel}</span>',
+  'hud.unit.strong': 'Fuerte contra: {targets}',
+  'hud.unit.weak': 'Débil contra: {targets}',
+  'hud.unit.hp': 'HP {hp}/{maxHp}',
+  'hud.unit.stat.attack': 'Daño',
+  'hud.unit.stat.range': 'Alcance',
+  'hud.unit.stat.melee': 'Cuerpo a cuerpo',
+  'hud.unit.stat.armor': 'Armadura (ligera / pesada)',
 
   'hud.building.underConstruction': 'En construcción',
   'hud.building.buy': 'Comprar {resource}',
