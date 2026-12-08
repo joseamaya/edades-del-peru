@@ -659,10 +659,22 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
       },
       {
+        id: 'galgas',
+        text: 'Las galgas son piedra: los obreros la sacan de las canteras y la guardan en el centro. Con el círculo de las galgas activo, abre su ficha en el mapa y entrega la piedra; luego mantén obreros en la ladera mientras las amontonan. Comen mientras trabajan.',
+        gateObjective: 'a2_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
+      },
+      {
         id: 'emboscada',
         text: 'Una emboscada espera: pon a tus tropas en postura «Pasivo» dentro del paso para que no salgan a perseguir antes de tiempo, y cámbiala a «Agresivo» cuando la columna chilena entre.',
         gateObjective: 'a2_galgas',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_galgas' },
+      },
+      {
+        id: 'acopio',
+        text: 'Tras Concepción, las comunidades abastecen a las montoneras: entrega la comida en el acopio desde su ficha, mantén obreros allí para armar las cargas y luego sal a hostigar la columna que se retira hacia La Oroya.',
+        gateObjective: 'a4_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_oroya' },
       },
     ],
   },

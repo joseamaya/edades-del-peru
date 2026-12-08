@@ -320,8 +320,8 @@ const BUDGETS = {
   m9_guerra_pacifico_battle: { sceneTriangles: 580_000, sceneDrawCalls: 555, kitTriangles: 43_000, kitDrawCalls: 15 },
   // m_miraflores: 732,571 / 634, 70 rigs.
   m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 685, kitTriangles: 104_000, kitDrawCalls: 24 },
-  // m_brena: 722,586 / 593, 73 rigs.
-  m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 16 },
+  // m_brena: 708,937 / 505 at the ambush, galgas standing (2026-12-08); the works add kit draw calls.
+  m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 22 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
@@ -389,7 +389,7 @@ const BATTLE_STAGES = {
   m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
   m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
   m_miraflores: { triggers: ['t_trinchera'], seconds: 15 },
-  m_brena: { triggers: ['t_comunidades'], seconds: 15 },
+  m_brena: { triggers: ['t_galgas_listas'], seconds: 15 },
 };
 
 /** Late views staged from the mission's own roster (see the late branch below). */

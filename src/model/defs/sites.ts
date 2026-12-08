@@ -33,6 +33,7 @@ import {
 } from './realFelipeWorks';
 import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
+import { BRENA_ACOPIO, BRENA_GALGAS, BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
 import {
   MIRAFLORES_AMBULANCIA,
   MIRAFLORES_PHASE_PLAN,
@@ -1159,8 +1160,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: INDEPENDENCE_GROUND_SIZE, weights: INDEPENDENCE_GROUND },
     },
     pathCellSize: 1,
-    heritageProxies: [],
-    blockers: brenaCityBlockers(),
+    // The resistance's works by act: the galgas above the pass (Act II), the communities' depot (Act IV).
+    phases: BRENA_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'brena_galgas', ...BRENA_GALGAS, w: 14, d: 8, h: 2 },
+      { id: 'brena_acopio', ...BRENA_ACOPIO, w: 22, d: 12, h: 2 },
+    ],
+    heritageSince: { brena_galgas: 'galgas_obras', brena_acopio: 'acopio_obras' },
+    blockers: [...brenaCityBlockers(), ...brenaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
     // The mission overrides this with its Concepción keepout (0.6); this default covers the camp.

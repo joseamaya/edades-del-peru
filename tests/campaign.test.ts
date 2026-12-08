@@ -452,7 +452,7 @@ describe('campaign educational content', () => {
       ['m9_guerra_pacifico', 5],
       ['m_tarapaca', 5],
       ['m_miraflores', 4],
-      ['m_brena', 2],
+      ['m_brena', 4],
     ] as const) {
       const mis = MISSIONS.find((m) => m.id === id)!;
       expect(mis.tutorial, `${id} tutorial flag`).toBe(true);

@@ -855,7 +855,10 @@ slot is absent (offline / without assets).
   `intro-{linea,trinchera,reductos,retirada,epilogo}` (2026-12-08: `intro-linea`, `intro-trinchera` and the
   recaptured `intro-retirada` show the redoubt line in the truce, the fascine trench going up and the field
   ambulance on the road to Lima, inferred abstractions, at the site phases their act cards open on, with the
-  three redoubts staged at the mission's nodes; `intro-reductos` was recaptured with the earthwork redoubts); `m_brena` uses `intro-{mantaro,galgas,huamachuco,epilogo}`.
+  three redoubts staged at the mission's nodes; `intro-reductos` was recaptured with the earthwork redoubts); `m_brena` uses
+  `intro-{mantaro,galgas,huamachuco,acopio,epilogo}` (2026-12-08: the recaptured `intro-galgas` and the new
+  `intro-acopio` show the galgas going up above the pass and the communities' depot south of Concepción,
+  inferred abstractions, at the site phases their act cards open on).
 - **Content**: project-owned game renders (the reused Arica desert terrace, the Lima colonial kit at the
   `ciudad` phase and the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
   abstractions where the repo has no surveyed heightfield (Tarapacá, La Breña); they are recreations of

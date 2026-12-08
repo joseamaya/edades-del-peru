@@ -186,6 +186,14 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_miraflores') return null;
     return { ...save, version: 28 };
   },
+  // v28 → v29 rebuilt m_brena into four acts (the communities, the galgas above the pass and the ambush, Concepción,
+  // the communities' depot and La Oroya) with site phases: a mid-mission save points at objectives that no
+  // longer exist.
+  28: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_brena') return null;
+    return { ...save, version: 29 };
+  },
 };
 
 export type MigrationResult =

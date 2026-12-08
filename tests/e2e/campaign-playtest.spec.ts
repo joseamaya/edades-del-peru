@@ -1912,6 +1912,211 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
   expect(errors).toEqual([]);
 });
 
+test('plays El brujo de los Andes in four acts: the communities, the galgas and the ambush, Concepción, the stores and La Oroya', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m_brena&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'El brujo de los Andes' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const caceres = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'caceres') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !caceres || workers.length < 3) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    // Cáceres directs the campaign from the camp: a real player keeps him out of the fighting.
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u !== caceres)
+        .map((u: any) => u.id);
+    const point = (id: string) => m.getObjectiveAnchor(id) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    // Like a player, the army goes for whoever comes within 35 m of the ground it holds.
+    const engage = (at: { x: number; z: number }) => {
+      const foe = ([...g.units.values()] as any[])
+        .filter((u) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - at.x, u.pos.z - at.z) <= 35)
+        .sort((a, b) => Math.hypot(a.pos.x - at.x, a.pos.z - at.z) - Math.hypot(b.pos.x - at.x, b.pos.z - at.z))[0];
+      attackMove(army(), foe ? { x: foe.pos.x, z: foe.pos.z } : at);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
+      for (const u of crew) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    // A community house is placed and built with the same `place` + `build` orders a player gives.
+    const raise = (x: number, z: number) => {
+      const spot = g.findFreeSpot(x, z, 2);
+      if (!spot || !g.executeCommand({ kind: 'place', building: 'house', x: spot.x, z: spot.z }, false)) return false;
+      const house = [...g.buildings.values()].find(
+        (b: any) =>
+          b.owner === 0 &&
+          b.kind === 'house' &&
+          !b.dead &&
+          Math.abs(b.pos.x - spot.x) < 0.01 &&
+          Math.abs(b.pos.z - spot.z) < 0.01,
+      ) as any;
+      if (!house) return false;
+      g.executeCommand(
+        { kind: 'order', unitIds: ids(workers), order: { kind: 'build', entityId: house.id }, clear: true },
+        false,
+      );
+      let wait = 0;
+      while (!house.constructionComplete && !house.dead && wait < 120) {
+        bot.run(2);
+        wait += 2;
+      }
+      return Boolean(house.constructionComplete);
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+    bot.move([caceres.id], camp.x - 4, camp.z - 4);
+
+    // Act I: the workers raise a house in each of the three Mantaro communities.
+    const piedraBefore = bot.state('a2_piedra');
+    const nodes = m.def.objectives.find((o: any) => o.id === 'a1_comunidades').nodes as { dx: number; dz: number }[];
+    const houses = nodes.map((n) => raise(n.dx, n.dz));
+    const comunidades = runUntil('a1_comunidades', 30);
+
+    // Act II: the workers quarry stone, carry it to the slope above the pass and stack the galgas by a work
+    // turn; then the army holds the pass while the Chilean column walks into the rockfall.
+    phases.galgas_obras = g.sitePhase;
+    const galgasAt = point('a2_piedra');
+    const pass = point('a2_galgas');
+    const stoneII = stockUp('stone', 480, 540, galgasAt);
+    bot.move(ids(workers), galgasAt.x, galgasAt.z);
+    let loadsII = 0;
+    const piedra = runUntil('a2_piedra', 180, () => {
+      if (bot.deliver('brena_galgas')) loadsII++;
+    });
+    const obra = runUntil('a2_obra', 120, () => bot.move(ids(workers), galgasAt.x, galgasAt.z), 3);
+    phases.galgas = g.sitePhase;
+    bot.move(ids(workers), camp.x, camp.z);
+    const galgas = runUntil('a2_galgas', 300, () => engage(pass), 4);
+
+    // Act III: the army storms the Concepción garrison and clears the town.
+    const town = point('a3_concepcion');
+    const concepcion = runUntil('a3_concepcion', 300, () => engage(town), 4);
+
+    // Act IV: the workers stock the communities' store, make up the loads, and the army harries the retreat.
+    phases.acopio_obras = g.sitePhase;
+    const store = point('a4_viveres');
+    const oroya = point('a4_oroya');
+    attackMove(army(), camp);
+    const foodIV = stockUp('food', 480, 400, camp);
+    bot.move(ids(workers), store.x, store.z);
+    let loadsIV = 0;
+    const viveres = runUntil('a4_viveres', 180, () => {
+      if (bot.deliver('brena_acopio')) loadsIV++;
+    });
+    const acopio = runUntil('a4_acopio', 120, () => bot.move(ids(workers), store.x, store.z), 3);
+    phases.acopio = g.sitePhase;
+    const hostiga = runUntil('a4_oroya', 300, () => engage(oroya), 4);
+    bot.run(3);
+    return {
+      setup: true,
+      piedraBefore,
+      houses,
+      comunidades,
+      stoneII,
+      piedra,
+      loadsII,
+      obra,
+      galgas,
+      concepcion,
+      foodIV,
+      viveres,
+      loadsIV,
+      acopio,
+      hostiga,
+      phases,
+      marks,
+      caceresAlive: !caceres.dead,
+      minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      ended: m.ended as boolean,
+      won: m.won as boolean | null,
+    };
+  });
+  const why = JSON.stringify(out);
+  test.info().annotations.push({ type: 'brena-bot', description: why });
+  expect(out.setup, why).toBe(true);
+  expect(out.phases?.start, 'the valley opens on the communities').toBe('comunidades');
+  expect(out.piedraBefore, 'the galgas wait for the communities').toBe('pendiente');
+  expect(out.houses, why).toEqual([true, true, true]);
+  expect(out.comunidades, why).toBe('completed');
+  expect(out.phases?.galgas_obras, 'the galgas works start with Act II').toBe('galgas_obras');
+  expect(out.piedra, why).toBe('completed');
+  expect(out.obra, why).toBe('completed');
+  expect(out.phases?.galgas, 'the galgas stand after the work turn').toBe('galgas');
+  expect(out.galgas, why).toBe('completed');
+  expect(out.concepcion, why).toBe('completed');
+  expect(out.phases?.acopio_obras, 'the store works start with Act IV').toBe('acopio_obras');
+  expect(out.viveres, why).toBe('completed');
+  expect(out.acopio, why).toBe('completed');
+  expect(out.phases?.acopio, 'the store stands after the work turn').toBe('acopio');
+  expect(out.hostiga, why).toBe('completed');
+  expect(out.caceresAlive, why).toBe(true);
+  // Pacing lock, like the other four-act missions.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('brena_site');
+  expect(out.ended, why).toBe(true);
+  expect(out.won, why).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and the House of the Sun', async ({
   page,
 }) => {

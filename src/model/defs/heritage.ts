@@ -62,6 +62,8 @@ export type HeritageBuildingId =
   | 'tarapaca_convoy'
   | 'miraflores_trinchera'
   | 'miraflores_ambulancia'
+  | 'brena_galgas'
+  | 'brena_acopio'
   | 'arica_fuertes'
   | 'arica_morro';
 
@@ -756,6 +758,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'herida y retirada de Cáceres documentadas; la ambulancia es inferida',
     citation: 'Cáceres, Memorias; Basadre, t. VIII; Sater 2007',
     sources: ['docs/historia/campanas/miraflores.md'],
+  },
+  brena_galgas: {
+    id: 'brena_galgas',
+    name: 'Galgas del paso',
+    sector: 'República',
+    role: 'Las piedras amontonadas sobre el paso para la emboscada',
+    summary:
+      'En la campaña de la Breña (1881–1883) las montoneras y las comunidades del Mantaro emboscaron a las columnas chilenas en los pasos de la sierra, a menudo haciendo rodar galgas, grandes piedras, desde las laderas. Las galgas y las emboscadas están documentadas; este parapeto y su lugar sobre el paso son una reconstrucción inferida.',
+    confidence: 'galgas y emboscadas documentadas; el parapeto es inferido',
+    citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
+    sources: ['docs/historia/campanas/brena.md'],
+  },
+  brena_acopio: {
+    id: 'brena_acopio',
+    name: 'Acopio de las comunidades',
+    sector: 'República',
+    role: 'Los víveres de las comunidades para las montoneras',
+    summary:
+      'El ejército de Cáceres en la sierra central vivía del apoyo de las comunidades campesinas, que le daban víveres, bestias y combatientes. En julio de 1882, tras la caída de Concepción, los chilenos evacuaron el valle del Mantaro y las montoneras los hostigaron. Este depósito al sur de Concepción es una reconstrucción inferida.',
+    confidence: 'apoyo de las comunidades y evacuación documentados; el depósito es inferido',
+    citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
+    sources: ['docs/historia/campanas/brena.md'],
   },
   arica_fuertes: {
     id: 'arica_fuertes',

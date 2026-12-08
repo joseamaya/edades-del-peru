@@ -7,7 +7,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
  * Capture the República arc's own in-engine intro, briefing and epilogue images:
  * Tarapacá (quebrada, heights, the midday rancho and the retreat's convoy at their site phases), Miraflores (the
  * line in the truce, the fascine trench and the field ambulance at their site phases, the redoubts)
- * and La Breña (Mantaro, ambush pass, Concepción). Game captures, never photographs.
+ * and La Breña (Mantaro, the galgas and the communities' depot at their site phases, Concepción). Game captures, never photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
  * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.
@@ -103,13 +103,13 @@ const SHOTS = [
     height: 48,
     time: 0.55,
   },
+  // La Breña, Act II: the comuneros stacking the galgas on the slope above the pass (`galgas_obras`).
   {
     mission: 'm_brena',
     dir: 'brena',
     id: 'galgas',
-    at: [154, 141],
-    height: 44,
-    time: 0.5,
+    phase: 'galgas_obras',
+    cinematic: { center: [158, 152], eye: [-12, 10, 16], look: [0, 1, 0], fov: 50, time: 0.5 },
   },
   {
     mission: 'm_brena',
@@ -118,6 +118,14 @@ const SHOTS = [
     at: [180, 95],
     height: 44,
     time: 0.45,
+  },
+  // Act IV: the communities' depot south of Concepción, loads being made up for the montoneras (`acopio_obras`).
+  {
+    mission: 'm_brena',
+    dir: 'brena',
+    id: 'acopio',
+    phase: 'acopio_obras',
+    cinematic: { center: [164, 120], eye: [-16, 11, 18], look: [0, 1, 0], fov: 50, time: 0.36 },
   },
   {
     mission: 'm_brena',
@@ -163,11 +171,6 @@ try {
           // phased act cards use the mission's own nodes, which leave the trench between redoubts 1 and 2 clear.
           const xs = shot.phase ? [72, 112, 152] : [92, 112, 132];
           for (const x of xs) g.spawnScriptedBuilding('fortress', 0, x, 190);
-        }
-        if (shot.mission === 'm_brena' && shot.id === 'galgas') {
-          // The card is the pass the column has to cross, so stage the column the ambush waits for.
-          const [x, z] = shot.at;
-          for (let i = 0; i < 6; i++) g.spawnScriptedUnit('chile_infante', 1, x - 6 + i * 2.4, z + 12 + i * 0.6);
         }
         g.trees.kitLod0Radius = 60;
         g.sky.setTimeOfDay(shot.time ?? 0.5);

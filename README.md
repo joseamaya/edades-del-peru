@@ -32,9 +32,9 @@ missions of the last arc have their openings measured
 
 Known limitations for 0.2.1:
 
-- The seven missions added on 2026-11-18 have an automated no-cheat full path
-  (`tests/e2e/release-playtest.spec.ts`) and are **pending a final human no-cheat playtest**; their save
-  coverage is the mission opening, not a mid-act save.
+- The seven missions added on 2026-11-18 now play in four acts, each with its own no-cheat four-act
+  playtest in `tests/e2e/campaign-playtest.spec.ts` and a mid-act save; they are **pending a final human
+  no-cheat playtest**.
 - Campaign progress stored by 0.1.0 is migrated from its single mission count, which is approximate.
 
 ## Media
@@ -97,13 +97,13 @@ released mission; all five chapters are open from the start today. Twenty missio
 catalogue entries remain in development. The other thirteen missions of the approved redesign are reserved
 for a later expansion.
 
-| Campaign                      | Focus                                         | Launch catalogue            |
-| ----------------------------- | --------------------------------------------- | --------------------------- |
-| **Culturas Preincas**         | Caral, Chavín, Moche/Recuay, Wari             | **4 playable**              |
-| **El Tahuantinsuyo**          | From the Ayar myth to the civil war           | **4 playable**              |
-| **El Virreinato**             | From the founding of Lima to Túpac Amaru II   | **4 playable**              |
-| **La Independencia**          | From the Cusco junta to the Real Felipe       | **4 playable**              |
-| **La República**              | From Tarapacá to the Breña                    | **4 playable**              |
+| Campaign              | Focus                                       | Launch catalogue |
+| --------------------- | ------------------------------------------- | ---------------- |
+| **Culturas Preincas** | Caral, Chavín, Moche/Recuay, Wari           | **4 playable**   |
+| **El Tahuantinsuyo**  | From the Ayar myth to the civil war         | **4 playable**   |
+| **El Virreinato**     | From the founding of Lima to Túpac Amaru II | **4 playable**   |
+| **La Independencia**  | From the Cusco junta to the Real Felipe     | **4 playable**   |
+| **La República**      | From Tarapacá to the Breña                  | **4 playable**   |
 
 The launch catalogue is recorded in [`docs/design/campaign-redesign.md`](./docs/design/campaign-redesign.md);
 the thirteen expansion missions keep their ids and copy but are not shown in the menu. Skirmish is hidden
@@ -145,7 +145,7 @@ The game teaches history while you play:
 | Queue orders / rally point   | Shift + Right button                  |
 | Pan                          | WASD / arrows / edges / middle button |
 | Zoom                         | Wheel                                 |
-| Last battle / center base    | Space / **H** (centro de la ciudad)           |
+| Last battle / center base    | Space / **H** (centro de la ciudad)   |
 | Build platform / dwelling    | G / V                                 |
 | Rotate camera (optional)     | Z / X                                 |
 | Follow unit (toggle)         | **F**                                 |

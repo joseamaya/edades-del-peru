@@ -65,6 +65,8 @@ describe('campaign heritage buildings', () => {
       'tarapaca_convoy',
       'miraflores_trinchera',
       'miraflores_ambulancia',
+      'brena_galgas',
+      'brena_acopio',
       'arica_fuertes',
       'arica_morro',
       'tambotoco_acequia',

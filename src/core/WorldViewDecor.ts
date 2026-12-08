@@ -79,6 +79,7 @@ import {
   MIRAFLORES_INDEPENDENCE_WORKS_LAYOUT,
   MIRAFLORES_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/mirafloresWorks';
+import { BRENA_CREWS, BRENA_CUSCO_WORKS_LAYOUT, BRENA_INDEPENDENCE_WORKS_LAYOUT } from '../model/defs/brenaWorks';
 import {
   ARICA_CREWS,
   ARICA_CUSCO_WORKS_LAYOUT,
@@ -680,8 +681,14 @@ export class WorldViewDecor {
       // Ayacucho also draws the army's works by phase: the review camp and the bivouac (Independence kit),
       // the rations and the firewood (Cusco kit).
       const works = def.id === 'independence_site';
+      // The Breña draws the resistance's galgas and the communities' depot by phase.
+      const brena = def.id === 'brena_site' && def.phases;
       if (layout) {
-        const places = works ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT] : layout;
+        const places = works
+          ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT]
+          : brena
+            ? [...layout, ...BRENA_INDEPENDENCE_WORKS_LAYOUT]
+            : layout;
         spawnKitCity('independence_city', 'independence', places, def.phases ?? INDEPENDENCE_PHASE_PLAN, (city) => {
           this.game.independenceCity = city;
         });
@@ -718,6 +725,25 @@ export class WorldViewDecor {
             }),
             crew(AYACUCHO_CREWS.bivouac, { cast: soldier }),
           ]);
+        }
+      }
+      if (brena && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', BRENA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The comuneros heap the galgas and bring the communities' supplies to the depot.
+          const comunero = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const crew = (spec: (typeof BRENA_CREWS)[keyof typeof BRENA_CREWS]) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: comunero,
+            });
+          this.spawnSiteCrews(current, [crew(BRENA_CREWS.galgas), crew(BRENA_CREWS.acopio)]);
         }
       }
     }

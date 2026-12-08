@@ -89,7 +89,8 @@ them; no `Major` or `Blocker` was raised.
 The only art work left is the optional P2/P3 polish tracked in B22.
 
 **0.2.0 closeout note (2026-11-19).** The seven missions added on 2026-11-18 now have a real-command,
-no-cheat full path in `tests/e2e/release-playtest.spec.ts` (nightly slow tier): place/build/move/attack-move
+no-cheat full path in `tests/e2e/release-playtest.spec.ts` (nightly slow tier; retired on 2026-12-08 when the
+last of the seven, Breña, gained its own four-act playtest in `campaign-playtest.spec.ts`): place/build/move/attack-move
 only, with no injected resources, health or objective states. Their **Tests** gate moves to **M**; **Play**
 stays **P** because the project's own gate requires a human no-cheat playtest; that pass is the first
 post-release validation and is declared in the 0.2.0 notes. **Persistence** stays **P** for the same seven:

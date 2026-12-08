@@ -26,38 +26,40 @@
 - **Mapa**: `andes`, con un transecto comprimido del valle del Mantaro: el río (permanente, con un vado),
   las comunidades de la margen oeste, el paso, Concepción al norte, Marcavalle y Pucará al sur, y el camino a
   Ayacucho. Huamachuco (La Libertad) queda a unos 540 km al norte y no está en el mapa.
-- **En el juego**: tres actos situados en 1882. El jugador organiza la red de comunidades, embosca una
-  columna en el paso y, en la **ofensiva de julio de 1882**, asalta la guarnición chilena de Concepción y
-  hostiga la evacuación chilena del valle hacia La Oroya. Huamachuco (10 de julio de 1883) —el ataque
+- **En el juego**: cuatro actos situados en 1882 (2026-12-08). El jugador organiza la red de comunidades,
+  lleva piedra y amontona las galgas sobre el paso, embosca allí la columna chilena y, en la **ofensiva de
+  julio de 1882**, asalta la guarnición chilena de Concepción; luego abastece el acopio de las comunidades,
+  arma las cargas de las montoneras y hostiga la evacuación chilena del valle hacia La Oroya. Huamachuco (10 de julio de 1883) —el ataque
   peruano al cerro Sazón, la munición agotada, la carga chilena y la huida de Cáceres a Ayacucho— se cuenta
   en el epílogo, no se juega. La violencia contra combatientes y civiles se narra sin espectáculo. La única
   pieza de artillería es capturada y scriptada: la guerrilla no tiene taller de artillería.
 
 ## Tabla de certeza
 
-| Elemento | Estado | Fuente / nota |
-| --- | --- | --- |
-| Campaña de la Breña (1881–1883) | Documentado | Cáceres, *Memorias*; Basadre; Sater. |
-| Cáceres al mando | Documentado | Bibliografía. |
-| Galgas y emboscadas | Documentado | La investigación previa las describe como táctica central. |
-| Red de comunidades campesinas | Documentado en lo general | Manrique y Mallon discuten su agenda y autonomía. |
-| Pucará, Marcavalle y Concepción | Documentado | Partes y bibliografía; cifras dispares. |
-| Huamachuco (10 de julio de 1883) | Documentado | Unos 1440–1880 peruanos frente a unos 1736 chilenos; bajas peruanas muy altas. Cáceres ocupó el pueblo el 8; Gorostiaga se replegó al cerro Sazón; el 10 los peruanos atacaron, se quedaron sin munición y la caballería chilena rompió su línea. |
-| Ofensiva de julio de 1882 y evacuación chilena del valle | Documentado | Marcavalle y Pucará (9 jul), Concepción (9–10 jul); evacuación chilena entre el 6 y el 18 de julio. Wikipedia: Campaña de la Breña. |
-| Río Mantaro con un vado | Abstracción | El Mantaro es un río permanente (Britannica); el mapa lo reduce a un cauce con agua y un solo vado. |
-| Fusilamiento de prisioneros y heridos | Documentado | Por orden de Lynch; se narra sin escenificarlo. |
-| Leoncio Prado fusilado | Documentado | Bibliografía. |
-| Tratado de Ancón (20 de octubre de 1883) | Documentado | Bibliografía. |
-| Grado de «nacionalismo» campesino | Debatido | Manrique, Mallon y Bonilla; el juego no lo resuelve. |
-| Sitio y campamento de la Breña | Abstracción | El `brena_site` reutiliza el kit de arquitectura de la Independencia para el campamento, sobre el relieve propio de la misión (`MANTARO_HEIGHTFIELD`, `scripts/build_geographic_heightmaps.py`). |
+| Elemento                                                                                                   | Estado                    | Fuente / nota                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Campaña de la Breña (1881–1883)                                                                            | Documentado               | Cáceres, _Memorias_; Basadre; Sater.                                                                                                                                                                                                                                |
+| Cáceres al mando                                                                                           | Documentado               | Bibliografía.                                                                                                                                                                                                                                                       |
+| Galgas y emboscadas                                                                                        | Documentado               | La investigación previa las describe como táctica central.                                                                                                                                                                                                          |
+| Red de comunidades campesinas                                                                              | Documentado en lo general | Manrique y Mallon discuten su agenda y autonomía.                                                                                                                                                                                                                   |
+| Pucará, Marcavalle y Concepción                                                                            | Documentado               | Partes y bibliografía; cifras dispares.                                                                                                                                                                                                                             |
+| Huamachuco (10 de julio de 1883)                                                                           | Documentado               | Unos 1440–1880 peruanos frente a unos 1736 chilenos; bajas peruanas muy altas. Cáceres ocupó el pueblo el 8; Gorostiaga se replegó al cerro Sazón; el 10 los peruanos atacaron, se quedaron sin munición y la caballería chilena rompió su línea.                   |
+| Ofensiva de julio de 1882 y evacuación chilena del valle                                                   | Documentado               | Marcavalle y Pucará (9 jul), Concepción (9–10 jul); evacuación chilena entre el 6 y el 18 de julio. Wikipedia: Campaña de la Breña.                                                                                                                                 |
+| Río Mantaro con un vado                                                                                    | Abstracción               | El Mantaro es un río permanente (Britannica); el mapa lo reduce a un cauce con agua y un solo vado.                                                                                                                                                                 |
+| Fusilamiento de prisioneros y heridos                                                                      | Documentado               | Por orden de Lynch; se narra sin escenificarlo.                                                                                                                                                                                                                     |
+| Leoncio Prado fusilado                                                                                     | Documentado               | Bibliografía.                                                                                                                                                                                                                                                       |
+| Tratado de Ancón (20 de octubre de 1883)                                                                   | Documentado               | Bibliografía.                                                                                                                                                                                                                                                       |
+| Grado de «nacionalismo» campesino                                                                          | Debatido                  | Manrique, Mallon y Bonilla; el juego no lo resuelve.                                                                                                                                                                                                                |
+| Galgas sobre el paso y acopio de las comunidades al sur de Concepción (misión en cuatro actos, 2026-12-08) | Inferido                  | Las galgas, las emboscadas y el apoyo en víveres de las comunidades están documentados en general; el emplazamiento de las galgas y del acopio, la piedra y la comida entregadas y los turnos de obra son una abstracción jugable (`src/model/defs/brenaWorks.ts`). |
+| Sitio y campamento de la Breña                                                                             | Abstracción               | El `brena_site` reutiliza el kit de arquitectura de la Independencia para el campamento, sobre el relieve propio de la misión (`MANTARO_HEIGHTFIELD`, `scripts/build_geographic_heightmaps.py`).                                                                    |
 
 ## Fuentes
 
-- Cáceres, A. *La guerra entre el Perú y Chile* (memorias, 1924).
-- Manrique, N. *Campesinado y nación* (1981/2022) y *Yawar Mayu* (1988).
-- Mallon, F. *The Defense of Community in Peru's Central Highlands* (1983).
-- Sater, W. *Andean Tragedy* (2007).
-- Basadre, J. *Historia de la República del Perú*.
+- Cáceres, A. _La guerra entre el Perú y Chile_ (memorias, 1924).
+- Manrique, N. _Campesinado y nación_ (1981/2022) y _Yawar Mayu_ (1988).
+- Mallon, F. _The Defense of Community in Peru's Central Highlands_ (1983).
+- Sater, W. _Andean Tragedy_ (2007).
+- Basadre, J. _Historia de la República del Perú_.
 - Wikipedia: [Campaña de la Breña](https://es.wikipedia.org/wiki/Campa%C3%B1a_de_la_Bre%C3%B1a) ·
   [Batalla de Huamachuco](https://es.wikipedia.org/wiki/Batalla_de_Huamachuco).
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).
