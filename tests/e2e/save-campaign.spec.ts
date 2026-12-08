@@ -305,11 +305,12 @@ test('saves and loads m9 during the bombardment', async ({ page }) => {
       t += dt;
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     };
-    // Act I -> Act II: the bombardment hold and Bolognesi's guard become active.
-    m.objState.set('a1_parlamento', 'completed');
-    step();
-    m.objState.set('a1_minas', 'completed');
-    step();
+    // Act I -> Act II: the summons, the mines and the eastern forts' parapets, then the bombardment hold and
+    // Bolognesi's guard become active.
+    for (const id of ['a1_parlamento', 'a1_minas', 'a1_piedra', 'a1_fuertes']) {
+      m.objState.set(id, 'completed');
+      step();
+    }
     // The hold counts a crew on the cuartel line, not the garrison's start south of the base: post three
     // soldiers there so the saved state carries real progress.
     const line = m.getObjectiveAnchor('a2_bombardeo') as { x: number; z: number };
