@@ -93,8 +93,10 @@ describe('rig far geometry', () => {
     mesh.name = 'Body_m';
     const brow = new THREE.SkinnedMesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial());
     brow.name = 'Eyebrows_m';
+    const eyes = new THREE.SkinnedMesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial());
+    eyes.name = 'Eyes_m';
     const root = new THREE.Group();
-    root.add(mesh, brow);
+    root.add(mesh, brow, eyes);
 
     const far = farGeometryFor(source)!;
     expect(far).not.toBeNull();
@@ -106,10 +108,12 @@ describe('rig far geometry', () => {
     setRigFar(root, true);
     expect(mesh.geometry).toBe(far);
     expect(brow.visible).toBe(false);
+    expect(eyes.visible).toBe(false);
     setRigFar(root, true);
     expect(mesh.geometry).toBe(far);
     setRigFar(root, false);
     expect(mesh.geometry).toBe(source);
     expect(brow.visible).toBe(true);
+    expect(eyes.visible).toBe(true);
   });
 });

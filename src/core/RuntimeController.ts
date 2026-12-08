@@ -11,6 +11,7 @@ import { Projectile } from '../entities/Projectile';
 import { ProjectileView, updateProjectilePools } from '../rendering/ProjectileView';
 import { EntityView, reserveIds } from '../entities/EntityView';
 import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSync';
+import { WaveExtras } from '../rendering/WaveExtras';
 import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../game/combat';
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
 import { distance2D } from '../util/math';
@@ -49,6 +50,8 @@ export interface DeathFx {
 export class RuntimeController {
   /** Frames drawn since the match started; the water refraction re-uses every other one. */
   private refractionFrame = 0;
+  /** The extras behind the formed waves; built on the first frame a mission tracks one. */
+  waveExtras: WaveExtras | null = null;
 
   constructor(private readonly game: Game) {}
 
@@ -957,6 +960,16 @@ export class RuntimeController {
       u.unitView?.sync(d, t);
       u.unitView?.updateLod(this.game.camera.camera.position);
       u.view?.faceHealthBar(this.game.camera.camera.quaternion);
+    }
+    // The extras behind the formed waves follow the men they march with (WaveExtras.ts).
+    const bodies = this.game.mission?.battleGroups.waveBodies;
+    if (bodies && !this.game.headless) {
+      this.waveExtras ??= new WaveExtras(this.game.scene, {
+        units: this.game.units,
+        heightAt: (x, z) => this.game.terrain.getHeight(x, z),
+        walkable: (x, z) => this.game.pathfinder.isWalkable(x, z),
+      });
+      this.waveExtras.sync(bodies, d);
     }
     // buildings
     for (const b of this.game.buildings.values()) {

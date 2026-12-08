@@ -768,6 +768,16 @@ try {
         const rows = [delta('units', unitGroups), delta('landmark', g.landmark ? [g.landmark] : [])];
         if (g.terrain?.group) rows.push(delta('terrain', [g.terrain.group]));
         if (g.groundCover?.group) rows.push(delta('ground-cover', [g.groundCover.group]));
+        // The unsimulated extras behind the formed waves (WaveExtras.ts): one instanced draw per wave.
+        const extras = [];
+        g.scene.traverse((o) => {
+          if (o.name === 'wave-extras' && o.visible && o.count > 0) extras.push(o);
+        });
+        if (extras.length) {
+          const row = delta('wave-extras', extras);
+          row.name = `wave-extras (${extras.reduce((n, o) => n + o.count, 0)} figures)`;
+          rows.push(row);
+        }
         const crewRoots = (g.siteCrews ?? []).map((c) => c.group).filter(Boolean);
         if (crewRoots.length) {
           rows.push(delta('site-crew', crewRoots));

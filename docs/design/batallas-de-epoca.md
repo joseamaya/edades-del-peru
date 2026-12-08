@@ -182,6 +182,7 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
    - Sin sombra para los rigs lejanos: una llamada menos por soldado, barato.
    - Soldados lejanos instanciados con animación horneada en textura.
    - Figurantes no simulados detrás de la línea, que sugieran el resto de la hueste.
+   Hecha en la sexta entrega, salvo la animación horneada; el detalle está en la sección 10.
 
 ## 5. Primera entrega: oleadas con formación en Yahuar Pampa
 
@@ -410,3 +411,66 @@ plantillas y el mismo fuego por filas, para que él también saque partido del f
   - Va al final de la fila de órdenes, para que las anteriores conserven su tecla.
 - **Lo que no cubre.** La moral sigue siendo solo del enemigo. Desbandar las tropas del jugador le
   quitaría el control de su ejército; queda para cuando haya una orden de reagrupar.
+
+## 10. Sexta entrega: multitudes más baratas
+
+Dos cambios. El primero ahorra llamadas de dibujo sin que se note nada. El segundo suma hombres a la
+vista sin sumar soldados a la simulación.
+
+- **Los ojos de los rigs lejanos no se dibujan** (`FAR_HIDDEN` en `src/rendering/rigLod.ts`). Con el
+  zoom por defecto, todo soldado está más allá de los 40 m del LOD lejano. A esa distancia, los ojos son
+  menos de un píxel, pero cada rig pagaba una llamada por ellos. Ya se ocultaban las cejas; ahora también
+  `Eyes_*`. Al acercarse, vuelven.
+- **Las sombras de los rigs se quedan.** El plan proponía quitárselas a los lejanos, pero con el zoom por
+  defecto todos son lejanos: la batalla entera perdería sus sombras largas y solo quedaría la mancha de
+  contacto (`BlobShadowPool`). Se nota, así que no se aplicó.
+- **Figurantes detrás de cada oleada formada** (`src/rendering/WaveExtras.ts`). Cada oleada enemiga que
+  se sigue por su moral (sección 8) lleva detrás un bloque de figurantes, que no se simulan:
+  - Hay 1,5 figurantes por cada hombre con que salió la oleada, y 60 como máximo. Su número baja en
+    proporción a las bajas.
+  - Forman en filas a 1,6 m, tras el último hombre de la oleada y tan anchos como su frente. Las posiciones
+    usan cuantiles, para que un jinete adelantado no estire el bloque. Se saltan el suelo que no se puede pisar. Cada uno
+    guarda su sitio de un fotograma a otro.
+  - Siguen el ancla y el rumbo de la oleada con suavidad y se balancean al marchar.
+  - Cuando la oleada se desbanda o muere, se desvanecen en una fracción de segundo. También se esconden
+    mientras ninguno de sus hombres es visible bajo la niebla de guerra.
+  - La figura se funde una vez por oleada a partir de un hombre del tipo más común: el rig en su postura
+    actual, coloreado por sus materiales y el tono medio de sus texturas, simplificado a 400 triángulos.
+  - Cada oleada cuesta un `InstancedMesh`: una llamada de dibujo y una de sombra, haya los figurantes que
+    haya.
+  - Son solo imagen: no se guardan en la partida, no combaten ni bloquean, y no existen en las partidas sin
+    pantalla.
+
+### Números
+
+Bench de batalla (`scripts/bench_scene.mjs --stage=battle --gpu --attribute`), antes y después, en
+llamadas de dibujo de la escena:
+
+| Misión             | Antes | Después | Figurantes |
+| ------------------ | ----: | ------: | ---------: |
+| m_lima_1821        |   689 |     616 |         33 |
+| m_junta_cusco      |   539 |     461 |         36 |
+| m_miraflores       |   632 |     566 |         45 |
+| m_brena            |   594 |     524 |         30 |
+| m9_guerra_pacifico |   505 |     452 |         29 |
+| m_tarapaca         |   287 |     234 |         24 |
+| m7_tupac_amaru     |   424 |     366 |         27 |
+| m_lima             |   466 |     430 |         18 |
+| m3_moche_recuay    |   327 |     329 |          4 |
+| m6_chimu_inca      |   441 |     443 |         27 |
+
+En las misiones de la Independencia y la República se ahorran de 50 a 80 llamadas. En las prehispánicas
+no hay ahorro, porque esos rigs no dibujan ojos aparte. Ahí los figurantes cuestan sus 2 a 4 llamadas.
+Cada figurante suma unos 800 triángulos entre la pasada principal y la de sombra. Con figuras de 400
+triángulos, todas las misiones caben en su presupuesto: m5_yahuar_pampa queda en 710 586 de 720 000 y
+m8_independencia en 599 902 de 605 000. m_vilcabamba no tiene figurantes, porque sus oleadas no son
+cuerpos formados.
+
+### Lo que queda
+
+- **Fundir el arma en la malla consolidada del rig**: una llamada menos por soldado. Se dejó por riesgo,
+  porque el arma cuelga del hueso de la mano y cambia con la unidad.
+- **Soldados lejanos instanciados con animación horneada en textura (VAT)**: es lo que llevaría la
+  escena a 200–300 hombres simulados. Es el paso caro.
+- **Figurantes para el ejército del jugador**: hoy solo los llevan las oleadas enemigas, que son las que
+  la moral sigue.

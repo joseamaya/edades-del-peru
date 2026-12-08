@@ -107,6 +107,11 @@ export class BattleGroups {
     return this.groups.length;
   }
 
+  /** The waves whose morale is tracked, for the extras that march behind them (`WaveExtras`). */
+  get waveBodies(): readonly Readonly<WaveBodySave>[] {
+    return this.bodies;
+  }
+
   /** Whether the wave of unit `id` stands, has broken, or is not tracked (tests). */
   moraleOf(id: number): 'standing' | 'routed' | null {
     const body = this.bodies.find((b) => b.ids.includes(id));
