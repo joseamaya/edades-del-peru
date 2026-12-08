@@ -252,19 +252,22 @@ const CSS = /* css */ `
   #ed-desc { flex: 0 0 250px; max-height: 140px; overflow-y: auto; font-size: 12px; color: var(--text-dim); line-height: 1.35; padding-right: 10px; border-right: 1px solid var(--line); }
   #ed-desc:empty { display: none; }
   #ed-desc h3 { margin: 0; font-size: 14px; color: var(--text); font-family: Georgia, 'Times New Roman', serif; line-height: 1.15; }
-  #ed-desc .ed-desc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; }
-  #ed-desc .ed-desc-portrait { flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; border: 1px solid rgba(232,195,106,.55); border-radius: 2px;
+  #ed-desc .ed-desc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 3px; }
+  #ed-desc .ed-desc-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  #ed-desc .ed-vitals { display: flex; align-items: center; gap: 6px; }
+  #ed-desc .ed-vitals .ed-hp { flex: 1; margin: 0; }
+  #ed-desc .ed-desc-portrait { flex: none; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; border: 1px solid rgba(232,195,106,.55); border-radius: 2px;
     background: radial-gradient(circle at 50% 35%, rgba(232,195,106,.18), rgba(10,9,7,.9) 70%); box-shadow: inset 0 0 0 2px rgba(8,7,5,.85), 0 0 0 1px rgba(0,0,0,.6); overflow: hidden; }
-  #ed-desc .ed-desc-portrait .ed-portrait, #ed-desc .ed-desc-portrait svg { width: 34px; height: 34px; }
+  #ed-desc .ed-desc-portrait .ed-portrait, #ed-desc .ed-desc-portrait svg { width: 31px; height: 31px; }
   #ed-desc .ed-hp { position: relative; height: 14px; margin: 2px 0 5px; border-radius: 2px; background: rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.25); overflow: hidden; }
   #ed-desc .ed-hp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #7fd36f, #3f8f37); }
   #ed-desc .ed-hp--mid i { background: linear-gradient(180deg, #f0c85a, #b08422); }
   #ed-desc .ed-hp--low i { background: linear-gradient(180deg, #e8735a, #a3301f); }
   #ed-desc .ed-hp span { position: relative; display: block; text-align: center; font-size: 10px; font-weight: 700; line-height: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
-  #ed-desc .ed-stat-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
-  #ed-desc .ed-stat { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid rgba(232,195,106,.22); border-radius: 2px; background: rgba(232,195,106,.06); font-size: 11px; color: var(--text-dim); }
+  #ed-desc .ed-stat-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 3px; }
+  #ed-desc .ed-stat { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border: 1px solid rgba(232,195,106,.22); border-radius: 2px; background: rgba(232,195,106,.06); font-size: 11px; color: var(--text-dim); }
   #ed-desc .ed-stat b { color: var(--text); font-weight: 700; }
-  #ed-desc .ed-stance { color: var(--gold); }
+  #ed-desc .ed-stance { flex: none; color: var(--gold); font-size: 10px; letter-spacing: .4px; text-transform: uppercase; }
   #ed-desc .ed-counters { font-size: 11px; color: var(--text-dim); }
   #ed-desc .ed-hero-chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 5px; }
   #ed-desc .ed-hero-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px 1px 2px; border: 1px solid var(--line); border-left: 2px solid var(--accent, var(--gold)); border-radius: 3px; background: var(--panel-2); color: var(--text); font-size: 11px; line-height: 1.2; }
@@ -1947,8 +1950,9 @@ export class HUD {
 
   // --- panels ---
 
-  private setDesc(icon: string, title: string, subtitle: string): void {
-    this.descEl.innerHTML = `<div class="ed-desc-head"><span class="ed-desc-portrait">${icon}</span><h3>${title}</h3></div><div class="ed-desc-text">${subtitle}</div>`;
+  /** The selection card: framed portrait, title (with `vitals`, e.g. a health bar, under it) and body. */
+  private setDesc(icon: string, title: string, subtitle: string, vitals = ''): void {
+    this.descEl.innerHTML = `<div class="ed-desc-head"><span class="ed-desc-portrait">${icon}</span><div class="ed-desc-id"><h3>${title}</h3>${vitals}</div></div><div class="ed-desc-text">${subtitle}</div>`;
   }
 
   private clearGrid(): void {
@@ -2287,6 +2291,7 @@ export class HUD {
       commander
         ? `${commander.hero ? `${t('hud.unit.hero')} · ` : ''}${this.commanderRole(commander.id, commander.role)}<br>${this.unitDesc(first)}`
         : `${chips}${this.unitDesc(first)}`,
+      this.unitVitals(first),
     );
     this.clearGrid();
     // summary by type (click = select only that type) — AoE2 style
@@ -2372,7 +2377,6 @@ export class HUD {
       });
     }
     const stats = u.stats;
-    const stance = STANCE_TOOLTIP[u.combatStance];
     const bonuses = Object.entries(stats.bonusVs ?? {}).map(([cls, value]) => ({
       label: UNIT_CLASS_LABEL[cls as keyof typeof UNIT_CLASS_LABEL],
       value: value ?? 0,
@@ -2391,15 +2395,10 @@ export class HUD {
     ]
       .filter(Boolean)
       .join('<br>');
-    const hpPct = u.maxHp > 0 ? Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)) : 0;
-    const hpTone = hpPct > 60 ? 'ok' : hpPct > 30 ? 'mid' : 'low';
     const chip = (icon: string, label: string, value: string): string =>
       `<span class="ed-stat" title="${label}" aria-label="${label}: ${value}">${icon}<b>${value}</b></span>`;
     const ranged = myClass === 'ranged';
-    return `<div class="ed-hp ed-hp--${hpTone}"><i style="width:${hpPct.toFixed(1)}%"></i><span>${t('hud.unit.hp', {
-      hp: Math.ceil(u.hp),
-      maxHp: Math.ceil(u.maxHp),
-    })}</span></div><div class="ed-stat-row">${chip(STAT_ICON.attack, t('hud.unit.stat.attack'), formatStat(stats.attack))}${chip(
+    return `<div class="ed-stat-row">${chip(STAT_ICON.attack, t('hud.unit.stat.attack'), formatStat(stats.attack))}${chip(
       ranged ? STAT_ICON.range : STAT_ICON.melee,
       t('hud.unit.stat.range'),
       ranged ? formatStat(stats.range) : t('hud.unit.stat.melee'),
@@ -2407,9 +2406,17 @@ export class HUD {
       STAT_ICON.armor,
       t('hud.unit.stat.armor'),
       `${formatStat(stats.lightArmor)} / ${formatStat(stats.heavyArmor)}`,
-    )}<span class="ed-stat ed-stance" title="${stance}">${STANCE_LABEL[u.combatStance]}</span></div>${
-      counters ? `<div class="ed-counters">${counters}</div>` : ''
-    }`;
+    )}</div>${counters ? `<div class="ed-counters">${counters}</div>` : ''}`;
+  }
+
+  /** Health bar and combat stance under the card's title (the peaceful missions' civilians have neither). */
+  private unitVitals(u: Unit): string {
+    const mission = this.game.mission;
+    if (mission && !mission.def.enemy.active && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT)) return '';
+    const hpPct = u.maxHp > 0 ? Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)) : 0;
+    const hpTone = hpPct > 60 ? 'ok' : hpPct > 30 ? 'mid' : 'low';
+    const hp = t('hud.unit.hp', { hp: Math.ceil(u.hp), maxHp: Math.ceil(u.maxHp) });
+    return `<div class="ed-vitals"><div class="ed-hp ed-hp--${hpTone}"><i style="width:${hpPct.toFixed(1)}%"></i><span>${hp}</span></div><span class="ed-stance" title="${STANCE_TOOLTIP[u.combatStance]}">${STANCE_LABEL[u.combatStance]}</span></div>`;
   }
 
   private renderBuildingPanel(b: Building): void {
