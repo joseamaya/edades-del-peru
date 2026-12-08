@@ -59,6 +59,13 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   no longer drags (the 0.5 of the first pass, 3:33, felt slow in play). Any
   exception is documented here, and `tests/campaign-scale.test.ts` enforces the numbers for the missions
   listed as model missions.
+- **Exception: the 320 m pilot (Yahuar Pampa).** A playtest of the 20 missions found the 256 m maps were
+  not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
+  and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
+  points span almost the whole width, is the one trial at 320 m: the field and every position authored on
+  256 m stretch by 1.25 (`YAHUAR_STRETCH`, `yahuarPoint`), while buildings, units and the kit offsets
+  round each anchor keep their size, and `unitSpeedScale: 0.9` keeps the crossing at ≈2:28. Its painted
+  ground stays at 128 samples (one every ~2.5 m). Extend it to other missions only after playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the

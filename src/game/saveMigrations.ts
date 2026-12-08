@@ -194,6 +194,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_brena') return null;
     return { ...save, version: 29 };
   },
+  // v29 → v30 moved m5 onto the 320 m pilot map: its 256 m unit and camera positions cannot be carried over.
+  29: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm5_yahuar_pampa') return null;
+    return { ...save, version: 30 };
+  },
 };
 
 export type MigrationResult =

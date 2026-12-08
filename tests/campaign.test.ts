@@ -663,8 +663,9 @@ describe('campaign educational content', () => {
     const m5 = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
     expect(m5.modelMission).toBe(true);
     expect(m5.narrator).toBe('Cusi Yupanqui');
-    expect(m5.map.size).toBe(256);
-    expect(m5.unitSpeedScale).toBe(0.75);
+    // The 320 m pilot keeps the crossing band with faster feet (`model-mission-pattern.md` §3).
+    expect(m5.map.size).toBe(320);
+    expect(m5.unitSpeedScale).toBe(0.9);
     expect(m5.intro?.length).toBe(3);
     // Cinema intro: two in-engine stills of the mission and one campaign map.
     expect(m5.introStyle).toBe('cinema');

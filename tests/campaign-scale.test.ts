@@ -11,21 +11,27 @@ import { UnitKind } from '../src/core/types';
  */
 const CROSSING_MIN = 130;
 const CROSSING_MAX = 160;
+/**
+ * The 320 m pilot (§3): Yahuar Pampa's field stretches over a larger map and its men walk faster, so the
+ * crossing stays in the band; the 128-sample ground is then painted every ~2.5 m.
+ */
+const PILOT_SIZES: Record<string, number> = { m5_yahuar_pampa: 320 };
 
 describe('model-mission scale', () => {
   for (const mission of MISSIONS.filter((m) => m.modelMission)) {
-    it(`${mission.id} keeps the 256 m map, 2 m ground and crossing band`, () => {
-      expect(mission.map.size, `${mission.id} map size`).toBe(256);
+    const size = PILOT_SIZES[mission.id] ?? 256;
+    it(`${mission.id} keeps the ${size} m map, 2 m ground and crossing band`, () => {
+      expect(mission.map.size, `${mission.id} map size`).toBe(size);
 
       const siteId = mission.layout?.site?.id;
       expect(siteId, `${mission.id} has no authored site`).toBeTruthy();
       const site = getAuthoredSite(siteId!)!;
       // A mission may override its site's field (Phase 1/2); the scale rules follow what the mission runs.
       const field = mission.layout?.site?.heightField ?? site.heightField!;
-      expect(field.worldSize, `${mission.id} heightfield world size`).toBe(256);
+      expect(field.worldSize, `${mission.id} heightfield world size`).toBe(size);
       expect(field.ground?.size, `${mission.id} painted ground samples`).toBe(128);
       const groundStep = field.worldSize / ((field.ground?.size ?? 0) - 1);
-      expect(groundStep, `${mission.id} painted ground spacing`).toBeLessThanOrEqual(2.1);
+      expect(groundStep, `${mission.id} painted ground spacing`).toBeLessThanOrEqual(2.1 * (size / 256));
 
       const speed = getUnitStats(UnitKind.WORKER, mission.startingEra).speed * (mission.unitSpeedScale ?? 1);
       const crossing = mission.map.size / speed;

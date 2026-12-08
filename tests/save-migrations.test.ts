@@ -228,6 +228,13 @@ describe('save migrations', () => {
     const m2V28 = snapshot(28);
     m2V28.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V28).status).toBe('migrated');
+    // Yahuar Pampa moved onto the 320 m pilot map.
+    const oldM5Pilot = snapshot(29);
+    oldM5Pilot.settings = { missionId: 'm5_yahuar_pampa' } as never;
+    expect(migrateSave(oldM5Pilot).status).toBe('too-old');
+    const m2V29 = snapshot(29);
+    m2V29.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V29).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

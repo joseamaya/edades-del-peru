@@ -5,7 +5,7 @@ import { AUTHORED_SITES, LIMA_SITE_ORIGIN, getAuthoredSite, isLatePeriod } from 
 import { sampleAuthoredGround } from '../src/model/defs/authoredTerrain';
 import { MOCHE_COMPOSITION_SCALE } from '../src/model/defs/mocheSite';
 import { WARI_COMPOSITION_SCALE } from '../src/model/defs/wariSite';
-import { CHANCA_COMPOSITION_SCALE } from '../src/model/defs/chancaSite';
+import { CHANCA_COMPOSITION_SCALE, YAHUAR_STRETCH } from '../src/model/defs/chancaSite';
 import { CHIMU_COMPOSITION_SCALE } from '../src/model/defs/chimuSite';
 import { CUSCO_INCA_COMPOSITION_SCALE } from '../src/model/defs/cuscoIncaSite';
 import { INDEPENDENCE_COMPOSITION_SCALE } from '../src/model/defs/independenceSite';
@@ -57,18 +57,19 @@ describe('authored campaign sites', () => {
   it('keeps Yahuar Pampa on its authored Chanca site and heightfield', () => {
     const site = getAuthoredSite('chanca_site')!;
     expect(site.scale).toBeCloseTo(0.7 * CHANCA_COMPOSITION_SCALE, 3);
-    // Mirrored east-west (the Chancas came from the west): x 112.4 in the authored 160 m frame becomes 47.6.
-    expect(site.anchor.x).toBeCloseTo((160 - 112.4) * CHANCA_COMPOSITION_SCALE, 3);
-    expect(site.anchor.z).toBeCloseTo(60.8 * CHANCA_COMPOSITION_SCALE, 3);
-    expect(site.heightField?.worldSize).toBe(256);
+    // Mirrored east-west (the Chancas came from the west): x 112.4 in the authored 160 m frame becomes 47.6,
+    // then the 320 m pilot stretches the 256 m map by YAHUAR_STRETCH.
+    expect(site.anchor.x).toBeCloseTo((160 - 112.4) * CHANCA_COMPOSITION_SCALE * YAHUAR_STRETCH, 3);
+    expect(site.anchor.z).toBeCloseTo(60.8 * CHANCA_COMPOSITION_SCALE * YAHUAR_STRETCH, 3);
+    expect(site.heightField?.worldSize).toBe(320);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.ground?.weights.length).toBe(128 * 128 * 4);
     const painted = sampleAuthoredGround(site.heightField!, site.anchor.x, site.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the pucará terrace is painted dirt').toBeGreaterThan(0.2);
-    const pampa = sampleAuthoredGround(site.heightField!, 40, 140)!;
+    const pampa = sampleAuthoredGround(site.heightField!, 40 * YAHUAR_STRETCH, 140 * YAHUAR_STRETCH)!;
     expect(pampa[0], 'the pampa is painted grass').toBeGreaterThan(0.2);
-    const ridge = sampleAuthoredGround(site.heightField!, 12, 20)!;
+    const ridge = sampleAuthoredGround(site.heightField!, 12 * YAHUAR_STRETCH, 20 * YAHUAR_STRETCH)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['chanca_pucara', 'cusco_inticancha', 'yahuar_carmenca']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(22, 3);
@@ -135,7 +136,7 @@ describe('authored campaign sites', () => {
     expect(painted[1], 'the Ayacucho terrace is painted dirt').toBeGreaterThan(0.2);
     const pampa = sampleAuthoredGround(site.heightField!, 80, 60)!;
     expect(pampa[0], 'the high pampa is painted grass').toBeGreaterThan(0.2);
-    const ridge = sampleAuthoredGround(site.heightField!, 12, 20)!;
+    const ridge = sampleAuthoredGround(site.heightField!, 12 * YAHUAR_STRETCH, 20 * YAHUAR_STRETCH)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
     // The chapel, then the army's rations (Act I) and the bivouac on the pampa (Act III).
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['independence_chapel', 'rancas_viveres', 'quinua_vivac']);

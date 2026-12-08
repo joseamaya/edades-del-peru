@@ -1,4 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
+import { yahuarPoint } from './chancaSite';
 import { CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
 import type { SitePhasePlan } from './sitePhases';
 import { KILLKE_KIT_FOOTPRINTS } from './tambotocoCity';
@@ -15,7 +16,8 @@ import { KILLKE_KIT_FOOTPRINTS } from './tambotocoCity';
  *   yard beside it; the pircas have been cleared.
  * - `coricancha`: the House of the Sun stands finished.
  *
- * Positions are world metres on the 256 m map, mirrored like the rest of the field (`chancaPoint`). The base
+ * Positions are authored in world metres on the 256 m map, mirrored like the rest of the field (`chancaPoint`),
+ * and stretched onto the 320 m map (`yahuarPoint`); the offsets round each anchor keep their size. The base
  * pampa is a 5 m plateau; the House of the Sun sits on the 3 m terrace east of it, its gateway facing the
  * plaza.
  */
@@ -31,17 +33,17 @@ const FACE_WEST = -HALF_PI;
 const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: anchor.x + dx, z: anchor.z + dz });
 
 /** The Inticancha, then the House of the Sun, on the terrace east of the plaza. */
-export const YAHUAR_INTICANCHA = { x: 205, z: 148 } as const;
+export const YAHUAR_INTICANCHA = yahuarPoint({ x: 205, z: 148 } as const);
 /** The gateway of the House of the Sun (its front faces west): where the deliveries and the crew stand. */
-export const YAHUAR_INTICANCHA_GATE = { x: 191, z: 148 } as const;
+export const YAHUAR_INTICANCHA_GATE = yahuarPoint({ x: 191, z: 148 } as const);
 /** The masons' yard south of the works. */
-export const YAHUAR_STONE_YARD = { x: 205, z: 172 } as const;
+export const YAHUAR_STONE_YARD = yahuarPoint({ x: 205, z: 172 } as const);
 /**
  * The Carmenca approach: where the first column comes onto the plateau from the north-west. The pircas run
  * across it in three segments with gaps, so the defenders can still sally (Cieza, Señorío ch. XLV, describes
  * hidden pits with stones in the approaches; the game draws the parapets, not the pits).
  */
-export const YAHUAR_CARMENCA = { x: 139, z: 142 } as const;
+export const YAHUAR_CARMENCA = yahuarPoint({ x: 139, z: 142 } as const);
 /** Along the pirca line (south-west to north-east), one segment's spacing. */
 const CARMENCA_STEP = { dx: 8, dz: -8 };
 /** The pirca's long axis runs along the line: x' = x cos + z sin with the line heading (1, -1). */
@@ -113,16 +115,16 @@ export function yahuarCuscoBlockers() {
  */
 export const YAHUAR_CREWS = {
   townspeople: {
-    route: [{ x: 170, z: 150 }, { x: 186, z: 146 }, at(YAHUAR_INTICANCHA_GATE, -1, 0)],
+    route: [yahuarPoint({ x: 170, z: 150 }), yahuarPoint({ x: 186, z: 146 }), at(YAHUAR_INTICANCHA_GATE, -1, 0)],
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { killke: 5, defences: 5, coricancha: 6 } as Record<string, number>,
   },
   masons: {
-    route: [at(YAHUAR_STONE_YARD, -5, -1), { x: 192, z: 166 }, at(YAHUAR_INTICANCHA_GATE, 0, 5)],
+    route: [at(YAHUAR_STONE_YARD, -5, -1), yahuarPoint({ x: 192, z: 166 }), at(YAHUAR_INTICANCHA_GATE, 0, 5)],
     stations: [
-      { x: 194.5, z: 140, yaw: HALF_PI },
-      { x: 196, z: 160.5, yaw: Math.PI },
-      { x: 214, z: 160.5, yaw: Math.PI },
+      yahuarPoint({ x: 194.5, z: 140, yaw: HALF_PI }),
+      yahuarPoint({ x: 196, z: 160.5, yaw: Math.PI }),
+      yahuarPoint({ x: 214, z: 160.5, yaw: Math.PI }),
     ],
     phases: { rebuild_works: 8 } as Record<string, number>,
   },
