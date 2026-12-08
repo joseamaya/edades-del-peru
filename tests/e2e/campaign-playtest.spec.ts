@@ -2772,17 +2772,23 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
       4,
     );
 
-    // Act IV: the break-out to Quizu's camp in the hills.
+    // Act IV: the break-out to Quizu's camp in the hills. Like a player: attack-move onto the camp until its
+    // guard is down (the columns broken in the siege rally there), then strike the camp itself.
     const enemyCamp = [...g.buildings.values()].find((b: any) => b.tag === 'campamento_quizu' && !b.dead) as any;
     const ruptura = runUntil(
       'a4_ruptura',
       360,
       () => {
-        if (enemyCamp && !enemyCamp.dead)
-          g.executeCommand(
-            { kind: 'order', unitIds: army(), order: { kind: 'attack', entityId: enemyCamp.id }, clear: true },
-            false,
-          );
+        if (!enemyCamp || enemyCamp.dead) return;
+        const guard = [...g.units.values()].some(
+          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemyCamp.pos.x, u.pos.z - enemyCamp.pos.z) < 30,
+        );
+        g.executeCommand(
+          guard
+            ? { kind: 'order', unitIds: army(), order: { kind: 'attack_move', target: enemyCamp.pos }, clear: true }
+            : { kind: 'order', unitIds: army(), order: { kind: 'attack', entityId: enemyCamp.id }, clear: true },
+          false,
+        );
       },
       6,
     );

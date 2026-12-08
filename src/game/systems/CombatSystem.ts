@@ -27,6 +27,8 @@ export interface AttackDamageInput {
   classBonus: number;
   /** Height-advantage multiplier; 1 when the attacker has no position. */
   elevation: number;
+  /** Flank/rear multiplier (`flankMultiplier`); 1 when omitted. */
+  flank?: number;
 }
 
 function distance(a: CombatPoint, b: CombatPoint): number {
@@ -113,11 +115,12 @@ export function areaDamage(damage: number, distanceFromImpact: number, radius: n
   return damage * (1 - distanceFromImpact / radius);
 }
 
-/** Final damage after armor, civilization multiplier, class bonus and elevation. */
+/** Final damage after armor, civilization multiplier, class bonus, elevation and the side it comes from. */
 export function resolveAttackDamage(input: AttackDamageInput): number {
   return Math.max(
     1,
     computeDamage(input.damage, input.damageType, input.armor, input.armorMultiplier, input.classBonus) *
-      input.elevation,
+      input.elevation *
+      (input.flank ?? 1),
   );
 }

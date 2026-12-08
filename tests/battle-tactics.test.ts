@@ -136,45 +136,25 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     const mean = (list: { id: number }[], f: (id: number) => number) =>
       list.reduce((s, m) => s + f(m.id), 0) / list.length;
 
-    expect(until(g, front[0].id, ['fire', 'shock', null], 120)).not.toBe('march');
+    expect(until(g, front[0].id, ['fire', null], 120)).not.toBe('march');
     // While the front fires from its halt line, the wing stands well out to the side of the objective.
-    const phase = until(g, front[0].id, ['shock', null], 60);
-    expect(phase === 'shock' || phase === null).toBe(true);
+    expect(until(g, front[0].id, [null], 60)).toBeNull();
     expect(Math.abs(mean(wing, side))).toBeGreaterThan(Math.abs(mean(front, side)) + 10);
   });
 
-  it('trots the squadron to its launch line, gallops and strikes once on contact', () => {
+  it('trots the squadron to its launch line, then gallops in and hands it over', () => {
     const g = boot('m8_independencia');
     clearPlayer(g);
     const riders = fire(g, 't_wave_1');
     const save = g.mission!.battleGroups.toSave()[0];
     expect(save.tactic.kind).toBe('charge');
-    // A foot soldier waits on the Junín ground for the charge.
-    const target = save.target;
-    const foe = g.spawnScriptedUnit(UnitKind.SOLDIER, 0, target.x, target.z);
-    foe.maxHp = foe.hp = 1e5;
-    const blows: { from: number; dmg: number }[] = [];
-    const take = foe.takeDamage.bind(foe);
-    foe.takeDamage = (dmg: number, from?: number) => {
-      blows.push({ from: from ?? -1, dmg });
-      take(dmg, from);
-    };
     // The trot: the squadron keeps to less than its full pace on the way to the launch line.
     for (const u of riders) expect(u.moveSpeedLimit!).toBeLessThan(u.stats.speed);
-
-    expect(until(g, riders[0].id, ['shock', null], 120)).toBe('shock');
-    // The gallop: no limit on the pace.
-    for (const u of riders) expect(u.moveSpeedLimit).toBeNull();
-    until(g, riders[0].id, [null], 20);
-    // The first blow from each rider that reached the soldier carries the weight of the horse.
-    const first = new Map<number, number>();
-    for (const b of blows) if (!first.has(b.from)) first.set(b.from, b.dmg);
-    const shocked = riders.filter((u) => (first.get(u.id) ?? 0) >= u.stats.attack * 1.5 - 0.01);
-    expect(shocked.length).toBeGreaterThan(0);
-    for (const u of shocked) {
-      // ...and only the first.
-      expect(blows.filter((b) => b.from === u.id && b.dmg >= u.stats.attack * 1.5 - 0.01)).toHaveLength(1);
-    }
+    // At the launch line the group hands the squadron over at the gallop: no pace limit, the charge builds.
+    expect(until(g, riders[0].id, [null], 120)).toBeNull();
+    for (const u of riders.filter((r) => !r.dead)) expect(u.moveSpeedLimit).toBeNull();
+    step(g, 2);
+    expect(Math.max(...riders.map((u) => u.chargeRun))).toBeGreaterThan(0);
   });
 
   it('keeps a garrison on its works in a defensive stance', () => {
@@ -189,6 +169,57 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
       expect(goal).toBeDefined();
       expect(u.leashOrigin).toEqual({ x: goal!.x, z: goal!.z });
     }
+  });
+
+  it('breaks a wave that has lost half its men, runs it home and rallies it there', () => {
+    const g = boot('m_lima_1821');
+    clearPlayer(g);
+    const wave = fire(g, 't_plaza');
+    const home = {
+      x: wave.reduce((s, u) => s + u.pos.x, 0) / wave.length,
+      z: wave.reduce((s, u) => s + u.pos.z, 0) / wave.length,
+    };
+    step(g, 6);
+    expect(g.mission!.battleGroups.moraleOf(wave[0].id)).toBe('standing');
+    // Lose one short of half: the wave still stands.
+    const half = Math.floor(wave.length / 2);
+    for (const u of wave.slice(0, half - 1)) u.takeDamage(1e6, -1);
+    step(g, 1);
+    const left = wave.slice(half - 1);
+    expect(g.mission!.battleGroups.moraleOf(left[0].id)).toBe('standing');
+    // The man that makes it half breaks it: the survivors leave the formed group and run back.
+    left[0].takeDamage(1e6, -1);
+    step(g, 1);
+    const survivors = left.slice(1);
+    expect(g.mission!.battleGroups.moraleOf(survivors[0].id)).toBe('routed');
+    expect(g.mission!.battleGroups.phaseOf(survivors[0].id)).toBeNull();
+    for (const u of survivors) {
+      expect(u.routed).toBe(true);
+      const goal = u.orderQueue[0]?.target;
+      expect(goal && Math.hypot(goal.x - home.x, goal.z - home.z)).toBeLessThan(6);
+    }
+    // The officers rally it at home: the men fight again, but only to hold their ground there.
+    step(g, 26);
+    expect(g.mission!.battleGroups.moraleOf(survivors[0].id)).toBeNull();
+    for (const u of survivors.filter((x) => !x.dead)) {
+      expect(u.routed).toBe(false);
+      expect(u.combatStance).toBe('defensivo');
+      expect(Math.hypot(u.leashOrigin!.x - home.x, u.leashOrigin!.z - home.z)).toBeLessThan(6);
+    }
+  });
+
+  it('keeps a broken wave broken through save and load', () => {
+    const g = boot('m_lima_1821');
+    clearPlayer(g);
+    const wave = fire(g, 't_plaza');
+    for (const u of wave.slice(0, Math.ceil(wave.length / 2))) u.takeDamage(1e6, -1);
+    step(g, 1);
+    const save = g.mission!.toSave();
+    expect(save.waveBodies?.[0].routedFor).not.toBeNull();
+    g.mission!.applySave({ ...save, waveBodies: undefined });
+    expect(g.mission!.battleGroups.moraleOf(wave[wave.length - 1].id)).toBeNull();
+    g.mission!.applySave(save);
+    expect(g.mission!.battleGroups.moraleOf(wave[wave.length - 1].id)).toBe('routed');
   });
 
   it('keeps the wing and the riders through save and load', () => {

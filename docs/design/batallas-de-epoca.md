@@ -173,6 +173,7 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
    Hecha en la tercera entrega; el detalle está en la sección 7.
 4. **Reglas de combate (coste medio-alto, exige balance).** Bono por flanco o retaguardia según la
    orientación, bono de carga y moral de grupo: un grupo que pierde la mitad de sus hombres se desbanda.
+   Hecha en la cuarta entrega; el detalle está en la sección 8.
 5. **Formaciones del jugador por periodo (coste medio).** Plantillas de época en el ciclo de formación y
    una orden de descarga.
 6. **Multitudes más baratas (coste alto).** Es lo que permitiría pasar de unos 80 a 200–300 figuras en
@@ -310,11 +311,11 @@ la carga ha llegado. El estado se guarda en la partida, con el ala y los jinetes
   | --- | --- | --- |
   | `volley` | La línea se detiene a 14 m del objetivo, a distancia de tiro. Cada hombre queda en su puesto en postura defensiva: dispara a lo que entra en su alcance y no persigue. La fila de atrás empieza medio ciclo de recarga detrás de la de delante, así que las filas tiran por turnos. A los 15 s, o con el enemigo a 5 m, carga a la bayoneta. | Fuego por descargas de la infantería de línea (1780–1881), sección 2. |
   | `flank` | Un 35 % de la oleada, primero los jinetes y luego la derecha de la línea, da un rodeo hasta 26 m al costado del objetivo, mientras el frente se detiene y lo fija con fuego. Cuando el ala está en su sitio, o a los 25 s, carga toda la oleada; el ala entra por el costado. | Chile ataca de frente y por los flancos (Miraflores, Arica); los Húsares cargan por el flanco en Junín. |
-  | `charge` | El escuadrón va al trote (60 % de su velocidad) hasta su línea de partida, a 35 m, y desde ahí galopa. Cada jinete descarga un golpe de choque (1,5 veces su ataque) sobre el primer enemigo que alcanza, una sola vez. | La carga de caballería con lanza y sable: Junín, la caballería española de 1536. |
+  | `charge` | El escuadrón va al trote (60 % de su velocidad) hasta su línea de partida, a 35 m, y desde ahí galopa. Su primer golpe pesa más: la regla general de la carga (sección 8), que reemplazó al golpe de choque de esta entrega. | La carga de caballería con lanza y sable: Junín, la caballería española de 1536. |
   | `hold_works` | Una guarnición toma sus puestos sobre la posición en postura defensiva y no la abandona para perseguir. No hace falta un grupo: la postura y su ancla se guardan con cada unidad. | Defender un reducto, una fortaleza o una iglesia. |
 
-  En cualquier táctica, si la oleada trae jinetes, el grupo sigue vivo tras la carga hasta que todos hayan
-  dado su golpe de choque (o pasen 12 s).
+  En esta entrega los jinetes de cualquier oleada daban además un golpe de choque al primer contacto; la
+  cuarta lo reemplazó por la regla general de la carga (sección 8).
 - **La línea.** En `line`, los tiradores toman el centro de la línea en las dos filas, alternando delante y
   detrás, y las bayonetas llenan las alas. Antes la línea ponía a los hombres por tipo y todos los fusiles
   acababan en la fila de atrás, sin fuego por filas posible.
@@ -328,6 +329,50 @@ la carga ha llegado. El estado se guarda en la partida, con el ala y los jinetes
   | `charge` | Los jinetes de 1536, la caballería chilena de Miraflores y la carga realista de Junín. |
 
 - **Fuera de esta entrega.** El jugador sigue sin tácticas propias (paso 5 del plan), y las reglas de
-  combate (bono por flanco, moral) son el paso 4. El golpe de choque es la única regla de daño nueva, y
-  solo la dan los jinetes de una oleada formada.
+  combate (bono por flanco, moral) son el paso 4. El golpe de choque era la única regla de daño nueva, y
+  solo lo daban los jinetes de una oleada formada; la cuarta entrega lo generalizó (sección 8).
 
+## 8. Cuarta entrega: reglas de combate
+
+Tres reglas que valen para todo combate, no solo para las oleadas formadas. Son las que hacen que la
+formación y la táctica importen: una línea flanqueada sufre, una carga pesa y una columna diezmada se
+retira.
+
+- **Flanco y retaguardia** (`flankMultiplier` en `src/game/combat.ts`). El daño depende del lado por donde
+  llega el golpe, según hacia dónde mira el objetivo:
+
+  | Lado        | Ángulo con el frente | Cuerpo a cuerpo | Disparo |
+  | ----------- | -------------------- | --------------: | ------: |
+  | Frente      | hasta 60°            |            +0 % |    +0 % |
+  | Flanco      | de 60° a 120°        |           +25 % | +12,5 % |
+  | Retaguardia | más de 120°          |           +50 % |   +25 % |
+
+  Un hombre solo para y se cubre de lo que tiene delante. El disparo lleva la mitad: un fuego de enfilada
+  castiga a una línea, pero la bala no tiene que rodear un escudo. Para el disparo cuenta el lugar desde
+  donde se tiró. La artillería y las torres no flanquean, porque un proyectil de cañón cae igual por
+  cualquier lado. Una unidad que combate gira hacia su blanco, así que lo que le llega de otro lado
+  (el ala del `flank`, un segundo enemigo) entra por el flanco.
+  Un jefe con nombre (Pizarro, Cusi Yupanqui, Bolívar) no se flanquea: pelea dentro de su guardia, que se
+  cierra a su alrededor. Sin esa excepción los héroes caían en melés de dos contra uno que antes resistían.
+
+- **La carga** (`Unit.chargeRun`). Un jinete que galopa al menos 8 m a tres cuartos de su velocidad o más
+  da su primer golpe con 1,5 veces su ataque. Si se frena por debajo de un tercio de su velocidad, la
+  carga se pierde. Solo cuenta el primer golpe: después, el choque es una melé. La regla vale para toda
+  la caballería, también la del jugador (los Húsares en Junín). Reemplaza el golpe de choque de la
+  tercera entrega, que solo daban los jinetes de una oleada formada. El escuadrón con `charge` sigue
+  yendo al trote hasta la línea de partida y galopa desde ahí, que es lo que carga el golpe.
+- **La moral** (`BattleGroups.track`). Se sigue a cada oleada enemiga formada que marcha, desde que
+  aparece hasta que muere o se desbanda:
+  - Cuando ha perdido la mitad de sus hombres, se desbanda. Los supervivientes salen de su grupo
+    táctico, dejan de pelear (la IA no los usa) y corren de vuelta a su punto de entrada.
+  - A los 25 s sus oficiales los reagrupan en su punto de entrada, y desde ahí lo defienden en postura
+    defensiva: no vuelven a la misma pelea. La primera versión los dejaba pelear sueltos donde estuvieran, y
+    los supervivientes cazaban por el campo a los héroes que antes no corrían peligro (Pizarro en Lima,
+    Cusi Yupanqui en Yahuar Pampa).
+  - Una partida de menos de 4 hombres no se desbanda: es una patrulla, no un cuerpo con filas que perder.
+
+  Las guarniciones de `hold_works` no se siguen: defienden su obra. El estado se guarda en la partida
+  (`MissionSave.waveBodies`, y `chargeRun` y `routed` en cada unidad).
+
+- **Lo que no cubre.** La moral solo afecta al enemigo: desbandar las tropas del jugador le quitaría el
+  control de su ejército. Eso se decidirá con las tácticas del jugador (paso 5).

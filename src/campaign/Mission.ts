@@ -797,6 +797,13 @@ export class Mission {
     }
     if (!objective) return;
     const march = distance2D(origin.x, origin.z, objective.x, objective.z);
+    // A wave that marches into battle has ranks to lose: its morale is watched until it breaks or dies.
+    if (fx.type === 'wave')
+      this.battleGroups.track(
+        fx.owner,
+        units.map((u) => u.id),
+        origin,
+      );
     if (fx.type === 'wave' && fx.tactic) {
       // The halt line never falls behind the spawn: a short approach halts half way.
       const tactic = fx.tactic;
@@ -1279,6 +1286,7 @@ export class Mission {
       heritage: this.game.getVisitedHeritage(),
       deferredActivations: [...this.deferredActivations.entries()],
       battleGroups: this.battleGroups.toSave(),
+      waveBodies: this.battleGroups.bodiesToSave(),
     };
   }
 
@@ -1310,6 +1318,7 @@ export class Mission {
     this.deferredActivations = new Map(s.deferredActivations ?? []);
     this.delivered = new Map(s.delivered ?? []);
     this.battleGroups.applySave(s.battleGroups);
+    this.battleGroups.applyBodies(s.waveBodies);
     this.game.setVisitedHeritage(s.heritage ?? []);
     this.restoreSitePhase();
     this.restoreTriggerWorldState();
