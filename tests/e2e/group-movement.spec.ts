@@ -81,3 +81,48 @@ test('a group marches at the slowest member speed', async ({ page }) => {
   expect(out.fast).toBeLessThan(2.6);
   expect(out.slow).toBeLessThan(2.6);
 });
+
+test("the formation button offers the side's period orders and the volley halts the line", async ({ page }) => {
+  await page.goto('/?mission=m_lima_1821&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'El cerco de Lima' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const men = [...g.units.values()].filter(
+      (u: any) => u.owner === 0 && !u.dead && !u.tag && ['soldier', 'musketeer', 'rifleman'].includes(u.kind),
+    );
+    g.selectUnits(men.map((u: any) => u.id));
+    g.hud.update(0.2, 0);
+  });
+  const commands = page.locator('#ed-commands');
+  // The patriots of 1821: the box, the firing line, the column of attack, then the line and dispersed order.
+  const seen: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    await commands.getByRole('button', { name: /Formación/ }).click();
+    await page.evaluate(() => (window as unknown as { game: any }).game.hud.update(0.2, 0));
+    seen.push(await page.evaluate(() => (window as unknown as { game: any }).game.formationPreset));
+  }
+  expect(seen).toEqual(['firing_line', 'column', 'line', 'dispersed', 'box']);
+  // Fire by ranks comes last, so the older orders keep their hotkeys.
+  await expect(commands.locator('.ed-command').last()).toContainText('Fuego por filas');
+  await commands.getByRole('button', { name: /Fuego por filas/ }).click();
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const sel = g.getSelectedUnits();
+    const shooters = sel.filter((u: any) => u.kind !== 'soldier');
+    return {
+      stances: [...new Set(sel.map((u: any) => u.combatStance))],
+      halted: sel.every((u: any) => u.orderQueue.length === 0),
+      behind: shooters.filter((u: any) => u.attackCooldown > 0).length,
+      shooters: shooters.length,
+    };
+  });
+  expect(out.stances).toEqual(['defensivo']);
+  expect(out.halted).toBe(true);
+  expect(out.behind).toBe(Math.floor(out.shooters / 2));
+});

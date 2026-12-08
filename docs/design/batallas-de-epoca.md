@@ -176,6 +176,7 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
    Hecha en la cuarta entrega; el detalle está en la sección 8.
 5. **Formaciones del jugador por periodo (coste medio).** Plantillas de época en el ciclo de formación y
    una orden de descarga.
+   Hecha en la quinta entrega; el detalle está en la sección 9.
 6. **Multitudes más baratas (coste alto).** Es lo que permitiría pasar de unos 80 a 200–300 figuras en
    pantalla.
    - Sin sombra para los rigs lejanos: una llamada menos por soldado, barato.
@@ -377,6 +378,39 @@ retira.
 
 - **Lo que no cubre.** La moral solo afecta al enemigo: desbandar las tropas del jugador le quitaría el
   control de su ejército. Eso se decidirá con las tácticas del jugador (paso 5).
+
+## 9. Quinta entrega: las formaciones y el fuego por filas del jugador
+
+Hasta aquí solo el enemigo peleaba a la manera de su época. Esta entrega le da al jugador las mismas
+plantillas y el mismo fuego por filas, para que él también saque partido del flanco y de la carga.
+
+- **Plantillas de época** (`src/game/periodFormations.ts`). El botón **Formación** (tecla Y) recorre la
+  caja, las órdenes de época del bando, la línea y la dispersa. Las plantillas son las de las oleadas
+  (`waveFormation.ts`):
+
+  | Bando | Órdenes de época | Misiones |
+  | --- | --- | --- |
+  | Andinos (Caral a Túpac Amaru) | `host`: honderos delante, masa detrás | Moche, Yahuar Pampa, Chimú, la Guerra Civil, Cusco 1536, Vilcabamba, Túpac Amaru |
+  | Hueste indiana | `column`: columna cerrada de cuatro hileras | Lima 1536 |
+  | Patriotas (y realistas) | `firing_line`: dos filas, fusiles al centro; `column` | La Junta del Cusco, Lima 1821, Junín, el Real Felipe |
+  | República (y Chile) | `open`: una fila a dos intervalos y medio; `firing_line` | Tarapacá, Arica, Miraflores, la Breña |
+
+  Un bando andino que en una escaramuza llega a la República también puede formar en línea.
+  Los jinetes no entran en la plantilla de la infantería: forman en las alas, alternando derecha e
+  izquierda, en dos filas. Un cuerpo solo de jinetes forma un escuadrón de dos filas. El frente se planta
+  en el punto del clic, mirando en la dirección de la marcha.
+- **Fuego por filas** (`src/game/volley.ts`, comando `volley`). Aparece cuando la selección tiene
+  tiradores (hondas, arcabuces, fusiles):
+  - Los hombres se plantan donde están, en postura defensiva: disparan a lo que entra en su alcance y
+    no persiguen.
+  - Giran hacia el enemigo más cercano.
+  - La mitad de atrás de los tiradores empieza media recarga detrás de la de delante, así que las filas
+    tiran por turnos y el fuego no se corta, como en la táctica `volley` del enemigo.
+  - Dura hasta la siguiente orden. Es un comando de jugador como los demás, así que se graba en la
+    repetición.
+  - Va al final de la fila de órdenes, para que las anteriores conserven su tecla.
+- **Lo que no cubre.** La moral sigue siendo solo del enemigo. Desbandar las tropas del jugador le
+  quitaría el control de su ejército; queda para cuando haya una orden de reagrupar.
 
 ## 10. Sexta entrega: multitudes más baratas
 
