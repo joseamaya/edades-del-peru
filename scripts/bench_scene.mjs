@@ -249,8 +249,9 @@ const BUDGETS = {
   m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 490, kitTriangles: 10_000, kitDrawCalls: 4 },
   // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0. Four acts
   // (2026-12-06), the `fardos` phase with the galgas, the cargo and the court's porters: 532,341 / 399 (main
-  // 512,919 / 360); the call cap moved from 400 to 440.
-  m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 440, kitTriangles: 5_000, kitDrawCalls: 6 },
+  // 512,919 / 360); the call cap moved from 400 to 440. The x-ray silhouettes of units behind tree crowns
+  // (2026-12-08, one body draw per hidden unit): 555,718 / 441 against 538,822 / 419 without; cap 440 -> 470.
+  m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 470, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Cusco 1536: 856,952 / 437, kit 78,100 / 10. Four acts (2026-12-06), the `pircas` phase with the qollqas and
   // the barricades standing: 793,708 / 461 (main 756,135 / 436).
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 827,192 / 505.
@@ -285,8 +286,9 @@ const BUDGETS = {
   // The peak of the battle (`--stage=battle`, `BATTLE_STAGES`): the Carmenca and western columns in host order
   // against the Cusco defenders, 77 rigs on screen. First measured 2026-12-07 (`--gpu`): 669,714 / 549 with a
   // 57,604 / 10 kit. Over §7's targets like every battle view; the rigs are ~64 % of the calls (no instancing,
-  // see the plan's crowd-rendering step). Caps ~7 % / ~9 % over.
-  m5_yahuar_pampa_battle: { sceneTriangles: 720_000, sceneDrawCalls: 600, kitTriangles: 95_000, kitDrawCalls: 17 },
+  // see the plan's crowd-rendering step). Caps ~7 % / ~9 % over. The x-ray silhouettes of units behind tree
+  // crowns (2026-12-08): 729,450 / 588 against 711,966 / 554 without; the triangle cap moved to 760,000.
+  m5_yahuar_pampa_battle: { sceneTriangles: 760_000, sceneDrawCalls: 600, kitTriangles: 95_000, kitDrawCalls: 17 },
   // Each mission's battle peak (`--stage=battle`, `BATTLE_STAGES`): its own authored waves in period order,
   // fired through `Mission.runTrigger`. First measured 2026-12-07 (`--gpu`); caps ~7 % (tris) / ~8 % (calls) over.
   // m3_moche_recuay: 403,280 / 327, 34 rigs.

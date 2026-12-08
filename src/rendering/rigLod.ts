@@ -92,7 +92,8 @@ export function setRigFar(root: THREE.Object3D, far: boolean): void {
   root.traverse((o) => {
     const mesh = o as THREE.SkinnedMesh;
     // `consolidateRig` keeps its merged sources on layer 31 for inspection; they never draw.
-    if (!mesh.isSkinnedMesh || !mesh.layers.isEnabled(0)) return;
+    // The x-ray copies (UnitSilhouettes) follow their source's geometry themselves.
+    if (!mesh.isSkinnedMesh || !mesh.layers.isEnabled(0) || mesh.userData.silhouette) return;
     const data = mesh.userData as { lodNear?: THREE.BufferGeometry; lodHidden?: boolean };
     if (FAR_HIDDEN.test(mesh.name)) {
       if (far && mesh.visible) {
