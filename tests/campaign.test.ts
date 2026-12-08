@@ -446,9 +446,9 @@ describe('campaign educational content', () => {
     for (const [id, steps] of [
       ['m_cusco_1536', 4],
       ['m_vilcabamba', 4],
-      ['m_lima_1821', 2],
-      ['m8_independencia', 2],
-      ['m_real_felipe', 2],
+      ['m_lima_1821', 4],
+      ['m8_independencia', 4],
+      ['m_real_felipe', 4],
       ['m9_guerra_pacifico', 3],
       ['m_tarapaca', 3],
       ['m_miraflores', 2],
@@ -731,9 +731,9 @@ describe('campaign educational content', () => {
     expect(royalist.x).toBeGreaterThan(base.x);
     expect(royalist.z).toBeGreaterThan(base.z);
     // The patriots waited on the pampa and the royalists came down to attack: the hold sits west of the
-    // royalist camp and a royalist wave marches onto it when the act opens.
+    // royalist camp and a royalist wave marches onto it when the act opens (after the bivouac, Act IV).
     expect(ayacucho!.pos!.dx).toBeLessThan(0);
-    const attack = m8.triggers.find((t) => t.id === 't_marcha')!.effects.find((e) => e.type === 'wave');
+    const attack = m8.triggers.find((t) => t.id === 't_acto4')!.effects.find((e) => e.type === 'wave');
     expect(attack?.type).toBe('wave');
     if (attack?.type === 'wave') expect(attack.pos).toEqual(ayacucho!.pos);
     expect(marcha.pos!.ref).toBe('enemy');
@@ -741,14 +741,12 @@ describe('campaign educational content', () => {
     const juninWave = m8.triggers.find((t) => t.id === 't_wave_1')!.effects.find((e) => e.type === 'wave');
     expect(juninWave?.type).toBe('wave');
     if (juninWave?.type === 'wave') expect(juninWave.pos).toEqual(junin!.pos);
-    expect(ayacucho?.requires).toBe('obj_marcha');
+    expect(ayacucho?.requires).toBe('a3_vivac');
     expect(junin?.radius).toBeCloseTo(18.667, 3);
     expect(ayacucho?.radius).toBeCloseTo(24, 3);
-    expect(ayacucho?.time).toBe(90);
+    expect(ayacucho?.time).toBe(180);
     const actTitles = m8.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(3);
-    expect(actTitles).toContain('Hacia Ayacucho');
-    expect(actTitles).toContain('La rendición realista');
+    expect(actTitles).toEqual(['La revista de Rancas', 'Junín', 'La marcha', 'Ayacucho']);
   });
 
   it('keeps Junín cavalry-only and joins the infantry for Ayacucho', () => {

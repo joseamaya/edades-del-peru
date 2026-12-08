@@ -50,7 +50,14 @@ export type HeritageBuildingId =
   | 'vilcabamba_galgas'
   | 'vilcabamba_fardos'
   | 'tupac_viveres'
-  | 'tupac_trincheras';
+  | 'tupac_trincheras'
+  | 'junta_viveres'
+  | 'junta_bateria'
+  | 'lima_bateria_callao'
+  | 'rancas_viveres'
+  | 'quinua_vivac'
+  | 'bellavista_bateria'
+  | 'callao_bateria_avanzada';
 
 export type HeritageSector =
   | 'Áspero'
@@ -623,6 +630,84 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: "O'Phelan 2021; Walker 2014, The Tupac Amaru Rebellion",
     sources: ['docs/historia/campanas/tupac_amaru.md'],
   },
+  junta_viveres: {
+    id: 'junta_viveres',
+    name: 'Avituallamiento de las expediciones',
+    sector: 'Independencia',
+    role: 'Los víveres con que salen las columnas de la Junta',
+    summary:
+      'En agosto de 1814 la Junta del Cusco organizó tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Miles de hombres de las comunidades marcharon con ellas, y su abastecimiento dependía de lo que el Cusco y los pueblos del camino pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
+    confidence: 'expediciones documentadas; la ramada es una abstracción',
+    citation: "O'Phelan 2014, La independencia en los Andes; Dossier de la Junta del Cusco",
+    sources: ['docs/historia/campanas/junta_cusco.md'],
+  },
+  junta_bateria: {
+    id: 'junta_bateria',
+    name: 'Batería del Llalli',
+    sector: 'Independencia',
+    role: 'La artillería de la Junta frente al vado de Umachiri',
+    summary:
+      'En Umachiri, el 11 de marzo de 1815, Mariano Melgar dirigió la artillería rebelde contra la infantería de Ramírez, que cruzó el río Llalli bajo el fuego y cargó. Las fuentes hablan de unos cuarenta cañones; el trazado de esta batería de tierra en dos tramos es una reconstrucción inferida.',
+    confidence: 'artillería y cruce del río documentados; el trazado de la batería es inferido',
+    citation: "O'Phelan 2014; Batalla de Umachiri; Dossier de la Junta del Cusco",
+    sources: ['docs/historia/campanas/junta_cusco.md'],
+  },
+  lima_bateria_callao: {
+    id: 'lima_bateria_callao',
+    name: 'Batería del sitio del Callao',
+    sector: 'Independencia',
+    role: 'Las obras de la Expedición Libertadora frente a las fortalezas',
+    summary:
+      'Del 13 de julio al 19 de septiembre de 1821 el ejército de San Martín sitió por tierra las fortalezas del Callao mientras Cochrane las bloqueaba por mar. En septiembre Canterac bajó de la sierra, pasó entre las líneas patriotas sin que San Martín le diera batalla, entró en la plaza y se retiró; La Mar capituló poco después. El sitio está documentado; el lugar y el trazado de esta batería son una reconstrucción inferida.',
+    confidence: 'sitio y paso de Canterac documentados; la batería es inferida',
+    citation: 'Paz Soldán 1868, Historia del Perú independiente; Anna 1979; Dossier del cerco de Lima',
+    sources: ['docs/historia/campanas/lima_1821.md'],
+  },
+  rancas_viveres: {
+    id: 'rancas_viveres',
+    name: 'Raciones del Ejército Unido',
+    sector: 'Independencia',
+    role: 'Los víveres con que el ejército sube a la pampa de Junín',
+    summary:
+      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
+    confidence: 'revista y campaña documentadas; la ramada es una abstracción',
+    citation: 'Basadre, Historia de la República del Perú; Sherwell 1924, Antonio José de Sucre',
+    sources: ['docs/historia/campanas/independencia.md'],
+  },
+  quinua_vivac: {
+    id: 'quinua_vivac',
+    name: 'Vivac de la pampa de Quinua',
+    sector: 'Independencia',
+    role: 'La noche del ejército de Sucre antes de Ayacucho',
+    summary:
+      'A comienzos de diciembre de 1824 el ejército de Sucre acampó en la pampa de la Quinua, a 3300 metros, frente a los realistas que ocupaban el cerro Condorcunca; la batalla se dio allí el 9 de diciembre. Las noches de la puna son frías y el ejército necesitaba leña. La posición está documentada; este vivac con su leña y sus tiendas es una reconstrucción inferida.',
+    confidence: 'campamento en la pampa documentado; el vivac es inferido',
+    citation: 'Basadre; Batalla de Ayacucho; Dossier de La Independencia',
+    sources: ['docs/historia/campanas/independencia.md'],
+  },
+  bellavista_bateria: {
+    id: 'bellavista_bateria',
+    name: 'Batería de Bellavista',
+    sector: 'Independencia',
+    role: 'La primera batería de Salom frente al Real Felipe',
+    summary:
+      'Tras Ayacucho, Rodil se negó a capitular y el general Bartolomé Salom sitió el Real Felipe por tierra desde Bellavista, al este del Callao, mientras la escuadra lo bloqueaba por mar. El sitio duró hasta enero de 1826, con baterías de los sitiadores frente a la fortaleza. El sitio está documentado; el lugar y el trazado de esta batería son una reconstrucción inferida.',
+    confidence: 'sitio documentado; la batería es inferida',
+    citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
+    sources: ['docs/historia/campanas/real_felipe.md'],
+  },
+  callao_bateria_avanzada: {
+    id: 'callao_bateria_avanzada',
+    name: 'Batería avanzada del sitio',
+    sector: 'Independencia',
+    role: 'Las obras que estrechan el cerco bajo las salidas de Rodil',
+    summary:
+      'Durante el largo sitio, la guarnición de Rodil hizo salidas contra las líneas sitiadoras y en busca de víveres, mientras dentro de la fortaleza el hambre y las enfermedades diezmaban a soldados y refugiados. Esta segunda batería, más cerca de la plaza, es una reconstrucción inferida de cómo se estrechó el cerco.',
+    confidence: 'salidas y hambre documentadas; la batería es inferida',
+    citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
+    sources: ['docs/historia/campanas/real_felipe.md'],
+  },
+
   tambotoco_acequia: {
     id: 'tambotoco_acequia',
     name: 'Acequia de los alcabizas',

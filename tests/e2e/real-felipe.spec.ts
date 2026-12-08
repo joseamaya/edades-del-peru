@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { startMission } from './mission-start';
 
-/** Real Felipe 1824–1826: the battery network is built with ordinary place/build orders. */
-test('m_real_felipe builds two batteries with real commands', async ({ page }) => {
-  test.setTimeout(300_000);
+/** Real Felipe 1824–1826: the blockade is held by moving the guns to the beach, not by calling objectives. */
+test('m_real_felipe covers the beach with real move orders and opens the advanced battery', async ({ page }) => {
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -17,81 +17,50 @@ test('m_real_felipe builds two batteries with real commands', async ({ page }) =
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    const workerIds = workers.map((w) => w.id);
-    const placed: boolean[] = [];
-    const accepted: boolean[] = [];
-
-    const placeBattery = (x: number, z: number): void => {
-      const spot = g.findFreeSpot(x, z, 2);
-      if (!spot || !g.executeCommand({ kind: 'place', building: 'fortress', x: spot.x, z: spot.z }, false)) {
-        placed.push(false);
-        accepted.push(false);
-        return;
-      }
-      const battery = [...g.buildings.values()].find(
-        (b: any) =>
-          b.owner === 0 &&
-          b.kind === 'fortress' &&
-          !b.dead &&
-          Math.abs(b.pos.x - spot.x) < 0.01 &&
-          Math.abs(b.pos.z - spot.z) < 0.01,
-      ) as any;
-      if (!battery) {
-        placed.push(false);
-        accepted.push(false);
-        return;
-      }
-      placed.push(true);
-      accepted.push(
-        Boolean(
-          g.executeCommand(
-            { kind: 'order', unitIds: workerIds, order: { kind: 'build', entityId: battery.id }, clear: true },
-            false,
-          ),
-        ),
-      );
-      const dt = 1 / 60;
-      let t = 0;
-      for (let i = 0; i < Math.ceil(90 / dt); i++) {
+    const m = g.mission;
+    const dt = 1 / 60;
+    let t = 0;
+    const run = (seconds: number, until?: () => boolean) => {
+      for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended && !until?.(); i++) {
+        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
         g.update(dt, t);
         t += dt;
       }
     };
+    // Act I (the Bellavista battery) is the deliveries' own playtest; open Act II through it.
+    m.objState.set('a1_piedra', 'completed');
+    m.objState.set('a1_bateria', 'completed');
+    run(3);
+    const phaseII = g.sitePhase as string;
 
-    // The batteries stand between Salom's Bellavista camp (east) and the fortress.
-    placeBattery(0.83 * 256, 0.6 * 256);
-    placeBattery(0.8 * 256, 0.5 * 256);
-
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(5 / dt); i++) {
-      g.update(dt, t);
-      t += dt;
+    const guns = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'artillery' && !u.dead) as any[];
+    const beachDef = m.def.objectives.find((o: any) => o.id === 'a2_bloqueo').pos;
+    const beach = g.resolveMissionPoint(beachDef);
+    for (const gun of guns) {
+      g.executeCommand(
+        { kind: 'order', unitIds: [gun.id], order: { kind: 'move', target: beach }, clear: true },
+        false,
+      );
     }
+    // The guns cross about 110 m at siege pace and hold the beach 60 s.
+    run(170, () => m.getObjectiveState('a2_bloqueo') === 'completed');
+    run(2);
 
     return {
-      workers: workers.length,
-      placed,
-      accepted,
-      batteries: g.mission.getObjectiveState('a1_baterias') as string,
-      bloqueo: g.mission.getObjectiveState('a2_bloqueo') as string,
-      forts: [...g.buildings.values()]
-        .filter((b: any) => b.owner === 0 && b.kind === 'fortress' && !b.dead)
-        .map((b: any) => ({
-          x: Math.round(b.pos.x),
-          z: Math.round(b.pos.z),
-          done: b.constructionComplete,
-          progress: Math.round((b.buildProgress ?? 0) * 100),
-        })),
+      guns: guns.length,
+      phaseII,
+      bloqueo: m.getObjectiveState('a2_bloqueo') as string,
+      piedra: m.getObjectiveState('a3_piedra') as string,
+      phaseIII: g.sitePhase as string,
+      ended: m.ended as boolean,
     };
   });
 
-  expect(out.workers, 'the mission starts without workers').toBeGreaterThan(0);
-  expect(out.placed, 'a battery could not be placed').toEqual([true, true]);
-  expect(out.accepted, 'the build order was rejected').toEqual([true, true]);
-  expect(out.batteries, 'the two batteries did not complete the network').toBe('completed');
-  expect(out.bloqueo, 'the blockade did not open after the batteries').toBe('activo');
+  expect(out.guns, 'the mission starts without guns').toBeGreaterThanOrEqual(2);
+  expect(out.phaseII, 'the Bellavista battery stands with Act II').toBe('bateria_a');
+  expect(out.bloqueo, 'the guns did not hold the beach after a real move order').toBe('completed');
+  expect(out.piedra, 'the advanced battery did not open after the blockade').toBe('activo');
+  expect(out.phaseIII, 'the advanced battery works start with Act III').toBe('bateria_b_obras');
+  expect(out.ended).toBe(false);
   expect(errors).toEqual([]);
 });

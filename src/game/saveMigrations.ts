@@ -133,6 +133,35 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm7_tupac_amaru') return null;
     return { ...save, version: 21 };
   },
+  // v21 → v22 rebuilt m_junta_cusco into four acts (the expedition ramada, La Apacheta, the Llalli battery,
+  // Umachiri) with site phases: a mid-mission save points at objectives that no longer exist.
+  21: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_junta_cusco') return null;
+    return { ...save, version: 22 };
+  },
+  // v22 → v23 rebuilt m_lima_1821 into four acts (the roads, the proclamation, the siege battery, Canterac)
+  // with site phases: a mid-mission save points at objectives that no longer exist.
+  22: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_lima_1821') return null;
+    return { ...save, version: 23 };
+  },
+  // v23 → v24 rebuilt m8_independencia into four acts (the review at Rancas, Junín, the march and the bivouac,
+  // Ayacucho) with site phases: a mid-mission save points at objectives that no longer exist.
+  23: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm8_independencia') return null;
+    return { ...save, version: 24 };
+  },
+  // v24 → v25 rebuilt m_real_felipe into four acts (the Bellavista battery, the blockade, the advanced battery
+  // under the sorties, the capitulation) with site phases: a mid-mission save points at objectives that no
+  // longer exist.
+  24: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_real_felipe') return null;
+    return { ...save, version: 25 };
+  },
 };
 
 export type MigrationResult =

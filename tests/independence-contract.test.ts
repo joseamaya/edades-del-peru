@@ -9,7 +9,7 @@ describe('independence campaign contract', () => {
     const sanMartin = lima.objectives.find((o) => o.id === 'a2_san_martin')!;
     expect(sanMartin.hidden).toBeUndefined();
     expect(sanMartin.requires).toBeUndefined();
-    const sitio = lima.triggers.find((tr) => tr.id === 't_plaza');
+    const sitio = lima.triggers.find((tr) => tr.id === 't_acto4');
     const wave = sitio?.effects.find((fx) => fx.type === 'wave');
     expect(wave?.type).toBe('wave');
     if (wave?.type !== 'wave') return;
@@ -21,7 +21,7 @@ describe('independence campaign contract', () => {
     const cabildo = junta.objectives.find((o) => o.id === 'a1_cabildo')!;
     expect(cabildo.kind).toBe('inspect');
     expect(cabildo.heritageIds).toEqual(['cusco_cabildo_1814']);
-    const umachiri = junta.triggers.find((tr) => tr.id === 't_umachiri')!;
+    const umachiri = junta.triggers.find((tr) => tr.id === 't_acto4')!;
     const wave = umachiri.effects.find((fx) => fx.type === 'wave');
     if (wave?.type !== 'wave') throw new Error('missing Umachiri wave');
     expect(wave.units.reduce((sum, unit) => sum + unit.count, 0)).toBeGreaterThanOrEqual(10);

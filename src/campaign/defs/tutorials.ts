@@ -425,7 +425,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The Independence campaign’s opener: orders, heritage cards, training and unit roles.
+  // The Independence campaign’s opener: orders, the Junta’s heritage card, training, supplying the columns by
+  // delivery and guarding a work turn.
   m_junta_cusco: {
     advisor: { name: 'Mateo Pumacahua', portrait: 'pumacahua' },
     steps: [
@@ -447,14 +448,21 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
       },
       {
-        id: 'roles',
-        text: 'Cada tropa tiene su papel: la línea aguanta de frente y las montoneras flanquean. Selecciona solo un tipo con doble clic y guárdalo en un grupo con Ctrl + 1.',
-        gateObjective: 'a2_apacheta',
-        check: { type: 'elapsed', seconds: 14 },
+        id: 'viveres',
+        text: 'Una expedición come antes de marchar: recoge comida con los obreros, llévalos a la ramada y usa «Entregar materiales» en su ficha. Después déjalos allí para que armen las cargas.',
+        gateObjective: 'a1_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_expedicion' },
+      },
+      {
+        id: 'bateria',
+        text: 'Una batería se cava: lleva piedra a la orilla del Llalli y entrégala en su ficha. Mientras los obreros alzan el parapeto, deja tropa junto a ellos en postura «Agresivo» para que salga a protegerlos.',
+        gateObjective: 'a3_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
       },
     ],
   },
-  // Fast fragile raiders, and a proclamation made from a heritage card.
+  // Fast fragile raiders, provisions carried to the Plaza Mayor, a proclamation made from a heritage card and
+  // the siege battery raised by a delivery and a work turn.
   m_lima_1821: {
     advisor: { name: 'José de San Martín', portrait: 'san_martin' },
     steps: [
@@ -464,18 +472,36 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'selectUnit', unitKind: UnitKind.PATRIOTA_MONTONERA },
       },
       {
+        id: 'viveres',
+        text: 'Una capital cercada pasa hambre: recoge comida con los obreros, llévalos a la Plaza Mayor y usa «Entregar materiales» en su ficha.',
+        gateObjective: 'a2_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_viveres' },
+      },
+      {
         id: 'plaza',
         text: 'Proclamar es usar una ficha: lleva una unidad a la Plaza Mayor, haz clic sobre ella y pulsa el botón de su ficha. No hace falta asaltar la ciudad.',
         gateObjective: 'a2_plaza',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_plaza' },
       },
+      {
+        id: 'bateria',
+        text: 'Un sitio se cava: lleva piedra a las obras frente al Callao y entrégala en su ficha. Mientras los obreros levantan la batería, deja la infantería delante en postura «Defensivo» para recibir la salida de La Mar.',
+        gateObjective: 'a3_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
+      },
     ],
   },
-  // A cavalry-only hold, and following a unit with the camera on a long march. Bolívar commanded at Junín
-  // and led the march south; Sucre's infantry did not fight in the charge.
+  // The army's rations and the bivouac's firewood carried by deliveries and work turns, a cavalry-only hold,
+  // and following a unit with the camera on a long march. Bolívar commanded at Junín and led the march south;
+  // Sucre's infantry did not fight in the charge.
   m8_independencia: {
     advisor: { name: 'Simón Bolívar', portrait: 'bolivar' },
     steps: [
+      {
+        id: 'viveres',
+        text: 'Un ejército come antes de marchar: recoge comida con los obreros, llévalos a las raciones del campamento y usa «Entregar materiales» en su ficha. Después déjalos allí para que levanten el campamento de la revista.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_revista' },
+      },
       {
         id: 'charge',
         text: 'Junín es solo de caballería y sin disparos: la carga realista se resiste sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
@@ -487,6 +513,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         gateObjective: 'obj_marcha',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_marcha' },
       },
+      {
+        id: 'vivac',
+        text: 'Los obreros marchan con el ejército: corta leña en la pampa, llévala al vivac y entrégala en su ficha. Mientras lo levantan, deja infantería delante en postura «Defensivo»: los realistas hostigan el campamento.',
+        gateObjective: 'a3_lena',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_vivac' },
+      },
     ],
   },
   // Artillery batteries on marked points, and screening them against sorties.
@@ -495,15 +527,26 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'baterias',
-        text: 'Un sitio se gana con artillería: con obreros seleccionados levanta las baterías en los puntos marcados. Cada una alcanza más lejos que tu infantería.',
-        highlight: buildBottom,
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_baterias' },
+        text: 'Una batería se levanta con piedra: tus obreros la extraen y la llevan a la obra de Bellavista, marcada en el mapa. Con la piedra entregada, mantén obreros en la obra para emplazar los cañones; comen mientras trabajan.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_bateria' },
+      },
+      {
+        id: 'bloqueo',
+        text: 'El bloqueo es naval, pero la playa se cubre desde tierra: lleva al menos dos cañones al círculo junto a la bahía y mantenlos allí.',
+        gateObjective: 'a2_bloqueo',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_bloqueo' },
       },
       {
         id: 'salidas',
-        text: 'Rodil saldrá a romper el cerco: deja la infantería entre el fuerte y las baterías, en postura «Defensivo», para que no persiga a las salidas hasta los cañones del fuerte.',
-        gateObjective: 'a3_salidas',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_salidas' },
+        text: 'Rodil saldrá contra la batería avanzada mientras la levantas: deja la infantería entre el fuerte y los obreros, en postura «Defensivo», para que no persiga a las salidas hasta los cañones del fuerte.',
+        gateObjective: 'a3_bateria',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
+      },
+      {
+        id: 'capitulacion',
+        text: 'La capitulación se fuerza con hambre: mantén ocho unidades en el círculo del Real Felipe. El ejército consume comida mientras sostiene el cerco; no la gastes antes.',
+        gateObjective: 'a4_capitulacion',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_capitulacion' },
       },
     ],
   },

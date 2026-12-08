@@ -84,7 +84,8 @@ describe('mission site landmarks', () => {
 
   it('registers the pentagonal Real Felipe walls with the sally gates open', () => {
     const site = getAuthoredSite('real_felipe_site')!;
-    const blockers = site.blockers;
+    // Salom's siege batteries stand by phase; the fortress's own blockers are the ones that never change.
+    const blockers = site.blockers.filter((b) => !b.since && !b.until);
     // Five bastions, three closed curtains of three segments, two gated curtains of two, the magazine and the well.
     expect(blockers).toHaveLength(20);
     const anchor = site.anchor;

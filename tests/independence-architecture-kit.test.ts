@@ -1,3 +1,4 @@
+import { ayacuchoWorksBlockers } from '../src/model/defs/ayacuchoWorks';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -193,7 +194,11 @@ describe('independence layouts', () => {
   });
 
   it('is the collision each site uses', () => {
-    expect(AUTHORED_SITES.independence_site.blockers).toEqual(independenceCityBlockers());
+    // Ayacucho also blocks with the army's works, in the phases they stand.
+    expect(AUTHORED_SITES.independence_site.blockers).toEqual([
+      ...independenceCityBlockers(),
+      ...ayacuchoWorksBlockers(),
+    ]);
     expect(AUTHORED_SITES.brena_site.blockers).toEqual(brenaCityBlockers());
     for (const id of ['independence_site', 'brena_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
+import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
@@ -85,6 +87,7 @@ describe('colonial city', () => {
       ...colonialCityBlockers(anchor, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
+      ...lima1821WorksBlockers(),
     ]);
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),
@@ -93,6 +96,7 @@ describe('colonial city', () => {
     expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual([
       ...colonialCityBlockers(AUTHORED_SITES.cusco_junta_site.anchor, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+      ...juntaWorksBlockers(),
       ...citySkirtBlockers('cusco_junta_site'),
     ]);
     expect(AUTHORED_SITES.colonial_site.blockers).toEqual([

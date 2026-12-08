@@ -23,6 +23,15 @@ import {
   CUSCO_1536_QOLLQAS,
   cusco1536WorksBlockers,
 } from './cusco1536Works';
+import { JUNTA_BATERIA, JUNTA_PHASE_PLAN, JUNTA_VIVERES, juntaWorksBlockers } from './juntaWorks';
+import { LIMA_1821_PHASES, LIMA_1821_SITIO, lima1821WorksBlockers } from './lima1821Works';
+import {
+  REAL_FELIPE_BATTERY_A,
+  REAL_FELIPE_BATTERY_B,
+  REAL_FELIPE_PHASE_PLAN,
+  realFelipeWorksBlockers,
+} from './realFelipeWorks';
+import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
   VILCABAMBA_FARDOS,
@@ -944,6 +953,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: INDEPENDENCE_GROUND_SIZE, weights: INDEPENDENCE_GROUND },
     },
     pathCellSize: 1,
+    // The army's works by act: the rations, the review camp at Rancas (Act I's work turn), the bivouac's
+    // firewood on the pampa (Act III) and the bivouac standing (Act III's work turn).
+    phases: AYACUCHO_PHASE_PLAN,
     heritageProxies: [
       {
         id: 'independence_chapel',
@@ -953,11 +965,19 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 9.3,
         h: 11.6,
       },
+      { id: 'rancas_viveres', ...RANCAS_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
+      { id: 'quinua_vivac', ...QUINUA_VIVAC, w: 5.6, d: 6.6, h: 2.5 },
     ],
-    blockers: independenceCityBlockers(),
+    heritageSince: { quinua_vivac: 'vivac_obras' },
+    blockers: [...independenceCityBlockers(), ...ayacuchoWorksBlockers()],
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 }],
+    buildKeepout: [
+      { x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 },
+      { x: RANCAS_VIVERES.x / 256, z: RANCAS_VIVERES.z / 256, rx: 0.02, rz: 0.022 },
+      { x: RANCAS_CAMP.x / 256, z: RANCAS_CAMP.z / 256, rx: 0.06, rz: 0.06 },
+      { x: (QUINUA_VIVAC.x - 3) / 256, z: QUINUA_VIVAC.z / 256, rx: 0.035, rz: 0.04 },
+    ],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: independenceLength(1.2),
@@ -1035,11 +1055,22 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
     },
     pathCellSize: 1,
-    heritageProxies: [],
-    blockers: realFelipeCityBlockers(),
+    // Salom's batteries by act: the Bellavista battery going up and standing (Act I), the advanced battery
+    // going up and standing (Act III).
+    phases: REAL_FELIPE_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'bellavista_bateria', ...REAL_FELIPE_BATTERY_A, w: 14, d: 14, h: 2 },
+      { id: 'callao_bateria_avanzada', ...REAL_FELIPE_BATTERY_B, w: 14, d: 14, h: 2 },
+    ],
+    heritageSince: { callao_bateria_avanzada: 'bateria_b_obras' },
+    blockers: [...realFelipeCityBlockers(), ...realFelipeWorksBlockers()],
     simulationCollision: true,
     blockerPadding: aricaLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 }],
+    buildKeepout: [
+      { x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 },
+      { x: REAL_FELIPE_BATTERY_A.x / 256, z: REAL_FELIPE_BATTERY_A.z / 256, rx: 0.06, rz: 0.06 },
+      { x: REAL_FELIPE_BATTERY_B.x / 256, z: REAL_FELIPE_BATTERY_B.z / 256, rx: 0.06, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: 1.2,
@@ -1248,16 +1279,27 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 9,
         h: 8,
       },
+      { id: 'junta_viveres', ...JUNTA_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
+      // The battery runs north-south on the west bank of the Llalli, facing the ford.
+      { id: 'junta_bateria', x: JUNTA_BATERIA.x + 0.5, z: JUNTA_BATERIA.z, w: 4, d: 23, h: 1.6 },
     ],
-    phases: { phases: ['ciudad'], initial: 'ciudad' },
+    // The city stands from the start; the Junta's works follow the acts (`juntaWorks.ts`).
+    phases: JUNTA_PHASE_PLAN,
+    heritageSince: { junta_bateria: 'bateria_obras' },
     blockers: [
       ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+      ...juntaWorksBlockers(),
       ...citySkirtBlockers('cusco_junta_site'),
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: 72 / 256, z: 58 / 256, rx: 0.1, rz: 0.11 }],
+    // The city, the expedition ramada and the Umachiri battery.
+    buildKeepout: [
+      { x: 72 / 256, z: 58 / 256, rx: 0.1, rz: 0.11 },
+      { x: JUNTA_VIVERES.x / 256, z: JUNTA_VIVERES.z / 256, rx: 0.02, rz: 0.022 },
+      { x: JUNTA_BATERIA.x / 256, z: JUNTA_BATERIA.z / 256, rx: 0.025, rz: 0.055 },
+    ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,
@@ -1293,17 +1335,27 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
     },
     pathCellSize: 1,
-    // The traced plaza, the city going up (Act I's work turn) and the city standing (Act II's last turn).
-    phases: { phases: ['traza', 'obras', 'ciudad'], initial: 'traza' },
-    heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
+    // The founding (`m_lima`): the traced plaza, the city going up (Act I's work turn) and the city standing
+    // (Act II's last turn). El cerco de Lima (`m_lima_1821`) opens at `ciudad` and raises the siege battery
+    // before the Callao (`sitio_obras`, `sitio`); the founding never reaches those phases.
+    phases: { phases: [...LIMA_1821_PHASES], initial: 'traza' },
+    heritageProxies: [
+      { id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 },
+      { id: 'lima_bateria_callao', x: LIMA_1821_SITIO.x, z: LIMA_1821_SITIO.z, w: 7, d: 34, h: 1.8 },
+    ],
+    heritageSince: { lima_bateria_callao: 'sitio_obras' },
     blockers: [
       ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
+      ...lima1821WorksBlockers(),
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [
+      { x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 },
+      { x: (LIMA_1821_SITIO.x + 2) / 256, z: LIMA_1821_SITIO.z / 256, rx: 0.03, rz: 0.075 },
+    ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,

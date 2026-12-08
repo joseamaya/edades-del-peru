@@ -7,16 +7,17 @@ import { installHeritageClick, type HeritageClickWindow } from './heritage';
  * The generic `campaign-completable` spec keeps the player alive and satisfies objectives directly, so it
  * proves the evaluator, not that a player can win. This spec drives each mission to victory with ordinary
  * `place`, `build`, `move` and `attack_move` orders, runs the authored economy and AI, and never injects
- * resources, health or objective states. The only interface shortcut is the Plaza Mayor card in
- * `m_lima_1821`, which goes through the same map-click + HUD command a player uses.
+ * resources, health or objective states. The only interface shortcut is a heritage card for an `inspect`
+ * objective, which goes through the same map-click + HUD command a player uses.
  *
  * The missions' protected commanders are handled explicitly: San Martín is parked away from the enemy
  * centre (a stray wave otherwise kills him), while Cáceres stays with the army in the Breña. In Tarapacá
  * he stays behind the line until the final retreat, when he is the unit that must reach Arica.
  */
-// `m_cusco_1536` and `m_vilcabamba` left this list when they gained deliveries and work turns (2026-12-06): this
-// generic driver cannot hand materials over, and their own four-act playtests live in campaign-playtest.spec.ts.
-const MISSIONS = ['m_lima_1821', 'm_real_felipe', 'm_tarapaca', 'm_miraflores', 'm_brena'] as const;
+// `m_cusco_1536` and `m_vilcabamba` left this list when they gained deliveries and work turns (2026-12-06), and
+// `m_lima_1821` and `m_real_felipe` on 2026-12-07: this generic driver cannot hand materials over, and their own
+// four-act playtests live in campaign-playtest.spec.ts.
+const MISSIONS = ['m_tarapaca', 'm_miraflores', 'm_brena'] as const;
 
 interface PlaytestResult {
   ended: boolean;

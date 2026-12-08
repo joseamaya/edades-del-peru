@@ -112,9 +112,10 @@ describe('save migrations', () => {
       old.settings = { missionId } as never;
       expect(migrateSave(old).status, missionId).toBe('too-old');
     }
-    const m8V12 = snapshot(12);
-    m8V12.settings = { missionId: 'm8_independencia' } as never;
-    expect(migrateSave(m8V12).status).toBe('migrated');
+    // (m8 itself is dropped again at v24, so an untouched mission stands in for it.)
+    const m2V12 = snapshot(12);
+    m2V12.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V12).status).toBe('migrated');
     // m5 was rebuilt into four acts on the next version.
     const oldM5Acts = snapshot(13);
     oldM5Acts.settings = { missionId: 'm5_yahuar_pampa' } as never;
@@ -172,6 +173,34 @@ describe('save migrations', () => {
     const m2V20 = snapshot(20);
     m2V20.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V20).status).toBe('migrated');
+    // La Junta del Cusco was rebuilt into four acts, with the expedition ramada and the battery raised by work turns.
+    const oldJunta = snapshot(21);
+    oldJunta.settings = { missionId: 'm_junta_cusco' } as never;
+    expect(migrateSave(oldJunta).status).toBe('too-old');
+    const m2V21 = snapshot(21);
+    m2V21.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V21).status).toBe('migrated');
+    // El cerco de Lima was rebuilt into four acts, with the provisions and the siege battery raised by work turns.
+    const oldLima1821 = snapshot(22);
+    oldLima1821.settings = { missionId: 'm_lima_1821' } as never;
+    expect(migrateSave(oldLima1821).status).toBe('too-old');
+    const m2V22 = snapshot(22);
+    m2V22.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V22).status).toBe('migrated');
+    // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
+    const oldM8V23 = snapshot(23);
+    oldM8V23.settings = { missionId: 'm8_independencia' } as never;
+    expect(migrateSave(oldM8V23).status).toBe('too-old');
+    const m2V23 = snapshot(23);
+    m2V23.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V23).status).toBe('migrated');
+    // El último bastión was rebuilt into four acts, with Salom's two siege batteries raised by work turns.
+    const oldRealFelipe = snapshot(24);
+    oldRealFelipe.settings = { missionId: 'm_real_felipe' } as never;
+    expect(migrateSave(oldRealFelipe).status).toBe('too-old');
+    const m2V24 = snapshot(24);
+    m2V24.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V24).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

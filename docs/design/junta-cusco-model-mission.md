@@ -16,13 +16,25 @@ documented defeat.
 
 ## Acts
 
-| Act                            | Place          | Player action                                            | Historical idea                                                                    |
-| ------------------------------ | -------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| I · La Junta (3 ago 1814)      | Cusco          | Visit the Cabildo and raise a barracks                   | The junta is a urban political coalition; it must organise before marching         |
-| II · La Apacheta (10 nov 1814) | Arequipa pass  | March south and hold the pass against Picoaga's vanguard | A tactical victory opens Arequipa but does not stop Ramírez                        |
-| III · Umachiri (11 mar 1815)   | Puno altiplano | Reach the plain and hold for 90 s; keep Pumacahua alive  | Numbers without firearms cannot break a veteran division; the leaders must survive |
+The mission plays in four acts. Deliveries and work turns raise the Junta's works, which are phases of
+`cusco_junta_site` (`src/model/defs/juntaWorks.ts`); the city itself stands from the start.
 
-Optional goals: protect Melgar and take the royalist headquarters if it holds. Neither gates victory.
+| Act                                         | Player action                                                                                                              | Phase                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| I · La Junta (agosto de 1814)               | Convene the Junta at the Cabildo card, raise the cuartel, deliver 300 food to the expedition ramada, then a 35 s work turn | `ciudad` → `expedicion`     |
+| II · La Apacheta (9–10 nov 1814)            | March to the pass and hold it for 75 s against Picoaga's vanguard                                                          | —                           |
+| III · La batería del Llalli (marzo de 1815) | Deliver 300 stone to the west bank of the Llalli, then a 35 s work turn while royalist skirmishers test the ford           | `bateria_obras` → `bateria` |
+| IV · Umachiri (11 mar 1815)                 | Hold the line behind the battery for 105 s while Ramírez's infantry crosses the ford; keep Pumacahua alive                 | —                           |
+
+- **Works:** the expedition ramada west of the city (Cusco kit `fardos_works`/`fardos`) and Melgar's battery
+  on the west bank of the Llalli, facing the ford: two runs of `pirca_works` that become the Independence
+  kit's `earthwork`, leaving the guns' embrasure between them. No new GLBs.
+- **Heritage:** `junta_viveres` and `junta_bateria`, each with a proxy; the battery card appears from
+  `bateria_obras`.
+- **Crews:** porters at the ramada, diggers at the battery and the militia's watch behind it (rigs, never units).
+- **Starting stock:** 150 food and 40 stone, below what both deliveries need.
+
+Optional goals: protect Melgar and keep the Junta's gun. Neither gates victory.
 
 ## Map
 
@@ -68,7 +80,9 @@ The match is locked to `HistoricalPeriod.INDEPENDENCE` and `Era.REPUBLIC`:
   (`cine-apacheta`, pan). It states the mission, not the defeat. Stills:
   `node scripts/capture_cinema.mjs --mission=m_junta_cusco [--only=cine-apacheta]`
   (shots in `scripts/cinema-shots/independencia.mjs`).
-- Two chapter cards (Act II and Act III) with the documented dates.
+- Four chapter cards with the documented dates. Acts I, III and IV use in-engine captures of the works
+  (`intro-viveres`, `intro-bateria`, `intro-umachiri`) made by `node scripts/capture_independencia_arc.mjs
+--mission=m_junta_cusco`; Act II keeps `intro-apacheta`.
 - Victory: the royalist column is delayed and the leaders can withdraw; the epilogue states that the
   rebellion was defeated, Pumacahua was executed in Sicuani, the Angulo brothers and Béjar in Cusco, and
   Melgar was shot.
@@ -85,15 +99,17 @@ The match is locked to `HistoricalPeriod.INDEPENDENCE` and `Era.REPUBLIC`:
 
 ## Tutorial
 
-Six non-blocking steps: select infantry, visit the Cabildo, raise the barracks, learn how to use montoneras,
-hold La Apacheta, resist at Umachiri. The informational montonera step advances on its own.
+Five non-blocking steps: select infantry, visit the Cabildo, raise the barracks, supply the columns by
+delivery and work turn, and dig the battery while the troops guard the diggers in «Agresivo».
 
 ## Tests and evidence
 
 - Data: `tests/junta-cusco.test.ts` checks the acts, hidden objectives, chapter cards, scale and roster.
 - Scale: `tests/campaign-scale.test.ts` enforces the 256 m map, 128² ground and crossing band.
-- E2E: the general campaign specs cover briefing, epilogue, HUD layout, save/load and the campaign path;
-  the mission-specific playtest reaches the acts with real orders.
+- E2E: the general campaign specs cover briefing, epilogue, HUD layout and the campaign path. The four-act
+  playtest in `tests/e2e/campaign-playtest.spec.ts` plays the mission with real orders and deliveries
+  (about 9 simulated minutes, locked to 9–20); `save-campaign.spec.ts` saves during La Apacheta and during
+  Umachiri behind the finished battery.
 - Bench: the opening view is registered in `scripts/bench_scene.mjs` under a 690k/520 regression cap; it still exceeds the art-direction §7 target (see open item 3).
 
 ## Open items
@@ -101,9 +117,8 @@ hold La Apacheta, resist at Umachiri. The informational montonera step advances 
 1. The Cusco city is now dressed with a procedural colonial overlay (houses, market, well and people) that
    stands from the opening, as the historical city predates the Junta; a Blender street kit is the next art
    pass.
-2. A manual 30–40 minute playtest; the automated path covers the three acts with attrition isolated, not a
-   no-cheat victory. The mission is tuned so a player who keeps the line can hold both positions, but that
-   path needs a human run.
+2. A manual 30–40 minute playtest. The automated path plays the four acts with real orders and deliveries,
+   but the pacing a human feels still needs a human run.
 3. Performance: the high-preset opening measures **629,854 triangles / 438–439 draw calls** in
    `scripts/bench_scene.mjs` (software, 1600×900, remeasured 2026-11-26), dominated by the 35 unit rigs
    (248 calls and their 42-call shadow pass). It passes the ratcheted 690k/520 regression cap but is not

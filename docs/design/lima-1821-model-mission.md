@@ -13,13 +13,29 @@ Sources and certainty: [`docs/historia/campanas/lima_1821.md`](../historia/campa
 
 ## Acts
 
-1. **Cut the roads.** Three montoneras hold the Lurín road for 30 s. The mechanic teaches that the city is
-   taken by supply, not by assault.
-2. **Proclaim independence.** Enter Lima, visit the Plaza Mayor card with San Martín alive. The act card
-   states that the city was evacuated, not conquered.
-3. **First siege of Callao.** Hold the fortress approaches for 90 s with at least six units while a relief
-   column from Carabayllo marches on the siege line. Victory ends with La Mar's capitulation; the epilogue
-   states that the war continues in the sierra.
+Four acts, like the Caral model: each opens with a chapter card (an in-engine still), its objectives stay
+hidden until the act opens, and the works the player raises are site phases of `lima_site`
+(`src/model/defs/lima1821Works.ts`).
+
+| Act                              | Card                 | Objectives                                                                                                                                    | Site phase              |
+| -------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| I · Los caminos de Lima          | `intro-lurin` (14 s) | Three montoneras hold the Lurín road 45 s; the Expedition enters Lima                                                                         | `ciudad`                |
+| II · La proclamación             | `intro-plaza`        | Carry 400 food to the Plaza Mayor (the capital is short of food after the cerco); proclaim at the plaza card                                  | `ciudad`                |
+| III · El primer sitio del Callao | `intro-sitio`        | Carry 300 stone to the works before the Callao; hold workers 35 s (a work turn that eats 1.5 food/s) while La Mar's garrison sallies          | `sitio_obras` → `sitio` |
+| IV · Canterac                    | `intro-callao`       | Hold the siege line behind the battery 150 s with at least six units while Canterac's column (24 men, in line, firing by ranks) tries to pass | `sitio`                 |
+
+- The mechanics teach that the city is taken by supply and legitimacy, not by assault; the act cards state
+  that Lima was evacuated, not conquered, and that San Martín did not give Canterac a pitched battle.
+- San Martín is protected from the opening. Victory ends with La Mar's capitulation; the epilogue states that
+  the war continues in the sierra.
+- The siege battery is a Cusco-kit works stage (`pirca_works`) in `sitio_obras`, then the Republican kit's
+  gun platform between two Independence-kit earthworks in `sitio`, with presentation-only crews of patriot
+  soldiers (diggers, then the gunners' watch). Its heritage proxy, `lima_bateria_callao`, is pickable from
+  `sitio_obras` on.
+- `lima_site` is shared with the founding of Lima (`m_lima`), whose plan ends at `ciudad`: the 1821 phases
+  and their blockers never stand there, and the siege works only load for this mission.
+- Canterac's relief column forms from the east of the capital: the quebrada it came down is not verified, and
+  the approach keeps it clear of the patriot camp until it meets the siege line.
 
 ## Map and site
 
@@ -54,9 +70,10 @@ Sources and certainty: [`docs/historia/campanas/lima_1821.md`](../historia/campa
   siege of the Callao (dashed) and the royalist relief from Carabayllo, all from the mission's own
   `LIMA_1821_*` constants; the montoneras astride the road to Lima (`cine-lurin`, pan). The proclamation is
   stated as the aim, not as done. Stills: `node scripts/capture_cinema.mjs --mission=m_lima_1821
-  [--only=cine-lurin]` (shots in `scripts/cinema-shots/independencia.mjs`).
-- Briefing art: `media/lima-1821/intro-plaza.webp`; chapter cards use `intro-plaza` and `intro-callao`;
-  epilogue uses `intro-epilogo`.
+[--only=cine-lurin]` (shots in `scripts/cinema-shots/independencia.mjs`).
+- Briefing art: `media/lima-1821/intro-plaza.webp`; chapter cards use `intro-lurin`, `intro-plaza`,
+  `intro-sitio` and `intro-callao` (the last two at their site phase, via `phase` in
+  `scripts/capture_independencia_arc.mjs`); epilogue uses `intro-epilogo`.
 - The epilogue explains the "independencia concedida / conseguida" debate without resolving it.
 
 ## Tests and evidence
@@ -66,6 +83,10 @@ Sources and certainty: [`docs/historia/campanas/lima_1821.md`](../historia/campa
 - Real commands: `tests/e2e/lima-1821.spec.ts` moves the montoneras to the Lurín road and checks that the
   first objective advances without direct objective calls.
 - Layout: `tests/e2e/hud-layout.spec.ts` and `campaign.spec.ts` cover the briefing and act cards.
-- Real-command full path: `tests/e2e/release-playtest.spec.ts` (nightly slow tier). The opening row is in
-  `yarn bench:check`.
+- Unit: `tests/lima-1821.test.ts` (the four acts, the deliveries and the work turn, the phases, the hidden
+  objectives, the guarded work turn, Canterac's column against the siege line, the tutorial).
+- Real-command full path: the four-act bot in `tests/e2e/campaign-playtest.spec.ts` gathers and carries the
+  food and the stone, raises the battery and holds the line, with the 9–20 minute pacing lock (≈9.3 min on
+  2026-12-07). It left the generic `release-playtest.spec.ts`, which cannot hand materials over.
+- Bench: the opening row and the battle row (`t_acto4`) are in `yarn bench:check`.
 - Open: human no-cheat playtest.

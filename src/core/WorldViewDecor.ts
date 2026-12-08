@@ -34,6 +34,18 @@ import {
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_1536_CREWS, CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
 import { TUPAC_CREWS, TUPAC_PHASE_PLAN, TUPAC_WORKS_LAYOUT } from '../model/defs/tupacWorks';
+import {
+  JUNTA_CREWS,
+  JUNTA_CUSCO_WORKS_LAYOUT,
+  JUNTA_INDEPENDENCE_WORKS_LAYOUT,
+  JUNTA_PHASE_PLAN,
+} from '../model/defs/juntaWorks';
+import {
+  LIMA_1821_CREWS,
+  LIMA_1821_CUSCO_WORKS_LAYOUT,
+  LIMA_1821_INDEPENDENCE_WORKS_LAYOUT,
+  LIMA_1821_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/lima1821Works';
 import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import {
@@ -45,6 +57,17 @@ import {
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
+import {
+  AYACUCHO_CREWS,
+  AYACUCHO_CUSCO_WORKS_LAYOUT,
+  AYACUCHO_INDEPENDENCE_WORKS_LAYOUT,
+} from '../model/defs/ayacuchoWorks';
+import {
+  REAL_FELIPE_CREWS,
+  REAL_FELIPE_CUSCO_WORKS_LAYOUT,
+  REAL_FELIPE_INDEPENDENCE_WORKS_LAYOUT,
+  REAL_FELIPE_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/realFelipeWorks';
 import {
   CHIMU_CREWS,
   CHIMU_PHASE_PLAN,
@@ -391,6 +414,80 @@ export class WorldViewDecor {
         applyFowToObject(colonial.group, this.game.fowUniforms);
         this.game.colonialSite = colonial;
       }
+      if (def.id === 'lima_site' && (this.game.mission?.def.id ?? this.game.settings.missionId) === 'm_lima_1821') {
+        // El cerco de Lima: the siege battery before the Callao going up (Cusco kit works), then the gun
+        // platform (Republican kit) between two earthworks (Independence kit), by phase.
+        const plan = def.phases ?? COLONIAL_PHASE_PLAN;
+        spawnKitCity('cusco_city', 'cusco', LIMA_1821_CUSCO_WORKS_LAYOUT, plan, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('republic_city', 'republic', LIMA_1821_REPUBLIC_WORKS_LAYOUT, plan, (city) => {
+          this.game.republicCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', LIMA_1821_INDEPENDENCE_WORKS_LAYOUT, plan, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The Expedition's soldiers dig the battery and keep watch behind it.
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const crew = (spec: (typeof LIMA_1821_CREWS)[keyof typeof LIMA_1821_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: soldier,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(LIMA_1821_CREWS.diggers),
+            crew(LIMA_1821_CREWS.watch, {
+              workersFor: () => 0,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
+      }
+      if (def.id === 'cusco_junta_site') {
+        // La Junta del Cusco: the expedition ramada and the battery works are Cusco kit pieces, the finished
+        // battery the Independence kit's earthwork, by phase.
+        spawnKitCity('cusco_city', 'cusco', JUNTA_CUSCO_WORKS_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', JUNTA_INDEPENDENCE_WORKS_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The communities' porters and diggers in Andean dress; the Junta's militia watch the finished battery.
+          const porter = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'rebelde_soldier_m' });
+          const crew = (spec: (typeof JUNTA_CREWS)[keyof typeof JUNTA_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: porter,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(JUNTA_CREWS.porters),
+            crew(JUNTA_CREWS.diggers),
+            crew(JUNTA_CREWS.watch, {
+              workersFor: () => 0,
+              cast: watch,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
+      }
       if (def.id === 'colonial_site') {
         // La Gran Rebelión: the provisions at Tungasuca and the siege parapets are Cusco kit pieces, by phase.
         spawnKitCity('cusco_city', 'cusco', TUPAC_WORKS_LAYOUT, TUPAC_PHASE_PLAN, (city) => {
@@ -430,21 +527,93 @@ export class WorldViewDecor {
       // Arica's terrace, the Real Felipe trace and the Tarapacá village share one kit and one
       // placement/blocker source; the site's own composition is chosen by id.
       const layout = REPUBLIC_LAYOUTS[def.id as keyof typeof REPUBLIC_LAYOUTS];
+      // The Real Felipe also draws Salom's siege batteries by phase: the works going up (Cusco kit), the gun
+      // platforms (Republican kit) and the earthworks either side (Independence kit).
+      const siege = def.id === 'real_felipe_site' && def.phases;
       if (layout) {
-        const places = [...layout, ...skirtFor(def.id)];
-        spawnKitCity('republic_city', 'republic', places, REPUBLIC_PHASE_PLAN, (city) => {
+        const places = [...layout, ...skirtFor(def.id), ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : [])];
+        spawnKitCity('republic_city', 'republic', places, def.phases ?? REPUBLIC_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
         });
+      }
+      if (siege && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', REAL_FELIPE_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', REAL_FELIPE_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // Salom's soldiers dig the batteries and the gunners keep watch behind the finished works.
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const crew = (spec: (typeof REAL_FELIPE_CREWS)[keyof typeof REAL_FELIPE_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: soldier,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(REAL_FELIPE_CREWS.diggersA),
+            crew(REAL_FELIPE_CREWS.diggersB),
+            crew(REAL_FELIPE_CREWS.watch, {
+              workersFor: () => 0,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
       }
     }
     if (def.style === 'independence') {
       // Ayacucho's chapel/camp and Breña's sierra camp share the Independence kit; the composition is
       // chosen by id, and the same layout owns its blockers.
       const layout = INDEPENDENCE_LAYOUTS[def.id as keyof typeof INDEPENDENCE_LAYOUTS];
+      // Ayacucho also draws the army's works by phase: the review camp and the bivouac (Independence kit),
+      // the rations and the firewood (Cusco kit).
+      const works = def.id === 'independence_site';
       if (layout) {
-        spawnKitCity('independence_city', 'independence', layout, INDEPENDENCE_PHASE_PLAN, (city) => {
+        const places = works ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT] : layout;
+        spawnKitCity('independence_city', 'independence', places, def.phases ?? INDEPENDENCE_PHASE_PLAN, (city) => {
           this.game.independenceCity = city;
         });
+      }
+      if (works && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', AYACUCHO_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // Community porters bring the rations; the army's soldiers drill on the review ground and stack the
+          // bivouac's firewood.
+          const porter = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const crew = (spec: (typeof AYACUCHO_CREWS)[keyof typeof AYACUCHO_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: porter,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(AYACUCHO_CREWS.porters),
+            crew(AYACUCHO_CREWS.drill, {
+              workersFor: () => 0,
+              cast: soldier,
+              carry: false,
+              speed: 0.9,
+              dwell: [3, 6] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+            crew(AYACUCHO_CREWS.bivouac, { cast: soldier }),
+          ]);
+        }
       }
     }
     if (def.style === 'moche') {

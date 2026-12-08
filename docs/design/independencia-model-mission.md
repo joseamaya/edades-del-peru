@@ -18,13 +18,22 @@ royalist attack while Miller lives.
 
 ## Acts
 
-| Act            | Place               | Player action                                                | Historical idea                                       |
-| -------------- | ------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
-| I · Junín      | Pampa de Junín      | Hold Junín 90 s with the patriot cavalry, Miller protected   | The cavalry action opens the final campaign; no firearms |
-| II · La marcha | Junín–Ayacucho road | March south-east to the Ayacucho pampa; Sucre's infantry joins | The campaign moves south-east to the decisive field   |
-| III · Ayacucho | Pampa de Ayacucho   | Hold the pampa 90 s as the royalists attack from their camp  | The victory seals independence and ends Spanish power |
+Four acts, like the Caral model: each opens with a chapter card, its objectives stay hidden until the act
+opens, and the army's works are site phases of `independence_site` (`src/model/defs/ayacuchoWorks.ts`:
+`campo` → `revista` → `vivac_obras` → `vivac`).
 
-Optional: counter-attack and take the royalist camp. The epilogue narrates the end of Spanish power.
+| Act                      | Card                  | Player action                                                                                                                                         | Historical idea                                                                                |
+| ------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| I · La revista de Rancas | `intro-rancas` (12 s) | Carry 400 food to the army's rations, then hold workers 35 s (a work turn that eats 1.5 food/s): the review camp, tents round a parade ground, stands | Bolívar reviewed the united army at Rancas on 2 August 1824; an army eats before it marches    |
+| II · Junín               | `intro-junin`         | Hold Junín 120 s with the patriot cavalry, Miller protected; the royalist charge comes with the act                                                   | The cavalry action opens the final campaign; no firearms                                       |
+| III · La marcha          | `intro-marcha`        | March to the Ayacucho pampa with Sucre's infantry; carry 500 wood to the bivouac and hold workers 35 s while royalist skirmishers harass it           | The campaign moves south-east; Sucre's army camps on the pampa of Quinua under the Condorcunca |
+| IV · Ayacucho            | `intro-ayacucho`      | Hold the pampa 180 s as the royalist army (24 men, in line, firing by ranks) comes down from its camp                                                 | The victory seals independence and ends Spanish power                                          |
+
+Optional (from Act IV): counter-attack and take the royalist camp. The epilogue narrates the end of Spanish
+power. The review camp and the bivouac are inferred abstractions, drawn with the Independence kit (tents,
+parade ground, a low wall) and the Cusco kit's loads, with presentation-only crews (community porters,
+soldiers drilling, soldiers at the firewood). Their heritage proxies are `rancas_viveres` and
+`quinua_vivac` (pickable from `vivac_obras`).
 
 ## Map
 
@@ -98,31 +107,36 @@ recorded here and in the quality bar.
 
 ## Tutorial
 
-The non-blocking steps cover selection, Junín, the march and Ayacucho; the historical context stays in the
-briefing, the chapter cards and the Codex.
+The non-blocking steps cover the rations and the review camp (`viveres`), the Junín charge, the march and
+the bivouac (`vivac`); the historical context stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
 
 - Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
-- E2E: `campaign-playtest.spec.ts` (real orders, no cheats), `campaign-completable.spec.ts`,
-  `save-campaign.spec.ts` (mid-Ayacucho save/load) and `hud-layout.spec.ts`.
+- Unit: `tests/independencia-acts.test.ts` (the four acts, the deliveries and work turns, the phases, the
+  hidden objectives, the charge on the act, the guarded work turn, the formed Ayacucho attack, the tutorial).
+- E2E: the four-act bot in `campaign-playtest.spec.ts` gathers and carries the food and the wood, raises the
+  review camp and the bivouac and holds Junín and Ayacucho with real orders (no health cheats),
+  `campaign-completable.spec.ts`, `save-campaign.spec.ts` (mid-Ayacucho save/load, with the bivouac phase) and
+  `hud-layout.spec.ts`.
 - Bench: `scripts/bench_scene.mjs` measures the opening (567,865 tris / 603 calls; under the 625k first-pass
   cap and over the 200-call target) and Ayacucho (808,151 / 959); `yarn bench:check`. The 2026-11-16 pass moved
   the shadow map to PCF and kept only each rig's silhouette in the shadow pass.
 - Evidence: `yarn record --mission=m8_independencia --mode=clip` and the intro/epilogue captures.
 - Save compatibility: `SAVE_VERSION` 12 rejects v11 m8 saves (their 192 m coordinates cannot be carried
-  over); `REPLAY_VERSION` 39.
+  over); `REPLAY_VERSION` 39. `SAVE_VERSION` 24 rejects v23 m8 saves (the four acts' objectives); `REPLAY_VERSION` 77.
 
 ## Pacing
 
-The real-command bot holds Junín, marches and holds Ayacucho in about eight minutes of simulated time (the
-E2E runs it in seconds of wall-clock). A human playtest is still needed to measure the 20–30 min path; the
+The real-command bot plays the four acts in about 9.4 minutes of simulated time (2026-12-07; the 9–20 minute
+lock of the four-act missions), and the E2E runs it in under a minute of wall-clock. A human playtest is still needed to measure the 20–30 min path; the
 model pattern's 30–40 min band is not claimed.
 
 ## Balance
 
-The royalist side is set to `normal` difficulty and aggression 1.0, and the Ayacucho hold is 90 s. These are
+The royalist side is set to `normal` difficulty and aggression 1.0, and the Ayacucho hold is 180 s (90 s until
+the four acts, 2026-12-07). These are
 game-balance settings, not historical claims: with the 4/3 map and the scripted waves, the real-command
 playtest could not keep the line alive for 120 s. The documented outcome (the royalist surrender) and the
 units are unchanged.

@@ -631,6 +631,10 @@ test('saves and loads La Junta during the Apacheta hold', async ({ page }) => {
     step();
     m.objState.set('a1_cuartel', 'completed');
     step();
+    m.objState.set('a1_viveres', 'completed');
+    step();
+    m.objState.set('a1_expedicion', 'completed');
+    step();
     m.objState.set('a2_apacheta', 'completed');
     step();
     const anchor = m.getObjectiveAnchor('a2_batalla') as { x: number; z: number };
@@ -671,7 +675,7 @@ test('saves and loads La Junta during the Apacheta hold', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads La Junta during the Umachiri resistance', async ({ page }) => {
+test('saves and loads La Junta during the Umachiri resistance, behind the finished battery', async ({ page }) => {
   await page.goto('/?mission=m_junta_cusco&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -694,26 +698,37 @@ test('saves and loads La Junta during the Umachiri resistance', async ({ page })
       t += dt;
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     };
-    // Act III: Umachiri reaches the plain and the resistance hold becomes active.
-    for (const id of ['a1_cabildo', 'a1_cuartel', 'a2_apacheta', 'a2_batalla', 'a3_umachiri']) {
+    // Act IV: the battery stands on the Llalli and the resistance hold becomes active.
+    for (const id of [
+      'a1_cabildo',
+      'a1_cuartel',
+      'a1_viveres',
+      'a1_expedicion',
+      'a2_apacheta',
+      'a2_batalla',
+      'a3_piedra',
+      'a3_bateria',
+    ]) {
       m.objState.set(id, 'completed');
+      step();
     }
-    step();
-    const anchor = m.getObjectiveAnchor('a3_resistir') as { x: number; z: number };
+    const anchor = m.getObjectiveAnchor('a4_resistir') as { x: number; z: number };
     for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
       u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     }
     for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) step();
     g.saveMatch();
     return {
-      resistir: m.getObjectiveProgress('a3_resistir'),
+      resistir: m.getObjectiveProgress('a4_resistir'),
       timer: m.timer,
+      phase: g.sitePhase,
       pumacahua: m.getObjectiveState('a3_pumacahua'),
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
-  expect(before.objectives.a3_resistir).toBe('activo');
+  expect(before.objectives.a4_resistir).toBe('activo');
+  expect(before.phase).toBe('bateria');
   expect(before.resistir?.current ?? 0).toBeGreaterThan(0);
 
   await page.goto('/?load=1');
@@ -729,8 +744,9 @@ test('saves and loads La Junta during the Umachiri resistance', async ({ page })
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     return {
-      resistir: g.mission.getObjectiveProgress('a3_resistir'),
+      resistir: g.mission.getObjectiveProgress('a4_resistir'),
       timer: g.mission.timer,
+      phase: g.sitePhase,
       pumacahua: g.mission.getObjectiveState('a3_pumacahua'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
@@ -1085,8 +1101,10 @@ test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    m.objState.set('obj_junin', 'completed');
-    m.objState.set('obj_marcha', 'completed');
+    // Acts I–III (played in campaign-playtest): the rations, the review camp, Junín, the march and the bivouac.
+    for (const id of ['a1_viveres', 'a1_revista', 'obj_junin', 'obj_marcha', 'a3_lena', 'a3_vivac'])
+      m.objState.set(id, 'completed');
+    g.setSitePhase('vivac');
     m.objState.set('obj_ayacucho', 'activo');
     const anchor = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
     const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 8) as any[];
@@ -1103,11 +1121,13 @@ test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
     return {
       ayacucho: g.mission.getObjectiveProgress('obj_ayacucho'),
       junin: m.getObjectiveState('obj_junin'),
+      phase: g.sitePhase as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
   expect(before.ayacucho?.current ?? 0).toBeGreaterThan(2);
   expect(before.junin).toBe('completed');
+  expect(before.phase, 'the bivouac stands').toBe('vivac');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1124,6 +1144,7 @@ test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
     return {
       ayacucho: g.mission.getObjectiveProgress('obj_ayacucho'),
       junin: g.mission.getObjectiveState('obj_junin'),
+      phase: g.sitePhase as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
@@ -1139,19 +1160,23 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
     // Open the sortie act through its prerequisites; the triggers fire on the next updates.
-    m.objState.set('a1_baterias', 'completed');
-    m.objState.set('a2_bloqueo', 'completed');
-    for (let i = 0; i < 180; i++) g.update(1 / 60, i / 60);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    for (const id of ['a1_piedra', 'a1_bateria', 'a2_bloqueo', 'a3_piedra']) m.objState.set(id, 'completed');
+    g.setSitePhase('bateria_b_obras');
+    for (let i = 0; i < 180; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      g.update(1 / 60, i / 60);
+    }
     g.saveMatch();
     return {
       food: g.players[0].resources.food,
-      salidas: m.getObjectiveState('a3_salidas'),
-      hold: m.getObjectiveProgress('a3_salidas'),
+      phase: g.sitePhase,
+      salidas: m.getObjectiveState('a3_bateria'),
+      hold: m.getObjectiveProgress('a3_bateria'),
       royalists: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
     };
   });
   expect(before.salidas).toBe('activo');
+  expect(before.phase).toBe('bateria_b_obras');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1168,8 +1193,9 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     const m = g.mission;
     return {
       food: g.players[0].resources.food,
-      salidas: m.getObjectiveState('a3_salidas'),
-      hold: m.getObjectiveProgress('a3_salidas'),
+      phase: g.sitePhase,
+      salidas: m.getObjectiveState('a3_bateria'),
+      hold: m.getObjectiveProgress('a3_bateria'),
       royalists: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
     };
   });

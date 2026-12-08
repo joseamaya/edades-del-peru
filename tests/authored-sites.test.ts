@@ -137,7 +137,8 @@ describe('authored campaign sites', () => {
     expect(pampa[0], 'the high pampa is painted grass').toBeGreaterThan(0.2);
     const ridge = sampleAuthoredGround(site.heightField!, 12, 20)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['independence_chapel']);
+    // The chapel, then the army's rations (Act I) and the bivouac on the pampa (Act III).
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['independence_chapel', 'rancas_viveres', 'quinua_vivac']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(14.8, 3);
     expect(site.heritageProxies[0]?.d).toBeCloseTo(9.3, 3);
     expect(site.heritageProxies[0]?.h).toBeCloseTo(11.6, 3);
@@ -156,9 +157,11 @@ describe('authored campaign sites', () => {
     expect(site.heightField?.worldSize).toBe(256);
     expect(site.heightField?.size).toBe(129);
     expect(site.heightField?.ground?.size).toBe(128);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza']);
+    // The 1821 siege battery is only pickable from its works phase on, which the founding never reaches.
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza', 'lima_bateria_callao']);
+    expect(site.heritageSince).toEqual({ lima_bateria_callao: 'sitio_obras' });
     expect(site.style).toBe('colonial');
-    expect(site.phases?.phases).toEqual(['traza', 'obras', 'ciudad']);
+    expect(site.phases?.phases).toEqual(['traza', 'obras', 'ciudad', 'sitio_obras', 'sitio']);
     expect(site.phases?.initial).toBe('traza');
     expect(site.modelSince).toBe('ciudad');
     // The kit's plaza frontage and its two residential manzanas go up after Act I's work turn (as works that
@@ -168,7 +171,10 @@ describe('authored campaign sites', () => {
     const phased = solid.length + LIMA_COLONIAL.houses.length + skirt.filter((b) => b.since === 'ciudad').length;
     expect(site.blockers.filter((b) => b.since === 'ciudad' || b.since === 'obras').length).toBe(phased);
     expect(site.blockers.filter((b) => b.since === 'obras').length).toBe(14);
-    expect(site.blockers.length).toBe(phased + skirt.filter((b) => !b.since).length);
+    // Plus the 1821 siege works, which block only in the phases the founding never reaches.
+    const siege = site.blockers.filter((b) => b.since === 'sitio_obras' || b.since === 'sitio');
+    expect(siege).toHaveLength(6);
+    expect(site.blockers.length).toBe(phased + skirt.filter((b) => !b.since).length + siege.length);
     const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
     expect(mission.layout?.site?.id).toBe('lima_site');
   });
@@ -200,7 +206,12 @@ describe('authored campaign sites', () => {
     expect(site.heightField?.size).toBe(257);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.river?.halfWidth).toBe(4.5);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['colonial_church', 'cusco_cabildo_1814']);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual([
+      'colonial_church',
+      'cusco_cabildo_1814',
+      'junta_viveres',
+      'junta_bateria',
+    ]);
     expect(site.walkableCorridor?.width).toBe(8);
     expect(site.style).toBe('colonial');
     const mission = MISSIONS.find((m) => m.id === 'm_junta_cusco')!;
