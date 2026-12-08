@@ -93,6 +93,8 @@ interface Animal {
   travelled: number;
   /** Eased neck dip, so the kit head does not snap between grazing and alert. */
   headDip: number;
+  /** Spawn scale, restored when the animal comes out of unexplored ground. */
+  baseScale: number;
 }
 
 export interface WildlifeDebugEntry {
@@ -300,13 +302,21 @@ export class Wildlife {
         heightAt,
         travelled: 0,
         headDip: 0,
+        baseScale: s.scale,
       });
     }
   }
 
-  update(dt: number): void {
+  /**
+   * Advance the fauna. `explored` (fog of war) hides an animal over unexplored ground: a condor circling
+   * above the black reads as a bug. Rigged animals skip the draw; batched parts collapse to zero scale.
+   */
+  update(dt: number, explored?: (x: number, z: number) => boolean): void {
     this.time += dt;
     for (const a of this.animals) {
+      const hidden = !!explored && !explored(a.homeX, a.homeZ);
+      if (a.rig) a.group.visible = !hidden;
+      else a.group.scale.setScalar(hidden ? 0 : a.baseScale);
       if (a.rig) {
         // A rigged flier never lands: it circles at `flyHeight`, holding the soar loop and beating its
         // wings every few seconds.

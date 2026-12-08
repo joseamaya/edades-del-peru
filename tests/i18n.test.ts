@@ -37,18 +37,7 @@ function stringLiterals(file: string): { line: number; value: string }[] {
 describe('i18n', () => {
   it('interpolates named parameters', () => {
     expect(t('hud.tutorial.step', { current: 2, total: 5 })).toBe('Paso 2 / 5');
-    expect(
-      t('hud.unit.stats', {
-        hp: 10,
-        maxHp: 10,
-        attack: 3,
-        range: 1,
-        armor: 0,
-        counters: '',
-        stance: 'x',
-        stanceLabel: 'x',
-      }),
-    ).toContain('HP 10/10');
+    expect(t('hud.unit.hp', { hp: 10, maxHp: 10 })).toBe('HP 10/10');
   });
 
   it('has non-empty strings for every key', () => {

@@ -41,6 +41,12 @@ const WALL_SEGMENT_SPACING = 2;
 
 type PickResult = { resource: ResourceNode | null; unit?: Unit; building?: Building; heritage?: HeritageBuildingDef };
 
+const SELECTION_RING = {
+  own: new THREE.Color(0x5fe07a),
+  ally: new THREE.Color(0xf2d35a),
+  enemy: new THREE.Color(0xe8604c),
+};
+
 export class InputController {
   private selectionStart: THREE.Vector2 | null = null;
   private mouse = new THREE.Vector2();
@@ -483,15 +489,23 @@ export class InputController {
     for (const u of this.game.units.values()) {
       const sel = this.game.selectedUnits.includes(u.id);
       u.selected = sel;
-      const p = this.game.players[u.owner];
-      u.view?.showSelectionColor(sel, p.color);
+      u.view?.showSelectionColor(sel, this.selectionRingColor(u.owner));
     }
     for (const b of this.game.buildings.values()) {
       const sel = this.game.selectedBuilding === b.id;
       b.selected = sel;
-      const p = this.game.players[b.owner];
-      b.view?.showSelectionColor(sel, p.color);
+      b.view?.showSelectionColor(sel, this.selectionRingColor(b.owner));
     }
+  }
+
+  /**
+   * The RTS convention for the ring under a selection: green for your own, yellow for an ally, red for
+   * an enemy. The player colour stays on banners and health bars, where a red civ no longer reads as hostile.
+   */
+  private selectionRingColor(owner: number): THREE.Color {
+    if (owner === 0) return SELECTION_RING.own;
+    const team = this.game.players[owner]?.team;
+    return team !== undefined && team === this.game.players[0]?.team ? SELECTION_RING.ally : SELECTION_RING.enemy;
   }
 
   /**

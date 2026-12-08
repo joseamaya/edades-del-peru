@@ -251,7 +251,24 @@ const CSS = /* css */ `
   #ed-bottom-body { padding: 6px 8px; display: flex; flex-direction: row; align-items: flex-start; gap: 10px; }
   #ed-desc { flex: 0 0 250px; max-height: 140px; overflow-y: auto; font-size: 12px; color: var(--text-dim); line-height: 1.35; padding-right: 10px; border-right: 1px solid var(--line); }
   #ed-desc:empty { display: none; }
-  #ed-desc h3 { margin: 0 0 3px; font-size: 14px; color: var(--text); }
+  #ed-desc h3 { margin: 0; font-size: 14px; color: var(--text); font-family: Georgia, 'Times New Roman', serif; line-height: 1.15; }
+  #ed-desc .ed-desc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 3px; }
+  #ed-desc .ed-desc-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  #ed-desc .ed-vitals { display: flex; align-items: center; gap: 6px; }
+  #ed-desc .ed-vitals .ed-hp { flex: 1; margin: 0; }
+  #ed-desc .ed-desc-portrait { flex: none; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; border: 1px solid rgba(232,195,106,.55); border-radius: 2px;
+    background: radial-gradient(circle at 50% 35%, rgba(232,195,106,.18), rgba(10,9,7,.9) 70%); box-shadow: inset 0 0 0 2px rgba(8,7,5,.85), 0 0 0 1px rgba(0,0,0,.6); overflow: hidden; }
+  #ed-desc .ed-desc-portrait .ed-portrait, #ed-desc .ed-desc-portrait svg { width: 31px; height: 31px; }
+  #ed-desc .ed-hp { position: relative; height: 14px; margin: 2px 0 5px; border-radius: 2px; background: rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.25); overflow: hidden; }
+  #ed-desc .ed-hp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #7fd36f, #3f8f37); }
+  #ed-desc .ed-hp--mid i { background: linear-gradient(180deg, #f0c85a, #b08422); }
+  #ed-desc .ed-hp--low i { background: linear-gradient(180deg, #e8735a, #a3301f); }
+  #ed-desc .ed-hp span { position: relative; display: block; text-align: center; font-size: 10px; font-weight: 700; line-height: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
+  #ed-desc .ed-stat-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 3px; }
+  #ed-desc .ed-stat { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border: 1px solid rgba(232,195,106,.22); border-radius: 2px; background: rgba(232,195,106,.06); font-size: 11px; color: var(--text-dim); }
+  #ed-desc .ed-stat b { color: var(--text); font-weight: 700; }
+  #ed-desc .ed-stance { flex: none; color: var(--gold); font-size: 10px; letter-spacing: .4px; text-transform: uppercase; }
+  #ed-desc .ed-counters { font-size: 11px; color: var(--text-dim); }
   #ed-desc .ed-hero-chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 5px; }
   #ed-desc .ed-hero-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px 1px 2px; border: 1px solid var(--line); border-left: 2px solid var(--accent, var(--gold)); border-radius: 3px; background: var(--panel-2); color: var(--text); font-size: 11px; line-height: 1.2; }
   #ed-desc .ed-hero-chip .ed-portrait { width: 18px; height: 18px; }
@@ -303,9 +320,12 @@ const CSS = /* css */ `
      with z-index used to paint over the veil despite coming earlier in the DOM (issue 415). */
   .ed-overlay { position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(6,8,12,0.82); backdrop-filter: blur(3px); pointer-events: auto; }
   .ed-overlay.hidden { display: none; }
-  .ed-panel { width: min(520px, 92vw); background: linear-gradient(180deg, #16181d, #101216); border: 1px solid var(--line); border-radius: 8px; padding: 26px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
-  .ed-panel h2 { color: var(--gold); font-size: 26px; margin: 0 0 6px; letter-spacing: 1px; }
-  .ed-panel .sub { color: var(--text-dim); font-size: 13px; margin-bottom: 18px; }
+  /* The main menu's bronze plaque: inset gilt rule, corner studs (::after keeps the weave band). */
+  .ed-panel { width: min(520px, 92vw); box-sizing: border-box; border: 1px solid rgba(232,195,106,.6); border-radius: 3px; padding: 26px; text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,195,106,.12), transparent 60%), repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px), linear-gradient(180deg, rgba(33,26,16,.97) 0%, rgba(17,14,10,.97) 55%, rgba(10,9,7,.98) 100%);
+    box-shadow: inset 0 0 0 4px rgba(8,7,5,.92), inset 0 0 0 5px rgba(232,195,106,.3), 0 0 0 1px rgba(0,0,0,.7), 0 30px 80px rgba(0,0,0,.7); }
+  .ed-panel h2 { color: var(--gold); font-family: Georgia, 'Times New Roman', serif; font-size: 26px; margin: 0 0 6px; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+  .ed-panel .sub { color: #cdbf9c; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 13px; margin-bottom: 18px; }
   .ed-panel .row { display: flex; gap: 10px; justify-content: center; margin: 8px 0; flex-wrap: wrap; }
   /* Andean identity: chakana divider and stepped-fret edge (inline SVG, no assets) */
   .ed-panel { position: relative; }
@@ -321,13 +341,47 @@ const CSS = /* css */ `
   .ed-cmd-info em { display: block; color: var(--gold-dim); font-size: 9px; font-style: normal; letter-spacing: .4px; margin-top: 2px; }
   .ed-field { display: flex; flex-direction: column; align-items: flex-start; font-size: 12px; color: var(--text-dim); gap: 3px; }
   .ed-field select, .ed-field input { pointer-events: auto; background: #0a0c10; border: 1px solid var(--line); color: var(--text); padding: 6px 8px; border-radius: 4px; font-size: 13px; min-width: 150px; }
+  .ed-field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding: 7px 30px 7px 10px; border-radius: 2px; border-color: rgba(232,195,106,.34); color: #e9dcb8; font-family: Georgia, 'Times New Roman', serif;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e8c36a' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center / 10px 6px no-repeat, linear-gradient(180deg, rgba(44,34,20,.95), rgba(20,16,10,.97));
+    box-shadow: inset 0 1px 0 rgba(255,232,170,.12), 0 0 0 1px rgba(0,0,0,.6); }
+  .ed-field select:hover, .ed-field select:focus-visible { border-color: rgba(243,216,143,.85); outline: none; }
+  .ed-field select option { background: #15110b; color: #e9dcb8; }
   .ed-volume { display: flex; align-items: center; gap: 8px; }
-  .ed-volume input[type='range'] { background: transparent; border: 0; padding: 0; min-width: 0; width: 150px; }
+  .ed-volume input[type='range'] { -webkit-appearance: none; appearance: none; background: transparent; border: 0; padding: 0; min-width: 0; width: 150px; height: 18px; cursor: pointer; }
+  .ed-volume input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #a9782f, #ebc66c) 0 0 / var(--fill, 50%) 100% no-repeat, rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.3); }
+  .ed-volume input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.3); }
+  .ed-volume input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #a9782f, #ebc66c); }
+  .ed-volume input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; transform: rotate(45deg); border: 1px solid #2a1d0b; background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); box-shadow: 0 0 6px rgba(232,195,106,.5); }
+  .ed-volume input[type='range']::-moz-range-thumb { width: 11px; height: 11px; border-radius: 0; transform: rotate(45deg); border: 1px solid #2a1d0b; background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); }
   .ed-volume-value { min-width: 34px; text-align: right; font-size: 12px; color: var(--text-dim); }
-  .ed-primary { pointer-events: auto; background: var(--gold); color: #14161a; border: none; padding: 10px 28px; font-size: 15px; font-weight: 800; border-radius: 4px; cursor: pointer; letter-spacing: 1px; }
-  .ed-primary:hover { filter: brightness(1.1); }
-  .ed-ghostbtn { pointer-events: auto; background: transparent; border: 1px solid var(--line); color: var(--text); padding: 8px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; margin: 4px; }
-  .ed-ghostbtn:hover { border-color: var(--gold); color: var(--gold); }
+  /* Gilt primary and engraved bronze slabs, as on the main menu. */
+  .ed-primary { pointer-events: auto; cursor: pointer; padding: 10px 28px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #1c1408; text-shadow: 0 1px 0 rgba(255,244,210,.55);
+    border: 1px solid #fff0bf; border-radius: 3px; background: linear-gradient(180deg, #fbe5a3 0%, #ebc66c 42%, #cf9f48 78%, #a9782f 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(96,64,16,.45), 0 0 0 1px rgba(0,0,0,.7), 0 0 0 4px rgba(232,195,106,.14); }
+  .ed-primary:hover, .ed-primary:focus-visible { filter: brightness(1.08); outline: none; }
+  .ed-ghostbtn { pointer-events: auto; cursor: pointer; margin: 4px; padding: 8px 18px; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; letter-spacing: .6px; color: #e9dcb8; text-shadow: 0 1px 0 rgba(0,0,0,.9);
+    border: 1px solid rgba(232,195,106,.34); border-radius: 2px; background: linear-gradient(180deg, rgba(74,58,34,.92) 0%, rgba(44,34,20,.95) 48%, rgba(26,20,12,.97) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,232,170,.16), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65); transition: color .15s, border-color .15s, box-shadow .15s; }
+  .ed-ghostbtn:hover, .ed-ghostbtn:focus-visible { color: #fff3cf; border-color: rgba(243,216,143,.85); outline: none; box-shadow: inset 0 1px 0 rgba(255,232,170,.25), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65), 0 0 14px rgba(232,195,106,.22); }
+  .ed-ghostbtn[disabled] { opacity: .42; cursor: default; box-shadow: none; }
+  /* Pause: a column of slabs; options: titled sections of label-left, control-right rows. */
+  .ed-pause-panel { width: min(360px, 92vw); }
+  .ed-pause-actions { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+  .ed-pause-actions button { margin: 0; padding: 11px 18px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
+  .ed-pause-actions .ed-primary { padding: 13px 18px; font-size: 16px; margin-bottom: 6px; }
+  .ed-pause-actions .ed-pause-quit { margin-top: 6px; color: #e3b0a0; border-color: rgba(200,90,70,.45); }
+  .ed-pause-actions .ed-pause-quit:hover, .ed-pause-actions .ed-pause-quit:focus-visible { color: #ffd6c8; border-color: rgba(230,120,95,.9); }
+  .ed-options-panel { width: min(760px, 94vw); }
+  .ed-opt-section { margin: 4px 0 12px; text-align: left; }
+  .ed-opt-section .sub { margin: 4px 0 6px; font-size: 12px; text-align: left; }
+  .ed-options-panel > .ed-primary { margin-top: 6px; }
+  .ed-opt-section h3 { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(232,195,106,.22); color: var(--gold); font-family: Georgia, 'Times New Roman', serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+  .ed-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; }
+  .ed-opt-grid .ed-field { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; font-size: 13px; color: #d8cdb0; }
+  .ed-opt-grid .ed-field .ed-ghostbtn { margin: 0; min-width: 150px; }
+  .ed-opt-grid .ed-volume { width: 150px; }
+  .ed-opt-grid .ed-volume input[type='range'] { flex: 1; width: auto; }
+  @media (max-width: 640px) { .ed-opt-grid { grid-template-columns: 1fr; } }
 
   /* Onboarding: title, main menu, campaign hub and cinematics */
   .ed-title-card { position: relative; z-index: 1; text-align: center; padding: 32px; max-width: 720px; }
@@ -441,13 +495,15 @@ const CSS = /* css */ `
   .ed-tree-unique { color: var(--gold); font-size: 10px; margin-left: 4px; }
   .ed-tree-empty { color: var(--text-dim); font-size: 11px; }
   @media (max-width: 700px) { .ed-tree-cols { grid-template-columns: 1fr; } }
-  .ed-mission-card.with-art { background-size: cover; background-position: center; }
   .ed-mission-card { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(3,6,9,.56); pointer-events: auto; animation: mission-card-in .7s ease; }
-  .ed-mission-card .inner { text-align: center; padding: 30px; max-width: 760px; }
-  .ed-mission-card .year { color: var(--gold); font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
-  .ed-mission-card h2 { margin: 10px 0 4px; color: #f4e7c2; font-size: clamp(38px, 7vw, 76px); line-height: .98; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
-  .ed-mission-card .place { color: var(--text-dim); font-size: 13px; line-height: 1.6; letter-spacing: 1px; max-width: 640px; margin: 0 auto; }
-  .ed-mission-card .hint { margin-top: 22px; color: var(--gold-dim); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+  .ed-mission-card.with-art { align-items: flex-end; background-size: cover; background-position: center; }
+  .ed-mission-card .inner { text-align: center; padding: 30px; max-width: 820px; }
+  .ed-mission-card.with-art .inner { width: 100%; max-width: none; padding: 36px max(40px, 12vw) 44px; background: linear-gradient(180deg, rgba(3,6,9,0), rgba(3,6,9,.78) 28%, rgba(3,6,9,.92)); }
+  .ed-mission-card.with-art h2 { font-size: clamp(34px, 5vw, 60px); }
+  .ed-mission-card .year { color: var(--gold); font-size: 14px; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+  .ed-mission-card h2 { margin: 10px 0 10px; color: #f4e7c2; font-size: clamp(38px, 7vw, 76px); line-height: .98; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+  .ed-mission-card .place { color: #e6dcc0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 12px rgba(0,0,0,.85); }
+  .ed-mission-card .hint { margin-top: 22px; color: var(--gold-dim); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
   @keyframes mission-card-in { from { opacity: 0; } to { opacity: 1; } }
 
   @keyframes menu-drift { from { background-position: 54% 48%; background-size: 106%; } to { background-position: 60% 54%; background-size: 110%; } }
@@ -710,6 +766,18 @@ const MAX_TOASTS = 4;
 const MAX_ALERTS = 3;
 /** How long an idle toast stays before fading (ms). */
 const TOAST_LIFETIME = 2600;
+
+/** Small gilt glyphs for the selection card's stat chips (inline SVG, no assets). */
+const statSvg = (body: string): string =>
+  `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="#e8c36a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const STAT_ICON = {
+  attack: statSvg('<path d="M3 13L12 4M12 4h-3M12 4v3M5 9l2 2M2.5 13.5l1-1"/>'),
+  melee: statSvg('<path d="M3 3l10 10M13 3L3 13M3 5.5V3h2.5M13 5.5V3h-2.5"/>'),
+  range: statSvg(
+    '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>',
+  ),
+  armor: statSvg('<path d="M8 1.8l5 1.8v4c0 3.2-2.2 5.4-5 6.6-2.8-1.2-5-3.4-5-6.6v-4z"/>'),
+};
 
 export class HUD {
   game: Game;
@@ -1550,33 +1618,42 @@ export class HUD {
     if (!p) return;
     const ov = this.el('div', 'ed-overlay');
     ov.id = 'ed-paused';
-    const panel = this.el('div', 'ed-panel', ov);
-    panel.innerHTML = `<h2 style="color:var(--gold)">${t('hud.pause.title')}</h2><div class="sub">${t('hud.pause.sub')}</div>`;
-    const row = this.el('div', 'row', panel);
-    const resume = this.el('button', 'ed-primary', row);
-    resume.textContent = t('hud.pause.resume');
-    resume.addEventListener('click', () => this.game.togglePause());
-    const save = this.el('button', 'ed-ghostbtn', row);
-    save.textContent = t('hud.pause.save');
-    save.addEventListener('click', () => {
-      if (this.game.saveMatch()) this.showToast(t('hud.toast.saved'), 'success');
-      else this.showToast(t('hud.toast.saveFailed'), 'error');
+    const panel = this.el('div', 'ed-panel ed-pause-panel', ov);
+    panel.innerHTML = `<h2>${t('hud.pause.title')}</h2><div class="sub">${t('hud.pause.sub')}</div>`;
+    const list = this.el('div', 'ed-pause-actions', panel);
+    const add = (cls: string, label: string, onClick: () => void): HTMLButtonElement => {
+      const btn = this.el('button', cls, list) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.addEventListener('click', onClick);
+      return btn;
+    };
+    add('ed-primary', t('hud.pause.resume'), () => this.game.togglePause());
+    // Loading drops the match in progress, so the first click only asks.
+    let loadArmed = false;
+    const load = add('ed-ghostbtn', t('hud.pause.load'), () => {
+      if (!loadArmed) {
+        loadArmed = true;
+        load.textContent = t('hud.pause.loadConfirm');
+        return;
+      }
+      this.game.loadMatch();
     });
-    const tree = this.el('button', 'ed-ghostbtn', row);
-    tree.textContent = t('hud.techTree.title');
-    tree.addEventListener('click', () => this.showTechTree());
-    const settings = this.el('button', 'ed-ghostbtn', row);
-    settings.textContent = t('hud.pause.options');
-    settings.addEventListener('click', () => this.showOptions());
-    const home = this.el('button', 'ed-ghostbtn', row);
-    home.textContent = t('hud.pause.mainMenu');
-    home.addEventListener('click', () => {
+    load.disabled = !hasSave();
+    const save = add('ed-ghostbtn', t('hud.pause.save'), () => {
+      if (this.game.saveMatch()) {
+        this.showToast(t('hud.toast.saved'), 'success');
+        load.disabled = false;
+      } else this.showToast(t('hud.toast.saveFailed'), 'error');
+    });
+    list.insertBefore(save, load);
+    add('ed-ghostbtn', t('hud.techTree.title'), () => this.showTechTree());
+    add('ed-ghostbtn', t('hud.pause.options'), () => this.showOptions());
+    add('ed-ghostbtn', t('hud.pause.mainMenu'), () => {
       this.game.saveRecording();
       location.href = location.pathname;
     });
-    const quit = this.el('button', 'ed-ghostbtn', row);
-    quit.textContent = t('hud.pause.quit');
-    quit.addEventListener('click', () => this.abandonMatch());
+    add('ed-ghostbtn ed-pause-quit', t('hud.pause.quit'), () => this.abandonMatch());
   }
 
   /** True if a modal menu is open (other than the pause panel). */
@@ -1831,7 +1908,7 @@ export class HUD {
     const card = this.el('div', 'ed-mission-card');
     if (image) {
       card.classList.add('with-art');
-      card.style.backgroundImage = `linear-gradient(180deg, rgba(3,6,9,.25), rgba(3,6,9,.82) 70%), url("${publicAsset(image)}")`;
+      card.style.backgroundImage = `linear-gradient(180deg, rgba(3,6,9,.18), rgba(3,6,9,.08) 45%, rgba(3,6,9,.35)), url("${publicAsset(image)}")`;
     }
     card.innerHTML = `
       <div class="inner">
@@ -1873,8 +1950,9 @@ export class HUD {
 
   // --- panels ---
 
-  private setDesc(icon: string, title: string, subtitle: string): void {
-    this.descEl.innerHTML = `<h3>${icon} ${title}</h3><div>${subtitle}</div>`;
+  /** The selection card: framed portrait, title (with `vitals`, e.g. a health bar, under it) and body. */
+  private setDesc(icon: string, title: string, subtitle: string, vitals = ''): void {
+    this.descEl.innerHTML = `<div class="ed-desc-head"><span class="ed-desc-portrait">${icon}</span><div class="ed-desc-id"><h3>${title}</h3>${vitals}</div></div><div class="ed-desc-text">${subtitle}</div>`;
   }
 
   private clearGrid(): void {
@@ -2213,6 +2291,7 @@ export class HUD {
       commander
         ? `${commander.hero ? `${t('hud.unit.hero')} · ` : ''}${this.commanderRole(commander.id, commander.role)}<br>${this.unitDesc(first)}`
         : `${chips}${this.unitDesc(first)}`,
+      this.unitVitals(first),
     );
     this.clearGrid();
     // summary by type (click = select only that type) — AoE2 style
@@ -2298,7 +2377,6 @@ export class HUD {
       });
     }
     const stats = u.stats;
-    const stance = STANCE_TOOLTIP[u.combatStance];
     const bonuses = Object.entries(stats.bonusVs ?? {}).map(([cls, value]) => ({
       label: UNIT_CLASS_LABEL[cls as keyof typeof UNIT_CLASS_LABEL],
       value: value ?? 0,
@@ -2311,17 +2389,34 @@ export class HUD {
       const label = UNIT_CLASS_LABEL[unitClassFor(kind as keyof typeof UNIT_ARCHETYPES)];
       if (!weak.some((w) => w.startsWith(label))) weak.push(label);
     }
-    const counters = `${strong.length ? t('hud.unit.strong', { targets: strong.join(', ') }) : ''}${weak.length ? t('hud.unit.weak', { targets: weak.join(', ') }) : ''}`;
-    return t('hud.unit.stats', {
-      hp: Math.ceil(u.hp),
-      maxHp: Math.ceil(u.maxHp),
-      attack: formatStat(stats.attack),
-      range: formatStat(stats.range),
-      armor: formatStat(stats.heavyArmor),
-      counters,
-      stance,
-      stanceLabel: STANCE_LABEL[u.combatStance],
-    });
+    const counters = [
+      strong.length ? t('hud.unit.strong', { targets: strong.join(', ') }) : '',
+      weak.length ? t('hud.unit.weak', { targets: weak.join(', ') }) : '',
+    ]
+      .filter(Boolean)
+      .join('<br>');
+    const chip = (icon: string, label: string, value: string): string =>
+      `<span class="ed-stat" title="${label}" aria-label="${label}: ${value}">${icon}<b>${value}</b></span>`;
+    const ranged = myClass === 'ranged';
+    return `<div class="ed-stat-row">${chip(STAT_ICON.attack, t('hud.unit.stat.attack'), formatStat(stats.attack))}${chip(
+      ranged ? STAT_ICON.range : STAT_ICON.melee,
+      t('hud.unit.stat.range'),
+      ranged ? formatStat(stats.range) : t('hud.unit.stat.melee'),
+    )}${chip(
+      STAT_ICON.armor,
+      t('hud.unit.stat.armor'),
+      `${formatStat(stats.lightArmor)} / ${formatStat(stats.heavyArmor)}`,
+    )}</div>${counters ? `<div class="ed-counters">${counters}</div>` : ''}`;
+  }
+
+  /** Health bar and combat stance under the card's title (the peaceful missions' civilians have neither). */
+  private unitVitals(u: Unit): string {
+    const mission = this.game.mission;
+    if (mission && !mission.def.enemy.active && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT)) return '';
+    const hpPct = u.maxHp > 0 ? Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)) : 0;
+    const hpTone = hpPct > 60 ? 'ok' : hpPct > 30 ? 'mid' : 'low';
+    const hp = t('hud.unit.hp', { hp: Math.ceil(u.hp), maxHp: Math.ceil(u.maxHp) });
+    return `<div class="ed-vitals"><div class="ed-hp ed-hp--${hpTone}"><i style="width:${hpPct.toFixed(1)}%"></i><span>${hp}</span></div><span class="ed-stance" title="${STANCE_TOOLTIP[u.combatStance]}">${STANCE_LABEL[u.combatStance]}</span></div>`;
   }
 
   private renderBuildingPanel(b: Building): void {
@@ -3274,7 +3369,12 @@ export class HUD {
     const ov = this.el('div', 'ed-overlay');
     const panel = this.el('div', 'ed-panel ed-options-panel', ov);
     panel.innerHTML = `<h2>${t('hud.menu.options.title')}</h2><div class="sub">${t('hud.menu.options.sub')}</div>`;
-    const row = this.el('div', 'row', panel);
+    const section = (title: string): HTMLElement => {
+      const box = this.el('section', 'ed-opt-section', panel);
+      this.el('h3', '', box).textContent = title;
+      return this.el('div', 'ed-opt-grid', box);
+    };
+    let row = section(t('hud.menu.options.section.image'));
     const q = this.field(
       t('hud.menu.options.quality'),
       this.select(
@@ -3295,6 +3395,7 @@ export class HUD {
         this.game.postfx.setCinematic(v);
       },
     );
+    row = section(t('hud.menu.options.section.camera'));
     this.toggle(
       row,
       t('hud.menu.options.rotate'),
@@ -3330,13 +3431,7 @@ export class HUD {
         this.game.saveSettings();
       },
     );
-    this.toggle(
-      row,
-      t('hud.menu.options.fog'),
-      [t('toggle.onF'), t('toggle.offF')],
-      () => this.game.settings.fogOfWar,
-      (v) => this.game.setFogOfWar(v),
-    );
+    row = section(t('hud.menu.options.section.audio'));
     this.toggle(
       row,
       t('hud.menu.options.sound'),
@@ -3387,6 +3482,14 @@ export class HUD {
       (v) => this.game.setAudioVolumes({ ambience: v }),
       () => this.game.saveSettings(),
     );
+    row = section(t('hud.menu.options.section.game'));
+    this.toggle(
+      row,
+      t('hud.menu.options.fog'),
+      [t('toggle.onF'), t('toggle.offF')],
+      () => this.game.settings.fogOfWar,
+      (v) => this.game.setFogOfWar(v),
+    );
     this.toggle(
       row,
       t('hud.menu.options.hints'),
@@ -3405,11 +3508,11 @@ export class HUD {
         this.game.saveSettings();
       },
     );
-    const hotkeyTitle = this.el('div', 'ed-menu-kicker', panel);
-    hotkeyTitle.textContent = t('hud.menu.options.hotkeys');
-    const hotkeyHint = this.el('div', 'sub', panel);
+    const hotkeys = this.el('section', 'ed-opt-section', panel);
+    this.el('h3', '', hotkeys).textContent = t('hud.menu.options.hotkeys');
+    const hotkeyHint = this.el('div', 'sub', hotkeys);
     hotkeyHint.textContent = t('hud.menu.options.hotkeysHint');
-    this.renderHotkeyEditor(panel);
+    this.renderHotkeyEditor(hotkeys);
     const back = this.el('button', 'ed-primary', panel);
     back.textContent = t('hud.menu.options.back');
     back.addEventListener('click', () => (from === 'main' ? this.showMainMenu() : this.showPauseMenu()));
@@ -3504,9 +3607,13 @@ export class HUD {
     input.step = '5';
     input.value = String(Math.round(get() * 100));
     const value = this.el('span', 'ed-volume-value');
-    value.textContent = `${input.value}%`;
-    input.addEventListener('input', () => {
+    const paint = (): void => {
       value.textContent = `${input.value}%`;
+      input.style.setProperty('--fill', `${input.value}%`);
+    };
+    paint();
+    input.addEventListener('input', () => {
+      paint();
       set(Number(input.value) / 100);
     });
     input.addEventListener('change', () => {
