@@ -17,6 +17,8 @@ import { isTypingTarget } from '../util/dom';
 import { keyFor, type HotkeyAction } from './hotkeys';
 import { MarkerKind } from '../entities/OrderMarker';
 import { t } from '../i18n';
+import { isPeriodOrder, periodSlots } from '../game/periodFormations';
+import { facing, slotToWorld } from '../campaign/waveFormation';
 
 /** Click radius of a fishing ground: its outer ring of ripples (ResourceNodeView.buildFish). */
 const FISHING_PICK_RADIUS = 2.6;
@@ -652,7 +654,7 @@ export class InputController {
     this.game.audio.order();
   }
 
-  /** Line-formation movement: one shared A* path, per-unit final offsets. */
+  /** Formation movement (the preset of the formation cycle): one shared A* path, per-unit final offsets. */
   private issueMoveFormation(units: Unit[], target: OrderTarget): void {
     const n = units.length;
     const yaw = Math.atan2(target.z - units[0].pos.z, target.x - units[0].pos.x);
@@ -664,7 +666,24 @@ export class InputController {
     const owner = units[0].owner;
     const shared = this.game.pathfinder.pathfind(units[0].pos.x, units[0].pos.z, target.x, target.z, owner);
     const slowest = Math.min(...units.map((u: Unit) => u.stats.speed));
-    const spread = this.game.formationPreset === 'dispersed' ? spacing * 1.7 : spacing;
+    const preset = this.game.formationPreset;
+    if (isPeriodOrder(preset)) {
+      // A period order: the front stands on the clicked point, facing the way the body marched.
+      const cx = units.reduce((s, u) => s + u.pos.x, 0) / n;
+      const cz = units.reduce((s, u) => s + u.pos.z, 0) / n;
+      const fwd = facing({ x: cx, z: cz }, target);
+      const slots = periodSlots(
+        units.map((u) => u.kind),
+        preset,
+        spacing,
+      );
+      units.forEach((u, i) => {
+        const at = slotToWorld(target, fwd, slots[i]);
+        u.issueGroupMove(target, shared, { x: at.x - target.x, z: at.z - target.z }, slowest, !this.shiftQueue);
+      });
+      return;
+    }
+    const spread = preset === 'dispersed' ? spacing * 1.7 : spacing;
     let idx = 0;
     for (const u of units) {
       const r = Math.floor(idx / cols) - (rows - 1) / 2;

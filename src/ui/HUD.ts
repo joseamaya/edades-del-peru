@@ -2253,6 +2253,10 @@ export class HUD {
     this.addCommand(t('hud.unit.defensive'), () => this.orderStance('defensivo'));
     this.addCommand(t('hud.unit.passive'), () => this.orderStance('pasivo'));
     this.addCommand(t('hud.unit.patrol'), () => this.orderPatrol());
+    // Last, so the older orders keep their hotkeys.
+    if (units.some((u) => unitClassFor(u.kind) === 'ranged')) {
+      this.addCommand(t('hud.unit.volley'), () => this.orderVolley());
+    }
   }
 
   /** What a worker or scout is doing, for the peaceful missions' selection card. */
@@ -2525,6 +2529,15 @@ export class HUD {
       order: { kind: OrderKind.ATTACK_MOVE, target },
       clear: true,
     });
+  }
+
+  /** Fire by ranks: the selected men halt in a defensive stance and the shooters' ranks fire in turn. */
+  private orderVolley(): void {
+    const ids = this.game.getSelectedUnits().map((u) => u.id);
+    if (ids.length === 0) return;
+    const count = ids.filter((id) => unitClassFor(this.game.units.get(id)!.kind) === 'ranged').length;
+    this.game.executeCommand({ kind: 'volley', unitIds: ids });
+    this.showToast(count > 0 ? t('hud.toast.volley', { count }) : t('hud.toast.volleyNone'), 'info');
   }
 
   private orderStance(stance: 'agresivo' | 'defensivo' | 'pasivo'): void {

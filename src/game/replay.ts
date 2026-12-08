@@ -41,6 +41,7 @@ export type PlayerCommand =
   | { kind: 'ungarrison'; buildingId: number }
   | { kind: 'rally'; buildingId: number; target: OrderTarget }
   | { kind: 'stance'; unitIds: number[]; stance: CombatStance }
+  | { kind: 'volley'; unitIds: number[] }
   | { kind: 'advanceEra' }
   | { kind: 'market'; action: 'buy' | 'sell'; resource: keyof Resources; amount: number }
   | { kind: 'replant'; buildingId: number };
