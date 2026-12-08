@@ -8,12 +8,15 @@ const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
 const _pos = new THREE.Vector3();
 const _scale = new THREE.Vector3();
+const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 
 /** Instanced terrain props (cacti, totora, rocks, shrubs, riverbank canes) — visual only. */
 export class Props {
   private readonly meshes = new Map<PropId, THREE.InstancedMesh>();
   private readonly materials: THREE.Material[] = [];
   private readonly kitMeshes = new Map<PropId, THREE.InstancedMesh[]>();
+  /** Each placed instance's matrix and ground point, so fog can hide it and bring it back. */
+  private readonly placed = new Map<PropId, { matrix: THREE.Matrix4; x: number; z: number; shown: boolean }[]>();
   private disposed = false;
 
   constructor(private readonly scene: THREE.Scene) {
@@ -35,6 +38,7 @@ export class Props {
   /** Static placement; `y` is sampled from the terrain per placement. */
   place(placements: PropPlacement[], heightAt: (x: number, z: number) => number): void {
     const counts = new Map<PropId, number>();
+    this.placed.clear();
     for (const p of placements) {
       const mesh = this.meshes.get(p.id);
       if (!mesh) continue;
@@ -47,10 +51,36 @@ export class Props {
       _scale.setScalar(p.scale);
       _m.compose(_pos, _q, _scale);
       mesh.setMatrixAt(i, _m);
+      let list = this.placed.get(p.id);
+      if (!list) this.placed.set(p.id, (list = []));
+      list.push({ matrix: _m.clone(), x: p.x, z: p.z, shown: true });
     }
     for (const [id, mesh] of this.meshes) {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.count = counts.get(id) ?? 0;
+      this.syncKit(id);
+    }
+  }
+
+  /**
+   * Hide the props standing on unexplored ground (a cactus on the black reads as a leak in the fog) and
+   * restore them once explored. Only instances whose state changed rewrite their buffers.
+   */
+  updateFog(explored: (x: number, z: number) => boolean): void {
+    for (const [id, list] of this.placed) {
+      const mesh = this.meshes.get(id);
+      if (!mesh) continue;
+      let changed = false;
+      for (let i = 0; i < list.length; i++) {
+        const entry = list[i];
+        const shown = explored(entry.x, entry.z);
+        if (shown === entry.shown) continue;
+        entry.shown = shown;
+        mesh.setMatrixAt(i, shown ? entry.matrix : _zero);
+        changed = true;
+      }
+      if (!changed) continue;
+      mesh.instanceMatrix.needsUpdate = true;
       this.syncKit(id);
     }
   }

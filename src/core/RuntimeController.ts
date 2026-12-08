@@ -801,6 +801,8 @@ export class RuntimeController {
       const near = dx * dx + dz * dz <= lod2;
       this.game.trees.setVisible(grove.slot, near && (!fog || this.game.fow.isExplored(grove.x, grove.z)));
     }
+    // Rocks, cacti and reeds follow the fog too (they never fade with distance: they are cheap instances).
+    this.game.props.updateFog((x, z) => !fog || this.game.fow.isExplored(x, z));
   }
 
   /** Enable/disable fog of war and reflect the change on the terrain. */
@@ -924,7 +926,7 @@ export class RuntimeController {
     this.game.pacae?.update(focus, realTime);
     for (const crew of this.game.siteCrews) crew.update(d, focus, this.game.camera.camera.position);
     for (const dressing of this.game.settlementDressing) dressing.update(focus);
-    this.game.wildlife.update(d);
+    this.game.wildlife.update(d, (x, z) => this.game.isExploredAt(x, z));
 
     // a blocking menu/modal suppresses camera panning (edge/keyboard/drag)
     this.game.camera.setUiCaptured(this.game.hud.hasBlockingOverlay());
