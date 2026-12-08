@@ -368,39 +368,39 @@ intro/epilogue and bench scenes); its art was approved on 2026-11-23. The HUD la
 
 ### m7 model-mission status (2026-11-14)
 
-| Gate        | Status              | Evidence                                                                                                                                                                                                                                            |
-| ----------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Opening     | Met                 | Three-beat in-engine intro (`capture_colonial_intro.mjs`), `MISSION_ART` and an epilogue capture; PROVENANCE records the captures.                                                                                                                  |
-| Art         | Met                 | The draft `m7_colonial-intro` record was removed in the art reconciliation (a Workbench blockout with no ground, sky or people; the opening uses the in-engine capture). The colonial site view was approved on 2026-11-23 (see the review record). |
-| Performance | Met                 | `bench_scene.mjs`: opening ~537k tris / 661–665 calls, late ~811k / 1083, under the recorded first-pass caps; `yarn bench:check` green.                                                                                                             |
-| Scale       | Met                 | 256 m map, 128² painted ground over 256 m, `unitSpeedScale: 0.75` → worker crossing ≈2:22; `tests/campaign-scale.test.ts`.                                                                                                                          |
-| Pacing      | Met (2026-12-06)    | Superseded by the four-act rebuild below: the bot takes ~10.1 simulated minutes, locked to 9–20.                                                                                                                                                    |
-| Site        | Met (2026-12-06)    | Superseded by the four-act rebuild below: the city stays in use, and the rebellion's works are the site's phases.                                                                                                                                  |
+| Gate        | Status           | Evidence                                                                                                                                                                                                                                            |
+| ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opening     | Met              | Three-beat in-engine intro (`capture_colonial_intro.mjs`), `MISSION_ART` and an epilogue capture; PROVENANCE records the captures.                                                                                                                  |
+| Art         | Met              | The draft `m7_colonial-intro` record was removed in the art reconciliation (a Workbench blockout with no ground, sky or people; the opening uses the in-engine capture). The colonial site view was approved on 2026-11-23 (see the review record). |
+| Performance | Met              | `bench_scene.mjs`: opening ~537k tris / 661–665 calls, late ~811k / 1083, under the recorded first-pass caps; `yarn bench:check` green.                                                                                                             |
+| Scale       | Met              | 256 m map, 128² painted ground over 256 m, `unitSpeedScale: 0.75` → worker crossing ≈2:22; `tests/campaign-scale.test.ts`.                                                                                                                          |
+| Pacing      | Met (2026-12-06) | Superseded by the four-act rebuild below: the bot takes ~10.1 simulated minutes, locked to 9–20.                                                                                                                                                    |
+| Site        | Met (2026-12-06) | Superseded by the four-act rebuild below: the city stays in use, and the rebellion's works are the site's phases.                                                                                                                                   |
 
 ## La Gran Rebelión playable status (m7_tupac_amaru)
 
 Raised to Caral quality on 2026-12-06: four acts, with the provisions at Tungasuca and the siege line before Cusco
 raised by deliveries and work turns on the site's own phases (`alzamiento` → `acopio` → `cerco_obras` → `cerco`).
 
-| Gate        | m7_tupac_amaru                                                                                                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met: `docs/historia/campanas/tupac_amaru.md` with a certainty table; the provisions ramada and the siege line carry their own (inferred) rows.                                 |
-| Identity    | Met: raise the cuartel and the provisions, win at Sangarará, lay the siege line, hold it and withdraw Túpac; Micaela optional.                                                 |
+| Gate        | m7_tupac_amaru                                                                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| History     | Met: `docs/historia/campanas/tupac_amaru.md` with a certainty table; the provisions ramada and the siege line carry their own (inferred) rows.                              |
+| Identity    | Met: raise the cuartel and the provisions, win at Sangarará, lay the siege line, hold it and withdraw Túpac; Micaela optional.                                              |
 | Play        | Met (automated): four acts complete with real build/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~10.1). A human playtest remains recommended. |
-| Contract    | Met: Acts I–IV goals hidden until their act after the cuartel, the deliveries show live progress, Túpac's death an explicit defeat.                                           |
-| Onboarding  | Met: three-step tutorial (the cuartel, delivering the provisions, guarding the diggers in «Agresivo»), briefing and Codex.                                                   |
-| Closure     | Met: the retreat; the victory text and epilogue tell the capture at Langui and the execution of 18 May 1781.                                                                 |
-| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                              |
-| Visuals     | Partial: the approved colonial site, the provisions ramada and the parapets (Cusco kit pieces reused from Vilcabamba and Cusco 1536) with crews.                             |
-| Site        | Met: `alzamiento` (the ramada going up) → `acopio` (the loads made up) → `cerco_obras` (the parapets going up) → `cerco` (standing, a watch behind); both are work turns.     |
-| Persistence | Met: save/load round-trip during the Sangarará hold keeps the `acopio` phase (`save-campaign.spec.ts`); `SAVE_VERSION` 21 drops pre-rework saves.                            |
+| Contract    | Met: Acts I–IV goals hidden until their act after the cuartel, the deliveries show live progress, Túpac's death an explicit defeat.                                         |
+| Onboarding  | Met: three-step tutorial (the cuartel, delivering the provisions, guarding the diggers in «Agresivo»), briefing and Codex.                                                  |
+| Closure     | Met: the retreat; the victory text and epilogue tell the capture at Langui and the execution of 18 May 1781.                                                                |
+| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                            |
+| Visuals     | Partial: the approved colonial site, the provisions ramada and the parapets (Cusco kit pieces reused from Vilcabamba and Cusco 1536) with crews.                            |
+| Site        | Met: `alzamiento` (the ramada going up) → `acopio` (the loads made up) → `cerco_obras` (the parapets going up) → `cerco` (standing, a watch behind); both are work turns.   |
+| Persistence | Met: save/load round-trip during the Sangarará hold keeps the `acopio` phase (`save-campaign.spec.ts`); `SAVE_VERSION` 21 drops pre-rework saves.                           |
 | Tests       | Met: `tests/tupac-amaru.test.ts`, the colonial layout and authored-site tests, scale, `campaign.spec.ts` and the four-act playtest.                                         |
-| Docs        | Met: dossier, `colonial-model-mission.md`, `colonial-site.md`, PROVENANCE and this table.                                                                                    |
-| Performance | Met (2026-12-06, `--gpu`): opening 531,084 tris / 363 calls under 595k / 710, late (`cerco`) 503,462 / 401 under 860k / 1,140.                                               |
+| Docs        | Met: dossier, `colonial-model-mission.md`, `colonial-site.md`, PROVENANCE and this table.                                                                                   |
+| Performance | Met (2026-12-06, `--gpu`): opening 531,084 tris / 363 calls under 595k / 710, late (`cerco`) 503,462 / 401 under 860k / 1,140.                                              |
 | Art         | Pending: the reused `fardos_works`, `fardos`, `pirca_works` and `pirca` (`confidence: inferred`) stay `reviewed: false` until the owner approves them.                      |
-| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                 |
-| Opening     | Met: three narrated beats, four act cards (`intro-alzamiento` and `intro-trincheras` new) and the epilogue backdrop.                                                         |
-| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                          |
+| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                               |
+| Opening     | Met: three narrated beats, four act cards (`intro-alzamiento` and `intro-trincheras` new) and the epilogue backdrop.                                                        |
+| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                        |
 
 ## La Independencia gold-master status (m8)
 
@@ -532,6 +532,23 @@ Both have dossier, design document, tutorial, educational entry, briefing art, e
 completable path; both pass `tests/campaign-scale.test.ts` and the HUD layout gate. The human no-cheat
 playtest remains pending on both; their site views were approved on 2026-11-23.
 
+## La Independencia arc playable status (2026-12-07)
+
+The four Independencia missions were raised to Caral quality on 2026-12-07, one commit each: four acts with
+act cards, each act's goals hidden until it opens, and the patriots' works raised by deliveries and work turns
+on the sites' own phases, drawn with the Cusco, Independence and Republican kits.
+
+| Gate       | m_junta_cusco                                      | m_lima_1821                                                  | m8_independencia                                  | m_real_felipe                                                   |
+| ---------- | -------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------- |
+| Site       | Met: the expedition ramada and the Llalli battery. | Met: the capital's provisions and the battery before Callao. | Met: the review camp at Rancas and the bivouac.   | Met: the Bellavista battery and the advanced battery.           |
+| Play       | Met (automated): four-act playtest, real orders.   | Met (automated): four-act playtest, bot ~9.3 min.            | Met (automated): four-act playtest, bot ~9.4 min. | Met (automated): four-act playtest, bot ~9.3 min.               |
+| Contract   | Met: hidden goals, live delivery progress.         | Met: hidden goals, live delivery progress.                   | Met: hidden goals, live delivery progress.        | Met: hidden goals, live delivery progress.                      |
+| Onboarding | Met: tutorial steps for each act.                  | Met: montoneras, provisions, plaza and battery steps.        | Met: rations, charge, march and bivouac steps.    | Met: battery, blockade, sorties and capitulation steps.         |
+| Saves      | Met: older saves of the mission are refused.       | Met: SAVE 23 refuses v22 saves.                              | Met: SAVE 24 refuses v23 saves.                   | Met: SAVE 25 refuses v24 saves; a mid-Act III save round-trips. |
+
+The battery sites, the review camp and the bivouac are inferred and carry their own rows in the dossiers. A human
+playtest remains recommended for all four.
+
 ## El Virreinato arc (m_cusco_1536 and m_vilcabamba)
 
 The 2026-11-18 pass completed the conquest-to-Vilcabamba arc:
@@ -553,48 +570,48 @@ deliveries and work turns on the site's own phases (`huayna` → `galgas` → `c
 
 | Gate        | m_vilcabamba                                                                                                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met: `docs/historia/campanas/vilcabamba.md` with a certainty table; the galgas, the court's cargo and the fire carry their own rows.                                         |
-| Identity    | Met: ready the ridge, hold the pucará, make up the cargo, leave the refuge burning and cover the flight; the jungle trails are optional.                                     |
-| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.3). A human playtest remains recommended.   |
-| Contract    | Met: Acts I–IV goals hidden until their act after the first delivery, the deliveries show live progress, the trails optional, Curi Paucar protected from the start.          |
+| History     | Met: `docs/historia/campanas/vilcabamba.md` with a certainty table; the galgas, the court's cargo and the fire carry their own rows.                                          |
+| Identity    | Met: ready the ridge, hold the pucará, make up the cargo, leave the refuge burning and cover the flight; the jungle trails are optional.                                      |
+| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.3). A human playtest remains recommended.     |
+| Contract    | Met: Acts I–IV goals hidden until their act after the first delivery, the deliveries show live progress, the trails optional, Curi Paucar protected from the start.           |
 | Onboarding  | Met: four-step tutorial (supplying the ridge, the pucará in defensive stance, guarding the porters, the queued escape route), briefing and Codex.                             |
-| Closure     | Met: the court leaves; the victory text and epilogue state the capture and the end of the neo-Inca state.                                                                   |
-| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                            |
-| Visuals     | Partial: the accepted kit refuge, and the new galgas and cargo pieces (Cusco kit) with crews; the new pieces await art review.                                              |
-| Site        | Met: `huayna` (the parapet going up) → `galgas` → `carga` (the ramada with a few bundles) → `fardos` (the loads ready, the court carrying them out); both are work turns.    |
-| Persistence | Met: save/load round-trip while the court makes up its cargo in `save-campaign.spec.ts`; `SAVE_VERSION` 20 drops pre-rework saves.                                          |
-| Tests       | Met: `tests/vilcabamba.test.ts`, the Wari kit layout test, scale, `vilcabamba.spec.ts` and the four-act playtest.                                                           |
-| Docs        | Met: dossier, `vilcabamba-model-mission.md`, PROVENANCE and this table.                                                                                                     |
+| Closure     | Met: the court leaves; the victory text and epilogue state the capture and the end of the neo-Inca state.                                                                     |
+| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                              |
+| Visuals     | Partial: the accepted kit refuge, and the new galgas and cargo pieces (Cusco kit) with crews; the new pieces await art review.                                                |
+| Site        | Met: `huayna` (the parapet going up) → `galgas` → `carga` (the ramada with a few bundles) → `fardos` (the loads ready, the court carrying them out); both are work turns.     |
+| Persistence | Met: save/load round-trip while the court makes up its cargo in `save-campaign.spec.ts`; `SAVE_VERSION` 20 drops pre-rework saves.                                            |
+| Tests       | Met: `tests/vilcabamba.test.ts`, the Wari kit layout test, scale, `vilcabamba.spec.ts` and the four-act playtest.                                                             |
+| Docs        | Met: dossier, `vilcabamba-model-mission.md`, PROVENANCE and this table.                                                                                                       |
 | Performance | Met (2026-12-06, `--gpu`): opening 505,128 tris / 354 calls under 700k / 540, late ~532,000 / ~400 under 820k / 440 (call cap re-recorded 400 → 440 for the works and crews). |
-| Art         | Pending: `galgas_works`, `galgas`, `fardos_works` and `fardos` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                |
-| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                               |
-| Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-galgas` and `intro-fardos` new) and the epilogue backdrop.                                        |
-| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                        |
+| Art         | Pending: `galgas_works`, `galgas`, `fardos_works` and `fardos` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                  |
+| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                 |
+| Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-galgas` and `intro-fardos` new) and the epilogue backdrop.                                          |
+| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                          |
 
 ## Cusco en llamas playable status (m_cusco_1536)
 
 Raised to Caral quality on 2026-12-06: four acts, with Manco's qollqas and the siege pircas raised by deliveries
 and work turns on the site's own phases (`alzamiento` → `qollqas` → `pircas_obras` → `pircas`).
 
-| Gate        | m_cusco_1536                                                                                                                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met: `docs/historia/campanas/cusco_1536.md` with a certainty table; the qollqas, the pits and pircas against the horses, the cavalry sally and the regroup carry their own rows.          |
-| Identity    | Met: feed the army, take the fortress, dig in against the horses, hold the hungry siege and withdraw; the supply raid is optional.                                                         |
-| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.7). A human playtest remains recommended.                 |
+| Gate        | m_cusco_1536                                                                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| History     | Met: `docs/historia/campanas/cusco_1536.md` with a certainty table; the qollqas, the pits and pircas against the horses, the cavalry sally and the regroup carry their own rows.            |
+| Identity    | Met: feed the army, take the fortress, dig in against the horses, hold the hungry siege and withdraw; the supply raid is optional.                                                          |
+| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.7). A human playtest remains recommended.                   |
 | Contract    | Met: Acts II–IV goals hidden until their act, the deliveries show live progress, the supply raid optional, Manco protected from the start; no raid on the qollqas (`enemy.attacks: false`). |
-| Onboarding  | Met: four-step tutorial (supplying the army, the fortress count, guarding a work turn, the hungry siege), briefing and Codex.                                                              |
-| Closure     | Met: the city does not fall; the epilogue states the withdrawal and Vilcabamba.                                                                                                           |
-| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                                          |
-| Visuals     | Partial: the shared Cusco kit, the qollqa pieces and the new pirca pieces with crews; the pirca pieces await art review.                                                                   |
-| Site        | Met: `alzamiento` (qollqa works) → `qollqas` → `pircas_obras` (the line traced, a pit dug) → `pircas` (walls and pits); both are the player's work turns after deliveries.                |
-| Persistence | Met: save/load round-trip while the pircas go up in `save-campaign.spec.ts`; `SAVE_VERSION` 19 drops pre-rework saves.                                                                     |
-| Tests       | Met: `tests/cusco-1536.test.ts`, the layout-blocker test, scale, `cusco-1536.spec.ts` and the four-act playtest.                                                                          |
-| Docs        | Met: dossier, `cusco-1536-model-mission.md`, `cusco-site.md`, PROVENANCE and this table.                                                                                                  |
-| Performance | Met (2026-12-06, `--gpu`): opening 805,873 tris / 437 calls (cap re-recorded 800k → 830k for the works), late 793,708 / 461 under 900k / 480.                                             |
-| Art         | Pending: `pirca_works` and `pirca` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                                                           |
-| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                             |
-| Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-alzamiento` and `intro-pircas` new) and the epilogue backdrop.                                                  |
-| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                                      |
+| Onboarding  | Met: four-step tutorial (supplying the army, the fortress count, guarding a work turn, the hungry siege), briefing and Codex.                                                               |
+| Closure     | Met: the city does not fall; the epilogue states the withdrawal and Vilcabamba.                                                                                                             |
+| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                                            |
+| Visuals     | Partial: the shared Cusco kit, the qollqa pieces and the new pirca pieces with crews; the pirca pieces await art review.                                                                    |
+| Site        | Met: `alzamiento` (qollqa works) → `qollqas` → `pircas_obras` (the line traced, a pit dug) → `pircas` (walls and pits); both are the player's work turns after deliveries.                  |
+| Persistence | Met: save/load round-trip while the pircas go up in `save-campaign.spec.ts`; `SAVE_VERSION` 19 drops pre-rework saves.                                                                      |
+| Tests       | Met: `tests/cusco-1536.test.ts`, the layout-blocker test, scale, `cusco-1536.spec.ts` and the four-act playtest.                                                                            |
+| Docs        | Met: dossier, `cusco-1536-model-mission.md`, `cusco-site.md`, PROVENANCE and this table.                                                                                                    |
+| Performance | Met (2026-12-06, `--gpu`): opening 805,873 tris / 437 calls (cap re-recorded 800k → 830k for the works), late 793,708 / 461 under 900k / 480.                                               |
+| Art         | Pending: `pirca_works` and `pirca` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                                                            |
+| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                               |
+| Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-alzamiento` and `intro-pircas` new) and the epilogue backdrop.                                                    |
+| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                                        |
 
 ## La Ciudad de los Reyes playable status (m_lima)
 

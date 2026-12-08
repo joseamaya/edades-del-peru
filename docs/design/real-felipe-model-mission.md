@@ -15,18 +15,26 @@ Sources and certainty: [`docs/historia/campanas/real_felipe.md`](../historia/cam
 
 ## Acts
 
-1. **Batteries.** Build two `FORTRESS` batteries at the marked approaches. The objective uses the `network`
-   kind so both positions must be covered.
-2. **Blockade.** Hold the bay shore with artillery for 45 s. The sea approach is an abstraction: the game
-   has no naval units, so the blockade is represented by coastal batteries on the bay's east shore and the
-   scripted sorties.
-3. **Sorties.** Defend the siege camp for 60 s while Rodil's garrison attacks the lines. The intro's last beat and
-   the Act III card stage the hunger and the coming surrender; the capitulation itself is narrated after the
-   objective is forced, not before.
-4. **Capitulation.** Hold the fortress approaches for 90 s with at least eight units; the hold consumes
-   food, so an empty store pauses the siege.
+The mission follows the Caral four-act pattern (2026-12-07): an act card opens each act, the next act's
+objectives stay hidden until it starts, and Salom's two siege batteries rise as site phases through stone
+deliveries and worker work turns.
 
-Optional/failure: if Salom dies or the camp falls, the mission is lost.
+1. **The Bellavista battery** (card `intro-obras`, phase `cerco`). Carry 400 stone to the works south-east of
+   the fortress (`deliver`, heritage proxy `bellavista_bateria`), then keep workers at the works for 35 s
+   (`hold` with `afterPhase: 'bateria_a'`, the crew eats 1.5 food/s). The mission starts with 120 stone, so
+   the stone is quarried.
+2. **The blockade** (card `intro-baterias`, phase `bateria_a`). Hold the bay shore with at least two guns for
+   60 s. The sea approach is an abstraction: the game has no naval units, so the squadron's blockade is
+   represented by the land guns covering the beach.
+3. **The advanced battery** (card `intro-salidas`, phase `bateria_b_obras`). Carry 400 stone to a second
+   battery closer to the fortress (proxy `callao_bateria_avanzada`), then raise it with a 35 s work turn
+   (`afterPhase: 'bateria_b'`). Rodil's garrison sallies twice against the works while the crew digs (a
+   formed line with volley tactics, 30 s apart); the infantry has to screen the workers.
+4. **The capitulation** (card `intro-capitulacion`, phase `bateria_b`). Hold the fortress approaches for
+   120 s with at least eight units; the hold consumes 5 food/s, so the 800 starting food leaves no idle
+   margin and an empty store pauses the siege.
+
+Optional/failure: if Salom dies, the mission is lost.
 
 ## Map and site
 
@@ -50,9 +58,15 @@ Optional/failure: if Salom dies or the camp falls, the mission is lost.
 - Player camp at **Bellavista**, east-south-east of the fortress on the road to Lima (Salom's headquarters),
   two battery nodes between the camp and the fort, the bay on the west. The land guns cover the beach; the
   blockade itself was naval (Guise, Blanco Encalada, Illingworth).
+- **Site phases** (`src/model/defs/realFelipeWorks.ts`, `cerco → bateria_a → bateria_b_obras → bateria_b`):
+  each battery is drawn going up with the Cusco kit's `pirca_works`, then standing as the Republican kit's
+  gun platform between two Independence-kit earthworks, every piece turned to face the fortress. The works'
+  blockers come from the same placements and stand only in their phases; presentation-only crews of
+  patriot soldiers dig each battery and keep watch behind the finished works. The place and plan of both
+  batteries are inferred: the siege lines from Bellavista are documented, their batteries' sites are not.
 - The Arica battery GLB remains the site's registry fallback (`hideModel`); the mission keeps its own
-  in-engine captures (`scripts/capture_independencia_arc.mjs`) for the bastion, the batteries and the siege
-  camp.
+  in-engine captures (`scripts/capture_independencia_arc.mjs`) for the bastion, the four act cards and the
+  epilogue.
 
 ## Economy and cast
 
@@ -75,9 +89,10 @@ Optional/failure: if Salom dies or the camp falls, the mission is lost.
   the blockade shore (dashed) and Rodil's sortie toward the camp, all from the `REAL_FELIPE_*` constants; a
   siege battery with its guns on the fortress (`cine-baterias`, pan). The hunger and the capitulation stay
   for the act cards and the epilogue. Stills: `node scripts/capture_cinema.mjs --mission=m_real_felipe
-  [--only=cine-baterias]` (shots in `scripts/cinema-shots/independencia.mjs`).
-- Briefing art: `media/real-felipe/intro-bastion.webp`; chapter cards use `intro-baterias` and
-  `intro-epilogo`; epilogue uses `intro-epilogo`.
+[--only=cine-baterias]` (shots in `scripts/cinema-shots/independencia.mjs`).
+- Briefing art: `media/real-felipe/intro-bastion.webp`; the act cards use `intro-obras`, `intro-baterias`,
+  `intro-salidas` and `intro-capitulacion`, each captured at the site phase its act opens on; the epilogue
+  uses `intro-epilogo`.
 - The epilogue states the civilian deaths and Rodil's honours without turning the siege into a heroic
   massacre.
 
@@ -85,11 +100,15 @@ Optional/failure: if Salom dies or the camp falls, the mission is lost.
 
 - Data: `tests/campaign.test.ts`, `tests/campaigns.test.ts`, scale/layout/profile guards.
 - Completable: `tests/e2e/campaign-completable.spec.ts`.
-- Real commands: `tests/e2e/real-felipe.spec.ts` builds a battery and checks the network objective advances
-  without direct objective calls.
+- Acts: `tests/real-felipe-acts.test.ts` (hidden objectives, act cards, deliveries, work turns, phases,
+  sorties and the tutorial).
+- Real commands: `tests/e2e/real-felipe.spec.ts` moves the guns to the beach and checks the blockade opens
+  the advanced battery's act and phase.
 - Layout: `tests/e2e/hud-layout.spec.ts` and `campaign.spec.ts` cover the briefing and act cards.
-- Real-command full path: `tests/e2e/release-playtest.spec.ts` (nightly slow tier). The opening row is in
-  `yarn bench:check`.
+- Real-command full path: the four-act playtest in `tests/e2e/campaign-playtest.spec.ts` quarries and
+  delivers the stone, raises both batteries, holds the beach and forces the capitulation with ordinary
+  orders (about 9.3 simulated minutes, inside the 9–20 minute pacing lock). The opening, late and battle rows
+  are in `yarn bench:check`.
 - Kit: `tests/republic-architecture-kit.test.ts` (budgets, materials, the sally gates and the site
   collision) and `docs/design/republic-sites.md`.
 - The bastioned site was accepted as an abstraction on 2026-11-23 (Miguel Amaya) and is now drawn by the

@@ -194,6 +194,13 @@ describe('save migrations', () => {
     const m2V23 = snapshot(23);
     m2V23.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V23).status).toBe('migrated');
+    // El último bastión was rebuilt into four acts, with Salom's two siege batteries raised by work turns.
+    const oldRealFelipe = snapshot(24);
+    oldRealFelipe.settings = { missionId: 'm_real_felipe' } as never;
+    expect(migrateSave(oldRealFelipe).status).toBe('too-old');
+    const m2V24 = snapshot(24);
+    m2V24.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V24).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

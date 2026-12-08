@@ -456,15 +456,18 @@ slot is absent (offline / without assets).
 
 ### Real Felipe intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/real-felipe/intro-{bastion,baterias,epilogo}.webp` (960×540, WebP q58, 15–60 KB each, world labels
+- **Location**: `public/media/real-felipe/intro-{bastion,obras,baterias,salidas,capitulacion,epilogo}.webp` (960×540, WebP q58, 15–60 KB each, world labels
   hidden). The cards were 640×360 WebP q28 until #680: the chapter card already names the place, and the half-size
   cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
 - **Source**: captured from the game itself by `scripts/capture_independencia_arc.mjs` on the Callao
-  terrace: the bastion from the sea side, the battery line, the siege camp and a low epilogue. Rendered
+  terrace: the bastion from the sea side, Salom's two siege batteries at the site phase each act opens on
+  (2026-12-07: the Bellavista battery going up and standing, the advanced battery going up, both standing;
+  their place and plan are an inferred abstraction of the documented siege lines) and a low epilogue. Rendered
   without the HUD at 1600×900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_independencia_arc.mjs --only=ID` after art changes.
-- **Runtime**: the briefing uses `intro-bastion`; Act II uses `intro-baterias`; Act III and the epilogue use
-  `intro-epilogo`. The intro beats are cinema stills (`cine-*`, below).
+  `node scripts/capture_independencia_arc.mjs --mission=m_real_felipe [--only=ID]` after art changes.
+- **Runtime**: the briefing uses `intro-bastion`; the four act cards use `intro-obras`, `intro-baterias`,
+  `intro-salidas` and `intro-capitulacion`; the epilogue uses `intro-epilogo`. The intro beats are cinema
+  stills (`cine-*`, below).
 - **Content**: project-owned game renders (the reused `arica_site` coastal-fort composition and the
   procedural camp). The Real Felipe is a labelled abstraction, not a survey of the star fort; the images
   are recreations of the game's own scenes, never historical photographs.

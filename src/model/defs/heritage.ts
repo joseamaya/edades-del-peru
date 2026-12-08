@@ -55,7 +55,9 @@ export type HeritageBuildingId =
   | 'junta_bateria'
   | 'lima_bateria_callao'
   | 'rancas_viveres'
-  | 'quinua_vivac';
+  | 'quinua_vivac'
+  | 'bellavista_bateria'
+  | 'callao_bateria_avanzada';
 
 export type HeritageSector =
   | 'Áspero'
@@ -682,6 +684,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'campamento en la pampa documentado; el vivac es inferido',
     citation: 'Basadre; Batalla de Ayacucho; Dossier de La Independencia',
     sources: ['docs/historia/campanas/independencia.md'],
+  },
+  bellavista_bateria: {
+    id: 'bellavista_bateria',
+    name: 'Batería de Bellavista',
+    sector: 'Independencia',
+    role: 'La primera batería de Salom frente al Real Felipe',
+    summary:
+      'Tras Ayacucho, Rodil se negó a capitular y el general Bartolomé Salom sitió el Real Felipe por tierra desde Bellavista, al este del Callao, mientras la escuadra lo bloqueaba por mar. El sitio duró hasta enero de 1826, con baterías de los sitiadores frente a la fortaleza. El sitio está documentado; el lugar y el trazado de esta batería son una reconstrucción inferida.',
+    confidence: 'sitio documentado; la batería es inferida',
+    citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
+    sources: ['docs/historia/campanas/real_felipe.md'],
+  },
+  callao_bateria_avanzada: {
+    id: 'callao_bateria_avanzada',
+    name: 'Batería avanzada del sitio',
+    sector: 'Independencia',
+    role: 'Las obras que estrechan el cerco bajo las salidas de Rodil',
+    summary:
+      'Durante el largo sitio, la guarnición de Rodil hizo salidas contra las líneas sitiadoras y en busca de víveres, mientras dentro de la fortaleza el hambre y las enfermedades diezmaban a soldados y refugiados. Esta segunda batería, más cerca de la plaza, es una reconstrucción inferida de cómo se estrechó el cerco.',
+    confidence: 'salidas y hambre documentadas; la batería es inferida',
+    citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
+    sources: ['docs/historia/campanas/real_felipe.md'],
   },
 
   tambotoco_acequia: {

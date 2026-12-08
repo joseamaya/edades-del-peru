@@ -527,15 +527,26 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'baterias',
-        text: 'Un sitio se gana con artillería: con obreros seleccionados levanta las baterías en los puntos marcados. Cada una alcanza más lejos que tu infantería.',
-        highlight: buildBottom,
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_baterias' },
+        text: 'Una batería se levanta con piedra: tus obreros la extraen y la llevan a la obra de Bellavista, marcada en el mapa. Con la piedra entregada, mantén obreros en la obra para emplazar los cañones; comen mientras trabajan.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_bateria' },
+      },
+      {
+        id: 'bloqueo',
+        text: 'El bloqueo es naval, pero la playa se cubre desde tierra: lleva al menos dos cañones al círculo junto a la bahía y mantenlos allí.',
+        gateObjective: 'a2_bloqueo',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_bloqueo' },
       },
       {
         id: 'salidas',
-        text: 'Rodil saldrá a romper el cerco: deja la infantería entre el fuerte y las baterías, en postura «Defensivo», para que no persiga a las salidas hasta los cañones del fuerte.',
-        gateObjective: 'a3_salidas',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_salidas' },
+        text: 'Rodil saldrá contra la batería avanzada mientras la levantas: deja la infantería entre el fuerte y los obreros, en postura «Defensivo», para que no persiga a las salidas hasta los cañones del fuerte.',
+        gateObjective: 'a3_bateria',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
+      },
+      {
+        id: 'capitulacion',
+        text: 'La capitulación se fuerza con hambre: mantén ocho unidades en el círculo del Real Felipe. El ejército consume comida mientras sostiene el cerco; no la gastes antes.',
+        gateObjective: 'a4_capitulacion',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_capitulacion' },
       },
     ],
   },

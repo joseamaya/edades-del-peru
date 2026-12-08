@@ -448,7 +448,7 @@ describe('campaign educational content', () => {
       ['m_vilcabamba', 4],
       ['m_lima_1821', 4],
       ['m8_independencia', 4],
-      ['m_real_felipe', 2],
+      ['m_real_felipe', 4],
       ['m9_guerra_pacifico', 3],
       ['m_tarapaca', 3],
       ['m_miraflores', 2],

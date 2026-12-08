@@ -1160,19 +1160,23 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
     // Open the sortie act through its prerequisites; the triggers fire on the next updates.
-    m.objState.set('a1_baterias', 'completed');
-    m.objState.set('a2_bloqueo', 'completed');
-    for (let i = 0; i < 180; i++) g.update(1 / 60, i / 60);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    for (const id of ['a1_piedra', 'a1_bateria', 'a2_bloqueo', 'a3_piedra']) m.objState.set(id, 'completed');
+    g.setSitePhase('bateria_b_obras');
+    for (let i = 0; i < 180; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      g.update(1 / 60, i / 60);
+    }
     g.saveMatch();
     return {
       food: g.players[0].resources.food,
-      salidas: m.getObjectiveState('a3_salidas'),
-      hold: m.getObjectiveProgress('a3_salidas'),
+      phase: g.sitePhase,
+      salidas: m.getObjectiveState('a3_bateria'),
+      hold: m.getObjectiveProgress('a3_bateria'),
       royalists: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
     };
   });
   expect(before.salidas).toBe('activo');
+  expect(before.phase).toBe('bateria_b_obras');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1189,8 +1193,9 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     const m = g.mission;
     return {
       food: g.players[0].resources.food,
-      salidas: m.getObjectiveState('a3_salidas'),
-      hold: m.getObjectiveProgress('a3_salidas'),
+      phase: g.sitePhase,
+      salidas: m.getObjectiveState('a3_bateria'),
+      hold: m.getObjectiveProgress('a3_bateria'),
       royalists: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
     };
   });

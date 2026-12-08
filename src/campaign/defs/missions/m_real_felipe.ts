@@ -1,5 +1,11 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { CALLAO_HEIGHTFIELD } from '../../../model/defs/callaoHeightmap';
+import {
+  REAL_FELIPE_BATTERY_A as WORKS_A,
+  REAL_FELIPE_BATTERY_A_REAR,
+  REAL_FELIPE_BATTERY_B as WORKS_B,
+  REAL_FELIPE_BATTERY_B_REAR,
+} from '../../../model/defs/realFelipeWorks';
 import type { MissionDef } from '../../types';
 
 // The Callao fortress and the patriot siege camp. Normalized coordinates over the 256 m map (+x east, +z south).
@@ -8,8 +14,13 @@ import type { MissionDef } from '../../types';
 // and the Lima road therefore sit east and south-east of the fortress.
 const REAL_FELIPE = { x: 0.702, z: 0.38 } as const;
 const REAL_FELIPE_CAMP = { x: 0.86, z: 0.7 } as const;
-const REAL_FELIPE_BATTERY_A = { x: 0.83, z: 0.6 } as const;
-const REAL_FELIPE_BATTERY_B = { x: 0.8, z: 0.5 } as const;
+const REAL_FELIPE_BATTERY_A = { x: WORKS_A.x / 256, z: WORKS_A.z / 256 } as const;
+const REAL_FELIPE_BATTERY_B = { x: WORKS_B.x / 256, z: WORKS_B.z / 256 } as const;
+/** Behind each battery, away from the fortress: the stone is delivered here and the crew works. */
+const REAR_A = { dx: REAL_FELIPE_BATTERY_A_REAR.x, dz: REAL_FELIPE_BATTERY_A_REAR.z } as const;
+const REAR_B = { dx: REAL_FELIPE_BATTERY_B_REAR.x, dz: REAL_FELIPE_BATTERY_B_REAR.z } as const;
+/** A work turn: the crew eats while it digs. */
+const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
 // The bay's east shore beside the fortress: the squadron blockades the port in front of the Real Felipe,
 // not the Pacific shore 134 m away on the far side of the bay. Guarded by geographic-heightfields.
 const REAL_FELIPE_BLOCKADE = { x: 0.613, z: 0.4 } as const;
@@ -96,8 +107,9 @@ export const mRealFelipe: MissionDef = {
   startingEra: Era.REPUBLIC,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  // The siege is a hunger test: 800 food at 5/s under the capitulation hold leaves no idle margin.
-  startingResources: { food: 800, wood: 1000, silver: 1000, stone: 900 },
+  // The siege is a hunger test: 800 food at 5/s under the two-minute capitulation hold leaves no idle margin, and the
+  // stone of both batteries is quarried (the two deliveries outweigh the starting stock).
+  startingResources: { food: 800, wood: 600, silver: 600, stone: 120 },
   start: {
     enemyOpeningUnits: false,
     buildings: [{ kind: BuildingKind.FORTRESS, dx: 6, dz: 8, tag: 'campamento_sitiador' }],
@@ -234,51 +246,84 @@ export const mRealFelipe: MissionDef = {
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
   objectives: [
+    // --- Act I: the Bellavista battery ---
     {
-      id: 'a1_baterias',
-      kind: 'network',
-      buildingKind: BuildingKind.FORTRESS,
-      count: 2,
-      nodes: [
-        { dx: REAL_FELIPE_BATTERY_A.x * 256, dz: REAL_FELIPE_BATTERY_A.z * 256 },
-        { dx: REAL_FELIPE_BATTERY_B.x * 256, dz: REAL_FELIPE_BATTERY_B.z * 256 },
-      ],
-      radius: 14,
-      title: 'Levanta dos baterías para estrechar el cerco',
+      id: 'a1_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 400,
+      step: 50,
+      heritageId: 'bellavista_bateria',
+      pos: REAR_A,
+      radius: 12,
+      title: 'Acto I · Lleva 400 de piedra a la batería de Bellavista',
     },
+    {
+      id: 'a1_bateria',
+      kind: 'hold',
+      pos: REAR_A,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'bateria_a',
+      hidden: true,
+      requires: 'a1_piedra',
+      title: 'Acto I · Levanta la batería: mantén obreros en la obra',
+    },
+    // --- Act II: the blockade ---
     {
       id: 'a2_bloqueo',
       kind: 'hold',
       pos: { dx: REAL_FELIPE_BLOCKADE.x * 256, dz: REAL_FELIPE_BLOCKADE.z * 256 },
       radius: 16,
-      time: 45,
+      time: 60,
       minUnits: 2,
       unitKind: UnitKind.ARTILLERY,
       hidden: true,
-      requires: 'a1_baterias',
+      requires: 'a1_bateria',
       // The blockade itself was naval (Guise, Blanco Encalada, Illingworth): the land guns cover the beach.
-      title: 'Cubre la playa con la artillería para que la escuadra mantenga el bloqueo',
+      title: 'Acto II · Cubre la playa con la artillería para que la escuadra mantenga el bloqueo',
     },
+    // --- Act III: the advanced battery under the sorties ---
     {
-      id: 'a3_salidas',
-      kind: 'defend',
-      entityTag: 'campamento_sitiador',
-      time: 60,
+      id: 'a3_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 400,
+      step: 50,
+      heritageId: 'callao_bateria_avanzada',
+      pos: REAR_B,
+      radius: 12,
       hidden: true,
       requires: 'a2_bloqueo',
-      title: 'Rechaza las salidas de Rodil y protege el campamento',
+      title: 'Acto III · Lleva 400 de piedra a la batería avanzada',
     },
+    {
+      id: 'a3_bateria',
+      kind: 'hold',
+      pos: REAR_B,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'bateria_b',
+      hidden: true,
+      requires: 'a3_piedra',
+      title: 'Acto III · Levanta la batería avanzada bajo las salidas de Rodil',
+    },
+    // --- Act IV: the capitulation ---
     {
       id: 'a4_capitulacion',
       kind: 'hold',
       pos: { dx: REAL_FELIPE.x * 256, dz: REAL_FELIPE.z * 256 },
       radius: 20,
-      time: 90,
+      time: 120,
       minUnits: 8,
       consume: { resource: 'food', perSecond: 5 },
       hidden: true,
-      requires: 'a3_salidas',
-      title: 'Fuerza la capitulación del Real Felipe',
+      requires: 'a3_bateria',
+      title: 'Acto IV · Fuerza la capitulación del Real Felipe',
     },
     {
       id: 'a4_salom',
@@ -289,8 +334,21 @@ export const mRealFelipe: MissionDef = {
   ],
   triggers: [
     {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 12 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · Diciembre de 1824',
+          title: 'La batería de Bellavista',
+          image: 'media/real-felipe/intro-obras.webp',
+          text: 'Rodil no acepta la capitulación de Ayacucho. Salom acampa en Bellavista y abre la primera batería frente al Real Felipe: lleva la piedra a la obra y levántala.',
+        },
+      ],
+    },
+    {
       id: 't_intro',
-      condition: { type: 'time', seconds: 6 },
+      condition: { type: 'time', seconds: 18 },
       effects: [
         {
           type: 'dialogue',
@@ -301,36 +359,67 @@ export const mRealFelipe: MissionDef = {
       ],
     },
     {
-      id: 't_baterias',
-      condition: { type: 'objective', objectiveId: 'a1_baterias', state: 'completed' },
+      id: 't_bateria_a',
+      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
           speaker: 'Salom',
-          duration: 8,
-          text: '—Las baterías están listas. Ahora cubramos la playa para que la escuadra mantenga el bloqueo: si entra un bote con víveres, el sitio se alarga meses.',
+          duration: 7,
+          text: '—La piedra está en la obra. Que los obreros levanten los parapetos y emplacen los cañones.',
+        },
+        { type: 'objective', objectiveId: 'a1_bateria', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_acto2',
+      condition: { type: 'objective', objectiveId: 'a1_bateria', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'bateria_a' },
+        {
+          type: 'act',
+          kicker: 'Acto II · 1825',
+          title: 'El bloqueo',
+          image: 'media/real-felipe/intro-baterias.webp',
+          text: 'La batería de Bellavista apunta a la fortaleza. La escuadra de Guise cierra el puerto por mar: cubre la playa con la artillería para que ningún bote con víveres llegue al Real Felipe.',
         },
         { type: 'objective', objectiveId: 'a2_bloqueo', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_bloqueo',
+      id: 't_acto3',
       condition: { type: 'objective', objectiveId: 'a2_bloqueo', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'bateria_b_obras' },
         {
           type: 'act',
-          kicker: 'Acto II · El cerco',
-          title: 'El hambre y las salidas',
-          image: 'media/real-felipe/intro-baterias.webp',
-          text: 'El bloqueo cierra el puerto. Dentro del Real Felipe se refugian miles de civiles; Rodil intenta salidas para romper el cerco y buscar víveres. La guerra se vuelve una prueba de resistencia.',
+          kicker: 'Acto III · 1825',
+          title: 'Las salidas',
+          image: 'media/real-felipe/intro-salidas.webp',
+          text: 'El bloqueo cierra el puerto. Dentro del Real Felipe se refugian miles de civiles y el hambre crece; Rodil intenta salidas para romper el cerco. Estrecha el cerco con una batería más cerca de la plaza.',
         },
-        { type: 'objective', objectiveId: 'a3_salidas', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
+        { type: 'camera', pos: REAR_B, seconds: 2.5 },
       ],
     },
     {
-      // Two sorties while the camp holds: the first leaves when the act opens, the second 30 s later.
+      id: 't_bateria_b',
+      condition: { type: 'objective', objectiveId: 'a3_piedra', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Salom',
+          duration: 7,
+          text: '—La piedra está en la batería avanzada. Que los obreros trabajen; la infantería, delante de ellos.',
+        },
+        { type: 'objective', objectiveId: 'a3_bateria', state: 'activate', announce: true },
+      ],
+    },
+    {
+      // Two sorties while the advanced battery goes up: the first leaves when the work starts, the second
+      // 30 s later.
       id: 't_salidas_oleadas',
-      condition: { type: 'objective', objectiveId: 'a3_salidas', state: 'activate' },
+      condition: { type: 'objective', objectiveId: 'a3_bateria', state: 'activate' },
       repeat: true,
       cooldown: 30,
       maxFires: 2,
@@ -347,21 +436,22 @@ export const mRealFelipe: MissionDef = {
           tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           pos: { dx: REAL_FELIPE.x * 256, dz: REAL_FELIPE.z * 256 },
           radius: 10,
-          target: { dx: REAL_FELIPE_CAMP.x * 256, dz: REAL_FELIPE_CAMP.z * 256 },
+          target: REAR_B,
         },
-        { type: 'dialogue', text: 'Otra salida de Rodil baja de la fortaleza en busca de víveres.' },
+        { type: 'dialogue', text: 'Una salida de Rodil baja de la fortaleza contra la batería avanzada.' },
       ],
     },
     {
-      id: 't_salidas',
-      condition: { type: 'objective', objectiveId: 'a3_salidas', state: 'completed' },
+      id: 't_acto4',
+      condition: { type: 'objective', objectiveId: 'a3_bateria', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'bateria_b' },
         {
           type: 'act',
-          kicker: 'Acto III · Enero de 1826',
-          title: 'Sin víveres',
-          image: 'media/real-felipe/intro-epilogo.webp',
-          text: 'Las salidas fracasan y los víveres se agotan. Rodil sostiene la plaza con lo que le queda de guarnición: la capitulación es cuestión de días, pero hay que forzarla.',
+          kicker: 'Acto IV · Enero de 1826',
+          title: 'La capitulación',
+          image: 'media/real-felipe/intro-capitulacion.webp',
+          text: 'Las salidas fracasan y los víveres se agotan. Las dos baterías baten la plaza; Rodil sostiene el Real Felipe con lo que le queda de guarnición. La capitulación es cuestión de días, pero hay que forzarla.',
         },
         { type: 'objective', objectiveId: 'a4_capitulacion', state: 'activate', announce: true },
       ],

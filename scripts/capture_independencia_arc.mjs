@@ -6,7 +6,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 /**
  * Capture the Independencia arc's own in-engine intro, briefing, act-card and epilogue images:
  * the capital from the patriot camp, the Plaza Mayor, the siege battery and the Callao for m_lima_1821; the bastion,
- * the batteries and the siege camp for m_real_felipe; the rations at Rancas for m8_independencia; the works the
+ * Salom's two batteries by act and the epilogue for m_real_felipe; the rations at Rancas for m8_independencia; the works the
  * four-act missions raise by deliveries
  * and work turns, at the site phase (`phase`) their card opens on. These are game captures, never
  * historical photographs.
@@ -65,13 +65,37 @@ const SHOTS = [
     id: 'bastion',
     cinematic: { center: [179.7, 97.3], eye: [-22, 9, 12], look: [0, 3, 0], fov: 55, time: 0.55 },
   },
+  // El último bastión, Act I: Salom's soldiers digging the Bellavista battery (`cerco`), the fortress beyond.
+  {
+    mission: 'm_real_felipe',
+    dir: 'real-felipe',
+    id: 'obras',
+    phase: 'cerco',
+    cinematic: { center: [212.5, 153.6], eye: [14, 10, 20], look: [-2, 2, -3], fov: 50, time: 0.45 },
+  },
+  // Act II: the finished Bellavista battery facing the Real Felipe (`bateria_a`), the bay beyond.
   {
     mission: 'm_real_felipe',
     dir: 'real-felipe',
     id: 'baterias',
-    at: [208.6, 140.8],
-    height: 38,
-    time: 0.55,
+    phase: 'bateria_a',
+    cinematic: { center: [212.5, 153.6], eye: [16, 12, 22], look: [-2, 2, -3], fov: 50, time: 0.4 },
+  },
+  // Act III: the advanced battery going up closer in (`bateria_b_obras`), under the fortress's walls.
+  {
+    mission: 'm_real_felipe',
+    dir: 'real-felipe',
+    id: 'salidas',
+    phase: 'bateria_b_obras',
+    cinematic: { center: [204.8, 128], eye: [16, 10, 18], look: [-2, 2, -3], fov: 50, time: 0.36 },
+  },
+  // Act IV: both batteries standing (`bateria_b`), the Real Felipe at the end of the siege.
+  {
+    mission: 'm_real_felipe',
+    dir: 'real-felipe',
+    id: 'capitulacion',
+    phase: 'bateria_b',
+    cinematic: { center: [204.8, 128], eye: [22, 16, 26], look: [-4, 2, -6], fov: 50, time: 0.3 },
   },
   {
     mission: 'm_real_felipe',
@@ -148,12 +172,6 @@ try {
         g.applyQualityPreset('high');
         g.trees.kitLod0Radius = 60;
         g.sky.setTimeOfDay(shot.time ?? 0.5);
-        if (shot.mission === 'm_real_felipe' && shot.id === 'baterias') {
-          // The two batteries are the player's objective, not a starting building: stage the line the card
-          // names, or the frame is empty sand.
-          g.spawnScriptedBuilding('fortress', 0, 0.83 * 256, 0.6 * 256);
-          g.spawnScriptedBuilding('fortress', 0, 0.8 * 256, 0.5 * 256);
-        }
         let t = 1;
         for (let i = 0; i < 30; i++) {
           g.update(0.05, t);

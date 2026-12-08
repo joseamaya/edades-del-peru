@@ -154,6 +154,14 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm8_independencia') return null;
     return { ...save, version: 24 };
   },
+  // v24 → v25 rebuilt m_real_felipe into four acts (the Bellavista battery, the blockade, the advanced battery
+  // under the sorties, the capitulation) with site phases: a mid-mission save points at objectives that no
+  // longer exist.
+  24: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_real_felipe') return null;
+    return { ...save, version: 25 };
+  },
 };
 
 export type MigrationResult =

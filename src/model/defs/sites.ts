@@ -25,6 +25,12 @@ import {
 } from './cusco1536Works';
 import { JUNTA_BATERIA, JUNTA_PHASE_PLAN, JUNTA_VIVERES, juntaWorksBlockers } from './juntaWorks';
 import { LIMA_1821_PHASES, LIMA_1821_SITIO, lima1821WorksBlockers } from './lima1821Works';
+import {
+  REAL_FELIPE_BATTERY_A,
+  REAL_FELIPE_BATTERY_B,
+  REAL_FELIPE_PHASE_PLAN,
+  realFelipeWorksBlockers,
+} from './realFelipeWorks';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
@@ -1049,11 +1055,22 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
     },
     pathCellSize: 1,
-    heritageProxies: [],
-    blockers: realFelipeCityBlockers(),
+    // Salom's batteries by act: the Bellavista battery going up and standing (Act I), the advanced battery
+    // going up and standing (Act III).
+    phases: REAL_FELIPE_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'bellavista_bateria', ...REAL_FELIPE_BATTERY_A, w: 14, d: 14, h: 2 },
+      { id: 'callao_bateria_avanzada', ...REAL_FELIPE_BATTERY_B, w: 14, d: 14, h: 2 },
+    ],
+    heritageSince: { callao_bateria_avanzada: 'bateria_b_obras' },
+    blockers: [...realFelipeCityBlockers(), ...realFelipeWorksBlockers()],
     simulationCollision: true,
     blockerPadding: aricaLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 }],
+    buildKeepout: [
+      { x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 },
+      { x: REAL_FELIPE_BATTERY_A.x / 256, z: REAL_FELIPE_BATTERY_A.z / 256, rx: 0.06, rz: 0.06 },
+      { x: REAL_FELIPE_BATTERY_B.x / 256, z: REAL_FELIPE_BATTERY_B.z / 256, rx: 0.06, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: 1.2,

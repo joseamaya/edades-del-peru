@@ -22,28 +22,31 @@
 - **Mapa**: `coast`, con un transecto comprimido campamento sitiador → baterías → Real Felipe y la costa. El
   campamento (Bellavista), las baterías y el camino de Lima están al este y sureste de la fortaleza, como en
   el sitio real; al oeste solo quedan la bahía, la punta y San Lorenzo.
-- **En el juego**: tres actos. El jugador levanta dos baterías, cubre la playa con artillería para que la
-  escuadra mantenga el bloqueo (el bloqueo fue naval), rechaza
-  las salidas de Rodil y fuerza la capitulación consumiendo víveres. La crisis civil se narra en el epílogo
-  y en el Códice; no se convierte en una mecánica que premie la crueldad.
+- **En el juego**: cuatro actos, con las baterías de Salom levantadas por fases del sitio (2026-12-07).
+  I: el jugador extrae piedra, la lleva a la batería de Bellavista y la levanta con un turno de obreros.
+  II: cubre la playa con artillería para que la escuadra mantenga el bloqueo (el bloqueo fue naval).
+  III: levanta una batería avanzada, más cerca de la plaza, mientras Rodil hace salidas contra la obra.
+  IV: fuerza la capitulación consumiendo víveres. La crisis civil se narra en el epílogo y en el Códice; no se
+  convierte en una mecánica que premie la crueldad.
 
 ## Tabla de certeza
 
-| Elemento | Estado | Fuente / nota |
-| --- | --- | --- |
-| Rodil se encierra en el Real Felipe | Documentado | García Camba; Paz Soldán; bibliografía sobre el segundo sitio. |
-| Salom dirige el sitio por tierra | Documentado | Partes y bibliografía. |
-| Bloqueo naval patriota | Documentado | Guise, Blanco Encalada e Illingworth; Segundo sitio del Callao (Wikipedia). |
-| Cuartel general de Salom en Bellavista | Documentado | Segundo sitio del Callao (Wikipedia). |
-| Guarnición de 2000–4000 hombres | Aproximado | Los informes españoles dan 3003; las cifras varían. |
-| Sitiadores de 3000–4700 | Aproximado | Bibliografía; no se muestran como dato duro. |
-| Miles de civiles refugiados y muertes por hambre/enfermedad | Documentado en lo general | Se estiman más de 8000 refugiados y unos 6000 muertos, sobre todo por escorbuto; las cifras son inconsistentes entre fuentes. |
-| Rodil expulsa a civiles | Documentado | Bibliografía; episodio de violencia y sufrimiento civil. |
-| Capitulación del 22–23 de enero de 1826 | Documentado | Partes y bibliografía; las fechas exactas varían según la fuente. |
-| Rodil sale con honores y dos banderas | Documentado | Bibliografía. |
-| «El heroísmo no es digno de castigo» | Tradición | Frase atribuida a Bolívar en la literatura; se cita como tradición, no como documento. |
-| Fortaleza del Real Felipe | Documentado | Pentágono irregular con cinco baluartes (Rey, Reina, San Felipe, San Carlos y San José) y los torreones del Rey y de la Reina; obra iniciada en 1747 bajo José Amich (UNESCO, lista indicativa). El juego dibuja un pentágono regular de cinco baluartes con el kit republicano, sin los torreones (pendientes en el kit); no es una planta exacta. |
-| Crisis civil y muertes | Documentado | Se narra en el epílogo y el Códice; no se escenifica como mecánica de recompensa. |
+| Elemento                                                    | Estado                    | Fuente / nota                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rodil se encierra en el Real Felipe                         | Documentado               | García Camba; Paz Soldán; bibliografía sobre el segundo sitio.                                                                                                                                                                                                                                                                                      |
+| Salom dirige el sitio por tierra                            | Documentado               | Partes y bibliografía.                                                                                                                                                                                                                                                                                                                              |
+| Bloqueo naval patriota                                      | Documentado               | Guise, Blanco Encalada e Illingworth; Segundo sitio del Callao (Wikipedia).                                                                                                                                                                                                                                                                         |
+| Cuartel general de Salom en Bellavista                      | Documentado               | Segundo sitio del Callao (Wikipedia).                                                                                                                                                                                                                                                                                                               |
+| Guarnición de 2000–4000 hombres                             | Aproximado                | Los informes españoles dan 3003; las cifras varían.                                                                                                                                                                                                                                                                                                 |
+| Sitiadores de 3000–4700                                     | Aproximado                | Bibliografía; no se muestran como dato duro.                                                                                                                                                                                                                                                                                                        |
+| Miles de civiles refugiados y muertes por hambre/enfermedad | Documentado en lo general | Se estiman más de 8000 refugiados y unos 6000 muertos, sobre todo por escorbuto; las cifras son inconsistentes entre fuentes.                                                                                                                                                                                                                       |
+| Rodil expulsa a civiles                                     | Documentado               | Bibliografía; episodio de violencia y sufrimiento civil.                                                                                                                                                                                                                                                                                            |
+| Capitulación del 22–23 de enero de 1826                     | Documentado               | Partes y bibliografía; las fechas exactas varían según la fuente.                                                                                                                                                                                                                                                                                   |
+| Rodil sale con honores y dos banderas                       | Documentado               | Bibliografía.                                                                                                                                                                                                                                                                                                                                       |
+| «El heroísmo no es digno de castigo»                        | Tradición                 | Frase atribuida a Bolívar en la literatura; se cita como tradición, no como documento.                                                                                                                                                                                                                                                              |
+| Fortaleza del Real Felipe                                   | Documentado               | Pentágono irregular con cinco baluartes (Rey, Reina, San Felipe, San Carlos y San José) y los torreones del Rey y de la Reina; obra iniciada en 1747 bajo José Amich (UNESCO, lista indicativa). El juego dibuja un pentágono regular de cinco baluartes con el kit republicano, sin los torreones (pendientes en el kit); no es una planta exacta. |
+| Baterías de Bellavista y avanzada                           | Inferido                  | El sitio por tierra desde Bellavista y las líneas sitiadoras están documentados; el lugar y el trazado de las dos baterías del juego son una reconstrucción.                                                                                                                                                                                        |
+| Crisis civil y muertes                                      | Documentado               | Se narra en el epílogo y el Códice; no se escenifica como mecánica de recompensa.                                                                                                                                                                                                                                                                   |
 
 ## Fuentes
 

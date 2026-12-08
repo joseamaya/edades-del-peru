@@ -63,6 +63,12 @@ import {
   AYACUCHO_INDEPENDENCE_WORKS_LAYOUT,
 } from '../model/defs/ayacuchoWorks';
 import {
+  REAL_FELIPE_CREWS,
+  REAL_FELIPE_CUSCO_WORKS_LAYOUT,
+  REAL_FELIPE_INDEPENDENCE_WORKS_LAYOUT,
+  REAL_FELIPE_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/realFelipeWorks';
+import {
   CHIMU_CREWS,
   CHIMU_PHASE_PLAN,
   MOCHE_CREWS,
@@ -521,11 +527,45 @@ export class WorldViewDecor {
       // Arica's terrace, the Real Felipe trace and the Tarapacá village share one kit and one
       // placement/blocker source; the site's own composition is chosen by id.
       const layout = REPUBLIC_LAYOUTS[def.id as keyof typeof REPUBLIC_LAYOUTS];
+      // The Real Felipe also draws Salom's siege batteries by phase: the works going up (Cusco kit), the gun
+      // platforms (Republican kit) and the earthworks either side (Independence kit).
+      const siege = def.id === 'real_felipe_site' && def.phases;
       if (layout) {
-        const places = [...layout, ...skirtFor(def.id)];
-        spawnKitCity('republic_city', 'republic', places, REPUBLIC_PHASE_PLAN, (city) => {
+        const places = [...layout, ...skirtFor(def.id), ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : [])];
+        spawnKitCity('republic_city', 'republic', places, def.phases ?? REPUBLIC_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
         });
+      }
+      if (siege && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', REAL_FELIPE_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', REAL_FELIPE_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // Salom's soldiers dig the batteries and the gunners keep watch behind the finished works.
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const crew = (spec: (typeof REAL_FELIPE_CREWS)[keyof typeof REAL_FELIPE_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: soldier,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(REAL_FELIPE_CREWS.diggersA),
+            crew(REAL_FELIPE_CREWS.diggersB),
+            crew(REAL_FELIPE_CREWS.watch, {
+              workersFor: () => 0,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
       }
     }
     if (def.style === 'independence') {
