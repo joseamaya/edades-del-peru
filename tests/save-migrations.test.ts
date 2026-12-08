@@ -201,6 +201,13 @@ describe('save migrations', () => {
     const m2V24 = snapshot(24);
     m2V24.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V24).status).toBe('migrated');
+    // La quebrada was rebuilt into four acts, with the rancho and the retreat's convoy raised by work turns.
+    const oldTarapaca = snapshot(25);
+    oldTarapaca.settings = { missionId: 'm_tarapaca' } as never;
+    expect(migrateSave(oldTarapaca).status).toBe('too-old');
+    const m2V25 = snapshot(25);
+    m2V25.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V25).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

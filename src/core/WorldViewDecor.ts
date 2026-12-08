@@ -69,6 +69,11 @@ import {
   REAL_FELIPE_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/realFelipeWorks';
 import {
+  TARAPACA_CREWS,
+  TARAPACA_CUSCO_WORKS_LAYOUT,
+  TARAPACA_INDEPENDENCE_WORKS_LAYOUT,
+} from '../model/defs/tarapacaWorks';
+import {
   CHIMU_CREWS,
   CHIMU_PHASE_PLAN,
   MOCHE_CREWS,
@@ -565,6 +570,30 @@ export class WorldViewDecor {
               visibleDistance: 120,
             }),
           ]);
+        }
+      }
+      if (def.id === 'tarapaca_site' && def.phases) {
+        // Tarapacá also draws the army's works by phase: the rancho and the retreat's loads (Cusco kit), the
+        // rancho's tents and wall (Independence kit).
+        spawnKitCity('cusco_city', 'cusco', TARAPACA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', TARAPACA_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The rabonas and the soldiers carry the rations and make up the loads of the retreat.
+          const cast = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
+          });
+          const crew = (spec: (typeof TARAPACA_CREWS)[keyof typeof TARAPACA_CREWS]) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast,
+            });
+          this.spawnSiteCrews(current, [crew(TARAPACA_CREWS.rancho), crew(TARAPACA_CREWS.convoy)]);
         }
       }
     }

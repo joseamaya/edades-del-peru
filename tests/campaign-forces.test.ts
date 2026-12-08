@@ -370,6 +370,8 @@ describe('campaign force contract', () => {
   });
 
   it('lets a scripted battle disable both seats and skip the opening resource ring', () => {
+    // Tarapacá keeps no generic base or opening crew: only its authored headquarters, the oasis's chacras and
+    // the army's train.
     const game = headlessMission('m_tarapaca');
     try {
       expect(game.startBaseFor(0)).toBe(false);
@@ -377,9 +379,13 @@ describe('campaign force contract', () => {
       expect(game.openingUnitsFor(0)).toBe(false);
       expect(game.openingUnitsFor(1)).toBe(false);
       const workers = [...game.units.values()].filter((u) => u.owner === 0 && !u.dead && u.kind === UnitKind.WORKER);
-      expect(workers).toHaveLength(0);
-      expect(game.buildings.size).toBe(0);
-      expect(game.players[0].resources).toEqual({ food: 0, wood: 0, silver: 0, stone: 0 });
+      expect(workers).toHaveLength(6);
+      expect([...game.buildings.values()].map((b) => `${b.owner}:${b.kind}:${b.tag ?? ''}`)).toEqual([
+        '0:center:cuartel_tarapaca',
+        '0:farm:chacra',
+        '0:farm:chacra',
+      ]);
+      expect(game.players[0].resources).toEqual({ food: 60, wood: 0, silver: 0, stone: 0 });
     } finally {
       game.destroy();
       setAutoStart(true);

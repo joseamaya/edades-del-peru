@@ -5,13 +5,13 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the República arc's own in-engine intro, briefing and epilogue images:
- * Tarapacá (quebrada, heights, retreat), Miraflores (Lima, redoubts, withdrawal)
+ * Tarapacá (quebrada, heights, the midday rancho and the retreat's convoy at their site phases), Miraflores (Lima, redoubts, withdrawal)
  * and La Breña (Mantaro, ambush pass, Concepción). Game captures, never photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
  * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.
  *
- * Usage: node scripts/capture_republica_arc.mjs [--only=ID]
+ * Usage: node scripts/capture_republica_arc.mjs [--mission=ID] [--only=ID]
  */
 const only = cliArg('only', '');
 const onlyMission = cliArg('mission', '');
@@ -33,11 +33,22 @@ const SHOTS = [
     height: 42,
     time: 0.5,
   },
+  // La quebrada, Act III: the rations piled on the quebrada floor in the midday pause (`rancho_obras`), the
+  // village behind.
   {
     mission: 'm_tarapaca',
     dir: 'tarapaca',
-    id: 'retirada',
-    cinematic: { center: [140, 140], eye: [-34, 18, 38], look: [0, 3, 0], fov: 52, time: 0.35 },
+    id: 'rancho',
+    phase: 'rancho_obras',
+    cinematic: { center: [100, 140], eye: [18, 12, -16], look: [0, 2, 0], fov: 50, time: 0.5 },
+  },
+  // Act IV: the retreat's loads made up on the road to the sierra (`convoy_obras`), at dusk.
+  {
+    mission: 'm_tarapaca',
+    dir: 'tarapaca',
+    id: 'convoy',
+    phase: 'convoy_obras',
+    cinematic: { center: [132, 92], eye: [-16, 14, 24], look: [0, 2, 0], fov: 50, time: 0.3 },
   },
   {
     mission: 'm_tarapaca',
@@ -143,6 +154,15 @@ try {
         for (let i = 0; i < 30; i++) {
           g.update(0.05, t);
           t += 0.05;
+        }
+        if (shot.phase) {
+          // The four-act missions' cards open on a site phase: capture the works the act raises.
+          g.setSitePhase(shot.phase);
+          for (let i = 0; i < 20; i++) {
+            document.querySelector('.ed-mission-card')?.remove();
+            g.update(0.05, t);
+            t += 0.05;
+          }
         }
         if (shot.cinematic) {
           const { eye, look, fov, time, center } = shot.cinematic;

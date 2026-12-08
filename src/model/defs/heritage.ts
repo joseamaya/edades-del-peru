@@ -57,7 +57,9 @@ export type HeritageBuildingId =
   | 'rancas_viveres'
   | 'quinua_vivac'
   | 'bellavista_bateria'
-  | 'callao_bateria_avanzada';
+  | 'callao_bateria_avanzada'
+  | 'tarapaca_rancho'
+  | 'tarapaca_convoy';
 
 export type HeritageSector =
   | 'Áspero'
@@ -706,6 +708,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'salidas y hambre documentadas; la batería es inferida',
     citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
     sources: ['docs/historia/campanas/real_felipe.md'],
+  },
+  tarapaca_rancho: {
+    id: 'tarapaca_rancho',
+    name: 'Rancho del oasis',
+    sector: 'República',
+    role: 'Las raciones del ejército en la pausa del mediodía',
+    summary:
+      'El ejército peruano llegó a Tarapacá agotado, con poca agua y poca comida tras la derrota de San Francisco. El 27 de noviembre de 1879 el combate tuvo una pausa al mediodía antes de reanudarse por la tarde. Las rabonas, mujeres que seguían al ejército, cocinaban y cargaban sus víveres. El rancho y su trazado son una reconstrucción inferida.',
+    confidence: 'penuria y pausa documentadas; el rancho es inferido',
+    citation: 'Cáceres, Memorias; Sater 2007; Basadre',
+    sources: ['docs/historia/campanas/tarapaca.md'],
+  },
+  tarapaca_convoy: {
+    id: 'tarapaca_convoy',
+    name: 'Convoy de la retirada',
+    sector: 'República',
+    role: 'Las cargas del ejército para la marcha a Arica por la sierra',
+    summary:
+      'La victoria táctica de Tarapacá no salvó la provincia: esa misma noche el ejército peruano emprendió la retirada hacia Arica por la sierra, una marcha de unos veinte días con escasez de agua y víveres. El convoy y su trazado son una reconstrucción inferida.',
+    confidence: 'retirada documentada; el convoy es inferido',
+    citation: 'Cáceres, Memorias; Sater 2007; Basadre',
+    sources: ['docs/historia/campanas/tarapaca.md'],
   },
 
   tambotoco_acequia: {

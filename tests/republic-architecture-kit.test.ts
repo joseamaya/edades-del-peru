@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
+import { tarapacaWorksBlockers } from '../src/model/defs/tarapacaWorks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARCH_SURFACES } from '../src/rendering/architectureKit';
@@ -219,6 +220,7 @@ describe('republican layouts', () => {
     expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual([
       ...tarapacaCityBlockers(),
       ...citySkirtBlockers('tarapaca_site'),
+      ...tarapacaWorksBlockers(),
     ]);
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),

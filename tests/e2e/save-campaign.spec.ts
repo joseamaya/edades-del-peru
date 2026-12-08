@@ -1202,6 +1202,57 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
+test('saves and loads Tarapacá while the rancho goes up', async ({ page }) => {
+  await page.goto('/?mission=m_tarapaca&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  const before = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    // Open the rancho's work turn through its prerequisites; the triggers fire on the next updates.
+    for (const id of ['a1_pueblo', 'a2_alturas', 'a3_viveres']) m.objState.set(id, 'completed');
+    g.setSitePhase('rancho_obras');
+    for (let i = 0; i < 180; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      g.update(1 / 60, i / 60);
+    }
+    g.saveMatch();
+    return {
+      food: g.players[0].resources.food,
+      phase: g.sitePhase,
+      rancho: m.getObjectiveState('a3_rancho'),
+      hold: m.getObjectiveProgress('a3_rancho'),
+      farms: [...g.buildings.values()].filter((b: any) => b.isFarm).map((b: any) => Math.round(b.foodAmount)),
+    };
+  });
+  expect(before.rancho).toBe('activo');
+  expect(before.phase).toBe('rancho_obras');
+
+  await page.goto('/?load=1');
+  await page.waitForFunction(
+    () => {
+      const g = (window as unknown as { game?: any }).game;
+      return !!g?.mission && g.units.size > 0;
+    },
+    null,
+    { timeout: 20_000 },
+  );
+  const after = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const m = g.mission;
+    return {
+      food: g.players[0].resources.food,
+      phase: g.sitePhase,
+      rancho: m.getObjectiveState('a3_rancho'),
+      hold: m.getObjectiveProgress('a3_rancho'),
+      farms: [...g.buildings.values()].filter((b: any) => b.isFarm).map((b: any) => Math.round(b.foodAmount)),
+    };
+  });
+  expect(after).toEqual(before);
+});
+
 test('saves and loads the later campaign missions', async ({ context }) => {
   test.setTimeout(180_000);
   for (const id of [

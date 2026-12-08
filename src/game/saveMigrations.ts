@@ -162,6 +162,14 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_real_felipe') return null;
     return { ...save, version: 25 };
   },
+  // v25 → v26 rebuilt m_tarapaca into four acts (the village, the heights, the midday rancho and the afternoon,
+  // the retreat's convoy) with site phases and the army's train: a mid-mission save points at objectives that no
+  // longer exist.
+  25: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tarapaca') return null;
+    return { ...save, version: 26 };
+  },
 };
 
 export type MigrationResult =

@@ -12,19 +12,30 @@ Arica. Sources and certainty: [`docs/historia/campanas/tarapaca.md`](../historia
 
 ## Acts
 
-1. **Hold the village.** Six units hold Tarapacá for 45 s while the first Chilean column (five men) marches in
-   from the east at 20 s. The army starts in the village with no workers, no base and no economy.
-2. **Take the heights.** The second column (eight men) holds the quebrada heights; the objective only counts
-   once the crest is cleared and occupied. The Pachica column (four republican defenders) joins at the
-   village when the act opens, and the optional Pachica link is a real march east that brings four more.
-3. **Hold the heights and withdraw.** A 60 s hold receives two captured artillery pieces while the third
-   column (ten men, including a gun) counter-attacks, then the player marches north to the Arica road. The
-   epilogue states that the province is lost and the army retreats.
+The mission follows the Caral four-act pattern (2026-12-07): an act card opens each act, the later acts'
+objectives stay hidden until they start, and the army's own works rise as site phases through food
+deliveries and worker work turns. The battle itself (the village, the heights, the afternoon) is unchanged.
+
+1. **The village** (card `intro-quebrada`, phase `combate`). Six units hold Tarapacá for 90 s while the first
+   Chilean column marches in from the east at 20 s. The army's train (six rabonas and arrieros) works the
+   oasis's two chacras beside the headquarters meanwhile.
+2. **The heights** (card `intro-alturas`). The second column holds the quebrada heights; the objective only
+   counts once the crest is cleared and occupied. The Pachica column joins at the village when the act
+   opens, and the optional Pachica link is a real march east that brings four more.
+3. **The midday pause and the afternoon** (card `intro-rancho`, phase `rancho_obras`). The heights receive two
+   captured guns. Carry 400 food to the rancho on the quebrada floor (`deliver`, heritage proxy
+   `tarapaca_rancho`) and keep workers at it for 35 s (`hold` with `afterPhase: 'rancho'`, the crew eats 1.5
+   food/s). When the army has eaten, the third column (twelve men, a gun) attacks the heights in the
+   afternoon and the line holds them for 75 s.
+4. **The retreat** (card `intro-convoy`, phase `convoy_obras`). Carry 400 food to the convoy on the sierra
+   road (proxy `tarapaca_convoy`), make up the loads with a 35 s work turn (`afterPhase: 'convoy'`), then
+   Cáceres leads the army north to the Arica road. The epilogue states that the province is lost.
 
 ## Battle contract
 
 - `start.playerBase: false`, `start.enemyBase: false` and `start.openingUnits: false`: neither side gets a
-  generic centre, houses, fields, four workers or a scout. The player roster is the authored garrison.
+  generic centre, houses, fields, four workers or a scout. The player roster is the authored garrison and
+  its authored train.
 - `enemy.economy: false` and `enemy.attacks: false`: the AI still perceives, micros and defends, but it
   never builds a town, trains or launches its own attacks. The three columns are authored waves.
 - A scripted enemy (`attacks: false`) presses any reachable enemy within 20 m instead of freezing at the
@@ -34,8 +45,10 @@ Arica. Sources and certainty: [`docs/historia/campanas/tarapaca.md`](../historia
   the north when Act II opens, and the third from the south-east when the heights are taken.
 - `a2_alturas` is `reach` + `clearEnemies`: arriving with a Chilean still inside the 30 m clear radius does not
   take the height (the reach radius is 20 m). The old `reach` completed on arrival while ten Chileans stood on the crest.
-- Zero economy is deliberate: this is a single-day battle, not a founding scenario. The HUD shows the
-  garrison and its military orders only.
+- No settlement economy: this is a single-day battle, not a founding scenario. Nothing is built, trained
+  or researched. Since 2026-12-07 the army carries its train: six workers, an authored headquarters and two
+  of the oasis's chacras (`start.buildings`), with 60 starting food, so the rancho and the convoy are
+  gathered; the map itself still grows no resource nodes.
 - Buendía is the army's overall commander in the briefing (`commanderNotes`), not a unit on the field;
   Cáceres is the protected field commander, posted behind the line (`commanderRoles` overrides his card
   from La Breña to Tarapacá).
@@ -102,8 +115,8 @@ Arica. Sources and certainty: [`docs/historia/campanas/tarapaca.md`](../historia
 - The two stills are 1920x1080 in-engine captures with staged troops and the world labels hidden:
   `node scripts/capture_cinema.mjs --mission=m_tarapaca [--only=cine-linea] [--gpu]`. Close ground-level cameras were
   tried and dropped: the unit and building models do not hold up that close; illustrated art would.
-- Briefing art `media/tarapaca/intro-quebrada.webp`; act cards `intro-alturas` and `intro-retirada`;
-  epilogue `intro-epilogo`. Regenerated after the Atacama pass with
+- Briefing art and the Act I card `media/tarapaca/intro-quebrada.webp`; act cards `intro-alturas`,
+  `intro-rancho` and `intro-convoy` (the last two captured at their site phases); epilogue `intro-epilogo`. Regenerated after the Atacama pass with
   `node scripts/capture_republica_arc.mjs --mission=m_tarapaca`; the old art still showed a green field.
 
 ## Tests and evidence
@@ -115,7 +128,7 @@ Arica. Sources and certainty: [`docs/historia/campanas/tarapaca.md`](../historia
 - Combat: `tests/combat-engagement.test.ts` (defensive and aggressive fire, melee sight picks, retaliation,
   no out-of-reach chase, attack-move engagement).
 - Headless battle: `tests/tarapaca-battle.test.ts` (roster, first column trades fire instead of killing for
-  free, Cáceres posted at the rear, no resource nodes, no AI town).
+  free, Cáceres posted at the rear, no resource nodes but the two chacras, no AI town).
 - Contest: `tests/mission.test.ts` (a `clearEnemies` reach stays active while a defender holds the radius).
 - Minimap: `tests/minimap-palette.test.ts` (the Atacama bands are ochre, not green).
 - Completable: `tests/e2e/campaign-completable.spec.ts`.
@@ -128,12 +141,17 @@ Arica. Sources and certainty: [`docs/historia/campanas/tarapaca.md`](../historia
   `tarapaca-briefing --wait=6000` after the same URL. The opening shot shows the exchange (13/16 and
   “Unidad bajo ataque”), not a silent stand-off.
 - Briefing, act-card and epilogue art: `node scripts/capture_republica_arc.mjs --mission=m_tarapaca` rewrites
-  the four `public/media/tarapaca/intro-*.webp` images from the current desert scene; the cinema stills use
+  the `public/media/tarapaca/intro-*.webp` images from the current desert scene; the cinema stills use
   `scripts/capture_cinema.mjs`.
 - Cinema intro: `tests/cinema-intro.test.ts` (map marks inside the crop, readable subtitle timing, escaped
   labels, per-map SVG ids).
-- Real-command full path: `tests/e2e/release-playtest.spec.ts` (nightly slow tier). The opening row is in
-  `yarn bench:check`.
+- Acts: `tests/tarapaca-acts.test.ts` (hidden objectives, act cards, deliveries, work turns, phases, the
+  afternoon attack after the rancho, the tutorial).
+- Real-command full path: the four-act playtest in `tests/e2e/campaign-playtest.spec.ts` holds the village,
+  clears the heights, works the chacras, raises the rancho and the convoy and marches Cáceres out with
+  ordinary orders (about 9.5 simulated minutes, inside the 9–20 minute pacing lock). The opening, late and
+  battle rows are in `yarn bench:check`.
+- Saves: `tests/e2e/save-campaign.spec.ts` round-trips a save while the rancho goes up.
 - Kit: `tests/republic-architecture-kit.test.ts` (budgets, materials, the village/crest/Pachica blockers)
   and `docs/design/republic-sites.md`.
 - Open: human no-cheat playtest.

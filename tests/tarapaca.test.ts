@@ -15,8 +15,10 @@ describe('Tarapacá battle contract', () => {
     expect(mTarapaca.enemy.economy).toBe(false);
     expect(mTarapaca.enemy.attacks).toBe(false);
     expect(mTarapaca.allowedBuildings).toEqual([]);
-    expect(mTarapaca.startingResources).toEqual({ food: 0, wood: 0, silver: 0, stone: 0 });
-    expect(mTarapaca.start.units?.some((u) => u.kind === UnitKind.WORKER)).toBe(false);
+    // The army lives off its short rations and the oasis: the rancho and the convoy are gathered.
+    expect(mTarapaca.startingResources).toEqual({ food: 60, wood: 0, silver: 0, stone: 0 });
+    expect(mTarapaca.start.units?.find((u) => u.kind === UnitKind.WORKER)?.count).toBe(6);
+    expect(mTarapaca.start.buildings?.map((b) => b.tag)).toEqual(['cuartel_tarapaca', 'chacra', 'chacra']);
   });
 
   it('keeps the named roster and the historical labels', () => {
@@ -70,7 +72,7 @@ describe('Tarapacá battle contract', () => {
     const pachica = mTarapaca.objectives.find((o) => o.id === 'a2_pachica')!;
     const village = mTarapaca.objectives.find((o) => o.id === 'a1_pueblo')!;
     expect(distance(pachica.pos!, village.pos!)).toBeGreaterThan((pachica.radius ?? 0) + 40);
-    const aArica = mTarapaca.objectives.find((o) => o.id === 'a3_retirada')!;
+    const aArica = mTarapaca.objectives.find((o) => o.id === 'a4_retirada')!;
     expect(aArica.pos!.dz).toBeLessThan(village.pos!.dz - 60);
     // The army may be spent when the heights are held; the retreat is the commander's, as in the Breña.
     expect(aArica.entityTag, 'the retreat must name Cáceres').toBe('caceres');

@@ -31,6 +31,7 @@ import {
   REAL_FELIPE_PHASE_PLAN,
   realFelipeWorksBlockers,
 } from './realFelipeWorks';
+import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
@@ -1102,13 +1103,23 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
     },
     pathCellSize: 1,
-    heritageProxies: [],
+    // The army's works by act: the rancho in the midday pause (Act III), the retreat's loads (Act IV).
+    phases: TARAPACA_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'tarapaca_rancho', ...TARAPACA_RANCHO, w: 12, d: 10, h: 2 },
+      { id: 'tarapaca_convoy', ...TARAPACA_CONVOY, w: 14, d: 10, h: 2 },
+    ],
+    heritageSince: { tarapaca_rancho: 'rancho_obras', tarapaca_convoy: 'convoy_obras' },
     // The village is the battlefield: its plaza and the east street stay walkable so both lines can
     // close and fight; the houses, chapel, corral, parapet and outcrops block from the same layout.
-    blockers: [...tarapacaCityBlockers(), ...citySkirtBlockers('tarapaca_site')],
+    blockers: [...tarapacaCityBlockers(), ...citySkirtBlockers('tarapaca_site'), ...tarapacaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [...TARAPACA_BUILD_KEEPOUT],
+    buildKeepout: [
+      ...TARAPACA_BUILD_KEEPOUT,
+      { x: TARAPACA_RANCHO.x / 256, z: (TARAPACA_RANCHO.z - 5) / 256, rx: 0.06, rz: 0.06 },
+      { x: TARAPACA_CONVOY.x / 256, z: TARAPACA_CONVOY.z / 256, rx: 0.06, rz: 0.05 },
+    ],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: aricaLength(8) },
     terrain: { ...DEFAULT_SITE_TERRAIN, palette: 'atacama', flatNormals: true, suppressSnow: true },

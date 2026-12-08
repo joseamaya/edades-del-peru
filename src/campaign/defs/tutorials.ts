@@ -570,6 +570,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         gateObjective: 'a2_alturas',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_alturas' },
       },
+      {
+        id: 'rancho',
+        text: 'En la pausa, los obreros recogen comida en los huertos del oasis y la guardan en el cuartel. Con el círculo del rancho activo, abre su ficha en el mapa y entrega las raciones; luego mantén obreros en el rancho mientras se levanta. Comen mientras trabajan.',
+        gateObjective: 'a3_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_rancho' },
+      },
+      {
+        id: 'convoy',
+        text: 'La retirada necesita víveres: entrega comida en el convoy del camino de la sierra y arma las cargas con obreros. Después lleva a Cáceres por el camino hacia Arica; la línea lo cubre.',
+        gateObjective: 'a4_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_convoy' },
+      },
     ],
   },
   // Arica teaches a fort that fights, and sappers who work instead of fighting.
