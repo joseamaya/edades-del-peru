@@ -28,6 +28,7 @@ import { areaDamage, resolveAttackDamage, selectAreaTargets, selectNearestTarget
 import type { SaveData } from '../game/saveTypes';
 import type { RigInstance } from '../rendering/RigInstance';
 import { SHADOW_MAP_SIZE, viewFootprint } from '../rendering/shadowFrame';
+import { OccluderGrid, UnitSilhouette, mayBeOccluded } from '../rendering/UnitSilhouettes';
 
 export interface DeathFx {
   view: EntityView;
@@ -46,10 +47,21 @@ export interface DeathFx {
   cleanup: () => void;
 }
 
+/** Horizontal reach of a tree crown that can hide a man standing near its trunk. */
+const TREE_CROWN_REACH = 3.5;
+/** How far from a unit an occluder is looked for. */
+const SILHOUETTE_REACH = 10;
+/** Footprint radius from which a building is tall enough to hide a unit behind it. */
+const SILHOUETTE_MIN_BUILDING = 4;
+
 /** Simulation/render loop, save mission and combat plumbing. Transitional host. */
 export class RuntimeController {
   /** Frames drawn since the match started; the water refraction re-uses every other one. */
   private refractionFrame = 0;
+  /** X-ray silhouettes of units standing behind a tree crown or a building (built on first need). */
+  private readonly silhouettes = new Map<number, UnitSilhouette>();
+  private readonly occluders = new OccluderGrid();
+  private silhouetteTimer = 0;
   /** The extras behind the formed waves; built on the first frame a mission tracks one. */
   waveExtras: WaveExtras | null = null;
 
@@ -749,6 +761,67 @@ export class RuntimeController {
     }
   }
 
+  // --- occlusion silhouettes ---
+
+  /**
+   * Show a unit's x-ray silhouette (its team colour, drawn only where something hides it) while a tree crown
+   * or a building stands between it and the camera, as the classic RTS do. The test runs a few times a
+   * second over a bucket grid; units in the clear draw no extra pass.
+   */
+  private updateSilhouettes(dt: number): void {
+    if (this.game.headless) return;
+    for (const s of this.silhouettes.values()) s.sync();
+    this.silhouetteTimer -= dt;
+    if (this.silhouetteTimer > 0) return;
+    this.silhouetteTimer = 0.2;
+    const grid = this.occluders;
+    grid.clear();
+    for (const n of this.game.resourceNodes.values()) {
+      if (n.kind !== 'tree' || n.dead || n.depleted) continue;
+      grid.add({ x: n.pos.x, z: n.pos.z, radius: TREE_CROWN_REACH });
+    }
+    for (const g of this.game.decorGroves) grid.add({ x: g.x, z: g.z, radius: TREE_CROWN_REACH });
+    for (const b of this.game.buildings.values()) {
+      // A house or a field is lower than a man seen from the campaign pitch; only large works hide one.
+      if (b.dead || b.radius < SILHOUETTE_MIN_BUILDING) continue;
+      grid.add({ x: b.pos.x, z: b.pos.z, radius: b.radius });
+    }
+    const cam = this.game.camera.camera.position;
+    const target = this.game.camera.getTarget();
+    const ex = cam.x - target.x;
+    const ez = cam.z - target.z;
+    const len = Math.hypot(ex, ez) || 1;
+    const towardEye = { x: ex / len, z: ez / len };
+    for (const [id, s] of this.silhouettes) {
+      const u = this.game.units.get(id);
+      if (!u || u.dead || !u.unitView) {
+        s.dispose();
+        this.silhouettes.delete(id);
+      }
+    }
+    for (const u of this.game.units.values()) {
+      const view = u.unitView;
+      if (u.dead || !view || !view.view.group.visible) {
+        this.silhouettes.get(u.id)?.setShown(false);
+        continue;
+      }
+      const hidden = mayBeOccluded(u.pos.x, u.pos.z, towardEye, grid.near(u.pos.x, u.pos.z, SILHOUETTE_REACH));
+      let s = this.silhouettes.get(u.id);
+      if (!hidden) {
+        s?.setShown(false);
+        continue;
+      }
+      if (!s) {
+        const color = this.game.players[u.owner]?.color;
+        if (!color) continue;
+        s = new UnitSilhouette(view.view.group, color);
+        this.silhouettes.set(u.id, s);
+      }
+      s.setShown(true);
+      s.sync();
+    }
+  }
+
   // --- fog of war ---
 
   updateFow(dt: number): void {
@@ -927,6 +1000,7 @@ export class RuntimeController {
     for (const crew of this.game.siteCrews) crew.update(d, focus, this.game.camera.camera.position);
     for (const dressing of this.game.settlementDressing) dressing.update(focus);
     this.game.wildlife.update(d, (x, z) => this.game.isExploredAt(x, z));
+    this.updateSilhouettes(d);
 
     // a blocking menu/modal suppresses camera panning (edge/keyboard/drag)
     this.game.camera.setUiCaptured(this.game.hud.hasBlockingOverlay());
