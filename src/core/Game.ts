@@ -131,6 +131,7 @@ import { RuntimeController, type DeathFx } from './RuntimeController';
 import { StartBaseBuilder } from './StartBaseBuilder';
 import type { SettlementDressingProfile } from '../model/defs/settlementDressing';
 import { SelectionController, type DeliveryGate } from './SelectionController';
+import { PlayerBodies } from '../game/playerBodies';
 import { MissionRings } from '../rendering/MissionRings';
 import { stateHashOf } from '../game/stateHash';
 import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
@@ -327,6 +328,8 @@ export class Game {
   readonly runtime = new RuntimeController(this);
   readonly start = new StartBaseBuilder(this);
   readonly selection = new SelectionController(this);
+  /** The player's men formed in a period order, which march with extras behind them (render only). */
+  readonly playerBodies = new PlayerBodies();
   ais: AI[] = [];
   alertTimer = 0;
   lastBaseAlert = 0;
@@ -1799,6 +1802,8 @@ export class Game {
     // no live input during playback: it would desync the replay
     if (this.replay && record) return false;
     if (record && this.recorder) this.recorder.record(this.stepCount, cmd);
+    // Any other order takes the men out of their formed body (fire by ranks keeps them in it).
+    if (cmd.kind === 'order' || cmd.kind === 'stop') this.playerBodies.release(cmd.unitIds);
     // A group fishing order is spread over nearby banks before the generic per-unit dispatch;
     // the recorded command stays the single group order, so replays run the same distribution.
     if (cmd.kind === 'order' && cmd.order.kind === OrderKind.GATHER && cmd.order.entityId !== undefined) {

@@ -46,3 +46,51 @@ test('a formed wave marches with extras behind it, and they melt away when it br
   expect(out.marching.figures).toBeGreaterThan(out.men);
   expect(out.broken.figures).toBe(0);
 });
+
+test("the player's men moved in a period order march with extras, and lose them when given another order", async ({
+  page,
+}) => {
+  await page.goto('/?mission=m_lima_1821&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const briefing = page.locator('.ed-overlay').filter({ hasText: 'OBJETIVOS' });
+  await expect(briefing).toBeVisible({ timeout: 30_000 });
+  await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await briefing.waitFor({ state: 'detached', timeout: 15_000 });
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 30; i++) g.update(1 / 30, i / 30);
+    };
+    const figures = () => {
+      let n = 0;
+      g.scene.traverse((o: any) => {
+        if (o.name === 'wave-extras') n += o.count;
+      });
+      return n;
+    };
+    const men = [...g.units.values()].filter(
+      (u: any) => u.owner === 0 && !u.dead && !u.tag && ['soldier', 'musketeer', 'rifleman'].includes(u.kind),
+    );
+    const cx = men.reduce((s: number, u: any) => s + u.pos.x, 0) / men.length;
+    const cz = men.reduce((s: number, u: any) => s + u.pos.z, 0) / men.length;
+    const goal = { x: cx + 12, z: cz };
+    g.selectUnits(men.map((u: any) => u.id));
+    const before = figures();
+    g.formationPreset = 'firing_line';
+    g.commandMoveToWorld(goal.x, goal.z);
+    run(4);
+    const formed = figures();
+    // Any other order breaks the body up.
+    g.formationPreset = 'box';
+    g.commandMoveToWorld(goal.x, goal.z);
+    run(3);
+    return { men: men.length, before, formed, after: figures() };
+  });
+  expect(out.men).toBeGreaterThanOrEqual(4);
+  expect(out.before).toBe(0);
+  expect(out.formed).toBeGreaterThan(out.men);
+  expect(out.after).toBe(0);
+});
