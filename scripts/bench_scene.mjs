@@ -98,7 +98,9 @@ const BUDGETS = {
   // (body, hair, tunic, garments, consolidated attire, body shadow) and cannot be instanced, and the cover
   // adds four draws in hardware only. 265 keeps ~4 %.
   m2_chavin: { sceneTriangles: 450_000, sceneDrawCalls: 265, kitTriangles: 100_000, kitDrawCalls: 40 },
-  m2_chavin_late: { sceneTriangles: 600_000, sceneDrawCalls: 310, kitTriangles: 100_000, kitDrawCalls: 40 },
+  // Late Chavín: measured 382,026 / 315 (SwiftShader) and 395,616 / 319 (`--gpu`) on 2026-12-08, unchanged since
+  // #749 re-recorded only the openings; the call cap keeps ~7 %.
+  m2_chavin_late: { sceneTriangles: 600_000, sceneDrawCalls: 340, kitTriangles: 100_000, kitDrawCalls: 40 },
   // Tambotoco opening: the ayllu site, eight nameplates and the hero rings/banners/tunic accents.
   // 2026-11-16 art pass: 479,416/264 on the Intel RPL-S (hardware high) and 436,666/265 in software.
   // The site now merges per surface family (not one mesh for the whole 256 m phase), the blob shadows
@@ -267,8 +269,9 @@ const BUDGETS = {
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   m7_tupac_amaru: { sceneTriangles: 635_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 20 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
-  // Kit 4,172 / 6 with the Moche household dressing (#679); the late call cap matches the opening's 8.
-  m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 12_000, kitDrawCalls: 8 },
+  // Kit 4,172 / 6 with the Moche household dressing (#679); since the regional ground and trees (#759) the late
+  // view holds the coastal grove: 68,072 / 10 on 2026-12-08, capped ~7 % over like the opening.
+  m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 73_000, kitDrawCalls: 11 },
   // The Wari frontier with its line and Tiahuanaco influence: measured 510,340 / 337 with 93,798 / 6 kit.
   m4_wari_late: { sceneTriangles: 525_000, sceneDrawCalls: 365, kitTriangles: 100_000, kitDrawCalls: 12 },
   // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target. The same
