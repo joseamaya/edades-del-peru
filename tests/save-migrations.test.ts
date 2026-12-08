@@ -216,6 +216,12 @@ describe('save migrations', () => {
     const m2V26 = snapshot(26);
     m2V26.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V26).status).toBe('migrated');
+    const oldMiraflores = snapshot(27);
+    oldMiraflores.settings = { missionId: 'm_miraflores' } as never;
+    expect(migrateSave(oldMiraflores).status).toBe('too-old');
+    const m2V27 = snapshot(27);
+    m2V27.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V27).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

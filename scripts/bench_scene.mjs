@@ -214,7 +214,9 @@ const BUDGETS = {
   m_lima_1821: { sceneTriangles: 950_000, sceneDrawCalls: 780, kitTriangles: 190_000, kitDrawCalls: 23 },
   // Miraflores 1881: the city and the defence line over the same oasis plain. Measured 727k-819k / 546
   // with 64k-178k / 13-18 kit (the grove LOD mix varies; the camp dressing adds the republican sets).
-  m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 20 },
+  // Four acts (2026-12-08, `--gpu`, the `linea` phase, no works standing yet): 582,256 / 419 with 79,868 / 21 kit
+  // (18 objects; software 543,476 / 408 with 69,808 / 13), so the kit call cap rises to 22.
+  m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 22 },
   // Callao 1824 on the bay field: the Real Felipe and the royalist garrison. Measured 725,170-728,950 / 679-683
   // with 37,680-39,972 / 18. The patriot and royalist camps measure 32,916 / 21; the 23-call cap leaves two.
   m_real_felipe: { sceneTriangles: 790_000, sceneDrawCalls: 750, kitTriangles: 60_000, kitDrawCalls: 23 },
@@ -386,7 +388,7 @@ const BATTLE_STAGES = {
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
   m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
-  m_miraflores: { triggers: ['t_reductos'], seconds: 15 },
+  m_miraflores: { triggers: ['t_trinchera'], seconds: 15 },
   m_brena: { triggers: ['t_comunidades'], seconds: 15 },
 };
 

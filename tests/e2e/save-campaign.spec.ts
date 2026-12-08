@@ -1305,6 +1305,57 @@ test('saves and loads Arica while the Morro line goes up', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
+test('saves and loads Miraflores while the trench goes up', async ({ page }) => {
+  await page.goto('/?mission=m_miraflores&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  const before = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    // Open the trench's work turn through its prerequisites; the triggers fire on the next updates.
+    for (const id of ['a1_reductos', 'a2_fajina']) m.objState.set(id, 'completed');
+    g.setSitePhase('trinchera_obras');
+    for (let i = 0; i < 180; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      g.update(1 / 60, i / 60);
+    }
+    g.saveMatch();
+    return {
+      wood: g.players[0].resources.wood,
+      phase: g.sitePhase,
+      trinchera: m.getObjectiveState('a2_trinchera'),
+      hold: m.getObjectiveProgress('a2_trinchera'),
+      linea: m.getObjectiveState('a3_linea'),
+    };
+  });
+  expect(before.trinchera).toBe('activo');
+  expect(before.phase).toBe('trinchera_obras');
+
+  await page.goto('/?load=1');
+  await page.waitForFunction(
+    () => {
+      const g = (window as unknown as { game?: any }).game;
+      return !!g?.mission && g.units.size > 0;
+    },
+    null,
+    { timeout: 20_000 },
+  );
+  const after = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const m = g.mission;
+    return {
+      wood: g.players[0].resources.wood,
+      phase: g.sitePhase,
+      trinchera: m.getObjectiveState('a2_trinchera'),
+      hold: m.getObjectiveProgress('a2_trinchera'),
+      linea: m.getObjectiveState('a3_linea'),
+    };
+  });
+  expect(after).toEqual(before);
+});
+
 test('saves and loads the later campaign missions', async ({ context }) => {
   test.setTimeout(180_000);
   for (const id of [

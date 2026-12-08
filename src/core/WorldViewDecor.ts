@@ -74,6 +74,12 @@ import {
   TARAPACA_INDEPENDENCE_WORKS_LAYOUT,
 } from '../model/defs/tarapacaWorks';
 import {
+  MIRAFLORES_CREWS,
+  MIRAFLORES_CUSCO_WORKS_LAYOUT,
+  MIRAFLORES_INDEPENDENCE_WORKS_LAYOUT,
+  MIRAFLORES_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/mirafloresWorks';
+import {
   ARICA_CREWS,
   ARICA_CUSCO_WORKS_LAYOUT,
   ARICA_INDEPENDENCE_WORKS_LAYOUT,
@@ -543,12 +549,15 @@ export class WorldViewDecor {
       const siege = def.id === 'real_felipe_site' && def.phases;
       // Arica draws the garrison's parapets by phase the same way: the eastern forts and the Morro.
       const arica = def.id === 'arica_site' && def.phases;
+      // Miraflores draws the defenders' trench and field ambulance by phase.
+      const miraflores = def.id === 'miraflores_site' && def.phases;
       if (layout) {
         const places = [
           ...layout,
           ...skirtFor(def.id),
           ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : []),
           ...(arica ? ARICA_REPUBLIC_WORKS_LAYOUT : []),
+          ...(miraflores ? MIRAFLORES_REPUBLIC_WORKS_LAYOUT : []),
         ];
         spawnKitCity('republic_city', 'republic', places, def.phases ?? REPUBLIC_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
@@ -638,6 +647,29 @@ export class WorldViewDecor {
               cast,
             });
           this.spawnSiteCrews(current, [crew(TARAPACA_CREWS.rancho), crew(TARAPACA_CREWS.convoy)]);
+        }
+      }
+      if (miraflores && def.phases) {
+        // The trench and the ambulance's supplies going up (Cusco kit), the ambulance's tents (Independence kit).
+        spawnKitCity('cusco_city', 'cusco', MIRAFLORES_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', MIRAFLORES_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The reservists raise the trench; soldiers and women of Lima tend the ambulance.
+          const cast = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
+          });
+          const crew = (spec: (typeof MIRAFLORES_CREWS)[keyof typeof MIRAFLORES_CREWS]) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast,
+            });
+          this.spawnSiteCrews(current, [crew(MIRAFLORES_CREWS.trinchera), crew(MIRAFLORES_CREWS.ambulancia)]);
         }
       }
     }

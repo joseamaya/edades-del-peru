@@ -1702,6 +1702,216 @@ test('plays La Defensa de Arica in four acts: the summons and the forts, the bom
   expect(errors).toEqual([]);
 });
 
+test('plays Los reductos in four acts: the redoubts, the fascine trench, the line, the ambulance', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
+  await page.goto('/?mission=m_miraflores&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Los reductos' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const m = g.mission;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const caceres = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'caceres') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !caceres || workers.length < 3) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    // Cáceres is wounded in the act he must survive: a real player keeps him behind the line.
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u !== caceres)
+        .map((u: any) => u.id);
+    const point = (id: string) => m.getObjectiveAnchor(id) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
+      for (const u of crew) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    // A redoubt is placed and built with the same `place` + `build` orders a player gives.
+    const raise = (x: number, z: number) => {
+      const spot = g.findFreeSpot(x, z, 2);
+      if (!spot || !g.executeCommand({ kind: 'place', building: 'fortress', x: spot.x, z: spot.z }, false))
+        return false;
+      const redoubt = [...g.buildings.values()].find(
+        (b: any) =>
+          b.owner === 0 &&
+          b.kind === 'fortress' &&
+          !b.dead &&
+          Math.abs(b.pos.x - spot.x) < 0.01 &&
+          Math.abs(b.pos.z - spot.z) < 0.01,
+      ) as any;
+      if (!redoubt) return false;
+      g.executeCommand(
+        { kind: 'order', unitIds: ids(workers), order: { kind: 'build', entityId: redoubt.id }, clear: true },
+        false,
+      );
+      let wait = 0;
+      while (!redoubt.constructionComplete && !redoubt.dead && wait < 120) {
+        bot.run(2);
+        wait += 2;
+      }
+      return Boolean(redoubt.constructionComplete);
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+    bot.move([caceres.id], camp.x - 4, camp.z - 4);
+
+    // Act I: in the truce the workers make good the three redoubts the line already had.
+    const fajinaBefore = bot.state('a2_fajina');
+    const nodes = m.def.objectives.find((o: any) => o.id === 'a1_reductos').nodes as { dx: number; dz: number }[];
+    const redoubts = nodes.map((n) => raise(n.dx, n.dz));
+    const reductos = runUntil('a1_reductos', 30);
+    const afterRedoubts = { wood: Math.round(res().wood), food: Math.round(res().food) };
+
+    // Act II: the workers cut wood for the fascine, carry it to the trench and close it by a work turn.
+    phases.trinchera_obras = g.sitePhase;
+    const rearT = point('a2_fajina');
+    const line = point('a3_linea');
+    attackMove(army(), line);
+    const woodII = stockUp('wood', 620, 540, camp);
+    bot.move(ids(workers), rearT.x, rearT.z);
+    let loadsII = 0;
+    const fajina = runUntil('a2_fajina', 180, () => {
+      if (bot.deliver('miraflores_trinchera')) loadsII++;
+    });
+    const trinchera = runUntil('a2_trinchera', 120, () => bot.move(ids(workers), rearT.x, rearT.z), 3);
+    phases.trinchera = g.sitePhase;
+    bot.move(ids(workers), camp.x, camp.z);
+
+    // Act III: the line holds the redoubts against Lagos' division.
+    // The Chilean riflemen fire from just beyond the reservists' reach: like a player, the bot sends the line
+    // at whoever comes within 35 m of it instead of leaving it idle under fire.
+    const linea = runUntil(
+      'a3_linea',
+      300,
+      () => {
+        const foe = ([...g.units.values()] as any[])
+          .filter((u) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - line.x, u.pos.z - line.z) <= 35)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - line.x, a.pos.z - line.z) - Math.hypot(b.pos.x - line.x, b.pos.z - line.z),
+          )[0];
+        attackMove(army(), foe ? { x: foe.pos.x, z: foe.pos.z } : line);
+      },
+      4,
+    );
+
+    // Act IV: the line gives way; the workers stock the ambulance and set it up, then Cáceres goes to Lima.
+    phases.ambulancia_obras = g.sitePhase;
+    const ambulance = point('a4_viveres');
+    attackMove(army(), ambulance);
+    const foodIV = stockUp('food', 620, 400, camp);
+    bot.move(ids(workers), ambulance.x, ambulance.z);
+    let loadsIV = 0;
+    const viveres = runUntil('a4_viveres', 180, () => {
+      if (bot.deliver('miraflores_ambulancia')) loadsIV++;
+    });
+    const ambulancia = runUntil('a4_ambulancia', 120, () => bot.move(ids(workers), ambulance.x, ambulance.z), 3);
+    phases.ambulancia = g.sitePhase;
+    const road = point('a4_retirada');
+    bot.move([caceres.id], road.x, road.z);
+    const retirada = runUntil('a4_retirada', 120, () => bot.move([caceres.id], road.x, road.z), 3);
+    bot.run(3);
+    return {
+      setup: true,
+      fajinaBefore,
+      redoubts,
+      reductos,
+      afterRedoubts,
+      woodII,
+      fajina,
+      loadsII,
+      trinchera,
+      linea,
+      foodIV,
+      viveres,
+      loadsIV,
+      ambulancia,
+      retirada,
+      phases,
+      marks,
+      caceresAlive: !caceres.dead,
+      minutes: Math.round(bot.time() / 6) / 10,
+      mapSize: g.settings.mapSize,
+      site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      ended: m.ended as boolean,
+      won: m.won as boolean | null,
+    };
+  });
+  const why = JSON.stringify(out);
+  test.info().annotations.push({ type: 'miraflores-bot', description: why });
+  expect(out.setup, why).toBe(true);
+  expect(out.phases?.start, 'the truce opens on the redoubt line').toBe('linea');
+  expect(out.fajinaBefore, 'the trench waits for the redoubts').toBe('pendiente');
+  expect(out.redoubts, why).toEqual([true, true, true]);
+  expect(out.reductos, why).toBe('completed');
+  expect(out.phases?.trinchera_obras, 'the trench works start with Act II').toBe('trinchera_obras');
+  expect(out.fajina, why).toBe('completed');
+  expect(out.trinchera, why).toBe('completed');
+  expect(out.phases?.trinchera, 'the trench stands after the work turn').toBe('trinchera');
+  expect(out.linea, why).toBe('completed');
+  expect(out.phases?.ambulancia_obras, 'the ambulance works start with Act IV').toBe('ambulancia_obras');
+  expect(out.viveres, why).toBe('completed');
+  expect(out.ambulancia, why).toBe('completed');
+  expect(out.phases?.ambulancia, 'the ambulance stands after the work turn').toBe('ambulancia');
+  expect(out.retirada, why).toBe('completed');
+  expect(out.caceresAlive, why).toBe(true);
+  // Pacing lock, like the other four-act missions.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.site).toBe('miraflores_site');
+  expect(out.ended, why).toBe(true);
+  expect(out.won, why).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and the House of the Sun', async ({
   page,
 }) => {

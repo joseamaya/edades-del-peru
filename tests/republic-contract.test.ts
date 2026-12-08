@@ -41,7 +41,7 @@ describe('republic campaign contract', () => {
 
   it('gives Miraflores a second wave and a cavalry pursuit', () => {
     const miraflores = mission('m_miraflores');
-    const act = miraflores.triggers.find((tr) => tr.id === 't_reductos')!;
+    const act = miraflores.triggers.find((tr) => tr.id === 't_trinchera')!;
     const waves = act.effects.filter((fx) => fx.type === 'wave');
     expect(waves.length).toBe(2);
     const retreat = miraflores.triggers.find((tr) => tr.id === 't_linea')!;

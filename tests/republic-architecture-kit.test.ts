@@ -1,3 +1,4 @@
+import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
 import { tarapacaWorksBlockers } from '../src/model/defs/tarapacaWorks';
@@ -227,6 +228,7 @@ describe('republican layouts', () => {
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),
       ...citySkirtBlockers('miraflores_site'),
+      ...mirafloresWorksBlockers(),
     ]);
     for (const id of ['arica_site', 'real_felipe_site', 'tarapaca_site', 'miraflores_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);

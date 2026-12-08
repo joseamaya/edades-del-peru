@@ -451,7 +451,7 @@ describe('campaign educational content', () => {
       ['m_real_felipe', 4],
       ['m9_guerra_pacifico', 5],
       ['m_tarapaca', 5],
-      ['m_miraflores', 2],
+      ['m_miraflores', 4],
       ['m_brena', 2],
     ] as const) {
       const mis = MISSIONS.find((m) => m.id === id)!;

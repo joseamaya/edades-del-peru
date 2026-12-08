@@ -33,6 +33,12 @@ import {
 } from './realFelipeWorks';
 import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
+import {
+  MIRAFLORES_AMBULANCIA,
+  MIRAFLORES_PHASE_PLAN,
+  MIRAFLORES_TRINCHERA,
+  mirafloresWorksBlockers,
+} from './mirafloresWorks';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
@@ -1416,13 +1422,21 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
     },
     pathCellSize: 1,
-    // The mission's act card still names the village phase; the Republican kit is a single phase.
-    phases: { phases: ['ciudad'], initial: 'ciudad' },
-    heritageProxies: [],
-    blockers: [...mirafloresCityBlockers(), ...citySkirtBlockers('miraflores_site')],
+    // The defenders' works by act: the trench in the truce (Act II), the field ambulance (Act IV).
+    phases: MIRAFLORES_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'miraflores_trinchera', ...MIRAFLORES_TRINCHERA, w: 30, d: 6, h: 2 },
+      { id: 'miraflores_ambulancia', ...MIRAFLORES_AMBULANCIA, w: 18, d: 16, h: 2 },
+    ],
+    heritageSince: { miraflores_trinchera: 'trinchera_obras', miraflores_ambulancia: 'ambulancia_obras' },
+    blockers: [...mirafloresCityBlockers(), ...citySkirtBlockers('miraflores_site'), ...mirafloresWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [
+      { x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 },
+      { x: MIRAFLORES_TRINCHERA.x / 256, z: MIRAFLORES_TRINCHERA.z / 256, rx: 0.07, rz: 0.03 },
+      { x: MIRAFLORES_AMBULANCIA.x / 256, z: (MIRAFLORES_AMBULANCIA.z - 4) / 256, rx: 0.05, rz: 0.05 },
+    ],
     wallCollision: { meshPatterns: [/colonial/i], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: 8 },
     terrain: {

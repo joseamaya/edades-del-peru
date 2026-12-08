@@ -852,7 +852,10 @@ slot is absent (offline / without assets).
   heights. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
   `node scripts/capture_republica_arc.mjs --mission=ID --only=ID` after art changes.
 - **Runtime**: `m_tarapaca` uses `intro-{quebrada,alturas,rancho,convoy,epilogo}` (2026-12-07: `intro-rancho` and `intro-convoy` show the army's rancho and the retreat's convoy, inferred abstractions, at the site phases their act cards open on; `intro-retirada` was retired); `m_miraflores` uses
-  `intro-{reductos,retirada,epilogo}`; `m_brena` uses `intro-{mantaro,galgas,huamachuco,epilogo}`.
+  `intro-{linea,trinchera,reductos,retirada,epilogo}` (2026-12-08: `intro-linea`, `intro-trinchera` and the
+  recaptured `intro-retirada` show the redoubt line in the truce, the fascine trench going up and the field
+  ambulance on the road to Lima, inferred abstractions, at the site phases their act cards open on, with the
+  three redoubts staged at the mission's nodes; `intro-reductos` was recaptured with the earthwork redoubts); `m_brena` uses `intro-{mantaro,galgas,huamachuco,epilogo}`.
 - **Content**: project-owned game renders (the reused Arica desert terrace, the Lima colonial kit at the
   `ciudad` phase and the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
   abstractions where the repo has no surveyed heightfield (Tarapacá, La Breña); they are recreations of

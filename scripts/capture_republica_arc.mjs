@@ -5,7 +5,8 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the República arc's own in-engine intro, briefing and epilogue images:
- * Tarapacá (quebrada, heights, the midday rancho and the retreat's convoy at their site phases), Miraflores (Lima, redoubts, withdrawal)
+ * Tarapacá (quebrada, heights, the midday rancho and the retreat's convoy at their site phases), Miraflores (the
+ * line in the truce, the fascine trench and the field ambulance at their site phases, the redoubts)
  * and La Breña (Mantaro, ambush pass, Concepción). Game captures, never photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
@@ -56,6 +57,22 @@ const SHOTS = [
     id: 'epilogo',
     cinematic: { center: [96, 168], eye: [26, 18, -34], look: [0, 3, 0], fov: 50, time: 0.24 },
   },
+  // Los reductos, Act I: the truce, the village and the redoubt line beyond it (`linea`).
+  {
+    mission: 'm_miraflores',
+    dir: 'miraflores',
+    id: 'linea',
+    phase: 'linea',
+    cinematic: { center: [112, 194], eye: [6, 24, -44], look: [0, 2, 0], fov: 50, time: 0.45 },
+  },
+  // Act II: the fascine trench going up between redoubts 1 and 2, in Cáceres' sector (`trinchera_obras`).
+  {
+    mission: 'm_miraflores',
+    dir: 'miraflores',
+    id: 'trinchera',
+    phase: 'trinchera_obras',
+    cinematic: { center: [92, 192], eye: [-18, 12, -20], look: [0, 2, 0], fov: 50, time: 0.5 },
+  },
   {
     mission: 'm_miraflores',
     dir: 'miraflores',
@@ -68,7 +85,9 @@ const SHOTS = [
     mission: 'm_miraflores',
     dir: 'miraflores',
     id: 'retirada',
-    cinematic: { center: [112, 190], eye: [-30, 16, 36], look: [0, 3, 0], fov: 52, time: 0.35 },
+    // Act IV: the field ambulance being set up on the road to Lima as the line gives way (`ambulancia_obras`).
+    phase: 'ambulancia_obras',
+    cinematic: { center: [110, 160], eye: [18, 12, 24], look: [0, 2, 0], fov: 50, time: 0.32 },
   },
   {
     mission: 'm_miraflores',
@@ -140,8 +159,10 @@ try {
         if (g.getPaused()) g.togglePause();
         g.applyQualityPreset('high');
         if (shot.mission === 'm_miraflores') {
-          // 20 m apart, so the three read as one line inside the card's frame.
-          for (const x of [92, 112, 132]) g.spawnScriptedBuilding('fortress', 0, x, 190);
+          // The overhead card stages them 20 m apart, so the three read as one line inside its frame; the
+          // phased act cards use the mission's own nodes, which leave the trench between redoubts 1 and 2 clear.
+          const xs = shot.phase ? [72, 112, 152] : [92, 112, 132];
+          for (const x of xs) g.spawnScriptedBuilding('fortress', 0, x, 190);
         }
         if (shot.mission === 'm_brena' && shot.id === 'galgas') {
           // The card is the pass the column has to cross, so stage the column the ambush waits for.

@@ -15,9 +15,9 @@ import { installHeritageClick, type HeritageClickWindow } from './heritage';
  * he stays behind the line until the final retreat, when he is the unit that must reach Arica.
  */
 // `m_cusco_1536` and `m_vilcabamba` left this list when they gained deliveries and work turns (2026-12-06), and
-// `m_lima_1821`, `m_real_felipe` and `m_tarapaca` on 2026-12-07: this generic driver cannot hand materials
-// over, and their own four-act playtests live in campaign-playtest.spec.ts.
-const MISSIONS = ['m_miraflores', 'm_brena'] as const;
+// `m_lima_1821`, `m_real_felipe`, `m_tarapaca` and `m_miraflores` on 2026-12-07/08: this generic driver cannot hand
+// materials over, and their own four-act playtests live in campaign-playtest.spec.ts.
+const MISSIONS = ['m_brena'] as const;
 
 interface PlaytestResult {
   ended: boolean;

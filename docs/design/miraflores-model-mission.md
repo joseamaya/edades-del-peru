@@ -13,9 +13,23 @@ force to the sierra. Sources and certainty: [`docs/historia/campanas/miraflores.
 
 ## Acts
 
-1. **Build the redoubts.** A `network` objective requires three `FORTRESS` redoubts at the marked nodes.
-2. **Hold the line.** Six units hold the Miraflores line for 90 s under Chilean waves.
-3. **Withdraw.** Reach the sierra road with Cáceres alive.
+The mission follows the Caral four-act pattern (2026-12-08): an act card opens each act, the later acts'
+objectives stay hidden until they start, and the defenders' own works rise as site phases through deliveries
+and worker work turns ([`mirafloresWorks.ts`](../../src/model/defs/mirafloresWorks.ts)).
+
+1. **The truce** (card `intro-linea`, phase `linea`, 14 January). A `network` objective requires three
+   `FORTRESS` redoubts at the marked nodes: the line already stood, so the build order is its repair.
+   Optional: a fourth redoubt.
+2. **The fascine** (card `intro-trinchera`, phase `trinchera_obras`). Carry 500 wood to the trench between
+   redoubts 1 and 2, in Cáceres' sector by the sea (`deliver`, heritage proxy `miraflores_trinchera`), and
+   keep workers at it for 35 s (`hold` with `afterPhase: 'trinchera'`, the crew eats 1.5 food/s). The
+   redoubts spend most of the starting wood, so the fascine is cut from the groves.
+3. **The line of fire** (card `intro-reductos`, 15 January at 14:30). The truce breaks; six units hold the
+   Miraflores line for 120 s against Lagos' two columns.
+4. **The dispersion** (card `intro-retirada`, phase `ambulancia_obras`). The line gives way and the Chilean
+   horse sweeps behind it. Carry 500 food to the field ambulance on the road to Lima (proxy
+   `miraflores_ambulancia`), set it up with a 35 s work turn (`afterPhase: 'ambulancia'`) and take the
+   wounded Cáceres back to Lima.
 
 The sack of Chorrillos and the occupation of Lima are stated in the epilogue, never staged.
 
@@ -42,7 +56,11 @@ camera with the stone control), reproduced with
 ## Map and site
 
 - 256 m coast transect, painted ground every 2 m, worker crossing ≈2:22.
-- Adds `miraflores_site`, which places the colonial architecture kit at the `ciudad` phase with its own label: Lima in 1881 is a living capital, not the traced plaza of 1535.
+- Adds `miraflores_site`, the 1881 village drawn by the Republican kit. Since the four-act pass it has the
+  phases `linea → trinchera_obras → trinchera → ambulancia_obras → ambulancia`: the Cusco kit draws the
+  trench and the ambulance's supplies going up, the Republican kit the standing trench and the Independence
+  kit the ambulance's tents, with phase-scoped blockers, build keepouts and presentation-only crews
+  (`MIRAFLORES_CREWS`). The trench's plan and the ambulance are inferred (dossier certainty table).
 - Player camp north of the redoubt line, Chilean base at Chorrillos in the south, retreat road east towards the sierra.
 - The opening frames the camp and its line of reservists, not the redoubts 30 m south, and the camp has a
   resource keepout so no grove grows over that frame.
@@ -75,8 +93,10 @@ camera with the stone control), reproduced with
   act cards and the epilogue tell them. Regenerate the two 1920x1080 stills with
   `node scripts/capture_cinema.mjs --mission=m_miraflores [--only=cine-linea]`. The capture cannot stage
   buildings, so the redoubts are not in the stills.
-- Briefing art `media/miraflores/intro-reductos.webp`; act cards `intro-reductos` and `intro-retirada`;
-  epilogue `intro-epilogo`.
+- Briefing art `media/miraflores/intro-reductos.webp`; act cards `intro-linea`, `intro-trinchera`,
+  `intro-reductos` and `intro-retirada` (all but the redoubts' overhead captured at their site phases, with
+  the three redoubts staged at the mission's nodes); epilogue `intro-epilogo`. Regenerate with
+  `node scripts/capture_republica_arc.mjs --mission=m_miraflores [--only=ID]`.
 
 ## Tests and evidence
 
@@ -86,6 +106,13 @@ camera with the stone control), reproduced with
 - Completable: `tests/e2e/campaign-completable.spec.ts`.
 - Real commands: `tests/e2e/miraflores.spec.ts` builds the three redoubts with ordinary place/build orders.
 - Layout: `tests/e2e/hud-layout.spec.ts` and `campaign.spec.ts`.
-- Real-command full path: `tests/e2e/release-playtest.spec.ts` (nightly slow tier). The opening row is in
-  `yarn bench:check`.
+- Acts: `tests/miraflores-acts.test.ts` (hidden objectives, act cards, deliveries, work turns, phases, the
+  tutorial).
+- Real-command full path: the four-act playtest in `tests/e2e/campaign-playtest.spec.ts` builds the three
+  redoubts, cuts and delivers the fascine, raises the trench, holds the line (sending it at the riflemen that
+  fire from just beyond its reach), sets up the ambulance and takes Cáceres to Lima with ordinary orders
+  (about 9.4 simulated minutes, inside the 9–20 minute pacing lock). The opening, late and battle rows are
+  in `yarn bench:check`.
+- Saves: `tests/e2e/save-campaign.spec.ts` round-trips a save while the trench goes up; save 28 / replay 81
+  reject older mid-mission Miraflores saves.
 - Open: human no-cheat playtest.

@@ -178,6 +178,14 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm9_guerra_pacifico') return null;
     return { ...save, version: 27 };
   },
+  // v27 → v28 rebuilt m_miraflores into four acts (the redoubts, the truce's fascine trench, the line, the field
+  // ambulance and Cáceres' return to Lima) with site phases: a mid-mission save points at objectives that no
+  // longer exist.
+  27: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_miraflores') return null;
+    return { ...save, version: 28 };
+  },
 };
 
 export type MigrationResult =

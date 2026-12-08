@@ -311,7 +311,7 @@ describe('campaign force contract', () => {
     const waves = miraflores.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
     const artillery = waves.flatMap((w) => w.units).filter((u) => u.kind === UnitKind.ARTILLERY);
     expect(artillery).toHaveLength(0);
-    expect(miraflores.objectives.find((o) => o.id === 'a2_linea')!.minUnits).toBe(6);
+    expect(miraflores.objectives.find((o) => o.id === 'a3_linea')!.minUnits).toBe(6);
   });
 
   it('keeps a documented scripted defence without an enemy economy', () => {
