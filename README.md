@@ -15,12 +15,13 @@ with Chimú).
 
 **Play all five campaigns:** <https://joseamaya.github.io/edades-del-peru/>
 
-## Release 0.2.1
+## Release 0.3.0
 
-The current release is **0.2.1**, campaign-only: five campaigns and twenty missions, with the 0.2.0 asset
-corrections, a cinema intro for every mission, period equipment for the troops and the reworked enemy
-forces ([`docs/release/0.2.1-release-notes.md`](./docs/release/0.2.1-release-notes.md)). `v0.2.0` is the first
-full campaign release and `v0.1.0` (October 2026) the earlier nine-mission demo. The 0.2.0 evidence and
+The current release is **0.3.0**, campaign-only: five campaigns and twenty missions, every one rebuilt to the
+Caral model — four acts with act cards, works raised by deliveries and work turns, and battles fought with the
+period's numbers, order and rules ([`docs/release/0.3.0-release-notes.md`](./docs/release/0.3.0-release-notes.md)).
+`v0.2.1` added the cinema intros and the asset corrections, `v0.2.0` is the first full campaign release and
+`v0.1.0` (October 2026) the earlier nine-mission demo. The 0.2.0 evidence and
 closeout checklist are in [`docs/release/0.2.0-readiness-audit.md`](./docs/release/0.2.0-readiness-audit.md).
 
 **Requires a desktop browser with WebGL2** (recent Chrome, Edge, Firefox or Safari), a mouse and a
@@ -30,11 +31,12 @@ fallback (36–50 FPS on the tightest views). All 24 site views have a real-GPU 
 missions of the last arc have their openings measured
 ([`docs/development/site-view-performance.md`](./docs/development/site-view-performance.md)).
 
-Known limitations for 0.2.1:
+Known limitations for 0.3.0:
 
-- The seven missions added on 2026-11-18 now play in four acts, each with its own no-cheat four-act
-  playtest in `tests/e2e/campaign-playtest.spec.ts` and a mid-act save; they are **pending a final human
-  no-cheat playtest**.
+- Every mission has an automated no-cheat full playtest in `tests/e2e/campaign-playtest.spec.ts`; the
+  **human no-cheat playtest** is still pending.
+- A mid-mission save from 0.2.x is discarded on load when its mission was rebuilt (all but Caral and
+  Chavín); campaign progress, save keys and mission ids are unchanged.
 - Campaign progress stored by 0.1.0 is migrated from its single mission count, which is approximate.
 
 ## Media
