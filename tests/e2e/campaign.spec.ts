@@ -352,15 +352,21 @@ async function expectCampaignLayout(context: BrowserContext, ids: string[]): Pro
     await briefing.waitFor({ state: 'detached', timeout: 15_000 });
     const tutorial = page.locator('#ed-tutorial.show');
     await expect(tutorial).toBeVisible({ timeout: 60_000 });
-    // An act card opening early (Arica's Act I) hides the objectives until it is dismissed.
-    // Let the opening's first seconds pass (dismissing any card) before measuring.
+    // An act card opening early (Arica's Act I) hides the objectives until it is dismissed. Step the
+    // opening's first seconds in the simulation (dismissing any card) rather than waiting for them in real
+    // time: CI's software WebGL renders a few frames a second, and twelve missions waiting 8 s of mission
+    // clock each overran the tests' budget.
     await expect
       .poll(
         () =>
           page.evaluate(() => {
+            const g = (window as unknown as { game: any }).game;
+            for (let i = 0; i < 600 && g.mission.timer <= 8; i++) {
+              document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+              g.update(1 / 30, g.mission.timer);
+            }
             document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-            const m = (window as unknown as { game: any }).game.mission;
-            return m.timer > 8 && !document.querySelector('.ed-mission-card');
+            return g.mission.timer > 8 && !document.querySelector('.ed-mission-card');
           }),
         { timeout: 60_000 },
       )
