@@ -27,6 +27,10 @@ for (const seed of [777, 778, 779]) {
       const workerIds = workers.map((w) => w.id);
       const placed: boolean[] = [];
       const accepted: boolean[] = [];
+      // The act cards pause the game; a player reads and closes them.
+      const dismissCard = (): void => {
+        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+      };
 
       const placeCommunity = (x: number, z: number): void => {
         const spot = g.findFreeSpot(x, z, 2);
@@ -60,6 +64,7 @@ for (const seed of [777, 778, 779]) {
         const dt = 1 / 60;
         let t = 0;
         for (let i = 0; i < Math.ceil(50 / dt); i++) {
+          dismissCard();
           g.update(dt, t);
           t += dt;
         }
@@ -71,6 +76,7 @@ for (const seed of [777, 778, 779]) {
       const dt = 1 / 60;
       let t = 0;
       for (let i = 0; i < Math.ceil(5 / dt); i++) {
+        dismissCard();
         g.update(dt, t);
         t += dt;
       }
@@ -80,7 +86,7 @@ for (const seed of [777, 778, 779]) {
         placed,
         accepted,
         comunidades: g.mission.getObjectiveState('a1_comunidades') as string,
-        galgas: g.mission.getObjectiveState('a2_galgas') as string,
+        piedra: g.mission.getObjectiveState('a2_piedra') as string,
       };
     });
 
@@ -88,7 +94,7 @@ for (const seed of [777, 778, 779]) {
     expect(out.placed, 'a community could not be placed').toEqual([true, true, true]);
     expect(out.accepted, 'a build order was rejected').toEqual([true, true, true]);
     expect(out.comunidades, 'the community network did not complete').toBe('completed');
-    expect(out.galgas, 'the ambush did not open after the network').toBe('activo');
+    expect(out.piedra, 'the galgas did not open after the network').toBe('activo');
     expect(errors).toEqual([]);
   });
 }

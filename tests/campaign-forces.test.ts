@@ -311,7 +311,7 @@ describe('campaign force contract', () => {
     const waves = miraflores.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
     const artillery = waves.flatMap((w) => w.units).filter((u) => u.kind === UnitKind.ARTILLERY);
     expect(artillery).toHaveLength(0);
-    expect(miraflores.objectives.find((o) => o.id === 'a2_linea')!.minUnits).toBe(6);
+    expect(miraflores.objectives.find((o) => o.id === 'a3_linea')!.minUnits).toBe(6);
   });
 
   it('keeps a documented scripted defence without an enemy economy', () => {
@@ -335,8 +335,9 @@ describe('campaign force contract', () => {
     const game = headlessMission(m9.id);
     try {
       const holds = m9.objectives.filter((o) => o.kind === 'hold' && o.pos);
-      expect(holds.map((o) => o.id)).toEqual(['a1_minas', 'a2_bombardeo', 'a3_asalto']);
-      const lines = holds.filter((o) => o.id !== 'a1_minas');
+      expect(holds.map((o) => o.id)).toEqual(['a1_minas', 'a1_fuertes', 'a2_bombardeo', 'a3_parapeto', 'a4_asalto']);
+      // The two lines the garrison holds; the work turns stand behind their parapets.
+      const lines = holds.filter((o) => o.id === 'a2_bombardeo' || o.id === 'a4_asalto');
       const before = lines.map((o) => game.resolveMissionPoint(o.pos!));
       // The bombardment can raze the town; a line anchored on the centre would move with the rubble.
       for (const b of [...game.buildings.values()]) if (b.owner === 0) game.buildings.delete(b.id);
@@ -370,6 +371,8 @@ describe('campaign force contract', () => {
   });
 
   it('lets a scripted battle disable both seats and skip the opening resource ring', () => {
+    // Tarapacá keeps no generic base or opening crew: only its authored headquarters, the oasis's chacras and
+    // the army's train.
     const game = headlessMission('m_tarapaca');
     try {
       expect(game.startBaseFor(0)).toBe(false);
@@ -377,9 +380,13 @@ describe('campaign force contract', () => {
       expect(game.openingUnitsFor(0)).toBe(false);
       expect(game.openingUnitsFor(1)).toBe(false);
       const workers = [...game.units.values()].filter((u) => u.owner === 0 && !u.dead && u.kind === UnitKind.WORKER);
-      expect(workers).toHaveLength(0);
-      expect(game.buildings.size).toBe(0);
-      expect(game.players[0].resources).toEqual({ food: 0, wood: 0, silver: 0, stone: 0 });
+      expect(workers).toHaveLength(6);
+      expect([...game.buildings.values()].map((b) => `${b.owner}:${b.kind}:${b.tag ?? ''}`)).toEqual([
+        '0:center:cuartel_tarapaca',
+        '0:farm:chacra',
+        '0:farm:chacra',
+      ]);
+      expect(game.players[0].resources).toEqual({ food: 60, wood: 0, silver: 0, stone: 0 });
     } finally {
       game.destroy();
       setAutoStart(true);

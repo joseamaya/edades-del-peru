@@ -214,7 +214,9 @@ const BUDGETS = {
   m_lima_1821: { sceneTriangles: 950_000, sceneDrawCalls: 780, kitTriangles: 190_000, kitDrawCalls: 23 },
   // Miraflores 1881: the city and the defence line over the same oasis plain. Measured 727k-819k / 546
   // with 64k-178k / 13-18 kit (the grove LOD mix varies; the camp dressing adds the republican sets).
-  m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 20 },
+  // Four acts (2026-12-08, `--gpu`, the `linea` phase, no works standing yet): 582,256 / 419 with 79,868 / 21 kit
+  // (18 objects; software 543,476 / 408 with 69,808 / 13), so the kit call cap rises to 22.
+  m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 22 },
   // Callao 1824 on the bay field: the Real Felipe and the royalist garrison. Measured 725,170-728,950 / 679-683
   // with 37,680-39,972 / 18. The patriot and royalist camps measure 32,916 / 21; the 23-call cap leaves two.
   m_real_felipe: { sceneTriangles: 790_000, sceneDrawCalls: 750, kitTriangles: 60_000, kitDrawCalls: 23 },
@@ -318,8 +320,8 @@ const BUDGETS = {
   m9_guerra_pacifico_battle: { sceneTriangles: 580_000, sceneDrawCalls: 555, kitTriangles: 43_000, kitDrawCalls: 15 },
   // m_miraflores: 732,571 / 634, 70 rigs.
   m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 685, kitTriangles: 104_000, kitDrawCalls: 24 },
-  // m_brena: 722,586 / 593, 73 rigs.
-  m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 16 },
+  // m_brena: 708,937 / 505 at the ambush, galgas standing (2026-12-08); the works add kit draw calls.
+  m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 22 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
@@ -351,7 +353,9 @@ const BUDGETS = {
   // at most three material draws; the frame measures 10,172 / 5 and the 6-call cap leaves one.
   // 2026-12-07: the south coast now plants huarango instead of the generic broad crown: 36,380 / 13
   // (software), scene 365,419 / 302.
-  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 42_000, kitDrawCalls: 15 },
+  // Four acts (2026-12-07), the eastern parapets going up: 426,144 / 375 with 35,616 / 13 kit (software);
+  // `--gpu` measures the same 11 kit objects at 42,500 / 13 (scene 467,424 / 379), so the kit cap rises to 46k.
+  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 46_000, kitDrawCalls: 15 },
   // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camp measures
   // 8,640 / 2 late (one material culled in the fall view); the 4-call cap leaves two.
   m9_guerra_pacifico_late: {
@@ -383,9 +387,9 @@ const BATTLE_STAGES = {
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
-  m9_guerra_pacifico: { triggers: ['t_acto3'], seconds: 15 },
-  m_miraflores: { triggers: ['t_reductos'], seconds: 15 },
-  m_brena: { triggers: ['t_comunidades'], seconds: 15 },
+  m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
+  m_miraflores: { triggers: ['t_trinchera'], seconds: 15 },
+  m_brena: { triggers: ['t_galgas_listas'], seconds: 15 },
 };
 
 /** Late views staged from the mission's own roster (see the late branch below). */

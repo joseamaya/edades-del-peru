@@ -2,6 +2,7 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import { MIRAFLORES_HEIGHTFIELD } from '../../../model/defs/mirafloresHeightmap';
 import type { MissionDef } from '../../types';
 import { LIMA_SITE_ORIGIN } from '../../../model/defs/sites';
+import { MIRAFLORES_AMBULANCIA_FRONT, MIRAFLORES_TRINCHERA_REAR } from '../../../model/defs/mirafloresWorks';
 
 // Miraflores: Lima, the redoubt line south of the city and the Chilean approach from Barranco and Chorrillos.
 const MIRAFLORES_LIMA = LIMA_SITE_ORIGIN;
@@ -23,6 +24,11 @@ const MIRAFLORES_SAN_JUAN = { x: 168, z: 214 } as const;
 const MIRAFLORES_CHORRILLOS = { x: 50, z: 214 } as const;
 // The camp plus its front rank: the settled camera frames the reservists, not the redoubts 30 m south.
 const MIRAFLORES_OPENING = { x: MIRAFLORES_CAMP.x, z: MIRAFLORES_CAMP.z + 3 } as const;
+// Behind the trench (Act II) and in front of the ambulance (Act IV): deliveries and work turns.
+const TRINCHERA = { dx: MIRAFLORES_TRINCHERA_REAR.x, dz: MIRAFLORES_TRINCHERA_REAR.z };
+const AMBULANCIA = { dx: MIRAFLORES_AMBULANCIA_FRONT.x, dz: MIRAFLORES_AMBULANCIA_FRONT.z };
+// A work turn feeds the crew: 1.5 food/s, like the other four-act missions.
+const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
 
 export const mMiraflores: MissionDef = {
   id: 'm_miraflores',
@@ -72,7 +78,6 @@ export const mMiraflores: MissionDef = {
       id: 'miraflores_site',
       y: 5.6,
       heightField: MIRAFLORES_HEIGHTFIELD,
-      phase: 'ciudad',
       // The site camera frames the redoubt line; the Lima colonial kit stays as the city backdrop north.
       focus: { x: MIRAFLORES_REDOUBT_2.x / 256, z: MIRAFLORES_REDOUBT_2.z / 256 },
       keepout: [
@@ -105,7 +110,8 @@ export const mMiraflores: MissionDef = {
   startingEra: Era.REPUBLIC,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 1300, wood: 900, silver: 900, stone: 900 },
+  // The redoubts spend most of the wood, so the fascine is cut in Act II; Lima's stores feed the ambulance.
+  startingResources: { food: 800, wood: 900, silver: 900, stone: 900 },
   start: {
     enemyOpeningUnits: false,
     units: [
@@ -249,7 +255,7 @@ export const mMiraflores: MissionDef = {
       radius: 14,
       // The redoubts already stood (built before 13 January); after San Juan their garrisons and works had to be
       // made good. The build order is that repair, not a new line.
-      title: 'Refuerza y guarnece los reductos 1, 2 y 3',
+      title: 'Acto I · Refuerza y guarnece los reductos 1, 2 y 3',
     },
     {
       id: 'a1_cuarto',
@@ -258,23 +264,76 @@ export const mMiraflores: MissionDef = {
       pos: { dx: 192, dz: 190 },
       radius: 14,
       optional: true,
-      title: 'Refuerza un cuarto reducto si te quedan madera y plata',
+      title: 'Acto I · Refuerza un cuarto reducto si te quedan madera y plata',
     },
     {
-      id: 'a2_linea',
+      id: 'a2_fajina',
+      kind: 'deliver',
+      resource: 'wood',
+      count: 500,
+      step: 50,
+      heritageId: 'miraflores_trinchera',
+      pos: TRINCHERA,
+      radius: 9,
+      hidden: true,
+      requires: 'a1_reductos',
+      title: 'Acto II · Lleva 500 de madera para la fajina de la trinchera',
+    },
+    {
+      id: 'a2_trinchera',
+      kind: 'hold',
+      pos: TRINCHERA,
+      radius: 8,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'trinchera',
+      hidden: true,
+      requires: 'a2_fajina',
+      title: 'Acto II · Levanta la trinchera entre los reductos: mantén obreros en la obra',
+    },
+    {
+      id: 'a3_linea',
       kind: 'hold',
       pos: { dx: MIRAFLORES_REDOUBT_2.x, dz: MIRAFLORES_REDOUBT_2.z },
       radius: 28,
-      time: 90,
+      // Two hours of fire, from 14:30 until the line gave way towards 17:00, compressed.
+      time: 120,
       // Eight was brittle against the reservist army: the line's core is six, and the Chilean battery
       // one-shots it, so the column is infantry and riflemen (same lesson as the Breña assault/Arica).
       minUnits: 6,
       hidden: true,
-      requires: 'a1_reductos',
-      title: 'Sostén la línea de Miraflores',
+      requires: 'a2_trinchera',
+      title: 'Acto III · Sostén la línea de Miraflores',
     },
     {
-      id: 'a3_retirada',
+      id: 'a4_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 500,
+      step: 50,
+      heritageId: 'miraflores_ambulancia',
+      pos: AMBULANCIA,
+      radius: 9,
+      hidden: true,
+      requires: 'a3_linea',
+      title: 'Acto IV · Lleva 500 de comida a la ambulancia del camino de Lima',
+    },
+    {
+      id: 'a4_ambulancia',
+      kind: 'hold',
+      pos: AMBULANCIA,
+      radius: 8,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'ambulancia',
+      hidden: true,
+      requires: 'a4_viveres',
+      title: 'Acto IV · Arma la ambulancia: mantén obreros en la obra',
+    },
+    {
+      id: 'a4_retirada',
       kind: 'reach',
       // Cáceres' own: any scout reaching the point used to end the mission for him. He was wounded and
       // taken back to Lima, not marched off the field to the sierra.
@@ -282,8 +341,8 @@ export const mMiraflores: MissionDef = {
       pos: { dx: MIRAFLORES_LIMA_ROAD.x, dz: MIRAFLORES_LIMA_ROAD.z },
       radius: 14,
       hidden: true,
-      requires: 'a2_linea',
-      title: 'Lleva a Cáceres, herido, de vuelta a Lima',
+      requires: 'a4_ambulancia',
+      title: 'Acto IV · Lleva a Cáceres, herido, de vuelta a Lima',
     },
     {
       id: 'a3_caceres',
@@ -293,6 +352,19 @@ export const mMiraflores: MissionDef = {
     },
   ],
   triggers: [
+    {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 4 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · 14 de enero de 1881',
+          title: 'La tregua',
+          image: 'media/miraflores/intro-linea.webp',
+          text: 'San Juan y Chorrillos se han perdido. El cuerpo diplomático media una tregua y Piérola reúne lo que queda del ejército en la línea de reductos de Miraflores. Refuerza y guarnece los reductos mientras dure.',
+        },
+      ],
+    },
     {
       id: 't_intro',
       condition: { type: 'time', seconds: 6 },
@@ -309,14 +381,44 @@ export const mMiraflores: MissionDef = {
       id: 't_reductos',
       condition: { type: 'objective', objectiveId: 'a1_reductos', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'trinchera_obras' },
         {
           type: 'act',
-          kicker: 'Acto II · Miraflores',
+          kicker: 'Acto II · Mañana del 15 de enero',
+          title: 'La fajina',
+          image: 'media/miraflores/intro-trinchera.webp',
+          text: 'Los reductos de tierra y fajina están guarnecidos. En el sector de Cáceres, junto al mar, la obra entre los reductos 1 y 2 sigue abierta: lleva madera para la fajina y que los reservistas la cierren antes de que se rompa la tregua.',
+        },
+        { type: 'objective', objectiveId: 'a2_fajina', state: 'activate', announce: true },
+        { type: 'camera', pos: TRINCHERA, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_fajina',
+      condition: { type: 'objective', objectiveId: 'a2_fajina', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 7,
+          text: '—La fajina está en la obra. Que los reservistas cierren la trinchera; la escuadra vigila la costa.',
+        },
+        { type: 'objective', objectiveId: 'a2_trinchera', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_trinchera',
+      condition: { type: 'objective', objectiveId: 'a2_trinchera', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'trinchera' },
+        {
+          type: 'act',
+          kicker: 'Acto III · Miraflores, 14:30',
           title: 'La línea de fuego',
           image: 'media/miraflores/intro-reductos.webp',
           text: 'Hacia las 14:30 se rompe la tregua. La división de Lagos ataca desde Barranco los reductos junto al mar, con la escuadra batiendo la costa; los reservistas y el sector derecho de Cáceres deben sostenerlos.',
         },
-        { type: 'objective', objectiveId: 'a2_linea', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_linea', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
@@ -349,16 +451,17 @@ export const mMiraflores: MissionDef = {
     },
     {
       id: 't_linea',
-      condition: { type: 'objective', objectiveId: 'a2_linea', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_linea', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'ambulancia_obras' },
         {
           type: 'act',
-          kicker: 'Acto III · La dispersión',
+          kicker: 'Acto IV · La dispersión',
           title: 'La línea cede',
           image: 'media/miraflores/intro-retirada.webp',
-          text: 'La línea cede al caer la tarde y Piérola da el ejército por disuelto. Cáceres, herido, debe volver a Lima: la sierra tendrá que esperar.',
+          text: 'La línea cede al caer la tarde y Piérola da el ejército por disuelto. Cáceres está herido: lleva víveres a la ambulancia del camino de Lima, ármala y llévalo de vuelta a la ciudad. La sierra tendrá que esperar.',
         },
-        { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
         // The Chilean horse sweeps the dispersed defenders behind the broken line.
         {
           type: 'wave',
@@ -371,11 +474,31 @@ export const mMiraflores: MissionDef = {
           target: { dx: MIRAFLORES_LINE.x, dz: MIRAFLORES_LINE.z },
         },
         { type: 'dialogue', text: 'La caballería chilena persigue a los dispersos de la línea.' },
+        { type: 'camera', pos: AMBULANCIA, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_viveres',
+      condition: { type: 'objective', objectiveId: 'a4_viveres', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a4_ambulancia', state: 'activate', announce: true }],
+    },
+    {
+      id: 't_ambulancia',
+      condition: { type: 'objective', objectiveId: 'a4_ambulancia', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'ambulancia' },
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 7,
+          text: '—Ya me han vendado. Llévenme a Lima por el camino; allí nadie debe saber quién soy.',
+        },
+        { type: 'objective', objectiveId: 'a4_retirada', state: 'activate', announce: true },
       ],
     },
     {
       id: 't_retirada',
-      condition: { type: 'objective', objectiveId: 'a3_retirada', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a4_retirada', state: 'completed' },
       effects: [
         {
           type: 'dialogue',

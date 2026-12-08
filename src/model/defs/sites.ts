@@ -31,6 +31,15 @@ import {
   REAL_FELIPE_PHASE_PLAN,
   realFelipeWorksBlockers,
 } from './realFelipeWorks';
+import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
+import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
+import { BRENA_ACOPIO, BRENA_GALGAS, BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
+import {
+  MIRAFLORES_AMBULANCIA,
+  MIRAFLORES_PHASE_PLAN,
+  MIRAFLORES_TRINCHERA,
+  mirafloresWorksBlockers,
+} from './mirafloresWorks';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
@@ -1017,11 +1026,20 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: aricaLength(10),
         h: aricaLength(4.5),
       },
+      { id: 'arica_fuertes', ...ARICA_EAST_WORKS, w: 16, d: 12, h: 2 },
+      { id: 'arica_morro', ...ARICA_MORRO_WORKS, w: 14, d: 12, h: 2 },
     ],
-    blockers: aricaCityBlockers(),
+    // The garrison's works by act: the eastern forts' parapets (Act I), the Morro's last line (Act III).
+    phases: ARICA_PHASE_PLAN,
+    heritageSince: { arica_morro: 'morro_obras' },
+    blockers: [...aricaCityBlockers(), ...aricaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: aricaLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 }],
+    buildKeepout: [
+      { x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 },
+      { x: ARICA_EAST_WORKS.x / 256, z: ARICA_EAST_WORKS.z / 256, rx: 0.07, rz: 0.08 },
+      { x: ARICA_MORRO_WORKS.x / 256, z: ARICA_MORRO_WORKS.z / 256, rx: 0.06, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: 1.2,
@@ -1102,13 +1120,23 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
     },
     pathCellSize: 1,
-    heritageProxies: [],
+    // The army's works by act: the rancho in the midday pause (Act III), the retreat's loads (Act IV).
+    phases: TARAPACA_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'tarapaca_rancho', ...TARAPACA_RANCHO, w: 12, d: 10, h: 2 },
+      { id: 'tarapaca_convoy', ...TARAPACA_CONVOY, w: 14, d: 10, h: 2 },
+    ],
+    heritageSince: { tarapaca_rancho: 'rancho_obras', tarapaca_convoy: 'convoy_obras' },
     // The village is the battlefield: its plaza and the east street stay walkable so both lines can
     // close and fight; the houses, chapel, corral, parapet and outcrops block from the same layout.
-    blockers: [...tarapacaCityBlockers(), ...citySkirtBlockers('tarapaca_site')],
+    blockers: [...tarapacaCityBlockers(), ...citySkirtBlockers('tarapaca_site'), ...tarapacaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [...TARAPACA_BUILD_KEEPOUT],
+    buildKeepout: [
+      ...TARAPACA_BUILD_KEEPOUT,
+      { x: TARAPACA_RANCHO.x / 256, z: (TARAPACA_RANCHO.z - 5) / 256, rx: 0.06, rz: 0.06 },
+      { x: TARAPACA_CONVOY.x / 256, z: TARAPACA_CONVOY.z / 256, rx: 0.06, rz: 0.05 },
+    ],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: aricaLength(8) },
     terrain: { ...DEFAULT_SITE_TERRAIN, palette: 'atacama', flatNormals: true, suppressSnow: true },
@@ -1132,8 +1160,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: INDEPENDENCE_GROUND_SIZE, weights: INDEPENDENCE_GROUND },
     },
     pathCellSize: 1,
-    heritageProxies: [],
-    blockers: brenaCityBlockers(),
+    // The resistance's works by act: the galgas above the pass (Act II), the communities' depot (Act IV).
+    phases: BRENA_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'brena_galgas', ...BRENA_GALGAS, w: 14, d: 8, h: 2 },
+      { id: 'brena_acopio', ...BRENA_ACOPIO, w: 22, d: 12, h: 2 },
+    ],
+    heritageSince: { brena_galgas: 'galgas_obras', brena_acopio: 'acopio_obras' },
+    blockers: [...brenaCityBlockers(), ...brenaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
     // The mission overrides this with its Concepción keepout (0.6); this default covers the camp.
@@ -1395,13 +1429,21 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
     },
     pathCellSize: 1,
-    // The mission's act card still names the village phase; the Republican kit is a single phase.
-    phases: { phases: ['ciudad'], initial: 'ciudad' },
-    heritageProxies: [],
-    blockers: [...mirafloresCityBlockers(), ...citySkirtBlockers('miraflores_site')],
+    // The defenders' works by act: the trench in the truce (Act II), the field ambulance (Act IV).
+    phases: MIRAFLORES_PHASE_PLAN,
+    heritageProxies: [
+      { id: 'miraflores_trinchera', ...MIRAFLORES_TRINCHERA, w: 30, d: 6, h: 2 },
+      { id: 'miraflores_ambulancia', ...MIRAFLORES_AMBULANCIA, w: 18, d: 16, h: 2 },
+    ],
+    heritageSince: { miraflores_trinchera: 'trinchera_obras', miraflores_ambulancia: 'ambulancia_obras' },
+    blockers: [...mirafloresCityBlockers(), ...citySkirtBlockers('miraflores_site'), ...mirafloresWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [
+      { x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 },
+      { x: MIRAFLORES_TRINCHERA.x / 256, z: MIRAFLORES_TRINCHERA.z / 256, rx: 0.07, rz: 0.03 },
+      { x: MIRAFLORES_AMBULANCIA.x / 256, z: (MIRAFLORES_AMBULANCIA.z - 4) / 256, rx: 0.05, rz: 0.05 },
+    ],
     wallCollision: { meshPatterns: [/colonial/i], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: 8 },
     terrain: {

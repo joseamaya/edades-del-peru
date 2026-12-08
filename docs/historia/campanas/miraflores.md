@@ -27,9 +27,10 @@
 - **Mapa**: `coast`, con un transecto comprimido Lima → Miraflores → Chorrillos y el Morro Solar (al
   suroeste) → San Juan → camino a la sierra. El campamento chileno está al suroeste, hacia Barranco y
   Chorrillos.
-- **En el juego**: tres actos. El jugador refuerza y guarnece tres reductos ya existentes durante la tregua,
-  sostiene la línea contra la división de Lagos y, cuando la línea cede, lleva a Cáceres herido de vuelta a
-  Lima. La victoria es poner a salvo a Cáceres, no la defensa de Lima. El saqueo de Chorrillos y
+- **En el juego**: cuatro actos (2026-12-08). El jugador refuerza y guarnece tres reductos ya existentes
+  durante la tregua, lleva madera para cerrar con fajina la trinchera entre los reductos 1 y 2 en el sector de
+  Cáceres, sostiene la línea contra la división de Lagos y, cuando la línea cede, abastece y arma una
+  ambulancia en el camino de Lima y lleva a Cáceres herido de vuelta a la ciudad. La victoria es poner a salvo a Cáceres, no la defensa de Lima. El saqueo de Chorrillos y
   la ocupación se narran en el epílogo, sin escenificarlos. Los reductos se dibujan como obra de tierra y
   fajina —terraplén escalonado, sacos, gabiones y dos piezas de campaña— y tienen taller de artillería para
   reponer sus piezas; la artillería chilena del asalto se mantiene fuera del combate por abstracción.
@@ -51,6 +52,7 @@
 | Reductos de tierra y fajina | Documentado | Obra de campaña de 1881: la línea se levantó con tierra y fajina. Basadre, Sater; auditoría de activos P1-2. |
 | Terraplén, sacos, gabiones y dos piezas | Abstracción | Composición del modelo a partir del tipo de obra documentado; no es un inventario pieza por pieza de un reducto concreto. |
 | La aldea y la línea de reductos | Abstracción | El `miraflores_site` usa el kit republicano: una calle con capilla, casas de adobe, pozo y corral, más los reductos como fuertes del jugador. No reproduce la Plaza Mayor de Lima ni un plano catastral de 1881. |
+| Trinchera de fajina entre reductos y ambulancia en el camino de Lima (misión en cuatro actos, 2026-12-08) | Inferido | Los reductos de tierra y fajina, la tregua del 14 de enero y la herida de Cáceres están documentados; la planta de la trinchera, la ambulancia, la madera y la comida entregadas y los turnos de obra son una abstracción jugable (`src/model/defs/mirafloresWorks.ts`). |
 
 ## Fuentes
 

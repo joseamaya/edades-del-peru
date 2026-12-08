@@ -57,7 +57,15 @@ export type HeritageBuildingId =
   | 'rancas_viveres'
   | 'quinua_vivac'
   | 'bellavista_bateria'
-  | 'callao_bateria_avanzada';
+  | 'callao_bateria_avanzada'
+  | 'tarapaca_rancho'
+  | 'tarapaca_convoy'
+  | 'miraflores_trinchera'
+  | 'miraflores_ambulancia'
+  | 'brena_galgas'
+  | 'brena_acopio'
+  | 'arica_fuertes'
+  | 'arica_morro';
 
 export type HeritageSector =
   | 'Áspero'
@@ -706,6 +714,94 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'salidas y hambre documentadas; la batería es inferida',
     citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
     sources: ['docs/historia/campanas/real_felipe.md'],
+  },
+  tarapaca_rancho: {
+    id: 'tarapaca_rancho',
+    name: 'Rancho del oasis',
+    sector: 'República',
+    role: 'Las raciones del ejército en la pausa del mediodía',
+    summary:
+      'El ejército peruano llegó a Tarapacá agotado, con poca agua y poca comida tras la derrota de San Francisco. El 27 de noviembre de 1879 el combate tuvo una pausa al mediodía antes de reanudarse por la tarde. Las rabonas, mujeres que seguían al ejército, cocinaban y cargaban sus víveres. El rancho y su trazado son una reconstrucción inferida.',
+    confidence: 'penuria y pausa documentadas; el rancho es inferido',
+    citation: 'Cáceres, Memorias; Sater 2007; Basadre',
+    sources: ['docs/historia/campanas/tarapaca.md'],
+  },
+  tarapaca_convoy: {
+    id: 'tarapaca_convoy',
+    name: 'Convoy de la retirada',
+    sector: 'República',
+    role: 'Las cargas del ejército para la marcha a Arica por la sierra',
+    summary:
+      'La victoria táctica de Tarapacá no salvó la provincia: esa misma noche el ejército peruano emprendió la retirada hacia Arica por la sierra, una marcha de unos veinte días con escasez de agua y víveres. El convoy y su trazado son una reconstrucción inferida.',
+    confidence: 'retirada documentada; el convoy es inferido',
+    citation: 'Cáceres, Memorias; Sater 2007; Basadre',
+    sources: ['docs/historia/campanas/tarapaca.md'],
+  },
+  miraflores_trinchera: {
+    id: 'miraflores_trinchera',
+    name: 'Trinchera de fajina',
+    sector: 'República',
+    role: 'La obra entre los reductos 1 y 2, en el sector de Cáceres junto al mar',
+    summary:
+      'La línea de Miraflores era una cadena de reductos de tierra y fajina levantada antes de la batalla de San Juan. Durante la tregua del 14 de enero de 1881 los reservistas limeños y las tropas de Cáceres la guarnecieron de nuevo. La trinchera que el juego levanta entre dos reductos es una reconstrucción inferida.',
+    confidence: 'reductos de tierra y fajina y tregua documentados; la trinchera es inferida',
+    citation: 'Basadre, t. VIII; Sater 2007; Cáceres, Memorias',
+    sources: ['docs/historia/campanas/miraflores.md'],
+  },
+  miraflores_ambulancia: {
+    id: 'miraflores_ambulancia',
+    name: 'Ambulancia de campaña',
+    sector: 'República',
+    role: 'Los heridos de la línea, en el camino de vuelta a Lima',
+    summary:
+      'Al caer la tarde del 15 de enero de 1881 la línea cedió y Piérola disolvió el ejército. Cáceres, herido en el sector derecho, fue llevado de vuelta a Lima, donde se ocultó antes de salir a la sierra. Esta ambulancia en el camino de Lima, con sus carpas y sus víveres, es una reconstrucción inferida.',
+    confidence: 'herida y retirada de Cáceres documentadas; la ambulancia es inferida',
+    citation: 'Cáceres, Memorias; Basadre, t. VIII; Sater 2007',
+    sources: ['docs/historia/campanas/miraflores.md'],
+  },
+  brena_galgas: {
+    id: 'brena_galgas',
+    name: 'Galgas del paso',
+    sector: 'República',
+    role: 'Las piedras amontonadas sobre el paso para la emboscada',
+    summary:
+      'En la campaña de la Breña (1881–1883) las montoneras y las comunidades del Mantaro emboscaron a las columnas chilenas en los pasos de la sierra, a menudo haciendo rodar galgas, grandes piedras, desde las laderas. Las galgas y las emboscadas están documentadas; este parapeto y su lugar sobre el paso son una reconstrucción inferida.',
+    confidence: 'galgas y emboscadas documentadas; el parapeto es inferido',
+    citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
+    sources: ['docs/historia/campanas/brena.md'],
+  },
+  brena_acopio: {
+    id: 'brena_acopio',
+    name: 'Acopio de las comunidades',
+    sector: 'República',
+    role: 'Los víveres de las comunidades para las montoneras',
+    summary:
+      'El ejército de Cáceres en la sierra central vivía del apoyo de las comunidades campesinas, que le daban víveres, bestias y combatientes. En julio de 1882, tras la caída de Concepción, los chilenos evacuaron el valle del Mantaro y las montoneras los hostigaron. Este depósito al sur de Concepción es una reconstrucción inferida.',
+    confidence: 'apoyo de las comunidades y evacuación documentados; el depósito es inferido',
+    citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
+    sources: ['docs/historia/campanas/brena.md'],
+  },
+  arica_fuertes: {
+    id: 'arica_fuertes',
+    name: 'Fuertes del Este',
+    sector: 'República',
+    role: 'La Ciudadela y el fuerte Este, sobre las alturas al este de Arica',
+    summary:
+      'Arica se defendía con fuertes de tierra sobre las alturas del este, la Ciudadela y el fuerte Este, frente al valle de Azapa por donde llegó el ejército chileno, y con el campo minado que dispuso Teodoro Elmore. El 7 de junio de 1880 fueron los primeros en caer. Los fuertes están documentados; el trazado de sus parapetos en el juego es una reconstrucción inferida.',
+    confidence: 'fuertes documentados; los parapetos son inferidos',
+    citation: 'Basadre; Sater 2007; Batalla de Arica (bibliografía)',
+    sources: ['docs/historia/campanas/guerra_del_pacifico.md'],
+  },
+  arica_morro: {
+    id: 'arica_morro',
+    name: 'Parapeto del Morro',
+    sector: 'República',
+    role: 'La última línea en la cumbre del Morro',
+    summary:
+      'El Morro de Arica tenía baterías en su cumbre. Tras la caída de los fuertes del Este, Bolognesi, More y los últimos defensores se replegaron a la cumbre, donde cayeron el 7 de junio de 1880. El parapeto que el juego levanta la noche anterior es una reconstrucción inferida.',
+    confidence: 'baterías y caída en el Morro documentadas; el parapeto es inferido',
+    citation: 'Basadre; Sater 2007; Batalla de Arica (bibliografía)',
+    sources: ['docs/historia/campanas/guerra_del_pacifico.md'],
   },
 
   tambotoco_acequia: {

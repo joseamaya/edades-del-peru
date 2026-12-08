@@ -1,4 +1,5 @@
 import { ayacuchoWorksBlockers } from '../src/model/defs/ayacuchoWorks';
+import { brenaWorksBlockers } from '../src/model/defs/brenaWorks';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -199,7 +200,8 @@ describe('independence layouts', () => {
       ...independenceCityBlockers(),
       ...ayacuchoWorksBlockers(),
     ]);
-    expect(AUTHORED_SITES.brena_site.blockers).toEqual(brenaCityBlockers());
+    // The Breña adds the resistance's galgas and the communities' depot, which stand by phase.
+    expect(AUTHORED_SITES.brena_site.blockers).toEqual([...brenaCityBlockers(), ...brenaWorksBlockers()]);
     for (const id of ['independence_site', 'brena_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);
       expect(AUTHORED_SITES[id].style, id).toBe('independence');

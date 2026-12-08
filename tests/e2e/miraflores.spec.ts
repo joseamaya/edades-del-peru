@@ -54,6 +54,8 @@ test('m_miraflores builds three redoubts with real commands', async ({ page }) =
       const dt = 1 / 60;
       let t = 0;
       for (let i = 0; i < Math.ceil(80 / dt); i++) {
+        // Act I's card pauses the match until the player dismisses it.
+        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
         g.update(dt, t);
         t += dt;
       }
@@ -65,6 +67,7 @@ test('m_miraflores builds three redoubts with real commands', async ({ page }) =
     const dt = 1 / 60;
     let t = 0;
     for (let i = 0; i < Math.ceil(5 / dt); i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(dt, t);
       t += dt;
     }
@@ -74,7 +77,7 @@ test('m_miraflores builds three redoubts with real commands', async ({ page }) =
       placed,
       accepted,
       reductos: g.mission.getObjectiveState('a1_reductos') as string,
-      linea: g.mission.getObjectiveState('a2_linea') as string,
+      fajina: g.mission.getObjectiveState('a2_fajina') as string,
     };
   });
 
@@ -82,6 +85,6 @@ test('m_miraflores builds three redoubts with real commands', async ({ page }) =
   expect(out.placed, 'a redoubt could not be placed').toEqual([true, true, true]);
   expect(out.accepted, 'a build order was rejected').toEqual([true, true, true]);
   expect(out.reductos, 'the redoubt network did not complete').toBe('completed');
-  expect(out.linea, 'the line did not open after the redoubts').toBe('activo');
+  expect(out.fajina, 'the trench works did not open after the redoubts').toBe('activo');
   expect(errors).toEqual([]);
 });

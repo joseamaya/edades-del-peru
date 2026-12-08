@@ -162,6 +162,38 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_real_felipe') return null;
     return { ...save, version: 25 };
   },
+  // v25 → v26 rebuilt m_tarapaca into four acts (the village, the heights, the midday rancho and the afternoon,
+  // the retreat's convoy) with site phases and the army's train: a mid-mission save points at objectives that no
+  // longer exist.
+  25: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tarapaca') return null;
+    return { ...save, version: 26 };
+  },
+  // v26 → v27 rebuilt m9_guerra_pacifico into four acts (the parley and the forts' parapets, the bombardment, the
+  // Morro's last line, the assault) with site phases: a mid-mission save points at objectives that no longer
+  // exist.
+  26: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm9_guerra_pacifico') return null;
+    return { ...save, version: 27 };
+  },
+  // v27 → v28 rebuilt m_miraflores into four acts (the redoubts, the truce's fascine trench, the line, the field
+  // ambulance and Cáceres' return to Lima) with site phases: a mid-mission save points at objectives that no
+  // longer exist.
+  27: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_miraflores') return null;
+    return { ...save, version: 28 };
+  },
+  // v28 → v29 rebuilt m_brena into four acts (the communities, the galgas above the pass and the ambush, Concepción,
+  // the communities' depot and La Oroya) with site phases: a mid-mission save points at objectives that no
+  // longer exist.
+  28: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_brena') return null;
+    return { ...save, version: 29 };
+  },
 };
 
 export type MigrationResult =

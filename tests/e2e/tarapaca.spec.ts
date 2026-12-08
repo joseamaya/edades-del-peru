@@ -35,6 +35,8 @@ test('m_tarapaca answers the first column and holds the village with real orders
     const run = (seconds: number): void => {
       const steps = Math.ceil(seconds / dt);
       for (let i = 0; i < steps && !g.mission.ended; i++) {
+        // The act cards pause the mission until they are read and closed.
+        if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
         g.update(dt, t);
         t += dt;
       }
@@ -63,7 +65,7 @@ test('m_tarapaca answers the first column and holds the village with real orders
       columnAfter,
       units: ([...g.units.values()] as any[]).filter((u) => u.owner === 0 && !u.dead).length,
       workers: ([...g.units.values()] as any[]).filter((u) => u.owner === 0 && !u.dead && u.kind === 'worker').length,
-      buildings: g.buildings.size,
+      buildings: ([...g.buildings.values()] as any[]).map((b) => `${b.owner}:${b.kind}`),
     };
   });
 
@@ -75,8 +77,10 @@ test('m_tarapaca answers the first column and holds the village with real orders
   expect(exchange.columnAfter, `the defenders never returned fire: ${JSON.stringify(exchange)}`).toBeLessThan(
     exchange.columnHp,
   );
-  expect(exchange.workers, 'Tarapacá is a battle, not a settlement').toBe(0);
-  expect(exchange.buildings, 'neither side starts with a generic base').toBe(0);
+  // A battle, not a settlement: only the army's train (six rabonas and arrieros), its headquarters and the
+  // oasis's two chacras.
+  expect(exchange.workers, 'Tarapacá is a battle, not a settlement').toBe(6);
+  expect(exchange.buildings, 'neither side starts with a generic base').toEqual(['0:center', '0:farm', '0:farm']);
 
   // Now hold the village with ordinary move orders (no commander parking, no objective cheats).
   const out = await page.evaluate(() => {
@@ -89,6 +93,7 @@ test('m_tarapaca answers the first column and holds the village with real orders
     const dt = 1 / 60;
     let t = 120;
     for (let i = 0; i < Math.ceil(120 / dt) && !g.mission.ended; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(dt, t);
       t += dt;
     }

@@ -45,7 +45,8 @@ describe('culture and era building labels', () => {
 
   it('frames the Miraflores line without the Lima Plaza proxy', () => {
     const site = getAuthoredSite('miraflores_site');
-    expect(site?.heritageProxies).toEqual([]);
+    // Only the defenders' own works (the trench and the ambulance), never the Plaza Mayor.
+    expect(site?.heritageProxies.map((p) => p.id)).toEqual(['miraflores_trinchera', 'miraflores_ambulancia']);
     const layout = mission('m_miraflores').layout;
     expect(layout?.decor).toBeUndefined();
     expect(layout?.site?.focus).toEqual({ x: 112 / 256, z: 190 / 256 });

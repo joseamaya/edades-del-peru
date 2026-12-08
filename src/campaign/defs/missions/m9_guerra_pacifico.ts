@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { ARICA_MAP_SIZE, aricaLength, aricaPoint } from '../../../model/defs/aricaSite';
+import { ARICA_EAST_REAR, ARICA_MORRO_REAR } from '../../../model/defs/aricaWorks';
 
 // The authored Arica heightfield: the 192 m composition (sea to the west, the port terrace, the battery
 // site, the eastern hills toward Azapa and the Morro headland south of the town) sampled 4/3 larger on the
@@ -45,6 +46,11 @@ const ARICA_LAST_LINE = aricaWorldPoint(ARICA_MORRO_SOURCE.x, ARICA_MORRO_SOURCE
 const ARICA_APPROACH_EAST = aricaWorldPoint(146, 118);
 const ARICA_APPROACH_NORTH = aricaWorldPoint(40, 48);
 const ARICA_COAST_BEND = aricaWorldPoint(40, 116);
+/** Behind each line's parapet: the stone is delivered here and the crew works. */
+const EAST_REAR = { dx: ARICA_EAST_REAR.x, dz: ARICA_EAST_REAR.z } as const;
+const MORRO_REAR = { dx: ARICA_MORRO_REAR.x, dz: ARICA_MORRO_REAR.z } as const;
+/** A work turn: the crew eats while it digs. */
+const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
 
 export const m9GuerraPacifico: MissionDef = {
   id: 'm9_guerra_pacifico',
@@ -98,7 +104,8 @@ export const m9GuerraPacifico: MissionDef = {
   startingEra: Era.REPUBLIC,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 1500, wood: 800, silver: 1500, stone: 1200 },
+  // The parapets of both lines are quarried: the two stone deliveries outweigh the starting stock.
+  startingResources: { food: 1500, wood: 800, silver: 1500, stone: 150 },
   start: {
     // The Chilean camp is the staging area of the authored waves, not a settlement: no centre, houses or
     // crew for the enemy seat (the AI keeps its combat micro and defence).
@@ -262,6 +269,32 @@ export const m9GuerraPacifico: MissionDef = {
       title: 'Acto I · Revisa y ceba las minas que sembró Elmore',
     },
     {
+      id: 'a1_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 300,
+      step: 50,
+      heritageId: 'arica_fuertes',
+      pos: EAST_REAR,
+      radius: aricaLength(9),
+      hidden: true,
+      requires: 'a1_minas',
+      title: 'Acto I · Lleva 300 de piedra a los parapetos de los fuertes del Este',
+    },
+    {
+      id: 'a1_fuertes',
+      kind: 'hold',
+      pos: EAST_REAR,
+      radius: aricaLength(8),
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'fuertes',
+      hidden: true,
+      requires: 'a1_piedra',
+      title: 'Acto I · Levanta los parapetos: mantén obreros en la obra',
+    },
+    {
       id: 'bonus_bateria',
       kind: 'inspect',
       heritageIds: ['arica_battery'],
@@ -281,6 +314,7 @@ export const m9GuerraPacifico: MissionDef = {
       time: 60,
       minUnits: 3,
       hidden: true,
+      requires: 'a1_fuertes',
       title: 'Acto II · Sostén los fuertes del Este durante el bombardeo',
     },
     {
@@ -291,7 +325,33 @@ export const m9GuerraPacifico: MissionDef = {
       title: 'Acto II · Mantén con vida a Bolognesi durante el bombardeo',
     },
     {
-      id: 'a3_asalto',
+      id: 'a3_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 300,
+      step: 50,
+      heritageId: 'arica_morro',
+      pos: MORRO_REAR,
+      radius: aricaLength(9),
+      hidden: true,
+      requires: 'a2_bombardeo',
+      title: 'Acto III · Lleva 300 de piedra al parapeto del Morro',
+    },
+    {
+      id: 'a3_parapeto',
+      kind: 'hold',
+      pos: MORRO_REAR,
+      radius: aricaLength(8),
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'morro',
+      hidden: true,
+      requires: 'a3_piedra',
+      title: 'Acto III · Levanta la última línea en la cumbre: mantén obreros en la obra',
+    },
+    {
+      id: 'a4_asalto',
       kind: 'hold',
       // The last line is the Morro summit: a position to climb and keep, not the ground the player stands on.
       pos: ARICA_LAST_LINE,
@@ -299,7 +359,8 @@ export const m9GuerraPacifico: MissionDef = {
       time: 120,
       minUnits: 4,
       hidden: true,
-      title: 'Acto III · Sostén la cumbre del Morro hasta el asalto final',
+      requires: 'a3_parapeto',
+      title: 'Acto IV · Sostén la cumbre del Morro hasta el asalto final',
     },
   ],
   triggers: [
@@ -328,6 +389,19 @@ export const m9GuerraPacifico: MissionDef = {
       ],
     },
     {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 4 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · 5 de junio de 1880',
+          title: 'El parlamento',
+          image: 'media/arica/intro-parlamento.webp',
+          text: 'Tras la derrota de Tacna, Arica queda sola. Un parlamentario chileno pide la rendición; Bolognesi y sus jefes deciden defender la plaza. Ceba las minas de Elmore y levanta los parapetos de los fuertes del Este.',
+        },
+      ],
+    },
+    {
       id: 't_intro',
       condition: { type: 'time', seconds: 6 },
       effects: [
@@ -353,13 +427,34 @@ export const m9GuerraPacifico: MissionDef = {
       ],
     },
     {
-      id: 't_acto2',
+      id: 't_minas',
       condition: { type: 'objective', objectiveId: 'a1_minas', state: 'completed' },
       effects: [
+        {
+          type: 'dialogue',
+          speaker: 'bolognesi',
+          duration: 7,
+          text: '—Las minas están cebadas. Ahora la piedra a los fuertes del Este: que los parapetos aguanten el cañoneo.',
+        },
+        { type: 'objective', objectiveId: 'a1_piedra', state: 'activate', announce: true },
+        { type: 'camera', pos: EAST_REAR, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_fuertes',
+      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a1_fuertes', state: 'activate', announce: true }],
+    },
+    {
+      id: 't_acto2',
+      condition: { type: 'objective', objectiveId: 'a1_fuertes', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'fuertes' },
         {
           type: 'act',
           kicker: 'Acto II · 6 de junio de 1880',
           title: 'El bombardeo',
+          image: 'media/arica/intro-bombardeo.webp',
           text: 'La artillería chilena y la escuadra bombardean la plaza; el Manco Cápac responde. Los defensores se aferran a los fuertes del Este mientras la infantería enemiga se concentra para el asalto.',
         },
         {
@@ -399,14 +494,45 @@ export const m9GuerraPacifico: MissionDef = {
       id: 't_acto3',
       condition: { type: 'objective', objectiveId: 'a2_bombardeo', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'morro_obras' },
         {
           type: 'act',
-          kicker: 'Acto III · 7 de junio de 1880',
-          title: 'El asalto',
-          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi y More se repliegan a la cumbre: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
+          kicker: 'Acto III · Noche del 6 de junio',
+          title: 'El Morro',
+          image: 'media/arica/intro-morro.webp',
+          text: 'El bombardeo cesa al caer la noche. Los defensores saben que el asalto vendrá al alba y que la última línea será la cumbre del Morro: lleva piedra a su parapeto y levántalo antes de que amanezca.',
         },
         { type: 'objective', objectiveId: 'a2_bolognesi', state: 'complete' },
-        { type: 'objective', objectiveId: 'a3_asalto', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
+        { type: 'camera', pos: MORRO_REAR, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_parapeto',
+      condition: { type: 'objective', objectiveId: 'a3_piedra', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'bolognesi',
+          duration: 7,
+          text: '—La piedra está en la cumbre. Que los obreros levanten el parapeto; al alba no habrá tiempo.',
+        },
+        { type: 'objective', objectiveId: 'a3_parapeto', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_acto4',
+      condition: { type: 'objective', objectiveId: 'a3_parapeto', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'morro' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · 7 de junio de 1880',
+          title: 'El asalto',
+          image: 'media/arica/intro-asalto.webp',
+          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi y More se repliegan a la cumbre: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
+        },
+        { type: 'objective', objectiveId: 'a4_asalto', state: 'activate', announce: true },
         {
           type: 'dialogue',
           speaker: 'bolognesi',

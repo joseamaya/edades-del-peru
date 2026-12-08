@@ -1,3 +1,4 @@
+import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, expect, it } from 'vitest';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
@@ -92,6 +93,7 @@ describe('colonial city', () => {
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),
       ...citySkirtBlockers('miraflores_site'),
+      ...mirafloresWorksBlockers(),
     ]);
     expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual([
       ...colonialCityBlockers(AUTHORED_SITES.cusco_junta_site.anchor, 'ciudad'),

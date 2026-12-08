@@ -36,15 +36,15 @@ The audit is the authority. If this summary and the quality bar disagree, the qu
 
 ## Milestones
 
-| Milestone                            | Scope                                                                                                                        | Exit criterion                                                                                                                                             |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **D0 · Documentation foundation**    | Documentation map, GDD, ADR log, roadmap and backlog                                                                         | A new contributor or agent can find the owner document for a task without asking; links resolve                                                            |
-| **D1 · Close the model-mission gap** | `m5`–`m9`, `m6b`, `m8` and the remaining chapters                                                                            | **Done (2026-11-14):** every released mission follows the model pattern and has a model-mission document; the remaining art and performance gaps are D2/D3 |
-| **D2 · Art review and capture**      | Pending `reviewed: false` records, the Chavín kit, and the art of the model missions (m3–m9, m6b, Tambotoco, Lima, La Junta) | **Done (2026-11-23):** no unreviewed record ships; the 18 site views were approved from `docs/media/site-review-2026-11-23-all.webp` and the captures are current |
-| **D2b · Art-direction pilot**        | Tambotoco becomes the stylized-realism reference: light/shadows, palette, architecture, highland vegetation, hero variant, presentation | **Done (2026-11-17):** E0–E6 of [`../design/tambotoco-art-pilot.md`](../design/tambotoco-art-pilot.md) close and E7 delivered (baked hero proportions, scoped terrain macro, Inticancha/shrine detail, 3 × 3 E7 set and the 3X recording); caps 500k/280 and 660k/360; `dist` 24.63/25 MB |
-| **D3 · Real-GPU performance**        | Every campaign site view: m1–m9, m6b, Tambotoco, La Junta and the seven missions added on 2026-11-18                          | **Done:** 24 real-GPU views (17 on 2026-11-17, the seven openings on 2026-11-23) at 1280×800 and 1600×900 on the Intel iGPU, all hardware; 27–40 FPS high at 1600×900. Decision in [`../development/site-view-performance.md`](../development/site-view-performance.md); B13 closed the m6b/m8 late-view cost (898 → 615 and 912 → 593 draws, 27 → 34 FPS) |
-| **D4 · Release packaging**           | itch build, Pages artifact, publish checklist                                                                                | The checklist is green on a build that matches the tagged commit                                                                                           |
-| **D5 · 0.2.1 asset corrections**     | The three P0 and the P1 site/label corrections from the 0.2.0 asset audit                                                     | **Done (2026-11-20):** P0 mapping and outfit tests green, P1 labels, headwear and site art closed with captures; no P1 remains.                                      |
+| Milestone                            | Scope                                                                                                                                   | Exit criterion                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **D0 · Documentation foundation**    | Documentation map, GDD, ADR log, roadmap and backlog                                                                                    | A new contributor or agent can find the owner document for a task without asking; links resolve                                                                                                                                                                                                                                                            |
+| **D1 · Close the model-mission gap** | `m5`–`m9`, `m6b`, `m8` and the remaining chapters                                                                                       | **Done (2026-11-14):** every released mission follows the model pattern and has a model-mission document; the remaining art and performance gaps are D2/D3                                                                                                                                                                                                 |
+| **D2 · Art review and capture**      | Pending `reviewed: false` records, the Chavín kit, and the art of the model missions (m3–m9, m6b, Tambotoco, Lima, La Junta)            | **Done (2026-11-23):** no unreviewed record ships; the 18 site views were approved from `docs/media/site-review-2026-11-23-all.webp` and the captures are current                                                                                                                                                                                          |
+| **D2b · Art-direction pilot**        | Tambotoco becomes the stylized-realism reference: light/shadows, palette, architecture, highland vegetation, hero variant, presentation | **Done (2026-11-17):** E0–E6 of [`../design/tambotoco-art-pilot.md`](../design/tambotoco-art-pilot.md) close and E7 delivered (baked hero proportions, scoped terrain macro, Inticancha/shrine detail, 3 × 3 E7 set and the 3X recording); caps 500k/280 and 660k/360; `dist` 24.63/25 MB                                                                  |
+| **D3 · Real-GPU performance**        | Every campaign site view: m1–m9, m6b, Tambotoco, La Junta and the seven missions added on 2026-11-18                                    | **Done:** 24 real-GPU views (17 on 2026-11-17, the seven openings on 2026-11-23) at 1280×800 and 1600×900 on the Intel iGPU, all hardware; 27–40 FPS high at 1600×900. Decision in [`../development/site-view-performance.md`](../development/site-view-performance.md); B13 closed the m6b/m8 late-view cost (898 → 615 and 912 → 593 draws, 27 → 34 FPS) |
+| **D4 · Release packaging**           | itch build, Pages artifact, publish checklist                                                                                           | The checklist is green on a build that matches the tagged commit                                                                                                                                                                                                                                                                                           |
+| **D5 · 0.2.1 asset corrections**     | The three P0 and the P1 site/label corrections from the 0.2.0 asset audit                                                               | **Done (2026-11-20):** P0 mapping and outfit tests green, P1 labels, headwear and site art closed with captures; no P1 remains.                                                                                                                                                                                                                            |
 
 ## D1 · Closed (2026-11-14)
 
@@ -98,8 +98,8 @@ The evidence and the remaining gates are in [`../release/0.2.0-readiness-audit.m
 - Attach the current captures and the performance numbers.
 - Tag `v0.2.0` and keep `v0.1.0` as the earlier nine-mission demo. Keep `localStorage` keys and mission ids
   stable.
-- The seven 2026-11-18 missions have a green automated no-cheat path
-  (`tests/e2e/release-playtest.spec.ts`) and a real-GPU frame time
+- The seven 2026-11-18 missions have a green automated no-cheat path (since 2026-12-08 each one's own
+  four-act playtest in `tests/e2e/campaign-playtest.spec.ts`) and a real-GPU frame time
   ([`../development/site-view-performance.md`](../development/site-view-performance.md)); a human art pass on
   them is the first post-release validation and is declared as a known limitation in the notes.
 
@@ -126,26 +126,26 @@ Tag `v0.2.1` points at `a044a394`; the GitHub release carries the notes and `eda
 - [x] `yarn bench:check` green (B13 brought the late rows back under their caps).
 - [x] The required E2E tier green on the merged release commit (`E2E` workflow on `main`, `a044a394`).
 - [x] Re-ran `yarn bench:site-views` on 2026-11-24 after the shared-body rider and horse (#621): 30.7–46.7
-  FPS p50 at 1600×900 and 35.1–59.5 at 1280×800, all rows on hardware; recorded in
-  [`../development/site-view-performance.md`](../development/site-view-performance.md) §"2026-11-24 pass".
+      FPS p50 at 1600×900 and 35.1–59.5 at 1280×800, all rows on hardware; recorded in
+      [`../development/site-view-performance.md`](../development/site-view-performance.md) §"2026-11-24 pass".
 - [x] Built the Pages artifact and the itch package (`yarn package:itch`, 18.5 MB) from the same commit.
 - [x] Tagged `v0.2.1` and published the GitHub release with the notes and the itch zip.
 - [x] Deployed GitHub Pages from `main` at the tagged commit. The `github-pages` environment protects the
-  branch, so a `workflow_dispatch` with `--ref v0.2.1` is rejected; deploy from `main` only when the tag
-  and `main` point at the same commit.
+      branch, so a `workflow_dispatch` with `--ref v0.2.1` is rejected; deploy from `main` only when the tag
+      and `main` point at the same commit.
 - [ ] The human no-cheat playtest of the seven 2026-11-18 missions and `m2_chavin` is still pending; it is
-  declared as a known limitation in the notes and `m2_chavin` keeps its Play `P` until then.
+      declared as a known limitation in the notes and `m2_chavin` keeps its Play `P` until then.
 
 ## Risks
 
-| Risk                                     | Impact                                           | Mitigation                                                                                                           |
-| ---------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| Catalogue reads as playable content      | Players expect four playable missions per chapter | Label planned entries «En desarrollo»; the menu counts only released missions                                         |
-| Documentation drifts from code           | Agents follow stale rules                        | Living docs are updated in the same PR; snapshots are labelled; the map is the entry point                           |
-| Art review becomes the bottleneck        | Renders stay hidden or block a release           | Review in batches with a contact sheet; `yarn art:review` records the decision                                       |
-| The quality bar and the roadmap disagree | A stale line sends work backwards                | The quality bar is the authority; reconcile it in the same PR                                                        |
-| No real GPU available                    | Performance decisions rest on software rendering | Schedule a reference-hardware pass; do not present SwiftShader numbers as a GPU verdict                              |
-| Scope creep from the campaign redesign   | The released missions never close               | The redesign is approved design, not committed scope; new missions need a dossier, a branch and an explicit approval |
+| Risk                                     | Impact                                            | Mitigation                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Catalogue reads as playable content      | Players expect four playable missions per chapter | Label planned entries «En desarrollo»; the menu counts only released missions                                        |
+| Documentation drifts from code           | Agents follow stale rules                         | Living docs are updated in the same PR; snapshots are labelled; the map is the entry point                           |
+| Art review becomes the bottleneck        | Renders stay hidden or block a release            | Review in batches with a contact sheet; `yarn art:review` records the decision                                       |
+| The quality bar and the roadmap disagree | A stale line sends work backwards                 | The quality bar is the authority; reconcile it in the same PR                                                        |
+| No real GPU available                    | Performance decisions rest on software rendering  | Schedule a reference-hardware pass; do not present SwiftShader numbers as a GPU verdict                              |
+| Scope creep from the campaign redesign   | The released missions never close                 | The redesign is approved design, not committed scope; new missions need a dossier, a branch and an explicit approval |
 
 ## Non-goals for this cycle
 

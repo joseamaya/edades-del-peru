@@ -69,6 +69,24 @@ import {
   REAL_FELIPE_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/realFelipeWorks';
 import {
+  TARAPACA_CREWS,
+  TARAPACA_CUSCO_WORKS_LAYOUT,
+  TARAPACA_INDEPENDENCE_WORKS_LAYOUT,
+} from '../model/defs/tarapacaWorks';
+import {
+  MIRAFLORES_CREWS,
+  MIRAFLORES_CUSCO_WORKS_LAYOUT,
+  MIRAFLORES_INDEPENDENCE_WORKS_LAYOUT,
+  MIRAFLORES_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/mirafloresWorks';
+import { BRENA_CREWS, BRENA_CUSCO_WORKS_LAYOUT, BRENA_INDEPENDENCE_WORKS_LAYOUT } from '../model/defs/brenaWorks';
+import {
+  ARICA_CREWS,
+  ARICA_CUSCO_WORKS_LAYOUT,
+  ARICA_INDEPENDENCE_WORKS_LAYOUT,
+  ARICA_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/aricaWorks';
+import {
   CHIMU_CREWS,
   CHIMU_PHASE_PLAN,
   MOCHE_CREWS,
@@ -530,8 +548,18 @@ export class WorldViewDecor {
       // The Real Felipe also draws Salom's siege batteries by phase: the works going up (Cusco kit), the gun
       // platforms (Republican kit) and the earthworks either side (Independence kit).
       const siege = def.id === 'real_felipe_site' && def.phases;
+      // Arica draws the garrison's parapets by phase the same way: the eastern forts and the Morro.
+      const arica = def.id === 'arica_site' && def.phases;
+      // Miraflores draws the defenders' trench and field ambulance by phase.
+      const miraflores = def.id === 'miraflores_site' && def.phases;
       if (layout) {
-        const places = [...layout, ...skirtFor(def.id), ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : [])];
+        const places = [
+          ...layout,
+          ...skirtFor(def.id),
+          ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : []),
+          ...(arica ? ARICA_REPUBLIC_WORKS_LAYOUT : []),
+          ...(miraflores ? MIRAFLORES_REPUBLIC_WORKS_LAYOUT : []),
+        ];
         spawnKitCity('republic_city', 'republic', places, def.phases ?? REPUBLIC_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
         });
@@ -567,6 +595,84 @@ export class WorldViewDecor {
           ]);
         }
       }
+      if (arica && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', ARICA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', ARICA_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The garrison's soldiers raise the parapets and keep watch behind them.
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'republica_soldier_m' });
+          const crew = (spec: (typeof ARICA_CREWS)[keyof typeof ARICA_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: soldier,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(ARICA_CREWS.diggersEast),
+            crew(ARICA_CREWS.diggersMorro),
+            crew(ARICA_CREWS.watch, {
+              workersFor: () => 0,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
+      }
+      if (def.id === 'tarapaca_site' && def.phases) {
+        // Tarapacá also draws the army's works by phase: the rancho and the retreat's loads (Cusco kit), the
+        // rancho's tents and wall (Independence kit).
+        spawnKitCity('cusco_city', 'cusco', TARAPACA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', TARAPACA_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The rabonas and the soldiers carry the rations and make up the loads of the retreat.
+          const cast = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
+          });
+          const crew = (spec: (typeof TARAPACA_CREWS)[keyof typeof TARAPACA_CREWS]) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast,
+            });
+          this.spawnSiteCrews(current, [crew(TARAPACA_CREWS.rancho), crew(TARAPACA_CREWS.convoy)]);
+        }
+      }
+      if (miraflores && def.phases) {
+        // The trench and the ambulance's supplies going up (Cusco kit), the ambulance's tents (Independence kit).
+        spawnKitCity('cusco_city', 'cusco', MIRAFLORES_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', MIRAFLORES_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The reservists raise the trench; soldiers and women of Lima tend the ambulance.
+          const cast = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
+          });
+          const crew = (spec: (typeof MIRAFLORES_CREWS)[keyof typeof MIRAFLORES_CREWS]) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast,
+            });
+          this.spawnSiteCrews(current, [crew(MIRAFLORES_CREWS.trinchera), crew(MIRAFLORES_CREWS.ambulancia)]);
+        }
+      }
     }
     if (def.style === 'independence') {
       // Ayacucho's chapel/camp and Breña's sierra camp share the Independence kit; the composition is
@@ -575,8 +681,14 @@ export class WorldViewDecor {
       // Ayacucho also draws the army's works by phase: the review camp and the bivouac (Independence kit),
       // the rations and the firewood (Cusco kit).
       const works = def.id === 'independence_site';
+      // The Breña draws the resistance's galgas and the communities' depot by phase.
+      const brena = def.id === 'brena_site' && def.phases;
       if (layout) {
-        const places = works ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT] : layout;
+        const places = works
+          ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT]
+          : brena
+            ? [...layout, ...BRENA_INDEPENDENCE_WORKS_LAYOUT]
+            : layout;
         spawnKitCity('independence_city', 'independence', places, def.phases ?? INDEPENDENCE_PHASE_PLAN, (city) => {
           this.game.independenceCity = city;
         });
@@ -613,6 +725,25 @@ export class WorldViewDecor {
             }),
             crew(AYACUCHO_CREWS.bivouac, { cast: soldier }),
           ]);
+        }
+      }
+      if (brena && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', BRENA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The comuneros heap the galgas and bring the communities' supplies to the depot.
+          const comunero = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const crew = (spec: (typeof BRENA_CREWS)[keyof typeof BRENA_CREWS]) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: comunero,
+            });
+          this.spawnSiteCrews(current, [crew(BRENA_CREWS.galgas), crew(BRENA_CREWS.acopio)]);
         }
       }
     }

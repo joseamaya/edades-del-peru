@@ -1309,9 +1309,9 @@ export class Mission {
     this.holdTimers = new Map(s.holdTimers ?? []);
     this.activatedAt = new Map(s.activatedAt ?? []);
     // Older saves have no timestamps: a beat that was already running restarts from the load, never
-    // completing instantly.
+    // completing instantly. A newer save keeps a beat active from the start without one (it counts from 0).
     for (const o of this.def.objectives) {
-      if (o.kind !== 'wait' || this.objState.get(o.id) !== 'activo') continue;
+      if (s.activatedAt || o.kind !== 'wait' || this.objState.get(o.id) !== 'activo') continue;
       if (!this.activatedAt.has(o.id)) this.activatedAt.set(o.id, this.timer);
     }
     this.stalledHolds.clear();

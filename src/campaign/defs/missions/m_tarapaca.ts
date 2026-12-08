@@ -5,6 +5,7 @@ import {
   TARAPACA_HEIGHTS_ANCHOR,
   TARAPACA_PACHICA_ANCHOR,
 } from '../../../model/defs/republicCity';
+import { TARAPACA_CONVOY_FRONT, TARAPACA_RANCHO_FRONT } from '../../../model/defs/tarapacaWorks';
 import type { MissionDef } from '../../types';
 
 // Tarapacá: the village in the quebrada, the heights held by the Chilean columns and the Pachica road.
@@ -24,6 +25,11 @@ const TARAPACA_COLUMN_SOUTH = { x: 214, z: 222 } as const;
 const TARAPACA_ROUTE_NORTH_BEND = { x: 186, z: 88 } as const;
 const TARAPACA_ROUTE_SOUTH_BEND = { x: 196, z: 176 } as const;
 const TARAPACA_ROUTE_REFUERZO_BEND = { x: 150, z: 186 } as const;
+/** The rancho and the convoy: the food is delivered here and the crew works. */
+const RANCHO = { dx: TARAPACA_RANCHO_FRONT.x, dz: TARAPACA_RANCHO_FRONT.z } as const;
+const CONVOY = { dx: TARAPACA_CONVOY_FRONT.x, dz: TARAPACA_CONVOY_FRONT.z } as const;
+/** A work turn: the crew eats while it works. */
+const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
 
 export const mTarapaca: MissionDef = {
   id: 'm_tarapaca',
@@ -107,7 +113,8 @@ export const mTarapaca: MissionDef = {
       groundCoverWeights: { grass: 0, ichu: 0, fern: 0, pebble: 1.6, gravel: 1.2 },
     },
     // A single-day battle needs no harvestable ring and no generic fields: keep the quebrada bare.
-    // `scatter: 0` is what actually stops the resource pass (all-zero weights already skip the kinds).
+    // `scatter: 0` is what actually stops the resource pass (all-zero weights already skip the kinds). The
+    // army's food comes from the oasis's chacras beside its headquarters (`start.buildings`).
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     culturalLandscape: null,
     groundTint: '#d8b07a',
@@ -117,14 +124,24 @@ export const mTarapaca: MissionDef = {
   startingEra: Era.REPUBLIC,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  // A battle of one day: the army lives off its train, not a settlement economy.
-  startingResources: { food: 0, wood: 0, silver: 0, stone: 0 },
+  // A battle of one day: the army lives off its train and the oasis, not a settlement economy. Its rations
+  // are short (the deliveries outweigh them), as they were after San Francisco.
+  startingResources: { food: 60, wood: 0, silver: 0, stone: 0 },
   start: {
     // The army is deployed in the village; neither side raises a base or a generic opening crew.
     playerBase: false,
     enemyBase: false,
     openingUnits: false,
+    // The army's headquarters on the quebrada floor and two of the oasis's chacras beside it: the train's
+    // rabonas and arrieros harvest them for the rancho and the convoy. They start beside it, out of the
+    // first column's road.
+    buildings: [
+      { kind: BuildingKind.CENTER, dx: -18, dz: -26, tag: 'cuartel_tarapaca' },
+      { kind: BuildingKind.FARM, dx: -32, dz: -26, tag: 'chacra' },
+      { kind: BuildingKind.FARM, dx: -18, dz: -40, tag: 'chacra' },
+    ],
     units: [
+      { kind: UnitKind.WORKER, dx: -8, dz: -24, count: 6 },
       { kind: UnitKind.REPUBLICA_DEFENSOR, dx: 0, dz: 0, count: 16, stance: 'defensivo' },
       { kind: UnitKind.RIFLEMAN, dx: 3, dz: 2, count: 6, stance: 'defensivo' },
       { kind: UnitKind.SOLDIER, dx: -3, dz: 2, count: 8, stance: 'defensivo' },
@@ -237,15 +254,17 @@ export const mTarapaca: MissionDef = {
   },
   commanderRoles: { caceres: 'Perú · Tarapacá' },
   objectives: [
+    // --- Act I: the village ---
     {
       id: 'a1_pueblo',
       kind: 'hold',
       pos: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
       radius: 20,
-      time: 45,
+      time: 90,
       minUnits: 6,
-      title: 'Sostén el pueblo de Tarapacá',
+      title: 'Acto I · Sostén el pueblo de Tarapacá',
     },
+    // --- Act II: the heights ---
     {
       id: 'a2_alturas',
       kind: 'reach',
@@ -257,7 +276,7 @@ export const mTarapaca: MissionDef = {
       clearRadius: 30,
       hidden: true,
       requires: 'a1_pueblo',
-      title: 'Reconquista las alturas de la quebrada',
+      title: 'Acto II · Reconquista las alturas de la quebrada',
     },
     {
       id: 'a2_pachica',
@@ -268,26 +287,80 @@ export const mTarapaca: MissionDef = {
       hidden: true,
       title: 'Enlaza con la columna de Pachica',
     },
+    // --- Act III: the midday pause and the afternoon ---
+    {
+      id: 'a3_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 400,
+      step: 50,
+      heritageId: 'tarapaca_rancho',
+      pos: RANCHO,
+      radius: 12,
+      hidden: true,
+      requires: 'a2_alturas',
+      title: 'Acto III · Lleva 400 de comida al rancho del oasis',
+    },
+    {
+      id: 'a3_rancho',
+      kind: 'hold',
+      pos: RANCHO,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'rancho',
+      hidden: true,
+      requires: 'a3_viveres',
+      title: 'Acto III · Levanta el rancho: mantén obreros en las raciones',
+    },
     {
       id: 'a3_resistir',
       kind: 'hold',
       pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
       radius: 22,
-      time: 60,
+      time: 75,
       minUnits: 4,
       hidden: true,
-      requires: 'a2_alturas',
-      title: 'Sostén las alturas hasta la retirada chilena',
+      requires: 'a3_rancho',
+      title: 'Acto III · Sostén las alturas hasta la retirada chilena',
+    },
+    // --- Act IV: the retreat ---
+    {
+      id: 'a4_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 400,
+      step: 50,
+      heritageId: 'tarapaca_convoy',
+      pos: CONVOY,
+      radius: 12,
+      hidden: true,
+      requires: 'a3_resistir',
+      title: 'Acto IV · Lleva 400 de comida al convoy de la retirada',
     },
     {
-      id: 'a3_retirada',
+      id: 'a4_convoy',
+      kind: 'hold',
+      pos: CONVOY,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'convoy',
+      hidden: true,
+      requires: 'a4_viveres',
+      title: 'Acto IV · Arma el convoy: mantén obreros en las cargas',
+    },
+    {
+      id: 'a4_retirada',
       kind: 'reach',
       entityTag: 'caceres',
       pos: { dx: TARAPACA_ARICA.x, dz: TARAPACA_ARICA.z },
       radius: 16,
       hidden: true,
-      requires: 'a3_resistir',
-      title: 'Retira el ejército por la sierra hacia Arica',
+      requires: 'a4_convoy',
+      title: 'Acto IV · Retira el ejército por la sierra hacia Arica',
     },
     {
       id: 'a3_caceres',
@@ -298,8 +371,21 @@ export const mTarapaca: MissionDef = {
   ],
   triggers: [
     {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 6 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · 27 de noviembre de 1879, mañana',
+          title: 'El pueblo',
+          image: 'media/tarapaca/intro-quebrada.webp',
+          text: 'El ejército peruano descansa en el oasis tras la marcha desde San Francisco, con poca agua y menos comida. Al amanecer, la columna de Ramírez sube por el fondo de la quebrada sobre el pueblo: sostenlo.',
+        },
+      ],
+    },
+    {
       id: 't_intro',
-      condition: { type: 'time', seconds: 1 },
+      condition: { type: 'time', seconds: 8 },
       effects: [
         {
           type: 'dialogue',
@@ -312,8 +398,8 @@ export const mTarapaca: MissionDef = {
     {
       // Ramírez's column comes up the quebrada floor onto the village. It enters east of the village and
       // marches in; it never materialises on the hold position. The delay gives the player time to read
-      // the briefing, see the line and place the squads before contact. (Historically the fight on the
-      // heights opened first, around 8:00; the acts play the two sectors in turn.)
+      // the card and the briefing, see the line and place the squads before contact. (Historically the fight
+      // on the heights opened first, around 8:00; the acts play the two sectors in turn.)
       id: 't_apertura',
       condition: { type: 'time', seconds: 20 },
       effects: [
@@ -396,14 +482,15 @@ export const mTarapaca: MissionDef = {
       id: 't_alturas',
       condition: { type: 'objective', objectiveId: 'a2_alturas', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'rancho_obras' },
         {
           type: 'act',
-          kicker: 'Acto III · La quebrada',
-          title: 'La victoria táctica',
-          image: 'media/tarapaca/intro-retirada.webp',
-          text: 'Las alturas y los cañones Krupp quedan en manos peruanas. Por la tarde, tras una pausa, el combate se reanuda; en el pueblo cae Eleuterio Ramírez. La victoria no cambia la guerra: hay que sostener la quebrada el tiempo suficiente para retirarse.',
+          kicker: 'Acto III · Mediodía',
+          title: 'La pausa',
+          image: 'media/tarapaca/intro-rancho.webp',
+          text: 'Las alturas y los cañones Krupp quedan en manos peruanas. Al mediodía el combate se detiene: los dos ejércitos están agotados. Lleva comida al rancho del oasis y que la tropa coma antes de que Chile vuelva a atacar por la tarde.',
         },
-        { type: 'objective', objectiveId: 'a3_resistir', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_viveres', state: 'activate', announce: true },
         {
           type: 'reinforce',
           owner: 0,
@@ -411,6 +498,34 @@ export const mTarapaca: MissionDef = {
           pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
           radius: 10,
         },
+        { type: 'camera', pos: RANCHO, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_rancho',
+      condition: { type: 'objective', objectiveId: 'a3_viveres', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 7,
+          text: '—Las raciones están en el rancho. Que la tropa coma por turnos; la línea no baja de las alturas.',
+        },
+        { type: 'objective', objectiveId: 'a3_rancho', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_tarde',
+      condition: { type: 'objective', objectiveId: 'a3_rancho', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'rancho' },
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 8,
+          text: '—Por la tarde Chile vuelve con refuerzos. En el pueblo cae Eleuterio Ramírez; nosotros sostenemos las alturas.',
+        },
+        { type: 'objective', objectiveId: 'a3_resistir', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
@@ -433,18 +548,48 @@ export const mTarapaca: MissionDef = {
       id: 't_resistir',
       condition: { type: 'objective', objectiveId: 'a3_resistir', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'convoy_obras' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · Noche del 27 de noviembre',
+          title: 'La retirada',
+          image: 'media/tarapaca/intro-convoy.webp',
+          text: 'La quebrada es peruana, pero la provincia no: el ejército no tiene con qué sostenerla. Esa misma noche emprende la retirada hacia Arica por la sierra, veinte días de marcha. Lleva víveres al convoy y arma las cargas.',
+        },
+        { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
+        { type: 'camera', pos: CONVOY, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_convoy',
+      condition: { type: 'objective', objectiveId: 'a4_viveres', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 7,
+          text: '—Los víveres están en el camino. Que armen las cargas: la sierra es larga y no hay agua.',
+        },
+        { type: 'objective', objectiveId: 'a4_convoy', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_marcha',
+      condition: { type: 'objective', objectiveId: 'a4_convoy', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'convoy' },
         {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
           text: '—La quebrada es nuestra, pero la provincia no. Recojan los cañones y emprendamos la retirada por la sierra: Arica nos espera.',
         },
-        { type: 'objective', objectiveId: 'a3_retirada', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_retirada', state: 'activate', announce: true },
       ],
     },
     {
       id: 't_retirada',
-      condition: { type: 'objective', objectiveId: 'a3_retirada', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a4_retirada', state: 'completed' },
       effects: [
         {
           type: 'dialogue',

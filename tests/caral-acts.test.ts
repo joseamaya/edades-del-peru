@@ -171,6 +171,21 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a3_prosperidad')).toBe('completed');
   });
 
+  it('keeps a beat that was active from the start counting across a load', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    const save = mission.toSave();
+    // A beat active from the start has no timestamp and counts from 0 (Arica's parley, saved at 4 s).
+    mission.applySave({
+      ...save,
+      timer: 4,
+      objState: save.objState.map(([id, st]) => [id, id === 'a3_prosperidad' ? 'activo' : st]),
+      activatedAt: [],
+    });
+    expect(mission.getObjectiveProgress('a3_prosperidad')?.current).toBe(4);
+  });
+
   it('waits for a beach cohort before the community departs', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});

@@ -280,7 +280,7 @@ Definition of Done and the building audit see
   viewing angle (fresnel). It costs an extra scene pass, so it only runs with the cinematic set on and the
   applied quality ≠ `low`; the region `atmosphere` still supplies the aerial perspective. That pass was the
   largest single item in a late-view frame (~9.6 ms of 36.5 on the reference iGPU, `bench_scene.mjs
-  --no-refraction`), so the target is re-drawn every **second** frame (`RuntimeController.refractionFrame`)
+--no-refraction`), so the target is re-drawn every **second** frame (`RuntimeController.refractionFrame`)
   and the shader keeps the previous reflection in between; a half-resolution, wave-distorted sample one frame
   behind is invisible, and the frame gets the pass back (backlog B13). The cadence restarts whenever the pass is
   gated off or the refraction target is resized, so the first frame back is never blank.
@@ -804,7 +804,7 @@ Definition of Done and the building audit see
   (5 soldiers + 2 cavalry + 1 arcabucero; 4 soldiers + 1 cavalry); Miraflores' line core is six and its
   assault column is six infantry + two riflemen without the siege battery. These change the simulation of
   m_vilcabamba and m_miraflores, so `REPLAY_VERSION` is 42 (it rejects every stored replay). Guarded by the
-  seven `release-playtest` missions, the three mission specs, `campaign-completable` and
+  seven missions of the (since retired) `release-playtest`, the three mission specs, `campaign-completable` and
   `tests/campaign-forces.test.ts` (the Miraflores infantry-only guard).
 - **Scripted offensives** (2026-11-22): Chimú and Cusco 1536 declare `enemy.attacks: false`.
   `AI.launchAttack` sends every soldier toward a building of its choosing, so the authored counterattack,
@@ -879,7 +879,7 @@ Definition of Done and the building audit see
   only, so the two-pass frame is guarded by the draw-call budgets (#455).
 - **Particles have two layers, and blending is the look**: smoke and dust stay on the normal-blended layer;
   fire, sparks, explosions and flares go to the additive one, because a glow adds light but cannot darken.
-  That cuts both ways: an *additive* flame over a sunlit roof desaturates to a white blob, so the mission fires
+  That cuts both ways: an _additive_ flame over a sunlit roof desaturates to a white blob, so the mission fires
   (`src/campaign/Mission.ts`) emit a normal-blended flame body (`emissive: false`) and keep only the embers
   additive. A fire emitted with `plume` is born across `spread` and climbs (a negative `gravity` beats the
   per-frame drag); without both, any `count` piles into a single round candle. `plume` is opt-in so the

@@ -5,13 +5,14 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the República arc's own in-engine intro, briefing and epilogue images:
- * Tarapacá (quebrada, heights, retreat), Miraflores (Lima, redoubts, withdrawal)
- * and La Breña (Mantaro, ambush pass, Concepción). Game captures, never photographs.
+ * Tarapacá (quebrada, heights, the midday rancho and the retreat's convoy at their site phases), Miraflores (the
+ * line in the truce, the fascine trench and the field ambulance at their site phases, the redoubts)
+ * and La Breña (Mantaro, the galgas and the communities' depot at their site phases, Concepción). Game captures, never photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
  * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.
  *
- * Usage: node scripts/capture_republica_arc.mjs [--only=ID]
+ * Usage: node scripts/capture_republica_arc.mjs [--mission=ID] [--only=ID]
  */
 const only = cliArg('only', '');
 const onlyMission = cliArg('mission', '');
@@ -33,17 +34,44 @@ const SHOTS = [
     height: 42,
     time: 0.5,
   },
+  // La quebrada, Act III: the rations piled on the quebrada floor in the midday pause (`rancho_obras`), the
+  // village behind.
   {
     mission: 'm_tarapaca',
     dir: 'tarapaca',
-    id: 'retirada',
-    cinematic: { center: [140, 140], eye: [-34, 18, 38], look: [0, 3, 0], fov: 52, time: 0.35 },
+    id: 'rancho',
+    phase: 'rancho_obras',
+    cinematic: { center: [100, 140], eye: [18, 12, -16], look: [0, 2, 0], fov: 50, time: 0.5 },
+  },
+  // Act IV: the retreat's loads made up on the road to the sierra (`convoy_obras`), at dusk.
+  {
+    mission: 'm_tarapaca',
+    dir: 'tarapaca',
+    id: 'convoy',
+    phase: 'convoy_obras',
+    cinematic: { center: [132, 92], eye: [-16, 14, 24], look: [0, 2, 0], fov: 50, time: 0.3 },
   },
   {
     mission: 'm_tarapaca',
     dir: 'tarapaca',
     id: 'epilogo',
     cinematic: { center: [96, 168], eye: [26, 18, -34], look: [0, 3, 0], fov: 50, time: 0.24 },
+  },
+  // Los reductos, Act I: the truce, the village and the redoubt line beyond it (`linea`).
+  {
+    mission: 'm_miraflores',
+    dir: 'miraflores',
+    id: 'linea',
+    phase: 'linea',
+    cinematic: { center: [112, 194], eye: [6, 24, -44], look: [0, 2, 0], fov: 50, time: 0.45 },
+  },
+  // Act II: the fascine trench going up between redoubts 1 and 2, in Cáceres' sector (`trinchera_obras`).
+  {
+    mission: 'm_miraflores',
+    dir: 'miraflores',
+    id: 'trinchera',
+    phase: 'trinchera_obras',
+    cinematic: { center: [92, 192], eye: [-18, 12, -20], look: [0, 2, 0], fov: 50, time: 0.5 },
   },
   {
     mission: 'm_miraflores',
@@ -57,7 +85,9 @@ const SHOTS = [
     mission: 'm_miraflores',
     dir: 'miraflores',
     id: 'retirada',
-    cinematic: { center: [112, 190], eye: [-30, 16, 36], look: [0, 3, 0], fov: 52, time: 0.35 },
+    // Act IV: the field ambulance being set up on the road to Lima as the line gives way (`ambulancia_obras`).
+    phase: 'ambulancia_obras',
+    cinematic: { center: [110, 160], eye: [18, 12, 24], look: [0, 2, 0], fov: 50, time: 0.32 },
   },
   {
     mission: 'm_miraflores',
@@ -73,13 +103,13 @@ const SHOTS = [
     height: 48,
     time: 0.55,
   },
+  // La Breña, Act II: the comuneros stacking the galgas on the slope above the pass (`galgas_obras`).
   {
     mission: 'm_brena',
     dir: 'brena',
     id: 'galgas',
-    at: [154, 141],
-    height: 44,
-    time: 0.5,
+    phase: 'galgas_obras',
+    cinematic: { center: [158, 152], eye: [-12, 10, 16], look: [0, 1, 0], fov: 50, time: 0.5 },
   },
   {
     mission: 'm_brena',
@@ -88,6 +118,14 @@ const SHOTS = [
     at: [180, 95],
     height: 44,
     time: 0.45,
+  },
+  // Act IV: the communities' depot south of Concepción, loads being made up for the montoneras (`acopio_obras`).
+  {
+    mission: 'm_brena',
+    dir: 'brena',
+    id: 'acopio',
+    phase: 'acopio_obras',
+    cinematic: { center: [164, 120], eye: [-16, 11, 18], look: [0, 1, 0], fov: 50, time: 0.36 },
   },
   {
     mission: 'm_brena',
@@ -129,13 +167,10 @@ try {
         if (g.getPaused()) g.togglePause();
         g.applyQualityPreset('high');
         if (shot.mission === 'm_miraflores') {
-          // 20 m apart, so the three read as one line inside the card's frame.
-          for (const x of [92, 112, 132]) g.spawnScriptedBuilding('fortress', 0, x, 190);
-        }
-        if (shot.mission === 'm_brena' && shot.id === 'galgas') {
-          // The card is the pass the column has to cross, so stage the column the ambush waits for.
-          const [x, z] = shot.at;
-          for (let i = 0; i < 6; i++) g.spawnScriptedUnit('chile_infante', 1, x - 6 + i * 2.4, z + 12 + i * 0.6);
+          // The overhead card stages them 20 m apart, so the three read as one line inside its frame; the
+          // phased act cards use the mission's own nodes, which leave the trench between redoubts 1 and 2 clear.
+          const xs = shot.phase ? [72, 112, 152] : [92, 112, 132];
+          for (const x of xs) g.spawnScriptedBuilding('fortress', 0, x, 190);
         }
         g.trees.kitLod0Radius = 60;
         g.sky.setTimeOfDay(shot.time ?? 0.5);
@@ -143,6 +178,15 @@ try {
         for (let i = 0; i < 30; i++) {
           g.update(0.05, t);
           t += 0.05;
+        }
+        if (shot.phase) {
+          // The four-act missions' cards open on a site phase: capture the works the act raises.
+          g.setSitePhase(shot.phase);
+          for (let i = 0; i < 20; i++) {
+            document.querySelector('.ed-mission-card')?.remove();
+            g.update(0.05, t);
+            t += 0.05;
+          }
         }
         if (shot.cinematic) {
           const { eye, look, fov, time, center } = shot.cinematic;

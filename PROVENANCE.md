@@ -706,14 +706,16 @@ slot is absent (offline / without assets).
 
 ### Arica intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/arica/intro-epilogo.webp` (960x540, WebP q58).
+- **Location**: `public/media/arica/intro-{parlamento,bombardeo,morro,asalto,epilogo}.webp` (960x540, WebP q58).
 - **Source**: captured from the game itself by `scripts/capture_arica_intro.mjs` on the 256 m Arica
   transect: the port terrace and cuartel, the battery with the Pacific behind it, the assault view and a
   low cinematic epilogue over the battery. Rendered without the HUD at 1600x900 and resized with `sharp`.
   Regenerate with `node scripts/capture_arica_intro.mjs` (one with `--only=ID`) after art changes.
 - **Runtime**: the briefing and the "Tu senda" card use the approved Blender render
   `media/generated/campaigns/republica/m9_guerra_pacifico/intro.webp`; the intro beats are cinema stills
-  (`cine-*`, below); the victory epilogue uses `intro-epilogo`.
+  (`cine-*`, below); the four act cards use `intro-{parlamento,bombardeo,morro,asalto}` (2026-12-07, captured
+  at the site phases their cards open on: the eastern parapets going up and standing, the Morro's last line
+  going up and standing, inferred abstractions); the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored Arica heightfield, the low-poly `arica_site` battery,
   the procedural port terrace and the units). They are recreations of the game's own scenes: never
   historical photographs, and not Blender renders (so not in `src/art/manifest.json`). The Morro is
@@ -849,8 +851,14 @@ slot is absent (offline / without assets).
   missions: the Tarapacá quebrada, the Miraflores redoubt line, the Mantaro valley and the Huamachuco
   heights. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
   `node scripts/capture_republica_arc.mjs --mission=ID --only=ID` after art changes.
-- **Runtime**: `m_tarapaca` uses `intro-{quebrada,alturas,retirada,epilogo}`; `m_miraflores` uses
-  `intro-{reductos,retirada,epilogo}`; `m_brena` uses `intro-{mantaro,galgas,huamachuco,epilogo}`.
+- **Runtime**: `m_tarapaca` uses `intro-{quebrada,alturas,rancho,convoy,epilogo}` (2026-12-07: `intro-rancho` and `intro-convoy` show the army's rancho and the retreat's convoy, inferred abstractions, at the site phases their act cards open on; `intro-retirada` was retired); `m_miraflores` uses
+  `intro-{linea,trinchera,reductos,retirada,epilogo}` (2026-12-08: `intro-linea`, `intro-trinchera` and the
+  recaptured `intro-retirada` show the redoubt line in the truce, the fascine trench going up and the field
+  ambulance on the road to Lima, inferred abstractions, at the site phases their act cards open on, with the
+  three redoubts staged at the mission's nodes; `intro-reductos` was recaptured with the earthwork redoubts); `m_brena` uses
+  `intro-{mantaro,galgas,huamachuco,acopio,epilogo}` (2026-12-08: the recaptured `intro-galgas` and the new
+  `intro-acopio` show the galgas going up above the pass and the communities' depot south of Concepción,
+  inferred abstractions, at the site phases their act cards open on).
 - **Content**: project-owned game renders (the reused Arica desert terrace, the Lima colonial kit at the
   `ciudad` phase and the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
   abstractions where the repo has no surveyed heightfield (Tarapacá, La Breña); they are recreations of

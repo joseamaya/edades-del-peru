@@ -2,6 +2,7 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import { highValleyVegetation } from '../../../model/defs/profiles';
 import { MANTARO_HEIGHTFIELD } from '../../../model/defs/mantaroHeightmap';
 import type { MissionDef } from '../../types';
+import { BRENA_ACOPIO_FRONT, BRENA_GALGAS_REAR } from '../../../model/defs/brenaWorks';
 
 // La Breña: the Mantaro communities, the ambush pass and the July 1882 offensive on the Chilean garrisons of
 // the valley. Huamachuco (La Libertad, 1883) is ~540 km north and is told in the epilogue, not placed here.
@@ -22,6 +23,11 @@ const BRENA_OROYA = { x: 0.64, z: 0.2 } as const;
 const BRENA_HUANCAYO_ROAD = { x: 0.7, z: 0.55 } as const;
 /** An anchor (0..1) as a world point on the 256 m map. */
 const brenaWorld = (a: { x: number; z: number }) => ({ x: a.x * 256, z: a.z * 256 });
+// Behind the galgas (Act II) and in front of the communities' depot (Act IV): deliveries and work turns.
+const GALGAS = { dx: BRENA_GALGAS_REAR.x, dz: BRENA_GALGAS_REAR.z };
+const ACOPIO = { dx: BRENA_ACOPIO_FRONT.x, dz: BRENA_ACOPIO_FRONT.z };
+// A work turn feeds the crew: 1.5 food/s, like the other four-act missions.
+const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
 
 export const mBrena: MissionDef = {
   id: 'm_brena',
@@ -70,8 +76,18 @@ export const mBrena: MissionDef = {
       y: 5,
       heightField: MANTARO_HEIGHTFIELD,
       focus: BRENA_CONCEPCION,
-      keepout: [{ x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.075, rz: 0.075 }],
-      buildKeepout: [{ x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.065, rz: 0.065 }],
+      keepout: [
+        { x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.075, rz: 0.075 },
+        // No grove grows over the galgas' slope or the depot, so both read from the pass and the road.
+        { x: 158 / 256, z: 150 / 256, rx: 0.07, rz: 0.06 },
+        { x: 164 / 256, z: 116 / 256, rx: 0.06, rz: 0.05 },
+      ],
+      buildKeepout: [
+        { x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.065, rz: 0.065 },
+        // The galgas above the pass and the communities' depot south of Concepción (`brenaWorks.ts`).
+        { x: 158 / 256, z: 150 / 256, rx: 0.035, rz: 0.03 },
+        { x: 164 / 256, z: 116 / 256, rx: 0.045, rz: 0.035 },
+      ],
     },
     roads: [
       {
@@ -105,7 +121,8 @@ export const mBrena: MissionDef = {
   startingEra: Era.REPUBLIC,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 1400, wood: 900, silver: 1000, stone: 700 },
+  // The galgas are quarried: the stone delivery outweighs the starting stone. The communities feed the depot.
+  startingResources: { food: 700, wood: 900, silver: 1000, stone: 150 },
   start: {
     enemyOpeningUnits: false,
     units: [
@@ -255,7 +272,33 @@ export const mBrena: MissionDef = {
         { dx: BRENA_COMMUNITY_3.x * 256, dz: BRENA_COMMUNITY_3.z * 256 },
       ],
       radius: 14,
-      title: 'Organiza la red de comunidades del Mantaro',
+      title: 'Acto I · Organiza la red de comunidades del Mantaro',
+    },
+    {
+      id: 'a2_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 400,
+      step: 50,
+      heritageId: 'brena_galgas',
+      pos: GALGAS,
+      radius: 9,
+      hidden: true,
+      requires: 'a1_comunidades',
+      title: 'Acto II · Lleva 400 de piedra a las galgas sobre el paso',
+    },
+    {
+      id: 'a2_obra',
+      kind: 'hold',
+      pos: GALGAS,
+      radius: 8,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'galgas',
+      hidden: true,
+      requires: 'a2_piedra',
+      title: 'Acto II · Amontona las galgas: mantén obreros en la obra',
     },
     {
       id: 'a2_galgas',
@@ -265,8 +308,8 @@ export const mBrena: MissionDef = {
       time: 45,
       minUnits: 5,
       hidden: true,
-      requires: 'a1_comunidades',
-      title: 'Embosca la columna chilena en el paso',
+      requires: 'a2_obra',
+      title: 'Acto II · Embosca la columna chilena en el paso',
     },
     {
       id: 'a3_concepcion',
@@ -279,18 +322,44 @@ export const mBrena: MissionDef = {
       clearRadius: 28,
       hidden: true,
       requires: 'a2_galgas',
-      title: 'Asalta la guarnición chilena de Concepción',
+      title: 'Acto III · Asalta la guarnición chilena de Concepción',
     },
     {
-      id: 'a3_oroya',
+      id: 'a4_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 400,
+      step: 50,
+      heritageId: 'brena_acopio',
+      pos: ACOPIO,
+      radius: 9,
+      hidden: true,
+      requires: 'a3_concepcion',
+      title: 'Acto IV · Lleva 400 de comida al acopio de las comunidades',
+    },
+    {
+      id: 'a4_acopio',
+      kind: 'hold',
+      pos: ACOPIO,
+      radius: 8,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'acopio',
+      hidden: true,
+      requires: 'a4_viveres',
+      title: 'Acto IV · Arma las cargas de las montoneras: mantén obreros en el acopio',
+    },
+    {
+      id: 'a4_oroya',
       kind: 'hold',
       pos: { dx: BRENA_OROYA.x * 256, dz: BRENA_OROYA.z * 256 },
       radius: 18,
       time: 40,
       minUnits: 5,
       hidden: true,
-      requires: 'a3_concepcion',
-      title: 'Hostiga la retirada chilena hacia La Oroya',
+      requires: 'a4_acopio',
+      title: 'Acto IV · Hostiga la retirada chilena hacia La Oroya',
     },
     {
       id: 'a3_caceres',
@@ -301,12 +370,26 @@ export const mBrena: MissionDef = {
   ],
   triggers: [
     // The galgas are a prepared rockfall, not a 45 s wait: the first Chilean unit in the pass takes the hit.
+    // The column only marches once the galgas stand (`t_galgas_listas`).
     {
       id: 't_galgas',
       condition: { type: 'enemy_in_area', pos: { dx: BRENA_PASS.x * 256, dz: BRENA_PASS.z * 256 }, radius: 20 },
       effects: [
         { type: 'strike', pos: { dx: BRENA_PASS.x * 256, dz: BRENA_PASS.z * 256 }, radius: 20, damage: 60 },
         { type: 'dialogue', text: 'Las galgas caen sobre la columna chilena en el paso.' },
+      ],
+    },
+    {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 4 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · Sierra central, 1882',
+          title: 'Las comunidades',
+          image: 'media/brena/intro-mantaro.webp',
+          text: 'Lima ha caído y Cáceres ha salido a la sierra. En el valle del Mantaro la resistencia se apoya en las comunidades campesinas: organiza la red que dará víveres, combatientes y terreno.',
+        },
       ],
     },
     {
@@ -325,14 +408,15 @@ export const mBrena: MissionDef = {
       id: 't_comunidades',
       condition: { type: 'objective', objectiveId: 'a1_comunidades', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'galgas_obras' },
         {
           type: 'act',
           kicker: 'Acto II · Las galgas',
           title: 'La emboscada',
           image: 'media/brena/intro-galgas.webp',
-          text: 'La red de comunidades está en pie. Las columnas chilenas avanzan por los pasos; la resistencia prepara galgas y emboscadas.',
+          text: 'La red de comunidades está en pie. Una columna chilena saldrá de Concepción hacia el paso: lleva piedra a la ladera y que los comuneros amontonen las galgas antes de que llegue.',
         },
-        { type: 'objective', objectiveId: 'a2_galgas', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_piedra', state: 'activate', announce: true },
         {
           type: 'reinforce',
           owner: 0,
@@ -341,6 +425,34 @@ export const mBrena: MissionDef = {
           pos: { dx: BRENA_CAMP.x * 256, dz: BRENA_CAMP.z * 256 },
           radius: 12,
         },
+        { type: 'camera', pos: GALGAS, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_piedra',
+      condition: { type: 'objective', objectiveId: 'a2_piedra', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 7,
+          text: '—La piedra está en la ladera. Que los comuneros la amontonen tras el parapeto, sin que se vea desde el camino.',
+        },
+        { type: 'objective', objectiveId: 'a2_obra', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_galgas_listas',
+      condition: { type: 'objective', objectiveId: 'a2_obra', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'galgas' },
+        {
+          type: 'dialogue',
+          speaker: 'Cáceres',
+          duration: 8,
+          text: '—Las galgas están listas y la columna ya viene. Todos al paso: nadie dispara hasta que caigan las piedras.',
+        },
+        { type: 'objective', objectiveId: 'a2_galgas', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
@@ -388,13 +500,35 @@ export const mBrena: MissionDef = {
       id: 't_concepcion',
       condition: { type: 'objective', objectiveId: 'a3_concepcion', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'acopio_obras' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · 10 de julio de 1882',
+          title: 'El acopio',
+          image: 'media/brena/intro-acopio.webp',
+          text: 'Concepción ha caído y los chilenos evacúan el valle hacia La Oroya. Las comunidades traen sus víveres: llévalos al acopio, arma las cargas y que las montoneras no les den respiro.',
+        },
+        { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
+        { type: 'camera', pos: ACOPIO, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_viveres',
+      condition: { type: 'objective', objectiveId: 'a4_viveres', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a4_acopio', state: 'activate', announce: true }],
+    },
+    {
+      id: 't_acopio',
+      condition: { type: 'objective', objectiveId: 'a4_acopio', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'acopio' },
         {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—Concepción ha caído. Los chilenos evacúan el valle hacia La Oroya: que las montoneras no les den respiro.',
+          text: '—Las cargas están listas. Los chilenos marchan al norte por la margen este: a La Oroya, sin darles respiro.',
         },
-        { type: 'objective', objectiveId: 'a3_oroya', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_oroya', state: 'activate', announce: true },
         {
           // The evacuating column marches north up the east bank, out of the valley.
           type: 'wave',
@@ -414,7 +548,7 @@ export const mBrena: MissionDef = {
     },
     {
       id: 't_oroya',
-      condition: { type: 'objective', objectiveId: 'a3_oroya', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a4_oroya', state: 'completed' },
       effects: [
         {
           type: 'dialogue',

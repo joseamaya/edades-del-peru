@@ -23,9 +23,14 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * deliveries and work turns; 76: El cerco de Lima in four acts, with the provisions of the capital and the siege
  * battery before the Callao raised by deliveries and a work turn; 77: La Independencia in four acts, with the
  * review camp at Rancas and the bivouac on the pampa of Ayacucho raised by deliveries and work turns; 78: El último
- * bastión in four acts, with Salom's two siege batteries raised by deliveries and work turns).
+ * bastión in four acts, with Salom's two siege batteries raised by deliveries and work turns; 79: La quebrada in four
+ * acts, with the rancho of the oasis and the retreat's convoy raised by deliveries and work turns; 80: La Defensa de
+ * Arica in four acts, with the eastern forts' parapets and the Morro's last line raised by deliveries and work
+ * turns; 81: Los reductos in four acts, with the truce's fascine trench and the field ambulance raised by
+ * deliveries and work turns; 82: El brujo de los Andes in four acts, with the galgas above the pass and the
+ * communities' depot raised by deliveries and work turns).
  */
-export const REPLAY_VERSION = 78;
+export const REPLAY_VERSION = 82;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

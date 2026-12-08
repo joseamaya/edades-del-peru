@@ -1,5 +1,8 @@
+import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
+import { tarapacaWorksBlockers } from '../src/model/defs/tarapacaWorks';
+import { aricaWorksBlockers } from '../src/model/defs/aricaWorks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARCH_SURFACES } from '../src/rendering/architectureKit';
@@ -210,7 +213,8 @@ describe('republican layouts', () => {
   });
 
   it('is the collision each site uses', () => {
-    expect(AUTHORED_SITES.arica_site.blockers).toEqual(aricaCityBlockers());
+    // Arica adds the garrison's parapets, which stand by phase.
+    expect(AUTHORED_SITES.arica_site.blockers).toEqual([...aricaCityBlockers(), ...aricaWorksBlockers()]);
     // The Real Felipe adds Salom's siege batteries, which stand by phase.
     expect(AUTHORED_SITES.real_felipe_site.blockers).toEqual([
       ...realFelipeCityBlockers(),
@@ -219,10 +223,12 @@ describe('republican layouts', () => {
     expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual([
       ...tarapacaCityBlockers(),
       ...citySkirtBlockers('tarapaca_site'),
+      ...tarapacaWorksBlockers(),
     ]);
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),
       ...citySkirtBlockers('miraflores_site'),
+      ...mirafloresWorksBlockers(),
     ]);
     for (const id of ['arica_site', 'real_felipe_site', 'tarapaca_site', 'miraflores_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);
