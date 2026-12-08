@@ -962,8 +962,13 @@ export class RuntimeController {
       u.view?.faceHealthBar(this.game.camera.camera.quaternion);
     }
     // The extras behind the formed waves follow the men they march with (WaveExtras.ts).
-    const bodies = this.game.mission?.battleGroups.waveBodies;
-    if (bodies && !this.game.headless) {
+    // The player's formed bodies march with them too.
+    const player = this.game.playerBodies;
+    player.prune((id) => this.game.units.get(id)?.dead === false);
+    const waves = this.game.mission?.battleGroups.waveBodies ?? [];
+    const bodies = player.bodies.length > 0 ? [...waves, ...player.bodies] : waves;
+    // Once a crowd exists, keep syncing: an empty list is what melts the last one away.
+    if ((bodies.length > 0 || this.waveExtras) && !this.game.headless) {
       this.waveExtras ??= new WaveExtras(this.game.scene, {
         units: this.game.units,
         heightAt: (x, z) => this.game.terrain.getHeight(x, z),

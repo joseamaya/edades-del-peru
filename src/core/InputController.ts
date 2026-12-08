@@ -681,8 +681,12 @@ export class InputController {
         const at = slotToWorld(target, fwd, slots[i]);
         u.issueGroupMove(target, shared, { x: at.x - target.x, z: at.z - target.z }, slowest, !this.shiftQueue);
       });
+      // The soldiers stand as a formed body, with extras behind them; workers do not form ranks.
+      this.game.playerBodies.release(units.map((u) => u.id));
+      this.game.playerBodies.form(units.filter((u) => u.kind !== UnitKind.WORKER).map((u) => u.id));
       return;
     }
+    this.game.playerBodies.release(units.map((u) => u.id));
     const spread = preset === 'dispersed' ? spacing * 1.7 : spacing;
     let idx = 0;
     for (const u of units) {

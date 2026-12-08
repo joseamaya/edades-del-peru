@@ -472,5 +472,29 @@ cuerpos formados.
   porque el arma cuelga del hueso de la mano y cambia con la unidad.
 - **Soldados lejanos instanciados con animación horneada en textura (VAT)**: es lo que llevaría la
   escena a 200–300 hombres simulados. Es el paso caro.
-- **Figurantes para el ejército del jugador**: hoy solo los llevan las oleadas enemigas, que son las que
-  la moral sigue.
+- **Figurantes para el ejército del jugador**: hechos en la séptima entrega (sección 11).
+
+## 11. Séptima entrega: figurantes del jugador
+
+Los figurantes de la sección 10 solo marchaban detrás de las oleadas enemigas, así que el ejército del
+jugador se veía corto frente al realista. En Junín o Ayacucho, los patriotas formaban columnas tan
+densas como las de sus enemigos. Ahora los dos lados llevan figurantes.
+
+- **Cuerpo formado** (`src/game/playerBodies.ts`). Lo forman los soldados que el jugador mueve en una
+  orden de época (hueste, línea de fuego, columna u orden abierto), con al menos 4 hombres. Los obreros
+  no forman filas. Cada cuerpo lleva detrás sus figurantes, con la misma regla que una oleada: 1,5 por
+  hombre y 60 como máximo.
+- **Cuándo se deshace:**
+  - Las bajas reducen los figurantes en proporción.
+  - Un hombre que recibe otra orden (mover en caja, en línea o disperso, atacar, detener) sale del cuerpo.
+    Cuenta como ido, no como caído: el cuerpo queda entero con los que siguen.
+  - El fuego por filas no deshace el cuerpo, porque es la orden de una línea formada.
+  - Un cuerpo que se queda con menos de 4 hombres, o sin ninguno vivo, se disuelve, y sus figurantes se
+    desvanecen.
+  - Volver a formar a parte de los hombres en otra orden de época los saca de su cuerpo y forma uno nuevo.
+- **El jugador no se desbanda.** La moral sigue siendo solo del enemigo (sección 8), así que los
+  figurantes del jugador solo caen con las bajas o con las órdenes.
+- **Solo imagen.** Como los del enemigo: los cuerpos no se guardan en la partida ni en la repetición.
+  Una partida cargada empieza sin cuerpos hasta que el jugador vuelva a formar a sus hombres.
+- **Coste.** Igual que una oleada: una llamada de dibujo y una de sombra por cuerpo, y unos 800 triángulos
+  por figurante. El bench de batalla no cambia, porque no da órdenes al jugador.
