@@ -24,8 +24,11 @@ export const RIG_LOD_RATIO = 0.3;
 const RIG_LOD_ERROR = 0.03;
 /** Parts under this many triangles are not worth a second index buffer. */
 const MIN_TRIANGLES = 120;
-/** Facial detail invisible at the far distance; hiding it saves a draw call per figure. */
-const FAR_HIDDEN = /^Eyebrows_/;
+/**
+ * Facial detail invisible at the far distance, where a face is a few pixels: hiding the brows and the eyes
+ * saves a draw call each per figure, with no visible change.
+ */
+const FAR_HIDDEN = /^(Eyebrows|Eyes)_/;
 
 let ready = false;
 let readyPromise: Promise<boolean> | null = null;
