@@ -1008,7 +1008,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     scale: aricaLength(0.8),
     origin: ARICA_SITE_POINT,
     anchor: ARICA_SITE_POINT,
-    cameraHeight: 64,
+    // With the site-biased +10 the opening settles at 64, close to the other campaigns' 54-60 (it was 74:
+    // the garrison read as specks under the Morro).
+    cameraHeight: 54,
     framing: 'site-biased',
     heightField: {
       size: ARICA_HEIGHTMAP_SIZE,
