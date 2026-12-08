@@ -20,9 +20,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * four acts, with the galgas of Huayna Pucará and the court's cargo raised by deliveries and work turns; 74: La
  * Gran Rebelión in four acts, with the provisions at Tungasuca and the siege line raised by deliveries and work
  * turns; 75: La Junta del Cusco in four acts, with the expedition ramada and the Llalli battery raised by
- * deliveries and work turns).
+ * deliveries and work turns; 76: El cerco de Lima in four acts, with the provisions of the capital and the siege
+ * battery before the Callao raised by deliveries and a work turn).
  */
-export const REPLAY_VERSION = 75;
+export const REPLAY_VERSION = 76;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

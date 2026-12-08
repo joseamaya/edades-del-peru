@@ -5,7 +5,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Independencia arc's own in-engine intro, briefing, act-card and epilogue images:
- * the Lurín road, the Plaza Mayor and the Callao coast for m_lima_1821; the bastion,
+ * the capital from the patriot camp, the Plaza Mayor, the siege battery and the Callao for m_lima_1821; the bastion,
  * the batteries and the siege camp for m_real_felipe; the works the four-act missions raise by deliveries
  * and work turns, at the site phase (`phase`) their card opens on. These are game captures, never
  * historical photographs.
@@ -27,13 +27,30 @@ const SHOTS = [
     height: 38,
     time: 0.62,
   },
+  // El cerco de Lima, Act I: the capital from the patriot camp north of the Rímac, the roads that feed it and
+  // the Callao on the coast.
+  {
+    mission: 'm_lima_1821',
+    dir: 'lima-1821',
+    id: 'lurin',
+    phase: 'ciudad',
+    cinematic: { center: [90, 110], eye: [-6, 30, -58], look: [0, 2, 8], fov: 52, time: 0.33 },
+  },
+  // Act III: the siege battery going up before the Callao (`sitio_obras`), the fortresses beyond.
+  {
+    mission: 'm_lima_1821',
+    dir: 'lima-1821',
+    id: 'sitio',
+    phase: 'sitio_obras',
+    cinematic: { center: [68, 100], eye: [24, 10, -12], look: [-2, 2, 2], fov: 50, time: 0.4 },
+  },
+  // Act IV: the finished battery facing the Callao (`sitio`), where the line waits for Canterac.
   {
     mission: 'm_lima_1821',
     dir: 'lima-1821',
     id: 'callao',
-    at: [58, 119],
-    height: 34,
-    time: 0.55,
+    phase: 'sitio',
+    cinematic: { center: [66, 102], eye: [24, 12, 16], look: [-2, 2, -2], fov: 50, time: 0.3 },
   },
   {
     mission: 'm_lima_1821',

@@ -437,13 +437,15 @@ slot is absent (offline / without assets).
 
 ### Lima 1821 intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/lima-1821/intro-{plaza,callao,epilogo}.webp` (960×540, WebP q58, 15–60 KB each, world labels
+- **Location**: `public/media/lima-1821/intro-{plaza,callao,epilogo,lurin,sitio}.webp` (960×540, WebP q58, 15–60 KB each, world labels
   hidden). The cards were 640×360 WebP q28 until #680: the chapter card already names the place, and the half-size
   cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
 - **Source**: captured from the game itself by `scripts/capture_independencia_arc.mjs` on the 1821 Lima
-  coast transect: the Lurín road and patriot camp, the Plaza Mayor, the Callao beach and a low epilogue.
-  Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_independencia_arc.mjs --only=ID` after art changes.
+  coast transect: the capital seen from the patriot camp (Act I), the Plaza Mayor, the siege battery going up
+  before the Callao (`sitio_obras`, Act III), the finished battery (`sitio`, Act IV; recaptured 2026-12-07 when
+  the mission gained its four acts) and a low epilogue. The battery's placement and plan are an inferred
+  reconstruction. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
+  `node scripts/capture_independencia_arc.mjs --mission=m_lima_1821 [--only=ID]` after art changes.
 - **Runtime**: the briefing uses `intro-plaza`; the intro beats are cinema stills (`cine-*`, below); the
   Act II/III cards use `intro-plaza` and `intro-callao`; the epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (the reused `lima_site` colonial kit at the `ciudad` phase and the

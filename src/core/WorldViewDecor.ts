@@ -40,6 +40,12 @@ import {
   JUNTA_INDEPENDENCE_WORKS_LAYOUT,
   JUNTA_PHASE_PLAN,
 } from '../model/defs/juntaWorks';
+import {
+  LIMA_1821_CREWS,
+  LIMA_1821_CUSCO_WORKS_LAYOUT,
+  LIMA_1821_INDEPENDENCE_WORKS_LAYOUT,
+  LIMA_1821_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/lima1821Works';
 import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import {
@@ -396,6 +402,42 @@ export class WorldViewDecor {
         colonial.setPhase(this.game.sitePhase);
         applyFowToObject(colonial.group, this.game.fowUniforms);
         this.game.colonialSite = colonial;
+      }
+      if (def.id === 'lima_site' && (this.game.mission?.def.id ?? this.game.settings.missionId) === 'm_lima_1821') {
+        // El cerco de Lima: the siege battery before the Callao going up (Cusco kit works), then the gun
+        // platform (Republican kit) between two earthworks (Independence kit), by phase.
+        const plan = def.phases ?? COLONIAL_PHASE_PLAN;
+        spawnKitCity('cusco_city', 'cusco', LIMA_1821_CUSCO_WORKS_LAYOUT, plan, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('republic_city', 'republic', LIMA_1821_REPUBLIC_WORKS_LAYOUT, plan, (city) => {
+          this.game.republicCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', LIMA_1821_INDEPENDENCE_WORKS_LAYOUT, plan, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The Expedition's soldiers dig the battery and keep watch behind it.
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const crew = (spec: (typeof LIMA_1821_CREWS)[keyof typeof LIMA_1821_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: soldier,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(LIMA_1821_CREWS.diggers),
+            crew(LIMA_1821_CREWS.watch, {
+              workersFor: () => 0,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
       }
       if (def.id === 'cusco_junta_site') {
         // La Junta del Cusco: the expedition ramada and the battery works are Cusco kit pieces, the finished

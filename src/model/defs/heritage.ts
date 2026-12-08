@@ -52,7 +52,8 @@ export type HeritageBuildingId =
   | 'tupac_viveres'
   | 'tupac_trincheras'
   | 'junta_viveres'
-  | 'junta_bateria';
+  | 'junta_bateria'
+  | 'lima_bateria_callao';
 
 export type HeritageSector =
   | 'Áspero'
@@ -646,6 +647,17 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'artillería y cruce del río documentados; el trazado de la batería es inferido',
     citation: "O'Phelan 2014; Batalla de Umachiri; Dossier de la Junta del Cusco",
     sources: ['docs/historia/campanas/junta_cusco.md'],
+  },
+  lima_bateria_callao: {
+    id: 'lima_bateria_callao',
+    name: 'Batería del sitio del Callao',
+    sector: 'Independencia',
+    role: 'Las obras de la Expedición Libertadora frente a las fortalezas',
+    summary:
+      'Del 13 de julio al 19 de septiembre de 1821 el ejército de San Martín sitió por tierra las fortalezas del Callao mientras Cochrane las bloqueaba por mar. En septiembre Canterac bajó de la sierra, pasó entre las líneas patriotas sin que San Martín le diera batalla, entró en la plaza y se retiró; La Mar capituló poco después. El sitio está documentado; el lugar y el trazado de esta batería son una reconstrucción inferida.',
+    confidence: 'sitio y paso de Canterac documentados; la batería es inferida',
+    citation: 'Paz Soldán 1868, Historia del Perú independiente; Anna 1979; Dossier del cerco de Lima',
+    sources: ['docs/historia/campanas/lima_1821.md'],
   },
 
   tambotoco_acequia: {

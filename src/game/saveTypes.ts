@@ -20,7 +20,7 @@ import type { MatchStatsSave } from './matchStats';
  * Bump on a breaking snapshot change and add its upgrade step in `saveMigrations.ts`; adding optional
  * fields is fine without a bump.
  */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export type { ResourceKind };
 

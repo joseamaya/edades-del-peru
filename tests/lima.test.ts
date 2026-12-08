@@ -26,9 +26,11 @@ describe('La Ciudad de los Reyes', () => {
     expect(site?.heightField?.worldSize).toBe(256);
     expect(site?.heightField?.size).toBe(129);
     expect(site?.heightField?.ground?.size).toBe(128);
-    expect(site?.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza']);
+    // The 1821 siege battery's proxy is only pickable from a phase the founding never reaches.
+    expect(site?.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza', 'lima_bateria_callao']);
     expect(site?.style).toBe('colonial');
-    expect(site?.phases?.phases).toEqual(['traza', 'obras', 'ciudad']);
+    // El cerco de Lima (1821) goes on past `ciudad` to its siege battery; the founding stops there.
+    expect(site?.phases?.phases).toEqual(['traza', 'obras', 'ciudad', 'sitio_obras', 'sitio']);
     const phases = LIMA.triggers.flatMap((t) =>
       t.effects.filter((fx) => fx.type === 'site_phase').map((fx) => (fx.type === 'site_phase' ? fx.phase : '')),
     );

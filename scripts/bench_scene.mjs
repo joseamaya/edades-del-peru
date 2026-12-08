@@ -302,8 +302,9 @@ const BUDGETS = {
   // 2026-12-07: Umachiri is now fought behind the battery on the Llalli's west bank (t_acto4): 598,428 / 486,
   // kit 16,146 / 10.
   m_junta_cusco_battle: { sceneTriangles: 620_000, sceneDrawCalls: 570, kitTriangles: 16_500, kitDrawCalls: 11 },
-  // m_lima_1821: 838,770 / 692, 74 rigs.
-  m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 76_000, kitDrawCalls: 21 },
+  // m_lima_1821: 838,770 / 692, 74 rigs. 2026-12-07: the battle row is Canterac against the siege line
+  // (`t_acto4`), framed on the groves east of the battery: 861,606 / 639, kit 81,112 / 20.
+  m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 84_000, kitDrawCalls: 21 },
   // m8_independencia: 563,219 / 364, 28 rigs.
   // 2026-12-07 (`--gpu`, period tactics): the squadron trots then gallops onto Junín, so the framed centroid
   // moves on; 592,266 / 404. Re-recorded ~8 % over.
@@ -377,7 +378,7 @@ const BATTLE_STAGES = {
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
   m7_tupac_amaru: { triggers: ['t_cerco'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto4'], seconds: 15 },
-  m_lima_1821: { triggers: ['t_plaza'], seconds: 15 },
+  m_lima_1821: { triggers: ['t_acto4'], seconds: 15 },
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },

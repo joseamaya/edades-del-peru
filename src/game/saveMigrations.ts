@@ -140,6 +140,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_junta_cusco') return null;
     return { ...save, version: 22 };
   },
+  // v22 → v23 rebuilt m_lima_1821 into four acts (the roads, the proclamation, the siege battery, Canterac)
+  // with site phases: a mid-mission save points at objectives that no longer exist.
+  22: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_lima_1821') return null;
+    return { ...save, version: 23 };
+  },
 };
 
 export type MigrationResult =

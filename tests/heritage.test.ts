@@ -56,6 +56,7 @@ describe('campaign heritage buildings', () => {
       'tupac_trincheras',
       'junta_viveres',
       'junta_bateria',
+      'lima_bateria_callao',
       'tambotoco_acequia',
       'tambotoco_inticancha',
     ]);

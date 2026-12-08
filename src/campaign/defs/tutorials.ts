@@ -461,7 +461,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Fast fragile raiders, and a proclamation made from a heritage card.
+  // Fast fragile raiders, provisions carried to the Plaza Mayor, a proclamation made from a heritage card and
+  // the siege battery raised by a delivery and a work turn.
   m_lima_1821: {
     advisor: { name: 'José de San Martín', portrait: 'san_martin' },
     steps: [
@@ -471,10 +472,22 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'selectUnit', unitKind: UnitKind.PATRIOTA_MONTONERA },
       },
       {
+        id: 'viveres',
+        text: 'Una capital cercada pasa hambre: recoge comida con los obreros, llévalos a la Plaza Mayor y usa «Entregar materiales» en su ficha.',
+        gateObjective: 'a2_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_viveres' },
+      },
+      {
         id: 'plaza',
         text: 'Proclamar es usar una ficha: lleva una unidad a la Plaza Mayor, haz clic sobre ella y pulsa el botón de su ficha. No hace falta asaltar la ciudad.',
         gateObjective: 'a2_plaza',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_plaza' },
+      },
+      {
+        id: 'bateria',
+        text: 'Un sitio se cava: lleva piedra a las obras frente al Callao y entrégala en su ficha. Mientras los obreros levantan la batería, deja la infantería delante en postura «Defensivo» para recibir la salida de La Mar.',
+        gateObjective: 'a3_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
       },
     ],
   },

@@ -28,7 +28,9 @@ test('m_lima_1821 cuts the Lurín road with real move orders', async ({ page }) 
 
     const dt = 1 / 60;
     let t = 0;
-    for (let i = 0; i < Math.ceil(100 / dt) && !g.mission.ended; i++) {
+    // The montoneras march about 100 m and hold the road 45 s; the Act I card is read and closed on the way.
+    for (let i = 0; i < Math.ceil(130 / dt) && !g.mission.ended; i++) {
+      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(dt, t);
       t += dt;
     }

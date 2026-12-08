@@ -9,7 +9,7 @@ describe('independence campaign contract', () => {
     const sanMartin = lima.objectives.find((o) => o.id === 'a2_san_martin')!;
     expect(sanMartin.hidden).toBeUndefined();
     expect(sanMartin.requires).toBeUndefined();
-    const sitio = lima.triggers.find((tr) => tr.id === 't_plaza');
+    const sitio = lima.triggers.find((tr) => tr.id === 't_acto4');
     const wave = sitio?.effects.find((fx) => fx.type === 'wave');
     expect(wave?.type).toBe('wave');
     if (wave?.type !== 'wave') return;

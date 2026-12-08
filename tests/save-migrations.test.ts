@@ -179,6 +179,13 @@ describe('save migrations', () => {
     const m2V21 = snapshot(21);
     m2V21.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V21).status).toBe('migrated');
+    // El cerco de Lima was rebuilt into four acts, with the provisions and the siege battery raised by work turns.
+    const oldLima1821 = snapshot(22);
+    oldLima1821.settings = { missionId: 'm_lima_1821' } as never;
+    expect(migrateSave(oldLima1821).status).toBe('too-old');
+    const m2V22 = snapshot(22);
+    m2V22.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V22).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

@@ -92,7 +92,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('halts the line at firing range, fires by ranks, then goes in with the bayonet', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
-    const wave = fire(g, 't_plaza');
+    const wave = fire(g, 't_acto4');
     const riflemen = wave.filter((u) => u.kind === UnitKind.RIFLEMAN);
     const foot = wave.filter((u) => unitClassFor(u.kind) !== 'cavalry');
     expect(g.mission!.battleGroups.phaseOf(foot[0].id)).toBe('march');
@@ -174,7 +174,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('breaks a wave that has lost half its men, runs it home and rallies it there', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
-    const wave = fire(g, 't_plaza');
+    const wave = fire(g, 't_acto4');
     const home = {
       x: wave.reduce((s, u) => s + u.pos.x, 0) / wave.length,
       z: wave.reduce((s, u) => s + u.pos.z, 0) / wave.length,
@@ -211,7 +211,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('keeps a broken wave broken through save and load', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
-    const wave = fire(g, 't_plaza');
+    const wave = fire(g, 't_acto4');
     for (const u of wave.slice(0, Math.ceil(wave.length / 2))) u.takeDamage(1e6, -1);
     step(g, 1);
     const save = g.mission!.toSave();

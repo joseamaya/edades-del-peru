@@ -24,6 +24,7 @@ import {
   cusco1536WorksBlockers,
 } from './cusco1536Works';
 import { JUNTA_BATERIA, JUNTA_PHASE_PLAN, JUNTA_VIVERES, juntaWorksBlockers } from './juntaWorks';
+import { LIMA_1821_PHASES, LIMA_1821_SITIO, lima1821WorksBlockers } from './lima1821Works';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
   VILCABAMBA_FARDOS,
@@ -1305,17 +1306,27 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
     },
     pathCellSize: 1,
-    // The traced plaza, the city going up (Act I's work turn) and the city standing (Act II's last turn).
-    phases: { phases: ['traza', 'obras', 'ciudad'], initial: 'traza' },
-    heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
+    // The founding (`m_lima`): the traced plaza, the city going up (Act I's work turn) and the city standing
+    // (Act II's last turn). El cerco de Lima (`m_lima_1821`) opens at `ciudad` and raises the siege battery
+    // before the Callao (`sitio_obras`, `sitio`); the founding never reaches those phases.
+    phases: { phases: [...LIMA_1821_PHASES], initial: 'traza' },
+    heritageProxies: [
+      { id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 },
+      { id: 'lima_bateria_callao', x: LIMA_1821_SITIO.x, z: LIMA_1821_SITIO.z, w: 7, d: 34, h: 1.8 },
+    ],
+    heritageSince: { lima_bateria_callao: 'sitio_obras' },
     blockers: [
       ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
+      ...lima1821WorksBlockers(),
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [
+      { x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 },
+      { x: (LIMA_1821_SITIO.x + 2) / 256, z: LIMA_1821_SITIO.z / 256, rx: 0.03, rz: 0.075 },
+    ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,
