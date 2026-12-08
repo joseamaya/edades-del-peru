@@ -1101,8 +1101,10 @@ test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    m.objState.set('obj_junin', 'completed');
-    m.objState.set('obj_marcha', 'completed');
+    // Acts I–III (played in campaign-playtest): the rations, the review camp, Junín, the march and the bivouac.
+    for (const id of ['a1_viveres', 'a1_revista', 'obj_junin', 'obj_marcha', 'a3_lena', 'a3_vivac'])
+      m.objState.set(id, 'completed');
+    g.setSitePhase('vivac');
     m.objState.set('obj_ayacucho', 'activo');
     const anchor = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
     const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 8) as any[];
@@ -1119,11 +1121,13 @@ test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
     return {
       ayacucho: g.mission.getObjectiveProgress('obj_ayacucho'),
       junin: m.getObjectiveState('obj_junin'),
+      phase: g.sitePhase as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
   expect(before.ayacucho?.current ?? 0).toBeGreaterThan(2);
   expect(before.junin).toBe('completed');
+  expect(before.phase, 'the bivouac stands').toBe('vivac');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1140,6 +1144,7 @@ test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
     return {
       ayacucho: g.mission.getObjectiveProgress('obj_ayacucho'),
       junin: g.mission.getObjectiveState('obj_junin'),
+      phase: g.sitePhase as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });

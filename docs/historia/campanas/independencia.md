@@ -27,7 +27,12 @@
 - **Mapa**: `andes` (sierra). Un transecto con la pampa de Junín al noroeste y la de Ayacucho al sureste
   (Ayacucho está unos 220 km al sureste de Junín), con el campamento realista al pie de las alturas del
   Condorcunca, al este de la pampa.
-- **En el juego**: dos fases de posición, Junín y Ayacucho, con oleadas realistas. Bolívar manda en Junín
+- **En el juego**: cuatro actos. (I) Antes de Junín, el ejército reúne sus raciones y levanta el campamento de
+  la revista de Rancas (2 de agosto de 1824). (II) Junín. (III) La marcha al sureste y el vivac en la pampa de
+  la Quinua, con la leña que lleva el ejército, mientras guerrillas realistas lo hostigan (Corpahuaico, el 3 de
+  diciembre, fue un golpe realista a la retaguardia de Sucre en la marcha). (IV) Ayacucho. Las raciones, el
+  campamento de la revista y el vivac son abstracciones jugables; su trazado es inferido. Junín y Ayacucho son
+  dos fases de posición con oleadas realistas. Bolívar manda en Junín
   (asesor y narrador) y Sucre en Ayacucho; la unidad protegida es **Miller**, que combatió en Junín y siguió con
   el ejército. Las batallas se abstraen como «resistir» en el campo durante un tiempo. Junín es solo de
   caballería, sin armas de fuego; Sucre, la infantería, las **montoneras** y la artillería se suman después,
@@ -39,19 +44,22 @@
 
 ## Certeza
 
-| Afirmación | Certeza | Base |
-| --- | --- | --- |
-| San Martín proclama la independencia en Lima (1821) | Documentado | Actas y crónicas |
-| Batalla de Junín (6 de agosto de 1824) | Documentado | Basadre y fuentes contemporáneas |
-| Junín: solo caballería, sin armas de fuego | Documentado | Parte de Junín; la infantería y la artillería estaban a dos leguas. |
-| Batalla de Ayacucho y rendición realista (9 de diciembre de 1824) | Documentado | Basadre y fuentes contemporáneas |
-| Sucre al mando del ejército patriota en Ayacucho | Documentado | Basadre |
-| Bolívar al mando en Junín; Necochea y Miller con la caballería; Sucre con la infantería, sin combatir | Documentado | Batalla de Junín (Wikipedia); Sherwell, *Antonio José de Sucre* (1924), cap. VII |
-| La orden de Rázuri que provocó la carga de Suárez | Debatido | Tradición recogida por la historiografía |
-| Los realistas bajan del Condorcunca; La Serna herido y prisionero; capitulación firmada por Canterac | Documentado | Batalla de Ayacucho y Capitulación de Ayacucho (Wikipedia) |
-| Huamanga rebautizada Ayacucho (15 de febrero de 1825) | Documentado | Decreto de Bolívar (Biblioteca Bicentenario) |
-| Las cifras de efectivos | Tradicional, no verificable | Crónicas |
-| Los actos, los holds de 90 s y la marcha | Abstracción jugable | Este dossier y `docs/design/independencia-model-mission.md` |
+| Afirmación                                                                                            | Certeza                     | Base                                                                                   |
+| ----------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
+| San Martín proclama la independencia en Lima (1821)                                                   | Documentado                 | Actas y crónicas                                                                       |
+| Batalla de Junín (6 de agosto de 1824)                                                                | Documentado                 | Basadre y fuentes contemporáneas                                                       |
+| Junín: solo caballería, sin armas de fuego                                                            | Documentado                 | Parte de Junín; la infantería y la artillería estaban a dos leguas.                    |
+| Batalla de Ayacucho y rendición realista (9 de diciembre de 1824)                                     | Documentado                 | Basadre y fuentes contemporáneas                                                       |
+| Sucre al mando del ejército patriota en Ayacucho                                                      | Documentado                 | Basadre                                                                                |
+| Bolívar al mando en Junín; Necochea y Miller con la caballería; Sucre con la infantería, sin combatir | Documentado                 | Batalla de Junín (Wikipedia); Sherwell, _Antonio José de Sucre_ (1924), cap. VII       |
+| La orden de Rázuri que provocó la carga de Suárez                                                     | Debatido                    | Tradición recogida por la historiografía                                               |
+| Los realistas bajan del Condorcunca; La Serna herido y prisionero; capitulación firmada por Canterac  | Documentado                 | Batalla de Ayacucho y Capitulación de Ayacucho (Wikipedia)                             |
+| Huamanga rebautizada Ayacucho (15 de febrero de 1825)                                                 | Documentado                 | Decreto de Bolívar (Biblioteca Bicentenario)                                           |
+| Las cifras de efectivos                                                                               | Tradicional, no verificable | Crónicas                                                                               |
+| Revista del Ejército Unido en Rancas (2 de agosto de 1824)                                            | Documentado                 | Basadre; Batalla de Junín (Wikipedia)                                                  |
+| Acción de Corpahuaico o Matará (3 de diciembre de 1824)                                               | Documentado                 | Batalla de Ayacucho (Wikipedia); Sherwell 1924                                         |
+| Raciones, campamento de la revista y vivac de la Quinua                                               | Inferido                    | Abstracciones jugables del abastecimiento y del campamento; su trazado no tiene fuente |
+| Los actos, los holds y la marcha                                                                      | Abstracción jugable         | Este dossier y `docs/design/independencia-model-mission.md`                            |
 
 ## Fuentes
 
@@ -59,5 +67,5 @@
   [Batalla de Junín](https://es.wikipedia.org/wiki/Batalla_de_Jun%C3%ADn) ·
   [Batalla de Ayacucho](https://es.wikipedia.org/wiki/Batalla_de_Ayacucho) ·
   [Capitulación de Ayacucho](https://es.wikipedia.org/wiki/Capitulaci%C3%B3n_de_Ayacucho).
-- Sherwell, G. A. *Antonio José de Sucre* (1924), cap. VII.
-- Basadre, J. *Historia de la República del Perú*.
+- Sherwell, G. A. _Antonio José de Sucre_ (1924), cap. VII.
+- Basadre, J. _Historia de la República del Perú_.

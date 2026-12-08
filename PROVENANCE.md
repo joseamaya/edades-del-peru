@@ -822,11 +822,13 @@ slot is absent (offline / without assets).
 
 ### Independencia (m8) intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/independencia/intro-{lima,junin,marcha,ayacucho,epilogo}.webp` (960x540, WebP q58).
+- **Location**: `public/media/independencia/intro-{lima,junin,marcha,ayacucho,epilogo,rancas}.webp` (960x540, WebP q58).
 - **Source**: captured from the game itself by `scripts/capture_independencia_intro.mjs` on the 256 m
   Junín–Ayacucho transect: the Lima campaign camp, Junín and the Ayacucho chapel, plus a dusk epilogue.
   Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_independencia_intro.mjs` (one with `--only=ID`) after art changes.
+  `node scripts/capture_independencia_intro.mjs` (one with `--only=ID`) after art changes. The Act I card
+  `intro-rancas` (2026-12-07: the army's rations at the camp, an inferred abstraction of the provisioning
+  before the review at Rancas) comes from `node scripts/capture_independencia_arc.mjs --mission=m8_independencia`.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-lima`; the three intro beats and the act
   cards use the Lima, Junín and Ayacucho captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored Junín–Ayacucho heightfield, the Independence kit's

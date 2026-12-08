@@ -974,6 +974,7 @@ test('m9 fails when the plaza falls before the final assault', async ({ page }) 
 });
 
 test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -992,8 +993,10 @@ test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ pa
     const junin = m.getObjectiveAnchor('obj_junin') as { x: number; z: number };
     const ayacucho = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
     const dt = 1 / 60;
-    // Junín: hold the forward position for 90s.
-    for (let i = 0; i < Math.ceil(95 / dt) && !m.ended; i++) {
+    // Act I (played in campaign-playtest): Junín is hidden until the review camp stands.
+    for (const id of ['a1_viveres', 'a1_revista']) m.objState.set(id, 'completed');
+    // Junín: hold the forward position for 120s.
+    for (let i = 0; i < Math.ceil(125 / dt) && !m.ended; i++) {
       dismiss();
       move(junin.x, junin.z);
       for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
@@ -1013,12 +1016,20 @@ test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ pa
       for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
       g.update(dt, i * dt);
     }
+    // The bivouac's delivery and work turn (played in campaign-playtest) open Ayacucho.
+    const lena = m.getObjectiveState('a3_lena');
+    for (const id of ['a3_lena', 'a3_vivac']) m.objState.set(id, 'completed');
+    for (let i = 0; i < 8; i++) {
+      dismiss();
+      g.update(dt, i * dt);
+    }
     const afterMarcha = {
       marcha: m.getObjectiveState('obj_marcha'),
+      lena,
       ayacucho: m.getObjectiveState('obj_ayacucho'),
     };
-    // Act III: hold Ayacucho for 90s.
-    for (let i = 0; i < Math.ceil(95 / dt) && !m.ended; i++) {
+    // Act IV: hold Ayacucho for 180s.
+    for (let i = 0; i < Math.ceil(185 / dt) && !m.ended; i++) {
       dismiss();
       move(ayacucho.x, ayacucho.z);
       for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
@@ -1037,6 +1048,7 @@ test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ pa
   expect(out.afterJunin.ayacucho).toBe('pendiente');
   expect(out.afterJunin.won).not.toBe(true);
   expect(out.afterMarcha.marcha).toBe('completed');
+  expect(out.afterMarcha.lena, 'the march opens the bivouac').toBe('activo');
   expect(out.afterMarcha.ayacucho).toBe('activo');
   expect(out.ayacucho).toBe('completed');
   expect(out.miller).not.toBe('failed');

@@ -57,6 +57,8 @@ describe('campaign heritage buildings', () => {
       'junta_viveres',
       'junta_bateria',
       'lima_bateria_callao',
+      'rancas_viveres',
+      'quinua_vivac',
       'tambotoco_acequia',
       'tambotoco_inticancha',
     ]);

@@ -2492,98 +2492,197 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
   expect(errors).toEqual([]);
 });
 
-test('plays m8 by holding Junín and Ayacucho with real orders', async ({ page }) => {
-  test.setTimeout(180_000);
+test('plays La Independencia in four acts: Rancas, Junín, the march and the bivouac, Ayacucho', async ({ page }) => {
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await installCampaignBot(page);
+  await installHeritageClick(page);
   await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Independencia' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const center = g.playerCenter(0) as { x: number; z: number };
-    const ayacucho = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
-    const miller = [...g.units.values()].find((u: any) => u.tag === 'miller') as any;
-    const cavalry = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'cavalry' && u.tag !== 'miller')
-      .map((u: any) => u.id);
-    const move = (ids: number[], x: number, z: number) =>
-      g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true }, false);
-    const dt = 1 / 60;
-    let t = 0;
-    // Junín is cavalry-only: the infantry, montoneras and artillery join after the hold.
-    // Miller is kept out of the melee, in the corner behind the patriot camp (the royalists are south-east).
-    move([miller.id], g.settings.mapSize * 0.1, g.settings.mapSize * 0.1);
-    const junin = m.getObjectiveAnchor('obj_junin') as { x: number; z: number };
-    move(cavalry, junin.x, junin.z);
-    for (let i = 0; i < Math.ceil(140 / dt) && !m.ended; i++) {
-      if (i % Math.ceil(20 / dt) === 0) move(cavalry, junin.x, junin.z);
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-    }
-    const juninState = m.getObjectiveState('obj_junin') as string;
-    // The infantry, montoneras and artillery join after the cavalry action, for the march and Ayacucho.
-    const joinedRifles = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'rifleman')
-      .map((u: any) => u.id);
-    const joinedMontoneras = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'patriota_montonera')
-      .map((u: any) => u.id);
-    const joinedArtillery = [...g.units.values()]
-      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'artillery')
-      .map((u: any) => u.id);
-    const homeGuard = joinedRifles.slice(0, 3);
-    const field = joinedRifles.slice(3);
-    // Act II: march to the Ayacucho marker before the final hold.
-    const marcha = m.getObjectiveAnchor('obj_marcha') as { x: number; z: number };
-    move([...cavalry, ...joinedMontoneras, ...field, ...joinedArtillery], marcha.x, marcha.z);
-    for (let i = 0; i < Math.ceil(20 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-    // 120 s hold plus the march from Junín. Units that chase an enemy out of the radius reset the hold,
-    // so the line is re-formed every 20 s, as a player would; a fixed 150 s budget flipped with timing.
-    for (let i = 0; i < Math.ceil(360 / dt) && !m.ended; i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      if (i % Math.ceil(20 / dt) === 0) {
-        // The patriot line waits on the pampa; the royalists come down from their camp to attack it.
-        move([...cavalry, ...joinedMontoneras, ...joinedArtillery], ayacucho.x, ayacucho.z);
-        move(field, ayacucho.x - 6, ayacucho.z + 6);
-        move(homeGuard, center.x, center.z + 8);
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const miller = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'miller') as any;
+    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || !miller || workers.length < 3) return { setup: false, workers: workers.length };
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const res = () => g.players[0].resources;
+    const ofKind = (kind: string) =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind === kind && u !== miller)
+        .map((u: any) => u.id);
+    // Miller must survive: a real player keeps him behind the line.
+    const army = () =>
+      [...g.units.values()]
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== miller)
+        .map((u: any) => u.id);
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const marks: Record<string, number> = {};
+    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        each?.();
+        bot.run(step);
+        waited += step;
       }
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-      if (m.getObjectiveState('obj_ayacucho') === 'completed') break;
-    }
-    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) {
-      g.update(dt, t);
-      t += dt;
-    }
+      marks[objectiveId] = Math.round(bot.time());
+      return bot.state(objectiveId);
+    };
+    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
+      for (const u of crew) {
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let wait = 0;
+      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        mine(resource, near);
+        bot.run(3);
+        wait += 3;
+      }
+      return { wait, have: Math.round(res()[resource]) };
+    };
+    const phases: Record<string, string> = { start: g.sitePhase };
+    const camp = { x: center.pos.x, z: center.pos.z };
+    bot.move([miller.id], camp.x - 10, camp.z - 10);
+
+    // Act I: the workers gather the rations, carry them to the camp and raise the review camp.
+    const viveres = point('a1_viveres');
+    const juninBefore = bot.state('obj_junin');
+    const foodI = stockUp('food', 460, 480, camp);
+    bot.move(ids(workers), viveres.x, viveres.z);
+    let loadsI = 0;
+    const viveresDone = runUntil('a1_viveres', 180, () => {
+      if (bot.deliver('rancas_viveres')) loadsI++;
+    });
+    const revista = runUntil('a1_revista', 120, () => bot.move(ids(workers), viveres.x, viveres.z), 3);
+    phases.revista = g.sitePhase;
+
+    // Act II: the horse holds the pampa of Junín; the workers cut the bivouac's wood meanwhile.
+    const junin = point('obj_junin');
+    const juninDone = runUntil(
+      'obj_junin',
+      240,
+      () => {
+        attackMove(ofKind('cavalry'), junin);
+        mine('wood', camp);
+      },
+      4,
+    );
+
+    // Act III: the army marches to the pampa of Ayacucho with its workers, carries the firewood to the
+    // bivouac and raises it while royalist skirmishers harass it.
+    const marchaAt = point('obj_marcha');
+    const vivac = point('a3_lena');
+    const hold = point('obj_ayacucho');
+    const woodIII = stockUp('wood', 520, 420, camp);
+    const foodIII = stockUp('food', 70, 240, camp);
+    const marcha = runUntil(
+      'obj_marcha',
+      240,
+      () => {
+        attackMove(army(), marchaAt);
+        bot.move(ids(workers), vivac.x, vivac.z);
+        bot.move([miller.id], vivac.x - 14, vivac.z);
+      },
+      4,
+    );
+    phases.vivac_obras = g.sitePhase;
+    let loadsIII = 0;
+    const lena = runUntil('a3_lena', 180, () => {
+      attackMove(army(), hold);
+      if (bot.deliver('quinua_vivac')) loadsIII++;
+    });
+    const vivacDone = runUntil(
+      'a3_vivac',
+      120,
+      () => {
+        bot.move(ids(workers), vivac.x, vivac.z);
+        attackMove(army(), hold);
+      },
+      3,
+    );
+    phases.vivac = g.sitePhase;
+
+    // Act IV: the line holds the pampa while La Serna and Canterac come down from the Condorcunca.
+    const ayacucho = runUntil('obj_ayacucho', 400, () => attackMove(army(), hold), 4);
+    bot.run(3);
     return {
-      junin: juninState,
-      marcha: m.getObjectiveState('obj_marcha') as string,
-      ayacucho: m.getObjectiveState('obj_ayacucho') as string,
-      miller: m.getObjectiveState('obj_miller') as string,
+      setup: true,
+      juninBefore,
+      foodI,
+      viveresDone,
+      loadsI,
+      revista,
+      juninDone,
+      woodIII,
+      foodIII,
+      marcha,
+      lena,
+      loadsIII,
+      vivacDone,
+      ayacucho,
+      phases,
+      marks,
+      millerAlive: !miller.dead,
+      minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
+      royalistLost: g.players[1].totalLost as number,
+      royalistKilledByPlayer: g.players[0].kills as number,
     };
   });
-  expect(out.junin).toBe('completed');
-  expect(out.marcha).toBe('completed');
-  expect(out.ayacucho, JSON.stringify(out)).toBe('completed');
-  expect(out.miller).not.toBe('failed');
+  const why = JSON.stringify(out);
+  test.info().annotations.push({ type: 'm8-bot', description: why });
+  expect(out.setup, why).toBe(true);
+  expect(out.juninBefore, 'Junín waits for the review').toBe('pendiente');
+  expect(out.viveresDone, why).toBe('completed');
+  expect(out.revista, why).toBe('completed');
+  expect(out.phases?.revista, 'the review camp stands after the work turn').toBe('revista');
+  expect(out.juninDone, why).toBe('completed');
+  expect(out.marcha, why).toBe('completed');
+  expect(out.phases?.vivac_obras, 'the bivouac works start on the pampa').toBe('vivac_obras');
+  expect(out.lena, why).toBe('completed');
+  expect(out.vivacDone, why).toBe('completed');
+  expect(out.phases?.vivac, 'the bivouac stands after the work turn').toBe('vivac');
+  expect(out.ayacucho, why).toBe('completed');
+  expect(out.millerAlive, why).toBe(true);
+  expect(out.objectives?.obj_miller, why).toBe('completed');
+  // Pacing lock, like the other four-act missions.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('independence_site');
-  expect(out.won).toBe(true);
+  expect(out.won, why).toBe(true);
+  expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
   expect(errors).toEqual([]);
 });
 

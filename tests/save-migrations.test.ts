@@ -112,9 +112,10 @@ describe('save migrations', () => {
       old.settings = { missionId } as never;
       expect(migrateSave(old).status, missionId).toBe('too-old');
     }
-    const m8V12 = snapshot(12);
-    m8V12.settings = { missionId: 'm8_independencia' } as never;
-    expect(migrateSave(m8V12).status).toBe('migrated');
+    // (m8 itself is dropped again at v24, so an untouched mission stands in for it.)
+    const m2V12 = snapshot(12);
+    m2V12.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V12).status).toBe('migrated');
     // m5 was rebuilt into four acts on the next version.
     const oldM5Acts = snapshot(13);
     oldM5Acts.settings = { missionId: 'm5_yahuar_pampa' } as never;
@@ -186,6 +187,13 @@ describe('save migrations', () => {
     const m2V22 = snapshot(22);
     m2V22.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V22).status).toBe('migrated');
+    // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
+    const oldM8V23 = snapshot(23);
+    oldM8V23.settings = { missionId: 'm8_independencia' } as never;
+    expect(migrateSave(oldM8V23).status).toBe('too-old');
+    const m2V23 = snapshot(23);
+    m2V23.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V23).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

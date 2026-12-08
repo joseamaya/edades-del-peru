@@ -58,6 +58,11 @@ import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCit
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import {
+  AYACUCHO_CREWS,
+  AYACUCHO_CUSCO_WORKS_LAYOUT,
+  AYACUCHO_INDEPENDENCE_WORKS_LAYOUT,
+} from '../model/defs/ayacuchoWorks';
+import {
   CHIMU_CREWS,
   CHIMU_PHASE_PLAN,
   MOCHE_CREWS,
@@ -527,10 +532,48 @@ export class WorldViewDecor {
       // Ayacucho's chapel/camp and Breña's sierra camp share the Independence kit; the composition is
       // chosen by id, and the same layout owns its blockers.
       const layout = INDEPENDENCE_LAYOUTS[def.id as keyof typeof INDEPENDENCE_LAYOUTS];
+      // Ayacucho also draws the army's works by phase: the review camp and the bivouac (Independence kit),
+      // the rations and the firewood (Cusco kit).
+      const works = def.id === 'independence_site';
       if (layout) {
-        spawnKitCity('independence_city', 'independence', layout, INDEPENDENCE_PHASE_PLAN, (city) => {
+        const places = works ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT] : layout;
+        spawnKitCity('independence_city', 'independence', places, def.phases ?? INDEPENDENCE_PHASE_PLAN, (city) => {
           this.game.independenceCity = city;
         });
+      }
+      if (works && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', AYACUCHO_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // Community porters bring the rations; the army's soldiers drill on the review ground and stack the
+          // bivouac's firewood.
+          const porter = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const crew = (spec: (typeof AYACUCHO_CREWS)[keyof typeof AYACUCHO_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: porter,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(AYACUCHO_CREWS.porters),
+            crew(AYACUCHO_CREWS.drill, {
+              workersFor: () => 0,
+              cast: soldier,
+              carry: false,
+              speed: 0.9,
+              dwell: [3, 6] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+            crew(AYACUCHO_CREWS.bivouac, { cast: soldier }),
+          ]);
+        }
       }
     }
     if (def.style === 'moche') {

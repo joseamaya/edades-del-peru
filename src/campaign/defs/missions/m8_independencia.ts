@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { INDEPENDENCE_MAP_SIZE, independenceLength } from '../../../model/defs/independenceSite';
+import { QUINUA_VIVAC_FRONT, RANCAS_VIVERES_FRONT } from '../../../model/defs/ayacuchoWorks';
 
 // The patriot camp and the Junín pampa (north-west) and the royalist camp under the Condorcunca (south-east),
 // normalized over the map (+x east, +z south). Ayacucho lies ~220 km south-east of Junín: the transect keeps
@@ -19,6 +20,11 @@ const INDEPENDENCE_MARCH = { ref: 'enemy' as const, dx: -independenceLength(45),
 // Condorcunca to attack it, and Sucre counter-attacked. The hold covers the march point.
 const INDEPENDENCE_AYACUCHO = { ref: 'enemy' as const, dx: -independenceLength(40), dz: 0 };
 const INDEPENDENCE_AYACUCHO_ENTRY = { ref: 'enemy' as const, dx: 0, dz: independenceLength(20) };
+/** The army's rations at the camp (Act I) and the bivouac on the pampa (Act III), in world metres. */
+const VIVERES = { dx: RANCAS_VIVERES_FRONT.x, dz: RANCAS_VIVERES_FRONT.z } as const;
+const VIVAC = { dx: QUINUA_VIVAC_FRONT.x, dz: QUINUA_VIVAC_FRONT.z } as const;
+/** A work turn: the crew eats while it works. */
+const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 /** A mission point on the cinema map. The camp and the royalist centre stand on their layout anchors. */
 function onMap(p: { ref: 'player' | 'enemy'; dx: number; dz: number }): { x: number; z: number } {
@@ -83,7 +89,12 @@ export const m8Independencia: MissionDef = {
       id: 'independence_site',
       y: 5,
       focus: { x: 0.702, z: 0.63 },
-      keepout: [{ x: 0.702, z: 0.63, rx: 0.075, rz: 0.075 }],
+      keepout: [
+        { x: 0.702, z: 0.63, rx: 0.075, rz: 0.075 },
+        // The review camp, the rations and the bivouac stay clear of trees and resource nodes.
+        { x: 64 / 256, z: 98 / 256, rx: 0.075, rz: 0.06 },
+        { x: 120 / 256, z: 150 / 256, rx: 0.045, rz: 0.05 },
+      ],
       buildKeepout: [{ x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 }],
     },
   },
@@ -92,10 +103,13 @@ export const m8Independencia: MissionDef = {
   atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d2d4' },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
-  startingResources: { food: 1200, wood: 800, silver: 1200, stone: 500 },
+  // Lean on food and wood: the army's rations and the bivouac's firewood are gathered and carried.
+  startingResources: { food: 150, wood: 150, silver: 1200, stone: 500 },
   start: {
     enemyOpeningUnits: false,
     units: [
+      // The camp's labourers carry the rations and, later, the bivouac's firewood.
+      { kind: UnitKind.WORKER, dx: -independenceLength(4), dz: independenceLength(5), count: 6 },
       // Junín was a cavalry action with no firearms. Bolívar commanded; Necochea led the horse and, when he
       // fell wounded, Miller took over. Sucre and the infantry were behind and did not fight: they join after
       // the hold. Miller is the protected rider: he fought at Junín and stays with the army to Ayacucho.
@@ -217,9 +231,9 @@ export const m8Independencia: MissionDef = {
     },
     {
       kicker: 'Tu mando',
-      title: 'Resiste en Junín',
-      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. Mantén vivo a Miller: sin él, la caballería se dispersa.',
-      seconds: 12,
+      title: 'De Rancas a Ayacucho',
+      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. Antes, el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
+      seconds: 15,
       source: 'docs/historia/campanas/independencia.md',
       image: 'media/independencia/cine-junin.webp',
       motion: 'pan-right',
@@ -228,6 +242,32 @@ export const m8Independencia: MissionDef = {
   epilogueImage: 'media/independencia/intro-epilogo.webp',
   buildingNames: { [BuildingKind.FORTRESS]: 'Fortín' },
   objectives: [
+    // --- Act I: the review at Rancas ---
+    {
+      id: 'a1_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 400,
+      step: 50,
+      heritageId: 'rancas_viveres',
+      pos: VIVERES,
+      radius: 12,
+      title: 'Acto I · Lleva 400 de comida a las raciones del Ejército Unido',
+    },
+    {
+      id: 'a1_revista',
+      kind: 'hold',
+      pos: VIVERES,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'revista',
+      hidden: true,
+      requires: 'a1_viveres',
+      title: 'Acto I · Levanta el campamento de la revista: mantén obreros en las raciones',
+    },
+    // --- Act II: Junín ---
     {
       id: 'obj_junin',
       kind: 'hold',
@@ -235,9 +275,18 @@ export const m8Independencia: MissionDef = {
       radius: independenceLength(14),
       unitKind: UnitKind.CAVALRY,
       minUnits: 3,
-      time: 90,
-      title: 'Resiste la carga en Junín con la caballería patriota',
+      time: 120,
+      hidden: true,
+      requires: 'a1_revista',
+      title: 'Acto II · Resiste la carga en Junín con la caballería patriota',
     },
+    {
+      id: 'obj_miller',
+      kind: 'protect',
+      entityTag: 'miller',
+      title: 'Mantén con vida a Guillermo Miller',
+    },
+    // --- Act III: the march and the bivouac ---
     {
       id: 'obj_marcha',
       kind: 'reach',
@@ -246,29 +295,51 @@ export const m8Independencia: MissionDef = {
       radius: independenceLength(8),
       hidden: true,
       requires: 'obj_junin',
-      title: 'Marcha a la pampa de Ayacucho con el ejército patriota',
+      title: 'Acto III · Marcha a la pampa de Ayacucho con el ejército patriota',
     },
     {
-      id: 'obj_miller',
-      kind: 'protect',
-      entityTag: 'miller',
-      title: 'Mantén con vida a Guillermo Miller',
+      id: 'a3_lena',
+      kind: 'deliver',
+      resource: 'wood',
+      count: 500,
+      step: 50,
+      heritageId: 'quinua_vivac',
+      pos: VIVAC,
+      radius: 12,
+      hidden: true,
+      requires: 'obj_marcha',
+      title: 'Acto III · Lleva 500 de madera al vivac de la pampa: la noche de la puna es fría',
     },
+    {
+      id: 'a3_vivac',
+      kind: 'hold',
+      pos: VIVAC,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'vivac',
+      hidden: true,
+      requires: 'a3_lena',
+      title: 'Acto III · Levanta el vivac: mantén obreros en la leña',
+    },
+    // --- Act IV: Ayacucho ---
     {
       id: 'obj_ayacucho',
       kind: 'hold',
       pos: INDEPENDENCE_AYACUCHO,
       radius: independenceLength(18),
-      time: 90,
+      time: 180,
       hidden: true,
-      requires: 'obj_marcha',
-      title: 'Resiste en la pampa de Ayacucho hasta la capitulación realista',
+      requires: 'a3_vivac',
+      title: 'Acto IV · Resiste en la pampa de Ayacucho hasta la capitulación realista',
     },
     {
       id: 'obj_kill',
       kind: 'destroy',
       entityTag: 'centro_realista',
       optional: true,
+      hidden: true,
       title: 'Contraataca y toma el campamento realista',
     },
   ],
@@ -279,10 +350,10 @@ export const m8Independencia: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto I · Junín',
-          title: 'La caballería patriota',
-          image: 'media/independencia/intro-junin.webp',
-          text: 'La independencia se decide en la sierra. Bolívar lanza la caballería en la pampa de Junín: resiste la carga realista y protege a Miller.',
+          kicker: 'Acto I · Agosto de 1824',
+          title: 'La revista de Rancas',
+          image: 'media/independencia/intro-rancas.webp',
+          text: 'Bolívar ha reunido en la sierra central el Ejército Unido, peruanos y grancolombianos, y lo pasa en revista en la pampa de Rancas. Antes de subir a Junín el ejército tiene que comer: lleva las raciones al campamento y levántalo.',
         },
       ],
     },
@@ -292,51 +363,45 @@ export const m8Independencia: MissionDef = {
       effects: [
         {
           type: 'dialogue',
+          text: '—Soldados: vais a completar la obra más grande que el cielo ha encargado a los hombres. Que no falte el pan a nadie.',
+        },
+      ],
+    },
+    {
+      id: 't_revista',
+      condition: { type: 'objective', objectiveId: 'a1_viveres', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          duration: 7,
+          text: '—Las raciones están reunidas. Que los obreros levanten el campamento: el ejército pasa revista y sube a Junín.',
+        },
+        { type: 'objective', objectiveId: 'a1_revista', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_acto2',
+      condition: { type: 'objective', objectiveId: 'a1_revista', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'revista' },
+        {
+          type: 'act',
+          kicker: 'Acto II · 6 de agosto de 1824',
+          title: 'Junín',
+          image: 'media/independencia/intro-junin.webp',
+          text: 'En la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac: no se dispara un solo tiro, solo lanza y sable. Resiste la carga realista y protege a Miller.',
+        },
+        { type: 'objective', objectiveId: 'obj_junin', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
           text: '—Sostengan la pampa con la caballería: aquí no habrá un tiro, solo lanza y sable.',
         },
       ],
     },
     {
-      id: 't_cam_1',
-      condition: { type: 'time', seconds: 55 },
-      effects: [{ type: 'camera', pos: { ref: 'enemy', dx: 0, dz: 0 } }],
-    },
-    {
-      id: 't_marcha',
-      condition: { type: 'objective', objectiveId: 'obj_marcha', state: 'completed' },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto III · Ayacucho',
-          title: 'La rendición realista',
-          image: 'media/independencia/intro-ayacucho.webp',
-          text: 'Bolívar está en Lima y Sucre manda el ejército en la pampa. La Serna y Canterac bajan del Condorcunca a atacar: resiste en la pampa y contraataca. Miller debe seguir con vida.',
-        },
-        { type: 'objective', objectiveId: 'obj_ayacucho', state: 'activate' },
-        {
-          type: 'dialogue',
-          speaker: 'Antonio José de Sucre',
-          text: '—Que bajen del cerro. Los esperamos en la pampa.',
-        },
-        // The royalist attack: down from the camp at the foot of the Condorcunca onto the patriot line.
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 8 },
-            { kind: UnitKind.CAVALRY, count: 4 },
-          ],
-          formation: 'line',
-          spawn: { ref: 'enemy', dx: 0, dz: 0 },
-          pos: INDEPENDENCE_AYACUCHO,
-          radius: independenceLength(7),
-          objective: 'position',
-        },
-      ],
-    },
-    {
       id: 't_wave_1',
-      condition: { type: 'time', seconds: 60 },
+      // The charge comes when the patriot horse is ordered onto the pampa.
+      condition: { type: 'objective', objectiveId: 'obj_junin', state: 'activate' },
       effects: [
         {
           type: 'wave',
@@ -354,6 +419,7 @@ export const m8Independencia: MissionDef = {
           objective: 'position',
         },
         { type: 'dialogue', text: '¡La caballería realista carga en Junín!' },
+        { type: 'camera', pos: INDEPENDENCE_JUNIN, seconds: 2.5 },
       ],
     },
     {
@@ -362,16 +428,16 @@ export const m8Independencia: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto II · La marcha',
-          title: 'Hacia Ayacucho',
+          kicker: 'Acto III · Agosto–diciembre de 1824',
+          title: 'La marcha',
           image: 'media/independencia/intro-marcha.webp',
-          text: 'Junín resiste. Sucre y la infantería se suman a la columna: marcha al sureste con el ejército patriota. La decisión final espera en la pampa de Ayacucho, cerca de Huamanga.',
+          text: 'Junín resiste. Bolívar baja a Lima y deja el ejército a Sucre, que marcha al sureste por la sierra. En la pampa de la Quinua, al pie del Condorcunca, el ejército acampa: lleva leña al vivac antes de la batalla.',
         },
         {
           type: 'dialogue',
           text: '—Junín es nuestro. Ahora, al sur: la decisión final está en Ayacucho.',
         },
-        { type: 'objective', objectiveId: 'obj_marcha', state: 'activate' },
+        { type: 'objective', objectiveId: 'obj_marcha', state: 'activate', announce: true },
         // The charge breaks off when Junín holds: the surviving royalist horse retires to its camp.
         {
           type: 'withdraw',
@@ -410,6 +476,105 @@ export const m8Independencia: MissionDef = {
           pos: { ref: 'enemy', dx: 0, dz: 0 },
           radius: independenceLength(7),
           objective: 'position',
+        },
+      ],
+    },
+    {
+      id: 't_marcha',
+      condition: { type: 'objective', objectiveId: 'obj_marcha', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'vivac_obras' },
+        {
+          type: 'dialogue',
+          speaker: 'Antonio José de Sucre',
+          duration: 8,
+          text: '—Acampamos en la pampa. Que traigan leña al vivac: la noche en la puna es larga y mañana hay que estar en pie.',
+        },
+        { type: 'objective', objectiveId: 'a3_lena', state: 'activate', announce: true },
+        { type: 'camera', pos: VIVAC, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_lena',
+      condition: { type: 'objective', objectiveId: 'a3_lena', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Antonio José de Sucre',
+          duration: 7,
+          text: '—La leña está en el vivac. Que los obreros levanten las tiendas; la infantería, delante, que el enemigo nos ronda.',
+        },
+        { type: 'objective', objectiveId: 'a3_vivac', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_matara',
+      // The royalist skirmishers harass the camp while it goes up (Corpahuaico, 3 December, was a royalist
+      // blow at Sucre's rearguard on the march).
+      condition: { type: 'objective', objectiveId: 'a3_vivac', state: 'activate' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.MUSKETEER, count: 6 },
+            { kind: UnitKind.REALISTA_DRAGON, count: 4 },
+          ],
+          formation: 'line',
+          tactic: { kind: 'volley', seconds: 12, standoff: 14 },
+          spawn: INDEPENDENCE_AYACUCHO_ENTRY,
+          pos: VIVAC,
+          radius: independenceLength(6),
+          target: VIVAC,
+        },
+      ],
+    },
+    {
+      id: 't_acto4',
+      condition: { type: 'objective', objectiveId: 'a3_vivac', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'vivac' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · 9 de diciembre de 1824',
+          title: 'Ayacucho',
+          image: 'media/independencia/intro-ayacucho.webp',
+          text: 'Bolívar está en Lima y Sucre manda el ejército en la pampa. La Serna y Canterac bajan del Condorcunca a atacar: resiste en la pampa y contraataca. Miller debe seguir con vida.',
+        },
+        { type: 'objective', objectiveId: 'obj_ayacucho', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'obj_kill', state: 'activate' },
+        {
+          type: 'dialogue',
+          speaker: 'Antonio José de Sucre',
+          text: '—Que bajen del cerro. Los esperamos en la pampa.',
+        },
+        // The royalist attack: down from the camp at the foot of the Condorcunca onto the patriot line.
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 14 },
+            { kind: UnitKind.MUSKETEER, count: 6 },
+            { kind: UnitKind.CAVALRY, count: 4 },
+          ],
+          formation: 'line',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
+          spawn: { ref: 'enemy', dx: 0, dz: 0 },
+          pos: INDEPENDENCE_AYACUCHO,
+          radius: independenceLength(7),
+          target: INDEPENDENCE_AYACUCHO,
+        },
+      ],
+    },
+    {
+      id: 't_final',
+      condition: { type: 'objective', objectiveId: 'obj_ayacucho', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Antonio José de Sucre',
+          duration: 9,
+          text: '—La Serna está herido y prisionero; Canterac firma la capitulación. La independencia del Perú está sellada en esta pampa.',
         },
       ],
     },

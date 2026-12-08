@@ -491,11 +491,17 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // A cavalry-only hold, and following a unit with the camera on a long march. Bolívar commanded at Junín
-  // and led the march south; Sucre's infantry did not fight in the charge.
+  // The army's rations and the bivouac's firewood carried by deliveries and work turns, a cavalry-only hold,
+  // and following a unit with the camera on a long march. Bolívar commanded at Junín and led the march south;
+  // Sucre's infantry did not fight in the charge.
   m8_independencia: {
     advisor: { name: 'Simón Bolívar', portrait: 'bolivar' },
     steps: [
+      {
+        id: 'viveres',
+        text: 'Un ejército come antes de marchar: recoge comida con los obreros, llévalos a las raciones del campamento y usa «Entregar materiales» en su ficha. Después déjalos allí para que levanten el campamento de la revista.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_revista' },
+      },
       {
         id: 'charge',
         text: 'Junín es solo de caballería y sin disparos: la carga realista se resiste sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
@@ -506,6 +512,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         text: 'Para la marcha a Ayacucho, sigue a tu columna con {key:followUnit}: la cámara acompaña a la unidad seleccionada hasta que vuelvas a pulsarla.',
         gateObjective: 'obj_marcha',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_marcha' },
+      },
+      {
+        id: 'vivac',
+        text: 'Los obreros marchan con el ejército: corta leña en la pampa, llévala al vivac y entrégala en su ficha. Mientras lo levantan, deja infantería delante en postura «Defensivo»: los realistas hostigan el campamento.',
+        gateObjective: 'a3_lena',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_vivac' },
       },
     ],
   },

@@ -53,7 +53,9 @@ export type HeritageBuildingId =
   | 'tupac_trincheras'
   | 'junta_viveres'
   | 'junta_bateria'
-  | 'lima_bateria_callao';
+  | 'lima_bateria_callao'
+  | 'rancas_viveres'
+  | 'quinua_vivac';
 
 export type HeritageSector =
   | 'Áspero'
@@ -658,6 +660,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'sitio y paso de Canterac documentados; la batería es inferida',
     citation: 'Paz Soldán 1868, Historia del Perú independiente; Anna 1979; Dossier del cerco de Lima',
     sources: ['docs/historia/campanas/lima_1821.md'],
+  },
+  rancas_viveres: {
+    id: 'rancas_viveres',
+    name: 'Raciones del Ejército Unido',
+    sector: 'Independencia',
+    role: 'Los víveres con que el ejército sube a la pampa de Junín',
+    summary:
+      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
+    confidence: 'revista y campaña documentadas; la ramada es una abstracción',
+    citation: 'Basadre, Historia de la República del Perú; Sherwell 1924, Antonio José de Sucre',
+    sources: ['docs/historia/campanas/independencia.md'],
+  },
+  quinua_vivac: {
+    id: 'quinua_vivac',
+    name: 'Vivac de la pampa de Quinua',
+    sector: 'Independencia',
+    role: 'La noche del ejército de Sucre antes de Ayacucho',
+    summary:
+      'A comienzos de diciembre de 1824 el ejército de Sucre acampó en la pampa de la Quinua, a 3300 metros, frente a los realistas que ocupaban el cerro Condorcunca; la batalla se dio allí el 9 de diciembre. Las noches de la puna son frías y el ejército necesitaba leña. La posición está documentada; este vivac con su leña y sus tiendas es una reconstrucción inferida.',
+    confidence: 'campamento en la pampa documentado; el vivac es inferido',
+    citation: 'Basadre; Batalla de Ayacucho; Dossier de La Independencia',
+    sources: ['docs/historia/campanas/independencia.md'],
   },
 
   tambotoco_acequia: {

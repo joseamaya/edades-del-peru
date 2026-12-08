@@ -137,7 +137,8 @@ describe('authored campaign sites', () => {
     expect(pampa[0], 'the high pampa is painted grass').toBeGreaterThan(0.2);
     const ridge = sampleAuthoredGround(site.heightField!, 12, 20)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['independence_chapel']);
+    // The chapel, then the army's rations (Act I) and the bivouac on the pampa (Act III).
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['independence_chapel', 'rancas_viveres', 'quinua_vivac']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(14.8, 3);
     expect(site.heritageProxies[0]?.d).toBeCloseTo(9.3, 3);
     expect(site.heritageProxies[0]?.h).toBeCloseTo(11.6, 3);

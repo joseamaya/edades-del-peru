@@ -308,7 +308,8 @@ const BUDGETS = {
   // m8_independencia: 563,219 / 364, 28 rigs.
   // 2026-12-07 (`--gpu`, period tactics): the squadron trots then gallops onto Junín, so the framed centroid
   // moves on; 592,266 / 404. Re-recorded ~8 % over.
-  m8_independencia_battle: { sceneTriangles: 605_000, sceneDrawCalls: 435, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-07: the army starts with its six labourers for the rations and the bivouac: 607,619 / 395.
+  m8_independencia_battle: { sceneTriangles: 625_000, sceneDrawCalls: 435, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m_real_felipe: 561,195 / 557, 59 rigs.
   m_real_felipe_battle: { sceneTriangles: 605_000, sceneDrawCalls: 605, kitTriangles: 29_000, kitDrawCalls: 24 },
   // m_tarapaca: 339,944 / 286, 55 rigs.

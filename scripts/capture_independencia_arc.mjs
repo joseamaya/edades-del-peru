@@ -6,7 +6,8 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 /**
  * Capture the Independencia arc's own in-engine intro, briefing, act-card and epilogue images:
  * the capital from the patriot camp, the Plaza Mayor, the siege battery and the Callao for m_lima_1821; the bastion,
- * the batteries and the siege camp for m_real_felipe; the works the four-act missions raise by deliveries
+ * the batteries and the siege camp for m_real_felipe; the rations at Rancas for m8_independencia; the works the
+ * four-act missions raise by deliveries
  * and work turns, at the site phase (`phase`) their card opens on. These are game captures, never
  * historical photographs.
  *
@@ -77,6 +78,15 @@ const SHOTS = [
     dir: 'real-felipe',
     id: 'epilogo',
     cinematic: { center: [179.7, 97.3], eye: [28, 16, -30], look: [0, 3, 0], fov: 50, time: 0.25 },
+  },
+  // La Independencia, Act I: the army's rations at the camp on the pampa (`campo`), the soldiers and the
+  // community porters about them.
+  {
+    mission: 'm8_independencia',
+    dir: 'independencia',
+    id: 'rancas',
+    phase: 'campo',
+    cinematic: { center: [66, 98], eye: [22, 12, 20], look: [-2, 1, -4], fov: 50, time: 0.35 },
   },
   // La Junta, Act I: the expedition ramada west of the city, the porters at the loads and the Junta's camp
   // behind (the opening `ciudad` phase).

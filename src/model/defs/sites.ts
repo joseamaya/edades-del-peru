@@ -25,6 +25,7 @@ import {
 } from './cusco1536Works';
 import { JUNTA_BATERIA, JUNTA_PHASE_PLAN, JUNTA_VIVERES, juntaWorksBlockers } from './juntaWorks';
 import { LIMA_1821_PHASES, LIMA_1821_SITIO, lima1821WorksBlockers } from './lima1821Works';
+import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
   VILCABAMBA_FARDOS,
@@ -946,6 +947,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: INDEPENDENCE_GROUND_SIZE, weights: INDEPENDENCE_GROUND },
     },
     pathCellSize: 1,
+    // The army's works by act: the rations, the review camp at Rancas (Act I's work turn), the bivouac's
+    // firewood on the pampa (Act III) and the bivouac standing (Act III's work turn).
+    phases: AYACUCHO_PHASE_PLAN,
     heritageProxies: [
       {
         id: 'independence_chapel',
@@ -955,11 +959,19 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 9.3,
         h: 11.6,
       },
+      { id: 'rancas_viveres', ...RANCAS_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
+      { id: 'quinua_vivac', ...QUINUA_VIVAC, w: 5.6, d: 6.6, h: 2.5 },
     ],
-    blockers: independenceCityBlockers(),
+    heritageSince: { quinua_vivac: 'vivac_obras' },
+    blockers: [...independenceCityBlockers(), ...ayacuchoWorksBlockers()],
     simulationCollision: true,
     blockerPadding: independenceLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 }],
+    buildKeepout: [
+      { x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 },
+      { x: RANCAS_VIVERES.x / 256, z: RANCAS_VIVERES.z / 256, rx: 0.02, rz: 0.022 },
+      { x: RANCAS_CAMP.x / 256, z: RANCAS_CAMP.z / 256, rx: 0.06, rz: 0.06 },
+      { x: (QUINUA_VIVAC.x - 3) / 256, z: QUINUA_VIVAC.z / 256, rx: 0.035, rz: 0.04 },
+    ],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: independenceLength(1.2),
