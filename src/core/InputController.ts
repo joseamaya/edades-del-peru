@@ -926,23 +926,27 @@ export class InputController {
     }
     // do not process game shortcuts with a menu open or while paused
     if (this.game.paused || this.game.hud.hasBlockingOverlay()) return;
-    const marker = /^f([1-4])$/.exec(k);
-    if (marker) {
+    // Camera bookmarks: Ctrl+F2-F4 stores the view (place and zoom), F2-F4 jumps back to it. F1 stays the
+    // legacy help key, so it holds no bookmark.
+    const marker = /^f([2-4])$/.exec(k);
+    if (marker && !e.shiftKey && !e.altKey) {
       const index = Number(marker[1]);
+      e.preventDefault();
       if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
         const target = this.game.camera.getTarget();
-        this.cameraMarks.set(index, { x: target.x, z: target.z });
-        this.game.hud?.showToast(`Marcador de cámara F${index} guardado`, 'info');
+        this.cameraMarks.set(index, { x: target.x, z: target.z, zoom: this.game.camera.getZoom() });
+        this.game.hud?.showToast(t('hud.toast.cameraMarkSaved', { key: `F${index}` }), 'info');
         return;
       }
-      // F1 keeps the legacy help shortcut; F2-F4 are bare recall keys.
-      if (index > 1 && !e.shiftKey && !e.altKey) {
-        e.preventDefault();
-        const target = this.cameraMarks.get(index);
-        if (target) this.game.camera.focusOn(target.x, target.z);
+      const mark = this.cameraMarks.get(index);
+      if (!mark) {
+        this.game.hud?.showToast(t('hud.toast.cameraMarkEmpty', { key: `F${index}` }), 'info');
         return;
       }
+      this.game.camera.follow(null);
+      this.game.camera.moveTo(mark.x, mark.z, true);
+      this.game.camera.setHeight(mark.zoom);
+      return;
     }
     if (k === this.key('toggleHelp') || k === '?' || k === 'f1') {
       e.preventDefault();
@@ -1023,7 +1027,7 @@ export class InputController {
 
   private wallDragStart: { x: number; z: number } | null = null;
   private controlGroups = new Map<number, number[]>();
-  private cameraMarks = new Map<number, { x: number; z: number }>();
+  private cameraMarks = new Map<number, { x: number; z: number; zoom: number }>();
   private lastGroupN = 0;
   private lastGroupTap = 0;
 

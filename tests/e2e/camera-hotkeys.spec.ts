@@ -13,15 +13,35 @@ async function boot(page: Page): Promise<void> {
   });
 }
 
-test('camera markers save and recall with F1-F4', { tag: '@smoke' }, async ({ page }) => {
+test('camera bookmarks save and recall the view with F2-F4', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
-  await page.evaluate(() => (window as unknown as { game: any }).game.camera.focusOn(40, 50));
+  // Settle a zoom before storing it: setHeight eases, so step the camera until it arrives.
+  const settle = (zoom: number) =>
+    page.evaluate((zoom) => {
+      const g = (window as unknown as { game: any }).game;
+      g.camera.setHeight(zoom);
+      for (let i = 0; i < 240; i++) g.camera.update(1 / 60, i / 60);
+    }, zoom);
+  await page.evaluate(() => (window as unknown as { game: any }).game.camera.moveTo(40, 50, true));
+  await settle(36);
   await page.keyboard.press('Control+F2');
-  await page.evaluate(() => (window as unknown as { game: any }).game.camera.focusOn(90, 95));
+  await page.evaluate(() => (window as unknown as { game: any }).game.camera.moveTo(90, 95, true));
+  await settle(80);
   await page.keyboard.press('F2');
-  const target = await page.evaluate(() => (window as unknown as { game: any }).game.camera.getTarget());
-  expect(target.x).toBeCloseTo(40, 0);
-  expect(target.z).toBeCloseTo(50, 0);
+  await settle(await page.evaluate(() => (window as unknown as { game: any }).game.camera.desiredZoom));
+  const view = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    return { target: g.camera.getTarget(), zoom: g.camera.getZoom() };
+  });
+  expect(view.target.x).toBeCloseTo(40, 0);
+  expect(view.target.z).toBeCloseTo(50, 0);
+  expect(view.zoom).toBeCloseTo(36, 0);
+
+  // An empty bookmark leaves the camera where it is and says how to store one.
+  await page.keyboard.press('F3');
+  await expect(page.locator('.ed-toast', { hasText: 'Ctrl+F3' })).toBeVisible();
+  const after = await page.evaluate(() => (window as unknown as { game: any }).game.camera.getTarget());
+  expect(after.x).toBeCloseTo(40, 0);
 });
 
 test('remapping a shortcut persists in settings', { tag: '@smoke' }, async ({ page }) => {

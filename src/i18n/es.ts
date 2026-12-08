@@ -77,7 +77,7 @@ export const es = {
   'hud.help.closeTitle': 'Cerrar (?)',
   'hud.help.openTitle': 'Mostrar atajos (?)',
   'hud.help.body':
-    '<b>Atajos</b><br>Clic izq: seleccionar · arrastra: área<br>Clic der: orden · Ctrl+der: atacar-mover<br>Shift: cola/rally · Ctrl+1-9: grupo · 1-9: recuperar<br>Botón central: arrastrar · Minimapa: arrastra para mover · clic der: orden<br>Rueda: zoom · <span class="ed-help-keys">{keys}</span>',
+    '<b>Atajos</b><br>Clic izq: seleccionar · arrastra: área<br>Clic der: orden · Ctrl+der: atacar-mover<br>Shift: cola/rally · Ctrl+1-9: grupo · 1-9: recuperar<br>Ctrl+F2-F4: guardar vista · F2-F4: volver a ella<br>Botón central: arrastrar · Minimapa: arrastra para mover · clic der: orden<br>Rueda: zoom · <span class="ed-help-keys">{keys}</span>',
   'hud.fps.value': '{fps} FPS · {quality}',
 
   'hud.stance.agresivo': 'Agresivo: persigue y ataca enemigos.',
@@ -98,6 +98,8 @@ export const es = {
   'hud.pause.loadConfirm': '¿Cargar? Se pierde lo no guardado',
   'hud.toast.noGather': 'Solo los obreros pueden recolectar',
   'hud.toast.saved': 'Partida guardada',
+  'hud.toast.cameraMarkSaved': 'Vista guardada en {key}',
+  'hud.toast.cameraMarkEmpty': 'Sin vista en {key}: Ctrl+{key} para guardar la actual',
   'hud.toast.saveFailed': 'No se pudo guardar la partida',
   'hud.toast.maxPopulation': 'Población máxima alcanzada',
   'hud.toast.insufficientResources': 'Recursos insuficientes',
