@@ -122,6 +122,8 @@ import { applyMarketTrade, createMarketState, marketQuote, type MarketQuote, typ
 import { getMission } from '../campaign/defs/campaign';
 import type { MissionDef, MissionAtmosphere, MissionLayout, MissionLabel, MissionPoint } from '../campaign/types';
 import { seatStartsWithBase } from '../campaign/types';
+import { fireByRanks } from '../game/volley';
+import type { FormationPreset } from '../game/periodFormations';
 import { CommandProcessor } from '../game/CommandProcessor';
 import { InputController } from './InputController';
 import { WorldViewDecor } from './WorldViewDecor';
@@ -332,7 +334,7 @@ export class Game {
   lastUnitAlert = 0;
   alerted = false;
   idleCursor = -1;
-  formationPreset: 'box' | 'line' | 'dispersed' = 'box';
+  formationPreset: FormationPreset = 'box';
   get placingBuilding(): { kind: BuildingKind; valid: boolean; ghost: THREE.Group } | null {
     return this.input.placingBuilding;
   }
@@ -485,6 +487,7 @@ export class Game {
       advanceEra: () => this.advanceEra(0),
       marketTrade: (resource, action, amount) => this.tradeMarket(0, resource, action, amount),
       replantFarm: (buildingId) => this.replantFarm(buildingId),
+      volley: (unitIds) => this.volley(unitIds),
     });
     if (this.headless && this.missionLayout?.site) {
       // A layout-converted site blocks in the simulation too (sim, benches, probes).
@@ -1317,6 +1320,28 @@ export class Game {
   }
   cycleFormation(): string {
     return this.selection.cycleFormation();
+  }
+
+  /**
+   * Fire by ranks with the player's men `unitIds` (`fireByRanks`), facing the nearest enemy man. Returns the
+   * number of shooters that took the order.
+   */
+  volley(unitIds: number[]): number {
+    const units = unitIds.map((id) => this.units.get(id)).filter((u): u is Unit => !!u && !u.dead && u.owner === 0);
+    if (units.length === 0) return 0;
+    const cx = units.reduce((s, u) => s + u.pos.x, 0) / units.length;
+    const cz = units.reduce((s, u) => s + u.pos.z, 0) / units.length;
+    let enemy: { x: number; z: number } | null = null;
+    let best = Infinity;
+    for (const u of this.units.values()) {
+      if (u.dead || u.owner === 0 || u.owner < 0 || u.garrisonedIn !== null) continue;
+      const d = Math.hypot(u.pos.x - cx, u.pos.z - cz);
+      if (d < best) {
+        best = d;
+        enemy = { x: u.pos.x, z: u.pos.z };
+      }
+    }
+    return fireByRanks(units, enemy);
   }
   selectIdleWorkers(): number[] {
     return this.selection.selectIdleWorkers();

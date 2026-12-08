@@ -16,6 +16,8 @@ export interface CommandHost {
   advanceEra(): boolean;
   marketTrade(resource: keyof Resources, action: 'buy' | 'sell', amount: number): boolean;
   replantFarm(buildingId: number): boolean;
+  /** Fire by ranks (`fireByRanks`): the number of shooters that took the order. */
+  volley(unitIds: number[]): number;
 }
 
 /**
@@ -42,6 +44,8 @@ export class CommandProcessor {
           if (unit && !unit.dead) unit.setCombatStance(cmd.stance);
         }
         return true;
+      case 'volley':
+        return this.host.volley(cmd.unitIds) > 0;
       case 'place':
         return this.host.placeBuilding(cmd.building, cmd.x, cmd.z);
       case 'train':
