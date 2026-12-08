@@ -1,6 +1,6 @@
 # Development roadmap
 
-**Status:** living · **Last updated:** 2026-11-24
+**Status:** living · **Last updated:** 2026-12-08
 
 This is the engineering roadmap, not the content proposal. The live per-mission status is
 [`../design/campaign-quality-bar.md`](../design/campaign-quality-bar.md); the future campaign structure is
@@ -8,7 +8,8 @@ This is the engineering roadmap, not the content proposal. The live per-mission 
 
 ## Where we are
 
-- **Release:** `0.2.1` published on 2026-11-24 (§D6); `0.2.0` is the previous campaign-only release. Five
+- **Release:** `0.3.0` in preparation (§D7): the five campaigns rebuilt to the Caral four-act model;
+  `0.2.1` was published on 2026-11-24 (§D6) and `0.2.0` is the first campaign-only release. Five
   campaigns and twenty missions. Launch catalogue: four missions per campaign (20 playable + 0 in
   development); the other thirteen approved missions are reserved for an expansion.
 - **Gold master:** Caral (`m1_caral`) meets every gate of the campaign quality bar.
@@ -135,6 +136,24 @@ Tag `v0.2.1` points at `a044a394`; the GitHub release carries the notes and `eda
       and `main` point at the same commit.
 - [ ] The human no-cheat playtest of the seven 2026-11-18 missions and `m2_chavin` is still pending; it is
       declared as a known limitation in the notes and `m2_chavin` keeps its Play `P` until then.
+
+## D7 · Release 0.3.0 (in preparation, 2026-12-08)
+
+Player-facing notes: [`../release/0.3.0-release-notes.md`](../release/0.3.0-release-notes.md). The version is
+`0.3.0` in `package.json` and in the menu (`app.version`). Save keys and mission ids are unchanged;
+`SAVE_VERSION` moved 12 → 29 and `migrateSave` steps every version, discarding a mid-mission save of a
+rebuilt mission (all but `m1_caral` and `m2_chavin`). Campaign progress is kept.
+
+- [x] All twenty missions rebuilt to the four-act model, each with its own no-cheat playtest in
+      `tests/e2e/campaign-playtest.spec.ts` (the generic `release-playtest.spec.ts` was retired on 2026-12-08).
+- [x] `yarn verify:fast`, `yarn art:validate` and `yarn dist:check` green on the release branch.
+- [x] `yarn bench:check` green.
+- [ ] The required E2E tier green on the merged release commit (`E2E` workflow on `main`).
+- [ ] Build the Pages artifact and the itch package (`yarn package:itch`) from the same commit.
+- [ ] Tag `v0.3.0` and publish the GitHub release with the notes and the itch zip.
+- [ ] Deploy GitHub Pages from `main` at the tagged commit (the tag and `main` must point at the same commit).
+- [ ] Re-record the campaign trailers over the four-act missions.
+- [ ] The human no-cheat playtest is still pending; it is declared as a known limitation in the notes.
 
 ## Risks
 
