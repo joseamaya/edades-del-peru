@@ -770,7 +770,9 @@ const statSvg = (body: string): string =>
 const STAT_ICON = {
   attack: statSvg('<path d="M3 13L12 4M12 4h-3M12 4v3M5 9l2 2M2.5 13.5l1-1"/>'),
   melee: statSvg('<path d="M3 3l10 10M13 3L3 13M3 5.5V3h2.5M13 5.5V3h-2.5"/>'),
-  range: statSvg('<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>'),
+  range: statSvg(
+    '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>',
+  ),
   armor: statSvg('<path d="M8 1.8l5 1.8v4c0 3.2-2.2 5.4-5 6.6-2.8-1.2-5-3.4-5-6.6v-4z"/>'),
 };
 
