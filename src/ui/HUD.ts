@@ -441,13 +441,15 @@ const CSS = /* css */ `
   .ed-tree-unique { color: var(--gold); font-size: 10px; margin-left: 4px; }
   .ed-tree-empty { color: var(--text-dim); font-size: 11px; }
   @media (max-width: 700px) { .ed-tree-cols { grid-template-columns: 1fr; } }
-  .ed-mission-card.with-art { background-size: cover; background-position: center; }
   .ed-mission-card { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(3,6,9,.56); pointer-events: auto; animation: mission-card-in .7s ease; }
-  .ed-mission-card .inner { text-align: center; padding: 30px; max-width: 760px; }
-  .ed-mission-card .year { color: var(--gold); font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
-  .ed-mission-card h2 { margin: 10px 0 4px; color: #f4e7c2; font-size: clamp(38px, 7vw, 76px); line-height: .98; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
-  .ed-mission-card .place { color: var(--text-dim); font-size: 13px; line-height: 1.6; letter-spacing: 1px; max-width: 640px; margin: 0 auto; }
-  .ed-mission-card .hint { margin-top: 22px; color: var(--gold-dim); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+  .ed-mission-card.with-art { align-items: flex-end; background-size: cover; background-position: center; }
+  .ed-mission-card .inner { text-align: center; padding: 30px; max-width: 820px; }
+  .ed-mission-card.with-art .inner { width: 100%; max-width: none; padding: 36px max(40px, 12vw) 44px; background: linear-gradient(180deg, rgba(3,6,9,0), rgba(3,6,9,.78) 28%, rgba(3,6,9,.92)); }
+  .ed-mission-card.with-art h2 { font-size: clamp(34px, 5vw, 60px); }
+  .ed-mission-card .year { color: var(--gold); font-size: 14px; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+  .ed-mission-card h2 { margin: 10px 0 10px; color: #f4e7c2; font-size: clamp(38px, 7vw, 76px); line-height: .98; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+  .ed-mission-card .place { color: #e6dcc0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 12px rgba(0,0,0,.85); }
+  .ed-mission-card .hint { margin-top: 22px; color: var(--gold-dim); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
   @keyframes mission-card-in { from { opacity: 0; } to { opacity: 1; } }
 
   @keyframes menu-drift { from { background-position: 54% 48%; background-size: 106%; } to { background-position: 60% 54%; background-size: 110%; } }
@@ -1831,7 +1833,7 @@ export class HUD {
     const card = this.el('div', 'ed-mission-card');
     if (image) {
       card.classList.add('with-art');
-      card.style.backgroundImage = `linear-gradient(180deg, rgba(3,6,9,.25), rgba(3,6,9,.82) 70%), url("${publicAsset(image)}")`;
+      card.style.backgroundImage = `linear-gradient(180deg, rgba(3,6,9,.18), rgba(3,6,9,.08) 45%, rgba(3,6,9,.35)), url("${publicAsset(image)}")`;
     }
     card.innerHTML = `
       <div class="inner">
