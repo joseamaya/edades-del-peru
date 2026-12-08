@@ -604,6 +604,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         text: 'Lleva dos obreros a la marca de las minas, en el acceso del este, y sostén el trabajo hasta que esté listo.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_minas' },
       },
+      {
+        id: 'parapetos',
+        text: 'Los parapetos se levantan con piedra: extráela con obreros, abre la ficha de los fuertes del Este en el mapa y entrégala. Después mantén obreros en la obra hasta que el parapeto esté en pie; comen mientras trabajan.',
+        gateObjective: 'a1_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_fuertes' },
+      },
+      {
+        id: 'morro',
+        text: 'La última línea es la cumbre del Morro: lleva la piedra a su parapeto y levántalo antes del alba. Cuando empiece el asalto, sube la guarnición a la cumbre y no la bajes.',
+        gateObjective: 'a3_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_parapeto' },
+      },
     ],
   },
   // Building a line of redoubts, and a reserve held in a control group.

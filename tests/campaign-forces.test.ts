@@ -335,8 +335,9 @@ describe('campaign force contract', () => {
     const game = headlessMission(m9.id);
     try {
       const holds = m9.objectives.filter((o) => o.kind === 'hold' && o.pos);
-      expect(holds.map((o) => o.id)).toEqual(['a1_minas', 'a2_bombardeo', 'a3_asalto']);
-      const lines = holds.filter((o) => o.id !== 'a1_minas');
+      expect(holds.map((o) => o.id)).toEqual(['a1_minas', 'a1_fuertes', 'a2_bombardeo', 'a3_parapeto', 'a4_asalto']);
+      // The two lines the garrison holds; the work turns stand behind their parapets.
+      const lines = holds.filter((o) => o.id === 'a2_bombardeo' || o.id === 'a4_asalto');
       const before = lines.map((o) => game.resolveMissionPoint(o.pos!));
       // The bombardment can raze the town; a line anchored on the centre would move with the rubble.
       for (const b of [...game.buildings.values()]) if (b.owner === 0) game.buildings.delete(b.id);

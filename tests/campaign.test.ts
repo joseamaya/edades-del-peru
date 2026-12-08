@@ -286,7 +286,7 @@ describe('campaign educational content', () => {
     expect(minas.unitKind).toBe(UnitKind.WORKER);
     expect(minas.consume?.resource, 'the sappers work a costed turn').toBe('food');
     expect(m9.objectives.some((o) => o.id === 'a2_bombardeo' && o.kind === 'hold')).toBe(true);
-    expect(m9.objectives.some((o) => o.id === 'a3_asalto' && o.kind === 'hold')).toBe(true);
+    expect(m9.objectives.some((o) => o.id === 'a4_asalto' && o.kind === 'hold')).toBe(true);
     expect(m9.triggers.some((t) => t.effects.some((fx) => fx.type === 'act'))).toBe(true);
     expect(m9.victory).toContain('historia');
     expect(m9.victory).not.toMatch(/Arica resiste/i);
@@ -449,7 +449,7 @@ describe('campaign educational content', () => {
       ['m_lima_1821', 4],
       ['m8_independencia', 4],
       ['m_real_felipe', 4],
-      ['m9_guerra_pacifico', 3],
+      ['m9_guerra_pacifico', 5],
       ['m_tarapaca', 5],
       ['m_miraflores', 2],
       ['m_brena', 2],

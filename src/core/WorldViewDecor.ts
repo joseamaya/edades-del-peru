@@ -74,6 +74,12 @@ import {
   TARAPACA_INDEPENDENCE_WORKS_LAYOUT,
 } from '../model/defs/tarapacaWorks';
 import {
+  ARICA_CREWS,
+  ARICA_CUSCO_WORKS_LAYOUT,
+  ARICA_INDEPENDENCE_WORKS_LAYOUT,
+  ARICA_REPUBLIC_WORKS_LAYOUT,
+} from '../model/defs/aricaWorks';
+import {
   CHIMU_CREWS,
   CHIMU_PHASE_PLAN,
   MOCHE_CREWS,
@@ -535,8 +541,15 @@ export class WorldViewDecor {
       // The Real Felipe also draws Salom's siege batteries by phase: the works going up (Cusco kit), the gun
       // platforms (Republican kit) and the earthworks either side (Independence kit).
       const siege = def.id === 'real_felipe_site' && def.phases;
+      // Arica draws the garrison's parapets by phase the same way: the eastern forts and the Morro.
+      const arica = def.id === 'arica_site' && def.phases;
       if (layout) {
-        const places = [...layout, ...skirtFor(def.id), ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : [])];
+        const places = [
+          ...layout,
+          ...skirtFor(def.id),
+          ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : []),
+          ...(arica ? ARICA_REPUBLIC_WORKS_LAYOUT : []),
+        ];
         spawnKitCity('republic_city', 'republic', places, def.phases ?? REPUBLIC_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
         });
@@ -562,6 +575,37 @@ export class WorldViewDecor {
             crew(REAL_FELIPE_CREWS.diggersA),
             crew(REAL_FELIPE_CREWS.diggersB),
             crew(REAL_FELIPE_CREWS.watch, {
+              workersFor: () => 0,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
+      }
+      if (arica && def.phases) {
+        spawnKitCity('cusco_city', 'cusco', ARICA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', ARICA_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The garrison's soldiers raise the parapets and keep watch behind them.
+          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'republica_soldier_m' });
+          const crew = (spec: (typeof ARICA_CREWS)[keyof typeof ARICA_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: soldier,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(ARICA_CREWS.diggersEast),
+            crew(ARICA_CREWS.diggersMorro),
+            crew(ARICA_CREWS.watch, {
               workersFor: () => 0,
               carry: false,
               speed: 0.8,

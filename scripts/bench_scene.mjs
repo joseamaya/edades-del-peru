@@ -351,7 +351,9 @@ const BUDGETS = {
   // at most three material draws; the frame measures 10,172 / 5 and the 6-call cap leaves one.
   // 2026-12-07: the south coast now plants huarango instead of the generic broad crown: 36,380 / 13
   // (software), scene 365,419 / 302.
-  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 42_000, kitDrawCalls: 15 },
+  // Four acts (2026-12-07), the eastern parapets going up: 426,144 / 375 with 35,616 / 13 kit (software);
+  // `--gpu` measures the same 11 kit objects at 42,500 / 13 (scene 467,424 / 379), so the kit cap rises to 46k.
+  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 46_000, kitDrawCalls: 15 },
   // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camp measures
   // 8,640 / 2 late (one material culled in the fall view); the 4-call cap leaves two.
   m9_guerra_pacifico_late: {
@@ -383,7 +385,7 @@ const BATTLE_STAGES = {
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
-  m9_guerra_pacifico: { triggers: ['t_acto3'], seconds: 15 },
+  m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
   m_miraflores: { triggers: ['t_reductos'], seconds: 15 },
   m_brena: { triggers: ['t_comunidades'], seconds: 15 },
 };

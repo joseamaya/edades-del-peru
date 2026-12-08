@@ -170,6 +170,14 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tarapaca') return null;
     return { ...save, version: 26 };
   },
+  // v26 → v27 rebuilt m9_guerra_pacifico into four acts (the parley and the forts' parapets, the bombardment, the
+  // Morro's last line, the assault) with site phases: a mid-mission save points at objectives that no longer
+  // exist.
+  26: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm9_guerra_pacifico') return null;
+    return { ...save, version: 27 };
+  },
 };
 
 export type MigrationResult =

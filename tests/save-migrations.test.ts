@@ -56,9 +56,10 @@ describe('save migrations', () => {
     const oldM7 = snapshot(5);
     oldM7.settings = { missionId: 'm7_tupac_amaru' } as never;
     expect(migrateSave(oldM7).status).toBe('too-old');
-    const m9V5 = snapshot(5);
-    m9V5.settings = { missionId: 'm9_guerra_pacifico' } as never;
-    expect(migrateSave(m9V5).status).toBe('migrated');
+    // (m9 itself is dropped again at v27, so an untouched mission stands in for it.)
+    const m2V5 = snapshot(5);
+    m2V5.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V5).status).toBe('migrated');
     // m3 moved from 192 m to 256 m on the next version.
     const oldM3 = snapshot(6);
     oldM3.settings = { missionId: 'm3_moche_recuay' } as never;
@@ -208,6 +209,13 @@ describe('save migrations', () => {
     const m2V25 = snapshot(25);
     m2V25.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V25).status).toBe('migrated');
+    // La Defensa de Arica was rebuilt into four acts, with the forts' parapets and the Morro raised by work turns.
+    const oldArica = snapshot(26);
+    oldArica.settings = { missionId: 'm9_guerra_pacifico' } as never;
+    expect(migrateSave(oldArica).status).toBe('too-old');
+    const m2V26 = snapshot(26);
+    m2V26.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V26).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

@@ -352,6 +352,20 @@ async function expectCampaignLayout(context: BrowserContext, ids: string[]): Pro
     await briefing.waitFor({ state: 'detached', timeout: 15_000 });
     const tutorial = page.locator('#ed-tutorial.show');
     await expect(tutorial).toBeVisible({ timeout: 60_000 });
+    // An act card opening early (Arica's Act I) hides the objectives until it is dismissed.
+    // Let the opening's first seconds pass (dismissing any card) before measuring.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+            const m = (window as unknown as { game: any }).game.mission;
+            return m.timer > 8 && !document.querySelector('.ed-mission-card');
+          }),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+    await expect(page.locator('#ed-objectives')).toBeVisible({ timeout: 5_000 });
     const tutorialBox = await tutorial.boundingBox();
     const objectivesBox = await page.locator('#ed-objectives').boundingBox();
     expect(tutorialBox, `${id} tutorial has no box`).not.toBeNull();
@@ -831,24 +845,34 @@ test('m9 ends on the documented fall, not on Arica resisting', async ({ page }) 
     const minas = m.getObjectiveState('a1_minas') as string;
     m.objState.set('a1_minas', 'completed');
     step();
+    // Act I also raises the eastern forts' parapets (played in campaign-playtest).
+    m.objState.set('a1_piedra', 'completed');
+    step();
+    m.objState.set('a1_fuertes', 'completed');
+    step();
     const bombardeo = m.getObjectiveState('a2_bombardeo') as string;
     const bolognesi = m.getObjectiveState('a2_bolognesi') as string;
     // Act III: the bombardment gives way to the assault and Bolognesi is credited at the transition.
     m.objState.set('a2_bombardeo', 'completed');
     step();
-    const asalto = m.getObjectiveState('a3_asalto') as string;
+    // Act III raises the Morro's last line by night (played in campaign-playtest).
+    m.objState.set('a3_piedra', 'completed');
+    step();
+    m.objState.set('a3_parapeto', 'completed');
+    step();
+    const asalto = m.getObjectiveState('a4_asalto') as string;
     const bolognesiCredited = m.getObjectiveState('a2_bolognesi') as string;
     // Holding the last line ends the mission: the epilogue tells the fall. The hold needs boots on the
     // marker, which is its own line now rather than the spawn.
-    const lastHold = m.def.objectives.find((o: any) => o.id === 'a3_asalto')!;
-    const line = m.getObjectiveAnchor('a3_asalto') as { x: number; z: number };
+    const lastHold = m.def.objectives.find((o: any) => o.id === 'a4_asalto')!;
+    const line = m.getObjectiveAnchor('a4_asalto') as { x: number; z: number };
     let posted = 0;
     for (const u of g.units.values()) {
       if (u.owner !== 0 || u.dead || u.kind === 'worker' || posted >= (lastHold.minUnits ?? 1)) continue;
       u.pos.set(line.x, g.terrain.getHeight(line.x, line.z), line.z);
       posted++;
     }
-    m.holdTimers.set('a3_asalto', lastHold.time ?? 0);
+    m.holdTimers.set('a4_asalto', lastHold.time ?? 0);
     step();
     return {
       centers,
@@ -896,6 +920,11 @@ test('m9 credits Bolognesi at the act transition, not before', async ({ page }) 
     step();
     m.objState.set('a1_minas', 'completed');
     step();
+    // Act I also raises the eastern forts' parapets (played in campaign-playtest).
+    m.objState.set('a1_piedra', 'completed');
+    step();
+    m.objState.set('a1_fuertes', 'completed');
+    step();
     const before = m.getObjectiveState('a2_bolognesi') as string;
     const hero = [...g.units.values()].find((u: any) => u.tag === 'bolognesi') as any;
     hero.die();
@@ -927,7 +956,17 @@ test('m9 credits Bolognesi at the act transition, not before', async ({ page }) 
     step();
     m.objState.set('a1_minas', 'completed');
     step();
+    // Act I also raises the eastern forts' parapets (played in campaign-playtest).
+    m.objState.set('a1_piedra', 'completed');
+    step();
+    m.objState.set('a1_fuertes', 'completed');
+    step();
     m.objState.set('a2_bombardeo', 'completed');
+    step();
+    // Act III raises the Morro's last line by night (played in campaign-playtest).
+    m.objState.set('a3_piedra', 'completed');
+    step();
+    m.objState.set('a3_parapeto', 'completed');
     step();
     const credited = m.getObjectiveState('a2_bolognesi') as string;
     const hero = [...g.units.values()].find((u: any) => u.tag === 'bolognesi') as any;
@@ -936,7 +975,7 @@ test('m9 credits Bolognesi at the act transition, not before', async ({ page }) 
     return {
       credited,
       after: m.getObjectiveState('a2_bolognesi') as string,
-      asalto: m.getObjectiveState('a3_asalto') as string,
+      asalto: m.getObjectiveState('a4_asalto') as string,
       ended: m.ended as boolean,
     };
   });

@@ -50,6 +50,7 @@
 | Salto de Alfonso Ugarte desde el Morro | Tradición | Sin confirmación documental sólida; no se escenifica. |
 | Planta del cuartel, fuerte y batería | Inferido | Abstracción tipológica del sitio jugable; no es un levantamiento. |
 | Oleadas del asalto | Abstracción | Representan el asalto documentado, no una orden de batalla literal. |
+| Parapetos de los fuertes del Este y última línea del Morro (misión en cuatro actos, 2026-12-07) | Inferido | La Ciudadela, el fuerte Este y las baterías del Morro están documentados; la planta de los parapetos, la piedra entregada y los turnos de obra de la guarnición son una abstracción jugable (`src/model/defs/aricaWorks.ts`). |
 
 ## Fuentes
 

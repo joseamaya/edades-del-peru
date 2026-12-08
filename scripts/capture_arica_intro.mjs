@@ -4,12 +4,13 @@ import sharp from 'sharp';
 import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
- * Capture the Arica epilogue image from the game itself (an in-engine recreation, never a historical
- * photograph): the epilogue over the Pacific. The intro beats are cinema stills
+ * Capture the Arica act cards and epilogue from the game itself (in-engine recreations, never historical
+ * photographs): the eastern parapets going up and standing, the Morro's last line at dusk and at the
+ * assault's dawn, and the epilogue over the Pacific. The briefing beats are cinema stills
  * (scripts/capture_cinema.mjs). Rendered without the HUD at 1600x900 and stored as 960x540 WebP in
  * public/media/arica/.
  *
- * Usage: node scripts/capture_arica_intro.mjs [--only=epilogo]
+ * Usage: node scripts/capture_arica_intro.mjs [--only=parlamento|bombardeo|morro|asalto|epilogo]
  */
 const OUT = path.join(process.cwd(), 'public', 'media', 'arica');
 fs.mkdirSync(OUT, { recursive: true });
@@ -17,8 +18,35 @@ fs.mkdirSync(OUT, { recursive: true });
 const SCALE = 256 / 192;
 const SITE = { x: 134.8 * SCALE, z: 73 * SCALE };
 
+// The eastern line and the Morro summit (`ARICA_EAST_WORKS`, `ARICA_MORRO_WORKS` in src/model/defs/aricaWorks.ts).
+const EAST = [148, 149.3];
+const MORRO = [66.7, 213.3];
+
 const SHOTS = [
-  // The intro beats are cinema stills now (scripts/cinema-shots/republica.mjs); only the epilogue stays.
+  // Act I: the garrison raising the eastern forts' parapets after refusing the summons (`fuertes_obras`).
+  {
+    id: 'parlamento',
+    phase: 'fuertes_obras',
+    cinematic: { center: EAST, eye: [-20, 13, 20], look: [0, 2, 0], fov: 50, time: 0.4 },
+  },
+  // Act II: the eastern line stands under the bombardment, seen from the Azapa side (`fuertes`).
+  {
+    id: 'bombardeo',
+    phase: 'fuertes',
+    cinematic: { center: EAST, eye: [22, 12, -20], look: [0, 2, 0], fov: 50, time: 0.5 },
+  },
+  // Act III: the Morro's last line going up the night before the assault (`morro_obras`), at dusk.
+  {
+    id: 'morro',
+    phase: 'morro_obras',
+    cinematic: { center: MORRO, eye: [-16, 14, 14], look: [0, 9, 0], fov: 50, time: 0.27 },
+  },
+  // Act IV: the parapet and the battery on the summit at the assault's dawn, the Pacific behind (`morro`).
+  {
+    id: 'asalto',
+    phase: 'morro',
+    cinematic: { center: MORRO, eye: [24, 12, 14], look: [0, 9, 0], fov: 50, time: 0.22 },
+  },
   // Eye and target relative to the battery, with the field of view and time of day.
   {
     id: 'epilogo',
@@ -53,14 +81,20 @@ try {
         document.querySelector('.ed-mission-card')?.remove();
         const ui = document.getElementById('ui-root');
         if (ui) ui.style.display = 'none';
+        // The chapter card already names the place: hide the world labels too.
+        const labels = document.getElementById('ed-world-labels');
+        if (labels) labels.style.display = 'none';
         if (g.getPaused()) g.togglePause();
         g.loop.stop();
         g.applyQualityPreset('high');
         g.trees.kitLod0Radius = 60;
+        // The act cards open on a site phase: capture the works the act raises.
+        if (shot.phase) g.setSitePhase(shot.phase);
         const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
         g.sky.setTimeOfDay(shot.time ?? 0.5);
         let t = 1;
         for (let i = 0; i < 30; i++) {
+          document.querySelector('.ed-mission-card')?.remove();
           g.update(0.05, t);
           t += 0.05;
         }

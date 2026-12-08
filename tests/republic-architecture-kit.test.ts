@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
 import { tarapacaWorksBlockers } from '../src/model/defs/tarapacaWorks';
+import { aricaWorksBlockers } from '../src/model/defs/aricaWorks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARCH_SURFACES } from '../src/rendering/architectureKit';
@@ -211,7 +212,8 @@ describe('republican layouts', () => {
   });
 
   it('is the collision each site uses', () => {
-    expect(AUTHORED_SITES.arica_site.blockers).toEqual(aricaCityBlockers());
+    // Arica adds the garrison's parapets, which stand by phase.
+    expect(AUTHORED_SITES.arica_site.blockers).toEqual([...aricaCityBlockers(), ...aricaWorksBlockers()]);
     // The Real Felipe adds Salom's siege batteries, which stand by phase.
     expect(AUTHORED_SITES.real_felipe_site.blockers).toEqual([
       ...realFelipeCityBlockers(),

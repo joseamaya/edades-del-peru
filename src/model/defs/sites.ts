@@ -31,6 +31,7 @@ import {
   REAL_FELIPE_PHASE_PLAN,
   realFelipeWorksBlockers,
 } from './realFelipeWorks';
+import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
@@ -1018,11 +1019,20 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: aricaLength(10),
         h: aricaLength(4.5),
       },
+      { id: 'arica_fuertes', ...ARICA_EAST_WORKS, w: 16, d: 12, h: 2 },
+      { id: 'arica_morro', ...ARICA_MORRO_WORKS, w: 14, d: 12, h: 2 },
     ],
-    blockers: aricaCityBlockers(),
+    // The garrison's works by act: the eastern forts' parapets (Act I), the Morro's last line (Act III).
+    phases: ARICA_PHASE_PLAN,
+    heritageSince: { arica_morro: 'morro_obras' },
+    blockers: [...aricaCityBlockers(), ...aricaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: aricaLength(0.5),
-    buildKeepout: [{ x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 }],
+    buildKeepout: [
+      { x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 },
+      { x: ARICA_EAST_WORKS.x / 256, z: ARICA_EAST_WORKS.z / 256, rx: 0.07, rz: 0.08 },
+      { x: ARICA_MORRO_WORKS.x / 256, z: ARICA_MORRO_WORKS.z / 256, rx: 0.06, rz: 0.06 },
+    ],
     wallCollision: {
       meshPatterns: [],
       maxStartYAboveBase: 1.2,

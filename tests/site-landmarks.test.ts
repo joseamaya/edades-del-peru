@@ -108,7 +108,8 @@ describe('mission site landmarks', () => {
 
   it('keeps the Republican aprons and plaza floors walkable', () => {
     const arica = getAuthoredSite('arica_site')!;
-    expect(arica.blockers).toHaveLength(2);
+    // The terrace's own two blockers; the garrison's parapets stand only in their phases.
+    expect(arica.blockers.filter((b) => !b.since && !b.until)).toHaveLength(2);
     const tarapaca = getAuthoredSite('tarapaca_site')!;
     expect(blockersCover(tarapaca.blockers, 96, 168), 'the village plaza').toBe(false);
     expect(blockersCover(tarapaca.blockers, 106, 168), 'the east street').toBe(false);

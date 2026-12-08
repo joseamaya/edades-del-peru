@@ -59,7 +59,9 @@ export type HeritageBuildingId =
   | 'bellavista_bateria'
   | 'callao_bateria_avanzada'
   | 'tarapaca_rancho'
-  | 'tarapaca_convoy';
+  | 'tarapaca_convoy'
+  | 'arica_fuertes'
+  | 'arica_morro';
 
 export type HeritageSector =
   | 'Áspero'
@@ -730,6 +732,28 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'retirada documentada; el convoy es inferido',
     citation: 'Cáceres, Memorias; Sater 2007; Basadre',
     sources: ['docs/historia/campanas/tarapaca.md'],
+  },
+  arica_fuertes: {
+    id: 'arica_fuertes',
+    name: 'Fuertes del Este',
+    sector: 'República',
+    role: 'La Ciudadela y el fuerte Este, sobre las alturas al este de Arica',
+    summary:
+      'Arica se defendía con fuertes de tierra sobre las alturas del este, la Ciudadela y el fuerte Este, frente al valle de Azapa por donde llegó el ejército chileno, y con el campo minado que dispuso Teodoro Elmore. El 7 de junio de 1880 fueron los primeros en caer. Los fuertes están documentados; el trazado de sus parapetos en el juego es una reconstrucción inferida.',
+    confidence: 'fuertes documentados; los parapetos son inferidos',
+    citation: 'Basadre; Sater 2007; Batalla de Arica (bibliografía)',
+    sources: ['docs/historia/campanas/guerra_del_pacifico.md'],
+  },
+  arica_morro: {
+    id: 'arica_morro',
+    name: 'Parapeto del Morro',
+    sector: 'República',
+    role: 'La última línea en la cumbre del Morro',
+    summary:
+      'El Morro de Arica tenía baterías en su cumbre. Tras la caída de los fuertes del Este, Bolognesi, More y los últimos defensores se replegaron a la cumbre, donde cayeron el 7 de junio de 1880. El parapeto que el juego levanta la noche anterior es una reconstrucción inferida.',
+    confidence: 'baterías y caída en el Morro documentadas; el parapeto es inferido',
+    citation: 'Basadre; Sater 2007; Batalla de Arica (bibliografía)',
+    sources: ['docs/historia/campanas/guerra_del_pacifico.md'],
   },
 
   tambotoco_acequia: {

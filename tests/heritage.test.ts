@@ -63,6 +63,8 @@ describe('campaign heritage buildings', () => {
       'callao_bateria_avanzada',
       'tarapaca_rancho',
       'tarapaca_convoy',
+      'arica_fuertes',
+      'arica_morro',
       'tambotoco_acequia',
       'tambotoco_inticancha',
     ]);

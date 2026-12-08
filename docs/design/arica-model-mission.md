@@ -16,14 +16,24 @@ counterfactual victory.
 
 ## Acts
 
-| Act                      | Place                    | Player action                                              | Historical idea                                                             |
-| ------------------------ | ------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
-| I · 5 June, the summons  | Port terrace and cuartel | Refuse the summons, mine the approaches, visit the battery | The political decision comes before the battle                              |
-| II · 7 June, bombardment | Cuartel and fort         | Hold the cuartel, keep Bolognesi alive through the act     | The garrison endures artillery and the first assault waves                  |
-| III · the assault        | Battery and last line    | Hold the last line for 120 s                               | The plaza falls; the epilogue tells Bolognesi's death and the _Manco Cápac_ |
+The mission follows the Caral four-act pattern (2026-12-07): an act card opens each act, the later acts'
+objectives stay hidden until they start, and the garrison's own works rise as site phases through stone
+deliveries and worker work turns ([`aricaWorks.ts`](../../src/model/defs/aricaWorks.ts)).
 
-Optional: visit the battery card. The mission has no counterfactual victory and no "Arica resists"
-ending.
+1. **The summons and the eastern forts** (card `intro-parlamento`, phase `fuertes_obras`, 5 June). Arica
+   refuses Salvo's summons (`a1_parlamento`, 15 s), the sappers check Elmore's mines (`a1_minas`), then the
+   workers carry 300 stone to the eastern forts (`deliver`, heritage proxy `arica_fuertes`) and keep at the
+   works for 35 s (`hold` with `afterPhase: 'fuertes'`, the crew eats 1.5 food/s). Optional: visit the
+   battery card.
+2. **The bombardment** (card `intro-bombardeo`, phase `fuertes`, 6 June). The garrison holds the eastern
+   line for 60 s under the bombardment and the first columns, and keeps Bolognesi alive.
+3. **The Morro by night** (card `intro-morro`, phase `morro_obras`). Carry 300 stone to the Morro summit
+   (proxy `arica_morro`) and raise the last line with a 35 s work turn (`afterPhase: 'morro'`).
+4. **The assault** (card `intro-asalto`, phase `morro`, 7 June at dawn). The garrison climbs to the summit
+   and holds it for 120 s against the two assault columns. The plaza falls; the epilogue tells Bolognesi's
+   and More's deaths and the scuttling of the _Manco Cápac_.
+
+The mission has no counterfactual victory and no "Arica resists" ending.
 
 ## Map
 
@@ -43,9 +53,14 @@ The worker crosses in ≈2:22 (`unitSpeedScale: 0.75`), inside the model-mission
 ## Site
 
 `arica_site` (scale `0.8 × 256/192`, anchor `(179.7, 97.3)`, camera height 64) reuses the low-poly
-`arica_battery` GLB, its heritage proxy and blocker, scaled with the terrace. The site has **no
-construction phases**: it is an in-use port and fort, not a monument the player builds; this exception is
-recorded here and in the quality bar. The Morro is not invented as a new mesh.
+`arica_battery` GLB, its heritage proxy and blocker, scaled with the terrace. Since the four-act pass
+(2026-12-07) the site has the phases `fuertes_obras → fuertes → morro_obras → morro`: the Cusco kit draws
+the parapets going up, the Republican kit the standing parapets and the Morro's gun platform and the
+Independence kit the earthworks either side of the eastern line. The Morro pieces are seated by their
+centre on the summit's dome. Two heritage proxies (`arica_fuertes`, `arica_morro`, the latter from
+`morro_obras`) take the deliveries; the works block only in the phases they stand. Presentation-only crews
+(`ARICA_CREWS`) dig at each line while it goes up and keep watch behind the finished parapets. The plan of
+the parapets is inferred (dossier certainty table).
 
 ## Economy and units
 
@@ -88,8 +103,8 @@ recorded here and in the quality bar. The Morro is not invented as a new mesh.
   line facing the first column (`cine-linea`, pan). It states the mission, not the fall: the act cards and
   the epilogue tell it. Regenerate the two 1920x1080 stills with
   `node scripts/capture_cinema.mjs --mission=m9_guerra_pacifico [--only=cine-linea]`. The older slide-intro
-  captures were removed; [`scripts/capture_arica_intro.mjs`](../../scripts/capture_arica_intro.mjs) keeps only the
-  epilogue.
+  captures were removed; [`scripts/capture_arica_intro.mjs`](../../scripts/capture_arica_intro.mjs) captures the
+  four act cards at their site phases and the epilogue.
 - `MISSION_ART` (`m9_guerra_pacifico` → `media/generated/campaigns/republica/m9_guerra_pacifico/intro.webp`)
   and the briefing use the approved Blender render.
 - Victory: the last line holds for the documented fall; the epilogue (`media/arica/intro-epilogo.webp`)
@@ -107,25 +122,31 @@ recorded here and in the quality bar. The Morro is not invented as a new mesh.
 
 ## Tutorial
 
-Five non-blocking steps: select the defenders, garrison the fort, learn the sappers' work, mine the
-approaches and hold the last line. The summons is told by the intro and the dialogue, not by a quiz.
+Five non-blocking steps: the battery, the summons, the mines, the eastern parapets (stone delivery and work
+turn) and the Morro's last line. The summons is told by the intro and the dialogue, not by a quiz.
 
 ## Tests and evidence
 
 - Data/acts: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
+- Acts: `tests/arica-acts.test.ts` (hidden objectives, act cards, deliveries, work turns, phases, the
+  tutorial).
 - E2E: `campaign.spec.ts` (documented ending and Bolognesi contract), `campaign-completable.spec.ts`,
-  `campaign-playtest.spec.ts` (real orders, no cheats) and `save-campaign.spec.ts` (mid-bombardment save).
-- Bench: `scripts/bench_scene.mjs` measures the opening and late views; `yarn bench:check`.
+  `campaign-playtest.spec.ts` (the four acts with real orders and no cheats: quarry, deliver, raise both
+  lines, hold the east and the summit) and `save-campaign.spec.ts` (a save while the Morro line goes up).
+- Bench: `scripts/bench_scene.mjs` measures the opening, late and battle views; `yarn bench:check`.
+- Act cards: `node scripts/capture_arica_intro.mjs [--only=parlamento|bombardeo|morro|asalto|epilogo]`
+  captures them at their site phases.
 - Evidence: `yarn record --mission=m9_guerra_pacifico --mode=clip` and the intro/epilogue captures.
-- Save compatibility: `SAVE_VERSION` 5 rejects v4 m9 saves (their 192 m coordinates cannot be carried over).
+- Save compatibility: `SAVE_VERSION` 5 rejects v4 m9 saves (their 192 m coordinates cannot be carried over);
+  save 27 / replay 80 carry the four-act objectives; migration step 26 rejects older mid-mission m9
+  saves (their objectives no longer exist).
 
 ## Pacing
 
-The pattern's target is 30–40 min. The real-command bot reaches the documented ending in about 4 min of
-simulated time; a human playtest is still needed to measure the full path (the optional battery, the base
-economy and the assault). The 30–40 target is **not** met and is documented as an exception instead of
-padding the mission with invented acts. Re-measure after map, wave or economy changes.
+The real-command bot plays the four acts in about 16 simulated minutes (2026-12-07), inside the 9–20 minute
+pacing lock of the four-act missions; most of it is quarrying the stone for the two lines. A human playtest
+is still needed to measure the full path.
 
 ## Open items
 
