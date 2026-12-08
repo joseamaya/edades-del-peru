@@ -8,8 +8,8 @@ This is the engineering roadmap, not the content proposal. The live per-mission 
 
 ## Where we are
 
-- **Release:** `0.3.0` in preparation (§D7): the five campaigns rebuilt to the Caral four-act model;
-  `0.2.1` was published on 2026-11-24 (§D6) and `0.2.0` is the first campaign-only release. Five
+- **Release:** `0.3.0` published on 2026-12-08 (§D7): the five campaigns rebuilt to the Caral four-act
+  model; `0.2.1` (2026-11-24, §D6) added the cinema intros and `0.2.0` is the first campaign-only release. Five
   campaigns and twenty missions. Launch catalogue: four missions per campaign (20 playable + 0 in
   development); the other thirteen approved missions are reserved for an expansion.
 - **Gold master:** Caral (`m1_caral`) meets every gate of the campaign quality bar.
@@ -137,7 +137,7 @@ Tag `v0.2.1` points at `a044a394`; the GitHub release carries the notes and `eda
 - [ ] The human no-cheat playtest of the seven 2026-11-18 missions and `m2_chavin` is still pending; it is
       declared as a known limitation in the notes and `m2_chavin` keeps its Play `P` until then.
 
-## D7 · Release 0.3.0 (in preparation, 2026-12-08)
+## D7 · Release 0.3.0 (published 2026-12-08)
 
 Player-facing notes: [`../release/0.3.0-release-notes.md`](../release/0.3.0-release-notes.md). The version is
 `0.3.0` in `package.json` and in the menu (`app.version`). Save keys and mission ids are unchanged;
@@ -148,10 +148,13 @@ rebuilt mission (all but `m1_caral` and `m2_chavin`). Campaign progress is kept.
       `tests/e2e/campaign-playtest.spec.ts` (the generic `release-playtest.spec.ts` was retired on 2026-12-08).
 - [x] `yarn verify:fast`, `yarn art:validate` and `yarn dist:check` green on the release branch.
 - [x] `yarn bench:check` green.
-- [ ] The required E2E tier green on the merged release commit (`E2E` workflow on `main`).
-- [ ] Build the Pages artifact and the itch package (`yarn package:itch`) from the same commit.
-- [ ] Tag `v0.3.0` and publish the GitHub release with the notes and the itch zip.
-- [ ] Deploy GitHub Pages from `main` at the tagged commit (the tag and `main` must point at the same commit).
+- [x] The required E2E tier green on `main` at `6235f676`. Three stale fixtures of the full tier (which runs
+      only on `main`) were fixed first: the m9 bombardment save and `wave-extras` (#773), and the 1600×900
+      layout tests, which waited out 8 s of mission clock in real time and overran shard 1 (#774). One
+      `intro.spec` real-time camera assertion failed once on a slow runner and passed on the re-run.
+- [x] Built the itch package (`yarn package:itch`, 22.4 MB) from `6235f676`.
+- [x] Tagged `v0.3.0` at `6235f676` and published the GitHub release with the notes and the itch zip.
+- [x] Deployed GitHub Pages from `main` at the tagged commit.
 - [ ] Re-record the campaign trailers over the four-act missions.
 - [ ] The human no-cheat playtest is still pending; it is declared as a known limitation in the notes.
 
