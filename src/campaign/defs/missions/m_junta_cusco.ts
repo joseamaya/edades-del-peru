@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { CUSCO_COLONIAL } from '../../../model/defs/colonialLayout';
+import { JUNTA_BATERIA, JUNTA_BATERIA_REAR, JUNTA_VIVERES_FRONT } from '../../../model/defs/juntaWorks';
 
 // La Junta del Cusco: the Cusco cabildo, the Apacheta pass, Umachiri and the royalist base.
 // A compressed transect, not a survey: the real campaign went Cusco → La Apacheta in the heights of Arequipa
@@ -17,6 +18,17 @@ const JUNTA_UMACHIRI = { x: 198, z: 214 } as const;
 const JUNTA_APACHETA_ENTRY = { dx: JUNTA_APACHETA.x + 28, dz: JUNTA_APACHETA.z + 24 } as const;
 const JUNTA_UMACHIRI_ENTRY = { dx: JUNTA_UMACHIRI.x + 24, dz: JUNTA_UMACHIRI.z + 22 } as const;
 const JUNTA_ENEMY = { x: 222, z: 238 } as const;
+// The Junta's works (world metres, as objective points take them): the expedition ramada west of the city and
+// Melgar's battery on the west bank of the Llalli, facing the ford (src/model/defs/juntaWorks.ts).
+const VIVERES = { dx: JUNTA_VIVERES_FRONT.x, dz: JUNTA_VIVERES_FRONT.z } as const;
+const BATERIA_REAR = { dx: JUNTA_BATERIA_REAR.x, dz: JUNTA_BATERIA_REAR.z } as const;
+const BATERIA = { dx: JUNTA_BATERIA.x, dz: JUNTA_BATERIA.z } as const;
+// Behind the battery, where the Junta's line holds while the royalist infantry crosses.
+const LINE_HOLD = { dx: JUNTA_BATERIA.x - 7, dz: JUNTA_BATERIA.z } as const;
+// The far bank of the ford, where the royalist infantry forms before crossing.
+const LLALLI_FAR_BANK = { dx: 200, dz: 204 } as const;
+// A work turn: the crew raising a work eats from the store while it stands at it.
+const WORK_TURN = { consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 export const mJuntaCusco: MissionDef = {
   id: 'm_junta_cusco',
@@ -65,7 +77,12 @@ export const mJuntaCusco: MissionDef = {
       id: 'cusco_junta_site',
       y: 6,
       focus: { x: JUNTA_CUSCO.x / 256, z: JUNTA_CUSCO.z / 256 },
-      keepout: [{ x: JUNTA_CUSCO.x / 256, z: JUNTA_CUSCO.z / 256, rx: 0.1, rz: 0.11 }],
+      // The city, and clear ground around the expedition ramada and the Llalli battery (no trees or nodes).
+      keepout: [
+        { x: JUNTA_CUSCO.x / 256, z: JUNTA_CUSCO.z / 256, rx: 0.1, rz: 0.11 },
+        { x: JUNTA_VIVERES_FRONT.x / 256, z: JUNTA_VIVERES_FRONT.z / 256, rx: 0.05, rz: 0.05 },
+        { x: JUNTA_BATERIA.x / 256, z: JUNTA_BATERIA.z / 256, rx: 0.06, rz: 0.07 },
+      ],
       buildKeepout: [{ x: JUNTA_CUSCO.x / 256, z: JUNTA_CUSCO.z / 256, rx: 0.065, rz: 0.065 }],
     },
     roads: [
@@ -97,7 +114,8 @@ export const mJuntaCusco: MissionDef = {
   startingEra: Era.REPUBLIC,
   // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  startingResources: { food: 900, wood: 600, silver: 800, stone: 400 },
+  // Below what the acts ask for: the expeditions' provisions and the battery's stone are gathered, not found.
+  startingResources: { food: 150, wood: 600, silver: 800, stone: 40 },
   start: {
     enemyOpeningUnits: false,
     units: [
@@ -239,6 +257,7 @@ export const mJuntaCusco: MissionDef = {
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
   objectives: [
+    // --- Act I: the Junta and its expeditions ---
     {
       id: 'a1_cabildo',
       kind: 'inspect',
@@ -247,7 +266,7 @@ export const mJuntaCusco: MissionDef = {
       // The cabildo the colonial kit draws south of the plaza, not the cathedral proxy at the centre.
       pos: { dx: JUNTA_CUSCO.x, dz: JUNTA_CUSCO.z + 18.5 },
       radius: 20,
-      title: 'Reúne la Junta en el Cabildo del Cusco',
+      title: 'Acto I · Reúne la Junta en el Cabildo del Cusco',
     },
     {
       id: 'a1_cuartel',
@@ -255,49 +274,100 @@ export const mJuntaCusco: MissionDef = {
       buildingKind: BuildingKind.BARRACKS,
       count: 1,
       hidden: true,
-      title: 'Levanta el cuartel de la Junta',
+      requires: 'a1_cabildo',
+      title: 'Acto I · Levanta el cuartel de la Junta',
     },
+    {
+      id: 'a1_viveres',
+      kind: 'deliver',
+      resource: 'food',
+      count: 300,
+      step: 50,
+      heritageId: 'junta_viveres',
+      pos: VIVERES,
+      radius: 12,
+      hidden: true,
+      requires: 'a1_cuartel',
+      title: 'Acto I · Lleva 300 de comida a la ramada de las expediciones',
+    },
+    {
+      id: 'a1_expedicion',
+      kind: 'hold',
+      pos: VIVERES,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'expedicion',
+      hidden: true,
+      requires: 'a1_viveres',
+      title: 'Acto I · Arma las cargas de las columnas: mantén obreros en la ramada',
+    },
+    // --- Act II: La Apacheta ---
     {
       id: 'a2_apacheta',
       kind: 'reach',
       pos: { dx: JUNTA_APACHETA.x, dz: JUNTA_APACHETA.z },
       radius: 14,
       hidden: true,
-      title: 'Avanza a La Apacheta',
+      requires: 'a1_expedicion',
+      title: 'Acto II · Avanza a La Apacheta',
     },
     {
       id: 'a2_batalla',
       kind: 'hold',
       pos: { dx: JUNTA_APACHETA.x, dz: JUNTA_APACHETA.z },
       radius: 18,
-      time: 45,
+      time: 75,
       minUnits: 5,
       hidden: true,
-      title: 'Sostén La Apacheta con la columna de Pumacahua',
+      requires: 'a2_apacheta',
+      title: 'Acto II · Sostén La Apacheta con la columna de Pumacahua',
     },
+    // --- Act III: the battery on the Llalli ---
     {
-      id: 'a3_umachiri',
-      kind: 'reach',
-      pos: { dx: JUNTA_UMACHIRI.x, dz: JUNTA_UMACHIRI.z },
-      radius: 16,
+      id: 'a3_piedra',
+      kind: 'deliver',
+      resource: 'stone',
+      count: 300,
+      step: 50,
+      heritageId: 'junta_bateria',
+      pos: BATERIA_REAR,
+      radius: 12,
       hidden: true,
-      title: 'Alcanza Umachiri',
+      requires: 'a2_batalla',
+      title: 'Acto III · Lleva 300 de piedra a la batería del Llalli',
     },
     {
-      id: 'a3_resistir',
+      id: 'a3_bateria',
       kind: 'hold',
-      pos: { dx: JUNTA_UMACHIRI.x, dz: JUNTA_UMACHIRI.z },
-      radius: 20,
-      time: 90,
+      pos: BATERIA_REAR,
+      radius: 10,
+      unitKind: UnitKind.WORKER,
+      time: 35,
+      ...WORK_TURN,
+      afterPhase: 'bateria',
+      hidden: true,
+      requires: 'a3_piedra',
+      title: 'Acto III · Cava la batería de Melgar: mantén obreros en el parapeto',
+    },
+    // --- Act IV: Umachiri ---
+    {
+      id: 'a4_resistir',
+      kind: 'hold',
+      pos: LINE_HOLD,
+      radius: 18,
+      time: 105,
       minUnits: 4,
       hidden: true,
-      title: 'Resiste en Umachiri el tiempo que la Junta necesita para retirarse',
+      requires: 'a3_bateria',
+      title: 'Acto IV · Resiste en Umachiri el tiempo que la Junta necesita para retirarse',
     },
     {
       id: 'a3_pumacahua',
       kind: 'protect',
       entityTag: 'pumacahua',
-      title: 'Mantén con vida a Mateo Pumacahua durante la batalla',
+      title: 'Mantén con vida a Mateo Pumacahua',
     },
     {
       id: 'a3_melgar',
@@ -330,6 +400,19 @@ export const mJuntaCusco: MissionDef = {
       ],
     },
     {
+      id: 't_acto_i',
+      condition: { type: 'time', seconds: 14 },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto I · Agosto de 1814',
+          title: 'La Junta',
+          image: 'media/junta/intro-viveres.webp',
+          text: 'El 3 de agosto los hermanos Angulo toman el gobierno del Cusco y Pumacahua asume el mando militar. La Junta prepara tres expediciones, a Huamanga, a Puno y La Paz, y a Arequipa: reúne la Junta en el Cabildo, levanta el cuartel y junta los víveres de las columnas.',
+        },
+      ],
+    },
+    {
       id: 't_cabildo',
       condition: { type: 'objective', objectiveId: 'a1_cabildo', state: 'completed' },
       effects: [
@@ -343,9 +426,36 @@ export const mJuntaCusco: MissionDef = {
       ],
     },
     {
-      id: 't_acto2',
+      id: 't_viveres',
       condition: { type: 'objective', objectiveId: 'a1_cuartel', state: 'completed' },
       effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Pumacahua',
+          duration: 8,
+          text: '—El cuartel está en pie. Las columnas marchan lejos: llevad la comida a la ramada, que sin víveres no hay expedición.',
+        },
+        { type: 'objective', objectiveId: 'a1_viveres', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_expedicion',
+      condition: { type: 'objective', objectiveId: 'a1_viveres', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Pumacahua',
+          duration: 7,
+          text: '—Los víveres están en la ramada. Que los obreros armen las cargas: la columna de Arequipa sale cuando estén listas.',
+        },
+        { type: 'objective', objectiveId: 'a1_expedicion', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_acto2',
+      condition: { type: 'objective', objectiveId: 'a1_expedicion', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'expedicion' },
         {
           type: 'act',
           kicker: 'Acto II · 9–10 de noviembre de 1814',
@@ -387,29 +497,87 @@ export const mJuntaCusco: MissionDef = {
       id: 't_acto3',
       condition: { type: 'objective', objectiveId: 'a2_batalla', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'bateria_obras' },
         {
           type: 'act',
-          kicker: 'Acto III · 11 de marzo de 1815',
-          title: 'Umachiri',
-          image: 'media/junta/intro-umachiri.webp',
-          text: 'Meses después, ya en el altiplano de Puno, la división de Ramírez alcanza a la Junta en el llano de Umachiri. Melgar dirige la artillería rebelde, pero la infantería veterana de Ramírez cruza el río Llalli bajo el fuego, con el agua al pecho, y carga: la línea de la Junta, con pocos fusiles, se rompe.',
+          kicker: 'Acto III · Marzo de 1815',
+          title: 'La batería del Llalli',
+          image: 'media/junta/intro-bateria.webp',
+          text: 'Meses después, ya en el altiplano de Puno, la división de Ramírez alcanza a la Junta junto al río Llalli, en el llano de Umachiri. Melgar dirige la artillería rebelde: lleva piedra a la orilla y cava la batería frente al vado antes de que la infantería realista cruce.',
         },
-        { type: 'objective', objectiveId: 'a3_umachiri', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          speaker: 'Mariano Melgar',
+          duration: 8,
+          text: '—Si cruzan por el vado, que lo hagan bajo nuestros cañones. Dadme piedra y brazos, y la batería estará lista.',
+        },
+        { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_melgar', state: 'activate' },
         { type: 'objective', objectiveId: 'a3_artilleria', state: 'activate' },
+        { type: 'camera', pos: BATERIA, seconds: 2.5 },
       ],
     },
     {
-      id: 't_umachiri',
-      condition: { type: 'objective', objectiveId: 'a3_umachiri', state: 'completed' },
+      id: 't_bateria',
+      condition: { type: 'objective', objectiveId: 'a3_piedra', state: 'completed' },
       effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Mariano Melgar',
+          duration: 7,
+          text: '—La piedra está en la orilla. Que los obreros alcen el parapeto; los cañones irán detrás.',
+        },
+        { type: 'objective', objectiveId: 'a3_bateria', state: 'activate', announce: true },
+      ],
+    },
+    {
+      // Royalist skirmishers test the ford while the crew digs: a probe, not Ramírez's attack.
+      id: 't_tanteo',
+      condition: { type: 'objective', objectiveId: 'a3_bateria', state: 'activate' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.MUSKETEER, count: 2 },
+          ],
+          formation: 'line',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
+          spawn: JUNTA_UMACHIRI_ENTRY,
+          pos: BATERIA,
+          target: BATERIA,
+          radius: 6,
+          // The small probe is not a general wave: keep the generic "¡Oleada enemiga!" toast out of it.
+          objective: 'position',
+        },
+        {
+          type: 'dialogue',
+          speaker: 'Pumacahua',
+          duration: 7,
+          text: '—Tiradores realistas bajan al vado a tantear la orilla. ¡Que no toquen a los que cavan!',
+        },
+      ],
+    },
+    {
+      id: 't_acto4',
+      condition: { type: 'objective', objectiveId: 'a3_bateria', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'bateria' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · 11 de marzo de 1815',
+          title: 'Umachiri',
+          image: 'media/junta/intro-umachiri.webp',
+          text: 'Al amanecer la infantería veterana de Ramírez cruza el Llalli bajo el fuego de la batería, con el agua al pecho, y carga. La línea de la Junta, con pocos fusiles, no puede ganar el campo: resiste el tiempo que los líderes necesitan para retirarse.',
+        },
         {
           type: 'dialogue',
           speaker: 'Pumacahua',
           duration: 9,
           text: '—No podemos ganar el campo, pero podemos resistir. Que los líderes salgan con vida; el Cusco necesitará a alguien que recuerde.',
         },
-        { type: 'objective', objectiveId: 'a3_resistir', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_resistir', state: 'activate', announce: true },
         {
           type: 'wave',
           owner: 1,
@@ -422,9 +590,21 @@ export const mJuntaCusco: MissionDef = {
           formation: 'line',
           tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           spawn: JUNTA_UMACHIRI_ENTRY,
-          pos: { dx: JUNTA_UMACHIRI.x, dz: JUNTA_UMACHIRI.z },
+          pos: LLALLI_FAR_BANK,
           radius: 14,
-          objective: 'position',
+          target: LINE_HOLD,
+        },
+      ],
+    },
+    {
+      id: 't_final',
+      condition: { type: 'objective', objectiveId: 'a4_resistir', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Pumacahua',
+          duration: 8,
+          text: '—Los líderes se retiran del campo. La Junta ha caído en Umachiri, pero el Cusco no olvidará que se levantó.',
         },
       ],
     },

@@ -130,7 +130,9 @@ const BUDGETS = {
   // base) measures 11,408 / 15 at the frame; the 19-call cap leaves two.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 583,523 / 553.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 590, kitTriangles: 20_000, kitDrawCalls: 19 },
+  // 2026-12-07: the expedition ramada and the Llalli battery clear their ground of trees, which the scatter
+  // places elsewhere in view: kit 20,826 tris / 15 calls (--gpu).
+  m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 590, kitTriangles: 21_500, kitDrawCalls: 19 },
   // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
   // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
   // to 5,744 / 6 (the old 4-call cap predated it); the 8-call cap leaves two calls of headroom.
@@ -297,8 +299,9 @@ const BUDGETS = {
   m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 295, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru: 558,831 / 427, 57 rigs.
   m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 465, kitTriangles: 17_000, kitDrawCalls: 10 },
-  // m_junta_cusco: 575,357 / 526, 81 rigs.
-  m_junta_cusco_battle: { sceneTriangles: 620_000, sceneDrawCalls: 570, kitTriangles: 14_000, kitDrawCalls: 11 },
+  // 2026-12-07: Umachiri is now fought behind the battery on the Llalli's west bank (t_acto4): 598,428 / 486,
+  // kit 16,146 / 10.
+  m_junta_cusco_battle: { sceneTriangles: 620_000, sceneDrawCalls: 570, kitTriangles: 16_500, kitDrawCalls: 11 },
   // m_lima_1821: 838,770 / 692, 74 rigs.
   m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 76_000, kitDrawCalls: 21 },
   // m8_independencia: 563,219 / 364, 28 rigs.
@@ -373,7 +376,7 @@ const BATTLE_STAGES = {
   m_cusco_1536: { triggers: ['t_counter', 't_jinetes'], seconds: 15 },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
   m7_tupac_amaru: { triggers: ['t_cerco'], seconds: 15 },
-  m_junta_cusco: { triggers: ['t_umachiri'], seconds: 15 },
+  m_junta_cusco: { triggers: ['t_acto4'], seconds: 15 },
   m_lima_1821: { triggers: ['t_plaza'], seconds: 15 },
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },

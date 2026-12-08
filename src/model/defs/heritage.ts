@@ -50,7 +50,9 @@ export type HeritageBuildingId =
   | 'vilcabamba_galgas'
   | 'vilcabamba_fardos'
   | 'tupac_viveres'
-  | 'tupac_trincheras';
+  | 'tupac_trincheras'
+  | 'junta_viveres'
+  | 'junta_bateria';
 
 export type HeritageSector =
   | 'Áspero'
@@ -623,6 +625,29 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: "O'Phelan 2021; Walker 2014, The Tupac Amaru Rebellion",
     sources: ['docs/historia/campanas/tupac_amaru.md'],
   },
+  junta_viveres: {
+    id: 'junta_viveres',
+    name: 'Avituallamiento de las expediciones',
+    sector: 'Independencia',
+    role: 'Los víveres con que salen las columnas de la Junta',
+    summary:
+      'En agosto de 1814 la Junta del Cusco organizó tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Miles de hombres de las comunidades marcharon con ellas, y su abastecimiento dependía de lo que el Cusco y los pueblos del camino pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
+    confidence: 'expediciones documentadas; la ramada es una abstracción',
+    citation: "O'Phelan 2014, La independencia en los Andes; Dossier de la Junta del Cusco",
+    sources: ['docs/historia/campanas/junta_cusco.md'],
+  },
+  junta_bateria: {
+    id: 'junta_bateria',
+    name: 'Batería del Llalli',
+    sector: 'Independencia',
+    role: 'La artillería de la Junta frente al vado de Umachiri',
+    summary:
+      'En Umachiri, el 11 de marzo de 1815, Mariano Melgar dirigió la artillería rebelde contra la infantería de Ramírez, que cruzó el río Llalli bajo el fuego y cargó. Las fuentes hablan de unos cuarenta cañones; el trazado de esta batería de tierra en dos tramos es una reconstrucción inferida.',
+    confidence: 'artillería y cruce del río documentados; el trazado de la batería es inferido',
+    citation: "O'Phelan 2014; Batalla de Umachiri; Dossier de la Junta del Cusco",
+    sources: ['docs/historia/campanas/junta_cusco.md'],
+  },
+
   tambotoco_acequia: {
     id: 'tambotoco_acequia',
     name: 'Acequia de los alcabizas',

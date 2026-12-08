@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
@@ -93,6 +94,7 @@ describe('colonial city', () => {
     expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual([
       ...colonialCityBlockers(AUTHORED_SITES.cusco_junta_site.anchor, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+      ...juntaWorksBlockers(),
       ...citySkirtBlockers('cusco_junta_site'),
     ]);
     expect(AUTHORED_SITES.colonial_site.blockers).toEqual([

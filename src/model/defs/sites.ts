@@ -23,6 +23,7 @@ import {
   CUSCO_1536_QOLLQAS,
   cusco1536WorksBlockers,
 } from './cusco1536Works';
+import { JUNTA_BATERIA, JUNTA_PHASE_PLAN, JUNTA_VIVERES, juntaWorksBlockers } from './juntaWorks';
 import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
   VILCABAMBA_FARDOS,
@@ -1248,16 +1249,27 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 9,
         h: 8,
       },
+      { id: 'junta_viveres', ...JUNTA_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
+      // The battery runs north-south on the west bank of the Llalli, facing the ford.
+      { id: 'junta_bateria', x: JUNTA_BATERIA.x + 0.5, z: JUNTA_BATERIA.z, w: 4, d: 23, h: 1.6 },
     ],
-    phases: { phases: ['ciudad'], initial: 'ciudad' },
+    // The city stands from the start; the Junta's works follow the acts (`juntaWorks.ts`).
+    phases: JUNTA_PHASE_PLAN,
+    heritageSince: { junta_bateria: 'bateria_obras' },
     blockers: [
       ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+      ...juntaWorksBlockers(),
       ...citySkirtBlockers('cusco_junta_site'),
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: 72 / 256, z: 58 / 256, rx: 0.1, rz: 0.11 }],
+    // The city, the expedition ramada and the Umachiri battery.
+    buildKeepout: [
+      { x: 72 / 256, z: 58 / 256, rx: 0.1, rz: 0.11 },
+      { x: JUNTA_VIVERES.x / 256, z: JUNTA_VIVERES.z / 256, rx: 0.02, rz: 0.022 },
+      { x: JUNTA_BATERIA.x / 256, z: JUNTA_BATERIA.z / 256, rx: 0.025, rz: 0.055 },
+    ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,

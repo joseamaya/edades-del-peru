@@ -507,7 +507,7 @@ slot is absent (offline / without assets).
 - **Locations**: `docs/media/geographic-identity-closeout.webp` (2100x788 WebP q78, 102 KB) and
   `docs/media/geographic-identity-closeout-before-after.webp` (2100x788 WebP q78, 91 KB).
 - **Source**: `yarn shot blind-<id> --url="/?mission=<id>&seed=777&fog=0&intro=0" --click --site --height=78
-  --no-hud --no-labels --wait=6000` for `m_vilcabamba`, `m6b_guerra_civil`, `m_lima_1821`, `m_miraflores`,
+--no-hud --no-labels --wait=6000` for `m_vilcabamba`, `m6b_guerra_civil`, `m_lima_1821`, `m_miraflores`,
   `m_tarapaca` and `m_real_felipe`; tiled 3x2 with Pillow at 700x394 per cell. The before row reuses the
   `audit-*` captures taken with the same camera before the slice (they still carry the in-world place names,
   because `--no-labels` did not exist yet).
@@ -677,15 +677,18 @@ slot is absent (offline / without assets).
 
 ### La Junta del Cusco intro, chapter and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/junta/intro-{cabildo,apacheta,umachiri,epilogo}.webp` (960x540, WebP q58,
-  ~56 KB in total).
+- **Location**: `public/media/junta/intro-{cabildo,apacheta,umachiri,epilogo,viveres,bateria}.webp` (960x540,
+  WebP q58).
 - **Reuse**: it was the borrowed epilogue backdrop of m7 (Túpac Amaru) and m9 (Arica); both missions now
   use their own outcome (m7 has no borrowed image and m9 has the Arica captures below). It shows Cusco in
   1814, not their places.
 - **Source**: captured from the game itself by `scripts/capture_junta_intro.mjs`. The Cusco cabildo and the
   La Apacheta/Umachiri views are staged through the debug harness, rendered without the HUD at 1600x900 and
   resized with `sharp`; the epilogue uses a low cinematic camera over Umachiri at dusk. Regenerate them with
-  `node scripts/capture_junta_intro.mjs` (one with `--only=ID`) after art changes.
+  `node scripts/capture_junta_intro.mjs` (one with `--only=ID`) after art changes. The Act I and Act III cards
+  (`intro-viveres`, `intro-bateria`) and the Act IV card (`intro-umachiri`, recaptured behind the battery) show
+  the Junta's works at their phase; they are made by `node scripts/capture_independencia_arc.mjs
+--mission=m_junta_cusco`.
 - **Runtime (menu)**: the briefing and the "Tu senda" card use the approved Blender render
   `media/generated/campaigns/independencia/m_junta_cusco/intro.webp`; the campaign card for La Independencia
   reuses `intro-cabildo`. The intro beats, the Act II/III chapter cards and the victory epilogue use the
@@ -725,7 +728,7 @@ slot is absent (offline / without assets).
 - **Act cards (2026-12-06)**: `intro-alzamiento.webp` (Act I: the provisions ramada going up at Tungasuca,
   the camp and its chapel behind) and `intro-trincheras.webp` (Act III: the siege parapets going up on the edge
   of the city's terrace, the diggers at work) are captured by `scripts/capture_virreinato_arc.mjs
-  --mission=m7_tupac_amaru` at their site phases (`alzamiento`, `cerco_obras`), 960x540 WebP q58 with the
+--mission=m7_tupac_amaru` at their site phases (`alzamiento`, `cerco_obras`), 960x540 WebP q58 with the
   label layer hidden; Act II uses `intro-sangarara` and Act IV `intro-cusco`.
 - **Content**: project-owned game renders (authored Cusco heightfield, the reused `colonial_site` plaza and
   chapel, the procedural camp and the units). They are recreations of the game's own scenes: never
@@ -1233,7 +1236,7 @@ slot is absent (offline / without assets).
   plaza. The works: adobe walls on footings of river cobbles and timber beams are documented; the heights
   reached, the scaffolds and the stacks are assumed. Sources: `docs/historia/arquitectura.md`,
   `docs/design/colonial-site.md`, `docs/historia/campanas/{lima,lima_1821,junta_cusco,miraflores,tupac_amaru}.md`.
-  Harth-Terré, *Contribución al estudio de la arquitectura colonial*; Gutiérrez, *Arquitectura virreinal*.
+  Harth-Terré, _Contribución al estudio de la arquitectura colonial_; Gutiérrez, _Arquitectura virreinal_.
 - **Runtime**: `src/model/defs/colonialCity.ts` places the pieces (`colonialLayoutAt`) and derives each
   site's pathfinding blockers from the same placements (`colonialCityBlockers`, applied headless too);
   `WorldViewDecor` bakes the city with `ArchitectureCity`. It replaces the approved `colonial_church` GLB on
@@ -1250,7 +1253,7 @@ slot is absent (offline / without assets).
 
 - **Location**: `docs/media/colonial-kit-color-before-after.webp`, 1600x1868 WebP q74.
 - **Source**: `yarn shot lima1821-kit --url="/?mission=m_lima_1821&seed=777&fog=0&intro=0" --click --site
-  --height=78 --no-hud --no-labels --wait=6000` on `main` (before) and on the branch with the regenerated kit
+--height=78 --no-hud --no-labels --wait=6000` on `main` (before) and on the branch with the regenerated kit
   (after); the two 1600x900 frames were stacked with a Pillow label band. The live field and units differ
   between the two frames; the city, camera and light are the same. The site shot frames LOD0; the LOD1 split is
   asserted against the manifests and the game GLB in `tests/colonial-architecture-kit.test.ts`. The kit GLBs
@@ -1377,7 +1380,7 @@ slot is absent (offline / without assets).
 
 - **Location**: `docs/media/m6b-cusco-plaza-before-after.webp`, 1520x486 WebP q82.
 - **Source**: `node scripts/bench_scene.mjs --mission=m6b_guerra_civil --stage=late --gpu --frames
-  --viewport=1600x900 --shot=<file>` before (`review/b13-shots/m6b-after.png`) and after
+--viewport=1600x900 --shot=<file>` before (`review/b13-shots/m6b-after.png`) and after
   (`review/m6b-plaza-late.png`).
 - **Content**: the Quipaipán late view. Left, the bundled grey ushnu GLB; right, the plaza, tiered ushnu and
   Sacsayhuamán wall front shared with `m_cusco_1536` (`src/campaign/defs/cuscoSite.ts`). Same mission, seed,
@@ -1418,7 +1421,7 @@ slot is absent (offline / without assets).
 
 - **Location**: `docs/media/late-view-before-after.webp`, 1520x944 WebP q82.
 - **Source**: `node scripts/bench_scene.mjs --mission=m6b_guerra_civil --stage=late --gpu --frames
-  --viewport=1600x900 --shot=review/b13-shots/m6b-after.png` (the same command for `m8_independencia`), and the
+--viewport=1600x900 --shot=review/b13-shots/m6b-after.png` (the same command for `m8_independencia`), and the
   `before` row with the `src/` changes stashed. `--shot` writes a PNG of the exact framing the structural
   numbers come from.
 - **Content**: the two tightest late views at the bench framing. The change is a rendering cost, not a look:
@@ -1442,8 +1445,7 @@ slot is absent (offline / without assets).
 - **Location**: `docs/media/uniform-closure-before-after.webp`, 1200x1120 WebP q72.
 - **Source**: `node scripts/capture_uniform_lineup.mjs --gpu`, top half before the change (with
   `--out=review/uniforms-before`), bottom half after; same missions, seed, placement and camera.
-- **Content**: four units per side (Hueste 1536, rebeldes and realistas 1780, patriotas 1814, Perú and Chile
-  1879) at close range; `docs/art/character-visual-pilot.md` §14.
+- **Content**: four units per side (Hueste 1536, rebeldes and realistas 1780, patriotas 1814, Perú and Chile 1879) at close range; `docs/art/character-visual-pilot.md` §14.
 - **Review**: no new historical claim; colours stay within the abstractions of `docs/historia/atuendos.md` §3–4.
 
 ### Cavalry horse (in-engine evidence)
@@ -1458,13 +1460,13 @@ slot is absent (offline / without assets).
 
 - **Location**: `docs/media/republic-fort-courtyard-light-before-after.webp`, 1772x536 WebP q74.
 - **Source**: `yarn shot real-felipe-courtyard --url="/?mission=m_real_felipe&seed=777&fog=0&intro=0"
-  --click --site --height=54 --no-hud --no-labels --wait=9000`; the before row runs the same command from
+--click --site --height=54 --no-hud --no-labels --wait=9000`; the before row runs the same command from
   a worktree at `main` (0.28), the after row on this change (0.33). Each run writes
   `review/real-felipe-courtyard_0.png`; rename it to `review/real-felipe-{before,after}/courtyard_0.png`,
   then compose with `node scripts/sites_sheet.mjs --before=review/real-felipe-before
-  --after=review/real-felipe-after --rows=courtyard --captions="Real Felipe courtyard"
-  --out=docs/media/republic-fort-courtyard-light-before-after.webp --footer="Same material, camera and seed ·
-  0.28 (before) → 0.33 (after) · src/campaign/defs/missions/m_real_felipe.ts"`.
+--after=review/real-felipe-after --rows=courtyard --captions="Real Felipe courtyard"
+--out=docs/media/republic-fort-courtyard-light-before-after.webp --footer="Same material, camera and seed ·
+0.28 (before) → 0.33 (after) · src/campaign/defs/missions/m_real_felipe.ts"`.
 - **Content**: the same fort, camera, seed and warmed `MAT-Arch_RepublicPlaza`; the only intentional
   difference is the mission's sun elevation. The before courtyard is in the walls' shadow and reads navy;
   the after one is sunlit and reads warm stone.
@@ -1475,14 +1477,14 @@ slot is absent (offline / without assets).
 - **Location**: `docs/media/colonial-tile-warmth-before-after.webp`, 1772x978 WebP q74.
 - **Source**: two pairs of the same captures, from `main` and this change:
   `yarn shot colonial-roofs --url="/?mission=m_junta_cusco&seed=777&fog=0&intro=0" --click --site
-  --height=42 --no-hud --no-labels --wait=9000` and the same command for `m8_independencia` with
+--height=42 --no-hud --no-labels --wait=9000` and the same command for `m8_independencia` with
   `--url="/?mission=m8_independencia&seed=777&fog=0&intro=0"`. The before rows use `main` (42 % saturation,
   `0xefd9bf` tint), the after rows this change (50 %, `0xf2d3a6`, 12° hue). Rename the `_0` captures to
   `review/tile-{before,after}/{colonial,independence}_0.png`, then
   `node scripts/sites_sheet.mjs --before=review/tile-before --after=review/tile-after --rows=colonial,independence
-  --captions="Colonial plaza,Independence chapel" --footer="Colonial + independence tile · 50 % saturation,
-  warm sand tint, 12° hue rotation · src/rendering/architectureKit.ts"
-  --out=docs/media/colonial-tile-warmth-before-after.webp`.
+--captions="Colonial plaza,Independence chapel" --footer="Colonial + independence tile · 50 % saturation,
+warm sand tint, 12° hue rotation · src/rendering/architectureKit.ts"
+--out=docs/media/colonial-tile-warmth-before-after.webp`.
 - **Content**: the Plaza Mayor of `m_junta_cusco` and the Ayacucho chapel of `m8_independencia`, same camera
   and seed per row; both kits share the `TILE_SURFACE` mapping, so the change is shown on both.
 - **Review**: no historic or material claim; a runtime palette capture of the existing tile texture.
@@ -1494,7 +1496,7 @@ slot is absent (offline / without assets).
   the before row copies this PR's `capture_character_pilot.mjs` into a worktree at `main` (only
   `src/rendering/workerAttire.ts` differs) and runs it with `--out=review/paint-before`, same seed, light,
   camera and close frame. Then `node scripts/andean_paint_sheet.mjs --before=review/paint-before
-  --after=review/paint-after --out=docs/media/andean-garment-paint-before-after.webp`.
+--after=review/paint-after --out=docs/media/andean-garment-paint-before-after.webp`.
 - **Content**: the Inca and Moche warriors at the close frame; the before row has tunic-coloured upper arms
   (a short sleeve) and a cloth band on the moche thigh, the after row has skin arms with only the shoulder
   cap painted and a clean thigh under the skirt.
@@ -1509,9 +1511,9 @@ slot is absent (offline / without assets).
   same script from a worktree at `main` (`9f09bcce`) after copying the new script into it, with the same
   seed, light, camera and six seconds of fixed steps. Left column before, right column after. The sheet is
   composed with `node scripts/sites_sheet.mjs --before=review/cavalry-before --after=review/cavalry-after
-  --rows=cavalry --captions="Cavalry melee" --footer="Ten dragons against fourteen soldiers · separation
-  runs stopped and attacking, same side only · src/entities/Unit.ts"
-  --out=docs/media/cavalry-melee-before-after.webp`.
+--rows=cavalry --captions="Cavalry melee" --footer="Ten dragons against fourteen soldiers · separation
+runs stopped and attacking, same side only · src/entities/Unit.ts"
+--out=docs/media/cavalry-melee-before-after.webp`.
 - **Content**: ten `realista_dragon` ordered onto five soldiers, with fourteen soldiers in the line. The
   before row shows the horses inside each other; the after row shows the same-side bodies separated.
 - **Review**: no art or historical claim; a simulation-behaviour capture of a seeded skirmish.
@@ -1554,10 +1556,10 @@ slot is absent (offline / without assets).
   before row is the same script in a worktree at `main` (`47d4b1ef`) with `--tag=before-kit`. The sheet tool
   wants `<row>_0.png`, so the captures are copied to `review/killke-after/<row>_0.png` (and `-before`), then
   `node scripts/sites_sheet.mjs --before=review/killke-before --after=review/killke-after
-  --rows=hualla,inticancha,shrine,valley --captions="Hualla,Inticancha fundada,Huanacaure,Valle del Cusco"
-  --footer="Tambotoco · same seed, camera, sun and fundada phase · hut, qollqa, ramada and shrine platform now
-  Killke kit pieces · src/model/defs/tambotocoCity.ts"
-  --out=docs/media/tambotoco-killke-before-after.webp`. Four rows: the hualla hamlet, the founded Inticancha
+--rows=hualla,inticancha,shrine,valley --captions="Hualla,Inticancha fundada,Huanacaure,Valle del Cusco"
+--footer="Tambotoco · same seed, camera, sun and fundada phase · hut, qollqa, ramada and shrine platform now
+Killke kit pieces · src/model/defs/tambotocoCity.ts"
+--out=docs/media/tambotoco-killke-before-after.webp`. Four rows: the hualla hamlet, the founded Inticancha
   ring, the Huanacaure platform and a wide valley view; the before rows draw the buildings procedurally.
 
 ### Character legibility (in-engine evidence)
@@ -1575,7 +1577,7 @@ slot is absent (offline / without assets).
 - **Source**: captured with `node scripts/capture_character_pilot.mjs --out=review/pilot-after --only=inca,moche`;
   the before row is the same harness and placement run on `origin/main` (`e4da9166`) in a scratch worktree. Both
   rows were composed by `node scripts/character_pilot_sheet.mjs --before=<worktree>/review/pilot-before
-  --after=review/pilot-after --out=docs/media/character-equipment-before-after.webp`. No Blender or GIMP source:
+--after=review/pilot-after --out=docs/media/character-equipment-before-after.webp`. No Blender or GIMP source:
   the pieces are runtime geometry in `src/rendering/workerAttire.ts`.
 - **Content**: `docs/art/character-visual-pilot.md` §18. Top row the 0.145 m bowl helmet, the porra's star at the
   ankle and the rodela hanging at the thigh; bottom row the cap measured on the head, the club upright in its grip
@@ -1587,12 +1589,12 @@ slot is absent (offline / without assets).
 
 - **Location**: `docs/media/character-tunic-before-after.webp`, 1180x1162 WebP q74.
 - **Source**: capture with `node scripts/capture_character_pilot.mjs --out=review/pilot-tunic-after
-  --only=inca,moche`; the before row is the same harness and placement run from a scratch worktree at
+--only=inca,moche`; the before row is the same harness and placement run from a scratch worktree at
   `b6b56812` with `--out=<worktree>/review/pilot-tunic-before`. Both rows were composed by
   `node scripts/character_pilot_sheet.mjs --before=<worktree>/review/pilot-tunic-before
-  --after=review/pilot-tunic-after --out=docs/media/character-tunic-before-after.webp
-  --footer="The body under the Andean tunic and skirt painted in the garment's own colour ·
-  docs/art/character-visual-pilot.md §19"`. No Blender
+--after=review/pilot-tunic-after --out=docs/media/character-tunic-before-after.webp
+--footer="The body under the Andean tunic and skirt painted in the garment's own colour ·
+docs/art/character-visual-pilot.md §19"`. No Blender
   or GIMP source: the paint is runtime geometry and a vertex attribute in `src/rendering/bodyPaint.ts` and
   `src/rendering/workerAttire.ts`.
 - **Content**: `docs/art/character-visual-pilot.md` §19. Top row the skin showing through the Inca and Moche
@@ -1626,7 +1628,7 @@ slot is absent (offline / without assets).
   female body, the non-hero clips and the unused garments are removed before export. E7 bakes the proportion
   pass (head and hands +12 %, shoulders/waist taper) and the 2026-12-03 body sculpt
   (`scripts/blender/sculpt_tambotoco_hero.py`) shapes the chest, back, limbs, feet and jaw. The 2026-12-04
-  head pass (`scripts/blender/refine_tambotoco_hero_head.py`) runs *after* meshopt, so the face is not
+  head pass (`scripts/blender/refine_tambotoco_hero_head.py`) runs _after_ meshopt, so the face is not
   decimated again: it grows the head 4.5 % around its pivot (with the hair, +17 % on the head in total) and lands at
   **6.95 heads** (was 7.21), sculpts the nose bridge/tip, the alae and a brow ridge, repaints the source texture's faint face
   (eyes, brows, mouth) at the source face island's own atlas landmarks, and drops the separate eye and brow meshes. The paint is
@@ -1644,11 +1646,11 @@ slot is absent (offline / without assets).
   - **Location**: `docs/media/tambotoco-hero-face.webp` (1284×640 WebP q90, 27 KB).
   - **Source**: `git show main:src/assets/models/tambotoco_hero.glb > review/hero-face-before.glb`, then
     `blender --background --python scripts/blender/render_hero_face.py -- --in=review/hero-face-before.glb
-    --out=review/hero-face-before.png` (`main` asset `83ab438f…`), then the same render with this branch's
+--out=review/hero-face-before.png` (`main` asset `83ab438f…`), then the same render with this branch's
     `src/assets/models/tambotoco_hero.glb` (`9fd1783f…`) as `review/hero-face-after.png`, then
     `python3 scripts/compare_evidence.py --before=review/hero-face-before.png --after=review/hero-face-after.png
-    --crop=0,0,640,640 --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95"
-    --out=docs/media/tambotoco-hero-face.webp`. The render is a neutral workbench studio render of the asset
+--crop=0,0,640,640 --label-before="ANTES · 7,21" --label-after="DESPUÉS · 6,95"
+--out=docs/media/tambotoco-hero-face.webp`. The render is a neutral workbench studio render of the asset
     (the mission's morning light leaves the face in shadow); the in-engine face check is the `heroFace`
     art-pilot view, and the re-recorded trailer carries the same asset.
   - **Review**: presentation abstraction. The eyes, brows and mouth are painted on the body's own skin atlas; the

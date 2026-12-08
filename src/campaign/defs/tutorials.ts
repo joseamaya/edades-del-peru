@@ -425,7 +425,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The Independence campaign’s opener: orders, heritage cards, training and unit roles.
+  // The Independence campaign’s opener: orders, the Junta’s heritage card, training, supplying the columns by
+  // delivery and guarding a work turn.
   m_junta_cusco: {
     advisor: { name: 'Mateo Pumacahua', portrait: 'pumacahua' },
     steps: [
@@ -447,10 +448,16 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
       },
       {
-        id: 'roles',
-        text: 'Cada tropa tiene su papel: la línea aguanta de frente y las montoneras flanquean. Selecciona solo un tipo con doble clic y guárdalo en un grupo con Ctrl + 1.',
-        gateObjective: 'a2_apacheta',
-        check: { type: 'elapsed', seconds: 14 },
+        id: 'viveres',
+        text: 'Una expedición come antes de marchar: recoge comida con los obreros, llévalos a la ramada y usa «Entregar materiales» en su ficha. Después déjalos allí para que armen las cargas.',
+        gateObjective: 'a1_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_expedicion' },
+      },
+      {
+        id: 'bateria',
+        text: 'Una batería se cava: lleva piedra a la orilla del Llalli y entrégala en su ficha. Mientras los obreros alzan el parapeto, deja tropa junto a ellos en postura «Agresivo» para que salga a protegerlos.',
+        gateObjective: 'a3_piedra',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
       },
     ],
   },

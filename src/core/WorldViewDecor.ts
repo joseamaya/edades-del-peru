@@ -34,6 +34,12 @@ import {
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_1536_CREWS, CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
 import { TUPAC_CREWS, TUPAC_PHASE_PLAN, TUPAC_WORKS_LAYOUT } from '../model/defs/tupacWorks';
+import {
+  JUNTA_CREWS,
+  JUNTA_CUSCO_WORKS_LAYOUT,
+  JUNTA_INDEPENDENCE_WORKS_LAYOUT,
+  JUNTA_PHASE_PLAN,
+} from '../model/defs/juntaWorks';
 import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
 import {
@@ -390,6 +396,44 @@ export class WorldViewDecor {
         colonial.setPhase(this.game.sitePhase);
         applyFowToObject(colonial.group, this.game.fowUniforms);
         this.game.colonialSite = colonial;
+      }
+      if (def.id === 'cusco_junta_site') {
+        // La Junta del Cusco: the expedition ramada and the battery works are Cusco kit pieces, the finished
+        // battery the Independence kit's earthwork, by phase.
+        spawnKitCity('cusco_city', 'cusco', JUNTA_CUSCO_WORKS_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
+          this.game.cuscoCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', JUNTA_INDEPENDENCE_WORKS_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
+          this.game.independenceCity = city;
+        });
+        if (!this.game.headless) {
+          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+          // The communities' porters and diggers in Andean dress; the Junta's militia watch the finished battery.
+          const porter = (index: number): CrewCast => ({
+            asset: CARAL_WORKER_ASSET_ID,
+            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          });
+          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'rebelde_soldier_m' });
+          const crew = (spec: (typeof JUNTA_CREWS)[keyof typeof JUNTA_CREWS], options = {}) =>
+            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+              countForPhase: (phase) => spec.phases[phase] ?? 0,
+              cast: porter,
+              ...options,
+            });
+          this.spawnSiteCrews(current, [
+            crew(JUNTA_CREWS.porters),
+            crew(JUNTA_CREWS.diggers),
+            crew(JUNTA_CREWS.watch, {
+              workersFor: () => 0,
+              cast: watch,
+              carry: false,
+              speed: 0.8,
+              dwell: [4, 9] as [number, number],
+              dwellClip: 'idle' as const,
+              visibleDistance: 120,
+            }),
+          ]);
+        }
       }
       if (def.id === 'colonial_site') {
         // La Gran Rebelión: the provisions at Tungasuca and the siege parapets are Cusco kit pieces, by phase.

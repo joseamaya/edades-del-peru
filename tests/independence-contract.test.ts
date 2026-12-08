@@ -21,7 +21,7 @@ describe('independence campaign contract', () => {
     const cabildo = junta.objectives.find((o) => o.id === 'a1_cabildo')!;
     expect(cabildo.kind).toBe('inspect');
     expect(cabildo.heritageIds).toEqual(['cusco_cabildo_1814']);
-    const umachiri = junta.triggers.find((tr) => tr.id === 't_umachiri')!;
+    const umachiri = junta.triggers.find((tr) => tr.id === 't_acto4')!;
     const wave = umachiri.effects.find((fx) => fx.type === 'wave');
     if (wave?.type !== 'wave') throw new Error('missing Umachiri wave');
     expect(wave.units.reduce((sum, unit) => sum + unit.count, 0)).toBeGreaterThanOrEqual(10);

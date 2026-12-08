@@ -172,6 +172,13 @@ describe('save migrations', () => {
     const m2V20 = snapshot(20);
     m2V20.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V20).status).toBe('migrated');
+    // La Junta del Cusco was rebuilt into four acts, with the expedition ramada and the battery raised by work turns.
+    const oldJunta = snapshot(21);
+    oldJunta.settings = { missionId: 'm_junta_cusco' } as never;
+    expect(migrateSave(oldJunta).status).toBe('too-old');
+    const m2V21 = snapshot(21);
+    m2V21.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V21).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

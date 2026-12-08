@@ -133,6 +133,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm7_tupac_amaru') return null;
     return { ...save, version: 21 };
   },
+  // v21 → v22 rebuilt m_junta_cusco into four acts (the expedition ramada, La Apacheta, the Llalli battery,
+  // Umachiri) with site phases: a mid-mission save points at objectives that no longer exist.
+  21: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_junta_cusco') return null;
+    return { ...save, version: 22 };
+  },
 };
 
 export type MigrationResult =

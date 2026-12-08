@@ -54,6 +54,8 @@ describe('campaign heritage buildings', () => {
       'vilcabamba_fardos',
       'tupac_viveres',
       'tupac_trincheras',
+      'junta_viveres',
+      'junta_bateria',
       'tambotoco_acequia',
       'tambotoco_inticancha',
     ]);

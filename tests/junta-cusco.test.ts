@@ -28,34 +28,69 @@ describe('La Junta del Cusco', () => {
     expect(site?.heightField?.ground?.size).toBe(128);
   });
 
-  it('plays three acts with the later ones hidden and revealed by triggers', () => {
+  it('plays four acts, raising the expedition ramada and the Llalli battery by deliveries and work turns', () => {
     const first = JUNTA.objectives.find((o) => o.id === 'a1_cabildo')!;
     expect(first.kind).toBe('inspect');
     expect(first.hidden).toBeFalsy();
-    for (const id of ['a1_cuartel', 'a2_apacheta', 'a2_batalla', 'a3_umachiri', 'a3_resistir']) {
-      expect(JUNTA.objectives.find((o) => o.id === id)!.hidden, id).toBe(true);
+    for (const o of JUNTA.objectives.filter((o) => !['a1_cabildo', 'a3_pumacahua'].includes(o.id))) {
+      expect(o.hidden, o.id).toBe(true);
     }
-    // The leader is protected from the start: losing him before Act III must fail the mission.
+    // The leader is protected from the start: losing him before the last act must fail the mission.
     expect(JUNTA.objectives.find((o) => o.id === 'a3_pumacahua')!.hidden).toBeFalsy();
 
     const acts = JUNTA.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
-    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual(['Acto II', 'Acto III']);
+    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
+      'Acto I',
+      'Acto II',
+      'Acto III',
+      'Acto IV',
+    ]);
+    const goal = (id: string) => JUNTA.objectives.find((o) => o.id === id)!;
+    expect(goal('a1_viveres')).toMatchObject({
+      kind: 'deliver',
+      resource: 'food',
+      count: 300,
+      heritageId: 'junta_viveres',
+    });
+    expect(goal('a1_expedicion')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'expedicion' });
+    expect(goal('a3_piedra')).toMatchObject({
+      kind: 'deliver',
+      resource: 'stone',
+      count: 300,
+      heritageId: 'junta_bateria',
+    });
+    expect(goal('a3_bateria')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'bateria' });
+    // The deliveries outweigh the starting stock: the provisions and the stone are gathered.
+    expect(JUNTA.startingResources.food).toBeLessThan(300);
+    expect(JUNTA.startingResources.stone).toBeLessThan(300);
+
+    const site = getAuthoredSite(JUNTA.layout?.site?.id)!;
+    expect(site.phases?.phases).toEqual(['ciudad', 'expedicion', 'bateria_obras', 'bateria']);
+    expect(site.heritageSince).toEqual({ junta_bateria: 'bateria_obras' });
+    const phases = JUNTA.triggers.flatMap((t) =>
+      t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
+    );
+    expect(phases).toEqual(['expedicion', 'bateria_obras', 'bateria']);
 
     const activated = new Set(
       JUNTA.triggers.flatMap((t) =>
         t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),
       ),
     );
-    expect(activated).toEqual(
-      new Set(['a1_cuartel', 'a2_apacheta', 'a2_batalla', 'a3_umachiri', 'a3_resistir', 'a3_melgar', 'a3_artilleria']),
-    );
+    for (const o of JUNTA.objectives.filter((o) => o.hidden)) expect(activated.has(o.id), o.id).toBe(true);
+    // A party tests the ford while the crew digs: the work turn is guarded.
+    expect(JUNTA.triggers.find((t) => t.id === 't_tanteo')!.condition).toEqual({
+      type: 'objective',
+      objectiveId: 'a3_bateria',
+      state: 'activate',
+    });
   });
 
   it('makes the historical dilemma playable: hold the pass and save the leaders', () => {
     const apacheta = JUNTA.objectives.find((o) => o.id === 'a2_batalla')!;
     expect(apacheta.kind).toBe('hold');
     expect(apacheta.minUnits).toBeGreaterThan(1);
-    const umachiri = JUNTA.objectives.find((o) => o.id === 'a3_resistir')!;
+    const umachiri = JUNTA.objectives.find((o) => o.id === 'a4_resistir')!;
     expect(umachiri.kind).toBe('hold');
     expect(umachiri.time).toBeGreaterThan(0);
     expect(JUNTA.objectives.find((o) => o.id === 'a3_pumacahua')!.kind).toBe('protect');
@@ -80,7 +115,7 @@ describe('La Junta del Cusco', () => {
     const tutorial = tutorialForMission('m_junta_cusco')!;
     const ids = tutorial.steps.map((step) => step.id);
     expect(ids).toContain('cabildo');
-    expect(ids).toContain('roles');
+    expect(ids).toEqual(['select', 'cabildo', 'cuartel', 'viveres', 'bateria']);
     const edu = getEducational('m_junta_cusco')!;
     expect(edu.epilogue).toContain('Umachiri');
     expect(edu.epilogue).toContain('Melgar');

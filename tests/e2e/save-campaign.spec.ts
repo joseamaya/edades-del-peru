@@ -631,6 +631,10 @@ test('saves and loads La Junta during the Apacheta hold', async ({ page }) => {
     step();
     m.objState.set('a1_cuartel', 'completed');
     step();
+    m.objState.set('a1_viveres', 'completed');
+    step();
+    m.objState.set('a1_expedicion', 'completed');
+    step();
     m.objState.set('a2_apacheta', 'completed');
     step();
     const anchor = m.getObjectiveAnchor('a2_batalla') as { x: number; z: number };
@@ -671,7 +675,7 @@ test('saves and loads La Junta during the Apacheta hold', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads La Junta during the Umachiri resistance', async ({ page }) => {
+test('saves and loads La Junta during the Umachiri resistance, behind the finished battery', async ({ page }) => {
   await page.goto('/?mission=m_junta_cusco&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -694,26 +698,37 @@ test('saves and loads La Junta during the Umachiri resistance', async ({ page })
       t += dt;
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     };
-    // Act III: Umachiri reaches the plain and the resistance hold becomes active.
-    for (const id of ['a1_cabildo', 'a1_cuartel', 'a2_apacheta', 'a2_batalla', 'a3_umachiri']) {
+    // Act IV: the battery stands on the Llalli and the resistance hold becomes active.
+    for (const id of [
+      'a1_cabildo',
+      'a1_cuartel',
+      'a1_viveres',
+      'a1_expedicion',
+      'a2_apacheta',
+      'a2_batalla',
+      'a3_piedra',
+      'a3_bateria',
+    ]) {
       m.objState.set(id, 'completed');
+      step();
     }
-    step();
-    const anchor = m.getObjectiveAnchor('a3_resistir') as { x: number; z: number };
+    const anchor = m.getObjectiveAnchor('a4_resistir') as { x: number; z: number };
     for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
       u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     }
     for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) step();
     g.saveMatch();
     return {
-      resistir: m.getObjectiveProgress('a3_resistir'),
+      resistir: m.getObjectiveProgress('a4_resistir'),
       timer: m.timer,
+      phase: g.sitePhase,
       pumacahua: m.getObjectiveState('a3_pumacahua'),
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
-  expect(before.objectives.a3_resistir).toBe('activo');
+  expect(before.objectives.a4_resistir).toBe('activo');
+  expect(before.phase).toBe('bateria');
   expect(before.resistir?.current ?? 0).toBeGreaterThan(0);
 
   await page.goto('/?load=1');
@@ -729,8 +744,9 @@ test('saves and loads La Junta during the Umachiri resistance', async ({ page })
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     return {
-      resistir: g.mission.getObjectiveProgress('a3_resistir'),
+      resistir: g.mission.getObjectiveProgress('a4_resistir'),
       timer: g.mission.timer,
+      phase: g.sitePhase,
       pumacahua: g.mission.getObjectiveState('a3_pumacahua'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
