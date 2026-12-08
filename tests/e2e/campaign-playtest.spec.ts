@@ -1915,7 +1915,8 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
 test('plays El brujo de los Andes in four acts: the communities, the galgas and the ambush, Concepción, the stores and La Oroya', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  // About 16 simulated minutes, the longest of the four-act playtests: CI runs it twice as slowly as a desktop.
+  test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);

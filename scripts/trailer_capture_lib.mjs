@@ -275,6 +275,11 @@ export async function stageShot(page, shot, { vertical }) {
       // on the shot's clock so the walls rise within 1.5 s.
       const sites = [];
       for (const spec of shot.build ?? []) {
+        // Anchored sites resolve like anchored rows: the live mission's site, base or opening plus an offset.
+        if (spec.anchor) {
+          const p = anchorPoint(spec.anchor);
+          spec.at = [p.x + (spec.dx ?? 0), p.z + (spec.dz ?? 0)];
+        }
         const before = new Set(g.buildings.keys());
         // The hint spot first, then the nearest free one (the plaza blocks part of the field).
         if (!g.executeCommand({ kind: 'place', building: spec.kind, x: spec.at[0], z: spec.at[1] }, false)) {
