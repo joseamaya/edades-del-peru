@@ -303,9 +303,12 @@ const CSS = /* css */ `
      with z-index used to paint over the veil despite coming earlier in the DOM (issue 415). */
   .ed-overlay { position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(6,8,12,0.82); backdrop-filter: blur(3px); pointer-events: auto; }
   .ed-overlay.hidden { display: none; }
-  .ed-panel { width: min(520px, 92vw); background: linear-gradient(180deg, #16181d, #101216); border: 1px solid var(--line); border-radius: 8px; padding: 26px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
-  .ed-panel h2 { color: var(--gold); font-size: 26px; margin: 0 0 6px; letter-spacing: 1px; }
-  .ed-panel .sub { color: var(--text-dim); font-size: 13px; margin-bottom: 18px; }
+  /* The main menu's bronze plaque: inset gilt rule, corner studs (::after keeps the weave band). */
+  .ed-panel { width: min(520px, 92vw); box-sizing: border-box; border: 1px solid rgba(232,195,106,.6); border-radius: 3px; padding: 26px; text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,195,106,.12), transparent 60%), repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px), linear-gradient(180deg, rgba(33,26,16,.97) 0%, rgba(17,14,10,.97) 55%, rgba(10,9,7,.98) 100%);
+    box-shadow: inset 0 0 0 4px rgba(8,7,5,.92), inset 0 0 0 5px rgba(232,195,106,.3), 0 0 0 1px rgba(0,0,0,.7), 0 30px 80px rgba(0,0,0,.7); }
+  .ed-panel h2 { color: var(--gold); font-family: Georgia, 'Times New Roman', serif; font-size: 26px; margin: 0 0 6px; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+  .ed-panel .sub { color: #cdbf9c; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 13px; margin-bottom: 18px; }
   .ed-panel .row { display: flex; gap: 10px; justify-content: center; margin: 8px 0; flex-wrap: wrap; }
   /* Andean identity: chakana divider and stepped-fret edge (inline SVG, no assets) */
   .ed-panel { position: relative; }
@@ -321,13 +324,47 @@ const CSS = /* css */ `
   .ed-cmd-info em { display: block; color: var(--gold-dim); font-size: 9px; font-style: normal; letter-spacing: .4px; margin-top: 2px; }
   .ed-field { display: flex; flex-direction: column; align-items: flex-start; font-size: 12px; color: var(--text-dim); gap: 3px; }
   .ed-field select, .ed-field input { pointer-events: auto; background: #0a0c10; border: 1px solid var(--line); color: var(--text); padding: 6px 8px; border-radius: 4px; font-size: 13px; min-width: 150px; }
+  .ed-field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding: 7px 30px 7px 10px; border-radius: 2px; border-color: rgba(232,195,106,.34); color: #e9dcb8; font-family: Georgia, 'Times New Roman', serif;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e8c36a' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center / 10px 6px no-repeat, linear-gradient(180deg, rgba(44,34,20,.95), rgba(20,16,10,.97));
+    box-shadow: inset 0 1px 0 rgba(255,232,170,.12), 0 0 0 1px rgba(0,0,0,.6); }
+  .ed-field select:hover, .ed-field select:focus-visible { border-color: rgba(243,216,143,.85); outline: none; }
+  .ed-field select option { background: #15110b; color: #e9dcb8; }
   .ed-volume { display: flex; align-items: center; gap: 8px; }
-  .ed-volume input[type='range'] { background: transparent; border: 0; padding: 0; min-width: 0; width: 150px; }
+  .ed-volume input[type='range'] { -webkit-appearance: none; appearance: none; background: transparent; border: 0; padding: 0; min-width: 0; width: 150px; height: 18px; cursor: pointer; }
+  .ed-volume input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #a9782f, #ebc66c) 0 0 / var(--fill, 50%) 100% no-repeat, rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.3); }
+  .ed-volume input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(8,7,5,.9); box-shadow: 0 0 0 1px rgba(232,195,106,.3); }
+  .ed-volume input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #a9782f, #ebc66c); }
+  .ed-volume input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; transform: rotate(45deg); border: 1px solid #2a1d0b; background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); box-shadow: 0 0 6px rgba(232,195,106,.5); }
+  .ed-volume input[type='range']::-moz-range-thumb { width: 11px; height: 11px; border-radius: 0; transform: rotate(45deg); border: 1px solid #2a1d0b; background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); }
   .ed-volume-value { min-width: 34px; text-align: right; font-size: 12px; color: var(--text-dim); }
-  .ed-primary { pointer-events: auto; background: var(--gold); color: #14161a; border: none; padding: 10px 28px; font-size: 15px; font-weight: 800; border-radius: 4px; cursor: pointer; letter-spacing: 1px; }
-  .ed-primary:hover { filter: brightness(1.1); }
-  .ed-ghostbtn { pointer-events: auto; background: transparent; border: 1px solid var(--line); color: var(--text); padding: 8px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; margin: 4px; }
-  .ed-ghostbtn:hover { border-color: var(--gold); color: var(--gold); }
+  /* Gilt primary and engraved bronze slabs, as on the main menu. */
+  .ed-primary { pointer-events: auto; cursor: pointer; padding: 10px 28px; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #1c1408; text-shadow: 0 1px 0 rgba(255,244,210,.55);
+    border: 1px solid #fff0bf; border-radius: 3px; background: linear-gradient(180deg, #fbe5a3 0%, #ebc66c 42%, #cf9f48 78%, #a9782f 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(96,64,16,.45), 0 0 0 1px rgba(0,0,0,.7), 0 0 0 4px rgba(232,195,106,.14); }
+  .ed-primary:hover, .ed-primary:focus-visible { filter: brightness(1.08); outline: none; }
+  .ed-ghostbtn { pointer-events: auto; cursor: pointer; margin: 4px; padding: 8px 18px; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; letter-spacing: .6px; color: #e9dcb8; text-shadow: 0 1px 0 rgba(0,0,0,.9);
+    border: 1px solid rgba(232,195,106,.34); border-radius: 2px; background: linear-gradient(180deg, rgba(74,58,34,.92) 0%, rgba(44,34,20,.95) 48%, rgba(26,20,12,.97) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,232,170,.16), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65); transition: color .15s, border-color .15s, box-shadow .15s; }
+  .ed-ghostbtn:hover, .ed-ghostbtn:focus-visible { color: #fff3cf; border-color: rgba(243,216,143,.85); outline: none; box-shadow: inset 0 1px 0 rgba(255,232,170,.25), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65), 0 0 14px rgba(232,195,106,.22); }
+  .ed-ghostbtn[disabled] { opacity: .42; cursor: default; box-shadow: none; }
+  /* Pause: a column of slabs; options: titled sections of label-left, control-right rows. */
+  .ed-pause-panel { width: min(360px, 92vw); }
+  .ed-pause-actions { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+  .ed-pause-actions button { margin: 0; padding: 11px 18px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
+  .ed-pause-actions .ed-primary { padding: 13px 18px; font-size: 16px; margin-bottom: 6px; }
+  .ed-pause-actions .ed-pause-quit { margin-top: 6px; color: #e3b0a0; border-color: rgba(200,90,70,.45); }
+  .ed-pause-actions .ed-pause-quit:hover, .ed-pause-actions .ed-pause-quit:focus-visible { color: #ffd6c8; border-color: rgba(230,120,95,.9); }
+  .ed-options-panel { width: min(760px, 94vw); }
+  .ed-opt-section { margin: 4px 0 12px; text-align: left; }
+  .ed-opt-section .sub { margin: 4px 0 6px; font-size: 12px; text-align: left; }
+  .ed-options-panel > .ed-primary { margin-top: 6px; }
+  .ed-opt-section h3 { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(232,195,106,.22); color: var(--gold); font-family: Georgia, 'Times New Roman', serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+  .ed-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; }
+  .ed-opt-grid .ed-field { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; font-size: 13px; color: #d8cdb0; }
+  .ed-opt-grid .ed-field .ed-ghostbtn { margin: 0; min-width: 150px; }
+  .ed-opt-grid .ed-volume { width: 150px; }
+  .ed-opt-grid .ed-volume input[type='range'] { flex: 1; width: auto; }
+  @media (max-width: 640px) { .ed-opt-grid { grid-template-columns: 1fr; } }
 
   /* Onboarding: title, main menu, campaign hub and cinematics */
   .ed-title-card { position: relative; z-index: 1; text-align: center; padding: 32px; max-width: 720px; }
@@ -1552,33 +1589,42 @@ export class HUD {
     if (!p) return;
     const ov = this.el('div', 'ed-overlay');
     ov.id = 'ed-paused';
-    const panel = this.el('div', 'ed-panel', ov);
-    panel.innerHTML = `<h2 style="color:var(--gold)">${t('hud.pause.title')}</h2><div class="sub">${t('hud.pause.sub')}</div>`;
-    const row = this.el('div', 'row', panel);
-    const resume = this.el('button', 'ed-primary', row);
-    resume.textContent = t('hud.pause.resume');
-    resume.addEventListener('click', () => this.game.togglePause());
-    const save = this.el('button', 'ed-ghostbtn', row);
-    save.textContent = t('hud.pause.save');
-    save.addEventListener('click', () => {
-      if (this.game.saveMatch()) this.showToast(t('hud.toast.saved'), 'success');
-      else this.showToast(t('hud.toast.saveFailed'), 'error');
+    const panel = this.el('div', 'ed-panel ed-pause-panel', ov);
+    panel.innerHTML = `<h2>${t('hud.pause.title')}</h2><div class="sub">${t('hud.pause.sub')}</div>`;
+    const list = this.el('div', 'ed-pause-actions', panel);
+    const add = (cls: string, label: string, onClick: () => void): HTMLButtonElement => {
+      const btn = this.el('button', cls, list) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.addEventListener('click', onClick);
+      return btn;
+    };
+    add('ed-primary', t('hud.pause.resume'), () => this.game.togglePause());
+    // Loading drops the match in progress, so the first click only asks.
+    let loadArmed = false;
+    const load = add('ed-ghostbtn', t('hud.pause.load'), () => {
+      if (!loadArmed) {
+        loadArmed = true;
+        load.textContent = t('hud.pause.loadConfirm');
+        return;
+      }
+      this.game.loadMatch();
     });
-    const tree = this.el('button', 'ed-ghostbtn', row);
-    tree.textContent = t('hud.techTree.title');
-    tree.addEventListener('click', () => this.showTechTree());
-    const settings = this.el('button', 'ed-ghostbtn', row);
-    settings.textContent = t('hud.pause.options');
-    settings.addEventListener('click', () => this.showOptions());
-    const home = this.el('button', 'ed-ghostbtn', row);
-    home.textContent = t('hud.pause.mainMenu');
-    home.addEventListener('click', () => {
+    load.disabled = !hasSave();
+    const save = add('ed-ghostbtn', t('hud.pause.save'), () => {
+      if (this.game.saveMatch()) {
+        this.showToast(t('hud.toast.saved'), 'success');
+        load.disabled = false;
+      } else this.showToast(t('hud.toast.saveFailed'), 'error');
+    });
+    list.insertBefore(save, load);
+    add('ed-ghostbtn', t('hud.techTree.title'), () => this.showTechTree());
+    add('ed-ghostbtn', t('hud.pause.options'), () => this.showOptions());
+    add('ed-ghostbtn', t('hud.pause.mainMenu'), () => {
       this.game.saveRecording();
       location.href = location.pathname;
     });
-    const quit = this.el('button', 'ed-ghostbtn', row);
-    quit.textContent = t('hud.pause.quit');
-    quit.addEventListener('click', () => this.abandonMatch());
+    add('ed-ghostbtn ed-pause-quit', t('hud.pause.quit'), () => this.abandonMatch());
   }
 
   /** True if a modal menu is open (other than the pause panel). */
@@ -3276,7 +3322,12 @@ export class HUD {
     const ov = this.el('div', 'ed-overlay');
     const panel = this.el('div', 'ed-panel ed-options-panel', ov);
     panel.innerHTML = `<h2>${t('hud.menu.options.title')}</h2><div class="sub">${t('hud.menu.options.sub')}</div>`;
-    const row = this.el('div', 'row', panel);
+    const section = (title: string): HTMLElement => {
+      const box = this.el('section', 'ed-opt-section', panel);
+      this.el('h3', '', box).textContent = title;
+      return this.el('div', 'ed-opt-grid', box);
+    };
+    let row = section(t('hud.menu.options.section.image'));
     const q = this.field(
       t('hud.menu.options.quality'),
       this.select(
@@ -3297,6 +3348,7 @@ export class HUD {
         this.game.postfx.setCinematic(v);
       },
     );
+    row = section(t('hud.menu.options.section.camera'));
     this.toggle(
       row,
       t('hud.menu.options.rotate'),
@@ -3332,13 +3384,7 @@ export class HUD {
         this.game.saveSettings();
       },
     );
-    this.toggle(
-      row,
-      t('hud.menu.options.fog'),
-      [t('toggle.onF'), t('toggle.offF')],
-      () => this.game.settings.fogOfWar,
-      (v) => this.game.setFogOfWar(v),
-    );
+    row = section(t('hud.menu.options.section.audio'));
     this.toggle(
       row,
       t('hud.menu.options.sound'),
@@ -3389,6 +3435,14 @@ export class HUD {
       (v) => this.game.setAudioVolumes({ ambience: v }),
       () => this.game.saveSettings(),
     );
+    row = section(t('hud.menu.options.section.game'));
+    this.toggle(
+      row,
+      t('hud.menu.options.fog'),
+      [t('toggle.onF'), t('toggle.offF')],
+      () => this.game.settings.fogOfWar,
+      (v) => this.game.setFogOfWar(v),
+    );
     this.toggle(
       row,
       t('hud.menu.options.hints'),
@@ -3407,11 +3461,11 @@ export class HUD {
         this.game.saveSettings();
       },
     );
-    const hotkeyTitle = this.el('div', 'ed-menu-kicker', panel);
-    hotkeyTitle.textContent = t('hud.menu.options.hotkeys');
-    const hotkeyHint = this.el('div', 'sub', panel);
+    const hotkeys = this.el('section', 'ed-opt-section', panel);
+    this.el('h3', '', hotkeys).textContent = t('hud.menu.options.hotkeys');
+    const hotkeyHint = this.el('div', 'sub', hotkeys);
     hotkeyHint.textContent = t('hud.menu.options.hotkeysHint');
-    this.renderHotkeyEditor(panel);
+    this.renderHotkeyEditor(hotkeys);
     const back = this.el('button', 'ed-primary', panel);
     back.textContent = t('hud.menu.options.back');
     back.addEventListener('click', () => (from === 'main' ? this.showMainMenu() : this.showPauseMenu()));
@@ -3506,9 +3560,13 @@ export class HUD {
     input.step = '5';
     input.value = String(Math.round(get() * 100));
     const value = this.el('span', 'ed-volume-value');
-    value.textContent = `${input.value}%`;
-    input.addEventListener('input', () => {
+    const paint = (): void => {
       value.textContent = `${input.value}%`;
+      input.style.setProperty('--fill', `${input.value}%`);
+    };
+    paint();
+    input.addEventListener('input', () => {
+      paint();
       set(Number(input.value) / 100);
     });
     input.addEventListener('change', () => {
