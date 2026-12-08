@@ -18,7 +18,8 @@ const COMPLETABLE_MISSIONS = MISSIONS.filter((mis) => mis.id !== 'm1_caral');
 
 for (const mis of COMPLETABLE_MISSIONS) {
   test(`campaign ${mis.id} is completable`, async ({ page }) => {
-    test.setTimeout(120_000);
+    // The period battles doubled the waves: Yahuar Pampa runs 1.4 min on a desktop and 2.1 min on the CI runners.
+    test.setTimeout(240_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/?mission=${mis.id}&seed=777&fog=0&low=1&noloop=1`);

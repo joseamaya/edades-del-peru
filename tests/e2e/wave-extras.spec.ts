@@ -17,7 +17,8 @@ test('a formed wave marches with extras behind it, and they melt away when it br
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     const before = new Set(g.units.keys());
-    g.mission.runTrigger('t_plaza');
+    // La Mar's sally against the siege works: a formed line from the Callao (`t_salida`).
+    g.mission.runTrigger('t_salida');
     // The act's chapter card holds the mission clock; the player clicks it away.
     (document.querySelector('.ed-mission-card') as HTMLElement | null)?.click();
     const wave = [...g.units.values()].filter((u: any) => !before.has(u.id) && u.owner === 1);
