@@ -3,7 +3,8 @@ import { type HeritageBuildingDef, type HeritageBuildingId } from '../model/defs
 import { bus } from './EventBus';
 import { Unit } from '../entities/Unit';
 import { Building } from '../entities/Building';
-import { UnitKind, type Resources } from '../core/types';
+import { Era, UnitKind, type Resources } from '../core/types';
+import { periodOrders, type FormationPreset } from '../game/periodFormations';
 import type { Mission } from '../campaign/Mission';
 import type { ObjectiveDef } from '../campaign/types';
 import { distance2D } from '../util/math';
@@ -60,13 +61,18 @@ export class SelectionController {
     return id;
   }
 
+  /** The orders the formation button cycles through: the box, the side's period orders, the line and dispersed. */
+  formationCycle(): FormationPreset[] {
+    const era = this.game.players[0]?.era ?? Era.FORMATIVE;
+    return ['box', ...periodOrders(this.game.settings.civPlayer, era), 'line', 'dispersed'];
+  }
+
   cycleFormation(): string {
-    const order = ['box', 'line', 'dispersed'] as const;
-    this.game.formationPreset =
-      order[(order.indexOf(this.game.formationPreset as 'box' | 'line' | 'dispersed') + 1) % order.length];
-    const labels: Record<string, string> = { box: 'caja', line: 'línea', dispersed: 'dispersa' };
-    const label = labels[this.game.formationPreset] ?? 'caja';
-    this.game.hud?.showToast(`Formación: ${label}`, 'info');
+    const order = this.formationCycle();
+    const at = order.indexOf(this.game.formationPreset);
+    this.game.formationPreset = order[(at + 1) % order.length];
+    const label = t(`hud.formation.${this.game.formationPreset}`);
+    this.game.hud?.showToast(t('hud.toast.formation', { formation: label }), 'info');
     return label;
   }
 

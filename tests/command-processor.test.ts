@@ -18,11 +18,21 @@ function fakeHost() {
     ungarrison: vi.fn(() => true),
     setRallyPoint: vi.fn(),
     advanceEra: vi.fn(() => false),
+    marketTrade: vi.fn(() => true),
+    replantFarm: vi.fn(() => true),
+    volley: vi.fn((ids: number[]) => ids.length),
   };
   return { host, unit, processor: new CommandProcessor(host) };
 }
 
 describe('CommandProcessor', () => {
+  it('hands a volley to the host and reports whether any shooter took it', () => {
+    const { host, processor } = fakeHost();
+    expect(processor.apply({ kind: 'volley', unitIds: [7, 8] })).toBe(true);
+    expect(host.volley).toHaveBeenCalledWith([7, 8]);
+    expect(processor.apply({ kind: 'volley', unitIds: [] })).toBe(false);
+  });
+
   it('issues orders only to live units', () => {
     const { host, unit, processor } = fakeHost();
     const order: Order = { kind: OrderKind.MOVE, target: { x: 4, z: 5 } };
