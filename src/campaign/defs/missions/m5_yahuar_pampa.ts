@@ -72,7 +72,9 @@ const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GA
  * ch. XXVII). They halt this far short of the Cusco stand, about the Carmenca works on the first column's road.
  */
 const CHANCA_ASSAULT = { kind: 'barrage' as const, seconds: 15, standoff: 30 };
-/** A work turn at the pircas and at the House of the Sun: the crew eats from the store while it builds. */
+/** Act I: the pirca segments the workers raise across the Carmenca approach (10 stone and 5 wood each). */
+const YAHUAR_PIRCA_SEGMENTS = 16;
+/** A work turn at the House of the Sun: the crew eats from the store while it builds. */
 const YAHUAR_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 /** A normalized layout point, or an offset from the player's base, in world metres for the cinema map. */
@@ -189,7 +191,7 @@ export const m5YahuarPampa: MissionDef = {
       buildKeepout: [
         { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.085, rz: 0.075 },
         { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
-        { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+        // The Carmenca approach stays open to building: the player's pircas go there (Act I).
         ...TOWN_KEEPOUTS,
       ],
     },
@@ -281,35 +283,27 @@ export const m5YahuarPampa: MissionDef = {
     'amauta_words',
     'swift_chasquis',
   ],
+  // The pircas are piled up by the workers, not dropped in place like the generic wall segments.
+  labouredBuildings: [BuildingKind.WALL, BuildingKind.GATE],
+  // A low fieldstone parapet, not the generic crenellated wall.
+  buildingModels: { [BuildingKind.WALL]: { type: 'pirca' } },
   buildingNames: {
+    [BuildingKind.WALL]: 'Pirca',
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
   },
   objectives: [
     // --- Act I: el Cusco abandonado (Sarmiento ch. XXVII; Cieza, Señorío ch. XLV) ---
     {
-      id: 'a1_piedra',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 150,
-      step: 50,
-      heritageId: 'yahuar_carmenca',
-      pos: CARMENCA,
-      radius: 12,
-      title: 'Acto I · Entrega 150 de piedra para las pircas de Carmenca',
-    },
-    {
-      // Raising the pircas is a work turn: the townspeople eat from the store while they build.
+      // The townspeople quarry the stone and pile up the pircas themselves, segment by segment, where the player
+      // chooses: across the Carmenca approach, leaving gaps to sally through (Cieza, Señorío ch. XLV).
       id: 'a1_pircas',
-      kind: 'hold',
+      kind: 'build',
+      buildingKind: BuildingKind.WALL,
+      count: YAHUAR_PIRCA_SEGMENTS,
       pos: CARMENCA,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      ...YAHUAR_WORK_TURN,
-      afterPhase: 'defences',
-      hidden: true,
-      requires: 'a1_piedra',
-      title: 'Acto I · Levanta las pircas: mantén obreros en la entrada de Carmenca',
+      radius: 20,
+      title: `Acto I · Levanta ${YAHUAR_PIRCA_SEGMENTS} tramos de pirca en la entrada de Carmenca`,
     },
     {
       id: 'a1_inticancha',
@@ -374,14 +368,14 @@ export const m5YahuarPampa: MissionDef = {
       id: 'a4_piedra',
       kind: 'deliver',
       resource: 'stone',
-      count: 200,
+      count: 250,
       step: 50,
       heritageId: 'cusco_inticancha',
       pos: INTICANCHA_GATE,
       radius: 12,
       hidden: true,
       requires: 'a4_desmonte',
-      title: 'Acto IV · Entrega 200 de piedra labrada para los muros de la casa del Sol',
+      title: 'Acto IV · Entrega 250 de piedra labrada para los muros de la casa del Sol',
     },
     {
       id: 'a4_obra',
@@ -444,17 +438,6 @@ export const m5YahuarPampa: MissionDef = {
           text: 'Los nobles se han ido a los cerros. Los que quedamos cerraremos Carmenca con piedra.',
         },
         { type: 'camera', pos: CARMENCA, zoom: 46, seconds: 2.5 },
-      ],
-    },
-    {
-      id: 't_piedra',
-      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a1_pircas', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'La piedra está en Carmenca. Que los obreros levanten las pircas y caven los hoyos.',
-        },
       ],
     },
     {

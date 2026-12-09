@@ -44,10 +44,10 @@ describe('Yahuar Pampa Cusco', () => {
     expect(at('coricancha', 'coricancha')).toBe(true);
     expect(at('stone_yard', 'rebuild_works')).toBe(true);
     expect(at('stone_yard', 'coricancha')).toBe(false);
-    // The pircas stand from the Act I work turn until the rebuild years later.
-    expect(at('pukara_wall', 'killke', YAHUAR_CARMENCA_LAYOUT)).toBe(false);
-    expect(at('pukara_wall', 'defences', YAHUAR_CARMENCA_LAYOUT)).toBe(true);
-    expect(at('pukara_wall', 'rebuild_works', YAHUAR_CARMENCA_LAYOUT)).toBe(false);
+    // The pircas are the player's to build: the layout only has the stone heap, gone once they stand.
+    expect(YAHUAR_CARMENCA_LAYOUT.some((p) => p.asset === 'pukara_wall')).toBe(false);
+    expect(at('stone_yard', 'killke', YAHUAR_CARMENCA_LAYOUT)).toBe(true);
+    expect(at('stone_yard', 'defences', YAHUAR_CARMENCA_LAYOUT)).toBe(false);
     for (const crew of Object.values(YAHUAR_CREWS)) {
       for (const phase of Object.keys(crew.phases)) expect(YAHUAR_PHASE_PLAN.phases).toContain(phase);
     }
@@ -63,21 +63,18 @@ describe('Yahuar Pampa Cusco', () => {
     }
   });
 
-  it('keeps the work points reachable: the gateway, the pirca gaps and the Carmenca stone', () => {
+  it('keeps the work points reachable: the gateway and the ground for the Carmenca pircas', () => {
     const blockers = [...yahuarCuscoBlockers(), ...chancaCityBlockers()];
     const open = (x: number, z: number) => !blockers.some((b) => insideSiteBlocker(b, x, z, 0.8));
     expect(open(YAHUAR_INTICANCHA_GATE.x, YAHUAR_INTICANCHA_GATE.z), 'House of the Sun gateway').toBe(true);
     expect(open(YAHUAR_INTICANCHA.x, YAHUAR_INTICANCHA.z), 'the compound blocks').toBe(false);
-    // Between two pirca segments the line stays open, so the defenders can sally.
-    const pircas = YAHUAR_CARMENCA_LAYOUT.filter((p) => p.asset === 'pukara_wall');
-    expect(pircas).toHaveLength(3);
-    for (let i = 0; i < pircas.length - 1; i++) {
-      const gap = { x: (pircas[i]!.x + pircas[i + 1]!.x) / 2, z: (pircas[i]!.z + pircas[i + 1]!.z) / 2 };
-      const pircaBlockers = chancaCityBlockers().slice(-pircas.length);
-      expect(
-        pircaBlockers.some((b) => insideSiteBlocker(b, gap.x, gap.z, 0.8)),
-        `gap ${i}`,
-      ).toBe(false);
+    // The Carmenca approach stays open for the player's pircas: no town piece stands in the objective's ring.
+    const ring = m5.objectives.find((o) => o.id === 'a1_pircas')!.radius!;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      const x = YAHUAR_CARMENCA.x + Math.cos(a) * ring * 0.8;
+      const z = YAHUAR_CARMENCA.z + Math.sin(a) * ring * 0.8;
+      expect(open(x, z), `Carmenca ring at ${x.toFixed(0)}, ${z.toFixed(0)}`).toBe(true);
     }
     // Authored at (139, 142) on the 256 m map, stretched onto the 320 m pilot map.
     expect(Math.hypot(YAHUAR_CARMENCA.x - 139 * YAHUAR_STRETCH, YAHUAR_CARMENCA.z - 142 * YAHUAR_STRETCH)).toBeLessThan(
@@ -150,15 +147,28 @@ describe('Yahuar Pampa Cusco', () => {
   });
 
   it('plays four acts: the pircas, the defence, Ichupampa and the House of the Sun', () => {
-    expect(objective('a1_piedra').kind).toBe('deliver');
-    expect(objective('a1_piedra').heritageId).toBe('yahuar_carmenca');
-    expect(objective('a1_pircas')).toMatchObject({ kind: 'hold', requires: 'a1_piedra', afterPhase: 'defences' });
-    expect(objective('a1_pircas').consume?.resource).toBe('food');
+    // Act I: the workers raise the pircas themselves, as a construction site, under their period name.
+    expect(objective('a1_pircas')).toMatchObject({ kind: 'build', buildingKind: 'wall' });
+    expect(objective('a1_pircas').count).toBeGreaterThanOrEqual(8);
+    expect(m5.labouredBuildings).toContain('wall');
+    expect(m5.buildingNames?.wall).toBe('Pirca');
+    expect(m5.allowedBuildings).toContain('wall');
+    // No build keepout covers the approach: the player can lay the pircas there.
+    const size = 320;
+    expect(objective('a1_pircas').pos).toEqual({ dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z });
+    const buildKeepout = m5.layout?.site?.buildKeepout ?? [];
+    expect(buildKeepout.length).toBeGreaterThan(0);
+    const covered = buildKeepout.some(
+      (r) =>
+        Math.abs(YAHUAR_CARMENCA.x - r.x * size) < r.rx * size &&
+        Math.abs(YAHUAR_CARMENCA.z - r.z * size) < r.rz * size,
+    );
+    expect(covered, 'Carmenca build keepout').toBe(false);
     expect(objective('obj_defend').requires).toBe('a1_pircas');
     expect(objective('a2_cerros').requires).toBe('obj_defend');
     expect(objective('obj_kill').requires).toBe('a2_cerros');
     expect(objective('a4_desmonte')).toMatchObject({ requires: 'obj_persecucion', afterPhase: 'rebuild_works' });
-    expect(objective('a4_piedra')).toMatchObject({ kind: 'deliver', heritageId: 'cusco_inticancha', count: 200 });
+    expect(objective('a4_piedra')).toMatchObject({ kind: 'deliver', heritageId: 'cusco_inticancha', count: 250 });
     expect(objective('a4_obra')).toMatchObject({ kind: 'hold', requires: 'a4_piedra', afterPhase: 'coricancha' });
     // The Chancas join the Inca after the pursuit, and their host only attacks in authored columns.
     const pursuit = m5.triggers.find((t) => t.id === 't_persecucion')!;

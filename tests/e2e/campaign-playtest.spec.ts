@@ -2192,15 +2192,34 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
     };
     const phases: Record<string, string> = { start: g.sitePhase };
 
-    // Act I: quarry the stone, hand it over at Carmenca, then raise the pircas.
-    const carmenca = point('a1_piedra');
-    const stoneI = stockUp(150, 240);
-    bot.move(ids(workers), carmenca.x, carmenca.z);
-    let loadsI = 0;
-    const piedra = runUntil('a1_piedra', 90, () => {
-      if (bot.deliver('yahuar_carmenca')) loadsI++;
-    });
-    const pircas = runUntil('a1_pircas', 120, () => bot.move(ids(workers), carmenca.x, carmenca.z));
+    // Act I: quarry the stone, then lay a pirca line across Carmenca and let the workers raise it.
+    const carmenca = point('a1_pircas');
+    const segments = m.def.objectives.find((o: any) => o.id === 'a1_pircas').count as number;
+    const stoneI = stockUp(segments * 10, 240);
+    // Like a player's drag: one segment every 2 m across the approach (south-west to north-east), a gap mid-line.
+    const sites: any[] = [];
+    let instant = 0;
+    for (let k = 0; sites.length < segments && k < segments + 8; k++) {
+      const off = (k - (segments + 2) / 2) * 1.42 + (k >= (segments + 2) / 2 ? 2.8 : 0);
+      const x = carmenca.x + off;
+      const z = carmenca.z - off;
+      if (!g.executeCommand({ kind: 'place', building: 'wall', x, z }, false)) continue;
+      const b = ([...g.buildings.values()] as any[]).find(
+        (c) => c.owner === 0 && c.kind === 'wall' && !c.dead && Math.hypot(c.pos.x - x, c.pos.z - z) < 0.01,
+      );
+      if (!b) continue;
+      if (b.constructionComplete) instant++;
+      sites.push(b);
+    }
+    // Queued like the drag does: the crew walks the line, segment after segment.
+    sites.forEach((b, i) =>
+      g.executeCommand(
+        { kind: 'order', unitIds: ids(workers), order: { kind: 'build', entityId: b.id }, clear: i === 0 },
+        false,
+      ),
+    );
+    const pircas = runUntil('a1_pircas', 150);
+    const loadsI = { placed: sites.length, instant };
     phases.pircas = g.sitePhase;
 
     // Act II: the army holds the city while the columns come, the workers quarry behind the line.
@@ -2263,7 +2282,7 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
     const gate = point('a4_desmonte');
     const desmonte = runUntil('a4_desmonte', 120, () => bot.move(ids(workers).slice(0, 2), gate.x, gate.z));
     phases.desmonte = g.sitePhase;
-    const stoneIV = stockUp(200, 300);
+    const stoneIV = stockUp(250, 300);
     bot.move(ids(workers), gate.x, gate.z);
     let loadsIV = 0;
     const piedraSol = runUntil('a4_piedra', 90, () => {
@@ -2277,7 +2296,6 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
       before,
       after,
       stoneI,
-      piedra,
       loadsI,
       pircas,
       defendBefore,
@@ -2301,9 +2319,9 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
   });
   const why = JSON.stringify(out);
   expect(out.setup, why).toBe(true);
-  expect(out.piedra, why).toBe('completed');
+  expect(out.loadsI?.instant, 'the pircas are construction sites, not instant walls').toBe(0);
   expect(out.pircas, why).toBe('completed');
-  expect(out.phases?.pircas, 'the pircas stand after the work turn').toBe('defences');
+  expect(out.phases?.pircas, 'the stone heap gives way once the pircas stand').toBe('defences');
   expect(out.defendBefore, 'the assault waits for the pircas').not.toBe('completed');
   expect(out.defend, why).toBe('completed');
   expect(out.killBefore, 'the counterattack waits for the defence').toBe('pendiente');

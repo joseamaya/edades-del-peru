@@ -11,9 +11,9 @@ import { KILLKE_KIT_FOOTPRINTS } from './tambotocoCity';
  *
  * The phases follow the mission's acts:
  * - `killke`: the town and its old Inticancha, the Killke shrine Tambotoco ends on.
- * - `defences`: the pircas across the Carmenca approach stand (Act I's work turn).
+ * - `defences`: the player's pircas stand across the Carmenca approach and the stone heap is used up (Act I).
  * - `rebuild_works`: years later the old shrine is gone and the new House of the Sun goes up, with the masons'
- *   yard beside it; the pircas have been cleared.
+ *   yard beside it.
  * - `coricancha`: the House of the Sun stands finished.
  *
  * Positions are authored in world metres on the 256 m map, mirrored like the rest of the field (`chancaPoint`),
@@ -39,14 +39,12 @@ export const YAHUAR_INTICANCHA_GATE = yahuarPoint({ x: 191, z: 148 } as const);
 /** The masons' yard south-east of the works, beside the kancha south of the Inticancha. */
 export const YAHUAR_STONE_YARD = yahuarPoint({ x: 217, z: 170 } as const);
 /**
- * The Carmenca approach: where the first column comes onto the plateau from the north-west. The pircas run
- * across it in three segments with gaps, so the defenders can still sally (Cieza, Señorío ch. XLV, describes
- * hidden pits with stones in the approaches; the game draws the parapets, not the pits).
+ * The Carmenca approach: where the first column comes onto the plateau from the north-west. The player raises
+ * the pircas across it, leaving gaps to sally through (Cieza, Señorío ch. XLV, describes hidden pits with stones
+ * in the approaches; the game has the parapets, not the pits).
  */
 export const YAHUAR_CARMENCA = yahuarPoint({ x: 139, z: 142 } as const);
-/** Along the pirca line (south-west to north-east), one segment's spacing. */
-const CARMENCA_STEP = { dx: 8, dz: -8 };
-/** The pirca's long axis runs along the line: x' = x cos + z sin with the line heading (1, -1). */
+/** The stone heap faces along the approach line (south-west to north-east). */
 const CARMENCA_YAW = Math.PI / 4;
 
 /**
@@ -184,20 +182,11 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * The Carmenca works in the highland kit (drawn with the Chanca pucará): a heap of fieldstone marks the spot
- * while the stone comes in, then three low pircas stand until the years after the war clear them.
+ * The Carmenca works in the highland kit (drawn with the Chanca pucará): a heap of fieldstone marks the spot until
+ * the pircas stand. The pircas themselves are the player's: the workers raise them segment by segment (Act I).
  */
-const PIRCA: [number, number, number] = [0.8, 0.5, 0.8];
 export const YAHUAR_CARMENCA_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'stone_yard', ...at(YAHUAR_CARMENCA, 3, 4), rotY: CARMENCA_YAW, scale: ONE, until: 'defences' },
-  ...[-1, 0, 1].map((k): ArchPlacement => ({
-    asset: 'pukara_wall',
-    ...at(YAHUAR_CARMENCA, k * CARMENCA_STEP.dx * 1.4, k * CARMENCA_STEP.dz * 1.4),
-    rotY: CARMENCA_YAW,
-    scale: PIRCA,
-    since: 'defences',
-    until: 'rebuild_works',
-  })),
 ];
 
 /** The House of the Sun blocks as one compound; the works block on the same plan. */
@@ -219,7 +208,7 @@ export function yahuarCuscoBlockers() {
 
 /**
  * The presentation-only crews (rigs, never units): Killke townspeople between the plaza and the old shrine,
- * labourers raising the pircas, the masons hauling dressed blocks from the yard to the rising walls, and the
+ * the masons hauling dressed blocks from the yard to the rising walls, and the
  * people of the new Cusco walking to the finished House of the Sun.
  */
 export const YAHUAR_CREWS = {

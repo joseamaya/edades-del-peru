@@ -19,10 +19,10 @@ Inticancha as the House of the Sun.
 
 | Act                             | Place               | Player action                                                                                                                          | Historical idea                                                                   |
 | ------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| I · Los que se quedaron         | Carmenca approach   | Deliver 150 stone at Carmenca, then hold workers there for a 25 s work turn that raises the pircas (optional: visit the Inticancha)    | The people who stayed defend the city; Cieza describes defences in the approaches |
+| I · Los que se quedaron         | Carmenca approach   | Lay 16 pirca segments in the Carmenca ring; the workers raise each one (`labouredBuildings`; optional: visit the Inticancha)           | The people who stayed defend the city; Cieza describes defences in the approaches |
 | II · La pampa de sangre         | Cusco and the pampa | Hold 150 s against the columns from Carmenca and the west, then 120 s more as the allies come down from the hills                      | The assault «by four parts» is repulsed; the pururaucas are tradition             |
 | III · La segunda batalla        | Ichupampa (heights) | Destroy the Chanca camp and pursue the remnants toward Andahuaylas                                                                     | Asto and Tomay Huaraca die at Ichupampa; the host surrenders                      |
-| IV · El que transforma el mundo | The Inticancha      | Take the old shrine down (hold 20 s at the gate), deliver 200 stone, then a 35 s work turn raises the House of the Sun (optional tour) | Pachacútec rebuilds the House of the Sun                                          |
+| IV · El que transforma el mundo | The Inticancha      | Take the old shrine down (hold 20 s at the gate), deliver 250 stone, then a 35 s work turn raises the House of the Sun (optional tour) | Pachacútec rebuilds the House of the Sun                                          |
 
 Each act's goals are hidden until a trigger reveals them with its chapter card. The pursuit declares the truce
 (`truce` effect): the Chancas join the Inca, so Act IV is built in peace. The work turns consume food
@@ -70,12 +70,12 @@ placed in world metres on the flat pucará terrace. Both are presentation trade-
 ([`wari-chanca-sites.md`](./wari-chanca-sites.md)), and since the Caral-quality pass it also draws Cusco
 itself, moved by four phases (`YAHUAR_PHASE_PLAN` in `src/model/defs/yahuarCusco.ts`):
 
-| Phase           | Set by                | What stands                                                                                                                                 |
-| --------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `killke`        | start                 | The Killke town (Killke kit): nine walled kanchas and the old Inticancha shrine in its enclosure; a fieldstone heap marks Carmenca          |
-| `defences`      | `a1_pircas` work turn | Three low pircas across the Carmenca approach, with gaps for sallies (Wari kit `pukara_wall`, scaled)                                       |
-| `rebuild_works` | `a4_desmonte`         | The shrine, its enclosure and the pircas are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard` |
-| `coricancha`    | `a4_obra` work turn   | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                                       |
+| Phase           | Set by              | What stands                                                                                                                        |
+| --------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `killke`        | start               | The Killke town (Killke kit): nine walled kanchas and the old Inticancha shrine in its enclosure; a fieldstone heap marks Carmenca |
+| `defences`      | `a1_pircas` built   | The fieldstone heap is used up; the pircas are the player's own `wall` segments («Pirca»), laid where the player chooses           |
+| `rebuild_works` | `a4_desmonte`       | The shrine and its enclosure are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard`    |
+| `coricancha`    | `a4_obra` work turn | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                              |
 
 The new Cusco kit pieces (`coricancha`, `coricancha_works`, `stone_yard`) come from
 [`scripts/blender/build_cusco_architecture_kit.py`](../../scripts/blender/build_cusco_architecture_kit.py)
@@ -132,14 +132,14 @@ as a gap, two dwellings against the back wall and a dwelling and a qollqa agains
 
 ## Tutorial
 
-Non-blocking steps: the pircas (deliver with «Entregar materiales», then keep workers in the work turn;
-checked on `a1_pircas`), the army (gated on `obj_defend`), groups and the counterattack. The historical context
+Non-blocking steps: the pircas (pick «Pirca» under Defensa and drag a line in the Carmenca ring; each segment
+is a site the workers raise, queued along the line; checked on `a1_pircas`), the army (gated on `obj_defend`), groups and the counterattack. The historical context
 stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
 
 - Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`,
-  `tests/yahuar-cusco.test.ts` (phases, kit GLBs, reachable gateway and pirca gaps, the four-act chain, truce),
+  `tests/yahuar-cusco.test.ts` (phases, kit GLBs, reachable gateway, the Carmenca ground open to the player's pircas, the four-act chain, truce),
   `tests/wari-architecture-kit.test.ts` (blockers) and `tests/mission.test.ts` (a truce survives save/load).
 - Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
 - E2E: `campaign-playtest.spec.ts` plays the four acts with real orders (quarry, deliver, work turns, hold,
@@ -154,8 +154,8 @@ stays in the briefing, the chapter cards and the Codex.
 
 ## Pacing
 
-The real-command bot finishes in about **12.8 min** of simulated time (pircas ≈1:12, defence ≈3:42, hills
-≈5:42, Ichupampa ≈7:17, House of the Sun ≈12:48); the E2E locks it to 10–20 min. Caral's bot takes about 27;
+The real-command bot finishes in about **10.7 min** of simulated time (pircas ≈1:49, defence ≈4:19, hills
+≈6:19, Ichupampa ≈7:49, House of the Sun ≈10:43); the E2E locks it to 10–20 min. Caral's bot takes about 27;
 a human playtest is still needed to measure the full path.
 
 ## Open items
