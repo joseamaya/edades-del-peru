@@ -536,9 +536,9 @@ describe('campaign educational content', () => {
       }
     }
     const actTitles = m3.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(4);
-    expect(actTitles[1]).toContain('templo');
-    expect(actTitles[3]).toContain('intercambio');
+    expect(actTitles).toHaveLength(3);
+    expect(actTitles[0]).toContain('templo');
+    expect(actTitles[2]).toContain('intercambio');
     // Caral's pattern: the Luna's rebuild is the player's work (adobes delivered, then a work turn).
     const work = m3.objectives.find((o) => o.id === 'a2_obra')!;
     expect(work.kind).toBe('hold');
@@ -577,8 +577,8 @@ describe('campaign educational content', () => {
     expect(m6.epilogueImage).toContain('media/chimu/');
     const actTitles = m6.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
     // Four acts: Paramonga, the canal bank, the capitulation and the Inca centre.
-    expect(actTitles).toHaveLength(4);
-    expect(actTitles[2]).toContain('Chan Chan');
+    expect(actTitles).toHaveLength(3);
+    expect(actTitles[1]).toContain('Chan Chan');
     const surrender = m6.objectives.find((o) => o.id === 'obj_rendicion')!;
     expect(surrender.kind).toBe('hold');
     expect(surrender.requires).toBe('a2_defensa');
@@ -617,9 +617,9 @@ describe('campaign educational content', () => {
     expect(m6bStills.every((image) => image.startsWith('media/cusco-inca/cine-'))).toBe(true);
     expect(m6b.epilogueImage).toContain('media/cusco-inca/');
     const m6bActTitles = m6b.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    // Four acts: the qollqas, the pampa, the capture and the camp at Quiuipay.
-    expect(m6bActTitles).toHaveLength(4);
-    expect(m6bActTitles[2]).toContain('Huáscar');
+    // Four acts: the qollqas, the pampa, the capture and the camp at Quiuipay (cards from Act II on).
+    expect(m6bActTitles).toHaveLength(3);
+    expect(m6bActTitles[1]).toContain('Huáscar');
     const capture = m6b.objectives.find((o) => o.id === 'obj_captura')!;
     expect(capture.kind).toBe('hold');
     expect(capture.pos).toEqual({ ref: 'enemy', dx: 0, dz: 0 });
@@ -645,9 +645,9 @@ describe('campaign educational content', () => {
     expect(m4Stills.every((image) => image.startsWith('media/wari/cine-'))).toBe(true);
     expect(m4.epilogueImage).toContain('media/wari/');
     const actTitles = m4.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(4);
-    expect(actTitles[1]).toContain('patios');
-    expect(actTitles[3]).toContain('Dos esferas');
+    expect(actTitles).toHaveLength(3);
+    expect(actTitles[0]).toContain('patios');
+    expect(actTitles[2]).toContain('Dos esferas');
     // Caral's pattern: Moraduchayuq's patio groups are the player's work, fed from the depósito.
     const work = m4.objectives.find((o) => o.id === 'a2_obra')!;
     expect(work.kind).toBe('hold');
@@ -675,8 +675,8 @@ describe('campaign educational content', () => {
     expect(m5Stills.every((image) => image.startsWith('media/chanca/cine-'))).toBe(true);
     expect(m5.epilogueImage).toContain('media/chanca/');
     const actTitles = m5.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(4);
-    expect(actTitles[3]).toContain('transforma el mundo');
+    expect(actTitles).toHaveLength(3);
+    expect(actTitles[2]).toContain('transforma el mundo');
     expect(m5.objectives.find((o) => o.id === 'obj_persecucion')?.optional).toBeUndefined();
     const counterattack = m5.objectives.find((o) => o.id === 'obj_kill')!;
     expect(counterattack.hidden).toBe(true);
@@ -690,6 +690,16 @@ describe('campaign educational content', () => {
     expect(network.nodes?.length).toBe(2);
     expect(m4.objectives.some((o) => o.id === 'obj_frontera' && o.kind === 'hold')).toBe(true);
     expect(m4.objectives.some((o) => o.id === 'obj_andenes' && o.buildingKind === BuildingKind.FARM)).toBe(true);
+  });
+
+  it('opens every mission without an Act I card: the briefing already sets the scene, cards mark Acts II-IV', () => {
+    for (const m of MISSIONS) {
+      const kickers = m.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.kicker] : [])));
+      expect(
+        kickers.filter((k) => /^Acto I ·/.test(k)),
+        m.id,
+      ).toEqual([]);
+    }
   });
 
   it('m8 has Junín and Ayacucho as two hold phases', () => {
@@ -747,7 +757,7 @@ describe('campaign educational content', () => {
     expect(ayacucho?.radius).toBeCloseTo(24, 3);
     expect(ayacucho?.time).toBe(180);
     const actTitles = m8.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toEqual(['La revista de Rancas', 'Junín', 'La marcha', 'Ayacucho']);
+    expect(actTitles).toEqual(['Junín', 'La marcha', 'Ayacucho']);
   });
 
   it('keeps Junín cavalry-only and joins the infantry for Ayacucho', () => {

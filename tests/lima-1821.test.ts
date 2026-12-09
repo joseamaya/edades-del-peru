@@ -18,14 +18,13 @@ describe('El cerco de Lima', () => {
 
     const acts = LIMA.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
     expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
-      'Acto I',
       'Acto II',
       'Acto III',
       'Acto IV',
     ]);
     // Every act card has its own in-engine still, none of them the briefing's.
     const images = acts.map((fx) => (fx.type === 'act' ? fx.image : undefined));
-    expect(new Set(images).size).toBe(4);
+    expect(new Set(images).size).toBe(3);
     const briefing = LIMA.intro?.map((beat) => beat.image) ?? [];
     for (const image of images) expect(briefing).not.toContain(image);
 

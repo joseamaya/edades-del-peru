@@ -224,7 +224,13 @@ for (const mis of COMPLETABLE_MISSIONS) {
                   !b.dead &&
                   (!o.pos || Math.hypot(b.pos.x - bx, b.pos.z - bz) <= (o.radius ?? 12)),
               ).length;
-              for (let k = have; k < need; k++) g.spawnScriptedBuilding(o.buildingKind, 0, bx + k * 2, bz);
+              // A grid of 2 m cells round the target, so a long count (m5's sixteen pirca segments) stays in the ring.
+              const side = Math.ceil(Math.sqrt(need));
+              for (let k = have; k < need; k++) {
+                const ox = ((k % side) - (side - 1) / 2) * 2;
+                const oz = (Math.floor(k / side) - (side - 1) / 2) * 2;
+                g.spawnScriptedBuilding(o.buildingKind, 0, bx + ox, bz + oz);
+              }
               break;
             }
             case 'research':

@@ -147,8 +147,8 @@ export const mJuntaCusco: MissionDef = {
     {
       kicker: 'Cusco · 3 de agosto de 1814',
       title: 'La Junta',
-      text: 'El cabildo constitucional de Cádiz y la Real Audiencia chocan en el Cusco. Los hermanos Angulo toman el gobierno y nombran capitán general a José Angulo; Mateo García Pumacahua, cacique de Chinchero, dirige la fuerza militar.',
-      seconds: 13,
+      text: 'El cabildo constitucional de Cádiz y la Real Audiencia chocan en el Cusco. El 3 de agosto de 1814 los hermanos Angulo toman el gobierno y nombran capitán general a José Angulo; Mateo García Pumacahua, cacique de Chinchero, dirige la fuerza militar.',
+      seconds: 14,
       source: 'docs/historia/campanas/junta_cusco.md',
       image: 'media/junta/cine-cusco.webp',
       motion: 'push',
@@ -205,8 +205,8 @@ export const mJuntaCusco: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Reúne la Junta',
-      text: 'Reúne la Junta en el Cabildo y levanta el cuartel. Pumacahua manda la columna: con pocos fusiles, cada hombre cuenta, y si él cae, la Junta se deshace.',
-      seconds: 10,
+      text: 'Reúne la Junta en el Cabildo, levanta el cuartel y junta los víveres de las columnas. Pumacahua manda la columna: con pocos fusiles, cada hombre cuenta, y si él cae, la Junta se deshace.',
+      seconds: 12,
       source: 'docs/historia/campanas/junta_cusco.md',
       image: 'media/junta/cine-apacheta.webp',
       motion: 'pan-right',
@@ -396,19 +396,6 @@ export const mJuntaCusco: MissionDef = {
           speaker: 'Pumacahua',
           duration: 9,
           text: '—El Cusco ha hablado. Reunámonos en el Cabildo y levantemos el cuartel: con pocos fusiles, pero con la sierra entera.',
-        },
-      ],
-    },
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 14 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Agosto de 1814',
-          title: 'La Junta',
-          image: 'media/junta/intro-viveres.webp',
-          text: 'El 3 de agosto los hermanos Angulo toman el gobierno del Cusco y Pumacahua asume el mando militar. La Junta prepara tres expediciones, a Huamanga, a Puno y La Paz, y a Arequipa: reúne la Junta en el Cabildo, levanta el cuartel y junta los víveres de las columnas.',
         },
       ],
     },

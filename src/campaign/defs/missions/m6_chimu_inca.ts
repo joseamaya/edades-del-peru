@@ -91,8 +91,8 @@ export const m6ChimuInca: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Avanza hasta Paramonga',
-      text: 'Túpac Yupanqui manda la vanguardia y los obreros siguen al ejército. Llévalo hasta Paramonga y mantenlo con vida: Minchancaman no se someterá, y el camino a Chan Chan empieza en la costa.',
-      seconds: 12,
+      text: 'Túpac Yupanqui manda la vanguardia y los obreros siguen al ejército. Llévalo hasta Paramonga y mantenlo con vida; mientras tanto, que los obreros saquen piedra de la cantera para el canal: Minchancaman no se someterá, y el camino a Chan Chan empieza en la costa.',
+      seconds: 15,
       source: 'docs/historia/campanas/chimu_inca.md',
       image: 'media/chimu/cine-vanguardia.webp',
       motion: 'pan-right',
@@ -403,19 +403,6 @@ export const m6ChimuInca: MissionDef = {
           pos: CHIMU_PARAMONGA_WORLD,
           radius: chimuLength(4),
           objective: 'position',
-        },
-      ],
-    },
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Paramonga',
-          title: 'La avanzada del norte',
-          image: 'media/chimu/intro-paramonga.webp',
-          text: 'Minchancaman no se someterá. Avanza por los valles hasta Paramonga con Túpac Yupanqui; mientras tanto, que los obreros saquen piedra de la cantera: la necesitarás en el canal.',
         },
       ],
     },

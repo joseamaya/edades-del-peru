@@ -67,7 +67,6 @@ describe('Cusco en llamas', () => {
     expect(CUSCO.startingResources.stone).toBeLessThan(200);
     const acts = CUSCO.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
     expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
-      'Acto I',
       'Acto II',
       'Acto III',
       'Acto IV',

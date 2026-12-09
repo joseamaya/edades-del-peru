@@ -59,8 +59,8 @@ export const m6bGuerraCivil: MissionDef = {
     {
       kicker: 'Quipaipan · 1532',
       title: 'La batalla',
-      text: 'Chalcuchímac y Quizquiz, generales de Atahualpa, bajan por la ruta de Quito hacia el Cusco, donde Huáscar ha reunido su ejército. A la retaguardia, sus columnas pueden cortar el camino. La pampa es el objetivo; el centro del Cusco, no.',
-      seconds: 14,
+      text: 'Atahualpa no va al frente: desde Huamachuco envía sus órdenes por chasqui. Sus generales Chalcuchímac y Quizquiz parten de Curahuasi hacia el Cusco, donde Huáscar ha reunido su ejército. A la retaguardia, sus columnas pueden cortar el camino. La pampa es el objetivo; el centro del Cusco, no.',
+      seconds: 16,
       source: 'docs/historia/campanas/guerra_civil_inca.md',
       map: {
         // From the camp on the Quito road to Huáscar's headquarters beyond the pampa.
@@ -325,19 +325,6 @@ export const m6bGuerraCivil: MissionDef = {
           // `reinforce` defaults to an attack-move on the player's camp; this garrison opens holding its post,
           // but the AI's strategic offensive can later pull it toward the player's base.
           objective: 'position',
-        },
-      ],
-    },
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Las qollqas',
-          title: 'Quito contra el Cusco',
-          image: 'media/cusco-inca/intro-guerra.webp',
-          text: 'Atahualpa no está en el frente: desde Huamachuco envía su orden por chasqui. Chalcuchímac y Quizquiz parten de Curahuasi, y un ejército inca marcha de depósito en depósito. Lleva maíz a las qollqas del camino y levántalas antes de presentar batalla.',
         },
       ],
     },

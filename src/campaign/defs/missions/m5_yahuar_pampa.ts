@@ -427,13 +427,6 @@ export const m5YahuarPampa: MissionDef = {
       condition: { type: 'time', seconds: 12 },
       effects: [
         {
-          type: 'act',
-          kicker: 'Acto I · El Cusco abandonado',
-          title: 'Los que se quedaron',
-          image: 'media/chanca/intro-inticancha.webp',
-          text: 'El inca Viracocha y su heredero han huido. Cusi Yupanqui se queda con unos pocos: los chancas entrarán por Carmenca, la ladera del noroeste. Antes de que lleguen, cierra esa entrada con pircas de piedra.',
-        },
-        {
           type: 'dialogue',
           text: 'Los nobles se han ido a los cerros. Los que quedamos cerraremos Carmenca con piedra.',
         },

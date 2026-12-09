@@ -151,8 +151,8 @@ export const m7TupacAmaru: MissionDef = {
     {
       kicker: 'Tinta · noviembre de 1780',
       title: 'La Gran Rebelión',
-      text: 'José Gabriel Condorcanqui, Túpac Amaru II, se alza contra el reparto, la mita y los obrajes. Micaela Bastidas organiza el avituallamiento y la red de comunidades del sur andino.',
-      seconds: 10,
+      text: 'José Gabriel Condorcanqui, Túpac Amaru II, se alza contra el reparto, la mita y los obrajes: el 4 de noviembre de 1780 apresa al corregidor Arriaga y el 10 lo hace ejecutar en Tungasuca. Micaela Bastidas organiza el avituallamiento y la red de comunidades del sur andino.',
+      seconds: 16,
       source: 'docs/historia/campanas/tupac_amaru.md',
       image: 'media/cusco/cine-valle.webp',
       motion: 'push',
@@ -384,19 +384,6 @@ export const m7TupacAmaru: MissionDef = {
           speaker: 'Micaela Bastidas',
           duration: 8,
           text: '—Las comunidades responden; hay hombres, caballos y algo de pólvora. Levantemos el cuartel y juntemos los víveres antes de marchar.',
-        },
-      ],
-    },
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 14 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Noviembre de 1780',
-          title: 'El alzamiento',
-          image: 'media/cusco/intro-alzamiento.webp',
-          text: 'El 4 de noviembre Túpac Amaru apresa al corregidor Arriaga; el 10 lo hace ejecutar en Tungasuca. Desde allí, Micaela Bastidas reúne víveres, mulas y gente de las comunidades: levanta el cuartel, lleva comida a la ramada de Tungasuca y deja que los obreros armen las cargas para la marcha.',
         },
       ],
     },

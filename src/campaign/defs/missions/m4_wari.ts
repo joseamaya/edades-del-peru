@@ -102,8 +102,8 @@ export const m4Wari: MissionDef = {
     {
       kicker: 'TU RED',
       title: 'La ciudad y el estado',
-      text: 'Extender la red es extender el estado. Reúne suministros, acondiciona andenes y levanta centros administrativos en los nodos de la frontera: tu arma son los caminos, no una guerra.',
-      seconds: 11,
+      text: 'Extender la red es extender el estado. La despensa está corta: acondiciona andenes, guarda sus cosechas en depósitos y levanta centros administrativos en los nodos de la frontera. El estado se sostiene con lo que almacena; tu arma son los caminos, no una guerra.',
+      seconds: 15,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-camino.webp',
       motion: 'pan-right',
@@ -330,19 +330,6 @@ export const m4Wari: MissionDef = {
     },
   ],
   triggers: [
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Los andenes',
-          title: 'La despensa y la tierra',
-          image: 'media/wari/intro-ayacucho.webp',
-          text: 'La despensa está corta. Acondiciona andenes y guarda sus cosechas en un depósito: el estado wari se sostiene con lo que almacena.',
-        },
-      ],
-    },
     {
       id: 't_dial_0',
       condition: { type: 'time', seconds: 20 },

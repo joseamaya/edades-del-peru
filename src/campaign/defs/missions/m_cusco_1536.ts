@@ -153,8 +153,8 @@ export const mCusco1536: MissionDef = {
     {
       kicker: 'Cusco · 1536',
       title: 'La rebelión',
-      text: 'Manco Inca se alza contra los Pizarro y reúne un gran ejército. Los españoles quedan encerrados en la plaza; los combates se extienden a Sacsayhuamán.',
-      seconds: 10,
+      text: 'Manco Inca huye del Cusco, se alza contra los Pizarro y reúne en el valle a los guerreros de las cuatro regiones. Los españoles quedan encerrados en la plaza; los combates se extienden a Sacsayhuamán.',
+      seconds: 12,
       source: 'docs/historia/campanas/cusco_1536.md',
       image: 'media/cusco-1536/cine-ciudad.webp',
       motion: 'push',
@@ -371,19 +371,6 @@ export const mCusco1536: MissionDef = {
           speaker: 'Manco Inca',
           duration: 9,
           text: '—El Cusco es nuestro. Llenad las qollqas: un cerco largo se sostiene con maíz antes que con hondas.',
-        },
-      ],
-    },
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Abril de 1536',
-          title: 'El alzamiento',
-          image: 'media/cusco-1536/intro-alzamiento.webp',
-          text: 'Manco Inca ha huido del Cusco y reúne en el valle a los guerreros de las cuatro regiones. Un ejército así come durante meses: recoge maíz con los obreros, llévalo a las qollqas del campamento y levántalas antes de marchar sobre la fortaleza.',
         },
       ],
     },

@@ -140,8 +140,8 @@ export const m9GuerraPacifico: MissionDef = {
     {
       kicker: 'Arica · 5 de junio de 1880',
       title: 'El parlamento',
-      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El parlamento de Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y responde que defenderán Arica hasta quemar el último cartucho.',
-      seconds: 14,
+      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El 5 de junio, el parlamento de Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y responde que defenderán Arica hasta quemar el último cartucho.',
+      seconds: 15,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-puerto.webp',
       motion: 'push',
@@ -386,19 +386,6 @@ export const m9GuerraPacifico: MissionDef = {
       condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx, dz: ARICA_MINES_WORLD.dz - 8 }, radius: 14 },
       effects: [
         { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx, dz: ARICA_MINES_WORLD.dz - 8 }, radius: 14, damage: 60 },
-      ],
-    },
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 4 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · 5 de junio de 1880',
-          title: 'El parlamento',
-          image: 'media/arica/intro-parlamento.webp',
-          text: 'Tras la derrota de Tacna, Arica queda sola. Un parlamentario chileno pide la rendición; Bolognesi y sus jefes deciden defender la plaza. Ceba las minas de Elmore y levanta los parapetos de los fuertes del Este.',
-        },
       ],
     },
     {
