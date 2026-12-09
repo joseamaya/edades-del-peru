@@ -1,0 +1,80 @@
+{
+  "asset_id": "killke_kancha_wall",
+  "source_scene": "scenes/killke_architecture_kit.blend",
+  "script": "scripts/blender/build_killke_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "tambotocoBlockers in src/model/defs/tambotocoCity.ts",
+  "confidence": "plausible",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/tambotoco-model-mission.md",
+    "docs/design/art-direction.md",
+    "docs/historia/campanas/tambotoco.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 150,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeCutstone",
+        "MAT-Arch_KillkeEarth",
+        "MAT-Arch_KillkeStone"
+      ],
+      "bounds": {
+        "min": [
+          -3.05,
+          -0.55,
+          -4.2
+        ],
+        "max": [
+          3.05,
+          0.55,
+          2.03
+        ],
+        "size": [
+          6.1,
+          1.1,
+          6.23
+        ]
+      },
+      "file": "killke_kancha_wall_lod0.glb",
+      "bytes": 16544
+    },
+    "LOD1": {
+      "triangles": 50,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_KillkeEarth",
+        "MAT-Arch_KillkeStone"
+      ],
+      "bounds": {
+        "min": [
+          -3.05,
+          -0.55,
+          -4.2
+        ],
+        "max": [
+          3.05,
+          0.55,
+          2.03
+        ],
+        "size": [
+          6.1,
+          1.1,
+          6.23
+        ]
+      },
+      "file": "killke_kancha_wall_lod1.glb",
+      "bytes": 6828
+    }
+  }
+}

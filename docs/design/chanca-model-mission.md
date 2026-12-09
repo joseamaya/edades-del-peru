@@ -38,7 +38,11 @@ Cusco; Cieza, _Señorío_ ch. XLV: Vilcaconga and Carmenca). Vilcabamba reuses t
 
 - **Cusco and the pampa** (south-east): the base, the four fortresses and the defending line; the Killke
   town and the Inticancha on the terrace east of the plaza (`YAHUAR_INTICANCHA`, `(205, 148)`, gateway facing
-  west), and the Carmenca approach north-west of the base (`YAHUAR_CARMENCA`, `(139, 142)`).
+  west), and the Carmenca approach north-west of the base (`YAHUAR_CARMENCA`, `(139, 142)`). The town is a
+  ring of seven kanchas round the pampa (`YAHUAR_KANCHAS`): two in the hollow to the north, two north and one
+  south of the Inticancha on the terrace, two on the southern edge, with storehouses up the eastern slope.
+  The plaza between the base and the Inticancha's gateway stays open, and the west, where the columns come
+  in, stays clear. The mission's keepouts (`TOWN_KEEPOUTS`) keep trees, stone and buildings off the town.
 - **Chanca camp and pucará** (north-west): the authored `chanca_site`, standing in for Ichupampa, and the
   approach pampa.
 - **Andahuaylas pursuit point** (far west): the destination that closes Act III. It is a reach point,
@@ -59,12 +63,12 @@ placed in world metres on the flat pucará terrace. Both are presentation trade-
 ([`wari-chanca-sites.md`](./wari-chanca-sites.md)), and since the Caral-quality pass it also draws Cusco
 itself, moved by four phases (`YAHUAR_PHASE_PLAN` in `src/model/defs/yahuarCusco.ts`):
 
-| Phase           | Set by                | What stands                                                                                                                  |
-| --------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `killke`        | start                 | The Killke town (Killke kit) round the old Inticancha shrine; a fieldstone heap marks Carmenca                               |
-| `defences`      | `a1_pircas` work turn | Three low pircas across the Carmenca approach, with gaps for sallies (Wari kit `pukara_wall`, scaled)                        |
-| `rebuild_works` | `a4_desmonte`         | The shrine and the pircas are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard` |
-| `coricancha`    | `a4_obra` work turn   | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                        |
+| Phase           | Set by                | What stands                                                                                                                                 |
+| --------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `killke`        | start                 | The Killke town (Killke kit): seven walled kanchas and the old Inticancha shrine in its enclosure; a fieldstone heap marks Carmenca         |
+| `defences`      | `a1_pircas` work turn | Three low pircas across the Carmenca approach, with gaps for sallies (Wari kit `pukara_wall`, scaled)                                       |
+| `rebuild_works` | `a4_desmonte`         | The shrine, its enclosure and the pircas are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard` |
+| `coricancha`    | `a4_obra` work turn   | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                                       |
 
 The new Cusco kit pieces (`coricancha`, `coricancha_works`, `stone_yard`) come from
 [`scripts/blender/build_cusco_architecture_kit.py`](../../scripts/blender/build_cusco_architecture_kit.py)
@@ -73,6 +77,13 @@ deliveries: `cusco_inticancha` and `yahuar_carmenca`. Presentation crews (rigs, 
 haul blocks from the yard during the works and visit the finished House of the Sun (`YAHUAR_CREWS`).
 The plan of the House of the Sun is inferred from the surviving Inca walls under Santo Domingo, including the
 curved wall; the halls are simplified.
+
+Cusco in 1438 was already the Incas' capital, not a hamlet: a town of kanchas (walled compounds of dwellings
+round a court) about the plaza, with the Inticancha and the houses of the earlier Incas. The stone city of
+fine masonry is Pachacútec's rebuilding after the war, so the town is drawn in the Killke kit: fieldstone and
+mud walls and thatched dwellings. Each kancha (`kanchaLayout`) is 18 × 16 m: `kancha_wall` runs (a 6 m
+fieldstone wall with an adobe course and a mud cap, confidence _plausible_, LOD0 150 tris) with the gateway
+as a gap, two dwellings against the back wall and a dwelling and a qollqa against the front.
 
 ## Economy and units
 

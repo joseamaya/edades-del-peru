@@ -1,6 +1,6 @@
 """Build the Killke/ayllu architecture kit: the domestic language of Tambotoco and Inticancha.
 
-One script, six pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
+One script, seven pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. Run with
 
     blender --background --python scripts/blender/build_killke_architecture_kit.py -- --only=house
@@ -56,6 +56,7 @@ CONFIDENCE = {
     'ramada': 'inferred',
     'shrine': 'stylized',
     'hut_works': 'inferred',
+    'kancha_wall': 'plausible',
 }
 
 # The plinth reaches 4.2 m below the model datum; each piece is seated at the ground under its centre,
@@ -261,6 +262,33 @@ def hut_works(mats, lod):
     return kit
 
 
+def kancha_wall(mats, lod):
+    """A 6 m run of a kancha's enclosure wall, the unit the Cusco layouts repeat round each compound: a buried
+    fieldstone footing, a battered fieldstone wall laid in mud, a course of adobe on top and a rounded mud cap
+    over it. Front -Y (game +Z); the layout leaves the gateways as gaps between runs.
+    Assumed: the heights, the adobe course and the cap (fieldstone and mud-mortar walls are what the Killke
+    levels under Inca Cusco show)."""
+    kit = ak.Kit(mats, MATERIALS, lod, 361)
+    length, thick = 6.0, 0.8
+    stone_top, adobe_top = 1.45, 1.85
+    kit.frustum(0.0, 0.0, length + 0.1, thick + 0.3, PLINTH, 4.55, 0.1, 'stone')
+    kit.frustum(0.0, 0.0, length, thick, 0.35, stone_top - 0.35, 0.07, 'stone')
+    kit.box(0.0, 0.0, stone_top, length - 0.06, thick - 0.18, adobe_top - stone_top, 'earth')
+    # A mud cap over the adobe, rounded off and overhanging both faces a little.
+    kit.box(0.0, 0.0, adobe_top, length + 0.04, thick - 0.06, 0.1, 'earth')
+    kit.box(0.0, 0.0, adobe_top + 0.1, length - 0.1, thick * 0.6, 0.08, 'earth')
+    if lod == 0:
+        rng = kit.rng
+        # Through-stones and larger blocks breaking the face, so the run does not read as a plastered box.
+        for side in (-1, 1):
+            for k in range(5):
+                x = -length / 2 + 0.6 + k * (length - 1.2) / 4 + rng.uniform(-0.25, 0.25)
+                z = 0.5 + rng.uniform(0.0, 0.7)
+                kit.box(x, side * (thick / 2 - 0.02), z, rng.uniform(0.45, 0.75), 0.12, rng.uniform(0.25, 0.4),
+                        'stone', top_key='cutstone')
+    return kit
+
+
 ASSETS = {
     'house': house,
     'house_earth': house_earth,
@@ -268,6 +296,7 @@ ASSETS = {
     'ramada': ramada,
     'shrine': shrine,
     'hut_works': hut_works,
+    'kancha_wall': kancha_wall,
 }
 
 

@@ -95,6 +95,8 @@ export const KILLKE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   shrine: { minX: -4.7, maxX: 4.7, minZ: -5.45, maxZ: 4.0 },
   // The half-raised walls have no eaves: the footing's top is the solid outline.
   hut_works: { minX: -3.45, maxX: 3.45, minZ: -2.45, maxZ: 2.45 },
+  // A 6 m run of kancha wall; its footing's top is the solid outline.
+  kancha_wall: { minX: -3.05, maxX: 3.05, minZ: -0.55, maxZ: 0.55 },
 };
 
 /** The kit piece an authored hut draws. */

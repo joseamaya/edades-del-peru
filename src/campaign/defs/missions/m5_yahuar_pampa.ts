@@ -38,6 +38,24 @@ const CHANCA_WAVE_SOUTH = {
   dz: yahuarLength(chancaLength(20)),
 };
 /** The hills east of the city, where the onlookers came down from. */
+/**
+ * The Killke town's quarters round the pampa (`yahuarCusco.ts`): the hollow to the north, the kanchas north and
+ * south of the Inticancha with the masons' yard, the southern edge and the storehouses up the eastern slope.
+ * Trees, stone and the player's buildings keep off them. World metres, normalised to the map.
+ */
+const townKeepout = (x: number, z: number, rx: number, rz: number) => ({
+  x: x / YAHUAR_MAP_SIZE,
+  z: z / YAHUAR_MAP_SIZE,
+  rx: rx / YAHUAR_MAP_SIZE,
+  rz: rz / YAHUAR_MAP_SIZE,
+});
+const TOWN_KEEPOUTS = [
+  townKeepout(216, 160, 19.5, 11),
+  townKeepout(258, 155, 19, 11),
+  townKeepout(258, 214.5, 19, 11),
+  townKeepout(216, 246, 19.5, 11),
+  townKeepout(294, 211.5, 4.5, 15),
+];
 const ALLIES_HILLS = { dx: yahuarLength(226), dz: yahuarLength(128) };
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
@@ -154,16 +172,18 @@ export const m5YahuarPampa: MissionDef = {
       id: 'chanca_site',
       y: 5,
       focus: { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z },
-      // The pucará, the House of the Sun's terrace and the Carmenca works stay clear of trees and buildings.
+      // The pucará, the House of the Sun's terrace, the Carmenca works and the town stay clear of trees and buildings.
       keepout: [
         { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.1, rz: 0.09 },
         { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
         { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+        ...TOWN_KEEPOUTS,
       ],
       buildKeepout: [
         { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.085, rz: 0.075 },
         { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
         { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+        ...TOWN_KEEPOUTS,
       ],
     },
     terrain: {

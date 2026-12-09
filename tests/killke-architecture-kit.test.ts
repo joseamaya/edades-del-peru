@@ -90,8 +90,8 @@ function glbJson(file: string): Record<string, any> {
 }
 
 describe('killke architecture kit', () => {
-  it('ships the six pieces within the §4.2 triangle and material budgets', () => {
-    expect(names).toEqual(['house', 'house_earth', 'hut_works', 'qollqa', 'ramada', 'shrine']);
+  it('ships the seven pieces within the §4.2 triangle and material budgets', () => {
+    expect(names).toEqual(['house', 'house_earth', 'hut_works', 'kancha_wall', 'qollqa', 'ramada', 'shrine']);
     for (const [name, manifest] of manifests) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
