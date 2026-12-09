@@ -1,4 +1,5 @@
 import type { Game } from './Game';
+import type { CrewLabel } from '../rendering/SiteCrew';
 import * as THREE from 'three';
 import { BuildingKind, OrderKind, UnitKind, type OrderTarget } from '../core/types';
 import { Unit } from '../entities/Unit';
@@ -39,7 +40,14 @@ const NODE_INFO: Record<ResourceNode['kind'], { name: string; icon: string }> = 
 
 const WALL_SEGMENT_SPACING = 2;
 
-type PickResult = { resource: ResourceNode | null; unit?: Unit; building?: Building; heritage?: HeritageBuildingDef };
+type PickResult = {
+  resource: ResourceNode | null;
+  unit?: Unit;
+  building?: Building;
+  heritage?: HeritageBuildingDef;
+  /** A presentation crew's figure (`SiteCrew`): named in the tooltip, never selected or ordered. */
+  crew?: CrewLabel;
+};
 
 const SELECTION_RING = {
   own: new THREE.Color(0x5fe07a),
@@ -242,7 +250,8 @@ export class InputController {
     const info = this.computeHover(picked);
     const hasSel = this.game.selectedUnits.length > 0 || this.game.selectedBuilding !== null;
     const icon = hasSel ? this.hoverAction(picked) : null;
-    this.game.renderer.domElement.style.cursor = icon ? 'none' : info ? 'pointer' : 'default';
+    // A crew's figure is named, not clickable: no pointer.
+    this.game.renderer.domElement.style.cursor = icon ? 'none' : info && !picked.crew ? 'pointer' : 'default';
     this.game.hud?.setHover(info, x, y);
     this.game.hud?.setCursor(icon, x, y);
   };
@@ -253,7 +262,23 @@ export class InputController {
     if (resource) return { resource };
     const entity = this.pickAt(sx, sy);
     if (entity.unit || entity.building) return { resource: null, ...entity };
+    const crew = this.pickCrew(sx, sy);
+    if (crew) return { resource: null, ...entity, crew };
     return { resource: null, ...entity, heritage: this.pickHeritage(sx, sy) ?? undefined };
+  }
+
+  /** The presentation crew whose figure is under the cursor, by screen distance (they are small and moving). */
+  private pickCrew(sx: number, sy: number): CrewLabel | null {
+    let best: CrewLabel | null = null;
+    let bestD = Infinity;
+    for (const crew of this.game.siteCrews) {
+      const d = crew.figureNear(sx, sy, (x, y, z) => this.projectToScreen(x, y, z));
+      if (d !== null && d < bestD) {
+        bestD = d;
+        best = crew.label;
+      }
+    }
+    return best;
   }
 
   private pickHeritage(sx: number, sy: number): HeritageBuildingDef | null {
@@ -336,6 +361,9 @@ export class InputController {
         title: this.game.buildingName(picked.building.kind),
         detalle: `${own} · HP ${Math.ceil(picked.building.hp)}/${Math.ceil(picked.building.maxHp)}${state}`,
       };
+    }
+    if (picked.crew) {
+      return { icon: '👥', title: picked.crew.title, detalle: `${picked.crew.detalle} · ${t('hud.hover.crew')}` };
     }
     if (picked.heritage) {
       return {

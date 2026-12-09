@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { EXTRAS_MAX, EXTRAS_PER_MAN, castFigure, extrasFor, extrasSlots } from '../src/rendering/WaveExtras';
+import {
+  EXTRAS_MAX,
+  EXTRAS_PER_MAN,
+  castFigure,
+  extrasFor,
+  extrasSlots,
+  standForCast,
+} from '../src/rendering/WaveExtras';
 
 describe('wave extras', () => {
   it('shows a share of the men, falls with their losses and melts away when the wave breaks', () => {
@@ -61,5 +68,17 @@ describe('wave extras', () => {
     const coatTone = new THREE.Color(0x2a4a8a);
     expect(color.getX(0)).toBeCloseTo(coatTone.r, 4);
     expect(color.getZ(0)).toBeCloseTo(coatTone.b, 4);
+  });
+
+  it('stands the man at rest before casting him, so the extras are not frozen mid-stride', () => {
+    const calls: string[] = [];
+    standForCast({
+      play: (state: string, fade?: number) => calls.push(`play:${state}:${fade}`),
+      update: (dt: number) => calls.push(`update:${dt}`),
+    });
+    expect(calls).toEqual(['play:idle:0', 'update:0']);
+    // A man without a rig is cast as he stands.
+    expect(() => standForCast(null)).not.toThrow();
+    expect(() => standForCast({})).not.toThrow();
   });
 });

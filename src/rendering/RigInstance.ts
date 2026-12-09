@@ -121,6 +121,11 @@ export class RigInstance {
     return this.actions.has(state);
   }
 
+  /** Whether an attack order plays the run clip at any pace (`ModelAssetDefinition.chargeRuns`). */
+  chargeRuns(): boolean {
+    return this.asset.definition.chargeRuns === true;
+  }
+
   /** Speed at which this rig should leave its walk/trot for the gallop. */
   runSpeedThreshold(): number {
     return this.asset.definition.runSpeedThreshold ?? RUN_CLIP_SPEED_THRESHOLD;

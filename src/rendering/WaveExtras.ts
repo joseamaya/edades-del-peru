@@ -34,6 +34,14 @@ const FADE_RATE = 12;
 const FOLLOW = 3;
 /** Above this speed (m/s) the extras bob as they march. */
 const MARCH_SPEED = 0.3;
+/** Steps per second of the march (rad/s of the stride): two steps a stride, about two steps a second. */
+const STRIDE_RATE = 6.5;
+/**
+ * The march's lift (metres) and side-to-side sway (radians). A rigid figure has no legs to carry the step, so the
+ * lift stays at a few centimetres and eases in and out: a sharp bounce reads as the crowd hopping.
+ */
+const MARCH_LIFT = 0.025;
+const MARCH_SWAY = 0.035;
 /** Triangles the cast figure keeps: a silhouette at the battle zoom. */
 const FIGURE_TRIANGLES = 400;
 
@@ -230,6 +238,26 @@ const _quat = new THREE.Quaternion();
 const _pos = new THREE.Vector3();
 const _scale = new THREE.Vector3(1, 1, 1);
 const _up = new THREE.Vector3(0, 1, 0);
+/** The cast figure's own forward axis (a +Z-facing model): the march sways about it. */
+const _fwdAxis = new THREE.Vector3(0, 0, 1);
+const _sway = new THREE.Quaternion();
+
+/** The bits of a rigged man the cast needs to stand him at rest (`RigInstance`). */
+interface CastRig {
+  play(state: 'idle', fade?: number): void;
+  update(dt: number): void;
+}
+
+/**
+ * Stand a rigged man in his idle pose at its first frame, so the extras are cast from a man at rest. His own
+ * view crossfades back to whatever he is doing on its next frame.
+ */
+export function standForCast(rig: unknown): void {
+  const r = rig as Partial<CastRig> | null;
+  if (!r || typeof r.play !== 'function' || typeof r.update !== 'function') return;
+  r.play('idle', 0);
+  r.update(0);
+}
 
 /** The crowds of extras behind the formed waves of a mission, one instanced mesh per wave. */
 export class WaveExtras {
@@ -309,6 +337,8 @@ export class WaveExtras {
       const kind = [...tally].sort((a, b) => b[1] - a[1])[0]![0];
       const model = men.find((u) => u.kind === kind && u.rig);
       if (!model) return;
+      // Cast him standing, not caught mid-stride: a frozen stride gliding over the ground reads as a leap.
+      standForCast(model.rig);
       const figure = castFigure(model.view!.group);
       if (!figure) return;
       const capacity = Math.min(EXTRAS_MAX, Math.round(body.start * EXTRAS_PER_MAN));
@@ -370,9 +400,13 @@ export class WaveExtras {
     const yaw = Math.atan2(fwd.z, fwd.x);
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i]!;
-      const bob = marching ? Math.abs(Math.sin(this.time * 7 + s.k * 1.7)) * 0.07 : 0;
-      _pos.set(s.x, this.host.heightAt(s.x, s.z) + bob, s.z);
+      const stride = this.time * STRIDE_RATE + s.k * 1.7;
+      // Each step lifts once (twice a stride) and the weight shifts from foot to foot once a stride.
+      const lift = marching ? (0.5 - 0.5 * Math.cos(2 * stride)) * MARCH_LIFT : 0;
+      const sway = marching ? Math.sin(stride) * MARCH_SWAY : 0;
+      _pos.set(s.x, this.host.heightAt(s.x, s.z) + lift, s.z);
       _quat.setFromAxisAngle(_up, facingRotation(yaw + noise(s.k, 3) * 0.12));
+      if (sway !== 0) _quat.multiply(_sway.setFromAxisAngle(_fwdAxis, sway));
       crowd.mesh.setMatrixAt(i, _matrix.compose(_pos, _quat, _scale));
     }
     crowd.mesh.count = slots.length;

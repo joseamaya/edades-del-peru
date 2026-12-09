@@ -624,6 +624,10 @@ describe('rigged model assets', () => {
     expect(rig.referenceSpeed('walk')).toBe(2.4);
     expect(rig.referenceSpeed('run')).toBe(4.2);
     expect(rig.runSpeedThreshold()).toBe(3.8);
+    // The mount charges at the gallop at any pace; the foot rigs jog only at a jog's pace.
+    expect(rig.chargeRuns()).toBe(true);
+    expect(MODEL_ASSET_DEFS.caral_worker.chargeRuns).toBeUndefined();
+    expect(MODEL_ASSET_DEFS.tambotoco_hero.chargeRuns).toBeUndefined();
     const coatOf = (root: THREE.Object3D): number | null => {
       let hex: number | null = null;
       root.traverse((o) => {
@@ -956,6 +960,16 @@ describe('rigged model assets', () => {
     expect(worker.root.getObjectByName('attire_andean_helmet')).toBeUndefined();
     expect(worker.root.getObjectByName('attire_andean_backflap')).toBeUndefined();
     worker.dispose();
+
+    // A villager (the presentation crews' townspeople) is no worker: a manta, no tool or load, no armour.
+    for (const variant of ['inca_villager_m', 'inca_villager_f', 'moche_villager_f'] as const) {
+      const villager = acquireRig('ual_mannequin', variant)!;
+      expect(villager.root.getObjectByName('attire_andean_manta'), variant).toBeDefined();
+      expect(villager.root.getObjectByName('attire_carry'), variant).toBeUndefined();
+      expect(villager.root.getObjectByName('attire_andean_pectoral'), variant).toBeUndefined();
+      expect(villager.hasState('gather'), variant).toBe(false);
+      villager.dispose();
+    }
   });
 
   it('fits the Inca cotton helmet to the measured skull instead of the bone', async () => {

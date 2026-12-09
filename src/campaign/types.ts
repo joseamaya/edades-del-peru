@@ -664,6 +664,11 @@ export interface MissionDef {
    * keeps food and wood: the mission has no separate wood store, so workers walked to the centre).
    */
   buildingDropTypes?: Partial<Record<BuildingKind, Array<'food' | 'wood' | 'silver' | 'stone'>>>;
+  /**
+   * The player's seat stands on an open plaza: no field plots and no household props are laid round it (Yahuar
+   * Pampa: Cusco's Huacaypata was the town's open ground for gatherings and rites; its fields lay outside).
+   */
+  openPlaza?: boolean;
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**
