@@ -653,6 +653,11 @@ export interface MissionDef {
    * raise, like any other building (Yahuar Pampa: the townspeople pile up the Carmenca pircas by hand).
    */
   labouredBuildings?: BuildingKind[];
+  /**
+   * The player's seat stands on an open plaza: no field plots and no household props are laid round it (Yahuar
+   * Pampa: Cusco's Huacaypata was the town's open ground for gatherings and rites; its fields lay outside).
+   */
+  openPlaza?: boolean;
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**

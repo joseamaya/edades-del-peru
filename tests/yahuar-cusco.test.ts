@@ -177,4 +177,18 @@ describe('Yahuar Pampa Cusco', () => {
     // The townspeople who stayed carry the stone.
     expect(m5.start?.units?.some((u) => u.kind === 'worker' && (u.count ?? 1) >= 4)).toBe(true);
   });
+
+  it('keeps the Huacaypata open: no plots or props round the seat, the pucarás on its rim', () => {
+    expect(m5.openPlaza).toBe(true);
+    const seat = { x: 0.64 * YAHUAR_MAP_SIZE, z: 0.62 * YAHUAR_MAP_SIZE };
+    const pucaras = (m5.start?.buildings ?? []).filter((b) => b.kind === 'fortress');
+    expect(pucaras).toHaveLength(4);
+    for (const b of pucaras) {
+      const x = seat.x + b.dx;
+      const z = seat.z + b.dz;
+      // Off the plaza (more than ~20 m from the seat) and out of the Carmenca ring the pircas go in.
+      expect(Math.hypot(x - seat.x, z - seat.z)).toBeGreaterThan(20);
+      expect(Math.hypot(x - YAHUAR_CARMENCA.x, z - YAHUAR_CARMENCA.z)).toBeGreaterThan(22);
+    }
+  });
 });
