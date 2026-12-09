@@ -286,7 +286,8 @@ describe('campaign definitions', () => {
       expect(mis.victory.length, `${mis.id} empty victory`).toBeGreaterThan(0);
       expect(mis.defeat.length, `${mis.id} empty defeat`).toBeGreaterThan(0);
       expect(mis.objectives.length, `${mis.id} has no objectives`).toBeGreaterThan(0);
-      expect([128, 160, 192, 256], `${mis.id} odd map size`).toContain(mis.map.size);
+      // 320 m: the Yahuar Pampa pilot (`model-mission-pattern.md` §3).
+      expect([128, 160, 192, 256, 320], `${mis.id} odd map size`).toContain(mis.map.size);
       expect(Object.values(Era), `${mis.id} bad era`).toContain(mis.startingEra);
       expect(Object.values(HistoricalPeriod), `${mis.id} bad period`).toContain(mis.period);
     }

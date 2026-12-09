@@ -98,7 +98,14 @@ import {
   CHANCA_HEIGHTMAP_SIZE,
   CHANCA_HEIGHTMAP_WORLD_SIZE,
 } from './chancaHeightmap';
-import { CHANCA_SITE_GROUND, CHANCA_SITE_HEIGHTMAP, chancaLength, chancaPoint } from './chancaSite';
+import {
+  CHANCA_SITE_GROUND,
+  CHANCA_SITE_HEIGHTMAP,
+  YAHUAR_MAP_SIZE,
+  chancaLength,
+  chancaPoint,
+  yahuarPoint,
+} from './chancaSite';
 import {
   CHIMU_GROUND,
   CHIMU_GROUND_SIZE,
@@ -777,15 +784,15 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     style: 'wari',
     // The retired 160 m composition's scale stays for the registry fallback; the kit draws in world metres.
     scale: chancaLength(0.7),
-    origin: chancaPoint({ x: 112.4, z: 60.8 }),
-    anchor: chancaPoint({ x: 112.4, z: 60.8 }),
+    origin: yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 })),
+    anchor: yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 })),
     cameraHeight: chancaLength(48),
     framing: 'site-biased',
-    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`); Vilcabamba keeps the
-    // authored field.
+    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`) and stretched over the
+    // 320 m pilot map (`YAHUAR_MAP_SIZE`); Vilcabamba keeps the authored field on 256 m.
     heightField: {
       size: CHANCA_HEIGHTMAP_SIZE,
-      worldSize: CHANCA_HEIGHTMAP_WORLD_SIZE,
+      worldSize: YAHUAR_MAP_SIZE,
       heights: CHANCA_SITE_HEIGHTMAP,
       ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_SITE_GROUND },
     },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { MISSIONS } from '../src/campaign/defs/campaign';
+import { YAHUAR_STRETCH } from '../src/model/defs/chancaSite';
 import { insideSiteBlocker } from '../src/model/defs/sites';
 import { standsIn } from '../src/model/defs/sitePhases';
 import {
@@ -74,7 +75,10 @@ describe('Yahuar Pampa Cusco', () => {
         `gap ${i}`,
       ).toBe(false);
     }
-    expect(Math.hypot(YAHUAR_CARMENCA.x - 139, YAHUAR_CARMENCA.z - 142)).toBeLessThan(1);
+    // Authored at (139, 142) on the 256 m map, stretched onto the 320 m pilot map.
+    expect(Math.hypot(YAHUAR_CARMENCA.x - 139 * YAHUAR_STRETCH, YAHUAR_CARMENCA.z - 142 * YAHUAR_STRETCH)).toBeLessThan(
+      1,
+    );
   });
 
   it('plays four acts: the pircas, the defence, Ichupampa and the House of the Sun', () => {

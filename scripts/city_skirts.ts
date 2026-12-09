@@ -14,11 +14,12 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import type { MissionDef, MissionPoint } from '../src/campaign/types';
-import type { ArchPlacement } from '../src/model/defs/architectureKit';
+import { layoutBlockers, type ArchPlacement } from '../src/model/defs/architectureKit';
 import { sampleAuthoredHeight, type AuthoredHeightField } from '../src/model/defs/authoredTerrain';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers } from '../src/model/defs/colonialCity';
 import {
   CHANCA_CITY_ANCHOR,
+  CHANCA_CITY_LAYOUT,
   VILCABAMBA_REFUGE_ANCHOR,
   WARI_CITY_ANCHOR,
   WARI_KIT_FOOTPRINTS,
@@ -103,6 +104,13 @@ export interface SitePlan {
   target: number;
   /** How far from the authored city a block may stand (metres); rural villages spread further. */
   contiguity?: number;
+  /**
+   * The buildings the fabric grows from (the contiguity test); omitted, every base blocker. Yahuar Pampa's
+   * base blockers include the Carmenca pircas on the Cusco side: the Chanca hamlet grows from the pucará.
+   */
+  cityBlockers?: readonly { x: number; z: number; w: number; d: number }[];
+  /** Keep the enemy columns' spawn points clear (a host forms there in battle order). */
+  clearWaveSpawns?: boolean;
   /** Phase the whole fabric stands in; omitted, it stands from the opening. */
   since?: string;
   /** Manzanas of the first `early` placements that stand from the opening (a founding traza). */
@@ -194,6 +202,8 @@ export const PLANS: readonly SitePlan[] = [
     kit: 'wari',
     anchor: CHANCA_CITY_ANCHOR,
     baseBlockers: chancaCityBlockers(),
+    cityBlockers: layoutBlockers(CHANCA_CITY_LAYOUT, WARI_KIT_FOOTPRINTS),
+    clearWaveSpawns: true,
     target: 3,
     contiguity: 30,
   },
@@ -253,7 +263,7 @@ function resolvePoint(point: MissionPoint, mission: MissionDef): { x: number; z:
  * Rectangles the fabric must keep free: the mission's bases, objectives and roads, the plots it reserves
  * and the keepouts that are not the city itself (each site's own keepout is the plaza the fabric wraps).
  */
-export function missionKeepouts(siteId: SkirtSiteId): SkirtRect[] {
+export function missionKeepouts(siteId: SkirtSiteId, clearWaveSpawns = false): SkirtRect[] {
   const out: SkirtRect[] = [];
   for (const mission of MISSIONS) {
     const site = mission.layout?.site;
@@ -290,6 +300,16 @@ export function missionKeepouts(siteId: SkirtSiteId): SkirtRect[] {
       if (!point) continue;
       const radius = (objective.radius ?? 8) + 6;
       out.push({ x: point.x, z: point.z, w: radius * 2, d: radius * 2 });
+    }
+    for (const trigger of clearWaveSpawns ? (mission.triggers ?? []) : []) {
+      // A column forms where it spawns: no house may stand in its battle order.
+      for (const effect of trigger.effects) {
+        if (effect.type !== 'wave') continue;
+        const point = resolvePoint(effect.spawn ?? effect.pos, mission);
+        if (!point) continue;
+        const radius = (effect.radius ?? 8) + 6;
+        out.push({ x: point.x, z: point.z, w: radius * 2, d: radius * 2 });
+      }
     }
     for (const road of mission.layout?.roads ?? []) {
       const from = resolvePoint(road.from, mission);
@@ -393,6 +413,14 @@ function candidates(
   return slots.sort((a, b) => a.dist - b.dist || a.order - b.order);
 }
 
+/** The smallest map of the missions that use the site (the Yahuar Pampa pilot runs on 320 m). */
+export function siteMapSize(siteId: SkirtSiteId): number {
+  const sizes = MISSIONS.filter((mission) => mission.layout?.site?.id === siteId).map(
+    (mission) => mission.map?.size ?? MAP_SIZE,
+  );
+  return sizes.length ? Math.min(...sizes) : MAP_SIZE;
+}
+
 /** The heightfields of every mission that uses the site: the fabric must sit on ground that fits. */
 export function missionFields(siteId: SkirtSiteId): AuthoredHeightField[] {
   const fields: AuthoredHeightField[] = [];
@@ -444,8 +472,9 @@ export function reliefOf(field: AuthoredHeightField, rect: Rect): number {
 
 /** The fabric of one site: every manzana the plan accepts, in the order the plan placed it. */
 export function skirtFor(plan: SitePlan): SkirtData {
-  const keepouts = missionKeepouts(plan.id);
+  const keepouts = missionKeepouts(plan.id, plan.clearWaveSpawns);
   const fields = missionFields(plan.id);
+  const mapSize = siteMapSize(plan.id);
   const taken: Rect[] = [];
   const placements: ArchPlacement[] = [];
   let manzanas = 0;
@@ -454,17 +483,17 @@ export function skirtFor(plan: SitePlan): SkirtData {
     const rect = manzanaRect(plan.kit, candidate.x, candidate.z, candidate.axis);
     const insideMap =
       rect.x - rect.w / 2 >= EDGE_MARGIN &&
-      rect.x + rect.w / 2 <= MAP_SIZE - EDGE_MARGIN &&
+      rect.x + rect.w / 2 <= mapSize - EDGE_MARGIN &&
       rect.z - rect.d / 2 >= EDGE_MARGIN &&
-      rect.z + rect.d / 2 <= MAP_SIZE - EDGE_MARGIN;
+      rect.z + rect.d / 2 <= mapSize - EDGE_MARGIN;
     if (!insideMap) continue;
     if (fields.some((field) => reliefOf(field, rect) > MAX_RELIEF)) continue;
     if (fields.some((field) => field.river && riverDistance(field, rect) < 6)) continue;
     if (plan.baseBlockers.some((blocker) => overlaps(rect, blocker, CLEARANCE))) continue;
     if (keepouts.some((keepout) => overlaps(rect, keepout, CLEARANCE))) continue;
     if (taken.some((other) => overlaps(rect, other, CLEARANCE))) continue;
-    if (Math.min(...plan.baseBlockers.map((other) => gapBetween(rect, other))) > (plan.contiguity ?? CONTIGUITY))
-      continue;
+    const city = plan.cityBlockers ?? plan.baseBlockers;
+    if (Math.min(...city.map((other) => gapBetween(rect, other))) > (plan.contiguity ?? CONTIGUITY)) continue;
     const since = plan.early && manzanas < plan.early ? undefined : plan.since;
     placements.push(...manzana(plan.kit, candidate.x, candidate.z, candidate.axis, since));
     taken.push(rect);

@@ -11,6 +11,7 @@ import {
   CONTIGUITY,
   EDGE_MARGIN,
   MAP_SIZE,
+  siteMapSize,
   MAX_RELIEF,
   missionFields,
   missionKeepouts,
@@ -84,7 +85,7 @@ describe('city skirts', () => {
 
   it('keeps the mission bases, objectives and roads walkable', () => {
     for (const plan of PLANS) {
-      const keepouts = missionKeepouts(plan.id);
+      const keepouts = missionKeepouts(plan.id, plan.clearWaveSpawns);
       for (const blocker of citySkirtBlockers(plan.id)) {
         for (const keepout of keepouts) {
           expect(overlaps(blocker, keepout, CLEARANCE), `${plan.id} @ ${blocker.x},${blocker.z}`).toBe(false);
@@ -96,11 +97,12 @@ describe('city skirts', () => {
   it('stays inside the map and on ground a house can sit on', () => {
     for (const plan of PLANS) {
       const fields = missionFields(plan.id);
+      const mapSize = siteMapSize(plan.id);
       for (const blocker of citySkirtBlockers(plan.id)) {
         expect(blocker.x - blocker.w / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
-        expect(blocker.x + blocker.w / 2).toBeLessThanOrEqual(MAP_SIZE - EDGE_MARGIN);
+        expect(blocker.x + blocker.w / 2).toBeLessThanOrEqual(mapSize - EDGE_MARGIN);
         expect(blocker.z - blocker.d / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
-        expect(blocker.z + blocker.d / 2).toBeLessThanOrEqual(MAP_SIZE - EDGE_MARGIN);
+        expect(blocker.z + blocker.d / 2).toBeLessThanOrEqual(mapSize - EDGE_MARGIN);
       }
       for (const block of blocksOf(plan.id)) {
         for (const field of fields) {

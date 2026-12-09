@@ -1,13 +1,17 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
-import { CHANCA_MAP_SIZE, chancaLength } from '../../../model/defs/chancaSite';
+import { YAHUAR_MAP_SIZE, chancaLength, yahuarLength, yahuarPoint } from '../../../model/defs/chancaSite';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA_GATE } from '../../../model/defs/yahuarCusco';
 
 // The field is sampled mirrored east-west (`chancaPoint`, `CHANCA_SITE_HEIGHTMAP`): the Chancas came from the
 // west and north-west (Sarmiento ch. XXVI: Ichupampa, five leagues west of Cusco; Cieza, Señorío ch. XLV: by
 // Vilcaconga onto Carmenca, over the city's north-west), so Cusco sits south-east and their camp north-west.
 // Where the Chanca columns converge: the camp's edge, not the blocked centre of its buildings.
-const CHANCA_CAMP_STAND = { ref: 'player' as const, dx: -chancaLength(6), dz: chancaLength(4) };
+const CHANCA_CAMP_STAND = {
+  ref: 'player' as const,
+  dx: -yahuarLength(chancaLength(6)),
+  dz: yahuarLength(chancaLength(4)),
+};
 /** The Chanca camp, standing in for Ichupampa (normalized); its centre is tagged `centro_chanca`. */
 const CHANCA_CITY = { x: 0.2275, z: 0.38 } as const;
 /** Cusco and the player's base, the pampa between the armies and the Chanca camp's terrace (normalized). */
@@ -16,13 +20,25 @@ const CHANCA_PAMPA = { x: 0.5, z: 0.5 } as const;
 const CHANCA_HEIGHTS = { x: 0.2975, z: 0.38 } as const;
 // The two columns' entries off the player's base: the first by Carmenca (north-west), the second by the
 // Apurímac road from the west.
-const CHANCA_WAVE_CARMENCA = { ref: 'player' as const, dx: -chancaLength(34), dz: -chancaLength(20) };
-const CHANCA_WAVE_WEST = { ref: 'player' as const, dx: -chancaLength(40), dz: chancaLength(4) };
+const CHANCA_WAVE_CARMENCA = {
+  ref: 'player' as const,
+  dx: -yahuarLength(chancaLength(34)),
+  dz: -yahuarLength(chancaLength(20)),
+};
+const CHANCA_WAVE_WEST = {
+  ref: 'player' as const,
+  dx: -yahuarLength(chancaLength(40)),
+  dz: yahuarLength(chancaLength(4)),
+};
 
 // The third column (Sarmiento: «in four directions») comes from the south-west, by the Chocos-chacona side.
-const CHANCA_WAVE_SOUTH = { ref: 'player' as const, dx: -chancaLength(26), dz: chancaLength(20) };
+const CHANCA_WAVE_SOUTH = {
+  ref: 'player' as const,
+  dx: -yahuarLength(chancaLength(26)),
+  dz: yahuarLength(chancaLength(20)),
+};
 /** The hills east of the city, where the onlookers came down from. */
-const ALLIES_HILLS = { dx: 226, dz: 128 };
+const ALLIES_HILLS = { dx: yahuarLength(226), dz: yahuarLength(128) };
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
 const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GATE.z };
@@ -36,10 +52,10 @@ const CHANCA_ASSAULT = { kind: 'barrage' as const, seconds: 15, standoff: 30 };
 const YAHUAR_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 /** A normalized layout point, or an offset from the player's base, in world metres for the cinema map. */
-const world = (p: { x: number; z: number }) => ({ x: p.x * CHANCA_MAP_SIZE, z: p.z * CHANCA_MAP_SIZE });
+const world = (p: { x: number; z: number }) => ({ x: p.x * YAHUAR_MAP_SIZE, z: p.z * YAHUAR_MAP_SIZE });
 const fromCusco = (p: { dx: number; dz: number }) => ({
-  x: CHANCA_CUSCO.x * CHANCA_MAP_SIZE + p.dx,
-  z: CHANCA_CUSCO.z * CHANCA_MAP_SIZE + p.dz,
+  x: CHANCA_CUSCO.x * YAHUAR_MAP_SIZE + p.dx,
+  z: CHANCA_CUSCO.z * YAHUAR_MAP_SIZE + p.dz,
 });
 
 export const m5YahuarPampa: MissionDef = {
@@ -79,7 +95,7 @@ export const m5YahuarPampa: MissionDef = {
       source: 'docs/historia/campanas/yahuar_pampa.md',
       map: {
         // From the Chanca camp in the west to the Cusco pucarás.
-        view: { x: 34, z: 56, size: 156 },
+        view: { ...yahuarPoint({ x: 34, z: 56 }), size: yahuarLength(156) },
         marks: [
           { ...world(CHANCA_CUSCO), label: 'Cusco', side: 'place' },
           { ...world(CHANCA_PAMPA), label: 'Pampa de Yahuar', side: 'place' },
@@ -122,9 +138,10 @@ export const m5YahuarPampa: MissionDef = {
   playerCiv: CivId.INCA,
   enemyCiv: CivId.CHANCA,
   region: 'high_andes',
-  map: { seed: 1438, type: 'andes', size: CHANCA_MAP_SIZE },
-  // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
-  unitSpeedScale: 0.75,
+  map: { seed: 1438, type: 'andes', size: YAHUAR_MAP_SIZE },
+  // The 320 m pilot keeps the model-mission crossing band: 320 m / (2.4 m/s × 0.9) ≈ 2:28. The pampa gains
+  // room, not walking time.
+  unitSpeedScale: 0.9,
   layout: {
     labels: [
       { text: 'Cusco', x: CHANCA_CUSCO.x, z: CHANCA_CUSCO.z, kind: 'settlement' },
@@ -300,7 +317,7 @@ export const m5YahuarPampa: MissionDef = {
     {
       id: 'obj_persecucion',
       kind: 'reach',
-      pos: { ref: 'site', dx: -chancaLength(30), dz: chancaLength(10) },
+      pos: { ref: 'site', dx: -yahuarLength(chancaLength(30)), dz: yahuarLength(chancaLength(10)) },
       radius: chancaLength(10),
       hidden: true,
       requires: 'obj_kill',
@@ -369,7 +386,7 @@ export const m5YahuarPampa: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 10 },
             { kind: UnitKind.MUSKETEER, count: 4 },
           ],
-          pos: { dx: CHANCA_CITY.x * CHANCA_MAP_SIZE, dz: CHANCA_CITY.z * CHANCA_MAP_SIZE },
+          pos: { dx: CHANCA_CITY.x * YAHUAR_MAP_SIZE, dz: CHANCA_CITY.z * YAHUAR_MAP_SIZE },
           radius: chancaLength(4),
           objective: 'position',
           formation: 'host',

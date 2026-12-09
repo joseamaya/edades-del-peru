@@ -28,6 +28,25 @@ export const chancaLength = composition.length;
 export const chancaPoint = <T extends { x: number; z: number }>(p: T): T =>
   composition.point({ ...p, x: composition.sourceSize - p.x });
 
+/**
+ * Yahuar Pampa's map: the 320 m pilot (`docs/design/model-mission-pattern.md` §3). The field and every
+ * Yahuar position authored on the 256 m map stretch by the same factor, so the pampa, the camp and the
+ * columns' approaches gain room while the buildings, the units and the kit offsets around each anchor keep
+ * their size. Vilcabamba samples the same field and stays on 256 m.
+ */
+export const YAHUAR_MAP_SIZE = 320;
+export const YAHUAR_STRETCH = YAHUAR_MAP_SIZE / CHANCA_HEIGHTMAP_WORLD_SIZE;
+
+/** Stretch a point authored on the 256 m map onto Yahuar Pampa's 320 m map. */
+export const yahuarPoint = <T extends { x: number; z: number }>(p: T): T => ({
+  ...p,
+  x: p.x * YAHUAR_STRETCH,
+  z: p.z * YAHUAR_STRETCH,
+});
+
+/** Stretch a distance across the field (an approach, a column's entry) onto the 320 m map. */
+export const yahuarLength = (metres: number) => metres * YAHUAR_STRETCH;
+
 /** Mirror a row-major square grid east-west (column ix becomes column n-1-ix), `stride` values per cell. */
 function mirrorColumns<T extends Float32Array | Uint8Array>(src: T, n: number, stride: number): T {
   const out = src.slice() as T;

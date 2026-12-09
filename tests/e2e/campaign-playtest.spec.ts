@@ -2319,7 +2319,7 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
   // Pacing lock: the four acts take the bot 10–20 simulated minutes (a player, slower, lands later).
   expect(out.minutes, why).toBeGreaterThanOrEqual(10);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
   expect(out.site).toBe('chanca_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);

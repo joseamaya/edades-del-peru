@@ -1,5 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
-import { chancaPoint } from './chancaSite';
+import { chancaPoint, yahuarPoint } from './chancaSite';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
 import { YAHUAR_CARMENCA_LAYOUT } from './yahuarCusco';
@@ -52,8 +52,8 @@ export const WARI_STONE_YARD = { x: 167, z: 127 };
 export const WARI_CHEQO_WASI = { x: 166, z: 139 };
 /** The great walled enclosure west of the plaza. */
 export const WARI_ENCLOSURE = { x: 117, z: 108 };
-/** The Chanca pucará, on the 256 m transect. */
-export const CHANCA_CITY_ANCHOR = chancaPoint({ x: 112.4, z: 60.8 });
+/** The Chanca pucará, on Yahuar Pampa's 320 m map. */
+export const CHANCA_CITY_ANCHOR = yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 }));
 
 /**
  * Solid footprints in model space (Blender bounds, game +Z = Blender -Y). The plaza floor has none and the

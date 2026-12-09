@@ -90,7 +90,7 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
       // Clear the player's men so the barrage plays without contact; Cusi Yupanqui (protected) steps aside.
       for (const u of game.units.values()) {
         if (u.owner !== 0 || u.kind === UnitKind.WORKER) continue;
-        if (u.tag === 'cusi_yupanqui') u.pos.set(240, u.pos.y, 240);
+        if (u.tag === 'cusi_yupanqui') u.pos.set(300, u.pos.y, 300);
         else u.takeDamage(1e6, -1);
       }
       expect(game.mission!.runTrigger('t_pircas')).toBe(true);
@@ -98,7 +98,7 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
       expect(wave).toHaveLength(18);
       const slingers = wave.filter((u) => u.kind === UnitKind.MUSKETEER);
       const mass = wave.filter((u) => u.kind === UnitKind.SOLDIER);
-      const target = game.resolveMissionPoint({ ref: 'player', dx: -9.6, dz: 6.4 });
+      const target = game.resolveMissionPoint({ ref: 'player', dx: -12, dz: 8 });
       const ahead = (list: Unit[]) =>
         list.reduce((sum, u) => sum + Math.hypot(u.pos.x - target.x, u.pos.z - target.z), 0) / list.length;
       // At the spawn the screen stands nearer the objective than the mass.
@@ -119,7 +119,8 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
       expect(slingers.some((u) => u.orderQueue.length > 0)).toBe(true);
 
       // After the barrage the mass charges and the group hands over.
-      step(game, 15);
+      // On the 320 m map the charge from the halt line to the stand takes about 17 s.
+      step(game, 20);
       expect(game.mission!.battleGroups.count).toBe(0);
       const moved = held.filter(({ u, x, z }) => Math.hypot(u.pos.x - x, u.pos.z - z) > 4);
       expect(moved.length).toBeGreaterThan(held.length / 2);
