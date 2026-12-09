@@ -298,6 +298,12 @@ export interface ObjectiveDef {
    * trigger that already fired.
    */
   afterPhase?: string;
+  /**
+   * For a work-turn `hold`: the site phase its completion raises. While it runs, the phase's new
+   * construction rises with the timer and the crew inside the circle works at the site instead of
+   * standing idle (presentation only).
+   */
+  raisesPhase?: string;
   /** Another objective id that must be completed before this one can activate. */
   requires?: string;
   time?: number;
@@ -653,6 +659,11 @@ export interface MissionDef {
    * raise, like any other building (Yahuar Pampa: the townspeople pile up the Carmenca pircas by hand).
    */
   labouredBuildings?: BuildingKind[];
+  /**
+   * Resources a building takes in this scenario, replacing its default drop types (Caral's communal store
+   * keeps food and wood: the mission has no separate wood store, so workers walked to the centre).
+   */
+  buildingDropTypes?: Partial<Record<BuildingKind, Array<'food' | 'wood' | 'silver' | 'stone'>>>;
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**

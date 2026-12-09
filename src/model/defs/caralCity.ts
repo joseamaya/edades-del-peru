@@ -609,6 +609,28 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     rotY,
     scale: [1, 1, 1],
   })),
+  // Pueblo Nuevo's people: quincha houses round the mound and the path down to the river, with the
+  // refuse heaps behind them (320 m map; the arrangement is a game abstraction).
+  ...(
+    [
+      [30, 40, 1.2],
+      [35, 50, 0.4],
+      [27, 59, 1.5],
+      [38, 61, -0.3],
+      [29, 70, 0.9],
+      [64, 30, -0.6],
+      [68, 40, -1.4],
+      [42, 72, 0.2],
+    ] as const
+  ).map(([x, z, rotY]): CaralArchPlacement => ({
+    asset: 'house_common',
+    x,
+    z,
+    rotY,
+    scale: [1, 1, 1],
+  })),
+  midden(27, 80, 0.6),
+  midden(58, 22, -0.4),
   {
     asset: 'pyramid_small',
     ...PUEBLO_NUEVO_MOUND,
@@ -621,4 +643,32 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
 export const SUPE_HAMLET_BLOCKERS: readonly SiteBlocker[] = [
   ...SUPE_HAMLETS.filter((p) => p.asset === 'house_common').map((p) => rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)),
   ...featureBlockers(SUPE_HAMLETS),
+];
+
+/**
+ * Pueblo Nuevo's people (presentation only): villagers walk between the houses, the mound and the river
+ * bank, and a few work at their doors.
+ */
+export const PUEBLO_NUEVO_CREW = {
+  route: [
+    { x: 24, z: 65.5 },
+    { x: 44, z: 65.5 },
+    { x: 60, z: 60 },
+    { x: 61, z: 44 },
+    { x: 62, z: 35 },
+    { x: 76, z: 35 },
+  ],
+  stations: [
+    { x: 41, z: 52, yaw: -1.5 },
+    { x: 42, z: 66, yaw: 0.3 },
+    { x: 60, z: 25, yaw: 0 },
+  ],
+} as const;
+
+/** Caral's phased kit blockers: the kit city (houses, plaza basins, fair tents), the camp, Áspero and the Supe hamlets. */
+export const CARAL_KIT_BLOCKERS: readonly SiteBlocker[] = [
+  ...CARAL_CITY_BLOCKERS,
+  ...CARAL_CAMP_BLOCKERS,
+  ...ASPERO_BLOCKERS,
+  ...SUPE_HAMLET_BLOCKERS,
 ];

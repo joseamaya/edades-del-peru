@@ -157,8 +157,13 @@ def height(x: float, z: float) -> float:
     c = coast(z)
     beach = 1.0 - smoothstep(c, c + 12.0, x)
     h = h * (1.0 - beach) + (WATER + 0.35 + (x - c) * 0.08) * beach
-    sea = 1.0 - smoothstep(c - 3.0, c, x)
-    h = h * (1.0 - sea) + SEA * sea
+    # The sea floor shelves gently off the beach instead of dropping 2 m at the waterline: a short wet
+    # step one sample wide (it keeps the unwalkable band below `waterLevel + 0.35` narrow, so fishers stand
+    # within reach of the water), then a shallow surf band a few metres wide where the waves break.
+    if x < c:
+        d = c - x
+        h = max(SEA, WATER + 0.35 - min(d, 1.0) * 0.9 - max(0.0, d - 1.0) * 0.12)
+    sea = 1.0 if x < c else 0.0
     # The river mouth cuts through the beach into the sea.
     mouth = channel * max(beach, sea)
     if mouth > 0.0:

@@ -348,6 +348,8 @@ export class ArchitectureCity {
    * patches a material's shader with this match's uniforms. */
   private readonly materials = new Map<string, THREE.Material>();
   private readonly center = new THREE.Vector3();
+  /** The next phase's changed pieces, growing out of the current ones while a work turn runs. */
+  private rising: { phase: string; group: THREE.Group } | null = null;
 
   constructor(
     readonly name: string,
@@ -415,6 +417,57 @@ export class ArchitectureCity {
     if (this.models.size) this.bake();
   }
 
+  /**
+   * Show the pieces that change model in a later `phase` (the Pyramid Mayor's next platform) growing up
+   * from the ground to `ratio` of their height, over the current ones; `null` clears them. Presentation
+   * only: the phase itself still changes through `setPhase`.
+   */
+  setRising(phase: string | null, ratio: number): void {
+    const later = phase !== null && this.plan.phases.indexOf(phase) > this.plan.phases.indexOf(this.phase);
+    if (!later || !this.models.size) {
+      this.clearRising();
+      return;
+    }
+    if (this.rising?.phase !== phase) this.buildRising(phase);
+    const grow = 0.05 + 0.95 * Math.min(1, Math.max(0, ratio));
+    for (const node of this.rising!.group.children) node.scale.y = (node.userData.scaleY as number) * grow;
+  }
+
+  private buildRising(phase: string): void {
+    this.clearRising();
+    const group = new THREE.Group();
+    group.name = `${this.name}_rising`;
+    for (const p of this.placements) {
+      // Only a standing piece that grows into its next model (the Mayor's platform); new houses still
+      // appear with the phase.
+      if (!p.phaseAssets || !this.stands(p) || !this.stands(p, phase)) continue;
+      const asset = this.assetFor(p, phase);
+      if (asset === this.assetFor(p)) continue;
+      const model = this.models.get(asset);
+      if (!model) continue;
+      const node = new THREE.Group();
+      node.position.set(p.x, this.seatY(p, model), p.z);
+      node.rotation.y = p.rotY;
+      node.scale.set(p.scale[0], p.scale[1], p.scale[2]);
+      node.userData.scaleY = p.scale[1];
+      for (const [name, part] of model.lods[0]) {
+        const mesh = new THREE.Mesh(part.geometry, this.material(name, part.material));
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        node.add(mesh);
+      }
+      group.add(node);
+    }
+    this.group.add(group);
+    this.rising = { phase, group };
+  }
+
+  private clearRising(): void {
+    // The meshes share the kit's geometry and this city's materials: removing them frees nothing else.
+    this.rising?.group.removeFromParent();
+    this.rising = null;
+  }
+
   /** Draw the near or far city from the camera position. */
   update(camera: THREE.Vector3): void {
     const far = camera.distanceTo(this.center) > CITY_LOD1_DISTANCE;
@@ -422,14 +475,14 @@ export class ArchitectureCity {
     this.lodGroups[1].visible = far;
   }
 
-  private stands(p: ArchPlacement): boolean {
-    return standsIn(p.since, p.until, this.phase, this.plan);
+  private stands(p: ArchPlacement, phase = this.phase): boolean {
+    return standsIn(p.since, p.until, phase, this.plan);
   }
 
-  private assetFor(p: ArchPlacement): ArchAssetId {
+  private assetFor(p: ArchPlacement, phase = this.phase): ArchAssetId {
     if (!p.phaseAssets) return p.asset;
     let asset = p.asset;
-    const current = this.plan.phases.indexOf(this.phase);
+    const current = this.plan.phases.indexOf(phase);
     for (let i = 0; i <= current; i++) {
       const id = p.phaseAssets[this.plan.phases[i]!];
       if (id) asset = id;
@@ -449,15 +502,7 @@ export class ArchitectureCity {
         if (!this.stands(p)) continue;
         const model = this.models.get(this.assetFor(p));
         if (!model) continue;
-        // Buildings sit on the lowest ground under their footprint (slightly sunk, never floating);
-        // lifted pieces (a plaza seated by its floor) on the highest, so the floor clears the terrain.
-        // A hillside piece with a modelled footing is seated at its centre so the uphill wall cuts into
-        // the slope and the downhill face shows the foundation, without the roof sinking into the hill.
-        const y = p.lift
-          ? this.groundUnder(p, model, Math.max) + p.lift * p.scale[1]
-          : p.seat === 'centre'
-            ? this.heightAt(p.x, p.z) - 0.08
-            : this.groundUnder(p, model, Math.min) - 0.08;
+        const y = this.seatY(p, model);
         _q.setFromAxisAngle(_up, p.rotY);
         _m.compose(_pos.set(p.x, y, p.z), _q, _scale.set(p.scale[0], p.scale[1], p.scale[2]));
         for (const [name, part] of model.lods[lod]) {
@@ -478,6 +523,18 @@ export class ArchitectureCity {
         target.add(mesh);
       }
     }
+  }
+
+  /**
+   * Buildings sit on the lowest ground under their footprint (slightly sunk, never floating); lifted pieces
+   * (a plaza seated by its floor) on the highest, so the floor clears the terrain. A hillside piece with a
+   * modelled footing is seated at its centre so the uphill wall cuts into the slope and the downhill face
+   * shows the foundation, without the roof sinking into the hill.
+   */
+  private seatY(p: ArchPlacement, model: ArchModel): number {
+    if (p.lift) return this.groundUnder(p, model, Math.max) + p.lift * p.scale[1];
+    if (p.seat === 'centre') return this.heightAt(p.x, p.z) - 0.08;
+    return this.groundUnder(p, model, Math.min) - 0.08;
   }
 
   private material(name: string, source: THREE.Material): THREE.Material {

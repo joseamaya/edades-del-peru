@@ -19,22 +19,28 @@ import { CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/cara
 const ASPERO_BASE = caralPoint({ x: 42, z: 172 });
 /** Opening focus between the base and the Huaca de los Ídolos. */
 const ASPERO_OPENING = caralPoint({ x: 42, z: 160 });
-/** The communal canal's anchor, on the river's west bank where the lower valley opens to fields. */
-const CARAL_CANAL = caralPoint({ x: 52, z: 120 });
-/** Intake at the Supe's west bank, then a contour trace past the valley fields (a game abstraction). */
+/**
+ * The communal canal's gate (320 m map), up the valley on the Supe's left bank, the bank of Caral: the
+ * floodplain between the river and the terrace, well inland from Áspero's shore.
+ */
+const CARAL_CANAL = { x: 104, z: 107.5 };
+/**
+ * Intake in the Supe itself (the stone plug sits at the left bank's waterline, so the water visibly comes
+ * from the river), then a contour trace downstream across the floodplain fields (a game abstraction: the
+ * sources document irrigation canals without a mapped line).
+ */
 const CARAL_CANAL_PATH = [
-  { x: 68.5, z: 118 },
-  { x: 62, z: 118.6 },
-  { x: 57, z: 119.2 },
-  { x: 52, z: 120 },
-  { x: 48, z: 121.5 },
-  { x: 45, z: 125 },
-  { x: 43, z: 130 },
-  { x: 41, z: 136 },
-  { x: 41.5, z: 145 },
-].map(caralPoint);
-/** Act I's valley goal, upriver from the canal. */
-const CARAL_VALLEY_REACH = { dx: caralLength(36), dz: caralLength(-10) } as const;
+  { x: 86.5, z: 79 },
+  { x: 91.5, z: 85 },
+  { x: 97, z: 92 },
+  { x: 102, z: 102 },
+  { x: 106, z: 113 },
+  { x: 109, z: 124 },
+  { x: 111, z: 136 },
+  { x: 113, z: 148 },
+];
+/** Act I's valley goal, by the canal's lower fields. */
+const CARAL_VALLEY_REACH = { dx: 6, dz: 22 } as const;
 /**
  * The Sacred City's site focus: the Pyramid Mayor's forecourt (what `ref: 'site'` resolves to), given from the
  * Mayor so it keeps to the monument, which does not stretch with the map.
@@ -216,11 +222,11 @@ export const m1Caral: MissionDef = {
     },
     canal: {
       name: 'Canal comunal del valle',
-      // On the river's west bank, where the lower valley opens to fields.
+      // Up the valley on the left bank, between the Supe and Caral's terrace.
       x: CARAL_CANAL.x / CARAL_MAP_SIZE,
       z: CARAL_CANAL.z / CARAL_MAP_SIZE,
       length: 18,
-      // Intake at the Supe's west bank, then a contour trace past the valley fields. The exact
+      // Intake at the Supe's left bank, then a contour trace past the valley fields. The exact
       // trace is a game abstraction; the sources document irrigation canals without a mapped line.
       path: CARAL_CANAL_PATH.map((p) => ({ x: p.x / CARAL_MAP_SIZE, z: p.z / CARAL_MAP_SIZE })),
       width: 1.8,
@@ -264,6 +270,8 @@ export const m1Caral: MissionDef = {
   allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade'],
   // «Troje» is a highland-storage word and «Plaza Mayor» a colonial urban term; Caral's fields were
   // chacras in the irrigated valley and its store a communal deposit.
+  // The communal store holds the valley's food and the firewood and canes cut nearby.
+  buildingDropTypes: { [BuildingKind.MILL]: ['food', 'wood'] },
   buildingNames: {
     [BuildingKind.CENTER]: 'Recinto comunal',
     [BuildingKind.MILL]: 'Depósito comunal',
@@ -359,6 +367,8 @@ export const m1Caral: MissionDef = {
       unitKind: UnitKind.WORKER,
       requires: 'a3_shicras',
       afterPhase: 'fill',
+      // The platform grows while the crew works, instead of appearing when the turn ends.
+      raisesPhase: 'fill',
       hidden: true,
       title: 'Acto III · Rellena la plataforma con shicras',
     },
@@ -383,6 +393,8 @@ export const m1Caral: MissionDef = {
       unitKind: UnitKind.WORKER,
       requires: 'a3_muros',
       afterPhase: 'finished',
+      // The platform grows while the crew works, instead of appearing when the turn ends.
+      raisesPhase: 'finished',
       hidden: true,
       title: 'Acto III · Levanta los muros de contención',
     },

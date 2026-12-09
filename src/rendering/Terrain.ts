@@ -30,6 +30,7 @@ function paletteColor(hex: string): THREE.Color {
 const _cBase = new THREE.Color();
 const _cTerraced = new THREE.Color();
 const _cCanalBed = new THREE.Color();
+const _cBeach = new THREE.Color();
 
 /** 1x1 filler surface: neutral normal, constant roughness, mid height. */
 function flatSurfaceTex(): THREE.DataTexture {
@@ -358,6 +359,12 @@ export class Terrain {
         const slope = Math.abs(h - hx) + Math.abs(h - hz);
 
         const col = this.biomeColor(h, slope, waterLevel);
+        const beach = this.siteTerrain?.beach;
+        if (beach) {
+          const sand = this.data.getAuthoredGround(wx, wz)?.[2] ?? 0;
+          const low = 1 - smoothstep(waterLevel + beach.height * 0.6, waterLevel + beach.height, h);
+          if (sand > 0 && low > 0) col.lerp(_cBeach.set(beach.color), sand * low);
+        }
         const terrace = this.terraceMap[i];
         if (terrace > 0) {
           _cTerraced.setHSL(0.11, 0.42, 0.46);
@@ -430,6 +437,7 @@ export class Terrain {
       macroAo: { value: this.palette.macro?.ao ?? 0.7 },
       groundContrast: { value: this.palette.macro?.contrast ?? 1.12 },
       waterLevel: { value: waterLevel },
+      shoreHeight: { value: this.siteTerrain?.beach?.wetHeight ?? 1.4 },
       time: { value: 0 },
       sunDir: { value: new THREE.Vector3(0.5, 0.8, 0.4).normalize() },
       sunColor: { value: new THREE.Color(1, 0.96, 0.88) },
@@ -504,6 +512,7 @@ export class Terrain {
         uniform float macroAo;
         uniform float groundContrast;
         uniform float waterLevel;
+        uniform float shoreHeight;
         uniform vec3 sunDir;
         uniform vec3 sunColor;
         uniform vec3 ambientColor;
@@ -596,7 +605,7 @@ ${FOW_DIM_GLSL}
           // it follows the heightfield without another texture.
           vec4 splat = texture2D(splatMap, clamp(vWorldPos.xz / mapSize, vec2(0.001), vec2(0.999)));
           float snowAmt = (1.0 - suppressSnow) * smoothstep(snowLine - 4.0, snowLine + 0.5, vHeight);
-          float shore = (1.0 - smoothstep(0.0, 1.4, abs(vHeight - waterLevel))) * (1.0 - smoothstep(0.35, 0.7, slope));
+          float shore = (1.0 - smoothstep(0.0, shoreHeight, abs(vHeight - waterLevel))) * (1.0 - smoothstep(0.35, 0.7, slope));
           float grassWeight = splat.r;
           float dirtWeight = splat.g;
           float sandWeight = splat.b;

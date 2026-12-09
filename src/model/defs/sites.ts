@@ -304,6 +304,12 @@ export interface SiteTerrainStyle {
   dryGround?: { amount: number; sand: number; dirt?: number; wetBand?: number };
   /** Per-site override of the palette's ground grade (terrainPalettes.ts `grade`). */
   grade?: { saturation?: number; balance?: [number, number, number] };
+  /**
+   * A sea beach: the painted sand within `height` metres above the water takes `color` instead of the
+   * valley band's green, and only the strip within `wetHeight` of the waterline darkens as wet sand
+   * (the default shore darkening reaches 1.4 m up and turned a low beach into mud).
+   */
+  beach?: { color: string; height: number; wetHeight: number };
   /** Optional sea/river colours (art-direction palette) and sun sheen. */
   water?: {
     deep: string;
@@ -312,6 +318,8 @@ export interface SiteTerrainStyle {
     foam: number;
     fog: number;
     refraction: number;
+    /** Breaking surf on the sea's shallow shelf (0 none, 1 full), for a coast with a beach. */
+    surf?: number;
     /** Optional water-grid segments (default 128; Tambotoco uses 64 to pay for the site detail). */
     grid?: number;
   };
@@ -613,8 +621,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
-      // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun.
-      water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
+      // Áspero's beach: pale dry sand above a narrow wet strip at the surf.
+      beach: { color: '#e6d3ae', height: 2.2, wetHeight: 0.45 },
+      // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun; the Pacific off Áspero
+      // reads blue-green over its shallow shelf, with the surf breaking white on the beach.
+      water: { deep: '#123646', shallow: '#3f7c78', sheen: 0.08, foam: 0.5, fog: 0.3, refraction: 0.2, surf: 1 },
     },
     life: {
       fireHeight: 16.6,

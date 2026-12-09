@@ -98,6 +98,7 @@ export class Water {
       refractionAmount: { value: 0.0 },
       sheen: { value: 0.7 },
       foamAmount: { value: 0.55 },
+      surf: { value: 0 },
       fowMap: { value: null as THREE.Texture | null },
       fowEnabled: { value: 0 },
     };
@@ -121,6 +122,7 @@ export class Water {
         varying float vWave;
         varying float vLevel;
         varying vec2 vScreen;
+        varying float vSea;
         void main() {
           vUv = uv;
           vec3 p = position;
@@ -143,6 +145,7 @@ export class Water {
           float coast = texture2D(coastMap, vec2(clamp(muv.y, 0.0, 1.0), 0.5)).r;
           float inland = mix(1.0, inMap * smoothstep(coast + 1.0, coast + 4.0, wp.x), useCoast);
           wp.y += inlandOffset * inland;
+          vSea = useCoast * (1.0 - inland);
           vLevel = waterLevel + inlandOffset * inland;
           vWorldPos = wp.xyz;
           gl_Position = projectionMatrix * viewMatrix * wp;
@@ -157,6 +160,7 @@ export class Water {
         uniform vec3 shallowColor;
         uniform float sheen;
         uniform float foamAmount;
+        uniform float surf;
         uniform vec3 foamColor;
         uniform float isDay;
         uniform sampler2D depthMap;
@@ -174,6 +178,7 @@ export class Water {
         varying float vWave;
         varying float vLevel;
         varying vec2 vScreen;
+        varying float vSea;
 
         ${FOW_DIM_GLSL}
 
@@ -215,7 +220,13 @@ export class Water {
           // foam on the coast (very shallow depth) and wave crests
           float shoreFoam = (1.0 - smoothstep(0.15, 0.55, depth)) * 0.35;
           float waveFoam = smoothstep(0.55, 0.95, abs(vWave)) * 0.3;
-          float foam = clamp(shoreFoam + waveFoam, 0.0, 1.0);
+          // Surf on a sea beach: crests run in over the shallow shelf and wash up as a white swash line.
+          float surfZone = (1.0 - smoothstep(0.1, 0.95, depth)) * vSea * surf;
+          float surfPhase = depth * 13.0 + time * 1.3 + noise(vWorldPos.xz * 0.12) * 2.5;
+          float crest = smoothstep(0.72, 0.97, sin(surfPhase) * 0.5 + 0.5);
+          float swash = (1.0 - smoothstep(0.05, 0.3, depth)) * (0.55 + 0.45 * sin(time * 0.9 + vWorldPos.z * 0.08));
+          float surfFoam = surfZone * (crest * 0.9 + swash * 0.8) * (0.7 + 0.3 * ripple);
+          float foam = clamp(shoreFoam + waveFoam + surfFoam, 0.0, 1.0);
           col = mix(col, foamColor, foam * foamAmount);
 
           // screen-space refraction of the scene behind the surface (seabed)
@@ -263,6 +274,7 @@ export class Water {
     foam: number;
     fog: number;
     refraction: number;
+    surf?: number;
   }): void {
     this.uniforms.refractionAmount.value *= palette.refraction / this.refractionScale;
     this.refractionScale = palette.refraction;
@@ -272,6 +284,7 @@ export class Water {
     (this.uniforms.shallowColor.value as THREE.Color).set(palette.shallow);
     this.uniforms.sheen.value = palette.sheen;
     this.uniforms.foamAmount.value = palette.foam;
+    this.uniforms.surf!.value = palette.surf ?? 0;
   }
 
   /** Fog of war, shared with the terrain so unexplored water is not a bright band in the dark. */

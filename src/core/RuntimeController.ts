@@ -16,7 +16,7 @@ import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../gam
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
 import { distance2D } from '../util/math';
 import { CANAL_DRY_DROUGHT, CANAL_IRRIGATION_REACH, CANAL_WET_FLOW, canalIrrigationAt } from '../model/defs/canal';
-import { getUnitStats, DamageClass, unitClassFor } from '../model/defs/units';
+import { getUnitStats, DamageClass, unitBaseKind, unitClassFor } from '../model/defs/units';
 import { getTech } from '../model/defs/techs';
 import { saveReplay } from '../game/replay';
 import type { DiscoverySite } from '../game/Discoveries';
@@ -944,6 +944,35 @@ export class RuntimeController {
   }
 
   /** Fit the sun's shadow frustum to the current view (src/rendering/shadowFrame.ts). */
+  /**
+   * A running work turn (`raisesPhase`): the phase's new construction rises with the timer, and the crew
+   * idle inside its circle plays the build clip, so the platform fill is seen being made, not popped in.
+   */
+  private updateSiteWork(): void {
+    const mission = this.game.mission;
+    let work: { phase: string; ratio: number; x: number; z: number; radius: number; kind?: UnitKind } | null = null;
+    for (const o of this.game.missionDef?.objectives ?? []) {
+      if (!o.raisesPhase || !mission || mission.getObjectiveState(o.id) !== 'activo') continue;
+      const anchor = mission.getObjectiveAnchor(o.id);
+      const progress = mission.getObjectiveProgress(o.id);
+      if (!anchor || !progress) continue;
+      const ratio = progress.target > 0 ? progress.current / progress.target : 0;
+      work = { phase: o.raisesPhase, ratio, ...anchor, radius: o.radius ?? 8, kind: o.unitKind };
+      break;
+    }
+    this.game.caralCity?.setRising(work?.phase ?? null, work?.ratio ?? 0);
+    for (const u of this.game.units.values()) {
+      u.siteWork =
+        work !== null &&
+        u.owner === 0 &&
+        !u.dead &&
+        (!work.kind ||
+          u.kind === work.kind ||
+          (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(work.kind))) &&
+        distance2D(u.pos.x, u.pos.z, work.x, work.z) <= work.radius;
+    }
+  }
+
   frameShadows(): void {
     const target = this.game.camera.getTarget();
     this.game.sky.setShadowFrame(
@@ -1012,6 +1041,7 @@ export class RuntimeController {
     this.frameShadows();
     this.game.terrain.updateLod(this.game.camera.camera.position);
     this.game.groundCover?.cull(this.game.camera.camera);
+    this.updateSiteWork();
     this.game.caralCity?.update(this.game.camera.camera.position);
     this.game.chavinCity?.update(this.game.camera.camera.position);
     this.game.cuscoCity?.update(this.game.camera.camera.position);

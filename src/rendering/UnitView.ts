@@ -361,7 +361,7 @@ export class UnitView {
       const state = rigClipStateFor({
         moving: speed > 0.15,
         gathering: working && (order === 'gather' || tilling),
-        building: working && order === 'build' && !tilling,
+        building: (working && order === 'build' && !tilling) || (u.siteWork && !order && speed <= 0.15),
         attacking: u.isAttackingTarget() || (order === 'attack' && u.targetEntityId !== null),
         carrying: u.carryCountNow() > 0,
         running,

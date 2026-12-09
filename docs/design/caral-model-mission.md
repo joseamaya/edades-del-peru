@@ -127,21 +127,22 @@ monuments. The pieces follow Shady's plan of the Sacred City (Shady 2006; ICOMOS
 publications on Áspero); which house stands exactly where is a game abstraction around the documented
 groups, and the new kit pieces are labelled `inferred`:
 
-| Piece                                              | Where                                                          | Basis                                                                   |
-| -------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Six stone residences (`house_elite`)               | Beside the Cantera, Menor, Galería, Huanca and Mayor complexes | Elite residences next to each pyramid of the upper half                 |
-| Residential Group A (five quincha houses)          | North-west edge of the upper terrace                           | Sector A, ~2 ha of dwellings on the terrace edge                        |
-| Sector X periphery (six houses, two middens)       | Terrace rim above the fields                                   | Workers' dwellings between the city and the fields                      |
-| NN2 houses, bead workshop J                        | Lower half, east of the Anfiteatro                             | Quincha group NN2; workshop in Sector J at the east end                 |
-| Templo de la Banqueta                              | Lower half, west                                               | Small temple with a bench (sector N)                                    |
-| Huanca (`huanca`, 2.5 m slab)                      | Between the Galería and Huanca pyramids                        | Monolith 2.15 m tall in that position                                   |
-| Huaca Alta and its circular plaza                  | Beside the Huaca de los Ídolos, seaward                        | Áspero's earliest pyramid, ~13 m from the Ídolos, facing a sunken plaza |
-| Huaca de los Sacrificios                           | South-east of Áspero, by the totoral                           | Cobble-built mound at the wetland edge                                  |
-| Three more Áspero houses, three middens (`midden`) | Áspero sector R                                                | Houses among large ash and shell middens; dried anchovy economy         |
-| Pueblo Nuevo platform mound                        | West-bank hamlet, opposite Caral                               | Monumental site of comparable effort on the right bank                  |
-| Achupalla rosettes (`achupalla`)                   | Dry dunes and hills south and east of the terrace              | Red achupallas (_Tillandsia_) on the desert hills                       |
+| Piece                                              | Where                                                                                     | Basis                                                                   |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Six stone residences (`house_elite`)               | Beside the Cantera, Menor, Galería, Huanca and Mayor complexes                            | Elite residences next to each pyramid of the upper half                 |
+| Residential Group A (five quincha houses)          | North-west edge of the upper terrace                                                      | Sector A, ~2 ha of dwellings on the terrace edge                        |
+| Sector X periphery (six houses, two middens)       | Terrace rim above the fields                                                              | Workers' dwellings between the city and the fields                      |
+| NN2 houses, bead workshop J                        | Lower half, east of the Anfiteatro                                                        | Quincha group NN2; workshop in Sector J at the east end                 |
+| Templo de la Banqueta                              | Lower half, west                                                                          | Small temple with a bench (sector N)                                    |
+| Huanca (`huanca`, 2.5 m slab)                      | Between the Galería and Huanca pyramids                                                   | Monolith 2.15 m tall in that position                                   |
+| Huaca Alta and its circular plaza                  | Beside the Huaca de los Ídolos, seaward                                                   | Áspero's earliest pyramid, ~13 m from the Ídolos, facing a sunken plaza |
+| Huaca de los Sacrificios                           | South-east of Áspero, by the totoral                                                      | Cobble-built mound at the wetland edge                                  |
+| Three more Áspero houses, three middens (`midden`) | Áspero sector R                                                                           | Houses among large ash and shell middens; dried anchovy economy         |
+| Pueblo Nuevo platform mound and village            | West-bank hamlet, opposite Caral: 14 houses, two middens, villagers (`PUEBLO_NUEVO_CREW`) | Monumental site of comparable effort on the right bank                  |
+| Achupalla rosettes (`achupalla`)                   | Dry dunes and hills south and east of the terrace                                         | Red achupallas (_Tillandsia_) on the desert hills                       |
 
-Every piece blocks its footprint (`CARAL_CITY_BLOCKERS`, `ASPERO_BLOCKERS`, `SUPE_HAMLET_BLOCKERS`) and is
+Every piece blocks its footprint (`CARAL_CITY_BLOCKERS`, `ASPERO_BLOCKERS`, `SUPE_HAMLET_BLOCKERS`; together
+`CARAL_KIT_BLOCKERS`, which the resource scatter and the groves also avoid with a 2.5 m margin) and is
 baked into the city's per-material meshes, so none adds draw calls. The painted field paths no longer
 run under a building: when the straight path from the base is blocked, they take Áspero's village lane
 north and chain from field to field (`ASPERO_LANE` in `caralValley.ts`).
@@ -235,12 +236,21 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   `allowedUnits`, `allowedTechs`, the match-filtered tech tree); the generic irrigation tech is excluded because
   the canal gate already provides that bonus, and there is no silver.
 - **Communal canal**: the gate is scenery until Act II asks for it (`lockedUntilObjective: 'a2_canal'`),
-  so it cannot complete the goal the moment the goal appears. An earth acequia from the Supe's west bank along the valley floor past the chacras
+  so it cannot complete the goal the moment the goal appears. An earth acequia up the valley on the left (Caral) bank, from an intake on the Supe down the floodplain
+  between the river and Caral's terrace, well away from Áspero, so it opens where Act II sends the player to explore
   (`layout.canal.path`), built as ribbons that sample the relief (no factory walls or boxes). It has low earth
   berms and a low stone plug at the intake; the water runs when the gate is open or the summer flood
   comes and dries in the act IV drought. Opening it boosts farms within 2.5 m of the trace. The trace and the
   plug are game abstractions: the sources document irrigation canals and springs but no mapped channel.
   m3 and m6 still use the legacy straight canal.
+- **Communal store**: takes food and wood (`buildingDropTypes`), so wood cut near it is not carried to
+  Áspero's centre; a technology in progress there (the cotton nets) shows its progress bar in the panel.
+- **Work turns**: while the fill and wall turns run (`raisesPhase`), the Mayor's next platform rises with
+  the timer and the workers inside the circle play the build clip; the phase is only set when it ends.
+- **Sea coast**: the heightmap steps one metre under the waterline at the beach and then shelves gently (a
+  shallow surf band that keeps the fishing stands walkable); the low sand takes a pale beach colour
+  (`terrain.beach`) with only a narrow wet strip, and the sea draws breaking surf lines on the shelf
+  (`water.surf`) over a blue-green palette.
 - **Living valley**: cooking smoke behind dwellings, the sacred fire on the Pyramid Mayor and a blaze for
   the Act III offering, temporary fair tents once the city is in use, two allied hamlets up the valley,
   riparian deer and birds, pelicans off Áspero, surf on the shore and a flute line for the era.

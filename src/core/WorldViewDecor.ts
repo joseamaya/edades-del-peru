@@ -20,15 +20,13 @@ import { loadTambotocoHeroAssets } from '../rendering/tambotocoHeroKit';
 import { ColonialLife } from '../rendering/ColonialLife';
 import { COLONIAL_LAYOUTS } from '../model/defs/colonialLayout';
 import {
-  ASPERO_BLOCKERS,
   ASPERO_LAYOUT,
-  CARAL_CAMP_BLOCKERS,
   CARAL_CAMP_ROUTE,
   CARAL_CAMP_STATIONS,
   CARAL_FAIR_TENTS,
+  CARAL_KIT_BLOCKERS,
+  PUEBLO_NUEVO_CREW,
   SUPE_HAMLETS,
-  SUPE_HAMLET_BLOCKERS,
-  CARAL_CITY_BLOCKERS,
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
@@ -159,16 +157,17 @@ const FAUNA_TREE_CLEARANCE = 7;
 
 // How close the army has to be to an authored opening point for that point to frame the settled camera.
 const OPENING_HOLD_RADIUS = 20;
+/** Pueblo Nuevo's villagers per Caral site phase: the town thrives with Caral and empties in the drought. */
+const PUEBLO_NUEVO_PEOPLE: Record<string, number> = {
+  foundation: 6,
+  fill: 7,
+  finished: 8,
+  in_use: 9,
+  late: 5,
+  sealed: 3,
+};
 /** Metres a resource keeps from a city-fabric house: the trunk and its branches stay off the wall. */
 const FABRIC_SCATTER_CLEARANCE = 5;
-
-/** Caral's phased kit blockers: the kit city (houses, plaza basins, fair tents), the camp, Áspero and the Supe hamlets. */
-const CARAL_KIT_BLOCKERS: readonly SiteBlocker[] = [
-  ...CARAL_CITY_BLOCKERS,
-  ...CARAL_CAMP_BLOCKERS,
-  ...ASPERO_BLOCKERS,
-  ...SUPE_HAMLET_BLOCKERS,
-];
 
 export class WorldViewDecor {
   /** The deterministic valley scenery is drawn once (opening base or loaded save), never twice. */
@@ -1027,13 +1026,20 @@ export class WorldViewDecor {
         );
         attachCity(city, () => (this.game.caralCity = city));
         // Presentation-only crew: rigs in the scene, never units or obstacles (issue 422).
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         this.spawnSiteCrews(current, [
-          new SiteCrew(
-            this.game.scene,
-            (x, z) => this.game.terrain.getHeight(x, z),
-            CARAL_CAMP_ROUTE,
-            CARAL_CAMP_STATIONS,
-          ),
+          new SiteCrew(this.game.scene, heightAt, CARAL_CAMP_ROUTE, CARAL_CAMP_STATIONS),
+          // Pueblo Nuevo's villagers walk between their houses, the mound and the river all through the
+          // mission; most leave with the drought.
+          new SiteCrew(this.game.scene, heightAt, PUEBLO_NUEVO_CREW.route, PUEBLO_NUEVO_CREW.stations, {
+            countForPhase: (phase) => PUEBLO_NUEVO_PEOPLE[phase] ?? 6,
+            workersFor: (target) => Math.min(2, target),
+            carry: false,
+            speed: 0.85,
+            dwell: [3, 9],
+            dwellClip: 'idle',
+            visibleDistance: 110,
+          }),
         ]);
       }
     }

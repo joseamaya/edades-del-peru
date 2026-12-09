@@ -17,7 +17,8 @@ import { WARI_HEIGHTMAP } from '../src/model/defs/wariHeightmap';
 const EXPECTED: Record<string, string> = {
   // Regenerated with the Morro de Arica plateau (historical-fidelity pass).
   arica: '4505c702fb6056e71cd45eda69a9fc74ac4f919f5f2df99f7ffc74272896fdb6',
-  caral: '36ec7f5844486dd763a7aa81a9c0c64f8c2076bafe2dae55822d11c896f75e93',
+  // The sea floor shelves off the beach (a shallow surf band) instead of dropping at the waterline.
+  caral: '3de875310bc40e6a53ea40de1bc46c95c1e410d96611271a34938541f909a1b2',
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
   // The Huachecsa is a narrow stream carved through to the Mosna, under steep Conchucos slopes with andenes.
   chavin: '807acccf8e32b1fbaa6f019559e21e02f6b2d201069085777bc8703ebef464c8',
