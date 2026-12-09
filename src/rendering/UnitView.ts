@@ -54,6 +54,8 @@ export class UnitView {
   private headPivot: THREE.Group | null = null;
   private carryPivot: THREE.Group | null = null;
   private carryMat: THREE.MeshStandardMaterial | null = null;
+  /** Kind of the node the carried load came from (presentation only). */
+  private loadSource: string | null = null;
   private gunBaseZ = 0;
   private workAnim = 0;
   private bobY = 0;
@@ -445,7 +447,11 @@ export class UnitView {
     const u = this.unit;
     const carrying = u.carryCountNow() > 0;
     const res = u.carriedResource();
-    this.rig?.setCarrying(carrying, CARRY_COLORS[res], res);
+    // Remember where the food came from while it is carried: a catch shows as fish, not field produce.
+    if (!carrying) this.loadSource = null;
+    else if (u.lastGather?.kind) this.loadSource = u.lastGather.kind;
+    const load = res === 'food' && this.loadSource === 'fishing' ? 'fish' : res;
+    this.rig?.setCarrying(carrying, CARRY_COLORS[res], load);
     if (!this.carryPivot) return;
     this.carryPivot.visible = carrying;
     if (carrying && this.carryMat) this.carryMat.color.setHex(CARRY_COLORS[res]);

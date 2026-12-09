@@ -1,6 +1,4 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { applyGeneratedPbr } from './Biomes';
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
 import type { RigInstance } from './RigInstance';
 import type { RigVariantHandle } from './rigVariants';
@@ -16,6 +14,7 @@ import {
   mergePieces,
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
+import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import {
   ANDEAN_SPECS,
@@ -372,9 +371,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   const bandColor = new THREE.Color(palette ? palette.accent : chasqui ? 0xc8a040 : scout ? 0x9a5a3a : 0x8a3b2a);
   const woodMat = makeMaterial(0x6b4a2f, 0.9);
   const stoneMat = makeMaterial(0x8a8f94, 0.85);
-  const carryMat = makeMaterial(0x8a6a3a, 0.95);
   const gourdMat = makeMaterial(0xb98a4a, 0.95);
-  if (typeof document !== 'undefined') applyGeneratedPbr(carryMat, 'textile', { tint: 0x8a6a3a });
 
   const head = bone('Head');
   // A helmet replaces the headband: worn under it, the ring poked through the cap and, with the head
@@ -435,58 +432,16 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     attach('spine_03', manta, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
   }
 
-  let carry: THREE.Group | null = null;
-  if (worker && spine) {
-    carry = new THREE.Group();
-    carry.name = 'attire_carry';
-    carry.visible = false;
-    const bag = new THREE.Mesh(trackGeometry(new RoundedBoxGeometry(0.22, 0.26, 0.16, 2, 0.035)), carryMat);
-    carry.add(bag);
-    const flap = new THREE.Mesh(trackGeometry(new THREE.BoxGeometry(0.23, 0.05, 0.17)), woodMat);
-    flap.position.y = 0.13;
-    carry.add(flap);
-    // Tumpline cords from the bundle towards the shoulders.
-    for (const side of [-1, 1]) {
-      const cord = new THREE.Mesh(trackGeometry(new THREE.CylinderGeometry(0.009, 0.009, 0.28, 4)), woodMat);
-      cord.position.set(side * 0.08, 0.16, 0.02);
-      cord.rotation.z = side * 0.25;
-      carry.add(cord);
-    }
-    // A shicra: the open-weave fibre bag of fieldstones Caral's builders filled the platforms with
-    // (`docs/historia/civilizaciones/caral.md`). Carried on the back instead of the bundle when the load is
-    // stone; the stones bulge through the top of the net.
-    const fibre = new THREE.Color(0xa88c5c);
-    const shicraPieces: [THREE.BufferGeometry, THREE.Color][] = [
-      [new THREE.SphereGeometry(0.15, 10, 8).scale(1, 1.05, 0.78), fibre],
-      [new THREE.TorusGeometry(0.12, 0.012, 4, 14).rotateX(Math.PI / 2).translate(0, 0.12, 0), fibre],
-    ];
-    for (const [x, y, z, r, grey] of [
-      [0.05, 0.14, 0.02, 0.055, 0x8d8a84],
-      [-0.06, 0.13, -0.02, 0.05, 0x9a958c],
-      [0.0, 0.16, -0.04, 0.045, 0x7f7c77],
-      [0.11, 0.02, 0.07, 0.045, 0x8a857e],
-      [-0.1, -0.05, 0.07, 0.05, 0x95918a],
-      [0.02, -0.08, 0.1, 0.045, 0x85827c],
-    ] as const) {
-      shicraPieces.push([new THREE.DodecahedronGeometry(r, 0).translate(x, y, z), new THREE.Color(grey)]);
-    }
-    for (const side of [-1, 1]) {
-      shicraPieces.push([
-        new THREE.CylinderGeometry(0.009, 0.009, 0.3, 4).rotateZ(side * 0.25).translate(side * 0.08, 0.2, 0.02),
-        fibre,
-      ]);
-    }
-    const shicraGeo = mergeColoredGeometry(shicraPieces);
-    if (shicraGeo) {
-      const shicraMat = makeMaterial(0xffffff, 0.95);
-      shicraMat.vertexColors = true;
-      const shicra = new THREE.Mesh(trackGeometry(shicraGeo), shicraMat);
-      shicra.name = 'attire_shicra';
-      shicra.visible = false;
-      shicra.position.y = 0.02;
-      carry.add(shicra);
-    }
-    attach('spine_03', carry, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z - 0.17));
+  // One vertex-coloured material for the tools, the net and the carried loads (`workerLoads.ts`).
+  const gearMat = worker ? vertexMaterial(0.9) : null;
+  let carry: WorkerLoadHandle | null = null;
+  if (gearMat && spine) {
+    // The lliklla is woven in the culture's colours: the skirt's ground, the accent stripes, a tunic band.
+    const look: WorkerLoadLook = palette
+      ? { style: 'andean', cloth: [palette.secondary, palette.accent, palette.primary] }
+      : { style: 'caral' };
+    carry = createWorkerLoad('attire_carry', look, gearMat);
+    attach('spine_03', carry.group, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z - 0.17));
   }
 
   if (chasqui) {
@@ -522,16 +477,10 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const active = workerToolFor(gatherKind);
     for (const [kind, group] of toolSet) group.visible = handsFree && !fishing && kind === active;
     if (net) net.visible = fishing && netInHand;
-    const shicra = carry?.getObjectByName('attire_shicra');
-    const bundle = carry?.children[0];
-    const stone = load === 'stone';
-    if (shicra) shicra.visible = stone;
-    if (bundle && bundle !== shicra) bundle.visible = !stone;
-    for (const child of carry?.children ?? []) if (child !== shicra && child !== bundle) child.visible = !stone;
+    carry?.set(carrying ? workerLoadFor(load) : null, task);
   };
-  if (worker && hand) {
-    const toolMat = makeMaterial(0xffffff, 0.9);
-    toolMat.vertexColors = true;
+  if (gearMat && hand) {
+    const toolMat = gearMat;
     const wood = woodMat.color;
     const charred = new THREE.Color(0x3a2a1e);
     const fibreCord = new THREE.Color(0xb8a27a);
@@ -967,11 +916,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   bodyOnlyShadows(root);
 
   return {
-    setCarrying(next: boolean, color?: number, resource?: string): void {
+    setCarrying(next: boolean, _color?: number, resource?: string): void {
+      const nextLoad = next ? (resource ?? null) : null;
+      if (next === carrying && nextLoad === load) return;
       carrying = next;
-      load = next ? (resource ?? null) : null;
-      if (carry) carry.visible = next;
-      if (next && color !== undefined) carryMat.color.setHex(color);
+      load = nextLoad;
       syncTool();
     },
     setTask(next: RigClipState): void {

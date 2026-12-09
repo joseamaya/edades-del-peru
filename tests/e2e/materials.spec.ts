@@ -46,7 +46,7 @@ test('model materials are per instance and do not leak between entities', { tag:
       tunicMat.color.setHex(original);
     }
 
-    // the carry bundle tints per resource, so its material must not use baked vertex colours
+    // the carried load is baked in vertex colours per load (workerLoads.ts) on a per-worker material
     const carryMat = (w: any) => {
       const carry = w.rig?.root.getObjectByName('attire_post_carry');
       const mesh = carry?.children.find((child: any) => child.isMesh);
@@ -113,7 +113,7 @@ test('model materials are per instance and do not leak between entities', { tag:
   expect(res.carryFound).toBe(true);
   expect(res.sharedCarry).toBe(false);
   expect(res.carryLeak).toBe(false);
-  expect(res.carryVertexColors).toBe(false);
+  expect(res.carryVertexColors).toBe(true);
   expect(res.centerTransparentAfter).toBe(res.centerTransparentBefore);
   expect(res.houseFaded).toBe(true);
   expect(res.houseColorAfter).toBe(res.houseColorBefore);

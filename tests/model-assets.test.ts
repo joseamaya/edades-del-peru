@@ -20,6 +20,7 @@ import { MOUNTED_SPECS } from '../src/model/defs/mountedCharacters';
 import { MODERN_SPECS } from '../src/model/defs/modernCharacters';
 import { siegeSpecForVariant } from '../src/model/defs/siegeCharacters';
 import { HEAD_FIT, workerToolFor } from '../src/rendering/workerAttire';
+import { workerLoadGeometry } from '../src/rendering/workerLoads';
 import {
   acquireRig,
   clearModelAssets,
@@ -1153,8 +1154,11 @@ describe('rigged model assets', () => {
     rig.setCarrying(true, 0x44cc44);
     expect(carry.visible).toBe(true);
     expect(tool.visible).toBe(false);
-    const bag = carry.children[0] as THREE.Mesh;
-    expect((bag.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0x44cc44);
+    // The load is one vertex-coloured mesh sharing the tool's material: carrying adds no material.
+    const bundle = carry.children[0] as THREE.Mesh;
+    expect(carry.children).toHaveLength(1);
+    expect((bundle.material as THREE.MeshStandardMaterial).vertexColors).toBe(true);
+    expect(bundle.material).toBe((tool.children[0] as THREE.Mesh).material);
     rig.setCarrying(false);
     expect(carry.visible).toBe(false);
     expect(tool.visible).toBe(true);
@@ -1167,14 +1171,15 @@ describe('rigged model assets', () => {
     expect(dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('hands the Caral worker the tool of the task and a shicra for stone', async () => {
+  it('hands the Caral worker the tool of the task and the load of the resource', async () => {
     await load();
     const rig = acquireRig('ual_mannequin', 'caral_worker_m')!;
     const stick = rig.root.getObjectByName('attire_tool')!;
     const axe = rig.root.getObjectByName('attire_axe')!;
     const maul = rig.root.getObjectByName('attire_maul')!;
-    const shicra = rig.root.getObjectByName('attire_shicra')!;
-    expect([stick, axe, maul, shicra].every(Boolean)).toBe(true);
+    const carry = rig.root.getObjectByName('attire_carry')!;
+    const bundle = carry.children[0] as THREE.Mesh;
+    expect([stick, axe, maul, bundle].every(Boolean)).toBe(true);
     expect(workerToolFor('tree')).toBe('axe');
     expect(workerToolFor('well')).toBe('maul');
     expect(workerToolFor('berry')).toBe('stick');
@@ -1186,14 +1191,18 @@ describe('rigged model assets', () => {
     // The load fills on the back while the swing goes on: the axe stays in hand (it used to vanish).
     rig.setCarrying(true, 0x8a7a5a, 'wood');
     expect(axe.visible).toBe(true);
-    expect(shicra.visible).toBe(false);
+    expect(bundle.geometry).toBe(workerLoadGeometry({ style: 'caral' }, 'wood', 'chop'));
     rig.play('walk_carry', 0);
     expect(shown()).toEqual([false, false, false]);
+    // On the carry walk the cords run to the hands: another shape of the same bundle.
+    expect(bundle.geometry).toBe(workerLoadGeometry({ style: 'caral' }, 'wood', 'walk_carry'));
 
     rig.setGatherKind('well');
     rig.setCarrying(true, 0x8a7a5a, 'stone');
-    expect(shicra.visible).toBe(true);
+    expect(carry.visible).toBe(true);
+    expect(bundle.geometry).toBe(workerLoadGeometry({ style: 'caral' }, 'stone', 'walk_carry'));
     rig.play('chop', 0);
+    expect(bundle.geometry).toBe(workerLoadGeometry({ style: 'caral' }, 'stone', 'chop'));
     expect(shown()).toEqual([false, false, true]);
 
     rig.setCarrying(false);
