@@ -421,19 +421,47 @@ export const LIMA_SITE_ORIGIN = LIMA_COLONIAL.center;
  */
 export const CARAL_CITY_OFFSET_X = 64;
 
-/** World size of the m1 transect map. */
-export const CARAL_MAP_SIZE = 256;
+/**
+ * World size of the m1 transect map: 320 m since the Yahuar Pampa pilot (`docs/design/model-mission-pattern.md`
+ * §3). The heightmap, the river, the coast and every position were authored on a 256 m transect
+ * (`CARAL_TRANSECT_SIZE`) and stretch by `CARAL_STRETCH`, so the valley and the way from Áspero to the city
+ * gain room while the monuments, the houses and the kit offsets around each anchor keep their size.
+ */
+export const CARAL_MAP_SIZE = 320;
+export const CARAL_TRANSECT_SIZE = CARAL_HEIGHTMAP_WORLD_SIZE;
+export const CARAL_STRETCH = CARAL_MAP_SIZE / CARAL_TRANSECT_SIZE;
 
-/** Shift a point given in the former 192 m site frame into the transect map. */
-function caralCityPoint<T extends { x: number }>(p: T): T {
-  return { ...p, x: p.x + CARAL_CITY_OFFSET_X };
+/** Stretch a point authored on the 256 m transect onto the 320 m map. */
+export const caralPoint = <T extends { x: number; z: number }>(p: T): T => ({
+  ...p,
+  x: p.x * CARAL_STRETCH,
+  z: p.z * CARAL_STRETCH,
+});
+
+/** Stretch a distance across the transect (a reach, a river's width) onto the 320 m map. */
+export const caralLength = (metres: number) => metres * CARAL_STRETCH;
+
+/** Shift a point given in the former 192 m site frame into the transect, then onto the 320 m map. */
+export function caralCityPoint<T extends { x: number; z: number }>(p: T): T {
+  return caralPoint({ ...p, x: p.x + CARAL_CITY_OFFSET_X });
 }
+
+/** The Supe's channel, the coastline and the fords of the generated transect, on the 320 m map. */
+export const CARAL_RIVER = {
+  path: CARAL_RIVER_PATH.map(([x, z]) => [x * CARAL_STRETCH, z * CARAL_STRETCH] as [number, number]),
+  halfWidth: caralLength(CARAL_RIVER_HALF_WIDTH),
+};
+export const CARAL_COAST = { step: caralLength(CARAL_COAST_STEP), x: CARAL_COAST_X.map(caralLength) };
+export const CARAL_SUPE_FORDS: readonly { z: number; halfWidth: number }[] = CARAL_FORDS.map((f) => ({
+  z: caralLength(f.z),
+  halfWidth: caralLength(f.halfWidth),
+}));
 
 /** Source origin in game coordinates; the Great Pyramid ends at (164, 30). */
 export const CARAL_SITE_ORIGIN = caralCityPoint({ x: 100, z: 69.2 });
 
 /** Objective anchor at the Great Pyramid. */
-const CARAL_SITE_ANCHOR = caralCityPoint({ x: 100, z: 30 });
+export const CARAL_SITE_ANCHOR = caralCityPoint({ x: 100, z: 30 });
 
 /** Opening framing: wide enough to read the valley, the base and the city. */
 export const CARAL_SITE_CAMERA = { height: 54 } as const;
@@ -455,14 +483,14 @@ export const CARAL_HERITAGE_PROXIES: readonly CaralHeritageProxy[] = (
 ).map((p) => caralCityPoint<CaralHeritageProxy>(p));
 
 /** Áspero's Huaca de los Ídolos, on the coast west of the city (matches ASPERO_HUACA in caralCity.ts). */
-export const ASPERO_HERITAGE_PROXY: CaralHeritageProxy = {
+export const ASPERO_HERITAGE_PROXY: CaralHeritageProxy = caralPoint({
   id: 'aspero_huaca_idolos',
   x: 40,
   z: 148,
   w: 21.2,
   d: 18.8,
   h: 8.25,
-};
+});
 
 /** The circular altar is solid but has no heritage click proxy. */
 export const CARAL_CIRCULAR_ALTAR = caralCityPoint({ x: 72.5, z: 144.55, w: 10.6, d: 7.7 });
@@ -515,10 +543,13 @@ export const CARAL_SITE_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
   { x: 0.5328, z: 0.7992, rx: 0.138, rz: 0.0612 },
 ].map((r) => caralKeepout(r));
 
-/** Re-normalise a rectangle given in the former 192 m site frame to the transect map. */
+/**
+ * Re-normalise a rectangle given in the former 192 m site frame to the transect map (a normalised rectangle
+ * is the same on the 256 m transect and on the stretched 320 m map).
+ */
 export function caralKeepout(r: SiteKeepoutRect): SiteKeepoutRect {
-  const k = 192 / CARAL_MAP_SIZE;
-  return { x: r.x * k + CARAL_CITY_OFFSET_X / CARAL_MAP_SIZE, z: r.z * k, rx: r.rx * k, rz: r.rz * k };
+  const k = 192 / CARAL_TRANSECT_SIZE;
+  return { x: r.x * k + CARAL_CITY_OFFSET_X / CARAL_TRANSECT_SIZE, z: r.z * k, rx: r.rx * k, rz: r.rz * k };
 }
 
 /** The battery point in the former 192 m frame, scaled into the 256 m map. */
@@ -546,12 +577,12 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     cameraHeight: CARAL_SITE_CAMERA.height,
     heightField: {
       size: CARAL_HEIGHTMAP_SIZE,
-      worldSize: CARAL_HEIGHTMAP_WORLD_SIZE,
+      worldSize: CARAL_MAP_SIZE,
       heights: CARAL_HEIGHTMAP,
       ground: { size: CARAL_GROUND_SIZE, weights: CARAL_GROUND },
-      river: { path: CARAL_RIVER_PATH, halfWidth: CARAL_RIVER_HALF_WIDTH },
-      coast: { step: CARAL_COAST_STEP, x: CARAL_COAST_X },
-      fords: CARAL_FORDS,
+      river: CARAL_RIVER,
+      coast: CARAL_COAST,
+      fords: CARAL_SUPE_FORDS,
     },
     pathCellSize: 1,
     heritageProxies: [...CARAL_HERITAGE_PROXIES, ASPERO_HERITAGE_PROXY],

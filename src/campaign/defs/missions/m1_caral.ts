@@ -3,19 +3,24 @@ import type { MissionDef } from '../../types';
 import {
   ASPERO_HERITAGE_PROXY,
   CARAL_MAP_SIZE,
+  CARAL_SITE_ANCHOR,
   CARAL_SITE_BUILD_KEEPOUT,
+  CARAL_TRANSECT_SIZE,
   CARAL_SITE_ORIGIN,
   caralKeepout,
+  caralLength,
+  caralPoint,
 } from '../../../model/defs/sites';
-import { CARAL_PLAZA_CENTER } from '../../../model/defs/caralCity';
+import { CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
 
-// The geography of the transect, in world metres: shared by the mission layout, its objectives and the cinema map.
+// The geography of the transect, in world metres authored on the 256 m transect and stretched onto the 320 m map
+// (`caralPoint`): shared by the mission layout, its objectives and the cinema map.
 /** Act I base on Áspero's low coastal rise, north of the river mouth. */
-const ASPERO_BASE = { x: 42, z: 172 } as const;
+const ASPERO_BASE = caralPoint({ x: 42, z: 172 });
 /** Opening focus between the base and the Huaca de los Ídolos. */
-const ASPERO_OPENING = { x: 42, z: 160 } as const;
+const ASPERO_OPENING = caralPoint({ x: 42, z: 160 });
 /** The communal canal's anchor, on the river's west bank where the lower valley opens to fields. */
-const CARAL_CANAL = { x: 52, z: 120 } as const;
+const CARAL_CANAL = caralPoint({ x: 52, z: 120 });
 /** Intake at the Supe's west bank, then a contour trace past the valley fields (a game abstraction). */
 const CARAL_CANAL_PATH = [
   { x: 68.5, z: 118 },
@@ -27,11 +32,14 @@ const CARAL_CANAL_PATH = [
   { x: 43, z: 130 },
   { x: 41, z: 136 },
   { x: 41.5, z: 145 },
-] as const;
+].map(caralPoint);
 /** Act I's valley goal, upriver from the canal. */
-const CARAL_VALLEY_REACH = { dx: 36, dz: -10 } as const;
-/** The Sacred City's site focus: the Pyramid Mayor's forecourt (what `ref: 'site'` resolves to). */
-const CARAL_SITE_FOCUS = { x: 163.84, z: 53.184 } as const;
+const CARAL_VALLEY_REACH = { dx: caralLength(36), dz: caralLength(-10) } as const;
+/**
+ * The Sacred City's site focus: the Pyramid Mayor's forecourt (what `ref: 'site'` resolves to), given from the
+ * Mayor so it keeps to the monument, which does not stretch with the map.
+ */
+const CARAL_SITE_FOCUS = { x: CARAL_SITE_ANCHOR.x - 0.16, z: CARAL_SITE_ANCHOR.z + 23.184 } as const;
 
 /** Caral's Act III work turns: a worker holds the site while the communal store feeds the crew. */
 const CARAL_WORK_TURN = {
@@ -91,7 +99,7 @@ export const m1Caral: MissionDef = {
       source: 'docs/historia/campanas/caral.md',
       map: {
         // The transect from the beach at Áspero to the Sacred City on its terrace.
-        view: { x: 16, z: 28, size: 168 },
+        view: { x: caralLength(16), z: caralLength(28), size: caralLength(168) },
         marks: [
           { x: ASPERO_HERITAGE_PROXY.x, z: ASPERO_HERITAGE_PROXY.z - 10, label: 'Áspero', side: 'place' },
           {
@@ -157,9 +165,16 @@ export const m1Caral: MissionDef = {
     // the Supe runs south past Caral, then west through the wetlands to the Pacific. The sea
     // strip is too narrow for a readable label, so only the river, valley and settlements are named.
     labels: [
-      { text: 'Río Supe', x: 70 / CARAL_MAP_SIZE, z: 100 / CARAL_MAP_SIZE, kind: 'water' },
-      { text: 'Valle de Supe', x: 104 / CARAL_MAP_SIZE, z: 138 / CARAL_MAP_SIZE, kind: 'region' },
-      { text: 'Áspero', x: 44 / CARAL_MAP_SIZE, z: 160 / CARAL_MAP_SIZE, kind: 'settlement' },
+      { text: 'Río Supe', x: 70 / CARAL_TRANSECT_SIZE, z: 100 / CARAL_TRANSECT_SIZE, kind: 'water' },
+      { text: 'Valle de Supe', x: 104 / CARAL_TRANSECT_SIZE, z: 138 / CARAL_TRANSECT_SIZE, kind: 'region' },
+      { text: 'Áspero', x: 44 / CARAL_TRANSECT_SIZE, z: 160 / CARAL_TRANSECT_SIZE, kind: 'settlement' },
+      // Pueblo Nuevo, on the right bank roughly opposite Caral (Shady 2006): the hamlet with its own mound.
+      {
+        text: 'Pueblo Nuevo',
+        x: PUEBLO_NUEVO_MOUND.x / CARAL_MAP_SIZE,
+        z: (PUEBLO_NUEVO_MOUND.z - 12) / CARAL_MAP_SIZE,
+        kind: 'settlement',
+      },
       {
         text: 'Caral',
         x: CARAL_SITE_ORIGIN.x / CARAL_MAP_SIZE,
@@ -175,18 +190,20 @@ export const m1Caral: MissionDef = {
     // has no permanent river banks (docs/historia/campanas/caral.md). Sea anchors sit north of the
     // base so the opening camera shows them above the minimap (issue 378).
     fishing: [
-      { x: 16.5 / CARAL_MAP_SIZE, z: 166.5 / CARAL_MAP_SIZE },
-      { x: 15.5 / CARAL_MAP_SIZE, z: 162.5 / CARAL_MAP_SIZE },
-      { x: 18.5 / CARAL_MAP_SIZE, z: 173.5 / CARAL_MAP_SIZE },
+      // On the 320 m map, where the stretched beach's shallow band leaves room for a fishing group (each bank
+      // is checked for four standing fishers): the former 256 m anchors, nudged onto the waterline.
+      { x: 20.3 / CARAL_MAP_SIZE, z: 207 / CARAL_MAP_SIZE },
+      { x: 21.3 / CARAL_MAP_SIZE, z: 211 / CARAL_MAP_SIZE },
+      { x: 23.2 / CARAL_MAP_SIZE, z: 218 / CARAL_MAP_SIZE },
     ],
     // Act IV departure marker on the open beach south of the anchoveta banks; fishing placement
     // keeps this clear so fishers working the shoals cannot satisfy the hold by presence alone.
-    departure: { x: 26 / CARAL_MAP_SIZE, z: 190 / CARAL_MAP_SIZE },
+    departure: { x: 26 / CARAL_TRANSECT_SIZE, z: 190 / CARAL_TRANSECT_SIZE },
     discoveries: [
       { heritageId: 'aspero_huaca_idolos', initial: true },
       // Act III reveals the city with the camera (wide enough for the label and the whole upper half);
       // walking there early still rewards the scout.
-      { heritageId: 'caral_pyramid_mayor', radius: 55 },
+      { heritageId: 'caral_pyramid_mayor', radius: caralLength(55) },
     ],
     site: {
       id: 'caral_site',
@@ -232,9 +249,9 @@ export const m1Caral: MissionDef = {
   guaranteedFishing: 8,
   timeOfDay: 'morning',
   startingEra: Era.FORMATIVE,
-  // Three quarters of the skirmish speed: the 256 m transect still reads as travel without the walk dragging
-  // (see caral-model-mission.md §Pacing and map scale).
-  unitSpeedScale: 0.75,
+  // The 320 m transect (model-mission-pattern.md §3) at nine tenths of the skirmish speed: a worker still crosses
+  // it in ≈2:28, as on the former 256 m map at 0.75 (caral-model-mission.md §Pacing and map scale).
+  unitSpeedScale: 0.9,
   // Silver has no role in Caral; stone for the monuments comes from the hills.
   startingResources: { food: 150, wood: 150, silver: 0, stone: 0 },
   start: {},

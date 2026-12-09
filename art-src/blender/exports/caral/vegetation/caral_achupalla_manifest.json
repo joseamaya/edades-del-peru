@@ -1,0 +1,72 @@
+{
+  "asset_id": "caral_achupalla",
+  "source_scene": "scenes/caral_vegetation_kit.blend",
+  "script": "scripts/blender/build_caral_vegetation_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "pivot": "trunk base at origin",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 400,
+    "LOD1": 120
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 216,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Kit_Achupalla"
+      ],
+      "bounds": {
+        "min": [
+          -0.7377,
+          -0.8226,
+          -0.02
+        ],
+        "max": [
+          0.9589,
+          0.7231,
+          0.2204
+        ],
+        "size": [
+          1.6966,
+          1.5457,
+          0.2404
+        ]
+      },
+      "file": "caral_achupalla_lod0.glb",
+      "bytes": 14256
+    },
+    "LOD1": {
+      "triangles": 60,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Kit_Achupalla"
+      ],
+      "bounds": {
+        "min": [
+          -0.4777,
+          -0.4764,
+          -0.02
+        ],
+        "max": [
+          0.9293,
+          0.5858,
+          0.2173
+        ],
+        "size": [
+          1.407,
+          1.0622,
+          0.2373
+        ]
+      },
+      "file": "caral_achupalla_lod1.glb",
+      "bytes": 4988
+    }
+  }
+}

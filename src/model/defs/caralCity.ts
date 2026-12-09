@@ -1,4 +1,4 @@
-import { CARAL_CIRCULAR_ALTAR, CARAL_CITY_OFFSET_X, CARAL_HERITAGE_PROXIES, type SiteBlocker } from './sites';
+import { CARAL_CIRCULAR_ALTAR, CARAL_HERITAGE_PROXIES, caralCityPoint, caralPoint, type SiteBlocker } from './sites';
 import { CARAL_PHASE_PLAN, type CaralMayorPhase } from './caralPhases';
 import type { ArchPlacement } from './architectureKit';
 
@@ -30,7 +30,9 @@ export type CaralArchAssetId =
   | 'shicra_stack'
   | 'stone_yard'
   | 'pyramid_small_phase1'
-  | 'survey_stake';
+  | 'survey_stake'
+  | 'huanca'
+  | 'midden';
 
 /** Construction states of the Pyramid Mayor (act III of docs/design/caral-model-mission.md). */
 export const CARAL_MAYOR_PHASE_ASSET: Record<CaralMayorPhase, CaralArchAssetId> = {
@@ -132,14 +134,23 @@ const ELITE_HOUSES: readonly [number, number, number][] = [
 /**
  * The construction camp on the west apron of the Pyramid Mayor. It stands from `foundation` until
  * `in_use` and is entirely visual: no scaffolding (explicitly undocumented in the dossier), only the
- * shicra heaps, the dressed stone and a cane ramada the crew uses. Positions are a game abstraction.
+ * shicra heaps, the dressed stone and a cane ramada the crew uses. Positions are a game abstraction, given
+ * from the Mayor's centre so the camp keeps to its west wall on any map size.
  */
 export const CARAL_CAMP_LAYOUT: readonly CaralArchPlacement[] = [
-  { asset: 'camp_shelter', x: 137.2, z: 33.2, rotY: 0.2, scale: [1, 1, 1], since: 'foundation', until: 'in_use' },
+  {
+    asset: 'camp_shelter',
+    x: mayor.x - 26.8,
+    z: mayor.z + 3.2,
+    rotY: 0.2,
+    scale: [1, 1, 1],
+    since: 'foundation',
+    until: 'in_use',
+  },
   {
     asset: 'shicra_stack',
-    x: 139.4,
-    z: 24.8,
+    x: mayor.x - 24.6,
+    z: mayor.z - 5.2,
     rotY: 0.35,
     scale: [1, 1, 1],
     since: 'foundation',
@@ -147,8 +158,8 @@ export const CARAL_CAMP_LAYOUT: readonly CaralArchPlacement[] = [
   },
   {
     asset: 'shicra_stack',
-    x: 136.4,
-    z: 38.4,
+    x: mayor.x - 27.6,
+    z: mayor.z + 8.4,
     rotY: -0.3,
     scale: [1, 1, 1],
     since: 'foundation',
@@ -156,8 +167,8 @@ export const CARAL_CAMP_LAYOUT: readonly CaralArchPlacement[] = [
   },
   {
     asset: 'camp_shelter',
-    x: 135.8,
-    z: 26.5,
+    x: mayor.x - 28.2,
+    z: mayor.z - 3.5,
     rotY: -0.4,
     scale: [1, 1, 1],
     since: 'foundation',
@@ -165,8 +176,8 @@ export const CARAL_CAMP_LAYOUT: readonly CaralArchPlacement[] = [
   },
   {
     asset: 'shicra_stack',
-    x: 135.5,
-    z: 37.5,
+    x: mayor.x - 28.5,
+    z: mayor.z + 7.5,
     rotY: -0.2,
     scale: [1, 1, 1],
     since: 'foundation',
@@ -174,8 +185,8 @@ export const CARAL_CAMP_LAYOUT: readonly CaralArchPlacement[] = [
   },
   {
     asset: 'stone_yard',
-    x: 132.2,
-    z: 30.0,
+    x: mayor.x - 31.8,
+    z: mayor.z + 0.0,
     rotY: 0.1,
     scale: [1, 1, 1],
     since: 'foundation',
@@ -185,14 +196,14 @@ export const CARAL_CAMP_LAYOUT: readonly CaralArchPlacement[] = [
 
 /** The carriers' loop: from the north shicra heap to the Mayor's west retaining wall and back. */
 export const CARAL_CAMP_ROUTE: readonly { x: number; z: number }[] = [
-  { x: 139.4, z: 26.8 },
-  { x: 140.0, z: 29.6 },
+  { x: mayor.x - 24.6, z: mayor.z - 3.2 },
+  { x: mayor.x - 24.0, z: mayor.z - 0.4 },
 ];
 
 /** Where the two stationary workers stand: one at the heap, one at the wall. */
 export const CARAL_CAMP_STATIONS: readonly { x: number; z: number; yaw: number }[] = [
-  { x: 139.0, z: 27.0, yaw: Math.PI },
-  { x: 139.8, z: 30.0, yaw: Math.PI / 2 },
+  { x: mayor.x - 25.0, z: mayor.z - 3.0, yaw: Math.PI },
+  { x: mayor.x - 24.2, z: mayor.z + 0.0, yaw: Math.PI / 2 },
 ];
 
 /**
@@ -226,6 +237,103 @@ const AMPH_PLAZA = { x: amphitheatre.x, z: amphitheatre.z - 10, radius: 21 / 2 }
 export const CARAL_SURVEY_LAYOUT: readonly CaralArchPlacement[] = [
   ...surveyCircle(MAIN_PLAZA, MAIN_PLAZA.radius, 'fill'),
   ...surveyCircle(AMPH_PLAZA, AMPH_PLAZA.radius, 'in_use'),
+];
+
+/**
+ * The city's people and their work, added with the 320 m map (positions in metres on that map). Shady's
+ * plan of the Sacred City (2006; ICOMOS 2009) puts stone residences beside each pyramid of the upper half,
+ * a large residential group (Sector A, ~2 ha) on the edge of the upper terrace, the workers' quincha
+ * dwellings of the periphery (Sector X) between the city and the fields, and in the lower half a small
+ * quincha group (NN2), the Templo de la Banqueta and a bead workshop (Sector J) at its east end; refuse was
+ * dumped and burnt behind the dwellings. The huanca, a monolith 2.15 m tall, stands between the Galería and
+ * the Huanca pyramids. Which house stands where is a game abstraction around those documented groups.
+ */
+const elite = (x: number, z: number, rotY: number): CaralArchPlacement => ({
+  asset: 'house_elite',
+  since: 'finished',
+  phaseAssets: { late: 'house_late_elite' },
+  x,
+  z,
+  rotY,
+  scale: [1, 1, 1],
+});
+const dwelling = (x: number, z: number, rotY: number, since: CaralMayorPhase = 'fill'): CaralArchPlacement => ({
+  asset: 'house_common',
+  since,
+  phaseAssets: { late: 'house_late' },
+  x,
+  z,
+  rotY,
+  scale: [1, 1, 1],
+});
+const midden = (x: number, z: number, rotY: number, since?: CaralMayorPhase): CaralArchPlacement => ({
+  asset: 'midden',
+  since,
+  x,
+  z,
+  rotY,
+  scale: [1, 1, 1],
+});
+
+/** Residences beside the pyramids (Cantera's B1, B2; Group 12 behind the Huanca; one by each other complex). */
+const PYRAMID_RESIDENCES: readonly CaralArchPlacement[] = [
+  elite(153, 96, HALF_PI),
+  elite(153, 108, HALF_PI),
+  elite(260, 50, -HALF_PI),
+  elite(260, 88, -HALF_PI),
+  elite(235, 12, 0),
+  elite(162, 46, 0),
+];
+
+/** Sector A: the large residential group on the north-west edge of the upper terrace. */
+const RESIDENTIAL_GROUP_A: readonly CaralArchPlacement[] = [
+  dwelling(150, 16, HALF_PI),
+  dwelling(160, 20, 0.1),
+  dwelling(150, 27, HALF_PI),
+  dwelling(160, 31, -0.1),
+  dwelling(150, 38, HALF_PI),
+];
+
+/** Sector X: the workers' dwellings on the terrace rim above the fields, with their middens. */
+const PERIPHERY: readonly CaralArchPlacement[] = [
+  dwelling(150, 118, HALF_PI + 0.1),
+  dwelling(157, 128, HALF_PI - 0.15),
+  dwelling(150, 138, HALF_PI),
+  dwelling(158, 148, HALF_PI + 0.2),
+  dwelling(150, 158, HALF_PI - 0.1),
+  dwelling(157, 168, HALF_PI + 0.1),
+  midden(148, 128, 0.4, 'fill'),
+  midden(148, 148, -0.3, 'fill'),
+];
+
+/** The lower half: the NN2 quincha group, the bead workshop (J) and the Templo de la Banqueta (N). */
+const LOWER_HALF: readonly CaralArchPlacement[] = [
+  dwelling(234, 182, Math.PI + 0.1, 'in_use'),
+  dwelling(244, 178, Math.PI - 0.15, 'in_use'),
+  dwelling(254, 183, Math.PI + 0.2, 'in_use'),
+  dwelling(237, 195, Math.PI - 0.1, 'in_use'),
+  dwelling(248, 197, Math.PI + 0.15, 'in_use'),
+  dwelling(262, 190, -HALF_PI, 'in_use'),
+  midden(258, 204, 0.2, 'in_use'),
+  {
+    asset: 'pyramid_small',
+    since: 'in_use',
+    x: 156,
+    z: 176,
+    rotY: Math.PI,
+    scale: [8 / SMALL_PYRAMID_SIZE.w, 0.35, 3.6 / SMALL_PYRAMID_SIZE.d],
+  },
+];
+
+/** The huanca between the Galería and the Huanca pyramids. */
+export const CARAL_HUANCA_STONE = { x: 244, z: 71.3 } as const;
+
+const CARAL_CITY_ADDITIONS: readonly CaralArchPlacement[] = [
+  ...PYRAMID_RESIDENCES,
+  ...RESIDENTIAL_GROUP_A,
+  ...PERIPHERY,
+  ...LOWER_HALF,
+  { asset: 'huanca', since: 'finished', ...CARAL_HUANCA_STONE, rotY: 0.15, scale: [1, 1, 1] },
 ];
 
 export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
@@ -276,8 +384,7 @@ export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
     asset: 'house_elite',
     since: 'finished',
     phaseAssets: { late: 'house_late_elite' },
-    x: x + CARAL_CITY_OFFSET_X,
-    z,
+    ...caralCityPoint({ x, z }),
     rotY,
     scale: [1, 1, 1],
   })),
@@ -285,11 +392,11 @@ export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
     asset: 'house_common',
     since: 'fill',
     phaseAssets: { late: 'house_late' },
-    x: x + CARAL_CITY_OFFSET_X,
-    z,
+    ...caralCityPoint({ x, z }),
     rotY,
     scale: [1, 1, 1],
   })),
+  ...CARAL_CITY_ADDITIONS,
   ...CARAL_CAMP_LAYOUT,
   ...CARAL_SURVEY_LAYOUT,
 ];
@@ -299,6 +406,27 @@ const HOUSE_FOOTPRINT: Partial<Record<CaralArchAssetId, { w: number; d: number }
   house_common: { w: 5.4, d: 4.4 },
   house_elite: { w: 9.0, d: 7.4 },
 };
+
+/**
+ * Footprints of the other solid pieces: the middens, the huanca and the Templo de la Banqueta (a small
+ * pyramid without a heritage volume, sized from its scale).
+ */
+const FEATURE_FOOTPRINT: Partial<Record<CaralArchAssetId, { w: number; d: number }>> = {
+  midden: { w: 4.6, d: 3.4 },
+  huanca: { w: 1.6, d: 1.2 },
+};
+
+function featureBlockers(layout: readonly CaralArchPlacement[]): SiteBlocker[] {
+  return layout.flatMap((p) => {
+    const size =
+      FEATURE_FOOTPRINT[p.asset] ??
+      (p.asset === 'pyramid_small'
+        ? { w: SMALL_PYRAMID_SIZE.w * p.scale[0], d: SMALL_PYRAMID_SIZE.d * p.scale[2] }
+        : undefined);
+    if (!size) return [];
+    return [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY, p.since)];
+  });
+}
 
 /** Fair tent footprint (posts, cover and a small clearance); the runtime adds the site padding. */
 const FAIR_TENT_FOOTPRINT = { w: 4.2, d: 3.7 };
@@ -330,7 +458,46 @@ export const CARAL_CITY_HOUSE_BLOCKERS: readonly SiteBlocker[] = CARAL_CITY_LAYO
  * the player's base and fishing houses with net racks around it. Its 18.8 ha and 22 architectural
  * complexes are documented; this small cluster is a game abstraction around the start base.
  */
-export const ASPERO_HUACA = { x: 40, z: 148 };
+export const ASPERO_HUACA = caralPoint({ x: 40, z: 148 });
+
+/**
+ * Áspero beyond the Huaca de los Ídolos (ZAC, *Áspero, ciudad pesquera*; Shady 2006): the Huaca Alta, its
+ * earliest pyramid, faces east over a sunken circular plaza at its foot; the Huaca de los Sacrificios, of
+ * river cobbles, stands at the south-east edge beside the totoral; a residential sector of small stone
+ * and quincha houses lies among large ash and shell middens. Positions on the 320 m map: the Huaca Alta
+ * stands beside the Ídolos as documented (13 m apart), on its seaward side so the communal canal and the
+ * base stay clear, with its plaza at its north foot.
+ */
+export const ASPERO_HUACA_ALTA = { x: 30, z: 187 } as const;
+const ASPERO_ADDITIONS: readonly CaralArchPlacement[] = [
+  {
+    asset: 'pyramid_small',
+    ...ASPERO_HUACA_ALTA,
+    rotY: HALF_PI,
+    scale: [11 / SMALL_PYRAMID_SIZE.w, 5.5 / SMALL_PYRAMID_SIZE.h, 10 / SMALL_PYRAMID_SIZE.d],
+  },
+  {
+    asset: 'circular_plaza',
+    x: ASPERO_HUACA_ALTA.x,
+    z: ASPERO_HUACA_ALTA.z - 11.5,
+    rotY: 0,
+    scale: [0.55, 1, 0.55],
+    lift: PLAZA_FLOOR_DEPTH,
+  },
+  {
+    asset: 'pyramid_small',
+    x: 62,
+    z: 244,
+    rotY: -HALF_PI,
+    scale: [8 / SMALL_PYRAMID_SIZE.w, 3.5 / SMALL_PYRAMID_SIZE.h, 7 / SMALL_PYRAMID_SIZE.d],
+  },
+  { asset: 'house_aspero', x: 66, z: 212, rotY: -HALF_PI, scale: [1, 1, 1] },
+  { asset: 'house_aspero', x: 62, z: 226, rotY: -0.3, scale: [1, 1, 1] },
+  { asset: 'house_aspero', x: 50, z: 231, rotY: 0.4, scale: [1, 1, 1] },
+  midden(31, 213, 0.3),
+  midden(50, 245, -0.5),
+  midden(76, 212, 1.2),
+];
 
 export const ASPERO_LAYOUT: readonly CaralArchPlacement[] = [
   { asset: 'huaca_idolos', x: ASPERO_HUACA.x, z: ASPERO_HUACA.z, rotY: 0, scale: [1, 1, 1] },
@@ -343,14 +510,29 @@ export const ASPERO_LAYOUT: readonly CaralArchPlacement[] = [
       [57, 160, -HALF_PI],
       [53, 147, -HALF_PI + 0.2],
     ] as const
-  ).map(([x, z, rotY]): CaralArchPlacement => ({ asset: 'house_aspero', x, z, rotY, scale: [1, 1, 1] })),
+  ).map(([x, z, rotY]): CaralArchPlacement => ({
+    asset: 'house_aspero',
+    ...caralPoint({ x, z }),
+    rotY,
+    scale: [1, 1, 1],
+  })),
+  ...ASPERO_ADDITIONS,
 ];
 
-/** The Áspero houses block their footprints (the huaca blocks through its heritage volume). */
-export const ASPERO_BLOCKERS: readonly SiteBlocker[] = ASPERO_LAYOUT.flatMap((p) => {
-  if (p.asset !== 'house_aspero') return [];
-  return [rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)];
-});
+/**
+ * The Áspero houses, the Huaca Alta and its plaza, the Huaca de los Sacrificios and the middens block their
+ * footprints (the Ídolos blocks through its heritage volume).
+ */
+export const ASPERO_BLOCKERS: readonly SiteBlocker[] = [
+  ...ASPERO_LAYOUT.flatMap((p) => {
+    if (p.asset === 'house_aspero') return [rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)];
+    if (p.asset === 'circular_plaza') {
+      return [rotatedBlocker(p.x, p.z, PLAZA_DIAMETER * p.scale[0], PLAZA_DIAMETER * p.scale[2], p.rotY)];
+    }
+    return [];
+  }),
+  ...featureBlockers(ASPERO_ADDITIONS),
+];
 
 /**
  * Temporary fair tents in the open ground between the Pyramid Mayor and the residences, raised once the
@@ -367,8 +549,7 @@ export const CARAL_FAIR_TENTS: readonly CaralArchPlacement[] = (
   ] as const
 ).map(([x, z, rotY]) => ({
   asset: 'fair_tent',
-  x,
-  z,
+  ...caralPoint({ x, z }),
   rotY,
   scale: [1, 1, 1],
   since: 'in_use',
@@ -382,6 +563,7 @@ export const CARAL_FAIR_TENTS: readonly CaralArchPlacement[] = (
  */
 export const CARAL_CITY_BLOCKERS: readonly SiteBlocker[] = [
   ...CARAL_CITY_HOUSE_BLOCKERS,
+  ...featureBlockers(CARAL_CITY_ADDITIONS),
   ...CARAL_FAIR_TENTS.map((p) =>
     rotatedBlocker(p.x, p.z, FAIR_TENT_FOOTPRINT.w, FAIR_TENT_FOOTPRINT.d, p.rotY, p.since, p.until),
   ),
@@ -405,21 +587,38 @@ export const CARAL_CAMP_BLOCKERS: readonly SiteBlocker[] = CARAL_CAMP_LAYOUT.fla
 });
 
 /**
- * Neighbouring settlements of the Supe valley (the dossier names several, e.g. Chupacigarro and Miraya),
- * drawn as small allied hamlets of quincha houses. Positions are a game abstraction.
+ * Neighbouring settlements of the Supe valley, drawn as small allied hamlets of quincha houses. The
+ * capital zone held seven monumental sites within ~7 km (Shady 2006); on the right bank, roughly opposite
+ * Caral, Pueblo Nuevo matched it in building effort, so the west-bank hamlet gains its own platform mound
+ * facing the river. Positions are a game abstraction.
  */
-export const SUPE_HAMLETS: readonly CaralArchPlacement[] = (
-  [
-    [36, 30, 0.3],
-    [42, 24, -0.2],
-    [30, 22, 1.4],
-    [90, 18, 0.1],
-    [97, 24, -1.3],
-    [84, 26, 0.6],
-  ] as const
-).map(([x, z, rotY]) => ({ asset: 'house_common', x, z, rotY, scale: [1, 1, 1] }));
+export const PUEBLO_NUEVO_MOUND = { x: 52, z: 48 } as const;
+export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
+  ...(
+    [
+      [36, 30, 0.3],
+      [42, 24, -0.2],
+      [30, 22, 1.4],
+      [90, 18, 0.1],
+      [97, 24, -1.3],
+      [84, 26, 0.6],
+    ] as const
+  ).map(([x, z, rotY]): CaralArchPlacement => ({
+    asset: 'house_common',
+    ...caralPoint({ x, z }),
+    rotY,
+    scale: [1, 1, 1],
+  })),
+  {
+    asset: 'pyramid_small',
+    ...PUEBLO_NUEVO_MOUND,
+    rotY: HALF_PI,
+    scale: [12 / SMALL_PYRAMID_SIZE.w, 5 / SMALL_PYRAMID_SIZE.h, 10 / SMALL_PYRAMID_SIZE.d],
+  },
+];
 
-/** Footprints of the hamlet houses (same as the city's common houses). */
-export const SUPE_HAMLET_BLOCKERS: readonly SiteBlocker[] = SUPE_HAMLETS.map((p) =>
-  rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY),
-);
+/** Footprints of the hamlet houses (same as the city's common houses) and of Pueblo Nuevo's mound. */
+export const SUPE_HAMLET_BLOCKERS: readonly SiteBlocker[] = [
+  ...SUPE_HAMLETS.filter((p) => p.asset === 'house_common').map((p) => rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)),
+  ...featureBlockers(SUPE_HAMLETS),
+];

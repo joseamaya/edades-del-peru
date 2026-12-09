@@ -327,3 +327,29 @@ describe('rock andes prop GLB', () => {
     expect((bark?.material as THREE.MeshStandardMaterial).side).toBe(THREE.DoubleSide);
   });
 });
+
+describe('achupalla kit GLB (desert hill rosette, pending art review)', () => {
+  it('stays a low, single-part rosette within its budget', async () => {
+    const m = manifest('achupalla', 'caral');
+    expect(m.asset_id).toBe('caral_achupalla');
+    expect(m.confidence).toBe('inferred');
+    expect(m.sources.length).toBeGreaterThan(0);
+    expect(m.budget).toEqual({ LOD0: 400, LOD1: 120 });
+    const [lod0, lod1] = await Promise.all([
+      parse(glbUrl('achupalla', 0, 'caral')),
+      parse(glbUrl('achupalla', 1, 'caral')),
+    ]);
+    const near = partsFromScene(lod0.scene);
+    const far = partsFromScene(lod1.scene);
+    expect(near.length).toBe(1);
+    expect(far.length).toBe(1);
+    expect(triangles(near)).toBeLessThanOrEqual(400);
+    expect(triangles(far)).toBeLessThan(triangles(near));
+    const box = new THREE.Box3();
+    near[0]!.geometry.computeBoundingBox();
+    box.union(near[0]!.geometry.boundingBox!);
+    // Ground-hugging: a clump on the sand, well under knee height.
+    expect(box.min.y).toBeGreaterThan(-0.2);
+    expect(box.max.y).toBeLessThan(0.9);
+  });
+});

@@ -1,6 +1,6 @@
 import { RNG } from '../../util/rng';
 import { distanceToPath } from '../../util/math';
-import { CARAL_FORDS, CARAL_RIVER_PATH } from './caralHeightmap';
+import { CARAL_RIVER, CARAL_STRETCH, CARAL_SUPE_FORDS, caralLength } from './sites';
 import type { PropPlacement } from './props';
 import type { WildlifeSpawn } from './wildlife';
 import type { SettlementField, SettlementRoad } from './settlementPlan';
@@ -16,6 +16,10 @@ export interface CaralValleyQuery extends TerrainQuery {
   isWalkable?(x: number, z: number): boolean;
   /** Terrain height, used to stop the approach at the foot of the terrace. */
   getHeight?(x: number, z: number): number;
+  /** Inside a building's footprint (a huaca, a house, a plaza): a painted path never runs under one. */
+  isBlocked?(x: number, z: number): boolean;
+  /** Ground moisture (0 dry … 1 wet): the achupallas keep to the dry dunes. */
+  getMoisture?(x: number, z: number): number;
 }
 
 export interface CaralApproach {
@@ -41,6 +45,17 @@ export interface CaralValleyPlan {
   groves: CaralGrovePlacement[];
 }
 
+/**
+ * The village lane out of Áspero toward the valley fields (320 m map): between the Huaca de los Ídolos and
+ * the houses east of it, then north along the west bank.
+ */
+const ASPERO_LANE: readonly { x: number; z: number }[] = [
+  { x: 62, z: 206 },
+  { x: 64, z: 197 },
+  { x: 70.5, z: 190 },
+  { x: 77, z: 176 },
+];
+
 /** Narrow dirt paths, visually distinct from the settlement's wider roads. */
 export const CARAL_VALLEY_PATH_WIDTH = 0.65;
 /** A road-scale painted approach, readable from the RTS camera without becoming a highway. */
@@ -52,7 +67,7 @@ const CARAL_APPROACH_CLEARANCE = 3.4;
  * Plots on the west-bank floodplain of the Supe transect map (scripts/build_caral_heightmap.py), around
  * the communal canal: cotton, gourds, squash and beans in the lower valley.
  */
-const FIELD_ANCHORS: ReadonlyArray<readonly [number, number]> = [
+const FIELD_ANCHORS_256: ReadonlyArray<readonly [number, number]> = [
   // West bank, around the communal canal.
   [46, 104],
   [54, 96],
@@ -74,6 +89,9 @@ const FIELD_ANCHORS: ReadonlyArray<readonly [number, number]> = [
   [84, 142],
   [90, 160],
 ];
+/** Every anchor in this file is authored on the 256 m transect and stretched onto the 320 m map. */
+const onMap = ([x, z]: readonly [number, number]) => [x * CARAL_STRETCH, z * CARAL_STRETCH] as const;
+const FIELD_ANCHORS = FIELD_ANCHORS_256.map(onMap);
 const VALLEY_FIELD_SIZE_MIN = 5.0;
 const VALLEY_FIELD_SIZE_MAX = 7.5;
 const VALLEY_FIELD_SLOPE_LIMIT = 0.32;
@@ -85,7 +103,7 @@ export const VALLEY_FIELD_MARGIN = 0.7;
  * terrace margin and willows along the Supe's bank. Counts are deliberately small so they read as
  * groves and stay inside the scene budget.
  */
-const GROVE_CLUSTERS: ReadonlyArray<{
+const GROVE_CLUSTERS_256: ReadonlyArray<{
   x: number;
   z: number;
   species: CaralGrovePlacement['species'];
@@ -106,10 +124,11 @@ const GROVE_CLUSTERS: ReadonlyArray<{
   { x: 46, z: 52, species: 'algarrobo', count: 3 },
   { x: 57, z: 44, species: 'sauce', count: 3 },
 ];
+const GROVE_CLUSTERS = GROVE_CLUSTERS_256.map((c) => ({ ...c, x: c.x * CARAL_STRETCH, z: c.z * CARAL_STRETCH }));
 const GROVE_SLOPE_LIMIT = 0.35;
 const GROVE_CLEARANCE = 4.2;
 
-/** Centreline of the Supe's north-south reach in the transect map (mirrors the heightmap generator). */
+/** Centreline of the Supe's north-south reach on the 256 m transect (mirrors the heightmap generator). */
 function supeX(z: number): number {
   return 70 + 3 * Math.sin(z * 0.06 + 0.4);
 }
@@ -128,8 +147,8 @@ const WETLAND_ANCHORS: ReadonlyArray<readonly [number, number]> = Array.from({ l
   return [22 + col * 6 + (row % 2) * 3, 198 + row * 7] as const;
 });
 const REED_ANCHORS: ReadonlyArray<readonly [number, number, 'bank' | 'wetland']> = [
-  ...BANK_ANCHORS.map(([x, z]) => [x, z, 'bank'] as const),
-  ...WETLAND_ANCHORS.map(([x, z]) => [x, z, 'wetland'] as const),
+  ...BANK_ANCHORS.map(onMap).map(([x, z]) => [x, z, 'bank'] as const),
+  ...WETLAND_ANCHORS.map(onMap).map(([x, z]) => [x, z, 'wetland'] as const),
 ];
 const VALLEY_PROP_CLEARANCE = 1.8;
 const VALLEY_PROP_SLOPE_LIMIT = 0.35;
@@ -166,9 +185,34 @@ export function planCaralValley(
   }
 
   const roads: SettlementRoad[] = [];
+  // Áspero's huacas and houses ring the base on the valley side: a path that would run under one takes
+  // the village lane north instead, and the fields beyond it join the nearest path already drawn.
+  const lane = [base, ...ASPERO_LANE];
+  const laneOpen = lane.every((p, i) => i === 0 || segmentIsOpen(lane[i - 1]!, p, q));
+  const network: { x: number; z: number }[] = [];
+  const end = lane[lane.length - 1]!;
+  const pending: SettlementField[] = [];
   for (const field of fields) {
     const to = fieldEdge(base, field);
     if (segmentIsOpen(base, to, q)) roads.push({ from: base, to });
+    else pending.push(field);
+  }
+  if (laneOpen && pending.length) {
+    for (let i = 1; i < lane.length; i++) roads.push({ from: lane[i - 1]!, to: lane[i]! });
+    network.push(end);
+    pending.sort((a, b) => Math.hypot(a.x - end.x, a.z - end.z) - Math.hypot(b.x - end.x, b.z - end.z));
+    for (const field of pending) {
+      const joins = [...network].sort(
+        (a, b) => Math.hypot(a.x - field.x, a.z - field.z) - Math.hypot(b.x - field.x, b.z - field.z),
+      );
+      for (const from of joins) {
+        const to = fieldEdge(from, field);
+        if (!segmentIsOpen(from, to, q)) continue;
+        roads.push({ from, to });
+        network.push(to);
+        break;
+      }
+    }
   }
   if (siteTarget && segmentIsOpen(base, siteTarget, q)) roads.push({ from: base, to: siteTarget });
   return { fields, roads, ...planCaralValleyScenery(seed, base, siteTarget, fields, q) };
@@ -223,6 +267,44 @@ export function planCaralValleyProps(
         scale: reed ? rng.range(1.0, 1.5) : rng.range(0.8, 1.15),
       });
       break;
+    }
+  }
+  return [...out, ...planCaralDunes(seed, q)];
+}
+
+/**
+ * Dunes and hills where the achupallas grow (on the 320 m map): the desert south of the city, the
+ * eastern foothills and the coastal lomas behind the river mouth. Shady (2006) describes Caral's terrace
+ * as "encircled by hills and covered by dunes with red bromeliads"; the fields, the river and the city's
+ * own ground stay bare of them.
+ */
+const DUNE_ZONES: ReadonlyArray<{ x0: number; x1: number; z0: number; z1: number }> = [
+  { x0: 108, x1: 266, z0: 220, z1: 314 },
+  { x0: 268, x1: 314, z0: 8, z1: 312 },
+  { x0: 22, x1: 104, z0: 282, z1: 314 },
+];
+const DUNE_STEP = 12;
+const DUNE_CHANCE = 0.5;
+const DUNE_SLOPE_LIMIT = 0.7;
+const DUNE_DRY = 0.45;
+
+/** Achupalla clumps on a jittered grid over the dune zones; visual only, no collision or yield. */
+function planCaralDunes(seed: number, q: CaralValleyQuery): PropPlacement[] {
+  const rng = new RNG((seed * 2654435761 + 131) >>> 0);
+  const out: PropPlacement[] = [];
+  for (const zone of DUNE_ZONES) {
+    for (let gz = zone.z0; gz < zone.z1; gz += DUNE_STEP) {
+      for (let gx = zone.x0; gx < zone.x1; gx += DUNE_STEP) {
+        const x = gx + rng.range(0, DUNE_STEP);
+        const z = gz + rng.range(0, DUNE_STEP);
+        const keep = rng.chance(DUNE_CHANCE);
+        const rotY = rng.range(0, Math.PI * 2);
+        const scale = rng.range(0.8, 1.35);
+        if (!keep) continue;
+        if (q.isWater(x, z) || q.isReserved(x, z)) continue;
+        if (q.getSlope(x, z) > DUNE_SLOPE_LIMIT || (q.getMoisture?.(x, z) ?? 0) > DUNE_DRY) continue;
+        out.push({ id: 'achupalla', x, z, rotY, scale });
+      }
     }
   }
   return out;
@@ -310,10 +392,12 @@ export function planCaralCoastFauna(seed: number): WildlifeSpawn[] {
 }
 
 /** Two pelican flocks over the sea west of Áspero (transect map of scripts/build_caral_heightmap.py). */
-const PELICAN_ROOSTS: ReadonlyArray<readonly [number, number]> = [
-  [8, 160],
-  [6, 196],
-];
+const PELICAN_ROOSTS: ReadonlyArray<readonly [number, number]> = (
+  [
+    [8, 160],
+    [6, 196],
+  ] as const
+).map(onMap);
 const PELICANS_PER_FLOCK = 3;
 
 function ringHasWater(x: number, z: number, radius: number, q: CaralValleyQuery): boolean {
@@ -338,15 +422,16 @@ function ringIsDry(x: number, z: number, radius: number, q: CaralValleyQuery): b
  * the same data.
  */
 function southernFord(): { x: number; z: number; halfWidth: number } {
-  const ford = CARAL_FORDS.reduce((south, f) => (f.z > south.z ? f : south), CARAL_FORDS[0]!);
-  for (let i = 1; i < CARAL_RIVER_PATH.length; i++) {
-    const [x0, z0] = CARAL_RIVER_PATH[i - 1]!;
-    const [x1, z1] = CARAL_RIVER_PATH[i]!;
+  const ford = CARAL_SUPE_FORDS.reduce((south, f) => (f.z > south.z ? f : south), CARAL_SUPE_FORDS[0]!);
+  const path = CARAL_RIVER.path;
+  for (let i = 1; i < path.length; i++) {
+    const [x0, z0] = path[i - 1]!;
+    const [x1, z1] = path[i]!;
     if (ford.z < z0 || ford.z > z1) continue;
     const t = z1 === z0 ? 0 : (ford.z - z0) / (z1 - z0);
     return { x: x0 + (x1 - x0) * t, z: ford.z, halfWidth: ford.halfWidth };
   }
-  return { x: CARAL_RIVER_PATH[0]![0], z: ford.z, halfWidth: ford.halfWidth };
+  return { x: path[0]![0], z: ford.z, halfWidth: ford.halfWidth };
 }
 
 /**
@@ -357,12 +442,12 @@ function approachFoot(siteTarget: { x: number; z: number }, q: CaralValleyQuery)
   const z = siteTarget.z + 12;
   const high = q.getHeight?.(siteTarget.x, z);
   if (high !== undefined) {
-    for (let x = siteTarget.x - 1; x >= siteTarget.x - 55; x--) {
+    for (let x = siteTarget.x - 1; x >= siteTarget.x - caralLength(55); x--) {
       const h = q.getHeight?.(x, z);
       if (h !== undefined && high - h >= 2) return { x: x + 1, z };
     }
   }
-  return { x: siteTarget.x - 30, z };
+  return { x: siteTarget.x - caralLength(30), z };
 }
 
 /** One painted approach from the base, across the Supe's southern ford, to the terrace foot. */
@@ -374,14 +459,16 @@ function planApproaches(
 ): CaralApproach[] {
   const ford = southernFord();
   const foot = approachFoot(siteTarget, q);
+  // The bends are authored on the 256 m transect and stretch with the valley.
+  const s = CARAL_STRETCH;
   const points = [
-    { x: base.x + 8, z: base.z },
-    { x: base.x + 16, z: base.z - 2 },
-    { x: ford.x - 9, z: ford.z + 6 },
+    { x: base.x + 8 * s, z: base.z },
+    { x: base.x + 16 * s, z: base.z - 2 * s },
+    { x: ford.x - 9 * s, z: ford.z + 6 * s },
     { x: ford.x, z: ford.z },
-    { x: ford.x + 10, z: ford.z + 4 },
-    { x: ford.x + 14, z: ford.z + 20 },
-    { x: ford.x + 24, z: ford.z + 22 },
+    { x: ford.x + 10 * s, z: ford.z + 4 * s },
+    { x: ford.x + 14 * s, z: ford.z + 20 * s },
+    { x: ford.x + 24 * s, z: ford.z + 22 * s },
     { x: foot.x, z: foot.z },
   ];
   if (!approachIsOpen(points, fields, q)) return [];
@@ -475,7 +562,7 @@ function segmentIsOpen(from: { x: number; z: number }, to: { x: number; z: numbe
     const t = i / steps;
     const x = from.x + (to.x - from.x) * t;
     const z = from.z + (to.z - from.z) * t;
-    if (q.isWater(x, z) || !q.isBuildable(x, z)) return false;
+    if (q.isWater(x, z) || !q.isBuildable(x, z) || q.isBlocked?.(x, z)) return false;
   }
   return true;
 }

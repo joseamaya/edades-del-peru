@@ -155,6 +155,10 @@ slot is absent (offline / without assets).
   valley crops; its shrub form, the leaf atlas and the pod placement are inferred.
 - **Evidence**: `node scripts/shots_evidence.mjs --scene=caral-pacae --out=review/evidence/caral-pacae`
   captures a close-up and the RTS view; the two frames compose `docs/media/caral-pacae.webp`.
+- **Achupalla** (`caral_achupalla_*`, added with the 320 m map): low rosettes of the red desert
+  _Tillandsia_ the dossier places on the hills above the valley, scattered over m1's dry dunes by
+  `planCaralDunes` and drawn with LOD1 (60 tris; LOD0 216, budget 400/120). The species on the hills is
+  documented; the rosette form and colour are inferred. Unreviewed until a human approves the manifest.
 
 ### Tambotoco highland vegetation kit (molle, pacay, ichu)
 
@@ -256,8 +260,11 @@ slot is absent (offline / without assets).
   finished), a smaller pyramid, the sunken circular plaza, common and elite quincha houses, an Áspero
   fishing house, a fair tent, Áspero's Huaca de los Ídolos (`huaca_idolos`: three superposed terraces
   with summit rooms; growth in phases with offerings documented, form and rooms assumed), the Act III
-  construction camp (`camp_shelter`, `shicra_stack`, `stone_yard`) and the future-city pieces
-  (`pyramid_small_phase1`, `survey_stake`).
+  construction camp (`camp_shelter`, `shicra_stack`, `stone_yard`), the future-city pieces
+  (`pyramid_small_phase1`, `survey_stake`) and, with the 320 m map, the huanca monolith (`huanca`, a
+  dry-stone slab 2.5 m tall with packing stones; the 2.15 m monolith between the Galería and Huanca pyramids
+  is documented, its finish inferred) and an ash-and-shell refuse mound (`midden`; middens behind the
+  dwellings and in Áspero's residential sector are documented, the shape inferred). Both are unreviewed.
 - **Source**: generated in Blender by `scripts/blender/build_caral_architecture_kit.py`; kit scene
   `art-src/blender/scenes/caral_architecture_kit.blend` (Git LFS). Uncompressed exports and per-piece
   manifests (triangles, materials, bounds, budget, `confidence`, sources, review state) live in

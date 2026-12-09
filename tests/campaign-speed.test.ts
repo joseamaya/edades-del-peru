@@ -53,15 +53,15 @@ describe('campaign map seed', () => {
 });
 
 describe('campaign unit speed scale', () => {
-  it('slows every Caral unit to 0.75 so the 256 m transect takes about 2:22 to cross', () => {
+  it('sets every Caral unit to 0.9 so the 320 m transect takes about 2:28 to cross', () => {
     const caral = MISSIONS.find((m) => m.id === 'm1_caral')!;
     const game = headlessFor('m1_caral');
     try {
-      expect(game.unitSpeedScale).toBe(0.75);
+      expect(game.unitSpeedScale).toBe(0.9);
       for (const kind of [UnitKind.WORKER, UnitKind.SCOUT]) {
         const unit = game.spawnScriptedUnit(kind, 0, 20, 20);
         const base = getUnitStats(kind, Era.FORMATIVE).speed;
-        expect(unit.stats.speed).toBeCloseTo(base * 0.75, 6);
+        expect(unit.stats.speed).toBeCloseTo(base * 0.9, 6);
       }
       const worker = [...game.units.values()].find((u) => u.kind === UnitKind.WORKER)!;
       const crossing = caral.map.size / worker.stats.speed;

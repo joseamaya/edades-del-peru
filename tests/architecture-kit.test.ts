@@ -46,6 +46,8 @@ const IDS: CaralArchAssetId[] = [
   'stone_yard',
   'pyramid_small_phase1',
   'survey_stake',
+  'huanca',
+  'midden',
 ];
 const PERSON = 1.86;
 

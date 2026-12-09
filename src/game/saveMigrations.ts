@@ -200,6 +200,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm5_yahuar_pampa') return null;
     return { ...save, version: 30 };
   },
+  // v30 → v31 moved m1 (Caral) onto a 320 m map: its 256 m unit and camera positions cannot be carried over.
+  30: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 31 };
+  },
 };
 
 export type MigrationResult =

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { HERITAGE_BUILDINGS } from '../src/model/defs/heritage';
-import { CARAL_RIVER_HALF_WIDTH, CARAL_RIVER_PATH } from '../src/model/defs/caralHeightmap';
+import { CARAL_RIVER, caralLength } from '../src/model/defs/sites';
 import { canalIrrigationAt } from '../src/model/defs/canal';
 import {
   buildCanalGeometry,
@@ -39,12 +39,12 @@ describe('Caral communal canal', () => {
     const path = canalPath();
     expect(path.length).toBeGreaterThanOrEqual(4);
     const intake = path[0];
-    const river = CARAL_RIVER_PATH as readonly XZPoint[];
-    expect(distanceToPolyline(intake.x, intake.z, river)).toBeLessThan(CARAL_RIVER_HALF_WIDTH + 2.5);
+    const river = CARAL_RIVER.path as readonly XZPoint[];
+    expect(distanceToPolyline(intake.x, intake.z, river)).toBeLessThan(CARAL_RIVER.halfWidth + 2.5);
     // The trace heads west into the valley fields, away from the river.
     const end = path[path.length - 1];
     expect(end.x).toBeLessThan(intake.x);
-    expect(end.z).toBeGreaterThan(120);
+    expect(end.z).toBeGreaterThan(caralLength(120));
   });
 
   it('irrigates along the whole trace and nowhere else', () => {

@@ -2300,6 +2300,12 @@ export class WorldViewDecor {
       isReserved: (px, pz) => this.game.isReserved(px, pz),
       isWalkable: (px, pz) => this.game.pathfinder.isWalkable(px, pz),
       getHeight: (px, pz) => this.game.terrain.getHeight(px, pz),
+      getMoisture: (px, pz) => this.game.terrain.getMoisture(px, pz),
+      isBlocked: (px, pz) =>
+        [...(this.game.siteDef?.blockers ?? []), ...CARAL_KIT_BLOCKERS].some(
+          (blocker: { x: number; z: number; w: number; d: number }) =>
+            Math.abs(px - blocker.x) <= blocker.w / 2 + 1 && Math.abs(pz - blocker.z) <= blocker.d / 2 + 1,
+        ),
       isOccupied: (px, pz) =>
         [...(this.game.siteDef?.blockers ?? []), ...CARAL_KIT_BLOCKERS].some(
           (blocker: { x: number; z: number; w: number; d: number }) =>

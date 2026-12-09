@@ -105,7 +105,7 @@ import { SettlementOverlay } from '../rendering/SettlementOverlay';
 import { SettlementDressing } from '../rendering/SettlementDressing';
 import { VALLEY_FIELD_MARGIN, type CaralValleyPlan } from '../model/defs/caralValley';
 import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
-import { getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
+import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
@@ -2227,7 +2227,9 @@ export class Game {
     this.lastAmbienceAt = now;
     const kind = ambienceForSite(this.siteDef?.id, this.settings.mapType);
     const caralShore = kind === 'coast' && this.siteDef?.environs?.valley === 'caral';
-    const level = caralShore ? 1 - Math.max(0, Math.min(1, (target.x - 18) / 45)) : 0.7;
+    // The surf fades over the 45 m of beach east of the coastline (authored on the 256 m transect).
+    const shore = (target.x / CARAL_STRETCH - 18) / 45;
+    const level = caralShore ? 1 - Math.max(0, Math.min(1, shore)) : 0.7;
     this.audio.setAmbience(kind, level);
   }
 

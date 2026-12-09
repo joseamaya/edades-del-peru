@@ -7,6 +7,7 @@ import { CUSCO_CITY_PLAZA } from '../src/model/defs/cuscoCity';
 import { headlessMission } from './headless';
 import { CARAL_CAMP_BLOCKERS, CARAL_CITY_HOUSE_BLOCKERS } from '../src/model/defs/caralCity';
 import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR } from '../src/model/defs/chavinCity';
+import { caralLength } from '../src/model/defs/sites';
 
 describe('headless Game', () => {
   it('runs an AI-vs-AI match without DOM or renderer', () => {
@@ -153,12 +154,12 @@ describe('seasonal water', () => {
   it('keeps the sea level while the Supe follows the drought', () => {
     const game = caralGame();
     const sea = game.mapProfile.water.level;
-    expect(game.waterSurfaceAt(10, 128), 'the Pacific starts at sea level').toBe(sea);
+    expect(game.waterSurfaceAt(caralLength(10), caralLength(128)), 'the Pacific starts at sea level').toBe(sea);
     game.startEnvironmentalEvent('drought');
     for (let i = 0; i < 45; i++) game.updateEnvironment(1);
     expect(game.environment.drought).toBe(1);
-    expect(game.waterSurfaceAt(10, 128), 'the Pacific does not follow the Supe').toBe(sea);
-    expect(game.waterSurfaceAt(70, 128), 'the river does drop').toBeLessThan(sea);
+    expect(game.waterSurfaceAt(caralLength(10), caralLength(128)), 'the Pacific does not follow the Supe').toBe(sea);
+    expect(game.waterSurfaceAt(caralLength(70), caralLength(128)), 'the river does drop').toBeLessThan(sea);
     game.destroy();
     setAutoStart(true);
   });
@@ -205,18 +206,20 @@ describe('Tambotoco stream ford', () => {
 describe('Supe fords', () => {
   it('keeps the river continuous and walkable at the crossings', () => {
     const game = caralGame();
+    // Authored on the 256 m transect (the northern ford at z 64, the Supe at x 70), stretched to 320 m.
+    const at = (x: number, z: number) => [caralLength(x), caralLength(z)] as const;
     // The bar sits under the waterline (so the river reads as continuous) but the pathfinder wades it.
-    expect(game.isFordAt(70, 64)).toBe(true);
-    expect(game.terrain.isWater(70, 64)).toBe(true);
-    expect(game.pathfinder.isWalkable(70, 64), 'the ford is crossable').toBe(true);
+    expect(game.isFordAt(...at(70, 64))).toBe(true);
+    expect(game.terrain.isWater(...at(70, 64))).toBe(true);
+    expect(game.pathfinder.isWalkable(...at(70, 64)), 'the ford is crossable').toBe(true);
     // Off the ford the channel is open water and stays impassable.
-    expect(game.isFordAt(70, 54)).toBe(false);
-    expect(game.pathfinder.isWalkable(70, 54), 'deep water is not').toBe(false);
+    expect(game.isFordAt(...at(70, 54))).toBe(false);
+    expect(game.pathfinder.isWalkable(...at(70, 54)), 'deep water is not').toBe(false);
     // Bank to bank: the route the units take crosses the ford instead of stopping at the water.
-    const route = game.pathfinder.pathfind(55, 64, 85, 64);
+    const route = game.pathfinder.pathfind(...at(55, 64), ...at(85, 64));
     expect(route.length, 'a route exists across the Supe').toBeGreaterThan(0);
     expect(
-      route.some((point) => Math.abs(point.z - 64) <= 4.5),
+      route.some((point) => Math.abs(point.z - caralLength(64)) <= caralLength(4.5)),
       'it crosses on the ford',
     ).toBe(true);
     game.destroy();
