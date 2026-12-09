@@ -859,11 +859,19 @@ export class WorldViewDecor {
             asset: CARAL_WORKER_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          // The people of Cusco: men and women, a warrior now and then and an amauta.
+          // The people who come to the House of the Sun: priests, a llama led to the offering, a warrior of the
+          // town and a chasqui. None wears the worker's dress, so no one takes them for the player's workers.
           const townsfolk = (index: number): CrewCast => {
-            if (index % 5 === 3) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
-            if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
-            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_scout_m' : 'inca_worker_f' };
+            switch (index % 4) {
+              case 0:
+                return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
+              case 1:
+                return { asset: 'llama', variant: 'caravan' };
+              case 2:
+                return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
+              default:
+                return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_scout_m' };
+            }
           };
           const crew = (spec: (typeof YAHUAR_CREWS)[keyof typeof YAHUAR_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
