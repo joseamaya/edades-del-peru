@@ -616,7 +616,7 @@ test('plays m4 Wari with real construction and the provincial network', async ({
   });
 
   expect(out.setup, JSON.stringify(out)).toBe(true);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('wari_site');
   expect(out.terraces, JSON.stringify(out)).toBe('completed');
   expect(out.deposito, JSON.stringify(out)).toBe('completed');
@@ -829,7 +829,7 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
   // the siege 8:18, the regrouped army 9:45), locked to 9–20 like m6b and Lima.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('cusco_inca_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
@@ -1328,7 +1328,7 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
 
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.reached, JSON.stringify(out)).toBe(true);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('moche_site');
   expect(out.canal, JSON.stringify(out)).toBe('completed');
   expect(out.sown, JSON.stringify(out)).toBe('completed');
@@ -1517,7 +1517,7 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
   // slower, lands later).
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('quipaipan_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
@@ -1695,7 +1695,7 @@ test('plays La Defensa de Arica in four acts: the summons and the forts, the bom
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('arica_site');
   expect(out.ended, why).toBe(true);
   expect(out.won, why).toBe(true);
@@ -1905,7 +1905,7 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('miraflores_site');
   expect(out.ended, why).toBe(true);
   expect(out.won, why).toBe(true);
@@ -2111,7 +2111,7 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('brena_site');
   expect(out.ended, why).toBe(true);
   expect(out.won, why).toBe(true);
@@ -2544,7 +2544,7 @@ test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the
   // slower, lands later).
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('chimu_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
@@ -2783,7 +2783,7 @@ test('plays La Junta del Cusco in four acts: the expeditions, La Apacheta, the L
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('cusco_junta_site');
   expect(out.won, why).toBe(true);
   // The victory table reads totalLost as "Pérdidas": every royalist the player killed is a royalist loss.
@@ -2979,7 +2979,7 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('lima_site');
   expect(out.won, why).toBe(true);
   expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
@@ -3173,7 +3173,7 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('independence_site');
   expect(out.won, why).toBe(true);
   expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
@@ -3367,7 +3367,7 @@ test('plays El último bastión in four acts: Bellavista, the blockade, the adva
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('real_felipe_site');
   expect(out.won, why).toBe(true);
   expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
@@ -3566,7 +3566,7 @@ test('plays La quebrada in four acts: the village, the heights, the rancho and t
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('tarapaca_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
@@ -3879,7 +3879,7 @@ test('plays La Gran Rebelión in four acts: the provisions, Sangarará, the sieg
   // 9–20 like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('colonial_site');
   expect(out.baseHeight).toBeCloseTo(5, 1);
   expect(out.won, why).toBe(true);
@@ -4298,7 +4298,7 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
   // food 6:38, cargo 7:08, the way out 7:12, the flight 9:17), locked to 9–20 like Cusco 1536, m6b and Lima.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
+  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('vilcabamba_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
