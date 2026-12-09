@@ -119,6 +119,7 @@ const ANDEAN_CLIP_OVERRIDES: Record<AndeanRole, Partial<Record<RigClipState, str
   // A slinger throws: the old Punch_Jab made every hondero punch the air.
   ranged: { ...ANDEAN_NON_WORKER_CLIPS, attack: 'OverhandThrow' },
   amauta: { ...ANDEAN_NON_WORKER_CLIPS, attack: null },
+  villager: { ...ANDEAN_NON_WORKER_CLIPS, attack: null },
 };
 
 const FIELD_ROLE_CLIPS = {

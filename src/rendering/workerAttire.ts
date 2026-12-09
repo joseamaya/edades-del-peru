@@ -37,6 +37,12 @@ export interface CaralWorkerHandle extends RigVariantHandle {
  */
 export const CARAL_COTTON_SHADES = [0xffffff, 0xf2e4c6, 0xdcc49c, 0xc4a585] as const;
 let caralShadeCounter = 0;
+/**
+ * A villager's undyed cloth (`villager` role): the natural greys, browns and creams of camelid wool and cotton,
+ * not the culture's dyed colours the player's workers wear.
+ */
+export const VILLAGER_UNDYED_SHADES = [0xeee2c8, 0xcdb894, 0xa88a66, 0x8f8a80] as const;
+let villagerShadeCounter = 0;
 
 /** Hand tool by the kind of node being worked. Presentation only. */
 export type WorkerToolKind = 'stick' | 'axe' | 'maul';
@@ -317,6 +323,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     (andeanCulture ? andeanRoleForVariant(variant) : null) ??
     (variant.includes('_worker_') ? 'worker' : variant.includes('_scout_') ? 'scout' : 'ranged');
   const worker = !chasqui && !scout && (!andean || role === 'worker');
+  const villager = andean && role === 'villager';
   const male = variant.endsWith('_m');
   const tools = createRigAttireTools(root);
   const {
@@ -366,6 +373,15 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', CARAL_COTTON_SHADES[tunicShade]);
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', CARAL_COTTON_SHADES[lowerShade]);
     shadeKey = `|cotton${tunicShade}${lowerShade}`;
+  }
+  if (villager) {
+    const n = villagerShadeCounter++;
+    const shades = VILLAGER_UNDYED_SHADES.length;
+    const tunicShade = n % shades;
+    const lowerShade = (Math.floor(n / shades) + 1 + n) % shades;
+    tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', VILLAGER_UNDYED_SHADES[tunicShade]);
+    tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', VILLAGER_UNDYED_SHADES[lowerShade]);
+    shadeKey = `|undyed${tunicShade}${lowerShade}`;
   }
 
   const bandColor = new THREE.Color(palette ? palette.accent : chasqui ? 0xc8a040 : scout ? 0x9a5a3a : 0x8a3b2a);
@@ -421,9 +437,10 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     attach('spine_03', mantle, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
   }
 
-  if (spec && spec.manta !== 'none' && spine && palette) {
+  // A villager always wears the manta (a man's yacolla, a woman's lliklla) in the culture's colours.
+  if (spec && (spec.manta !== 'none' || villager) && spine && palette) {
     const mantaMat = makeMaterial(palette.accent, 0.95);
-    const height = spec.manta === 'long' ? 0.38 : 0.3;
+    const height = spec.manta === 'long' || (villager && !male) ? 0.38 : 0.3;
     const manta = new THREE.Mesh(
       trackGeometry(new THREE.CylinderGeometry(0.2, 0.27, height, 10, 1, true, Math.PI * 0.2, Math.PI * 1.6)),
       mantaMat,
@@ -543,7 +560,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     attach('hand_r', net, hand.clone().addScaledVector(toBody, 0.03));
   }
 
-  if (spec && palette && role !== 'worker' && role !== 'scout' && role !== 'amauta') {
+  if (spec && palette && role !== 'worker' && role !== 'scout' && role !== 'amauta' && role !== 'villager') {
     const soldier = role === 'soldier';
     const addMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, name: string): THREE.Mesh => {
       const mesh = new THREE.Mesh(trackGeometry(geometry), material);

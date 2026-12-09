@@ -140,6 +140,29 @@ import { type AuthoredSiteDef, type SiteBlocker, type SiteHeritageProxy } from '
 import { getMission } from '../campaign/defs/campaign';
 
 const AMBIENT_PROP_SEED = 7;
+/**
+ * Townspeople, pilgrims, processions and caravans draw up to this many times the figures their crew authors: the
+ * people of a town, not a handful (`SiteCrew`). Work crews keep their authored size. Each rigged figure costs
+ * about five draw calls, so a site whose scene bench has less room passes a smaller factor (`crowdFor`).
+ */
+const TOWN_CROWD = 2;
+/** Width (m) of the road a town crowd walks abreast on; a work crew keeps a narrow file to its heap. */
+const TOWN_LANES = 3;
+const WORK_LANES = 1.2;
+/** A crew's figures in a phase, multiplied for a town crowd (`factor`, `TOWN_CROWD` by default). */
+const crowdFor =
+  (phases: Record<string, number>, factor = TOWN_CROWD) =>
+  (phase: string) =>
+    Math.round((phases[phase] ?? 0) * factor);
+/**
+ * Room each site's scene bench leaves for the crowd (`scripts/bench_scene.mjs`, measured 2026-12-09): Chavín's
+ * apogee and Huari's patio groups were already near their draw-call caps, and Yahuar Pampa's opening near its
+ * triangle cap.
+ */
+const CROWD_CHAVIN = 1.4;
+const CROWD_WARI = 1;
+const CROWD_YAHUAR = 1.6;
+const CROWD_CHIMU = 1.8;
 const AMBIENT_FAUNA_SEED = 13;
 /** Visual-only ayllu stones: cap, minimum gap and seed salt (they reuse the `rock` instancer). */
 const AYLLU_STONE_LIMIT = 24;
@@ -456,8 +479,12 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(LIMA_1821_CREWS.diggers),
+            crew(LIMA_1821_CREWS.diggers, {
+              label: { title: 'Soldados de la Expedición Libertadora', detalle: 'Cavan la batería' },
+              laneWidth: WORK_LANES,
+            }),
             crew(LIMA_1821_CREWS.watch, {
+              label: { title: 'Centinelas de la Expedición', detalle: 'Vigilan la batería' },
               workersFor: () => 0,
               carry: false,
               speed: 0.8,
@@ -492,9 +519,16 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(JUNTA_CREWS.porters),
-            crew(JUNTA_CREWS.diggers),
+            crew(JUNTA_CREWS.porters, {
+              label: { title: 'Cargadores de las comunidades', detalle: 'Llevan víveres a la expedición' },
+              laneWidth: WORK_LANES,
+            }),
+            crew(JUNTA_CREWS.diggers, {
+              label: { title: 'Comuneros', detalle: 'Levantan la batería' },
+              laneWidth: WORK_LANES,
+            }),
             crew(JUNTA_CREWS.watch, {
+              label: { title: 'Milicianos de la Junta', detalle: 'Vigilan la batería' },
               workersFor: () => 0,
               cast: watch,
               carry: false,
@@ -526,9 +560,16 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(TUPAC_CREWS.porters),
-            crew(TUPAC_CREWS.diggers),
+            crew(TUPAC_CREWS.porters, {
+              label: { title: 'Cargadores de las comunidades', detalle: 'Llevan víveres al campamento rebelde' },
+              laneWidth: WORK_LANES,
+            }),
+            crew(TUPAC_CREWS.diggers, {
+              label: { title: 'Comuneros rebeldes', detalle: 'Levantan los parapetos del cerco' },
+              laneWidth: WORK_LANES,
+            }),
             crew(TUPAC_CREWS.watch, {
+              label: { title: 'Milicianos rebeldes', detalle: 'Vigilan la línea' },
               workersFor: () => 0,
               cast: watch,
               carry: false,
@@ -582,9 +623,16 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(REAL_FELIPE_CREWS.diggersA),
-            crew(REAL_FELIPE_CREWS.diggersB),
+            crew(REAL_FELIPE_CREWS.diggersA, {
+              label: { title: 'Soldados de Salom', detalle: 'Cavan las baterías del sitio' },
+              laneWidth: WORK_LANES,
+            }),
+            crew(REAL_FELIPE_CREWS.diggersB, {
+              label: { title: 'Soldados de Salom', detalle: 'Cavan las baterías del sitio' },
+              laneWidth: WORK_LANES,
+            }),
             crew(REAL_FELIPE_CREWS.watch, {
+              label: { title: 'Artilleros de Salom', detalle: 'Vigilan las baterías' },
               workersFor: () => 0,
               carry: false,
               speed: 0.8,
@@ -613,9 +661,16 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(ARICA_CREWS.diggersEast),
-            crew(ARICA_CREWS.diggersMorro),
+            crew(ARICA_CREWS.diggersEast, {
+              label: { title: 'Soldados de la guarnición', detalle: 'Levantan los parapetos de los fuertes' },
+              laneWidth: WORK_LANES,
+            }),
+            crew(ARICA_CREWS.diggersMorro, {
+              label: { title: 'Soldados de la guarnición', detalle: 'Levantan los parapetos del Morro' },
+              laneWidth: WORK_LANES,
+            }),
             crew(ARICA_CREWS.watch, {
+              label: { title: 'Centinelas de la guarnición', detalle: 'Vigilan los fuertes' },
               workersFor: () => 0,
               carry: false,
               speed: 0.8,
@@ -642,12 +697,19 @@ export class WorldViewDecor {
             asset: CARAL_WORKER_ASSET_ID,
             variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
           });
-          const crew = (spec: (typeof TARAPACA_CREWS)[keyof typeof TARAPACA_CREWS]) =>
+          const crew = (spec: (typeof TARAPACA_CREWS)[keyof typeof TARAPACA_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
               cast,
+              laneWidth: WORK_LANES,
+              ...options,
             });
-          this.spawnSiteCrews(current, [crew(TARAPACA_CREWS.rancho), crew(TARAPACA_CREWS.convoy)]);
+          this.spawnSiteCrews(current, [
+            crew(TARAPACA_CREWS.rancho, { label: { title: 'Rabonas y soldados', detalle: 'Llevan el rancho' } }),
+            crew(TARAPACA_CREWS.convoy, {
+              label: { title: 'Rabonas y soldados', detalle: 'Arman las cargas de la retirada' },
+            }),
+          ]);
         }
       }
       if (miraflores && def.phases) {
@@ -665,12 +727,19 @@ export class WorldViewDecor {
             asset: CARAL_WORKER_ASSET_ID,
             variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
           });
-          const crew = (spec: (typeof MIRAFLORES_CREWS)[keyof typeof MIRAFLORES_CREWS]) =>
+          const crew = (spec: (typeof MIRAFLORES_CREWS)[keyof typeof MIRAFLORES_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
               cast,
+              laneWidth: WORK_LANES,
+              ...options,
             });
-          this.spawnSiteCrews(current, [crew(MIRAFLORES_CREWS.trinchera), crew(MIRAFLORES_CREWS.ambulancia)]);
+          this.spawnSiteCrews(current, [
+            crew(MIRAFLORES_CREWS.trinchera, { label: { title: 'Reservistas', detalle: 'Cavan la trinchera' } }),
+            crew(MIRAFLORES_CREWS.ambulancia, {
+              label: { title: 'Soldados y mujeres de Lima', detalle: 'Atienden la ambulancia' },
+            }),
+          ]);
         }
       }
     }
@@ -713,8 +782,12 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(AYACUCHO_CREWS.porters),
+            crew(AYACUCHO_CREWS.porters, {
+              label: { title: 'Cargadores de las comunidades', detalle: 'Traen las raciones al ejército' },
+              laneWidth: WORK_LANES,
+            }),
             crew(AYACUCHO_CREWS.drill, {
+              label: { title: 'Soldados del Ejército Unido', detalle: 'Hacen la instrucción' },
               workersFor: () => 0,
               cast: soldier,
               carry: false,
@@ -723,7 +796,11 @@ export class WorldViewDecor {
               dwellClip: 'idle' as const,
               visibleDistance: 120,
             }),
-            crew(AYACUCHO_CREWS.bivouac, { cast: soldier }),
+            crew(AYACUCHO_CREWS.bivouac, {
+              cast: soldier,
+              label: { title: 'Soldados del Ejército Unido', detalle: 'Apilan la leña del vivac' },
+              laneWidth: WORK_LANES,
+            }),
           ]);
         }
       }
@@ -738,12 +815,17 @@ export class WorldViewDecor {
             asset: CARAL_WORKER_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const crew = (spec: (typeof BRENA_CREWS)[keyof typeof BRENA_CREWS]) =>
+          const crew = (spec: (typeof BRENA_CREWS)[keyof typeof BRENA_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
               cast: comunero,
+              laneWidth: WORK_LANES,
+              ...options,
             });
-          this.spawnSiteCrews(current, [crew(BRENA_CREWS.galgas), crew(BRENA_CREWS.acopio)]);
+          this.spawnSiteCrews(current, [
+            crew(BRENA_CREWS.galgas, { label: { title: 'Comuneros', detalle: 'Amontonan galgas en la ladera' } }),
+            crew(BRENA_CREWS.acopio, { label: { title: 'Comuneros', detalle: 'Llevan víveres al acopio' } }),
+          ]);
         }
       }
     }
@@ -769,7 +851,7 @@ export class WorldViewDecor {
           if (index % 5 === 4) return { asset: 'llama', variant: 'caravan' };
           if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_soldier_m' };
           if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'moche_scout_m' : 'moche_worker_f' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'moche_villager_m' : 'moche_villager_f' };
         };
         const crew = (spec: (typeof MOCHE_CREWS)[keyof typeof MOCHE_CREWS], options = {}) =>
           new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -785,12 +867,27 @@ export class WorldViewDecor {
           dwell: [3, 8] as [number, number],
           dwellClip: 'idle' as const,
           visibleDistance: 120,
+          laneWidth: TOWN_LANES,
         };
         this.spawnSiteCrews(current, [
-          crew(MOCHE_CREWS.adobeMakers),
-          crew(MOCHE_CREWS.fillCarriers),
-          crew(MOCHE_CREWS.townspeople, walkers),
-          crew(MOCHE_CREWS.procession, walkers),
+          crew(MOCHE_CREWS.adobeMakers, {
+            label: { title: 'Adoberos', detalle: 'Hacen adobes para la huaca' },
+            laneWidth: WORK_LANES,
+          }),
+          crew(MOCHE_CREWS.fillCarriers, {
+            label: { title: 'Cargadores', detalle: 'Rellenan la huaca' },
+            laneWidth: WORK_LANES,
+          }),
+          crew(MOCHE_CREWS.townspeople, {
+            ...walkers,
+            countForPhase: crowdFor(MOCHE_CREWS.townspeople.phases),
+            label: { title: 'Pobladores de Moche', detalle: 'Van y vienen entre las huacas' },
+          }),
+          crew(MOCHE_CREWS.procession, {
+            ...walkers,
+            countForPhase: crowdFor(MOCHE_CREWS.procession.phases),
+            label: { title: 'Procesión', detalle: 'Suben ofrendas a la huaca' },
+          }),
         ]);
       }
       if (def.id === 'chimu_site' && !this.game.headless) {
@@ -804,7 +901,7 @@ export class WorldViewDecor {
         const chimu = (index: number): CrewCast => {
           if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_soldier_m' };
           if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'moche_scout_m' : 'moche_worker_f' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'chimu_villager_m' : 'chimu_villager_f' };
         };
         // Under the Inca order: officials and soldiers of the Inca among the Chimú townspeople.
         const officials = (index: number): CrewCast => {
@@ -825,11 +922,25 @@ export class WorldViewDecor {
           dwell: [3, 8] as [number, number],
           dwellClip: 'idle' as const,
           visibleDistance: 120,
+          laneWidth: TOWN_LANES,
         };
         this.spawnSiteCrews(current, [
-          crew(CHIMU_CREWS.masons),
-          crew(CHIMU_CREWS.townspeople, { ...walkers, cast: chimu }),
-          crew(CHIMU_CREWS.officials, { ...walkers, cast: officials }),
+          crew(CHIMU_CREWS.masons, {
+            label: { title: 'Albañiles del Inca', detalle: 'Levantan el centro administrativo' },
+            laneWidth: WORK_LANES,
+          }),
+          crew(CHIMU_CREWS.townspeople, {
+            ...walkers,
+            cast: chimu,
+            countForPhase: crowdFor(CHIMU_CREWS.townspeople.phases, CROWD_CHIMU),
+            label: { title: 'Pobladores de Chan Chan', detalle: 'Van y vienen por la ciudad' },
+          }),
+          crew(CHIMU_CREWS.officials, {
+            ...walkers,
+            cast: officials,
+            countForPhase: crowdFor(CHIMU_CREWS.officials.phases, CROWD_CHIMU),
+            label: { title: 'Funcionarios y soldados del Inca', detalle: 'Recorren la ciudad bajo el orden inca' },
+          }),
         ]);
       }
     }
@@ -859,11 +970,13 @@ export class WorldViewDecor {
             asset: CARAL_WORKER_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          // The people of Cusco: men and women, a warrior now and then and an amauta.
+          // The people who come to the House of the Sun: men and women of the town in undyed cloth, a priest, a
+          // llama led to the offering and a warrior now and then.
           const townsfolk = (index: number): CrewCast => {
-            if (index % 5 === 3) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
-            if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
-            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_scout_m' : 'inca_worker_f' };
+            if (index % 6 === 2) return { asset: 'llama', variant: 'caravan' };
+            if (index % 6 === 4) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
+            if (index % 11 === 7) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
+            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_villager_m' : 'inca_villager_f' };
           };
           const crew = (spec: (typeof YAHUAR_CREWS)[keyof typeof YAHUAR_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -872,8 +985,14 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(YAHUAR_CREWS.masons),
+            crew(YAHUAR_CREWS.masons, {
+              label: { title: "Canteros de la mit'a", detalle: 'Llevan piedra labrada a la casa del Sol' },
+              laneWidth: WORK_LANES,
+            }),
             crew(YAHUAR_CREWS.townspeople, {
+              label: { title: 'Vecinos del Cusco', detalle: 'Van a la casa del Sol' },
+              countForPhase: crowdFor(YAHUAR_CREWS.townspeople.phases, CROWD_YAHUAR),
+              laneWidth: TOWN_LANES,
               workersFor: () => 0,
               cast: townsfolk,
               carry: false,
@@ -898,10 +1017,10 @@ export class WorldViewDecor {
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
           const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' });
-          // The court on the move: porters, women and a noble now and then.
+          // The court on the move: porters under their loads, the women of the court and a noble now and then.
           const court = (index: number): CrewCast => {
             if (index % 5 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
-            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f' };
+            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_villager_f' };
           };
           const crew = (spec: (typeof VILCABAMBA_CREWS)[keyof typeof VILCABAMBA_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -910,9 +1029,16 @@ export class WorldViewDecor {
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(VILCABAMBA_CREWS.masons),
-            crew(VILCABAMBA_CREWS.porters),
+            crew(VILCABAMBA_CREWS.masons, {
+              label: { title: 'Gente de la corte', detalle: 'Preparan las galgas' },
+              laneWidth: WORK_LANES,
+            }),
+            crew(VILCABAMBA_CREWS.porters, {
+              label: { title: 'Cargadores de la corte', detalle: 'Arman las cargas' },
+              laneWidth: WORK_LANES,
+            }),
             crew(VILCABAMBA_CREWS.watch, {
+              label: { title: 'Guardia inca', detalle: 'Vigila el refugio' },
               workersFor: () => 0,
               cast: watch,
               carry: false,
@@ -922,6 +1048,9 @@ export class WorldViewDecor {
               visibleDistance: 120,
             }),
             crew(VILCABAMBA_CREWS.court, {
+              label: { title: 'La corte en marcha', detalle: 'Cargadores, mujeres de la corte y nobles' },
+              countForPhase: crowdFor(VILCABAMBA_CREWS.court.phases),
+              laneWidth: TOWN_LANES,
               workersFor: () => 0,
               cast: court,
               speed: 0.85,
@@ -941,17 +1070,17 @@ export class WorldViewDecor {
         const townsfolk = (index: number): CrewCast => {
           if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'wari_soldier_m' };
           if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'wari_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_scout_m' : 'wari_worker_f' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_villager_m' : 'wari_villager_f' };
         };
         // The officiants walking to the D-shaped temple.
         const officiants = (index: number): CrewCast => ({
           asset: CARAL_WORKER_ASSET_ID,
-          variant: index % 3 === 0 ? 'wari_worker_f' : 'wari_amauta_m',
+          variant: index % 3 === 0 ? 'wari_villager_f' : 'wari_amauta_m',
         });
         // Herders driving llama trains with the provinces' goods.
         const caravan = (index: number): CrewCast =>
           index % 3 === 0
-            ? { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_worker_m' : 'wari_worker_f' }
+            ? { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_villager_m' : 'wari_villager_f' }
             : { asset: 'llama', variant: 'caravan' };
         const crew = (spec: (typeof WARI_CREWS)[keyof typeof WARI_CREWS], options = {}) =>
           new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -966,13 +1095,40 @@ export class WorldViewDecor {
           dwell: [3, 8] as [number, number],
           dwellClip: 'idle' as const,
           visibleDistance: 120,
+          laneWidth: TOWN_LANES,
         };
+        const town = (spec: { phases: Record<string, number> }) => crowdFor(spec.phases, CROWD_WARI);
         this.spawnSiteCrews(current, [
-          crew(WARI_CREWS.masons),
-          crew(WARI_CREWS.townspeople, { ...walkers, cast: townsfolk }),
-          crew(WARI_CREWS.mourners, { ...walkers, cast: townsfolk }),
-          crew(WARI_CREWS.procession, { ...walkers, cast: officiants, speed: 0.7 }),
-          crew(WARI_CREWS.caravans, { ...walkers, cast: caravan, speed: 0.8 }),
+          crew(WARI_CREWS.masons, {
+            label: { title: 'Albañiles wari', detalle: 'Levantan los patios' },
+            laneWidth: WORK_LANES,
+          }),
+          crew(WARI_CREWS.townspeople, {
+            ...walkers,
+            cast: townsfolk,
+            countForPhase: town(WARI_CREWS.townspeople),
+            label: { title: 'Pobladores de Huari', detalle: 'Van y vienen por la capital' },
+          }),
+          crew(WARI_CREWS.mourners, {
+            ...walkers,
+            cast: townsfolk,
+            countForPhase: town(WARI_CREWS.mourners),
+            label: { title: 'Deudos', detalle: 'Van a las tumbas de Cheqo Wasi' },
+          }),
+          crew(WARI_CREWS.procession, {
+            ...walkers,
+            cast: officiants,
+            speed: 0.7,
+            countForPhase: town(WARI_CREWS.procession),
+            label: { title: 'Oficiantes', detalle: 'Van al templo en D' },
+          }),
+          crew(WARI_CREWS.caravans, {
+            ...walkers,
+            cast: caravan,
+            speed: 0.8,
+            countForPhase: town(WARI_CREWS.caravans),
+            label: { title: 'Caravaneros', detalle: 'Traen en llamas los bienes de las provincias' },
+          }),
         ]);
       }
     }
@@ -1033,6 +1189,10 @@ export class WorldViewDecor {
             (x, z) => this.game.terrain.getHeight(x, z),
             CARAL_CAMP_ROUTE,
             CARAL_CAMP_STATIONS,
+            {
+              label: { title: 'Cargadores de Caral', detalle: 'Llevan shicras a la Pirámide Mayor' },
+              laneWidth: WORK_LANES,
+            },
           ),
         ]);
       }
@@ -1053,21 +1213,25 @@ export class WorldViewDecor {
         const pilgrim = (index: number): CrewCast => {
           if (index % 4 === 3) return { asset: 'llama', variant: 'caravan' };
           if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'chavin_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'chavin_scout_m' : 'chavin_worker_f' };
+          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'chavin_villager_m' : 'chavin_villager_f' };
         };
         const camp = (crew: (typeof CHAVIN_CREWS)['oldTemple']) =>
           new SiteCrew(this.game.scene, heightAt, crew.route, crew.stations, {
             countForPhase: (phase) => crew.phases[phase] ?? 0,
             cast: mason,
+            label: { title: 'Canteros de Chavín', detalle: 'Llevan piedra al templo' },
+            laneWidth: WORK_LANES,
           });
         const walk = CHAVIN_CREWS.pilgrims;
         this.spawnSiteCrews(current, [
           camp(CHAVIN_CREWS.oldTemple),
           camp(CHAVIN_CREWS.newTemple),
           new SiteCrew(this.game.scene, heightAt, walk.route, walk.stations, {
-            countForPhase: (phase) => walk.phases[phase] ?? 0,
+            countForPhase: crowdFor(walk.phases, CROWD_CHAVIN),
             workersFor: () => 0,
             cast: pilgrim,
+            label: { title: 'Peregrinos', detalle: 'Caminan a la Plaza Circular con ofrendas' },
+            laneWidth: TOWN_LANES,
             carry: false,
             speed: 0.9,
             dwell: [3, 9],
@@ -1099,9 +1263,16 @@ export class WorldViewDecor {
             ...options,
           });
         this.spawnSiteCrews(current, [
-          crew(CUSCO_1536_CREWS.porters),
-          crew(CUSCO_1536_CREWS.diggers),
+          crew(CUSCO_1536_CREWS.porters, {
+            label: { title: 'Cargadores de Manco Inca', detalle: 'Llenan las qollqas' },
+            laneWidth: WORK_LANES,
+          }),
+          crew(CUSCO_1536_CREWS.diggers, {
+            label: { title: 'Gente de Manco Inca', detalle: 'Levantan las barricadas del cerco' },
+            laneWidth: WORK_LANES,
+          }),
           crew(CUSCO_1536_CREWS.watch, {
+            label: { title: 'Guerreros de Manco Inca', detalle: 'Vigilan la línea' },
             workersFor: () => 0,
             cast: watch,
             carry: false,
@@ -1137,9 +1308,16 @@ export class WorldViewDecor {
             ...options,
           });
         this.spawnSiteCrews(current, [
-          crew(QUIPAIPAN_CREWS.porters),
-          crew(QUIPAIPAN_CREWS.masons),
+          crew(QUIPAIPAN_CREWS.porters, {
+            label: { title: 'Cargadores del ejército de Atahualpa', detalle: 'Llenan las qollqas' },
+            laneWidth: WORK_LANES,
+          }),
+          crew(QUIPAIPAN_CREWS.masons, {
+            label: { title: 'Gente del ejército de Atahualpa', detalle: 'Levantan el campamento' },
+            laneWidth: WORK_LANES,
+          }),
           crew(QUIPAIPAN_CREWS.guard, {
+            label: { title: 'Guardia de Atahualpa', detalle: 'Vigila el campamento' },
             workersFor: () => 0,
             cast: guard,
             carry: false,
