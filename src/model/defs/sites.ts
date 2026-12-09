@@ -49,6 +49,7 @@ import {
   vilcabambaWorksBlockers,
 } from './vilcabambaWorks';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
+import { YAHUAR_SITE_GROUND, YAHUAR_SITE_HEIGHTMAP } from './yahuarRelief';
 import type { SitePhasePlan } from './sitePhases';
 import {
   CARAL_COAST_STEP,
@@ -98,14 +99,7 @@ import {
   CHANCA_HEIGHTMAP_SIZE,
   CHANCA_HEIGHTMAP_WORLD_SIZE,
 } from './chancaHeightmap';
-import {
-  CHANCA_SITE_GROUND,
-  CHANCA_SITE_HEIGHTMAP,
-  YAHUAR_MAP_SIZE,
-  chancaLength,
-  chancaPoint,
-  yahuarPoint,
-} from './chancaSite';
+import { YAHUAR_MAP_SIZE, chancaLength, chancaPoint, yahuarPoint } from './chancaSite';
 import {
   CHIMU_GROUND,
   CHIMU_GROUND_SIZE,
@@ -788,13 +782,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 })),
     cameraHeight: chancaLength(48),
     framing: 'site-biased',
-    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`) and stretched over the
-    // 320 m pilot map (`YAHUAR_MAP_SIZE`); Vilcabamba keeps the authored field on 256 m.
+    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`), stretched over the
+    // 320 m pilot map (`YAHUAR_MAP_SIZE`) and sculpted with Cusco's relief (`yahuarRelief.ts`: Sacsayhuamán,
+    // Carmenca, the platforms); Vilcabamba keeps the authored field on 256 m.
     heightField: {
       size: CHANCA_HEIGHTMAP_SIZE,
       worldSize: YAHUAR_MAP_SIZE,
-      heights: CHANCA_SITE_HEIGHTMAP,
-      ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_SITE_GROUND },
+      heights: YAHUAR_SITE_HEIGHTMAP,
+      ground: { size: CHANCA_GROUND_SIZE, weights: YAHUAR_SITE_GROUND },
     },
     pathCellSize: 1,
     // The Cusco of the mission: the Killke town, the Carmenca pircas, then Pachacútec's House of the Sun.

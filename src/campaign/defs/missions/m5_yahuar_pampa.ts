@@ -39,7 +39,7 @@ const CHANCA_WAVE_SOUTH = {
 };
 /** The hills east of the city, where the onlookers came down from. */
 /**
- * The Killke town's quarters round the pampa (`yahuarCusco.ts`): the hollow to the north, the kanchas north and
+ * The Killke town's quarters round the pampa (`yahuarCusco.ts`): Carmenca's spur, the upper town to the north, the kanchas north and
  * south of the Inticancha with the masons' yard, the southern edge and the storehouses up the eastern slope.
  * Trees, stone and the player's buildings keep off them. World metres, normalised to the map.
  */
@@ -50,12 +50,18 @@ const townKeepout = (x: number, z: number, rx: number, rz: number) => ({
   rz: rz / YAHUAR_MAP_SIZE,
 });
 const TOWN_KEEPOUTS = [
+  townKeepout(172.5, 137.5, 22.5, 22),
   townKeepout(216, 160, 19.5, 11),
   townKeepout(258, 155, 19, 11),
   townKeepout(258, 214.5, 19, 11),
   townKeepout(216, 246, 19.5, 11),
   townKeepout(294, 211.5, 4.5, 15),
 ];
+/**
+ * Open ground no tree or outcrop is scattered on: the plaza (Huacaypata) round the opening base and the pampa
+ * west and south of it, where the columns fight. The stone is cut up the hill (`quarries`).
+ */
+const OPEN_GROUND = [townKeepout(211, 206, 25, 26), townKeepout(153, 213, 33, 27)];
 const ALLIES_HILLS = { dx: yahuarLength(226), dz: yahuarLength(128) };
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
@@ -178,6 +184,7 @@ export const m5YahuarPampa: MissionDef = {
         { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
         { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
         ...TOWN_KEEPOUTS,
+        ...OPEN_GROUND,
       ],
       buildKeepout: [
         { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.085, rz: 0.075 },
@@ -186,6 +193,12 @@ export const m5YahuarPampa: MissionDef = {
         ...TOWN_KEEPOUTS,
       ],
     },
+    // The stone is cut on Sacsayhuamán's flank, over the city, as Cusco's builders did; the scatter leaves the
+    // plaza open, so the pircas' and the House of the Sun's stone is carried down the hill.
+    quarries: [
+      { x: 250 / YAHUAR_MAP_SIZE, z: 122 / YAHUAR_MAP_SIZE, amount: 500 },
+      { x: 272 / YAHUAR_MAP_SIZE, z: 136 / YAHUAR_MAP_SIZE, amount: 500 },
+    ],
     terrain: {
       flats: [
         { name: 'Pampa de Yahuar', x: CHANCA_CUSCO.x, z: CHANCA_CUSCO.z, rx: 0.15, rz: 0.12 },

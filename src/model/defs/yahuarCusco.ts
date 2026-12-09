@@ -60,6 +60,8 @@ const KANCHA_W = 18;
 const KANCHA_D = 16;
 const KANCHA_GATE = 2.4;
 const WALL_RUN = 6;
+/** The levelled platform under a kancha (`yahuarRelief.ts`): its outline and a metre round it. */
+export const KANCHA_PAD = { w: KANCHA_W + 2, d: KANCHA_D + 2 } as const;
 interface KanchaOptions {
   readonly flip?: boolean;
   /** An enclosure with nothing built inside (the Inticancha round its shrine). */
@@ -121,14 +123,20 @@ export function kanchaLayout(
  * Ancient Cuzco, 2004, on the Killke-period settlement under the Inca one). The stone city of fine masonry
  * comes after the war, with Pachacútec's rebuilding, so
  * these are fieldstone-and-mud compounds with thatched dwellings. The player's base stands on the pampa where
- * the plaza opens; the compounds ring it — two in the hollow to the north, two by the Inticancha on the
- * terrace, one south of it, two on the southern edge — and the storehouses climb the slope to the east.
+ * the plaza opens; the compounds ring it — two in the upper town to the north, two by the Inticancha on the
+ * terrace, one south of it, two on the southern edge, two on Carmenca's spur — and the storehouses climb the
+ * slope to the east. The relief under them (Sacsayhuamán, Carmenca, the platforms) is `yahuarRelief.ts`.
  * The plaza between the base and the Inticancha's gateway stays open ground.
  */
 const GATE_SOUTH = HALF_PI;
 const GATE_NORTH = -HALF_PI;
+const GATE_EAST = Math.PI;
 export const YAHUAR_KANCHAS: readonly { centre: { x: number; z: number }; rotY: number; flip?: boolean }[] = [
-  // The hollow north of the pampa, gateways up towards it.
+  // Carmenca, on the spur north-west of the plaza, gateways east towards the city; the Chanca columns come
+  // down past them (Cieza, Señorío, ch. XLV).
+  { centre: yahuarPoint({ x: 128, z: 120 }), rotY: GATE_EAST },
+  { centre: yahuarPoint({ x: 148, z: 100 }), rotY: GATE_EAST, flip: true },
+  // The upper town (Hanan Cusco), on the slope up to Sacsayhuamán, gateways down onto the plaza.
   { centre: yahuarPoint({ x: 180.8, z: 128 }), rotY: GATE_SOUTH },
   { centre: yahuarPoint({ x: 164.8, z: 128 }), rotY: GATE_SOUTH, flip: true },
   // North of the Inticancha on the terrace, gateways onto the lane along its wall.

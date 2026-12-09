@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { MISSIONS } from '../src/campaign/defs/campaign';
+import { CHANCA_HEIGHTMAP_SIZE } from '../src/model/defs/chancaHeightmap';
+import { YAHUAR_MAP_SIZE } from '../src/model/defs/chancaSite';
+import { AUTHORED_SITES } from '../src/model/defs/sites';
+import { KANCHA_PAD, YAHUAR_INTICANCHA, YAHUAR_KANCHAS } from '../src/model/defs/yahuarCusco';
+import {
+  YAHUAR_CARMENCA_HILL,
+  YAHUAR_SACSAYHUAMAN,
+  YAHUAR_SITE_GROUND,
+  YAHUAR_SITE_HEIGHTMAP,
+} from '../src/model/defs/yahuarRelief';
+import { MAX_WALKABLE_SLOPE } from '../src/game/Pathfinding';
+import { terrainSlope } from '../src/util/math';
+
+const N = CHANCA_HEIGHTMAP_SIZE;
+const height = (x: number, z: number) => {
+  const fx = (x / YAHUAR_MAP_SIZE) * (N - 1);
+  const fz = (z / YAHUAR_MAP_SIZE) * (N - 1);
+  const x0 = Math.min(N - 2, Math.floor(fx));
+  const z0 = Math.min(N - 2, Math.floor(fz));
+  const tx = fx - x0;
+  const tz = fz - z0;
+  const at = (ix: number, iz: number) => YAHUAR_SITE_HEIGHTMAP[iz * N + ix]!;
+  const a = at(x0, z0) + (at(x0 + 1, z0) - at(x0, z0)) * tx;
+  const b = at(x0, z0 + 1) + (at(x0 + 1, z0 + 1) - at(x0, z0 + 1)) * tx;
+  return a + (b - a) * tz;
+};
+const slope = (x: number, z: number) => terrainSlope(height, x, z, 2);
+
+const m5 = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
+const base = { x: m5.layout!.base!.x * YAHUAR_MAP_SIZE, z: m5.layout!.base!.z * YAHUAR_MAP_SIZE };
+
+describe('Yahuar Pampa relief', () => {
+  it('is the site the mission samples', () => {
+    expect(AUTHORED_SITES.chanca_site.heightField?.heights).toBe(YAHUAR_SITE_HEIGHTMAP);
+    expect(AUTHORED_SITES.chanca_site.heightField?.ground?.weights).toBe(YAHUAR_SITE_GROUND);
+    expect(YAHUAR_SITE_GROUND.length).toBe(AUTHORED_SITES.chanca_site.heightField!.ground!.size ** 2 * 4);
+  });
+
+  it('keeps the order of Cusco heights: Sacsayhuamán, Carmenca, the upper town, the plaza, the Inticancha', () => {
+    const sacsay = height(YAHUAR_SACSAYHUAMAN.x, YAHUAR_SACSAYHUAMAN.z);
+    const carmenca = height(YAHUAR_CARMENCA_HILL.x, YAHUAR_CARMENCA_HILL.z);
+    const plaza = height(base.x, base.z);
+    const inticancha = height(YAHUAR_INTICANCHA.x, YAHUAR_INTICANCHA.z);
+    expect(plaza).toBeCloseTo(5, 1);
+    expect(sacsay).toBeGreaterThan(carmenca + 5);
+    expect(carmenca).toBeGreaterThan(plaza + 5);
+    expect(inticancha).toBeLessThan(plaza - 1);
+    // The upper town's kanchas stand above the plaza, Carmenca's higher still.
+    const upper = YAHUAR_KANCHAS.filter((k) => k.centre.z < base.z - 30 && k.centre.x > 190 && k.centre.x < 240);
+    expect(upper.length).toBeGreaterThanOrEqual(2);
+    for (const k of upper) expect(height(k.centre.x, k.centre.z)).toBeGreaterThan(plaza);
+    const carmencaTown = YAHUAR_KANCHAS.filter((k) => k.centre.x < 190 && k.centre.z < base.z - 40);
+    expect(carmencaTown.length).toBeGreaterThanOrEqual(2);
+    for (const k of carmencaTown) expect(height(k.centre.x, k.centre.z)).toBeGreaterThan(plaza + 3);
+  });
+
+  it('levels a platform under every kancha and keeps the plaza flat', () => {
+    for (const k of YAHUAR_KANCHAS) {
+      const quarter = Math.abs(Math.sin(k.rotY)) > 0.5;
+      const hw = (quarter ? KANCHA_PAD.d : KANCHA_PAD.w) / 2 - 1;
+      const hd = (quarter ? KANCHA_PAD.w : KANCHA_PAD.d) / 2 - 1;
+      const h0 = height(k.centre.x, k.centre.z);
+      for (const [dx, dz] of [
+        [-hw, -hd],
+        [hw, -hd],
+        [-hw, hd],
+        [hw, hd],
+      ]) {
+        expect(
+          Math.abs(height(k.centre.x + dx!, k.centre.z + dz!) - h0),
+          `kancha at ${k.centre.x}, ${k.centre.z}`,
+        ).toBeLessThan(0.05);
+      }
+    }
+    for (let x = base.x - 15; x <= base.x + 25; x += 5) {
+      for (let z = base.z - 12; z <= base.z + 25; z += 5) expect(Math.abs(height(x, z) - 5)).toBeLessThan(0.3);
+    }
+  });
+
+  it('leaves the columns a walkable way down from their entries to the Cusco stand', () => {
+    const point = (p: { ref?: string; dx: number; dz: number }) =>
+      p.ref === 'player' ? { x: base.x + p.dx, z: base.z + p.dz } : { x: p.dx, z: p.dz };
+    let routes = 0;
+    for (const t of m5.triggers) {
+      for (const e of t.effects) {
+        if (e.type !== 'wave' || !e.spawn || !e.pos) continue;
+        const a = point(e.spawn as { ref?: string; dx: number; dz: number });
+        const b = point(e.pos as { ref?: string; dx: number; dz: number });
+        const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z));
+        for (let i = 0; i <= steps; i++) {
+          const x = a.x + ((b.x - a.x) * i) / steps;
+          const z = a.z + ((b.z - a.z) * i) / steps;
+          expect(slope(x, z), `${t.id} at ${x.toFixed(0)}, ${z.toFixed(0)}`).toBeLessThan(MAX_WALKABLE_SLOPE);
+        }
+        routes++;
+      }
+    }
+    expect(routes).toBeGreaterThanOrEqual(3);
+  });
+
+  it('cuts the hills in walkable andenes and floods nothing', () => {
+    const water = 2.2;
+    let steep = 0;
+    let cells = 0;
+    for (let x = 150; x <= 300; x += 2) {
+      for (let z = 60; z <= 260; z += 2) {
+        expect(height(x, z), `${x}, ${z}`).toBeGreaterThan(water + 0.4);
+        cells++;
+        if (slope(x, z) > MAX_WALKABLE_SLOPE) steep++;
+      }
+    }
+    // Only the odd crest may be too steep to climb.
+    expect(steep / cells).toBeLessThan(0.01);
+  });
+});

@@ -39,10 +39,17 @@ Cusco; Cieza, _Señorío_ ch. XLV: Vilcaconga and Carmenca). Vilcabamba reuses t
 - **Cusco and the pampa** (south-east): the base, the four fortresses and the defending line; the Killke
   town and the Inticancha on the terrace east of the plaza (`YAHUAR_INTICANCHA`, `(205, 148)`, gateway facing
   west), and the Carmenca approach north-west of the base (`YAHUAR_CARMENCA`, `(139, 142)`). The town is a
-  ring of seven kanchas round the pampa (`YAHUAR_KANCHAS`): two in the hollow to the north, two north and one
+  ring of nine kanchas round the pampa (`YAHUAR_KANCHAS`): two on Carmenca's spur, two in the upper town to the north, two north and one
   south of the Inticancha on the terrace, two on the southern edge, with storehouses up the eastern slope.
   The plaza between the base and the Inticancha's gateway stays open, and the west, where the columns come
   in, stays clear. The mission's keepouts (`TOWN_KEEPOUTS`) keep trees, stone and buildings off the town.
+- **Relief** (`src/model/defs/yahuarRelief.ts`, Yahuar only; Vilcabamba keeps the shared field): Sacsayhuamán
+  rises north of the city (~23 m against the plaza's 5), Carmenca's spur north-west (~12 m), where the
+  Carmenca column comes down past the pircas, and the upper town (Hanan Cusco) climbs from the plaza towards
+  Sacsayhuamán. The Inticancha stays on its terrace below the plaza (3 m). Sacsayhuamán's southern flank and
+  Carmenca's eastern one are cut in 2 m andenes; every kancha stands on a levelled platform. The plaza and
+  the pampa west and south of it, where the columns fight, stay flat, and every slope the columns cross stays
+  under `MAX_WALKABLE_SLOPE` (`tests/yahuar-relief.test.ts`). Heights keep Cusco's order, not its scale.
 - **Chanca camp and pucará** (north-west): the authored `chanca_site`, standing in for Ichupampa, and the
   approach pampa.
 - **Andahuaylas pursuit point** (far west): the destination that closes Act III. It is a reach point,
@@ -65,7 +72,7 @@ itself, moved by four phases (`YAHUAR_PHASE_PLAN` in `src/model/defs/yahuarCusco
 
 | Phase           | Set by                | What stands                                                                                                                                 |
 | --------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `killke`        | start                 | The Killke town (Killke kit): seven walled kanchas and the old Inticancha shrine in its enclosure; a fieldstone heap marks Carmenca         |
+| `killke`        | start                 | The Killke town (Killke kit): nine walled kanchas and the old Inticancha shrine in its enclosure; a fieldstone heap marks Carmenca          |
 | `defences`      | `a1_pircas` work turn | Three low pircas across the Carmenca approach, with gaps for sallies (Wari kit `pukara_wall`, scaled)                                       |
 | `rebuild_works` | `a4_desmonte`         | The shrine, its enclosure and the pircas are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard` |
 | `coricancha`    | `a4_obra` work turn   | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                                       |
