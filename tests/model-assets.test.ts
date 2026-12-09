@@ -624,6 +624,10 @@ describe('rigged model assets', () => {
     expect(rig.referenceSpeed('walk')).toBe(2.4);
     expect(rig.referenceSpeed('run')).toBe(4.2);
     expect(rig.runSpeedThreshold()).toBe(3.8);
+    // The mount charges at the gallop at any pace; the foot rigs jog only at a jog's pace.
+    expect(rig.chargeRuns()).toBe(true);
+    expect(MODEL_ASSET_DEFS.caral_worker.chargeRuns).toBeUndefined();
+    expect(MODEL_ASSET_DEFS.tambotoco_hero.chargeRuns).toBeUndefined();
     const coatOf = (root: THREE.Object3D): number | null => {
       let hex: number | null = null;
       root.traverse((o) => {
