@@ -354,7 +354,9 @@ export class UnitView {
       const speed = Math.hypot(u.vel.x, u.vel.z);
       // Preparing a field is digging with the stick, not raising a building: play the work clip.
       const tilling = working && order === 'build' && !!u.ctx?.buildings.get(u.orderQueue[0]?.entityId ?? -1)?.isFarm;
-      const charging = order === 'attack' || order === 'attack_move';
+      // A mount charges at the gallop; a man on foot jogs only at a jog's pace (the jog slowed to a march
+      // floats between strides, as if he hopped).
+      const charging = (order === 'attack' || order === 'attack_move') && this.rig.chargeRuns();
       const running = this.rig.hasState('run') && (charging || speed > this.rig.runSpeedThreshold());
       const state = rigClipStateFor({
         moving: speed > 0.15,
