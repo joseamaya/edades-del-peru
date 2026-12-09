@@ -19,6 +19,7 @@ import {
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
 import { paintBodyUnderGarments, type PaintRegion } from './bodyPaint';
+import { createWorkerLoad, workerLoadFor, type WorkerLoad, type WorkerLoadHandle } from './workerLoads';
 
 export { EARLY_SPANISH_COAT };
 
@@ -448,19 +449,11 @@ export function dressUniform(
     if (weapon && (weaponKind === 'musket' || isRifle)) firearm = firearmGrip(rig, weapon, role === 'ranged');
   }
 
-  let carry: THREE.Group | null = null;
-  let carryBag: THREE.Mesh | null = null;
+  // Cabuya sack, hide capacho, firewood bundle or basket (`workerLoads.ts`), one vertex-coloured draw.
+  let carry: WorkerLoadHandle | null = null;
   if (role === 'worker' && spine) {
-    carry = new THREE.Group();
-    carry.name = 'attire_post_carry';
-    carry.visible = false;
-    const carryMat = material(0x8a6a3a, 0.95);
-    carryBag = new THREE.Mesh(track(new THREE.BoxGeometry(0.22, 0.26, 0.16)), carryMat);
-    carry.add(carryBag);
-    const flap = new THREE.Mesh(track(new THREE.BoxGeometry(0.23, 0.05, 0.17)), material(0x6b4a2f, 0.9));
-    flap.position.y = 0.13;
-    carry.add(flap);
-    attach('spine_03', carry, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z - 0.17));
+    carry = createWorkerLoad('attire_post_carry', { style: 'colonial' }, tools.vertexMaterial(0.95));
+    attach('spine_03', carry.group, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z - 0.17));
   }
 
   // The weapon and the carry bundle toggle visibility with the task, so they keep their own draw.
@@ -476,16 +469,17 @@ export function dressUniform(
   bodyOnlyShadows(root);
 
   let task: RigClipState = 'idle';
+  let carrying = false;
+  let load: WorkerLoad = 'food';
   return {
-    setCarrying(next: boolean, color?: number): void {
-      if (!carry) return;
-      carry.visible = next;
-      if (next && color !== undefined && carryBag) {
-        (carryBag.material as THREE.MeshStandardMaterial).color.setHex(color);
-      }
+    setCarrying(next: boolean, _color?: number, resource?: string): void {
+      carrying = next;
+      load = workerLoadFor(resource);
+      carry?.set(carrying ? load : null, task);
     },
     setTask(next: RigClipState): void {
       task = next;
+      carry?.set(carrying ? load : null, task);
       const weapon = root.getObjectByName('attire_post_weapon');
       if (weapon) weapon.visible = task !== 'build';
     },

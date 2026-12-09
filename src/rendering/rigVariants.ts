@@ -17,7 +17,7 @@ import { dressVehicle } from './vehicleAttire';
 import { dressCaralWorker } from './workerAttire';
 
 export interface RigVariantHandle {
-  /** `resource` names the load ('stone' swaps the bundle for a shicra on the Andean worker). */
+  /** `resource` names the load: `food`, `fish`, `wood`, `stone` or `silver` (see `workerLoads.ts`). */
   setCarrying?(carrying: boolean, color?: number, resource?: string): void;
   setTask?(state: RigClipState): void;
   /** Kind of the resource node being worked ('fishing' swaps the tool for a net), or null. */
