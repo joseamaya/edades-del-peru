@@ -25,7 +25,8 @@ test('options and campaign labels come from the i18n table', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'OPCIONES' })).toBeVisible();
   await expect(page.getByText('Efectos cinematográficos')).toBeVisible();
   await expect(page.getByText('Velocidad de cámara')).toBeVisible();
-  await expect(page.locator('.ed-menu-kicker', { hasText: 'ATAJOS' })).toBeVisible();
+  // The options are grouped in sections since #776; the hotkeys section is titled by its own heading.
+  await expect(page.locator('.ed-opt-section h3', { hasText: 'ATAJOS' })).toBeVisible();
   await page.getByRole('button', { name: 'Volver' }).click();
 
   await page.getByRole('button', { name: /Campañas/ }).click();

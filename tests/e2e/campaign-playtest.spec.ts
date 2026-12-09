@@ -2121,7 +2121,9 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
 test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and the House of the Sun', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  // The 320 m pilot map, the laboured pircas and the four acts take ~2 min locally and 4–5 min on the CI
+  // runners, where 300 s left no margin (2026-12-09: 4.1 min on one run, over 5 on another).
+  test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);

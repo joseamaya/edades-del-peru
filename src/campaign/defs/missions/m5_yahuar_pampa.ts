@@ -62,6 +62,18 @@ const TOWN_KEEPOUTS = [
  * west and south of it, where the columns fight. The stone is cut up the hill (`quarries`).
  */
 const OPEN_GROUND = [townKeepout(211, 206, 25, 26), townKeepout(153, 213, 33, 27)];
+/** The player's seat on the plaza, in world metres (`CHANCA_CUSCO` on the 320 m map). */
+const YAHUAR_SEAT = { x: CHANCA_CUSCO.x * YAHUAR_MAP_SIZE, z: CHANCA_CUSCO.z * YAHUAR_MAP_SIZE };
+/**
+ * The four pucarás on the plaza's rim, in world metres: two on the northern rim under the upper town (outside the
+ * Carmenca ring the pircas go in), and west and south-west over the pampa. None stands on the plaza itself.
+ */
+const PLAZA_PUCARAS = [
+  { x: 197, z: 178 },
+  { x: 181, z: 206 },
+  { x: 188, z: 231 },
+  { x: 221, z: 177 },
+];
 const ALLIES_HILLS = { dx: yahuarLength(226), dz: yahuarLength(128) };
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
@@ -227,12 +239,13 @@ export const m5YahuarPampa: MissionDef = {
   startingResources: { food: 700, wood: 600, silver: 400, stone: 60 },
   start: {
     enemyOpeningUnits: false,
-    buildings: [
-      { kind: BuildingKind.FORTRESS, dx: -chancaLength(9), dz: -chancaLength(7) },
-      { kind: BuildingKind.FORTRESS, dx: chancaLength(9), dz: -chancaLength(7) },
-      { kind: BuildingKind.FORTRESS, dx: -chancaLength(9), dz: chancaLength(7) },
-      { kind: BuildingKind.FORTRESS, dx: chancaLength(9), dz: chancaLength(7) },
-    ],
+    // The pucarás stand on the plaza's rim, over the western approaches the columns come by, and the
+    // Huacaypata between them stays open ground (`openPlaza`).
+    buildings: PLAZA_PUCARAS.map((p) => ({
+      kind: BuildingKind.FORTRESS,
+      dx: p.x - YAHUAR_SEAT.x,
+      dz: p.z - YAHUAR_SEAT.z,
+    })),
     units: [
       { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(8), dz: chancaLength(8), tag: 'cusi_yupanqui', count: 1 },
       { kind: UnitKind.SOLDIER, dx: chancaLength(6), dz: chancaLength(10), count: 12 },
@@ -285,6 +298,8 @@ export const m5YahuarPampa: MissionDef = {
   ],
   // The pircas are piled up by the workers, not dropped in place like the generic wall segments.
   labouredBuildings: [BuildingKind.WALL, BuildingKind.GATE],
+  // The seat stands on the Huacaypata, the town's open ground: no plots or household props round it.
+  openPlaza: true,
   // A low fieldstone parapet, not the generic crenellated wall.
   buildingModels: { [BuildingKind.WALL]: { type: 'pirca' } },
   buildingNames: {

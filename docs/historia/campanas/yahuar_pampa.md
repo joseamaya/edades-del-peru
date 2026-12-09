@@ -36,6 +36,12 @@
   Inticancha y las casas de los incas anteriores. La ciudad de piedra labrada vino después, con la
   reconstrucción de Pachacútec. Por eso el juego dibuja kanchas de pirca y barro con casas de techo de ichu
   (kit killke): nueve alrededor de la plaza, la Inticancha cercada y qollqas en la ladera.
+- **La plaza**: la Huacaypata era el espacio abierto del pueblo, de reunión y de rito; las chacras quedaban
+  fuera, en el fondo del valle y en los andenes. La gran plaza doble (Haukaypata y Kusipata, a ambos lados del
+  Saphy) con su suelo de arena traída de la costa y su ushnu es obra de la reconstrucción de Pachacútec (Polo
+  de Ondegardo; Betanzos), así que no se dibuja en 1438. En el juego la plaza queda despejada: sin parcelas ni
+  enseres alrededor de la sede, y los cuatro pucarás en su borde, hacia los accesos del oeste. Los vecinos que
+  van a la Inticancha son sacerdotes, un guerrero, un chasqui y una llama para la ofrenda, no obreros.
 - **El relieve**: el Cusco está en una ladera. Sacsayhuamán se alza al norte, el barrio alto (Hanan Cusco)
   sube hacia él y Carmenca (hoy Santa Ana) es la loma del noroeste, poblada, por donde bajaron los chancas
   (Cieza cap. XLV). La Inticancha queda por debajo de la plaza. El juego conserva ese orden de alturas a una
@@ -68,6 +74,7 @@
 | Cusi Yupanqui asume como Pachacútec e inicia la expansión                            | Documentado                                                                     | Sarmiento cap. XXVII; tradición inca                 |
 | Defensas en los accesos de Carmenca                                                  | Documentado (hoyos con piedras); las pircas las levanta el jugador, abstracción | Cieza cap. XLV; Sarmiento cap. XXVII                 |
 | Relieve: Sacsayhuamán al norte, Carmenca poblada al noroeste, la Inticancha más baja | Documentado (geografía del Cusco); alturas reducidas a escala de juego          | Cieza cap. XLV; Bauer 2004                           |
+| La plaza abierta, sin chacras; los pucarás en su borde                               | Plaza documentada; su forma en 1438 y los pucarás, abstracción                  | Betanzos; Polo de Ondegardo; Bauer 2004              |
 | El Cusco de antes de la guerra como pueblo de kanchas en torno a la plaza            | Documentado en líneas generales; trazado, número y tamaño de kanchas abstraídos | Sarmiento caps. XXX–XXXI; Betanzos; Bauer 2004       |
 | Pachacútec reconstruye la Inticancha como casa del Sol                               | Documentado por las crónicas                                                    | Sarmiento caps. XXX–XXXI                             |
 | Planta de la casa del Sol (kancha con muro curvo y tres salas)                       | Inferida de los muros conservados; salas simplificadas                          | Este dossier                                         |

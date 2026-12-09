@@ -31,6 +31,11 @@ export interface ModelAssetDefinition {
   readonly runReferenceSpeed?: number;
   /** Speed at which a rig with a `run` clip gallops; defaults to the shared threshold. */
   readonly runSpeedThreshold?: number;
+  /**
+   * An attack/attack_move order plays the `run` clip at any pace (a mount's charge gallop). Foot rigs leave
+   * it unset: a man charging at a march pace walks, since the jog slowed to his speed floats between strides.
+   */
+  readonly chargeRuns?: boolean;
   /** Optional one-shot clip used by `RigInstance.playDeath`. */
   readonly deathClip?: string;
   /** Optional one-shot hit reaction, played as a presentation overlay. */
@@ -165,6 +170,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
     walkReferenceSpeed: 2.4,
     runReferenceSpeed: 4.2,
     runSpeedThreshold: 3.8,
+    chargeRuns: true,
   },
   /**
    * Project-authored siege crew and vehicles. The source is
