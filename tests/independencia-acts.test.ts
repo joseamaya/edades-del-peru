@@ -17,13 +17,12 @@ describe('La Independencia in four acts', () => {
 
     const acts = M8.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
     expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
-      'Acto I',
       'Acto II',
       'Acto III',
       'Acto IV',
     ]);
     const images = acts.map((fx) => (fx.type === 'act' ? fx.image : undefined));
-    expect(new Set(images).size).toBe(4);
+    expect(new Set(images).size).toBe(3);
 
     expect(goal('a1_viveres')).toMatchObject({
       kind: 'deliver',

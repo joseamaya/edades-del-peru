@@ -1998,7 +1998,7 @@ export class Game {
     this.applyTerrainFarmYield(b);
     this.attachBuilding(b);
     b.beginConstruction();
-    if (BUILDING_DEFS[kind].instant) b.completeInstantly();
+    if (BUILDING_DEFS[kind].instant && !this.missionDef?.labouredBuildings?.includes(kind)) b.completeInstantly();
     this.addBuilding(b);
     this.registerObstacle(b);
     return b;

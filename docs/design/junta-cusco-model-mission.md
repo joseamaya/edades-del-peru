@@ -80,8 +80,8 @@ The match is locked to `HistoricalPeriod.INDEPENDENCE` and `Era.REPUBLIC`:
   (`cine-apacheta`, pan). It states the mission, not the defeat. Stills:
   `node scripts/capture_cinema.mjs --mission=m_junta_cusco [--only=cine-apacheta]`
   (shots in `scripts/cinema-shots/independencia.mjs`).
-- Four chapter cards with the documented dates. Acts I, III and IV use in-engine captures of the works
-  (`intro-viveres`, `intro-bateria`, `intro-umachiri`) made by `node scripts/capture_independencia_arc.mjs
+- Three chapter cards with the documented dates (Act I opens on the briefing). Acts III and IV use in-engine captures of the works
+  (`intro-bateria`, `intro-umachiri`) made by `node scripts/capture_independencia_arc.mjs
 --mission=m_junta_cusco`; Act II keeps `intro-apacheta`.
 - Victory: the royalist column is delayed and the leaders can withdraw; the epilogue states that the
   rebellion was defeated, Pumacahua was executed in Sicuani, the Angulo brothers and Béjar in Cusco, and

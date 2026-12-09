@@ -854,8 +854,11 @@ export class InputController {
     this.placeAndOrder(kind, x, z);
   }
 
-  /** Place one segment and send the selected workers to it. */
-  private placeAndOrder(kind: BuildingKind, x: number, z: number): Building | null {
+  /**
+   * Place one segment and send the selected workers to it. `queue` appends the build to their orders instead of
+   * replacing them, so a wall line is raised segment after segment rather than only its last one.
+   */
+  private placeAndOrder(kind: BuildingKind, x: number, z: number, queue = false): Building | null {
     const stats = getBuildingStats(kind, this.game.players[0].era);
     if (!this.game.canPlace(x, z, stats.size, kind)) return null;
     const b = this.commandPlace(kind, x, z);
@@ -871,7 +874,7 @@ export class InputController {
         kind: 'order',
         unitIds: [u.id],
         order: { kind: OrderKind.BUILD, entityId: b.id },
-        clear: true,
+        clear: !queue,
       });
     }
     return b;
@@ -882,13 +885,20 @@ export class InputController {
     const length = Math.hypot(b.x - a.x, b.z - a.z);
     const segments = Math.max(1, Math.ceil(length / WALL_SEGMENT_SPACING));
     let blocked = 0;
+    let placed = 0;
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
       const x = a.x + (b.x - a.x) * t;
       const z = a.z + (b.z - a.z) * t;
-      if (!this.placeAndOrder(BuildingKind.WALL, x, z)) blocked++;
+      // Every segment after the first is queued, so where the workers raise the wall (a mission's laboured
+      // pircas) the crew walks the line instead of building only its last segment.
+      if (this.placeAndOrder(BuildingKind.WALL, x, z, placed > 0)) placed++;
+      else blocked++;
     }
-    if (blocked > 0) this.game.hud.showToast(`${blocked} tramo(s) de muralla sin espacio`, 'warning');
+    if (blocked > 0) {
+      const name = this.game.buildingName(BuildingKind.WALL).toLowerCase();
+      this.game.hud.showToast(`${blocked} tramo(s) de ${name} sin espacio`, 'warning');
+    }
   }
 
   /** Place a building for player 0 through the command layer; returns the new building. */

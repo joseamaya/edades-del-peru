@@ -162,8 +162,8 @@ export const mTarapaca: MissionDef = {
     {
       kicker: 'Tarapacá · 27 de noviembre de 1879',
       title: 'La quebrada',
-      text: 'Tras perder el mar y ser derrotado en San Francisco (19 de noviembre), el ejército peruano se repliega por el desierto hasta el oasis de Tarapacá. Sin caballería ni artillería, la defensa se apoya en el pueblo y en las alturas de la quebrada.',
-      seconds: 15,
+      text: 'Tras perder el mar y ser derrotado en San Francisco (19 de noviembre), el ejército peruano se repliega por el desierto hasta el oasis de Tarapacá, con poca agua y menos comida. Sin caballería ni artillería, la defensa se apoya en el pueblo y en las alturas de la quebrada.',
+      seconds: 17,
       source: 'docs/historia/campanas/tarapaca.md',
       image: 'media/tarapaca/cine-quebrada.webp',
       motion: 'push',
@@ -370,19 +370,6 @@ export const mTarapaca: MissionDef = {
     },
   ],
   triggers: [
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 6 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · 27 de noviembre de 1879, mañana',
-          title: 'El pueblo',
-          image: 'media/tarapaca/intro-quebrada.webp',
-          text: 'El ejército peruano descansa en el oasis tras la marcha desde San Francisco, con poca agua y menos comida. Al amanecer, la columna de Ramírez sube por el fondo de la quebrada sobre el pueblo: sostenlo.',
-        },
-      ],
-    },
     {
       id: 't_intro',
       condition: { type: 'time', seconds: 8 },

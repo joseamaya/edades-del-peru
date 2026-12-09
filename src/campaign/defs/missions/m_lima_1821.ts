@@ -363,19 +363,6 @@ export const mLima1821: MissionDef = {
       ],
     },
     {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 14 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Junio–julio de 1821',
-          title: 'Los caminos de Lima',
-          image: 'media/lima-1821/intro-lurin.webp',
-          text: 'Cochrane bloquea el Callao y las montoneras rondan los valles: Lima vive de lo que entra por sus caminos. Corta el de Lurín y la capital sentirá el cerco; entonces la Expedición podrá entrar.',
-        },
-      ],
-    },
-    {
       id: 't_cortar',
       condition: { type: 'objective', objectiveId: 'a1_cortar', state: 'completed' },
       effects: [

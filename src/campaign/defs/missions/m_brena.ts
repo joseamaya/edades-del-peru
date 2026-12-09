@@ -380,19 +380,6 @@ export const mBrena: MissionDef = {
       ],
     },
     {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 4 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Sierra central, 1882',
-          title: 'Las comunidades',
-          image: 'media/brena/intro-mantaro.webp',
-          text: 'Lima ha caído y Cáceres ha salido a la sierra. En el valle del Mantaro la resistencia se apoya en las comunidades campesinas: organiza la red que dará víveres, combatientes y terreno.',
-        },
-      ],
-    },
-    {
       id: 't_intro',
       condition: { type: 'time', seconds: 6 },
       effects: [

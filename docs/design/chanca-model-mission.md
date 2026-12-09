@@ -19,10 +19,10 @@ Inticancha as the House of the Sun.
 
 | Act                             | Place               | Player action                                                                                                                          | Historical idea                                                                   |
 | ------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| I · Los que se quedaron         | Carmenca approach   | Deliver 150 stone at Carmenca, then hold workers there for a 25 s work turn that raises the pircas (optional: visit the Inticancha)    | The people who stayed defend the city; Cieza describes defences in the approaches |
+| I · Los que se quedaron         | Carmenca approach   | Lay 16 pirca segments in the Carmenca ring; the workers raise each one (`labouredBuildings`; optional: visit the Inticancha)           | The people who stayed defend the city; Cieza describes defences in the approaches |
 | II · La pampa de sangre         | Cusco and the pampa | Hold 150 s against the columns from Carmenca and the west, then 120 s more as the allies come down from the hills                      | The assault «by four parts» is repulsed; the pururaucas are tradition             |
 | III · La segunda batalla        | Ichupampa (heights) | Destroy the Chanca camp and pursue the remnants toward Andahuaylas                                                                     | Asto and Tomay Huaraca die at Ichupampa; the host surrenders                      |
-| IV · El que transforma el mundo | The Inticancha      | Take the old shrine down (hold 20 s at the gate), deliver 200 stone, then a 35 s work turn raises the House of the Sun (optional tour) | Pachacútec rebuilds the House of the Sun                                          |
+| IV · El que transforma el mundo | The Inticancha      | Take the old shrine down (hold 20 s at the gate), deliver 250 stone, then a 35 s work turn raises the House of the Sun (optional tour) | Pachacútec rebuilds the House of the Sun                                          |
 
 Each act's goals are hidden until a trigger reveals them with its chapter card. The pursuit declares the truce
 (`truce` effect): the Chancas join the Inca, so Act IV is built in peace. The work turns consume food
@@ -38,7 +38,18 @@ Cusco; Cieza, _Señorío_ ch. XLV: Vilcaconga and Carmenca). Vilcabamba reuses t
 
 - **Cusco and the pampa** (south-east): the base, the four fortresses and the defending line; the Killke
   town and the Inticancha on the terrace east of the plaza (`YAHUAR_INTICANCHA`, `(205, 148)`, gateway facing
-  west), and the Carmenca approach north-west of the base (`YAHUAR_CARMENCA`, `(139, 142)`).
+  west), and the Carmenca approach north-west of the base (`YAHUAR_CARMENCA`, `(139, 142)`). The town is a
+  ring of nine kanchas round the pampa (`YAHUAR_KANCHAS`): two on Carmenca's spur, two in the upper town to the north, two north and one
+  south of the Inticancha on the terrace, two on the southern edge, with storehouses up the eastern slope.
+  The plaza between the base and the Inticancha's gateway stays open, and the west, where the columns come
+  in, stays clear. The mission's keepouts (`TOWN_KEEPOUTS`) keep trees, stone and buildings off the town.
+- **Relief** (`src/model/defs/yahuarRelief.ts`, Yahuar only; Vilcabamba keeps the shared field): Sacsayhuamán
+  rises north of the city (~23 m against the plaza's 5), Carmenca's spur north-west (~12 m), where the
+  Carmenca column comes down past the pircas, and the upper town (Hanan Cusco) climbs from the plaza towards
+  Sacsayhuamán. The Inticancha stays on its terrace below the plaza (3 m). Sacsayhuamán's southern flank and
+  Carmenca's eastern one are cut in 2 m andenes; every kancha stands on a levelled platform. The plaza and
+  the pampa west and south of it, where the columns fight, stay flat, and every slope the columns cross stays
+  under `MAX_WALKABLE_SLOPE` (`tests/yahuar-relief.test.ts`). Heights keep Cusco's order, not its scale.
 - **Chanca camp and pucará** (north-west): the authored `chanca_site`, standing in for Ichupampa, and the
   approach pampa.
 - **Andahuaylas pursuit point** (far west): the destination that closes Act III. It is a reach point,
@@ -59,12 +70,12 @@ placed in world metres on the flat pucará terrace. Both are presentation trade-
 ([`wari-chanca-sites.md`](./wari-chanca-sites.md)), and since the Caral-quality pass it also draws Cusco
 itself, moved by four phases (`YAHUAR_PHASE_PLAN` in `src/model/defs/yahuarCusco.ts`):
 
-| Phase           | Set by                | What stands                                                                                                                  |
-| --------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `killke`        | start                 | The Killke town (Killke kit) round the old Inticancha shrine; a fieldstone heap marks Carmenca                               |
-| `defences`      | `a1_pircas` work turn | Three low pircas across the Carmenca approach, with gaps for sallies (Wari kit `pukara_wall`, scaled)                        |
-| `rebuild_works` | `a4_desmonte`         | The shrine and the pircas are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard` |
-| `coricancha`    | `a4_obra` work turn   | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                        |
+| Phase           | Set by              | What stands                                                                                                                        |
+| --------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `killke`        | start               | The Killke town (Killke kit): nine walled kanchas and the old Inticancha shrine in its enclosure; a fieldstone heap marks Carmenca |
+| `defences`      | `a1_pircas` built   | The fieldstone heap is used up; the pircas are the player's own `wall` segments («Pirca»), laid where the player chooses           |
+| `rebuild_works` | `a4_desmonte`       | The shrine and its enclosure are gone; `coricancha_works` (walls at several heights, ramp, blocks) and the masons' `stone_yard`    |
+| `coricancha`    | `a4_obra` work turn | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls                              |
 
 The new Cusco kit pieces (`coricancha`, `coricancha_works`, `stone_yard`) come from
 [`scripts/blender/build_cusco_architecture_kit.py`](../../scripts/blender/build_cusco_architecture_kit.py)
@@ -73,6 +84,13 @@ deliveries: `cusco_inticancha` and `yahuar_carmenca`. Presentation crews (rigs, 
 haul blocks from the yard during the works and visit the finished House of the Sun (`YAHUAR_CREWS`).
 The plan of the House of the Sun is inferred from the surviving Inca walls under Santo Domingo, including the
 curved wall; the halls are simplified.
+
+Cusco in 1438 was already the Incas' capital, not a hamlet: a town of kanchas (walled compounds of dwellings
+round a court) about the plaza, with the Inticancha and the houses of the earlier Incas. The stone city of
+fine masonry is Pachacútec's rebuilding after the war, so the town is drawn in the Killke kit: fieldstone and
+mud walls and thatched dwellings. Each kancha (`kanchaLayout`) is 18 × 16 m: `kancha_wall` runs (a 6 m
+fieldstone wall with an adobe course and a mud cap, confidence _plausible_, LOD0 150 tris) with the gateway
+as a gap, two dwellings against the back wall and a dwelling and a qollqa against the front.
 
 ## Economy and units
 
@@ -114,14 +132,14 @@ curved wall; the halls are simplified.
 
 ## Tutorial
 
-Non-blocking steps: the pircas (deliver with «Entregar materiales», then keep workers in the work turn;
-checked on `a1_pircas`), the army (gated on `obj_defend`), groups and the counterattack. The historical context
+Non-blocking steps: the pircas (pick «Pirca» under Defensa and drag a line in the Carmenca ring; each segment
+is a site the workers raise, queued along the line; checked on `a1_pircas`), the army (gated on `obj_defend`), groups and the counterattack. The historical context
 stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
 
 - Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`,
-  `tests/yahuar-cusco.test.ts` (phases, kit GLBs, reachable gateway and pirca gaps, the four-act chain, truce),
+  `tests/yahuar-cusco.test.ts` (phases, kit GLBs, reachable gateway, the Carmenca ground open to the player's pircas, the four-act chain, truce),
   `tests/wari-architecture-kit.test.ts` (blockers) and `tests/mission.test.ts` (a truce survives save/load).
 - Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
 - E2E: `campaign-playtest.spec.ts` plays the four acts with real orders (quarry, deliver, work turns, hold,
@@ -136,8 +154,8 @@ stays in the briefing, the chapter cards and the Codex.
 
 ## Pacing
 
-The real-command bot finishes in about **12.8 min** of simulated time (pircas ≈1:12, defence ≈3:42, hills
-≈5:42, Ichupampa ≈7:17, House of the Sun ≈12:48); the E2E locks it to 10–20 min. Caral's bot takes about 27;
+The real-command bot finishes in about **10.7 min** of simulated time (pircas ≈1:49, defence ≈4:19, hills
+≈6:19, Ichupampa ≈7:49, House of the Sun ≈10:43); the E2E locks it to 10–20 min. Caral's bot takes about 27;
 a human playtest is still needed to measure the full path.
 
 ## Open items

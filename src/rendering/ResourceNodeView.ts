@@ -289,31 +289,81 @@ export class ResourceNodeView {
     canopy.userData.sway = 1;
   }
 
+  /**
+   * Silver mine: a dark slate outcrop with bright silver veins, an adit framed in timber and a heap of broken ore,
+   * so it never reads as the warm fieldstone of a stone quarry beside it. Two materials, like the old mine: the
+   * slate, timber and the adit's mouth share one textured material through vertex colours, the silver the other.
+   */
   private buildMine(rng: RNG): void {
-    const rockMat = mat('rock-mine', {
+    const rockMat = mat('rock-mine-vc', {
       map: MaterialTex.stone(),
       normalMap: MaterialTex.normal(33),
-      color: '#8f8a82',
-      roughness: 0.95,
+      roughness: 0.9,
     });
-    applyGeneratedPbr(rockMat, 'wall_fieldstone', { tint: '#c8bfae' });
-    const oreMat = mat('ore-mine', { color: '#9aa7b5', metalness: 0.9, roughness: 0.35, emissive: 0x11161c });
-    const n = 7;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const r = rng.range(0.45, 1.1);
-      const hh = rng.range(0.4, 1.3);
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rng.range(0.32, 0.64), 0), rockMat);
-      rock.position.set(Math.cos(a) * r, hh / 2, Math.sin(a) * r);
-      rock.scale.y = rng.range(0.7, 1.4);
+    rockMat.vertexColors = true;
+    // The silver is lit from within a little so it glints without an environment map.
+    const oreMat = mat('ore-mine', {
+      color: '#f3f6fa',
+      metalness: 0.35,
+      roughness: 0.3,
+      emissive: 0x7b8592,
+    });
+    const slate = new THREE.Color('#a39fa9');
+    const timber = new THREE.Color('#b58552');
+    const mouth = new THREE.Color('#141210');
+    const painted = (geometry: THREE.BufferGeometry, color: THREE.Color): THREE.BufferGeometry => {
+      const n = geometry.getAttribute('position').count;
+      const colors = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) colors.set([color.r, color.g, color.b], i * 3);
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      return geometry;
+    };
+    // Every rock-material part casts shadows and is non-indexed, so they all merge into one draw.
+    const part = (geometry: THREE.BufferGeometry, color: THREE.Color): THREE.Mesh =>
+      this.add(new THREE.Mesh(painted(geometry.index ? geometry.toNonIndexed() : geometry, color), rockMat));
+
+    // The outcrop: a tall hump behind (-z) and lower shoulders, so the adit faces the camera side.
+    const lumps: [number, number, number, number][] = [
+      [0, 0.75, -0.55, 0.72],
+      [-0.7, 0.5, -0.35, 0.55],
+      [0.72, 0.48, -0.4, 0.56],
+      [-0.35, 1.25, -0.7, 0.5],
+      [0.4, 1.15, -0.75, 0.46],
+      [-0.95, 0.25, 0.2, 0.38],
+    ];
+    for (const [x, y, z, r] of lumps) {
+      const rock = part(new THREE.DodecahedronGeometry(r * rng.range(0.9, 1.1), 0), slate);
+      rock.position.set(x, y, z);
+      rock.scale.y = rng.range(0.95, 1.3);
       rock.rotation.set(rng.range(0, 3), rng.range(0, 3), rng.range(0, 3));
-      this.add(rock);
     }
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(cylGeo(0.05, 0.05, rng.range(0.5, 1.1), 6), oreMat);
-      m.position.set(rng.range(-0.8, 0.8), 0.3, rng.range(-0.8, 0.8));
-      m.rotation.x = rng.range(-0.5, 0.5);
-      this.add(m);
+
+    // The adit: a dark mouth in the hump's face, two posts and a lintel.
+    part(new THREE.BoxGeometry(0.46, 0.62, 0.3), mouth).position.set(0, 0.31, -0.05);
+    for (const x of [-0.29, 0.29]) part(new THREE.BoxGeometry(0.1, 0.72, 0.1), timber).position.set(x, 0.36, 0.08);
+    part(new THREE.BoxGeometry(0.74, 0.1, 0.14), timber).position.set(0, 0.76, 0.08);
+
+    // Silver veins glinting on the faces of the outcrop.
+    for (let i = 0; i < 7; i++) {
+      const [x, y, z, r] = lumps[i % 5]!;
+      const a = rng.range(-1.2, 1.2);
+      const vein = new THREE.Mesh(new THREE.OctahedronGeometry(rng.range(0.13, 0.21), 0), oreMat);
+      vein.position.set(x + Math.sin(a) * r * 0.85, y + rng.range(-0.15, 0.25), z + Math.cos(a) * r * 0.85);
+      vein.scale.set(1, rng.range(1.4, 2.2), 1);
+      vein.rotation.set(rng.range(0, 3), rng.range(0, 3), rng.range(0, 3));
+      this.add(vein, false);
+    }
+
+    // Broken ore heaped beside the adit, flecked with silver.
+    for (let i = 0; i < 6; i++) {
+      const chunk = part(new THREE.DodecahedronGeometry(rng.range(0.1, 0.17), 0), slate);
+      chunk.position.set(0.55 + rng.range(-0.22, 0.22), rng.range(0.06, 0.18), 0.55 + rng.range(-0.2, 0.2));
+      chunk.rotation.set(rng.range(0, 3), rng.range(0, 3), rng.range(0, 3));
+    }
+    for (let i = 0; i < 2; i++) {
+      const fleck = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), oreMat);
+      fleck.position.set(0.5 + i * 0.15, 0.2, 0.5 + i * 0.1);
+      this.add(fleck, false);
     }
   }
 

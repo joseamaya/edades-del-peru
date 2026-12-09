@@ -362,19 +362,6 @@ export const mVilcabamba: MissionDef = {
       ],
     },
     {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Abril de 1572',
-          title: 'Las galgas',
-          image: 'media/vilcabamba/intro-galgas.webp',
-          text: 'La expedición de Arbieto sube por el camino del Cusco. Sobre él, en la cresta de Huayna Pucará, los defensores juntan piedras grandes para echarlas sobre la columna: extrae piedra con los obreros, llévala al parapeto y súbela antes de que llegue.',
-        },
-      ],
-    },
-    {
       id: 't_piedra',
       condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
       effects: [

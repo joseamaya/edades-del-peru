@@ -232,8 +232,8 @@ export const m8Independencia: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'De Rancas a Ayacucho',
-      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. Antes, el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
-      seconds: 15,
+      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. En agosto, Bolívar pasa revista al Ejército Unido, peruanos y grancolombianos, en la pampa de Rancas. Antes de Junín el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
+      seconds: 21,
       source: 'docs/historia/campanas/independencia.md',
       image: 'media/independencia/cine-junin.webp',
       motion: 'pan-right',
@@ -344,19 +344,6 @@ export const m8Independencia: MissionDef = {
     },
   ],
   triggers: [
-    {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Agosto de 1824',
-          title: 'La revista de Rancas',
-          image: 'media/independencia/intro-rancas.webp',
-          text: 'Bolívar ha reunido en la sierra central el Ejército Unido, peruanos y grancolombianos, y lo pasa en revista en la pampa de Rancas. Antes de subir a Junín el ejército tiene que comer: lleva las raciones al campamento y levántalo.',
-        },
-      ],
-    },
     {
       id: 't_dial_0',
       condition: { type: 'time', seconds: 20 },

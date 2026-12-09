@@ -232,7 +232,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'pircas',
-        text: 'Las pircas crecen con entregas: lleva un obrero con piedra junto a Carmenca, haz clic en la ficha de las defensas y pulsa «Entregar materiales». Luego mantén obreros en el círculo: comen de tu reserva mientras levantan los muros.',
+        text: 'Tus obreros levantan las pircas. Junta piedra, selecciónalos, elige «Pirca» en Defensa y arrastra una línea dentro del círculo de Carmenca: cada tramo es una obra que ellos construyen. Deja algún hueco para salir a pelear.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_pircas' },
       },
       {

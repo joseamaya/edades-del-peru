@@ -66,7 +66,6 @@ describe('La Gran Rebelión', () => {
     expect(AMARU.startingResources.stone).toBeLessThan(300);
     const acts = AMARU.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
     expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
-      'Acto I',
       'Acto II',
       'Acto III',
       'Acto IV',

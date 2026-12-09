@@ -118,8 +118,8 @@ export const m3MocheRecuay: MissionDef = {
     {
       kicker: 'TU MANDO',
       title: 'El centro del valle',
-      text: 'Entre las huacas del Sol y de la Luna se extiende el núcleo urbano. Abre el canal y sostén la plaza: sostenerla es sostener el orden del valle frente a la sierra.',
-      seconds: 11,
+      text: 'Entre las huacas del Sol y de la Luna se extiende el núcleo urbano. Abre el canal, siembra chacras regadas y sostén la plaza: sin cosechas no hay adoberos ni ofrendas, y sostener la plaza es sostener el orden del valle frente a la sierra.',
+      seconds: 15,
       source: 'docs/historia/campanas/moche_recuay.md',
       image: 'media/moche/cine-plaza.webp',
       motion: 'pan-right',
@@ -361,13 +361,6 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_dial_0',
       condition: { type: 'time', seconds: 10 },
       effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · El valle',
-          title: 'El agua del valle',
-          image: 'media/moche/intro-valle.webp',
-          text: 'El canal alimenta los campos y las huacas. Ábrelo y siembra chacras regadas: sin cosechas no hay adoberos ni ofrendas.',
-        },
         {
           type: 'dialogue',
           text: 'El agua del canal sostiene los campos y las huacas. ¡Nadie entra al valle sin nuestro permiso!',

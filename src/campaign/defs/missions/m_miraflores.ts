@@ -353,19 +353,6 @@ export const mMiraflores: MissionDef = {
   ],
   triggers: [
     {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 4 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · 14 de enero de 1881',
-          title: 'La tregua',
-          image: 'media/miraflores/intro-linea.webp',
-          text: 'San Juan y Chorrillos se han perdido. El cuerpo diplomático media una tregua y Piérola reúne lo que queda del ejército en la línea de reductos de Miraflores. Refuerza y guarnece los reductos mientras dure.',
-        },
-      ],
-    },
-    {
       id: 't_intro',
       condition: { type: 'time', seconds: 6 },
       effects: [

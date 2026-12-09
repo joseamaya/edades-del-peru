@@ -15,12 +15,11 @@ describe('La Defensa de Arica in four acts', () => {
 
     const acts = ARICA.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
     expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
-      'Acto I',
       'Acto II',
       'Acto III',
       'Acto IV',
     ]);
-    expect(new Set(acts.map((fx) => (fx.type === 'act' ? fx.image : undefined))).size).toBe(4);
+    expect(new Set(acts.map((fx) => (fx.type === 'act' ? fx.image : undefined))).size).toBe(3);
 
     expect(goal('a1_piedra')).toMatchObject({
       kind: 'deliver',

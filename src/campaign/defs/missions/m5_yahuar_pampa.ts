@@ -38,6 +38,30 @@ const CHANCA_WAVE_SOUTH = {
   dz: yahuarLength(chancaLength(20)),
 };
 /** The hills east of the city, where the onlookers came down from. */
+/**
+ * The Killke town's quarters round the pampa (`yahuarCusco.ts`): Carmenca's spur, the upper town to the north, the kanchas north and
+ * south of the Inticancha with the masons' yard, the southern edge and the storehouses up the eastern slope.
+ * Trees, stone and the player's buildings keep off them. World metres, normalised to the map.
+ */
+const townKeepout = (x: number, z: number, rx: number, rz: number) => ({
+  x: x / YAHUAR_MAP_SIZE,
+  z: z / YAHUAR_MAP_SIZE,
+  rx: rx / YAHUAR_MAP_SIZE,
+  rz: rz / YAHUAR_MAP_SIZE,
+});
+const TOWN_KEEPOUTS = [
+  townKeepout(172.5, 137.5, 22.5, 22),
+  townKeepout(216, 160, 19.5, 11),
+  townKeepout(258, 155, 19, 11),
+  townKeepout(258, 214.5, 19, 11),
+  townKeepout(216, 246, 19.5, 11),
+  townKeepout(294, 211.5, 4.5, 15),
+];
+/**
+ * Open ground no tree or outcrop is scattered on: the plaza (Huacaypata) round the opening base and the pampa
+ * west and south of it, where the columns fight. The stone is cut up the hill (`quarries`).
+ */
+const OPEN_GROUND = [townKeepout(211, 206, 25, 26), townKeepout(153, 213, 33, 27)];
 const ALLIES_HILLS = { dx: yahuarLength(226), dz: yahuarLength(128) };
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
@@ -48,7 +72,9 @@ const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GA
  * ch. XXVII). They halt this far short of the Cusco stand, about the Carmenca works on the first column's road.
  */
 const CHANCA_ASSAULT = { kind: 'barrage' as const, seconds: 15, standoff: 30 };
-/** A work turn at the pircas and at the House of the Sun: the crew eats from the store while it builds. */
+/** Act I: the pirca segments the workers raise across the Carmenca approach (10 stone and 5 wood each). */
+const YAHUAR_PIRCA_SEGMENTS = 16;
+/** A work turn at the House of the Sun: the crew eats from the store while it builds. */
 const YAHUAR_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
 
 /** A normalized layout point, or an offset from the player's base, in world metres for the cinema map. */
@@ -154,18 +180,27 @@ export const m5YahuarPampa: MissionDef = {
       id: 'chanca_site',
       y: 5,
       focus: { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z },
-      // The pucará, the House of the Sun's terrace and the Carmenca works stay clear of trees and buildings.
+      // The pucará, the House of the Sun's terrace, the Carmenca works and the town stay clear of trees and buildings.
       keepout: [
         { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.1, rz: 0.09 },
         { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
         { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+        ...TOWN_KEEPOUTS,
+        ...OPEN_GROUND,
       ],
       buildKeepout: [
         { x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, rx: 0.085, rz: 0.075 },
         { x: 0.8, z: 0.6, rx: 0.075, rz: 0.08 },
-        { x: 0.543, z: 0.555, rx: 0.05, rz: 0.05 },
+        // The Carmenca approach stays open to building: the player's pircas go there (Act I).
+        ...TOWN_KEEPOUTS,
       ],
     },
+    // The stone is cut on Sacsayhuamán's flank, over the city, as Cusco's builders did; the scatter leaves the
+    // plaza open, so the pircas' and the House of the Sun's stone is carried down the hill.
+    quarries: [
+      { x: 250 / YAHUAR_MAP_SIZE, z: 122 / YAHUAR_MAP_SIZE, amount: 500 },
+      { x: 272 / YAHUAR_MAP_SIZE, z: 136 / YAHUAR_MAP_SIZE, amount: 500 },
+    ],
     terrain: {
       flats: [
         { name: 'Pampa de Yahuar', x: CHANCA_CUSCO.x, z: CHANCA_CUSCO.z, rx: 0.15, rz: 0.12 },
@@ -248,35 +283,27 @@ export const m5YahuarPampa: MissionDef = {
     'amauta_words',
     'swift_chasquis',
   ],
+  // The pircas are piled up by the workers, not dropped in place like the generic wall segments.
+  labouredBuildings: [BuildingKind.WALL, BuildingKind.GATE],
+  // A low fieldstone parapet, not the generic crenellated wall.
+  buildingModels: { [BuildingKind.WALL]: { type: 'pirca' } },
   buildingNames: {
+    [BuildingKind.WALL]: 'Pirca',
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
   },
   objectives: [
     // --- Act I: el Cusco abandonado (Sarmiento ch. XXVII; Cieza, Señorío ch. XLV) ---
     {
-      id: 'a1_piedra',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 150,
-      step: 50,
-      heritageId: 'yahuar_carmenca',
-      pos: CARMENCA,
-      radius: 12,
-      title: 'Acto I · Entrega 150 de piedra para las pircas de Carmenca',
-    },
-    {
-      // Raising the pircas is a work turn: the townspeople eat from the store while they build.
+      // The townspeople quarry the stone and pile up the pircas themselves, segment by segment, where the player
+      // chooses: across the Carmenca approach, leaving gaps to sally through (Cieza, Señorío ch. XLV).
       id: 'a1_pircas',
-      kind: 'hold',
+      kind: 'build',
+      buildingKind: BuildingKind.WALL,
+      count: YAHUAR_PIRCA_SEGMENTS,
       pos: CARMENCA,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      ...YAHUAR_WORK_TURN,
-      afterPhase: 'defences',
-      hidden: true,
-      requires: 'a1_piedra',
-      title: 'Acto I · Levanta las pircas: mantén obreros en la entrada de Carmenca',
+      radius: 20,
+      title: `Acto I · Levanta ${YAHUAR_PIRCA_SEGMENTS} tramos de pirca en la entrada de Carmenca`,
     },
     {
       id: 'a1_inticancha',
@@ -341,14 +368,14 @@ export const m5YahuarPampa: MissionDef = {
       id: 'a4_piedra',
       kind: 'deliver',
       resource: 'stone',
-      count: 200,
+      count: 250,
       step: 50,
       heritageId: 'cusco_inticancha',
       pos: INTICANCHA_GATE,
       radius: 12,
       hidden: true,
       requires: 'a4_desmonte',
-      title: 'Acto IV · Entrega 200 de piedra labrada para los muros de la casa del Sol',
+      title: 'Acto IV · Entrega 250 de piedra labrada para los muros de la casa del Sol',
     },
     {
       id: 'a4_obra',
@@ -400,28 +427,10 @@ export const m5YahuarPampa: MissionDef = {
       condition: { type: 'time', seconds: 12 },
       effects: [
         {
-          type: 'act',
-          kicker: 'Acto I · El Cusco abandonado',
-          title: 'Los que se quedaron',
-          image: 'media/chanca/intro-inticancha.webp',
-          text: 'El inca Viracocha y su heredero han huido. Cusi Yupanqui se queda con unos pocos: los chancas entrarán por Carmenca, la ladera del noroeste. Antes de que lleguen, cierra esa entrada con pircas de piedra.',
-        },
-        {
           type: 'dialogue',
           text: 'Los nobles se han ido a los cerros. Los que quedamos cerraremos Carmenca con piedra.',
         },
         { type: 'camera', pos: CARMENCA, zoom: 46, seconds: 2.5 },
-      ],
-    },
-    {
-      id: 't_piedra',
-      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a1_pircas', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'La piedra está en Carmenca. Que los obreros levanten las pircas y caven los hoyos.',
-        },
       ],
     },
     {

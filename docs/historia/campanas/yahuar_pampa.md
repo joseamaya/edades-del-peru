@@ -31,6 +31,15 @@
 - **Mapa**: `andes`. El campo de juego se muestrea **espejado de este a oeste** (`chancaPoint`,
   `CHANCA_SITE_HEIGHTMAP` en `src/model/defs/chancaSite.ts`): el Cusco queda al sureste y el campamento chanca
   al noroeste. Vilcabamba reutiliza el mismo campo sin espejar.
+- **El Cusco de 1438**: ya era la capital de los incas, no un caserío. Era un pueblo de **kanchas**
+  (recintos cercados con varias casas alrededor de un patio) en torno a la plaza (Huacaypata), con la
+  Inticancha y las casas de los incas anteriores. La ciudad de piedra labrada vino después, con la
+  reconstrucción de Pachacútec. Por eso el juego dibuja kanchas de pirca y barro con casas de techo de ichu
+  (kit killke): nueve alrededor de la plaza, la Inticancha cercada y qollqas en la ladera.
+- **El relieve**: el Cusco está en una ladera. Sacsayhuamán se alza al norte, el barrio alto (Hanan Cusco)
+  sube hacia él y Carmenca (hoy Santa Ana) es la loma del noroeste, poblada, por donde bajaron los chancas
+  (Cieza cap. XLV). La Inticancha queda por debajo de la plaza. El juego conserva ese orden de alturas a una
+  escala jugable, con andenes en las laderas y cada kancha sobre su plataforma.
 - **La casa del Sol**: tras la victoria, Pachacútec reconstruye la vieja **Inticancha** como casa del Sol,
   la que los españoles llamarán Coricancha, y reordena el Cusco (Sarmiento, caps. XXX–XXXI). De ella quedan
   los muros incas bajo Santo Domingo, entre ellos el muro curvo.
@@ -45,23 +54,25 @@
 
 ## Certeza
 
-| Afirmación                                                             | Certeza                                                     | Base                                                 |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
-| Los chancas atacaron el Cusco                                          | Documentado por las crónicas                                | Betanzos, Sarmiento, Cieza                           |
-| Fecha c. 1438                                                          | Cronología tradicional; el radiocarbono sugiere c. 1400     | Rowe 1945; Ogburn 2012; Marsh et al. 2017            |
-| Jefes chancas Asto Huaraca y Tomay Huaraca, con la imagen de Uscovilca | Documentado por las crónicas                                | Sarmiento caps. XXVI–XXVIII; Cieza caps. XLIV–XLV    |
-| Los chancas llegaron por el oeste (Ichupampa, Carmenca)                | Documentado por las crónicas                                | Sarmiento cap. XXVI; Cieza cap. XLV                  |
-| Cusi Yupanqui organizó la defensa y venció                             | Documentado por las crónicas                                | Betanzos, Sarmiento                                  |
-| Caudillo Hancohuallu y vencedor el príncipe Viracocha                  | Versión de Garcilaso, no seguida                            | Battcock 2011                                        |
-| Las cifras de ~40 000 chancas                                          | Tradicional, no verificable                                 | Crónicas                                             |
-| Los pururaucas (guerreros de piedra)                                   | Leyenda/tradición, no hecho atestiguado                     | Relato cusqueño; Garcilaso la llama «fábula»         |
-| Los chancas se integraron luego como aliados                           | Documentado                                                 | Fuentes coloniales                                   |
-| Cusi Yupanqui asume como Pachacútec e inicia la expansión              | Documentado                                                 | Sarmiento cap. XXVII; tradición inca                 |
-| Defensas en los accesos de Carmenca                                    | Documentado (hoyos con piedras); las pircas son abstracción | Cieza cap. XLV; Sarmiento cap. XXVII                 |
-| Pachacútec reconstruye la Inticancha como casa del Sol                 | Documentado por las crónicas                                | Sarmiento caps. XXX–XXXI                             |
-| Planta de la casa del Sol (kancha con muro curvo y tres salas)         | Inferida de los muros conservados; salas simplificadas      | Este dossier                                         |
-| Ichupampa a unos 100 m del Cusco                                       | Abstracción del mapa (son ~25 km)                           | Este dossier                                         |
-| Los cuatro actos, las entregas, los turnos de obra y la persecución    | Abstracción jugable                                         | Este dossier y `docs/design/chanca-model-mission.md` |
+| Afirmación                                                                           | Certeza                                                                         | Base                                                 |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Los chancas atacaron el Cusco                                                        | Documentado por las crónicas                                                    | Betanzos, Sarmiento, Cieza                           |
+| Fecha c. 1438                                                                        | Cronología tradicional; el radiocarbono sugiere c. 1400                         | Rowe 1945; Ogburn 2012; Marsh et al. 2017            |
+| Jefes chancas Asto Huaraca y Tomay Huaraca, con la imagen de Uscovilca               | Documentado por las crónicas                                                    | Sarmiento caps. XXVI–XXVIII; Cieza caps. XLIV–XLV    |
+| Los chancas llegaron por el oeste (Ichupampa, Carmenca)                              | Documentado por las crónicas                                                    | Sarmiento cap. XXVI; Cieza cap. XLV                  |
+| Cusi Yupanqui organizó la defensa y venció                                           | Documentado por las crónicas                                                    | Betanzos, Sarmiento                                  |
+| Caudillo Hancohuallu y vencedor el príncipe Viracocha                                | Versión de Garcilaso, no seguida                                                | Battcock 2011                                        |
+| Las cifras de ~40 000 chancas                                                        | Tradicional, no verificable                                                     | Crónicas                                             |
+| Los pururaucas (guerreros de piedra)                                                 | Leyenda/tradición, no hecho atestiguado                                         | Relato cusqueño; Garcilaso la llama «fábula»         |
+| Los chancas se integraron luego como aliados                                         | Documentado                                                                     | Fuentes coloniales                                   |
+| Cusi Yupanqui asume como Pachacútec e inicia la expansión                            | Documentado                                                                     | Sarmiento cap. XXVII; tradición inca                 |
+| Defensas en los accesos de Carmenca                                                  | Documentado (hoyos con piedras); las pircas las levanta el jugador, abstracción | Cieza cap. XLV; Sarmiento cap. XXVII                 |
+| Relieve: Sacsayhuamán al norte, Carmenca poblada al noroeste, la Inticancha más baja | Documentado (geografía del Cusco); alturas reducidas a escala de juego          | Cieza cap. XLV; Bauer 2004                           |
+| El Cusco de antes de la guerra como pueblo de kanchas en torno a la plaza            | Documentado en líneas generales; trazado, número y tamaño de kanchas abstraídos | Sarmiento caps. XXX–XXXI; Betanzos; Bauer 2004       |
+| Pachacútec reconstruye la Inticancha como casa del Sol                               | Documentado por las crónicas                                                    | Sarmiento caps. XXX–XXXI                             |
+| Planta de la casa del Sol (kancha con muro curvo y tres salas)                       | Inferida de los muros conservados; salas simplificadas                          | Este dossier                                         |
+| Ichupampa a unos 100 m del Cusco                                                     | Abstracción del mapa (son ~25 km)                                               | Este dossier                                         |
+| Los cuatro actos, las entregas, los turnos de obra y la persecución                  | Abstracción jugable                                                             | Este dossier y `docs/design/chanca-model-mission.md` |
 
 ## Fuentes
 
@@ -71,6 +82,8 @@
   https://www.gutenberg.org/ebooks/48785
 - Betanzos, J. (1551). _Suma y narración de los incas_. Resumen en
   [Batalla de Yahuarpampa](https://es.wikipedia.org/wiki/Batalla_de_Yahuarpampa).
+- Bauer, B. S. (2004). _Ancient Cuzco: Heartland of the Inca_. University of Texas Press (el Cusco del
+  periodo killke bajo la ciudad inca).
 - Battcock, C. (2011). «Garcilaso y Oliva: dos miradas, dos lecturas de la guerra entre incas y chancas».
   _Latinoamérica_ 52: 53–70. https://www.redalyc.org/pdf/640/64018487004.pdf
 - Rowe, J. H. (1945). «Absolute Chronology in the Andean Area». _American Antiquity_ 10(3).

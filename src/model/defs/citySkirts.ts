@@ -136,10 +136,10 @@ export const CITY_SKIRTS = {
     placements: [
       { asset: 'room_row', x: 95.2, z: 71.15, rotY: 0, scale: ONE },
       { asset: 'room_row', x: 95.2, z: 82.55, rotY: Math.PI, scale: ONE },
-      { asset: 'room_row', x: 135.75, z: 121.6, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 147.15, z: 121.6, rotY: -Math.PI / 2, scale: ONE },
       { asset: 'room_row', x: 65.5, z: 71.15, rotY: 0, scale: ONE },
       { asset: 'room_row', x: 65.5, z: 82.55, rotY: Math.PI, scale: ONE },
+      { asset: 'room_row', x: 124.9, z: 71.15, rotY: 0, scale: ONE },
+      { asset: 'room_row', x: 124.9, z: 82.55, rotY: Math.PI, scale: ONE },
     ],
   },
 } satisfies Record<string, { kit: CitySkirtKit; placements: readonly ArchPlacement[] }>;

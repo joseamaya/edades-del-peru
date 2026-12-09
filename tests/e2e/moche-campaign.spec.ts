@@ -57,20 +57,17 @@ test('m3 loads the authored Huacas de Moche site', { tag: '@smoke' }, async ({ p
   expect(out.names.some((name) => /Moche_LOD1_(Apron|Terrain)/.test(name))).toBe(false);
 });
 
-test('m3 opens its acts in order with their chapter cards', async ({ page }) => {
+test('m3 opens its acts in order, Acts II–IV with their chapter cards', async ({ page }) => {
   await start(page);
   const card = page.locator('.ed-mission-card');
-  // Act I is a timed card; the mission clock pauses until it is dismissed.
+  // Act I opens on the briefing, with no chapter card of its own: only the valley's dialogue.
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     for (let i = 0; i < 11 * 60; i++) g.update(1 / 60, i / 60);
   });
-  await expect(card).toBeVisible();
-  await expect(card).toContainText('Acto I');
-  await expect(card).toContainText('El agua del valle');
-  await card.click();
+  await expect(card).toBeHidden();
 
   // The canal opens the plots goal; two irrigated plots beside it open Act II.
   await page.evaluate(() => {

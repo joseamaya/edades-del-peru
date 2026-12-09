@@ -36,7 +36,9 @@ records its measured path and the exception in its design document. Acts are seq
   `hidden: true` (except Act I's) and are revealed by triggers when the previous act completes
   (`requires`, `objective` effects). The briefing filters hidden objectives so later acts stay a discovery.
 - **Chapter cards**: an `act` trigger effect opens a card (kicker, title, text, `image`) between acts; the
-  mission clock and the tutorial wait until the player closes it.
+  mission clock and the tutorial wait until the player closes it. Acts II–IV open with one; Act I does not, since
+  the briefing has just set the scene, and a card a few seconds later repeated it. Anything only Act I's card
+  told (a date, a fact, a hint) belongs in the briefing or the opening dialogue (`tests/campaign.test.ts`).
 - **Optional objectives**: `optional: true` goals for exploration and depth (Caral: visit the Huaca de los
   Ídolos, tour the six pyramid complexes, call an assembly). They never gate victory and are summarised in
   the epilogue.

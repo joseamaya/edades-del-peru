@@ -648,6 +648,11 @@ export interface MissionDef {
    * constructible (Tarapacá).
    */
   allowedBuildings?: BuildingKind[];
+  /**
+   * Buildings that are normally instant (wall and gate segments) but here are a construction site the workers
+   * raise, like any other building (Yahuar Pampa: the townspeople pile up the Carmenca pircas by hand).
+   */
+  labouredBuildings?: BuildingKind[];
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**

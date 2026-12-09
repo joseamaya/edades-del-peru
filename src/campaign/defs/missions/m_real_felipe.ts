@@ -334,19 +334,6 @@ export const mRealFelipe: MissionDef = {
   ],
   triggers: [
     {
-      id: 't_acto_i',
-      condition: { type: 'time', seconds: 12 },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto I · Diciembre de 1824',
-          title: 'La batería de Bellavista',
-          image: 'media/real-felipe/intro-obras.webp',
-          text: 'Rodil no acepta la capitulación de Ayacucho. Salom acampa en Bellavista y abre la primera batería frente al Real Felipe: lleva la piedra a la obra y levántala.',
-        },
-      ],
-    },
-    {
       id: 't_intro',
       condition: { type: 'time', seconds: 18 },
       effects: [

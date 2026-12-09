@@ -1305,6 +1305,9 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'redoubt_1881':
       buildRedoubt1881(b);
       break;
+    case 'pirca':
+      buildPirca(b);
+      break;
 
     case 'market_steam':
       buildMarket(b, 2.6, 'wood');
@@ -1367,6 +1370,25 @@ function buildWall(b: Builder, style: FortStyle): void {
     b.box(0.45, 0.6, 1.05, b.pal.darkWood, { x: -0.7, y: 2.1 });
     b.box(0.45, 0.6, 1.05, b.pal.darkWood, { x: 0.7, y: 2.1 });
   }
+}
+
+/**
+ * A pirca: a low dry-stone parapet of fieldstone, chest-high and unplastered, with no crenels (Yahuar Pampa's
+ * Carmenca defences). Two courses of irregular stones on a wider footing, a few capstones on top.
+ */
+function buildPirca(b: Builder): void {
+  const stone = mixHex('#b3aa94', b.pal.stone, 0.2);
+  const dark = mixHex(stone, '#5c5647', 0.3);
+  const light = mixHex(stone, '#d2cab6', 0.35);
+  b.box(2.3, 0.35, 1.05, dark, { y: 0.17, tex: 'fieldstone' });
+  b.box(2.2, 0.45, 0.85, stone, { y: 0.55, tex: 'fieldstone' });
+  b.box(2.1, 0.3, 0.7, light, { y: 0.92, tex: 'fieldstone' });
+  const caps: [number, number, number, number][] = [
+    [-0.75, 0.5, 0.06, 0.2],
+    [-0.15, 0.42, -0.08, -0.15],
+    [0.5, 0.55, 0.05, 0.35],
+  ];
+  for (const [x, w, z, ry] of caps) b.box(w, 0.18, 0.5, dark, { x, y: 1.15, z, ry, tex: 'fieldstone' });
 }
 
 function buildGate(b: Builder, style: FortStyle): void {
