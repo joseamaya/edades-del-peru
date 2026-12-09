@@ -7,7 +7,8 @@ import {
   CARAL_PHASE_PLAN,
 } from '../src/model/defs/caralCity';
 import { standsIn } from '../src/model/defs/sitePhases';
-import { crewCountForPhase } from '../src/rendering/SiteCrew';
+import * as THREE from 'three';
+import { CREW_LABEL_FALLBACK, SiteCrew, crewCountForPhase } from '../src/rendering/SiteCrew';
 
 describe('Caral construction camp', () => {
   it('stands from foundation until the city is in use', () => {
@@ -41,5 +42,23 @@ describe('Caral construction camp', () => {
     expect(crewCountForPhase('sealed')).toBe(0);
     expect(CARAL_CAMP_ROUTE.length).toBeGreaterThanOrEqual(2);
     expect(CARAL_CAMP_STATIONS.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('presentation crews', () => {
+  const route = [
+    { x: 0, z: 0 },
+    { x: 40, z: 0 },
+  ];
+  it('names itself for the tooltip, with a fallback when the crew has no label', () => {
+    const scene = new THREE.Scene();
+    const named = new SiteCrew(scene, () => 0, route, [], { label: { title: 'Vecinos', detalle: 'Van al templo' } });
+    expect(named.label.title).toBe('Vecinos');
+    expect(new SiteCrew(scene, () => 0, route, []).label).toEqual(CREW_LABEL_FALLBACK);
+  });
+
+  it('is never under the cursor while it has no figures or is hidden', () => {
+    const crew = new SiteCrew(new THREE.Scene(), () => 0, route, []);
+    expect(crew.figureNear(0, 0, () => ({ x: 0, y: 0 }))).toBeNull();
   });
 });

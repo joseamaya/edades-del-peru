@@ -22,7 +22,11 @@ export const ANDEAN_CULTURES = [
   'inca_killke',
   'ayllus',
 ] as const;
-export const ANDEAN_ROLES = ['worker', 'scout', 'soldier', 'ranged', 'amauta'] as const;
+/**
+ * `villager` is never a unit: the townspeople, pilgrims and onlookers of the presentation crews (`SiteCrew`), in
+ * undyed cloth under a manta of the culture's colours, so no one takes them for the player's workers.
+ */
+export const ANDEAN_ROLES = ['worker', 'scout', 'soldier', 'ranged', 'amauta', 'villager'] as const;
 export type AndeanCulture = (typeof ANDEAN_CULTURES)[number];
 export type AndeanRole = (typeof ANDEAN_ROLES)[number];
 export type AndeanRigVariant = `${AndeanCulture}_${AndeanRole}_${'f' | 'm'}`;

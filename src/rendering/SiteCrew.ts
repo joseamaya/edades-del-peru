@@ -34,7 +34,27 @@ export interface SiteCrewOptions {
   dwellClip?: 'build' | 'idle';
   /** The crew hides when the camera focus is farther than this from the route's middle. */
   visibleDistance?: number;
+  /**
+   * Width (metres) of the road the walkers share: each keeps his own lane across it, narrowing to the route's
+   * ends (a gateway, a heap), so a crowd walks abreast instead of in one file. 0 keeps the single file.
+   */
+  laneWidth?: number;
+  /** What the hover tooltip calls the crew: who they are and what they do. */
+  label?: CrewLabel;
 }
+
+/** The hover tooltip's text for a crew (`InputController.computeHover`). */
+export interface CrewLabel {
+  title: string;
+  detalle: string;
+}
+
+/** Default label for a crew with none authored. */
+export const CREW_LABEL_FALLBACK: CrewLabel = { title: 'Gente del lugar', detalle: 'Vida del lugar' };
+/** Screen distance (px) from a figure's chest within which the tooltip names his crew. */
+export const CREW_PICK_PX = 18;
+/** Metres from each route end over which a walker's lane closes onto the route. */
+const LANE_TAPER = 4;
 
 const CARAL_CAST = (index: number): CrewCast => ({
   asset: CARAL_WORKER_ASSET_ID,
@@ -55,6 +75,10 @@ interface Actor {
   walkClip: 'walk' | 'walk_carry';
   /** Drawing the far geometry. */
   far: boolean;
+  /** Offset (metres, across the route) of this walker's lane at full width. */
+  lane: number;
+  /** This walker's pace against the crew's (0.85–1.15): no two walk in step. */
+  pace: number;
 }
 
 /**
@@ -82,6 +106,8 @@ export class SiteCrew {
   private readonly dwellTimes: [number, number];
   private readonly dwellClip: 'build' | 'idle';
   private readonly visibleDistance: number;
+  private readonly laneWidth: number;
+  readonly label: CrewLabel;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -100,6 +126,8 @@ export class SiteCrew {
     this.dwellTimes = options.dwell ?? [1.2, 1.6];
     this.dwellClip = options.dwellClip ?? 'build';
     this.visibleDistance = options.visibleDistance ?? 90;
+    this.laneWidth = options.laneWidth ?? 0;
+    this.label = options.label ?? CREW_LABEL_FALLBACK;
     this.group.name = 'site-crew';
     this.scene.add(this.group);
     const first = route[0]!;
@@ -165,7 +193,7 @@ export class SiteCrew {
         }
         continue;
       }
-      actor.progress += ((this.speed * step) / this.length) * actor.dir;
+      actor.progress += ((this.speed * actor.pace * step) / this.length) * actor.dir;
       if (actor.progress >= 1) {
         actor.progress = 1;
         actor.dwell = this.dwellTimes[1];
@@ -177,6 +205,31 @@ export class SiteCrew {
       }
       this.placeWalker(actor);
     }
+  }
+
+  /**
+   * Screen distance from a point to the crew's nearest figure (his chest), given a projection of world points to
+   * the screen; null when the crew is hidden or no figure is within `px`. The tooltip uses it to name the crew.
+   */
+  figureNear(
+    sx: number,
+    sy: number,
+    project: (x: number, y: number, z: number) => { x: number; y: number },
+    px = CREW_PICK_PX,
+  ): number | null {
+    if (!this.group.visible) return null;
+    let best: number | null = null;
+    let bestD = px;
+    for (const actor of this.actors) {
+      const p = actor.rig.root.position;
+      const s = project(p.x, p.y + 1, p.z);
+      const d = Math.hypot(s.x - sx, s.y - sy);
+      if (d < bestD) {
+        bestD = d;
+        best = d;
+      }
+    }
+    return best;
   }
 
   dispose(): void {
@@ -229,6 +282,9 @@ export class SiteCrew {
         station,
         walkClip: carrying ? 'walk_carry' : 'walk',
         far: false,
+        // Golden-ratio steps spread the lanes and paces evenly and the same way every time.
+        lane: (((index * 0.618034) % 1) - 0.5) * this.laneWidth,
+        pace: 0.85 + ((index * 0.381966 + 0.29) % 1) * 0.3,
       };
       this.actors.push(actor);
       // Masons carry stone (shicras at Caral, dressed stone at Chavín); pilgrims walk empty-handed.
@@ -253,9 +309,12 @@ export class SiteCrew {
     const b = this.route[i]!;
     const span = Math.max(0.0001, this.marks[i]! - this.marks[i - 1]!);
     const t = Math.min(1, Math.max(0, (d - this.marks[i - 1]!) / span));
-    const x = a.x + (b.x - a.x) * t;
-    const z = a.z + (b.z - a.z) * t;
     const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+    // Each walker keeps his lane across the road, closing onto the route near its ends.
+    const taper = Math.min(1, d / LANE_TAPER, (this.length - d) / LANE_TAPER);
+    const offset = actor.lane * Math.max(0, taper);
+    const x = a.x + (b.x - a.x) * t + Math.cos(yaw) * offset;
+    const z = a.z + (b.z - a.z) * t - Math.sin(yaw) * offset;
     actor.rig.root.position.set(x, this.heightAt(x, z), z);
     actor.rig.root.rotation.y = actor.dir === 1 ? yaw : yaw + Math.PI;
   }
