@@ -65,29 +65,46 @@ export const PREINCA_SHOTS = [
     shots: [
       {
         id: 'cine-huacas',
-        // Dusk over the Huacas: the new temple's stepped façade of friezes over Plaza 1, the Huaca del Sol on
-        // the left and Cerro Blanco behind.
-        center: [164, 92],
-        eye: [-46, 30, 34],
-        look: [10, 4, -4],
+        // Dusk over the Huacas at the mission's opening: the older Luna over Plaza 1, the Huaca del Sol on the
+        // left and Cerro Blanco behind. The 320 m composition scales the former 256 m frame by 1.25.
+        center: [205, 115],
+        eye: [-57.5, 30, 42.5],
+        look: [12.5, 4, -5],
         fov: 46,
         time: 0.6,
-        phase: 'new_temple',
+        phase: 'old_temple',
         stage: [],
       },
       {
         id: 'cine-plaza',
-        // The Moche line holds Plaza 1 in front of the Huaca de la Luna as a Recuay column comes up the avenue.
-        center: [164, 100],
-        eye: [-30, 18, 32],
-        look: [6, 2, -6],
+        // The Moche line holds Plaza 1 in front of the finished Huaca de la Luna as a Recuay column comes up
+        // the avenue (the Act III card).
+        center: [205, 125],
+        eye: [-37.5, 18, 40],
+        look: [7.5, 2, -7.5],
         fov: 44,
         time: 0.58,
-        phase: 'adobe_yard',
+        phase: 'new_temple',
         stage: [
-          { kind: 'soldier', owner: 0, from: [154, 100], to: [172, 100], count: 8, rows: 2, face: [162, 116] },
-          { kind: 'musketeer', owner: 0, from: [157, 95], to: [169, 95], count: 4, rows: 1, face: [162, 116] },
-          { kind: 'soldier', owner: 1, from: [158, 114], to: [166, 114], count: 6, rows: 2, face: [163, 98] },
+          { kind: 'soldier', owner: 0, from: [192.5, 125], to: [215, 125], count: 8, rows: 2, face: [202.5, 145] },
+          {
+            kind: 'musketeer',
+            owner: 0,
+            from: [196.25, 118.75],
+            to: [211.25, 118.75],
+            count: 4,
+            rows: 1,
+            face: [202.5, 145],
+          },
+          {
+            kind: 'soldier',
+            owner: 1,
+            from: [197.5, 142.5],
+            to: [207.5, 142.5],
+            count: 6,
+            rows: 2,
+            face: [203.75, 122.5],
+          },
         ],
       },
     ],

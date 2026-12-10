@@ -22,7 +22,7 @@ import { launchChromium, withViteServer, cliArg, reviewDir } from './lib.mjs';
 const NEW_GENERATION = '2026-11-18';
 
 const MISSIONS = [
-  { id: 'm3_moche_recuay', object: 'moche_site', phase: 'in_use' },
+  { id: 'm3_moche_recuay', object: 'moche_site', phase: 'new_temple' },
   { id: 'm4_wari', object: 'wari_site', phase: 'in_use' },
   { id: 'm5_yahuar_pampa', object: 'chanca_site', phase: 'in_use', height: 45 },
   { id: 'm6_chimu_inca', object: 'chimu_site', phase: 'in_use', height: 45 },

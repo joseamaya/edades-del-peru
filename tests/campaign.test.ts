@@ -543,8 +543,8 @@ describe('campaign educational content', () => {
     const m3 = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
     expect(m3.modelMission).toBe(true);
     expect(m3.narrator).toBe('Voz de los valles moche');
-    expect(m3.map.size).toBe(256);
-    expect(m3.unitSpeedScale).toBe(0.75);
+    expect(m3.map.size).toBe(320);
+    expect(m3.unitSpeedScale).toBe(0.9);
     expect(m3.intro?.length).toBe(3);
     // Cinema intro: two in-engine stills of the mission and one campaign map.
     expect(m3.introStyle).toBe('cinema');
@@ -562,12 +562,26 @@ describe('campaign educational content', () => {
     expect(actTitles).toHaveLength(3);
     expect(actTitles[0]).toContain('templo');
     expect(actTitles[2]).toContain('intercambio');
-    // Caral's pattern: the Luna's rebuild is the player's work (adobes delivered, then a work turn).
-    const work = m3.objectives.find((o) => o.id === 'a2_obra')!;
-    expect(work.kind).toBe('hold');
-    expect(work.requires).toBe('a2_adobes');
-    expect(work.afterPhase).toBe('new_temple_fill');
-    expect(m3.objectives.find((o) => o.id === 'obj_huacas')?.requires).toBe('a2_obra');
+    // Caral's pattern: the Luna's rebuild is the player's work, from the Depósito's stock.
+    expect(m3.objectives.some((o) => o.id === 'a2_deposito' && o.buildingKind === BuildingKind.MILL)).toBe(true);
+    expect(
+      m3.objectives.some((o) => o.id === 'a2_acopio' && o.kind === 'gather' && o.stockpile?.stone === 260 && o.pos),
+    ).toBe(true);
+    const fill = m3.objectives.find((o) => o.id === 'a2_obra_relleno')!;
+    expect(fill.kind).toBe('hold');
+    expect(fill.requires).toBe('a2_acopio');
+    expect(fill.awaitsCall).toBe(true);
+    expect(fill.startsAt?.heritageId).toBe('moche_huaca_luna');
+    expect(fill.consume?.materials?.stone).toBe(120);
+    expect(fill.raisesPhase).toBe('new_temple_fill');
+    const temple = m3.objectives.find((o) => o.id === 'a2_obra_templo')!;
+    expect(temple.raisesPhase).toBe('new_temple');
+    expect(m3.objectives.find((o) => o.id === 'obj_huacas')?.requires).toBe('a2_obra_templo');
+    // The exchange is a trade at the urban core, gated on the workshop and the market; no closing wait.
+    const trade = m3.objectives.find((o) => o.id === 'obj_intercambio')!;
+    expect(trade.heritageId).toBe('moche_nucleo_urbano');
+    expect(trade.requiresAll).toEqual(['a4_metalurgia', 'a4_feria']);
+    expect(m3.objectives.some((o) => o.id === 'obj_cierre')).toBe(false);
   });
 
   it('m3 opens the canal, holds the huacas and sustains elite exchange', () => {

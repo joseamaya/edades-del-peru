@@ -67,7 +67,7 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
   the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
   numbers for the missions listed as model missions.
-- **Exception: the 320 m maps (Yahuar Pampa, then Caral and Chavín).** A playtest of the 20 missions found the 256 m
+- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín and Moche).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
   points span almost the whole width, was the first trial at 320 m: the field and every position authored on

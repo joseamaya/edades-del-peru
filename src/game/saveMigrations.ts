@@ -235,6 +235,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 35 };
   },
+  // v35 → v36 moved m3 to the 320 m map and rebuilt the Luna's works and exchange: the 256 m unit and camera
+  // positions and the old hand-over objectives cannot be carried over.
+  35: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay') return null;
+    return { ...save, version: 36 };
+  },
 };
 
 export type MigrationResult =

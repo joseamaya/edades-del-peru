@@ -30,7 +30,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * deliveries and work turns; 82: El brujo de los Andes in four acts, with the galgas above the pass and the
  * communities' depot raised by deliveries and work turns).
  */
-export const REPLAY_VERSION = 82;
+export const REPLAY_VERSION = 83;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

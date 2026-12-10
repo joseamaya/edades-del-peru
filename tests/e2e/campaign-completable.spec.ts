@@ -68,12 +68,23 @@ for (const mis of COMPLETABLE_MISSIONS) {
         for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
         for (const b of g.buildings.values()) if (b.owner === 0 && !b.dead) b.hp = b.maxHp;
 
+        // A work turn the monument card offers (`awaitsCall`) is the player's call: press it when it is ready.
+        for (const o of def.objectives) {
+          if (o.awaitsCall && m.getObjectiveState(o.id) === 'pendiente' && m.canActivateObjective(o.id)) {
+            m.activateObjective(o.id);
+          }
+        }
         for (const o of def.objectives) {
           if (m.getObjectiveState(o.id) !== 'activo') continue;
           switch (o.kind) {
             case 'gather':
-              // A node-scoped gather (Tambotoco's hunt) counts what was harvested from that node kind.
-              if (o.fromNode) {
+              // A stockpile fills every resource it needs (Caral, Chavín, Moche).
+              if (o.stockpile) {
+                for (const [resource, need] of Object.entries(o.stockpile)) {
+                  g.players[0].resources[resource] = need;
+                }
+              } else if (o.fromNode) {
+                // A node-scoped gather (Tambotoco's hunt) counts what was harvested from that node kind.
                 const missing = (o.count ?? 0) - g.harvestedBy(0, o.fromNode);
                 if (missing > 0) g.recordHarvest(0, o.fromNode, missing);
               } else g.players[0].resources[o.resource ?? 'food'] = o.count ?? 0;

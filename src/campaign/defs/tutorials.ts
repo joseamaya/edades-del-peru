@@ -156,8 +156,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // What is new on the north coast: the canal gate, a monument raised by deliveries and work turns, holding a
-  // plaza with the whole army, and trade as a delivery.
+  // What is new on the north coast: the canal gate, a monument raised from the Depósito's stock, holding a
+  // plaza with the whole army, and the elite exchange as a trade at the urban core.
   m3_moche_recuay: {
     advisor: { name: 'Voz de los valles moche' },
     steps: [
@@ -167,16 +167,28 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
       {
-        id: 'adobes',
-        text: 'La Huaca de la Luna crece con entregas: deja un obrero junto al templo, haz clic sobre él y pulsa «Entregar materiales» en su ficha. Los adobes salen de tu piedra y la barra del objetivo avanza.',
-        gateObjective: 'a2_adobes',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_adobes' },
+        id: 'deposito',
+        text: 'La obra necesita un Depósito: constrúyelo junto al campamento. Allí se guardan la piedra, la madera y la comida de la Luna.',
+        gateObjective: 'a2_deposito',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_deposito' },
+      },
+      {
+        id: 'acopio',
+        text: 'La piedra sale de las canteras del sureste (el círculo dorado); la madera y la comida, del valle. Reúne 260 de piedra, 100 de madera y 80 de comida en el Depósito.',
+        gateObjective: 'a2_acopio',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_acopio' },
       },
       {
         id: 'obra',
-        text: 'Rellenar el templo es un turno de trabajo: mantén obreros dentro del círculo de la obra. Comen de tu reserva mientras trabajan; si la comida se acaba, la obra se detiene hasta reponerla.',
-        gateObjective: 'a2_obra',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
+        text: 'Cuando el acopio esté completo, selecciona la Huaca de la Luna y pulsa «Iniciar construcción». Mantén obreros en el círculo: cada turno toma la piedra, la madera y la comida del Depósito, y si falta algo la obra se detiene.',
+        gateObjective: 'a2_obra_relleno',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra_relleno' },
+      },
+      {
+        id: 'relleno',
+        text: 'El primer turno rellena el templo viejo. El segundo levanta el templo nuevo y sus frisos: mantén la cuadrilla en la obra y el Depósito lleno.',
+        gateObjective: 'a2_obra_templo',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra_templo' },
       },
       {
         id: 'plaza',
@@ -185,8 +197,20 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'obj_huacas' },
       },
       {
+        id: 'metalurgia',
+        text: 'La plata del intercambio se trabaja en la fundición: constrúyela y investiga allí la metalurgia de la plata.',
+        gateObjective: 'a4_metalurgia',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_metalurgia' },
+      },
+      {
+        id: 'feria',
+        text: 'Abre la Plaza de intercambio junto al núcleo urbano, en la marca dorada. Allí se sostiene el trueque con la sierra.',
+        gateObjective: 'a4_feria',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_feria' },
+      },
+      {
         id: 'trade',
-        text: 'El intercambio es otra entrega en la Huaca de la Luna, esta vez de plata: ofrendarla sella la alianza con la sierra. La ofrenda mayor es un objetivo secundario.',
+        text: 'Lleva 250 de bienes (plata) al núcleo urbano, entre los talleres, y pulsa «Entregar materiales». El intercambio mayor de 400 es un objetivo secundario.',
         gateObjective: 'obj_intercambio',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
       },

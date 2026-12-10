@@ -79,11 +79,12 @@ Definition of Done and the building audit see
   optional `obj_asamblea` hold; a worker must remain in the plaza for 20 seconds.
 - **Authored preinca sites**: `m1_caral` and `m2_chavin` load their own GLB through
   `src/rendering/siteModels.ts`; `m3_moche_recuay` draws its site from the Moche architecture kit
-  (`mocheChimuCity.ts`, 1 m grid, blockers from the layout, a walked south-west approach and a canal gate).
-  The site is a project-owned reconstruction; the pre-kit master stays in `art-src/blender/moche/` and the
-  retired GLB is a fallback. The mission uses the `trade` heritage operation at the Huaca de la Luna and
-  `recordDelivery` fills required `deliver` goals before optional ones. See
-  `docs/design/moche-chimu-sites.md`.
+  (`mocheChimuCity.ts`, 1 m grid, blockers from the layout, a walked south-west approach and a canal gate)
+  on a 320 m map (the 256 m composition stretches ×1.25). The site is a project-owned reconstruction; the
+  pre-kit master stays in `art-src/blender/moche/` and the retired GLB is a fallback. The Luna's rebuild is
+  a Depósito-fed stockpile and two work turns (`raisesPhase`, `Game.workCity.setRising`), and the elite
+  exchange is a hand-over at `moche_nucleo_urbano` (the temple is not a market); `recordDelivery` fills
+  required `deliver` goals before optional ones. See `docs/design/moche-chimu-sites.md`.
 - **Wari network**: `m4_wari` draws its site from the Wari kit (`wariChancaCity.ts`) and uses the `network`
   objective (`ObjectiveDef.nodes`) to require a completed `Mercado` at each frontier node.
   `MissionLayout.roads` draws terrain-following, visual-only ribbons with `SettlementOverlay`

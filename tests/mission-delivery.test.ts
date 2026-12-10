@@ -42,14 +42,14 @@ const DELIVERY: MissionDef = {
   ...MOCHE,
   id: 'test_delivery',
   objectives: [
-    { id: 'req', kind: 'deliver', resource: 'silver', count: 100, heritageId: 'moche_huaca_luna', title: 'req' },
+    { id: 'req', kind: 'deliver', resource: 'silver', count: 100, heritageId: 'moche_nucleo_urbano', title: 'req' },
     {
       id: 'opt',
       kind: 'deliver',
       resource: 'silver',
       count: 150,
       optional: true,
-      heritageId: 'moche_huaca_luna',
+      heritageId: 'moche_nucleo_urbano',
       title: 'opt',
     },
     { id: 'other', kind: 'deliver', resource: 'silver', count: 100, heritageId: 'moche_plaza', title: 'other' },
@@ -60,34 +60,35 @@ const DELIVERY: MissionDef = {
 describe('mission deliveries', () => {
   it('credits the required and optional hand-over at the same heritage with one load', () => {
     const mission = new Mission(stubGame(), DELIVERY, () => {});
-    expect(mission.recordDelivery('silver', 50, undefined, 'moche_huaca_luna')).toBe(50);
+    expect(mission.recordDelivery('silver', 50, undefined, 'moche_nucleo_urbano')).toBe(50);
     let delivered = new Map(mission.toSave().delivered ?? []);
     expect(delivered.get('req')).toBe(50);
     expect(delivered.get('opt')).toBe(50);
     // A different monument does not receive the same load.
     expect(delivered.get('other')).toBeUndefined();
 
-    mission.recordDelivery('silver', 50, undefined, 'moche_huaca_luna');
+    mission.recordDelivery('silver', 50, undefined, 'moche_nucleo_urbano');
     delivered = new Map(mission.toSave().delivered ?? []);
     expect(mission.getObjectiveState('req')).toBe('completed');
     expect(delivered.get('opt')).toBe(100);
 
-    mission.recordDelivery('silver', 50, undefined, 'moche_huaca_luna');
+    mission.recordDelivery('silver', 50, undefined, 'moche_nucleo_urbano');
     expect(mission.getObjectiveProgress('opt')?.current).toBe(150);
     expect(mission.getObjectiveState('opt')).toBe('completed');
     expect(mission.won, 'the optional alone never wins').toBeNull();
   });
 
-  it('m3 gives the 400 optional a window after the required 250', () => {
+  it('m3 keeps the 400 optional in parallel at the urban core, with no closing wait', () => {
     const objectives = MOCHE.objectives;
     const required = objectives.find((o) => o.id === 'obj_intercambio')!;
     const optional = objectives.find((o) => o.id === 'bonus_intercambio')!;
-    const closing = objectives.find((o) => o.id === 'obj_cierre')!;
+    expect(required.heritageId).toBe('moche_nucleo_urbano');
+    expect(optional.heritageId).toBe('moche_nucleo_urbano');
     expect(optional.optional).toBe(true);
     expect(optional.count).toBeGreaterThan(required.count!);
-    expect(optional.heritageId).toBe('moche_huaca_luna');
-    expect(closing.requires).toBe('obj_intercambio');
-    expect(closing.optional).toBeUndefined();
+    expect(required.requiresAll).toEqual(['a4_metalurgia', 'a4_feria']);
+    expect(objectives.some((o) => o.id === 'obj_cierre')).toBe(false);
+    expect(MOCHE.triggers.some((tr) => tr.id === 't_cierre')).toBe(false);
     expect(MOCHE.startingResources.silver).toBeLessThanOrEqual(100);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_declive')).toBe(false);
   });

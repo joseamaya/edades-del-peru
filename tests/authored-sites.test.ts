@@ -3,7 +3,7 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN, getAuthoredSite, isLatePeriod } from '../src/model/defs/sites';
 import { sampleAuthoredGround } from '../src/model/defs/authoredTerrain';
-import { MOCHE_COMPOSITION_SCALE } from '../src/model/defs/mocheSite';
+import { MOCHE_COMPOSITION_SCALE, MOCHE_STRETCH } from '../src/model/defs/mocheSite';
 import { WARI_COMPOSITION_SCALE } from '../src/model/defs/wariSite';
 import { CHANCA_COMPOSITION_SCALE, YAHUAR_STRETCH } from '../src/model/defs/chancaSite';
 import { CHIMU_COMPOSITION_SCALE } from '../src/model/defs/chimuSite';
@@ -44,7 +44,7 @@ describe('authored campaign sites', () => {
     expect(chavin.heightField?.size, 'chavin_site heightfield sample grid').toBe(257);
     expect(chavin.heightField?.ground?.size, 'chavin_site painted ground grid').toBe(128);
     const moche = getAuthoredSite('moche_site')!;
-    expect(moche.heightField?.worldSize, 'moche_site heightfield world size').toBe(256);
+    expect(moche.heightField?.worldSize, 'moche_site heightfield world size').toBe(320);
     expect(moche.heightField?.size, 'moche_site heightfield sample grid').toBe(257);
     expect(moche.heightField?.ground?.size, 'moche_site painted ground grid').toBe(128);
     expect(moche.heightField?.heights.length, 'moche_site heightfield samples').toBe(257 * 257);
@@ -287,18 +287,24 @@ describe('authored campaign sites', () => {
     const painted = sampleAuthoredGround(moche.heightField!, moche.anchor.x, moche.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the huacas terrace is painted dirt').toBeGreaterThan(0.2);
-    const beach = sampleAuthoredGround(moche.heightField!, 10, 128)!;
+    // The former 256 m sample points stretch with the 320 m map.
+    const at = (x: number, z: number) => ({ x: x * MOCHE_STRETCH, z: z * MOCHE_STRETCH });
+    const beachAt = at(10, 128);
+    const beach = sampleAuthoredGround(moche.heightField!, beachAt.x, beachAt.z)!;
     expect(beach[2], 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
     // The irrigated valley is a grid of plots with earth borders and fallow plots: on average it is grass,
     // while the desert plain around the huacas is not.
     const meanGrass = (x0: number, z0: number) => {
       let sum = 0;
       for (let i = 0; i < 5; i++)
-        for (let j = 0; j < 5; j++) sum += sampleAuthoredGround(moche.heightField!, x0 + i * 5, z0 + j * 5)![0];
+        for (let j = 0; j < 5; j++)
+          sum += sampleAuthoredGround(moche.heightField!, x0 + i * 5 * MOCHE_STRETCH, z0 + j * 5 * MOCHE_STRETCH)![0];
       return sum / 25;
     };
-    expect(meanGrass(70, 90), 'the irrigated valley is painted grass').toBeGreaterThan(0.4);
-    expect(meanGrass(150, 135), 'the desert plain south of the huacas').toBeLessThan(0.1);
+    const valley = at(70, 90);
+    const desert = at(150, 135);
+    expect(meanGrass(valley.x, valley.z), 'the irrigated valley is painted grass').toBeGreaterThan(0.4);
+    expect(meanGrass(desert.x, desert.z), 'the desert plain south of the huacas').toBeLessThan(0.1);
     expect(moche.heritageProxies.map((p) => p.id)).toEqual([
       'moche_huaca_sol',
       'moche_huaca_luna',
@@ -310,7 +316,7 @@ describe('authored campaign sites', () => {
     expect(moche.heritageProxies[0]?.w).toBeCloseTo(30, 3);
     expect(moche.phases?.initial).toBe('old_temple');
     expect(moche.blockers.length).toBeGreaterThanOrEqual(8);
-    expect(moche.walkableCorridor?.width).toBeCloseTo(10.667, 3);
+    expect(moche.walkableCorridor?.width).toBeCloseTo(13.333, 3);
     const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
     expect(mission.layout?.site?.id).toBe('moche_site');
     expect(mission.layout?.canal?.heritageId).toBe('moche_canal');
@@ -380,9 +386,13 @@ describe('authored campaign sites', () => {
     ]);
     expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
       'canal',
-      'adobes',
+      'deposito',
+      'acopio',
       'obra',
+      'relleno',
       'plaza',
+      'metalurgia',
+      'feria',
       'trade',
     ]);
     expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['idle', 'obra', 'network', 'frontier']);

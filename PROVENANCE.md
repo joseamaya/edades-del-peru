@@ -771,8 +771,9 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 ### Moche (m3) intro and epilogue images (in-engine recreations)
 
 - **Location**: `public/media/moche/intro-{valle,huacas,sierra,epilogo}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_moche_intro.mjs` on the 256 m Moche
-  transect: the canal and valley, the Huacas terrace, the Recuay foothills and a dusk epilogue. Rendered
+- **Source**: captured from the game itself by `scripts/capture_moche_intro.mjs` on the 320 m Moche
+  map (the 256 m transect stretched ×1.25): the canal and valley, the Huacas terrace, the Recuay foothills
+  and a dusk epilogue. Rendered
   without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_moche_intro.mjs` (one with `--only=ID`) after art changes.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-valle`; the three intro beats and the act
@@ -782,6 +783,15 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   Blender renders (so not in `src/art/manifest.json`).
 - **Review**: no human art-review gate applies to in-engine captures; the reused Huacas GLB keeps its own
   review status in `src/art/manifest.json` (#343).
+
+### Moche (m3) phase sheet (in-engine recreations)
+
+- **Location**: `docs/media/moche-works-2026-12-10.webp` (1920x720 WebP q70).
+- **Source**: captured from the game itself by `scripts/capture_moche_works.mjs` on the 320 m map, one
+  1600x900 still per state (old temple, adobe yard, fill, new temple, exchange), resized and composited
+  with `sharp`. Regenerate with `node scripts/capture_moche_works.mjs` after art or phase changes.
+- **Content**: project-owned game renders of the Luna's phases and the urban-core exchange; in-engine
+  recreations, never historical photographs.
 
 ### Wari (m4) intro and epilogue images (in-engine recreations)
 
@@ -1198,7 +1208,8 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   `yarn shot` commands in `docs/design/moche-chimu-sites.md` and `scripts/sites_sheet.mjs`. The
   `cine-huacas`, `cine-plaza` and `cine-costa` stills were regenerated with
   `node scripts/capture_cinema.mjs --mission=<id> --only=<shot>`, and the briefing/epilogue stills with
-  `node scripts/capture_{moche,chimu}_intro.mjs`, because they still showed the retired GLBs.
+  `node scripts/capture_{moche,chimu}_intro.mjs`, because they still showed the retired GLBs. The Moche
+  phase sheet is `docs/media/moche-works-2026-12-10.webp` (`scripts/capture_moche_works.mjs`).
 
 ### Republican architecture kit (m9_guerra_pacifico, m_real_felipe, m_tarapaca)
 

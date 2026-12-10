@@ -94,9 +94,10 @@ describe('campaign heritage buildings', () => {
     expect(HERITAGE_BUILDINGS.chavin_edificio_b.operationResource).toBeUndefined();
   });
 
-  it('exposes the Moche elite exchange and canal actions', () => {
-    expect(HERITAGE_BUILDINGS.moche_huaca_luna.operation).toBe('trade');
-    expect(HERITAGE_BUILDINGS.moche_huaca_luna.operationResource).toBe('silver');
+  it('keeps the Moche exchange at the urban core, not the temple, and the canal actions', () => {
+    expect(HERITAGE_BUILDINGS.moche_huaca_luna.operation).toBeUndefined();
+    expect(HERITAGE_BUILDINGS.moche_huaca_luna.operationResource).toBeUndefined();
+    expect(HERITAGE_BUILDINGS.moche_nucleo_urbano.role).toContain('intercambio');
     expect(HERITAGE_BUILDINGS.moche_canal.operation).toBe('toggle-canal');
     expect(HERITAGE_BUILDINGS.chimu_canal.operation).toBe('toggle-canal');
   });

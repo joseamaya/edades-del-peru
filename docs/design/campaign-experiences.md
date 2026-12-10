@@ -76,7 +76,7 @@ enemy. The feria uses the game's `Mercado` building as an abstraction and says s
 | Mission                | Historical idea                          | Player action                                     | Decision                           | Consequence                            |
 | ---------------------- | ---------------------------------------- | ------------------------------------------------- | ---------------------------------- | -------------------------------------- |
 | m2 Chavín              | Ceremonial prestige and pilgrimage       | Deliver offerings, receive pilgrims, open feria   | Ceremony vs subsistence            | Prestige and continuity                |
-| m3 Moche–Recuay        | Valleys, canals and attested conflict    | Open the canal, hold the huacas, exchange silver  | Defend vs counter-raid             | Control or loss of the valley          |
+| m3 Moche–Recuay        | Valleys, canals and attested conflict    | Open the canal, rebuild the Luna, hold the huacas, sustain the exchange | Defend vs counter-raid             | Control or loss of the valley          |
 | m4 Wari                | Planned expansion and provincial centres | Connect two centres, stockpile, hold the frontier | Expand vs consolidate              | Frontier influence                     |
 | m5 Yahuar Pampa        | Defence of Cusco                         | Hold Cusco, protect Cusi Yupanqui, counter-attack | Resist vs sortie                   | Survival or fall                       |
 | m6 Chimú–Inca          | Water as power                           | Advance, close the gate, force surrender          | Assault vs siege                   | Chan Chan capitulates                  |

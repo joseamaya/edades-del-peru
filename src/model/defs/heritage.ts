@@ -271,14 +271,11 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'moche_huaca_luna',
     name: 'Huaca de la Luna',
     sector: 'Moche',
-    role: 'Templo principal; ofrendas de élite',
+    role: 'Templo principal; frisos y plazas',
     summary:
-      'La Huaca de la Luna fue el templo principal del conjunto: plazas, terrazas, frisos y una plaza de sacrificios. Los talleres y las viviendas estaban en el núcleo urbano entre las dos huacas. El intercambio de élite con la sierra está atestiguado por objetos y contactos; la entrega de ofrendas es una abstracción jugable, no un mercado documentado.',
+      'La Huaca de la Luna fue el templo principal del conjunto: plazas, terrazas, frisos y una plaza de sacrificios. Los talleres y las viviendas estaban en el núcleo urbano entre las dos huacas. El juego no la usa como mercado: el intercambio de élite con la sierra se representa en el núcleo urbano, entre los talleres.',
     confidence: 'planta documentada; secuencia ritual interpretada',
     citation: 'Dossier de Moche · Uceda y Morales 2010 / Bourget 2016',
-    operation: 'trade',
-    operationResource: 'silver',
-    operationAmount: 50,
     sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/campanas/moche_recuay.md'],
   },
   moche_plaza: {
@@ -307,9 +304,9 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'moche_nucleo_urbano',
     name: 'Núcleo urbano',
     sector: 'Moche',
-    role: 'Viviendas y talleres entre las huacas',
+    role: 'Talleres, conjuntos e intercambio de élite',
     summary:
-      'Entre las dos huacas se excavaron conjuntos de adobe con patios, depósitos y calles, y talleres de cerámica, metal y chicha. Los conjuntos del juego son plantas representativas: muros de adobe, techos de caña sobre postes y tinajas; no reproducen un conjunto excavado concreto.',
+      'Entre las dos huacas se excavaron conjuntos de adobe con patios, depósitos y calles, y talleres de cerámica, metal y chicha. Los conjuntos del juego son plantas representativas: muros de adobe, techos de caña sobre postes y tinajas; no reproducen un conjunto excavado concreto. El intercambio de élite con la sierra está atestiguado por objetos y contactos, y el juego lo representa aquí, en los talleres; no es un mercado documentado.',
     confidence: 'sector urbano documentado; plantas representativas',
     citation: 'Dossier de Moche · Uceda y Morales 2010 / Chapdelaine 2011',
     sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/arquitectura.md'],
