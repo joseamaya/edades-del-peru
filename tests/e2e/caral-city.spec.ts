@@ -205,32 +205,36 @@ test('the Caral city in use replaces the ruins and follows the Pyramid Mayor pha
 
 test('the authored site blocks monument footprints without sealing the city', async ({ page }) => {
   const errors = await boot(page);
-  const state = await page.evaluate((house) => {
-    const g = (window as unknown as { game: any }).game;
-    // The finished city: every monument stands.
-    g.setSitePhase('in_use');
-    return {
-      mayor: g.pathfinder.isWalkable(205, 37.5),
-      anfiteatro: g.pathfinder.isWalkable(205, 190),
-      // The sunken circular plaza is blocked (issue 393); the ring north of its rim is open.
-      plaza: g.pathfinder.isWalkable(205, 59.5),
-      base: g.pathfinder.isWalkable(42.5, 215),
-      // From Áspero across a ford of the Supe to the city.
-      route: g.pathfinder.pathfind(42.5, 215, 205, 59.5).length,
-      buildOnMayor: g.canPlace(205, 37.5, 4),
-      buildInValley: g.canPlace(60, 137.5, 4),
-      buildInGap: g.canPlace(207.5, 170.6, 4),
-      // The city in use: a quincha house of the architecture kit blocks its footprint.
-      residentialWall: g.pathfinder.isWalkable(house.x, house.z),
-      openValley: g.pathfinder.isWalkable(60, 137.5),
-      baseBuildable: !!g.findFreeSpot(57.5, 206, 4),
-      commandBlocked: (() => {
-        const before = g.buildings.size;
-        const ok = g.executeCommand({ kind: 'place', building: 'house', x: 205, z: 37.5 });
-        return { ok, before, after: g.buildings.size };
-      })(),
-    };
-  }, CARAL_CITY_BLOCKERS[0]);
+  const state = await page.evaluate(
+    (house) => {
+      const g = (window as unknown as { game: any }).game;
+      // The finished city: every monument stands.
+      g.setSitePhase('in_use');
+      return {
+        mayor: g.pathfinder.isWalkable(205, 37.5),
+        anfiteatro: g.pathfinder.isWalkable(205, 190),
+        // The sunken circular plaza is blocked (issue 393); the ring north of its rim is open.
+        plaza: g.pathfinder.isWalkable(205, 59.5),
+        base: g.pathfinder.isWalkable(42.5, 215),
+        // From Áspero across a ford of the Supe to the city.
+        route: g.pathfinder.pathfind(42.5, 215, 205, 59.5).length,
+        buildOnMayor: g.canPlace(205, 37.5, 4),
+        buildInValley: g.canPlace(60, 137.5, 4),
+        buildInGap: g.canPlace(207.5, 170.6, 4),
+        // The city in use: a building of the architecture kit blocks its footprint (the dwellings are the player's
+        // now; the residence beside a complex waits for that complex).
+        residentialWall: g.pathfinder.isWalkable(house.x, house.z),
+        openValley: g.pathfinder.isWalkable(60, 137.5),
+        baseBuildable: !!g.findFreeSpot(57.5, 206, 4),
+        commandBlocked: (() => {
+          const before = g.buildings.size;
+          const ok = g.executeCommand({ kind: 'place', building: 'house', x: 205, z: 37.5 });
+          return { ok, before, after: g.buildings.size };
+        })(),
+      };
+    },
+    CARAL_CITY_BLOCKERS.find((b) => !b.build)!,
+  );
   expect(state.mayor).toBe(false);
   expect(state.anfiteatro).toBe(false);
   expect(state.plaza).toBe(true);
@@ -336,7 +340,10 @@ test('an empty communal store pauses the pyramid work turn until the store is ba
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Complete the first work turn; its trigger activates the shicra fill, whose stone and fibre are in store.
+    // Complete the first work turn; its trigger activates the shicra fill (the technique is known), whose
+    // stone and fibre are in store.
+    g.players[0].techs.add('caral_shicras');
+    m.objState.set('a3_shicras', 'completed');
     m.objState.set('a3_obra_terreno', 'completed');
     m.update(0.1, 0);
     g.players[0].resources.stone = 60;
@@ -856,8 +863,9 @@ test('the authored site blocks every solid monument and leaves the plaza ring wa
   const state = await page.evaluate(
     ([blockers, altar]) => {
       const g = (window as unknown as { game: any }).game;
-      // Every monument stands once the city is in use.
+      // Every monument stands once the city is in use and the player has raised the five complexes.
       g.setSitePhase('in_use');
+      for (const b of blockers) if (b.build) g.addSiteBuild(b.build);
       const p = g.pathfinder;
       const inside = (x: number, z: number) =>
         blockers.find((b: any) => Math.abs(x - b.x) <= b.w / 2 && Math.abs(z - b.z) <= b.d / 2);
@@ -886,12 +894,14 @@ test('the authored site blocks every solid monument and leaves the plaza ring wa
   expect(state.aimedInside).toBe(false);
 });
 
-test('the started complexes block from foundation; their cards wait for finished', async ({ page }) => {
+test('each smaller complex blocks once the player raises it; its card offers the works from finished', async ({
+  page,
+}) => {
   await boot(page);
   const assets = await page.evaluate(() =>
     (window as unknown as { game: { caralCity: { assets(): string[] } } }).game.caralCity.assets(),
   );
-  expect(assets).toEqual(expect.arrayContaining(['pyramid_small_phase1', 'survey_stake']));
+  expect(assets).toEqual(expect.arrayContaining(['pyramid_small', 'survey_stake']));
   const state = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const p = g.pathfinder;
@@ -909,7 +919,9 @@ test('the started complexes block from foundation; their cards wait for finished
     const finished = read();
     g.setSitePhase('in_use');
     const inUse = read();
-    return { opening, foundation, finished, inUse };
+    g.addSiteBuild('caral_pyramid_central');
+    const built = read();
+    return { opening, foundation, finished, inUse, built };
   });
   // Act I: only Áspero stands (its Huaca before the enlargement); Caral Alto is an empty terrace, open to walk.
   expect(state.opening.phase).toBe('aspero');
@@ -917,17 +929,20 @@ test('the started complexes block from foundation; their cards wait for finished
   expect(state.opening.mayor).toBe(true);
   expect(state.opening.centralCard).toBe(false);
   expect(state.opening.huaca).toBe(false);
-  // The works: the Mayor's first platform and the five started complexes block; the amphitheatre and its
-  // plaza still wait for in_use. Their cards wait for finished so the tour cannot be completed from a
-  // construction platform.
-  expect(state.foundation.central).toBe(false);
+  // The Mayor's works: its first platform blocks; the smaller complexes are still open ground, and the
+  // amphitheatre and its plaza wait for in_use.
+  expect(state.foundation.central).toBe(true);
   expect(state.foundation.amphitheatre).toBe(true);
   expect(state.foundation.centralCard).toBe(false);
   expect(state.foundation.mayor).toBe(false);
-  expect(state.finished.central).toBe(false);
+  // Once the Mayor stands, the complex's card answers (to start its own works), but its site stays open
+  // until the player raises it.
+  expect(state.finished.central).toBe(true);
   expect(state.finished.centralCard).toBe(true);
   expect(state.finished.amphitheatre).toBe(true);
   expect(state.inUse.amphitheatre).toBe(false);
+  expect(state.inUse.central).toBe(true);
+  expect(state.built.central).toBe(false);
 });
 
 test('Áspero fishers cast a net and move on when a fishing ground runs out', async ({ page }) => {
@@ -1170,7 +1185,11 @@ test('a Caral Blender pyramid opens an educational field card', async ({ page })
     g.mission.update(0.1, 0);
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     g.mission.update(0.1, 0);
-    // The tour opens once the walls are finished and all six complexes stand.
+    // The tour opens once the Mayor is finished and the player has raised the five smaller complexes.
+    for (const name of ['central', 'quarry', 'lesser', 'gallery', 'huanca']) {
+      g.mission.objState.set(`a3_complejo_${name}`, 'completed');
+      g.addSiteBuild(`caral_pyramid_${name}`);
+    }
     g.mission.objState.set('a3_obra_muros', 'completed');
     g.mission.update(0.1, 0);
     // The visit is a walk through the city: a unit has to reach each monument.
@@ -1675,7 +1694,7 @@ test('the canal gate only answers once Act II asks for it', async ({ page }) => 
   expect(out.after).toBe('completed');
 });
 
-test('the pyramid tour waits for the walls, needs a unit in the city and the assembly is announced', async ({
+test('the pyramid tour waits for the five complexes, needs a unit in the city and the assembly is announced', async ({
   page,
 }) => {
   await boot(page);
@@ -1691,6 +1710,10 @@ test('the pyramid tour waits for the walls, needs a unit in the city and the ass
     g.mission.objState.set('a3_obra_muros', 'completed');
     g.mission.update(0.1, 0);
     const afterWalls = g.mission.getObjectiveState('obj_complejos') as string;
+    // The player raises the five smaller complexes, each from its own work turn.
+    for (const name of ['central', 'quarry', 'lesser', 'gallery', 'huanca']) g.mission.complete(`a3_complejo_${name}`);
+    g.mission.update(0.1, 0);
+    const afterComplexes = g.mission.getObjectiveState('obj_complejos') as string;
     // A unit on the beach cannot register the cards from across the valley.
     const worker = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead) as any;
     worker.pos.set(26, g.terrain.getHeight(26, 190), 190);
@@ -1715,6 +1738,7 @@ test('the pyramid tour waits for the walls, needs a unit in the city and the ass
     return {
       atActStart,
       afterWalls,
+      afterComplexes,
       assembly,
       farVisit,
       farState,
@@ -1722,7 +1746,8 @@ test('the pyramid tour waits for the walls, needs a unit in the city and the ass
     };
   });
   expect(out.atActStart, 'the tour is not announced before its monuments exist').toBe('pendiente');
-  expect(out.afterWalls, 'the walls finish the six complexes').toBe('activo');
+  expect(out.afterWalls, 'the Mayor alone does not open the tour').toBe('pendiente');
+  expect(out.afterComplexes, 'the five complexes the player raised open it').toBe('activo');
   expect(out.assembly, 'the assembly is announced but still waits for the call').toBe('pendiente');
   expect(out.farVisit, 'visiting from the beach is refused').toBe(false);
   expect(out.farState).toBe('activo');
@@ -2104,6 +2129,8 @@ test('the act IV drought swaps the quincha dwellings for granodiorite', async ({
       return count;
     };
     g.setSitePhase('in_use');
+    // The residences come with the complexes the player raised.
+    for (const name of ['central', 'quarry', 'lesser', 'gallery', 'huanca']) g.addSiteBuild(`caral_pyramid_${name}`);
     const quincha = vertices();
     // `models` only holds the pieces whose GLB parsed, so it proves the stone kit actually loaded.
     const models: string[] = [...(city.models?.keys?.() ?? [])];

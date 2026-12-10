@@ -36,6 +36,7 @@ export function serializeGame(game: Game): SaveData {
     fog: game.fow.serialize(),
     canalOpen: game.isCanalOpen(),
     sitePhase: game.sitePhase,
+    siteBuilds: [...game.siteBuilds],
     environment: { ...game.environment },
     players: game.players.map(toPlayerSave),
     units: [...game.units.values()].filter((u) => !u.dead).map((u) => u.toSave()),

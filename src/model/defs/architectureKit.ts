@@ -32,6 +32,11 @@ export interface ArchPlacement {
    * ground (or out of the current one) with the turn's timer (`ArchitectureCity.setRising`).
    */
   grows?: boolean;
+  /**
+   * A building the player raises on its own work turn (Caral's smaller complexes): the piece stands only
+   * once that build is done (`ArchitectureCity.setBuilds`), on top of its phase window.
+   */
+  build?: string;
 }
 
 /** A kit piece's solid ground footprint in its own model space (metres, +Z front), before scaling. */
@@ -82,6 +87,7 @@ export function layoutBlockers(
       d: maxZ - minZ,
       ...(p.since ? { since: p.since } : {}),
       ...(p.until ? { until: p.until } : {}),
+      ...(p.build ? { build: p.build } : {}),
     });
   }
   return out;

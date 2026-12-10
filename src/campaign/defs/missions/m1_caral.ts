@@ -2,6 +2,9 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import type { MissionDef } from '../../types';
 import {
   ASPERO_HERITAGE_PROXY,
+  CARAL_HERITAGE_PROXIES,
+  CARAL_HOUSE_ZONE,
+  CARAL_HOUSE_ZONES,
   CARAL_MAP_SIZE,
   CARAL_SITE_ANCHOR,
   CARAL_SITE_BUILD_KEEPOUT,
@@ -11,7 +14,7 @@ import {
   caralLength,
   caralPoint,
 } from '../../../model/defs/sites';
-import { ASPERO_HUACA, CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
+import { ASPERO_HUACA, CARAL_COMPLEX_IDS, CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
 
 // The geography of the transect, in world metres authored on the 256 m transect and stretched onto the 320 m map
 // (`caralPoint`): shared by the mission layout, its objectives and the cinema map.
@@ -53,6 +56,11 @@ const CARAL_SITE_FOCUS = { x: CARAL_SITE_ANCHOR.x - 0.16, z: CARAL_SITE_ANCHOR.z
  * volume.
  */
 const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
+/** Stone and shicra fibre of each smaller complex's work turn. */
+const CARAL_COMPLEX_STONE = 40;
+const CARAL_COMPLEX_FIBRE = 20;
+/** Dwellings the player raises in Caral for the families who come to work (act III). */
+const CARAL_CITY_HOUSES = 6;
 /** Caña and junco fibre (game wood) woven into the fill's shicra bags. */
 const CARAL_WORKS_FIBRE = 120;
 /** Stone that seals the Pyramid Mayor in act IV. */
@@ -80,6 +88,42 @@ function caralWorkTurn(materials: { stone?: number; wood?: number }) {
     time: CARAL_TURN_TIME,
     // The communal store must stand: the crew eats from it and the materials come out of it.
     consume: { resource: 'food', perSecond: CARAL_CREW_FOOD, store: BuildingKind.MILL, materials },
+  } as const;
+}
+
+/** Objective id of a smaller complex's work turn. */
+function caralComplexObjective(id: string): string {
+  return `a3_${id.replace('caral_pyramid_', 'complejo_')}`;
+}
+
+const CARAL_COMPLEX_NAMES: Record<(typeof CARAL_COMPLEX_IDS)[number], string> = {
+  caral_pyramid_central: 'la Pirámide Central',
+  caral_pyramid_quarry: 'la Pirámide de la Cantera',
+  caral_pyramid_lesser: 'la Pirámide Menor',
+  caral_pyramid_gallery: 'la Pirámide de la Galería',
+  caral_pyramid_huanca: 'la Pirámide de la Huanca',
+};
+
+/**
+ * One smaller complex of Caral Alto as the player's own work: started from its card once the Mayor stands,
+ * the crew holds its site while the store gives up stone and shicra fibre, and the pyramid rises out of the
+ * ground with the timer (`raisesBuild`). Its order is the player's choice.
+ */
+function caralComplexTurn(id: (typeof CARAL_COMPLEX_IDS)[number]) {
+  const proxy = CARAL_HERITAGE_PROXIES.find((p) => p.id === id)!;
+  return {
+    id: caralComplexObjective(id),
+    kind: 'hold',
+    pos: { dx: proxy.x, dz: proxy.z },
+    radius: Math.max(proxy.w, proxy.d) / 2 + 6,
+    ...caralWorkTurn({ stone: CARAL_COMPLEX_STONE, wood: CARAL_COMPLEX_FIBRE }),
+    unitKind: UnitKind.WORKER,
+    requires: 'a3_obra_muros',
+    hidden: true,
+    awaitsCall: true,
+    startsAt: { heritageId: id, label: '🏗️ Iniciar construcción' },
+    raisesBuild: id,
+    title: `Acto III · Levanta ${CARAL_COMPLEX_NAMES[id]} con los obreros al pie de la obra`,
   } as const;
 }
 
@@ -247,6 +291,8 @@ export const m1Caral: MissionDef = {
       focus: { x: CARAL_SITE_FOCUS.x / CARAL_MAP_SIZE, z: CARAL_SITE_FOCUS.z / CARAL_MAP_SIZE },
       keepout: [caralKeepout({ x: 0.52, z: 0.45, rx: 0.27, rz: 0.43 })],
       buildKeepout: [...CARAL_SITE_BUILD_KEEPOUT],
+      // The city's dwellings are the player's (act III): houses may rise in its residential sectors.
+      houseZones: [...CARAL_HOUSE_ZONES],
       // An empty, reserved terrace: nothing of Caral Alto stands until the player starts the works in act III.
       // Áspero's Huaca de los Ídolos opens with two platforms; act I raises the third ('terrace' on).
       phase: 'aspero',
@@ -426,6 +472,13 @@ export const m1Caral: MissionDef = {
       title: 'Acto III · Reúne piedra, madera y comida en el depósito comunal para la obra',
     },
     {
+      id: 'a3_shicras',
+      kind: 'research',
+      tech: 'caral_shicras',
+      hidden: true,
+      title: 'Acto III · Aprende a tejer shicras en el depósito comunal: sin ellas no hay relleno',
+    },
+    {
       id: 'a3_obra_terreno',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
@@ -448,6 +501,8 @@ export const m1Caral: MissionDef = {
       ...caralWorkTurn({ wood: CARAL_WORKS_FIBRE, stone: CARAL_WORKS_STONE.fill }),
       unitKind: UnitKind.WORKER,
       hidden: true,
+      // The fill is shicra bags: the technique comes before the turn (the trigger's activation waits for it).
+      requires: 'a3_shicras',
       // The platform grows while the crew works, instead of appearing when the turn ends.
       raisesPhase: 'fill',
       title: 'Acto III · Rellena la plataforma con shicras',
@@ -463,6 +518,21 @@ export const m1Caral: MissionDef = {
       raisesPhase: 'finished',
       title: 'Acto III · Levanta los muros de contención',
     },
+    // After the Mayor, the city rises building by building: each smaller complex is its own work turn,
+    // started from its card, with the crew at its foot; the families' dwellings are the player's houses.
+    ...CARAL_COMPLEX_IDS.map((id) => caralComplexTurn(id)),
+    {
+      id: 'a3_viviendas',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: CARAL_CITY_HOUSES,
+      newOnly: true,
+      // The periphery's residential sector, the one part of the city open to the player's houses.
+      pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+      radius: CARAL_HOUSE_ZONE.rz + 4,
+      hidden: true,
+      title: `Acto III · Levanta ${CARAL_CITY_HOUSES} viviendas en la periferia de Caral para las familias que llegan a la obra`,
+    },
     {
       id: 'a3_fuego',
       kind: 'hold',
@@ -471,6 +541,8 @@ export const m1Caral: MissionDef = {
       time: 20,
       unitKind: UnitKind.WORKER,
       hidden: true,
+      // The fire opens the city once every complex and the families' houses stand.
+      requiresAll: [...CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)), 'a3_viviendas'],
       title: 'Acto III · Reúne a la comunidad junto a la Pirámide Mayor para la ofrenda del fuego',
     },
     {
@@ -486,9 +558,10 @@ export const m1Caral: MissionDef = {
       ],
       optional: true,
       hidden: true,
-      // The pyramids only stand once the walls are finished, and the visit is a walk through them,
+      // The pyramids only stand once the player has raised them, and the visit is a walk through them,
       // not a click from the beach.
       requires: 'a3_obra_muros',
+      requiresAll: CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)),
       inspectRadius: 8,
       title: 'Acto III · Recorre los seis complejos piramidales de Caral Alto',
     },
@@ -674,6 +747,7 @@ export const m1Caral: MissionDef = {
         // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
         { type: 'reveal', heritageId: 'caral_pyramid_mayor' },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_shicras', state: 'activate', announce: true },
       ],
     },
     {
@@ -693,7 +767,7 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'foundation' },
         {
           type: 'dialogue',
-          text: 'El terreno está nivelado y la primera plataforma asienta sobre la terraza. Llega el turno de las shicras: bolsas de fibra llenas de piedras.',
+          text: 'El terreno está nivelado y la primera plataforma asienta sobre la terraza. Llega el turno de las shicras: bolsas de fibra llenas de piedras. Si aún no saben tejerlas, apréndanlo en el depósito comunal.',
         },
         { type: 'objective', objectiveId: 'a3_obra_relleno', state: 'activate', announce: true },
       ],
@@ -719,11 +793,22 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La pirámide está enlucida y pintada. Antes de usarla, la comunidad se reúne a quemar ofrendas en el fuego sagrado. La plaza ya puede acoger una asamblea: convócala desde la ficha de la pirámide.',
+          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra: levanta las otras cinco pirámides de Caral Alto desde su ficha, con los obreros al pie, y construye viviendas en la periferia, sobre los campos, para las familias que llegan a trabajar.',
         },
+        { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
+        // Both wait for the five complexes (`requiresAll`): the fire opens the finished city, the tour visits it.
         { type: 'objective', objectiveId: 'a3_fuego', state: 'activate', announce: true },
-        // All six complexes stand now, so the tour can be announced with something to visit.
         { type: 'objective', objectiveId: 'obj_complejos', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_ciudad',
+      condition: { type: 'objective', objectiveId: 'a3_fuego', state: 'activate' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
+        },
       ],
     },
     {

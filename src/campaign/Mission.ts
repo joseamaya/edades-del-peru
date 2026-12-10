@@ -491,6 +491,8 @@ export class Mission {
     if (this.objState.get(id) === 'completed') return;
     this.objState.set(id, 'completed');
     const def = this.objective(id);
+    // A finished building turn leaves its building standing (Caral's smaller complexes).
+    if (def?.raisesBuild) this.game.addSiteBuild?.(def.raisesBuild);
     // A `wait` beat is narrative, not a goal the player chases: it closes without a banner.
     if (def && def.kind !== 'wait')
       this.game.hud.announceObjective('completed', def.title, this.getObjectiveAnchor(id), id);
@@ -1233,7 +1235,8 @@ export class Mission {
   canActivateObjective(id: string): boolean {
     const def = this.objective(id);
     if (!def || this.objState.get(id) !== 'pendiente') return false;
-    return !def.requires || this.objState.get(def.requires) === 'completed';
+    if (def.requires && this.objState.get(def.requires) !== 'completed') return false;
+    return (def.requiresAll ?? []).every((other) => this.objState.get(other) === 'completed');
   }
 
   /**

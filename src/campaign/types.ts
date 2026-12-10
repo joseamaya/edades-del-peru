@@ -126,6 +126,8 @@ export interface MissionSite {
   keepout?: MissionSiteKeepout[];
   /** Rectangles where player construction is forbidden (the archaeological site). */
   buildKeepout?: MissionSiteKeepout[];
+  /** Rectangles inside the build keepout where the player may still raise houses (residential sectors). */
+  houseZones?: MissionSiteKeepout[];
   /** Opening construction phase of the site's main monument. */
   phase?: string;
   /**
@@ -323,8 +325,15 @@ export interface ObjectiveDef {
    * standing idle (presentation only).
    */
   raisesPhase?: string;
+  /**
+   * A work turn that raises one building of the site (Caral's smaller complexes), not a whole phase: it
+   * grows while the crew works and stands once the turn completes (`Game.addSiteBuild`).
+   */
+  raisesBuild?: string;
   /** Another objective id that must be completed before this one can activate. */
   requires?: string;
+  /** Further objectives that must all be completed before this one can activate (a gate on several works). */
+  requiresAll?: string[];
   time?: number;
   /**
    * For a `hold` objective: how many qualifying units must stand inside `radius` before the timer

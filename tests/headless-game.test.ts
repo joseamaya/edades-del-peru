@@ -7,7 +7,7 @@ import { CUSCO_CITY_PLAZA } from '../src/model/defs/cuscoCity';
 import { headlessMission } from './headless';
 import { CARAL_CAMP_BLOCKERS, CARAL_CITY_HOUSE_BLOCKERS } from '../src/model/defs/caralCity';
 import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR } from '../src/model/defs/chavinCity';
-import { caralLength } from '../src/model/defs/sites';
+import { CARAL_HOUSE_ZONE, caralLength } from '../src/model/defs/sites';
 
 describe('headless Game', () => {
   it('runs an AI-vs-AI match without DOM or renderer', () => {
@@ -276,6 +276,31 @@ describe('headless authored-site collision', () => {
     setAutoStart(true);
   });
 
+  it('opens only Caral’s periphery to the player’s houses inside the site keepout', () => {
+    setAutoStart(false);
+    const game = new Game(
+      {
+        ...DEFAULT_SETTINGS,
+        missionId: 'm1_caral',
+        fogOfWar: false,
+        cinematic: false,
+        showHints: false,
+        soundEnabled: false,
+      },
+      null,
+      null,
+      false,
+      true,
+    );
+    const zone = CARAL_HOUSE_ZONE;
+    expect(game.canPlace(zone.x, zone.z, 2, BuildingKind.HOUSE), 'a house in the periphery').toBe(true);
+    expect(game.canPlace(zone.x, zone.z, 4, BuildingKind.MILL), 'no other building there').toBe(false);
+    // The rest of the city stays reserved, houses included.
+    expect(game.canPlace(205, 110, 2, BuildingKind.HOUSE)).toBe(false);
+    game.destroy();
+    setAutoStart(true);
+  });
+
   it('blocks Caral’s kit houses without a renderer once the city is in use', () => {
     setAutoStart(false);
     const game = new Game(
@@ -301,6 +326,10 @@ describe('headless authored-site collision', () => {
     game.setSitePhase('foundation');
     expect(game.pathfinder.isWalkable(camp.x, camp.z)).toBe(false);
     game.setSitePhase('in_use');
+    // A residence beside a complex comes with that complex's works, not with the phase.
+    expect(house.build, 'the kit residences belong to a complex').toBeTruthy();
+    expect(game.pathfinder.isWalkable(house.x, house.z)).toBe(true);
+    game.addSiteBuild(house.build!);
     expect(game.pathfinder.isWalkable(house.x, house.z)).toBe(false);
     expect(game.pathfinder.isWalkable(camp.x, camp.z)).toBe(true);
     expect(game.pathfinder.isWalkable(house.x + 30, house.z + 30)).toBe(true);

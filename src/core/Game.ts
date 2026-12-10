@@ -271,6 +271,8 @@ export class Game {
   private droughtBaseAtmosphere: MissionAtmosphere | undefined;
   /** Construction phase of the authored site's main monument (mission-driven; the city follows it). */
   sitePhase = 'in_use';
+  /** Buildings of the site the player has raised one by one (Caral's smaller complexes), saved with the match. */
+  readonly siteBuilds = new Set<string>();
   /** True when a loaded save supplied the phase/events, so trigger replay must not rewind them. */
   sitePhaseRestored = false;
   environmentRestored = false;
@@ -1267,8 +1269,8 @@ export class Game {
     this.camera.flyTo(framing.x, framing.z, framing.height ?? INTRO_CAMERA.toZoom, INTRO_CAMERA.seconds);
   }
 
-  private siteBlocksConstruction(x: number, z: number, pad: number): boolean {
-    return this.input.siteBlocksConstruction(x, z, pad);
+  private siteBlocksConstruction(x: number, z: number, pad: number, kind?: BuildingKind): boolean {
+    return this.input.siteBlocksConstruction(x, z, pad, kind);
   }
 
   private initInput(): void {
@@ -1618,6 +1620,25 @@ export class Game {
   syncSiteModelVisibility(): void {
     if (!this.siteModel || !this.siteDef?.modelSince) return;
     this.siteModel.visible = standsAt(this.siteDef.modelSince, this.sitePhase, this.sitePhasePlan);
+  }
+
+  /** Mark a site building as raised (a finished work turn) and show it in the city and the obstacles. */
+  addSiteBuild(id: string): void {
+    if (this.siteBuilds.has(id)) return;
+    this.siteBuilds.add(id);
+    this.syncSiteBuilds();
+  }
+
+  /** Replace the raised buildings (a loaded save). */
+  restoreSiteBuilds(ids: readonly string[]): void {
+    this.siteBuilds.clear();
+    for (const id of ids) this.siteBuilds.add(id);
+    this.syncSiteBuilds();
+  }
+
+  private syncSiteBuilds(): void {
+    this.kitCity?.setBuilds(this.siteBuilds);
+    this.world.syncSitePhase(this.sitePhase);
   }
 
   setSitePhase(phase: string): void {
@@ -2443,6 +2464,7 @@ export class Game {
       this.tambotocoCity = null;
     }
     this.sitePhase = this.siteDef?.phases?.initial ?? 'in_use';
+    this.siteBuilds.clear();
     this.sitePhaseRestored = false;
     this.environmentRestored = false;
     this.environment = {};
@@ -2506,14 +2528,14 @@ export class Game {
   findFreeSpot(x: number, z: number, foot: number): { x: number; z: number };
 
   /** Find a free spot near a point to build. */
-  findFreeSpot(x: number, z: number, foot: number): { x: number; z: number } | null {
+  findFreeSpot(x: number, z: number, foot: number, kind?: BuildingKind): { x: number; z: number } | null {
     const rng = new RNG(Math.floor(x * 7 + z * 13));
     for (let i = 0; i < 60; i++) {
       const ang = rng.range(0, Math.PI * 2);
       const r = rng.range(foot + 2, 10);
       const nx = x + Math.cos(ang) * r;
       const nz = z + Math.sin(ang) * r;
-      if (this.canPlace(nx, nz, foot)) return { x: nx, z: nz };
+      if (this.canPlace(nx, nz, foot, kind)) return { x: nx, z: nz };
     }
     return null;
   }
@@ -2544,7 +2566,7 @@ export class Game {
       const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
       if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(width) + r) return false;
     }
-    if (this.siteBlocksConstruction(x, z, r)) return false;
+    if (this.siteBlocksConstruction(x, z, r, kind)) return false;
     for (let dx = -r; dx <= r; dx += 1.2) {
       for (let dz = -r; dz <= r; dz += 1.2) {
         if (this.terrain.isWater(x + dx, z + dz)) return false;

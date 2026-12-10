@@ -258,6 +258,8 @@ export interface SiteBlocker {
   since?: string;
   /** Last phase in which it still stands (e.g. temporary fair tents); omitted means forever. */
   until?: string;
+  /** A building the player raises on its own (Caral's smaller complexes): it blocks only once built. */
+  build?: string;
 }
 
 /** Whether (x, z) lies inside the blocker footprint expanded by `pad` on every side. */
@@ -525,22 +527,34 @@ export const CARAL_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> =
 };
 
 /**
- * Act III starts the five smaller complexes with a low platform at foundation; their own cards still
- * wait for the finished model (the click surface and the physical obstacle are separate decisions).
+ * Phase from which each Caral monument blocks the ground. The five smaller complexes are the player's own
+ * work turns once the Mayor stands: their cards answer from `finished` (with «Iniciar construcción»), and
+ * they block only once built (`CARAL_HERITAGE_BUILDS`), so the crew can stand on the empty site.
  */
 export const CARAL_HERITAGE_BLOCK_SINCE: Partial<Record<HeritageBuildingId, string>> = {
   ...CARAL_HERITAGE_SINCE,
   // The Mayor's site is an empty terrace until the works raise its first platform.
   caral_pyramid_mayor: 'foundation',
-  caral_pyramid_central: 'foundation',
-  caral_pyramid_quarry: 'foundation',
-  caral_pyramid_lesser: 'foundation',
-  caral_pyramid_gallery: 'foundation',
-  caral_pyramid_huanca: 'foundation',
 };
 
+/** The Caral monuments raised by their own work turn: each blocks once its build is done. */
+export const CARAL_HERITAGE_BUILDS: ReadonlySet<HeritageBuildingId> = new Set<HeritageBuildingId>([
+  'caral_pyramid_central',
+  'caral_pyramid_quarry',
+  'caral_pyramid_lesser',
+  'caral_pyramid_gallery',
+  'caral_pyramid_huanca',
+]);
+
 export const CARAL_SITE_BLOCKERS: readonly SiteBlocker[] = [
-  ...CARAL_HERITAGE_PROXIES.map(({ id, x, z, w, d }) => ({ x, z, w, d, since: CARAL_HERITAGE_BLOCK_SINCE[id] })),
+  ...CARAL_HERITAGE_PROXIES.map(({ id, x, z, w, d }) => ({
+    x,
+    z,
+    w,
+    d,
+    since: CARAL_HERITAGE_BLOCK_SINCE[id],
+    ...(CARAL_HERITAGE_BUILDS.has(id) ? { build: id } : {}),
+  })),
   { x: ASPERO_HERITAGE_PROXY.x, z: ASPERO_HERITAGE_PROXY.z, w: ASPERO_HERITAGE_PROXY.w, d: ASPERO_HERITAGE_PROXY.d },
   { ...CARAL_CIRCULAR_ALTAR, since: 'in_use' },
 ];
@@ -556,6 +570,20 @@ export const CARAL_SITE_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
   { x: 0.5328, z: 0.7102, rx: 0.138, rz: 0.0268 },
   { x: 0.5328, z: 0.7992, rx: 0.138, rz: 0.0612 },
 ].map((r) => caralKeepout(r));
+
+/**
+ * Caral's periphery (sector X), on the terrace rim above the fields, where the workers' families lived
+ * (Shady's plan): the one sector inside the build keepout where the player raises the city's dwellings.
+ * World metres on the 320 m map.
+ */
+export const CARAL_HOUSE_ZONE = { x: 152, z: 142, rx: 12, rz: 28 } as const;
+
+export const CARAL_HOUSE_ZONES: readonly SiteKeepoutRect[] = [CARAL_HOUSE_ZONE].map((r) => ({
+  x: r.x / CARAL_MAP_SIZE,
+  z: r.z / CARAL_MAP_SIZE,
+  rx: r.rx / CARAL_MAP_SIZE,
+  rz: r.rz / CARAL_MAP_SIZE,
+}));
 
 /**
  * Re-normalise a rectangle given in the former 192 m site frame to the transect map (a normalised rectangle

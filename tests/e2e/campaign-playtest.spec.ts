@@ -7,9 +7,16 @@ import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
 /** Caral's Act III and IV objective ids, used by the real-command playtest. */
 const CARAL_ACTS_III_IV = [
   'a3_acopio',
+  'a3_shicras',
   'a3_obra_terreno',
   'a3_obra_relleno',
   'a3_obra_muros',
+  'a3_complejo_central',
+  'a3_complejo_quarry',
+  'a3_complejo_lesser',
+  'a3_complejo_gallery',
+  'a3_complejo_huanca',
+  'a3_viviendas',
   'a3_fuego',
   'a4_sellar',
   'a4_partida',
@@ -65,7 +72,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       )[0];
     const placed = new Map<string, any[]>();
     const place = (kind: string, at: { x: number; z: number }, builder: any): any => {
-      const spot = g.findFreeSpot(at.x, at.z, kind === 'farm' ? 3 : 2);
+      const spot = g.findFreeSpot(at.x, at.z, kind === 'farm' ? 3 : 2, kind === 'house' ? kind : undefined);
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
       const b = [...g.buildings.values()].find(
         (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
@@ -87,15 +94,37 @@ test('plays m1 Caral with real construction and gathering, without objective che
     let starts = 0;
     let startedEarly = false;
     let mayorBeforeWorks = false;
-    const turns = ['a1_huaca_obra', 'a3_obra_terreno', 'a3_obra_relleno', 'a3_obra_muros', 'a3_fuego', 'a4_sellar'];
+    const complexes = [
+      'caral_pyramid_central',
+      'caral_pyramid_quarry',
+      'caral_pyramid_lesser',
+      'caral_pyramid_gallery',
+      'caral_pyramid_huanca',
+    ];
+    const complexTurns = complexes.map((id) => `a3_${id.replace('caral_pyramid_', 'complejo_')}`);
+    const turns = [
+      'a1_huaca_obra',
+      'a3_obra_terreno',
+      'a3_obra_relleno',
+      'a3_obra_muros',
+      ...complexTurns,
+      'a3_fuego',
+      'a4_sellar',
+    ];
+    let complexStarts = 0;
+    let caralHouses = 0;
     const works = m.def.objectives.filter((o: any) => o.consume?.materials);
     const stock = m.def.objectives.find((o: any) => o.id === 'a3_acopio').stockpile;
     /** Stone and fibre the store still needs: the stockpile first, then whatever the turns left to do take. */
     const needOf = (resource: string): number => {
       if (state('a3_acopio') !== 'completed') return stock[resource] ?? 0;
-      return works
-        .filter((o: any) => state(o.id) !== 'completed')
-        .reduce((sum: number, o: any) => sum + (o.consume.materials[resource] ?? 0), 0);
+      const houses = resource === 'wood' && state('a3_viviendas') !== 'completed' ? 30 * (6 - caralHouses) : 0;
+      return (
+        houses +
+        works
+          .filter((o: any) => state(o.id) !== 'completed')
+          .reduce((sum: number, o: any) => sum + (o.consume.materials[resource] ?? 0), 0)
+      );
     };
 
     const think = () => {
@@ -131,6 +160,31 @@ test('plays m1 Caral with real construction and gathering, without objective che
       const start = m.callableAt('caral_pyramid_mayor')[0];
       if (start?.ready && state('a3_acopio') !== 'completed') startedEarly = true;
       if (start?.ready && m.activateObjective(start.def.id)) starts++;
+      // The shicra fill needs its technique, researched at a communal store.
+      const store = (placed.get('mill') ?? []).find((b) => b.constructionComplete && !b.dead);
+      if (
+        active('a3_shicras') &&
+        store &&
+        store.researchQueue.length === 0 &&
+        !g.players[0].techs.has('caral_shicras')
+      ) {
+        g.executeCommand({ kind: 'research', buildingId: store.id, tech: 'caral_shicras' }, false);
+      }
+      // After the Mayor, each smaller complex from its own card, one at a time.
+      if (!complexTurns.some(active)) {
+        for (const id of complexes) {
+          const call = m.callableAt(id)[0];
+          if (call?.ready && m.activateObjective(call.def.id)) {
+            complexStarts++;
+            break;
+          }
+        }
+      }
+      // The families' houses, in the periphery's residential sector.
+      if (active('a3_viviendas') && caralHouses < 6) {
+        const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
+        if (builder && place('house', { x: 152, z: 120 + caralHouses * 9 }, builder)) caralHouses++;
+      }
       // Act I's «Ampliar la huaca» on the Huaca de los Ídolos, once its cane and food are gathered.
       const huaca = m.callableAt('aspero_huaca_idolos')[0];
       if (huaca?.ready) m.activateObjective(huaca.def.id);
@@ -146,7 +200,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       // The works crew: three workers stand at the works (the Huaca in act I, the Pyramid Mayor later).
       const turn = turns.find(active);
       if (turn) {
-        const at = turn === 'a1_huaca_obra' ? m.getObjectiveAnchor(turn) : site;
+        const at = turn === 'a1_huaca_obra' || complexTurns.includes(turn) ? m.getObjectiveAnchor(turn) : site;
         for (const u of ws) if (crew.length < 3 && !crew.includes(u) && !building.includes(u)) crew.push(u);
         for (const u of crew)
           if (!u.dead && (idle(u) || Math.hypot(u.pos.x - at.x, u.pos.z - at.z) > 8)) {
@@ -202,6 +256,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       minutes: Math.round(t / 6) / 10,
       cards,
       starts,
+      complexStarts,
       startedEarly,
       mayorBeforeWorks,
       idleCarriers,
@@ -239,6 +294,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
   expect(out.cards, 'acts II-IV open with a chapter card').toBe(3);
   expect(out.startedEarly, 'the start command is not offered before the store holds the materials').toBe(false);
   expect(out.starts, 'the player starts the works once, from the pyramid card').toBe(1);
+  expect(out.complexStarts, 'each smaller complex is started from its own card').toBe(5);
   expect(out.mayorBeforeWorks, 'nothing of the Pyramid Mayor stands before the works start').toBe(false);
   expect(out.idleCarriers, 'no worker stands idle holding a load').toBe(0);
   // Act IV seals the pyramid before the community leaves.

@@ -168,8 +168,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Quincha de caña brava en el período antiguo, piedra en el tardío                    | Documentado                       |
 | Ferias temporales con tiendas en las plazas abiertas                                | Documentado                       |
 | Shicras, plataformas superpuestas y enterramiento ritual por fases                  | Documentado                       |
-| Arranque de los cinco complejos menores junto a la Pirámide Mayor                   | Inferido                          |
-| Forma del arranque (plataforma baja con relleno de shicras)                         | Inferido                          |
+| Los cinco complejos menores se levantan uno a uno después de la Pirámide Mayor       | Abstracción del juego             |
+| Viviendas de la ciudad levantadas por el jugador (seis casas)                       | Abstracción del juego             |
 | Replanteo de las plazas con estacas y cordel                                        | No documentado; reconstrucción    |
 | Campamento de obra y cuadrilla de acarreadores                                      | Supuesto plausible                |
 | Caminos de aproximación desde el valle y Áspero hasta la terraza                    | Abstracción del juego; caminos documentados sin trazado |

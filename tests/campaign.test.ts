@@ -113,7 +113,16 @@ describe('campaign educational content', () => {
     expect(starts.map((o) => [o.startsAt!.heritageId, o.requires])).toEqual([
       ['aspero_huaca_idolos', 'a1_huaca_acopio'],
       ['caral_pyramid_mayor', 'a3_acopio'],
+      // After the Mayor, each smaller complex is its own turn, started from its card.
+      ['caral_pyramid_central', 'a3_obra_muros'],
+      ['caral_pyramid_quarry', 'a3_obra_muros'],
+      ['caral_pyramid_lesser', 'a3_obra_muros'],
+      ['caral_pyramid_gallery', 'a3_obra_muros'],
+      ['caral_pyramid_huanca', 'a3_obra_muros'],
     ]);
+    expect(caral.objectives.find((o) => o.id === 'a3_obra_relleno')?.requires, 'no fill before shicras').toBe(
+      'a3_shicras',
+    );
 
     const edu = getEducational('m1_caral')!;
     expect(edu.briefing?.length).toBeGreaterThan(20);
