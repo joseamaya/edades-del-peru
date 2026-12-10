@@ -76,6 +76,19 @@ no longer part of the build.
 Textures are optional: `src/rendering/Biomes.ts` falls back to the procedural Canvas material when a
 slot is absent (offline / without assets).
 
+## Ambience recordings (Freesound, CC0 1.0)
+
+Downloaded on 2026-12-10 as Freesound's high-quality OGG previews, then cut into seamless loops (a 5 s
+equal-power crossfade of the tail into the head), loudness-normalised with ffmpeg `loudnorm` and
+re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/publicdomain/zero/1.0/>.
+
+| File | Source | Author | Cut |
+|---|---|---|---|
+| `public/audio/ambience/caral-olas.ogg` | <https://freesound.org/s/855797/> | Chris.sonido.peru | 5–80 s, −22 LUFS |
+| `public/audio/ambience/caral-mar-lejano.ogg` | <https://freesound.org/s/855794/> | Chris.sonido.peru | 154–229 s, −24 LUFS |
+| `public/audio/ambience/caral-viento-valle.ogg` | <https://freesound.org/s/146436/> | felix.blume | 97–172 s, −24 LUFS |
+| `public/audio/ambience/caral-gaviotas.ogg` | <https://freesound.org/s/155747/> | felix.blume | 20–70 s, 700 Hz high-pass, −22 LUFS |
+
 ## Blender render assets
 
 - **Location**: `public/media/generated/{campaigns,education,tours}/`. These files are served as static

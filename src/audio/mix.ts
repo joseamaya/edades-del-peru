@@ -89,6 +89,36 @@ export function ambienceForMap(map: MapType): AmbienceKind {
   }
 }
 
+/** Recorded ambience beds (CC0 field recordings under `public/audio/ambience/`, credited in ATTRIBUTION.md). */
+export type AmbienceBed = 'surf' | 'sea' | 'wind';
+
+export const AMBIENCE_BED_FILES: Readonly<Record<AmbienceBed, string>> = {
+  surf: 'audio/ambience/caral-olas.ogg',
+  sea: 'audio/ambience/caral-mar-lejano.ogg',
+  wind: 'audio/ambience/caral-viento-valle.ogg',
+};
+
+/** Gull calls cut into short random slices; they only sound near the surf. */
+export const GULLS_FILE = 'audio/ambience/caral-gaviotas.ogg';
+
+function ramp(value: number, from: number, to: number): number {
+  return clamp01((value - from) / (to - from));
+}
+
+/**
+ * Level of each recorded bed on the Caral transect, from the listener's distance east of the coastline
+ * (metres of the 256 m transect): the surf breaks on Áspero's beach, the distant sea carries over the
+ * lower valley, and the dry valley wind takes over around the Sacred City.
+ */
+export function caralAmbienceMix(metresInland: number): Record<AmbienceBed, number> {
+  const d = Number.isFinite(metresInland) ? metresInland : 0;
+  return {
+    surf: 1 - ramp(d, 0, 45),
+    sea: ramp(d, 10, 40) * (1 - ramp(d, 90, 140)),
+    wind: ramp(d, 70, 130),
+  };
+}
+
 export type MusicIntensity = 'calm' | 'tension' | 'combat';
 
 export interface MusicLayerGains {

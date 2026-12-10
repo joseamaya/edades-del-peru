@@ -1,10 +1,14 @@
 import { Era } from '../core/types';
+import { publicAsset } from '../util/publicAsset';
 import {
+  AMBIENCE_BED_FILES,
   DEFAULT_VOLUMES,
+  GULLS_FILE,
   attenuationFor,
   clampVolume,
   musicLayerGains,
   panFor,
+  type AmbienceBed,
   type AmbienceKind,
   type Listener,
   type MusicIntensity,
@@ -27,13 +31,18 @@ const AMBIENCE_PRESETS: Record<Exclude<AmbienceKind, 'none'>, AmbiencePreset> = 
   jungle: { filter: 'bandpass', frequency: 2200, lfoHz: 4.5, depth: 0.05, level: 0.09 },
 };
 
+/** Gain of each recorded bed at full level; the recordings are loudness-normalised when encoded. */
+const BED_LEVELS: Record<AmbienceBed, number> = { surf: 0.55, sea: 0.45, wind: 0.4 };
+const GULL_LEVEL = 0.35;
+
 interface SoundMix {
   gain: number;
   pan: number;
 }
 
 /**
- * Procedural audio via WebAudio: synthesised SFX, generative music and ambience. No external files.
+ * WebAudio: synthesised SFX and generative music; ambience from synthesised beds and, in Caral, CC0 field
+ * recordings (`public/audio/ambience/`).
  * Four buses (master, effects, music, ambience) carry the player's volume settings; world sounds are
  * attenuated and panned from the camera, and the music mixes calm, tension and combat layers.
  */
@@ -65,6 +74,12 @@ export class AudioEngine {
     lfo: OscillatorNode;
     gain: GainNode;
   } | null = null;
+
+  private bedBuffers = new Map<AmbienceBed, AudioBuffer>();
+  private beds = new Map<AmbienceBed, { source: AudioBufferSourceNode; gain: GainNode }>();
+  private gullBuffer: AudioBuffer | null = null;
+  private samplesRequested = false;
+  private nextGullAt = 0;
 
   init(): void {
     if (this.ctx) return;
@@ -410,6 +425,96 @@ export class AudioEngine {
     this.ambience = null;
   }
 
+  // --- Recorded ambience ---
+
+  private loadAmbienceSamples(): void {
+    if (this.samplesRequested || !this.ctx) return;
+    this.samplesRequested = true;
+    const decode = async (path: string): Promise<AudioBuffer | null> => {
+      try {
+        const response = await fetch(publicAsset(path));
+        if (!response.ok || !this.ctx) return null;
+        return await this.ctx.decodeAudioData(await response.arrayBuffer());
+      } catch {
+        return null;
+      }
+    };
+    for (const [bed, path] of Object.entries(AMBIENCE_BED_FILES) as [AmbienceBed, string][]) {
+      void decode(path).then((buffer) => buffer && this.bedBuffers.set(bed, buffer));
+    }
+    void decode(GULLS_FILE).then((buffer) => {
+      this.gullBuffer = buffer;
+    });
+  }
+
+  /**
+   * Crossfade the recorded beds to `levels` (0..1 each; a missing bed fades out). Returns false while
+   * the recordings are still loading (or failed), so the caller keeps the synthesised bed meanwhile.
+   */
+  setAmbienceBeds(levels: Partial<Record<AmbienceBed, number>>): boolean {
+    if (!this.ctx || !this.ambienceGain) return false;
+    const wanted = Object.values(levels).some((level) => (level ?? 0) > 0.001);
+    if (wanted) this.loadAmbienceSamples();
+    if (wanted && this.bedBuffers.size < Object.keys(AMBIENCE_BED_FILES).length) return false;
+    const t = this.now();
+    for (const bed of Object.keys(AMBIENCE_BED_FILES) as AmbienceBed[]) {
+      const level = Math.max(0, Math.min(1, levels[bed] ?? 0));
+      let node = this.beds.get(bed);
+      if (!node && level > 0.001) node = this.startBed(bed);
+      node?.gain.gain.setTargetAtTime(level * BED_LEVELS[bed], t, 1.2);
+    }
+    const surf = levels.surf ?? 0;
+    if (this.gullBuffer && surf > 0.3 && t >= this.nextGullAt) {
+      if (this.nextGullAt > 0) this.gullCall(surf);
+      this.nextGullAt = t + 6 + Math.random() * 12;
+    }
+    return true;
+  }
+
+  private startBed(bed: AmbienceBed): { source: AudioBufferSourceNode; gain: GainNode } | undefined {
+    const buffer = this.bedBuffers.get(bed);
+    if (!buffer || !this.ctx || !this.ambienceGain) return undefined;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    source.connect(gain);
+    gain.connect(this.ambienceGain);
+    // A random start keeps every visit from opening on the same wave.
+    source.start(0, Math.random() * buffer.duration);
+    const node = { source, gain };
+    this.beds.set(bed, node);
+    return node;
+  }
+
+  /** A short slice of the gull recording, faded in and out and placed somewhere in the stereo field. */
+  private gullCall(surf: number): void {
+    if (!this.ctx || !this.ambienceGain || !this.gullBuffer) return;
+    const length = 3 + Math.random() * 3;
+    const offset = Math.random() * Math.max(0, this.gullBuffer.duration - length);
+    const t = this.now();
+    const source = this.ctx.createBufferSource();
+    source.buffer = this.gullBuffer;
+    const gain = this.ctx.createGain();
+    const level = GULL_LEVEL * surf;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(level, t + 0.8);
+    gain.gain.setValueAtTime(level, t + length - 1);
+    gain.gain.linearRampToValueAtTime(0.0001, t + length);
+    const panner = this.ctx.createStereoPanner();
+    panner.pan.value = Math.random() * 1.2 - 0.6;
+    source.connect(gain);
+    gain.connect(panner);
+    panner.connect(this.ambienceGain);
+    source.start(t, offset, length);
+  }
+
+  private stopAmbienceBeds(): void {
+    for (const { source } of this.beds.values()) source.stop();
+    this.beds.clear();
+  }
+
   // --- Generative music ---
 
   startMusic(): void {
@@ -542,6 +647,7 @@ export class AudioEngine {
   dispose(): void {
     this.stopMusic();
     this.stopAmbience();
+    this.stopAmbienceBeds();
     for (const t of this.timers) clearTimeout(t);
     this.timers.length = 0;
     this.voiceEnds = [];

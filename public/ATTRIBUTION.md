@@ -38,6 +38,21 @@ with **Cloudflare Workers AI** (FLUX models) and post-processed by the project's
 project assets. This release is distributed free of charge; commercial redistribution must re-check the
 current Cloudflare Workers AI and model terms first (see `PROVENANCE.md`).
 
+## Sound
+
+Effects and music are synthesised in code. The Caral ambience uses field recordings from
+[Freesound](https://freesound.org), all **CC0 1.0** (attribution optional, given here), trimmed into
+loops and loudness-normalised for the game (`public/audio/ambience/`):
+
+- `caral-olas.ogg` — “Sea with breaking waves / MAR CON OLAS ROMPIENDO”, Lobitos (Talara, Peru), by
+  Chris.sonido.peru. <https://freesound.org/s/855797/>
+- `caral-mar-lejano.ogg` — “Distant waves, rough seas, and gentle winds. North coast of Peru”, Lobitos,
+  by Chris.sonido.peru. <https://freesound.org/s/855794/>
+- `caral-viento-valle.ogg` — “Dry grass rustling in the wind, in the desert of Chile”, Alto Patache, by
+  felix.blume. <https://freesound.org/s/146436/>
+- `caral-gaviotas.ogg` — “Seagulls screeching on the beach, on the peruvian shore”, near Ilo (Peru), by
+  felix.blume. <https://freesound.org/s/155747/>
+
 ## Renders and captures
 
 The Blender renders, in-engine captures and menu backdrops are project work. They are **not historical

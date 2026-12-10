@@ -21,6 +21,7 @@ import { GameLoop } from './GameLoop';
 import {
   ambienceForSite,
   audibleRange,
+  caralAmbienceMix,
   clampVolume,
   intensityFor,
   listenerFor,
@@ -2249,9 +2250,15 @@ export class Game {
     this.lastAmbienceAt = now;
     const kind = ambienceForSite(this.siteDef?.id, this.settings.mapType);
     const caralShore = kind === 'coast' && this.siteDef?.environs?.valley === 'caral';
-    // The surf fades over the 45 m of beach east of the coastline (authored on the 256 m transect).
-    const shore = (target.x / CARAL_STRETCH - 18) / 45;
-    const level = caralShore ? 1 - Math.max(0, Math.min(1, shore)) : 0.7;
+    // Metres east of the coastline, on the 256 m transect the Caral map was authored on.
+    const inland = target.x / CARAL_STRETCH - 18;
+    // Caral plays its field recordings; the synthesised bed covers the loading time and other sites.
+    if (this.audio.setAmbienceBeds(caralShore ? caralAmbienceMix(inland) : {}) && caralShore) {
+      this.audio.setAmbience('none', 0);
+      return;
+    }
+    // The synthesised surf fades over the 45 m of beach east of the coastline.
+    const level = caralShore ? 1 - Math.max(0, Math.min(1, inland / 45)) : 0.7;
     this.audio.setAmbience(kind, level);
   }
 
