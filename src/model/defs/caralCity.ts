@@ -26,6 +26,7 @@ export type CaralArchAssetId =
   | 'house_aspero'
   | 'fair_tent'
   | 'huaca_idolos'
+  | 'huaca_idolos_early'
   | 'camp_shelter'
   | 'shicra_stack'
   | 'stone_yard'
@@ -37,6 +38,7 @@ export type CaralArchAssetId =
 /** Construction states of the Pyramid Mayor (act III of docs/design/caral-model-mission.md). */
 export const CARAL_MAYOR_PHASE_ASSET: Record<CaralMayorPhase, CaralArchAssetId> = {
   // Never drawn: the Mayor stands from `foundation` (the terrace is empty before the works).
+  aspero: 'pyramid_mayor_phase1',
   terrace: 'pyramid_mayor_phase1',
   foundation: 'pyramid_mayor_phase1',
   fill: 'pyramid_mayor_phase2',
@@ -468,60 +470,116 @@ export const CARAL_CITY_HOUSE_BLOCKERS: readonly SiteBlocker[] = CARAL_CITY_LAYO
 
 /**
  * Áspero, the fishing village at the river mouth where act I starts: the Huaca de los Ídolos north of
- * the player's base and fishing houses with net racks around it. Its 18.8 ha and 22 architectural
- * complexes are documented; this small cluster is a game abstraction around the start base.
+ * the player's base, facing east over its sunken circular plaza. Its 18.8 ha and 22 buildings are
+ * documented (ZAC, *Áspero, ciudad pesquera*); this small group is a game abstraction around the base.
  */
 export const ASPERO_HUACA = caralPoint({ x: 40, z: 148 });
 
 /**
- * Áspero beyond the Huaca de los Ídolos (ZAC, *Áspero, ciudad pesquera*; Shady 2006): the Huaca Alta, its
- * earliest pyramid, faces east over a sunken circular plaza at its foot; the Huaca de los Sacrificios, of
- * river cobbles, stands at the south-east edge beside the totoral; a residential sector of small stone
- * and quincha houses lies among large ash and shell middens. Positions on the 320 m map: the Huaca Alta
- * stands beside the Ídolos as documented (13 m apart), on its seaward side so the communal canal and the
- * base stay clear, with its plaza at its north foot.
+ * The Ídolos' east front on the 320 m map: its central stair ends 11.2 m east of the mound's origin (the kit
+ * piece's front, turned east), where the sunken circular plaza is attached.
  */
-export const ASPERO_HUACA_ALTA = { x: 30, z: 187 } as const;
+const IDOLOS_STAIR_FOOT = 11.2;
+const IDOLOS_PLAZA_SCALE = 0.62;
+const IDOLOS_PLAZA = {
+  x: ASPERO_HUACA.x + IDOLOS_STAIR_FOOT + 0.3 + (PLAZA_DIAMETER * IDOLOS_PLAZA_SCALE) / 2,
+  z: ASPERO_HUACA.z,
+};
+
+/**
+ * Áspero beyond the Huaca de los Ídolos (ZAC, *Áspero, ciudad pesquera*; Shady 2006). Documented: the
+ * public buildings stand on the central and lower part of the hills; the Huaca Alta, its earliest stepped
+ * pyramid, lies 13 m south of the Ídolos and faces east, with a sunken circular plaza at its base linked by
+ * the central stair; the Ídolos faces east too, its plaza's access stair flanked by two andesite monoliths;
+ * the Huaca de los Sacrificios, of river cobbles, stands at the south-east edge beside the Los Patos totoral,
+ * its stair to the east; the main residential group (Sector R, seven small mounds of stone and quincha
+ * houses among extensive ash middens) lies at the north-east end, a second one in the central part.
+ * Game abstraction: the player's base occupies the ground due south of the Ídolos, so the Huaca Alta stands
+ * south-west of it; the distances are compressed.
+ */
+export const ASPERO_HUACA_ALTA = { x: 32, z: 210 } as const;
+const HUACA_ALTA_DEPTH = 10;
+const HUACA_ALTA_PLAZA_SCALE = 0.5;
+/** The Sector R houses north-east of the Ídolos and their ash-and-shell middens. */
+const ASPERO_RESIDENTIAL: readonly CaralArchPlacement[] = [
+  ...(
+    [
+      [57, 163, 0.2],
+      [64, 157, -0.3],
+      [71, 162, 0.45],
+      [66, 169, 0.1],
+    ] as const
+  ).map(([x, z, rotY]): CaralArchPlacement => ({ asset: 'house_aspero', x, z, rotY, scale: [1, 1, 1] })),
+  midden(61, 151, 0.4),
+  midden(76, 171, 1.0),
+];
 const ASPERO_ADDITIONS: readonly CaralArchPlacement[] = [
+  {
+    asset: 'circular_plaza',
+    ...IDOLOS_PLAZA,
+    rotY: HALF_PI,
+    scale: [IDOLOS_PLAZA_SCALE, 1, IDOLOS_PLAZA_SCALE],
+    lift: PLAZA_FLOOR_DEPTH,
+  },
+  // The two andesite monoliths flanking the plaza's access stair, on its east rim (size assumed).
+  ...[-1.4, 1.4].map((dz): CaralArchPlacement => ({
+    asset: 'huanca',
+    x: IDOLOS_PLAZA.x + (PLAZA_DIAMETER * IDOLOS_PLAZA_SCALE) / 2 + 0.9,
+    z: IDOLOS_PLAZA.z + dz,
+    rotY: HALF_PI,
+    scale: [0.7, 0.7, 0.7],
+  })),
   {
     asset: 'pyramid_small',
     ...ASPERO_HUACA_ALTA,
     rotY: HALF_PI,
-    scale: [11 / SMALL_PYRAMID_SIZE.w, 5.5 / SMALL_PYRAMID_SIZE.h, 10 / SMALL_PYRAMID_SIZE.d],
+    scale: [11 / SMALL_PYRAMID_SIZE.w, 5.5 / SMALL_PYRAMID_SIZE.h, HUACA_ALTA_DEPTH / SMALL_PYRAMID_SIZE.d],
   },
   {
     asset: 'circular_plaza',
-    x: ASPERO_HUACA_ALTA.x,
-    z: ASPERO_HUACA_ALTA.z - 11.5,
-    rotY: 0,
-    scale: [0.55, 1, 0.55],
+    x: ASPERO_HUACA_ALTA.x + HUACA_ALTA_DEPTH / 2 + 0.5 + (PLAZA_DIAMETER * HUACA_ALTA_PLAZA_SCALE) / 2,
+    z: ASPERO_HUACA_ALTA.z,
+    rotY: HALF_PI,
+    scale: [HUACA_ALTA_PLAZA_SCALE, 1, HUACA_ALTA_PLAZA_SCALE],
     lift: PLAZA_FLOOR_DEPTH,
   },
+  // The Huaca de los Sacrificios, its stair to the east.
   {
     asset: 'pyramid_small',
     x: 62,
     z: 244,
-    rotY: -HALF_PI,
+    rotY: HALF_PI,
     scale: [8 / SMALL_PYRAMID_SIZE.w, 3.5 / SMALL_PYRAMID_SIZE.h, 7 / SMALL_PYRAMID_SIZE.d],
   },
+  // The central residential group, south of the public buildings.
   { asset: 'house_aspero', x: 66, z: 212, rotY: -HALF_PI, scale: [1, 1, 1] },
   { asset: 'house_aspero', x: 62, z: 226, rotY: -0.3, scale: [1, 1, 1] },
   { asset: 'house_aspero', x: 50, z: 231, rotY: 0.4, scale: [1, 1, 1] },
-  midden(31, 213, 0.3),
+  midden(40, 226, 0.3),
   midden(50, 245, -0.5),
   midden(76, 212, 1.2),
+  ...ASPERO_RESIDENTIAL,
 ];
 
 export const ASPERO_LAYOUT: readonly CaralArchPlacement[] = [
-  { asset: 'huaca_idolos', x: ASPERO_HUACA.x, z: ASPERO_HUACA.z, rotY: 0, scale: [1, 1, 1] },
+  // Two platforms in m1's opening; act I's offering and work turn raise the third with its summit rooms
+  // (the documented growth by superposed phases). Every later phase shows the full mound.
+  {
+    asset: 'huaca_idolos_early',
+    phaseAssets: { terrace: 'huaca_idolos' },
+    grows: true,
+    x: ASPERO_HUACA.x,
+    z: ASPERO_HUACA.z,
+    // Its façade and stair face east, to the plaza (ZAC); the kit piece's front is +Z.
+    rotY: HALF_PI,
+    scale: [1, 1, 1],
+  },
   ...(
     [
-      [28, 164, HALF_PI],
       [27, 178, HALF_PI + 0.2],
       [31, 190, 0.6],
       [55, 188, -0.4],
       [57, 160, -HALF_PI],
-      [53, 147, -HALF_PI + 0.2],
     ] as const
   ).map(([x, z, rotY]): CaralArchPlacement => ({
     asset: 'house_aspero',
@@ -613,15 +671,73 @@ export const PUEBLO_NUEVO_MOUND = { x: 62, z: 13 } as const;
 export const PUEBLO_NUEVO_HILLTOP = { x: 40, z: 2.5 } as const;
 /** The plaza in front of the great pyramid (the survey's semicircular plaza, drawn round). */
 const PUEBLO_NUEVO_PLAZA = { x: 62, z: 25, scale: 0.55 } as const;
+/** A public building of Lurihuasi: the small pyramid scaled to a compressed footprint (w × d × h). */
+function lurihuasiMound(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  rotY: number,
+  seat?: 'centre',
+): CaralArchPlacement {
+  return {
+    asset: 'pyramid_small',
+    x,
+    z,
+    rotY,
+    scale: [w / SMALL_PYRAMID_SIZE.w, h / SMALL_PYRAMID_SIZE.h, d / SMALL_PYRAMID_SIZE.d],
+    ...(seat ? { seat } : {}),
+  };
+}
+
+/**
+ * Lurihuasi, on the left bank 3 km west of Caral, after the Zona Arqueológica Caral's site booklet: an urban
+ * centre of 38 ha and 36 buildings raised on the elevated ground and slopes of a quebrada between the
+ * Miraya and Lurihuasi hills, every façade turned to the quebrada's open centre, all of stone laid in mud
+ * mortar (no quincha or adobe). It is drawn compressed at the foot of the northern hills, round an open
+ * centre near (120, 22): four major pyramids (H1, E2, C2, A3, sizes scaled like Pueblo Nuevo's), a minor
+ * one (F1), a low «extended» public building (M) and stone residential units. H1 (65 × 46 × 20 m) climbs
+ * to the south-east with its residential annex behind it; which unit stands where is a game abstraction.
+ */
+export const LURIHUASI_LAYOUT: readonly CaralArchPlacement[] = [
+  // H1, the largest: stair to the south-east, towards the open centre.
+  lurihuasiMound(106, 14, 14, 10, 7, 0.55),
+  // Its annex on the north side (25 m square, 4 m high, rooms on top), seated into the hill.
+  { asset: 'house_late_elite', x: 104, z: 5.5, rotY: 0.3, scale: [1, 1, 1], seat: 'centre' },
+  lurihuasiMound(122, 10, 11, 8, 6, 0),
+  lurihuasiMound(132.5, 10.5, 6, 5, 3, -0.4),
+  lurihuasiMound(140, 14, 10, 9, 6, -HALF_PI),
+  lurihuasiMound(138, 33, 10, 8, 5, -HALF_PI - 0.25),
+  // M: a low, wide platform with its enclosures facing the centre from the west.
+  lurihuasiMound(104, 30, 10, 8, 2, HALF_PI),
+  // Residential units of stone near the public buildings, their doors to the centre.
+  ...(
+    [
+      ['house_late_elite', 142, 23.5, 0],
+      ['house_late_elite', 127, 39, -2.2],
+      ['house_late', 131, 45, -2.6],
+      ['house_late_elite', 101, 22, HALF_PI],
+      ['house_late', 115, 5.5, 0.15],
+      ['house_late', 137.5, 5, -0.5],
+      ['house_late', 103.5, 38.5, 2.2],
+    ] as const
+  ).map(([asset, x, z, rotY]): CaralArchPlacement => ({
+    asset,
+    x,
+    z,
+    rotY,
+    scale: [1, 1, 1],
+    ...(z < 8 ? { seat: 'centre' as const } : {}),
+  })),
+];
+
 export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
   ...(
     [
       [36, 30, 0.3],
       [42, 24, -0.2],
       [30, 22, 1.4],
-      [90, 18, 0.1],
-      [97, 24, -1.3],
-      [84, 26, 0.6],
     ] as const
   ).map(([x, z, rotY]): CaralArchPlacement => ({
     asset: 'house_common',
@@ -674,11 +790,21 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     scale: [7 / SMALL_PYRAMID_SIZE.w, 3 / SMALL_PYRAMID_SIZE.h, 6 / SMALL_PYRAMID_SIZE.d],
     seat: 'centre',
   },
+  ...LURIHUASI_LAYOUT,
 ];
+
+const HAMLET_HOUSE_FOOTPRINT: Partial<Record<CaralArchAssetId, { w: number; d: number }>> = {
+  house_common: { w: 5.4, d: 4.4 },
+  house_late: { w: 5.4, d: 4.4 },
+  house_late_elite: { w: 9.0, d: 7.4 },
+};
 
 /** Footprints of the hamlet houses (same as the city's common houses), Pueblo Nuevo's mounds and its plaza. */
 export const SUPE_HAMLET_BLOCKERS: readonly SiteBlocker[] = [
-  ...SUPE_HAMLETS.filter((p) => p.asset === 'house_common').map((p) => rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)),
+  ...SUPE_HAMLETS.flatMap((p) => {
+    const size = HAMLET_HOUSE_FOOTPRINT[p.asset];
+    return size ? [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY)] : [];
+  }),
   ...featureBlockers(SUPE_HAMLETS),
   rotatedBlocker(
     PUEBLO_NUEVO_PLAZA.x,

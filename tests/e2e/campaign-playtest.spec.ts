@@ -87,7 +87,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
     let starts = 0;
     let startedEarly = false;
     let mayorBeforeWorks = false;
-    const turns = ['a3_obra_terreno', 'a3_obra_relleno', 'a3_obra_muros', 'a3_fuego', 'a4_sellar'];
+    const turns = ['a1_huaca_obra', 'a3_obra_terreno', 'a3_obra_relleno', 'a3_obra_muros', 'a3_fuego', 'a4_sellar'];
     const works = m.def.objectives.filter((o: any) => o.consume?.materials);
     const stock = m.def.objectives.find((o: any) => o.id === 'a3_acopio').stockpile;
     /** Stone and fibre the store still needs: the stockpile first, then whatever the turns left to do take. */
@@ -131,18 +131,26 @@ test('plays m1 Caral with real construction and gathering, without objective che
       const start = m.callableAt('caral_pyramid_mayor')[0];
       if (start?.ready && state('a3_acopio') !== 'completed') startedEarly = true;
       if (start?.ready && m.activateObjective(start.def.id)) starts++;
-      if (state('a3_obra_terreno') === 'pendiente' && g.sitePhase !== 'terrace') mayorBeforeWorks = true;
+      // Act I's «Ampliar la huaca» on the Huaca de los Ídolos, once its cane and food are gathered.
+      const huaca = m.callableAt('aspero_huaca_idolos')[0];
+      if (huaca?.ready) m.activateObjective(huaca.def.id);
+      // Before the works the site is in 'aspero' (Áspero's Huaca not yet enlarged) or 'terrace' (empty terrace).
+      if (state('a3_obra_terreno') === 'pendiente' && !['aspero', 'terrace'].includes(g.sitePhase)) {
+        mayorBeforeWorks = true;
+      }
       if (active('a4_partida')) {
         const p = m.getObjectiveAnchor('a4_partida');
         for (const u of ws) if (idle(u) || u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: p });
         return;
       }
-      // The works crew: three workers stand at the Pyramid Mayor through every work turn.
-      if (turns.some(active)) {
+      // The works crew: three workers stand at the works (the Huaca in act I, the Pyramid Mayor later).
+      const turn = turns.find(active);
+      if (turn) {
+        const at = turn === 'a1_huaca_obra' ? m.getObjectiveAnchor(turn) : site;
         for (const u of ws) if (crew.length < 3 && !crew.includes(u) && !building.includes(u)) crew.push(u);
         for (const u of crew)
-          if (!u.dead && (idle(u) || Math.hypot(u.pos.x - site.x, u.pos.z - site.z) > 14)) {
-            if (u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: site });
+          if (!u.dead && (idle(u) || Math.hypot(u.pos.x - at.x, u.pos.z - at.z) > 8)) {
+            if (u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: { x: at.x, z: at.z } });
           }
       } else crew.length = 0;
       const act3 = act3Ids.some((id) => state(id) !== 'pendiente');
@@ -214,6 +222,8 @@ test('plays m1 Caral with real construction and gathering, without objective che
   for (const id of [
     'a1_pesca',
     'a1_vivienda',
+    'a1_huaca_acopio',
+    'a1_huaca_obra',
     'a1_valle',
     'a2_campos',
     'a2_canal',

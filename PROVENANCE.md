@@ -271,8 +271,12 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 - **Location**: `src/assets/architecture/caral/caral_<piece>_lod0.glb` and `_lod1.glb`: the Pyramid Mayor in
   use and in three construction phases (`pyramid_mayor_phase1` foundation, `_phase2` fill, `_phase3`
   finished), a smaller pyramid, the sunken circular plaza, common and elite quincha houses, an Áspero
-  fishing house, a fair tent, Áspero's Huaca de los Ídolos (`huaca_idolos`: three superposed terraces
-  with summit rooms; growth in phases with offerings documented, form and rooms assumed), the Act III
+  fishing house (on a small mound, stone footing under quincha walls), a fair tent, Áspero's Huaca de los
+  Ídolos (`huaca_idolos`, after the Zona Arqueológica Caral virtual reconstruction: three superposed
+  terraces, an east stair and a summit of rooms around a ceremonial hall with a hearth and stepped benches,
+  documented; proportions and the room plan assumed; and
+  `huaca_idolos_early`, the same mound with two terraces and only the hall before m1's act I
+  enlargement), the Act III
   construction camp (`camp_shelter`, `shicra_stack`, `stone_yard`), the future-city pieces
   (`pyramid_small_phase1`, `survey_stake`) and, with the 320 m map, the huanca monolith (`huanca`, a
   dry-stone slab 2.5 m tall with packing stones; the 2.15 m monolith between the Galería and Huanca pyramids

@@ -273,6 +273,11 @@ const CSS = /* css */ `
   #ed-desc .ed-hero-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px 1px 2px; border: 1px solid var(--line); border-left: 2px solid var(--accent, var(--gold)); border-radius: 3px; background: var(--panel-2); color: var(--text); font-size: 11px; line-height: 1.2; }
   #ed-desc .ed-hero-chip .ed-portrait { width: 18px; height: 18px; }
   .ed-grid { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; min-width: 0; }
+  /* A monument's card is mostly reading: the text takes the width the empty card grid would leave blank. */
+  #ed-bottom.is-heritage #ed-desc { flex: 1 1 auto; max-width: 760px; }
+  #ed-bottom.is-heritage .ed-grid { display: none; }
+  #ed-desc .ed-certainty { display: block; margin-top: 4px; padding: 2px 6px; border-left: 2px solid #5a9ad0; background: rgba(90,154,208,.08); color: var(--text-dim); font-size: 11px; line-height: 1.3; }
+  #ed-desc .ed-certainty b { color: var(--text); font-weight: 600; }
   #ed-commands { flex: 0 1 260px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding-left: 10px; border-left: 1px solid var(--line); }
   #ed-commands:empty { display: none; }
   #ed-commands .ed-command { padding: 4px 8px; }
@@ -2091,6 +2096,7 @@ export class HUD {
       return;
     }
     this.bottomEl.style.display = '';
+    this.bottomEl.classList.toggle('is-heritage', units.length === 0 && !building && !!heritage);
     this.commandsEl.innerHTML = '';
     this.hotkeySlot = 0;
 
@@ -2116,20 +2122,13 @@ export class HUD {
     this.setDesc(
       '🏛️',
       heritage.name,
-      `${heritage.sector} · ${heritage.role}<br><span style="color:var(--text-dim)">${heritage.summary}</span><br><span style="color:var(--text-dim);font-size:11px">${t('hud.heritage.source', { source: heritage.citation })}</span>`,
+      `${heritage.sector} · ${heritage.role}<br><span style="color:var(--text-dim)">${heritage.summary}</span><br><span style="color:var(--text-dim);font-size:11px">${t('hud.heritage.source', { source: heritage.citation })}</span>` +
+        // How sure the reconstruction is: a line of the card, not a command tile (long texts overflowed it).
+        `<span class="ed-certainty">📚 <b>${t('hud.heritage.certainty', { confidence: heritage.confidence })}</b> · ${
+          visited ? t('hud.heritage.fieldRecord') : t('hud.heritage.fieldCard')
+        }</span>`,
     );
     this.clearGrid();
-    this.addCard(
-      '📚',
-      t('hud.heritage.certainty', { confidence: heritage.confidence }),
-      visited ? t('hud.heritage.fieldRecord') : t('hud.heritage.fieldCard'),
-      () => {},
-      {
-        disabled: true,
-        cat: 'sel',
-        hotkey: false,
-      },
-    );
     if (heritage.operation === 'toggle-canal') {
       const open = this.game.isCanalOpen();
       this.addCommand(open ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'), () => this.game.toggleCanal());

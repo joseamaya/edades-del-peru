@@ -31,6 +31,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'build', buildingKind: BuildingKind.HOUSE, baseline: 'houses' },
       },
       {
+        id: 'huaca',
+        text: 'La Huaca de los Ídolos crece por fases, como crecerá la Pirámide Mayor. Junta caña y comida; luego selecciona la huaca, pulsa «Ampliar la huaca» y deja obreros junto a ella hasta que termine el turno de obra.',
+        gateObjective: 'a1_huaca_acopio',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_huaca_obra' },
+      },
+      {
         id: 'valley',
         text: 'Selecciona tu explorador y remonta el río Supe hacia el interior hasta la marca del valle.',
         gateObjective: 'a1_valle',

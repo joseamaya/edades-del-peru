@@ -73,7 +73,6 @@ const FIELD_ANCHORS_256: ReadonlyArray<readonly [number, number]> = [
   [54, 96],
   [44, 128],
   [56, 136],
-  [42, 146],
   [58, 112],
   [48, 88],
   [52, 72],
@@ -110,7 +109,6 @@ const GROVE_CLUSTERS_256: ReadonlyArray<{
   count: number;
 }> = [
   { x: 50, z: 160, species: 'algarrobo', count: 4 },
-  { x: 55, z: 148, species: 'algarrobo', count: 3 },
   { x: 60, z: 164, species: 'sauce', count: 4 },
   { x: 60, z: 145, species: 'sauce', count: 3 },
   { x: 48, z: 126, species: 'algarrobo', count: 4 },

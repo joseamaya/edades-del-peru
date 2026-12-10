@@ -11,7 +11,7 @@ import {
   caralLength,
   caralPoint,
 } from '../../../model/defs/sites';
-import { CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
+import { ASPERO_HUACA, CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
 
 // The geography of the transect, in world metres authored on the 256 m transect and stretched onto the 320 m map
 // (`caralPoint`): shared by the mission layout, its objectives and the cinema map.
@@ -195,15 +195,15 @@ export const m1Caral: MissionDef = {
       { text: 'Valle de Supe', x: 104 / CARAL_TRANSECT_SIZE, z: 138 / CARAL_TRANSECT_SIZE, kind: 'region' },
       { text: 'Áspero', x: 44 / CARAL_TRANSECT_SIZE, z: 160 / CARAL_TRANSECT_SIZE, kind: 'settlement' },
       // Pueblo Nuevo, on the right bank of the lower middle valley, opposite Lurihuasi on the left bank (Zona
-      // Arqueológica Caral 2022; Plan Maestro Supe-Barranca, vol. II). Lurihuasi is only named: its 38 ha are not
-      // drawn.
+      // Arqueológica Caral 2022; Plan Maestro Supe-Barranca, vol. II). Lurihuasi's stone centre is drawn
+      // compressed round its open quebrada (`LURIHUASI_LAYOUT`); the label sits on that centre.
       {
         text: 'Pueblo Nuevo',
         x: (PUEBLO_NUEVO_MOUND.x - 14) / CARAL_MAP_SIZE,
         z: (PUEBLO_NUEVO_MOUND.z + 30) / CARAL_MAP_SIZE,
         kind: 'settlement',
       },
-      { text: 'Lurihuasi', x: 118 / CARAL_MAP_SIZE, z: 12 / CARAL_MAP_SIZE, kind: 'settlement' },
+      { text: 'Lurihuasi', x: 120 / CARAL_MAP_SIZE, z: 24 / CARAL_MAP_SIZE, kind: 'settlement' },
       {
         text: 'Caral',
         x: CARAL_SITE_ORIGIN.x / CARAL_MAP_SIZE,
@@ -248,7 +248,8 @@ export const m1Caral: MissionDef = {
       keepout: [caralKeepout({ x: 0.52, z: 0.45, rx: 0.27, rz: 0.43 })],
       buildKeepout: [...CARAL_SITE_BUILD_KEEPOUT],
       // An empty, reserved terrace: nothing of Caral Alto stands until the player starts the works in act III.
-      phase: 'terrace',
+      // Áspero's Huaca de los Ídolos opens with two platforms; act I raises the third ('terrace' on).
+      phase: 'aspero',
     },
     canal: {
       name: 'Canal comunal del valle',
@@ -345,12 +346,32 @@ export const m1Caral: MissionDef = {
       hidden: true,
       title: 'Acto I · Remonta el río Supe hasta el valle',
     },
+    // The Huaca de los Ídolos grew in superposed phases, with an offering of unfired clay figurines under a
+    // floor before each new construction (Feldman 1985). Act I enlarges it: the same provisioning and work
+    // turn as the Pyramid Mayor, small, before the valley. The quantities are game numbers.
     {
-      id: 'a1_huaca',
-      kind: 'inspect',
-      heritageIds: ['aspero_huaca_idolos'],
-      optional: true,
-      title: 'Acto I · Visita la Huaca de los Ídolos de Áspero',
+      id: 'a1_huaca_acopio',
+      kind: 'gather',
+      stockpile: { wood: 60, food: 60 },
+      hidden: true,
+      title: 'Acto I · Reúne caña y comida para ampliar la Huaca de los Ídolos',
+    },
+    {
+      id: 'a1_huaca_obra',
+      kind: 'hold',
+      // In front of the stair (the mound itself is solid): the crew works from the forecourt.
+      pos: { dx: ASPERO_HUACA.x, dz: ASPERO_HUACA.z + 14 },
+      radius: 10,
+      time: 20,
+      unitKind: UnitKind.WORKER,
+      // The crew eats from the Recinto comunal (there is no communal store in Áspero yet) and lays the cane.
+      consume: { resource: 'food', perSecond: 1.5, store: BuildingKind.CENTER, materials: { wood: 60 } },
+      requires: 'a1_huaca_acopio',
+      hidden: true,
+      awaitsCall: true,
+      startsAt: { heritageId: 'aspero_huaca_idolos', label: '🏗️ Ampliar la huaca' },
+      raisesPhase: 'terrace',
+      title: 'Acto I · Deja la ofrenda y levanta la nueva plataforma de la Huaca de los Ídolos',
     },
     // --- Act II: the Supe valley ---
     {
@@ -548,7 +569,29 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Áspero crece, y las redes siguen gastándose. Que un explorador remonte el río Supe y busque tierra fértil en el valle para el algodón.',
+          text: 'Nuestros abuelos levantaron la Huaca de los Ídolos por fases: antes de cada nueva plataforma enterraron ofrendas de arcilla bajo el piso. Reúnan caña y comida; luego, desde la huaca, inicien la ampliación.',
+        },
+        { type: 'objective', objectiveId: 'a1_huaca_acopio', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a1_huaca_acopio',
+      condition: { type: 'objective', objectiveId: 'a1_huaca_acopio', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'La caña y la comida están reunidas. Selecciona la Huaca de los Ídolos y pulsa «Ampliar la huaca»; mantén a los obreros junto a ella mientras dura el turno.',
+        },
+      ],
+    },
+    {
+      id: 't_a1_huaca_obra',
+      condition: { type: 'objective', objectiveId: 'a1_huaca_obra', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'terrace' },
+        {
+          type: 'dialogue',
+          text: 'La ofrenda quedó bajo el piso y la huaca tiene una plataforma más. Áspero crece, y las redes siguen gastándose: que un explorador remonte el río Supe y busque tierra fértil en el valle para el algodón.',
         },
         { type: 'objective', objectiveId: 'a1_valle', state: 'activate', announce: true },
       ],
@@ -723,16 +766,6 @@ export const m1Caral: MissionDef = {
           text: 'La pirámide queda sellada bajo piedra y arena, como un último acto de cuidado. Reúne a la gente en la playa.',
         },
         { type: 'objective', objectiveId: 'a4_partida', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_a1_huaca',
-      condition: { type: 'objective', objectiveId: 'a1_huaca', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Nuestros abuelos levantaron esta huaca por fases: antes de cada nueva plataforma enterraron ofrendas de arcilla bajo el piso.',
-        },
       ],
     },
     {

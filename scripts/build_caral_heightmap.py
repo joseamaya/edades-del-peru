@@ -189,7 +189,7 @@ GROUND_SIZE = 128
 # Cultivated ground of the valley (cotton, gourds, squash, beans): irregular patches of dark, moist
 # loam with grass, painted where src/model/defs/caralValley.ts reserves its plots (FIELD_ANCHORS).
 FIELD_PATCHES = (
-    (46, 104), (54, 96), (44, 128), (56, 136), (42, 146), (58, 112), (48, 88), (52, 72), (44, 60),
+    (46, 104), (54, 96), (44, 128), (56, 136), (58, 112), (48, 88), (52, 72), (44, 60),
     (56, 52), (84, 40), (90, 58), (84, 76), (92, 92), (86, 108), (92, 126), (84, 142), (90, 160),
 )
 
@@ -246,6 +246,18 @@ def ground(x: float, z: float) -> tuple[float, float, float, float]:
     dirt = dirt * (1.0 - f) + f * 0.55
     sand *= 1.0 - f
     grass *= 1.0 - high
+    # Áspero's public buildings and houses stood on sandy hills and dunes (ZAC, *Áspero, ciudad pesquera*):
+    # bare sand and ash-grey ground around the huacas, not meadow; the floodplain and the totoral stay green.
+    site = (1.0 - smoothstep(16.0, 26.0, math.hypot(x - 46.0, (z - 168.0) * 0.85))) * (1.0 - floodplain)
+    grass *= 1.0 - 0.9 * site
+    sand += site * 0.9
+    dirt += site * 0.25
+    # Lurihuasi stood on the dry ground of a quebrada at the foot of the hills (ZAC, *Lurihuasi*): bare
+    # earth and sand round its stone buildings; the river's bank stays green.
+    lurihuasi = (1.0 - smoothstep(14.0, 22.0, math.hypot((x - 98.0) * 0.95, (z - 18.0) * 1.1))) * (1.0 - floodplain)
+    grass *= 1.0 - 0.85 * lurihuasi
+    sand += lurihuasi * 0.6
+    dirt += lurihuasi * 0.5
     # Under water the refraction shows the bed: keep it dark so the sea and the river read as water.
     under = 1.0 - smoothstep(WATER - 0.4, WATER + 0.1, h)
     grass = grass * (1.0 - under) + under * 0.8

@@ -196,7 +196,7 @@ test('the Caral city in use replaces the ruins and follows the Pyramid Mayor pha
   expect(state.lod0Meshes).toBeGreaterThan(0);
   expect(state.lod0Meshes).toBeLessThanOrEqual(8);
   expect(state.lod1Meshes).toBeLessThanOrEqual(8);
-  expect(state.opening).toBe('terrace');
+  expect(state.opening).toBe('aspero');
   expect(state.phase).toBe('in_use');
   expect(state.foundation).not.toBe(state.inUse);
   expect(state.back).toBe(state.foundation);
@@ -279,6 +279,9 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await advance('a1_pesca');
   await expect(objectives).toContainText('Levanta una vivienda más en Áspero');
   await advance('a1_vivienda');
+  await expect(objectives).toContainText('Reúne caña y comida para ampliar la Huaca');
+  await advance('a1_huaca_acopio');
+  await advance('a1_huaca_obra');
   await expect(objectives).toContainText('Remonta el río Supe');
   await advance('a1_valle');
   await expect(page.locator('.ed-mission-card')).toHaveCount(0);
@@ -908,8 +911,8 @@ test('the started complexes block from foundation; their cards wait for finished
     const inUse = read();
     return { opening, foundation, finished, inUse };
   });
-  // Act I: only Áspero stands; Caral Alto is an empty terrace, open to walk.
-  expect(state.opening.phase).toBe('terrace');
+  // Act I: only Áspero stands (its Huaca before the enlargement); Caral Alto is an empty terrace, open to walk.
+  expect(state.opening.phase).toBe('aspero');
   expect(state.opening.central).toBe(true);
   expect(state.opening.mayor).toBe(true);
   expect(state.opening.centralCard).toBe(false);
@@ -1835,7 +1838,7 @@ test('the start button waits for the store and names what is missing', { tag: '@
   await expect(page.locator('#ed-objectives')).toContainText('Piedra en el depósito: 0/240');
   // No hand-over: the store fills with gathering, and nothing of the pyramid stands yet.
   await expect(page.locator('#ed-commands')).not.toContainText('Entregar materiales');
-  expect(await page.evaluate(() => (window as unknown as { game: any }).game.sitePhase)).toBe('terrace');
+  expect(await page.evaluate(() => (window as unknown as { game: any }).game.sitePhase)).toBe('aspero');
 
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -1960,7 +1963,8 @@ test('the Caral build menu uses period names and icons', { tag: '@smoke' }, asyn
   expect(state.title).toContain('Recinto comunal');
   expect(state.title).not.toContain('Plaza Mayor');
   expect(state.centerCards).not.toContain('Canal de Regadío');
-  expect(state.centerCards.some((name) => name.includes('Shicras'))).toBe(true);
+  // The shicras are researched in the communal store (act II), not in Áspero's opening.
+  expect(state.centerCards.some((name) => name.includes('Shicras'))).toBe(false);
 });
 
 test('the Caral site uses the source LOD and has no procedural fallback mesh', async ({ page }) => {

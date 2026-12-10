@@ -1,0 +1,76 @@
+{
+  "asset_id": "caral_huaca_idolos_early",
+  "source_scene": "scenes/caral_architecture_kit.blend",
+  "script": "scripts/blender/build_caral_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 620,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_Earth",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone"
+      ],
+      "bounds": {
+        "min": [
+          -11.6,
+          -11.21,
+          -0.55
+        ],
+        "max": [
+          11.6,
+          9.6,
+          4.755
+        ],
+        "size": [
+          23.2,
+          20.81,
+          5.305
+        ]
+      },
+      "file": "caral_huaca_idolos_early_lod0.glb",
+      "bytes": 58168
+    },
+    "LOD1": {
+      "triangles": 90,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_Earth",
+        "MAT-Arch_PlasterWhite"
+      ],
+      "bounds": {
+        "min": [
+          -11.6,
+          -11.2,
+          -0.55
+        ],
+        "max": [
+          11.6,
+          9.6,
+          4.55
+        ],
+        "size": [
+          23.2,
+          20.8,
+          5.1
+        ]
+      },
+      "file": "caral_huaca_idolos_early_lod1.glb",
+      "bytes": 10252
+    }
+  }
+}

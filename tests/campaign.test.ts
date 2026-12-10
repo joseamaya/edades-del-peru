@@ -77,8 +77,8 @@ describe('campaign educational content', () => {
     expect(caral.objectives.some((o) => o.buildingKind === BuildingKind.MARKET)).toBe(false);
     expect(caral.startingResources.silver).toBe(0);
     expect(caral.narrator).toBeTruthy();
-    // Caral Alto is an empty, reserved terrace until the player starts the works.
-    expect(caral.layout?.site?.phase).toBe('terrace');
+    // m1 opens in Áspero, before its Huaca's enlargement; Caral Alto stays empty until the works.
+    expect(caral.layout?.site?.phase).toBe('aspero');
 
     // Only the first goal is visible; every act unlocks the next one.
     const required = caral.objectives.filter((o) => !o.optional);
@@ -105,12 +105,15 @@ describe('campaign educational content', () => {
     const phases = caral.triggers.flatMap((t) =>
       t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
     );
-    expect(phases).toEqual(['foundation', 'fill', 'finished', 'in_use', 'late', 'sealed']);
+    // Act I raises the third platform of Áspero's Huaca ('terrace'), then act III the Pyramid Mayor.
+    expect(phases).toEqual(['terrace', 'foundation', 'fill', 'finished', 'in_use', 'late', 'sealed']);
     // The monument is raised from the communal store's stock: no hand-over at the site.
     expect(caral.objectives.filter((o) => o.kind === 'deliver')).toEqual([]);
-    const start = caral.objectives.find((o) => o.startsAt)!;
-    expect(start.startsAt!.heritageId).toBe('caral_pyramid_mayor');
-    expect(start.requires).toBe('a3_acopio');
+    const starts = caral.objectives.filter((o) => o.startsAt);
+    expect(starts.map((o) => [o.startsAt!.heritageId, o.requires])).toEqual([
+      ['aspero_huaca_idolos', 'a1_huaca_acopio'],
+      ['caral_pyramid_mayor', 'a3_acopio'],
+    ]);
 
     const edu = getEducational('m1_caral')!;
     expect(edu.briefing?.length).toBeGreaterThan(20);
