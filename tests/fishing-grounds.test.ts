@@ -102,6 +102,32 @@ describe('Caral fishing grounds', () => {
     expect(game.harvestedBy(0, 'fishing')).toBe(150);
   });
 
+  it('credits the fishing goal when the catch reaches the store, with the stockpile', () => {
+    const base = game.playerCenter(0);
+    const fisher = game.spawnScriptedUnit(UnitKind.WORKER, 0, base.x, base.z);
+    const sea = [...game.resourceNodes.values()].find(
+      (node) => node.kind === 'fishing' && !node.dead && node.pos.x < caralLength(30) && node.pos.z < caralLength(140),
+    )!;
+    game.executeCommand(
+      { kind: 'order', unitIds: [fisher.id], order: { kind: OrderKind.GATHER, entityId: sea.id }, clear: true },
+      false,
+    );
+    const ledger = (): number => game.harvestedBy(0, 'fishing');
+    const startLedger = ledger();
+    const startFood = game.players[0].resources.food;
+    let step = 0;
+    while (fisher.carryCountNow() === 0 && step < 20 * 60) game.update(1 / 20, step++ / 20);
+    expect(fisher.carryCountNow(), 'the fisher caught something').toBeGreaterThan(0);
+    // Caught but still carried: neither the stockpile nor the goal has moved.
+    expect(ledger()).toBe(startLedger);
+    while (game.players[0].resources.food === startFood && step < 20 * 180) game.update(1 / 20, step++ / 20);
+    const stocked = game.players[0].resources.food - startFood;
+    expect(stocked, 'the catch reached the store').toBeGreaterThan(0);
+    expect(ledger() - startLedger).toBeCloseTo(stocked, 5);
+    fisher.hp = 0;
+    game.update(1 / 20, step / 20);
+  });
+
   it('spreads a group of eight fishers over nearby banks and keeps them working', () => {
     const base = game.playerCenter(0);
     const workers: Unit[] = [];

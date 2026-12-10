@@ -94,6 +94,8 @@ describe('Caral model mission', () => {
     const game = stubGame();
     let won: boolean | null = null;
     const mission = new Mission(game, CARAL, (win) => (won = win));
+    // Áspero's three starting houses.
+    build(game, BuildingKind.HOUSE, 3);
     expect(game.sitePhase).toBe('aspero');
     expect(mission.callableAt('caral_pyramid_mayor'), 'no start command before act III').toEqual([]);
     mission.start();
@@ -112,6 +114,13 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveProgress('a1_pesca')?.current).toBe(0);
     game.recordHarvest(0, 'fishing', 300);
     tick(2);
+    expect(mission.getObjectiveState('a1_vivienda')).toBe('activo');
+    tick(2);
+    expect(mission.getObjectiveState('a1_vivienda'), 'the houses already standing are not «one more»').toBe('activo');
+    expect(mission.getObjectiveProgress('a1_vivienda')?.current).toBe(0);
+    // A load keeps the count of houses that stood when the goal began.
+    mission.applySave(mission.toSave());
+    tick(1);
     expect(mission.getObjectiveState('a1_vivienda')).toBe('activo');
     expect(game.acts, 'Áspero first: no valley before the house').toEqual([]);
     build(game, BuildingKind.HOUSE, 1);

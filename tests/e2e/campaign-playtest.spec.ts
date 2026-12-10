@@ -403,6 +403,13 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the wate
     if (!g.isCanalOpen()) g.toggleCanal();
     const riegoYield = openYield - closedYield;
 
+    // Huanaypata's fields, left by the huallas, give the timber the sawmill costs: the party takes them on
+    // purpose instead of passing there by chance.
+    const hualla = point('a3_hualla');
+    if (bot.state('a3_hualla') === 'activo') {
+      runUntil('a3_hualla', 90, () => bot.move(workers().slice(0, 2), hualla.x, hualla.z));
+    }
+
     // Act IV: trace Inticancha, gather maize and timber in the valley, hand them over and raise the canchas.
     const plaza = point('a4_traza');
     const trazaBefore = bot.state('a4_traza');

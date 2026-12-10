@@ -55,6 +55,8 @@ export class Mission {
   private holdTimers = new Map<string, number>();
   /** Mission time at which each objective was activated (for `wait` beats). */
   private activatedAt = new Map<string, number>();
+  /** Count of matching buildings standing when each `newOnly` build objective activated. */
+  private buildBaseline = new Map<string, number>();
   private stalledHolds = new Set<string>();
   /** Activations a one-shot trigger requested before their `requires` prerequisite completed. */
   private deferredActivations = new Map<string, boolean>();
@@ -161,6 +163,12 @@ export class Mission {
   }
 
   /** Buildings that satisfy a `build` objective, including its optional location. */
+  /** Progress of a build objective: every matching building, or only those added since it activated. */
+  private builtProgress(o: ObjectiveDef): number {
+    const built = this.countBuilt(o);
+    return o.newOnly ? Math.max(0, built - (this.buildBaseline.get(o.id) ?? 0)) : built;
+  }
+
   private countBuilt(o: ObjectiveDef): number {
     if (!o.buildingKind) return 0;
     const tp = o.pos ? this.resolvePoint(o.pos) : null;
@@ -601,7 +609,7 @@ export class Mission {
         return this.countAlive(o.entityTag) === 0 ? 'fail' : 'ok';
       }
       case 'build':
-        return this.countBuilt(o) >= (o.count ?? 1) ? 'win' : 'ok';
+        return this.builtProgress(o) >= (o.count ?? 1) ? 'win' : 'ok';
       case 'deliver':
         return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
       case 'network':
@@ -1253,6 +1261,7 @@ export class Mission {
     }
     this.deferredActivations.delete(id);
     this.activatedAt.set(id, this.timer);
+    if (def.kind === 'build' && def.newOnly) this.buildBaseline.set(id, this.countBuilt(def));
     this.objState.set(id, 'activo');
     if (this.evalObjective(def) === 'win') {
       this.complete(id);
@@ -1295,7 +1304,7 @@ export class Mission {
           format: 'count',
         };
       case 'build':
-        return { current: this.countBuilt(o), target: o.count ?? 1, format: 'count' };
+        return { current: this.builtProgress(o), target: o.count ?? 1, format: 'count' };
       case 'deliver':
         return {
           current: Math.min(this.delivered.get(o.id) ?? 0, o.count ?? 0),
@@ -1368,6 +1377,7 @@ export class Mission {
       spawnedCount: [...this.spawnedCount.entries()],
       holdTimers: [...this.holdTimers.entries()],
       activatedAt: [...this.activatedAt.entries()],
+      buildBaseline: [...this.buildBaseline.entries()],
       delivered: [...this.delivered.entries()],
       heritage: this.game.getVisitedHeritage(),
       deferredActivations: [...this.deferredActivations.entries()],
@@ -1394,6 +1404,7 @@ export class Mission {
     this.spawnedCount = new Map(s.spawnedCount);
     this.holdTimers = new Map(s.holdTimers ?? []);
     this.activatedAt = new Map(s.activatedAt ?? []);
+    this.buildBaseline = new Map(s.buildBaseline ?? []);
     // Older saves have no timestamps: a beat that was already running restarts from the load, never
     // completing instantly. A newer save keeps a beat active from the start without one (it counts from 0).
     for (const o of this.def.objectives) {

@@ -47,6 +47,8 @@ export interface UnitSave {
   targetEntityId: number | null;
   attackCooldown: number;
   gatherCarry: Resources;
+  /** Carried load by node kind, credited to the harvest ledger on delivery (absent in older saves). */
+  harvestCarry?: Partial<Record<ResourceKind, number>>;
   carryCapacity: number;
   convertProgress: number;
   garrisonedIn: number | null;
@@ -131,6 +133,8 @@ export interface MissionSave {
   holdTimers?: [string, number][];
   /** Mission time each objective was activated (for `wait` beats; optional for older saves). */
   activatedAt?: [string, number][];
+  /** Buildings already standing when a `newOnly` build objective activated (optional for older saves). */
+  buildBaseline?: [string, number][];
   /** Per-deliver-objective amount already handed over (optional for older saves). */
   delivered?: [string, number][];
   /** Optional heritage field cards recorded during the mission. */

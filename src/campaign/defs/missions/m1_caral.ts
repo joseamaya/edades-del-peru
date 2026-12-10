@@ -333,6 +333,8 @@ export const m1Caral: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.HOUSE,
       count: 1,
+      // «One more»: the three Áspero houses the mission starts with do not count.
+      newOnly: true,
       pos: { ref: 'player', dx: 0, dz: 0 },
       radius: 30,
       hidden: true,

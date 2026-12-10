@@ -273,6 +273,11 @@ export interface ObjectiveDef {
   kind: ObjectiveKind;
   title: string;
   count?: number;
+  /**
+   * `build`: count only buildings finished after the objective activates («one more house»), not those
+   * already standing, which would complete it at once.
+   */
+  newOnly?: boolean;
   entityTag?: string;
   /** Anchor for `reach`/`hold`, or the required location for a `build` (expansion/outpost). */
   pos?: MissionPoint;

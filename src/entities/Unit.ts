@@ -291,6 +291,11 @@ export class Unit {
   /** Presentation only: idle inside an active work turn (Caral's platform fill), so it plays the build clip. */
   siteWork = false;
   gatherCarry: Resources = { ...ZERO_RESOURCES };
+  /**
+   * The carried load by node kind (fishing bank, tree…), recorded into the harvest ledger only when it is
+   * delivered, so a «fish N food» goal moves with the stockpile and not ahead of it.
+   */
+  harvestCarry: Partial<Record<ResourceKind, number>> = {};
   carryCapacity = 10;
   private gatherTimer = 0;
   private currentResource: keyof Resources | null = null;
@@ -1723,7 +1728,10 @@ export class Unit {
         node.amount -= amount;
       }
       this.gatherCarry[node.resource as keyof Resources] += amount;
-      if (node.kind) this.ctx.recordHarvest(this.owner, node.kind, amount);
+      if (node.kind) {
+        const kind = node.kind as ResourceKind;
+        this.harvestCarry[kind] = (this.harvestCarry[kind] ?? 0) + amount;
+      }
       // Axe for wood, pick for stone/silver. Fishing, hunting and fields are silent: they used to play the
       // axe too, a «tic» every 1.4 s per worker all match long.
       const stroke = { x: node.pos.x, z: node.pos.z, owner: this.owner };
@@ -1999,6 +2007,10 @@ export class Unit {
         this.gatherCarry[k] = 0;
       }
     }
+    for (const [kind, amount] of Object.entries(this.harvestCarry) as [ResourceKind, number][]) {
+      this.ctx.recordHarvest(this.owner, kind, amount);
+    }
+    this.harvestCarry = {};
     this.currentResource = null;
     this.finishOrder();
   }
@@ -2264,6 +2276,7 @@ export class Unit {
       targetEntityId: this.targetEntityId,
       attackCooldown: this.attackCooldown,
       gatherCarry: { ...this.gatherCarry },
+      harvestCarry: { ...this.harvestCarry },
       carryCapacity: this.carryCapacity,
       convertProgress: this.convertProgress,
       garrisonedIn: this.garrisonedIn,
@@ -2293,6 +2306,7 @@ export class Unit {
     this.targetEntityId = s.targetEntityId;
     this.attackCooldown = s.attackCooldown;
     this.gatherCarry = { ...s.gatherCarry };
+    this.harvestCarry = { ...(s.harvestCarry ?? {}) };
     this.carryCapacity = s.carryCapacity;
     this.convertProgress = s.convertProgress;
     this.garrisonedIn = s.garrisonedIn;
