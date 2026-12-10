@@ -92,7 +92,6 @@ export function ambienceForMap(map: MapType): AmbienceKind {
 export type MusicIntensity = 'calm' | 'tension' | 'combat';
 
 export interface MusicLayerGains {
-  drone: number;
   melody: number;
   percussion: number;
 }
@@ -101,11 +100,11 @@ export interface MusicLayerGains {
 export function musicLayerGains(intensity: MusicIntensity): MusicLayerGains {
   switch (intensity) {
     case 'tension':
-      return { drone: 0.8, melody: 0.45, percussion: 0.3 };
+      return { melody: 0.45, percussion: 0.3 };
     case 'combat':
-      return { drone: 0.55, melody: 0.25, percussion: 0.85 };
+      return { melody: 0.25, percussion: 0.85 };
     default:
-      return { drone: 1, melody: 0.85, percussion: 0 };
+      return { melody: 0.85, percussion: 0 };
   }
 }
 

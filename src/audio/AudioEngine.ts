@@ -43,7 +43,6 @@ export class AudioEngine {
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private ambienceGain: GainNode | null = null;
-  private droneGain: GainNode | null = null;
   private melodyGain: GainNode | null = null;
   private percussionGain: GainNode | null = null;
   enabled = true;
@@ -83,7 +82,6 @@ export class AudioEngine {
       this.ambienceGain = this.ctx.createGain();
       this.ambienceGain.gain.value = this.enabled ? this.volumes.ambience : 0;
       this.ambienceGain.connect(this.master);
-      this.droneGain = this.layerGain();
       this.melodyGain = this.layerGain();
       this.percussionGain = this.layerGain();
       this.noiseBuffer = this.buildNoise();
@@ -147,10 +145,9 @@ export class AudioEngine {
   }
 
   private applyIntensity(intensity: MusicIntensity): void {
-    if (!this.ctx || !this.droneGain || !this.melodyGain || !this.percussionGain) return;
+    if (!this.ctx || !this.melodyGain || !this.percussionGain) return;
     const gains = musicLayerGains(intensity);
     const t = this.now();
-    this.droneGain.gain.setTargetAtTime(gains.drone, t, 1.2);
     this.melodyGain.gain.setTargetAtTime(gains.melody, t, 1.2);
     this.percussionGain.gain.setTargetAtTime(gains.percussion, t, 1.2);
   }
@@ -432,7 +429,7 @@ export class AudioEngine {
     }, interval);
   }
 
-  /** Harmonic progression per era, split across the drone, melody and percussion layers. */
+  /** Harmonic progression per era, split across the melody and percussion layers. */
   private playMusicNote(): void {
     if (!this.ctx || !this.musicGain) return;
     const scales: Record<number, number[]> = {
@@ -444,12 +441,9 @@ export class AudioEngine {
       5: [98, 146.83, 220, 293.66, 440],
     };
     const scale = scales[Math.min(this.era, 5)] ?? scales[0];
-    const root = scale[this.musicStep % 2 === 0 ? 0 : 1];
     const step = this.musicStep;
     const freq = scale[step % scale.length];
     if (this.intensity !== 'calm' && step % 2 === 0) this.percussionHit(step % 8 === 0);
-    // The drone sounds in every era, including the flute-led archaic Andes.
-    this.droneNote(root);
     // The ancient Andes (era 0): a breathy flute line in a pentatonic mode. Flutes and trumpets were
     // found in Caral's Amphitheatre; the melody itself is generative, not a reconstruction.
     if (this.era === 0 && step % 2 === 0) {
@@ -472,22 +466,6 @@ export class AudioEngine {
       o.stop(now + 1.3);
     }
     this.musicStep++;
-  }
-
-  /** Low pulse of the score; it survives the era-0 early return so the drone layer is never silent. */
-  private droneNote(root: number): void {
-    const b = this.ctx!.createOscillator();
-    const bg = this.ctx!.createGain();
-    b.type = 'triangle';
-    b.frequency.value = root / 2;
-    const bn = this.now();
-    bg.gain.setValueAtTime(0.0001, bn);
-    bg.gain.linearRampToValueAtTime(0.2, bn + 0.04);
-    bg.gain.exponentialRampToValueAtTime(0.0001, bn + 1.4);
-    b.connect(bg);
-    bg.connect(this.droneGain!);
-    b.start(bn);
-    b.stop(bn + 1.5);
   }
 
   /** Tinya-like drum: a short filtered noise burst; combat adds the answering stroke. */
