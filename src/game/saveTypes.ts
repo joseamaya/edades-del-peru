@@ -101,6 +101,8 @@ export interface ResourceNodeSave {
   amount: number;
   /** Original reserve, needed to reconstruct hunt visuals (optional for older saves). */
   maxAmount?: number;
+  /** Drawn size of an authored quarry (absent means 1). */
+  scale?: number;
 }
 
 export interface PlayerSave {

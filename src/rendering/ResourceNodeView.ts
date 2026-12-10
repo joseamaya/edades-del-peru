@@ -162,7 +162,10 @@ export class ResourceNodeView {
         break;
       case 'well':
         if (this.quarryMgr && this.quarryStyle) this.buildQuarryKit(rng);
-        else this.buildQuarry(rng);
+        else {
+          this.buildQuarry(rng);
+          this.view.scale.setScalar(this.node.scale);
+        }
         break;
       case 'hunt':
         this.buildHunt(rng);
@@ -375,7 +378,7 @@ export class ResourceNodeView {
     const fallback = new THREE.Group();
     this.view.add(fallback);
     this.buildQuarry(rng, fallback);
-    this.quarryRegistered = this.registerKitFallback(fallback, this.quarryMgr, 0.6);
+    this.quarryRegistered = this.registerKitFallback(fallback, this.quarryMgr, 0.6, this.node.scale);
   }
 
   /**
@@ -383,7 +386,13 @@ export class ResourceNodeView {
    * costs one draw per material instead of one per rock) and register the node with its instancer.
    * The current view visibility seeds the instance so a fog-hidden node does not pop back.
    */
-  private registerKitFallback(fallback: THREE.Group, mgr: PropKitInstances | undefined, minScale: number): boolean {
+  private registerKitFallback(
+    fallback: THREE.Group,
+    mgr: PropKitInstances | undefined,
+    minScale: number,
+    factor = 1,
+  ): boolean {
+    fallback.scale.setScalar(factor);
     mergeStaticByMaterial(
       fallback,
       () => false,
@@ -392,7 +401,7 @@ export class ResourceNodeView {
     fallback.traverse((object) => {
       if ((object as THREE.Mesh).isMesh) object.userData.keep = true;
     });
-    const scale = minScale + cosmeticRandom() * 0.2;
+    const scale = (minScale + cosmeticRandom() * 0.2) * factor;
     const yaw = cosmeticRandom() * Math.PI * 2;
     return (
       mgr?.register(

@@ -9,6 +9,18 @@ import { ResourceNode } from '../src/entities/ResourceNode';
 const noBuildContext = {} as never;
 
 describe('headless simulation entities', () => {
+  it('keeps an authored quarry’s drawn size across a save', () => {
+    const quarry = new ResourceNode('well', 3, 4, 300);
+    quarry.scale = 2.4;
+    const save = quarry.toSave();
+    expect(save.scale).toBe(2.4);
+    const loaded = new ResourceNode('well', save.x, save.z, save.amount);
+    loaded.applySave(save);
+    expect(loaded.scale).toBe(2.4);
+    // The scattered stone stays at its usual size and writes nothing extra.
+    expect(new ResourceNode('well', 0, 0, 100).toSave().scale).toBeUndefined();
+  });
+
   it('takes a named commander gender over the unit-id split', () => {
     const manco = new Unit(UnitKind.SOLDIER, 0, Era.TAHUANTINSUYO, noBuildContext, 2);
     expect(manco.gender).toBe('female');

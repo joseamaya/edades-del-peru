@@ -249,6 +249,10 @@ Dialogue speaker labels must not say "Comandante" in this mission.
      drop-off, so stone counts when it arrives, not when it is cut. In m1 the communal store (MILL) accepts
      food, wood and stone and the Áspero centre food and wood (`buildingDropTypes`). Three authored quarries
      (`layout.quarries`) sit east of Caral Alto's reserve, so a store built beside them keeps the haul short.
+     They are drawn as large outcrops (`quarries[].scale`, visual only; saved with the node) so they read
+     apart from the pebble-sized scattered stone. Act III explores the fog over them (`explore` effect),
+     rings them with the provisioning objective's gold circle and a line of narration says to build a
+     communal store beside them.
   2. _Start_: the first turn (`a3_obra_terreno`) is a `hold` with `awaitsCall` and `startsAt` the Mayor's
      card. The card lists «Iniciar construcción», disabled («faltan materiales en el depósito») until the
      provisioning completes; an early call is refused and never queued.
