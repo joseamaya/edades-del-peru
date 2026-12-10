@@ -189,7 +189,8 @@ export interface MissionLayout {
    */
   fishing?: MissionAnchor[];
   /** Authored stone outcrops (normalized), with their stock; placed on a fresh map only (saves hold them). */
-  quarries?: (MissionAnchor & { amount?: number })[];
+  /** `scale` draws the outcrop larger than the scattered stone, so it reads from afar. */
+  quarries?: (MissionAnchor & { amount?: number; scale?: number })[];
   /** Visual-only landmark/decor placed relative to a base (one piece or a composition). */
   decor?: MissionDecor | readonly MissionDecor[];
   /** Visual-only roads that read the provincial network. */
@@ -451,6 +452,8 @@ export type TriggerEffect =
   | { type: 'site_phase'; phase: string }
   /** Clear (or force) the fog animation over an authored discovery. */
   | { type: 'reveal'; heritageId: HeritageBuildingId }
+  /** Explore the fog over a place without moving the camera (where the act's resources are). */
+  | { type: 'explore'; pos: MissionPoint; radius: number }
   /** Presentation-only ritual beat at the authored site (e.g. the burial between construction phases). */
   | { type: 'ritual'; pos: MissionPoint }
   /** A named character leaves the board and becomes a huaca at `pos`. */

@@ -16,6 +16,8 @@ export class ResourceNode {
   radius = 0;
   /** Pathfinding footprint set when the obstacle is registered (0 until then). */
   navRadius = 0;
+  /** Drawn size of the node: an authored quarry is a larger outcrop than the scattered stone. */
+  scale = 1;
   kind: 'tree' | 'mine' | 'well' | 'hunt' | 'fishing' | 'berry';
   treeSlot = -1;
   nodeView: ResourceNodeView | null = null;
@@ -75,6 +77,7 @@ export class ResourceNode {
       z: this.pos.z,
       amount: this.amount,
       maxAmount: this.maxAmount,
+      ...(this.scale !== 1 ? { scale: this.scale } : {}),
     };
   }
 
@@ -82,6 +85,7 @@ export class ResourceNode {
     this.id = s.id;
     this.maxAmount = Math.max(1, s.maxAmount ?? s.amount);
     this.amount = s.amount;
+    this.scale = s.scale ?? 1;
     this.nodeView?.syncHuntHerd();
   }
 

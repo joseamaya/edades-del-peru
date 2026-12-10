@@ -1031,6 +1031,7 @@ export class Game {
   /** Register a solid resource node as a pathfinding obstacle (animals/fish are not). */
   registerResourceObstacle(id: number, x: number, z: number, kind: ResourceNode['kind']): void {
     if (kind === 'hunt' || kind === 'fishing') return;
+    // A scaled (authored) quarry keeps the style's obstacle: it already covers the larger outcrop.
     const radius = kind === 'tree' ? 0.5 : kind === 'well' ? quarryObstacleRadius(this.mapProfile.quarryStyle) : 1.1;
     const node = this.resourceNodes.get(id);
     if (node) node.navRadius = radius;
