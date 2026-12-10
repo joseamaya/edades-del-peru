@@ -1,10 +1,14 @@
 import { Era } from '../core/types';
+import { publicAsset } from '../util/publicAsset';
 import {
+  AMBIENCE_BED_FILES,
   DEFAULT_VOLUMES,
+  GULLS_FILE,
   attenuationFor,
   clampVolume,
   musicLayerGains,
   panFor,
+  type AmbienceBed,
   type AmbienceKind,
   type Listener,
   type MusicIntensity,
@@ -27,15 +31,20 @@ const AMBIENCE_PRESETS: Record<Exclude<AmbienceKind, 'none'>, AmbiencePreset> = 
   jungle: { filter: 'bandpass', frequency: 2200, lfoHz: 4.5, depth: 0.05, level: 0.09 },
 };
 
+/** Gain of each recorded bed at full level; the recordings are loudness-normalised when encoded. */
+const BED_LEVELS: Record<AmbienceBed, number> = { surf: 0.55, sea: 0.45, wind: 0.4 };
+const GULL_LEVEL = 0.35;
+
 interface SoundMix {
   gain: number;
   pan: number;
 }
 
 /**
- * Procedural audio via WebAudio: synthesised SFX, generative music and ambience. No external files.
+ * WebAudio: synthesised SFX and generative music; ambience from synthesised beds and, in Caral, CC0 field
+ * recordings (`public/audio/ambience/`).
  * Four buses (master, effects, music, ambience) carry the player's volume settings; world sounds are
- * attenuated and panned from the camera, and the music mixes calm, tension and combat layers.
+ * attenuated and panned from the camera, and the music is a drum that enters with tension and combat.
  */
 export class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -43,8 +52,6 @@ export class AudioEngine {
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private ambienceGain: GainNode | null = null;
-  private droneGain: GainNode | null = null;
-  private melodyGain: GainNode | null = null;
   private percussionGain: GainNode | null = null;
   enabled = true;
   musicEnabled = true;
@@ -53,7 +60,8 @@ export class AudioEngine {
   private musicStep = 0;
   private timers: number[] = [];
   private noiseBuffer: AudioBuffer | null = null;
-  private era = 0;
+  /** Current era, kept for era-specific sounds; the score no longer changes with it. */
+  era = 0;
   private lastShot = 0;
   private lastHit = 0;
   private lastHarvest = -Infinity;
@@ -66,6 +74,12 @@ export class AudioEngine {
     lfo: OscillatorNode;
     gain: GainNode;
   } | null = null;
+
+  private bedBuffers = new Map<AmbienceBed, AudioBuffer>();
+  private beds = new Map<AmbienceBed, { source: AudioBufferSourceNode; gain: GainNode }>();
+  private gullBuffer: AudioBuffer | null = null;
+  private samplesRequested = false;
+  private nextGullAt = 0;
 
   init(): void {
     if (this.ctx) return;
@@ -83,8 +97,6 @@ export class AudioEngine {
       this.ambienceGain = this.ctx.createGain();
       this.ambienceGain.gain.value = this.enabled ? this.volumes.ambience : 0;
       this.ambienceGain.connect(this.master);
-      this.droneGain = this.layerGain();
-      this.melodyGain = this.layerGain();
       this.percussionGain = this.layerGain();
       this.noiseBuffer = this.buildNoise();
       this.applyIntensity(this.intensity);
@@ -147,11 +159,9 @@ export class AudioEngine {
   }
 
   private applyIntensity(intensity: MusicIntensity): void {
-    if (!this.ctx || !this.droneGain || !this.melodyGain || !this.percussionGain) return;
+    if (!this.ctx || !this.percussionGain) return;
     const gains = musicLayerGains(intensity);
     const t = this.now();
-    this.droneGain.gain.setTargetAtTime(gains.drone, t, 1.2);
-    this.melodyGain.gain.setTargetAtTime(gains.melody, t, 1.2);
     this.percussionGain.gain.setTargetAtTime(gains.percussion, t, 1.2);
   }
 
@@ -413,6 +423,96 @@ export class AudioEngine {
     this.ambience = null;
   }
 
+  // --- Recorded ambience ---
+
+  private loadAmbienceSamples(): void {
+    if (this.samplesRequested || !this.ctx) return;
+    this.samplesRequested = true;
+    const decode = async (path: string): Promise<AudioBuffer | null> => {
+      try {
+        const response = await fetch(publicAsset(path));
+        if (!response.ok || !this.ctx) return null;
+        return await this.ctx.decodeAudioData(await response.arrayBuffer());
+      } catch {
+        return null;
+      }
+    };
+    for (const [bed, path] of Object.entries(AMBIENCE_BED_FILES) as [AmbienceBed, string][]) {
+      void decode(path).then((buffer) => buffer && this.bedBuffers.set(bed, buffer));
+    }
+    void decode(GULLS_FILE).then((buffer) => {
+      this.gullBuffer = buffer;
+    });
+  }
+
+  /**
+   * Crossfade the recorded beds to `levels` (0..1 each; a missing bed fades out). Returns false while
+   * the recordings are still loading (or failed), so the caller keeps the synthesised bed meanwhile.
+   */
+  setAmbienceBeds(levels: Partial<Record<AmbienceBed, number>>): boolean {
+    if (!this.ctx || !this.ambienceGain) return false;
+    const wanted = Object.values(levels).some((level) => (level ?? 0) > 0.001);
+    if (wanted) this.loadAmbienceSamples();
+    if (wanted && this.bedBuffers.size < Object.keys(AMBIENCE_BED_FILES).length) return false;
+    const t = this.now();
+    for (const bed of Object.keys(AMBIENCE_BED_FILES) as AmbienceBed[]) {
+      const level = Math.max(0, Math.min(1, levels[bed] ?? 0));
+      let node = this.beds.get(bed);
+      if (!node && level > 0.001) node = this.startBed(bed);
+      node?.gain.gain.setTargetAtTime(level * BED_LEVELS[bed], t, 1.2);
+    }
+    const surf = levels.surf ?? 0;
+    if (this.gullBuffer && surf > 0.3 && t >= this.nextGullAt) {
+      if (this.nextGullAt > 0) this.gullCall(surf);
+      this.nextGullAt = t + 6 + Math.random() * 12;
+    }
+    return true;
+  }
+
+  private startBed(bed: AmbienceBed): { source: AudioBufferSourceNode; gain: GainNode } | undefined {
+    const buffer = this.bedBuffers.get(bed);
+    if (!buffer || !this.ctx || !this.ambienceGain) return undefined;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    source.connect(gain);
+    gain.connect(this.ambienceGain);
+    // A random start keeps every visit from opening on the same wave.
+    source.start(0, Math.random() * buffer.duration);
+    const node = { source, gain };
+    this.beds.set(bed, node);
+    return node;
+  }
+
+  /** A short slice of the gull recording, faded in and out and placed somewhere in the stereo field. */
+  private gullCall(surf: number): void {
+    if (!this.ctx || !this.ambienceGain || !this.gullBuffer) return;
+    const length = 3 + Math.random() * 3;
+    const offset = Math.random() * Math.max(0, this.gullBuffer.duration - length);
+    const t = this.now();
+    const source = this.ctx.createBufferSource();
+    source.buffer = this.gullBuffer;
+    const gain = this.ctx.createGain();
+    const level = GULL_LEVEL * surf;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(level, t + 0.8);
+    gain.gain.setValueAtTime(level, t + length - 1);
+    gain.gain.linearRampToValueAtTime(0.0001, t + length);
+    const panner = this.ctx.createStereoPanner();
+    panner.pan.value = Math.random() * 1.2 - 0.6;
+    source.connect(gain);
+    gain.connect(panner);
+    panner.connect(this.ambienceGain);
+    source.start(t, offset, length);
+  }
+
+  private stopAmbienceBeds(): void {
+    for (const { source } of this.beds.values()) source.stop();
+    this.beds.clear();
+  }
+
   // --- Generative music ---
 
   startMusic(): void {
@@ -432,62 +532,15 @@ export class AudioEngine {
     }, interval);
   }
 
-  /** Harmonic progression per era, split across the drone, melody and percussion layers. */
+  /**
+   * The score is only the drum: tonal lines (the flute, the melody and the low drone) were removed because
+   * a sine note repeating every second read as a beep in menus and matches. Silent while calm.
+   */
   private playMusicNote(): void {
     if (!this.ctx || !this.musicGain) return;
-    const scales: Record<number, number[]> = {
-      0: [220, 261.63, 293.66, 329.63, 392], // pentatonic (the ancient Andes: flute timbre)
-      1: [196, 246.94, 293.66, 369.99, 440],
-      2: [174.61, 220, 261.63, 311.13, 392], // martial
-      3: [110, 164.81, 220, 261.63, 329.63],
-      4: [130.81, 196, 246.94, 293.66, 392],
-      5: [98, 146.83, 220, 293.66, 440],
-    };
-    const scale = scales[Math.min(this.era, 5)] ?? scales[0];
-    const root = scale[this.musicStep % 2 === 0 ? 0 : 1];
     const step = this.musicStep;
-    const freq = scale[step % scale.length];
     if (this.intensity !== 'calm' && step % 2 === 0) this.percussionHit(step % 8 === 0);
-    // The drone sounds in every era, including the flute-led archaic Andes.
-    this.droneNote(root);
-    // The ancient Andes (era 0): a breathy flute line in a pentatonic mode. Flutes and trumpets were
-    // found in Caral's Amphitheatre; the melody itself is generative, not a reconstruction.
-    if (this.era === 0 && step % 2 === 0) {
-      this.fluteNote(freq * 2, step % 8 === 0 ? 1.6 : 1.1);
-      this.musicStep++;
-      return;
-    }
-    if (step % 2 === 0) {
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = step % 8 === 0 ? 'triangle' : 'sine';
-      o.frequency.value = freq * 2;
-      const now = this.now();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.14, now + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
-      o.connect(g);
-      g.connect(this.melodyGain!);
-      o.start(now);
-      o.stop(now + 1.3);
-    }
     this.musicStep++;
-  }
-
-  /** Low pulse of the score; it survives the era-0 early return so the drone layer is never silent. */
-  private droneNote(root: number): void {
-    const b = this.ctx!.createOscillator();
-    const bg = this.ctx!.createGain();
-    b.type = 'triangle';
-    b.frequency.value = root / 2;
-    const bn = this.now();
-    bg.gain.setValueAtTime(0.0001, bn);
-    bg.gain.linearRampToValueAtTime(0.2, bn + 0.04);
-    bg.gain.exponentialRampToValueAtTime(0.0001, bn + 1.4);
-    b.connect(bg);
-    bg.connect(this.droneGain!);
-    b.start(bn);
-    b.stop(bn + 1.5);
   }
 
   /** Tinya-like drum: a short filtered noise burst; combat adds the answering stroke. */
@@ -515,45 +568,6 @@ export class AudioEngine {
     if (this.intensity === 'combat') hit(0.16, 0.22);
   }
 
-  private fluteNote(freq: number, length: number): void {
-    if (!this.ctx || !this.musicGain || !this.noiseBuffer) return;
-    const now = this.now();
-    const tone = this.ctx.createOscillator();
-    tone.type = 'sine';
-    tone.frequency.value = freq;
-    const vibrato = this.ctx.createOscillator();
-    vibrato.frequency.value = 5.2;
-    const vibratoDepth = this.ctx.createGain();
-    vibratoDepth.gain.value = freq * 0.008;
-    vibrato.connect(vibratoDepth);
-    vibratoDepth.connect(tone.frequency);
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.11, now + 0.12);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
-    tone.connect(gain);
-    const breath = this.ctx.createBufferSource();
-    breath.buffer = this.noiseBuffer;
-    const band = this.ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = freq;
-    band.Q.value = 6;
-    const breathGain = this.ctx.createGain();
-    breathGain.gain.setValueAtTime(0.0001, now);
-    breathGain.gain.linearRampToValueAtTime(0.05, now + 0.08);
-    breathGain.gain.exponentialRampToValueAtTime(0.0001, now + length * 0.8);
-    breath.connect(band);
-    band.connect(breathGain);
-    breathGain.connect(this.melodyGain!);
-    gain.connect(this.melodyGain!);
-    tone.start(now);
-    vibrato.start(now);
-    breath.start(now);
-    tone.stop(now + length + 0.05);
-    vibrato.stop(now + length + 0.05);
-    breath.stop(now + length);
-  }
-
   stopMusic(): void {
     if (this.musicTimer !== null) {
       clearTimeout(this.musicTimer);
@@ -564,6 +578,7 @@ export class AudioEngine {
   dispose(): void {
     this.stopMusic();
     this.stopAmbience();
+    this.stopAmbienceBeds();
     for (const t of this.timers) clearTimeout(t);
     this.timers.length = 0;
     this.voiceEnds = [];

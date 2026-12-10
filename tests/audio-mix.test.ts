@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  AMBIENCE_BED_FILES,
   DEFAULT_VOLUMES,
+  caralAmbienceMix,
   listenerFor,
   ambienceForMap,
   ambienceForSite,
@@ -93,6 +95,35 @@ describe('music intensity', () => {
     expect(musicLayerGains('calm').percussion).toBe(0);
     expect(musicLayerGains('tension').percussion).toBeGreaterThan(0);
     expect(musicLayerGains('combat').percussion).toBeGreaterThan(musicLayerGains('tension').percussion);
-    expect(musicLayerGains('combat').drone).toBeLessThan(musicLayerGains('calm').drone);
+  });
+});
+
+describe('Caral recorded ambience', () => {
+  it('plays the surf on the beach and the valley wind around the Sacred City', () => {
+    const beach = caralAmbienceMix(0);
+    expect(beach.surf).toBe(1);
+    expect(beach.wind).toBe(0);
+    const city = caralAmbienceMix(150);
+    expect(city.surf).toBe(0);
+    expect(city.sea).toBe(0);
+    expect(city.wind).toBe(1);
+  });
+
+  it('carries the distant sea over the lower valley', () => {
+    const valley = caralAmbienceMix(60);
+    expect(valley.surf).toBe(0);
+    expect(valley.sea).toBe(1);
+    expect(valley.wind).toBe(0);
+  });
+
+  it('never leaves a stretch of the transect silent', () => {
+    for (let d = -20; d <= 260; d += 5) {
+      const mix = caralAmbienceMix(d);
+      expect(Math.max(mix.surf, mix.sea, mix.wind)).toBeGreaterThan(0.4);
+    }
+  });
+
+  it('points every bed at a file below public/', () => {
+    for (const path of Object.values(AMBIENCE_BED_FILES)) expect(path).toMatch(/^audio\/ambience\/.+\.ogg$/);
   });
 });
