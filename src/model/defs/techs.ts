@@ -99,7 +99,9 @@ export const TECHS: TechDef[] = [
     minPeriod: HistoricalPeriod.ARCHAIC,
     maxPeriod: HistoricalPeriod.ARCHAIC,
     civs: [CivId.CARAL],
-    building: BuildingKind.CENTER,
+    // Researched in the communal store, where the fibre and the stone of the works are kept: it becomes
+    // available with the store (act II of Caral), when the monumental works are near, not in Áspero's opening.
+    building: BuildingKind.MILL,
     effect: { gatheringMult: { stone: 0.2, wood: 0.2 } },
     unique: true,
     source: 'docs/historia/campanas/caral.md',
@@ -350,6 +352,9 @@ export const TECHS: TechDef[] = [
     maxPeriod: HistoricalPeriod.ARCHAIC,
     civs: [CivId.CARAL],
     building: BuildingKind.CENTER,
+    // The documented chain: the valley's cotton becomes Áspero's nets, and the coast–valley exchange grows
+    // from there (docs/historia/campanas/caral.md). The nets come first.
+    requirements: ['cotton_nets'],
     effect: { gatheringMult: { food: 0.1, wood: 0.1 } },
     unique: true,
     source: 'docs/historia/civilizaciones/caral.md',

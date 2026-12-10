@@ -221,6 +221,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm2_chavin') return null;
     return { ...save, version: 33 };
   },
+  // v33 → v34 opened m1 with Áspero's Huaca before its act I enlargement (the new `aspero` site phase) and
+  // replaced the Huaca visit with its provisioning and work turn: an m1 save cannot place its act I there.
+  33: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 34 };
+  },
 };
 
 export type MigrationResult =

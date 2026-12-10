@@ -94,7 +94,7 @@ describe('Caral model mission', () => {
     const game = stubGame();
     let won: boolean | null = null;
     const mission = new Mission(game, CARAL, (win) => (won = win));
-    expect(game.sitePhase).toBe('terrace');
+    expect(game.sitePhase).toBe('aspero');
     expect(mission.callableAt('caral_pyramid_mayor'), 'no start command before act III').toEqual([]);
     mission.start();
     const tick = (seconds = 1) => {
@@ -115,6 +115,24 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a1_vivienda')).toBe('activo');
     expect(game.acts, 'Áspero first: no valley before the house').toEqual([]);
     build(game, BuildingKind.HOUSE, 1);
+    tick(2);
+
+    // Áspero's Huaca grows by one platform: the Pyramid Mayor's provisioning and work turn, small.
+    expect(game.acts, 'the Huaca before the valley').toEqual([]);
+    expect(mission.getObjectiveState('a1_huaca_acopio')).toBe('activo');
+    expect(mission.callableAt('aspero_huaca_idolos')).toEqual([
+      expect.objectContaining({ ready: false, def: expect.objectContaining({ id: 'a1_huaca_obra' }) }),
+    ]);
+    const huaca = CARAL.objectives.find((o) => o.id === 'a1_huaca_acopio')!.stockpile!;
+    game.players[0].resources = { food: huaca.food!, wood: huaca.wood!, silver: 0, stone: 0 };
+    tick(2);
+    expect(mission.getObjectiveState('a1_huaca_acopio')).toBe('completed');
+    expect(mission.getObjectiveState('a1_huaca_obra'), 'the player starts the works').toBe('pendiente');
+    expect(mission.activateObjective('a1_huaca_obra')).toBe(true);
+    build(game, BuildingKind.CENTER, 1);
+    tick(21);
+    expect(game.sitePhase, 'the third platform stands').toBe('terrace');
+    expect(game.players[0].resources.wood, 'the cane was laid').toBeCloseTo(0, 5);
     tick(2);
     expect(game.acts).toEqual(['Acto II · Generaciones después']);
 

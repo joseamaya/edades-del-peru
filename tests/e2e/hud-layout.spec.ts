@@ -423,7 +423,7 @@ test.describe('objectives at 1280x720', () => {
       const g = (window as unknown as { game: any }).game as any;
       g.loop.stop();
       document.getElementById('ed-dialogue')?.classList.remove('show');
-      const active = new Set(['a1_huaca', 'a3_acopio', 'obj_asamblea']);
+      const active = new Set(['a1_huaca_acopio', 'a3_acopio', 'obj_asamblea']);
       for (const o of g.mission.def.objectives as { id: string; title: string }[]) {
         // Later acts are still pending, not archived as finished; Act I/II are done.
         const state = active.has(o.id) ? 'activo' : /^Acto (III|IV) ·/.test(o.title) ? 'pendiente' : 'completed';
@@ -485,7 +485,7 @@ test.describe('objectives at 1280x720', () => {
     test.setTimeout(120_000);
     await bootMission(page, 'm1_caral');
     const state = await act3State(page);
-    expect(state.texts.join(' | ')).toContain('Visita la Huaca de los Ídolos');
+    expect(state.texts.join(' | ')).toContain('Reúne caña y comida para ampliar la Huaca');
     expect(state.texts.join(' | ')).toContain('Reúne piedra, madera y comida');
     expect(state.texts.join(' | ')).toContain('Convoca una asamblea comunal');
     expect(state.rows).toHaveLength(3);
@@ -514,7 +514,7 @@ test.describe('objectives at 1280x720', () => {
       g.loop.stop();
       const defs = g.mission.def.objectives as { id: string; title: string; kind: string }[];
       const act3 = defs.filter((o) => /^Acto III ·/.test(o.title) && o.kind !== 'wait').slice(0, 6);
-      const active = new Set(['a1_huaca', 'obj_asamblea', ...act3.map((o) => o.id)]);
+      const active = new Set(['a1_huaca_acopio', 'obj_asamblea', ...act3.map((o) => o.id)]);
       for (const o of defs) g.mission.objState.set(o.id, active.has(o.id) ? 'activo' : 'completed');
       const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as
         { id: number } | undefined;

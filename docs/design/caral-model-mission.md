@@ -52,6 +52,11 @@ separate missions.
 - Start on the coast with a few families at Áspero (river mouth, beach, wetlands, lomas to the south).
 - Teaches: selection, gathering (anchoveta, mussels, clams), quincha houses, scouting.
 - Tension: nets wear out and need **cotton** and **gourds**, which do not grow on the beach.
+- Prelude to Caral: the Huaca de los Ídolos opens with two platforms (site phase `aspero`). The player
+  gathers cane and food (`a1_huaca_acopio`) and starts, from the Huaca's card, a short work turn
+  (`a1_huaca_obra`) that lays the offering and raises the third platform with its summit rooms (phase
+  `terrace`). Documented: growth by superposed phases and unfired clay figurines under a floor (Feldman
+  1985); which phase the rooms belong to is assumed.
 - Exit objective: scout upriver until the valley is found.
 
 ### Act II — The Supe valley
@@ -194,7 +199,7 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   The Act II–IV cards and the victory epilogue keep the `intro-*` images captured by
   `scripts/capture_caral_intro.mjs`. All are in-engine recreations recorded in `PROVENANCE.md` as game
   captures, never historical photographs. `?intro=0` and headless runs skip the intro.
-- **Áspero**: the `huaca_idolos` kit piece (three superposed terraces) and six fishing houses with net
+- **Áspero**: the `huaca_idolos` kit piece (three superposed terraces; `huaca_idolos_early`, two terraces, before act I's enlargement) and six fishing houses with net
   racks and gourd floats (`ASPERO_LAYOUT`), baked with the city in one `CaralCity`. Fishing grounds lie in
   the sea; a worker casts and drags a cotton net (`FishingNetFx`) and keeps fishing nearby grounds.
 - **Fishing supply**: eight checked banks, all in the sea off Áspero (three authored anchors plus checked

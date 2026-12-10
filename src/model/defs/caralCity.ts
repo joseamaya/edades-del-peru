@@ -26,6 +26,7 @@ export type CaralArchAssetId =
   | 'house_aspero'
   | 'fair_tent'
   | 'huaca_idolos'
+  | 'huaca_idolos_early'
   | 'camp_shelter'
   | 'shicra_stack'
   | 'stone_yard'
@@ -37,6 +38,7 @@ export type CaralArchAssetId =
 /** Construction states of the Pyramid Mayor (act III of docs/design/caral-model-mission.md). */
 export const CARAL_MAYOR_PHASE_ASSET: Record<CaralMayorPhase, CaralArchAssetId> = {
   // Never drawn: the Mayor stands from `foundation` (the terrace is empty before the works).
+  aspero: 'pyramid_mayor_phase1',
   terrace: 'pyramid_mayor_phase1',
   foundation: 'pyramid_mayor_phase1',
   fill: 'pyramid_mayor_phase2',
@@ -513,7 +515,17 @@ const ASPERO_ADDITIONS: readonly CaralArchPlacement[] = [
 ];
 
 export const ASPERO_LAYOUT: readonly CaralArchPlacement[] = [
-  { asset: 'huaca_idolos', x: ASPERO_HUACA.x, z: ASPERO_HUACA.z, rotY: 0, scale: [1, 1, 1] },
+  // Two platforms in m1's opening; act I's offering and work turn raise the third with its summit rooms
+  // (the documented growth by superposed phases). Every later phase shows the full mound.
+  {
+    asset: 'huaca_idolos_early',
+    phaseAssets: { terrace: 'huaca_idolos' },
+    grows: true,
+    x: ASPERO_HUACA.x,
+    z: ASPERO_HUACA.z,
+    rotY: 0,
+    scale: [1, 1, 1],
+  },
   ...(
     [
       [28, 164, HALF_PI],

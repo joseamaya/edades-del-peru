@@ -412,28 +412,37 @@ def pyramid_small(mats, lod):
     return bm, [mats[k] for k in order]
 
 
-def huaca_idolos(mats, lod):
+def huaca_idolos(mats, lod, phase='full'):
     """Huaca de los Ídolos at Áspero: a platform mound grown in superposed phases, with rooms on top.
 
     Documented (docs/historia/campanas/caral.md, Feldman 1985): a mound built in phases, with offerings
     (unfired clay figurines under a floor) before each new construction; rooms on its summit. Assumed:
     three terraces, proportions compressed for the RTS camera (~3 people tall), the stair, the room plan,
     whitish plaster like the early Caral buildings.
+
+    ``phase='early'`` is the mound before the game's enlargement (act I of m1): two terraces and the open
+    summit where the offering is laid, without the third platform and its rooms. Which phase the summit
+    rooms belong to is not documented; the split follows the documented growth by superposed phases.
     """
     bm = bmesh.new()
     order = ['plaster_early', 'stone', 'earth', 'wood']
     w, d, h = 20.0, 16.0, 1.9
-    LEDGES[:] = [k * h for k in range(3)]
+    levels = 2 if phase == 'early' else 3
+    LEDGES[:] = [k * h for k in range(levels)]
     box(bm, (0, 0, -0.25), (w + 1.2, d + 1.2, 0.6), 2)
     tops = []
-    for k in range(3):
+    for k in range(levels):
         lw, ld = w - k * 3.8, d - k * 3.2
         y = (d - ld) / 2 * 0.5
         terrace(bm, 0.0, y, k * h, lw, ld, h, 0, 1, lod, 60 + k)
         tops.append((lw, ld, y))
     lw, ld, ly = tops[-1]
-    top = 3 * h
-    flight(bm, 0.0, -d / 2 - 2.2, ly - ld / 2 + 0.8, 0.0, top, 2.4, 14, 0, 1, lod)
+    top = levels * h
+    flight(bm, 0.0, -d / 2 - 2.2, ly - ld / 2 + 0.8, 0.0, top, 2.4, 14 if levels == 3 else 10, 0, 1, lod)
+    if phase == 'early':
+        # The open summit with the offering pit, where the next platform is founded.
+        blob(bm, (0.0, ly, top + 0.02), (0.8, 0.7, 0.06), 8, 3, 0.1, 75, 2)
+        return bm, [mats[k] for k in order]
     # Summit rooms: two walled enclosures facing a small court (plan assumed).
     t = 0.3
     rh = 1.3 if lod == 0 else 1.1
@@ -856,6 +865,7 @@ ASSETS = {
     'house_late_elite': lambda mats, lod: stone_house(mats, lod, 'late_elite'),
     'fair_tent': fair_tent,
     'huaca_idolos': huaca_idolos,
+    'huaca_idolos_early': lambda mats, lod: huaca_idolos(mats, lod, 'early'),
     'camp_shelter': camp_shelter,
     'shicra_stack': shicra_stack,
     'stone_yard': stone_yard,
@@ -974,6 +984,7 @@ CONFIDENCE = {
     'house_late_elite': 'inferred',
     'fair_tent': 'assumed',
     'huaca_idolos': 'inferred',
+    'huaca_idolos_early': 'inferred',
     'camp_shelter': 'assumed',
     'shicra_stack': 'inferred',
     'stone_yard': 'inferred',
