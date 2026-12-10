@@ -2,26 +2,54 @@ import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './archit
 import type { SiteBlocker, SiteKeepoutRect } from './sites';
 import type { SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
+import { CHAVIN_HEIGHTMAP_WORLD_SIZE } from './chavinHeightmap';
 
 export const CHAVIN_PHASE_PLAN: SitePhasePlan = {
-  phases: ['old_temple_foundation', 'old_temple', 'new_temple_foundation', 'new_temple', 'apogee'],
+  phases: [
+    'old_temple_foundation',
+    'old_temple_wings',
+    'old_temple',
+    'new_temple_foundation',
+    'new_temple_body',
+    'new_temple',
+    'apogee',
+    'decline',
+  ],
   initial: 'old_temple_foundation',
 };
 
-/** The former 192 m frame sits at the centre of the 256 m map, so every site-local point moves 32 m. */
+/**
+ * World size of the m2 transect map: 320 m since the Caral-quality pass. The heightfield, the river, the
+ * fords and every position were authored on a 256 m transect and stretch by `CHAVIN_STRETCH`, so the
+ * valley gains room while the temples and the kit offsets keep their size.
+ */
+export const CHAVIN_MAP_SIZE = 320;
+export const CHAVIN_TRANSECT_SIZE = CHAVIN_HEIGHTMAP_WORLD_SIZE;
+export const CHAVIN_STRETCH = CHAVIN_MAP_SIZE / CHAVIN_TRANSECT_SIZE;
+
+/** The former 192 m frame sits at the centre of the transect (256), so every site-local point moves 32 m. */
 const CHAVIN_SITE_SHIFT = 32;
 
-/** Shift a point from the former 192 m site frame (origin 96) into the 256 m map (origin 128). */
+/** Shift a point from the former 192 m site frame into the transect and stretch it onto the 320 m map. */
 export function chavinPoint<T extends { x: number; z: number }>(p: T): T {
-  return { ...p, x: p.x + CHAVIN_SITE_SHIFT, z: p.z + CHAVIN_SITE_SHIFT };
+  return {
+    ...p,
+    x: (p.x + CHAVIN_SITE_SHIFT) * CHAVIN_STRETCH,
+    z: (p.z + CHAVIN_SITE_SHIFT) * CHAVIN_STRETCH,
+  };
 }
+
+/** Stretch a distance across the transect (a reach, a river's width) onto the 320 m map. */
+export const chavinLength = (metres: number) => metres * CHAVIN_STRETCH;
 
 /** Re-normalise a keepout from the former 192 m frame, keeping its metres and moving it with the site. */
 export function chavinKeepout(r: SiteKeepoutRect): SiteKeepoutRect {
-  const k = 192 / 256;
+  // The keepout is normalised against the 256 m transect, like Caral's, so the reserved footprint keeps
+  // the site's share of the map when the transect stretches onto 320 m.
+  const k = 192 / CHAVIN_TRANSECT_SIZE;
   return {
-    x: (r.x * 192 + CHAVIN_SITE_SHIFT) / 256,
-    z: (r.z * 192 + CHAVIN_SITE_SHIFT) / 256,
+    x: (r.x * 192 + CHAVIN_SITE_SHIFT) / CHAVIN_TRANSECT_SIZE,
+    z: (r.z * 192 + CHAVIN_SITE_SHIFT) / CHAVIN_TRANSECT_SIZE,
     rx: r.rx * k,
     rz: r.rz * k,
   };
@@ -78,27 +106,37 @@ const TEMPLES: readonly ArchPlacement[] = [
     ...CHAVIN_TEMPLE_B,
     rotY: FACE_EAST,
     scale: ONE,
+    grows: true,
   },
-  { asset: 'wing_foundation', phaseAssets: { old_temple: 'wing' }, ...CHAVIN_WING_NORTH, rotY: 0, scale: ONE },
+  {
+    asset: 'wing_foundation',
+    phaseAssets: { old_temple_wings: 'wing' },
+    ...CHAVIN_WING_NORTH,
+    rotY: 0,
+    scale: ONE,
+    grows: true,
+  },
   // The south wing is built over by the New Temple.
   {
     asset: 'wing_foundation',
-    phaseAssets: { old_temple: 'wing' },
+    phaseAssets: { old_temple_wings: 'wing' },
     ...CHAVIN_WING_SOUTH,
     rotY: FACE_NORTH,
     scale: ONE,
+    grows: true,
     until: 'new_temple_foundation',
   },
   { asset: 'plaza_circular', ...CHAVIN_PLAZA_CIRCULAR, rotY: FACE_EAST, scale: ONE },
   {
     asset: 'edificio_a_foundation',
-    phaseAssets: { new_temple: 'edificio_a' },
+    phaseAssets: { new_temple_body: 'edificio_a' },
     ...CHAVIN_TEMPLE_A,
     rotY: FACE_EAST,
     scale: ONE,
+    grows: true,
     since: 'new_temple_foundation',
   },
-  { asset: 'portada', ...CHAVIN_PORTADA, rotY: FACE_EAST, scale: ONE, since: 'new_temple' },
+  { asset: 'portada', ...CHAVIN_PORTADA, rotY: FACE_EAST, scale: ONE, grows: true, since: 'new_temple' },
   { asset: 'plaza_mayor', ...CHAVIN_PLAZA_MAYOR, rotY: FACE_WEST, scale: ONE, since: 'new_temple' },
 ];
 
@@ -180,7 +218,14 @@ const FAIR: readonly ArchPlacement[] = (
     [121, 91, 0.5],
     [134, 92, -0.1],
   ] as const
-).map(([x, z, rotY]) => ({ asset: 'fair_ramada', ...chavinPoint({ x, z }), rotY, scale: ONE, since: 'apogee' }));
+).map(([x, z, rotY]) => ({
+  asset: 'fair_ramada',
+  ...chavinPoint({ x, z }),
+  rotY,
+  scale: ONE,
+  since: 'apogee',
+  until: 'decline',
+}));
 
 export const CHAVIN_CITY_LAYOUT: readonly ArchPlacement[] = [...TEMPLES, ...CAMPS, ...DWELLINGS, ...FAIR];
 
@@ -208,7 +253,7 @@ export const CHAVIN_CREWS = {
       { ...chavinPoint({ x: 77.2, z: 94.8 }), yaw: Math.PI },
       { ...chavinPoint({ x: 80.5, z: 90.3 }), yaw: FACE_EAST },
     ],
-    phases: { old_temple_foundation: 6 } as Record<string, number>,
+    phases: { old_temple_foundation: 6, old_temple_wings: 6 } as Record<string, number>,
   },
   newTemple: {
     route: [CHAVIN_NEW_CAMP.yard, CHAVIN_NEW_CAMP.wall],
@@ -216,7 +261,7 @@ export const CHAVIN_CREWS = {
       { ...chavinPoint({ x: 81.2, z: 104.6 }), yaw: FACE_EAST },
       { ...chavinPoint({ x: 87, z: 101.5 }), yaw: FACE_EAST },
     ],
-    phases: { new_temple_foundation: 6 } as Record<string, number>,
+    phases: { new_temple_foundation: 6, new_temple_body: 6 } as Record<string, number>,
   },
   pilgrims: {
     // From the ford over the Mosna, west along the terrace's north edge, into the Plaza Circular's east stair.
@@ -228,6 +273,12 @@ export const CHAVIN_CREWS = {
       chavinPoint({ x: 108, z: 80 }),
     ],
     stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { old_temple: 8, new_temple_foundation: 5, new_temple: 8, apogee: 12 } as Record<string, number>,
+    phases: {
+      old_temple: 8,
+      new_temple_foundation: 5,
+      new_temple_body: 8,
+      new_temple: 8,
+      apogee: 12,
+    } as Record<string, number>,
   },
 } as const;

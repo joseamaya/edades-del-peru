@@ -6,13 +6,16 @@ import { CARAL_PHASE_PLAN } from './caralPhases';
 import {
   CHAVIN_CITY_BLOCKERS,
   CHAVIN_HERITAGE_SINCE,
+  CHAVIN_MAP_SIZE,
   CHAVIN_PHASE_PLAN,
+  CHAVIN_STRETCH,
   CHAVIN_GALLERY,
   CHAVIN_PLAZA_CIRCULAR,
   CHAVIN_PORTADA,
   CHAVIN_TEMPLE_A,
   CHAVIN_TEMPLE_B,
   chavinKeepout,
+  chavinLength,
   chavinPoint,
 } from './chavinCity';
 import { CUSCO_CITY_BLOCKERS } from './cuscoCity';
@@ -69,7 +72,6 @@ import {
   CHAVIN_GROUND_SIZE,
   CHAVIN_HEIGHTMAP,
   CHAVIN_HEIGHTMAP_SIZE,
-  CHAVIN_HEIGHTMAP_WORLD_SIZE,
   CHAVIN_RIVER_HALF_WIDTH,
   CHAVIN_RIVER_PATH,
 } from './chavinHeightmap';
@@ -654,27 +656,35 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     id: 'chavin_site',
     label: 'Chavín de Huántar',
     modelName: 'chavin_site',
-    scale: 0.22,
+    scale: chavinLength(0.22),
     origin: chavinPoint({ x: 96, z: 96 }),
     anchor: chavinPoint({ x: 110, z: 84 }),
-    cameraHeight: 60,
+    cameraHeight: chavinLength(60),
     framing: 'site-biased',
     heightField: {
       size: CHAVIN_HEIGHTMAP_SIZE,
-      worldSize: CHAVIN_HEIGHTMAP_WORLD_SIZE,
+      // The 256 m transect stretches onto the 320 m map, like Caral's: the heights, the river and the fords
+      // keep their authored composition while the valley gains room.
+      worldSize: CHAVIN_MAP_SIZE,
       heights: CHAVIN_HEIGHTMAP,
       ground: { size: CHAVIN_GROUND_SIZE, weights: CHAVIN_GROUND },
       // The Huachecsa north of the terrace and the Mosna past its east flank, with one ford over the Mosna.
-      river: { path: CHAVIN_RIVER_PATH, halfWidth: CHAVIN_RIVER_HALF_WIDTH },
-      fords: CHAVIN_FORDS,
+      river: {
+        path: CHAVIN_RIVER_PATH.map(([x, z]): [number, number] => [x * CHAVIN_STRETCH, z * CHAVIN_STRETCH]),
+        halfWidth: chavinLength(CHAVIN_RIVER_HALF_WIDTH),
+      },
+      fords: CHAVIN_FORDS.map((ford) => ({
+        z: chavinLength(ford.z),
+        halfWidth: chavinLength(ford.halfWidth),
+      })),
     },
     pathCellSize: 1,
     heritageProxies: [
-      { ...CHAVIN_PLAZA_CIRCULAR, id: 'chavin_plaza_circular', w: 17, d: 17, h: 2 },
-      { ...CHAVIN_TEMPLE_A, id: 'chavin_edificio_a', w: 18, d: 26, h: 15 },
-      { ...CHAVIN_TEMPLE_B, id: 'chavin_edificio_b', w: 16, d: 18, h: 11.5 },
-      { ...CHAVIN_PORTADA, id: 'chavin_portada', w: 4, d: 10, h: 8.5 },
-      { ...CHAVIN_GALLERY, id: 'chavin_galeria', w: 2, d: 10, h: 3 },
+      { ...CHAVIN_PLAZA_CIRCULAR, id: 'chavin_plaza_circular', w: chavinLength(17), d: chavinLength(17), h: 2 },
+      { ...CHAVIN_TEMPLE_A, id: 'chavin_edificio_a', w: chavinLength(18), d: chavinLength(26), h: 15 },
+      { ...CHAVIN_TEMPLE_B, id: 'chavin_edificio_b', w: chavinLength(16), d: chavinLength(18), h: 11.5 },
+      { ...CHAVIN_PORTADA, id: 'chavin_portada', w: chavinLength(4), d: chavinLength(10), h: 8.5 },
+      { ...CHAVIN_GALLERY, id: 'chavin_galeria', w: chavinLength(2), d: chavinLength(10), h: 3 },
     ],
     phases: CHAVIN_PHASE_PLAN,
     heritageSince: CHAVIN_HERITAGE_SINCE,
@@ -688,7 +698,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       meshPatterns: [],
       maxStartYAboveBase: 1.2,
     },
-    walkableCorridor: { width: 8 },
+    walkableCorridor: { width: chavinLength(8) },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'chavin_valley',
@@ -697,7 +707,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       valleyHaze: true,
       water: { deep: '#204a4a', shallow: '#4f7d72', sheen: 0.12, foam: 0.12, fog: 0.25, refraction: 0.15 },
     },
-    life: { fireHeight: 6.2, firePhase: 'apogee' },
+    life: { fireHeight: chavinLength(6.2), firePhase: 'apogee', quietPhase: 'decline' },
     environs: { suppressPropIds: ['cactus'] },
     hideNodePatterns: [/Chavin_LOD[01]_(Terrain|Reference)/],
   },

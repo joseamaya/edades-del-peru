@@ -151,8 +151,10 @@ describe('campaign mission contract', () => {
         }
       }
     }
-    // Caral's Act III prosperity beat is authored pacing, not a defence.
-    expect(selfCompleting.filter((entry) => !entry.startsWith('m1_caral:'))).toEqual([]);
+    // Caral's Act III prosperity beat and Chavín's Act IV silence are authored pacing, not defences.
+    expect(
+      selfCompleting.filter((entry) => !entry.startsWith('m1_caral:') && !entry.startsWith('m2_chavin:a4_silencio')),
+    ).toEqual([]);
   });
 
   it('does not activate a gated goal before its prerequisite', () => {

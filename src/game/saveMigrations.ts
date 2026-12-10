@@ -214,6 +214,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 32 };
   },
+  // v32 → v33 moved m2 to the 320 m map and rebuilt both temple works: the old hand-over objectives and the
+  // 256 m unit and camera positions cannot be carried over.
+  32: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm2_chavin') return null;
+    return { ...save, version: 33 };
+  },
 };
 
 export type MigrationResult =

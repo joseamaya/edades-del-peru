@@ -68,11 +68,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Chavín de Huántar, a 3180 msnm en el Callejón de Conchucos (Áncash), donde el Huachecsa se une al ' +
       'Mosna, fue el gran centro ceremonial y de peregrinaje de los Andes. Su oráculo atraía ofrendas de lejos ' +
       'y su arte se difundió por buena parte de los Andes centrales. Fue una sociedad teocrática liderada por ' +
-      'especialistas religiosos; no se conocen nombres de gobernantes. El juego representa las ofrendas con ' +
-      'el recurso «plata»; las excavaciones hallaron pututos de strombus, spondylus, obsidiana importada y ' +
-      'cerámica fina, no plata como ofrenda.',
+      'especialistas religiosos; no se conocen nombres de gobernantes. Las excavaciones hallaron pututos de ' +
+      'strombus, spondylus, obsidiana importada y cerámica fina, no plata como ofrenda: el juego representa ' +
+      'las ofrendas con alimentos y trabajo, y la plata solo costea la feria como abstracción de los bienes ' +
+      'de intercambio.',
     didYouKnow:
-      'No hay guerra directa documentada entre Chavín y Paracas: su emparejamiento en el juego es de coetaneidad. La cronología del templo sigue debatida: Rick fecha el inicio de la construcción antes de 1200 a.C. y Burger hacia 950 a.C., pero ambos sitúan su abandono hacia 500–400 a.C.',
+      'No hay guerra directa documentada entre Chavín y Paracas: su emparejamiento en el juego es de coetaneidad. La cronología del templo sigue debatida: Rick fecha el inicio de la construcción antes de 1200 a.C. y Burger hacia 950 a.C., pero ambos sitúan su abandono hacia 500–400 a.C. La secuencia exacta de las ampliaciones es una síntesis divulgativa.',
     epilogue:
       'Hacia 500–400 a.C. el centro ceremonial dejó de funcionar como oráculo; su influencia artística y ' +
       'religiosa se fragmentó en tradiciones regionales que darían paso al Intermedio Temprano.',

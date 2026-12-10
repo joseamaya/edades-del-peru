@@ -1305,9 +1305,12 @@ slot is absent (offline / without assets).
   `reviewer` and `reviewedAt` in the manifests before the Art gate is Met.
 - **Captures**: `public/media/chavin/intro-{templo,nuevo,declive}.webp`, generated from
   the running game by `scripts/capture_chavin_intro.mjs` (1600×900, resized to 960×540 WebP q58 with the world
-  labels hidden; 800×450 q35 until #680). They are
-  in-engine recreations, **never historical photographs**; they are used by the narrated intro, the
-  chapter cards and the epilogue.
+  labels hidden; 800×450 q35 until #680). They stage `old_temple`, `new_temple` and `decline` on the 320 m
+  map. They are in-engine recreations, **never historical photographs**; they are used by the narrated intro,
+  the chapter cards and the epilogue.
+- **Phase evidence**: [`docs/media/chavin-works-2026-12-10.webp`](docs/media/chavin-works-2026-12-10.webp)
+  is an in-engine contact sheet of the five construction states (wings, Old Temple, Edificio A body, New
+  Temple with Portada and decline), captured on the 320 m map.
 - **Historical caveat**: representative centre, not a survey. Roofs, heights, the exact construction
   sequence and some reliefs are inferred; the Lanzón is an interpretation, not the scan. See
   `docs/design/chavin-sacred-site.md` and `docs/design/chavin-model-mission.md`.

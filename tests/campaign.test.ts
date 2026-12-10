@@ -159,7 +159,7 @@ describe('campaign educational content', () => {
       const nonCombat =
         id === 'm1_caral'
           ? ['gather', 'build', 'reach', 'hold', 'inspect', 'canal_open', 'deliver', 'research', 'wait']
-          : ['gather', 'build', 'survive', 'hold', 'deliver', 'network', 'reach', 'inspect', 'research'];
+          : ['gather', 'build', 'survive', 'hold', 'deliver', 'network', 'reach', 'inspect', 'research', 'wait'];
       for (const o of mis.objectives) expect(nonCombat, `${id}/${o.id}`).toContain(o.kind);
       expect(
         mis.objectives.some((o) => o.kind === 'build'),
@@ -425,12 +425,19 @@ describe('campaign educational content', () => {
     expect(m9.defeat).toContain('Arica');
   });
 
-  it('m2 has a pilgrimage hold, offerings and an oracle reward', () => {
+  it('m2 has a pilgrimage hold, temple works and an oracle reward', () => {
     const m2 = MISSIONS.find((m) => m.id === 'm2_chavin')!;
     expect(m2.objectives.some((o) => o.id === 'a2_peregrinaje' && o.kind === 'hold')).toBe(true);
-    expect(m2.objectives.some((o) => o.id === 'a1_ofrenda' && o.kind === 'deliver' && o.resource === 'silver')).toBe(
+    expect(m2.objectives.some((o) => o.id === 'a1_ofrenda' && o.kind === 'deliver' && o.resource === 'food')).toBe(
       true,
     );
+    // The Caral pattern: the temples are raised by work turns from the Depósito, not handed over.
+    expect(
+      m2.objectives.some(
+        (o) => o.id === 'a2_obra_plataforma' && o.kind === 'hold' && o.consume?.materials?.stone === 60,
+      ),
+    ).toBe(true);
+    expect(m2.objectives.some((o) => o.id === 'a3_obra_portada' && o.kind === 'hold')).toBe(true);
     expect(m2.objectives.find((o) => o.id === 'a2_peregrinaje')?.hidden).toBe(true);
     expect(m2.objectives.find((o) => o.id === 'a2_feria')?.hidden).toBe(true);
     expect(m2.triggers.some((t) => t.id === 't_a1_ofrenda')).toBe(true);

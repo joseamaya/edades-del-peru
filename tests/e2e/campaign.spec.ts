@@ -691,7 +691,7 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
 
 test('authored campaign geography spawns its local base and features', async ({ context }) => {
   const cases = [
-    { id: 'm2_chavin', river: true, decor: null, canal: false },
+    { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: false },
     { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true },
     { id: 'm4_wari', flats: true, decor: null, canal: false },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
@@ -716,7 +716,8 @@ test('authored campaign geography spawns its local base and features', async ({ 
       return {
         water: center ? g.terrain.isWater(center.x, center.z) : true,
         buildable: center ? g.terrain.isBuildable(center.x, center.z) : false,
-        river: !!g.missionLayout?.terrain?.river,
+        // Chavín keeps its river in the authored site heightfield, not in the ignored layout terrain.
+        river: !!g.missionLayout?.terrain?.river || !!g.siteDef?.heightField?.river,
         flats: g.missionLayout?.terrain?.flats?.length ?? 0,
         decor: g.scenarioDecor?.name ?? null,
         site: g.siteDef?.id ?? null,
@@ -759,14 +760,15 @@ test('m2 offerings open the Old Temple act', async ({ page }) => {
       }
     };
     tick(5);
-    m.recordDelivery('silver', 50);
-    m.recordDelivery('silver', 50);
+    m.recordDelivery('food', 50);
+    m.recordDelivery('food', 50);
     tick(2);
     return {
       anchor: true,
       unit: true,
       offerings: m.getObjectiveState('a1_ofrenda') as string,
-      oldTemple: m.getObjectiveState('a2_templo') as string,
+      depot: m.getObjectiveState('a2_deposito') as string,
+      works: m.getObjectiveState('a2_obra_plataforma') as string,
       feria: m.getObjectiveState('a2_feria') as string,
       phase: g.sitePhase as string,
     };
@@ -774,7 +776,9 @@ test('m2 offerings open the Old Temple act', async ({ page }) => {
   expect(out.anchor).toBe(true);
   expect(out.unit).toBe(true);
   expect(out.offerings).toBe('completed');
-  expect(out.oldTemple).toBe('activo');
+  expect(out.depot).toBe('activo');
+  // The start command waits for the stockpile, so it is listed but not active.
+  expect(out.works).toBe('pendiente');
   expect(out.feria).toBe('activo');
   expect(out.phase).toBe('old_temple_foundation');
 });
@@ -1344,51 +1348,18 @@ test('a bonus objective does not gate victory', async ({ page }) => {
     const m = g.mission;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
-    let t = 0;
-    const tick = (seconds: number) => {
-      const dt = 1 / 60;
-      for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
-        document.querySelector('.ed-mission-card')?.remove();
-        worker.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-        g.update(dt, t);
-        t += dt;
-      }
-    };
-    tick(5);
-    g.makeOffering('chavin_edificio_b');
-    g.makeOffering('chavin_edificio_b');
-    tick(2);
-    for (let i = 0; i < 3; i++) m.recordDelivery('stone', 50);
-    tick(2);
-    const fair = g.resolveMissionPoint({ ref: 'site', dx: 34, dz: 10 });
-    g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
-    // The pilgrims are fed from a depot.
-    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
-    g.players[0].resources.food = 2000;
-    tick(62);
-    for (let i = 0; i < 4; i++) m.recordDelivery('stone', 50);
-    tick(2);
-    g.players[0].techs.add('chavin_pilgrimage');
-    tick(92);
-    for (const id of [
-      'chavin_plaza_circular',
-      'chavin_edificio_b',
-      'chavin_edificio_a',
-      'chavin_portada',
-      'chavin_galeria',
-    ]) {
-      g.visitHeritage(id);
-    }
-    tick(2);
+    const save = m.toSave();
+    // Every required objective is done; the optional major offering is not.
+    m.applySave({
+      ...save,
+      objState: m.def.objectives.filter((o: any) => !o.optional).map((o: any) => [o.id, 'completed']),
+    });
+    g.update(0.1, 0);
     return {
       won: m.won as boolean | null,
-      required: m.getObjectiveState('a4_registro') as string,
       bonus: m.getObjectiveState('bonus_ofrenda_mayor') as string,
     };
   });
-  expect(out.required).toBe('completed');
   expect(out.bonus).not.toBe('completed');
   expect(out.won).toBe(true);
 });

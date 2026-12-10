@@ -40,7 +40,7 @@ describe('authored campaign sites', () => {
 
   it('gives the Chavín, Moche and Wari sites their own authored heightfields', () => {
     const chavin = getAuthoredSite('chavin_site')!;
-    expect(chavin.heightField?.worldSize, 'chavin_site heightfield world size').toBe(256);
+    expect(chavin.heightField?.worldSize, 'chavin_site heightfield world size').toBe(320);
     expect(chavin.heightField?.size, 'chavin_site heightfield sample grid').toBe(257);
     expect(chavin.heightField?.ground?.size, 'chavin_site painted ground grid').toBe(128);
     const moche = getAuthoredSite('moche_site')!;
@@ -367,9 +367,15 @@ describe('authored campaign sites', () => {
     expect(tutorialForMission('m2_chavin')?.steps.map((s) => s.id)).toEqual([
       'site',
       'offer',
+      'depot',
+      'fields',
+      'works',
       'pilgrimage',
       'feria',
+      'newtemple',
       'research',
+      'great',
+      'record',
     ]);
     expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
       'canal',
