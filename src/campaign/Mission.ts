@@ -976,6 +976,11 @@ export class Mission {
       case 'reveal':
         this.game.revealDiscovery(fx.heritageId);
         break;
+      case 'explore': {
+        const p = this.resolvePoint(fx.pos);
+        this.game.fow?.explore(p.x, p.z, fx.radius);
+        break;
+      }
       case 'ritual': {
         const p = this.resolvePoint(fx.pos);
         this.game.playSiteRitual(p.x, p.z);

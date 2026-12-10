@@ -2128,6 +2128,7 @@ export class WorldViewDecor {
       const spot = this.game.findFreeSpot(q.x * size, q.z * size, 2);
       if (!spot) continue;
       const node = new ResourceNode('well', spot.x, spot.z, q.amount ?? 400);
+      node.scale = q.scale ?? 1;
       node.pos.y = this.game.terrain.getHeight(spot.x, spot.z);
       this.game.attachResourceNode(
         node,

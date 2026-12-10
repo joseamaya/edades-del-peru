@@ -55,6 +55,18 @@ const CARAL_SITE_FOCUS = { x: CARAL_SITE_ANCHOR.x - 0.16, z: CARAL_SITE_ANCHOR.z
  * bags are filled with stones, and the retaining walls take the most. Game quantities, not a measured
  * volume.
  */
+/**
+ * The works' quarries: granodiorite outcrops at the foot of the hills just east of Caral Alto's reserve (world
+ * metres on the 320 m map). The city's stone came from the surrounding hills; the exact pits are not mapped.
+ */
+const CARAL_QUARRIES = [
+  { x: 276, z: 22 },
+  { x: 276, z: 47 },
+  { x: 276, z: 72 },
+] as const;
+const CARAL_QUARRIES_CENTER = { x: 276, z: 47 } as const;
+/** Ring around the three quarries for the provisioning objective. */
+const CARAL_QUARRIES_RADIUS = 32;
 const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
 /** Stone and shicra fibre of each smaller complex's work turn. */
 const CARAL_COMPLEX_STONE = 40;
@@ -264,11 +276,13 @@ export const m1Caral: MissionDef = {
     // base so the opening camera shows them above the minimap (issue 378).
     // The works' quarries: granodiorite outcrops at the foot of the hills just east of Caral Alto's reserve, so
     // the stone for the Pyramid Mayor is a short haul to a communal store built beside them, on any seed.
-    quarries: [
-      { x: 276 / CARAL_MAP_SIZE, z: 22 / CARAL_MAP_SIZE, amount: 300 },
-      { x: 276 / CARAL_MAP_SIZE, z: 47 / CARAL_MAP_SIZE, amount: 300 },
-      { x: 276 / CARAL_MAP_SIZE, z: 72 / CARAL_MAP_SIZE, amount: 300 },
-    ],
+    // Drawn as large outcrops (scale): the scattered stone is pebble-sized and these are the works' quarries.
+    quarries: CARAL_QUARRIES.map((q) => ({
+      x: q.x / CARAL_MAP_SIZE,
+      z: q.z / CARAL_MAP_SIZE,
+      amount: 300,
+      scale: 2.4,
+    })),
     fishing: [
       // On the 320 m map, where the stretched beach's shallow band leaves room for a fishing group (each bank
       // is checked for four standing fishers): the former 256 m anchors, nudged onto the waterline.
@@ -468,6 +482,10 @@ export const m1Caral: MissionDef = {
       id: 'a3_acopio',
       kind: 'gather',
       stockpile: CARAL_WORKS_STOCK,
+      // The ring marks the quarries at the foot of the hills: the stone's source, where a second communal
+      // store keeps the haul short. The stockpile itself counts in any store.
+      pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z },
+      radius: CARAL_QUARRIES_RADIUS,
       hidden: true,
       title: 'Acto III · Reúne piedra, madera y comida en el depósito comunal para la obra',
     },
@@ -746,6 +764,11 @@ export const m1Caral: MissionDef = {
         { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 } },
         // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
         { type: 'reveal', heritageId: 'caral_pyramid_mayor' },
+        { type: 'explore', pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z }, radius: 40 },
+        {
+          type: 'dialogue',
+          text: 'La piedra sale de las canteras al pie de los cerros, al este de Caral Alto (el círculo dorado). Construye un depósito comunal junto a ellas: así los obreros no cargan la piedra por todo el valle.',
+        },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_shicras', state: 'activate', announce: true },
       ],
