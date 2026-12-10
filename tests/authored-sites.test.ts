@@ -372,8 +372,8 @@ describe('authored campaign sites', () => {
       'works',
       'pilgrimage',
       'feria',
-      'newtemple',
       'research',
+      'newtemple',
       'great',
       'record',
     ]);

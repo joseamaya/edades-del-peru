@@ -150,6 +150,7 @@ function gameForSteps() {
     mission: {
       activeObjectives: [{}],
       getObjectiveState: () => 'activo',
+      isAwaitingCall: (_id: string) => false,
     },
   };
 }
@@ -278,6 +279,46 @@ describe('tutorial gates', () => {
     state = 'completed';
     tutorial.update(0);
     expect(tutorial.toSave().finished).toBe(true);
+  });
+
+  it('shows the start-the-works tip while the work turn only waits for the button', () => {
+    const game = gameForSteps();
+    const states: Record<string, string> = { stock: 'activo', works: 'pendiente', later: 'activo' };
+    let callable = false;
+    game.mission.getObjectiveState = ((id: string) => states[id] ?? 'pendiente') as () => string;
+    game.mission.isAwaitingCall = (id: string) => callable && id === 'works';
+    const def: TutorialDef = {
+      steps: [
+        {
+          id: 'stock',
+          text: 'reúne',
+          gateObjective: 'stock',
+          check: { type: 'objectiveCompleted', objectiveId: 'stock' },
+        },
+        {
+          id: 'works',
+          text: 'pulsa «Iniciar construcción»',
+          gateObjective: 'works',
+          check: { type: 'objectiveCompleted', objectiveId: 'works' },
+        },
+        {
+          id: 'later',
+          text: 'después',
+          gateObjective: 'later',
+          check: { type: 'objectiveCompleted', objectiveId: 'later' },
+        },
+      ],
+    };
+    const tutorial = new Tutorial(game as any, def);
+    tutorial.update(0);
+    tutorial.update(1.3);
+    expect(game.hud.last).toBe('reúne');
+    // The stockpile is in: the card offers the button, the objective itself is still pending.
+    states.stock = 'completed';
+    callable = true;
+    for (let i = 0; i < 4; i++) tutorial.update(0.5);
+    expect(tutorial.toSave().stepId).toBe('works');
+    expect(game.hud.last).toBe('pulsa «Iniciar construcción»');
   });
 
   it('shows the remapped build key in the step text', () => {

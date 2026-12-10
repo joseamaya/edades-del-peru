@@ -577,7 +577,6 @@ export const m2Chavin: MissionDef = {
         },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_intercambio', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a3_portada', state: 'activate', announce: false },
       ],
     },
     {
