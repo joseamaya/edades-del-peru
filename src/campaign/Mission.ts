@@ -1212,6 +1212,14 @@ export class Mission {
     return !def.requires || this.objState.get(def.requires) === 'completed';
   }
 
+  /**
+   * Whether an `awaitsCall` objective only waits for the player's call: its prerequisite is done and the
+   * monument card already offers the button (the tutorial treats it as under way, so its tip shows first).
+   */
+  isAwaitingCall(id: string): boolean {
+    return this.objective(id)?.awaitsCall === true && this.canActivateObjective(id);
+  }
+
   /** Activate a hidden or pending objective (e.g. a field-card action). */
   activateObjective(id: string): boolean {
     return this.activate(id, true);

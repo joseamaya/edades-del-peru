@@ -178,7 +178,7 @@ export class Tutorial {
     const mission = this.game.mission;
     const paso = this.pasos[this.idx];
     if (!mission || !paso) return false;
-    const state = (id: string) => mission.getObjectiveState(id);
+    const state = (id: string) => this.gateState(id);
     const later = this.pasos.slice(this.idx + 1).map((step) => step.gateObjective);
     if (this.stepGatesAt !== this.idx) {
       this.stepGatesAt = this.idx;
@@ -199,9 +199,20 @@ export class Tutorial {
     return false;
   }
 
+  /**
+   * A goal's state as the tutorial reads it: a work turn that only waits for «Iniciar construcción» counts as
+   * under way, so the tip that explains the button shows before the player has found it.
+   */
+  private gateState(id: string): string {
+    const mission = this.game.mission;
+    if (!mission) return 'pendiente';
+    const state = mission.getObjectiveState(id);
+    return state === 'pendiente' && mission.isAwaitingCall(id) ? 'activo' : state;
+  }
+
   private gateOpen(paso: TutorialStepDef): boolean {
     if (!paso.gateObjective) return true;
-    return this.game.mission?.getObjectiveState(paso.gateObjective) !== 'pendiente';
+    return this.gateState(paso.gateObjective) !== 'pendiente';
   }
 
   private show(): void {

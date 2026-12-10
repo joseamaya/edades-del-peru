@@ -125,16 +125,16 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
       },
       {
+        id: 'research',
+        text: 'Las mejoras se investigan en un edificio: selecciona el Campamento de peregrinos y pulsa «Peregrinaje al Lanzón» en su ficha. Mientras investiga, el edificio sigue funcionando.',
+        gateObjective: 'a3_intercambio',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_intercambio' },
+      },
+      {
         id: 'newtemple',
         text: 'El Templo Nuevo se inicia desde la ficha del Edificio A, igual que el Viejo: reúne materiales en el Depósito y mantén la cuadrilla en los dos turnos de obra.',
         gateObjective: 'a3_obra_cuerpo',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_obra_portada' },
-      },
-      {
-        id: 'research',
-        text: 'Las mejoras se investigan en un edificio: selecciona tu centro y pulsa «Peregrinaje al Lanzón» en su ficha. Mientras investiga, el edificio sigue funcionando.',
-        gateObjective: 'a3_intercambio',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_intercambio' },
       },
       {
         id: 'great',
