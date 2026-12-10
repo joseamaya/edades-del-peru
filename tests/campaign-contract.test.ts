@@ -294,7 +294,7 @@ describe('campaign mission contract', () => {
       // And it can be met: one worker on the apron fills the 20 s hold (a second of margin).
       const missionState = game.mission!;
       missionState.start();
-      missionState.objState.set('a2_excedente', 'completed');
+      missionState.objState.set('a3_obra_muros', 'completed');
       expect(missionState.activateObjective('obj_asamblea')).toBe(true);
       const worker = [...game.units.values()].find((u) => u.owner === 0 && u.kind === UnitKind.WORKER && !u.dead)!;
       let spot: { x: number; z: number } | null = null;

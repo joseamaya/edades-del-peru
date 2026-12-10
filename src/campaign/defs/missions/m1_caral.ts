@@ -47,12 +47,41 @@ const CARAL_VALLEY_REACH = { dx: 6, dz: 22 } as const;
  */
 const CARAL_SITE_FOCUS = { x: CARAL_SITE_ANCHOR.x - 0.16, z: CARAL_SITE_ANCHOR.z + 23.184 } as const;
 
-/** Caral's Act III work turns: a worker holds the site while the communal store feeds the crew. */
-const CARAL_WORK_TURN = {
-  time: 20,
-  // The communal store must stand for the crew to be fed; the food itself comes from the village reserve.
-  consume: { resource: 'food', perSecond: 1.5, store: BuildingKind.MILL },
+/**
+ * The Pyramid Mayor's stone by work turn: the terrace is levelled and the first footing laid, the shicra
+ * bags are filled with stones, and the retaining walls take the most. Game quantities, not a measured
+ * volume.
+ */
+const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
+/** Caña and junco fibre (game wood) woven into the fill's shicra bags. */
+const CARAL_WORKS_FIBRE = 120;
+/** Stone that seals the Pyramid Mayor in act IV. */
+const CARAL_SEALING_STONE = 100;
+/** Food the crew eats per second of work (1.5/s). */
+const CARAL_CREW_FOOD = 1.5;
+/** A work turn's length in seconds. */
+const CARAL_TURN_TIME = 20;
+/**
+ * The project's materials, all in the communal store before the works start: every turn's stone and fibre,
+ * and the crew's food for the three turns of the Pyramid Mayor plus a margin.
+ */
+const CARAL_WORKS_STOCK = {
+  stone: CARAL_WORKS_STONE.terrace + CARAL_WORKS_STONE.fill + CARAL_WORKS_STONE.walls,
+  wood: CARAL_WORKS_FIBRE,
+  food: 150,
 } as const;
+
+/**
+ * Caral's work turns: workers hold the site while the communal store feeds the crew and gives up the turn's
+ * materials as the timer runs; an empty store pauses the work.
+ */
+function caralWorkTurn(materials: { stone?: number; wood?: number }) {
+  return {
+    time: CARAL_TURN_TIME,
+    // The communal store must stand: the crew eats from it and the materials come out of it.
+    consume: { resource: 'food', perSecond: CARAL_CREW_FOOD, store: BuildingKind.MILL, materials },
+  } as const;
+}
 
 export const m1Caral: MissionDef = {
   id: 'm1_caral',
@@ -70,16 +99,7 @@ export const m1Caral: MissionDef = {
   modelMission: true,
   // No rulers of Caral are known by name: an anonymous voice of the community tells the story.
   narrator: 'Voz del valle',
-  // Saves written before the site phase was persisted restore the latest completed act.
-  legacyPhases: [
-    { objectiveId: 'a3_shicras', phase: 'fill' },
-    { objectiveId: 'a3_muros', phase: 'finished' },
-    { objectiveId: 'a3_fuego', phase: 'in_use' },
-    // Saves written before the late phase existed: the drought act already had the prosperity beat.
-    { objectiveId: 'a3_prosperidad', phase: 'late' },
-  ],
-  // A v12 save made during act IV stores `in_use`; its fired drought trigger upgrades it to the stone city.
-  sitePhaseMigrations: [{ fromPhase: 'in_use', triggerId: 't_a4_acto', toPhase: 'late' }],
+  // Saves made before the v32 rework of acts III and IV are dropped (saveMigrations.ts), so no legacy phase rules.
   // In-engine recreations (scripts/capture_caral_intro.mjs), never historical photographs.
   epilogueImage: 'media/caral/intro-partida.webp',
   // Played as a letterboxed film (scripts/capture_cinema.mjs): Áspero at dawn, a map of the transect drawn
@@ -217,8 +237,8 @@ export const m1Caral: MissionDef = {
       focus: { x: CARAL_SITE_FOCUS.x / CARAL_MAP_SIZE, z: CARAL_SITE_FOCUS.z / CARAL_MAP_SIZE },
       keepout: [caralKeepout({ x: 0.52, z: 0.45, rx: 0.27, rz: 0.43 })],
       buildKeepout: [...CARAL_SITE_BUILD_KEEPOUT],
-      // The Pyramid Mayor starts as its earliest platform; act III builds the later phases.
-      phase: 'foundation',
+      // An empty, reserved terrace: nothing of Caral Alto stands until the player starts the works in act III.
+      phase: 'terrace',
     },
     canal: {
       name: 'Canal comunal del valle',
@@ -270,8 +290,12 @@ export const m1Caral: MissionDef = {
   allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade'],
   // «Troje» is a highland-storage word and «Plaza Mayor» a colonial urban term; Caral's fields were
   // chacras in the irrigated valley and its store a communal deposit.
-  // The communal store holds the valley's food and the firewood and canes cut nearby.
-  buildingDropTypes: { [BuildingKind.MILL]: ['food', 'wood'] },
+  // The communal store is also the works' store: it takes the valley's food, the canes and fibre, and the
+  // quarry stone. Áspero's centre keeps food and wood, so the stone for the works is stored at the store.
+  buildingDropTypes: {
+    [BuildingKind.MILL]: ['food', 'wood', 'stone'],
+    [BuildingKind.CENTER]: ['food', 'wood'],
+  },
   buildingNames: {
     [BuildingKind.CENTER]: 'Recinto comunal',
     [BuildingKind.MILL]: 'Depósito comunal',
@@ -289,6 +313,16 @@ export const m1Caral: MissionDef = {
       fromNode: 'fishing',
       count: 300,
       title: 'Acto I · Reúne 300 de comida pescando en el litoral de Áspero',
+    },
+    {
+      id: 'a1_vivienda',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: 1,
+      pos: { ref: 'player', dx: 0, dz: 0 },
+      radius: 30,
+      hidden: true,
+      title: 'Acto I · Levanta una vivienda más en Áspero para las familias de pescadores',
     },
     {
       id: 'a1_valle',
@@ -345,57 +379,52 @@ export const m1Caral: MissionDef = {
       hidden: true,
       title: 'Acto II · Guarda un excedente de 500 de comida',
     },
-    // --- Act III: building the Sacred City ---
+    // --- Act III: the monumental project ---
+    // The works start from what is in store: the stone and the fibre travel from the quarries and the
+    // valley to the communal store with the normal gathering, and the turns use them up. No hand-over.
     {
-      id: 'a3_shicras',
-      kind: 'deliver',
-      resource: 'wood',
-      count: 120,
-      step: 50,
-      heritageId: 'caral_pyramid_mayor',
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: 20,
+      id: 'a3_acopio',
+      kind: 'gather',
+      stockpile: CARAL_WORKS_STOCK,
       hidden: true,
-      title: 'Acto III · Entrega 120 de madera (caña y fibra) para las shicras',
+      title: 'Acto III · Reúne en el depósito comunal la piedra, la fibra y la comida para la obra',
+    },
+    {
+      id: 'a3_obra_terreno',
+      kind: 'hold',
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      radius: 18,
+      ...caralWorkTurn({ stone: CARAL_WORKS_STONE.terrace }),
+      unitKind: UnitKind.WORKER,
+      requires: 'a3_acopio',
+      hidden: true,
+      awaitsCall: true,
+      startsAt: { heritageId: 'caral_pyramid_mayor', label: '🏗️ Iniciar construcción' },
+      // The first platform grows on the empty terrace while the crew works.
+      raisesPhase: 'foundation',
+      title: 'Acto III · Inicia la obra en el emplazamiento de la Pirámide Mayor y prepara el terreno',
     },
     {
       id: 'a3_obra_relleno',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: 18,
-      ...CARAL_WORK_TURN,
+      ...caralWorkTurn({ wood: CARAL_WORKS_FIBRE, stone: CARAL_WORKS_STONE.fill }),
       unitKind: UnitKind.WORKER,
-      requires: 'a3_shicras',
-      afterPhase: 'fill',
+      hidden: true,
       // The platform grows while the crew works, instead of appearing when the turn ends.
       raisesPhase: 'fill',
-      hidden: true,
       title: 'Acto III · Rellena la plataforma con shicras',
-    },
-    {
-      id: 'a3_muros',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 120,
-      step: 50,
-      heritageId: 'caral_pyramid_mayor',
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: 20,
-      hidden: true,
-      title: 'Acto III · Entrega 120 de piedra para los muros de contención',
     },
     {
       id: 'a3_obra_muros',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: 18,
-      ...CARAL_WORK_TURN,
+      ...caralWorkTurn({ stone: CARAL_WORKS_STONE.walls }),
       unitKind: UnitKind.WORKER,
-      requires: 'a3_muros',
-      afterPhase: 'finished',
-      // The platform grows while the crew works, instead of appearing when the turn ends.
-      raisesPhase: 'finished',
       hidden: true,
+      raisesPhase: 'finished',
       title: 'Acto III · Levanta los muros de contención',
     },
     {
@@ -436,7 +465,8 @@ export const m1Caral: MissionDef = {
       radius: 18,
       time: 20,
       unitKind: UnitKind.WORKER,
-      requires: 'a2_excedente',
+      // The plaza is laid out with the finished walls.
+      requires: 'a3_obra_muros',
       hidden: true,
       optional: true,
       // Announced with Act III (listed in the panel and called from the pyramid card), but the
@@ -454,13 +484,11 @@ export const m1Caral: MissionDef = {
     // --- Act IV: the drought ---
     {
       id: 'a4_sellar',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 100,
-      step: 50,
-      heritageId: 'caral_pyramid_mayor',
+      kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: 20,
+      radius: 18,
+      ...caralWorkTurn({ stone: CARAL_SEALING_STONE }),
+      unitKind: UnitKind.WORKER,
       hidden: true,
       title: 'Acto IV · Sella la Pirámide Mayor bajo piedra',
     },
@@ -496,7 +524,18 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Hay pescado de sobra. Que un explorador remonte el río Supe y busque tierra fértil en el valle para el algodón.',
+          text: 'Hay pescado de sobra para más familias. Levanten otra vivienda de quincha junto a la playa.',
+        },
+        { type: 'objective', objectiveId: 'a1_vivienda', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a1_vivienda',
+      condition: { type: 'objective', objectiveId: 'a1_vivienda', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Áspero crece, y las redes siguen gastándose. Que un explorador remonte el río Supe y busque tierra fértil en el valle para el algodón.',
         },
         { type: 'objective', objectiveId: 'a1_valle', state: 'activate', announce: true },
       ],
@@ -569,27 +608,34 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · c. 2600 a.C.',
-          title: 'La Ciudad Sagrada',
+          title: 'La gran obra',
           image: 'media/caral/intro-obra.webp',
-          text: 'Sobre la terraza desértica, a salvo de las crecidas, el pueblo levanta la Pirámide Mayor por fases. Las shicras —bolsas de fibra llenas de piedras— rellenan cada plataforma.',
-        },
-        {
-          type: 'dialogue',
-          text: 'Mientras se levanta la Pirámide Mayor, la comunidad ya puede reunirse en la Plaza Central: convoca la asamblea desde la ficha de la pirámide.',
+          text: 'Con excedentes guardados, la comunidad puede dedicar brazos a una obra que dura generaciones. Sobre la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes de empezar, la piedra de las canteras, la fibra del valle y la comida deben reunirse en el depósito comunal.',
         },
         { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 } },
-        // The camera opens on the city: clear its fog with the discovery animation, not a black screen.
+        // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
         { type: 'reveal', heritageId: 'caral_pyramid_mayor' },
-        { type: 'objective', objectiveId: 'a3_shicras', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_a3_shicras',
-      condition: { type: 'objective', objectiveId: 'a3_shicras', state: 'completed' },
+      id: 't_a3_acopio',
+      condition: { type: 'objective', objectiveId: 'a3_acopio', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'Las shicras están listas. Reúne a la cuadrilla en la pirámide: la obra consume el excedente del depósito comunal.',
+          text: 'Todo está reunido en el depósito. Selecciona el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción»; luego lleva a los obreros a la obra.',
+        },
+      ],
+    },
+    {
+      id: 't_a3_obra_terreno',
+      condition: { type: 'objective', objectiveId: 'a3_obra_terreno', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'foundation' },
+        {
+          type: 'dialogue',
+          text: 'El terreno está nivelado y la primera plataforma asienta sobre la terraza. Llega el turno de las shicras: bolsas de fibra llenas de piedras.',
         },
         { type: 'objective', objectiveId: 'a3_obra_relleno', state: 'activate', announce: true },
       ],
@@ -604,17 +650,6 @@ export const m1Caral: MissionDef = {
           type: 'dialogue',
           text: 'Bajo la nueva plataforma, la comunidad entierra las ofrendas quemadas antes de levantar la siguiente. Faltan los muros de piedra que la contienen.',
         },
-        { type: 'objective', objectiveId: 'a3_muros', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_a3_muros',
-      condition: { type: 'objective', objectiveId: 'a3_muros', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La piedra está lista. Otra vez el depósito comunal debe sostener a la cuadrilla mientras se levantan los muros.',
-        },
         { type: 'objective', objectiveId: 'a3_obra_muros', state: 'activate', announce: true },
       ],
     },
@@ -626,7 +661,7 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La pirámide está enlucida y pintada. Antes de usarla, la comunidad se reúne a quemar ofrendas en el fuego sagrado.',
+          text: 'La pirámide está enlucida y pintada. Antes de usarla, la comunidad se reúne a quemar ofrendas en el fuego sagrado. La plaza ya puede acoger una asamblea: convócala desde la ficha de la pirámide.',
         },
         { type: 'objective', objectiveId: 'a3_fuego', state: 'activate', announce: true },
         // All six complexes stand now, so the tour can be announced with something to visit.
@@ -659,7 +694,7 @@ export const m1Caral: MissionDef = {
           kicker: 'Acto IV · c. 1800 a.C.',
           title: 'La crisis',
           image: 'media/caral/intro-sequia.webp',
-          text: 'Tras siglos de vida, un gran sismo, las crecidas de El Niño y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y parte hacia la costa.',
+          text: 'Tras siglos de vida, un gran sismo, las crecidas de El Niño y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y parte hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal.',
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],

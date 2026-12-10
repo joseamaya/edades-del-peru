@@ -78,13 +78,15 @@ function build(game: any, kind: BuildingKind, count: number): void {
   }
 }
 
-function deliverAll(mission: Mission, game: any): void {
-  const delivery = mission.activeDeliveryFor('caral_pyramid_mayor')!;
-  const resource = delivery.def.resource!;
-  while (mission.activeDeliveryFor('caral_pyramid_mayor')?.def.id === delivery.def.id) {
-    game.players[0].resources[resource] = 1000;
-    expect(mission.recordDelivery(resource, delivery.def.step ?? 50)).toBeGreaterThan(0);
-  }
+/** Put a mission in a given objective state, as a load would. */
+function withStates(mission: Mission, states: Record<string, string>): void {
+  const save = mission.toSave();
+  mission.applySave({ ...save, objState: save.objState.map(([id, st]) => [id, states[id] ?? st]) });
+}
+
+/** The stone and fibre every Caral work turn takes, from the mission data. */
+function turnMaterials(id: string): Record<string, number> {
+  return { ...(CARAL.objectives.find((o) => o.id === id)!.consume?.materials ?? {}) };
 }
 
 describe('Caral model mission', () => {
@@ -92,7 +94,7 @@ describe('Caral model mission', () => {
     const game = stubGame();
     let won: boolean | null = null;
     const mission = new Mission(game, CARAL, (win) => (won = win));
-    expect(game.sitePhase).toBe('foundation');
+    expect(game.sitePhase).toBe('terrace');
     mission.start();
     const tick = (seconds = 1) => {
       for (let i = 0; i < seconds; i++) mission.update(1, 0);
@@ -100,7 +102,7 @@ describe('Caral model mission', () => {
     tick(5);
     expect(game.dialogues[0]).toBe('Voz del valle');
 
-    // Act I: fishing surplus, not a food balance (issue 378).
+    // Act I: fishing surplus, not a food balance (issue 378), then a house for the fishing families.
     game.players[0].resources.food = 300;
     tick(2);
     expect(mission.getObjectiveState('a1_pesca'), 'food in the bank is not fishing').toBe('activo');
@@ -108,6 +110,10 @@ describe('Caral model mission', () => {
     tick(2);
     expect(mission.getObjectiveProgress('a1_pesca')?.current).toBe(0);
     game.recordHarvest(0, 'fishing', 300);
+    tick(2);
+    expect(mission.getObjectiveState('a1_vivienda')).toBe('activo');
+    expect(game.acts, 'Áspero first: no valley before the house').toEqual([]);
+    build(game, BuildingKind.HOUSE, 1);
     tick(2);
     expect(game.acts).toEqual(['Acto II · Generaciones después']);
 
@@ -124,15 +130,43 @@ describe('Caral model mission', () => {
     game.players[0].resources.food = 500;
     tick(2);
     expect(game.acts).toHaveLength(2);
-    expect(game.sitePhase).toBe('foundation');
+    // Nothing of the Pyramid Mayor stands before the works.
+    expect(game.sitePhase).toBe('terrace');
 
-    // Act III: shicras, retaining walls, then the fire offering with the community gathered.
-    deliverAll(mission, game);
+    // Act III: the materials are gathered into the store first; the works cannot start before.
+    const stock = CARAL.objectives.find((o) => o.id === 'a3_acopio')!.stockpile!;
+    expect(mission.getObjectiveState('a3_acopio')).toBe('activo');
+    expect(mission.callableAt('caral_pyramid_mayor')).toEqual([
+      expect.objectContaining({ ready: false, def: expect.objectContaining({ id: 'a3_obra_terreno' }) }),
+    ]);
+    game.players[0].resources = { food: stock.food, wood: stock.wood, silver: 0, stone: (stock.stone ?? 0) - 1 };
+    tick(2);
+    expect(mission.getObjectiveState('a3_acopio'), 'one stone short').toBe('activo');
+    expect(mission.getObjectiveProgress('a3_acopio')?.stock).toContainEqual({
+      resource: 'stone',
+      have: (stock.stone ?? 0) - 1,
+      need: stock.stone,
+    });
+    game.players[0].resources.stone = stock.stone;
+    tick(2);
+    expect(mission.getObjectiveState('a3_acopio')).toBe('completed');
+    expect(mission.getObjectiveState('a3_obra_terreno'), 'the player starts the works').toBe('pendiente');
+    tick(25);
+    expect(game.sitePhase).toBe('terrace');
+    expect(mission.callableAt('caral_pyramid_mayor')[0]!.ready).toBe(true);
+    expect(mission.activateObjective('a3_obra_terreno')).toBe(true);
+
+    // Three turns raise the platform, the shicra fill and the retaining walls from the stored materials.
+    tick(21);
+    expect(game.sitePhase).toBe('foundation');
     tick(21);
     expect(game.sitePhase).toBe('fill');
-    deliverAll(mission, game);
     tick(21);
     expect(game.sitePhase).toBe('finished');
+    expect(game.players[0].resources.stone, 'every stone of the project was used').toBeCloseTo(0, 5);
+    expect(game.players[0].resources.wood, 'and every bundle of fibre').toBeCloseTo(0, 5);
+    expect(game.players[0].resources.food).toBeCloseTo(stock.food! - 3 * 20 * 1.5, 5);
+    game.players[0].resources.food = 200;
     tick(25);
     // The city is in use first: the fair, the pilgrims and the sacred fire exist before the drought.
     expect(game.sitePhase).toBe('in_use');
@@ -141,15 +175,16 @@ describe('Caral model mission', () => {
     tick(25);
     expect(game.acts).toHaveLength(3);
 
-    // Act IV: the drought starts; the dwellings are already granodiorite and the pyramid is sealed.
+    // Act IV: the drought starts; the dwellings are already granodiorite and the pyramid is sealed with
+    // stone from the store.
     expect(game.drought).toBe(1);
     expect(game.environmentEvents).toContain('drought');
     expect(game.sitePhase).toBe('late');
-    deliverAll(mission, game);
-    tick(1);
-    expect(won).toBeNull();
-    tick(20);
+    game.players[0].resources.stone = turnMaterials('a4_sellar').stone!;
+    tick(21);
     expect(game.sitePhase).toBe('sealed');
+    expect(won).toBeNull();
+    tick(16);
     expect(won).toBe(true);
   });
 
@@ -218,30 +253,27 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a4_partida')).toBe('completed');
   });
 
-  it('announces the assembly with Act III and the pyramid tour only once the walls stand', () => {
+  it('announces the assembly and the pyramid tour only once the walls stand', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
     game.mission = mission;
-    // Announced with Act III, not listed from the opening.
+    // Not listed from the opening, nor while the plaza is still a terrace.
     expect(mission.activeObjectives.map((o) => o.def.id)).not.toContain('obj_asamblea');
-    const save = mission.toSave();
-    mission.applySave({
-      ...save,
-      objState: save.objState.map(([id, st]) => [id, id === 'a2_excedente' ? 'completed' : st]),
-    });
+    withStates(mission, { a2_excedente: 'completed', a3_acopio: 'activo' });
     mission.update(0.1, 0);
-    expect(mission.getObjectiveState('obj_asamblea'), 'the assembly is announced, not started').toBe('pendiente');
-    expect(
-      mission.activeObjectives.map((o) => o.def.id),
-      'and listed for the player',
-    ).toContain('obj_asamblea');
+    expect(mission.activeObjectives.map((o) => o.def.id)).not.toContain('obj_asamblea');
     expect(mission.getObjectiveState('obj_complejos'), 'no tour before its monuments exist').toBe('pendiente');
     expect(mission.inspectRadiusFor('caral_pyramid_mayor')).toBeNull();
 
     game.sitePhase = 'finished';
     mission.objState.set('a3_obra_muros', 'completed');
     mission.update(0.1, 0);
+    expect(mission.getObjectiveState('obj_asamblea'), 'the assembly is announced, not started').toBe('pendiente');
+    expect(
+      mission.activeObjectives.map((o) => o.def.id),
+      'and listed for the player',
+    ).toContain('obj_asamblea');
     expect(mission.getObjectiveState('obj_complejos')).toBe('activo');
     expect(mission.inspectRadiusFor('caral_pyramid_mayor')).toBe(8);
     expect(game.revealed).toContain('caral_pyramid_mayor');
@@ -286,7 +318,7 @@ describe('Caral model mission', () => {
     const save = mission.toSave();
     mission.applySave({
       ...save,
-      objState: save.objState.map(([id, st]) => [id, id === 'a2_excedente' ? 'completed' : st]),
+      objState: save.objState.map(([id, st]) => [id, id === 'a3_obra_muros' ? 'completed' : st]),
     });
     expect(mission.getObjectiveState('obj_asamblea')).toBe('pendiente');
     // The plaza card can still invite the player to call it.
@@ -308,7 +340,7 @@ describe('Caral model mission', () => {
   it('pauses construction while the communal store is empty and resumes when refilled', () => {
     const game = stubGame();
     build(game, BuildingKind.MILL, 1);
-    game.players[0].resources.food = 0;
+    game.players[0].resources = { food: 0, silver: 0, ...turnMaterials('a3_obra_relleno') } as any;
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
     const save = mission.toSave();
@@ -333,7 +365,7 @@ describe('Caral model mission', () => {
   it('keeps the work turn progress when the crew steps away and resumes on return', () => {
     const game = stubGame();
     build(game, BuildingKind.MILL, 1);
-    game.players[0].resources.food = 100;
+    game.players[0].resources = { food: 100, silver: 0, ...turnMaterials('a3_obra_relleno') } as any;
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
     const save = mission.toSave();
@@ -364,7 +396,7 @@ describe('Caral model mission', () => {
 
   it('waits for the communal store before feeding the work turn', () => {
     const game = stubGame();
-    game.players[0].resources.food = 100;
+    game.players[0].resources = { food: 100, silver: 0, ...turnMaterials('a3_obra_relleno') } as any;
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
     const save = mission.toSave();
@@ -386,102 +418,12 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a3_obra_relleno')).toBe('completed');
   });
 
-  it('does not replay the new work-trigger effects when an old save is past them', () => {
-    const game = stubGame();
-    const mission = new Mission(game, CARAL, () => {});
-    mission.start();
-    game.sitePhase = 'in_use';
-    game.sitePhaseRestored = true;
-    const save = mission.toSave();
-    const moved = save.objState.map(([id, st]) => [
-      id,
-      ['a3_shicras', 'a3_muros', 'a3_fuego'].includes(id) ? 'completed' : id.startsWith('a3_obra_') ? 'pendiente' : st,
-    ]);
-    mission.applySave({
-      ...save,
-      objState: moved,
-      fired: ['t_a3_shicras', 't_a3_muros', 't_a4_acto'],
-    });
-    expect(mission.getObjectiveState('a3_obra_relleno')).toBe('completed');
-    expect(mission.getObjectiveState('a3_obra_muros')).toBe('completed');
-    expect(mission.toSave().fired).toEqual(expect.arrayContaining(['t_a3_obra_relleno', 't_a3_obra_muros']));
-    mission.update(0.1, 0);
-    // The save carries the pre-`late` phase, but its fired act IV trigger moves it forward to the stone city.
-    expect(game.sitePhase).toBe('late');
-    expect(game.rituals).toEqual([]);
-  });
-
-  it('restores an older save phase from the latest completed act', () => {
-    const game = stubGame();
-    const mission = new Mission(game, CARAL, () => {});
-    const save = mission.toSave();
-    mission.applySave({
-      ...save,
-      fired: ['t_a3_shicras', 't_a3_muros'],
-      objState: save.objState.map(([id, st]) => [id, ['a3_shicras', 'a3_muros'].includes(id) ? 'completed' : st]),
-    });
-    expect(game.sitePhase).toBe('finished');
-  });
-
-  it('repairs a pre-hold save from the saved site phase', () => {
-    const game = stubGame();
-    const mission = new Mission(game, CARAL, () => {});
-    game.sitePhase = 'fill';
-    const save = mission.toSave();
-    mission.applySave({
-      ...save,
-      objState: save.objState.map(([id, st]) => [id, id.startsWith('a3_obra_') ? 'pendiente' : st]),
-    });
-    expect(mission.getObjectiveState('a3_obra_relleno')).toBe('completed');
-    expect(mission.getObjectiveState('a3_obra_muros')).toBe('pendiente');
-  });
-
-  it('activates a new work turn when its prerequisite completed before the phase advanced', () => {
-    const game = stubGame();
-    const mission = new Mission(game, CARAL, () => {});
-    game.sitePhase = 'foundation';
-    game.sitePhaseRestored = true;
-    const save = mission.toSave();
-    mission.applySave({
-      ...save,
-      fired: ['t_a3_shicras'],
-      objState: save.objState.map(([id, st]) => [id, id === 'a3_shicras' ? 'completed' : st]),
-    });
-    expect(mission.getObjectiveState('a3_obra_relleno')).toBe('activo');
-  });
-
   it('restores the pyramid phase from the fired triggers of a save', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});
     const save = mission.toSave();
     mission.applySave({ ...save, fired: ['t_a3_obra_relleno', 't_a3_obra_muros'] });
     expect(game.sitePhase).toBe('finished');
-  });
-
-  it('catches a mid-act-IV save written before the late phase up to the stone city', () => {
-    const game = stubGame();
-    const mission = new Mission(game, CARAL, () => {});
-    mission.start();
-    // A v12 save: the drought act had opened, so the persisted phase is `in_use` and the snapshot marks it restored.
-    game.sitePhase = 'in_use';
-    game.sitePhaseRestored = true;
-    const save = mission.toSave();
-    mission.applySave({ ...save, fired: ['t_a3_fuego', 't_a4_acto'] });
-    expect(game.sitePhase).toBe('late');
-  });
-
-  it('credits a hand-over only to the objective it was made for', () => {
-    const game = stubGame();
-    const mission = new Mission(game, CARAL, () => {});
-    const save = mission.toSave();
-    mission.applySave({
-      ...save,
-      objState: save.objState.map(([id, st]) => [id, id === 'a3_muros' || id === 'a4_sellar' ? 'activo' : st]),
-    });
-    expect(mission.recordDelivery('stone', 50, 'a4_sellar')).toBe(50);
-    expect(mission.activeDeliveryFor('caral_pyramid_mayor')).toEqual(
-      expect.objectContaining({ delivered: 0, def: expect.objectContaining({ id: 'a3_muros' }) }),
-    );
   });
 
   it('restores the most recently fired phase, not the last one listed', () => {
@@ -512,5 +454,48 @@ describe('Caral model mission', () => {
     mission.applySave({ ...mission.toSave(), fired: ['t_a4_acto'] });
     expect(game.drought).toBe(1);
     expect(game.droughtInstant).toBe(true);
+  });
+
+  it('takes each turn’s stone and fibre from the store and pauses, naming it, when one runs short', () => {
+    const game = stubGame();
+    build(game, BuildingKind.MILL, 1);
+    const materials = turnMaterials('a3_obra_relleno');
+    expect(materials.wood, 'the shicra fill uses fibre').toBeGreaterThan(0);
+    game.players[0].resources = { food: 100, silver: 0, stone: materials.stone, wood: 0 } as any;
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    withStates(mission, { a3_obra_relleno: 'activo' });
+    for (let i = 0; i < 10; i++) mission.update(1, 0);
+    expect(mission.getObjectiveProgress('a3_obra_relleno')?.current).toBe(0);
+    expect(game.toasts).toHaveLength(1);
+    expect(game.toasts[0]).toContain('madera');
+    expect(game.players[0].resources.stone, 'nothing is spent while it waits').toBe(materials.stone);
+
+    game.players[0].resources.wood = materials.wood;
+    for (let i = 0; i < 10; i++) mission.update(1, 0);
+    const half = mission.getObjectiveProgress('a3_obra_relleno')!;
+    expect(half.current).toBe(10);
+    expect(half.materials).toContainEqual({ resource: 'wood', total: materials.wood, left: materials.wood! / 2 });
+    expect(game.players[0].resources.wood).toBeCloseTo(materials.wood! / 2, 5);
+    for (let i = 0; i < 10; i++) mission.update(1, 0);
+    expect(mission.getObjectiveState('a3_obra_relleno')).toBe('completed');
+    expect(game.players[0].resources.wood).toBeCloseTo(0, 5);
+    expect(game.players[0].resources.stone).toBeCloseTo(0, 5);
+  });
+
+  it('keeps the start of the works waiting for the player across a load', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    withStates(mission, { a3_acopio: 'completed' });
+    for (let i = 0; i < 5; i++) mission.update(1, 0);
+    expect(mission.getObjectiveState('a3_obra_terreno')).toBe('pendiente');
+    expect(
+      mission.activeObjectives.map((o) => o.def.id),
+      'listed with its button',
+    ).toContain('a3_obra_terreno');
+    const reloaded = new Mission(game, CARAL, () => {});
+    reloaded.applySave(mission.toSave());
+    expect(reloaded.callableAt('caral_pyramid_mayor')[0]?.ready).toBe(true);
   });
 });

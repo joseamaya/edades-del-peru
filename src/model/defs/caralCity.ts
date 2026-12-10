@@ -36,6 +36,8 @@ export type CaralArchAssetId =
 
 /** Construction states of the Pyramid Mayor (act III of docs/design/caral-model-mission.md). */
 export const CARAL_MAYOR_PHASE_ASSET: Record<CaralMayorPhase, CaralArchAssetId> = {
+  // Never drawn: the Mayor stands from `foundation` (the terrace is empty before the works).
+  terrace: 'pyramid_mayor_phase1',
   foundation: 'pyramid_mayor_phase1',
   fill: 'pyramid_mayor_phase2',
   finished: 'pyramid_mayor_phase3',
@@ -90,6 +92,7 @@ function smallPyramid(id: string, rotY: number): CaralArchPlacement {
   return {
     asset: 'pyramid_small',
     since: 'foundation',
+    grows: true,
     phaseAssets: {
       foundation: 'pyramid_small_phase1',
       fill: 'pyramid_small_phase1',
@@ -337,7 +340,17 @@ const CARAL_CITY_ADDITIONS: readonly CaralArchPlacement[] = [
 ];
 
 export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
-  { asset: 'pyramid_mayor', x: mayor.x, z: mayor.z, rotY: 0, scale: [1, 1, 1], mayor: true },
+  {
+    asset: 'pyramid_mayor',
+    x: mayor.x,
+    z: mayor.z,
+    rotY: 0,
+    scale: [1, 1, 1],
+    mayor: true,
+    // Absent on the empty terrace: the player's works raise its first platform.
+    since: 'foundation',
+    grows: true,
+  },
   // Sunken circular plaza in front of the Pyramid Mayor's stair (the stair foot is ~4 beyond the base).
   {
     asset: 'circular_plaza',
