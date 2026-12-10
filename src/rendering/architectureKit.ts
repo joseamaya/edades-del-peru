@@ -438,11 +438,10 @@ export class ArchitectureCity {
     const group = new THREE.Group();
     group.name = `${this.name}_rising`;
     for (const p of this.placements) {
-      // Only a standing piece that grows into its next model (the Mayor's platform); new houses still
-      // appear with the phase.
-      if (!p.phaseAssets || !this.stands(p) || !this.stands(p, phase)) continue;
+      // Only monuments raised by the works (the Mayor's platforms); houses and camps appear with the phase.
+      if (!p.grows || !this.stands(p, phase)) continue;
       const asset = this.assetFor(p, phase);
-      if (asset === this.assetFor(p)) continue;
+      if (this.stands(p) && asset === this.assetFor(p)) continue;
       const model = this.models.get(asset);
       if (!model) continue;
       const node = new THREE.Group();

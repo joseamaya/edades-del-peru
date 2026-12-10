@@ -1444,6 +1444,22 @@ export class HUD {
           resource: t(`resource.${p.upkeep.resource}`).toLowerCase(),
         })}</span>`,
       );
+    for (const s of p.stock ?? [])
+      parts.push(
+        `<span class="upkeep${s.have < s.need ? ' short' : ''}">${t('hud.objective.stock', {
+          have: s.have,
+          need: s.need,
+          resource: t(`resource.${s.resource}`),
+        })}</span>`,
+      );
+    for (const m of p.materials ?? [])
+      parts.push(
+        `<span class="upkeep">${t('hud.objective.material', {
+          left: m.left,
+          total: m.total,
+          resource: t(`resource.${m.resource}`).toLowerCase(),
+        })}</span>`,
+      );
     return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
   }
 
@@ -2151,6 +2167,13 @@ export class HUD {
         this.addCommand(`${label} · ${reason}`, () => {}, '', { disabled: true });
       }
     }
+    // A project started from this card (Caral's works on the Pyramid Mayor): enabled once its
+    // prerequisite (the materials in store) is met.
+    for (const call of this.game.mission?.callableAt(heritage.id) ?? []) {
+      const start = call.def.startsAt!;
+      if (call.ready) this.addCommand(start.label, () => this.game.mission?.activateObjective(call.def.id));
+      else this.addCommand(`${start.label} · ${t('hud.heritage.startNotReady')}`, () => {}, '', { disabled: true });
+    }
     if (heritage.operation === 'assembly') {
       const state = this.game.getAssemblyState();
       if (state === 'pendiente' && this.game.canStartAssembly()) {
@@ -2225,8 +2248,12 @@ export class HUD {
         heritage.id +
         (this.game.isHeritageVisited(heritage.id) ? ':v' : '') +
         (heritage.operation === 'toggle-canal' ? ':c' + Number(this.game.isCanalOpen()) : '') +
-        (heritage.operation === 'assembly' ? ':a' + this.game.getAssemblyState() : '') +
+        // The call also waits for its prerequisite (Caral's walls), so its readiness redraws the card.
+        (heritage.operation === 'assembly'
+          ? ':a' + this.game.getAssemblyState() + Number(this.game.canStartAssembly())
+          : '') +
         this.deliverySignature(heritage.id) +
+        (this.game.mission?.callableAt(heritage.id) ?? []).map((c) => `:s${c.def.id}${Number(c.ready)}`).join('') +
         tail
       );
     return 'idle' + tail;

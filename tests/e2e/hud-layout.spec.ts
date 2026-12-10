@@ -423,20 +423,20 @@ test.describe('objectives at 1280x720', () => {
       const g = (window as unknown as { game: any }).game as any;
       g.loop.stop();
       document.getElementById('ed-dialogue')?.classList.remove('show');
-      const active = new Set(['a1_huaca', 'a3_shicras', 'obj_asamblea']);
+      const active = new Set(['a1_huaca', 'a3_acopio', 'obj_asamblea']);
       for (const o of g.mission.def.objectives as { id: string; title: string }[]) {
         // Later acts are still pending, not archived as finished; Act I/II are done.
         const state = active.has(o.id) ? 'activo' : /^Acto (III|IV) ·/.test(o.title) ? 'pendiente' : 'completed';
         g.mission.objState.set(o.id, state);
       }
-      g.mission.delivered.set('a3_shicras', 100);
       const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as
         { id: number } | undefined;
       if (!worker) throw new Error('the mission has no player worker');
       g.selectUnits([worker.id]);
       g.hud.showTutorialStep(
-        'Lleva un obrero a la Pirámide Mayor, haz clic sobre ella y pulsa «Entregar materiales». ' +
-          'Cada entrega y cada turno de obra hacen crecer la pirámide.',
+        'Manda obreros a las canteras con clic derecho sobre la piedra: la llevan solos al depósito comunal ' +
+          'más cercano. Un depósito junto a las canteras acorta el camino. La obra empieza cuando la piedra, ' +
+          'la madera y la comida están guardadas.',
         8,
         10,
       );
@@ -486,7 +486,7 @@ test.describe('objectives at 1280x720', () => {
     await bootMission(page, 'm1_caral');
     const state = await act3State(page);
     expect(state.texts.join(' | ')).toContain('Visita la Huaca de los Ídolos');
-    expect(state.texts.join(' | ')).toContain('Entrega 120 de madera');
+    expect(state.texts.join(' | ')).toContain('Reúne piedra, madera y comida');
     expect(state.texts.join(' | ')).toContain('Convoca una asamblea comunal');
     expect(state.rows).toHaveLength(3);
     // The panel hugs its content and never reaches the command bar or the tutorial.
@@ -521,8 +521,8 @@ test.describe('objectives at 1280x720', () => {
       if (!worker) throw new Error('the mission has no player worker');
       g.selectUnits([worker.id]);
       g.hud.showTutorialStep(
-        'Lleva un obrero a la Pirámide Mayor, haz clic sobre ella y pulsa «Entregar materiales». ' +
-          'Cada entrega y cada turno de obra hacen crecer la pirámide. Mantén el depósito con comida.',
+        'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en ' +
+          'la obra: cada turno toma la piedra, la madera y la comida del depósito comunal.',
         8,
         10,
       );
@@ -592,7 +592,7 @@ test.describe('objectives at 1280x720', () => {
       const g = (window as unknown as { game: any }).game as any;
       g.loop.stop();
       for (const o of g.mission.def.objectives as { id: string }[]) {
-        g.mission.objState.set(o.id, o.id === 'a3_shicras' ? 'activo' : 'completed');
+        g.mission.objState.set(o.id, o.id === 'a3_fuego' ? 'activo' : 'completed');
       }
       g.hud.hideTutorial();
       const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as

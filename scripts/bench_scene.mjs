@@ -505,12 +505,12 @@ try {
     .first()
     .click({ timeout: 5000 })
     .catch(() => {});
-  // The Act III camp and its crew load after the site exists; a half-armed crew measured a different
-  // scene (the camp stage is the one that has to count it).
+  // The site's crews load after the site exists; a half-armed crew measured a different scene. The opening is
+  // an empty terrace (the Act III camp crew has no one yet), so wait for any armed crew: Pueblo Nuevo's.
   if (mission === 'm1_caral') {
     await page.waitForFunction(
       () =>
-        (window.game?.siteCrew?.count ?? 0) > 0 &&
+        (window.game?.siteCrews ?? []).some((crew) => crew.count > 0) &&
         !!window.game?.landmark?.getObjectByName('caral_city_lod0') &&
         !!window.game?.landmark?.getObjectByName('caral_city_lod1'),
       null,

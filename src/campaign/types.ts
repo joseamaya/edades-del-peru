@@ -254,6 +254,10 @@ export interface ObjectiveProgress {
   enemies?: number;
   /** For a `hold` that consumes a resource while it runs: what it costs per second. */
   upkeep?: { resource: keyof Resources; perSecond: number };
+  /** For a `stockpile` gather: each resource in store against what the project needs. */
+  stock?: { resource: keyof Resources; have: number; need: number }[];
+  /** For a work turn that uses stored materials: what it takes in total and how much is still to be laid. */
+  materials?: { resource: keyof Resources; total: number; left: number }[];
 }
 
 /** Ground marker for an active objective (`Mission.activeGoals` → `MissionRings`). */
@@ -291,7 +295,17 @@ export interface ObjectiveDef {
    * store stalls construction until refilled. `store` names the building that must stand for the crew to
    * be fed (Caral's communal store).
    */
-  consume?: { resource: keyof Resources; perSecond: number; store?: BuildingKind };
+  consume?: {
+    resource: keyof Resources;
+    perSecond: number;
+    store?: BuildingKind;
+    /**
+     * Stored materials the turn uses up, in total over its `time` (spent as the timer runs, so a store that
+     * runs short pauses the work): a monumental phase takes its stone or fibre from the store, with no
+     * hand-over at the site.
+     */
+    materials?: Partial<Record<keyof Resources, number>>;
+  };
   /**
    * Save-compatibility guard for a hidden objective added after a save was written: if the authored site
    * already stands at this phase or later, the objective is marked completed instead of waiting for a
@@ -320,6 +334,12 @@ export interface ObjectiveDef {
    * The counter is monotonic, so spending or training units never moves it backwards.
    */
   fromNode?: ResourceKind;
+  /**
+   * For a `gather` objective: a stockpile of several resources that must all be in store at once (a
+   * monumental project's materials, Caral's Pyramid Mayor). Only what workers have carried to a store
+   * counts; `resource`/`count` are ignored.
+   */
+  stockpile?: Partial<Record<keyof Resources, number>>;
   /** Heritage cards that must be visited for an `inspect` objective. */
   heritageIds?: HeritageBuildingId[];
   /**
@@ -340,6 +360,11 @@ export interface ObjectiveDef {
    * available (Caral's communal assembly) and only calls it from its card.
    */
   awaitsCall?: boolean;
+  /**
+   * For an `awaitsCall` objective: the monument whose field card starts it, with the button label
+   * (Caral: «Iniciar construcción» on the Pyramid Mayor's site once its materials are in store).
+   */
+  startsAt?: { heritageId: HeritageBuildingId; label: string };
   /**
    * Objectives sharing a group are alternatives: the group is satisfied when
    * any member is (a strategic choice, e.g. assault *or* besiege). Omit for a

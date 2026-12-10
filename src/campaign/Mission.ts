@@ -414,12 +414,36 @@ export class Mission {
       return this.stall(o, t('hud.toast.workTurnNeedsStore', { store: this.game.buildingName(o.consume.store) }));
     }
     const player = this.game.players[0];
-    const cost = o.consume.perSecond * Math.min(dt, remaining);
-    if (player && player.resources[o.consume.resource] >= cost) {
-      player.resources[o.consume.resource] -= cost;
-      return true;
+    if (!player) return false;
+    const step = Math.min(dt, remaining);
+    const costs = new Map<keyof Resources, number>([[o.consume.resource, o.consume.perSecond * step]]);
+    const time = o.time ?? 0;
+    for (const [resource, total] of Object.entries(o.consume.materials ?? {}) as [keyof Resources, number][]) {
+      if (time > 0) costs.set(resource, (costs.get(resource) ?? 0) + (total * step) / time);
     }
-    return this.stall(o, t('hud.toast.constructionStalled'));
+    for (const [resource, cost] of costs) {
+      if (player.resources[resource] >= cost) continue;
+      // A material the store lacks names it; the crew's food keeps the generic message.
+      return this.stall(
+        o,
+        resource === o.consume.resource && !o.consume.materials?.[resource]
+          ? t('hud.toast.constructionStalled')
+          : t('hud.toast.workTurnNeedsMaterial', { resource: t(`resource.${resource}`).toLowerCase() }),
+      );
+    }
+    for (const [resource, cost] of costs) player.resources[resource] -= cost;
+    return true;
+  }
+
+  /** A work turn's stored materials: the total and what is still to be laid at the current timer. */
+  private materialsLeft(o: ObjectiveDef): { resource: keyof Resources; total: number; left: number }[] {
+    const time = o.time ?? 0;
+    const done = time > 0 ? Math.min(1, (this.holdTimers.get(o.id) ?? 0) / time) : 1;
+    return (Object.entries(o.consume?.materials ?? {}) as [keyof Resources, number][]).map(([resource, total]) => ({
+      resource,
+      total,
+      left: Math.ceil(total * (1 - done)),
+    }));
   }
 
   /** Whether player 0 owns a finished building of this kind (Caral's communal store feeds the crew). */
@@ -489,7 +513,33 @@ export class Mission {
   }
 
   /** Current value of a `gather` objective: fished/harvested from its node kind, or the resource reserve. */
+  /** A stockpile's resources: what is in store (capped at the need) against what the project needs. */
+  private stockOf(o: ObjectiveDef): { resource: keyof Resources; have: number; need: number }[] {
+    const resources = this.game.players[0].resources;
+    return (Object.entries(o.stockpile ?? {}) as [keyof Resources, number][]).map(([resource, need]) => ({
+      resource,
+      have: Math.min(need, Math.floor(resources[resource])),
+      need,
+    }));
+  }
+
+  /** The objectives a monument's field card can start, and whether each can start now. */
+  callableAt(heritageId: string): { def: ObjectiveDef; ready: boolean }[] {
+    return (
+      this.def.objectives
+        // Offered once its prerequisite is under way (the provisioning), never from the opening.
+        .filter(
+          (o) =>
+            o.startsAt?.heritageId === heritageId &&
+            this.objState.get(o.id) === 'pendiente' &&
+            (!o.requires || this.objState.get(o.requires) !== 'pendiente'),
+        )
+        .map((def) => ({ def, ready: this.canActivateObjective(def.id) }))
+    );
+  }
+
   private gatherCurrent(o: ObjectiveDef): number {
+    if (o.stockpile) return this.stockOf(o).reduce((sum, s) => sum + s.have, 0);
     if (o.fromNode) return this.game.harvestedBy(0, o.fromNode);
     return this.game.players[0].resources[o.resource ?? 'food'];
   }
@@ -541,6 +591,7 @@ export class Mission {
       case 'network':
         return this.countNetwork(o) >= (o.count ?? o.nodes?.length ?? 0) ? 'win' : 'ok';
       case 'gather':
+        if (o.stockpile) return this.stockOf(o).every((s) => s.have >= s.need) ? 'win' : 'ok';
         return this.gatherCurrent(o) >= (o.count ?? 0) ? 'win' : 'ok';
       case 'inspect': {
         const ids = o.heritageIds ?? [];
@@ -1172,7 +1223,8 @@ export class Mission {
     if (!def || this.objState.get(id) !== 'pendiente') return false;
     if (!this.canActivateObjective(id)) {
       // A one-shot trigger may fire before the objective it gates on completes; retry on that completion.
-      this.deferredActivations.set(id, announce);
+      // An objective the player calls is never queued: an early call must not start it on its own later.
+      if (!def.awaitsCall) this.deferredActivations.set(id, announce);
       return false;
     }
     this.deferredActivations.delete(id);
@@ -1204,6 +1256,15 @@ export class Mission {
     const p = this.game.players[0];
     switch (o.kind) {
       case 'gather':
+        if (o.stockpile) {
+          const stock = this.stockOf(o);
+          return {
+            current: stock.reduce((sum, s) => sum + s.have, 0),
+            target: stock.reduce((sum, s) => sum + s.need, 0),
+            format: 'count',
+            stock,
+          };
+        }
         return {
           current: this.gatherCurrent(o),
           target: o.count ?? 0,
@@ -1240,6 +1301,7 @@ export class Mission {
           format: 'time',
           ...(need > 1 || o.unitKind ? { crew: { current: this.holdCrewCount(o), need, unitKind: o.unitKind } } : {}),
           ...(o.consume ? { upkeep: { resource: o.consume.resource, perSecond: o.consume.perSecond } } : {}),
+          ...(o.consume?.materials ? { materials: this.materialsLeft(o) } : {}),
         };
       }
       case 'inspect': {

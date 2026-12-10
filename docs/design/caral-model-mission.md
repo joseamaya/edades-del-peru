@@ -6,9 +6,10 @@ same pattern, described as a reusable method and checklist in [`model-mission-pa
 
 Status: **complete model mission**. `m1_caral` plays the four acts below as one mission on a 320-unit
 sea-to-terrace transect, from a narrated intro to an illustrated epilogue. Act I starts at Áspero on the
-shore, Act II opens the valley fields, the canal and the coast–valley exchange, Act III builds the Pyramid
-Mayor in phases by handing materials over at its field card, and Act IV brings the drought, seals the
-pyramid and gathers the community on the beach. What was built, and what is still open, is listed in
+shore with nothing standing in the valley, Act II opens the valley fields, the canal and the coast–valley
+exchange, Act III gathers stone, wood and food in the communal store and then raises the Pyramid Mayor in
+phases from those stores (the _monumental project_ below), and Act IV brings the drought, seals the pyramid
+with stone from the store and gathers the community on the beach. What was built, and what is still open, is listed in
 _As built_ and _Open items_ below. The historical facts, and their certainty, live in the dossier
 [`docs/historia/campanas/caral.md`](../historia/campanas/caral.md); this document only references them.
 
@@ -63,8 +64,11 @@ separate missions.
 
 ### Act III — Building the Sacred City (c. 2600 BC)
 
-- The Pyramid Mayor is **built in phases** on the desert terrace. Workers gather reed and stone, make
-  **shicras** and haul them to the site.
+- The Pyramid Mayor is **built in phases** on the desert terrace, which is empty until then. Workers gather
+  stone at the quarries and wood in the valley with the ordinary gathering; it counts only once it reaches
+  a communal store. With the project's stone, wood and food in store, the player presses «Iniciar
+  construcción» on the site's card, and each work turn uses its share of the stores (see _Monumental
+  project_).
 - Between phases, a **ritual burial**: burnt offerings at the sacred-fire altar, then the next phase is
   built on top. The city's paint colour changes per phase (documented as changing by period).
 - Optional objectives teach religion and science: the circular plaza, the Amphitheatre (flutes and
@@ -127,19 +131,19 @@ monuments. The pieces follow Shady's plan of the Sacred City (Shady 2006; ICOMOS
 publications on Áspero); which house stands exactly where is a game abstraction around the documented
 groups, and the new kit pieces are labelled `inferred`:
 
-| Piece                                              | Where                                                                                     | Basis                                                                   |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Six stone residences (`house_elite`)               | Beside the Cantera, Menor, Galería, Huanca and Mayor complexes                            | Elite residences next to each pyramid of the upper half                 |
-| Residential Group A (five quincha houses)          | North-west edge of the upper terrace                                                      | Sector A, ~2 ha of dwellings on the terrace edge                        |
-| Sector X periphery (six houses, two middens)       | Terrace rim above the fields                                                              | Workers' dwellings between the city and the fields                      |
-| NN2 houses, bead workshop J                        | Lower half, east of the Anfiteatro                                                        | Quincha group NN2; workshop in Sector J at the east end                 |
-| Templo de la Banqueta                              | Lower half, west                                                                          | Small temple with a bench (sector N)                                    |
-| Huanca (`huanca`, 2.5 m slab)                      | Between the Galería and Huanca pyramids                                                   | Monolith 2.15 m tall in that position                                   |
-| Huaca Alta and its circular plaza                  | Beside the Huaca de los Ídolos, seaward                                                   | Áspero's earliest pyramid, ~13 m from the Ídolos, facing a sunken plaza |
-| Huaca de los Sacrificios                           | South-east of Áspero, by the totoral                                                      | Cobble-built mound at the wetland edge                                  |
-| Three more Áspero houses, three middens (`midden`) | Áspero sector R                                                                           | Houses among large ash and shell middens; dried anchovy economy         |
-| Pueblo Nuevo platform mound and village            | West-bank hamlet, opposite Caral: 14 houses, two middens, villagers (`PUEBLO_NUEVO_CREW`) | Monumental site of comparable effort on the right bank                  |
-| Achupalla rosettes (`achupalla`)                   | Dry dunes and hills south and east of the terrace                                         | Red achupallas (_Tillandsia_) on the desert hills                       |
+| Piece                                              | Where                                                                                                                                                                                             | Basis                                                                                                                                                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Six stone residences (`house_elite`)               | Beside the Cantera, Menor, Galería, Huanca and Mayor complexes                                                                                                                                    | Elite residences next to each pyramid of the upper half                                                                                                                                                             |
+| Residential Group A (five quincha houses)          | North-west edge of the upper terrace                                                                                                                                                              | Sector A, ~2 ha of dwellings on the terrace edge                                                                                                                                                                    |
+| Sector X periphery (six houses, two middens)       | Terrace rim above the fields                                                                                                                                                                      | Workers' dwellings between the city and the fields                                                                                                                                                                  |
+| NN2 houses, bead workshop J                        | Lower half, east of the Anfiteatro                                                                                                                                                                | Quincha group NN2; workshop in Sector J at the east end                                                                                                                                                             |
+| Templo de la Banqueta                              | Lower half, west                                                                                                                                                                                  | Small temple with a bench (sector N)                                                                                                                                                                                |
+| Huanca (`huanca`, 2.5 m slab)                      | Between the Galería and Huanca pyramids                                                                                                                                                           | Monolith 2.15 m tall in that position                                                                                                                                                                               |
+| Huaca Alta and its circular plaza                  | Beside the Huaca de los Ídolos, seaward                                                                                                                                                           | Áspero's earliest pyramid, ~13 m from the Ídolos, facing a sunken plaza                                                                                                                                             |
+| Huaca de los Sacrificios                           | South-east of Áspero, by the totoral                                                                                                                                                              | Cobble-built mound at the wetland edge                                                                                                                                                                              |
+| Three more Áspero houses, three middens (`midden`) | Áspero sector R                                                                                                                                                                                   | Houses among large ash and shell middens; dried anchovy economy                                                                                                                                                     |
+| Pueblo Nuevo: great pyramid, plaza, hilltop mound  | Right bank of the lower middle valley, opposite Lurihuasi (named only): pyramid 22×12 m with a round plaza, a mound on the hill crest, eight houses, two middens, villagers (`PUEBLO_NUEVO_CREW`) | Plan Maestro vol. II: pyramid 54×100×20 m with a semicircular plaza, a mound on a modified hilltop; 16 km from the sea, facing Lurihuasi. Sizes compressed; houses and plaza shape approximate; not a playable base |
+| Achupalla rosettes (`achupalla`)                   | Dry dunes and hills south and east of the terrace                                                                                                                                                 | Red achupallas (_Tillandsia_) on the desert hills                                                                                                                                                                   |
 
 Every piece blocks its footprint (`CARAL_CITY_BLOCKERS`, `ASPERO_BLOCKERS`, `SUPE_HAMLET_BLOCKERS`; together
 `CARAL_KIT_BLOCKERS`, which the resource scatter and the groves also avoid with a 2.5 m margin) and is
@@ -174,16 +178,18 @@ Dialogue speaker labels must not say "Comandante" in this mission.
 ## As built
 
 - **Mission engine** (`src/campaign/Mission.ts`): objectives can start hidden and be revealed by triggers.
-  Kinds used by m1: `deliver` with a `heritageId` (hand-over at a field card, shared by offerings, trades
-  and construction), `hold` (optionally `consume`-ing food per second while it advances), `reach`,
-  `inspect`, `canal_open` and `research`. Trigger effects: `act` (a chapter card with an image; the mission
+  Kinds used by m1: `gather` (with a `stockpile` for the works' provisioning), `hold` (optionally
+  `consume`-ing food per second and a total of `materials` while it advances, `startsAt` a field card and
+  `raisesPhase` while it runs), `build`, `reach`, `inspect`, `canal_open` and `research`. m1 has no
+  `deliver` objective. Trigger effects: `act` (a chapter card with an image; the mission
   clock and tutorial wait for it), `site_phase`, `ritual` (a presentation-only burial beat), `environment` (`event: 'drought'`) and
   `dialogue`. A loaded save restores the latest site phase and the drought without re-applying its losses.
 - **Intro and epilogue**: the intro is a cinema intro (`introStyle: 'cinema'`, see the Tarapacá pilot):
   Áspero in the morning (`cine-aspero`, push-in); a campaign map painted from the transect where the way up
   the river, the canal and the road to the terrace draw themselves from the mission's own constants
   (`ASPERO_BASE`, `CARAL_CANAL_PATH`, `CARAL_VALLEY_REACH`, `CARAL_SITE_FOCUS`), with no enemy because there
-  is no documented war; the crew at the Pyramid Mayor's first platform (`cine-obra`, pan). It does not tell
+  is no documented war; the crew at the Pyramid Mayor's first platform (`cine-obra`, pan), told as what the
+  community will build, with the founding from Áspero labelled a game supposition. It does not tell
   the drought or the departure. Stills: `node scripts/capture_cinema.mjs --mission=m1_caral [--only=cine-obra]`.
   The Act II–IV cards and the victory epilogue keep the `intro-*` images captured by
   `scripts/capture_caral_intro.mjs`. All are in-engine recreations recorded in `PROVENANCE.md` as game
@@ -197,23 +203,25 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   grounds. The total (≈2.8k food) keeps the coast and the Act II cotton nets meaningful through acts II–IV
   without turning the shoals into an infinite source; the banks still deplete if the community over-fishes
   them, as the dossier's marine record implies.
-- **Phased Pyramid Mayor**: foundation, fill, finished and in use (`Game.setSitePhase`); the other
+- **Phased Pyramid Mayor**: terrace (the empty site: nothing of Caral stands or blocks, only the Mayor's card
+  answers, to start the works), foundation, fill, finished and in use (`Game.setSitePhase`); the other
   monuments appear with their phase (`CARAL_HERITAGE_SINCE`) and only block and answer clicks once built.
   The finished plaster is white; the in-use phase swaps the Mayor to the documented palette
   (white, ochre, red; the exact per-building colours are inferred) via `CARAL_MAYOR_PHASE_ASSET`, checked by
   `tests/architecture-kit.test.ts`. The act IV drought adds the `late` phase: the Mayor stays finished and
-  the dwellings swap to granodiorite before the sealing. A save written before that phase existed migrates
-  forward on load (`sitePhaseMigrations` in `m1_caral.ts`) instead of keeping the quincha city.
+  the dwellings swap to granodiorite before the sealing. Saves of m1 from before the monumental project
+  (save version 31 and older) are dropped on load (`saveMigrations.ts`): their delivery objectives no longer
+  exist.
 - **Act III camp**: from `foundation` until `in_use` the Mayor's west apron carries two cane ramadas, three
   shicra heaps and a dressed-stone yard (`CARAL_CAMP_LAYOUT`); their footprints block pathing while they
   stand. A six-rig `SiteCrew` carries bags from the heap to the retaining wall and shrinks to three at
   `finished`; it is presentation-only (never a `Unit`, no pathfinding, no selection) and stays at ground
   level, because the dossier explicitly records scaffolding as undocumented and not modelled. The camp and
   crew are an abstraction; their evidence is `node scripts/shots_evidence.mjs --scene=caral-camp`.
-- **The future city**: the five smaller complexes stand from `foundation` as low walled platforms with
+- **The future city**: the five smaller complexes stand from `foundation` (the first work turn) as low walled platforms with
   shicra fill (`pyramid_small_phase1`) and swap to the finished model at `finished`; the main plaza is
   staked with cord and stakes until `fill`, and the amphitheatre plaza until `in_use`. The started
-  platforms block pathing from the start (`CARAL_HERITAGE_BLOCK_SINCE`), but their cards and the
+  platforms block pathing from `foundation` (`CARAL_HERITAGE_BLOCK_SINCE`), but their cards and the
   six-complex tour wait for `finished` (`CARAL_HERITAGE_SINCE`), so the optional objective cannot be
   completed from a construction platform. Evidence: `caral-camp` → `docs/media/caral-act3.webp`.
 - **Approaches and the valley edge**: a compacted-gravel track is painted into the terrain splat from the
@@ -223,13 +231,25 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   vegetation kit through `TreeInstances.registerVisual`: no `ResourceNode`, no yield, no picking id and
   no obstacle. Route and grove positions are game abstractions; evidence:
   `node scripts/shots_evidence.mjs --scene=caral-camp` → `docs/media/caral-approaches.webp`.
-- **Communal construction**: after each material hand-over, a worker must hold the site for a 20 s work
-  turn. The turn's upkeep comes from the village food reserve (the communal store is where the community
-  keeps it) and a finished store must stand (`consume.store: BuildingKind.MILL`); if the store is missing
-  or the reserve is empty the timer pauses (it does not reset) and a warning explains why, so the communal
-  store really feeds the builders. Stepping out of the radius pauses the turn too, instead of restarting a
-  turn whose food was already paid. Each completed turn plays a burial ritual (`ritual` effect) and
-  advances the Mayor phase.
+- **Monumental project** (reusable; use «proyecto» or «obra monumental», never «maravilla»):
+  1. _Provisioning_: a `gather` objective with a `stockpile` (`a3_acopio`: 240 stone, 120 wood, 150 food)
+     completes when the player's stores hold every amount at once. Resources only enter the stores at a
+     drop-off, so stone counts when it arrives, not when it is cut. In m1 the communal store (MILL) accepts
+     food, wood and stone and the Áspero centre food and wood (`buildingDropTypes`). Three authored quarries
+     (`layout.quarries`) sit east of Caral Alto's reserve, so a store built beside them keeps the haul short.
+  2. _Start_: the first turn (`a3_obra_terreno`) is a `hold` with `awaitsCall` and `startsAt` the Mayor's
+     card. The card lists «Iniciar construcción», disabled («faltan materiales en el depósito») until the
+     provisioning completes; an early call is refused and never queued.
+  3. _Phases_: three 20 s turns — prepare the ground (60 stone), shicra fill (120 wood, 60 stone),
+     retaining walls (120 stone) — then the fire offering. Each turn is a `hold` on the site with
+     `consume: { food 1.5/s, store: MILL, materials }`: every second it takes food and its share of the
+     materials from the stores; if one is short or no communal store stands, the timer pauses (it never
+     resets or charges twice) and a toast names what is missing. `raisesPhase` grows the next phase's
+     platform with the timer and the crew plays a build clip on site. The objective panel shows the stores
+     against the needs (`Piedra en el depósito: have/need`) and each turn's materials left.
+  4. Act IV's sealing (`a4_sellar`) is a fourth turn that takes 100 stone from the store.
+     The fixed site, the provisioning, the start command and the per-turn consumption are game abstractions;
+     the phased growth, the shicra fill and the burnt offerings between phases are documented (dossier).
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down
   to the coast. Caral sees only its own buildings, units and technologies (`allowedBuildings`,
@@ -282,8 +302,8 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   ochre/red Mayor; the pilgrims are narrative), and stays there through a 20 s `wait` beat
   (`a3_prosperidad`) before the drought card opens Act IV.
   Act III reveals the city with the discovery animation (`reveal` effect), so the camera does not open on
-  unexplored fog. The assembly is announced with Act III (listed, still awaiting the call), and the pyramid tour (`obj_complejos`)
-  waits until the walls are finished, when all six complexes stand; each card needs a unit at its own
+  unexplored fog. The assembly is announced once the walls lay out the plaza (listed, still awaiting the
+  call), and so does the pyramid tour (`obj_complejos`), which waits until the walls are finished, when all six complexes stand; each card needs a unit at its own
   monument (`ObjectiveDef.inspectRadius`, 8 m from its footprint), so the tour is a walk through the city,
   not a click from the beach. The assembly is listed as an optional objective (awaiting the player's call)
   and stays pending until the card's button starts it.

@@ -117,7 +117,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Caral Alto',
     role: 'Complejo ceremonial principal',
     summary:
-      'La Pirámide Mayor y la Plaza Central articulan el sector ceremonial del Caral Alto. La reconstrucción combina la planta documentada con remates y techos inferidos. La plaza permite convocar una asamblea comunal como abstracción jugable.',
+      'La Pirámide Mayor y la Plaza Central articulan el sector ceremonial del Caral Alto. La reconstrucción combina la planta documentada con remates y techos inferidos. En el juego la obra empieza como una terraza vacía y crece por fases con piedra y fibra reunidas en el depósito comunal; esa secuencia y la asamblea comunal de la plaza son abstracciones jugables.',
     confidence: 'documentado en planta; remates inferidos',
     citation: 'Dossier de Caral · UNESCO / Zona Arqueológica Caral',
     operation: 'assembly',

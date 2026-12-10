@@ -27,6 +27,11 @@ export interface ArchPlacement {
    * downhill face shows the foundation. Ignored when `lift` is set (a lifted floor uses the highest ground).
    */
   seat?: 'centre';
+  /**
+   * A monument raised by work turns: while a turn for a later phase runs, its next model grows out of the
+   * ground (or out of the current one) with the turn's timer (`ArchitectureCity.setRising`).
+   */
+  grows?: boolean;
 }
 
 /** A kit piece's solid ground footprint in its own model space (metres, +Z front), before scaling. */
