@@ -168,6 +168,7 @@ export class RuntimeController {
       this.game.setSitePhase(data.sitePhase);
       this.game.sitePhaseRestored = true;
     }
+    this.game.restoreSiteBuilds(data.siteBuilds ?? []);
     if (data.environment) this.game.restoreEnvironment(data.environment);
 
     for (const ps of data.players) {
@@ -950,18 +951,33 @@ export class RuntimeController {
    */
   private updateSiteWork(): void {
     const mission = this.game.mission;
-    let work: { phase: string; ratio: number; x: number; z: number; radius: number; kind?: UnitKind } | null = null;
+    let work: {
+      phase: string | null;
+      build?: string;
+      ratio: number;
+      x: number;
+      z: number;
+      radius: number;
+      kind?: UnitKind;
+    } | null = null;
     for (const o of this.game.missionDef?.objectives ?? []) {
-      if (!o.raisesPhase || !mission || mission.getObjectiveState(o.id) !== 'activo') continue;
+      if ((!o.raisesPhase && !o.raisesBuild) || !mission || mission.getObjectiveState(o.id) !== 'activo') continue;
       const anchor = mission.getObjectiveAnchor(o.id);
       const progress = mission.getObjectiveProgress(o.id);
       if (!anchor || !progress) continue;
       const ratio = progress.target > 0 ? progress.current / progress.target : 0;
-      work = { phase: o.raisesPhase, ratio, ...anchor, radius: o.radius ?? 8, kind: o.unitKind };
+      work = {
+        phase: o.raisesPhase ?? null,
+        build: o.raisesBuild,
+        ratio,
+        ...anchor,
+        radius: o.radius ?? 8,
+        kind: o.unitKind,
+      };
       break;
     }
     // The work turn raises whichever kit city the site draws (Caral's Mayor, Chavín's temples).
-    this.game.kitCity?.setRising(work?.phase ?? null, work?.ratio ?? 0);
+    this.game.kitCity?.setRising(work?.phase ?? null, work?.ratio ?? 0, work?.build);
     for (const u of this.game.units.values()) {
       u.siteWork =
         work !== null &&

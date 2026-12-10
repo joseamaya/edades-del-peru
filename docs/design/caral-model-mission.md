@@ -224,12 +224,18 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   `finished`; it is presentation-only (never a `Unit`, no pathfinding, no selection) and stays at ground
   level, because the dossier explicitly records scaffolding as undocumented and not modelled. The camp and
   crew are an abstraction; their evidence is `node scripts/shots_evidence.mjs --scene=caral-camp`.
-- **The future city**: the five smaller complexes stand from `foundation` (the first work turn) as low walled platforms with
-  shicra fill (`pyramid_small_phase1`) and swap to the finished model at `finished`; the main plaza is
-  staked with cord and stakes until `fill`, and the amphitheatre plaza until `in_use`. The started
-  platforms block pathing from `foundation` (`CARAL_HERITAGE_BLOCK_SINCE`), but their cards and the
-  six-complex tour wait for `finished` (`CARAL_HERITAGE_SINCE`), so the optional objective cannot be
-  completed from a construction platform. Evidence: `caral-camp` → `docs/media/caral-act3.webp`.
+- **The future city, building by building**: once the Mayor is finished, each of the five smaller complexes
+  is the player's own work turn (`a3_complejo_*`): its card answers from `finished` with «🏗️ Iniciar
+  construcción», the crew holds its site while the store gives up 40 stone and 20 fibre over 20 s, and the
+  pyramid grows out of the ground with the timer (`ObjectiveDef.raisesBuild`, `ArchPlacement.build`,
+  `ArchitectureCity.setBuilds`). It stands and blocks pathing only once built (`Game.siteBuilds`, saved
+  with the match; `SiteBlocker.build`); the residence beside each complex comes with it. The order is the
+  player's. The city's dwellings are no longer automatic: the player raises six houses in the periphery
+  (sector X, the one part of the build keepout open to houses: `MissionSiteDef.houseZones`,
+  `CARAL_HOUSE_ZONE`; `a3_viviendas`, `newOnly`). The fire offering (`a3_fuego`) and the six-complex tour wait for every
+  complex and the houses (`ObjectiveDef.requiresAll`). The main plaza is staked with cord and stakes until
+  `fill`, and the amphitheatre plaza until `in_use`; plazas, the Templo del Anfiteatro and the Altar Redondo
+  still arrive with the phase. Saves of m1 from before this change (save version 34) are dropped on load.
 - **Approaches and the valley edge**: a compacted-gravel track is painted into the terrain splat from the
   Áspero base across the Supe's southern ford to the valley foot west of the Anfiteatro; it has no ribbon,
   obstacle or pathfinding entry. Small groups of algarrobos and willows line the west edge of the valley,
@@ -247,7 +253,8 @@ Dialogue speaker labels must not say "Comandante" in this mission.
      card. The card lists «Iniciar construcción», disabled («faltan materiales en el depósito») until the
      provisioning completes; an early call is refused and never queued.
   3. _Phases_: three 20 s turns — prepare the ground (60 stone), shicra fill (120 wood, 60 stone),
-     retaining walls (120 stone) — then the fire offering. Each turn is a `hold` on the site with
+     retaining walls (120 stone) — then the five complexes and the fire offering. The fill waits for the
+     shicra technique (`caral_shicras`, researched at the communal store; `a3_obra_relleno.requires`). Each turn is a `hold` on the site with
      `consume: { food 1.5/s, store: MILL, materials }`: every second it takes food and its share of the
      materials from the stores; if one is short or no communal store stands, the timer pauses (it never
      resets or charges twice) and a toast names what is missing. `raisesPhase` grows the next phase's
@@ -309,7 +316,7 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   (`a3_prosperidad`) before the drought card opens Act IV.
   Act III reveals the city with the discovery animation (`reveal` effect), so the camera does not open on
   unexplored fog. The assembly is announced once the walls lay out the plaza (listed, still awaiting the
-  call), and so does the pyramid tour (`obj_complejos`), which waits until the walls are finished, when all six complexes stand; each card needs a unit at its own
+  call), and so does the pyramid tour (`obj_complejos`), which waits until the player has raised the five smaller complexes; each card needs a unit at its own
   monument (`ObjectiveDef.inspectRadius`, 8 m from its footprint), so the tour is a walk through the city,
   not a click from the beach. The assembly is listed as an optional objective (awaiting the player's call)
   and stays pending until the card's button starts it.

@@ -228,6 +228,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 34 };
   },
+  // v34 → v35 raised Caral's five smaller complexes one by one (their own work turns, `siteBuilds`) and left
+  // the city's dwellings to the player: an m1 save in act III has the old automatic city.
+  34: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 35 };
+  },
 };
 
 export type MigrationResult =

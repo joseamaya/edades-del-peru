@@ -10,6 +10,7 @@ import {
   CARAL_CITY_BLOCKERS,
   CARAL_CITY_HOUSE_BLOCKERS,
   CARAL_CITY_LAYOUT,
+  CARAL_COMPLEX_IDS,
   CARAL_FAIR_TENTS,
   CARAL_SURVEY_LAYOUT,
   CARAL_MAYOR_HEIGHT,
@@ -269,27 +270,25 @@ describe('Caral city layout', () => {
     );
   });
 
-  it('starts the five smaller complexes at foundation and upgrades them at finished', () => {
-    const started = CARAL_CITY_LAYOUT.filter((p) => p.asset === 'pyramid_small' && p.phaseAssets);
-    expect(started).toHaveLength(5);
-    for (const p of started) {
-      expect(p.since, `${p.x},${p.z}`).toBe('foundation');
-      expect(p.phaseAssets?.foundation).toBe('pyramid_small_phase1');
-      expect(p.phaseAssets?.fill).toBe('pyramid_small_phase1');
-      expect(p.phaseAssets?.finished).toBe('pyramid_small');
-      expect(standsIn(p.since, undefined, 'foundation', CARAL_PHASE_PLAN)).toBe(true);
+  it('raises each of the five smaller complexes on its own build, after the Mayor', () => {
+    const complexes = CARAL_CITY_LAYOUT.filter((p) => p.asset === 'pyramid_small' && p.build);
+    expect(complexes.map((p) => p.build).sort()).toEqual([...CARAL_COMPLEX_IDS].sort());
+    for (const p of complexes) {
+      expect(p.since, p.build).toBe('finished');
+      expect(p.grows, p.build).toBe(true);
+      expect(p.phaseAssets, 'no automatic platform under the Mayor').toBeUndefined();
     }
-    for (const id of [
-      'caral_pyramid_central',
-      'caral_pyramid_quarry',
-      'caral_pyramid_lesser',
-      'caral_pyramid_gallery',
-      'caral_pyramid_huanca',
-    ] as const) {
-      expect(CARAL_HERITAGE_BLOCK_SINCE[id], id).toBe('foundation');
-      // The monument card still waits for the finished model.
+    for (const id of CARAL_COMPLEX_IDS) {
+      // The card offers its work turn once the Mayor stands; the obstacle waits for the build.
       expect(CARAL_HERITAGE_SINCE[id], id).toBe('finished');
+      expect(CARAL_HERITAGE_BLOCK_SINCE[id], id).toBe('finished');
+      expect(CARAL_SITE_BLOCKERS.some((b) => b.build === id)).toBe(true);
     }
+    // Their residences come with them; the city's dwellings are the player's houses.
+    const elites = CARAL_CITY_LAYOUT.filter((p) => p.asset === 'house_elite');
+    expect(elites.length).toBeGreaterThan(0);
+    for (const p of elites) expect(CARAL_COMPLEX_IDS).toContain(p.build);
+    expect(CARAL_CITY_LAYOUT.filter((p) => p.asset === 'house_common')).toEqual([]);
   });
 
   it('stakes the future plazas until the plaza stands', () => {

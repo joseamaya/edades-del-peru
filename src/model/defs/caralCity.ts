@@ -93,13 +93,11 @@ function smallPyramid(id: string, rotY: number): CaralArchPlacement {
   const d = quarter ? p.w : p.d;
   return {
     asset: 'pyramid_small',
-    since: 'foundation',
+    // Once the Mayor stands, each complex is the player's own work turn: it rises out of the ground while
+    // the crew works at its foot and stands when the turn ends (`build`).
+    since: 'finished',
+    build: id,
     grows: true,
-    phaseAssets: {
-      foundation: 'pyramid_small_phase1',
-      fill: 'pyramid_small_phase1',
-      finished: 'pyramid_small',
-    },
     x: p.x,
     z: p.z,
     rotY,
@@ -115,20 +113,6 @@ const mayor = heritage('caral_pyramid_mayor');
 const amphitheatre = heritage('caral_anfiteatro');
 
 const HALF_PI = Math.PI / 2;
-
-/** Common quincha houses of the periphery: x, z, yaw (front +Z is the valley side). */
-const COMMON_HOUSES: readonly [number, number, number][] = [
-  [90, 117, 0.1],
-  [99, 124, -0.15],
-  [108, 116, 0.05],
-  [117, 125, 0.2],
-  [126, 114, -0.1],
-  [134, 123, 0.15],
-  [143, 109, -HALF_PI + 0.1],
-  [146, 95, -HALF_PI - 0.1],
-  [83, 127, 0.25],
-  [128, 134, -0.2],
-];
 
 /** Larger residences of the upper half (documented hierarchy; their plan is assumed). */
 const ELITE_HOUSES: readonly [number, number, number][] = [
@@ -262,15 +246,6 @@ const elite = (x: number, z: number, rotY: number): CaralArchPlacement => ({
   rotY,
   scale: [1, 1, 1],
 });
-const dwelling = (x: number, z: number, rotY: number, since: CaralMayorPhase = 'fill'): CaralArchPlacement => ({
-  asset: 'house_common',
-  since,
-  phaseAssets: { late: 'house_late' },
-  x,
-  z,
-  rotY,
-  scale: [1, 1, 1],
-});
 const midden = (x: number, z: number, rotY: number, since?: CaralMayorPhase): CaralArchPlacement => ({
   asset: 'midden',
   since,
@@ -290,35 +265,11 @@ const PYRAMID_RESIDENCES: readonly CaralArchPlacement[] = [
   elite(162, 46, 0),
 ];
 
-/** Sector A: the large residential group on the north-west edge of the upper terrace. */
-const RESIDENTIAL_GROUP_A: readonly CaralArchPlacement[] = [
-  dwelling(150, 16, HALF_PI),
-  dwelling(160, 20, 0.1),
-  dwelling(150, 27, HALF_PI),
-  dwelling(160, 31, -0.1),
-  dwelling(150, 38, HALF_PI),
-];
+/** Sector X: the refuse heaps on the terrace rim above the fields (the workers' dwellings are the player's). */
+const PERIPHERY: readonly CaralArchPlacement[] = [midden(148, 128, 0.4, 'fill'), midden(148, 148, -0.3, 'fill')];
 
-/** Sector X: the workers' dwellings on the terrace rim above the fields, with their middens. */
-const PERIPHERY: readonly CaralArchPlacement[] = [
-  dwelling(150, 118, HALF_PI + 0.1),
-  dwelling(157, 128, HALF_PI - 0.15),
-  dwelling(150, 138, HALF_PI),
-  dwelling(158, 148, HALF_PI + 0.2),
-  dwelling(150, 158, HALF_PI - 0.1),
-  dwelling(157, 168, HALF_PI + 0.1),
-  midden(148, 128, 0.4, 'fill'),
-  midden(148, 148, -0.3, 'fill'),
-];
-
-/** The lower half: the NN2 quincha group, the bead workshop (J) and the Templo de la Banqueta (N). */
+/** The lower half: the NN2 group's refuse and the Templo de la Banqueta (N); its dwellings are the player's. */
 const LOWER_HALF: readonly CaralArchPlacement[] = [
-  dwelling(234, 182, Math.PI + 0.1, 'in_use'),
-  dwelling(244, 178, Math.PI - 0.15, 'in_use'),
-  dwelling(254, 183, Math.PI + 0.2, 'in_use'),
-  dwelling(237, 195, Math.PI - 0.1, 'in_use'),
-  dwelling(248, 197, Math.PI + 0.15, 'in_use'),
-  dwelling(262, 190, -HALF_PI, 'in_use'),
   midden(258, 204, 0.2, 'in_use'),
   {
     asset: 'pyramid_small',
@@ -335,13 +286,36 @@ export const CARAL_HUANCA_STONE = { x: 244, z: 71.3 } as const;
 
 const CARAL_CITY_ADDITIONS: readonly CaralArchPlacement[] = [
   ...PYRAMID_RESIDENCES,
-  ...RESIDENTIAL_GROUP_A,
   ...PERIPHERY,
   ...LOWER_HALF,
   { asset: 'huanca', since: 'finished', ...CARAL_HUANCA_STONE, rotY: 0.15, scale: [1, 1, 1] },
 ];
 
-export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
+/** The five smaller complexes the player raises one by one after the Pyramid Mayor. */
+export const CARAL_COMPLEX_IDS = [
+  'caral_pyramid_central',
+  'caral_pyramid_quarry',
+  'caral_pyramid_lesser',
+  'caral_pyramid_gallery',
+  'caral_pyramid_huanca',
+] as const;
+
+/**
+ * A residence beside a pyramid (Shady's plan) is part of that complex's works: it stands once the
+ * nearest complex is built, not with the Mayor.
+ */
+function withComplexResidences(layout: readonly CaralArchPlacement[]): CaralArchPlacement[] {
+  const complexes = CARAL_COMPLEX_IDS.map((id) => ({ id, ...heritage(id) }));
+  return layout.map((p) => {
+    if (p.asset !== 'house_elite') return p;
+    const near = complexes.reduce((a, b) =>
+      Math.hypot(a.x - p.x, a.z - p.z) <= Math.hypot(b.x - p.x, b.z - p.z) ? a : b,
+    );
+    return { ...p, build: near.id };
+  });
+}
+
+export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = withComplexResidences([
   {
     asset: 'pyramid_mayor',
     x: mayor.x,
@@ -403,18 +377,10 @@ export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
     rotY,
     scale: [1, 1, 1],
   })),
-  ...COMMON_HOUSES.map(([x, z, rotY]): CaralArchPlacement => ({
-    asset: 'house_common',
-    since: 'fill',
-    phaseAssets: { late: 'house_late' },
-    ...caralCityPoint({ x, z }),
-    rotY,
-    scale: [1, 1, 1],
-  })),
   ...CARAL_CITY_ADDITIONS,
   ...CARAL_CAMP_LAYOUT,
   ...CARAL_SURVEY_LAYOUT,
-];
+]);
 
 /** Footprints of the kit houses (walls plus platform), so units walk around them. */
 const HOUSE_FOOTPRINT: Partial<Record<CaralArchAssetId, { w: number; d: number }>> = {
@@ -439,7 +405,7 @@ function featureBlockers(layout: readonly CaralArchPlacement[]): SiteBlocker[] {
         ? { w: SMALL_PYRAMID_SIZE.w * p.scale[0], d: SMALL_PYRAMID_SIZE.d * p.scale[2] }
         : undefined);
     if (!size) return [];
-    return [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY, p.since)];
+    return [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY, p.since, undefined, p.build)];
   });
 }
 
@@ -454,18 +420,19 @@ function rotatedBlocker(
   rotY: number,
   since?: string,
   until?: string,
+  build?: string,
 ): SiteBlocker {
   // Exact axis-aligned bounds of the turned footprint: a 30-80° house keeps corners walkable with the
   // old quarter-turn swap.
   const cos = Math.abs(Math.cos(rotY));
   const sin = Math.abs(Math.sin(rotY));
-  return { x, z, w: w * cos + d * sin, d: w * sin + d * cos, since, until };
+  return { x, z, w: w * cos + d * sin, d: w * sin + d * cos, since, until, ...(build ? { build } : {}) };
 }
 
 export const CARAL_CITY_HOUSE_BLOCKERS: readonly SiteBlocker[] = CARAL_CITY_LAYOUT.flatMap((p) => {
   const size = HOUSE_FOOTPRINT[p.asset];
   if (!size) return [];
-  return [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY, p.since)];
+  return [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY, p.since, undefined, p.build)];
 });
 
 /**

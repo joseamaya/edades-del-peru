@@ -349,7 +349,9 @@ export class ArchitectureCity {
   private readonly materials = new Map<string, THREE.Material>();
   private readonly center = new THREE.Vector3();
   /** The next phase's changed pieces, growing out of the current ones while a work turn runs. */
-  private rising: { phase: string; group: THREE.Group } | null = null;
+  private rising: { key: string; group: THREE.Group } | null = null;
+  /** Buildings the player has raised one by one (`ArchPlacement.build`). */
+  private builds = new Set<string>();
 
   constructor(
     readonly name: string,
@@ -417,31 +419,53 @@ export class ArchitectureCity {
     if (this.models.size) this.bake();
   }
 
+  /** The player's finished buildings (`ArchPlacement.build`); the city rebakes when the set changes. */
+  setBuilds(ids: Iterable<string>): void {
+    const next = new Set(ids);
+    if (next.size === this.builds.size && [...next].every((id) => this.builds.has(id))) return;
+    this.builds = next;
+    this.clearRising();
+    if (this.models.size) this.bake();
+  }
+
   /**
    * Show the pieces that change model in a later `phase` (the Pyramid Mayor's next platform) growing up
    * from the ground to `ratio` of their height, over the current ones; `null` clears them. Presentation
    * only: the phase itself still changes through `setPhase`.
    */
-  setRising(phase: string | null, ratio: number): void {
+  setRising(phase: string | null, ratio: number, build?: string): void {
+    const pending = build !== undefined && !this.builds.has(build);
     const later = phase !== null && this.plan.phases.indexOf(phase) > this.plan.phases.indexOf(this.phase);
-    if (!later || !this.models.size) {
+    if ((!later && !pending) || !this.models.size) {
       this.clearRising();
       return;
     }
-    if (this.rising?.phase !== phase) this.buildRising(phase);
+    const key = pending ? `build:${build}` : `phase:${phase}`;
+    if (this.rising?.key !== key) {
+      if (pending) this.buildRisingFor(key, (p) => p.build === build && !!p.grows && this.standsByPhase(p));
+      else this.buildRising(phase!);
+    }
     const grow = 0.05 + 0.95 * Math.min(1, Math.max(0, ratio));
     for (const node of this.rising!.group.children) node.scale.y = (node.userData.scaleY as number) * grow;
   }
 
   private buildRising(phase: string): void {
+    // Only monuments raised by the works (the Mayor's platforms); houses and camps appear with the phase.
+    this.buildRisingFor(
+      `phase:${phase}`,
+      (p) => !!p.grows && this.stands(p, phase) && !(this.stands(p) && this.assetFor(p, phase) === this.assetFor(p)),
+      phase,
+    );
+  }
+
+  /** Grow the pieces `pick` selects (their model in `phase`) out of the ground while a work turn runs. */
+  private buildRisingFor(key: string, pick: (p: ArchPlacement) => boolean, phase = this.phase): void {
     this.clearRising();
     const group = new THREE.Group();
     group.name = `${this.name}_rising`;
     for (const p of this.placements) {
-      // Only monuments raised by the works (the Mayor's platforms); houses and camps appear with the phase.
-      if (!p.grows || !this.stands(p, phase)) continue;
+      if (!pick(p)) continue;
       const asset = this.assetFor(p, phase);
-      if (this.stands(p) && asset === this.assetFor(p)) continue;
       const model = this.models.get(asset);
       if (!model) continue;
       const node = new THREE.Group();
@@ -458,7 +482,7 @@ export class ArchitectureCity {
       group.add(node);
     }
     this.group.add(group);
-    this.rising = { phase, group };
+    this.rising = { key, group };
   }
 
   private clearRising(): void {
@@ -475,6 +499,10 @@ export class ArchitectureCity {
   }
 
   private stands(p: ArchPlacement, phase = this.phase): boolean {
+    return this.standsByPhase(p, phase) && (!p.build || this.builds.has(p.build));
+  }
+
+  private standsByPhase(p: ArchPlacement, phase = this.phase): boolean {
     return standsIn(p.since, p.until, phase, this.plan);
   }
 

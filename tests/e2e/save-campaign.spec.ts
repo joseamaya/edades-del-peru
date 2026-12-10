@@ -110,6 +110,9 @@ test('saves and loads Caral halfway through a work turn without losing or repeat
       m.objState.set('a2_excedente', 'completed');
       m.update(0.1, 0);
       m.objState.set('a3_acopio', 'completed');
+      // The shicra fill needs its technique.
+      g.players[0].techs.add('caral_shicras');
+      m.objState.set('a3_shicras', 'completed');
       m.update(0.1, 0);
       m.objState.set('a3_obra_terreno', 'completed');
       m.update(0.1, 0);

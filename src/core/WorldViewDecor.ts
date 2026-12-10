@@ -250,7 +250,7 @@ export class WorldViewDecor {
 
   addSiteBlocker(blocker: SiteBlocker, pad: number): void {
     const obstacle = { x: blocker.x, z: blocker.z, w: blocker.w + pad, d: blocker.d + pad };
-    if (!blocker.since && !blocker.until) {
+    if (!blocker.since && !blocker.until && !blocker.build) {
       this.game.pathfinder.addObstacle(obstacle);
       return;
     }
@@ -262,7 +262,9 @@ export class WorldViewDecor {
   syncSitePhase(phase: string): void {
     const plan = this.game.siteDef?.phases;
     for (const entry of this.phasedBlockers) {
-      const stands = standsIn(entry.blocker.since, entry.blocker.until, phase, plan);
+      const stands =
+        standsIn(entry.blocker.since, entry.blocker.until, phase, plan) &&
+        (!entry.blocker.build || this.game.siteBuilds.has(entry.blocker.build));
       if (stands === entry.on) continue;
       if (stands) this.game.pathfinder.addObstacle(entry.obstacle);
       else this.game.pathfinder.removeObstacle(entry.obstacle);
@@ -391,6 +393,7 @@ export class WorldViewDecor {
     let cityShown = false;
     const attachCity = (city: ArchitectureCity, assign: () => void): void => {
       city.setPhase(this.game.sitePhase);
+      city.setBuilds(this.game.siteBuilds);
       assign();
       void city.load().then((ok) => {
         if (!current()) {

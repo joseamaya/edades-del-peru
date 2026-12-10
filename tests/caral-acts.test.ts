@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, Era, UnitKind, type ResourceKind } from '../src/core/types';
-import { CARAL_PHASE_PLAN, type CaralMayorPhase } from '../src/model/defs/caralCity';
+import { CARAL_COMPLEX_IDS, CARAL_PHASE_PLAN, type CaralMayorPhase } from '../src/model/defs/caralCity';
 
 const CARAL = MISSIONS.find((m) => m.id === 'm1_caral')!;
 
@@ -67,6 +67,8 @@ function stubGame() {
       game.droughtInstant = instant;
     },
     resolveMissionPoint: () => ({ x: 0, z: 0 }),
+    siteBuilds: new Set<string>(),
+    addSiteBuild: (id: string) => game.siteBuilds.add(id),
   };
   return game;
 }
@@ -189,6 +191,13 @@ describe('Caral model mission', () => {
     // Three turns raise the platform, the shicra fill and the retaining walls from the stored materials.
     tick(21);
     expect(game.sitePhase).toBe('foundation');
+    // The fill is shicra bags: it waits for the technique, researched in the communal store.
+    tick(21);
+    expect(game.sitePhase, 'no shicra fill before the technique').toBe('foundation');
+    expect(mission.getObjectiveState('a3_obra_relleno')).toBe('pendiente');
+    game.players[0].techs.add('caral_shicras');
+    tick(1);
+    expect(mission.getObjectiveState('a3_obra_relleno')).toBe('activo');
     tick(21);
     expect(game.sitePhase).toBe('fill');
     tick(21);
@@ -196,6 +205,19 @@ describe('Caral model mission', () => {
     expect(game.players[0].resources.stone, 'every stone of the project was used').toBeCloseTo(0, 5);
     expect(game.players[0].resources.wood, 'and every bundle of fibre').toBeCloseTo(0, 5);
     expect(game.players[0].resources.food).toBeCloseTo(stock.food! - 3 * 20 * 1.5, 5);
+    // After the Mayor the city rises building by building: each smaller complex from its own card, with its
+    // own turn, and the families' houses are the player's.
+    expect(game.siteBuilds.size, 'no complex rises with the Mayor').toBe(0);
+    for (const id of CARAL_COMPLEX_IDS) {
+      const [turn] = mission.callableAt(id);
+      expect(turn?.ready, id).toBe(true);
+      game.players[0].resources = { food: 200, wood: 20, silver: 0, stone: 40 };
+      expect(mission.activateObjective(turn!.def.id)).toBe(true);
+      tick(21);
+      expect(game.siteBuilds.has(id), id).toBe(true);
+      expect(mission.getObjectiveState('a3_fuego'), 'no fire before the whole city').toBe('pendiente');
+    }
+    build(game, BuildingKind.HOUSE, 6);
     game.players[0].resources.food = 200;
     tick(25);
     // The city is in use first: the fair, the pilgrims and the sacred fire exist before the drought.
@@ -298,6 +320,14 @@ describe('Caral model mission', () => {
 
     game.sitePhase = 'finished';
     mission.objState.set('a3_obra_muros', 'completed');
+    mission.update(0.1, 0);
+    expect(mission.getObjectiveState('obj_complejos'), 'no tour before the player raises the complexes').toBe(
+      'pendiente',
+    );
+    // Completing the last complex retries the activations that waited for them (as `complete` does).
+    for (const id of CARAL_COMPLEX_IDS)
+      mission.objState.set(`a3_${id.replace('caral_pyramid_', 'complejo_')}`, 'completed');
+    (mission as unknown as { retryDeferredActivations(): void }).retryDeferredActivations();
     mission.update(0.1, 0);
     expect(mission.getObjectiveState('obj_asamblea'), 'the assembly is announced, not started').toBe('pendiente');
     expect(

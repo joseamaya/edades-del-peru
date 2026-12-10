@@ -855,12 +855,20 @@ export class InputController {
   }
 
   /** Whether a building footprint would overlap the authored archaeological site. */
-  siteBlocksConstruction(x: number, z: number, pad: number): boolean {
+  siteBlocksConstruction(x: number, z: number, pad: number, kind?: BuildingKind): boolean {
     // The mission's own keepout is more specific than the site default: Lima 1535 goes down to the plaza
     // core so its cabildo can rise on the apron, while 1821 keeps the whole composition clear.
     const rects = this.game.missionLayout?.site?.buildKeepout ?? this.game.siteDef?.buildKeepout;
     const size = this.game.settings.mapSize;
+    // A residential sector of the site (Caral's dwellings are the player's) lets houses through the keepout;
+    // the monuments' own blockers below still apply.
+    const housing =
+      kind === BuildingKind.HOUSE &&
+      (this.game.missionLayout?.site?.houseZones ?? []).some((rect) =>
+        insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, 0),
+      );
     if (
+      !housing &&
       rects?.some((rect: { x: number; z: number; rx: number; rz: number }) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, pad),
       )

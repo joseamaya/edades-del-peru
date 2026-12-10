@@ -20,7 +20,7 @@ import type { MatchStatsSave } from './matchStats';
  * Bump on a breaking snapshot change and add its upgrade step in `saveMigrations.ts`; adding optional
  * fields is fine without a bump.
  */
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 export type { ResourceKind };
 
@@ -175,6 +175,8 @@ export interface SaveData {
   canalOpen?: boolean;
   /** Construction phase of the authored site's main monument (optional; absent in older saves). */
   sitePhase?: string;
+  /** Site buildings raised one by one (Caral's smaller complexes); absent in older saves. */
+  siteBuilds?: string[];
   /** Named environmental event progress (optional; absent in older saves). */
   environment?: Record<string, number>;
   /** Post-game samples; excluded from stateHash. */
