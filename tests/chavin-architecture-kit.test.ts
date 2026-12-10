@@ -7,6 +7,7 @@ import {
   CHAVIN_CITY_BLOCKERS,
   CHAVIN_CITY_LAYOUT,
   CHAVIN_HERITAGE_SINCE,
+  CHAVIN_MAP_SIZE,
   CHAVIN_PHASE_PLAN,
 } from '../src/model/defs/chavinCity';
 
@@ -104,6 +105,13 @@ describe('Chavín architecture kit', () => {
     expect(a.z, 'the New Temple lies south of the Old Temple').toBeGreaterThan(b.z);
     expect(portada.x, 'the Portada is on the New Temple east face').toBeGreaterThan(a.x);
     expect(Math.abs(portada.z - a.z)).toBeLessThan(2);
+  });
+
+  it('keeps La Banda east of the Mosna', () => {
+    // The site frame lands at (source + 32) × 1.25; the old source x ~160 sat on the temple bank.
+    const houses = CHAVIN_CITY_LAYOUT.filter((p) => (p.asset === 'house' || p.asset.startsWith('house_')) && p.x > 240);
+    expect(houses).toHaveLength(3);
+    for (const house of houses) expect(house.x).toBeGreaterThan(0.79 * CHAVIN_MAP_SIZE);
   });
 
   it('paints the valley ground and reserves the highland flora', () => {
