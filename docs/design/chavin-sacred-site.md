@@ -27,7 +27,9 @@ photograph.
   Mosna, the Mosna past the east flank with one ford, and steep Conchucos slopes on every side with andenes on
   the lower west and south slopes. The ceremonial core and the pilgrims' path are painted as trampled earth.
   The `chavin_valley` palette gives the dry-season yellow-green of the Quechua region.
-- Site frame: origin `(128, 128)` on the 256 m map; `ref: 'site'` resolves to the Plaza Circular.
+- Map: 320 m since the Caral-quality pass. The 256 m transect (heightfield, rivers, fords) stretches by
+  `CHAVIN_STRETCH`; the kit pieces keep their size.
+- Site frame: origin `(160, 160)` on the 320 m map; `ref: 'site'` resolves to the Plaza Circular.
 - Collision: one source for what is drawn and what blocks (`layoutBlockers` over `CHAVIN_CITY_LAYOUT`). The
   temples, the Portada, the dwellings, the camps and the fair ramadas block; both plazas and the stairs stay
   walkable (the pilgrims are hosted inside the Plaza Circular).
@@ -74,22 +76,29 @@ Plaza Circular while the centre receives them (`old_temple`, `new_temple`, `apog
 - The `Mercado` building represents the pilgrimage fair and long-distance
   exchange. It is a gameplay abstraction, not an attested market form.
 - Offerings are delivered through the Edificio B field card. A worker must be
-  near the temple; 50 silver is consumed per offering.
-- The 250/400 silver targets and the seven-minute survival clock are pacing
-  abstractions, not historical figures.
+  near the temple; the mission hands over food (100 in two loads), because the
+  dossier records spondylus, obsidian and fine ceramics but no silver as an
+  offering. The 100 starting silver is only the fair's trade stock.
+- The stockpile and work-turn quantities (160/80/120 for the Old Temple,
+  220/110/160 for the New) are pacing abstractions, not historical figures.
+- The `decline` phase shows the fair going out and the fires dying; it does not
+  invent a closing ritual.
 
 ## Mission flow
 
 1. Act I starts with the Old Temple foundation, the Plaza Circular and Edificio B. The player reaches the
-   site and hands over the first offerings at Edificio B.
-2. Act II completes the Old Temple by handing over stone, receives pilgrims in the Plaza Circular and
-   opens the fair.
-3. Act III reveals the New Temple: Edificio A and the Portada de las Falcónidas stand as the player hands
-   over stone; the pilgrimage technology and the great pilgrimage complete the apogee.
-4. Act IV is the documented decline: the player tours the centre and its record, then the epilogue.
+   site and hands over the first offerings of food at Edificio B.
+2. Act II builds the Depósito and two andenes, gathers the Old Temple's stone, wood and food, starts the
+   works from Edificio B and holds the site through the wings and the finished temple; then the player
+   receives pilgrims in the Plaza Circular and opens the fair.
+3. Act III reveals the New Temple, gathers its stockpile, starts the works from Edificio A and holds through
+   Edificio A and the Portada; the pilgrimage technology and the great pilgrimage complete the apogee.
+4. Act IV is the documented decline: the player tours the centre and its record; the `decline` phase removes
+   the fair and stops the fires, then the epilogue.
 
-The site advances through `old_temple_foundation → old_temple → new_temple_foundation → new_temple →
-apogee` (`CHAVIN_PHASE_PLAN`, `Game.setSitePhase`). Heritage cards and blockers follow the same phases.
+The site advances through `old_temple_foundation → old_temple_wings → old_temple →
+new_temple_foundation → new_temple_body → new_temple → apogee → decline` (`CHAVIN_PHASE_PLAN`,
+`Game.setSitePhase`). Heritage cards and blockers follow the same phases.
 
 ## Implementation
 
@@ -113,5 +122,5 @@ automated four-act playtest with ordinary orders (#668) are implemented; the man
 The kit and its in-engine site views were reviewed and approved on 2026-11-17
 ([`chavin-model-mission.md`](./chavin-model-mission.md#human-art-review)); the exported manifests still read
 `reviewed: false` until the approval is recorded with `yarn art:review`. The model remains a representative reconstruction and the historical limits
-above stay visible in the Codex and dossier. Performance: opening ~372k triangles / 176 calls, late
-~507k / 277, within the 600k target.
+above stay visible in the Codex and dossier. Performance on the 320 m map (software; hardware re-run
+pending): opening ~365k triangles / 200 calls, late ~389k / 303, within the 600k target.

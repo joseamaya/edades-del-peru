@@ -87,9 +87,11 @@ describe('campaign heritage buildings', () => {
     }
   });
 
-  it('exposes the Chavín offering on the Lanzón temple card', () => {
-    expect(HERITAGE_BUILDINGS.chavin_edificio_b.operation).toBe('offer');
-    expect(HERITAGE_BUILDINGS.chavin_edificio_b.operationResource).toBe('silver');
+  it('keeps the Chavín offering as a mission deliver goal, not a silver field-card action', () => {
+    // The mission hands over food through the active delivery button; the temple card has no generic
+    // silver offer (silver is not documented as an offering).
+    expect(HERITAGE_BUILDINGS.chavin_edificio_b.operation).toBeUndefined();
+    expect(HERITAGE_BUILDINGS.chavin_edificio_b.operationResource).toBeUndefined();
   });
 
   it('exposes the Moche elite exchange and canal actions', () => {

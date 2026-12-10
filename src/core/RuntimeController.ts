@@ -960,7 +960,8 @@ export class RuntimeController {
       work = { phase: o.raisesPhase, ratio, ...anchor, radius: o.radius ?? 8, kind: o.unitKind };
       break;
     }
-    this.game.caralCity?.setRising(work?.phase ?? null, work?.ratio ?? 0);
+    // The work turn raises whichever kit city the site draws (Caral's Mayor, Chavín's temples).
+    this.game.kitCity?.setRising(work?.phase ?? null, work?.ratio ?? 0);
     for (const u of this.game.units.values()) {
       u.siteWork =
         work !== null &&

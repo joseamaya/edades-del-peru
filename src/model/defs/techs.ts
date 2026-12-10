@@ -358,14 +358,15 @@ export const TECHS: TechDef[] = [
   {
     id: 'chavin_pilgrimage',
     name: 'Peregrinaje al Lanzón',
-    description: 'El oráculo de Chavín atrae peregrinos y intercambio: +10% de recolección de plata.',
-    cost: cost({ food: 130, silver: 90 }),
+    description:
+      'El oráculo atrae peregrinos y cargadores de lejos: +5 de capacidad de carga. Es una abstracción del trabajo y los bienes que llegaban con la peregrinación.',
+    cost: cost({ food: 130, wood: 90 }),
     time: 50,
     minPeriod: HistoricalPeriod.EARLY_HORIZON,
     maxPeriod: HistoricalPeriod.EARLY_HORIZON,
     civs: [CivId.CHAVIN],
     building: BuildingKind.CENTER,
-    effect: { gatheringMult: { silver: 0.1 } },
+    effect: { capacityBonus: 5 },
     unique: true,
     source: 'docs/historia/civilizaciones/chavin.md',
     icon: '🐆',

@@ -158,7 +158,7 @@ test('saves and loads Caral halfway through a work turn without losing or repeat
   expect(after.done.stone).toBe(0);
 });
 
-test('saves and loads the Chavín offerings and site phase', async ({ page }) => {
+test('saves and loads the Chavín offering, work turn and site phase', async ({ page }) => {
   await page.goto('/?mission=m2_chavin&seed=900&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -176,35 +176,54 @@ test('saves and loads the Chavín offerings and site phase', async ({ page }) =>
     const m = g.mission;
     const anchor = g.siteAnchor as { x: number; z: number };
     const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
-    worker.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+    let point = anchor;
+    const place = () => worker.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
+    place();
     let t = 0;
     const tick = (seconds: number) => {
       const dt = 1 / 60;
       for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
         document.querySelector('.ed-mission-card')?.remove();
-        worker.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+        place();
         g.update(dt, t);
         t += dt;
       }
     };
+    const at = (id: string) => {
+      const p = m.getObjectiveAnchor(id) as { x: number; z: number } | null;
+      if (p) {
+        point = p;
+        place();
+      }
+    };
     tick(5);
-    g.makeOffering('chavin_edificio_b');
-    g.makeOffering('chavin_edificio_b');
+    at('a1_ofrenda');
+    m.recordDelivery('food', 50);
+    m.recordDelivery('food', 50);
     tick(2);
-    for (let i = 0; i < 3; i++) m.recordDelivery('stone', 50);
+    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
+    g.players[0].resources = { food: 1000, wood: 1000, silver: 100, stone: 1000 };
     tick(2);
+    at('a2_obra_plataforma');
+    m.activateObjective('a2_obra_plataforma');
+    tick(21);
+    at('a2_obra_cuerpo');
+    tick(5);
     g.saveMatch();
     return {
       phase: g.sitePhase as string,
       offering: m.getObjectiveProgress('a1_ofrenda'),
-      oldTemple: m.getObjectiveState('a2_templo') as string,
+      work: m.getObjectiveProgress('a2_obra_cuerpo'),
+      workState: m.getObjectiveState('a2_obra_cuerpo') as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       silver: g.players[0].resources.silver,
     };
   });
-  expect(before.phase).toBe('old_temple');
+  expect(before.phase).toBe('old_temple_wings');
   expect(before.offering?.current).toBe(100);
-  expect(before.oldTemple).toBe('completed');
+  expect(before.work?.current).toBeGreaterThan(4);
+  expect(before.work?.current).toBeLessThan(8);
+  expect(before.workState).toBe('activo');
   expect(before.tutorialStep).not.toBeNull();
 
   await page.goto('/?load=1');
@@ -222,14 +241,17 @@ test('saves and loads the Chavín offerings and site phase', async ({ page }) =>
     return {
       phase: g.sitePhase as string,
       offering: g.mission.getObjectiveProgress('a1_ofrenda'),
-      oldTemple: g.mission.getObjectiveState('a2_templo') as string,
+      work: g.mission.getObjectiveProgress('a2_obra_cuerpo'),
+      workState: g.mission.getObjectiveState('a2_obra_cuerpo') as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       silver: g.players[0].resources.silver,
     };
   });
   expect(after.phase).toBe(before.phase);
   expect(after.offering).toEqual(before.offering);
-  expect(after.oldTemple).toBe(before.oldTemple);
+  expect(after.work?.target).toBe(before.work?.target);
+  expect(after.work?.current ?? 0).toBeCloseTo(before.work?.current ?? 0, 0);
+  expect(after.workState).toBe(before.workState);
   expect(after.tutorialStep).toBe(before.tutorialStep);
   expect(after.silver).toBe(before.silver);
 });

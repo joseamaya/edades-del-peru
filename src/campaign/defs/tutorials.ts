@@ -76,24 +76,44 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The four-act oracle: offerings at the temples, holding the plaza, the fair and the first research.
+  // The four-act oracle: offerings, the two temple works, holding the plaza, the fair and the research.
   m2_chavin: {
     advisor: { name: 'Voz de los peregrinos' },
     steps: [
       {
         id: 'site',
-        text: 'Chavín se levanta con ofrendas, no con tropas: tus obreros cargan las ofrendas (la plata del juego) y la piedra del templo. Lleva uno al centro ceremonial; el círculo dorado marca el sitio.',
-        check: { type: 'approachSite', radius: 14, unitKind: UnitKind.WORKER },
+        text: 'Chavín se levanta con ofrendas y trabajo, no con tropas: lleva un obrero al centro ceremonial; el círculo dorado marca el sitio.',
+        check: { type: 'approachSite', radius: 18, unitKind: UnitKind.WORKER },
       },
       {
         id: 'offer',
-        text: 'Para ofrendar, deja el obrero junto al Edificio B, haz clic sobre el templo y pulsa «Entregar materiales» en su ficha. La plata sale de tu reserva y la barra del objetivo avanza.',
+        text: 'Para ofrendar, deja el obrero junto al Edificio B, haz clic sobre el templo y pulsa «Entregar materiales» en su ficha. La comida sale de tu reserva y la barra del objetivo avanza.',
         gateObjective: 'a1_ofrenda',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_ofrenda' },
       },
       {
+        id: 'depot',
+        text: 'La obra necesita un Depósito: con obreros seleccionados, constrúyelo cerca del templo. Allí se guardan la comida, la madera y la piedra del proyecto.',
+        highlight: buildBottom,
+        gateObjective: 'a2_deposito',
+        check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
+      },
+      {
+        id: 'fields',
+        text: 'Prepara dos andenes junto al campamento: la comida sostiene a la cuadrilla y a los peregrinos durante los turnos de obra.',
+        highlight: buildBottom,
+        gateObjective: 'a2_campos',
+        check: { type: 'build', buildingKind: BuildingKind.FARM, baseline: 'farms' },
+      },
+      {
+        id: 'works',
+        text: 'Selecciona el Edificio B y pulsa «Iniciar construcción» cuando el Depósito tenga piedra, madera y comida. Mantén obreros en la obra: cada turno consume lo guardado y, si falta algo, la construcción se detiene.',
+        gateObjective: 'a2_obra_plataforma',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra_plataforma' },
+      },
+      {
         id: 'pilgrimage',
-        text: 'Acoger peregrinos es un turno de trabajo: mantén un obrero dentro del círculo de la Plaza Circular y comida en el depósito. Si el depósito se vacía, la acogida se detiene hasta reponerla; si no tienes depósito, constrúyelo.',
+        text: 'Acoger peregrinos es un turno de trabajo: mantén un obrero dentro del círculo de la Plaza Circular y comida en el Depósito. Si el Depósito se vacía, la acogida se detiene hasta reponerla.',
         gateObjective: 'a2_peregrinaje',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_peregrinaje' },
       },
@@ -105,10 +125,28 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
       },
       {
+        id: 'newtemple',
+        text: 'El Templo Nuevo se inicia desde la ficha del Edificio A, igual que el Viejo: reúne materiales en el Depósito y mantén la cuadrilla en los dos turnos de obra.',
+        gateObjective: 'a3_obra_cuerpo',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_obra_portada' },
+      },
+      {
         id: 'research',
         text: 'Las mejoras se investigan en un edificio: selecciona tu centro y pulsa «Peregrinaje al Lanzón» en su ficha. Mientras investiga, el edificio sigue funcionando.',
         gateObjective: 'a3_intercambio',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_intercambio' },
+      },
+      {
+        id: 'great',
+        text: 'La gran peregrinación es más numerosa: mantén obreros en la Plaza Circular y comida en el Depósito; si se vacía, la acogida se detiene.',
+        gateObjective: 'a3_peregrinaje',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_peregrinaje' },
+      },
+      {
+        id: 'record',
+        text: 'Recorre las cinco fichas del centro con un obrero cerca de cada monumento; el último peregrinaje cierra el ciclo documentado.',
+        gateObjective: 'a4_registro',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_registro' },
       },
     ],
   },

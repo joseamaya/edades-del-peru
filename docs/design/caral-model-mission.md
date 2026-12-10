@@ -325,7 +325,8 @@ at 0.5, 19.8 at 0.75): the length comes from the works and the act timers, not f
 needs the 30–40 min the dossier targets.
 
 The scale is per mission and stays at 1 for the rest of the campaigns until their own pacing decision;
-Chavín takes it together with its 256 m map.
+Chavín followed on 2026-12-09 with a 320 m map and `unitSpeedScale: 0.9` when its two temple projects
+replaced the lighter hand-over acts.
 
 ## Performance
 

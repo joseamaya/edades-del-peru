@@ -7,6 +7,7 @@ import {
   CHAVIN_CITY_BLOCKERS,
   CHAVIN_CITY_LAYOUT,
   CHAVIN_HERITAGE_SINCE,
+  CHAVIN_MAP_SIZE,
   CHAVIN_PHASE_PLAN,
 } from '../src/model/defs/chavinCity';
 
@@ -59,10 +60,10 @@ describe('Chavín architecture kit', () => {
   it('keeps the kit, the heritage proxies and the blockers in the same site frame', () => {
     const site = AUTHORED_SITES.chavin_site;
     const origin = site.origin!;
-    expect(origin).toEqual({ x: 128, z: 128 });
+    expect(origin).toEqual({ x: 160, z: 160 });
     for (const proxy of site.heritageProxies) {
-      expect(Math.abs(proxy.x - origin.x), `${proxy.id} x offset`).toBeLessThan(16);
-      expect(Math.abs(proxy.z - origin.z), `${proxy.id} z offset`).toBeLessThan(18);
+      expect(Math.abs(proxy.x - origin.x), `${proxy.id} x offset`).toBeLessThan(20);
+      expect(Math.abs(proxy.z - origin.z), `${proxy.id} z offset`).toBeLessThan(22);
     }
     // Each temple card sits on the piece the kit draws for it, and that piece blocks its own footprint.
     const at = (asset: string) => CHAVIN_CITY_LAYOUT.filter((p) => p.asset === asset);
@@ -106,6 +107,13 @@ describe('Chavín architecture kit', () => {
     expect(Math.abs(portada.z - a.z)).toBeLessThan(2);
   });
 
+  it('keeps La Banda east of the Mosna', () => {
+    // The site frame lands at (source + 32) × 1.25; the old source x ~160 sat on the temple bank.
+    const houses = CHAVIN_CITY_LAYOUT.filter((p) => (p.asset === 'house' || p.asset.startsWith('house_')) && p.x > 240);
+    expect(houses).toHaveLength(3);
+    for (const house of houses) expect(house.x).toBeGreaterThan(0.79 * CHAVIN_MAP_SIZE);
+  });
+
   it('paints the valley ground and reserves the highland flora', () => {
     const site = AUTHORED_SITES.chavin_site;
     expect(site.heightField?.ground?.size).toBeGreaterThan(0);
@@ -117,10 +125,13 @@ describe('Chavín architecture kit', () => {
   it('moves the Old and New Temple through the documented phases', () => {
     expect(CHAVIN_PHASE_PLAN.phases).toEqual([
       'old_temple_foundation',
+      'old_temple_wings',
       'old_temple',
       'new_temple_foundation',
+      'new_temple_body',
       'new_temple',
       'apogee',
+      'decline',
     ]);
     expect(CHAVIN_HERITAGE_SINCE.chavin_edificio_b).toBe('old_temple_foundation');
     expect(CHAVIN_HERITAGE_SINCE.chavin_edificio_a).toBe('new_temple_foundation');

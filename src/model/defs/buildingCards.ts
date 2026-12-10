@@ -51,7 +51,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito · ofrendas del templo',
     role: 'Almacenamiento',
     summary:
-      'El depósito guarda alimentos y bienes del templo. No es un término atestiguado en Chavín: es una abstracción del almacenamiento necesario para sostener peregrinaciones y ceremonias.',
+      'El depósito guarda alimentos, madera y piedra para la obra y las peregrinaciones. No es un término atestiguado en Chavín: es una abstracción del almacenamiento necesario para sostener el templo y sus ceremonias.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],

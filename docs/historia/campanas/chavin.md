@@ -26,14 +26,17 @@
 - **Desenlace documentado**: hacia 500–400 a.C. el centro dejó de funcionar como oráculo; su influencia se
   fragmentó en tradiciones regionales que dan paso al Intermedio Temprano.
 - **Nota**: **no hay guerra directa documentada** Chavín–Paracas; el emparejamiento es de coetaneidad.
-- **En el juego**: cuatro actos. El jugador entrega ofrendas en el Edificio B, completa el Templo Viejo,
-  recibe peregrinos, abre la feria, investiga el Peregrinaje al Lanzón, amplía el Templo Nuevo y despide
-  a la comunidad. El sitio usa un kit de arquitectura por fases (`old_temple_foundation`, `old_temple`,
-  `new_temple_foundation`, `new_temple`, `apogee`) orientado como el plano documentado: el Templo Viejo en U
-  abierto al este con la Plaza Circular entre sus brazos, el Templo Nuevo sobre el ala sur con la Portada en su
-  muro este y la Plaza Mayor delante; mampostería de hiladas anchas y delgadas alternas, cornisa y cabezas
-  clavas; viviendas de piedra alrededor y peregrinos que suben desde el vado del Mosna. El Lanzón del juego es una reconstrucción propia, no
-  la malla escaneada de CyArk.
+- **En el juego**: cuatro actos. El jugador entrega ofrendas de alimentos en el Edificio B, construye el
+  Depósito y dos andenes, reúne piedra, madera y comida para el Templo Viejo y lo levanta en dos turnos de
+  obra, recibe peregrinos, abre la feria, investiga el Peregrinaje al Lanzón, reúne los materiales del Templo
+  Nuevo y lo amplía en dos turnos más, y despide a la comunidad con el declive documentado. El sitio usa un kit
+  de arquitectura por fases (`old_temple_foundation`, `old_temple_wings`, `old_temple`,
+  `new_temple_foundation`, `new_temple_body`, `new_temple`, `apogee`, `decline`) orientado como el plano
+  documentado: el Templo Viejo en U abierto al este con la Plaza Circular entre sus brazos, el Templo Nuevo
+  sobre el ala sur con la Portada en su muro este y la Plaza Mayor delante; mampostería de hiladas anchas y
+  delgadas alternas, cornisa y cabezas clavas; viviendas de piedra alrededor y peregrinos que suben desde el
+  vado del Mosna. El Lanzón del juego es una reconstrucción propia, no la malla escaneada de CyArk. La
+  secuencia de las ampliaciones (alas → Edificio B; Edificio A → Portada) es una síntesis divulgativa.
 
 ## Tabla de certeza
 
@@ -46,9 +49,11 @@
 | Galerías, ductos y drenajes            | Documentado                                                                      | Una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada).                                                                   |
 | Lanzón                                 | Documentado; escaneo CyArk excluido                                              | Reconstrucción propia, baja en polígonos; no es la malla escaneada.                                                                                                           |
 | Confluencia Huachecsa–Mosna, Conchucos | Documentado / inferido                                                           | Dos ríos, terraza, laderas y niebla de altura.                                                                                                                                |
-| Peregrinación y ofrendas               | Documentado                                                                      | Objetivos de `deliver`, `hold` y feria; el recurso «plata» representa las ofrendas.                                                                                           |
-| Bienes exóticos                        | Documentado (pututos de strombus, spondylus, obsidiana, cerámica fina)           | Texto narrado; la plata no está documentada como ofrenda (metalurgia de oro laminado, plata solo en aleaciones).                                                              |
-| Secuencia exacta de construcción       | Debatida                                                                         | Fases de juego simplificadas y etiquetadas como síntesis divulgativa.                                                                                                         |
+| Peregrinación y ofrendas               | Documentado                                                                      | Objetivos de `deliver` de alimentos, `hold` y feria; las ofrendas son comida y trabajo, no plata.                                                                             |
+| Bienes exóticos                        | Documentado (pututos de strombus, spondylus, obsidiana, cerámica fina)           | Texto narrado; no se modelan conchas ni obsidiana. La plata solo costea la feria como abstracción de los bienes de intercambio, no es una ofrenda.                            |
+| Depósito, acopio y turnos de obra      | Abstracción jugable                                                              | El proyecto monumental (reunir piedra/madera/comida, iniciar desde la ficha y consumir lo guardado) es una síntesis jugable, no una secuencia fechada.                        |
+| Secuencia exacta de construcción       | Debatida                                                                         | Fases de juego simplificadas (`old_temple_wings`, `new_temple_body`) y etiquetadas como síntesis divulgativa.                                                                 |
+| Declive                                | Documentado                                                                      | Se retiran las ramadas de la feria y se apagan los fuegos; no se inventa un ritual de cierre (el sellado de Caral sí está documentado).                                       |
 | Fechas absolutas                       | Inicio debatido (Rick antes de 1200; Burger ~950 a.C.); final hacia 500–400 a.C. | Ventana c. 950–400 a.C.; el aviso del juego cita ambas escuelas.                                                                                                              |
 
 ## Fuentes

@@ -18,18 +18,22 @@ describe('campaign authored geography', () => {
       expect(layout!.base!.z, `${id} base z outside map`).toBeGreaterThan(BASE_MARGIN);
       expect(layout!.base!.z, `${id} base z outside map`).toBeLessThan(BASE_MAX);
 
+      const site = getAuthoredSite(layout!.site?.id);
       const features = [
         layout!.setpiece ? 'setpiece' : null,
         layout!.terrain?.river ? 'river' : null,
         layout!.terrain?.flats?.length ? 'flats' : null,
         layout!.canal ? 'canal' : null,
         layout!.decor ? 'decor' : null,
+        // An authored site owns its own heightfield, river and fords (Chavín).
+        site?.heightField?.river ? 'site-river' : null,
       ].filter(Boolean);
       expect(features.length, `${id} only has a procedural map`).toBeGreaterThan(0);
       const named = [
         layout!.terrain?.river?.name,
         ...(layout!.terrain?.flats?.map((flat) => flat.name) ?? []),
         layout!.canal?.name,
+        site?.label,
       ].filter(Boolean);
       expect(named.length, `${id} geography is unnamed`).toBeGreaterThan(0);
     }
@@ -48,7 +52,10 @@ describe('campaign authored geography', () => {
 
   it('pins the documented local features', () => {
     const byId = (id: string) => MISSIONS.find((m) => m.id === id)!;
-    expect(byId('m2_chavin').layout?.terrain?.river).toBeDefined();
+    expect(
+      getAuthoredSite(byId('m2_chavin').layout?.site?.id)?.heightField?.river,
+      'Chavín keeps its authored Huachecsa–Mosna channels',
+    ).toBeDefined();
     expect(byId('m4_wari').layout?.terrain?.flats?.length).toBeGreaterThan(0);
     expect(byId('m6_chimu_inca').layout?.canal).toBeDefined();
     expect(byId('m_cusco_1536').layout?.site?.id).toBe('cusco_inca_site');

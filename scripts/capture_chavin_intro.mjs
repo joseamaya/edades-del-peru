@@ -15,11 +15,11 @@ const OUT = path.join(process.cwd(), 'public', 'media', 'chavin');
 fs.mkdirSync(OUT, { recursive: true });
 
 const SHOTS = [
-  // The Old Temple's U and the Plaza Circular; the New Temple, its Portada and the Plaza Mayor at the apogee;
-  // the whole centre from higher up for the decline.
-  { id: 'intro-templo', phase: 'old_temple', at: [132, 118], height: 38, people: 5 },
-  { id: 'intro-nuevo', phase: 'apogee', at: [142, 130], height: 40, people: 10 },
-  { id: 'intro-declive', phase: 'apogee', at: [134, 122], height: 52, people: 2 },
+  // The Old Temple's U and the Plaza Circular; the New Temple, its Portada and the Plaza Mayor; the whole
+  // centre from higher up after the fair goes out. Coordinates are world metres on the 320 m map.
+  { id: 'intro-templo', phase: 'old_temple', at: [165, 147.5], height: 47.5, people: 5 },
+  { id: 'intro-nuevo', phase: 'new_temple', at: [177.5, 162.5], height: 50, people: 10 },
+  { id: 'intro-declive', phase: 'decline', at: [167.5, 152.5], height: 65, people: 2 },
 ];
 
 const { base, close } = await withViteServer();
@@ -53,7 +53,7 @@ try {
         g.trees.kitLod0Radius = 70;
         g.setSitePhase(shot.phase);
         for (let i = 0; i < shot.people; i++) {
-          g.spawnScriptedUnit('worker', 0, 146 + (i % 6) * 3, 106 + Math.floor(i / 6) * 3);
+          g.spawnScriptedUnit('worker', 0, 182.5 + (i % 6) * 3.75, 132.5 + Math.floor(i / 6) * 3.75);
         }
         g.camera.moveTo(shot.at[0], shot.at[1], true);
         g.camera.setHeight(shot.height);

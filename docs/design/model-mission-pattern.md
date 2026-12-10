@@ -61,23 +61,25 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
 
 ## 3. The map: a geographic transect
 
-- **Scale**: a model mission uses a **256 m** map and painted ground sampled every **2 m** (Caral and
-  Chavín: `GROUND_SIZE = 128` over 256 m). A worker must cross it in **130–160 s**; both use
-  `MissionDef.unitSpeedScale: 0.75` (1.8 m/s, ≈2:22): the transect still reads as travel, but walking
-  no longer drags (the 0.5 of the first pass, 3:33, felt slow in play). Any
-  exception is documented here, and `tests/campaign-scale.test.ts` enforces the numbers for the missions
-  listed as model missions.
-- **Exception: the 320 m maps (Yahuar Pampa, then Caral).** A playtest of the 20 missions found the 256 m
+- **Scale**: a model mission uses a **256 m** map and painted ground sampled every **2 m**
+  (`GROUND_SIZE = 128` over 256 m). A worker must cross it in **130–160 s**; the 256 m missions use
+  `MissionDef.unitSpeedScale: 0.75` (1.8 m/s, ≈2:22): the transect still reads as travel, but walking no
+  longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
+  the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
+  numbers for the missions listed as model missions.
+- **Exception: the 320 m maps (Yahuar Pampa, then Caral and Chavín).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
-  points span almost the whole width, is the one trial at 320 m: the field and every position authored on
+  points span almost the whole width, was the first trial at 320 m: the field and every position authored on
   256 m stretch by 1.25 (`YAHUAR_STRETCH`, `yahuarPoint`), while buildings, units and the kit offsets
   round each anchor keep their size, and `unitSpeedScale: 0.9` keeps the crossing at ≈2:28. Its painted
   ground stays at 128 samples (one every ~2.5 m). Caral followed on 2026-12-09 with the same recipe
   (`CARAL_STRETCH`, `caralPoint`, `caralCityPoint`; the river, coast and fords stretch in `sites.ts`, the
   heightmap keeps its 257 samples over 320 m), and used the extra room for the documented residential
-  sectors, Áspero's other huacas and Pueblo Nuevo rather than for longer walks. Extend it to other missions
-  only after playing it.
+  sectors, Áspero's other huacas and Pueblo Nuevo rather than for longer walks. Chavín followed on
+  2026-12-09 with the same recipe (`CHAVIN_STRETCH`, `chavinPoint`, `chavinLength`) and `unitSpeedScale: 0.9`,
+  when its two temple projects replaced the lighter hand-over acts. Extend it to other missions only after
+  playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the

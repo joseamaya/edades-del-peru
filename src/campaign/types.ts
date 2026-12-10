@@ -608,8 +608,8 @@ export interface MissionDef {
   timeOfDayValue?: number;
   startingEra: Era;
   /**
-   * Multiplier on every unit's base speed for campaign pacing (1 = the skirmish speeds). Caral and Chavín use 0.75
-   * so the 256 m transect reads as travel; the scout and every other unit scale in proportion.
+   * Multiplier on every unit's base speed for campaign pacing (1 = the skirmish speeds). Caral, Chavín and
+   * Yahuar Pampa use 0.9 on their 320 m maps so the transect reads as travel; every unit scales in proportion.
    */
   unitSpeedScale?: number;
   startingResources: Resources;
