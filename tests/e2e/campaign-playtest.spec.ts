@@ -1460,9 +1460,7 @@ test('plays m3 Moche with real movement, the Luna works and the elite exchange',
     }
     const feria = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_feria').pos);
     const marketSpot = g.findFreeSpot(feria.x, feria.z, 4);
-    const marketPlaced = marketSpot
-      ? g.executeCommand({ kind: 'place', building: 'market', x: marketSpot.x, z: marketSpot.z }, false)
-      : false;
+    if (marketSpot) g.executeCommand({ kind: 'place', building: 'market', x: marketSpot.x, z: marketSpot.z }, false);
     const market = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'market' && !b.dead) as any;
     if (market && builder) bot.build([builder.id], market.id);
     let marketWait = 0;
@@ -1523,17 +1521,6 @@ test('plays m3 Moche with real movement, the Luna works and the elite exchange',
       plaza,
       handed,
       gateBefore,
-      debug: {
-        feria: { x: Math.round(feria.x), z: Math.round(feria.z) },
-        marketSpot,
-        marketPlaced,
-        marketComplete: !!market?.constructionComplete,
-        smelterComplete: !!smelter?.constructionComplete,
-        researched,
-        workshopSilver: bot.resources().silver,
-        workshopWood: bot.resources().wood,
-        workersAlive: [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker').length,
-      },
       time: bot.time(),
       minutes: Math.round(bot.time() / 6) / 10,
       required: m.getObjectiveState('obj_intercambio'),
@@ -1547,7 +1534,6 @@ test('plays m3 Moche with real movement, the Luna works and the elite exchange',
     };
   });
 
-  console.log('[moche-pace]', JSON.stringify({ minutes: out.minutes, time: out.time }));
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.aborted, JSON.stringify(out)).toBeUndefined();
   expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);

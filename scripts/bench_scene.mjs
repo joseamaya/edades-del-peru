@@ -135,10 +135,12 @@ const BUDGETS = {
   // 2026-12-07: the expedition ramada and the Llalli battery clear their ground of trees, which the scatter
   // places elsewhere in view: kit 20,826 tris / 15 calls (--gpu).
   m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 590, kitTriangles: 21_500, kitDrawCalls: 19 },
-  // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
-  // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
-  // to 5,744 / 6 (the old 4-call cap predated it); the 8-call cap leaves two calls of headroom.
-  // 2026-12-05: the bench now waits for the algarrobo and sauce tree kits, which the kit counter includes:
+  // Moche valley opening on the 320 m map (the 256 m transect stretched ×1.25): the canal, the huacas, the
+  // works' quarries and the starting column. 2026-12-10 software: 530,520 / 352 (kit 115,228 / 22); the
+  // 550k / 125k cap leaves ~4 % / 8 % headroom. The late view measures 501,740 / 429 (kit 113,132 / 10) and
+  // the plaza battle 486,085 / 415 (kit 94,864 / 10). The 2026-12-05 hardware note below predates the 320 m
+  // stretch and the Luna's works.
+  // 2026-12-05: the bench waits for the algarrobo and sauce tree kits, which the kit counter includes:
   // 98,356 / 22 hardware, 88,624 / 22 software (the 12k / 8 cap predated them). The scene measured 765,774 /
   // 278 with `--gpu` (ground cover 200k, 16 rigged units 152k); with the cover culled to the view and far
   // rigs (units 51k): 460,018 / 278 hardware, 436,076 / 275 software. Ratcheted to ~7 % / 6 % headroom.

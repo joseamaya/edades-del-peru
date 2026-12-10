@@ -38,7 +38,7 @@
   cubre el templo antiguo en el primer turno; y el templo nuevo, con la fachada escalonada de frisos sobre la
   Plaza 1, al completar el segundo. Los frisos se pintan como registros de color, sin reproducir figuras; la
   Huaca del Sol, con su rampa al norte, y el núcleo urbano de conjuntos y talleres son plantas
-  representativas. La piedra de la obra sale de tres canteras autoradas en el apron sureste. El intercambio
+  representativas. La piedra de la obra sale de tres canteras autoradas en el sector sureste. El intercambio
   se entrega en el núcleo urbano, entre los talleres, no en el templo: las fuentes atestiguan el intercambio
   de élite, no una ofrenda ni una alianza. El epílogo retoma la fragmentación del poder moche del sur hacia
   800–850 d.C. El roster es de guerreros y **honderos** (`MUSKETEER`); no se añaden arqueros, y el arsenal y

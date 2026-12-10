@@ -28,7 +28,8 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * Arica in four acts, with the eastern forts' parapets and the Morro's last line raised by deliveries and work
  * turns; 81: Los reductos in four acts, with the truce's fascine trench and the field ambulance raised by
  * deliveries and work turns; 82: El brujo de los Andes in four acts, with the galgas above the pass and the
- * communities' depot raised by deliveries and work turns).
+ * communities' depot raised by deliveries and work turns; 83: Moche in four acts, with the Luna's
+ * Depósito-fed works and the urban-core exchange).
  */
 export const REPLAY_VERSION = 83;
 

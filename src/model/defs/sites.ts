@@ -84,7 +84,7 @@ import {
   MOCHE_RIVER_HALF_WIDTH,
   MOCHE_RIVER_PATH,
 } from './mocheHeightmap';
-import { MOCHE_MAP_SIZE, MOCHE_STRETCH, mocheLength, mochePoint } from './mocheSite';
+import { MOCHE_MAP_SIZE, mocheLength, mochePoint, mocheTransectLength } from './mocheSite';
 import {
   WARI_GROUND,
   WARI_GROUND_SIZE,
@@ -762,12 +762,12 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND },
       // The Moche river north of the huacas, with one ford to the strip beyond it.
       river: {
-        path: MOCHE_RIVER_PATH.map(([x, z]): [number, number] => [x * MOCHE_STRETCH, z * MOCHE_STRETCH]),
-        halfWidth: MOCHE_RIVER_HALF_WIDTH * MOCHE_STRETCH,
+        path: MOCHE_RIVER_PATH.map(([x, z]): [number, number] => [mocheTransectLength(x), mocheTransectLength(z)]),
+        halfWidth: mocheTransectLength(MOCHE_RIVER_HALF_WIDTH),
       },
       fords: MOCHE_FORDS.map((ford) => ({
-        z: ford.z * MOCHE_STRETCH,
-        halfWidth: ford.halfWidth * MOCHE_STRETCH,
+        z: mocheTransectLength(ford.z),
+        halfWidth: mocheTransectLength(ford.halfWidth),
       })),
     },
     pathCellSize: 1,

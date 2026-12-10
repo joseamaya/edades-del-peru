@@ -3,7 +3,7 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN, getAuthoredSite, isLatePeriod } from '../src/model/defs/sites';
 import { sampleAuthoredGround } from '../src/model/defs/authoredTerrain';
-import { MOCHE_COMPOSITION_SCALE, MOCHE_STRETCH } from '../src/model/defs/mocheSite';
+import { MOCHE_COMPOSITION_SCALE, mocheTransectLength } from '../src/model/defs/mocheSite';
 import { WARI_COMPOSITION_SCALE } from '../src/model/defs/wariSite';
 import { CHANCA_COMPOSITION_SCALE, YAHUAR_STRETCH } from '../src/model/defs/chancaSite';
 import { CHIMU_COMPOSITION_SCALE } from '../src/model/defs/chimuSite';
@@ -288,7 +288,7 @@ describe('authored campaign sites', () => {
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the huacas terrace is painted dirt').toBeGreaterThan(0.2);
     // The former 256 m sample points stretch with the 320 m map.
-    const at = (x: number, z: number) => ({ x: x * MOCHE_STRETCH, z: z * MOCHE_STRETCH });
+    const at = (x: number, z: number) => ({ x: mocheTransectLength(x), z: mocheTransectLength(z) });
     const beachAt = at(10, 128);
     const beach = sampleAuthoredGround(moche.heightField!, beachAt.x, beachAt.z)!;
     expect(beach[2], 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
@@ -298,7 +298,11 @@ describe('authored campaign sites', () => {
       let sum = 0;
       for (let i = 0; i < 5; i++)
         for (let j = 0; j < 5; j++)
-          sum += sampleAuthoredGround(moche.heightField!, x0 + i * 5 * MOCHE_STRETCH, z0 + j * 5 * MOCHE_STRETCH)![0];
+          sum += sampleAuthoredGround(
+            moche.heightField!,
+            x0 + mocheTransectLength(i * 5),
+            z0 + mocheTransectLength(j * 5),
+          )![0];
       return sum / 25;
     };
     const valley = at(70, 90);

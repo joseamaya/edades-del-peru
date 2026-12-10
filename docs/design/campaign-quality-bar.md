@@ -109,7 +109,9 @@ approved on 2026-11-23 (see the review record). m8
 was included in this pass. **m3–m9 meet the scale, opening and performance gates**; the m3, m4, m5, Tambotoco, Lima, La Junta and
 Arica intro renders are approved. Every render record in `src/art/manifest.json` is now approved: the five
 Caral education/tour records were reconciled and the three draft Workbench mission intros were removed. The
-art review is closed: all 18 site views were approved on 2026-11-23 and no render record is `reviewed: false`.
+manifest art review is closed: all 18 site views were approved on 2026-11-23 and no render record is
+`reviewed: false`. The m3 site's post-#745/320 m in-engine captures are a separate review, as its gold-master
+Art row records.
 
 **Tambotoco art pass (2026-11-16).** The ayllu kit now uses per-surface PBR detail (stone, rock, earth,
 plaster, thatch, wood, crops, people) with world-scale UVs; the cave is an arch in a scree apron, Huanacaure's
@@ -152,9 +154,10 @@ in-engine intro and epilogue, bench scenes and the scale guard).
    are Met (automated): Tambotoco fights the valley wave and visits the shrine and the gate through the HUD;
    Lima opens the Plaza Mayor card through the HUD and advances its tutorial. A manual no-cheat playtest
    remains recommended for all of them.
-3. **Art review:** closed on 2026-11-23 (see the Art review record): every site view approved, no render record
-   `reviewed: false`, and the Chavín kit approved on 2026-11-17. The `Vis` gate keeps its own Partial rows,
-   which track the optional Blender/lighting pass, not the site views.
+3. **Art review:** the `src/art/manifest.json` review closed on 2026-11-23 (see the Art review record): every
+   site view approved, no render record `reviewed: false`, and the Chavín kit approved on 2026-11-17. The m3
+   site rebuilt after #745 and stretched to 320 m keeps its own pending row for the new in-engine captures. The
+   `Vis` gate keeps its own Partial rows, which track the optional Blender/lighting pass, not the site views.
 4. **Model-mission rebuilds:** done for m3–m9 (2026-11-14), including m8. The quick wins are done too:
    m6's gate really closes (`canal_closed`) and m6b's victory holds Quipaipan and captures Huáscar instead
    of razing a building.

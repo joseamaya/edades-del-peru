@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { MOCHE_MAP_SIZE, mocheLength } from '../../../model/defs/mocheSite';
+import { MOCHE_CITY_ANCHOR, MOCHE_LUNA_WORKS, MOCHE_URBAN_CORE } from '../../../model/defs/mocheChimuCity';
 
 // Recuay's camp, its label and its terrain pad sit on the same anchor so they cannot drift apart. The
 // Recuay heartland is the Callejón de Huaylas, south-east of the Moche valley (Lau 2004): the camp and
@@ -12,11 +13,11 @@ const MOCHE_SITE_FOCUS = { x: 0.62, z: 0.38 } as const;
 const MOCHE_CANAL = { x: 0.45, z: 0.56 } as const;
 // The plaza the columns must reach: Plaza 1 in front of the Huaca de la Luna (MOCHE_CITY_ANCHOR), the same
 // point the huacas hold defends.
-const MOCHE_PLAZA = { ref: 'site' as const, dx: mocheLength(4), dz: -mocheLength(4) };
-// The foot of the Huaca de la Luna's façade on the plaza, where the temple works start.
-const MOCHE_LUNA = { ref: 'site' as const, dx: mocheLength(10), dz: -mocheLength(4) };
+const MOCHE_PLAZA = { dx: MOCHE_CITY_ANCHOR.x, dz: MOCHE_CITY_ANCHOR.z } as const;
+// The Luna's working tiers on the plaza, where the temple works start.
+const MOCHE_LUNA = { dx: MOCHE_LUNA_WORKS.x, dz: MOCHE_LUNA_WORKS.z } as const;
 // The urban core's workshops, where the elite exchange is handed over (the temple is not a market).
-const MOCHE_CORE = { ref: 'site' as const, dx: -mocheLength(19), dz: mocheLength(13) };
+const MOCHE_CORE = { dx: MOCHE_URBAN_CORE.x, dz: MOCHE_URBAN_CORE.z } as const;
 // The Plaza de intercambio the player raises beside the core in act IV, west of the site's build keepout
 // and on the buildable valley edge.
 const MOCHE_FERIA = { ref: 'site' as const, dx: -mocheLength(47), dz: mocheLength(23) };
@@ -26,7 +27,10 @@ const MOCHE_QUARRIES = [
   { x: 254, z: 172 },
   { x: 240, z: 176 },
 ] as const;
-const MOCHE_QUARRIES_CENTER = { x: 247, z: 169 } as const;
+const MOCHE_QUARRIES_CENTER = {
+  x: MOCHE_QUARRIES.reduce((sum, q) => sum + q.x, 0) / MOCHE_QUARRIES.length,
+  z: MOCHE_QUARRIES.reduce((sum, q) => sum + q.z, 0) / MOCHE_QUARRIES.length,
+} as const;
 const MOCHE_QUARRIES_RADIUS = 30;
 // Where the three Recuay columns enter the valley (south-east and east of the huacas, from the sierra
 // route toward Áncash): the dry quebrada south-east, the flank behind Cerro Blanco and the valley south.
@@ -45,7 +49,7 @@ const atSite = (p: { dx: number; dz: number }) => ({ x: MOCHE_SITE_AT.x + p.dx, 
 const MOCHE_BASE_AT = world(MOCHE_BASE);
 const MOCHE_ENEMY_AT = world(MOCHE_ENEMY_ANCHOR);
 const MOCHE_CANAL_AT = world(MOCHE_CANAL);
-const MOCHE_PLAZA_AT = atSite(MOCHE_PLAZA);
+const MOCHE_PLAZA_AT = MOCHE_CITY_ANCHOR;
 // The Luna's monumental project, as at Caral and Chavín: the Depósito feeds the crew and gives up the
 // turn's adobes (stone) and timber; the timer pauses (it does not reset) when the store runs short.
 const MOCHE_TURN_TIME = 20;
@@ -467,7 +471,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto II · La obra de la Luna',
           title: 'Un templo sobre otro',
           image: 'media/moche/intro-huacas.webp',
-          text: 'Cada generación rellenó el templo de la Luna y levantó otro encima. La comunidad elige primero el Depósito y los andenes, reúne piedra, madera y alimentos, y desde la ficha de la Huaca de la Luna pulsa «Iniciar construcción». Cada turno consume lo guardado; si el Depósito se vacía, la obra se detiene.',
+          text: 'Cada generación rellenó el templo de la Luna y levantó otro encima. La comunidad elige primero el Depósito y las chacras, reúne piedra, madera y alimentos, y desde la ficha de la Huaca de la Luna pulsa «Iniciar construcción». Cada turno consume lo guardado; si el Depósito se vacía, la obra se detiene.',
         },
         {
           type: 'dialogue',
