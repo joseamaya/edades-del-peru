@@ -77,7 +77,8 @@ describe('campaign educational content', () => {
     expect(caral.objectives.some((o) => o.buildingKind === BuildingKind.MARKET)).toBe(false);
     expect(caral.startingResources.silver).toBe(0);
     expect(caral.narrator).toBeTruthy();
-    expect(caral.layout?.site?.phase).toBe('foundation');
+    // Caral Alto is an empty, reserved terrace until the player starts the works.
+    expect(caral.layout?.site?.phase).toBe('terrace');
 
     // Only the first goal is visible; every act unlocks the next one.
     const required = caral.objectives.filter((o) => !o.optional);
@@ -89,8 +90,8 @@ describe('campaign educational content', () => {
         t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),
       ),
     );
-    // `requires` goals are started by the player from a field card (the communal assembly).
-    for (const o of caral.objectives.filter((objective) => objective.hidden && !objective.requires)) {
+    // `awaitsCall` goals are started by the player from a field card (the works, the communal assembly).
+    for (const o of caral.objectives.filter((objective) => objective.hidden && !objective.awaitsCall)) {
       expect(activated.has(o.id), `${o.id} is never activated`).toBe(true);
     }
 
@@ -104,9 +105,12 @@ describe('campaign educational content', () => {
     const phases = caral.triggers.flatMap((t) =>
       t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
     );
-    expect(phases).toEqual(['fill', 'finished', 'in_use', 'late', 'sealed']);
-    const deliveries = caral.objectives.filter((o) => o.kind === 'deliver');
-    for (const o of deliveries) expect(o.heritageId, o.id).toBe('caral_pyramid_mayor');
+    expect(phases).toEqual(['foundation', 'fill', 'finished', 'in_use', 'late', 'sealed']);
+    // The monument is raised from the communal store's stock: no hand-over at the site.
+    expect(caral.objectives.filter((o) => o.kind === 'deliver')).toEqual([]);
+    const start = caral.objectives.find((o) => o.startsAt)!;
+    expect(start.startsAt!.heritageId).toBe('caral_pyramid_mayor');
+    expect(start.requires).toBe('a3_acopio');
 
     const edu = getEducational('m1_caral')!;
     expect(edu.briefing?.length).toBeGreaterThan(20);

@@ -294,8 +294,11 @@ describe('headless authored-site collision', () => {
     );
     const house = CARAL_CITY_HOUSE_BLOCKERS[0]!;
     const camp = CARAL_CAMP_BLOCKERS[0]!;
-    // The house waits for `finished`, the camp stands from `foundation` until the city is in use.
+    // The terrace opens empty; the house waits for `finished`, the camp stands from `foundation` until the city
+    // is in use.
     expect(game.pathfinder.isWalkable(house.x, house.z)).toBe(true);
+    expect(game.pathfinder.isWalkable(camp.x, camp.z)).toBe(true);
+    game.setSitePhase('foundation');
     expect(game.pathfinder.isWalkable(camp.x, camp.z)).toBe(false);
     game.setSitePhase('in_use');
     expect(game.pathfinder.isWalkable(house.x, house.z)).toBe(false);
