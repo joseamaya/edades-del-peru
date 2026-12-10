@@ -91,7 +91,7 @@ describe('campaign authored geography', () => {
     expect(caral.layout?.setpiece).toBeUndefined();
     expect(caral.layout?.site?.id).toBe('caral_site');
     // The authored transect heightfield carves the sea, the Supe and its mouth.
-    expect(caral.map.size).toBe(256);
+    expect(caral.map.size).toBe(320);
     expect(caral.layout?.site?.buildKeepout?.length).toBe(4);
     const base = caral.layout!.base!;
     for (const rect of caral.layout!.site!.buildKeepout!) {

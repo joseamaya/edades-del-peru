@@ -3,6 +3,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PROP_IDS, type PropId, type PropPlacement } from '../model/defs/props';
 import type { KitModel } from './vegetationKit';
 
+/**
+ * Props scattered by the hundred draw their far LOD everywhere: the achupalla rosettes cover Caral's dunes
+ * (~100 of them, every one counted in each view) and at 216 triangles each cost ~20k; LOD1 (60) reads the same from the
+ * RTS camera.
+ */
+const KIT_PROP_LOD: Partial<Record<PropId, 0 | 1>> = { achupalla: 1 };
+
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
@@ -86,14 +93,14 @@ export class Props {
   }
 
   /**
-   * Draw `id` with a Blender kit model (LOD0: props are few and static). The procedural mesh keeps
-   * the placements (and its `count`) but is hidden.
+   * Draw `id` with a Blender kit model (LOD0: props are few and static; the numerous dune scatter uses its
+   * LOD1, see `KIT_PROP_LOD`). The procedural mesh keeps the placements (and its `count`) but is hidden.
    */
   attachKit(id: PropId, model: KitModel): void {
     const base = this.meshes.get(id);
     // Kit models are session-cached by the loader; Props only owns its meshes.
     if (this.disposed || !base || this.kitMeshes.has(id)) return;
-    const parts = model.lods[0].map((part) => {
+    const parts = model.lods[KIT_PROP_LOD[id] ?? 0].map((part) => {
       const mesh = new THREE.InstancedMesh(part.geometry, part.material, base.instanceMatrix.count);
       mesh.castShadow = base.castShadow;
       mesh.receiveShadow = true;
@@ -154,6 +161,13 @@ function buildPropGeometry(id: PropId): { geo: THREE.BufferGeometry; color: stri
       reed.applyMatrix4(new THREE.Matrix4().makeTranslation(Math.cos(a) * 0.14, 0, Math.sin(a) * 0.14));
       parts.push(reed);
     }
+  } else if (id === 'achupalla') {
+    // Fallback before the kit loads: a low grey-red rosette.
+    for (let i = 0; i < 2; i++) {
+      const rosette = new THREE.ConeGeometry(0.4 - i * 0.12, 0.3, 7);
+      rosette.translate(i * 0.45, 0.15, i * 0.2);
+      parts.push(rosette);
+    }
   } else if (id === 'rock') {
     for (let i = 0; i < 3; i++) {
       const r = 0.25 + 0.2 * (i % 2);
@@ -171,6 +185,15 @@ function buildPropGeometry(id: PropId): { geo: THREE.BufferGeometry; color: stri
   }
   const merged = mergeGeometries(parts, false)!;
   parts.forEach((p) => p.dispose());
-  const color = id === 'cactus' ? '#5f7a43' : id === 'rock' ? '#8a8378' : id === 'shrub' ? '#6d7a49' : '#9aa85c';
-  return { geo: merged, color, castShadow: id !== 'shrub' };
+  const color =
+    id === 'cactus'
+      ? '#5f7a43'
+      : id === 'rock'
+        ? '#8a8378'
+        : id === 'shrub'
+          ? '#6d7a49'
+          : id === 'achupalla'
+            ? '#9a7a62'
+            : '#9aa85c';
+  return { geo: merged, color, castShadow: id !== 'shrub' && id !== 'achupalla' };
 }

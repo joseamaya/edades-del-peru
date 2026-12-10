@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CARAL_KIT_BLOCKERS } from '../model/defs/caralCity';
 import { bus } from './EventBus';
 import { createRenderer, createPostFX, keepSkinningCurrent } from '../rendering/Renderer';
 import { PostFX } from '../rendering/PostFX';
@@ -105,7 +106,7 @@ import { SettlementOverlay } from '../rendering/SettlementOverlay';
 import { SettlementDressing } from '../rendering/SettlementDressing';
 import { VALLEY_FIELD_MARGIN, type CaralValleyPlan } from '../model/defs/caralValley';
 import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
-import { getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
+import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
@@ -138,6 +139,9 @@ import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
 
 /** When false the main loop does not auto-start, so tests can drive fixed steps from step 0. */
 let autoStart = true;
+/** Metres a scattered resource keeps from an authored Caral building's footprint. */
+const SCATTER_BLOCKER_MARGIN = 2.5;
+
 export function setAutoStart(value: boolean): void {
   autoStart = value;
 }
@@ -953,6 +957,17 @@ export class Game {
       const size = this.settings.mapSize;
       for (const r of site.keepout) {
         if (Math.abs(x - r.x * size) <= r.rx * size && Math.abs(z - r.z * size) <= r.rz * size) return true;
+      }
+    }
+    // Caral's kit houses, huacas, middens and hamlets stand outside the keepout: no tree, rock or field
+    // grows inside one (or so close that its crown leans on the wall).
+    if (this.siteDef?.id === 'caral_site') {
+      for (const b of CARAL_KIT_BLOCKERS) {
+        if (
+          Math.abs(x - b.x) <= b.w / 2 + SCATTER_BLOCKER_MARGIN &&
+          Math.abs(z - b.z) <= b.d / 2 + SCATTER_BLOCKER_MARGIN
+        )
+          return true;
       }
     }
     // The urban fabric sits outside the site's keepout; scatter keeps a yard off its houses.
@@ -1894,6 +1909,8 @@ export class Game {
 
   /** Register a building and paint its footprint wear into the terrain splat. */
   addBuilding(b: Building): void {
+    const drops = this.missionDef?.buildingDropTypes?.[b.kind];
+    if (drops) b.dropTypes = [...drops];
     this.buildings.set(b.id, b);
     if (!this.headless) {
       this.terrain.paintWear(b.pos.x, b.pos.z, b.radius * 1.6, 0.9);
@@ -2227,7 +2244,9 @@ export class Game {
     this.lastAmbienceAt = now;
     const kind = ambienceForSite(this.siteDef?.id, this.settings.mapType);
     const caralShore = kind === 'coast' && this.siteDef?.environs?.valley === 'caral';
-    const level = caralShore ? 1 - Math.max(0, Math.min(1, (target.x - 18) / 45)) : 0.7;
+    // The surf fades over the 45 m of beach east of the coastline (authored on the 256 m transect).
+    const shore = (target.x / CARAL_STRETCH - 18) / 45;
+    const level = caralShore ? 1 - Math.max(0, Math.min(1, shore)) : 0.7;
     this.audio.setAmbience(kind, level);
   }
 

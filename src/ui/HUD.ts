@@ -27,7 +27,7 @@ import {
   unitAvailableInPeriod,
   hasRequiredTechs,
 } from '../model/defs/units';
-import { TECHS, techAvailable } from '../model/defs/techs';
+import { TECHS, getTech, techAvailable } from '../model/defs/techs';
 import { uniqueTechsForCiv, uniqueUnitGapForCiv, uniqueUnitsForCiv } from '../model/defs/unique';
 import { ERA_DEFS } from '../model/defs/eras';
 import { PERIODS, getPeriod } from '../model/defs/periods';
@@ -2253,6 +2253,15 @@ export class HUD {
       const cost = el.querySelector('.cost');
       if (cost) cost.textContent = `${pct}% ✖`;
     });
+    this.gridEl.querySelectorAll('[data-research-idx]').forEach((el) => {
+      const item = b.researchQueue[Number((el as HTMLElement).dataset.researchIdx)];
+      if (!item) return;
+      const pct = Math.round(item.progress * 100);
+      const bar = el.querySelector('.progbar') as HTMLElement | null;
+      if (bar) bar.style.width = pct + '%';
+      const cost = el.querySelector('.cost');
+      if (cost) cost.textContent = `${pct}%`;
+    });
   }
 
   /** Mission-scoped role line for a commander card (Tarapacá's Cáceres is not only La Breña). */
@@ -2481,10 +2490,25 @@ export class HUD {
       );
     }
 
+    // research in progress (Caral's cotton nets at the communal store): a card with its progress bar
+    for (let i = 0; i < b.researchQueue.length; i++) {
+      const item = b.researchQueue[i];
+      const tech = getTech(item.tech);
+      if (!tech) continue;
+      const card = this.addCard(tech.icon ?? '📚', tech.name, `${Math.round(item.progress * 100)}%`, () => {}, {
+        disabled: true,
+        progress: item.progress,
+        hotkey: false,
+        cat: 'advance',
+      });
+      card.dataset.researchIdx = String(i);
+    }
+
     // technologies (institute)
     const techs = TECHS.filter(
       (t) =>
         t.building === b.kind &&
+        !b.researchQueue.some((q) => q.tech === t.id) &&
         techAvailable(t, this.game.settings.period, this.game.players[b.owner]?.civ) &&
         this.game.canResearchTech(t.id) &&
         !this.game.players[0].techs.has(t.id) &&

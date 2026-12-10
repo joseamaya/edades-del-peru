@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS } from '../src/core/Config';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { FISHERS_PER_GROUND, HARVEST_STAND_RANGE, type Unit } from '../src/entities/Unit';
 import { OrderKind, UnitKind } from '../src/core/types';
+import { caralLength } from '../src/model/defs/sites';
 
 const CARAL = MISSIONS.find((mission) => mission.id === 'm1_caral')!;
 
@@ -43,7 +44,7 @@ describe('Caral fishing grounds', () => {
         `missing authored fishing ground at (${x}, ${z})`,
       ).toBe(true);
     }
-    const sea = fish.filter((node) => node.pos.x < 30);
+    const sea = fish.filter((node) => node.pos.x < caralLength(30));
     expect(sea.length, 'the coast of Áspero needs its own grounds').toBeGreaterThanOrEqual(3);
   });
 
@@ -59,10 +60,13 @@ describe('Caral fishing grounds', () => {
       const z = anchor.z * game.settings.mapSize;
       expect(game.terrain.isSea(x, z), 'the authored banks are on the coast').toBe(true);
     }
-    expect(game.terrain.isSea(10, 165), 'the Áspero coast is sea').toBe(true);
-    expect(game.terrain.isSea(70, 90), 'the Supe channel is not sea').toBe(false);
-    expect(game.terrain.isRiver(70, 90), 'the Supe channel is river water').toBe(true);
-    expect(game.terrain.isRiver(10, 165), 'the Áspero sea is not river water').toBe(false);
+    // (10, 165) and (70, 90) on the 256 m transect.
+    const coast = { x: caralLength(10), z: caralLength(165) };
+    const channel = { x: caralLength(70), z: caralLength(90) };
+    expect(game.terrain.isSea(coast.x, coast.z), 'the Áspero coast is sea').toBe(true);
+    expect(game.terrain.isSea(channel.x, channel.z), 'the Supe channel is not sea').toBe(false);
+    expect(game.terrain.isRiver(channel.x, channel.z), 'the Supe channel is river water').toBe(true);
+    expect(game.terrain.isRiver(coast.x, coast.z), 'the Áspero sea is not river water').toBe(false);
   });
 
   it('gives every bank room for a fishing group and enough reserve for acts II-IV', () => {
@@ -109,7 +113,7 @@ describe('Caral fishing grounds', () => {
     // A bank north of the Áspero houses: the hamlet's walls now block the headless match too, so the
     // stress group uses a bank whose neighbouring banks stay reachable after the clicked one depletes.
     const sea = [...game.resourceNodes.values()].find(
-      (node) => node.kind === 'fishing' && !node.dead && node.pos.x < 30 && node.pos.z < 140,
+      (node) => node.kind === 'fishing' && !node.dead && node.pos.x < caralLength(30) && node.pos.z < caralLength(140),
     )!;
     game.executeCommand(
       {

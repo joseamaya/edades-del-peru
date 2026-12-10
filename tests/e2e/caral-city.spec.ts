@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { OPENING_BASE_CLEARANCE } from '../../src/core/Config';
-import { CARAL_FORDS } from '../../src/model/defs/caralHeightmap';
-import { CARAL_CIRCULAR_ALTAR, CARAL_SITE_BLOCKERS } from '../../src/model/defs/sites';
+import { CARAL_CIRCULAR_ALTAR, CARAL_SITE_BLOCKERS, CARAL_SUPE_FORDS } from '../../src/model/defs/sites';
 import {
   CARAL_CAMP_BLOCKERS,
   CARAL_CITY_BLOCKERS,
@@ -120,15 +119,16 @@ test('the Caral scenario loads the authored sacred-city site', { tag: '@smoke' }
       // Act I starts at Áspero, on the shore west of the valley.
       baseNearSea: base ? g.terrain.isWater(base.pos.x - 30, base.pos.z) : null,
       baseWest: base ? base.pos.x : null,
-      riverWest: g.terrain.isWater(4, 90),
-      cityDry: !g.terrain.isWater(164, 90),
-      upperDry: !g.terrain.isWater(164, 30),
-      lowerDry: !g.terrain.isWater(164, 152),
+      riverWest: g.terrain.isWater(5, 112.5),
+      cityDry: !g.terrain.isWater(205, 112.5),
+      upperDry: !g.terrain.isWater(205, 37.5),
+      lowerDry: !g.terrain.isWater(205, 190),
     };
   });
   expect(state.siteId).toBe('caral_site');
-  expect(state.focusX).toBeCloseTo(163.84 / 256, 3);
-  expect(state.focusZ).toBeCloseTo(53.184 / 256, 3);
+  // 320 m map: the focus keeps its offset from the Pyramid Mayor's anchor (205, 37.5).
+  expect(state.focusX).toBeCloseTo(204.84 / 320, 3);
+  expect(state.focusZ).toBeCloseTo(60.684 / 320, 3);
   expect(state.modelName).toBe('caral_site');
   expect(state.modelScale).toBeCloseTo(0.25, 3);
   expect(state.hiddenSourceLayers).toBe(0);
@@ -140,15 +140,15 @@ test('the Caral scenario loads the authored sacred-city site', { tag: '@smoke' }
   for (const count of state.resources) expect(count).toBe(0);
   expect(state.base).not.toBeNull();
   expect(state.baseNearSea).toBe(true);
-  expect(state.baseWest).toBeLessThan(50);
+  expect(state.baseWest).toBeLessThan(65);
   expect(state.riverWest).toBe(true);
   expect(state.cityDry).toBe(true);
   expect(state.upperDry).toBe(true);
   expect(state.lowerDry).toBe(true);
   expect(state.landmarkX).toBe(0);
   expect(state.landmarkZ).toBe(0);
-  expect(state.anchorX).toBe(164);
-  expect(state.anchorZ).toBe(30);
+  expect(state.anchorX).toBe(205);
+  expect(state.anchorZ).toBe(37.5);
   expect(errors).toEqual([]);
 });
 
@@ -209,23 +209,23 @@ test('the authored site blocks monument footprints without sealing the city', as
     // The finished city: every monument stands.
     g.setSitePhase('in_use');
     return {
-      mayor: g.pathfinder.isWalkable(164, 30),
-      anfiteatro: g.pathfinder.isWalkable(164, 152),
+      mayor: g.pathfinder.isWalkable(205, 37.5),
+      anfiteatro: g.pathfinder.isWalkable(205, 190),
       // The sunken circular plaza is blocked (issue 393); the ring north of its rim is open.
-      plaza: g.pathfinder.isWalkable(164, 52),
-      base: g.pathfinder.isWalkable(34, 172),
+      plaza: g.pathfinder.isWalkable(205, 59.5),
+      base: g.pathfinder.isWalkable(42.5, 215),
       // From Áspero across a ford of the Supe to the city.
-      route: g.pathfinder.pathfind(34, 172, 164, 52).length,
-      buildOnMayor: g.canPlace(164, 30, 4),
-      buildInValley: g.canPlace(48, 110, 4),
-      buildInGap: g.canPlace(166, 136.5, 4),
+      route: g.pathfinder.pathfind(42.5, 215, 205, 59.5).length,
+      buildOnMayor: g.canPlace(205, 37.5, 4),
+      buildInValley: g.canPlace(60, 137.5, 4),
+      buildInGap: g.canPlace(207.5, 170.6, 4),
       // The city in use: a quincha house of the architecture kit blocks its footprint.
       residentialWall: g.pathfinder.isWalkable(house.x, house.z),
-      openValley: g.pathfinder.isWalkable(48, 120),
-      baseBuildable: !!g.findFreeSpot(46, 165, 4),
+      openValley: g.pathfinder.isWalkable(60, 150),
+      baseBuildable: !!g.findFreeSpot(57.5, 206, 4),
       commandBlocked: (() => {
         const before = g.buildings.size;
-        const ok = g.executeCommand({ kind: 'place', building: 'house', x: 164, z: 30 });
+        const ok = g.executeCommand({ kind: 'place', building: 'house', x: 205, z: 37.5 });
         return { ok, before, after: g.buildings.size };
       })(),
     };
@@ -543,6 +543,7 @@ test(
       const departure = g.resolveMissionPoint({ ref: 'departure', dx: 0, dz: 0 });
       return {
         opening: { x: node.pos.x, z: node.pos.z },
+        baseDistance: Math.hypot(node.pos.x - base.x, node.pos.z - base.z),
         departureDistance: Math.hypot(node.pos.x - departure.x, node.pos.z - departure.z),
         navRadius: node.navRadius,
         centerBlocked: !g.pathfinder.isWalkable(node.pos.x, node.pos.z),
@@ -553,8 +554,9 @@ test(
       };
     });
     expect(state.navRadius).toBeGreaterThan(3);
-    expect(state.opening.x).toBeCloseTo(50, 3);
-    expect(state.opening.z).toBeCloseTo(192, 3);
+    // The nearest outcrop is the scatter's (320 m map): on Áspero's rise, a short walk from the base.
+    expect(state.opening.x).toBeLessThan(70);
+    expect(state.baseDistance).toBeLessThan(40);
     expect(state.departureDistance, 'the opening quarry clears the Act IV departure').toBeGreaterThan(
       state.navRadius + 1,
     );
@@ -758,7 +760,7 @@ test('the valley paints the Áspero approach and grows edge groves without gamep
         targetHeight: g.terrain.getHeight(target.x, target.z),
       };
     },
-    { fords: CARAL_FORDS },
+    { fords: CARAL_SUPE_FORDS },
   );
   expect(state.approaches).toBe(1);
   expect(state.groves).toBeGreaterThanOrEqual(8);
@@ -819,15 +821,15 @@ test('the authored site blocks every solid monument and leaves the plaza ring wa
       const p = g.pathfinder;
       const inside = (x: number, z: number) =>
         blockers.find((b: any) => Math.abs(x - b.x) <= b.w / 2 && Math.abs(z - b.z) <= b.d / 2);
-      const path = p.pathfind(139, 30, 189, 30);
-      const aimed = p.pathfind(139, 30, 164, 30);
+      const path = p.pathfind(173.75, 37.5, 236.25, 37.5);
+      const aimed = p.pathfind(173.75, 37.5, 205, 37.5);
       const aimedEnd = aimed[aimed.length - 1];
       return {
         navCell: p.grid.cell,
         monuments: blockers.filter((b: any) => !p.isWalkable(b.x, b.z)).length,
         path: path.map((pt: any) => ({ x: pt.x, z: pt.z })),
         // The sunken circular plaza is blocked (issue 393); the approach north of its rim stays open.
-        open: p.isWalkable(164, 100) && p.isWalkable(164, 52),
+        open: p.isWalkable(205, 125) && p.isWalkable(205, 59.5),
         altar: p.isWalkable(altar.x, altar.z),
         pathCrosses: path.filter((pt: any) => inside(pt.x, pt.z)).length,
         aimedInside: aimedEnd ? !!inside(aimedEnd.x, aimedEnd.z) : false,
@@ -854,10 +856,10 @@ test('the started complexes block from foundation; their cards wait for finished
     const g = (window as unknown as { game: any }).game;
     const p = g.pathfinder;
     const read = () => ({
-      central: p.isWalkable(131.5, 57.5),
-      amphitheatre: p.isWalkable(164, 151.65),
-      mayor: p.isWalkable(164, 30),
-      huaca: p.isWalkable(40, 148),
+      central: p.isWalkable(164.4, 71.9),
+      amphitheatre: p.isWalkable(205, 189.6),
+      mayor: p.isWalkable(205, 37.5),
+      huaca: p.isWalkable(50, 185),
       centralCard: g.heritageStanding('caral_pyramid_central'),
     });
     const opening = { phase: g.sitePhase, ...read() };
@@ -994,8 +996,12 @@ test('a fisher ordered to a tree does not return to the sea when the tree is tak
       { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: liveTree.id }, clear: true },
       false,
     );
-    // The new tree can be ~60 world units away; the order must walk there at the mission's halved speed.
-    const travelBudget = 60 / g.unitSpeedScale;
+    // The new tree can be far on the 320 m map: walk the path there at the mission's speed, plus the chop.
+    const treePath = g.pathfinder.pathfind(worker.pos.x, worker.pos.z, liveTree.pos.x, liveTree.pos.z);
+    let treeDistance = 0;
+    for (let i = 1; i < treePath.length; i++)
+      treeDistance += Math.hypot(treePath[i].x - treePath[i - 1].x, treePath[i].z - treePath[i - 1].z);
+    const travelBudget = Math.max(60, treeDistance * 1.5 + 20) / g.unitSpeedScale;
     for (let i = 0; i < 20 * travelBudget && worker.gatherCarry.wood <= 0; i++) {
       g.update(0.05, t);
       t += 0.05;
@@ -1085,7 +1091,7 @@ test('a Caral Blender pyramid opens an educational field card', async ({ page })
   await page.evaluate(() => document.querySelector('#ed-tutorial')?.remove());
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    g.camera.moveTo(164, 34, true);
+    g.camera.moveTo(205, 42.5, true);
     g.camera.setHeight(48);
     g.camera.update(1, 0);
   });
@@ -1368,10 +1374,10 @@ test('the sea keeps its level while the Supe follows the drought and the flood',
       offset: g.water.uniforms.inlandOffset.value as number,
       useCoast: g.water.uniforms.useCoast.value as number,
       seasonDry: g.terrain.mesh.material.uniforms.seasonDry.value as number,
-      seaSurface: g.waterSurfaceAt(10, 128) as number,
-      riverSurface: g.waterSurfaceAt(70, 128) as number,
-      fordWater: g.terrain.isWater(70, 64) as boolean,
-      fordWalkable: g.pathfinder.isWalkable(70, 64) as boolean,
+      seaSurface: g.waterSurfaceAt(12.5, 160) as number,
+      riverSurface: g.waterSurfaceAt(87.5, 160) as number,
+      fordWater: g.terrain.isWater(87.5, 80) as boolean,
+      fordWalkable: g.pathfinder.isWalkable(87.5, 80) as boolean,
     };
   });
   expect(out.meshY, 'the water plane is not moved as a whole').toBe(out.seaY);

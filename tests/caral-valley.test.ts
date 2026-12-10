@@ -6,10 +6,14 @@ import {
   type CaralValleyQuery,
   type CaralValleyPlan,
 } from '../src/model/defs/caralValley';
+import { caralPoint } from '../src/model/defs/sites';
 
-const BASE = { x: 42, z: 172 };
-/** The Supe's north-south reach in the transect map. */
-const supe = (x: number) => x >= 66 && x <= 74;
+/** Points authored on the 256 m transect, on the 320 m map. */
+const BASE = caralPoint({ x: 42, z: 172 });
+/** The Supe's north-south reach (x 66–74 on the transect) and its southern ford (z 150 ± 4.5). */
+const SUPE = { west: 82.5, east: 92.5, x: 87.5 };
+const FORD = { z: 187.5, halfWidth: 5.625 };
+const supe = (x: number) => x >= SUPE.west && x <= SUPE.east;
 
 function valleyQuery(overrides: Partial<CaralValleyQuery> = {}): CaralValleyQuery {
   return {
@@ -25,7 +29,7 @@ function valleyQuery(overrides: Partial<CaralValleyQuery> = {}): CaralValleyQuer
 
 describe('Caral valley plan', () => {
   it('is deterministic and keeps fields on open, flat ground', () => {
-    const siteTarget = { x: 74, z: 151 };
+    const siteTarget = caralPoint({ x: 74, z: 151 });
     const a = planCaralValley(7, BASE, valleyQuery(), siteTarget);
     const b = planCaralValley(7, BASE, valleyQuery(), siteTarget);
     expect(b).toEqual(a);
@@ -39,13 +43,13 @@ describe('Caral valley plan', () => {
   });
 
   it('paints one approach through the southern Supe ford, clear of the fields', () => {
-    const river = valleyQuery({ isWater: (x, z) => x >= 66 && x <= 74 && Math.abs(z - 150) > 4.5 });
-    const plan = planCaralValley(7, BASE, river, { x: 141, z: 151 });
+    const river = valleyQuery({ isWater: (x, z) => supe(x) && Math.abs(z - FORD.z) > FORD.halfWidth });
+    const plan = planCaralValley(7, BASE, river, caralPoint({ x: 141, z: 151 }));
     expect(plan.approaches).toHaveLength(1);
     const route = plan.approaches[0]!;
     expect(route.id).toBe('aspero');
     expect(route.points.length).toBeGreaterThan(5);
-    expect(route.points.some((p) => Math.abs(p.z - 150) < 0.01 && Math.abs(p.x - 70) < 1)).toBe(true);
+    expect(route.points.some((p) => Math.abs(p.z - FORD.z) < 0.01 && Math.abs(p.x - SUPE.x) < 1.25)).toBe(true);
     for (let i = 1; i < route.points.length; i++) {
       const from = route.points[i - 1]!;
       const to = route.points[i]!;
@@ -54,7 +58,7 @@ describe('Caral valley plan', () => {
         const t = step / steps;
         const x = from.x + (to.x - from.x) * t;
         const z = from.z + (to.z - from.z) * t;
-        if (Math.abs(z - 150) > 4.5) expect(river.isWater(x, z), `${x},${z}`).toBe(false);
+        if (Math.abs(z - FORD.z) > FORD.halfWidth) expect(river.isWater(x, z), `${x},${z}`).toBe(false);
         for (const field of plan.fields) {
           expect(Math.max(Math.abs(x - field.x), Math.abs(z - field.z))).toBeGreaterThan(field.size / 2 + 1.2);
         }
@@ -63,10 +67,10 @@ describe('Caral valley plan', () => {
   });
 
   it('grows two small tree species on the valley edge, outside the approach and other props', () => {
-    const plan = planCaralValley(7, BASE, valleyQuery(), { x: 141, z: 151 });
+    const plan = planCaralValley(7, BASE, valleyQuery(), caralPoint({ x: 141, z: 151 }));
     expect(plan.groves.length).toBeGreaterThan(12);
     expect(new Set(plan.groves.map((g) => g.species))).toEqual(new Set(['algarrobo', 'sauce']));
-    expect(planCaralValley(7, BASE, valleyQuery(), { x: 141, z: 151 }).groves).toEqual(plan.groves);
+    expect(planCaralValley(7, BASE, valleyQuery(), caralPoint({ x: 141, z: 151 })).groves).toEqual(plan.groves);
     const route = plan.approaches[0]!;
     for (const grove of plan.groves) {
       expect(grove.scale).toBeGreaterThan(0.8);
@@ -84,7 +88,7 @@ describe('Caral valley plan', () => {
         ).toBeGreaterThan(3.3);
       }
     }
-    const occupied = planCaralValley(7, BASE, valleyQuery({ isOccupied: () => true }), { x: 141, z: 151 });
+    const occupied = planCaralValley(7, BASE, valleyQuery({ isOccupied: () => true }), caralPoint({ x: 141, z: 151 }));
     expect(occupied.groves).toHaveLength(0);
   });
 
@@ -99,7 +103,7 @@ describe('Caral valley plan', () => {
   });
 
   it('rejects plots and fields that are underwater', () => {
-    const plan = planCaralValley(7, BASE, valleyQuery({ isWater: () => true }), { x: 74, z: 151 });
+    const plan = planCaralValley(7, BASE, valleyQuery({ isWater: () => true }), caralPoint({ x: 74, z: 151 }));
     expect(plan.fields).toHaveLength(0);
     expect(plan.roads).toHaveLength(0);
   });

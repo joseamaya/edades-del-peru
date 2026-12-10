@@ -21,6 +21,11 @@ Pieces and their evidence (docs/historia/campanas/caral.md, docs/historia/civili
 - Áspero house. Documented: cotton nets and gourd floats. Assumed: the drying rack and its place.
 - Fair tent. Documented: postholes of temporary tents in the open plazas. Assumed: the frame and the
   reed-mat cover (the covering material is not documented).
+- Huanca. Documented: a standing monolith 2.15 m tall between the Pirámide de la Galería and the
+  Pirámide de la Huanca (Shady 2006). Assumed: its section, the packing stones at its foot and the
+  slight enlargement (1.16) to the game's people.
+- Midden. Documented: refuse dumped behind the houses and burnt, and the large ash and shell middens
+  of Áspero (Shady 2006; ZAC, Áspero). Assumed: the mound's shape and size.
 
 Game-safe output: Principled BSDF only, flat colours (no textures), irregularity in geometry noise and
 a COLOR_0 tint (darker near the ground and per face), at most 8 materials for the whole kit. Units are
@@ -794,6 +799,49 @@ def stone_yard(mats, lod):
     return bm, [mats['stone']]
 
 
+def huanca(mats, lod):
+    """The Huanca: a standing stone between the Galería and the Huanca pyramids.
+
+    Documented: a monolith 2.15 m tall (Shady 2006). Assumed: a rough four-sided slab, wider than deep,
+    leaning slightly, set in a ring of packing stones; 2.5 game units tall (2.15 m at the game's people).
+    """
+    bm = bmesh.new()
+    # One block, so the body takes the plain earth-and-wear tile: the dry-stone tile read as coursed masonry.
+    order = ['earth', 'stone']
+    h = 2.5
+    cuts = 2 if lod == 0 else 0
+    rough_box(bm, (0.0, 0.0, h / 2 - 0.1), (1.0, 0.5, h + 0.2), 0, cuts, 0.07 if lod == 0 else 0.0, 140, batter=0.18)
+    box(bm, (0.0, 0.0, 0.02), (2.0, 1.6, 0.12), 0)
+    if lod == 0:
+        for k in range(7):  # packing stones round the foot
+            a = k / 7 * math.tau
+            blob(bm, (math.cos(a) * 0.72, math.sin(a) * 0.5, 0.1), (0.2, 0.16, 0.13), 5, 3, 0.25, 150 + k, 1)
+    return bm, [mats[k] for k in order]
+
+
+def midden(mats, lod):
+    """A refuse midden: a low mound of ash and shell with burnt stones, at the edge of a settlement.
+
+    Documented: refuse dumped and burnt behind the dwellings, and the ash and shell middens of Áspero
+    (anchoveta, mussels; Shady 2006). Assumed: a 5 x 3.6 mound 0.8 high with shell drifts on its flanks.
+    """
+    bm = bmesh.new()
+    order = ['earth', 'plaster_early', 'stone']
+    segs, rings = (10, 5) if lod == 0 else (7, 3)
+    blob(bm, (0.0, 0.0, -0.1), (2.5, 1.8, 0.9), segs, rings, 0.12, 160, 0)
+    blob(bm, (1.1, 0.5, 0.05), (1.3, 1.0, 0.55), segs, rings, 0.15, 161, 0)
+    if lod == 0:
+        rng = random.Random(162)
+        for k in range(9):  # pale shell drifts on the flanks
+            a = rng.random() * math.tau
+            r = 1.2 + rng.random() * 0.9
+            blob(bm, (math.cos(a) * r, math.sin(a) * r * 0.75, 0.12), (0.45, 0.3, 0.12), 6, 3, 0.2, 170 + k, 1)
+        for k in range(5):  # burnt stones
+            a = rng.random() * math.tau
+            blob(bm, (math.cos(a) * 2.2, math.sin(a) * 1.6, 0.08), (0.18, 0.15, 0.12), 5, 3, 0.25, 190 + k, 2)
+    return bm, [mats[k] for k in order]
+
+
 ASSETS = {
     'pyramid_mayor': lambda mats, lod: pyramid_mayor(mats, lod, 'in_use'),
     'pyramid_mayor_phase1': lambda mats, lod: pyramid_mayor(mats, lod, 'foundation'),
@@ -813,6 +861,8 @@ ASSETS = {
     'stone_yard': stone_yard,
     'pyramid_small_phase1': pyramid_small_phase1,
     'survey_stake': survey_stake,
+    'huanca': huanca,
+    'midden': midden,
 }
 
 
@@ -929,6 +979,8 @@ CONFIDENCE = {
     'stone_yard': 'inferred',
     'pyramid_small_phase1': 'inferred',
     'survey_stake': 'inferred',
+    'huanca': 'inferred',
+    'midden': 'inferred',
 }
 
 

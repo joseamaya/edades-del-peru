@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { HERITAGE_BUILDINGS } from '../src/model/defs/heritage';
-import { CARAL_RIVER_HALF_WIDTH, CARAL_RIVER_PATH } from '../src/model/defs/caralHeightmap';
+import { CARAL_RIVER, caralLength } from '../src/model/defs/sites';
 import { canalIrrigationAt } from '../src/model/defs/canal';
 import {
   buildCanalGeometry,
@@ -39,12 +39,17 @@ describe('Caral communal canal', () => {
     const path = canalPath();
     expect(path.length).toBeGreaterThanOrEqual(4);
     const intake = path[0];
-    const river = CARAL_RIVER_PATH as readonly XZPoint[];
-    expect(distanceToPolyline(intake.x, intake.z, river)).toBeLessThan(CARAL_RIVER_HALF_WIDTH + 2.5);
-    // The trace heads west into the valley fields, away from the river.
+    const river = CARAL_RIVER.path as readonly XZPoint[];
+    // The intake starts in the river channel, so the water visibly comes from the Supe.
+    expect(distanceToPolyline(intake.x, intake.z, river)).toBeLessThan(CARAL_RIVER.halfWidth);
+    // The trace runs downstream across the floodplain, away from the river and up the valley from Áspero
+    // (the coast is the map's west edge; Áspero's huaca stands near x 50, z 185).
     const end = path[path.length - 1];
-    expect(end.x).toBeLessThan(intake.x);
-    expect(end.z).toBeGreaterThan(120);
+    expect(end.z).toBeGreaterThan(intake.z + 40);
+    expect(distanceToPolyline(end.x, end.z, river)).toBeGreaterThan(distanceToPolyline(intake.x, intake.z, river) + 10);
+    for (const point of path) expect(Math.hypot(point.x - 50, point.z - 185)).toBeGreaterThan(40);
+    // Past the intake the whole trace runs on the left (Caral) bank.
+    expect(Math.min(...path.slice(1).map((point) => point.x))).toBeGreaterThan(caralLength(70));
   });
 
   it('irrigates along the whole trace and nowhere else', () => {

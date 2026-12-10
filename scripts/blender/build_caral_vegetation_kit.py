@@ -2,7 +2,8 @@
 
 Species and zones come from the dossier (docs/historia/campanas/caral.md): huarango (Prosopis,
 used by the game's ``algarrobo`` tree variant), riverbank willow (``sauce``), caña brava, carrizo
-and totora. Shapes follow the vertical-slice diorama (scripts/blender/build_caral_slice.py) but are
+and totora; and the achupalla (Tillandsia), the grey-red bromeliad of the dunes and hills round the
+city (Shady 2006: a terrace "covered by dunes with red bromeliads"). Shapes follow the vertical-slice diorama (scripts/blender/build_caral_slice.py) but are
 cut down to the per-species triangle budgets, with game-safe materials: Principled BSDF only,
 flat colours or a small generated leaf texture (alpha-masked), per-card tint in COLOR_0 and
 crown-aware custom normals so the cards shade as one volume.
@@ -43,6 +44,7 @@ BUDGETS = {
     'carrizo': (400, 120),
     'totora': (400, 120),
     'pacae': (1100, 320),
+    'achupalla': (400, 120),
 }
 
 # The provenance gate: species and zones come from the dossier; the pacae shrub itself is a
@@ -54,6 +56,8 @@ CONFIDENCE = {
     'carrizo': 'documented',
     'totora': 'documented',
     'pacae': 'inferred',
+    # The plant and its dunes are documented; the clump of rosettes is a reconstruction.
+    'achupalla': 'inferred',
 }
 SOURCES = ['docs/historia/campanas/caral.md', 'docs/historia/civilizaciones/caral.md']
 
@@ -151,6 +155,8 @@ def build_materials():
         'plume': mat_cards('MAT-Kit_Plume', V(PAL['cane']).lerp(V(PAL['cotton']), 0.35), plume_tex),
         'pacae_leaf': mat_cards('MAT-Kit_PacaeLeaf', V(PAL['huarango']) * 1.35, pacae_tex),
         'pacae_pod': mat_basic('MAT-Kit_PacaePod', V(PAL['reed_green']) * 1.45, 0.8),
+        # Silvery grey-green leaves flushed red on the dunes (Tillandsia latiflora, "achupalla roja").
+        'achupalla': mat_basic('MAT-Kit_Achupalla', V(PAL['lomas']).lerp(V(PAL['red']), 0.45), 0.85),
     }
 
 
@@ -281,6 +287,23 @@ def totora(mats, lod):
     return kit, [mats['reed']], None
 
 
+def achupalla(mats, lod):
+    """Achupalla: a clump of rootless Tillandsia rosettes lying on the sand, narrow arching leaves."""
+    rng = random.Random(17)
+    kit = slice_kit.new_kit()
+    rosettes = [(0.0, 0.0, 0.32), (0.55, 0.2, 0.24), (-0.4, 0.38, 0.22), (0.1, -0.5, 0.2)]
+    if lod == 1:
+        rosettes = rosettes[:2]
+    for cx, cy, size in rosettes:
+        leaves = 9 if lod == 0 else 5
+        for k in range(leaves):
+            ang = k / leaves * math.tau + rng.uniform(-0.2, 0.2)
+            reach = size * rng.uniform(1.4, 1.9)
+            slice_kit.kblade(kit, (cx, cy, -0.02), size * rng.uniform(0.6, 0.9),
+                             (math.cos(ang) * reach, math.sin(ang) * reach), 0.045, 0, bend=1.1)
+    return kit, [mats['achupalla']], None
+
+
 SPECIES = {
     'huarango': huarango,
     'sauce': sauce,
@@ -288,6 +311,7 @@ SPECIES = {
     'carrizo': lambda mats, lod: cane_clump(mats, lod, 14, 2.0, 0.8, 2, False, 14),
     'totora': totora,
     'pacae': pacae,
+    'achupalla': achupalla,
 }
 
 

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import achupallaLod0 from '../assets/vegetation/caral/caral_achupalla_lod0.glb?url';
+import achupallaLod1 from '../assets/vegetation/caral/caral_achupalla_lod1.glb?url';
 import canaBravaLod0 from '../assets/vegetation/caral/caral_cana_brava_lod0.glb?url';
 import canaBravaLod1 from '../assets/vegetation/caral/caral_cana_brava_lod1.glb?url';
 import carrizoLod0 from '../assets/vegetation/caral/caral_carrizo_lod0.glb?url';
@@ -32,7 +34,17 @@ import type { PropId } from '../model/defs/props';
  * mesh per material (bark/stems and alpha-masked leaf or plume cards).
  */
 export type VegetationKitId =
-  'huarango' | 'sauce' | 'cana_brava' | 'carrizo' | 'totora' | 'pacae' | 'molle' | 'pacay' | 'ichu' | 'rock';
+  | 'huarango'
+  | 'sauce'
+  | 'cana_brava'
+  | 'carrizo'
+  | 'totora'
+  | 'pacae'
+  | 'achupalla'
+  | 'molle'
+  | 'pacay'
+  | 'ichu'
+  | 'rock';
 
 /** Kit LOD0 radii by pack; a pack owns its own policy. */
 export const KIT_LOD0_RADIUS = 45;
@@ -49,6 +61,7 @@ const VEGETATION_KIT_URLS: Record<VegetationKitId, { lod0: string; lod1: string 
   carrizo: { lod0: carrizoLod0, lod1: carrizoLod1 },
   totora: { lod0: totoraLod0, lod1: totoraLod1 },
   pacae: { lod0: pacaeLod0, lod1: pacaeLod1 },
+  achupalla: { lod0: achupallaLod0, lod1: achupallaLod1 },
   molle: { lod0: molleLod0, lod1: molleLod1 },
   pacay: { lod0: pacayLod0, lod1: pacayLod1 },
   ichu: { lod0: ichuLod0, lod1: ichuLod1 },
@@ -80,6 +93,7 @@ export const KIT_PROPS: Partial<Record<PropId, VegetationKitId>> = {
   totora: 'totora',
   cana_brava: 'cana_brava',
   carrizo: 'carrizo',
+  achupalla: 'achupalla',
 };
 
 /**

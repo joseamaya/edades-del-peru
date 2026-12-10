@@ -288,6 +288,8 @@ export class Unit {
   attackCooldown = 0;
   /** Presentation-only hit reaction timer; set by damage, never read by the simulation. */
   hitReact = 0;
+  /** Presentation only: idle inside an active work turn (Caral's platform fill), so it plays the build clip. */
+  siteWork = false;
   gatherCarry: Resources = { ...ZERO_RESOURCES };
   carryCapacity = 10;
   private gatherTimer = 0;

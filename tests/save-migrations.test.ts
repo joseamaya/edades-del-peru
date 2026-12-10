@@ -50,7 +50,7 @@ describe('save migrations', () => {
     oldM9.settings = { missionId: 'm9_guerra_pacifico' } as never;
     expect(migrateSave(oldM9).status).toBe('too-old');
     const other = snapshot(4);
-    other.settings = { missionId: 'm1_caral', mapSize: 192 } as never;
+    other.settings = { missionId: 'm2_chavin', mapSize: 192 } as never;
     expect(migrateSave(other).status).toBe('migrated');
     // m7 moved from 192 m to 256 m on the next version; its old coordinates are not honest either.
     const oldM7 = snapshot(5);
@@ -235,6 +235,13 @@ describe('save migrations', () => {
     const m2V29 = snapshot(29);
     m2V29.settings = { missionId: 'm2_chavin' } as never;
     expect(migrateSave(m2V29).status).toBe('migrated');
+    // Caral moved onto a 320 m map.
+    const oldM1 = snapshot(30);
+    oldM1.settings = { missionId: 'm1_caral' } as never;
+    expect(migrateSave(oldM1).status).toBe('too-old');
+    const m2V30 = snapshot(30);
+    m2V30.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(m2V30).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

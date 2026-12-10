@@ -1,0 +1,75 @@
+{
+  "asset_id": "caral_midden",
+  "source_scene": "scenes/caral_architecture_kit.blend",
+  "script": "scripts/blender/build_caral_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 476,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_Earth",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone"
+      ],
+      "bounds": {
+        "min": [
+          -2.364,
+          -1.898,
+          -0.966
+        ],
+        "max": [
+          2.435,
+          1.834,
+          0.718
+        ],
+        "size": [
+          4.798,
+          3.732,
+          1.685
+        ]
+      },
+      "file": "caral_midden_lod0.glb",
+      "bytes": 52440
+    },
+    "LOD1": {
+      "triangles": 56,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Arch_Earth"
+      ],
+      "bounds": {
+        "min": [
+          -2.0,
+          -1.512,
+          -0.966
+        ],
+        "max": [
+          2.243,
+          1.562,
+          0.718
+        ],
+        "size": [
+          4.242,
+          3.074,
+          1.685
+        ]
+      },
+      "file": "caral_midden_lod1.glb",
+      "bytes": 7344
+    }
+  }
+}
