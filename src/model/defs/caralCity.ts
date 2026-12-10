@@ -470,48 +470,95 @@ export const CARAL_CITY_HOUSE_BLOCKERS: readonly SiteBlocker[] = CARAL_CITY_LAYO
 
 /**
  * Áspero, the fishing village at the river mouth where act I starts: the Huaca de los Ídolos north of
- * the player's base and fishing houses with net racks around it. Its 18.8 ha and 22 architectural
- * complexes are documented; this small cluster is a game abstraction around the start base.
+ * the player's base, facing east over its sunken circular plaza. Its 18.8 ha and 22 buildings are
+ * documented (ZAC, *Áspero, ciudad pesquera*); this small group is a game abstraction around the base.
  */
 export const ASPERO_HUACA = caralPoint({ x: 40, z: 148 });
 
 /**
- * Áspero beyond the Huaca de los Ídolos (ZAC, *Áspero, ciudad pesquera*; Shady 2006): the Huaca Alta, its
- * earliest pyramid, faces east over a sunken circular plaza at its foot; the Huaca de los Sacrificios, of
- * river cobbles, stands at the south-east edge beside the totoral; a residential sector of small stone
- * and quincha houses lies among large ash and shell middens. Positions on the 320 m map: the Huaca Alta
- * stands beside the Ídolos as documented (13 m apart), on its seaward side so the communal canal and the
- * base stay clear, with its plaza at its north foot.
+ * The Ídolos' east front on the 320 m map: its central stair ends 11.2 m east of the mound's origin (the kit
+ * piece's front, turned east), where the sunken circular plaza is attached.
  */
-export const ASPERO_HUACA_ALTA = { x: 30, z: 187 } as const;
+const IDOLOS_STAIR_FOOT = 11.2;
+const IDOLOS_PLAZA_SCALE = 0.62;
+const IDOLOS_PLAZA = {
+  x: ASPERO_HUACA.x + IDOLOS_STAIR_FOOT + 0.3 + (PLAZA_DIAMETER * IDOLOS_PLAZA_SCALE) / 2,
+  z: ASPERO_HUACA.z,
+};
+
+/**
+ * Áspero beyond the Huaca de los Ídolos (ZAC, *Áspero, ciudad pesquera*; Shady 2006). Documented: the
+ * public buildings stand on the central and lower part of the hills; the Huaca Alta, its earliest stepped
+ * pyramid, lies 13 m south of the Ídolos and faces east, with a sunken circular plaza at its base linked by
+ * the central stair; the Ídolos faces east too, its plaza's access stair flanked by two andesite monoliths;
+ * the Huaca de los Sacrificios, of river cobbles, stands at the south-east edge beside the Los Patos totoral,
+ * its stair to the east; the main residential group (Sector R, seven small mounds of stone and quincha
+ * houses among extensive ash middens) lies at the north-east end, a second one in the central part.
+ * Game abstraction: the player's base occupies the ground due south of the Ídolos, so the Huaca Alta stands
+ * south-west of it; the distances are compressed.
+ */
+export const ASPERO_HUACA_ALTA = { x: 32, z: 210 } as const;
+const HUACA_ALTA_DEPTH = 10;
+const HUACA_ALTA_PLAZA_SCALE = 0.5;
+/** The Sector R houses north-east of the Ídolos and their ash-and-shell middens. */
+const ASPERO_RESIDENTIAL: readonly CaralArchPlacement[] = [
+  ...(
+    [
+      [57, 163, 0.2],
+      [64, 157, -0.3],
+      [71, 162, 0.45],
+      [66, 169, 0.1],
+    ] as const
+  ).map(([x, z, rotY]): CaralArchPlacement => ({ asset: 'house_aspero', x, z, rotY, scale: [1, 1, 1] })),
+  midden(61, 151, 0.4),
+  midden(76, 171, 1.0),
+];
 const ASPERO_ADDITIONS: readonly CaralArchPlacement[] = [
+  {
+    asset: 'circular_plaza',
+    ...IDOLOS_PLAZA,
+    rotY: HALF_PI,
+    scale: [IDOLOS_PLAZA_SCALE, 1, IDOLOS_PLAZA_SCALE],
+    lift: PLAZA_FLOOR_DEPTH,
+  },
+  // The two andesite monoliths flanking the plaza's access stair, on its east rim (size assumed).
+  ...[-1.4, 1.4].map((dz): CaralArchPlacement => ({
+    asset: 'huanca',
+    x: IDOLOS_PLAZA.x + (PLAZA_DIAMETER * IDOLOS_PLAZA_SCALE) / 2 + 0.9,
+    z: IDOLOS_PLAZA.z + dz,
+    rotY: HALF_PI,
+    scale: [0.7, 0.7, 0.7],
+  })),
   {
     asset: 'pyramid_small',
     ...ASPERO_HUACA_ALTA,
     rotY: HALF_PI,
-    scale: [11 / SMALL_PYRAMID_SIZE.w, 5.5 / SMALL_PYRAMID_SIZE.h, 10 / SMALL_PYRAMID_SIZE.d],
+    scale: [11 / SMALL_PYRAMID_SIZE.w, 5.5 / SMALL_PYRAMID_SIZE.h, HUACA_ALTA_DEPTH / SMALL_PYRAMID_SIZE.d],
   },
   {
     asset: 'circular_plaza',
-    x: ASPERO_HUACA_ALTA.x,
-    z: ASPERO_HUACA_ALTA.z - 11.5,
-    rotY: 0,
-    scale: [0.55, 1, 0.55],
+    x: ASPERO_HUACA_ALTA.x + HUACA_ALTA_DEPTH / 2 + 0.5 + (PLAZA_DIAMETER * HUACA_ALTA_PLAZA_SCALE) / 2,
+    z: ASPERO_HUACA_ALTA.z,
+    rotY: HALF_PI,
+    scale: [HUACA_ALTA_PLAZA_SCALE, 1, HUACA_ALTA_PLAZA_SCALE],
     lift: PLAZA_FLOOR_DEPTH,
   },
+  // The Huaca de los Sacrificios, its stair to the east.
   {
     asset: 'pyramid_small',
     x: 62,
     z: 244,
-    rotY: -HALF_PI,
+    rotY: HALF_PI,
     scale: [8 / SMALL_PYRAMID_SIZE.w, 3.5 / SMALL_PYRAMID_SIZE.h, 7 / SMALL_PYRAMID_SIZE.d],
   },
+  // The central residential group, south of the public buildings.
   { asset: 'house_aspero', x: 66, z: 212, rotY: -HALF_PI, scale: [1, 1, 1] },
   { asset: 'house_aspero', x: 62, z: 226, rotY: -0.3, scale: [1, 1, 1] },
   { asset: 'house_aspero', x: 50, z: 231, rotY: 0.4, scale: [1, 1, 1] },
-  midden(31, 213, 0.3),
+  midden(40, 226, 0.3),
   midden(50, 245, -0.5),
   midden(76, 212, 1.2),
+  ...ASPERO_RESIDENTIAL,
 ];
 
 export const ASPERO_LAYOUT: readonly CaralArchPlacement[] = [
@@ -523,17 +570,16 @@ export const ASPERO_LAYOUT: readonly CaralArchPlacement[] = [
     grows: true,
     x: ASPERO_HUACA.x,
     z: ASPERO_HUACA.z,
-    rotY: 0,
+    // Its façade and stair face east, to the plaza (ZAC); the kit piece's front is +Z.
+    rotY: HALF_PI,
     scale: [1, 1, 1],
   },
   ...(
     [
-      [28, 164, HALF_PI],
       [27, 178, HALF_PI + 0.2],
       [31, 190, 0.6],
       [55, 188, -0.4],
       [57, 160, -HALF_PI],
-      [53, 147, -HALF_PI + 0.2],
     ] as const
   ).map(([x, z, rotY]): CaralArchPlacement => ({
     asset: 'house_aspero',

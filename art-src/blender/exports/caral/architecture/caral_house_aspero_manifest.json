@@ -15,12 +15,10 @@
     "LOD0": 5000,
     "LOD1": 1500
   },
-  "reviewed": true,
-  "reviewer": "Miguel Amaya",
-  "reviewedAt": "2026-11-07T21:00:00.000Z",
+  "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 812,
+      "triangles": 908,
       "draw_calls": 5,
       "materials": [
         "MAT-Arch_CaneMat",
@@ -32,51 +30,52 @@
       "bounds": {
         "min": [
           -3.77,
-          -2.0,
+          -2.427,
           -0.309
         ],
         "max": [
           4.479,
           3.48,
-          2.915
+          3.215
         ],
         "size": [
           8.249,
-          5.48,
-          3.224
+          5.908,
+          3.524
         ]
       },
       "file": "caral_house_aspero_lod0.glb",
-      "bytes": 80972
+      "bytes": 89244
     },
     "LOD1": {
-      "triangles": 204,
-      "draw_calls": 4,
+      "triangles": 264,
+      "draw_calls": 5,
       "materials": [
         "MAT-Arch_CaneMat",
         "MAT-Arch_Earth",
         "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone",
         "MAT-Arch_Wood"
       ],
       "bounds": {
         "min": [
           -3.77,
-          -2.0,
-          -0.12
+          -2.427,
+          -0.131
         ],
         "max": [
+          2.788,
           2.4,
-          2.4,
-          2.915
+          3.215
         ],
         "size": [
-          6.17,
-          4.4,
-          3.035
+          6.558,
+          4.827,
+          3.346
         ]
       },
       "file": "caral_house_aspero_lod1.glb",
-      "bytes": 21964
+      "bytes": 28440
     }
   },
   "wall_height": 2.4

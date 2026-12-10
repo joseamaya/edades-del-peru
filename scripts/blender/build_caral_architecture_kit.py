@@ -18,7 +18,8 @@ Pieces and their evidence (docs/historia/campanas/caral.md, docs/historia/civili
 - Late stone houses. Documented: the late-period dwellings were built of granodiorite blocks, not
   quincha (docs/historia/campanas/caral.md). Assumed: the plan, which repeats the quincha volumes, the
   coursing and the cane-mat roof; issue #436 asks for the same volumes with stone walls.
-- Áspero house. Documented: cotton nets and gourd floats. Assumed: the drying rack and its place.
+- Áspero house. Documented: cotton nets and gourd floats; houses on small mounds with walls of stone and
+  quincha (ZAC, Sector R). Assumed: the drying rack and its place, the stone footing under cane walls.
 - Fair tent. Documented: postholes of temporary tents in the open plazas. Assumed: the frame and the
   reed-mat cover (the covering material is not documented).
 - Huanca. Documented: a standing monolith 2.15 m tall between the Pirámide de la Galería and the
@@ -412,54 +413,93 @@ def pyramid_small(mats, lod):
     return bm, [mats[k] for k in order]
 
 
+def room_wall(bm, ax, ay, bx, by, z, h, t, lod, seed, doors=()):
+    """A straight stone room wall from (ax, ay) to (bx, by), with doorways (centre offsets along it)."""
+    length = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / length, (by - ay) / length
+    cuts = [0.0]
+    for c in sorted(doors) if lod == 0 else ():
+        cuts += [c - 0.5, c + 0.5]
+    cuts.append(length)
+    for k in range(0, len(cuts), 2):
+        s0, s1 = cuts[k], cuts[k + 1]
+        if s1 - s0 < 0.05:
+            continue
+        m = (s0 + s1) / 2
+        size = (s1 - s0 + t, t, h) if abs(ux) > abs(uy) else (t, s1 - s0 + t, h)
+        rough_box(bm, (ax + ux * m, ay + uy * m, z + h / 2), size, 0, 0, 0.02 if lod == 0 else 0.0, seed + k)
+
+
 def huaca_idolos(mats, lod, phase='full'):
-    """Huaca de los Ídolos at Áspero: a platform mound grown in superposed phases, with rooms on top.
+    """Huaca de los Ídolos at Áspero (Sector B), after the Zona Arqueológica Caral reconstruction.
 
-    Documented (docs/historia/campanas/caral.md, Feldman 1985): a mound built in phases, with offerings
-    (unfired clay figurines under a floor) before each new construction; rooms on its summit. Assumed:
-    three terraces, proportions compressed for the RTS camera (~3 people tall), the stair, the room plan,
-    whitish plaster like the early Caral buildings.
+    Documented (ZAC, *Áspero, ciudad pesquera*; Feldman 1985): stepped superposed platforms of quarried
+    andesite with a central stair on the façade (east in the site; -Y here, turned east by the layout),
+    which rises from an attached sunken circular plaza (a separate kit piece in the layout) to the summit;
+    on the summit a ceremonial hall with a central hearth surrounded by stepped benches, with lateral
+    accesses and a rear one to auxiliary halls; an earlier building lies under the exposed one; offerings
+    (unfired clay figurines under a floor) before each new construction. Assumed: three terraces and the
+    proportions (compressed for the RTS camera), the room plan around the hall, whitish plaster.
 
-    ``phase='early'`` is the mound before the game's enlargement (act I of m1): two terraces and the open
-    summit where the offering is laid, without the third platform and its rooms. Which phase the summit
-    rooms belong to is not documented; the split follows the documented growth by superposed phases.
+    ``phase='early'`` is the earlier building, before the game's act I enlargement: two terraces and only
+    the hall with its hearth. Its design is not documented (ZAC: still mostly covered by the later one).
     """
     bm = bmesh.new()
     order = ['plaster_early', 'stone', 'earth', 'wood']
-    w, d, h = 20.0, 16.0, 1.9
+    w, d, h = 22.0, 18.0, 1.7
     levels = 2 if phase == 'early' else 3
     LEDGES[:] = [k * h for k in range(levels)]
     box(bm, (0, 0, -0.25), (w + 1.2, d + 1.2, 0.6), 2)
     tops = []
     for k in range(levels):
-        lw, ld = w - k * 3.8, d - k * 3.2
-        y = (d - ld) / 2 * 0.5
+        lw, ld = w - k * 2.4, d - k * 2.2
+        y = (d - ld) / 2 * 0.4
         terrace(bm, 0.0, y, k * h, lw, ld, h, 0, 1, lod, 60 + k)
         tops.append((lw, ld, y))
     lw, ld, ly = tops[-1]
     top = levels * h
-    flight(bm, 0.0, -d / 2 - 2.2, ly - ld / 2 + 0.8, 0.0, top, 2.4, 14 if levels == 3 else 10, 0, 1, lod)
-    if phase == 'early':
-        # The open summit with the offering pit, where the next platform is founded.
-        blob(bm, (0.0, ly, top + 0.02), (0.8, 0.7, 0.06), 8, 3, 0.1, 75, 2)
-        return bm, [mats[k] for k in order]
-    # Summit rooms: two walled enclosures facing a small court (plan assumed).
-    t = 0.3
-    rh = 1.3 if lod == 0 else 1.1
-    for cx, rw in ((-lw * 0.22, lw * 0.36), (lw * 0.24, lw * 0.3)):
-        ry = ly + ld * 0.12
-        rd = ld * 0.5
-        rough_box(bm, (cx, ry + rd / 2, top + rh / 2), (rw, t, rh), 0, 1 if lod == 0 else 0, 0.03, 70)
-        rough_box(bm, (cx - rw / 2, ry, top + rh / 2), (t, rd, rh), 0, 0, 0.03, 71)
-        rough_box(bm, (cx + rw / 2, ry, top + rh / 2), (t, rd, rh), 0, 0, 0.03, 72)
-        # Front wall in two halves around a doorway.
-        box(bm, (cx - (rw / 2 + 0.6) / 2, ry - rd / 2, top + rh / 2), (rw / 2 - 0.6, t, rh), 0)
-        box(bm, (cx + (rw / 2 + 0.6) / 2, ry - rd / 2, top + rh / 2), (rw / 2 - 0.6, t, rh), 0)
+    flight(bm, 0.0, -d / 2 - 2.2, ly - ld / 2 + 0.8, 0.0, top, 2.4, 12 if levels == 3 else 8, 0, 1, lod)
+    t = 0.35
+    rh = 1.35 if lod == 0 else 1.15
+    front = ly - ld / 2 + 2.6  # a forecourt where the stair arrives
+    back = ly + ld / 2 - 0.5
+    hx = 3.4  # half width of the ceremonial hall
+    hall_back = front + (6.0 if levels == 3 else 5.0)
+    # The ceremonial hall: entered from the stair, lateral doors, and a rear door to the auxiliary halls.
+    room_wall(bm, -hx, front, hx, front, top, rh, t, lod, 80, doors=(hx,))
+    for side in (-1, 1):
+        room_wall(bm, side * hx, front, side * hx, hall_back, top, rh, t, lod, 82 + side,
+                  doors=((hall_back - front) / 2,) if levels == 3 else ())
+    room_wall(bm, -hx, hall_back, hx, hall_back, top, rh, t, lod, 86, doors=(hx,) if levels == 3 else ())
     if lod == 0:
-        # Offering pit in the court (documented offerings; this form assumed) and posts of a shade.
-        blob(bm, (0.0, ly - ld * 0.2, top + 0.02), (0.7, 0.6, 0.06), 8, 3, 0.1, 75, 2)
-        for px in (-1.2, 1.2):
-            box(bm, (px, ly - ld * 0.32, top + 1.0), (0.16, 0.16, 2.0), 3)
+        # Stepped benches around the hall, like the tiers of a small theatre, and the central hearth.
+        inner_w, inner_d = 2 * hx - t, hall_back - front - t
+        cy = (front + hall_back) / 2
+        for k, (inset, bh) in enumerate(((0.0, 0.5), (0.55, 0.25))):
+            bw = inner_w - 2 * inset
+            bd = inner_d - 2 * inset
+            for sx in (-1, 1):
+                box(bm, (sx * (bw / 2 - 0.27), cy + 0.3, top + bh / 2), (0.55, bd - 0.6, bh), 0)
+            box(bm, (0.0, cy + bd / 2 - 0.27, top + bh / 2), (bw - 1.1, 0.55, bh), 0)
+        box(bm, (0.0, cy, top + 0.05), (1.0, 1.0, 0.1), 1)
+        blob(bm, (0.0, cy, top + 0.08), (0.38, 0.38, 0.05), 8, 3, 0.1, 76, 2)
+    if levels == 2:
+        if lod == 0:
+            # The offering laid in the forecourt floor, where the next platform will be founded.
+            blob(bm, (0.0, (ly - ld / 2 + front) / 2, top + 0.02), (0.8, 0.6, 0.06), 8, 3, 0.1, 75, 2)
+        return bm, [mats[k] for k in order]
+    # Auxiliary halls: two on each side of the hall and a rear range behind it (plan assumed).
+    ox = lw / 2 - 0.6
+    mid = (front + hall_back) / 2
+    room_wall(bm, -ox, front, -hx, front, top, rh, t, lod, 90)
+    room_wall(bm, hx, front, ox, front, top, rh, t, lod, 91)
+    for side in (-1, 1):
+        room_wall(bm, side * ox, front, side * ox, back, top, rh, t, lod, 92 + side)
+        room_wall(bm, side * hx, mid, side * ox, mid, top, rh, t, lod, 95 + side, doors=((ox - hx) / 2,))
+        room_wall(bm, side * hx, hall_back, side * ox, hall_back, top, rh, t, lod, 98 + side,
+                  doors=((ox - hx) / 2,))
+        room_wall(bm, side * hx, hall_back, side * hx, back, top, rh, t, lod, 101 + side)
+    room_wall(bm, -ox, back, ox, back, top, rh, t, lod, 104)
     return bm, [mats[k] for k in order]
 
 
@@ -579,10 +619,21 @@ def quincha_house(mats, lod, kind):
     if kind == 'elite':
         rough_box(bm, (0, 0, 0.3), (w + 1.6, d + 1.6, 0.6), 4, 1 if lod == 0 else 0, 0.05, 9, batter=0.04)
         z0 = 0.6
+    elif kind == 'aspero':
+        # Áspero's dwellings stood on small mounds, with walls of stone and quincha (ZAC, Sector R): a low
+        # earth mound and a stone footing under the cane walls (the split of the two materials is assumed).
+        rough_box(bm, (0, 0, 0.12), (w + 1.4, d + 1.4, 0.5), 3, 1 if lod == 0 else 0, 0.06, 8, batter=0.08)
+        z0 = 0.3
     else:
         box(bm, (0, 0, 0.0), (w + 0.6, d + 0.6, 0.24), 3)
     door = (-0.55, 0.55)
     wcuts = 1 if lod == 0 else 0
+    if kind == 'aspero':
+        sh, st = 0.6, 0.3
+        for (ax, ay), (bx, by) in (((-w / 2, -d / 2), (door[0], -d / 2)), ((door[1], -d / 2), (w / 2, -d / 2)),
+                                   ((-w / 2, d / 2), (w / 2, d / 2)), ((-w / 2, -d / 2), (-w / 2, d / 2)),
+                                   ((w / 2, -d / 2), (w / 2, d / 2))):
+            stone_courses(bm, ax, ay, bx, by, z0, sh, st, 4, lod, 11)
     rough_box(bm, ((-w / 2 + door[0]) / 2, -d / 2, z0 + h / 2), (w / 2 + door[0], t, h), 0, wcuts, 0.03, 1)
     rough_box(bm, ((door[1] + w / 2) / 2, -d / 2, z0 + h / 2), (w / 2 - door[1], t, h), 0, wcuts, 0.03, 2)
     box(bm, (0, -d / 2, z0 + h - 0.25), (door[1] - door[0], t, 0.5), 0)

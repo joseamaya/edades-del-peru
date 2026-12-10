@@ -492,15 +492,16 @@ export const CARAL_HERITAGE_PROXIES: readonly CaralHeritageProxy[] = (
   ] as const
 ).map((p) => caralCityPoint<CaralHeritageProxy>(p));
 
-/** Áspero's Huaca de los Ídolos, on the coast west of the city (matches ASPERO_HUACA in caralCity.ts). */
-export const ASPERO_HERITAGE_PROXY: CaralHeritageProxy = caralPoint({
-  id: 'aspero_huaca_idolos',
-  x: 40,
-  z: 148,
-  w: 21.2,
-  d: 18.8,
-  h: 8.25,
-});
+/**
+ * Áspero's Huaca de los Ídolos, on the coast west of the city (matches ASPERO_HUACA in caralCity.ts). The mound
+ * faces east: its 23.2 m width runs north-south, and it spans 20.8 m east-west with the stair.
+ */
+export const ASPERO_HERITAGE_PROXY: CaralHeritageProxy = {
+  ...caralPoint({ id: 'aspero_huaca_idolos', x: 40, z: 148 }),
+  w: 20.8,
+  d: 23.2,
+  h: 7,
+};
 
 /** The circular altar is solid but has no heritage click proxy. */
 export const CARAL_CIRCULAR_ALTAR = caralCityPoint({ x: 72.5, z: 144.55, w: 10.6, d: 7.7 });
@@ -626,8 +627,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
-      // Áspero's beach: pale dry sand above a narrow wet strip at the surf.
-      beach: { color: '#e6d3ae', height: 2.2, wetHeight: 0.45 },
+      // Áspero's beach and the sandy hills its buildings stand on (ZAC): pale dry sand above a narrow wet strip
+      // at the surf. The height reaches the low rise of the town (~2.4 m above the sea), not the city terrace.
+      beach: { color: '#e6d3ae', height: 3.2, wetHeight: 0.45 },
       // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun; the Pacific off Áspero
       // reads blue-green over its shallow shelf, with the surf breaking white on the beach.
       water: { deep: '#123646', shallow: '#3f7c78', sheen: 0.08, foam: 0.5, fog: 0.3, refraction: 0.2, surf: 1 },

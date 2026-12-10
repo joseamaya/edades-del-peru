@@ -18,7 +18,7 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 468,
+      "triangles": 620,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_Earth",
@@ -27,26 +27,26 @@
       ],
       "bounds": {
         "min": [
-          -10.6,
-          -10.21,
+          -11.6,
+          -11.21,
           -0.55
         ],
         "max": [
-          10.6,
-          8.6,
-          4.4
+          11.6,
+          9.6,
+          4.755
         ],
         "size": [
-          21.2,
-          18.81,
-          4.95
+          23.2,
+          20.81,
+          5.305
         ]
       },
       "file": "caral_huaca_idolos_early_lod0.glb",
-      "bytes": 44472
+      "bytes": 58168
     },
     "LOD1": {
-      "triangles": 74,
+      "triangles": 90,
       "draw_calls": 2,
       "materials": [
         "MAT-Arch_Earth",
@@ -54,23 +54,23 @@
       ],
       "bounds": {
         "min": [
-          -10.6,
-          -10.2,
+          -11.6,
+          -11.2,
           -0.55
         ],
         "max": [
-          10.6,
-          8.6,
-          3.879
+          11.6,
+          9.6,
+          4.55
         ],
         "size": [
-          21.2,
-          18.8,
-          4.429
+          23.2,
+          20.8,
+          5.1
         ]
       },
       "file": "caral_huaca_idolos_early_lod1.glb",
-      "bytes": 9512
+      "bytes": 10252
     }
   }
 }

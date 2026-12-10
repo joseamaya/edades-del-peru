@@ -81,6 +81,19 @@ La ciudad **siempre estuvo en el desierto**, pero a sus pies había un valle ver
   - en la **Huaca de los Ídolos**, figurillas de arcilla sin cocer bajo un piso (Feldman);
   - en la **Huaca de los Sacrificios**, un adulto y un infante bajo una piedra de cuatro patas (Feldman).
   - Ambas huacas crecieron por fases, con ofrendas depositadas antes de cada nueva construcción.
+- **Arquitectura y trazado** (ZAC, _Áspero, ciudad pesquera_):
+  - la población se asentó primero sobre arenales y dunas; los edificios públicos ocupan la parte central y
+    baja de las colinas, con piedras canteadas de andesita de los cerros cercanos y guijarros de la playa;
+  - la **Huaca Alta**, el edificio escalonado más antiguo, está 13 m al sur de la Huaca de los Ídolos, con
+    la fachada al este y una plaza circular hundida en su base, unida a la cima por una escalera central;
+  - la **Huaca de los Ídolos** ocupa la parte más alta, con la fachada al este: plataformas escalonadas,
+    una plaza circular hundida anexa cuya escalera está flanqueada por dos monolitos de andesita, y en la
+    cima un salón ceremonial con fogón central, banquetas escalonadas y accesos laterales y posterior a
+    salones auxiliares; debajo hay un edificio anterior aún desconocido;
+  - la **Huaca de los Sacrificios**, en el extremo sureste junto al totoral Los Patos, de cantos rodados,
+    con la escalera central al este;
+  - el **conjunto residencial** (Sector R) está en el extremo noreste: siete montículos pequeños con
+    unidades de muros de piedra y quincha, rodeados de extensos cenizales con desechos de moluscos.
 - Algunos autores proponen que el poblamiento de la zona empezó en la costa y luego subió por el valle;
   es una **hipótesis**, no un hecho establecido.
 
@@ -215,6 +228,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
   <https://www.zonacaral.gob.pe/>.
 - Feldman, R. A. (1985). «Preceramic Corporate Architecture: Evidence for the Development of Non-Egalitarian
   Social Systems in Peru». En _Early Ceremonial Architecture in the Andes_ (Dumbarton Oaks), pp. 71–92.
+- Zona Arqueológica Caral. _Áspero, ciudad pesquera de la civilización Caral_ (folleto, 2025): sectores
+  intervenidos, reconstrucciones virtuales y plano del Formativo Inicial:
+  <https://zonacaral.gob.pe/wp-content/uploads/2025/12/Aspero_Ciudad_Pesquera.pdf>.
 - Zona Arqueológica Caral, Áspero:
   <https://zonacaral.gob.pe/es/noticias/celebremos-juntos-el-aniversario-de-aspero-ciudad-pesquera-de-la-civilizacion-caral/>.
 - Zona Arqueológica Caral, maqueta de El Molino:
