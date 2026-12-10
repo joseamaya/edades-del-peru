@@ -252,6 +252,12 @@ def ground(x: float, z: float) -> tuple[float, float, float, float]:
     grass *= 1.0 - 0.9 * site
     sand += site * 0.9
     dirt += site * 0.25
+    # Lurihuasi stood on the dry ground of a quebrada at the foot of the hills (ZAC, *Lurihuasi*): bare
+    # earth and sand round its stone buildings; the river's bank stays green.
+    lurihuasi = (1.0 - smoothstep(14.0, 22.0, math.hypot((x - 98.0) * 0.95, (z - 18.0) * 1.1))) * (1.0 - floodplain)
+    grass *= 1.0 - 0.85 * lurihuasi
+    sand += lurihuasi * 0.6
+    dirt += lurihuasi * 0.5
     # Under water the refraction shows the bed: keep it dark so the sea and the river read as water.
     under = 1.0 - smoothstep(WATER - 0.4, WATER + 0.1, h)
     grass = grass * (1.0 - under) + under * 0.8

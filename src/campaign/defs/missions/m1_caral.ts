@@ -195,15 +195,15 @@ export const m1Caral: MissionDef = {
       { text: 'Valle de Supe', x: 104 / CARAL_TRANSECT_SIZE, z: 138 / CARAL_TRANSECT_SIZE, kind: 'region' },
       { text: 'Áspero', x: 44 / CARAL_TRANSECT_SIZE, z: 160 / CARAL_TRANSECT_SIZE, kind: 'settlement' },
       // Pueblo Nuevo, on the right bank of the lower middle valley, opposite Lurihuasi on the left bank (Zona
-      // Arqueológica Caral 2022; Plan Maestro Supe-Barranca, vol. II). Lurihuasi is only named: its 38 ha are not
-      // drawn.
+      // Arqueológica Caral 2022; Plan Maestro Supe-Barranca, vol. II). Lurihuasi's stone centre is drawn
+      // compressed round its open quebrada (`LURIHUASI_LAYOUT`); the label sits on that centre.
       {
         text: 'Pueblo Nuevo',
         x: (PUEBLO_NUEVO_MOUND.x - 14) / CARAL_MAP_SIZE,
         z: (PUEBLO_NUEVO_MOUND.z + 30) / CARAL_MAP_SIZE,
         kind: 'settlement',
       },
-      { text: 'Lurihuasi', x: 118 / CARAL_MAP_SIZE, z: 12 / CARAL_MAP_SIZE, kind: 'settlement' },
+      { text: 'Lurihuasi', x: 120 / CARAL_MAP_SIZE, z: 24 / CARAL_MAP_SIZE, kind: 'settlement' },
       {
         text: 'Caral',
         x: CARAL_SITE_ORIGIN.x / CARAL_MAP_SIZE,

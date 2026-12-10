@@ -206,6 +206,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Pueblo Nuevo en la margen derecha, frente a Lurihuasi                               | Documentado (Zona Arqueológica Caral; Plan Maestro, vol. II) |
 | Gran pirámide (54 × 100 × 20 m) con plaza semicircular y montículo en la cima de un cerro en Pueblo Nuevo | Documentado; en el juego, tamaños comprimidos y plaza dibujada circular |
 | Casas, vecinos y distancia de Pueblo Nuevo en el mapa                               | Abstracción del juego             |
+| Lurihuasi: 36 edificios de piedra con mortero de barro (sin quincha ni adobe) en una quebrada entre los cerros Miraya y Lurihuasi, fachadas hacia el centro; H1 de 65 × 46 × 20 m con escalera al sureste y anexo al norte | Documentado (Zona Arqueológica Caral, folleto *Lurihuasi*) |
+| Lurihuasi en el juego: cuatro pirámides mayores, una menor, el edificio «M» y siete unidades de piedra al pie de los cerros del norte | Tamaños comprimidos como en Pueblo Nuevo; número de piezas reducido, posición de cada unidad y revoque claro de las pirámides son abstracción del juego |
 
 ## Fuentes
 
@@ -226,6 +228,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
   fechados de Áspero).
 - Zona Arqueológica Caral. Nota sobre Pueblo Nuevo (margen derecha, frente a Lurihuasi, 23,49 ha):
   <https://www.zonacaral.gob.pe/>.
+- Zona Arqueológica Caral. _Lurihuasi_ (folleto, 2025): centro urbano de 38,11 ha en la margen izquierda,
+  a 3 km al oeste de Caral; 36 edificaciones del Formativo Inicial y descripción del edificio H1:
+  <https://zonacaral.gob.pe/wp-content/uploads/2025/12/LURIHUASI.pdf>.
 - Feldman, R. A. (1985). «Preceramic Corporate Architecture: Evidence for the Development of Non-Egalitarian
   Social Systems in Peru». En _Early Ceremonial Architecture in the Andes_ (Dumbarton Oaks), pp. 71–92.
 - Zona Arqueológica Caral. _Áspero, ciudad pesquera de la civilización Caral_ (folleto, 2025): sectores

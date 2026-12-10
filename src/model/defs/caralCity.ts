@@ -671,15 +671,73 @@ export const PUEBLO_NUEVO_MOUND = { x: 62, z: 13 } as const;
 export const PUEBLO_NUEVO_HILLTOP = { x: 40, z: 2.5 } as const;
 /** The plaza in front of the great pyramid (the survey's semicircular plaza, drawn round). */
 const PUEBLO_NUEVO_PLAZA = { x: 62, z: 25, scale: 0.55 } as const;
+/** A public building of Lurihuasi: the small pyramid scaled to a compressed footprint (w × d × h). */
+function lurihuasiMound(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  rotY: number,
+  seat?: 'centre',
+): CaralArchPlacement {
+  return {
+    asset: 'pyramid_small',
+    x,
+    z,
+    rotY,
+    scale: [w / SMALL_PYRAMID_SIZE.w, h / SMALL_PYRAMID_SIZE.h, d / SMALL_PYRAMID_SIZE.d],
+    ...(seat ? { seat } : {}),
+  };
+}
+
+/**
+ * Lurihuasi, on the left bank 3 km west of Caral, after the Zona Arqueológica Caral's site booklet: an urban
+ * centre of 38 ha and 36 buildings raised on the elevated ground and slopes of a quebrada between the
+ * Miraya and Lurihuasi hills, every façade turned to the quebrada's open centre, all of stone laid in mud
+ * mortar (no quincha or adobe). It is drawn compressed at the foot of the northern hills, round an open
+ * centre near (120, 22): four major pyramids (H1, E2, C2, A3, sizes scaled like Pueblo Nuevo's), a minor
+ * one (F1), a low «extended» public building (M) and stone residential units. H1 (65 × 46 × 20 m) climbs
+ * to the south-east with its residential annex behind it; which unit stands where is a game abstraction.
+ */
+export const LURIHUASI_LAYOUT: readonly CaralArchPlacement[] = [
+  // H1, the largest: stair to the south-east, towards the open centre.
+  lurihuasiMound(106, 14, 14, 10, 7, 0.55),
+  // Its annex on the north side (25 m square, 4 m high, rooms on top), seated into the hill.
+  { asset: 'house_late_elite', x: 104, z: 5.5, rotY: 0.3, scale: [1, 1, 1], seat: 'centre' },
+  lurihuasiMound(122, 10, 11, 8, 6, 0),
+  lurihuasiMound(132.5, 10.5, 6, 5, 3, -0.4),
+  lurihuasiMound(140, 14, 10, 9, 6, -HALF_PI),
+  lurihuasiMound(138, 33, 10, 8, 5, -HALF_PI - 0.25),
+  // M: a low, wide platform with its enclosures facing the centre from the west.
+  lurihuasiMound(104, 30, 10, 8, 2, HALF_PI),
+  // Residential units of stone near the public buildings, their doors to the centre.
+  ...(
+    [
+      ['house_late_elite', 142, 23.5, 0],
+      ['house_late_elite', 127, 39, -2.2],
+      ['house_late', 131, 45, -2.6],
+      ['house_late_elite', 101, 22, HALF_PI],
+      ['house_late', 115, 5.5, 0.15],
+      ['house_late', 137.5, 5, -0.5],
+      ['house_late', 103.5, 38.5, 2.2],
+    ] as const
+  ).map(([asset, x, z, rotY]): CaralArchPlacement => ({
+    asset,
+    x,
+    z,
+    rotY,
+    scale: [1, 1, 1],
+    ...(z < 8 ? { seat: 'centre' as const } : {}),
+  })),
+];
+
 export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
   ...(
     [
       [36, 30, 0.3],
       [42, 24, -0.2],
       [30, 22, 1.4],
-      [90, 18, 0.1],
-      [97, 24, -1.3],
-      [84, 26, 0.6],
     ] as const
   ).map(([x, z, rotY]): CaralArchPlacement => ({
     asset: 'house_common',
@@ -732,11 +790,21 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     scale: [7 / SMALL_PYRAMID_SIZE.w, 3 / SMALL_PYRAMID_SIZE.h, 6 / SMALL_PYRAMID_SIZE.d],
     seat: 'centre',
   },
+  ...LURIHUASI_LAYOUT,
 ];
+
+const HAMLET_HOUSE_FOOTPRINT: Partial<Record<CaralArchAssetId, { w: number; d: number }>> = {
+  house_common: { w: 5.4, d: 4.4 },
+  house_late: { w: 5.4, d: 4.4 },
+  house_late_elite: { w: 9.0, d: 7.4 },
+};
 
 /** Footprints of the hamlet houses (same as the city's common houses), Pueblo Nuevo's mounds and its plaza. */
 export const SUPE_HAMLET_BLOCKERS: readonly SiteBlocker[] = [
-  ...SUPE_HAMLETS.filter((p) => p.asset === 'house_common').map((p) => rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)),
+  ...SUPE_HAMLETS.flatMap((p) => {
+    const size = HAMLET_HOUSE_FOOTPRINT[p.asset];
+    return size ? [rotatedBlocker(p.x, p.z, size.w, size.d, p.rotY)] : [];
+  }),
   ...featureBlockers(SUPE_HAMLETS),
   rotatedBlocker(
     PUEBLO_NUEVO_PLAZA.x,
