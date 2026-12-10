@@ -153,7 +153,6 @@ test('m2 plays the four acts from the offering to the documented decline', async
     }
     tick(2);
     recordPhase();
-    tick(21);
     return {
       actI,
       phases,

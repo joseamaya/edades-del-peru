@@ -160,7 +160,7 @@ export const m2Chavin: MissionDef = {
       { text: 'Río Huachecsa', x: 0.4, z: CHAVIN_RIVER_Z, kind: 'water' },
       { text: 'Río Mosna', x: CHAVIN_MOSNA_X, z: 0.62, kind: 'water' },
       // La Banda, the dwellings across the Mosna (chavinCity.ts), named only.
-      { text: 'La Banda', x: 0.86, z: 0.46, kind: 'settlement' },
+      { text: 'La Banda', x: 0.84, z: 0.46, kind: 'settlement' },
     ],
     base: { ...CHAVIN_BASE },
     // The opening frames the camp and the way up to the terrace, not the camp alone.
@@ -209,7 +209,7 @@ export const m2Chavin: MissionDef = {
   unitSpeedScale: 0.9,
   // Offerings are food and labour; the 100 silver is the fair's trade stock, not an offering. The temple works
   // use stone and wood from the Depósito.
-  startingResources: { food: 300, wood: 350, silver: 100, stone: 0 },
+  startingResources: { food: 300, wood: 250, silver: 100, stone: 0 },
   // Chavín has no documented war: dwellings, storehouses, fields and the pilgrimage fair, no army.
   allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM, BuildingKind.MARKET],
   allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT],
@@ -447,13 +447,6 @@ export const m2Chavin: MissionDef = {
       inspectRadius: chavinLength(10),
       title: 'Acto IV · Recorre la Plaza, el Templo Viejo, sus galerías, el Templo Nuevo y la Portada',
     },
-    {
-      id: 'a4_silencio',
-      kind: 'wait',
-      time: 20,
-      hidden: true,
-      title: 'Acto IV · El centro se apaga: el último peregrinaje',
-    },
   ],
   triggers: [
     {
@@ -653,18 +646,7 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'decline' },
         {
           type: 'dialogue',
-          text: 'El centro se vacía. Las ramadas de la feria se desmontan, el fuego se apaga y los peregrinos toman otros caminos. La influencia de Chavín se fragmenta en tradiciones regionales.',
-        },
-        { type: 'objective', objectiveId: 'a4_silencio', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_a4_silencio',
-      condition: { type: 'objective', objectiveId: 'a4_silencio', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Hacia 500–400 a.C. el oráculo deja de funcionar como centro de peregrinación. Su arte y su culto sobreviven en las tradiciones que vienen después.',
+          text: 'El centro se vacía. Las ramadas de la feria se desmontan, el fuego se apaga y los peregrinos toman otros caminos. Hacia 500–400 a.C. el oráculo deja de funcionar como centro de peregrinación; su arte y su culto sobreviven en las tradiciones que vienen después.',
         },
       ],
     },

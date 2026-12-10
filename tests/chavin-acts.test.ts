@@ -150,7 +150,7 @@ describe('Chavín model mission', () => {
     expect(game.acts).toHaveLength(3);
     expect(game.sitePhase).toBe('apogee');
 
-    // Act IV: walk the five cards; the fair goes out with the decline, then the silent beat.
+    // Act IV: walk the five cards; the fair goes out with the documented decline and the mission closes.
     for (const id of [
       'chavin_plaza_circular',
       'chavin_edificio_b',
@@ -162,8 +162,6 @@ describe('Chavín model mission', () => {
     }
     tick(2);
     expect(game.sitePhase).toBe('decline');
-    expect(mission.getObjectiveState('a4_silencio')).toBe('activo');
-    tick(21);
     expect(won).toBe(true);
   });
 

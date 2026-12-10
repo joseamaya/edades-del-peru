@@ -197,10 +197,11 @@ const HOUSES: readonly [number, number, number, boolean][] = [
   [126, 124, FACE_NORTH - 0.1, false],
   [134, 117, FACE_WEST - 0.2, false],
   [100, 126, FACE_NORTH + 0.15, true],
-  // La Banda, across the Mosna (192 m frame x ~160).
-  [161, 76, FACE_WEST + 0.1, false],
-  [163, 88, FACE_WEST - 0.2, true],
-  [160, 101, FACE_WEST + 0.25, false],
+  // La Banda, across the Mosna: east of the heightmap's centreline (the site frame lands at
+  // (source + 32) × 1.25, so the old x 160 sat on the temple bank).
+  [173, 76, FACE_WEST + 0.1, false],
+  [175, 88, FACE_WEST - 0.2, true],
+  [172, 101, FACE_WEST + 0.25, false],
 ];
 
 const DWELLINGS: readonly ArchPlacement[] = HOUSES.map(([x, z, rotY, long]) => ({

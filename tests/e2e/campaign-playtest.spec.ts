@@ -1101,7 +1101,6 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
       bot.visit(stop.id);
       bot.run(2);
     }
-    bot.run(21);
     return {
       setup: true,
       walked,
@@ -1144,7 +1143,6 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
     'a3_intercambio',
     'a3_peregrinaje',
     'a4_registro',
-    'a4_silencio',
   ]) {
     expect(out.states[id], JSON.stringify(out)).toBe('completed');
   }

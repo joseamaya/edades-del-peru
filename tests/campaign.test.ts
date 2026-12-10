@@ -159,7 +159,7 @@ describe('campaign educational content', () => {
       const nonCombat =
         id === 'm1_caral'
           ? ['gather', 'build', 'reach', 'hold', 'inspect', 'canal_open', 'deliver', 'research', 'wait']
-          : ['gather', 'build', 'survive', 'hold', 'deliver', 'network', 'reach', 'inspect', 'research', 'wait'];
+          : ['gather', 'build', 'survive', 'hold', 'deliver', 'network', 'reach', 'inspect', 'research'];
       for (const o of mis.objectives) expect(nonCombat, `${id}/${o.id}`).toContain(o.kind);
       expect(
         mis.objectives.some((o) => o.kind === 'build'),

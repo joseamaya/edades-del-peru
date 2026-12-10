@@ -1310,7 +1310,8 @@ slot is absent (offline / without assets).
   the chapter cards and the epilogue.
 - **Phase evidence**: [`docs/media/chavin-works-2026-12-10.webp`](docs/media/chavin-works-2026-12-10.webp)
   is an in-engine contact sheet of the five construction states (wings, Old Temple, Edificio A body, New
-  Temple with Portada and decline), captured on the 320 m map.
+  Temple with Portada and decline), captured on the 320 m map by
+  `node scripts/capture_chavin_works.mjs`.
 - **Historical caveat**: representative centre, not a survey. Roofs, heights, the exact construction
   sequence and some reliefs are inferred; the Lanzón is an interpretation, not the scan. See
   `docs/design/chavin-sacred-site.md` and `docs/design/chavin-model-mission.md`.
