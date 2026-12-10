@@ -565,7 +565,11 @@ const CSS = /* css */ `
   .ed-codex-content .md-h3 { font-size: 13px; color: var(--text); margin: 10px 0 3px; }
 
   /* Tutorial */
-  #ed-tutorial { position: static; order: 1; flex: 0 0 auto; max-height: 40%; overflow-y: auto; width: 100%; background: rgba(12,16,24,0.95); border: 1px solid var(--gold); border-radius: 6px; padding: 12px 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.6); display: none; pointer-events: auto; }
+  /* The tip is read in one glance: it takes the height its text needs (the objectives panel above shrinks and
+     scrolls instead) and the column widens while it shows, so a long step stays a few short lines. Scrolling
+     is only the fallback for a very short window. */
+  #ed-right-column:has(#ed-tutorial.show) { width: 290px; }
+  #ed-tutorial { position: static; order: 1; flex: 0 0 auto; max-height: calc(100% - 112px); overflow-y: auto; width: 100%; background: rgba(12,16,24,0.95); border: 1px solid var(--gold); border-radius: 6px; padding: 12px 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.6); display: none; pointer-events: auto; }
   #ed-tutorial.show { display: block; animation: tutorial-in 0.3s ease; }
   @keyframes tutorial-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
   #ed-tutorial .tut-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; }
@@ -677,11 +681,11 @@ const CSS = /* css */ `
   #ed-tutorial { border: 1px solid rgba(232,195,106,.6); border-radius: 3px; padding: 12px 14px 10px;
     background: radial-gradient(ellipse at 0% 0%, rgba(232,195,106,.12), transparent 55%), linear-gradient(180deg, rgba(36,28,16,.96), rgba(14,12,8,.96));
     box-shadow: inset 0 0 0 3px rgba(8,7,5,.9), inset 0 0 0 4px rgba(232,195,106,.26), 0 12px 32px rgba(0,0,0,.6); }
-  #ed-tutorial .tut-who { display: flex; align-items: center; gap: 10px; }
-  #ed-tutorial .tut-pic { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; overflow: hidden; border-radius: 50%; color: var(--gold);
+  #ed-tutorial .tut-who { display: flex; align-items: center; gap: 9px; }
+  #ed-tutorial .tut-pic { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; overflow: hidden; border-radius: 50%; color: var(--gold);
     background: radial-gradient(circle, rgba(232,195,106,.2), rgba(5,7,10,.7) 70%); box-shadow: 0 0 0 2px rgba(232,195,106,.6), 0 0 0 4px rgba(5,7,10,.85), 0 0 0 5px rgba(232,195,106,.25); }
   #ed-tutorial .tut-pic svg { width: 100%; height: 100%; }
-  #ed-tutorial .tut-pic svg.sun { width: 26px; height: 26px; }
+  #ed-tutorial .tut-pic svg.sun { width: 22px; height: 22px; }
   #ed-tutorial .tut-head { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 10px; letter-spacing: 2px; }
   #ed-tutorial .tut-name { font: 700 13px Georgia, serif; letter-spacing: .5px; text-transform: none; color: #f2dfae; }
   #ed-tutorial .tut-count { font-size: 9.5px; color: var(--gold-dim); }
@@ -689,8 +693,11 @@ const CSS = /* css */ `
   #ed-tutorial .tut-pips i { width: 6px; height: 6px; transform: rotate(45deg); background: rgba(232,195,106,.2); }
   #ed-tutorial .tut-pips i.on { background: var(--gold); }
   #ed-tutorial .tut-pips i.now { background: #fff0bf; box-shadow: 0 0 6px rgba(255,240,191,.8); }
-  #ed-tutorial .tut-step { margin: 10px 0 6px; padding-top: 9px; border-top: 1px solid rgba(232,195,106,.2); color: #efe6cf; }
-  #ed-tutorial .tut-actions .ed-ghostbtn { padding: 4px 10px; font-size: 11px; border-color: rgba(232,195,106,.3); color: #cdbf9c; background: transparent; }
+  #ed-tutorial .tut-step { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid rgba(232,195,106,.2); color: #efe6cf; }
+  /* «Omitir» sits in the header, beside the advisor: no extra row under the text. */
+  #ed-tutorial .tut-actions { flex: 0 0 auto; align-self: flex-start; }
+  #ed-tutorial .tut-actions:empty { display: none; }
+  #ed-tutorial .tut-actions .ed-ghostbtn { padding: 3px 8px; font-size: 10.5px; border-color: rgba(232,195,106,.3); color: #cdbf9c; background: transparent; }
 
   /* Dialogue dock: left, above the minimap, so a long mission line never covers the party. */
   #ed-dialogue { position: absolute; left: var(--bar-gap); bottom: max(calc(var(--minimap-size) + 2 * var(--bar-gap)), calc(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap))); width: min(440px, 38vw); background: rgba(12,14,18,0.94); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 4px; padding: 10px 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; background-image: var(--weave); background-repeat: repeat-x; background-position: top; }
@@ -732,6 +739,7 @@ const CSS = /* css */ `
     #ed-objectives { padding: 12px 14px; min-height: 120px; }
     #ed-objectives .obj { font-size: 14px; }
     #ed-objectives details.obj-archive > summary { font-size: 12px; }
+    #ed-right-column:has(#ed-tutorial.show) { width: 360px; }
     #ed-tutorial { padding: 14px 18px; }
     #ed-tutorial .tut-head { font-size: 12px; }
     #ed-tutorial .tut-step { font-size: 16px; }
@@ -1209,7 +1217,7 @@ export class HUD {
   private buildTutorial(): void {
     this.tutorialEl = this.el('div', '', this.rightColumnEl);
     this.tutorialEl.id = 'ed-tutorial';
-    this.tutorialEl.innerHTML = `<div class="tut-who"><div class="tut-pic" aria-hidden="true"></div><div class="tut-head"><span class="tut-label">${t('hud.tutorial.title')}</span><span class="tut-name"></span><span class="tut-count"></span><span class="tut-pips" aria-hidden="true"></span></div></div><div class="tut-step"></div><div class="tut-actions"></div>`;
+    this.tutorialEl.innerHTML = `<div class="tut-who"><div class="tut-pic" aria-hidden="true"></div><div class="tut-head"><span class="tut-label">${t('hud.tutorial.title')}</span><span class="tut-name"></span><span class="tut-count"></span><span class="tut-pips" aria-hidden="true"></span></div><div class="tut-actions"></div></div><div class="tut-step"></div>`;
     this.tutorialStepEl = this.tutorialEl.querySelector('.tut-step') as HTMLElement;
     this.tutorialCountEl = this.tutorialEl.querySelector('.tut-count') as HTMLElement;
   }
@@ -1226,7 +1234,7 @@ export class HUD {
     this.tutorialCountEl.textContent = t('hud.tutorial.step', { current: index + 1, total });
     // The advisor who speaks the steps: a commander's portrait, or the sun medallion for a voice.
     const pic = this.tutorialEl.querySelector('.tut-pic') as HTMLElement;
-    pic.innerHTML = advisor?.portrait ? portraitSvg(COMMANDERS[advisor.portrait], 42) : SUN_MEDALLION;
+    pic.innerHTML = advisor?.portrait ? portraitSvg(COMMANDERS[advisor.portrait], 34) : SUN_MEDALLION;
     (this.tutorialEl.querySelector('.tut-name') as HTMLElement).textContent = advisor?.name ?? '';
     (this.tutorialEl.querySelector('.tut-pips') as HTMLElement).innerHTML = Array.from(
       { length: total },
