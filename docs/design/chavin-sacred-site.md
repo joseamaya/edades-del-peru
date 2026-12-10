@@ -122,5 +122,5 @@ automated four-act playtest with ordinary orders (#668) are implemented; the man
 The kit and its in-engine site views were reviewed and approved on 2026-11-17
 ([`chavin-model-mission.md`](./chavin-model-mission.md#human-art-review)); the exported manifests still read
 `reviewed: false` until the approval is recorded with `yarn art:review`. The model remains a representative reconstruction and the historical limits
-above stay visible in the Codex and dossier. Performance on the 320 m map: opening ~365k triangles / 200
-calls, late ~389k / 303, within the 600k target.
+above stay visible in the Codex and dossier. Performance on the 320 m map (software; hardware re-run
+pending): opening ~365k triangles / 200 calls, late ~389k / 303, within the 600k target.

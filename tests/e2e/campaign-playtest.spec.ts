@@ -965,7 +965,7 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
     const mill = place('mill', { x: base.x + 18, z: base.z + 10 }, builder);
     place('farm', { x: base.x + 8, z: base.z + 8 }, quarryA);
     place('farm', { x: base.x - 8, z: base.z + 10 }, quarryB);
-    const fair = g.resolveMissionPoint({ ref: 'site', dx: 42.5, dz: 12.5 });
+    const fair = m.getObjectiveAnchor('a2_feria') as { x: number; z: number };
     const market = place('market', fair, feeder);
     const waitBuilt = (building: any) => {
       let waited = 0;

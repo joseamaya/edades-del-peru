@@ -1349,7 +1349,8 @@ test('a bonus objective does not gate victory', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const save = m.toSave();
-    // Every required objective is done; the optional major offering is not.
+    // Every required objective is done; the optional major offering is not. The real m2 chain is covered
+    // by campaign-playtest.spec.ts; this isolated check keeps the rule in the fast suite.
     m.applySave({
       ...save,
       objState: m.def.objectives.filter((o: any) => !o.optional).map((o: any) => [o.id, 'completed']),

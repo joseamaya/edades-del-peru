@@ -104,7 +104,7 @@ test('m2 plays the four acts from the offering to the documented decline', async
     const base = g.playerCenter(0) as { x: number; z: number };
     g.spawnScriptedBuilding('farm', 0, base.x + 6, base.z + 6);
     g.spawnScriptedBuilding('farm', 0, base.x - 6, base.z + 8);
-    const fair = g.resolveMissionPoint({ ref: 'site', dx: 42.5, dz: 12.5 });
+    const fair = m.getObjectiveAnchor('a2_feria') as { x: number; z: number };
     g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
     g.players[0].resources = { food: 2000, wood: 2000, silver: 100, stone: 2000 };
     tick(2);

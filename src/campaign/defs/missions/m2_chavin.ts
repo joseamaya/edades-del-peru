@@ -28,6 +28,8 @@ const CHAVIN_BASE_AT = world(CHAVIN_BASE);
 const CHAVIN_SITE_AT = world(CHAVIN_SITE_FOCUS);
 const CHAVIN_FORD_AT = world({ x: CHAVIN_FORD_X, z: CHAVIN_RIVER_Z });
 const CHAVIN_MOSNA_AT = world({ x: CHAVIN_MOSNA_X, z: 0.62 });
+const CHAVIN_TEMPLE_B_POINT = { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z };
+const CHAVIN_TEMPLE_A_POINT = { dx: CHAVIN_TEMPLE_A.x, dz: CHAVIN_TEMPLE_A.z };
 
 /**
  * The monumental project: the Old and New Temples are raised in work turns from materials gathered into the
@@ -221,7 +223,7 @@ export const m2Chavin: MissionDef = {
     [BuildingKind.CENTER]: ['food', 'wood'],
     [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
   },
-  // The fair is the mission's own institution, not a generic market; «troje» is a highland storage word.
+  // The fair is the mission's own institution, not a generic market; the Depósito is the works store.
   buildingNames: {
     [BuildingKind.CENTER]: 'Campamento de peregrinos',
     [BuildingKind.MILL]: 'Depósito',
@@ -247,7 +249,7 @@ export const m2Chavin: MissionDef = {
       count: 100,
       step: 50,
       heritageId: 'chavin_edificio_b',
-      pos: { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z },
+      pos: CHAVIN_TEMPLE_B_POINT,
       radius: chavinLength(14),
       // Hidden so it waits for the arrival trigger: a visible goal opens with the mission, and the
       // offering could be handed over before the column reached the ceremonial centre.
@@ -293,7 +295,7 @@ export const m2Chavin: MissionDef = {
     {
       id: 'a2_obra_plataforma',
       kind: 'hold',
-      pos: { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z },
+      pos: CHAVIN_TEMPLE_B_POINT,
       radius: chavinLength(16),
       ...chavinWorkTurn({ stone: 60, wood: 40 }),
       unitKind: UnitKind.WORKER,
@@ -308,7 +310,7 @@ export const m2Chavin: MissionDef = {
     {
       id: 'a2_obra_cuerpo',
       kind: 'hold',
-      pos: { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z },
+      pos: CHAVIN_TEMPLE_B_POINT,
       radius: chavinLength(16),
       ...chavinWorkTurn({ stone: 100, wood: 40 }),
       unitKind: UnitKind.WORKER,
@@ -358,7 +360,7 @@ export const m2Chavin: MissionDef = {
       count: 200,
       step: 50,
       heritageId: 'chavin_edificio_b',
-      pos: { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z },
+      pos: CHAVIN_TEMPLE_B_POINT,
       radius: chavinLength(14),
       hidden: true,
       requires: 'a1_ofrenda',
@@ -376,7 +378,7 @@ export const m2Chavin: MissionDef = {
     {
       id: 'a3_obra_cuerpo',
       kind: 'hold',
-      pos: { dx: CHAVIN_TEMPLE_A.x, dz: CHAVIN_TEMPLE_A.z },
+      pos: CHAVIN_TEMPLE_A_POINT,
       radius: chavinLength(22),
       ...chavinWorkTurn({ stone: 150, wood: 70 }),
       unitKind: UnitKind.WORKER,
@@ -390,7 +392,7 @@ export const m2Chavin: MissionDef = {
     {
       id: 'a3_obra_portada',
       kind: 'hold',
-      pos: { dx: CHAVIN_TEMPLE_A.x, dz: CHAVIN_TEMPLE_A.z },
+      pos: CHAVIN_TEMPLE_A_POINT,
       radius: chavinLength(22),
       ...chavinWorkTurn({ stone: 70, wood: 40 }),
       unitKind: UnitKind.WORKER,
@@ -565,7 +567,7 @@ export const m2Chavin: MissionDef = {
         { type: 'reveal', heritageId: 'chavin_edificio_a' },
         {
           type: 'camera',
-          pos: { dx: CHAVIN_TEMPLE_A.x, dz: CHAVIN_TEMPLE_A.z },
+          pos: CHAVIN_TEMPLE_A_POINT,
           zoom: chavinLength(44),
           seconds: 1.2,
         },

@@ -153,7 +153,8 @@ representative rather than surveyed forms. Contact sheet:
 - Measured on 2026-12-09 after the 320 m stretch and the two temple projects (software, `--assert`):
   opening 365,208 triangles / 200 calls; late (apogee) 388,676 / 303 calls, both within the 450k / 600k
   budgets and their call caps. The ground cover still uploads only the chunks in view and far rigs draw the
-  simplified geometry. `yarn bench:check` re-runs both views.
+  simplified geometry. `yarn bench:check` re-runs both views; the hardware re-run is pending (SwiftShader is
+  not a GPU benchmark).
 
 ## Open items
 

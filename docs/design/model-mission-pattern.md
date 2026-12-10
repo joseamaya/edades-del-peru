@@ -70,7 +70,7 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
 - **Exception: the 320 m maps (Yahuar Pampa, then Caral and Chavín).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
-  points span almost the whole width, is the one trial at 320 m: the field and every position authored on
+  points span almost the whole width, was the first trial at 320 m: the field and every position authored on
   256 m stretch by 1.25 (`YAHUAR_STRETCH`, `yahuarPoint`), while buildings, units and the kit offsets
   round each anchor keep their size, and `unitSpeedScale: 0.9` keeps the crossing at ≈2:28. Its painted
   ground stays at 128 samples (one every ~2.5 m). Caral followed on 2026-12-09 with the same recipe

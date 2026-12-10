@@ -1387,6 +1387,11 @@ export class Game {
     return this.siteDef?.phases ?? SINGLE_PHASE;
   }
 
+  /** The architecture-kit city that draws the active authored site, if any. */
+  get kitCity(): ArchitectureCity | null {
+    return this.caralCity ?? this.chavinCity;
+  }
+
   /**
    * The late city: the Act IV drought marks the final period of Caral and the fields sow a little maize.
    * Any drought level counts: the event itself starts the period, so the fields change with Act IV.
@@ -1474,7 +1479,7 @@ export class Game {
     // inherits the same 70 m camera cap as Caral's cooking smoke.
     this.aylluSite?.updateLife(focus, this.particles, this.lifeTurn, (x, z) => this.isExploredAt(x, z));
     this.colonialSite?.updateLife(focus, this.particles, this.lifeTurn);
-    const city = this.caralCity ?? this.chavinCity;
+    const city = this.kitCity;
     if (!city) return;
     const quietPhase = this.siteDef?.life?.quietPhase;
     const near =

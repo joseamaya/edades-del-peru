@@ -961,8 +961,7 @@ export class RuntimeController {
       break;
     }
     // The work turn raises whichever kit city the site draws (Caral's Mayor, Chavín's temples).
-    const city = this.game.caralCity ?? this.game.chavinCity;
-    city?.setRising(work?.phase ?? null, work?.ratio ?? 0);
+    this.game.kitCity?.setRising(work?.phase ?? null, work?.ratio ?? 0);
     for (const u of this.game.units.values()) {
       u.siteWork =
         work !== null &&

@@ -394,8 +394,8 @@ Definition of Done and the building audit see
 - **Phased sites and named environmental events**: a mission's `layout.site.phase` selects the opening
   construction phase; `AuthoredSiteDef.phases` (`SitePhasePlan`) orders the phases and `heritageSince` says
   when each heritage card stands. Caral (`foundation → fill → finished → in_use`) and Chavín
-  (`old_temple_foundation → old_temple → new_temple_foundation → new_temple → apogee`) share the generic
-  `standsAt` rule. `{ type: 'environment', event: 'drought' }` starts a named event from
+  (`old_temple_foundation → old_temple_wings → old_temple → new_temple_foundation → new_temple_body →
+  new_temple → apogee → decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'drought' }` starts a named event from
   `src/core/environment.ts`; the event state (`Game.environment`) and `Game.sitePhase` round-trip through
   saves, and old saves fall back to reconstructing them from fired triggers.
 - **Chronology of units**: `UnitArchetype.minPeriod` (`src/model/defs/units.ts`) is the earliest historical

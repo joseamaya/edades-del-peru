@@ -36,7 +36,7 @@ The human half of the final gate (readability, pacing, audio, the three HUD view
 | Opening     | A narrated intro and a briefing with the mission's own art (or a neutral backdrop), chapter-card and epilogue images captured in engine and documented as such.                              |
 | Art         | New models and images carry `confidence` and pass a recorded human review; PROVENANCE and the dossier certainty table agree.                                                                 |
 | Performance | The mission's opening (and, when its late game fills the screen, its late view) is in `scripts/bench_scene.mjs` and passes `yarn bench:check`; `dist/` stays under its budget.               |
-| Scale       | A model mission uses a 256 m map and painted ground sampled every 2 m; its worker crosses in 130–160 s. `tests/campaign-scale.test.ts` enforces it for every mission on the model list.      |
+| Scale       | A model mission uses a 256 m map and painted ground sampled every 2 m; its worker crosses in 130–160 s. The documented 320 m exceptions (Yahuar Pampa, Caral, Chavín) use 0.9 and ~2.5 m ground. `tests/campaign-scale.test.ts` enforces both. |
 
 ## Audit 2026-11-14: where every mission stands
 
@@ -207,7 +207,7 @@ Reviewed 2026-11-07 against the model-mission gates. Status is honest about the 
 | Structure   | Met             | Four acts, hidden objectives revealed per act, chapter cards with images, optional goals, documented decline.                                                                                                                                           |
 | Opening     | Met             | Three-beat narrated intro and briefing with the mission's own art; chapter-card and epilogue captures from `capture_chavin_intro.mjs`.                                                                                                                  |
 | Art         | Pending         | The 2026-11-17 approval ([contact sheet](../media/chavin-kit-review.webp)) covered the kit before the Caral-quality rebuild (#744); the rebuilt centre and its captures await a human review.                                                           |
-| Performance | Met             | 2026-12-09 pass after the 320 m stretch: opening **365,208 / 200**, late **388,676 / 303**, under the 450k / 600k budgets. Cover culled to the view; far rigs draw simplified geometry.      |
+| Performance | Met (software)  | 2026-12-09 software pass after the 320 m stretch: opening **365,208 / 200**, late **388,676 / 303**, under the 450k / 600k budgets. The hardware re-run is pending (SwiftShader is not a GPU benchmark).      |
 | Scale       | Met             | 320 m map (256 m transect stretched ×1.25), painted ground every ~2.5 m (128 samples) and `unitSpeedScale: 0.9` → worker crossing ≈2:28; `tests/campaign-scale.test.ts`.                                                                                |
 
 ## Moche gold-master status
