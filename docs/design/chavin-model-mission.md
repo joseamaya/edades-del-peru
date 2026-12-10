@@ -163,7 +163,7 @@ representative rather than surveyed forms. Contact sheet:
 2. Seasonal flood and the late-period details of the decline are not simulated. The `decline` phase removes
    the fair and stops the fires; it does not invent a closing ritual (Caral's sealing is documented, Chavín's
    is not).
-3. The real-command bot reaches victory in ~19 min of simulated time (`campaign-playtest.spec.ts` locks it
+3. The real-command bot reaches victory in ~20 min of simulated time (`campaign-playtest.spec.ts` locks it
    between 12 and 35 min): the two projects, the stockpiles and the pilgrimages approach the 30–40 minute
    target. A manual playtest is still pending.
 4. Phase evidence: [`docs/media/chavin-works-2026-12-10.webp`](../media/chavin-works-2026-12-10.webp)
