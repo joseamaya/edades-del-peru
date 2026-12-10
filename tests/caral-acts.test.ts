@@ -310,9 +310,40 @@ describe('Caral model mission', () => {
     expect(ids).toContain('a1_valle');
     expect(
       ids.every((id) =>
-        CARAL.objectives.some((o) => o.id === id && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build')),
+        CARAL.objectives.some(
+          (o) => o.id === id && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather'),
+        ),
       ),
     ).toBe(true);
+  });
+
+  it('marks the anchoveta banks for the fishing goal at the start', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    const goal = mission.activeGoals().find((g) => g.id === 'a1_pesca');
+    expect(goal, 'the fishing ring').toBeDefined();
+    // Every authored bank (layout.fishing, map fractions) lies inside the ring (an absolute point).
+    const pos = CARAL.objectives.find((o) => o.id === 'a1_pesca')!.pos!;
+    expect(pos.ref).toBeUndefined();
+    for (const bank of CARAL.layout!.fishing!) {
+      expect(Math.hypot(bank.x * 320 - pos.dx, bank.z * 320 - pos.dz)).toBeLessThan(goal!.radius);
+    }
+  });
+
+  it('shows the Pyramid Mayor works ring with the start button, before it is pressed', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    const save = mission.toSave();
+    mission.applySave({
+      ...save,
+      objState: save.objState.map(([id, st]) => [id, id === 'a3_acopio' ? 'activo' : st]),
+    });
+    expect(mission.getObjectiveState('a3_obra_terreno')).toBe('pendiente');
+    expect(mission.activeGoals().map((g) => g.id)).toContain('a3_obra_terreno');
+    // The assembly is called once the walls stand, not while they rise.
+    expect(mission.activeGoals().map((g) => g.id)).not.toContain('obj_asamblea');
   });
 
   it('keeps the optional assembly pending across a load', () => {

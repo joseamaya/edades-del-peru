@@ -102,10 +102,14 @@ export class Mission {
   activeGoals(): MissionGoal[] {
     const goals: MissionGoal[] = [];
     for (const o of this.def.objectives) {
-      if (this.objState.get(o.id) !== 'activo') continue;
-      if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build')) {
+      if (this.objState.get(o.id) !== 'activo' && !this.offeredAtCard(o)) continue;
+      if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather')) {
         const p = this.resolvePoint(o.pos);
         goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? (o.kind === 'build' ? 12 : 8) });
+      } else if ((o.kind === 'canal_open' || o.kind === 'canal_closed') && this.game.canalSite) {
+        // The canal gate is the place to act on, even when the goal itself has no position.
+        const p = o.pos ? this.resolvePoint(o.pos) : this.game.canalSite;
+        goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? 8 });
       } else if (o.kind === 'network' && o.nodes) {
         o.nodes.forEach((node, i) => {
           const p = this.resolvePoint(node);
@@ -115,6 +119,18 @@ export class Mission {
       }
     }
     return goals;
+  }
+
+  /**
+   * A work turn the monument card already offers («Iniciar construcción»): it is still pending, but the player
+   * has to know where to go before pressing the button, so its ring shows with the button (as `callableAt`).
+   */
+  private offeredAtCard(o: ObjectiveDef): boolean {
+    if (o.awaitsCall !== true || this.objState.get(o.id) !== 'pendiente') return false;
+    if (!o.requires) return true;
+    const before = this.objState.get(o.requires);
+    // A monument card offers its work turn while the provisioning runs; other calls wait for it to finish.
+    return o.startsAt ? before !== 'pendiente' : before === 'completed';
   }
 
   /** Radius an active `inspect` objective demands around a card, or null when the visit is free. */

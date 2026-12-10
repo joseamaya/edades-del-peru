@@ -751,7 +751,11 @@ export class Game {
     );
     this.discoveries = new Discoveries(this.missionLayout?.discoveries, this.siteDef, !!this.pendingSnapshot);
     // Quest markers stay visible over fog: they guide the player without revealing the terrain.
-    this.missionRings = new MissionRings(this.scene, (x, z) => this.terrain.getHeight(x, z));
+    // Over the sea or a river the ring rests on the water surface, so a goal on the shore (Áspero's fishing
+    // banks) shows as a whole ring instead of an arc that sinks under the water.
+    this.missionRings = new MissionRings(this.scene, (x, z) =>
+      Math.max(this.terrain.getHeight(x, z), this.terrain.waterLevel + 0.1),
+    );
     // The authored site has thin walls and doors; 1 m cells keep them solid
     // without closing the narrow residential openings.
     this.pathfinder = new Pathfinder(s.mapSize, this.siteDef?.pathCellSize ?? 2);

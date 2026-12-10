@@ -322,6 +322,9 @@ export const m1Caral: MissionDef = {
       resource: 'food',
       fromNode: 'fishing',
       count: 300,
+      // The ring marks the anchoveta banks off Áspero (layout.fishing); the catch counts from any bank.
+      pos: { dx: 21.6, dz: 212 },
+      radius: 12,
       title: 'Acto I · Reúne 300 de comida pescando en el litoral de Áspero',
     },
     {
