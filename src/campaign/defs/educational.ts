@@ -32,14 +32,19 @@ export const PROLOGUE =
 export const EDUCATIONAL: Record<string, EducationalMission> = {
   m1_caral: {
     briefing:
-      'Valle de Supe, c. 3000–1800 a.C. Empiezas como pescadores en Áspero, subes al valle a sembrar algodón, ' +
-      'levantas la Pirámide Mayor por fases y vives la crisis que cerró la ciudad. No hay guerra documentada.',
+      'Valle de Supe, c. 3000–1800 a.C. Empiezas como pescadores en Áspero, sin ciudad en el valle; subes a ' +
+      'sembrar algodón, guardas excedente, reúnes piedra y fibra en el depósito comunal, levantas la Pirámide ' +
+      'Mayor por fases y vives la crisis que cerró la ciudad. No hay guerra documentada.',
     context:
       'En el valle de Supe, a 182 km al norte de Lima y a 23 km del litoral, Caral fue una de las ciudades ' +
       'más antiguas de América. Se formó con una economía pesquero-agraria complementaria —pesca con redes de algodón en ' +
       'Áspero y agricultura en el valle—, canales de riego y una ideología religiosa que cohesionaba a una ' +
       'población estimada en miles de personas. Funcionó casi un milenio (3000–1800 a.C.). La asamblea comunal ' +
-      'de la misión es una abstracción de juego: no hay actas ni registros de sus decisiones.',
+      'de la misión es una abstracción de juego: no hay actas ni registros de sus decisiones. También son del juego ' +
+      'la secuencia que lleva de Áspero a Caral —no hay pruebas de que Áspero fundara la ciudad—, el acopio de ' +
+      'piedra en el depósito y la orden de iniciar la obra. Pueblo Nuevo, en la margen derecha frente a Lurihuasi, ' +
+      'se representa de forma aproximada con lo que registra su prospección: una gran pirámide con plaza, un ' +
+      'montículo en lo alto de un cerro y viviendas.',
     didYouKnow:
       'En Caral se halló en 2005 un conjunto de cuerdas de algodón enrolladas en varillas, descrito como un posible quipu, mucho anterior al Tahuantinsuyo.',
     epilogue:
@@ -51,6 +56,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Shady Solís, R. Caral-Supe y su entorno natural y social en los orígenes de la civilización.' },
       { text: 'Zona Arqueológica Caral (Ministerio de Cultura)', url: 'https://zonacaral.gob.pe/' },
       { text: 'UNESCO: Ciudad Sagrada de Caral-Supe', url: 'https://whc.unesco.org/en/list/1269/' },
+      {
+        text: 'Ministerio de Cultura / Zona Arqueológica Caral. Plan Maestro Supe-Barranca, vol. II (Áspero, Pueblo Nuevo).',
+      },
     ],
   },
   m2_chavin: {

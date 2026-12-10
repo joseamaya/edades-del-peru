@@ -6,9 +6,9 @@ import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
 
 /** Caral's Act III and IV objective ids, used by the real-command playtest. */
 const CARAL_ACTS_III_IV = [
-  'a3_shicras',
+  'a3_acopio',
+  'a3_obra_terreno',
   'a3_obra_relleno',
-  'a3_muros',
   'a3_obra_muros',
   'a3_fuego',
   'a4_sellar',
@@ -24,9 +24,10 @@ test.describe.configure({ mode: 'parallel' });
 
 /**
  * Caral is the campaign's gold standard: this plays its four acts through the ordinary command layer
- * (build, gather and move orders, the canal gate and the Pyramid Mayor's hand-over command) instead of
- * satisfying objectives or spawning finished buildings directly. A small bot re-assigns idle workers to
- * whatever the current act needs.
+ * (build, gather and move orders, the canal gate and the Pyramid Mayor card's «Iniciar construcción»)
+ * instead of satisfying objectives or spawning finished buildings directly. The stone and fibre for the
+ * works reach the communal store only by gathering. A small bot re-assigns idle workers to whatever the
+ * current act needs.
  */
 test('plays m1 Caral with real construction and gathering, without objective cheats', async ({ page }) => {
   test.setTimeout(420_000);
@@ -81,9 +82,21 @@ test('plays m1 Caral with real construction and gathering, without objective che
       if (node) order(unit, { kind: 'gather', entityId: node.id });
     };
     const idle = (u: any) => u.orderQueue.length === 0;
-    let porter: any = null;
+    const crew: any[] = [];
     let cards = 0;
-    let deliveries = 0;
+    let starts = 0;
+    let startedEarly = false;
+    let mayorBeforeWorks = false;
+    const turns = ['a3_obra_terreno', 'a3_obra_relleno', 'a3_obra_muros', 'a3_fuego', 'a4_sellar'];
+    const works = m.def.objectives.filter((o: any) => o.consume?.materials);
+    const stock = m.def.objectives.find((o: any) => o.id === 'a3_acopio').stockpile;
+    /** Stone and fibre the store still needs: the stockpile first, then whatever the turns left to do take. */
+    const needOf = (resource: string): number => {
+      if (state('a3_acopio') !== 'completed') return stock[resource] ?? 0;
+      return works
+        .filter((o: any) => state(o.id) !== 'completed')
+        .reduce((sum: number, o: any) => sum + (o.consume.materials[resource] ?? 0), 0);
+    };
 
     const think = () => {
       const card = document.querySelector<HTMLElement>('.ed-mission-card');
@@ -92,9 +105,11 @@ test('plays m1 Caral with real construction and gathering, without objective che
         cards++;
       }
       const ws = workers();
-      if (res.food >= 50 && ws.length < 8 && center.productionQueue?.length === 0) {
+      if (res.food >= 50 && ws.length < 9 && center.productionQueue?.length === 0) {
         g.executeCommand({ kind: 'train', buildingId: center.id, unit: 'worker' }, false);
       }
+      if (active('a1_vivienda') && !placed.get('house'))
+        place('house', { x: center.pos.x + 10, z: center.pos.z }, ws[0]);
       if (active('a1_valle') && idle(scout)) {
         const p = m.getObjectiveAnchor('a1_valle');
         order(scout, { kind: 'move', target: { x: p.x, z: p.z } });
@@ -109,38 +124,47 @@ test('plays m1 Caral with real construction and gathering, without objective che
       if (active('a2_redes') && mill?.constructionComplete && mill.researchQueue.length === 0) {
         g.executeCommand({ kind: 'research', buildingId: mill.id, tech: 'cotton_nets' }, false);
       }
+      // A second communal store by the quarries east of Caral Alto, as a player would, so the stone haul is short.
+      if (active('a3_acopio') && (placed.get('mill')?.length ?? 0) < 2) place('mill', { x: 266, z: 47 }, ws[3]);
       const building = ws.filter((u) => u.orderQueue[0]?.kind === 'build');
-      const act3 = act3Ids.some(active);
-      if (act3 && !porter) {
-        porter = ws[ws.length - 1];
-        order(porter, { kind: 'move', target: site });
-      }
-      const delivery = m.activeDeliveryFor('caral_pyramid_mayor');
-      if (delivery && porter && g.deliverToHeritage('caral_pyramid_mayor')) deliveries++;
+      // The card's «Iniciar construcción» command: only offered, and only pressed, once the store is full.
+      const start = m.callableAt('caral_pyramid_mayor')[0];
+      if (start?.ready && state('a3_acopio') !== 'completed') startedEarly = true;
+      if (start?.ready && m.activateObjective(start.def.id)) starts++;
+      if (state('a3_obra_terreno') === 'pendiente' && g.sitePhase !== 'terrace') mayorBeforeWorks = true;
       if (active('a4_partida')) {
         const p = m.getObjectiveAnchor('a4_partida');
         for (const u of ws) if (idle(u) || u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: p });
         return;
       }
-      const need = delivery?.def.resource;
-      const needKind = need === 'stone' ? 'well' : need === 'wood' ? 'tree' : null;
+      // The works crew: three workers stand at the Pyramid Mayor through every work turn.
+      if (turns.some(active)) {
+        for (const u of ws) if (crew.length < 3 && !crew.includes(u) && !building.includes(u)) crew.push(u);
+        for (const u of crew)
+          if (!u.dead && (idle(u) || Math.hypot(u.pos.x - site.x, u.pos.z - site.z) > 14)) {
+            if (u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: site });
+          }
+      } else crew.length = 0;
+      const act3 = act3Ids.some((id) => state(id) !== 'pendiente');
+      const shortOf = (resource: string) => act3 && res[resource] < needOf(resource);
+      const needKind = shortOf('stone') ? 'well' : shortOf('wood') ? 'tree' : null;
       const farms = (placed.get('farm') ?? []).filter((f) => f.constructionComplete && !f.dead);
       for (const u of ws) {
-        if (u === porter || building.includes(u) || !idle(u)) continue;
+        if (crew.includes(u) || building.includes(u) || !idle(u)) continue;
         if (needKind) gatherFrom(u, needKind);
         else if (farms.length && ws.indexOf(u) % 2 === 0) order(u, { kind: 'gather', entityId: farms[0].id });
         else gatherFrom(u, 'fishing');
       }
-      // A worker that returns to its old resource after a build no longer frees up for the
-      // hand-over's resource (issue 381); keep two workers on the current need, as a player would.
+      // A worker that returns to its old resource after a build no longer frees up for the store's
+      // shortfall (issue 381); keep three workers on it, as a player would.
       if (needKind) {
         const onNeed = (u: any) => {
           const id = u.orderQueue[0]?.entityId;
           return id !== undefined && g.resourceNodes.get(id)?.kind === needKind;
         };
-        if (ws.filter(onNeed).length < 2) {
+        if (ws.filter(onNeed).length < 3) {
           const spare = ws.find(
-            (u) => u !== porter && !building.includes(u) && !onNeed(u) && u.orderQueue[0]?.kind === 'gather',
+            (u) => !crew.includes(u) && !building.includes(u) && !onNeed(u) && u.orderQueue[0]?.kind === 'gather',
           );
           if (spare) gatherFrom(spare, needKind);
         }
@@ -159,8 +183,8 @@ test('plays m1 Caral with real construction and gathering, without objective che
       parked = parked || active('a4_partida');
       if (parked) continue;
       for (const u of g.units.values()) {
-        // The porter is parked on site for the hand-overs, not an economy worker.
-        if (u === porter || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) continue;
+        // The crew stands on site for the works, not an economy worker.
+        if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) continue;
         const carry = u.gatherCarry.food + u.gatherCarry.wood + u.gatherCarry.silver + u.gatherCarry.stone;
         if (carry > 0) idleCarriers++;
       }
@@ -169,7 +193,9 @@ test('plays m1 Caral with real construction and gathering, without objective che
       setup: true,
       minutes: Math.round(t / 6) / 10,
       cards,
-      deliveries,
+      starts,
+      startedEarly,
+      mayorBeforeWorks,
       idleCarriers,
       phase: g.sitePhase,
       environment: { ...g.environment },
@@ -182,17 +208,28 @@ test('plays m1 Caral with real construction and gathering, without objective che
   }, CARAL_ACTS_III_IV);
 
   expect(out.setup, 'Caral playtest could not set up its base').toBe(true);
-  test.info().annotations.push({ type: 'caral-bot', description: `${out.minutes} min, ${out.deliveries} loads` });
+  test.info().annotations.push({ type: 'caral-bot', description: `${out.minutes} min` });
   expect(out.ended, JSON.stringify(out)).toBe(true);
   expect(out.won, JSON.stringify(out)).toBe(true);
-  for (const id of ['a1_pesca', 'a1_valle', 'a2_campos', 'a2_canal', 'a2_troje', 'a2_redes', 'a2_excedente']) {
+  for (const id of [
+    'a1_pesca',
+    'a1_vivienda',
+    'a1_valle',
+    'a2_campos',
+    'a2_canal',
+    'a2_troje',
+    'a2_redes',
+    'a2_excedente',
+  ]) {
     expect(out.objectives[id], id).toBe('completed');
   }
   for (const id of CARAL_ACTS_III_IV) {
     expect(out.objectives[id], id).toBe('completed');
   }
   expect(out.cards, 'acts II-IV open with a chapter card').toBe(3);
-  expect(out.deliveries, 'shicras, walls and sealing are handed over in 50-unit loads').toBe(8);
+  expect(out.startedEarly, 'the start command is not offered before the store holds the materials').toBe(false);
+  expect(out.starts, 'the player starts the works once, from the pyramid card').toBe(1);
+  expect(out.mayorBeforeWorks, 'nothing of the Pyramid Mayor stands before the works start').toBe(false);
   expect(out.idleCarriers, 'no worker stands idle holding a load').toBe(0);
   // Act IV seals the pyramid before the community leaves.
   expect(out.phase).toBe('sealed');
@@ -202,7 +239,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
   expect(out.droughtTarget, 'act IV starts the drought event').toBe(1);
   expect(out.environment.drought).toBeGreaterThan(0);
   // Target length of the model mission (docs/design/caral-model-mission.md): roughly 30-40 minutes for a
-  // learning player. The bot is faster (it staffs each hand-over's resource itself) and needs ~17 min with
+  // learning player. The bot is faster (it staffs the store's shortfall itself) and needs ~17 min with
   // the Caral speed scale (0.5) and Act I's real fishing count (issue 378): lock the pacing so a reverted
   // scale or a shortened mission fails.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(15);

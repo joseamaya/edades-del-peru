@@ -43,10 +43,16 @@ records its measured path and the exception in its design document. Acts are seq
   Ídolos, tour the six pyramid complexes, call an assembly). They never gate victory and are summarised in
   the epilogue.
 - **Objective kinds** (`ObjectiveKind` in `src/campaign/types.ts`): `deliver` with a `heritageId` (hand
-  materials over at a monument's field card; offerings, trades and construction share it), `hold`, `reach`,
-  `inspect`, `canal_open`/`canal_closed`, `research` and the classic `build`/`gather`/`survive`. A `hold` may also
-  `consume` a resource per second while it advances; Caral uses it so an empty communal store pauses construction
-  instead of resetting it. Prefer ones that need the mission's mechanic.
+  materials over at a monument's field card; offerings and trades use it), `hold`, `reach`, `inspect`,
+  `canal_open`/`canal_closed`, `research` and the classic `build`/`gather`/`survive`. A `hold` may also
+  `consume` a resource per second and a total of `materials` while it advances, so an empty store pauses
+  construction instead of resetting it. Prefer ones that need the mission's mechanic.
+- **Monumental project** (Caral's Act III; reuse it for any phased monument): a `gather` with a `stockpile`
+  collects the materials in the stores by ordinary gathering (they count at the drop-off); a first `hold`
+  with `awaitsCall` and `startsAt` puts «Iniciar construcción» on the monument's card, enabled only once the
+  stockpile is complete; then one `hold` per phase with `consume.materials` and `raisesPhase` grows the
+  monument while the crew works. Call it a «proyecto» or «obra monumental», never a «maravilla». The site
+  starts empty (a phase before the first platform) so nothing of the city stands before the economy exists.
 - **Narration**: `MissionDef.narrator` names the speaker of every `dialogue` effect. Never "Comandante"
   for a society with no known rulers.
 

@@ -120,8 +120,8 @@ export const m1Caral: MissionDef = {
     {
       kicker: 'RÍO ARRIBA',
       title: 'El valle',
-      text: 'Tierra adentro, el río corre entre sauces y huarangos. Con canales, el valle puede dar algodón, mates, zapallos y frijoles: lo que la costa necesita. Más arriba, sobre una terraza del desierto, se levanta Caral.',
-      seconds: 12,
+      text: 'Tierra adentro, el río corre entre sauces y huarangos. Con canales, el valle puede dar algodón, mates, zapallos y frijoles: lo que la costa necesita. Más arriba, sobre una terraza del desierto, se levantará Caral.',
+      seconds: 13,
       source: 'docs/historia/campanas/caral.md',
       map: {
         // The transect from the beach at Áspero to the Sacred City on its terrace.
@@ -172,7 +172,7 @@ export const m1Caral: MissionDef = {
     {
       kicker: 'TU COMUNIDAD',
       title: 'Una ciudad hecha por todos',
-      text: 'No se conocen los nombres de sus autoridades ni de los especialistas que organizaban el trabajo de generaciones. Pesca, abre el canal, guarda excedente y levanta la Pirámide Mayor, plataforma sobre plataforma.',
+      text: 'Empiezas en Áspero, sin ciudad en el valle. Pesca, abre el canal y guarda excedente; luego reúne materiales y levanta la Pirámide Mayor. Que Áspero fundara Caral es una suposición del juego.',
       seconds: 11,
       source: 'docs/historia/campanas/caral.md',
       image: 'media/caral/cine-obra.webp',
@@ -194,13 +194,16 @@ export const m1Caral: MissionDef = {
       { text: 'Río Supe', x: 70 / CARAL_TRANSECT_SIZE, z: 100 / CARAL_TRANSECT_SIZE, kind: 'water' },
       { text: 'Valle de Supe', x: 104 / CARAL_TRANSECT_SIZE, z: 138 / CARAL_TRANSECT_SIZE, kind: 'region' },
       { text: 'Áspero', x: 44 / CARAL_TRANSECT_SIZE, z: 160 / CARAL_TRANSECT_SIZE, kind: 'settlement' },
-      // Pueblo Nuevo, on the right bank roughly opposite Caral (Shady 2006): the hamlet with its own mound.
+      // Pueblo Nuevo, on the right bank of the lower middle valley, opposite Lurihuasi on the left bank (Zona
+      // Arqueológica Caral 2022; Plan Maestro Supe-Barranca, vol. II). Lurihuasi is only named: its 38 ha are not
+      // drawn.
       {
         text: 'Pueblo Nuevo',
-        x: PUEBLO_NUEVO_MOUND.x / CARAL_MAP_SIZE,
-        z: (PUEBLO_NUEVO_MOUND.z - 12) / CARAL_MAP_SIZE,
+        x: (PUEBLO_NUEVO_MOUND.x - 14) / CARAL_MAP_SIZE,
+        z: (PUEBLO_NUEVO_MOUND.z + 30) / CARAL_MAP_SIZE,
         kind: 'settlement',
       },
+      { text: 'Lurihuasi', x: 118 / CARAL_MAP_SIZE, z: 12 / CARAL_MAP_SIZE, kind: 'settlement' },
       {
         text: 'Caral',
         x: CARAL_SITE_ORIGIN.x / CARAL_MAP_SIZE,
@@ -215,6 +218,13 @@ export const m1Caral: MissionDef = {
     // Anchoveta shoals off Áspero (sea, west) only: the Supe is dry most of the year, so the game
     // has no permanent river banks (docs/historia/campanas/caral.md). Sea anchors sit north of the
     // base so the opening camera shows them above the minimap (issue 378).
+    // The works' quarries: granodiorite outcrops at the foot of the hills just east of Caral Alto's reserve, so
+    // the stone for the Pyramid Mayor is a short haul to a communal store built beside them, on any seed.
+    quarries: [
+      { x: 276 / CARAL_MAP_SIZE, z: 22 / CARAL_MAP_SIZE, amount: 300 },
+      { x: 276 / CARAL_MAP_SIZE, z: 47 / CARAL_MAP_SIZE, amount: 300 },
+      { x: 276 / CARAL_MAP_SIZE, z: 72 / CARAL_MAP_SIZE, amount: 300 },
+    ],
     fishing: [
       // On the 320 m map, where the stretched beach's shallow band leaves room for a fishing group (each bank
       // is checked for four standing fishers): the former 256 m anchors, nudged onto the waterline.
@@ -387,7 +397,7 @@ export const m1Caral: MissionDef = {
       kind: 'gather',
       stockpile: CARAL_WORKS_STOCK,
       hidden: true,
-      title: 'Acto III · Reúne en el depósito comunal la piedra, la fibra y la comida para la obra',
+      title: 'Acto III · Reúne piedra, madera y comida en el depósito comunal para la obra',
     },
     {
       id: 'a3_obra_terreno',
@@ -610,7 +620,7 @@ export const m1Caral: MissionDef = {
           kicker: 'Acto III · c. 2600 a.C.',
           title: 'La gran obra',
           image: 'media/caral/intro-obra.webp',
-          text: 'Con excedentes guardados, la comunidad puede dedicar brazos a una obra que dura generaciones. Sobre la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes de empezar, la piedra de las canteras, la fibra del valle y la comida deben reunirse en el depósito comunal.',
+          text: 'Con excedentes guardados, la comunidad puede dedicar brazos a una obra que dura generaciones. Sobre la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes de empezar, la piedra de las canteras, la madera y la fibra del valle y la comida deben reunirse en el depósito comunal.',
         },
         { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 } },
         // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.

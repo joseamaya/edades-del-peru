@@ -2248,7 +2248,10 @@ export class HUD {
         heritage.id +
         (this.game.isHeritageVisited(heritage.id) ? ':v' : '') +
         (heritage.operation === 'toggle-canal' ? ':c' + Number(this.game.isCanalOpen()) : '') +
-        (heritage.operation === 'assembly' ? ':a' + this.game.getAssemblyState() : '') +
+        // The call also waits for its prerequisite (Caral's walls), so its readiness redraws the card.
+        (heritage.operation === 'assembly'
+          ? ':a' + this.game.getAssemblyState() + Number(this.game.canStartAssembly())
+          : '') +
         this.deliverySignature(heritage.id) +
         (this.game.mission?.callableAt(heritage.id) ?? []).map((c) => `:s${c.def.id}${Number(c.ready)}`).join('') +
         tail

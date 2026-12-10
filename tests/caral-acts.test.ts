@@ -95,6 +95,7 @@ describe('Caral model mission', () => {
     let won: boolean | null = null;
     const mission = new Mission(game, CARAL, (win) => (won = win));
     expect(game.sitePhase).toBe('terrace');
+    expect(mission.callableAt('caral_pyramid_mayor'), 'no start command before act III').toEqual([]);
     mission.start();
     const tick = (seconds = 1) => {
       for (let i = 0; i < seconds; i++) mission.update(1, 0);
@@ -139,6 +140,8 @@ describe('Caral model mission', () => {
     expect(mission.callableAt('caral_pyramid_mayor')).toEqual([
       expect.objectContaining({ ready: false, def: expect.objectContaining({ id: 'a3_obra_terreno' }) }),
     ]);
+    // Pressing it early neither starts the works nor queues them to start on their own.
+    expect(mission.activateObjective('a3_obra_terreno')).toBe(false);
     game.players[0].resources = { food: stock.food, wood: stock.wood, silver: 0, stone: (stock.stone ?? 0) - 1 };
     tick(2);
     expect(mission.getObjectiveState('a3_acopio'), 'one stone short').toBe('activo');

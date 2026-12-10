@@ -525,9 +525,17 @@ export class Mission {
 
   /** The objectives a monument's field card can start, and whether each can start now. */
   callableAt(heritageId: string): { def: ObjectiveDef; ready: boolean }[] {
-    return this.def.objectives
-      .filter((o) => o.startsAt?.heritageId === heritageId && this.objState.get(o.id) === 'pendiente')
-      .map((def) => ({ def, ready: this.canActivateObjective(def.id) }));
+    return (
+      this.def.objectives
+        // Offered once its prerequisite is under way (the provisioning), never from the opening.
+        .filter(
+          (o) =>
+            o.startsAt?.heritageId === heritageId &&
+            this.objState.get(o.id) === 'pendiente' &&
+            (!o.requires || this.objState.get(o.requires) !== 'pendiente'),
+        )
+        .map((def) => ({ def, ready: this.canActivateObjective(def.id) }))
+    );
   }
 
   private gatherCurrent(o: ObjectiveDef): number {
@@ -1215,7 +1223,8 @@ export class Mission {
     if (!def || this.objState.get(id) !== 'pendiente') return false;
     if (!this.canActivateObjective(id)) {
       // A one-shot trigger may fire before the objective it gates on completes; retry on that completion.
-      this.deferredActivations.set(id, announce);
+      // An objective the player calls is never queued: an early call must not start it on its own later.
+      if (!def.awaitsCall) this.deferredActivations.set(id, announce);
       return false;
     }
     this.deferredActivations.delete(id);

@@ -173,8 +173,9 @@ test('the Caral city in use replaces the ruins and follows the Pyramid Mayor pha
       });
       return n;
     };
-    // m1 opens with the Pyramid Mayor's earliest platform; act III builds the later phases.
+    // m1 opens on the empty terrace; act III builds the phases.
     const opening = city.mayorPhase;
+    g.setSitePhase('foundation');
     const foundation = tris();
     g.setSitePhase('in_use');
     const inUse = tris();
@@ -195,7 +196,7 @@ test('the Caral city in use replaces the ruins and follows the Pyramid Mayor pha
   expect(state.lod0Meshes).toBeGreaterThan(0);
   expect(state.lod0Meshes).toBeLessThanOrEqual(8);
   expect(state.lod1Meshes).toBeLessThanOrEqual(8);
-  expect(state.opening).toBe('foundation');
+  expect(state.opening).toBe('terrace');
   expect(state.phase).toBe('in_use');
   expect(state.foundation).not.toBe(state.inUse);
   expect(state.back).toBe(state.foundation);
@@ -221,7 +222,7 @@ test('the authored site blocks monument footprints without sealing the city', as
       buildInGap: g.canPlace(207.5, 170.6, 4),
       // The city in use: a quincha house of the architecture kit blocks its footprint.
       residentialWall: g.pathfinder.isWalkable(house.x, house.z),
-      openValley: g.pathfinder.isWalkable(60, 150),
+      openValley: g.pathfinder.isWalkable(60, 137.5),
       baseBuildable: !!g.findFreeSpot(57.5, 206, 4),
       commandBlocked: (() => {
         const before = g.buildings.size;
@@ -276,6 +277,8 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(plaza).not.toContainText('Entregar materiales');
 
   await advance('a1_pesca');
+  await expect(objectives).toContainText('Levanta una vivienda más en Áspero');
+  await advance('a1_vivienda');
   await expect(objectives).toContainText('Remonta el río Supe');
   await advance('a1_valle');
   await expect(page.locator('.ed-mission-card')).toHaveCount(0);
@@ -291,22 +294,35 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(objectives).toContainText('excedente de 500');
   await advance('a2_excedente');
   await expect(objectives.locator('h4 .act')).toHaveText('Acto III');
-  await expect(objectives).toContainText('Entrega 120 de madera');
+  await expect(objectives).toContainText('Reúne piedra, madera y comida en el depósito comunal');
+  await expect(objectives).toContainText('Piedra en el depósito: 0/');
   // The tour waits for the walls: five complexes do not stand yet.
   await expect(objectives).not.toContainText('0/6');
-  await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.selectedHeritage = 'caral_pyramid_mayor';
-    g.hud.update(0.2, 0);
-  });
-  // Act III announces the assembly: it is listed and the card still offers the call.
-  await expect(objectives).toContainText('Convoca una asamblea');
-  await expect(plaza).toContainText('Convocar asamblea');
-  await expect(plaza).toContainText('Entregar materiales (50 madera) · 0/120');
-  await advance('a3_shicras');
+  const selectMayor = () =>
+    page.evaluate(() => {
+      const g = (window as unknown as { game: any }).game;
+      g.selectedHeritage = 'caral_pyramid_mayor';
+      g.hud.update(0.2, 0);
+    });
+  await selectMayor();
+  // The works are offered from the pyramid card, but only start once the store holds the materials.
+  await expect(plaza.locator('.ed-command.disabled')).toContainText('Iniciar construcción · faltan materiales');
+  await expect(plaza).not.toContainText('Convocar asamblea');
+  await expect(plaza).not.toContainText('Entregar materiales');
+  await advance('a3_acopio');
+  await selectMayor();
+  await expect(plaza.locator('.ed-command:not(.disabled)', { hasText: 'Iniciar construcción' })).toHaveCount(1);
+  await plaza.locator('.ed-command', { hasText: 'Iniciar construcción' }).click();
+  expect(
+    await page.evaluate(() => (window as unknown as { game: any }).game.mission.getObjectiveState('a3_obra_terreno')),
+  ).toBe('activo');
+  await advance('a3_obra_terreno');
   await advance('a3_obra_relleno');
-  await advance('a3_muros');
   await advance('a3_obra_muros');
+  // The walls lay out the plaza: the assembly is announced and the tour opens.
+  await expect(objectives).toContainText('Convoca una asamblea');
+  await selectMayor();
+  await expect(plaza).toContainText('Convocar asamblea');
   await expect(objectives).toContainText('0/6');
 });
 
@@ -317,9 +333,11 @@ test('an empty communal store pauses the pyramid work turn until the store is ba
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Complete the delivery objective; its trigger activates the first work turn.
-    m.objState.set('a3_shicras', 'completed');
+    // Complete the first work turn; its trigger activates the shicra fill, whose stone and fibre are in store.
+    m.objState.set('a3_obra_terreno', 'completed');
     m.update(0.1, 0);
+    g.players[0].resources.stone = 60;
+    g.players[0].resources.wood = 120;
     // The crew is fed from the communal store, so it must stand before the turn can advance.
     const c = g.playerCenter(0);
     g.spawnScriptedBuilding('mill', 0, c.x + 6, c.z);
@@ -613,7 +631,24 @@ test(
         registered: berries.every((n: any) => g.pacae.placements.has(n.id)),
         fallback: berries.filter((n: any) => (n.nodeView?.view.children.length ?? 0) > 0).length,
         upright: up.y,
-        heightError: first ? Math.abs(pos.y - (g.terrain.getHeight(first.x, first.z) - 0.06 * first.scale)) : -1,
+        // The upright shrub seats on the lowest ground of its footprint (PropKitInstances), not its centre.
+        heightError: first
+          ? Math.abs(
+              pos.y -
+                (Math.min(
+                  ...[
+                    [0, 0],
+                    [-1, 0],
+                    [1, 0],
+                    [0, -1],
+                    [0, 1],
+                  ].map(([dx, dz]) =>
+                    g.terrain.getHeight(first.x + dx! * 0.6 * first.scale, first.z + dz! * 0.6 * first.scale),
+                  ),
+                ) -
+                  0.06 * first.scale),
+            )
+          : -1,
         picked: hits.some((hit) => hit.id === first.id),
         treeVariants: [...new Set(trees.map((n: any) => n.nodeView?.treeVariant))],
       };
@@ -634,6 +669,8 @@ test(
 
 test('the Act III camp dresses the Mayor with a working crew', { tag: '@smoke' }, async ({ page }) => {
   const errors = await boot(page);
+  // The terrace is empty until the works start; the camp and its crew come with the first platform.
+  await page.evaluate(() => (window as unknown as { game: any }).game.setSitePhase('foundation'));
   await page.waitForFunction(
     () => {
       const g = (window as unknown as { game?: any }).game;
@@ -863,21 +900,27 @@ test('the started complexes block from foundation; their cards wait for finished
       centralCard: g.heritageStanding('caral_pyramid_central'),
     });
     const opening = { phase: g.sitePhase, ...read() };
+    g.setSitePhase('foundation');
+    const foundation = read();
     g.setSitePhase('finished');
     const finished = read();
     g.setSitePhase('in_use');
     const inUse = read();
-    return { opening, finished, inUse };
+    return { opening, foundation, finished, inUse };
   });
-  // Act I: the Mayor's first platform, the five started complexes and Áspero stand; the amphitheatre
-  // and its plaza still wait for in_use. The started platforms block, but their cards wait for
-  // finished so the tour objective cannot be completed from a construction platform.
-  expect(state.opening.phase).toBe('foundation');
-  expect(state.opening.central).toBe(false);
-  expect(state.opening.amphitheatre).toBe(true);
+  // Act I: only Áspero stands; Caral Alto is an empty terrace, open to walk.
+  expect(state.opening.phase).toBe('terrace');
+  expect(state.opening.central).toBe(true);
+  expect(state.opening.mayor).toBe(true);
   expect(state.opening.centralCard).toBe(false);
-  expect(state.opening.mayor).toBe(false);
   expect(state.opening.huaca).toBe(false);
+  // The works: the Mayor's first platform and the five started complexes block; the amphitheatre and its
+  // plaza still wait for in_use. Their cards wait for finished so the tour cannot be completed from a
+  // construction platform.
+  expect(state.foundation.central).toBe(false);
+  expect(state.foundation.amphitheatre).toBe(true);
+  expect(state.foundation.centralCard).toBe(false);
+  expect(state.foundation.mayor).toBe(false);
   expect(state.finished.central).toBe(false);
   expect(state.finished.centralCard).toBe(true);
   expect(state.finished.amphitheatre).toBe(true);
@@ -1475,9 +1518,9 @@ test('the city lives in use before the drought and is sealed afterwards', async 
       g.mission.update(0.1, 0);
     };
     finish('a2_excedente');
-    finish('a3_shicras');
+    finish('a3_acopio');
+    finish('a3_obra_terreno');
     finish('a3_obra_relleno');
-    finish('a3_muros');
     finish('a3_obra_muros');
     finish('a3_fuego');
     const afterFire = { phase: g.sitePhase as string, drought: (g.environment.drought ?? 0) as number };
@@ -1735,6 +1778,9 @@ test('the Plaza Central card announces the communal assembly', async ({ page }) 
     g.mission.objState.set('a2_excedente', 'completed');
     g.mission.update(0.1, 0);
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+    // The plaza is laid out with the retaining walls.
+    g.mission.objState.set('a3_obra_muros', 'completed');
+    g.mission.update(0.1, 0);
     g.selectedHeritage = 'caral_pyramid_mayor';
     g.hud.update(0.2, 0);
   });
@@ -1772,41 +1818,32 @@ test(
   },
 );
 
-test('the deliver button is disabled and explains what is missing', { tag: '@smoke' }, async ({ page }) => {
+test('the start button waits for the store and names what is missing', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
-    g.mission.objState.set('a3_muros', 'activo');
-    g.players[0].resources.stone = 0;
+    g.mission.objState.set('a3_acopio', 'activo');
+    Object.assign(g.players[0].resources, { stone: 0, wood: 500, food: 500 });
     g.selectedUnits = [];
     g.selectedBuilding = null;
     g.selectedHeritage = 'caral_pyramid_mayor';
-    const site = g.siteCenter;
-    for (const u of g.units.values()) {
-      if (u.owner === 0 && u.kind === 'worker') u.pos.set(site.x + 60, u.pos.y, site.z + 60);
-    }
+    g.mission.update(0.1, 0);
     g.hud.update(0.2, 0);
   });
-  const disabled = page.locator('#ed-commands .ed-command.disabled');
-  await expect(disabled).toContainText('Acerca un obrero a la obra');
+  await expect(page.locator('#ed-commands .ed-command.disabled')).toContainText('faltan materiales en el depósito');
+  await expect(page.locator('#ed-objectives')).toContainText('Piedra en el depósito: 0/240');
+  // No hand-over: the store fills with gathering, and nothing of the pyramid stands yet.
+  await expect(page.locator('#ed-commands')).not.toContainText('Entregar materiales');
+  expect(await page.evaluate(() => (window as unknown as { game: any }).game.sitePhase)).toBe('terrace');
 
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const site = g.siteCenter;
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker');
-    if (!worker) throw new Error('no worker');
-    worker.pos.set(site.x, g.terrain.getHeight(site.x, site.z), site.z);
+    g.players[0].resources.stone = 240;
+    g.mission.update(0.1, 0);
     g.hud.update(0.2, 0);
   });
-  await expect(page.locator('#ed-commands .ed-command.disabled')).toContainText('Faltan 50 de piedra');
-
-  await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.players[0].resources.stone = 60;
-    g.hud.update(0.2, 0);
-  });
-  await expect(page.locator('#ed-commands .ed-command').first()).toContainText('Entregar materiales');
+  await expect(page.locator('#ed-commands .ed-command').first()).toContainText('Iniciar construcción');
   await expect(page.locator('#ed-commands .ed-command.disabled')).toHaveCount(0);
 });
 
@@ -1878,11 +1915,11 @@ test('a load keeps the optional assembly waiting for the player', { tag: '@smoke
   const state = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
-    g.mission.objState.set('a2_excedente', 'completed');
+    g.mission.objState.set('a3_obra_muros', 'completed');
     const save = g.mission.toSave();
     g.mission.applySave({
       ...save,
-      objState: save.objState.map(([id, st]: [string, string]) => [id, id === 'a2_excedente' ? 'completed' : st]),
+      objState: save.objState.map(([id, st]: [string, string]) => [id, id === 'a3_obra_muros' ? 'completed' : st]),
     });
     return {
       pending: g.mission.getObjectiveState('obj_asamblea'),
@@ -1957,9 +1994,14 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
     g.mission.objState.set('a2_excedente', 'completed');
     g.mission.update(0.1, 0);
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    g.mission.objState.set('a3_shicras', 'completed');
+    g.mission.objState.set('a3_acopio', 'completed');
+    g.mission.update(0.1, 0);
+    g.mission.objState.set('a3_obra_terreno', 'completed');
     g.mission.update(0.1, 0);
     g.mission.objState.set('a3_obra_relleno', 'completed');
+    g.mission.update(0.1, 0);
+    // The walls lay out the plaza, so the assembly can be called.
+    g.mission.objState.set('a3_obra_muros', 'completed');
     g.mission.update(0.1, 0);
     g.mission.objState.set('a2_canal', 'activo');
     g.toggleCanal();
@@ -1977,7 +2019,7 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
         g?.isHeritageVisited('caral_pyramid_mayor') === true &&
         g?.isCanalOpen() === true &&
         g?.getAssemblyState() === 'activo' &&
-        g?.sitePhase === 'fill' &&
+        g?.sitePhase === 'finished' &&
         g?.caralValleyPlan?.approaches.length === 1 &&
         g?.decorGroves?.length > 0 &&
         landmark?.getObjectByName('caral_site') !== undefined &&

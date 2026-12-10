@@ -64,13 +64,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'pyramid',
-        text: 'Manda obreros a las canteras con clic derecho sobre la piedra: la llevan solos al depósito comunal más cercano. Un depósito junto a las canteras acorta el camino. La obra empieza cuando la piedra, la fibra y la comida están guardadas.',
+        text: 'Manda obreros a las canteras con clic derecho sobre la piedra: la llevan solos al depósito comunal más cercano. Un depósito junto a las canteras acorta el camino. La obra empieza cuando la piedra, la madera y la comida están guardadas.',
         gateObjective: 'a3_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_acopio' },
       },
       {
         id: 'works',
-        text: 'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en la obra: cada turno toma la piedra, la fibra y la comida del depósito comunal, y si falta algo la construcción se detiene hasta reponerlo.',
+        text: 'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en la obra: cada turno toma la piedra, la madera y la comida del depósito comunal, y si falta algo la construcción se detiene hasta reponerlo.',
         gateObjective: 'a3_obra_terreno',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_obra_terreno' },
       },
