@@ -19,7 +19,7 @@
 - **Mapa**: `costa` — valle del Supe, humedales, litoral y pampa desértica.
 - **Desenlace documentado**: Caral funcionó durante casi un milenio (3000–1800 a.C.) y fue abandonada por
   causas aún debatidas. Shady da el mayor peso a una **sequía prolongada**; otros trabajos suman sismos,
-  crecidas de El Niño y avance de arena (ver «Crisis y abandono»).
+  lluvias torrenciales de El Niño que desbordan los ríos y avance de arena (ver «Crisis y abandono»).
 - **Nota**: **no hay guerra documentada**; el escenario es de organización, agricultura, pesca y
   supervivencia. La presión del valle es ambiental (sequías / El Niño, sismos), no un ejército rival.
 - **En el juego**: no se construye un mercado; no hay un **mercado permanente** atestiguado en Caral. Sí
@@ -126,10 +126,13 @@ La ciudad **siempre estuvo en el desierto**, pero a sus pies había un valle ver
 - Hacia **1800 a.C.** la población abandona Caral.
 - **Shady** atribuye el mayor impacto a una **sequía severa** que convirtió parte de los valles en dunas.
 - **Sandweiss et al. (PNAS, 2009)** describen, hacia 3800 años antes del presente, un ciclo de sismos,
-  crecidas de El Niño, formación de cordones de playa e incursión de dunas que habría afectado a los
-  asentamientos de Supe.
+  lluvias torrenciales de El Niño que desbordaron los ríos, formación de cordones de playa e incursión de
+  dunas que habría afectado a los asentamientos de Supe.
 - Según el IRD, la población se desplazó hacia **Vichama**, cerca del mar, cuyos relieves se interpretan
   como registro de la crisis.
+- No toda la población se fue: en **Peñico**, en el alto Supe (c. 1800–1500 a.C.), la Zona Arqueológica
+  Caral documenta la continuidad de la tradición Caral tras el abandono de los centros urbanos principales
+  (Ministerio de Cultura, 2025).
 
 ## Lo que está en debate
 
@@ -222,6 +225,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
   <https://andina.pe/agencia/noticia-caral-sequia-fue-impacto-mas-devastador-del-cambio-climatico-y-provoco-su-abandono-941564.aspx>.
 - IRD, desplazamiento hacia Vichama:
   <https://es.ird.fr/comprender-mejor-la-movilizacion-de-la-poblacion-caral-3800-anos>.
+- Ministerio de Cultura (2025), ofrenda en Peñico y continuidad de la tradición Caral:
+  <https://www.gob.pe/institucion/caral/noticias/1415456-ministerio-de-cultura-revelo-hallazgo-de-ofrenda-de-3800-anos-en-penico-que-aporta-nuevas-evidencias-de-continuidad-de-tradicion-caral>.
 - NBC News (2005), el posible quipu de Caral: <https://www.nbcnews.com/id/wbna8633818>.
 - Zona Arqueológica Caral (Ministerio de Cultura): <https://zonacaral.gob.pe/>.
 - UNESCO: [Sacred City of Caral-Supe](https://whc.unesco.org/en/list/1269/).
