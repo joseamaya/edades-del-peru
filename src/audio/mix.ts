@@ -122,7 +122,6 @@ export function caralAmbienceMix(metresInland: number): Record<AmbienceBed, numb
 export type MusicIntensity = 'calm' | 'tension' | 'combat';
 
 export interface MusicLayerGains {
-  melody: number;
   percussion: number;
 }
 
@@ -130,11 +129,11 @@ export interface MusicLayerGains {
 export function musicLayerGains(intensity: MusicIntensity): MusicLayerGains {
   switch (intensity) {
     case 'tension':
-      return { melody: 0.45, percussion: 0.3 };
+      return { percussion: 0.3 };
     case 'combat':
-      return { melody: 0.25, percussion: 0.85 };
+      return { percussion: 0.85 };
     default:
-      return { melody: 0.85, percussion: 0 };
+      return { percussion: 0 };
   }
 }
 

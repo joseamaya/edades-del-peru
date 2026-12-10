@@ -95,7 +95,6 @@ describe('music intensity', () => {
     expect(musicLayerGains('calm').percussion).toBe(0);
     expect(musicLayerGains('tension').percussion).toBeGreaterThan(0);
     expect(musicLayerGains('combat').percussion).toBeGreaterThan(musicLayerGains('tension').percussion);
-    expect(musicLayerGains('combat').melody).toBeLessThan(musicLayerGains('calm').melody);
   });
 });
 

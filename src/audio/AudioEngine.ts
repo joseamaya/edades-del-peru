@@ -44,7 +44,7 @@ interface SoundMix {
  * WebAudio: synthesised SFX and generative music; ambience from synthesised beds and, in Caral, CC0 field
  * recordings (`public/audio/ambience/`).
  * Four buses (master, effects, music, ambience) carry the player's volume settings; world sounds are
- * attenuated and panned from the camera, and the music mixes calm, tension and combat layers.
+ * attenuated and panned from the camera, and the music is a drum that enters with tension and combat.
  */
 export class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -52,7 +52,6 @@ export class AudioEngine {
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private ambienceGain: GainNode | null = null;
-  private melodyGain: GainNode | null = null;
   private percussionGain: GainNode | null = null;
   enabled = true;
   musicEnabled = true;
@@ -61,7 +60,8 @@ export class AudioEngine {
   private musicStep = 0;
   private timers: number[] = [];
   private noiseBuffer: AudioBuffer | null = null;
-  private era = 0;
+  /** Current era, kept for era-specific sounds; the score no longer changes with it. */
+  era = 0;
   private lastShot = 0;
   private lastHit = 0;
   private lastHarvest = -Infinity;
@@ -97,7 +97,6 @@ export class AudioEngine {
       this.ambienceGain = this.ctx.createGain();
       this.ambienceGain.gain.value = this.enabled ? this.volumes.ambience : 0;
       this.ambienceGain.connect(this.master);
-      this.melodyGain = this.layerGain();
       this.percussionGain = this.layerGain();
       this.noiseBuffer = this.buildNoise();
       this.applyIntensity(this.intensity);
@@ -160,10 +159,9 @@ export class AudioEngine {
   }
 
   private applyIntensity(intensity: MusicIntensity): void {
-    if (!this.ctx || !this.melodyGain || !this.percussionGain) return;
+    if (!this.ctx || !this.percussionGain) return;
     const gains = musicLayerGains(intensity);
     const t = this.now();
-    this.melodyGain.gain.setTargetAtTime(gains.melody, t, 1.2);
     this.percussionGain.gain.setTargetAtTime(gains.percussion, t, 1.2);
   }
 
@@ -534,42 +532,14 @@ export class AudioEngine {
     }, interval);
   }
 
-  /** Harmonic progression per era, split across the melody and percussion layers. */
+  /**
+   * The score is only the drum: tonal lines (the flute, the melody and the low drone) were removed because
+   * a sine note repeating every second read as a beep in menus and matches. Silent while calm.
+   */
   private playMusicNote(): void {
     if (!this.ctx || !this.musicGain) return;
-    const scales: Record<number, number[]> = {
-      0: [220, 261.63, 293.66, 329.63, 392], // pentatonic (the ancient Andes: flute timbre)
-      1: [196, 246.94, 293.66, 369.99, 440],
-      2: [174.61, 220, 261.63, 311.13, 392], // martial
-      3: [110, 164.81, 220, 261.63, 329.63],
-      4: [130.81, 196, 246.94, 293.66, 392],
-      5: [98, 146.83, 220, 293.66, 440],
-    };
-    const scale = scales[Math.min(this.era, 5)] ?? scales[0];
     const step = this.musicStep;
-    const freq = scale[step % scale.length];
     if (this.intensity !== 'calm' && step % 2 === 0) this.percussionHit(step % 8 === 0);
-    // The ancient Andes (era 0): a breathy flute line in a pentatonic mode. Flutes and trumpets were
-    // found in Caral's Amphitheatre; the melody itself is generative, not a reconstruction.
-    if (this.era === 0 && step % 2 === 0) {
-      this.fluteNote(freq * 2, step % 8 === 0 ? 1.6 : 1.1);
-      this.musicStep++;
-      return;
-    }
-    if (step % 2 === 0) {
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = step % 8 === 0 ? 'triangle' : 'sine';
-      o.frequency.value = freq * 2;
-      const now = this.now();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.14, now + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
-      o.connect(g);
-      g.connect(this.melodyGain!);
-      o.start(now);
-      o.stop(now + 1.3);
-    }
     this.musicStep++;
   }
 
@@ -596,45 +566,6 @@ export class AudioEngine {
     };
     hit(0, strong ? 0.5 : 0.3);
     if (this.intensity === 'combat') hit(0.16, 0.22);
-  }
-
-  private fluteNote(freq: number, length: number): void {
-    if (!this.ctx || !this.musicGain || !this.noiseBuffer) return;
-    const now = this.now();
-    const tone = this.ctx.createOscillator();
-    tone.type = 'sine';
-    tone.frequency.value = freq;
-    const vibrato = this.ctx.createOscillator();
-    vibrato.frequency.value = 5.2;
-    const vibratoDepth = this.ctx.createGain();
-    vibratoDepth.gain.value = freq * 0.008;
-    vibrato.connect(vibratoDepth);
-    vibratoDepth.connect(tone.frequency);
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.11, now + 0.12);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
-    tone.connect(gain);
-    const breath = this.ctx.createBufferSource();
-    breath.buffer = this.noiseBuffer;
-    const band = this.ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = freq;
-    band.Q.value = 6;
-    const breathGain = this.ctx.createGain();
-    breathGain.gain.setValueAtTime(0.0001, now);
-    breathGain.gain.linearRampToValueAtTime(0.05, now + 0.08);
-    breathGain.gain.exponentialRampToValueAtTime(0.0001, now + length * 0.8);
-    breath.connect(band);
-    band.connect(breathGain);
-    breathGain.connect(this.melodyGain!);
-    gain.connect(this.melodyGain!);
-    tone.start(now);
-    vibrato.start(now);
-    breath.start(now);
-    tone.stop(now + length + 0.05);
-    vibrato.stop(now + length + 0.05);
-    breath.stop(now + length);
   }
 
   stopMusic(): void {
