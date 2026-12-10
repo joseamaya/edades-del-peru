@@ -180,8 +180,12 @@ const FAUNA_TREE_CLEARANCE = 7;
 
 // How close the army has to be to an authored opening point for that point to frame the settled camera.
 const OPENING_HOLD_RADIUS = 20;
-/** Pueblo Nuevo's villagers per Caral site phase: the town thrives with Caral and empties in the drought. */
+/**
+ * Pueblo Nuevo's villagers per Caral site phase: a few from the opening (it is a separate settlement, not Caral),
+ * more while Caral thrives, and most leave with the drought.
+ */
 const PUEBLO_NUEVO_PEOPLE: Record<string, number> = {
+  terrace: 4,
   foundation: 6,
   fill: 7,
   finished: 8,
@@ -1188,7 +1192,7 @@ export class WorldViewDecor {
             label: { title: 'Cargadores de Caral', detalle: 'Llevan shicras a la Pirámide Mayor' },
             laneWidth: WORK_LANES,
           }),
-          // Pueblo Nuevo's villagers walk between their houses, the mound and the river all through the
+          // Pueblo Nuevo's villagers walk between their houses, the plaza and the river all through the
           // mission; most leave with the drought.
           new SiteCrew(this.game.scene, heightAt, PUEBLO_NUEVO_CREW.route, PUEBLO_NUEVO_CREW.stations, {
             countForPhase: (phase) => PUEBLO_NUEVO_PEOPLE[phase] ?? 6,
@@ -1198,7 +1202,7 @@ export class WorldViewDecor {
             dwell: [3, 9],
             dwellClip: 'idle',
             visibleDistance: 110,
-            label: { title: 'Vecinos de Pueblo Nuevo', detalle: 'Van y vienen entre sus casas, el montículo y el río' },
+            label: { title: 'Vecinos de Pueblo Nuevo', detalle: 'Van y vienen entre sus casas, la plaza y el río' },
           }),
         ]);
       }

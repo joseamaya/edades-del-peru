@@ -182,6 +182,14 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Población de Caral (1000–3000 personas)                                             | Estimación según el autor         |
 | Madera del juego como caña brava y fibra vegetal de las shicras                     | Abstracción del recurso           |
 | Nombres de personas                                                                 | No documentado; no se inventan    |
+| Que la gente de Áspero fundara Caral (la misión empieza en Áspero sin nada en el valle) | Suposición del juego; Áspero es coetáneo y ninguna fuente afirma que fundara Caral |
+| Terraza de Caral Alto vacía hasta el acto III                                       | Abstracción del juego (secuencia de juego, no cronología) |
+| Piedra de las canteras acarreada y guardada en el depósito comunal antes de la obra | Abstracción del juego; el acopio previo no está documentado |
+| Decisión de «Iniciar construcción» y turnos de obra que gastan materiales guardados | Abstracción del juego             |
+| Canteras al este de Caral Alto                                                      | Abstracción del juego; la cantera de la Pirámide de la Cantera está documentada, no su trazado en el mapa |
+| Pueblo Nuevo en la margen derecha, frente a Lurihuasi                               | Documentado (Zona Arqueológica Caral; Plan Maestro, vol. II) |
+| Gran pirámide (54 × 100 × 20 m) con plaza semicircular y montículo en la cima de un cerro en Pueblo Nuevo | Documentado; en el juego, tamaños comprimidos y plaza dibujada circular |
+| Casas, vecinos y distancia de Pueblo Nuevo en el mapa                               | Abstracción del juego             |
 
 ## Fuentes
 
@@ -197,6 +205,11 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
   Central Coast of Peru». _Science_ 292: 723–726.
 - Sandweiss, D. H. et al. (2009). «Environmental change and economic development in coastal Peru between
   5,800 and 3,600 years ago». _PNAS_: <https://www.pnas.org/doi/10.1073/pnas.0812645106>.
+- Ministerio de Cultura / Zona Arqueológica Caral. _Plan Maestro para la recuperación del patrimonio
+  arqueológico de Supe-Barranca_, vol. II (fichas de Áspero y Pueblo Nuevo: ubicación, dimensiones,
+  fechados de Áspero).
+- Zona Arqueológica Caral. Nota sobre Pueblo Nuevo (margen derecha, frente a Lurihuasi, 23,49 ha):
+  <https://www.zonacaral.gob.pe/>.
 - Feldman, R. A. (1985). «Preceramic Corporate Architecture: Evidence for the Development of Non-Egalitarian
   Social Systems in Peru». En _Early Ceremonial Architecture in the Andes_ (Dumbarton Oaks), pp. 71–92.
 - Zona Arqueológica Caral, Áspero:

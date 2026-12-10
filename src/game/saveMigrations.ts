@@ -206,6 +206,14 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 31 };
   },
+  // v31 → v32 rebuilt m1's acts III and IV: Caral opens on an empty terrace (`terrace`) and the Pyramid Mayor is
+  // raised from the communal store's stock instead of hand-overs, so a mid-mission save points at objectives
+  // that no longer exist.
+  31: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 32 };
+  },
 };
 
 export type MigrationResult =

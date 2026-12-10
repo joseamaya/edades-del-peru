@@ -36,6 +36,8 @@ export type CaralArchAssetId =
 
 /** Construction states of the Pyramid Mayor (act III of docs/design/caral-model-mission.md). */
 export const CARAL_MAYOR_PHASE_ASSET: Record<CaralMayorPhase, CaralArchAssetId> = {
+  // Never drawn: the Mayor stands from `foundation` (the terrace is empty before the works).
+  terrace: 'pyramid_mayor_phase1',
   foundation: 'pyramid_mayor_phase1',
   fill: 'pyramid_mayor_phase2',
   finished: 'pyramid_mayor_phase3',
@@ -90,6 +92,7 @@ function smallPyramid(id: string, rotY: number): CaralArchPlacement {
   return {
     asset: 'pyramid_small',
     since: 'foundation',
+    grows: true,
     phaseAssets: {
       foundation: 'pyramid_small_phase1',
       fill: 'pyramid_small_phase1',
@@ -337,7 +340,17 @@ const CARAL_CITY_ADDITIONS: readonly CaralArchPlacement[] = [
 ];
 
 export const CARAL_CITY_LAYOUT: readonly CaralArchPlacement[] = [
-  { asset: 'pyramid_mayor', x: mayor.x, z: mayor.z, rotY: 0, scale: [1, 1, 1], mayor: true },
+  {
+    asset: 'pyramid_mayor',
+    x: mayor.x,
+    z: mayor.z,
+    rotY: 0,
+    scale: [1, 1, 1],
+    mayor: true,
+    // Absent on the empty terrace: the player's works raise its first platform.
+    since: 'foundation',
+    grows: true,
+  },
   // Sunken circular plaza in front of the Pyramid Mayor's stair (the stair foot is ~4 beyond the base).
   {
     asset: 'circular_plaza',
@@ -587,12 +600,19 @@ export const CARAL_CAMP_BLOCKERS: readonly SiteBlocker[] = CARAL_CAMP_LAYOUT.fla
 });
 
 /**
- * Neighbouring settlements of the Supe valley, drawn as small allied hamlets of quincha houses. The
- * capital zone held seven monumental sites within ~7 km (Shady 2006); on the right bank, roughly opposite
- * Caral, Pueblo Nuevo matched it in building effort, so the west-bank hamlet gains its own platform mound
- * facing the river. Positions are a game abstraction.
+ * Neighbouring settlements of the Supe valley, drawn as small allied hamlets of quincha houses. The capital
+ * zone held eight urban centres within ~10 km of the lower middle valley, four on each bank (Zona
+ * Arqueológica Caral 2022). Pueblo Nuevo, on the right bank opposite Lurihuasi, is drawn from what its
+ * survey records (Plan Maestro Supe-Barranca, vol. II): a great pyramid (54 × 100 × 20 m) with a
+ * semicircular plaza, and a mound on the modified top of a hill, seen from the valley. Their sizes are
+ * compressed with the map, the plaza is drawn round, and the houses and their layout are a game abstraction.
  */
-export const PUEBLO_NUEVO_MOUND = { x: 52, z: 48 } as const;
+/** Pueblo Nuevo's great pyramid, at the foot of the hills north of the hamlet, its front to the river. */
+export const PUEBLO_NUEVO_MOUND = { x: 62, z: 13 } as const;
+/** The mound on the hilltop above Pueblo Nuevo. */
+export const PUEBLO_NUEVO_HILLTOP = { x: 40, z: 2.5 } as const;
+/** The plaza in front of the great pyramid (the survey's semicircular plaza, drawn round). */
+const PUEBLO_NUEVO_PLAZA = { x: 62, z: 25, scale: 0.55 } as const;
 export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
   ...(
     [
@@ -609,8 +629,8 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     rotY,
     scale: [1, 1, 1],
   })),
-  // Pueblo Nuevo's people: quincha houses round the mound and the path down to the river, with the
-  // refuse heaps behind them (320 m map; the arrangement is a game abstraction).
+  // Pueblo Nuevo's people: quincha houses round the plaza and the path down to the river, with the refuse
+  // heaps behind them (the arrangement is a game abstraction).
   ...(
     [
       [30, 40, 1.2],
@@ -618,7 +638,7 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
       [27, 59, 1.5],
       [38, 61, -0.3],
       [29, 70, 0.9],
-      [64, 30, -0.6],
+      [75, 33, -0.6],
       [68, 40, -1.4],
       [42, 72, 0.2],
     ] as const
@@ -630,19 +650,43 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     scale: [1, 1, 1],
   })),
   midden(27, 80, 0.6),
-  midden(58, 22, -0.4),
+  midden(78, 22, -0.4),
+  // The great pyramid: 100 m wide along the hills, 54 m deep, 20 m high, compressed with the map.
   {
     asset: 'pyramid_small',
     ...PUEBLO_NUEVO_MOUND,
-    rotY: HALF_PI,
-    scale: [12 / SMALL_PYRAMID_SIZE.w, 5 / SMALL_PYRAMID_SIZE.h, 10 / SMALL_PYRAMID_SIZE.d],
+    rotY: 0,
+    scale: [22 / SMALL_PYRAMID_SIZE.w, 8 / SMALL_PYRAMID_SIZE.h, 12 / SMALL_PYRAMID_SIZE.d],
+  },
+  {
+    asset: 'circular_plaza',
+    x: PUEBLO_NUEVO_PLAZA.x,
+    z: PUEBLO_NUEVO_PLAZA.z,
+    rotY: 0,
+    scale: [PUEBLO_NUEVO_PLAZA.scale, PUEBLO_NUEVO_PLAZA.scale, PUEBLO_NUEVO_PLAZA.scale],
+    lift: PLAZA_FLOOR_DEPTH,
+  },
+  // The hilltop mound, seated on the hill's crest so it reads from the valley floor.
+  {
+    asset: 'pyramid_small',
+    ...PUEBLO_NUEVO_HILLTOP,
+    rotY: 0,
+    scale: [7 / SMALL_PYRAMID_SIZE.w, 3 / SMALL_PYRAMID_SIZE.h, 6 / SMALL_PYRAMID_SIZE.d],
+    seat: 'centre',
   },
 ];
 
-/** Footprints of the hamlet houses (same as the city's common houses) and of Pueblo Nuevo's mound. */
+/** Footprints of the hamlet houses (same as the city's common houses), Pueblo Nuevo's mounds and its plaza. */
 export const SUPE_HAMLET_BLOCKERS: readonly SiteBlocker[] = [
   ...SUPE_HAMLETS.filter((p) => p.asset === 'house_common').map((p) => rotatedBlocker(p.x, p.z, 5.4, 4.4, p.rotY)),
   ...featureBlockers(SUPE_HAMLETS),
+  rotatedBlocker(
+    PUEBLO_NUEVO_PLAZA.x,
+    PUEBLO_NUEVO_PLAZA.z,
+    PLAZA_DIAMETER * PUEBLO_NUEVO_PLAZA.scale,
+    PLAZA_DIAMETER * PUEBLO_NUEVO_PLAZA.scale,
+    0,
+  ),
 ];
 
 /**
@@ -656,12 +700,13 @@ export const PUEBLO_NUEVO_CREW = {
     { x: 60, z: 60 },
     { x: 61, z: 44 },
     { x: 62, z: 35 },
-    { x: 76, z: 35 },
+    { x: 68, z: 32 },
+    { x: 68, z: 22 },
   ],
   stations: [
     { x: 41, z: 52, yaw: -1.5 },
     { x: 42, z: 66, yaw: 0.3 },
-    { x: 60, z: 25, yaw: 0 },
+    { x: 55.5, z: 22.5, yaw: 0.6 },
   ],
 } as const;
 

@@ -509,7 +509,8 @@ const CARAL_SITE_BLOCKER_PADDING = 0.5;
 /**
  * Phase from which each Caral monument answers clicks and shows its card. The physical blockers use
  * `CARAL_HERITAGE_BLOCK_SINCE` instead: the five smaller complexes block from foundation (their started
- * platform exists) but their cards wait for the finished model. The Mayor and Áspero stand throughout.
+ * platform exists) but their cards wait for the finished model. The Mayor's card answers from the empty
+ * terrace (it carries «Iniciar construcción»); Áspero stands throughout.
  */
 export const CARAL_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {
   caral_pyramid_central: 'finished',
@@ -526,6 +527,8 @@ export const CARAL_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> =
  */
 export const CARAL_HERITAGE_BLOCK_SINCE: Partial<Record<HeritageBuildingId, string>> = {
   ...CARAL_HERITAGE_SINCE,
+  // The Mayor's site is an empty terrace until the works raise its first platform.
+  caral_pyramid_mayor: 'foundation',
   caral_pyramid_central: 'foundation',
   caral_pyramid_quarry: 'foundation',
   caral_pyramid_lesser: 'foundation',

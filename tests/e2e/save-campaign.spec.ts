@@ -60,6 +60,104 @@ test('saves and loads a campaign mission', async ({ page }) => {
   expect(new URL(page.url()).searchParams.has('load')).toBe(false);
 });
 
+test('saves and loads Caral halfway through a work turn without losing or repeating materials', async ({ page }) => {
+  await page.goto('/?mission=m1_caral&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  await page.waitForFunction(
+    () => {
+      const g = (window as unknown as { game?: any }).game;
+      return !!g?.mission && g.units.size > 0;
+    },
+    null,
+    { timeout: 20_000 },
+  );
+  // Every unit stays parked on the works so only the turn moves the store.
+  const tick = (seconds: number) => {
+    const g = (window as unknown as { game: any }).game;
+    const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
+    for (let i = 0; i < seconds * 20; i++) {
+      document.querySelector<HTMLElement>('.ed-mission-card')?.remove();
+      for (const u of g.units.values()) {
+        if (u.owner !== 0 || u.dead) continue;
+        u.orderQueue.length = 0;
+        u.pos.set(site.x, g.terrain.getHeight(site.x, site.z), site.z);
+      }
+      g.update(1 / 20, i / 20);
+    }
+  };
+  const snapshot = () => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    const r = g.players[0].resources;
+    return {
+      phase: g.sitePhase as string,
+      state: m.getObjectiveState('a3_obra_relleno') as string,
+      progress: Math.round(m.getObjectiveProgress('a3_obra_relleno')?.current ?? -1),
+      stone: Math.round(r.stone),
+      wood: Math.round(r.wood),
+    };
+  };
+  const before = await page.evaluate(
+    ({ tick: tickSrc, snap }) => {
+      const g = (window as unknown as { game: any }).game;
+      g.loop.stop();
+      if (g.getPaused()) g.togglePause();
+      const m = g.mission;
+      // The provisioning and the first turn are done; the shicra fill is under way with its materials in store.
+      for (const id of ['a1_pesca', 'a1_vivienda', 'a1_valle', 'a2_campos', 'a2_canal', 'a2_troje', 'a2_redes']) {
+        m.objState.set(id, 'completed');
+      }
+      m.objState.set('a2_excedente', 'completed');
+      m.update(0.1, 0);
+      m.objState.set('a3_acopio', 'completed');
+      m.update(0.1, 0);
+      m.objState.set('a3_obra_terreno', 'completed');
+      m.update(0.1, 0);
+      const c = g.playerCenter(0);
+      g.spawnScriptedBuilding('mill', 0, c.x + 6, c.z);
+      Object.assign(g.players[0].resources, { stone: 60, wood: 120, food: 300 });
+      new Function(`return (${tickSrc})`)()(10);
+      const out = new Function(`return (${snap})`)()();
+      g.saveMatch();
+      return out;
+    },
+    { tick: tick.toString(), snap: snapshot.toString() },
+  );
+  expect(before.phase).toBe('foundation');
+  expect(before.state).toBe('activo');
+  expect(before.progress).toBe(10);
+  expect(before.wood).toBe(60);
+  expect(before.stone).toBe(30);
+
+  await page.goto('/?load=1');
+  await page.waitForFunction(
+    () => {
+      const g = (window as unknown as { game?: any }).game;
+      return !!g?.mission && g.units.size > 0;
+    },
+    null,
+    { timeout: 20_000 },
+  );
+  const after = await page.evaluate(
+    ({ tick: tickSrc, snap }) => {
+      const g = (window as unknown as { game: any }).game;
+      g.loop.stop();
+      if (g.getPaused()) g.togglePause();
+      const take = new Function(`return (${snap})`)();
+      const loaded = take();
+      new Function(`return (${tickSrc})`)()(11);
+      return { loaded, done: take() };
+    },
+    { tick: tick.toString(), snap: snapshot.toString() },
+  );
+  expect(after.loaded).toEqual(before);
+  // The rest of the turn takes only the other half of the materials, and the fill stands.
+  expect(after.done.state).toBe('completed');
+  expect(after.done.phase).toBe('fill');
+  expect(after.done.wood).toBe(0);
+  expect(after.done.stone).toBe(0);
+});
+
 test('saves and loads the Chavín offerings and site phase', async ({ page }) => {
   await page.goto('/?mission=m2_chavin&seed=900&fog=0&low=1&intro=0');
   await startMission(page);
