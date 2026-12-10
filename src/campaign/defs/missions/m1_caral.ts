@@ -704,7 +704,7 @@ export const m1Caral: MissionDef = {
           kicker: 'Acto IV · c. 1800 a.C.',
           title: 'La crisis',
           image: 'media/caral/intro-sequia.webp',
-          text: 'Tras siglos de vida, un gran sismo, las crecidas de El Niño y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y parte hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal.',
+          text: 'Tras siglos de vida, un gran sismo, las lluvias torrenciales de El Niño que desbordan los ríos y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal.',
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],

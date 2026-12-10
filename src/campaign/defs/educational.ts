@@ -48,10 +48,13 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     didYouKnow:
       'En Caral se halló en 2005 un conjunto de cuerdas de algodón enrolladas en varillas, descrito como un posible quipu, mucho anterior al Tahuantinsuyo.',
     epilogue:
-      'La comunidad de Supe sostuvo el valle combinando la pesca del litoral con la agricultura irrigada. ' +
-      'Ese excedente y la organización del trabajo hicieron posible las plazas y pirámides. Hacia 1800 a.C., ' +
-      'una crisis ambiental —sequías, un gran sismo y crecidas de El Niño, según los estudios— llevó a sellar ' +
-      'los edificios y a trasladarse hacia lugares como Vichama, en el valle de Huaura; el peso de cada causa aún se debate.',
+      'Los pueblos del valle de Supe combinaron la pesca del litoral con la agricultura de riego y produjeron ' +
+      'excedentes. Esos excedentes y la organización del trabajo comunal hicieron posibles las plazas y las ' +
+      'pirámides. Hacia 1800 a.C., una crisis ambiental transformó el valle: Ruth Shady destaca una sequía ' +
+      'prolongada, y otros estudios suman sismos, las lluvias torrenciales de El Niño que desbordaron los ríos y ' +
+      'el avance de la arena sobre campos y canales. Sus habitantes sellaron los edificios públicos bajo capas de ' +
+      'piedra, y parte de la población se trasladó a lugares como Vichama, en Huaura, mientras otros siguieron en ' +
+      'el alto Supe, en Peñico. Aún se debate cuánto pesó cada causa.',
     sources: [
       { text: 'Shady Solís, R. Caral-Supe y su entorno natural y social en los orígenes de la civilización.' },
       { text: 'Zona Arqueológica Caral (Ministerio de Cultura)', url: 'https://zonacaral.gob.pe/' },
