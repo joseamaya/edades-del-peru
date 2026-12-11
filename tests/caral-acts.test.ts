@@ -52,7 +52,7 @@ function stubGame() {
       showActCard: (kicker: string) => game.acts.push(kicker),
     },
     audio: { uiClick: () => {} },
-    camera: { focusOn: () => {} },
+    camera: { focusOn: () => {}, flyTo: () => {}, getYaw: () => 0, getZoom: () => 40 },
     rng: { float: () => 0.5 },
     isCanalOpen: () => game.canalOpen,
     isHeritageVisited: () => false,
@@ -203,6 +203,11 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a3_obra_relleno')).toBe('activo');
     tick(21);
     expect(game.sitePhase).toBe('fill');
+    // The priest comes from a sacred-fire altar, marked in the residential sector since the provisioning.
+    expect(mission.getObjectiveState('a3_altar')).toBe('activo');
+    build(game, BuildingKind.FIRE_ALTAR, 1);
+    tick(1);
+    expect(mission.getObjectiveState('a3_altar')).toBe('completed');
     // The filled stage is buried with burnt offerings before the walls, and a priest leads the burial.
     expect(mission.getObjectiveState('a3_entierro')).toBe('activo');
     tick(21);
@@ -254,6 +259,18 @@ describe('Caral model mission', () => {
     expect(game.sitePhase).toBe('in_use');
     expect(game.acts).toHaveLength(2);
     expect(game.rituals).toEqual(['burial', 'burial']);
+    // The consolidated city trades far: two merchants take the store's anchoveta and cotton to the fair,
+    // and the drought waits for it.
+    expect(mission.getObjectiveState('a3_feria')).toBe('activo');
+    tick(25);
+    expect(game.acts, 'no drought before the fair').toHaveLength(2);
+    for (const id of [21, 22])
+      game.units.set(id, { id, tag: '', owner: 0, dead: false, kind: UnitKind.MERCHANT, pos: { x: 0, z: 0 } });
+    game.players[0].resources = { food: 200, wood: 40, silver: 0, stone: 0 };
+    tick(21);
+    expect(mission.getObjectiveState('a3_feria')).toBe('completed');
+    expect(game.players[0].resources.wood, 'the cotton went to the fair').toBeCloseTo(0, 5);
+    expect(game.players[0].resources.food, 'and the oca came back').toBeGreaterThan(200);
     tick(25);
     expect(game.acts).toHaveLength(3);
 

@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadStaticGltf } from './StaticModel';
 import { getGeneratedMaterial } from './Biomes';
 import { dequantize } from './mergeStatic';
+import { applyFow, type FowUniforms } from './FowMaterial';
 import { CARAL_MAYOR_PHASE_ASSET, type CaralArchPlacement } from '../model/defs/caralCity';
 import { CARAL_PHASE_PLAN, type CaralMayorPhase } from '../model/defs/caralPhases';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
@@ -325,6 +326,17 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
   material.needsUpdate = true;
 }
 
+/** Share of the rise already standing when a work turn starts, so its first course reads at once. */
+const RISING_START = 0.04;
+/** Inner faces of a rising monument: the earth-and-stone fill of the shicra bags (linear RGB). */
+const RISING_FILL = [0.34, 0.27, 0.19] as const;
+
+/** Height of a kit model's footprint box (its local top above the seat). */
+function footprintHeight(model: ArchModel): number {
+  const box = footprint(model);
+  return box.max.y - Math.max(0, box.min.y);
+}
+
 /** The camera is this far from the city centre before the far (LOD1) city is drawn. */
 const CITY_LOD1_DISTANCE = 150;
 
@@ -348,8 +360,18 @@ export class ArchitectureCity {
    * patches a material's shader with this match's uniforms. */
   private readonly materials = new Map<string, THREE.Material>();
   private readonly center = new THREE.Vector3();
-  /** The next phase's changed pieces, growing out of the current ones while a work turn runs. */
-  private rising: { key: string; group: THREE.Group } | null = null;
+  /**
+   * The next phase's changed pieces, rising out of the current ones while a work turn runs: a horizontal cut
+   * climbs from `from` to `to` (world Y) with the timer, so the monument goes up terrace by terrace.
+   */
+  private rising: {
+    key: string;
+    group: THREE.Group;
+    plane: THREE.Plane;
+    from: number;
+    to: number;
+    materials: THREE.Material[];
+  } | null = null;
   /** Buildings the player has raised one by one (`ArchPlacement.build`). */
   private builds = new Set<string>();
 
@@ -445,8 +467,10 @@ export class ArchitectureCity {
       if (pending) this.buildRisingFor(key, (p) => p.build === build && !!p.grows && this.standsByPhase(p));
       else this.buildRising(phase!);
     }
-    const grow = 0.05 + 0.95 * Math.min(1, Math.max(0, ratio));
-    for (const node of this.rising!.group.children) node.scale.y = (node.userData.scaleY as number) * grow;
+    const rising = this.rising!;
+    const grow = RISING_START + (1 - RISING_START) * Math.min(1, Math.max(0, ratio));
+    // The plane keeps what lies below it: its constant is the cut's height.
+    rising.plane.constant = rising.from + (rising.to - rising.from) * grow;
   }
 
   private buildRising(phase: string): void {
@@ -458,36 +482,97 @@ export class ArchitectureCity {
     );
   }
 
-  /** Grow the pieces `pick` selects (their model in `phase`) out of the ground while a work turn runs. */
+  /**
+   * Raise the pieces `pick` selects (their model in `phase`) while a work turn runs. They are drawn whole and
+   * cut by a horizontal plane that climbs with the timer: the terraces appear one over the other, and the cut
+   * shows the shicra fill inside. A piece that replaces one already standing (the Mayor's next platform)
+   * starts the cut at the standing piece's top, so the rise is the new work only.
+   */
   private buildRisingFor(key: string, pick: (p: ArchPlacement) => boolean, phase = this.phase): void {
     this.clearRising();
     const group = new THREE.Group();
     group.name = `${this.name}_rising`;
+    const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    const materials = new Map<string, THREE.Material>();
+    const box = new THREE.Box3();
+    let from = Infinity;
     for (const p of this.placements) {
       if (!pick(p)) continue;
       const asset = this.assetFor(p, phase);
       const model = this.models.get(asset);
       if (!model) continue;
+      const seat = this.seatY(p, model);
       const node = new THREE.Group();
-      node.position.set(p.x, this.seatY(p, model), p.z);
+      node.position.set(p.x, seat, p.z);
       node.rotation.y = p.rotY;
       node.scale.set(p.scale[0], p.scale[1], p.scale[2]);
-      node.userData.scaleY = p.scale[1];
       for (const [name, part] of model.lods[0]) {
-        const mesh = new THREE.Mesh(part.geometry, this.material(name, part.material));
+        let material = materials.get(name);
+        if (!material) {
+          material = this.risingMaterial(name, part.material, plane);
+          materials.set(name, material);
+        }
+        const mesh = new THREE.Mesh(part.geometry, material);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         node.add(mesh);
       }
       group.add(node);
+      const standing = this.stands(p) ? this.models.get(this.assetFor(p)) : undefined;
+      from = Math.min(from, standing ? seat + footprintHeight(standing) * p.scale[1] : seat);
     }
     this.group.add(group);
-    this.rising = { key, group };
+    // The plane cuts in world space; the city group may sit at its own height.
+    group.updateMatrixWorld(true);
+    box.setFromObject(group);
+    const lift = group.getWorldPosition(new THREE.Vector3()).y;
+    from += lift;
+    const to = box.isEmpty() ? 0 : box.max.y;
+    this.rising = {
+      key,
+      group,
+      plane,
+      from: Number.isFinite(from) ? Math.min(from, to) : to,
+      to,
+      materials: [...materials.values()],
+    };
+  }
+
+  /**
+   * A clipped copy of a kit material for the rising work: it cuts at the plane, draws its inner faces (the cut
+   * would otherwise show the piece hollow) in the colour of the shicra fill, and keeps the city's fog of war.
+   */
+  private risingMaterial(name: string, source: THREE.Material, plane: THREE.Plane): THREE.Material {
+    const material = source.clone() as THREE.MeshStandardMaterial;
+    applyArchSurface(material, name);
+    material.clippingPlanes = [plane];
+    material.clipShadows = true;
+    material.side = THREE.DoubleSide;
+    material.shadowSide = THREE.FrontSide;
+    // Over the standing platform the new one shares its lower faces: the standing one wins them.
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = 1;
+    material.polygonOffsetUnits = 1;
+    const previous = material.onBeforeCompile;
+    material.onBeforeCompile = (shader, renderer) => {
+      previous.call(material, shader, renderer);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb = vec3(${RISING_FILL.join(', ')});`,
+      );
+    };
+    const previousKey = material.customProgramCacheKey.bind(material);
+    material.customProgramCacheKey = () => `${previousKey()}|arch-rising`;
+    const fow = this.materials.get(name)?.userData.fow as FowUniforms | undefined;
+    if (fow) applyFow(material, fow);
+    material.needsUpdate = true;
+    return material;
   }
 
   private clearRising(): void {
-    // The meshes share the kit's geometry and this city's materials: removing them frees nothing else.
+    // The meshes share the kit's geometry; the clipped materials are this rise's own.
     this.rising?.group.removeFromParent();
+    for (const material of this.rising?.materials ?? []) material.dispose();
     this.rising = null;
   }
 

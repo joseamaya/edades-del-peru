@@ -76,6 +76,16 @@ const CARAL_QUARRIES_CENTER = { x: 276, z: 47 } as const;
 /** Ring around the three quarries for the provisioning objective. */
 const CARAL_QUARRIES_RADIUS = 32;
 const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
+/**
+ * The interregional fair, in the open ground among the fair tents (`CARAL_FAIR_TENTS`), once the city is in use:
+ * the merchants bring the store's dried anchoveta and cotton, and the traders from the sierra, the selva and the
+ * far north coast leave oca, feathers, snails and Spondylus. Game quantities; the goods are documented.
+ */
+const CARAL_FAIR = caralPoint({ x: 164, z: 80 });
+const CARAL_FAIR_FOOD = 60;
+const CARAL_FAIR_FIBRE = 40;
+/** The sierra's oca the fair leaves in the store (game food). */
+const CARAL_FAIR_OCA = 120;
 /** Lurihuasi's barter: food (dried anchoveta) handed over per trade, and the cotton fibre (game wood) it returns. */
 const LURIHUASI_BARTER_FOOD = 50;
 const LURIHUASI_BARTER_FIBRE = 40;
@@ -318,7 +328,8 @@ export const m1Caral: MissionDef = {
     ],
     // Act IV departure marker on the open beach south of the anchoveta banks; fishing placement
     // keeps this clear so fishers working the shoals cannot satisfy the hold by presence alone.
-    departure: { x: 26 / CARAL_TRANSECT_SIZE, z: 190 / CARAL_TRANSECT_SIZE },
+    // On open sand with water on two sides and no house of Áspero inside its circle.
+    departure: { x: 25.6 / CARAL_TRANSECT_SIZE, z: 196.8 / CARAL_TRANSECT_SIZE },
     discoveries: [
       { heritageId: 'aspero_huaca_idolos', initial: true },
       // Act III reveals the city with the camera (wide enough for the label and the whole upper half);
@@ -582,6 +593,19 @@ export const m1Caral: MissionDef = {
     // Each construction stage was buried with burnt offerings before the next went up on top (Shady): a priest
     // leads the burial of the filled platform before the retaining walls.
     {
+      // The priests the rites need are formed at a sacred-fire altar, which the residences had: the ring marks
+      // the residential sector beside Caral Alto, where the build keepout lets it through.
+      id: 'a3_altar',
+      kind: 'build',
+      buildingKind: BuildingKind.FIRE_ALTAR,
+      count: 1,
+      pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+      radius: CARAL_HOUSE_ZONE.rz + 4,
+      countAnywhere: true,
+      hidden: true,
+      title: 'Acto III · Construye un altar del fuego sagrado en el barrio de viviendas de Caral',
+    },
+    {
       id: 'a3_entierro',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
@@ -668,6 +692,26 @@ export const m1Caral: MissionDef = {
       // assembly only starts when the player calls it.
       awaitsCall: true,
       title: 'Acto III · Convoca una asamblea comunal en la Plaza Central',
+    },
+    {
+      // Long-distance exchange is the consolidated city's: the merchants of the communal store take its dried
+      // anchoveta and cotton to the fair while the turn runs (the store pays it as the timer advances).
+      id: 'a3_feria',
+      kind: 'hold',
+      pos: { dx: CARAL_FAIR.x, dz: CARAL_FAIR.z },
+      radius: 16,
+      time: CARAL_TURN_TIME,
+      unitKind: UnitKind.MERCHANT,
+      minUnits: 2,
+      consume: {
+        resource: 'food',
+        perSecond: CARAL_FAIR_FOOD / CARAL_TURN_TIME,
+        store: BuildingKind.MILL,
+        materials: { wood: CARAL_FAIR_FIBRE },
+      },
+      hidden: true,
+      title:
+        'Acto III · Feria interregional: lleva 2 comerciantes con anchoveta seca y algodón del depósito a la feria',
     },
     {
       id: 'a3_prosperidad',
@@ -864,7 +908,18 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto, y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
+          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto (el círculo dorado), y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
+        },
+        { type: 'objective', objectiveId: 'a3_altar', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_altar',
+      condition: { type: 'objective', objectiveId: 'a3_altar', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'El fuego sagrado arde en el altar. Selecciónalo y forma un sacerdote («Sacerdote» en su panel): los ritos de la obra lo necesitan.',
         },
       ],
     },
@@ -942,6 +997,23 @@ export const m1Caral: MissionDef = {
           type: 'dialogue',
           text: 'La ciudad está en uso; se abren las tiendas de la feria, llegan peregrinos de los valles y el fuego sagrado arde en la cima.',
         },
+        {
+          type: 'dialogue',
+          text: 'A la feria llegan comerciantes de la sierra, de la selva y de la costa del norte. Forma dos comerciantes en el depósito comunal (con Intercambio Interregional, que se investiga en el centro) y llévalos a la feria con anchoveta seca y algodón.',
+        },
+        { type: 'explore', pos: { dx: CARAL_FAIR.x, dz: CARAL_FAIR.z }, radius: 24 },
+        { type: 'objective', objectiveId: 'a3_feria', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_feria_fin',
+      condition: { type: 'objective', objectiveId: 'a3_feria', state: 'completed' },
+      effects: [
+        { type: 'resources', amount: { food: CARAL_FAIR_OCA } },
+        {
+          type: 'dialogue',
+          text: 'Del Ecuador llegan conchas Spondylus para las cuentas de los principales; de la Amazonía, plumas de guacamayo y caracoles; de la sierra, oca. Caral es el centro de una red que une la costa, la sierra y la selva.',
+        },
         { type: 'objective', objectiveId: 'a3_prosperidad', state: 'activate', announce: true },
       ],
     },
@@ -971,6 +1043,13 @@ export const m1Caral: MissionDef = {
         {
           type: 'dialogue',
           text: 'La pirámide queda sellada bajo piedra y arena, como un último acto de cuidado. Reúne a la gente en la playa.',
+        },
+        // The beach is across the map from the Mayor, where all of Act IV happened: show where to go.
+        { type: 'explore', pos: { ref: 'departure', dx: 0, dz: 0 }, radius: 24 },
+        { type: 'camera', pos: { ref: 'departure', dx: 0, dz: 0 }, zoom: 42, seconds: 2.2 },
+        {
+          type: 'dialogue',
+          text: 'Desde la playa de Áspero, la gente sigue la costa hacia el sur, hasta Vichama, en el valle de Huaura (el círculo dorado).',
         },
         { type: 'objective', objectiveId: 'a4_partida', state: 'activate', announce: true },
       ],

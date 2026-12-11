@@ -31,7 +31,7 @@ import {
 } from '../audio/mix';
 import { Fow } from '../game/Fow';
 import { FowTexture } from '../rendering/FowTexture';
-import { Pathfinder, MAX_WALKABLE_SLOPE, fishingApproach } from '../game/Pathfinding';
+import { Pathfinder, MAX_WALKABLE_SLOPE, fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { planStartSettlement } from '../sim/WorldBuilder';
 import { Unit, UnitContext, HARVEST_STAND_RANGE, FISHERS_PER_GROUND } from '../entities/Unit';
 import { Building } from '../entities/Building';
@@ -143,6 +143,8 @@ import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
 let autoStart = true;
 /** Metres a scattered resource keeps from an authored Caral building's footprint. */
 const SCATTER_BLOCKER_MARGIN = 2.5;
+/** How far (m) a unit buried by a monument that just turned solid looks for open ground (the Mayor is ~43 m). */
+const EMBEDDED_UNIT_REACH = 40;
 
 export function setAutoStart(value: boolean): void {
   autoStart = value;
@@ -1701,7 +1703,32 @@ export class Game {
 
   private syncSiteBuilds(): void {
     this.kitCity?.setBuilds(this.siteBuilds);
-    this.world.syncSitePhase(this.sitePhase);
+    this.releaseEmbeddedUnits(this.world.syncSitePhase(this.sitePhase));
+  }
+
+  /**
+   * A monument that just turned solid (a finished work turn, a new site phase) can stand on the units that held
+   * its site while it rose: step each one out to the nearest open ground of the main walkable region, or it
+   * stays buried in the model, unselectable and often without a way out.
+   */
+  private releaseEmbeddedUnits(raised: readonly Obstacle[]): void {
+    if (raised.length === 0) return;
+    const inside = (o: Obstacle, x: number, z: number) =>
+      o.radius !== undefined
+        ? Math.hypot(x - o.x, z - o.z) <= o.radius + 1
+        : Math.abs(x - o.x) <= o.w / 2 + 1 && Math.abs(z - o.z) <= o.d / 2 + 1;
+    const main = this.pathfinder.mainComponent();
+    const reach = Math.ceil(EMBEDDED_UNIT_REACH / this.pathfinder.grid.cell);
+    for (const u of this.units.values()) {
+      if (u.dead || u.garrisonedIn !== null) continue;
+      if (!raised.some((o) => inside(o, u.pos.x, u.pos.z))) continue;
+      if (this.pathfinder.isWalkable(u.pos.x, u.pos.z, u.owner)) continue;
+      const out = this.pathfinder.nearestWalkablePoint(u.pos.x, u.pos.z, reach, main, u.owner);
+      if (!out) continue;
+      u.pos.x = out.x;
+      u.pos.z = out.z;
+      u.pos.y = this.terrain.getHeight(out.x, out.z);
+    }
   }
 
   setSitePhase(phase: string): void {
@@ -1723,7 +1750,7 @@ export class Game {
     this.colonialSite?.setPhase(phase);
     this.syncSiteModelVisibility();
     for (const crew of this.siteCrews) crew.setPhase(phase);
-    this.world.syncSitePhase(phase);
+    this.releaseEmbeddedUnits(this.world.syncSitePhase(phase));
     this.syncSealCap(phase === 'sealed');
   }
 

@@ -249,6 +249,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 37 };
   },
+  // v37 → v38 adds Caral's sacred-fire altar objective and the interregional fair before the drought: an m1
+  // save past either point would never reach them.
+  37: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 38 };
+  },
 };
 
 export type MigrationResult =

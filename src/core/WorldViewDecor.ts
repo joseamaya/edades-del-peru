@@ -267,18 +267,25 @@ export class WorldViewDecor {
     this.syncSitePhase(this.game.sitePhase);
   }
 
-  /** Block exactly the buildings that stand in `phase`; the ones still to be built stay walkable. */
-  syncSitePhase(phase: string): void {
+  /**
+   * Block exactly the buildings that stand in `phase`; the ones still to be built stay walkable. Returns the
+   * obstacles that just turned solid, so the units standing on them can step out.
+   */
+  syncSitePhase(phase: string): Obstacle[] {
     const plan = this.game.siteDef?.phases;
+    const raised: Obstacle[] = [];
     for (const entry of this.phasedBlockers) {
       const stands =
         standsIn(entry.blocker.since, entry.blocker.until, phase, plan) &&
         (!entry.blocker.build || this.game.siteBuilds.has(entry.blocker.build));
       if (stands === entry.on) continue;
-      if (stands) this.game.pathfinder.addObstacle(entry.obstacle);
-      else this.game.pathfinder.removeObstacle(entry.obstacle);
+      if (stands) {
+        this.game.pathfinder.addObstacle(entry.obstacle);
+        raised.push(entry.obstacle);
+      } else this.game.pathfinder.removeObstacle(entry.obstacle);
       entry.on = stands;
     }
+    return raised;
   }
 
   /**
