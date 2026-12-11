@@ -198,6 +198,9 @@ const PUEBLO_NUEVO_PEOPLE: Record<string, number> = {
 /** Metres a resource keeps from a city-fabric house: the trunk and its branches stay off the wall. */
 const FABRIC_SCATTER_CLEARANCE = 5;
 
+/** Wood in each tree of Caral's riparian groves (the scattered valley trees hold 140–270). */
+const CARAL_GROVE_TREE_WOOD = 180;
+
 export class WorldViewDecor {
   /** The deterministic valley scenery is drawn once (opening base or loaded save), never twice. */
   private caralValleyDrawn = false;
@@ -2581,9 +2584,12 @@ export class WorldViewDecor {
     return anf ? { x: anf.x - anf.w / 2 - 4, z: anf.z } : null;
   }
 
-  /** Visual-only riverside fields, approach paths and groves; no entities, obstacles or yields. */
-  addCaralValley(x: number, z: number): void {
-    if (this.game.headless) return;
+  /**
+   * The riverside approach paths (painted) and the riparian groves. The groves are real trees, resource nodes
+   * the workers can fell like any other: they are spawned on a new game, headless too, and a loaded save
+   * already holds them among its nodes (`spawnGroves: false`).
+   */
+  addCaralValley(x: number, z: number, spawnGroves = true): void {
     const initial: CaralValleyPlan = this.game.caralValleyPlan ?? this.planCaralValleyAt(x, z);
     const planned = this.caralValleyDrawn ? initial : this.refreshCaralValleyScenery(x, z, initial);
     // Obstacles can still appear between the plan and this pass (the opening base is built in several
@@ -2596,14 +2602,27 @@ export class WorldViewDecor {
       this.caralValleyDrawn = true;
       // Approaches are painted channels in the terrain splat, the same mechanism as settlement roads;
       // they add no ribbon, collision or pathfinding entry.
-      for (const approach of valley.approaches) this.game.terrain.paintTrail(approach.points, approach.width, 0.98);
-      // Decorative groves share the tree batch and its wind/LOD, but never become resource nodes.
-      for (const grove of valley.groves) {
-        const y = this.game.terrain.getHeight(grove.x, grove.z);
-        const slot = this.game.trees.registerVisual(grove.species, grove.x, y, grove.z, grove.scale, grove.rotY);
-        if (slot >= 0) this.game.decorGroves.push({ slot, x: grove.x, z: grove.z });
+      if (!this.game.headless) {
+        for (const approach of valley.approaches) this.game.terrain.paintTrail(approach.points, approach.width, 0.98);
+      }
+      // Algarrobos and willows of the riparian forest: wood like the valley's other trees, with their species.
+      if (spawnGroves) {
+        for (const grove of valley.groves) {
+          const node = new ResourceNode('tree', grove.x, grove.z, CARAL_GROVE_TREE_WOOD);
+          node.variant = grove.species;
+          node.pos.y = this.game.terrain.getHeight(grove.x, grove.z);
+          this.game.attachResourceNode(
+            node,
+            this.game.mapProfile.baseMapType,
+            this.game.trees,
+            this.game.mapProfile.vegetation.variants,
+          );
+          this.game.resourceNodes.set(node.id, node);
+          this.game.registerResourceObstacle(node.id, grove.x, grove.z, 'tree');
+        }
       }
     }
+    if (this.game.headless) return;
     // The valley plots are painted fertile ground in the authored terrain (scripts/build_caral_heightmap.py),
     // not decals: the plan only keeps their ground free of resources. The approach paths and groves are
     // the decoration; no field overlay is drawn on this map.

@@ -236,6 +236,7 @@ export class ResourceNodeView {
 
   /** Pick a tree variant from the map profile's vegetation weights (seedable). */
   private pickTreeVariant(rng: RNG): TreeVariant {
+    if (this.node.variant) return this.node.variant;
     const v = this.treeVariants;
     if (!v) return variantForMap(this.mapType);
     const entries = TREE_VARIANTS.map((k) => [k, v[k] ?? 0] as [TreeVariant, number]);

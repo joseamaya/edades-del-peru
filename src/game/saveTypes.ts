@@ -1,3 +1,4 @@
+import type { TreeVariant } from '../model/defs/profiles';
 import type {
   Order,
   OrderTarget,
@@ -103,6 +104,8 @@ export interface ResourceNodeSave {
   maxAmount?: number;
   /** Drawn size of an authored quarry (absent means 1). */
   scale?: number;
+  /** An authored tree's species (Caral's riparian groves); absent means the map profile picks. */
+  variant?: TreeVariant;
 }
 
 export interface PlayerSave {
