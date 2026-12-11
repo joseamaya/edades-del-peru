@@ -298,6 +298,23 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   (`CHUPACIGARRO_MOUND`, `MIRAYA_MOUND`), each a small pyramidal building with two dwellings and a minimap
   label. The riparian deer and birds, the totora and cane, the lomas' achupallas and the Supe's summer flood
   were already on the map.
+- **The sacred-fire altar is an objective**: once the provisioning is complete, `a3_altar` (a `build` of
+  `FIRE_ALTAR`) marks the residential sector beside Caral Alto with a ring, but an altar on any open ground
+  counts (`ObjectiveDef.countAnywhere`); when it stands the advisor says to train the priest there. The stage
+  burial that needs the priest comes after the fill, so the altar has the whole terrain and fill turns.
+- **Monuments rise course by course**: a running work turn draws the next model whole and cuts it with a
+  horizontal clipping plane that climbs with the timer (`ArchitectureCity.setRising`); the cut's inner faces
+  take the shicra fill's colour. Over a standing platform the cut starts at its top, so only the new work rises.
+  Workers left on a site when its monument turns solid step out to the nearest open ground of the main region
+  (`Game.releaseEmbeddedUnits`), instead of staying buried in the model.
+- **The interregional fair** comes between the fire offering and the drought (`a3_feria`): two merchants of
+  the communal store (Intercambio Interregional) stand at the fair among the tents for a 20 s turn that takes
+  60 dried anchoveta and 40 cotton from the store; the fair leaves 120 oca (food) and the advisor names the
+  documented long-distance goods (Spondylus from Ecuador, macaw feathers and snails from the Amazon, oca from
+  the sierra). The consolidated city now has its own beat before the crisis, and Lurihuasi stays the
+  valley's regional barter in act II.
+- **The departure is shown**: when the sealing ends, the camera flies to Áspero's beach and explores it, and the
+  advisor names Vichama, down the coast; the marker moved onto open sand with no house inside its circle.
 - **Cane brakes and reed beds are fibre**: ten or so stands of caña brava and carrizo on the Supe's banks
   and totora in the wetlands at its mouth (`planCaralReedBeds`) are tree-kind nodes with their plant
   (`ResourceNode.reed`, saved with the node), 120 each, cut for the game's wood (the quincha's canes and the

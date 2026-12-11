@@ -20,6 +20,7 @@ const CARAL_ACTS_III_IV = [
   'a3_complejo_huanca',
   'a3_viviendas',
   'a3_fuego',
+  'a3_feria',
   'a4_sellar',
   'a4_partida',
 ] as const;
@@ -121,6 +122,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       'a4_sellar',
     ];
     let complexStarts = 0;
+    const fairLog: Record<string, number> = {};
     let caralHouses = 0;
     const works = m.def.objectives.filter((o: any) => o.consume?.materials);
     const stock = m.def.objectives.find((o: any) => o.id === 'a3_acopio').stockpile;
@@ -244,6 +246,37 @@ test('plays m1 Caral with real construction and gathering, without objective che
           order(priest, { kind: 'move', target: { x: site.x + 2, z: site.z + 2 } });
         }
       }
+      // The interregional fair needs two merchants of the communal store, which Intercambio Interregional (at
+      // the precinct) unlocks: a player who sees the city near done prepares them while the complexes rise.
+      const techs = g.players[0].techs;
+      if (complexStarts > 0 && !techs.has('caral_trade') && precinct && precinct.researchQueue.length === 0) {
+        g.executeCommand({ kind: 'research', buildingId: precinct.id, tech: 'caral_trade' }, false);
+      }
+      const merchants = [...g.units.values()].filter(
+        (u: any) => u.owner === 0 && u.kind === 'merchant' && !u.dead,
+      ) as any[];
+      const queued = (placed.get('mill') ?? []).reduce(
+        (sum: number, b: any) => sum + (b.productionQueue ?? []).filter((q: any) => q.unit === 'merchant').length,
+        0,
+      );
+      if (techs.has('caral_trade')) fairLog.trade ??= Math.round(t);
+      if (merchants.length) fairLog[`merchants${merchants.length}`] ??= Math.round(t);
+      if (active('a3_feria')) fairLog.active ??= Math.round(t);
+      // One merchant per communal store, so both are ready together.
+      if (techs.has('caral_trade')) {
+        let missing = 2 - merchants.length - queued;
+        for (const b of placed.get('mill') ?? []) {
+          if (missing <= 0) break;
+          if (!b.constructionComplete || b.dead || b.productionQueue.length > 0) continue;
+          if (g.executeCommand({ kind: 'train', buildingId: b.id, unit: 'merchant' }, false)) missing--;
+        }
+      }
+      if (active('a3_feria')) {
+        const fair = m.getObjectiveAnchor('a3_feria');
+        for (const u of merchants)
+          if (Math.hypot(u.pos.x - fair.x, u.pos.z - fair.z) > 8 && u.orderQueue[0]?.kind !== 'move')
+            order(u, { kind: 'move', target: { x: fair.x, z: fair.z } });
+      }
       // The works crew: three workers stand at the works (the Huaca in act I, the Pyramid Mayor later).
       const turn = turns.find(active);
       if (turn) {
@@ -259,7 +292,20 @@ test('plays m1 Caral with real construction and gathering, without objective che
       // The planning research costs fibre too: keep some cutters on it until it is researched.
       const planningWood =
         state('a3_obra_relleno') === 'completed' && !g.players[0].techs.has('caral_planning') && res.wood < 100;
-      const needKind = planningWood ? 'tree' : shortOf('stone') ? 'well' : shortOf('wood') ? 'tree' : null;
+      // So does Intercambio Interregional, which the fair's merchants need.
+      const tradeWood = complexStarts > 0 && !g.players[0].techs.has('caral_trade') && res.wood < 100;
+      // The fair's merchants and its anchoveta come out of the food store: keep fishers on it once the city
+      // is in use, or the works' wood and stone take every hand.
+      const fairFood = state('a3_fuego') === 'completed' && state('a3_feria') !== 'completed' && res.food < 150;
+      const needKind = fairFood
+        ? 'fishing'
+        : planningWood || tradeWood
+          ? 'tree'
+          : shortOf('stone')
+            ? 'well'
+            : shortOf('wood')
+              ? 'tree'
+              : null;
       const farms = (placed.get('farm') ?? []).filter((f) => f.constructionComplete && !f.dead);
       for (const u of ws) {
         if (crew.includes(u) || building.includes(u) || !idle(u)) continue;
@@ -325,6 +371,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       idleCarriers,
       idleLog,
       doneAt,
+      fairLog,
       rites: (() => {
         const altar = placed.get('fire_altar')?.[0];
         const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;

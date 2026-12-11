@@ -283,6 +283,11 @@ export interface ObjectiveDef {
    * already standing, which would complete it at once.
    */
   newOnly?: boolean;
+  /**
+   * `build`: the ring at `pos` only suggests where to build; a finished building of the kind anywhere counts
+   * (Caral's sacred-fire altar, marked in the residential sector but valid on any open ground).
+   */
+  countAnywhere?: boolean;
   entityTag?: string;
   /** Anchor for `reach`/`hold`, or the required location for a `build` (expansion/outpost). */
   pos?: MissionPoint;

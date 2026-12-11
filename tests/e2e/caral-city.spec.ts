@@ -932,9 +932,19 @@ test('each smaller complex blocks once the player raises it; its card offers the
     const finished = read();
     g.setSitePhase('in_use');
     const inUse = read();
+    // A worker holding the complex's site stands where the pyramid rises: it must not stay buried in it.
+    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead);
+    worker.orderQueue.length = 0;
+    worker.pos.x = 164.4;
+    worker.pos.z = 71.9;
     g.addSiteBuild('caral_pyramid_central');
     const built = read();
-    return { opening, foundation, finished, inUse, built };
+    const released = {
+      walkable: p.isWalkable(worker.pos.x, worker.pos.z, 0),
+      main: p.componentAt(worker.pos.x, worker.pos.z) === p.mainComponent(),
+      moved: Math.hypot(worker.pos.x - 164.4, worker.pos.z - 71.9),
+    };
+    return { opening, foundation, finished, inUse, built, released };
   });
   // Act I: only Áspero stands (its Huaca before the enlargement); Caral Alto is an empty terrace, open to walk.
   expect(state.opening.phase).toBe('aspero');
@@ -956,6 +966,9 @@ test('each smaller complex blocks once the player raises it; its card offers the
   expect(state.inUse.amphitheatre).toBe(false);
   expect(state.inUse.central).toBe(true);
   expect(state.built.central).toBe(false);
+  expect(state.released.walkable, 'the worker steps out of the finished pyramid').toBe(true);
+  expect(state.released.main, 'onto ground joined to the rest of the map').toBe(true);
+  expect(state.released.moved).toBeGreaterThan(2);
 });
 
 test('Áspero fishers cast a net and move on when a fishing ground runs out', async ({ page }) => {
@@ -1559,6 +1572,13 @@ test('the city lives in use before the drought and is sealed afterwards', async 
     finish('a3_obra_muros');
     finish('a3_fuego');
     const afterFire = { phase: g.sitePhase as string, drought: (g.environment.drought ?? 0) as number };
+    // The consolidated city holds its interregional fair first; the drought waits for it.
+    for (let i = 0; i < 25; i++) g.update(1, i);
+    const duringFair = {
+      fair: g.mission.getObjectiveState('a3_feria') as string,
+      drought: (g.environment.drought ?? 0) as number,
+    };
+    finish('a3_feria');
     for (let i = 0; i < 25; i++) g.update(1, i);
     const afterBeat = { phase: g.sitePhase as string, drought: (g.environment.drought ?? 0) as number };
     const beatListed = (document.querySelector('#ed-objectives')?.textContent ?? '').includes('La ciudad en uso');
@@ -1569,6 +1589,7 @@ test('the city lives in use before the drought and is sealed afterwards', async 
     g.mission.update(0.1, 0);
     return {
       afterFire,
+      duringFair,
       afterBeat,
       beatListed,
       capBefore,
@@ -1578,6 +1599,8 @@ test('the city lives in use before the drought and is sealed afterwards', async 
   });
   expect(out.afterFire.phase, 'the fair and the sacred fire exist before the crisis').toBe('in_use');
   expect(out.afterFire.drought, 'no drought during the prosperity beat').toBe(0);
+  expect(out.duringFair.fair, 'the fair opens with the city in use').toBe('activo');
+  expect(out.duringFair.drought, 'no drought while the fair waits for its merchants').toBe(0);
   expect(out.afterBeat.drought, 'the drought comes after the city has lived').toBeGreaterThan(0);
   expect(out.beatListed, 'a beat is not a listed objective').toBe(false);
   expect(out.capBefore).toBe(false);

@@ -263,6 +263,13 @@ describe('save migrations', () => {
     const controlV36 = snapshot(36);
     controlV36.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV36).status).toBe('migrated');
+    // Caral gains the sacred-fire altar objective and the interregional fair: an old m1 save is dropped.
+    const oldCaralFair = snapshot(37);
+    oldCaralFair.settings = { missionId: 'm1_caral' } as never;
+    expect(migrateSave(oldCaralFair).status).toBe('too-old');
+    const controlV37 = snapshot(37);
+    controlV37.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV37).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

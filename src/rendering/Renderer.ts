@@ -10,6 +10,8 @@ export function createRenderer(): THREE.WebGLRenderer {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  // Material clipping planes: a monument under construction is cut at the height its work has reached.
+  renderer.localClippingEnabled = true;
   // PCF, not VSM: three's VSM also renders every shadow *receiver* into the shadow map, so a scene with
   // ~1 000 receiving meshes pays a second full draw for all of them. On the m8 opening that was 391 of
   // 823 calls; PCF draws only the casters. (PCFSoft is deprecated in r185 and falls back to PCF.)

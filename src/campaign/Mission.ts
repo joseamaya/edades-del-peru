@@ -178,7 +178,7 @@ export class Mission {
         b.kind === o.buildingKind &&
         b.constructionComplete &&
         !b.dead &&
-        (!tp || distance2D(b.pos.x, b.pos.z, tp.x, tp.z) < (o.radius ?? 12)),
+        (!tp || o.countAnywhere || distance2D(b.pos.x, b.pos.z, tp.x, tp.z) < (o.radius ?? 12)),
     ).length;
   }
 
