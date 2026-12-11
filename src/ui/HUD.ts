@@ -1296,7 +1296,7 @@ export class HUD {
         const p = row.progress;
         // Time goals rebuild once per displayed second, not on every tick.
         const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.enemies ?? ''}` : ''}`;
+        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}` : ''}`;
       })
       .join('|');
     const lingering = rows.filter(
@@ -1447,6 +1447,11 @@ export class HUD {
         ? t('hud.objective.crewOf', { current, need, unit: this.game.unitName(unitKind) })
         : t('hud.objective.crew', { current, need });
       parts.push(`<span class="crew${current < need ? ' short' : ''}">${text}</span>`);
+    }
+    if (p.lead) {
+      const unit = this.game.unitName(p.lead.unitKind);
+      const text = t(p.lead.present ? 'hud.objective.leadHere' : 'hud.objective.leadMissing', { unit });
+      parts.push(`<span class="crew${p.lead.present ? '' : ' short'}">${text}</span>`);
     }
     if (p.enemies !== undefined)
       parts.push(
@@ -3824,5 +3829,5 @@ export class HUD {
 
 /** Units a peaceful mission shows without military orders, health bar or stance. */
 function isCivilianKind(kind: UnitKind): boolean {
-  return kind === UnitKind.WORKER || kind === UnitKind.SCOUT || kind === UnitKind.MERCHANT;
+  return kind === UnitKind.WORKER || kind === UnitKind.SCOUT || kind === UnitKind.MERCHANT || kind === UnitKind.PRIEST;
 }

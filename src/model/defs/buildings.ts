@@ -56,7 +56,8 @@ export const BUILDING_DEFS: Record<BuildingKind, BuildingDef> = {
       [Era.REPUBLIC]: { type: 'center_imperial', scale: 1.06 },
       [Era.CONTEMPORARY]: { type: 'center_modern', scale: 1.1 },
     },
-    trainable: [UnitKind.WORKER, UnitKind.SCOUT],
+    // Caral's priests come from its communal precinct (the unit is Caral-only).
+    trainable: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.PRIEST],
     isDropsite: true,
     dropTypes: ['food', 'wood', 'silver', 'stone'],
     garrisons: 15,

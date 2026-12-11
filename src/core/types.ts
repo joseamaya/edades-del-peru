@@ -88,6 +88,7 @@ export enum UnitKind {
   SCOUT = 'scout', // light scout
   CARAVAN = 'caravan', // trade caravan (llama / mule train)
   MERCHANT = 'merchant', // Caral's trader on foot (no pack animals in the Late Archaic)
+  PRIEST = 'priest', // Caral's religious authority: leads the community's rites
   ANTI_AIR = 'anti_air', // anti-air / skirmisher
   ARTILLERY = 'artillery', // long-range siege
   MORTAR = 'mortar', // area siege

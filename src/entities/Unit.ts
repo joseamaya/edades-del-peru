@@ -1028,7 +1028,8 @@ export class Unit {
       this.kind === UnitKind.WORKER ||
       this.kind === UnitKind.SCOUT ||
       this.kind === UnitKind.CARAVAN ||
-      this.kind === UnitKind.MERCHANT
+      this.kind === UnitKind.MERCHANT ||
+      this.kind === UnitKind.PRIEST
     )
       return;
     if (this.combatStance === 'defensivo') {

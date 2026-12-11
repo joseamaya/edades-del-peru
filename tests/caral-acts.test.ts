@@ -220,6 +220,15 @@ describe('Caral model mission', () => {
     build(game, BuildingKind.HOUSE, 6);
     game.players[0].resources.food = 200;
     tick(25);
+    // The sacred fire needs a priest in the circle: the workers alone do not light it.
+    expect(mission.getObjectiveState('a3_fuego')).toBe('activo');
+    expect(mission.getObjectiveProgress('a3_fuego')?.lead).toEqual({
+      unitKind: UnitKind.PRIEST,
+      present: false,
+    });
+    expect(game.sitePhase, 'no fire without a priest').toBe('finished');
+    game.units.set(9, { id: 9, tag: '', owner: 0, dead: false, kind: UnitKind.PRIEST, pos: { x: 0, z: 0 } });
+    tick(25);
     // The city is in use first: the fair, the pilgrims and the sacred fire exist before the drought.
     expect(game.sitePhase).toBe('in_use');
     expect(game.acts).toHaveLength(2);

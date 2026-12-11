@@ -64,6 +64,8 @@ export const es = {
   'hud.objective.banner.new': 'Nuevo objetivo',
   'hud.objective.crew': 'En el círculo: {current}/{need} unidades',
   'hud.objective.crewOf': 'En el círculo: {current}/{need} · {unit}',
+  'hud.objective.leadHere': '{unit} en el círculo ✓',
+  'hud.objective.leadMissing': 'Falta un {unit} en el círculo',
   'hud.objective.enemies': 'Enemigos en la zona: {count}',
   'hud.objective.upkeep': 'Consume {amount} de {resource} por segundo',
   'hud.objective.stock': '{resource} en el depósito: {have}/{need}',

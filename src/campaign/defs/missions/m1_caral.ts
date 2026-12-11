@@ -358,10 +358,11 @@ export const m1Caral: MissionDef = {
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // Caral-Supe: no metallurgy, no documented war and no permanent market (fairs were temporary), so the
-  // player builds dwellings, storehouses and fields, and trains workers, scouts and merchants only.
+  // player builds dwellings, storehouses and fields, and trains workers, scouts, merchants and priests only.
   allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM],
   // The merchant walks the barter route to Lurihuasi: on foot, with no pack animals in the Late Archaic.
-  allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT],
+  // The priest leads the rites: Shady describes a theocratic state coordinated with civil authorities.
+  allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT, UnitKind.PRIEST],
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
   allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade'],
   // «Troje» is a highland-storage word and «Plaza Mayor» a colonial urban term; Caral's fields were
@@ -580,10 +581,12 @@ export const m1Caral: MissionDef = {
       radius: 18,
       time: 20,
       unitKind: UnitKind.WORKER,
+      // A priest lights the sacred fire: the rite does not start without one in the circle.
+      leadKind: UnitKind.PRIEST,
       hidden: true,
       // The fire opens the city once every complex and the families' houses stand.
       requiresAll: [...CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)), 'a3_viviendas'],
-      title: 'Acto III · Reúne a la comunidad junto a la Pirámide Mayor para la ofrenda del fuego',
+      title: 'Acto III · Reúne a la comunidad y a un sacerdote junto a la Pirámide Mayor para la ofrenda del fuego',
     },
     {
       id: 'obj_complejos',
@@ -638,8 +641,10 @@ export const m1Caral: MissionDef = {
       radius: 18,
       ...caralWorkTurn({ stone: CARAL_SEALING_STONE }),
       unitKind: UnitKind.WORKER,
+      // The burial of the pyramid is a rite as much as a work: a priest leads it.
+      leadKind: UnitKind.PRIEST,
       hidden: true,
-      title: 'Acto IV · Sella la Pirámide Mayor bajo piedra',
+      title: 'Acto IV · Sella la Pirámide Mayor bajo piedra, con un sacerdote que dirija el rito',
     },
     {
       id: 'a4_partida',
@@ -814,6 +819,10 @@ export const m1Caral: MissionDef = {
           type: 'dialogue',
           text: 'Todo está reunido en el depósito. Selecciona el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción»; luego lleva a los obreros a la obra.',
         },
+        {
+          type: 'dialogue',
+          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Forma un sacerdote en el recinto comunal: sin él no se encenderá el fuego sagrado de la ciudad.',
+        },
       ],
     },
     {
@@ -863,7 +872,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
+          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado, y el rito lo dirige un sacerdote: fórmalo en el recinto comunal y llévalo a la Pirámide Mayor. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
         },
       ],
     },
@@ -893,7 +902,7 @@ export const m1Caral: MissionDef = {
           kicker: 'Acto IV · c. 1800 a.C.',
           title: 'La crisis',
           image: 'media/caral/intro-sequia.webp',
-          text: 'Tras siglos de vida, un gran sismo, las lluvias torrenciales de El Niño que desbordan los ríos y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal.',
+          text: 'Tras siglos de vida, un gran sismo, las lluvias torrenciales de El Niño que desbordan los ríos y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal, y un sacerdote dirige el entierro.',
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],

@@ -354,7 +354,7 @@ export class Mission {
     for (const o of this.def.objectives) {
       if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo' || !o.pos) continue;
       const crew = this.holdCrewCount(o);
-      const held = crew >= (o.minUnits ?? 1);
+      const held = crew >= (o.minUnits ?? 1) && this.holdLeadPresent(o);
       const contested = o.clearEnemies === true && this.enemiesInside(o) > 0;
       const current = this.holdTimers.get(o.id) ?? 0;
       if (!held || contested) {
@@ -372,6 +372,18 @@ export class Mission {
         this.holdTimers.set(o.id, current);
       }
     }
+  }
+
+  /** Whether a hold's leading unit (a rite's priest) stands inside its circle; true when it names none. */
+  private holdLeadPresent(o: ObjectiveDef): boolean {
+    if (!o.leadKind || !o.pos) return true;
+    const tp = this.resolvePoint(o.pos);
+    const radius = o.radius ?? 8;
+    for (const u of this.game.units.values()) {
+      if (u.owner !== 0 || u.dead || u.kind !== o.leadKind) continue;
+      if (distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius) return true;
+    }
+    return false;
   }
 
   /** Player units inside a hold's circle that count for it (its unit kind, or any). */
@@ -712,7 +724,7 @@ export class Mission {
       for (const kind of BUILDING_DEFS[b.kind].trainable ?? []) {
         // A market's caravan cannot gather or fight, and a roster outside this period or mission
         // cannot rebuild the party either: only a trainable unit counts.
-        if (kind === UnitKind.CARAVAN || kind === UnitKind.MERCHANT) continue;
+        if (kind === UnitKind.CARAVAN || kind === UnitKind.MERCHANT || kind === UnitKind.PRIEST) continue;
         if (this.def.allowedUnits && !this.def.allowedUnits.includes(kind)) continue;
         if (unitTrainableInPeriod(kind, this.def.period, civ)) return true;
       }
@@ -1364,6 +1376,7 @@ export class Mission {
           target: o.time ?? 0,
           format: 'time',
           ...(need > 1 || o.unitKind ? { crew: { current: this.holdCrewCount(o), need, unitKind: o.unitKind } } : {}),
+          ...(o.leadKind ? { lead: { unitKind: o.leadKind, present: this.holdLeadPresent(o) } } : {}),
           ...(o.consume ? { upkeep: { resource: o.consume.resource, perSecond: o.consume.perSecond } } : {}),
           ...(o.consume?.materials ? { materials: this.materialsLeft(o) } : {}),
         };

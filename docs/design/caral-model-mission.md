@@ -277,6 +277,12 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   and the route stays open. The ZAC booklet documents Lurihuasi's mixed economy (anchoveta, cotton, mate,
   fruit), its road network and proposes it as a collection point of surpluses; the rate, the unit and the
   number of trips are game abstractions.
+- **The priest** (`UnitKind.PRIEST`, Caral only, trained at the communal precinct): Shady describes a
+  theocratic state coordinated with civil authorities, and the ZAC says women also took part in the rites.
+  The fire offering (`a3_fuego`) and the sealing of the Pyramid Mayor (`a4_sellar`) carry
+  `leadKind: PRIEST`: the hold does not advance until a priest stands in the circle with the workers, and the
+  objective panel says so. The dialogue after the act III store asks the player to train one. The garment (a
+  pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down
   to the coast. Caral sees only its own buildings, units and technologies (`allowedBuildings`,

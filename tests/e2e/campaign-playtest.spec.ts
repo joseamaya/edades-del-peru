@@ -197,6 +197,19 @@ test('plays m1 Caral with real construction and gathering, without objective che
         for (const u of ws) if (idle(u) || u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: p });
         return;
       }
+      // The rites need a priest: one is trained at the communal precinct once the act III store is full (as
+      // the mission's dialogue says), and it walks to the Pyramid Mayor for the fire and the sealing.
+      const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
+      if (!priest && state('a3_acopio') === 'completed' && res.food >= 80 && res.wood >= 30) {
+        if (!center.productionQueue?.some((q: any) => q.unit === 'priest')) {
+          g.executeCommand({ kind: 'train', buildingId: center.id, unit: 'priest' }, false);
+        }
+      }
+      if (priest && (active('a3_fuego') || active('a4_sellar') || state('a3_obra_muros') === 'completed')) {
+        if (Math.hypot(priest.pos.x - site.x, priest.pos.z - site.z) > 8 && priest.orderQueue[0]?.kind !== 'move') {
+          order(priest, { kind: 'move', target: { x: site.x + 2, z: site.z + 2 } });
+        }
+      }
       // The works crew: three workers stand at the works (the Huaca in act I, the Pyramid Mayor later).
       const turn = turns.find(active);
       if (turn) {

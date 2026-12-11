@@ -71,7 +71,8 @@ export class ScriptedPlayer {
         u.kind !== UnitKind.WORKER &&
         u.kind !== UnitKind.SCOUT &&
         u.kind !== UnitKind.CARAVAN &&
-        u.kind !== UnitKind.MERCHANT,
+        u.kind !== UnitKind.MERCHANT &&
+        u.kind !== UnitKind.PRIEST,
     );
   }
 

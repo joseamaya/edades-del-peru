@@ -211,6 +211,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Economía mixta de Lurihuasi (anchoveta 70 %, algodón, mate, frutales), red de caminos y ruta por las lomas al litoral de Huaura | Documentado (Zona Arqueológica Caral, folleto *Lurihuasi*, pp. 26–27) |
 | Lurihuasi como punto de acopio y redistribución de excedentes | Propuesto por la Zona Arqueológica Caral («es probable») |
 | Comerciantes que llevaban pescado seco y algodón a otros pueblos y llegaban a las ferias | Documentado en lo general (Shady: algodón y anchoveta seca a cambio de productos de la sierra, la selva y Ecuador); quiénes viajaban y cómo, sin evidencia directa |
+| Autoridades religiosas (sacerdotes) que dirigían los ritos, coordinadas con autoridades civiles; mujeres también en rituales y decisiones | Interpretación de Shady («Estado teocrático») y de la Zona Arqueológica Caral (folleto *Miraya*); no se conocen nombres |
+| Sacerdote en el juego: se forma en el recinto comunal y es imprescindible para la ofrenda del fuego y el sellado de la Pirámide Mayor | Abstracción del juego; el vestido (túnica clara y manto rojo ocre, el color de los muros pintados) es inventado: no hay vestimenta sacerdotal documentada en Caral |
 | Comerciante a pie, sin animales de carga | Decisión del juego: no hay evidencia de caravanas de camélidos de carga en Caral; la caravana de llamas queda para periodos posteriores |
 | Trueque en el juego: el comerciante del depósito comunal lleva 50 de pescado a Lurihuasi y vuelve con 40 de fibra de algodón, viaje tras viaje (el objetivo se cumple a los tres) | Abstracción del juego; tasas, número de viajes y la unidad «Comerciante» inventados |
 

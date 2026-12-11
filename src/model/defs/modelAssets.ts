@@ -71,6 +71,8 @@ export type RigVariant =
   | 'caral_worker_m'
   | 'caral_scout_f'
   | 'caral_scout_m'
+  | 'caral_priest_f'
+  | 'caral_priest_m'
   | 'inca_chasqui_f'
   | 'inca_chasqui_m'
   | AndeanRigVariant
@@ -231,6 +233,8 @@ export const RIG_VARIANT_CLIPS: Partial<Record<RigVariant, Partial<Record<RigCli
   caral_worker_m: { attack: 'TreeChopping_Loop', chop: 'TreeChopping_Loop' },
   caral_scout_f: { walk: 'Walk_Loop', walk_carry: 'Walk_Loop', gather: null, build: null, attack: 'Punch_Jab' },
   caral_scout_m: { walk: 'Walk_Loop', walk_carry: 'Walk_Loop', gather: null, build: null, attack: 'Punch_Jab' },
+  caral_priest_f: { walk: 'Walk_Loop', walk_carry: 'Walk_Loop', gather: null, build: null, attack: null },
+  caral_priest_m: { walk: 'Walk_Loop', walk_carry: 'Walk_Loop', gather: null, build: null, attack: null },
   inca_chasqui_f: { walk: 'Walk_Loop', walk_carry: 'Walk_Loop', gather: null, build: null, attack: 'Punch_Jab' },
   inca_chasqui_m: { walk: 'Walk_Loop', walk_carry: 'Walk_Loop', gather: null, build: null, attack: 'Punch_Jab' },
 };
@@ -349,6 +353,9 @@ export function unitModelAsset(
     }
     if (kind === UnitKind.SCOUT) {
       return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_scout_f' : 'caral_scout_m' };
+    }
+    if (kind === UnitKind.PRIEST) {
+      return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_priest_f' : 'caral_priest_m' };
     }
     // The merchant is a valley person on foot with the load on the back (the worker's carry pose).
     if (kind === UnitKind.MERCHANT) {

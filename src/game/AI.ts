@@ -62,7 +62,8 @@ const isSoldier = (u: Unit): boolean =>
   u.kind !== UnitKind.WORKER &&
   u.kind !== UnitKind.SCOUT &&
   u.kind !== UnitKind.CARAVAN &&
-  u.kind !== UnitKind.MERCHANT;
+  u.kind !== UnitKind.MERCHANT &&
+  u.kind !== UnitKind.PRIEST;
 
 /** A resource node or a completed farm exposed as a food node. */
 type HarvestNode = ResourceNode & { farm?: Building };
@@ -684,7 +685,8 @@ export class AI {
         u.kind === UnitKind.WORKER ||
         u.kind === UnitKind.SCOUT ||
         u.kind === UnitKind.CARAVAN ||
-        u.kind === UnitKind.MERCHANT
+        u.kind === UnitKind.MERCHANT ||
+        u.kind === UnitKind.PRIEST
       )
         continue;
       const order = u.orderQueue[0]?.kind;
