@@ -366,6 +366,11 @@ export interface ObjectiveDef {
   heritageId?: HeritageBuildingId;
   /** Amount handed over per `deliver` command; defaults to 50. */
   step?: number;
+  /**
+   * A barter, not a hand-over: each full `step` delivered at the card gives these goods back (a partial last
+   * step gives its share). Caral's surplus taken to Lurihuasi comes back as cotton fibre.
+   */
+  returns?: Partial<Resources>;
   /** Technology a `research` objective waits for. */
   tech?: string;
   era?: Era;

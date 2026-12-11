@@ -107,8 +107,12 @@ describe('campaign educational content', () => {
     );
     // Act I raises the third platform of Áspero's Huaca ('terrace'), then act III the Pyramid Mayor.
     expect(phases).toEqual(['terrace', 'foundation', 'fill', 'finished', 'in_use', 'late', 'sealed']);
-    // The monument is raised from the communal store's stock: no hand-over at the site.
-    expect(caral.objectives.filter((o) => o.kind === 'deliver')).toEqual([]);
+    // The monument is raised from the communal store's stock: no hand-over at the site. The one delivery is
+    // Lurihuasi's optional barter, which gives cotton fibre back.
+    const deliveries = caral.objectives.filter((o) => o.kind === 'deliver');
+    expect(deliveries.map((o) => [o.id, o.heritageId, o.optional, o.returns])).toEqual([
+      ['obj_lurihuasi', 'caral_lurihuasi', true, { wood: 40 }],
+    ]);
     const starts = caral.objectives.filter((o) => o.startsAt);
     expect(starts.map((o) => [o.startsAt!.heritageId, o.requires])).toEqual([
       ['aspero_huaca_idolos', 'a1_huaca_acopio'],

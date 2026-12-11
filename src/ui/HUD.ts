@@ -52,6 +52,7 @@ import { SERIES_INTRO } from '../campaign/defs/cinematics';
 import { briefingMapFor } from '../campaign/defs/briefingMaps';
 import { CAMPAIGN_ONLY } from '../core/release';
 import { markMissionComplete, parseCampaignProgress } from '../campaign/progress';
+import { barterLabel, barterReturn } from '../campaign/barter';
 import { CinematicPlayer } from './CinematicPlayer';
 import { CinemaIntro } from './CinemaIntro';
 import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
@@ -2154,9 +2155,11 @@ export class HUD {
     if (delivery?.def.resource) {
       const resource = delivery.def.resource;
       const gate = this.game.deliveryGate(heritage.id);
-      const label = t('hud.heritage.deliver', {
+      const barter = delivery.def.returns;
+      const label = t(barter ? 'hud.heritage.barterButton' : 'hud.heritage.deliver', {
         amount: gate.amount,
         resource: RESOURCE_INFO[resource].name.toLowerCase(),
+        back: barter ? barterLabel(barterReturn(barter, gate.amount / (delivery.def.step ?? 50))) : '',
         done: delivery.delivered,
         total: delivery.def.count ?? 0,
       });
@@ -2166,7 +2169,7 @@ export class HUD {
         // Keep the amount/progress visible and append why the button cannot run.
         const reason =
           gate.reason === 'away'
-            ? t('hud.heritage.deliverAway')
+            ? t(barter ? 'hud.heritage.barterAway' : 'hud.heritage.deliverAway')
             : t('hud.heritage.deliverShort', {
                 amount: gate.missing,
                 resource: RESOURCE_INFO[resource].name.toLowerCase(),

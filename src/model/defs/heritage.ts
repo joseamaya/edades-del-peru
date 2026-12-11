@@ -10,6 +10,7 @@ export type HeritageBuildingId =
   | 'caral_pyramid_huanca'
   | 'caral_anfiteatro'
   | 'caral_canal'
+  | 'caral_lurihuasi'
   | 'chavin_plaza_circular'
   | 'chavin_edificio_a'
   | 'chavin_edificio_b'
@@ -109,6 +110,18 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
       'Áspero, en la desembocadura del Supe, ocupaba 18,8 ha con 22 conjuntos arquitectónicos. En la Huaca de los Ídolos se hallaron figurillas de arcilla sin cocer bajo un piso: la huaca creció por fases, con ofrendas antes de cada nueva construcción. Las proporciones y los recintos de la cima son una reconstrucción.',
     confidence: 'documentado: crecimiento por fases y ofrendas; forma y recintos supuestos',
     citation: 'Dossier de Caral · Feldman 1985 · Zona Arqueológica Caral',
+    sources: ['docs/historia/campanas/caral.md'],
+  },
+  caral_lurihuasi: {
+    id: 'caral_lurihuasi',
+    name: 'Lurihuasi',
+    sector: 'Valle de Supe',
+    role: 'Centro urbano de acopio e intercambio',
+    summary:
+      'Centro de 38 ha a 3 km al oeste de Caral, en una quebrada con manantiales. Vivía del mar (70 % de anchoveta) y de sus campos de algodón, mate y frutales, y una red de caminos lo unía al valle y al litoral de Huaura. Habría sido un punto de acopio de excedentes; el trueque de pescado por algodón es una abstracción del juego.',
+    confidence:
+      'documentado: economía mixta, caminos y punto de acopio (propuesto); trueque pescado-algodón, abstracción',
+    citation: 'Zona Arqueológica Caral, Lurihuasi (2025)',
     sources: ['docs/historia/campanas/caral.md'],
   },
   caral_pyramid_mayor: {

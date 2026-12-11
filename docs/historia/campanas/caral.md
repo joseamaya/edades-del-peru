@@ -208,6 +208,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Casas, vecinos y distancia de Pueblo Nuevo en el mapa                               | Abstracción del juego             |
 | Lurihuasi: 36 edificios de piedra con mortero de barro (sin quincha ni adobe) en una quebrada entre los cerros Miraya y Lurihuasi, fachadas hacia el centro; H1 de 65 × 46 × 20 m con escalera al sureste y anexo al norte | Documentado (Zona Arqueológica Caral, folleto *Lurihuasi*) |
 | Lurihuasi en el juego: cuatro pirámides mayores, una menor, el edificio «M» y siete unidades de piedra al pie de los cerros del norte | Tamaños comprimidos como en Pueblo Nuevo; número de piezas reducido, posición de cada unidad y revoque claro de las pirámides son abstracción del juego |
+| Economía mixta de Lurihuasi (anchoveta 70 %, algodón, mate, frutales), red de caminos y ruta por las lomas al litoral de Huaura | Documentado (Zona Arqueológica Caral, folleto *Lurihuasi*, pp. 26–27) |
+| Lurihuasi como punto de acopio y redistribución de excedentes | Propuesto por la Zona Arqueológica Caral («es probable») |
+| Trueque en el juego: 50 de pescado por 40 de fibra de algodón, tres veces, desde la ficha de Lurihuasi | Abstracción del juego; tasas y número de trueques inventados |
 
 ## Fuentes
 

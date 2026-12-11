@@ -305,6 +305,21 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a4_partida')).toBe('completed');
   });
 
+  it('opens the Lurihuasi barter with act II and closes it after three trades', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    game.mission = mission;
+    expect(mission.getObjectiveState('obj_lurihuasi'), 'not in act I').toBe('pendiente');
+    mission.objState.set('a1_valle', 'completed');
+    mission.update(0.1, 0);
+    expect(mission.getObjectiveState('obj_lurihuasi')).toBe('activo');
+    expect(mission.activeDeliveryFor('caral_lurihuasi')?.def.returns).toEqual({ wood: 40 });
+    for (let i = 0; i < 3; i++) expect(mission.recordDelivery('food', 50, undefined, 'caral_lurihuasi')).toBe(50);
+    expect(mission.getObjectiveState('obj_lurihuasi')).toBe('completed');
+    expect(mission.activeDeliveryFor('caral_lurihuasi'), 'no fourth trade').toBeNull();
+  });
+
   it('announces the assembly and the pyramid tour only once the walls stand', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});

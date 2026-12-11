@@ -2,6 +2,7 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import type { MissionDef } from '../../types';
 import {
   ASPERO_HERITAGE_PROXY,
+  LURIHUASI_HERITAGE_PROXY,
   CARAL_HERITAGE_PROXIES,
   CARAL_HOUSE_ZONE,
   CARAL_HOUSE_ZONES,
@@ -68,6 +69,9 @@ const CARAL_QUARRIES_CENTER = { x: 276, z: 47 } as const;
 /** Ring around the three quarries for the provisioning objective. */
 const CARAL_QUARRIES_RADIUS = 32;
 const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
+/** Lurihuasi's barter: food (dried anchoveta) handed over per trade, and the cotton fibre (game wood) it returns. */
+const LURIHUASI_BARTER_FOOD = 50;
+const LURIHUASI_BARTER_FIBRE = 40;
 /** Stone and shicra fibre of each smaller complex's work turn. */
 const CARAL_COMPLEX_STONE = 40;
 const CARAL_COMPLEX_FIBRE = 20;
@@ -467,6 +471,22 @@ export const m1Caral: MissionDef = {
       hidden: true,
       title: 'Acto II · Teje redes de algodón en el depósito comunal para los pescadores de Áspero',
     },
+    // Lurihuasi, a collection point of the valley's surpluses (ZAC 2025): the coast's fish goes up and comes
+    // back as cotton fibre. Optional, so the act never waits on it; it ends after three barters.
+    {
+      id: 'obj_lurihuasi',
+      kind: 'deliver',
+      resource: 'food',
+      count: LURIHUASI_BARTER_FOOD * 3,
+      step: LURIHUASI_BARTER_FOOD,
+      returns: { wood: LURIHUASI_BARTER_FIBRE },
+      heritageId: 'caral_lurihuasi',
+      pos: { dx: LURIHUASI_HERITAGE_PROXY.x, dz: LURIHUASI_HERITAGE_PROXY.z },
+      radius: 18,
+      optional: true,
+      hidden: true,
+      title: `Acto II · Lleva pescado a Lurihuasi y vuelve con fibra de algodón (trueque desde su ficha)`,
+    },
     {
       id: 'a2_excedente',
       kind: 'gather',
@@ -701,6 +721,17 @@ export const m1Caral: MissionDef = {
           text: 'Río arriba, el bosque de sauces y huarangos bordea un río que corre pocos meses al año. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes: pescadores y agricultores dependen unos de otros.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi reúne los excedentes del valle. Lleva allí pescado seco con un obrero y vuelve con fibra de algodón: selecciona Lurihuasi para hacer el trueque.',
+        },
+        // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
+        {
+          type: 'explore',
+          pos: { dx: LURIHUASI_HERITAGE_PROXY.x + 8, dz: LURIHUASI_HERITAGE_PROXY.z + 6 },
+          radius: 28,
+        },
+        { type: 'objective', objectiveId: 'obj_lurihuasi', state: 'activate', announce: true },
       ],
     },
     {

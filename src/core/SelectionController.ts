@@ -11,6 +11,7 @@ import { distance2D } from '../util/math';
 import { getHeritageBuilding } from '../model/defs/heritage';
 import { RESOURCE_INFO } from './Config';
 import { t } from '../i18n';
+import { barterLabel, barterReturn } from '../campaign/barter';
 
 /** Whether a field card can take materials, and why it cannot (drives the HUD button too). */
 export interface DeliveryGate {
@@ -120,11 +121,21 @@ export class SelectionController {
     const delivery = mission?.activeDeliveryFor(id);
     if (!delivery?.def.resource) return false;
     const { def } = delivery;
-    return this.handOver('construct', def.resource!, this.deliveryGate(id).amount, {
-      at: this.deliveryAnchor(def),
-      radius: def.radius ?? 18,
-      heritageId: id,
-    });
+    const amount = this.deliveryGate(id).amount;
+    const back = def.returns ? barterReturn(def.returns, amount / (def.step ?? 50)) : null;
+    const done = this.handOver(
+      back ? 'barter' : 'construct',
+      def.resource!,
+      amount,
+      { at: this.deliveryAnchor(def), radius: def.radius ?? 18, heritageId: id },
+      back ?? undefined,
+    );
+    // A barter (Lurihuasi) gives its goods back for what was handed over.
+    if (done && back) {
+      const stock = this.game.players[0].resources;
+      for (const [kind, value] of Object.entries(back) as [keyof Resources, number][]) stock[kind] += value;
+    }
+    return done;
   }
 
   /**
@@ -184,10 +195,11 @@ export class SelectionController {
 
   /** Shared field-card hand-over: a worker on site, the stock to pay, and a mission goal to record it. */
   private handOver(
-    operation: 'offer' | 'trade' | 'construct',
+    operation: 'offer' | 'trade' | 'construct' | 'barter',
     resource: keyof Resources,
     amount: number,
     where: { at: { x: number; z: number } | null; radius: number; objectiveId?: string; heritageId?: string },
+    back?: Partial<Resources>,
   ): boolean {
     if (amount <= 0) return false;
     const toast = (kind: 'away' | 'short' | 'none' | 'done', level: 'info' | 'success' | 'warning' | 'error') =>
@@ -210,7 +222,11 @@ export class SelectionController {
     }
     this.game.players[0].resources[resource] -= recorded;
     this.game.hud?.showToast(
-      t(`hud.heritage.${operation}.done`, { amount: recorded, resource: RESOURCE_INFO[resource].name.toLowerCase() }),
+      t(`hud.heritage.${operation}.done`, {
+        amount: recorded,
+        resource: RESOURCE_INFO[resource].name.toLowerCase(),
+        back: barterLabel(back),
+      }),
       'success',
     );
     this.game.audio.uiClick?.();

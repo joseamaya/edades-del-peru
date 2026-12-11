@@ -267,6 +267,12 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   4. Act IV's sealing (`a4_sellar`) is a fourth turn that takes 100 stone from the store.
      The fixed site, the provisioning, the start command and the per-turn consumption are game abstractions;
      the phased growth, the shicra fill and the burnt offerings between phases are documented (dossier).
+- **Lurihuasi's barter** (optional, act II): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
+  H1 pyramid) and act II explores the fog over it. `obj_lurihuasi` is a `deliver` objective with
+  `returns`: each 50 food handed over at the card, with a worker within 18 m, gives 40 wood (cotton fibre)
+  back, three times (`src/campaign/barter.ts`, «🔁 Trueque» button). The ZAC booklet documents Lurihuasi's
+  mixed economy (anchoveta, cotton, mate, fruit), its road network and proposes it as a collection point of
+  surpluses; the rate and the number of trades are game abstractions.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down
   to the coast. Caral sees only its own buildings, units and technologies (`allowedBuildings`,
