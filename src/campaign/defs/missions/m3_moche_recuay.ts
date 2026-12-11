@@ -23,9 +23,9 @@ const MOCHE_CORE = { dx: MOCHE_URBAN_CORE.x, dz: MOCHE_URBAN_CORE.z } as const;
 const MOCHE_FERIA = { ref: 'site' as const, dx: -mocheLength(47), dz: mocheLength(23) };
 // The works' stone: outcrops on the south-east apron of the huacas terrace, a short haul to the adobe yard.
 const MOCHE_QUARRIES = [
-  { x: 246, z: 158 },
-  { x: 254, z: 172 },
-  { x: 240, z: 176 },
+  { x: 240, z: 186 },
+  { x: 250, z: 192 },
+  { x: 232, z: 194 },
 ] as const;
 const MOCHE_QUARRIES_CENTER = {
   x: MOCHE_QUARRIES.reduce((sum, q) => sum + q.x, 0) / MOCHE_QUARRIES.length,
@@ -226,7 +226,7 @@ export const m3MocheRecuay: MissionDef = {
   startingEra: Era.REGIONAL_STATES,
   // 100 silver: the exchange is a goal to sustain, not a treasury the player can hand over untouched. No
   // stone: the Luna's adobes have to be quarried, and the Depósito has to gather the project's stock.
-  startingResources: { food: 500, wood: 600, silver: 100, stone: 0 },
+  startingResources: { food: 700, wood: 600, silver: 100, stone: 0 },
   start: {
     enemyOpeningUnits: false,
     // `UnitKind.MUSKETEER` is the legacy id of the basic ranged slot: in this era it renders as a
@@ -271,11 +271,11 @@ export const m3MocheRecuay: MissionDef = {
     BuildingKind.WONDER,
   ],
   allowedTechs: ['irrigation_canal', 'andean_loom', 'silver_metallurgy', 'moche_metallurgy'],
-  // The Depósito is the works' store: it takes food, wood and stone. The centre keeps food and wood, and the
-  // Plaza de intercambio handles the long-distance goods.
+  // The Depósito is the works' store: it takes food, wood and stone. The centre and the Plaza de
+  // intercambio also take the exchange's silver, so the camp's store keeps the hauls short.
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
-    [BuildingKind.CENTER]: ['food', 'wood'],
+    [BuildingKind.CENTER]: ['food', 'wood', 'silver'],
     [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
   },
   buildingNames: {
@@ -327,7 +327,8 @@ export const m3MocheRecuay: MissionDef = {
       pos: { dx: MOCHE_QUARRIES_CENTER.x, dz: MOCHE_QUARRIES_CENTER.z },
       radius: MOCHE_QUARRIES_RADIUS,
       hidden: true,
-      requires: 'a1_campos',
+      // The Depósito is the works' store: it must stand before the stockpile opens.
+      requires: 'a2_deposito',
       title: 'Acto II · Reúne piedra, madera y comida en el Depósito para la obra de la Luna',
     },
     {
@@ -390,10 +391,11 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a4_metalurgia',
       kind: 'research',
-      tech: 'silver_metallurgy',
+      // The Moche workshops' metalworking (the game's Moche-specific tech); the silver is the exchange good.
+      tech: 'moche_metallurgy',
       hidden: true,
       requires: 'obj_huacas',
-      title: 'Acto IV · Aprende la metalurgia de la plata en la fundición',
+      title: 'Acto IV · Aprende la metalurgia moche en el cuartel',
     },
     {
       id: 'a4_feria',
@@ -421,11 +423,13 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto IV · Entrega 250 de bienes de intercambio (plata) en el núcleo urbano',
     },
     {
+      // The optional exchange is a larger hand-over at the plaza, so it can be completed before the required
+      // 250 at the core closes the mission; the two heritages keep each delivery on its own card.
       id: 'bonus_intercambio',
       kind: 'deliver',
-      heritageId: 'moche_nucleo_urbano',
-      pos: MOCHE_CORE,
-      radius: mocheLength(16),
+      heritageId: 'moche_plaza',
+      pos: MOCHE_PLAZA,
+      radius: mocheLength(18),
       resource: 'silver',
       count: 400,
       step: 50,
@@ -433,7 +437,7 @@ export const m3MocheRecuay: MissionDef = {
       hidden: true,
       requires: 'obj_huacas',
       requiresAll: ['a4_metalurgia', 'a4_feria'],
-      title: 'Acto IV · Intercambio mayor: completa 400 de bienes (plata) en el núcleo urbano',
+      title: 'Acto IV · Intercambio mayor: completa 400 de bienes (plata) en la plaza de las huacas',
     },
   ],
   triggers: [
@@ -589,7 +593,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La plata se trabaja en el taller. Los bienes de intercambio están listos para la sierra.',
+          text: 'La metalurgia moche endurece las porras y trabaja los bienes de la sierra. El intercambio puede abrirse.',
         },
       ],
     },

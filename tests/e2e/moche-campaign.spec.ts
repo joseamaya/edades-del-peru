@@ -252,7 +252,7 @@ test('m3 canal, Luna works and elite exchange complete the mission', async ({ pa
     step(92);
     const hold = m.getObjectiveState('obj_huacas');
     // Act IV: the workshop, the Plaza de intercambio and the hand-over at the urban core.
-    g.players[0].techs.add('silver_metallurgy');
+    g.players[0].techs.add('moche_metallurgy');
     const feria = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_feria').pos);
     g.spawnScriptedBuilding('market', 0, feria.x, feria.z);
     step(2);

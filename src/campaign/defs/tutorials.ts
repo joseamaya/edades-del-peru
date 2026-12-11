@@ -198,7 +198,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'metalurgia',
-        text: 'La plata del intercambio se trabaja en la fundición: constrúyela y investiga allí la metalurgia de la plata.',
+        text: 'La metalurgia moche se trabaja en el cuartel: investiga allí la metalurgia moche antes del intercambio.',
         gateObjective: 'a4_metalurgia',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_metalurgia' },
       },
@@ -210,7 +210,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'trade',
-        text: 'Lleva 250 de bienes (plata) al núcleo urbano, entre los talleres, y pulsa «Entregar materiales». El intercambio mayor de 400 es un objetivo secundario.',
+        text: 'Lleva 250 de bienes (plata) al núcleo urbano, entre los talleres, y pulsa «Entregar materiales». El intercambio mayor de 400 se entrega en la plaza de las huacas y es un objetivo secundario.',
         gateObjective: 'obj_intercambio',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_intercambio' },
       },

@@ -157,7 +157,7 @@ describe('Moche model mission', () => {
     expect(mission.getObjectiveState('a4_metalurgia')).toBe('activo');
     expect(mission.getObjectiveState('a4_feria')).toBe('activo');
     expect(mission.getObjectiveState('obj_intercambio')).toBe('pendiente');
-    game.players[0].techs.add('silver_metallurgy');
+    game.players[0].techs.add('moche_metallurgy');
     build(game, BuildingKind.MARKET, 1);
     tick(2);
     expect(mission.getObjectiveState('a4_metalurgia')).toBe('completed');
@@ -165,7 +165,13 @@ describe('Moche model mission', () => {
     expect(mission.getObjectiveState('obj_intercambio')).toBe('activo');
     expect(mission.getObjectiveState('bonus_intercambio')).toBe('activo');
 
+    // The optional 400 is a separate hand-over at the plaza: it can be completed before the required 250 at
+    // the core closes the mission.
     game.players[0].resources.silver = 1000;
+    mission.recordDelivery('silver', 400, undefined, 'moche_plaza');
+    tick(1);
+    expect(mission.getObjectiveState('bonus_intercambio')).toBe('completed');
+    expect(mission.getObjectiveState('obj_intercambio')).toBe('activo');
     mission.recordDelivery('silver', 250, undefined, 'moche_nucleo_urbano');
     tick(2);
     expect(mission.getObjectiveState('obj_intercambio')).toBe('completed');

@@ -692,7 +692,7 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
 test('authored campaign geography spawns its local base and features', async ({ context }) => {
   const cases = [
     { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: false },
-    { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true },
+    { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true, quarries: 3 },
     { id: 'm4_wari', flats: true, decor: null, canal: false },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
     { id: 'm5_yahuar_pampa', flats: true, decor: null, site: 'chanca_site', canal: false },
@@ -722,6 +722,8 @@ test('authored campaign geography spawns its local base and features', async ({ 
         decor: g.scenarioDecor?.name ?? null,
         site: g.siteDef?.id ?? null,
         canal: !!g.canalSite,
+        // The authored quarries are the only resource nodes drawn larger than the scattered stone.
+        quarries: [...g.resourceNodes.values()].filter((n: any) => n.scale > 1).length,
       };
     });
     expect(out.water, `${item.id} starts in water`).toBe(false);
@@ -731,6 +733,7 @@ test('authored campaign geography spawns its local base and features', async ({ 
     if (item.decor) expect(out.decor).toBe(item.decor);
     if (item.site) expect(out.site).toBe(item.site);
     if (item.canal !== undefined) expect(out.canal).toBe(item.canal);
+    if (item.quarries !== undefined) expect(out.quarries, `${item.id} authored quarries`).toBe(item.quarries);
     await page.close();
   }
 });

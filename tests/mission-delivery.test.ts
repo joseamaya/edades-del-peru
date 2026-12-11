@@ -78,19 +78,55 @@ describe('mission deliveries', () => {
     expect(mission.won, 'the optional alone never wins').toBeNull();
   });
 
-  it('m3 keeps the 400 optional in parallel at the urban core, with no closing wait', () => {
+  it('m3 keeps the 400 optional at the plaza, reachable before the 250 required at the core', () => {
     const objectives = MOCHE.objectives;
     const required = objectives.find((o) => o.id === 'obj_intercambio')!;
     const optional = objectives.find((o) => o.id === 'bonus_intercambio')!;
     expect(required.heritageId).toBe('moche_nucleo_urbano');
-    expect(optional.heritageId).toBe('moche_nucleo_urbano');
+    expect(optional.heritageId).toBe('moche_plaza');
+    expect(required.count).toBe(250);
     expect(optional.optional).toBe(true);
-    expect(optional.count).toBeGreaterThan(required.count!);
+    expect(optional.count).toBe(400);
     expect(required.requiresAll).toEqual(['a4_metalurgia', 'a4_feria']);
     expect(objectives.some((o) => o.id === 'obj_cierre')).toBe(false);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_cierre')).toBe(false);
     expect(MOCHE.startingResources.silver).toBeLessThanOrEqual(100);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_declive')).toBe(false);
+
+    // The two heritages keep the deliveries separate: 400 at the plaza completes the optional without
+    // winning or crediting the required; 250 at the core then wins.
+    const SPLIT: MissionDef = {
+      ...MOCHE,
+      id: 'test_m3_split',
+      objectives: [
+        {
+          id: 'req',
+          kind: 'deliver',
+          resource: 'silver',
+          count: 250,
+          heritageId: 'moche_nucleo_urbano',
+          title: 'req',
+        },
+        {
+          id: 'opt',
+          kind: 'deliver',
+          resource: 'silver',
+          count: 400,
+          optional: true,
+          heritageId: 'moche_plaza',
+          title: 'opt',
+        },
+      ],
+      triggers: [],
+    };
+    const mission = new Mission(stubGame(), SPLIT, () => {});
+    expect(mission.recordDelivery('silver', 400, undefined, 'moche_plaza')).toBe(400);
+    expect(mission.getObjectiveState('opt')).toBe('completed');
+    expect(mission.getObjectiveState('req')).toBe('activo');
+    expect(mission.won, 'the optional alone never wins').toBeNull();
+    mission.recordDelivery('silver', 250, undefined, 'moche_nucleo_urbano');
+    expect(mission.getObjectiveState('req')).toBe('completed');
+    expect(mission.won).toBe(true);
   });
 
   it('drops the Wari decline timer and calls it an expansive state', () => {

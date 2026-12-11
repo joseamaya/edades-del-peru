@@ -44,7 +44,7 @@ and **not** a historical photograph.
 | Urban core | Documented compounds and workshops between the huacas | Representative compounds and workshops. |
 | Marked adobes | Documented (Hastings and Moseley 1975) | The adobe yard; its place and plan are an abstraction. |
 | Valley irrigation | Documented practice | Operable canal and farm-yield abstraction. |
-| Elite exchange with the Recuay sierra | Documented interaction; no single market form | The hand-over at the urban core's workshops; the Plaza de intercambio is a game building. |
+| Elite exchange with the Recuay sierra | Documented interaction; no single market form | The 250 hand-over at the urban core's workshops (the 400 optional at the plaza); the Plaza de intercambio is a game building. |
 | Roofs and original heights | Not preserved | Not reconstructed as fact. |
 
 ## Deliberate abstractions
@@ -55,7 +55,8 @@ and **not** a historical photograph.
   250/400 goods targets are pacing abstractions. The sources attest the irrigation, the communal labour
   and the elite exchange, not these exact numbers or buildings.
 - The exchange is **not** an offering and **not** an alliance: the mission represents the documented
-  long-distance exchange at the urban core, and the temple is not used as a market.
+  long-distance exchange at the urban core, with the optional larger hand-over at the plaza, and the temple
+  is not used as a market.
 - The Recuay presence is a visual decor and off-map pressure, not an invented
   named ruler or a documented single battle.
 
@@ -81,8 +82,8 @@ façade of the friezes, the urban core, the adobe yard (from `adobe_yard`) and t
 2. Build the Depósito, sow the plots and gather the works' stock; press «Iniciar construcción» on the Luna
    and run the two work turns (the fill and the new temple).
 3. Move units into Plaza 1 and hold it for 90 seconds while Recuay waves pressure the site.
-4. Research the silver metallurgy, build the Plaza de intercambio and hand the 250 goods (400 optional)
-   over at the urban core, between the workshops.
+4. Research the Moche metallurgy, build the Plaza de intercambio and hand the 250 goods over at the urban
+   core, between the workshops; the 400 optional exchange is a separate hand-over at the plaza.
 5. The epilogue connects Moche's regional power with its fragmentation after
    c. 800–850 CE.
 
@@ -100,7 +101,7 @@ façade of the friezes, the urban core, the adobe yard (from `adobe_yard`) and t
 ## Status
 
 The authored site on its 320 m map, the canal, the Depósito and the Luna's two work turns, the hold, the
-silver metallurgy and the urban-core exchange, the tutorial, save/load, HUD field-card coverage and a
+barracks metallurgy and the urban-core exchange, the tutorial, save/load, HUD field-card coverage and a
 real-command playtest are implemented. Current captures are local review artifacts in `review/`; the phase
 sheet is `docs/media/moche-works-2026-12-10.webp`. There is no CI pixel gate. The model remains a
 representative reconstruction and the historical limits stay visible in the Codex and dossier.

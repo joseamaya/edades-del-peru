@@ -26,10 +26,10 @@ Pyramid Mayor is.
 | I · El valle (c. 300–650) | Moche valley and canal | Open the canal gate, then sow two irrigated plots beside it                                                                      | Water is the valley's power and the canal is its infrastructure            |
 | II · La obra de la Luna   | Huaca de la Luna       | Build the Depósito, gather 260 stone / 100 wood / 80 food, then two 20 s work turns: the fill and the new temple                | Each temple was filled and encased by the next; marked adobes count work    |
 | III · La frontera         | Huacas plaza           | Hold the plaza 90 s against Recuay waves                                                                                         | The conflict is attested, but as frontier pressure, not one battle         |
-| IV · El intercambio       | Urban core             | Research the silver metallurgy, build the Plaza de intercambio, hand over 250 goods (400 optional) at the urban core            | Moche and Recuay kept long-distance elite exchange through the frontier    |
+| IV · El intercambio       | Urban core and plaza   | Research the Moche metallurgy, build the Plaza de intercambio, hand over 250 goods at the core (400 optional at the plaza)          | Moche and Recuay kept long-distance elite exchange through the frontier    |
 
 Optional: visit the Huaca de la Luna (Act I); walk the friezes, the urban core and the marked adobes (Act
-II); raze the Recuay camp (Act III); complete 400 goods (Act IV). The epilogue narrates the Moche
+II); raze the Recuay camp (Act III); complete the 400 goods of the optional exchange at the plaza (Act IV). The epilogue narrates the Moche
 fragmentation toward 800–850 AD. The player starts with 0 stone, so the adobes are quarried.
 
 ## Map
@@ -64,15 +64,16 @@ placement has `grows`, so the fill and the new temple rise with the turn's timer
 ## Economy and units
 
 - **Monumental project (Caral pattern).** The Depósito (a `MILL`) is the works' store: it takes food, wood
-  and stone. The stockpile is 260 stone, 100 wood and 80 food; the first turn (120 stone, 40 wood, 20 s)
+  and stone, and the stockpile objective only opens once it stands. The stockpile is 260 stone, 100 wood and 80 food; the first turn (120 stone, 40 wood, 20 s)
   raises `new_temple_fill` from the Luna's card («🏗️ Iniciar construcción»), the second (140 stone, 60 wood,
   20 s) raises `new_temple`. The crew eats 1.5 food/s from the Depósito; an empty store pauses the turn,
   never resets or double-charges it. The quarry's ring is the stockpile's `pos`.
-- **Act IV.** `a4_metalurgia` researches `silver_metallurgy` at a smelter (the game's silver-working is
-  documented); `a4_feria` builds the Plaza de intercambio (a `MARKET`) at its authored mark; the exchange
-  is a `deliver` of 250 silver (400 optional) at `moche_nucleo_urbano`, the workshops between the huacas.
-  The temple is not a market and the hand-over is not an offering. There is no closing hold: the mission
-  ends when the required exchange completes.
+- **Act IV.** `a4_metalurgia` researches `moche_metallurgy` at the barracks (the game's Moche-specific
+  tech: the workshops' metalworking, documented); `a4_feria` builds the Plaza de intercambio (a `MARKET`)
+  at its authored mark; the required exchange is a `deliver` of 250 silver at `moche_nucleo_urbano`, the
+  workshops between the huacas. The 400 optional is a separate hand-over at `moche_plaza`, so it can be
+  completed before the required 250 closes the mission. The temple is not a market and the hand-over is not
+  an offering. There is no closing hold: the mission ends when the required exchange completes.
 - The Recuay camp is a scripted force: `enemy.economy: false` and `start.enemyOpeningUnits: false` leave its
   centre and houses but no peasant economy. It is a field battle, so the camp keeps the AI's own attacks:
   after their authored move, its watch and waves can be pulled toward the player's base.
@@ -116,7 +117,7 @@ placement has `grows`, so the fill and the new temple rise with the turn's timer
 ## Tutorial
 
 Nine non-blocking steps: open the canal, build the Depósito, gather the stockpile, press «Iniciar
-construcción», run the two Luna turns, hold the huacas plaza, research the silver metallurgy, open the
+construcción», run the two Luna turns, hold the huacas plaza, research the Moche metallurgy, open the
 Plaza de intercambio and hand the goods over at the urban core. The historical context stays in the
 briefing, the chapter cards and the Codex. The «Iniciar construcción» tip appears once the stockpile is
 complete, before the player presses it (`isAwaitingCall`).
@@ -138,9 +139,9 @@ complete, before the player presses it (`isAwaitingCall`).
 ## Pacing
 
 The real-command bot plays the four acts with ordinary orders (plots, quarrying, the Depósito and its
-stockpile, the Luna's two work turns, the plaza under the columns, the smelter and its metallurgy, the
-Plaza de intercambio and the hand-over at the urban core) and reaches the ending in about **20 min** of
-simulated time; `campaign-playtest.spec.ts` locks it between 15 and 35 min. The bot never idles and Caral's
+stockpile, the Luna's two work turns, the plaza under the columns, the barracks metallurgy, the Plaza
+de intercambio and the hand-over at the urban core) and reaches the ending in about **17 min** of
+simulated time; `campaign-playtest.spec.ts` locks it between 12 and 35 min. The bot never idles and Caral's
 takes ~27 min, so a human path should be longer, but it has not been measured: the model pattern's 30–40
 min band is not claimed.
 

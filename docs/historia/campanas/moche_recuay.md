@@ -31,7 +31,7 @@
   Luna y canal operable. Cuatro actos: el valle y el agua; la obra de la Luna (Depósito, acopio de piedra,
   madera y comida, y dos turnos de trabajo: el relleno del templo viejo y el templo nuevo); la frontera
   (sostener la plaza de las huacas 90 s frente a las oleadas recuay); y el intercambio de élite (metalurgia
-  de la plata, Plaza de intercambio en el núcleo urbano y 250/400 bienes). El sitio sigue una reconstrucción
+  de la plata, Plaza de intercambio en el núcleo urbano y 250 bienes en el núcleo urbano con 400 opcionales en la plaza). El sitio sigue una reconstrucción
   de la Huaca de la Luna, documentada como templos superpuestos que rellenaban y cubrían el anterior (Uceda
   y Morales 2010): el templo antiguo en uso; el tendal de adobes que el agua del canal hace posible (los
   adobes marcados están documentados, Hastings y Moseley 1975; el tendal es una abstracción); el relleno que
@@ -39,8 +39,8 @@
   Plaza 1, al completar el segundo. Los frisos se pintan como registros de color, sin reproducir figuras; la
   Huaca del Sol, con su rampa al norte, y el núcleo urbano de conjuntos y talleres son plantas
   representativas. La piedra de la obra sale de tres canteras autoradas en el sector sureste. El intercambio
-  se entrega en el núcleo urbano, entre los talleres, no en el templo: las fuentes atestiguan el intercambio
-  de élite, no una ofrenda ni una alianza. El epílogo retoma la fragmentación del poder moche del sur hacia
+  se entrega en el núcleo urbano, entre los talleres, no en el templo; el intercambio mayor opcional se
+  entrega en la plaza. Las fuentes atestiguan el intercambio de élite, no una ofrenda ni una alianza. El epílogo retoma la fragmentación del poder moche del sur hacia
   800–850 d.C. El roster es de guerreros y **honderos** (`MUSKETEER`); no se añaden arqueros, y el arsenal y
   el mercado se etiquetan «Taller de armas» y «Plaza de intercambio».
 - **Desenlace**: los señores del valle de Moche consolidan su dominio sobre los valles del sur de la costa
