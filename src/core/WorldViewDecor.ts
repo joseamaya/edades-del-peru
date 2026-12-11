@@ -27,6 +27,7 @@ import {
   CARAL_KIT_BLOCKERS,
   PUEBLO_NUEVO_CREW,
   AMPHITHEATRE_CREW,
+  BEAD_WORKSHOP_CREW,
   SUPE_HAMLETS,
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
@@ -1207,6 +1208,24 @@ export class WorldViewDecor {
             dwellClip: 'idle',
             visibleDistance: 110,
             label: { title: 'Vecinos de Pueblo Nuevo', detalle: 'Van y vienen entre sus casas, la plaza y el río' },
+          }),
+          // The city in use: the artisans of the bead workshop in the lower half (Sector J).
+          new SiteCrew(this.game.scene, heightAt, BEAD_WORKSHOP_CREW.route, BEAD_WORKSHOP_CREW.stations, {
+            countForPhase: (phase) => BEAD_WORKSHOP_CREW.phases[phase] ?? 0,
+            workersFor: (target) => Math.min(2, target),
+            cast: (index: number): CrewCast => ({
+              asset: CARAL_WORKER_ASSET_ID,
+              variant: index % 2 === 0 ? 'caral_worker_f' : 'caral_worker_m',
+            }),
+            carry: false,
+            speed: 0.5,
+            dwell: [10, 20],
+            dwellClip: 'idle',
+            visibleDistance: 90,
+            label: {
+              title: 'Taller de cuentas',
+              detalle: 'Artesanos que perforan cuentas de concha y piedra para los collares',
+            },
           }),
           // The city in use: an officiant and musicians at the Amphitheatre's sunken plaza.
           new SiteCrew(this.game.scene, heightAt, AMPHITHEATRE_CREW.route, AMPHITHEATRE_CREW.stations, {

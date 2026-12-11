@@ -281,11 +281,39 @@ const LOWER_HALF: readonly CaralArchPlacement[] = [
   },
 ];
 
+/**
+ * The bead workshop of Sector J at the lower half's east end (Shady's plan): a small walled room where
+ * artisans drilled shell and stone beads, like the necklaces of the élite burials. The room's plan and what
+ * was made in it beyond beads are assumed.
+ */
+export const CARAL_BEAD_WORKSHOP = { x: 254, z: 190, rotY: -HALF_PI } as const;
+
+/** The artisans of the bead workshop, at work around it while the city is in use (presentation only). */
+export const BEAD_WORKSHOP_CREW = {
+  route: [
+    { x: CARAL_BEAD_WORKSHOP.x - 5, z: CARAL_BEAD_WORKSHOP.z - 4 },
+    { x: CARAL_BEAD_WORKSHOP.x - 6, z: CARAL_BEAD_WORKSHOP.z + 4 },
+    { x: CARAL_BEAD_WORKSHOP.x - 12, z: CARAL_BEAD_WORKSHOP.z + 8 },
+  ],
+  stations: [
+    { x: CARAL_BEAD_WORKSHOP.x - 4.2, z: CARAL_BEAD_WORKSHOP.z - 1.2, yaw: HALF_PI },
+    { x: CARAL_BEAD_WORKSHOP.x - 4.2, z: CARAL_BEAD_WORKSHOP.z + 1.4, yaw: HALF_PI },
+  ],
+  phases: { in_use: 3, late: 2 } as Record<string, number>,
+};
+
 /** The huanca between the Galería and the Huanca pyramids. */
 export const CARAL_HUANCA_STONE = { x: 244, z: 71.3 } as const;
 
 const CARAL_CITY_ADDITIONS: readonly CaralArchPlacement[] = [
   ...PYRAMID_RESIDENCES,
+  {
+    asset: 'house_common',
+    since: 'in_use',
+    phaseAssets: { late: 'house_late' },
+    ...CARAL_BEAD_WORKSHOP,
+    scale: [1, 1, 1],
+  },
   ...PERIPHERY,
   ...LOWER_HALF,
   { asset: 'huanca', since: 'finished', ...CARAL_HUANCA_STONE, rotY: 0.15, scale: [1, 1, 1] },

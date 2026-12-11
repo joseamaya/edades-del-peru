@@ -290,7 +290,10 @@ Dialogue speaker labels must not say "Comandante" in this mission.
 - **Planning and astronomy**: after the Mayor's walls the player researches `caral_planning` (the El Molino
   clay model, at the communal precinct) and only then can start the five smaller complexes
   (`a3_planificacion`; the card says which technique is missing). `caral_astronomy` is an optional research at
-  the sacred-fire altar (+10% food). The garment (a
+  the sacred-fire altar (+10% food).
+- **Bead workshop**: Sector J's workshop stands in the lower half from `in_use` (`CARAL_BEAD_WORKSHOP`), with
+  three artisans at work (`BEAD_WORKSHOP_CREW`). The upper half's larger stone residences beside each pyramid
+  (`house_elite`) already show the documented hierarchy against the periphery's quincha houses. The garment (a
   pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down
