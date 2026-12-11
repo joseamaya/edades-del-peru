@@ -4,6 +4,7 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, CivId, Era, UnitKind, type ResourceKind } from '../src/core/types';
 import { BUILDING_DEFS } from '../src/model/defs/buildings';
 import { UNIT_ARCHETYPES } from '../src/model/defs/units';
+import { TECHS } from '../src/model/defs/techs';
 import { CARAL_COMPLEX_IDS, CARAL_PHASE_PLAN, type CaralMayorPhase } from '../src/model/defs/caralCity';
 
 const CARAL = MISSIONS.find((m) => m.id === 'm1_caral')!;
@@ -220,6 +221,12 @@ describe('Caral model mission', () => {
     // After the Mayor the city rises building by building: each smaller complex from its own card, with its
     // own turn, and the families' houses are the player's.
     expect(game.siteBuilds.size, 'no complex rises with the Mayor').toBe(0);
+    // The city is planned before it rises: the cards wait for the El Molino-style model.
+    expect(mission.getObjectiveState('a3_planificacion')).toBe('activo');
+    expect(mission.callableAt(CARAL_COMPLEX_IDS[0])[0]?.ready, 'no complex before the planning').toBe(false);
+    game.players[0].techs.add('caral_planning');
+    tick(1);
+    expect(mission.getObjectiveState('a3_planificacion')).toBe('completed');
     for (const id of CARAL_COMPLEX_IDS) {
       const [turn] = mission.callableAt(id);
       expect(turn?.ready, id).toBe(true);
@@ -337,6 +344,18 @@ describe('Caral model mission', () => {
     // The rites the priest leads: the stage burial, the sacred fire and the sealing.
     const led = CARAL.objectives.filter((o) => o.unitKind === UnitKind.PRIEST || o.leadKind === UnitKind.PRIEST);
     expect(led.map((o) => o.id)).toEqual(['a3_entierro', 'a3_fuego', 'a4_sellar']);
+  });
+
+  it('plans the city with a clay model and reads the sky at the fire altar', () => {
+    expect(CARAL.allowedTechs).toEqual(expect.arrayContaining(['caral_planning', 'caral_astronomy']));
+    const planning = TECHS.find((t) => t.id === 'caral_planning')!;
+    expect(planning.building).toBe(BuildingKind.CENTER);
+    expect(planning.requirements).toEqual(['caral_shicras']);
+    expect(TECHS.find((t) => t.id === 'caral_astronomy')?.building).toBe(BuildingKind.FIRE_ALTAR);
+    // The five complexes wait for the planning, and the planning opens with the finished Mayor.
+    const complexes = CARAL.objectives.filter((o) => o.raisesBuild);
+    expect(complexes).toHaveLength(CARAL_COMPLEX_IDS.length);
+    expect(new Set(complexes.map((o) => o.requires))).toEqual(new Set(['a3_planificacion']));
   });
 
   it('opens the Lurihuasi barter with act II and closes it after three trades', () => {

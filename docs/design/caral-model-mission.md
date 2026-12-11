@@ -286,7 +286,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   raise a **sacred-fire altar** (`BuildingKind.FIRE_ALTAR`, buildable only where a mission lists it: a
   circular plastered room with a bench, a sunken hearth and the ventilation duct, with a small fire) in Caral
   Alto and train the priest there. Musicians and an officiant walk the Amphitheatre's plaza rim while the
-  city is in use (`AMPHITHEATRE_CREW`, presentation only). SAVE_VERSION 37 drops m1 saves. The garment (a
+  city is in use (`AMPHITHEATRE_CREW`, presentation only). SAVE_VERSION 37 drops m1 saves.
+- **Planning and astronomy**: after the Mayor's walls the player researches `caral_planning` (the El Molino
+  clay model, at the communal precinct) and only then can start the five smaller complexes
+  (`a3_planificacion`; the card says which technique is missing). `caral_astronomy` is an optional research at
+  the sacred-fire altar (+10% food). The garment (a
   pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down

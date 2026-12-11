@@ -362,6 +362,42 @@ export const TECHS: TechDef[] = [
     icon: '🪶',
   },
   {
+    id: 'caral_planning',
+    name: 'Planificación con Maquetas',
+    description:
+      'Especialistas modelan en arcilla y cantos rodados los edificios antes de levantarlos, como la maqueta de El Molino: abre la construcción de las otras pirámides de Caral Alto y da +10% de recolección de piedra.',
+    cost: cost({ food: 100, wood: 60 }),
+    time: 40,
+    minPeriod: HistoricalPeriod.ARCHAIC,
+    maxPeriod: HistoricalPeriod.ARCHAIC,
+    civs: [CivId.CARAL],
+    // The El Molino model lay on top of a public building: it is researched in the communal precinct.
+    building: BuildingKind.CENTER,
+    requirements: ['caral_shicras'],
+    effect: { gatheringMult: { stone: 0.1 } },
+    unique: true,
+    source: 'docs/historia/campanas/caral.md',
+    icon: '📐',
+  },
+  {
+    id: 'caral_astronomy',
+    name: 'Observación del Cielo',
+    description:
+      'Los especialistas siguen el Sol, la Luna y las estrellas para ordenar las siembras, las cosechas y las fiestas: +10% de recolección de comida.',
+    cost: cost({ food: 80, wood: 60 }),
+    time: 45,
+    minPeriod: HistoricalPeriod.ARCHAIC,
+    maxPeriod: HistoricalPeriod.ARCHAIC,
+    civs: [CivId.CARAL],
+    // Researched at the sacred-fire altar, where the specialists of the rites are trained (the link between
+    // the rites and the sky-watchers is the game's reading).
+    building: BuildingKind.FIRE_ALTAR,
+    effect: { gatheringMult: { food: 0.1 } },
+    unique: true,
+    source: 'docs/historia/campanas/caral.md',
+    icon: '🌙',
+  },
+  {
     id: 'chavin_pilgrimage',
     name: 'Peregrinaje al Lanzón',
     description:

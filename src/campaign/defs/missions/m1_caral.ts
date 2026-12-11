@@ -134,7 +134,8 @@ function caralComplexTurn(id: (typeof CARAL_COMPLEX_IDS)[number]) {
     radius: Math.max(proxy.w, proxy.d) / 2 + 6,
     ...caralWorkTurn({ stone: CARAL_COMPLEX_STONE, wood: CARAL_COMPLEX_FIBRE }),
     unitKind: UnitKind.WORKER,
-    requires: 'a3_obra_muros',
+    // Planned before it is raised: the El Molino model (the research opens with the finished Mayor).
+    requires: 'a3_planificacion',
     hidden: true,
     awaitsCall: true,
     startsAt: { heritageId: id, label: '🏗️ Iniciar construcción' },
@@ -366,7 +367,7 @@ export const m1Caral: MissionDef = {
   // The priest leads the rites: Shady describes a theocratic state coordinated with civil authorities.
   allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT, UnitKind.PRIEST],
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
-  allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade'],
+  allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade', 'caral_planning', 'caral_astronomy'],
   // «Troje» is a highland-storage word and «Plaza Mayor» a colonial urban term; Caral's fields were
   // chacras in the irrigated valley and its store a communal deposit.
   // The communal store is also the works' store: it takes the valley's food, the canes and fibre, and the
@@ -520,6 +521,13 @@ export const m1Caral: MissionDef = {
       tech: 'caral_shicras',
       hidden: true,
       title: 'Acto III · Aprende a tejer shicras en el depósito comunal: sin ellas no hay relleno',
+    },
+    {
+      id: 'a3_planificacion',
+      kind: 'research',
+      tech: 'caral_planning',
+      hidden: true,
+      title: 'Acto III · Planifica la ciudad: modela sus pirámides en arcilla en el recinto comunal',
     },
     {
       id: 'a3_obra_terreno',
@@ -883,8 +891,9 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra: levanta las otras cinco pirámides de Caral Alto desde su ficha, con los obreros al pie, y construye viviendas en la periferia, sobre los campos, para las familias que llegan a trabajar.',
+          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: en el recinto comunal, los especialistas modelan en arcilla las otras cinco pirámides de Caral Alto. Luego levántalas desde su ficha, con los obreros al pie, y construye viviendas en la periferia, sobre los campos, para las familias que llegan a trabajar.',
         },
+        { type: 'objective', objectiveId: 'a3_planificacion', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
         // Both wait for the five complexes (`requiresAll`): the fire opens the finished city, the tour visits it.
         { type: 'objective', objectiveId: 'a3_fuego', state: 'activate', announce: true },

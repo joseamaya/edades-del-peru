@@ -207,6 +207,7 @@ export const es = {
   'hud.heritage.deliverShort': 'Faltan {amount} de {resource}',
   'hud.heritage.trade': '🪶 Intercambiar ({amount} {resource})',
   'hud.heritage.startNotReady': 'faltan materiales en el depósito',
+  'hud.heritage.startNeedsTech': 'falta investigar {tech}',
   'hud.heritage.assemblyCall': '🏛️ Convocar asamblea',
   'hud.heritage.assemblyActive': '⏳ Asamblea en curso',
   'hud.heritage.assemblyDone': '✓ Asamblea realizada',

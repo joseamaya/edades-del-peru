@@ -10,7 +10,9 @@ const CARAL_ACTS_III_IV = [
   'a3_shicras',
   'a3_obra_terreno',
   'a3_obra_relleno',
+  'a3_entierro',
   'a3_obra_muros',
+  'a3_planificacion',
   'a3_complejo_central',
   'a3_complejo_quarry',
   'a3_complejo_lesser',
@@ -176,6 +178,18 @@ test('plays m1 Caral with real construction and gathering, without objective che
         !g.players[0].techs.has('caral_shicras')
       ) {
         g.executeCommand({ kind: 'research', buildingId: store.id, tech: 'caral_shicras' }, false);
+      }
+      // The smaller complexes are planned first, with a clay model researched at the communal precinct.
+      const precinct = [...g.buildings.values()].find(
+        (b: any) => b.owner === 0 && b.kind === 'center' && b.constructionComplete && !b.dead,
+      ) as any;
+      if (
+        active('a3_planificacion') &&
+        precinct &&
+        precinct.researchQueue.length === 0 &&
+        !g.players[0].techs.has('caral_planning')
+      ) {
+        g.executeCommand({ kind: 'research', buildingId: precinct.id, tech: 'caral_planning' }, false);
       }
       // After the Mayor, each smaller complex from its own card, one at a time.
       if (!complexTurns.some(active)) {

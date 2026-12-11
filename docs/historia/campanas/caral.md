@@ -130,6 +130,10 @@ La ciudad **siempre estuvo en el desierto**, pero a sus pies había un valle ver
   - **altares del fuego sagrado**, entre ellos el de la Pirámide Mayor;
   - en el Templo del Anfiteatro, **32 flautas traversas** de hueso de ave y unas **38 cornetas** de hueso
     de camélido o venado (las fuentes difieren en los materiales).
+- **Astronomía**: la orientación de los edificios del valle sigue sobre todo la salida más austral de la
+  Luna, con un peso creciente del orto del Sol en el solsticio de junio (Latin American Antiquity, 2020).
+  La ZAC atribuye a ese conocimiento la organización de las actividades agrícolas, sociales y
+  ceremoniales, y en 2026 reportó una estructura de observación astronómica en Áspero.
 - **Quipu**: en 2005 se reportó un **posible quipu** (cuerdas de algodón enrolladas en varillas) como
   ofrenda en una escalera de un edificio público. Debe presentarse como «posible», no como el uso
   confirmado más antiguo.
@@ -213,6 +217,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Comerciantes que llevaban pescado seco y algodón a otros pueblos y llegaban a las ferias | Documentado en lo general (Shady: algodón y anchoveta seca a cambio de productos de la sierra, la selva y Ecuador); quiénes viajaban y cómo, sin evidencia directa |
 | Autoridades religiosas (sacerdotes) que dirigían los ritos, coordinadas con autoridades civiles; mujeres también en rituales y decisiones | Interpretación de Shady («Estado teocrático») y de la Zona Arqueológica Caral (folleto *Miraya*); no se conocen nombres |
 | Sacerdote en el juego: se forma en el altar del fuego sagrado y es imprescindible para el entierro de la plataforma, la ofrenda del fuego y el sellado de la Pirámide Mayor | Abstracción del juego; el vestido (túnica clara y manto rojo ocre, el color de los muros pintados) es inventado: no hay vestimenta sacerdotal documentada en Caral |
+| Planificación con maquetas antes de construir (maqueta de El Molino) | Documentada (ZAC, 2017); en el juego es una tecnología del recinto comunal que abre las otras cinco pirámides de Caral Alto, y el +10 % de piedra es abstracción |
+| Observación del cielo para ordenar el calendario agrícola y festivo | Documentada la orientación astronómica (Latin American Antiquity, 2020) y su uso agrícola según la ZAC; que la investiguen en el altar del fuego y el +10 % de comida son del juego |
 | Altar del fuego sagrado: recinto de piedra con fogón central y ducto de ventilación bajo el piso, en edificios públicos y viviendas | Documentado (Shady; dossier, «Ritual y música»); en el juego es una construcción del jugador con proporciones y franja roja inventadas, y allí se forman los sacerdotes |
 | Entierro de cada etapa constructiva con ofrendas quemadas antes de levantar la siguiente | Documentado (dossier, «Construcción de la ciudad»); en el juego, un entierro dirigido por el sacerdote entre el relleno y los muros de la Pirámide Mayor |
 | Músicos y oficiantes en el Templo del Anfiteatro | Documentados los instrumentos (32 flautas, ~38 cornetas); quiénes los tocaban, cuántos y cómo es abstracción del juego (figuras de ambiente sin instrumentos visibles) |
@@ -259,5 +265,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 - Ministerio de Cultura (2025), ofrenda en Peñico y continuidad de la tradición Caral:
   <https://www.gob.pe/institucion/caral/noticias/1415456-ministerio-de-cultura-revelo-hallazgo-de-ofrenda-de-3800-anos-en-penico-que-aporta-nuevas-evidencias-de-continuidad-de-tradicion-caral>.
 - NBC News (2005), el posible quipu de Caral: <https://www.nbcnews.com/id/wbna8633818>.
+- «River and the Sky: Astronomy and Topography in Caral Society», _Latin American Antiquity_ (2020):
+  <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/1005B08DC4398BE567B42F3E1220189A/S1045663520000887a.pdf/river_and_the_sky_astronomy_and_topography_in_caral_society_americas_first_urban_centers.pdf>.
+- Zona Arqueológica Caral, conocimientos astronómicos y agricultura:
+  <https://www.gob.pe/institucion/caral/noticias/1409206-solsticio-de-invierno-los-conocimientos-astronomicos-en-caral-guiaron-la-agricultura-y-la-planificacion-de-sus-ciudades>.
 - Zona Arqueológica Caral (Ministerio de Cultura): <https://zonacaral.gob.pe/>.
 - UNESCO: [Sacred City of Caral-Supe](https://whc.unesco.org/en/list/1269/).
