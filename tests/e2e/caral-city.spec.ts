@@ -601,6 +601,12 @@ test(
   { tag: '@smoke' },
   async ({ page }) => {
     await boot(page);
+    // The pacae are scattered by the seed: look at one so the near LOD holds it, wherever the scatter put it.
+    await page.evaluate(() => {
+      const g = (window as unknown as { game: any }).game;
+      const berry = [...g.resourceNodes.values()].find((n: any) => n.kind === 'berry' && !n.dead);
+      if (berry) g.camera.focusOn(berry.pos.x, berry.pos.z);
+    });
     await page.waitForFunction(
       () => {
         const g = (window as unknown as { game?: any }).game;

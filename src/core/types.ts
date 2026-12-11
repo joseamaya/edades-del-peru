@@ -87,6 +87,8 @@ export enum UnitKind {
   TANK = 'tank', // late elite cavalry
   SCOUT = 'scout', // light scout
   CARAVAN = 'caravan', // trade caravan (llama / mule train)
+  MERCHANT = 'merchant', // Caral's trader on foot (no pack animals in the Late Archaic)
+  PRIEST = 'priest', // Caral's religious authority: leads the community's rites
   ANTI_AIR = 'anti_air', // anti-air / skirmisher
   ARTILLERY = 'artillery', // long-range siege
   MORTAR = 'mortar', // area siege
@@ -127,6 +129,7 @@ export enum BuildingKind {
   INSTITUTE = 'institute',
   FARM = 'farm',
   WONDER = 'wonder',
+  FIRE_ALTAR = 'fire_altar', // Caral's sacred-fire altar: only where a mission allows it
 }
 
 export interface OrderTarget {
@@ -148,6 +151,19 @@ export enum OrderKind {
   DELIVER = 'deliver',
   TRADE = 'trade',
   CONVERT = 'convert',
+  BARTER = 'barter',
+}
+
+/**
+ * A merchant's round trip (`OrderKind.BARTER`): load the surplus at the store (`Order.entityId`), carry it to
+ * the trading partner (`Order.target`), barter it there and bring the goods back. Kept on the order so a save
+ * or a replay resumes the trip where it was.
+ */
+export interface BarterLeg {
+  heritageId: string;
+  stage: 'load' | 'go' | 'back';
+  /** What the merchant carries now: the surplus on the way out, the goods on the way back. */
+  load: Partial<Resources>;
 }
 
 export interface Order {
@@ -155,6 +171,7 @@ export interface Order {
   target?: OrderTarget;
   entityId?: number;
   origin?: OrderTarget;
+  barter?: BarterLeg;
 }
 
 /** Where a worker was harvesting, kept across a build so it can go back to work (issue 381). */

@@ -3,7 +3,7 @@ import { type HeritageBuildingDef, type HeritageBuildingId } from '../model/defs
 import { bus } from './EventBus';
 import { Unit } from '../entities/Unit';
 import { Building } from '../entities/Building';
-import { Era, UnitKind, type Resources } from '../core/types';
+import { Era, OrderKind, UnitKind, type Resources } from '../core/types';
 import { periodOrders, type FormationPreset } from '../game/periodFormations';
 import type { Mission } from '../campaign/Mission';
 import type { ObjectiveDef } from '../campaign/types';
@@ -125,6 +125,74 @@ export class SelectionController {
       radius: def.radius ?? 18,
       heritageId: id,
     });
+  }
+
+  /**
+   * Send merchants on the barter route to a heritage partner (Caral → Lurihuasi): each loads at its nearest
+   * store and goes back and forth on its own. `unitIds` defaults to every player merchant not already on that
+   * route. Returns how many were sent.
+   */
+  sendMerchants(id: HeritageBuildingId, unitIds?: number[]): number {
+    const def = this.game.mission?.barterFor(id);
+    const at = def ? this.deliveryAnchor(def) : null;
+    if (!def || !at) return 0;
+    const merchants = (unitIds ?? [...this.game.units.keys()])
+      .map((uid) => this.game.units.get(uid))
+      .filter((u): u is Unit => !!u && !u.dead && u.owner === 0 && u.kind === UnitKind.MERCHANT)
+      .filter(
+        (u) =>
+          unitIds !== undefined ||
+          u.orderQueue[0]?.kind !== OrderKind.BARTER ||
+          u.orderQueue[0].barter?.heritageId !== id,
+      );
+    let sent = 0;
+    for (const u of merchants) {
+      const store = this.nearestStore(u.pos.x, u.pos.z);
+      if (!store) continue;
+      // The partner's point is a pyramid: the merchant walks to open ground beside it, on its own side.
+      const pf = this.game.pathfinder;
+      const component = pf.componentAt(u.pos.x, u.pos.z);
+      const stand = (component ? pf.nearestWalkablePoint(at.x, at.z, 0, component) : null) ?? { x: at.x, z: at.z };
+      this.game.orderUnit(
+        u,
+        {
+          kind: OrderKind.BARTER,
+          entityId: store.id,
+          target: { x: stand.x, z: stand.z },
+          barter: { heritageId: id, stage: 'load', load: {} },
+        },
+        true,
+      );
+      sent++;
+    }
+    return sent;
+  }
+
+  /** The player's merchants and those already trading with `id` (the field card's button). */
+  merchantCount(id: HeritageBuildingId): { total: number; trading: number } {
+    let total = 0;
+    let trading = 0;
+    for (const u of this.game.units.values()) {
+      if (u.dead || u.owner !== 0 || u.kind !== UnitKind.MERCHANT) continue;
+      total++;
+      if (u.orderQueue[0]?.kind === OrderKind.BARTER && u.orderQueue[0].barter?.heritageId === id) trading++;
+    }
+    return { total, trading };
+  }
+
+  /** Nearest completed store of the player that takes food (where a merchant loads the surplus). */
+  private nearestStore(x: number, z: number): Building | null {
+    let best: Building | null = null;
+    let bestD = Infinity;
+    for (const b of this.game.buildings.values()) {
+      if (b.dead || b.owner !== 0 || !b.constructionComplete || !b.dropTypes?.includes('food')) continue;
+      const d = distance2D(x, z, b.pos.x, b.pos.z);
+      if (d < bestD) {
+        best = b;
+        bestD = d;
+      }
+    }
+    return best;
   }
 
   /**

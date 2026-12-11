@@ -267,6 +267,38 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   4. Act IV's sealing (`a4_sellar`) is a fourth turn that takes 100 stone from the store.
      The fixed site, the provisioning, the start command and the per-turn consumption are game abstractions;
      the phased growth, the shicra fill and the burnt offerings between phases are documented (dossier).
+- **Lurihuasi's barter** (optional, act II): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
+  H1 pyramid) and act II explores the fog over it. Researching «Intercambio Interregional» lets the communal
+  store train the **Comerciante** (`UnitKind.MERCHANT`, Caral only, on foot: no pack camelids are documented
+  for the Late Archaic). Right-click on Lurihuasi, the merchant's «Comerciar con Lurihuasi» button or the
+  card's «Enviar comerciantes» sends them on an automatic round trip (`OrderKind.BARTER`, state kept on the
+  order): load 50 food at the store, barter it at Lurihuasi for 40 wood (cotton fibre, `ObjectiveDef.returns`),
+  unload, repeat; with no food in store the merchant waits there. `obj_lurihuasi` is met after three barters
+  and the route stays open. The ZAC booklet documents Lurihuasi's mixed economy (anchoveta, cotton, mate,
+  fruit), its road network and proposes it as a collection point of surpluses; the rate, the unit and the
+  number of trips are game abstractions.
+- **The priest** (`UnitKind.PRIEST`, Caral only, trained at the sacred-fire altar): Shady describes a
+  theocratic state coordinated with civil authorities, and the ZAC says women also took part in the rites.
+  The fire offering (`a3_fuego`) and the sealing of the Pyramid Mayor (`a4_sellar`) carry
+  `leadKind: PRIEST`: the hold does not advance until a priest stands in the circle with the workers, and the
+  objective panel says so. The stage burial (`a3_entierro`, a 12 s hold with `unitKind: PRIEST`) sits between
+  the fill and the walls, and plays the burial ritual. The dialogue after the act III store asks the player to
+  raise a **sacred-fire altar** (`BuildingKind.FIRE_ALTAR`, buildable only where a mission lists it: a
+  circular plastered room with a bench, a sunken hearth and the ventilation duct, with a small fire) in Caral
+  Alto and train the priest there. Musicians and an officiant walk the Amphitheatre's plaza rim while the
+  city is in use (`AMPHITHEATRE_CREW`, presentation only). SAVE_VERSION 37 drops m1 saves.
+- **Planning and astronomy**: after the Mayor's walls the player researches `caral_planning` (the El Molino
+  clay model, at the communal precinct) and only then can start the five smaller complexes
+  (`a3_planificacion`; the card says which technique is missing). `caral_astronomy` is an optional research at
+  the sacred-fire altar (+10% food).
+- **Bead workshop**: Sector J's workshop stands in the lower half from `in_use` (`CARAL_BEAD_WORKSHOP`), with
+  three artisans at work (`BEAD_WORKSHOP_CREW`). The upper half's larger stone residences beside each pyramid
+  (`house_elite`) already show the documented hierarchy against the periphery's quincha houses.
+- **The valley's neighbours**: Chupacigarro and Miraya stand west of Caral on the left bank
+  (`CHUPACIGARRO_MOUND`, `MIRAYA_MOUND`), each a small pyramidal building with two dwellings and a minimap
+  label. The riparian deer and birds, the totora and cane, the lomas' achupallas and the Supe's summer flood
+  were already on the map. The garment (a
+  pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down
   to the coast. Caral sees only its own buildings, units and technologies (`allowedBuildings`,

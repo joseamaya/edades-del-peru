@@ -242,6 +242,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm3_moche_recuay') return null;
     return { ...save, version: 36 };
   },
+  // v36 → v37 put Caral's priest in the rites: the stage burial before the Mayor's walls is a new objective
+  // between two turns, and an m1 save past the fill would never reach it.
+  36: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 37 };
+  },
 };
 
 export type MigrationResult =

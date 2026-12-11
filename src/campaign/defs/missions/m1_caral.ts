@@ -2,6 +2,7 @@ import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../c
 import type { MissionDef } from '../../types';
 import {
   ASPERO_HERITAGE_PROXY,
+  LURIHUASI_HERITAGE_PROXY,
   CARAL_HERITAGE_PROXIES,
   CARAL_HOUSE_ZONE,
   CARAL_HOUSE_ZONES,
@@ -14,7 +15,14 @@ import {
   caralLength,
   caralPoint,
 } from '../../../model/defs/sites';
-import { ASPERO_HUACA, CARAL_COMPLEX_IDS, CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
+import {
+  ASPERO_HUACA,
+  CARAL_COMPLEX_IDS,
+  CARAL_PLAZA_CENTER,
+  CHUPACIGARRO_MOUND,
+  MIRAYA_MOUND,
+  PUEBLO_NUEVO_MOUND,
+} from '../../../model/defs/caralCity';
 
 // The geography of the transect, in world metres authored on the 256 m transect and stretched onto the 320 m map
 // (`caralPoint`): shared by the mission layout, its objectives and the cinema map.
@@ -68,6 +76,9 @@ const CARAL_QUARRIES_CENTER = { x: 276, z: 47 } as const;
 /** Ring around the three quarries for the provisioning objective. */
 const CARAL_QUARRIES_RADIUS = 32;
 const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
+/** Lurihuasi's barter: food (dried anchoveta) handed over per trade, and the cotton fibre (game wood) it returns. */
+const LURIHUASI_BARTER_FOOD = 50;
+const LURIHUASI_BARTER_FIBRE = 40;
 /** Stone and shicra fibre of each smaller complex's work turn. */
 const CARAL_COMPLEX_STONE = 40;
 const CARAL_COMPLEX_FIBRE = 20;
@@ -130,7 +141,8 @@ function caralComplexTurn(id: (typeof CARAL_COMPLEX_IDS)[number]) {
     radius: Math.max(proxy.w, proxy.d) / 2 + 6,
     ...caralWorkTurn({ stone: CARAL_COMPLEX_STONE, wood: CARAL_COMPLEX_FIBRE }),
     unitKind: UnitKind.WORKER,
-    requires: 'a3_obra_muros',
+    // Planned before it is raised: the El Molino model (the research opens with the finished Mayor).
+    requires: 'a3_planificacion',
     hidden: true,
     awaitsCall: true,
     startsAt: { heritageId: id, label: '🏗️ Iniciar construcción' },
@@ -260,6 +272,20 @@ export const m1Caral: MissionDef = {
         kind: 'settlement',
       },
       { text: 'Lurihuasi', x: 120 / CARAL_MAP_SIZE, z: 24 / CARAL_MAP_SIZE, kind: 'settlement' },
+      // Caral's neighbours on the left bank, Chupacigarro (~1 km west) and Miraya (~2.5 km west), compressed.
+      {
+        text: 'Chupacigarro',
+        // Below its mound, clear of Caral's label on the minimap.
+        x: (CHUPACIGARRO_MOUND.x + 6) / CARAL_MAP_SIZE,
+        z: (CHUPACIGARRO_MOUND.z + 30) / CARAL_MAP_SIZE,
+        kind: 'settlement',
+      },
+      {
+        text: 'Miraya',
+        x: (MIRAYA_MOUND.x + 6) / CARAL_MAP_SIZE,
+        z: (MIRAYA_MOUND.z + 18) / CARAL_MAP_SIZE,
+        kind: 'settlement',
+      },
       {
         text: 'Caral',
         x: CARAL_SITE_ORIGIN.x / CARAL_MAP_SIZE,
@@ -354,11 +380,15 @@ export const m1Caral: MissionDef = {
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // Caral-Supe: no metallurgy, no documented war and no permanent market (fairs were temporary), so the
-  // player builds dwellings, storehouses and fields, and trains workers and scouts only.
-  allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM],
-  allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT],
+  // player builds dwellings, storehouses and fields, and trains workers, scouts, merchants and priests only.
+  // The sacred-fire altar trains the priests who lead the rites (altars are documented in Caral's public
+  // buildings and residences).
+  allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM, BuildingKind.FIRE_ALTAR],
+  // The merchant walks the barter route to Lurihuasi: on foot, with no pack animals in the Late Archaic.
+  // The priest leads the rites: Shady describes a theocratic state coordinated with civil authorities.
+  allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT, UnitKind.PRIEST],
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
-  allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade'],
+  allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade', 'caral_planning', 'caral_astronomy'],
   // «Troje» is a highland-storage word and «Plaza Mayor» a colonial urban term; Caral's fields were
   // chacras in the irrigated valley and its store a communal deposit.
   // The communal store is also the works' store: it takes the valley's food, the canes and fibre, and the
@@ -467,6 +497,23 @@ export const m1Caral: MissionDef = {
       hidden: true,
       title: 'Acto II · Teje redes de algodón en el depósito comunal para los pescadores de Áspero',
     },
+    // Lurihuasi, a collection point of the valley's surpluses (ZAC 2025): the coast's fish goes up and comes
+    // back as cotton fibre. The communal store's merchants (Intercambio Interregional) make the round trips;
+    // the objective is met after three barters and the route stays open. Optional: the act never waits on it.
+    {
+      id: 'obj_lurihuasi',
+      kind: 'deliver',
+      resource: 'food',
+      count: LURIHUASI_BARTER_FOOD * 3,
+      step: LURIHUASI_BARTER_FOOD,
+      returns: { wood: LURIHUASI_BARTER_FIBRE },
+      heritageId: 'caral_lurihuasi',
+      pos: { dx: LURIHUASI_HERITAGE_PROXY.x, dz: LURIHUASI_HERITAGE_PROXY.z },
+      radius: 18,
+      optional: true,
+      hidden: true,
+      title: 'Acto II · Envía comerciantes a Lurihuasi: pescado seco a cambio de fibra de algodón',
+    },
     {
       id: 'a2_excedente',
       kind: 'gather',
@@ -497,6 +544,13 @@ export const m1Caral: MissionDef = {
       title: 'Acto III · Aprende a tejer shicras en el depósito comunal: sin ellas no hay relleno',
     },
     {
+      id: 'a3_planificacion',
+      kind: 'research',
+      tech: 'caral_planning',
+      hidden: true,
+      title: 'Acto III · Planifica la ciudad: modela sus pirámides en arcilla en el recinto comunal',
+    },
+    {
       id: 'a3_obra_terreno',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
@@ -524,6 +578,18 @@ export const m1Caral: MissionDef = {
       // The platform grows while the crew works, instead of appearing when the turn ends.
       raisesPhase: 'fill',
       title: 'Acto III · Rellena la plataforma con shicras',
+    },
+    // Each construction stage was buried with burnt offerings before the next went up on top (Shady): a priest
+    // leads the burial of the filled platform before the retaining walls.
+    {
+      id: 'a3_entierro',
+      kind: 'hold',
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      radius: 18,
+      time: 12,
+      unitKind: UnitKind.PRIEST,
+      hidden: true,
+      title: 'Acto III · Entierra la plataforma con ofrendas quemadas: lleva un sacerdote a la obra',
     },
     {
       id: 'a3_obra_muros',
@@ -558,10 +624,12 @@ export const m1Caral: MissionDef = {
       radius: 18,
       time: 20,
       unitKind: UnitKind.WORKER,
+      // A priest lights the sacred fire: the rite does not start without one in the circle.
+      leadKind: UnitKind.PRIEST,
       hidden: true,
       // The fire opens the city once every complex and the families' houses stand.
       requiresAll: [...CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)), 'a3_viviendas'],
-      title: 'Acto III · Reúne a la comunidad junto a la Pirámide Mayor para la ofrenda del fuego',
+      title: 'Acto III · Reúne a la comunidad y a un sacerdote junto a la Pirámide Mayor para la ofrenda del fuego',
     },
     {
       id: 'obj_complejos',
@@ -616,8 +684,10 @@ export const m1Caral: MissionDef = {
       radius: 18,
       ...caralWorkTurn({ stone: CARAL_SEALING_STONE }),
       unitKind: UnitKind.WORKER,
+      // The burial of the pyramid is a rite as much as a work: a priest leads it.
+      leadKind: UnitKind.PRIEST,
       hidden: true,
-      title: 'Acto IV · Sella la Pirámide Mayor bajo piedra',
+      title: 'Acto IV · Sella la Pirámide Mayor bajo piedra, con un sacerdote que dirija el rito',
     },
     {
       id: 'a4_partida',
@@ -701,6 +771,17 @@ export const m1Caral: MissionDef = {
           text: 'Río arriba, el bosque de sauces y huarangos bordea un río que corre pocos meses al año. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes: pescadores y agricultores dependen unos de otros.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi reúne los excedentes del valle. Con Intercambio Interregional, el depósito comunal forma comerciantes: envíalos a Lurihuasi (clic derecho sobre el pueblo o desde su ficha) y llevarán pescado seco y volverán con fibra de algodón, viaje tras viaje.',
+        },
+        // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
+        {
+          type: 'explore',
+          pos: { dx: LURIHUASI_HERITAGE_PROXY.x + 8, dz: LURIHUASI_HERITAGE_PROXY.z + 6 },
+          radius: 28,
+        },
+        { type: 'objective', objectiveId: 'obj_lurihuasi', state: 'activate', announce: true },
       ],
     },
     {
@@ -781,6 +862,10 @@ export const m1Caral: MissionDef = {
           type: 'dialogue',
           text: 'Todo está reunido en el depósito. Selecciona el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción»; luego lleva a los obreros a la obra.',
         },
+        {
+          type: 'dialogue',
+          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto, y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
+        },
       ],
     },
     {
@@ -799,11 +884,22 @@ export const m1Caral: MissionDef = {
       id: 't_a3_obra_relleno',
       condition: { type: 'objective', objectiveId: 'a3_obra_relleno', state: 'completed' },
       effects: [
-        { type: 'ritual', pos: { ref: 'site', dx: 0, dz: 0 } },
         { type: 'site_phase', phase: 'fill' },
         {
           type: 'dialogue',
-          text: 'Bajo la nueva plataforma, la comunidad entierra las ofrendas quemadas antes de levantar la siguiente. Faltan los muros de piedra que la contienen.',
+          text: 'La plataforma está rellena. Antes de levantar la siguiente obra encima, la etapa se entierra con ofrendas quemadas, y el rito lo dirige un sacerdote: llévalo a la obra.',
+        },
+        { type: 'objective', objectiveId: 'a3_entierro', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_entierro',
+      condition: { type: 'objective', objectiveId: 'a3_entierro', state: 'completed' },
+      effects: [
+        { type: 'ritual', pos: { ref: 'site', dx: 0, dz: 0 } },
+        {
+          type: 'dialogue',
+          text: 'Bajo la nueva plataforma quedan enterradas las ofrendas quemadas. Faltan los muros de piedra que la contienen.',
         },
         { type: 'objective', objectiveId: 'a3_obra_muros', state: 'activate', announce: true },
       ],
@@ -816,8 +912,9 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra: levanta las otras cinco pirámides de Caral Alto desde su ficha, con los obreros al pie, y construye viviendas en la periferia, sobre los campos, para las familias que llegan a trabajar.',
+          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: en el recinto comunal, los especialistas modelan en arcilla las otras cinco pirámides de Caral Alto. Luego levántalas desde su ficha, con los obreros al pie, y construye viviendas en la periferia, sobre los campos, para las familias que llegan a trabajar.',
         },
+        { type: 'objective', objectiveId: 'a3_planificacion', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
         // Both wait for the five complexes (`requiresAll`): the fire opens the finished city, the tour visits it.
         { type: 'objective', objectiveId: 'a3_fuego', state: 'activate', announce: true },
@@ -830,7 +927,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
+          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado, y el rito lo dirige un sacerdote: fórmalo en un altar del fuego y llévalo a la Pirámide Mayor. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
         },
       ],
     },
@@ -860,7 +957,7 @@ export const m1Caral: MissionDef = {
           kicker: 'Acto IV · c. 1800 a.C.',
           title: 'La crisis',
           image: 'media/caral/intro-sequia.webp',
-          text: 'Tras siglos de vida, un gran sismo, las lluvias torrenciales de El Niño que desbordan los ríos y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal.',
+          text: 'Tras siglos de vida, un gran sismo, las lluvias torrenciales de El Niño que desbordan los ríos y los años secos arruinan el valle; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal, y un sacerdote dirige el entierro.',
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],

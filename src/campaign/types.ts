@@ -253,6 +253,8 @@ export interface ObjectiveProgress {
    * circle and how many it takes. The panel shows it, since the timer stops (or resets) below the count.
    */
   crew?: { current: number; need: number; unitKind?: UnitKind };
+  /** For a `hold` with a `leadKind`: whether that unit (the priest) stands in the circle. */
+  lead?: { unitKind: UnitKind; present: boolean };
   /** For a `reach` that must be cleared (`clearEnemies`): enemies still inside the circle. */
   enemies?: number;
   /** For a `hold` that consumes a resource while it runs: what it costs per second. */
@@ -342,6 +344,11 @@ export interface ObjectiveDef {
    * anchoveta banks cannot end the act on their own.
    */
   minUnits?: number;
+  /**
+   * For a `hold`: a unit of this kind must also stand inside the circle, or the timer does not advance (a
+   * rite needs the priest who leads it; Caral's fire offering and the sealing of the Pyramid Mayor).
+   */
+  leadKind?: UnitKind;
   buildingKind?: BuildingKind;
   resource?: keyof Resources;
   /**
@@ -366,6 +373,11 @@ export interface ObjectiveDef {
   heritageId?: HeritageBuildingId;
   /** Amount handed over per `deliver` command; defaults to 50. */
   step?: number;
+  /**
+   * A barter, not a hand-over: each full `step` delivered at the card gives these goods back (a partial last
+   * step gives its share). Caral's surplus taken to Lurihuasi comes back as cotton fibre.
+   */
+  returns?: Partial<Resources>;
   /** Technology a `research` objective waits for. */
   tech?: string;
   era?: Era;

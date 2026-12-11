@@ -1150,6 +1150,9 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
       buildModern(b, 2.1, false);
       break;
 
+    case 'fire_altar':
+      buildCaralFireAltar(b, 1.9);
+      break;
     case 'mill_steam':
       if (b.civId === CivId.CARAL) buildCaralDepot(b, 1.9);
       else buildDropsite(b, 1.9, 'wood');
@@ -3254,6 +3257,54 @@ function buildCaralDepot(b: Builder, size: number): void {
     );
   }
   b.group.name = 'caral_depot';
+}
+
+/**
+ * Caral's sacred-fire altar: a low circular room of plastered stone with a bench, a sunken central hearth and
+ * the ventilation duct that runs under the floor to the outside (the documented layout of the altars of the
+ * public buildings and residences; the proportions are the game's).
+ */
+function buildCaralFireAltar(b: Builder, size: number): void {
+  const { plaster, stone, dark, red } = caralColors(b);
+  const f = caralFrame(0, 0, 0, 0);
+  const r = size * 0.95;
+  // Plastered floor and a ring of wall, left open at the entrance (south).
+  caralCyl(b, f, r, r + 0.05, 0.1, 24, plaster, 0, 0.05, 0, 'stone');
+  const segments = 14;
+  for (let i = 0; i < segments; i++) {
+    const a = (i / segments) * Math.PI * 2;
+    if (Math.abs(a - Math.PI / 2) < 0.3) continue;
+    const len = ((2 * Math.PI * r) / segments) * 1.02;
+    caralBox(
+      b,
+      f,
+      len,
+      0.7,
+      0.22,
+      i % 2 ? plaster : stone,
+      Math.cos(a) * r,
+      0.4,
+      Math.sin(a) * r,
+      'stone',
+      -a + Math.PI / 2,
+    );
+  }
+  // A painted band on the wall's crest, red as the city's painted walls.
+  for (let i = 0; i < segments; i++) {
+    const a = (i / segments) * Math.PI * 2;
+    if (Math.abs(a - Math.PI / 2) < 0.3) continue;
+    const len = ((2 * Math.PI * r) / segments) * 1.02;
+    caralBox(b, f, len, 0.06, 0.24, red, Math.cos(a) * r, 0.78, Math.sin(a) * r, undefined, -a + Math.PI / 2);
+  }
+  // Inner bench and the sunken hearth with its stone rim.
+  caralCyl(b, f, r * 0.82, r * 0.82, 0.22, 24, stone, 0, 0.16, 0, 'stone');
+  caralCyl(b, f, r * 0.64, r * 0.64, 0.24, 24, plaster, 0, 0.17, 0, 'stone');
+  caralCyl(b, f, 0.42, 0.46, 0.2, 14, stone, 0, 0.3, 0, 'stone');
+  caralCyl(b, f, 0.3, 0.3, 0.06, 14, dark, 0, 0.38, 0, 'stone');
+  // The duct: a covered channel from the hearth out under the wall to the back.
+  caralBox(b, f, 0.18, 0.06, r * 1.25, dark, 0, 0.3, -r * 0.62, 'stone');
+  caralBox(b, f, 0.34, 0.12, 0.34, stone, 0, 0.12, -r * 1.12, 'stone');
+  b.group.name = 'caral_fire_altar';
 }
 
 /** The player's Plaza Mayor: a low civic compound with a central hearth-altar and banner. */

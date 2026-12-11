@@ -9,6 +9,7 @@ import { archPartsFromScene, archKitUrl } from '../src/rendering/architectureKit
 import {
   CARAL_CITY_BLOCKERS,
   CARAL_CITY_HOUSE_BLOCKERS,
+  CARAL_BEAD_WORKSHOP,
   CARAL_CITY_LAYOUT,
   CARAL_COMPLEX_IDS,
   CARAL_FAIR_TENTS,
@@ -288,7 +289,10 @@ describe('Caral city layout', () => {
     const elites = CARAL_CITY_LAYOUT.filter((p) => p.asset === 'house_elite');
     expect(elites.length).toBeGreaterThan(0);
     for (const p of elites) expect(CARAL_COMPLEX_IDS).toContain(p.build);
-    expect(CARAL_CITY_LAYOUT.filter((p) => p.asset === 'house_common')).toEqual([]);
+    // The one quincha room of the kit is Sector J's bead workshop, not a dwelling.
+    expect(CARAL_CITY_LAYOUT.filter((p) => p.asset === 'house_common').map((p) => [p.x, p.z])).toEqual([
+      [CARAL_BEAD_WORKSHOP.x, CARAL_BEAD_WORKSHOP.z],
+    ]);
   });
 
   it('stakes the future plazas until the plaza stands', () => {

@@ -7,6 +7,7 @@ describe('campaign heritage buildings', () => {
     const ids = Object.keys(HERITAGE_BUILDINGS);
     expect(ids).toEqual([
       'aspero_huaca_idolos',
+      'caral_lurihuasi',
       'caral_pyramid_mayor',
       'caral_pyramid_central',
       'caral_pyramid_quarry',

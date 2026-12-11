@@ -10,7 +10,9 @@ const CARAL_ACTS_III_IV = [
   'a3_shicras',
   'a3_obra_terreno',
   'a3_obra_relleno',
+  'a3_entierro',
   'a3_obra_muros',
+  'a3_planificacion',
   'a3_complejo_central',
   'a3_complejo_quarry',
   'a3_complejo_lesser',
@@ -72,7 +74,12 @@ test('plays m1 Caral with real construction and gathering, without objective che
       )[0];
     const placed = new Map<string, any[]>();
     const place = (kind: string, at: { x: number; z: number }, builder: any): any => {
-      const spot = g.findFreeSpot(at.x, at.z, kind === 'farm' ? 3 : 2, kind === 'house' ? kind : undefined);
+      const spot = g.findFreeSpot(
+        at.x,
+        at.z,
+        kind === 'farm' ? 3 : 2,
+        kind === 'house' || kind === 'fire_altar' ? kind : undefined,
+      );
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
       const b = [...g.buildings.values()].find(
         (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
@@ -106,6 +113,8 @@ test('plays m1 Caral with real construction and gathering, without objective che
       'a1_huaca_obra',
       'a3_obra_terreno',
       'a3_obra_relleno',
+      // The crew stays at the works while the priest buries the stage.
+      'a3_entierro',
       'a3_obra_muros',
       ...complexTurns,
       'a3_fuego',
@@ -170,6 +179,19 @@ test('plays m1 Caral with real construction and gathering, without objective che
       ) {
         g.executeCommand({ kind: 'research', buildingId: store.id, tech: 'caral_shicras' }, false);
       }
+      // The smaller complexes are planned first, with a clay model researched at the communal precinct; a
+      // player who knows it researches it once the shicras are done, before the Mayor's walls stand.
+      const precinct = [...g.buildings.values()].find(
+        (b: any) => b.owner === 0 && b.kind === 'center' && b.constructionComplete && !b.dead,
+      ) as any;
+      if (
+        (active('a3_planificacion') || state('a3_obra_relleno') === 'completed') &&
+        precinct &&
+        precinct.researchQueue.length === 0 &&
+        !g.players[0].techs.has('caral_planning')
+      ) {
+        g.executeCommand({ kind: 'research', buildingId: precinct.id, tech: 'caral_planning' }, false);
+      }
       // After the Mayor, each smaller complex from its own card, one at a time.
       if (!complexTurns.some(active)) {
         for (const id of complexes) {
@@ -197,6 +219,31 @@ test('plays m1 Caral with real construction and gathering, without objective che
         for (const u of ws) if (idle(u) || u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: p });
         return;
       }
+      // The rites need a priest: as act III opens a worker raises a
+      // sacred-fire altar in the residential sector, the altar trains one priest, and it stands at the works for
+      // the stage burial, the fire and the sealing.
+      if (state('a3_acopio') !== 'pendiente' && !placed.get('fire_altar')) {
+        const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
+        // In the periphery's residential sector, beyond the families' houses.
+        if (builder) place('fire_altar', { x: 152, z: 168 }, builder);
+      }
+      // The works crew can take the altar's builder away: put another worker back on it.
+      const altarSite = placed.get('fire_altar')?.[0];
+      if (altarSite && !altarSite.constructionComplete && !altarSite.dead) {
+        const onIt = ws.some((u) => u.orderQueue[0]?.kind === 'build' && u.orderQueue[0].entityId === altarSite.id);
+        const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
+        if (!onIt && builder) order(builder, { kind: 'build', entityId: altarSite.id });
+      }
+      const altar = (placed.get('fire_altar') ?? []).find((b) => b.constructionComplete && !b.dead);
+      const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
+      if (!priest && altar && altar.productionQueue.length === 0 && res.food >= 80 && res.wood >= 30) {
+        g.executeCommand({ kind: 'train', buildingId: altar.id, unit: 'priest' }, false);
+      }
+      if (priest && state('a3_obra_relleno') === 'completed') {
+        if (Math.hypot(priest.pos.x - site.x, priest.pos.z - site.z) > 8 && priest.orderQueue[0]?.kind !== 'move') {
+          order(priest, { kind: 'move', target: { x: site.x + 2, z: site.z + 2 } });
+        }
+      }
       // The works crew: three workers stand at the works (the Huaca in act I, the Pyramid Mayor later).
       const turn = turns.find(active);
       if (turn) {
@@ -209,7 +256,10 @@ test('plays m1 Caral with real construction and gathering, without objective che
       } else crew.length = 0;
       const act3 = act3Ids.some((id) => state(id) !== 'pendiente');
       const shortOf = (resource: string) => act3 && res[resource] < needOf(resource);
-      const needKind = shortOf('stone') ? 'well' : shortOf('wood') ? 'tree' : null;
+      // The planning research costs fibre too: keep some cutters on it until it is researched.
+      const planningWood =
+        state('a3_obra_relleno') === 'completed' && !g.players[0].techs.has('caral_planning') && res.wood < 100;
+      const needKind = planningWood ? 'tree' : shortOf('stone') ? 'well' : shortOf('wood') ? 'tree' : null;
       const farms = (placed.get('farm') ?? []).filter((f) => f.constructionComplete && !f.dead);
       for (const u of ws) {
         if (crew.includes(u) || building.includes(u) || !idle(u)) continue;
@@ -236,9 +286,16 @@ test('plays m1 Caral with real construction and gathering, without objective che
     const dt = 1 / 20;
     let t = 0;
     let idleCarriers = 0;
+    const idleLog: string[] = [];
+    const doneAt: Record<string, number> = {};
     let parked = false;
-    for (let i = 0; i < Math.ceil(1800 / dt) && !m.ended; i++) {
-      if (i % 20 === 0) think();
+    for (let i = 0; i < Math.ceil(2100 / dt) && !m.ended; i++) {
+      if (i % 20 === 0) {
+        think();
+        for (const o of m.def.objectives)
+          if (doneAt[o.id] === undefined && m.getObjectiveState(o.id) === 'completed')
+            doneAt[o.id] = Math.round(t / 6) / 10;
+      }
       g.update(dt, t);
       t += dt;
       // Act IV parks the community on the beach on purpose; that is not an idle carrier.
@@ -248,7 +305,13 @@ test('plays m1 Caral with real construction and gathering, without objective che
         // The crew stands on site for the works, not an economy worker.
         if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) continue;
         const carry = u.gatherCarry.food + u.gatherCarry.wood + u.gatherCarry.silver + u.gatherCarry.stone;
-        if (carry > 0) idleCarriers++;
+        if (carry > 0) {
+          idleCarriers++;
+          if (idleLog.length < 6)
+            idleLog.push(
+              `${Math.round(t)}s #${u.id} (${u.pos.x.toFixed(0)},${u.pos.z.toFixed(0)}) ${JSON.stringify(u.gatherCarry)} last=${u.lastGather?.kind ?? '-'}`,
+            );
+        }
       }
     }
     return {
@@ -260,6 +323,18 @@ test('plays m1 Caral with real construction and gathering, without objective che
       startedEarly,
       mayorBeforeWorks,
       idleCarriers,
+      idleLog,
+      doneAt,
+      rites: (() => {
+        const altar = placed.get('fire_altar')?.[0];
+        const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
+        return {
+          altar: altar
+            ? { done: altar.constructionComplete, x: altar.pos.x, z: altar.pos.z, queue: altar.productionQueue.length }
+            : null,
+          priest: priest ? { x: priest.pos.x, z: priest.pos.z, order: priest.orderQueue[0]?.kind ?? null } : null,
+        };
+      })(),
       phase: g.sitePhase,
       environment: { ...g.environment },
       droughtTarget: g.environmentTargets?.drought ?? 0,
@@ -296,7 +371,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
   expect(out.starts, 'the player starts the works once, from the pyramid card').toBe(1);
   expect(out.complexStarts, 'each smaller complex is started from its own card').toBe(5);
   expect(out.mayorBeforeWorks, 'nothing of the Pyramid Mayor stands before the works start').toBe(false);
-  expect(out.idleCarriers, 'no worker stands idle holding a load').toBe(0);
+  expect(out.idleCarriers, `no worker stands idle holding a load: ${out.idleLog.join(' | ')}`).toBe(0);
   // Act IV seals the pyramid before the community leaves.
   expect(out.phase).toBe('sealed');
   // The winter flood greens the valley in act II; act IV starts the drought. Its 40 s visual ramp can still
@@ -309,7 +384,9 @@ test('plays m1 Caral with real construction and gathering, without objective che
   // the Caral speed scale (0.5) and Act I's real fishing count (issue 378): lock the pacing so a reverted
   // scale or a shortened mission fails.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(15);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(30);
+  // A bot plays faster than a person: under the 30–40 min target's middle (the rites, the stage burial and the
+  // planning research put it near 30).
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(35);
   expect(errors).toEqual([]);
 });
 

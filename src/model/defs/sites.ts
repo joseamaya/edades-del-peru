@@ -504,6 +504,19 @@ export const ASPERO_HERITAGE_PROXY: CaralHeritageProxy = {
   h: 7,
 };
 
+/**
+ * Lurihuasi's card: its largest pyramid, H1 (`LURIHUASI_LAYOUT`, world metres; 14 × 10 m turned 0.55 rad, so
+ * the click volume is its turned bounds). The kit's own blocker already makes it solid.
+ */
+export const LURIHUASI_HERITAGE_PROXY: CaralHeritageProxy = {
+  id: 'caral_lurihuasi',
+  x: 106,
+  z: 14,
+  w: 17,
+  d: 15,
+  h: 7,
+};
+
 /** The circular altar is solid but has no heritage click proxy. */
 export const CARAL_CIRCULAR_ALTAR = caralCityPoint({ x: 72.5, z: 144.55, w: 10.6, d: 7.7 });
 
@@ -626,7 +639,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       fords: CARAL_SUPE_FORDS,
     },
     pathCellSize: 1,
-    heritageProxies: [...CARAL_HERITAGE_PROXIES, ASPERO_HERITAGE_PROXY],
+    heritageProxies: [...CARAL_HERITAGE_PROXIES, ASPERO_HERITAGE_PROXY, LURIHUASI_HERITAGE_PROXY],
     phases: CARAL_PHASE_PLAN,
     heritageSince: CARAL_HERITAGE_SINCE,
     blockers: CARAL_SITE_BLOCKERS,

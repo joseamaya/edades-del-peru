@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
-import { BuildingKind, Era, UnitKind, type ResourceKind } from '../src/core/types';
+import { BuildingKind, CivId, Era, UnitKind, type ResourceKind } from '../src/core/types';
+import { BUILDING_DEFS } from '../src/model/defs/buildings';
+import { UNIT_ARCHETYPES } from '../src/model/defs/units';
+import { TECHS } from '../src/model/defs/techs';
 import { CARAL_COMPLEX_IDS, CARAL_PHASE_PLAN, type CaralMayorPhase } from '../src/model/defs/caralCity';
 
 const CARAL = MISSIONS.find((m) => m.id === 'm1_caral')!;
@@ -200,6 +203,16 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a3_obra_relleno')).toBe('activo');
     tick(21);
     expect(game.sitePhase).toBe('fill');
+    // The filled stage is buried with burnt offerings before the walls, and a priest leads the burial.
+    expect(mission.getObjectiveState('a3_entierro')).toBe('activo');
+    tick(21);
+    expect(mission.getObjectiveState('a3_obra_muros'), 'no walls before the burial').toBe('pendiente');
+    expect(game.rituals, 'nor its offerings').toEqual([]);
+    game.units.set(9, { id: 9, tag: '', owner: 0, dead: false, kind: UnitKind.PRIEST, pos: { x: 0, z: 0 } });
+    tick(13);
+    expect(mission.getObjectiveState('a3_entierro')).toBe('completed');
+    expect(game.rituals).toEqual(['burial']);
+    expect(mission.getObjectiveState('a3_obra_muros')).toBe('activo');
     tick(21);
     expect(game.sitePhase).toBe('finished');
     expect(game.players[0].resources.stone, 'every stone of the project was used').toBeCloseTo(0, 5);
@@ -208,6 +221,12 @@ describe('Caral model mission', () => {
     // After the Mayor the city rises building by building: each smaller complex from its own card, with its
     // own turn, and the families' houses are the player's.
     expect(game.siteBuilds.size, 'no complex rises with the Mayor').toBe(0);
+    // The city is planned before it rises: the cards wait for the El Molino-style model.
+    expect(mission.getObjectiveState('a3_planificacion')).toBe('activo');
+    expect(mission.callableAt(CARAL_COMPLEX_IDS[0])[0]?.ready, 'no complex before the planning').toBe(false);
+    game.players[0].techs.add('caral_planning');
+    tick(1);
+    expect(mission.getObjectiveState('a3_planificacion')).toBe('completed');
     for (const id of CARAL_COMPLEX_IDS) {
       const [turn] = mission.callableAt(id);
       expect(turn?.ready, id).toBe(true);
@@ -217,8 +236,19 @@ describe('Caral model mission', () => {
       expect(game.siteBuilds.has(id), id).toBe(true);
       expect(mission.getObjectiveState('a3_fuego'), 'no fire before the whole city').toBe('pendiente');
     }
+    // The sacred fire needs a priest in the circle: the workers alone do not light it.
+    const priest = game.units.get(9);
+    game.units.delete(9);
     build(game, BuildingKind.HOUSE, 6);
     game.players[0].resources.food = 200;
+    tick(25);
+    expect(mission.getObjectiveState('a3_fuego')).toBe('activo');
+    expect(mission.getObjectiveProgress('a3_fuego')?.lead).toEqual({
+      unitKind: UnitKind.PRIEST,
+      present: false,
+    });
+    expect(game.sitePhase, 'no fire without a priest').toBe('finished');
+    game.units.set(9, priest);
     tick(25);
     // The city is in use first: the fair, the pilgrims and the sacred fire exist before the drought.
     expect(game.sitePhase).toBe('in_use');
@@ -303,6 +333,49 @@ describe('Caral model mission', () => {
     }
     for (let i = 0; i < 16; i++) mission.update(1, 0);
     expect(mission.getObjectiveState('a4_partida')).toBe('completed');
+  });
+
+  it('trains its priests at the sacred-fire altar, a building only Caral has', () => {
+    expect(CARAL.allowedBuildings).toContain(BuildingKind.FIRE_ALTAR);
+    expect(CARAL.allowedUnits).toContain(UnitKind.PRIEST);
+    expect(BUILDING_DEFS[BuildingKind.FIRE_ALTAR].trainable).toEqual([UnitKind.PRIEST]);
+    expect(BUILDING_DEFS[BuildingKind.CENTER].trainable).not.toContain(UnitKind.PRIEST);
+    expect(UNIT_ARCHETYPES[UnitKind.PRIEST].civs).toEqual([CivId.CARAL]);
+    // The rites the priest leads: the stage burial, the sacred fire and the sealing.
+    const led = CARAL.objectives.filter((o) => o.unitKind === UnitKind.PRIEST || o.leadKind === UnitKind.PRIEST);
+    expect(led.map((o) => o.id)).toEqual(['a3_entierro', 'a3_fuego', 'a4_sellar']);
+  });
+
+  it('plans the city with a clay model and reads the sky at the fire altar', () => {
+    expect(CARAL.allowedTechs).toEqual(expect.arrayContaining(['caral_planning', 'caral_astronomy']));
+    const planning = TECHS.find((t) => t.id === 'caral_planning')!;
+    expect(planning.building).toBe(BuildingKind.CENTER);
+    expect(planning.requirements).toEqual(['caral_shicras']);
+    expect(TECHS.find((t) => t.id === 'caral_astronomy')?.building).toBe(BuildingKind.FIRE_ALTAR);
+    // The five complexes wait for the planning, and the planning opens with the finished Mayor.
+    const complexes = CARAL.objectives.filter((o) => o.raisesBuild);
+    expect(complexes).toHaveLength(CARAL_COMPLEX_IDS.length);
+    expect(new Set(complexes.map((o) => o.requires))).toEqual(new Set(['a3_planificacion']));
+  });
+
+  it('opens the Lurihuasi barter with act II and closes it after three trades', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    mission.start();
+    game.mission = mission;
+    expect(mission.getObjectiveState('obj_lurihuasi'), 'not in act I').toBe('pendiente');
+    expect(mission.barterFor('caral_lurihuasi'), 'no route before act II').toBeNull();
+    mission.objState.set('a1_valle', 'completed');
+    mission.update(0.1, 0);
+    expect(mission.getObjectiveState('obj_lurihuasi')).toBe('activo');
+    expect(mission.activeDeliveryFor('caral_lurihuasi')?.def.returns).toEqual({ wood: 40 });
+    for (let i = 0; i < 3; i++) expect(mission.recordDelivery('food', 50, undefined, 'caral_lurihuasi')).toBe(50);
+    expect(mission.getObjectiveState('obj_lurihuasi')).toBe('completed');
+    expect(mission.activeDeliveryFor('caral_lurihuasi'), 'the objective takes no fourth trade').toBeNull();
+    // The merchants' route stays open after the objective is met.
+    expect(mission.barterFor('caral_lurihuasi')?.id).toBe('obj_lurihuasi');
+    expect(mission.barterPartners()).toEqual(['caral_lurihuasi']);
+    expect(CARAL.allowedUnits).toContain(UnitKind.MERCHANT);
   });
 
   it('announces the assembly and the pyramid tour only once the walls stand', () => {

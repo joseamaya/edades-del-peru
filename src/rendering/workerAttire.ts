@@ -310,19 +310,26 @@ function andeanWeaponGrip(rig: RigInstance, weapon: THREE.Object3D): AndeanWeapo
   };
 }
 
+/** Caral priest: a pale, finely woven cotton tunic and a red-ochre mantle (game abstraction). */
+const CARAL_PRIEST_TUNIC = 0xf1e9d6;
+const CARAL_PRIEST_MANTLE = 0x9e3b24;
+
 export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_worker_f'): CaralWorkerHandle {
   const root = rig.root;
   const chasqui = variant.startsWith('inca_chasqui');
   const scout = variant.startsWith('caral_scout');
-  const finishedCaralLook = variant.startsWith('caral_worker') || variant.startsWith('caral_scout');
+  // Caral's priest: no tools or load, a fine pale cotton tunic and a long mantle in the red ochre of the
+  // city's painted walls (the garment is a game abstraction: no Caral priestly dress is documented).
+  const priest = variant.startsWith('caral_priest');
+  const finishedCaralLook = variant.startsWith('caral_worker') || variant.startsWith('caral_scout') || priest;
   const andeanCulture: AndeanCulture | null = finishedCaralLook ? null : andeanCultureForVariant(variant);
   const spec = andeanCulture ? ANDEAN_SPECS[andeanCulture] : null;
   const palette = andeanCulture ? andeanPalette(andeanCulture) : null;
   const andean = spec !== null;
   const role: AndeanRole =
     (andeanCulture ? andeanRoleForVariant(variant) : null) ??
-    (variant.includes('_worker_') ? 'worker' : variant.includes('_scout_') ? 'scout' : 'ranged');
-  const worker = !chasqui && !scout && (!andean || role === 'worker');
+    (variant.includes('_worker_') ? 'worker' : variant.includes('_scout_') || priest ? 'scout' : 'ranged');
+  const worker = !chasqui && !scout && !priest && (!andean || role === 'worker');
   const villager = andean && role === 'villager';
   const male = variant.endsWith('_m');
   const tools = createRigAttireTools(root);
@@ -366,7 +373,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   // Undyed native cotton in its natural shades: the tunic and the lower garment are picked independently,
   // cycling through the 16 pairs as workers are dressed (presentation only; no simulation input).
   let shadeKey = '';
-  if (finishedCaralLook) {
+  if (priest) {
+    tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', CARAL_PRIEST_TUNIC);
+    tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', CARAL_PRIEST_TUNIC);
+    shadeKey = '|priest';
+  } else if (finishedCaralLook) {
     const n = caralShadeCounter++;
     const tunicShade = n % CARAL_COTTON_SHADES.length;
     const lowerShade = Math.floor(n / CARAL_COTTON_SHADES.length) % CARAL_COTTON_SHADES.length;
@@ -384,7 +395,9 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     shadeKey = `|undyed${tunicShade}${lowerShade}`;
   }
 
-  const bandColor = new THREE.Color(palette ? palette.accent : chasqui ? 0xc8a040 : scout ? 0x9a5a3a : 0x8a3b2a);
+  const bandColor = new THREE.Color(
+    palette ? palette.accent : chasqui ? 0xc8a040 : priest ? 0xd4a23a : scout ? 0x9a5a3a : 0x8a3b2a,
+  );
   const woodMat = makeMaterial(0x6b4a2f, 0.9);
   const stoneMat = makeMaterial(0x8a8f94, 0.85);
   const gourdMat = makeMaterial(0xb98a4a, 0.95);
@@ -427,10 +440,21 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   const spine = bonePosition('spine_03');
   const hand = bonePosition('hand_r');
 
-  if (scout && spine) {
-    const mantleMat = makeMaterial(0xcfc0a2, 0.95);
+  if ((scout || priest) && spine) {
+    const mantleMat = makeMaterial(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, 0.95);
     const mantle = new THREE.Mesh(
-      trackGeometry(new THREE.CylinderGeometry(0.2, 0.27, 0.3, 10, 1, true, Math.PI * 0.2, Math.PI * 1.6)),
+      trackGeometry(
+        new THREE.CylinderGeometry(
+          0.2,
+          priest ? 0.3 : 0.27,
+          priest ? 0.46 : 0.3,
+          10,
+          1,
+          true,
+          Math.PI * 0.2,
+          Math.PI * 1.6,
+        ),
+      ),
       mantleMat,
     );
     mantle.name = 'attire_mantle';

@@ -281,11 +281,39 @@ const LOWER_HALF: readonly CaralArchPlacement[] = [
   },
 ];
 
+/**
+ * The bead workshop of Sector J at the lower half's east end (Shady's plan): a small walled room where
+ * artisans drilled shell and stone beads, like the necklaces of the élite burials. The room's plan and what
+ * was made in it beyond beads are assumed.
+ */
+export const CARAL_BEAD_WORKSHOP = { x: 254, z: 190, rotY: -HALF_PI } as const;
+
+/** The artisans of the bead workshop, at work around it while the city is in use (presentation only). */
+export const BEAD_WORKSHOP_CREW = {
+  route: [
+    { x: CARAL_BEAD_WORKSHOP.x - 5, z: CARAL_BEAD_WORKSHOP.z - 4 },
+    { x: CARAL_BEAD_WORKSHOP.x - 6, z: CARAL_BEAD_WORKSHOP.z + 4 },
+    { x: CARAL_BEAD_WORKSHOP.x - 12, z: CARAL_BEAD_WORKSHOP.z + 8 },
+  ],
+  stations: [
+    { x: CARAL_BEAD_WORKSHOP.x - 4.2, z: CARAL_BEAD_WORKSHOP.z - 1.2, yaw: HALF_PI },
+    { x: CARAL_BEAD_WORKSHOP.x - 4.2, z: CARAL_BEAD_WORKSHOP.z + 1.4, yaw: HALF_PI },
+  ],
+  phases: { in_use: 3, late: 2 } as Record<string, number>,
+};
+
 /** The huanca between the Galería and the Huanca pyramids. */
 export const CARAL_HUANCA_STONE = { x: 244, z: 71.3 } as const;
 
 const CARAL_CITY_ADDITIONS: readonly CaralArchPlacement[] = [
   ...PYRAMID_RESIDENCES,
+  {
+    asset: 'house_common',
+    since: 'in_use',
+    phaseAssets: { late: 'house_late' },
+    ...CARAL_BEAD_WORKSHOP,
+    scale: [1, 1, 1],
+  },
   ...PERIPHERY,
   ...LOWER_HALF,
   { asset: 'huanca', since: 'finished', ...CARAL_HUANCA_STONE, rotY: 0.15, scale: [1, 1, 1] },
@@ -634,6 +662,13 @@ export const CARAL_CAMP_BLOCKERS: readonly SiteBlocker[] = CARAL_CAMP_LAYOUT.fla
  */
 /** Pueblo Nuevo's great pyramid, at the foot of the hills north of the hamlet, its front to the river. */
 export const PUEBLO_NUEVO_MOUND = { x: 62, z: 13 } as const;
+/**
+ * Caral's neighbours on the same left bank, west of the Sacred City: Chupacigarro about 1 km away, with its
+ * pyramidal buildings (Zona Arqueológica Caral, 2025), and Miraya about 2.5 km away (ZAC). Drawn small and
+ * compressed between Caral and Lurihuasi; their plans are not modelled.
+ */
+export const CHUPACIGARRO_MOUND = { x: 140, z: 70 } as const;
+export const MIRAYA_MOUND = { x: 108, z: 40 } as const;
 /** The mound on the hilltop above Pueblo Nuevo. */
 export const PUEBLO_NUEVO_HILLTOP = { x: 40, z: 2.5 } as const;
 /** The plaza in front of the great pyramid (the survey's semicircular plaza, drawn round). */
@@ -757,6 +792,17 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     scale: [7 / SMALL_PYRAMID_SIZE.w, 3 / SMALL_PYRAMID_SIZE.h, 6 / SMALL_PYRAMID_SIZE.d],
     seat: 'centre',
   },
+  // Chupacigarro and Miraya: a small pyramidal building with a few dwellings each.
+  ...[CHUPACIGARRO_MOUND, MIRAYA_MOUND].flatMap((mound): CaralArchPlacement[] => [
+    {
+      asset: 'pyramid_small',
+      ...mound,
+      rotY: 0,
+      scale: [9 / SMALL_PYRAMID_SIZE.w, 3.5 / SMALL_PYRAMID_SIZE.h, 7 / SMALL_PYRAMID_SIZE.d],
+    },
+    { asset: 'house_common', x: mound.x - 7, z: mound.z + 9, rotY: 0.3, scale: [1, 1, 1] },
+    { asset: 'house_common', x: mound.x + 6, z: mound.z + 10, rotY: -0.4, scale: [1, 1, 1] },
+  ]),
   ...LURIHUASI_LAYOUT,
 ];
 
@@ -802,6 +848,21 @@ export const PUEBLO_NUEVO_CREW = {
     { x: 55.5, z: 22.5, yaw: 0.6 },
   ],
 } as const;
+
+/**
+ * Musicians and officiants at the Amphitheatre Temple's sunken plaza while the city is in use: 32 bone flutes
+ * and some 38 bone cornets were found in the temple (dossier). They walk the plaza's rim slowly and stop to
+ * play; who played them and how is not documented.
+ */
+export const AMPHITHEATRE_CREW = {
+  // One side of the rim, clear of the stair into the plaza.
+  route: [-0.85, -1.25, -1.65, -2.05, -2.45].map((a) => ({
+    x: AMPH_PLAZA.x + Math.sin(a) * (AMPH_PLAZA.radius + 3),
+    z: AMPH_PLAZA.z - Math.cos(a) * (AMPH_PLAZA.radius + 3),
+  })),
+  stations: [] as { x: number; z: number; yaw: number }[],
+  phases: { in_use: 5, late: 3 } as Record<string, number>,
+};
 
 /** Caral's phased kit blockers: the kit city (houses, plaza basins, fair tents), the camp, Áspero and the Supe hamlets. */
 export const CARAL_KIT_BLOCKERS: readonly SiteBlocker[] = [

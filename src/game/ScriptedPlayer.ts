@@ -67,7 +67,12 @@ export class ScriptedPlayer {
 
   private soldiers(): Unit[] {
     return this.units().filter(
-      (u) => u.kind !== UnitKind.WORKER && u.kind !== UnitKind.SCOUT && u.kind !== UnitKind.CARAVAN,
+      (u) =>
+        u.kind !== UnitKind.WORKER &&
+        u.kind !== UnitKind.SCOUT &&
+        u.kind !== UnitKind.CARAVAN &&
+        u.kind !== UnitKind.MERCHANT &&
+        u.kind !== UnitKind.PRIEST,
     );
   }
 
