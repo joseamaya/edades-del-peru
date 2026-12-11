@@ -667,7 +667,9 @@ test(
             )
           : -1,
         picked: hits.some((hit) => hit.id === first.id),
-        treeVariants: [...new Set(trees.map((n: any) => n.nodeView?.treeVariant))],
+        treeVariants: [...new Set(trees.filter((n: any) => !n.reed).map((n: any) => n.nodeView?.treeVariant))],
+        // Cane brakes are tree-kind fibre drawn with their plant's kit clump, never a tree species.
+        reedBeds: trees.filter((n: any) => n.reed).map((n: any) => g.reeds[n.reed]?.placements.has(n.id) === true),
       };
     });
     expect(state.berryShrub).toBe('pacae');
@@ -681,6 +683,8 @@ test(
     expect(state.heightError).toBeLessThan(0.05);
     expect(state.picked, 'the instanced shrub is pickable').toBe(true);
     expect(state.treeVariants.every((variant: string) => variant === 'algarrobo' || variant === 'sauce')).toBe(true);
+    expect(state.reedBeds.length, 'the Supe has cane brakes').toBeGreaterThan(0);
+    expect(state.reedBeds.every(Boolean), 'each cane brake is drawn by its plant kit').toBe(true);
   },
 );
 
@@ -2049,6 +2053,10 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
       groves: [...g.resourceNodes.values()]
         .filter((n: any) => n.kind === 'tree' && n.variant && !n.dead)
         .map((n: any) => ({ id: n.id, x: n.pos.x, z: n.pos.z, slot: n.treeSlot, variant: n.variant })).length as number,
+      reeds: [...g.resourceNodes.values()]
+        .filter((n: any) => n.reed && !n.dead)
+        .map((n: any) => `${n.reed}@${n.pos.x.toFixed(2)},${n.pos.z.toFixed(2)}`)
+        .sort() as string[],
     };
   });
   await page.goto('/?load=1&fog=0&low=1&noloop=1');
@@ -2083,6 +2091,14 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
       .map((n: any) => ({ id: n.id, x: n.pos.x, z: n.pos.z, slot: n.treeSlot, variant: n.variant }));
     return {
       groves: groveTrees.length as number,
+      reeds: [...g.resourceNodes.values()]
+        .filter((n: any) => n.reed && !n.dead)
+        .map((n: any) => `${n.reed}@${n.pos.x.toFixed(2)},${n.pos.z.toFixed(2)}`)
+        .sort() as string[],
+      // The scenery's reeds keep clear of the beds the load re-plans: it must be the saved beds.
+      planned: (g.caralReedBeds ?? [])
+        .map((b: any) => `${b.species}@${b.x.toFixed(2)},${b.z.toFixed(2)}`)
+        .sort() as string[],
       quarryRadius: Math.min(...wells.map((n: any) => n.navRadius)),
       inField: groveTrees.some((grove: any) =>
         g.caralValleyPlan.fields.some(
@@ -2093,6 +2109,9 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
     };
   });
   expect(loaded.groves, 'the saved grove trees come back, with their species').toBe(fresh.groves);
+  expect(fresh.reeds.length, 'the Supe has cane brakes and reed beds to cut').toBeGreaterThanOrEqual(6);
+  expect(loaded.reeds, 'the saved cane brakes come back, with their plant').toEqual(fresh.reeds);
+  expect(loaded.planned, 'the reloaded scenery clears the same beds').toEqual(fresh.reeds);
   expect(loaded.inField, 'no grove grows inside a reserved valley field').toBe(false);
   expect(loaded.quarryRadius, 'saved quarry nodes rebuild their larger obstacle').toBe(4);
 });

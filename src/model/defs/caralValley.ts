@@ -270,6 +270,60 @@ export function planCaralValleyProps(
   return [...out, ...planCaralDunes(seed, q)];
 }
 
+/** The plants of the cane brakes and reed beds: the quincha's caña brava, the carrizo and the totora. */
+export type ReedSpecies = 'totora' | 'cana_brava' | 'carrizo';
+
+/** A cane brake or reed bed the workers cut for fibre (game wood). */
+export interface CaralReedBed {
+  x: number;
+  z: number;
+  species: ReedSpecies;
+}
+
+/** Fibre in one cane brake or reed bed (a valley tree holds 140–270). */
+export const CARAL_REED_BED_FIBRE = 120;
+/** Decorative reeds this close to a bed are its own plants: the bed draws them. */
+export const CARAL_REED_BED_RADIUS = 3.5;
+
+/**
+ * Cane brakes along the Supe's banks and totora beds in the wetlands at its mouth, as fibre the workers cut:
+ * the game's wood stands for the caña brava of the quincha walls and the junco and totora of the shicras
+ * (docs/historia/campanas/caral.md). Every third bank anchor and every fourth wetland anchor holds a bed, on
+ * dry ground beside the water and clear of the base; the rest of the reeds stay scenery. Deterministic for a
+ * seed and the terrain alone, so the rendered and the headless game plan the same beds.
+ */
+export function planCaralReedBeds(
+  seed: number,
+  base: { x: number; z: number },
+  q: Pick<CaralValleyQuery, 'isWater' | 'isBuildable' | 'getSlope' | 'isReserved'>,
+): CaralReedBed[] {
+  const rng = new RNG((seed * 2654435761 + 977) >>> 0);
+  const out: CaralReedBed[] = [];
+  const anchors = [
+    ...BANK_ANCHORS.map(onMap)
+      .filter((_, i) => i % 3 === 1)
+      .map(([x, z]) => [x, z, 'bank'] as const),
+    ...WETLAND_ANCHORS.map(onMap)
+      .filter((_, i) => i % 4 === 2)
+      .map(([x, z]) => [x, z, 'wetland'] as const),
+  ];
+  for (const [ax, az, zone] of anchors) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const x = ax + rng.range(-2.5, 2.5);
+      const z = az + rng.range(-2.5, 2.5);
+      if (q.isWater(x, z) || !q.isBuildable(x, z) || q.isReserved(x, z)) continue;
+      if (q.getSlope(x, z) > VALLEY_PROP_SLOPE_LIMIT || !hasNearbyWater(x, z, q)) continue;
+      if (Math.hypot(x - base.x, z - base.z) < 12) continue;
+      if (out.some((b) => Math.hypot(b.x - x, b.z - z) < 8)) continue;
+      const species: ReedSpecies =
+        zone === 'wetland' ? 'totora' : (Math.floor(x + z) & 1) === 0 ? 'cana_brava' : 'carrizo';
+      out.push({ x, z, species });
+      break;
+    }
+  }
+  return out;
+}
+
 /**
  * Dunes and hills where the achupallas grow (on the 320 m map): the desert south of the city, the
  * eastern foothills and the coastal lomas behind the river mouth. Shady (2006) describes Caral's terrace

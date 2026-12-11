@@ -1086,6 +1086,7 @@ export class RuntimeController {
     this.game.trees.update(d, focus);
     this.game.quarries?.update(focus);
     this.game.pacae?.update(focus, realTime);
+    for (const mgr of Object.values(this.game.reeds)) mgr.update(focus, realTime);
     for (const crew of this.game.siteCrews) crew.update(d, focus, this.game.camera.camera.position);
     for (const dressing of this.game.settlementDressing) dressing.update(focus);
     this.game.wildlife.update(d, (x, z) => this.game.isExploredAt(x, z));

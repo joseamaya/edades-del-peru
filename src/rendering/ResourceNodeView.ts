@@ -11,6 +11,7 @@ import { WATER_LEVEL, type BerryShrubId, type QuarryStyle } from '../model/defs/
 import { huntSpeciesFor } from '../model/defs/wildlife';
 import type { MapType } from '../core/types';
 import type { PropKitInstances } from './PropKitInstances';
+import type { ReedSpecies } from '../model/defs/caralValley';
 
 // Shared caches: geometries and materials reused between nodes (fewer draw calls and GC).
 const geoCache = new Map<string, THREE.BufferGeometry>();
@@ -106,6 +107,8 @@ export interface ResourceLook {
   quarryMgr?: PropKitInstances;
   quarryStyle?: QuarryStyle;
   pacaeMgr?: PropKitInstances;
+  /** Caral's cane brakes and reed beds, one instancer per plant. */
+  reedMgrs?: Partial<Record<ReedSpecies, PropKitInstances>>;
 }
 function variantForMap(mapType: string): TreeVariant {
   if (mapType === 'altiplano') return 'needle';
@@ -127,6 +130,8 @@ export class ResourceNodeView {
   private readonly quarryMgr?: PropKitInstances;
   private readonly quarryStyle?: QuarryStyle;
   private readonly pacaeMgr?: PropKitInstances;
+  private readonly reedMgr?: PropKitInstances;
+  private reedRegistered = false;
   private quarryRegistered = false;
   private pacaeRegistered = false;
   private disposed = false;
@@ -148,6 +153,7 @@ export class ResourceNodeView {
     this.quarryMgr = look.quarryMgr;
     this.quarryStyle = look.quarryStyle;
     this.pacaeMgr = look.pacaeMgr;
+    this.reedMgr = node.reed ? look.reedMgrs?.[node.reed] : undefined;
     this.buildModel();
   }
 
@@ -155,7 +161,8 @@ export class ResourceNodeView {
     const rng = new RNG(Math.floor(this.node.pos.x * 7 + this.node.pos.z * 13));
     switch (this.node.kind) {
       case 'tree':
-        this.buildTree(rng);
+        if (this.node.reed) this.buildReedBed(rng);
+        else this.buildTree(rng);
         break;
       case 'mine':
         this.buildMine(rng);
@@ -529,6 +536,29 @@ export class ResourceNodeView {
   }
 
   /**
+   * A cane brake or reed bed: the vegetation kit's caña brava, carrizo or totora clump, drawn large; until
+   * the GLB arrives (or if it fails), a merged clump of green stems.
+   */
+  private buildReedBed(rng: RNG): void {
+    const fallback = new THREE.Group();
+    this.view.add(fallback);
+    const totora = this.node.reed === 'totora';
+    const stem = mat(totora ? 'reed-totora' : 'reed-cane', { color: totora ? '#7c8a4a' : '#8a9a52', roughness: 0.9 });
+    for (let k = 0; k < 14; k++) {
+      const a = rng.range(0, Math.PI * 2);
+      const r = Math.sqrt(rng.range(0, 1)) * 1.4;
+      const h = totora ? rng.range(1.4, 2.2) : rng.range(2.4, 3.6);
+      const mesh = new THREE.Mesh(cylGeo(0.03, 0.05, h, 4), stem);
+      mesh.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+      mesh.rotation.set(rng.range(-0.12, 0.12), 0, rng.range(-0.12, 0.12));
+      fallback.add(mesh);
+    }
+    // A brake reads as a stand, not a clump: caña brava grows tallest, totora lowest.
+    const size = this.node.reed === 'cana_brava' ? 2.1 : this.node.reed === 'carrizo' ? 1.9 : 1.7;
+    this.reedRegistered = this.registerKitFallback(fallback, this.reedMgr, size);
+  }
+
+  /**
    * Kit-backed food shrub: the instanced pacae replaces the procedural shrub when its GLB arrives; a
    * failed load keeps the fallback. Like the quarry, the fallback is unmerged until the swap.
    */
@@ -609,7 +639,7 @@ export class ResourceNodeView {
 
   /** Register the tree instance once its height (y) is known. */
   placeTreeInstance(y: number): void {
-    if (this.node.kind !== 'tree' || !this.treeMgr || this.node.treeSlot >= 0) return;
+    if (this.node.kind !== 'tree' || this.node.reed || !this.treeMgr || this.node.treeSlot >= 0) return;
     const scale = 0.85 + cosmeticRandom() * 0.35;
     const rotY = cosmeticRandom() * Math.PI * 2;
     this.node.treeSlot = this.treeMgr.register(
@@ -632,6 +662,7 @@ export class ResourceNodeView {
     }
     if (this.node.kind === 'well' && this.quarryRegistered) this.quarryMgr?.setVisible(this.node.id, v);
     if (this.node.kind === 'berry' && this.pacaeRegistered) this.pacaeMgr?.setVisible(this.node.id, v);
+    if (this.reedRegistered) this.reedMgr?.setVisible(this.node.id, v);
   }
 
   /**
@@ -639,7 +670,8 @@ export class ResourceNodeView {
    * and leave a bare trunk with branches, so it reads as dry rather than logged. Idempotent.
    */
   setDry(): void {
-    if (this.node.kind !== 'tree' || this.dry) return;
+    // A reed bed is not a tree: it has no trunk to leave standing.
+    if (this.node.kind !== 'tree' || this.node.reed || this.dry) return;
     this.dry = true;
     if (this.treeMgr && this.node.treeSlot >= 0) {
       this.treeMgr.setVisible(this.node.treeSlot, false);
@@ -681,7 +713,10 @@ export class ResourceNodeView {
       this.node.remove();
       return;
     }
-    if (this.node.kind === 'tree') {
+    if (this.node.reed) {
+      // The last canes are cut: the bed is gone.
+      this.node.remove();
+    } else if (this.node.kind === 'tree') {
       if (this.treeMgr && this.node.treeSlot >= 0) {
         this.treeMgr.startFall(this.node.treeSlot);
         this.node.treeSlot = -1;
@@ -728,6 +763,10 @@ export class ResourceNodeView {
     if (this.pacaeRegistered) {
       this.pacaeMgr?.unregister(this.node.id);
       this.pacaeRegistered = false;
+    }
+    if (this.reedRegistered) {
+      this.reedMgr?.unregister(this.node.id);
+      this.reedRegistered = false;
     }
     if (this.treeMgr && this.node.treeSlot >= 0) {
       this.treeMgr.unregister(this.node.treeSlot);

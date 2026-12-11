@@ -1,3 +1,4 @@
+import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
 import * as THREE from 'three';
 import { CARAL_KIT_BLOCKERS } from '../model/defs/caralCity';
 import { bus } from './EventBus';
@@ -307,6 +308,10 @@ export class Game {
   quarries: PropKitInstances | null = null;
   /** Instanced pacae shrubs; it exists on every rendered map but only Caral profiles feed it. */
   pacae: PropKitInstances | null = null;
+  /** Caral's cane brakes and reed beds (fibre nodes), one instancer per plant; rendered Caral maps only. */
+  reeds: Partial<Record<ReedSpecies, PropKitInstances>> = {};
+  /** Where Caral's cane brakes and reed beds stand (planned once; the scenery's reeds keep clear of them). */
+  caralReedBeds: CaralReedBed[] | null = null;
   wildlife!: Wildlife;
   loop = new GameLoop();
   hud!: HUD;
@@ -719,6 +724,26 @@ export class Game {
         void loadKitModel('pacae')
           .then((model) => this.pacae?.attachKit(model))
           .catch((error) => console.warn('[vegetation-kit] pacae failed to load; using the procedural shrub', error));
+      }
+      if (this.siteDef?.environs?.valley === 'caral') {
+        for (const species of ['totora', 'cana_brava', 'carrizo'] as const) {
+          const mgr = new PropKitInstances(
+            this.scene,
+            (x, z) => this.terrain.getHeight(x, z),
+            this.camera.getTarget(),
+            {
+              tilt: false,
+              sink: 0.1,
+              sway: 0.05,
+            },
+          );
+          this.reeds[species] = mgr;
+          void loadKitModel(species)
+            .then((model) => mgr.attachKit(model))
+            .catch((error) =>
+              console.warn(`[vegetation-kit] ${species} failed to load; using the procedural clump`, error),
+            );
+        }
       }
     }
     if (!this.headless) {
@@ -2011,6 +2036,7 @@ export class Game {
         berryShrub: this.mapProfile.berryShrub,
         quarryMgr: this.quarries ?? undefined,
         pacaeMgr: this.pacae ?? undefined,
+        reedMgrs: this.reeds,
         quarryStyle: this.mapProfile.quarryStyle,
       });
     }
@@ -2482,6 +2508,8 @@ export class Game {
     this.props.dispose();
     this.quarries?.dispose();
     this.pacae?.dispose();
+    for (const mgr of Object.values(this.reeds)) mgr.dispose();
+    this.reeds = {};
     for (const crew of this.siteCrews) crew.dispose();
     this.siteCrews = [];
     this.aylluSite?.dispose();
