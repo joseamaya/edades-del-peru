@@ -15,7 +15,14 @@ import {
   caralLength,
   caralPoint,
 } from '../../../model/defs/sites';
-import { ASPERO_HUACA, CARAL_COMPLEX_IDS, CARAL_PLAZA_CENTER, PUEBLO_NUEVO_MOUND } from '../../../model/defs/caralCity';
+import {
+  ASPERO_HUACA,
+  CARAL_COMPLEX_IDS,
+  CARAL_PLAZA_CENTER,
+  CHUPACIGARRO_MOUND,
+  MIRAYA_MOUND,
+  PUEBLO_NUEVO_MOUND,
+} from '../../../model/defs/caralCity';
 
 // The geography of the transect, in world metres authored on the 256 m transect and stretched onto the 320 m map
 // (`caralPoint`): shared by the mission layout, its objectives and the cinema map.
@@ -265,6 +272,20 @@ export const m1Caral: MissionDef = {
         kind: 'settlement',
       },
       { text: 'Lurihuasi', x: 120 / CARAL_MAP_SIZE, z: 24 / CARAL_MAP_SIZE, kind: 'settlement' },
+      // Caral's neighbours on the left bank, Chupacigarro (~1 km west) and Miraya (~2.5 km west), compressed.
+      {
+        text: 'Chupacigarro',
+        // Below its mound, clear of Caral's label on the minimap.
+        x: (CHUPACIGARRO_MOUND.x + 6) / CARAL_MAP_SIZE,
+        z: (CHUPACIGARRO_MOUND.z + 30) / CARAL_MAP_SIZE,
+        kind: 'settlement',
+      },
+      {
+        text: 'Miraya',
+        x: (MIRAYA_MOUND.x + 6) / CARAL_MAP_SIZE,
+        z: (MIRAYA_MOUND.z + 18) / CARAL_MAP_SIZE,
+        kind: 'settlement',
+      },
       {
         text: 'Caral',
         x: CARAL_SITE_ORIGIN.x / CARAL_MAP_SIZE,

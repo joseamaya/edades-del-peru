@@ -293,7 +293,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   the sacred-fire altar (+10% food).
 - **Bead workshop**: Sector J's workshop stands in the lower half from `in_use` (`CARAL_BEAD_WORKSHOP`), with
   three artisans at work (`BEAD_WORKSHOP_CREW`). The upper half's larger stone residences beside each pyramid
-  (`house_elite`) already show the documented hierarchy against the periphery's quincha houses. The garment (a
+  (`house_elite`) already show the documented hierarchy against the periphery's quincha houses.
+- **The valley's neighbours**: Chupacigarro and Miraya stand west of Caral on the left bank
+  (`CHUPACIGARRO_MOUND`, `MIRAYA_MOUND`), each a small pyramidal building with two dwellings and a minimap
+  label. The riparian deer and birds, the totora and cane, the lomas' achupallas and the Supe's summer flood
+  were already on the map. The garment (a
   pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down

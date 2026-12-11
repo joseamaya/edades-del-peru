@@ -179,12 +179,13 @@ test('plays m1 Caral with real construction and gathering, without objective che
       ) {
         g.executeCommand({ kind: 'research', buildingId: store.id, tech: 'caral_shicras' }, false);
       }
-      // The smaller complexes are planned first, with a clay model researched at the communal precinct.
+      // The smaller complexes are planned first, with a clay model researched at the communal precinct; a
+      // player who knows it researches it once the shicras are done, before the Mayor's walls stand.
       const precinct = [...g.buildings.values()].find(
         (b: any) => b.owner === 0 && b.kind === 'center' && b.constructionComplete && !b.dead,
       ) as any;
       if (
-        active('a3_planificacion') &&
+        (active('a3_planificacion') || state('a3_obra_relleno') === 'completed') &&
         precinct &&
         precinct.researchQueue.length === 0 &&
         !g.players[0].techs.has('caral_planning')
@@ -255,7 +256,10 @@ test('plays m1 Caral with real construction and gathering, without objective che
       } else crew.length = 0;
       const act3 = act3Ids.some((id) => state(id) !== 'pendiente');
       const shortOf = (resource: string) => act3 && res[resource] < needOf(resource);
-      const needKind = shortOf('stone') ? 'well' : shortOf('wood') ? 'tree' : null;
+      // The planning research costs fibre too: keep some cutters on it until it is researched.
+      const planningWood =
+        state('a3_obra_relleno') === 'completed' && !g.players[0].techs.has('caral_planning') && res.wood < 100;
+      const needKind = planningWood ? 'tree' : shortOf('stone') ? 'well' : shortOf('wood') ? 'tree' : null;
       const farms = (placed.get('farm') ?? []).filter((f) => f.constructionComplete && !f.dead);
       for (const u of ws) {
         if (crew.includes(u) || building.includes(u) || !idle(u)) continue;
@@ -283,9 +287,15 @@ test('plays m1 Caral with real construction and gathering, without objective che
     let t = 0;
     let idleCarriers = 0;
     const idleLog: string[] = [];
+    const doneAt: Record<string, number> = {};
     let parked = false;
-    for (let i = 0; i < Math.ceil(1800 / dt) && !m.ended; i++) {
-      if (i % 20 === 0) think();
+    for (let i = 0; i < Math.ceil(2100 / dt) && !m.ended; i++) {
+      if (i % 20 === 0) {
+        think();
+        for (const o of m.def.objectives)
+          if (doneAt[o.id] === undefined && m.getObjectiveState(o.id) === 'completed')
+            doneAt[o.id] = Math.round(t / 6) / 10;
+      }
       g.update(dt, t);
       t += dt;
       // Act IV parks the community on the beach on purpose; that is not an idle carrier.
@@ -314,6 +324,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       mayorBeforeWorks,
       idleCarriers,
       idleLog,
+      doneAt,
       rites: (() => {
         const altar = placed.get('fire_altar')?.[0];
         const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
@@ -373,7 +384,9 @@ test('plays m1 Caral with real construction and gathering, without objective che
   // the Caral speed scale (0.5) and Act I's real fishing count (issue 378): lock the pacing so a reverted
   // scale or a shortened mission fails.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(15);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(30);
+  // A bot plays faster than a person: under the 30–40 min target's middle (the rites, the stage burial and the
+  // planning research put it near 30).
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(35);
   expect(errors).toEqual([]);
 });
 

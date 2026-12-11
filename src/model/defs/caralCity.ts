@@ -662,6 +662,13 @@ export const CARAL_CAMP_BLOCKERS: readonly SiteBlocker[] = CARAL_CAMP_LAYOUT.fla
  */
 /** Pueblo Nuevo's great pyramid, at the foot of the hills north of the hamlet, its front to the river. */
 export const PUEBLO_NUEVO_MOUND = { x: 62, z: 13 } as const;
+/**
+ * Caral's neighbours on the same left bank, west of the Sacred City: Chupacigarro about 1 km away, with its
+ * pyramidal buildings (Zona Arqueológica Caral, 2025), and Miraya about 2.5 km away (ZAC). Drawn small and
+ * compressed between Caral and Lurihuasi; their plans are not modelled.
+ */
+export const CHUPACIGARRO_MOUND = { x: 140, z: 70 } as const;
+export const MIRAYA_MOUND = { x: 108, z: 40 } as const;
 /** The mound on the hilltop above Pueblo Nuevo. */
 export const PUEBLO_NUEVO_HILLTOP = { x: 40, z: 2.5 } as const;
 /** The plaza in front of the great pyramid (the survey's semicircular plaza, drawn round). */
@@ -785,6 +792,17 @@ export const SUPE_HAMLETS: readonly CaralArchPlacement[] = [
     scale: [7 / SMALL_PYRAMID_SIZE.w, 3 / SMALL_PYRAMID_SIZE.h, 6 / SMALL_PYRAMID_SIZE.d],
     seat: 'centre',
   },
+  // Chupacigarro and Miraya: a small pyramidal building with a few dwellings each.
+  ...[CHUPACIGARRO_MOUND, MIRAYA_MOUND].flatMap((mound): CaralArchPlacement[] => [
+    {
+      asset: 'pyramid_small',
+      ...mound,
+      rotY: 0,
+      scale: [9 / SMALL_PYRAMID_SIZE.w, 3.5 / SMALL_PYRAMID_SIZE.h, 7 / SMALL_PYRAMID_SIZE.d],
+    },
+    { asset: 'house_common', x: mound.x - 7, z: mound.z + 9, rotY: 0.3, scale: [1, 1, 1] },
+    { asset: 'house_common', x: mound.x + 6, z: mound.z + 10, rotY: -0.4, scale: [1, 1, 1] },
+  ]),
   ...LURIHUASI_LAYOUT,
 ];
 

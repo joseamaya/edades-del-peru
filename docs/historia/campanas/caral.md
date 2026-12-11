@@ -217,6 +217,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Comerciantes que llevaban pescado seco y algodón a otros pueblos y llegaban a las ferias | Documentado en lo general (Shady: algodón y anchoveta seca a cambio de productos de la sierra, la selva y Ecuador); quiénes viajaban y cómo, sin evidencia directa |
 | Autoridades religiosas (sacerdotes) que dirigían los ritos, coordinadas con autoridades civiles; mujeres también en rituales y decisiones | Interpretación de Shady («Estado teocrático») y de la Zona Arqueológica Caral (folleto *Miraya*); no se conocen nombres |
 | Sacerdote en el juego: se forma en el altar del fuego sagrado y es imprescindible para el entierro de la plataforma, la ofrenda del fuego y el sellado de la Pirámide Mayor | Abstracción del juego; el vestido (túnica clara y manto rojo ocre, el color de los muros pintados) es inventado: no hay vestimenta sacerdotal documentada en Caral |
+| Chupacigarro (~1 km al oeste de Caral) y Miraya (~2,5 km al oeste), en la margen izquierda del Supe | Documentados (ZAC); en el juego cada uno es un pequeño edificio piramidal con dos viviendas, comprimidos entre Caral y Lurihuasi, sin modelar su planta |
 | Taller de cuentas (Sector J) en el extremo este de la mitad baja | Documentado en el plano de Shady (2006; ICOMOS 2009); en el juego es una habitación de quincha con tres artesanos, y su planta y los gestos de trabajo son abstracción |
 | Planificación con maquetas antes de construir (maqueta de El Molino) | Documentada (ZAC, 2017); en el juego es una tecnología del recinto comunal que abre las otras cinco pirámides de Caral Alto, y el +10 % de piedra es abstracción |
 | Observación del cielo para ordenar el calendario agrícola y festivo | Documentada la orientación astronómica (Latin American Antiquity, 2020) y su uso agrícola según la ZAC; que la investiguen en el altar del fuego y el +10 % de comida son del juego |
@@ -268,6 +269,10 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 - NBC News (2005), el posible quipu de Caral: <https://www.nbcnews.com/id/wbna8633818>.
 - «River and the Sky: Astronomy and Topography in Caral Society», _Latin American Antiquity_ (2020):
   <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/1005B08DC4398BE567B42F3E1220189A/S1045663520000887a.pdf/river_and_the_sky_astronomy_and_topography_in_caral_society_americas_first_urban_centers.pdf>.
+- Zona Arqueológica Caral, Miraya (ubicación a 2,5 km al oeste de Caral):
+  <https://zonacaral.gob.pe/wp-content/uploads/2025/12/MIRAYA.pdf>.
+- Ministerio de Cultura, Chupacigarro, centro urbano contemporáneo de Caral:
+  <https://www.gob.pe/institucion/caral/noticias/1100104-ministerio-de-cultura-anuncia-nuevos-descubrimientos-en-chupacigarro-un-centro-urbano-contemporaneo-de-caral>.
 - Zona Arqueológica Caral, conocimientos astronómicos y agricultura:
   <https://www.gob.pe/institucion/caral/noticias/1409206-solsticio-de-invierno-los-conocimientos-astronomicos-en-caral-guiaron-la-agricultura-y-la-planificacion-de-sus-ciudades>.
 - Zona Arqueológica Caral (Ministerio de Cultura): <https://zonacaral.gob.pe/>.
