@@ -219,7 +219,8 @@ test('the authored site blocks monument footprints without sealing the city', as
         // From Áspero across a ford of the Supe to the city.
         route: g.pathfinder.pathfind(42.5, 215, 205, 59.5).length,
         buildOnMayor: g.canPlace(205, 37.5, 4),
-        buildInValley: g.canPlace(60, 137.5, 4),
+        // Open valley ground has room to build (a grove tree may stand on this very point).
+        buildInValley: !!g.findFreeSpot(60, 137.5, 4),
         buildInGap: g.canPlace(207.5, 170.6, 4),
         // The city in use: a building of the architecture kit blocks its footprint (the dwellings are the player's
         // now; the residence beside a complex waits for that complex).
@@ -763,7 +764,7 @@ test('the Act III camp dresses the Mayor with a working crew', { tag: '@smoke' }
   expect(errors).toEqual([]);
 });
 
-test('the valley paints the Áspero approach and grows edge groves without gameplay', async ({ page }) => {
+test('the valley paints the Áspero approach and grows edge groves of fellable trees', async ({ page }) => {
   const errors = await boot(page);
   const state = await page.evaluate(
     ({ fords }) => {
@@ -795,16 +796,19 @@ test('the valley paints the Áspero approach and grows edge groves without gamep
       const offPath = g.terrain.getSplatWeights(sample.x, sample.z - 8);
       const end = route.points[route.points.length - 1];
       const target = g.world.caralValleySiteTarget();
+      // The riparian groves are real trees: resource nodes with their species.
+      const groveTrees = [...g.resourceNodes.values()]
+        .filter((n: any) => n.kind === 'tree' && n.variant && !n.dead)
+        .map((n: any) => ({ id: n.id, x: n.pos.x, z: n.pos.z, slot: n.treeSlot, variant: n.variant }));
       return {
         approaches: valley.approaches.length,
         groves: valley.groves.length,
         species: [...new Set(valley.groves.map((grove: any) => grove.species))].sort(),
-        placed: g.decorGroves.length,
-        slotIds: g.decorGroves.map((grove: any) => g.trees.nodeIdAt(grove.slot)),
-        unwalkable: g.decorGroves
-          .filter((grove: any) => !g.pathfinder.isWalkable(grove.x, grove.z))
-          .map((grove: any) => [grove.x, grove.z]),
-        inKeepout: g.decorGroves.some((grove: any) => inKeepout(grove.x, grove.z)),
+        placed: groveTrees.length,
+        treeSpecies: [...new Set(groveTrees.map((tree: any) => tree.variant))].sort(),
+        pickable: groveTrees.every((tree: any) => g.trees.nodeIdAt(tree.slot) === tree.id),
+        decor: g.decorGroves.length,
+        inKeepout: groveTrees.some((tree: any) => inKeepout(tree.x, tree.z)),
         negativeResources: [...g.resourceNodes.keys()].some((id: number) => id < 0),
         wetOutsideFord,
         pathSand: path.sand,
@@ -818,12 +822,11 @@ test('the valley paints the Áspero approach and grows edge groves without gamep
   expect(state.approaches).toBe(1);
   expect(state.groves).toBeGreaterThanOrEqual(8);
   expect(state.species).toEqual(['algarrobo', 'sauce']);
+  // Every grove tree is wood the workers can fell, drawn as its own species; none is left as decoration.
   expect(state.placed).toBe(state.groves);
-  expect(
-    state.slotIds.every((id: number) => id === -1),
-    'decorative trees are not pickable resources',
-  ).toBe(true);
-  expect(state.unwalkable, 'decorative groves stand on walkable ground').toEqual([]);
+  expect(state.treeSpecies).toEqual(['algarrobo', 'sauce']);
+  expect(state.pickable, 'the grove trees are pickable resources').toBe(true);
+  expect(state.decor).toBe(0);
   expect(state.inKeepout, 'groves stay outside the city keep-out').toBe(false);
   expect(state.negativeResources).toBe(false);
   expect(state.wetOutsideFord, 'the approach crosses the Supe only at its ford').toBe(0);
@@ -2042,7 +2045,11 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
     g.toggleCanal();
     g.startAssembly();
     g.saveMatch();
-    return { groves: g.decorGroves.length as number };
+    return {
+      groves: [...g.resourceNodes.values()]
+        .filter((n: any) => n.kind === 'tree' && n.variant && !n.dead)
+        .map((n: any) => ({ id: n.id, x: n.pos.x, z: n.pos.z, slot: n.treeSlot, variant: n.variant })).length as number,
+    };
   });
   await page.goto('/?load=1&fog=0&low=1&noloop=1');
   await page.waitForFunction(
@@ -2056,7 +2063,7 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
         g?.getAssemblyState() === 'activo' &&
         g?.sitePhase === 'finished' &&
         g?.caralValleyPlan?.approaches.length === 1 &&
-        g?.decorGroves?.length > 0 &&
+        [...(g?.resourceNodes?.values() ?? [])].some((n: any) => n.kind === 'tree' && n.variant) &&
         landmark?.getObjectByName('caral_site') !== undefined &&
         landmark?.getObjectByName('caral_pyramid_mayor') !== undefined &&
         landmark?.getObjectByName('caral_anfiteatro') !== undefined &&
@@ -2071,10 +2078,13 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
   const loaded = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const wells = [...g.resourceNodes.values()].filter((n: any) => n.kind === 'well');
+    const groveTrees = [...g.resourceNodes.values()]
+      .filter((n: any) => n.kind === 'tree' && n.variant && !n.dead)
+      .map((n: any) => ({ id: n.id, x: n.pos.x, z: n.pos.z, slot: n.treeSlot, variant: n.variant }));
     return {
-      groves: g.decorGroves.length as number,
+      groves: groveTrees.length as number,
       quarryRadius: Math.min(...wells.map((n: any) => n.navRadius)),
-      inField: g.decorGroves.some((grove: any) =>
+      inField: groveTrees.some((grove: any) =>
         g.caralValleyPlan.fields.some(
           (field: any) =>
             Math.abs(grove.x - field.x) <= field.size / 2 && Math.abs(grove.z - field.z) <= field.size / 2,
@@ -2082,7 +2092,7 @@ test('a loaded Caral save keeps the Blender setpiece and the same valley scenery
       ),
     };
   });
-  expect(loaded.groves, 'the deterministic grove layout survives a load').toBe(fresh.groves);
+  expect(loaded.groves, 'the saved grove trees come back, with their species').toBe(fresh.groves);
   expect(loaded.inField, 'no grove grows inside a reserved valley field').toBe(false);
   expect(loaded.quarryRadius, 'saved quarry nodes rebuild their larger obstacle').toBe(4);
 });

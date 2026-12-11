@@ -544,8 +544,9 @@ export class Game {
       // A loaded Caral save skips the opening-base pass that usually draws the valley: regenerate the
       // deterministic scenery here, before the ground cover is planned.
       const base = this.missionLayout?.base;
+      // The groves are among the saved nodes already.
       if (!this.headless && base && this.siteDef?.environs?.valley === 'caral') {
-        this.world.addCaralValley(base.x * this.settings.mapSize, base.z * this.settings.mapSize);
+        this.world.addCaralValley(base.x * this.settings.mapSize, base.z * this.settings.mapSize, false);
       }
     }
     if (!this.headless) this.initGroundCover();

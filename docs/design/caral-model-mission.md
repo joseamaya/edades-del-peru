@@ -297,7 +297,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
 - **The valley's neighbours**: Chupacigarro and Miraya stand west of Caral on the left bank
   (`CHUPACIGARRO_MOUND`, `MIRAYA_MOUND`), each a small pyramidal building with two dwellings and a minimap
   label. The riparian deer and birds, the totora and cane, the lomas' achupallas and the Supe's summer flood
-  were already on the map. The garment (a
+  were already on the map.
+- **Riparian groves are wood**: the algarrobos and willows of the valley's groves (`planGrovePlacements`) are
+  tree resource nodes with their species (`ResourceNode.variant`, saved with the node), 180 wood each,
+  spawned on a new game headless too; a loaded save already holds them. Every tree the player sees can be
+  felled. The garment (a
   pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down

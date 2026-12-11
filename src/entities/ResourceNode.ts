@@ -3,6 +3,7 @@ import { allocId } from '../sim/ids';
 import type { ResourceKey } from '../core/types';
 import type { ResourceNodeSave } from '../game/saveTypes';
 import type { ResourceNodeView } from '../rendering/ResourceNodeView';
+import type { TreeVariant } from '../model/defs/profiles';
 
 /** Resource node simulation state; the model lives in ResourceNodeView. */
 export class ResourceNode {
@@ -20,6 +21,8 @@ export class ResourceNode {
   scale = 1;
   kind: 'tree' | 'mine' | 'well' | 'hunt' | 'fishing' | 'berry';
   treeSlot = -1;
+  /** A tree's species when the map authors it (Caral's riparian algarrobos and willows); else the profile picks. */
+  variant?: TreeVariant;
   nodeView: ResourceNodeView | null = null;
 
   constructor(kind: ResourceNode['kind'], x: number, z: number, amount: number) {
@@ -78,6 +81,7 @@ export class ResourceNode {
       amount: this.amount,
       maxAmount: this.maxAmount,
       ...(this.scale !== 1 ? { scale: this.scale } : {}),
+      ...(this.variant ? { variant: this.variant } : {}),
     };
   }
 
@@ -86,6 +90,7 @@ export class ResourceNode {
     this.maxAmount = Math.max(1, s.maxAmount ?? s.amount);
     this.amount = s.amount;
     this.scale = s.scale ?? 1;
+    this.variant = s.variant;
     this.nodeView?.syncHuntHerd();
   }
 
