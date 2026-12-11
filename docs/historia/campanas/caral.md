@@ -210,7 +210,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Lurihuasi en el juego: cuatro pirámides mayores, una menor, el edificio «M» y siete unidades de piedra al pie de los cerros del norte | Tamaños comprimidos como en Pueblo Nuevo; número de piezas reducido, posición de cada unidad y revoque claro de las pirámides son abstracción del juego |
 | Economía mixta de Lurihuasi (anchoveta 70 %, algodón, mate, frutales), red de caminos y ruta por las lomas al litoral de Huaura | Documentado (Zona Arqueológica Caral, folleto *Lurihuasi*, pp. 26–27) |
 | Lurihuasi como punto de acopio y redistribución de excedentes | Propuesto por la Zona Arqueológica Caral («es probable») |
-| Trueque en el juego: 50 de pescado por 40 de fibra de algodón, tres veces, desde la ficha de Lurihuasi | Abstracción del juego; tasas y número de trueques inventados |
+| Comerciantes que llevaban pescado seco y algodón a otros pueblos y llegaban a las ferias | Documentado en lo general (Shady: algodón y anchoveta seca a cambio de productos de la sierra, la selva y Ecuador); quiénes viajaban y cómo, sin evidencia directa |
+| Comerciante a pie, sin animales de carga | Decisión del juego: no hay evidencia de caravanas de camélidos de carga en Caral; la caravana de llamas queda para periodos posteriores |
+| Trueque en el juego: el comerciante del depósito comunal lleva 50 de pescado a Lurihuasi y vuelve con 40 de fibra de algodón, viaje tras viaje (el objetivo se cumple a los tres) | Abstracción del juego; tasas, número de viajes y la unidad «Comerciante» inventados |
 
 ## Fuentes
 

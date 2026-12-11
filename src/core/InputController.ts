@@ -577,6 +577,20 @@ export class InputController {
       this.orderGather(units, node.id, target);
       return;
     }
+    // Merchants sent to a barter partner (Lurihuasi) start their round trip from the store; the rest move.
+    const merchants = units.filter((u) => u.kind === UnitKind.MERCHANT);
+    const partner = merchants.length > 0 ? this.pickHeritage(sx, sy) : null;
+    if (partner && this.game.mission?.barterFor(partner.id)) {
+      this.game.sendMerchants(
+        partner.id,
+        merchants.map((u) => u.id),
+      );
+      this.markOrder(target, 'move');
+      const others = units.filter((u) => u.kind !== UnitKind.MERCHANT);
+      for (const u of others) this.game.orderUnit(u, { kind: OrderKind.MOVE, target }, !this.shiftQueue);
+      this.game.audio.order();
+      return;
+    }
     if (picked.building) {
       const b = picked.building;
       // farm: workers gather food from it (only if it is complete)

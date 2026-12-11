@@ -311,13 +311,18 @@ describe('Caral model mission', () => {
     mission.start();
     game.mission = mission;
     expect(mission.getObjectiveState('obj_lurihuasi'), 'not in act I').toBe('pendiente');
+    expect(mission.barterFor('caral_lurihuasi'), 'no route before act II').toBeNull();
     mission.objState.set('a1_valle', 'completed');
     mission.update(0.1, 0);
     expect(mission.getObjectiveState('obj_lurihuasi')).toBe('activo');
     expect(mission.activeDeliveryFor('caral_lurihuasi')?.def.returns).toEqual({ wood: 40 });
     for (let i = 0; i < 3; i++) expect(mission.recordDelivery('food', 50, undefined, 'caral_lurihuasi')).toBe(50);
     expect(mission.getObjectiveState('obj_lurihuasi')).toBe('completed');
-    expect(mission.activeDeliveryFor('caral_lurihuasi'), 'no fourth trade').toBeNull();
+    expect(mission.activeDeliveryFor('caral_lurihuasi'), 'the objective takes no fourth trade').toBeNull();
+    // The merchants' route stays open after the objective is met.
+    expect(mission.barterFor('caral_lurihuasi')?.id).toBe('obj_lurihuasi');
+    expect(mission.barterPartners()).toEqual(['caral_lurihuasi']);
+    expect(CARAL.allowedUnits).toContain(UnitKind.MERCHANT);
   });
 
   it('announces the assembly and the pyramid tour only once the walls stand', () => {

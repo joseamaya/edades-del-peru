@@ -70,6 +70,7 @@ import {
   type PortraitId,
 } from '../model/defs/commanders';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
+import { getHeritageBuilding } from '../model/defs/heritage';
 import { portraitSvg } from './Portrait';
 import { minimapGroundColor } from './minimapPalette';
 import { textOverlap } from './textOverlap';
@@ -1856,13 +1857,16 @@ export class HUD {
   }
 
   private deliverySignature(heritageId: HeritageBuildingId): string {
+    // The barter button follows how many merchants there are and how many already trade.
+    const merchants = this.game.mission?.barterFor(heritageId) ? this.game.merchantCount(heritageId) : null;
+    const barter = merchants ? `:m${merchants.total}/${merchants.trading}` : '';
     const delivery = this.game.mission?.activeDeliveryFor(heritageId);
-    if (!delivery) return '';
+    if (!delivery) return barter;
     // The gate includes the worker proximity and the shortfall, so the button re-enables as soon
     // as a worker arrives or the stock is topped up (issue 387).
     const gate = this.game.deliveryGate(heritageId);
     const state = gate.ok ? 'ok' : `${gate.reason}:${gate.missing}`;
-    return `:d${delivery.def.id}=${delivery.delivered}:g${state}`;
+    return `:d${delivery.def.id}=${delivery.delivered}:g${state}${barter}`;
   }
 
   /** Chapter card between the acts of one mission; the mission clock waits while it is open. */
@@ -2152,14 +2156,36 @@ export class HUD {
         this.game.makeTrade(heritage.id),
       );
     }
-    if (delivery?.def.resource) {
+    // A barter partner (Lurihuasi): the store's merchants make the trips, the card only sends them.
+    const barter = this.game.mission?.barterFor(heritage.id);
+    if (barter?.resource && barter.returns) {
+      const step = barter.step ?? 50;
+      const merchants = this.game.merchantCount(heritage.id);
+      const label = t('hud.heritage.barterButton', {
+        amount: step,
+        resource: RESOURCE_INFO[barter.resource].name.toLowerCase(),
+        back: barterLabel(barterReturn(barter.returns, 1)),
+        trading: merchants.trading,
+      });
+      const progress = delivery ? ` · ${delivery.delivered}/${delivery.def.count ?? 0}` : '';
+      if (merchants.total > merchants.trading) {
+        this.addCommand(`${label}${progress}`, () => this.game.sendMerchants(heritage.id));
+      } else {
+        const reason =
+          merchants.total > 0
+            ? t('hud.heritage.barterAllTrading')
+            : hasRequiredTechs(UnitKind.MERCHANT, this.game.settings.period, this.game.players[0].techs)
+              ? t('hud.heritage.barterNoMerchant')
+              : t('hud.heritage.barterNoTech');
+        this.addCommand(`${label}${progress} · ${reason}`, () => {}, '', { disabled: true });
+      }
+    }
+    if (delivery?.def.resource && !delivery.def.returns) {
       const resource = delivery.def.resource;
       const gate = this.game.deliveryGate(heritage.id);
-      const barter = delivery.def.returns;
-      const label = t(barter ? 'hud.heritage.barterButton' : 'hud.heritage.deliver', {
+      const label = t('hud.heritage.deliver', {
         amount: gate.amount,
         resource: RESOURCE_INFO[resource].name.toLowerCase(),
-        back: barter ? barterLabel(barterReturn(barter, gate.amount / (delivery.def.step ?? 50))) : '',
         done: delivery.delivered,
         total: delivery.def.count ?? 0,
       });
@@ -2169,7 +2195,7 @@ export class HUD {
         // Keep the amount/progress visible and append why the button cannot run.
         const reason =
           gate.reason === 'away'
-            ? t(barter ? 'hud.heritage.barterAway' : 'hud.heritage.deliverAway')
+            ? t('hud.heritage.deliverAway')
             : t('hud.heritage.deliverShort', {
                 amount: gate.missing,
                 resource: RESOURCE_INFO[resource].name.toLowerCase(),
@@ -2368,8 +2394,18 @@ export class HUD {
       }
     }
     this.addCommand(t('hud.unit.stop'), () => this.orderStop(), 'S');
-    // A peaceful mission (no active enemy) shows no military orders to its workers and scouts.
-    const civilians = units.every((u) => u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT);
+    // Merchants: send them on the barter route of each open partner (Caral → Lurihuasi).
+    const merchantIds = units.filter((u) => u.kind === UnitKind.MERCHANT).map((u) => u.id);
+    if (merchantIds.length > 0) {
+      for (const partner of this.game.mission?.barterPartners() ?? []) {
+        const name = getHeritageBuilding(partner)?.name ?? partner;
+        this.addCommand(t('hud.unit.barterTo', { place: name }), () =>
+          this.game.sendMerchants(partner as HeritageBuildingId, merchantIds),
+        );
+      }
+    }
+    // A peaceful mission (no active enemy) shows no military orders to its workers, scouts and merchants.
+    const civilians = units.every((u) => isCivilianKind(u.kind));
     const mission = this.game.mission;
     if (civilians && mission && !mission.def.enemy.active) return;
     this.addCommand(t('hud.unit.formation'), () => this.game.cycleFormation());
@@ -2388,6 +2424,10 @@ export class HUD {
   private civilianTask(u: Unit): string {
     const order = u.orderQueue[0];
     if (!order) return t('hud.unit.task.idle');
+    if (order.kind === 'barter') {
+      const place = getHeritageBuilding(order.barter?.heritageId)?.name ?? '';
+      return t(`hud.unit.task.barter.${order.barter?.stage ?? 'go'}`, { place });
+    }
     if (order.kind === 'build') {
       const target = this.game.buildings.get(order.entityId ?? -1);
       return t(target?.isFarm ? 'hud.unit.task.tilling' : 'hud.unit.task.building');
@@ -2406,7 +2446,7 @@ export class HUD {
 
   private unitDesc(u: Unit): string {
     const mission = this.game.mission;
-    if (mission && !mission.def.enemy.active && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT)) {
+    if (mission && !mission.def.enemy.active && isCivilianKind(u.kind)) {
       const carry = u.carryCountNow();
       return t('hud.unit.civilian', {
         hp: Math.ceil(u.hp),
@@ -2414,7 +2454,7 @@ export class HUD {
         task: this.civilianTask(u),
         carry:
           carry > 0
-            ? t('hud.unit.carrying', {
+            ? t(u.kind === UnitKind.MERCHANT ? 'hud.unit.carryingLoad' : 'hud.unit.carrying', {
                 amount: Math.floor(carry),
                 max: u.maxCarry,
                 resource: RESOURCE_INFO[u.carriedResource()].name.toLowerCase(),
@@ -2458,7 +2498,7 @@ export class HUD {
   /** Health bar and combat stance under the card's title (the peaceful missions' civilians have neither). */
   private unitVitals(u: Unit): string {
     const mission = this.game.mission;
-    if (mission && !mission.def.enemy.active && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT)) return '';
+    if (mission && !mission.def.enemy.active && isCivilianKind(u.kind)) return '';
     const hpPct = u.maxHp > 0 ? Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)) : 0;
     const hpTone = hpPct > 60 ? 'ok' : hpPct > 30 ? 'mid' : 'low';
     const hp = t('hud.unit.hp', { hp: Math.ceil(u.hp), maxHp: Math.ceil(u.maxHp) });
@@ -3780,4 +3820,9 @@ export class HUD {
         quality: this.game.getAppliedQuality(),
       });
   }
+}
+
+/** Units a peaceful mission shows without military orders, health bar or stance. */
+function isCivilianKind(kind: UnitKind): boolean {
+  return kind === UnitKind.WORKER || kind === UnitKind.SCOUT || kind === UnitKind.MERCHANT;
 }

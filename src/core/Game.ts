@@ -1740,6 +1740,12 @@ export class Game {
   deliverToHeritage(id: HeritageBuildingId): boolean {
     return this.selection.deliverToHeritage(id);
   }
+  sendMerchants(id: HeritageBuildingId, unitIds?: number[]): number {
+    return this.selection.sendMerchants(id, unitIds);
+  }
+  merchantCount(id: HeritageBuildingId): { total: number; trading: number } {
+    return this.selection.merchantCount(id);
+  }
   deliveryGate(id: HeritageBuildingId): DeliveryGate {
     return this.selection.deliveryGate(id);
   }

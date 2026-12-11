@@ -350,6 +350,10 @@ export function unitModelAsset(
     if (kind === UnitKind.SCOUT) {
       return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_scout_f' : 'caral_scout_m' };
     }
+    // The merchant is a valley person on foot with the load on the back (the worker's carry pose).
+    if (kind === UnitKind.MERCHANT) {
+      return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_worker_f' : 'caral_worker_m' };
+    }
   }
   if (civ === CivId.INCA && era === Era.TAHUANTINSUYO && kind === UnitKind.SCOUT) {
     const female = unitGender === 'female';

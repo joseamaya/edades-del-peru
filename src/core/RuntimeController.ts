@@ -1,5 +1,9 @@
 import type { Game } from './Game';
 import type { GameSettings } from './Config';
+import { getHeritageBuilding } from '../model/defs/heritage';
+import { RESOURCE_INFO } from './Config';
+import { t } from '../i18n';
+import { barterLabel, barterReturn } from '../campaign/barter';
 import { saveToStorage, serializeGame } from '../game/SaveGame';
 import * as THREE from 'three';
 import { bus } from './EventBus';
@@ -313,6 +317,9 @@ export class RuntimeController {
       gather: (dropId, unitId, amount, resource) => this.deliverGather(dropId, unitId, amount, resource),
       recordHarvest: (owner, kind, amount) => this.game.recordHarvest(owner, kind, amount),
       tradeIncome: (owner, amount) => this.tradeIncome(owner, amount),
+      barterOffer: (owner, heritageId) => this.barterOffer(owner, heritageId),
+      barterAt: (owner, heritageId, resource, amount) => this.barterAt(owner, heritageId, resource, amount),
+      adjustStock: (owner, delta) => this.adjustStock(owner, delta),
       worldSize: this.game.settings.mapSize,
       period: this.game.settings.period,
       unitSpawn: this.game.unitSpawn,
@@ -367,6 +374,42 @@ export class RuntimeController {
       p.resources[resource as keyof Resources] += amount;
       bus.emit('resources:changed', { player: drop.owner, resources: { ...p.resources } });
     }
+  }
+
+  /** What one merchant trip to a heritage partner carries: the barter's resource and step (player only). */
+  barterOffer(owner: number, heritageId: string): { resource: keyof Resources; amount: number } | null {
+    if (owner !== 0) return null;
+    const def = this.game.mission?.barterFor(heritageId);
+    if (!def?.resource) return null;
+    return { resource: def.resource, amount: def.step ?? 50 };
+  }
+
+  /** A merchant's barter at the partner: counts toward the objective while it is open, returns the goods. */
+  barterAt(owner: number, heritageId: string, resource: keyof Resources, amount: number): Partial<Resources> | null {
+    const mission = this.game.mission;
+    const def = owner === 0 ? mission?.barterFor(heritageId) : null;
+    if (!mission || !def?.returns || def.resource !== resource) return null;
+    if (mission.getObjectiveState(def.id) === 'activo') mission.recordDelivery(resource, amount, def.id);
+    const back = barterReturn(def.returns, amount / (def.step ?? 50));
+    this.game.hud?.showToast(
+      t('hud.heritage.barter.done', {
+        place: getHeritageBuilding(heritageId)?.name ?? '',
+        amount,
+        resource: RESOURCE_INFO[resource].name.toLowerCase(),
+        back: barterLabel(back),
+      }),
+      'success',
+    );
+    return back;
+  }
+
+  adjustStock(owner: number, delta: Partial<Resources>): void {
+    const p = this.game.players[owner];
+    if (!p) return;
+    for (const [kind, value] of Object.entries(delta) as [keyof Resources, number][]) {
+      p.resources[kind] = Math.max(0, p.resources[kind] + value);
+    }
+    bus.emit('resources:changed', { player: owner, resources: { ...p.resources } });
   }
 
   tradeIncome(owner: number, amount: number): void {

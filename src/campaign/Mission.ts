@@ -712,7 +712,7 @@ export class Mission {
       for (const kind of BUILDING_DEFS[b.kind].trainable ?? []) {
         // A market's caravan cannot gather or fight, and a roster outside this period or mission
         // cannot rebuild the party either: only a trainable unit counts.
-        if (kind === UnitKind.CARAVAN) continue;
+        if (kind === UnitKind.CARAVAN || kind === UnitKind.MERCHANT) continue;
         if (this.def.allowedUnits && !this.def.allowedUnits.includes(kind)) continue;
         if (unitTrainableInPeriod(kind, this.def.period, civ)) return true;
       }
@@ -1143,6 +1143,29 @@ export class Mission {
   }
 
   /** The active `deliver` objective a field card collects materials for, if any. */
+  /**
+   * The barter a heritage partner offers (a `deliver` objective with `returns`): open once its objective is
+   * active, and it stays open after the objective is met, so merchants keep trading.
+   */
+  barterFor(heritageId: string): ObjectiveDef | null {
+    return (
+      this.def.objectives.find(
+        (objective) =>
+          objective.kind === 'deliver' &&
+          objective.returns &&
+          objective.heritageId === heritageId &&
+          (this.objState.get(objective.id) === 'activo' || this.objState.get(objective.id) === 'completed'),
+      ) ?? null
+    );
+  }
+
+  /** Heritage partners whose barter is open (the merchants' destinations). */
+  barterPartners(): string[] {
+    return this.def.objectives
+      .filter((objective) => objective.heritageId && this.barterFor(objective.heritageId) === objective)
+      .map((objective) => objective.heritageId!);
+  }
+
   activeDeliveryFor(heritageId: string): { def: ObjectiveDef; delivered: number } | null {
     const o = this.def.objectives.find(
       (objective) =>

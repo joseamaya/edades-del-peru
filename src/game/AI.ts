@@ -59,7 +59,10 @@ const ATTACK_STAND_PAD = 0.5;
 
 /** A combat unit (not a worker or scout). */
 const isSoldier = (u: Unit): boolean =>
-  u.kind !== UnitKind.WORKER && u.kind !== UnitKind.SCOUT && u.kind !== UnitKind.CARAVAN;
+  u.kind !== UnitKind.WORKER &&
+  u.kind !== UnitKind.SCOUT &&
+  u.kind !== UnitKind.CARAVAN &&
+  u.kind !== UnitKind.MERCHANT;
 
 /** A resource node or a completed farm exposed as a food node. */
 type HarvestNode = ResourceNode & { farm?: Building };
@@ -677,7 +680,13 @@ export class AI {
     const tx = threat.pos.x;
     const tz = threat.pos.z;
     for (const u of this.myUnits()) {
-      if (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT || u.kind === UnitKind.CARAVAN) continue;
+      if (
+        u.kind === UnitKind.WORKER ||
+        u.kind === UnitKind.SCOUT ||
+        u.kind === UnitKind.CARAVAN ||
+        u.kind === UnitKind.MERCHANT
+      )
+        continue;
       const order = u.orderQueue[0]?.kind;
       if (order === OrderKind.ATTACK || order === OrderKind.ATTACK_MOVE) continue;
       if (distance2D(u.pos.x, u.pos.z, tx, tz) > DEFEND_RESPONSE) continue;

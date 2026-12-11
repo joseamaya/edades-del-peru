@@ -268,11 +268,15 @@ Dialogue speaker labels must not say "Comandante" in this mission.
      The fixed site, the provisioning, the start command and the per-turn consumption are game abstractions;
      the phased growth, the shicra fill and the burnt offerings between phases are documented (dossier).
 - **Lurihuasi's barter** (optional, act II): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
-  H1 pyramid) and act II explores the fog over it. `obj_lurihuasi` is a `deliver` objective with
-  `returns`: each 50 food handed over at the card, with a worker within 18 m, gives 40 wood (cotton fibre)
-  back, three times (`src/campaign/barter.ts`, «🔁 Trueque» button). The ZAC booklet documents Lurihuasi's
-  mixed economy (anchoveta, cotton, mate, fruit), its road network and proposes it as a collection point of
-  surpluses; the rate and the number of trades are game abstractions.
+  H1 pyramid) and act II explores the fog over it. Researching «Intercambio Interregional» lets the communal
+  store train the **Comerciante** (`UnitKind.MERCHANT`, Caral only, on foot: no pack camelids are documented
+  for the Late Archaic). Right-click on Lurihuasi, the merchant's «Comerciar con Lurihuasi» button or the
+  card's «Enviar comerciantes» sends them on an automatic round trip (`OrderKind.BARTER`, state kept on the
+  order): load 50 food at the store, barter it at Lurihuasi for 40 wood (cotton fibre, `ObjectiveDef.returns`),
+  unload, repeat; with no food in store the merchant waits there. `obj_lurihuasi` is met after three barters
+  and the route stays open. The ZAC booklet documents Lurihuasi's mixed economy (anchoveta, cotton, mate,
+  fruit), its road network and proposes it as a collection point of surpluses; the rate, the unit and the
+  number of trips are game abstractions.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down
   to the coast. Caral sees only its own buildings, units and technologies (`allowedBuildings`,

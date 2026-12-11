@@ -345,7 +345,7 @@ export const TECHS: TechDef[] = [
     id: 'caral_trade',
     name: 'Intercambio Interregional',
     description:
-      'Las rutas de Caral-Supe mueven pescado, algodón y productos de la sierra y la selva: +10% de recolección de comida y madera.',
+      'Las rutas de Caral-Supe mueven pescado, algodón y productos de la sierra y la selva: +10% de recolección de comida y madera, y el depósito comunal forma comerciantes.',
     cost: cost({ food: 120, wood: 80 }),
     time: 50,
     minPeriod: HistoricalPeriod.ARCHAIC,
@@ -356,6 +356,7 @@ export const TECHS: TechDef[] = [
     // from there (docs/historia/campanas/caral.md). The nets come first.
     requirements: ['cotton_nets'],
     effect: { gatheringMult: { food: 0.1, wood: 0.1 } },
+    unlocksUnits: ['merchant'],
     unique: true,
     source: 'docs/historia/civilizaciones/caral.md',
     icon: '🪶',

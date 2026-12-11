@@ -123,6 +123,14 @@ export interface UnitContext {
   /** Monotonic harvest ledger by node kind (missions count e.g. only fished food). */
   recordHarvest(owner: number, kind: ResourceKind, amount: number): void;
   tradeIncome(owner: number, amount: number, x: number, z: number): void;
+  /**
+   * A merchant's barter with a heritage partner (Caral → Lurihuasi): how much surplus one trip carries (0 when
+   * the partner takes nothing), and the goods it gives back for `amount` of `resource` (null: no deal).
+   */
+  barterOffer?(owner: number, heritageId: string): { resource: keyof Resources; amount: number } | null;
+  barterAt?(owner: number, heritageId: string, resource: keyof Resources, amount: number): Partial<Resources> | null;
+  /** Add (or, negative, take) goods to a player's stock: a merchant loading or unloading at the store. */
+  adjustStock?(owner: number, delta: Partial<Resources>): void;
   worldSize: number;
   /** The match's historical period (for the chronology guard on training). */
   period: HistoricalPeriod;
@@ -131,6 +139,8 @@ export interface UnitContext {
 }
 
 const MOVE_STOP_DIST = 0.6;
+/** How close to the trading partner's point a merchant has to come to barter. */
+const BARTER_REACH = 12;
 /** Distance from a resource node at which a worker can harvest it. */
 export const HARVEST_RANGE = 2.8;
 /** Stand point inside a walkable cell: close enough that the final 0.6 stop still harvests. */
@@ -367,11 +377,22 @@ export class Unit {
   }
 
   carryCountNow(): number {
+    const load = this.barterLoad();
+    if (load) return Object.values(load).reduce((sum, v) => sum + (v ?? 0), 0);
     return this.carryCount();
   }
 
   carriedResource(): keyof Resources {
+    const load = this.barterLoad();
+    if (load) return (Object.keys(load)[0] as keyof Resources | undefined) ?? 'food';
     return this.currentResource ?? this.dominantResource();
+  }
+
+  /** The bundle a merchant carries on its barter trip, if any (shown with the worker's carry pose). */
+  private barterLoad(): Partial<Resources> | null {
+    const order = this.orderQueue[0];
+    if (order?.kind !== OrderKind.BARTER || !order.barter) return null;
+    return Object.values(order.barter.load).some((v) => (v ?? 0) > 0) ? order.barter.load : null;
   }
 
   private dominantResource(): keyof Resources {
@@ -611,6 +632,8 @@ export class Unit {
       ...order,
       target: order.target ? { ...order.target } : undefined,
       origin: order.origin ? { ...order.origin } : undefined,
+      // The trip's stage and load change as the merchant walks: never share them with the recorded command.
+      barter: order.barter ? { ...order.barter, load: { ...order.barter.load } } : undefined,
     };
     if (clear) {
       // A build keeps the gather anchor so the worker can resume work afterwards (issue 381).
@@ -678,6 +701,10 @@ export class Unit {
         break;
       case OrderKind.TRADE:
         if (order.entityId !== undefined) this.setPathToEntity(order.entityId);
+        break;
+      case OrderKind.BARTER:
+        this.path = [];
+        this.repathTimer = 0;
         break;
     }
   }
@@ -997,7 +1024,13 @@ export class Unit {
   /** Auto-attack of idle military units (AoE2 style). */
   private autoAttack(dt: number, time: number): void {
     if (this.combatStance === 'pasivo' || this.routed) return;
-    if (this.kind === UnitKind.WORKER || this.kind === UnitKind.SCOUT || this.kind === UnitKind.CARAVAN) return;
+    if (
+      this.kind === UnitKind.WORKER ||
+      this.kind === UnitKind.SCOUT ||
+      this.kind === UnitKind.CARAVAN ||
+      this.kind === UnitKind.MERCHANT
+    )
+      return;
     if (this.combatStance === 'defensivo') {
       const enemy = this.defensiveTarget();
       if (!enemy) {
@@ -1052,6 +1085,9 @@ export class Unit {
       case OrderKind.TRADE:
         this.updateTrade(order);
         break;
+      case OrderKind.BARTER:
+        this.updateBarter(order);
+        break;
       case OrderKind.PATROL:
         this.updatePatrol(dt);
         break;
@@ -1099,6 +1135,10 @@ export class Unit {
         this.pathIdx = 0;
         if (o.kind === OrderKind.GATHER) this.abandonGatherOrder();
         else this.finishOrder();
+      } else if (o.kind === OrderKind.BARTER) {
+        // The trip's current leg (store or partner) re-routes itself; `target` is only the partner.
+        this.path.length = 0;
+        this.pathIdx = 0;
       } else if (target) {
         this.setPath(target.x, target.z);
       } else if (o.entityId !== undefined) {
@@ -2174,6 +2214,101 @@ export class Unit {
     }
   }
 
+  /**
+   * Walk toward (x, z) and report arrival within `reach`. Shared by the merchant's legs; the path is an
+   * approach path so a blocked target (a store, a pyramid) is reached at its edge.
+   */
+  private approachPoint(x: number, z: number, reach: number): boolean {
+    if (distance2D(this.pos.x, this.pos.z, x, z) <= reach) {
+      // Arrived: drop the rest of the path, or the stuck check would re-route a merchant waiting at the
+      // store toward the order's target (the partner).
+      this.path.length = 0;
+      this.pathIdx = 0;
+      return true;
+    }
+    if (this.pathIdx >= this.path.length && this.repathTimer <= 0) {
+      this.repathTimer = 0.8;
+      const approach = this.ctx.findApproachPath(this.pos.x, this.pos.z, x, z, Math.max(0.5, reach - 0.6), this.owner);
+      // Open ground (the partner's stand point) takes a plain path.
+      const pts = approach.length > 0 ? approach : this.ctx.findPath(this.pos.x, this.pos.z, x, z, this.owner);
+      if (pts.length > 0) {
+        this.path = pts;
+        this.pathIdx = 0;
+        if (pts.length > 1) this.advanceToNextWaypoint();
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A merchant's round trip, repeated while the partner takes the surplus: load it at the store, carry it to
+   * the partner, barter, bring the goods back and unload them. Nothing is lost: a trip with no deal at the
+   * end brings the surplus home again.
+   */
+  private updateBarter(order: Order): void {
+    const leg = order.barter;
+    const goal = order.target;
+    if (!leg || !goal) {
+      this.finishOrder();
+      return;
+    }
+    const store = this.barterStore(order);
+    if (leg.stage === 'go') {
+      if (!this.approachPoint(goal.x, goal.z, BARTER_REACH)) return;
+      const carried = Object.entries(leg.load).find(([, v]) => (v ?? 0) > 0) as [keyof Resources, number] | undefined;
+      const back = carried ? this.ctx.barterAt?.(this.owner, leg.heritageId, carried[0], carried[1]) : null;
+      if (back) leg.load = back;
+      leg.stage = 'back';
+      this.path = [];
+      this.repathTimer = 0;
+      return;
+    }
+    if (!store) {
+      // The store is gone: unload at once (in the field) and stop trading.
+      this.ctx.adjustStock?.(this.owner, leg.load);
+      leg.load = {};
+      this.finishOrder();
+      return;
+    }
+    if (!this.approachPoint(store.pos.x, store.pos.z, (store.radius ?? 1) + 1.4)) return;
+    if (leg.stage === 'back') {
+      this.ctx.adjustStock?.(this.owner, leg.load);
+      leg.load = {};
+      leg.stage = 'load';
+    }
+    // At the store: load the next trip's surplus, or wait for it; stop once the partner takes nothing more.
+    const offer = this.ctx.barterOffer?.(this.owner, leg.heritageId);
+    if (!offer) {
+      this.finishOrder();
+      return;
+    }
+    const stock = this.ctx.getPlayer(this.owner)?.resources;
+    if (!stock || stock[offer.resource] < offer.amount) return;
+    this.ctx.adjustStock?.(this.owner, { [offer.resource]: -offer.amount });
+    leg.load = { [offer.resource]: offer.amount };
+    leg.stage = 'go';
+    this.path = [];
+    this.repathTimer = 0;
+  }
+
+  /** The merchant's store: the order's own, or else the nearest standing store that takes food. */
+  private barterStore(order: Order): { id: number; pos: { x: number; z: number }; radius?: number } | null {
+    const own = order.entityId === undefined ? undefined : this.ctx.buildings.get(order.entityId);
+    if (own && !own.dead && own.owner === this.owner && own.constructionComplete) return own;
+    let best: any = null;
+    let bestD = Infinity;
+    for (const b of this.ctx.buildings.values()) {
+      if (b.dead || b.owner !== this.owner || !b.constructionComplete || !b.dropTypes?.includes('food')) continue;
+      const d = distance2D(this.pos.x, this.pos.z, b.pos.x, b.pos.z);
+      if (d < bestD) {
+        best = b;
+        bestD = d;
+      }
+    }
+    if (best) order.entityId = best.id;
+    return best;
+  }
+
   private updateTrade(order: Order): void {
     const target = order.entityId === undefined ? undefined : this.ctx.buildings.get(order.entityId);
     if (!target || target.dead || target.owner !== this.owner) {
@@ -2272,7 +2407,10 @@ export class Unit {
       pos: { x: this.pos.x, y: this.pos.y, z: this.pos.z },
       yaw: this.yaw,
       hp: this.hp,
-      orders: this.orderQueue.map((o) => ({ ...o })),
+      orders: this.orderQueue.map((o) => ({
+        ...o,
+        barter: o.barter ? { ...o.barter, load: { ...o.barter.load } } : undefined,
+      })),
       targetEntityId: this.targetEntityId,
       attackCooldown: this.attackCooldown,
       gatherCarry: { ...this.gatherCarry },

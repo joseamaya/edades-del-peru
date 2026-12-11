@@ -358,9 +358,10 @@ export const m1Caral: MissionDef = {
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // Caral-Supe: no metallurgy, no documented war and no permanent market (fairs were temporary), so the
-  // player builds dwellings, storehouses and fields, and trains workers and scouts only.
+  // player builds dwellings, storehouses and fields, and trains workers, scouts and merchants only.
   allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM],
-  allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT],
+  // The merchant walks the barter route to Lurihuasi: on foot, with no pack animals in the Late Archaic.
+  allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT],
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
   allowedTechs: ['cotton_nets', 'caral_shicras', 'caral_trade'],
   // «Troje» is a highland-storage word and «Plaza Mayor» a colonial urban term; Caral's fields were
@@ -472,7 +473,8 @@ export const m1Caral: MissionDef = {
       title: 'Acto II · Teje redes de algodón en el depósito comunal para los pescadores de Áspero',
     },
     // Lurihuasi, a collection point of the valley's surpluses (ZAC 2025): the coast's fish goes up and comes
-    // back as cotton fibre. Optional, so the act never waits on it; it ends after three barters.
+    // back as cotton fibre. The communal store's merchants (Intercambio Interregional) make the round trips;
+    // the objective is met after three barters and the route stays open. Optional: the act never waits on it.
     {
       id: 'obj_lurihuasi',
       kind: 'deliver',
@@ -485,7 +487,7 @@ export const m1Caral: MissionDef = {
       radius: 18,
       optional: true,
       hidden: true,
-      title: `Acto II · Lleva pescado a Lurihuasi y vuelve con fibra de algodón (trueque desde su ficha)`,
+      title: 'Acto II · Envía comerciantes a Lurihuasi: pescado seco a cambio de fibra de algodón',
     },
     {
       id: 'a2_excedente',
@@ -723,7 +725,7 @@ export const m1Caral: MissionDef = {
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
         {
           type: 'dialogue',
-          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi reúne los excedentes del valle. Lleva allí pescado seco con un obrero y vuelve con fibra de algodón: selecciona Lurihuasi para hacer el trueque.',
+          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi reúne los excedentes del valle. Con Intercambio Interregional, el depósito comunal forma comerciantes: envíalos a Lurihuasi (clic derecho sobre el pueblo o desde su ficha) y llevarán pescado seco y volverán con fibra de algodón, viaje tras viaje.',
         },
         // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
         {

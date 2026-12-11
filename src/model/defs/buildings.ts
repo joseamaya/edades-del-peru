@@ -85,6 +85,8 @@ export const BUILDING_DEFS: Record<BuildingKind, BuildingDef> = {
     minEra: Era.FORMATIVE,
     isDropsite: true,
     dropTypes: ['food'],
+    // Caral's communal store sends its merchants out (the unit is Caral-only and gated by its trade tech).
+    trainable: [UnitKind.MERCHANT],
     eraModel: {
       [Era.FORMATIVE]: { type: 'mill_steam', scale: 1 },
       [Era.REGIONAL_STATES]: { type: 'mill_imperial', scale: 1 },
