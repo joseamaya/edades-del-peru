@@ -91,6 +91,8 @@ test('a tech-only civ sees its unique technology', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     g.players[0].resources = { food: 9999, wood: 9999, silver: 9999, stone: 9999 };
+    // Intercambio Interregional follows Redes de algodón; the panel hides a tech whose requirements are pending.
+    g.players[0].techs.add('cotton_nets');
     const c = g.playerCenter(0);
     const center = g.spawnScriptedBuilding('center', 0, c.x + 10, c.z + 2);
     g.selectedUnits = [];
