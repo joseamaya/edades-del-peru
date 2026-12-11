@@ -3,6 +3,7 @@ import {
   planCaralValley,
   planCaralValleyFauna,
   planCaralValleyProps,
+  planCaralReedBeds,
   type CaralValleyQuery,
   type CaralValleyPlan,
 } from '../src/model/defs/caralValley';
@@ -123,6 +124,23 @@ describe('Caral valley plan', () => {
       expect(['totora', 'cana_brava', 'carrizo']).toContain(p.id);
       expect(plan.fields.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < f.size / 2)).toBe(false);
     }
+  });
+
+  it('plans cane brakes on the Supe banks as fibre, deterministic and clear of the water and the base', () => {
+    const river = valleyQuery({ isWater: supe });
+    const beds = planCaralReedBeds(7, BASE, river);
+    expect(planCaralReedBeds(7, BASE, river)).toEqual(beds);
+    expect(beds.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(beds.map((b) => b.species))).toEqual(new Set(['cana_brava', 'carrizo']));
+    for (const [i, b] of beds.entries()) {
+      expect(river.isWater(b.x, b.z)).toBe(false);
+      expect(Math.min(Math.abs(b.x - SUPE.west), Math.abs(b.x - SUPE.east))).toBeLessThan(6);
+      expect(Math.hypot(b.x - BASE.x, b.z - BASE.z)).toBeGreaterThanOrEqual(12);
+      for (const other of beds.slice(i + 1)) expect(Math.hypot(other.x - b.x, other.z - b.z)).toBeGreaterThanOrEqual(8);
+    }
+    // The wetland beds at the mouth are totora.
+    const wet = valleyQuery({ isWater: (x, z) => supe(x) || (z > 245 && z < 252) });
+    expect(planCaralReedBeds(7, BASE, wet).some((b) => b.species === 'totora')).toBe(true);
   });
 
   it('places deterministic riparian deer groups and bird flocks near water, clear of the base', () => {

@@ -131,6 +131,10 @@ import {
   planCaralCoastFauna,
   planCaralValleyFauna,
   planCaralValleyProps,
+  planCaralReedBeds,
+  CARAL_REED_BED_FIBRE,
+  CARAL_REED_BED_RADIUS,
+  type CaralReedBed,
   type CaralValleyPlan,
   type CaralValleyQuery,
 } from '../model/defs/caralValley';
@@ -2271,7 +2275,14 @@ export class WorldViewDecor {
       const base = this.game.caralValleyBase ?? this.game.playerCenter(0);
       const suppressedProps = new Set(this.game.siteDef.environs.suppressPropIds ?? []);
       placements = placements.filter((p) => !suppressedProps.has(p.id));
-      placements.push(...planCaralValleyProps(this.game.settings.mapSeed, base, this.caralValleyQuery()));
+      // The reeds standing where a cane brake or reed bed is are that bed's plants: the fibre node draws them.
+      const beds = this.caralReedBeds(base);
+      placements.push(
+        ...planCaralValleyProps(this.game.settings.mapSeed, base, this.caralValleyQuery()).filter(
+          (p) =>
+            p.id === 'achupalla' || !beds.some((bed) => Math.hypot(bed.x - p.x, bed.z - p.z) < CARAL_REED_BED_RADIUS),
+        ),
+      );
       const suppressedFauna = new Set(this.game.siteDef.environs.suppressFaunaIds ?? []);
       fauna = fauna.filter((f) => !suppressedFauna.has(f.id));
       // Riparian deer and birds first, so the wildlife cap never drops them.
@@ -2576,6 +2587,12 @@ export class WorldViewDecor {
     };
   }
 
+  /** Caral's cane brakes and reed beds, planned once from the seed and the terrain (`planCaralReedBeds`). */
+  caralReedBeds(base: { x: number; z: number }): CaralReedBed[] {
+    this.game.caralReedBeds ??= planCaralReedBeds(this.game.settings.mapSeed, base, this.caralValleyQuery());
+    return this.game.caralReedBeds;
+  }
+
   /** Open ground just west of the Anfiteatro, derived from the authored proxy. */
   caralValleySiteTarget(): { x: number; z: number } | null {
     const anf = this.game.siteDef?.heritageProxies.find(
@@ -2619,6 +2636,15 @@ export class WorldViewDecor {
           );
           this.game.resourceNodes.set(node.id, node);
           this.game.registerResourceObstacle(node.id, grove.x, grove.z, 'tree');
+        }
+        // The cane brakes and reed beds along the Supe: fibre for the quincha and the shicras.
+        for (const bed of this.caralReedBeds(this.game.caralValleyBase ?? { x, z })) {
+          const node = new ResourceNode('tree', bed.x, bed.z, CARAL_REED_BED_FIBRE);
+          node.reed = bed.species;
+          node.pos.y = this.game.terrain.getHeight(bed.x, bed.z);
+          this.game.attachResourceNode(node, this.game.mapProfile.baseMapType, this.game.trees);
+          this.game.resourceNodes.set(node.id, node);
+          this.game.registerResourceObstacle(node.id, bed.x, bed.z, 'tree');
         }
       }
     }

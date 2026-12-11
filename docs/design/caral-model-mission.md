@@ -298,6 +298,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   (`CHUPACIGARRO_MOUND`, `MIRAYA_MOUND`), each a small pyramidal building with two dwellings and a minimap
   label. The riparian deer and birds, the totora and cane, the lomas' achupallas and the Supe's summer flood
   were already on the map.
+- **Cane brakes and reed beds are fibre**: ten or so stands of caña brava and carrizo on the Supe's banks
+  and totora in the wetlands at its mouth (`planCaralReedBeds`) are tree-kind nodes with their plant
+  (`ResourceNode.reed`, saved with the node), 120 each, cut for the game's wood (the quincha's canes and the
+  shicras' fibre). They are drawn with the vegetation kit's clump, larger than the scenery's reeds, which keep
+  clear of them; a click anywhere inside the stand picks it. The rest of the riverbank reeds stay scenery.
 - **Riparian groves are wood**: the algarrobos and willows of the valley's groves (`planGrovePlacements`) are
   tree resource nodes with their species (`ResourceNode.variant`, saved with the node), 180 wood each,
   spawned on a new game headless too; a loaded save already holds them. Every tree the player sees can be

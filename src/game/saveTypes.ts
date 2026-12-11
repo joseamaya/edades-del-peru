@@ -1,4 +1,5 @@
 import type { TreeVariant } from '../model/defs/profiles';
+import type { ReedSpecies } from '../model/defs/caralValley';
 import type {
   Order,
   OrderTarget,
@@ -106,6 +107,8 @@ export interface ResourceNodeSave {
   scale?: number;
   /** An authored tree's species (Caral's riparian groves); absent means the map profile picks. */
   variant?: TreeVariant;
+  /** A cane brake or reed bed's plants (Caral's riverbanks). */
+  reed?: ReedSpecies;
 }
 
 export interface PlayerSave {

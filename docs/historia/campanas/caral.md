@@ -201,6 +201,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Asamblea comunal en la Plaza Central                                                | Abstracción del juego; las plazas documentadas albergaron reuniones y ferias |
 | Población de Caral (1000–3000 personas)                                             | Estimación según el autor         |
 | Madera del juego como caña brava y fibra vegetal de las shicras                     | Abstracción del recurso           |
+| Cañaverales de caña brava y carrizo en las orillas y totorales en la desembocadura, que se cortan como madera | Abstracción del recurso; las plantas y sus usos están documentados (monte ribereño, oconales) |
 | Nombres de personas                                                                 | No documentado; no se inventan    |
 | Que la gente de Áspero fundara Caral (la misión empieza en Áspero sin nada en el valle) | Suposición del juego; Áspero es coetáneo y ninguna fuente afirma que fundara Caral |
 | Terraza de Caral Alto vacía hasta el acto III                                       | Abstracción del juego (secuencia de juego, no cronología) |

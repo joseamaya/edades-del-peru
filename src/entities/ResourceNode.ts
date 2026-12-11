@@ -4,6 +4,7 @@ import type { ResourceKey } from '../core/types';
 import type { ResourceNodeSave } from '../game/saveTypes';
 import type { ResourceNodeView } from '../rendering/ResourceNodeView';
 import type { TreeVariant } from '../model/defs/profiles';
+import type { ReedSpecies } from '../model/defs/caralValley';
 
 /** Resource node simulation state; the model lives in ResourceNodeView. */
 export class ResourceNode {
@@ -23,6 +24,8 @@ export class ResourceNode {
   treeSlot = -1;
   /** A tree's species when the map authors it (Caral's riparian algarrobos and willows); else the profile picks. */
   variant?: TreeVariant;
+  /** A cane brake or reed bed (Caral's riverbanks): fibre cut like a tree, drawn as its plants. */
+  reed?: ReedSpecies;
   nodeView: ResourceNodeView | null = null;
 
   constructor(kind: ResourceNode['kind'], x: number, z: number, amount: number) {
@@ -82,6 +85,7 @@ export class ResourceNode {
       maxAmount: this.maxAmount,
       ...(this.scale !== 1 ? { scale: this.scale } : {}),
       ...(this.variant ? { variant: this.variant } : {}),
+      ...(this.reed ? { reed: this.reed } : {}),
     };
   }
 
@@ -91,6 +95,7 @@ export class ResourceNode {
     this.amount = s.amount;
     this.scale = s.scale ?? 1;
     this.variant = s.variant;
+    this.reed = s.reed;
     this.nodeView?.syncHuntHerd();
   }
 

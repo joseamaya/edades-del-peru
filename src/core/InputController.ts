@@ -1,3 +1,4 @@
+import type { ReedSpecies } from '../model/defs/caralValley';
 import type { Game } from './Game';
 import type { CrewLabel } from '../rendering/SiteCrew';
 import * as THREE from 'three';
@@ -23,6 +24,8 @@ import { facing, slotToWorld } from '../campaign/waveFormation';
 
 /** Click radius of a fishing ground: its outer ring of ripples (ResourceNodeView.buildFish). */
 const FISHING_PICK_RADIUS = 2.6;
+const REED_PICK_RADIUS = 2.2;
+const REED_PICK_HEIGHT = 1.2;
 
 /**
  * DOM input, picking, placement and keyboard shortcuts. It drives the same
@@ -36,6 +39,12 @@ const NODE_INFO: Record<ResourceNode['kind'], { name: string; icon: string }> = 
   hunt: { name: 'Caza', icon: '🦌' },
   fishing: { name: 'Banco de peces', icon: '🐟' },
   berry: { name: 'Arbusto', icon: '🫐' },
+};
+/** Caral's cane brakes and reed beds: cut for the quincha's canes and the shicras' fibre. */
+const REED_INFO: Record<ReedSpecies, { name: string; icon: string }> = {
+  cana_brava: { name: 'Cañaveral de caña brava', icon: '🎋' },
+  carrizo: { name: 'Carrizal', icon: '🎋' },
+  totora: { name: 'Totoral', icon: '🌾' },
 };
 
 const WALL_SEGMENT_SPACING = 2;
@@ -329,7 +338,7 @@ export class InputController {
   private computeHover(picked: PickResult): { icon: string; title: string; detalle: string } | null {
     if (picked.resource) {
       const node = picked.resource;
-      const ni = NODE_INFO[node.kind];
+      const ni = node.reed ? REED_INFO[node.reed] : NODE_INFO[node.kind];
       const cannotGather = this.game.selectedUnits.length > 0 && !this.hasSelectedWorker();
       return {
         icon: ni.icon,
@@ -800,6 +809,7 @@ export class InputController {
     this.game.trees.raycast(this.raycaster, treeHits);
     this.game.quarries?.raycast(this.raycaster, treeHits);
     this.game.pacae?.raycast(this.raycaster, treeHits);
+    for (const mgr of Object.values(this.game.reeds)) mgr.raycast(this.raycaster, treeHits);
     for (const th of treeHits) {
       if (th.dist < bestD) {
         const n = this.game.resourceNodes.get(th.id);
@@ -807,6 +817,22 @@ export class InputController {
           bestD = th.dist;
           best = n;
         }
+      }
+    }
+    if (best) return best;
+    // A cane brake is a stand of thin stems the ray mostly slips through: a click inside the stand,
+    // at about chest height, picks it.
+    for (const n of this.game.resourceNodes.values()) {
+      if (!n.reed || n.dead) continue;
+      const ray = this.raycaster.ray;
+      if (Math.abs(ray.direction.y) < 1e-4) continue;
+      const t = (n.pos.y + REED_PICK_HEIGHT - ray.origin.y) / ray.direction.y;
+      if (t <= 0 || t >= bestD) continue;
+      const x = ray.origin.x + ray.direction.x * t;
+      const z = ray.origin.z + ray.direction.z * t;
+      if (Math.hypot(n.pos.x - x, n.pos.z - z) < REED_PICK_RADIUS) {
+        bestD = t;
+        best = n;
       }
     }
     if (best) return best;

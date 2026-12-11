@@ -21,6 +21,21 @@ describe('headless simulation entities', () => {
     expect(new ResourceNode('well', 0, 0, 100).toSave().scale).toBeUndefined();
   });
 
+  it('keeps a cane brake’s plant and a grove tree’s species across a save', () => {
+    const brake = new ResourceNode('tree', 5, 6, 120);
+    brake.reed = 'totora';
+    const tree = new ResourceNode('tree', 7, 8, 180);
+    tree.variant = 'sauce';
+    for (const node of [brake, tree]) {
+      const save = node.toSave();
+      const loaded = new ResourceNode('tree', save.x, save.z, save.amount);
+      loaded.applySave(save);
+      expect(loaded.reed).toBe(node.reed);
+      expect(loaded.variant).toBe(node.variant);
+    }
+    expect(new ResourceNode('tree', 0, 0, 100).toSave()).not.toHaveProperty('reed');
+  });
+
   it('takes a named commander gender over the unit-id split', () => {
     const manco = new Unit(UnitKind.SOLDIER, 0, Era.TAHUANTINSUYO, noBuildContext, 2);
     expect(manco.gender).toBe('female');
