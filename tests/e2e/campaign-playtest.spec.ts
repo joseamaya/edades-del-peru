@@ -1228,8 +1228,8 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
   expect(errors).toEqual([]);
 });
 
-test('plays m3 Moche with real movement, the canal and the exchange', async ({ page }) => {
-  test.setTimeout(300_000);
+test('plays m3 Moche with real movement, the Luna works and the elite exchange', async ({ page }) => {
+  test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -1258,15 +1258,15 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     let carrier = workers[0];
     const quarry = workers.slice(1);
     const quarryIds = quarry.map((u) => u.id);
-    // The starting ring around the camp is the short, reachable silver run; the army holds the plaza.
     const base = g.playerCenter(0) as { x: number; z: number };
+    // Two men stay at the camp: the Recuay raids and the AI's own attacks go for the workers and the fields.
+    const guards = fighters.slice(0, 2);
     g.toggleCanal();
-    // The army advances fighting, as a player orders it (attack-move); the carrier just walks.
     const fight = (x: number, z: number) =>
       g.executeCommand(
         {
           kind: 'order',
-          unitIds: fighters.filter((u) => !u.dead).map((u) => u.id),
+          unitIds: fighters.filter((u) => !u.dead && !guards.includes(u)).map((u) => u.id),
           order: { kind: 'attack_move', target: { x, z } },
           clear: true,
         },
@@ -1274,8 +1274,29 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
       );
     fight(anchor.x, anchor.z);
     bot.move([carrier.id], anchor.x, anchor.z);
-    // Like a player, raise a barracks at once and keep training warriors from the spare treasury: the
-    // valley is defended for the whole mission, not only with the starting column.
+    // Retask the crew to a resource, even when it is already gathering another one: a carrying worker
+    // delivers its load before starting on the new node.
+    const retask = (ids: number[], resource: string) => {
+      for (const id of ids) {
+        const u = g.units.get(id);
+        if (!u || u.dead) continue;
+        // A worker carrying a load or walking it to the dropsite finishes its run first: clearing that
+        // order would strand it at the node with no capacity left.
+        if (u.carryCountNow() > 0 || u.orderQueue[0]?.kind === 'deliver') continue;
+        const node = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
+          .sort(
+            (a, b) => Math.hypot(a.pos.x - base.x, a.pos.z - base.z) - Math.hypot(b.pos.x - base.x, b.pos.z - base.z),
+          )[0];
+        if (node)
+          g.executeCommand(
+            { kind: 'order', unitIds: [id], order: { kind: 'gather', entityId: node.id }, clear: true },
+            false,
+          );
+      }
+    };
+    // Like a player, raise a barracks and keep training warriors: the valley is defended for the whole
+    // mission, not only with the starting column.
     const barracksSpot = g.findFreeSpot(base.x + 10, base.z - 8, 5);
     if (barracksSpot)
       g.executeCommand({ kind: 'place', building: 'barracks', x: barracksSpot.x, z: barracksSpot.z }, false);
@@ -1284,21 +1305,29 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     ) as any;
     const mason = quarry[0];
     if (barracks && mason) bot.build([mason.id], barracks.id);
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center' && !b.dead) as any;
     const train = () => {
-      if (!barracks?.constructionComplete || barracks.dead) return;
-      if (mason && !mason.dead && quarryIds.indexOf(mason.id) >= 0 && mason.orderQueue[0]?.kind === 'build') {
-        // The mason goes back to the silver once the barracks stands.
-        mason.clearOrders?.();
-      }
-      if ((barracks.productionQueue?.length ?? 0) < 2)
+      // Soldiers cost wood the works and the exchange also need: keep a reserve, like a player watching
+      // the store while the barracks trains.
+      const woodSpare = g.players[0].resources.wood > 280;
+      if (barracks?.constructionComplete && !barracks.dead && woodSpare && (barracks.productionQueue?.length ?? 0) < 2)
         g.executeCommand({ kind: 'train', buildingId: barracks.id, unit: 'soldier' }, false);
+      // Keep a working crew: the raids and the AI's attacks kill workers, and the works and the exchange
+      // still need hands.
+      if (center && !center.dead) {
+        const alive = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker').length;
+        if (alive < 5 && (center.productionQueue?.length ?? 0) < 2)
+          g.executeCommand({ kind: 'train', buildingId: center.id, unit: 'worker' }, false);
+      }
       for (const u of g.units.values()) {
         if (u.owner === 0 && !u.dead && u.kind === 'soldier' && !fighters.includes(u)) fighters.push(u);
+        if (u.owner === 0 && !u.dead && u.kind === 'worker' && u.id !== carrier.id && !quarryIds.includes(u.id))
+          quarryIds.push(u.id);
       }
     };
     bot.gather(
       quarryIds.filter((id) => id !== mason?.id),
-      'silver',
+      'stone',
       base,
     );
 
@@ -1325,18 +1354,23 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
     }
     const sown = bot.state('a1_campos');
 
-    // Act II: the adobes (stone in the game) are handed over at the Luna, then the crew fills the old temple.
-    const adobes = m.def.objectives.find((o: any) => o.id === 'a2_adobes');
-    const lunaWork = g.resolveMissionPoint(adobes.pos) as { x: number; z: number };
-    const crewIds = [carrier.id, ...farmers.map((u) => u.id)];
-    // The adobes are made, not taken from the stock: the crew quarries them first (the farmers leave the
-    // fields they started tending once their farms stood).
+    // Act II: the Depósito, the stone haul to the stockpile and the Luna's two work turns.
+    const millSpot = g.findFreeSpot(base.x + 18, base.z + 10, 4);
+    if (millSpot) g.executeCommand({ kind: 'place', building: 'mill', x: millSpot.x, z: millSpot.z }, false);
+    const mill = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'mill' && !b.dead) as any;
+    if (mill && quarry[1]) bot.build([quarry[1].id], mill.id);
+    let millWait = 0;
+    while (mill && !mill.constructionComplete && millWait < 120 && !bot.ended()) {
+      bot.run(5);
+      train();
+      millWait += 5;
+    }
+    // The starting food and wood already cover their share; the stone for the adobes is quarried.
     let making = 0;
     let first = true;
-    while (bot.resources().stone < 160 && making < 300 && !bot.ended()) {
-      for (const id of crewIds) {
+    while (bot.resources().stone < 260 && making < 480 && !bot.ended()) {
+      for (const id of quarryIds) {
         const u = g.units.get(id);
-        // An idle worker still holding a partial load goes back to the quarry too, as a player sends it.
         if (!u || u.dead || (!first && u.orderQueue.length > 0)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
@@ -1354,23 +1388,36 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
       train();
       making += 3;
     }
-    bot.move(crewIds, lunaWork.x, lunaWork.z);
-    let hauling = 0;
-    let adobeLoads = 0;
-    while (bot.state('a2_adobes') !== 'completed' && hauling < 120 && !bot.ended()) {
-      if (bot.deliver('moche_huaca_luna')) adobeLoads++;
-      bot.run(1);
-      hauling += 1;
+    const deposito = bot.state('a2_deposito');
+    const acopio = bot.state('a2_acopio');
+    const start = m.callableAt('moche_huaca_luna')[0];
+    if (!start?.ready) {
+      return {
+        setup: true,
+        aborted: 'start not ready',
+        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, bot.state(o.id)])),
+        resources: { ...bot.resources() },
+        time: bot.time(),
+      };
     }
-    let building = 0;
-    while (bot.state('a2_obra') !== 'completed' && building < 120 && !bot.ended()) {
-      bot.move(crewIds, lunaWork.x, lunaWork.z);
-      bot.run(5);
-      train();
-      building += 5;
-    }
-    const rebuilt = bot.state('a2_obra');
-    const phaseAfterWork = g.sitePhase;
+    m.activateObjective(start.def.id);
+    const work = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_obra_relleno').pos);
+    const crewIds = [carrier.id, ...quarryIds];
+    const runWork = (id: string, cap: number) => {
+      let waited = 0;
+      while (bot.state(id) !== 'completed' && waited < cap && !bot.ended()) {
+        bot.move(crewIds, work.x, work.z);
+        bot.run(5);
+        train();
+        waited += 5;
+      }
+    };
+    runWork('a2_obra_relleno', 120);
+    const fill = bot.state('a2_obra_relleno');
+    const phaseAfterFill = g.sitePhase;
+    runWork('a2_obra_templo', 120);
+    const temple = bot.state('a2_obra_templo');
+    const phaseAfterTemple = g.sitePhase;
     // The farmers go back to the fields; the carrier waits for the exchange.
     for (const [i, farmer] of farmers.entries()) {
       if (farms[i] && !farms[i].dead)
@@ -1387,22 +1434,58 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
       bot.run(5);
       train();
       fight(anchor.x, anchor.z);
-      bot.gather(
-        quarryIds.filter((id) => id !== mason?.id || barracks?.constructionComplete),
-        'silver',
-        base,
-      );
+      retask(quarryIds, 'silver');
       waited += 5;
     }
     const held = bot.state('obj_huacas');
-    // The carrier walked to the Luna's working tiers for the adobes and stayed with the crew.
-    const reached = Math.hypot(carrier.pos.x - lunaWork.x, carrier.pos.z - lunaWork.z) < 14;
 
-    // Stand the army between the plaza and the Huaca de la Luna: the hand-over anchor is the huaca, but
-    // its 18 m radius reaches this point, so the carrier is not alone in front of the next wave.
-    const trade = m.def.objectives.find((o: any) => o.id === 'obj_intercambio');
-    const luna = g.resolveMissionPoint(trade.pos);
-    const safe = { x: (luna.x + anchor.x) / 2, z: (luna.z + anchor.z) / 2 };
+    // Bring the stores up for the Act IV buildings and the exchange: the barracks, the mill and the smelter
+    // have already spent most of the opening wood.
+    let stocking = 0;
+    while ((bot.resources().wood < 340 || bot.resources().silver < 800) && stocking < 600 && !bot.ended()) {
+      retask(quarryIds, bot.resources().wood < 400 ? 'wood' : 'silver');
+      bot.run(5);
+      train();
+      stocking += 5;
+    }
+
+    // Act IV: the Moche metallurgy at the barracks, the Plaza de intercambio, then the hand-over at the core.
+    let builder = [...g.units.values()].find(
+      (u: any) => u.owner === 0 && !u.dead && u.kind === 'worker' && u.id !== carrier.id,
+    ) as any;
+    const feria = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_feria').pos);
+    const marketSpot = g.findFreeSpot(feria.x, feria.z, 4);
+    if (marketSpot) g.executeCommand({ kind: 'place', building: 'market', x: marketSpot.x, z: marketSpot.z }, false);
+    const market = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'market' && !b.dead) as any;
+    if (market && builder) bot.build([builder.id], market.id);
+    let marketWait = 0;
+    while (market && !market.constructionComplete && marketWait < 120 && !bot.ended()) {
+      if (!builder || builder.dead) {
+        builder = [...g.units.values()].find(
+          (u: any) => u.owner === 0 && !u.dead && u.kind === 'worker' && u.id !== carrier.id,
+        ) as any;
+        if (builder) bot.build([builder.id], market.id);
+      }
+      bot.run(5);
+      train();
+      marketWait += 5;
+    }
+    let researched = false;
+    let workshopWait = 0;
+    while (
+      (!researched || bot.state('a4_metalurgia') !== 'completed' || bot.state('a4_feria') !== 'completed') &&
+      workshopWait < 240 &&
+      !bot.ended()
+    ) {
+      if (!researched) researched = bot.research('moche_metallurgy');
+      bot.run(5);
+      train();
+      bot.gather(quarryIds, 'silver', base);
+      workshopWait += 5;
+    }
+    const metalurgia = bot.state('a4_metalurgia');
+    const plaza = bot.state('a4_feria');
+    const core = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'obj_intercambio').pos);
     // The plaza fight can cost the carrier: like a player, send another worker once the plaza is held.
     if (carrier.dead) {
       const spare = quarry.find((u) => !u.dead);
@@ -1411,98 +1494,90 @@ test('plays m3 Moche with real movement, the canal and the exchange', async ({ p
         quarryIds.splice(quarryIds.indexOf(spare.id), 1);
       }
     }
-    fight(safe.x, safe.z);
-    bot.move([carrier.id], safe.x, safe.z);
-    bot.run(18);
-    const deliverUntil = (objectiveId: string, cap = 60): number => {
+    fight(anchor.x, anchor.z);
+    // The optional 400 is a separate hand-over at the plaza; the required 250 closes the mission at the core.
+    const deliverAt = (heritage: string, objectiveId: string, point: { x: number; z: number }, cap = 600) => {
       let handed = 0;
       let extra = 0;
       while (bot.state(objectiveId) !== 'completed' && extra < cap && !bot.ended()) {
-        // The hand-over is instant: do not wait between loads if the silver is already in the treasury.
-        if (bot.deliver('moche_huaca_luna')) handed++;
+        if (carrier.dead) {
+          const spare = quarry.find((u) => !u.dead);
+          if (spare) {
+            carrier = spare;
+            quarryIds.splice(quarryIds.indexOf(spare.id), 1);
+          }
+        }
+        if (!carrier.dead && Math.hypot(carrier.pos.x - point.x, carrier.pos.z - point.z) > 20)
+          bot.move([carrier.id], point.x, point.z);
+        if (bot.deliver(heritage)) handed++;
         bot.run(0.25);
-        if (handed % 4 === 0) bot.gather(quarryIds, 'silver', base);
-        if (Math.round(extra * 4) % 20 === 0) train();
+        if (Math.round(extra * 4) % 20 === 0) {
+          // Only idle workers are sent, to the silver near the camp: clearing a walker's order every tick
+          // would reset its approach, and the nodes by the site can sit inside the keepout.
+          bot.gather(quarryIds, 'silver', base);
+          train();
+        }
         extra += 0.25;
       }
       return handed;
     };
-    // One burst charges the required 250; the optional 400 is credited in parallel and stays open
-    // until the player chooses to close the act (the unit test proves the 400 itself is reachable).
-    const gateBefore = JSON.stringify(g.deliveryGate('moche_huaca_luna'));
-    const carrierState = {
-      dead: carrier.dead,
-      dist: Math.round(Math.hypot(carrier.pos.x - luna.x, carrier.pos.z - luna.z)),
-    };
-    const handed = deliverUntil('obj_intercambio', 600);
+    // The optional 400 at the plaza is reachable before the required 250 (tests/moche-acts.test.ts
+    // completes it); the playtest walks the required path to the victory and leaves the optional open.
+    bot.move([carrier.id], core.x, core.z);
+    bot.run(5);
+    const handed = deliverAt('moche_nucleo_urbano', 'obj_intercambio', core);
     const required = m.getObjectiveState('obj_intercambio');
     const optional = m.getObjectiveState('bonus_intercambio');
-    const optionalProgress = new Map(m.toSave().delivered ?? []).get('bonus_intercambio') ?? 0;
-    const closing = m.def.objectives.find((o: any) => o.id === 'obj_cierre');
-
-    // Back to the plaza: the closing beat gives the optional 400 its window before victory.
-    fight(anchor.x, anchor.z);
-    let heldClose = 0;
-    while (bot.state('obj_cierre') !== 'completed' && heldClose < 160 && !bot.ended()) {
-      bot.run(5);
-      train();
-      fight(anchor.x, anchor.z);
-      heldClose += 5;
-    }
     m.update(1 / 60, bot.time());
     return {
       setup: true,
       sown,
-      adobeLoads,
-      rebuilt,
-      phaseAfterWork,
-      minutes: Math.round(bot.time() / 6) / 10,
-      reached,
+      deposito,
+      acopio,
+      fill,
+      temple,
+      phaseAfterFill,
+      phaseAfterTemple,
       held,
+      metalurgia,
+      plaza,
       handed,
-      gateBefore,
-      carrierState,
-      fightersAlive: fighters.filter((u) => !u.dead).length,
-      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
+      minutes: Math.round(bot.time() / 6) / 10,
       required,
       optional,
-      optionalProgress,
-      closeTitle: closing?.title,
-      close: bot.state('obj_cierre'),
+      optionalProgress: new Map(m.toSave().delivered ?? []).get('bonus_intercambio') ?? 0,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       canal: bot.state('obj_canal'),
-      silver: bot.resources().silver,
-      workersAlive: workers.filter((w) => !w.dead).length,
-
-      workerOrders: workers.map((w) => w.orderQueue[0]?.kind ?? 'idle'),
-      silverNodes: [...g.resourceNodes.values()].filter((n: any) => !n.dead && !n.depleted && n.resource === 'silver')
-        .length,
       won: m.won as boolean | null,
     };
   });
 
   expect(out.setup, JSON.stringify(out)).toBe(true);
-  expect(out.reached, JSON.stringify(out)).toBe(true);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.aborted, JSON.stringify(out)).toBeUndefined();
+  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
   expect(out.site).toBe('moche_site');
   expect(out.canal, JSON.stringify(out)).toBe('completed');
   expect(out.sown, JSON.stringify(out)).toBe('completed');
-  expect(out.adobeLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(4);
-  expect(out.rebuilt, JSON.stringify(out)).toBe('completed');
-  expect(out.phaseAfterWork).toBe('new_temple_fill');
-  expect(out.held).toBe('completed');
+  expect(out.deposito, JSON.stringify(out)).toBe('completed');
+  expect(out.acopio, JSON.stringify(out)).toBe('completed');
+  expect(out.fill, JSON.stringify(out)).toBe('completed');
+  expect(out.temple, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterFill).toBe('new_temple_fill');
+  expect(out.phaseAfterTemple).toBe('new_temple');
+  expect(out.held, JSON.stringify(out)).toBe('completed');
+  expect(out.metalurgia, JSON.stringify(out)).toBe('completed');
+  expect(out.plaza, JSON.stringify(out)).toBe('completed');
   expect(out.handed, JSON.stringify(out)).toBeGreaterThanOrEqual(5);
-  expect(out.required).toBe('completed');
+  expect(out.required, JSON.stringify(out)).toBe('completed');
   expect(out.optional, 'the 400 optional stays open for the player').toBe('activo');
-  expect(out.optionalProgress, 'the required and optional hand-over advance together').toBe(250);
-  expect(out.close, JSON.stringify(out)).toBe('completed');
+  expect(out.optionalProgress, 'the optional is a separate hand-over at the plaza').toBe(0);
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min` });
-  // The four-act path (docs/design/moche-model-mission.md): ~13 min for the bot, which never idles. Lock it so
-  // a change that collapses an act back into a hand-over, or stalls one, is caught.
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(9);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(20);
+  // The four-act path (docs/design/moche-model-mission.md): the bot never idles. Lock the measured band so a
+  // change that collapses an act back into a hand-over, or stalls one, is caught.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(12);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(35);
   expect(errors).toEqual([]);
 });
 

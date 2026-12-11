@@ -18,21 +18,21 @@ const SHOTS = [
   {
     id: 'valle',
     // The canal and the irrigated plots it waters, looking north-west across the valley to the river.
-    cinematic: { center: 'canal', eye: [14, 16, 18], look: [-22, 0, -26], fov: 54, time: 0.62 },
+    cinematic: { center: 'canal', eye: [17.5, 16, 22.5], look: [-27.5, 0, -32.5], fov: 54, time: 0.62 },
   },
-  { id: 'huacas', anchor: 'site', height: 46, time: 0.58 },
+  { id: 'huacas', anchor: 'site', height: 58, time: 0.58 },
   {
     id: 'sierra',
     anchor: 'enemy',
-    cinematic: { eye: [-34, 16, 18], look: [0, 6, 0], fov: 50, time: 0.5 },
+    cinematic: { eye: [-42.5, 16, 22.5], look: [0, 6, 0], fov: 50, time: 0.5 },
   },
   {
     id: 'epilogo',
     anchor: 'site',
-    // The new temple of the Huaca de la Luna, finished when the alliance is sealed.
+    // The new temple of the Huaca de la Luna, finished when the elite exchange is sustained.
     phase: 'new_temple',
     // Late light from the west falls on the Luna's façade.
-    cinematic: { eye: [-42, 20, 38], look: [0, 3, 0], fov: 50, time: 0.66 },
+    cinematic: { eye: [-52.5, 20, 47.5], look: [0, 3, 0], fov: 50, time: 0.66 },
   },
 ];
 const only = cliArg('only', '');

@@ -135,16 +135,18 @@ const BUDGETS = {
   // 2026-12-07: the expedition ramada and the Llalli battery clear their ground of trees, which the scatter
   // places elsewhere in view: kit 20,826 tris / 15 calls (--gpu).
   m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 590, kitTriangles: 21_500, kitDrawCalls: 19 },
-  // Moche valley opening on the 256 m transect: the canal, the huacas and the starting column. Measured
-  // ~550k / 332; first-pass cap with ~6 % headroom. The Moche household dressing (#679) brings the kit
-  // to 5,744 / 6 (the old 4-call cap predated it); the 8-call cap leaves two calls of headroom.
-  // 2026-12-05: the bench now waits for the algarrobo and sauce tree kits, which the kit counter includes:
+  // Moche valley opening on the 320 m map (the 256 m transect stretched ×1.25): the canal, the huacas, the
+  // works' quarries and the starting column. 2026-12-10 software: 530,520 / 352 (kit 115,228 / 22); the
+  // 550k / 125k cap leaves ~4 % / 8 % headroom. The late view measures 501,740 / 429 (kit 113,132 / 10) and
+  // the plaza battle 486,085 / 415 (kit 94,864 / 10). The 2026-12-05 hardware note below predates the 320 m
+  // stretch and the Luna's works.
+  // 2026-12-05: the bench waits for the algarrobo and sauce tree kits, which the kit counter includes:
   // 98,356 / 22 hardware, 88,624 / 22 software (the 12k / 8 cap predated them). The scene measured 765,774 /
   // 278 with `--gpu` (ground cover 200k, 16 rigged units 152k); with the cover culled to the view and far
   // rigs (units 51k): 460,018 / 278 hardware, 436,076 / 275 software. Ratcheted to ~7 % / 6 % headroom.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 490,791 / 350.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m3_moche_recuay: { sceneTriangles: 495_000, sceneDrawCalls: 375, kitTriangles: 105_000, kitDrawCalls: 24 },
+  m3_moche_recuay: { sceneTriangles: 550_000, sceneDrawCalls: 375, kitTriangles: 125_000, kitDrawCalls: 24 },
   // Wari highland opening: the basin, the andenes, the complex and the highland kit. Measured
   // 402,391 / 202 with 85,910 / 16 kit after the Wari household dressing (#679) took the kit from 12 to
   // 16 draws; the scene is two calls over §7's 200-call target. The 20-call cap keeps the fieldstone prop's two and 12 % call headroom
@@ -272,7 +274,7 @@ const BUDGETS = {
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
   // Kit 4,172 / 6 with the Moche household dressing (#679); since the regional ground and trees (#759) the late
   // view holds the coastal grove: 68,072 / 10 on 2026-12-08, capped ~7 % over like the opening.
-  m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 73_000, kitDrawCalls: 11 },
+  m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 125_000, kitDrawCalls: 12 },
   // The Wari frontier with its line and Tiahuanaco influence: measured 510,340 / 337 with 93,798 / 6 kit.
   m4_wari_late: { sceneTriangles: 525_000, sceneDrawCalls: 365, kitTriangles: 100_000, kitDrawCalls: 12 },
   // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target. The same
@@ -292,7 +294,7 @@ const BUDGETS = {
   // Each mission's battle peak (`--stage=battle`, `BATTLE_STAGES`): its own authored waves in period order,
   // fired through `Mission.runTrigger`. First measured 2026-12-07 (`--gpu`); caps ~7 % (tris) / ~8 % (calls) over.
   // m3_moche_recuay: 403,280 / 327, 34 rigs.
-  m3_moche_recuay_battle: { sceneTriangles: 435_000, sceneDrawCalls: 355, kitTriangles: 62_000, kitDrawCalls: 12 },
+  m3_moche_recuay_battle: { sceneTriangles: 510_000, sceneDrawCalls: 440, kitTriangles: 100_000, kitDrawCalls: 12 },
   // m6_chimu_inca: 603,069 / 441, 60 rigs.
   m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 16 },
   // m6b_guerra_civil: 853,544 / 475, 83 rigs.
@@ -381,7 +383,7 @@ const BATTLE_STAGES = {
   // Carmenca, authored at (139, 142) on 256 m and stretched onto the 320 m pilot map.
   m5_yahuar_pampa: { triggers: ['t_pircas', 't_wave_2'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
   // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
-  m3_moche_recuay: { triggers: ['t_obra'], seconds: 20 },
+  m3_moche_recuay: { triggers: ['t_templo'], seconds: 20 },
   m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
   m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },

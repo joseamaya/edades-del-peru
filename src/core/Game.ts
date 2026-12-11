@@ -1400,6 +1400,11 @@ export class Game {
     return this.caralCity ?? this.chavinCity;
   }
 
+  /** The kit city a work turn grows: Caral/Chavín's site city, or the north-coast adobe kit (Moche). */
+  get workCity(): ArchitectureCity | null {
+    return this.kitCity ?? this.mocheCity;
+  }
+
   /**
    * The late city: the Act IV drought marks the final period of Caral and the fields sow a little maize.
    * Any drought level counts: the event itself starts the period, so the fields change with Act IV.

@@ -9,7 +9,7 @@ async function start(page: Page): Promise<void> {
   await page.waitForTimeout(800);
 }
 
-test('m3 loads the authored Huacas de Moche site', { tag: '@smoke' }, async ({ page }) => {
+test('m3 loads the authored Huacas de Moche site on the 320 m map', { tag: '@smoke' }, async ({ page }) => {
   await start(page);
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -27,13 +27,14 @@ test('m3 loads the authored Huacas de Moche site', { tag: '@smoke' }, async ({ p
       procedural: g.landmark?.getObjectByName('moche_huaca')?.name ?? null,
       heritage: g.landmark?.getObjectByName('moche_huaca_luna')?.userData?.heritageId ?? null,
       anchor: g.siteAnchor,
+      mapSize: g.mission.def.map.size,
       proxies: {
         sol: proxy('moche_huaca_sol'),
         luna: proxy('moche_huaca_luna'),
         plaza: proxy('moche_plaza'),
       },
-      lunaWalkable: g.pathfinder.isWalkable(186, 92),
-      facadeFootWalkable: g.pathfinder.isWalkable(172, 92),
+      lunaWalkable: g.pathfinder.isWalkable(232.5, 115),
+      facadeFootWalkable: g.pathfinder.isWalkable(218, 115),
       phase: g.sitePhase,
       anchorWalkable: g.pathfinder.isWalkable(g.siteAnchor.x, g.siteAnchor.z),
       names,
@@ -42,14 +43,15 @@ test('m3 loads the authored Huacas de Moche site', { tag: '@smoke' }, async ({ p
   expect(out.model).toBe('moche_site');
   expect(out.procedural).toBeNull();
   expect(out.heritage).toBe('moche_huaca_luna');
-  expect(out.anchor.x).toBeCloseTo(164, 3);
-  expect(out.anchor.z).toBeCloseTo(108, 3);
-  expect(out.proxies.sol?.x).toBeCloseTo(136, 3);
-  expect(out.proxies.sol?.z).toBeCloseTo(86, 3);
-  expect(out.proxies.luna?.x).toBeCloseTo(186, 3);
-  expect(out.proxies.luna?.z).toBeCloseTo(92, 3);
-  expect(out.proxies.plaza?.x).toBeCloseTo(164, 3);
-  expect(out.proxies.plaza?.z).toBeCloseTo(92, 3);
+  expect(out.mapSize).toBe(320);
+  expect(out.anchor.x).toBeCloseTo(205, 3);
+  expect(out.anchor.z).toBeCloseTo(135, 3);
+  expect(out.proxies.sol?.x).toBeCloseTo(170, 3);
+  expect(out.proxies.sol?.z).toBeCloseTo(107.5, 3);
+  expect(out.proxies.luna?.x).toBeCloseTo(232.5, 3);
+  expect(out.proxies.luna?.z).toBeCloseTo(115, 3);
+  expect(out.proxies.plaza?.x).toBeCloseTo(205, 3);
+  expect(out.proxies.plaza?.z).toBeCloseTo(115, 3);
   expect(out.lunaWalkable).toBe(false);
   expect(out.facadeFootWalkable).toBe(true);
   expect(out.phase).toBe('old_temple');
@@ -84,21 +86,23 @@ test('m3 opens its acts in order, Acts II–IV with their chapter cards', async 
   await expect(card).toContainText('Un templo sobre otro');
   await card.click();
 
-  // The adobes are handed over at the Luna and a worker fills the old temple: Act III.
+  // The Depósito and the stockpile open the Luna's first work turn; the second finishes the temple: Act III.
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const m = g.mission;
-    const work = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_adobes').pos);
     const worker = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker') as any;
-    g.players[0].resources.stone = 300;
+    g.players[0].resources = { food: 1000, wood: 1000, silver: 100, stone: 1000 };
+    g.spawnScriptedBuilding('mill', 0, worker.pos.x + 6, worker.pos.z + 4);
+    const work = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_obra_relleno').pos);
     const dt = 1 / 60;
     let t = 11.3;
-    for (let i = 0; i < Math.ceil(30 / dt) && m.getObjectiveState('a2_obra') !== 'completed'; i++) {
+    for (let i = 0; i < Math.ceil(3 / dt); i++) g.update(dt, t++);
+    const start = m.callableAt('moche_huaca_luna')[0];
+    m.activateObjective(start.def.id);
+    for (let i = 0; i < Math.ceil(45 / dt) && m.getObjectiveState('a2_obra_templo') !== 'completed'; i++) {
       worker.clearOrders();
       worker.pos.set(work.x, g.terrain.getHeight(work.x, work.z), work.z);
-      if (m.getObjectiveState('a2_adobes') === 'activo') g.deliverToHeritage('moche_huaca_luna');
-      g.update(dt, t);
-      t += dt;
+      g.update(dt, t++);
     }
     g.update(dt, t);
   });
@@ -130,7 +134,7 @@ test('m3 opens its acts in order, Acts II–IV with their chapter cards', async 
   await expect(card).toContainText('El intercambio con la sierra');
 });
 
-test('m3 canal and exchange field-card buttons work', { tag: '@smoke' }, async ({ page }) => {
+test('m3 canal, work and exchange field-card buttons work', { tag: '@smoke' }, async ({ page }) => {
   await start(page);
   const bottom = page.locator('#ed-bottom');
   await page.evaluate(() => {
@@ -149,24 +153,34 @@ test('m3 canal and exchange field-card buttons work', { tag: '@smoke' }, async (
     await page.evaluate(() => (window as unknown as { game: any }).game.mission.getObjectiveState('obj_canal')),
   ).toBe('completed');
 
+  // The Luna's card offers «Iniciar construcción» only once the stockpile is in store.
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    // Acts I–II (the plots and the Luna's rebuild) are covered by the act spec and the playtest.
-    for (const id of ['a1_campos', 'a2_adobes', 'a2_obra']) g.mission.objState.set(id, 'completed');
-    const anchor = g.siteAnchor as { x: number; z: number };
-    for (const u of g.units.values())
-      if (u.owner === 0 && !u.dead) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(95 / dt); i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, t);
-      t += dt;
-    }
-    // The mission's hand-over is the card's action: the generic trade button is not duplicated.
-    g.players[0].resources.silver = 300;
+    g.players[0].resources = { food: 1000, wood: 1000, silver: 300, stone: 1000 };
+    for (const id of ['a1_campos', 'a2_deposito', 'a2_acopio']) g.mission.objState.set(id, 'completed');
     g.selectedHeritage = 'moche_huaca_luna';
+    g.hud.update(0.2, 0);
+  });
+  await expect(bottom).toContainText('Iniciar construcción');
+  await page.getByRole('button', { name: /Iniciar construcción/ }).click();
+  expect(
+    await page.evaluate(() => (window as unknown as { game: any }).game.mission.getObjectiveState('a2_obra_relleno')),
+  ).toBe('activo');
+
+  // The exchange is a hand-over at the urban core, not the temple: the card shows the delivery button.
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    for (const id of ['a2_obra_relleno', 'a2_obra_templo', 'obj_huacas', 'a4_metalurgia', 'a4_feria'])
+      m.objState.set(id, 'completed');
+    const trade = m.def.objectives.find((o: any) => o.id === 'obj_intercambio');
+    m.objState.set('obj_intercambio', 'activo');
+    m.objState.set('bonus_intercambio', 'activo');
+    const core = g.resolveMissionPoint(trade.pos);
+    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker') as any;
+    worker.clearOrders();
+    worker.pos.set(core.x, g.terrain.getHeight(core.x, core.z), core.z);
+    g.selectedHeritage = 'moche_nucleo_urbano';
     g.hud.update(0.2, 0);
   });
   await expect(bottom).toContainText('Entregar materiales');
@@ -182,7 +196,7 @@ test('m3 canal and exchange field-card buttons work', { tag: '@smoke' }, async (
   expect(await page.evaluate(() => (window as unknown as { game: any }).game.players[0].resources.silver)).toBe(50);
 });
 
-test('m3 canal, huaca hold and elite exchange complete the mission', async ({ page }) => {
+test('m3 canal, Luna works and elite exchange complete the mission', async ({ page }) => {
   await start(page);
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -214,14 +228,21 @@ test('m3 canal, huaca hold and elite exchange complete the mission', async ({ pa
     g.spawnScriptedBuilding('farm', 0, canalAt.x + 5, canalAt.z + 8);
     step(0.3);
     const phases = [g.sitePhase as string];
-    // Act II: the adobes at the Luna, then the work turn fills the old temple.
-    const work = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_adobes').pos);
-    g.players[0].resources.stone = 300;
-    place(work);
-    for (let i = 0; i < 4; i++) g.deliverToHeritage('moche_huaca_luna');
-    step(0.2);
-    const adobes = m.getObjectiveState('a2_adobes');
-    for (let s = 0; s < 30 && m.getObjectiveState('a2_obra') !== 'completed'; s++) {
+    // Act II: the Depósito, the stockpile and the two work turns.
+    g.spawnScriptedBuilding('mill', 0, worker.pos.x + 6, worker.pos.z + 4);
+    g.players[0].resources = { food: 1000, wood: 1000, silver: 300, stone: 1000 };
+    step(2);
+    const deposito = m.getObjectiveState('a2_deposito');
+    const acopio = m.getObjectiveState('a2_acopio');
+    const start = m.callableAt('moche_huaca_luna')[0];
+    m.activateObjective(start.def.id);
+    const work = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_obra_relleno').pos);
+    for (let s = 0; s < 30 && m.getObjectiveState('a2_obra_relleno') !== 'completed'; s++) {
+      place(work);
+      step(1);
+    }
+    phases.push(g.sitePhase);
+    for (let s = 0; s < 30 && m.getObjectiveState('a2_obra_templo') !== 'completed'; s++) {
       place(work);
       step(1);
     }
@@ -230,37 +251,45 @@ test('m3 canal, huaca hold and elite exchange complete the mission', async ({ pa
     place(g.siteAnchor);
     step(92);
     const hold = m.getObjectiveState('obj_huacas');
-    phases.push(g.sitePhase);
-    g.players[0].resources.silver = 300;
-    for (let i = 0; i < 5; i++) g.makeTrade('moche_huaca_luna');
+    // Act IV: the workshop, the Plaza de intercambio and the hand-over at the urban core.
+    g.players[0].techs.add('moche_metallurgy');
+    const feria = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_feria').pos);
+    g.spawnScriptedBuilding('market', 0, feria.x, feria.z);
+    step(2);
+    const metalurgia = m.getObjectiveState('a4_metalurgia');
+    const plaza = m.getObjectiveState('a4_feria');
+    const core = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'obj_intercambio').pos);
+    place(core);
+    for (let i = 0; i < 5; i++) g.deliverToHeritage('moche_nucleo_urbano');
     step(0.2);
-    phases.push(g.sitePhase);
-    // The closing plaza hold replaced the instant victory; the worker is already in the plaza.
-    step(46);
     return {
       canal,
-      adobes,
-      work: m.getObjectiveState('a2_obra'),
+      deposito,
+      acopio,
+      phases,
       hold,
+      metalurgia,
+      plaza,
       trade: m.getObjectiveState('obj_intercambio'),
       silver: g.players[0].resources.silver,
       won: m.won as boolean | null,
-      phases,
     };
   });
-  // The plots open the adobe yard, the work turn fills the old temple, the plaza holds without changing it and
-  // the exchange finishes the new temple.
-  expect(out.phases).toEqual(['adobe_yard', 'new_temple_fill', 'new_temple_fill', 'new_temple']);
+  // The plots open the adobe yard; the two work turns fill and finish the Luna; the exchange is a trade at
+  // the core and ends the mission with no closing wait.
+  expect(out.phases).toEqual(['adobe_yard', 'new_temple_fill', 'new_temple']);
   expect(out.canal).toBe('completed');
-  expect(out.adobes).toBe('completed');
-  expect(out.work).toBe('completed');
+  expect(out.deposito).toBe('completed');
+  expect(out.acopio).toBe('completed');
   expect(out.hold).toBe('completed');
+  expect(out.metalurgia).toBe('completed');
+  expect(out.plaza).toBe('completed');
   expect(out.trade).toBe('completed');
   expect(out.silver).toBe(50);
   expect(out.won).toBe(true);
 });
 
-test('m3 tutorial waits for the canal and the Luna gates', async ({ page }) => {
+test('m3 tutorial waits for the canal and then teaches the Depósito', async ({ page }) => {
   await start(page);
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -284,9 +313,8 @@ test('m3 tutorial waits for the canal and the Luna gates', async ({ page }) => {
     const canal = g.tutorial?.toSave().stepId ?? null;
     return { first, waiting, canal };
   });
-  // The first tip is the canal itself; it waits for the gate, then the adobes tip follows (it waits for
-  // Act II's delivery goal to open).
+  // The first tip is the canal itself; it waits for the gate, then the Depósito tip follows.
   expect(out.first).toBe('canal');
   expect(out.waiting).toBe('canal');
-  expect(out.canal).toBe('adobes');
+  expect(out.canal).toBe('deposito');
 });

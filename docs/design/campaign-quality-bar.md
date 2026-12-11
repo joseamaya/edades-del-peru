@@ -36,7 +36,7 @@ The human half of the final gate (readability, pacing, audio, the three HUD view
 | Opening     | A narrated intro and a briefing with the mission's own art (or a neutral backdrop), chapter-card and epilogue images captured in engine and documented as such.                              |
 | Art         | New models and images carry `confidence` and pass a recorded human review; PROVENANCE and the dossier certainty table agree.                                                                 |
 | Performance | The mission's opening (and, when its late game fills the screen, its late view) is in `scripts/bench_scene.mjs` and passes `yarn bench:check`; `dist/` stays under its budget.               |
-| Scale       | A model mission uses a 256 m map and painted ground sampled every 2 m; its worker crosses in 130–160 s. The documented 320 m exceptions (Yahuar Pampa, Caral, Chavín) use 0.9 and ~2.5 m ground. `tests/campaign-scale.test.ts` enforces both. |
+| Scale       | A model mission uses a 256 m map and painted ground sampled every 2 m; its worker crosses in 130–160 s. The documented 320 m exceptions (Yahuar Pampa, Caral, Chavín, Moche) use 0.9 and ~2.5 m ground. `tests/campaign-scale.test.ts` enforces both. |
 
 ## Audit 2026-11-14: where every mission stands
 
@@ -103,13 +103,15 @@ unmeasured for the seven.
 **Verdict.** **Caral meets every gate** (closed 2026-11-14: Act III card recaptured with the works camp; the
 camp pieces, vegetation, household props and fauna approved by a recorded human review). Chavín's intro render
 is approved; its kit and captures keep their own review status. Every released mission now
-follows the model pattern (256 m, painted ground, acts and in-engine intro); the newest arc has
+follows the model pattern (256 m, or the documented 320 m exceptions, painted ground, acts and in-engine intro); the newest arc has
 SwiftShader bench rows in `yarn bench:check` and real-GPU opening frame times, and every campaign site view was
 approved on 2026-11-23 (see the review record). m8
 was included in this pass. **m3–m9 meet the scale, opening and performance gates**; the m3, m4, m5, Tambotoco, Lima, La Junta and
 Arica intro renders are approved. Every render record in `src/art/manifest.json` is now approved: the five
 Caral education/tour records were reconciled and the three draft Workbench mission intros were removed. The
-art review is closed: all 18 site views were approved on 2026-11-23 and no render record is `reviewed: false`.
+manifest art review is closed: all 18 site views were approved on 2026-11-23 and no render record is
+`reviewed: false`. The m3 site's post-#745/320 m in-engine captures are a separate review, as its gold-master
+Art row records.
 
 **Tambotoco art pass (2026-11-16).** The ayllu kit now uses per-surface PBR detail (stone, rock, earth,
 plaster, thatch, wood, crops, people) with world-scale UVs; the cave is an arch in a scree apron, Huanacaure's
@@ -152,9 +154,10 @@ in-engine intro and epilogue, bench scenes and the scale guard).
    are Met (automated): Tambotoco fights the valley wave and visits the shrine and the gate through the HUD;
    Lima opens the Plaza Mayor card through the HUD and advances its tutorial. A manual no-cheat playtest
    remains recommended for all of them.
-3. **Art review:** closed on 2026-11-23 (see the Art review record): every site view approved, no render record
-   `reviewed: false`, and the Chavín kit approved on 2026-11-17. The `Vis` gate keeps its own Partial rows,
-   which track the optional Blender/lighting pass, not the site views.
+3. **Art review:** the `src/art/manifest.json` review closed on 2026-11-23 (see the Art review record): every
+   site view approved, no render record `reviewed: false`, and the Chavín kit approved on 2026-11-17. The m3
+   site rebuilt after #745 and stretched to 320 m keeps its own pending row for the new in-engine captures. The
+   `Vis` gate keeps its own Partial rows, which track the optional Blender/lighting pass, not the site views.
 4. **Model-mission rebuilds:** done for m3–m9 (2026-11-14), including m8. The quick wins are done too:
    m6's gate really closes (`canal_closed`) and m6b's victory holds Quipaipan and captures Huáscar instead
    of razing a building.
@@ -217,24 +220,24 @@ Caral quality (#745) and in four acts (2026-12-05), so the art gate is open agai
 
 | Gate        | Status      | Evidence                                                                                                                                                                                                                                                                                                              |
 | ----------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met         | `docs/historia/campanas/moche_recuay.md` with its certainty table; no invented ruler or single battle; frontier pressure and elite exchange are attested.                                                                                                                                                             |
+| History     | Met         | `docs/historia/campanas/moche_recuay.md` with its certainty table; no invented ruler, single battle, alliance or offering; frontier pressure and elite exchange are attested.                                                                                                                                          |
 | Identity    | Met         | The valley, the canal and the huacas: water as power, the plaza under Recuay pressure and the elite exchange.                                                                                                                                                                                                         |
-| Terrain     | Met         | 256 m authored coastal heightfield (`mocheHeightmap.ts`) with painted ground: Pacific shore, irrigated valley and Huacas terrace.                                                                                                                                                                                     |
-| Site        | Met         | The Huaca de la Luna is rebuilt by phase (old temple, adobe yard, fill, new temple); the fill is the player's own delivery and work turn (Act II), with crews; recorded in `moche-sacred-site.md`.                                                                                                                    |
-| Play        | Met         | `campaign-playtest.spec.ts` sows the plots, quarries and hands over the adobes, works the fill, holds the plaza under the columns and exchanges silver with real commands in ~13 min of simulated time (locked 9–20; Caral's bot ~27); `moche-campaign.spec.ts` covers the acts, the canal and the Luna's field card. |
-| Contract    | Met         | Four acts (valley, the Luna's rebuild, frontier, exchange) with hidden goals revealed by triggers, optional visit, tour, raid and 400 silver, and chapter cards with images.                                                                                                                                          |
-| Onboarding  | Met         | Five-step Moche tutorial (canal, adobes, work turn, plaza, exchange), briefing, Codex and minimap pips.                                                                                                                                                                                                               |
+| Terrain     | Met         | 320 m map (the 256 m authored coastal heightfield stretched ×1.25, `mocheHeightmap.ts`) with painted ground: Pacific shore, irrigated valley, Huacas terrace and the works' quarries.                                                                                                                                  |
+| Site        | Met         | The Huaca de la Luna is rebuilt by phase (old temple, adobe yard, fill, new temple); the Depósito's stockpile and the two work turns are the player's own work (Act II), with crews; recorded in `moche-sacred-site.md`.                                                                                             |
+| Play        | Met         | `campaign-playtest.spec.ts` sows the plots, builds the Depósito, quarries the stock, works the Luna's two turns, holds the plaza under the columns, researches the Moche metallurgy, opens the Plaza de intercambio and hands the 250 required over at the urban core with real commands in ~17 min of simulated time (locked 12–35; Caral's bot ~27); `moche-campaign.spec.ts` covers the acts, the canal, the work and the exchange field cards. |
+| Contract    | Met         | Four acts (valley, the Luna's rebuild from the Depósito, frontier, exchange) with hidden goals revealed by triggers, optional visit, tour, raid and the 400 goods at the plaza, and chapter cards with images.                                                                                                          |
+| Onboarding  | Met         | Nine-step Moche tutorial (canal, Depósito, stockpile, «Iniciar construcción», the two turns, plaza, metallurgy, market, exchange), briefing, Codex and minimap pips.                                                                                                                                                 |
 | Closure     | Met         | Dusk epilogue capture narrates the Moche fragmentation toward 800 AD; optional elite exchange summarised.                                                                                                                                                                                                             |
 | UX          | Met         | `tests/e2e/hud-layout.spec.ts` checks the panels geometrically at 1280×720 (Caral also at 1600×900 and 1920×1080).                                                                                                                                                                                                    |
 | Visuals     | Met locally | Moche kit (Huaca del Sol and de la Luna, plaza, friezes), painted valley and in-engine intro/epilogue captures in `public/media/moche/`.                                                                                                                                                                              |
-| Persistence | Met         | Canal, site phase, hold timer, delivered silver and tutorial round-trip in `save-campaign.spec.ts`; m3 saves from before the four-act rebuild are rejected (`SAVE_VERSION` 13).                                                                                                                                       |
+| Persistence | Met         | Canal, site phase, hold timer, delivered silver and tutorial round-trip in `save-campaign.spec.ts`; m3 saves from before the 320 m rebuild are rejected (`SAVE_VERSION` 36).                                                                                                                                          |
 | Tests       | Met         | Data, site/proxy collision, tutorial, mission, HUD, real-command playtest and save/load coverage.                                                                                                                                                                                                                     |
 | Docs        | Met         | This document, dossier, `moche-model-mission.md`, experience table, site note, art docs and README aligned.                                                                                                                                                                                                           |
 | Structure   | Met         | Four acts, hidden objectives revealed per act, chapter cards with images and optional goals.                                                                                                                                                                                                                          |
 | Opening     | Met         | Three-beat narrated intro, chapter cards and epilogue from `scripts/capture_moche_intro.mjs`; `MISSION_ART` uses the valley capture.                                                                                                                                                                                  |
 | Art         | Pending     | The 2026-11-23 approval covered the site before the Caral-quality rebuild (#745); the rebuilt huacas and their captures await a human review.                                                                                                                                                                         |
-| Performance | Met         | 2026-12-05 pass (`--gpu`): opening 765,774 / 278 → **460,018 / 278** (software 436,076 / 275), cap ratcheted to 495k / 295. Cover culled to the view (200k → 15k), units on far rigs (152k → 51k). Kit cap 105k / 24 for the waited-for tree kits (98,356 / 22).                                                      |
-| Scale       | Met         | 256 m map, 128² painted ground over 256 m and `unitSpeedScale: 0.75` → worker crossing ≈2:22; `tests/campaign-scale.test.ts`.                                                                                                                                                                                         |
+| Performance | Met (software) | 2026-12-10 software pass after the 320 m stretch: opening **530,520 / 352** (kit 115,228 / 22), late **501,740 / 429** (kit 113,132 / 10) and battle **486,085 / 415** (kit 94,864 / 10), under the ratcheted 550k / 375 / 125k / 24, 770k / 600 / 125k / 12 and 510k / 440 / 100k / 12 caps. The hardware re-run is pending (SwiftShader is not a GPU benchmark). |
+| Scale       | Met         | 320 m map (256 m transect stretched ×1.25), 128² painted ground every ~2.5 m and `unitSpeedScale: 0.9` → worker crossing ≈2:28; `tests/campaign-scale.test.ts`.                                                                                                                                                       |
 
 ## Wari gold-master status
 

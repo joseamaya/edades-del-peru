@@ -81,11 +81,10 @@ import {
   MOCHE_GROUND_SIZE,
   MOCHE_HEIGHTMAP,
   MOCHE_HEIGHTMAP_SIZE,
-  MOCHE_HEIGHTMAP_WORLD_SIZE,
   MOCHE_RIVER_HALF_WIDTH,
   MOCHE_RIVER_PATH,
 } from './mocheHeightmap';
-import { mocheLength, mochePoint } from './mocheSite';
+import { MOCHE_MAP_SIZE, mocheLength, mochePoint, mocheTransectLength } from './mocheSite';
 import {
   WARI_GROUND,
   WARI_GROUND_SIZE,
@@ -747,8 +746,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     modelName: 'moche_site',
     hideModel: true,
     style: 'moche',
-    // The 192 m composition is scaled by 4/3 into the 256 m transect; the model, proxies and blockers
-    // scale with it so the huacas still cover their terrace.
+    // The 192 m composition scales into the 320 m map; the kit pieces keep their size while the site's
+    // anchors, proxies and blockers stretch with the transect, like Caral and Chavín.
     scale: mocheLength(0.25),
     origin: mochePoint({ x: 119, z: 73 }),
     anchor: mochePoint({ x: 123, z: 81 }),
@@ -756,12 +755,20 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     framing: 'site-biased',
     heightField: {
       size: MOCHE_HEIGHTMAP_SIZE,
-      worldSize: MOCHE_HEIGHTMAP_WORLD_SIZE,
+      // The 256 m transect stretches onto the 320 m map: the heights keep their authored composition while
+      // the valley gains room. The river and the ford stretch with it.
+      worldSize: MOCHE_MAP_SIZE,
       heights: MOCHE_HEIGHTMAP,
       ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND },
       // The Moche river north of the huacas, with one ford to the strip beyond it.
-      river: { path: MOCHE_RIVER_PATH, halfWidth: MOCHE_RIVER_HALF_WIDTH },
-      fords: MOCHE_FORDS,
+      river: {
+        path: MOCHE_RIVER_PATH.map(([x, z]): [number, number] => [mocheTransectLength(x), mocheTransectLength(z)]),
+        halfWidth: mocheTransectLength(MOCHE_RIVER_HALF_WIDTH),
+      },
+      fords: MOCHE_FORDS.map((ford) => ({
+        z: mocheTransectLength(ford.z),
+        halfWidth: mocheTransectLength(ford.halfWidth),
+      })),
     },
     pathCellSize: 1,
     // The Luna rebuild runs with the mission's acts: the old temple, the adobe yard, the fill, the new temple.

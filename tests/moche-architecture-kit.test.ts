@@ -17,6 +17,7 @@ import {
   chimuCityBlockers,
   mocheCityBlockers,
 } from '../src/model/defs/mocheChimuCity';
+import { mocheTransectLength } from '../src/model/defs/mocheSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
 
@@ -200,11 +201,12 @@ describe('north-coast layouts', () => {
       true,
     );
     expect(blockersCover(blockers, a.x, a.z), 'plaza center').toBe(false);
-    // The Luna's façade is the plaza's east edge: its foot, where the exchange is delivered, is open ground.
-    expect(blockersCover(blockers, a.x + 8, a.z), 'façade foot').toBe(false);
-    expect(blockersCover(blockers, a.x + 11, a.z), 'façade').toBe(true);
+    // The Luna's façade is the plaza's east edge: its foot, where the works start, is open ground.
+    expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x - 14, a.z), 'façade foot').toBe(false);
+    expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x - 11, a.z), 'façade').toBe(true);
     // The avenue from the south (the approach from the base and the south column) reaches the plaza.
-    for (let z = a.z + 14; z <= a.z + 50; z += 4) expect(blockersCover(blockers, 160, z), `avenue ${z}`).toBe(false);
+    for (let z = a.z + mocheTransectLength(14); z <= a.z + mocheTransectLength(50); z += 4)
+      expect(blockersCover(blockers, mocheTransectLength(160), z), `avenue ${z}`).toBe(false);
     expect(blockersCover(blockers, MOCHE_ADOBE_YARD.x, MOCHE_ADOBE_YARD.z), 'adobe yard').toBe(false);
   });
 
@@ -215,6 +217,7 @@ describe('north-coast layouts', () => {
     expect(old.until).toBe('new_temple_fill');
     expect(rebuild.since).toBe('new_temple_fill');
     expect(rebuild.phaseAssets).toEqual({ new_temple: 'luna_new' });
+    expect(rebuild.grows, 'the fill and the new temple rise with the work turn').toBe(true);
     expect(MOCHE_CITY_LAYOUT.find((p) => p.asset === 'adobe_yard')?.since).toBe('adobe_yard');
     // Old and new temple share the front plane on the plaza.
     const front = (p: typeof old) => p.x - MOCHE_KIT_FOOTPRINTS[p.asset]!.maxZ;

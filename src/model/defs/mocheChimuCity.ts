@@ -1,5 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { chimuPoint } from './chimuSite';
+import { mocheTransectPoint } from './mocheSite';
 import type { SitePhasePlan } from './sitePhases';
 import type { SiteBlocker } from './sites';
 import type { HeritageBuildingId } from './heritage';
@@ -43,21 +44,33 @@ const FACE_WEST = -HALF_PI;
 const FACE_NORTH = Math.PI;
 
 /**
- * The Huacas de Moche in world metres on the 256 m map (x east, z south; the river runs north of the site and
- * Cerro Blanco rises east). The plan follows the documented arrangement, compressed for the game: the Huaca
+ * The Huacas de Moche in world metres on the 256 m transect (x east, z south; the river runs north of the site
+ * and Cerro Blanco rises east). The plan follows the documented arrangement, compressed for the game: the Huaca
  * del Sol west with its ramp to the north, the Huaca de la Luna east at the foot of Cerro Blanco with its
- * plaza in front, and the urban core of compounds and workshops between and around them.
+ * plaza in front, and the urban core of compounds and workshops between and around them. The mission stretches
+ * every position by `MOCHE_STRETCH` onto its 320 m map, while the kit pieces keep their size.
  */
+const MOCHE_CITY_ANCHOR_256 = { x: 164, z: 92 };
+const MOCHE_HUACA_SOL_ANCHOR_256 = { x: 136, z: 86 };
+const MOCHE_HUACA_LUNA_ANCHOR_256 = { x: 186, z: 92 };
+const MOCHE_LUNA_FACADE_256 = { x: 174.6, z: 92 };
+/** The Luna's working tiers on the plaza, where the crew starts each work turn. */
+const MOCHE_LUNA_WORKS_256 = { x: 172, z: 92 };
+const MOCHE_ADOBE_YARD_256 = { x: 182, z: 113 };
+const MOCHE_URBAN_CORE_256 = { x: 133, z: 115 };
+
 /** Plaza 1, in front of the Huaca de la Luna: the plaza the mission holds. */
-export const MOCHE_CITY_ANCHOR = { x: 164, z: 92 };
-export const MOCHE_HUACA_SOL_ANCHOR = { x: 136, z: 86 };
-export const MOCHE_HUACA_LUNA_ANCHOR = { x: 186, z: 92 };
+export const MOCHE_CITY_ANCHOR = mocheTransectPoint(MOCHE_CITY_ANCHOR_256);
+export const MOCHE_HUACA_SOL_ANCHOR = mocheTransectPoint(MOCHE_HUACA_SOL_ANCHOR_256);
+export const MOCHE_HUACA_LUNA_ANCHOR = mocheTransectPoint(MOCHE_HUACA_LUNA_ANCHOR_256);
 /** The Luna's stepped façade on the plaza, where the friezes face the west. */
-export const MOCHE_LUNA_FACADE = { x: 174.6, z: 92 };
+export const MOCHE_LUNA_FACADE = mocheTransectPoint(MOCHE_LUNA_FACADE_256);
+/** The Luna's working tiers, the work turns' anchor. */
+export const MOCHE_LUNA_WORKS = mocheTransectPoint(MOCHE_LUNA_WORKS_256);
 /** The adobe makers' yard south of the Luna, fed by the canal from the adobe-yard phase. */
-export const MOCHE_ADOBE_YARD = { x: 182, z: 113 };
+export const MOCHE_ADOBE_YARD = mocheTransectPoint(MOCHE_ADOBE_YARD_256);
 /** The middle of the urban core's west block, south of the Huaca del Sol. */
-export const MOCHE_URBAN_CORE = { x: 133, z: 115 };
+export const MOCHE_URBAN_CORE = mocheTransectPoint(MOCHE_URBAN_CORE_256);
 /** The Chimú compound centre, on the 256 m transect. */
 export const CHIMU_CITY_ANCHOR = chimuPoint({ x: 142.8, z: 65 });
 /** The walkable plaza point south of the platform; the site anchor and camera frame read from it. */
@@ -106,20 +119,22 @@ export const MOCHE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 };
 
 const HUACAS: readonly ArchPlacement[] = [
-  { asset: 'plaza_luna', ...MOCHE_CITY_ANCHOR, rotY: FACE_WEST, scale: ONE },
+  { asset: 'plaza_luna', ...MOCHE_CITY_ANCHOR_256, rotY: FACE_WEST, scale: ONE },
   // The older temple stands until the rebuild buries it.
-  { asset: 'luna_old', ...MOCHE_HUACA_LUNA_ANCHOR, rotY: FACE_WEST, scale: ONE, until: 'new_temple_fill' },
+  { asset: 'luna_old', ...MOCHE_HUACA_LUNA_ANCHOR_256, rotY: FACE_WEST, scale: ONE, until: 'new_temple_fill' },
   {
     asset: 'luna_fill',
     phaseAssets: { new_temple: 'luna_new' },
-    ...MOCHE_HUACA_LUNA_ANCHOR,
+    ...MOCHE_HUACA_LUNA_ANCHOR_256,
     rotY: FACE_WEST,
     scale: ONE,
     since: 'new_temple_fill',
+    // The fill and the new temple rise out of the ground while the crew works.
+    grows: true,
   },
-  { asset: 'sol', ...MOCHE_HUACA_SOL_ANCHOR, rotY: FACE_NORTH, scale: ONE },
+  { asset: 'sol', ...MOCHE_HUACA_SOL_ANCHOR_256, rotY: FACE_NORTH, scale: ONE },
   // Adobe making goes on once the canal brings water: the yard stays for the Sol's segments and repairs.
-  { asset: 'adobe_yard', ...MOCHE_ADOBE_YARD, rotY: 0, scale: ONE, since: 'adobe_yard' },
+  { asset: 'adobe_yard', ...MOCHE_ADOBE_YARD_256, rotY: 0, scale: ONE, since: 'adobe_yard' },
 ];
 
 /**
@@ -147,7 +162,8 @@ const URBAN: readonly [string, number, number, number][] = [
 
 const URBAN_CORE: readonly ArchPlacement[] = URBAN.map(([asset, x, z, rotY]) => ({ asset, x, z, rotY, scale: ONE }));
 
-export const MOCHE_CITY_LAYOUT: readonly ArchPlacement[] = [...HUACAS, ...URBAN_CORE];
+/** The authored 256 m composition stretched onto the mission's 320 m map. */
+export const MOCHE_CITY_LAYOUT: readonly ArchPlacement[] = [...HUACAS, ...URBAN_CORE].map((p) => mocheTransectPoint(p));
 
 /** Phase from which each heritage card stands; omitted cards stand from the opening. */
 export const MOCHE_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {
@@ -162,21 +178,21 @@ export const MOCHE_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> =
 export const MOCHE_CREWS = {
   adobeMakers: {
     // From the mud pit to the drying rows and the stacks.
-    route: [at(MOCHE_ADOBE_YARD, -4.6, -1.6), at(MOCHE_ADOBE_YARD, 3.6, -2)],
+    route: [at(MOCHE_ADOBE_YARD_256, -4.6, -1.6), at(MOCHE_ADOBE_YARD_256, 3.6, -2)].map(mocheTransectPoint),
     stations: [
-      { ...at(MOCHE_ADOBE_YARD, -2.6, 2.2), yaw: Math.PI },
-      { ...at(MOCHE_ADOBE_YARD, 0.4, 1.4), yaw: Math.PI },
-      { ...at(MOCHE_ADOBE_YARD, -6.8, -1.6), yaw: HALF_PI },
-    ],
+      { ...at(MOCHE_ADOBE_YARD_256, -2.6, 2.2), yaw: Math.PI },
+      { ...at(MOCHE_ADOBE_YARD_256, 0.4, 1.4), yaw: Math.PI },
+      { ...at(MOCHE_ADOBE_YARD_256, -6.8, -1.6), yaw: HALF_PI },
+    ].map(mocheTransectPoint),
     phases: { adobe_yard: 6, new_temple_fill: 3, new_temple: 3 } as Record<string, number>,
   },
   fillCarriers: {
     // From the cured stacks to the Luna's south flank, where the fill rises.
-    route: [at(MOCHE_ADOBE_YARD, 3, -3.5), { x: 184, z: 108.6 }, { x: 179, z: 108.4 }],
+    route: [at(MOCHE_ADOBE_YARD_256, 3, -3.5), { x: 184, z: 108.6 }, { x: 179, z: 108.4 }].map(mocheTransectPoint),
     stations: [
       { x: 176.4, z: 108.2, yaw: Math.PI },
       { x: 190.5, z: 108.4, yaw: Math.PI },
-    ],
+    ].map(mocheTransectPoint),
     phases: { new_temple_fill: 8 } as Record<string, number>,
   },
   townspeople: {
@@ -186,7 +202,7 @@ export const MOCHE_CREWS = {
       { x: 147, z: 108.5 },
       { x: 152, z: 99 },
       { x: 158, z: 92 },
-    ],
+    ].map(mocheTransectPoint),
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { old_temple: 5, adobe_yard: 5, new_temple_fill: 4, new_temple: 6 } as Record<string, number>,
   },
@@ -198,7 +214,7 @@ export const MOCHE_CREWS = {
       { x: 156, z: 96 },
       { x: 163, z: 88 },
       { x: 166, z: 80 },
-    ],
+    ].map(mocheTransectPoint),
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { new_temple: 12 } as Record<string, number>,
   },

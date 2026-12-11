@@ -95,9 +95,11 @@ monument pieces
   with its ramp to the north, the Huaca de la Luna east against Cerro Blanco with its stepped façade facing
   west over Plaza 1, and the urban core of compounds and workshops between and around them (a west block
   south of the Sol, two buildings north of the plaza, an east block south of the Luna). An avenue from the
-  south stays open to the plaza; the player's base lies south-west. The Luna is phased (see
-  [`moche-sacred-site.md`](./moche-sacred-site.md)): the old temple, the adobe yard, the fill and the new
-  temple.
+  south stays open to the plaza; the player's base lies south-west. The mission runs on 320 m: the 256 m
+  composition stretches ×1.25 (the site anchor is `(205, 135)`, Plaza 1 `(205, 115)`) and the kit pieces
+  keep their size. The Luna is phased (see [`moche-sacred-site.md`](./moche-sacred-site.md)): the old
+  temple, the adobe yard, the fill and the new temple, the last two raised by the player's work turns. The
+  works' stone comes from three authored quarries on the south-east apron.
 - **Chan Chan (`m6_chimu_inca`).** A 24 × 17 m compound plaza, the terraced platform with the audiencia on
   its summit, two niched walls on the flanks, two on the north and two on the south with the **6 m central
   gate** the approach passes through. Around it stands a **ciudadela**: a perimeter of `ciudadela_wall`
@@ -133,7 +135,7 @@ Chan, before and after the kit, same mission, seed, camera and light. Produced w
 
 ```
 yarn shot moche --url="/?mission=m3_moche_recuay&seed=777&fog=0&intro=0" \
-  --click --site --height=56 --no-hud --no-labels --wait=8000
+  --click --site --height=70 --no-hud --no-labels --wait=8000
 yarn shot chimu --url="/?mission=m6_chimu_inca&seed=777&fog=0&intro=0" \
   --click --site --height=52 --no-hud --no-labels --wait=8000
 mkdir -p review/moche-after
@@ -155,11 +157,16 @@ node scripts/capture_cinema.mjs --mission=m3_moche_recuay --only=cine-plaza
 node scripts/capture_cinema.mjs --mission=m6_chimu_inca --only=cine-costa
 ```
 
+The five-state phase sheet is `docs/media/moche-works-2026-12-10.webp`, rebuilt by
+`node scripts/capture_moche_works.mjs` (old temple, adobe yard, fill, new temple and exchange).
+
 ## Tests
 
 - `tests/moche-architecture-kit.test.ts` — §4.2 budgets, ≤ 4 materials per piece, the ten kit materials,
   both layouts against the pieces, the blocker sets, the open avenue and façade foot, the Luna's phases and
   crews, the 2 m passages and the site collision/proxies.
+- `tests/moche-acts.test.ts` — the four acts, the Depósito's stockpile, the two Luna turns, the stall and
+  the urban-core exchange.
 - `tests/authored-sites.test.ts`, `tests/architecture-layout-blockers.test.ts`.
 - `tests/e2e/moche-campaign.spec.ts`, `tests/e2e/chimu-campaign.spec.ts` and the `campaign-completable`
   cases for m3 and m6.

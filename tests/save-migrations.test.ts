@@ -249,6 +249,13 @@ describe('save migrations', () => {
     const controlV32 = snapshot(32);
     controlV32.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV32).status).toBe('migrated');
+    // Moche moved onto the 320 m map and rebuilt the Luna's works and exchange: an old m3 save is dropped.
+    const oldMoche = snapshot(35);
+    oldMoche.settings = { missionId: 'm3_moche_recuay' } as never;
+    expect(migrateSave(oldMoche).status).toBe('too-old');
+    const controlV35 = snapshot(35);
+    controlV35.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV35).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

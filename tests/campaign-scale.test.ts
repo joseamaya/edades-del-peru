@@ -12,10 +12,16 @@ import { UnitKind } from '../src/core/types';
 const CROSSING_MIN = 130;
 const CROSSING_MAX = 160;
 /**
- * The 320 m maps (§3): Caral's and Chavín's transects and Yahuar Pampa's field stretch over a larger map and
- * their units walk faster, so the crossing stays in the band; the 128-sample ground is painted every ~2.5 m.
+ * The 320 m maps (§3): Caral's, Chavín's and Moche's transects and Yahuar Pampa's field stretch over a larger
+ * map and their units walk faster, so the crossing stays in the band; the 128-sample ground is painted every
+ * ~2.5 m.
  */
-const PILOT_SIZES: Record<string, number> = { m1_caral: 320, m2_chavin: 320, m5_yahuar_pampa: 320 };
+const PILOT_SIZES: Record<string, number> = {
+  m1_caral: 320,
+  m2_chavin: 320,
+  m3_moche_recuay: 320,
+  m5_yahuar_pampa: 320,
+};
 
 describe('model-mission scale', () => {
   for (const mission of MISSIONS.filter((m) => m.modelMission)) {

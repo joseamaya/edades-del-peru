@@ -222,7 +222,7 @@ The 13 audit fields are split into two tables for readability. The pairwise scor
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `m1_caral` | Preincas | 3000–1800 BC, Supe | Caral / Áspero | Costa desértica central / Supe (`central_coast`, site palette `caral`) | Terrace, scarp, dry hills, lomas | Supe, wetlands, sea, fords | Huarango, willow, reeds, totora → riparian monte, huarango terraces, totora, seasonal lomas | Sand/gravel, loam, beach |
 | 2 | `m2_chavin` | Preincas | 1200–200 BC, Mosna | Chavín de Huántar | Sierra alta / Callejón de Conchucos (`andean_valley`) | Valley + terrace, weakly visible | Mosna + ford | Generic broad/needle → ichu, molle, pacay, wet valley | Rocky loam, stone |
-| 3 | `m3_moche_recuay` | Preincas | 200 BC–800 AD, Moche | Huacas de Moche | Costa desértica norte / Moche–Chicama (`north_coast`) | Flat valley + terrace | Canal only; no river | Generic, sparse → algarrobal, riparian reeds, dry scrub | Sand, loam, adobe |
+| 3 | `m3_moche_recuay` | Preincas | 200 BC–800 AD, Moche | Huacas de Moche | Costa desértica norte / Moche–Chicama (`north_coast`) | Flat valley + terrace | Moche river + one ford; canal | Algarrobal, riparian reeds, dry scrub | Sand, loam, adobe |
 | 4 | `m4_wari` | Preincas | 600–1000 AD, Ayacucho | Wari complex | Sierra alta / Ayacucho basin (`high_andes`) | Flat basin, distant ridges | None; dry quebradas | Generic broad/needle → puna/ichu, molle/pacay on sheltered slopes | Rock, loam, stone |
 | 5 | `m_tambotoco` | Inca | Myth of Pacaritambo | Tambotoco / Huanacaure | Sierra alta / Cusco valley, Pacaritambo (`andean_valley`, site palette `cusco_valley`) | Ridge, valley, hill | Stream/acequia | Molle, pacay, willow, ichu → same + puna/rock | Earth, rock, fields |
 | 6 | `m5_yahuar_pampa` | Inca | 1438, Cusco | Yahuar Pampa | Puna / Yahuar Pampa near Cusco (`high_andes`) | Flat pampa + accidental pond | None; accidental lake | Generic broad/needle → puna grass/ichu, low scrub | Puna soil, gravel |
@@ -247,7 +247,7 @@ The 13 audit fields are split into two tables for readability. The pairwise scor
 |---|---|---|---|---|---|---|
 | 1 | `m1_caral` | City on terrace; Áspero on coast; fields in valley | White pyramids + green valley + sea | River crossing, fishing, terrace defence | Own heightfield/palette/site; shared generator/water/kit | Green too tropical; dry-season channel not legible |
 | 2 | `m2_chavin` | Temple on terrace; base across river | White platform on pale green | Mosna crossing, temple approach | Own heightfield/river/site; generic vegetation/palette | Flat, washed out, river invisible |
-| 3 | `m3_moche_recuay` | Base in valley; huacas on terrace; canal between | Huaca edge + blue canal | Canal control, huaca defence | Own heightfield/site/canal; shared coast palette | No river or dunes; generic green valley |
+| 3 | `m3_moche_recuay` | Base in valley; huacas on terrace; canal between | Huaca edge + blue canal | Canal control, huaca defence | Own heightfield/site/canal; shared coast palette | Resolved: authored river, ford, dunes and Cerro Blanco on 320 m |
 | 4 | `m4_wari` | Complex on terrace; base; provincial nodes | White platform on olive | Road/terrace network | Own heightfield/site; shared `high_andes` | Flat basin; no terraced amphitheatre |
 | 5 | `m_tambotoco` | Cave → camp → Inticancha; dispersed hamlets | Ridge + valley + sacred hill | Vertical route, acequia, shrine | Own heightfield/palette/site/`andes` kit | Strong; polish only |
 | 6 | `m5_yahuar_pampa` | Cusco base, central pampa, Chanca pucará | Olive pampa + pond | Open battle, pucará | Own heightfield/site; shared `high_andes` | Pampa without a hill; accidental lake |
@@ -330,10 +330,12 @@ green from climbing the terrace and make the dry season legible.
 foothills. **[DOC]**
 
 **B. Topography.** Flat valley floor; the huacas stand on a low terrace; dunes north and south; foothills
-east. The current map has the valley but not the dunes or the river.
+east. The authored heightfield draws the valley, the dunes, the river and Cerro Blanco; the 320 m map gives
+the site and the works room.
 
 **C. Hydrography.** The Moche river and its canal; the sea west. The canal is the mission’s water-control
-mechanic; the river is the reason the valley is green. **[DOC]** Add fords and a river mouth.
+mechanic; the river is the reason the valley is green. **[DOC]** The heightfield has the river, one ford and
+the mouth at the west edge.
 
 **D. Vegetation.** Algarrobal/huarango groves, riparian reeds, dry scrub. No lawn; density follows the
 canal and the river.
