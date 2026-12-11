@@ -104,6 +104,8 @@ export class InputController {
 
   private onVisibility = (): void => {
     if (document.hidden) this.onBlur();
+    // The world stops with the tab hidden (no animation frames), and so does its sound.
+    this.game.audio.hold('hidden', document.hidden);
   };
 
   // --- input ---
@@ -1164,6 +1166,7 @@ export class InputController {
     if (!this.game.paused && this.game.hud.hasBlockingOverlay()) return;
     this.game.paused = !this.game.paused;
     this.game.hud.setPaused(this.game.paused);
+    this.game.audio.hold('paused', this.game.paused);
   }
 
   getPaused(): boolean {

@@ -46,6 +46,9 @@ interface SoundMix {
  * Four buses (master, effects, music, ambience) carry the player's volume settings; world sounds are
  * attenuated and panned from the camera, and the music is a drum that enters with tension and combat.
  */
+/** A reason the sound is held: the tab is hidden, or the player paused the game. */
+export type AudioHold = 'hidden' | 'paused';
+
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -80,6 +83,8 @@ export class AudioEngine {
   private gullBuffer: AudioBuffer | null = null;
   private samplesRequested = false;
   private nextGullAt = 0;
+  /** Why the sound is held (a hidden tab, the pause menu): while any reason stands the context is suspended. */
+  private holds = new Set<AudioHold>();
 
   init(): void {
     if (this.ctx) return;
@@ -100,6 +105,7 @@ export class AudioEngine {
       this.percussionGain = this.layerGain();
       this.noiseBuffer = this.buildNoise();
       this.applyIntensity(this.intensity);
+      if (this.holds.size > 0) void this.ctx.suspend();
     } catch {
       this.ctx = null;
     }
@@ -113,7 +119,24 @@ export class AudioEngine {
   }
 
   resume(): void {
-    this.ctx?.resume();
+    if (this.holds.size > 0) return;
+    void this.ctx?.resume();
+  }
+
+  /**
+   * Holds or releases the sound for one reason. The world stops when the tab is hidden (the browser stops
+   * the animation frames) or the game is paused, so its sea, wind and drum stop with it.
+   */
+  hold(reason: AudioHold, held: boolean): void {
+    if (held) this.holds.add(reason);
+    else this.holds.delete(reason);
+    if (!this.ctx) return;
+    if (this.holds.size > 0) void this.ctx.suspend();
+    else void this.ctx.resume();
+  }
+
+  get held(): boolean {
+    return this.holds.size > 0;
   }
 
   /** Player volume settings, 0..1 per bus; unknown buses keep their current value. */
@@ -538,6 +561,9 @@ export class AudioEngine {
    */
   private playMusicNote(): void {
     if (!this.ctx || !this.musicGain) return;
+    // The drum's timer keeps running while the context is suspended: skip its strokes, or they would all
+    // sound at once when it resumes.
+    if (this.holds.size > 0) return;
     const step = this.musicStep;
     if (this.intensity !== 'calm' && step % 2 === 0) this.percussionHit(step % 8 === 0);
     this.musicStep++;
