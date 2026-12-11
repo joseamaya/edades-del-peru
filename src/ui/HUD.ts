@@ -173,6 +173,7 @@ const BUILDABLE_KINDS: BuildingKind[] = [
   BuildingKind.HOUSE,
   BuildingKind.FARM,
   BuildingKind.MILL,
+  BuildingKind.FIRE_ALTAR,
   BuildingKind.MARKET,
   BuildingKind.BARRACKS,
   BuildingKind.ARSENAL,

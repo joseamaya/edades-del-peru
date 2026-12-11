@@ -129,7 +129,7 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
     id: UnitKind.PRIEST,
     name: 'Sacerdote',
     description:
-      'Autoridad religiosa, hombre o mujer, formada en el recinto comunal. Dirige los ritos de la comunidad: sin un sacerdote no se enciende el fuego sagrado ni se sella la Pirámide Mayor.',
+      'Autoridad religiosa, hombre o mujer, formada en el altar del fuego sagrado. Dirige los ritos de la comunidad: entierra cada etapa de la obra con ofrendas, enciende el fuego sagrado y sella la Pirámide Mayor.',
     category: 'special',
     civs: [CivId.CARAL],
     source: 'docs/historia/campanas/caral.md',

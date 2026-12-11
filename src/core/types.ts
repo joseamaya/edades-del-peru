@@ -129,6 +129,7 @@ export enum BuildingKind {
   INSTITUTE = 'institute',
   FARM = 'farm',
   WONDER = 'wonder',
+  FIRE_ALTAR = 'fire_altar', // Caral's sacred-fire altar: only where a mission allows it
 }
 
 export interface OrderTarget {

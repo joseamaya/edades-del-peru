@@ -256,6 +256,13 @@ describe('save migrations', () => {
     const controlV35 = snapshot(35);
     controlV35.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV35).status).toBe('migrated');
+    // Caral's priest leads a new stage burial between the Mayor's turns: an old m1 save is dropped.
+    const oldCaral = snapshot(36);
+    oldCaral.settings = { missionId: 'm1_caral' } as never;
+    expect(migrateSave(oldCaral).status).toBe('too-old');
+    const controlV36 = snapshot(36);
+    controlV36.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV36).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

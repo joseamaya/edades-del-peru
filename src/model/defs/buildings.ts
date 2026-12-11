@@ -42,6 +42,16 @@ function cost(c: Partial<Resources>): Resources {
 }
 
 export const BUILDING_DEFS: Record<BuildingKind, BuildingDef> = {
+  fire_altar: {
+    id: BuildingKind.FIRE_ALTAR,
+    name: 'Altar del fuego sagrado',
+    description:
+      'Recinto circular de piedra con un fogón al centro y un ducto bajo el piso que aviva el fuego. Allí se forman los sacerdotes que dirigen los ritos.',
+    category: 'special',
+    minEra: Era.FORMATIVE,
+    trainable: [UnitKind.PRIEST],
+    eraModel: { [Era.FORMATIVE]: { type: 'fire_altar', scale: 1 } },
+  },
   center: {
     id: BuildingKind.CENTER,
     name: 'Plaza Mayor',
@@ -56,8 +66,7 @@ export const BUILDING_DEFS: Record<BuildingKind, BuildingDef> = {
       [Era.REPUBLIC]: { type: 'center_imperial', scale: 1.06 },
       [Era.CONTEMPORARY]: { type: 'center_modern', scale: 1.1 },
     },
-    // Caral's priests come from its communal precinct (the unit is Caral-only).
-    trainable: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.PRIEST],
+    trainable: [UnitKind.WORKER, UnitKind.SCOUT],
     isDropsite: true,
     dropTypes: ['food', 'wood', 'silver', 'stone'],
     garrisons: 15,
@@ -364,6 +373,17 @@ export const BUILDING_DEFS: Record<BuildingKind, BuildingDef> = {
 };
 
 const BASE_BUILDING_STATS: Record<BuildingKind, BuildingStats> = {
+  fire_altar: {
+    hp: 300,
+    armor: 1,
+    los: 4,
+    cost: cost({ wood: 20, stone: 40 }),
+    buildTime: 20,
+    size: 2,
+    isDropsite: false,
+    providesPop: 0,
+    garrisons: 0,
+  },
   center: {
     hp: 1800,
     armor: 3,
@@ -661,6 +681,7 @@ export const BUILDING_INFO: Record<BuildingKind, { name: string; icon: string; c
   institute: { name: 'Yachaywasi', icon: '📚', category: 'Avance' },
   farm: { name: 'Chacra', icon: '🌽', category: 'Economía' },
   wonder: { name: 'Huaca Sagrada', icon: '🗿', category: 'Victoria' },
+  fire_altar: { name: 'Altar del fuego sagrado', icon: '🔥', category: 'Especial' },
 };
 
 /** Projectiles fired by a defensive building per cooldown (base + garrison). */

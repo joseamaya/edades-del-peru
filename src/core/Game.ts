@@ -1517,6 +1517,37 @@ export class Game {
         grow: 1.6,
       });
     }
+    // The sacred-fire altars the player built keep a small fire and its smoke.
+    for (const b of this.buildings.values()) {
+      if (b.kind !== BuildingKind.FIRE_ALTAR || b.dead || !b.constructionComplete) continue;
+      if (Math.hypot(b.pos.x - focus.x, b.pos.z - focus.z) > 70) continue;
+      const y = this.terrain.getHeight(b.pos.x, b.pos.z) + 0.45;
+      this.particles.emit({
+        x: b.pos.x,
+        y,
+        z: b.pos.z,
+        count: 2,
+        color: 0xff8a2a,
+        kind: 'fire',
+        speed: 0.6,
+        life: 0.7,
+        size: 0.7,
+      });
+      if (this.lifeTurn % 2 === 0) {
+        this.particles.emit({
+          x: b.pos.x,
+          y: y + 0.4,
+          z: b.pos.z,
+          count: 1,
+          color: 0x6e6860,
+          kind: 'smoke',
+          speed: 0.8,
+          life: 2.6,
+          size: 1.1,
+          grow: 1.4,
+        });
+      }
+    }
     const mayor = this.siteDef?.anchor;
     if (!mayor) return;
     const offeringObjective = this.siteDef?.life?.offeringObjective;
@@ -2696,6 +2727,8 @@ export class Game {
     const allowed = this.mission?.def.allowedBuildings;
     if (allowed && !allowed.includes(kind)) return false;
     if (kind === BuildingKind.WONDER) return this.settings.victoryMode === 'wonder';
+    // Caral's sacred-fire altar exists only where a mission lists it (never in a skirmish).
+    if (kind === BuildingKind.FIRE_ALTAR && !allowed) return false;
     return this.players[0].era >= BUILDING_DEFS[kind].minEra;
   }
 

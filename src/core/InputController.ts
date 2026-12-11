@@ -874,10 +874,10 @@ export class InputController {
     // core so its cabildo can rise on the apron, while 1821 keeps the whole composition clear.
     const rects = this.game.missionLayout?.site?.buildKeepout ?? this.game.siteDef?.buildKeepout;
     const size = this.game.settings.mapSize;
-    // A residential sector of the site (Caral's dwellings are the player's) lets houses through the keepout;
-    // the monuments' own blockers below still apply.
+    // A residential sector of the site (Caral's dwellings are the player's) lets houses through the keepout, and
+    // the sacred-fire altars the residences had; the monuments' own blockers below still apply.
     const housing =
-      kind === BuildingKind.HOUSE &&
+      (kind === BuildingKind.HOUSE || kind === BuildingKind.FIRE_ALTAR) &&
       (this.game.missionLayout?.site?.houseZones ?? []).some((rect) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, 0),
       );

@@ -803,6 +803,21 @@ export const PUEBLO_NUEVO_CREW = {
   ],
 } as const;
 
+/**
+ * Musicians and officiants at the Amphitheatre Temple's sunken plaza while the city is in use: 32 bone flutes
+ * and some 38 bone cornets were found in the temple (dossier). They walk the plaza's rim slowly and stop to
+ * play; who played them and how is not documented.
+ */
+export const AMPHITHEATRE_CREW = {
+  // One side of the rim, clear of the stair into the plaza.
+  route: [-0.85, -1.25, -1.65, -2.05, -2.45].map((a) => ({
+    x: AMPH_PLAZA.x + Math.sin(a) * (AMPH_PLAZA.radius + 3),
+    z: AMPH_PLAZA.z - Math.cos(a) * (AMPH_PLAZA.radius + 3),
+  })),
+  stations: [] as { x: number; z: number; yaw: number }[],
+  phases: { in_use: 5, late: 3 } as Record<string, number>,
+};
+
 /** Caral's phased kit blockers: the kit city (houses, plaza basins, fair tents), the camp, Áspero and the Supe hamlets. */
 export const CARAL_KIT_BLOCKERS: readonly SiteBlocker[] = [
   ...CARAL_CITY_BLOCKERS,

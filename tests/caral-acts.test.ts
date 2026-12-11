@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
-import { BuildingKind, Era, UnitKind, type ResourceKind } from '../src/core/types';
+import { BuildingKind, CivId, Era, UnitKind, type ResourceKind } from '../src/core/types';
+import { BUILDING_DEFS } from '../src/model/defs/buildings';
+import { UNIT_ARCHETYPES } from '../src/model/defs/units';
 import { CARAL_COMPLEX_IDS, CARAL_PHASE_PLAN, type CaralMayorPhase } from '../src/model/defs/caralCity';
 
 const CARAL = MISSIONS.find((m) => m.id === 'm1_caral')!;
@@ -200,6 +202,16 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('a3_obra_relleno')).toBe('activo');
     tick(21);
     expect(game.sitePhase).toBe('fill');
+    // The filled stage is buried with burnt offerings before the walls, and a priest leads the burial.
+    expect(mission.getObjectiveState('a3_entierro')).toBe('activo');
+    tick(21);
+    expect(mission.getObjectiveState('a3_obra_muros'), 'no walls before the burial').toBe('pendiente');
+    expect(game.rituals, 'nor its offerings').toEqual([]);
+    game.units.set(9, { id: 9, tag: '', owner: 0, dead: false, kind: UnitKind.PRIEST, pos: { x: 0, z: 0 } });
+    tick(13);
+    expect(mission.getObjectiveState('a3_entierro')).toBe('completed');
+    expect(game.rituals).toEqual(['burial']);
+    expect(mission.getObjectiveState('a3_obra_muros')).toBe('activo');
     tick(21);
     expect(game.sitePhase).toBe('finished');
     expect(game.players[0].resources.stone, 'every stone of the project was used').toBeCloseTo(0, 5);
@@ -217,17 +229,19 @@ describe('Caral model mission', () => {
       expect(game.siteBuilds.has(id), id).toBe(true);
       expect(mission.getObjectiveState('a3_fuego'), 'no fire before the whole city').toBe('pendiente');
     }
+    // The sacred fire needs a priest in the circle: the workers alone do not light it.
+    const priest = game.units.get(9);
+    game.units.delete(9);
     build(game, BuildingKind.HOUSE, 6);
     game.players[0].resources.food = 200;
     tick(25);
-    // The sacred fire needs a priest in the circle: the workers alone do not light it.
     expect(mission.getObjectiveState('a3_fuego')).toBe('activo');
     expect(mission.getObjectiveProgress('a3_fuego')?.lead).toEqual({
       unitKind: UnitKind.PRIEST,
       present: false,
     });
     expect(game.sitePhase, 'no fire without a priest').toBe('finished');
-    game.units.set(9, { id: 9, tag: '', owner: 0, dead: false, kind: UnitKind.PRIEST, pos: { x: 0, z: 0 } });
+    game.units.set(9, priest);
     tick(25);
     // The city is in use first: the fair, the pilgrims and the sacred fire exist before the drought.
     expect(game.sitePhase).toBe('in_use');
@@ -312,6 +326,17 @@ describe('Caral model mission', () => {
     }
     for (let i = 0; i < 16; i++) mission.update(1, 0);
     expect(mission.getObjectiveState('a4_partida')).toBe('completed');
+  });
+
+  it('trains its priests at the sacred-fire altar, a building only Caral has', () => {
+    expect(CARAL.allowedBuildings).toContain(BuildingKind.FIRE_ALTAR);
+    expect(CARAL.allowedUnits).toContain(UnitKind.PRIEST);
+    expect(BUILDING_DEFS[BuildingKind.FIRE_ALTAR].trainable).toEqual([UnitKind.PRIEST]);
+    expect(BUILDING_DEFS[BuildingKind.CENTER].trainable).not.toContain(UnitKind.PRIEST);
+    expect(UNIT_ARCHETYPES[UnitKind.PRIEST].civs).toEqual([CivId.CARAL]);
+    // The rites the priest leads: the stage burial, the sacred fire and the sealing.
+    const led = CARAL.objectives.filter((o) => o.unitKind === UnitKind.PRIEST || o.leadKind === UnitKind.PRIEST);
+    expect(led.map((o) => o.id)).toEqual(['a3_entierro', 'a3_fuego', 'a4_sellar']);
   });
 
   it('opens the Lurihuasi barter with act II and closes it after three trades', () => {

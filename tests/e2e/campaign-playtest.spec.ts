@@ -72,7 +72,12 @@ test('plays m1 Caral with real construction and gathering, without objective che
       )[0];
     const placed = new Map<string, any[]>();
     const place = (kind: string, at: { x: number; z: number }, builder: any): any => {
-      const spot = g.findFreeSpot(at.x, at.z, kind === 'farm' ? 3 : 2, kind === 'house' ? kind : undefined);
+      const spot = g.findFreeSpot(
+        at.x,
+        at.z,
+        kind === 'farm' ? 3 : 2,
+        kind === 'house' || kind === 'fire_altar' ? kind : undefined,
+      );
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
       const b = [...g.buildings.values()].find(
         (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
@@ -106,6 +111,8 @@ test('plays m1 Caral with real construction and gathering, without objective che
       'a1_huaca_obra',
       'a3_obra_terreno',
       'a3_obra_relleno',
+      // The crew stays at the works while the priest buries the stage.
+      'a3_entierro',
       'a3_obra_muros',
       ...complexTurns,
       'a3_fuego',
@@ -197,15 +204,27 @@ test('plays m1 Caral with real construction and gathering, without objective che
         for (const u of ws) if (idle(u) || u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: p });
         return;
       }
-      // The rites need a priest: one is trained at the communal precinct once the act III store is full (as
-      // the mission's dialogue says), and it walks to the Pyramid Mayor for the fire and the sealing.
-      const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
-      if (!priest && state('a3_acopio') === 'completed' && res.food >= 80 && res.wood >= 30) {
-        if (!center.productionQueue?.some((q: any) => q.unit === 'priest')) {
-          g.executeCommand({ kind: 'train', buildingId: center.id, unit: 'priest' }, false);
-        }
+      // The rites need a priest: as act III opens a worker raises a
+      // sacred-fire altar in the residential sector, the altar trains one priest, and it stands at the works for
+      // the stage burial, the fire and the sealing.
+      if (state('a3_acopio') !== 'pendiente' && !placed.get('fire_altar')) {
+        const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
+        // In the periphery's residential sector, beyond the families' houses.
+        if (builder) place('fire_altar', { x: 152, z: 168 }, builder);
       }
-      if (priest && (active('a3_fuego') || active('a4_sellar') || state('a3_obra_muros') === 'completed')) {
+      // The works crew can take the altar's builder away: put another worker back on it.
+      const altarSite = placed.get('fire_altar')?.[0];
+      if (altarSite && !altarSite.constructionComplete && !altarSite.dead) {
+        const onIt = ws.some((u) => u.orderQueue[0]?.kind === 'build' && u.orderQueue[0].entityId === altarSite.id);
+        const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
+        if (!onIt && builder) order(builder, { kind: 'build', entityId: altarSite.id });
+      }
+      const altar = (placed.get('fire_altar') ?? []).find((b) => b.constructionComplete && !b.dead);
+      const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
+      if (!priest && altar && altar.productionQueue.length === 0 && res.food >= 80 && res.wood >= 30) {
+        g.executeCommand({ kind: 'train', buildingId: altar.id, unit: 'priest' }, false);
+      }
+      if (priest && state('a3_obra_relleno') === 'completed') {
         if (Math.hypot(priest.pos.x - site.x, priest.pos.z - site.z) > 8 && priest.orderQueue[0]?.kind !== 'move') {
           order(priest, { kind: 'move', target: { x: site.x + 2, z: site.z + 2 } });
         }
@@ -249,6 +268,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
     const dt = 1 / 20;
     let t = 0;
     let idleCarriers = 0;
+    const idleLog: string[] = [];
     let parked = false;
     for (let i = 0; i < Math.ceil(1800 / dt) && !m.ended; i++) {
       if (i % 20 === 0) think();
@@ -261,7 +281,13 @@ test('plays m1 Caral with real construction and gathering, without objective che
         // The crew stands on site for the works, not an economy worker.
         if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) continue;
         const carry = u.gatherCarry.food + u.gatherCarry.wood + u.gatherCarry.silver + u.gatherCarry.stone;
-        if (carry > 0) idleCarriers++;
+        if (carry > 0) {
+          idleCarriers++;
+          if (idleLog.length < 6)
+            idleLog.push(
+              `${Math.round(t)}s #${u.id} (${u.pos.x.toFixed(0)},${u.pos.z.toFixed(0)}) ${JSON.stringify(u.gatherCarry)} last=${u.lastGather?.kind ?? '-'}`,
+            );
+        }
       }
     }
     return {
@@ -273,6 +299,17 @@ test('plays m1 Caral with real construction and gathering, without objective che
       startedEarly,
       mayorBeforeWorks,
       idleCarriers,
+      idleLog,
+      rites: (() => {
+        const altar = placed.get('fire_altar')?.[0];
+        const priest = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'priest' && !u.dead) as any;
+        return {
+          altar: altar
+            ? { done: altar.constructionComplete, x: altar.pos.x, z: altar.pos.z, queue: altar.productionQueue.length }
+            : null,
+          priest: priest ? { x: priest.pos.x, z: priest.pos.z, order: priest.orderQueue[0]?.kind ?? null } : null,
+        };
+      })(),
       phase: g.sitePhase,
       environment: { ...g.environment },
       droughtTarget: g.environmentTargets?.drought ?? 0,
@@ -309,7 +346,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
   expect(out.starts, 'the player starts the works once, from the pyramid card').toBe(1);
   expect(out.complexStarts, 'each smaller complex is started from its own card').toBe(5);
   expect(out.mayorBeforeWorks, 'nothing of the Pyramid Mayor stands before the works start').toBe(false);
-  expect(out.idleCarriers, 'no worker stands idle holding a load').toBe(0);
+  expect(out.idleCarriers, `no worker stands idle holding a load: ${out.idleLog.join(' | ')}`).toBe(0);
   // Act IV seals the pyramid before the community leaves.
   expect(out.phase).toBe('sealed');
   // The winter flood greens the valley in act II; act IV starts the drought. Its 40 s visual ramp can still

@@ -26,6 +26,7 @@ import {
   CARAL_FAIR_TENTS,
   CARAL_KIT_BLOCKERS,
   PUEBLO_NUEVO_CREW,
+  AMPHITHEATRE_CREW,
   SUPE_HAMLETS,
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
@@ -1206,6 +1207,24 @@ export class WorldViewDecor {
             dwellClip: 'idle',
             visibleDistance: 110,
             label: { title: 'Vecinos de Pueblo Nuevo', detalle: 'Van y vienen entre sus casas, la plaza y el río' },
+          }),
+          // The city in use: an officiant and musicians at the Amphitheatre's sunken plaza.
+          new SiteCrew(this.game.scene, heightAt, AMPHITHEATRE_CREW.route, AMPHITHEATRE_CREW.stations, {
+            countForPhase: (phase) => AMPHITHEATRE_CREW.phases[phase] ?? 0,
+            workersFor: () => 0,
+            cast: (index: number): CrewCast => ({
+              asset: CARAL_WORKER_ASSET_ID,
+              variant: index === 0 ? 'caral_priest_f' : index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f',
+            }),
+            carry: false,
+            speed: 0.45,
+            dwell: [6, 14],
+            dwellClip: 'idle',
+            visibleDistance: 90,
+            label: {
+              title: 'Músicos y oficiantes del Anfiteatro',
+              detalle: 'Flautas de hueso de ave y cornetas en las ceremonias',
+            },
           }),
         ]);
       }

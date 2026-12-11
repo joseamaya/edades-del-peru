@@ -359,7 +359,9 @@ export const m1Caral: MissionDef = {
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // Caral-Supe: no metallurgy, no documented war and no permanent market (fairs were temporary), so the
   // player builds dwellings, storehouses and fields, and trains workers, scouts, merchants and priests only.
-  allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM],
+  // The sacred-fire altar trains the priests who lead the rites (altars are documented in Caral's public
+  // buildings and residences).
+  allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM, BuildingKind.FIRE_ALTAR],
   // The merchant walks the barter route to Lurihuasi: on foot, with no pack animals in the Late Archaic.
   // The priest leads the rites: Shady describes a theocratic state coordinated with civil authorities.
   allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT, UnitKind.PRIEST],
@@ -547,6 +549,18 @@ export const m1Caral: MissionDef = {
       // The platform grows while the crew works, instead of appearing when the turn ends.
       raisesPhase: 'fill',
       title: 'Acto III · Rellena la plataforma con shicras',
+    },
+    // Each construction stage was buried with burnt offerings before the next went up on top (Shady): a priest
+    // leads the burial of the filled platform before the retaining walls.
+    {
+      id: 'a3_entierro',
+      kind: 'hold',
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      radius: 18,
+      time: 12,
+      unitKind: UnitKind.PRIEST,
+      hidden: true,
+      title: 'Acto III · Entierra la plataforma con ofrendas quemadas: lleva un sacerdote a la obra',
     },
     {
       id: 'a3_obra_muros',
@@ -821,7 +835,7 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Forma un sacerdote en el recinto comunal: sin él no se encenderá el fuego sagrado de la ciudad.',
+          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto, y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
         },
       ],
     },
@@ -841,11 +855,22 @@ export const m1Caral: MissionDef = {
       id: 't_a3_obra_relleno',
       condition: { type: 'objective', objectiveId: 'a3_obra_relleno', state: 'completed' },
       effects: [
-        { type: 'ritual', pos: { ref: 'site', dx: 0, dz: 0 } },
         { type: 'site_phase', phase: 'fill' },
         {
           type: 'dialogue',
-          text: 'Bajo la nueva plataforma, la comunidad entierra las ofrendas quemadas antes de levantar la siguiente. Faltan los muros de piedra que la contienen.',
+          text: 'La plataforma está rellena. Antes de levantar la siguiente obra encima, la etapa se entierra con ofrendas quemadas, y el rito lo dirige un sacerdote: llévalo a la obra.',
+        },
+        { type: 'objective', objectiveId: 'a3_entierro', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_entierro',
+      condition: { type: 'objective', objectiveId: 'a3_entierro', state: 'completed' },
+      effects: [
+        { type: 'ritual', pos: { ref: 'site', dx: 0, dz: 0 } },
+        {
+          type: 'dialogue',
+          text: 'Bajo la nueva plataforma quedan enterradas las ofrendas quemadas. Faltan los muros de piedra que la contienen.',
         },
         { type: 'objective', objectiveId: 'a3_obra_muros', state: 'activate', announce: true },
       ],
@@ -872,7 +897,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado, y el rito lo dirige un sacerdote: fórmalo en el recinto comunal y llévalo a la Pirámide Mayor. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
+          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado, y el rito lo dirige un sacerdote: fórmalo en un altar del fuego y llévalo a la Pirámide Mayor. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
         },
       ],
     },
