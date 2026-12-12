@@ -462,10 +462,13 @@ export async function stageShot(page, shot, { vertical }) {
             p[1] + (q[1] - p[1]) * 0.2,
             p[2] + (q[2] - p[2]) * 0.28,
           ];
+          // `v.keep` is the wide vertical: the tall cut keeps the 16:9 eye and look instead of stepping in,
+          // so an establishing shot still shows the city and the landscape around it.
+          const keep = vertical && shot.v?.keep;
           const eye =
             vertical && shot.v?.eye
               ? shot.v.eye
-              : vertical
+              : vertical && !keep
                 ? [close(shot.eye[0], shot.look[0]), close(shot.eye[1], shot.look[1])]
                 : shot.eye;
           const look = vertical && shot.v?.look ? shot.v.look : shot.look;

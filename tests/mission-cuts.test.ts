@@ -20,21 +20,27 @@ type Shot = {
   seconds: number;
   anchor?: string;
   caption?: string;
+  subtitle?: string;
   camera?: { from?: unknown; to?: unknown };
   phases?: [number, string][];
   objectives?: { through?: string };
   build?: { kind: string }[];
+  v?: { keep?: boolean; eye?: unknown[]; look?: unknown[]; fov?: number };
 };
 
 type Plan = { number: number; title: string; act: string; shots: Shot[] };
 
 const missions = Object.entries(PLAN.missions) as unknown as [string, Plan][];
 
+/** Every shot but the closing one: the end card carries its own text. */
+const shotsExceptEnd = (plan: Plan) => plan.shots.slice(0, -1);
+
 describe.each(missions)('%s director cut', (id, plan) => {
   const mission = MISSIONS.find((candidate) => candidate.id === id)!;
 
-  it('is a short, caption-free cut', () => {
-    // No per-shot captions or act cards: the film carries the story, the title and end card the text.
+  it('is a short cut told by subtitles, not objective labels', () => {
+    // No objective captions or act cards: a narrative subtitle per shot carries the story.
+    shotsExceptEnd(plan).forEach((shot) => expect(shot.subtitle, shot.name).toBeTruthy());
     for (const shot of plan.shots) {
       expect(shot.caption, shot.name).toBeUndefined();
       expect((shot as { act?: string }).act, shot.name).toBeUndefined();
@@ -52,6 +58,8 @@ describe.each(missions)('%s director cut', (id, plan) => {
       if (shot.anchor) expect(ANCHORS.has(shot.anchor), shot.name).toBe(true);
       expect(shot.camera?.from, `${shot.name}: camera.from`).toBeTruthy();
       expect(shot.camera?.to, `${shot.name}: camera.to`).toBeTruthy();
+      // `v.keep` holds the wide eye/look in tall; a hand camera would silently win over it.
+      if (shot.v?.keep) expect(shot.v.eye, shot.name).toBeUndefined();
       for (const [, phase] of shot.phases ?? []) expect(PHASES[id], shot.name).toContain(phase);
       if (shot.objectives?.through) {
         expect(

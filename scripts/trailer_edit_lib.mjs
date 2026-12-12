@@ -34,7 +34,10 @@ export function run(args) {
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'").replace(/%/g, '\\%');
 
 /** A `drawtext` filter with a soft fade, optional pop and an optional band behind it. */
-export function text(str, { font, size, color = CREAM, y, from, to, spacing = 0, pop = false, border = 0 }) {
+export function text(
+  str,
+  { font, size, color = CREAM, y, from, to, spacing = 0, pop = false, border = 0, band = false },
+) {
   const fade = 0.2;
   const alpha = `if(lt(t,${from + fade}),max(0,(t-${from})/${fade}),if(lt(t,${to - fade}),1,max(0,(${to}-t)/${fade})))`;
   const fs = pop ? `${size}*(1+0.2*max(0,1-(t-${from})/0.18))` : `${size}`;
@@ -43,8 +46,28 @@ export function text(str, { font, size, color = CREAM, y, from, to, spacing = 0,
     `drawtext=fontfile=${font}:text='${esc(spaced)}':fontcolor=${color}:fontsize='${fs}'` +
     `:shadowcolor=black@0.75:shadowx=0:shadowy=${Math.max(2, Math.round(size / 18))}` +
     (border ? `:borderw=${border}:bordercolor=black@0.35` : '') +
+    (band ? `:box=1:boxcolor=black@0.45:boxborderw=${Math.round(size * 0.5)}` : '') +
     `:x=(w-text_w)/2:y=${y}-text_h/2:alpha='${alpha}':enable='between(t,${from},${to})'`
   );
+}
+
+/**
+ * Fit a line of text to `width` pixels without measuring the font: keep one line when the estimated
+ * width fits, otherwise split at the first natural separator, and only then shrink the size.
+ * `ratio` is the average glyph width in ems for the font in use.
+ */
+export function fitText(str, { width, size, ratio = 0.6, min = 0.55 }) {
+  const fits = (s, at) => s.length * at * ratio <= width;
+  if (fits(str, size)) return { lines: [str], size };
+  for (const sep of [': ', ' · ']) {
+    const at = str.indexOf(sep);
+    if (at <= 0) continue;
+    const lines = [str.slice(0, at).trim(), str.slice(at + sep.length).trim()];
+    if (lines.every((line) => fits(line, size))) return { lines, size };
+  }
+  let shrunk = size;
+  while (shrunk > size * min && !fits(str, shrunk)) shrunk -= 2;
+  return { lines: [str], size: shrunk };
 }
 
 const frameCount = (folder) => fs.readdirSync(folder).filter((f) => f.endsWith('.jpg')).length;
@@ -126,51 +149,66 @@ export function mux(video, music, out) {
 }
 
 /** The standard end card: brand, tagline, scale line, call to action and URL over the closing shot. */
-export function endCard(texts, { from, total, vertical }) {
-  return [
-    text(texts.title, {
-      font: GEORGIA,
-      size: vertical ? 84 : 124,
-      y: vertical ? 'h*0.36' : 'h*0.34',
-      from: from + 0.1,
-      to: total,
-      pop: true,
-      border: 3,
-    }),
-    text(texts.tagline, {
-      font: SANS,
-      size: vertical ? 24 : 34,
-      color: GOLD,
-      y: vertical ? 'h*0.42' : 'h*0.46',
-      from: from + 0.5,
-      to: total,
-      spacing: 1,
-    }),
-    text(texts.line, {
-      font: SANS,
-      size: vertical ? 24 : 30,
-      y: vertical ? 'h*0.46' : 'h*0.53',
-      from: from + 0.8,
-      to: total,
-    }),
-    text(texts.cta, {
-      font: DISPLAY,
-      size: vertical ? 54 : 60,
-      color: GOLD,
-      y: vertical ? 'h*0.56' : 'h*0.65',
-      from: from + 1.3,
-      to: total,
-      pop: true,
-      border: 2,
-    }),
-    text(texts.url, {
-      font: SANS,
-      size: vertical ? 30 : 32,
-      y: vertical ? 'h*0.61' : 'h*0.74',
-      from: from + 1.6,
-      to: total,
-    }),
-  ];
+export function endCard(texts, { from, total, vertical, width = vertical ? 1080 : 1920 }) {
+  const max = width * 0.86;
+  const out = [];
+  // Every line is fitted to the frame: a long brand or CTA shrinks instead of running off the edge.
+  const block = (str, { size, ratio = 0.6, y, at, ...rest }) => {
+    const fit = fitText(str, { width: max, size, ratio });
+    fit.lines.forEach((line, i) =>
+      out.push(
+        text(line, {
+          size: fit.size,
+          y: `${y}+${i}*${Math.round(fit.size * 1.2)}`,
+          from: at,
+          to: total,
+          ...rest,
+        }),
+      ),
+    );
+  };
+  block(texts.title, {
+    font: GEORGIA,
+    size: vertical ? 84 : 124,
+    y: vertical ? 'h*0.36' : 'h*0.34',
+    at: from + 0.1,
+    pop: true,
+    border: 3,
+  });
+  block(texts.tagline, {
+    font: SANS,
+    size: vertical ? 24 : 34,
+    ratio: 0.65,
+    color: GOLD,
+    y: vertical ? 'h*0.42' : 'h*0.46',
+    at: from + 0.5,
+    spacing: vertical ? 0 : 1,
+  });
+  block(texts.line, {
+    font: SANS,
+    size: vertical ? 24 : 30,
+    ratio: 0.65,
+    y: vertical ? 'h*0.46' : 'h*0.53',
+    at: from + 0.8,
+  });
+  block(texts.cta, {
+    font: DISPLAY,
+    size: vertical ? 54 : 60,
+    ratio: 0.6,
+    color: GOLD,
+    y: vertical ? 'h*0.56' : 'h*0.65',
+    at: from + 1.3,
+    pop: true,
+    border: 2,
+  });
+  block(texts.url, {
+    font: SANS,
+    size: vertical ? 30 : 32,
+    ratio: 0.65,
+    y: vertical ? 'h*0.61' : 'h*0.74',
+    at: from + 1.6,
+  });
+  return out;
 }
 
 /** The half-dark overlay that makes the end card readable. */

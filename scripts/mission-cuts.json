@@ -19,6 +19,7 @@
       "shots": [
         {
           "name": "amanecer",
+          "subtitle": "Hace 5000 años, el mar alimentaba la costa",
           "seconds": 4,
           "time": 0.26,
           "phases": [[0, "aspero"]],
@@ -26,104 +27,117 @@
           "anchor": "objective",
           "warmup": 3,
           "camera": {
-            "from": { "dist": 18, "height": 6, "azimuth": 20, "lookHeight": 2 },
-            "to": { "dist": 14, "height": 5, "azimuth": 5, "lookHeight": 2 }
+            "from": { "dist": 34, "height": 16, "azimuth": 18, "lookHeight": 3 },
+            "to": { "dist": 26, "height": 12, "azimuth": 4, "lookHeight": 3 }
           },
-          "fov": 44,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": 3, "dz": 1, "toDx": -3, "toDz": -2, "order": "gather", "gather": "fishing" }
           ]
         },
         {
           "name": "huaca",
+          "subtitle": "La Huaca de los Ídolos crecía con cada generación",
           "seconds": 3.5,
           "time": 0.32,
           "phases": [[0, "aspero"]],
           "objectives": { "through": "a1_huaca_obra" },
           "anchor": "objective",
           "camera": {
-            "from": { "dist": 24, "height": 10, "azimuth": -18, "lookHeight": 4 },
-            "to": { "dist": 18, "height": 8, "azimuth": -4, "lookHeight": 5 }
+            "from": { "dist": 30, "height": 16, "azimuth": -20, "lookHeight": 6 },
+            "to": { "dist": 24, "height": 12, "azimuth": -8, "lookHeight": 7 }
           },
-          "fov": 42,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
-            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -5, "dz": 6, "toDx": 3, "toDz": -3, "order": "move" }
+            { "kind": "worker", "owner": 0, "count": 7, "anchor": "objective", "dx": -5, "dz": 6, "toDx": 3, "toDz": -3, "order": "move" }
           ]
         },
         {
           "name": "valle",
+          "subtitle": "Río arriba, el valle de Supe guarda agua y tierra",
           "seconds": 3.5,
           "time": 0.36,
           "phases": [[0, "aspero"]],
           "objectives": { "through": "a1_valle" },
           "anchor": "objective",
           "camera": {
-            "from": { "dist": 30, "height": 14, "azimuth": -26, "lookHeight": 3 },
-            "to": { "dist": 24, "height": 11, "azimuth": -14, "lookHeight": 3 }
+            "from": { "dist": 44, "height": 20, "azimuth": -28, "lookHeight": 4 },
+            "to": { "dist": 34, "height": 15, "azimuth": -16, "lookHeight": 4 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -9, "dz": 11, "toDx": 7, "toDz": -5, "order": "move" }
           ]
         },
         {
           "name": "terreno",
+          "subtitle": "Sobre el desierto nacerá la Ciudad Sagrada",
           "seconds": 3.5,
           "time": 0.45,
           "phases": [[0, "terrace"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 34, "height": 16, "azimuth": 20, "lookHeight": 4 },
-            "to": { "dist": 26, "height": 12, "azimuth": 8, "lookHeight": 4 }
+            "from": { "dist": 48, "height": 22, "azimuth": 24, "lookHeight": 5 },
+            "to": { "dist": 38, "height": 17, "azimuth": 10, "lookHeight": 5 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
-            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+            { "kind": "worker", "owner": 0, "count": 7, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
           ]
         },
         {
           "name": "obra",
-          "seconds": 4,
+          "subtitle": "El pueblo levanta la Pirámide Mayor",
+          "seconds": 6,
           "time": 0.5,
-          "phases": [[0, "fill"]],
+          "phases": [[0, "foundation"], [0.35, "fill"], [0.7, "finished"], [1, "in_use"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 26, "height": 12, "azimuth": -24, "lookHeight": 6 },
-            "to": { "dist": 18, "height": 9, "azimuth": -10, "lookHeight": 8 }
+            "from": { "dist": 50, "height": 24, "azimuth": -26, "lookHeight": 6 },
+            "to": { "dist": 34, "height": 15, "azimuth": -8, "lookHeight": 6 }
           },
-          "fov": 42,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 10, "anchor": "site", "dx": -8, "dz": 10, "toDx": 8, "toDz": -6, "order": "move" }
           ]
         },
         {
           "name": "plaza",
+          "subtitle": "Plazas y templos reúnen a la comunidad",
           "seconds": 3.5,
           "time": 0.52,
           "phases": [[0, "finished"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 24, "height": 10, "azimuth": 14, "lookHeight": 3 },
-            "to": { "dist": 19, "height": 8, "azimuth": 4, "lookHeight": 3 }
+            "from": { "dist": 40, "height": 19, "azimuth": 16, "lookHeight": 5 },
+            "to": { "dist": 30, "height": 14, "azimuth": 4, "lookHeight": 5 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
-            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 7, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" },
             { "kind": "priest", "owner": 0, "count": 2, "anchor": "site", "dx": 2, "dz": 7, "toDx": -2, "toDz": -3, "order": "move" }
           ]
         },
         {
           "name": "feria",
+          "subtitle": "La costa y el valle intercambian sus bienes",
           "seconds": 4,
           "time": 0.6,
           "phases": [[0, "in_use"]],
           "objectives": { "through": "a3_feria" },
           "anchor": "objective",
           "camera": {
-            "from": { "dist": 28, "height": 12, "azimuth": -18, "lookHeight": 2 },
-            "to": { "dist": 22, "height": 10, "azimuth": -8, "lookHeight": 2 }
+            "from": { "dist": 38, "height": 18, "azimuth": -20, "lookHeight": 4 },
+            "to": { "dist": 28, "height": 13, "azimuth": -8, "lookHeight": 4 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "merchant", "owner": 0, "count": 5, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
             { "kind": "worker", "owner": 0, "count": 5, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
@@ -131,15 +145,16 @@
         },
         {
           "name": "fuego",
+          "subtitle": "El fuego sagrado abre la ciudad",
           "seconds": 4,
           "time": 0.68,
           "phases": [[0, "in_use"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 22, "height": 9, "azimuth": 16, "lookHeight": 5 },
-            "to": { "dist": 17, "height": 7, "azimuth": 4, "lookHeight": 6 }
+            "from": { "dist": 28, "height": 13, "azimuth": 18, "lookHeight": 6 },
+            "to": { "dist": 21, "height": 10, "azimuth": 6, "lookHeight": 7 }
           },
-          "fov": 42,
+          "fov": 44,
           "rows": [
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -3, "order": "move" },
             { "kind": "priest", "owner": 0, "count": 3, "anchor": "site", "dx": 0, "dz": 7, "toDx": 0, "toDz": -3, "order": "move" }
@@ -147,46 +162,52 @@
         },
         {
           "name": "asamblea",
+          "subtitle": "Todo se decide en asamblea",
           "seconds": 3.5,
           "time": 0.62,
           "phases": [[0, "in_use"]],
           "objectives": { "through": "obj_asamblea" },
           "anchor": "objective",
           "camera": {
-            "from": { "dist": 28, "height": 12, "azimuth": -20, "lookHeight": 2 },
-            "to": { "dist": 22, "height": 10, "azimuth": -8, "lookHeight": 2 }
+            "from": { "dist": 42, "height": 20, "azimuth": -22, "lookHeight": 4 },
+            "to": { "dist": 32, "height": 15, "azimuth": -10, "lookHeight": 4 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 12, "anchor": "objective", "dx": -9, "dz": 9, "toDx": 7, "toDz": -7, "order": "move" }
           ]
         },
         {
           "name": "sequia",
+          "subtitle": "La sequía llega al valle",
           "seconds": 3,
           "time": 0.58,
           "phases": [[0, "late"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 30, "height": 14, "azimuth": 8, "lookHeight": 2 },
-            "to": { "dist": 24, "height": 11, "azimuth": -2, "lookHeight": 2 }
+            "from": { "dist": 40, "height": 19, "azimuth": 10, "lookHeight": 4 },
+            "to": { "dist": 32, "height": 15, "azimuth": 0, "lookHeight": 4 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
           ]
         },
         {
           "name": "partida",
+          "subtitle": "La comunidad parte hacia Vichama",
           "seconds": 4,
           "time": 0.74,
           "phases": [[0, "late"]],
           "anchor": "departure",
           "camera": {
-            "from": { "dist": 24, "height": 10, "azimuth": -24, "lookHeight": 2 },
-            "to": { "dist": 18, "height": 8, "azimuth": -12, "lookHeight": 2 }
+            "from": { "dist": 30, "height": 14, "azimuth": -26, "lookHeight": 3 },
+            "to": { "dist": 22, "height": 10, "azimuth": -14, "lookHeight": 3 }
           },
-          "fov": 44,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 10, "anchor": "departure", "dx": -9, "dz": 9, "toDx": 7, "toDz": -7, "order": "move" }
           ]
@@ -198,10 +219,11 @@
           "phases": [[0, "in_use"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 40, "height": 18, "azimuth": 10, "lookHeight": 4 },
-            "to": { "dist": 84, "height": 40, "azimuth": -16, "lookHeight": 4 }
+            "from": { "dist": 44, "height": 20, "azimuth": 12, "lookHeight": 5 },
+            "to": { "dist": 88, "height": 42, "azimuth": -16, "lookHeight": 5 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
           ]
@@ -217,89 +239,100 @@
       "shots": [
         {
           "name": "amanecer",
+          "subtitle": "A 3180 msnm, el Callejón de Conchucos",
           "seconds": 4,
           "time": 0.28,
           "phases": [[0, "community"]],
           "anchor": "opening",
           "camera": {
-            "from": { "dist": 36, "height": 15, "azimuth": -16, "lookHeight": 2 },
-            "to": { "dist": 30, "height": 12, "azimuth": -6, "lookHeight": 2 }
+            "from": { "dist": 44, "height": 20, "azimuth": -18, "lookHeight": 3 },
+            "to": { "dist": 34, "height": 15, "azimuth": -8, "lookHeight": 3 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "opening", "dx": -7, "dz": 6, "toDx": 5, "toDz": -4, "order": "move" }
           ]
         },
         {
           "name": "rios",
+          "subtitle": "El Wacheqsa y el Mosna bajan de las montañas",
           "seconds": 3.5,
           "time": 0.34,
           "phases": [[0, "community"]],
           "canal": "open",
           "anchor": "canal",
           "camera": {
-            "from": { "dist": 18, "height": 7, "azimuth": 16, "lookHeight": 1 },
-            "to": { "dist": 14, "height": 6, "azimuth": 6, "lookHeight": 1 }
+            "from": { "dist": 26, "height": 12, "azimuth": 18, "lookHeight": 2 },
+            "to": { "dist": 20, "height": 9, "azimuth": 6, "lookHeight": 2 }
           },
-          "fov": 44,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -4, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
           ]
         },
         {
           "name": "terraza",
+          "subtitle": "La comunidad trabaja la terraza",
           "seconds": 3.5,
           "time": 0.4,
           "phases": [[0, "community"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 28, "height": 12, "azimuth": -18, "lookHeight": 3 },
-            "to": { "dist": 22, "height": 10, "azimuth": -8, "lookHeight": 3 }
+            "from": { "dist": 40, "height": 18, "azimuth": -20, "lookHeight": 4 },
+            "to": { "dist": 30, "height": 14, "azimuth": -8, "lookHeight": 4 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
           ]
         },
         {
           "name": "monticulo",
+          "subtitle": "El primer montículo crece sobre la piedra",
           "seconds": 4,
           "time": 0.44,
           "phases": [[0, "separate_mound"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 24, "height": 10, "azimuth": 12, "lookHeight": 5 },
-            "to": { "dist": 18, "height": 8, "azimuth": 2, "lookHeight": 6 }
+            "from": { "dist": 32, "height": 15, "azimuth": 14, "lookHeight": 6 },
+            "to": { "dist": 24, "height": 11, "azimuth": 2, "lookHeight": 7 }
           },
-          "fov": 42,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 10, "anchor": "site", "dx": -8, "dz": 10, "toDx": 7, "toDz": -5, "order": "move" }
           ]
         },
         {
           "name": "plaza",
+          "subtitle": "Plazas hundidas y galerías reúnen a los peregrinos",
           "seconds": 4,
           "time": 0.5,
           "phases": [[0, "plazas"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 30, "height": 13, "azimuth": -20, "lookHeight": 3 },
-            "to": { "dist": 23, "height": 11, "azimuth": -8, "lookHeight": 3 }
+            "from": { "dist": 42, "height": 19, "azimuth": -22, "lookHeight": 4 },
+            "to": { "dist": 32, "height": 15, "azimuth": -8, "lookHeight": 4 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 12, "anchor": "site", "dx": -9, "dz": 9, "toDx": 7, "toDz": -7, "order": "move" }
           ]
         },
         {
           "name": "lanzon",
+          "subtitle": "En la galería oscura guarda el Lanzón",
           "seconds": 4,
           "time": 0.52,
           "phases": [[0, "black_white"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 20, "height": 8, "azimuth": 8, "lookHeight": 2 },
-            "to": { "dist": 15, "height": 6, "azimuth": 0, "lookHeight": 3 }
+            "from": { "dist": 24, "height": 10, "azimuth": 10, "lookHeight": 3 },
+            "to": { "dist": 18, "height": 8, "azimuth": 0, "lookHeight": 4 }
           },
           "fov": 42,
           "rows": [
@@ -309,53 +342,60 @@
         },
         {
           "name": "agua",
+          "subtitle": "El agua se encauza y se drena con compuertas",
           "seconds": 3.5,
           "time": 0.55,
           "phases": [[0, "black_white"]],
           "canal": "closed",
           "anchor": "canal",
           "camera": {
-            "from": { "dist": 18, "height": 7, "azimuth": -14, "lookHeight": 1 },
-            "to": { "dist": 14, "height": 6, "azimuth": -4, "lookHeight": 1 }
+            "from": { "dist": 24, "height": 11, "azimuth": -16, "lookHeight": 2 },
+            "to": { "dist": 18, "height": 8, "azimuth": -4, "lookHeight": 2 }
           },
-          "fov": 44,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 5, "anchor": "canal", "dx": -4, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
           ]
         },
         {
           "name": "portada",
+          "subtitle": "La Portada de las Falcónidas anuncia el templo",
           "seconds": 4,
           "time": 0.58,
           "phases": [[0, "black_white"]],
           "objectives": { "through": "a3_portada" },
           "anchor": "objective",
           "camera": {
-            "from": { "dist": 26, "height": 11, "azimuth": 14, "lookHeight": 5 },
-            "to": { "dist": 20, "height": 8, "azimuth": 4, "lookHeight": 6 }
+            "from": { "dist": 34, "height": 16, "azimuth": 16, "lookHeight": 6 },
+            "to": { "dist": 26, "height": 12, "azimuth": 4, "lookHeight": 7 }
           },
-          "fov": 42,
+          "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -7, "dz": 9, "toDx": 5, "toDz": -4, "order": "move" }
           ]
         },
         {
           "name": "peregrinacion",
+          "subtitle": "Llegan peregrinos de todo el horizonte",
           "seconds": 4,
           "time": 0.6,
           "phases": [[0, "apogee"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 32, "height": 14, "azimuth": -16, "lookHeight": 2 },
-            "to": { "dist": 24, "height": 11, "azimuth": -6, "lookHeight": 2 }
+            "from": { "dist": 44, "height": 20, "azimuth": -18, "lookHeight": 3 },
+            "to": { "dist": 34, "height": 15, "azimuth": -6, "lookHeight": 3 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 14, "anchor": "site", "dx": -10, "dz": 10, "toDx": 8, "toDz": -8, "order": "move" }
           ]
         },
         {
           "name": "feria",
+          "subtitle": "La feria y los pututos marcan el apogeo",
           "seconds": 4,
           "time": 0.66,
           "phases": [[0, "apogee"]],
@@ -363,10 +403,11 @@
           "stock": { "wood": 500, "stone": 500, "food": 500, "silver": 500 },
           "anchor": "objective",
           "camera": {
-            "from": { "dist": 26, "height": 11, "azimuth": -10, "lookHeight": 2 },
-            "to": { "dist": 20, "height": 9, "azimuth": 0, "lookHeight": 2 }
+            "from": { "dist": 34, "height": 16, "azimuth": -12, "lookHeight": 3 },
+            "to": { "dist": 26, "height": 12, "azimuth": 0, "lookHeight": 3 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 5, "anchor": "objective", "dx": -4, "dz": 5, "toDx": 4, "toDz": -4, "order": "move", "select": true },
             { "kind": "priest", "owner": 0, "count": 2, "anchor": "objective", "dx": 2, "dz": 7, "toDx": -2, "toDz": -3, "order": "move" }
@@ -375,15 +416,17 @@
         },
         {
           "name": "declive",
+          "subtitle": "Hacia 500 a.C., el centro pierde su función",
           "seconds": 3.5,
           "time": 0.7,
           "phases": [[0, "decline"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 30, "height": 13, "azimuth": 6, "lookHeight": 2 },
-            "to": { "dist": 24, "height": 11, "azimuth": -4, "lookHeight": 2 }
+            "from": { "dist": 40, "height": 18, "azimuth": 8, "lookHeight": 3 },
+            "to": { "dist": 30, "height": 14, "azimuth": -4, "lookHeight": 3 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
           ]
@@ -395,10 +438,11 @@
           "phases": [[0, "apogee"]],
           "anchor": "site",
           "camera": {
-            "from": { "dist": 38, "height": 17, "azimuth": 8, "lookHeight": 4 },
-            "to": { "dist": 78, "height": 36, "azimuth": -14, "lookHeight": 4 }
+            "from": { "dist": 42, "height": 19, "azimuth": 10, "lookHeight": 5 },
+            "to": { "dist": 84, "height": 40, "azimuth": -14, "lookHeight": 5 }
           },
           "fov": 46,
+          "v": { "keep": true },
           "rows": [
             { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
           ]

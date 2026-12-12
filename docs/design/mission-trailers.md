@@ -89,11 +89,12 @@ game, fauna included, and the shots that are about the animals opt back in.
 
 Coordinates rot when a site moves, so the plan prefers live anchors:
 
-- `anchor`: `site`, `kit`, `opening`, `base` or `hero` on the shot itself, with
-  `camera.from/to = { dist, height, azimuth, dx, dz }` orbits around that point (and optional `lookDx`,
+- `anchor`: `site`, `kit`, `opening`, `base`, `hero`, `canal`, `departure` or `objective` on the shot itself,
+  with `camera.from/to = { dist, height, azimuth, dx, dz }` orbits around that point (and optional `lookDx`,
   `lookDz`, `lookHeight`). `site` resolves to `siteCenter`, then the layout's site focus, then the player
   centre; `kit` uses the authored kit anchor (`siteAnchor`), for sites whose mission focus sits off the
-  built city (Miraflores).
+  built city (Miraflores); `canal` and `departure` resolve the live canal and departure points, and
+  `objective` the beat's own goal (its ring centre, the canal gate, or the city).
 - `rts.anchor`: the same anchors for the game's own camera; `dx/dz` and `toDx/toDz` offset it.
 - `rows[].anchor`: spawn a unit block relative to an anchor (`dx/dz`), heading `toDx/toDz`.
 
@@ -129,6 +130,21 @@ A showcase beat stages the mission state instead of playing to it:
 `tests/mission-showcases.test.ts` enforces that every objective of the mission appears exactly once,
 in the mission's own order, with a camera and a caption. The standard plan's 3-5 shots / 15-30 s
 contract does not apply to the showcase plan.
+
+## Director's cut
+
+`scripts/mission-cuts.json` is the short vertical cut (8-14 shots of 3 s or more, 40-60 s) that sells
+the game instead of listing objectives. It runs through the same `--plan` commands. A shot carries no
+objective `caption` and no `act`: a narrative `subtitle` (drawn from the mission's own documented text)
+tells the story, and the title and end cards carry the rest.
+
+- `v.keep` holds the 16:9 eye and look in the tall frame (the default steps 28 % toward the subject),
+  so an establishing shot keeps the city and the landscape around it.
+- Title, place, end-card lines and subtitles are fitted to the frame: a long title splits at its colon
+  and only shrinks when a line still does not fit.
+- A shot may name several `phases` (for example `foundation` → `fill` → `finished` → `in_use`) to show
+  the city rising in one take.
+- `tests/mission-cuts.test.ts` holds the plan to that shape.
 
 ## Recipe per trailer
 

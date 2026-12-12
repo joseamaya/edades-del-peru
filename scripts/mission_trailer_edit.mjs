@@ -20,6 +20,7 @@ import {
   GRADE_BASE,
   run,
   text,
+  fitText,
   mux,
   cutVideo,
   endCard,
@@ -54,11 +55,21 @@ const segments = timeline.shots.map((shot) => ({
 const tmp = path.join(dir, mission, 'edit');
 fs.mkdirSync(tmp, { recursive: true });
 
-/** The opening title card: campaign, mission number, name and place over the first shot. */
+/**
+ * The opening title card: campaign, mission number, name and place over the first shot. The name and
+ * the place are fitted to the frame (split at the colon, then shrunk), so a long title such as Chavín's
+ * keeps every word on screen.
+ */
 function titleCard(vertical) {
   const k = vertical ? 0.8 : 1;
   const end = Math.min(plan.shots[0].seconds - 0.1, 3.6);
   const number = String(plan.number).padStart(2, '0');
+  const max = width * 0.86;
+  const title = fitText(plan.title.toUpperCase(), { width: max, size: vertical ? 74 : 100, ratio: 0.58 });
+  const place = fitText(plan.place.toUpperCase(), { width: max, size: Math.round(26 * k), ratio: 0.65 });
+  const titleY = vertical ? 'h*0.245' : 'h*0.33';
+  const placeY = vertical ? 'h*0.29' : 'h*0.43';
+  const push = Math.round((title.lines.length - 1) * title.size * 1.15);
   return [
     text(`MISIÓN ${number} · ${plan.act}`, {
       font: SANS,
@@ -70,24 +81,28 @@ function titleCard(vertical) {
       spacing: 1,
       border: 2,
     }),
-    text(plan.title.toUpperCase(), {
-      font: DISPLAY,
-      size: vertical ? 74 : 100,
-      y: vertical ? 'h*0.245' : 'h*0.33',
-      from: 0.45,
-      to: end,
-      pop: true,
-      border: 4,
-    }),
-    text(plan.place.toUpperCase(), {
-      font: SANS,
-      size: Math.round(26 * k),
-      color: GOLD,
-      y: vertical ? 'h*0.29' : 'h*0.43',
-      from: 0.7,
-      to: end,
-      border: 2,
-    }),
+    ...title.lines.map((line, i) =>
+      text(line, {
+        font: DISPLAY,
+        size: Math.round(title.size),
+        y: `${titleY}+${i}*${Math.round(title.size * 1.15)}`,
+        from: 0.45,
+        to: end,
+        pop: true,
+        border: 4,
+      }),
+    ),
+    ...place.lines.map((line, i) =>
+      text(line, {
+        font: SANS,
+        size: Math.round(place.size),
+        color: GOLD,
+        y: `${placeY}+${push}+${i}*${Math.round(place.size * 1.3)}`,
+        from: 0.7,
+        to: end,
+        border: 2,
+      }),
+    ),
   ];
 }
 
@@ -98,9 +113,29 @@ function titleCard(vertical) {
 function captions(vertical) {
   const out = [];
   segments.forEach((seg, i) => {
-    if (!seg.caption) return;
+    if (!seg.caption && !seg.subtitle) return;
     const from = seg.t + 0.12;
     const to = seg.t + seg.seconds - 0.08;
+    // A subtitle tells the story over the picture: fitted to the frame, on a band so it reads on any
+    // ground, and stacked upward when it needs two lines.
+    if (seg.subtitle) {
+      const fit = fitText(seg.subtitle, { width: width * 0.9, size: vertical ? 27 : 30, ratio: 0.65 });
+      const base = vertical ? 'h*0.86' : 'h*0.88';
+      fit.lines.forEach((line, n) =>
+        out.push(
+          text(line, {
+            font: SANS,
+            size: Math.round(fit.size),
+            color: CREAM,
+            y: `${base}-${(fit.lines.length - 1 - n) * Math.round(fit.size * 1.4)}`,
+            from: from + 0.1,
+            to,
+            band: true,
+          }),
+        ),
+      );
+    }
+    if (!seg.caption) return;
     if (seg.act && seg.act !== segments[i - 1]?.act) {
       out.push(
         text(seg.act.toUpperCase(), {
@@ -144,7 +179,7 @@ function gradeAndTitles(list) {
     `fade=t=out:st=${TOTAL - 0.7}:d=0.7`,
     ...titleCard(vertical),
     ...captions(vertical),
-    ...endCard(PLAN.end, { from: END, total: TOTAL, vertical }),
+    ...endCard(PLAN.end, { from: END, total: TOTAL, vertical, width }),
   ].join(',');
   return cutVideo(list, filters, { fps: FPS, out: path.join(tmp, 'graded.mp4') });
 }
