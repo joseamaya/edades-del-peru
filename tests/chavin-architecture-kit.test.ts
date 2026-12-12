@@ -122,21 +122,42 @@ describe('Chavín architecture kit', () => {
     expect(site.environs?.suppressPropIds).toContain('cactus');
   });
 
-  it('moves the Old and New Temple through the documented phases', () => {
+  it('grows from a community through the five-stage sequence', () => {
     expect(CHAVIN_PHASE_PLAN.phases).toEqual([
-      'old_temple_foundation',
-      'old_temple_wings',
-      'old_temple',
-      'new_temple_foundation',
-      'new_temple_body',
-      'new_temple',
+      'community',
+      'separate_mound',
+      'expansion',
+      'consolidation',
+      'plazas',
+      'black_white',
       'apogee',
+      'support',
       'decline',
     ]);
-    expect(CHAVIN_HERITAGE_SINCE.chavin_edificio_b).toBe('old_temple_foundation');
-    expect(CHAVIN_HERITAGE_SINCE.chavin_edificio_a).toBe('new_temple_foundation');
-    expect(CHAVIN_HERITAGE_SINCE.chavin_portada).toBe('new_temple');
-    expect(CHAVIN_CITY_BLOCKERS.some((b) => b.since === 'new_temple_foundation')).toBe(true);
+    expect(CHAVIN_PHASE_PLAN.initial).toBe('community');
+    // Nothing of the temple stands at the opening; only the community's dwellings have no phase.
+    const isHouse = (asset: string) => asset === 'house' || asset === 'house_long';
+    expect(CHAVIN_CITY_LAYOUT.filter((p) => !isHouse(p.asset)).every((p) => p.since !== undefined)).toBe(true);
+    expect(CHAVIN_HERITAGE_SINCE.chavin_edificio_b).toBe('community');
+    expect(CHAVIN_HERITAGE_SINCE.chavin_plaza_circular).toBe('plazas');
+    expect(CHAVIN_HERITAGE_SINCE.chavin_edificio_a).toBe('black_white');
+    expect(CHAVIN_HERITAGE_SINCE.chavin_portada).toBe('black_white');
+    // The Circular Plaza is late in Kembel's model; the portada arrives with the Black and White stage.
+    expect(CHAVIN_CITY_BLOCKERS.some((b) => b.since === 'black_white')).toBe(true);
+  });
+
+  it('keeps every phase name used by the layout inside the plan', () => {
+    const phases = new Set(CHAVIN_PHASE_PLAN.phases);
+    for (const piece of CHAVIN_CITY_LAYOUT) {
+      if (piece.since) expect(phases, `${piece.asset} since ${piece.since}`).toContain(piece.since);
+      if (piece.until) expect(phases, `${piece.asset} until ${piece.until}`).toContain(piece.until);
+      for (const phase of Object.keys(piece.phaseAssets ?? {})) {
+        expect(phases, `${piece.asset} phase asset ${phase}`).toContain(phase);
+      }
+    }
+    for (const [id, phase] of Object.entries(CHAVIN_HERITAGE_SINCE)) {
+      expect(phases, `${id} heritage since ${phase}`).toContain(phase);
+    }
   });
 
   it('records every piece unreviewed until the human art gate', () => {

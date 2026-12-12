@@ -8,7 +8,7 @@ import { launchChromium, withViteServer } from './lib.mjs';
  * contact sheet used by the design docs. In-engine recreations, never historical photographs.
  *
  * Usage (from the repo root): node scripts/capture_chavin_works.mjs
- * Outputs: review/chavin-{wings,old-temple,new-body,new-temple,decline}.png and
+ * Outputs: review/chavin-{mound,expansion,plazas,black-white,decline}.png and
  *          docs/media/chavin-works-2026-12-10.webp.
  */
 const ROOT = process.cwd();
@@ -17,10 +17,10 @@ const OUT = path.join(ROOT, 'docs', 'media', 'chavin-works-2026-12-10.webp');
 fs.mkdirSync(REVIEW, { recursive: true });
 
 const SHOTS = [
-  { id: 'chavin-wings', phase: 'old_temple_wings', at: [172.5, 140], height: 52, people: 6 },
-  { id: 'chavin-old-temple', phase: 'old_temple', at: [165, 147.5], height: 47.5, people: 6 },
-  { id: 'chavin-new-body', phase: 'new_temple_body', at: [177.5, 162.5], height: 55, people: 8 },
-  { id: 'chavin-new-temple', phase: 'new_temple', at: [177.5, 162.5], height: 50, people: 10 },
+  { id: 'chavin-mound', phase: 'separate_mound', at: [172.5, 140], height: 52, people: 6 },
+  { id: 'chavin-expansion', phase: 'expansion', at: [172.5, 140], height: 52, people: 6 },
+  { id: 'chavin-plazas', phase: 'plazas', at: [165, 147.5], height: 47.5, people: 6 },
+  { id: 'chavin-black-white', phase: 'black_white', at: [177.5, 162.5], height: 55, people: 8 },
   { id: 'chavin-decline', phase: 'decline', at: [167.5, 152.5], height: 65, people: 2 },
 ];
 
@@ -34,7 +34,7 @@ try {
     });
     await page.waitForFunction(() => window.game?.mission !== undefined, null, { timeout: 90_000 });
     await page
-      .locator('.ed-overlay', { hasText: 'El Oráculo de Chavín' })
+      .locator('.ed-overlay', { hasText: 'Chavín de Huántar: la piedra y el agua' })
       .getByRole('button', { name: /COMENZAR MISIÓN/ })
       .click({ timeout: 15_000 });
     await page.waitForFunction(() => window.game?.chavinCity?.group.children.length > 0, null, { timeout: 60_000 });

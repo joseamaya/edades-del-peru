@@ -32,9 +32,9 @@ describe('tech tree', () => {
       era: Era.REGIONAL_STATES,
       canBuild: () => true,
       canTrain: () => true,
-      canResearch: (id) => id === 'chavin_pilgrimage',
+      canResearch: (id) => id === 'chavin_stonework',
     });
-    expect(tree[0]?.techs.map((node) => node.id)).toEqual(['chavin_pilgrimage']);
+    expect(tree[0]?.techs.map((node) => node.id)).toEqual(['chavin_stonework']);
   });
 
   it('uses mission-scoped unit labels', () => {

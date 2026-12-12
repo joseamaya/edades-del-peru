@@ -376,16 +376,17 @@ describe('authored campaign sites', () => {
       'works',
     ]);
     expect(tutorialForMission('m2_chavin')?.steps.map((s) => s.id)).toEqual([
+      'crew',
       'site',
-      'offer',
       'depot',
-      'fields',
-      'works',
-      'pilgrimage',
-      'feria',
-      'research',
-      'newtemple',
-      'great',
+      'stone',
+      'mound',
+      'water',
+      'gallery',
+      'chacras',
+      'plaza',
+      'lanzon',
+      'pututos',
       'record',
     ]);
     expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([

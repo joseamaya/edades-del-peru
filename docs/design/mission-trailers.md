@@ -199,5 +199,5 @@ To rebuild one, pass the ref that predates the change, or give the frame directo
   spot-check them with `--preview=3` when a mission changes.
 - The mission `title` and `act` are asserted against `MISSIONS`/`CAMPAIGNS`; the `place` and `hero` lines are
   curated locator copy (area and date), not the mission's `subtitle`.
-- `m2_chavin` uses the `old_temple` phase; the kit reads as flat plaster from the air, so its shots stay low
-  and close.
+- `m2_chavin` stages `consolidation`, `plazas`, `black_white` and `apogee`; the kit reads as flat plaster
+  from the air, so its shots stay low and close.

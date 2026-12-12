@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const URL = '/?mission=m2_chavin&seed=900&fog=0&low=1&noloop=1&intro=0';
+const TITLE = 'Chavín de Huántar: la piedra y el agua';
 
 async function startMission(page: Page): Promise<void> {
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
-  const overlay = page.locator('.ed-overlay', { hasText: 'El Oráculo de Chavín' });
+  const overlay = page.locator('.ed-overlay', { hasText: TITLE });
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
 }
@@ -47,7 +48,7 @@ test('m2 loads the authored Chavín site and its phased kit without the CyArk La
   expect(out.anchor).toEqual({ x: 177.5, z: 145 });
   expect(out.center?.x).toBeCloseTo(0.539 * 320, 5);
   expect(out.center?.z).toBeCloseTo(0.4375 * 320, 5);
-  expect(out.phase).toBe('old_temple_foundation');
+  expect(out.phase).toBe('community');
   expect(out.kit).toBe(true);
   expect(out.siteVisible).toBe(false);
   expect(Object.values(out.hidden).length).toBeGreaterThan(0);
@@ -55,7 +56,7 @@ test('m2 loads the authored Chavín site and its phased kit without the CyArk La
   expect(out.materials.some((name) => /Lanzon_Scan/.test(name))).toBe(false);
 });
 
-test('m2 plays the four acts from the offering to the documented decline', async ({ page }) => {
+test('m2 plays the four acts from the community to the documented decline', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(URL);
   await startMission(page);
@@ -65,16 +66,18 @@ test('m2 plays the four acts from the offering to the documented decline', async
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const anchor = g.siteAnchor as { x: number; z: number };
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
     let point = anchor;
-    const placeWorker = () => worker.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
-    placeWorker();
+    const placeUnits = () => {
+      for (const u of g.units.values())
+        if (u.owner === 0 && !u.dead) u.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
+    };
+    placeUnits();
     let t = 0;
     const tick = (seconds: number) => {
       const dt = 1 / 60;
       for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
         document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        placeWorker();
+        placeUnits();
         for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
         for (const b of g.buildings.values()) if (b.owner === 0 && !b.dead) b.hp = b.maxHp;
         g.update(dt, t);
@@ -85,7 +88,7 @@ test('m2 plays the four acts from the offering to the documented decline', async
       const p = m.getObjectiveAnchor(id) as { x: number; z: number } | null;
       if (p) {
         point = p;
-        placeWorker();
+        placeUnits();
       }
     };
     const phases: string[] = [g.sitePhase];
@@ -93,48 +96,68 @@ test('m2 plays the four acts from the offering to the documented decline', async
       if (phases[phases.length - 1] !== g.sitePhase) phases.push(g.sitePhase);
     };
     tick(5);
-    // Act I: reach the centre and hand over the first offerings of food at Edificio B.
-    at('a1_ofrenda');
-    m.recordDelivery('food', 50);
-    m.recordDelivery('food', 50);
+    // Act I: explore, the Depósito, the quarry, the stockpile and the first mound.
+    at('a1_explorar');
     tick(2);
-    const actI = { offer: m.getObjectiveState('a1_ofrenda') };
-    // Act II: depot, andenes, provisioning and the Old Temple's two work turns.
     g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
+    at('a1_canteras');
+    tick(2);
+    g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
+    tick(2);
+    at('a1_monticulo');
+    m.activateObjective('a1_monticulo');
+    tick(19);
+    recordPhase();
+    // Act II: platforms, the drainage gate, the gallery and the chacras.
+    tick(2);
+    at('a2_plataformas');
+    m.activateObjective('a2_plataformas');
+    tick(19);
+    recordPhase();
+    g.canalOpen = true;
+    tick(2);
     const base = g.playerCenter(0) as { x: number; z: number };
     g.spawnScriptedBuilding('farm', 0, base.x + 6, base.z + 6);
     g.spawnScriptedBuilding('farm', 0, base.x - 6, base.z + 8);
-    const fair = m.getObjectiveAnchor('a2_feria') as { x: number; z: number };
-    g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
-    g.players[0].resources = { food: 2000, wood: 2000, silver: 100, stone: 2000 };
+    at('a2_galeria');
+    tick(17);
+    at('a2_consolidar');
+    tick(19);
+    recordPhase();
+    // Act III: fine stone, stonework, the plaza, the portada, the water rite and the Lanzón.
+    g.players[0].resources = { food: 3000, wood: 3000, silver: 0, stone: 3000 };
+    g.players[0].techs.add('chavin_stonework');
     tick(2);
-    at('a2_obra_plataforma');
-    m.activateObjective('a2_obra_plataforma');
-    tick(21);
+    at('a3_plaza');
+    m.activateObjective('a3_plaza');
+    tick(19);
     recordPhase();
-    at('a2_obra_cuerpo');
-    tick(21);
+    at('a3_portada');
+    m.activateObjective('a3_portada');
+    tick(19);
     recordPhase();
-    at('a2_peregrinaje');
+    g.canalOpen = false;
+    tick(2);
+    g.canalOpen = true;
+    tick(2);
+    at('a3_lanzon');
+    tick(21);
+    g.players[0].resources.food = 4000;
+    at('a3_gran_peregrinacion');
     tick(61);
+    // Act IV: the Edificio A, pututos, the fair, the tour, the maintenance and the closing.
+    at('a4_edificio_a');
+    m.activateObjective('a4_edificio_a');
+    tick(19);
     recordPhase();
-    // Act III: the New Temple's two work turns, research and the great pilgrimage.
-    g.players[0].resources = { food: 2000, wood: 2000, silver: 100, stone: 2000 };
-    tick(2);
-    at('a3_obra_cuerpo');
-    m.activateObjective('a3_obra_cuerpo');
+    g.players[0].resources = { food: 4000, wood: 3000, silver: 200, stone: 3000 };
+    at('a4_pututos');
     tick(21);
-    recordPhase();
-    at('a3_obra_portada');
-    tick(21);
-    recordPhase();
-    g.players[0].techs.add('chavin_pilgrimage');
+    const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
+    g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
     tick(2);
-    at('a3_peregrinaje');
-    g.players[0].resources.food = 2000;
-    tick(91);
-    recordPhase();
-    // Act IV: the five cards, then the silence beat while the fair goes out.
+    at('a4_feria');
+    tick(21);
     const proxies = (g.siteDef?.heritageProxies ?? []) as { id: string; x: number; z: number }[];
     for (const id of [
       'chavin_plaza_circular',
@@ -146,41 +169,43 @@ test('m2 plays the four acts from the offering to the documented decline', async
       const proxy = proxies.find((p) => p.id === id);
       if (proxy) {
         point = { x: proxy.x, z: proxy.z };
-        placeWorker();
+        placeUnits();
       }
       g.visitHeritage(id);
       tick(1);
     }
-    tick(2);
+    at('a4_mantenimiento');
+    tick(19);
+    recordPhase();
+    at('a4_cierre');
+    tick(21);
     recordPhase();
     return {
-      actI,
       phases,
       won: m.won,
       ended: m.ended,
       states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
     };
   });
-  expect(out.actI.offer).toBe('completed');
   expect(out.phases).toEqual([
-    'old_temple_foundation',
-    'old_temple_wings',
-    'old_temple',
-    'new_temple_foundation',
-    'new_temple_body',
-    'new_temple',
+    'community',
+    'separate_mound',
+    'expansion',
+    'consolidation',
+    'plazas',
+    'black_white',
     'apogee',
+    'support',
     'decline',
   ]);
-  expect(out.states.a2_peregrinaje).toBe('completed');
-  expect(out.states.a2_feria).toBe('completed');
-  expect(out.states.a3_intercambio).toBe('completed');
-  expect(out.states.a4_registro).toBe('completed');
+  expect(out.states.a2_canal).toBe('completed');
+  expect(out.states.a3_lanzon).toBe('completed');
+  expect(out.states.a4_recorrido).toBe('completed');
   expect(out.won).toBe(true);
   expect(out.ended).toBe(true);
 });
 
-test('m2 briefing hides later acts and the advisor teaches the offering', async ({ page }) => {
+test('m2 briefing hides later acts and the advisor teaches the community opening', async ({ page }) => {
   const tick = (seconds: number) =>
     page.evaluate((duration: number) => {
       const g = (window as unknown as { game: any }).game;
@@ -194,28 +219,18 @@ test('m2 briefing hides later acts and the advisor teaches the offering', async 
       }
     }, seconds);
   await page.goto(URL);
-  const briefing = page.locator('.ed-overlay', { hasText: 'El Oráculo de Chavín' });
+  const briefing = page.locator('.ed-overlay', { hasText: TITLE });
   await expect(briefing).toBeVisible({ timeout: 30_000 });
-  await expect(briefing).not.toContainText('Recibe a los peregrinos');
-  await expect(briefing).not.toContainText('Abre la feria');
-  // The arrival opens Act I; the food offering is the next step and stays out of the briefing.
-  await expect(briefing).toContainText('Llega al centro ceremonial de Chavín');
-  await expect(briefing).not.toContainText('Entrega 100 de alimentos');
+  await expect(briefing).not.toContainText('Acarrea piedra fina');
+  await expect(briefing).not.toContainText('toque de pututos');
+  // Only Act I's opening goal is visible; the stockpile and the works stay hidden.
+  await expect(briefing).toContainText('Explora la terraza ceremonial');
+  await expect(briefing).not.toContainText('Reúne piedra, madera y alimentos');
   await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await tick(2);
   const tutorial = page.locator('#ed-tutorial');
   await expect(tutorial).toBeVisible({ timeout: 30_000 });
-  // Caral taught the selection: Chavín opens on its own mechanic, the offering, spoken by its advisor.
-  await expect(tutorial).toContainText('Voz de los peregrinos');
-  await expect(tutorial).toContainText('lleva un obrero al centro ceremonial');
-  await expect(tutorial).toContainText('Paso 1 / 11');
-
-  await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
-    worker.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-  });
-  await tick(0.2);
-  await expect(tutorial).toContainText('Para ofrendar', { timeout: 10_000 });
+  await expect(tutorial).toContainText('Voz de la comunidad');
+  await expect(tutorial).toContainText('selecciona a tus obreros');
+  await expect(tutorial).toContainText('Paso 1 / 12');
 });

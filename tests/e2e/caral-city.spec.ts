@@ -1166,11 +1166,13 @@ test('a peaceful victory summarises optional achievements and offers the next mi
   await expect(victory).toContainText('Logros opcionales');
   await expect(victory).toContainText('Convoca una asamblea comunal');
   await expect(victory).toContainText('Recorre los seis complejos piramidales');
-  await expect(victory).toContainText('Continuar: El Oráculo de Chavín');
+  await expect(victory).toContainText('Continuar: Chavín de Huántar: la piedra y el agua');
   await expect(victory).not.toContainText('Bajas infligidas');
-  await victory.getByRole('button', { name: /Continuar: El Oráculo de Chavín/ }).click();
+  await victory.getByRole('button', { name: /Continuar: Chavín de Huántar: la piedra y el agua/ }).click();
   await page.waitForURL(/mission=m2_chavin/);
-  await expect(page.locator('.ed-overlay', { hasText: 'El Oráculo de Chavín' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.ed-overlay', { hasText: 'Chavín de Huántar: la piedra y el agua' })).toBeVisible({
+    timeout: 30_000,
+  });
 });
 
 test('a Caral Blender pyramid opens an educational field card', async ({ page }) => {

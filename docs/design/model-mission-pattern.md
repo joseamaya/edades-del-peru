@@ -76,10 +76,10 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   ground stays at 128 samples (one every ~2.5 m). Caral followed on 2026-12-09 with the same recipe
   (`CARAL_STRETCH`, `caralPoint`, `caralCityPoint`; the river, coast and fords stretch in `sites.ts`, the
   heightmap keeps its 257 samples over 320 m), and used the extra room for the documented residential
-  sectors, Áspero's other huacas and Pueblo Nuevo rather than for longer walks. Chavín followed on
-  2026-12-09 with the same recipe (`CHAVIN_STRETCH`, `chavinPoint`, `chavinLength`) and `unitSpeedScale: 0.9`,
-  when its two temple projects replaced the lighter hand-over acts. Extend it to other missions only after
-  playing it.
+  sectors, Áspero's other huacas and Pueblo Nuevo rather than for longer walks. Chavín uses the same
+  recipe (`CHAVIN_STRETCH`, `chavinPoint`, `chavinLength`) and `unitSpeedScale: 0.9`; its 2026-12 redesign
+  rebuilds the mission from the community up (Kembel's five-stage sequence compressed into four acts,
+  with the drainage canal and the late plazas). Extend it to other missions only after playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the

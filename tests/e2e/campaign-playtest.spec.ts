@@ -1069,8 +1069,8 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
   expect(errors).toEqual([]);
 });
 
-test('plays m2 Chavín through the temple works and the documented decline', async ({ page }) => {
-  test.setTimeout(600_000);
+test('plays m2 Chavín from the community through the centre and the documented decline', async ({ page }) => {
+  test.setTimeout(900_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -1080,7 +1080,7 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
-  const overlay = page.locator('.ed-overlay', { hasText: 'El Oráculo de Chavín' });
+  const overlay = page.locator('.ed-overlay', { hasText: 'Chavín de Huántar: la piedra y el agua' });
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
 
@@ -1092,8 +1092,10 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
     const m = g.mission;
     const res = () => g.players[0].resources;
     const state = (id: string) => m.getObjectiveState(id) as string;
-    const workers = () =>
-      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const units = (kind?: string) =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && (!kind || u.kind === kind)) as any[];
+    const workers = () => units('worker');
+    const priest = () => units('priest')[0];
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     if (!center || workers().length < 3) return { setup: false };
     const order = (unit: any, o: any) =>
@@ -1127,164 +1129,170 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
       if (farm) order(unit, { kind: 'gather', entityId: farm.id });
       else gatherFrom(unit, 'food', g.playerCenter(0));
     };
-    const objectivePoint = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const templeB = objectivePoint('a2_obra_plataforma');
-    const templeA = objectivePoint('a3_obra_cuerpo');
-    const plaza = m.getObjectiveAnchor('a1_llegada') as { x: number; z: number };
-
-    // Act I: the whole party walks to the terrace, then one carrier hands over two offerings of food.
-    let walked = 0;
-    while (state('a1_llegada') !== 'completed' && walked < 120 && !bot.ended()) {
-      bot.move(
-        workers().map((u) => u.id),
-        plaza.x,
-        plaza.z,
-      );
-      bot.run(5);
-      walked += 5;
-    }
-    const carrier = workers()[0];
-    bot.move([carrier.id], templeB.x, templeB.z);
-    bot.run(2);
-    let offers = 0;
-    let offering = 0;
-    while (state('a1_ofrenda') !== 'completed' && offering < 120 && !bot.ended()) {
-      if (bot.deliver('chavin_edificio_b')) offers++;
-      bot.run(2);
-      offering += 2;
-    }
-
-    // Act II: Depósito, andenes and the fair, then the Old Temple's two work turns. The Depósito goes by
-    // the camp and the west quarry: the terrace itself is the archaeological keep-out.
-    const [builder, quarryA, quarryB, feeder] = workers();
-    const base = g.playerCenter(0);
-    const mill = place('mill', { x: base.x + 18, z: base.z + 10 }, builder);
-    place('farm', { x: base.x + 8, z: base.z + 8 }, quarryA);
-    place('farm', { x: base.x - 8, z: base.z + 10 }, quarryB);
-    const fair = m.getObjectiveAnchor('a2_feria') as { x: number; z: number };
-    const market = place('market', fair, feeder);
+    const point = (id: string) => {
+      const def = m.def.objectives.find((o: any) => o.id === id);
+      return g.resolveMissionPoint(def.pos ?? { ref: 'site', dx: 0, dz: 0 }) as { x: number; z: number };
+    };
     const waitBuilt = (building: any) => {
       let waited = 0;
-      while (building && !building.constructionComplete && !building.dead && waited < 120 && !bot.ended()) {
+      while (building && !building.constructionComplete && !building.dead && waited < 180 && !bot.ended()) {
         bot.run(5);
         waited += 5;
       }
     };
-    waitBuilt(mill);
-    for (const farm of placed.get('farm') ?? []) waitBuilt(farm);
-    waitBuilt(market);
-
-    let gathered = 0;
-    while (state('a2_acopio') !== 'completed' && gathered < 720 && !bot.ended()) {
-      for (const u of workers()) {
-        if (res().stone < 160) gatherFrom(u, 'stone', base);
-        else if (res().wood < 80) gatherFrom(u, 'wood', base);
-        else gatherFood(u);
-      }
-      bot.run(5);
-      gathered += 5;
-    }
-    // The card's «Iniciar construcción» is only pressed once the store holds the project.
-    const startOld = m.callableAt('chavin_edificio_b')[0];
-    if (!startOld?.ready) {
-      return {
-        setup: true,
-        aborted: 'start old not ready',
-        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
-        resources: { ...res() },
-        time: bot.time(),
-      };
-    }
-    m.activateObjective(startOld.def.id);
-    let crew = workers().slice(0, 3);
-    const templeBWork = { x: templeB.x - 15, z: templeB.z };
-    const runWork = (point: { x: number; z: number }, id: string, cap = 120) => {
+    const runFor = (id: string, cap: number, action: () => void) => {
       let waited = 0;
       while (state(id) !== 'completed' && waited < cap && !bot.ended()) {
-        bot.move(
-          crew.map((u) => u.id),
-          point.x,
-          point.z,
-        );
+        action();
         bot.run(5);
         waited += 5;
       }
+      return waited;
     };
-    runWork(templeBWork, 'a2_obra_plataforma');
-    runWork(templeBWork, 'a2_obra_cuerpo');
-    // Hosting the pilgrims eats from the Depósito; the rest of the crew keeps it fed.
-    bot.move([carrier.id], plaza.x, plaza.z);
-    let hosting = 0;
-    while (state('a2_peregrinaje') !== 'completed' && hosting < 240 && !bot.ended()) {
-      for (const u of workers()) if (u !== carrier) gatherFood(u);
-      bot.run(5);
-      hosting += 5;
-    }
-
-    // Act III: the New Temple, the pilgrimage research and the great pilgrimage.
-    let gatheredNew = 0;
-    while (state('a3_acopio') !== 'completed' && gatheredNew < 900 && !bot.ended()) {
-      for (const u of workers()) {
-        if (res().stone < 220) gatherFrom(u, 'stone', base);
-        else if (res().wood < 110) gatherFrom(u, 'wood', base);
-        else gatherFood(u);
+    const work = (p: { x: number; z: number }, id: string, ids: number[], cap = 150) =>
+      runFor(id, cap, () => bot.move(ids, p.x, p.z));
+    const keep = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+      let waited = 0;
+      while ((res()[resource] ?? 0) < amount && waited < cap && !bot.ended()) {
+        for (const u of workers()) gatherFrom(u, resource, near);
+        bot.run(5);
+        waited += 5;
       }
-      bot.run(5);
-      gatheredNew += 5;
-    }
-    const startNew = m.callableAt('chavin_edificio_a')[0];
-    if (!startNew?.ready) {
-      return {
-        setup: true,
-        aborted: 'start new not ready',
-        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
-        resources: { ...res() },
-        time: bot.time(),
-      };
-    }
-    m.activateObjective(startNew.def.id);
-    crew = workers().slice(0, 3);
-    const templeAWork = { x: templeA.x - 15, z: templeA.z };
-    runWork(templeAWork, 'a3_obra_cuerpo');
-    runWork(templeAWork, 'a3_obra_portada');
-    // The research costs food and wood beyond the works: gather it before queueing the tech.
-    let researchFood = 0;
-    while ((res().wood < 90 || res().food < 130) && researchFood < 240 && !bot.ended()) {
-      for (const u of workers()) {
-        if (res().wood < 90) gatherFrom(u, 'wood', base);
-        else gatherFood(u);
+      return waited;
+    };
+    const supply = (stone: number, wood: number, food: number, near: { x: number; z: number }, cap = 900) => {
+      let waited = 0;
+      while ((res().stone < stone || res().wood < wood || res().food < food) && waited < cap && !bot.ended()) {
+        for (const u of workers()) {
+          if (res().stone < stone) gatherFrom(u, 'stone', near);
+          else if (res().wood < wood) gatherFrom(u, 'wood', g.playerCenter(0));
+          else gatherFood(u);
+        }
+        bot.run(5);
+        waited += 5;
       }
-      bot.run(5);
-      researchFood += 5;
-    }
-    let research = 0;
-    bot.research('chavin_pilgrimage');
-    while (state('a3_intercambio') !== 'completed' && research < 180 && !bot.ended()) {
-      if (research % 10 === 0) bot.research('chavin_pilgrimage');
-      bot.run(5);
-      research += 5;
-    }
-    bot.move([carrier.id], plaza.x, plaza.z);
-    let great = 0;
-    while (state('a3_peregrinaje') !== 'completed' && great < 360 && !bot.ended()) {
-      for (const u of workers()) if (u !== carrier) gatherFood(u);
-      bot.run(5);
-      great += 5;
-    }
+      return waited;
+    };
+    const abort = (why: string) => ({
+      setup: true,
+      aborted: why,
+      phase: g.sitePhase,
+      states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
+      resources: { ...res() },
+      time: bot.time(),
+    });
 
-    // Act IV: walk the five cards and let the silence beat close the centre.
-    if (g.sitePhase !== 'apogee') {
-      return {
-        setup: true,
-        aborted: `before tour: ${g.sitePhase}`,
-        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
-        resources: { ...res() },
-        time: bot.time(),
-      };
+    const site = m.getObjectiveAnchor('a1_explorar') as { x: number; z: number };
+    const base = g.playerCenter(0);
+    const quarry = point('a1_canteras');
+    const templeB = point('a1_monticulo');
+    const templeA = point('a3_portada');
+
+    // Act I: explore, the Depósito, the quarry, the stockpile, the first mound.
+    runFor('a1_explorar', 180, () =>
+      bot.move(
+        workers().map((u) => u.id),
+        site.x,
+        site.z,
+      ),
+    );
+    const mill = place('mill', { x: base.x + 16, z: base.z + 12 }, workers()[0]);
+    waitBuilt(mill);
+    runFor('a1_canteras', 240, () => bot.move([workers()[0].id], quarry.x, quarry.z));
+    bot.move(
+      workers().map((u) => u.id),
+      quarry.x,
+      quarry.z,
+    );
+    supply(130, 70, 90, quarry);
+    const startMound = m.callableAt('chavin_edificio_b')[0];
+    if (!startMound?.ready) return abort('mound not ready');
+    m.activateObjective(startMound.def.id);
+    const crew = workers()
+      .slice(0, 3)
+      .map((u) => u.id);
+    work(templeB, 'a1_monticulo', crew);
+
+    // Act II: platforms, drainage gate, gallery, chacras, consolidation.
+    supply(170, 90, 120, quarry);
+    const startPlatforms = m.callableAt('chavin_edificio_b').find((c: any) => c.def.id === 'a2_plataformas');
+    if (!startPlatforms?.ready) return abort('platforms not ready');
+    m.activateObjective(startPlatforms.def.id);
+    work(templeB, 'a2_plataformas', crew);
+    if (state('a2_canal') === 'activo' && !g.isCanalOpen()) g.toggleCanal();
+    bot.run(3);
+    work(point('a2_galeria'), 'a2_galeria', [crew[0]], 120);
+    // Farms cost food and wood: stock both before ordering them, or the placement is refused.
+    keep('wood', 220, 300, base);
+    keep('food', 220, 300, base);
+    const farmSpots = [
+      { x: base.x + 8, z: base.z + 8 },
+      { x: base.x - 8, z: base.z + 10 },
+      { x: base.x + 10, z: base.z - 8 },
+      { x: base.x - 10, z: base.z - 10 },
+      { x: base.x + 24, z: base.z + 16 },
+      { x: base.x + 24, z: base.z + 2 },
+      { x: base.x - 20, z: base.z + 2 },
+      { x: base.x - 4, z: base.z + 24 },
+    ];
+    const farmBuildings: any[] = [];
+    for (const spot of farmSpots) {
+      if (farmBuildings.length >= 2) break;
+      const farm = place('farm', spot, workers()[farmBuildings.length + 1]);
+      if (farm) farmBuildings.push(farm);
     }
-    // Stand points on the open apron of each card: the proxies sit on the masonry, which the pathfinder
-    // cannot occupy, so a player walks up to the edge and the visit radius covers it.
+    for (const farm of farmBuildings) waitBuilt(farm);
+    if (farmBuildings.length < 2 || farmBuildings.some((farm) => !farm.constructionComplete))
+      return abort(
+        `farms not built ${JSON.stringify({
+          farms: farmBuildings.map((farm) => ({ done: farm.constructionComplete, dead: farm.dead, pos: farm.pos })),
+          progress: m.getObjectiveProgress('a2_chacras'),
+        })}`,
+      );
+    work(point('a2_consolidar'), 'a2_consolidar', crew, 180);
+
+    // Act III: fine stone, stonework, plaza, portada, water rite, Lanzón, great pilgrimage.
+    const fine = point('a3_piedra_fina');
+    const mill2 = place('mill', { x: fine.x + 10, z: fine.z + 10 }, workers()[1]);
+    waitBuilt(mill2);
+    supply(190, 90, 150, fine);
+    bot.research('chavin_stonework');
+    runFor('a3_canteria', 180, () => {});
+    // The research spends food and wood: restock before each turn.
+    supply(220, 120, 160, fine);
+    const startPlaza = m.callableAt('chavin_plaza_circular').find((c: any) => c.def.id === 'a3_plaza');
+    if (!startPlaza?.ready) return abort('plaza not ready');
+    m.activateObjective(startPlaza.def.id);
+    work(point('a3_plaza'), 'a3_plaza', crew, 240);
+    supply(220, 130, 180, fine);
+    const startPortada = m.callableAt('chavin_edificio_a').find((c: any) => c.def.id === 'a3_portada');
+    if (!startPortada?.ready) return abort('portada not ready');
+    m.activateObjective(startPortada.def.id);
+    work(templeA, 'a3_portada', crew, 240);
+    if (g.isCanalOpen()) g.toggleCanal();
+    runFor('a3_agua', 30, () => {});
+    if (!g.isCanalOpen()) g.toggleCanal();
+    runFor('a3_agua_abrir', 30, () => {});
+    const pr = priest();
+    if (!pr) return abort('no priest');
+    work(point('a3_lanzon'), 'a3_lanzon', [crew[0], crew[1], pr.id], 150);
+    keep('food', 260, 300, base);
+    work(point('a3_gran_peregrinacion'), 'a3_gran_peregrinacion', crew, 240);
+
+    // Act IV: Edificio A, pututos, fair, tour, maintenance, closing.
+    const startA = m.callableAt('chavin_edificio_a').find((c: any) => c.def.id === 'a4_edificio_a');
+    if (!startA?.ready) return abort('edificio A not ready');
+    m.activateObjective(startA.def.id);
+    supply(140, 70, 140, fine);
+    work(templeA, 'a4_edificio_a', crew, 240);
+    const pr2 = priest();
+    work(point('a4_pututos'), 'a4_pututos', [crew[0], pr2.id], 150);
+    keep('wood', 160, 300, base);
+    const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
+    const market = place('market', fair, workers()[3]);
+    waitBuilt(market);
+    if (!market || !market.constructionComplete) return abort('market not built');
+    work(m.getObjectiveAnchor('a4_feria') as { x: number; z: number }, 'a4_feria', [crew[0], crew[1]], 150);
     const stops: { id: string; x: number; z: number }[] = [
       { id: 'chavin_plaza_circular', x: 172.5, z: 140 },
       { id: 'chavin_edificio_b', x: 134, z: 140 },
@@ -1293,22 +1301,16 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
       { id: 'chavin_galeria', x: 162, z: 140 },
     ];
     for (const stop of stops) {
-      bot.move([carrier.id], stop.x, stop.z);
-      bot.run(20);
+      bot.move([crew[0]], stop.x, stop.z);
+      bot.run(15);
       bot.visit(stop.id);
       bot.run(2);
     }
+    supply(100, 50, 100, fine);
+    work(point('a4_mantenimiento'), 'a4_mantenimiento', crew, 180);
+    work(point('a4_cierre'), 'a4_cierre', crew, 120);
     return {
       setup: true,
-      walked,
-      offers,
-      mill: !!mill,
-      market: !!market,
-      gathered,
-      gatheredNew,
-      hosting,
-      great,
-      research,
       time: bot.time(),
       minutes: Math.round(bot.time() / 6) / 10,
       won: m.won,
@@ -1322,33 +1324,37 @@ test('plays m2 Chavín through the temple works and the documented decline', asy
   console.log('[chavin-pace]', JSON.stringify({ minutes: out.minutes, time: out.time, phase: out.phase }));
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.aborted, JSON.stringify(out)).toBeUndefined();
-  expect(out.offers, JSON.stringify(out)).toBe(2);
-  expect(out.mill, JSON.stringify(out)).toBe(true);
-  expect(out.market, JSON.stringify(out)).toBe(true);
   for (const id of [
-    'a1_ofrenda',
-    'a2_deposito',
-    'a2_campos',
-    'a2_acopio',
-    'a2_obra_plataforma',
-    'a2_obra_cuerpo',
-    'a2_peregrinaje',
-    'a2_feria',
-    'a3_acopio',
-    'a3_obra_cuerpo',
-    'a3_obra_portada',
-    'a3_intercambio',
-    'a3_peregrinaje',
-    'a4_registro',
+    'a1_monticulo',
+    'a2_plataformas',
+    'a2_canal',
+    'a2_galeria',
+    'a2_chacras',
+    'a2_consolidar',
+    'a3_piedra_fina',
+    'a3_canteria',
+    'a3_plaza',
+    'a3_portada',
+    'a3_agua',
+    'a3_agua_abrir',
+    'a3_lanzon',
+    'a3_gran_peregrinacion',
+    'a4_edificio_a',
+    'a4_pututos',
+    'a4_feria',
+    'a4_recorrido',
+    'a4_mantenimiento',
+    'a4_cierre',
   ]) {
     expect(out.states[id], JSON.stringify(out)).toBe('completed');
   }
   expect(out.phase).toBe('decline');
   expect(out.won, JSON.stringify(out)).toBe(true);
   expect(out.ended, JSON.stringify(out)).toBe(true);
-  // The two monumental projects put the mission near the model-mission target; lock the change.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(12);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(35);
+  // Measured 54 min of simulated time on the automated path (2026-12): above the 30-40 min target, recorded
+  // as an exception in chavin-model-mission.md. The bot hauls inefficiently; the band keeps regressions visible.
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(60);
   expect(errors).toEqual([]);
 });
 

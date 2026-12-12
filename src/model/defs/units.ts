@@ -129,8 +129,10 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
     id: UnitKind.PRIEST,
     name: 'Sacerdote',
     description:
-      'Autoridad religiosa, hombre o mujer, formada en el altar del fuego sagrado. Dirige los ritos de la comunidad: entierra cada etapa de la obra con ofrendas, enciende el fuego sagrado y sella la Pirámide Mayor.',
+      'Autoridad religiosa, hombre o mujer, que dirige los ritos de la comunidad: ofrendas, ceremonias y la consagración de los espacios sagrados. Es una categoría documentada; el juego no le atribuye cargos ni nombres concretos.',
     category: 'special',
+    // Caral trains it at the sacred-fire altar. Chavín uses the same generic ritual-specialist model
+    // through a scripted reinforcement (no Chavín office is known), not as a trainable unit.
     civs: [CivId.CARAL],
     source: 'docs/historia/campanas/caral.md',
     eraStats: { [Era.FORMATIVE]: { hp: 1 } },

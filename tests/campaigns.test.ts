@@ -138,7 +138,7 @@ describe('campaign series', () => {
       'm_brena',
     ]);
     expect(getReleasedMission('m1_caral')?.title).toBe('La Ciudad Sagrada');
-    expect(getReleasedMission('m2_chavin')?.title).toBe('El Oráculo de Chavín');
+    expect(getReleasedMission('m2_chavin')?.title).toBe('Chavín de Huántar: la piedra y el agua');
     expect(getReleasedMission('m5_yahuar_pampa')?.title).toBe('Yahuar Pampa');
     expect(nextReleasedMission('m1_caral')?.id).toBe('m2_chavin');
     expect(nextReleasedMission('m4_wari')).toBeUndefined();

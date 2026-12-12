@@ -1,60 +1,70 @@
-# Campaña 2 — El Oráculo de Chavín
+# Campaña 2 — Chavín de Huántar: la piedra y el agua
 
 - **Periodo**: Horizonte Temprano / Formativo (P1).
-- **Fecha de la misión**: c. 950–400 a.C. (Templo Viejo, Templo Nuevo y abandono). Burger (2019) fecha
-  por AMS Urabarriu 950–800, Chakinani 800–700 y Janabarriu 700–400 cal a.C., con el sitio abandonado
-  hacia 400 a.C.; Rick et al. (2009) sitúan el inicio monumental antes de 1200 a.C. y el fin de la función
-  ceremonial antes de 500–400 a.C. Discrepan sobre el inicio, no sobre el final. Acto III c. 700 a.C.
-  (Templo Nuevo), acto IV c. 500–400 a.C.
-- **Lugar**: **Chavín de Huántar**, en la confluencia del Huachecsa (Wacheqsa) con el Mosna, sobre la margen
-  occidental del Mosna, Callejón de Conchucos (Áncash), 3180 msnm. Rick lee la confluencia como deliberada
-  (_tinkuy_).
-- **Bandos**: **Chavín** (jugador) frente a **Paracas** (costa sur; coetáneos).
-- **Comandantes**: **no se conocen nombres**; Chavín era una sociedad teocrática liderada por especialistas
-  religiosos. No se inventan personajes.
+- **Ventana de juego**: c. 1200–400 a.C. Burger (2019) fecha por AMS Urabarriu 950–800, Chakinani 800–700 y
+  Janabarriu 700–400 cal a.C., con el sitio abandonado hacia 400 a.C.; Rick et al. (2009) sitúan el inicio
+  monumental antes de 1200 a.C. y el fin de la función ceremonial antes de 500–400 a.C. Discrepan sobre el
+  inicio, no sobre el final. Las fechas absolutas de las fases intermedias son un marco aproximado.
+- **Lugar**: **Chavín de Huántar**, en la confluencia del Wacheqsa (Huachecsa) con el Mosna, sobre la margen
+  occidental del Mosna, Callejón de Conchucos (Áncash), 3180 msnm (otras fuentes: ~3150). Rick lee la
+  confluencia como deliberada (_tinkuy_).
+- **Bandos**: **Chavín** (jugador). No hay enemigo documentado: la referencia a **Paracas** es de
+  coetaneidad, no de guerra.
+- **Comandantes**: **no se conocen nombres**; Chavín fue una sociedad con especialistas religiosos y
+  autoridades. No se inventan personajes ni cargos.
 - **Contexto histórico**: Chavín de Huántar fue un centro ceremonial y de peregrinaje (oráculo) cuya
   influencia artística y religiosa se difundió por buena parte de los Andes centrales.
 - **Objetivos históricos (adaptados al juego)**:
-  1. Recibir peregrinos y ofrendas para sostener el oráculo.
-  2. Construir el Templo Viejo y su cámara del Lanzón.
-  3. Ampliar el centro con el Templo Nuevo y la Portada de las Falcónidas.
-  4. Sostener el prestigio y cerrar el ciclo con el declive documentado, sin guerra inventada.
-- **Mapa**: `andes` con heightfield autorado (`scripts/build_chavin_heightmap.py`): el Huachecsa corre de
+  1. Formar una comunidad y su economía (piedra, madera, alimentos, depósito).
+  2. Construir el centro por etapas: Montículo Separado, Expansión, Consolidación, Blanco y Negro y
+     Mantenimiento (modelo de Kembel, comprimido).
+  3. Integrar galerías, plazas, plataformas y el sistema de drenaje del agua.
+  4. Recibir peregrinos y desarrollar la vida ceremonial como consecuencia del crecimiento.
+  5. Cerrar el ciclo con el declive documentado, sin guerra ni destrucción inventada.
+- **Mapa**: `andes` con heightfield autorado (`scripts/build_chavin_heightmap.py`): el Wacheqsa corre de
   oeste a este al norte de la terraza y se une al Mosna, que baja de norte a sur junto al flanco este del
   templo; un vado cruza el Mosna al este de la terraza. La posición intermedia entre costa, sierra y selva
   (vía Mosna–Puchka–Marañón) explica la fauna tropical de su iconografía.
-- **Desenlace documentado**: hacia 500–400 a.C. el centro dejó de funcionar como oráculo; su influencia se
-  fragmentó en tradiciones regionales que dan paso al Intermedio Temprano.
-- **Nota**: **no hay guerra directa documentada** Chavín–Paracas; el emparejamiento es de coetaneidad.
-- **En el juego**: cuatro actos. El jugador entrega ofrendas de alimentos en el Edificio B, construye el
-  Depósito y dos andenes, reúne piedra, madera y comida para el Templo Viejo y lo levanta en dos turnos de
-  obra, recibe peregrinos, abre la feria, investiga el Peregrinaje al Lanzón, reúne los materiales del Templo
-  Nuevo y lo amplía en dos turnos más, y despide a la comunidad con el declive documentado. El sitio usa un kit
-  de arquitectura por fases (`old_temple_foundation`, `old_temple_wings`, `old_temple`,
-  `new_temple_foundation`, `new_temple_body`, `new_temple`, `apogee`, `decline`) orientado como el plano
-  documentado: el Templo Viejo en U abierto al este con la Plaza Circular entre sus brazos, el Templo Nuevo
-  sobre el ala sur con la Portada en su muro este y la Plaza Mayor delante; mampostería de hiladas anchas y
-  delgadas alternas, cornisa y cabezas clavas; viviendas de piedra alrededor y peregrinos que suben desde el
-  vado del Mosna. El Lanzón del juego es una reconstrucción propia, no la malla escaneada de CyArk. La
-  secuencia de las ampliaciones (alas → Edificio B; Edificio A → Portada) es una síntesis divulgativa.
+- **Desenlace documentado**: hacia 500–400 a.C. el centro dejó de funcionar como centro ceremonial; su
+  influencia se fragmentó en tradiciones regionales que dan paso al Intermedio Temprano. No hay guerra
+  documentada en ese final.
+- **En el juego**: cuatro actos. El jugador empieza como **comunidad** en la margen occidental de la
+  terraza, sin templo ni peregrinos, y construye el centro:
+  1. **Acto I**: explora la terraza y la confluencia; levanta el Depósito; localiza la cantera local y la de
+     piedra fina; reúne piedra, madera y alimentos; construye el primer montículo y su galería.
+  2. **Acto II**: amplía las plataformas en U; abre la compuerta de drenaje (estación húmeda); despeja y
+     ventila la galería; prepara chacras; consolida las terrazas.
+  3. **Acto III**: acarrea piedra fina; investiga la cantería; construye la Plaza Circular y la Portada con
+     la Plaza Mayor; recibe a los primeros visitantes (opcional); cierra y reabre la compuerta para el rito
+     del agua; desciende a la Galería del Lanzón con un especialista; acoge la gran peregrinación.
+  4. **Acto IV**: completa el Edificio A; toca los pututos; prepara la feria e intercambia bienes en ella;
+     recorre las obras; realiza el mantenimiento; cierra con la última reunión y el declive documentado.
+
+  La peregrinación y las ofrendas ya no abren la campaña: aparecen en las etapas avanzadas. Las cantidades
+  de materiales, los turnos, los obreros y la división acto por acto son abstracciones del juego.
 
 ## Tabla de certeza
 
-| Elemento                               | Estado                                                                           | En el juego                                                                                                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Templo Viejo / Edificio B              | Documentado en planta; alturas inferidas                                         | Volumen, terrazas y acceso; la cámara del Lanzón se simplifica.                                                                                                               |
-| Templo Nuevo / Edificio A / “Castillo” | Documentado; secuencia y remates inferidos                                       | Terraza monumental y fachada este; proporciones de juego.                                                                                                                     |
-| Plaza Circular Hundida / atrio         | Documentado                                                                      | Pavimento, gradas y relación con el Templo Viejo.                                                                                                                             |
-| Portada de las Falcónidas              | Documentado; relieves interpretativos                                            | Columnas, jambas y friso partido. Algunas síntesis describen un dintel tallado con falcónidas sobre las columnas; pendiente de verificar en Kembel (2008) antes de modelarlo. |
-| Galerías, ductos y drenajes            | Documentado                                                                      | Una secuencia representativa, no las más de treinta galerías conocidas (la cifra crece con cada temporada).                                                                   |
-| Lanzón                                 | Documentado; escaneo CyArk excluido                                              | Reconstrucción propia, baja en polígonos; no es la malla escaneada.                                                                                                           |
-| Confluencia Huachecsa–Mosna, Conchucos | Documentado / inferido                                                           | Dos ríos, terraza, laderas y niebla de altura.                                                                                                                                |
-| Peregrinación y ofrendas               | Documentado                                                                      | Objetivos de `deliver` de alimentos, `hold` y feria; las ofrendas son comida y trabajo, no plata.                                                                             |
-| Bienes exóticos                        | Documentado (pututos de strombus, spondylus, obsidiana, cerámica fina)           | Texto narrado; no se modelan conchas ni obsidiana. La plata solo costea la feria como abstracción de los bienes de intercambio, no es una ofrenda.                            |
-| Depósito, acopio y turnos de obra      | Abstracción jugable                                                              | El proyecto monumental (reunir piedra/madera/comida, iniciar desde la ficha y consumir lo guardado) es una síntesis jugable, no una secuencia fechada.                        |
-| Secuencia exacta de construcción       | Debatida                                                                         | Fases de juego simplificadas (`old_temple_wings`, `new_temple_body`) y etiquetadas como síntesis divulgativa.                                                                 |
-| Declive                                | Documentado                                                                      | Se retiran las ramadas de la feria y se apagan los fuegos; no se inventa un ritual de cierre (el sellado de Caral sí está documentado).                                       |
-| Fechas absolutas                       | Inicio debatido (Rick antes de 1200; Burger ~950 a.C.); final hacia 500–400 a.C. | Ventana c. 950–400 a.C.; el aviso del juego cita ambas escuelas.                                                                                                              |
+| Elemento | Estado | En el juego |
+| --- | --- | --- |
+| Confluencia Wacheqsa–Mosna, terraza fluvial, Callejón de Conchucos, pendientes | Documentado (UNESCO 330; Contreras 2007) | Dos ríos, terraza, laderas y andenes; transecto comprimido. |
+| Centro monumental construido en muchas fases superpuestas | Documentado | Progresión por fases y turnos de obra. |
+| 15 fases / 5 etapas (Montículo Separado, Expansión, Consolidación, Blanco y Negro, Mantenimiento) | Interpretación académica de Kembel (2001, 2008) | Esqueleto de los cuatro actos, comprimido y etiquetado como modelo. |
+| Plazas (Circular, Mayor, Menor) de la etapa Blanco y Negro | Hipótesis discutida (Kembel; Burger y Watanabe defienden fechas distintas para la Circular) | Las plazas llegan en el Acto III; el Codex explica el debate. |
+| Galerías, ductos, ventilación y drenajes | Documentado; secuencia representativa | Galerías interiores, holds y Galería del Lanzón. |
+| Lanzón empotrado en su cámara cruciforme | Documentado (Rick et al. 1998) | Reconstrucción propia; no es la malla escaneada de CyArk. |
+| Canales: drenaje pluvial | Documentado | Compuerta de drenaje y estación húmeda. |
+| Canales: función ritual | Interpretación plausible (Bustamante, Crousillat y Rick 2021) | Secuencia de cierre y apertura para el rito del agua, sin ceremonia inventada. |
+| Canales: abastecimiento de agua | Hipótesis | No se implementa como mecánica obligatoria. |
+| Cauces del Mosna y Wacheqsa modificados | Documentado / interpretado (Contreras 2007; Rick 2005) | Paisaje y canal; la traza es representativa. |
+| Materiales: cuarcita, arenisca, granito blanco, caliza negra | Documentado; procedencia discutida | Cantera local y cantera fina lejana, marcadas como abstracción. |
+| Canteras concretas | No cartografiadas | Dos zonas abstractas; no se afirma que sean yacimientos reales. |
+| Andenes y chacras | Práctica agrícola andina documentada; trazado antiguo no mapeado | Chacras para alimentar la cuadrilla; los andenes quedan como terreno. |
+| Peregrinos, ofrendas, feria | Peregrinación documentada; escala y forma del intercambio interpretadas | Caravanas tardías, ofrenda opcional y feria como abstracción. |
+| Pututos de Strombus | Documentados como objetos; la acústica es interpretación | Señal sonora sintetizada en el ritual, no una grabación. |
+| Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` por refuerzo; sin altar ni cargo inventado. |
+| Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece, sin destrucción. |
+| Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
 
 ## Fuentes
 
@@ -64,7 +74,10 @@
 - Rick, J. W. et al. (2009). «La cronología de Chavín de Huántar y sus implicancias para el Periodo Formativo». _Boletín de Arqueología PUCP_.
 - Burger, R. L. (1992). _Chavín and the Origins of Andean Civilization_. Londres: Thames & Hudson (reed. en rústica, 1995).
 - Burger, R. L. (2019). «Understanding the Socioeconomic Trajectory of Chavín de Huántar: A New Radiocarbon Sequence and Its Wider Implications». _Latin American Antiquity_ 30(2): 373–392. <https://doi.org/10.1017/laq.2019.17>.
+- Kembel, S. R. (2001). _Architectural Sequence and Chronology at Chavín de Huántar, Perú_ (tesis doctoral, Stanford University).
+- Kembel, S. R. (2008). «The Architecture at the Monumental Center of Chavín de Huántar: Sequence, Transformations, and Chronology». En _Chavín: Art, Architecture, and Culture_ (Monograph 61), Cotsen Institute of Archaeology, UCLA, pp. 35–84.
+- Bustamante, J., Crousillat, E. y Rick, J. (2021). «Nuevos conceptos sobre la secuencia constructiva y usos de la red de canales de Chavín de Huántar». _Devenir_ 8(15): 75–94. <https://doi.org/10.21754/devenir.v8i15.874>.
+- Contreras, D. (2007). _Sociopolitical and Geomorphological Dynamics at Chavín de Huántar, Peru_ (tesis doctoral, Stanford University).
 - Stanford CCRMA, Chavín de Huántar Archaeological Acoustics Project (pututos): <https://ccrma.stanford.edu/groups/chavin/pututus.html>.
-- Pulgar Vidal, J. (1987). _Geografía del Perú: las ocho regiones naturales_ (región Quechua; vegetación del mapa).
-- Kembel, S. R. (2001). _Architectural Sequence and Chronology at Chavín de Huántar, Perú_ (tesis doctoral).
+- Pulgar Vidal, J. (1987). _Geografía del Perú: las ocho regiones naturales_ (región Quechua).
 - Wikipedia: [Cultura chavín](https://es.wikipedia.org/wiki/Cultura_chav%C3%ADn), [Horizonte Temprano](https://es.wikipedia.org/wiki/Horizonte_Temprano).

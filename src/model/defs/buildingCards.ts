@@ -37,10 +37,10 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.FARM,
     missionId: 'm2_chavin',
-    name: 'Andén · terraza de cultivo',
+    name: 'Chacra · campo del valle altoandino',
     role: 'Producción agrícola',
     summary:
-      'El Andén representa las terrazas agrícolas del valle altoandino. La humedad y la cercanía al río o al canal elevan su rendimiento; es una abstracción jugable de la agricultura documentada en Chavín.',
+      'La chacra representa los campos de cultivo del valle y las terrazas andinas. Los andenes quedan como terreno del paisaje; la humedad y la cercanía al río elevan el rendimiento. Es una abstracción jugable de la agricultura documentada en la región.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
@@ -48,10 +48,10 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.MILL,
     missionId: 'm2_chavin',
-    name: 'Depósito · ofrendas del templo',
+    name: 'Depósito comunal y de obra',
     role: 'Almacenamiento',
     summary:
-      'El depósito guarda alimentos, madera y piedra para la obra y las peregrinaciones. No es un término atestiguado en Chavín: es una abstracción del almacenamiento necesario para sostener el templo y sus ceremonias.',
+      'El Depósito guarda alimentos, madera y piedra para los turnos de obra y para sostener a los visitantes. No es un término atestiguado en Chavín: es una abstracción del almacenamiento necesario para el proyecto monumental.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],

@@ -24,6 +24,10 @@ oficiales (Ministerio de Cultura, UNESCO, Marina de Guerra del Perú) y enciclop
 - Wikipedia: [Horizonte Temprano](https://es.wikipedia.org/wiki/Horizonte_Temprano), [Cultura chavín](https://es.wikipedia.org/wiki/Cultura_chav%C3%ADn), [Cultura Cupisnique](https://es.wikipedia.org/wiki/Cultura_cupisnique), [Huaca de los Reyes](https://es.wikipedia.org/wiki/Huaca_de_los_Reyes), [Lanzón de Chavín](https://es.wikipedia.org/wiki/Lanz%C3%B3n_de_Chav%C3%ADn).
 - Museo Nacional de Arqueología / MinCultura: *Culturas precolombinas del Perú* (PDF).
 - Burger, R. *Chavín and the Origins of Andean Civilization*.
+- Kembel, S. R. (2001). *Architectural Sequence and Chronology at Chavín de Huántar, Perú* (tesis doctoral, Stanford University).
+- Kembel, S. R. (2008). «The Architecture at the Monumental Center of Chavín de Huántar: Sequence, Transformations, and Chronology». En *Chavín: Art, Architecture, and Culture*, Cotsen Institute of Archaeology, UCLA.
+- Bustamante, J., Crousillat, E. y Rick, J. (2021). «Nuevos conceptos sobre la secuencia constructiva y usos de la red de canales de Chavín de Huántar». *Devenir* 8(15). <https://doi.org/10.21754/devenir.v8i15.874>.
+- Contreras, D. (2007). *Sociopolitical and Geomorphological Dynamics at Chavín de Huántar, Peru* (tesis doctoral, Stanford University).
 
 ## Paracas
 

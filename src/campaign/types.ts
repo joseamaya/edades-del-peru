@@ -471,8 +471,11 @@ export type TriggerEffect =
   | { type: 'reveal'; heritageId: HeritageBuildingId }
   /** Explore the fog over a place without moving the camera (where the act's resources are). */
   | { type: 'explore'; pos: MissionPoint; radius: number }
-  /** Presentation-only ritual beat at the authored site (e.g. the burial between construction phases). */
-  | { type: 'ritual'; pos: MissionPoint }
+  /**
+   * Presentation-only ritual beat at the authored site (e.g. the burial between construction phases).
+   * `sound` adds a documented-instrument cue; the pututu is a synthesized abstraction, not a recording.
+   */
+  | { type: 'ritual'; pos: MissionPoint; sound?: 'pututu' }
   /** A named character leaves the board and becomes a huaca at `pos`. */
   | { type: 'memory'; tag: string; pos: MissionPoint; label: string }
   /** A named environmental event (drought, flood, ...). */

@@ -51,7 +51,7 @@ A mission that passes the first three and fails this one is still not done.
 | Mission | Played by | Date | Verdict | Notes |
 | --- | --- | --- | --- | --- |
 | m1_caral · La Ciudad Sagrada | | | | |
-| m2_chavin · El Oráculo de Chavín | | | | |
+| m2_chavin · Chavín de Huántar: la piedra y el agua | | | | |
 | m3_moche_recuay · La Frontera de los Valles | | | | |
 | m4_wari · El Horizonte Medio | | | | |
 | m_tambotoco · Los hijos de Tambotoco | | | | |

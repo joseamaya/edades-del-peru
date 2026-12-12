@@ -1785,8 +1785,9 @@ export class Game {
   }
 
   /** Presentation-only ritual beat at the authored site (e.g. the burial between construction phases). */
-  playSiteRitual(x: number, z: number): void {
+  playSiteRitual(x: number, z: number, sound?: 'pututu'): void {
     if (this.headless) return;
+    if (sound === 'pututu') this.audio.pututu();
     const y = this.terrain.getHeight(x, z);
     this.particles.emit({
       x,
@@ -2216,10 +2217,14 @@ export class Game {
     this.canalOpen = !this.canalOpen;
     this.updateCanalVisual();
     this.refreshFarmYields();
-    this.hud?.showToast(
-      this.canalOpen ? 'Compuerta abierta: las chacras cercanas riegan mejor' : 'Compuerta cerrada',
-      this.canalOpen ? 'success' : 'info',
-    );
+    const irrigation = this.missionLayout?.canal?.irrigation !== false;
+    const messages = irrigation
+      ? { open: 'Compuerta abierta: las chacras cercanas riegan mejor', closed: 'Compuerta cerrada' }
+      : {
+          open: 'Compuerta abierta: el agua drena del centro ceremonial',
+          closed: 'Compuerta cerrada: el agua se retiene en el canal',
+        };
+    this.hud?.showToast(messages[this.canalOpen ? 'open' : 'closed'], this.canalOpen ? 'success' : 'info');
     return this.canalOpen;
   }
 
