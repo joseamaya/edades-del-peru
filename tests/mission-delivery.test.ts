@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
-import { Era } from '../src/core/types';
+import { Era, UnitKind } from '../src/core/types';
 import type { MissionDef } from '../src/campaign/types';
 
 const MOCHE = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
@@ -78,26 +78,26 @@ describe('mission deliveries', () => {
     expect(mission.won, 'the optional alone never wins').toBeNull();
   });
 
-  it('m3 keeps the 400 optional at the plaza, reachable before the 250 required at the core', () => {
-    const objectives = MOCHE.objectives;
-    const required = objectives.find((o) => o.id === 'obj_intercambio')!;
-    const optional = objectives.find((o) => o.id === 'bonus_intercambio')!;
-    expect(required.heritageId).toBe('moche_nucleo_urbano');
-    expect(optional.heritageId).toBe('moche_plaza');
-    expect(required.count).toBe(250);
-    expect(optional.optional).toBe(true);
-    expect(optional.count).toBe(400);
-    expect(required.requiresAll).toEqual(['a4_metalurgia', 'a4_feria']);
-    expect(objectives.some((o) => o.id === 'obj_cierre')).toBe(false);
-    expect(MOCHE.triggers.some((tr) => tr.id === 't_cierre')).toBe(false);
-    expect(MOCHE.startingResources.silver).toBeLessThanOrEqual(100);
+  it('m3 exchanges the workshops basket instead of handing over silver', () => {
+    const exchange = MOCHE.objectives.find((o) => o.id === 'obj_intercambio')!;
+    expect(exchange.kind).toBe('hold');
+    expect(exchange.unitKind).toBe(UnitKind.CARAVAN);
+    expect(exchange.consume?.materials).toEqual({ wood: 80, stone: 80 });
+    expect(exchange.requiresAll).toEqual(['a4_ceremonia', 'a4_metalurgia', 'a4_feria']);
+    expect(
+      MOCHE.objectives.some((o) => o.kind === 'deliver'),
+      'no arbitrary silver hand-over',
+    ).toBe(false);
+    expect(MOCHE.startingResources.silver).toBe(0);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_declive')).toBe(false);
+  });
 
-    // The two heritages keep the deliveries separate: 400 at the plaza completes the optional without
-    // winning or crediting the required; 250 at the core then wins.
+  it('keeps two hand-overs at different heritages independent', () => {
+    // The two heritages keep the deliveries separate: the optional at the plaza completes without
+    // winning or crediting the required; the required at the core then wins.
     const SPLIT: MissionDef = {
-      ...MOCHE,
-      id: 'test_m3_split',
+      ...DELIVERY,
+      id: 'test_split',
       objectives: [
         {
           id: 'req',

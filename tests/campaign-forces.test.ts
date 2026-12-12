@@ -100,10 +100,11 @@ describe('campaign force contract', () => {
         expect(crew(UnitKind.SCOUT), `${id} still fields the generic enemy scout`).toHaveLength(0);
         const def = MISSIONS.find((m) => m.id === id)!;
         expect(def.enemy.economy, `${id} runs a generic enemy economy`).toBe(false);
-        // Chimú and Cusco 1536 must not let launchAttack override their held garrisons; Moche and the Inca
-        // civil war are field battles whose watch or garrison sallies with the columns. Yahuar Pampa's
-        // columns are authored waves, so its Act I works and the Act IV rebuild are not raided.
-        const sally = new Set(['m3_moche_recuay', 'm6b_guerra_civil']);
+        // Chimú and Cusco 1536 must not let launchAttack override their held garrisons. Moche keeps its
+        // camp without an AI offensive: its Recuay frontier is an optional authored episode. The Inca civil
+        // war is a field battle whose garrison sallies with the columns. Yahuar Pampa's columns are authored
+        // waves, so its Act I works and the Act IV rebuild are not raided.
+        const sally = new Set(['m6b_guerra_civil']);
         if (sally.has(id)) expect(def.enemy.attacks ?? true, `${id} must sally`).toBe(true);
         else expect(def.enemy.attacks, `${id} must hold its garrison`).toBe(false);
         const centre = [...game.buildings.values()].find((b) => b.owner === 1 && b.kind === BuildingKind.CENTER);

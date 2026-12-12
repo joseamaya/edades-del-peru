@@ -94,12 +94,13 @@ monument pieces
 - **Huacas de Moche (`m3_moche_recuay`).** The documented arrangement, compressed: the Huaca del Sol west
   with its ramp to the north, the Huaca de la Luna east against Cerro Blanco with its stepped façade facing
   west over Plaza 1, and the urban core of compounds and workshops between and around them (a west block
-  south of the Sol, two buildings north of the plaza, an east block south of the Luna). An avenue from the
-  south stays open to the plaza; the player's base lies south-west. The mission runs on 320 m: the 256 m
-  composition stretches ×1.25 (the site anchor is `(205, 135)`, Plaza 1 `(205, 115)`) and the kit pieces
-  keep their size. The Luna is phased (see [`moche-sacred-site.md`](./moche-sacred-site.md)): the old
-  temple, the adobe yard, the fill and the new temple, the last two raised by the player's work turns. The
-  works' stone comes from three authored quarries on the south-east apron.
+  south of the Sol, two buildings north of the plaza, an east block south of the Luna, two more blocks added
+  as the city grows). An avenue from the south stays open to the plaza; the player's base lies south-west.
+  The mission runs on 320 m: the 256 m composition stretches ×1.25 (the site anchor is `(205, 135)`, Plaza 1
+  `(205, 115)`) and the kit pieces keep their size. The huacas are phased (see
+  [`moche-sacred-site.md`](./moche-sacred-site.md)): the Templo Viejo in use, the adobe yard, the fill and
+  then the **Templo Nuevo east of the old one**, plus the Sol's own bodies and summit, raised by the
+  player's work turns. The adobes come from the valley's clay bank, not from stone quarries.
 - **Chan Chan (`m6_chimu_inca`).** A 24 × 17 m compound plaza, the terraced platform with the audiencia on
   its summit, two niched walls on the flanks, two on the north and two on the south with the **6 m central
   gate** the approach passes through. Around it stands a **ciudadela**: a perimeter of `ciudadela_wall`

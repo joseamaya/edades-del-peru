@@ -8,6 +8,7 @@ import { headlessMission } from './headless';
 import { CARAL_CAMP_BLOCKERS, CARAL_CITY_HOUSE_BLOCKERS } from '../src/model/defs/caralCity';
 import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR, CHAVIN_PORTADA } from '../src/model/defs/chavinCity';
 import { CARAL_HOUSE_ZONE, caralLength } from '../src/model/defs/sites';
+import { MISSIONS } from '../src/campaign/defs/campaign';
 
 describe('headless Game', () => {
   it('runs an AI-vs-AI match without DOM or renderer', () => {
@@ -297,6 +298,34 @@ describe('headless authored-site collision', () => {
     expect(game.canPlace(zone.x, zone.z, 4, BuildingKind.MILL), 'no other building there').toBe(false);
     // The rest of the city stays reserved, houses included.
     expect(game.canPlace(205, 110, 2, BuildingKind.HOUSE)).toBe(false);
+    game.destroy();
+    setAutoStart(true);
+  });
+
+  it('admits only the reserved buildings through Moche’s site keepout', () => {
+    setAutoStart(false);
+    const game = new Game(
+      {
+        ...DEFAULT_SETTINGS,
+        missionId: 'm3_moche_recuay',
+        fogOfWar: false,
+        cinematic: false,
+        showHints: false,
+        soundEnabled: false,
+      },
+      null,
+      null,
+      false,
+      true,
+    );
+    const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
+    const plots = mission.layout?.site?.reservedPlots ?? [];
+    expect(plots.length).toBeGreaterThan(0);
+    for (const plot of plots) {
+      expect(plot.allows).toBeTruthy();
+      expect(game.canPlace(plot.x, plot.z, 2, plot.allows), `${plot.label} admits its building`).toBe(true);
+      expect(game.canPlace(plot.x, plot.z, 2, BuildingKind.MILL), `no other building on ${plot.label}`).toBe(false);
+    }
     game.destroy();
     setAutoStart(true);
   });

@@ -31,7 +31,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * communities' depot raised by deliveries and work turns; 83: Moche in four acts, with the Luna's
  * Depósito-fed works and the urban-core exchange).
  */
-export const REPLAY_VERSION = 83;
+export const REPLAY_VERSION = 84;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

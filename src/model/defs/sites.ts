@@ -183,6 +183,7 @@ import {
   MOCHE_CITY_ANCHOR,
   MOCHE_HERITAGE_SINCE,
   MOCHE_HUACA_LUNA_ANCHOR,
+  MOCHE_HUACA_LUNA_NEW_ANCHOR,
   MOCHE_HUACA_SOL_ANCHOR,
   MOCHE_LUNA_FACADE,
   MOCHE_PHASE_PLAN,
@@ -792,7 +793,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     heritageProxies: [
       // The Sol turns its ramp north: the proxy covers the body and the front arm.
       { id: 'moche_huaca_sol', ...MOCHE_HUACA_SOL_ANCHOR, w: 30, d: 30, h: 13.5 },
-      { id: 'moche_huaca_luna', ...MOCHE_HUACA_LUNA_ANCHOR, w: 24, d: 30, h: 14.5 },
+      { id: 'moche_huaca_luna', ...MOCHE_HUACA_LUNA_ANCHOR, w: 22, d: 24, h: 14.5 },
+      // The Templo Nuevo opens its card once it stands east of the old one.
+      { id: 'moche_templo_nuevo', ...MOCHE_HUACA_LUNA_NEW_ANCHOR, w: 30, d: 24, h: 14.5 },
       { id: 'moche_plaza', ...MOCHE_CITY_ANCHOR, w: 20, d: 26, h: 0.4 },
       // A thin slab on the Luna's stepped front, so the façade opens its own card.
       { id: 'moche_frisos', ...MOCHE_LUNA_FACADE, w: 1.6, d: 26, h: 10 },

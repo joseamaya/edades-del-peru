@@ -29,8 +29,8 @@ const EXPECTED: Record<string, string> = {
   independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
   junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
-  // Carved the Moche river north of the huacas (historical-fidelity pass).
-  moche: '607f68cbb9f44f6c3a7deda299c9ea33edb96c1f250998d99b210e64da4f5387',
+  // Carved the Moche river north of the huacas and repainted the valley fan, the clay bank and the terraces.
+  moche: '2a5af0810697a26b2b9fc86f599c5ccc904bb8134157fe00e5140a5d91d24ead',
   tambotoco: 'c445e4a92f3d59b21a072b4e765883722ade14c508271aae142d0f7a511576ee',
   wari: 'e2e1e0664425cd6a6048a78f56bc178b2705ca40bbf6fdcff81da1f1c6d7ad5d',
 };

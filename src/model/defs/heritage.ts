@@ -19,6 +19,7 @@ export type HeritageBuildingId =
   | 'chavin_canal'
   | 'moche_huaca_sol'
   | 'moche_huaca_luna'
+  | 'moche_templo_nuevo'
   | 'moche_plaza'
   | 'moche_canal'
   | 'moche_frisos'
@@ -302,6 +303,17 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
       'La Huaca de la Luna fue el templo principal del conjunto: plazas, terrazas, frisos y una plaza de sacrificios. Los talleres y las viviendas estaban en el núcleo urbano entre las dos huacas. El juego no la usa como mercado: el intercambio de élite con la sierra se representa en el núcleo urbano, entre los talleres.',
     confidence: 'planta documentada; secuencia ritual interpretada',
     citation: 'Dossier de Moche · Uceda y Morales 2010 / Bourget 2016',
+    sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/campanas/moche_recuay.md'],
+  },
+  moche_templo_nuevo: {
+    id: 'moche_templo_nuevo',
+    name: 'Templo Nuevo',
+    sector: 'Moche',
+    role: 'Ampliación de la Huaca de la Luna',
+    summary:
+      'Tras un episodio climático tipo El Niño hacia el 600 d.C., el Templo Viejo se clausuró y la Huaca de la Luna se amplió con un Templo Nuevo construido al este del anterior, en la misma ladera del Cerro Blanco (Uceda y Morales 2010). El juego representa esa secuencia como dos volúmenes distintos y no como una simple pirámide más alta.',
+    confidence: 'secuencia documentada; proporciones y remates inferidos',
+    citation: 'Dossier de Moche · Uceda y Morales 2010',
     sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/campanas/moche_recuay.md'],
   },
   moche_plaza: {

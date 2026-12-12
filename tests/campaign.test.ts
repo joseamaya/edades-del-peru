@@ -441,7 +441,7 @@ describe('campaign educational content', () => {
     }
     // the documented bonus goals are present
     expect(MISSIONS.find((m) => m.id === 'm2_chavin')!.objectives.some((o) => o.id === 'a4_ofrenda')).toBe(true);
-    expect(MISSIONS.find((m) => m.id === 'm3_moche_recuay')!.objectives.some((o) => o.id === 'bonus_intercambio')).toBe(
+    expect(MISSIONS.find((m) => m.id === 'm3_moche_recuay')!.objectives.some((o) => o.id === 'bonus_frontera')).toBe(
       true,
     );
     expect(MISSIONS.find((m) => m.id === 'm4_wari')!.objectives.some((o) => o.id === 'bonus_red')).toBe(true);
@@ -586,41 +586,58 @@ describe('campaign educational content', () => {
     const actTitles = m3.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
     expect(actTitles).toHaveLength(3);
     expect(actTitles[0]).toContain('templo');
-    expect(actTitles[2]).toContain('intercambio');
-    // Caral's pattern: the Luna's rebuild is the player's work, from the Depósito's stock.
-    expect(m3.objectives.some((o) => o.id === 'a2_deposito' && o.buildingKind === BuildingKind.MILL)).toBe(true);
+    expect(actTitles[1]).toContain('ciudad');
+    expect(actTitles[2]).toContain('apogeo');
+    // The adobe economy: the Depósito is the works' store, and the stock is counted in the stone slot
+    // relabelled as adobes (there are no stone quarries for the huacas).
+    expect(m3.objectives.some((o) => o.id === 'a1_deposito' && o.buildingKind === BuildingKind.MILL)).toBe(true);
     expect(
-      m3.objectives.some((o) => o.id === 'a2_acopio' && o.kind === 'gather' && o.stockpile?.stone === 260 && o.pos),
+      m3.objectives.some((o) => o.id === 'a2_acopio' && o.kind === 'gather' && (o.stockpile?.stone ?? 0) > 0 && o.pos),
     ).toBe(true);
-    const fill = m3.objectives.find((o) => o.id === 'a2_obra_relleno')!;
+    const mud = m3.objectives.find((o) => o.id === 'a2_barro')!;
+    expect(mud.kind).toBe('hold');
+    expect(mud.minUnits).toBeGreaterThanOrEqual(2);
+    const fill = m3.objectives.find((o) => o.id === 'a2_luna_relleno')!;
     expect(fill.kind).toBe('hold');
     expect(fill.requires).toBe('a2_acopio');
     expect(fill.awaitsCall).toBe(true);
     expect(fill.startsAt?.heritageId).toBe('moche_huaca_luna');
     expect(fill.consume?.materials?.stone).toBe(120);
     expect(fill.raisesPhase).toBe('new_temple_fill');
-    const temple = m3.objectives.find((o) => o.id === 'a2_obra_templo')!;
+    const temple = m3.objectives.find((o) => o.id === 'a2_luna_nuevo')!;
     expect(temple.raisesPhase).toBe('new_temple');
-    expect(m3.objectives.find((o) => o.id === 'obj_huacas')?.requires).toBe('a2_obra_templo');
-    // The exchange is a trade at the urban core, gated on the workshop and the market; no closing wait.
+    // Both huacas have their own work turns, not one static decoration.
+    expect(m3.objectives.find((o) => o.id === 'a2_sol_cuerpo')?.raisesPhase).toBe('sol_first');
+    expect(m3.objectives.find((o) => o.id === 'a3_sol_cumbre')?.raisesPhase).toBe('sol_second');
+    // The exchange is a caravan hold paid with the workshops' basket, gated on the ceremony and the plaza.
     const trade = m3.objectives.find((o) => o.id === 'obj_intercambio')!;
-    expect(trade.heritageId).toBe('moche_nucleo_urbano');
-    expect(trade.requiresAll).toEqual(['a4_metalurgia', 'a4_feria']);
-    expect(m3.objectives.some((o) => o.id === 'obj_cierre')).toBe(false);
+    expect(trade.kind).toBe('hold');
+    expect(trade.unitKind).toBe(UnitKind.CARAVAN);
+    expect(trade.requiresAll).toEqual(['a4_ceremonia', 'a4_metalurgia', 'a4_feria']);
+    expect(trade.consume?.materials).toEqual({ wood: 80, stone: 80 });
+    // The ending is a documented transformation, not an invented final battle.
+    expect(m3.objectives.some((o) => o.id === 'a4_transformacion' && o.kind === 'wait')).toBe(true);
   });
 
-  it('m3 opens the canal, holds the huacas and sustains elite exchange', () => {
+  it('m3 opens the canal, grows the city and sustains the exchange', () => {
     const m3 = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
     expect(m3.tutorial).toBe(true);
     expect(m3.layout?.site?.id).toBe('moche_site');
     expect(m3.layout?.canal?.heritageId).toBe('moche_canal');
+    expect(m3.layout?.canal?.path?.length).toBeGreaterThan(2);
     expect(m3.objectives.some((o) => o.id === 'obj_canal' && o.kind === 'canal_open')).toBe(true);
-    expect(m3.objectives.some((o) => o.id === 'obj_huacas' && o.kind === 'hold')).toBe(true);
-    expect(m3.objectives.some((o) => o.id === 'obj_intercambio' && o.kind === 'deliver')).toBe(true);
-    expect(m3.objectives.find((o) => o.id === 'bonus_intercambio')?.optional).toBe(true);
-    expect(m3.objectives.some((o) => o.id === 'obj_huacas' && o.hidden)).toBe(true);
+    expect(m3.layout?.site?.houseZones?.length).toBeGreaterThan(0);
+    expect(m3.objectives.some((o) => o.id === 'a3_taller_ceramica' && o.buildingKind === BuildingKind.SMELTER)).toBe(
+      true,
+    );
+    expect(m3.objectives.some((o) => o.id === 'a3_taller_textil' && o.buildingKind === BuildingKind.SAWMILL)).toBe(
+      true,
+    );
+    // Recuay stays a frontier episode, never an invasion of the huacas.
+    const frontier = m3.objectives.find((o) => o.id === 'bonus_frontera')!;
+    expect(frontier.optional).toBe(true);
     expect(m3.triggers.some((t) => t.id === 't_canal')).toBe(true);
-    expect(m3.triggers.some((t) => t.id === 't_huacas')).toBe(true);
+    expect(m3.triggers.some((t) => t.id === 't_renovacion')).toBe(true);
   });
 
   it('m6 closes the Chan Chan gate and m6b captures Huáscar on the pampa', () => {

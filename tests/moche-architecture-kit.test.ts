@@ -11,6 +11,7 @@ import {
   MOCHE_CITY_LAYOUT,
   MOCHE_CREWS,
   MOCHE_HUACA_LUNA_ANCHOR,
+  MOCHE_HUACA_LUNA_NEW_ANCHOR,
   MOCHE_HUACA_SOL_ANCHOR,
   MOCHE_KIT_FOOTPRINTS,
   MOCHE_PHASE_PLAN,
@@ -194,34 +195,57 @@ describe('north-coast layouts', () => {
   it('blocks the two huacas and the urban blocks but keeps the plaza and the south avenue open', () => {
     const blockers = mocheCityBlockers();
     const a = MOCHE_CITY_ANCHOR;
-    // Two Luna stages, the Sol and twelve urban buildings; the plaza and the adobe yard stay walkable.
-    expect(blockers).toHaveLength(15);
+    // Three Luna stages (old, fill, Templo Nuevo), the Sol and fourteen urban buildings; the plaza and
+    // the adobe yard stay walkable.
+    expect(blockers).toHaveLength(18);
     expect(blockersCover(blockers, MOCHE_HUACA_SOL_ANCHOR.x, MOCHE_HUACA_SOL_ANCHOR.z), 'huaca del Sol').toBe(true);
     expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x, MOCHE_HUACA_LUNA_ANCHOR.z), 'huaca de la Luna').toBe(
       true,
     );
+    expect(
+      blockersCover(blockers, MOCHE_HUACA_LUNA_NEW_ANCHOR.x, MOCHE_HUACA_LUNA_NEW_ANCHOR.z),
+      'Templo Nuevo east of the old one',
+    ).toBe(true);
+    expect(MOCHE_HUACA_LUNA_NEW_ANCHOR.x, 'the new temple is east of the old one').toBeGreaterThan(
+      MOCHE_HUACA_LUNA_ANCHOR.x,
+    );
     expect(blockersCover(blockers, a.x, a.z), 'plaza center').toBe(false);
-    // The Luna's façade is the plaza's east edge: its foot, where the works start, is open ground.
-    expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x - 14, a.z), 'façade foot').toBe(false);
-    expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x - 11, a.z), 'façade').toBe(true);
+    // The Luna's fill is the plaza's east edge: its foot, where the works start, is open ground.
+    expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x - 16, a.z), 'façade foot').toBe(false);
+    expect(blockersCover(blockers, MOCHE_HUACA_LUNA_ANCHOR.x - 12, a.z), 'façade').toBe(true);
     // The avenue from the south (the approach from the base and the south column) reaches the plaza.
     for (let z = a.z + mocheTransectLength(14); z <= a.z + mocheTransectLength(50); z += 4)
       expect(blockersCover(blockers, mocheTransectLength(160), z), `avenue ${z}`).toBe(false);
     expect(blockersCover(blockers, MOCHE_ADOBE_YARD.x, MOCHE_ADOBE_YARD.z), 'adobe yard').toBe(false);
   });
 
-  it('rebuilds the Huaca de la Luna through the four phases', () => {
-    expect(MOCHE_PHASE_PLAN.phases).toEqual(['old_temple', 'adobe_yard', 'new_temple_fill', 'new_temple']);
+  it('raises the Luna through its rebuild and the Sol through its own phases', () => {
+    expect(MOCHE_PHASE_PLAN.phases).toEqual([
+      'old_temple',
+      'adobe_yard',
+      'new_temple_fill',
+      'new_temple',
+      'sol_first',
+      'sol_second',
+      'city',
+      'renovation',
+      'late',
+    ]);
     const old = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'luna_old')!;
-    const rebuild = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'luna_fill')!;
+    const fill = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'luna_fill')!;
+    const rebuilt = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'luna_new')!;
     expect(old.until).toBe('new_temple_fill');
-    expect(rebuild.since).toBe('new_temple_fill');
-    expect(rebuild.phaseAssets).toEqual({ new_temple: 'luna_new' });
-    expect(rebuild.grows, 'the fill and the new temple rise with the work turn').toBe(true);
+    expect(fill.since).toBe('new_temple_fill');
+    expect(fill.phaseAssets).toBeUndefined();
+    expect(fill.grows, 'the fill rises with the work turn').toBe(true);
+    // The Templo Nuevo is a separate volume east of the old one, not a renamed same spot.
+    expect(rebuilt.since).toBe('new_temple');
+    expect(rebuilt.grows, 'the new temple rises with its work turn').toBe(true);
+    expect(rebuilt.x).toBeGreaterThan(old.x);
+    const sol = MOCHE_CITY_LAYOUT.find((p) => p.asset === 'sol')!;
+    expect(sol.since).toBe('sol_first');
+    expect(sol.grows, 'the Sol rises with its own work turns').toBe(true);
     expect(MOCHE_CITY_LAYOUT.find((p) => p.asset === 'adobe_yard')?.since).toBe('adobe_yard');
-    // Old and new temple share the front plane on the plaza.
-    const front = (p: typeof old) => p.x - MOCHE_KIT_FOOTPRINTS[p.asset]!.maxZ;
-    expect(front(old)).toBeCloseTo(front(rebuild), 6);
   });
 
   it('staffs each phase with its crews', () => {
@@ -269,6 +293,9 @@ describe('north-coast layouts', () => {
           if (perimeter.has(pa) && perimeter.has(pb)) continue;
           // A piece that stands until a phase and one that stands from it never share the ground.
           if ((a.until && a.until === b.since) || (b.until && b.until === a.since)) continue;
+          // The Luna's fill and its Templo Nuevo are successive envelopes of the same temple.
+          const lunaStages = new Set(['luna_fill', 'luna_new']);
+          if (lunaStages.has(pa) && lunaStages.has(pb)) continue;
           expect(dx < 0 && dz < 0, `pieces ${i}/${j} overlap`).toBe(false);
           if (abutting.has(pa) || abutting.has(pb)) continue;
           if (dx >= 0 && dz < 0) expect(dx, `x passage ${i}/${j}`).toBeGreaterThanOrEqual(2);

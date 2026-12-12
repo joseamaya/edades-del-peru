@@ -909,8 +909,15 @@ export class InputController {
       (this.game.missionLayout?.site?.houseZones ?? []).some((rect) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, 0),
       );
+    // A reserved plot admits its own building through the keepout (Lima's cabildo, Moche's workshops).
+    const reserved =
+      kind !== undefined &&
+      (this.game.missionLayout?.site?.reservedPlots ?? []).some(
+        (plot) => kind === plot.allows && Math.abs(x - plot.x) <= plot.w / 2 && Math.abs(z - plot.z) <= plot.d / 2,
+      );
     if (
       !housing &&
+      !reserved &&
       rects?.some((rect: { x: number; z: number; rx: number; rz: number }) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, pad),
       )

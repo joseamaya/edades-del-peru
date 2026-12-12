@@ -277,6 +277,14 @@ describe('save migrations', () => {
     const controlV38 = snapshot(38);
     controlV38.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV38).status).toBe('migrated');
+    // Moche is rebuilt around the adobe economy, two phased huacas, the city and the workshops exchange:
+    // old m3 saves cannot be placed in the new sequence.
+    const oldMocheRebuild = snapshot(39);
+    oldMocheRebuild.settings = { missionId: 'm3_moche_recuay' } as never;
+    expect(migrateSave(oldMocheRebuild).status).toBe('too-old');
+    const controlV39 = snapshot(39);
+    controlV39.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV39).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

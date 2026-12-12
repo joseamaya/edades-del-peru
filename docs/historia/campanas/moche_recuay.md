@@ -1,51 +1,52 @@
-# Campaña 3 — La Frontera de los Valles
+# Campaña 3 — La Ciudad de las Huacas
 
 - **Periodo**: Intermedio Temprano (P2).
-- **Fecha**: c. 300–650 d.C., el solapamiento entre los moche del sur (hasta c. 800–850 d.C.; Chapdelaine 2011)
-  y Recuay (c. 1–700 d.C.; Lau 2004).
-- **Lugar**: valle de Moche (Huacas del Sol y de la Luna, en la margen sur del río Moche, al pie del Cerro
-  Blanco). El contacto atestiguado con Recuay está en la **frontera sur moche**: valles medios de **Santa** y
+- **Fecha**: c. 100–800 d.C., la duración de la tradición moche del sur, con el solapamiento de Recuay
+  (c. 1–700 d.C.; Lau 2004) y la fragmentación del poder moche del sur hacia 800–850 d.C. (Chapdelaine 2011).
+- **Lugar**: valle bajo de Moche, en La Libertad, en la margen sur del río Moche, al pie del Cerro Blanco.
+  El contacto atestiguado con Recuay está en la **frontera sur moche**: valles medios de **Santa** y
   **Nepeña** (Pañamarca), a unos 250 km del núcleo recuay del **Callejón de Huaylas**. La sierra inmediata
   del valle de Moche es Huamachuco, no Recuay.
-- **Compresión del mapa**: la misión condensa ese frente lejano en el valle de las huacas. El texto lo dice
-  (history, carta de la intro, ficha educativa) y el campamento recuay se etiqueta «Ruta de la sierra (hacia
-  Áncash)», al sureste; las tres columnas entran desde el sureste, el este y el sur. Trasladar el frente a un
-  mapa propio de Nepeña o Santa queda pendiente.
-- **Bandos**: **Moche** (jugador) frente a **Recuay**.
-- **Comandantes**: **no se conocen nombres** de gobernantes moche ni recuay. No se inventan personajes.
+- **Compresión del mapa**: la misión representa el valle de Moche y, en su periferia, una **ruta de la
+  sierra** con un campamento recuay. El texto lo dice (history, intro, ficha educativa) y el campamento se
+  etiqueta «Ruta de la sierra (hacia Áncash)», al sureste. No se fusionan Chicama, Virú, Santa ni Nepeña
+  en el mismo valle: las relaciones regionales se representan por rutas y escenarios periféricos.
+- **Bandos**: **Moche** (jugador) y, sólo en el episodio fronterizo opcional, **Recuay**.
+- **Comandantes**: **no se conocen nombres** de gobernantes moche ni recuay. No se inventan personajes: la
+  narradora es una voz anónima de los valles moche.
 - **Contexto histórico**: Moche y Recuay fueron coetáneos y mantuvieron interacciones con un **componente
-  bélico**: sitios defensivos en los valles medios de Santa y Nepeña, recintos en rutas costa–sierra con
-  cerámica recuay de caolín en el bajo Santa (Proulx 1982; Wilson 1988) y una escena moche de combate contra
-  guerreros con atributos recuay (Lau 2004, _CAJ_). Hoy se distinguen moches del norte (Lambayeque,
-  Jequetepeque) y del sur (Chicama–Moche hasta Nepeña), probablemente separados políticamente.
+  bélico** en la frontera sur (Proulx 1982; Wilson 1988; Lau 2004). El centro de las Huacas del Sol y de la
+  Luna fue un foco político, ceremonial y productivo del valle, no sólo un santuario. Hoy se distinguen
+  moches del norte y del sur, probablemente separados políticamente (Castillo y Donnan 1994).
 - **Objetivos históricos (adaptados)**:
-  1. Controlar los valles costeros y sus canales.
-  2. Repeler incursiones desde la sierra (**Recuay**).
-  3. Sostener el intercambio de élite (metal, cerámica).
-- **Mapa**: `costa` + estribaciones `andes`, heightfield autorado (`scripts/build_moche_heightmap.py`): el
-  río Moche baja del noreste, pasa al norte de las huacas y desemboca en el mar, con un vado; el Cerro
-  Blanco se etiqueta detrás de la Huaca de la Luna. La agricultura es de campos irrigados (chacras), no de
-  andenes. Vegetación de algarrobo y sauce de ribera. La misión corre en 320 m: el transecto de 256 m se
-  estira ×1.25 y el sitio, el río y las columnas se recomponen con él.
-- **En el juego**: base fija en los valles de Moche/Chicama, sitio autorado de las Huacas del Sol y de la
-  Luna y canal operable. Cuatro actos: el valle y el agua; la obra de la Luna (Depósito, acopio de piedra,
-  madera y comida, y dos turnos de trabajo: el relleno del templo viejo y el templo nuevo); la frontera
-  (sostener la plaza de las huacas 90 s frente a las oleadas recuay); y el intercambio de élite (metalurgia
-  de la plata, Plaza de intercambio en el núcleo urbano y 250 bienes en el núcleo urbano con 400 opcionales en la plaza). El sitio sigue una reconstrucción
-  de la Huaca de la Luna, documentada como templos superpuestos que rellenaban y cubrían el anterior (Uceda
-  y Morales 2010): el templo antiguo en uso; el tendal de adobes que el agua del canal hace posible (los
-  adobes marcados están documentados, Hastings y Moseley 1975; el tendal es una abstracción); el relleno que
-  cubre el templo antiguo en el primer turno; y el templo nuevo, con la fachada escalonada de frisos sobre la
-  Plaza 1, al completar el segundo. Los frisos se pintan como registros de color, sin reproducir figuras; la
-  Huaca del Sol, con su rampa al norte, y el núcleo urbano de conjuntos y talleres son plantas
-  representativas. La piedra de la obra sale de tres canteras autoradas en el sector sureste. El intercambio
-  se entrega en el núcleo urbano, entre los talleres, no en el templo; el intercambio mayor opcional se
-  entrega en la plaza. Las fuentes atestiguan el intercambio de élite, no una ofrenda ni una alianza. El epílogo retoma la fragmentación del poder moche del sur hacia
-  800–850 d.C. El roster es de guerreros y **honderos** (`MUSKETEER`); no se añaden arqueros, y el arsenal y
-  el mercado se etiquetan «Taller de armas» y «Plaza de intercambio».
-- **Desenlace**: los señores del valle de Moche consolidan su dominio sobre los valles del sur de la costa
-  norte durante el Intermedio Temprano; su poder se fragmenta hacia 800–850 d.C.
-- **Nota**: el conflicto con componente bélico está **atestiguado**, aunque no como una batalla única.
+  1. Repartir el agua del río para sostener los campos.
+  2. Producir adobes y levantar las huacas por etapas.
+  3. Sostener una ciudad de talleres y conjuntos.
+  4. Intercambiar bienes con la sierra y otros señoríos.
+- **Mapa**: `costa` + estribaciones `andes`, heightfield autorado (`scripts/build_moche_heightmap.py`):
+  el Pacífico al oeste, el río Moche bajando del noreste al suroeste por el norte de las huacas, con vados;
+  un abanico irrigado con canales, campos y bancos de arcilla; la terraza plana de las Huacas; el Cerro
+  Blanco detrás de la Huaca de la Luna; la quebrada seca y la ruta de la sierra al sureste. La misión corre
+  en 320 m: el transecto de 256 m se estira ×1.25 y el sitio, el río y el canal se recomponen con él.
+- **En el juego**: base en el suroeste del valle, sitio autorado de las Huacas del Sol y de la Luna y canal
+  operable con trazado desde la toma del río hasta los campos. Cuatro actos:
+  1. **El valle y el agua**: explorar, abrir la compuerta, sembrar tres chacras, construir el Depósito y
+     guardar comida.
+  2. **Los constructores de adobe**: extraer arcilla, preparar barro y moldear, reunir adobes, madera y
+     comida, y levantar el relleno de la Luna, el Templo Nuevo al este del Viejo y el primer cuerpo de la Sol.
+  3. **La ciudad de las huacas**: viviendas en el sector residencial, talleres de cerámica y textil,
+     excedente almacenado y la cima de la Sol.
+  4. **Poder e intercambio**: renovar frisos, ceremonia en la plaza, metalurgia, Plaza de intercambio y la
+     canasta de bienes llevada al núcleo con caravanas; después, la transformación ambiental y social.
+  El combate recuay es un **episodio fronterizo opcional** del acto IV, no el eje de la campaña.
+- **Secuencia de las huacas**: el Templo Viejo de la Luna está en uso al inicio; el relleno lo cubre y el
+  Templo Nuevo se levanta **al este**, en la misma ladera del Cerro Blanco, tras el episodio climático de
+  c. 600 d.C. (Uceda y Morales 2010). La Huaca del Sol tiene sus propios turnos de ampliación. Los adobes
+  marcados se representan como cuadrillas: más obreros en una cuadrilla, más producción.
+- **Materiales**: los adobes salen de bancos de arcilla y tierra del valle, no de canteras de piedra. La
+  piedra no es el material principal de las huacas.
+- **Desenlace**: el centro moche alcanza su apogeo; hacia 800–850 d.C. su poder se fragmenta por una
+  combinación de clima, ambiente y tensiones internas, no por una conquista final.
 
 ## Certeza
 
@@ -54,11 +55,12 @@
 | Moche y Recuay fueron coetáneos y sostuvieron interacción de largo alcance | Documentado | Arqueología y piezas de filiación moche en la sierra |
 | El componente bélico de esa interacción | Atestiguado en la frontera sur (Santa, Nepeña), no como una batalla única | Proulx 1982; Wilson 1988; Lau 2004 (_CAJ_) |
 | Recuay atacando el valle de Moche | No atestiguado; compresión del mapa declarada | El juego acerca el frente sur al valle de las huacas |
-| Canales y control del agua en los valles | Documentado (infraestructura); la compuerta es abstracción jugable | Arqueología moche |
-| Intercambio de élite (metal, cerámica) | Documentado | Piezas y redes de intercambio |
-| La alianza con la sierra | No atestiguada; el juego no la afirma | Silencio de las fuentes |
-| La ofrenda de 250/400 de plata | Abstracción jugable; el juego representa el intercambio, no una ofrenda | El dossier y la ficha del núcleo urbano lo declaran |
-| La obra de la Luna por turnos y el Depósito | Abstracción jugable sobre el trabajo comunal y el almacenamiento atestiguados | Uceda y Morales 2010; el dossier lo declara |
+| Canales y control del agua en los valles | Documentado (infraestructura); el trazado y el reparto son abstracción jugable | Arqueología moche; Billman |
+| Huacas de adobe ampliadas por etapas | Documentado | Uceda y Morales 2010; Hastings y Moseley 1975 |
+| Templo Nuevo al este del Viejo, tras un episodio tipo El Niño hacia 600 d.C. | Documentado | Uceda y Morales 2010; _Latin American Antiquity_ |
+| Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
+| Intercambio de élite (metal, cerámica, textiles) | Documentado | Piezas y redes de intercambio |
+| La canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
 | Nombres de gobernantes moche o recuay | No se conocen; no se inventan | Silencio de las fuentes |
 | Los actos, oleadas y la Plaza de intercambio | Abstracción jugable sobre el conflicto y la organización atestiguados | Este dossier y `docs/design/moche-model-mission.md` |
 
@@ -72,4 +74,6 @@
 - Castillo, L. J. y Donnan, C. B. (1994). «Los mochicas del norte y los mochicas del sur». En _Vicús_. Lima: BCP.
 - Uceda, S. y Morales, R. (eds.) (2010). _Moche: pasado y presente_. Trujillo: PHVM / UNT.
 - Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». _American Antiquity_ 40(2): 196–203.
-- Wikipedia: [Cultura moche](https://es.wikipedia.org/wiki/Cultura_moche), [Intermedio Temprano](https://es.wikipedia.org/wiki/Intermedio_Temprano).
+- Billman, B. R. (1996). _The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru_. Tesis doctoral, UC Santa Barbara.
+- «Climate and Social Changes: Reviewing the Equation with Data from the Huacas de Moche Archaeological Complex, Peru». _Latin American Antiquity_.
+- Wikipedia: [Cultura moche](https://es.wikipedia.org/wiki/Cultura_moche), [Huacas del Sol y de la Luna](https://es.wikipedia.org/wiki/Huacas_del_Sol_y_de_la_Luna), [Intermedio Temprano](https://es.wikipedia.org/wiki/Intermedio_Temprano).
