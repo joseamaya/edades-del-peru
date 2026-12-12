@@ -120,6 +120,11 @@ A showcase beat stages the mission state instead of playing to it:
   and `stock` fills the store for a staged construction.
 - `caption` is the beat's line and `act` names its act: the edit draws the act card on the first shot
   of each act and the caption at the foot of the frame.
+- A row's `order: "gather"` works the nearest source of its `gather` kind (a resource node such as
+  `fishing`, `tree` or `mine`, or a building such as `farm`), so the beat shows the trade instead of a
+  walk; `warmup` lets the crew reach the source before the first filmed frame.
+- `"music": "calm"` in the plan asks the cue for the long cut: the pad carries the picture, a hit
+  lands only when the act turns and the pulse is a slow heartbeat.
 
 `tests/mission-showcases.test.ts` enforces that every objective of the mission appears exactly once,
 in the mission's own order, with a camera and a caption. The standard plan's 3-5 shots / 15-30 s

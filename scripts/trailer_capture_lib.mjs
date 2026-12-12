@@ -183,7 +183,40 @@ export async function stageShot(page, shot, { vertical }) {
       // Unit blocks: the bulkiest member sets the pitch, and every member heads for its own slot.
       const selected = [];
       const immortal = [];
-      const issue = (ids, order, at, to) => {
+      const issue = (ids, order, at, to, row = {}) => {
+        // `gather`: the worker takes the nearest source of `row.gather` (a resource node, or a building such
+        // as a field) and works it, so the beat shows the trade instead of a walk.
+        if (order === 'gather') {
+          const source = row.gather ?? 'fishing';
+          for (const id of ids) {
+            const u = g.units.get(id);
+            if (!u) continue;
+            u.clearOrders?.();
+            let best = null;
+            let bestD = Infinity;
+            for (const n of g.resourceNodes.values()) {
+              if (n.dead || n.kind !== source) continue;
+              const d = Math.hypot(n.pos.x - u.pos.x, n.pos.z - u.pos.z);
+              if (d < bestD) {
+                bestD = d;
+                best = n;
+              }
+            }
+            for (const b of g.buildings.values()) {
+              if (b.dead || b.kind !== source) continue;
+              const d = Math.hypot(b.pos.x - u.pos.x, b.pos.z - u.pos.z);
+              if (d < bestD) {
+                bestD = d;
+                best = b;
+              }
+            }
+            const work = best
+              ? { kind: 'gather', entityId: best.id }
+              : { kind: 'move', target: { x: to[0], z: to[1] } };
+            g.executeCommand({ kind: 'order', unitIds: [id], order: work, clear: true }, false);
+          }
+          return;
+        }
         for (const id of ids) {
           const u = g.units.get(id);
           if (!u) continue;
@@ -222,7 +255,7 @@ export async function stageShot(page, shot, { vertical }) {
           u.view?.setRotationY?.(Math.atan2(ux, uz));
           ids.push(u.id);
         }
-        issue(ids, row.order, row.at, row.to);
+        issue(ids, row.order, row.at, row.to, row);
         if (row.select) selected.push(...ids);
         // Targets that must outlive the warm-up: one volley killed the whole block before the camera rolled.
         if (row.immortal) immortal.push(...ids);

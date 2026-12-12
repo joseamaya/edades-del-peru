@@ -62,8 +62,26 @@ def compose(plan, mission):
     notes = [n * 2 ** (shift / 12) for n in NOTES]
     reset(total)
 
+    # `"music": "calm"` is the long showcase cut: the pad carries the picture, a hit lands only when the act
+    # turns, and the pulse is a slow heartbeat instead of a drum per cut.
+    calm = plan.get('music') == 'calm'
+    act = None
     t = 0.0
     for i, (_, seconds) in enumerate(shots):
+        turn = i == 0 or mission['shots'][i].get('act') != act
+        act = mission['shots'][i].get('act')
+        if calm:
+            add(pad(chords[min(i, len(chords) - 1)], seconds + 1.2, attack=1.2 if i else 2.2, release=1.2, cutoff=1300 + 120 * (i % 4)), t, 1.2)
+            if turn:
+                add(impact(), t, 0.55)
+                add(whoosh(), t - 0.6 if i else 0.0, 0.2, pan=0.2 if i % 2 else -0.2)
+                add(brass([55.0, 110.0], 0.9), t, 0.4, pan=-0.15)
+            for j, at in enumerate(np.arange(t + BEAT, t + seconds, BEAT * 2)):
+                add(pluck(notes[(j + number) % 4]), at, 0.12, pan=0.2 * np.sin(j * 0.7))
+            for at in np.arange(t, t + seconds, BAR):
+                add(taiko(88), at, 0.28, pan=-0.12)
+            t += seconds
+            continue
         add(pad(chords[min(i, len(chords) - 1)], seconds + 0.3, attack=0.35 if i else 1.2, release=0.5, cutoff=2200 + 500 * i), t, 1.5)
         add(impact(), t, 0.9 + 0.1 * i)
         add(whoosh(), t - 0.42 if i else 0.0, 0.35 if i else 0.25, pan=0.25 if i % 2 else -0.25)
@@ -79,6 +97,16 @@ def compose(plan, mission):
             accent = (at - t) % BAR < 1e-6
             add(taiko(92 + 3 * i + number % 3), at, (0.6 if accent else 0.32) + 0.05 * i, pan=-0.2 * np.sin(at))
         t += seconds
+
+    if calm:
+        add(riser(1.6), end - 1.6, 0.3)
+        add(impact(3.0), end, 0.9)
+        add(crash(3.0), end, 0.4, pan=-0.2)
+        add(pad(transpose(AmAdd9, shift), total - end, attack=0.5, release=2.2, cutoff=2400), end, 1.2)
+        add(brass([55.0, 110.0, 164.81, 220.0], 1.2), end, 0.6)
+        for at in np.arange(end, total, BAR):
+            add(taiko(96), at, 0.35)
+        return total
 
     add(riser(1.2), end - 1.2, 0.65)
     add(impact(3.0), end, 1.6)
