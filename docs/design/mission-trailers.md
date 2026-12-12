@@ -99,6 +99,32 @@ Coordinates rot when a site moves, so the plan prefers live anchors:
 
 Fixed `eye`/`look` pairs remain available for hand-tuned shots (the Caral valley, for example).
 
+## Showcase cut (every objective)
+
+A second plan, `scripts/mission-showcases.json`, cuts a longer vertical piece (about a minute) that
+shows every objective of a mission, one short beat each, captioned with the goal and grouped by act.
+It reuses the same capture, music and edit scripts through `--plan`:
+
+```bash
+node scripts/mission_trailer.mjs --mission=m1_caral --format=9x16 --plan=scripts/mission-showcases.json [--preview=3] [--only=a3-feria]
+python3 scripts/mission_trailer_music.py --mission=m1_caral --plan=scripts/mission-showcases.json --out=review/mission-trailers-9x16/m1_caral-music.wav
+node scripts/mission_trailer_edit.mjs --mission=m1_caral --format=9x16 --plan=scripts/mission-showcases.json
+```
+
+A showcase beat stages the mission state instead of playing to it:
+
+- `objectives.through`: every objective before this one in the mission order is marked completed and
+  this one is open (the same state jump the e2e playthrough uses, without firing triggers or waves).
+- `anchor: "objective"` resolves the beat's own goal (its ring centre, the canal gate, or the city),
+  and `canal`, `departure` resolve the live canal and departure points. `canal: "open"` opens the gate
+  and `stock` fills the store for a staged construction.
+- `caption` is the beat's line and `act` names its act: the edit draws the act card on the first shot
+  of each act and the caption at the foot of the frame.
+
+`tests/mission-showcases.test.ts` enforces that every objective of the mission appears exactly once,
+in the mission's own order, with a camera and a caption. The standard plan's 3-5 shots / 15-30 s
+contract does not apply to the showcase plan.
+
 ## Recipe per trailer
 
 1. **Apertura** — the mission's site at its era's light, a slow orbit in.

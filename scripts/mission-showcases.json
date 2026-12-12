@@ -1,0 +1,654 @@
+{
+  "fps": 30,
+  "end": {
+    "seconds": 5,
+    "title": "EDADES DEL PERÚ",
+    "tagline": "ESTRATEGIA HISTÓRICA EN TIEMPO REAL",
+    "line": "DE CARAL A LA REPÚBLICA",
+    "cta": "JUEGA GRATIS EN TU NAVEGADOR",
+    "url": "joseamaya.github.io/edades-del-peru"
+  },
+  "missions": {
+    "m1_caral": {
+      "number": 1,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Ciudad Sagrada",
+      "place": "Caral · c. 3000–1800 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "apertura",
+          "seconds": 4,
+          "time": 0.28,
+          "phases": [[0, "aspero"]],
+          "anchor": "opening",
+          "camera": {
+            "from": { "dist": 42, "height": 18, "azimuth": -24, "lookHeight": 2 },
+            "to": { "dist": 30, "height": 12, "azimuth": 6, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "opening", "dx": -8, "dz": 6, "toDx": 6, "toDz": -8, "order": "move" }
+          ]
+        },
+        {
+          "name": "a1-pesca",
+          "act": "ACTO I · ÁSPERO",
+          "caption": "Pesca en el litoral de Áspero",
+          "seconds": 1.7,
+          "time": 0.3,
+          "objectives": { "through": "a1_pesca" },
+          "phases": [[0, "aspero"]],
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -20, "lookHeight": 1 },
+            "to": { "dist": 18, "height": 9, "azimuth": 14, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "base", "dx": -6, "dz": 4, "toDx": 8, "toDz": -12, "order": "move" }
+          ]
+        },
+        {
+          "name": "a1-vivienda",
+          "act": "ACTO I · ÁSPERO",
+          "caption": "Levanta una vivienda para las familias",
+          "seconds": 1.7,
+          "time": 0.33,
+          "objectives": { "through": "a1_vivienda" },
+          "phases": [[0, "aspero"]],
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 24, "height": 11, "azimuth": 10, "lookHeight": 1 },
+            "to": { "dist": 17, "height": 8, "azimuth": 32, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "base", "dx": -4, "dz": -2, "toDx": 6, "toDz": -4, "order": "move", "select": true }
+          ],
+          "build": [{ "kind": "house", "anchor": "base", "dx": 9, "dz": -7, "from": 0.05, "to": 1 }]
+        },
+        {
+          "name": "a1-valle",
+          "act": "ACTO I · ÁSPERO",
+          "caption": "Remonta el río Supe hasta el valle",
+          "seconds": 1.7,
+          "time": 0.36,
+          "objectives": { "through": "a1_valle" },
+          "phases": [[0, "aspero"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": -30, "lookHeight": 2 },
+            "to": { "dist": 20, "height": 10, "azimuth": 0, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -8, "dz": 10, "toDx": 10, "toDz": -6, "order": "move" }
+          ]
+        },
+        {
+          "name": "a1-huaca-acopio",
+          "act": "ACTO I · ÁSPERO",
+          "caption": "Acopia caña y comida para la huaca",
+          "seconds": 1.7,
+          "time": 0.38,
+          "objectives": { "through": "a1_huaca_acopio" },
+          "phases": [[0, "aspero"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 24, "height": 11, "azimuth": 18, "lookHeight": 2 },
+            "to": { "dist": 17, "height": 8, "azimuth": -8, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 6, "toDz": -4, "order": "move" }
+          ]
+        },
+        {
+          "name": "a1-huaca-obra",
+          "act": "ACTO I · ÁSPERO",
+          "caption": "Amplía la Huaca de los Ídolos",
+          "seconds": 1.7,
+          "time": 0.4,
+          "objectives": { "through": "a1_huaca_obra" },
+          "phases": [[0, "aspero"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 22, "height": 10, "azimuth": -14, "lookHeight": 2 },
+            "to": { "dist": 15, "height": 7, "azimuth": 10, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -5, "dz": 6, "toDx": 5, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a2-campos",
+          "act": "ACTO II · EL VALLE",
+          "caption": "Prepara campos de algodón y zapallo",
+          "seconds": 1.7,
+          "time": 0.45,
+          "objectives": { "through": "a2_campos" },
+          "phases": [[0, "aspero"]],
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 30, "height": 14, "azimuth": -26, "lookHeight": 1 },
+            "to": { "dist": 21, "height": 10, "azimuth": 4, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "canal", "dx": -6, "dz": 6, "toDx": 6, "toDz": -6, "order": "move", "select": true }
+          ],
+          "build": [
+            { "kind": "farm", "anchor": "canal", "dx": -9, "dz": 8, "from": 0.05, "to": 1 },
+            { "kind": "farm", "anchor": "canal", "dx": 8, "dz": 10, "from": 0.2, "to": 1 }
+          ]
+        },
+        {
+          "name": "a2-canal",
+          "act": "ACTO II · EL VALLE",
+          "caption": "Abre la compuerta del canal comunal",
+          "seconds": 1.8,
+          "time": 0.47,
+          "objectives": { "through": "a2_canal" },
+          "phases": [[0, "aspero"]],
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 20, "height": 9, "azimuth": 24, "lookHeight": 1 },
+            "to": { "dist": 14, "height": 7, "azimuth": -6, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a2-troje",
+          "act": "ACTO II · EL VALLE",
+          "caption": "Construye el depósito comunal",
+          "seconds": 1.7,
+          "time": 0.48,
+          "objectives": { "through": "a2_troje" },
+          "phases": [[0, "aspero"]],
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 24, "height": 11, "azimuth": 8, "lookHeight": 1 },
+            "to": { "dist": 17, "height": 8, "azimuth": -18, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "canal", "dx": -4, "dz": -4, "toDx": 4, "toDz": 4, "order": "move", "select": true }
+          ],
+          "build": [{ "kind": "mill", "anchor": "canal", "dx": 9, "dz": -7, "from": 0.05, "to": 1 }]
+        },
+        {
+          "name": "a2-redes",
+          "act": "ACTO II · EL VALLE",
+          "caption": "Teje redes de algodón",
+          "seconds": 1.7,
+          "time": 0.5,
+          "objectives": { "through": "a2_redes" },
+          "phases": [[0, "aspero"]],
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 22, "height": 10, "azimuth": -12, "lookHeight": 1 },
+            "to": { "dist": 15, "height": 7, "azimuth": 16, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "canal", "dx": -4, "dz": 4, "toDx": 4, "toDz": -4, "order": "move" }
+          ]
+        },
+        {
+          "name": "a2-lurihuasi",
+          "act": "ACTO II · EL VALLE",
+          "caption": "Comercia con Lurihuasi",
+          "seconds": 1.7,
+          "time": 0.52,
+          "objectives": { "through": "obj_lurihuasi" },
+          "phases": [[0, "aspero"]],
+          "canal": "open",
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": 20, "lookHeight": 1 },
+            "to": { "dist": 20, "height": 9, "azimuth": -10, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 3, "anchor": "base", "dx": -5, "dz": 2, "toDx": 10, "toDz": -8, "order": "move" }
+          ]
+        },
+        {
+          "name": "a2-excedente",
+          "act": "ACTO II · EL VALLE",
+          "caption": "Guarda un excedente de comida",
+          "seconds": 1.7,
+          "time": 0.54,
+          "objectives": { "through": "a2_excedente" },
+          "phases": [[0, "aspero"]],
+          "canal": "open",
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 24, "height": 11, "azimuth": -8, "lookHeight": 1 },
+            "to": { "dist": 17, "height": 8, "azimuth": 22, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "base", "dx": -6, "dz": 6, "toDx": 6, "toDz": -4, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-acopio",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Reúne piedra, madera y comida",
+          "seconds": 1.8,
+          "time": 0.56,
+          "objectives": { "through": "a3_acopio" },
+          "phases": [[0, "terrace"]],
+          "canal": "open",
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 30, "height": 14, "azimuth": -22, "lookHeight": 2 },
+            "to": { "dist": 22, "height": 11, "azimuth": 6, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -8, "dz": 8, "toDx": 8, "toDz": -6, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-shicras",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Aprende a tejer shicras",
+          "seconds": 1.8,
+          "time": 0.57,
+          "objectives": { "through": "a3_shicras" },
+          "phases": [[0, "terrace"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": 14, "lookHeight": 2 },
+            "to": { "dist": 18, "height": 9, "azimuth": -12, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 5, "toDz": -5, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-planificacion",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Planifica la ciudad",
+          "seconds": 1.8,
+          "time": 0.58,
+          "objectives": { "through": "a3_planificacion" },
+          "phases": [[0, "terrace"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 24, "height": 11, "azimuth": -18, "lookHeight": 2 },
+            "to": { "dist": 17, "height": 8, "azimuth": 10, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "site", "dx": -5, "dz": 7, "toDx": 4, "toDz": -4, "order": "move" },
+            { "kind": "priest", "owner": 0, "count": 1, "anchor": "site", "dx": 2, "dz": 9, "toDx": -2, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-obra-terreno",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Inicia la obra de la Pirámide Mayor",
+          "seconds": 1.8,
+          "time": 0.58,
+          "objectives": { "through": "a3_obra_terreno" },
+          "phases": [[0, "foundation"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 32, "height": 15, "azimuth": -28, "lookHeight": 2 },
+            "to": { "dist": 24, "height": 11, "azimuth": 8, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -8, "dz": 10, "toDx": 8, "toDz": -6, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-obra-relleno",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Rellena la plataforma con shicras",
+          "seconds": 1.8,
+          "time": 0.59,
+          "objectives": { "through": "a3_obra_relleno" },
+          "phases": [[0, "fill"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 30, "height": 14, "azimuth": 12, "lookHeight": 2 },
+            "to": { "dist": 22, "height": 11, "azimuth": -14, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -7, "dz": 9, "toDx": 7, "toDz": -5, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-altar",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Construye el altar del fuego sagrado",
+          "seconds": 1.8,
+          "time": 0.6,
+          "objectives": { "through": "a3_altar" },
+          "phases": [[0, "fill"]],
+          "stock": { "wood": 500, "stone": 500, "food": 500 },
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 24, "height": 11, "azimuth": -16, "lookHeight": 1 },
+            "to": { "dist": 17, "height": 8, "azimuth": 12, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "objective", "dx": -5, "dz": 6, "toDx": 5, "toDz": -4, "order": "move", "select": true },
+            { "kind": "priest", "owner": 0, "count": 1, "anchor": "objective", "dx": 0, "dz": 8, "toDx": 0, "toDz": -5, "order": "move" }
+          ],
+          "build": [{ "kind": "fire_altar", "anchor": "objective", "dx": 0, "dz": 0, "search": 24, "from": 0.05, "to": 1 }]
+        },
+        {
+          "name": "a3-entierro",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Entierra la plataforma con ofrendas",
+          "seconds": 1.8,
+          "time": 0.6,
+          "objectives": { "through": "a3_entierro" },
+          "phases": [[0, "fill"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": 22, "lookHeight": 2 },
+            "to": { "dist": 18, "height": 9, "azimuth": -4, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "priest", "owner": 0, "count": 1, "anchor": "objective", "dx": -2, "dz": 6, "toDx": 2, "toDz": -6, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 6, "toDz": -4, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-obra-muros",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta los muros de contención",
+          "seconds": 1.8,
+          "time": 0.61,
+          "objectives": { "through": "a3_obra_muros" },
+          "phases": [[0, "finished"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 34, "height": 16, "azimuth": -20, "lookHeight": 3 },
+            "to": { "dist": 26, "height": 12, "azimuth": 10, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -8, "dz": 10, "toDx": 8, "toDz": -6, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-complejo-central",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta la Pirámide Central",
+          "seconds": 1,
+          "time": 0.62,
+          "objectives": { "through": "a3_complejo_central" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -18, "lookHeight": 3 },
+            "to": { "dist": 20, "height": 10, "azimuth": 8, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -4, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-complejo-quarry",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta la Pirámide de la Cantera",
+          "seconds": 1,
+          "time": 0.62,
+          "objectives": { "through": "a3_complejo_quarry" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": 14, "lookHeight": 3 },
+            "to": { "dist": 20, "height": 10, "azimuth": -10, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -4, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-complejo-menor",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta la Pirámide Menor",
+          "seconds": 1,
+          "time": 0.62,
+          "objectives": { "through": "a3_complejo_lesser" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -26, "lookHeight": 3 },
+            "to": { "dist": 20, "height": 10, "azimuth": 2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -4, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-complejo-galeria",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta la Pirámide de la Galería",
+          "seconds": 1,
+          "time": 0.62,
+          "objectives": { "through": "a3_complejo_gallery" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": 6, "lookHeight": 3 },
+            "to": { "dist": 20, "height": 10, "azimuth": -22, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -4, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-complejo-huanca",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta la Pirámide de la Huanca",
+          "seconds": 1,
+          "time": 0.62,
+          "objectives": { "through": "a3_complejo_huanca" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -8, "lookHeight": 3 },
+            "to": { "dist": 20, "height": 10, "azimuth": 18, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -4, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-viviendas",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Levanta viviendas en la periferia",
+          "seconds": 1.8,
+          "time": 0.63,
+          "objectives": { "through": "a3_viviendas" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 30, "height": 14, "azimuth": -14, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 10, "azimuth": 14, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 6, "toDz": -5, "order": "move", "select": true }
+          ],
+          "build": [
+            { "kind": "house", "anchor": "objective", "dx": 6, "dz": 6, "from": 0.05, "to": 1 },
+            { "kind": "house", "anchor": "objective", "dx": 10, "dz": 2, "from": 0.15, "to": 1 },
+            { "kind": "house", "anchor": "objective", "dx": 7, "dz": -4, "from": 0.3, "to": 1 }
+          ]
+        },
+        {
+          "name": "a3-fuego",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "La ofrenda del fuego sagrado",
+          "seconds": 2,
+          "time": 0.66,
+          "objectives": { "through": "a3_fuego" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": -22, "lookHeight": 2 },
+            "to": { "dist": 20, "height": 10, "azimuth": 8, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 6, "toDz": -4, "order": "move" },
+            { "kind": "priest", "owner": 0, "count": 2, "anchor": "objective", "dx": 0, "dz": 7, "toDx": 0, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "obj-complejos",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Recorre los seis complejos",
+          "seconds": 1.7,
+          "time": 0.66,
+          "objectives": { "through": "obj_complejos" },
+          "phases": [[0, "in_use"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 54, "height": 24, "azimuth": -30, "lookHeight": 3 },
+            "to": { "dist": 40, "height": 18, "azimuth": 6, "lookHeight": 3 }
+          },
+          "fov": 48,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 8, "toDz": -6, "order": "move" }
+          ]
+        },
+        {
+          "name": "obj-asamblea",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Convoca la asamblea comunal",
+          "seconds": 1.8,
+          "time": 0.67,
+          "objectives": { "through": "obj_asamblea" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 30, "height": 14, "azimuth": 16, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 10, "azimuth": -12, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 10, "anchor": "objective", "dx": -8, "dz": 8, "toDx": 8, "toDz": -8, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-feria",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Feria interregional",
+          "seconds": 1.8,
+          "time": 0.68,
+          "objectives": { "through": "a3_feria" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 30, "height": 14, "azimuth": -24, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 10, "azimuth": 4, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 6, "toDz": -4, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 10, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-prosperidad",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "La ciudad en uso",
+          "seconds": 1.8,
+          "time": 0.68,
+          "objectives": { "through": "a3_prosperidad" },
+          "phases": [[0, "in_use"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 46, "height": 20, "azimuth": 8, "lookHeight": 3 },
+            "to": { "dist": 34, "height": 15, "azimuth": -22, "lookHeight": 3 }
+          },
+          "fov": 48,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -10, "dz": 12, "toDx": 10, "toDz": -8, "order": "move" },
+            { "kind": "merchant", "owner": 0, "count": 2, "anchor": "site", "dx": 6, "dz": 8, "toDx": -6, "toDz": -6, "order": "move" }
+          ]
+        },
+        {
+          "name": "a4-sellar",
+          "act": "ACTO IV · LA SEQUÍA",
+          "caption": "Sella la Pirámide Mayor",
+          "seconds": 2.2,
+          "time": 0.72,
+          "objectives": { "through": "a4_sellar" },
+          "phases": [[0, "late"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 32, "height": 15, "azimuth": -18, "lookHeight": 3 },
+            "to": { "dist": 23, "height": 11, "azimuth": 10, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": -8, "dz": 10, "toDx": 8, "toDz": -6, "order": "move" },
+            { "kind": "priest", "owner": 0, "count": 2, "anchor": "objective", "dx": 2, "dz": 7, "toDx": -2, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "a4-partida",
+          "act": "ACTO IV · LA SEQUÍA",
+          "caption": "La comunidad parte hacia Vichama",
+          "seconds": 2.2,
+          "time": 0.78,
+          "objectives": { "through": "a4_partida" },
+          "phases": [[0, "late"]],
+          "anchor": "departure",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -28, "lookHeight": 1 },
+            "to": { "dist": 18, "height": 9, "azimuth": 6, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "departure", "dx": -8, "dz": 8, "toDx": 8, "toDz": -8, "order": "move" }
+          ]
+        },
+        {
+          "name": "cierre",
+          "seconds": 5,
+          "time": 0.8,
+          "phases": [[0, "in_use"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 38, "height": 16, "azimuth": 12, "lookHeight": 3 },
+            "to": { "dist": 96, "height": 48, "azimuth": -24, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 8, "toDz": -6, "order": "move" }
+          ]
+        }
+      ]
+    }
+  }
+}

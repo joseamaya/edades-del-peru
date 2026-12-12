@@ -426,15 +426,18 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 ### Caral intro and act-card images (in-engine recreations)
 
 - **Location**: `public/media/caral/intro-{aspero,valle,obra,ciudad,sequia,partida}.webp` (960x540,
-  WebP q58, ~160 KB in total).
+  WebP q58) and `public/media/menu/caral-dawn.webp` (1920x1080, the title and menu backdrop).
 - **Source**: captured from the game itself by `scripts/capture_caral_intro.mjs`. Each m1 scene is
   staged through the debug harness (construction phase, drought, worker orders), rendered without the HUD
   at 1600x900 and resized with `sharp`; the works and the drought use a low cinematic camera. Regenerate
-  them with `node scripts/capture_caral_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime (menu)**: the menu reuses `intro-ciudad` as the pre-Inca campaign card and `intro-aspero` as
-  m1's art in the "Tu senda" card and the briefing, captioned as an engine recreation.
-- **Review**: approved by a human review on 2026-11-07 (Miguel Amaya), after re-framing the works and
-  the drought.
+  them with `node scripts/capture_caral_intro.mjs` (one with `--only=ID`) after art changes. Recaptured on
+  2026-12-11 with the reworked Sacred City (layered pyramids, fair and altar); the cinema stills
+  (`cine-*.webp`) were recaptured the same day with `node scripts/capture_cinema.mjs --mission=m1_caral`.
+- **Runtime (menu)**: `intro-aspero` is m1's art in the "Tu senda" card and the briefing; the pre-Inca
+  campaign card uses the cinema-intro still `cine-aspero`. `intro-ciudad` is kept as a still of the
+  finished city but is no longer referenced.
+- **Review**: the 2026-11-07 human review (Miguel Amaya) covered the previous captures; the 2026-12-11
+  set is a fresh capture pending review.
 - **Content**: project-owned game renders (terrain, architecture and vegetation kits listed above). They
   are recreations of the game's own scenes: never historical photographs, and not Blender renders (so not
   in `src/art/manifest.json`).

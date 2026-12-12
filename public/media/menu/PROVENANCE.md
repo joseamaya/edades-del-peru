@@ -12,7 +12,7 @@ reconstruction claim.
 - No terrain, building or historical detail was added or removed. The in-game site remains
   the source of truth; this image is presentation only.
 
-- Output SHA-256: `f082f0ee8a951401eefc667738fb541d02041214fe8cac349be829eeb2d4baa0`
+- Output SHA-256: `a89318f90194eabd278568de81fd276d9beb89cc30fd60478075c62c8ca8cee5`
 
 ## Age gallery (`era-*.webp`)
 
