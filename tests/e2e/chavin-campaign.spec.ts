@@ -153,9 +153,11 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     g.players[0].resources = { food: 4000, wood: 3000, silver: 200, stone: 3000 };
     at('a4_pututos');
     tick(21);
-    const fair = m.getObjectiveAnchor('a4_feria') as { x: number; z: number };
+    const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
     g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
     tick(2);
+    at('a4_feria');
+    tick(21);
     const proxies = (g.siteDef?.heritageProxies ?? []) as { id: string; x: number; z: number }[];
     for (const id of [
       'chavin_plaza_circular',

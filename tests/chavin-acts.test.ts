@@ -3,6 +3,7 @@ import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, Era, UnitKind } from '../src/core/types';
 import { CHAVIN_PHASE_PLAN } from '../src/model/defs/chavinCity';
+import { CHAVIN_HEIGHTMAP, CHAVIN_HEIGHTMAP_SIZE } from '../src/model/defs/chavinHeightmap';
 
 const CHAVIN = MISSIONS.find((m) => m.id === 'm2_chavin')!;
 
@@ -169,6 +170,9 @@ describe('Chavín model mission', () => {
     expect(mission.getObjectiveState('a4_pututos')).toBe('completed');
     build(game, BuildingKind.MARKET, 1);
     tick(2);
+    expect(mission.getObjectiveState('a4_mercado')).toBe('completed');
+    stock(game, { food: 4000, wood: 2000, stone: 2000 });
+    tick(21);
     expect(mission.getObjectiveState('a4_feria')).toBe('completed');
     for (const id of [
       'chavin_plaza_circular',
@@ -210,6 +214,20 @@ describe('Chavín model mission', () => {
     stock(game, { food: 100, wood: 100, stone: 100 });
     for (let i = 0; i < 18; i++) mission.update(1, 0);
     expect(mission.getObjectiveState('a1_monticulo')).toBe('completed');
+  });
+
+  it('traces the drainage canal downhill', () => {
+    const path = CHAVIN.layout?.canal?.path ?? [];
+    expect(path.length).toBeGreaterThan(2);
+    const heightAt = (p: { x: number; z: number }) => {
+      const ix = Math.round(p.x * (CHAVIN_HEIGHTMAP_SIZE - 1));
+      const iz = Math.round(p.z * (CHAVIN_HEIGHTMAP_SIZE - 1));
+      return CHAVIN_HEIGHTMAP[iz * CHAVIN_HEIGHTMAP_SIZE + ix]!;
+    };
+    const heights = path.map(heightAt);
+    for (let i = 1; i < heights.length; i++) {
+      expect(heights[i], `point ${i}: ${heights[i - 1]} -> ${heights[i]}`).toBeLessThanOrEqual(heights[i - 1]! + 0.3);
+    }
   });
 
   it('restores the site phase from the fired triggers of a save', () => {

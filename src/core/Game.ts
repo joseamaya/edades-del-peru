@@ -2218,16 +2218,13 @@ export class Game {
     this.updateCanalVisual();
     this.refreshFarmYields();
     const irrigation = this.missionLayout?.canal?.irrigation !== false;
-    this.hud?.showToast(
-      this.canalOpen
-        ? irrigation
-          ? 'Compuerta abierta: las chacras cercanas riegan mejor'
-          : 'Compuerta abierta: el agua drena del centro ceremonial'
-        : irrigation
-          ? 'Compuerta cerrada'
-          : 'Compuerta cerrada: el agua se retiene en el canal',
-      this.canalOpen ? 'success' : 'info',
-    );
+    const messages = irrigation
+      ? { open: 'Compuerta abierta: las chacras cercanas riegan mejor', closed: 'Compuerta cerrada' }
+      : {
+          open: 'Compuerta abierta: el agua drena del centro ceremonial',
+          closed: 'Compuerta cerrada: el agua se retiene en el canal',
+        };
+    this.hud?.showToast(messages[this.canalOpen ? 'open' : 'closed'], this.canalOpen ? 'success' : 'info');
     return this.canalOpen;
   }
 

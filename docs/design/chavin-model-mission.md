@@ -3,7 +3,8 @@
 Design and status for `m2_chavin` as a construction mission in the Caral pattern
 ([`model-mission-pattern.md`](./model-mission-pattern.md)). The historical facts and their certainty
 live in [`docs/historia/campanas/chavin.md`](../historia/campanas/chavin.md); this document is the
-implementation contract.
+mission implementation contract, while the scene and site design is in
+[`chavin-sacred-site.md`](./chavin-sacred-site.md).
 
 ## Goals
 
@@ -31,7 +32,7 @@ Four acts in one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
 
 - Act objectives are hidden and revealed by triggers except Act I's opening goals.
 - Chapter cards open between acts and pause the mission clock.
-- Optional goals: the gallery visit (Act I), the first pilgrims (Act II) and the major offering
+- Optional goals: the gallery visit (Act I), the first visitors (Act III) and the major offering
   (Act IV). They never gate victory.
 - The narrator is «Voz de la comunidad»; no ruler or priest is named.
 
@@ -80,8 +81,8 @@ until Act II.
 - `MILL` is the Depósito: it takes food, wood and stone; the work turns consume from it.
 - Three explicit stockpiles (first mound, expansion, plazas) plus work-turn material consumption for the
   later stages. Quantities are game numbers, not measured volumes.
-- No shicras, no irrigation tech, no silver mine. The 120 silver granted with the great pilgrimage is
-  the fair's abstraction of long-distance goods, never an offering.
+- No shicras, no irrigation tech, no silver mine. The silver granted with the great pilgrimage is the
+  game's abstraction of long-distance goods (spondylus, obsidian, fine ceramics), not literal silver.
 - Chacras feed the crews. Andenes stay as terrain; they are not a mandatory objective.
 - `chavin_stonework` replaces `chavin_pilgrimage`: the Lanzón is a gallery, not a technology.
 
@@ -97,9 +98,9 @@ until Act II.
 
 ## Pilgrims, ceremony and pututos
 
-- Caravans arrive after the centre stands (Act II optional, Act III great pilgrimage, Act IV fair).
-- The fair is the `MARKET` labelled «Feria de peregrinos»; it is an abstraction, not an attested market
-  form.
+- Caravans arrive after the centre stands (Act III visitors and great pilgrimage, Act IV fair).
+- The fair is the `MARKET` labelled «Feria de peregrinos» plus a two-worker exchange hold: building the
+  space alone is not the fair. It is an abstraction, not an attested market form.
 - The pututu cue is a synthesized conch-trumpet sound in `AudioEngine` (`pututu()`), fired by the
   `ritual` effect's `sound: 'pututu'`. It is not a recording and no specific ceremony is invented.
 - No Chavín–Paracas war: the enemy seat is inactive and shares the player's civilization.
@@ -137,6 +138,8 @@ Lanzón, pututos and the final tour. They advance on what the player does and ne
 
 The mission data, site phases, canal gate, tutorial, tech replacement, pututu cue and save migration
 are implemented. The automated no-cheat playtest completes all twenty required objectives and the
-documented decline in **52 min of simulated time** (band 12-60): above the 30-40 min target, recorded as
+documented decline in **54 min of simulated time** (band 12-60): above the 30-40 min target, recorded as
 an exception because the bot hauls inefficiently and the campaign has four construction acts. A human
-playtest may be shorter. The art review of new captures is pending; the existing kit pieces are reused.
+playtest may be shorter. The chapter-card and epilogue captures were regenerated on the new phases
+(`capture_chavin_intro.mjs`); human art review of the captures is pending and the existing kit pieces
+are reused.

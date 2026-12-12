@@ -33,13 +33,12 @@
   1. **Acto I**: explora la terraza y la confluencia; levanta el Depósito; localiza la cantera local y la de
      piedra fina; reúne piedra, madera y alimentos; construye el primer montículo y su galería.
   2. **Acto II**: amplía las plataformas en U; abre la compuerta de drenaje (estación húmeda); despeja y
-     ventila la galería; prepara chacras; consolida las terrazas; recibe a los primeros peregrinos
-     (opcional).
+     ventila la galería; prepara chacras; consolida las terrazas.
   3. **Acto III**: acarrea piedra fina; investiga la cantería; construye la Plaza Circular y la Portada con
-     la Plaza Mayor; cierra y reabre la compuerta para el rito del agua; desciende a la Galería del Lanzón
-     con un especialista; acoge la gran peregrinación.
-  4. **Acto IV**: completa el Edificio A; toca los pututos; abre la feria; recorre las obras; realiza el
-     mantenimiento; cierra con la última reunión y el declive documentado.
+     la Plaza Mayor; recibe a los primeros visitantes (opcional); cierra y reabre la compuerta para el rito
+     del agua; desciende a la Galería del Lanzón con un especialista; acoge la gran peregrinación.
+  4. **Acto IV**: completa el Edificio A; toca los pututos; prepara la feria e intercambia bienes en ella;
+     recorre las obras; realiza el mantenimiento; cierra con la última reunión y el declive documentado.
 
   La peregrinación y las ofrendas ya no abren la campaña: aparecen en las etapas avanzadas. Las cantidades
   de materiales, los turnos, los obreros y la división acto por acto son abstracciones del juego.

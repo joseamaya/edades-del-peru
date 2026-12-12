@@ -1288,10 +1288,11 @@ test('plays m2 Chavín from the community through the centre and the documented 
     const pr2 = priest();
     work(point('a4_pututos'), 'a4_pututos', [crew[0], pr2.id], 150);
     keep('wood', 160, 300, base);
-    const fair = m.getObjectiveAnchor('a4_feria') as { x: number; z: number };
+    const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
     const market = place('market', fair, workers()[3]);
     waitBuilt(market);
     if (!market || !market.constructionComplete) return abort('market not built');
+    work(m.getObjectiveAnchor('a4_feria') as { x: number; z: number }, 'a4_feria', [crew[0], crew[1]], 150);
     const stops: { id: string; x: number; z: number }[] = [
       { id: 'chavin_plaza_circular', x: 172.5, z: 140 },
       { id: 'chavin_edificio_b', x: 134, z: 140 },
@@ -1351,7 +1352,7 @@ test('plays m2 Chavín from the community through the centre and the documented 
   expect(out.won, JSON.stringify(out)).toBe(true);
   expect(out.ended, JSON.stringify(out)).toBe(true);
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(12);
-  // Measured 52 min of simulated time on the automated path (2026-12): above the 30-40 min target, recorded
+  // Measured 54 min of simulated time on the automated path (2026-12): above the 30-40 min target, recorded
   // as an exception in chavin-model-mission.md. The bot hauls inefficiently; the band keeps regressions visible.
   expect(out.minutes, JSON.stringify(out)).toBeLessThan(60);
   expect(errors).toEqual([]);

@@ -190,6 +190,24 @@ const CAMPS: readonly ArchPlacement[] = [
     since: 'black_white',
     until: 'apogee',
   },
+  // The Support stage is documented as maintenance work: the yard and ramada return to the old
+  // temple flank while the community repairs what stands.
+  {
+    asset: 'stone_yard',
+    ...CHAVIN_OLD_CAMP.yard,
+    rotY: 0.3,
+    scale: ONE,
+    since: 'support',
+    until: 'decline',
+  },
+  {
+    asset: 'camp_ramada',
+    ...chavinPoint({ x: 70, z: 99 }),
+    rotY: -0.2,
+    scale: ONE,
+    since: 'support',
+    until: 'decline',
+  },
 ];
 
 /** Dwellings: x, z in the 192 m frame, yaw, and the long two-room house. Positions are a game abstraction. */
@@ -270,7 +288,7 @@ export const CHAVIN_CREWS = {
       { ...chavinPoint({ x: 77.2, z: 94.8 }), yaw: Math.PI },
       { ...chavinPoint({ x: 80.5, z: 90.3 }), yaw: FACE_EAST },
     ],
-    phases: { separate_mound: 6, expansion: 6, consolidation: 6 } as Record<string, number>,
+    phases: { separate_mound: 6, expansion: 6, consolidation: 6, support: 4 } as Record<string, number>,
   },
   newTemple: {
     route: [CHAVIN_NEW_CAMP.yard, CHAVIN_NEW_CAMP.wall],

@@ -206,7 +206,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 if (g.players[0].resources[res] < 400) g.players[0].resources[res] = 400;
                 // The turn lays stone/wood from the same store: keep each material at its total.
                 for (const [material, need] of Object.entries(o.consume.materials ?? {})) {
-                  if (g.players[0].resources[material] < (need as number)) g.players[0].resources[material] = need as number;
+                  if (g.players[0].resources[material] < (need as number))
+                    g.players[0].resources[material] = need as number;
                 }
                 const store = o.consume.store;
                 if (

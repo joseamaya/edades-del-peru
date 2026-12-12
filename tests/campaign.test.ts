@@ -167,9 +167,12 @@ describe('campaign educational content', () => {
           expect(fx.type, `${id}/${t.id}`).not.toBe('wave');
           if (fx.type === 'reinforce') {
             expect(fx.owner, `${id}/${t.id} owner`).toBe(0);
-            // Non-combat people only: workers, pilgrims and the ritual specialist (no soldier).
-            for (const u of fx.units)
-              expect([UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.PRIEST], `${id}/${t.id}`).toContain(u.kind);
+            // Non-combat people only; the ritual specialist is Chavín's own abstraction.
+            const allowed =
+              id === 'm2_chavin'
+                ? [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.PRIEST]
+                : [UnitKind.WORKER, UnitKind.CARAVAN];
+            for (const u of fx.units) expect(allowed, `${id}/${t.id}`).toContain(u.kind);
           }
         }
       }
@@ -474,7 +477,7 @@ describe('campaign educational content', () => {
     expect(m2.objectives.some((o) => o.id === 'a3_lanzon' && o.leadKind === UnitKind.PRIEST)).toBe(true);
     expect(m2.triggers.some((t) => t.effects.some((fx) => fx.type === 'ritual' && fx.sound === 'pututu'))).toBe(true);
     // Pilgrims are late: their holds are hidden and come after the centre stands.
-    expect(m2.objectives.find((o) => o.id === 'a2_peregrinos')?.hidden).toBe(true);
+    expect(m2.objectives.find((o) => o.id === 'a3_visitantes')?.hidden).toBe(true);
     expect(m2.objectives.find((o) => o.id === 'a3_gran_peregrinacion')?.hidden).toBe(true);
     expect(m2.allowedBuildings).toContain(BuildingKind.MARKET);
     expect(m2.allowedUnits).toContain(UnitKind.WORKER);

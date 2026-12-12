@@ -23,13 +23,11 @@ const CHAVIN_OPENING = { x: 0.4, z: 0.48 } as const;
  * stone one (granite/limestone of the carved architecture) on the north-west edge, a long haul away.
  * Both are game abstractions (docs/historia/campanas/chavin.md).
  */
+const world = (p: { x: number; z: number }) => ({ x: p.x * CHAVIN_MAP_SIZE, z: p.z * CHAVIN_MAP_SIZE });
 const CHAVIN_QUARRY_LOCAL = { x: 0.21, z: 0.55 } as const;
 const CHAVIN_QUARRY_FINE = { x: 0.3, z: 0.33 } as const;
-const CHAVIN_QUARRY_LOCAL_AT = {
-  x: CHAVIN_QUARRY_LOCAL.x * CHAVIN_MAP_SIZE,
-  z: CHAVIN_QUARRY_LOCAL.z * CHAVIN_MAP_SIZE,
-};
-const CHAVIN_QUARRY_FINE_AT = { x: CHAVIN_QUARRY_FINE.x * CHAVIN_MAP_SIZE, z: CHAVIN_QUARRY_FINE.z * CHAVIN_MAP_SIZE };
+const CHAVIN_QUARRY_LOCAL_AT = world(CHAVIN_QUARRY_LOCAL);
+const CHAVIN_QUARRY_FINE_AT = world(CHAVIN_QUARRY_FINE);
 /**
  * The drainage canal runs from the Wacheqsa, under and around the ceremonial terrace, to the Mosna.
  * The gate is the authored point; the trace is representative, not a surveyed line (Bustamante,
@@ -37,10 +35,12 @@ const CHAVIN_QUARRY_FINE_AT = { x: CHAVIN_QUARRY_FINE.x * CHAVIN_MAP_SIZE, z: CH
  */
 const CHAVIN_CANAL = { x: 0.477, z: 0.4375 } as const;
 const CHAVIN_CANAL_PATH = [
-  { x: 0.22, z: 0.24 },
-  { x: 0.32, z: 0.3 },
-  { x: 0.41, z: 0.36 },
-  { x: 0.477, z: 0.4375 },
+  // The collector starts at the terrace edge beside the Wacheqsa (the bank top, not the carved
+  // channel), crosses the flat terrace and drops to the Mosna: the trace runs downhill.
+  { x: 0.24, z: 0.315 },
+  { x: 0.32, z: 0.34 },
+  { x: 0.41, z: 0.38 },
+  { x: CHAVIN_CANAL.x, z: CHAVIN_CANAL.z },
   { x: 0.56, z: 0.5 },
   { x: 0.66, z: 0.56 },
   { x: 0.76, z: 0.62 },
@@ -48,7 +48,6 @@ const CHAVIN_CANAL_PATH = [
 const CHAVIN_RIVER_Z = 0.2;
 const CHAVIN_FORD_X = 0.36;
 const CHAVIN_MOSNA_X = 0.79;
-const world = (p: { x: number; z: number }) => ({ x: p.x * CHAVIN_MAP_SIZE, z: p.z * CHAVIN_MAP_SIZE });
 const CHAVIN_BASE_AT = world(CHAVIN_BASE);
 const CHAVIN_SITE_AT = world(CHAVIN_SITE_FOCUS);
 const CHAVIN_FORD_AT = world({ x: CHAVIN_FORD_X, z: CHAVIN_RIVER_Z });
@@ -268,6 +267,8 @@ export const m2Chavin: MissionDef = {
     [BuildingKind.FARM]: 'Chacra',
   },
   buildingIcons: { [BuildingKind.CENTER]: '🏘️', [BuildingKind.FARM]: '🌱' },
+  // No Chavín office is known: the shared ritual-specialist model gets a neutral mission name.
+  unitNames: { [UnitKind.PRIEST]: 'Especialista ritual' },
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   objectives: [
@@ -386,19 +387,6 @@ export const m2Chavin: MissionDef = {
       raisesPhase: 'consolidation',
       title: 'Acto II · Consolida las terrazas del conjunto',
     },
-    {
-      id: 'a2_peregrinos',
-      kind: 'hold',
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: chavinLength(14),
-      time: 45,
-      unitKind: UnitKind.WORKER,
-      consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL },
-      hidden: true,
-      requires: 'a2_consolidar',
-      optional: true,
-      title: 'Acto II · Recibe a los primeros peregrinos en el atrio',
-    },
     // --- Act III: plazas, galleries and fine stone (Consolidation, Black and White) ---
     {
       id: 'a3_piedra_fina',
@@ -423,13 +411,27 @@ export const m2Chavin: MissionDef = {
       radius: chavinLength(16),
       ...chavinWorkTurn({ stone: 80, wood: 25 }),
       unitKind: UnitKind.WORKER,
+      // Two distinct gates: the research offers the card; the stone must also be in store.
       requires: 'a3_canteria',
-      requiresAll: ['a3_piedra_fina', 'a3_canteria'],
+      requiresAll: ['a3_piedra_fina'],
       hidden: true,
       awaitsCall: true,
       startsAt: { heritageId: 'chavin_plaza_circular', label: '🏗️ Construir la Plaza Circular' },
       raisesPhase: 'plazas',
       title: 'Acto III · Construye la Plaza Circular Hundida',
+    },
+    {
+      id: 'a3_visitantes',
+      kind: 'hold',
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      radius: chavinLength(14),
+      time: 45,
+      unitKind: UnitKind.WORKER,
+      consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL },
+      hidden: true,
+      requires: 'a3_plaza',
+      optional: true,
+      title: 'Acto III · Recibe a los primeros visitantes en la plaza',
     },
     {
       id: 'a3_portada',
@@ -507,27 +509,42 @@ export const m2Chavin: MissionDef = {
       title: 'Acto IV · Reúne a la comunidad para el toque de pututos',
     },
     {
-      id: 'a4_feria',
+      id: 'a4_mercado',
       kind: 'build',
       buildingKind: BuildingKind.MARKET,
       count: 1,
       pos: { ref: 'site', dx: chavinLength(34), dz: chavinLength(10) },
       radius: chavinLength(16),
       hidden: true,
-      title: 'Acto IV · Abre la feria de peregrinos al este del templo',
+      title: 'Acto IV · Prepara el espacio de la feria al este del templo',
+    },
+    {
+      id: 'a4_feria',
+      kind: 'hold',
+      pos: { ref: 'site', dx: chavinLength(34), dz: chavinLength(10) },
+      radius: chavinLength(16),
+      time: 20,
+      unitKind: UnitKind.WORKER,
+      minUnits: 2,
+      consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL, materials: { wood: 30 } },
+      hidden: true,
+      requires: 'a4_mercado',
+      title: 'Acto IV · Intercambia bienes con los visitantes en la feria',
     },
     {
       id: 'a4_ofrenda',
       kind: 'deliver',
-      resource: 'food',
-      count: 200,
-      step: 50,
+      // The documented offerings are spondylus, obsidian and fine ceramics; the game's exchange
+      // goods stand for them. No literal silver offering is claimed.
+      resource: 'silver',
+      count: 40,
+      step: 40,
       heritageId: 'chavin_edificio_b',
       pos: CHAVIN_TEMPLE_B_POINT,
       radius: chavinLength(14),
       hidden: true,
       optional: true,
-      title: 'Acto IV · Ofrenda mayor al templo (opcional)',
+      title: 'Acto IV · Ofrenda de bienes exóticos al templo (opcional)',
     },
     {
       id: 'a4_recorrido',
@@ -714,18 +731,17 @@ export const m2Chavin: MissionDef = {
           image: 'media/chavin/intro-nuevo.webp',
           text: 'Kembel documentó al menos 15 fases en 5 etapas: las plazas conocidas se construyeron en la etapa final Blanco y Negro, aunque la fecha de la Plaza Circular está discutida. El granito y la caliza de las tallas llegaban de más lejos. Acarrear esa piedra y abrir el interior del templo será la obra del acto.',
         },
-        { type: 'objective', objectiveId: 'a2_peregrinos', state: 'activate', announce: false },
         { type: 'objective', objectiveId: 'a3_piedra_fina', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_canteria', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_a2_peregrinos',
-      condition: { type: 'objective', objectiveId: 'a2_peregrinos', state: 'completed' },
+      id: 't_a3_visitantes',
+      condition: { type: 'objective', objectiveId: 'a3_visitantes', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'Los primeros visitantes llegan al atrio. Traen conchas, obsidiana y cerámica fina; el centro empieza a ser conocido más allá del valle.',
+          text: 'Los primeros visitantes llegan a la plaza. Traen conchas, obsidiana y cerámica fina; el centro empieza a ser conocido más allá del valle.',
         },
         {
           type: 'reinforce',
@@ -764,8 +780,9 @@ export const m2Chavin: MissionDef = {
         { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 }, zoom: chavinLength(44), seconds: 1.2 },
         {
           type: 'dialogue',
-          text: 'La Plaza Circular Hundida organiza el acceso ritual. Su pavimento y sus gradas son parte de la planta documentada; su fecha exacta sigue en debate. La Portada del Edificio A espera su turno de obra.',
+          text: 'La Plaza Circular Hundida organiza el acceso ritual. Su pavimento y sus gradas son parte de la planta documentada; su fecha exacta sigue en debate. La Portada del Edificio A espera su turno de obra, y los visitantes empiezan a llegar.',
         },
+        { type: 'objective', objectiveId: 'a3_visitantes', state: 'activate', announce: false },
       ],
     },
     {
@@ -815,7 +832,6 @@ export const m2Chavin: MissionDef = {
       id: 't_a3_lanzon',
       condition: { type: 'objective', objectiveId: 'a3_lanzon', state: 'completed' },
       effects: [
-        { type: 'reveal', heritageId: 'chavin_edificio_b' },
         {
           type: 'dialogue',
           text: 'El Lanzón está empotrado en su cámara de la galería, no es una estela exenta. No conocemos los cargos ni los nombres de quienes lo servían: el especialista es una abstracción del juego.',
@@ -854,6 +870,17 @@ export const m2Chavin: MissionDef = {
           text: 'El Edificio A y sus terrazas completan el conjunto. La comunidad se reúne para el toque de pututos y abre la feria.',
         },
         { type: 'objective', objectiveId: 'a4_pututos', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_mercado', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_mercado',
+      condition: { type: 'objective', objectiveId: 'a4_mercado', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'El espacio de la feria está listo. Lleva dos obreros con bienes del Depósito al intercambio: la feria no es solo un edificio, es la circulación de visitantes y productos.',
+        },
         { type: 'objective', objectiveId: 'a4_feria', state: 'activate', announce: true },
       ],
     },
@@ -878,6 +905,7 @@ export const m2Chavin: MissionDef = {
           type: 'dialogue',
           text: 'La feria de peregrinos reúne el intercambio de larga distancia: conchas, obsidiana, cerámica fina. Es una abstracción del juego, no un mercado atestiguado con esta forma.',
         },
+        { type: 'resources', player: 0, amount: { silver: 80, food: 100 } },
         {
           type: 'reinforce',
           owner: 0,
@@ -893,7 +921,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La ofrenda mayor queda en el templo. Las ofrendas documentadas son bienes como spondylus, obsidiana y cerámica fina; la comida y el trabajo son la abstracción del juego, y la plata no es una ofrenda.',
+          text: 'La ofrenda queda en el templo. Las ofrendas documentadas son bienes como spondylus, obsidiana y cerámica fina; los bienes de intercambio del juego las representan como abstracción, no como una ofrenda literal de plata.',
         },
       ],
     },
