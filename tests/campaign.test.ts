@@ -167,7 +167,12 @@ describe('campaign educational content', () => {
           expect(fx.type, `${id}/${t.id}`).not.toBe('wave');
           if (fx.type === 'reinforce') {
             expect(fx.owner, `${id}/${t.id} owner`).toBe(0);
-            for (const u of fx.units) expect([UnitKind.WORKER, UnitKind.CARAVAN], `${id}/${t.id}`).toContain(u.kind);
+            // Non-combat people only; the ritual specialist is Chavín's own abstraction.
+            const allowed =
+              id === 'm2_chavin'
+                ? [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.PRIEST]
+                : [UnitKind.WORKER, UnitKind.CARAVAN];
+            for (const u of fx.units) expect(allowed, `${id}/${t.id}`).toContain(u.kind);
           }
         }
       }
@@ -175,7 +180,19 @@ describe('campaign educational content', () => {
       const nonCombat =
         id === 'm1_caral'
           ? ['gather', 'build', 'reach', 'hold', 'inspect', 'canal_open', 'deliver', 'research', 'wait']
-          : ['gather', 'build', 'survive', 'hold', 'deliver', 'network', 'reach', 'inspect', 'research'];
+          : [
+              'gather',
+              'build',
+              'survive',
+              'hold',
+              'deliver',
+              'network',
+              'reach',
+              'inspect',
+              'research',
+              'canal_open',
+              'canal_closed',
+            ];
       for (const o of mis.objectives) expect(nonCombat, `${id}/${o.id}`).toContain(o.kind);
       expect(
         mis.objectives.some((o) => o.kind === 'build'),
@@ -423,9 +440,7 @@ describe('campaign educational content', () => {
       }
     }
     // the documented bonus goals are present
-    expect(MISSIONS.find((m) => m.id === 'm2_chavin')!.objectives.some((o) => o.id === 'bonus_ofrenda_mayor')).toBe(
-      true,
-    );
+    expect(MISSIONS.find((m) => m.id === 'm2_chavin')!.objectives.some((o) => o.id === 'a4_ofrenda')).toBe(true);
     expect(MISSIONS.find((m) => m.id === 'm3_moche_recuay')!.objectives.some((o) => o.id === 'bonus_intercambio')).toBe(
       true,
     );
@@ -441,27 +456,33 @@ describe('campaign educational content', () => {
     expect(m9.defeat).toContain('Arica');
   });
 
-  it('m2 has a pilgrimage hold, temple works and an oracle reward', () => {
+  it('m2 builds the ceremonial centre from a community, not from pilgrims', () => {
     const m2 = MISSIONS.find((m) => m.id === 'm2_chavin')!;
-    expect(m2.objectives.some((o) => o.id === 'a2_peregrinaje' && o.kind === 'hold')).toBe(true);
-    expect(m2.objectives.some((o) => o.id === 'a1_ofrenda' && o.kind === 'deliver' && o.resource === 'food')).toBe(
-      true,
-    );
-    // The Caral pattern: the temples are raised by work turns from the Depósito, not handed over.
+    // The opening is the community: no deliver objective can gate Act I and no pilgrim starts the story.
+    expect(m2.title).not.toContain('Oráculo');
+    expect(m2.layout?.site?.phase).toBe('community');
+    expect(m2.objectives[0]?.id).toBe('a1_explorar');
+    expect(m2.objectives.some((o) => o.kind === 'deliver' && o.hidden !== true)).toBe(false);
+    // The monumental projects are work turns fed by the Depósito, with stockpiles before them.
+    expect(m2.objectives.some((o) => o.kind === 'gather' && o.stockpile)).toBe(true);
     expect(
-      m2.objectives.some(
-        (o) => o.id === 'a2_obra_plataforma' && o.kind === 'hold' && o.consume?.materials?.stone === 60,
-      ),
+      m2.objectives.some((o) => o.id === 'a1_monticulo' && o.kind === 'hold' && o.consume?.materials?.stone === 50),
     ).toBe(true);
-    expect(m2.objectives.some((o) => o.id === 'a3_obra_portada' && o.kind === 'hold')).toBe(true);
-    expect(m2.objectives.find((o) => o.id === 'a2_peregrinaje')?.hidden).toBe(true);
-    expect(m2.objectives.find((o) => o.id === 'a2_feria')?.hidden).toBe(true);
-    expect(m2.triggers.some((t) => t.id === 't_a1_ofrenda')).toBe(true);
-    expect(m2.triggers.some((t) => t.id === 't_a2_peregrinaje')).toBe(true);
-    expect(m2.layout?.site?.phase).toBe('old_temple_foundation');
+    expect(m2.objectives.some((o) => o.id === 'a3_portada' && o.kind === 'hold')).toBe(true);
+    // Water is Chavín's own gate: drainage and ritual, not irrigation.
+    expect(m2.objectives.some((o) => o.id === 'a2_canal' && o.kind === 'canal_open')).toBe(true);
+    expect(m2.objectives.some((o) => o.id === 'a3_agua' && o.kind === 'canal_closed')).toBe(true);
+    expect(m2.layout?.canal?.irrigation).toBe(false);
+    // The gallery is a place: a specialist leads the Lanzón descent, and the pututu sounds at the apogee.
+    expect(m2.objectives.some((o) => o.id === 'a3_lanzon' && o.leadKind === UnitKind.PRIEST)).toBe(true);
+    expect(m2.triggers.some((t) => t.effects.some((fx) => fx.type === 'ritual' && fx.sound === 'pututu'))).toBe(true);
+    // Pilgrims are late: their holds are hidden and come after the centre stands.
+    expect(m2.objectives.find((o) => o.id === 'a3_visitantes')?.hidden).toBe(true);
+    expect(m2.objectives.find((o) => o.id === 'a3_gran_peregrinacion')?.hidden).toBe(true);
     expect(m2.allowedBuildings).toContain(BuildingKind.MARKET);
     expect(m2.allowedUnits).toContain(UnitKind.WORKER);
-    expect(m2.allowedTechs).toContain('chavin_pilgrimage');
+    expect(m2.allowedTechs).toContain('chavin_stonework');
+    expect(m2.allowedTechs).not.toContain('irrigation_canal');
     for (const id of m2.allowedTechs ?? []) {
       const tech = getTech(id);
       expect(tech, id).toBeDefined();

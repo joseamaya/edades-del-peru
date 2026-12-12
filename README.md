@@ -50,7 +50,7 @@ the quality governor adapts on weaker hardware. Regenerate these captures with `
 |                                                             |                                                    |
 | ----------------------------------------------------------- | -------------------------------------------------- |
 | ![A Moche base](./docs/media/hero.jpg)                      | ![The Chavín oracle](./docs/media/chavin.jpg)      |
-| A Moche coastal base (cinematic effects + warm coast grade) | _El Oráculo de Chavín_ — per-mission highland mist |
+| A Moche coastal base (cinematic effects + warm coast grade) | _Chavín de Huántar: la piedra y el agua_ — per-mission highland mist |
 
 ## How to run
 

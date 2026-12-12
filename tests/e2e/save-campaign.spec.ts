@@ -161,7 +161,7 @@ test('saves and loads Caral halfway through a work turn without losing or repeat
   expect(after.done.stone).toBe(0);
 });
 
-test('saves and loads the Chavín offering, work turn and site phase', async ({ page }) => {
+test('saves and loads the Chavín work turn, canal and site phase', async ({ page }) => {
   await page.goto('/?mission=m2_chavin&seed=900&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -200,34 +200,36 @@ test('saves and loads the Chavín offering, work turn and site phase', async ({ 
       }
     };
     tick(5);
-    at('a1_ofrenda');
-    m.recordDelivery('food', 50);
-    m.recordDelivery('food', 50);
+    at('a1_explorar');
     tick(2);
     g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
-    g.players[0].resources = { food: 1000, wood: 1000, silver: 100, stone: 1000 };
+    at('a1_canteras');
     tick(2);
-    at('a2_obra_plataforma');
-    m.activateObjective('a2_obra_plataforma');
-    tick(21);
-    at('a2_obra_cuerpo');
+    g.players[0].resources = { food: 1000, wood: 1000, silver: 0, stone: 1000 };
+    tick(2);
+    at('a1_monticulo');
+    m.activateObjective('a1_monticulo');
     tick(5);
+    // The gate is part of the saved world once its Act II objective is under way.
+    m.objState.set('a2_canal', 'activo');
+    g.canalOpen = true;
+    g.updateCanalVisual();
     g.saveMatch();
     return {
       phase: g.sitePhase as string,
-      offering: m.getObjectiveProgress('a1_ofrenda'),
-      work: m.getObjectiveProgress('a2_obra_cuerpo'),
-      workState: m.getObjectiveState('a2_obra_cuerpo') as string,
+      work: m.getObjectiveProgress('a1_monticulo'),
+      workState: m.getObjectiveState('a1_monticulo') as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
-      silver: g.players[0].resources.silver,
+      canal: g.isCanalOpen(),
+      stone: Math.round(g.players[0].resources.stone),
     };
   });
-  expect(before.phase).toBe('old_temple_wings');
-  expect(before.offering?.current).toBe(100);
-  expect(before.work?.current).toBeGreaterThan(4);
-  expect(before.work?.current).toBeLessThan(8);
+  expect(before.phase).toBe('community');
+  expect(before.work?.current).toBeGreaterThan(3);
+  expect(before.work?.current).toBeLessThan(7);
   expect(before.workState).toBe('activo');
   expect(before.tutorialStep).not.toBeNull();
+  expect(before.canal).toBe(true);
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -243,20 +245,20 @@ test('saves and loads the Chavín offering, work turn and site phase', async ({ 
     g.loop.stop();
     return {
       phase: g.sitePhase as string,
-      offering: g.mission.getObjectiveProgress('a1_ofrenda'),
-      work: g.mission.getObjectiveProgress('a2_obra_cuerpo'),
-      workState: g.mission.getObjectiveState('a2_obra_cuerpo') as string,
+      work: g.mission.getObjectiveProgress('a1_monticulo'),
+      workState: g.mission.getObjectiveState('a1_monticulo') as string,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
-      silver: g.players[0].resources.silver,
+      canal: g.isCanalOpen(),
+      stone: Math.round(g.players[0].resources.stone),
     };
   });
   expect(after.phase).toBe(before.phase);
-  expect(after.offering).toEqual(before.offering);
   expect(after.work?.target).toBe(before.work?.target);
   expect(after.work?.current ?? 0).toBeCloseTo(before.work?.current ?? 0, 0);
   expect(after.workState).toBe(before.workState);
   expect(after.tutorialStep).toBe(before.tutorialStep);
-  expect(after.silver).toBe(before.silver);
+  expect(after.canal).toBe(before.canal);
+  expect(after.stone).toBe(before.stone);
 });
 
 test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {

@@ -14,6 +14,7 @@ import { cliArg, reviewDir } from './lib.mjs';
 import { formatTarget, loadPlan, missionTimeline } from './mission_trailers_plan.mjs';
 import {
   GOLD,
+  CREAM,
   DISPLAY,
   SANS,
   GRADE_BASE,
@@ -28,10 +29,11 @@ import {
   encodeSegments,
 } from './trailer_edit_lib.mjs';
 
-const PLAN = loadPlan();
+const planPath = cliArg('plan', '') || 'scripts/mission-trailers.json';
+const PLAN = loadPlan(planPath);
 const mission = cliArg('mission', 'm1_caral');
 const plan = PLAN.missions[mission];
-if (!plan) throw new Error(`mission ${mission} is not in scripts/mission-trailers.json`);
+if (!plan) throw new Error(`mission ${mission} is not in ${planPath}`);
 const FPS = PLAN.fps;
 const format = cliArg('format', '16x9');
 const { vertical, width, height } = formatTarget(format);
@@ -89,6 +91,45 @@ function titleCard(vertical) {
   ];
 }
 
+/**
+ * A showcase shot names its goal (`caption`) and the act it belongs to. The first shot of an act carries
+ * the act card; every captioned shot gets its line at the foot of the frame.
+ */
+function captions(vertical) {
+  const out = [];
+  segments.forEach((seg, i) => {
+    if (!seg.caption) return;
+    const from = seg.t + 0.12;
+    const to = seg.t + seg.seconds - 0.08;
+    if (seg.act && seg.act !== segments[i - 1]?.act) {
+      out.push(
+        text(seg.act.toUpperCase(), {
+          font: DISPLAY,
+          size: vertical ? 44 : 52,
+          color: GOLD,
+          y: vertical ? 'h*0.34' : 'h*0.32',
+          from,
+          to: Math.min(to, from + 2.4),
+          pop: true,
+          border: 3,
+        }),
+      );
+    }
+    out.push(
+      text(seg.caption.toUpperCase(), {
+        font: SANS,
+        size: vertical ? 26 : 28,
+        color: CREAM,
+        y: vertical ? 'h*0.84' : 'h*0.87',
+        from,
+        to,
+        border: 2,
+      }),
+    );
+  });
+  return out;
+}
+
 function gradeAndTitles(list) {
   const noHud = segments
     .filter((seg) => seg.hud)
@@ -102,6 +143,7 @@ function gradeAndTitles(list) {
     'fade=t=in:st=0:d=0.5',
     `fade=t=out:st=${TOTAL - 0.7}:d=0.7`,
     ...titleCard(vertical),
+    ...captions(vertical),
     ...endCard(PLAN.end, { from: END, total: TOTAL, vertical }),
   ].join(',');
   return cutVideo(list, filters, { fps: FPS, out: path.join(tmp, 'graded.mp4') });

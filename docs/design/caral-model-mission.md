@@ -451,6 +451,8 @@ opening measures 346,355 / 164 in hardware and 305,537 / 161 in software, and th
 5. ~~Human review of the new art~~ Done: the architecture kit and the intro and menu captures were
    approved on 2026-11-07; the works-camp pieces, vegetation, household props and fauna on 2026-11-14,
    when the Act III card was recaptured with the camp. With that, m1 meets every gate of the quality bar.
+   The opening and menu captures were recaptured on 2026-12-11 after the city rework (#796–#802); that
+   set awaits review.
 6. The other campaigns follow this pattern later; m9 and m7 were reworked on 2026-11-14 to play their
    documented outcomes (the fall of Arica; Sangarará, the failed Cusco siege and the retreat), and their
    no-cheat playtests are green (#467, #469).

@@ -18,7 +18,7 @@ import { formatTarget, loadPlan } from './mission_trailers_plan.mjs';
 import { presetShot } from './trailer_stages.mjs';
 import { filmShot, stageShot } from './trailer_capture_lib.mjs';
 
-const PLAN = loadPlan();
+const PLAN = loadPlan(cliArg('plan', '') || undefined);
 const format = cliArg('format', '16x9');
 const { vertical, width, height } = formatTarget(format);
 const missions = cliArg('mission', '').split(',').filter(Boolean);
@@ -26,6 +26,8 @@ const only = cliArg('only', '').split(',').filter(Boolean);
 // `--preview=4` films only that many frames per shot (staging checks).
 const preview = Number(cliArg('preview', '0'));
 const dir = path.resolve(cliArg('dir', path.join(reviewDir(), `mission-trailers-${format}`)));
+// `--cine=0` lets a software renderer take the safe profile (the cinematic set can render black on it).
+const cine = cliArg('cine', '1');
 
 const started = Date.now();
 let written = 0;
@@ -49,7 +51,7 @@ async function main() {
         const context = await browser.newContext({ viewport: { width, height } });
         const page = await context.newPage();
         page.on('pageerror', (e) => console.error(`[mission] ${mission}/${shot.name} PAGEERROR`, e.message));
-        await page.goto(`${base}/?mission=${mission}&seed=777&fog=0&cine=1&intro=0&noloop=1`, {
+        await page.goto(`${base}/?mission=${mission}&seed=777&fog=0&cine=${cine}&intro=0&noloop=1`, {
           waitUntil: 'networkidle',
         });
         await page.waitForFunction(() => window.game?.mission !== undefined, null, { timeout: 90_000 });

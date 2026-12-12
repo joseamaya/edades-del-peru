@@ -22,6 +22,17 @@ export async function stageShot(page, shot, { vertical }) {
         if (name === 'kit' && g.siteAnchor) return { x: g.siteAnchor.x, z: g.siteAnchor.z };
         if (name === 'base') return g.playerCenter(0);
         if (name === 'hero' && window.__hero) return { x: window.__hero.pos.x, z: window.__hero.pos.z };
+        if (name === 'canal' && g.canalSite) return { x: g.canalSite.x, z: g.canalSite.z };
+        if (name === 'departure' && g.departureSite) return { x: g.departureSite.x, z: g.departureSite.z };
+        // The showcase beat's own objective: its ring centre, the canal gate, or the Sacred City.
+        if (name === 'objective') {
+          const id = shot.objectives?.activate ?? shot.objectives?.through;
+          const o = g.mission.def.objectives.find((candidate) => candidate.id === id);
+          if (o?.pos) return g.resolveMissionPoint(o.pos);
+          if (o?.kind === 'canal_open' && g.canalSite) return { x: g.canalSite.x, z: g.canalSite.z };
+          if (g.siteCenter) return { x: g.siteCenter.x, z: g.siteCenter.z };
+          return g.playerCenter(0);
+        }
         if (g.siteCenter) return { x: g.siteCenter.x, z: g.siteCenter.z };
         if (L.site?.focus) return normalized(L.site.focus);
         return g.playerCenter(0);
@@ -59,6 +70,27 @@ export async function stageShot(page, shot, { vertical }) {
       g.missionRings = null;
       // Scripted waves and objectives stay out of the shot.
       g.mission.ended = true;
+      // A showcase beat jumps the mission state the way the e2e playthrough does: earlier goals are marked
+      // done and the beat's goal is open, so the caption matches what the scene shows. Setting the state
+      // directly (not activateObjective) keeps triggers and their waves out of the shot.
+      if (shot.objectives) {
+        // `through`: everything before this goal in the mission order is done and the goal is open.
+        if (shot.objectives.through) {
+          const order = g.mission.def.objectives.map((o) => o.id);
+          const at = order.indexOf(shot.objectives.through);
+          order.forEach((id, i) =>
+            g.mission.objState.set(id, i < at ? 'completed' : i === at ? 'activo' : 'pendiente'),
+          );
+        }
+        for (const id of shot.objectives.complete ?? []) g.mission.objState.set(id, 'completed');
+        if (shot.objectives.activate) g.mission.objState.set(shot.objectives.activate, 'activo');
+      }
+      if (shot.canal) {
+        const open = shot.canal === 'open';
+        if (g.isCanalOpen() !== open) g.toggleCanal();
+      }
+      // A staged construction needs the materials: fill the store instead of mimicking a full economy.
+      if (shot.stock) Object.assign(g.players[0].resources, shot.stock);
       if (g.getPaused()) g.togglePause();
       g.trees.kitLod0Radius = 70;
       window.__clock = 0;
@@ -151,7 +183,40 @@ export async function stageShot(page, shot, { vertical }) {
       // Unit blocks: the bulkiest member sets the pitch, and every member heads for its own slot.
       const selected = [];
       const immortal = [];
-      const issue = (ids, order, at, to) => {
+      const issue = (ids, order, at, to, row = {}) => {
+        // `gather`: the worker takes the nearest source of `row.gather` (a resource node, or a building such
+        // as a field) and works it, so the beat shows the trade instead of a walk.
+        if (order === 'gather') {
+          const source = row.gather ?? 'fishing';
+          for (const id of ids) {
+            const u = g.units.get(id);
+            if (!u) continue;
+            u.clearOrders?.();
+            let best = null;
+            let bestD = Infinity;
+            for (const n of g.resourceNodes.values()) {
+              if (n.dead || n.kind !== source) continue;
+              const d = Math.hypot(n.pos.x - u.pos.x, n.pos.z - u.pos.z);
+              if (d < bestD) {
+                bestD = d;
+                best = n;
+              }
+            }
+            for (const b of g.buildings.values()) {
+              if (b.dead || b.kind !== source) continue;
+              const d = Math.hypot(b.pos.x - u.pos.x, b.pos.z - u.pos.z);
+              if (d < bestD) {
+                bestD = d;
+                best = b;
+              }
+            }
+            const work = best
+              ? { kind: 'gather', entityId: best.id }
+              : { kind: 'move', target: { x: to[0], z: to[1] } };
+            g.executeCommand({ kind: 'order', unitIds: [id], order: work, clear: true }, false);
+          }
+          return;
+        }
         for (const id of ids) {
           const u = g.units.get(id);
           if (!u) continue;
@@ -190,7 +255,7 @@ export async function stageShot(page, shot, { vertical }) {
           u.view?.setRotationY?.(Math.atan2(ux, uz));
           ids.push(u.id);
         }
-        issue(ids, row.order, row.at, row.to);
+        issue(ids, row.order, row.at, row.to, row);
         if (row.select) selected.push(...ids);
         // Targets that must outlive the warm-up: one volley killed the whole block before the camera rolled.
         if (row.immortal) immortal.push(...ids);
@@ -275,10 +340,15 @@ export async function stageShot(page, shot, { vertical }) {
       // on the shot's clock so the walls rise within 1.5 s.
       const sites = [];
       for (const spec of shot.build ?? []) {
+        // Anchored sites resolve like anchored rows: the live mission's site, base or opening plus an offset.
+        if (spec.anchor) {
+          const p = anchorPoint(spec.anchor);
+          spec.at = [p.x + (spec.dx ?? 0), p.z + (spec.dz ?? 0)];
+        }
         const before = new Set(g.buildings.keys());
         // The hint spot first, then the nearest free one (the plaza blocks part of the field).
         if (!g.executeCommand({ kind: 'place', building: spec.kind, x: spec.at[0], z: spec.at[1] }, false)) {
-          const spot = g.findFreeSpot(spec.at[0], spec.at[1], 7);
+          const spot = g.findFreeSpot(spec.at[0], spec.at[1], spec.search ?? 7);
           if (spot) g.executeCommand({ kind: 'place', building: spec.kind, x: spot.x, z: spot.z }, false);
         }
         const b = [...g.buildings.values()].find((x) => !before.has(x.id));
@@ -401,7 +471,8 @@ export async function stageShot(page, shot, { vertical }) {
           const look = vertical && shot.v?.look ? shot.v.look : shot.look;
           const [ex, ey, ez] = lerp(eye[0], eye[1], e);
           const [lx, ly, lz] = lerp(look[0], look[1], e);
-          c.fov = vertical ? (shot.v?.fov ?? Math.min(74, shot.fov * 1.5)) : shot.fov;
+          const fov = shot.fov ?? 50;
+          c.fov = vertical ? (shot.v?.fov ?? Math.min(74, fov * 1.5)) : fov;
           c.position.set(ex, ground(ex, ez) + ey, ez);
           c.lookAt(lx, ground(lx, lz) + ly, lz);
         }

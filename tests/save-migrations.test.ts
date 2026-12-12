@@ -270,6 +270,13 @@ describe('save migrations', () => {
     const controlV37 = snapshot(37);
     controlV37.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV37).status).toBe('migrated');
+    // Chavín is rebuilt from the community up: old pilgrim-camp saves are dropped.
+    const oldChavinRebuild = snapshot(38);
+    oldChavinRebuild.settings = { missionId: 'm2_chavin' } as never;
+    expect(migrateSave(oldChavinRebuild).status).toBe('too-old');
+    const controlV38 = snapshot(38);
+    controlV38.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV38).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

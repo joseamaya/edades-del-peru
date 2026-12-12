@@ -727,6 +727,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       { ...CHAVIN_TEMPLE_B, id: 'chavin_edificio_b', w: chavinLength(16), d: chavinLength(18), h: 11.5 },
       { ...CHAVIN_PORTADA, id: 'chavin_portada', w: chavinLength(4), d: chavinLength(10), h: 8.5 },
       { ...CHAVIN_GALLERY, id: 'chavin_galeria', w: chavinLength(2), d: chavinLength(10), h: 3 },
+      // The drainage gate on the west terrace edge, where the Wacheqsa water enters the authored canal.
+      { ...chavinPoint({ x: 90, z: 80 }), id: 'chavin_canal', w: chavinLength(6), d: chavinLength(6), h: 1 },
     ],
     phases: CHAVIN_PHASE_PLAN,
     heritageSince: CHAVIN_HERITAGE_SINCE,
