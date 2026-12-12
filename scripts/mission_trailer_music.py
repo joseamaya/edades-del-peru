@@ -65,6 +65,8 @@ def compose(plan, mission):
     # `"music": "calm"` is the long showcase cut: the pad carries the picture, a hit lands only when the act
     # turns, and the pulse is a slow heartbeat instead of a drum per cut.
     calm = plan.get('music') == 'calm'
+    # `"music": "rise"` is the director's cut: a sparse start that thickens toward the end.
+    rise = plan.get('music') == 'rise'
     act = None
     t = 0.0
     for i, (_, seconds) in enumerate(shots):
@@ -80,6 +82,21 @@ def compose(plan, mission):
                 add(pluck(notes[(j + number) % 4]), at, 0.12, pan=0.2 * np.sin(j * 0.7))
             for at in np.arange(t, t + seconds, BAR):
                 add(taiko(88), at, 0.28, pan=-0.12)
+            t += seconds
+            continue
+        if rise:
+            k = i / max(1, len(shots) - 1)
+            add(pad(chords[min(i // 3, len(chords) - 1)], seconds + 0.8, attack=0.8, release=0.8, cutoff=1200 + 2400 * k), t, 1.1 + 0.3 * k)
+            if i % 4 == 0 or i == len(shots) - 1:
+                add(impact(), t, 0.35 + 0.5 * k)
+            step = BEAT * (2 if k < 0.5 else 1)
+            for j, at in enumerate(np.arange(t + step / 2, t + seconds, step)):
+                add(pluck(notes[(j + number) % 4]), at, 0.1 + 0.12 * k, pan=0.2 * np.sin(j * 0.7))
+            drum = BAR if k < 0.4 else BEAT
+            for at in np.arange(t, t + seconds, drum):
+                add(taiko(88 + 10 * k), at, 0.22 + 0.3 * k, pan=-0.15)
+            if k > 0.6:
+                add(brass([55.0, 110.0], 0.6), t, 0.25 + 0.3 * k, pan=-0.15)
             t += seconds
             continue
         add(pad(chords[min(i, len(chords) - 1)], seconds + 0.3, attack=0.35 if i else 1.2, release=0.5, cutoff=2200 + 500 * i), t, 1.5)
@@ -106,6 +123,16 @@ def compose(plan, mission):
         add(brass([55.0, 110.0, 164.81, 220.0], 1.2), end, 0.6)
         for at in np.arange(end, total, BAR):
             add(taiko(96), at, 0.35)
+        return total
+
+    if rise:
+        add(riser(1.8), end - 1.8, 0.45)
+        add(impact(3.0), end, 1.1)
+        add(crash(3.0), end, 0.5, pan=-0.2)
+        add(pad(transpose(AmAdd9, shift), total - end, attack=0.4, release=2.0, cutoff=3000), end, 1.4)
+        add(brass([55.0, 110.0, 164.81, 220.0], 1.2), end, 0.8)
+        for at in np.arange(end, total, BAR):
+            add(taiko(100), at, 0.45)
         return total
 
     add(riser(1.2), end - 1.2, 0.65)
