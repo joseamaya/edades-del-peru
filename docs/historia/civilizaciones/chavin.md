@@ -18,7 +18,12 @@
   sin inventar individuos.
 - **Legado**: «cultura matriz» de la civilización andina (tesis de Julio C. Tello), hoy matizada por el
   hallazgo de Caral.
-- **En el juego**: mapa `andes`; influencia cultural y peregrinaje.
+- **Arquitectura**: el centro se construyó en al menos 15 fases agrupadas por Kembel en 5 etapas
+  (Montículo Separado, Expansión, Consolidación, Blanco y Negro, Mantenimiento). Las plazas conocidas se
+  fechan en la etapa Blanco y Negro según Kembel; la fecha de la Plaza Circular está discutida. El sistema
+  de canales drenaba lluvias y se han propuesto usos rituales y de abastecimiento.
+- **En el juego**: mapa `andes`; una campaña de construcción desde una comunidad inicial hasta el centro
+  monumental, con galerías, drenaje, plazas y peregrinación tardía.
 
 ## Fuentes
 

@@ -17,8 +17,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const SHOTS = [
   // The Old Temple's U and the Plaza Circular; the New Temple, its Portada and the Plaza Mayor; the whole
   // centre from higher up after the fair goes out. Coordinates are world metres on the 320 m map.
-  { id: 'intro-templo', phase: 'old_temple', at: [165, 147.5], height: 47.5, people: 5 },
-  { id: 'intro-nuevo', phase: 'new_temple', at: [177.5, 162.5], height: 50, people: 10 },
+  { id: 'intro-templo', phase: 'consolidation', at: [165, 147.5], height: 47.5, people: 5 },
+  { id: 'intro-nuevo', phase: 'black_white', at: [177.5, 162.5], height: 50, people: 10 },
   { id: 'intro-declive', phase: 'decline', at: [167.5, 152.5], height: 65, people: 2 },
 ];
 
@@ -32,7 +32,7 @@ try {
     });
     await page.waitForFunction(() => window.game?.mission !== undefined, null, { timeout: 90_000 });
     await page
-      .locator('.ed-overlay', { hasText: 'El Oráculo de Chavín' })
+      .locator('.ed-overlay', { hasText: 'Chavín de Huántar: la piedra y el agua' })
       .getByRole('button', { name: /COMENZAR MISIÓN/ })
       .click({ timeout: 15_000 });
     await page.waitForFunction(() => window.game?.chavinCity?.group.children.length > 0, null, { timeout: 60_000 });

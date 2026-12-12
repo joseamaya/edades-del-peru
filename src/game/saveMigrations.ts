@@ -256,6 +256,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 38 };
   },
+  // v38 → v39 rebuilds m2 from the community up: the phases, objectives and the drainage canal are new, so an
+  // old pilgrim-camp save cannot be placed in the new sequence.
+  38: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm2_chavin') return null;
+    return { ...save, version: 39 };
+  },
 };
 
 export type MigrationResult =

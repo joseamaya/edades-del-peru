@@ -6,7 +6,7 @@ import { bus } from '../src/core/EventBus';
 import { CUSCO_CITY_PLAZA } from '../src/model/defs/cuscoCity';
 import { headlessMission } from './headless';
 import { CARAL_CAMP_BLOCKERS, CARAL_CITY_HOUSE_BLOCKERS } from '../src/model/defs/caralCity';
-import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR } from '../src/model/defs/chavinCity';
+import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR, CHAVIN_PORTADA } from '../src/model/defs/chavinCity';
 import { CARAL_HOUSE_ZONE, caralLength } from '../src/model/defs/sites';
 
 describe('headless Game', () => {
@@ -354,11 +354,16 @@ describe('headless authored-site collision', () => {
       true,
     );
     const temple = CHAVIN_CITY_BLOCKERS[0]!;
-    const portada = CHAVIN_CITY_BLOCKERS.find((b) => b.since === 'new_temple')!;
+    const portada = CHAVIN_CITY_BLOCKERS.find(
+      (b) => Math.abs(b.x - CHAVIN_PORTADA.x) < 2 && Math.abs(b.z - CHAVIN_PORTADA.z) < 2,
+    )!;
+    // The community opens with no temple mass: the first mound blocks once it is raised.
+    expect(game.pathfinder.isWalkable(temple.x, temple.z)).toBe(true);
+    game.setSitePhase('separate_mound');
     expect(game.pathfinder.isWalkable(temple.x, temple.z)).toBe(false);
-    // The portada waits for the New Temple.
+    // The portada waits for the Black and White stage.
     expect(game.pathfinder.isWalkable(portada.x, portada.z)).toBe(true);
-    game.setSitePhase('new_temple');
+    game.setSitePhase('black_white');
     expect(game.pathfinder.isWalkable(portada.x, portada.z)).toBe(false);
     // The Plaza Circular stays open: the pilgrims are hosted inside it.
     expect(game.pathfinder.isWalkable(CHAVIN_PLAZA_CIRCULAR.x, CHAVIN_PLAZA_CIRCULAR.z)).toBe(true);

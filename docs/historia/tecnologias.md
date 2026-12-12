@@ -19,7 +19,7 @@ ni después/otra cultura (ámbito).
 | Chasquis Veloces (`swift_chasquis`) | Horizonte Tardío, solo Inca | Los *chasquis* son los correos del Estado inca; el efecto de capacidad es una abstracción logística, no una afirmación de que transportaran carga. |
 | Metalurgia Moche (`moche_metallurgy`) | Intermedio Temprano, solo Moche | Metalurgia y talleres moches; el efecto de ataque es una abstracción de sus armas de metal. |
 | Intercambio Interregional (`caral_trade`) | Arcaico Tardío, solo Caral | Intercambio costa-sierra-selva documentado para Caral-Supe. Requiere Redes de Algodón: el intercambio pescado-algodón entre Áspero y el valle es el primer eslabón documentado. |
-| Peregrinaje al Lanzón (`chavin_pilgrimage`) | Horizonte Temprano, solo Chavín | Centro ceremonial y oráculo de Chavín; +5 de capacidad de carga como abstracción de los cargadores y bienes que llegaban con la peregrinación. |
+| Cantería de Chavín (`chavin_stonework`) | Horizonte Temprano, solo Chavín | Corte y pulido de la piedra monumental; +15% de recolección de piedra como abstracción del trabajo documentado. El Lanzón es un espacio del templo, no una tecnología. |
 | Textiles de Paracas (`paracas_textiles`) | Horizonte Temprano, solo Paracas | Textilería paracas y su intercambio; el efecto de capacidad es una abstracción. |
 | Fardos Funerarios (`paracas_funeral`) | Intermedio Temprano, solo Paracas | Fardos funerarios paracas; el efecto de armadura es una abstracción. |
 | Orejeras de Pashash (`recuay_gold`) | Intermedio Temprano, solo Recuay | Orfebrería y orejeras de Pashash. |

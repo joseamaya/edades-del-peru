@@ -16,6 +16,7 @@ export type HeritageBuildingId =
   | 'chavin_edificio_b'
   | 'chavin_portada'
   | 'chavin_galeria'
+  | 'chavin_canal'
   | 'moche_huaca_sol'
   | 'moche_huaca_luna'
   | 'moche_plaza'
@@ -268,6 +269,18 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'documentado; secuencia representativa',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/civilizaciones/chavin.md', 'docs/historia/campanas/chavin.md'],
+  },
+  chavin_canal: {
+    id: 'chavin_canal',
+    name: 'Canal de drenaje del centro ceremonial',
+    sector: 'Chavín',
+    role: 'Drenaje pluvial y agua ritual',
+    summary:
+      'El sistema hidráulico de Chavín drenaba las lluvias de la terraza y se ha interpretado también como parte de la vida ritual y, de forma hipotética, del abastecimiento. Esta compuerta representa una secuencia representativa de una red mucho más extensa: no es un canal de riego agrícola.',
+    confidence: 'drenaje documentado; usos rituales interpretados; trazado simplificado',
+    citation: 'Dossier de Chavín · Bustamante, Crousillat y Rick 2021',
+    operation: 'toggle-canal',
+    sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   moche_huaca_sol: {
     id: 'moche_huaca_sol',

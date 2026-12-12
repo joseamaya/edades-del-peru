@@ -182,6 +182,13 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              // A rite needs its leader too (Chavín's priest in the Lanzón gallery).
+              if (o.leadKind) {
+                const lead = [...g.units.values()].find(
+                  (unit: any) => unit.owner === 0 && !unit.dead && unit.kind === o.leadKind,
+                ) as any;
+                if (lead) lead.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              }
               // A contested hold (m6's bank, Tarapacá's ridge) needs its ring cleared; the harness proves the
               // evaluator, not the fight, so it clears the ring as the player's army would.
               if (o.clearEnemies) {
@@ -197,6 +204,10 @@ for (const mis of COMPLETABLE_MISSIONS) {
               if (o.consume) {
                 const res = o.consume.resource;
                 if (g.players[0].resources[res] < 400) g.players[0].resources[res] = 400;
+                // The turn lays stone/wood from the same store: keep each material at its total.
+                for (const [material, need] of Object.entries(o.consume.materials ?? {})) {
+                  if (g.players[0].resources[material] < (need as number)) g.players[0].resources[material] = need as number;
+                }
                 const store = o.consume.store;
                 if (
                   store &&

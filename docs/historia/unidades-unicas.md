@@ -11,7 +11,7 @@ inventado.
 | Civ | Unidad única | Base | Tecnología única | Fuente |
 |---|---|---|---|---|
 | Caral-Supe | — (hueco documentado) | — | Intercambio Interregional | [`civilizaciones/caral.md`](./civilizaciones/caral.md) |
-| Chavín | — (hueco documentado) | — | Peregrinaje al Lanzón | [`civilizaciones/chavin.md`](./civilizaciones/chavin.md) |
+| Chavín | — (hueco documentado) | — | Cantería de Chavín | [`civilizaciones/chavin.md`](./civilizaciones/chavin.md) |
 | Paracas | — (hueco documentado) | — | Textiles de Paracas / Fardos Funerarios | [`civilizaciones/paracas.md`](./civilizaciones/paracas.md) |
 | Cultura Moche | Guerrero Moche | Guerrero (`soldier`) | Metalurgia Moche | [`civilizaciones/moche.md`](./civilizaciones/moche.md), [`atuendos.md`](./atuendos.md) §2 |
 | Cultura Recuay | Guerrero Recuay | Guerrero (`soldier`) | Orejeras de Pashash | [`civilizaciones/recuay.md`](./civilizaciones/recuay.md), [`atuendos.md`](./atuendos.md) §2 |

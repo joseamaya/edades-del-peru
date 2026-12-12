@@ -21,6 +21,7 @@ describe('campaign heritage buildings', () => {
       'chavin_edificio_b',
       'chavin_portada',
       'chavin_galeria',
+      'chavin_canal',
       'moche_huaca_sol',
       'moche_huaca_luna',
       'moche_plaza',

@@ -4,18 +4,25 @@ import type { SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
 import { CHAVIN_HEIGHTMAP_WORLD_SIZE } from './chavinHeightmap';
 
+/**
+ * The site grows from a community with no monument to the monumental centre, following the five-stage
+ * model of Kembel (2001, 2008) compressed into playable phases: Separate Mound, Expansion, Consolidation,
+ * Black and White, Support. The names are the game's, not Kembel's phase labels, and the exact sequence is
+ * a synthesis (docs/historia/campanas/chavin.md).
+ */
 export const CHAVIN_PHASE_PLAN: SitePhasePlan = {
   phases: [
-    'old_temple_foundation',
-    'old_temple_wings',
-    'old_temple',
-    'new_temple_foundation',
-    'new_temple_body',
-    'new_temple',
+    'community',
+    'separate_mound',
+    'expansion',
+    'consolidation',
+    'plazas',
+    'black_white',
     'apogee',
+    'support',
     'decline',
   ],
-  initial: 'old_temple_foundation',
+  initial: 'community',
 };
 
 /**
@@ -63,15 +70,18 @@ const FACE_NORTH = Math.PI;
 const ONE: [number, number, number] = [1, 1, 1];
 
 /**
- * The ceremonial centre in the 192 m site frame (x east, z south; the Huachecsa runs north of the terrace and
- * the Mosna past its east flank). The plan follows the documented arrangement (Rick 1998, Kembel 2001,
+ * The ceremonial centre in the 192 m site frame (x east, z south; the Wacheqsa runs north of the terrace and
+ * the Mosna past its east flank). The final plan follows the documented arrangement (Rick 1998, Kembel 2001,
  * docs/historia/campanas/chavin.md), compressed for the game:
  *
- * - The Old Temple is a U open to the east: Edificio B at its base and two wings, with the sunken Plaza Circular
- *   between the arms and the stair from the plaza up to Edificio B.
- * - The New Temple (Edificio A) is the enlargement of the south wing: it replaces that wing, faces east with the
- *   Portada de las Falcónidas on its east wall, and the square sunken Plaza Mayor opens in front of the Portada.
+ * - Edificio B is the early mound and the Lanzón gallery; the U-shaped platforms of the Expansion stage
+ *   surround the open atrium.
+ * - The Circular Plaza, the Plaza Mayor and the Portada belong to the late Black and White stage (Kembel;
+ *   the Circular Plaza's date is debated), and Edificio A is the late Building A axis.
  * - Dwellings stand around the centre (residential sectors are documented; their plan is not).
+ *
+ * The traditional "Old Temple / New Temple" division is not the act sequence: the mission builds the stages
+ * of the site model in order (CHAVIN_PHASE_PLAN).
  */
 export const CHAVIN_TEMPLE_B = chavinPoint({ x: 84, z: 80 });
 export const CHAVIN_PLAZA_CIRCULAR = chavinPoint({ x: 106, z: 80 });
@@ -102,42 +112,45 @@ const FOOTPRINT: Record<string, ArchFootprint> = {
 const TEMPLES: readonly ArchPlacement[] = [
   {
     asset: 'edificio_b_foundation',
-    phaseAssets: { old_temple: 'edificio_b' },
+    phaseAssets: { consolidation: 'edificio_b' },
     ...CHAVIN_TEMPLE_B,
     rotY: FACE_EAST,
     scale: ONE,
     grows: true,
+    since: 'separate_mound',
   },
   {
     asset: 'wing_foundation',
-    phaseAssets: { old_temple_wings: 'wing' },
+    phaseAssets: { expansion: 'wing' },
     ...CHAVIN_WING_NORTH,
     rotY: 0,
     scale: ONE,
     grows: true,
+    since: 'expansion',
   },
-  // The south wing is built over by the New Temple.
+  // The south wing is built over by the late Building A axis.
   {
     asset: 'wing_foundation',
-    phaseAssets: { old_temple_wings: 'wing' },
+    phaseAssets: { expansion: 'wing' },
     ...CHAVIN_WING_SOUTH,
     rotY: FACE_NORTH,
     scale: ONE,
     grows: true,
-    until: 'new_temple_foundation',
+    since: 'expansion',
+    until: 'black_white',
   },
-  { asset: 'plaza_circular', ...CHAVIN_PLAZA_CIRCULAR, rotY: FACE_EAST, scale: ONE },
+  { asset: 'plaza_circular', ...CHAVIN_PLAZA_CIRCULAR, rotY: FACE_EAST, scale: ONE, since: 'plazas' },
   {
     asset: 'edificio_a_foundation',
-    phaseAssets: { new_temple_body: 'edificio_a' },
+    phaseAssets: { apogee: 'edificio_a' },
     ...CHAVIN_TEMPLE_A,
     rotY: FACE_EAST,
     scale: ONE,
     grows: true,
-    since: 'new_temple_foundation',
+    since: 'black_white',
   },
-  { asset: 'portada', ...CHAVIN_PORTADA, rotY: FACE_EAST, scale: ONE, grows: true, since: 'new_temple' },
-  { asset: 'plaza_mayor', ...CHAVIN_PLAZA_MAYOR, rotY: FACE_WEST, scale: ONE, since: 'new_temple' },
+  { asset: 'portada', ...CHAVIN_PORTADA, rotY: FACE_EAST, scale: ONE, grows: true, since: 'black_white' },
+  { asset: 'plaza_mayor', ...CHAVIN_PLAZA_MAYOR, rotY: FACE_WEST, scale: ONE, since: 'black_white' },
 ];
 
 /** The masons' camps: one beside the Old Temple while it goes up, one beside the New Temple. */
@@ -150,32 +163,32 @@ const CAMPS: readonly ArchPlacement[] = [
     ...CHAVIN_OLD_CAMP.yard,
     rotY: 0.3,
     scale: ONE,
-    since: 'old_temple_foundation',
-    until: 'old_temple',
+    since: 'community',
+    until: 'consolidation',
   },
   {
     asset: 'camp_ramada',
     ...chavinPoint({ x: 70, z: 99 }),
     rotY: -0.2,
     scale: ONE,
-    since: 'old_temple_foundation',
-    until: 'old_temple',
+    since: 'community',
+    until: 'consolidation',
   },
   {
     asset: 'stone_yard',
     ...CHAVIN_NEW_CAMP.yard,
     rotY: -0.4,
     scale: ONE,
-    since: 'new_temple_foundation',
-    until: 'new_temple',
+    since: 'black_white',
+    until: 'apogee',
   },
   {
     asset: 'camp_ramada',
     ...chavinPoint({ x: 74, z: 111 }),
     rotY: 0.25,
     scale: ONE,
-    since: 'new_temple_foundation',
-    until: 'new_temple',
+    since: 'black_white',
+    until: 'apogee',
   },
 ];
 
@@ -235,11 +248,14 @@ export const CHAVIN_CITY_BLOCKERS: readonly SiteBlocker[] = layoutBlockers(CHAVI
 
 /** Phase from which each heritage card stands; omitted cards stand from the opening. */
 export const CHAVIN_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {
-  chavin_plaza_circular: 'old_temple_foundation',
-  chavin_edificio_b: 'old_temple_foundation',
-  chavin_galeria: 'old_temple_foundation',
-  chavin_edificio_a: 'new_temple_foundation',
-  chavin_portada: 'new_temple',
+  // The Edificio B card is the community's first monumental project: it stands before the mound is raised.
+  chavin_edificio_b: 'community',
+  chavin_galeria: 'separate_mound',
+  chavin_plaza_circular: 'plazas',
+  chavin_edificio_a: 'black_white',
+  chavin_portada: 'black_white',
+  // The drainage gate is part of the terrace from the start; Act II unlocks it.
+  chavin_canal: 'community',
 };
 
 /**
@@ -254,7 +270,7 @@ export const CHAVIN_CREWS = {
       { ...chavinPoint({ x: 77.2, z: 94.8 }), yaw: Math.PI },
       { ...chavinPoint({ x: 80.5, z: 90.3 }), yaw: FACE_EAST },
     ],
-    phases: { old_temple_foundation: 6, old_temple_wings: 6 } as Record<string, number>,
+    phases: { separate_mound: 6, expansion: 6, consolidation: 6 } as Record<string, number>,
   },
   newTemple: {
     route: [CHAVIN_NEW_CAMP.yard, CHAVIN_NEW_CAMP.wall],
@@ -262,7 +278,7 @@ export const CHAVIN_CREWS = {
       { ...chavinPoint({ x: 81.2, z: 104.6 }), yaw: FACE_EAST },
       { ...chavinPoint({ x: 87, z: 101.5 }), yaw: FACE_EAST },
     ],
-    phases: { new_temple_foundation: 6, new_temple_body: 6 } as Record<string, number>,
+    phases: { black_white: 6, apogee: 6 } as Record<string, number>,
   },
   pilgrims: {
     // From the ford over the Mosna, west along the terrace's north edge, into the Plaza Circular's east stair.
@@ -274,11 +290,10 @@ export const CHAVIN_CREWS = {
       chavinPoint({ x: 108, z: 80 }),
     ],
     stations: [] as { x: number; z: number; yaw: number }[],
+    // The pilgrims are a consequence of the centre's growth: none walk to the plaza before it exists.
     phases: {
-      old_temple: 8,
-      new_temple_foundation: 5,
-      new_temple_body: 8,
-      new_temple: 8,
+      plazas: 4,
+      black_white: 8,
       apogee: 12,
     } as Record<string, number>,
   },

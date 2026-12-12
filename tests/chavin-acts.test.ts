@@ -10,7 +10,7 @@ const CHAVIN = MISSIONS.find((m) => m.id === 'm2_chavin')!;
 function stubGame() {
   const game: any = {
     players: [
-      { resources: { food: 0, wood: 0, silver: 100, stone: 0 }, era: Era.REGIONAL_STATES, techs: new Set<string>() },
+      { resources: { food: 0, wood: 0, silver: 0, stone: 0 }, era: Era.REGIONAL_STATES, techs: new Set<string>() },
     ],
     units: new Map(
       [1, 2, 3, 4].map((id) => [
@@ -20,8 +20,9 @@ function stubGame() {
     ),
     buildings: new Map(),
     buildingName: (kind: BuildingKind) => (kind === BuildingKind.MILL ? 'Depósito' : String(kind)),
-    sitePhase: 'old_temple_foundation',
+    sitePhase: 'community',
     sitePhasePlan: CHAVIN_PHASE_PLAN,
+    canalOpen: false,
     acts: [] as string[],
     dialogues: [] as string[],
     revealed: [] as string[],
@@ -38,6 +39,7 @@ function stubGame() {
     togglePause: () => {},
     playIntro: () => {},
     loop: { start: () => {} },
+    isCanalOpen: () => game.canalOpen,
     hud: {
       showBriefing: (_d: unknown, cb: () => void) => cb(),
       isMissionCardOpen: () => false,
@@ -59,6 +61,8 @@ function stubGame() {
     setVisitedHeritage: (ids: string[]) => (game.visited = new Set(ids)),
     setSitePhase: (phase: string) => (game.sitePhase = phase),
     revealDiscovery: (id: string) => game.revealed.push(id),
+    startEnvironmentalEvent: () => {},
+    playSiteRitual: () => {},
     resolveMissionPoint: () => ({ x: 0, z: 0 }),
   };
   return game;
@@ -71,86 +75,101 @@ function build(game: any, kind: BuildingKind, count: number): void {
   }
 }
 
-function deliver(mission: Mission, game: any, heritage: string, amount: number): void {
-  while (mission.activeDeliveryFor(heritage)) {
-    game.players[0].resources.food = 1000;
-    if (mission.recordDelivery('food', 50) <= 0) break;
-    if (amount-- <= 0) break;
-  }
+function addPriest(game: any): void {
+  const id = game.units.size + 100;
+  game.units.set(id, { id, tag: '', owner: 0, dead: false, kind: UnitKind.PRIEST, pos: { x: 0, z: 0 } });
+}
+
+function stock(game: any, values: Partial<Record<'food' | 'wood' | 'silver' | 'stone', number>>): void {
+  game.players[0].resources = { food: 0, wood: 0, silver: 0, stone: 0, ...values };
 }
 
 describe('Chavín model mission', () => {
-  it('plays the four acts: the oracle, the two temple works and the documented decline', () => {
+  it('plays the four acts: community, mound, water, plazas, oracle and the documented decline', () => {
     const game = stubGame();
     let won: boolean | null = null;
     const mission = new Mission(game, CHAVIN, (win) => (won = win));
-    expect(game.sitePhase).toBe('old_temple_foundation');
-    expect(mission.callableAt('chavin_edificio_b'), 'no start command before act II').toEqual([]);
+    expect(game.sitePhase).toBe('community');
+    expect(mission.callableAt('chavin_edificio_b'), 'no start command before act I').toEqual([]);
     mission.start();
     const tick = (seconds = 1) => {
       for (let i = 0; i < seconds; i++) mission.update(1, 0);
     };
     tick(5);
-    expect(game.dialogues[0]).toBe('Voz de los peregrinos');
-
-    // Act I: the party reaches the centre and hands over the first offerings of food.
+    expect(game.dialogues[0]).toBe('Voz de la comunidad');
+    // Act I: explore (the stub worker is on every point), the store, the quarry and the first work turn.
     tick(2);
-    expect(mission.getObjectiveState('a1_ofrenda')).toBe('activo');
-    deliver(mission, game, 'chavin_edificio_b', 2);
-    tick(2);
-    expect(game.acts).toEqual(['Acto II · Generaciones después']);
-
-    // Act II: depot, andenes, provisioning, the Old Temple's two work turns, pilgrims and fair.
     build(game, BuildingKind.MILL, 1);
+    stock(game, { food: 1000, wood: 1000, stone: 1000 });
+    tick(2);
+    expect(mission.getObjectiveState('a1_acopio')).toBe('completed');
+    const startMound = mission.callableAt('chavin_edificio_b')[0]!;
+    expect(startMound.def.id).toBe('a1_monticulo');
+    expect(startMound.ready).toBe(true);
+    expect(mission.activateObjective('a1_monticulo')).toBe(true);
+    tick(19);
+    expect(game.sitePhase).toBe('separate_mound');
+    expect(game.acts).toEqual(['Acto II · Generaciones después']);
+    // Act II: platforms, the drainage gate, the gallery and the chacras.
+    stock(game, { food: 2000, wood: 2000, stone: 2000 });
+    tick(2);
+    const startPlatforms = mission.callableAt('chavin_edificio_b')[0]!;
+    expect(startPlatforms.def.id).toBe('a2_plataformas');
+    mission.activateObjective('a2_plataformas');
+    tick(19);
+    expect(game.sitePhase).toBe('expansion');
+    game.canalOpen = true;
+    tick(2);
+    expect(mission.getObjectiveState('a2_canal')).toBe('completed');
     build(game, BuildingKind.FARM, 2);
-    build(game, BuildingKind.MARKET, 1);
-    game.players[0].resources = { food: 1000, wood: 1000, silver: 100, stone: 1000 };
-    tick(2);
-    expect(mission.getObjectiveState('a2_deposito')).toBe('completed');
-    expect(mission.getObjectiveState('a2_campos')).toBe('completed');
-    expect(mission.getObjectiveState('a2_acopio')).toBe('completed');
-    expect(mission.getObjectiveState('a2_feria')).toBe('completed');
-    // Nothing of the Old Temple's finished masonry stands before the works.
-    expect(game.sitePhase).toBe('old_temple_foundation');
-
-    const startOld = mission.callableAt('chavin_edificio_b')[0]!;
-    expect(startOld.def.id).toBe('a2_obra_plataforma');
-    expect(startOld.ready).toBe(true);
-    expect(mission.activateObjective('a2_obra_plataforma')).toBe(true);
-    tick(21);
-    expect(game.sitePhase).toBe('old_temple_wings');
-    tick(21);
-    expect(game.sitePhase).toBe('old_temple');
-    expect(mission.getObjectiveState('a2_peregrinaje')).toBe('activo');
-    // The hosting eats the store down: Act III opens short of the New Temple's stockpile.
-    game.players[0].resources = { food: 200, wood: 100, silver: 100, stone: 0 };
-    tick(61);
+    stock(game, { food: 2000, wood: 2000, stone: 2000 });
+    tick(17);
+    expect(mission.getObjectiveState('a2_galeria')).toBe('completed');
+    expect(mission.getObjectiveState('a2_consolidar')).toBe('activo');
+    tick(19);
+    expect(game.sitePhase).toBe('consolidation');
     expect(game.acts).toHaveLength(2);
-    expect(mission.getObjectiveState('a3_acopio')).toBe('activo');
-
-    // Act III: the New Temple's two work turns, research and the great pilgrimage.
-    expect(game.sitePhase).toBe('new_temple_foundation');
-    game.players[0].resources = { food: 2000, wood: 2000, silver: 100, stone: 2000 };
+    // Act III: fine stone, stonework, the Circular Plaza and the Portada.
+    stock(game, { food: 2000, wood: 2000, stone: 2000 });
+    game.players[0].techs.add('chavin_stonework');
     tick(2);
-    expect(mission.getObjectiveState('a3_acopio')).toBe('completed');
-    const startNew = mission.callableAt('chavin_edificio_a')[0]!;
-    expect(startNew.def.id).toBe('a3_obra_cuerpo');
-    expect(startNew.ready).toBe(true);
-    expect(mission.activateObjective('a3_obra_cuerpo')).toBe(true);
-    tick(21);
-    expect(game.sitePhase).toBe('new_temple_body');
-    tick(21);
-    expect(game.sitePhase).toBe('new_temple');
-    game.players[0].techs.add('chavin_pilgrimage');
+    const startPlaza = mission.callableAt('chavin_plaza_circular')[0]!;
+    expect(startPlaza.def.id).toBe('a3_plaza');
+    mission.activateObjective('a3_plaza');
+    tick(19);
+    expect(game.sitePhase).toBe('plazas');
+    const startPortada = mission.callableAt('chavin_edificio_a')[0]!;
+    expect(startPortada.def.id).toBe('a3_portada');
+    mission.activateObjective('a3_portada');
+    tick(19);
+    expect(game.sitePhase).toBe('black_white');
+    expect(game.spawned).toContain('priest');
+    addPriest(game);
+    // The water rite closes and reopens the same gate.
+    game.canalOpen = false;
     tick(2);
-    expect(mission.getObjectiveState('a3_intercambio')).toBe('completed');
-    expect(mission.getObjectiveState('a3_peregrinaje')).toBe('activo');
-    game.players[0].resources.food = 2000;
-    tick(91);
+    expect(mission.getObjectiveState('a3_agua')).toBe('completed');
+    game.canalOpen = true;
+    tick(2);
+    expect(mission.getObjectiveState('a3_agua_abrir')).toBe('completed');
+    stock(game, { food: 2000, wood: 2000, stone: 2000 });
+    tick(21);
+    expect(mission.getObjectiveState('a3_lanzon')).toBe('completed');
+    stock(game, { food: 4000, wood: 2000, stone: 2000 });
+    tick(61);
     expect(game.acts).toHaveLength(3);
+    // Act IV: the Edificio A, pututos, the fair, the tour, the maintenance and the closing.
+    const startA = mission.callableAt('chavin_edificio_a')[0]!;
+    expect(startA.def.id).toBe('a4_edificio_a');
+    mission.activateObjective('a4_edificio_a');
+    tick(19);
     expect(game.sitePhase).toBe('apogee');
-
-    // Act IV: walk the five cards; the fair goes out with the documented decline and the mission closes.
+    stock(game, { food: 4000, wood: 2000, stone: 2000 });
+    tick(21);
+    expect(mission.getObjectiveState('a4_pututos')).toBe('completed');
+    build(game, BuildingKind.MARKET, 1);
+    tick(2);
+    expect(mission.getObjectiveState('a4_feria')).toBe('completed');
     for (const id of [
       'chavin_plaza_circular',
       'chavin_edificio_b',
@@ -161,6 +180,10 @@ describe('Chavín model mission', () => {
       game.visited.add(id);
     }
     tick(2);
+    stock(game, { food: 4000, wood: 2000, stone: 2000 });
+    tick(19);
+    expect(game.sitePhase).toBe('support');
+    tick(21);
     expect(game.sitePhase).toBe('decline');
     expect(won).toBe(true);
   });
@@ -175,18 +198,18 @@ describe('Chavín model mission', () => {
       ...save,
       objState: save.objState.map(([id, state]) => [
         id,
-        id === 'a2_obra_plataforma' ? 'activo' : id === 'a2_acopio' ? 'completed' : state,
+        id === 'a1_monticulo' ? 'activo' : id === 'a1_acopio' ? 'completed' : state,
       ]),
     });
-    const progress = () => mission.getObjectiveProgress('a2_obra_plataforma')?.current ?? -1;
-    for (let i = 0; i < 21; i++) mission.update(1, 0);
+    const progress = () => mission.getObjectiveProgress('a1_monticulo')?.current ?? -1;
+    for (let i = 0; i < 19; i++) mission.update(1, 0);
     expect(progress()).toBe(0);
-    expect(mission.getObjectiveState('a2_obra_plataforma')).toBe('activo');
+    expect(mission.getObjectiveState('a1_monticulo')).toBe('activo');
     expect(game.toasts.length).toBeGreaterThan(0);
 
-    game.players[0].resources = { food: 100, wood: 100, silver: 100, stone: 100 };
-    for (let i = 0; i < 20; i++) mission.update(1, 0);
-    expect(mission.getObjectiveState('a2_obra_plataforma')).toBe('completed');
+    stock(game, { food: 100, wood: 100, stone: 100 });
+    for (let i = 0; i < 18; i++) mission.update(1, 0);
+    expect(mission.getObjectiveState('a1_monticulo')).toBe('completed');
   });
 
   it('restores the site phase from the fired triggers of a save', () => {
@@ -195,12 +218,12 @@ describe('Chavín model mission', () => {
     mission.start();
     mission.applySave({
       ...mission.toSave(),
-      fired: ['t_a2_obra_plataforma', 't_a2_obra_cuerpo'],
+      fired: ['t_a2_plataformas', 't_a2_consolidar'],
       lastFired: [
-        ['t_a2_obra_plataforma', 600],
-        ['t_a2_obra_cuerpo', 900],
+        ['t_a2_plataformas', 600],
+        ['t_a2_consolidar', 900],
       ],
     });
-    expect(game.sitePhase).toBe('old_temple');
+    expect(game.sitePhase).toBe('consolidation');
   });
 });

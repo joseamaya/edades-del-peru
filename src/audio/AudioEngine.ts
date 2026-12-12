@@ -333,6 +333,16 @@ export class AudioEngine {
     this.blip(300, 0.15, 'triangle', 0.2, 450, at);
   }
 
+  /**
+   * Conch trumpet (pututu): a low, breathy horn with a slow rise. Synthesized, not a recording of the
+   * Strombus trumpets documented at Chavín.
+   */
+  pututu(at?: SoundAt): void {
+    this.blip(110, 1.8, 'sawtooth', 0.22, 146, at);
+    this.blip(220, 1.6, 'sine', 0.1, 196, at);
+    this.noise(1.2, 0.08, 420, 'lowpass', at);
+  }
+
   select(): void {
     this.blip(600, 0.07, 'sine', 0.15, 750);
   }

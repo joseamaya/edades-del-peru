@@ -40,7 +40,7 @@ test('a non-opening mission launches from the campaign hub on a fresh profile', 
   await openCampaignHub(page);
   await page
     .locator('.ed-campaign-panel')
-    .getByRole('button', { name: /Jugar El Oráculo de Chavín/ })
+    .getByRole('button', { name: /Jugar Chavín de Huántar: la piedra y el agua/ })
     .click();
   await page.waitForURL(/mission=m2_chavin/);
   expect(new URL(page.url()).searchParams.get('play')).toBe('1');
@@ -68,7 +68,7 @@ test('shows the campaign hub and its replayable prologue', { tag: '@smoke' }, as
   // Every released mission is open on a fresh profile, not only each chapter's opening.
   await expect(hub.locator('.ed-campaign-card[data-campaign="independencia"]')).toBeEnabled();
   await expect(hub.locator('.ed-campaign-card[data-campaign="republica"]')).toBeEnabled();
-  await expect(hub.getByRole('button', { name: /Jugar El Oráculo de Chavín/ })).toBeVisible();
+  await expect(hub.getByRole('button', { name: /Jugar Chavín de Huántar: la piedra y el agua/ })).toBeVisible();
   await hub.locator('.ed-campaign-card[data-campaign="republica"]').click();
   await expect(hub.getByRole('button', { name: /Jugar La Defensa de Arica/ })).toBeVisible();
   await hub.locator('.ed-campaign-card[data-campaign="preinca"]').click();
@@ -110,7 +110,7 @@ test('the codex opens with periods, civilizations and dossiers', async ({ page }
   await expect(codex.locator('.ed-codex-nav')).toContainText('Caral-Supe');
   await codex.getByRole('button', { name: /Campañas/ }).click();
   await expect(codex.locator('.ed-codex-nav')).toContainText('La Ciudad Sagrada');
-  await expect(codex.locator('.ed-codex-nav')).toContainText('El Oráculo de Chavín');
+  await expect(codex.locator('.ed-codex-nav')).toContainText('Chavín de Huántar: la piedra y el agua');
   await expect(codex.locator('.ed-codex-nav')).toContainText('La Frontera de los Valles');
   await expect(codex.locator('.ed-codex-nav')).toContainText('El Horizonte Medio');
   await codex.getByRole('button', { name: /Dossiers/ }).click();
@@ -691,7 +691,7 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
 
 test('authored campaign geography spawns its local base and features', async ({ context }) => {
   const cases = [
-    { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: false },
+    { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: true },
     { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true, quarries: 3 },
     { id: 'm4_wari', flats: true, decor: null, canal: false },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
@@ -738,8 +738,8 @@ test('authored campaign geography spawns its local base and features', async ({ 
   }
 });
 
-test('m2 offerings open the Old Temple act', async ({ page }) => {
-  await page.goto('/?mission=m2_chavin&seed=777&fog=0&low=1&noloop=1');
+test('m2 community opens the first mound act', async ({ page }) => {
+  await page.goto('/?mission=m2_chavin&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
@@ -751,39 +751,50 @@ test('m2 offerings open the Old Temple act', async ({ page }) => {
     const anchor = g.siteAnchor as { x: number; z: number } | null;
     const unit = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead) as any;
     if (!anchor || !unit) return { anchor: false, unit: false };
-    unit.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     let t = 0;
     const tick = (seconds: number) => {
       const dt = 1 / 60;
       for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
         document.querySelector('.ed-mission-card')?.remove();
-        unit.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
         g.update(dt, t);
         t += dt;
       }
     };
+    const at = (id: string) => {
+      const p = m.getObjectiveAnchor(id) as { x: number; z: number } | null;
+      if (p) unit.pos.set(p.x, g.terrain.getHeight(p.x, p.z), p.z);
+    };
     tick(5);
-    m.recordDelivery('food', 50);
-    m.recordDelivery('food', 50);
+    at('a1_explorar');
+    tick(2);
+    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
+    at('a1_canteras');
+    tick(2);
+    g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
     tick(2);
     return {
       anchor: true,
       unit: true,
-      offerings: m.getObjectiveState('a1_ofrenda') as string,
-      depot: m.getObjectiveState('a2_deposito') as string,
-      works: m.getObjectiveState('a2_obra_plataforma') as string,
-      feria: m.getObjectiveState('a2_feria') as string,
+      explore: m.getObjectiveState('a1_explorar') as string,
+      depot: m.getObjectiveState('a1_deposito') as string,
+      quarry: m.getObjectiveState('a1_canteras') as string,
+      stock: m.getObjectiveState('a1_acopio') as string,
+      callable: (m.callableAt('chavin_edificio_b') as { def: { id: string }; ready: boolean }[]).map((c) => ({
+        id: c.def.id,
+        ready: c.ready,
+      })),
       phase: g.sitePhase as string,
     };
   });
   expect(out.anchor).toBe(true);
   expect(out.unit).toBe(true);
-  expect(out.offerings).toBe('completed');
-  expect(out.depot).toBe('activo');
-  // The start command waits for the stockpile, so it is listed but not active.
-  expect(out.works).toBe('pendiente');
-  expect(out.feria).toBe('activo');
-  expect(out.phase).toBe('old_temple_foundation');
+  expect(out.explore).toBe('completed');
+  expect(out.depot).toBe('completed');
+  expect(out.quarry).toBe('completed');
+  expect(out.stock).toBe('completed');
+  // The first work turn is offered from the Edificio B card once its materials are in store.
+  expect(out.callable).toEqual([{ id: 'a1_monticulo', ready: true }]);
+  expect(out.phase).toBe('community');
 });
 
 test('m4 network opens the contested frontier', async ({ page }) => {
@@ -1174,7 +1185,9 @@ test('the campaign hub shows preinca progress and its four missions', async ({ p
   await expect(menu).toContainText('Culturas Preincas');
   await expect(menu).toContainText('2 / 4 misiones completadas');
   await expect(menu.getByRole('button', { name: 'Volver a jugar La Ciudad Sagrada' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: 'Volver a jugar El Oráculo de Chavín' })).toBeVisible();
+  await expect(
+    menu.getByRole('button', { name: 'Volver a jugar Chavín de Huántar: la piedra y el agua' }),
+  ).toBeVisible();
   await expect(menu.getByRole('button', { name: /Jugar La Ciudad Sagrada/ })).toHaveCount(0);
   await expect(menu.getByRole('button', { name: /Jugar La Frontera de los Valles/ })).toBeVisible();
   await expect(menu.getByRole('button', { name: /Jugar El Horizonte Medio/ })).toBeVisible();
@@ -1248,7 +1261,7 @@ test('the campaign hub shows each chapter completed missions from legacy progres
   await expect(menu).toContainText('4 / 4 misiones completadas');
   for (const title of [
     'La Ciudad Sagrada',
-    'El Oráculo de Chavín',
+    'Chavín de Huántar: la piedra y el agua',
     'La Frontera de los Valles',
     'El Horizonte Medio',
   ]) {
@@ -1270,12 +1283,14 @@ test('Caral opens with a chapter card and chains into Chavín', async ({ page })
 
   await page.evaluate(() => (window as unknown as { game: any }).game.showVictory(0));
   const victory = page.locator('.ed-epilogue');
-  await expect(victory).toContainText('Continuar: El Oráculo de Chavín');
-  await victory.getByRole('button', { name: /Continuar: El Oráculo de Chavín/ }).click();
+  await expect(victory).toContainText('Continuar: Chavín de Huántar: la piedra y el agua');
+  await victory.getByRole('button', { name: /Continuar: Chavín de Huántar: la piedra y el agua/ }).click();
   await page.waitForURL(/mission=m2_chavin/);
   // Chavín now has its own narrated intro: skip it and assert the briefing, not the cinematic.
   await skipMissionIntro(page);
-  await expect(page.locator('.ed-briefing', { hasText: 'El Oráculo de Chavín' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.ed-briefing', { hasText: 'Chavín de Huántar: la piedra y el agua' })).toBeVisible({
+    timeout: 30_000,
+  });
   expect(await page.evaluate(() => localStorage.getItem('peru-campaign'))).toContain('m1_caral');
 });
 

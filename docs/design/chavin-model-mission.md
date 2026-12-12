@@ -1,179 +1,142 @@
 # Chavín model mission (m2 redesign)
 
-Design and status for rebuilding `m2_chavin` to the standard of the Caral model mission
+Design and status for `m2_chavin` as a construction mission in the Caral pattern
 ([`model-mission-pattern.md`](./model-mission-pattern.md)). The historical facts and their certainty
 live in [`docs/historia/campanas/chavin.md`](../historia/campanas/chavin.md); this document is the
 implementation contract.
 
 ## Goals
 
-1. **Live the period.** The player arrives at a living ceremonial centre on the Mosna valley terrace,
-   not at today's ruins.
-2. **One historical problem, one mechanic.** Chavín's power is ceremonial prestige: offerings and
-   pilgrimage fund the temple's construction and its long-distance exchange.
-3. **End with the documented outcome.** The mission closes with the fragmentation of Chavín's
-   influence, framed as history rather than as the player's failure.
-4. **No invented history.** No named rulers, no Chavín–Paracas war, no closed chronology.
+1. **Build the centre, do not arrive at it.** The player starts as a local community on the west side of
+   the Mosna terrace and raises the ceremonial centre over generations.
+2. **One historical problem, one mechanic per act.** Stone hauling and the Depósito (I), drainage and
+   galleries (II), plazas, fine stone and the oracle (III), ceremony, exchange and maintenance (IV).
+3. **Follow the archaeological sequence, not the old two-temple labels.** The act backbone is Kembel's
+   five-stage model (Separate Mound, Expansion, Consolidation, Black and White, Support),
+   compressed and labelled as a model. The Circular Plaza's date is debated and is not presented as
+   settled.
+4. **End with the documented outcome.** The centre loses its ceremonial function around 500–400 BC; the
+   community stays. No invented war, invasion, ruler or closing ritual.
 
 ## Mission structure
 
-Target length: 30–40 minutes. Four acts inside one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
+Four acts in one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
 
-| Act | Date            | Historical idea                           | Mechanic                                                                  | Site phase                                                            |
-| --- | --------------- | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| I   | c. 950 a.C.     | The oracle receives pilgrims and gifts    | Reach the site; hand over the first offerings of food                     | `old_temple_foundation`                                               |
-| II  | Generations     | The Old Temple and the Lanzón gallery     | Depot, andenes, stockpile, two work turns; hold the plaza; build the fair | `old_temple_wings` → `old_temple`                                     |
-| III | c. 700 a.C.     | The New Temple and long-distance exchange | Stockpile and two work turns; research; great pilgrimage                  | `new_temple_foundation` → `new_temple_body` → `new_temple` → `apogee` |
-| IV  | c. 500–400 a.C. | Influence fragments; documented decline   | Tour the centre and its record; the fair goes out                         | `decline`                                                             |
+| Act | Reference stage | Historical idea | Mechanic | Site phase |
+| --- | --- | --- | --- | --- |
+| I | Separate Mound | The community starts the first mound and gallery | Quarry, Depósito, stockpile, first work turn | `community` → `separate_mound` |
+| II | Expansion, Consolidation | U-shaped platforms and water management | Platform turns, drainage gate, gallery hold, chacras | `expansion` → `consolidation` |
+| III | Consolidation, Black and White | Plazas, fine stone, galleries and the oracle | Fine-stone haul, stonework tech, Circular Plaza, Portada, water rite, Lanzón, great pilgrimage | `plazas` → `black_white` |
+| IV | Black and White, Support | Apogee, ceremony, maintenance and loss of activity | Edificio A, pututos, fair, tour, maintenance, closing | `apogee` → `support` → `decline` |
 
-- Act objectives start `hidden: true` except Act I and are revealed by triggers.
-- Chapter cards (`act` effect) open between acts and pause the mission clock.
-- Optional goals: Plaza Circular, gallery, Portada de las Falcónidas, the major offering. They never gate
-  victory and are summarised in the epilogue.
-- `narrator: 'Voz de los peregrinos'`; no invented speaker.
-- The centre already exists when the mission opens (Plaza Circular, foundations, gallery). The player completes
-  the Old Temple and then raises the New Temple; this is not a city founded from nothing, as Caral is.
-- Act IV's `decline` is a presentation phase set when the tour completes; it adds no timed goal. The tour is
-  the last required objective, and the fair going out and the fires dying show the documented outcome without
-  inventing a closing ritual.
-
-The briefing subtitle uses the mission window **c. 950–400 a.C.** (Burger 2019; Rick et al. 2009 agree on
-the end); the period badge shows the full **Horizonte Temprano · 1200–200 a.C.** Both are intentional: the
-mission covers the life of the ceremonial centre, as the dossier explains.
+- Act objectives are hidden and revealed by triggers except Act I's opening goals.
+- Chapter cards open between acts and pause the mission clock.
+- Optional goals: the gallery visit (Act I), the first pilgrims (Act II) and the major offering
+  (Act IV). They never gate victory.
+- The narrator is «Voz de la comunidad»; no ruler or priest is named.
 
 ## Map
 
-- 320 m `andes` transect since the Caral-quality pass: the heightfield, river, fords and positions were
-  authored on 256 m (`CHAVIN_TRANSECT_SIZE`) and stretch by `CHAVIN_STRETCH`; the painted ground keeps its
-  128 samples (one every ~2.5 m). Built by `scripts/build_chavin_heightmap.py`.
-- Sequence: highland ridges → Huachecsa river → valley floor → ceremonial terrace → Mosna river → ridges.
-  The Huachecsa runs west to east north of the terrace and joins the Mosna, which runs north to south past
-  the temple's east flank (`CHAVIN_RIVER_PATH`; one ford over the Mosna east of the terrace).
-- The site keeps its authored heightfield, river, fords and ceremonial terrace; the kit draws the temple
-  by phases. `layout.terrain` is not used: under an authored site the heightfield is the only source, so the
-  mission does not duplicate the river or the terrace.
-- The works are anchored on Edificio B and Edificio A, not on `ref: 'site'` (the Plaza Circular): the crew
-  must stand at the temple it is building. The quarries sit on the valley floor by the camp and the south
-  apron, close to the site and reachable; their exact fronts are a game abstraction.
+- 320 m `andes` transect (`CHAVIN_MAP_SIZE`), 256 m heightfield stretched by `CHAVIN_STRETCH`, painted
+  ground at 128 samples, `unitSpeedScale: 0.9` (documented 320 m exception).
+- Sequence: highland ridges → Wacheqsa → valley floor → ceremonial terrace → Mosna → ridges. The
+  Wacheqsa runs west to east north of the terrace and joins the Mosna, which runs north to south past
+  the east flank; one ford crosses the Mosna.
+- The community base is the west residential sector; the ceremonial terrace is the site. The exact
+  residential plan is an abstraction (La Banda is documented across the Mosna).
+- Two abstract stone sources: the local quarry on the west slope and the fine-stone quarry on the
+  north-west edge, a long haul away. Their real fronts are not mapped.
+- The drainage canal runs from the Wacheqsa, past the terrace, to the Mosna; its gate is the authored
+  point and its trace is representative (Bustamante, Crousillat and Rick 2021).
+- The heightfield is kept: the confluence, terrace and slopes are already coherent with the documented
+  setting. Corrections are mission anchors, labels, roads and canteras, not a new survey.
 
 ## Site phases
 
-`ChavínPhase` and `CHAVIN_PHASE_PLAN` live in `src/model/defs/chavinCity.ts`.
+`CHAVIN_PHASE_PLAN` lives in `src/model/defs/chavinCity.ts`:
 
-| Phase                   | Stands                                                          |
-| ----------------------- | --------------------------------------------------------------- |
-| `old_temple_foundation` | Terraces, Plaza Circular, Edificio B foundation, gallery        |
-| `old_temple_wings`      | Finished wings of the Old Temple; Edificio B still a foundation |
-| `old_temple`            | Finished Edificio B / Templo Viejo                              |
-| `new_temple_foundation` | Edificio A foundation; the south wing is gone                   |
-| `new_temple_body`       | Finished Edificio A; the Portada and Plaza Mayor still wait     |
-| `new_temple`            | Portada de las Falcónidas and Plaza Mayor                       |
-| `apogee`                | Fair tents, pilgrims and the living centre                      |
-| `decline`               | The fair goes out, the fires die and the centre empties         |
+`community → separate_mound → expansion → consolidation → plazas → black_white → apogee → support → decline`
 
-Heritage cards stand from their phase (`CHAVIN_HERITAGE_SINCE`), and their blockers only block once the
-building exists. The hidden source GLB keeps the click proxies; the kit draws the visible city. The work
-turns use `raisesPhase` and `grows: true` so the wings, Edificio B, Edificio A and the Portada rise while
-the crew works (`ArchitectureCity.setRising` now follows the active kit city, not only Caral's).
+| Phase | Stands |
+| --- | --- |
+| `community` | Dwellings, masons' camp; no temple |
+| `separate_mound` | First mound / Edificio B foundation |
+| `expansion` | U-shaped wings |
+| `consolidation` | Finished Edificio B |
+| `plazas` | Circular Plaza |
+| `black_white` | Edificio A foundation, Portada and Plaza Mayor |
+| `apogee` | Finished Edificio A, fair and pilgrims |
+| `support` | Maintenance works |
+| `decline` | The fair goes out and the fires die |
+
+Every piece's `since`/`until` must be in the plan (tested). `raisesPhase` is presentation only: each work
+turn also has a `site_phase` trigger effect. Heritage cards stand from their phase
+(`CHAVIN_HERITAGE_SINCE`), and the canal gate card (`chavin_canal`) stands from the opening, locked
+until Act II.
 
 ## Economy
 
-- `allowedBuildings`: `HOUSE`, `MILL`, `FARM`, `MARKET`; `allowedUnits`: `WORKER`, `SCOUT`.
-- `startingEra: REGIONAL_STATES` is the internal tech level that `HistoricalPeriod.EARLY_HORIZON` maps to
-  (`EARLY_HORIZON`/`EARLY_INTERMEDIATE` share it); the mission is 950–400 B.C. on every card and in the
-  briefing, because the HUD prints the period, not the era (`statsPeriod` does the same for the end-of-match
-  stats). `tests/defs.test.ts` enforces the mapping.
-- No military: there is no documented Chavín–Paracas war.
-- Technologies are filtered by period, civilization and the mission's `allowedTechs`, which must match the
-  buildings the mission allows: only `irrigation_canal` and `chavin_pilgrimage` (both researched at the town
-  centre). The loom needs an institute and silver metallurgy a smelter, which this mission never builds.
-- **Offerings are food and labour, not silver.** The dossier records no silver as an offering; the opening
-  offering (`a1_ofrenda`, 100 food in two loads) and the optional major offering (200 food) use the field
-  card's deliver button. The 100 starting silver is only the fair's trade stock (the Mercado costs 40) and
-  stands for the exotic goods of the long-distance exchange; `resources.mine` is 0.
-- **Monumental projects (Caral pattern).** Each temple is a `gather` stockpile (160 stone/80 wood/120 food
-  for the Old Temple; 220/110/160 for the New), a first `hold` with `awaitsCall` + `startsAt` on the temple's
-  card, and two 20 s work turns that consume food and the store's stone and wood while `raisesPhase` grows the
-  next piece. An empty Depósito pauses the turn, never resets or double-charges it. The opening 250 wood is
-  spent by the Depósito, two andenes and the fair (190), so the stockpile's 80 wood is a real haul, not a
-  free residual.
-- The Depósito (`MILL`) is the project's store: `buildingDropTypes` gives it food, wood and stone; the centre
-  keeps food and wood and the fair takes food, wood and silver, so the stone is carried to the Depósito.
-- `chavin_pilgrimage` costs food and wood and grants +5 carrying capacity: the pilgrims bring porters and
-  goods, an abstraction of the pilgrimage's labour and exchange.
-- The opening offering waits for the arrival trigger: as a visible goal it opened with the mission and could
-  be handed over before the column reached the ceremonial centre.
-- The market is the game's abstraction for the pilgrimage fair and is labelled «Feria de peregrinos» in its
-  card.
+- `allowedBuildings`: `HOUSE`, `MILL`, `FARM`, `MARKET`. `allowedUnits`: `WORKER`, `SCOUT`.
+- `MILL` is the Depósito: it takes food, wood and stone; the work turns consume from it.
+- Three explicit stockpiles (first mound, expansion, plazas) plus work-turn material consumption for the
+  later stages. Quantities are game numbers, not measured volumes.
+- No shicras, no irrigation tech, no silver mine. The 120 silver granted with the great pilgrimage is
+  the fair's abstraction of long-distance goods, never an offering.
+- Chacras feed the crews. Andenes stay as terrain; they are not a mandatory objective.
+- `chavin_stonework` replaces `chavin_pilgrimage`: the Lanzón is a gallery, not a technology.
+
+## Water and galleries
+
+- `MissionCanal` with `irrigation: false`: the gate drains the terrace and carries the ritual water.
+  The same gate is opened in Act II, closed and reopened for the Act III water rite, and kept open.
+- The wet-season event follows the drainage objective. No water-level simulation is added: the
+  sequence is an authored abstraction of a much larger hydraulic network.
+- Galleries are places: a worker hold clears and ventilates the first gallery; a priest-led hold in the
+  Lanzón gallery is the oracle milestone. The priest arrives by `reinforce` when the late architecture
+  justifies it.
+
+## Pilgrims, ceremony and pututos
+
+- Caravans arrive after the centre stands (Act II optional, Act III great pilgrimage, Act IV fair).
+- The fair is the `MARKET` labelled «Feria de peregrinos»; it is an abstraction, not an attested market
+  form.
+- The pututu cue is a synthesized conch-trumpet sound in `AudioEngine` (`pututu()`), fired by the
+  `ritual` effect's `sound: 'pututu'`. It is not a recording and no specific ceremony is invented.
+- No Chavín–Paracas war: the enemy seat is inactive and shares the player's civilization.
 
 ## Opening, briefing and closing
 
-- Cinema intro (`introStyle: 'cinema'`, see the Tarapacá pilot): the ceremonial terrace by the Mosna
-  (`cine-valle`, push-in); a campaign map painted from this terrain where the pilgrims' road to the temple
-  and the Mosna road from the ford draw themselves from the mission's constants (`CHAVIN_BASE`,
-  `CHAVIN_SITE_FOCUS`, `CHAVIN_RIVER_Z`, `CHAVIN_FORD_X`), with no enemy; pilgrims arriving at the Old
-  Temple (`cine-plaza`, pan). It does not tell the decline. Stills:
-  `node scripts/capture_cinema.mjs --mission=m2_chavin [--only=cine-plaza]`. The chapter-card stills use
-  `capture_chavin_intro.mjs` (`old_temple`, `new_temple`, `decline`); the five-state contact sheet is
-  generated by `node scripts/capture_chavin_works.mjs`.
-- `MISSION_ART.m2_chavin` registers the mission's own art; the briefing never borrows another mission's
-  image.
-- Chapter cards use `intro-templo`, `intro-nuevo` and `intro-declive`; the epilogue uses `intro-declive`.
-- Chapter-card captures are generated by `scripts/capture_chavin_intro.mjs`; the phase sheet by
-  `scripts/capture_chavin_works.mjs`. Both are documented in `PROVENANCE.md` as game captures, never
-  historical photographs.
+- Cinema intro with three beats: the confluence and terrace, the community and the rivers, the work
+  ahead. Existing in-engine captures are reused.
+- Chapter cards: Act II, III and IV.
+- Epilogue: the documented decline; the community remains.
+- Briefing, Codex, dossier and certainty table all state the chronology debate and the abstractions.
 
 ## Tutorial
 
-Eleven non-blocking steps: site, offering, Depósito, andenes, the Old Temple works, pilgrimage, fair, the New
-Temple works, research, the great pilgrimage and the record. They advance on what the player does and never
-repeat the briefing; the works steps explain the `startsAt` button and the store-fed turns.
+Twelve non-blocking steps: crew, site, Depósito, stone, first mound, water, gallery, chacras, plaza,
+Lanzón, pututos and the final tour. They advance on what the player does and never repeat the briefing.
 
-## Art and provenance
+## Persistence and compatibility
 
-- Source: `art-src/blender/chavin/chavin_lod0_clean.blend` / `chavin_lod1_clean.blend`.
-- Kit builder: `scripts/blender/build_chavin_architecture_kit.py`.
-- Pieces: Edificio A/B and foundations, Portada, Plaza, terraces and fair tent; LOD0/LOD1 per piece.
-- The Lanzón scan remains removed; the game uses the project-owned reconstructed Lanzón.
-- New manifests start `reviewed: false`; a human review records `reviewer`/`reviewedAt` before the Art
-  gate can be marked Met.
-- Intro render: `art-src/blender/site-intros/m2_chavin/m2_chavin.blend`, built by
-  `scripts/blender/build_site_intro.py --mission=m2_chavin`, uses the Chavín heightmap and the site model
-  with masonry materials, the circular court and figures. The record `m2_chavin-intro` was approved by a
-  recorded human review; `MISSION_ART` uses the generated WebP and the in-engine captures remain evidence.
-  Regenerate with
-  `blender --background --python scripts/blender/build_site_intro.py -- --mission=m2_chavin`.
+- `SAVE_VERSION` 39 drops m2 saves from the old pilgrim-camp mission; the new sequence cannot be placed
+  in them.
+- The mission id, campaign gate and progress key are unchanged.
 
-## Human art review
+## Tests
 
-The kit and the four current in-engine site views were reviewed on 2026-11-17 and approved as a stylized
-abstraction: the temple massing, Plaza Circular, Portada and pilgrim fair read at the RTS camera, with
-representative rather than surveyed forms. Contact sheet:
-[`../media/chavin-kit-review.webp`](../media/chavin-kit-review.webp). The approved campaign intro remains
-`m2_chavin-intro`.
+- `tests/chavin-acts.test.ts`: the four-act flow, the empty-store pause and the phase restore.
+- `tests/chavin-architecture-kit.test.ts`: phase plan, layout frame and phase-name consistency.
+- `tests/campaign.test.ts`: community opening, stockpiles, water objectives, priest-led Lanzón, late
+  pilgrims and tech allowlist.
+- `tests/e2e/chavin-campaign.spec.ts`: site/kit loading, the four acts and the briefing/tutorial.
+- `tests/e2e/campaign-playtest.spec.ts`: real-command playtest.
+- `tests/save-migrations.test.ts`: the v38 → v39 drop.
 
-## Performance
+## Status
 
-- `scripts/bench_scene.mjs` includes the Chavín opening and late (apogee) views; `yarn bench:check`
-  asserts both.
-- Measured on 2026-12-09 after the 320 m stretch and the two temple projects (software, `--assert`):
-  opening 365,208 triangles / 200 calls; late (apogee) 388,676 / 303 calls, both within the 450k / 600k
-  budgets and their call caps. The ground cover still uploads only the chunks in view and far rigs draw the
-  simplified geometry. `yarn bench:check` re-runs both views; the hardware re-run is pending (SwiftShader is
-  not a GPU benchmark).
-
-## Open items
-
-1. The kit is a source-derived simplification; the exact construction sequence is debated. The new
-   `old_temple_wings` and `new_temple_body` are inferred game stages, not a surveyed sequence.
-2. Seasonal flood and the late-period details of the decline are not simulated. The `decline` phase removes
-   the fair and stops the fires; it does not invent a closing ritual (Caral's sealing is documented, Chavín's
-   is not).
-3. The real-command bot reaches victory in ~22 min of simulated time (`campaign-playtest.spec.ts` locks it
-   between 12 and 35 min): the two projects, the stockpiles and the pilgrimages approach the 30–40 minute
-   target. A manual playtest is still pending.
-4. Phase evidence: [`docs/media/chavin-works-2026-12-10.webp`](../media/chavin-works-2026-12-10.webp)
-   shows the wings, the finished Old Temple, the Edificio A body, the New Temple with its Portada and the
-   decline on the 320 m map. Regenerate it with `node scripts/capture_chavin_works.mjs`; the chapter cards
-   were re-captured with `scripts/capture_chavin_intro.mjs`. The Chavín opening/late benches pass (see
-   Performance).
+The mission data, site phases, canal gate, tutorial, tech replacement, pututu cue and save migration
+are implemented. The automated no-cheat playtest completes all twenty required objectives and the
+documented decline in **52 min of simulated time** (band 12-60): above the 30-40 min target, recorded as
+an exception because the bot hauls inefficiently and the campaign has four construction acts. A human
+playtest may be shorter. The art review of new captures is pending; the existing kit pieces are reused.

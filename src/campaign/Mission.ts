@@ -995,7 +995,7 @@ export class Mission {
       }
       case 'ritual': {
         const p = this.resolvePoint(fx.pos);
-        this.game.playSiteRitual(p.x, p.z);
+        this.game.playSiteRitual(p.x, p.z, fx.sound);
         break;
       }
       case 'memory': {

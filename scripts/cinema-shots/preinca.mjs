@@ -34,8 +34,8 @@ export const PREINCA_SHOTS = [
     shots: [
       {
         id: 'cine-valle',
-        // The Old Temple standing, not its opening foundation slabs.
-        phase: 'old_temple',
+        // The U-shaped temple and the Circular Plaza standing, not the community's first mound.
+        phase: 'plazas',
         // The Old Temple's U open to the east over the Plaza Circular, seen from the Mosna side, with the slopes of
         // the Callejón de Conchucos behind.
         center: [134, 114],
@@ -47,8 +47,8 @@ export const PREINCA_SHOTS = [
       },
       {
         id: 'cine-plaza',
-        // The pilgrims reach the Old Temple.
-        phase: 'old_temple',
+        // The centre in its late monumental stage, when visitors reach the plaza.
+        phase: 'black_white',
         // Pilgrims arriving at the Plaza Circular with their offerings, the stair to Edificio B behind them.
         center: [138, 112],
         eye: [36, 30, 26],

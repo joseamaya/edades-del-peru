@@ -97,8 +97,8 @@
     "m2_chavin": {
       "number": 2,
       "act": "CULTURAS PREINCAS",
-      "title": "El Oráculo de Chavín",
-      "place": "Chavín de Huántar · c. 900–200 a.C.",
+      "title": "Chavín de Huántar: la piedra y el agua",
+      "place": "Chavín de Huántar · c. 1200–400 a.C. (inicio debatido)",
       "hero": "",
       "shots": [
         {
@@ -119,13 +119,13 @@
             }
           },
           "fov": 44,
-          "phases": [[0, "old_temple"]]
+          "phases": [[0, "consolidation"]]
         },
         {
           "name": "momento",
           "preset": "chavin",
           "seconds": 5.5,
-          "phases": [[0, "old_temple"]],
+          "phases": [[0, "plazas"]],
           "anchor": "site"
         },
         {
@@ -133,7 +133,7 @@
           "preset": "chavin",
           "seconds": 5,
           "hud": true,
-          "phases": [[0, "old_temple"]],
+          "phases": [[0, "black_white"]],
           "rts": {
             "at": [146, 139],
             "to": [141, 135],
@@ -158,7 +158,7 @@
             }
           },
           "fov": 44,
-          "phases": [[0, "old_temple"]]
+          "phases": [[0, "apogee"]]
         }
       ]
     },
