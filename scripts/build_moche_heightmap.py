@@ -162,7 +162,7 @@ def ground_weights(x: float, z: float) -> tuple[float, float, float, float]:
     # The irrigated fan wraps the terraces: fields west and south of the huacas, stopping at the dry
     # desert and the dunes. The clay bank by the adobe yard is earth, not crop.
     field_band = smoothstep(25.0, 34.0, x) * (1.0 - smoothstep(132.0, 150.0, x)) * (1.0 - dune)
-    clay = math.exp(-(((x - 128.0) / 13.0) ** 2 + ((z - 124.0) / 12.0) ** 2)) * field_band
+    clay = math.exp(-(((x - 86.0) / 13.0) ** 2 + ((z - 125.0) / 12.0) ** 2)) * field_band
     irrigated = field_band * (1.0 - terrace * 0.85) * (1.0 - clay)
     fx, fz = (x + 1.3) / 9.0, (z + 0.7) / 7.0
     ux, uz = fx - math.floor(fx), fz - math.floor(fz)

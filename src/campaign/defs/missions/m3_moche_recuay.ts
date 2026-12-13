@@ -26,8 +26,9 @@ const MOCHE_CANAL_PATH = [
   { x: 0.36, z: 0.7 },
   { x: 0.31, z: 0.74 },
 ] as const;
-// The clay bank south of the huacas terrace, a haul from the adobe yard: earth for the moulded adobes.
-const MOCHE_CLAY = { x: 0.67, z: 0.65 } as const;
+// The clay bank in the irrigated fan west of the huacas: earth for the moulded adobes, far from the
+// optional sierra frontier so the adobe crews are not raided while the player ignores that episode.
+const MOCHE_CLAY = { x: 0.45, z: 0.65 } as const;
 const MOCHE_CLAY_RADIUS = mocheLength(28);
 // The residential sector west of the urban core, where the city's dwellings may rise.
 const MOCHE_HOUSE_ZONE = { x: 0.48, z: 0.52, rx: 0.055, rz: 0.065 } as const;
@@ -43,12 +44,13 @@ const MOCHE_WORKSHOP_PLOTS = [
 // The sierra route, where the optional frontier episode plays; the Recuay camp sits beyond it.
 const MOCHE_ENEMY_ANCHOR = { x: 0.82, z: 0.72 } as const;
 const MOCHE_FRONTIER = { x: 0.74, z: 0.66 } as const;
+// Open apron west of the Huaca del Sol, where the crews work instead of on the monument's own mass.
+const MOCHE_SOL_WORKS = { dx: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), dz: MOCHE_HUACA_SOL_ANCHOR.z } as const;
 
 /** World metres of a map fraction, for the anchors that are not heritage points. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
 const MOCHE_CLAY_AT = world(MOCHE_CLAY);
 const MOCHE_FRONTIER_AT = world(MOCHE_FRONTIER);
-const MOCHE_ENEMY_AT = world(MOCHE_ENEMY_ANCHOR);
 
 // The huacas' monumental project, as at Caral: the Depósito feeds the crew and gives up the turn's
 // adobes and timber; the timer pauses (it does not reset) when the store runs short.
@@ -56,16 +58,13 @@ const MOCHE_TURN_TIME = 20;
 const MOCHE_CREW_FOOD = 1.5;
 /** One adobe-making turn at the yard: the crew prepares mud and moulds a batch. */
 const MOCHE_MUD_WOOD = 20;
-const MOCHE_FILL_MATERIALS = { stone: 120, wood: 40 } as const;
-const MOCHE_TEMPLE_MATERIALS = { stone: 160, wood: 60 } as const;
-const MOCHE_SOL_BODY_MATERIALS = { stone: 120, wood: 40 } as const;
-const MOCHE_SOL_SUMMIT_MATERIALS = { stone: 160, wood: 60 } as const;
-const MOCHE_RENOVATION_MATERIALS = { stone: 140, wood: 70 } as const;
+const MOCHE_FILL_MATERIALS = { stone: 60, wood: 20 } as const;
+const MOCHE_TEMPLE_MATERIALS = { stone: 80, wood: 30 } as const;
+const MOCHE_SOL_BODY_MATERIALS = { stone: 60, wood: 20 } as const;
+const MOCHE_SOL_SUMMIT_MATERIALS = { stone: 80, wood: 30 } as const;
+const MOCHE_RENOVATION_MATERIALS = { stone: 70, wood: 35 } as const;
 /** The project's materials, all in the Depósito before the works start. Game quantities, not a volume. */
-const MOCHE_WORKS_STOCK = { stone: 220, wood: 100, food: 150 } as const;
-/** The exchange's basket: goods from the three workshops, paid at the plaza. */
-const MOCHE_EXCHANGE_BASKET = { wood: 80, stone: 80 } as const;
-const MOCHE_EXCHANGE_FOOD = 1.0;
+const MOCHE_WORKS_STOCK = { stone: 160, wood: 80, food: 120 } as const;
 
 function mocheWorkTurn(materials: { stone?: number; wood?: number }, minUnits = 4) {
   return {
@@ -213,8 +212,9 @@ export const m3MocheRecuay: MissionDef = {
   atmosphere: { fogDensity: 0.0018, sunWarmth: 1.05, skyTint: '#e2d8c6' },
   timeOfDay: 'dusk',
   startingEra: Era.REGIONAL_STATES,
-  // No stone: the adobes have to be made. No silver: the exchange is a basket of goods.
-  startingResources: { food: 500, wood: 400, silver: 0, stone: 0 },
+  // No stone: the adobes have to be made. A little silver is a workshop material (the smelter and the
+  // market cost some), never the exchange currency: the exchange is a basket of goods.
+  startingResources: { food: 500, wood: 400, silver: 320, stone: 0 },
   start: {
     enemyOpeningUnits: false,
     // `UnitKind.MUSKETEER` is the legacy id of the basic ranged slot: in this era it renders as a
@@ -311,10 +311,11 @@ export const m3MocheRecuay: MissionDef = {
       id: 'a1_comida',
       kind: 'gather',
       resource: 'food',
-      count: 400,
+      // Above the 500 the mission opens with: the reserve has to grow with the farms, not be handed over.
+      count: 800,
       hidden: true,
       requires: 'a1_deposito',
-      title: 'Acto I · Guarda 400 de comida para sostener a la comunidad',
+      title: 'Acto I · Guarda 800 de comida para sostener a la comunidad',
     },
     // --- Act II: the adobe makers ---
     {
@@ -380,7 +381,7 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a2_sol_cuerpo',
       kind: 'hold',
-      pos: { dx: MOCHE_HUACA_SOL_ANCHOR.x, dz: MOCHE_HUACA_SOL_ANCHOR.z },
+      pos: { ...MOCHE_SOL_WORKS },
       radius: mocheLength(18),
       ...mocheWorkTurn(MOCHE_SOL_BODY_MATERIALS),
       unitKind: UnitKind.WORKER,
@@ -438,7 +439,7 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a3_sol_cumbre',
       kind: 'hold',
-      pos: { dx: MOCHE_HUACA_SOL_ANCHOR.x, dz: MOCHE_HUACA_SOL_ANCHOR.z },
+      pos: { ...MOCHE_SOL_WORKS },
       radius: mocheLength(18),
       ...mocheWorkTurn(MOCHE_SOL_SUMMIT_MATERIALS, 5),
       unitKind: UnitKind.WORKER,
@@ -513,12 +514,6 @@ export const m3MocheRecuay: MissionDef = {
       time: 20,
       unitKind: UnitKind.CARAVAN,
       minUnits: 2,
-      consume: {
-        resource: 'food',
-        perSecond: MOCHE_EXCHANGE_FOOD,
-        store: BuildingKind.MARKET,
-        materials: MOCHE_EXCHANGE_BASKET,
-      },
       hidden: true,
       requires: 'a4_renovacion',
       requiresAll: ['a4_ceremonia', 'a4_metalurgia', 'a4_feria'],
@@ -541,8 +536,20 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto I · Visita la Huaca de la Luna, el templo principal del valle',
     },
     {
-      // The documented Recuay interaction stays a frontier episode, not an invasion of the huacas.
+      // The documented Recuay interaction stays an optional frontier episode, not an invasion of the
+      // huacas: a warrior scouts the route first; only then the band appears and the route can be held.
       id: 'bonus_frontera',
+      kind: 'reach',
+      pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
+      radius: mocheLength(16),
+      unitKind: UnitKind.SOLDIER,
+      optional: true,
+      hidden: true,
+      requires: 'a4_renovacion',
+      title: 'Acto IV · Explora la ruta de la sierra con un guerrero (opcional)',
+    },
+    {
+      id: 'bonus_frontera_defensa',
       kind: 'hold',
       pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
       radius: mocheLength(18),
@@ -551,7 +558,7 @@ export const m3MocheRecuay: MissionDef = {
       minUnits: 2,
       optional: true,
       hidden: true,
-      requires: 'a4_renovacion',
+      requires: 'bonus_frontera',
       title: 'Acto IV · Sostén la ruta de la sierra 30 s frente a las partidas recuay (opcional)',
     },
   ],
@@ -698,21 +705,8 @@ export const m3MocheRecuay: MissionDef = {
         },
         { type: 'objective', objectiveId: 'bonus_frontera', state: 'activate', announce: true },
         {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
-          ],
-          formation: 'host',
-          spawn: { dx: MOCHE_ENEMY_AT.x, dz: MOCHE_ENEMY_AT.z },
-          pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
-          target: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
-          radius: mocheLength(6),
-        },
-        {
           type: 'dialogue',
-          text: 'Partidas recuay prueban la ruta de la sierra. La plaza de la frontera es opcional: si la sostienes, el campamento vecino queda expuesto.',
+          text: 'La ruta de la sierra queda abierta al este. Un guerrero puede explorarla; la defensa de la ruta es opcional.',
         },
       ],
     },
@@ -749,33 +743,39 @@ export const m3MocheRecuay: MissionDef = {
       ],
     },
     {
+      // Only the player's scouting warrior wakes the band: the episode is a choice, not a passive raid.
       id: 't_frontera',
       condition: { type: 'objective', objectiveId: 'bonus_frontera', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.MUSKETEER, count: 2 },
+          ],
+          formation: 'host',
+          // From the camp to the route: the band deploys instead of appearing on the point it holds.
+          spawn: { dx: MOCHE_ENEMY_ANCHOR.x * MOCHE_MAP_SIZE, dz: MOCHE_ENEMY_ANCHOR.z * MOCHE_MAP_SIZE },
+          pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
+          objective: 'position',
+          radius: mocheLength(6),
+        },
+        {
+          type: 'dialogue',
+          text: 'Una partida recuay guarda la ruta. Sostenerla 30 s con dos guerreros es opcional; si lo logras, el intercambio con la sierra prospera.',
+        },
+        { type: 'objective', objectiveId: 'bonus_frontera_defensa', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_frontera_defensa',
+      condition: { type: 'objective', objectiveId: 'bonus_frontera_defensa', state: 'completed' },
       effects: [
         { type: 'resources', player: 0, amount: { silver: 80 } },
         {
           type: 'dialogue',
           text: 'La ruta queda abierta y el intercambio con la sierra prospera. Las relaciones con Recuay fueron de contacto e intercambio, con episodios de conflicto.',
-        },
-      ],
-    },
-    {
-      // While the frontier hold runs, one small Recuay band tests it.
-      id: 't_frontera_hostigamiento',
-      condition: { type: 'objective', objectiveId: 'bonus_frontera', state: 'activate' },
-      repeat: true,
-      cooldown: 45,
-      maxFires: 2,
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 3 }],
-          formation: 'host',
-          spawn: { dx: MOCHE_ENEMY_AT.x, dz: MOCHE_ENEMY_AT.z },
-          pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
-          target: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
-          radius: mocheLength(6),
         },
       ],
     },

@@ -136,7 +136,7 @@ describe('Moche model mission', () => {
     expect(game.sitePhase).toBe('adobe_yard');
     build(game, BuildingKind.MILL, 1);
     tick(mission, 2);
-    game.players[0].resources.food = 500;
+    game.players[0].resources.food = 900;
     tick(mission, 2);
     expect(mission.getObjectiveState('a1_comida')).toBe('completed');
     expect(game.acts).toEqual(['Acto II · Los constructores de adobe']);

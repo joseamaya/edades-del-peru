@@ -21,12 +21,12 @@ Huacas de Moche: the mission keeps it to an optional frontier episode.
 Four acts on the model pattern, each a short chain of hidden goals revealed by the previous one. Both huacas
 are the player's work, as Caral's Pyramid Mayor is.
 
-| Act | Place | Player action | Historical idea |
-| --- | --- | --- | --- |
-| I · El valle y el agua | Valley, river intake, canal | Explore to the intake, open the gate, sow three irrigated plots, build the Depósito, store 400 food | Water is the valley's power and the canal is its infrastructure |
-| II · Los constructores de adobe | Clay bank, adobe yard, Luna, Sol | Gather 100 clay, prepare the mud with 2 workers, stock 220 adobes / 100 wood / 150 food, fill the old Luna temple, raise the Templo Nuevo east of it, start the Sol | Marked adobes count communal work; each temple filled and encased the one before |
-| III · La ciudad de las huacas | Residential sector, workshop quarter, Sol | Raise 6 houses, open the ceramic and textile workshops, store 700 food, crown the Sol | The urban core is a real economic centre, not decoration |
-| IV · Poder e intercambio | Luna friezes, plaza, urban core | Renew the friezes, hold the ceremony, learn the Moche metallurgy, open the Plaza de intercambio, run the exchange with two caravans | Moche kept elite exchange with the sierra and other polities; its power later fragmented |
+| Act                             | Place                                     | Player action                                                                                                                                                      | Historical idea                                                                          |
+| ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| I · El valle y el agua          | Valley, river intake, canal               | Explore to the intake, open the gate, sow three irrigated plots, build the Depósito, store 400 food                                                                | Water is the valley's power and the canal is its infrastructure                          |
+| II · Los constructores de adobe | Clay bank, adobe yard, Luna, Sol          | Gather 100 clay, prepare the mud with 2 workers, stock 160 adobes / 80 wood / 120 food, fill the old Luna temple, raise the Templo Nuevo east of it, start the Sol | Marked adobes count communal work; each temple filled and encased the one before         |
+| III · La ciudad de las huacas   | Residential sector, workshop quarter, Sol | Raise 6 houses, open the ceramic and textile workshops, store 700 food, crown the Sol                                                                              | The urban core is a real economic centre, not decoration                                 |
+| IV · Poder e intercambio        | Luna friezes, plaza, urban core           | Renew the friezes, hold the ceremony, learn the Moche metallurgy, open the Plaza de intercambio, run the exchange with two caravans                                | Moche kept elite exchange with the sierra and other polities; its power later fragmented |
 
 Optional: visit the Huaca de la Luna (Act I); walk the adobe yard and the urban core (Act II); hold the
 sierra route against a Recuay band (Act IV, a documented frontier episode, not an invasion).
@@ -43,7 +43,7 @@ authored on a 192 m frame and stretched ×1.25 (`MOCHE_STRETCH`):
 - **Pacific shore and beach** (west), with a low fishing hamlet on the shore.
 - **Moche river** from the north-east to the sea, north of the huacas, with one ford.
 - **Irrigated valley fan** (west and centre): a grid of plots with earth borders and fallow plots, the clay
-  bank by the adobe yard, algarrobo and riverside willows.
+  bank among the fields, algarrobo and riverside willows.
 - **Huacas terrace** (centre-east): Huaca del Sol west, Plaza 1 and the Huaca de la Luna east, the urban core
   between and south of them, Cerro Blanco rising behind the Luna.
 - **Dry quebrada and Andean foothills** (south-east), the sierra route and the Recuay camp.
@@ -74,9 +74,9 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   holds the works' stock. Each monumental turn is a `hold` with `consume.materials` from the Depósito and
   `raisesPhase`; an empty store pauses the turn without resetting or double-charging it. Crew sizes (4–5
   workers) stand for the cuadrillas.
-- **Works turns.** Luna fill (120 adobes, 40 wood), Templo Nuevo (160/60, 5 workers), Sol first body
-  (120/40), Sol summit (160/60, 5 workers), frieze renovation (140/70, 5 workers). Quantities are game
-  numbers, not volumes.
+- **Works turns.** Luna fill (60 adobes, 20 wood), Templo Nuevo (80/30, 5 workers), Sol first body
+  (60/20), Sol summit (80/30, 5 workers), frieze renovation (70/35, 5 workers). Quantities are game
+  numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller.
 - **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`; the barracks is the
   «Casa del guerrero», the arsenal the «Taller metalúrgico» and the market the «Plaza de intercambio».
 - **Exchange.** No silver hand-over: the exchange is a 20 s caravan hold (`UnitKind.CARAVAN`, 2 units) at the
@@ -109,16 +109,19 @@ the exchange. The historical context stays in the briefing, the chapter cards an
   the exchange and the transformation), `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`,
   `tests/authored-sites.test.ts`, `tests/moche-architecture-kit.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
-- E2E: `moche-campaign.spec.ts`, `campaign-completable.spec.ts`, `campaign-playtest.spec.ts` and
-  `save-campaign.spec.ts`; the Moche specs need their field cards and the playtest bot updated to the new
-  acts before the PR.
+- E2E: `moche-campaign.spec.ts` (site, four acts, field cards, tutorial), `campaign-playtest.spec.ts` (real
+  orders, no cheats) and `save-campaign.spec.ts` (the canal, a partial adobe turn and the site phase
+  round-trip). `campaign-completable.spec.ts` follows the shared contract.
+- `SAVE_VERSION` 40 rejects older m3 saves (their objectives and phases are gone); `REPLAY_VERSION` 84.
 - Bench: `scripts/bench_scene.mjs` measures the opening and the huacas plaza; `yarn bench:check`.
 
 ## Pacing
 
-The real-command bot has to be retuned to the new act chain (plots, clay and mud, the Luna and Sol turns, the
-city's workshops, the renovation and the exchange). The target is the model pattern's 30–40 min band; the
-measured path goes in this document when the bot runs. Caral's bot takes ~27 min.
+The real-command bot plays the four acts with ordinary orders (plots, clay and mud, the Luna and Sol turns,
+the city's houses and workshops, the renovation, the metallurgy and the caravans' exchange) and reaches the
+ending in about **72 min** of simulated time on the software renderer; `campaign-playtest.spec.ts` locks it
+between 12 and 150 min. The bot hauls inefficiently and the model pattern's 30–40 min band is a human
+target, not claimed here: the human path has not been measured. Caral's bot takes ~27 min.
 
 ## Performance
 
@@ -128,7 +131,6 @@ the two urban blocks add kit draws: the hardware re-run on the reference iGPU is
 
 ## Open items
 
-1. Retune the Moche E2E specs and the playtest bot to the new objectives.
-2. Real-GPU performance measured on the reference iGPU after the new kit pieces.
-3. A human playtest to measure the full path.
-4. Human art review of the new phase captures.
+1. Real-GPU performance measured on the reference iGPU after the new kit pieces.
+2. A human playtest to measure the full path.
+3. Human art review of the new phase captures (the intro stills predate the eastward Templo Nuevo).

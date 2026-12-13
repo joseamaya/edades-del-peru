@@ -82,13 +82,15 @@ describe('mission deliveries', () => {
     const exchange = MOCHE.objectives.find((o) => o.id === 'obj_intercambio')!;
     expect(exchange.kind).toBe('hold');
     expect(exchange.unitKind).toBe(UnitKind.CARAVAN);
-    expect(exchange.consume?.materials).toEqual({ wood: 80, stone: 80 });
+    // The basket is the workshops' work, not a hidden resource drain on the final hold.
+    expect(exchange.consume).toBeUndefined();
     expect(exchange.requiresAll).toEqual(['a4_ceremonia', 'a4_metalurgia', 'a4_feria']);
     expect(
       MOCHE.objectives.some((o) => o.kind === 'deliver'),
       'no arbitrary silver hand-over',
     ).toBe(false);
-    expect(MOCHE.startingResources.silver).toBe(0);
+    // Silver is only a workshop material here, not the exchange currency.
+    expect(MOCHE.startingResources.silver).toBeLessThanOrEqual(320);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_declive')).toBe(false);
   });
 

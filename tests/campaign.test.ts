@@ -602,7 +602,7 @@ describe('campaign educational content', () => {
     expect(fill.requires).toBe('a2_acopio');
     expect(fill.awaitsCall).toBe(true);
     expect(fill.startsAt?.heritageId).toBe('moche_huaca_luna');
-    expect(fill.consume?.materials?.stone).toBe(120);
+    expect(fill.consume?.materials?.stone).toBe(60);
     expect(fill.raisesPhase).toBe('new_temple_fill');
     const temple = m3.objectives.find((o) => o.id === 'a2_luna_nuevo')!;
     expect(temple.raisesPhase).toBe('new_temple');
@@ -614,7 +614,7 @@ describe('campaign educational content', () => {
     expect(trade.kind).toBe('hold');
     expect(trade.unitKind).toBe(UnitKind.CARAVAN);
     expect(trade.requiresAll).toEqual(['a4_ceremonia', 'a4_metalurgia', 'a4_feria']);
-    expect(trade.consume?.materials).toEqual({ wood: 80, stone: 80 });
+    expect(trade.consume).toBeUndefined();
     // The ending is a documented transformation, not an invented final battle.
     expect(m3.objectives.some((o) => o.id === 'a4_transformacion' && o.kind === 'wait')).toBe(true);
   });
