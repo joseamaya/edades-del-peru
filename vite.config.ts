@@ -35,6 +35,11 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // review/ holds tens of thousands of captured frames and videos; watching them exhausts the
+    // OS inotify limit (ENOSPC) and none of it is part of the app.
+    watch: {
+      ignored: ['**/review/**', '**/art-src/**', '**/dist/**', '**/test-results/**', '**/tests/tmp_probe/**'],
+    },
   },
   build: {
     target: 'es2022',
