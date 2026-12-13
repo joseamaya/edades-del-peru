@@ -1,0 +1,111 @@
+{
+  "fps": 30,
+  "end": { "seconds": 0.2, "title": "", "tagline": "", "line": "", "cta": "", "url": "" },
+  "missions": {
+    "m1_caral": {
+      "number": 1,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Ciudad Sagrada",
+      "place": "Caral · c. 3000–1800 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "shicras",
+          "seconds": 1,
+          "time": 0.52,
+          "phases": [[0, "fill"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 20, "height": 6, "azimuth": 30, "lookHeight": 2 },
+            "to": { "dist": 15, "height": 4, "azimuth": 20, "lookHeight": 2 }
+          },
+          "fov": 40,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 8, "toDx": 5, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "piramides",
+          "seconds": 1,
+          "time": 0.55,
+          "phases": [[0, "in_use"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 70, "height": 32, "azimuth": -30, "lookHeight": 4 },
+            "to": { "dist": 55, "height": 25, "azimuth": -15, "lookHeight": 4 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+          ]
+        },
+        {
+          "name": "canal",
+          "seconds": 1,
+          "time": 0.45,
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 20, "height": 8, "azimuth": 25, "lookHeight": 1 },
+            "to": { "dist": 15, "height": 6, "azimuth": 10, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ]
+        },
+        {
+          "name": "pesca",
+          "seconds": 1,
+          "time": 0.28,
+          "phases": [[0, "aspero"]],
+          "objectives": { "through": "a1_pesca" },
+          "anchor": "objective",
+          "warmup": 3,
+          "camera": {
+            "from": { "dist": 16, "height": 5, "azimuth": 15, "lookHeight": 1 },
+            "to": { "dist": 12, "height": 4, "azimuth": 0, "lookHeight": 1 }
+          },
+          "fov": 42,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "objective", "dx": 3, "dz": 1, "toDx": -3, "toDz": -2, "order": "gather", "gather": "fishing" }
+          ]
+        },
+        {
+          "name": "feria",
+          "seconds": 1,
+          "time": 0.6,
+          "phases": [[0, "in_use"]],
+          "objectives": { "through": "a3_feria" },
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 22, "height": 9, "azimuth": -15, "lookHeight": 2 },
+            "to": { "dist": 16, "height": 7, "azimuth": -3, "lookHeight": 2 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 5, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "fuego",
+          "seconds": 1,
+          "time": 0.68,
+          "phases": [[0, "in_use"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 18, "height": 7, "azimuth": 25, "lookHeight": 3 },
+            "to": { "dist": 13, "height": 5, "azimuth": 8, "lookHeight": 4 }
+          },
+          "fov": 42,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -3, "order": "move" },
+            { "kind": "priest", "owner": 0, "count": 3, "anchor": "site", "dx": 0, "dz": 7, "toDx": 0, "toDz": -3, "order": "move" }
+          ]
+        }
+      ]
+    }
+  }
+}
