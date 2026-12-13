@@ -431,12 +431,12 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   staged through the debug harness (construction phase, drought, worker orders), rendered without the HUD
   at 1600x900 and resized with `sharp`; the works and the drought use a low cinematic camera. Regenerate
   them with `node scripts/capture_caral_intro.mjs` (one with `--only=ID`) after art changes. Recaptured on
-  2026-12-11 with the reworked Sacred City (layered pyramids, fair and altar); the cinema stills
-  (`cine-*.webp`) were recaptured the same day with `node scripts/capture_cinema.mjs --mission=m1_caral`.
+  2026-12-13 against the current city; the cinema stills (`cine-*.webp`) were recaptured the same day with
+  `node scripts/capture_cinema.mjs --mission=m1_caral`.
 - **Runtime (menu)**: `intro-aspero` is m1's art in the "Tu senda" card and the briefing; the pre-Inca
   campaign card uses the cinema-intro still `cine-aspero`. `intro-ciudad` is kept as a still of the
   finished city but is no longer referenced.
-- **Review**: the 2026-11-07 human review (Miguel Amaya) covered the previous captures; the 2026-12-11
+- **Review**: the 2026-11-07 human review (Miguel Amaya) covered the previous captures; the 2026-12-13
   set is a fresh capture pending review.
 - **Content**: project-owned game renders (terrain, architecture and vegetation kits listed above). They
   are recreations of the game's own scenes: never historical photographs, and not Blender renders (so not
@@ -778,7 +778,8 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   map (the 256 m transect stretched ×1.25): the canal and valley, the Huacas terrace, the Recuay foothills
   and a dusk epilogue. Rendered
   without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_moche_intro.mjs` (one with `--only=ID`) after art changes.
+  `node scripts/capture_moche_intro.mjs` (one with `--only=ID`) after art changes. Recaptured on
+  2026-12-13 after the adobe-city rebuild.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-valle`; the three intro beats and the act
   cards use the valley, Huacas and foothills captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored Moche heightfield, the reused `moche_site` huacas and
@@ -803,7 +804,7 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   (the 256 m transect stretched ×1.25): the Ayacucho basin and andenes, the Wari complex, the Cerro Baúl
   frontier and a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized
   with `sharp`. Regenerate with `node scripts/capture_wari_intro.mjs` (one with `--only=ID`) after art
-  changes.
+  changes. Recaptured on 2026-12-13 from the territorial-network redesign.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-ayacucho`; the three intro beats and the act
   cards use the basin, the complex and the frontier captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (the authored 320 m Wari heightfield, the `wari_site`
@@ -912,7 +913,8 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   `scripts/cinema-shots/<campaign>.mjs`), with staged troops and buildings, the site phase where noted, the apron fogged into the horizon and the world labels
   hidden. Regenerate with `node scripts/capture_cinema.mjs --mission=<id> [--only=<shot>] [--gpu]` after art
   changes. The Tarapacá pair was the pilot (#583); the other missions followed on 2026-11-22, and the
-  Wari pair was recaptured on its 320 m map on 2026-12-12.
+  Wari pair was recaptured on its 320 m map on 2026-12-12; the four pre-Inca pairs (Caral, Chavín, Moche,
+  Wari) were recaptured again on 2026-12-13.
 - **Runtime**: every released mission's letterboxed intro (`introStyle: 'cinema'`), first and third beats; the
   middle beat is the campaign map painted from the live mission terrain by `src/ui/cinemaMap.ts`.
 - **Content**: project-owned game renders of each mission's site and forces. They are recreations of the
@@ -1344,7 +1346,7 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   the running game by `scripts/capture_chavin_intro.mjs` (1600×900, resized to 960×540 WebP q58 with the world
   labels hidden; 800×450 q35 until #680). They stage `consolidation`, `black_white` and `decline` on the
   320 m map. They are in-engine recreations, **never historical photographs**; they are used by the narrated intro,
-  the chapter cards and the epilogue.
+  the chapter cards and the epilogue. Recaptured on 2026-12-13 after the campaign rebuild.
 - **Phase evidence**: [`docs/media/chavin-works-2026-12-10.webp`](docs/media/chavin-works-2026-12-10.webp)
   is an in-engine contact sheet of five construction states (first mound, U-shaped expansion, plazas,
   Black and White architecture and decline), captured on the 320 m map by
