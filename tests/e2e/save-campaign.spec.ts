@@ -285,9 +285,10 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
     const base = g.playerCenter(0) as { x: number; z: number };
     g.spawnScriptedBuilding('mill', 0, base.x + 8, base.z + 6);
-    const work = g.resolveMissionPoint(
-      g.mission.def.objectives.find((o: any) => o.id === 'a2_luna_relleno').pos,
-    ) as { x: number; z: number };
+    const work = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === 'a2_luna_relleno').pos) as {
+      x: number;
+      z: number;
+    };
     g.mission.activateObjective('a2_luna_relleno');
     const workers = [...g.units.values()]
       .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker')
