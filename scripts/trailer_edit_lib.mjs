@@ -65,6 +65,15 @@ export function fitText(str, { width, size, ratio = 0.6, min = 0.55 }) {
     const lines = [str.slice(0, at).trim(), str.slice(at + sep.length).trim()];
     if (lines.every((line) => fits(line, size))) return { lines, size };
   }
+  // Two balanced lines at a word boundary beat a tiny single line.
+  const words = str.split(' ');
+  let best = null;
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const worst = Math.max(...lines.map((line) => line.length));
+    if (lines.every((line) => fits(line, size)) && (!best || worst < best.worst)) best = { worst, lines };
+  }
+  if (best) return { lines: best.lines, size };
   let shrunk = size;
   while (shrunk > size * min && !fits(str, shrunk)) shrunk -= 2;
   return { lines: [str], size: shrunk };

@@ -135,10 +135,11 @@ function captions(vertical) {
           text(line, {
             font: entry.font === 'display' ? DISPLAY : SANS,
             size: Math.round(fit.size),
-            color: entry.color === 'gold' ? GOLD : CREAM,
+            color: entry.color === 'gold' ? GOLD : entry.color === 'soft' ? '0xB9AF97' : CREAM,
             y: `${entry.y ?? 'h*0.7'}+${n}*${Math.round(fit.size * 1.25)}`,
             from: from + (entry.delay ?? 0),
-            to,
+            // `until` closes a line before the shot ends, so a story can tell one sentence at a time.
+            to: entry.until !== undefined ? seg.t + entry.until : to,
             band: entry.band ?? false,
           }),
         ),
