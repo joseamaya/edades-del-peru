@@ -227,7 +227,6 @@ describe('north-coast layouts', () => {
       'new_temple',
       'sol_first',
       'sol_second',
-      'city',
       'renovation',
       'late',
     ]);

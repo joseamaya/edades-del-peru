@@ -1381,7 +1381,6 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const m = g.mission;
     const base = g.playerCenter(0) as { x: number; z: number };
     const canal = g.resolveMissionPoint({ ref: 'canal', dx: 0, dz: 0 }) as { x: number; z: number };
-    const clay = g.resolveMissionPoint({ dx: 214.4, dz: 208 }) as { x: number; z: number };
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center' && !b.dead) as any;
     const workers = () =>
       [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
@@ -1395,6 +1394,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
         throw new Error(`missing objective ${id}; have ${m.def.objectives.map((o: any) => o.id).join(',')}`);
       return g.resolveMissionPoint(objective.pos) as { x: number; z: number };
     };
+    const clay = at('a2_arcilla');
     const state = (id: string) => bot.state(id);
     const placed = new Map<string, any[]>();
     const place = (kind: string, p: { x: number; z: number }, builder: any, size = 3): any => {
@@ -1749,9 +1749,9 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min` });
   // The four-act path (docs/design/moche-model-mission.md) keeps a measured band so a regression shows.
-  // The bot hauls inefficiently; the band tracks its path, not the human 30–40 min target.
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(12);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(150);
+  // The bot hauls inefficiently (~72 min); the band tracks its path, not the human 30–40 min target.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(30);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(110);
   expect(errors).toEqual([]);
 });
 

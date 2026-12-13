@@ -42,7 +42,8 @@
 - **Secuencia de las huacas**: el Templo Viejo de la Luna está en uso al inicio; el relleno lo cubre y el
   Templo Nuevo se levanta **al este**, en la misma ladera del Cerro Blanco, tras el episodio climático de
   c. 600 d.C. (Uceda y Morales 2010). La Huaca del Sol tiene sus propios turnos de ampliación. Los adobes
-  marcados se representan como cuadrillas: más obreros en una cuadrilla, más producción.
+  marcados se representan con las cuadrillas de la obra y la ficha del tendal: el juego exige un mínimo de
+  obreros por turno, pero no simula la productividad de cada cuadrilla.
 - **Materiales**: los adobes salen de bancos de arcilla y tierra del valle, no de canteras de piedra. La
   piedra no es el material principal de las huacas.
 - **Desenlace**: el centro moche alcanza su apogeo; hacia 800–850 d.C. su poder se fragmenta por una

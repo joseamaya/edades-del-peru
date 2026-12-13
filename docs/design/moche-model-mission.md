@@ -58,7 +58,7 @@ model-mission band. The heightfield keeps 257 samples over the 320 m map.
 ([`moche-chimu-sites.md`](./moche-chimu-sites.md)); its heritage proxies, blockers, corridor and construction
 keepout follow the same layout, and `houseZones` reserve the residential sector for the player's dwellings.
 The huacas are rebuilt by phase ([`moche-sacred-site.md`](./moche-sacred-site.md)):
-`old_temple → adobe_yard → new_temple_fill → new_temple → sol_first → sol_second → city → renovation → late`.
+`old_temple → adobe_yard → new_temple_fill → new_temple → sol_first → sol_second → renovation → late`.
 The Templo Nuevo is a separate volume **east** of the old one (Uceda and Morales 2010), not a renamed same
 spot; the fill stays as the buried core. The Sol has its own work turns. `MOCHE_PHASE_PLAN` drives the
 pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raisesPhase`.
@@ -80,8 +80,9 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 - **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`; the barracks is the
   «Casa del guerrero», the arsenal the «Taller metalúrgico» and the market the «Plaza de intercambio».
 - **Exchange.** No silver hand-over: the exchange is a 20 s caravan hold (`UnitKind.CARAVAN`, 2 units) at the
-  urban core, paid from the Plaza de intercambio with the workshops' basket (80 wood, 80 adobes, 20 food).
-  It opens once the ceremony, the metallurgy and the plaza are done.
+  urban core. The "basket" is the set of workshop objectives (ceramic, textile, metallurgy) plus the
+  ceremony and the Plaza de intercambio; the caravans themselves cost food and a little silver. No hidden
+  resource drain is charged on the final hold.
 - **Recuay.** The camp is a scripted force (`enemy.economy: false`, `enemy.attacks: false`); its village
   remains, but only the optional frontier trigger sends bands down the sierra route.
 - Moche workers, warriors and hondero (ranged) units; `UnitKind.MUSKETEER` is the project's legacy ranged

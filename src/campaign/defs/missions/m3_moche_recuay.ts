@@ -45,12 +45,15 @@ const MOCHE_WORKSHOP_PLOTS = [
 const MOCHE_ENEMY_ANCHOR = { x: 0.82, z: 0.72 } as const;
 const MOCHE_FRONTIER = { x: 0.74, z: 0.66 } as const;
 // Open apron west of the Huaca del Sol, where the crews work instead of on the monument's own mass.
-const MOCHE_SOL_WORKS = { dx: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), dz: MOCHE_HUACA_SOL_ANCHOR.z } as const;
+const MOCHE_SOL_WORKS = { x: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), z: MOCHE_HUACA_SOL_ANCHOR.z } as const;
 
 /** World metres of a map fraction, for the anchors that are not heritage points. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
 const MOCHE_CLAY_AT = world(MOCHE_CLAY);
 const MOCHE_FRONTIER_AT = world(MOCHE_FRONTIER);
+const MOCHE_HOUSE_AT = world(MOCHE_HOUSE_ZONE);
+const MOCHE_WORKSHOPS_AT = world(MOCHE_WORKSHOPS);
+const MOCHE_FERIA_AT = world(MOCHE_FERIA);
 
 // The huacas' monumental project, as at Caral: the Depósito feeds the crew and gives up the turn's
 // adobes and timber; the timer pauses (it does not reset) when the store runs short.
@@ -58,6 +61,7 @@ const MOCHE_TURN_TIME = 20;
 const MOCHE_CREW_FOOD = 1.5;
 /** One adobe-making turn at the yard: the crew prepares mud and moulds a batch. */
 const MOCHE_MUD_WOOD = 20;
+const MOCHE_MUD_TIME = 15;
 const MOCHE_FILL_MATERIALS = { stone: 60, wood: 20 } as const;
 const MOCHE_TEMPLE_MATERIALS = { stone: 80, wood: 30 } as const;
 const MOCHE_SOL_BODY_MATERIALS = { stone: 60, wood: 20 } as const;
@@ -334,10 +338,10 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'hold',
       pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z },
       radius: MOCHE_CLAY_RADIUS,
-      time: 15,
+      time: MOCHE_MUD_TIME,
       unitKind: UnitKind.WORKER,
       minUnits: 2,
-      consume: { resource: 'wood', perSecond: MOCHE_MUD_WOOD / 15 },
+      consume: { resource: 'wood', perSecond: MOCHE_MUD_WOOD / MOCHE_MUD_TIME },
       hidden: true,
       requires: 'a2_arcilla',
       title: 'Acto II · Prepara el barro y moldea la primera hornada de adobes junto al tendal',
@@ -381,7 +385,7 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a2_sol_cuerpo',
       kind: 'hold',
-      pos: { ...MOCHE_SOL_WORKS },
+      pos: { dx: MOCHE_SOL_WORKS.x, dz: MOCHE_SOL_WORKS.z },
       radius: mocheLength(18),
       ...mocheWorkTurn(MOCHE_SOL_BODY_MATERIALS),
       unitKind: UnitKind.WORKER,
@@ -408,7 +412,7 @@ export const m3MocheRecuay: MissionDef = {
       buildingKind: BuildingKind.HOUSE,
       count: 6,
       newOnly: true,
-      pos: { dx: MOCHE_HOUSE_ZONE.x * MOCHE_MAP_SIZE, dz: MOCHE_HOUSE_ZONE.z * MOCHE_MAP_SIZE },
+      pos: { dx: MOCHE_HOUSE_AT.x, dz: MOCHE_HOUSE_AT.z },
       radius: mocheLength(34),
       hidden: true,
       requires: 'a2_sol_cuerpo',
@@ -419,7 +423,7 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.SMELTER,
       count: 1,
-      pos: { dx: MOCHE_WORKSHOPS.x * MOCHE_MAP_SIZE, dz: MOCHE_WORKSHOPS.z * MOCHE_MAP_SIZE },
+      pos: { dx: MOCHE_WORKSHOPS_AT.x, dz: MOCHE_WORKSHOPS_AT.z },
       radius: mocheLength(40),
       hidden: true,
       requires: 'a2_sol_cuerpo',
@@ -430,7 +434,7 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.SAWMILL,
       count: 1,
-      pos: { dx: MOCHE_WORKSHOPS.x * MOCHE_MAP_SIZE, dz: MOCHE_WORKSHOPS.z * MOCHE_MAP_SIZE },
+      pos: { dx: MOCHE_WORKSHOPS_AT.x, dz: MOCHE_WORKSHOPS_AT.z },
       radius: mocheLength(40),
       hidden: true,
       requires: 'a2_sol_cuerpo',
@@ -439,13 +443,14 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a3_sol_cumbre',
       kind: 'hold',
-      pos: { ...MOCHE_SOL_WORKS },
+      pos: { dx: MOCHE_SOL_WORKS.x, dz: MOCHE_SOL_WORKS.z },
       radius: mocheLength(18),
       ...mocheWorkTurn(MOCHE_SOL_SUMMIT_MATERIALS, 5),
       unitKind: UnitKind.WORKER,
       hidden: true,
       requires: 'a2_sol_cuerpo',
-      requiresAll: ['a3_viviendas', 'a3_taller_ceramica', 'a3_taller_textil'],
+      // The city's food reserve gates the summit: growth depends on the harvest, not only on bricks.
+      requiresAll: ['a3_viviendas', 'a3_taller_ceramica', 'a3_taller_textil', 'a3_excedente'],
       awaitsCall: true,
       startsAt: { heritageId: 'moche_huaca_sol', label: '🏗️ Ampliar la cima' },
       raisesPhase: 'sol_second',
@@ -500,7 +505,7 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.MARKET,
       count: 1,
-      pos: { dx: MOCHE_FERIA.x * MOCHE_MAP_SIZE, dz: MOCHE_FERIA.z * MOCHE_MAP_SIZE },
+      pos: { dx: MOCHE_FERIA_AT.x, dz: MOCHE_FERIA_AT.z },
       radius: mocheLength(34),
       hidden: true,
       requires: 'a4_renovacion',
@@ -598,7 +603,7 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_deposito',
       condition: { type: 'objective', objectiveId: 'a1_deposito', state: 'completed' },
       effects: [
-        { type: 'dialogue', text: 'El Depósito está listo. Reúne 400 de comida para sostener a la comunidad.' },
+        { type: 'dialogue', text: 'El Depósito está listo. Reúne 800 de comida para sostener a la comunidad.' },
         { type: 'objective', objectiveId: 'a1_comida', state: 'activate', announce: true },
       ],
     },
@@ -756,7 +761,7 @@ export const m3MocheRecuay: MissionDef = {
           ],
           formation: 'host',
           // From the camp to the route: the band deploys instead of appearing on the point it holds.
-          spawn: { dx: MOCHE_ENEMY_ANCHOR.x * MOCHE_MAP_SIZE, dz: MOCHE_ENEMY_ANCHOR.z * MOCHE_MAP_SIZE },
+          spawn: { dx: world(MOCHE_ENEMY_ANCHOR).x, dz: world(MOCHE_ENEMY_ANCHOR).z },
           pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
           objective: 'position',
           radius: mocheLength(6),

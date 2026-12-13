@@ -124,7 +124,7 @@ import { MatchStatsCollector } from '../game/matchStats';
 import { applyMarketTrade, createMarketState, marketQuote, type MarketQuote, type MarketState } from '../game/market';
 import { getMission } from '../campaign/defs/campaign';
 import type { MissionDef, MissionAtmosphere, MissionLayout, MissionLabel, MissionPoint } from '../campaign/types';
-import { seatStartsWithBase } from '../campaign/types';
+import { reservedPlotAt, seatStartsWithBase } from '../campaign/types';
 import { fireByRanks } from '../game/volley';
 import type { FormationPreset } from '../game/periodFormations';
 import { CommandProcessor } from '../game/CommandProcessor';
@@ -2647,20 +2647,12 @@ export class Game {
   canPlace(x: number, z: number, foot: number, kind?: BuildingKind): boolean {
     const r = foot / 2;
     if (this.terrain.isWater(x, z) || !this.terrain.isBuildable(x, z)) return false;
-    for (const plot of this.missionLayout?.site?.reservedPlots ?? []) {
-      if (Math.abs(x - plot.x) > plot.w / 2 + r || Math.abs(z - plot.z) > plot.d / 2 + r) continue;
-      // The plot's own building goes on it, as long as it stands inside the plot.
-      if (
-        kind !== undefined &&
-        kind === plot.allows &&
-        Math.abs(x - plot.x) <= plot.w / 2 &&
-        Math.abs(z - plot.z) <= plot.d / 2
-      )
-        continue;
+    const reserved = reservedPlotAt(this.missionLayout?.site, x, z, kind, r);
+    if (reserved.verdict === 'reject') {
       const now = performance.now();
       if (now - this.lastReservedToast > 3000) {
         this.lastReservedToast = now;
-        this.hud?.showToast(plot.label, 'info');
+        this.hud?.showToast(reserved.plot!.label, 'info');
       }
       return false;
     }

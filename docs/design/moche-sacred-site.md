@@ -73,7 +73,6 @@ driven by the mission's triggers:
 | `new_temple` | Luna's second work turn | The Templo Nuevo, seven painted tiers and long ramp, **east** of the old one | A procession up the avenue and round to the new temple |
 | `sol_first` | Sol's first work turn | The Huaca del Sol rises with its first body and ramp | Carriers and builders at the Sol |
 | `sol_second` | Sol's summit turn | The Sol's upper platform and summit | Procession to the Sol |
-| `city` | city growth | The eastern and southern urban blocks fill in | Townspeople in the streets |
 | `renovation` | frieze turn | The Luna's façade is repainted | Painters and attendants |
 | `late` | final transformation | The drought tint and the late city | Fewer people; the city in decline |
 
