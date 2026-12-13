@@ -21,6 +21,7 @@ import { MarkerKind } from '../entities/OrderMarker';
 import { t } from '../i18n';
 import { isPeriodOrder, periodSlots } from '../game/periodFormations';
 import { facing, slotToWorld } from '../campaign/waveFormation';
+import { reservedPlotAt } from '../campaign/types';
 
 /** Click radius of a fishing ground: its outer ring of ripples (ResourceNodeView.buildFish). */
 const FISHING_PICK_RADIUS = 2.6;
@@ -909,8 +910,11 @@ export class InputController {
       (this.game.missionLayout?.site?.houseZones ?? []).some((rect) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, 0),
       );
+    // A reserved plot admits its own building through the keepout (Lima's cabildo, Moche's workshops).
+    const reserved = reservedPlotAt(this.game.missionLayout?.site, x, z, kind).verdict === 'admit';
     if (
       !housing &&
+      !reserved &&
       rects?.some((rect: { x: number; z: number; rx: number; rz: number }) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, pad),
       )

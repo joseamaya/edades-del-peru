@@ -12,13 +12,13 @@ function stubGame() {
   const game: any = {
     players: [
       {
-        resources: { food: 0, wood: 0, silver: 100, stone: 0 },
+        resources: { food: 0, wood: 0, silver: 0, stone: 0 },
         era: Era.REGIONAL_STATES,
         techs: new Set<string>(),
       },
     ],
     units: new Map(
-      [1, 2, 3, 4].map((id) => [
+      [1, 2, 3, 4, 5].map((id) => [
         id,
         { id, tag: '', owner: 0, dead: false, kind: UnitKind.WORKER, pos: { x: 0, z: 0 } },
       ]),
@@ -41,6 +41,10 @@ function stubGame() {
     toasts: [] as string[],
     hasBuildings: () => true,
     spawned: [] as string[],
+    environment: {} as Record<string, number>,
+    startEnvironmentalEvent(event: string) {
+      this.environment[event] = 1;
+    },
     spawnScriptedUnit(kind: string, owner: number, x: number, z: number) {
       const unit: any = {
         id: nextId++,
@@ -107,74 +111,102 @@ function build(game: any, kind: BuildingKind, count: number): void {
   }
 }
 
+function tick(mission: Mission, seconds = 1): void {
+  for (let i = 0; i < seconds; i++) mission.update(1, 0);
+}
+
 describe('Moche model mission', () => {
-  it('plays the four acts: the Luna from the Depósito, the frontier and the elite exchange', () => {
+  it('plays the four acts: the irrigated valley, the adobe huacas, the city and the exchange', () => {
     const game = stubGame();
     let won: boolean | null = null;
     const mission = new Mission(game, MOCHE, (win) => (won = win));
     expect(game.sitePhase).toBe('old_temple');
     expect(mission.callableAt('moche_huaca_luna'), 'no start command before the stockpile').toEqual([]);
     mission.start();
-    const tick = (seconds = 1) => {
-      for (let i = 0; i < seconds; i++) mission.update(1, 0);
-    };
-    tick(5);
+    tick(mission, 9);
     expect(game.dialogues[0]).toBe('Voz de los valles moche');
 
-    // Act I: open the canal and sow two irrigated plots.
+    // Act I: the canal, three irrigated plots, the Depósito and the food reserve.
     game.toggleCanal();
-    tick(1);
-    build(game, BuildingKind.FARM, 2);
-    tick(2);
+    tick(mission);
+    build(game, BuildingKind.FARM, 3);
+    tick(mission, 2);
     expect(mission.getObjectiveState('a1_campos')).toBe('completed');
-    expect(game.acts).toEqual(['Acto II · La obra de la Luna']);
-
-    // Act II: the Depósito, the stockpile and the two work turns that fill and finish the Luna.
-    build(game, BuildingKind.MILL, 1);
-    game.players[0].resources = { food: 1000, wood: 1000, silver: 100, stone: 1000 };
-    tick(2);
-    expect(mission.getObjectiveState('a2_deposito')).toBe('completed');
-    expect(mission.getObjectiveState('a2_acopio')).toBe('completed');
+    // The adobe yard opens with the irrigated fields.
     expect(game.sitePhase).toBe('adobe_yard');
-    const start = mission.callableAt('moche_huaca_luna')[0]!;
-    expect(start.def.id).toBe('a2_obra_relleno');
-    expect(start.ready).toBe(true);
-    expect(mission.activateObjective('a2_obra_relleno')).toBe(true);
-    tick(21);
-    expect(game.sitePhase).toBe('new_temple_fill');
-    expect(mission.getObjectiveState('a2_obra_templo')).toBe('activo');
-    tick(21);
-    expect(game.sitePhase).toBe('new_temple');
-    expect(game.acts).toHaveLength(2);
-    expect(mission.getObjectiveState('obj_huacas')).toBe('activo');
+    build(game, BuildingKind.MILL, 1);
+    tick(mission, 2);
+    game.players[0].resources.food = 900;
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a1_comida')).toBe('completed');
+    expect(game.acts).toEqual(['Acto II · Los constructores de adobe']);
 
-    // Act III: the plaza hold.
-    tick(91);
-    expect(mission.getObjectiveState('obj_huacas')).toBe('completed');
+    // Act II: clay, mud and moulding, the works' stock, then the two Luna turns and the Sol's first body.
+    game.players[0].resources.stone = 400;
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a2_arcilla')).toBe('completed');
+    game.players[0].resources.wood = 1000;
+    tick(mission, 16);
+    expect(mission.getObjectiveState('a2_barro')).toBe('completed');
+    game.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a2_acopio')).toBe('completed');
+    const fill = mission.callableAt('moche_huaca_luna')[0]!;
+    expect(fill.def.id).toBe('a2_luna_relleno');
+    expect(fill.ready).toBe(true);
+    expect(mission.activateObjective('a2_luna_relleno')).toBe(true);
+    tick(mission, 21);
+    expect(game.sitePhase).toBe('new_temple_fill');
+    expect(mission.getObjectiveState('a2_luna_nuevo')).toBe('activo');
+    tick(mission, 21);
+    expect(game.sitePhase).toBe('new_temple');
+    const sol = mission.callableAt('moche_huaca_sol')[0]!;
+    expect(sol.def.id).toBe('a2_sol_cuerpo');
+    mission.activateObjective('a2_sol_cuerpo');
+    tick(mission, 21);
+    expect(game.sitePhase).toBe('sol_first');
+    expect(game.acts).toHaveLength(2);
+
+    // Act III: the city's houses, workshops and stored food, then the Sol's summit.
+    expect(mission.getObjectiveState('a3_viviendas')).toBe('activo');
+    build(game, BuildingKind.HOUSE, 6);
+    build(game, BuildingKind.SMELTER, 1);
+    build(game, BuildingKind.SAWMILL, 1);
+    game.players[0].resources.food = 2000;
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a3_viviendas')).toBe('completed');
+    expect(mission.getObjectiveState('a3_taller_ceramica')).toBe('completed');
+    expect(mission.getObjectiveState('a3_taller_textil')).toBe('completed');
+    expect(mission.getObjectiveState('a3_excedente')).toBe('completed');
+    const summit = mission.callableAt('moche_huaca_sol').find((c) => c.def.id === 'a3_sol_cumbre')!;
+    expect(summit.ready).toBe(true);
+    mission.activateObjective('a3_sol_cumbre');
+    tick(mission, 21);
+    expect(game.sitePhase).toBe('sol_second');
     expect(game.acts).toHaveLength(3);
 
-    // Act IV: the workshop and the Plaza de intercambio gate the hand-over at the urban core.
-    expect(mission.getObjectiveState('a4_metalurgia')).toBe('activo');
-    expect(mission.getObjectiveState('a4_feria')).toBe('activo');
-    expect(mission.getObjectiveState('obj_intercambio')).toBe('pendiente');
+    // Act IV: the frieze renovation, the ceremony, the metallurgy, the plaza and the basket of goods.
+    const renovation = mission.callableAt('moche_frisos')[0]!;
+    expect(renovation.def.id).toBe('a4_renovacion');
+    mission.activateObjective('a4_renovacion');
+    tick(mission, 21);
+    expect(game.sitePhase).toBe('renovation');
+    tick(mission, 16);
+    expect(mission.getObjectiveState('a4_ceremonia')).toBe('completed');
     game.players[0].techs.add('moche_metallurgy');
     build(game, BuildingKind.MARKET, 1);
-    tick(2);
+    // The exchange is a caravan hold paid with the basket from the plaza store: two caravans, goods in store.
+    game.spawnScriptedUnit(UnitKind.CARAVAN, 0, 0, 0);
+    game.spawnScriptedUnit(UnitKind.CARAVAN, 0, 0, 0);
+    game.players[0].resources = { food: 200, wood: 200, silver: 0, stone: 200 };
+    tick(mission, 2);
     expect(mission.getObjectiveState('a4_metalurgia')).toBe('completed');
     expect(mission.getObjectiveState('a4_feria')).toBe('completed');
     expect(mission.getObjectiveState('obj_intercambio')).toBe('activo');
-    expect(mission.getObjectiveState('bonus_intercambio')).toBe('activo');
-
-    // The optional 400 is a separate hand-over at the plaza: it can be completed before the required 250 at
-    // the core closes the mission.
-    game.players[0].resources.silver = 1000;
-    mission.recordDelivery('silver', 400, undefined, 'moche_plaza');
-    tick(1);
-    expect(mission.getObjectiveState('bonus_intercambio')).toBe('completed');
-    expect(mission.getObjectiveState('obj_intercambio')).toBe('activo');
-    mission.recordDelivery('silver', 250, undefined, 'moche_nucleo_urbano');
-    tick(2);
+    tick(mission, 21);
     expect(mission.getObjectiveState('obj_intercambio')).toBe('completed');
+    tick(mission, 16);
+    expect(mission.getObjectiveState('a4_transformacion')).toBe('completed');
     expect(won).toBe(true);
   });
 
@@ -188,18 +220,18 @@ describe('Moche model mission', () => {
       ...save,
       objState: save.objState.map(([id, state]) => [
         id,
-        id === 'a2_obra_relleno' ? 'activo' : id === 'a2_acopio' ? 'completed' : state,
+        id === 'a2_luna_relleno' ? 'activo' : id === 'a2_acopio' ? 'completed' : state,
       ]),
     });
-    const progress = () => mission.getObjectiveProgress('a2_obra_relleno')?.current ?? -1;
-    for (let i = 0; i < 21; i++) mission.update(1, 0);
+    const progress = () => mission.getObjectiveProgress('a2_luna_relleno')?.current ?? -1;
+    tick(mission, 21);
     expect(progress()).toBe(0);
-    expect(mission.getObjectiveState('a2_obra_relleno')).toBe('activo');
+    expect(mission.getObjectiveState('a2_luna_relleno')).toBe('activo');
     expect(game.toasts.length).toBeGreaterThan(0);
 
-    game.players[0].resources = { food: 200, wood: 200, silver: 100, stone: 200 };
-    for (let i = 0; i < 20; i++) mission.update(1, 0);
-    expect(mission.getObjectiveState('a2_obra_relleno')).toBe('completed');
+    game.players[0].resources = { food: 200, wood: 200, silver: 0, stone: 200 };
+    tick(mission, 20);
+    expect(mission.getObjectiveState('a2_luna_relleno')).toBe('completed');
   });
 
   it('restores the Luna phase from the fired triggers of a save', () => {

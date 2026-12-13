@@ -109,31 +109,37 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m3_moche_recuay: {
     briefing:
-      'Valles de Moche y Chicama, c. 300–650 d.C. El agua del canal sostiene los campos y el prestigio ' +
-      'del valle. No hay una batalla única documentada: defiende el valle sin inventar un rey ni una guerra. ' +
-      'Cada bando alista su unidad única: el Guerrero Moche y el Guerrero Recuay.',
+      'Valle de Moche (La Libertad), c. 100–800 d.C. El río Moche riega el valle y la comunidad crece entre ' +
+      'templos de adobe, talleres y plazas. Reparte el agua, haz adobes y levanta los templos. Recuay solo ' +
+      'aparece en la ruta de la sierra, como vecino contemporáneo. El Guerrero Moche y los honderos ' +
+      'defienden el valle; el Guerrero Recuay puede probar la frontera.',
     context:
-      'Los moche del sur dominaron los valles de Chicama, Moche y Virú, y se extendieron hasta Santa y Nepeña, ' +
-      'mientras Recuay (c. 1–700 d.C.) señoreaba el Callejón de Huaylas. Fueron coetáneos y mantuvieron ' +
-      'interacciones con un componente bélico atestiguado en la frontera sur: sitios defensivos en los valles ' +
-      'medios de Santa y Nepeña, cerámica recuay en el bajo Santa y escenas moche de combate contra guerreros ' +
-      'recuay. La misión condensa ese frente lejano en el valle de las huacas, a unos 250 km del Callejón.',
+      'El complejo de las Huacas de Moche se alza en la margen sur del río, al pie del Cerro Blanco: la ' +
+      'Huaca del Sol, la Huaca de la Luna y, entre ambas, un núcleo urbano con conjuntos y talleres. Las ' +
+      'huacas se construyeron con millones de adobes de barro; muchos llevan marcas que suelen leerse como ' +
+      'la señal de las cuadrillas que aportaban su trabajo. Los canales llevaban el agua del río a los campos. ' +
+      'El contacto con Recuay (sierra de Áncash) tuvo un componente bélico en la frontera sur, en Santa y ' +
+      'Nepeña, no una invasión del valle de Moche.',
     didYouKnow:
-      'No hay una batalla única documentada Moche–Recuay, pero sí evidencia arqueológica de conflicto y contactos de largo alcance.',
+      'La Huaca del Sol es la mayor estructura de adobe de las Américas, y el Templo Nuevo de la Luna se construyó al este del Viejo tras un episodio climático hacia el 600 d.C.',
     epilogue:
       'Los moche del sur, desde el valle de Moche, y los del norte, en Lambayeque y Jequetepeque, fueron ' +
-      'probablemente entidades políticas distintas; el poder del sur se fragmentó hacia 800–850 d.C. La ' +
-      'interacción con Recuay combinó conflicto, intercambio de élite y circulación de objetos entre costa y sierra.',
+      'probablemente entidades políticas distintas; el poder del sur se fragmentó hacia 800–850 d.C. por una ' +
+      'combinación de clima, ambiente y tensiones internas. La interacción con Recuay combinó conflicto, ' +
+      'intercambio de élite y circulación de objetos entre costa y sierra.',
     sources: [
+      {
+        text: 'Uceda, S. y Morales, R. (eds.) (2010). Moche: pasado y presente. Trujillo: PHVM / UNT.',
+      },
+      {
+        text: 'Hastings, C. M. y Moseley, M. E. (1975). The Adobes of Huaca del Sol and Huaca de la Luna. American Antiquity 40(2).',
+      },
+      {
+        text: 'Billman, B. R. (1996). The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru. PhD, UC Santa Barbara.',
+      },
       {
         text: 'Lau, G. F. (2004). Object of Contention: An Examination of Recuay–Moche Combat Imagery. Cambridge Archaeological Journal 14(2).',
         url: 'https://ueaeprints.uea.ac.uk/id/eprint/9319/',
-      },
-      {
-        text: 'Lau, G. F. (2004). The Recuay Culture of Peru’s North-Central Highlands: A Reappraisal of Chronology. Journal of Field Archaeology 29.',
-      },
-      {
-        text: 'Proulx, D. A. (1982). Territoriality in the Early Intermediate Period: The Case of Moche and Recuay. Ñawpa Pacha 20.',
       },
       {
         text: 'Chapdelaine, C. (2011). Recent Advances in Moche Archaeology. Journal of Archaeological Research 19(2).',

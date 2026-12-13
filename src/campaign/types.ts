@@ -141,7 +141,39 @@ export interface MissionSite {
    * Plots reserved for a player-built building; the traza marks them and placement explains them. `allows` is
    * the building the plot is for: it may stand there, nothing else may.
    */
-  reservedPlots?: readonly { x: number; z: number; w: number; d: number; label: string; allows?: BuildingKind }[];
+  reservedPlots?: readonly ReservedPlot[];
+}
+
+/** A plot reserved for one player-built building inside an otherwise protected site. */
+export interface ReservedPlot {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  label: string;
+  allows?: BuildingKind;
+}
+
+/**
+ * How a placement relates to the reserved plots: `admit` for the plot's own building inside it, `reject`
+ * for anything overlapping a plot it does not own, `none` when no plot is involved. `pad` is the
+ * placement footprint radius; the keepout exemption asks without it. One rule, shared by the placement
+ * check and the keepout exemption.
+ */
+export function reservedPlotAt(
+  site: MissionSite | undefined,
+  x: number,
+  z: number,
+  kind?: BuildingKind,
+  pad = 0,
+): { verdict: 'admit' | 'reject' | 'none'; plot?: ReservedPlot } {
+  for (const plot of site?.reservedPlots ?? []) {
+    if (Math.abs(x - plot.x) > plot.w / 2 + pad || Math.abs(z - plot.z) > plot.d / 2 + pad) continue;
+    const inside = Math.abs(x - plot.x) <= plot.w / 2 && Math.abs(z - plot.z) <= plot.d / 2;
+    if (kind !== undefined && kind === plot.allows && inside) return { verdict: 'admit', plot };
+    return { verdict: 'reject', plot };
+  }
+  return { verdict: 'none' };
 }
 
 /** Source-backed geography named on the map and minimap (toponyms are proper nouns, never translated). */

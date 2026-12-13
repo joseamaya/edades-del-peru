@@ -1358,8 +1358,8 @@ test('plays m2 Chavín from the community through the centre and the documented 
   expect(errors).toEqual([]);
 });
 
-test('plays m3 Moche with real movement, the Luna works and the elite exchange', async ({ page }) => {
-  test.setTimeout(480_000);
+test('plays m3 Moche with real movement, adobe works and the exchange', async ({ page }) => {
+  test.setTimeout(720_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -1369,8 +1369,8 @@ test('plays m3 Moche with real movement, the Luna works and the elite exchange',
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
-  const overlay = page.locator('.ed-overlay', { hasText: 'La Frontera de los Valles' });
-  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  const overlay = page.locator('.ed-overlay');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/i }).click({ timeout: 30_000 });
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
 
   const out = await page.evaluate(() => {
@@ -1379,335 +1379,379 @@ test('plays m3 Moche with real movement, the Luna works and the elite exchange',
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const own = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead) as any[];
-    const workers = own.filter((u) => u.kind === 'worker');
-    const fighters = own.filter((u) => u.kind !== 'worker');
-    if (!anchor || workers.length < 3 || fighters.length < 2) return { setup: false };
-
-    let carrier = workers[0];
-    const quarry = workers.slice(1);
-    const quarryIds = quarry.map((u) => u.id);
     const base = g.playerCenter(0) as { x: number; z: number };
-    // Two men stay at the camp: the Recuay raids and the AI's own attacks go for the workers and the fields.
-    const guards = fighters.slice(0, 2);
-    g.toggleCanal();
-    const fight = (x: number, z: number) =>
-      g.executeCommand(
-        {
-          kind: 'order',
-          unitIds: fighters.filter((u) => !u.dead && !guards.includes(u)).map((u) => u.id),
-          order: { kind: 'attack_move', target: { x, z } },
-          clear: true,
-        },
-        false,
-      );
-    fight(anchor.x, anchor.z);
-    bot.move([carrier.id], anchor.x, anchor.z);
-    // Retask the crew to a resource, even when it is already gathering another one: a carrying worker
-    // delivers its load before starting on the new node.
-    const retask = (ids: number[], resource: string) => {
+    const canal = g.resolveMissionPoint({ ref: 'canal', dx: 0, dz: 0 }) as { x: number; z: number };
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center' && !b.dead) as any;
+    const workers = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    if (!center || workers().length < 4) return { setup: false };
+
+    const order = (unit: any, o: any) =>
+      g.executeCommand({ kind: 'order', unitIds: [unit.id], order: o, clear: true }, false);
+    const at = (id: string) => {
+      const objective = m.def.objectives.find((o: any) => o.id === id);
+      if (!objective)
+        throw new Error(`missing objective ${id}; have ${m.def.objectives.map((o: any) => o.id).join(',')}`);
+      return g.resolveMissionPoint(objective.pos) as { x: number; z: number };
+    };
+    const clay = at('a2_arcilla');
+    const state = (id: string) => bot.state(id);
+    const placed = new Map<string, any[]>();
+    const place = (kind: string, p: { x: number; z: number }, builder: any, size = 3): any => {
+      const spot = g.findFreeSpot(p.x, p.z, size, kind);
+      if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z }, false)) return null;
+      const b = [...g.buildings.values()].find(
+        (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
+      ) as any;
+      if (!b) return null;
+      placed.set(kind, [...(placed.get(kind) ?? []), b]);
+      if (builder && !builder.dead) bot.build([builder.id], b.id);
+      return b;
+    };
+    const waitBuild = (b: any, cap = 180): void => {
+      let waited = 0;
+      while (b && !b.dead && !b.constructionComplete && waited < cap && !bot.ended()) {
+        bot.run(3);
+        waited += 3;
+      }
+    };
+    /** Run until the objective completes, keeping the crew busy each tick. */
+    const wait = (id: string, cap: number, onTick: () => void = () => {}): string => {
+      let waited = 0;
+      while (state(id) !== 'completed' && waited < cap && !bot.ended()) {
+        onTick();
+        bot.run(3);
+        waited += 3;
+      }
+      return state(id);
+    };
+    const train = (unit: string) => {
+      if (center.dead || (center.productionQueue?.length ?? 0) >= 2) return;
+      g.executeCommand({ kind: 'train', buildingId: center.id, unit }, false);
+    };
+    /** The bigger work turns need five hands: train up to `n` before asking for them. */
+    const ensureWorkers = (n: number) => {
+      let waited = 0;
+      while (workers().length < n && waited < 300 && !bot.ended()) {
+        train('worker');
+        bot.run(3);
+        waited += 3;
+      }
+    };
+    /**
+     * Keep the stores above a turn's materials with the spare hands (the last workers), so the crew
+     * already holding a work ring is not pulled away. Retasks explicitly: `bot.gather` leaves a worker
+     * on its current resource.
+     */
+    const forceGather = (ids: number[], resource: string, near: { x: number; z: number }) => {
       for (const id of ids) {
         const u = g.units.get(id);
-        if (!u || u.dead) continue;
-        // A worker carrying a load or walking it to the dropsite finishes its run first: clearing that
-        // order would strand it at the node with no capacity left.
-        if (u.carryCountNow() > 0 || u.orderQueue[0]?.kind === 'deliver') continue;
+        if (!u || u.dead || u.carryCountNow() > 0 || u.orderQueue[0]?.kind === 'deliver') continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
-            (a, b) => Math.hypot(a.pos.x - base.x, a.pos.z - base.z) - Math.hypot(b.pos.x - base.x, b.pos.z - base.z),
+            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
           )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
+        if (node) order(u, { kind: 'gather', entityId: node.id });
       }
     };
-    // Like a player, raise a barracks and keep training warriors: the valley is defended for the whole
-    // mission, not only with the starting column.
-    const barracksSpot = g.findFreeSpot(base.x + 10, base.z - 8, 5);
-    if (barracksSpot)
-      g.executeCommand({ kind: 'place', building: 'barracks', x: barracksSpot.x, z: barracksSpot.z }, false);
-    const barracks = [...g.buildings.values()].find(
-      (b: any) => b.owner === 0 && b.kind === 'barracks' && !b.dead,
-    ) as any;
-    const mason = quarry[0];
-    if (barracks && mason) bot.build([mason.id], barracks.id);
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center' && !b.dead) as any;
-    const train = () => {
-      // Soldiers cost wood the works and the exchange also need: keep a reserve, like a player watching
-      // the store while the barracks trains.
-      const woodSpare = g.players[0].resources.wood > 280;
-      if (barracks?.constructionComplete && !barracks.dead && woodSpare && (barracks.productionQueue?.length ?? 0) < 2)
-        g.executeCommand({ kind: 'train', buildingId: barracks.id, unit: 'soldier' }, false);
-      // Keep a working crew: the raids and the AI's attacks kill workers, and the works and the exchange
-      // still need hands.
-      if (center && !center.dead) {
-        const alive = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker').length;
-        if (alive < 5 && (center.productionQueue?.length ?? 0) < 2)
-          g.executeCommand({ kind: 'train', buildingId: center.id, unit: 'worker' }, false);
-      }
-      for (const u of g.units.values()) {
-        if (u.owner === 0 && !u.dead && u.kind === 'soldier' && !fighters.includes(u)) fighters.push(u);
-        if (u.owner === 0 && !u.dead && u.kind === 'worker' && u.id !== carrier.id && !quarryIds.includes(u.id))
-          quarryIds.push(u.id);
+    const stock = (need: { wood?: number; stone?: number; food?: number }, cap = 600) => {
+      let waited = 0;
+      const short = () =>
+        (need.wood ?? 0) > bot.resources().wood ||
+        (need.stone ?? 0) > bot.resources().stone ||
+        (need.food ?? 0) > bot.resources().food;
+      while (short() && waited < cap && !bot.ended()) {
+        const spare = workers().slice(-4);
+        if (need.stone && spare[0]) forceGather([spare[0].id], 'stone', clay);
+        if (need.stone && spare[1]) forceGather([spare[1].id], 'stone', clay);
+        if (need.wood && spare[2]) forceGather([spare[2].id], 'wood', base);
+        if (need.food && spare[3] && farms[0]) order(spare[3], { kind: 'gather', entityId: farms[0].id });
+        bot.run(3);
+        waited += 3;
       }
     };
-    bot.gather(
-      quarryIds.filter((id) => id !== mason?.id),
-      'stone',
-      base,
-    );
-
-    // Act I: two irrigated plots beside the opened canal, raised by the farmers.
-    const canal = g.resolveMissionPoint({ ref: 'canal', dx: 0, dz: 0 }) as { x: number; z: number };
-    const farmers = quarry.slice(1, 3);
-    const farms: any[] = [];
-    for (const [i, farmer] of farmers.entries()) {
-      const spot = g.findFreeSpot(canal.x - 6 + i * 8, canal.z + 8, 3);
-      if (!spot || !g.executeCommand({ kind: 'place', building: 'farm', x: spot.x, z: spot.z }, false)) continue;
-      const farm = [...g.buildings.values()].find(
-        (b: any) => b.owner === 0 && b.kind === 'farm' && !b.dead && b.pos.x === spot.x && b.pos.z === spot.z,
+    const farmCrew = (farms: any[]) => {
+      const crew = workers().slice(0, farms.length);
+      for (const [i, w] of crew.entries()) {
+        const farm = farms[i];
+        if (farm && !farm.dead && w.orderQueue.length === 0) order(w, { kind: 'gather', entityId: farm.id });
+      }
+    };
+    const gather = (n: number, resource: string, near: { x: number; z: number }) => {
+      bot.gather(
+        workers()
+          .slice(0, n)
+          .map((u) => u.id),
+        resource,
+        near,
       );
-      if (farm) {
-        farms.push(farm);
-        bot.build([farmer.id], farm.id);
+    };
+    const crew = (n: number, p: { x: number; z: number }) => {
+      const ids = workers()
+        .slice(0, n)
+        .map((u) => u.id);
+      bot.move(ids, p.x, p.z);
+      return ids;
+    };
+    /** Send a crew to a work ring once and let the turn run; a player does not re-click every second. */
+    const hold = (id: string, n: number, p: { x: number; z: number }, cap = 300): string => {
+      crew(n, p);
+      let waited = 0;
+      while (state(id) !== 'completed' && waited < cap && !bot.ended()) {
+        bot.run(2);
+        waited += 2;
       }
-    }
-    let sowing = 0;
-    while (bot.state('a1_campos') !== 'completed' && sowing < 150 && !bot.ended()) {
-      bot.run(5);
-      train();
-      sowing += 5;
-    }
-    const sown = bot.state('a1_campos');
+      return state(id);
+    };
 
-    // Act II: the Depósito, the stone haul to the stockpile and the Luna's two work turns.
-    const millSpot = g.findFreeSpot(base.x + 18, base.z + 10, 4);
-    if (millSpot) g.executeCommand({ kind: 'place', building: 'mill', x: millSpot.x, z: millSpot.z }, false);
-    const mill = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'mill' && !b.dead) as any;
-    if (mill && quarry[1]) bot.build([quarry[1].id], mill.id);
-    let millWait = 0;
-    while (mill && !mill.constructionComplete && millWait < 120 && !bot.ended()) {
-      bot.run(5);
-      train();
-      millWait += 5;
+    // Act I: the canal, three irrigated plots, the Depósito and the food reserve.
+    const scoutWorker = workers()[0];
+    order(scoutWorker, { kind: 'move', target: canal });
+    g.toggleCanal();
+    bot.run(1);
+    const farms: any[] = [];
+    for (let i = 0; i < 12 && farms.length < 3; i++) {
+      const farm = place('farm', { x: canal.x - 8 + i * 8, z: canal.z + 10 }, workers()[i % workers().length]);
+      if (farm) farms.push(farm);
+      bot.run(0.5);
     }
-    // The starting food and wood already cover their share; the stone for the adobes is quarried.
-    let making = 0;
-    let first = true;
-    while (bot.resources().stone < 260 && making < 480 && !bot.ended()) {
-      for (const id of quarryIds) {
-        const u = g.units.get(id);
-        if (!u || u.dead || (!first && u.orderQueue.length > 0)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - base.x, a.pos.z - base.z) - Math.hypot(b.pos.x - base.x, b.pos.z - base.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-      first = false;
-      bot.run(3);
-      train();
-      making += 3;
-    }
-    const deposito = bot.state('a2_deposito');
-    const acopio = bot.state('a2_acopio');
-    const start = m.callableAt('moche_huaca_luna')[0];
-    if (!start?.ready) {
+    for (const farm of farms) waitBuild(farm);
+    // The Depósito sits by the clay bank, as a player shortens the adobe haul.
+    const mill = place('mill', { x: clay.x - 12, z: clay.z - 10 }, workers()[0]);
+    waitBuild(mill);
+    const sown = state('a1_campos');
+    const fed = wait('a1_comida', 1200, () => {
+      farmCrew(farms);
+      gather(1, 'wood', base);
+      train('worker');
+    });
+
+    // Act II: clay from the bank, the mud turn, the works' stock and the huacas' turns.
+    const clayed = wait('a2_arcilla', 900, () => gather(2, 'stone', clay));
+    if (clayed !== 'completed')
       return {
         setup: true,
-        aborted: 'start not ready',
-        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, bot.state(o.id)])),
-        resources: { ...bot.resources() },
-        time: bot.time(),
+        aborted: 'clay not done',
+        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
+      };
+    const mudAt = at('a2_barro');
+    stock({ wood: 80 });
+    const mud = hold('a2_barro', 2, mudAt, 120);
+    const stocked = wait('a2_acopio', 900, () => {
+      gather(2, 'stone', clay);
+      gather(1, 'wood', base);
+      farmCrew(farms);
+      train('worker');
+    });
+    const startLuna = m.callableAt('moche_huaca_luna')[0];
+    if (!startLuna?.ready) {
+      return {
+        setup: true,
+        aborted: 'Luna start not ready',
+        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
+        resources: bot.resources(),
+        mudProgress: m.getObjectiveProgress('a2_barro'),
+        mudCrew: workers().filter((w) => Math.hypot(w.pos.x - mudAt.x, w.pos.z - mudAt.z) <= 50).length,
       };
     }
-    m.activateObjective(start.def.id);
-    const work = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_obra_relleno').pos);
-    const crewIds = [carrier.id, ...quarryIds];
-    const runWork = (id: string, cap: number) => {
-      let waited = 0;
-      while (bot.state(id) !== 'completed' && waited < cap && !bot.ended()) {
-        bot.move(crewIds, work.x, work.z);
-        bot.run(5);
-        train();
-        waited += 5;
-      }
-    };
-    runWork('a2_obra_relleno', 120);
-    const fill = bot.state('a2_obra_relleno');
+    m.activateObjective(startLuna.def.id);
+    stock({ stone: 100, wood: 50, food: 120 });
+    const lunaAt = at('a2_luna_relleno');
+    ensureWorkers(9);
+    const fill = hold('a2_luna_relleno', 4, lunaAt);
     const phaseAfterFill = g.sitePhase;
-    runWork('a2_obra_templo', 120);
-    const temple = bot.state('a2_obra_templo');
+    ensureWorkers(5);
+    stock({ stone: 120, wood: 60, food: 120 });
+    const temple = hold('a2_luna_nuevo', 5, lunaAt);
     const phaseAfterTemple = g.sitePhase;
-    // The farmers go back to the fields; the carrier waits for the exchange.
-    for (const [i, farmer] of farmers.entries()) {
-      if (farms[i] && !farms[i].dead)
-        g.executeCommand(
-          { kind: 'order', unitIds: [farmer.id], order: { kind: 'gather', entityId: farms[i].id }, clear: true },
-          false,
+    const solAt = at('a2_sol_cuerpo');
+    const startSol = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a2_sol_cuerpo');
+    if (!startSol?.ready)
+      return {
+        setup: true,
+        aborted: 'Sol start not ready',
+        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
+        workers: workers().length,
+        offer: m.callableAt('moche_huaca_sol').map((c: any) => [c.def.id, c.ready]),
+      };
+    m.activateObjective(startSol.def.id);
+    stock({ stone: 100, wood: 50, food: 120 });
+    const solBody = hold('a2_sol_cuerpo', 4, solAt);
+
+    // Act III: the city's houses and workshops, stored food and the Sol's summit.
+    const builders = workers();
+    // The residential sector west/south of the urban core, inside the mission's house zone.
+    const houseSpots = [
+      { x: 143, z: 150 },
+      { x: 143, z: 158 },
+      { x: 143, z: 166 },
+      { x: 143, z: 174 },
+      { x: 166, z: 170 },
+      { x: 166, z: 178 },
+    ];
+    for (const [i, spot] of houseSpots.entries()) {
+      const house = place('house', spot, builders[i % builders.length], 2);
+      waitBuild(house, 120);
+    }
+    const ceramic = place('smelter', { x: 188, z: 162 }, builders[0], 2);
+    waitBuild(ceramic);
+    const textile = place('sawmill', { x: 205, z: 160 }, builders[1], 2);
+    waitBuild(textile);
+    const surplus = wait('a3_excedente', 900, () => {
+      farmCrew(farms);
+      gather(1, 'wood', base);
+      train('worker');
+    });
+    ensureWorkers(5);
+    const summit = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a3_sol_cumbre');
+    if (!summit?.ready) {
+      const solPos = at('a2_sol_cuerpo');
+      return {
+        setup: true,
+        aborted: 'summit not ready',
+        states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
+        houses: placed.get('house')?.length ?? 0,
+        ceramics: placed.get('smelter')?.length ?? 0,
+        textiles: placed.get('sawmill')?.length ?? 0,
+        solWalkable: g.pathfinder.isWalkable(solPos.x, solPos.z),
+        solCrew: workers().filter((w) => Math.hypot(w.pos.x - solPos.x, w.pos.z - solPos.z) <= 18).length,
+        solProgress: m.getObjectiveProgress('a2_sol_cuerpo'),
+        res: bot.resources(),
+      };
+    }
+    m.activateObjective(summit.def.id);
+    stock({ stone: 120, wood: 60, food: 120 });
+    const summitAt = at('a3_sol_cumbre');
+    const solSummit = hold('a3_sol_cumbre', 5, summitAt);
+    const phaseAfterSummit = g.sitePhase;
+
+    // Act IV: the friezes, the ceremony, the metallurgy, the plaza and the exchange.
+    ensureWorkers(6);
+    stock({ stone: 120, wood: 70, food: 140 });
+    const renovationAt = at('a4_renovacion');
+    m.activateObjective('a4_renovacion');
+    const renovation = hold('a4_renovacion', 5, renovationAt);
+    const ceremonyAt = at('a4_ceremonia');
+    const ceremony = hold('a4_ceremonia', 3, ceremonyAt, 120);
+    stock({ wood: 220, food: 120 });
+    const barracks = place('barracks', { x: 210, z: 185 }, workers()[0], 3);
+    waitBuild(barracks, 240);
+    if (!barracks?.constructionComplete) place('barracks', { x: 175, z: 188 }, workers()[0], 3);
+    waitBuild(placed.get('barracks')?.at(-1), 240);
+    let techWait = 0;
+    while (state('a4_metalurgia') !== 'completed' && techWait < 300 && !bot.ended()) {
+      bot.research('moche_metallurgy');
+      bot.run(3);
+      techWait += 3;
+    }
+    const metallurgy = state('a4_metalurgia');
+    stock({ wood: 200, food: 120 });
+    const marketAt = at('a4_feria');
+    const market = place('market', marketAt, workers()[0], 3);
+    waitBuild(market, 240);
+    let feriaWait = 0;
+    while (state('a4_feria') !== 'completed' && feriaWait < 120 && !bot.ended()) {
+      bot.run(2);
+      feriaWait += 2;
+    }
+    const plazaBuilt = state('a4_feria');
+    // Caravans from the plaza carry the basket to the urban core.
+    for (let i = 0; i < 2; i++) {
+      let tries = 0;
+      while (
+        market &&
+        !market.dead &&
+        [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead).length < i + 1 &&
+        tries < 60 &&
+        !bot.ended()
+      ) {
+        g.executeCommand({ kind: 'train', buildingId: market.id, unit: 'caravan' }, false);
+        bot.run(3);
+        tries += 3;
+      }
+    }
+    const caravans = [...g.units.values()].filter(
+      (u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead,
+    ) as any[];
+    // The exchange spends the basket (80 wood, 80 adobes) and food; keep a margin in the plaza store.
+    stock({ wood: 140, stone: 180, food: 120 });
+    const core = at('obj_intercambio');
+    if (caravans.length >= 2)
+      bot.move(
+        caravans.slice(0, 2).map((u) => u.id),
+        core.x,
+        core.z,
+      );
+    let tradeWait = 0;
+    while (state('obj_intercambio') !== 'completed' && tradeWait < 300 && !bot.ended()) {
+      if (caravans.length >= 2)
+        bot.move(
+          caravans.slice(0, 2).map((u) => u.id),
+          core.x,
+          core.z,
         );
+      bot.run(2);
+      tradeWait += 2;
     }
-    for (const farmer of farmers) quarryIds.splice(quarryIds.indexOf(farmer.id), 1);
+    const trade = state('obj_intercambio');
+    bot.run(20);
 
-    // Act III: the plaza hold needs 90 s; the quarry works the silver mines in parallel.
-    let waited = 0;
-    while (bot.state('obj_huacas') !== 'completed' && waited < 220 && !bot.ended()) {
-      bot.run(5);
-      train();
-      fight(anchor.x, anchor.z);
-      retask(quarryIds, 'silver');
-      waited += 5;
-    }
-    const held = bot.state('obj_huacas');
-
-    // Bring the stores up for the Act IV buildings and the exchange: the barracks, the mill and the smelter
-    // have already spent most of the opening wood.
-    let stocking = 0;
-    while ((bot.resources().wood < 340 || bot.resources().silver < 800) && stocking < 600 && !bot.ended()) {
-      retask(quarryIds, bot.resources().wood < 400 ? 'wood' : 'silver');
-      bot.run(5);
-      train();
-      stocking += 5;
-    }
-
-    // Act IV: the Moche metallurgy at the barracks, the Plaza de intercambio, then the hand-over at the core.
-    let builder = [...g.units.values()].find(
-      (u: any) => u.owner === 0 && !u.dead && u.kind === 'worker' && u.id !== carrier.id,
-    ) as any;
-    const feria = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_feria').pos);
-    const marketSpot = g.findFreeSpot(feria.x, feria.z, 4);
-    if (marketSpot) g.executeCommand({ kind: 'place', building: 'market', x: marketSpot.x, z: marketSpot.z }, false);
-    const market = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'market' && !b.dead) as any;
-    if (market && builder) bot.build([builder.id], market.id);
-    let marketWait = 0;
-    while (market && !market.constructionComplete && marketWait < 120 && !bot.ended()) {
-      if (!builder || builder.dead) {
-        builder = [...g.units.values()].find(
-          (u: any) => u.owner === 0 && !u.dead && u.kind === 'worker' && u.id !== carrier.id,
-        ) as any;
-        if (builder) bot.build([builder.id], market.id);
-      }
-      bot.run(5);
-      train();
-      marketWait += 5;
-    }
-    let researched = false;
-    let workshopWait = 0;
-    while (
-      (!researched || bot.state('a4_metalurgia') !== 'completed' || bot.state('a4_feria') !== 'completed') &&
-      workshopWait < 240 &&
-      !bot.ended()
-    ) {
-      if (!researched) researched = bot.research('moche_metallurgy');
-      bot.run(5);
-      train();
-      bot.gather(quarryIds, 'silver', base);
-      workshopWait += 5;
-    }
-    const metalurgia = bot.state('a4_metalurgia');
-    const plaza = bot.state('a4_feria');
-    const core = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'obj_intercambio').pos);
-    // The plaza fight can cost the carrier: like a player, send another worker once the plaza is held.
-    if (carrier.dead) {
-      const spare = quarry.find((u) => !u.dead);
-      if (spare) {
-        carrier = spare;
-        quarryIds.splice(quarryIds.indexOf(spare.id), 1);
-      }
-    }
-    fight(anchor.x, anchor.z);
-    // The optional 400 is a separate hand-over at the plaza; the required 250 closes the mission at the core.
-    const deliverAt = (heritage: string, objectiveId: string, point: { x: number; z: number }, cap = 600) => {
-      let handed = 0;
-      let extra = 0;
-      while (bot.state(objectiveId) !== 'completed' && extra < cap && !bot.ended()) {
-        if (carrier.dead) {
-          const spare = quarry.find((u) => !u.dead);
-          if (spare) {
-            carrier = spare;
-            quarryIds.splice(quarryIds.indexOf(spare.id), 1);
-          }
-        }
-        if (!carrier.dead && Math.hypot(carrier.pos.x - point.x, carrier.pos.z - point.z) > 20)
-          bot.move([carrier.id], point.x, point.z);
-        if (bot.deliver(heritage)) handed++;
-        bot.run(0.25);
-        if (Math.round(extra * 4) % 20 === 0) {
-          // Only idle workers are sent, to the silver near the camp: clearing a walker's order every tick
-          // would reset its approach, and the nodes by the site can sit inside the keepout.
-          bot.gather(quarryIds, 'silver', base);
-          train();
-        }
-        extra += 0.25;
-      }
-      return handed;
-    };
-    // The optional 400 at the plaza is reachable before the required 250 (tests/moche-acts.test.ts
-    // completes it); the playtest walks the required path to the victory and leaves the optional open.
-    bot.move([carrier.id], core.x, core.z);
-    bot.run(5);
-    const handed = deliverAt('moche_nucleo_urbano', 'obj_intercambio', core);
-    const required = m.getObjectiveState('obj_intercambio');
-    const optional = m.getObjectiveState('bonus_intercambio');
-    m.update(1 / 60, bot.time());
     return {
       setup: true,
+      canal: state('obj_canal'),
       sown,
-      deposito,
-      acopio,
+      fed,
+      clayed,
+      mud,
+      stocked,
       fill,
       temple,
       phaseAfterFill,
       phaseAfterTemple,
-      held,
-      metalurgia,
-      plaza,
-      handed,
+      solBody,
+      surplus,
+      solSummit,
+      phaseAfterSummit,
+      renovation,
+      ceremony,
+      metallurgy,
+      plaza: plazaBuilt,
+      trade,
+      caravans: caravans.length,
       minutes: Math.round(bot.time() / 6) / 10,
-      required,
-      optional,
-      optionalProgress: new Map(m.toSave().delivered ?? []).get('bonus_intercambio') ?? 0,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      canal: bot.state('obj_canal'),
       won: m.won as boolean | null,
     };
   });
 
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.aborted, JSON.stringify(out)).toBeUndefined();
-  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
-  expect(out.site).toBe('moche_site');
   expect(out.canal, JSON.stringify(out)).toBe('completed');
   expect(out.sown, JSON.stringify(out)).toBe('completed');
-  expect(out.deposito, JSON.stringify(out)).toBe('completed');
-  expect(out.acopio, JSON.stringify(out)).toBe('completed');
+  expect(out.fed, JSON.stringify(out)).toBe('completed');
+  expect(out.clayed, JSON.stringify(out)).toBe('completed');
+  expect(out.mud, JSON.stringify(out)).toBe('completed');
+  expect(out.stocked, JSON.stringify(out)).toBe('completed');
   expect(out.fill, JSON.stringify(out)).toBe('completed');
   expect(out.temple, JSON.stringify(out)).toBe('completed');
   expect(out.phaseAfterFill).toBe('new_temple_fill');
   expect(out.phaseAfterTemple).toBe('new_temple');
-  expect(out.held, JSON.stringify(out)).toBe('completed');
-  expect(out.metalurgia, JSON.stringify(out)).toBe('completed');
+  expect(out.solBody, JSON.stringify(out)).toBe('completed');
+  expect(out.surplus, JSON.stringify(out)).toBe('completed');
+  expect(out.solSummit, JSON.stringify(out)).toBe('completed');
+  expect(out.phaseAfterSummit).toBe('sol_second');
+  expect(out.renovation, JSON.stringify(out)).toBe('completed');
+  expect(out.ceremony, JSON.stringify(out)).toBe('completed');
+  expect(out.metallurgy, JSON.stringify(out)).toBe('completed');
   expect(out.plaza, JSON.stringify(out)).toBe('completed');
-  expect(out.handed, JSON.stringify(out)).toBeGreaterThanOrEqual(5);
-  expect(out.required, JSON.stringify(out)).toBe('completed');
-  expect(out.optional, 'the 400 optional stays open for the player').toBe('activo');
-  expect(out.optionalProgress, 'the optional is a separate hand-over at the plaza').toBe(0);
+  expect(out.caravans, JSON.stringify(out)).toBeGreaterThanOrEqual(2);
+  expect(out.trade, JSON.stringify(out)).toBe('completed');
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min` });
-  // The four-act path (docs/design/moche-model-mission.md): the bot never idles. Lock the measured band so a
-  // change that collapses an act back into a hand-over, or stalls one, is caught.
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(12);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(35);
+  // The four-act path (docs/design/moche-model-mission.md) keeps a measured band so a regression shows.
+  // The bot hauls inefficiently (~72 min); the band tracks its path, not the human 30–40 min target.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(30);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(110);
   expect(errors).toEqual([]);
 });
 

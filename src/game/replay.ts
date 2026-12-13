@@ -29,9 +29,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * turns; 81: Los reductos in four acts, with the truce's fascine trench and the field ambulance raised by
  * deliveries and work turns; 82: El brujo de los Andes in four acts, with the galgas above the pass and the
  * communities' depot raised by deliveries and work turns; 83: Moche in four acts, with the Luna's
- * Depósito-fed works and the urban-core exchange).
+ * Depósito-fed works and the urban-core exchange; 84: the Moche valley rebuild, with adobe turns on both
+ * huacas, the city's workshops and the caravans' exchange).
  */
-export const REPLAY_VERSION = 83;
+export const REPLAY_VERSION = 84;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

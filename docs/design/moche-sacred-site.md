@@ -62,30 +62,38 @@ and **not** a historical photograph.
 
 ## Phases and life
 
-The site follows one rebuild of the Huaca de la Luna (`MOCHE_PHASE_PLAN`), driven by the mission's triggers:
+The site follows the Luna's rebuild plus the Sol's amplification and the city's growth (`MOCHE_PHASE_PLAN`),
+driven by the mission's triggers:
 
 | Phase | Trigger | What changes | Crews (presentation-only rigs) |
 | --- | --- | --- | --- |
 | `old_temple` | start | The older temple (five painted tiers) in use | Townspeople between the urban core and the plaza |
-| `adobe_yard` | canal opened | The adobe yard appears south of the Luna | Adobe makers at the pit, rows and stacks |
-| `new_temple_fill` | first work turn | The fill encases the old temple; its upper tiers still show | Carriers haul adobes from the yard to the Luna |
-| `new_temple` | second work turn | The new temple: seven painted tiers, long ramp | A procession up the avenue to the ramp, with llamas |
+| `adobe_yard` | irrigated plots ready | The adobe yard appears south of the Luna | Adobe makers at the pit, rows and stacks |
+| `new_temple_fill` | Luna's first work turn | The fill encases the old temple; its upper tiers still show | Carriers haul adobes from the yard to the Luna |
+| `new_temple` | Luna's second work turn | The Templo Nuevo, seven painted tiers and long ramp, **east** of the old one | A procession up the avenue and round to the new temple |
+| `sol_first` | Sol's first work turn | The Huaca del Sol rises with its first body and ramp | Carriers and builders at the Sol |
+| `sol_second` | Sol's summit turn | The Sol's upper platform and summit | Procession to the Sol |
+| `renovation` | frieze turn | The Luna's façade is repainted | Painters and attendants |
+| `late` | final transformation | The drought tint and the late city | Fewer people; the city in decline |
 
-The fill and the new temple rise with the work turn's timer (`ArchPlacement.grows`,
+The fill, the Templo Nuevo and the Sol rise with their work turn's timer (`ArchPlacement.grows`,
 `Game.workCity.setRising`). The crews are `SiteCrew` rigs (`MOCHE_CREWS` in `mocheChimuCity.ts`, spawned in
-`WorldViewDecor`): never units, obstacles or selectable. Heritage cards: the Sol, the Luna, the plaza, the
-façade of the friezes, the urban core, the adobe yard (from `adobe_yard`) and the canal.
+`WorldViewDecor`): never units, obstacles or selectable. Heritage cards: the Sol, the Luna, the Templo Nuevo
+(from `new_temple`), the plaza, the façade of the friezes, the urban core, the adobe yard (from `adobe_yard`)
+and the canal.
 
 ## Mission flow
 
-1. Open the valley canal; the water improves nearby farm yield and feeds the adobe yard.
-2. Build the Depósito, sow the plots and gather the works' stock; press «Iniciar construcción» on the Luna
-   and run the two work turns (the fill and the new temple).
-3. Move units into Plaza 1 and hold it for 90 seconds while Recuay waves pressure the site.
-4. Research the Moche metallurgy, build the Plaza de intercambio and hand the 250 goods over at the urban
-   core, between the workshops; the 400 optional exchange is a separate hand-over at the plaza.
-5. The epilogue connects Moche's regional power with its fragmentation after
-   c. 800–850 CE.
+1. Explore to the river intake and open the valley canal; the water improves nearby farm yield and feeds the
+   adobe yard.
+2. Sow three irrigated plots, build the Depósito and store food.
+3. Gather clay, prepare the mud with two workers and stock adobes, wood and food.
+4. Press «Iniciar construcción» on the Luna and run its two work turns (the fill and the Templo Nuevo east);
+   then start the Sol's first body.
+5. Raise the city's houses and workshops, store food and crown the Sol.
+6. Renew the Luna's friezes, hold the ceremony, learn the metallurgy, open the Plaza de intercambio and run
+   the caravan exchange at the urban core.
+7. The epilogue connects Moche's regional power with its fragmentation after c. 800–850 CE.
 
 ## Implementation
 

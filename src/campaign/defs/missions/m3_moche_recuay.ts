@@ -1,154 +1,143 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { MOCHE_MAP_SIZE, mocheLength } from '../../../model/defs/mocheSite';
-import { MOCHE_CITY_ANCHOR, MOCHE_LUNA_WORKS, MOCHE_URBAN_CORE } from '../../../model/defs/mocheChimuCity';
+import {
+  MOCHE_CITY_ANCHOR,
+  MOCHE_HUACA_SOL_ANCHOR,
+  MOCHE_LUNA_WORKS,
+  MOCHE_URBAN_CORE,
+} from '../../../model/defs/mocheChimuCity';
 
-// Recuay's camp, its label and its terrain pad sit on the same anchor so they cannot drift apart. The
-// Recuay heartland is the Callejón de Huaylas, south-east of the Moche valley (Lau 2004): the camp and
-// its columns come from the south-east, along the route toward Áncash.
-const MOCHE_ENEMY_ANCHOR = { x: 0.8, z: 0.74 } as const;
-// The Moche valley base and the huacas' site focus (map fractions), shared by the layout and the cinema map.
+// The Moche valley reads west to east: the sea and the fishing hamlet, the irrigated fan and the
+// community, the huacas terrace at the foot of Cerro Blanco, and the sierra route in the south-east.
 const MOCHE_BASE = { x: 0.3, z: 0.66 } as const;
 const MOCHE_SITE_FOCUS = { x: 0.62, z: 0.38 } as const;
-const MOCHE_CANAL = { x: 0.45, z: 0.56 } as const;
-// The plaza the columns must reach: Plaza 1 in front of the Huaca de la Luna (MOCHE_CITY_ANCHOR), the same
-// point the huacas hold defends.
-const MOCHE_PLAZA = { dx: MOCHE_CITY_ANCHOR.x, dz: MOCHE_CITY_ANCHOR.z } as const;
-// The Luna's working tiers on the plaza, where the temple works start.
-const MOCHE_LUNA = { dx: MOCHE_LUNA_WORKS.x, dz: MOCHE_LUNA_WORKS.z } as const;
-// The urban core's workshops, where the elite exchange is handed over (the temple is not a market).
-const MOCHE_CORE = { dx: MOCHE_URBAN_CORE.x, dz: MOCHE_URBAN_CORE.z } as const;
-// The Plaza de intercambio the player raises beside the core in act IV, west of the site's build keepout
-// and on the buildable valley edge.
-const MOCHE_FERIA = { ref: 'site' as const, dx: -mocheLength(47), dz: mocheLength(23) };
-// The works' stone: outcrops on the south-east apron of the huacas terrace, a short haul to the adobe yard.
-const MOCHE_QUARRIES = [
-  { x: 240, z: 186 },
-  { x: 250, z: 192 },
-  { x: 232, z: 194 },
-] as const;
-const MOCHE_QUARRIES_CENTER = {
-  x: MOCHE_QUARRIES.reduce((sum, q) => sum + q.x, 0) / MOCHE_QUARRIES.length,
-  z: MOCHE_QUARRIES.reduce((sum, q) => sum + q.z, 0) / MOCHE_QUARRIES.length,
-} as const;
-const MOCHE_QUARRIES_RADIUS = 30;
-// Where the three Recuay columns enter the valley (south-east and east of the huacas, from the sierra
-// route toward Áncash): the dry quebrada south-east, the flank behind Cerro Blanco and the valley south.
-const MOCHE_COLUMN_SOUTHEAST = { ref: 'site' as const, dx: mocheLength(26), dz: mocheLength(34) };
-const MOCHE_COLUMN_EAST = { ref: 'site' as const, dx: mocheLength(34), dz: mocheLength(2) };
-const MOCHE_COLUMN_SOUTH = { ref: 'site' as const, dx: mocheLength(8), dz: mocheLength(48) };
-// The Moche river runs north of the huacas (scripts/build_moche_heightmap.py) and Cerro Blanco rises
-// behind the Huaca de la Luna (Uceda & Morales 2010).
-const MOCHE_RIVER_LABEL = { x: 0.4, z: 0.12 } as const;
+const MOCHE_RIVER_LABEL = { x: 0.42, z: 0.1 } as const;
 const MOCHE_CERRO_BLANCO = { x: 0.87, z: 0.36 } as const;
+// The canal's intake is on the river; its contour runs past the huacas' west side into the fields.
+const MOCHE_CANAL = { x: 0.42, z: 0.52 } as const;
+const MOCHE_CANAL_PATH = [
+  { x: 0.5, z: 0.11 },
+  { x: 0.48, z: 0.2 },
+  { x: 0.45, z: 0.3 },
+  { x: 0.43, z: 0.42 },
+  { x: 0.42, z: 0.52 },
+  { x: 0.4, z: 0.62 },
+  { x: 0.36, z: 0.7 },
+  { x: 0.31, z: 0.74 },
+] as const;
+// The clay bank in the irrigated fan west of the huacas: earth for the moulded adobes, far from the
+// optional sierra frontier so the adobe crews are not raided while the player ignores that episode.
+const MOCHE_CLAY = { x: 0.45, z: 0.65 } as const;
+const MOCHE_CLAY_RADIUS = mocheLength(28);
+// The residential sector west of the urban core, where the city's dwellings may rise.
+const MOCHE_HOUSE_ZONE = { x: 0.48, z: 0.52, rx: 0.055, rz: 0.065 } as const;
+// The workshop quarter south of the urban core, on reserved plots inside the site keepout.
+const MOCHE_WORKSHOPS = { x: 0.6, z: 0.5 } as const;
+// The exchange plaza on the valley edge south of the site keepout (a market cannot rise inside it).
+const MOCHE_FERIA = { x: 0.6, z: 0.58 } as const;
+// Reserved plots for the ceramic and textile workshops (world metres), clear of the urban blockers.
+const MOCHE_WORKSHOP_PLOTS = [
+  { x: 188, z: 162, w: 12, d: 12, label: 'Solar reservado para el taller de cerámica', allows: BuildingKind.SMELTER },
+  { x: 205, z: 160, w: 12, d: 12, label: 'Solar reservado para el taller textil', allows: BuildingKind.SAWMILL },
+] as const;
+// The sierra route, where the optional frontier episode plays; the Recuay camp sits beyond it.
+const MOCHE_ENEMY_ANCHOR = { x: 0.82, z: 0.72 } as const;
+const MOCHE_FRONTIER = { x: 0.74, z: 0.66 } as const;
+// Open apron west of the Huaca del Sol, where the crews work instead of on the monument's own mass.
+const MOCHE_SOL_WORKS = { x: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), z: MOCHE_HUACA_SOL_ANCHOR.z } as const;
 
-/** World metres of a map fraction or of a point relative to the site, for the cinema map. */
+/** World metres of a map fraction, for the anchors that are not heritage points. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
-const MOCHE_SITE_AT = world(MOCHE_SITE_FOCUS);
-const atSite = (p: { dx: number; dz: number }) => ({ x: MOCHE_SITE_AT.x + p.dx, z: MOCHE_SITE_AT.z + p.dz });
-const MOCHE_BASE_AT = world(MOCHE_BASE);
-const MOCHE_ENEMY_AT = world(MOCHE_ENEMY_ANCHOR);
-const MOCHE_CANAL_AT = world(MOCHE_CANAL);
-const MOCHE_PLAZA_AT = MOCHE_CITY_ANCHOR;
-// The Luna's monumental project, as at Caral and Chavín: the Depósito feeds the crew and gives up the
-// turn's adobes (stone) and timber; the timer pauses (it does not reset) when the store runs short.
+const MOCHE_CLAY_AT = world(MOCHE_CLAY);
+const MOCHE_FRONTIER_AT = world(MOCHE_FRONTIER);
+const MOCHE_HOUSE_AT = world(MOCHE_HOUSE_ZONE);
+const MOCHE_WORKSHOPS_AT = world(MOCHE_WORKSHOPS);
+const MOCHE_FERIA_AT = world(MOCHE_FERIA);
+
+// The huacas' monumental project, as at Caral: the Depósito feeds the crew and gives up the turn's
+// adobes and timber; the timer pauses (it does not reset) when the store runs short.
 const MOCHE_TURN_TIME = 20;
 const MOCHE_CREW_FOOD = 1.5;
-const MOCHE_FILL_MATERIALS = { stone: 120, wood: 40 } as const;
-const MOCHE_TEMPLE_MATERIALS = { stone: 140, wood: 60 } as const;
+/** One adobe-making turn at the yard: the crew prepares mud and moulds a batch. */
+const MOCHE_MUD_WOOD = 20;
+const MOCHE_MUD_TIME = 15;
+const MOCHE_FILL_MATERIALS = { stone: 60, wood: 20 } as const;
+const MOCHE_TEMPLE_MATERIALS = { stone: 80, wood: 30 } as const;
+const MOCHE_SOL_BODY_MATERIALS = { stone: 60, wood: 20 } as const;
+const MOCHE_SOL_SUMMIT_MATERIALS = { stone: 80, wood: 30 } as const;
+const MOCHE_RENOVATION_MATERIALS = { stone: 70, wood: 35 } as const;
 /** The project's materials, all in the Depósito before the works start. Game quantities, not a volume. */
-const MOCHE_WORKS_STOCK = { stone: 260, wood: 100, food: 80 } as const;
+const MOCHE_WORKS_STOCK = { stone: 160, wood: 80, food: 120 } as const;
 
-function mocheWorkTurn(materials: { stone?: number; wood?: number }) {
+function mocheWorkTurn(materials: { stone?: number; wood?: number }, minUnits = 4) {
   return {
     time: MOCHE_TURN_TIME,
+    minUnits,
     consume: { resource: 'food', perSecond: MOCHE_CREW_FOOD, store: BuildingKind.MILL, materials },
   } as const;
 }
 
 export const m3MocheRecuay: MissionDef = {
   id: 'm3_moche_recuay',
-  title: 'La Frontera de los Valles',
-  // The overlap of the southern Moche (to c. 800–850 d.C.) and Recuay (c. 1–700 d.C., Lau 2004).
-  subtitle: 'Intermedio Temprano · c. 300–650 d.C.',
+  title: 'La Ciudad de las Huacas',
+  subtitle: 'Intermedio Temprano · c. 100–800 d.C.',
   history:
-    'Los señores del valle de Moche dominan Chicama, Moche y Virú, y extienden su poder hacia el sur, hasta Santa y Nepeña, donde chocan con los pueblos recuay de la sierra de Áncash. La misión condensa ese frente lejano en el valle de las huacas.\n' +
-    'Asegura los valles y sus canales, defiende las huacas y sostén el intercambio de élite con la sierra.',
+    'En el valle bajo del río Moche, en la costa norte, una comunidad crece entre campos irrigados, talleres y las Huacas del Sol y de la Luna. El agua del río se reparte por canales; el barro del valle se vuelve adobe; y el adobe levanta los templos.\n' +
+    'Vive cuatro momentos: el valle y el agua, los constructores de adobe, la ciudad de las huacas y el poder, el intercambio y la transformación.',
   victory:
-    'Los señores del valle de Moche consolidan su dominio sobre los valles del sur de la costa norte. Sus huacas y su cerámica marcan el apogeo del Intermedio Temprano.',
-  defeat: 'Los valles caen ante las incursiones de la sierra y el poder moche se desmorona.',
+    'El centro de las Huacas de Moche alcanza su apogeo: el valle irrigado, los talleres y los templos sostenidos por el trabajo comunal. Hacia 800–850 d.C. el poder moche se fragmenta; el juego no atribuye ese cambio a una sola causa.',
+  defeat: 'El valle no logra sostener su comunidad ni sus templos.',
   period: HistoricalPeriod.EARLY_INTERMEDIATE,
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los valles moche',
-  // Played as a letterboxed film (scripts/capture_cinema.mjs): the huacas at dusk, a map drawn from this
-  // mission's own geometry (the base, the river, the canal, the plaza and the three Recuay columns' entry points),
-  // then the Moche line at the plaza. It does not tell the outcome: the act cards and the epilogue do.
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'VALLE DE MOCHE · c. 300–650 d.C.',
-      title: 'La Frontera de los Valles',
-      text: 'Los señores de Moche dominan Chicama, Moche y Virú. Los canales llevan el agua del río Moche a los campos: de ella viven las huacas y el poder del valle.',
-      seconds: 10,
+      kicker: 'VALLE DE MOCHE · c. 100–800 d.C.',
+      title: 'El valle de las huacas',
+      text: 'El río Moche baja de los Andes, cruza el desierto costero y llega al mar. Con canales, el agua convierte la arena en campos; con barro, el valle levanta sus templos.',
+      seconds: 12,
       source: 'docs/historia/campanas/moche_recuay.md',
       image: 'media/moche/cine-huacas.webp',
       motion: 'push',
     },
     {
-      kicker: 'LA FRONTERA SUR',
-      title: 'La presión recuay',
-      text: 'Los recuay, de la sierra de Áncash, chocan con los moche en Santa y Nepeña, la frontera sur. El mapa acerca ese frente a las huacas: defender los valles y mantener abierto el intercambio, no una batalla única.',
+      kicker: 'ENTRE EL DESIERTO Y EL RÍO',
+      title: 'Un valle que hay que repartir',
+      text: 'La Huaca del Sol y la Huaca de la Luna se alzan a los pies del Cerro Blanco. Entre ellas crece el núcleo urbano de talleres y conjuntos: el centro que organiza el agua, la producción y el poder.',
       seconds: 13,
       source: 'docs/historia/campanas/moche_recuay.md',
       map: {
-        // From the river to the Recuay camp south-east, wide enough for the three columns' entry points.
-        // The former 256 m view stretches with the map.
-        view: { x: 60, z: 30, size: 220 },
+        view: { x: 60, z: 30, size: 260 },
         marks: [
-          { x: MOCHE_SITE_AT.x - 14, z: MOCHE_SITE_AT.z + 16, label: 'Huacas', side: 'place' },
-          { x: world(MOCHE_RIVER_LABEL).x, z: world(MOCHE_RIVER_LABEL).z + 6, label: 'Río Moche', side: 'place' },
-          { x: MOCHE_CANAL_AT.x, z: MOCHE_CANAL_AT.z + 8, label: 'Canal', side: 'place' },
-          { x: MOCHE_BASE_AT.x, z: MOCHE_BASE_AT.z + 8, label: 'Moche', side: 'player', delay: 0.6 },
-          { x: MOCHE_ENEMY_AT.x, z: MOCHE_ENEMY_AT.z, label: 'Recuay', side: 'enemy', delay: 0.9 },
+          { x: world(MOCHE_SITE_FOCUS).x, z: world(MOCHE_SITE_FOCUS).z, label: 'Huacas', side: 'place' },
+          { x: world(MOCHE_RIVER_LABEL).x, z: world(MOCHE_RIVER_LABEL).z, label: 'Río Moche', side: 'place' },
+          { x: world(MOCHE_CLAY).x, z: world(MOCHE_CLAY).z, label: 'Arcilla', side: 'place' },
+          { x: world(MOCHE_BASE).x, z: world(MOCHE_BASE).z + 8, label: 'Comunidad', side: 'player', delay: 0.6 },
         ],
         routes: [
           {
             side: 'player',
-            label: 'Al valle',
-            points: [
-              { x: MOCHE_BASE_AT.x + 6, z: MOCHE_BASE_AT.z - 4 },
-              { x: MOCHE_CANAL_AT.x, z: MOCHE_CANAL_AT.z },
-              { x: MOCHE_PLAZA_AT.x - 6, z: MOCHE_PLAZA_AT.z + 6 },
-            ],
-            delay: 1.2,
-          },
-          {
-            side: 'enemy',
-            label: 'Quebrada del sureste',
-            points: [atSite(MOCHE_COLUMN_SOUTHEAST), MOCHE_PLAZA_AT],
-            delay: 3,
-          },
-          {
-            side: 'enemy',
-            points: [atSite(MOCHE_COLUMN_SOUTH), MOCHE_PLAZA_AT],
-            delay: 4.4,
+            label: 'Canal',
             dashed: true,
+            points: MOCHE_CANAL_PATH.map((p) => world(p)),
+            delay: 1.4,
           },
           {
-            side: 'enemy',
-            label: 'Flanco este',
-            points: [atSite(MOCHE_COLUMN_EAST), MOCHE_PLAZA_AT],
-            delay: 5.4,
-            dashed: true,
+            side: 'player',
+            label: 'Adobes',
+            points: [world(MOCHE_CLAY), MOCHE_CITY_ANCHOR],
+            delay: 3.2,
           },
         ],
       },
     },
     {
       kicker: 'TU MANDO',
-      title: 'El centro del valle',
-      text: 'Entre las huacas del Sol y de la Luna se extiende el núcleo urbano. Abre el canal, siembra chacras regadas y sostén la plaza: sin cosechas no hay adoberos ni obra, y sostener la plaza es sostener el orden del valle frente a la sierra.',
+      title: 'Del barro al templo',
+      text: 'Abre el canal, siembra campos regados y junta el barro: los adobes marcados por cada cuadrilla levantan la Luna y la Sol mientras la ciudad crece entre talleres.',
       seconds: 15,
       source: 'docs/historia/campanas/moche_recuay.md',
       image: 'media/moche/cine-plaza.webp',
@@ -168,19 +157,23 @@ export const m3MocheRecuay: MissionDef = {
       { text: 'Huacas del Sol y de la Luna', ...MOCHE_SITE_FOCUS, kind: 'region' },
       { text: 'Río Moche', ...MOCHE_RIVER_LABEL, kind: 'water' },
       { text: 'Cerro Blanco', ...MOCHE_CERRO_BLANCO, kind: 'region' },
+      { text: 'Tendal de adobes', x: 0.71, z: 0.46, kind: 'region' },
       { text: 'Ruta de la sierra (hacia Áncash)', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, kind: 'region' },
     ],
     base: { ...MOCHE_BASE },
-    // Recuay sits on the sierra route, under the authored label; without this the AI camp landed at random
-    // and could appear next to the huacas.
+    // The Recuay camp sits on the sierra route; it only matters in the optional frontier episode.
     enemyBase: { x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z },
     site: {
       id: 'moche_site',
       y: 6,
       focus: { ...MOCHE_SITE_FOCUS },
       keepout: [{ ...MOCHE_SITE_FOCUS, rx: 0.2, rz: 0.19 }],
-      // The older temple of the Huaca de la Luna; the acts open the adobe yard, raise the fill over the old
-      // temple and finish the new one.
+      // The residential sector the city's families raise inside the archaeological keepout.
+      houseZones: [{ ...MOCHE_HOUSE_ZONE }],
+      // The workshop quarter's plots: only their own building may rise there.
+      reservedPlots: [...MOCHE_WORKSHOP_PLOTS],
+      // The Templo Viejo stands in use; the acts raise the fill, the Templo Nuevo (east), the Sol and the
+      // renovation.
       phase: 'old_temple',
     },
     canal: {
@@ -188,35 +181,34 @@ export const m3MocheRecuay: MissionDef = {
       ...MOCHE_CANAL,
       length: mocheLength(36),
       yaw: 0.08,
+      // From the river intake past the huacas' west side into the fields.
+      path: MOCHE_CANAL_PATH.map((p) => ({ x: p.x, z: p.z })),
+      width: 2.4,
+      irrigationReach: mocheLength(14),
       initiallyOpen: false,
       irrigation: true,
       heritageId: 'moche_canal',
     },
     terrain: {
       flats: [
-        { name: 'Valles de Moche y Chicama', ...MOCHE_BASE, rx: 0.18, rz: 0.14 },
+        { name: 'Valle de Moche', ...MOCHE_BASE, rx: 0.18, rz: 0.14 },
         { name: 'Huacas de Moche', ...MOCHE_SITE_FOCUS, rx: 0.2, rz: 0.17 },
         { name: 'Ruta de la sierra', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, rx: 0.1, rz: 0.08 },
       ],
     },
-    // The works' stone: outcrops on the south-east apron, drawn larger than the scattered stone so they read
-    // from the RTS camera. The stone for the Luna's adobes is a short haul to the yard and the Depósito.
-    quarries: MOCHE_QUARRIES.map((q) => ({
-      x: q.x / MOCHE_MAP_SIZE,
-      z: q.z / MOCHE_MAP_SIZE,
-      amount: 300,
-      scale: 2.4,
-    })),
+    // The highland piece marks the route to the sierra, not a Recuay occupation of the valley.
     decor: { model: 'recuay_pashash', at: 'enemy', dx: mocheLength(10), dz: 0, scale: 1.05 },
   },
   mapOverrides: {
     // The Moche river is carved in the authored heightfield, not by the procedural generator.
     terrain: { terraceChance: 0.08, riverCount: 0 },
-    climate: { aridity: 0.78, moisture: 0.24 },
+    climate: { aridity: 0.78, moisture: 0.28 },
     // The valley's dry forest of algarrobo with riverside willows (Pulgar Vidal 1987, Chala/Yunga): the two
     // species the coastal kit draws, instead of the profile's generic broadleaf.
     vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 } },
-    resources: { tree: 0.45, mine: 0.8, well: 0.35, hunt: 0.25 },
+    // The adobes come from clay banks (the stone slot), not from stone quarries: enough scattered clay
+    // nodes, no large rock outcrops.
+    resources: { tree: 0.45, mine: 0.75, well: 0.35, hunt: 0.25, scatter: 0.55 },
     culturalLandscape: null,
     // A light sand tint: the desert plain stays pale and the irrigated plots keep their green.
     groundTint: '#e2cc9a',
@@ -224,26 +216,24 @@ export const m3MocheRecuay: MissionDef = {
   atmosphere: { fogDensity: 0.0018, sunWarmth: 1.05, skyTint: '#e2d8c6' },
   timeOfDay: 'dusk',
   startingEra: Era.REGIONAL_STATES,
-  // 100 silver: the exchange is a goal to sustain, not a treasury the player can hand over untouched. No
-  // stone: the Luna's adobes have to be quarried, and the Depósito has to gather the project's stock.
-  startingResources: { food: 700, wood: 600, silver: 100, stone: 0 },
+  // No stone: the adobes have to be made. A little silver is a workshop material (the smelter and the
+  // market cost some), never the exchange currency: the exchange is a basket of goods.
+  startingResources: { food: 500, wood: 400, silver: 320, stone: 0 },
   start: {
     enemyOpeningUnits: false,
     // `UnitKind.MUSKETEER` is the legacy id of the basic ranged slot: in this era it renders as a
     // hondero with a sling, not a firearm.
     units: [
-      { kind: UnitKind.SOLDIER, dx: mocheLength(12), dz: mocheLength(4), count: 12 },
-      { kind: UnitKind.MUSKETEER, dx: mocheLength(10), dz: mocheLength(10), count: 8 },
+      { kind: UnitKind.SOLDIER, dx: mocheLength(12), dz: mocheLength(4), count: 10 },
+      { kind: UnitKind.MUSKETEER, dx: mocheLength(10), dz: mocheLength(10), count: 6 },
       { kind: UnitKind.SCOUT, dx: mocheLength(8), dz: mocheLength(8), count: 1 },
     ],
   },
-  // The Recuay camp on the route to the sierra: the optional raid goal targets it.
+  // The Recuay camp on the sierra route: the optional frontier goal targets it.
   mark: [{ tag: 'campamento_recuay', kind: BuildingKind.CENTER, owner: 1 }],
-  // A Recuay camp under pressure, not a skirmish player: no peasant economy behind the waves (its centre
-  // and houses remain).
-  // A field battle on the valley: the Recuay camp keeps the AI's own attacks, which can pull its watch and
-  // columns toward the player's base after their authored move (launchAttack targets a building).
-  enemy: { active: true, difficulty: 'normal', aggression: 1, economy: false },
+  // A camp under pressure, not a skirmish player: no peasant economy behind the waves. Its own attacks
+  // stay off, so the optional frontier episode is the only combat and the player chooses it.
+  enemy: { active: true, difficulty: 'normal', aggression: 0.6, economy: false, attacks: false },
   // The dossier lists Moche warriors and honderos: the bow is not part of this roster.
   allowedUnits: [
     UnitKind.WORKER,
@@ -268,24 +258,34 @@ export const m3MocheRecuay: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.MARKET,
     BuildingKind.INSTITUTE,
-    BuildingKind.WONDER,
   ],
-  allowedTechs: ['irrigation_canal', 'andean_loom', 'silver_metallurgy', 'moche_metallurgy'],
-  // The Depósito is the works' store: it takes food, wood and stone. The centre and the Plaza de
-  // intercambio also take the exchange's silver, so the camp's store keeps the hauls short.
+  // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
+  allowedTechs: ['andean_loom', 'silver_metallurgy', 'moche_metallurgy'],
+  // The Depósito is the works' store: it takes food, wood and adobes (the stone slot). The exchange plaza
+  // takes the basket's goods.
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
-    [BuildingKind.CENTER]: ['food', 'wood', 'silver'],
-    [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
+    [BuildingKind.CENTER]: ['food', 'wood'],
+    [BuildingKind.MARKET]: ['food', 'wood', 'stone'],
   },
   buildingNames: {
     [BuildingKind.INSTITUTE]: 'Casa de los ancestros',
-    [BuildingKind.ARSENAL]: 'Taller de armas',
+    [BuildingKind.ARSENAL]: 'Taller metalúrgico',
+    [BuildingKind.SMELTER]: 'Taller de cerámica',
+    [BuildingKind.SAWMILL]: 'Taller textil',
     [BuildingKind.MARKET]: 'Plaza de intercambio',
     [BuildingKind.MILL]: 'Depósito',
+    [BuildingKind.BARRACKS]: 'Casa del guerrero',
   },
   objectives: [
     // --- Act I: the valley and its water ---
+    {
+      id: 'a1_explorar',
+      kind: 'reach',
+      pos: { ref: 'canal', dx: 0, dz: 0 },
+      radius: mocheLength(22),
+      title: 'Acto I · Sigue el río y encuentra la toma del canal',
+    },
     {
       id: 'obj_canal',
       kind: 'canal_open',
@@ -295,46 +295,71 @@ export const m3MocheRecuay: MissionDef = {
       id: 'a1_campos',
       kind: 'build',
       buildingKind: BuildingKind.FARM,
-      count: 2,
+      count: 3,
       pos: { ref: 'canal', dx: 0, dz: 0 },
-      radius: mocheLength(30),
+      radius: mocheLength(42),
       hidden: true,
       requires: 'obj_canal',
-      title: 'Acto I · Siembra dos chacras regadas junto al canal',
+      title: 'Acto I · Siembra tres chacras regadas junto al canal',
     },
     {
-      id: 'a1_luna',
-      kind: 'inspect',
-      heritageIds: ['moche_huaca_luna'],
-      optional: true,
-      title: 'Acto I · Visita la Huaca de la Luna, el templo principal del valle',
-    },
-    // --- Act II: the Luna's rebuild (Uceda & Morales 2010) ---
-    {
-      id: 'a2_deposito',
+      id: 'a1_deposito',
       kind: 'build',
       buildingKind: BuildingKind.MILL,
       count: 1,
       hidden: true,
       requires: 'a1_campos',
-      title: 'Acto II · Construye un Depósito para la obra y el intercambio',
+      title: 'Acto I · Construye un Depósito para guardar la cosecha y los adobes',
+    },
+    {
+      id: 'a1_comida',
+      kind: 'gather',
+      resource: 'food',
+      // Above the 500 the mission opens with: the reserve has to grow with the farms, not be handed over.
+      count: 800,
+      hidden: true,
+      requires: 'a1_deposito',
+      title: 'Acto I · Guarda 800 de comida para sostener a la comunidad',
+    },
+    // --- Act II: the adobe makers ---
+    {
+      id: 'a2_arcilla',
+      kind: 'gather',
+      resource: 'stone',
+      count: 100,
+      pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z },
+      radius: MOCHE_CLAY_RADIUS,
+      hidden: true,
+      requires: 'a1_comida',
+      title: 'Acto II · Extrae 100 de arcilla y tierra de las canteras del tendal',
+    },
+    {
+      id: 'a2_barro',
+      kind: 'hold',
+      pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z },
+      radius: MOCHE_CLAY_RADIUS,
+      time: MOCHE_MUD_TIME,
+      unitKind: UnitKind.WORKER,
+      minUnits: 2,
+      consume: { resource: 'wood', perSecond: MOCHE_MUD_WOOD / MOCHE_MUD_TIME },
+      hidden: true,
+      requires: 'a2_arcilla',
+      title: 'Acto II · Prepara el barro y moldea la primera hornada de adobes junto al tendal',
     },
     {
       id: 'a2_acopio',
       kind: 'gather',
       stockpile: MOCHE_WORKS_STOCK,
-      // The ring marks the quarries on the south-east apron: the adobes' stone, a short haul to the yard.
-      pos: { dx: MOCHE_QUARRIES_CENTER.x, dz: MOCHE_QUARRIES_CENTER.z },
-      radius: MOCHE_QUARRIES_RADIUS,
+      pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z },
+      radius: MOCHE_CLAY_RADIUS,
       hidden: true,
-      // The Depósito is the works' store: it must stand before the stockpile opens.
-      requires: 'a2_deposito',
-      title: 'Acto II · Reúne piedra, madera y comida en el Depósito para la obra de la Luna',
+      requires: 'a2_barro',
+      title: 'Acto II · Reúne adobes, madera y comida en el Depósito para la obra',
     },
     {
-      id: 'a2_obra_relleno',
+      id: 'a2_luna_relleno',
       kind: 'hold',
-      pos: MOCHE_LUNA,
+      pos: { dx: MOCHE_LUNA_WORKS.x, dz: MOCHE_LUNA_WORKS.z },
       radius: mocheLength(16),
       ...mocheWorkTurn(MOCHE_FILL_MATERIALS),
       unitKind: UnitKind.WORKER,
@@ -343,111 +368,213 @@ export const m3MocheRecuay: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'moche_huaca_luna', label: '🏗️ Iniciar construcción' },
       raisesPhase: 'new_temple_fill',
-      title: 'Acto II · Inicia la obra en la Huaca de la Luna y rellena el templo viejo',
+      title: 'Acto II · Inicia la obra en la Huaca de la Luna: rellena el Templo Viejo con una cuadrilla',
     },
     {
-      id: 'a2_obra_templo',
+      id: 'a2_luna_nuevo',
       kind: 'hold',
-      pos: MOCHE_LUNA,
+      pos: { dx: MOCHE_LUNA_WORKS.x, dz: MOCHE_LUNA_WORKS.z },
       radius: mocheLength(16),
-      ...mocheWorkTurn(MOCHE_TEMPLE_MATERIALS),
+      ...mocheWorkTurn(MOCHE_TEMPLE_MATERIALS, 5),
       unitKind: UnitKind.WORKER,
       hidden: true,
-      requires: 'a2_obra_relleno',
+      requires: 'a2_luna_relleno',
       raisesPhase: 'new_temple',
-      title: 'Acto II · Termina el templo nuevo de la Luna y sus frisos',
+      title: 'Acto II · Levanta el Templo Nuevo al este del Viejo, con sus frisos',
+    },
+    {
+      id: 'a2_sol_cuerpo',
+      kind: 'hold',
+      pos: { dx: MOCHE_SOL_WORKS.x, dz: MOCHE_SOL_WORKS.z },
+      radius: mocheLength(18),
+      ...mocheWorkTurn(MOCHE_SOL_BODY_MATERIALS),
+      unitKind: UnitKind.WORKER,
+      hidden: true,
+      requires: 'a2_luna_nuevo',
+      awaitsCall: true,
+      startsAt: { heritageId: 'moche_huaca_sol', label: '🏗️ Iniciar construcción' },
+      raisesPhase: 'sol_first',
+      title: 'Acto II · Amplía la Huaca del Sol con su primer cuerpo y rampa',
     },
     {
       id: 'a2_recorrido',
       kind: 'inspect',
-      heritageIds: ['moche_frisos', 'moche_nucleo_urbano', 'moche_adobes'],
+      heritageIds: ['moche_adobes', 'moche_nucleo_urbano'],
       optional: true,
       hidden: true,
-      title: 'Acto II · Recorre los frisos, el núcleo urbano y los adobes marcados',
+      requires: 'a2_luna_relleno',
+      title: 'Acto II · Recorre el tendal de adobes marcados y el núcleo urbano',
     },
-    // --- Act III: the frontier ---
+    // --- Act III: the city of the huacas ---
     {
-      id: 'obj_huacas',
+      id: 'a3_viviendas',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: 6,
+      newOnly: true,
+      pos: { dx: MOCHE_HOUSE_AT.x, dz: MOCHE_HOUSE_AT.z },
+      radius: mocheLength(34),
+      hidden: true,
+      requires: 'a2_sol_cuerpo',
+      title: 'Acto III · Levanta 6 viviendas en el sector residencial de la ciudad',
+    },
+    {
+      id: 'a3_taller_ceramica',
+      kind: 'build',
+      buildingKind: BuildingKind.SMELTER,
+      count: 1,
+      pos: { dx: MOCHE_WORKSHOPS_AT.x, dz: MOCHE_WORKSHOPS_AT.z },
+      radius: mocheLength(40),
+      hidden: true,
+      requires: 'a2_sol_cuerpo',
+      title: 'Acto III · Abre el taller de cerámica en el barrio de talleres',
+    },
+    {
+      id: 'a3_taller_textil',
+      kind: 'build',
+      buildingKind: BuildingKind.SAWMILL,
+      count: 1,
+      pos: { dx: MOCHE_WORKSHOPS_AT.x, dz: MOCHE_WORKSHOPS_AT.z },
+      radius: mocheLength(40),
+      hidden: true,
+      requires: 'a2_sol_cuerpo',
+      title: 'Acto III · Abre el taller textil junto al de cerámica',
+    },
+    {
+      id: 'a3_sol_cumbre',
       kind: 'hold',
-      pos: MOCHE_PLAZA,
+      pos: { dx: MOCHE_SOL_WORKS.x, dz: MOCHE_SOL_WORKS.z },
       radius: mocheLength(18),
-      time: 90,
+      ...mocheWorkTurn(MOCHE_SOL_SUMMIT_MATERIALS, 5),
+      unitKind: UnitKind.WORKER,
       hidden: true,
-      requires: 'a2_obra_templo',
-      title: 'Acto III · Sostén la plaza de las huacas 90 segundos',
+      requires: 'a2_sol_cuerpo',
+      // The city's food reserve gates the summit: growth depends on the harvest, not only on bricks.
+      requiresAll: ['a3_viviendas', 'a3_taller_ceramica', 'a3_taller_textil', 'a3_excedente'],
+      awaitsCall: true,
+      startsAt: { heritageId: 'moche_huaca_sol', label: '🏗️ Ampliar la cima' },
+      raisesPhase: 'sol_second',
+      title: 'Acto III · Corona la Huaca del Sol: nueva plataforma y cima con la ciudad en pie',
     },
     {
-      // The Recuay raids come from one camp on the route to the sierra: taking it is the aggressive answer,
-      // optional because the mission is about holding the valley, not conquering the highlands.
-      id: 'bonus_campamento',
-      kind: 'destroy',
-      entityTag: 'campamento_recuay',
-      optional: true,
+      id: 'a3_excedente',
+      kind: 'gather',
+      resource: 'food',
+      count: 700,
       hidden: true,
-      requires: 'a2_obra_templo',
-      title: 'Acto III · Arrasa el campamento recuay de la ruta de la sierra',
+      requires: 'a2_sol_cuerpo',
+      title: 'Acto III · Almacena 700 de comida para la población de la ciudad',
     },
-    // --- Act IV: the elite exchange with the sierra ---
+    // --- Act IV: power, exchange and transformation ---
+    {
+      id: 'a4_renovacion',
+      kind: 'hold',
+      pos: { dx: MOCHE_CITY_ANCHOR.x, dz: MOCHE_CITY_ANCHOR.z },
+      radius: mocheLength(18),
+      ...mocheWorkTurn(MOCHE_RENOVATION_MATERIALS, 5),
+      unitKind: UnitKind.WORKER,
+      hidden: true,
+      requires: 'a3_sol_cumbre',
+      awaitsCall: true,
+      startsAt: { heritageId: 'moche_frisos', label: '🎨 Renovar los frisos' },
+      raisesPhase: 'renovation',
+      title: 'Acto IV · Renueva los frisos de la Huaca de la Luna con una cuadrilla',
+    },
+    {
+      id: 'a4_ceremonia',
+      kind: 'hold',
+      pos: { dx: MOCHE_CITY_ANCHOR.x, dz: MOCHE_CITY_ANCHOR.z },
+      radius: mocheLength(18),
+      time: 15,
+      unitKind: UnitKind.WORKER,
+      minUnits: 3,
+      hidden: true,
+      requires: 'a4_renovacion',
+      title: 'Acto IV · Celebra la ceremonia en la plaza de las huacas con la comunidad reunida',
+    },
     {
       id: 'a4_metalurgia',
       kind: 'research',
-      // The Moche workshops' metalworking (the game's Moche-specific tech); the silver is the exchange good.
       tech: 'moche_metallurgy',
       hidden: true,
-      requires: 'obj_huacas',
-      title: 'Acto IV · Aprende la metalurgia moche en el cuartel',
+      requires: 'a4_renovacion',
+      title: 'Acto IV · Aprende la metalurgia moche en la Casa del guerrero',
     },
     {
       id: 'a4_feria',
       kind: 'build',
       buildingKind: BuildingKind.MARKET,
       count: 1,
-      pos: MOCHE_FERIA,
-      radius: mocheLength(30),
+      pos: { dx: MOCHE_FERIA_AT.x, dz: MOCHE_FERIA_AT.z },
+      radius: mocheLength(34),
       hidden: true,
-      requires: 'obj_huacas',
+      requires: 'a4_renovacion',
       title: 'Acto IV · Abre la Plaza de intercambio junto al núcleo urbano',
     },
     {
       id: 'obj_intercambio',
-      kind: 'deliver',
-      heritageId: 'moche_nucleo_urbano',
-      pos: MOCHE_CORE,
-      radius: mocheLength(16),
-      resource: 'silver',
-      count: 250,
-      step: 50,
+      kind: 'hold',
+      pos: { dx: MOCHE_URBAN_CORE.x, dz: MOCHE_URBAN_CORE.z },
+      radius: mocheLength(18),
+      time: 20,
+      unitKind: UnitKind.CARAVAN,
+      minUnits: 2,
       hidden: true,
-      requires: 'obj_huacas',
-      requiresAll: ['a4_metalurgia', 'a4_feria'],
-      title: 'Acto IV · Entrega 250 de bienes de intercambio (plata) en el núcleo urbano',
+      requires: 'a4_renovacion',
+      requiresAll: ['a4_ceremonia', 'a4_metalurgia', 'a4_feria'],
+      title: 'Acto IV · Lleva la canasta de bienes (cerámica, textil y metal) al núcleo urbano con dos caravanas',
     },
     {
-      // The optional exchange is a larger hand-over at the plaza, so it can be completed before the required
-      // 250 at the core closes the mission; the two heritages keep each delivery on its own card.
-      id: 'bonus_intercambio',
-      kind: 'deliver',
-      heritageId: 'moche_plaza',
-      pos: MOCHE_PLAZA,
-      radius: mocheLength(18),
-      resource: 'silver',
-      count: 400,
-      step: 50,
+      id: 'a4_transformacion',
+      kind: 'wait',
+      time: 15,
+      hidden: true,
+      requires: 'obj_intercambio',
+      title: 'Acto IV · La transformación del valle',
+    },
+    // --- Optional episodes ---
+    {
+      id: 'bonus_luna',
+      kind: 'inspect',
+      heritageIds: ['moche_huaca_luna'],
+      optional: true,
+      title: 'Acto I · Visita la Huaca de la Luna, el templo principal del valle',
+    },
+    {
+      // The documented Recuay interaction stays an optional frontier episode, not an invasion of the
+      // huacas: a warrior scouts the route first; only then the band appears and the route can be held.
+      id: 'bonus_frontera',
+      kind: 'reach',
+      pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
+      radius: mocheLength(16),
+      unitKind: UnitKind.SOLDIER,
       optional: true,
       hidden: true,
-      requires: 'obj_huacas',
-      requiresAll: ['a4_metalurgia', 'a4_feria'],
-      title: 'Acto IV · Intercambio mayor: completa 400 de bienes (plata) en la plaza de las huacas',
+      requires: 'a4_renovacion',
+      title: 'Acto IV · Explora la ruta de la sierra con un guerrero (opcional)',
+    },
+    {
+      id: 'bonus_frontera_defensa',
+      kind: 'hold',
+      pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
+      radius: mocheLength(18),
+      time: 30,
+      unitKind: UnitKind.SOLDIER,
+      minUnits: 2,
+      optional: true,
+      hidden: true,
+      requires: 'bonus_frontera',
+      title: 'Acto IV · Sostén la ruta de la sierra 30 s frente a las partidas recuay (opcional)',
     },
   ],
   triggers: [
     {
       id: 't_dial_0',
-      condition: { type: 'time', seconds: 10 },
+      condition: { type: 'time', seconds: 8 },
       effects: [
         {
           type: 'dialogue',
-          text: 'El agua del canal sostiene los campos y las huacas. ¡Nadie entra al valle sin nuestro permiso!',
+          text: 'El río baja de la sierra y el valle lo espera. Busca la toma del canal y abre la compuerta: sin agua no hay chacras.',
         },
       ],
     },
@@ -457,7 +584,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La compuerta está abierta y el agua llega a los campos. Siembra dos chacras junto al canal.',
+          text: 'La compuerta está abierta y el agua corre hacia los campos. Siembra tres chacras junto al canal.',
         },
         { type: 'objective', objectiveId: 'a1_campos', state: 'activate', announce: true },
       ],
@@ -466,35 +593,56 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_campos',
       condition: { type: 'objective', objectiveId: 'a1_campos', state: 'completed' },
       effects: [
-        // Water for the mud: the adobe makers set up their yard beside the Huaca de la Luna.
+        // Water for the mud: the adobe makers set up their yard beside the Luna.
         { type: 'site_phase', phase: 'adobe_yard' },
-        // The works' quarries are the stone's source: clear the fog over the south-east apron.
-        { type: 'explore', pos: { dx: MOCHE_QUARRIES_CENTER.x, dz: MOCHE_QUARRIES_CENTER.z }, radius: 40 },
-        {
-          type: 'act',
-          kicker: 'Acto II · La obra de la Luna',
-          title: 'Un templo sobre otro',
-          image: 'media/moche/intro-huacas.webp',
-          text: 'Cada generación rellenó el templo de la Luna y levantó otro encima. La comunidad elige primero el Depósito y las chacras, reúne piedra, madera y alimentos, y desde la ficha de la Huaca de la Luna pulsa «Iniciar construcción». Cada turno consume lo guardado; si el Depósito se vacía, la obra se detiene.',
-        },
-        {
-          type: 'dialogue',
-          text: 'Los adoberos ya tienen barro junto a la Huaca de la Luna. Muchos adobes llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo.',
-          duration: 9,
-        },
-        { type: 'objective', objectiveId: 'a2_deposito', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_acopio', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+        { type: 'dialogue', text: 'Con las chacras regadas hay excedente. Guarda la cosecha en un Depósito.' },
+        { type: 'objective', objectiveId: 'a1_deposito', state: 'activate', announce: true },
       ],
     },
     {
       id: 't_deposito',
-      condition: { type: 'objective', objectiveId: 'a2_deposito', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a1_deposito', state: 'completed' },
+      effects: [
+        { type: 'dialogue', text: 'El Depósito está listo. Reúne 800 de comida para sostener a la comunidad.' },
+        { type: 'objective', objectiveId: 'a1_comida', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_comida',
+      condition: { type: 'objective', objectiveId: 'a1_comida', state: 'completed' },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto II · Los constructores de adobe',
+          title: 'Del barro al templo',
+          image: 'media/moche/intro-huacas.webp',
+          text: 'Las huacas se levantan con adobes de barro y paja, secados al sol. Muchos llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo. Extrae arcilla, prepara el barro y reúne los adobes para la obra.',
+        },
+        { type: 'explore', pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z }, radius: 40 },
+        { type: 'objective', objectiveId: 'a2_arcilla', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_arcilla',
+      condition: { type: 'objective', objectiveId: 'a2_arcilla', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'El Depósito está listo. La piedra sale de las canteras del sureste (el círculo dorado) y la madera del valle: reúne el acopio de la obra junto a ellas.',
+          text: 'La arcilla está en el Depósito. Lleva dos obreros al tendal para preparar el barro y moldear los adobes.',
         },
+        { type: 'objective', objectiveId: 'a2_barro', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_barro',
+      condition: { type: 'objective', objectiveId: 'a2_barro', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'La primera hornada se seca al sol. Reúne adobes, madera y comida en el Depósito para la obra de las huacas.',
+        },
+        { type: 'objective', objectiveId: 'a2_acopio', state: 'activate', announce: true },
       ],
     },
     {
@@ -503,123 +651,83 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Todo está reunido en el Depósito. Selecciona la Huaca de la Luna y pulsa «Iniciar construcción»; luego mantén a los obreros en la obra.',
+          text: 'Todo está reunido. Selecciona la Huaca de la Luna y pulsa «Iniciar construcción»; luego mantén a la cuadrilla en la obra.',
         },
       ],
     },
     {
       id: 't_relleno',
-      condition: { type: 'objective', objectiveId: 'a2_obra_relleno', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a2_luna_relleno', state: 'completed' },
       effects: [
-        // The fill rises over the old temple: the rebuild is now under way.
         { type: 'site_phase', phase: 'new_temple_fill' },
         {
           type: 'dialogue',
-          text: 'El relleno cubre el templo viejo. Falta el templo nuevo y sus frisos: mantén la cuadrilla en la obra.',
+          text: 'El relleno cubre el Templo Viejo. Tras un episodio climático, la Luna se renovó: el Templo Nuevo se construye al este del anterior.',
         },
-        { type: 'objective', objectiveId: 'a2_obra_templo', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_luna_nuevo', state: 'activate', announce: true },
       ],
     },
     {
       id: 't_templo',
-      condition: { type: 'objective', objectiveId: 'a2_obra_templo', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a2_luna_nuevo', state: 'completed' },
       effects: [
         { type: 'site_phase', phase: 'new_temple' },
         {
-          type: 'act',
-          kicker: 'Acto III · La frontera',
-          title: 'Las huacas',
-          image: 'media/moche/cine-plaza.webp',
-          text: 'El templo nuevo se alza sobre el viejo. La obra atrae a la sierra: la plaza entre las huacas debe resistir las incursiones recuay.',
+          type: 'dialogue',
+          text: 'El Templo Nuevo se alza al este del Viejo. Ahora amplía la Huaca del Sol: selecciona la Sol y pulsa «Iniciar construcción».',
         },
-        // The first column answers the finished temple.
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 6 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
-          ],
-          formation: 'host',
-          spawn: MOCHE_COLUMN_SOUTHEAST,
-          pos: MOCHE_PLAZA,
-          target: MOCHE_PLAZA,
-          radius: mocheLength(6),
-        },
-        { type: 'dialogue', text: '¡Los recuay bajan por la quebrada del sureste! Asegura la plaza entre las huacas.' },
-        { type: 'objective', objectiveId: 'obj_huacas', state: 'activate' },
-        { type: 'objective', objectiveId: 'bonus_campamento', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_huacas',
-      condition: { type: 'objective', objectiveId: 'obj_huacas', state: 'completed' },
+      id: 't_sol_cuerpo',
+      condition: { type: 'objective', objectiveId: 'a2_sol_cuerpo', state: 'completed' },
       effects: [
+        { type: 'site_phase', phase: 'sol_first' },
         {
           type: 'act',
-          kicker: 'Acto IV · El intercambio',
-          title: 'El intercambio con la sierra',
-          image: 'media/moche/intro-sierra.webp',
-          text: 'La plaza resiste. El intercambio de élite se sostiene con bienes de prestigio: plata y cerámica fina. Aprende la metalurgia de la plata, abre la Plaza de intercambio en el núcleo urbano y lleva los bienes a los talleres.',
+          kicker: 'Acto III · La ciudad de las huacas',
+          title: 'La ciudad entre las huacas',
+          image: 'media/moche/cine-plaza.webp',
+          text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. La ciudad necesita viviendas, cerámica, textiles y comida almacenada; con ella, la Sol corona su cima.',
         },
+        { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_taller_ceramica', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_taller_textil', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_excedente', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_sol_cumbre',
+      condition: { type: 'objective', objectiveId: 'a3_sol_cumbre', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'sol_second' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · Poder e intercambio',
+          title: 'El apogeo',
+          image: 'media/moche/intro-sierra.webp',
+          text: 'La ciudad se ha convertido en el centro político, productivo y ceremonial del valle. Quedan la renovación de los frisos, la ceremonia y el intercambio: lleva al núcleo la canasta de bienes que producen los talleres.',
+        },
+        { type: 'objective', objectiveId: 'bonus_frontera', state: 'activate', announce: true },
         {
           type: 'dialogue',
-          text: 'La plaza resiste y el templo nuevo luce sus frisos. Ahora sostén la ruta del intercambio con la sierra.',
+          text: 'La ruta de la sierra queda abierta al este. Un guerrero puede explorarla; la defensa de la ruta es opcional.',
         },
+      ],
+    },
+    {
+      id: 't_renovacion',
+      condition: { type: 'objective', objectiveId: 'a4_renovacion', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'renovation' },
+        {
+          type: 'dialogue',
+          text: 'Los frisos se repintan. Reúne a la comunidad en la plaza para la ceremonia, aprende la metalurgia y abre la Plaza de intercambio.',
+        },
+        { type: 'objective', objectiveId: 'a4_ceremonia', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_metalurgia', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_feria', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
-        { type: 'objective', objectiveId: 'bonus_intercambio', state: 'activate' },
-        // The escalation arrives with the act that opens it, not on a clock the player cannot influence.
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
-          ],
-          formation: 'host',
-          spawn: MOCHE_COLUMN_EAST,
-          pos: MOCHE_PLAZA,
-          target: MOCHE_PLAZA,
-          radius: mocheLength(6),
-        },
-        { type: 'dialogue', text: 'Otra columna recuay rodea el Cerro Blanco. ¡Refuerza el flanco este!' },
-      ],
-    },
-    {
-      id: 't_metalurgia',
-      condition: { type: 'objective', objectiveId: 'a4_metalurgia', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La metalurgia moche endurece las porras y trabaja los bienes de la sierra. El intercambio puede abrirse.',
-        },
-      ],
-    },
-    {
-      id: 't_feria',
-      condition: { type: 'objective', objectiveId: 'a4_feria', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La Plaza de intercambio está abierta. Lleva los bienes al núcleo urbano, entre los talleres.',
-        },
-        // The last column comes up the valley once the exchange opens.
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 7 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
-          ],
-          formation: 'host',
-          spawn: MOCHE_COLUMN_SOUTH,
-          pos: MOCHE_PLAZA,
-          target: MOCHE_PLAZA,
-          radius: mocheLength(6),
-        },
-        { type: 'dialogue', text: 'Una última columna recuay sube por el valle desde el sur. ¡Sostén la plaza!' },
+        { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate', announce: true },
       ],
     },
     {
@@ -628,64 +736,51 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El intercambio queda sostenido. La ruta con la sierra sigue abierta y los valles moche afirman su orden.',
+          text: 'La canasta de bienes llega al núcleo. Cerámica, textiles y metal salen hacia la sierra y otros señoríos. El centro moche vive su apogeo.',
         },
-      ],
-    },
-    {
-      // While the plaza is held, the sierra keeps testing it: two small bands come down the east flank (the
-      // first with the opening column, the second 40 s later).
-      id: 't_huacas_hostigamiento',
-      condition: { type: 'objective', objectiveId: 'obj_huacas', state: 'activate' },
-      repeat: true,
-      cooldown: 40,
-      maxFires: 2,
-      effects: [
+        { type: 'environment', event: 'drought' },
+        { type: 'site_phase', phase: 'late' },
         {
-          type: 'wave',
-          owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 3 }],
-          formation: 'host',
-          spawn: MOCHE_COLUMN_EAST,
-          pos: MOCHE_PLAZA,
-          target: MOCHE_PLAZA,
-          radius: mocheLength(6),
+          type: 'dialogue',
+          text: 'Años secos, lluvias de El Niño y tensiones internas debilitan el valle. Hacia 800–850 d.C. el poder moche se fragmenta: no hay una sola causa ni una conquista final.',
         },
+        { type: 'objective', objectiveId: 'a4_transformacion', state: 'activate' },
       ],
     },
     {
-      // While the silver is gathered, raiders go for the valley's fields and workers, not the plaza: the
-      // exchange has to be defended too. The first band waits a beat after the act card.
-      id: 't_saqueo',
-      condition: { type: 'objective', objectiveId: 'obj_intercambio', state: 'activate' },
-      repeat: true,
-      cooldown: 60,
-      maxFires: 2,
+      // Only the player's scouting warrior wakes the band: the episode is a choice, not a passive raid.
+      id: 't_frontera',
+      condition: { type: 'objective', objectiveId: 'bonus_frontera', state: 'completed' },
       effects: [
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
-            { kind: UnitKind.MUSKETEER, count: 1 },
+            { kind: UnitKind.SOLDIER, count: 4 },
+            { kind: UnitKind.MUSKETEER, count: 2 },
           ],
           formation: 'host',
-          spawn: MOCHE_COLUMN_SOUTH,
-          pos: { ref: 'player', dx: 0, dz: 0 },
-          target: { ref: 'player', dx: 0, dz: 0 },
+          // From the camp to the route: the band deploys instead of appearing on the point it holds.
+          spawn: { dx: world(MOCHE_ENEMY_ANCHOR).x, dz: world(MOCHE_ENEMY_ANCHOR).z },
+          pos: { dx: MOCHE_FRONTIER_AT.x, dz: MOCHE_FRONTIER_AT.z },
+          objective: 'position',
           radius: mocheLength(6),
         },
-        { type: 'dialogue', text: 'Una partida recuay baja a saquear los campos del valle. ¡Protege a los obreros!' },
+        {
+          type: 'dialogue',
+          text: 'Una partida recuay guarda la ruta. Sostenerla 30 s con dos guerreros es opcional; si lo logras, el intercambio con la sierra prospera.',
+        },
+        { type: 'objective', objectiveId: 'bonus_frontera_defensa', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_campamento',
-      condition: { type: 'objective', objectiveId: 'bonus_campamento', state: 'completed' },
+      id: 't_frontera_defensa',
+      condition: { type: 'objective', objectiveId: 'bonus_frontera_defensa', state: 'completed' },
       effects: [
-        { type: 'resources', player: 0, amount: { silver: 120 } },
+        { type: 'resources', player: 0, amount: { silver: 80 } },
         {
           type: 'dialogue',
-          text: 'El campamento recuay cae y su botín queda en el valle. La sierra pierde su base más cercana.',
+          text: 'La ruta queda abierta y el intercambio con la sierra prospera. Las relaciones con Recuay fueron de contacto e intercambio, con episodios de conflicto.',
         },
       ],
     },

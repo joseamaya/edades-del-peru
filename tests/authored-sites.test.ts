@@ -312,6 +312,7 @@ describe('authored campaign sites', () => {
     expect(moche.heritageProxies.map((p) => p.id)).toEqual([
       'moche_huaca_sol',
       'moche_huaca_luna',
+      'moche_templo_nuevo',
       'moche_plaza',
       'moche_frisos',
       'moche_nucleo_urbano',
@@ -391,13 +392,17 @@ describe('authored campaign sites', () => {
     ]);
     expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
       'canal',
+      'campos',
       'deposito',
+      'arcilla',
+      'barro',
       'acopio',
-      'obra',
-      'relleno',
-      'plaza',
-      'metalurgia',
-      'feria',
+      'luna',
+      'luna_nuevo',
+      'sol',
+      'ciudad',
+      'sol_cima',
+      'renovacion',
       'trade',
     ]);
     expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['idle', 'obra', 'network', 'frontier']);

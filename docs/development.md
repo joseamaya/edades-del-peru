@@ -81,16 +81,19 @@ Definition of Done and the building audit see
   `src/rendering/siteModels.ts`; `m3_moche_recuay` draws its site from the Moche architecture kit
   (`mocheChimuCity.ts`, 1 m grid, blockers from the layout, a walked south-west approach and a canal gate)
   on a 320 m map (the 256 m composition stretches ×1.25). The site is a project-owned reconstruction; the
-  pre-kit master stays in `art-src/blender/moche/` and the retired GLB is a fallback. The Luna's rebuild is
-  a Depósito-fed stockpile and two work turns (`raisesPhase`, `Game.workCity.setRising`), and the elite
-  exchange is a hand-over at `moche_nucleo_urbano` (the temple is not a market); `recordDelivery` fills
-  required `deliver` goals before optional ones. See `docs/design/moche-chimu-sites.md`.
+  pre-kit master stays in `art-src/blender/moche/` and the retired GLB is a fallback. The huacas are built
+  by Depósito-fed work turns (`raisesPhase`, `Game.workCity.setRising`): the Luna's fill and its Templo
+  Nuevo east of the old one, the Sol's bodies and summit, and the frieze renovation. The exchange is a
+  caravan `hold` at `moche_nucleo_urbano` gated on the ceramic, textile, ceremony, metallurgy and plaza
+  objectives, not a silver hand-over. Workshop and exchange plots are `reservedPlots` admitted through
+  the site keepout by `reservedPlotAt` (`src/campaign/types.ts`). See
+  `docs/design/moche-chimu-sites.md` and `docs/design/moche-model-mission.md`.
 - **Wari network**: `m4_wari` draws its site from the Wari kit (`wariChancaCity.ts`) and uses the `network`
   objective (`ObjectiveDef.nodes`) to require a completed `Mercado` at each frontier node.
   `MissionLayout.roads` draws terrain-following, visual-only ribbons with `SettlementOverlay`
   (`Game.spawnMissionRoads`). The frontier hold is gated by the network; there is no active enemy. The
   pre-kit master stays in `art-src/blender/wari/`. See `docs/design/wari-chanca-sites.md`.
-- **Mission canals**: `MissionLayout.canal` (`src/campaign/types.ts`) gives a normalized canal site and, optionally, an authored `path`; `Game.spawnCanal` builds relief-following ribbons (`src/rendering/canal.ts`) when the path exists, or the legacy straight box for m3/m6. `MissionPoint.ref: 'canal'` resolves the site for a `reach` objective; `canalIrrigationAt` measures the farm bonus along the trace and `Game.canPlace`/`isReserved` keep buildings and props off the channel. m1's closed communal gate raises `farmYieldAt` along the trace; m6 uses the canal as the Chan Chan surrender target. The canal has no pathfinding obstacle. See `tests/canal.test.ts`, `tests/e2e/campaign.spec.ts` and `tests/e2e/caral-city.spec.ts`.
+- **Mission canals**: `MissionLayout.canal` (`src/campaign/types.ts`) gives a normalized canal site and, optionally, an authored `path`; `Game.spawnCanal` builds relief-following ribbons (`src/rendering/canal.ts`) when the path exists (m1, m3), or the legacy straight box for m6. `MissionPoint.ref: 'canal'` resolves the site for a `reach` objective; `canalIrrigationAt` measures the farm bonus along the trace and `Game.canPlace`/`isReserved` keep buildings and props off the channel. m1's closed communal gate raises `farmYieldAt` along the trace; m6 uses the canal as the Chan Chan surrender target. The canal has no pathfinding obstacle. See `tests/canal.test.ts`, `tests/e2e/campaign.spec.ts` and `tests/e2e/caral-city.spec.ts`.
 - **Building/unit materials are AI-overridable**: `mat()` (`ProceduralModel.ts`) maps a `TexKind` to an
   AI-generated material via `TEX_GEN` (e.g. `adobe → wall_adobe`, `brick → wall_brick`, `roof → tile`,
   `thatch → roof_thatch`, `textile_inca → textile_inca`); the architecture profile (`archProfileFor`) picks the

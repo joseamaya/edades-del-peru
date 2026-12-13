@@ -692,7 +692,8 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
 test('authored campaign geography spawns its local base and features', async ({ context }) => {
   const cases = [
     { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: true },
-    { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true, quarries: 3 },
+    // No authored stone quarries: the huacas are built from clay-bank adobes.
+    { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true, quarries: 0 },
     { id: 'm4_wari', flats: true, decor: null, canal: false },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
     { id: 'm5_yahuar_pampa', flats: true, decor: null, site: 'chanca_site', canal: false },

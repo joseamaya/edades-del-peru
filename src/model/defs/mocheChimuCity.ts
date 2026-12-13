@@ -16,12 +16,24 @@ import type { HeritageBuildingId } from './heritage';
  */
 /**
  * The Huaca de la Luna was rebuilt several times, each new temple filling and encasing the one before
- * (Uceda and Morales 2010). The mission plays one rebuild: the older temple in use, the adobe yard the
- * opened canal feeds, the chambered fill rising over the old temple, and the new temple with its stepped
- * façade of frieze registers.
+ * (Uceda and Morales 2010). After an El Niño-like event around 600 AD the old temple was closed and the
+ * new one was built east of it, on the same slope of Cerro Blanco (Uceda and Morales 2010; Latin American
+ * Antiquity review of the Huacas de Moche climate record). The mission plays that rebuild plus the
+ * Huaca del Sol's own amplification and the growth of the urban core between them:
+ *
+ * opening → adobe yard → Luna fill → Templo Nuevo (east) → Sol first body → Sol summit → renovation → late.
  */
 export const MOCHE_PHASE_PLAN: SitePhasePlan = {
-  phases: ['old_temple', 'adobe_yard', 'new_temple_fill', 'new_temple'],
+  phases: [
+    'old_temple',
+    'adobe_yard',
+    'new_temple_fill',
+    'new_temple',
+    'sol_first',
+    'sol_second',
+    'renovation',
+    'late',
+  ],
   initial: 'old_temple',
 };
 /**
@@ -52,10 +64,13 @@ const FACE_NORTH = Math.PI;
  */
 const MOCHE_CITY_ANCHOR_256 = { x: 164, z: 92 };
 const MOCHE_HUACA_SOL_ANCHOR_256 = { x: 136, z: 86 };
-const MOCHE_HUACA_LUNA_ANCHOR_256 = { x: 186, z: 92 };
-const MOCHE_LUNA_FACADE_256 = { x: 174.6, z: 92 };
-/** The Luna's working tiers on the plaza, where the crew starts each work turn. */
-const MOCHE_LUNA_WORKS_256 = { x: 172, z: 92 };
+/** The Templo Viejo, in use at the opening. */
+const MOCHE_HUACA_LUNA_ANCHOR_256 = { x: 184, z: 90 };
+/** The Templo Nuevo, raised east of the old one on the same slope of Cerro Blanco (Uceda). */
+const MOCHE_HUACA_LUNA_NEW_ANCHOR_256 = { x: 204, z: 90 };
+const MOCHE_LUNA_FACADE_256 = { x: 173.5, z: 90 };
+/** The Luna's working tiers on the plaza, clear of the fill's west face, where the crew starts each turn. */
+const MOCHE_LUNA_WORKS_256 = { x: 168, z: 92 };
 const MOCHE_ADOBE_YARD_256 = { x: 182, z: 113 };
 const MOCHE_URBAN_CORE_256 = { x: 133, z: 115 };
 
@@ -63,6 +78,7 @@ const MOCHE_URBAN_CORE_256 = { x: 133, z: 115 };
 export const MOCHE_CITY_ANCHOR = mocheTransectPoint(MOCHE_CITY_ANCHOR_256);
 export const MOCHE_HUACA_SOL_ANCHOR = mocheTransectPoint(MOCHE_HUACA_SOL_ANCHOR_256);
 export const MOCHE_HUACA_LUNA_ANCHOR = mocheTransectPoint(MOCHE_HUACA_LUNA_ANCHOR_256);
+export const MOCHE_HUACA_LUNA_NEW_ANCHOR = mocheTransectPoint(MOCHE_HUACA_LUNA_NEW_ANCHOR_256);
 /** The Luna's stepped façade on the plaza, where the friezes face the west. */
 export const MOCHE_LUNA_FACADE = mocheTransectPoint(MOCHE_LUNA_FACADE_256);
 /** The Luna's working tiers, the work turns' anchor. */
@@ -103,6 +119,7 @@ const FACE_EAST = HALF_PI;
 export const MOCHE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   luna_old: { minX: -11, maxX: 11, minZ: -8, maxZ: 12 },
   luna_fill: { minX: -15, maxX: 15, minZ: -12, maxZ: 12 },
+  luna_new: { minX: -15, maxX: 15, minZ: -12, maxZ: 12 },
   sol: { minX: -15, maxX: 15, minZ: -11, maxZ: 19 },
   compound: { minX: -5, maxX: 5, minZ: -4, maxZ: 4 },
   compound_elite: { minX: -7, maxX: 7, minZ: -5.5, maxZ: 5.5 },
@@ -120,19 +137,28 @@ export const MOCHE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 
 const HUACAS: readonly ArchPlacement[] = [
   { asset: 'plaza_luna', ...MOCHE_CITY_ANCHOR_256, rotY: FACE_WEST, scale: ONE },
-  // The older temple stands until the rebuild buries it.
+  // The old temple stands until the rebuild buries it.
   { asset: 'luna_old', ...MOCHE_HUACA_LUNA_ANCHOR_256, rotY: FACE_WEST, scale: ONE, until: 'new_temple_fill' },
   {
+    // The chambered fill encases the old temple; it stays as the buried core under the new one.
     asset: 'luna_fill',
-    phaseAssets: { new_temple: 'luna_new' },
     ...MOCHE_HUACA_LUNA_ANCHOR_256,
     rotY: FACE_WEST,
     scale: ONE,
     since: 'new_temple_fill',
-    // The fill and the new temple rise out of the ground while the crew works.
     grows: true,
   },
-  { asset: 'sol', ...MOCHE_HUACA_SOL_ANCHOR_256, rotY: FACE_NORTH, scale: ONE },
+  {
+    // The Templo Nuevo goes up east of the old one, on Cerro Blanco's slope, not over the same spot.
+    asset: 'luna_new',
+    ...MOCHE_HUACA_LUNA_NEW_ANCHOR_256,
+    rotY: FACE_WEST,
+    scale: ONE,
+    since: 'new_temple',
+    grows: true,
+  },
+  // The Sol grows with its own work turns: the first body and then the summit.
+  { asset: 'sol', ...MOCHE_HUACA_SOL_ANCHOR_256, rotY: FACE_NORTH, scale: ONE, since: 'sol_first', grows: true },
   // Adobe making goes on once the canal brings water: the yard stays for the Sol's segments and repairs.
   { asset: 'adobe_yard', ...MOCHE_ADOBE_YARD_256, rotY: 0, scale: ONE, since: 'adobe_yard' },
 ];
@@ -140,27 +166,46 @@ const HUACAS: readonly ArchPlacement[] = [
 /**
  * The urban core: compounds, elite residences and workshops in blocks with streets between them, leaving the
  * avenue from the south (x ~148-172) open to the plaza. Positions are a game abstraction of the excavated
- * sector between the huacas.
+ * sector between the huacas. The opening town keeps the west block and the plaza's north side; the eastern
+ * and southern blocks are added once the Sol's summit is crowned (`sol_second`), so the core visibly densifies by act.
  */
-const URBAN: readonly [string, number, number, number][] = [
+interface UrbanBlock {
+  asset: string;
+  x: number;
+  z: number;
+  rotY: number;
+  /** First phase in which the block stands; omitted from the opening. */
+  since?: string;
+}
+
+const URBAN: readonly UrbanBlock[] = [
   // West block, south of the Huaca del Sol.
-  ['compound', 126, 103, 0],
-  ['workshop', 139, 103, 0],
-  ['compound_elite', 127, 115, 0],
-  ['compound', 141, 114, 0],
-  ['workshop', 126, 127, FACE_NORTH],
-  ['compound', 139, 126.5, FACE_NORTH],
+  { asset: 'compound', x: 126, z: 103, rotY: 0 },
+  { asset: 'workshop', x: 139, z: 103, rotY: 0 },
+  { asset: 'compound_elite', x: 127, z: 115, rotY: 0 },
+  { asset: 'compound', x: 141, z: 114, rotY: 0 },
   // North of the plaza, between the Sol's arm and the Luna's ramp.
-  ['compound', 158.2, 70, FACE_NORTH],
-  ['workshop', 170.6, 70, FACE_NORTH],
-  // East block, south of the adobe yard.
-  ['compound', 178, 123, 0],
-  ['workshop', 191, 123, 0],
-  ['compound_elite', 180, 137, FACE_WEST],
-  ['compound', 193, 135, FACE_NORTH],
+  { asset: 'compound', x: 158.2, z: 70, rotY: FACE_NORTH },
+  { asset: 'workshop', x: 170.6, z: 70, rotY: FACE_NORTH },
+  // The city grows: the southern residential blocks and the eastern workshop quarter.
+  { asset: 'workshop', x: 126, z: 127, rotY: FACE_NORTH, since: 'sol_second' },
+  { asset: 'compound', x: 139, z: 126.5, rotY: FACE_NORTH, since: 'sol_second' },
+  { asset: 'compound', x: 178, z: 123, rotY: 0, since: 'sol_second' },
+  { asset: 'workshop', x: 191, z: 123, rotY: 0, since: 'sol_second' },
+  { asset: 'compound_elite', x: 180, z: 137, rotY: FACE_WEST, since: 'sol_second' },
+  { asset: 'compound', x: 193, z: 135, rotY: FACE_NORTH, since: 'sol_second' },
+  { asset: 'workshop', x: 204, z: 123, rotY: FACE_WEST, since: 'sol_second' },
+  { asset: 'compound_elite', x: 207, z: 140, rotY: FACE_WEST, since: 'sol_second' },
 ];
 
-const URBAN_CORE: readonly ArchPlacement[] = URBAN.map(([asset, x, z, rotY]) => ({ asset, x, z, rotY, scale: ONE }));
+const URBAN_CORE: readonly ArchPlacement[] = URBAN.map(({ asset, x, z, rotY, since }) => ({
+  asset,
+  x,
+  z,
+  rotY,
+  scale: ONE,
+  ...(since ? { since } : {}),
+}));
 
 /** The authored 256 m composition stretched onto the mission's 320 m map. */
 export const MOCHE_CITY_LAYOUT: readonly ArchPlacement[] = [...HUACAS, ...URBAN_CORE].map((p) => mocheTransectPoint(p));
@@ -168,6 +213,7 @@ export const MOCHE_CITY_LAYOUT: readonly ArchPlacement[] = [...HUACAS, ...URBAN_
 /** Phase from which each heritage card stands; omitted cards stand from the opening. */
 export const MOCHE_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {
   moche_adobes: 'adobe_yard',
+  moche_templo_nuevo: 'new_temple',
 };
 
 /**
@@ -188,12 +234,23 @@ export const MOCHE_CREWS = {
   },
   fillCarriers: {
     // From the cured stacks to the Luna's south flank, where the fill rises.
-    route: [at(MOCHE_ADOBE_YARD_256, 3, -3.5), { x: 184, z: 108.6 }, { x: 179, z: 108.4 }].map(mocheTransectPoint),
+    route: [at(MOCHE_ADOBE_YARD_256, 3, -3.5), { x: 190, z: 108 }, { x: 186, z: 108 }].map(mocheTransectPoint),
     stations: [
-      { x: 176.4, z: 108.2, yaw: Math.PI },
-      { x: 190.5, z: 108.4, yaw: Math.PI },
+      { x: 182, z: 108, yaw: Math.PI },
+      { x: 192, z: 108, yaw: Math.PI },
     ].map(mocheTransectPoint),
     phases: { new_temple_fill: 8 } as Record<string, number>,
+  },
+  solBuilders: {
+    // From the adobe yard across the valley floor to the Sol's south apron.
+    route: [at(MOCHE_ADOBE_YARD_256, 3, -3.5), { x: 172, z: 106 }, { x: 160, z: 103 }, { x: 148, z: 100 }].map(
+      mocheTransectPoint,
+    ),
+    stations: [
+      { x: 146, z: 100, yaw: Math.PI },
+      { x: 150, z: 100, yaw: Math.PI },
+    ].map(mocheTransectPoint),
+    phases: { sol_first: 6, sol_second: 8 } as Record<string, number>,
   },
   townspeople: {
     // From the west block along the street south of the Sol into the plaza's gate.
@@ -204,16 +261,25 @@ export const MOCHE_CREWS = {
       { x: 158, z: 92 },
     ].map(mocheTransectPoint),
     stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { old_temple: 5, adobe_yard: 5, new_temple_fill: 4, new_temple: 6 } as Record<string, number>,
+    phases: {
+      old_temple: 5,
+      adobe_yard: 5,
+      new_temple_fill: 4,
+      new_temple: 6,
+      sol_first: 5,
+      sol_second: 6,
+      renovation: 6,
+      late: 3,
+    } as Record<string, number>,
   },
   procession: {
-    // Up the avenue from the south, through the plaza gate to the foot of the new temple's ramp.
+    // Up the avenue from the south, round the old temple's south flank to the new temple's ramp (east).
     route: [
       { x: 160, z: 132 },
       { x: 160, z: 112 },
-      { x: 156, z: 96 },
-      { x: 163, z: 88 },
-      { x: 166, z: 80 },
+      { x: 160, z: 108 },
+      { x: 185, z: 108 },
+      { x: 196, z: 108 },
     ].map(mocheTransectPoint),
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { new_temple: 12 } as Record<string, number>,

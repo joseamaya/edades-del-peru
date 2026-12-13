@@ -261,7 +261,7 @@ test('saves and loads the Chavín work turn, canal and site phase', async ({ pag
   expect(after.stone).toBe(before.stone);
 });
 
-test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {
+test('saves and loads the Moche canal, adobe work turn and site phase', async ({ page }) => {
   await page.goto('/?mission=m3_moche_recuay&seed=400&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -276,52 +276,44 @@ test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const anchor = g.siteAnchor as { x: number; z: number };
-    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any;
     g.toggleCanal();
-    // Acts I–III are played in campaign-playtest: mark the Luna's works done and land the save in the
-    // plaza hold and the Act IV exchange, with the finished site phase.
     g.update(1 / 60, 0);
-    for (const id of ['a1_campos', 'a2_deposito', 'a2_acopio', 'a2_obra_relleno', 'a2_obra_templo'])
+    // Acts I are played in campaign-playtest: land the save in the Luna's first adobe turn.
+    for (const id of ['a1_campos', 'a1_deposito', 'a1_comida', 'a2_arcilla', 'a2_barro', 'a2_acopio'])
       g.mission.objState.set(id, 'completed');
-    g.setSitePhase('new_temple');
-    g.mission.objState.set('obj_huacas', 'activo');
-    const dt = 1 / 60;
-    let t = dt;
-    for (let i = 0; i < Math.ceil(92 / dt) && !g.mission.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      for (const b of g.buildings.values()) if (b.owner === 0 && !b.dead) b.hp = b.maxHp;
-      worker.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-      g.update(dt, t);
-      t += dt;
-    }
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    for (const id of ['a4_metalurgia', 'a4_feria']) g.mission.objState.set(id, 'completed');
-    g.mission.objState.set('obj_intercambio', 'activo');
-    g.mission.objState.set('bonus_intercambio', 'activo');
-    g.update(1 / 60, t + 0.1);
-    const core = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === 'obj_intercambio').pos) as {
+    g.setSitePhase('adobe_yard');
+    g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
+    const base = g.playerCenter(0) as { x: number; z: number };
+    g.spawnScriptedBuilding('mill', 0, base.x + 8, base.z + 6);
+    const work = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === 'a2_luna_relleno').pos) as {
       x: number;
       z: number;
     };
-    worker.clearOrders();
-    worker.pos.set(core.x, g.terrain.getHeight(core.x, core.z), core.z);
-    for (let i = 0; i < 2; i++) g.deliverToHeritage('moche_nucleo_urbano');
+    g.mission.activateObjective('a2_luna_relleno');
+    const workers = [...g.units.values()]
+      .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker')
+      .slice(0, 4) as any[];
+    const dt = 1 / 60;
+    let t = 0;
+    for (let i = 0; i < Math.ceil(8 / dt); i++) {
+      for (const w of workers) {
+        w.clearOrders();
+        w.pos.set(work.x, g.terrain.getHeight(work.x, work.z), work.z);
+      }
+      g.update(dt, t);
+      t += dt;
+    }
     g.saveMatch();
     return {
       canal: g.isCanalOpen(),
-      hold: g.mission.getObjectiveProgress('obj_huacas'),
-      trade: g.mission.getObjectiveProgress('obj_intercambio'),
+      work: g.mission.getObjectiveProgress('a2_luna_relleno'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
-      silver: g.players[0].resources.silver,
       phase: g.sitePhase,
     };
   });
   expect(before.canal).toBe(true);
-  expect(before.hold?.current).toBe(90);
-  expect(before.trade?.current).toBe(100);
-  expect(before.phase).toBe('new_temple');
+  expect(before.work?.current).toBeGreaterThan(0);
+  expect(before.phase).toBe('adobe_yard');
   expect(before.tutorialStep).not.toBeNull();
 
   await page.goto('/?load=1');
@@ -338,10 +330,8 @@ test('saves and loads the Moche canal, hold and exchange', async ({ page }) => {
     g.loop.stop();
     return {
       canal: g.isCanalOpen(),
-      hold: g.mission.getObjectiveProgress('obj_huacas'),
-      trade: g.mission.getObjectiveProgress('obj_intercambio'),
+      work: g.mission.getObjectiveProgress('a2_luna_relleno'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
-      silver: g.players[0].resources.silver,
       phase: g.sitePhase,
     };
   });

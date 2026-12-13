@@ -263,6 +263,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm2_chavin') return null;
     return { ...save, version: 39 };
   },
+  // v39 → v40 rebuilds m3 around the adobe economy, two phased huacas, the city and the workshops exchange:
+  // its objectives and site phases are new, so a mid-mission save cannot be placed honestly.
+  39: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay') return null;
+    return { ...save, version: 40 };
+  },
 };
 
 export type MigrationResult =
