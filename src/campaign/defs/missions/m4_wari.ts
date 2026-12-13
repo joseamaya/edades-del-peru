@@ -1,58 +1,81 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { WARI_MAP_SIZE, wariLength } from '../../../model/defs/wariSite';
+import {
+  WARI_BAUL,
+  WARI_BAUL_TIAHUANACO,
+  WARI_CHEQO_WASI,
+  WARI_CITY_ANCHOR,
+  WARI_CONCHOPATA,
+  WARI_CONCHOPATA_TEMPLE_D,
+  WARI_ENCLOSURE,
+  WARI_MORADUCHAYUQ,
+} from '../../../model/defs/wariChancaCity';
 
-// The Conchopata base, the Wari complex and the provincial terraces (map fractions): shared by the layout and
-// the cinema map. Conchopata lies south-west of the Wari capital, in the Ayacucho valley.
-const WARI_BASE = { x: 0.3, z: 0.66 } as const;
-const WARI_SITE_FOCUS = { x: 0.56, z: 0.45 } as const;
-const WARI_NORTH_TERRACE = { x: 0.72, z: 0.35 } as const;
-// The southern route toward Moquegua, where the one well-documented Wari–Tiwanaku frontier lay: the enclave
-// of Cerro Baúl beside Tiwanaku colonies (Williams 2001), ~500 km south-east, brought close to play it.
-const WARI_SOUTH_ROUTE = { x: 0.74, z: 0.62 } as const;
-// The provincial nodes of the network, relative to the complex, and the road junction south of it. Node A
-// is the southern enclave (south-east, toward Moquegua); node B is the northern provincial centre.
-const WARI_NODE_A = { ref: 'site' as const, dx: wariLength(38), dz: wariLength(34) };
-const WARI_NODE_B = { ref: 'site' as const, dx: wariLength(40), dz: -wariLength(32) };
-const WARI_BONUS_NODE = { ref: 'site' as const, dx: -wariLength(40), dz: 0 };
-const WARI_JUNCTION = { ref: 'site' as const, dx: 0, dz: wariLength(14) };
-// Moraduchayuq, east of the D temple (WARI_MORADUCHAYUQ in wariChancaCity.ts, relative to the site focus):
-// where the old temple is razed and the patio groups go up.
-const WARI_PATIOS = { ref: 'site' as const, dx: 21.6, dz: -11.2 };
+// The places of the mission, in world metres on the 320 m map: Conchopata in the south-west, the capital in
+// the middle, the two provincial nodes east and north-east and Cerro Baúl on the southern route. They are
+// shared by the layout, the objectives and the cinema map.
+const WARI_BASE = { x: WARI_CONCHOPATA.x / WARI_MAP_SIZE, z: WARI_CONCHOPATA.z / WARI_MAP_SIZE };
+const WARI_SITE_FOCUS = { x: WARI_CITY_ANCHOR.x / WARI_MAP_SIZE, z: WARI_CITY_ANCHOR.z / WARI_MAP_SIZE };
+// The junction south of the capital where the provincial roads meet.
+const WARI_JUNCTION_OFFSET = { dx: 0, dz: wariLength(14) };
+// Node A is the southern provincial centre, on the way to the enclave; node B the northern one.
+const WARI_NODE_A_OFFSET = { dx: wariLength(38), dz: wariLength(34) };
+const WARI_NODE_B_OFFSET = { dx: wariLength(40), dz: -wariLength(32) };
+const WARI_BONUS_OFFSET = { dx: -wariLength(40), dz: -wariLength(10) };
+// Objective anchors are absolute world points, so they resolve the same in the graphical game and in the
+// headless contract (where `ref: 'site'` has no spawned site to point at).
+const world = (p: { x: number; z: number }) => ({ dx: p.x, dz: p.z });
+const WARI_NODE_A = world({
+  x: WARI_CITY_ANCHOR.x + WARI_NODE_A_OFFSET.dx,
+  z: WARI_CITY_ANCHOR.z + WARI_NODE_A_OFFSET.dz,
+});
+const WARI_NODE_B = world({
+  x: WARI_CITY_ANCHOR.x + WARI_NODE_B_OFFSET.dx,
+  z: WARI_CITY_ANCHOR.z + WARI_NODE_B_OFFSET.dz,
+});
+const WARI_BONUS_NODE = world({
+  x: WARI_CITY_ANCHOR.x + WARI_BONUS_OFFSET.dx,
+  z: WARI_CITY_ANCHOR.z + WARI_BONUS_OFFSET.dz,
+});
+const WARI_JUNCTION = world({
+  x: WARI_CITY_ANCHOR.x + WARI_JUNCTION_OFFSET.dx,
+  z: WARI_CITY_ANCHOR.z + WARI_JUNCTION_OFFSET.dz,
+});
+const WARI_BAUL_AT = world(WARI_BAUL);
+const WARI_TIAHUANACO_AT = world(WARI_BAUL_TIAHUANACO);
+// Moraduchayuq, where the old temple is razed and the patio groups go up (WARI_MORADUCHAYUQ in
+// wariChancaCity.ts). The works' circle is wider on the 320 m map.
+const WARI_PATIOS = world(WARI_MORADUCHAYUQ);
+// The administrative sector and the funerary chambers, raised after the patios.
+const WARI_SECTOR_AT = world(WARI_ENCLOSURE);
+const WARI_CHEQO_AT = world(WARI_CHEQO_WASI);
+// The plaza offering.
+const WARI_PLAZA_AT = world(WARI_CITY_ANCHOR);
+// The fields the canal waters, south of Conchopata.
+const WARI_FIELDS_AT = { dx: 0.26 * WARI_MAP_SIZE, dz: 0.76 * WARI_MAP_SIZE };
+const WARI_QUARRIES_AT = { dx: 0.865 * WARI_MAP_SIZE, dz: 0.15 * WARI_MAP_SIZE };
+
 // A construction turn as at Caral: the masons stay on the works and eat from the depósito's stores.
 const WARI_WORK_TURN = {
-  time: 30,
-  consume: { resource: 'food', perSecond: 1.5, store: BuildingKind.MILL },
+  time: 20,
+  consume: { resource: 'food', perSecond: 1.2, store: BuildingKind.MILL },
 } as const;
-
-/** World metres of a map fraction or of a point relative to the complex, for the cinema map. */
-const world = (p: { x: number; z: number }) => ({ x: p.x * WARI_MAP_SIZE, z: p.z * WARI_MAP_SIZE });
-const WARI_SITE_AT = world(WARI_SITE_FOCUS);
-const atSite = (p: { dx: number; dz: number }) => ({ x: WARI_SITE_AT.x + p.dx, z: WARI_SITE_AT.z + p.dz });
-const WARI_BASE_AT = world(WARI_BASE);
-const WARI_SOUTH_ROUTE_AT = world(WARI_SOUTH_ROUTE);
-const WARI_NODE_A_AT = atSite(WARI_NODE_A);
-const WARI_NODE_B_AT = atSite(WARI_NODE_B);
-const WARI_BONUS_AT = atSite(WARI_BONUS_NODE);
-const WARI_JUNCTION_AT = atSite(WARI_JUNCTION);
 
 export const m4Wari: MissionDef = {
   id: 'm4_wari',
   title: 'El Horizonte Medio',
   subtitle: 'Horizonte Medio · c. 600–1000 d.C.',
   history:
-    'Wari, desde el valle de Ayacucho, levanta lo que muchos arqueólogos consideran el primer estado expansivo de los Andes: centros provinciales planificados, unidos por caminos —muchos reutilizados después por los incas—, y una religión estatal. Al sur, Tiahuanaco domina el altiplano.\n' +
-    'No hay una guerra única documentada: tu arma es la red de centros y caminos. Extiéndela y asegura los andenes frente a la influencia rival.',
-  victory: 'Wari consolida su esfera de influencia. El Horizonte Medio unifica buena parte de los Andes centrales.',
-  defeat: 'La expansión wari se detiene y sus centros provinciales se pierden.',
+    'Wari, desde el valle de Ayacucho, levanta uno de los primeros estados expansivos andinos: centros provinciales planificados, unidos por caminos y sostenidos por andenes, depósitos y talleres. En el mismo valle, Conchopata crece como asentamiento productivo y ceremonial. Al sur, Tiahuanaco domina el altiplano y comparte el culto al dios de los báculos.\n' +
+    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 500 km al sureste, en Moquegua. No hay una guerra única documentada: tu arma es la red de centros, caminos y caravanas.',
+  victory:
+    'La red wari abastece sus centros y el enclave del sur se sostiene. El Horizonte Medio transforma los Andes centrales: hacia 1000–1100 d.C. los grandes centros wari y tiahuanaco se debilitan y el Intermedio Tardío reorganiza el territorio.',
+  defeat: 'La red se queda sin víveres y sus centros dejan de sostener la esfera wari.',
   period: HistoricalPeriod.MIDDLE_HORIZON,
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los Andes',
-  // Played as a letterboxed film (scripts/capture_cinema.mjs): the Wari complex, a map drawn from this
-  // mission's own geometry (the base, the roads and the provincial nodes the network must connect), then a
-  // crew on the road. There is no enemy on the map, so the map draws roads, not armies; Tiahuanaco is the
-  // frontier, a place. It does not tell the outcome: the act cards and the epilogue do.
   introStyle: 'cinema',
   intro: [
     {
@@ -65,35 +88,73 @@ export const m4Wari: MissionDef = {
       motion: 'push',
     },
     {
-      kicker: 'LA FRONTERA DEL SUR',
-      title: 'Dos estados coetáneos',
-      text: 'Tiahuanaco comparte el culto del dios de los báculos y compite por influencia, sin una guerra única documentada. La frontera real estuvo en Moquegua, donde Wari levantó Cerro Baúl junto a colonias tiwanaku; el mapa la acerca.',
+      kicker: 'UNA RED, NO UN SOLO LUGAR',
+      title: 'El territorio wari',
+      text: 'Conchopata produce y celebra junto a la capital; los centros provinciales articulan el resto. El mapa comprime ese territorio: las distancias reales son mucho mayores. Al sureste, en Cerro Baúl, Wari convivió con colonias tiahuanaco.',
       seconds: 13,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       map: {
-        // From the Conchopata base to the provincial nodes and the southern route.
-        view: { x: 56, z: 40, size: 160 },
+        // From Conchopata to the capital, the provincial nodes and the southern enclave.
+        view: { x: 40, z: 70, size: 250 },
         marks: [
-          { x: WARI_SITE_AT.x, z: WARI_SITE_AT.z - 10, label: 'Complejo Wari', side: 'place' },
-          { x: WARI_SOUTH_ROUTE_AT.x, z: WARI_SOUTH_ROUTE_AT.z + 16, label: 'Hacia Moquegua', side: 'place' },
-          { x: WARI_NODE_A_AT.x - 6, z: WARI_NODE_A_AT.z, label: 'Enclave del sur', side: 'place', delay: 3.4 },
-          { x: WARI_NODE_B_AT.x - 6, z: WARI_NODE_B_AT.z, label: 'Centro provincial', side: 'place', delay: 4.6 },
-          { x: WARI_BASE_AT.x, z: WARI_BASE_AT.z + 8, label: 'Conchopata', side: 'player', delay: 0.6 },
+          {
+            x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE,
+            z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE - 12,
+            label: 'Complejo Wari',
+            side: 'place',
+          },
+          {
+            x: WARI_BASE.x * WARI_MAP_SIZE,
+            z: WARI_BASE.z * WARI_MAP_SIZE + 8,
+            label: 'Conchopata',
+            side: 'player',
+            delay: 0.6,
+          },
+          { x: WARI_BAUL.x - 10, z: WARI_BAUL.z, label: 'Cerro Baúl', side: 'place', delay: 4.6 },
         ],
         routes: [
           {
             side: 'player',
             label: 'Camino',
-            points: [{ x: WARI_BASE_AT.x + 4, z: WARI_BASE_AT.z - 4 }, WARI_JUNCTION_AT],
+            points: [
+              { x: WARI_BASE.x * WARI_MAP_SIZE + 4, z: WARI_BASE.z * WARI_MAP_SIZE - 4 },
+              { x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE, z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE },
+            ],
             delay: 1.2,
           },
-          { side: 'player', points: [WARI_JUNCTION_AT, WARI_NODE_A_AT], delay: 2.6 },
-          { side: 'player', points: [WARI_JUNCTION_AT, WARI_NODE_B_AT], delay: 3.8 },
           {
             side: 'player',
-            label: 'Tercer centro',
+            points: [
+              { x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE, z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE },
+              {
+                x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE + wariLength(38),
+                z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE + wariLength(34),
+              },
+            ],
+            delay: 2.6,
+          },
+          {
+            side: 'player',
+            points: [
+              { x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE, z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE },
+              {
+                x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE + wariLength(40),
+                z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE - wariLength(32),
+              },
+            ],
+            delay: 3.8,
+          },
+          {
+            side: 'player',
+            label: 'Ruta del sur',
             dashed: true,
-            points: [{ x: WARI_SITE_AT.x - 8, z: WARI_SITE_AT.z }, WARI_BONUS_AT],
+            points: [
+              {
+                x: WARI_SITE_FOCUS.x * WARI_MAP_SIZE + wariLength(38),
+                z: WARI_SITE_FOCUS.z * WARI_MAP_SIZE + wariLength(34),
+              },
+              { x: WARI_BAUL.x, z: WARI_BAUL.z },
+            ],
             delay: 5.6,
           },
         ],
@@ -102,7 +163,7 @@ export const m4Wari: MissionDef = {
     {
       kicker: 'TU RED',
       title: 'La ciudad y el estado',
-      text: 'Extender la red es extender el estado. La despensa está corta: acondiciona andenes, guarda sus cosechas en depósitos y levanta centros administrativos en los nodos de la frontera. El estado se sostiene con lo que almacena; tu arma son los caminos, no una guerra.',
+      text: 'Empiezas en Conchopata: acondiciona andenes, abre el canal, guarda el excedente y levanta talleres. La capital se construye por sectores y la red se sostiene con caravanas que llevan bienes a los centros. El estado se sostiene con lo que almacena.',
       seconds: 15,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-camino.webp',
@@ -114,37 +175,130 @@ export const m4Wari: MissionDef = {
   enemyCiv: CivId.TIAHUANACO,
   region: 'high_andes',
   map: { seed: 800, type: 'andes', size: WARI_MAP_SIZE },
-  // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
-  unitSpeedScale: 0.75,
+  // 320 m on the Caral recipe (model-mission-pattern.md §3): a worker crosses in ≈2:28.
+  unitSpeedScale: 0.9,
   layout: {
     labels: [
       { text: 'Conchopata', ...WARI_BASE, kind: 'settlement' },
       { text: 'Complejo Wari', ...WARI_SITE_FOCUS, kind: 'settlement' },
-      { text: 'Valle de Ayacucho', x: 0.3, z: 0.82, kind: 'region' },
-      { text: 'Ruta del sur (hacia Moquegua)', ...WARI_SOUTH_ROUTE, kind: 'region' },
+      { text: 'Centro provincial', x: WARI_SITE_FOCUS.x + 0.21, z: WARI_SITE_FOCUS.z - 0.17, kind: 'settlement' },
+      { text: 'Cerro Baúl', x: WARI_BAUL.x / WARI_MAP_SIZE, z: WARI_BAUL.z / WARI_MAP_SIZE, kind: 'settlement' },
+      { text: 'Valle de Ayacucho', x: 0.34, z: 0.76, kind: 'region' },
+      { text: 'Puna de Ayacucho', x: 0.72, z: 0.1, kind: 'region' },
+      { text: 'Ruta hacia Moquegua', x: 0.8, z: 0.7, kind: 'region' },
     ],
+    // Act I opens by the Conchopata settlement and its fields.
+    opening: { x: 0.28, z: 0.72 },
     base: { ...WARI_BASE },
     site: {
       id: 'wari_site',
       y: 5.0,
       focus: { ...WARI_SITE_FOCUS },
-      keepout: [{ ...WARI_SITE_FOCUS, rx: 0.2, rz: 0.17 }],
-      // The capital with Moraduchayuq's old temple; the acts raise the patio groups over it.
+      keepout: [
+        // The capital, Conchopata and the Baúl mesa.
+        { x: WARI_SITE_FOCUS.x, z: WARI_SITE_FOCUS.z, rx: 0.2, rz: 0.17 },
+        { x: WARI_BASE.x, z: WARI_BASE.z, rx: 0.07, rz: 0.07 },
+        { x: WARI_BAUL.x / WARI_MAP_SIZE, z: WARI_BAUL.z / WARI_MAP_SIZE, rx: 0.09, rz: 0.08 },
+        // The provincial nodes are planned clearings: their centres and approaches stay free of scrub.
+        {
+          x: (WARI_CITY_ANCHOR.x + WARI_NODE_A_OFFSET.dx) / WARI_MAP_SIZE,
+          z: (WARI_CITY_ANCHOR.z + WARI_NODE_A_OFFSET.dz) / WARI_MAP_SIZE,
+          rx: 0.06,
+          rz: 0.05,
+        },
+        {
+          x: (WARI_CITY_ANCHOR.x + WARI_NODE_B_OFFSET.dx) / WARI_MAP_SIZE,
+          z: (WARI_CITY_ANCHOR.z + WARI_NODE_B_OFFSET.dz) / WARI_MAP_SIZE,
+          rx: 0.06,
+          rz: 0.05,
+        },
+        {
+          x: (WARI_CITY_ANCHOR.x + WARI_BONUS_OFFSET.dx) / WARI_MAP_SIZE,
+          z: (WARI_CITY_ANCHOR.z + WARI_BONUS_OFFSET.dz) / WARI_MAP_SIZE,
+          rx: 0.05,
+          rz: 0.05,
+        },
+      ],
+      buildKeepout: [
+        // The ceremonial core of the capital and of Conchopata: houses are allowed in the residential zones.
+        { x: WARI_SITE_FOCUS.x, z: WARI_SITE_FOCUS.z - 0.03, rx: 0.17, rz: 0.13 },
+        {
+          x: WARI_CONCHOPATA_TEMPLE_D.x / WARI_MAP_SIZE,
+          z: WARI_CONCHOPATA_TEMPLE_D.z / WARI_MAP_SIZE,
+          rx: 0.05,
+          rz: 0.035,
+        },
+      ],
+      houseZones: [
+        // The capital's residential sectors, north-west and south-west of the plaza.
+        { x: WARI_SITE_FOCUS.x - 0.09, z: WARI_SITE_FOCUS.z - 0.1, rx: 0.045, rz: 0.045 },
+        { x: WARI_SITE_FOCUS.x - 0.09, z: WARI_SITE_FOCUS.z + 0.1, rx: 0.045, rz: 0.045 },
+        // Conchopata's dwellings, round the base.
+        { x: WARI_BASE.x, z: WARI_BASE.z, rx: 0.045, rz: 0.04 },
+      ],
+      // The capital opens with its ceremonial core and the old temple: the rest is the player's work.
       phase: 'capital',
     },
     terrain: {
       flats: [
-        { name: 'Andenes de Conchopata', ...WARI_BASE, rx: 0.16, rz: 0.12 },
-        { name: 'Complejo Wari', ...WARI_SITE_FOCUS, rx: 0.2, rz: 0.17 },
-        { name: 'Terraza provincial norte', ...WARI_NORTH_TERRACE, rx: 0.13, rz: 0.1 },
-        { name: 'Terraza del enclave del sur', x: 0.7, z: 0.58, rx: 0.12, rz: 0.09 },
+        { name: 'Conchopata y andenes', ...WARI_BASE, rx: 0.1, rz: 0.11 },
+        { name: 'Complejo Wari', ...WARI_SITE_FOCUS, rx: 0.15, rz: 0.14 },
+        {
+          name: 'Centro provincial norte',
+          x: WARI_SITE_FOCUS.x + 0.21,
+          z: WARI_SITE_FOCUS.z - 0.17,
+          rx: 0.08,
+          rz: 0.08,
+        },
+        { name: 'Centro provincial sur', x: WARI_SITE_FOCUS.x + 0.2, z: WARI_SITE_FOCUS.z + 0.18, rx: 0.08, rz: 0.08 },
+        {
+          name: 'Mesa de Cerro Baúl',
+          x: WARI_BAUL.x / WARI_MAP_SIZE,
+          z: WARI_BAUL.z / WARI_MAP_SIZE,
+          rx: 0.09,
+          rz: 0.08,
+        },
       ],
     },
     roads: [
       { from: { ref: 'player', dx: 0, dz: 0 }, to: WARI_JUNCTION, width: wariLength(2.5) },
+      { from: WARI_JUNCTION, to: { ref: 'site', dx: 0, dz: 0 }, width: wariLength(2.5) },
       { from: WARI_JUNCTION, to: WARI_NODE_A, width: wariLength(2.5) },
       { from: WARI_JUNCTION, to: WARI_NODE_B, width: wariLength(2.5) },
       { from: WARI_NODE_A, to: WARI_NODE_B, width: wariLength(2) },
+      { from: WARI_NODE_A, to: WARI_BAUL_AT, width: wariLength(2) },
+    ],
+    canal: {
+      name: 'Canal de riego del valle',
+      // The intake is on the western edge; the gate the player opens sits by Conchopata's fields.
+      x: 0.2,
+      z: 0.71,
+      length: 18,
+      path: [
+        { x: 0.12, z: 0.66 },
+        { x: 0.16, z: 0.68 },
+        { x: 0.2, z: 0.71 },
+        { x: 0.24, z: 0.75 },
+        { x: 0.28, z: 0.78 },
+        { x: 0.33, z: 0.8 },
+      ],
+      width: 1.8,
+      initiallyOpen: false,
+      irrigation: true,
+      lockedUntilObjective: 'a1_canal',
+    },
+    // The Tiwanaku sphere at the southern enclave reuses the documented monumental-complex landmark.
+    decor: {
+      model: 'tiahuanaco_complex',
+      at: 'site',
+      dx: WARI_BAUL_TIAHUANACO.x - WARI_CITY_ANCHOR.x,
+      dz: WARI_BAUL_TIAHUANACO.z - WARI_CITY_ANCHOR.z,
+      yaw: -0.4,
+      scale: 0.55,
+    },
+    quarries: [
+      { x: 0.84, z: 0.12, amount: 300, scale: 2.2 },
+      { x: 0.89, z: 0.18, amount: 300, scale: 2.0 },
     ],
   },
   mapOverrides: {
@@ -155,7 +309,7 @@ export const m4Wari: MissionDef = {
     vegetation: { density: 0.4, variants: { molle: 0.85, sauce: 0.15, pacay: 0, broad: 0, needle: 0 } },
     resources: { tree: 0.55, mine: 0.7, well: 0.5, hunt: 0.35 },
     culturalLandscape: null,
-    groundTint: '#a99b78',
+    groundTint: '#a89873',
     vegetationKit: 'andes',
   },
   atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d2d4' },
@@ -163,11 +317,11 @@ export const m4Wari: MissionDef = {
   startingEra: Era.TAHUANTINSUYO,
   // Tahuantinsuyo is only the technical level of the Middle Horizon (periods.ts): the stats show the period.
   statsPeriod: true,
-  startingResources: { food: 350, wood: 300, silver: 100, stone: 40 },
+  startingResources: { food: 400, wood: 700, silver: 200, stone: 100 },
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
-  // An administrative network with no enemy on the map: the Wari guardian (the briefing's unique unit)
-  // can still be raised, but no arsenal, stable, pucará, walls or towers.
+  // An administrative network with no enemy on the map: the Wari guardian can still be raised, but no
+  // arsenal, stable, pucará, walls or towers.
   allowedBuildings: [
     BuildingKind.HOUSE,
     BuildingKind.FARM,
@@ -179,33 +333,45 @@ export const m4Wari: MissionDef = {
     BuildingKind.MARKET,
     BuildingKind.BARRACKS,
   ],
-  // No arsenal: the dossier's roster is workers, warriors, the Wari guardian and the road network.
   allowedUnits: [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.SOLDIER, UnitKind.WARI_GUARDIAN, UnitKind.SCOUT],
-  allowedTechs: ['irrigation_canal', 'andean_loom', 'silver_metallurgy', 'quipus_watchers', 'wari_mitimaes'],
+  allowedTechs: [
+    'irrigation_canal',
+    'andean_loom',
+    'silver_metallurgy',
+    'quipus_watchers',
+    'wari_mitimaes',
+    'wari_ceramics',
+  ],
+  // The depot takes everything the works and the caravan supply need; the provincial centres keep the rest.
+  buildingDropTypes: {
+    [BuildingKind.MILL]: ['food', 'wood', 'stone'],
+    [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
+  },
   buildingNames: {
     [BuildingKind.MARKET]: 'Centro administrativo wari',
     [BuildingKind.INSTITUTE]: 'Talleres estatales',
     [BuildingKind.SMELTER]: 'Taller de orfebrería',
     [BuildingKind.MILL]: 'Depósito',
+    [BuildingKind.SAWMILL]: 'Depósito de madera',
+    [BuildingKind.REFINERY]: 'Depósito de piedra',
   },
   objectives: [
+    // --- Act I: Conchopata, the productive community ---
     {
-      id: 'obj_suministros',
-      kind: 'gather',
-      resource: 'food',
-      count: 1000,
-      // The closing act, not a stock that ticks in the background from the opening: once the enclave holds,
-      // the network has to fill its stores through the drought.
-      hidden: true,
-      requires: 'obj_frontera',
-      title: 'Acto IV · Llena los depósitos de la red pese a la sequía (1000 de comida)',
-    },
-    {
-      id: 'obj_andenes',
+      id: 'a1_andenes',
       kind: 'build',
       buildingKind: BuildingKind.FARM,
-      count: 2,
-      title: 'Acto I · Acondiciona dos andenes para la red wari',
+      count: 3,
+      // The terraced fields by the canal: the ring marks where the water reaches.
+      pos: WARI_FIELDS_AT,
+      radius: 26,
+      title: 'Acto I · Prepara tres andenes junto al canal de Conchopata',
+    },
+    {
+      id: 'a1_canal',
+      kind: 'canal_open',
+      hidden: true,
+      title: 'Acto I · Abre la compuerta del canal de riego',
     },
     {
       id: 'a1_deposito',
@@ -213,54 +379,138 @@ export const m4Wari: MissionDef = {
       buildingKind: BuildingKind.MILL,
       count: 1,
       hidden: true,
-      requires: 'obj_andenes',
-      title: 'Acto I · Levanta un depósito para guardar las cosechas de los andenes',
+      title: 'Acto I · Levanta un depósito para las cosechas',
     },
     {
-      id: 'a1_templo',
-      kind: 'inspect',
-      heritageIds: ['wari_templo_d'],
-      optional: true,
-      title: 'Acto I · Visita el templo en D de la capital',
+      id: 'a1_talleres',
+      kind: 'build',
+      buildingKind: BuildingKind.INSTITUTE,
+      count: 1,
+      hidden: true,
+      title: 'Acto I · Construye los talleres de Conchopata',
     },
-    // --- Act II: Moraduchayuq (Isbell, Brewster-Wray & Spickard 1991) ---
+    {
+      id: 'a1_vasijas',
+      kind: 'research',
+      tech: 'wari_ceramics',
+      hidden: true,
+      title: 'Acto I · Aprende a hacer vasijas de almacenamiento',
+    },
+    {
+      id: 'a1_excedente',
+      kind: 'gather',
+      stockpile: { food: 150, wood: 80 },
+      hidden: true,
+      title: 'Acto I · Guarda el excedente: 150 de comida y 80 de madera',
+    },
+    {
+      id: 'a1_templo_d',
+      kind: 'inspect',
+      heritageIds: ['wari_conchopata_d'],
+      optional: true,
+      title: 'Acto I · Visita el templo en D de Conchopata (opcional)',
+    },
+    // --- Act II: the capital ---
+    {
+      id: 'a2_acopio',
+      kind: 'gather',
+      stockpile: { stone: 120, wood: 80, food: 120 },
+      // The ring marks the northern quarries; the stockpile counts in the depot.
+      pos: WARI_QUARRIES_AT,
+      radius: 30,
+      hidden: true,
+      title: 'Acto II · Reúne en el depósito: 120 de piedra, 80 de madera y 120 de comida',
+    },
     {
       // The old sunken temple is dismantled before the patio groups go up over it: the first work turn.
       id: 'a2_desmonte',
       kind: 'hold',
       pos: WARI_PATIOS,
-      radius: 18,
+      radius: 22,
       ...WARI_WORK_TURN,
       unitKind: UnitKind.WORKER,
       afterPhase: 'patio_works',
       hidden: true,
-      requires: 'a1_deposito',
       title: 'Acto II · Desmonta el viejo templo hundido de Moraduchayuq',
     },
     {
       id: 'a2_piedra',
       kind: 'deliver',
       resource: 'stone',
-      count: 150,
+      count: 100,
       step: 50,
       heritageId: 'wari_moraduchayuq',
       pos: WARI_PATIOS,
-      radius: 20,
+      radius: 24,
       hidden: true,
-      requires: 'a2_desmonte',
-      title: 'Acto II · Entrega 150 de piedra para los muros de los patios de Moraduchayuq',
+      title: 'Acto II · Entrega 100 de piedra para los muros de Moraduchayuq',
     },
     {
       id: 'a2_obra',
       kind: 'hold',
       pos: WARI_PATIOS,
-      radius: 18,
+      radius: 22,
       ...WARI_WORK_TURN,
+      consume: { ...WARI_WORK_TURN.consume, materials: { stone: 50 } },
       unitKind: UnitKind.WORKER,
-      requires: 'a2_piedra',
       afterPhase: 'patio_groups',
+      raisesPhase: 'patio_groups',
+      requires: 'a2_piedra',
       hidden: true,
-      title: 'Acto II · Levanta los patios y sus galerías',
+      title: 'Acto II · Levanta los patios y galerías de Moraduchayuq',
+    },
+    {
+      id: 'a2_sector',
+      kind: 'hold',
+      pos: WARI_SECTOR_AT,
+      radius: 24,
+      time: 20,
+      consume: { resource: 'food', perSecond: 1.0, store: BuildingKind.MILL, materials: { stone: 50, wood: 30 } },
+      unitKind: UnitKind.WORKER,
+      awaitsCall: true,
+      startsAt: { heritageId: 'wari_galeria', label: '🏗️ Iniciar construcción' },
+      raisesBuild: 'wari_galeria',
+      hidden: true,
+      title: 'Acto II · Levanta el recinto administrativo y sus galerías',
+    },
+    {
+      id: 'a2_cheqo',
+      kind: 'hold',
+      pos: WARI_CHEQO_AT,
+      radius: 22,
+      time: 15,
+      consume: { resource: 'food', perSecond: 1.0, store: BuildingKind.MILL, materials: { stone: 50 } },
+      unitKind: UnitKind.WORKER,
+      awaitsCall: true,
+      startsAt: { heritageId: 'wari_cheqo_wasi', label: '🏗️ Iniciar construcción' },
+      raisesBuild: 'wari_cheqo_wasi',
+      optional: true,
+      hidden: true,
+      title: 'Acto II · Acondiciona las cámaras de Cheqo Wasi (opcional)',
+    },
+    {
+      id: 'a2_viviendas',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: 4,
+      newOnly: true,
+      pos: { dx: 0.47 * WARI_MAP_SIZE, dz: 0.55 * WARI_MAP_SIZE },
+      radius: 32,
+      hidden: true,
+      title: 'Acto II · Levanta cuatro viviendas en la capital',
+    },
+    {
+      id: 'a2_ofrenda',
+      kind: 'hold',
+      pos: WARI_PLAZA_AT,
+      radius: 20,
+      time: 15,
+      minUnits: 3,
+      unitKind: UnitKind.WORKER,
+      consume: { resource: 'food', perSecond: 1, store: BuildingKind.MILL, materials: { wood: 30 } },
+      requiresAll: ['a2_sector', 'a2_viviendas'],
+      hidden: true,
+      title: 'Acto II · Reúne a la ciudad y celebra la ofrenda en la plaza',
     },
     {
       id: 'a2_recorrido',
@@ -268,55 +518,69 @@ export const m4Wari: MissionDef = {
       heritageIds: ['wari_cheqo_wasi', 'wari_galeria', 'wari_mural'],
       optional: true,
       hidden: true,
-      title: 'Acto II · Recorre Cheqo Wasi, los grandes recintos y los muros pintados',
+      inspectRadius: 10,
+      title: 'Acto II · Recorre Cheqo Wasi, los grandes recintos y los muros pintados (opcional)',
     },
+    // --- Act III: the territorial network ---
     {
-      id: 'obj_red',
+      id: 'a3_red',
       kind: 'network',
       buildingKind: BuildingKind.MARKET,
       count: 2,
       nodes: [WARI_NODE_A, WARI_NODE_B],
       radius: wariLength(16),
+      requires: 'a2_ofrenda',
       hidden: true,
-      requires: 'a2_obra',
-      title: 'Acto III · Levanta dos centros provinciales en los nodos de la frontera',
+      title: 'Acto III · Funda dos centros provinciales en la red de caminos',
     },
     {
-      id: 'obj_frontera',
-      kind: 'hold',
+      id: 'a3_abasto_a',
+      kind: 'supply',
       pos: WARI_NODE_A,
+      radius: wariLength(16),
+      count: 2,
+      resource: 'food',
+      amount: 40,
+      hidden: true,
+      title: 'Acto III · Abastece el centro del sur con dos caravanas (comida)',
+    },
+    {
+      id: 'a3_deposito_b',
+      kind: 'build',
+      buildingKind: BuildingKind.MILL,
+      count: 1,
+      pos: WARI_NODE_B,
+      radius: wariLength(16),
+      optional: true,
+      hidden: true,
+      title: 'Acto III · Levanta el depósito del centro provincial del norte (opcional)',
+    },
+    {
+      id: 'a3_quipus',
+      kind: 'research',
+      tech: 'quipus_watchers',
+      hidden: true,
+      title: 'Acto III · Desarrolla la administración con quipus',
+    },
+    {
+      id: 'a3_mantener',
+      kind: 'hold',
+      pos: WARI_JUNCTION,
       radius: wariLength(14),
       time: 60,
       minUnits: 2,
-      // An enclave lives off the network's stores: the crew eats while it holds, so the drought bites here.
-      consume: { resource: 'food', perSecond: 2 },
+      // The network's centres eat while the junction coordinates them: the drought bites here.
+      consume: { resource: 'food', perSecond: 1.5, store: BuildingKind.MILL },
       hidden: true,
-      requires: 'obj_red',
-      title: 'Acto IV · Ocupa el enclave del sur, el que mira a la esfera de Tiahuanaco',
+      title: 'Acto III · Mantén la red operativa en la confluencia',
     },
     {
-      id: 'obj_sostener',
-      // A timed goal with no enemy on the map completes by itself, which is what it used to do. It now
-      // asks for the third provincial centre to be occupied: build it and keep a crew there. It is hidden
-      // because `requires` only gates trigger-driven activation, not the opening state.
-      kind: 'hold',
-      pos: WARI_BONUS_NODE,
-      radius: wariLength(16),
-      time: 120,
-      minUnits: 2,
-      consume: { resource: 'food', perSecond: 1 },
-      optional: true,
-      hidden: true,
-      title: 'Abastece el tercer centro wari durante dos minutos (opcional)',
-    },
-    {
-      // The drought's answer the Wari actually used: canals and terraces. Optional, it softens the harvest.
       id: 'bonus_riego',
       kind: 'research',
       tech: 'irrigation_canal',
       optional: true,
       hidden: true,
-      title: 'Acto III · Investiga los canales de regadío para resistir la sequía',
+      title: 'Acto III · Investiga los canales de regadío contra la sequía (opcional)',
     },
     {
       id: 'bonus_red',
@@ -326,7 +590,83 @@ export const m4Wari: MissionDef = {
       pos: WARI_BONUS_NODE,
       radius: wariLength(16),
       optional: true,
-      title: 'Amplía la red con un tercer centro',
+      hidden: true,
+      title: 'Amplía la red con un tercer centro (opcional)',
+    },
+    {
+      id: 'bonus_sostener',
+      kind: 'supply',
+      pos: WARI_BONUS_NODE,
+      radius: wariLength(16),
+      count: 2,
+      resource: 'food',
+      amount: 40,
+      optional: true,
+      hidden: true,
+      title: 'Abastece el tercer centro con dos caravanas (opcional)',
+    },
+    // --- Act IV: Cerro Baúl ---
+    {
+      id: 'a4_camino',
+      kind: 'reach',
+      pos: WARI_BAUL_AT,
+      radius: 22,
+      hidden: true,
+      title: 'Acto IV · Llega a Cerro Baúl por la ruta del sur',
+    },
+    {
+      id: 'a4_centro',
+      kind: 'build',
+      buildingKind: BuildingKind.MARKET,
+      count: 1,
+      pos: WARI_BAUL_AT,
+      radius: 26,
+      hidden: true,
+      title: 'Acto IV · Levanta el centro wari en Cerro Baúl',
+    },
+    {
+      id: 'a4_abastecer',
+      kind: 'hold',
+      pos: WARI_BAUL_AT,
+      radius: 28,
+      time: 15,
+      unitKind: UnitKind.CARAVAN,
+      minUnits: 1,
+      consume: { resource: 'food', perSecond: 1, store: BuildingKind.MILL },
+      hidden: true,
+      title: 'Acto IV · Abastece el enclave con una caravana y sus bienes',
+    },
+    {
+      id: 'a4_convivencia',
+      kind: 'deliver',
+      resource: 'food',
+      count: 100,
+      step: 50,
+      heritageId: 'wari_tiahuanaco_sector',
+      pos: WARI_TIAHUANACO_AT,
+      radius: 22,
+      hidden: true,
+      title: 'Acto IV · Intercambia bienes con el sector tiahuanaco',
+    },
+    {
+      id: 'a4_sequia',
+      kind: 'hold',
+      pos: WARI_BAUL_AT,
+      radius: 24,
+      time: 45,
+      minUnits: 2,
+      consume: { resource: 'food', perSecond: 2, store: BuildingKind.MILL },
+      hidden: true,
+      title: 'Acto IV · Sostén el enclave durante la sequía',
+    },
+    {
+      id: 'a4_recorrido',
+      kind: 'inspect',
+      heritageIds: ['wari_cerro_baul', 'wari_tiahuanaco_sector'],
+      optional: true,
+      hidden: true,
+      inspectRadius: 12,
+      title: 'Acto IV · Recorre el enclave y el sector tiahuanaco (opcional)',
     },
   ],
   triggers: [
@@ -336,107 +676,299 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La despensa está corta, pero nuestros caminos no. Prepara los andenes; la capital y la red vendrán después.',
+          text: 'Conchopata vive del campo y del taller. Prepara andenes junto al canal: el agua del valle decide la cosecha.',
         },
       ],
     },
     {
-      id: 't_andenes_listos',
-      condition: { type: 'objective', objectiveId: 'obj_andenes', state: 'completed' },
+      id: 't_a1_andenes',
+      condition: { type: 'objective', objectiveId: 'a1_andenes', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'Los andenes producen. Ahora levanta un depósito, porque sus reservas alimentarán a los canteros de la capital y, más tarde, a la red.',
+          text: 'Los andenes están listos. Abre la compuerta del canal para regarlos: su toma está al oeste del asentamiento.',
+        },
+        { type: 'objective', objectiveId: 'a1_canal', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a1_canal',
+      condition: { type: 'objective', objectiveId: 'a1_canal', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'El agua corre hacia los campos. Guarda la cosecha en un depósito: sus reservas alimentarán a los canteros y a la red.',
         },
         { type: 'objective', objectiveId: 'a1_deposito', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_deposito',
+      id: 't_a1_deposito',
       condition: { type: 'objective', objectiveId: 'a1_deposito', state: 'completed' },
       effects: [
         {
-          type: 'act',
-          kicker: 'Acto II · Moraduchayuq',
-          title: 'Los patios del estado',
-          image: 'media/wari/intro-complejo.webp',
-          text: 'En la capital, los canteros desmontan el viejo templo hundido de Moraduchayuq para levantar encima los patios rodeados de galerías. Desmonta, lleva piedra a la obra y mantén a la cuadrilla trabajando.',
-        },
-        {
           type: 'dialogue',
-          text: 'Primero hay que desmontar el viejo templo hundido. Deja obreros en Moraduchayuq y comida en el depósito mientras trabajan.',
+          text: 'El depósito está en pie. Los talleres de Conchopata transforman la producción en bienes que el estado necesita: levántalos.',
         },
-        { type: 'objective', objectiveId: 'a2_desmonte', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a1_talleres', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_desmonte',
+      id: 't_a1_talleres',
+      condition: { type: 'objective', objectiveId: 'a1_talleres', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Los alfares modelan vasijas para guardar y transportar. Aprende su técnica: más carga para los obreros y la red.',
+        },
+        { type: 'objective', objectiveId: 'a1_vasijas', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a1_vasijas',
+      condition: { type: 'objective', objectiveId: 'a1_vasijas', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Vasijas mejores aguantan más grano y más viaje. Reúne el excedente que sostendrá la gran obra de la capital.',
+        },
+        { type: 'objective', objectiveId: 'a1_excedente', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a1_excedente',
+      condition: { type: 'objective', objectiveId: 'a1_excedente', state: 'completed' },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto II · La capital',
+          title: 'El corazón de Wari',
+          image: 'media/wari/intro-complejo.webp',
+          text: 'Con excedente, Conchopata sostiene la obra de la capital. Wari crece por sectores: patios, galerías, recintos amurallados, cámaras funerarias y espacios ceremoniales. Reúne materiales en el depósito y empieza por Moraduchayuq.',
+        },
+        { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 } },
+        { type: 'reveal', heritageId: 'wari_moraduchayuq' },
+        { type: 'objective', objectiveId: 'a2_acopio', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a2_acopio',
+      condition: { type: 'objective', objectiveId: 'a2_acopio', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Los materiales esperan en el depósito. En Moraduchayuq, los canteros desmontan primero el viejo templo hundido: lleva obreros y mantén comida en el depósito.',
+        },
+        { type: 'objective', objectiveId: 'a2_desmonte', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a2_desmonte',
       condition: { type: 'objective', objectiveId: 'a2_desmonte', state: 'completed' },
       effects: [
-        // The old temple is gone: foundations and a stone yard mark the patio works.
         { type: 'site_phase', phase: 'patio_works' },
         {
           type: 'dialogue',
-          text: 'Los patios wari se construyeron por módulos: un patio cuadrado rodeado de galerías largas, repetido una y otra vez. La misma idea ordenará los centros provinciales. Lleva piedra para sus muros.',
+          text: 'El templo viejo cayó. Los patios wari se construían por módulos: un patio cuadrado rodeado de galerías, repetido. Lleva piedra a la obra.',
           duration: 9,
         },
         { type: 'objective', objectiveId: 'a2_piedra', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_piedra',
+      id: 't_a2_piedra',
       condition: { type: 'objective', objectiveId: 'a2_piedra', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'La piedra está en la obra. Deja obreros en Moraduchayuq y comida en el depósito: los canteros levantan los muros de los patios.',
+          text: 'La piedra está en la obra. Deja obreros en Moraduchayuq y comida en el depósito: los canteros levantan los patios.',
         },
         { type: 'objective', objectiveId: 'a2_obra', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_obra',
+      id: 't_a2_obra',
       condition: { type: 'objective', objectiveId: 'a2_obra', state: 'completed' },
       effects: [
-        // The patio groups are finished: the caravans will bring the provinces' goods home.
         { type: 'site_phase', phase: 'patio_groups' },
+        {
+          type: 'dialogue',
+          text: 'Los patios de Moraduchayuq están en pie. La capital necesita el recinto administrativo, las cámaras de Cheqo Wasi y las viviendas de quienes trabajan en ella.',
+        },
+        { type: 'objective', objectiveId: 'a2_viviendas', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a2_sector',
+      condition: { type: 'objective', objectiveId: 'a2_sector', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Las galerías del recinto guardan y administran. Los centros provinciales repetirán esa celda: patio, galería y depósito.',
+        },
+      ],
+    },
+    {
+      id: 't_a2_cheqo',
+      condition: { type: 'objective', objectiveId: 'a2_cheqo', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Las cámaras de Cheqo Wasi guardan los enterramientos de los principales. La piedra labrada de Wari no es la mampostería inca posterior.',
+        },
+      ],
+    },
+    {
+      id: 't_a2_viviendas',
+      condition: { type: 'objective', objectiveId: 'a2_viviendas', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Las familias de la capital ya tienen dónde vivir. Cuando los sectores estén listos, reúne a la ciudad y celebra la ofrenda en la plaza.',
+        },
+        { type: 'objective', objectiveId: 'a2_ofrenda', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a2_ofrenda',
+      condition: { type: 'objective', objectiveId: 'a2_ofrenda', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'in_use' },
         {
           type: 'act',
           kicker: 'Acto III · La red',
-          title: 'Los centros provinciales',
+          title: 'Los caminos del estado',
           image: 'media/wari/cine-camino.webp',
-          text: 'Los patios de la capital están en pie. Ahora el estado sale del valle: levanta un centro administrativo wari en dos nodos de la red para articular la esfera.',
+          text: 'La capital está en uso. El estado sale del valle: funda centros en los caminos y manténlos con caravanas. La integración de las regiones fue diversa: no fue una conquista militar uniforme.',
         },
-        { type: 'objective', objectiveId: 'obj_red', state: 'activate' },
-        // The Quelccaya ice cores record a long drought around AD 562-594, during the rise of Wari: the
-        // harvests fall while the network is laid out.
+        // The Quelccaya ice cores record a long drought around AD 562-594: the evidence is
+        // palaeoclimatic, its relation to Wari's expansion a hypothesis (the dialogue says so).
         { type: 'environment', event: 'drought' },
         {
           type: 'dialogue',
-          text: 'Las lluvias fallan. Los núcleos de hielo del Quelccaya registran una gran sequía hacia 562–594 d.C., en pleno auge wari: las cosechas bajan y la red tendrá que vivir de sus depósitos.',
-          duration: 9,
+          text: 'Las lluvias fallan. Los núcleos de hielo del Quelccaya registran una gran sequía hacia 562–594 d.C.; su relación con la expansión wari es una hipótesis, no una causa demostrada. Guarda más: el almacén y la diversificación sostienen la red.',
+          duration: 10,
         },
+        { type: 'objective', objectiveId: 'a3_red', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_quipus', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'bonus_riego', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_red',
-      condition: { type: 'objective', objectiveId: 'obj_red', state: 'completed' },
+      id: 't_a3_red',
+      condition: { type: 'objective', objectiveId: 'a3_red', state: 'completed' },
       effects: [
         {
-          type: 'act',
-          kicker: 'Acto IV · La frontera',
-          title: 'Dos esferas',
-          image: 'media/wari/intro-frontera.webp',
-          text: 'Los centros están enlazados. Sostén el enclave del sur frente a la influencia de Tiahuanaco con al menos dos personas y comida para ellas: presencia, caminos y andenes, no una guerra inventada. En la realidad esa frontera estuvo en Moquegua, en Cerro Baúl.',
+          type: 'dialogue',
+          text: 'Los centros están enlazados. Forma caravanas en el centro administrativo y envíalas a los nodos: cada llegada descarga bienes del depósito y cuenta como abasto.',
         },
+        { type: 'objective', objectiveId: 'a3_abasto_a', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_deposito_b', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'bonus_red', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_abasto_a',
+      condition: { type: 'objective', objectiveId: 'a3_abasto_a', state: 'completed' },
+      effects: [
         {
           type: 'dialogue',
-          text: 'Los centros provinciales están enlazados y los patios de Moraduchayuq ya reciben las caravanas. La frontera con Tiahuanaco se mide ahora en presencia y caminos.',
+          text: 'El centro del sur recibe sus bienes. La distancia cuesta tiempo: cuanto más lejos la caravana, más plata rinde el viaje, pero más tarda en volver. Mantén ahora la red operativa en la confluencia.',
         },
-        { type: 'objective', objectiveId: 'obj_frontera', state: 'activate' },
+        { type: 'objective', objectiveId: 'a3_mantener', state: 'activate', announce: true },
       ],
+    },
+    {
+      id: 't_a3_deposito_b',
+      condition: { type: 'objective', objectiveId: 'a3_deposito_b', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'El centro del norte guarda sus reservas, y la red tiene un depósito más para sostener los caminos.',
+        },
+      ],
+    },
+    {
+      id: 't_a3_mantener',
+      condition: { type: 'objective', objectiveId: 'a3_mantener', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'frontier' },
+        {
+          type: 'act',
+          kicker: 'Acto IV · Cerro Baúl',
+          title: 'Dos sociedades en la frontera',
+          image: 'media/wari/intro-frontera.webp',
+          text: 'Al sureste, en la ruta hacia Moquegua, Wari levantó Cerro Baúl junto a colonias tiahuanaco. No hubo allí una guerra permanente documentada: el juego representa presencia, abasto y convivencia, no una invasión.',
+        },
+        { type: 'explore', pos: WARI_BAUL_AT, radius: 46 },
+        { type: 'camera', pos: WARI_BAUL_AT, zoom: 42, seconds: 2.4 },
+        { type: 'objective', objectiveId: 'a4_camino', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_camino',
+      condition: { type: 'objective', objectiveId: 'a4_camino', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Cerro Baúl mira al altiplano. Levanta aquí un centro, abastécelo con una caravana y trata con el sector tiahuanaco.',
+        },
+        { type: 'objective', objectiveId: 'a4_centro', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_convivencia', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_centro',
+      condition: { type: 'objective', objectiveId: 'a4_centro', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'El centro wari está en la mesa. Con su depósito en pie, las caravanas podrán abastecerlo.',
+        },
+        { type: 'objective', objectiveId: 'a4_abastecer', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_convivencia',
+      condition: { type: 'objective', objectiveId: 'a4_convivencia', state: 'completed' },
+      effects: [
+        // The goods handed over come back as exchange silver: an abstraction of the frontier exchange.
+        { type: 'resources', amount: { silver: 80 } },
+        {
+          type: 'dialogue',
+          text: 'El intercambio con el sector tiahuanaco deja plata y una relación de vecinos. Las dos esferas compartieron culto y compitieron por influencia sin una guerra única documentada.',
+        },
+      ],
+    },
+    {
+      id: 't_a4_abastecer',
+      condition: { type: 'objective', objectiveId: 'a4_abastecer', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'El enclave tiene víveres. Sostén la plaza durante la sequía: dos personas y comida en el depósito hasta que la red aguante.',
+        },
+        { type: 'objective', objectiveId: 'a4_sequia', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_sequia',
+      condition: { type: 'objective', objectiveId: 'a4_sequia', state: 'completed' },
+      effects: [
+        { type: 'site_phase', phase: 'late' },
+        {
+          type: 'dialogue',
+          text: 'La red y el enclave se sostienen. El Horizonte Medio no cayó por una sola causa: hacia 1000–1100 d.C. los grandes centros se debilitaron entre presiones climáticas, políticas y económicas, y el Intermedio Tardío reorganizó los Andes.',
+          duration: 10,
+        },
+      ],
+    },
+    {
+      id: 't_bonus_red',
+      condition: { type: 'objective', objectiveId: 'bonus_red', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'bonus_sostener', state: 'activate', announce: true }],
     },
     {
       id: 't_dial_1',
@@ -449,20 +981,14 @@ export const m4Wari: MissionDef = {
       ],
     },
     {
-      id: 't_frontera',
-      condition: { type: 'objective', objectiveId: 'obj_frontera', state: 'completed' },
+      id: 't_dial_2',
+      condition: { type: 'time', seconds: 420 },
       effects: [
         {
           type: 'dialogue',
-          text: 'La frontera sostiene la red. Ahora llena los depósitos: la sequía sigue y la red solo aguanta si sus almacenes están llenos.',
+          text: 'Los caminos wari unieron valles y centros; muchos tramos fueron reutilizados siglos después por el Qhapaq Ñan inca. La extensión y la autoría de la red se discuten.',
         },
-        { type: 'objective', objectiveId: 'obj_suministros', state: 'activate', announce: true },
       ],
-    },
-    {
-      id: 't_bonus',
-      condition: { type: 'objective', objectiveId: 'bonus_red', state: 'completed' },
-      effects: [{ type: 'objective', objectiveId: 'obj_sostener', state: 'activate', announce: true }],
     },
   ],
 };

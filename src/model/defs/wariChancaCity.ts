@@ -3,6 +3,7 @@ import { chancaPoint, yahuarPoint } from './chancaSite';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
 import { YAHUAR_CARMENCA_LAYOUT } from './yahuarCusco';
+import { WARI_STRETCH } from './wariSite';
 
 /**
  * The highland sites, assembled from the shared Wari architecture kit
@@ -17,10 +18,11 @@ import { YAHUAR_CARMENCA_LAYOUT } from './yahuarCusco';
  * At Moraduchayuq the Wari dismantled a semi-subterranean temple of fine cut stone and built an orthogonal
  * compound of patio groups over it (Isbell, Brewster-Wray and Spickard 1991). The mission plays that
  * rebuild with its acts: the capital with the old temple, the compound going up while the provincial network
- * is laid out, and the finished patio groups once the network holds.
+ * is laid out, and the finished patio groups once the network holds. `in_use` is the city once its sectors
+ * and plaza offering are complete, `frontier` the southern enclave, `late` the Horizon's close.
  */
 export const WARI_PHASE_PLAN: SitePhasePlan = {
-  phases: ['capital', 'patio_works', 'patio_groups'],
+  phases: ['capital', 'patio_works', 'patio_groups', 'in_use', 'frontier', 'late'],
   initial: 'capital',
 };
 /**
@@ -36,22 +38,48 @@ const HALF_PI = Math.PI / 2;
 const FACE_WEST = -HALF_PI;
 
 /**
- * The Wari capital in world metres on the 256 m map (x east, z south). The ceremonial plaza sits in the
+ * The Wari capital in world metres on the 320 m map (x east, z south). The ceremonial plaza sits in the
  * middle with the provincial road entering from the south; the D-shaped temple of Vegachayoq Moqo closes its
  * north, Moraduchayuq stands east of it, the chambers of Cheqo Wasi south-east and a great walled enclosure
  * west.
  */
-export const WARI_CITY_ANCHOR = { x: 143.3, z: 122 };
+export const WARI_CITY_ANCHOR = { x: 179.2, z: 144 };
+/** The former 256 m composition's anchor: the sectors spread with the map stretch, pieces keep their size. */
+const LEGACY_ANCHOR = { x: 143.3, z: 122 };
+const legacy = (x: number, z: number) => ({
+  x: WARI_CITY_ANCHOR.x + (x - LEGACY_ANCHOR.x) * WARI_STRETCH,
+  z: WARI_CITY_ANCHOR.z + (z - LEGACY_ANCHOR.z) * WARI_STRETCH,
+});
+
 /** The middle of the D-shaped temple's straight wall, where its single doorway opens on the plaza. */
-export const WARI_TEMPLE_D = { x: 143.3, z: 110 };
+export const WARI_TEMPLE_D = legacy(143.3, 110);
 /** Moraduchayuq: the old semi-subterranean temple, then the patio-group compound over it. */
-export const WARI_MORADUCHAYUQ = { x: 165, z: 104 };
+export const WARI_MORADUCHAYUQ = legacy(165, 104);
 /** The masons' yard south of the compound while it goes up. */
-export const WARI_STONE_YARD = { x: 167, z: 127 };
+export const WARI_STONE_YARD = legacy(167, 127);
 /** Cheqo Wasi, the megalithic chambers. */
-export const WARI_CHEQO_WASI = { x: 166, z: 139 };
+export const WARI_CHEQO_WASI = legacy(166, 139);
 /** The great walled enclosure west of the plaza. */
-export const WARI_ENCLOSURE = { x: 117, z: 108 };
+export const WARI_ENCLOSURE = legacy(117, 108);
+
+/**
+ * Conchopata, the productive settlement south-west of the capital: its own D-shaped precinct, the potters'
+ * workshop and the terraced fields. It is compressed into the same map as the capital, ~10 km away in
+ * reality, and the briefing says so.
+ */
+export const WARI_CONCHOPATA = { x: 76.8, z: 224 };
+export const WARI_CONCHOPATA_TEMPLE_D = { x: 106, z: 232 };
+export const WARI_CONCHOPATA_WORKSHOP = { x: 52, z: 204 };
+export const WARI_CONCHOPATA_PLAZA = { x: 95, z: 244 };
+
+/**
+ * Cerro Baúl, the Wari enclave beside the Tiwanaku sphere on the southern route (~500 km south-east in
+ * reality, compressed here), and the shared terrace between both settlements.
+ */
+export const WARI_BAUL = { x: 278.4, z: 268.8 };
+export const WARI_BAUL_ENCLAVE = { x: 270, z: 258 };
+export const WARI_BAUL_TIAHUANACO = { x: 292, z: 280 };
+
 /** The Chanca pucará, on Yahuar Pampa's 320 m map. */
 export const CHANCA_CITY_ANCHOR = yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 }));
 
@@ -80,12 +108,12 @@ export const WARI_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 
 /** The ceremonial core: the plaza, the D-shaped temple, the altar before its door and the painted panels. */
 const WARI_CORE: readonly ArchPlacement[] = [
-  { asset: 'plaza', ...WARI_CITY_ANCHOR, rotY: 0, scale: [0.85, 1, 1], lift: 0.02 },
+  { asset: 'plaza', ...WARI_CITY_ANCHOR, rotY: 0, scale: [0.95, 1, 1.1], lift: 0.02 },
   { asset: 'd_enclosure', ...WARI_TEMPLE_D, rotY: 0, scale: ONE },
   { asset: 'altar', ...at(WARI_CITY_ANCHOR, 0, -3.5), rotY: 0, scale: ONE },
   // The painted panels flank the plaza's south entrance, where the road comes in.
-  { asset: 'mural', ...at(WARI_CITY_ANCHOR, -8.3, 11.5), rotY: Math.PI, scale: ONE },
-  { asset: 'mural', ...at(WARI_CITY_ANCHOR, 8.3, 11.5), rotY: Math.PI, scale: ONE },
+  { asset: 'mural', ...at(WARI_CITY_ANCHOR, -9.5, 13.2), rotY: Math.PI, scale: ONE, since: 'in_use' },
+  { asset: 'mural', ...at(WARI_CITY_ANCHOR, 9.5, 13.2), rotY: Math.PI, scale: ONE, since: 'in_use' },
 ];
 
 /** Moraduchayuq: the old temple until the works begin, then the compound's foundation and its patio groups. */
@@ -99,77 +127,252 @@ const WARI_COMPOUND: readonly ArchPlacement[] = [
     rotY: FACE_WEST,
     scale: ONE,
     since: 'patio_works',
+    grows: true,
   },
   { asset: 'stone_yard', ...WARI_STONE_YARD, rotY: 0, scale: ONE, since: 'patio_works', until: 'patio_groups' },
-  { asset: 'chambers', ...WARI_CHEQO_WASI, rotY: 0, scale: ONE },
+  // Raised by its own work turn, after the patios: the funerary chambers.
+  { asset: 'chambers', ...WARI_CHEQO_WASI, rotY: 0, scale: ONE, build: 'wari_cheqo_wasi', grows: true },
 ];
 
 /**
  * The great enclosure: high walls round a gallery and two houses, its gate on the south; and the houses of
  * the capital north-west and south-west of it. Positions are a game abstraction of the walled sectors.
+ * Raised by the administrative work turn (`wari_galeria`).
  */
 const WALL_LONG: [number, number, number] = [1.2, 1, 1];
 const WALL_GATE: [number, number, number] = [0.7, 1, 1];
 const WARI_ENCLOSURES: readonly ArchPlacement[] = [
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -6, -10), rotY: 0, scale: WALL_LONG },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 6, -10), rotY: 0, scale: WALL_LONG },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -8.5, 10), rotY: Math.PI, scale: WALL_GATE },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 8.5, 10), rotY: Math.PI, scale: WALL_GATE },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -12, -5), rotY: HALF_PI, scale: ONE },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, -12, 5), rotY: HALF_PI, scale: ONE },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 12, -5), rotY: -HALF_PI, scale: ONE },
-  { asset: 'great_wall', ...at(WARI_ENCLOSURE, 12, 5), rotY: -HALF_PI, scale: ONE },
-  { asset: 'gallery', ...at(WARI_ENCLOSURE, 0, -4.5), rotY: 0, scale: [0.85, 1, 1] },
-  { asset: 'room', ...at(WARI_ENCLOSURE, -5.4, 4), rotY: 0, scale: ONE },
-  { asset: 'room', ...at(WARI_ENCLOSURE, 5.3, 4), rotY: 0, scale: ONE },
-  { asset: 'room_row', x: 118.5, z: 89, rotY: 0, scale: ONE },
-  { asset: 'room_row', x: 118, z: 128, rotY: Math.PI, scale: ONE },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, -6, -10),
+    rotY: 0,
+    scale: WALL_LONG,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, 6, -10),
+    rotY: 0,
+    scale: WALL_LONG,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, -8.5, 10),
+    rotY: Math.PI,
+    scale: WALL_GATE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, 8.5, 10),
+    rotY: Math.PI,
+    scale: WALL_GATE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, -12, -5),
+    rotY: HALF_PI,
+    scale: ONE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, -12, 5),
+    rotY: HALF_PI,
+    scale: ONE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, 12, -5),
+    rotY: -HALF_PI,
+    scale: ONE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'great_wall',
+    ...at(WARI_ENCLOSURE, 12, 5),
+    rotY: -HALF_PI,
+    scale: ONE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'gallery',
+    ...at(WARI_ENCLOSURE, 0, -4.5),
+    rotY: 0,
+    scale: [0.85, 1, 1],
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'room',
+    ...at(WARI_ENCLOSURE, -5.4, 4),
+    rotY: 0,
+    scale: ONE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  {
+    asset: 'room',
+    ...at(WARI_ENCLOSURE, 5.3, 4),
+    rotY: 0,
+    scale: ONE,
+    build: 'wari_galeria',
+    grows: true,
+  },
+  { asset: 'room_row', x: 148.2, z: 102.75, rotY: 0, scale: ONE },
+  { asset: 'room_row', x: 147.6, z: 151.5, rotY: Math.PI, scale: ONE },
 ];
 
-export const WARI_CITY_LAYOUT: readonly ArchPlacement[] = [...WARI_CORE, ...WARI_COMPOUND, ...WARI_ENCLOSURES];
+/**
+ * Conchopata's productive core: its own D-shaped precinct, a small plaza with a painted panel, the potters'
+ * workshop (a gallery, a workroom and the kiln yard) and the terraced fields west of the settlement. The
+ * settlement's houses are the mission base; these pieces are the documented sectors around it.
+ */
+const CONCHOPATA_TERRACES: readonly ArchPlacement[] = [
+  { asset: 'terrace', x: 44, z: 236, rotY: 0, scale: [1.6, 1, 1.2] },
+  { asset: 'terrace', x: 44, z: 246, rotY: 0, scale: [1.6, 1, 1.2] },
+  { asset: 'terrace', x: 58, z: 252, rotY: 0, scale: [1.5, 1, 1.1] },
+  { asset: 'terrace', x: 70, z: 254, rotY: 0, scale: [1.4, 1, 1] },
+];
+const WARI_CONCHOPATA_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'd_enclosure', ...WARI_CONCHOPATA_TEMPLE_D, rotY: Math.PI, scale: [0.72, 1, 0.72] },
+  { asset: 'plaza', ...WARI_CONCHOPATA_PLAZA, rotY: 0, scale: [0.38, 1, 0.32], lift: 0.02 },
+  { asset: 'mural', ...at(WARI_CONCHOPATA_PLAZA, -7, -6), rotY: 0, scale: [0.8, 1, 0.8] },
+  { asset: 'gallery', ...WARI_CONCHOPATA_WORKSHOP, rotY: HALF_PI, scale: [0.9, 1, 0.9] },
+  { asset: 'room', x: 62, z: 190, rotY: HALF_PI, scale: ONE },
+  // The kiln yard: salvaged stone, firing heaps and a ramada read as the potters' works.
+  { asset: 'stone_yard', x: 64, z: 210, rotY: 0.4, scale: [0.9, 1, 0.9] },
+  { asset: 'room_row', x: 96, z: 206, rotY: HALF_PI, scale: ONE },
+  ...CONCHOPATA_TERRACES,
+];
+
+/**
+ * The southern frontier: the Wari enclave on Cerro Baúl's mesa, a walled compound with a gallery and a house,
+ * and the shared terrace beside the Tiwanaku sphere (drawn as the documented monumental complex). The mesa
+ * is the mission's relief; these pieces are its settlement.
+ */
+const WARI_BAUL_PIECES: readonly ArchPlacement[] = [
+  { asset: 'terrace', x: 285, z: 272, rotY: 0, scale: [1.5, 1, 1.3] },
+  { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, -7, -8), rotY: 0, scale: [1.1, 1, 1] },
+  { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, 7, -8), rotY: 0, scale: [1.1, 1, 1] },
+  { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, -10, 0), rotY: HALF_PI, scale: ONE },
+  { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, 10, 0), rotY: -HALF_PI, scale: ONE },
+  { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, -8, 8), rotY: 0, scale: [0.65, 1, 1] },
+  { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, 8, 8), rotY: 0, scale: [0.65, 1, 1] },
+  { asset: 'gallery', ...at(WARI_BAUL_ENCLAVE, 0, -1), rotY: 0, scale: [0.75, 1, 0.9] },
+  { asset: 'room', ...at(WARI_BAUL_ENCLAVE, 0, 14), rotY: 0, scale: ONE },
+  { asset: 'altar', ...at(WARI_BAUL_ENCLAVE, 1, 5), rotY: 0, scale: ONE },
+];
+// The enclave belongs to Act IV's frontier phase, not to the opening city.
+const WARI_BAUL_LAYOUT: readonly ArchPlacement[] = WARI_BAUL_PIECES.map((placement): ArchPlacement => ({
+  ...placement,
+  since: 'frontier',
+}));
+
+export const WARI_CITY_LAYOUT: readonly ArchPlacement[] = [
+  ...WARI_CORE,
+  ...WARI_COMPOUND,
+  ...WARI_ENCLOSURES,
+  ...WARI_CONCHOPATA_LAYOUT,
+  ...WARI_BAUL_LAYOUT,
+];
 
 /** Phase from which each heritage card stands; omitted cards stand from the opening. */
-export const WARI_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {};
+export const WARI_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> = {
+  // The sector cards answer from the phase in which their works can start; their pieces are build-gated.
+  wari_galeria: 'patio_groups',
+  wari_cheqo_wasi: 'patio_groups',
+  wari_mural: 'in_use',
+  wari_cerro_baul: 'frontier',
+  wari_tiahuanaco_sector: 'frontier',
+};
 
 /**
  * The presentation-only crews (rigs, never units): masons hauling stone from the yard to the compound's
  * walls while they go up, townspeople between the plaza and the temple, mourners to Cheqo Wasi, a procession
- * of officiants from the old temple to the D-shaped temple, and llama caravans bringing the provinces' goods
- * into the finished patio groups.
+ * of officiants from the old temple to the D-shaped temple, llama caravans bringing the provinces' goods
+ * into the finished patio groups, potters at Conchopata, farmers on its terraces and the southern road's
+ * caravans between the capital and Cerro Baúl.
  */
 export const WARI_CREWS = {
   masons: {
-    route: [at(WARI_STONE_YARD, -1, -2.6), { x: 155.4, z: 122.6 }, { x: 155.4, z: 100 }],
+    route: [at(WARI_STONE_YARD, -1, -2.6), { x: 195.5, z: 144.3 }, { x: 195.5, z: 118 }],
     stations: [
-      { x: 155.8, z: 96, yaw: HALF_PI },
-      { x: 161, z: 121.2, yaw: Math.PI },
-      { x: 169, z: 121.2, yaw: Math.PI },
+      { x: 196, z: 112.5, yaw: HALF_PI },
+      { x: 204, z: 142.5, yaw: Math.PI },
+      { x: 212, z: 142.5, yaw: Math.PI },
     ],
     phases: { patio_works: 8 } as Record<string, number>,
   },
   townspeople: {
     // From the south entrance across the plaza to the temple's doorway.
-    route: [at(WARI_CITY_ANCHOR, -1, 10), at(WARI_CITY_ANCHOR, -1.5, 0), { x: 142.4, z: 111.6 }],
+    route: [at(WARI_CITY_ANCHOR, -1, 12), at(WARI_CITY_ANCHOR, -1.5, 0), { x: 178.4, z: 130.6 }],
     stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { capital: 5, patio_works: 5, patio_groups: 5 } as Record<string, number>,
+    phases: { capital: 5, patio_works: 5, patio_groups: 5, in_use: 6 } as Record<string, number>,
   },
   mourners: {
     // From the plaza's south-east corner to the chambers' gate.
-    route: [at(WARI_CITY_ANCHOR, 8, 9), { x: 157.5, z: 140 }, { x: 160.5, z: 145.6 }, { x: 166, z: 145.6 }],
+    route: [at(WARI_CITY_ANCHOR, 10, 11), { x: 197, z: 167 }, { x: 201, z: 172 }, { x: 207.6, z: 171.8 }],
     stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { capital: 4, patio_works: 3, patio_groups: 4 } as Record<string, number>,
+    phases: { in_use: 4 } as Record<string, number>,
   },
   procession: {
     // From the old temple's stair, west along the plaza's north edge, to the D-shaped temple's doorway.
-    route: [at(WARI_MORADUCHAYUQ, 0, 9), { x: 156, z: 114 }, { x: 150, z: 113 }, { x: 144.2, z: 111.6 }],
+    route: [at(WARI_MORADUCHAYUQ, 0, 11), { x: 193, z: 133 }, { x: 186, z: 132 }, { x: 179.4, z: 130.6 }],
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { capital: 7 } as Record<string, number>,
   },
   caravans: {
     // Up the provincial road from the south, across the plaza to the compound's south doorway.
-    route: [{ x: 143.3, z: 152 }, at(WARI_CITY_ANCHOR, 0, 12.5), at(WARI_CITY_ANCHOR, 7, 6), { x: 155.4, z: 112 }],
+    route: [{ x: 179.2, z: 177 }, at(WARI_CITY_ANCHOR, 0, 13), at(WARI_CITY_ANCHOR, 7, 7), { x: 196, z: 131 }],
     stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { patio_groups: 10 } as Record<string, number>,
+    phases: { patio_groups: 10, in_use: 10 } as Record<string, number>,
+  },
+  potters: {
+    // Round the workshop and its kiln yard at Conchopata.
+    route: [
+      { x: 45, z: 200 },
+      { x: 56, z: 198 },
+      { x: 60, z: 208 },
+      { x: 52, z: 212 },
+      { x: 44, z: 208 },
+    ],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { capital: 4, patio_works: 4, patio_groups: 4, in_use: 4 } as Record<string, number>,
+  },
+  farmers: {
+    // Along the Conchopata terraces.
+    route: [
+      { x: 40, z: 232 },
+      { x: 52, z: 244 },
+      { x: 66, z: 250 },
+      { x: 74, z: 244 },
+    ],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { capital: 3, patio_works: 3, patio_groups: 3, in_use: 3 } as Record<string, number>,
+  },
+  southernCaravans: {
+    // The long road from the capital's junction to Cerro Baúl.
+    route: [
+      { x: 179.2, z: 177 },
+      { x: 212, z: 190 },
+      { x: 242, z: 202 },
+      { x: 262, z: 232 },
+      { x: 272, z: 252 },
+    ],
+    stations: [] as { x: number; z: number; yaw: number }[],
+    phases: { frontier: 8, late: 6 } as Record<string, number>,
   },
 } as const;
 

@@ -192,6 +192,7 @@ describe('campaign educational content', () => {
               'research',
               'canal_open',
               'canal_closed',
+              'supply',
             ];
       for (const o of mis.objectives) expect(nonCombat, `${id}/${o.id}`).toContain(o.kind);
       expect(
@@ -339,7 +340,7 @@ describe('campaign educational content', () => {
     // gathering is a stated goal, not merely implied by the low start
     expect(wari.objectives.some((o) => o.kind === 'gather')).toBe(true);
     // an expansion objective: a provincial center founded at the frontier
-    const expand = wari.objectives.find((o) => o.id === 'obj_red')!;
+    const expand = wari.objectives.find((o) => o.id === 'a3_red')!;
     expect(expand.nodes?.length, 'network has no nodes').toBe(2);
     expect(expand.radius ?? 0).toBeGreaterThan(0);
   });
@@ -713,8 +714,8 @@ describe('campaign educational content', () => {
     const m4 = MISSIONS.find((m) => m.id === 'm4_wari')!;
     expect(m4.modelMission).toBe(true);
     expect(m4.narrator).toBe('Voz de los Andes');
-    expect(m4.map.size).toBe(256);
-    expect(m4.unitSpeedScale).toBe(0.75);
+    expect(m4.map.size).toBe(320);
+    expect(m4.unitSpeedScale).toBe(0.9);
     expect(m4.intro?.length).toBe(3);
     // Cinema intro: two in-engine stills of the mission and one campaign map.
     expect(m4.introStyle).toBe('cinema');
@@ -725,17 +726,26 @@ describe('campaign educational content', () => {
     expect(m4.epilogueImage).toContain('media/wari/');
     const actTitles = m4.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
     expect(actTitles).toHaveLength(3);
-    expect(actTitles[0]).toContain('patios');
-    expect(actTitles[2]).toContain('Dos esferas');
+    expect(actTitles[0]).toContain('corazón de Wari');
+    expect(actTitles[2]).toContain('Dos sociedades');
     // Caral's pattern: Moraduchayuq's patio groups are the player's work, fed from the depósito.
     const work = m4.objectives.find((o) => o.id === 'a2_obra')!;
     expect(work.kind).toBe('hold');
     expect(work.requires).toBe('a2_piedra');
     expect(work.afterPhase).toBe('patio_groups');
     expect(work.consume?.store).toBe('mill');
-    const network = m4.objectives.find((o) => o.id === 'obj_red')!;
+    const network = m4.objectives.find((o) => o.id === 'a3_red')!;
     expect(network.hidden).toBe(true);
-    expect(network.requires).toBe('a2_obra');
+    expect(network.requires).toBe('a2_ofrenda');
+  });
+
+  it('m4 has a two-node network, a contested frontier and andenes', () => {
+    const m4 = MISSIONS.find((m) => m.id === 'm4_wari')!;
+    const network = m4.objectives.find((o) => o.id === 'a3_red')!;
+    expect(network.kind).toBe('network');
+    expect(network.nodes?.length).toBe(2);
+    expect(m4.objectives.some((o) => o.id === 'a4_sequia' && o.kind === 'hold')).toBe(true);
+    expect(m4.objectives.some((o) => o.id === 'a1_andenes' && o.buildingKind === BuildingKind.FARM)).toBe(true);
   });
 
   it('m5 is a model mission with four acts and in-engine images', () => {
@@ -760,15 +770,6 @@ describe('campaign educational content', () => {
     const counterattack = m5.objectives.find((o) => o.id === 'obj_kill')!;
     expect(counterattack.hidden).toBe(true);
     expect(counterattack.requires).toBe('a2_cerros');
-  });
-
-  it('m4 has a two-node network, a contested frontier and andenes', () => {
-    const m4 = MISSIONS.find((m) => m.id === 'm4_wari')!;
-    const network = m4.objectives.find((o) => o.id === 'obj_red')!;
-    expect(network.kind).toBe('network');
-    expect(network.nodes?.length).toBe(2);
-    expect(m4.objectives.some((o) => o.id === 'obj_frontera' && o.kind === 'hold')).toBe(true);
-    expect(m4.objectives.some((o) => o.id === 'obj_andenes' && o.buildingKind === BuildingKind.FARM)).toBe(true);
   });
 
   it('opens every mission without an Act I card: the briefing already sets the scene, cards mark Acts II-IV', () => {

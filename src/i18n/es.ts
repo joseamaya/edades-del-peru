@@ -471,6 +471,8 @@ export const es = {
   'hotkey.rotateSuffix': ' (si está activada)',
 
   'hud.environment.drought': 'Sequía',
+  'hud.supply.delivered': 'Caravana descargada: {current} de {target}',
+  'hud.supply.empty': 'La caravana llega vacía: faltan víveres en el depósito',
   'hud.environment.wetSeason': 'Crecida de verano',
   'hud.cinematic.skip': 'Saltar',
   'hud.cinematic.continue': 'Continuar',

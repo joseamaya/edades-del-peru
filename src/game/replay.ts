@@ -30,9 +30,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * deliveries and work turns; 82: El brujo de los Andes in four acts, with the galgas above the pass and the
  * communities' depot raised by deliveries and work turns; 83: Moche in four acts, with the Luna's
  * Depósito-fed works and the urban-core exchange; 84: the Moche valley rebuild, with adobe turns on both
- * huacas, the city's workshops and the caravans' exchange).
+ * huacas, the city's workshops and the caravans' exchange; 85: the Wari 320 m redesign, with Conchopata,
+ * the capital's sectors, the caravan supply and Cerro Baúl).
  */
-export const REPLAY_VERSION = 84;
+export const REPLAY_VERSION = 85;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

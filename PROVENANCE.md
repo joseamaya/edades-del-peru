@@ -799,15 +799,17 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 ### Wari (m4) intro and epilogue images (in-engine recreations)
 
 - **Location**: `public/media/wari/intro-{ayacucho,complejo,frontera,epilogo}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_wari_intro.mjs` on the 256 m Wari
-  transect: the Ayacucho basin and andenes, the Wari complex, the highland frontier and a dusk epilogue.
-  Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_wari_intro.mjs` (one with `--only=ID`) after art changes.
+- **Source**: captured from the game itself by `scripts/capture_wari_intro.mjs` on the 320 m Wari map
+  (the 256 m transect stretched ×1.25): the Ayacucho basin and andenes, the Wari complex, the Cerro Baúl
+  frontier and a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized
+  with `sharp`. Regenerate with `node scripts/capture_wari_intro.mjs` (one with `--only=ID`) after art
+  changes.
 - **Runtime**: the briefing and the "Tu senda" card use `intro-ayacucho`; the three intro beats and the act
   cards use the basin, the complex and the frontier captures; the victory epilogue uses `intro-epilogo`.
-- **Content**: project-owned game renders (authored Wari heightfield, the reused `wari_site` complex and the
-  procedural camps). Recreations of the game's own scenes: never historical photographs, and not Blender
-  renders (so not in `src/art/manifest.json`).
+- **Content**: project-owned game renders (the authored 320 m Wari heightfield, the `wari_site`
+  composition with the capital, Conchopata and Cerro Baúl, and the procedural camps). Recreations of the
+  game's own scenes: never historical photographs, and not Blender renders (so not in
+  `src/art/manifest.json`).
 - **Review**: no human art-review gate applies to in-engine captures; the reused Wari GLB is tracked in
   #343, not in the manifest.
 
@@ -909,7 +911,8 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 - **Source**: captured from the game itself by `scripts/capture_cinema.mjs` (shots in
   `scripts/cinema-shots/<campaign>.mjs`), with staged troops and buildings, the site phase where noted, the apron fogged into the horizon and the world labels
   hidden. Regenerate with `node scripts/capture_cinema.mjs --mission=<id> [--only=<shot>] [--gpu]` after art
-  changes. The Tarapacá pair was the pilot (#583); the other missions followed on 2026-11-22.
+  changes. The Tarapacá pair was the pilot (#583); the other missions followed on 2026-11-22, and the
+  Wari pair was recaptured on its 320 m map on 2026-12-12.
 - **Runtime**: every released mission's letterboxed intro (`introStyle: 'cinema'`), first and third beats; the
   middle beat is the campaign map painted from the live mission terrain by `src/ui/cinemaMap.ts`.
 - **Content**: project-owned game renders of each mission's site and forces. They are recreations of the
@@ -1167,8 +1170,11 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
   with `ArchitectureCity`. Both sites set `hideModel` and `simulationCollision`, so the headless match blocks
   the same pieces; the Wari south road and the pucará gate stay open. This retires the `wari_site` and
   `chanca_fortress` GLBs as drawn sites (they stay in the registry).
-- **Terrain**: `scripts/build_wari_heightmap.py` now stops the dry quebrada at the site edge, so the temple
-  and the plaza share one flat bench (`wariHeightmap.ts` regenerated; identity hash updated).
+- **Terrain**: `scripts/build_wari_heightmap.py` was redesigned for the 320 m mission on the Caral recipe
+  (authored on the 256 m transect, sampled over 320 m): the Conchopata shelf, the capital shelf, the
+  provincial pads, the Cerro Baúl mesa, the quebradas and the puna rims (`wariHeightmap.ts` regenerated;
+  identity hash updated). The kit composition now also carries Conchopata's D precinct, plaza, workshop and
+  terraces, and the Baúl enclave; the Chanca pucará and the Vilcabamba refuge keep their own compositions.
 - **Evidence**: `docs/media/wari-kit-before-after.webp` (1772x978 WebP q74): two rows, the Wari complex and
   the Chanca pucará, before and after the kit, same mission, seed, camera and light; produced with the
   `yarn shot` commands in `docs/design/wari-chanca-sites.md` and `scripts/sites_sheet.mjs`. The

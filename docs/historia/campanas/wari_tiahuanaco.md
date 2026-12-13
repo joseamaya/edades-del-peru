@@ -14,11 +14,13 @@
 - **Objetivos históricos (adaptados al juego)**:
   1. Reunir suministros (andenes, agricultura) y extender la red de **centros provinciales** y caminos.
   2. Sostener la esfera de influencia frente a Tiahuanaco (**sin guerra documentada**).
-- **Mapa**: `andes`. El valle de Ayacucho–Huanta (~2700–2900 m) es semiárido: clima seco, molle
-  dominante y sauce de ribera, sin pacay (Pulgar Vidal 1987). La base del jugador es **Conchopata**.
+- **Mapa**: `andes`, 320 m. El valle de Ayacucho–Huanta (~2700–2900 m) es semiárido: clima seco, molle
+  dominante y sauce de ribera, sin pacay (Pulgar Vidal 1987). La base del jugador es **Conchopata**, al
+  suroeste de la capital; Cerro Baúl se sitúa al sureste. El mapa **comprime** el territorio: Conchopata
+  está a unos 10 km de Wari y Cerro Baúl a unos 500 km, y el juego lo declara en el briefing y las etiquetas.
 - **Desenlace documentado**: ambos estados colapsan hacia el 1000–1100 d.C., dando paso al Intermedio Tardío.
 - **Nota**: **no hay una guerra única documentada** Wari–Tiahuanaco; el emparejamiento es de coetaneidad.
-- **En el juego**: el sitio autorado sintetiza la capital wari a partir de sus sectores documentados: el templo en D de Vegachayoq Moqo, Moraduchayuq (el templo semisubterráneo que se desmonta para levantar encima los grupos de patio, con las fases de la misión), las cámaras megalíticas de Cheqo Wasi y un gran recinto amurallado. Tres actos: I andenes y suministros, II la red de dos centros provinciales, III el enclave del sur frente a Tiahuanaco. La competencia se mide en territorio e influencia, no en una guerra inventada. El mapa fija terrazas andinas y el epílogo cierra con el colapso de ambos estados hacia 1000–1100 d.C. El roster es de obreros, guerreros y el **guardián wari**; no hay arsenal ni unidades a distancia. El instituto y la platería se etiquetan «Talleres estatales» y «Taller de orfebrería».
+- **En el juego**: el sitio autorado reúne la capital wari, el conjunto productivo y ceremonial de Conchopata y el enclave de Cerro Baúl con un sector tiahuanaco, sobre un mapa de 320 m. Cuatro actos: I Conchopata (andenes, canal, depósito, talleres, excedente); II la capital (Moraduchayuq por fases, recinto administrativo, viviendas, ofrenda); III la red (dos centros provinciales, caravanas que abastecen el centro del sur, quipus, sostenimiento); IV Cerro Baúl (enclave, caravana, intercambio con el sector tiahuanaco y cierre durante la sequía). La competencia se mide en territorio, abasto e influencia, no en una guerra inventada. El roster es de obreros, caravanas, guerreros y el **guardián wari**; no hay arsenal ni unidades a distancia. El instituto y la platería se etiquetan «Talleres estatales» y «Taller de orfebrería».
 
 ## Certeza
 
@@ -34,12 +36,17 @@
 | Wari como «primer estado expansivo» | Lectura mayoritaria, debatida | Isbell, Schreiber; Jennings 2006 |
 | Frontera Wari–Tiwanaku | Documentada en Moquegua (Cerro Baúl); el mapa la acerca | Williams 2001 |
 | Nombres de gobernantes wari o tiahuanaco | No se conocen; no se inventan | Silencio de las fuentes |
-| Los actos, la red y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
+| Conchopata: producción alfarera, patios y precinto ceremonial en D | Documentado | Ochatoma y Cabrera 2002 |
+| Sequía del siglo VI registrada en los núcleos de hielo del Quelccaya | Documentado (paleoclima) | Thompson et al. 1985 |
+| La sequía como causa de la expansión wari | Hipótesis, no demostrada | Se presenta como presión, nunca como causa única |
+| Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~500 km) | Abstracción declarada del juego | Este dossier y `docs/design/wari-model-mission.md` |
+| Los actos, la red, las caravanas y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
 
 ## Fuentes
 
 - Wikipedia: [Horizonte Medio](https://es.wikipedia.org/wiki/Horizonte_Medio), [Cultura wari](https://es.wikipedia.org/wiki/Cultura_wari), [Tiahuanaco](https://es.wikipedia.org/wiki/Tiahuanaco).
 - Williams, P. R. (2001). «Cerro Baúl: A Wari Center on the Tiwanaku Frontier». _Latin American Antiquity_ 12(1): 67–83.
+- Thompson, L. G. et al. (1985). «A 1500-year record of tropical precipitation in ice cores from the Quelccaya ice cap, Peru». _Science_ 229(4717): 971–973.
 - Schreiber, K. J. (1992). _Wari Imperialism in Middle Horizon Peru_. University of Michigan.
 - Isbell, W. H., Brewster-Wray, C. y Spickard, L. E. (1991). «Architecture and Spatial Organization at Huari». En Isbell y McEwan (eds.), _Huari Administrative Structure_. Dumbarton Oaks.
 - Isbell, W. H. y McEwan, G. F. (eds.) (1991). _Huari Administrative Structure: Prehistoric Monumental Architecture and State Government_. Dumbarton Oaks.

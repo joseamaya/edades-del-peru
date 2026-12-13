@@ -62,6 +62,12 @@ function stubGame(unit: { id: number; tag: string; owner: number; dead: boolean;
       return { x: ref.x + p.dx, z: ref.z + p.dz };
     },
   };
+  // The stock writes go through the runtime, as in the game.
+  game.runtime = {
+    adjustStock: (owner: number, delta: Record<string, number>) => {
+      for (const [kind, value] of Object.entries(delta)) game.players[owner].resources[kind] += value;
+    },
+  };
   return game;
 }
 
@@ -1115,5 +1121,62 @@ describe('strike effect', () => {
     expect(outside).not.toHaveBeenCalled();
     expect(friendly).not.toHaveBeenCalled();
     expect(game.particles.emit).toHaveBeenCalledWith(expect.objectContaining({ kind: 'explosion' }));
+  });
+});
+
+describe('caravan supply', () => {
+  const supplyDef = (): MissionDef => ({
+    ...def,
+    objectives: [
+      {
+        id: 'abasto',
+        kind: 'supply',
+        pos: { dx: 50, dz: 0 },
+        radius: 12,
+        count: 2,
+        resource: 'food',
+        amount: 50,
+        title: 'supply the centre',
+      },
+    ],
+    triggers: [],
+  });
+
+  it('unloads goods from the stores and counts only paid arrivals inside the circle', () => {
+    const game = stubGame({ id: 1, tag: '', owner: 0, dead: false, kind: UnitKind.CARAVAN }) as any;
+    game.players[0].resources.food = 120;
+    const mission = new Mission(game, supplyDef(), () => {});
+    mission.start();
+
+    // Outside the circle: the trip does not count and nothing is unloaded.
+    mission.caravanArrived(0, 0);
+    expect(mission.getObjectiveState('abasto')).toBe('activo');
+    expect(game.players[0].resources.food).toBe(120);
+
+    mission.caravanArrived(50, 0);
+    expect(game.players[0].resources.food).toBe(70);
+    expect(mission.getObjectiveProgress('abasto')?.current).toBe(1);
+
+    // Only 70 food left: the second arrival can still pay 50 and completes the goal.
+    mission.caravanArrived(50, 4);
+    expect(game.players[0].resources.food).toBe(20);
+    // The objective is evaluated on the next tick, as in play.
+    mission.update(0.1, 0);
+    expect(mission.getObjectiveState('abasto')).toBe('completed');
+
+    // A completed goal takes nothing more, even from later caravans.
+    mission.caravanArrived(50, 0);
+    expect(game.players[0].resources.food).toBe(20);
+  });
+
+  it('does not count an arrival the stores cannot pay for', () => {
+    const game = stubGame({ id: 1, tag: '', owner: 0, dead: false, kind: UnitKind.CARAVAN }) as any;
+    game.players[0].resources.food = 10;
+    const mission = new Mission(game, supplyDef(), () => {});
+    mission.start();
+    mission.caravanArrived(50, 0);
+    expect(game.players[0].resources.food).toBe(10);
+    expect(mission.getObjectiveProgress('abasto')?.current).toBe(0);
+    expect(mission.getObjectiveState('abasto')).toBe('activo');
   });
 });

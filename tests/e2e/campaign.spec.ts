@@ -511,12 +511,25 @@ test('the network objective needs both provincial nodes', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     const m = g.mission;
-    const o = m.def.objectives.find((x: any) => x.id === 'obj_red');
-    const base = g.siteCenter as { x: number; z: number };
-    const nodes = o.nodes.map((n: any) => ({ x: base.x + n.dx, z: base.z + n.dz }));
+    const o = m.def.objectives.find((x: any) => x.id === 'a3_red');
+    const nodes = o.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
     const home = g.playerCenter(0);
     // Acts I–II first (played in campaign-playtest): the network is hidden until Moraduchayuq's patios stand.
-    for (const id of ['obj_andenes', 'a1_deposito', 'a2_desmonte', 'a2_piedra', 'a2_obra'])
+    for (const id of [
+      'a1_andenes',
+      'a1_canal',
+      'a1_deposito',
+      'a1_talleres',
+      'a1_vasijas',
+      'a1_excedente',
+      'a2_acopio',
+      'a2_desmonte',
+      'a2_piedra',
+      'a2_obra',
+      'a2_sector',
+      'a2_viviendas',
+      'a2_ofrenda',
+    ])
       m.objState.set(id, 'completed');
     g.players[0].resources.food = 600;
     for (let i = 0; i < 8; i++) {
@@ -525,13 +538,13 @@ test('the network objective needs both provincial nodes', async ({ page }) => {
     }
     g.spawnScriptedBuilding('market', 0, home.x + 8, home.z + 8);
     m.update(0.1, 0);
-    const atHome = m.getObjectiveState('obj_red');
+    const atHome = m.getObjectiveState('a3_red');
     g.spawnScriptedBuilding('market', 0, nodes[0].x, nodes[0].z);
     m.update(0.1, 0);
-    const oneNode = m.getObjectiveState('obj_red');
+    const oneNode = m.getObjectiveState('a3_red');
     g.spawnScriptedBuilding('market', 0, nodes[1].x, nodes[1].z);
     m.update(0.1, 0);
-    const bothNodes = m.getObjectiveState('obj_red');
+    const bothNodes = m.getObjectiveState('a3_red');
     return { atHome, oneNode, bothNodes };
   });
   expect(out.atHome).not.toBe('completed');
@@ -694,7 +707,7 @@ test('authored campaign geography spawns its local base and features', async ({ 
     { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: true },
     // No authored stone quarries: the huacas are built from clay-bank adobes.
     { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true, quarries: 0 },
-    { id: 'm4_wari', flats: true, decor: null, canal: false },
+    { id: 'm4_wari', flats: true, decor: 'mission_decor_tiahuanaco_complex', canal: true, quarries: 2 },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
     { id: 'm5_yahuar_pampa', flats: true, decor: null, site: 'chanca_site', canal: false },
     { id: 'm6_chimu_inca', flats: true, decor: null, site: 'chimu_site', canal: true },
@@ -798,7 +811,7 @@ test('m2 community opens the first mound act', async ({ page }) => {
   expect(out.phase).toBe('community');
 });
 
-test('m4 network opens the contested frontier', async ({ page }) => {
+test('m4 network opens the southern enclave', async ({ page }) => {
   await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -808,41 +821,69 @@ test('m4 network opens the contested frontier', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const base = g.siteCenter as { x: number; z: number };
-    // Acts I–II first (played in campaign-playtest): the network is hidden until Moraduchayuq's patios stand.
-    for (const id of ['obj_andenes', 'a1_deposito', 'a2_desmonte', 'a2_piedra', 'a2_obra'])
-      m.objState.set(id, 'completed');
-    // Enough stores for the enclave's upkeep and the closing act's 1000 food.
-    g.players[0].resources.food = 1600;
-    for (let i = 0; i < 8; i++) {
-      g.update(1 / 60, i / 60);
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    }
-    const o = m.def.objectives.find((x: any) => x.id === 'obj_red');
-    const nodes = o.nodes.map((n: any) => ({ x: base.x + n.dx, z: base.z + n.dz }));
-    for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
-    g.update(1 / 60, 0.02);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    const active = m.getObjectiveState('obj_frontera') as string;
-    // The enclave is held by two people.
-    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
     const dt = 1 / 60;
-    for (let i = 0; i < Math.ceil(65 / dt) && !m.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const unit of crew) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
-      g.update(dt, i * dt);
-    }
+    let t = 0;
+    const step = (seconds: number, each?: () => void): void => {
+      for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        each?.();
+        g.update(dt, t);
+        t += dt;
+      }
+    };
+    // Acts I–II first (played in campaign-playtest).
+    for (const id of [
+      'a1_andenes',
+      'a1_canal',
+      'a1_deposito',
+      'a1_talleres',
+      'a1_vasijas',
+      'a1_excedente',
+      'a2_acopio',
+      'a2_desmonte',
+      'a2_piedra',
+      'a2_obra',
+      'a2_sector',
+      'a2_viviendas',
+      'a2_ofrenda',
+    ])
+      m.objState.set(id, 'completed');
+    g.players[0].resources.food = 1600;
+    const home = g.playerCenter(0);
+    g.spawnScriptedBuilding('mill', 0, home.x, home.z + 10);
+    step(2);
+    const network = m.def.objectives.find((x: any) => x.id === 'a3_red');
+    const nodes = network.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
+    for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
+    m.objState.set('a3_red', 'completed');
+    step(2);
+    // The supply and the junction hold are played in campaign-playtest: mark the supply done and hold.
+    m.objState.set('a3_abasto_a', 'completed');
+    step(2);
+    const active = m.getObjectiveState('a3_mantener') as string;
+    const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
+      x: number;
+      z: number;
+    };
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+    step(65, () => {
+      for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
+    });
     return {
-      network: m.getObjectiveState('obj_red') as string,
+      network: m.getObjectiveState('a3_red') as string,
       active,
-      frontier: m.getObjectiveState('obj_frontera') as string,
+      kept: m.getObjectiveState('a3_mantener') as string,
+      phase: g.sitePhase,
+      route: m.getObjectiveState('a4_camino') as string,
       won: m.won as boolean | null,
     };
   });
   expect(out.network).toBe('completed');
   expect(out.active).toBe('activo');
-  expect(out.frontier).toBe('completed');
-  expect(out.won, 'the network and the frontier close the mission').toBe(true);
+  expect(out.kept).toBe('completed');
+  expect(out.phase).toBe('frontier');
+  expect(out.route).toBe('activo');
+  expect(out.won).toBeNull();
 });
 
 test('m9 ends on the documented fall, not on Arica resisting', async ({ page }) => {

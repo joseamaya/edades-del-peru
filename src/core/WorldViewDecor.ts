@@ -1867,15 +1867,17 @@ export class WorldViewDecor {
     for (const decor of pieces) this.placeDecor(parent, decor);
   }
 
-  /** One decor piece of the mission composition, placed relative to a player/enemy base. */
+  /** One decor piece of the mission composition, placed relative to a player/enemy base or the site anchor. */
   private placeDecor(parent: THREE.Group | null, decor: MissionDecor): THREE.Group | null {
     const owner = decor.at === 'enemy' ? 1 : 0;
-    const center = [...this.game.buildings.values()].find(
-      (b) => b.owner === owner && b.kind === BuildingKind.CENTER && !b.dead,
-    );
+    const center =
+      decor.at === 'site'
+        ? this.game.siteDef?.anchor
+        : [...this.game.buildings.values()].find((b) => b.owner === owner && b.kind === BuildingKind.CENTER && !b.dead)
+            ?.pos;
     if (!center) return null;
-    const x = center.pos.x + decor.dx;
-    const z = center.pos.z + decor.dz;
+    const x = center.x + decor.dx;
+    const z = center.z + decor.dz;
     const site = this.game.findLandNear(x, z, 18);
     const group = new THREE.Group();
     group.name = `mission_decor_${decor.glb ?? decor.model}`;

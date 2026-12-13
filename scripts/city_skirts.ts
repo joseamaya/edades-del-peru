@@ -196,6 +196,8 @@ export const PLANS: readonly SitePlan[] = [
     anchor: WARI_CITY_ANCHOR,
     baseBlockers: wariCityBlockers(),
     target: 4,
+    // The outer manzanas are the city in use, not the opening core.
+    since: 'in_use',
   },
   {
     id: 'chanca_site',

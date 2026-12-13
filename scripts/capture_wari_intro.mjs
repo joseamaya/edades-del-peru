@@ -29,8 +29,8 @@ const SHOTS = [
   {
     id: 'epilogo',
     anchor: 'site',
-    // The capital with its finished patio groups.
-    phase: 'patio_groups',
+    // The capital in use, at dusk.
+    phase: 'in_use',
     cinematic: { eye: [-30, 24, 46], look: [12, 3, -6], fov: 50, time: 0.3 },
   },
 ];
@@ -70,7 +70,7 @@ try {
         g.applyQualityPreset('high');
         const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
         const base = g.playerCenter(0);
-        const frontierDef = g.mission.def.objectives.find((o) => o.id === 'obj_frontera');
+        const frontierDef = g.mission.def.objectives.find((o) => o.id === 'a4_camino');
         const frontier = g.resolveMissionPoint(frontierDef.pos);
         const centre = shot.anchor === 'site' ? site : shot.centre === 'frontier' ? frontier : { x: base.x, z: base.z };
         g.sky.setTimeOfDay(shot.time ?? 0.5);

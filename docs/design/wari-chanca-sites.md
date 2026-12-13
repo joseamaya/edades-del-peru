@@ -42,12 +42,17 @@ below the temple.
 
 | Site                                             | Pad                              |
 | ------------------------------------------------ | -------------------------------- |
-| Capital wari (`wariHeightmap.ts`)                | 5.0 m (x 103–176, z 84–145 flat) |
-| Pucará chanca (`chancaHeightmap.ts`)             | 5.0 m (x 168–196, z 82–110 flat) |
-| Refugio de Vilcabamba (`vilcabambaHeightmap.ts`) | 5.0 m (x 168–196, z 85–109 flat) |
+| Site                                             | Pad (world metres; Wari on its 320 m map) |
+| ------------------------------------------------ | ----------------------------------------- |
+| Capital wari (`wariHeightmap.ts`)                | 5.0 m (x 130–230, z 97–193 flat)           |
+| Conchopata                                       | 4.6 m (x 45–110, z 190–260 flat)           |
+| Cerro Baúl                                       | 8.6 m mesa (x 260–307, z 243–302)          |
+| Pucará chanca (`chancaHeightmap.ts`)              | 5.0 m (x 168–196, z 82–110 flat)           |
+| Refugio de Vilcabamba (`vilcabambaHeightmap.ts`) | 5.0 m (x 168–196, z 85–109 flat)           |
 
-The pad was widened for the capital's plan (west to the great enclosure, north to the temple's houses), so
-every piece seats within 0.1 m; the pucará sits on its own 5.0 m terrace.
+The capital pad was widened for its plan (west to the great enclosure, north to the temple's houses), so
+every piece seats within 0.1 m; the pucará sits on its own 5.0 m terrace. The Conchopata shelf and the Baúl
+mesa get their own pads in the 320 m Wari field.
 
 ## Materials
 
@@ -97,9 +102,11 @@ LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi us
   compound's foundation and the masons' yard during the works (`patio_works`), the two patio groups
   afterwards (`patio_groups`). The chambers of Cheqo Wasi lie south-east, and a great walled enclosure with a
   gallery and two houses stands west, its gate on the south. House rows stand north-west and south-west, and
-  the generated skirts add the outer manzanas. Presentation-only crews (`WARI_CREWS`): masons during the
-  works, townspeople and mourners, a procession of officiants in the capital phase and llama caravans once
-  the patio groups stand.
+  the generated skirts add the outer manzanas at `in_use`. Far to the south-west, Conchopata has its own D
+  precinct, plaza, potters' workshop and terraces; far to the south-east, Cerro Baúl has the Wari enclave on
+  its mesa beside the documented Tiahuanaco monumental complex. Presentation-only crews (`WARI_CREWS`):
+  masons during the works, townspeople and mourners, a procession of officiants, llama caravans, potters and
+  farmers at Conchopata and the southern road's caravans.
 - **Chanca (`m5_yahuar_pampa`).** The terraced enclosure inside thick stone walls on three sides, the two
   southern segments leaving the 4.4 m gate, four round towers at the corners and the altar on the terrace.
   The same layout (`YAHUAR_HIGHLAND_LAYOUT`) adds the Carmenca works by phase: a fieldstone heap, then three

@@ -626,6 +626,8 @@ export class Mission {
         return this.builtProgress(o) >= (o.count ?? 1) ? 'win' : 'ok';
       case 'deliver':
         return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
+      case 'supply':
+        return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
       case 'network':
         return this.countNetwork(o) >= (o.count ?? o.nodes?.length ?? 0) ? 'win' : 'ok';
       case 'gather':
@@ -1188,6 +1190,35 @@ export class Mission {
     return o ? { def: o, delivered: this.delivered.get(o.id) ?? 0 } : null;
   }
 
+  /**
+   * A caravan unloaded at (x, z) after a trade run: the first active `supply` goal whose circle contains the
+   * market takes its goods from the player's stores and counts the arrival. Without the goods the trip is
+   * wasted, not counted, so the network really has to be provisioned.
+   */
+  caravanArrived(x: number, z: number): void {
+    const p = this.game.players[0];
+    if (!p) return;
+    for (const o of this.def.objectives) {
+      if (o.kind !== 'supply' || !o.pos) continue;
+      if (this.objState.get(o.id) !== 'activo') continue;
+      const done = this.delivered.get(o.id) ?? 0;
+      if (done >= (o.count ?? 0)) continue;
+      const at = this.resolvePoint(o.pos);
+      if (Math.hypot(x - at.x, z - at.z) > (o.radius ?? 12)) continue;
+      const resource = o.resource ?? 'food';
+      const amount = o.amount ?? 0;
+      if (p.resources[resource] < amount) {
+        this.game.hud.showToast(t('hud.supply.empty'), 'warning');
+        return;
+      }
+      const cost: Partial<Resources> = { [resource]: -amount };
+      this.game.runtime.adjustStock(0, cost);
+      this.delivered.set(o.id, done + 1);
+      this.game.hud.showToast(t('hud.supply.delivered', { current: done + 1, target: o.count ?? 0 }), 'info');
+      return;
+    }
+  }
+
   /** Re-apply the latest monument phase set by an already fired trigger (after a load). */
   private restoreSitePhase(): void {
     if (this.game.sitePhaseRestored) {
@@ -1349,6 +1380,12 @@ export class Mission {
       case 'build':
         return { current: this.builtProgress(o), target: o.count ?? 1, format: 'count' };
       case 'deliver':
+        return {
+          current: Math.min(this.delivered.get(o.id) ?? 0, o.count ?? 0),
+          target: o.count ?? 0,
+          format: 'count',
+        };
+      case 'supply':
         return {
           current: Math.min(this.delivered.get(o.id) ?? 0, o.count ?? 0),
           target: o.count ?? 0,

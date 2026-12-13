@@ -149,9 +149,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m4_wari: {
     briefing:
-      'Andes centrales, c. 600–1000 d.C. Wari teje una red de centros provinciales, caminos y andenes; ' +
-      'Tiahuanaco compite por la misma esfera de influencia sin una guerra única documentada. Conecta dos ' +
-      'centros provinciales y sostén la esfera wari. Wari alista al Guardián Wari como unidad única.',
+      'Andes centrales, c. 600–1000 d.C. Wari teje una red de centros provinciales, caminos, andenes y ' +
+      'caravanas; Tiahuanaco compite por la misma esfera de influencia sin una guerra única documentada. ' +
+      'Desarrolla Conchopata, construye la capital, abastece los centros y sostén Cerro Baúl. Wari alista al ' +
+      'Guardián Wari como unidad única.',
     context:
       'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
       'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +
@@ -160,7 +161,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'documentado fue en Moquegua, donde el enclave wari de Cerro Baúl convivió con colonias tiwanaku; el ' +
       'mapa acerca esa frontera para jugarla. Ambos colapsan hacia 1000–1100 d.C.',
     didYouKnow:
-      'No existe una guerra única documentada Wari–Tiahuanaco: su rivalidad fue de coetaneidad y competencia de influencia.',
+      'No existe una guerra única documentada Wari–Tiahuanaco: su rivalidad fue de coetaneidad y competencia de influencia. La sequía del siglo VI está registrada en el hielo del Quelccaya, pero su relación con la expansión wari es una hipótesis.',
     epilogue:
       'Wari y Tiahuanaco colapsaron hacia 1000–1100 d.C. El Horizonte Medio dio paso al Intermedio Tardío; ' +
       'la red de centros y andenes fue una forma de expansión e influencia, no una guerra única documentada.',

@@ -44,7 +44,8 @@ records its measured path and the exception in its design document. Acts are seq
   the epilogue.
 - **Objective kinds** (`ObjectiveKind` in `src/campaign/types.ts`): `deliver` with a `heritageId` (hand
   materials over at a monument's field card; offerings and trades use it), `hold`, `reach`, `inspect`,
-  `canal_open`/`canal_closed`, `research` and the classic `build`/`gather`/`survive`. A `hold` may also
+  `canal_open`/`canal_closed`, `research`, `supply` (a caravan arrival unloads goods into a centre) and the
+  classic `build`/`gather`/`survive`. A `hold` may also
   `consume` a resource per second and a total of `materials` while it advances, so an empty store pauses
   construction instead of resetting it. Prefer ones that need the mission's mechanic.
 - **Monumental project** (Caral's Act III; reuse it for any phased monument): a `gather` with a `stockpile`
@@ -67,7 +68,7 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
   the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
   numbers for the missions listed as model missions.
-- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín and Moche).** A playtest of the 20 missions found the 256 m
+- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche and Wari).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
   points span almost the whole width, was the first trial at 320 m: the field and every position authored on
@@ -79,7 +80,9 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   sectors, Áspero's other huacas and Pueblo Nuevo rather than for longer walks. Chavín uses the same
   recipe (`CHAVIN_STRETCH`, `chavinPoint`, `chavinLength`) and `unitSpeedScale: 0.9`; its 2026-12 redesign
   rebuilds the mission from the community up (Kembel's five-stage sequence compressed into four acts,
-  with the drainage canal and the late plazas). Extend it to other missions only after playing it.
+  with the drainage canal and the late plazas). Wari followed on 2026-12-12 with the same recipe
+  (`WARI_STRETCH`, `wariPoint`, `wariLength`), using the room for Conchopata, the capital's sectors and the
+  Cerro Baúl enclave instead of longer walks. Extend it to other missions only after playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the

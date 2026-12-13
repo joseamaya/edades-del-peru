@@ -85,14 +85,8 @@ import {
   MOCHE_RIVER_PATH,
 } from './mocheHeightmap';
 import { MOCHE_MAP_SIZE, mocheLength, mochePoint, mocheTransectLength } from './mocheSite';
-import {
-  WARI_GROUND,
-  WARI_GROUND_SIZE,
-  WARI_HEIGHTMAP,
-  WARI_HEIGHTMAP_SIZE,
-  WARI_HEIGHTMAP_WORLD_SIZE,
-} from './wariHeightmap';
-import { wariLength, wariPoint } from './wariSite';
+import { WARI_GROUND, WARI_GROUND_SIZE, WARI_HEIGHTMAP, WARI_HEIGHTMAP_SIZE } from './wariHeightmap';
+import { WARI_MAP_SIZE, wariLength, wariPoint } from './wariSite';
 import {
   CHANCA_GROUND,
   CHANCA_GROUND_SIZE,
@@ -193,8 +187,11 @@ import {
 } from './mocheChimuCity';
 import {
   CHANCA_CITY_ANCHOR,
+  WARI_BAUL_ENCLAVE,
+  WARI_BAUL_TIAHUANACO,
   WARI_CHEQO_WASI,
   WARI_CITY_ANCHOR,
+  WARI_CONCHOPATA_TEMPLE_D,
   WARI_ENCLOSURE,
   WARI_HERITAGE_SINCE,
   WARI_MORADUCHAYUQ,
@@ -838,12 +835,13 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     scale: wariLength(0.25),
     origin: wariPoint({ x: 107.5, z: 86.4 }),
     // The site anchor frames the kit composition (the mission focus is its own point).
-    anchor: { x: 141, z: 115 },
+    anchor: wariPoint({ x: 107.5, z: 86.4 }),
     cameraHeight: wariLength(74),
     framing: 'site-biased',
     heightField: {
       size: WARI_HEIGHTMAP_SIZE,
-      worldSize: WARI_HEIGHTMAP_WORLD_SIZE,
+      // The heightfield was authored on the 256 m transect; the mission samples it over the 320 m map.
+      worldSize: WARI_MAP_SIZE,
       heights: WARI_HEIGHTMAP,
       ground: { size: WARI_GROUND_SIZE, weights: WARI_GROUND },
     },
@@ -860,6 +858,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // The compound turns its long side north-south; the same box covers the old temple.
       { id: 'wari_moraduchayuq', ...WARI_MORADUCHAYUQ, w: 16.5, d: 32.5, h: 6.5 },
       { id: 'wari_cheqo_wasi', ...WARI_CHEQO_WASI, w: 14, d: 10.1, h: 1.6 },
+      { id: 'wari_conchopata_d', ...WARI_CONCHOPATA_TEMPLE_D, w: 15, d: 8, h: 3.5 },
+      { id: 'wari_cerro_baul', ...WARI_BAUL_ENCLAVE, w: 22, d: 18, h: 6 },
+      { id: 'wari_tiahuanaco_sector', ...WARI_BAUL_TIAHUANACO, w: 16, d: 14, h: 5 },
     ],
     // The kit composition around the ceremonial plaza; the same layout derives the blockers.
     blockers: [...wariCityBlockers(), ...citySkirtBlockers('wari_site')],

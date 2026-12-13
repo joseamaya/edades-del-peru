@@ -71,13 +71,34 @@ What the player does:
 The mission deliberately does **not** add a Chavín–Paracas war: Paracas is a coetaneous reference, not an
 enemy. The feria uses the game's `Mercado` building as an abstraction and says so in its field card.
 
+## Wari model mission (m4)
+
+Historical idea: a state is made of production, monumental organisation and a territorial network, not of
+a single conquest. Wari and Tiahuanaco were coeval spheres sharing the staff-god cult; their only
+well-documented direct contact was the Cerro Baúl enclave beside Tiwanaku colonies in Moquegua.
+
+What the player does:
+
+1. **Conchopata.** Three andenes, the canal gate, a depot, the workshops and a storage-ceramics technique
+   turn a settlement into a surplus economy.
+2. **The capital.** Materials are stocked in the depot; Moraduchayuq's old temple is dismantled, stone is
+   delivered, the patio groups rise; the administrative enclosure and houses follow; the plaza offering
+   puts the city in use.
+3. **The network.** Two provincial centres are founded; caravans carry goods from the central stores to
+   the southern centre; quipus record the administration; the junction is held through the drought.
+4. **Cerro Baúl.** The southern enclave is founded, a caravan sustains it, goods are exchanged with the
+   Tiahuanaco sector and the enclave holds while the Horizon transforms.
+
+The map compresses ~10 km (Conchopata) and ~500 km (Cerro Baúl) and says so. The drought is a pressure
+documented by palaeoclimate, never the single cause of the end.
+
 ## Progression for the other missions
 
 | Mission                | Historical idea                          | Player action                                     | Decision                           | Consequence                            |
 | ---------------------- | ---------------------------------------- | ------------------------------------------------- | ---------------------------------- | -------------------------------------- |
 | m2 Chavín              | Ceremonial prestige and pilgrimage       | Deliver offerings, receive pilgrims, open feria   | Ceremony vs subsistence            | Prestige and continuity                |
 | m3 Moche–Recuay        | Valleys, canals and attested conflict    | Open the canal, rebuild the Luna, hold the huacas, sustain the exchange | Defend vs counter-raid             | Control or loss of the valley          |
-| m4 Wari                | Planned expansion and provincial centres | Connect two centres, stockpile, hold the frontier | Expand vs consolidate              | Frontier influence                     |
+| m4 Wari                | Production, urban growth and a territorial network | Farm and craft at Conchopata, build the capital by sectors, provision the centres, coexist at Cerro Baúl | Produce vs build; expand vs sustain | A working network, not an invented war |
 | m5 Yahuar Pampa        | Defence of Cusco                         | Hold Cusco, protect Cusi Yupanqui, counter-attack | Resist vs sortie                   | Survival or fall                       |
 | m6 Chimú–Inca          | Water as power                           | Advance, close the gate, force surrender          | Assault vs siege                   | Chan Chan capitulates                  |
 | m6b Guerra Civil Inca  | Dynastic war and division                | Hold Quipaipan, capture Huáscar                   | Advance vs consolidate             | Atahualpa wins; the empire is weakened |

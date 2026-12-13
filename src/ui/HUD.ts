@@ -123,6 +123,7 @@ function objectiveIcon(kind: ObjectiveKind): string {
       return OBJECTIVE_ICONS.build;
     case 'gather':
     case 'deliver':
+    case 'supply':
       return OBJECTIVE_ICONS.basket;
     case 'destroy':
     case 'eliminate_all':

@@ -338,7 +338,7 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
   expect(after).toEqual(before);
 });
 
-test('saves and loads the Wari network and frontier', async ({ page }) => {
+test('saves and loads the Wari network and caravan supply', async ({ page }) => {
   await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -353,38 +353,69 @@ test('saves and loads the Wari network and frontier', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–II (the andenes, the depósito and Moraduchayuq's patios) are played in campaign-playtest: mark
-    // them done so the save lands in the network and the frontier, with the finished patio groups.
-    for (const id of ['obj_andenes', 'a1_deposito', 'a2_desmonte', 'a2_piedra', 'a2_obra'])
-      g.mission.objState.set(id, 'completed');
-    g.players[0].resources.food = 600;
-    const site = g.siteCenter as { x: number; z: number };
-    const network = g.mission.def.objectives.find((o: any) => o.id === 'obj_red');
-    const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
-    for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
+    const m = g.mission;
     const dt = 1 / 60;
     let t = 0;
-    for (let i = 0; i < Math.ceil(10 / dt); i++) {
-      // Completing the network opens the Act III card; it pauses the clock until dismissed.
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      // The enclave is held by two people, fed from the stores.
-      const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
-      for (const unit of crew) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
+    const step = (seconds: number): void => {
+      for (let i = 0; i < Math.ceil(seconds / dt); i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(dt, t);
+        t += dt;
+      }
+    };
+    // Acts I–II are played in campaign-playtest: mark them done so the save lands in the network.
+    for (const id of [
+      'a1_andenes',
+      'a1_canal',
+      'a1_deposito',
+      'a1_talleres',
+      'a1_vasijas',
+      'a1_excedente',
+      'a2_acopio',
+      'a2_desmonte',
+      'a2_piedra',
+      'a2_obra',
+      'a2_sector',
+      'a2_viviendas',
+      'a2_ofrenda',
+    ])
+      m.objState.set(id, 'completed');
+    g.players[0].resources.food = 900;
+    const home = g.playerCenter(0);
+    g.spawnScriptedBuilding('mill', 0, home.x, home.z + 10);
+    step(2);
+    const network = m.def.objectives.find((o: any) => o.id === 'a3_red');
+    const nodes = network.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
+    for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
+    m.objState.set('a3_red', 'completed');
+    step(2);
+    // One real caravan arrival unloads into the supply goal.
+    m.objState.set('a3_abasto_a', 'activo');
+    m.caravanArrived(nodes[0].x, nodes[0].z);
+    // Then the junction hold runs for a while: its timer must round-trip.
+    m.objState.set('a3_mantener', 'activo');
+    const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
+      x: number;
+      z: number;
+    };
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+    for (let i = 0; i < 10 / dt; i++) {
+      for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
       g.update(dt, t);
       t += dt;
     }
     g.saveMatch();
     return {
-      network: g.mission.getObjectiveProgress('obj_red'),
-      frontier: g.mission.getObjectiveProgress('obj_frontera'),
+      abasto: m.getObjectiveProgress('a3_abasto_a'),
+      mantener: m.getObjectiveProgress('a3_mantener'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       roads: g.settlements.filter((s: any) => s.group?.name?.startsWith('mission-roads')).length,
       phase: g.sitePhase,
     };
   });
-  expect(before.network?.current).toBe(2);
-  expect(before.frontier?.current).toBeGreaterThan(0);
-  expect(before.phase).toBe('patio_groups');
+  expect(before.abasto?.current).toBe(1);
+  expect(before.mantener?.current).toBeGreaterThan(0);
+  expect(before.phase).toBe('in_use');
   expect(before.tutorialStep).not.toBeNull();
 
   await page.goto('/?load=1');
@@ -399,9 +430,10 @@ test('saves and loads the Wari network and frontier', async ({ page }) => {
   const after = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
+    const m = g.mission;
     return {
-      network: g.mission.getObjectiveProgress('obj_red'),
-      frontier: g.mission.getObjectiveProgress('obj_frontera'),
+      abasto: m.getObjectiveProgress('a3_abasto_a'),
+      mantener: m.getObjectiveProgress('a3_mantener'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       roads: g.settlements.filter((s: any) => s.group?.name?.startsWith('mission-roads')).length,
       phase: g.sitePhase,
