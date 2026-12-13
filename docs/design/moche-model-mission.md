@@ -79,6 +79,8 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller.
 - **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`; the barracks is the
   «Casa del guerrero», the arsenal the «Taller metalúrgico» and the market the «Plaza de intercambio».
+  They are representative: they keep the engine's generic dropsite functions under craft names, and the
+  "goods" are the workshop objectives that gate the exchange, not a separate goods ledger.
 - **Exchange.** No silver hand-over: the exchange is a 20 s caravan hold (`UnitKind.CARAVAN`, 2 units) at the
   urban core. The "basket" is the set of workshop objectives (ceramic, textile, metallurgy) plus the
   ceremony and the Plaza de intercambio; the caravans themselves cost food and a little silver. No hidden
@@ -135,3 +137,6 @@ the two urban blocks add kit draws: the hardware re-run on the reference iGPU is
 1. Real-GPU performance measured on the reference iGPU after the new kit pieces.
 2. A human playtest to measure the full path.
 3. Human art review of the new phase captures (the intro stills predate the eastward Templo Nuevo).
+4. A mission-scoped resource label: the adobe slot still reads «Piedra» in the generic HUD.
+5. The Luna's frieze renovation and the Sol summit change the site phase and dialogue; richer visible
+   volume/frieze variants need new kit pieces.
