@@ -42,8 +42,15 @@ const dir = path.resolve(cliArg('dir', path.join(reviewDir(), `mission-trailers-
 const music = path.resolve(cliArg('music', path.join(dir, `${mission}-music.wav`)));
 const out = path.resolve(cliArg('out', path.join(dir, `${mission}.mp4`)));
 const cover = out.replace(/\.mp4$/i, '-cover.jpg');
+// `--only=a,b` cuts just those shots; `--plain` drops the title/end cards (a story clip) and
+// `--silent` skips the music mux.
+const only = cliArg('only', '').split(',').filter(Boolean);
+const chosen = only.length ? { ...plan, shots: plan.shots.filter((shot) => only.includes(shot.name)) } : plan;
+if (!chosen.shots.length) throw new Error(`no shots of ${mission} match --only=${only.join(',')}`);
+const plain = cliArg('plain', '0') === '1' || PLAN.plain === true;
+const silent = cliArg('silent', '0') === '1';
 
-const timeline = missionTimeline(PLAN, plan);
+const timeline = missionTimeline(PLAN, chosen);
 const { total: TOTAL, end: END } = timeline;
 /** Segments in order, with the frame folder and the per-shot grade/HUD flags the cut needs. */
 const segments = timeline.shots.map((shot) => ({
@@ -113,9 +120,30 @@ function titleCard(vertical) {
 function captions(vertical) {
   const out = [];
   segments.forEach((seg, i) => {
-    if (!seg.caption && !seg.subtitle) return;
+    if (!seg.caption && !seg.subtitle && !seg.texts?.length) return;
     const from = seg.t + 0.12;
     const to = seg.t + seg.seconds - 0.08;
+    // Free lines of a story clip (title, one didactic line, source), each fitted to the frame.
+    for (const entry of seg.texts ?? []) {
+      const fit = fitText(entry.str, {
+        width: width * 0.9,
+        size: entry.size ?? 36,
+        ratio: entry.font === 'display' ? 0.58 : 0.62,
+      });
+      fit.lines.forEach((line, n) =>
+        out.push(
+          text(line, {
+            font: entry.font === 'display' ? DISPLAY : SANS,
+            size: Math.round(fit.size),
+            color: entry.color === 'gold' ? GOLD : CREAM,
+            y: `${entry.y ?? 'h*0.7'}+${n}*${Math.round(fit.size * 1.25)}`,
+            from: from + (entry.delay ?? 0),
+            to,
+            band: entry.band ?? false,
+          }),
+        ),
+      );
+    }
     // A subtitle tells the story over the picture: fitted to the frame, on a band so it reads on any
     // ground, and stacked upward when it needs two lines.
     if (seg.subtitle) {
@@ -173,22 +201,23 @@ function gradeAndTitles(list) {
   const filters = [
     ...GRADE_BASE,
     ...letterbox(noHud, vertical),
-    endOverlay(END, TOTAL),
-    flash(END, 0.18, 0.85),
-    'fade=t=in:st=0:d=0.5',
-    `fade=t=out:st=${TOTAL - 0.7}:d=0.7`,
-    ...titleCard(vertical),
+    ...(plain ? [] : [endOverlay(END, TOTAL), flash(END, 0.18, 0.85)]),
+    'fade=t=in:st=0:d=0.4',
+    `fade=t=out:st=${TOTAL - 0.5}:d=0.5`,
+    ...(plain ? [] : titleCard(vertical)),
     ...captions(vertical),
-    ...endCard(PLAN.end, { from: END, total: TOTAL, vertical, width }),
+    ...(plain ? [] : endCard(PLAN.end, { from: END, total: TOTAL, vertical, width })),
   ].join(',');
   return cutVideo(list, filters, { fps: FPS, out: path.join(tmp, 'graded.mp4') });
 }
 
-if (!fs.existsSync(music)) throw new Error(`missing music ${music} (run scripts/mission_trailer_music.py)`);
+if (!silent && !fs.existsSync(music)) throw new Error(`missing music ${music} (run scripts/mission_trailer_music.py)`);
 const list = encodeSegments(segments, { fps: FPS, width, height, tmp });
-mux(gradeAndTitles(list), music, out);
+const graded = gradeAndTitles(list);
+if (silent) run(['-i', graded, '-c', 'copy', out]);
+else mux(graded, music, out);
 // The cover is the mission, not the brand card: a frame under its title card.
-run(['-ss', String(plan.shots[0].seconds * 0.45), '-i', out, '-frames:v', '1', '-q:v', '2', cover]);
+run(['-ss', String(chosen.shots[0].seconds * 0.45), '-i', out, '-frames:v', '1', '-q:v', '2', cover]);
 console.log(
   `[mission-edit] ${out} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB, ${TOTAL.toFixed(1)} s) + ${path.basename(cover)}`,
 );

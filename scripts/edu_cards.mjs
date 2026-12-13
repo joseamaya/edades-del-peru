@@ -163,7 +163,7 @@ const only = process.argv.find((a) => a.startsWith('--only='))?.split('=')[1] ??
 for (const card of CARDS) {
   if (only && card.id !== only) continue;
   const frame = path.join(FRAMES, card.id, '00000.jpg');
-  if (!fs.existsSync(frame)) throw new Error(`missing frame ${frame} (run mission_trailer.mjs with edu-stills.json)`);
+  if (!fs.existsSync(frame)) throw new Error(`missing frame ${frame} (run mission_trailer.mjs with edu-videos.json)`);
   const out = path.join(OUT, `${card.id}.jpg`);
   await sharp(frame)
     .composite([{ input: Buffer.from(overlay(card)) }])

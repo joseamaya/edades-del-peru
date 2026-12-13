@@ -146,6 +146,10 @@ tells the story, and the title and end cards carry the rest.
   the city rising in one take.
 - `tests/mission-cuts.test.ts` holds the plan to that shape.
 
+The same edit also cuts single-shot story clips (`scripts/edu-videos.json`): `--only=NAME` keeps one
+shot, `--plain=1` drops the title and end cards, `--silent=1` skips the music mux, and a shot's `texts`
+array draws free lines (title, one didactic line, its sources) fitted to the frame.
+
 ## Recipe per trailer
 
 1. **Apertura** — the mission's site at its era's light, a slow orbit in.
