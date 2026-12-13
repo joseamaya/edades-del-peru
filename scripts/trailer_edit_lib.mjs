@@ -256,7 +256,7 @@ export function cutVideo(list, filters, { fps, out }) {
     '-preset',
     'slow',
     '-crf',
-    '20',
+    '18',
     '-pix_fmt',
     'yuv420p',
     '-r',

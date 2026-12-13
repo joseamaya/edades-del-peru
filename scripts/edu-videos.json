@@ -1,6 +1,7 @@
 {
   "fps": 30,
   "plain": true,
+  "music": "calm",
   "end": { "seconds": 0.2, "title": "", "tagline": "", "line": "", "cta": "", "url": "" },
   "missions": {
     "m1_caral": {
@@ -14,7 +15,7 @@
           "name": "shicras-1",
           "seconds": 6.5,
           "time": 0.52,
-          "phases": [[0, "fill"]],
+          "phases": [[0, "foundation"], [0.35, "fill"], [0.75, "finished"]],
           "anchor": "site",
           "camera": {
             "from": { "dist": 32, "height": 22, "azimuth": -34, "lookHeight": 2 },
@@ -26,15 +27,15 @@
           ],
           "texts": [
             { "str": "CARAL · SHICRAS", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "Las shicras eran bolsas tejidas con fibra vegetal.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Se llenaban de piedras y servían de relleno en las pirámides.", "size": 36, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "Las shicras eran bolsas tejidas con fibra vegetal.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Se llenaban de piedras y servían de relleno en las pirámides.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
           "name": "shicras-2",
           "seconds": 6.5,
           "time": 0.52,
-          "phases": [[0, "fill"]],
+          "phases": [[0, "fill"], [0.6, "finished"]],
           "anchor": "site",
           "camera": {
             "from": { "dist": 26, "height": 16, "azimuth": 12, "lookHeight": 1 },
@@ -45,15 +46,15 @@
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 7, "toDx": 4, "toDz": -3, "order": "move" }
           ],
           "texts": [
-            { "str": "Al moverse las piedras, absorbían la fuerza de los sismos.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuentes: ZAC–MinCul · Science (2001) · Imperial College London", "size": 20, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "Al moverse las piedras, absorbían la fuerza de los sismos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: ZAC–MinCul · Science (2001) · Imperial College London", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
         {
           "name": "piramides-1",
           "seconds": 6.5,
           "time": 0.55,
-          "phases": [[0, "in_use"]],
+          "phases": [[0, "foundation"], [0.4, "fill"], [0.75, "finished"], [1, "in_use"]],
           "anchor": "site",
           "camera": {
             "from": { "dist": 50, "height": 32, "azimuth": -28, "lookHeight": 3 },
@@ -66,15 +67,15 @@
           ],
           "texts": [
             { "str": "CARAL · PIRÁMIDES", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "Cada pirámide crecía por capas: una plataforma sobre otra.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Antes de continuar, enterraban la etapa anterior con ofrendas quemadas.", "size": 36, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "Cada pirámide crecía por capas: una plataforma sobre otra.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Antes de continuar, enterraban la etapa anterior con ofrendas quemadas.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
           "name": "piramides-2",
           "seconds": 6.5,
           "time": 0.55,
-          "phases": [[0, "in_use"]],
+          "phases": [[0, "fill"], [0.5, "finished"], [0.85, "in_use"]],
           "anchor": "site",
           "camera": {
             "from": { "dist": 34, "height": 20, "azimuth": 16, "lookHeight": 3 },
@@ -86,8 +87,8 @@
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
           ],
           "texts": [
-            { "str": "Caral llegó a tener seis pirámides escalonadas y plazas circulares hundidas.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuentes: Shady Solís (ZAC) · UNESCO/ICOMOS 1269", "size": 20, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "Caral llegó a tener seis pirámides escalonadas y plazas circulares hundidas.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Shady Solís (ZAC) · UNESCO/ICOMOS 1269", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
         {
@@ -95,6 +96,7 @@
           "seconds": 6.5,
           "time": 0.45,
           "canal": "open",
+          "canalAt": 0.35,
           "anchor": "canal",
           "camera": {
             "from": { "dist": 34, "height": 22, "azimuth": 24, "lookHeight": 1 },
@@ -107,8 +109,8 @@
           ],
           "texts": [
             { "str": "CARAL · EL CANAL", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "El río Supe es irregular: hay temporadas sin agua.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Con canales, el valle regaba algodón, zapallo y otros cultivos.", "size": 36, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "El río Supe es irregular: hay temporadas sin agua.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Con canales, el valle regaba algodón, zapallo y otros cultivos.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
@@ -127,8 +129,8 @@
             { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
           ],
           "texts": [
-            { "str": "El agua unía a los pescadores de la costa con los agricultores del valle.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuentes: dossier Caral · Shady Solís (ZAC)", "size": 20, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "El agua unía a los pescadores de la costa con los agricultores del valle.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: dossier Caral · Shady Solís (ZAC)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
         {
@@ -150,8 +152,8 @@
           ],
           "texts": [
             { "str": "CARAL · PESCA", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "En Áspero pescaban anchoveta con redes de algodón.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "El algodón no crece en la playa: llegaba del valle.", "size": 36, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "En Áspero pescaban anchoveta con redes de algodón.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "El algodón no crece en la playa: llegaba del valle.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
@@ -170,8 +172,8 @@
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "base", "dx": -6, "dz": 4, "toDx": 6, "toDz": -4, "order": "move" }
           ],
           "texts": [
-            { "str": "El pescado seco subía al valle; el algodón bajaba a la costa.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuentes: dossier Caral · Shady Solís (ZAC)", "size": 20, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "El pescado seco subía al valle; el algodón bajaba a la costa.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: dossier Caral · Shady Solís (ZAC)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
         {
@@ -192,8 +194,8 @@
           ],
           "texts": [
             { "str": "CARAL · LA FERIA", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "En las plazas de Caral Alto quedan huellas de postes de tiendas.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Allí se celebraban ferias durante el calendario festivo.", "size": 36, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "En las plazas de Caral Alto quedan huellas de postes de tiendas.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Allí se celebraban ferias durante el calendario festivo.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
@@ -212,8 +214,8 @@
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
           ],
           "texts": [
-            { "str": "Llegaban comerciantes y peregrinos de toda el área norcentral.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuente: Shady Solís (ZAC)", "size": 20, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "Llegaban comerciantes y peregrinos de toda el área norcentral.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: Shady Solís (ZAC)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
         {
@@ -233,8 +235,8 @@
           ],
           "texts": [
             { "str": "CARAL · EL FUEGO", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "Había altares del fuego sagrado, como el de la Pirámide Mayor.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Los sacerdotes dirigían los ritos; según Shady, la religión unía a la sociedad.", "size": 36, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "Había altares del fuego sagrado, como el de la Pirámide Mayor.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Los sacerdotes dirigían los ritos; según Shady, la religión unía a la sociedad.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
@@ -254,8 +256,8 @@
             { "kind": "priest", "owner": 0, "count": 2, "anchor": "site", "dx": 0, "dz": 7, "toDx": 0, "toDz": -3, "order": "move" }
           ],
           "texts": [
-            { "str": "Se han hallado 32 flautas y 38 cornetas de hueso.", "size": 36, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuentes: Shady Solís (ZAC) · dossier Caral", "size": 20, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "Se han hallado 32 flautas y 38 cornetas de hueso.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Shady Solís (ZAC) · dossier Caral", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         }
       ]

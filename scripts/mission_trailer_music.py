@@ -149,6 +149,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--mission', required=True)
     parser.add_argument('--plan', default=PLAN_PATH)
+    parser.add_argument('--only', default='')
     parser.add_argument('--out', default='')
     args = parser.parse_args()
 
@@ -156,6 +157,11 @@ def main():
     mission = plan['missions'].get(args.mission)
     if mission is None:
         raise SystemExit(f'[music] {args.mission} is not in {args.plan}')
+    only = [s for s in args.only.split(',') if s]
+    if only:
+        mission = {**mission, 'shots': [shot for shot in mission['shots'] if shot['name'] in only]}
+        if not mission['shots']:
+            raise SystemExit(f'[music] no shots match --only={args.only}')
     out = args.out or os.path.join('review', f'{args.mission}-music.wav')
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
 
