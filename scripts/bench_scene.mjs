@@ -275,8 +275,10 @@ const BUDGETS = {
   // Kit 4,172 / 6 with the Moche household dressing (#679); since the regional ground and trees (#759) the late
   // view holds the coastal grove: 68,072 / 10 on 2026-12-08, capped ~7 % over like the opening.
   m3_moche_recuay_late: { sceneTriangles: 770_000, sceneDrawCalls: 600, kitTriangles: 125_000, kitDrawCalls: 12 },
-  // The Wari frontier with its line and Tiahuanaco influence: measured 510,340 / 337 with 93,798 / 6 kit.
-  m4_wari_late: { sceneTriangles: 525_000, sceneDrawCalls: 365, kitTriangles: 100_000, kitDrawCalls: 12 },
+  // The Wari frontier with its line and Tiahuanaco influence. The 320 m redesign adds Conchopata, the
+  // capital's sectors and Cerro Baúl: remeasured 2026-12-12 at 451,253 / 368 with a 107,690 / 6 kit on
+  // SwiftShader, capped ~5 % over (the hardware re-run is pending).
+  m4_wari_late: { sceneTriangles: 525_000, sceneDrawCalls: 375, kitTriangles: 110_000, kitDrawCalls: 12 },
   // The Inca counterattack on the Chanca heights: measured ~761k / 521; over the 600k target. The same
   // trees + Chanca dressing kit measures 86,738 / 14 late; the 0/0 placeholder becomes 100k/16 with the
   // same ~15 % triangle headroom.

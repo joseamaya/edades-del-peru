@@ -678,15 +678,15 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the wate
   expect(errors).toEqual([]);
 });
 
-test('plays m4 Wari with real construction and the provincial network', async ({ page }) => {
-  test.setTimeout(300_000);
+test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network and Cerro Baúl', async ({ page }) => {
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
   await installCampaignBot(page);
   await installHeritageClick(page);
   await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
   const overlay = page.locator('.ed-overlay', { hasText: 'El Horizonte Medio' });
@@ -698,12 +698,15 @@ test('plays m4 Wari with real construction and the provincial network', async ({
     const bot = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    if (!center || workers.length < 4) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const m = g.mission;
     const res = () => g.players[0].resources;
-
+    const state = (id: string) => m.getObjectiveState(id) as string;
+    const active = (id: string) => state(id) === 'activo';
+    const workers = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
+    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    if (!center) return { setup: false, reason: 'no centre' };
     const placeAndBuild = (kind: string, x: number, z: number, worker: any): any => {
       const spot = g.findFreeSpot(x, z, kind === 'farm' ? 3 : 5);
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
@@ -713,163 +716,398 @@ test('plays m4 Wari with real construction and the provincial network', async ({
       if (building) bot.build([worker.id], building.id);
       return building ?? null;
     };
-    const farmOn = (worker: any, farm: any) => {
+    const farmOn = (worker: any, farm: any): void => {
       if (farm && !farm.dead && worker.orderQueue[0]?.entityId !== farm.id)
         g.executeCommand(
           { kind: 'order', unitIds: [worker.id], order: { kind: 'gather', entityId: farm.id }, clear: true },
           false,
         );
     };
-    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway (the
-    // shared helper leaves loaded workers alone so it never strands a full one at the node).
-    const quarry = (list: any[]) => {
-      for (const u of list) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
-          .sort(
-            (a, b) =>
-              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
-              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
+    const gatherNearest = (list: any[], resource: string, near?: { x: number; z: number }): void => {
+      bot.gather(ids(list), resource, near ?? center.pos);
+    };
+    const shortOf = (objectiveId: string): string | null => {
+      const stock = m.getObjectiveProgress(objectiveId)?.stock ?? [];
+      const missing = stock.find((s: any) => s.have < s.need);
+      return missing ? missing.resource : null;
     };
     const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void) => {
+    const runUntil = (objectiveId: string, cap: number, each?: () => void): string => {
       let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+      while (state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
         each?.();
         bot.run(2);
         waited += 2;
       }
       marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
+      return state(objectiveId);
     };
-    // Four workers in the camp: two on the andenes, a builder and a quarryman (a fifth, if any, helps).
-    const [farmerA, farmerB, builder, quarryA] = workers;
-    const quarryB = workers[4] ?? quarryA;
+    const keepFarms = (list: any[]) => {
+      for (let i = 0; i < list.length; i++) farmOn([farmerA, farmerB, farmerC][i], list[i]);
+    };
+    // More hands: the network needs harvesters and haulers at once.
+    for (let i = 0; i < 4; i++) g.executeCommand({ kind: 'train', buildingId: center.id, unit: 'worker' }, false);
+    bot.run(30);
+    const pool = workers();
+    const [farmerA, farmerB, farmerC, builder, quarryA] = pool;
+    const quarryB = pool[5] ?? quarryA;
+    const spare = pool.slice(6);
+    if (!builder) return { setup: false, reason: 'workers' };
 
-    // Act I: two andenes by the camp, then the depósito that will feed the masons.
+    // --- Act I: Conchopata, the productive community ---
+    const fields = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a1_andenes').pos) as {
+      x: number;
+      z: number;
+    };
     const farms = [
-      placeAndBuild('farm', center.pos.x + 10, center.pos.z + 4, farmerA),
-      placeAndBuild('farm', center.pos.x - 10, center.pos.z + 4, farmerB),
+      placeAndBuild('farm', fields.x - 10, fields.z - 6, farmerA),
+      placeAndBuild('farm', fields.x, fields.z + 6, farmerB),
+      placeAndBuild('farm', fields.x + 10, fields.z - 6, farmerC),
     ];
-    if (!farms[0] || !farms[1]) return { setup: false, reason: 'farm placement' };
-    bot.gather([builder.id], 'wood');
-    bot.gather(ids([quarryA, quarryB]), 'stone', center.pos);
-    const terraces = runUntil('obj_andenes', 160);
-    farmOn(farmerA, farms[0]);
-    farmOn(farmerB, farms[1]);
-    const store = placeAndBuild('mill', center.pos.x, center.pos.z + 10, builder);
-    const deposito = runUntil('a1_deposito', 120, () => bot.gather(ids([quarryA, quarryB]), 'stone', center.pos));
+    if (farms.some((f) => !f)) return { setup: false, reason: 'farm placement' };
+    const terraces = runUntil('a1_andenes', 240);
+    keepFarms(farms);
+    // The canal gate is a normal command on the canal.
+    let canalTries = 0;
+    while (active('a1_canal') && canalTries < 10 && !bot.ended()) {
+      g.toggleCanal();
+      bot.run(1);
+      canalTries++;
+    }
+    const canal = runUntil('a1_canal', 30);
+    placeAndBuild('mill', center.pos.x, center.pos.z + 12, builder);
+    const deposito = runUntil('a1_deposito', 180, () => {
+      gatherNearest([quarryA, quarryB, ...spare], 'wood');
+      keepFarms(farms);
+    });
+    const institute = placeAndBuild('institute', center.pos.x - 16, center.pos.z + 4, builder);
+    const talleres = runUntil('a1_talleres', 220, () => {
+      gatherNearest([quarryA, quarryB, ...spare], 'wood');
+      if (institute && !institute.constructionComplete) bot.build([builder.id], institute.id);
+      keepFarms(farms);
+    });
+    let researched = false;
+    const vasijas = runUntil('a1_vasijas', 140, () => {
+      if (!researched) researched = bot.research('wari_ceramics');
+      gatherNearest([quarryA, quarryB, ...spare], 'wood');
+      keepFarms(farms);
+    });
+    const excedente = runUntil('a1_excedente', 360, () => {
+      keepFarms(farms);
+      if (shortOf('a1_excedente') === 'wood') gatherNearest([quarryA, quarryB, ...spare], 'wood');
+    });
 
-    // Act II: the crew dismantles the old temple, hands the stone over at Moraduchayuq, then raises the
-    // patio groups.
-    const haul = g.mission.def.objectives.find((o: any) => o.id === 'a2_piedra');
-    const works = g.resolveMissionPoint(haul.pos) as { x: number; z: number };
-    const razers = ids([builder, quarryA]);
-    const razed = runUntil('a2_desmonte', 120, () => bot.move(razers, works.x, works.z));
+    // --- Act II: the capital ---
+    const acopio = runUntil('a2_acopio', 480, () => {
+      keepFarms(farms);
+      const need = shortOf('a2_acopio');
+      if (need === 'stone') {
+        for (const u of [quarryA, quarryB, ...spare]) {
+          if (!u || u.dead || u.orderQueue.length > 0) continue;
+          const node = ([...g.resourceNodes.values()] as any[])
+            .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
+            .sort(
+              (a, b) =>
+                Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+                Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+            )[0];
+          if (node)
+            g.executeCommand(
+              { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
+              false,
+            );
+        }
+      } else if (need === 'wood') gatherNearest([quarryA, quarryB, ...spare], 'wood');
+    });
+    const works = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_desmonte').pos) as {
+      x: number;
+      z: number;
+    };
+    const crew = ids([builder, quarryA, quarryB]);
+    const desmonte = runUntil('a2_desmonte', 180, () => {
+      bot.move(crew, works.x, works.z);
+      keepFarms(farms);
+    });
     const phaseAfterRazing = g.sitePhase;
     let stoneWait = 0;
-    while (res().stone < 150 && stoneWait < 300 && !bot.ended()) {
-      quarry([quarryA, quarryB, builder]);
+    while (res().stone < 100 && stoneWait < 300 && !bot.ended()) {
+      gatherNearest([quarryA, quarryB, builder, ...spare], 'stone');
       bot.run(3);
       stoneWait += 3;
     }
     const stoneReady = { wait: stoneWait, stone: Math.round(res().stone) };
-    const crew = ids([builder, quarryA, quarryB]);
-    bot.move(crew, works.x, works.z);
     let stoneLoads = 0;
-    const stone = runUntil('a2_piedra', 90, () => {
+    const piedra = runUntil('a2_piedra', 140, () => {
+      bot.move(crew, works.x, works.z);
       if (bot.deliver('wari_moraduchayuq')) stoneLoads++;
     });
-    const patios = runUntil('a2_obra', 120, () => bot.move(crew, works.x, works.z));
+    let stoneAgain = 0;
+    while (res().stone < 80 && stoneAgain < 300 && !bot.ended()) {
+      gatherNearest([quarryA, quarryB, builder, ...spare], 'stone');
+      bot.run(3);
+      stoneAgain += 3;
+    }
+    const obra = runUntil('a2_obra', 160, () => {
+      bot.move(crew, works.x, works.z);
+      keepFarms(farms);
+    });
     const phaseAfterWork = g.sitePhase;
+    const obraState = state('a2_obra');
+    const sectorAt = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_sector').pos) as {
+      x: number;
+      z: number;
+    };
+    bot.move(crew, sectorAt.x, sectorAt.z);
+    bot.run(2);
+    try {
+      bot.visit('wari_galeria', '🏗️ Iniciar construcción');
+    } catch {
+      // The card is offered once the patios stand; the next loop retries the hold.
+    }
+    const sector = runUntil('a2_sector', 180, () => bot.move(crew, sectorAt.x, sectorAt.z));
+    const houseSpots: any[] = [];
+    for (let i = 0; i < 4; i++) {
+      const house = placeAndBuild('house', 150 + (i % 2) * 10, 176 + Math.floor(i / 2) * 10, builder);
+      if (house) houseSpots.push(house);
+    }
+    const viviendas = runUntil('a2_viviendas', 300, () => {
+      for (const house of houseSpots) if (!house.constructionComplete) bot.build(ids([builder, quarryA]), house.id);
+    });
+    const plaza = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_ofrenda').pos) as {
+      x: number;
+      z: number;
+    };
+    const ofrenda = runUntil('a2_ofrenda', 180, () => {
+      bot.move(ids([builder, quarryA, quarryB]), plaza.x, plaza.z);
+      keepFarms(farms);
+    });
+    const phaseAfterOffering = g.sitePhase;
 
-    // Act III: two provincial centres on the marked nodes, built from wood and silver.
-    const site = g.siteCenter as { x: number; z: number };
-    const network = g.mission.def.objectives.find((o: any) => o.id === 'obj_red');
-    const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
+    // --- Act III: the network and the caravans ---
+    const network = m.def.objectives.find((o: any) => o.id === 'a3_red');
+    const nodes = network.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
     const markets: any[] = [];
-    bot.gather(ids([quarryA, builder]), 'wood');
-    bot.gather(ids([quarryB]), 'silver');
-    const net = runUntil('obj_red', 400, () => {
+    const red = runUntil('a3_red', 480, () => {
       if (markets.length < 2 && res().wood >= 120 && res().silver >= 40) {
         const who = markets.length === 0 ? builder : quarryA;
         const market = placeAndBuild('market', nodes[markets.length].x, nodes[markets.length].z, who);
         if (market) markets.push(market);
       }
-      for (const m of markets) if (!m.constructionComplete) bot.build(ids([builder, quarryA]), m.id);
-      if (markets.every((m) => m.constructionComplete)) {
-        bot.gather(ids([quarryA, builder]), 'wood');
-        bot.gather(ids([quarryB]), 'silver');
+      for (const market of markets) if (!market.constructionComplete) bot.build(ids([builder, quarryA]), market.id);
+      if (markets.every((market) => market.constructionComplete)) {
+        keepFarms(farms);
+        gatherNearest([quarryA, quarryB, ...spare], 'wood');
       }
-      farmOn(farmerA, farms[0]);
-      farmOn(farmerB, farms[1]);
     });
+    const trainCaravan = (market: any): any => {
+      if (!market) return null;
+      let tries = 0;
+      while (tries < 60 && !bot.ended()) {
+        const caravan = [...g.units.values()].find(
+          (u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead && u.orderQueue.length === 0,
+        ) as any;
+        if (caravan) return caravan;
+        g.executeCommand({ kind: 'train', buildingId: market.id, unit: 'caravan' }, false);
+        bot.run(3);
+        tries += 3;
+      }
+      return null;
+    };
+    const caravans = [trainCaravan(markets[0]), trainCaravan(markets[0])].filter(Boolean) as any[];
+    const trade = (caravan: any, target: any, origin: any): void => {
+      g.executeCommand(
+        {
+          kind: 'order',
+          unitIds: [caravan.id],
+          order: { kind: 'trade', entityId: target.id, origin: { x: origin.pos.x, z: origin.pos.z } },
+          clear: true,
+        },
+        false,
+      );
+    };
+    const supplyUntil = (objectiveId: string, target: any, origin: any, cap: number): string => {
+      if (!target || !origin) return 'sin centro';
+      // Each caravan alternates: walk to the goal, unload (the arrival counts), walk back, repeat.
+      const leg = new Map<number, 'target' | 'origin'>();
+      for (const caravan of caravans) leg.set(caravan.id, 'target');
+      let waited = 0;
+      while (state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+        for (const caravan of caravans) {
+          if (caravan.dead || caravan.orderQueue.length > 0) continue;
+          const goingToGoal = (leg.get(caravan.id) ?? 'target') === 'target';
+          const dest = goingToGoal ? target : origin;
+          const from = goingToGoal ? origin : target;
+          const d = Math.hypot(caravan.pos.x - dest.pos.x, caravan.pos.z - dest.pos.z);
+          if (d < 8) {
+            trade(caravan, dest, from);
+            leg.set(caravan.id, goingToGoal ? 'origin' : 'target');
+          } else {
+            g.executeCommand(
+              {
+                kind: 'order',
+                unitIds: [caravan.id],
+                order: { kind: 'move', target: { x: dest.pos.x, z: dest.pos.z } },
+                clear: true,
+              },
+              false,
+            );
+          }
+        }
+        keepFarms(farms);
+        bot.run(2);
+        waited += 2;
+      }
+      marks[objectiveId] = Math.round(bot.time());
+      return state(objectiveId);
+    };
+    const abastoA = supplyUntil('a3_abasto_a', markets[0], markets[1], 600);
+    const deliveredA = m.delivered.get('a3_abasto_a') ?? 0;
+    // Optional depth: the northern depot is a bonus, not a gate.
+    const depositoB = state('a3_deposito_b');
+    const deliveredB = m.delivered.get('a3_abasto_b') ?? 0;
+    let quipusResearched = false;
+    const quipus = runUntil('a3_quipus', 140, () => {
+      if (!quipusResearched) quipusResearched = bot.research('quipus_watchers');
+      keepFarms(farms);
+    });
+    const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
+      x: number;
+      z: number;
+    };
+    const mantener = runUntil('a3_mantener', 180, () => {
+      bot.move(ids([builder, quarryA]), junction.x, junction.z);
+      keepFarms(farms);
+    });
+    const phaseAfterNetwork = g.sitePhase;
 
-    // Act IV: two people hold the southern enclave, fed from the stores, then the stores are refilled.
-    const holders = ids([builder, quarryA]);
-    bot.move(holders, nodes[0].x, nodes[0].z);
-    runUntil('obj_frontera', 200, () => bot.move(holders, nodes[0].x, nodes[0].z));
-    runUntil('obj_suministros', 600, () => {
-      farmOn(farmerA, farms[0]);
-      farmOn(farmerB, farms[1]);
+    // --- Act IV: Cerro Baúl ---
+    const baul = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_camino').pos) as {
+      x: number;
+      z: number;
+    };
+    const camino = runUntil('a4_camino', 240, () => bot.move(ids([builder, quarryA]), baul.x, baul.z));
+    let baulWoodWait = 0;
+    while (res().wood < 120 && baulWoodWait < 300 && !bot.ended()) {
+      gatherNearest([quarryB, ...spare], 'wood');
+      keepFarms(farms);
+      bot.run(3);
+      baulWoodWait += 3;
+    }
+    const baulMarket = placeAndBuild('market', baul.x, baul.z, builder);
+    const centro = runUntil('a4_centro', 300, () => {
+      if (baulMarket && !baulMarket.constructionComplete) bot.build(ids([builder, quarryA]), baulMarket.id);
+      gatherNearest([quarryB, ...spare], 'wood');
+    });
+    // The frontier centre trains its own caravan: it unloads where it is needed.
+    const baulCaravan = (baulMarket ? trainCaravan(baulMarket) : null) ?? caravans[0] ?? null;
+    const abastecer = runUntil('a4_abastecer', 240, () => {
+      if (baulCaravan) bot.move([baulCaravan.id], baul.x, baul.z);
+      keepFarms(farms);
+    });
+    const tiahu = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_convivencia').pos) as {
+      x: number;
+      z: number;
+    };
+    let exchanges = 0;
+    const convivencia = runUntil('a4_convivencia', 240, () => {
+      bot.move(ids([builder]), tiahu.x, tiahu.z);
+      if (bot.deliver('wari_tiahuanaco_sector')) exchanges++;
+    });
+    const sequia = runUntil('a4_sequia', 180, () => {
+      bot.move(ids([builder, quarryA]), baul.x, baul.z);
+      keepFarms(farms);
     });
     bot.run(2);
+
     return {
       setup: true,
       terraces,
+      canal,
       deposito,
-      store: !!store,
-      razed,
+      talleres,
+      vasijas,
+      excedente,
+      acopio,
+      desmonte,
       phaseAfterRazing,
       stoneReady,
-      stone,
+      piedra,
       stoneLoads,
-      patios,
+      obra,
+      obraState,
       phaseAfterWork,
-      net,
+      sector,
+      viviendas,
+      ofrenda,
+      phaseAfterOffering,
+      red,
       markets: markets.length,
-      marketsComplete: markets.every((m) => m.constructionComplete),
+      caravans: caravans.length,
+      abastoA,
+      depositoB,
+      deliveredA,
+      deliveredB,
+      poolSize: pool.length,
+      spareSize: spare.length,
+      quipus,
+      mantener,
+      phaseAfterNetwork,
+      camino,
+      centro,
+      abastecer,
+      convivencia,
+      exchanges,
+      sequia,
       minutes: Math.round(bot.time() / 6) / 10,
       marks,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
-      resources: { ...res() },
-      objectives: Object.fromEntries(
-        g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
-      ),
-      won: g.mission.won as boolean | null,
+      won: m.won as boolean | null,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
     };
   });
 
   expect(out.setup, JSON.stringify(out)).toBe(true);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
   expect(out.site).toBe('wari_site');
-  expect(out.terraces, JSON.stringify(out)).toBe('completed');
-  expect(out.deposito, JSON.stringify(out)).toBe('completed');
-  expect(out.razed, JSON.stringify(out)).toBe('completed');
+  for (const key of [
+    'terraces',
+    'canal',
+    'deposito',
+    'talleres',
+    'vasijas',
+    'excedente',
+    'acopio',
+    'desmonte',
+    'piedra',
+    'obra',
+    'sector',
+    'viviendas',
+    'ofrenda',
+    'red',
+    'abastoA',
+    'quipus',
+    'mantener',
+    'camino',
+    'centro',
+    'abastecer',
+    'convivencia',
+    'sequia',
+  ]) {
+    expect(out[key], `${key}: ${JSON.stringify(out)}`).toBe('completed');
+  }
   expect(out.phaseAfterRazing).toBe('patio_works');
-  expect(out.stoneLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(3);
-  expect(out.patios, JSON.stringify(out)).toBe('completed');
+  expect(out.stoneLoads, JSON.stringify(out)).toBeGreaterThanOrEqual(2);
   expect(out.phaseAfterWork).toBe('patio_groups');
-  expect(out.markets, JSON.stringify(out)).toBe(2);
-  expect(out.marketsComplete, JSON.stringify(out)).toBe(true);
-  expect(out.objectives.obj_red).toBe('completed');
-  expect(out.objectives.obj_frontera, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.obj_suministros, JSON.stringify(out)).toBe('completed');
-  expect(out.objectives.obj_sostener, 'the supplied third centre is optional').not.toBe('failed');
+  expect(out.phaseAfterOffering).toBe('in_use');
+  expect(out.phaseAfterNetwork).toBe('frontier');
+  expect(out.exchanges, JSON.stringify(out)).toBeGreaterThanOrEqual(2);
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'wari-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
-  // The four-act path (docs/design/wari-model-mission.md): ~14 min for the bot, which never idles.
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(10);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(22);
+  // Four full acts with a real caravan network: the bot never idles. Measured ~30 min;
+  // a human path is slower (the 30–40 target band).
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(24);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(40);
   expect(errors).toEqual([]);
 });
 

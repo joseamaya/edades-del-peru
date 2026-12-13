@@ -244,8 +244,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The first network mission: the capital's works, provincial centres on marked nodes, and camera shortcuts
-  // for a spread-out map.
+  // The first network mission: Conchopata's fields and workshops, the capital's works, provincial centres on
+  // marked nodes, caravans that really supply them, and camera shortcuts for a spread-out map.
   m4_wari: {
     advisor: { name: 'Voz de los Andes' },
     steps: [
@@ -255,6 +255,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'elapsed', seconds: 14 },
       },
       {
+        id: 'andenes',
+        text: 'Conchopata vive del campo: levanta tres andenes junto al canal (círculo dorado) y abre su compuerta para regarlos.',
+        gateObjective: 'a1_andenes',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_canal' },
+      },
+      {
+        id: 'talleres',
+        text: 'El depósito guarda la cosecha y los talleres la transforman: construye un depósito y los talleres estatales, y aprende allí la técnica de las vasijas.',
+        gateObjective: 'a1_deposito',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_vasijas' },
+      },
+      {
         id: 'obra',
         text: 'Moraduchayuq crece con turnos de trabajo y entregas: mantén obreros dentro del círculo de la obra (comen de tu depósito; si se vacía, la obra se detiene) y, para la piedra, abre la ficha de Moraduchayuq con un obrero al lado y pulsa «Entregar materiales».',
         gateObjective: 'a2_desmonte',
@@ -262,16 +274,22 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'network',
-        text: 'Wari no conquista ciudades: une centros. Los nodos de la frontera están marcados en el mapa y en el minimapa; con tus obreros, levanta un centro provincial (en la barra inferior) en cada uno.',
+        text: 'Wari no conquista ciudades: une centros. Los nodos están marcados en el mapa y en el minimapa; con tus obreros, levanta un centro administrativo (en la barra inferior) en cada uno.',
         highlight: buildBottom,
-        gateObjective: 'obj_red',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_red' },
+        gateObjective: 'a3_red',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_red' },
+      },
+      {
+        id: 'caravana',
+        text: 'Forma caravanas en un centro administrativo y envíalas al otro nodo: cada llegada descarga bienes del depósito y cuenta como abasto. Si el depósito está vacío, la caravana vuelve sin descargar.',
+        gateObjective: 'a3_abasto_a',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_abasto_a' },
       },
       {
         id: 'frontier',
-        text: 'Un enclave se sostiene con presencia y comida: deja dos unidades en el círculo y mantén la despensa llena, porque comen mientras dura. Con la sequía, más andenes o los canales de regadío del centro ayudan. Usa {key:centerBase} para volver a tu ciudad.',
-        gateObjective: 'obj_frontera',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_frontera' },
+        text: 'El enclave del sur se sostiene con presencia y comida: deja dos unidades en el círculo y mantén la despensa llena, porque comen mientras dura. Con la sequía, más andenes o los canales de regadío del centro ayudan. Usa {key:centerBase} para volver a tu ciudad.',
+        gateObjective: 'a4_sequia',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_sequia' },
       },
     ],
   },

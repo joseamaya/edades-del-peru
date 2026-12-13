@@ -223,7 +223,7 @@ The 13 audit fields are split into two tables for readability. The pairwise scor
 | 1 | `m1_caral` | Preincas | 3000–1800 BC, Supe | Caral / Áspero | Costa desértica central / Supe (`central_coast`, site palette `caral`) | Terrace, scarp, dry hills, lomas | Supe, wetlands, sea, fords | Huarango, willow, reeds, totora → riparian monte, huarango terraces, totora, seasonal lomas | Sand/gravel, loam, beach |
 | 2 | `m2_chavin` | Preincas | 1200–200 BC, Mosna | Chavín de Huántar | Sierra alta / Callejón de Conchucos (`andean_valley`) | Valley + terrace, weakly visible | Mosna + ford | Generic broad/needle → ichu, molle, pacay, wet valley | Rocky loam, stone |
 | 3 | `m3_moche_recuay` | Preincas | 200 BC–800 AD, Moche | Huacas de Moche | Costa desértica norte / Moche–Chicama (`north_coast`) | Flat valley + terrace | Moche river + one ford; canal | Algarrobal, riparian reeds, dry scrub | Sand, loam, adobe |
-| 4 | `m4_wari` | Preincas | 600–1000 AD, Ayacucho | Wari complex | Sierra alta / Ayacucho basin (`high_andes`) | Flat basin, distant ridges | None; dry quebradas | Generic broad/needle → puna/ichu, molle/pacay on sheltered slopes | Rock, loam, stone |
+| 4 | `m4_wari` | Preincas | 600–1000 AD, Ayacucho | Wari complex | Sierra alta / Ayacucho basin (`high_andes`) | 320 m: valley shelf, Conchopata shelf, capital shelf, provincial pads, Baúl mesa, puna rims | Irrigation canal; dry quebradas | Molle, sauce; no pacay → puna/ichu and riverside willow | Rock, loam, stone |
 | 5 | `m_tambotoco` | Inca | Myth of Pacaritambo | Tambotoco / Huanacaure | Sierra alta / Cusco valley, Pacaritambo (`andean_valley`, site palette `cusco_valley`) | Ridge, valley, hill | Stream/acequia | Molle, pacay, willow, ichu → same + puna/rock | Earth, rock, fields |
 | 6 | `m5_yahuar_pampa` | Inca | 1438, Cusco | Yahuar Pampa | Puna / Yahuar Pampa near Cusco (`high_andes`) | Flat pampa + accidental pond | None; accidental lake | Generic broad/needle → puna grass/ichu, low scrub | Puna soil, gravel |
 | 7 | `m6_chimu_inca` | Inca | c. 1470, north coast | Chan Chan / Paramonga | Costa desértica norte / Chan Chan (`north_coast`) | Flat desert/valley | Canal; sea west | Generic, sparse → almost none; algarrobo in river strips, totora wetlands | Sand, gravel, adobe |
@@ -248,7 +248,7 @@ The 13 audit fields are split into two tables for readability. The pairwise scor
 | 1 | `m1_caral` | City on terrace; Áspero on coast; fields in valley | White pyramids + green valley + sea | River crossing, fishing, terrace defence | Own heightfield/palette/site; shared generator/water/kit | Green too tropical; dry-season channel not legible |
 | 2 | `m2_chavin` | Temple on terrace; base across river | White platform on pale green | Mosna crossing, temple approach | Own heightfield/river/site; generic vegetation/palette | Flat, washed out, river invisible |
 | 3 | `m3_moche_recuay` | Base in valley; huacas on terrace; canal between | Huaca edge + blue canal | Canal control, huaca defence | Own heightfield/site/canal; shared coast palette | Resolved: authored river, ford, dunes and Cerro Blanco on 320 m |
-| 4 | `m4_wari` | Complex on terrace; base; provincial nodes | White platform on olive | Road/terrace network | Own heightfield/site; shared `high_andes` | Flat basin; no terraced amphitheatre |
+| 4 | `m4_wari` | Capital on its shelf; Conchopata SW; provincial nodes E/NE; Baúl mesa SE | Stone complex + terraced shelves + mesa | Road/caravan network, canal, relief, drought | Own 320 m heightfield/site; shared `high_andes` | Resolved: distinct shelves, quebradas and the southern mesa |
 | 5 | `m_tambotoco` | Cave → camp → Inticancha; dispersed hamlets | Ridge + valley + sacred hill | Vertical route, acequia, shrine | Own heightfield/palette/site/`andes` kit | Strong; polish only |
 | 6 | `m5_yahuar_pampa` | Cusco base, central pampa, Chanca pucará | Olive pampa + pond | Open battle, pucará | Own heightfield/site; shared `high_andes` | Pampa without a hill; accidental lake |
 | 7 | `m6_chimu_inca` | Camp, canal, Chan Chan | Canal trough | Canal closure, advance | Own heightfield/site/canal; shared north coast | No desert, dunes or river; canal reads as a pool |
@@ -610,20 +610,22 @@ documented altitude.
 
 #### 11. `m4_wari` — El Horizonte Medio
 
-**A. Identity.** A high basin at Ayacucho, with andenes and a stone complex between dry quebradas. **[DOC]**
+**A. Identity.** A compressed Ayacucho territory: the Conchopata shelf, the Wari capital, the provincial nodes and the Cerro Baúl mesa, with andenes between dry quebradas. **[DOC]**
 
-**B. Topography.** Basin floor, agricultural terraces on the slopes, surrounding ridges and dry quebradas.
-The current map is a flat basin with distant ridges.
+**B. Topography.** 320 m: valley floor, the Conchopata shelf in the south-west, the capital shelf in the
+middle, the provincial pads east and north-east and the raised Baúl mesa in the south-east, framed by puna
+and cordillera rims with a pass on the southern route.
 
-**C. Hydrography.** Seasonal streams and dry quebradas; no large river. Water is scarce and that is part of
-the economy.
+**C. Hydrography.** An irrigation canal and dry quebradas; no large river. Water is scarce and that is part
+of the economy (the canal gate is an Act I goal).
 
 **D. Vegetation.** Puna/ichu and molle/pacay in sheltered slopes; no forest.
 
 **E. Soils and materials.** Rock, terrace loam and grey stone.
 
-**F. Composition.** Complex on a terrace; andenes as productive rings; provincial nodes on the slopes;
-roads connecting them. The player reads the network from the terrain.
+**F. Composition.** The capital on its shelf; Conchopata's productive cluster in the south-west; provincial
+nodes on their pads; Cerro Baúl and the Tiahuanaco sector on the southern mesa; roads connecting them. The
+player reads the network from the terrain.
 
 **G. Atmosphere.** Thin clear air, strong sun, cold shadows.
 
@@ -634,7 +636,8 @@ roads connecting them. The player reads the network from the terrain.
 - **Scenario composition:** andenes, ridges, quebradas, node placement.
 - **New asset:** none.
 - **Modified asset:** complex materials.
-- **Generation system:** authored heightfield (modify existing Wari).
+- **Generation system:** authored heightfield regenerated by `scripts/build_wari_heightmap.py` for the
+  320 m map (256 m transect stretched ×1.25).
 
 #### 12. `m_tambotoco` — Los hijos de Tambotoco
 

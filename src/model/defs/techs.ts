@@ -476,6 +476,22 @@ export const TECHS: TechDef[] = [
     icon: '🏘️',
   },
   {
+    id: 'wari_ceramics',
+    name: 'Vasijas de Almacenamiento',
+    description:
+      'La alfarería wari produce vasijas grandes para guardar y transportar: +5 de capacidad de carga de los obreros. La forma cerámica está documentada; la ganancia exacta es una abstracción jugable.',
+    cost: cost({ food: 60, wood: 40 }),
+    time: 30,
+    minPeriod: HistoricalPeriod.MIDDLE_HORIZON,
+    maxPeriod: HistoricalPeriod.MIDDLE_HORIZON,
+    civs: [CivId.WARI],
+    building: BuildingKind.INSTITUTE,
+    effect: { capacityBonus: 5 },
+    unique: true,
+    source: 'docs/historia/civilizaciones/wari.md',
+    icon: '🏺',
+  },
+  {
     id: 'tiahuanaco_monoliths',
     name: 'Monolitos de Tiahuanaco',
     description: 'La escultura lítica refuerza el equipo: +10% de armadura.',

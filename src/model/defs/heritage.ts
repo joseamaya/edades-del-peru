@@ -31,6 +31,9 @@ export type HeritageBuildingId =
   | 'wari_mural'
   | 'wari_moraduchayuq'
   | 'wari_cheqo_wasi'
+  | 'wari_conchopata_d'
+  | 'wari_cerro_baul'
+  | 'wari_tiahuanaco_sector'
   | 'chanca_pucara'
   | 'cusco_inticancha'
   | 'yahuar_carmenca'
@@ -425,6 +428,39 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'documentado; disposición representativa',
     citation: 'Dossier de Wari · Ministerio de Cultura',
     sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/arquitectura.md'],
+  },
+  wari_conchopata_d: {
+    id: 'wari_conchopata_d',
+    name: 'Templo en D de Conchopata',
+    sector: 'Wari',
+    role: 'Precinto ceremonial y producción artesanal',
+    summary:
+      'Conchopata, a unos diez kilómetros de la capital, reunió espacios domésticos, talleres alfareros, patios y un precinto ceremonial en D. Las excavaciones documentan allí producción de cerámica y actividades rituales. El juego comprime la distancia y sintetiza el conjunto; su planta no reproduce un edificio concreto.',
+    confidence: 'documentado; planta y medidas interpretadas',
+    citation: 'Ochatoma y Cabrera (2002) · Dossier de Wari',
+    sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  wari_cerro_baul: {
+    id: 'wari_cerro_baul',
+    name: 'Enclave wari de Cerro Baúl',
+    sector: 'Wari',
+    role: 'Frontera y presencia territorial',
+    summary:
+      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~500 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
+    confidence: 'documentado; el enclave es representativo y la distancia está comprimida',
+    citation: 'Williams (2001) · Dossier de Wari',
+    sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  wari_tiahuanaco_sector: {
+    id: 'wari_tiahuanaco_sector',
+    name: 'Sector tiahuanaco',
+    sector: 'Wari',
+    role: 'Esfera vecina en la frontera',
+    summary:
+      'Junto al enclave wari de Cerro Baúl se documentaron colonias tiwanaku. El juego representa esa esfera con arquitectura monumental megalítica abstracta y relaciones de intercambio y convivencia, no una guerra. No hay una batalla Wari–Tiahuanaco documentada.',
+    confidence: 'documentado (coexistencia); el trazado del juego es una abstracción',
+    citation: 'Williams (2001) · Moseley et al. (2005)',
+    sources: ['docs/historia/civilizaciones/tiahuanaco.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
   },
   moche_canal: {
     id: 'moche_canal',

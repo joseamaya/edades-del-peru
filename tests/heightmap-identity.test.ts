@@ -32,7 +32,7 @@ const EXPECTED: Record<string, string> = {
   // Carved the Moche river north of the huacas and repainted the valley fan, the clay bank and the terraces.
   moche: '2a5af0810697a26b2b9fc86f599c5ccc904bb8134157fe00e5140a5d91d24ead',
   tambotoco: 'c445e4a92f3d59b21a072b4e765883722ade14c508271aae142d0f7a511576ee',
-  wari: 'e2e1e0664425cd6a6048a78f56bc178b2705ca40bbf6fdcff81da1f1c6d7ad5d',
+  wari: '29699e548d06b03106452f5b37bc2a7b7ddb9cb75180dd507e9efd3aec2d6c6f',
 };
 
 const FIELDS: Record<string, Float32Array> = {

@@ -20,6 +20,7 @@ const PILOT_SIZES: Record<string, number> = {
   m1_caral: 320,
   m2_chavin: 320,
   m3_moche_recuay: 320,
+  m4_wari: 320,
   m5_yahuar_pampa: 320,
 };
 

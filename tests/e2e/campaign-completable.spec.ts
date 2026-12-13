@@ -92,6 +92,19 @@ for (const mis of COMPLETABLE_MISSIONS) {
             case 'deliver':
               m.recordDelivery(o.resource ?? 'food', o.count ?? 0);
               break;
+            case 'supply': {
+              // A caravan arrival unloads goods from the stores into the centre.
+              if (!o.pos) break;
+              const base = refPoint(o.pos);
+              const tp = { x: base.x + o.pos.dx, z: base.z + o.pos.dz };
+              const resource = o.resource ?? 'food';
+              g.players[0].resources[resource] = Math.max(
+                g.players[0].resources[resource],
+                (o.amount ?? 0) * (o.count ?? 1) + 10,
+              );
+              for (let n = 0; n < (o.count ?? 1); n++) m.caravanArrived(tp.x, tp.z);
+              break;
+            }
             case 'canal_open':
               if (!g.isCanalOpen()) g.toggleCanal();
               break;
@@ -181,6 +194,10 @@ for (const mis of COMPLETABLE_MISSIONS) {
                     (!o.unitKind || unit.kind === o.unitKind),
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
+              // A hold that asks for a caravan (Wari's enclave) gets one, as the player would bring it.
+              if (o.unitKind === 'caravan' && holders.length === 0) {
+                holders.push(g.spawnScriptedUnit('caravan', 0, tp.x, tp.z));
+              }
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
               // A rite needs its leader too (Chavín's priest in the Lanzón gallery).
               if (o.leadKind) {

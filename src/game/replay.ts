@@ -32,7 +32,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * Depósito-fed works and the urban-core exchange; 84: the Moche valley rebuild, with adobe turns on both
  * huacas, the city's workshops and the caravans' exchange).
  */
-export const REPLAY_VERSION = 84;
+export const REPLAY_VERSION = 85;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

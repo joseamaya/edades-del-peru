@@ -29,8 +29,8 @@ test('m4 loads the authored Wari site', async ({ page }) => {
   expect(out.model).toBe('wari_site');
   expect(out.procedural).toBeNull();
   expect(out.heritage).toBe('wari_templo_d');
-  expect(out.anchor.x).toBeCloseTo(141, 3);
-  expect(out.anchor.z).toBeCloseTo(115, 3);
+  expect(out.anchor.x).toBeCloseTo(179.167, 3);
+  expect(out.anchor.z).toBeCloseTo(144, 3);
   expect(out.names.some((name) => /Wari_LOD1_(Apron|Terrain)/.test(name))).toBe(false);
 });
 
@@ -63,70 +63,132 @@ test('m4 draws the provincial road network', async ({ page }) => {
   });
   expect(out.found).toBe(true);
   expect(out.overlays).toBe(2);
-  expect(out.roads).toBe(4);
-  expect(out.planRoads).toBe(4);
-  expect(out.endpoints).toBeGreaterThanOrEqual(4);
+  expect(out.roads).toBe(6);
+  expect(out.planRoads).toBe(6);
+  expect(out.endpoints).toBeGreaterThanOrEqual(6);
   expect(out.baseLeg).toBe(true);
-  expect(out.names.some((name) => name.startsWith('mission-roads-2'))).toBe(true);
+  expect(out.names.every((name) => name.startsWith('mission-roads'))).toBe(true);
   expect(out.meshes).toBeGreaterThan(0);
 });
 
-test('m4 network and frontier complete the mission without a battle', async ({ page }) => {
+test('m4 runs the acts, the caravan supply and the southern enclave without a battle', async ({ page }) => {
   await start(page);
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     const m = g.mission;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const redBefore = m.getObjectiveState('obj_red') as string;
-    const center = g.playerCenter(0);
-    g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
-    g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
-    g.spawnScriptedBuilding('mill', 0, center.x, center.z + 12);
-    // Act II (Moraduchayuq's works) is played in campaign-playtest; mark it done here.
-    for (const id of ['a2_desmonte', 'a2_piedra', 'a2_obra']) m.objState.set(id, 'completed');
-    // Enough stores for the enclave's upkeep and the closing act's 1000 food.
-    g.players[0].resources.food = 1600;
-    const site = g.siteCenter as { x: number; z: number };
-    const network = m.def.objectives.find((o: any) => o.id === 'obj_red');
-    const nodes = network.nodes.map((n: any) => ({ x: site.x + n.dx, z: site.z + n.dz }));
-    for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
     const dt = 1 / 60;
     let t = 0;
     const step = (seconds: number): void => {
       for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
         document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        // The enclave is held by two people, fed from the stores.
-        const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
-        for (const unit of crew) unit.pos.set(nodes[0].x, g.terrain.getHeight(nodes[0].x, nodes[0].z), nodes[0].z);
         g.update(dt, t);
         t += dt;
       }
     };
-    step(2);
-    const redAfter = m.getObjectiveState('obj_red') as string;
-    const networkState = m.getObjectiveState('obj_red') as string;
-    const frontier = m.getObjectiveState('obj_frontera') as string;
-    step(500);
+    const state = (id: string): string => m.getObjectiveState(id) as string;
+    const complete = (id: string): void => {
+      m.objState.set(id, 'completed');
+      step(1);
+    };
+    const center = g.playerCenter(0);
+    // Act I: the productive settlement's buildings stand.
+    g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z + 8);
+    g.spawnScriptedBuilding('farm', 0, center.x - 8, center.z + 8);
+    g.spawnScriptedBuilding('farm', 0, center.x + 8, center.z - 8);
+    g.spawnScriptedBuilding('mill', 0, center.x, center.z + 12);
+    g.spawnScriptedBuilding('institute', 0, center.x - 12, center.z + 4);
+    for (const id of ['a1_andenes', 'a1_canal', 'a1_deposito', 'a1_talleres', 'a1_vasijas', 'a1_excedente']) {
+      complete(id);
+    }
+    const actTwo = state('a2_acopio');
+    for (const id of ['a2_acopio', 'a2_desmonte', 'a2_piedra', 'a2_obra', 'a2_sector', 'a2_viviendas', 'a2_ofrenda']) {
+      complete(id);
+    }
+    const phaseAfterCapital = g.sitePhase;
+    const actThree = state('a3_red');
+
+    // Act III: the two provincial centres, then a real caravan arrival at the southern node.
+    const network = m.def.objectives.find((o: any) => o.id === 'a3_red');
+    const nodes = network.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
+    for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
+    complete('a3_red');
+    g.players[0].resources.food = 1200;
+    g.players[0].resources.wood = 600;
+    const supply = m.def.objectives.find((o: any) => o.id === 'a3_abasto_a');
+    const supplyAt = g.resolveMissionPoint(supply.pos) as { x: number; z: number };
+    m.objState.set('a3_abasto_a', 'activo');
+    const foodBefore = g.players[0].resources.food;
+    m.caravanArrived(supplyAt.x, supplyAt.z);
+    const foodAfter = g.players[0].resources.food;
+    const delivered = m.delivered.get('a3_abasto_a') ?? 0;
+    for (const id of ['a3_abasto_a', 'a3_abasto_b', 'a3_quipus']) complete(id);
+
+    // The network is kept: two people at the junction for a minute, fed from the depot.
+    m.objState.set('a3_mantener', 'activo');
+    const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
+      x: number;
+      z: number;
+    };
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+    for (let i = 0; i < 70 * 60 && !m.ended; i++) {
+      for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
+      g.players[0].resources.food = Math.max(g.players[0].resources.food, 800);
+      g.update(dt, t);
+      t += dt;
+    }
+    const kept = state('a3_mantener');
+    const phaseAfterNetwork = g.sitePhase;
+
+    // Act IV: the enclave, a real caravan supply, and the closing hold through the drought.
+    complete('a4_camino');
+    const baul = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_centro').pos) as {
+      x: number;
+      z: number;
+    };
+    g.spawnScriptedBuilding('market', 0, baul.x, baul.z);
+    complete('a4_centro');
+    // The caravan hold itself is played by campaign-playtest; here the chain is what matters.
+    complete('a4_abastecer');
+    complete('a4_convivencia');
+    for (let i = 0; i < 55 * 60 && !m.ended; i++) {
+      for (const unit of crew) unit.pos.set(baul.x, g.terrain.getHeight(baul.x, baul.z), baul.z);
+      g.players[0].resources.food = Math.max(g.players[0].resources.food, 800);
+      g.update(dt, t);
+      t += dt;
+    }
     return {
-      redBefore,
-      redAfter,
-      network: networkState,
-      frontierActive: frontier,
-      frontierDone: m.getObjectiveState('obj_frontera') as string,
-      andenes: m.getObjectiveState('obj_andenes') as string,
-      supplies: m.getObjectiveState('obj_suministros') as string,
+      actTwo,
+      actThree,
+      phaseAfterCapital,
+      phaseAfterNetwork,
+      finalPhase: g.sitePhase,
+      foodBefore,
+      foodAfter,
+      delivered,
+      kept,
+      supply: state('a3_abasto_a'),
+      drought: g.environment.drought ?? 0,
       won: m.won as boolean | null,
+      mapSize: g.settings.mapSize,
+      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
     };
   });
-  expect(out.redBefore, 'the network waits for Acts I and II').toBe('pendiente');
-  expect(out.redAfter, 'the network activates after Act II').not.toBe('pendiente');
-  expect(out.network).toBe('completed');
-  expect(out.frontierActive).toBe('activo');
-  expect(out.frontierDone).toBe('completed');
-  expect(out.andenes).toBe('completed');
-  expect(out.supplies).toBe('completed');
-  expect(out.won).toBe(true);
+
+  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
+  expect(out.actTwo, JSON.stringify(out)).not.toBe('pendiente');
+  expect(out.actThree, JSON.stringify(out)).not.toBe('pendiente');
+  expect(out.phaseAfterCapital).toBe('in_use');
+  expect(out.phaseAfterNetwork).toBe('frontier');
+  expect(out.finalPhase).toBe('late');
+  // A caravan arrival unloads from the stores and counts for the supply goal.
+  expect(out.foodBefore - out.foodAfter).toBe(40);
+  expect(out.delivered).toBe(1);
+  expect(out.kept).toBe('completed');
+  // The drought ramped to its peak; it is not the only ending cause, but it is present.
+  expect(out.drought).toBeGreaterThan(0.5);
+  expect(out.won, JSON.stringify(out)).toBe(true);
 });
 
 test('m4 end-of-match stats show the Middle Horizon, not the internal Tahuantinsuyo level', async ({ page }) => {

@@ -270,6 +270,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm3_moche_recuay') return null;
     return { ...save, version: 40 };
   },
+  // v40 → v41 rebuilds m4 on the 320 m map: Conchopata, the capital's sectors, the caravan supply and the
+  // Cerro Baúl enclave replace the 256 m acts, so an old m4 save's coordinates and sequence cannot be placed.
+  40: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm4_wari') return null;
+    return { ...save, version: 41 };
+  },
 };
 
 export type MigrationResult =

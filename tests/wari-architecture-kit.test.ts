@@ -197,7 +197,7 @@ describe('highland layouts', () => {
   });
 
   it('runs the Moraduchayuq rebuild with the acts; the pucará follows Yahuar Pampa and Vilcabamba the court works', () => {
-    expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups']);
+    expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups', 'in_use', 'frontier', 'late']);
     expect(AUTHORED_SITES.wari_site.phases).toBe(WARI_PHASE_PLAN);
     expect(AUTHORED_SITES.chanca_site.phases).toBe(YAHUAR_PHASE_PLAN);
     // The refuge itself stays one composition; the phases are the court's works (`vilcabambaWorks.ts`).

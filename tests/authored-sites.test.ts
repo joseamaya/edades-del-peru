@@ -49,7 +49,7 @@ describe('authored campaign sites', () => {
     expect(moche.heightField?.ground?.size, 'moche_site painted ground grid').toBe(128);
     expect(moche.heightField?.heights.length, 'moche_site heightfield samples').toBe(257 * 257);
     const wari = getAuthoredSite('wari_site')!;
-    expect(wari.heightField?.worldSize, 'wari_site heightfield world size').toBe(256);
+    expect(wari.heightField?.worldSize, 'wari_site heightfield world size').toBe(320);
     expect(wari.heightField?.size, 'wari_site heightfield sample grid').toBe(257);
     expect(wari.heightField?.ground?.size, 'wari_site painted ground grid').toBe(128);
     expect(wari.heightField?.heights.length, 'wari_site heightfield samples').toBe(257 * 257);
@@ -330,8 +330,9 @@ describe('authored campaign sites', () => {
   it('keeps Wari on its authored site and network layout', () => {
     const wari = getAuthoredSite('wari_site')!;
     expect(wari.scale).toBeCloseTo(0.25 * WARI_COMPOSITION_SCALE, 3);
-    // The anchor frames the capital's kit composition, in world metres.
-    expect(wari.anchor).toEqual({ x: 141, z: 115 });
+    // The anchor frames the capital's kit composition, in world metres on the 320 m map.
+    expect(wari.anchor.x).toBeCloseTo(179.167, 3);
+    expect(wari.anchor.z).toBeCloseTo(144, 3);
     expect(wari.heritageProxies.map((p) => p.id)).toEqual([
       'wari_templo_d',
       'wari_plaza',
@@ -339,21 +340,24 @@ describe('authored campaign sites', () => {
       'wari_mural',
       'wari_moraduchayuq',
       'wari_cheqo_wasi',
+      'wari_conchopata_d',
+      'wari_cerro_baul',
+      'wari_tiahuanaco_sector',
     ]);
     expect(wari.heritageProxies[0]?.w).toBeCloseTo(21, 3);
-    expect(wari.phases?.phases).toEqual(['capital', 'patio_works', 'patio_groups']);
+    expect(wari.phases?.phases).toEqual(['capital', 'patio_works', 'patio_groups', 'in_use', 'frontier', 'late']);
     expect(wari.blockers.length).toBeGreaterThanOrEqual(20);
-    expect(wari.walkableCorridor?.width).toBeCloseTo(10.667, 3);
+    expect(wari.walkableCorridor?.width).toBeCloseTo(13.333, 3);
     const painted = sampleAuthoredGround(wari.heightField!, wari.anchor.x, wari.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the Wari complex is painted dirt').toBeGreaterThan(0.2);
-    const basin = sampleAuthoredGround(wari.heightField!, 80, 90)!;
+    const basin = sampleAuthoredGround(wari.heightField!, 110, 180)!;
     expect(basin[0], 'the Ayacucho basin is painted grass').toBeGreaterThan(0.2);
     const ridge = sampleAuthoredGround(wari.heightField!, 12, 12)!;
     expect(ridge[3], 'the highland ridges are painted rock').toBeGreaterThan(0.3);
     const mission = MISSIONS.find((m) => m.id === 'm4_wari')!;
     expect(mission.layout?.site?.id).toBe('wari_site');
-    expect(mission.objectives.find((o) => o.id === 'obj_red')?.kind).toBe('network');
+    expect(mission.objectives.find((o) => o.id === 'a3_red')?.kind).toBe('network');
   });
 
   it('does not resolve a missing site id', () => {
@@ -405,7 +409,15 @@ describe('authored campaign sites', () => {
       'renovacion',
       'trade',
     ]);
-    expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual(['idle', 'obra', 'network', 'frontier']);
+    expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual([
+      'idle',
+      'andenes',
+      'talleres',
+      'obra',
+      'network',
+      'caravana',
+      'frontier',
+    ]);
   });
 
   it('marks only the Caral drought as the site late period', () => {

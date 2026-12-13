@@ -94,7 +94,7 @@ export interface MissionDecor {
   model?: LandmarkId;
   /** Dedicated GLB used instead of the procedural landmark. */
   glb?: DecorModelId;
-  at: 'player' | 'enemy';
+  at: 'player' | 'enemy' | 'site';
   dx: number;
   dz: number;
   yaw?: number;
@@ -269,6 +269,7 @@ export type ObjectiveKind =
   | 'reach_era'
   | 'inspect'
   | 'deliver'
+  | 'supply'
   | 'canal_open'
   | 'canal_closed'
   | 'network'
@@ -388,6 +389,11 @@ export interface ObjectiveDef {
   leadKind?: UnitKind;
   buildingKind?: BuildingKind;
   resource?: keyof Resources;
+  /**
+   * `supply` only: goods a caravan unloads from the player's stores at each counted arrival. The trip counts
+   * only when the stores can pay it; `count` is the number of arrivals the goal needs.
+   */
+  amount?: number;
   /**
    * For a `gather` objective: count only what was harvested from this node kind (e.g. `fishing`).
    * The counter is monotonic, so spending or training units never moves it backwards.

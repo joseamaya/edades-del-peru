@@ -316,7 +316,7 @@ export class RuntimeController {
       event: (name, payload) => bus.emit(name, payload),
       gather: (dropId, unitId, amount, resource) => this.deliverGather(dropId, unitId, amount, resource),
       recordHarvest: (owner, kind, amount) => this.game.recordHarvest(owner, kind, amount),
-      tradeIncome: (owner, amount) => this.tradeIncome(owner, amount),
+      tradeIncome: (owner, amount, x, z) => this.tradeIncome(owner, amount, x, z),
       barterOffer: (owner, heritageId) => this.barterOffer(owner, heritageId),
       barterAt: (owner, heritageId, resource, amount) => this.barterAt(owner, heritageId, resource, amount),
       adjustStock: (owner, delta) => this.adjustStock(owner, delta),
@@ -412,12 +412,14 @@ export class RuntimeController {
     bus.emit('resources:changed', { player: owner, resources: { ...p.resources } });
   }
 
-  tradeIncome(owner: number, amount: number): void {
+  tradeIncome(owner: number, amount: number, x?: number, z?: number): void {
     if (!(amount > 0)) return;
     const p = this.game.players[owner];
     if (!p) return;
     p.resources.silver += amount;
     bus.emit('resources:changed', { player: owner, resources: { ...p.resources } });
+    // A caravan's arrival also unloads into an active supply goal (the network's goods).
+    if (owner === 0 && x !== undefined && z !== undefined) this.game.mission?.caravanArrived(x, z);
   }
 
   resolveDamage(
