@@ -859,11 +859,10 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     };
     bot.move(crew, sectorAt.x, sectorAt.z);
     bot.run(2);
-    try {
-      bot.visit('wari_galeria', '🏗️ Iniciar construcción');
-    } catch {
-      // The card is offered once the patios stand; the next loop retries the hold.
-    }
+    const sectorCallable = (m.callableAt('wari_galeria') ?? []).some(
+      (call: any) => call.def.id === 'a2_sector' && call.ready,
+    );
+    if (sectorCallable) bot.visit('wari_galeria', '🏗️ Iniciar construcción');
     const sector = runUntil('a2_sector', 180, () => bot.move(crew, sectorAt.x, sectorAt.z));
     const houseSpots: any[] = [];
     for (let i = 0; i < 4; i++) {
@@ -964,7 +963,6 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     const deliveredA = m.delivered.get('a3_abasto_a') ?? 0;
     // Optional depth: the northern depot is a bonus, not a gate.
     const depositoB = state('a3_deposito_b');
-    const deliveredB = m.delivered.get('a3_abasto_b') ?? 0;
     let quipusResearched = false;
     const quipus = runUntil('a3_quipus', 140, () => {
       if (!quipusResearched) quipusResearched = bot.research('quipus_watchers');
@@ -1046,7 +1044,6 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       abastoA,
       depositoB,
       deliveredA,
-      deliveredB,
       poolSize: pool.length,
       spareSize: spare.length,
       quipus,

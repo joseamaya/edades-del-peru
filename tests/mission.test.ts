@@ -62,6 +62,12 @@ function stubGame(unit: { id: number; tag: string; owner: number; dead: boolean;
       return { x: ref.x + p.dx, z: ref.z + p.dz };
     },
   };
+  // The stock writes go through the runtime, as in the game.
+  game.runtime = {
+    adjustStock: (owner: number, delta: Record<string, number>) => {
+      for (const [kind, value] of Object.entries(delta)) game.players[owner].resources[kind] += value;
+    },
+  };
   return game;
 }
 

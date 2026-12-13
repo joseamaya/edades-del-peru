@@ -26,7 +26,6 @@ import type { MissionSave } from '../game/saveTypes';
 import { CAMERA_PITCH } from '../core/cameraMath';
 import { BattleGroups, type BattleMember } from './BattleGroups';
 import { facing, formationSlots, slotToWorld } from './waveFormation';
-import { bus } from '../core/EventBus';
 
 /** Seconds between fire emissions. A shared tick keeps a burning skyline cheap and evenly paced. */
 const FIRE_TICK = 0.12;
@@ -1212,8 +1211,8 @@ export class Mission {
         this.game.hud.showToast(t('hud.supply.empty'), 'warning');
         return;
       }
-      p.resources[resource] -= amount;
-      bus.emit('resources:changed', { player: 0, resources: { ...p.resources } });
+      const cost: Partial<Resources> = { [resource]: -amount };
+      this.game.runtime.adjustStock(0, cost);
       this.delivered.set(o.id, done + 1);
       this.game.hud.showToast(t('hud.supply.delivered', { current: done + 1, target: o.count ?? 0 }), 'info');
       return;

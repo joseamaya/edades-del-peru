@@ -123,7 +123,7 @@ test('m4 runs the acts, the caravan supply and the southern enclave without a ba
     m.caravanArrived(supplyAt.x, supplyAt.z);
     const foodAfter = g.players[0].resources.food;
     const delivered = m.delivered.get('a3_abasto_a') ?? 0;
-    for (const id of ['a3_abasto_a', 'a3_abasto_b', 'a3_quipus']) complete(id);
+    for (const id of ['a3_abasto_a', 'a3_quipus']) complete(id);
 
     // The network is kept: two people at the junction for a minute, fed from the depot.
     m.objState.set('a3_mantener', 'activo');
@@ -186,6 +186,7 @@ test('m4 runs the acts, the caravan supply and the southern enclave without a ba
   expect(out.foodBefore - out.foodAfter).toBe(40);
   expect(out.delivered).toBe(1);
   expect(out.kept).toBe('completed');
+  expect(out.supply).toBe('completed');
   // The drought ramped to its peak; it is not the only ending cause, but it is present.
   expect(out.drought).toBeGreaterThan(0.5);
   expect(out.won, JSON.stringify(out)).toBe(true);

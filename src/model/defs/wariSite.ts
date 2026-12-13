@@ -10,16 +10,6 @@ export const WARI_MAP_SIZE = 320;
 export const WARI_TRANSECT_SIZE = WARI_HEIGHTMAP_WORLD_SIZE;
 export const WARI_STRETCH = WARI_MAP_SIZE / WARI_TRANSECT_SIZE;
 
-/** Stretch a point authored on the 256 m transect onto the 320 m map. */
-export const wariTransectPoint = <T extends { x: number; z: number }>(p: T): T => ({
-  ...p,
-  x: p.x * WARI_STRETCH,
-  z: p.z * WARI_STRETCH,
-});
-
-/** Stretch a distance authored on the 256 m transect onto the 320 m map. */
-export const wariTransectLength = (metres: number) => metres * WARI_STRETCH;
-
 /**
  * The capital's kit was authored in the former 192 m site frame; the mission samples it on the 320 m
  * map, so the composition scale is 320 / 192.

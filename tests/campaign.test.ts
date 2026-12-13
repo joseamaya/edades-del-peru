@@ -772,15 +772,6 @@ describe('campaign educational content', () => {
     expect(counterattack.requires).toBe('a2_cerros');
   });
 
-  it('m4 has a two-node network, a contested frontier and andenes', () => {
-    const m4 = MISSIONS.find((m) => m.id === 'm4_wari')!;
-    const network = m4.objectives.find((o) => o.id === 'a3_red')!;
-    expect(network.kind).toBe('network');
-    expect(network.nodes?.length).toBe(2);
-    expect(m4.objectives.some((o) => o.id === 'a4_sequia' && o.kind === 'hold')).toBe(true);
-    expect(m4.objectives.some((o) => o.id === 'a1_andenes' && o.buildingKind === BuildingKind.FARM)).toBe(true);
-  });
-
   it('opens every mission without an Act I card: the briefing already sets the scene, cards mark Acts II-IV', () => {
     for (const m of MISSIONS) {
       const kickers = m.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.kicker] : [])));

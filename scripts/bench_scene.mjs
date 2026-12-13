@@ -152,11 +152,9 @@ const BUDGETS = {
   // 16 draws; the scene is two calls over §7's 200-call target. The 20-call cap keeps the fieldstone prop's two and 12 % call headroom
   // (the 100k triangle cap is 16 % over the measured kit).
   // The andes fieldstone prop adds two kit draws (colour + shadow) to every highland row.
-  // 2026-12-05: the 445k / 211 cap was a software figure (no ground cover). The capital's rebuild (#747)
-  // measured 754,968 / 216 with `--gpu`: the cover's 246k and four crews of 16 figures, 95k / 38 calls.
-  // With the cover culled to the view (40k) and far rigs (crews 28k, units 15k): 453,134 / 216 hardware,
-  // 407,776 / 211 software. The crews' 38 draws are skinned rigs (no instancing) and the cover's four are
-  // hardware only, so the cap is re-recorded at ~6 % / 5 % over the hardware run.
+  // 2026-12-12, after the 320 m redesign: the opening is the sparse capital core, Conchopata and the Baúl
+  // frontier, measured at 370,065 / 171 with a 70,506 / 10 kit on SwiftShader. The old 480k / 228 cap is
+  // kept as headroom; the hardware run is pending (SwiftShader is not a GPU benchmark).
   m4_wari: { sceneTriangles: 480_000, sceneDrawCalls: 228, kitTriangles: 100_000, kitDrawCalls: 20 },
   // Yahuar Pampa opening: Cusco, the pampa and the Chanca heights. Measured ~682k / 362; over the 600k target.
   // This row was a 0/0 placeholder: the andes molle/sauce kit and the Chanca household dressing (#685)

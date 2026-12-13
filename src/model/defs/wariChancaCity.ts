@@ -3,6 +3,7 @@ import { chancaPoint, yahuarPoint } from './chancaSite';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
 import { YAHUAR_CARMENCA_LAYOUT } from './yahuarCusco';
+import { WARI_STRETCH } from './wariSite';
 
 /**
  * The highland sites, assembled from the shared Wari architecture kit
@@ -43,12 +44,11 @@ const FACE_WEST = -HALF_PI;
  * west.
  */
 export const WARI_CITY_ANCHOR = { x: 179.2, z: 144 };
-/** The former 256 m composition's anchor: the sectors spread with the map's 1.25 stretch, pieces keep their size. */
+/** The former 256 m composition's anchor: the sectors spread with the map stretch, pieces keep their size. */
 const LEGACY_ANCHOR = { x: 143.3, z: 122 };
-const WARI_SPREAD = 1.25;
 const legacy = (x: number, z: number) => ({
-  x: WARI_CITY_ANCHOR.x + (x - LEGACY_ANCHOR.x) * WARI_SPREAD,
-  z: WARI_CITY_ANCHOR.z + (z - LEGACY_ANCHOR.z) * WARI_SPREAD,
+  x: WARI_CITY_ANCHOR.x + (x - LEGACY_ANCHOR.x) * WARI_STRETCH,
+  z: WARI_CITY_ANCHOR.z + (z - LEGACY_ANCHOR.z) * WARI_STRETCH,
 });
 
 /** The middle of the D-shaped temple's straight wall, where its single doorway opens on the plaza. */
@@ -127,6 +127,7 @@ const WARI_COMPOUND: readonly ArchPlacement[] = [
     rotY: FACE_WEST,
     scale: ONE,
     since: 'patio_works',
+    grows: true,
   },
   { asset: 'stone_yard', ...WARI_STONE_YARD, rotY: 0, scale: ONE, since: 'patio_works', until: 'patio_groups' },
   // Raised by its own work turn, after the patios: the funerary chambers.
@@ -261,7 +262,7 @@ const WARI_CONCHOPATA_LAYOUT: readonly ArchPlacement[] = [
  * and the shared terrace beside the Tiwanaku sphere (drawn as the documented monumental complex). The mesa
  * is the mission's relief; these pieces are its settlement.
  */
-const WARI_BAUL_LAYOUT: readonly ArchPlacement[] = [
+const WARI_BAUL_PIECES: readonly ArchPlacement[] = [
   { asset: 'terrace', x: 285, z: 272, rotY: 0, scale: [1.5, 1, 1.3] },
   { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, -7, -8), rotY: 0, scale: [1.1, 1, 1] },
   { asset: 'great_wall', ...at(WARI_BAUL_ENCLAVE, 7, -8), rotY: 0, scale: [1.1, 1, 1] },
@@ -273,6 +274,11 @@ const WARI_BAUL_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'room', ...at(WARI_BAUL_ENCLAVE, 0, 14), rotY: 0, scale: ONE },
   { asset: 'altar', ...at(WARI_BAUL_ENCLAVE, 1, 5), rotY: 0, scale: ONE },
 ];
+// The enclave belongs to Act IV's frontier phase, not to the opening city.
+const WARI_BAUL_LAYOUT: readonly ArchPlacement[] = WARI_BAUL_PIECES.map((placement): ArchPlacement => ({
+  ...placement,
+  since: 'frontier',
+}));
 
 export const WARI_CITY_LAYOUT: readonly ArchPlacement[] = [
   ...WARI_CORE,
