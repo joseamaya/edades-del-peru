@@ -53,6 +53,15 @@ loops and loudness-normalised for the game (`public/audio/ambience/`):
 - `caral-gaviotas.ogg` — “Seagulls screeching on the beach, on the peruvian shore”, near Ilo (Peru), by
   felix.blume. <https://freesound.org/s/155747/>
 
+The Andean ambience adds CC0 recordings from [Wikimedia Commons](https://commons.wikimedia.org), also
+trimmed into loops and loudness-normalised:
+
+- `andes-rio.ogg` — “stream river water up close”, by jackthemurray,
+  <https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav>
+  (originally Freesound 433589).
+- `andes-aves.ogg` — “Réveil des oiseaux” (dawn birds), by Joseph Sardin,
+  <https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg>.
+
 ## Renders and captures
 
 The Blender renders, in-engine captures and menu backdrops are project work. They are **not historical

@@ -90,12 +90,14 @@ export function ambienceForMap(map: MapType): AmbienceKind {
 }
 
 /** Recorded ambience beds (CC0 field recordings under `public/audio/ambience/`, credited in ATTRIBUTION.md). */
-export type AmbienceBed = 'surf' | 'sea' | 'wind';
+export type AmbienceBed = 'surf' | 'sea' | 'wind' | 'river' | 'birds';
 
 export const AMBIENCE_BED_FILES: Readonly<Record<AmbienceBed, string>> = {
   surf: 'audio/ambience/caral-olas.ogg',
   sea: 'audio/ambience/caral-mar-lejano.ogg',
   wind: 'audio/ambience/caral-viento-valle.ogg',
+  river: 'audio/ambience/andes-rio.ogg',
+  birds: 'audio/ambience/andes-aves.ogg',
 };
 
 /** Gull calls cut into short random slices; they only sound near the surf. */
@@ -110,7 +112,7 @@ function ramp(value: number, from: number, to: number): number {
  * (metres of the 256 m transect): the surf breaks on Áspero's beach, the distant sea carries over the
  * lower valley, and the dry valley wind takes over around the Sacred City.
  */
-export function caralAmbienceMix(metresInland: number): Record<AmbienceBed, number> {
+export function caralAmbienceMix(metresInland: number): Record<'surf' | 'sea' | 'wind', number> {
   const d = Number.isFinite(metresInland) ? metresInland : 0;
   return {
     surf: 1 - ramp(d, 0, 45),
@@ -125,6 +127,16 @@ export function caralAmbienceMix(metresInland: number): Record<AmbienceBed, numb
  */
 export function andesAmbienceMix(): Partial<Record<AmbienceBed, number>> {
   return { wind: 0.5 };
+}
+
+/** Chavín's beds: the valley wind under the Wacheqsa-Mosna water and the dawn birds. */
+export function chavinAmbienceMix(): Partial<Record<AmbienceBed, number>> {
+  return { wind: 0.8, river: 0.6, birds: 0.25 };
+}
+
+/** Recorded beds for an Andean site: Chavín adds its river and birds, the rest keep the wind. */
+export function andeanSiteAmbienceMix(siteId: string | undefined): Partial<Record<AmbienceBed, number>> {
+  return siteId === 'chavin_site' ? chavinAmbienceMix() : andesAmbienceMix();
 }
 
 export type MusicIntensity = 'calm' | 'tension' | 'combat';

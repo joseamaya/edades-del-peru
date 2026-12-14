@@ -76,7 +76,7 @@ no longer part of the build.
 Textures are optional: `src/rendering/Biomes.ts` falls back to the procedural Canvas material when a
 slot is absent (offline / without assets).
 
-## Ambience recordings (Freesound, CC0 1.0)
+## Ambience recordings (CC0 1.0)
 
 Downloaded on 2026-12-10 as Freesound's high-quality OGG previews, then cut into seamless loops (a 5 s
 equal-power crossfade of the tail into the head), loudness-normalised with ffmpeg `loudnorm` and
@@ -88,6 +88,17 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 | `public/audio/ambience/caral-mar-lejano.ogg` | <https://freesound.org/s/855794/> | Chris.sonido.peru | 154–229 s, −24 LUFS |
 | `public/audio/ambience/caral-viento-valle.ogg` | <https://freesound.org/s/146436/> | felix.blume | 97–172 s, −24 LUFS |
 | `public/audio/ambience/caral-gaviotas.ogg` | <https://freesound.org/s/155747/> | felix.blume | 20–70 s, 700 Hz high-pass, −22 LUFS |
+
+### Andean ambience (Wikimedia Commons, CC0 1.0)
+
+Downloaded on 2026-12-14 from the Wikimedia Commons originals, then cut into 28 s seamless loops (2 s
+equal-power crossfade of the tail into the head), loudness-normalised with ffmpeg `loudnorm` and
+re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommons.org/publicdomain/zero/1.0/>.
+
+| File | Source | Author | Cut |
+|---|---|---|---|
+| `public/audio/ambience/andes-rio.ogg` | <https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav> | jackthemurray | 10–42 s, −24 LUFS |
+| `public/audio/ambience/andes-aves.ogg` | <https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg> | Joseph Sardin | 10–42 s, −24 LUFS |
 
 ## Blender render assets
 
