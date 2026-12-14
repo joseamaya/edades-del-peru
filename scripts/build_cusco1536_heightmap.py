@@ -13,7 +13,7 @@ import math
 import subprocess
 from pathlib import Path
 
-from build_geographic_heightmaps import GROUND_SIZE, PALETTE_SIZE, normalize, pack_indices, quantize_palette, smooth
+from build_geographic_heightmaps import GROUND_SIZE, normalize, pack_indices, quantize_palette, smooth
 from reencode_heightmaps import encode as encode_heights, reencode_file
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,8 +21,6 @@ OUT = ROOT / 'src/model/defs/cusco1536Heightmap.ts'
 
 SIZE = 320
 N = 161
-GROUND_SIZE = GROUND_SIZE
-PALETTE_SIZE = PALETTE_SIZE
 
 # Shared Cusco composition anchors in the mission frame (`cuscoCity.ts`, scaled 256/192) and their
 # elevations (`MissionSite.y`).

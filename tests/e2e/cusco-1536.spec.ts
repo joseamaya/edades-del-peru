@@ -141,6 +141,7 @@ test('m_cusco_1536 raises the qollqas, takes Sacsayhuamán and loses it by the d
       phase: g.sitePhase as string,
       pircas: state('a3_acopio'),
       pircaTurn: state('a3_pircas'),
+      pircaCard: m.callableAt('cusco_pircas')[0]?.ready ?? false,
       ended: m.ended as boolean,
     };
   });
@@ -156,7 +157,9 @@ test('m_cusco_1536 raises the qollqas, takes Sacsayhuamán and loses it by the d
   expect(out.repliegue, why).toBe('completed');
   expect(out.phase, 'the barricades are traced after the withdrawal').toBe('pircas_obras');
   expect(['activo', 'completed'], 'the siege works open after the fortress').toContain(out.pircas);
-  expect(out.pircaTurn, 'the pirca work opens after its stockpile').toBe('activo');
+  // The stockpile arms the card; the turn itself is the player's call, never automatic.
+  expect(out.pircaTurn, 'the pirca work waits for its card').toBe('pendiente');
+  expect(out.pircaCard, 'the pirca card is ready once the store is full').toBe(true);
   expect(out.ended).toBe(false);
   expect(errors).toEqual([]);
 });

@@ -505,7 +505,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'retirada',
-        text: 'La retirada también se gana: reagrupa el ejército, cubre el paso con la retaguardia y sal con Manco y al menos ocho unidades por el camino de Ollantaytambo.',
+        text: 'La retirada también se gana: reagrupa el ejército, cubre el paso con la retaguardia y sal con Manco y ocho unidades más por el camino de Ollantaytambo.',
         gateObjective: 'a4_ejercito',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_ejercito' },
       },

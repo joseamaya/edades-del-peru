@@ -307,8 +307,9 @@ const BUDGETS = {
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
   // m_cusco_1536: 785,594 / 397, 73 rigs.
   // 2026-12-07 (`--gpu`, period tactics): the flanking wing pulls the framed centroid aside; 67,666 / 12 kit.
-  // 2026-12-14 (320 m redesign, software): measured 735,686 / 328, kit 62,934 / 9; cap ratcheted to 780k / 360.
-  m_cusco_1536_battle: { sceneTriangles: 780_000, sceneDrawCalls: 360, kitTriangles: 70_000, kitDrawCalls: 11 },
+  // 2026-12-14 (320 m redesign, software, both waves): measured 780,238 / 408, kit 64,226 / 12; cap ratcheted
+  // to 820k / 435. The earlier 735,686 / 328 row was taken after `t_counter` was renamed and silently skipped.
+  m_cusco_1536_battle: { sceneTriangles: 820_000, sceneDrawCalls: 435, kitTriangles: 70_000, kitDrawCalls: 14 },
   // m_vilcabamba: 483,225 / 269, 51 rigs.
   m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 295, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru: 558,831 / 427, 57 rigs.
@@ -392,7 +393,7 @@ const BATTLE_STAGES = {
   m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
   m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },
-  m_cusco_1536: { triggers: ['t_counter', 't_jinetes'], seconds: 15 },
+  m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
   m7_tupac_amaru: { triggers: ['t_cerco'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto4'], seconds: 15 },
@@ -551,7 +552,10 @@ try {
         // The mission card pauses the match: play it, or the columns stand at their spawn.
         if (g.getPaused()) g.togglePause();
         const before = new Set(g.units.keys());
-        for (const id of battle.triggers) g.mission.runTrigger(id);
+        for (const id of battle.triggers) {
+          // A renamed trigger would otherwise leave the bench measuring half the battle in silence.
+          if (!g.mission.runTrigger(id)) throw new Error(`battle trigger '${id}' does not exist in ${mission}`);
+        }
         let t = 1;
         for (let i = 0; i < battle.seconds * 20; i++) {
           g.update(0.05, t);

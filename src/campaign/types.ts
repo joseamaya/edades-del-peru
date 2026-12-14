@@ -547,6 +547,8 @@ export interface TriggerDef {
   id: string;
   condition: TriggerCond;
   effects: TriggerEffect[];
+  /** Every listed objective must be completed before the trigger can fire (a trap armed by the works). */
+  requiresAll?: string[];
   /** If true, the trigger can fire again after `cooldown` seconds. */
   repeat?: boolean;
   cooldown?: number;

@@ -24,7 +24,7 @@
   (inicios de 1537); continuación de la resistencia en Vilcabamba.
 - **Desenlace documentado**: el Cusco no cae. Manco se retira y la guerra continúa.
 - **Mapa**: `andes` de 320 m, con un transecto comprimido campamento inca → Cusco → Sacsayhuamán → camino a
-  Ollantaytambo. La ciudad mantiene su composición; la distancia real a Ollantaytambo (unos 60 km) se abstrae
+  Ollantaytambo. La ciudad mantiene su composición; la distancia real a Ollantaytambo (decenas de kilómetros) se abstrae
   en un camino que sale del mapa, no en una ubicación dibujada junto al Cusco.
 - **En el juego**: cuatro actos. (I) El jugador levanta el depósito del ejército, reconoce el paso del Cusco,
   recoge maíz, piedra y madera y llama desde la ficha de las qollqas un turno de obra que consume lo almacenado
@@ -33,9 +33,10 @@
   los españoles, como está documentado, y el cerco sigue desde las alturas. (III) Acopia piedra y madera, alza
   las pircas y cava hoyos funcionales contra los caballos bajo la salida de jinetes, y cierra el anillo sobre la
   plaza; los contraataques van contra la obra, el depósito y el anillo. (IV) Envía brazos a la siembra, reagrupa
-  el ejército, cubre la retirada en el paso y sale con Manco y al menos ocho unidades por el camino de
+  el ejército, cubre la retirada en el paso y sale con Manco y ocho unidades más por el camino de
   Ollantaytambo. La victoria es la retirada organizada, no la toma de la ciudad. Las oleadas españolas llevan
-  **auxiliares andinos** («Aliado andino»), distinguidos por su modelo del ejército inca. La «aparición» de
+  **auxiliares andinos** («Aliado andino»), con el color de bando de la hueste sobre el mismo rig andino, no un
+  modelo separado. La «aparición» de
   Santiago no se representa. El ejército inca incluye **honderos** (`INCA_SLINGER`) y conserva sus tecnologías
   de telar y quipus; no usa mercados, caballería ni doctrina española.
 
@@ -61,6 +62,7 @@
 | Reunión del ejército en el camino | Abstracción | La retirada a Ollantaytambo está documentada; el punto de reunión y el tiempo, no. La victoria exige Manco vivo y el ejército reagrupado. |
 | Depósito del ejército y fases de las qollqas | Inferido | Un ejército de meses vive de depósitos (LeVine, *Inka Storage Systems*); la hilera junto al campamento, el depósito y el número de fases son abstracción de juego. |
 | Camino de retirada a Ollantaytambo | Abstracción | La dirección noroeste y la salida del valle son correctas; la distancia se comprime en un camino que abandona el mapa. |
+| Diálogos y arengas | Abstracción | Voz narradora del juego y paráfrasis de guion; no son citas de las crónicas ni palabras registradas de Manco. |
 | Corte de suministros | Documentado en lo general | El cerco y la presión sobre los abastos son parte de la rebelión; la ubicación exacta de los caminos es una abstracción de juego. |
 
 ## Fuentes

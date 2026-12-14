@@ -161,7 +161,9 @@ describe('mission-scoped heightfields', () => {
     }
   });
 
-  it('keeps every pair of fields visibly apart on a common grid', () => {
+  // The grid samples the same normalized position of each field, so a 256 m and a 320 m field are compared
+  // where they represent the same place, not at the same world metre.
+  it('keeps every pair of fields visibly apart on matching normalized positions', () => {
     const grids = CASES.map(({ id }) => {
       const { override } = resolve(id);
       return sampleGrid(SAMPLE_STEPS, override.worldSize).map(([x, z]) => sampleAuthoredHeight(override, x, z));

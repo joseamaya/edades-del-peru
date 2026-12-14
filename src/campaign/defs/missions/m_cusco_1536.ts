@@ -25,7 +25,7 @@ const CUSCO_1536_SACSAY_FOOT = { x: 158, z: 120 } as const;
 const CUSCO_1536_SACSAY_GUARD = { dx: 198, dz: 166 } as const;
 /** The sowing fields in the campiña. */
 const CUSCO_1536_FIELDS = { x: 60, z: 210 } as const;
-/** The Act II sortie enters from the city outskirts, clear of the ring and its spread. */
+/** Act III's plaza sortie enters from the city outskirts, clear of the ring and its spread; the intro map draws it. */
 const CUSCO_1536_SORTIE = { dx: CUSCO_SITE_POINT.x + 40, dz: CUSCO_SITE_POINT.z } as const;
 /** The ring round the plaza. */
 const RING = { dx: CUSCO_SITE_POINT.x, dz: CUSCO_SITE_POINT.z } as const;
@@ -491,10 +491,11 @@ export const mCusco1536: MissionDef = {
       pos: { dx: CUSCO_1536_RETREAT.x, dz: CUSCO_1536_RETREAT.z },
       radius: 16,
       time: 10,
-      minUnits: 8,
+      // Manco counts in the crew: nine means him and eight more, never the leader alone.
+      minUnits: 9,
       hidden: true,
       requires: 'a4_retaguardia',
-      title: 'Acto IV · Reúne ocho unidades en el camino de salida',
+      title: 'Acto IV · Reúne a Manco y ocho unidades más en el camino de salida',
     },
     {
       id: 'obj_manco',
@@ -510,9 +511,8 @@ export const mCusco1536: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          speaker: 'Manco Inca',
           duration: 9,
-          text: '—El Cusco es nuestro. Levantad el depósito y llenad las qollqas: un cerco largo se sostiene con maíz antes que con hondas.',
+          text: 'El Cusco es la meta. Antes de cerrar el cerco hay que levantar el depósito y llenar las qollqas: un ejército se sostiene con maíz antes que con hondas.',
         },
       ],
     },
@@ -558,7 +558,6 @@ export const mCusco1536: MissionDef = {
           type: 'dialogue',
           text: 'La piedra y la madera están reunidas. Abre la ficha de las qollqas y pulsa «Levantar las qollqas»: los obreros trabajarán allí y el depósito pagará el material.',
         },
-        { type: 'objective', objectiveId: 'a1_qollqas', state: 'activate', announce: true },
       ],
     },
     {
@@ -681,7 +680,6 @@ export const mCusco1536: MissionDef = {
           type: 'dialogue',
           text: 'La piedra y la madera están en el depósito. Abre la ficha de las pircas y pulsa «Alzar las pircas y cavar los hoyos»; los jinetes saldrán a estorbarlo.',
         },
-        { type: 'objective', objectiveId: 'a3_pircas', state: 'activate', announce: true },
       ],
     },
     {
@@ -720,6 +718,8 @@ export const mCusco1536: MissionDef = {
       repeat: true,
       cooldown: 8,
       maxFires: 8,
+      // The pit field is armed by the works: no strike before the barricades stand.
+      requiresAll: ['a3_pircas'],
       effects: [
         {
           type: 'strike',
@@ -758,8 +758,7 @@ export const mCusco1536: MissionDef = {
         },
         {
           type: 'dialogue',
-          speaker: 'Manco Inca',
-          text: '—La línea está en pie. Cerrad el cerco sobre la plaza y que el hambre haga el resto.',
+          text: 'La línea está en pie. Es hora de cerrar el cerco sobre la plaza y dejar que el hambre haga el resto.',
         },
       ],
     },
@@ -862,12 +861,13 @@ export const mCusco1536: MissionDef = {
             { kind: UnitKind.INCA_WARRIOR, count: 2 },
           ],
           formation: 'column',
-          spawn: PLAZA,
+          // The pursuit is already on the retreat road when the rearguard forms, so the hold is a fight.
+          spawn: { dx: 56, dz: 112 },
           pos: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
           target: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
           radius: 8,
         },
-        { type: 'dialogue', text: '—La columna española sigue a la retirada. Que el paso aguante.' },
+        { type: 'dialogue', text: 'La columna española sigue a la retirada. Que el paso aguante.' },
       ],
     },
     {
@@ -886,9 +886,8 @@ export const mCusco1536: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          speaker: 'Manco Inca',
           duration: 9,
-          text: '—Dejamos el Cusco, pero no la guerra. Ollantaytambo y Vilcabamba nos esperan.',
+          text: 'Dejamos el Cusco, pero no la guerra. Ollantaytambo y Vilcabamba esperan, y la resistencia sigue.',
         },
       ],
     },

@@ -22,7 +22,7 @@ const SHOTS = [
     mission: 'm_cusco_1536',
     dir: 'cusco-1536',
     id: 'alzamiento',
-    cinematic: { center: [99, 77], eye: [-1, 13, 18], look: [0, 1.5, 0], fov: 50, time: 0.62 },
+    cinematic: { center: [80, 190], eye: [-6, 13, 16], look: [0, 1.5, 0], fov: 50, time: 0.62 },
   },
   { mission: 'm_cusco_1536', dir: 'cusco-1536', id: 'sacsay', at: [158, 141], height: 40, time: 0.5 },
   // Act III: the barricades traced across the campiña road (`pircas_obras`), seen from the city side with the
@@ -33,19 +33,19 @@ const SHOTS = [
     id: 'pircas',
     burn: true,
     phase: 'pircas_obras',
-    cinematic: { center: [114, 117], eye: [14, 11, 7], look: [0, 5, 0], fov: 52, time: 0.36 },
+    cinematic: { center: [112, 188], eye: [16, 11, 5], look: [0, 4, 0], fov: 52, time: 0.36 },
   },
   {
     mission: 'm_cusco_1536',
     dir: 'cusco-1536',
     id: 'retirada',
-    cinematic: { center: [166, 174], eye: [-32, 18, 36], look: [0, 3, 0], fov: 52, time: 0.35 },
+    cinematic: { center: [56, 105], eye: [24, 16, 20], look: [0, 3, 0], fov: 52, time: 0.35 },
   },
   {
     mission: 'm_cusco_1536',
     dir: 'cusco-1536',
     id: 'epilogo',
-    cinematic: { center: [100, 190], eye: [28, 18, -34], look: [0, 3, 0], fov: 50, time: 0.26 },
+    cinematic: { center: [40, 70], eye: [26, 18, 26], look: [0, 3, 0], fov: 50, time: 0.26 },
   },
   { mission: 'm_vilcabamba', dir: 'vilcabamba', id: 'pucara', at: [180, 97], height: 42, time: 0.35 },
   // Act I: the galgas parapet going up on the ridge north of Huayna Pucará (the opening `huayna` phase), seen

@@ -61,6 +61,16 @@ describe('Cusco en llamas', () => {
     }
     expect(goal('a1_qollqas').consume?.materials).toEqual({ stone: 100, wood: 60 });
     expect(goal('a3_pircas').consume?.materials).toEqual({ stone: 150, wood: 50 });
+    // The turns are called from their cards: completing the stockpile does not start them by itself.
+    for (const [triggerId, objectiveId] of [
+      ['t_materiales', 'a1_qollqas'],
+      ['t_acopio_pircas', 'a3_pircas'],
+    ] as const) {
+      expect(
+        trigger(triggerId).effects.some((fx) => fx.type === 'objective' && fx.objectiveId === objectiveId),
+        triggerId,
+      ).toBe(false);
+    }
     // The depot is the player's own building, and it is the stone dropsite.
     expect(goal('a1_deposito')).toMatchObject({ kind: 'build', buildingKind: 'mill' });
     expect(CUSCO.buildingDropTypes?.mill).toContain('stone');
@@ -102,7 +112,7 @@ describe('Cusco en llamas', () => {
     expect(goal('a4_reagrupa').requires).toBe('a4_siembra');
     expect(goal('a4_retaguardia').requires).toBe('a4_reagrupa');
     expect(goal('a4_salida')).toMatchObject({ kind: 'reach', entityTag: 'manco_inca', requires: 'a4_retaguardia' });
-    expect(goal('a4_ejercito')).toMatchObject({ kind: 'hold', minUnits: 8, requires: 'a4_retaguardia' });
+    expect(goal('a4_ejercito')).toMatchObject({ kind: 'hold', minUnits: 9, requires: 'a4_retaguardia' });
     expect(goal('obj_manco').kind).toBe('protect');
     // Every act goal after the first waits for its act.
     for (const o of CUSCO.objectives.filter((o) => o.id !== 'a1_deposito' && o.id !== 'obj_manco')) {
@@ -118,16 +128,20 @@ describe('Cusco en llamas', () => {
     expect(CUSCO.enemy.attacks).toBe(false);
     expect(CUSCO.enemy.economy).toBe(false);
     const waves = CUSCO.triggers.filter((t) => t.effects.some((fx) => fx.type === 'wave'));
+    const allowed = ['a2_marcha', 'a2_sacsay', 'a2_repliegue', 'a3_pircas', 'a3_cerco', 'a4_retaguardia'];
     for (const t of waves) {
       expect(t.condition.type, t.id).toBe('objective');
+      const after = t.condition.type === 'objective' ? t.condition.objectiveId : '';
+      expect(allowed, t.id).toContain(after);
     }
     // The horses ride at the crew raising the pircas: a cavalry sally answers the work turn.
     const sally = trigger('t_jinetes');
     expect(sally.condition).toEqual({ type: 'objective', objectiveId: 'a3_pircas', state: 'activate' });
     expect(sally.effects.some((e) => e.type === 'wave' && e.units.some((u) => u.kind === UnitKind.CAVALRY))).toBe(true);
-    // The pits answer horses only, both as a condition and as damage.
+    // The pits answer horses only, both as a condition and as damage, and are armed by the works.
     const pits = trigger('t_hoyos');
     expect(pits.repeat).toBe(true);
+    expect(pits.requiresAll).toEqual(['a3_pircas']);
     expect(pits.condition).toMatchObject({ type: 'enemy_in_area', unitKinds: [UnitKind.CAVALRY] });
     const strike = pits.effects.find((fx) => fx.type === 'strike');
     expect(strike).toMatchObject({ type: 'strike', owner: 1, unitKinds: [UnitKind.CAVALRY] });
@@ -145,6 +159,15 @@ describe('Cusco en llamas', () => {
     }
     // The storehouses are the army's, on the terrace by the camp.
     expect(Math.hypot(CUSCO_1536_QOLLQAS.x - 70, CUSCO_1536_QOLLQAS.z - 178)).toBeLessThan(24);
+
+    // The pick volume covers the drawn walls and their pits, not a cross-street band.
+    const proxy = getAuthoredSite('cusco_inca_site')!.heritageProxies.find((p) => p.id === 'cusco_pircas')!;
+    expect(proxy.w).toBe(8);
+    expect(proxy.d).toBe(30);
+    for (const b of cusco1536WorksBlockers().filter((b) => b.since === 'pircas_obras')) {
+      expect(Math.abs(b.x - proxy.x) + b.w / 2).toBeLessThanOrEqual(proxy.w / 2);
+      expect(Math.abs(b.z - proxy.z) + b.d / 2).toBeLessThanOrEqual(proxy.d / 2);
+    }
   });
 
   it('teaches the depot, the works, the fortress, the siege and the retreat', () => {

@@ -1254,6 +1254,14 @@ test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán,
     const woodIII = stockUp('wood', 60, 300, camp);
     const acopio = state('a3_acopio');
     const pircasAt = point('a3_pircas');
+    // The works are called from their card once the store has the materials.
+    let pircaStart = 0;
+    while (state('a3_pircas') !== 'activo' && pircaStart < 60 && !bot.ended()) {
+      const call = m.callableAt('cusco_pircas')[0];
+      if (call?.ready) m.activateObjective(call.def.id);
+      bot.run(2);
+      pircaStart += 2;
+    }
     const pircasDone = runUntil(
       'a3_pircas',
       240,

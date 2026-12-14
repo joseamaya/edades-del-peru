@@ -22,7 +22,7 @@ withdrawn**, not as a capture. Sources and certainty:
 | I · El alzamiento (Apr 1536) | Manco's camp, campiña | Raise the army depot, reconnoitre the Cusco crossing, gather 150 maize then 100 stone + 60 timber, call the qollqa work turn from its card | An army of months lives on its storehouses |
 | II · Sacsayhuamán (5–mid May) | The fortress | March to the ridge, clear the guard and hold the terraces with six units; then hold longer for a reward or withdraw the garrison | The Incas take the fortress; the Spanish recover it |
 | III · El cerco | The pirca line, the plaza | Stockpile 150 stone + 50 timber, raise the pircas and dig the pits under the horse sally, then close the ring on the plaza; optional supply raid and depot guard | Pits and barricades against the horses; a hungry siege |
-| IV · La siembra y la retirada (Aug 1536 – early 1537) | The fields, the camp, the pass, the road | Send workers to sow, regroup the army, hold the pass with the rearguard, take Manco and eight units out | The planting disperses the army; Manco withdraws |
+| IV · La siembra y la retirada (Aug 1536 – early 1537) | The fields, the camp, the pass, the road | Send workers to sow, regroup the army, hold the pass with the rearguard, take Manco and eight more units out | The planting disperses the army; Manco withdraws |
 
 The fires of the city roofs are lit by `a2_sacsay` (`MissionDef.fires`, ADR 0011): presentation only.
 
@@ -32,7 +32,8 @@ The fires of the city roofs are lit by `a2_sacsay` (`MissionDef.fires`, ADR 0011
   painted ground at 128² (~2.5 m), `unitSpeedScale: 0.9` (worker crossing ≈2:28). `map.size` 320.
 - The shared Cusco composition keeps its absolute anchor (`CUSCO_CITY_PLAZA` = 166.4, 174.13) and its 256 m
   frame: the extra land is new ground around it, so `m6b_guerra_civil` keeps its own 256 m city unchanged.
-- Geography: Cusco in its basin; Sacsayhuamán on a ridge ~14 m above the plaza with a walkable road up its
+- Geography: Cusco in its basin; Sacsayhuamán on a ridge ~10 m above the plaza (shoulder at 14.6 m
+  elevation against the plaza's 5.0) with a walkable road up its
   north side and the garrison's stairs at the east end; Manco's camp terrace west of the city; the campiña
   fields south-west; a quarry knoll west of the camp; a dry gorge west of the city, crossed at two fords; and
   the retreat corridor north-west to the map edge (the labelled «Camino a Ollantaytambo»).
@@ -64,9 +65,11 @@ The fires of the city roofs are lit by `a2_sacsay` (`MissionDef.fires`, ADR 0011
   The slingers are trained at the «Casa de armas»; the Yachaywasi hosts the loom and quipu techs. No market.
 - The Spanish city is a **besieged garrison**: `enemy.economy: false` and `start.enemyOpeningUnits: false`
   keep its centre and houses but stop the peasant economy; `enemy.attacks: false` keeps the authored sorties
-  on their targets. Auxiliaries use the `HUESTE_INDIANA` models («Aliado andino»), visually distinct from the
-  Inca army; cañaris, chachapoyas, huancas and chancas are named in the dossier, not invented as new units.
-- Manco Inca is a protected commander card; no invented likeness or quoted speech.
+  on their targets. Auxiliaries fight under the hueste's team colour with the «Aliado andino» label over the
+  shared Andean rig (`modelAssets.ts` keeps the Inca warrior rig for `HUESTE_INDIANA`); they are not a separate
+  model. Cañaris, chachapoyas, huancas and chancas are named in the dossier, not invented as new units.
+- Manco Inca is a protected commander card; no invented likeness. The brief narrator lines are game-authored
+  paraphrase, not quoted speech, and the dossier records them as an abstraction.
 
 ## Sacsayhuamán sequence
 
@@ -82,10 +85,12 @@ The fires of the city roofs are lit by `a2_sacsay` (`MissionDef.fires`, ADR 0011
 
 - Cinema intro (`introStyle: 'cinema'`), three beats: the besieged city; a campaign map drawn from this
   terrain with the army's march and the Spanish sorties; the command beat. Durations are sized to the text.
-- Briefing art and four act cards; epilogue image. **The shipped media predate the 320 m redesign**: recapture
-  them with `node scripts/capture_cinema.mjs --mission=m_cusco_1536` and
-  `node scripts/capture_virreinato_arc.mjs --mission=m_cusco_1536 --only=ID`; the human art review then approves
-  the new renders.
+- Briefing art and three act cards (II–IV; the briefing already sets Act I, so there is no Act I card);
+  epilogue image. The `intro-alzamiento` still is kept as an arc capture but is not wired to a card. The
+  cinema stills and the arc cards were recaptured on 2026-12-14 from the 320 m geometry with
+  `node scripts/capture_cinema.mjs --mission=m_cusco_1536` and
+  `node scripts/capture_virreinato_arc.mjs --mission=m_cusco_1536`. In-engine captures have no human
+  art-review gate (PROVENANCE); the reused site GLBs keep their own.
 - In-game evidence for this pass: `review/` screenshots from `yarn shot`.
 
 ## Tutorial
