@@ -8,333 +8,189 @@ references them.
 
 ## The problem
 
-The mission is a **Leyenda**: the Ayar siblings leave the cave of Tambotoco, pass Huanacaure and take land
-and water in a valley already occupied by huallas, sauaseray and alcabizas. The mechanic is the documented
-leverage of the tradition: **water and land**, not a pitched battle. The epilogue distinguishes
-Sarmiento's hostile account from Garcilaso's Titicaca version and never presents the myth as verified
-history.
+The mission is a **Leyenda**: the Ayar siblings leave the cave of Tambotoco, pass Huanacaure and settle in
+the Cusco valley, already occupied by huallas, sauaseray and alcabizas. The mechanic is the documented
+leverage of the tradition: **land and water**, not a pitched battle. The epilogue distinguishes
+Sarmiento's hostile account from Cieza's, Betanzos' and Garcilaso's versions and never presents the myth
+as verified history.
 
 ## Acts
 
-| Act             | Place                   | Player action                                                                                                             | Historical idea                                                                                            |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| I · La cueva    | Tambotoco / Tambo Quiro | Leave the cave, raise the communal store, hunt 60 food, raise the tambo in a 25 s work turn                               | The peregrination starts as a movement of families; Sinchi Roca is born at Tambo Quiro (Sarmiento ch. XII) |
-| II · Huanacaure | Huanacaure hill         | Reach and visit the huaca                                                                                                 | Ayar Uchu becomes stone; the huaca marks the route                                                         |
-| III · El agua   | Cusco valley            | Hold Huanacaure through the wave, open the acequia, irrigate a farm (optional)                                            | Water as political leverage (Sarmiento)                                                                    |
-| IV · Inticancha | Cusco valley            | Trace the plaza (20 s), deliver 250 maize and 160 timber at Inticancha's card, raise the four canchas in a 35 s work turn | The ayllu settlement becomes the future Cusco                                                              |
-
-Since 2026-12-06 the mission follows Caral's pattern: the tambo and Inticancha are **raised by hand**. A work
-turn is a worker `hold` that eats 1.5 food/s from the stores (`WORK_TURN`); the deliveries use the field card
-«Entregar materiales» at the `tambotoco_inticancha` heritage proxy, clickable once the plaza is traced. Before,
-Act IV built a communal store and four houses (a `network` objective on the cancha plots); the plots are now
-drawn by the site and the houses rise in its phases, so no house can stand on the wrong plot.
-
-Opening the acequia is the documented leverage made mechanical: its trigger fires a `truce` effect, so the
-valley ayllus join the player's team, their AI stops campaigning and their warriors return home. Without it
-the AI base, 45 m from Inticancha, razed the communal store and the cancha houses and Act IV could not be
-finished. The truce is re-applied on load. The valley wave of Act III now starts on the Huanacaure approach
-and marches on the party (`target`); the tutorial's «salen a tu encuentro» is true. The gate stays locked
-until `a3_oleada` (a 60 s hold at Huanacaure with at least three units) completes; then `t_oleada`
-activates the acequia and the truce can fire. The wave is real pressure: the party takes damage and the enemy base can attack the camp during the hold;
-an earlier autopilot run lost Ayar Manco's optional protect, the latest kept him. The Act IV card shows the traced plaza (`intro-traza`), not the founded settlement,
-and `fundada` fires on the victory tick.
-
-Optional: keep Ayar Manco alive, visit the hualla village (it yields 150 food and 100 wood; a game abstraction
-noted in the dossier) and build one farm within 4.0 m of the acequia outlet (`a3_riego`). The 3.2 m building keepout leaves a legal, irrigated band at the bank; the canal's
-`authoredCanalAt` reach is 4.5 m for this mission, so the farm receives the yield. Victory = the four canchas
-raised (`a4_canchas`), which founds Inticancha.
+| Act                 | Place                     | Player action                                                                                                                              | Historical idea                                                                                                 |
+| ------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| I · La cueva        | Tambotoco / Tambo Quiro   | Leave the cave, raise the communal store, hunt 60 food, raise the tambo in a 25 s work turn paid from the store                           | The peregrination starts as a movement of families; Sinchi Roca is born at Tambo Quiro (Sarmiento ch. XII)      |
+| II · Huanacaure     | Huanacaure hill           | Reach and visit the huaca; optionally explore the quebrada that feeds the valley stream                                                    | Ayar Uchu becomes stone; the huaca marks the route                                                              |
+| III · El valle      | Matahua → Huanaypata      | Hold the ring through the valley groups' brief encounter, then occupy the hualla fields                                                   | The valley is already organized; the occupation is territorial, not an imperial conquest                        |
+| IV · Inticancha     | Cusco valley / acequia    | Trace the plaza, stock maize and timber in the store, raise the four canchas one work turn each, **then** take the acequia and irrigate      | Inticancha is founded in four canchas; the water is taken from the alcabizas **after** the foundation (Sarmiento) |
 
 ## Map
 
-A 256 m transect generated by [`scripts/build_tambotoco_heightmap.py`](../../scripts/build_tambotoco_heightmap.py):
+A 320 m transect generated by [`scripts/build_tambotoco_heightmap.py`](../../scripts/build_tambotoco_heightmap.py),
+authored natively at 320 m (no 256 m stretch: the geography is rebuilt, not reused). The real direction is
+south-west to north-east: Pacaritambo lies south-south-west of Cusco (Sarmiento ch. XI; Bauer 1991).
 
-- **Tambotoco / Pacaritambo** (north-west): rocky ridge, the cave flat and the player base. Pending: the real
-  route runs south to north (Pacaritambo is SSW of Cusco); mirroring the transect needs a new heightmap,
-  layout, cave orientation and recaptured stills.
-- **Huanacaure** (centre): a rounded hill with a flat summit for the huaca.
-- **Valle del Cusco** (south-east): green valley, the stream that feeds the acequia, the three ayllu
-  villages and the enemy base.
-- The authored acequia runs from the stream to the valley fields; it starts closed and opens with the
-  `canal_open` objective. The stream has a ford at z ≈ 190.
+- **Tambotoco / Pacaritambo** (south-west, ~88, 248): rocky ridge, the cave flat and the player's start.
+- **Tambo Quiro** (~124, 218): the first stop, the tambo raised by Act I's work turn.
+- **Haysquisro** (~140, 200): a narrative pass, no invented settlement; Ayar Cachi is sent back from here.
+- **Huanacaure** (~170, 170): a rounded massif with a flat summit for the huaca.
+- **Matahua** (~190, 148): the foot of Huanacaure.
+- **Huanaypata** (~240, 122): the huallas' fields, occupied in Act III.
+- **Valle del Cusco / Inticancha** (~258, 100): the inhabited valley, the three ayllu hamlets, the stream and the acequia.
 
-A stony footpath (`stonePath` roads) leaves the cave mouth, passes the Act I exit marker and runs on to
-Huanacaure and the valley: plain «wear» dirt does not show on the dry cave flat, so the tutorial's «sigue el
-sendero» needs the stone mix. The party starts just below the cave mouth.
-
-Painted ground is sampled at 128 × 128 over 256 m; the worker crosses in ≈2:22 (`unitSpeedScale: 0.75`).
+The stream comes down from the Huanacaure massif and drains the valley north-east. The route follows a
+walkable corridor over the pass; the ridges and quebradas frame it. Painted ground is sampled at 128 × 128
+over 320 m (~2.5 m); the worker crosses in ≈2:28 (`unitSpeedScale: 0.9`).
 
 ## Site and factions
 
-`tambotoco_site` draws its **buildings from the Killke/ayllu architecture kit**
+`tambotoco_site` draws its buildings from the **Killke/ayllu architecture kit**
 (`rendering/architectureKit.ts` + `model/defs/tambotocoCity.ts`): the Huanacaure stepped platform, the two
-shrine huts, every hualla/sauaseray/alcabizas house, qollqa and ramada, and the Inticancha ring. The kit
-(`scripts/blender/build_killke_architecture_kit.py`, six pieces, seven materials) carries fieldstone
-footings with mud mortar, earth or plaster walls, deep-eave thatch roofs with exposed ridge poles, round
-qollqas with a corbel ring and raised threshold, open ramadas and the shrine's three tiers. Each authored hut
-maps to a piece scaled to its dimensions, and the same layout yields the site blockers, so a house cannot be
-walked through, headless included. Hillside pieces seat at the ground under their centre: the modelled
-footing reaches down the slope and the uphill wall cuts into it.
+shrine huts, every hualla/sauaseray/alcabizas house, qollqa and ramada, and the Inticancha ring with one
+`kancha_wall` run per cancha. Each authored hut maps to a kit piece scaled to its dimensions, and the same
+layout yields the site blockers, so a house cannot be walked through, headless included.
 
 The **ground and the heroes stay procedural** (`rendering/AylluSite.ts` + `rendering/aylluKit.ts`): the cave
-mouth (a hero GLB with a procedural fallback), Huanacaure's monolith, the paved plaza and its altar, the four
-cancha plots, the terraces, the fields with their retaining faces, ridges and crops, the stone footpaths, the
-bridges and the static villagers, merged per surface family and phase. The 2026-11-16 pass had drawn the huts
-and shrine in code too; the 2026-11-26 kit pass replaced those volumes and kept every ground surface, which
-must follow the relief vertex by vertex because the player builds and walks on it.
+mouth (a hero GLB turned toward the route), Huanacaure's monolith, the paved plaza and its altar, the four
+cancha plots, the terraces, the fields, the stone footpaths, the bridge and the static villagers.
 
-The ground surfaces follow the relief vertex by vertex; the kit buildings seat at the ground under their
-centre and each carries a 4.2 m footing, so a hillside hut cuts into the slope and its downhill face shows a
-coursed foundation instead of floating (the layout test pins the footing against the lowest ground). The fields
-and terraces also live on dry, gently sloping ground (`tests/tambotoco-layout.test.ts`). The site's phases follow the acts:
-`cave → tambo → huanacaure → inticancha → inticancha_works → fundada`. The tambo at Tambo Quiro (an earth
-house, a qollqa and a ramada north of the path) stands as half-raised walls (`hut_works`) from the start and
-as finished huts from `tambo`. Inticancha grows in three steps: `inticancha` (the trace) draws the plaza, its
-ring and the four cancha plots; `inticancha_works` (the maize and timber delivered) puts `hut_works` on every
-ring house; `fundada` (the last work turn) adds the houses, terraces, fields, people and fire, so the
-settlement never stands before the ayllus build it. The plaza and the plots stay walkable; the ring houses
-block from `inticancha_works` (their works) and the mission keeps their plots out of the build grid.
+Inticancha grows in stages: `inticancha` traces the plaza and the four plots; `cancha_q`, `cancha_ch`,
+`cancha_s` and `cancha_y` raise one cancha each (two huts and one wall), and `fundada` adds the lived-in
+details. Sarmiento names the four canchas but says nothing of their use: the domestic, storage, assembly
+and kitchen/work reading is an inferred game reconstruction.
 
-`hut_works` (inferred, 200 / 130 triangles, four materials) is a dwelling going up in the same 6.4 × 4.4 m frame
-as `house`: the footing, fieldstone walls raised unevenly to about a metre around the doorway gap, stone
-heaped inside, ichu sheaves and the roof poles. `tambotocoCity.ts` scales it to each hut
-(`hutWorksPlacement`); it leaves in the phase the finished hut arrives.
-
-The **acequia** is authored around the north-east perimeter of Inticancha, not through its plaza or canchas.
-Its water scrolls a flow map while the gate is open, the banks keep their dry colour, and only the
-canal-side Inticancha field's crop material shifts to a wet green (`AylluSite.setIrrigated`); the hualla
-field upstream stays dry. The gate remains the Act III mechanic.
-
-- **Señorío del Cusco (Killke)**: the player; a new LATE_INTERMEDIATE civilization with a circular-plaza
-  silhouette. No imperial Inca units or buildings.
-- **Ayllus del valle**: a new LATE_INTERMEDIATE minor civilization; honderos, porras and village defenses.
+- **Señorío del Cusco (Killke)**: the player; a LATE_INTERMEDIATE civilization with a circular-plaza silhouette.
+- **Ayllus del valle**: a LATE_INTERMEDIATE minor civilization; a scripted garrison with honderos and porras.
 
 ### Site certainty
 
-| Element | Status | Basis |
-| --- | --- | --- |
-| Killke occupation, valley agriculture and canal irrigation | Documented (period) | Bauer & Covey 2002; Covey 2006; `docs/historia/campanas/tambotoco.md` |
-| Fieldstone/mud walls, thatch roofs, irregular plans | Plausible/inferred for Killke | Andean domestic construction; no imperial cut-stone or niches |
-| Round qollqas, four canchas, plaza with altar, terraced fields | Plausible reconstruction | Inticancha tradition and partial Cusco archaeology; game abstraction |
-| Molle, pacay, willow and ichu vegetation (E3a) | Inferred | Real highland-valley species named in the art pilot; forms are a game reconstruction, not a botanical survey |
-| Cave arch, Huanacaure monolith shape, exact hut proportions | Stylized | The myth has no date or documented form; the scene is not a reconstruction |
-| Ayar clothing, headdresses, props, textile patterns | Presentation abstraction | `docs/historia/atuendos.md`; no documented likeness |
+| Element                                                        | Status                        | Basis                                                                                   |
+| -------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| Killke occupation, valley agriculture and canal irrigation      | Documented (period)           | Bauer & Covey 2002; Covey 2006; `docs/historia/campanas/tambotoco.md`                    |
+| Fieldstone/mud walls, thatch roofs, irregular plans              | Plausible/inferred for Killke | Andean domestic construction; no imperial cut-stone or niches                           |
+| Round qollqas, four canchas, plaza with altar, terraced fields   | Plausible reconstruction      | Inticancha tradition and partial Cusco archaeology; game abstraction                    |
+| The function of each cancha                                     | Inferred                      | The chronicle gives only the names; the game assigns domestic/storage/assembly/kitchen  |
+| Molle, pacay, willow and ichu vegetation                         | Inferred                      | Highland-valley species; forms are a game reconstruction, not a botanical survey        |
+| Cave arch, Huanacaure monolith shape, exact hut proportions     | Stylized                      | The myth has no date or documented form; the scene is not a reconstruction              |
+| Ayar clothing, headdresses, props, textile patterns              | Presentation abstraction      | `docs/historia/atuendos.md`; no documented likeness                                     |
 
 The period locks the match to the Intermedio Tardío; no horses, firearms or imperial Inca technology.
+The "honderos" use the ranged archetype, whose model and name are Andean, not a firearm.
 
 ## Economy
 
 The party starts with **nothing built** (`start.base: false`): no centre, no dwellings, no plots. The eight
-siblings and their people leave the cave, and the workers raise the first camp — a communal store that
-receives the hunt — before Act I's hunt opens. With no centre the party cannot train workers; its people are
-the ones who left the cave. Defeat waits until the party has neither buildings nor units.
+siblings and their people leave the cave, and the workers raise the first camp, a communal store that
+receives the hunt, before Act I's hunt opens. With no centre the party cannot train workers; its people are
+the ones who left the cave.
 
-Workers, militia, slingers and a scout open the mission; the trainable roster is militia and slingers.
-Buildings: house, farm, storehouse, sawmill, barracks and a «Casa de armas» for the slingers; no fortress,
-walls, gate or towers, since the valley yields to the water, not to a siege. Without dwellings the party's
-cap would read «20/7», so a base-less start raises the cap to the party that left the cave. No centre, no
-market, silver, stable or artillery, and no research: the economy is an ayllu economy, and the only
-"engine" of the mission is water.
+The **communal store is the one deposit** (`buildingDropTypes: { mill: ['food', 'wood'] }`): it takes food
+and timber, and there is no separate sawmill. The works follow Caral's pattern:
 
-The party leaves with 120 food and 140 wood. The opening hunt is 60 food; the tambo's work turn eats about 38.
-The optional hualla stop pays 150 food and 100 wood on the way to Inticancha, which covers part of Act IV: the
-250 maize, the 160 timber and the last turn's ~53 food still need hunting, berries or the irrigated farm, and
-timber from the valley wood, with a storehouse and a sawmill near the plaza.
+1. The player gathers into the store.
+2. A `gather` with `stockpile` counts what is in store (Inticancha: 250 maize, 160 timber).
+3. The monument's card offers each work turn (`awaitsCall` + `startsAt`).
+4. The turn consumes the stored materials while its timer runs (`consume.materials`); an empty store
+   pauses the work instead of resetting it.
+
+The tambo uses the same rule at a smaller scale: its turn eats 1.5 food/s and lays 30 stored timber.
+There are **no hand-overs of materials to a building card** in this mission.
+
+The party leaves with 120 food and 140 wood. The optional goals never gate victory: keeping Ayar Manco
+alive, exploring the quebrada, and irrigating the second field sector.
 
 ## Characters
 
 The legend is about eight siblings, so all eight are on the board from the start and read as leads:
+**Ayar Manco, Ayar Auca, Ayar Cachi, Ayar Uchu, Mama Huaco, Mama Ocllo, Mama Ipacura and Mama Raua**, then
+**Sinchi Roca** is born in the narrative. Their presentation (per-commander props, headdresses, weaves,
+combat clips, field markers, briefing medallions) is unchanged and documented in the previous revision of
+this file and in [`characters.md`](./characters.md).
 
-- **In the party**: Ayar Manco, Ayar Auca, Ayar Cachi, Ayar Uchu, Mama Huaco, Mama Ocllo, Mama Ipacura and
-  Mama Raua are tagged start units. Each hero keeps its declared **gender**: the four Ayar men use the male
-  body, wrap and tunic; the four Mamas use the female body, skirt and tunic, including the three worker
-  Mamas. The unit-id split no longer decides a named character's body. Attire is the shared ayllu rig with
-  a per-commander presentation layer (`CommanderDef.weapon/headdress/pattern/bulk`): the accent tints the tunic
-  in a dyed tone (saturated and darker than the raw accent, so the cream weave no longer lands on the skin's
-  value), and the mantle is that tone's light value with the ties dark; a grayscale weave (checks, stripes or
-  zigzag) tiles the cloth over re-projected UVs, because the body atlas collapses a tiled map on the tunic. A
-  band, feather tuft or turban changes the head silhouette, the hair itself is a procedural bun, braid pair
-  or topknot, and the hero carries a staff, stone maul, sling or digging stick (Mama Ipacura also carries the
-  party's back bundle). Ayar Cachi is visibly broader and Mama Ocllo/Mama Ipacura differ in hair, headdress
-  and burden, not only in accent hue. These are **presentation abstractions**, not claims about a
-  documented Ayar costume; `docs/historia/atuendos.md` remains the source for the shared garments.
-- **Field markers**: every hero has a gold ring. Close in, a banner pole carries a **crest shape declared per commander**
-  (`CommanderDef.crest`: diamond, tetrahedron, stone or spire) in the accent colour, so the eight do not
-  read as eight identical diamonds. At the strategic zoom the banner and crest drop out and only the rings
-  remain; the `★` nameplates finish fading just past that cutoff, so labels never pile up at map scale.
-- **Animation**: the shared worker GLB now ships `Sword_Regular_A` (macana/maul), `OverhandThrow` (sling) and
-  `Death01`; Andean soldiers and honderos use the combat clips and every `caral_worker` variant falls with the
-  death clip instead of freezing. Workers keep `Punch_Jab` for unarmed defence. Heroes override the attack
-  clip from their prop (sling → `OverhandThrow`, digging stick → `TreeChopping_Loop` tool swing), so the eight read differently in combat
-  as well as in idle.
-- **In the briefing**: the eight portraits (Ayar Manco, Ayar Auca, Ayar Cachi, Ayar Uchu, Mama Huaco, Mama
-  Ocllo, Mama Ipacura, Mama Raua) use the procedural stylized medallions, now with the commander accent in
-  the gradient and frame and a gender silhouette (long hair and shoulder cloth for the Mamas); no new art
-  is needed.
-- **Myth beats**: Ayar Cachi is retired at the cave mouth (walled up in Capac Tocco, sent back from
-  Haysquisro), Ayar Uchu at Huanacaure and Ayar Auca at Inticancha as Act IV opens, before the foundation.
-  Each `memory` effect removes the unit without a death animation and raises a named huaca marker
-  (`MemoryStones`); the narration explains the transformation.
-- **Optional goal**: keeping Ayar Manco alive is a bonus, not a defeat condition, so the mission stays
-  playable without a healer.
+**Myth beats**: Ayar Cachi is retired at the cave mouth (walled up in Capac Tocco, sent back from
+Haysquisro), Ayar Uchu at Huanacaure and Ayar Auca at Inticancha when the valley is reached, before the
+foundation. Each `memory` effect removes the unit without a death animation and raises a named huaca
+marker; the narration explains the transformation. These are presentation abstractions, not claims about
+a documented costume or event.
+
+## Resistance in the valley
+
+The valley groups' resistance is represented as an abstraction, not an invented battle:
+
+- One brief encounter at the Huanacaure ring: a small sauaseray party (3 units) marches from the valley
+  mouth and holds the ring. The mission labels it in the Codex and the dialogue.
+- After it, the pressure is territorial: occupying Huanaypata, taking the canal head, controlling the
+  acequia. There is no second pitched fight.
+- The ayllus keep their hamlets and their town, but run no skirmish economy and launch no AI offensive
+  (`enemy.economy: false`, `enemy.attacks: false`, `enemyOpeningUnits: false`).
+- Opening the acequia makes them yield (`truce`): the documented leverage is land and water, not annihilation.
+- No invented leaders, alliances or armies. Copalimayta is named only as the chronicle's sauaseray chief.
 
 ## HUD and dialogue
 
 Mission dialogue is a left dock above the minimap, so a long historical line does not cover the party at
-1280x720. A selected party names its characters as portrait chips (short name, full name on hover, commander
-accent), instead of a wrapped paragraph; the party nameplates keep a 3 px gap when the layer spreads them.
-
-At 1700 px and above the HUD (top bar, objectives, tutorial, dialogue, cards, minimap and command bar) scales
-up instead of staying at 12 px labels on a 1920 panel. `tests/e2e/hud-layout.spec.ts` still
-checks the panels geometrically at 1280x720, 1600x900 and 1920x1080. Captures:
-`docs/media/tambotoco-hud-{1280,1600,1920}.webp` (native size), `node scripts/capture_hud_dialogue.mjs`.
+1280x720. A selected party names its characters as portrait chips. The HUD scales at 1700 px and above.
+`tests/e2e/hud-layout.spec.ts` checks the panels geometrically at 1280x720, 1600x900 and 1920x1080.
 
 ## Opening and closing
 
-- The opening camera holds the cave mouth (with torches and a path) and flies down to the camp; the first
-  objective is `Sal de Tambotoco y toma el camino`, not a generic camp start. The reach is satisfied by
-  any party unit, so the objective does not promise a head count it cannot measure; the tutorial and the
-  briefing name the eight.
-- The cave clearing is lit while the opening holds it and stays explored afterwards, so the landmark the
-  story starts from never sits under black or blue-tinted fog.
-- The ayllu site uses the same fog mask as the terrain. The old injection dimmed alpha as well as colour;
-  opaque landscape and site meshes then wrote alpha 0 and the post-processed SwiftShader frame showed
-  white slabs. `applyFow` now dims colour only. The cave clearing is explored by the opening reveal;
-  Huanacaure and the valley stay dark until reached or shown by the Act II–IV camera beats (`reveal: 45`).
-- Cinema intro (`introStyle: 'cinema'`, as the Tarapacá pilot), told as legend: the cave mouth with the party
-  on the stony path (`cine-cueva`, push-in); a campaign map painted from this terrain where the pilgrimage
-  draws itself from `TAMBOTOCO_START` past `TAMBOTOCO_EXIT` to Huanacaure and on to Inticancha (dashed), and
-  the valley ayllus march from `TAMBOTOCO_WAVE` to `TAMBOTOCO_HOLD`; the pilgrimage on the road past Tambo
-  Quiro with Huanacaure ahead (`cine-partida`, pan). It does not tell how the valley yields. Regenerate with
-  `node scripts/capture_cinema.mjs --mission=m_tambotoco [--only=cine-partida]` (shots in
-  `scripts/cinema-shots/inca.mjs`). `intro-huanacaure`, `intro-valle` and `intro-traza` stay as act cards.
-- Three chapter cards open the act that follows: Ayar Uchu en Huanacaure, el agua de los alcabizas and
-  Ayar Auca en Inticancha. The Act II/III/IV beats glide behind their cards to a framed shot (`zoom` 34/46/48, `reveal: 45`);
-  after the wave the camera flies to the stone plug (zoom 36), not the field intake.
-- The foundation beat (`t_inticancha`) is the reward moment: a close flight to the plaza (zoom 29) while
-  Ayar Auca's stone rises (its raise fires the dust). The four canchas then complete the `fundada` phase and
-  the victory backdrop shows the founded settlement, not the empty valley.
-- Victory: Inticancha and its four canchas; the epilogue tells the foundation as tradition and names the
-  disagreement between Sarmiento and Garcilaso.
+- The opening camera holds the cave mouth and flies down to the camp; the first objective is
+  `Sal de Tambotoco y toma el camino`.
+- The cave clearing is lit while the opening holds it and stays explored afterwards.
+- Cinema intro (`introStyle: 'cinema'`): the cave mouth with the party on the stony path (`cine-cueva`);
+  a campaign map drawn from this terrain where the pilgrimage runs from the south-west to Huanacaure and
+  on to Inticancha, and the valley ayllus come out from their hamlet; the pilgrimage on the road past
+  Tambo Quiro (`cine-partida`). Regenerate with
+  `node scripts/capture_cinema.mjs --mission=m_tambotoco`.
+- Three chapter cards open Acts II–IV. The water beat inside Act IV uses dialogue and a camera, not a
+  fourth act card.
+- Victory: Inticancha founded and the acequia watering its fields. The epilogue tells the foundation as
+  tradition and names the disagreement between Sarmiento and Garcilaso; it does not claim the empire was
+  born there.
 - Defeat: the valley ayllus reject the newcomers.
 
 ## Intro render
 
-- `art-src/blender/tambotoco/tambotoco_intro.blend`, built by
-  `scripts/blender/build_tambotoco_intro.py`, stages the cave mouth, the rocky ridge, the eight Ayar
-  siblings and Manco Capac's golden staff on the authored transect and renders with EEVEE at 1600x900.
-- The record `m_tambotoco-intro` is ingested from `art-src/blender/tambotoco/renders.json` and was
-  approved by a recorded human review; `MISSION_ART` uses the generated WebP and the in-engine captures
-  remain chapter-card evidence.
-- Regenerate with `blender --background --python scripts/blender/build_tambotoco_intro.py`.
-- The scene is a stylization of the myth (no identified cave, no date); the cave, the massif and the staff
-  are labelled as an abstraction in the manifest.
+The Blender briefing render (`art-src/blender/tambotoco/tambotoco_intro.blend`, built by
+`scripts/blender/build_tambotoco_intro.py`) was staged on the old 256 m transect. Its coordinates were moved
+to the new map, but the final 1600x900 render and its manifest review are **pending**; `MISSION_ART` keeps
+the approved old image until a human review approves the new one. The in-engine cinema stills are the
+current evidence for the new geography.
 
 ## Tutorial
 
-Objectives say **what** to do and **where**; the tutorial only teaches **how**, the first time a control is
-needed, because the Inca campaign opens from a fresh save and can be a player's first mission. Seven
-non-blocking steps, each gated on its objective: move the party (box select, right-click), place the
-communal store (build bar), hunt (right-click on animals), a work turn (workers in the tambo's ring, fed from
-the stores), visit the huaca (card → «Visitar»), hold
-Huanacaure through the valley wave and open the acequia in one step ({key:selectArmy}, right-click; the gate
-stays locked until the 60 s hold; card → «Abrir compuerta», so no «attack» advice outlives the truce) and
-the deliveries (Inticancha's card → «Entregar materiales», then the last work turn). As the campaign's first
-mission it teaches deliveries and work turns; m5 repeats them only for its pircas. The eight siblings and the myth stay in the briefing and the
-dialogue.
+Nine non-blocking steps, each gated on its objective: move the party, place the communal store, hunt, a work
+turn at the tambo, visit the huaca, hold the valley ring and occupy Huanaypata, stock the deposit, start a
+cancha from Inticancha's card, and take the water. It teaches controls, not the cast: the eight siblings and
+the myth live in the briefing and the dialogue.
 
 ## Tests
 
-- `tests/tambotoco.test.ts`: acts, hidden objectives, chapter cards, scale, roster, the Leyenda label,
-  the eight-portrait cast, the eight tagged siblings, the three huaca beats, the `a3_oleada` hold →
-  `a3_acequia` chain, the locked gate hint and the optional `a3_riego` farm.
-- `tests/campaign-scale.test.ts`: 256 m, 128² ground, crossing band.
-- Campaign E2E: briefing (eight cards, no scroll at 1280×720), visible nameplates, a named party
-  selection, epilogue, intro art, geography, layout, save/load and the campaign path.
-- A real-command playtest (`campaign-playtest.spec.ts`) plays the four acts with the bot: the hunt and the
-  tambo's work turn, the huaca, the hold with the gate locked before it, the irrigation farm, the trace, the
-  maize and timber gathered and delivered at Inticancha's card, and the last work turn. The bot takes ~12
-  simulated minutes (tambo 2:49, Huanacaure 5:21, the water 6:23, Inticancha 11:58); the pacing lock is
-  9–20 min, as in the other Inca missions. A human 30–40 min playtest is still recommended.
-- `save-campaign.spec.ts` saves and loads while the canchas go up (`inticancha_works`). `SAVE_VERSION` 17
-  rejects v16 Tambotoco saves (their objectives and phases predate the rework); `REPLAY_VERSION` 70.
-- `yarn record --mission=m_tambotoco --mode=clip|full`: in-engine recording for review, with a JSON timeline.
+- `tests/tambotoco.test.ts`: 320 m, the south-west → north-east orientation, four acts, hidden goals,
+  chapter cards, the water after the foundation, the deposit model (no `deliver`, `stockpile`,
+  `consume.materials`, four cancha turns), the tutorial, the eight siblings and the three huaca beats.
+- `tests/tambotoco-layout.test.ts`: huts on dry buildable ground, fields and terraces on gentle slopes,
+  canchas at grade, the plaza not sunk.
+- `tests/killke-architecture-kit.test.ts`: the kit pieces, the per-cancha phases and the blockers.
+- `tests/campaign-scale.test.ts`: 320 m, 128² ground, crossing band.
+- E2E: `campaign.spec.ts` (cast, briefing, tutorial, site phases, authored geography), `campaign-playtest.spec.ts`
+  (real commands through the four acts and the water), `campaign-completable.spec.ts`,
+  `save-campaign.spec.ts` (a save while a cancha goes up), `fow-zones.spec.ts` and `hud-layout.spec.ts`.
+- `yarn record --mission=m_tambotoco --mode=clip|full`: in-engine recording for review.
 
 ## Evidence
 
-- E6 reference set: `docs/media/tambotoco-e6-{hualla,acequia,inticancha}-{before,after,final}.webp` (960×540;
-  approved 2026-11-17).
-- E7 production pass: `docs/media/tambotoco-e7-*` and `yarn record --mission=m_tambotoco --mode=full --speed=3`
-  (`review/`; the 3X recording is the review artifact).
-- `node scripts/shots_evidence.mjs --scene=tambotoco-cave` → `docs/media/tambotoco-cave.webp`: the cave
-  with fog on, at the opening hold.
-- `node scripts/shots_evidence.mjs --scene=tambotoco-heroes` → `docs/media/tambotoco-heroes.webp` (close)
-  and `docs/media/tambotoco-heroes-rts.webp` (field markers). Both scenes render at 1600×900 and the WebP
-  copies are resized to 960×540, WebP q58.
-- `tests/e2e/fow-zones.spec.ts` (`@smoke`, SwiftShader) is the reproducible regression for the fog fix.
-  `docs/media/tambotoco-fow-before.webp` is the Huanacaure view on `main` (white slabs); the after capture
-  is `docs/media/tambotoco-fow-after.webp` (landscape and ayllu site dimmed, no white).
-- `node scripts/capture_ayllu_kit.mjs --tag=after` (and `--tag=before` on the previous single-mesh site,
-  same views) → `docs/media/tambotoco-kit-{before,after}.webp` for Inticancha and
-  `docs/media/tambotoco-kit-valley-{before,after}.webp` for the hualla valley. 1600×900 with the HUD
-  hidden, site at `fundada`, resized to 960×540 WebP q58. They show the mud plaza and box huts replaced by
-  coursed stone platforms, flagstones, thatch houses, qollqas and terraced fields.
-- `node scripts/capture_ayar_identity.mjs` → `docs/media/tambotoco-cast.webp` (the eight briefing
-  medallions), `docs/media/tambotoco-heroes-close.webp` (Manco, Auca, Huaco and Cachi: male/female bodies,
-  garments and three crest shapes), `docs/media/tambotoco-heroes-all.webp` (the eight siblings in two rows,
-  showing the hair, headdress, weave and prop splits) and `docs/media/tambotoco-heroes-far.webp` (strategic
-  zoom: rings only, no plates or banners).
-- `yarn capture:tunic` (`scripts/capture_ayar_tunic.mjs`) → `docs/media/tambotoco-heroes-tunic-before-after.webp`
-  (1920×580 with `--before`, 1280×580 without: the scene at the base commit, the shipped dyed tunic, and a
-  close-up of the weave; the base panel is a different framing, so it compares the look, not the camera). Pass the
-  pre-pass capture as `--before`: `git show <base>:docs/media/tambotoco-heroes-close.webp > review/ayar-tunic-before.webp`
-  and then `yarn capture:tunic --before=review/ayar-tunic-before.webp --out=docs/media/tambotoco-heroes-tunic-before-after`.
-- `node scripts/capture_ayllu_quality.mjs --tag=before|after [--sizes=1280x720,1600x900,1920x1080]`
-  captures cave, Huanacaure, hualla, acequia, Inticancha, valley, close, wide, the acequia bridge and (after only)
-  the built base at each resolution with the HUD hidden, seed 777, `fundada` and the gate open. The 2026-11-16
-  before/after sets are in `review/ayllu-quality-*` (gitignored); attach the PNGs to the PR. The 1600×900
-  after captures are published as `docs/media/tambotoco-quality-{cave,shrine,hualla,acequia,inticancha,built,
-  close,valley}.webp` (960×540, WebP q58); the five `docs/media/tambotoco-quality-before-*.webp` frames were
-  captured with the same script from `origin/main` (84bc279) before this pass. The same pass is covered by `tests/ayllu-kit.test.ts` (surface
-  families, phase groups, plinths) and `tests/tambotoco-layout.test.ts`.
-
-## Art direction
-
-Tambotoco is the reference scene for the stylized-realism standard ([`art-direction.md`](./art-direction.md)).
-The 2026-11-16 kit pass is the baseline; the next pass is the art-direction pilot
-([`tambotoco-art-pilot.md`](./tambotoco-art-pilot.md)): terrain shadows (B11, fixed in E1), `cusco_valley`
-palette (E1), architecture finish with contact AO/macro colour and battered walls (E2a), cave and Huanacaure
-huaca GLBs with a procedural fallback (E2b), highland molle/pacay kit and an ichu ground-cover stand (E3a) and an opt-in Tambotoco
-hero variant (E4) and the presentation pass (E5). The pilot runs E0–E6 and does not rebuild the mission, its
-layout or its economy; the E6 reference captures were approved on 2026-11-17. The E7 production pass was delivered on 2026-11-17 (baked hero proportions, `cusco_valley`-scoped terrain
-macro, Inticancha yard and Huanacaure offerings).
+- The in-engine captures in `public/media/tambotoco/` were regenerated on the 320 m map:
+  `intro-huanacaure`, `intro-valle`, `intro-traza`, `intro-epilogo`, `cine-cueva` and `cine-partida`.
+- The earlier E6/E7 sets (`docs/media/tambotoco-e6-*`, `tambotoco-e7-*`) predate the 320 m rebuild and remain
+  as history; new evidence is captured with `yarn shot` and the scripts above.
+- The Blender intro render is pending (see above).
 
 ## Open items
 
-1. Performance after the 2026-12-06 rework (hardware `--gpu`, structural): opening **293,290 / 216** (base
-   288,524 / 210) and founded Inticancha **515,718 / 322** (base 514,050 / 322), inside the unchanged caps. The
-   history below is the E7 pass.
-   Performance (measured 2026-11-17; E7 numbers): software (SwiftShader) measures **425,328 triangles /
-   269 draw calls** at the opening and **634,134 / 357** on the founded Inticancha (vegetation kit 9,352/9 and
-   34,306/12); the pre-E1 baseline was 436,880 / 265 and 608,324 / 347, E1 measured 437,976 / 264 and
-   614,594 / 357, E2a 438,856 / 269 and 615,532 / 354, and E2b 430,488 / 269 and 613,692 / 354. E3b hardware
-   (`--gpu`, Intel RPL-S iGPU, high) measures **450,930 / 270** opening and **659,962 / 360** late in frames mode
-   (the scene pass; the late frames rides the call cap; structural late 634,134 / 357).
-   Frame time at high quality with post-processing on: **39 FPS** opening and **33 FPS** late (25.6 / 30.1 ms p50).
-   The opening cap is now **500k / 280** (ratcheted from 600k/340); the late cap stays
-   **660k / 360** and is met without raising it. The pass batched every entity contact shadow into one
-   instanced draw, merged the site by surface family per phase (instead of one mesh for the whole 256 m
-   site, which drew the cave and the valley together), cut the inland water grid to 64 and trimmed the
-   dry-puna ground cover to a fifth. The 2026-11-16 art pass dropped hardware triangles from
-   **625,811 / 808,827** (opening/late, pre-pass) to **479,630 / 651,572**; E2b measures **473,510** opening
-   in frames mode after swapping 1,196 procedural cave/huaca triangles for 2,090 GLB triangles (the ~8k
-   structural drop is culling). The late calls are
-   higher than the old 301 because the eight
-   heroes now carry readable props and the base has its cancha houses, but they remain inside the cap. The
-   performance row is **Met**. Run `node scripts/bench_scene.mjs --mission=m_tambotoco [--stage=late]
-   [--gpu] --assert`.
-2. The buildings are Killke kit GLBs since 2026-11-26 (`art-src/blender/exports/killke`, seven materials);
-   the cave/huaca heroes and the continuous ground (paving, terraces, fields, paths, people) stay
-   procedural by design.
-3. Human art review of `hut_works` (manifest `reviewed: false`) and of the tambo at Tambo Quiro.
-4. A manual 30–40 minute playtest without isolated attrition, checking that the eight nameplates stay
-   readable at the default zoom.
+1. Human art review of the regenerated chapter/epilogue and cinema stills, and of the new 320 m site views.
+2. Regenerate and review the Blender briefing render.
+3. A manual 30–40 minute playtest, no cheats, to confirm the pacing target (the bot takes ~24–25 simulated
+   minutes).
+4. Confirm the visual balance of the new encounter and the water sequence in a recorded run.
+5. The Tambotoco autopilots in `scripts/record_mission.mjs` and `scripts/trailer_mission.mjs` still follow the
+   pre-redesign sequence; they need a pass before `yarn record`/`yarn trailer:mission` are used for review.

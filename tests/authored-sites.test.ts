@@ -181,21 +181,34 @@ describe('authored campaign sites', () => {
     expect(mission.layout?.site?.id).toBe('lima_site');
   });
 
-  it('keeps Tambotoco on its own 256 m transect and the Huanacaure huaca', () => {
+  it('keeps Tambotoco on its own 320 m transect and the Huanacaure huaca', () => {
     const site = getAuthoredSite('tambotoco_site')!;
     expect(site.scale).toBe(0.7);
-    expect(site.anchor).toEqual({ x: 120, z: 106 });
-    expect(site.heightField?.worldSize).toBe(256);
-    expect(site.heightField?.size).toBe(129);
+    expect(site.anchor).toEqual({ x: 170, z: 170 });
+    expect(site.heightField?.worldSize).toBe(320);
+    expect(site.heightField?.size).toBe(161);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.river?.halfWidth).toBe(3.5);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['tambotoco_huanacaure', 'tambotoco_inticancha']);
     expect(site.walkableCorridor?.width).toBe(8);
     expect(site.modelName).toBe('ayllu_site');
-    expect(site.phases?.phases).toEqual(['cave', 'tambo', 'huanacaure', 'inticancha', 'inticancha_works', 'fundada']);
+    expect(site.phases?.phases).toEqual([
+      'cave',
+      'tambo',
+      'huanacaure',
+      'inticancha',
+      'cancha_q',
+      'cancha_ch',
+      'cancha_s',
+      'cancha_y',
+      'fundada',
+    ]);
     expect(site.phases?.initial).toBe('cave');
     expect(site.openingHeight).toBe(30);
-    expect(site.blockers.filter((b) => b.since === 'fundada')).toHaveLength(6);
+    expect(site.blockers.filter((b) => b.since === 'cancha_q')).toHaveLength(3);
+    expect(site.blockers.filter((b) => b.since === 'cancha_ch')).toHaveLength(3);
+    expect(site.blockers.filter((b) => b.since === 'cancha_s')).toHaveLength(3);
+    expect(site.blockers.filter((b) => b.since === 'cancha_y')).toHaveLength(3);
     const mission = MISSIONS.find((m) => m.id === 'm_tambotoco')!;
     expect(mission.layout?.site?.id).toBe('tambotoco_site');
   });

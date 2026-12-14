@@ -33,7 +33,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * huacas, the city's workshops and the caravans' exchange; 85: the Wari 320 m redesign, with Conchopata,
  * the capital's sectors, the caravan supply and Cerro Baúl).
  */
-export const REPLAY_VERSION = 85;
+export const REPLAY_VERSION = 86;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

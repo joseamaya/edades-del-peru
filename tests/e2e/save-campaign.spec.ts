@@ -610,8 +610,8 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    g.setSitePhase('inticancha_works');
-    if (g.sitePhase !== 'inticancha_works') return { phase: g.sitePhase };
+    g.setSitePhase('inticancha');
+    if (g.sitePhase !== 'inticancha') return { phase: g.sitePhase };
     const m = g.mission;
     for (const id of [
       'a1_salida',
@@ -620,16 +620,15 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
       'a1_tambo',
       'a1_manco',
       'a2_huanacaure',
-      'a3_oleada',
-      'a3_acequia',
-      'a3_hualla',
+      'a2_manantial',
+      'a3_encuentro',
+      'a3_huanaypata',
       'a4_traza',
-      'a4_maiz',
-      'a4_madera',
+      'a4_acopio',
     ]) {
       m.objState.set(id, 'completed');
     }
-    m.objState.set('a4_canchas', 'activo');
+    m.objState.set('a4_obra_q', 'activo');
     const dt = 1 / 60;
     let t = 0;
     for (let i = 0; i < Math.ceil(2 / dt) && !g.mission.ended; i++) {
@@ -647,17 +646,17 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
       timer: g.mission.timer,
       heroes,
       heritage: g.getVisitedHeritage(),
-      canchas: g.mission.getObjectiveProgress('a4_canchas'),
+      canchas: g.mission.getObjectiveProgress('a4_obra_q'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
-  expect(before.phase).toBe('inticancha_works');
+  expect(before.phase).toBe('inticancha');
   expect(before.tutorialStep).not.toBeNull();
-  expect(before.objectives.a4_madera).toBe('completed');
-  expect(before.objectives.a4_canchas).toBe('activo');
+  expect(before.objectives.a4_acopio).toBe('completed');
+  expect(before.objectives.a4_obra_q).toBe('activo');
   expect(before.canchas?.current).toBe(0);
 
   await page.goto('/?load=1');
@@ -681,7 +680,7 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
       timer: g.mission.timer,
       heroes,
       heritage: g.getVisitedHeritage(),
-      canchas: g.mission.getObjectiveProgress('a4_canchas'),
+      canchas: g.mission.getObjectiveProgress('a4_obra_q'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),

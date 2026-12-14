@@ -882,7 +882,7 @@ export function pavedPlaza(parts: Parts, x: number, z: number, radius: number, g
 
 /**
  * A cancha plot: a ground-conformed stone floor with three low kerbs and an opening to the plaza.
- * `a4_canchas` builds a house on each plot, so nothing here may rise into a podium.
+ * The four cancha turns raise a house on each plot, so nothing here may rise into a podium.
  */
 export function canchaPlot(
   parts: Parts,

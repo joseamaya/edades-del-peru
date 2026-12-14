@@ -31,7 +31,8 @@ const EXPECTED: Record<string, string> = {
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
   // Carved the Moche river north of the huacas and repainted the valley fan, the clay bank and the terraces.
   moche: '2a5af0810697a26b2b9fc86f599c5ccc904bb8134157fe00e5140a5d91d24ead',
-  tambotoco: 'c445e4a92f3d59b21a072b4e765883722ade14c508271aae142d0f7a511576ee',
+  // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
+  tambotoco: 'fb5199882fb108d09b30ab78bc25519017e8952097b836fa83963d4d6b91461b',
   wari: '29699e548d06b03106452f5b37bc2a7b7ddb9cb75180dd507e9efd3aec2d6c6f',
 };
 

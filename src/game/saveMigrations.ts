@@ -277,6 +277,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm4_wari') return null;
     return { ...save, version: 41 };
   },
+  // v41 → v42 rebuilds Tambotoco on the 320 m map, south-west to north-east: its coordinates, phases and
+  // objective sequence are new, so a mid-mission save cannot be placed honestly.
+  41: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tambotoco') return null;
+    return { ...save, version: 42 };
+  },
 };
 
 export type MigrationResult =

@@ -504,14 +504,17 @@ re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/
 ### Los hijos de Tambotoco intro, chapter and epilogue images (in-engine recreations)
 
 - **Location**: `public/media/tambotoco/intro-{huanacaure,valle,traza,epilogo}.webp` (960x540, WebP q58,
-  ~112 KB in total; re-shot in E5 on 2026-11-17).
-- **Source**: captured from the game itself by `scripts/capture_tambotoco_intro.mjs`. The cave with the party
-  leaving it (no centre, dwellings or huts: the mission starts with nothing built), the Huanacaure monolith,
-  the inhabited hualla valley, the traced Inticancha and the founded settlement at dusk are staged through the
-  debug harness, rendered without the HUD, world labels, nameplates or hero markers at 1600x900 and resized
-  with `sharp`. The three beats follow a hero/detail/wide grammar (the eye is lifted above the local ground so
-  a low shot never ends up inside the slope). Regenerate them with
+  ~124 KB in total; re-shot on 2026-12-13 on the 320 m map).
+- **Source**: captured from the game itself by `scripts/capture_tambotoco_intro.mjs`. The Huanacaure
+  monolith on its pass, the inhabited valley, the traced Inticancha and the founded settlement at dusk are
+  staged through the debug harness, rendered without the HUD, world labels, nameplates or hero markers at
+  1600x900 and resized with `sharp`. The three beats follow a hero/detail/wide grammar (the eye is lifted
+  above the local ground so a low shot never ends up inside the slope). Regenerate them with
   `node scripts/capture_tambotoco_intro.mjs` (one with `--only=ID`) after art changes.
+- **Geometry (2026-12-13)**: the mission was rebuilt natively at 320 m, the cave in the south-west and the
+  valley in the north-east; these captures and the two cinema stills (`cine-cueva`, `cine-partida`) were
+  re-shot on it with `node scripts/capture_cinema.mjs --mission=m_tambotoco`. The Blender briefing render
+  (`m_tambotoco-intro`) predates the rebuild and awaits a new render and human review.
 - **Runtime (menu)**: `intro-huanacaure` is the Inca campaign card; the Act II–IV chapter cards and the
   victory epilogue use the captures. The intro beats are cinema stills (`cine-*`, below).
 - **Content**: project-owned game renders (authored terrain, the procedural ayllu site and the

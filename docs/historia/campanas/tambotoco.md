@@ -3,7 +3,7 @@
 - **Periodo**: Intermedio Tardío (P4, 1000–1476 d.C.); el relato es **Leyenda** y no tiene fecha histórica.
 - **Lugares**: Pacaritambo / cueva de Tambotoco (Capac Tocco, Paruro), Tambo Quiro, Haysquisro, Huanacaure,
   Matagua (Matahua), Huanaypata y el valle del Cusco. Pacaritambo está unas seis leguas al sur-suroeste del
-  Cusco (Sarmiento, cap. XI; Bauer 1991): el recorrido real va de sur a norte.
+  Cusco (Sarmiento, cap. XI; Bauer 1991): el recorrido real va de sur-suroeste a norte-noreste.
 - **Bandos**: los **ayllus de Ayar** (peregrinos) frente a los **ayllus del valle** (huallas, sauaseray y
   alcabizas; también culunchimas y antasayas en las crónicas).
 - **Personajes**: los ocho hermanos — **Ayar Manco**, **Ayar Auca**, **Ayar Cachi**, **Ayar Uchu**, **Mama
@@ -48,15 +48,15 @@
 | Ayar Uchu convertido en piedra en Huanacaure | Mito | Sarmiento; en Cieza es Ayar Cachi. La huaca es tradición. |
 | Ayar Auca, piedra de posesión y nombre del Cusco, antes de la fundación | Mito | Sarmiento cap. XIII. |
 | Huallas, sauaseray, alcabizas y culunchimas | Tradición | Sarmiento; identificación arqueológica, plausible. |
-| Agua quitada a los alcabizas, después de la fundación e idea de Mama Huaco | Tradición | Sarmiento, segundo cap. XIV. La misión adelanta el episodio a antes de la fundación (acto III) y lo dice en la carta del acto. |
+| Agua quitada a los alcabizas, después de la fundación e idea de Mama Huaco | Tradición | Sarmiento, segundo cap. XIV. La misión respeta el orden: Inticancha se funda primero y el agua se disputa después. |
 | Inticancha y las cuatro canchas | Tradición | Sarmiento; planta arqueológica del Cusco, parcial. |
 | Fechas | No aplica | El relato es mítico; la ocupación Killke es c. 1000–1400. |
 | Violencia de Mama Huaco | Tradición, elidida | Se sugiere, no se muestra. |
-| Ocupar las chacras de Huanaypata que dejan los huallas | Abstracción de juego | Los huallas son expulsados con violencia y los recién llegados toman sus tierras en Huanaypata; la recompensa (150 comida, 100 madera) es una concesión de juego. |
-| Tambo levantado en Tambo Quiro (una casa, una qollqa y una ramada) | Abstracción de juego | Sarmiento nombra la parada y el nacimiento de Sinchi Roca, no un campamento construido; el turno de obra del acto I lo representa. |
-| Inticancha levantada con maíz, madera y turnos de obra | Abstracción de juego | Las cuatro canchas son tradición (Sarmiento, caps. XIII–XIV); la minka con entregas y la planta de las casas son una reconstrucción inferida. |
-| Oleada al pie de Huanacaure | Abstracción de juego | Sarmiento no narra combate en Huanacauri; la oleada representa a los sauaseras de Copalimayta saliendo al paso. |
-| Orientación del mapa | Abstracción pendiente | El mapa pone la cueva al noroeste y el valle al sureste; en la realidad el Cusco está al norte-noreste de Pacaritambo. Espejar el transecto exige regenerar heightmap, layout, cueva y planos (ver nota de correcciones). |
+| Ocupar las chacras de Huanaypata que dejan los huallas | Abstracción de juego | Los huallas son expulsados con violencia y los recién llegados toman sus tierras en Huanaypata; la ocupación es un objetivo de juego, sin entrega directa de recursos. |
+| Tambo levantado en Tambo Quiro (una casa, una qollqa y una ramada) | Abstracción de juego | Sarmiento nombra la parada y el nacimiento de Sinchi Roca, no un campamento construido; el turno de obra del acto I lo representa, pagado desde el depósito comunal. |
+| Inticancha levantada con maíz, madera y turnos de obra | Abstracción de juego | Las cuatro canchas son tradición (Sarmiento, caps. XIII–XIV); el acopio en el depósito, la minka por turnos y la planta de las casas son una reconstrucción inferida. La función de cada cancha no está documentada. |
+| Encuentro al pie de Huanacaure | Abstracción de juego | Sarmiento no narra combate en Huanacauri; el breve encuentro representa a los sauaseray de Copalimayta saliendo al paso. No es una batalla histórica. |
+| Orientación del mapa | Resuelto en el rediseño | El mapa de 320 m pone la cueva al suroeste y el valle al noreste, con Huanacaure en el paso intermedio: la ruta avanza en el sentido real Pacaritambo → Cusco. |
 
 ## Fuentes
 

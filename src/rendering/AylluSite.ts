@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isKnownPhase, phaseOrder, standsAt, type SitePhasePlan } from '../model/defs/sitePhases';
 import {
   TAMBOTOCO_CAVE,
+  TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_BRIDGES,
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_FIELDS,
@@ -345,6 +346,7 @@ export class AylluSite {
         TAMBOTOCO_CAVE.x,
         TAMBOTOCO_CAVE.z,
         this.heightAt(TAMBOTOCO_CAVE.x, TAMBOTOCO_CAVE.z) - this.baseY,
+        TAMBOTOCO_CAVE_YAW,
       );
     }
     if (assets.huaca) {
@@ -355,9 +357,17 @@ export class AylluSite {
     this.setPhase(this.phase);
   }
 
-  private addHeroModel(parent: THREE.Group, model: TambotocoHeroModel, x: number, z: number, y: number): void {
+  private addHeroModel(
+    parent: THREE.Group,
+    model: TambotocoHeroModel,
+    x: number,
+    z: number,
+    y: number,
+    rotY = 0,
+  ): void {
     const wrapper = new THREE.Group();
     wrapper.position.set(x, y, z);
+    wrapper.rotation.y = rotY;
     wrapper.add(model.lod0, model.lod1);
     model.lod0.visible = this.heroNear;
     model.lod1.visible = !this.heroNear;

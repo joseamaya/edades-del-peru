@@ -37,13 +37,13 @@ try {
     if (rings) rings.visible = false;
     if (g.heroMarkers) g.heroMarkers.group.visible = false;
     g.setSitePhase('inticancha');
-    g.spawnScriptedBuilding('mill', 0, 176, 192);
+    g.spawnScriptedBuilding('mill', 0, 266, 106);
     // The stone's raise already fires the ritual dust; do not queue a second burst.
-    g.raiseMemoryStone('ayar_auca', 174, 196, 'Piedra de Ayar Auca');
+    g.raiseMemoryStone('ayar_auca', 264, 106, 'Piedra de Ayar Auca');
     // The authored t_inticancha cue: the plaza at zoom 29, with the Act IV reveal.
     g.mission.applyEffect({
       type: 'camera',
-      pos: { dx: 171, dz: 193 },
+      pos: { dx: 261, dz: 103 },
       zoom: 29,
       seconds: 2.2,
       reveal: 45,

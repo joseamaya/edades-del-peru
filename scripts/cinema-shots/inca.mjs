@@ -7,9 +7,9 @@ export const INCA_SHOTS = [
       {
         id: 'cine-cueva',
         // The cave mouth in its rocky ridge, seen from the east: the Ayar party already on the stony path.
-        center: [44, 62],
-        eye: [34, 16, 10],
-        look: [-6, 2, -4],
+        center: [88, 248],
+        eye: [46, 26, -40],
+        look: [0, 4, 0],
         fov: 46,
         time: 0.42,
         stage: [],
@@ -17,14 +17,14 @@ export const INCA_SHOTS = [
       {
         id: 'cine-partida',
         // The pilgrimage on the road past Tambo Quiro, with Huanacaure's huaca and huts on the rise ahead.
-        center: [70, 98],
-        eye: [-14, 14, 24],
-        look: [16, 0, -4],
+        center: [138, 196],
+        eye: [-14, 14, 22],
+        look: [16, 0, -16],
         fov: 46,
         time: 0.42,
         stage: [
-          { kind: 'soldier', owner: 0, from: [66, 96], to: [78, 99], count: 7, rows: 1, face: [120, 106] },
-          { kind: 'worker', owner: 0, from: [58, 93], to: [65, 98], count: 6, rows: 2, face: [120, 106] },
+          { kind: 'soldier', owner: 0, from: [132, 202], to: [144, 197], count: 7, rows: 1, face: [170, 170] },
+          { kind: 'worker', owner: 0, from: [126, 205], to: [133, 200], count: 6, rows: 2, face: [170, 170] },
         ],
       },
     ],

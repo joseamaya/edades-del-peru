@@ -48,8 +48,9 @@ describe('campaign force contract', () => {
     try {
       expect(game.startBaseFor(0)).toBe(false);
       expect(game.openingUnitsFor(0), 'opening units default to the seat base flag').toBe(false);
-      expect(game.startBaseFor(1)).toBe(true);
-      expect(game.openingUnitsFor(1)).toBe(true);
+      // The valley ayllus are a scripted garrison: no skirmish town, no peasant crew.
+      expect(game.startBaseFor(1)).toBe(false);
+      expect(game.openingUnitsFor(1)).toBe(false);
       const workers = [...game.units.values()].filter((u) => u.owner === 0 && !u.dead && u.kind === UnitKind.WORKER);
       // Tambotoco's authored party is five workers, not five plus the generic four.
       expect(workers).toHaveLength(5);
