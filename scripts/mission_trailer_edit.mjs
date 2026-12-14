@@ -72,6 +72,44 @@ function titleCard(vertical) {
   const end = Math.min(plan.shots[0].seconds - 0.1, 3.6);
   const number = String(plan.number).padStart(2, '0');
   const max = width * 0.86;
+  // A hook (the Reel's question) takes the big line; the mission title follows it in gold.
+  if (plan.hook) {
+    const hook = fitText(plan.hook.toUpperCase(), { width: max, size: vertical ? 62 : 78, ratio: 0.58 });
+    const hookY = vertical ? 'h*0.26' : 'h*0.3';
+    const push = Math.round(hook.lines.length * hook.size * 1.18);
+    return [
+      text(`MISIÓN ${number} · ${plan.act}`, {
+        font: SANS,
+        size: Math.round(30 * k),
+        color: GOLD,
+        y: vertical ? 'h*0.2' : 'h*0.22',
+        from: 0.35,
+        to: end,
+        spacing: 1,
+        border: 2,
+      }),
+      ...hook.lines.map((line, i) =>
+        text(line, {
+          font: DISPLAY,
+          size: Math.round(hook.size),
+          y: `${hookY}+${i}*${Math.round(hook.size * 1.18)}`,
+          from: 0.45,
+          to: end,
+          pop: true,
+          border: 4,
+        }),
+      ),
+      text(plan.title.toUpperCase(), {
+        font: SANS,
+        size: Math.round(32 * k),
+        color: GOLD,
+        y: `${vertical ? 'h*0.3' : 'h*0.36'}+${push}`,
+        from: 0.75,
+        to: end,
+        border: 3,
+      }),
+    ];
+  }
   const title = fitText(plan.title.toUpperCase(), { width: max, size: vertical ? 74 : 100, ratio: 0.58 });
   const place = fitText(plan.place.toUpperCase(), { width: max, size: Math.round(26 * k), ratio: 0.65 });
   const titleY = vertical ? 'h*0.245' : 'h*0.33';
@@ -120,9 +158,24 @@ function titleCard(vertical) {
 function captions(vertical) {
   const out = [];
   segments.forEach((seg, i) => {
-    if (!seg.caption && !seg.subtitle && !seg.texts?.length) return;
+    if (!seg.caption && !seg.subtitle && !seg.texts?.length && !seg.chapter) return;
     const from = seg.t + 0.12;
     const to = seg.t + seg.seconds - 0.08;
+    // Chapter marker ("3/6 · EL AGUA") at the top while its block plays.
+    if (seg.chapter) {
+      out.push(
+        text(seg.chapter.toUpperCase(), {
+          font: SANS,
+          size: vertical ? 26 : 28,
+          color: GOLD,
+          y: vertical ? 'h*0.16' : 'h*0.14',
+          from,
+          to,
+          spacing: 1,
+          border: 2,
+        }),
+      );
+    }
     // Free lines of a story clip (title, one didactic line, source), each fitted to the frame.
     for (const entry of seg.texts ?? []) {
       const fit = fitText(entry.str, {
