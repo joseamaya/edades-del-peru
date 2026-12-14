@@ -261,6 +261,765 @@
           ]
         }
       ]
+    },
+    "m2_chavin": {
+      "number": 2,
+      "act": "CULTURAS PREINCAS",
+      "title": "Chavín de Huántar: la piedra y el agua",
+      "place": "Chavín de Huántar · c. 1200–400 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "rios-1",
+          "seconds": 6.5,
+          "time": 0.34,
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 40, "height": 26, "azimuth": 20, "lookHeight": 2 },
+            "to": { "dist": 32, "height": 21, "azimuth": 8, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "canal", "dx": -4, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "CHAVÍN DE HUÁNTAR · DOS RÍOS", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "El Wacheqsa y el Mosna se unen a 3180 msnm.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Rick lee esa confluencia como un lugar elegido.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "rios-2",
+          "seconds": 6.5,
+          "time": 0.38,
+          "anchor": "opening",
+          "camera": {
+            "from": { "dist": 36, "height": 24, "azimuth": -14, "lookHeight": 2 },
+            "to": { "dist": 28, "height": 19, "azimuth": -4, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "opening", "dx": -6, "dz": 5, "toDx": 4, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Entre los ríos y las montañas creció el centro ceremonial.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: UNESCO 330 · Rick et al. (2009)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "etapas-1",
+          "seconds": 6.5,
+          "time": 0.44,
+          "phases": [[0, "community"], [0.4, "separate_mound"], [0.75, "expansion"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 40, "height": 26, "azimuth": -24, "lookHeight": 3 },
+            "to": { "dist": 30, "height": 20, "azimuth": -10, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "CHAVÍN · LAS ETAPAS", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "El centro creció en muchas fases superpuestas.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Kembel propone cinco etapas, del montículo separado al mantenimiento.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "etapas-2",
+          "seconds": 6.5,
+          "time": 0.48,
+          "phases": [[0, "consolidation"], [0.5, "plazas"], [0.85, "black_white"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 34, "height": 22, "azimuth": 14, "lookHeight": 3 },
+            "to": { "dist": 26, "height": 17, "azimuth": 2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -7, "dz": 9, "toDx": 5, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Plataformas, plazas y galerías se sumaron una a una.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Kembel (2001, 2008) · Burger (2019)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "lanzon-1",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [[0, "black_white"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 22, "height": 12, "azimuth": 10, "lookHeight": 3 },
+            "to": { "dist": 16, "height": 9, "azimuth": 0, "lookHeight": 4 }
+          },
+          "fov": 42,
+          "rows": [
+            { "kind": "priest", "owner": 0, "count": 3, "anchor": "site", "dx": -2, "dz": 6, "toDx": 2, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "CHAVÍN · EL LANZÓN", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Bajo las plazas corren galerías y ductos de ventilación.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "El Lanzón está empotrado en una cámara cruciforme.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "lanzon-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [[0, "black_white"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 26, "height": 16, "azimuth": -16, "lookHeight": 4 },
+            "to": { "dist": 20, "height": 12, "azimuth": -4, "lookHeight": 5 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "priest", "owner": 0, "count": 2, "anchor": "site", "dx": 0, "dz": 7, "toDx": 0, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "site", "dx": -4, "dz": 8, "toDx": 4, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Especialistas rituales guiaban los ritos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: Rick et al. (1998)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "agua-1",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [[0, "black_white"]],
+          "canal": "open",
+          "canalAt": 0.4,
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 30, "height": 20, "azimuth": 24, "lookHeight": 1 },
+            "to": { "dist": 24, "height": 16, "azimuth": 10, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "canal", "dx": -4, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "CHAVÍN · EL AGUA", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Los canales drenaban la lluvia de la estación húmeda.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "La compuerta se abre para dejar salir el agua.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "agua-2",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [[0, "black_white"]],
+          "canal": "closed",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 26, "height": 18, "azimuth": -18, "lookHeight": 1 },
+            "to": { "dist": 20, "height": 14, "azimuth": -6, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Que también servían al rito es una interpretación plausible.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: Bustamante, Crousillat y Rick (2021)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "peregrinos-1",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [[0, "apogee"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 44, "height": 28, "azimuth": -18, "lookHeight": 3 },
+            "to": { "dist": 34, "height": 22, "azimuth": -6, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 12, "anchor": "site", "dx": -9, "dz": 9, "toDx": 7, "toDz": -7, "order": "move" }
+          ],
+          "texts": [
+            { "str": "CHAVÍN · PEREGRINOS", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Chavín fue centro ceremonial y de peregrinaje.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Los pututos de Strombus están documentados como objetos.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "peregrinos-2",
+          "seconds": 6.5,
+          "time": 0.64,
+          "phases": [[0, "apogee"]],
+          "objectives": { "through": "a4_mercado" },
+          "stock": { "wood": 500, "stone": 500, "food": 500, "silver": 500 },
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 30, "height": 18, "azimuth": -10, "lookHeight": 2 },
+            "to": { "dist": 24, "height": 14, "azimuth": 0, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "objective", "dx": -4, "dz": 5, "toDx": 4, "toDz": -4, "order": "move", "select": true },
+            { "kind": "priest", "owner": 0, "count": 2, "anchor": "objective", "dx": 2, "dz": 7, "toDx": -2, "toDz": -3, "order": "move" }
+          ],
+          "build": [{ "kind": "market", "anchor": "objective", "dx": 0, "dz": 0, "search": 18, "from": 0.05, "to": 1 }],
+          "texts": [
+            { "str": "La acústica de los pututos es interpretación, no registro.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: UNESCO 330 · CCRMA Stanford", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "declive-1",
+          "seconds": 6.5,
+          "time": 0.72,
+          "phases": [[0, "decline"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 36, "height": 22, "azimuth": 8, "lookHeight": 3 },
+            "to": { "dist": 28, "height": 17, "azimuth": -4, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "CHAVÍN · EL DECLIVE", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Hacia 500–400 a.C. dejó de ser centro ceremonial.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Las causas se debaten: no hay guerra documentada en ese final.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "declive-2",
+          "seconds": 6.5,
+          "time": 0.74,
+          "phases": [[0, "decline"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 30, "height": 18, "azimuth": -14, "lookHeight": 3 },
+            "to": { "dist": 24, "height": 14, "azimuth": -2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "La comunidad siguió en el valle; su arte pasó a las tradiciones regionales.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Burger (2019) · Rick et al. (2009)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        }
+      ]
+    },
+    "m3_moche_recuay": {
+      "number": 3,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Frontera de los Valles",
+      "place": "Valle de Moche · c. 300–650 d.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "huacas-1",
+          "seconds": 6.5,
+          "time": 0.42,
+          "phases": [[0, "old_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 44, "height": 28, "azimuth": -22, "lookHeight": 3 },
+            "to": { "dist": 34, "height": 22, "azimuth": -8, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "HUACAS DEL SOL Y DE LA LUNA", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "En el valle de Moche, al pie del Cerro Blanco.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Las huacas se alzan en la margen sur del río.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "huacas-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [[0, "new_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 38, "height": 24, "azimuth": 16, "lookHeight": 3 },
+            "to": { "dist": 30, "height": 19, "azimuth": 4, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "soldier", "owner": 0, "count": 5, "anchor": "site", "dx": -7, "dz": 9, "toDx": 5, "toDz": -4, "order": "move" },
+            { "kind": "musketeer", "owner": 0, "count": 3, "anchor": "site", "dx": 2, "dz": 8, "toDx": -2, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "La Huaca de la Luna es una reconstrucción de templos superpuestos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Uceda y Morales (2010) · Chapdelaine (2011)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "templo-1",
+          "seconds": 6.5,
+          "time": 0.46,
+          "phases": [[0, "old_temple"], [0.5, "adobe_yard"], [1, "new_temple_fill"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 32, "height": 20, "azimuth": -14, "lookHeight": 3 },
+            "to": { "dist": 24, "height": 15, "azimuth": -2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "UN TEMPLO SOBRE OTRO", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Cada templo se rellenaba y se cubría con uno nuevo.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Los adobes marcados están documentados.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "templo-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [[0, "new_temple_fill"], [0.7, "new_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 28, "height": 18, "azimuth": 12, "lookHeight": 3 },
+            "to": { "dist": 22, "height": 14, "azimuth": 0, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "El tendal de adobes es una abstracción del juego.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Uceda y Morales (2010) · Hastings y Moseley (1975)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "agua-1",
+          "seconds": 6.5,
+          "time": 0.48,
+          "canal": "open",
+          "canalAt": 0.4,
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 32, "height": 20, "azimuth": 24, "lookHeight": 1 },
+            "to": { "dist": 24, "height": 16, "azimuth": 10, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "EL AGUA Y LOS CANALES", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Los canales del valle llevaban el agua a los campos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "La compuerta se abre para regar.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "agua-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": { "dist": 26, "height": 17, "azimuth": -16, "lookHeight": 1 },
+            "to": { "dist": 20, "height": 13, "azimuth": -4, "lookHeight": 1 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Controlar el agua fue parte del poder en los valles.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: arqueología moche", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "frontera-1",
+          "seconds": 6.5,
+          "time": 0.55,
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 36, "height": 22, "azimuth": -20, "lookHeight": 2 },
+            "to": { "dist": 28, "height": 17, "azimuth": -8, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "soldier", "owner": 0, "count": 8, "anchor": "base", "dx": -6, "dz": 8, "toDx": 6, "toDz": -6, "order": "attack_move" },
+            { "kind": "musketeer", "owner": 0, "count": 4, "anchor": "base", "dx": 2, "dz": 10, "toDx": -2, "toDz": -6, "order": "attack_move" }
+          ],
+          "texts": [
+            { "str": "LA FRONTERA CON RECUAY", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Moche y Recuay fueron pueblos coetáneos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Su interacción tuvo un componente bélico.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "frontera-2",
+          "seconds": 6.5,
+          "time": 0.58,
+          "phases": [[0, "new_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 34, "height": 20, "azimuth": 14, "lookHeight": 2 },
+            "to": { "dist": 26, "height": 16, "azimuth": 2, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "soldier", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 4, "toDz": -4, "order": "attack_move", "immortal": true },
+            { "kind": "recuay_warrior", "owner": 1, "count": 8, "anchor": "site", "dx": 8, "dz": -8, "toDx": -4, "toDz": 4, "order": "attack_move", "immortal": true }
+          ],
+          "texts": [
+            { "str": "Hay sitios defensivos en Santa y Nepeña; el juego acerca ese frente.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Proulx (1982) · Lau (2004)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "intercambio-1",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [[0, "new_temple"]],
+          "stock": { "wood": 500, "stone": 500, "food": 500, "silver": 500 },
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 30, "height": 18, "azimuth": -12, "lookHeight": 2 },
+            "to": { "dist": 24, "height": 14, "azimuth": 0, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "base", "dx": -4, "dz": 4, "toDx": 4, "toDz": -4, "order": "move", "select": true },
+            { "kind": "soldier", "owner": 0, "count": 3, "anchor": "base", "dx": 4, "dz": 6, "toDx": -4, "toDz": -4, "order": "move" }
+          ],
+          "build": [{ "kind": "market", "anchor": "base", "dx": 10, "dz": -8, "search": 16, "from": 0.05, "to": 1 }],
+          "texts": [
+            { "str": "EL INTERCAMBIO DE ÉLITE", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Circulaban metal y cerámica entre élites y talleres.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "La Plaza de intercambio del núcleo urbano.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "intercambio-2",
+          "seconds": 6.5,
+          "time": 0.62,
+          "phases": [[0, "new_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 28, "height": 17, "azimuth": 18, "lookHeight": 2 },
+            "to": { "dist": 22, "height": 13, "azimuth": 6, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "El juego representa intercambio, no una ofrenda.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Lau (2004) · dossier Moche", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "final-1",
+          "seconds": 6.5,
+          "time": 0.72,
+          "phases": [[0, "new_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 40, "height": 26, "azimuth": 6, "lookHeight": 3 },
+            "to": { "dist": 30, "height": 20, "azimuth": -6, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "LA FRAGMENTACIÓN", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "El poder moche del sur se fragmentó hacia 800–850 d.C.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Los señores del valle habían dominado los valles del sur.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "final-2",
+          "seconds": 6.5,
+          "time": 0.74,
+          "phases": [[0, "new_temple"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 30, "height": 18, "azimuth": 10, "lookHeight": 3 },
+            "to": { "dist": 64, "height": 34, "azimuth": -10, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Fuente: Chapdelaine (2011)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 0.5 }
+          ]
+        }
+      ]
+    },
+    "m4_wari": {
+      "number": 4,
+      "act": "CULTURAS PREINCAS",
+      "title": "El Horizonte Medio",
+      "place": "Ayacucho · c. 600–1000 d.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "estados-1",
+          "seconds": 6.5,
+          "time": 0.4,
+          "phases": [[0, "capital"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 44, "height": 28, "azimuth": -20, "lookHeight": 3 },
+            "to": { "dist": 34, "height": 22, "azimuth": -8, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "EL HORIZONTE MEDIO", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Wari y Tiahuanaco fueron estados coetáneos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Compartieron el culto al dios de los báculos.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "estados-2",
+          "seconds": 6.5,
+          "time": 0.44,
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 38, "height": 24, "azimuth": 14, "lookHeight": 3 },
+            "to": { "dist": 30, "height": 19, "azimuth": 2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "base", "dx": -6, "dz": 6, "toDx": 6, "toDz": -4, "order": "move" },
+            { "kind": "wari_guardian", "owner": 0, "count": 1, "anchor": "base", "dx": 2, "dz": 8, "toDx": -2, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "La competencia fue por territorio e influencia, no una guerra inventada.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Williams (2001) · Schreiber (1992)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "capital-1",
+          "seconds": 6.5,
+          "time": 0.48,
+          "phases": [[0, "capital"], [0.6, "patio_works"], [1, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 34, "height": 22, "azimuth": 16, "lookHeight": 3 },
+            "to": { "dist": 26, "height": 17, "azimuth": 2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 8, "anchor": "site", "dx": -8, "dz": 10, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "LA CAPITAL WARI", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "La capital se levantó en el valle de Ayacucho.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "El juego sintetiza sus sectores documentados.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "capital-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 30, "height": 20, "azimuth": -14, "lookHeight": 3 },
+            "to": { "dist": 23, "height": 15, "azimuth": -2, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Templo en D, grupos de patio y cámaras megalíticas.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuentes: Isbell y McEwan (1991) · Ochatoma y Cabrera (2002)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "andenes-1",
+          "seconds": 6.5,
+          "time": 0.46,
+          "stock": { "wood": 500, "stone": 500, "food": 500 },
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 34, "height": 22, "azimuth": -16, "lookHeight": 2 },
+            "to": { "dist": 26, "height": 17, "azimuth": -4, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 5, "anchor": "base", "dx": -4, "dz": 4, "toDx": 4, "toDz": -4, "order": "move", "select": true }
+          ],
+          "build": [{ "kind": "farm", "anchor": "base", "dx": 10, "dz": 8, "search": 14, "from": 0.05, "to": 1 }],
+          "texts": [
+            { "str": "ANDENES Y SUMINISTROS", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Los andenes y la agricultura sostuvieron a la capital.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "El valle es semiárido; el riego hizo posibles los cultivos.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "andenes-2",
+          "seconds": 6.5,
+          "time": 0.48,
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 30, "height": 19, "azimuth": 10, "lookHeight": 2 },
+            "to": { "dist": 24, "height": 15, "azimuth": -2, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "base", "dx": -6, "dz": 4, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "La base del jugador es Conchopata, en Ayacucho.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: dossier Wari · Pulgar Vidal (1987)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "red-1",
+          "seconds": 6.5,
+          "time": 0.52,
+          "anchor": "base",
+          "camera": {
+            "from": { "dist": 40, "height": 24, "azimuth": -18, "lookHeight": 2 },
+            "to": { "dist": 30, "height": 18, "azimuth": -6, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "caravan", "owner": 0, "count": 4, "anchor": "base", "dx": -6, "dz": 8, "toDx": 8, "toDz": -6, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "base", "dx": -10, "dz": 4, "toDx": 8, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "LA RED DE CENTROS", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Wari desplegó centros provinciales y caminos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Los caminos unían la capital con las provincias.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "red-2",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 34, "height": 20, "azimuth": 12, "lookHeight": 2 },
+            "to": { "dist": 26, "height": 15, "azimuth": 0, "lookHeight": 2 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "caravan", "owner": 0, "count": 3, "anchor": "site", "dx": -6, "dz": 8, "toDx": 6, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Se proponen como precursores del Qhapaq Ñan.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: Schreiber (1992)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "dios-1",
+          "seconds": 6.5,
+          "time": 0.58,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 26, "height": 16, "azimuth": -12, "lookHeight": 3 },
+            "to": { "dist": 20, "height": 12, "azimuth": -2, "lookHeight": 3 }
+          },
+          "fov": 42,
+          "rows": [
+            { "kind": "priest", "owner": 0, "count": 3, "anchor": "site", "dx": -2, "dz": 6, "toDx": 2, "toDz": -4, "order": "move" }
+          ],
+          "texts": [
+            { "str": "EL DIOS DE LOS BÁCULOS", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Su culto se difundió por los Andes centrales.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "La iconografía se comparte con Tiahuanaco.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "dios-2",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 30, "height": 19, "azimuth": 8, "lookHeight": 3 },
+            "to": { "dist": 24, "height": 14, "azimuth": -2, "lookHeight": 3 }
+          },
+          "fov": 44,
+          "rows": [
+            { "kind": "priest", "owner": 0, "count": 2, "anchor": "site", "dx": 0, "dz": 7, "toDx": 0, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "site", "dx": -4, "dz": 8, "toDx": 4, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "No hay una guerra única documentada Wari–Tiahuanaco.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: iconografía compartida Wari–Tiahuanaco", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+          ]
+        },
+        {
+          "name": "final-1",
+          "seconds": 6.5,
+          "time": 0.72,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 40, "height": 26, "azimuth": 6, "lookHeight": 3 },
+            "to": { "dist": 30, "height": 20, "azimuth": -6, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "EL COLAPSO", "size": 24, "color": "gold", "y": "h*0.2" },
+            { "str": "Hacia 1000–1100 d.C., ambos estados colapsaron.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Dio paso al Intermedio Tardío.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+          ]
+        },
+        {
+          "name": "final-2",
+          "seconds": 6.5,
+          "time": 0.74,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": { "dist": 32, "height": 19, "azimuth": 10, "lookHeight": 3 },
+            "to": { "dist": 66, "height": 36, "azimuth": -10, "lookHeight": 3 }
+          },
+          "fov": 46,
+          "v": { "keep": true },
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -8, "dz": 10, "toDx": 5, "toDz": -3, "order": "move" }
+          ],
+          "texts": [
+            { "str": "Fuente: dossier Wari–Tiahuanaco", "size": 26, "color": "soft", "y": "h*0.86", "delay": 0.5 }
+          ]
+        }
+      ]
     }
   }
 }
