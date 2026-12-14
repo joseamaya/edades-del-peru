@@ -85,7 +85,8 @@ export async function stageShot(page, shot, { vertical }) {
         for (const id of shot.objectives.complete ?? []) g.mission.objState.set(id, 'completed');
         if (shot.objectives.activate) g.mission.objState.set(shot.objectives.activate, 'activo');
       }
-      if (shot.canal) {
+      // `canalAt` opens or closes the gate during the shot (a story shows the moment, not the result).
+      if (shot.canal && shot.canalAt === undefined) {
         const open = shot.canal === 'open';
         if (g.isCanalOpen() !== open) g.toggleCanal();
       }
@@ -177,6 +178,11 @@ export async function stageShot(page, shot, { vertical }) {
         if (current && current !== window.__lastPhase) {
           window.__lastPhase = current;
           g.setSitePhase(current);
+        }
+        if (shot.canal && shot.canalAt !== undefined && k >= shot.canalAt && !window.__canalDone) {
+          window.__canalDone = true;
+          const open = shot.canal === 'open';
+          if (g.isCanalOpen() !== open) g.toggleCanal();
         }
       };
 
@@ -462,10 +468,13 @@ export async function stageShot(page, shot, { vertical }) {
             p[1] + (q[1] - p[1]) * 0.2,
             p[2] + (q[2] - p[2]) * 0.28,
           ];
+          // `v.keep` is the wide vertical: the tall cut keeps the 16:9 eye and look instead of stepping in,
+          // so an establishing shot still shows the city and the landscape around it.
+          const keep = vertical && shot.v?.keep;
           const eye =
             vertical && shot.v?.eye
               ? shot.v.eye
-              : vertical
+              : vertical && !keep
                 ? [close(shot.eye[0], shot.look[0]), close(shot.eye[1], shot.look[1])]
                 : shot.eye;
           const look = vertical && shot.v?.look ? shot.v.look : shot.look;
@@ -526,7 +535,7 @@ export async function filmShot(page, shot, dir) {
         window.__cam(k);
         g.runtime.frameShadows();
         g.runtime.render();
-        return hud ? null : g.renderer.domElement.toDataURL('image/jpeg', 0.93);
+        return hud ? null : g.renderer.domElement.toDataURL('image/jpeg', 0.97);
       },
       { k, hud: !!shot.hud },
     );

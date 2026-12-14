@@ -1,0 +1,2936 @@
+{
+  "fps": 30,
+  "music": "rise",
+  "end": {
+    "seconds": 5,
+    "title": "EDADES DEL PERÚ",
+    "tagline": "ESTRATEGIA HISTÓRICA EN TIEMPO REAL",
+    "line": "Fuentes completas en el texto del post",
+    "cta": "JUEGA GRATIS EN TU NAVEGADOR",
+    "url": "joseamaya.github.io/edades-del-peru"
+  },
+  "missions": {
+    "m1_caral": {
+      "number": 1,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Ciudad Sagrada",
+      "place": "Caral · c. 3000–1800 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "shicras-1",
+          "seconds": 6.5,
+          "time": 0.52,
+          "phases": [
+            [
+              0,
+              "foundation"
+            ],
+            [
+              0.35,
+              "fill"
+            ],
+            [
+              0.75,
+              "finished"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 32,
+              "height": 22,
+              "azimuth": -34,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 26,
+              "height": 18,
+              "azimuth": -22,
+              "lookHeight": 2
+            }
+          },
+          "fov": 42,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 8,
+              "toDx": 5,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Las shicras eran bolsas tejidas con fibra vegetal.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.7,
+              "until": 6.4
+            }
+          ]
+        },
+        {
+          "name": "shicras-2",
+          "seconds": 6.5,
+          "time": 0.52,
+          "phases": [
+            [
+              0,
+              "fill"
+            ],
+            [
+              0.6,
+              "finished"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 16,
+              "azimuth": 12,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 20,
+              "height": 12,
+              "azimuth": 2,
+              "lookHeight": 1
+            }
+          },
+          "fov": 42,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 7,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Se llenaban de piedras y servían de relleno en las pirámides.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.3,
+              "until": 3.3
+            },
+            {
+              "str": "Al moverse las piedras, absorbían la fuerza de los sismos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
+            }
+          ],
+          "chapter": "1/6 · SHICRAS"
+        },
+        {
+          "name": "piramides-1",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [
+            [
+              0,
+              "foundation"
+            ],
+            [
+              0.4,
+              "fill"
+            ],
+            [
+              0.75,
+              "finished"
+            ],
+            [
+              1,
+              "in_use"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 50,
+              "height": 32,
+              "azimuth": -28,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 40,
+              "height": 26,
+              "azimuth": -14,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Cada pirámide crecía por capas: una plataforma sobre otra.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Antes de continuar, enterraban la etapa anterior con ofrendas quemadas.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "2/6 · PIRÁMIDES"
+        },
+        {
+          "name": "piramides-2",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [
+            [
+              0,
+              "fill"
+            ],
+            [
+              0.5,
+              "finished"
+            ],
+            [
+              0.85,
+              "in_use"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 20,
+              "azimuth": 16,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 26,
+              "height": 16,
+              "azimuth": 4,
+              "lookHeight": 3
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Caral llegó a tener seis pirámides escalonadas y plazas circulares hundidas.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "canal-1",
+          "seconds": 6.5,
+          "time": 0.45,
+          "canal": "open",
+          "canalAt": 0.35,
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": 24,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 28,
+              "height": 18,
+              "azimuth": 12,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "canal",
+              "dx": -3,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El río Supe es irregular: hay temporadas sin agua.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Con canales, el valle regaba algodón, zapallo y otros cultivos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "3/6 · CANAL"
+        },
+        {
+          "name": "canal-2",
+          "seconds": 6.5,
+          "time": 0.45,
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": -18,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 24,
+              "height": 16,
+              "azimuth": -6,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "canal",
+              "dx": -3,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El agua unía a los pescadores de la costa con los agricultores del valle.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "pesca-1",
+          "seconds": 6.5,
+          "time": 0.28,
+          "phases": [
+            [
+              0,
+              "aspero"
+            ]
+          ],
+          "objectives": {
+            "through": "a1_pesca"
+          },
+          "anchor": "objective",
+          "warmup": 3,
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": 16,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 24,
+              "height": 16,
+              "azimuth": 4,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "objective",
+              "dx": 3,
+              "dz": 1,
+              "toDx": -3,
+              "toDz": -2,
+              "order": "gather",
+              "gather": "fishing"
+            }
+          ],
+          "texts": [
+            {
+              "str": "En Áspero pescaban anchoveta con redes de algodón.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "El algodón no crece en la playa: llegaba del valle.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "4/6 · PESCA"
+        },
+        {
+          "name": "pesca-2",
+          "seconds": 6.5,
+          "time": 0.3,
+          "phases": [
+            [
+              0,
+              "aspero"
+            ]
+          ],
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": -10,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 26,
+              "height": 17,
+              "azimuth": 2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "base",
+              "dx": -6,
+              "dz": 4,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El pescado seco subía al valle; el algodón bajaba a la costa.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "feria-1",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [
+            [
+              0,
+              "in_use"
+            ]
+          ],
+          "objectives": {
+            "through": "a3_feria"
+          },
+          "anchor": "objective",
+          "camera": {
+            "from": {
+              "dist": 22,
+              "height": 9,
+              "azimuth": -15,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 16,
+              "height": 7,
+              "azimuth": -3,
+              "lookHeight": 2
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "merchant",
+              "owner": 0,
+              "count": 5,
+              "anchor": "objective",
+              "dx": -6,
+              "dz": 6,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "objective",
+              "dx": -10,
+              "dz": 2,
+              "toDx": 8,
+              "toDz": 2,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "En las plazas de Caral Alto quedan huellas de postes de tiendas.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Allí se celebraban ferias durante el calendario festivo.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "5/6 · FERIA"
+        },
+        {
+          "name": "feria-2",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [
+            [
+              0,
+              "in_use"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 24,
+              "azimuth": 8,
+              "lookHeight": 4
+            },
+            "to": {
+              "dist": 30,
+              "height": 18,
+              "azimuth": -4,
+              "lookHeight": 4
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Llegaban comerciantes y peregrinos de toda el área norcentral.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "fuego-1",
+          "seconds": 6.5,
+          "time": 0.68,
+          "phases": [
+            [
+              0,
+              "in_use"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 16,
+              "azimuth": 26,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 20,
+              "height": 13,
+              "azimuth": 12,
+              "lookHeight": 4
+            }
+          },
+          "fov": 42,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 3,
+              "anchor": "site",
+              "dx": 0,
+              "dz": 7,
+              "toDx": 0,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Había altares del fuego sagrado, como el de la Pirámide Mayor.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Los sacerdotes dirigían los ritos; según Shady, la religión unía a la sociedad.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "6/6 · FUEGO"
+        },
+        {
+          "name": "fuego-2",
+          "seconds": 6.5,
+          "time": 0.68,
+          "phases": [
+            [
+              0,
+              "in_use"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 32,
+              "height": 20,
+              "azimuth": -20,
+              "lookHeight": 4
+            },
+            "to": {
+              "dist": 24,
+              "height": 15,
+              "azimuth": -8,
+              "lookHeight": 4
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 2,
+              "anchor": "site",
+              "dx": 0,
+              "dz": 7,
+              "toDx": 0,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Se han hallado 32 flautas y 38 cornetas de hueso.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        }
+      ],
+      "hook": "¿Cómo se levantó una ciudad hace 5000 años?",
+      "sources": [
+        "Fuentes: Shady Solís (ZAC); Shady, Haas y Creamer (2001);",
+        "UNESCO/ICOMOS 1269; Imperial College London."
+      ]
+    },
+    "m2_chavin": {
+      "number": 2,
+      "act": "CULTURAS PREINCAS",
+      "title": "Chavín de Huántar: la piedra y el agua",
+      "place": "Chavín de Huántar · c. 1200–400 a.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "rios-1",
+          "seconds": 6.5,
+          "time": 0.34,
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 26,
+              "azimuth": 20,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 32,
+              "height": 21,
+              "azimuth": 8,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "canal",
+              "dx": -4,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El Wacheqsa y el Mosna se unen a 3180 msnm.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.7,
+              "until": 6.4
+            }
+          ]
+        },
+        {
+          "name": "rios-2",
+          "seconds": 6.5,
+          "time": 0.38,
+          "anchor": "opening",
+          "camera": {
+            "from": {
+              "dist": 36,
+              "height": 24,
+              "azimuth": -14,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 28,
+              "height": 19,
+              "azimuth": -4,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "opening",
+              "dx": -6,
+              "dz": 5,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Rick lee esa confluencia como un lugar elegido.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.3,
+              "until": 3.3
+            },
+            {
+              "str": "Entre los ríos y las montañas creció el centro ceremonial.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
+            }
+          ],
+          "chapter": "1/6 · DOS RÍOS"
+        },
+        {
+          "name": "etapas-1",
+          "seconds": 6.5,
+          "time": 0.44,
+          "phases": [
+            [
+              0,
+              "community"
+            ],
+            [
+              0.4,
+              "separate_mound"
+            ],
+            [
+              0.75,
+              "expansion"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 26,
+              "azimuth": -24,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": -10,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El centro creció en muchas fases superpuestas.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Kembel propone cinco etapas, del montículo separado al mantenimiento.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "2/6 · ETAPAS"
+        },
+        {
+          "name": "etapas-2",
+          "seconds": 6.5,
+          "time": 0.48,
+          "phases": [
+            [
+              0,
+              "consolidation"
+            ],
+            [
+              0.5,
+              "plazas"
+            ],
+            [
+              0.85,
+              "black_white"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": 14,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 26,
+              "height": 17,
+              "azimuth": 2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -7,
+              "dz": 9,
+              "toDx": 5,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Plataformas, plazas y galerías se sumaron una a una.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "lanzon-1",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [
+            [
+              0,
+              "black_white"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 22,
+              "height": 12,
+              "azimuth": 10,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 16,
+              "height": 9,
+              "azimuth": 0,
+              "lookHeight": 4
+            }
+          },
+          "fov": 42,
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 3,
+              "anchor": "site",
+              "dx": -2,
+              "dz": 6,
+              "toDx": 2,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Bajo las plazas corren galerías y ductos de ventilación.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "El Lanzón está empotrado en una cámara cruciforme.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "3/6 · LANZÓN"
+        },
+        {
+          "name": "lanzon-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [
+            [
+              0,
+              "black_white"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 16,
+              "azimuth": -16,
+              "lookHeight": 4
+            },
+            "to": {
+              "dist": 20,
+              "height": 12,
+              "azimuth": -4,
+              "lookHeight": 5
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 2,
+              "anchor": "site",
+              "dx": 0,
+              "dz": 7,
+              "toDx": 0,
+              "toDz": -3,
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "site",
+              "dx": -4,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Especialistas rituales guiaban los ritos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "agua-1",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [
+            [
+              0,
+              "black_white"
+            ]
+          ],
+          "canal": "open",
+          "canalAt": 0.4,
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": 24,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 24,
+              "height": 16,
+              "azimuth": 10,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "canal",
+              "dx": -4,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Los canales drenaban la lluvia de la estación húmeda.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "La compuerta se abre para dejar salir el agua.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "4/6 · AGUA"
+        },
+        {
+          "name": "agua-2",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [
+            [
+              0,
+              "black_white"
+            ]
+          ],
+          "canal": "closed",
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 18,
+              "azimuth": -18,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 20,
+              "height": 14,
+              "azimuth": -6,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "canal",
+              "dx": -3,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Que también servían al rito es una interpretación plausible.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "peregrinos-1",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [
+            [
+              0,
+              "apogee"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 44,
+              "height": 28,
+              "azimuth": -18,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": -6,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "anchor": "site",
+              "dx": -9,
+              "dz": 9,
+              "toDx": 7,
+              "toDz": -7,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Chavín fue centro ceremonial y de peregrinaje.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Los pututos de Strombus están documentados como objetos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "5/6 · PEREGRINOS"
+        },
+        {
+          "name": "peregrinos-2",
+          "seconds": 6.5,
+          "time": 0.64,
+          "phases": [
+            [
+              0,
+              "apogee"
+            ]
+          ],
+          "objectives": {
+            "through": "a4_mercado"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500,
+            "silver": 500
+          },
+          "anchor": "objective",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 18,
+              "azimuth": -10,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 24,
+              "height": 14,
+              "azimuth": 0,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "objective",
+              "dx": -4,
+              "dz": 5,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 2,
+              "anchor": "objective",
+              "dx": 2,
+              "dz": 7,
+              "toDx": -2,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "build": [
+            {
+              "kind": "market",
+              "anchor": "objective",
+              "dx": 0,
+              "dz": 0,
+              "search": 18,
+              "from": 0.05,
+              "to": 1
+            }
+          ],
+          "texts": [
+            {
+              "str": "La acústica de los pututos es interpretación, no registro.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "declive-1",
+          "seconds": 6.5,
+          "time": 0.72,
+          "phases": [
+            [
+              0,
+              "decline"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 36,
+              "height": 22,
+              "azimuth": 8,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 28,
+              "height": 17,
+              "azimuth": -4,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 5,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Hacia 500–400 a.C. dejó de ser centro ceremonial.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Las causas se debaten: no hay guerra documentada en ese final.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "6/6 · DECLIVE"
+        },
+        {
+          "name": "declive-2",
+          "seconds": 6.5,
+          "time": 0.74,
+          "phases": [
+            [
+              0,
+              "decline"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 18,
+              "azimuth": -14,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 24,
+              "height": 14,
+              "azimuth": -2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "La comunidad siguió en el valle; su arte pasó a las tradiciones regionales.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        }
+      ],
+      "hook": "¿Por qué un templo entre dos ríos y montañas?",
+      "sources": [
+        "Fuentes: UNESCO 330; Rick et al. (1998, 2009);",
+        "Burger (2019); Kembel (2001, 2008); CCRMA Stanford."
+      ]
+    },
+    "m3_moche_recuay": {
+      "number": 3,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Frontera de los Valles",
+      "place": "Valle de Moche · c. 300–650 d.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "huacas-1",
+          "seconds": 6.5,
+          "time": 0.42,
+          "phases": [
+            [
+              0,
+              "old_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 44,
+              "height": 28,
+              "azimuth": -22,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": -8,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "En el valle de Moche, al pie del Cerro Blanco.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.7,
+              "until": 6.4
+            }
+          ]
+        },
+        {
+          "name": "huacas-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [
+            [
+              0,
+              "new_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 38,
+              "height": 24,
+              "azimuth": 16,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 30,
+              "height": 19,
+              "azimuth": 4,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 5,
+              "anchor": "site",
+              "dx": -7,
+              "dz": 9,
+              "toDx": 5,
+              "toDz": -4,
+              "order": "move"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 0,
+              "count": 3,
+              "anchor": "site",
+              "dx": 2,
+              "dz": 8,
+              "toDx": -2,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Las huacas se alzan en la margen sur del río.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.3,
+              "until": 3.3
+            },
+            {
+              "str": "La Huaca de la Luna es una reconstrucción de templos superpuestos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
+            }
+          ],
+          "chapter": "1/6 · HUACAS"
+        },
+        {
+          "name": "templo-1",
+          "seconds": 6.5,
+          "time": 0.46,
+          "phases": [
+            [
+              0,
+              "old_temple"
+            ],
+            [
+              0.5,
+              "adobe_yard"
+            ],
+            [
+              1,
+              "new_temple_fill"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 32,
+              "height": 20,
+              "azimuth": -14,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 24,
+              "height": 15,
+              "azimuth": -2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Cada templo se rellenaba y se cubría con uno nuevo.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Los adobes marcados están documentados.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "2/6 · TEMPLO"
+        },
+        {
+          "name": "templo-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [
+            [
+              0,
+              "new_temple_fill"
+            ],
+            [
+              0.7,
+              "new_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 28,
+              "height": 18,
+              "azimuth": 12,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 22,
+              "height": 14,
+              "azimuth": 0,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El tendal de adobes es una abstracción del juego.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "agua-1",
+          "seconds": 6.5,
+          "time": 0.48,
+          "canal": "open",
+          "canalAt": 0.4,
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 32,
+              "height": 20,
+              "azimuth": 24,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 24,
+              "height": 16,
+              "azimuth": 10,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "canal",
+              "dx": -3,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Los canales del valle llevaban el agua a los campos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "La compuerta se abre para regar.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "3/6 · AGUA"
+        },
+        {
+          "name": "agua-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "canal": "open",
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 17,
+              "azimuth": -16,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 20,
+              "height": 13,
+              "azimuth": -4,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "canal",
+              "dx": -3,
+              "dz": 5,
+              "toDx": 3,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Controlar el agua fue parte del poder en los valles.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "frontera-1",
+          "seconds": 6.5,
+          "time": 0.55,
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 36,
+              "height": 22,
+              "azimuth": -20,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 28,
+              "height": 17,
+              "azimuth": -8,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 8,
+              "anchor": "base",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 6,
+              "toDz": -6,
+              "order": "attack_move"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 0,
+              "count": 4,
+              "anchor": "base",
+              "dx": 2,
+              "dz": 10,
+              "toDx": -2,
+              "toDz": -6,
+              "order": "attack_move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Moche y Recuay fueron pueblos coetáneos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Su interacción tuvo un componente bélico.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "4/6 · FRONTERA"
+        },
+        {
+          "name": "frontera-2",
+          "seconds": 6.5,
+          "time": 0.58,
+          "phases": [
+            [
+              0,
+              "new_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 20,
+              "azimuth": 14,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 26,
+              "height": 16,
+              "azimuth": 2,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "attack_move",
+              "immortal": true
+            },
+            {
+              "kind": "recuay_warrior",
+              "owner": 1,
+              "count": 8,
+              "anchor": "site",
+              "dx": 8,
+              "dz": -8,
+              "toDx": -4,
+              "toDz": 4,
+              "order": "attack_move",
+              "immortal": true
+            }
+          ],
+          "texts": [
+            {
+              "str": "Hay sitios defensivos en Santa y Nepeña; el juego acerca ese frente.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "intercambio-1",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [
+            [
+              0,
+              "new_temple"
+            ]
+          ],
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500,
+            "silver": 500
+          },
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 18,
+              "azimuth": -12,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 24,
+              "height": 14,
+              "azimuth": 0,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "base",
+              "dx": -4,
+              "dz": 4,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 3,
+              "anchor": "base",
+              "dx": 4,
+              "dz": 6,
+              "toDx": -4,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "build": [
+            {
+              "kind": "market",
+              "anchor": "base",
+              "dx": 10,
+              "dz": -8,
+              "search": 16,
+              "from": 0.05,
+              "to": 1
+            }
+          ],
+          "texts": [
+            {
+              "str": "Circulaban metal y cerámica entre élites y talleres.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "La Plaza de intercambio del núcleo urbano.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "5/6 · INTERCAMBIO"
+        },
+        {
+          "name": "intercambio-2",
+          "seconds": 6.5,
+          "time": 0.62,
+          "phases": [
+            [
+              0,
+              "new_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 28,
+              "height": 17,
+              "azimuth": 18,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 22,
+              "height": 13,
+              "azimuth": 6,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El juego representa intercambio, no una ofrenda.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "final-1",
+          "seconds": 6.5,
+          "time": 0.72,
+          "phases": [
+            [
+              0,
+              "new_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 26,
+              "azimuth": 6,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": -6,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 5,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "El poder moche del sur se fragmentó hacia 800–850 d.C.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Los señores del valle habían dominado los valles del sur.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "6/6 · FINAL"
+        },
+        {
+          "name": "final-2",
+          "seconds": 6.5,
+          "time": 0.74,
+          "phases": [
+            [
+              0,
+              "new_temple"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 18,
+              "azimuth": 10,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 64,
+              "height": 34,
+              "azimuth": -10,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 5,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": []
+        }
+      ],
+      "hook": "¿Qué pasaba en la frontera entre costa y sierra?",
+      "sources": [
+        "Fuentes: Uceda y Morales (2010); Chapdelaine (2011);",
+        "Hastings y Moseley (1975); Proulx (1982); Lau (2004)."
+      ]
+    },
+    "m4_wari": {
+      "number": 4,
+      "act": "CULTURAS PREINCAS",
+      "title": "El Horizonte Medio",
+      "place": "Ayacucho · c. 600–1000 d.C.",
+      "hero": "",
+      "shots": [
+        {
+          "name": "estados-1",
+          "seconds": 6.5,
+          "time": 0.4,
+          "phases": [
+            [
+              0,
+              "capital"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 44,
+              "height": 28,
+              "azimuth": -20,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": -8,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Wari y Tiahuanaco fueron estados coetáneos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.7,
+              "until": 6.4
+            }
+          ]
+        },
+        {
+          "name": "estados-2",
+          "seconds": 6.5,
+          "time": 0.44,
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 38,
+              "height": 24,
+              "azimuth": 14,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 30,
+              "height": 19,
+              "azimuth": 2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "base",
+              "dx": -6,
+              "dz": 6,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            },
+            {
+              "kind": "wari_guardian",
+              "owner": 0,
+              "count": 1,
+              "anchor": "base",
+              "dx": 2,
+              "dz": 8,
+              "toDx": -2,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Compartieron el culto al dios de los báculos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.3,
+              "until": 3.3
+            },
+            {
+              "str": "La competencia fue por territorio e influencia, no una guerra inventada.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
+            }
+          ],
+          "chapter": "1/6 · ESTADOS"
+        },
+        {
+          "name": "capital-1",
+          "seconds": 6.5,
+          "time": 0.48,
+          "phases": [
+            [
+              0,
+              "capital"
+            ],
+            [
+              0.6,
+              "patio_works"
+            ],
+            [
+              1,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": 16,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 26,
+              "height": 17,
+              "azimuth": 2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "La capital se levantó en el valle de Ayacucho.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "El juego sintetiza sus sectores documentados.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "2/6 · CAPITAL"
+        },
+        {
+          "name": "capital-2",
+          "seconds": 6.5,
+          "time": 0.5,
+          "phases": [
+            [
+              0,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": -14,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 23,
+              "height": 15,
+              "azimuth": -2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Templo en D, grupos de patio y cámaras megalíticas.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "andenes-1",
+          "seconds": 6.5,
+          "time": 0.46,
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500
+          },
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 22,
+              "azimuth": -16,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 26,
+              "height": 17,
+              "azimuth": -4,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "anchor": "base",
+              "dx": -4,
+              "dz": 4,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "farm",
+              "anchor": "base",
+              "dx": 10,
+              "dz": 8,
+              "search": 14,
+              "from": 0.05,
+              "to": 1
+            }
+          ],
+          "texts": [
+            {
+              "str": "Los andenes y la agricultura sostuvieron a la capital.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "El valle es semiárido; el riego hizo posibles los cultivos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "3/6 · ANDENES"
+        },
+        {
+          "name": "andenes-2",
+          "seconds": 6.5,
+          "time": 0.48,
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 19,
+              "azimuth": 10,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 24,
+              "height": 15,
+              "azimuth": -2,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "base",
+              "dx": -6,
+              "dz": 4,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "La base del jugador es Conchopata, en Ayacucho.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "red-1",
+          "seconds": 6.5,
+          "time": 0.52,
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 24,
+              "azimuth": -18,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 30,
+              "height": 18,
+              "azimuth": -6,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "caravan",
+              "owner": 0,
+              "count": 4,
+              "anchor": "base",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 8,
+              "toDz": -6,
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "base",
+              "dx": -10,
+              "dz": 4,
+              "toDx": 8,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Wari desplegó centros provinciales y caminos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Los caminos unían la capital con las provincias.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "4/6 · RED"
+        },
+        {
+          "name": "red-2",
+          "seconds": 6.5,
+          "time": 0.55,
+          "phases": [
+            [
+              0,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 20,
+              "azimuth": 12,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 26,
+              "height": 15,
+              "azimuth": 0,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "caravan",
+              "owner": 0,
+              "count": 3,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Se proponen como precursores del Qhapaq Ñan.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "dios-1",
+          "seconds": 6.5,
+          "time": 0.58,
+          "phases": [
+            [
+              0,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 16,
+              "azimuth": -12,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 20,
+              "height": 12,
+              "azimuth": -2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 42,
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 3,
+              "anchor": "site",
+              "dx": -2,
+              "dz": 6,
+              "toDx": 2,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Su culto se difundió por los Andes centrales.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "La iconografía se comparte con Tiahuanaco.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "5/6 · DIOS"
+        },
+        {
+          "name": "dios-2",
+          "seconds": 6.5,
+          "time": 0.6,
+          "phases": [
+            [
+              0,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 19,
+              "azimuth": 8,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 24,
+              "height": 14,
+              "azimuth": -2,
+              "lookHeight": 3
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 2,
+              "anchor": "site",
+              "dx": 0,
+              "dz": 7,
+              "toDx": 0,
+              "toDz": -3,
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "anchor": "site",
+              "dx": -4,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "No hay una guerra única documentada Wari–Tiahuanaco.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 4.4
+            }
+          ]
+        },
+        {
+          "name": "final-1",
+          "seconds": 6.5,
+          "time": 0.72,
+          "phases": [
+            [
+              0,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 26,
+              "azimuth": 6,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 30,
+              "height": 20,
+              "azimuth": -6,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 5,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "Hacia 1000–1100 d.C., ambos estados colapsaron.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 0.2,
+              "until": 3.3
+            },
+            {
+              "str": "Dio paso al Intermedio Tardío.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4
+            }
+          ],
+          "chapter": "6/6 · COLAPSO"
+        },
+        {
+          "name": "final-2",
+          "seconds": 6.5,
+          "time": 0.74,
+          "phases": [
+            [
+              0,
+              "patio_groups"
+            ]
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 32,
+              "height": 19,
+              "azimuth": 10,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 66,
+              "height": 36,
+              "azimuth": -10,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 5,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "texts": []
+        }
+      ],
+      "hook": "¿Cómo se expandió el primer gran estado de los Andes?",
+      "sources": [
+        "Fuentes: Schreiber (1992); Isbell y McEwan (1991);",
+        "Ochatoma y Cabrera (2002); Williams (2001)."
+      ]
+    }
+  }
+}
