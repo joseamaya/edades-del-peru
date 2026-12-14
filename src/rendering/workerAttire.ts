@@ -511,12 +511,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   let netInHand = true;
   const syncTool = (): void => {
     const fishing = gatherKind === 'fishing' && task === 'gather';
-    // The load rides on the back, so the tool stays in hand while the worker keeps filling it; it is only
-    // put away to walk the load home and to build (the push clip has no tool).
+    // The tool is out only while the worker works a node: it rides along while the load fills, and is
+    // put away while walking, idling or building (the push clip has no tool).
     const working = task === 'gather' || task === 'chop';
-    const handsFree = task !== 'build' && task !== 'walk_carry' && (!carrying || working);
     const active = workerToolFor(gatherKind);
-    for (const [kind, group] of toolSet) group.visible = handsFree && !fishing && kind === active;
+    for (const [kind, group] of toolSet) group.visible = working && !fishing && kind === active;
     if (net) net.visible = fishing && netInHand;
     carry?.set(carrying ? workerLoadFor(load) : null, task);
   };
