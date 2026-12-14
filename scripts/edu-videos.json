@@ -563,7 +563,7 @@
             { "kind": "musketeer", "owner": 0, "count": 3, "anchor": "site", "dx": 2, "dz": 8, "toDx": -2, "toDz": -4, "order": "move" }
           ],
           "texts": [
-            { "str": "La Huaca de la Luna es una reconstrucción de templos superpuestos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "El centro de las huacas fue político, ceremonial y productivo.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
             { "str": "Fuentes: Uceda y Morales (2010) · Chapdelaine (2011)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
@@ -602,7 +602,7 @@
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "site", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
           ],
           "texts": [
-            { "str": "El tendal de adobes es una abstracción del juego.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "El Templo Nuevo se levantó al este tras el episodio de c. 600 d.C.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
             { "str": "Fuentes: Uceda y Morales (2010) · Hastings y Moseley (1975)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
@@ -643,8 +643,8 @@
             { "kind": "worker", "owner": 0, "count": 4, "anchor": "canal", "dx": -3, "dz": 5, "toDx": 3, "toDz": -3, "order": "move" }
           ],
           "texts": [
-            { "str": "Controlar el agua fue parte del poder en los valles.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
-            { "str": "Fuente: arqueología moche", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
+            { "str": "El trazado y el reparto del agua son del juego.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "Fuente: arqueología moche · Billman (1996)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
         {
@@ -665,7 +665,7 @@
           "texts": [
             { "str": "LA FRONTERA CON RECUAY", "size": 24, "color": "gold", "y": "h*0.2" },
             { "str": "Moche y Recuay fueron pueblos coetáneos.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Su interacción tuvo un componente bélico.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "Su interacción tuvo un componente bélico; el episodio es opcional.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
@@ -707,7 +707,7 @@
           "build": [{ "kind": "market", "anchor": "base", "dx": 10, "dz": -8, "search": 16, "from": 0.05, "to": 1 }],
           "texts": [
             { "str": "EL INTERCAMBIO DE ÉLITE", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "Circulaban metal y cerámica entre élites y talleres.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "Circulaban metal, cerámica y textiles entre élites y talleres.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
             { "str": "La Plaza de intercambio del núcleo urbano.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
@@ -748,7 +748,7 @@
           "texts": [
             { "str": "LA FRAGMENTACIÓN", "size": 24, "color": "gold", "y": "h*0.2" },
             { "str": "El poder moche del sur se fragmentó hacia 800–850 d.C.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
-            { "str": "Los señores del valle habían dominado los valles del sur.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
+            { "str": "No fue una conquista final: clima, ambiente y tensiones internas.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
         {
@@ -836,7 +836,7 @@
           ],
           "texts": [
             { "str": "LA CAPITAL WARI", "size": 24, "color": "gold", "y": "h*0.2" },
-            { "str": "La capital se levantó en el valle de Ayacucho.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
+            { "str": "La capital y Conchopata se levantaron en Ayacucho.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 3.3 },
             { "str": "El juego sintetiza sus sectores documentados.", "size": 40, "y": "h*0.70", "band": true, "delay": 3.4 }
           ]
         },
@@ -895,7 +895,7 @@
             { "kind": "worker", "owner": 0, "count": 6, "anchor": "base", "dx": -6, "dz": 4, "toDx": 6, "toDz": -4, "order": "move" }
           ],
           "texts": [
-            { "str": "La base del jugador es Conchopata, en Ayacucho.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
+            { "str": "La base del jugador es Conchopata, al suroeste de la capital.", "size": 40, "y": "h*0.70", "band": true, "delay": 0.2, "until": 4.4 },
             { "str": "Fuente: dossier Wari · Pulgar Vidal (1987)", "size": 26, "color": "soft", "y": "h*0.86", "delay": 4.5 }
           ]
         },
