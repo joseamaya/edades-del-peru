@@ -306,7 +306,7 @@ export class InputController {
       const def = getHeritageBuilding(object?.userData.heritageId as string | undefined);
       // Monuments still to be built have no volume yet: their pick proxies must not answer clicks,
       // unless their card offers a call (the project may raise the phase that makes them stand).
-      if (def && this.game.heritageAnswers(def.id)) return def;
+      if (def && this.game.heritagePickable(def.id)) return def;
     }
     return null;
   }

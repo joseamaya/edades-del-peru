@@ -2216,9 +2216,13 @@ export class HUD {
       const start = call.def.startsAt!;
       if (call.ready) this.addCommand(start.label, () => this.game.mission?.activateObjective(call.def.id));
       else {
-        // A work that waits for a technique says which one; otherwise it waits for the store's materials.
-        const before = this.game.mission?.def.objectives.find((o) => o.id === call.def.requires);
-        const tech = before?.kind === 'research' && before.tech ? getTech(before.tech) : undefined;
+        // A technique still pending says which one; otherwise the work waits for the store's materials.
+        const mission = this.game.mission;
+        const before = mission?.def.objectives.find((o) => o.id === call.def.requires);
+        const tech =
+          before?.kind === 'research' && before.tech && mission?.getObjectiveState(before.id) !== 'completed'
+            ? getTech(before.tech)
+            : undefined;
         const reason = tech ? t('hud.heritage.startNeedsTech', { tech: tech.name }) : t('hud.heritage.startNotReady');
         this.addCommand(`${start.label} · ${reason}`, () => {}, '', { disabled: true });
       }
