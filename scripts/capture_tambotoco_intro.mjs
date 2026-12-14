@@ -18,25 +18,25 @@ const SHOTS = [
   // Detail shot: the Huanacaure monolith and its carved niche, framed by the shrine's huts and path.
   {
     id: 'huanacaure',
-    cinematic: { center: [120, 106], eye: [-12, 9, 28], look: [0, 4, 0], fov: 40, time: 0.52 },
+    cinematic: { center: [170, 170], eye: [-14, 10, 20], look: [0, 4, 0], fov: 38, time: 0.52 },
     phase: 'huanacaure',
   },
   // Wide shot: the inhabited valley — the hualla hamlet, its fields, the stream and the terraces.
   {
     id: 'valle',
-    cinematic: { center: [148, 168], eye: [-24, 22, -30], look: [12, 1, 20], fov: 50, time: 0.62 },
+    cinematic: { center: [235, 118], eye: [-30, 22, 20], look: [16, 0, -12], fov: 50, time: 0.62 },
     phase: 'huanacaure',
   },
   // Act IV card: Inticancha only traced (plaza and plots), before the player builds it.
   {
     id: 'traza',
-    cinematic: { center: [168, 190], eye: [12, 17, 29], look: [-2, 2, 0], fov: 50, time: 0.6 },
+    cinematic: { center: [258, 100], eye: [12, 17, 29], look: [-2, 2, 0], fov: 50, time: 0.6 },
     phase: 'inticancha',
   },
   // Victory backdrop: the founded settlement with its four canchas, fields, people and fire at dusk.
   {
     id: 'epilogo',
-    cinematic: { center: [168, 190], eye: [12, 24, 22], look: [0, 2, 0], fov: 50, time: 0.3 },
+    cinematic: { center: [258, 100], eye: [12, 24, 22], look: [0, 2, 0], fov: 50, time: 0.3 },
     phase: 'fundada',
   },
 ];

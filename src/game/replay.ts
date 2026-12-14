@@ -31,9 +31,11 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * communities' depot raised by deliveries and work turns; 83: Moche in four acts, with the Luna's
  * Depósito-fed works and the urban-core exchange; 84: the Moche valley rebuild, with adobe turns on both
  * huacas, the city's workshops and the caravans' exchange; 85: the Wari 320 m redesign, with Conchopata,
- * the capital's sectors, the caravan supply and Cerro Baúl).
+ * the capital's sectors, the caravan supply and Cerro Baúl; 86: the Tambotoco 320 m redesign, with the
+ * south-west to north-east route, four cancha turns fed from the communal deposit and the water after the
+ * foundation).
  */
-export const REPLAY_VERSION = 85;
+export const REPLAY_VERSION = 86;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

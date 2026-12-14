@@ -79,12 +79,12 @@ async function main() {
           const g = window.game;
           g.setSitePhase('fundada');
           if (spawnBuilt) {
-            g.spawnScriptedBuilding('mill', 0, 168, 190);
+            g.spawnScriptedBuilding('mill', 0, 266, 106);
             for (const [x, z] of [
-              [156, 190],
-              [180, 190],
-              [168, 178],
-              [168, 202],
+              [246, 100],
+              [270, 100],
+              [258, 88],
+              [258, 112],
             ]) {
               g.spawnScriptedBuilding('house', 0, x, z);
             }

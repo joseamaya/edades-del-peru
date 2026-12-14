@@ -61,10 +61,10 @@ describe('Tambotoco authored huts', () => {
   it('paints a wet sand margin on the stream bank and a gravel bar at the ford', () => {
     // The heightfield stays as it was; the paint moves sand/dirt, so resource placement carries a replay bump.
     const ground = (x: number, z: number) => TERRAIN.getAuthoredGround(x, z)!;
-    const bank = ground(150.5, 214);
+    const bank = ground(226, 112);
     expect(bank[2], 'the wet margin is sandier than the grass').toBeGreaterThan(bank[0]);
     expect(bank[2]).toBeGreaterThan(0.3);
-    const ford = ground(153.5, 190);
+    const ford = ground(220, 122);
     expect(ford[2], 'the ford bar reads as gravel').toBeGreaterThan(0.45);
     expect(ford[0]).toBeLessThan(0.2);
   });
@@ -128,7 +128,7 @@ describe('Tambotoco authored huts', () => {
     for (const cancha of TAMBOTOCO_CANCHAS) {
       const parts: Parts = [];
       const floor = canchaPlot(parts, cancha.dx, cancha.dz, TAMBOTOCO_INTICANCHA, (x, z) => TERRAIN.getHeight(x, z));
-      // `a4_canchas` places a house at the plot centre on the terrain height, so the floor must be at grade.
+      // The cancha turns place a house at each plot centre on the terrain height, so the floor must be at grade.
       const centre = TERRAIN.getHeight(cancha.dx, cancha.dz);
       expect(Math.abs(floor - (centre + 0.1)), `cancha at ${cancha.dx},${cancha.dz}`).toBeLessThan(0.01);
       for (const g of parts) {

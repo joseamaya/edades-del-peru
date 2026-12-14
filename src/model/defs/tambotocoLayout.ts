@@ -1,11 +1,16 @@
 /**
- * Authored layout of the Tambotoco ayllu site (legendary Ayar route). The renderer only draws these
- * positions; the mission and the site colliders read the same data, so a hut cannot drift from its
- * blocker.
+ * Authored layout of the Tambotoco ayllu site (legendary Ayar route) on the 320 m transect.
+ * The renderer only draws these positions; the mission and the site colliders read the same data,
+ * so a hut cannot drift from its blocker.
+ *
+ * The route runs from the cave in the south-west to the Cusco valley in the north-east
+ * (Pacaritambo lies south-south-west of Cusco: Sarmiento ch. XI; Bauer 1991).
  */
-export const TAMBOTOCO_CAVE = { x: 40, z: 55 } as const;
-export const TAMBOTOCO_SHRINE = { x: 120, z: 106 } as const;
-export const TAMBOTOCO_INTICANCHA = { x: 168, z: 190 } as const;
+export const TAMBOTOCO_CAVE = { x: 88, z: 248 } as const;
+/** The cave hero's mouth faces +z; the route leaves to the north-east, so the model turns to it. */
+export const TAMBOTOCO_CAVE_YAW = 2.26;
+export const TAMBOTOCO_SHRINE = { x: 170, z: 170 } as const;
+export const TAMBOTOCO_INTICANCHA = { x: 258, z: 100 } as const;
 /** Levelled plaza radius and the cancha plot footprint the `inticancha` phase traces. */
 export const TAMBOTOCO_PLAZA_RADIUS = 6;
 export const AYLLU_CANCHA_SIZE = { w: 4.8, d: 4.0 } as const;
@@ -25,43 +30,55 @@ export interface AylluHut {
   readonly ry?: number;
   /** Wall finish for a house; the qollqa and shed ignore it. */
   readonly wallColor?: 'earth' | 'plaster';
+  /** Inticancha only: the cancha this hut belongs to (its phase follows it). */
+  readonly cancha?: string;
 }
 
 export const TAMBOTOCO_SHRINE_HUTS: readonly AylluHut[] = [
-  { x: 112, z: 100, w: 2.6, d: 2.3, wall: 1.9, smoke: true },
-  { x: 128, z: 101, w: 2.6, d: 2.3, wall: 1.9, smoke: true, kind: 'storehouse' },
+  { x: 162, z: 164, w: 2.6, d: 2.3, wall: 1.9, smoke: true },
+  { x: 178, z: 166, w: 2.6, d: 2.3, wall: 1.9, smoke: true, kind: 'storehouse' },
 ];
 
 /**
- * Tambo Quiro, the first stop on the path, where Sarmiento has Sinchi Roca born (ch. XII): the party's camp
- * north of the path, raised by Act I's work turn. The crew works on the path side, in front of the huts.
+ * Tambo Quiro, the first stop on the path, where Sarmiento has Sinchi Roca born (ch. XII): the party's
+ * camp beside the road, raised by Act I's work turn. The crew works on the path side, in front of the huts.
  */
-export const TAMBOTOCO_TAMBO = { x: 74, z: 90 } as const;
+export const TAMBOTOCO_TAMBO = { x: 124, z: 218 } as const;
 export const TAMBOTOCO_TAMBO_HUTS: readonly AylluHut[] = [
-  { x: 70, z: 83, w: 3.2, d: 2.8, wall: 2.0, smoke: true, ry: 0.12, wallColor: 'earth' },
-  { x: 77, z: 82, w: 2.6, d: 2.3, wall: 1.9, smoke: false, kind: 'storehouse' },
-  { x: 81.5, z: 86, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.3 },
+  { x: 120, z: 213, w: 3.2, d: 2.8, wall: 2.0, smoke: true, ry: 0.12, wallColor: 'earth' },
+  { x: 127, z: 212, w: 2.6, d: 2.3, wall: 1.9, smoke: false, kind: 'storehouse' },
+  { x: 131, z: 216, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.3 },
 ];
 
 export const TAMBOTOCO_CANCHAS = [
-  { dx: TAMBOTOCO_INTICANCHA.x - 12, dz: TAMBOTOCO_INTICANCHA.z },
-  { dx: TAMBOTOCO_INTICANCHA.x + 12, dz: TAMBOTOCO_INTICANCHA.z },
-  { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z - 12 },
-  { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z + 12 },
-];
+  { dx: TAMBOTOCO_INTICANCHA.x - 12, dz: TAMBOTOCO_INTICANCHA.z, name: 'Quinticancha' },
+  { dx: TAMBOTOCO_INTICANCHA.x + 12, dz: TAMBOTOCO_INTICANCHA.z, name: 'Chumpicancha' },
+  { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z - 12, name: 'Sayricancha' },
+  { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z + 12, name: 'Yarampuycancha' },
+] as const;
 
+/**
+ * Inticancha's four canchas. Sarmiento names them (ch. XIV) but says nothing of each one's use:
+ * the domestic, storage, assembly and kitchen/work hues below are an inferred game reconstruction.
+ */
 export const TAMBOTOCO_INTICANCHA_HUTS: readonly AylluHut[] = [
-  { x: 158, z: 176, w: 3.2, d: 2.8, wall: 2.1, smoke: true },
-  { x: 180, z: 176, w: 3.2, d: 2.8, wall: 2.1, smoke: false, ry: 0.16, wallColor: 'earth' },
-  { x: 162, z: 203, w: 3.2, d: 2.8, wall: 2.1, smoke: true },
-  { x: 181, z: 203, w: 3.2, d: 2.8, wall: 2.1, smoke: false, kind: 'storehouse' },
-  { x: 168, z: 172, w: 4.2, d: 2.8, wall: 2.1, smoke: true },
-  { x: 168, z: 210, w: 3.2, d: 2.8, wall: 2.1, smoke: false, kind: 'storehouse' },
+  // Quinticancha: the families' compound (west).
+  { x: 240, z: 104, w: 3.2, d: 2.8, wall: 2.1, smoke: true, cancha: 'Quinticancha' },
+  { x: 238, z: 110, w: 3.2, d: 2.8, wall: 2.1, smoke: false, ry: 0.08, wallColor: 'earth', cancha: 'Quinticancha' },
+  // Chumpicancha: the maize qollqas (east).
+  { x: 276, z: 96, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse', cancha: 'Chumpicancha' },
+  { x: 273, z: 106, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse', cancha: 'Chumpicancha' },
+  // Sayricancha: the communal house and its ramada (north).
+  { x: 266, z: 84, w: 3.6, d: 2.8, wall: 2.1, smoke: true, cancha: 'Sayricancha' },
+  { x: 266, z: 92, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2, cancha: 'Sayricancha' },
+  // Yarampuycancha: kitchen and workshop (south).
+  { x: 254, z: 118, w: 3.2, d: 2.8, wall: 2.1, smoke: true, wallColor: 'earth', cancha: 'Yarampuycancha' },
+  { x: 263, z: 118, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.2, cancha: 'Yarampuycancha' },
 ];
 
 export const TAMBOTOCO_TERRACES = [
-  { x: 140, z: 201, w: 21, d: 1.1, ry: 0.06 },
-  { x: 187, z: 201, w: 20, d: 1.1, ry: -0.08 },
+  { x: 244, z: 136, w: 18, d: 1.1, ry: 0.06 },
+  { x: 288, z: 114, w: 17, d: 1.1, ry: -0.08 },
 ] as const;
 
 export interface AylluField {
@@ -82,44 +99,52 @@ export interface AylluVillage {
   readonly field: AylluField;
 }
 
+/** The valley was already organized: these are the ayllus the chronicles name, drawn as hamlets. */
 export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
   {
     name: 'hualla',
-    x: 138,
-    z: 162,
+    x: 240,
+    z: 122,
     huts: [
-      { x: 134, z: 160, w: 3, d: 2.6, wall: 2.0, smoke: true },
-      { x: 142, z: 163, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: 0.26, wallColor: 'earth' },
-      { x: 138, z: 167, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
-      { x: 132, z: 166, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.18 },
+      { x: 236, z: 120, w: 3, d: 2.6, wall: 2.0, smoke: true },
+      { x: 244, z: 123, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: 0.26, wallColor: 'earth' },
+      { x: 240, z: 127, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
+      { x: 234, z: 126, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.18 },
     ],
-    field: { x: 131, z: 175, w: 10, d: 7, rows: 5 },
+    field: { x: 240, z: 114, w: 10, d: 7, rows: 5 },
   },
   {
     name: 'sauaseray',
-    x: 188,
-    z: 214,
+    x: 280,
+    z: 84,
     huts: [
-      { x: 184, z: 212, w: 3, d: 2.6, wall: 2.0, smoke: true },
-      { x: 192, z: 215, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: -0.24, wallColor: 'earth' },
-      { x: 188, z: 219, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
-      { x: 182, z: 221, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2 },
+      { x: 276, z: 82, w: 3, d: 2.6, wall: 2.0, smoke: true },
+      { x: 284, z: 85, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: -0.24, wallColor: 'earth' },
+      { x: 280, z: 89, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
+      { x: 274, z: 88, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2 },
     ],
-    field: { x: 197, z: 209, w: 10, d: 7, rows: 5 },
+    field: { x: 286, z: 74, w: 10, d: 7, rows: 5 },
   },
   {
     name: 'alcabizas',
-    x: 198,
-    z: 166,
+    x: 224,
+    z: 104,
     huts: [
-      { x: 194, z: 164, w: 3, d: 2.6, wall: 2.0, smoke: true },
-      { x: 202, z: 167, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: 0.22, wallColor: 'earth' },
-      { x: 198, z: 171, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
-      { x: 192, z: 174, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.22 },
+      { x: 218, z: 100, w: 3, d: 2.6, wall: 2.0, smoke: true },
+      { x: 216, z: 106, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: 0.22, wallColor: 'earth' },
+      { x: 214, z: 112, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
+      { x: 220, z: 114, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.22 },
     ],
-    field: { x: 207, z: 161, w: 10, d: 7, rows: 5 },
+    field: { x: 210, z: 96, w: 10, d: 7, rows: 5 },
   },
 ];
+
+/** The named ayllu hamlet, so the mission never repeats its coordinates by hand. */
+export function aylluVillage(name: string): AylluVillage {
+  const village = TAMBOTOCO_VILLAGES.find((v) => v.name === name);
+  if (!village) throw new Error(`no ayllu village named ${name}`);
+  return village;
+}
 
 export interface AylluBridge {
   readonly x: number;
@@ -130,11 +155,13 @@ export interface AylluBridge {
 }
 
 /** The east footpath crosses the acequia on a small stone slab bridge. */
-export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 186, z: 177, yaw: 2.18, w: 2.3, d: 4.2 }];
+export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 276, z: 120, yaw: 2.18, w: 2.3, d: 4.2 }];
 
 export const TAMBOTOCO_FIELDS: readonly AylluField[] = [
-  { x: TAMBOTOCO_INTICANCHA.x - 22, z: TAMBOTOCO_INTICANCHA.z + 2, w: 12, d: 8, rows: 6 },
-  { x: TAMBOTOCO_INTICANCHA.x + 22, z: TAMBOTOCO_INTICANCHA.z + 2, w: 12, d: 8, rows: 6, irrigated: true },
+  // Both Inticancha fields lie on the acequia's bank, so the water the ayllus take is the water
+  // that feeds them (the reach is measured from the trace).
+  { x: 250, z: 128, w: 12, d: 8, rows: 6 },
+  { x: 268, z: 126, w: 12, d: 8, rows: 6, irrigated: true },
 ];
 
 /** Footpaths that tie the hamlets, the shrine and Inticancha together (visual only). */
@@ -151,46 +178,52 @@ export const TAMBOTOCO_PATHS: readonly AylluPath[] = [
     since: 'cave',
     width: 1.5,
     points: [
-      { x: 120, z: 106 },
-      { x: 126, z: 124 },
-      { x: 132, z: 142 },
-      { x: 138, z: 158 },
+      { x: 170, z: 170 },
+      { x: 180, z: 156 },
+      { x: 196, z: 140 },
+      { x: 214, z: 132 },
+      { x: 232, z: 126 },
+      { x: 240, z: 122 },
     ],
   },
   {
     since: 'cave',
     width: 1.3,
     points: [
-      { x: 150, z: 160 },
-      { x: 144, z: 160 },
-      { x: 139, z: 164 },
+      { x: 258, z: 100 },
+      { x: 246, z: 102 },
+      { x: 236, z: 103 },
+      { x: 224, z: 104 },
     ],
   },
   {
     since: 'cave',
     width: 1.3,
     points: [
-      { x: 176, z: 184 },
-      { x: 186, z: 177 },
-      { x: 196, z: 170 },
+      { x: 258, z: 100 },
+      { x: 266, z: 94 },
+      { x: 274, z: 88 },
+      { x: 280, z: 84 },
     ],
   },
   {
     since: 'cave',
     width: 1.3,
     points: [
-      { x: 176, z: 196 },
-      { x: 182, z: 206 },
-      { x: 188, z: 212 },
+      { x: 258, z: 100 },
+      { x: 250, z: 108 },
+      { x: 244, z: 116 },
+      { x: 240, z: 122 },
     ],
   },
   {
     since: 'inticancha',
     width: 1.2,
     points: [
-      { x: 162, z: 190 },
-      { x: 154, z: 191 },
-      { x: 147, z: 192 },
+      { x: 258, z: 100 },
+      { x: 266, z: 106 },
+      { x: 274, z: 112 },
+      { x: 280, z: 104 },
     ],
   },
 ];

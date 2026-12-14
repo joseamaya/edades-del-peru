@@ -1550,7 +1550,7 @@ test('the Tambotoco tutorial advances with the player actions', async ({ page })
     // Step 1 teaches moving the party; it advances when the party leaves the cave.
     const ids = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).map((u: any) => u.id);
     g.executeCommand(
-      { kind: 'order', unitIds: ids, order: { kind: 'move', target: { x: 60, z: 92 } }, clear: true },
+      { kind: 'order', unitIds: ids, order: { kind: 'move', target: { x: 116, z: 224 } }, clear: true },
       false,
     );
     for (let i = 0; i < 60 * 90 && g.mission.getObjectiveState('a1_salida') !== 'completed'; i++)
@@ -1756,7 +1756,7 @@ test('the cave is explored with fog on and the intro is what frames it', async (
       explored: opening
         ? (g.fow.isExplored(opening.x * g.settings.mapSize, opening.z * g.settings.mapSize) as boolean)
         : null,
-      caveExplored: g.fow.isExplored(40, 55) as boolean,
+      caveExplored: g.fow.isExplored(88, 248) as boolean,
       openingHeight: g.siteDef?.openingHeight ?? null,
       baseZ: (g.missionLayout?.base.z ?? 0) * g.settings.mapSize,
       camera: g.camera.getTarget(),

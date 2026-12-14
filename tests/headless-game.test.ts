@@ -190,14 +190,16 @@ function tambotocoGame(): Game {
 describe('Tambotoco stream ford', () => {
   it('crosses on the dry bar and keeps the deep channel impassable', () => {
     const game = tambotocoGame();
-    expect(game.isFordAt(153.5, 190), 'the bar is inside the authored ford').toBe(true);
-    expect(game.terrain.isWater(153.5, 190), 'the bar is dry').toBe(false);
-    expect(game.pathfinder.isWalkable(153.5, 190), 'the bar is crossable').toBe(true);
-    // The wide dry bar reaches the field edge; the deep channel south of it stays water.
-    expect(game.isFordAt(153.5, 198), 'the authored 10 m band is kept').toBe(true);
-    expect(game.isFordAt(153.5, 205)).toBe(false);
-    expect(game.pathfinder.isWalkable(153.5, 205), 'deep water is not').toBe(false);
-    const route = game.pathfinder.pathfind(148, 190, 160, 190);
+    const ford = { x: 220, z: 122 };
+    expect(game.isFordAt(ford.x, ford.z), 'the bar is inside the authored ford').toBe(true);
+    expect(game.terrain.isWater(ford.x, ford.z), 'the bar is dry').toBe(false);
+    expect(game.pathfinder.isWalkable(ford.x, ford.z), 'the bar is crossable').toBe(true);
+    // The wide dry bar follows the stream through the authored band; the deep channel downstream stays water.
+    expect(game.isFordAt(218, 124), 'the authored 10 m band is kept').toBe(true);
+    expect(game.isFordAt(222, 120), 'the bar continues across the stream').toBe(true);
+    expect(game.isFordAt(231, 105), 'downstream is outside the ford').toBe(false);
+    expect(game.pathfinder.isWalkable(231, 105), 'deep water is not').toBe(false);
+    const route = game.pathfinder.pathfind(ford.x - 10, ford.z, ford.x + 10, ford.z);
     expect(route.length, 'a route crosses the stream on the bar').toBeGreaterThan(0);
     game.destroy();
     setAutoStart(true);

@@ -26,12 +26,12 @@ OUT_DIR = ROOT / 'art-src' / 'blender' / 'tambotoco'
 RENDER_PATH = Path('/tmp/opencode/tambotoco_scene.png') if PREVIEW else OUT_DIR / 'renders' / 'tambotoco_hero.png'
 BLEND_PATH = OUT_DIR / 'tambotoco_intro.blend'
 
-CAVE = Vector((40.0, 55.0, 0.0))
-BASE = (44.0, 84.0)
-SHRINE = (120.0, 106.0)
-INTICANCHA = (168.0, 190.0)
-VALLEY = (186.0, 196.0)
-WORLD = 256.0
+CAVE = Vector((88.0, 248.0, 0.0))
+BASE = (96.0, 238.0)
+SHRINE = (170.0, 170.0)
+INTICANCHA = (258.0, 100.0)
+VALLEY = (258.0, 100.0)
+WORLD = 320.0
 RNG = random.Random(1438)
 
 
@@ -430,7 +430,7 @@ def add_warrior(loc, yaw, lean=0.0, leader=False):
 
 
 def add_path():
-    points = [(40, 61), (43, 68), (44, 84), (58, 96), (80, 106), (100, 106), (120, 108), (144, 148), (168, 188)]
+    points = [(88, 252), (90, 244), (96, 238), (108, 230), (116, 224), (128, 214), (140, 200), (152, 186), (170, 172)]
     verts = []
     faces = []
     for i, (x, z) in enumerate(points):
@@ -451,8 +451,8 @@ def add_grass_field():
     # One mesh for all the ichu tufts: thousands of blades would otherwise be thousands of objects.
     bm = bmesh.new()
     for _ in range(1400):
-        x = RNG.uniform(24, 190)
-        z = RNG.uniform(40, 180)
+        x = RNG.uniform(60, 210)
+        z = RNG.uniform(170, 300)
         if math.hypot(x - CAVE.x, z - CAVE.y) < 9:
             continue
         y = ground_height(x, z)
@@ -475,16 +475,16 @@ def add_grass_field():
 
 def scatter():
     for _ in range(70):
-        x = RNG.uniform(20, 170)
-        z = RNG.uniform(35, 170)
+        x = RNG.uniform(55, 200)
+        z = RNG.uniform(165, 295)
         if math.hypot(x - CAVE.x, z - CAVE.y) < 11:
             continue
         add_boulder('scatter_rock', x, z, RNG.uniform(0.14, 0.5), MAT['stone_dark'], 0.2)
     add_grass_field()
     for _ in range(14):
-        x = RNG.uniform(25, 180)
-        z = RNG.uniform(40, 180)
-        if math.hypot(x - CAVE.x, z - CAVE.y) < 10 or math.hypot(x - 57, z - 86) < 18:
+        x = RNG.uniform(60, 205)
+        z = RNG.uniform(170, 295)
+        if math.hypot(x - CAVE.x, z - CAVE.y) < 10 or math.hypot(x - 124, z - 218) < 18:
             continue
         y = ground_height(x, z)
         obj = add_ico('shrub', (x, z, y + 0.32), RNG.uniform(0.18, 0.42), MAT['shrub'], 1)
@@ -716,11 +716,11 @@ def build_tambotoco_site():
     build_cave(rock_mats)
 
     # Ayllu base and shrine huts (the visible part of the settlement).
-    for x, z, w, d, wall in ((46, 88, 3.0, 2.6, 1.4), (52, 92, 2.8, 2.4, 1.3)):
+    for x, z, w, d, wall in ((98, 232, 3.0, 2.6, 1.4), (104, 236, 2.8, 2.4, 1.3)):
         add_hut(x, z, w, d, wall, stone, thatch, dark)
-    add_smoke((46, 88, ground_height(46, 88) + 3.2))
-    add_cyl('base_fire', (48, 84, ground_height(48, 84) + 0.2), 0.5, 0.4, stone, 8)
-    add_cone('base_flame', (48, 84, ground_height(48, 84) + 0.6), 0.25, 0.02, 0.55, fire, 6)
+    add_smoke((98, 232, ground_height(98, 232) + 3.2))
+    add_cyl('base_fire', (100, 228, ground_height(100, 228) + 0.2), 0.5, 0.4, stone, 8)
+    add_cone('base_flame', (100, 228, ground_height(100, 228) + 0.6), 0.25, 0.02, 0.55, fire, 6)
 
     # Huanacaure shrine on the hill; visible in the distance if the camera looks that way.
     hx, hz = SHRINE
@@ -736,11 +736,11 @@ def build_tambotoco_site():
         cy = ground_height(cx, cz)
         for sx, sz, w, d in ((0, -3.5, 10, 0.5), (0, 3.5, 10, 0.5), (-5, 0, 0.5, 7), (5, 0, 0.5, 7)):
             add_box('cancha_wall', (cx + sx, cz + sz, cy + 0.4), (w, d, 0.8), stone, (0, 0, 0.0))
-    for x, z, w, d, wall in ((156, 176, 3.2, 2.8, 1.5), (180, 176, 3.2, 2.8, 1.5), (168, 210, 3.2, 2.8, 1.5)):
+    for x, z, w, d, wall in ((240, 104, 3.2, 2.8, 1.5), (276, 104, 3.2, 2.8, 1.5), (258, 118, 3.2, 2.8, 1.5)):
         add_hut(x, z, w, d, wall, stone, thatch, dark)
 
     # Fields in the valley floor.
-    for cx, cz, w, d in ((147, 157, 10, 7), (197, 209, 10, 7), (168, 192, 12, 8)):
+    for cx, cz, w, d in ((240, 114, 10, 7), (274, 85, 10, 7), (262, 108, 12, 8)):
         cy = ground_height(cx, cz)
         add_box('field', (cx, cz, cy + 0.08), (w, d, 0.16), earth)
         for r in range(5):
@@ -920,9 +920,9 @@ def add_camera():
     cam.dof.aperture_fstop = 4.5
     obj = bpy.data.objects.new('camera', cam)
     bpy.context.collection.objects.link(obj)
-    x, z = 57, 86
+    x, z = 100, 236
     obj.location = (x, z, ground_height(x, z) + 2.2)
-    target = Vector((42.5, 61.0, 6.0))
+    target = Vector((88.0, 248.0, 6.0))
     obj.rotation_euler = (target - obj.location).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.scene.camera = obj
     return obj

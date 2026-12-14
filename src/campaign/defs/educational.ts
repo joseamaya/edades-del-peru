@@ -179,25 +179,28 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_tambotoco: {
     briefing:
-      'Pacaritambo, tiempo de la leyenda. Ocho hermanos salen de la cueva de Tambotoco en busca de tierra. ' +
-      'En el valle del Cusco ya viven huallas, sauaseray y alcabizas; el agua decide quién se queda.',
+      'Pacaritambo, tiempo de la leyenda. Ocho hermanos salen de la cueva de Tambotoco, al sur-suroeste del ' +
+      'Cusco, y peregrinan hacia el valle. En el valle ya viven huallas, sauaseray y alcabizas; el agua decide ' +
+      'quién se queda.',
     context:
-      'La tradición recogida por Sarmiento (1572), Cieza y Betanzos (1551) cuenta la salida de los ocho hermanos ' +
-      'de Tambotoco y su peregrinación hasta el valle del Cusco. En Haysquisro, sus hermanos envían a Ayar Cachi de ' +
-      'vuelta a Tambotoco, donde queda emparedado en la cueva de Capac Tocco; en Tambo Quiro nace Sinchi Roca. Ayar ' +
-      'Uchu se convierte en piedra en Huanacaure y, desde Matahua, Ayar Auca se vuelve la piedra de posesión que da ' +
-      'nombre al sitio. Los recién llegados expulsan a huallas y sauaseray, fundan Inticancha y, después, por ' +
-      'consejo de Mama Huaco, quitan el agua a los alcabizas; la misión adelanta este último episodio. Cieza cuenta ' +
-      'otra versión: tres hermanos, y es Ayar Cachi quien se vuelve piedra en Huanacaure. La arqueología sitúa una ocupación Killke en ' +
-      'el valle c. 1000–1400, anterior al imperio; el relato no tiene fecha histórica. Garcilaso (1609) da otra ' +
-      'versión, la de Manco Cápac y Mama Ocllo saliendo del Titicaca.',
+      'Versión principal, la de Sarmiento (1572): ocho hermanos salen de Tambotoco; en Tambo Quiro nace Sinchi ' +
+      'Roca; en Haysquisro envían a Ayar Cachi de vuelta a la cueva, donde queda emparedado en Capac Tocco; Ayar ' +
+      'Uchu se vuelve piedra en Huanacaure; desde Matahua, Ayar Auca se vuelve la piedra de posesión que da nombre ' +
+      'al sitio; los recién llegados ocupan las tierras de huallas y sauaseray, fundan Inticancha en cuatro ' +
+      'canchas y, después, por consejo de Mama Huaco, quitan el agua a los alcabizas para obligarlos a ceder. ' +
+      'Otras versiones: Cieza cuenta tres hermanos y pone la transformación de Ayar Cachi en Huanacaure; ' +
+      'Betanzos reordena nombres y episodios; Garcilaso (1609) cuenta la salida de Manco Cápac y Mama Ocllo ' +
+      'desde el Titicaca. Evidencia arqueológica: una ocupación Killke del valle del Cusco c. 1000–1400, ' +
+      'anterior al imperio. El relato no tiene fecha histórica demostrada.',
     didYouKnow:
       'Sarmiento de Gamboa escribió su crónica por encargo del virrey Toledo para demostrar la «tiranía» de los incas: su versión de la fundación es hostil y debe leerse con ese contexto.',
     epilogue:
-      'Inticancha quedó fundada y el sitio se ordenó en cuatro canchas. La historia no puede fechar la ' +
-      'peregrinación: es leyenda. Sarmiento la cuenta como una toma violenta de tierras y agua; Garcilaso, ' +
-      'como una misión civilizadora desde el Titicaca. El juego muestra la versión de Sarmiento y advierte ' +
-      'en el Códice que no es la única ni una crónica neutral.',
+      'Inticancha quedó fundada y el sitio se ordenó en cuatro canchas; después, la tradición cuenta que los ' +
+      'recién llegados desviaron el agua de los alcabizas. La historia no puede fechar la peregrinación: es ' +
+      'leyenda. Sarmiento la cuenta como una toma violenta de tierras y agua; Garcilaso, como una misión ' +
+      'civilizadora desde el Titicaca. El juego muestra la versión de Sarmiento y advierte en el Códice que no ' +
+      'es la única ni una crónica neutral. La fundación de Inticancha no es el nacimiento del imperio: el ' +
+      'señorío del Cusco se formaría después.',
     sources: [
       {
         text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. IX–XIV',
@@ -208,6 +211,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
         url: 'https://www.gutenberg.org/ebooks/48785',
       },
       { text: 'Betanzos, J. de. Suma y narración de los incas (1551)' },
+      { text: 'Garcilaso de la Vega, I. Comentarios reales (1609), lib. I' },
+      {
+        text: 'Bauer, B. (1991). Pacariqtambo and the Mythical Origins of the Inca. Latin American Antiquity 2(1).',
+      },
       { text: 'Bauer, B. y Covey, R. A. (2002). Processes of State Formation in the Inca Heartland.' },
     ],
   },

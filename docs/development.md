@@ -773,6 +773,12 @@ Definition of Done and the building audit see
   selection, so four procedural resource nodes move: `REPLAY_VERSION` is 40. Guarded by
   `tests/tambotoco-layout.test.ts` (the paint is visible at the bank and ford) and
   `tests/headless-game.test.ts` (the ford stays crossable).
+- **Tambotoco 320 m rebuild** (2026-12): the mission was rebuilt natively at 320 m with the cave in the
+  south-west and the valley in the north-east, four acts, four cancha work turns fed from the communal
+  deposit, and the water dispute after Inticancha's foundation. Its coordinates, site phases and objective
+  sequence are new: `SAVE_VERSION` 42 rejects older Tambotoco saves and `REPLAY_VERSION` is 86. Guarded by
+  `tests/tambotoco.test.ts`, `tambotoco-layout.test.ts`, `killke-architecture-kit.test.ts`,
+  `campaign-scale.test.ts`, `save-migrations.test.ts` and the campaign E2E specs.
 - **Caral late period** (issue 353): the Act IV drought is the late-period signal (`isLatePeriod` in
   `model/defs/sites.ts`; any drought level counts, because the event marks the start of the period), so it
   needs no save field of its own and a restored save rebuilds it from the environment state.

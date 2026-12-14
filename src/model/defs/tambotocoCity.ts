@@ -1,7 +1,9 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement, type ArchitectureKitId } from './architectureKit';
 import { type SitePhasePlan } from './sitePhases';
 import {
+  TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
+  TAMBOTOCO_INTICANCHA,
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
@@ -22,12 +24,12 @@ import type { SiteBlocker } from './sites';
 export const KILLKE_KIT: ArchitectureKitId = 'killke';
 
 /**
- * The site's construction phases follow the acts: the tambo at Tambo Quiro goes up (Act I's work turn), the
- * huaca is reached, Inticancha is traced, its canchas rise once maize and timber are delivered
- * (`inticancha_works`) and stand after the last work turn (`fundada`).
+ * The site's construction phases follow the acts: the tambo at Tambo Quiro goes up (Act I's work turn),
+ * the huaca is reached, Inticancha is traced and its four canchas rise one work turn at a time
+ * (`cancha_q` … `cancha_y`), and `fundada` adds the lived-in settlement.
  */
 export const TAMBOTOCO_PHASE_PLAN: SitePhasePlan = {
-  phases: ['cave', 'tambo', 'huanacaure', 'inticancha', 'inticancha_works', 'fundada'],
+  phases: ['cave', 'tambo', 'huanacaure', 'inticancha', 'cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y', 'fundada'],
   initial: 'cave',
 };
 
@@ -167,10 +169,39 @@ const SHRINE_PLACEMENT: ArchPlacement = {
   scale: [1, 1, 1],
 };
 
+/** The site phase of each cancha, in the order the settlement raises them. */
+const CANCHA_PHASES = ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y'] as const;
+
+/** Cancha name to its phase, so a hut's phase never lives in a parallel list. */
+const CANCHA_PHASE = new Map<string, string>(TAMBOTOCO_CANCHAS.map((cancha, i) => [cancha.name, CANCHA_PHASES[i]!]));
+
+const INTICANCHA_HUT_PHASES = TAMBOTOCO_INTICANCHA_HUTS.map((hut) => {
+  const phase = hut.cancha ? CANCHA_PHASE.get(hut.cancha) : undefined;
+  if (!phase) throw new Error(`Inticancha hut ${hut.x},${hut.z} has no cancha phase`);
+  return phase;
+});
+
+/**
+ * The outer wall run of each cancha, the one Killke piece that marks it as an enclosure. It sits 9 m
+ * out from the plot centre and rises with its cancha; the plaza-facing side stays open as the gateway.
+ */
+const CANCHA_WALLS: readonly ArchPlacement[] = TAMBOTOCO_CANCHAS.map((cancha, i) => {
+  const ox = Math.sign(cancha.dx - TAMBOTOCO_INTICANCHA.x) * 9;
+  const oz = Math.sign(cancha.dz - TAMBOTOCO_INTICANCHA.z) * 9;
+  return {
+    asset: 'kancha_wall',
+    x: cancha.dx + ox,
+    z: cancha.dz + oz,
+    rotY: ox !== 0 ? Math.PI / 2 : 0,
+    scale: [1, 1, 1],
+    since: CANCHA_PHASES[i]!,
+  };
+});
+
 /**
  * All kit pieces of the site: the shrine, the two shrine huts, the three hamlets, the tambo at Tambo Quiro
- * (its works from the start, its huts from `tambo`) and Inticancha (its works from `inticancha_works`, its
- * huts from `fundada`).
+ * (its works from the start, its huts from `tambo`) and Inticancha (a hut's works run from the plaza's trace
+ * until its own cancha stands, and each cancha's wall rises with it).
  */
 export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
   SHRINE_PLACEMENT,
@@ -178,8 +209,11 @@ export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
   ...TAMBOTOCO_VILLAGES.flatMap((village) => village.huts.map((hut) => hutPlacement(hut))),
   ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutWorksPlacement(hut, undefined, 'tambo')),
   ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutPlacement(hut, 'tambo')),
-  ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => hutWorksPlacement(hut, 'inticancha_works', 'fundada')),
-  ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => hutPlacement(hut, 'fundada')),
+  ...TAMBOTOCO_INTICANCHA_HUTS.flatMap((hut, i) => {
+    const phase = INTICANCHA_HUT_PHASES[i]!;
+    return [hutWorksPlacement(hut, 'inticancha', phase), hutPlacement(hut, phase)];
+  }),
+  ...CANCHA_WALLS,
 ];
 
 /**

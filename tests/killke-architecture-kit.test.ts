@@ -135,7 +135,7 @@ describe('killke architecture kit', () => {
   });
 
   it('maps every authored hut to a kit piece and keeps the shrine on its anchor', () => {
-    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1);
+    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1 + TAMBOTOCO_CANCHAS.length);
     for (const hut of HUTS) {
       const placement = hutPlacement(hut);
       expect(placement.asset, `${hut.x},${hut.z}`).toBe(hutPieceId(hut));
@@ -198,27 +198,29 @@ describe('killke architecture kit', () => {
     }
   });
 
-  it('shows the Inticancha ring only once the settlement is founded', () => {
+  it('shows each Inticancha cancha in its own work phase', () => {
     const at = (huts: readonly AylluHut[]) => (p: { x: number; z: number }) =>
       huts.some((h) => h.x === p.x && h.z === p.z);
+    // The four canchas rise in order: two huts and one wall each.
+    const phases = ['cancha_q', 'cancha_q', 'cancha_ch', 'cancha_ch', 'cancha_s', 'cancha_s', 'cancha_y', 'cancha_y'];
     const inticancha = TAMBOTOCO_KIT_LAYOUT.filter((p) => !isWorks(p) && at(TAMBOTOCO_INTICANCHA_HUTS)(p));
     expect(inticancha).toHaveLength(TAMBOTOCO_INTICANCHA_HUTS.length);
-    for (const placement of inticancha) expect(placement.since).toBe('fundada');
-    for (const placement of TAMBOTOCO_KIT_LAYOUT.filter((p) => isWorks(p) && at(TAMBOTOCO_INTICANCHA_HUTS)(p)))
-      expect([placement.since, placement.until]).toEqual(['inticancha_works', 'fundada']);
+    inticancha.forEach((placement, i) => expect(placement.since).toBe(phases[i]));
+    const works = TAMBOTOCO_KIT_LAYOUT.filter((p) => isWorks(p) && at(TAMBOTOCO_INTICANCHA_HUTS)(p));
+    works.forEach((placement, i) => expect([placement.since, placement.until]).toEqual(['inticancha', phases[i]]));
     const tambo = TAMBOTOCO_KIT_LAYOUT.filter((p) => !isWorks(p) && at(TAMBOTOCO_TAMBO_HUTS)(p));
     for (const placement of tambo) expect(placement.since).toBe('tambo');
-    const rest = TAMBOTOCO_KIT_LAYOUT.filter((p) => !at(RAISED)(p));
+    const rest = TAMBOTOCO_KIT_LAYOUT.filter((p) => !at(RAISED)(p) && p.asset !== 'kancha_wall');
     expect(rest.every((p) => p.since === undefined)).toBe(true);
-    // The plot blocks while its walls rise and once the house stands, never before the materials arrive.
+    // The plot blocks while its walls rise and once the house stands, never before the trace.
     const blockers = tambotocoBlockers().filter(
       (b) =>
         Math.abs(b.x - TAMBOTOCO_INTICANCHA_HUTS[0]!.x) < 0.01 &&
         Math.abs(b.z - TAMBOTOCO_INTICANCHA_HUTS[0]!.z) < 0.01,
     );
     expect(blockers.map((b) => [b.since, b.until])).toEqual([
-      ['inticancha_works', 'fundada'],
-      ['fundada', undefined],
+      ['inticancha', 'cancha_q'],
+      ['cancha_q', undefined],
     ]);
   });
 });

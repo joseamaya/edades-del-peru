@@ -1622,9 +1622,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       water: { deep: '#183a33', shallow: '#35685a', sheen: 0.12, foam: 0.1, fog: 0.3, refraction: 0.15 },
     },
   },
-  // Huanacaure (legendary Ayar route) on a new 256 m Pacaritambo–Cusco transect. The hamlets, Inticancha
-  // and the shrine platform are drawn from the Killke kit (`tambotocoCity.ts`); the cave and huaca heroes,
-  // the paved plaza, the canchas and the fields stay in `TambotocoSite`.
+  // Huanacaure (legendary Ayar route) on the 320 m Pacaritambo–Cusco transect, the cave in the south-west
+  // and the valley in the north-east, as the real geography runs. The hamlets, Inticancha and the shrine
+  // platform are drawn from the Killke kit (`tambotocoCity.ts`); the cave and huaca heroes, the paved
+  // plaza, the canchas and the fields stay in `AylluSite`.
   tambotoco_site: {
     id: 'tambotoco_site',
     label: 'Huanacaure y el valle del Cusco',
@@ -1643,7 +1644,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       heights: TAMBOTOCO_HEIGHTMAP,
       ground: { size: TAMBOTOCO_GROUND_SIZE, weights: TAMBOTOCO_GROUND },
       river: { path: TAMBOTOCO_STREAM_PATH, halfWidth: TAMBOTOCO_STREAM_HALF_WIDTH },
-      fords: [{ z: 190, halfWidth: 10 }],
+      fords: [{ z: 122, halfWidth: 10 }],
     },
     pathCellSize: 1,
     phases: TAMBOTOCO_PHASE_PLAN,
@@ -1657,7 +1658,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: tambotocoBlockers(),
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: TAMBOTOCO_SHRINE.x / 256, z: TAMBOTOCO_SHRINE.z / 256, rx: 0.07, rz: 0.065 }],
+    buildKeepout: [
+      {
+        x: TAMBOTOCO_SHRINE.x / TAMBOTOCO_HEIGHTMAP_WORLD_SIZE,
+        z: TAMBOTOCO_SHRINE.z / TAMBOTOCO_HEIGHTMAP_WORLD_SIZE,
+        rx: 0.07,
+        rz: 0.065,
+      },
+    ],
     wallCollision: {
       // The ayllu kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],

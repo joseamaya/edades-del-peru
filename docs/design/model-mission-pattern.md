@@ -68,7 +68,7 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
   the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
   numbers for the missions listed as model missions.
-- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche and Wari).** A playtest of the 20 missions found the 256 m
+- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche, Wari and Tambotoco).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
   points span almost the whole width, was the first trial at 320 m: the field and every position authored on
@@ -82,7 +82,10 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   rebuilds the mission from the community up (Kembel's five-stage sequence compressed into four acts,
   with the drainage canal and the late plazas). Wari followed on 2026-12-12 with the same recipe
   (`WARI_STRETCH`, `wariPoint`, `wariLength`), using the room for Conchopata, the capital's sectors and the
-  Cerro Baúl enclave instead of longer walks. Extend it to other missions only after playing it.
+  Cerro Baúl enclave instead of longer walks. Tambotoco is the first 320 m map **authored natively at
+  320** (`scripts/build_tambotoco_heightmap.py`, 161 samples over 320 m): its geography was rebuilt from
+  the south-west origin to the north-east valley, so there was no 256 m transect worth preserving. Extend
+  the stretch recipe to other missions only after playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the
@@ -149,9 +152,10 @@ A battle scenario is not a skirmish with a smaller build menu. Declare the force
   `openingUnits`) to remove the generic four workers and scout: the enemy keeps its centre and houses as a
   town, but no peasants and no construction or training follow. A `reinforce` defaults to an attack-move on
   the player's camp (a relief column); a garrison that should hold a city or a headquarters must set
-  `objective: 'position'`, or it walks off at the first tick. A mission whose authored wave is measured against the player's hold
-  keeps its economy (Tambotoco's third-act test asserts the wave damages the hold, and it stops doing so
-  without the AI's units), so that is its own pass, not a flag.
+  `objective: 'position'`, or it walks off at the first tick. A mission whose authored wave is measured against the player's hold used to
+  keep its economy (Tambotoco's old third-act test asserted that the wave damaged the hold). Since the
+  2026-12 Tambotoco redesign the valley groups are a scripted garrison (`economy: false`,
+  `attacks: false`) and the pressure is the hold, the occupation and the water, not an AI offensive.
   Wire the mission's `enemy.difficulty`/`aggression` — they are not the menu difficulty. Drop the generic
   economy only when the design says so **and** the pressure is already authored (Arica, Tarapacá, the Inca,
   viceroyalty, independence and republican missions): removing it without re-authoring the waves leaves the map empty. A capital or a field
