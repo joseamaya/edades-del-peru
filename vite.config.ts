@@ -35,6 +35,12 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // Heavy local-only trees: review/ alone holds tens of thousands of captured frames and videos,
+    // and watching them across art-src/, dist/ and test-results/ exhausts the OS inotify limit
+    // (ENOSPC). None of it is part of the app.
+    watch: {
+      ignored: ['**/review/**', '**/art-src/**', '**/dist/**', '**/test-results/**'],
+    },
   },
   build: {
     target: 'es2022',
