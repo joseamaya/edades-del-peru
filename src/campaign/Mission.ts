@@ -562,7 +562,7 @@ export class Mission {
   }
 
   /** The objectives a monument's field card can start, and whether each can start now. */
-  callableAt(heritageId: string): { def: ObjectiveDef; ready: boolean }[] {
+  callableAt(heritageId: HeritageBuildingId): { def: ObjectiveDef; ready: boolean }[] {
     return (
       this.def.objectives
         // Offered once its prerequisite is under way (the provisioning), never from the opening.

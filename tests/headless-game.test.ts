@@ -402,3 +402,31 @@ describe('headless authored-site collision', () => {
     setAutoStart(true);
   });
 });
+
+describe('heritage card availability', () => {
+  it('offers Chavín’s plaza and portada cards before their monuments stand', () => {
+    const game = headlessMission('m2_chavin');
+    try {
+      const mission = game.mission!;
+      game.setSitePhase('consolidation');
+      // No call offered yet: the unbuilt monument stays unpickable.
+      expect(game.heritagePickable('chavin_plaza_circular')).toBe(false);
+      mission.objState.set('a3_canteria', 'completed');
+      // The Plaza Circular raises its own phase: its card answers clicks while it is still to rise,
+      // listed but disabled until the fine stone is in store.
+      expect(game.heritageStanding('chavin_plaza_circular')).toBe(false);
+      expect(game.heritagePickable('chavin_plaza_circular')).toBe(true);
+      expect(mission.callableAt('chavin_plaza_circular')[0]?.ready).toBe(false);
+      mission.objState.set('a3_piedra_fina', 'completed');
+      expect(mission.callableAt('chavin_plaza_circular')[0]?.ready).toBe(true);
+      // The Portada raises Black and White from the Edificio A card, which stands with that same phase.
+      mission.objState.set('a3_plaza', 'completed');
+      game.setSitePhase('plazas');
+      expect(game.heritageStanding('chavin_edificio_a')).toBe(false);
+      expect(game.heritagePickable('chavin_edificio_a')).toBe(true);
+    } finally {
+      game.destroy();
+      setAutoStart(true);
+    }
+  });
+});
