@@ -989,12 +989,18 @@ export class RuntimeController {
     saveReplay(this.game.lastReplay);
   }
 
-  /** Fit the sun's shadow frustum to the current view (src/rendering/shadowFrame.ts). */
+  /** Last work ratio seen, and the dust/milestone clocks for the running turn. */
+  private workRatio = 0;
+  private workKey = '';
+  private workDust = 0;
+  private workMilestone = 0;
+
   /**
-   * A running work turn (`raisesPhase`): the phase's new construction rises with the timer, and the crew
-   * idle inside its circle plays the build clip, so the platform fill is seen being made, not popped in.
+   * A running work turn (`raisesPhase`): the phase's new construction rises with the timer, the crew
+   * idle inside its circle plays the build clip, and the site throws dust as the work advances, so the
+   * platform fill is seen being made, not popped in.
    */
-  private updateSiteWork(): void {
+  private updateSiteWork(dt: number): void {
     const mission = this.game.mission;
     let work: {
       phase: string | null;
@@ -1023,6 +1029,41 @@ export class RuntimeController {
     }
     // The work turn raises whichever kit city the site draws (Caral's Mayor, Chavín's temples, Moche's Luna).
     this.game.workCity?.setRising(work?.phase ?? null, work?.ratio ?? 0, work?.build);
+    const key = work ? `${work.phase ?? ''}:${work.build ?? ''}` : '';
+    if (key !== this.workKey) {
+      this.workKey = key;
+      this.workRatio = 0;
+      this.workMilestone = 0;
+      this.workDust = 0;
+    }
+    if (work && work.ratio > this.workRatio) {
+      const ground = this.game.terrain.getHeight(work.x, work.z);
+      this.workDust -= dt;
+      if (this.workDust <= 0) {
+        this.workDust = 0.35;
+        this.game.particles.emit({
+          x: work.x,
+          y: ground + 0.4,
+          z: work.z,
+          count: 3,
+          color: 0xc9b89a,
+          kind: 'dust',
+          speed: 0.5,
+          life: 1.1,
+          size: 0.5,
+          spread: 1.8,
+          grow: 1.3,
+          gravity: 0.15,
+        });
+      }
+      // A stone knock at each quarter of the turn, not a loop.
+      const milestone = Math.floor(work.ratio * 4);
+      if (milestone > this.workMilestone) {
+        this.workMilestone = milestone;
+        this.game.audio.build({ x: work.x, z: work.z });
+      }
+    }
+    this.workRatio = work?.ratio ?? 0;
     for (const u of this.game.units.values()) {
       u.siteWork =
         work !== null &&
@@ -1035,6 +1076,7 @@ export class RuntimeController {
     }
   }
 
+  /** Fit the sun's shadow frustum to the current view (src/rendering/shadowFrame.ts). */
   frameShadows(): void {
     const target = this.game.camera.getTarget();
     this.game.sky.setShadowFrame(
@@ -1104,7 +1146,7 @@ export class RuntimeController {
     this.frameShadows();
     this.game.terrain.updateLod(this.game.camera.camera.position);
     this.game.groundCover?.cull(this.game.camera.camera);
-    this.updateSiteWork();
+    this.updateSiteWork(d);
     this.game.caralCity?.update(this.game.camera.camera.position);
     this.game.chavinCity?.update(this.game.camera.camera.position);
     this.game.cuscoCity?.update(this.game.camera.camera.position);

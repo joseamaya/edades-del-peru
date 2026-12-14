@@ -85,6 +85,23 @@ function stock(game: any, values: Partial<Record<'food' | 'wood' | 'silver' | 's
   game.players[0].resources = { food: 0, wood: 0, silver: 0, stone: 0, ...values };
 }
 
+/** A mission with the first mound's work turn already active and a Depósito in place. */
+function workTurnGame(): { game: any; mission: Mission } {
+  const game = stubGame();
+  build(game, BuildingKind.MILL, 1);
+  const mission = new Mission(game, CHAVIN, () => {});
+  mission.start();
+  const save = mission.toSave();
+  mission.applySave({
+    ...save,
+    objState: save.objState.map(([id, state]) => [
+      id,
+      id === 'a1_monticulo' ? 'activo' : id === 'a1_acopio' ? 'completed' : state,
+    ]),
+  });
+  return { game, mission };
+}
+
 describe('Chavín model mission', () => {
   it('plays the four acts: community, mound, water, plazas, oracle and the documented decline', () => {
     const game = stubGame();
@@ -126,7 +143,8 @@ describe('Chavín model mission', () => {
     stock(game, { food: 2000, wood: 2000, stone: 2000 });
     tick(17);
     expect(mission.getObjectiveState('a2_galeria')).toBe('completed');
-    expect(mission.getObjectiveState('a2_consolidar')).toBe('activo');
+    // The extra hands may already have finished consolidating: the phase is what matters.
+    expect(mission.getObjectiveState('a2_consolidar')).not.toBe('pendiente');
     tick(19);
     expect(game.sitePhase).toBe('consolidation');
     expect(game.acts).toHaveLength(2);
@@ -159,7 +177,7 @@ describe('Chavín model mission', () => {
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
     tick(61);
     expect(game.acts).toHaveLength(3);
-    // Act IV: the Edificio A, pututos, the fair, the tour, the maintenance and the closing.
+    // Act IV: the Edificio A, pututos, the fair, the optional tour, the maintenance and the closing.
     const startA = mission.callableAt('chavin_edificio_a')[0]!;
     expect(startA.def.id).toBe('a4_edificio_a');
     mission.activateObjective('a4_edificio_a');
@@ -168,12 +186,10 @@ describe('Chavín model mission', () => {
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
     tick(21);
     expect(mission.getObjectiveState('a4_pututos')).toBe('completed');
-    build(game, BuildingKind.MARKET, 1);
-    tick(2);
-    expect(mission.getObjectiveState('a4_mercado')).toBe('completed');
-    stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(21);
-    expect(mission.getObjectiveState('a4_feria')).toBe('completed');
+    // The final works open with the pututos: the tour no longer gates the ending. With a full crew
+    // the turn may even finish within the same tick, so only "not pending" is guaranteed here.
+    expect(mission.getObjectiveState('a4_mantenimiento')).not.toBe('pendiente');
+    // The tour stays completable as optional flavour.
     for (const id of [
       'chavin_plaza_circular',
       'chavin_edificio_b',
@@ -184,27 +200,36 @@ describe('Chavín model mission', () => {
       game.visited.add(id);
     }
     tick(2);
+    expect(mission.getObjectiveState('a4_recorrido')).toBe('completed');
+    build(game, BuildingKind.MARKET, 1);
+    tick(2);
+    expect(mission.getObjectiveState('a4_mercado')).toBe('completed');
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(19);
-    expect(game.sitePhase).toBe('support');
     tick(21);
+    expect(mission.getObjectiveState('a4_feria')).toBe('completed');
+    stock(game, { food: 4000, wood: 2000, stone: 2000 });
+    tick(60);
     expect(game.sitePhase).toBe('decline');
     expect(won).toBe(true);
   });
 
-  it('pauses a work turn while the Depósito has no food and resumes when it is refilled', () => {
-    const game = stubGame();
-    build(game, BuildingKind.MILL, 1);
-    const mission = new Mission(game, CHAVIN, () => {});
-    mission.start();
-    const save = mission.toSave();
-    mission.applySave({
-      ...save,
-      objState: save.objState.map(([id, state]) => [
-        id,
-        id === 'a1_monticulo' ? 'activo' : id === 'a1_acopio' ? 'completed' : state,
-      ]),
+  it('keeps the centre tour optional: the final works do not wait for it', () => {
+    const tour = CHAVIN.objectives.find((o) => o.id === 'a4_recorrido')!;
+    expect(tour.optional).toBe(true);
+    const pututos = CHAVIN.triggers.find((t) => t.id === 't_a4_pututos')!;
+    expect(pututos.effects).toContainEqual({
+      type: 'objective',
+      objectiveId: 'a4_mantenimiento',
+      state: 'activate',
+      announce: true,
     });
+    // The tour's own trigger is flavour only: it must not be what unlocks the ending.
+    const recorrido = CHAVIN.triggers.find((t) => t.id === 't_a4_recorrido')!;
+    expect(recorrido.effects.some((e) => e.type === 'objective')).toBe(false);
+  });
+
+  it('pauses a work turn while the Depósito has no food and resumes when it is refilled', () => {
+    const { game, mission } = workTurnGame();
     const progress = () => mission.getObjectiveProgress('a1_monticulo')?.current ?? -1;
     for (let i = 0; i < 19; i++) mission.update(1, 0);
     expect(progress()).toBe(0);
@@ -214,6 +239,31 @@ describe('Chavín model mission', () => {
     stock(game, { food: 100, wood: 100, stone: 100 });
     for (let i = 0; i < 18; i++) mission.update(1, 0);
     expect(mission.getObjectiveState('a1_monticulo')).toBe('completed');
+  });
+
+  it('raises a work turn faster with more hands', () => {
+    const progressAfter = (hands: number): number => {
+      const { game, mission } = workTurnGame();
+      for (const id of [2, 3, 4].slice(0, 4 - hands)) game.units.delete(id);
+      stock(game, { food: 1000, wood: 1000, stone: 1000 });
+      for (let i = 0; i < 4; i++) mission.update(1, 0);
+      return mission.getObjectiveProgress('a1_monticulo')?.current ?? 0;
+    };
+    expect(progressAfter(1)).toBeCloseTo(4, 5);
+    // Four hands work at the 2x cap, not four times.
+    expect(progressAfter(4)).toBeCloseTo(8, 5);
+  });
+
+  it('slows a work turn when the store is short instead of stopping it', () => {
+    const { game, mission } = workTurnGame();
+    for (const id of [2, 3, 4]) game.units.delete(id);
+    // One second of work needs ~2.78 stone: a single stone lays ~0.36 s, not none.
+    stock(game, { food: 1000, wood: 1000, stone: 1 });
+    mission.update(1, 0);
+    const progress = mission.getObjectiveProgress('a1_monticulo')?.current ?? 0;
+    expect(progress).toBeGreaterThan(0);
+    expect(progress).toBeLessThan(1);
+    expect(game.players[0].resources.stone).toBeCloseTo(0, 5);
   });
 
   it('traces the drainage canal downhill', () => {

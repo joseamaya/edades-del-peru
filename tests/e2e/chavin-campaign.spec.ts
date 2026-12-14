@@ -73,6 +73,11 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     };
     placeUnits();
     let t = 0;
+    // Record inside the loop: a fast crew can raise two phases between the test's checkpoints.
+    const phases: string[] = [g.sitePhase];
+    const recordPhase = () => {
+      if (phases[phases.length - 1] !== g.sitePhase) phases.push(g.sitePhase);
+    };
     const tick = (seconds: number) => {
       const dt = 1 / 60;
       for (let i = 0; i < Math.ceil(seconds / dt) && !m.ended; i++) {
@@ -81,6 +86,7 @@ test('m2 plays the four acts from the community to the documented decline', asyn
         for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
         for (const b of g.buildings.values()) if (b.owner === 0 && !b.dead) b.hp = b.maxHp;
         g.update(dt, t);
+        recordPhase();
         t += dt;
       }
     };
@@ -90,10 +96,6 @@ test('m2 plays the four acts from the community to the documented decline', asyn
         point = p;
         placeUnits();
       }
-    };
-    const phases: string[] = [g.sitePhase];
-    const recordPhase = () => {
-      if (phases[phases.length - 1] !== g.sitePhase) phases.push(g.sitePhase);
     };
     tick(5);
     // Act I: explore, the Depósito, the quarry, the stockpile and the first mound.

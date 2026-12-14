@@ -8,6 +8,16 @@ const BAND_SHARE = 0.18;
 const BAND_MAX = 1.2;
 /** Height of the band over the ground, so it never flickers into the terrain. */
 const LIFT = 0.12;
+/** Steps the progress arc is redrawn in: a smooth ring without rebuilding it every frame. */
+const PROGRESS_STEPS = 24;
+
+interface RingEntry {
+  band: THREE.Mesh;
+  /** The progress arc over the band; only exists while the goal reports progress. */
+  arc: THREE.Mesh | null;
+  baseKey: string;
+  arcKey: string;
+}
 
 /**
  * Ground rings under the active `reach`/`hold` objectives: the tutorial says "the valley marker",
@@ -15,16 +25,23 @@ const LIFT = 0.12;
  *
  * Each ring is draped over the terrain, one ground sample per vertex. A flat disc seated at the
  * centre's height floated over a dip on one side and sank under a rise on the other, so a wide hold
- * zone on rolling ground (Junín) showed as a loose golden arc.
+ * zone on rolling ground (Junín) showed as a loose golden arc. A work turn adds a bright arc over
+ * the band, growing with its timer, so the circle shows how far the crew is.
  */
 export class MissionRings {
   private readonly group = new THREE.Group();
-  private readonly rings = new Map<string, THREE.Mesh>();
-  private signature = '';
+  private readonly rings = new Map<string, RingEntry>();
   private readonly material = new THREE.MeshBasicMaterial({
     color: 0xffd166,
     transparent: true,
     opacity: 0.5,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  private readonly progressMaterial = new THREE.MeshBasicMaterial({
+    color: 0xfff1bf,
+    transparent: true,
+    opacity: 0.85,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -37,47 +54,75 @@ export class MissionRings {
     scene.add(this.group);
   }
 
-  /** Create, move and drop rings so they match the mission's active goals. */
+  /** Create, move, update and drop rings so they match the mission's active goals. */
   sync(goals: readonly MissionGoal[]): void {
-    const signature = goals.map((g) => `${g.id}:${g.x.toFixed(1)}:${g.z.toFixed(1)}:${g.radius}`).join('|');
-    if (signature === this.signature) return;
-    this.signature = signature;
     const seen = new Set<string>();
     for (const goal of goals) {
       seen.add(goal.id);
-      let ring = this.rings.get(goal.id);
-      if (!ring) {
-        ring = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
-        ring.renderOrder = 2;
-        this.group.add(ring);
-        this.rings.set(goal.id, ring);
+      let entry = this.rings.get(goal.id);
+      if (!entry) {
+        entry = { band: this.addMesh(this.material, 2), arc: null, baseKey: '', arcKey: '' };
+        this.rings.set(goal.id, entry);
       }
-      ring.geometry.dispose();
-      ring.geometry = this.drape(goal.x, goal.z, goal.radius);
+      const baseKey = `${goal.x.toFixed(1)}:${goal.z.toFixed(1)}:${goal.radius}`;
+      if (entry.baseKey !== baseKey) {
+        entry.baseKey = baseKey;
+        entry.band.geometry.dispose();
+        entry.band.geometry = this.drape(goal.x, goal.z, goal.radius);
+      }
+      const step = goal.progress === undefined ? 0 : Math.round(goal.progress * PROGRESS_STEPS);
+      const arcKey = `${baseKey}:${step}`;
+      if (step <= 0) {
+        if (entry.arc) {
+          this.group.remove(entry.arc);
+          entry.arc.geometry.dispose();
+          entry.arc = null;
+          entry.arcKey = '';
+        }
+      } else {
+        entry.arc ??= this.addMesh(this.progressMaterial, 3);
+        if (entry.arcKey !== arcKey) {
+          entry.arcKey = arcKey;
+          entry.arc.geometry.dispose();
+          entry.arc.geometry = this.drape(goal.x, goal.z, goal.radius, 0, (step / PROGRESS_STEPS) * Math.PI * 2, 0.05);
+        }
+      }
     }
-    for (const [id, ring] of this.rings) {
+    for (const [id, entry] of this.rings) {
       if (seen.has(id)) continue;
-      this.group.remove(ring);
-      ring.geometry.dispose();
+      this.group.remove(entry.band);
+      entry.band.geometry.dispose();
+      if (entry.arc) {
+        this.group.remove(entry.arc);
+        entry.arc.geometry.dispose();
+      }
       this.rings.delete(id);
     }
   }
 
-  /** A band just inside `radius` around (x, z), each vertex resting on the ground under it. */
-  private drape(x: number, z: number, radius: number): THREE.BufferGeometry {
-    const positions = new Float32Array((SEGMENTS + 1) * 2 * 3);
-    for (let i = 0; i <= SEGMENTS; i++) {
-      const a = (i / SEGMENTS) * Math.PI * 2;
+  private addMesh(material: THREE.Material, renderOrder: number): THREE.Mesh {
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+    mesh.renderOrder = renderOrder;
+    this.group.add(mesh);
+    return mesh;
+  }
+
+  /** A band just inside `radius` around (x, z) from `from` to `to`, each vertex on the ground under it. */
+  private drape(x: number, z: number, radius: number, from = 0, to = Math.PI * 2, lift = 0): THREE.BufferGeometry {
+    const segments = Math.max(2, Math.ceil((SEGMENTS * (to - from)) / (Math.PI * 2)));
+    const positions = new Float32Array((segments + 1) * 2 * 3);
+    for (let i = 0; i <= segments; i++) {
+      const a = from + ((to - from) * i) / segments;
       const cos = Math.cos(a);
       const sin = Math.sin(a);
       for (const [k, r] of [radius - Math.min(radius * BAND_SHARE, BAND_MAX), radius].entries()) {
         const px = x + cos * r;
         const pz = z + sin * r;
-        positions.set([px, this.groundAt(px, pz) + LIFT, pz], (i * 2 + k) * 3);
+        positions.set([px, this.groundAt(px, pz) + LIFT + lift, pz], (i * 2 + k) * 3);
       }
     }
     const index: number[] = [];
-    for (let i = 0; i < SEGMENTS; i++) {
+    for (let i = 0; i < segments; i++) {
       const a = i * 2;
       index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
@@ -88,14 +133,19 @@ export class MissionRings {
     return geometry;
   }
 
-  /** Pulse the shared material; the rings themselves only move when `sync` runs. */
+  /** Pulse the shared materials; the rings themselves only move when `sync` runs. */
   pulse(time: number): void {
     this.material.opacity = 0.42 + Math.sin(time * 2.2) * 0.12;
+    this.progressMaterial.opacity = 0.78 + Math.sin(time * 2.2) * 0.12;
   }
 
   dispose(): void {
     this.group.removeFromParent();
-    for (const ring of this.rings.values()) ring.geometry.dispose();
+    for (const entry of this.rings.values()) {
+      entry.band.geometry.dispose();
+      entry.arc?.geometry.dispose();
+    }
     this.material.dispose();
+    this.progressMaterial.dispose();
   }
 }

@@ -33,6 +33,14 @@ const FIRE_TICK = 0.12;
 type WaveEffect = Extract<TriggerEffect, { type: 'wave' | 'reinforce' }>;
 
 /**
+ * Work speed of a hold's crew: a second pair of hands helps, four give at most double (diminishing
+ * returns), and the minimum crew is always 1x.
+ */
+function holdSpeed(crew: number, need: number): number {
+  return Math.min(2, Math.sqrt(Math.max(1, crew) / Math.max(1, need)));
+}
+
+/**
  * Mission controller: evaluates objectives and triggers every frame,
  * spawns waves/reinforcements and declares victory or narrative defeat.
  */
@@ -107,7 +115,9 @@ export class Mission {
       if (this.objState.get(o.id) !== 'activo' && !this.offeredAtCard(o)) continue;
       if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather')) {
         const p = this.resolvePoint(o.pos);
-        goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? (o.kind === 'build' ? 12 : 8) });
+        const progress =
+          o.kind === 'hold' && o.time ? Math.min(1, (this.holdTimers.get(o.id) ?? 0) / (o.time ?? 1)) : undefined;
+        goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? (o.kind === 'build' ? 12 : 8), progress });
       } else if ((o.kind === 'canal_open' || o.kind === 'canal_closed') && this.game.canalSite) {
         // The canal gate is the place to act on, even when the goal itself has no position.
         const p = o.pos ? this.resolvePoint(o.pos) : this.game.canalSite;
@@ -353,8 +363,9 @@ export class Mission {
   private updateHoldTimers(dt: number): void {
     for (const o of this.def.objectives) {
       if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo' || !o.pos) continue;
+      const need = o.minUnits ?? 1;
       const crew = this.holdCrewCount(o);
-      const held = crew >= (o.minUnits ?? 1) && this.holdLeadPresent(o);
+      const held = crew >= need && this.holdLeadPresent(o);
       const contested = o.clearEnemies === true && this.enemiesInside(o) > 0;
       const current = this.holdTimers.get(o.id) ?? 0;
       if (!held || contested) {
@@ -364,10 +375,12 @@ export class Mission {
         this.stalledHolds.delete(o.id);
         continue;
       }
-      const advance = current >= (o.time ?? 0) || this.payHoldCost(o, dt, (o.time ?? 0) - current);
-      if (advance) {
+      // More hands raise the works faster, with diminishing returns (only missions tuned for it).
+      const speed = this.def.crewSpeed ? holdSpeed(crew, need) : 1;
+      const paid = current >= (o.time ?? 0) ? 1 : this.payHoldCost(o, dt * speed, (o.time ?? 0) - current);
+      if (paid > 0) {
         this.stalledHolds.delete(o.id);
-        this.holdTimers.set(o.id, Math.min(o.time ?? 0, current + dt));
+        this.holdTimers.set(o.id, Math.min(o.time ?? 0, current + dt * speed * paid));
       } else {
         this.holdTimers.set(o.id, current);
       }
@@ -443,32 +456,43 @@ export class Mission {
     });
   }
 
-  /** Charge a work turn's upkeep; false when the store cannot pay and the turn must wait. */
-  private payHoldCost(o: ObjectiveDef, dt: number, remaining: number): boolean {
-    if (!o.consume) return true;
+  /**
+   * Charge a work turn's upkeep for `dt` of work and return the fraction the store could pay: 1 when it
+   * covers the step, 0 when it is empty. A short store slows the crew instead of stopping it dead.
+   */
+  private payHoldCost(o: ObjectiveDef, dt: number, remaining: number): number {
+    if (!o.consume) return 1;
     if (o.consume.store && !this.ownsFinished(o.consume.store)) {
-      return this.stall(o, t('hud.toast.workTurnNeedsStore', { store: this.game.buildingName(o.consume.store) }));
+      this.stall(o, t('hud.toast.workTurnNeedsStore', { store: this.game.buildingName(o.consume.store) }));
+      return 0;
     }
     const player = this.game.players[0];
-    if (!player) return false;
+    if (!player) return 0;
     const step = Math.min(dt, remaining);
     const costs = new Map<keyof Resources, number>([[o.consume.resource, o.consume.perSecond * step]]);
     const time = o.time ?? 0;
     for (const [resource, total] of Object.entries(o.consume.materials ?? {}) as [keyof Resources, number][]) {
       if (time > 0) costs.set(resource, (costs.get(resource) ?? 0) + (total * step) / time);
     }
+    // Pay what the store can: with a material half in store the crew lays half a step, not none.
+    let paid = 1;
     for (const [resource, cost] of costs) {
-      if (player.resources[resource] >= cost) continue;
+      if (cost > 0) paid = Math.min(paid, Math.max(0, player.resources[resource] / cost));
+    }
+    if (paid <= 0) {
+      const short = [...costs].find(([resource, cost]) => cost > 0 && player.resources[resource] < cost);
+      const resource = short?.[0] ?? o.consume.resource;
       // A material the store lacks names it; the crew's food keeps the generic message.
-      return this.stall(
+      this.stall(
         o,
         resource === o.consume.resource && !o.consume.materials?.[resource]
           ? t('hud.toast.constructionStalled')
           : t('hud.toast.workTurnNeedsMaterial', { resource: t(`resource.${resource}`).toLowerCase() }),
       );
+      return 0;
     }
-    for (const [resource, cost] of costs) player.resources[resource] -= cost;
-    return true;
+    for (const [resource, cost] of costs) player.resources[resource] -= cost * paid;
+    return paid;
   }
 
   /** A work turn's stored materials: the total and what is still to be laid at the current timer. */
