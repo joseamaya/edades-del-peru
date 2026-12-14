@@ -249,6 +249,8 @@ export const m2Chavin: MissionDef = {
   startingEra: Era.REGIONAL_STATES,
   statsPeriod: true,
   unitSpeedScale: 0.9,
+  // Chavín is a builder's mission: a bigger crew shortens its long hold turns.
+  crewSpeed: true,
   startingResources: { food: 180, wood: 140, silver: 0, stone: 0 },
   // The community builds dwellings, the Depósito, chacras and, late, the pilgrims' fair. No army.
   allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM, BuildingKind.MARKET],

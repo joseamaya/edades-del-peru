@@ -555,8 +555,6 @@ describe('Caral model mission', () => {
       objState: save.objState.map(([id, st]) => [id, id === 'a3_obra_relleno' ? 'activo' : st]),
     });
     const progress = () => mission.getObjectiveProgress('a3_obra_relleno')?.current ?? -1;
-    // One worker keeps the pacing exact: this test is about cost accounting, not crew speed.
-    for (const id of [2, 3, 4]) game.units.delete(id);
 
     for (let i = 0; i < 8; i++) mission.update(1, 0);
     expect(progress()).toBe(8);
@@ -648,8 +646,6 @@ describe('Caral model mission', () => {
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
     withStates(mission, { a3_obra_relleno: 'activo' });
-    // One worker keeps the pacing exact: this test is about the store, not crew speed.
-    for (const id of [2, 3, 4]) game.units.delete(id);
     for (let i = 0; i < 10; i++) mission.update(1, 0);
     expect(mission.getObjectiveProgress('a3_obra_relleno')?.current).toBe(0);
     expect(game.toasts).toHaveLength(1);

@@ -375,8 +375,8 @@ export class Mission {
         this.stalledHolds.delete(o.id);
         continue;
       }
-      // More hands raise the works faster, with diminishing returns.
-      const speed = holdSpeed(crew, need);
+      // More hands raise the works faster, with diminishing returns (only missions tuned for it).
+      const speed = this.def.crewSpeed ? holdSpeed(crew, need) : 1;
       const paid = current >= (o.time ?? 0) ? 1 : this.payHoldCost(o, dt * speed, (o.time ?? 0) - current);
       if (paid > 0) {
         this.stalledHolds.delete(o.id);

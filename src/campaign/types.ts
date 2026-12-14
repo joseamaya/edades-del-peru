@@ -689,6 +689,11 @@ export interface MissionDef {
    * Yahuar Pampa use 0.9 on their 320 m maps so the transect reads as travel; every unit scales in proportion.
    */
   unitSpeedScale?: number;
+  /**
+   * A larger crew raises a hold faster (diminishing returns, at most double) instead of the flat pace.
+   * Off by default: each mission's pacing band is tuned, so only the ones designed for it opt in.
+   */
+  crewSpeed?: boolean;
   startingResources: Resources;
   start: {
     /**
