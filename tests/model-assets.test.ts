@@ -13,7 +13,13 @@ import { CivId, Era, HistoricalPeriod, UnitKind } from '../src/core/types';
 import { CIVS } from '../src/model/defs/civs';
 import { BUILDING_DEFS } from '../src/model/defs/buildings';
 import type { PersonGender } from '../src/model/defs/people';
-import { andeanCultureForVariant, andeanPalette, andeanRoleForVariant } from '../src/model/defs/andeanCharacters';
+import {
+  ANDEAN_CULTURES,
+  andeanCultureForEra,
+  andeanCultureForVariant,
+  andeanPalette,
+  andeanRoleForVariant,
+} from '../src/model/defs/andeanCharacters';
 import { getPeriod } from '../src/model/defs/periods';
 import { unitTrainableInPeriod } from '../src/model/defs/units';
 import { MOUNTED_SPECS } from '../src/model/defs/mountedCharacters';
@@ -275,6 +281,32 @@ describe('rigged model assets', () => {
     );
     expect(unitModelAsset(UnitKind.WORKER, Era.TAHUANTINSUYO, CivId.AYLLUS, 1)?.variant).toBe('ayllus_worker_m');
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.AYLLUS, 2)?.variant).toBe('ayllus_soldier_f');
+  });
+
+  it('gives every Andean humanoid a rigged body instead of a procedural fallback', () => {
+    const humanoids = [
+      UnitKind.WORKER,
+      UnitKind.SCOUT,
+      UnitKind.SOLDIER,
+      UnitKind.MUSKETEER,
+      UnitKind.RIFLEMAN,
+      UnitKind.COMMISSAR,
+      UnitKind.PRIEST,
+      UnitKind.MERCHANT,
+    ];
+    for (const culture of ANDEAN_CULTURES) {
+      const civ = culture as unknown as CivId;
+      const era = (Object.values(Era) as (string | Era)[]).find(
+        (e): e is Era => typeof e === 'number' && andeanCultureForEra(civ, e) === culture,
+      );
+      expect(era, `${culture} has no period era`).toBeDefined();
+      for (const kind of humanoids) {
+        expect(unitModelAsset(kind, era!, civ), `${culture} ${kind}`).not.toBeNull();
+      }
+    }
+    // The ritual specialist wears the culture's sage dress; Caral keeps its own priest look.
+    expect(unitModelAsset(UnitKind.PRIEST, Era.REGIONAL_STATES, CivId.CHAVIN, 3)?.variant).toBe('chavin_amauta_m');
+    expect(unitModelAsset(UnitKind.PRIEST, Era.FORMATIVE, CivId.CARAL, 2)?.variant).toBe('caral_priest_f');
   });
 
   it('lets a named hero gender override the unit-id split for body and garments', () => {
