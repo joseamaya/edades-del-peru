@@ -1822,6 +1822,13 @@ export class Game {
     const since = this.siteDef?.heritageSince?.[id];
     return standsAt(since, this.sitePhase, this.siteDef?.phases);
   }
+  /**
+   * Whether a heritage card answers clicks: the monument stands, or its field card offers a call. A
+   * project that raises the phase that makes its own monument stand must stay startable from the card.
+   */
+  heritageAnswers(id: HeritageBuildingId): boolean {
+    return this.heritageStanding(id) || (this.mission?.callableAt(id).length ?? 0) > 0;
+  }
   deliverToHeritage(id: HeritageBuildingId): boolean {
     return this.selection.deliverToHeritage(id);
   }
