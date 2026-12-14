@@ -558,8 +558,10 @@ export const m2Chavin: MissionDef = {
         'chavin_galeria',
       ],
       hidden: true,
+      // A tour of the centre is flavour, not a gate: the ending must not depend on clicking five cards.
+      optional: true,
       inspectRadius: chavinLength(10),
-      title: 'Acto IV · Recorre las obras del centro ceremonial',
+      title: 'Acto IV · Recorre las obras del centro ceremonial (opcional)',
     },
     {
       id: 'a4_mantenimiento',
@@ -897,6 +899,8 @@ export const m2Chavin: MissionDef = {
         },
         { type: 'objective', objectiveId: 'a4_ofrenda', state: 'activate', announce: false },
         { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate', announce: true },
+        // The final works never wait for the optional tour.
+        { type: 'objective', objectiveId: 'a4_mantenimiento', state: 'activate', announce: true },
       ],
     },
     {
@@ -935,7 +939,6 @@ export const m2Chavin: MissionDef = {
           type: 'dialogue',
           text: 'Hemos recorrido el centro. Plazas, galerías, portada y templos están en pie. Falta el último trabajo de mantenimiento, el que sostiene lo construido.',
         },
-        { type: 'objective', objectiveId: 'a4_mantenimiento', state: 'activate', announce: true },
       ],
     },
     {

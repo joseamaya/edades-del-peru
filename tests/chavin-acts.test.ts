@@ -159,7 +159,7 @@ describe('Chavín model mission', () => {
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
     tick(61);
     expect(game.acts).toHaveLength(3);
-    // Act IV: the Edificio A, pututos, the fair, the tour, the maintenance and the closing.
+    // Act IV: the Edificio A, pututos, the fair, the optional tour, the maintenance and the closing.
     const startA = mission.callableAt('chavin_edificio_a')[0]!;
     expect(startA.def.id).toBe('a4_edificio_a');
     mission.activateObjective('a4_edificio_a');
@@ -168,12 +168,9 @@ describe('Chavín model mission', () => {
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
     tick(21);
     expect(mission.getObjectiveState('a4_pututos')).toBe('completed');
-    build(game, BuildingKind.MARKET, 1);
-    tick(2);
-    expect(mission.getObjectiveState('a4_mercado')).toBe('completed');
-    stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(21);
-    expect(mission.getObjectiveState('a4_feria')).toBe('completed');
+    // The final works open with the pututos: the tour no longer gates the ending.
+    expect(mission.getObjectiveState('a4_mantenimiento')).toBe('activo');
+    // The tour stays completable as optional flavour.
     for (const id of [
       'chavin_plaza_circular',
       'chavin_edificio_b',
@@ -184,12 +181,32 @@ describe('Chavín model mission', () => {
       game.visited.add(id);
     }
     tick(2);
+    expect(mission.getObjectiveState('a4_recorrido')).toBe('completed');
+    build(game, BuildingKind.MARKET, 1);
+    tick(2);
+    expect(mission.getObjectiveState('a4_mercado')).toBe('completed');
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(19);
-    expect(game.sitePhase).toBe('support');
     tick(21);
+    expect(mission.getObjectiveState('a4_feria')).toBe('completed');
+    stock(game, { food: 4000, wood: 2000, stone: 2000 });
+    tick(60);
     expect(game.sitePhase).toBe('decline');
     expect(won).toBe(true);
+  });
+
+  it('keeps the centre tour optional: the final works do not wait for it', () => {
+    const tour = CHAVIN.objectives.find((o) => o.id === 'a4_recorrido')!;
+    expect(tour.optional).toBe(true);
+    const pututos = CHAVIN.triggers.find((t) => t.id === 't_a4_pututos')!;
+    expect(pututos.effects).toContainEqual({
+      type: 'objective',
+      objectiveId: 'a4_mantenimiento',
+      state: 'activate',
+      announce: true,
+    });
+    // The tour's own trigger is flavour only: it must not be what unlocks the ending.
+    const recorrido = CHAVIN.triggers.find((t) => t.id === 't_a4_recorrido')!;
+    expect(recorrido.effects.some((e) => e.type === 'objective')).toBe(false);
   });
 
   it('pauses a work turn while the Depósito has no food and resumes when it is refilled', () => {

@@ -154,9 +154,10 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'record',
-        text: 'Recorre las cinco fichas del centro con un obrero cerca de cada monumento; después vendrá el mantenimiento y el cierre documentado.',
-        gateObjective: 'a4_recorrido',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_recorrido' },
+        // The tour is optional flavour; the step follows the final works so it never blocks the tutorial.
+        text: 'Si quieres, recorre las cinco fichas del centro con un obrero cerca de cada monumento. Luego sostén el mantenimiento final y el cierre documentado.',
+        gateObjective: 'a4_mantenimiento',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_mantenimiento' },
       },
     ],
   },

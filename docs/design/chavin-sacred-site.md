@@ -85,8 +85,8 @@ Old/New Temple labels are not the construction sequence:
    Mayor are built (`plazas`, `black_white`); the water rite closes and reopens the gate; a priest-led
    descent reaches the Lanzón; the great pilgrimage arrives.
 4. **Act IV**: Edificio A is completed (`apogee`), the pututos sound, the fair space opens and goods are
-   exchanged there, the centre is
-   toured, maintenance is done (`support`) and the last gathering closes the cycle (`decline`).
+   exchanged there, the centre can be toured (optional), maintenance is done (`support`) and the last
+   gathering closes the cycle (`decline`).
 
 ## Implementation
 
