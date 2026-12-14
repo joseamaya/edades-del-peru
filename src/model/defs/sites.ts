@@ -1320,7 +1320,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // The qollqa row faces west (its long side runs north-south); the barricade line runs north-south across
       // the road, its pits in front.
       { id: 'cusco_qollqas', ...CUSCO_1536_QOLLQAS, w: 5.6, d: 23.6, h: 4.7 },
-      { id: 'cusco_pircas', x: CUSCO_1536_PIRCA_GATE.x + 1.5, z: CUSCO_1536_PIRCA_GATE.z, w: 8, d: 30, h: 1.6 },
+      // The barricade line runs east-west across the road, its pits south; the pick volume spans the line.
+      { id: 'cusco_pircas', x: CUSCO_1536_PIRCA_GATE.x, z: CUSCO_1536_PIRCA_GATE.z, w: 30, d: 8, h: 1.6 },
     ],
     // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
     blockers: [...CUSCO_CITY_BLOCKERS, ...cusco1536WorksBlockers(), ...citySkirtBlockers('cusco_inca_site')],

@@ -945,7 +945,9 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
 - **Source**: captured from the game itself by `scripts/capture_virreinato_arc.mjs` on the 1536 Cusco
   and 1572 Vilcabamba transects: the Inca plaza and Sacsayhuamán, the cloud-forest fort and the escape
-  road. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
+  road. Rendered without the HUD at 1600×900 and resized with `sharp`. The Cusco set was recaptured on
+  2026-12-14 from the 320 m mission field (`scripts/build_cusco1536_heightmap.py`), together with the two
+  cinema stills (`capture_cinema.mjs`). Regenerate with
   `node scripts/capture_virreinato_arc.mjs --mission=ID --only=ID` after art changes.
 - **Runtime**: `m_cusco_1536` uses `intro-{ciudad,alzamiento,sacsay,pircas,retirada,epilogo}` (`alzamiento` is
   Act I's card over the qollqas going up beside the camp; `pircas` is Act III's, the barricades traced across the

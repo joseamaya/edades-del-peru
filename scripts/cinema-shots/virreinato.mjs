@@ -47,16 +47,16 @@ export const VIRREINATO_SHOTS = [
       },
       {
         id: 'cine-fortaleza',
-        // Manco's warriors on the Sacsayhuamán terraces as a Spanish sortie climbs from the plaza.
-        center: [146, 160],
-        eye: [-34, 38, 24],
-        look: [4, 0, -2],
+        // Manco's warriors on the shoulder above Sacsayhuamán, a Spanish sortie climbing the city stairs.
+        center: [158, 134],
+        eye: [0, 32, -30],
+        look: [0, 0, 16],
         fov: 42,
         time: 0.26,
         stage: [
-          { kind: 'inca_warrior', owner: 0, from: [144, 155], to: [162, 155], count: 10, rows: 1, face: [146, 172] },
-          { kind: 'soldier', owner: 1, from: [136, 168], to: [146, 171], count: 6, rows: 1, face: [152, 155] },
-          { kind: 'cavalry', owner: 1, from: [131, 164], to: [133, 168], count: 2, rows: 1, face: [152, 155] },
+          { kind: 'inca_warrior', owner: 0, from: [146, 130], to: [172, 130], count: 10, rows: 1, face: [158, 145] },
+          { kind: 'soldier', owner: 1, from: [190, 158], to: [194, 162], count: 6, rows: 1, face: [160, 140] },
+          { kind: 'cavalry', owner: 1, from: [196, 164], to: [198, 168], count: 2, rows: 1, face: [160, 140] },
         ],
       },
     ],

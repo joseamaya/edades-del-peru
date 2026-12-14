@@ -1122,6 +1122,80 @@ describe('strike effect', () => {
     expect(friendly).not.toHaveBeenCalled();
     expect(game.particles.emit).toHaveBeenCalledWith(expect.objectContaining({ kind: 'explosion' }));
   });
+
+  it('narrows the strike to the listed unit kinds (the pits answer horses, not infantry)', () => {
+    const horse = vi.fn();
+    const foot = vi.fn();
+    const game = stubGame({ id: 1, tag: '', owner: 0, dead: false, kind: UnitKind.WORKER }) as any;
+    game.particles = { emit: vi.fn() };
+    game.units = new Map([
+      [1, { id: 1, owner: 1, dead: false, kind: UnitKind.CAVALRY, pos: { x: 0, z: 0 }, takeDamage: horse }],
+      [2, { id: 2, owner: 1, dead: false, kind: UnitKind.SOLDIER, pos: { x: 0, z: 0 }, takeDamage: foot }],
+    ]);
+    const missionDef: MissionDef = {
+      ...def,
+      objectives: [{ id: 'req', kind: 'gather', resource: 'food', count: 1, title: 'required' }],
+      triggers: [
+        {
+          id: 't_strike',
+          condition: { type: 'time', seconds: 0 },
+          effects: [
+            {
+              type: 'strike',
+              pos: { dx: 0, dz: 0 },
+              radius: 5,
+              damage: 60,
+              owner: 1,
+              unitKinds: [UnitKind.CAVALRY],
+            },
+          ],
+        },
+      ],
+    };
+    const mission = new Mission(game, missionDef, () => {});
+    mission.start();
+    mission.update(1, 0);
+    expect(horse).toHaveBeenCalledWith(60, -1);
+    expect(foot).not.toHaveBeenCalled();
+  });
+});
+
+describe('enemy_in_area condition', () => {
+  it('narrows the area to the listed unit kinds', () => {
+    const foot = vi.fn();
+    const horse = vi.fn();
+    const game = stubGame({ id: 1, tag: '', owner: 0, dead: false, kind: UnitKind.WORKER }) as any;
+    game.particles = { emit: vi.fn() };
+    game.units = new Map([
+      [1, { id: 1, owner: 1, dead: false, kind: UnitKind.SOLDIER, pos: { x: 0, z: 0 }, takeDamage: foot }],
+    ]);
+    const missionDef: MissionDef = {
+      ...def,
+      objectives: [{ id: 'req', kind: 'gather', resource: 'food', count: 1, title: 'required' }],
+      triggers: [
+        {
+          id: 't_area',
+          condition: {
+            type: 'enemy_in_area',
+            pos: { dx: 0, dz: 0 },
+            radius: 5,
+            owner: 1,
+            unitKinds: [UnitKind.CAVALRY],
+          },
+          effects: [{ type: 'strike', pos: { dx: 0, dz: 0 }, radius: 5, damage: 60, owner: 1 }],
+        },
+      ],
+    };
+    const mission = new Mission(game, missionDef, () => {});
+    mission.start();
+    mission.update(1, 0);
+    // Infantry in the area does not satisfy a horses-only condition.
+    expect(foot).not.toHaveBeenCalled();
+    game.units.set(2, { id: 2, owner: 1, dead: false, kind: UnitKind.CAVALRY, pos: { x: 0, z: 0 }, takeDamage: horse });
+    mission.update(1, 1);
+    expect(horse).toHaveBeenCalledWith(60, -1);
+    expect(foot).toHaveBeenCalledWith(60, -1);
+  });
 });
 
 describe('caravan supply', () => {

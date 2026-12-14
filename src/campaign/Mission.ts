@@ -826,6 +826,7 @@ export class Mission {
         const owner = c.owner ?? 1;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;
+          if (c.unitKinds && !c.unitKinds.includes(unit.kind)) continue;
           if (distance2D(unit.pos.x, unit.pos.z, tp.x, tp.z) <= c.radius) return true;
         }
         return false;
@@ -963,6 +964,7 @@ export class Mission {
         const owner = fx.owner ?? 1;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;
+          if (fx.unitKinds && !fx.unitKinds.includes(unit.kind)) continue;
           if (distance2D(unit.pos.x, unit.pos.z, p.x, p.z) > fx.radius) continue;
           unit.takeDamage(fx.damage, -1);
           this.game.particles?.emit({

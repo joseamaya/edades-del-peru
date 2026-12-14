@@ -35,7 +35,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * south-west to north-east route, four cancha turns fed from the communal deposit and the water after the
  * foundation).
  */
-export const REPLAY_VERSION = 86;
+export const REPLAY_VERSION = 87;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

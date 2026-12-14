@@ -1126,14 +1126,13 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
   expect(errors).toEqual([]);
 });
 
-test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas and the siege, the withdrawal', async ({
+test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán, the siege and the retreat', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
-  await installHeritageClick(page);
   await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -1154,12 +1153,20 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
     if (!center || !manco || workers.length < 4) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
     const res = () => g.players[0].resources;
+    const state = (id: string) => m.getObjectiveState(id) as string;
     const army = () =>
       [...g.units.values()]
         .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== manco)
         .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const point = (id: string) => {
+      const def = m.def.objectives.find((o: any) => o.id === id);
+      if (!def?.pos) throw new Error(`objective ${id} has no anchor`);
+      return g.resolveMissionPoint(def.pos) as { x: number; z: number };
+    };
+    const move = (unitIds: number[], target: { x: number; z: number }) => {
+      if (unitIds.length)
+        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'move', target }, clear: true }, false);
+    };
     const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
       if (unitIds.length)
         g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
@@ -1167,13 +1174,13 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
     const marks: Record<string, number> = {};
     const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
       let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+      while (state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
         each?.();
         bot.run(step);
         waited += step;
       }
       marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
+      return state(objectiveId);
     };
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
@@ -1202,89 +1209,106 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
     };
     const phases: Record<string, string> = { start: g.sitePhase };
     const camp = { x: center.pos.x, z: center.pos.z };
+    const scout = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'scout' && !u.dead) as any;
 
-    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
-    const qollqas = point('a1_maiz');
-    const sacsayBefore = bot.state('a2_sacsay');
-    const maizStock = stockUp('food', 300, 360, camp);
-    bot.move(ids(workers), qollqas.x, qollqas.z);
-    let loadsI = 0;
-    const maiz = runUntil('a1_maiz', 120, () => {
-      if (bot.deliver('cusco_qollqas')) loadsI++;
-      else if (res().food < 50) mine('food', camp);
-    });
-    const turnFood = stockUp('food', 60, 120, camp);
-    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
+    // Act I: the depot, the reconnaissance, the maize and the stores, then the qollqa work turn.
+    const depotAt = point('a1_deposito');
+    const spot = g.findFreeSpot(depotAt.x, depotAt.z, 2) ?? depotAt;
+    g.executeCommand({ kind: 'place', building: 'mill', x: spot.x, z: spot.z });
+    const depot = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'mill' && !b.dead) as any;
+    let depotWaited = 0;
+    while (depot && !depot.constructionComplete && depotWaited < 90) {
+      bot.build([workers[0].id], depot.id);
+      bot.run(3);
+      depotWaited += 3;
+    }
+    const crossing = point('a1_explorar');
+    const recon = runUntil('a1_explorar', 150, () => move(ids([scout]), crossing), 3);
+    const maizStock = stockUp('food', 160, 420, camp);
+    const maiz = state('a1_maiz');
+    const stoneStock = stockUp('stone', 110, 360, camp);
+    const woodStock = stockUp('wood', 70, 300, camp);
+    const materiales = state('a1_materiales');
+    const qollqas = point('a1_qollqas');
+    let startWaited = 0;
+    while (state('a1_qollqas') !== 'activo' && startWaited < 90) {
+      const call = m.callableAt('cusco_qollqas')[0];
+      if (call?.ready) m.activateObjective(call.def.id);
+      bot.run(2);
+      startWaited += 2;
+    }
+    const qollqasDone = runUntil('a1_qollqas', 180, () => move(ids(workers), qollqas), 3);
     phases.qollqas = g.sitePhase;
 
-    // Act II: Manco stays at the camp; the army climbs to the fortress and holds it against the picket.
-    // Meanwhile the workers bring fieldstone from the quarries by the camp for the coming pircas.
+    // Act II: the march, the occupation, and the documented withdrawal.
+    const foot = point('a2_marcha');
+    const marcha = runUntil('a2_marcha', 180, () => move(army(), foot), 3);
     const sacsay = point('a2_sacsay');
-    const sacsayDone = runUntil(
-      'a2_sacsay',
-      240,
-      () => {
-        attackMove(army(), sacsay);
-        mine('stone', camp);
-      },
-      4,
-    );
-
-    // Act III: hand the stone over behind the line, then guard the crew from the cavalry while it digs.
-    const pircas = point('a3_piedra');
+    const sacsayDone = runUntil('a2_sacsay', 300, () => attackMove(army(), sacsay), 4);
+    const rally = point('a2_repliegue');
+    const repliegue = runUntil('a2_repliegue', 150, () => move(army().slice(0, 8), rally), 4);
     phases.trazo = g.sitePhase;
-    const stoneIII = stockUp('stone', 200, 360, camp);
-    bot.move(ids(workers), pircas.x, pircas.z);
-    attackMove(army(), pircas);
-    let loadsIII = 0;
-    const piedra = runUntil('a3_piedra', 150, () => {
-      if (bot.deliver('cusco_pircas')) loadsIII++;
-    });
-    const foodIII = stockUp('food', 70, 180, camp);
+
+    // Act III: the pirca turn under the horse sally, then the ring on the plaza.
+    const stoneIII = stockUp('stone', 160, 360, camp);
+    const woodIII = stockUp('wood', 60, 300, camp);
+    const acopio = state('a3_acopio');
+    const pircasAt = point('a3_pircas');
     const pircasDone = runUntil(
       'a3_pircas',
-      150,
+      240,
       () => {
-        bot.move(ids(workers), pircas.x, pircas.z);
-        attackMove(army(), { x: pircas.x + 4, z: pircas.z });
+        move(ids(workers), pircasAt);
+        attackMove(army(), { x: pircasAt.x + 4, z: pircasAt.z });
       },
       3,
     );
     phases.pircas = g.sitePhase;
-    // The siege eats 6 food a second: the army closes on the plaza while the workers keep the store full.
     const plaza = point('a3_cerco');
     const cerco = runUntil(
       'a3_cerco',
-      420,
+      480,
       () => {
         attackMove(army(), plaza);
-        mine('food', camp);
+        if (res().food < 100) mine('food', camp);
       },
       4,
     );
 
-    // Act IV: the army leaves the ring and regroups on the road to Ollantaytambo with Manco.
-    const retreat = point('a4_retirada');
-    const retirada = runUntil('a4_retirada', 120, () => bot.move([manco.id], retreat.x, retreat.z), 4);
-    const repliegue = runUntil('a4_repliegue', 240, () => bot.move(army(), retreat.x, retreat.z), 4);
+    // Act IV: the sowing dispersion, the regroup, the rearguard and the way out.
+    const fields = point('a4_siembra');
+    const siembra = runUntil('a4_siembra', 150, () => move(ids(workers), fields), 3);
+    const rally2 = point('a4_reagrupa');
+    const reagrupa = runUntil('a4_reagrupa', 200, () => move(army(), rally2), 4);
+    const pass = point('a4_retaguardia');
+    const retaguardia = runUntil('a4_retaguardia', 260, () => attackMove(army(), pass), 4);
+    const exit = point('a4_salida');
+    const salida = runUntil('a4_salida', 240, () => move([manco.id, ...army()], exit), 4);
+    const ejercito = runUntil('a4_ejercito', 150, () => move(army(), exit), 4);
     bot.run(3);
     return {
       setup: true,
-      sacsayBefore,
+      depot: depot ? depot.constructionComplete : false,
+      recon,
       maizStock,
       maiz,
-      loadsI,
-      turnFood,
+      stoneStock,
+      woodStock,
+      materiales,
       qollqasDone,
+      marcha,
       sacsayDone,
+      repliegue,
       stoneIII,
-      piedra,
-      loadsIII,
-      foodIII,
+      woodIII,
+      acopio,
       pircasDone,
       cerco,
-      retirada,
-      repliegue,
+      siembra,
+      reagrupa,
+      retaguardia,
+      salida,
+      ejercito,
       phases,
       marks,
       mancoAlive: !manco.dead,
@@ -1298,25 +1322,33 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
   const why = JSON.stringify(out);
   test.info().annotations.push({ type: 'cusco-1536-bot', description: why });
   expect(out.setup, why).toBe(true);
-  expect(out.sacsayBefore, 'the fortress waits for the qollqas').toBe('pendiente');
+  expect(out.depot, why).toBe(true);
+  expect(out.recon, why).toBe('completed');
   expect(out.maiz, why).toBe('completed');
+  expect(out.materiales, why).toBe('completed');
   expect(out.qollqasDone, why).toBe('completed');
   expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
+  expect(out.marcha, why).toBe('completed');
   expect(out.sacsayDone, why).toBe('completed');
-  expect(out.phases?.trazo, 'the barricades are traced when Act III opens').toBe('pircas_obras');
-  expect(out.piedra, why).toBe('completed');
+  expect(out.repliegue, why).toBe('completed');
+  expect(out.phases?.trazo, 'the barricades are traced after the withdrawal').toBe('pircas_obras');
+  expect(out.acopio, why).toBe('completed');
   expect(out.pircasDone, why).toBe('completed');
   expect(out.phases?.pircas, 'the barricades stand after the work turn').toBe('pircas');
   expect(out.cerco, why).toBe('completed');
-  expect(out.retirada, why).toBe('completed');
-  expect(out.repliegue, why).toBe('completed');
+  expect(out.siembra, why).toBe('completed');
+  expect(out.reagrupa, why).toBe('completed');
+  expect(out.retaguardia, why).toBe('completed');
+  expect(out.salida, why).toBe('completed');
+  expect(out.ejercito, why).toBe('completed');
   expect(out.mancoAlive, why).toBe(true);
   expect(out.objectives?.obj_manco, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~9.7 simulated minutes (qollqas 2:04, Sacsayhuamán 3:44, pircas 5:46,
-  // the siege 8:18, the regrouped army 9:45), locked to 9–20 like m6b and Lima.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  // Pacing lock: the four acts with the depot economy and the 320 m map take the bot ~12.9 simulated
+  // minutes (qollqas 5:42, Sacsayhuamán 7:46, the withdrawal 8:18, pircas 9:03, the ring 9:51, the
+  // regrouped column 12:55). A human is far slower; the band only catches a collapsed or endless run.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(10);
+  expect(out.minutes, why).toBeLessThanOrEqual(25);
+  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
   expect(out.site).toBe('cusco_inca_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
