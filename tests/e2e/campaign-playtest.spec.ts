@@ -1540,12 +1540,7 @@ test('plays m2 Chavín from the community through the centre and the documented 
     work(templeA, 'a4_edificio_a', crew, 240);
     const pr2 = priest();
     work(point('a4_pututos'), 'a4_pututos', [crew[0], pr2.id], 150);
-    keep('wood', 160, 300, base);
-    const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
-    const market = place('market', fair, workers()[3]);
-    waitBuilt(market);
-    if (!market || !market.constructionComplete) return abort('market not built');
-    work(m.getObjectiveAnchor('a4_feria') as { x: number; z: number }, 'a4_feria', [crew[0], crew[1]], 150);
+    // The tour comes before the final works: they no longer wait for it, so doing it later races the ending.
     const stops: { id: string; x: number; z: number }[] = [
       { id: 'chavin_plaza_circular', x: 172.5, z: 140 },
       { id: 'chavin_edificio_b', x: 134, z: 140 },
@@ -1559,6 +1554,12 @@ test('plays m2 Chavín from the community through the centre and the documented 
       bot.visit(stop.id);
       bot.run(2);
     }
+    keep('wood', 160, 300, base);
+    const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
+    const market = place('market', fair, workers()[3]);
+    waitBuilt(market);
+    if (!market || !market.constructionComplete) return abort('market not built');
+    work(m.getObjectiveAnchor('a4_feria') as { x: number; z: number }, 'a4_feria', [crew[0], crew[1]], 150);
     supply(100, 50, 100, fine);
     work(point('a4_mantenimiento'), 'a4_mantenimiento', crew, 180);
     work(point('a4_cierre'), 'a4_cierre', crew, 120);

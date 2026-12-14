@@ -37,6 +37,24 @@ describe('mission goal rings', () => {
     ringsFx.dispose();
   });
 
+  it('draws a hold’s progress as a bright arc that grows with its timer', () => {
+    const scene = new THREE.Scene();
+    const ringsFx = new MissionRings(scene, () => 0);
+    ringsFx.sync([{ id: 'a3_plaza', x: 0, z: 0, radius: 10, progress: 0.5 }]);
+    expect(rings(scene)).toHaveLength(2);
+    const [band, arc] = rings(scene) as THREE.Mesh[];
+    const bandCount = band!.geometry.getAttribute('position').count;
+    const arcCount = arc!.geometry.getAttribute('position').count;
+    // Half the circle keeps about half of the band's segments.
+    expect(arcCount).toBeLessThan(bandCount);
+    expect(arcCount).toBeGreaterThan(bandCount * 0.4);
+
+    // No progress to report: the arc goes away instead of staying empty.
+    ringsFx.sync([{ id: 'a3_plaza', x: 0, z: 0, radius: 10 }]);
+    expect(rings(scene)).toHaveLength(1);
+    ringsFx.dispose();
+  });
+
   it('drapes a wide ring over rolling ground instead of floating a flat disc', () => {
     // Junín: a 40 m hold zone on rolling ground showed as a loose golden arc.
     const ground = (x: number, z: number) => Math.sin(x * 0.2) * 4 + z * 0.15;

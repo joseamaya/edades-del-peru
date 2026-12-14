@@ -304,6 +304,8 @@ export interface MissionGoal {
   x: number;
   z: number;
   radius: number;
+  /** How much of a timed hold is done (0-1), drawn as a bright arc over the ring. */
+  progress?: number;
 }
 
 export interface ObjectiveDef {
