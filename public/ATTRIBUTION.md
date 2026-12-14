@@ -61,6 +61,10 @@ trimmed into loops and loudness-normalised:
   (originally Freesound 433589).
 - `andes-aves.ogg` — “Réveil des oiseaux” (dawn birds), by Joseph Sardin,
   <https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg>.
+- `costa-insectos.ogg` — “Chorus Cicada singing”, by Siobhan Leachman,
+  <https://commons.wikimedia.org/wiki/File:Chorus_Cicada_singing.ogg>.
+- `plaza-gente.ogg` — “Crowd Talking 003”, by SoundSnap,
+  <https://commons.wikimedia.org/wiki/File:442697-SBssa-Crowd_Talking_003.wav>.
 
 ## Renders and captures
 

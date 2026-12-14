@@ -99,6 +99,8 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 |---|---|---|---|
 | `public/audio/ambience/andes-rio.ogg` | <https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav> | jackthemurray | 10–42 s, −24 LUFS |
 | `public/audio/ambience/andes-aves.ogg` | <https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg> | Joseph Sardin | 10–42 s, −24 LUFS |
+| `public/audio/ambience/costa-insectos.ogg` | <https://commons.wikimedia.org/wiki/File:Chorus_Cicada_singing.ogg> | Siobhan Leachman | 2–22 s, −24 LUFS |
+| `public/audio/ambience/plaza-gente.ogg` | <https://commons.wikimedia.org/wiki/File:442697-SBssa-Crowd_Talking_003.wav> | SoundSnap | 10–40 s, −24 LUFS |
 
 ## Blender render assets
 

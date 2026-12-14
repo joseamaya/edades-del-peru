@@ -32,7 +32,15 @@ const AMBIENCE_PRESETS: Record<Exclude<AmbienceKind, 'none'>, AmbiencePreset> = 
 };
 
 /** Gain of each recorded bed at full level; the recordings are loudness-normalised when encoded. */
-const BED_LEVELS: Record<AmbienceBed, number> = { surf: 0.55, sea: 0.45, wind: 0.4, river: 0.45, birds: 0.3 };
+const BED_LEVELS: Record<AmbienceBed, number> = {
+  surf: 0.55,
+  sea: 0.45,
+  wind: 0.4,
+  river: 0.45,
+  birds: 0.3,
+  insects: 0.35,
+  crowd: 0.3,
+};
 const GULL_LEVEL = 0.35;
 
 interface SoundMix {
