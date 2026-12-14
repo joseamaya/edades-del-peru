@@ -152,9 +152,10 @@ A battle scenario is not a skirmish with a smaller build menu. Declare the force
   `openingUnits`) to remove the generic four workers and scout: the enemy keeps its centre and houses as a
   town, but no peasants and no construction or training follow. A `reinforce` defaults to an attack-move on
   the player's camp (a relief column); a garrison that should hold a city or a headquarters must set
-  `objective: 'position'`, or it walks off at the first tick. A mission whose authored wave is measured against the player's hold
-  keeps its economy (Tambotoco's third-act test asserts the wave damages the hold, and it stops doing so
-  without the AI's units), so that is its own pass, not a flag.
+  `objective: 'position'`, or it walks off at the first tick. A mission whose authored wave is measured against the player's hold used to
+  keep its economy (Tambotoco's old third-act test asserted that the wave damaged the hold). Since the
+  2026-12 Tambotoco redesign the valley groups are a scripted garrison (`economy: false`,
+  `attacks: false`) and the pressure is the hold, the occupation and the water, not an AI offensive.
   Wire the mission's `enemy.difficulty`/`aggression` — they are not the menu difficulty. Drop the generic
   economy only when the design says so **and** the pressure is already authored (Arica, Tarapacá, the Inca,
   viceroyalty, independence and republican missions): removing it without re-authoring the waves leaves the map empty. A capital or a field

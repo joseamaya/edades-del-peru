@@ -74,20 +74,20 @@ export const SHOTS = {
     mission: 'm_tambotoco',
     time: 0.42,
     warmup: 0.6,
-    // The Ayar leave the cave (40, 55): Manco Cápac leads his people down the stony path toward the lens,
+    // The Ayar leave the cave (88, 248): Manco Cápac leads his people up the stony path toward the lens,
     // the rock ridge and its dark mouth behind them.
-    hero: { tag: 'manco_capac', at: [45, 66], to: [52, 79], order: 'move' },
+    hero: { tag: 'manco_capac', at: [96, 238], to: [108, 226], order: 'move' },
     rows: [
-      { kind: 'soldier', owner: 0, count: 6, at: [43, 63], to: [50, 76], order: 'move' },
-      { kind: 'worker', owner: 0, count: 8, at: [41, 61], to: [48, 73], order: 'move' },
+      { kind: 'soldier', owner: 0, count: 6, at: [94, 236], to: [106, 224], order: 'move' },
+      { kind: 'worker', owner: 0, count: 8, at: [92, 234], to: [104, 222], order: 'move' },
     ],
     eye: [
-      [58, 2.6, 88],
-      [57, 3, 85],
+      [112, 2.6, 226],
+      [110, 3, 224],
     ],
     look: [
-      [42, 3, 58],
-      [43, 3, 60],
+      [88, 3, 248],
+      [89, 3, 246],
     ],
     fov: 40,
   },

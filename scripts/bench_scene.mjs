@@ -113,7 +113,9 @@ const BUDGETS = {
   // The founded Inticancha at victory. 2026-11-16: 651,452/352 hardware high and 608,204/346 in
   // software, under the unchanged 660k/360 cap (the old hardware run was 808,827/301: the art pass
   // trades triangles for calls but stays inside both counters).
-  m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 48_000, kitDrawCalls: 16 },
+  // 2026-12-13: the late view now frames the 320 m Inticancha, whose highland kit measures 48,342 / 9;
+  // the kit cap moves 48k -> 50k for that view, the scene stays far under 660k / 360 (406,381 / 199).
+  m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 50_000, kitDrawCalls: 16 },
   // Lima opening: the hueste with horses and artillery. Software ~645k/624 (627–664k observed, the vegetation
   // kit varies between runs) after the PCF shadow pass and the rig silhouette rule (under the
   // 800k/860 cap, over art-direction §7's 600k/200 target). Hardware high ~874k/627 (974,062/832 with VSM
@@ -590,10 +592,10 @@ try {
         const canchas =
           mission === 'm_tambotoco'
             ? [
-                [156, 190],
-                [180, 190],
-                [168, 178],
-                [168, 202],
+                [246, 100],
+                [270, 100],
+                [258, 88],
+                [258, 112],
               ]
             : null;
         const site =

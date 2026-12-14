@@ -30,6 +30,8 @@ export interface AylluHut {
   readonly ry?: number;
   /** Wall finish for a house; the qollqa and shed ignore it. */
   readonly wallColor?: 'earth' | 'plaster';
+  /** Inticancha only: the cancha this hut belongs to (its phase follows it). */
+  readonly cancha?: string;
 }
 
 export const TAMBOTOCO_SHRINE_HUTS: readonly AylluHut[] = [
@@ -61,17 +63,17 @@ export const TAMBOTOCO_CANCHAS = [
  */
 export const TAMBOTOCO_INTICANCHA_HUTS: readonly AylluHut[] = [
   // Quinticancha: the families' compound (west).
-  { x: 240, z: 104, w: 3.2, d: 2.8, wall: 2.1, smoke: true },
-  { x: 238, z: 110, w: 3.2, d: 2.8, wall: 2.1, smoke: false, ry: 0.08, wallColor: 'earth' },
+  { x: 240, z: 104, w: 3.2, d: 2.8, wall: 2.1, smoke: true, cancha: 'Quinticancha' },
+  { x: 238, z: 110, w: 3.2, d: 2.8, wall: 2.1, smoke: false, ry: 0.08, wallColor: 'earth', cancha: 'Quinticancha' },
   // Chumpicancha: the maize qollqas (east).
-  { x: 276, z: 96, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse' },
-  { x: 273, z: 106, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse' },
+  { x: 276, z: 96, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse', cancha: 'Chumpicancha' },
+  { x: 273, z: 106, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse', cancha: 'Chumpicancha' },
   // Sayricancha: the communal house and its ramada (north).
-  { x: 266, z: 84, w: 3.6, d: 2.8, wall: 2.1, smoke: true },
-  { x: 266, z: 92, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2 },
+  { x: 266, z: 84, w: 3.6, d: 2.8, wall: 2.1, smoke: true, cancha: 'Sayricancha' },
+  { x: 266, z: 92, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2, cancha: 'Sayricancha' },
   // Yarampuycancha: kitchen and workshop (south).
-  { x: 254, z: 118, w: 3.2, d: 2.8, wall: 2.1, smoke: true, wallColor: 'earth' },
-  { x: 263, z: 118, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.2 },
+  { x: 254, z: 118, w: 3.2, d: 2.8, wall: 2.1, smoke: true, wallColor: 'earth', cancha: 'Yarampuycancha' },
+  { x: 263, z: 118, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.2, cancha: 'Yarampuycancha' },
 ];
 
 export const TAMBOTOCO_TERRACES = [
@@ -133,9 +135,16 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
       { x: 214, z: 112, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 220, z: 114, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.22 },
     ],
-    field: { x: 210, z: 96, w: 10, d: 7, rows: 5, irrigated: true },
+    field: { x: 210, z: 96, w: 10, d: 7, rows: 5 },
   },
 ];
+
+/** The named ayllu hamlet, so the mission never repeats its coordinates by hand. */
+export function aylluVillage(name: string): AylluVillage {
+  const village = TAMBOTOCO_VILLAGES.find((v) => v.name === name);
+  if (!village) throw new Error(`no ayllu village named ${name}`);
+  return village;
+}
 
 export interface AylluBridge {
   readonly x: number;
@@ -149,15 +158,10 @@ export interface AylluBridge {
 export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 276, z: 120, yaw: 2.18, w: 2.3, d: 4.2 }];
 
 export const TAMBOTOCO_FIELDS: readonly AylluField[] = [
-  { x: TAMBOTOCO_INTICANCHA.x + 4, z: TAMBOTOCO_INTICANCHA.z + 8, w: 12, d: 8, rows: 6 },
-  {
-    x: TAMBOTOCO_INTICANCHA.x + 12,
-    z: TAMBOTOCO_INTICANCHA.z - 2,
-    w: 12,
-    d: 8,
-    rows: 6,
-    irrigated: true,
-  },
+  // Both Inticancha fields lie on the acequia's bank, so the water the ayllus take is the water
+  // that feeds them (the reach is measured from the trace).
+  { x: 250, z: 128, w: 12, d: 8, rows: 6 },
+  { x: 268, z: 126, w: 12, d: 8, rows: 6, irrigated: true },
 ];
 
 /** Footpaths that tie the hamlets, the shrine and Inticancha together (visual only). */

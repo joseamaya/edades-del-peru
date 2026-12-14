@@ -128,7 +128,7 @@ describe('Tambotoco authored huts', () => {
     for (const cancha of TAMBOTOCO_CANCHAS) {
       const parts: Parts = [];
       const floor = canchaPlot(parts, cancha.dx, cancha.dz, TAMBOTOCO_INTICANCHA, (x, z) => TERRAIN.getHeight(x, z));
-      // `a4_canchas` places a house at the plot centre on the terrain height, so the floor must be at grade.
+      // The cancha turns place a house at each plot centre on the terrain height, so the floor must be at grade.
       const centre = TERRAIN.getHeight(cancha.dx, cancha.dz);
       expect(Math.abs(floor - (centre + 0.1)), `cancha at ${cancha.dx},${cancha.dz}`).toBeLessThan(0.01);
       for (const g of parts) {

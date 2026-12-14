@@ -32,7 +32,7 @@ const MISSIONS = [
   { id: 'm9_guerra_pacifico', object: 'arica_site', phase: 'in_use', height: 40 },
   { id: 'm_lima', object: 'colonial_site', phase: 'ciudad' },
   { id: 'm_junta_cusco', object: 'colonial_site', phase: null, height: 40 },
-  { id: 'm_tambotoco', object: 'ayllu_site', phase: 'fundada', at: { x: 138, z: 162 }, height: 38, heroes: true },
+  { id: 'm_tambotoco', object: 'ayllu_site', phase: 'fundada', at: { x: 258, z: 100 }, height: 38, heroes: true },
   // The seven missions added on 2026-11-18. `object` is the scene name the site is attached under and `note`
   // is what the capture actually shows — four of these sites are `hideModel: true`, so no reused GLB is drawn
   // and the mission builds its own scenery; the review has to judge that, not a kit that is not on screen.

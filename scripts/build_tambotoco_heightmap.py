@@ -18,7 +18,7 @@ from reencode_heightmaps import reencode_file
 
 SIZE = 320
 # Painted ground is sampled every 2.5 m; the heightfield keeps a 2 m grid.
-N = 161
+N = SIZE // 2 + 1
 GROUND_SIZE = 128
 WATER = 2.2
 ROOT = Path(__file__).resolve().parents[1]

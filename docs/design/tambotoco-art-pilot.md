@@ -2,6 +2,10 @@
 
 **Status:** Living · **Mission:** `m_tambotoco` (Los hijos de Tambotoco) · **Started:** 2026-11-16
 
+> **Note (2026-12-13):** this pilot predates the 320 m rebuild (south-west cave, north-east valley). Its
+> art-direction rules still apply, but its coordinates, captures and phase names are historical. The
+> current mission design is in [`tambotoco-model-mission.md`](./tambotoco-model-mission.md).
+
 **Progress:** E0 (docs and baseline), E1 (terrain shadows, palette and plaza), E2a (architecture
 finish), E2b (cave and huaca GLBs), E3a (highland vegetation), E3b (soft banks, ford and paths), E4 (Killke/
 ayllu variants and the male-only hero GLB), E5 (hero/detail/wide beats and the foundation reward) and E6

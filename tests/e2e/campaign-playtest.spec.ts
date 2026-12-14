@@ -577,12 +577,10 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     bot.move(workers(), tambo.x, tambo.z);
     // One order, then fight: re-issuing a move every few seconds would cancel the army's attacks.
     bot.move(army(), hold.x, hold.z);
-    const armyBeforeHold = army().length;
     const encuentro = runUntil('a3_encuentro', 150);
     // The ring is done: pull the wounded army back instead of leaving it in the melee.
     bot.move(army(), tambo.x, tambo.z);
     bot.run(15);
-    const armyAfterHold = army().length;
     if (bot.state('a3_encuentro') !== 'completed')
       return { failedAt: 'a3_encuentro', pop: g.players[0].populationUsed };
     const huanaypata = runUntil(
@@ -591,13 +589,11 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       () => bot.move(workers().slice(0, 3), points.huanaypata.x, points.huanaypata.z),
       3,
     );
-    const armyAtValley = army().length;
 
     // Act IV: trace Inticancha, stock the communal deposit and raise the four canchas.
     const plaza = point('a4_traza');
     const traza = runUntil('a4_traza', 120, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
     phases.traza = g.sitePhase;
-    const armyAtTrace = army().length;
     if (traza !== 'completed')
       return { failedAt: 'a4_traza', traza, huanaypata, encuentro, workers: workers().length, res: res() };
     raise('mill', plaza.x + 20, plaza.z + 14);
@@ -622,7 +618,6 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       clickHeritage('tambotoco_inticancha', label);
       return runUntil(id, 150, () => bot.move(workers(), plaza.x, plaza.z));
     };
-    const armyAtCanchas = army().length;
     const q = cancha('🏗️ Quinticancha', 'a4_obra_q');
     phases.canchaQ = g.sitePhase;
     if (q !== 'completed') return { failedAt: 'a4_obra_q', q, workers: workers().length, res: res() };
@@ -641,8 +636,12 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     bot.move(workers(), points.outlet.x, points.outlet.z);
     bot.run(12);
     const farm = raise('farm', points.outlet.x + 2.5, points.outlet.z);
-    const farmYield = (farm as any)?.terrainYield ?? 0;
-    const farm2 = raise('farm', points.outlet.x - 6, points.outlet.z - 2);
+    const wetYield = (farm as any)?.terrainYield ?? 0;
+    // Close the gate and back: the yield must follow the water, not only the terrain.
+    if (g.isCanalOpen()) g.toggleCanal();
+    const dryYield = (farm as any)?.terrainYield ?? 0;
+    if (!g.isCanalOpen()) g.toggleCanal();
+    const farmYield = wetYield - dryYield;
     const riego = runUntil('a5_riego', 200, () => bot.move(workers(), points.outlet.x, points.outlet.z));
     bot.run(3);
     return {
@@ -663,26 +662,9 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       acequia,
       riego,
       farmYield,
-      farm2: !!farm2,
-      riegoProgress: m.getObjectiveProgress('a5_riego'),
-      farms: [...g.buildings.values()]
-        .filter((b: any) => b.owner === 0 && b.kind === 'farm' && !b.dead)
-        .map((b: any) => ({
-          x: Math.round(b.pos.x * 10) / 10,
-          z: Math.round(b.pos.z * 10) / 10,
-          done: b.constructionComplete,
-        })),
       phases,
       marks,
-      armyBeforeHold,
-      armyAfterHold,
-      armyAtValley,
-      armyAtTrace,
-      armyAtCanchas,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
@@ -706,7 +688,7 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
   expect(out.toma, why).toBe('completed');
   expect(out.acequia, why).toBe('completed');
   expect(out.riego, why).toBe('completed');
-  expect(out.farmYield, 'the irrigated farm receives the acequia bonus').toBeGreaterThan(1);
+  expect(out.farmYield, 'the farm yield drops when the acequia closes').toBeGreaterThan(0);
   // Pacing lock: a bot plays faster than a person; a player should land in the 30-40 min target.
   expect(out.minutes, why).toBeGreaterThanOrEqual(12);
   expect(out.minutes, why).toBeLessThanOrEqual(30);
@@ -1092,9 +1074,6 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       exchanges,
       sequia,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       marks,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
@@ -1310,9 +1289,6 @@ test('plays Cusco en llamas in four acts: the qollqas, Sacsayhuamán, the pircas
       marks,
       mancoAlive: !manco.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -1590,9 +1566,6 @@ test('plays m2 Chavín from the community through the centre and the documented 
       setup: true,
       time: bot.time(),
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       won: m.won,
       ended: m.ended,
       phase: g.sitePhase,
@@ -2000,9 +1973,6 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       trade,
       caravans: caravans.length,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       won: m.won as boolean | null,
     };
   });
@@ -2177,9 +2147,6 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
       enemyAlive: !enemy.dead,
       enemyTag: enemy.tag ?? null,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -2358,9 +2325,6 @@ test('plays La Defensa de Arica in four acts: the summons and the forts, the bom
       marks,
       bolognesiAlive: !bolognesi.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -2571,9 +2535,6 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
       marks,
       caceresAlive: !caceres.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -2779,9 +2740,6 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
       marks,
       caceresAlive: !caceres.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -3018,9 +2976,6 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
       armyAtTrace,
       armyAtCanchas,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -3242,9 +3197,6 @@ test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the
       marks,
       hero: hero.dead ? 'dead' : 'alive',
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -3484,9 +3436,6 @@ test('plays La Junta del Cusco in four acts: the expeditions, La Apacheta, the L
       marks,
       pumacahuaAlive: !pumacahua.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -3686,9 +3635,6 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
       marks,
       sanMartinAlive: !sanMartin.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -3883,9 +3829,6 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
       marks,
       millerAlive: !miller.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -4080,9 +4023,6 @@ test('plays El último bastión in four acts: Bellavista, the blockade, the adva
       marks,
       salomAlive: !salom.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -4282,9 +4222,6 @@ test('plays La quebrada in four acts: the village, the heights, the rancho and t
       marks,
       caceresAlive: !caceres.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
@@ -4596,9 +4533,6 @@ test('plays La Gran Rebelión in four acts: the provisions, Sangarará, the sieg
       marks,
       tupacAlive: !tupac.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       baseHeight: g.terrain.getHeight(camp.x, camp.z),
@@ -4823,9 +4757,6 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
       armyAtTrace,
       armyAtCanchas,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
       won: m.won as boolean | null,
     };
@@ -5029,9 +4960,6 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
       marks,
       curiAlive: !curi.dead,
       minutes: Math.round(bot.time() / 6) / 10,
-      armySize: army().length,
-      enemyAlive: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      tomaProgress: m.getObjectiveProgress('a5_toma'),
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
       objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),

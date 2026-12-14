@@ -3,6 +3,7 @@ import { type SitePhasePlan } from './sitePhases';
 import {
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
+  TAMBOTOCO_INTICANCHA,
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
@@ -168,33 +169,34 @@ const SHRINE_PLACEMENT: ArchPlacement = {
   scale: [1, 1, 1],
 };
 
-/** The phase in which each Inticancha hut is finished, one cancha at a time. */
-const INTICANCHA_HUT_PHASES = [
-  'cancha_q',
-  'cancha_q',
-  'cancha_ch',
-  'cancha_ch',
-  'cancha_s',
-  'cancha_s',
-  'cancha_y',
-  'cancha_y',
-] as const;
+/** The site phase of each cancha, in the order the settlement raises them. */
+const CANCHA_PHASES = ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y'] as const;
+
+/** Cancha name to its phase, so a hut's phase never lives in a parallel list. */
+const CANCHA_PHASE = new Map<string, string>(TAMBOTOCO_CANCHAS.map((cancha, i) => [cancha.name, CANCHA_PHASES[i]!]));
+
+const INTICANCHA_HUT_PHASES = TAMBOTOCO_INTICANCHA_HUTS.map((hut) => {
+  const phase = hut.cancha ? CANCHA_PHASE.get(hut.cancha) : undefined;
+  if (!phase) throw new Error(`Inticancha hut ${hut.x},${hut.z} has no cancha phase`);
+  return phase;
+});
 
 /**
- * The outer wall run of each cancha, the one Killke piece that marks it as an enclosure. It rises with
- * its cancha. The plaza-facing side stays open as the gateway.
+ * The outer wall run of each cancha, the one Killke piece that marks it as an enclosure. It sits 9 m
+ * out from the plot centre and rises with its cancha; the plaza-facing side stays open as the gateway.
  */
-const CANCHA_WALLS: readonly ArchPlacement[] = [
-  { asset: 'kancha_wall', x: 237, z: 100, rotY: Math.PI / 2, scale: [1, 1, 1], since: 'cancha_q' },
-  { asset: 'kancha_wall', x: 279, z: 100, rotY: Math.PI / 2, scale: [1, 1, 1], since: 'cancha_ch' },
-  { asset: 'kancha_wall', x: 258, z: 79, rotY: 0, scale: [1, 1, 1], since: 'cancha_s' },
-  { asset: 'kancha_wall', x: 258, z: 121, rotY: 0, scale: [1, 1, 1], since: 'cancha_y' },
-];
-
-/** The cancha each Inticancha wall belongs to, by index (kept next to the layout above). */
-export const TAMBOTOCO_CANCHA_WALLS: readonly { cancha: string; x: number; z: number }[] = TAMBOTOCO_CANCHAS.map(
-  (cancha, i) => ({ cancha: cancha.name, x: CANCHA_WALLS[i]!.x, z: CANCHA_WALLS[i]!.z }),
-);
+const CANCHA_WALLS: readonly ArchPlacement[] = TAMBOTOCO_CANCHAS.map((cancha, i) => {
+  const ox = Math.sign(cancha.dx - TAMBOTOCO_INTICANCHA.x) * 9;
+  const oz = Math.sign(cancha.dz - TAMBOTOCO_INTICANCHA.z) * 9;
+  return {
+    asset: 'kancha_wall',
+    x: cancha.dx + ox,
+    z: cancha.dz + oz,
+    rotY: ox !== 0 ? Math.PI / 2 : 0,
+    scale: [1, 1, 1],
+    since: CANCHA_PHASES[i]!,
+  };
+});
 
 /**
  * All kit pieces of the site: the shrine, the two shrine huts, the three hamlets, the tambo at Tambo Quiro

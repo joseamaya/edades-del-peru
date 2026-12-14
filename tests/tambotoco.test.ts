@@ -240,9 +240,9 @@ describe('Los hijos de Tambotoco', () => {
     const size = TAMBOTOCO.map.size;
     const path = (TAMBOTOCO.layout?.canal?.path ?? []).map((p) => ({ x: p.x * size, z: p.z * size }));
     const reach = TAMBOTOCO.layout?.canal?.irrigationReach;
-    expect(reach).toBe(4.5);
-    // A farm centre 3.8 m from the outlet is legal and gets a real yield.
-    expect(canalIrrigationAt(path, TAMBOTOCO_OUTLET.x + 3.8, TAMBOTOCO_OUTLET.z, reach)).toBeGreaterThan(0.1);
+    expect(reach).toBe(9);
+    // A farm centre on the legal bank band (~6 m) gets a real yield.
+    expect(canalIrrigationAt(path, TAMBOTOCO_OUTLET.x + 6, TAMBOTOCO_OUTLET.z, reach)).toBeGreaterThan(0.25);
     expect(canalIrrigationAt(path, TAMBOTOCO_SECOND_SECTOR.x, TAMBOTOCO_SECOND_SECTOR.z, reach)).toBeGreaterThan(0.1);
     // The reach is local: the west side of the plaza and the cave stay dry.
     expect(canalIrrigationAt(path, 248, 88, reach)).toBe(0);

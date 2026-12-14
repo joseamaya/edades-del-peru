@@ -6,7 +6,6 @@ import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   KILLKE_KIT_FOOTPRINTS,
   KILLKE_SHRINE_TOP,
-  TAMBOTOCO_CANCHA_WALLS,
   TAMBOTOCO_KIT_LAYOUT,
   hutApex,
   hutPieceId,
@@ -136,7 +135,7 @@ describe('killke architecture kit', () => {
   });
 
   it('maps every authored hut to a kit piece and keeps the shrine on its anchor', () => {
-    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1 + TAMBOTOCO_CANCHA_WALLS.length);
+    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1 + TAMBOTOCO_CANCHAS.length);
     for (const hut of HUTS) {
       const placement = hutPlacement(hut);
       expect(placement.asset, `${hut.x},${hut.z}`).toBe(hutPieceId(hut));

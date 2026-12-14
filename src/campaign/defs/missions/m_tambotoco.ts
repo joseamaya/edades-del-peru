@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import {
+  aylluVillage,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_INTICANCHA,
   TAMBOTOCO_INTICANCHA_HUTS,
@@ -9,10 +10,11 @@ import {
   TAMBOTOCO_VILLAGES,
 } from '../../../model/defs/tambotocoLayout';
 import { TAMBOTOCO_LANDSCAPE } from '../../../model/defs/landscape';
+import { TAMBOTOCO_HEIGHTMAP_WORLD_SIZE } from '../../../model/defs/tambotocoHeightmap';
 
 // Los hijos de Tambotoco: the cave, the Huanacaure huaca, the inhabited valley and Inticancha.
 // The route runs south-west to north-east, as Pacaritambo lies south-south-west of Cusco.
-const TAMBOTOCO_MAP_SIZE = 320;
+const TAMBOTOCO_MAP_SIZE = TAMBOTOCO_HEIGHTMAP_WORLD_SIZE;
 const TAMBOTOCO_TAMBO_QUIRO = TAMBOTOCO_TAMBO;
 const INTICANCHA = { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z };
 /** Ayar Cachi's memory stands at the cave mouth, on the route side of the cave's blocker. */
@@ -25,11 +27,12 @@ const TAMBOTOCO_OPENING = { x: 92, z: 242 } as const;
 const TAMBOTOCO_EXIT = { x: 116, z: 224 } as const;
 /** Where the valley road ends, past Inticancha. */
 const TAMBOTOCO_VALLEY_ROAD_END = { x: 278, z: 96 } as const;
-const TAMBOTOCO_ENEMY = { x: 224, z: 104 } as const;
-/** The stone plug sits at the canal's first point; the post-wave cue frames the gate, not the field intake. */
-export const TAMBOTOCO_CANAL_GATE = { x: 214, z: 120 } as const;
-/** Canal anchor for props/placement (the stone plug is `TAMBOTOCO_CANAL_GATE`), in world metres. */
-export const TAMBOTOCO_INTAKE = { x: 214, z: 120 } as const;
+const TAMBOTOCO_ENEMY = { x: aylluVillage('alcabizas').x, z: aylluVillage('alcabizas').z } as const;
+/** Canal head on the stream bank: the intake and the stone plug are the same place. */
+const TAMBOTOCO_CANAL_HEAD = { x: 214, z: 120 } as const;
+export const TAMBOTOCO_CANAL_GATE = TAMBOTOCO_CANAL_HEAD;
+/** Canal anchor for props/placement, in world metres. */
+export const TAMBOTOCO_INTAKE = TAMBOTOCO_CANAL_HEAD;
 export const TAMBOTOCO_OUTLET = { x: 284, z: 90 } as const;
 /** The second irrigated sector, where the acequia turns east. */
 export const TAMBOTOCO_SECOND_SECTOR = { x: 270, z: 128 } as const;
@@ -38,7 +41,7 @@ export const TAMBOTOCO_WAVE = { x: 212, z: 128 } as const;
 /** The defended ring between the huaca and the descent; the wave marches here. */
 export const TAMBOTOCO_HOLD = { x: 178, z: 160 } as const;
 /** Huanaypata, the huallas' fields the newcomers occupy. */
-export const TAMBOTOCO_HUANAYPATA = { x: 240, z: 122 } as const;
+export const TAMBOTOCO_HUANAYPATA = { x: aylluVillage('hualla').x, z: aylluVillage('hualla').z } as const;
 /** Ground radius (m) revealed by the narrated camera beats. */
 const TAMBOTOCO_CAMERA_REVEAL = 45;
 /**
@@ -55,6 +58,34 @@ const TAMBOTOCO_SHOT = {
   foundation: { zoom: 29, seconds: 2.2 },
   outlet: { zoom: 34, seconds: 2.0 },
 } as const;
+
+interface CanchaTurn {
+  id: string;
+  phase: string;
+  label: string;
+  title: string;
+  materials: { wood?: number; food?: number };
+  requires: string;
+}
+
+/** One cancha's work turn: the communal store pays the crew and the cancha's materials while workers hold. */
+function canchaWorkTurn(turn: CanchaTurn) {
+  return {
+    id: turn.id,
+    kind: 'hold' as const,
+    pos: INTICANCHA,
+    radius: 9,
+    unitKind: UnitKind.WORKER,
+    time: 15,
+    consume: { resource: 'food' as const, perSecond: 1.5, materials: turn.materials },
+    raisesPhase: turn.phase,
+    hidden: true,
+    awaitsCall: true,
+    startsAt: { heritageId: 'tambotoco_inticancha' as const, label: turn.label },
+    requires: turn.requires,
+    title: turn.title,
+  };
+}
 
 export const mTambotoco: MissionDef = {
   id: 'm_tambotoco',
@@ -208,8 +239,9 @@ export const mTambotoco: MissionDef = {
       ],
       initiallyOpen: false,
       irrigation: true,
-      // The farm keepout band is 3.2 m; a 4.5 m reach still gives a legal, irrigated farm on the bank.
-      irrigationReach: 4.5,
+      // The canal's prop margin keeps farms ~6 m off the trace: a 9 m reach lets a legal bank farm
+      // actually receive the water, and fades out before the next terrace.
+      irrigationReach: 9,
       heritageId: 'tambotoco_acequia',
       // The gate belongs to the alcabizas until Inticancha is founded and its intake is taken.
       lockedUntilObjective: 'a5_acequia',
@@ -519,66 +551,38 @@ export const mTambotoco: MissionDef = {
       requires: 'a4_traza',
       title: 'Reúne 250 de maíz y 160 de madera en el depósito comunal',
     },
-    {
+    canchaWorkTurn({
       id: 'a4_obra_q',
-      kind: 'hold',
-      pos: INTICANCHA,
-      radius: 9,
-      unitKind: UnitKind.WORKER,
-      time: 15,
-      consume: { resource: 'food', perSecond: 1.5, materials: { wood: 40 } },
-      raisesPhase: 'cancha_q',
-      hidden: true,
-      awaitsCall: true,
-      startsAt: { heritageId: 'tambotoco_inticancha', label: '🏗️ Quinticancha' },
+      phase: 'cancha_q',
+      label: '🏗️ Quinticancha',
+      materials: { wood: 40 },
       requires: 'a4_acopio',
       title: 'Levanta Quinticancha, el recinto de las familias',
-    },
-    {
+    }),
+    canchaWorkTurn({
       id: 'a4_obra_ch',
-      kind: 'hold',
-      pos: INTICANCHA,
-      radius: 9,
-      unitKind: UnitKind.WORKER,
-      time: 15,
-      consume: { resource: 'food', perSecond: 1.5, materials: { wood: 40, food: 40 } },
-      raisesPhase: 'cancha_ch',
-      hidden: true,
-      awaitsCall: true,
-      startsAt: { heritageId: 'tambotoco_inticancha', label: '🏗️ Chumpicancha' },
+      phase: 'cancha_ch',
+      label: '🏗️ Chumpicancha',
+      materials: { wood: 40, food: 40 },
       requires: 'a4_obra_q',
       title: 'Levanta Chumpicancha, las qollqas del maíz',
-    },
-    {
+    }),
+    canchaWorkTurn({
       id: 'a4_obra_s',
-      kind: 'hold',
-      pos: INTICANCHA,
-      radius: 9,
-      unitKind: UnitKind.WORKER,
-      time: 15,
-      consume: { resource: 'food', perSecond: 1.5, materials: { wood: 40 } },
-      raisesPhase: 'cancha_s',
-      hidden: true,
-      awaitsCall: true,
-      startsAt: { heritageId: 'tambotoco_inticancha', label: '🏗️ Sayricancha' },
+      phase: 'cancha_s',
+      label: '🏗️ Sayricancha',
+      materials: { wood: 40 },
       requires: 'a4_obra_ch',
       title: 'Levanta Sayricancha, la casa de reunión',
-    },
-    {
+    }),
+    canchaWorkTurn({
       id: 'a4_obra_y',
-      kind: 'hold',
-      pos: INTICANCHA,
-      radius: 9,
-      unitKind: UnitKind.WORKER,
-      time: 15,
-      consume: { resource: 'food', perSecond: 1.5, materials: { wood: 40, food: 40 } },
-      raisesPhase: 'cancha_y',
-      hidden: true,
-      awaitsCall: true,
-      startsAt: { heritageId: 'tambotoco_inticancha', label: '🏗️ Yarampuycancha' },
+      phase: 'cancha_y',
+      label: '🏗️ Yarampuycancha',
+      materials: { wood: 40, food: 40 },
       requires: 'a4_obra_s',
       title: 'Levanta Yarampuycancha, la cocina y el taller',
-    },
+    }),
     {
       id: 'a5_toma',
       kind: 'reach',
