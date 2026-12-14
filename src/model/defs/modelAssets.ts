@@ -310,6 +310,10 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
     return { asset: CARAL_WORKER_ASSET_ID, variant: variant('ranged') };
   }
   if (kind === UnitKind.COMMISSAR) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('amauta') };
+  // No dedicated priest or merchant role exists in the rig: the ritual specialist wears the sage's
+  // dress and the trader the worker's, rather than a procedural body unlike every other participant.
+  if (kind === UnitKind.PRIEST) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('amauta') };
+  if (kind === UnitKind.MERCHANT) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('worker') };
   return null;
 }
 

@@ -3,6 +3,7 @@ import type { MissionDef } from '../../types';
 import {
   CHAVIN_GALLERY,
   CHAVIN_MAP_SIZE,
+  CHAVIN_PORTADA,
   CHAVIN_TEMPLE_A,
   CHAVIN_TEMPLE_B,
   chavinKeepout,
@@ -799,7 +800,8 @@ export const m2Chavin: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [{ kind: UnitKind.PRIEST, count: 1 }],
-          pos: { ref: 'site', dx: chavinLength(12), dz: chavinLength(6) },
+          // The specialist comes out of the Portada that was just raised, not from thin air mid-site.
+          pos: { dx: CHAVIN_PORTADA.x + chavinLength(4), dz: CHAVIN_PORTADA.z },
           radius: chavinLength(6),
         },
         { type: 'objective', objectiveId: 'a3_agua', state: 'activate', announce: true },
