@@ -119,6 +119,14 @@ export function caralAmbienceMix(metresInland: number): Record<AmbienceBed, numb
   };
 }
 
+/**
+ * Recorded beds for the Andean sites: the valley wind under the synth pad. Without it the sierra was a
+ * barely audible hum next to Caral's surf, even though the same CC0 wind recording serves both.
+ */
+export function andesAmbienceMix(): Partial<Record<AmbienceBed, number>> {
+  return { wind: 0.5 };
+}
+
 export type MusicIntensity = 'calm' | 'tension' | 'combat';
 
 export interface MusicLayerGains {
