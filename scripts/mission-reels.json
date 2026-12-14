@@ -1616,7 +1616,7 @@
               "until": 3.3
             },
             {
-              "str": "La Huaca de la Luna es una reconstrucción de templos superpuestos.",
+              "str": "El centro de las huacas fue político, ceremonial y productivo.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -1737,7 +1737,7 @@
           ],
           "texts": [
             {
-              "str": "El tendal de adobes es una abstracción del juego.",
+              "str": "El Templo Nuevo se levantó al este tras el episodio de c. 600 d.C.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -1839,7 +1839,7 @@
           ],
           "texts": [
             {
-              "str": "Controlar el agua fue parte del poder en los valles.",
+              "str": "El trazado y el reparto del agua son del juego.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -1905,7 +1905,7 @@
               "until": 3.3
             },
             {
-              "str": "Su interacción tuvo un componente bélico.",
+              "str": "Su interacción tuvo un componente bélico; el episodio es opcional.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -2047,7 +2047,7 @@
           ],
           "texts": [
             {
-              "str": "Circulaban metal y cerámica entre élites y talleres.",
+              "str": "Circulaban metal, cerámica y textiles entre élites y talleres.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -2166,7 +2166,7 @@
               "until": 3.3
             },
             {
-              "str": "Los señores del valle habían dominado los valles del sur.",
+              "str": "No fue una conquista final: clima, ambiente y tensiones internas.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -2402,7 +2402,7 @@
           ],
           "texts": [
             {
-              "str": "La capital se levantó en el valle de Ayacucho.",
+              "str": "La capital y Conchopata se levantaron en Ayacucho.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
@@ -2576,7 +2576,7 @@
           ],
           "texts": [
             {
-              "str": "La base del jugador es Conchopata, en Ayacucho.",
+              "str": "La base del jugador es Conchopata, al suroeste de la capital.",
               "size": 46,
               "y": "h*0.70",
               "band": true,
