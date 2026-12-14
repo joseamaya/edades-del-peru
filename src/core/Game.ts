@@ -21,7 +21,7 @@ import { RTSCamera } from './Camera';
 import { GameLoop } from './GameLoop';
 import {
   ambienceForSite,
-  andesAmbienceMix,
+  andeanSiteAmbienceMix,
   audibleRange,
   caralAmbienceMix,
   clampVolume,
@@ -2391,7 +2391,11 @@ export class Game {
     const inland = target.x / CARAL_STRETCH - 18;
     // Caral plays its field recordings and the Andean sites the valley wind; the synthesised bed covers
     // the loading time and the other biomes.
-    const beds = caralShore ? caralAmbienceMix(inland) : kind === 'andes' ? andesAmbienceMix() : {};
+    const beds = caralShore
+      ? caralAmbienceMix(inland)
+      : kind === 'andes'
+        ? andeanSiteAmbienceMix(this.siteDef?.id)
+        : {};
     if (this.audio.setAmbienceBeds(beds) && (caralShore || kind === 'andes')) {
       this.audio.setAmbience('none', 0);
       return;

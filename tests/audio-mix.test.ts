@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   AMBIENCE_BED_FILES,
   DEFAULT_VOLUMES,
+  andeanSiteAmbienceMix,
   andesAmbienceMix,
   caralAmbienceMix,
   listenerFor,
@@ -132,5 +133,16 @@ describe('Caral recorded ambience', () => {
     const wind = andesAmbienceMix().wind ?? 0;
     expect(wind).toBeGreaterThan(0);
     expect(wind).toBeLessThanOrEqual(1);
+  });
+
+  it('gives Chavín its river and birds over the wind, and other Andean sites only wind', () => {
+    const chavin = andeanSiteAmbienceMix('chavin_site');
+    expect(chavin.wind).toBeGreaterThan(0);
+    expect(chavin.river).toBeGreaterThan(0);
+    expect(chavin.birds).toBeGreaterThan(0);
+    const wari = andeanSiteAmbienceMix('wari_site');
+    expect(wari.wind).toBeGreaterThan(0);
+    expect(wari.river).toBeUndefined();
+    expect(wari.birds).toBeUndefined();
   });
 });
