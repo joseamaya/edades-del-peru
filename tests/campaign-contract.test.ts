@@ -98,6 +98,11 @@ describe('campaign mission contract', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('draws Wari’s andenes as terraced farms, not flat fields', () => {
+    const wari = MISSIONS.find((m) => m.id === 'm4_wari')!;
+    expect(wari.buildingModels?.[BuildingKind.FARM]?.type).toBe('anden');
+  });
+
   it('does not add a hold that completes on the player start position', () => {
     const offenders: string[] = [];
     const unreachable: string[] = [];

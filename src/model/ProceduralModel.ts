@@ -1348,6 +1348,10 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
       buildFarm(b);
       break;
 
+    case 'anden':
+      buildFarm(b, true);
+      break;
+
     case 'wonder':
       buildWonder(b);
       break;
@@ -2122,18 +2126,46 @@ function addCivSilhouette(b: Builder, w: number, baseY: number, motif: Silhouett
   b.finish().userData.civSilhouette = motif;
 }
 
-function buildAndeanFarm(b: Builder): void {
+function buildAndeanFarm(b: Builder, terraced = b.arch.foundation === 'terrace'): void {
   const w = 3.0;
-  const terraced = b.arch.foundation === 'terrace';
-  b.box(w * 0.78, 0.1, w * 0.78, mixHex(b.pal.primary, '#7a6a3a', 0.6), { y: 0.05, tex: 'dirt' });
-  if (terraced) {
-    const stone = andeanStone(b);
-    for (let i = -1; i <= 1; i++) {
-      b.box(w * 0.72, 0.16, 0.08, stone, { z: i * 0.28, y: 0.12, tex: andeanTex(b) });
-      b.box(w * 0.66, 0.06, 0.2, mixHex('#4a6a2a', b.pal.primary, 0.4), { z: i * 0.28, y: 0.16 });
-    }
-  } else {
+  if (!terraced) {
+    b.box(w * 0.78, 0.1, w * 0.78, mixHex(b.pal.primary, '#7a6a3a', 0.6), { y: 0.05, tex: 'dirt' });
     buildValleyField(b);
+    return;
+  }
+  // An andén: fieldstone retaining walls with flat planting shelves, a side stair and an acequia.
+  const stone = andeanStone(b);
+  const wall = andeanWall(b);
+  const tex = andeanTex(b);
+  const soil = mixHex('#6e5236', b.pal.primary, 0.3);
+  const crop = mixHex('#4a6a2a', b.pal.primary, 0.35);
+  const tierH = 0.42;
+  const shelves = [
+    { z: 0.55, w },
+    { z: -0.35, w: w * 0.94 },
+  ];
+  shelves.forEach((shelf, i) => {
+    const y = tierH * (i + 1);
+    b.box(shelf.w, tierH, 0.16, stone, { y: y - tierH / 2, z: shelf.z, tex: 'fieldstone' });
+    b.box(shelf.w * 0.96, 0.07, 0.22, wall, { y: y - 0.035, z: shelf.z, tex });
+    b.box(shelf.w * 0.92, 0.08, 0.8, soil, { y: y - 0.04, z: shelf.z - 0.48, tex: 'dirt' });
+    for (let k = -1; k <= 1; k++) {
+      b.cyl(0.045, 0.06, 0.22, 5, crop, { x: k * shelf.w * 0.26, y: y + 0.12, z: shelf.z - 0.48 });
+    }
+  });
+  // Access stair on the east cheek, one step per shelf.
+  for (let s = 0; s < 2; s++) {
+    b.box(0.42, tierH, 0.36, stone, { x: w / 2 - 0.2, y: tierH / 2 + s * tierH, z: 0.5 - s * 0.5, tex: 'fieldstone' });
+  }
+  // The acequia along the top shelf, spilling over the front wall.
+  b.box(w * 0.8, 0.06, 0.12, '#3a5a6a', { y: tierH * 2 + 0.02, z: -0.92 });
+  b.box(0.08, tierH, 0.08, '#3a5a6a', { x: -w / 2 + 0.3, y: tierH / 2, z: 0.64 });
+  // Loose stones cleared from the plots.
+  for (const [x, z] of [
+    [-1.1, 0.85],
+    [0.85, 0.9],
+  ] as const) {
+    b.box(0.16, 0.12, 0.14, stone, { x, y: 0.06, z, tex: 'fieldstone' });
   }
 }
 
@@ -2683,7 +2715,11 @@ function buildDropsite(b: Builder, size: number, matType: 'wood' | 'brick' | 'st
   b.box(w * 0.5, 0.06, 0.2, b.pal.darkWood, { y: 0.03, z: w * 0.38 });
 }
 
-function buildFarm(b: Builder): void {
+function buildFarm(b: Builder, forceAnden = false): void {
+  if (forceAnden) {
+    buildAndeanFarm(b, true);
+    return;
+  }
   if (b.isAndean) {
     buildAndeanFarm(b);
     return;

@@ -334,6 +334,8 @@ export const m4Wari: MissionDef = {
     BuildingKind.BARRACKS,
   ],
   allowedUnits: [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.SOLDIER, UnitKind.WARI_GUARDIAN, UnitKind.SCOUT],
+  // Wari's farms are the andenes its bonus names: stepped plots, not flat valley fields.
+  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
   allowedTechs: [
     'irrigation_canal',
     'andean_loom',
