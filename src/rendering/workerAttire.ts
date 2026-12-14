@@ -511,11 +511,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   let netInHand = true;
   const syncTool = (): void => {
     const fishing = gatherKind === 'fishing' && task === 'gather';
-    // The tool is out only while the worker works a node: it rides along while the load fills, and is
-    // put away while walking, idling or building (the push clip has no tool).
+    // The tool is out only while the worker works: the node's tool while gathering or chopping, and the
+    // hammerstone while an Andean crew builds (the rig has no construction clip, so the hammer swing
+    // stands in for it). Walking, idling and non-Andean builds keep it put away.
     const working = task === 'gather' || task === 'chop';
-    const active = workerToolFor(gatherKind);
-    for (const [kind, group] of toolSet) group.visible = working && !fishing && kind === active;
+    // The stone hammer belongs to the Andean worker bodies (Chavín, Moche, Wari… and Caral's own).
+    const stoneWorker = andean || variant.startsWith('caral_worker');
+    const active = working ? workerToolFor(gatherKind) : task === 'build' && stoneWorker ? 'maul' : null;
+    for (const [kind, group] of toolSet) group.visible = !fishing && kind === active;
     if (net) net.visible = fishing && netInHand;
     carry?.set(carrying ? workerLoadFor(load) : null, task);
   };

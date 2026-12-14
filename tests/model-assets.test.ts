@@ -1212,6 +1212,10 @@ describe('rigged model assets', () => {
 
     expect(RIG_VARIANT_CLIPS.caral_worker_f?.attack).toBe('TreeChopping_Loop');
     expect(RIG_VARIANT_CLIPS.caral_worker_m?.attack).toBe('TreeChopping_Loop');
+    // The Andean worker swings the hammerstone at the works too: the rig has no construction clip.
+    expect(RIG_VARIANT_CLIPS.caral_worker_m?.build).toBe('TreeChopping_Loop');
+    expect(RIG_VARIANT_CLIPS.chavin_worker_m?.build).toBe('TreeChopping_Loop');
+    expect(RIG_VARIANT_CLIPS.moche_worker_f?.build).toBe('TreeChopping_Loop');
 
     const dispose = vi.spyOn(headband.geometry, 'dispose');
     rig.dispose();
