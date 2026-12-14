@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   AMBIENCE_BED_FILES,
   DEFAULT_VOLUMES,
+  andesAmbienceMix,
   caralAmbienceMix,
   listenerFor,
   ambienceForMap,
@@ -125,5 +126,11 @@ describe('Caral recorded ambience', () => {
 
   it('points every bed at a file below public/', () => {
     for (const path of Object.values(AMBIENCE_BED_FILES)) expect(path).toMatch(/^audio\/ambience\/.+\.ogg$/);
+  });
+
+  it('lays the valley wind under the Andean sites', () => {
+    const wind = andesAmbienceMix().wind ?? 0;
+    expect(wind).toBeGreaterThan(0);
+    expect(wind).toBeLessThanOrEqual(1);
   });
 });

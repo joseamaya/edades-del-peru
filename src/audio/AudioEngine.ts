@@ -26,7 +26,7 @@ interface AmbiencePreset {
 
 const AMBIENCE_PRESETS: Record<Exclude<AmbienceKind, 'none'>, AmbiencePreset> = {
   coast: { filter: 'lowpass', frequency: 520, lfoHz: 0.14, depth: 0.06, level: 0.16 },
-  andes: { filter: 'lowpass', frequency: 380, lfoHz: 0.08, depth: 0.04, level: 0.11 },
+  andes: { filter: 'lowpass', frequency: 380, lfoHz: 0.08, depth: 0.04, level: 0.2 },
   altiplano: { filter: 'bandpass', frequency: 700, lfoHz: 0.05, depth: 0.05, level: 0.12 },
   jungle: { filter: 'bandpass', frequency: 2200, lfoHz: 4.5, depth: 0.05, level: 0.09 },
 };
