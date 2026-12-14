@@ -139,7 +139,7 @@ describe('campaign force contract', () => {
       town.destroy();
       setAutoStart(true);
     }
-  });
+  }, 90_000); // a headless minute over every mission; the shared runner is slow
 
   it('keeps the enemy from hiring or building once the economy is off', () => {
     // The AI's first sawmill lands within a second of a revert, so a minute is long enough to falsify the
@@ -175,7 +175,7 @@ describe('campaign force contract', () => {
         setAutoStart(true);
       }
     }
-  }, 30_000); // 60 s of simulation over twelve missions; the default 5 s is too tight on CI.
+  }, 90_000); // 60 s of simulation over twelve missions; 30 s timed out on a loaded CI runner.
 
   it('keeps a scripted garrison at its post', () => {
     // `reinforce` defaults to an attack-move on the player's camp (a relief column); a garrison has to say
