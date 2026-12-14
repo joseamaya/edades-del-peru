@@ -66,28 +66,14 @@
           ],
           "texts": [
             {
-              "str": "CARAL · SHICRAS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Las shicras eran bolsas tejidas con fibra vegetal.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 3.3
-            },
-            {
-              "str": "Se llenaban de piedras y servían de relleno en las pirámides.",
-              "size": 40,
-              "y": "h*0.70",
-              "band": true,
-              "delay": 3.4
+              "delay": 3.7,
+              "until": 6.4
             }
-          ],
-          "chapter": "1/6 · SHICRAS"
+          ]
         },
         {
           "name": "shicras-2",
@@ -134,21 +120,23 @@
           ],
           "texts": [
             {
-              "str": "Al moverse las piedras, absorbían la fuerza de los sismos.",
-              "size": 40,
+              "str": "Se llenaban de piedras y servían de relleno en las pirámides.",
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 4.4
+              "delay": 0.3,
+              "until": 3.3
             },
             {
-              "str": "Fuentes: ZAC–MinCul · Science (2001) · Imperial College London",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
+              "str": "Al moverse las piedras, absorbían la fuerza de los sismos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
             }
-          ]
+          ],
+          "chapter": "1/6 · SHICRAS"
         },
         {
           "name": "piramides-1",
@@ -206,14 +194,8 @@
           ],
           "texts": [
             {
-              "str": "CARAL · PIRÁMIDES",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Cada pirámide crecía por capas: una plataforma sobre otra.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -221,7 +203,7 @@
             },
             {
               "str": "Antes de continuar, enterraban la etapa anterior con ofrendas quemadas.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -282,18 +264,11 @@
           "texts": [
             {
               "str": "Caral llegó a tener seis pirámides escalonadas y plazas circulares hundidas.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Shady Solís (ZAC) · UNESCO/ICOMOS 1269",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -337,14 +312,8 @@
           ],
           "texts": [
             {
-              "str": "CARAL · EL CANAL",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "El río Supe es irregular: hay temporadas sin agua.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -352,7 +321,7 @@
             },
             {
               "str": "Con canales, el valle regaba algodón, zapallo y otros cultivos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -400,18 +369,11 @@
           "texts": [
             {
               "str": "El agua unía a los pescadores de la costa con los agricultores del valle.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: dossier Caral · Shady Solís (ZAC)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -464,14 +426,8 @@
           ],
           "texts": [
             {
-              "str": "CARAL · PESCA",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "En Áspero pescaban anchoveta con redes de algodón.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -479,7 +435,7 @@
             },
             {
               "str": "El algodón no crece en la playa: llegaba del valle.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -532,18 +488,11 @@
           "texts": [
             {
               "str": "El pescado seco subía al valle; el algodón bajaba a la costa.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: dossier Caral · Shady Solís (ZAC)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -602,14 +551,8 @@
           ],
           "texts": [
             {
-              "str": "CARAL · LA FERIA",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "En las plazas de Caral Alto quedan huellas de postes de tiendas.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -617,7 +560,7 @@
             },
             {
               "str": "Allí se celebraban ferias durante el calendario festivo.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -670,18 +613,11 @@
           "texts": [
             {
               "str": "Llegaban comerciantes y peregrinos de toda el área norcentral.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: Shady Solís (ZAC)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -737,14 +673,8 @@
           ],
           "texts": [
             {
-              "str": "CARAL · EL FUEGO",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Había altares del fuego sagrado, como el de la Pirámide Mayor.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -752,7 +682,7 @@
             },
             {
               "str": "Los sacerdotes dirigían los ritos; según Shady, la religión unía a la sociedad.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -816,23 +746,20 @@
           "texts": [
             {
               "str": "Se han hallado 32 flautas y 38 cornetas de hueso.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Shady Solís (ZAC) · dossier Caral",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         }
       ],
-      "hook": "¿Cómo se levantó una ciudad hace 5000 años?"
+      "hook": "¿Cómo se levantó una ciudad hace 5000 años?",
+      "sources": [
+        "Fuentes: Shady Solís (ZAC); Shady, Haas y Creamer (2001);",
+        "UNESCO/ICOMOS 1269; Imperial College London."
+      ]
     },
     "m2_chavin": {
       "number": 2,
@@ -880,28 +807,14 @@
           ],
           "texts": [
             {
-              "str": "CHAVÍN DE HUÁNTAR · DOS RÍOS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "El Wacheqsa y el Mosna se unen a 3180 msnm.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 3.3
-            },
-            {
-              "str": "Rick lee esa confluencia como un lugar elegido.",
-              "size": 40,
-              "y": "h*0.70",
-              "band": true,
-              "delay": 3.4
+              "delay": 3.7,
+              "until": 6.4
             }
-          ],
-          "chapter": "1/6 · DOS RÍOS"
+          ]
         },
         {
           "name": "rios-2",
@@ -941,21 +854,23 @@
           ],
           "texts": [
             {
-              "str": "Entre los ríos y las montañas creció el centro ceremonial.",
-              "size": 40,
+              "str": "Rick lee esa confluencia como un lugar elegido.",
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 4.4
+              "delay": 0.3,
+              "until": 3.3
             },
             {
-              "str": "Fuentes: UNESCO 330 · Rick et al. (2009)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
+              "str": "Entre los ríos y las montañas creció el centro ceremonial.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
             }
-          ]
+          ],
+          "chapter": "1/6 · DOS RÍOS"
         },
         {
           "name": "etapas-1",
@@ -1009,14 +924,8 @@
           ],
           "texts": [
             {
-              "str": "CHAVÍN · LAS ETAPAS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "El centro creció en muchas fases superpuestas.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1024,7 +933,7 @@
             },
             {
               "str": "Kembel propone cinco etapas, del montículo separado al mantenimiento.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -1082,18 +991,11 @@
           "texts": [
             {
               "str": "Plataformas, plazas y galerías se sumaron una a una.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Kembel (2001, 2008) · Burger (2019)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -1138,14 +1040,8 @@
           ],
           "texts": [
             {
-              "str": "CHAVÍN · EL LANZÓN",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Bajo las plazas corren galerías y ductos de ventilación.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1153,7 +1049,7 @@
             },
             {
               "str": "El Lanzón está empotrado en una cámara cruciforme.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -1214,18 +1110,11 @@
           "texts": [
             {
               "str": "Especialistas rituales guiaban los ritos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: Rick et al. (1998)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -1275,14 +1164,8 @@
           ],
           "texts": [
             {
-              "str": "CHAVÍN · EL AGUA",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Los canales drenaban la lluvia de la estación húmeda.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1290,7 +1173,7 @@
             },
             {
               "str": "La compuerta se abre para dejar salir el agua.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -1341,18 +1224,11 @@
           "texts": [
             {
               "str": "Que también servían al rito es una interpretación plausible.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: Bustamante, Crousillat y Rick (2021)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -1400,14 +1276,8 @@
           ],
           "texts": [
             {
-              "str": "CHAVÍN · PEREGRINOS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Chavín fue centro ceremonial y de peregrinaje.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1415,7 +1285,7 @@
             },
             {
               "str": "Los pututos de Strombus están documentados como objetos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -1497,18 +1367,11 @@
           "texts": [
             {
               "str": "La acústica de los pututos es interpretación, no registro.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: UNESCO 330 · CCRMA Stanford",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -1556,14 +1419,8 @@
           ],
           "texts": [
             {
-              "str": "CHAVÍN · EL DECLIVE",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Hacia 500–400 a.C. dejó de ser centro ceremonial.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1571,7 +1428,7 @@
             },
             {
               "str": "Las causas se debaten: no hay guerra documentada en ese final.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -1621,23 +1478,20 @@
           "texts": [
             {
               "str": "La comunidad siguió en el valle; su arte pasó a las tradiciones regionales.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Burger (2019) · Rick et al. (2009)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         }
       ],
-      "hook": "¿Por qué un templo entre dos ríos y montañas?"
+      "hook": "¿Por qué un templo entre dos ríos y montañas?",
+      "sources": [
+        "Fuentes: UNESCO 330; Rick et al. (1998, 2009);",
+        "Burger (2019); Kembel (2001, 2008); CCRMA Stanford."
+      ]
     },
     "m3_moche_recuay": {
       "number": 3,
@@ -1690,28 +1544,14 @@
           ],
           "texts": [
             {
-              "str": "HUACAS DEL SOL Y DE LA LUNA",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "En el valle de Moche, al pie del Cerro Blanco.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 3.3
-            },
-            {
-              "str": "Las huacas se alzan en la margen sur del río.",
-              "size": 40,
-              "y": "h*0.70",
-              "band": true,
-              "delay": 3.4
+              "delay": 3.7,
+              "until": 6.4
             }
-          ],
-          "chapter": "1/6 · HUACAS"
+          ]
         },
         {
           "name": "huacas-2",
@@ -1768,21 +1608,23 @@
           ],
           "texts": [
             {
-              "str": "La Huaca de la Luna es una reconstrucción de templos superpuestos.",
-              "size": 40,
+              "str": "Las huacas se alzan en la margen sur del río.",
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 4.4
+              "delay": 0.3,
+              "until": 3.3
             },
             {
-              "str": "Fuentes: Uceda y Morales (2010) · Chapdelaine (2011)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
+              "str": "La Huaca de la Luna es una reconstrucción de templos superpuestos.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
             }
-          ]
+          ],
+          "chapter": "1/6 · HUACAS"
         },
         {
           "name": "templo-1",
@@ -1833,14 +1675,8 @@
           ],
           "texts": [
             {
-              "str": "UN TEMPLO SOBRE OTRO",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Cada templo se rellenaba y se cubría con uno nuevo.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1848,7 +1684,7 @@
             },
             {
               "str": "Los adobes marcados están documentados.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -1902,18 +1738,11 @@
           "texts": [
             {
               "str": "El tendal de adobes es una abstracción del juego.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Uceda y Morales (2010) · Hastings y Moseley (1975)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -1957,14 +1786,8 @@
           ],
           "texts": [
             {
-              "str": "EL AGUA Y LOS CANALES",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Los canales del valle llevaban el agua a los campos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -1972,7 +1795,7 @@
             },
             {
               "str": "La compuerta se abre para regar.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2017,18 +1840,11 @@
           "texts": [
             {
               "str": "Controlar el agua fue parte del poder en los valles.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: arqueología moche",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -2081,14 +1897,8 @@
           ],
           "texts": [
             {
-              "str": "LA FRONTERA CON RECUAY",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Moche y Recuay fueron pueblos coetáneos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -2096,7 +1906,7 @@
             },
             {
               "str": "Su interacción tuvo un componente bélico.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2159,18 +1969,11 @@
           "texts": [
             {
               "str": "Hay sitios defensivos en Santa y Nepeña; el juego acerca ese frente.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Proulx (1982) · Lau (2004)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -2244,14 +2047,8 @@
           ],
           "texts": [
             {
-              "str": "EL INTERCAMBIO DE ÉLITE",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Circulaban metal y cerámica entre élites y talleres.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -2259,7 +2056,7 @@
             },
             {
               "str": "La Plaza de intercambio del núcleo urbano.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2309,18 +2106,11 @@
           "texts": [
             {
               "str": "El juego representa intercambio, no una ofrenda.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Lau (2004) · dossier Moche",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -2368,14 +2158,8 @@
           ],
           "texts": [
             {
-              "str": "LA FRAGMENTACIÓN",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "El poder moche del sur se fragmentó hacia 800–850 d.C.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -2383,7 +2167,7 @@
             },
             {
               "str": "Los señores del valle habían dominado los valles del sur.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2433,18 +2217,14 @@
               "order": "move"
             }
           ],
-          "texts": [
-            {
-              "str": "Fuente: Chapdelaine (2011)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 0.5
-            }
-          ]
+          "texts": []
         }
       ],
-      "hook": "¿Qué pasaba en la frontera entre costa y sierra?"
+      "hook": "¿Qué pasaba en la frontera entre costa y sierra?",
+      "sources": [
+        "Fuentes: Uceda y Morales (2010); Chapdelaine (2011);",
+        "Hastings y Moseley (1975); Proulx (1982); Lau (2004)."
+      ]
     },
     "m4_wari": {
       "number": 4,
@@ -2497,28 +2277,14 @@
           ],
           "texts": [
             {
-              "str": "EL HORIZONTE MEDIO",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Wari y Tiahuanaco fueron estados coetáneos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 3.3
-            },
-            {
-              "str": "Compartieron el culto al dios de los báculos.",
-              "size": 40,
-              "y": "h*0.70",
-              "band": true,
-              "delay": 3.4
+              "delay": 3.7,
+              "until": 6.4
             }
-          ],
-          "chapter": "1/6 · ESTADOS"
+          ]
         },
         {
           "name": "estados-2",
@@ -2569,21 +2335,23 @@
           ],
           "texts": [
             {
-              "str": "La competencia fue por territorio e influencia, no una guerra inventada.",
-              "size": 40,
+              "str": "Compartieron el culto al dios de los báculos.",
+              "size": 46,
               "y": "h*0.70",
               "band": true,
-              "delay": 0.2,
-              "until": 4.4
+              "delay": 0.3,
+              "until": 3.3
             },
             {
-              "str": "Fuentes: Williams (2001) · Schreiber (1992)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
+              "str": "La competencia fue por territorio e influencia, no una guerra inventada.",
+              "size": 46,
+              "y": "h*0.70",
+              "band": true,
+              "delay": 3.4,
+              "until": 6.4
             }
-          ]
+          ],
+          "chapter": "1/6 · ESTADOS"
         },
         {
           "name": "capital-1",
@@ -2634,14 +2402,8 @@
           ],
           "texts": [
             {
-              "str": "LA CAPITAL WARI",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "La capital se levantó en el valle de Ayacucho.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -2649,7 +2411,7 @@
             },
             {
               "str": "El juego sintetiza sus sectores documentados.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2699,18 +2461,11 @@
           "texts": [
             {
               "str": "Templo en D, grupos de patio y cámaras megalíticas.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuentes: Isbell y McEwan (1991) · Ochatoma y Cabrera (2002)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -2769,14 +2524,8 @@
           ],
           "texts": [
             {
-              "str": "ANDENES Y SUMINISTROS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Los andenes y la agricultura sostuvieron a la capital.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -2784,7 +2533,7 @@
             },
             {
               "str": "El valle es semiárido; el riego hizo posibles los cultivos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2828,18 +2577,11 @@
           "texts": [
             {
               "str": "La base del jugador es Conchopata, en Ayacucho.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: dossier Wari · Pulgar Vidal (1987)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -2892,14 +2634,8 @@
           ],
           "texts": [
             {
-              "str": "LA RED DE CENTROS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Wari desplegó centros provinciales y caminos.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -2907,7 +2643,7 @@
             },
             {
               "str": "Los caminos unían la capital con las provincias.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -2957,18 +2693,11 @@
           "texts": [
             {
               "str": "Se proponen como precursores del Qhapaq Ñan.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: Schreiber (1992)",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -3013,14 +2742,8 @@
           ],
           "texts": [
             {
-              "str": "EL DIOS DE LOS BÁCULOS",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Su culto se difundió por los Andes centrales.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -3028,7 +2751,7 @@
             },
             {
               "str": "La iconografía se comparte con Tiahuanaco.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -3089,18 +2812,11 @@
           "texts": [
             {
               "str": "No hay una guerra única documentada Wari–Tiahuanaco.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
               "until": 4.4
-            },
-            {
-              "str": "Fuente: iconografía compartida Wari–Tiahuanaco",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 4.5
             }
           ]
         },
@@ -3148,14 +2864,8 @@
           ],
           "texts": [
             {
-              "str": "EL COLAPSO",
-              "size": 24,
-              "color": "gold",
-              "y": "h*0.2"
-            },
-            {
               "str": "Hacia 1000–1100 d.C., ambos estados colapsaron.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 0.2,
@@ -3163,7 +2873,7 @@
             },
             {
               "str": "Dio paso al Intermedio Tardío.",
-              "size": 40,
+              "size": 46,
               "y": "h*0.70",
               "band": true,
               "delay": 3.4
@@ -3213,18 +2923,14 @@
               "order": "move"
             }
           ],
-          "texts": [
-            {
-              "str": "Fuente: dossier Wari–Tiahuanaco",
-              "size": 26,
-              "color": "soft",
-              "y": "h*0.86",
-              "delay": 0.5
-            }
-          ]
+          "texts": []
         }
       ],
-      "hook": "¿Cómo se expandió el primer gran estado de los Andes?"
+      "hook": "¿Cómo se expandió el primer gran estado de los Andes?",
+      "sources": [
+        "Fuentes: Schreiber (1992); Isbell y McEwan (1991);",
+        "Ochatoma y Cabrera (2002); Williams (2001)."
+      ]
     }
   }
 }

@@ -151,6 +151,22 @@ function titleCard(vertical) {
   ];
 }
 
+/** Split a line into as many lines as it needs at a fixed size: the type never shrinks. */
+function wrapAt(str, size, maxWidth, ratio = 0.62) {
+  const max = Math.max(8, Math.floor(maxWidth / (size * ratio)));
+  const lines = [];
+  let line = '';
+  for (const word of str.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > max && line) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 /**
  * A showcase shot names its goal (`caption`) and the act it belongs to. The first shot of an act carries
  * the act card; every captioned shot gets its line at the foot of the frame.
@@ -176,20 +192,18 @@ function captions(vertical) {
         }),
       );
     }
-    // Free lines of a story clip (title, one didactic line, source), each fitted to the frame.
+    // Free lines of a story clip (title, one didactic line, source): one fixed size for every line,
+    // wrapped by words when it needs more than one, with room between the lines.
     for (const entry of seg.texts ?? []) {
-      const fit = fitText(entry.str, {
-        width: width * 0.9,
-        size: entry.size ?? 36,
-        ratio: entry.font === 'display' ? 0.58 : 0.62,
-      });
-      fit.lines.forEach((line, n) =>
+      const size = entry.size ?? 40;
+      const lines = wrapAt(entry.str, size, width * 0.9, entry.font === 'display' ? 0.58 : 0.62);
+      lines.forEach((line, n) =>
         out.push(
           text(line, {
             font: entry.font === 'display' ? DISPLAY : SANS,
-            size: Math.round(fit.size),
+            size,
             color: entry.color === 'gold' ? GOLD : entry.color === 'soft' ? '0xB9AF97' : CREAM,
-            y: `${entry.y ?? 'h*0.7'}+${n}*${Math.round(fit.size * 1.25)}`,
+            y: `${entry.y ?? 'h*0.7'}+${n}*${Math.round(size * 1.6)}`,
             from: from + (entry.delay ?? 0),
             // `until` closes a line before the shot ends, so a story can tell one sentence at a time.
             to: entry.until !== undefined ? seg.t + entry.until : to,
@@ -198,18 +212,19 @@ function captions(vertical) {
         ),
       );
     }
-    // A subtitle tells the story over the picture: fitted to the frame, on a band so it reads on any
-    // ground, and stacked upward when it needs two lines.
+    // A subtitle tells the story over the picture: one fixed size, wrapped by words, on a band so it
+    // reads on any ground, and stacked upward with room between the lines.
     if (seg.subtitle) {
-      const fit = fitText(seg.subtitle, { width: width * 0.9, size: vertical ? 27 : 30, ratio: 0.65 });
+      const size = vertical ? 46 : 48;
+      const lines = wrapAt(seg.subtitle, size, width * 0.9);
       const base = vertical ? 'h*0.86' : 'h*0.88';
-      fit.lines.forEach((line, n) =>
+      lines.forEach((line, n) =>
         out.push(
           text(line, {
             font: SANS,
-            size: Math.round(fit.size),
+            size,
             color: CREAM,
-            y: `${base}-${(fit.lines.length - 1 - n) * Math.round(fit.size * 1.4)}`,
+            y: `${base}-${(lines.length - 1 - n) * Math.round(size * 1.6)}`,
             from: from + 0.1,
             to,
             band: true,
@@ -260,7 +275,7 @@ function gradeAndTitles(list) {
     `fade=t=out:st=${TOTAL - 0.5}:d=0.5`,
     ...(plain ? [] : titleCard(vertical)),
     ...captions(vertical),
-    ...(plain ? [] : endCard(PLAN.end, { from: END, total: TOTAL, vertical, width })),
+    ...(plain ? [] : endCard(PLAN.end, { from: END, total: TOTAL, vertical, width, sources: plan.sources ?? [] })),
   ].join(',');
   return cutVideo(list, filters, { fps: FPS, out: path.join(tmp, 'graded.mp4') });
 }

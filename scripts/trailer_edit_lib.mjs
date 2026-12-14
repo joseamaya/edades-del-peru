@@ -158,7 +158,7 @@ export function mux(video, music, out) {
 }
 
 /** The standard end card: brand, tagline, scale line, call to action and URL over the closing shot. */
-export function endCard(texts, { from, total, vertical, width = vertical ? 1080 : 1920 }) {
+export function endCard(texts, { from, total, vertical, width = vertical ? 1080 : 1920, sources = [] }) {
   const max = width * 0.86;
   const out = [];
   // Every line is fitted to the frame: a long brand or CTA shrinks instead of running off the edge.
@@ -217,6 +217,19 @@ export function endCard(texts, { from, total, vertical, width = vertical ? 1080 
     y: vertical ? 'h*0.61' : 'h*0.74',
     at: from + 1.6,
   });
+  // The sources of the whole piece, on the same final screen instead of under every part.
+  sources.forEach((line, i) =>
+    out.push(
+      text(line, {
+        font: SANS,
+        size: vertical ? 20 : 22,
+        color: '0xB9AF97',
+        y: `${vertical ? 'h*0.78' : 'h*0.82'}+${i}*${vertical ? 28 : 30}`,
+        from: from + 2.0,
+        to: total,
+      }),
+    ),
+  );
   return out;
 }
 
