@@ -234,3 +234,61 @@ test('m2 briefing hides later acts and the advisor teaches the community opening
   await expect(tutorial).toContainText('selecciona a tus obreros');
   await expect(tutorial).toContainText('Paso 1 / 12');
 });
+
+test('m2 opens the Plaza Circular card before the plaza stands', async ({ page }) => {
+  await page.goto(URL);
+  await startMission(page);
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const THREE = (window as unknown as { THREE: any }).THREE;
+    const m = g.mission;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const proxy = (g.siteDef.heritageProxies as { id: string; x: number; z: number }[]).find(
+      (p) => p.id === 'chavin_plaza_circular',
+    )!;
+    // Park the community far from the plaza: `pickAt` favours units within 30 px of the cursor.
+    for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.pos.set(proxy.x + 80, 0, proxy.z + 80);
+    // Frame the plaza from the south directly on the camera: the game camera's damping would need
+    // frames the `?noloop=1` page does not render.
+    const cam = g.camera.camera;
+    cam.position.set(proxy.x, 35, proxy.z + 45);
+    cam.lookAt(proxy.x, 0, proxy.z);
+    cam.updateMatrixWorld(true);
+    const canvas = document.querySelector('#render-canvas') as HTMLCanvasElement;
+    // Click the plaza's centre the way a player does and read back the field card.
+    const clickPlaza = (): { selected: string | null; commands: string[] } => {
+      const v = new THREE.Vector3(proxy.x, g.terrain.getHeight(proxy.x, proxy.z) + 1, proxy.z).project(cam);
+      const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+      if (sx < 0 || sx > window.innerWidth || sy < 0 || sy > window.innerHeight)
+        throw new Error(`plaza off screen at ${sx},${sy}`);
+      canvas.dispatchEvent(new MouseEvent('mousedown', { clientX: sx, clientY: sy, button: 0, bubbles: true }));
+      window.dispatchEvent(new MouseEvent('mouseup', { clientX: sx, clientY: sy, button: 0, bubbles: true }));
+      g.hud.bottomKey = '';
+      g.hud.renderBottomIfChanged();
+      return {
+        selected: g.getSelectedHeritage()?.id ?? null,
+        commands: [...document.querySelectorAll<HTMLButtonElement>('.ed-command')].map(
+          (b) => `${b.disabled ? 'disabled: ' : ''}${b.textContent ?? ''}`,
+        ),
+      };
+    };
+    const before = clickPlaza();
+    // Act III: the tip asks for the plaza card once cantería is done, before the fine stone is in store.
+    g.setSitePhase('consolidation');
+    m.objState.set('a3_canteria', 'completed');
+    m.objState.set('a3_piedra_fina', 'pendiente');
+    const after = clickPlaza();
+    return { standing: g.heritageStanding('chavin_plaza_circular'), before, after };
+  });
+  // Nothing to call yet: the unbuilt monument must not answer the click.
+  expect(out.before.selected).toBeNull();
+  // The project raises its own phase, so the card opens while the plaza still does not stand.
+  expect(out.standing).toBe(false);
+  expect(out.after.selected).toBe('chavin_plaza_circular');
+  // The button is offered but disabled, and the reason names the materials, not the finished research.
+  expect(out.after.commands.join(' | ')).toContain(
+    'disabled: 🏗️ Construir la Plaza Circular · faltan materiales en el depósito',
+  );
+});
