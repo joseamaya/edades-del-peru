@@ -256,6 +256,7 @@ export const mBrena: MissionDef = {
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
+    [BuildingKind.FARM]: 'Andén',
   },
   // The Breña was fought by the Mantaro communities' guerrillas, not by the Arica garrison. The one
   // captured piece is scripted; there is no artillery workshop in the valley.

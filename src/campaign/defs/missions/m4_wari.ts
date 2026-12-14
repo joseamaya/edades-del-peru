@@ -285,6 +285,7 @@ export const m4Wari: MissionDef = {
       width: 1.8,
       initiallyOpen: false,
       irrigation: true,
+      heritageId: 'wari_canal',
       lockedUntilObjective: 'a1_canal',
     },
     // The Tiwanaku sphere at the southern enclave reuses the documented monumental-complex landmark.
@@ -356,6 +357,7 @@ export const m4Wari: MissionDef = {
     [BuildingKind.MILL]: 'Depósito',
     [BuildingKind.SAWMILL]: 'Depósito de madera',
     [BuildingKind.REFINERY]: 'Depósito de piedra',
+    [BuildingKind.FARM]: 'Andén',
   },
   objectives: [
     // --- Act I: Conchopata, the productive community ---

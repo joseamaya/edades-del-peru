@@ -34,6 +34,7 @@ export type HeritageBuildingId =
   | 'wari_conchopata_d'
   | 'wari_cerro_baul'
   | 'wari_tiahuanaco_sector'
+  | 'wari_canal'
   | 'chanca_pucara'
   | 'cusco_inticancha'
   | 'yahuar_carmenca'
@@ -461,6 +462,18 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     confidence: 'documentado (coexistencia); el trazado del juego es una abstracción',
     citation: 'Williams (2001) · Moseley et al. (2005)',
     sources: ['docs/historia/civilizaciones/tiahuanaco.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  wari_canal: {
+    id: 'wari_canal',
+    name: 'Canal de riego del valle',
+    sector: 'Wari',
+    role: 'Agua y agricultura de altura',
+    summary:
+      'Los wari encauzaron el agua del valle para regar sus andenes y campos, y con ella sostuvieron una población agrícola densa. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
+    confidence: 'documentado; trazado y compuerta abstraídos',
+    citation: 'Dossier de Wari · Ministerio de Cultura',
+    operation: 'toggle-canal',
+    sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
   },
   moche_canal: {
     id: 'moche_canal',

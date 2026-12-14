@@ -7,6 +7,7 @@ import { BUILDING_DEFS } from '../src/model/defs/buildings';
 import { TECHS, getTech, techAvailable } from '../src/model/defs/techs';
 import { UNIT_ARCHETYPES, requiredTechsFor, unitAvailableToCiv, unitTrainableInPeriod } from '../src/model/defs/units';
 import { CARAL_CITY_BLOCKERS, CARAL_PLAZA_CENTER } from '../src/model/defs/caralCity';
+import { getHeritageBuilding, type HeritageBuildingId } from '../src/model/defs/heritage';
 import { headlessMission } from './headless';
 
 /**
@@ -101,6 +102,16 @@ describe('campaign mission contract', () => {
   it('draws Wari’s andenes as terraced farms, not flat fields', () => {
     const wari = MISSIONS.find((m) => m.id === 'm4_wari')!;
     expect(wari.buildingModels?.[BuildingKind.FARM]?.type).toBe('anden');
+  });
+
+  it('wires every authored canal to a heritage card that can open it', () => {
+    const canals = MISSIONS.filter((m) => m.layout?.canal);
+    expect(canals.length).toBeGreaterThan(0);
+    for (const mission of canals) {
+      const id = mission.layout!.canal!.heritageId as HeritageBuildingId | undefined;
+      expect(id, `${mission.id} has no canal card`).toBeTruthy();
+      expect(getHeritageBuilding(id)?.operation, mission.id).toBe('toggle-canal');
+    }
   });
 
   it('does not add a hold that completes on the player start position', () => {

@@ -258,7 +258,7 @@ export const m7TupacAmaru: MissionDef = {
   ],
   // No artillery, fortifications or cavalry school: the town economy, the cuartel and the smelter.
   allowedTechs: ['irrigation_canal', 'silver_metallurgy', 'evangelization'],
-  buildingNames: { [BuildingKind.BARRACKS]: 'Cuartel' },
+  buildingNames: { [BuildingKind.BARRACKS]: 'Cuartel', [BuildingKind.FARM]: 'Andén' },
   // 1780 infantry carried the flintlock fusil: «Fusilero», not the early-colonial «Mosquetero».
   unitNames: { [UnitKind.SOLDIER]: 'Miliciano', [UnitKind.RIFLEMAN]: 'Fusilero' },
   objectives: [

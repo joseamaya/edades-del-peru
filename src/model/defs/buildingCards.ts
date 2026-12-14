@@ -37,10 +37,10 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.FARM,
     missionId: 'm2_chavin',
-    name: 'Chacra · campo del valle altoandino',
+    name: 'Andén · campo del valle altoandino',
     role: 'Producción agrícola',
     summary:
-      'La chacra representa los campos de cultivo del valle y las terrazas andinas. Los andenes quedan como terreno del paisaje; la humedad y la cercanía al río elevan el rendimiento. Es una abstracción jugable de la agricultura documentada en la región.',
+      'El andén representa los campos de cultivo acondicionados en las laderas y el valle altoandino. Los muros de contención de piedra ganan terreno a la pendiente; la humedad y la cercanía al río elevan el rendimiento. Es una abstracción jugable de la agricultura documentada en la región.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],

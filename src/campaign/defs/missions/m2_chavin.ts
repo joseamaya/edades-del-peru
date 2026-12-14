@@ -267,7 +267,7 @@ export const m2Chavin: MissionDef = {
     [BuildingKind.CENTER]: 'Recinto comunal',
     [BuildingKind.MILL]: 'Depósito',
     [BuildingKind.MARKET]: 'Feria de peregrinos',
-    [BuildingKind.FARM]: 'Chacra',
+    [BuildingKind.FARM]: 'Andén',
   },
   buildingIcons: { [BuildingKind.CENTER]: '🏘️', [BuildingKind.FARM]: '🌱' },
   // No Chavín office is known: the shared ritual-specialist model gets a neutral mission name.

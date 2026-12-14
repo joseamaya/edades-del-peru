@@ -240,7 +240,7 @@ export const m8Independencia: MissionDef = {
     },
   ],
   epilogueImage: 'media/independencia/intro-epilogo.webp',
-  buildingNames: { [BuildingKind.FORTRESS]: 'Fortín' },
+  buildingNames: { [BuildingKind.FORTRESS]: 'Fortín', [BuildingKind.FARM]: 'Andén' },
   objectives: [
     // --- Act I: the review at Rancas ---
     {

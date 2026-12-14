@@ -237,6 +237,7 @@ export const mCusco1536: MissionDef = {
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
+    [BuildingKind.FARM]: 'Andén',
   },
   unitNames: { [UnitKind.SOLDIER]: 'Milicia inca' },
   // The documented fire: once Sacsayhuamán falls, the city roofs burn while the siege closes. The points
