@@ -2721,6 +2721,10 @@ function buildFarm(b: Builder, forceAnden = false): void {
     buildAndeanFarm(b, true);
     return;
   }
+  if (b.isAndean && b.civId === CivId.CHAVIN) {
+    buildChavinField(b);
+    return;
+  }
   if (b.isAndean) {
     buildAndeanFarm(b);
     return;
@@ -3554,7 +3558,7 @@ function domesticHearth(b: Builder, x: number, z: number, stone: string, y = 0, 
 
 /** A filled sack or bundle. */
 function domesticSack(b: Builder, x: number, z: number, color: string, y = 0, ry = 0): void {
-  b.box(0.42, 0.3, 0.3, color, { x, y: y + 0.15, z, ry, tex: 'cloth' });
+  b.box(0.42, 0.3, 0.3, color, { x, y: y + 0.15, z, ry });
   b.box(0.14, 0.08, 0.14, color, { x: x + Math.cos(ry) * 0.18, y: y + 0.32, z: z - Math.sin(ry) * 0.18, ry });
 }
 
@@ -3713,6 +3717,133 @@ function buildChavinCenter(b: Builder, size: number): void {
   domesticJar(b, w / 2 - t - 0.75, -d * 0.05, 0.24, 0.64, earth, base);
   domesticJar(b, w / 2 - t - 0.8, d * 0.33, 0.2, 0.54, earth, base);
   b.group.name = 'chavin_center';
+}
+
+/**
+ * A Chavín chacra: a rain-fed plot on the valley floor with earthen borders (no stone retaining walls:
+ * no Formative andenes are documented at Chavín), ridges of potato and quinoa and one of maize. The
+ * isotopes put potato and quinoa at the base of the diet and maize as a minor food (Burger and van der
+ * Merwe 1990); the plot itself is a game abstraction.
+ */
+function buildChavinField(b: Builder): void {
+  const w = 3.2;
+  const earth = '#5e4630';
+  const ridge = '#4c3824';
+  const bank = '#77603f';
+  b.box(w, 0.08, w, earth, { y: 0.04, tex: 'dirt' });
+  for (const side of [-1, 1]) {
+    b.box(w, 0.14, 0.24, bank, { z: side * (w / 2 - 0.12), y: 0.07, tex: 'dirt' });
+    b.box(0.24, 0.14, w - 0.48, bank, { x: side * (w / 2 - 0.12), y: 0.07, tex: 'dirt' });
+  }
+  const rows = 5;
+  const span = w - 1.0;
+  const length = w - 0.9;
+  for (let r = 0; r < rows; r++) {
+    const x = -span / 2 + (span / (rows - 1)) * r;
+    b.box(0.3, 0.12, length, ridge, { x, y: 0.12, tex: 'dirt' });
+    const crop = r === rows - 1 ? 'maize' : r % 2 === 0 ? 'potato' : 'quinoa';
+    const plants = crop === 'potato' ? 5 : 4;
+    for (let k = 0; k < plants; k++) {
+      const z = -length / 2 + 0.3 + ((length - 0.6) / (plants - 1)) * k;
+      if (crop === 'potato') {
+        // A low, bushy potato plant with a few pale flowers.
+        b.cyl(0.13, 0.16, 0.2, 6, '#3f6a2a', { x, y: 0.28, z });
+        b.box(0.05, 0.05, 0.05, '#e6dcef', { x: x + 0.08, y: 0.4, z: z - 0.05 });
+        b.box(0.05, 0.05, 0.05, '#c9b3dc', { x: x - 0.07, y: 0.38, z: z + 0.06 });
+      } else if (crop === 'quinoa') {
+        // Quinoa: an upright stalk with a reddish seed head.
+        b.cyl(0.03, 0.05, 0.5, 5, '#5f7f2f', { x, y: 0.43, z });
+        b.cyl(0.07, 0.1, 0.22, 6, '#a3442f', { x, y: 0.75, z });
+      } else {
+        // A little maize: stalk, two leaves and a tassel.
+        b.cyl(0.04, 0.07, 0.7, 5, '#4d7a2c', { x, y: 0.53, z });
+        b.box(0.05, 0.2, 0.1, '#5f8a33', { x: x + 0.08, y: 0.5, z, rz: 0.5 });
+        b.box(0.05, 0.2, 0.1, '#5f8a33', { x: x - 0.08, y: 0.62, z, rz: -0.5 });
+        b.box(0.03, 0.1, 0.03, '#d9cf9a', { x, y: 0.92, z });
+      }
+    }
+  }
+  // Stones cleared from the plot, heaped at a corner.
+  for (const [x, z, s] of [
+    [w / 2 - 0.25, w / 2 - 0.25, 0.2],
+    [w / 2 - 0.45, w / 2 - 0.2, 0.15],
+    [w / 2 - 0.3, w / 2 - 0.45, 0.14],
+  ] as const) {
+    b.box(s, s * 0.7, s, '#8f8676', { x, y: 0.14 + s * 0.35, z, tex: 'stone' });
+  }
+  b.group.name = 'chavin_field';
+}
+
+/**
+ * Where the visitors trade: an open ground edged with a low pirca, two ramadas of poles and a woven cover,
+ * and the long-distance goods laid on cloths: Spondylus and Strombus shells from the warm sea of the
+ * north, obsidian, cinnabar and pottery from other regions, with the sacks of the llama loads. The goods
+ * are documented at Chavín (the Galería de las Ofrendas; obsidian from Quispisisa; the Strombus pututos);
+ * a market or fair is not, so the place and its form are an abstraction. No banner.
+ */
+function buildChavinExchange(b: Builder, size: number): void {
+  const { stone, footing, thatch, wood, dark, earth } = chavinColors(b);
+  const w = size * 1.95;
+  const d = size * 1.7;
+  b.box(w, 0.04, d, mixHex(earth, '#a8916c', 0.45), { y: 0.02, tex: 'dirt' });
+  // A low pirca on three sides; the front stays open to the path.
+  const ph = 0.5;
+  b.box(w, ph, 0.3, stone, { y: ph / 2, z: -d / 2 + 0.15, tex: 'stone' });
+  for (const s of [-1, 1]) b.box(0.3, ph, d - 0.3, stone, { x: s * (w / 2 - 0.15), y: ph / 2, z: 0.15, tex: 'stone' });
+  // Two ramadas.
+  const ramada = (cx: number, cz: number): void => {
+    const rw = 1.6;
+    const rd = 1.5;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        b.cyl(0.05, 0.06, 1.7, 6, wood, { x: cx + sx * (rw / 2), y: 0.85, z: cz + sz * (rd / 2), tex: 'wood' });
+      }
+    }
+    b.box(rw + 0.4, 0.08, rd + 0.4, thatch, { x: cx, y: 1.74, z: cz, rx: -0.12, tex: 'thatch' });
+  };
+  const leftX = -w * 0.24;
+  const rightX = w * 0.24;
+  const rz = -d * 0.16;
+  ramada(leftX, rz);
+  ramada(rightX, rz);
+  // The goods, each on its cloth.
+  const cloth = (cx: number, cz: number, color: string): void => {
+    b.box(1.1, 0.02, 0.7, color, { x: cx, y: 0.05, z: cz, tex: 'textile_chavin' });
+  };
+  cloth(leftX, rz, '#a9773f');
+  for (let i = 0; i < 4; i++) {
+    // Spondylus: spiny red-orange valves.
+    b.box(0.14, 0.06, 0.12, '#c4552e', { x: leftX - 0.35 + i * 0.12, y: 0.09, z: rz - 0.12, ry: i * 0.7 });
+  }
+  for (let i = 0; i < 2; i++) {
+    // Strombus: the big white conch of the pututos.
+    b.cyl(0.02, 0.1, 0.32, 7, '#efe4d0', { x: leftX + 0.2 + i * 0.22, y: 0.11, z: rz + 0.12, rz: Math.PI / 2 });
+  }
+  cloth(rightX, rz, '#7d5a3a');
+  for (let i = 0; i < 4; i++) {
+    // Obsidian nodules and a little cinnabar.
+    b.box(0.11, 0.08, 0.1, '#16141a', {
+      x: rightX - 0.35 + i * 0.13,
+      y: 0.1,
+      z: rz - 0.15,
+      ry: i,
+      metalness: 0.4,
+      roughness: 0.25,
+    });
+  }
+  b.box(0.16, 0.05, 0.16, '#b22a1e', { x: rightX + 0.3, y: 0.08, z: rz - 0.15 });
+  for (let i = 0; i < 3; i++) {
+    // Polished dark pottery from other regions.
+    b.cyl(0.1, 0.12, 0.22, 9, dark, { x: rightX - 0.25 + i * 0.25, y: 0.17, z: rz + 0.16, roughness: 0.4 });
+  }
+  // The caravan's loads by the entrance and a tethering post.
+  domesticSack(b, -w * 0.08, d * 0.28, '#b39a6c', 0.04, 0.3);
+  domesticSack(b, w * 0.06, d * 0.32, '#a88d60', 0.04, -0.2);
+  domesticSack(b, w * 0.18, d * 0.26, '#c2a97c', 0.04, 0.1);
+  b.cyl(0.05, 0.06, 0.9, 6, wood, { x: w * 0.36, y: 0.45, z: d * 0.3, tex: 'wood' });
+  domesticJar(b, -w * 0.36, d * 0.25, 0.22, 0.6, earth, 0.04);
+  b.box(0.8, 0.3, 0.36, footing, { x: -w * 0.36, y: 0.15, z: -d * 0.02, tex: 'stone' });
+  b.group.name = 'chavin_exchange';
 }
 
 // --- Moche --------------------------------------------------------------------------------------
@@ -4159,6 +4290,7 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       if (role === 'center') buildChavinCenter(b, 3.6);
       else if (role === 'house') buildChavinHouse(b, 1.8);
       else if (role === 'mill') buildChavinDepot(b, 1.9);
+      else if (role === 'market') buildChavinExchange(b, 2.7);
       else return false;
       return true;
     case CivId.MOCHE:

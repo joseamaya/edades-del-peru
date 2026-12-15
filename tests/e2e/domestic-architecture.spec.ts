@@ -3,12 +3,19 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * Chavín, Moche and Wari build their own economy buildings (docs/historia/campanas/*.md, «Arquitectura
  * doméstica»), not the shared stepped-platform structure: a Chavín house is not a temple, a Moche house is
- * not a huaca, and the six Wari economy buildings are not one model.
+ * not a huaca, and the six Wari economy buildings are not one model. Chavín's field has no andén walls and its
+ * exchange is not a market house.
  */
 const CASES: Array<{ mission: string; expected: Record<string, string> }> = [
   {
     mission: 'm2_chavin',
-    expected: { center: 'chavin_center', house: 'chavin_house', mill: 'chavin_depot' },
+    expected: {
+      center: 'chavin_center',
+      house: 'chavin_house',
+      mill: 'chavin_depot',
+      farm: 'chavin_field',
+      market: 'chavin_exchange',
+    },
   },
   {
     mission: 'm3_moche_recuay',

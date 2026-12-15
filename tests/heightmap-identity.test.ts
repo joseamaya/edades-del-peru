@@ -20,8 +20,9 @@ const EXPECTED: Record<string, string> = {
   // The sea floor shelves off the beach (a shallow surf band) instead of dropping at the waterline.
   caral: '3de875310bc40e6a53ea40de1bc46c95c1e410d96611271a34938541f909a1b2',
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
-  // The Huachecsa is a narrow stream carved through to the Mosna, under steep Conchucos slopes with andenes.
-  chavin: '807acccf8e32b1fbaa6f019559e21e02f6b2d201069085777bc8703ebef464c8',
+  // The Huachecsa is a narrow stream carved through to the Mosna, under steep Conchucos slopes without andenes
+  // (no Formative agricultural terraces are documented at Chavín).
+  chavin: 'd45cf6fd5a35c61302b8573b8a41a8fa23eca6036e391d4fb8869ec8e9b4a620',
   chimu: 'df2c5758cfb17b96c242c1bac96b3269de9505136a027da0f07faf591e317040',
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
   colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',

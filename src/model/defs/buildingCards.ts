@@ -37,12 +37,12 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.FARM,
     missionId: 'm2_chavin',
-    name: 'Andén · campo del valle altoandino',
+    name: 'Chacra · campo del valle',
     role: 'Producción agrícola',
     summary:
-      'El andén representa los campos de cultivo acondicionados en las laderas y el valle altoandino. Los muros de contención de piedra ganan terreno a la pendiente; la humedad y la cercanía al río elevan el rendimiento. Es una abstracción jugable de la agricultura documentada en la región.',
+      'La chacra representa los campos del valle del Mosna: papa y quinua, y algo de maíz. Los isótopos de los habitantes de Chavín muestran una dieta basada en papa y quinua, con el maíz como alimento menor (Burger y van der Merwe 1990). En Chavín no se han documentado andenes del Formativo, así que el campo no tiene muros de contención. La humedad y la cercanía al río elevan el rendimiento; la parcela es una abstracción jugable.',
     confidence: 'abstracción jugable',
-    citation: 'Dossier de Chavín · UNESCO 330',
+    citation: 'Dossier de Chavín · Burger y van der Merwe 1990',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   {
@@ -59,12 +59,12 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.MARKET,
     missionId: 'm2_chavin',
-    name: 'Feria de peregrinos',
+    name: 'Ramadas de intercambio',
     role: 'Intercambio y prestigio',
     summary:
-      'La feria representa el intercambio de larga distancia que acompañaba al centro ceremonial: spondylus, obsidiana y bienes de prestigio. El edificio Mercado es una abstracción jugable; no implica un mercado atestiguado con esa forma.',
+      'A Chavín llegaban bienes de lejos: conchas Spondylus y Strombus del mar cálido del norte (los pututos de la Galería de las Caracolas), obsidiana de Quispisisa en la sierra sur, cinabrio y cerámica de varias regiones, como la de la Galería de las Ofrendas. Que llegaran con peregrinos es una interpretación (Burger). No hay mercado ni feria atestiguados: las ramadas, los bienes sobre mantas y las cargas de las caravanas son una abstracción jugable.',
     confidence: 'abstracción jugable',
-    citation: 'Dossier de Chavín · Burger 1995 / UNESCO 330',
+    citation: 'Dossier de Chavín · Burger 1992 / Rick 2008',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   {

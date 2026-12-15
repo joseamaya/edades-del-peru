@@ -136,18 +136,19 @@ export const TAMBOTOCO_LANDSCAPE: CulturalLandscapeProfile = {
 };
 
 /**
- * Chavín de Huántar (m2): andenes on the valley slopes, fieldstone walls and footpaths. No road: the temple site
+ * Chavín de Huántar (m2): low fieldstone walls and footpaths. No andenes: no Formative agricultural terraces are
+ * documented at Chavín, so the slopes stay unterraced. No road: the temple site
  * and the pilgrims' route are authored (chavinCity.ts). No generic field planes: on the terrace they read as
  * floating planks (as at Tambotoco).
  */
 export const CHAVIN_LANDSCAPE: CulturalLandscapeProfile = {
   features: [
-    { feature: 'terrace', weight: 0.7 },
     { feature: 'wall', weight: 0.35 },
     { feature: 'path', weight: 0.25 },
   ],
   settlementShape: 'riverside',
-  provenance: 'docs/historia/campanas/chavin.md (Conchucos: andenes y chacras de la región Quechua; abstracción)',
+  provenance:
+    'docs/historia/campanas/chavin.md (Conchucos: chacras de la región Quechua, sin andenes documentados; abstracción)',
 };
 
 export function landscapeWeight(profile: CulturalLandscapeProfile, feature: LandscapeFeature): number {

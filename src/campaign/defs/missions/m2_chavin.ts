@@ -266,8 +266,10 @@ export const m2Chavin: MissionDef = {
   buildingNames: {
     [BuildingKind.CENTER]: 'Recinto comunal',
     [BuildingKind.MILL]: 'Depósito',
-    [BuildingKind.MARKET]: 'Feria de peregrinos',
-    [BuildingKind.FARM]: 'Andén',
+    // No market or fair is attested at Chavín: the goods that reached it are (shells, obsidian, pottery).
+    [BuildingKind.MARKET]: 'Ramadas de intercambio',
+    // No Formative andenes are documented at Chavín: the field is a chacra on the valley floor.
+    [BuildingKind.FARM]: 'Chacra',
   },
   buildingIcons: { [BuildingKind.CENTER]: '🏘️', [BuildingKind.FARM]: '🌱' },
   // No Chavín office is known: the shared ritual-specialist model gets a neutral mission name.
@@ -519,7 +521,7 @@ export const m2Chavin: MissionDef = {
       pos: { ref: 'site', dx: chavinLength(34), dz: chavinLength(10) },
       radius: chavinLength(16),
       hidden: true,
-      title: 'Acto IV · Prepara el espacio de la feria al este del templo',
+      title: 'Acto IV · Levanta las ramadas de intercambio al este del templo',
     },
     {
       id: 'a4_feria',
@@ -532,7 +534,7 @@ export const m2Chavin: MissionDef = {
       consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL, materials: { wood: 30 } },
       hidden: true,
       requires: 'a4_mercado',
-      title: 'Acto IV · Intercambia bienes con los visitantes en la feria',
+      title: 'Acto IV · Intercambia bienes con los visitantes en las ramadas',
     },
     {
       id: 'a4_ofrenda',
@@ -862,7 +864,7 @@ export const m2Chavin: MissionDef = {
           kicker: 'Acto IV · El apogeo',
           title: 'El centro en uso',
           image: 'media/chavin/intro-declive.webp',
-          text: 'El centro alcanza su mayor complejidad. La feria reúne a visitantes y bienes de larga distancia; los pututos suenan en las reuniones; los especialistas rituales sostienen la vida ceremonial. Completa el Edificio A desde su ficha; después vendrá el mantenimiento y el declive documentado, sin guerra ni destrucción inventada.',
+          text: 'El centro alcanza su mayor complejidad. Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones; los especialistas rituales sostienen la vida ceremonial. Completa el Edificio A desde su ficha; después vendrá el mantenimiento y el declive documentado, sin guerra ni destrucción inventada.',
         },
       ],
     },
@@ -873,7 +875,7 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'apogee' },
         {
           type: 'dialogue',
-          text: 'El Edificio A y sus terrazas completan el conjunto. La comunidad se reúne para el toque de pututos y abre la feria.',
+          text: 'El Edificio A y sus terrazas completan el conjunto. La comunidad se reúne para el toque de pututos y prepara el intercambio.',
         },
         { type: 'objective', objectiveId: 'a4_pututos', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_mercado', state: 'activate', announce: true },
@@ -885,7 +887,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El espacio de la feria está listo. Lleva dos obreros con bienes del Depósito al intercambio: la feria no es solo un edificio, es la circulación de visitantes y productos.',
+          text: 'Las ramadas de intercambio están listas. Lleva dos obreros con bienes del Depósito: el intercambio no es solo un edificio, es la circulación de visitantes y productos.',
         },
         { type: 'objective', objectiveId: 'a4_feria', state: 'activate', announce: true },
       ],
@@ -911,7 +913,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La feria de peregrinos reúne el intercambio de larga distancia: conchas, obsidiana, cerámica fina. Es una abstracción del juego, no un mercado atestiguado con esta forma.',
+          text: 'Llegan bienes de lejos, como las conchas Spondylus y Strombus del mar cálido del norte, obsidiana de la sierra sur y cerámica de otras regiones, parte de ella hallada en la Galería de las Ofrendas. No hay un mercado ni una feria atestiguados: la forma del intercambio es una abstracción del juego.',
         },
         { type: 'resources', player: 0, amount: { silver: 80, food: 100 } },
         {
