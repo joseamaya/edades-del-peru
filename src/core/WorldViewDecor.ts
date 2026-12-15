@@ -2510,7 +2510,10 @@ export class WorldViewDecor {
   /** Register a building as a pathfinding obstacle. */
   addSettlementOverlay(plan: SettlementPlan): void {
     if (this.game.headless) return;
-    const overlay = new SettlementOverlay(plan, this.game.terrain);
+    // Only the roads are drawn. The planned plots stay in the plan (they keep resources and props off that
+    // ground) but are not painted: a flat textured square with ribbon rows reads as a sticker, not a field,
+    // so the player's chacras are the only fields on the map (as in Caral).
+    const overlay = new SettlementOverlay({ ...plan, fields: [] }, this.game.terrain);
     applyFowToObject(overlay.group, this.game.fowUniforms);
     this.game.scene.add(overlay.group);
     this.game.settlements.push(overlay);

@@ -42,12 +42,10 @@ export class StartBaseBuilder {
         this.game.registerObstacle(b);
       },
     });
-    // Caral draws no decal plots around the base: the authored ground paints fertile soil and grass, and
-    // the player's chacras are the only fields (flat overlays read as stickers on the terrain).
-    const caralGround = this.game.siteDef?.environs?.valley === 'caral';
-    // A seat on an open plaza (Yahuar Pampa's Huacaypata) keeps the ground round it clear: no plots, no props.
+    // No base draws decal plots (see addSettlementOverlay): the player's chacras are the only fields.
+    // A seat on an open plaza (Yahuar Pampa's Huacaypata) keeps the ground round it clear: no props either.
     const openPlaza = player === 0 && this.game.missionDef?.openPlaza === true;
-    this.game.world.addSettlementOverlay(caralGround || openPlaza ? { ...plan, fields: [] } : plan);
+    this.game.world.addSettlementOverlay(plan);
     // Every documented culture with its own household or camp set dresses its base; the rest keep no props.
     // The mission is created after the opening bases spawn, so read `missionDef` (the def is already known).
     const state = this.game.players[player];

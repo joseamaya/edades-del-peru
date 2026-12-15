@@ -10,9 +10,10 @@ import type { TerrainQuery } from './terrainQuery';
  *
  * Historical notes: Caral-Supe has no pottery, so its set uses gourds, baskets
  * (shicras), cotton, fish drying racks, stone hearths and reed screens. Chavín
- * adds carved stelae, offering altars (spondylus/obsidian) and dressed megaliths,
- * following its feline iconography and long-distance exchange. The exact
- * arrangement is an abstraction (see `docs/historia/civilizaciones/caral.md`,
+ * dresses its community like the excavated houses of the periphery (Wacheqsa, La
+ * Banda): hearths, baskets, benches and windbreaks. Its carved stelae, tenon heads
+ * and offerings belong to the temple, not to a yard, so they are not scattered
+ * round the houses. The exact arrangement is an abstraction (see `docs/historia/civilizaciones/caral.md`,
  * `chavin.md` and `docs/historia/atuendos.md`).
  */
 export type DressingKind =
@@ -111,20 +112,11 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
       'cotton',
     ],
   },
+  // Chavín: a highland household at 3150 m, no cotton or fish rack. The tenon heads were set in the temple walls
+  // and the stelae and offerings stood in the temple, so none of them lies about the houses.
   chavin: {
     tint: 0xffffff,
-    sequence: [
-      'stela',
-      'offering',
-      'stone_head',
-      'megalith',
-      'stela',
-      'offering',
-      'megalith',
-      'stone_head',
-      'bench',
-      'basket',
-    ],
+    sequence: ['hearth', 'basket', 'bench', 'windbreak', 'gourd', 'basket', 'hearth', 'bench', 'gourd', 'windbreak'],
   },
   moche: {
     tint: 0xffe4c2,

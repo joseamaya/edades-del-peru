@@ -157,9 +157,12 @@ describe('settlement dressing', () => {
       expect(kinds[profile], profile).not.toContain('crate');
       expect(kinds[profile], profile).not.toContain('barrel');
     }
-    // Only Chavin keeps the ritual set.
-    expect(kinds.chavin).toContain('stela');
-    for (const profile of PROFILES) if (profile !== 'chavin') expect(kinds[profile], profile).not.toContain('stela');
+    // No household set scatters temple sculpture: Chavín's stelae and tenon heads belong to the temple.
+    for (const profile of PROFILES) {
+      for (const kind of ['stela', 'stone_head', 'offering'] as const) {
+        expect(kinds[profile], profile).not.toContain(kind);
+      }
+    }
     // The hand list is the type-safe mirror of the map; keep them in sync.
     expect([...PROFILES].sort()).toEqual(Object.keys(DRESSING_SETS).sort());
     // Every profile keeps its pinned budget, so a set cannot quietly grow.
@@ -305,14 +308,13 @@ describe('settlement dressing', () => {
 });
 
 describe('Chavín settlement dressing', () => {
-  it('is deterministic and uses the ritual/megalithic set', () => {
+  it('is deterministic and dresses a highland household, not the temple', () => {
     const out = planSettlementDressing(plan, 7, flat, 'chavin');
     expect(out).toEqual(planSettlementDressing(plan, 7, flat, 'chavin'));
-    expect(out.some((p) => p.kind === 'stela')).toBe(true);
-    expect(out.some((p) => p.kind === 'offering')).toBe(true);
-    expect(out.some((p) => p.kind === 'stone_head')).toBe(true);
-    expect(out.some((p) => p.kind === 'megalith')).toBe(true);
-    expect(out.some((p) => p.kind === 'hearth')).toBe(false);
+    expect(out.some((p) => p.kind === 'hearth')).toBe(true);
+    for (const kind of ['stela', 'offering', 'stone_head', 'megalith', 'cotton', 'drying_rack']) {
+      expect(out.some((p) => p.kind === kind)).toBe(false);
+    }
   });
 
   it('keeps props clear of the buildings and each other', () => {

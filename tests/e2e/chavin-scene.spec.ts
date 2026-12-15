@@ -12,7 +12,7 @@ async function boot(page: import('@playwright/test').Page): Promise<string[]> {
   return errors;
 }
 
-test('the Chavín base uses the ritual dressing set and its own landmark', { tag: '@smoke' }, async ({ page }) => {
+test('the Chavín base uses its household dressing set and its own landmark', { tag: '@smoke' }, async ({ page }) => {
   const errors = await boot(page);
   const state = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;

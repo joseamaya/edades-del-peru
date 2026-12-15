@@ -222,6 +222,8 @@ export const m3MocheRecuay: MissionDef = {
     // The valley's dry forest of algarrobo with riverside willows (Pulgar Vidal 1987, Chala/Yunga): the two
     // species the coastal kit draws, instead of the profile's generic broadleaf.
     vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 } },
+    // The food shrubs are pacae, a fruit the Moche dossier documents, not the generic red-berry bush.
+    berryShrub: 'pacae',
     // The adobes come from clay banks (the stone slot, `well` nodes), not from stone quarries: plenty of
     // scattered clay and only a few silver mines, which the workshops need but the huacas never do.
     resources: { tree: 0.45, mine: 0.25, well: 0.9, hunt: 0.25, scatter: 0.55 },
