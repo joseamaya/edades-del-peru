@@ -17,6 +17,11 @@ test('the Moche campaign uses rigged infantry instead of primitives', async ({ p
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
+    // The mission opens with workers and a scout only: the warriors and honderos come from the Casa del
+    // guerrero in Act IV, so spawn one of each to check their rigs.
+    const base = g.playerCenter(0);
+    g.spawnScriptedUnit('soldier', 0, base.x + 8, base.z + 4);
+    g.spawnScriptedUnit('musketeer', 0, base.x + 8, base.z + 7);
     const units = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead);
     const pick = (kind: string) => units.find((u: any) => u.kind === kind);
     const visible = (unit: any, name: string): boolean => {

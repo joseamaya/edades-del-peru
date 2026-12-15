@@ -222,6 +222,8 @@ export const m3MocheRecuay: MissionDef = {
     // The valley's dry forest of algarrobo with riverside willows (Pulgar Vidal 1987, Chala/Yunga): the two
     // species the coastal kit draws, instead of the profile's generic broadleaf.
     vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 } },
+    // The food shrubs are pacae, a fruit the Moche dossier documents, not the generic red-berry bush.
+    berryShrub: 'pacae',
     // The adobes come from clay banks (the stone slot, `well` nodes), not from stone quarries: plenty of
     // scattered clay and only a few silver mines, which the workshops need but the huacas never do.
     resources: { tree: 0.45, mine: 0.25, well: 0.9, hunt: 0.25, scatter: 0.55 },
@@ -237,13 +239,9 @@ export const m3MocheRecuay: MissionDef = {
   startingResources: { food: 500, wood: 400, silver: 320, stone: 0 },
   start: {
     enemyOpeningUnits: false,
-    // `UnitKind.MUSKETEER` is the legacy id of the basic ranged slot: in this era it renders as a
-    // hondero with a sling, not a firearm.
-    units: [
-      { kind: UnitKind.SOLDIER, dx: mocheLength(12), dz: mocheLength(4), count: 10 },
-      { kind: UnitKind.MUSKETEER, dx: mocheLength(10), dz: mocheLength(10), count: 6 },
-      { kind: UnitKind.SCOUT, dx: mocheLength(8), dz: mocheLength(8), count: 1 },
-    ],
+    // A community that builds, not an army: only the opening crew (workers and the scout that finds the canal
+    // intake). The warriors for the optional sierra frontier are trained in the Casa del guerrero in Act IV.
+    units: [],
   },
   // The Recuay camp on the sierra route: the optional frontier goal targets it.
   mark: [{ tag: 'campamento_recuay', kind: BuildingKind.CENTER, owner: 1 }],
@@ -259,6 +257,8 @@ export const m3MocheRecuay: MissionDef = {
     UnitKind.MUSKETEER,
     UnitKind.SCOUT,
   ],
+  // Only what the acts use. No walls, gates, towers or fortress: the Recuay camp does not attack and the
+  // frontier is an optional episode. No Casa de los ancestros: no objective gives it a role.
   allowedBuildings: [
     BuildingKind.CENTER,
     BuildingKind.HOUSE,
@@ -268,15 +268,21 @@ export const m3MocheRecuay: MissionDef = {
     BuildingKind.SMELTER,
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
-    BuildingKind.TOWER,
-    BuildingKind.FORTRESS,
     BuildingKind.MARKET,
-    BuildingKind.INSTITUTE,
   ],
+  // The valley develops act by act: houses, chacras and the Depósito from the start; the workshops when the
+  // city's craft quarter opens (Act III); the warrior house, the metal workshop and the exchange plaza in the
+  // apogee (Act IV).
+  buildingUnlocks: {
+    [BuildingKind.SMELTER]: 'a3_taller_ceramica',
+    [BuildingKind.SAWMILL]: 'a3_taller_textil',
+    [BuildingKind.BARRACKS]: 'a4_renovacion',
+    [BuildingKind.ARSENAL]: 'a4_metalurgia',
+    [BuildingKind.MARKET]: 'a4_feria',
+  },
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
-  allowedTechs: ['andean_loom', 'silver_metallurgy', 'moche_metallurgy'],
+  // No generic loom bonus: it is learnt in the Casa de los ancestros, which this mission does not build.
+  allowedTechs: ['silver_metallurgy', 'moche_metallurgy'],
   // The Depósito is the works' store: it takes food, wood and adobes (the stone slot). The exchange plaza
   // takes the basket's goods.
   buildingDropTypes: {
@@ -285,7 +291,6 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.MARKET]: ['food', 'wood', 'stone'],
   },
   buildingNames: {
-    [BuildingKind.INSTITUTE]: 'Casa de los ancestros',
     [BuildingKind.ARSENAL]: 'Taller metalúrgico',
     [BuildingKind.SMELTER]: 'Taller de cerámica',
     [BuildingKind.SAWMILL]: 'Taller textil',
@@ -518,7 +523,7 @@ export const m3MocheRecuay: MissionDef = {
       tech: 'moche_metallurgy',
       hidden: true,
       requires: 'a4_renovacion',
-      title: 'Acto IV · Aprende la metalurgia moche en la Casa del guerrero',
+      title: 'Acto IV · Aprende la metalurgia moche en el Taller metalúrgico',
     },
     {
       id: 'a4_feria',

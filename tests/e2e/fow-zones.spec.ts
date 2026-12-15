@@ -100,7 +100,9 @@ test('the cultural layers dim per fog zone (unexplored/explored/visible)', { tag
 
       let root: any;
       if (which === 'landscape') root = g.landscape?.group;
-      else if (which === 'settlement') root = g.settlements?.[0]?.group;
+      // The base no longer draws decal plots (only faint road wear), so the settlement layer that reads on
+      // screen is its household dressing, under the same fog mask.
+      else if (which === 'settlement') root = g.settlementDressing?.[0]?.group;
       else if (which === 'ayllu') {
         // The ayllu site is the landmark in Tambotoco; the Inticancha phase has a ground-level plaza
         // that the minimum-zoom camera can frame (the shrine stone is too tall for the sampler).
@@ -110,16 +112,14 @@ test('the cultural layers dim per fog zone (unexplored/explored/visible)', { tag
       if (!root) return { ok: false, reason: 'missing group' };
 
       // pick a mesh guaranteed to carry the feature (prefer the wide ones)
-      const prefer =
-        which === 'landscape'
-          ? 'field'
-          : which === 'settlement'
-            ? 'fields'
-            : which === 'ayllu'
-              ? 'ayllu:inticancha:stone'
-              : null;
+      const prefer = which === 'landscape' ? 'field' : which === 'ayllu' ? 'ayllu:inticancha:stone' : null;
       let mesh: any = null;
       if (prefer) root.traverse((o: any) => (mesh ||= o.isMesh && o.name === prefer ? o : null));
+      // An instanced kit mesh places its triangles by instance matrix, so prefer a plain mesh.
+      if (!mesh)
+        root.traverse(
+          (o: any) => (mesh ||= o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position ? o : null),
+        );
       if (!mesh) root.traverse((o: any) => (mesh ||= o.isMesh && o.geometry?.attributes?.position ? o : null));
       if (!mesh) return { ok: false, reason: 'no mesh' };
 

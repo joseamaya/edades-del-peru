@@ -76,19 +76,13 @@ def height(x: float, z: float) -> float:
     h = h * (1.0 - 1.0 * flat) + SITE_Y * (1.0 * flat)
 
     # The Callejón de Conchucos is a deep valley: steep slopes rise on every side of the terrace, highest across
-    # the Mosna, without cliffs at the site. The lower west and south slopes carry farming terraces (andenes).
+    # the Mosna, without cliffs at the site. The slopes are not stepped: no Formative agricultural terraces
+    # (andenes) are documented at Chavín (docs/historia/campanas/chavin.md).
     north = smoothstep(22.0, 0.0, z) * (18.0 + 3.0 * math.sin(x * 0.09))
     west = smoothstep(32.0, 4.0, x) * (20.0 + 3.0 * math.sin(z * 0.11 + 0.7))
     east = smoothstep(166.0, 190.0, x) * (26.0 + 4.0 * math.sin(z * 0.1 + 1.4))
     south = smoothstep(148.0, 190.0, z) * (16.0 + 3.0 * math.sin(x * 0.12 + 0.2))
-    slope = west + south
-    if 1.0 < slope < 14.0:
-        step = 1.4
-        stepped = math.floor((h + slope) / step) * step
-        h = h + slope + (stepped - (h + slope)) * 0.75 * smoothstep(1.0, 3.0, slope) * (1.0 - smoothstep(10.0, 14.0, slope))
-        h += north + east
-    else:
-        h += north + west + east + south
+    h += north + west + east + south
 
     # A shallow quebrada east of the ceremonial centre.
     h -= 1.4 * math.exp(-((x - 132.0) / 5.0) ** 2) * smoothstep(50.0, 70.0, z) * (1.0 - smoothstep(110.0, 130.0, z))

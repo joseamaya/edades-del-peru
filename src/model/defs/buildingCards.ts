@@ -37,12 +37,12 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.FARM,
     missionId: 'm2_chavin',
-    name: 'Andén · campo del valle altoandino',
+    name: 'Chacra · campo del valle',
     role: 'Producción agrícola',
     summary:
-      'El andén representa los campos de cultivo acondicionados en las laderas y el valle altoandino. Los muros de contención de piedra ganan terreno a la pendiente; la humedad y la cercanía al río elevan el rendimiento. Es una abstracción jugable de la agricultura documentada en la región.',
+      'La chacra representa los campos del valle del Mosna: papa y quinua, y algo de maíz. Los isótopos de los habitantes de Chavín muestran una dieta basada en papa y quinua, con el maíz como alimento menor (Burger y van der Merwe 1990). En Chavín no se han documentado andenes del Formativo, así que el campo no tiene muros de contención. La humedad y la cercanía al río elevan el rendimiento; la parcela es una abstracción jugable.',
     confidence: 'abstracción jugable',
-    citation: 'Dossier de Chavín · UNESCO 330',
+    citation: 'Dossier de Chavín · Burger y van der Merwe 1990',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   {
@@ -51,7 +51,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito comunal y de obra',
     role: 'Almacenamiento',
     summary:
-      'El Depósito guarda alimentos, madera y piedra para los turnos de obra y para sostener a los visitantes. No es un término atestiguado en Chavín: es una abstracción del almacenamiento necesario para el proyecto monumental.',
+      'El Depósito guarda alimentos, madera y piedra para los turnos de obra y para sostener a los visitantes. En Chavín no se ha documentado un almacén: es una abstracción jugable. Su forma, un cuarto de piedra de campo con techo de paja y una ramada, sigue las viviendas excavadas en la periferia del centro (Wacheqsa, La Banda), no el templo.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
@@ -59,12 +59,12 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.MARKET,
     missionId: 'm2_chavin',
-    name: 'Feria de peregrinos',
+    name: 'Ramadas de intercambio',
     role: 'Intercambio y prestigio',
     summary:
-      'La feria representa el intercambio de larga distancia que acompañaba al centro ceremonial: spondylus, obsidiana y bienes de prestigio. El edificio Mercado es una abstracción jugable; no implica un mercado atestiguado con esa forma.',
+      'A Chavín llegaban bienes de lejos: conchas Spondylus y Strombus del mar cálido del norte (los pututos de la Galería de las Caracolas), obsidiana de Quispisisa en la sierra sur, cinabrio y cerámica de varias regiones, como la de la Galería de las Ofrendas. Que llegaran con peregrinos es una interpretación (Burger). No hay mercado ni feria atestiguados: las ramadas, los bienes sobre mantas y las cargas de las caravanas son una abstracción jugable.',
     confidence: 'abstracción jugable',
-    citation: 'Dossier de Chavín · Burger 1995 / UNESCO 330',
+    citation: 'Dossier de Chavín · Burger 1992 / Rick 2008',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   {
@@ -84,7 +84,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito · excedente del valle',
     role: 'Almacenamiento de excedentes',
     summary:
-      'El depósito guarda el excedente agrícola que sostiene a la elite y a los especialistas. No es un término atestiguado en Moche: es una abstracción jugable.',
+      'El depósito guarda el excedente agrícola que sostiene a la elite y a los especialistas. Entre las huacas se excavaron conjuntos de adobe con instalaciones de almacenamiento; este edificio es una abstracción jugable de esos cuartos de almacén con tinajas y techo de caña.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Moche · Cultura moche',
     sources: ['docs/historia/campanas/moche_recuay.md', 'docs/historia/civilizaciones/moche.md'],
@@ -103,10 +103,10 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
   {
     building: BuildingKind.MILL,
     missionId: 'm4_wari',
-    name: 'Depósito · almacén provincial',
+    name: 'Depósito · grupo de patio',
     role: 'Almacenamiento y redistribución',
     summary:
-      'El depósito representa los almacenes que articulaban la producción y la administración wari. No es un término atestiguado en Wari: es una abstracción jugable.',
+      'Wari no tiene almacenes a gran escala documentados: las filas de cuartos pequeños de Pikillacta y Azángaro no eran depósitos (Anders 1991; McEwan 1991). El edificio guarda vasijas en un grupo de patio, la unidad planificada wari, como las grandes urnas de Conchopata. Es una abstracción jugable.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Wari · Isbell / Ministerio de Cultura',
     sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/civilizaciones/wari.md'],

@@ -22,7 +22,7 @@ Scene and mission design for `m2_chavin`. The playable site is a representative 
 - Ground: the authored heightfield (`src/model/defs/chavinHeightmap.ts`,
   `scripts/build_chavin_heightmap.py`): the flat ceremonial terrace at 4.6 m, the Wacheqsa as a narrow
   stream carved north of the terrace into the Mosna, the Mosna past the east flank with one ford, and
-  steep Conchucos slopes with andenes on the lower west and south slopes. The ceremonial core and the
+  steep Conchucos slopes, left unterraced: no Formative andenes are documented at Chavín. The ceremonial core and the
   old pilgrimage path are painted as trampled earth. The `chavin_valley` palette gives the dry-season
   yellow-green of the Quechua region.
 - Map: 320 m (documented exception). The 256 m transect stretches by `CHAVIN_STRETCH`; the kit pieces
@@ -67,7 +67,8 @@ Old/New Temple labels are not the construction sequence:
 - The site is a representative centre, not a 1:1 inventory of every gallery, stone or museum piece.
 - The Lanzón is a low-poly interpretation with the published scale and position; it is not the scanned
   geometry.
-- The `MARKET` building represents the late pilgrimage fair and long-distance exchange.
+- The `MARKET` building, «Ramadas de intercambio», represents the long-distance exchange of the late centre
+  (shells, obsidian, cinnabar, pottery). No market or fair is attested, so its form is an abstraction.
 - The canal gate represents a much larger hydraulic network; its trace is representative.
 - The community starts from scratch: the real site grew out of an existing society over centuries.
 - The stockpile and work-turn quantities are pacing abstractions, not historical figures.

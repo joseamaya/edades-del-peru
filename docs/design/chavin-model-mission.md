@@ -83,7 +83,8 @@ until Act II.
   later stages. Quantities are game numbers, not measured volumes.
 - No shicras, no irrigation tech, no silver mine. The silver granted with the great pilgrimage is the
   game's abstraction of long-distance goods (spondylus, obsidian, fine ceramics), not literal silver.
-- Chacras feed the crews. Andenes stay as terrain; they are not a mandatory objective.
+- Chacras feed the crews. No andenes: no Formative agricultural terraces are documented at Chavín, so neither
+  the FARM nor the terrain shows them. The chacra grows potato, quinoa and a little maize.
 - `chavin_stonework` replaces `chavin_pilgrimage`: the Lanzón is a gallery, not a technology.
 
 ## Water and galleries
@@ -99,8 +100,8 @@ until Act II.
 ## Pilgrims, ceremony and pututos
 
 - Caravans arrive after the centre stands (Act III visitors and great pilgrimage, Act IV fair).
-- The fair is the `MARKET` labelled «Feria de peregrinos» plus a two-worker exchange hold: building the
-  space alone is not the fair. It is an abstraction, not an attested market form.
+- The exchange is the `MARKET` labelled «Ramadas de intercambio» plus a two-worker exchange hold: building
+  the space alone is not the exchange. No market or fair is attested; the goods are.
 - The pututu cue is a synthesized conch-trumpet sound in `AudioEngine` (`pututu()`), fired by the
   `ritual` effect's `sound: 'pututu'`. It is not a recording and no specific ceremony is invented.
 - No Chavín–Paracas war: the enemy seat is inactive and shares the player's civilization.

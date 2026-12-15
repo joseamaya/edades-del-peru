@@ -42,12 +42,10 @@ export class StartBaseBuilder {
         this.game.registerObstacle(b);
       },
     });
-    // Caral draws no decal plots around the base: the authored ground paints fertile soil and grass, and
-    // the player's chacras are the only fields (flat overlays read as stickers on the terrain).
-    const caralGround = this.game.siteDef?.environs?.valley === 'caral';
-    // A seat on an open plaza (Yahuar Pampa's Huacaypata) keeps the ground round it clear: no plots, no props.
+    // No base draws decal plots (see addSettlementOverlay): the player's chacras are the only fields.
+    // A seat on an open plaza (Yahuar Pampa's Huacaypata) keeps the ground round it clear: no props either.
     const openPlaza = player === 0 && this.game.missionDef?.openPlaza === true;
-    this.game.world.addSettlementOverlay(caralGround || openPlaza ? { ...plan, fields: [] } : plan);
+    this.game.world.addSettlementOverlay(plan);
     // Every documented culture with its own household or camp set dresses its base; the rest keep no props.
     // The mission is created after the opening bases spawn, so read `missionDef` (the def is already known).
     const state = this.game.players[player];
@@ -146,6 +144,7 @@ export class StartBaseBuilder {
       seed: this.game.settings.mapSeed,
       caralOpening: this.game.siteDef?.environs?.opening === 'caral',
       setpieceLower: this.game.setpiecePlan?.lower,
+      noBerry: this.game.mapProfile.resources.berry === 0,
       isReserved: (nx, nz) => this.game.isReserved(nx, nz, false),
       isWalkable: (nx, nz) => this.game.pathfinder.isWalkable(nx, nz),
       existing: () => this.game.resourceNodes.values(),
@@ -166,7 +165,11 @@ export class StartBaseBuilder {
 
   assignInitialWorkers(player: number, x: number, z: number): void {
     const workers = [...this.game.units.values()].filter((u) => u.owner === player && u.kind === UnitKind.WORKER);
-    const foods = [...this.game.resourceNodes.values()].filter((n) => n.resource === 'food' && n.kind === 'berry');
+    const berries = [...this.game.resourceNodes.values()].filter((n) => n.resource === 'food' && n.kind === 'berry');
+    // A map without food shrubs sends the food worker to the hunt instead.
+    const foods = berries.length
+      ? berries
+      : [...this.game.resourceNodes.values()].filter((n) => n.resource === 'food' && n.kind === 'hunt');
     const woods = [...this.game.resourceNodes.values()].filter((n) => n.resource === 'wood');
     const steels = [...this.game.resourceNodes.values()].filter((n) => n.resource === 'silver');
     const stones = [...this.game.resourceNodes.values()].filter((n) => n.resource === 'stone');

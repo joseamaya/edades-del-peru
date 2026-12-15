@@ -12,8 +12,8 @@ describe('mission economy building cards', () => {
   it('keeps the cards mission-scoped', () => {
     expect(getBuildingCard('m3_moche_recuay', BuildingKind.FARM)?.name).toContain('Chacra');
     expect(getBuildingCard('m3_moche_recuay', BuildingKind.MARKET)?.name).toContain('intercambio');
-    expect(getBuildingCard('m2_chavin', BuildingKind.FARM)?.name).toContain('Andén');
-    expect(getBuildingCard('m2_chavin', BuildingKind.MARKET)?.name).toContain('Feria');
+    expect(getBuildingCard('m2_chavin', BuildingKind.FARM)?.name).toContain('Chacra');
+    expect(getBuildingCard('m2_chavin', BuildingKind.MARKET)?.name).toContain('Ramadas de intercambio');
     expect(getBuildingCard(null, BuildingKind.FARM)).toBeNull();
   });
 

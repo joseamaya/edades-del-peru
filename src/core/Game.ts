@@ -2815,6 +2815,7 @@ export class Game {
     if (kind === BuildingKind.CENTER) return false;
     const allowed = this.mission?.def.allowedBuildings;
     if (allowed && !allowed.includes(kind)) return false;
+    if (this.mission && !this.mission.isBuildingUnlocked(kind)) return false;
     if (kind === BuildingKind.WONDER) return this.settings.victoryMode === 'wonder';
     // Caral's sacred-fire altar exists only where a mission lists it (never in a skirmish).
     if (kind === BuildingKind.FIRE_ALTAR && !allowed) return false;

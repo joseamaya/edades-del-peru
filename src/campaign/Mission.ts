@@ -1382,6 +1382,21 @@ export class Mission {
     return this.objState.get(id) ?? 'pendiente';
   }
 
+  /** A building with an unlock opens once its objective is active or done; the rest are always open. */
+  isBuildingUnlocked(kind: BuildingKind): boolean {
+    const id = this.def.buildingUnlocks?.[kind];
+    if (!id) return true;
+    const state = this.objState.get(id);
+    return state === 'activo' || state === 'completed';
+  }
+
+  /** Signature of the opened buildings, so the build menu redraws when one opens. */
+  unlockedBuildingsKey(): string {
+    const unlocks = this.def.buildingUnlocks;
+    if (!unlocks) return '';
+    return (Object.keys(unlocks) as BuildingKind[]).map((k) => (this.isBuildingUnlocked(k) ? 1 : 0)).join('');
+  }
+
   /** Whether a hidden/pending objective has met its prerequisites. */
   canActivateObjective(id: string): boolean {
     const def = this.objective(id);

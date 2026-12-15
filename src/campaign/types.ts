@@ -771,6 +771,13 @@ export interface MissionDef {
    */
   allowedBuildings?: BuildingKind[];
   /**
+   * Buildings of `allowedBuildings` that the civilisation develops during the mission: each opens when the
+   * named objective becomes active (or is already completed), so the build menu grows act by act instead of
+   * offering everything at the start (Moche: the workshops in Act III, the warrior house in Act IV). Derived
+   * from the objective state, so a save needs nothing more.
+   */
+  buildingUnlocks?: Partial<Record<BuildingKind, string>>;
+  /**
    * Buildings that are normally instant (wall and gate segments) but here are a construction site the workers
    * raise, like any other building (Yahuar Pampa: the townspeople pile up the Carmenca pircas by hand).
    */
