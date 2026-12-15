@@ -308,7 +308,9 @@ export const m4Wari: MissionDef = {
     // xerophytic scrub and riverside willows; no pacay (Pulgar Vidal 1987, Quechua baja).
     climate: { aridity: 0.4, moisture: 0.35, temperature: 0.25 },
     vegetation: { density: 0.4, variants: { molle: 0.85, sauce: 0.15, pacay: 0, broad: 0, needle: 0 } },
-    resources: { tree: 0.55, mine: 0.7, well: 0.5, hunt: 0.35 },
+    // No food shrubs: the dossier documents no wild fruit for the valley, and the generic red-berry bush is not a
+    // real plant. Food comes from the andenes, the chacras and the hunt.
+    resources: { tree: 0.55, mine: 0.7, well: 0.5, hunt: 0.35, berry: 0 },
     culturalLandscape: null,
     groundTint: '#a89873',
     vegetationKit: 'andes',

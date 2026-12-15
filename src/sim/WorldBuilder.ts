@@ -17,6 +17,8 @@ export interface StartResourceOptions {
   caralOpening?: boolean;
   /** Lower-city centre for the Caral setpiece plan. */
   setpieceLower?: { x: number; z: number };
+  /** The map has no food shrubs (its berry weight is 0): the opening ring leaves the berry slot out. */
+  noBerry?: boolean;
   isReserved(x: number, z: number): boolean;
   isWalkable(x: number, z: number): boolean;
   /** Fresh iterable per call, including nodes added earlier in this pass. */
@@ -64,6 +66,7 @@ export function placeStartResources(options: StartResourceOptions): void {
       { kind: 'well', amount: 420, angle: Math.PI * 1.32, radius: 14 },
     ];
     for (const slot of slots) {
+      if (slot.kind === 'berry' && options.noBerry) continue;
       let done = false;
       for (let k = 0; k < 16 && !done; k++) {
         const angle = slot.angle + (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * 0.22;

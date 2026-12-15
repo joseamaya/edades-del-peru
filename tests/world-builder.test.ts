@@ -40,6 +40,23 @@ describe('placeStartResources', () => {
     expect(nodes.filter((n) => n.kind === 'tree')).toHaveLength(11);
   });
 
+  it('leaves the berry slot out on a map without food shrubs', () => {
+    const added: Array<{ kind: ResourceNodeKind }> = [];
+    placeStartResources({
+      player: 0,
+      x: 64,
+      z: 64,
+      seed: 777,
+      noBerry: true,
+      isReserved: () => false,
+      isWalkable: () => true,
+      existing: () => [],
+      add: (kind) => added.push({ kind }),
+    });
+    expect(added.some((n) => n.kind === 'berry')).toBe(false);
+    expect(added.some((n) => n.kind === 'hunt')).toBe(true);
+  });
+
   it('keeps the authored Caral grove on the valley edge', () => {
     const added: Array<{ kind: ResourceNodeKind; x: number; z: number }> = [];
     placeStartResources({

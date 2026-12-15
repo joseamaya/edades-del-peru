@@ -241,7 +241,9 @@ export const m2Chavin: MissionDef = {
     climate: { aridity: 0.2, moisture: 0.55, temperature: 0.3 },
     vegetation: { density: 0.7, variants: { molle: 0.65, sauce: 0.35, pacay: 0, broad: 0, needle: 0 } },
     // No silver mines: the small silver stock is the fair's abstraction of long-distance goods, not an offering.
-    resources: { tree: 0.8, mine: 0, well: 0.5, hunt: 0.4, berry: 0.6 },
+    // No food shrubs: no wild fruit is documented for the Mosna valley at 3150 m, and the generic red-berry bush is
+    // not a real plant. Food comes from the chacras and the hunt.
+    resources: { tree: 0.8, mine: 0, well: 0.5, hunt: 0.4, berry: 0 },
     culturalLandscape: CHAVIN_LANDSCAPE,
     groundTint: '#c6c896',
     vegetationKit: 'andes',
