@@ -3,7 +3,16 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'review/**', '.agents/**', '.claude/**', 'coverage/**', 'public/draco/**'],
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'review/**',
+      'video/out/**',
+      '.agents/**',
+      '.claude/**',
+      'coverage/**',
+      'public/draco/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -81,7 +90,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.{mjs,ts}', '*.mjs'],
+    files: ['scripts/**/*.{mjs,ts}', 'video/**/*.mjs', '*.mjs'],
     languageOptions: {
       globals: {
         process: 'readonly',
@@ -108,6 +117,7 @@ export default tseslint.config(
     files: [
       'tests/**/*.ts',
       'scripts/**/*.{mjs,ts}',
+      'video/**/*.mjs',
       'src/boot.ts',
       'src/core/EventBus.ts',
       'src/core/Game.ts',

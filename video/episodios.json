@@ -1,0 +1,245 @@
+{
+  "fps": 30,
+  "episodes": {
+    "m1_caral": {
+      "number": 1, "slug": "01-caral", "guion": "episodios/01-caral.md", "endLine": "PRÓXIMO EPISODIO: CHAVÍN",
+      "shots": [
+        {"name": "b1", "use": "cuts:plaza", "seconds": 11},
+        {"name": "b2", "use": "cuts:amanecer", "seconds": 11},
+        {"name": "b3", "use": "cuts:feria", "seconds": 11},
+        {"name": "b4", "use": "cuts:valle", "seconds": 11},
+        {"name": "b5", "use": "trailers:juego", "seconds": 11, "rts": {"anchor": "site", "dz": 9, "toDz": -3, "height": [62, 50]}, "rows": [{"kind": "worker", "owner": 0, "count": 16, "anchor": "site", "dx": -8, "dz": 16, "toDz": -14, "order": "move", "select": true}]},
+        {"name": "b6", "use": "cuts:fuego", "seconds": 11},
+        {"name": "b7", "use": "cuts:sequia", "seconds": 11}
+      ]
+    },
+    "m2_chavin": {
+      "number": 2, "slug": "02-chavin", "guion": "episodios/02-chavin.md", "endLine": "PRÓXIMO EPISODIO: LOS MOCHE", "grade": "mist",
+      "shots": [
+        {"name": "b1", "use": "cuts:amanecer", "seconds": 11},
+        {"name": "b2", "use": "cuts:rios", "seconds": 11},
+        {"name": "b3", "use": "cuts:peregrinacion", "seconds": 11},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "cuts:plaza", "seconds": 11},
+        {"name": "b6", "use": "cuts:portada", "seconds": 11},
+        {"name": "b7", "use": "cuts:declive", "seconds": 11}
+      ]
+    },
+    "m3_moche_recuay": {
+      "number": 3, "slug": "03-moche", "guion": "episodios/03-moche.md", "endLine": "PRÓXIMO EPISODIO: WARI",
+      "shots": [
+        {"name": "b1", "use": "reels:huacas-1", "seconds": 11},
+        {"name": "b2", "use": "reels:agua-1", "seconds": 11},
+        {"name": "b3", "use": "trailers:juego", "seconds": 11},
+        {"name": "b4", "use": "reels:templo-1", "seconds": 11},
+        {"name": "b5", "use": "reels:intercambio-1", "seconds": 11},
+        {"name": "b6", "use": "reels:frontera-1", "seconds": 11},
+        {"name": "b7", "use": "reels:final-1", "seconds": 11}
+      ]
+    },
+    "m4_wari": {
+      "number": 4, "slug": "04-wari", "guion": "episodios/04-wari.md", "endLine": "PRÓXIMO EPISODIO: LOS HERMANOS AYAR",
+      "shots": [
+        {"name": "b1", "use": "reels:capital-1", "seconds": 11},
+        {"name": "b2", "use": "reels:andenes-1", "seconds": 11},
+        {"name": "b3", "use": "reels:red-1", "seconds": 11},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "reels:red-2", "seconds": 11},
+        {"name": "b6", "use": "reels:final-1", "seconds": 11},
+        {"name": "b7", "use": "reels:dios-1", "seconds": 11}
+      ]
+    },
+    "m_tambotoco": {
+      "number": 5, "slug": "05-tambotoco", "guion": "episodios/05-tambotoco.md", "endLine": "PRÓXIMO EPISODIO: YAHUAR PAMPA",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:rebano", "seconds": 11},
+        {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:juego", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m5_yahuar_pampa": {
+      "number": 6, "slug": "06-yahuar-pampa", "guion": "episodios/06-yahuar-pampa.md", "endLine": "PRÓXIMO EPISODIO: CHAN CHAN",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:juego", "seconds": 11},
+        {"name": "b4", "use": "trailers:momento", "seconds": 11},
+        {"name": "b5", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m6_chimu_inca": {
+      "number": 7, "slug": "07-chimu", "guion": "episodios/07-chimu.md", "endLine": "PRÓXIMO EPISODIO: HUÁSCAR Y ATAHUALPA",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:juego", "seconds": 11},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m6b_guerra_civil": {
+      "number": 8, "slug": "08-guerra-civil", "guion": "episodios/08-guerra-civil.md", "endLine": "PRÓXIMO EPISODIO: LIMA, 1535",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11},
+        {"name": "b6", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_lima": {
+      "number": 9, "slug": "09-lima", "guion": "episodios/09-lima.md", "endLine": "PRÓXIMO EPISODIO: EL CERCO DEL CUSCO",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:juego", "seconds": 11},
+        {"name": "b4", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_cusco_1536": {
+      "number": 10, "slug": "10-cusco-1536", "guion": "episodios/10-cusco-1536.md", "endLine": "PRÓXIMO EPISODIO: VILCABAMBA",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:juego", "seconds": 11},
+        {"name": "b4", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_vilcabamba": {
+      "number": 11, "slug": "11-vilcabamba", "guion": "episodios/11-vilcabamba.md", "endLine": "PRÓXIMO EPISODIO: TÚPAC AMARU II",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:juego", "seconds": 11},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m7_tupac_amaru": {
+      "number": 12, "slug": "12-tupac-amaru", "guion": "episodios/12-tupac-amaru.md", "endLine": "PRÓXIMO EPISODIO: EL CUSCO DE 1814",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_junta_cusco": {
+      "number": 13, "slug": "13-cusco-1814", "guion": "episodios/13-cusco-1814.md", "endLine": "PRÓXIMO EPISODIO: LIMA, 1821",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_lima_1821": {
+      "number": 14, "slug": "14-lima-1821", "guion": "episodios/14-lima-1821.md", "endLine": "PRÓXIMO EPISODIO: JUNÍN Y AYACUCHO",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:juego", "seconds": 11},
+        {"name": "b4", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m8_independencia": {
+      "number": 15, "slug": "15-junin-ayacucho", "guion": "episodios/15-junin-ayacucho.md", "endLine": "PRÓXIMO EPISODIO: EL REAL FELIPE",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b2", "use": "trailers:juego", "seconds": 11},
+        {"name": "b3", "use": "trailers:momento", "seconds": 11},
+        {"name": "b4", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_real_felipe": {
+      "number": 16, "slug": "16-real-felipe", "guion": "episodios/16-real-felipe.md", "endLine": "PRÓXIMO EPISODIO: TARAPACÁ",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_tarapaca": {
+      "number": 17, "slug": "17-tarapaca", "guion": "episodios/17-tarapaca.md", "endLine": "PRÓXIMO EPISODIO: ARICA",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11},
+        {"name": "b6", "use": "trailers:juego", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m9_guerra_pacifico": {
+      "number": 18, "slug": "18-arica", "guion": "episodios/18-arica.md", "endLine": "PRÓXIMO EPISODIO: SAN JUAN Y MIRAFLORES",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_miraflores": {
+      "number": 19, "slug": "19-san-juan-miraflores", "guion": "episodios/19-san-juan-miraflores.md", "endLine": "PRÓXIMO EPISODIO: LA BREÑA",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:momento", "seconds": 11},
+        {"name": "b4", "use": "trailers:juego", "seconds": 11},
+        {"name": "b5", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    },
+    "m_brena": {
+      "number": 20, "slug": "20-brena", "guion": "episodios/20-brena.md", "endLine": "20 MISIONES · DE CARAL A LA BREÑA",
+      "shots": [
+        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
+        {"name": "b2", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
+        {"name": "b3", "use": "trailers:juego", "seconds": 11},
+        {"name": "b4", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b5", "use": "trailers:momento", "seconds": 11},
+        {"name": "b6", "use": "trailers:momento", "seconds": 11, "pendiente": true},
+        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+      ]
+    }
+  }
+}

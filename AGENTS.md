@@ -29,6 +29,9 @@ Package manager **Yarn 1** (`yarn.lock` exists — never create a `package-lock.
   art-direction before/after captures (seed 777, site `fundada`, HUD hidden) into `review/`
 - `yarn record --mission=m_tambotoco --mode=clip` — simulated gameplay recording (MP4 + JSON in
   `review/`; `--mode=full` plays the whole mission with real orders and no cheats)
+- `yarn video <trailer|episodio|todo|lista> --mission=m1_caral|all [--format=16x9|9x16|all] [--gpu]` — the video
+  environment: per-mission trailers and educational episodes (guiones in `video/episodios/`, finished MP4s in
+  the gitignored `video/out/`, frames deleted after each cut); see `video/README.md`
 - `yarn trailer:mission --mission=m1_caral [--format=16x9|9x16] [--gpu]` — per-mission trailer (frames,
   cue and MP4 in `review/`); `yarn trailer:missions` does all 20; see `docs/design/mission-trailers.md`
 - `yarn trailer:sheets [--only=…] [--from-git]` — rebuild the poster/opening sheets in

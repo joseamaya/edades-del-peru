@@ -12,6 +12,10 @@ invented for the trailer.
 
 ## Commands
 
+The everyday entry point is `yarn video trailer --mission=<id>` (see `video/README.md`): it runs the three
+steps below into `video/out/trailers/<format>/` and deletes the frames once the MP4 is cut. The scripts below
+remain the building blocks, and the educational episodes reuse them.
+
 ```bash
 # One mission: capture, cue and cut, 16:9 or 9:16 (output under review/mission-trailers-<format>/).
 yarn trailer:mission --mission=m1_caral --format=16x9 --gpu
@@ -49,8 +53,8 @@ thumbnail.
 | `scripts/trailer_stages.mjs` | Staging blocks shared with the 60 s trailer, reusable by `preset` |
 | `scripts/trailer_capture_lib.mjs` | `stageShot` / `filmShot`: the virtual clock, staging and camera |
 
-`scripts/trailer_*` files not listed here are local experiments, ignored by git. The shared modules above
-are tracked on purpose: the 60 s trailer and the per-mission trailers must not drift apart.
+The 60 s saga trailer (`scripts/trailer60*`) shares these modules; the per-mission trailers and the 60 s
+trailer must not drift apart. The one-off local trailer experiments that used to live beside them are gone.
 
 ## The plan
 
