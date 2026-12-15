@@ -332,23 +332,6 @@ describe('headless authored-site collision', () => {
     setAutoStart(true);
   });
 
-  it('guarantees clay inside Moche’s tendal ring', () => {
-    const game = headlessMission('m3_moche_recuay');
-    const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
-    const clay = mission.objectives.find((o) => o.id === 'a2_arcilla')!;
-    const at = clay.pos!;
-    const radius = clay.radius ?? 0;
-    const wells = [...game.resourceNodes.values()].filter(
-      (n) => n.kind === 'well' && !n.dead && Math.hypot(n.pos.x - at.dx, n.pos.z - at.dz) <= radius,
-    );
-    // The stone slot is the adobes' clay: the ring must never be an empty circle.
-    expect(wells.length).toBeGreaterThanOrEqual(3);
-    // The authored banks are the large outcrops; the scattered stone stays small.
-    expect(wells.filter((n) => n.scale > 1).length).toBeGreaterThanOrEqual(3);
-    game.destroy();
-    setAutoStart(true);
-  });
-
   it('blocks Caral’s kit houses without a renderer once the city is in use', () => {
     setAutoStart(false);
     const game = new Game(
@@ -417,6 +400,30 @@ describe('headless authored-site collision', () => {
     expect(game.pathfinder.isWalkable(CHAVIN_PLAZA_CIRCULAR.x, CHAVIN_PLAZA_CIRCULAR.z)).toBe(true);
     game.destroy();
     setAutoStart(true);
+  });
+});
+
+describe('Moche clay bank', () => {
+  it('guarantees clay inside the ring the adobe goal draws', () => {
+    const game = headlessMission('m3_moche_recuay');
+    try {
+      const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
+      const clay = mission.objectives.find((o) => o.id === 'a2_arcilla')!;
+      const at = clay.pos!;
+      const radius = clay.radius ?? 0;
+      const authored = mission.layout?.quarries ?? [];
+      expect(authored.length).toBeGreaterThan(0);
+      const wells = [...game.resourceNodes.values()].filter(
+        (n) => n.kind === 'well' && !n.dead && Math.hypot(n.pos.x - at.dx, n.pos.z - at.dz) <= radius,
+      );
+      // The stone slot is the adobes' clay: the ring must never be an empty circle.
+      expect(wells.length).toBeGreaterThanOrEqual(authored.length);
+      // The authored banks are the large outcrops; the scattered stone stays small.
+      expect(wells.filter((n) => n.scale > 1).length).toBe(authored.length);
+    } finally {
+      game.destroy();
+      setAutoStart(true);
+    }
   });
 });
 

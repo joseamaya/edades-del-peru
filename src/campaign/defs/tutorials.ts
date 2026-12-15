@@ -185,7 +185,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'arcilla',
-        text: 'Las huacas son de adobe: extrae arcilla y tierra de la cantera marcada (el círculo dorado al suroeste de las huacas), no de canteras de piedra.',
+        text: 'Las huacas son de adobe: extrae arcilla y tierra de la cantera marcada (el círculo dorado del mapa), no de canteras de piedra.',
         gateObjective: 'a2_arcilla',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_arcilla' },
       },

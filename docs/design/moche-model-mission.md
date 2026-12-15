@@ -69,7 +69,9 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   (`MissionCanal.path`), with the gate as the Act I mechanic (`canal_open`, heritage `moche_canal`) and an
   irrigation reach of 14 m, so where the player sows along the trace matters.
 - **Adobe chain (Caral pattern, Moche material).** Clay is gathered from the clay bank (the `stone` resource
-  slot, relabelled by the mission's titles as adobes: there are no stone quarries for the huacas). The
+  slot of `well` nodes, relabelled by the mission's titles as adobes: there are no stone quarries for the
+  huacas). Three authored banks stand inside the `a2_arcilla` ring, so the circled ground always has clay to
+  dig whatever the seed scatters, and the map's resource weights favour clay over the few silver mines. The
   adobe yard is the working site; a 15 s mud turn with 2 workers consumes wood, then the Depósito (`MILL`)
   holds the works' stock. Each monumental turn is a `hold` with `consume.materials` from the Depósito and
   `raisesPhase`; an empty store pauses the turn without resetting or double-charging it. Crew sizes (4–5

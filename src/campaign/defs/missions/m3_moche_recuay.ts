@@ -49,6 +49,8 @@ const MOCHE_SOL_WORKS = { x: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), z: MOCH
 
 /** World metres of a map fraction, for the anchors that are not heritage points. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
+/** Map fraction of a world point, for the layout fields authored in metres. */
+const fraction = (p: { x: number; z: number }) => ({ x: p.x / MOCHE_MAP_SIZE, z: p.z / MOCHE_MAP_SIZE });
 const MOCHE_CLAY_AT = world(MOCHE_CLAY);
 // Authored clay outcrops inside the ring: the circled ground always has clay to dig, whatever the
 // seed scatters elsewhere. The stone slot is the adobes' material.
@@ -199,8 +201,7 @@ export const m3MocheRecuay: MissionDef = {
     },
     // The clay bank the adobe crews dig: drawn larger than the scattered stone so it reads from afar.
     quarries: MOCHE_CLAY_QUARRIES.map((q) => ({
-      x: q.x / MOCHE_MAP_SIZE,
-      z: q.z / MOCHE_MAP_SIZE,
+      ...fraction(q),
       amount: 350,
       scale: 1.8,
     })),
