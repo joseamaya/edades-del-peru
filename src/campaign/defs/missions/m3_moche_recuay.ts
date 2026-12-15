@@ -50,6 +50,13 @@ const MOCHE_SOL_WORKS = { x: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), z: MOCH
 /** World metres of a map fraction, for the anchors that are not heritage points. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
 const MOCHE_CLAY_AT = world(MOCHE_CLAY);
+// Authored clay outcrops inside the ring: the circled ground always has clay to dig, whatever the
+// seed scatters elsewhere. The stone slot is the adobes' material.
+const MOCHE_CLAY_QUARRIES = [
+  { x: MOCHE_CLAY_AT.x - mocheLength(14), z: MOCHE_CLAY_AT.z - mocheLength(6) },
+  { x: MOCHE_CLAY_AT.x + mocheLength(12), z: MOCHE_CLAY_AT.z + mocheLength(10) },
+  { x: MOCHE_CLAY_AT.x + mocheLength(1), z: MOCHE_CLAY_AT.z + mocheLength(20) },
+] as const;
 const MOCHE_FRONTIER_AT = world(MOCHE_FRONTIER);
 const MOCHE_HOUSE_AT = world(MOCHE_HOUSE_ZONE);
 const MOCHE_WORKSHOPS_AT = world(MOCHE_WORKSHOPS);
@@ -158,6 +165,7 @@ export const m3MocheRecuay: MissionDef = {
       { text: 'Río Moche', ...MOCHE_RIVER_LABEL, kind: 'water' },
       { text: 'Cerro Blanco', ...MOCHE_CERRO_BLANCO, kind: 'region' },
       { text: 'Tendal de adobes', x: 0.71, z: 0.46, kind: 'region' },
+      { text: 'Cantera de arcilla', ...MOCHE_CLAY, kind: 'region' },
       { text: 'Ruta de la sierra (hacia Áncash)', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, kind: 'region' },
     ],
     base: { ...MOCHE_BASE },
@@ -189,6 +197,13 @@ export const m3MocheRecuay: MissionDef = {
       irrigation: true,
       heritageId: 'moche_canal',
     },
+    // The clay bank the adobe crews dig: drawn larger than the scattered stone so it reads from afar.
+    quarries: MOCHE_CLAY_QUARRIES.map((q) => ({
+      x: q.x / MOCHE_MAP_SIZE,
+      z: q.z / MOCHE_MAP_SIZE,
+      amount: 350,
+      scale: 1.8,
+    })),
     terrain: {
       flats: [
         { name: 'Valle de Moche', ...MOCHE_BASE, rx: 0.18, rz: 0.14 },
@@ -206,9 +221,9 @@ export const m3MocheRecuay: MissionDef = {
     // The valley's dry forest of algarrobo with riverside willows (Pulgar Vidal 1987, Chala/Yunga): the two
     // species the coastal kit draws, instead of the profile's generic broadleaf.
     vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 } },
-    // The adobes come from clay banks (the stone slot), not from stone quarries: enough scattered clay
-    // nodes, no large rock outcrops.
-    resources: { tree: 0.45, mine: 0.75, well: 0.35, hunt: 0.25, scatter: 0.55 },
+    // The adobes come from clay banks (the stone slot, `well` nodes), not from stone quarries: plenty of
+    // scattered clay and only a few silver mines, which the workshops need but the huacas never do.
+    resources: { tree: 0.45, mine: 0.25, well: 0.9, hunt: 0.25, scatter: 0.55 },
     culturalLandscape: null,
     // A light sand tint: the desert plain stays pale and the irrigated plots keep their green.
     groundTint: '#e2cc9a',
@@ -331,7 +346,7 @@ export const m3MocheRecuay: MissionDef = {
       radius: MOCHE_CLAY_RADIUS,
       hidden: true,
       requires: 'a1_comida',
-      title: 'Acto II · Extrae 100 de arcilla y tierra de las canteras del tendal',
+      title: 'Acto II · Extrae 100 de arcilla y tierra de la cantera marcada',
     },
     {
       id: 'a2_barro',
@@ -344,7 +359,7 @@ export const m3MocheRecuay: MissionDef = {
       consume: { resource: 'wood', perSecond: MOCHE_MUD_WOOD / MOCHE_MUD_TIME },
       hidden: true,
       requires: 'a2_arcilla',
-      title: 'Acto II · Prepara el barro y moldea la primera hornada de adobes junto al tendal',
+      title: 'Acto II · Prepara el barro y moldea la primera hornada de adobes junto a la cantera',
     },
     {
       id: 'a2_acopio',
@@ -629,7 +644,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La arcilla está en el Depósito. Lleva dos obreros al tendal para preparar el barro y moldear los adobes.',
+          text: 'La arcilla está en el Depósito. Lleva dos obreros a la cantera para preparar el barro y moldear los adobes.',
         },
         { type: 'objective', objectiveId: 'a2_barro', state: 'activate', announce: true },
       ],
