@@ -6,8 +6,8 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 /**
  * Capture the Yahuar Pampa intro, chapter-card and epilogue images from the game itself (an in-engine
  * recreation, never a historical photograph): the Killke town round the old Inticancha, the Carmenca pircas,
- * the pursuit toward Andahuaylas and Pachacútec's House of the Sun, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
- * and stored as 960x540 WebP in public/media/chanca/.
+ * the route toward Andahuaylas and Pachacútec's House of the Sun, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
+ * and stored as 960x540 WebP in public/media/chanca/ (or in `--out=` for a review copy).
  *
  * Usage: node scripts/capture_chanca_intro.mjs [--only=pampa]
  */

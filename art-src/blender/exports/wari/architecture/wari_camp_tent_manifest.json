@@ -24,9 +24,10 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 136,
-      "draw_calls": 3,
+      "triangles": 138,
+      "draw_calls": 4,
       "materials": [
+        "MAT-Arch_WariEarth",
         "MAT-Arch_WariStone",
         "MAT-Arch_WariThatch",
         "MAT-Arch_WariWood"
@@ -40,21 +41,22 @@
         "max": [
           2.288,
           2.75,
-          1.9
+          1.94
         ],
         "size": [
           4.558,
           4.82,
-          1.9
+          1.94
         ]
       },
       "file": "wari_camp_tent_lod0.glb",
-      "bytes": 15288
+      "bytes": 16476
     },
     "LOD1": {
-      "triangles": 76,
-      "draw_calls": 2,
+      "triangles": 78,
+      "draw_calls": 3,
       "materials": [
+        "MAT-Arch_WariEarth",
         "MAT-Arch_WariThatch",
         "MAT-Arch_WariWood"
       ],
@@ -67,16 +69,16 @@
         "max": [
           2.27,
           2.07,
-          1.9
+          1.94
         ],
         "size": [
           4.54,
           4.14,
-          1.9
+          1.94
         ]
       },
       "file": "wari_camp_tent_lod1.glb",
-      "bytes": 9032
+      "bytes": 10216
     }
   }
 }

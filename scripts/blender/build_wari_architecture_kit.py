@@ -457,8 +457,8 @@ def stone_yard(mats, lod):
     return kit
 
 
-def _quad(kit, points, key):
-    """One flat face from four (x, y, z) points; the kit's only primitives are plan prisms."""
+def _face(kit, points, key):
+    """One face from its corner points, in the order that gives the outward normal."""
     verts = [kit.bm.verts.new(p) for p in points]
     face = kit.bm.faces.new(verts)
     face.material_index = kit.mat(key)
@@ -466,18 +466,22 @@ def _quad(kit, points, key):
 
 
 def camp_tent(mats, lod):
-    """A soldier's field tent: forked poles and a ridge, hide panels pegged to the ground, a windbreak of
-    fieldstone. The plan and the hide panels are a game abstraction, not a survey."""
+    """A soldier's field tent: a closed hide ridge over a pegged footprint, the poles showing at the ends
+    and a windbreak of fieldstone. The plan and the hide panels are a game abstraction, not a survey."""
     kit = ak.Kit(mats, MATERIALS, lod, 371)
     hw, hd, ridge = 1.8, 2.0, 1.8
-    for x in (-hw, hw):
-        kit.box(x, 0.0, 0.0, 0.12, 0.12, ridge, 'wood')
-    kit.box(0.0, 0.0, ridge, hw * 2 + 0.2, 0.1, 0.1, 'wood')
-    for side in (-1, 1):
-        _quad(kit, [(-hw, 0.0, ridge), (hw, 0.0, ridge), (hw + 0.4, side * hd, 0.0),
-                    (-hw - 0.4, side * hd, 0.0)], 'thatch')
-    for x in (-hw, hw):
-        _quad(kit, [(x, 0.0, ridge), (x, hd, 0.0), (x, -hd, 0.0)], 'thatch')
+    a0, a1 = (-hw, 0.0, ridge), (hw, 0.0, ridge)
+    b0, b1 = (-hw, hd, 0.0), (hw, hd, 0.0)
+    c0, c1 = (-hw, -hd, 0.0), (hw, -hd, 0.0)
+    _face(kit, [a0, b0, c0], 'thatch')
+    _face(kit, [a1, c1, b1], 'thatch')
+    _face(kit, [a0, a1, b1, b0], 'thatch')
+    _face(kit, [a0, c0, c1, a1], 'thatch')
+    _face(kit, [b0, b1, c1, c0], 'earth')
+    # The ridge pole and the forked uprights show beyond the hide.
+    kit.box(0.0, 0.0, ridge + 0.04, hw * 2 + 0.5, 0.1, 0.1, 'wood')
+    for x in (-hw - 0.12, hw + 0.12):
+        kit.box(x, 0.0, 0.0, 0.12, 0.12, ridge + 0.1, 'wood')
     for x, y in ((-hw - 0.4, hd), (hw + 0.4, hd), (-hw - 0.4, -hd), (hw + 0.4, -hd)):
         kit.box(x, y, 0.0, 0.14, 0.14, 0.35, 'wood')
     # The windbreak of fieldstone by the entrance.

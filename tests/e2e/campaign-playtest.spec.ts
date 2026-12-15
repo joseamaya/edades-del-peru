@@ -2902,6 +2902,8 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
         (b) => b.owner === 0 && b.kind === kind && !b.dead && Math.hypot(b.pos.x - x, b.pos.z - z) < 2,
       );
     const phases: Record<string, string> = { start: g.sitePhase };
+    // Read before Act I: the assault must not open until the pircas and the gate stand.
+    const defendBefore = bot.state('obj_defend');
 
     // Act I: walk the Carmenca spur, then cover every marked post and leave a gate in the gap.
     const carmenca = point('a1_carmenca');
@@ -2943,7 +2945,6 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
       bot.move(army(), x, z);
       quarry(workers);
     };
-    const defendBefore = bot.state('obj_defend');
     const defend = runUntil('obj_defend', 150, () => hold(carmenca.x, carmenca.z), 10);
     const oeste = runUntil('a2_oeste', 120, () => hold(181, 206), 10);
     const cerros = runUntil(
@@ -3107,7 +3108,7 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
   expect(out.pircas, why).toBe('completed');
   expect(out.acceso, why).toBe('completed');
   expect(out.phases?.pircas, 'the stone heap gives way once the pircas stand').toBe('defences');
-  expect(out.defendBefore, 'the assault waits for the gate').not.toBe('completed');
+  expect(out.defendBefore, 'the assault waits for the gate').toBe('pendiente');
   expect(out.defend, why).toBe('completed');
   expect(out.oeste, why).toBe('completed');
   expect(out.cerros, why).toBe('completed');

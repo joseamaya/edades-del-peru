@@ -97,7 +97,7 @@ is a playable representation, not an archaeological one.
 New Cusco pieces: `coricancha` (LOD0 11,220 / LOD1 2,816 triangles), `coricancha_works` (4,258 / 1,116),
 `coricancha_plan` (496 / 316), `coricancha_halls` (6,672 / 1,508) and `stone_yard` (200 / 120), built by
 [`scripts/blender/build_cusco_architecture_kit.py`](../../scripts/blender/build_cusco_architecture_kit.py)
-(`YAHUAR_PIECES`, confidence _inferred_). The camp pieces from the Wari kit are `camp_tent` (136 / 76),
+(`YAHUAR_PIECES`, confidence _inferred_). The camp pieces from the Wari kit are `camp_tent` (138 / 78),
 `corral` (124 / 94), `campfire` (150 / 120) and `idol` (140 / 120), all within the §4.2 budgets. Heritage
 proxies: `cusco_inticancha`, `chanca_pucara` and `yahuar_carmenca`. Presentation crews (rigs, never units)
 walk the town, dress stone in the yard, haul blocks during the works and visit the finished House of the Sun
