@@ -38,6 +38,31 @@ function resolveShot(mission, shot) {
   return { ...staged, name: shot.name, mission, frames: preview || Math.round((shot.seconds + 0.4) * PLAN.fps) };
 }
 
+/**
+ * `setup: { fishing: n, canal: true, drought: true, settle: seconds }` — player workers fish the n nearest
+ * grounds, the canal gate opens, the drought event starts, then the simulation runs `settle` seconds.
+ */
+async function applySetup(page, setup) {
+  await page.evaluate((setup) => {
+    const g = window.game;
+    const order = (u, o) => g.executeCommand({ kind: 'order', unitIds: [u.id], order: o, clear: true }, false);
+    if (setup.fishing) {
+      const grounds = [...g.resourceNodes.values()].filter((n) => n.kind === 'fishing');
+      const workers = [...g.units.values()].filter((u) => u.owner === 0 && u.kind === 'worker' && !u.dead);
+      workers.forEach((u) => {
+        const near = grounds
+          .map((n) => [n, Math.hypot(n.pos.x - u.pos.x, n.pos.z - u.pos.z)])
+          .sort((a, b) => a[1] - b[1])
+          .slice(0, setup.fishing);
+        if (near.length) order(u, { kind: 'gather', entityId: near[u.id % near.length][0].id });
+      });
+    }
+    if (setup.canal && !g.canalOpen) g.toggleCanal();
+    if (setup.drought) g.startEnvironmentalEvent('drought', true);
+    if (setup.settle) window.__step(Math.round(setup.settle * 60));
+  }, setup);
+}
+
 async function main() {
   fs.mkdirSync(dir, { recursive: true });
   const { base, close } = await withViteServer();
@@ -63,6 +88,18 @@ async function main() {
         // Tambotoco's highland tree kits load a beat after the match starts.
         if (plan.highlandKits) await waitForHighlandKits(page);
         await stageShot(page, shot, { vertical });
+        // Cinematic shots: no x-ray silhouettes (#777) of units behind trees or buildings; they read as ghosts.
+        if (!shot.hud) {
+          await page.evaluate(() => {
+            const r = window.game.runtime;
+            r.updateSilhouettes = function () {
+              for (const s of this.silhouettes.values()) s.dispose();
+              this.silhouettes.clear();
+            };
+          });
+        }
+        // `setup`: staging the shared lib does not cover (episode beats): fishing, the canal gate, the drought.
+        if (shot.setup) await applySetup(page, shot.setup);
         written += await filmShot(page, shot, path.join(dir, mission));
         await context.close();
       }

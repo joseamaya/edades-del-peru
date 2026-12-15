@@ -1,0 +1,632 @@
+{
+  "fps": 30,
+  "end": {
+    "seconds": 5,
+    "title": "EDADES DEL PERÚ",
+    "tagline": "ESTRATEGIA HISTÓRICA EN TIEMPO REAL",
+    "line": "20 MISIONES · DE CARAL A LA BREÑA",
+    "cta": "JUEGA GRATIS EN TU NAVEGADOR",
+    "url": "joseamaya.github.io/edades-del-peru"
+  },
+  "missions": {
+    "m_cusco_1536": {
+      "number": 10,
+      "act": "EL VIRREINATO",
+      "title": "Cusco en llamas",
+      "place": "Cusco · 1536",
+      "hero": "Manco Inca",
+      "titleShot": "ciudad",
+      "endLine": "MISIÓN 10 · CUSCO EN LLAMAS",
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.4,
+          "time": 0.36,
+          "warmup": 2.2,
+          "hero": {
+            "tag": "manco_inca",
+            "at": [92, 174],
+            "to": [106, 174],
+            "order": "attack_move"
+          },
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 20,
+              "at": [94, 174],
+              "to": [108, 174],
+              "order": "attack_move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 10,
+              "at": [86, 174],
+              "to": [100, 174],
+              "order": "attack_move"
+            },
+            {
+              "kind": "cavalry",
+              "owner": 1,
+              "count": 10,
+              "at": [108, 174],
+              "to": [92, 174],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 10,
+              "at": [114, 174],
+              "to": [98, 174],
+              "order": "attack_move"
+            }
+          ],
+          "clearLens": true,
+          "eye": [
+            [100, 3.2, 186],
+            [99, 2.8, 183]
+          ],
+          "look": [
+            [101, 2, 173],
+            [101, 2.6, 173]
+          ],
+          "fov": 40
+        },
+        {
+          "name": "ciudad",
+          "seconds": 4,
+          "time": 0.34,
+          "missionFires": true,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 80,
+              "height": 34,
+              "azimuth": 160
+            },
+            "to": {
+              "dist": 56,
+              "height": 22,
+              "azimuth": 172
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "manco",
+          "seconds": 3.6,
+          "time": 0.38,
+          "warmup": 0.4,
+          "follow": {
+            "tag": "manco_inca",
+            "at": [96, 176],
+            "to": [126, 176]
+          },
+          "texts": [
+            {
+              "str": "MANCO INCA SE ALZA CONTRA LOS PIZARRO",
+              "font": "display",
+              "size": 58,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "ejercito",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.4,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 16,
+              "anchor": "base",
+              "dx": 12,
+              "dz": -4,
+              "toDx": 14,
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "anchor": "base",
+              "dx": 6,
+              "dz": 4,
+              "toDx": 14,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "anchor": "base",
+            "dx": 12,
+            "dz": -10,
+            "toDx": 16,
+            "height": [40, 36]
+          },
+          "texts": [
+            {
+              "str": "TÚ DIRIGES SU EJÉRCITO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [80, 164],
+              "to": [86, 164]
+            }
+          }
+        },
+        {
+          "name": "deposito",
+          "seconds": 2.6,
+          "hud": true,
+          "time": 0.42,
+          "stock": {
+            "food": 300,
+            "wood": 200,
+            "stone": 200
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "anchor": "base",
+              "dx": 10,
+              "dz": -10,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "mill",
+              "anchor": "base",
+              "dx": 16,
+              "dz": -14,
+              "from": 0.3,
+              "to": 1
+            }
+          ],
+          "rts": {
+            "anchor": "base",
+            "dx": 14,
+            "dz": -12,
+            "height": [40, 38]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA EL DEPÓSITO DEL EJÉRCITO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "qollqas",
+          "seconds": 2.6,
+          "hud": true,
+          "time": 0.42,
+          "phases": [
+            [0, "alzamiento"],
+            [0.55, "qollqas"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [68, 196],
+              "to": [76, 192],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "at": [80, 194],
+            "to": [82, 192],
+            "height": [40, 36]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA LAS QOLLQAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "honderos",
+          "seconds": 2.6,
+          "time": 0.36,
+          "warmup": 1.2,
+          "rows": [
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 14,
+              "at": [90, 170],
+              "to": [96, 170],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 8,
+              "at": [108, 170],
+              "to": [104, 170],
+              "order": "hold",
+              "immortal": true
+            }
+          ],
+          "clearLens": true,
+          "eye": [
+            [86, 2.4, 176],
+            [87, 2.6, 175]
+          ],
+          "look": [
+            [102, 3, 169],
+            [102, 3.4, 169]
+          ],
+          "fov": 42,
+          "texts": [
+            {
+              "str": "LANZA PIEDRAS ENCENDIDAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "llamas",
+          "preset": "cusco_llamas",
+          "seconds": 2.8,
+          "grade": "night",
+          "texts": [
+            {
+              "str": "INCENDIA LOS TECHOS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "sacsay",
+          "seconds": 2.8,
+          "time": 0.36,
+          "warmup": 0.6,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 20,
+              "at": [160, 158],
+              "to": [158, 148],
+              "order": "move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [152, 158],
+              "to": [152, 148],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [160, 26, 178],
+            [158, 20, 172]
+          ],
+          "look": [
+            [158, 4, 148],
+            [158, 6, 142]
+          ],
+          "fov": 48,
+          "texts": [
+            {
+              "str": "TOMA SACSAYHUAMÁN",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "jinetes",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.38,
+          "warmup": 0.8,
+          "rows": [
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 12,
+              "at": [158, 140],
+              "to": [158, 140],
+              "order": "hold",
+              "select": true
+            },
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 10,
+              "at": [158, 146],
+              "to": [162, 154],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "cavalry",
+              "owner": 1,
+              "count": 8,
+              "at": [166, 164],
+              "to": [158, 142],
+              "order": "attack_move"
+            }
+          ],
+          "rts": {
+            "at": [158, 138],
+            "to": [158, 136],
+            "height": [42, 40]
+          },
+          "texts": [
+            {
+              "str": "RESISTE A LOS JINETES",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "pircas",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.4,
+          "phases": [
+            [0, "pircas_obras"],
+            [0.6, "pircas"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [102, 190],
+              "to": [106, 188],
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "cavalry",
+              "owner": 1,
+              "count": 5,
+              "at": [134, 188],
+              "to": [116, 188],
+              "order": "attack_move"
+            }
+          ],
+          "rts": {
+            "at": [114, 190],
+            "to": [114, 188],
+            "height": [40, 38]
+          },
+          "texts": [
+            {
+              "str": "CAVA HOYOS CONTRA LOS CABALLOS",
+              "font": "display",
+              "size": 58,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "cerco",
+          "seconds": 3,
+          "time": 0.34,
+          "missionFires": true,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 16,
+              "anchor": "site",
+              "dx": -36,
+              "dz": 0,
+              "toDx": 16,
+              "order": "move"
+            },
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 16,
+              "anchor": "site",
+              "dx": 0,
+              "dz": -32,
+              "toDz": 14,
+              "order": "move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 10,
+              "anchor": "site",
+              "dx": -30,
+              "dz": 18,
+              "toDx": 14,
+              "toDz": -6,
+              "order": "move"
+            }
+          ],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 62,
+              "height": 32,
+              "azimuth": 140
+            },
+            "to": {
+              "dist": 52,
+              "height": 26,
+              "azimuth": 152
+            }
+          },
+          "fov": 46,
+          "v": {
+            "keep": true
+          },
+          "texts": [
+            {
+              "str": "CIERRA EL CERCO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.37,
+          "warmup": 1.6,
+          "hero": {
+            "tag": "manco_inca",
+            "at": [90, 176],
+            "to": [110, 176],
+            "order": "attack_move"
+          },
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 28,
+              "at": [94, 176],
+              "to": [114, 176],
+              "order": "attack_move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 12,
+              "at": [84, 178],
+              "to": [100, 178],
+              "order": "attack_move"
+            },
+            {
+              "kind": "cavalry",
+              "owner": 1,
+              "count": 14,
+              "at": [114, 176],
+              "to": [90, 176],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 14,
+              "at": [120, 176],
+              "to": [96, 176],
+              "order": "attack_move"
+            }
+          ],
+          "clearLens": true,
+          "eye": [
+            [108, 16, 202],
+            [102, 4, 189]
+          ],
+          "look": [
+            [100, 2, 176],
+            [101, 2.6, 177]
+          ],
+          "fov": 44,
+          "texts": [
+            {
+              "str": "¿SOSTENDRÁS EL CERCO?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.2",
+              "pop": true,
+              "delay": 2.6
+            }
+          ],
+          "v": {
+            "eye": [
+              [110, 10, 196],
+              [108, 4, 188]
+            ],
+            "look": [
+              [106, 2, 176],
+              [106, 2.6, 176]
+            ],
+            "fov": 60
+          }
+        },
+        {
+          "name": "retirada",
+          "seconds": 6,
+          "time": 0.46,
+          "warmup": 0.6,
+          "hero": {
+            "tag": "manco_inca",
+            "at": [52, 100],
+            "to": [36, 66],
+            "order": "move"
+          },
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 20,
+              "at": [56, 106],
+              "to": [40, 72],
+              "order": "move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [60, 112],
+              "to": [44, 78],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [66, 4, 120],
+            [70, 20, 130]
+          ],
+          "look": [
+            [50, 2, 96],
+            [44, 3, 84]
+          ],
+          "fov": 46
+        }
+      ]
+    }
+  }
+}

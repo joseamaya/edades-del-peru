@@ -69,6 +69,7 @@
     "capture:sites": "node scripts/capture_site_review.mjs",
     "shot": "node scripts/screenshot.mjs",
     "record": "node scripts/record_mission.mjs",
+    "video": "node video/video.mjs",
     "trailer:mission": "node scripts/mission_trailers_all.mjs --one",
     "trailer:missions": "node scripts/mission_trailers_all.mjs",
     "trailer:capture": "node scripts/mission_trailer.mjs",
