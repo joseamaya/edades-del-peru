@@ -9,6 +9,7 @@ import {
   ResourceKind,
   MapType,
   type CombatStance,
+  type ResourceKey,
 } from '../core/types';
 import type { GeographicRegion, MapOverrides, TreeVariant } from '../model/defs/profiles';
 import type { PortraitId } from '../model/defs/commanders';
@@ -802,6 +803,13 @@ export interface MissionDef {
   commanderRoles?: Partial<Record<PortraitId, string>>;
   /** Period-appropriate building icons that override the global defaults (e.g. Caral's neutral farm). */
   buildingIcons?: Partial<Record<BuildingKind, string>>;
+  /**
+   * Player-facing resource labels for this scenario: Moche's huacas are adobe, so its `stone` slot is
+   * clay, not the grey stone of a quarry.
+   */
+  resourceNames?: Partial<Record<ResourceKey, string>>;
+  /** Icons paired with `resourceNames`, used by the HUD and the node tooltips. */
+  resourceIcons?: Partial<Record<ResourceKey, string>>;
   /**
    * If set, only these technologies may be researched in the match. An empty list means no research
    * (a fixed-force battle or a base-less opening such as Tambotoco).

@@ -169,8 +169,13 @@ describe('Moche model mission', () => {
 
     // Act III: the city's houses, workshops and stored food, then the Sol's summit.
     expect(mission.getObjectiveState('a3_viviendas')).toBe('activo');
-    build(game, BuildingKind.HOUSE, 6);
+    // One workshop circle at a time: the textile workshop waits for the ceramic one.
+    expect(mission.getObjectiveState('a3_taller_textil')).toBe('pendiente');
     build(game, BuildingKind.SMELTER, 1);
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a3_taller_ceramica')).toBe('completed');
+    expect(mission.getObjectiveState('a3_taller_textil')).toBe('activo');
+    build(game, BuildingKind.HOUSE, 6);
     build(game, BuildingKind.SAWMILL, 1);
     game.players[0].resources.food = 2000;
     tick(mission, 2);

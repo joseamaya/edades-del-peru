@@ -80,6 +80,7 @@ import {
   Team,
   RESOURCE_KEYS,
   ResourceKind,
+  type ResourceKey,
   type MapType,
 } from '../core/types';
 import { getCiv } from '../model/defs/civs';
@@ -91,7 +92,14 @@ import { createFowUniforms, applyFowToObject } from '../rendering/FowMaterial';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
 import { BuildContext, disposeModel, clearModelCaches } from '../model/ProceduralModel';
 import { clearTextureCache } from '../rendering/Textures';
-import { CAMERA_SPEED_SCALE, DEFAULT_SETTINGS, GameSettings, OPENING_BASE_CLEARANCE, STARTING_BANKS } from './Config';
+import {
+  CAMERA_SPEED_SCALE,
+  DEFAULT_SETTINGS,
+  GameSettings,
+  OPENING_BASE_CLEARANCE,
+  RESOURCE_INFO,
+  STARTING_BANKS,
+} from './Config';
 import { QualityGovernor } from './QualityGovernor';
 import {
   applyMapOverrides,
@@ -172,6 +180,8 @@ const INTRO_CAMERA = { offset: 34, fromHeight: 52, toZoom: 30, seconds: 2.6 } as
 const DROUGHT_SECONDS = 40;
 /** Drought level change that deserves a farm-yield rescale (about half a dozen steps per ramp). */
 const DROUGHT_YIELD_STEP = 0.05;
+/** `?rings=all` draws every active objective ring instead of the focused one (the old behaviour). */
+const ALL_RINGS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('rings') === 'all';
 /** Keep guaranteed fishing searches inside the authored river and map edge. */
 
 export class Game {
@@ -1166,6 +1176,17 @@ export class Game {
   /** Name of one entity: a tagged named character keeps their name instead of the generic unit kind. */
   unitNameFor(unit: Pick<Unit, 'kind' | 'owner' | 'tag'>): string {
     return namedEntityName(unit.tag, this.unitName(unit.kind, unit.owner));
+  }
+
+  /**
+   * Player-facing resource label and icon, with the running mission's scoped override: Moche's adobe
+   * huacas call the stone slot clay, while every other map keeps the generic names.
+   */
+  resourceInfo(key: ResourceKey): { name: string; icon: string } {
+    return {
+      name: this.missionDef?.resourceNames?.[key] ?? RESOURCE_INFO[key].name,
+      icon: this.missionDef?.resourceIcons?.[key] ?? RESOURCE_INFO[key].icon,
+    };
   }
 
   /** Find the nearest solid land to a point (for scripted spawns). */
@@ -2723,7 +2744,10 @@ export class Game {
     const running = this.runtime.update(dt, time);
     if (!this.headless) this.updateAudio();
     if (this.missionRings) {
-      this.missionRings.sync(this.mission?.activeGoals() ?? []);
+      // One ring at a time by default (the focused goal); `?rings=all` restores every active marker.
+      const focused = this.mission?.focusedGoal();
+      const goals = ALL_RINGS ? (this.mission?.activeGoals() ?? []) : focused ? [focused] : [];
+      this.missionRings.sync(goals);
       this.missionRings.pulse(time);
     }
     return running;

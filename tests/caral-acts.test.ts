@@ -28,6 +28,11 @@ function stubGame() {
     ),
     buildings: new Map(),
     buildingName: (kind: BuildingKind) => (kind === BuildingKind.MILL ? 'Depósito comunal' : String(kind)),
+    resourceInfo: (key: string) => ({
+      name:
+        ({ food: 'Comida', wood: 'Madera', silver: 'Plata', stone: 'Piedra' } as Record<string, string>)[key] ?? key,
+      icon: '',
+    }),
     canalOpen: false,
     sitePhase: 'in_use' as CaralMayorPhase,
     sitePhasePlan: CARAL_PHASE_PLAN,

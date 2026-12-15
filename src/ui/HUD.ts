@@ -32,7 +32,7 @@ import { uniqueTechsForCiv, uniqueUnitGapForCiv, uniqueUnitsForCiv } from '../mo
 import { ERA_DEFS } from '../model/defs/eras';
 import { PERIODS, getPeriod } from '../model/defs/periods';
 import { civsForPeriod, getCiv } from '../model/defs/civs';
-import { RESOURCE_INFO, MAP_LABEL, GameSettings, CAMERA_SPEED_SCALE, STARTING_RESOURCES } from '../core/Config';
+import { MAP_LABEL, GameSettings, CAMERA_SPEED_SCALE, STARTING_RESOURCES } from '../core/Config';
 import { formatNumber, formatStat } from '../util/math';
 import { LABEL_COLORS, LABEL_OPACITY } from '../rendering/MapLabels';
 import { t } from '../i18n';
@@ -650,6 +650,13 @@ const CSS = /* css */ `
   #ed-objectives .obj-sec { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-dim); }
   #ed-objectives .obj-sec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232,195,106,.35), transparent); }
   #ed-objectives .obj { gap: 9px; padding: 4px 0; color: #eae2cc; }
+  #ed-objectives .obj[data-obj] { cursor: pointer; }
+  #ed-objectives .obj[data-obj]:hover .ttl { text-decoration: underline dotted rgba(232,195,106,.6); }
+  #ed-objectives .obj.focused .mark { box-shadow: 0 0 0 1px var(--gold), 0 0 8px rgba(232,195,106,.5); }
+  #ed-objectives details.obj-more { margin-top: 2px; }
+  #ed-objectives details.obj-more > summary { cursor: pointer; list-style: none; padding: 3px 0; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold-dim); }
+  #ed-objectives details.obj-more > summary::-webkit-details-marker { display: none; }
+  #ed-objectives details.obj-more[open] > summary { color: var(--gold); }
   #ed-objectives .obj .mark { display: grid; place-items: center; min-width: 20px; width: 20px; height: 20px; margin-top: -1px; border-radius: 50%; color: var(--gold);
     background: radial-gradient(circle, rgba(232,195,106,.18), rgba(8,7,5,.6) 70%); box-shadow: 0 0 0 1px rgba(232,195,106,.45); }
   #ed-objectives .obj .mark svg { width: 12px; height: 12px; }
@@ -1025,7 +1032,7 @@ export class HUD {
     logo.innerHTML = `<svg viewBox="0 0 32 32" fill="none"><path d="M16 3l2.6 7.8L26 13l-7.4 2.2L16 23l-2.6-7.8L6 13l7.4-2.2z" fill="#e8c36a"/><path d="M16 18v9M12 27h8" stroke="#e8c36a" stroke-width="1.6"/></svg> ${t('app.title')}`;
     top.appendChild(logo);
     for (const k of RESOURCE_KEYS) {
-      const info = RESOURCE_INFO[k];
+      const info = this.game.resourceInfo(k);
       const res = this.el('div', 'ed-res');
       res.id = 'ed-res-' + k;
       res.innerHTML = `<span class="res-icon">${info.icon}</span><span class="res-val">0</span>`;
@@ -1205,6 +1212,22 @@ export class HUD {
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
+    // A row click focuses its ring: one marker at a time, the player picks which.
+    const focusRow = (row: HTMLElement): void => {
+      this.game.mission?.setFocusedObjective(row.dataset.obj ?? null);
+      this.objSignature = '';
+    };
+    this.objListEl.addEventListener('click', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.obj[data-obj]');
+      if (row) focusRow(row);
+    });
+    this.objListEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.obj[data-obj]');
+      if (!row) return;
+      e.preventDefault();
+      focusRow(row);
+    });
   }
 
   private buildDialogue(): void {
@@ -1292,23 +1315,30 @@ export class HUD {
       progress: item.state === 'activo' ? mis.getObjectiveProgress(item.def.id) : null,
     }));
     const now = performance.now();
+    const focusedId = mis.focusedObjectiveId();
     // Re-render only when something visible changes, so the archive's open state is not lost.
-    const signature = rows
-      .map((row) => {
-        const p = row.progress;
-        // Time goals rebuild once per displayed second, not on every tick.
-        const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-        return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}` : ''}`;
-      })
-      .join('|');
+    const signature =
+      `${focusedId}#` +
+      rows
+        .map((row) => {
+          const p = row.progress;
+          // Time goals rebuild once per displayed second, not on every tick.
+          const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
+          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}` : ''}`;
+        })
+        .join('|');
     const lingering = rows.filter(
       (row) => row.state === 'completed' && now - (this.objDoneAt.get(row.def.id) ?? -Infinity) < OBJ_LINGER_MS,
     );
     if (`${signature}#${lingering.map((row) => row.def.id).join(',')}` === this.objSignature) return;
     this.objSignature = `${signature}#${lingering.map((row) => row.def.id).join(',')}`;
-    const archiveDetails = this.objListEl.querySelector('details');
+    const archiveDetails = this.objListEl.querySelector<HTMLDetailsElement>('details.obj-archive');
     const archiveWasOpen = archiveDetails?.open ?? false;
     const archiveScroll = archiveDetails?.scrollTop ?? 0;
+    const moreOpen = new Map<string, boolean>();
+    this.objListEl.querySelectorAll<HTMLDetailsElement>('details.obj-more').forEach((d) => {
+      moreOpen.set(d.dataset.more ?? '', d.open);
+    });
     const currentScroll = (this.objListEl.querySelector('.obj-current') as HTMLElement | null)?.scrollTop ?? 0;
     // Only a goal announced as met during play lingers; one loaded or set already met goes straight to
     // the archive.
@@ -1317,21 +1347,34 @@ export class HUD {
     const current = rows.filter((row) => row.state === 'activo' || row.state === 'pendiente' || fresh(row));
     const done = rows.filter((row) => !current.includes(row));
     const rowHtml = (row: (typeof rows)[number]): string => {
+      const open = row.state === 'activo' || row.state === 'pendiente';
       const cls = [
         row.state === 'completed' ? 'done' : row.state === 'failed' ? 'failed' : '',
         row.def.optional ? 'optional' : '',
+        row.def.id === focusedId ? 'focused' : '',
       ]
         .filter(Boolean)
         .join(' ');
       const mark = row.state === 'completed' ? '✔' : row.state === 'failed' ? '✖' : objectiveIcon(row.def.kind);
       // The act heads the panel and the section says a goal is secondary: neither repeats on the line.
       const title = row.title.replace(ACT_TITLE, '').replace(t('hud.objectives.optionalSuffix'), '').trim();
-      return `<div class="obj ${cls}"><span class="mark">${mark}</span><div class="txt"><span class="ttl">${title}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
+      // An open row focuses its ring when clicked; a finished one only stays in the archive.
+      const focus =
+        open && mis.hasGroundMarker(row.def.id) ? ` data-obj="${row.def.id}" tabindex="0" role="button"` : '';
+      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${title}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
     };
     const main = current.filter((row) => !row.def.optional);
     const bonus = current.filter((row) => row.def.optional);
-    const section = (label: string, list: typeof current): string =>
-      list.length ? `<div class="obj-sec">${label}</div>${list.map(rowHtml).join('')}` : '';
+    // The panel always keeps one goal open, even when nothing draws a ring (a research or inspect goal).
+    const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
+    const freshRows = current.filter((row) => fresh(row) && row !== focusRow);
+    const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
+    // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
+    // finished ones.
+    const more = (key: string, label: string, list: typeof current): string =>
+      list.length
+        ? `<details class="obj-more" data-more="${key}"${moreOpen.get(key) ? ' open' : ''}><summary>${label} · ${list.length}</summary>${list.map(rowHtml).join('')}</details>`
+        : '';
     // The heading names the current act: the latest one among the main goals (an earlier act's bonus goal
     // may still be open), or among the bonus goals when no main goal is left.
     const actOf = (list: typeof current): string | undefined =>
@@ -1348,14 +1391,21 @@ export class HUD {
       : '';
     // The current goals live in their own region: expanding the archive never scrolls them away.
     this.objListEl.innerHTML =
-      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${section(
+      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${
+        focusRow ? rowHtml(focusRow) : ''
+      }${freshRows.map(rowHtml).join('')}${more(
+        'main',
         t('hud.objectives.main'),
-        main,
-      )}${section(t('hud.objectives.bonus'), bonus)}</div>` + archive;
+        rest.filter((row) => !row.def.optional),
+      )}${more(
+        'bonus',
+        t('hud.objectives.bonus'),
+        rest.filter((row) => row.def.optional),
+      )}</div>` + archive;
     // Size the active list first: its whole-row max-height changes how much room the archive gets, so a
     // scroll restored before it lands on a different row once the archive is long enough to scroll.
     this.syncObjectivesScroll();
-    const details = this.objListEl.querySelector('details');
+    const details = this.objListEl.querySelector<HTMLDetailsElement>('details.obj-archive');
     if (details) {
       // Force layout before restoring: Chromium clamps scrollTop on a node that has not received its
       // max-height yet, which silently reset the archive to the top on every objective refresh.
@@ -1443,6 +1493,10 @@ export class HUD {
    */
   private objectiveNeeds(p: ObjectiveProgress): string {
     const parts: string[] = [];
+    const resourceName = (key: keyof Resources, lower = false): string => {
+      const name = this.game.resourceInfo(key).name;
+      return lower ? name.toLowerCase() : name;
+    };
     if (p.crew) {
       const { current, need, unitKind } = p.crew;
       const text = unitKind
@@ -1463,7 +1517,7 @@ export class HUD {
       parts.push(
         `<span class="upkeep">${t('hud.objective.upkeep', {
           amount: String(p.upkeep.perSecond).replace('.', ','),
-          resource: t(`resource.${p.upkeep.resource}`).toLowerCase(),
+          resource: resourceName(p.upkeep.resource, true),
         })}</span>`,
       );
     for (const s of p.stock ?? [])
@@ -1471,7 +1525,7 @@ export class HUD {
         `<span class="upkeep${s.have < s.need ? ' short' : ''}">${t('hud.objective.stock', {
           have: s.have,
           need: s.need,
-          resource: t(`resource.${s.resource}`),
+          resource: resourceName(s.resource),
         })}</span>`,
       );
     for (const m of p.materials ?? [])
@@ -1479,7 +1533,7 @@ export class HUD {
         `<span class="upkeep">${t('hud.objective.material', {
           left: m.left,
           total: m.total,
-          resource: t(`resource.${m.resource}`).toLowerCase(),
+          resource: resourceName(m.resource, true),
         })}</span>`,
       );
     return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
@@ -2085,7 +2139,7 @@ export class HUD {
   private costText(cost: Partial<Resources>): string {
     const parts: string[] = [];
     for (const k of RESOURCE_KEYS) {
-      if (cost[k] && cost[k]! > 0) parts.push(`${RESOURCE_INFO[k].icon}${cost[k]}`);
+      if (cost[k] && cost[k]! > 0) parts.push(`${this.game.resourceInfo(k).icon}${cost[k]}`);
     }
     return parts.join(' ');
   }
@@ -2152,15 +2206,16 @@ export class HUD {
       const amount = heritage.operationAmount ?? 50;
       const resource = heritage.operationResource ?? 'silver';
       this.addCommand(
-        t('hud.heritage.offering', { amount, resource: RESOURCE_INFO[resource].name.toLowerCase() }),
+        t('hud.heritage.offering', { amount, resource: this.game.resourceInfo(resource).name.toLowerCase() }),
         () => this.game.makeOffering(heritage.id),
       );
     }
     if (heritage.operation === 'trade' && !delivery) {
       const amount = heritage.operationAmount ?? 50;
       const resource = heritage.operationResource ?? 'silver';
-      this.addCommand(t('hud.heritage.trade', { amount, resource: RESOURCE_INFO[resource].name.toLowerCase() }), () =>
-        this.game.makeTrade(heritage.id),
+      this.addCommand(
+        t('hud.heritage.trade', { amount, resource: this.game.resourceInfo(resource).name.toLowerCase() }),
+        () => this.game.makeTrade(heritage.id),
       );
     }
     // A barter partner (Lurihuasi): the store's merchants make the trips, the card only sends them.
@@ -2170,7 +2225,7 @@ export class HUD {
       const merchants = this.game.merchantCount(heritage.id);
       const label = t('hud.heritage.barterButton', {
         amount: step,
-        resource: RESOURCE_INFO[barter.resource].name.toLowerCase(),
+        resource: this.game.resourceInfo(barter.resource).name.toLowerCase(),
         back: barterLabel(barterReturn(barter.returns, 1)),
         trading: merchants.trading,
       });
@@ -2192,7 +2247,7 @@ export class HUD {
       const gate = this.game.deliveryGate(heritage.id);
       const label = t('hud.heritage.deliver', {
         amount: gate.amount,
-        resource: RESOURCE_INFO[resource].name.toLowerCase(),
+        resource: this.game.resourceInfo(resource).name.toLowerCase(),
         done: delivery.delivered,
         total: delivery.def.count ?? 0,
       });
@@ -2205,7 +2260,7 @@ export class HUD {
             ? t('hud.heritage.deliverAway')
             : t('hud.heritage.deliverShort', {
                 amount: gate.missing,
-                resource: RESOURCE_INFO[resource].name.toLowerCase(),
+                resource: this.game.resourceInfo(resource).name.toLowerCase(),
               });
         this.addCommand(`${label} · ${reason}`, () => {}, '', { disabled: true });
       }
@@ -2474,7 +2529,7 @@ export class HUD {
             ? t(u.kind === UnitKind.MERCHANT ? 'hud.unit.carryingLoad' : 'hud.unit.carrying', {
                 amount: Math.floor(carry),
                 max: u.maxCarry,
-                resource: RESOURCE_INFO[u.carriedResource()].name.toLowerCase(),
+                resource: this.game.resourceInfo(u.carriedResource()).name.toLowerCase(),
               })
             : '',
       });
@@ -2619,7 +2674,7 @@ export class HUD {
 
     if (b.kind === BuildingKind.MARKET) {
       for (const resource of ['food', 'wood', 'stone'] as const) {
-        const info = RESOURCE_INFO[resource];
+        const info = this.game.resourceInfo(resource);
         const buy = this.game.marketQuote(b.owner, resource, 'buy');
         const sell = this.game.marketQuote(b.owner, resource, 'sell');
         const silver = this.game.players[b.owner]?.resources.silver ?? 0;

@@ -66,6 +66,8 @@ export class Mission {
   /** Count of matching buildings standing when each `newOnly` build objective activated. */
   private buildBaseline = new Map<string, number>();
   private stalledHolds = new Set<string>();
+  /** The objective the player focused from the HUD; null follows the automatic pick. */
+  private focusId: string | null = null;
   /** Activations a one-shot trigger requested before their `requires` prerequisite completed. */
   private deferredActivations = new Map<string, boolean>();
   private delivered = new Map<string, number>();
@@ -96,41 +98,78 @@ export class Mission {
           this.objState.get(o.id) === 'activo' ||
           this.objState.get(o.id) === 'completed' ||
           this.objState.get(o.id) === 'failed' ||
-          (o.awaitsCall === true &&
-            this.objState.get(o.id) === 'pendiente' &&
-            (!o.requires || this.objState.get(o.requires) === 'completed')),
+          // A pending call is listed only once every gate lets it start.
+          (o.awaitsCall === true && this.canActivateObjective(o.id)),
       )
       .map((o) => ({ def: o, state: this.objState.get(o.id) as ObjState }));
   }
 
   /**
-   * Active objectives with a ground point, for the world markers: `reach`/`hold` (the tutorial text "hasta la
-   * marca del valle" only makes sense if the marker is drawn), and `build` with a location and each unbuilt
-   * `network` node, so the player sees where the building has to stand. Without the ring a "build the fair
-   * beside the temple" goal reads as anywhere near it, and a building outside the radius never counts.
+   * Ground markers of one objective, when it is open: `reach`/`hold` (the tutorial text "hasta la marca del
+   * valle" only makes sense if the marker is drawn), a located `build`/`gather`, the canal gate, and each
+   * unbuilt `network` node, so the player sees where the building has to stand. Without the ring a "build
+   * the fair beside the temple" goal reads as anywhere near it, and a building outside the radius never
+   * counts.
    */
-  activeGoals(): MissionGoal[] {
-    const goals: MissionGoal[] = [];
-    for (const o of this.def.objectives) {
-      if (this.objState.get(o.id) !== 'activo' && !this.offeredAtCard(o)) continue;
-      if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather')) {
-        const p = this.resolvePoint(o.pos);
-        const progress =
-          o.kind === 'hold' && o.time ? Math.min(1, (this.holdTimers.get(o.id) ?? 0) / (o.time ?? 1)) : undefined;
-        goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? (o.kind === 'build' ? 12 : 8), progress });
-      } else if ((o.kind === 'canal_open' || o.kind === 'canal_closed') && this.game.canalSite) {
-        // The canal gate is the place to act on, even when the goal itself has no position.
-        const p = o.pos ? this.resolvePoint(o.pos) : this.game.canalSite;
-        goals.push({ id: o.id, x: p.x, z: p.z, radius: o.radius ?? 8 });
-      } else if (o.kind === 'network' && o.nodes) {
-        o.nodes.forEach((node, i) => {
-          const p = this.resolvePoint(node);
-          if (this.builtAt(o, p)) return;
-          goals.push({ id: `${o.id}:${i}`, x: p.x, z: p.z, radius: o.radius ?? 12 });
-        });
-      }
+  private goalsOf(o: ObjectiveDef): MissionGoal[] {
+    if (this.objState.get(o.id) !== 'activo' && !this.offeredAtCard(o)) return [];
+    if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather')) {
+      const p = this.resolvePoint(o.pos);
+      const progress =
+        o.kind === 'hold' && o.time ? Math.min(1, (this.holdTimers.get(o.id) ?? 0) / (o.time ?? 1)) : undefined;
+      return [{ id: o.id, x: p.x, z: p.z, radius: o.radius ?? (o.kind === 'build' ? 12 : 8), progress }];
     }
+    if ((o.kind === 'canal_open' || o.kind === 'canal_closed') && this.game.canalSite) {
+      // The canal gate is the place to act on, even when the goal itself has no position.
+      const p = o.pos ? this.resolvePoint(o.pos) : this.game.canalSite;
+      return [{ id: o.id, x: p.x, z: p.z, radius: o.radius ?? 8 }];
+    }
+    if (o.kind !== 'network' || !o.nodes) return [];
+    const goals: MissionGoal[] = [];
+    o.nodes.forEach((node, i) => {
+      const p = this.resolvePoint(node);
+      if (this.builtAt(o, p)) return;
+      goals.push({ id: `${o.id}:${i}`, x: p.x, z: p.z, radius: o.radius ?? 12 });
+    });
     return goals;
+  }
+
+  /** Every ground marker of the open objectives, for the minimap and the `?rings=all` debug view. */
+  activeGoals(): MissionGoal[] {
+    return this.def.objectives.flatMap((o) => this.goalsOf(o));
+  }
+
+  /**
+   * The one objective the world ring follows: the player's pick while it is still open, else the first
+   * required goal with a ring (the panel's top row), else the first optional one. A campaign can stack
+   * four circles on the same ground; one ring plus the panel keeps each goal legible.
+   */
+  focusedObjectiveId(): string | null {
+    if (this.focusId) {
+      const picked = this.objective(this.focusId);
+      if (picked && this.goalsOf(picked).length > 0) return this.focusId;
+      this.focusId = null;
+    }
+    const candidates = this.def.objectives.filter((o) => this.goalsOf(o).length > 0);
+    return (candidates.find((o) => !o.optional) ?? candidates[0])?.id ?? null;
+  }
+
+  /** Focus one objective's ring (a HUD row click); null returns to the automatic pick. */
+  setFocusedObjective(id: string | null): void {
+    this.focusId = id;
+  }
+
+  /** The single ground marker the world draws, or null when the focused goal has no position. */
+  focusedGoal(): MissionGoal | null {
+    const id = this.focusedObjectiveId();
+    const o = id ? this.objective(id) : undefined;
+    return o ? (this.goalsOf(o)[0] ?? null) : null;
+  }
+
+  /** Whether an open objective has something to mark in the world (a HUD row can focus it). */
+  hasGroundMarker(id: string): boolean {
+    const o = this.objective(id);
+    return !!o && this.goalsOf(o).length > 0;
   }
 
   /**
@@ -139,6 +178,9 @@ export class Mission {
    */
   private offeredAtCard(o: ObjectiveDef): boolean {
     if (o.awaitsCall !== true || this.objState.get(o.id) !== 'pendiente') return false;
+    // A work turn waits for every gate, not only its first prerequisite: a ring on a call the card
+    // would refuse reads as "go here" and then does nothing.
+    if ((o.requiresAll ?? []).some((id) => this.objState.get(id) !== 'completed')) return false;
     if (!o.requires) return true;
     const before = this.objState.get(o.requires);
     // A monument card offers its work turn while the provisioning runs; other calls wait for it to finish.
@@ -487,7 +529,9 @@ export class Mission {
         o,
         resource === o.consume.resource && !o.consume.materials?.[resource]
           ? t('hud.toast.constructionStalled')
-          : t('hud.toast.workTurnNeedsMaterial', { resource: t(`resource.${resource}`).toLowerCase() }),
+          : t('hud.toast.workTurnNeedsMaterial', {
+              resource: this.game.resourceInfo(resource).name.toLowerCase(),
+            }),
       );
       return 0;
     }

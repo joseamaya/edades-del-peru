@@ -9,7 +9,6 @@ import type { Mission } from '../campaign/Mission';
 import type { ObjectiveDef } from '../campaign/types';
 import { distance2D } from '../util/math';
 import { getHeritageBuilding } from '../model/defs/heritage';
-import { RESOURCE_INFO } from './Config';
 import { t } from '../i18n';
 
 /** Whether a field card can take materials, and why it cannot (drives the HUD button too). */
@@ -260,7 +259,10 @@ export class SelectionController {
     if (amount <= 0) return false;
     const toast = (kind: 'away' | 'short' | 'none' | 'done', level: 'info' | 'success' | 'warning' | 'error') =>
       this.game.hud?.showToast(
-        t(`hud.heritage.${operation}.${kind}`, { amount, resource: RESOURCE_INFO[resource].name.toLowerCase() }),
+        t(`hud.heritage.${operation}.${kind}`, {
+          amount,
+          resource: this.game.resourceInfo(resource).name.toLowerCase(),
+        }),
         level,
       );
     if (!this.workerNear(where.at, where.radius)) {
@@ -278,7 +280,10 @@ export class SelectionController {
     }
     this.game.players[0].resources[resource] -= recorded;
     this.game.hud?.showToast(
-      t(`hud.heritage.${operation}.done`, { amount: recorded, resource: RESOURCE_INFO[resource].name.toLowerCase() }),
+      t(`hud.heritage.${operation}.done`, {
+        amount: recorded,
+        resource: this.game.resourceInfo(resource).name.toLowerCase(),
+      }),
       'success',
     );
     this.game.audio.uiClick?.();

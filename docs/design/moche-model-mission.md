@@ -69,20 +69,26 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   (`MissionCanal.path`), with the gate as the Act I mechanic (`canal_open`, heritage `moche_canal`) and an
   irrigation reach of 14 m, so where the player sows along the trace matters.
 - **Adobe chain (Caral pattern, Moche material).** Clay is gathered from the clay bank (the `stone` resource
-  slot of `well` nodes, relabelled by the mission's titles as adobes: there are no stone quarries for the
-  huacas). Three authored banks stand inside the `a2_arcilla` ring, so the circled ground always has clay to
-  dig whatever the seed scatters, and the map's resource weights favour clay over the few silver mines. The
-  adobe yard is the working site; a 15 s mud turn with 2 workers consumes wood, then the Depósito (`MILL`)
-  holds the works' stock. Each monumental turn is a `hold` with `consume.materials` from the Depósito and
+  slot of `well` nodes: there are no stone quarries for the huacas). The HUD and the node tooltip call the
+  slot «Arcilla» here (`resourceNames`/`resourceIcons`), while the mission's titles speak of adobes. Three
+  authored banks stand inside the `a2_arcilla` ring, so the circled ground always has clay to dig whatever
+  the seed scatters, and the map's resource weights favour clay over the few silver mines. The adobe yard is
+  the working site; a 15 s mud turn with 2 workers consumes wood, then the Depósito (`MILL`) holds the
+  works' stock. Each monumental turn is a `hold` with `consume.materials` from the Depósito and
   `raisesPhase`; an empty store pauses the turn without resetting or double-charging it. Crew sizes (4–5
   workers) stand for the cuadrillas.
+- **One ring at a time.** The HUD keeps one objective in focus (the panel's top row, or the row the player
+  clicks) and the world draws only that goal's ground ring; the rest wait under a fold. `?rings=all` restores
+  every ring for debugging. A work turn's ring also waits for its whole `requiresAll` gate, so a card that
+  would refuse the call does not ask the player to walk there.
 - **Works turns.** Luna fill (60 adobes, 20 wood), Templo Nuevo (80/30, 5 workers), Sol first body
   (60/20), Sol summit (80/30, 5 workers), frieze renovation (70/35, 5 workers). Quantities are game
   numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller.
 - **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`; the barracks is the
   «Casa del guerrero», the arsenal the «Taller metalúrgico» and the market the «Plaza de intercambio».
   They are representative: they keep the engine's generic dropsite functions under craft names, and the
-  "goods" are the workshop objectives that gate the exchange, not a separate goods ledger.
+  "goods" are the workshop objectives that gate the exchange, not a separate goods ledger. The two
+  workshops share one ground spot, so the textile one opens only once the ceramic one stands.
 - **Exchange.** No silver hand-over: the exchange is a 20 s caravan hold (`UnitKind.CARAVAN`, 2 units) at the
   urban core. The "basket" is the set of workshop objectives (ceramic, textile, metallurgy) plus the
   ceremony and the Plaza de intercambio; the caravans themselves cost food and a little silver. No hidden
