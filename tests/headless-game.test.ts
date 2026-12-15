@@ -403,6 +403,30 @@ describe('headless authored-site collision', () => {
   });
 });
 
+describe('Moche clay bank', () => {
+  it('guarantees clay inside the ring the adobe goal draws', () => {
+    const game = headlessMission('m3_moche_recuay');
+    try {
+      const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
+      const clay = mission.objectives.find((o) => o.id === 'a2_arcilla')!;
+      const at = clay.pos!;
+      const radius = clay.radius ?? 0;
+      const authored = mission.layout?.quarries ?? [];
+      expect(authored.length).toBeGreaterThan(0);
+      const wells = [...game.resourceNodes.values()].filter(
+        (n) => n.kind === 'well' && !n.dead && Math.hypot(n.pos.x - at.dx, n.pos.z - at.dz) <= radius,
+      );
+      // The stone slot is the adobes' clay: the ring must never be an empty circle.
+      expect(wells.length).toBeGreaterThanOrEqual(authored.length);
+      // The authored banks are the large outcrops; the scattered stone stays small.
+      expect(wells.filter((n) => n.scale > 1).length).toBe(authored.length);
+    } finally {
+      game.destroy();
+      setAutoStart(true);
+    }
+  });
+});
+
 describe('heritage card availability', () => {
   it('offers Chavín’s plaza and portada cards before their monuments stand', () => {
     const game = headlessMission('m2_chavin');

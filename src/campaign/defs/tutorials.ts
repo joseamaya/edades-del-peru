@@ -185,13 +185,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'arcilla',
-        text: 'Las huacas son de adobe: extrae arcilla y tierra de las canteras del tendal (el círculo dorado al sur de las huacas), no de canteras de piedra.',
+        text: 'Las huacas son de adobe: extrae arcilla y tierra de la cantera marcada (el círculo dorado del mapa), no de canteras de piedra.',
         gateObjective: 'a2_arcilla',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_arcilla' },
       },
       {
         id: 'barro',
-        text: 'Lleva dos obreros al tendal y mantén el círculo: preparan el barro y moldean la primera hornada. Los adobes se secan al sol.',
+        text: 'Lleva dos obreros a la cantera y mantén el círculo: preparan el barro y moldean la primera hornada. Los adobes se secan al sol.',
         gateObjective: 'a2_barro',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_barro' },
       },
