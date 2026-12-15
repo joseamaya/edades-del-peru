@@ -12,17 +12,19 @@ import { KILLKE_KIT_FOOTPRINTS } from './tambotocoCity';
  * The phases follow the mission's acts:
  * - `killke`: the town and its old Inticancha, the Killke shrine Tambotoco ends on.
  * - `defences`: the player's pircas stand across the Carmenca approach and the stone heap is used up (Act I).
- * - `rebuild_works`: years later the old shrine is gone and the new House of the Sun goes up, with the masons'
- *   yard beside it.
+ * - `desmonte`: the old shrine and its enclosure are taken down; the plan and the rubble remain.
+ * - `acopio`: the masons' yard stands while the stone is dressed and stacked.
+ * - `muros`: the new enclosure goes up on the old plan.
+ * - `recintos`: the halls rise inside the enclosure.
  * - `coricancha`: the House of the Sun stands finished.
  *
- * Positions are authored in world metres on the 256 m map, mirrored like the rest of the field (`chancaPoint`),
+ * Positions are authored in world metres on the shared 256 m field, mirrored like the rest of it (`chancaPoint`),
  * and stretched onto the 320 m map (`yahuarPoint`); the offsets round each anchor keep their size. The base
  * pampa is a 5 m plateau; the House of the Sun sits on the 3 m terrace east of it, its gateway facing the
  * plaza.
  */
 export const YAHUAR_PHASE_PLAN: SitePhasePlan = {
-  phases: ['killke', 'defences', 'rebuild_works', 'coricancha'],
+  phases: ['killke', 'defences', 'desmonte', 'acopio', 'muros', 'recintos', 'coricancha'],
   initial: 'killke',
 };
 
@@ -46,6 +48,18 @@ export const YAHUAR_STONE_YARD = yahuarPoint({ x: 217, z: 170 } as const);
 export const YAHUAR_CARMENCA = yahuarPoint({ x: 139, z: 142 } as const);
 /** The stone heap faces along the approach line (south-west to north-east). */
 const CARMENCA_YAW = Math.PI / 4;
+/** Unit vector along the Carmenca line: the approach comes from the north-west, the pircas cross it. */
+const CARMENCA_LINE = { x: 0.581, z: -0.814 } as const;
+/**
+ * The pirca points across the Carmenca approach, in world metres: six posts on the line, a gap in the middle
+ * for the gate the Cusco forces sally through. The player covers each with a wall segment (`network`).
+ */
+export const YAHUAR_PIRCA_NODES = [-15, -9, -3, 3, 9, 15].map((t) => ({
+  x: YAHUAR_CARMENCA.x + CARMENCA_LINE.x * t,
+  z: YAHUAR_CARMENCA.z + CARMENCA_LINE.z * t,
+}));
+/** Half-width of a pirca post: one 2.3 m segment covers it, two neighbouring posts stay a wall apart. */
+export const YAHUAR_PIRCA_NODE_RADIUS = 2.6;
 
 /**
  * One kancha of the Killke town: a walled compound of fieldstone runs (`kancha_wall`, 6 m each) round a narrow
@@ -156,9 +170,9 @@ const KANCHAS: readonly ArchPlacement[] = YAHUAR_KANCHAS.flatMap((k) =>
 
 /** The old Inticancha (the Killke shrine, walled round), the town's kanchas and the storehouses up the slope. */
 export const YAHUAR_KILLKE_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'shrine', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, until: 'rebuild_works' },
+  { asset: 'shrine', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, until: 'desmonte' },
   // The enclosure of the Sun round the shrine, its gateway west on the plaza; it goes with the old shrine.
-  ...kanchaLayout(YAHUAR_INTICANCHA, 0, { empty: true, w: 20, d: 18, until: 'rebuild_works' }),
+  ...kanchaLayout(YAHUAR_INTICANCHA, 0, { empty: true, w: 20, d: 18, until: 'desmonte' }),
   ...KANCHAS,
   ...[0, 1, 2, 3].map((k): ArchPlacement => ({
     asset: 'qollqa',
@@ -168,17 +182,37 @@ export const YAHUAR_KILLKE_LAYOUT: readonly ArchPlacement[] = [
   })),
 ];
 
-/** The House of the Sun going up on the old shrine's ground, then finished; the yard while it rises. */
+/**
+ * The House of the Sun through the rebuild: the plan and the rubble once the old shrine is down, the masons'
+ * yard while the stone is dressed, the enclosure, the halls, and the finished temple. Each piece stands in its
+ * own phase window, so the old building is gone before the new one appears.
+ */
 export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
+  // The replanning of the old ground: stakes, cord lines and the rubble of the shrine.
+  { asset: 'coricancha_plan', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, since: 'desmonte', until: 'muros' },
+  // The yard beside the works while the blocks are dressed and stacked.
+  { asset: 'stone_yard', ...YAHUAR_STONE_YARD, rotY: Math.PI, scale: ONE, since: 'acopio', until: 'recintos' },
+  // The enclosure at different courses, the gateway open.
+  { asset: 'coricancha_works', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, since: 'muros', until: 'recintos' },
+  // The halls rising inside the finished enclosure.
   {
-    asset: 'coricancha_works',
-    phaseAssets: { coricancha: 'coricancha' },
+    asset: 'coricancha_halls',
     ...YAHUAR_INTICANCHA,
     rotY: FACE_WEST,
     scale: ONE,
-    since: 'rebuild_works',
+    since: 'recintos',
+    until: 'coricancha',
   },
-  { asset: 'stone_yard', ...YAHUAR_STONE_YARD, rotY: Math.PI, scale: ONE, since: 'rebuild_works', until: 'coricancha' },
+  { asset: 'coricancha', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, since: 'coricancha' },
+  // The court before the gateway, laid when the new House of the Sun is in use.
+  {
+    asset: 'plaza',
+    ...at(YAHUAR_INTICANCHA_GATE, -8, 0),
+    rotY: 0,
+    scale: [0.35, 1, 0.5],
+    lift: 0.02,
+    since: 'recintos',
+  },
 ];
 
 /**
@@ -186,14 +220,16 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
  * the pircas stand. The pircas themselves are the player's: the workers raise them segment by segment (Act I).
  */
 export const YAHUAR_CARMENCA_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'stone_yard', ...at(YAHUAR_CARMENCA, 3, 4), rotY: CARMENCA_YAW, scale: ONE, until: 'defences' },
+  { asset: 'stone_yard', ...at(YAHUAR_CARMENCA, 14.25, -5.5), rotY: CARMENCA_YAW, scale: ONE, until: 'defences' },
 ];
 
 /** The House of the Sun blocks as one compound; the works block on the same plan. */
 const CORICANCHA_FOOTPRINT: ArchFootprint = { minX: -14, maxX: 14, minZ: -14.9, maxZ: 11 };
 export const YAHUAR_CUSCO_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   ...CUSCO_KIT_FOOTPRINTS,
+  coricancha_plan: CORICANCHA_FOOTPRINT,
   coricancha_works: CORICANCHA_FOOTPRINT,
+  coricancha_halls: CORICANCHA_FOOTPRINT,
   coricancha: CORICANCHA_FOOTPRINT,
   stone_yard: { minX: -4.2, maxX: 4.2, minZ: -2.7, maxZ: 3.2 },
 };
@@ -215,7 +251,15 @@ export const YAHUAR_CREWS = {
   townspeople: {
     route: [yahuarPoint({ x: 170, z: 150 }), yahuarPoint({ x: 186, z: 146 }), at(YAHUAR_INTICANCHA_GATE, -1, 0)],
     stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { killke: 5, defences: 5, coricancha: 6 } as Record<string, number>,
+    phases: {
+      killke: 5,
+      defences: 5,
+      desmonte: 3,
+      acopio: 4,
+      muros: 5,
+      recintos: 7,
+      coricancha: 9,
+    } as Record<string, number>,
   },
   masons: {
     // Along the lane between the works and the kancha south of them.
@@ -225,6 +269,6 @@ export const YAHUAR_CREWS = {
       yahuarPoint({ x: 196, z: 160.5, yaw: Math.PI }),
       yahuarPoint({ x: 214, z: 160.5, yaw: Math.PI }),
     ],
-    phases: { rebuild_works: 8 } as Record<string, number>,
+    phases: { acopio: 4, muros: 8, recintos: 8 } as Record<string, number>,
   },
 } as const;

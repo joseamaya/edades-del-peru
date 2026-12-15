@@ -68,14 +68,16 @@ function enemyWave(game: Game, before: Set<number>): Unit[] {
 }
 
 describe('Yahuar Pampa: the Chanca assault in period order', () => {
-  it('authors every Chanca column as a formed host with the barrage tactic', () => {
+  it('authors every Chanca column as a formed host with a period tactic', () => {
     const def = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
     const waves = def.triggers.flatMap((t) => t.effects).filter((fx) => fx.type === 'wave' && fx.owner === 1);
     expect(waves.length).toBeGreaterThanOrEqual(3);
+    const tactics = waves.map((fx) => (fx.type === 'wave' ? fx.tactic?.kind : undefined));
+    // Carmenca is the barrage, the west road a flanking wing, the south-west column a volley.
+    expect(tactics).toEqual(['barrage', 'flank', 'volley']);
     for (const fx of waves) {
       if (fx.type !== 'wave') continue;
       expect(fx.formation).toBe('host');
-      expect(fx.tactic?.kind).toBe('barrage');
       const men = fx.units.reduce((sum, u) => sum + u.count, 0);
       // The columns are two to three times the old six-to-nine men.
       expect(men).toBeGreaterThanOrEqual(14);
@@ -93,12 +95,12 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
         if (u.tag === 'cusi_yupanqui') u.pos.set(300, u.pos.y, 300);
         else u.takeDamage(1e6, -1);
       }
-      expect(game.mission!.runTrigger('t_pircas')).toBe(true);
+      expect(game.mission!.runTrigger('t_acceso')).toBe(true);
       const wave = enemyWave(game, before);
       expect(wave).toHaveLength(18);
       const slingers = wave.filter((u) => u.kind === UnitKind.MUSKETEER);
       const mass = wave.filter((u) => u.kind === UnitKind.SOLDIER);
-      const target = game.resolveMissionPoint({ ref: 'player', dx: -12, dz: 8 });
+      const target = game.resolveMissionPoint({ dx: 183.75, dz: 187.5 });
       const ahead = (list: Unit[]) =>
         list.reduce((sum, u) => sum + Math.hypot(u.pos.x - target.x, u.pos.z - target.z), 0) / list.length;
       // At the spawn the screen stands nearer the objective than the mass.
@@ -133,7 +135,7 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
     const game = headlessMission('m5_yahuar_pampa');
     try {
       step(game, 1);
-      game.mission!.runTrigger('t_pircas');
+      game.mission!.runTrigger('t_acceso');
       const save = game.mission!.toSave();
       expect(save.battleGroups).toHaveLength(1);
       expect(save.battleGroups![0].members).toHaveLength(18);

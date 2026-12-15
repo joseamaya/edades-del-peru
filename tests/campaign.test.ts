@@ -766,10 +766,10 @@ describe('campaign educational content', () => {
     const actTitles = m5.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
     expect(actTitles).toHaveLength(3);
     expect(actTitles[2]).toContain('transforma el mundo');
-    expect(m5.objectives.find((o) => o.id === 'obj_persecucion')?.optional).toBeUndefined();
+    expect(m5.objectives.find((o) => o.id === 'a3_ruta')?.optional).toBeUndefined();
     const counterattack = m5.objectives.find((o) => o.id === 'obj_kill')!;
     expect(counterattack.hidden).toBe(true);
-    expect(counterattack.requires).toBe('a2_cerros');
+    expect(counterattack.requires).toBe('a3_marcha');
   });
 
   it('opens every mission without an Act I card: the briefing already sets the scene, cards mark Acts II-IV', () => {

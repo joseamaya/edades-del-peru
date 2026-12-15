@@ -104,6 +104,11 @@ export const WARI_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   chambers: { minX: -7, maxX: 7, minZ: -5.05, maxZ: 5.05 },
   great_wall: { minX: -5, maxX: 5, minZ: -0.85, maxZ: 0.85 },
   stone_yard: { minX: -3.9, maxX: 3.5, minZ: -2.4, maxZ: 2.5 },
+  // The Chanca march camp: a tent, a llama pen, a hearth and the image on its litter.
+  camp_tent: { minX: -2.4, maxX: 2.4, minZ: -2.5, maxZ: 2.5 },
+  corral: { minX: -4.4, maxX: 4.4, minZ: -3.2, maxZ: 3.2 },
+  campfire: { minX: -0.9, maxX: 0.9, minZ: -0.9, maxZ: 0.9 },
+  idol: { minX: -1.3, maxX: 1.3, minZ: -0.6, maxZ: 0.6 },
 };
 
 /** The ceremonial core: the plaza, the D-shaped temple, the altar before its door and the painted panels. */
@@ -378,22 +383,42 @@ export const WARI_CREWS = {
 
 /**
  * Chanca: the terraced enclosure, the thick walls on three sides and the two southern segments that leave
- * the gate, the round towers at the corners and the altar on the terrace.
+ * the gate, the round towers at the corners and the altar on the terrace. The camp is a marching army's:
+ * the pucará's two gates (south for the pampa, east toward Cusco), tents, a corral and fires round it, and
+ * the image of Uscovilca at its altar. Numbers and plan are a game abstraction.
  */
 export const CHANCA_CITY_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'plaza', ...CHANCA_CITY_ANCHOR, rotY: 0, scale: [0.5, 1, 0.6], lift: 0.02 },
-  { asset: 'terrace', ...CHANCA_CITY_ANCHOR, rotY: 0, scale: [0.8, 1, 0.8] },
-  { asset: 'altar', ...CHANCA_CITY_ANCHOR, rotY: 0, scale: ONE, lift: 1.12 },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 0, -6.2), rotY: 0, scale: [1.4, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -7.6, 0), rotY: Math.PI / 2, scale: ONE },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 7.6, 0), rotY: -Math.PI / 2, scale: ONE },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -5.2, 6.4), rotY: 0, scale: [0.6, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 5.2, 6.4), rotY: 0, scale: [0.6, 1, 1] },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, -9.3, -8.7), rotY: 0, scale: ONE },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, 9.3, -8.7), rotY: 0, scale: ONE },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, -10.2, 7.6), rotY: 0, scale: ONE },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, 10.2, 7.6), rotY: 0, scale: ONE },
+  // The muster ground inside the southern gate.
+  { asset: 'plaza', ...at(CHANCA_CITY_ANCHOR, 0, 5.5), rotY: 0, scale: [0.4, 1, 0.16], lift: 0.02 },
+  // The image of the Chanca founder on its altar, east of the Inca's seat.
+  { asset: 'altar', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: 0, scale: [0.7, 1, 0.7] },
+  { asset: 'idol', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: Math.PI, scale: ONE, lift: 1.0 },
+  // The pucará: the north and west walls closed, the east and south gates left open.
+  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 0, -9), rotY: 0, scale: [1.6, 1, 1] },
+  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -9, 0), rotY: Math.PI / 2, scale: [1.4, 1, 1] },
+  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 9, -5), rotY: -Math.PI / 2, scale: [0.55, 1, 1] },
+  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 9, 5), rotY: -Math.PI / 2, scale: [0.55, 1, 1] },
+  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -7, 9), rotY: 0, scale: [0.7, 1, 1] },
+  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 7, 9), rotY: 0, scale: [0.7, 1, 1] },
+  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, -10.8, -10.8), rotY: 0, scale: ONE },
+  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, 10.8, -10.8), rotY: 0, scale: ONE },
+  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, -10.8, 10.8), rotY: 0, scale: ONE },
+  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, 10.8, 10.8), rotY: 0, scale: ONE },
+  // The camp round the walls: tents, a llama corral and its fires.
+  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, -18, 8), rotY: 0.3, scale: ONE },
+  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, -22, 18), rotY: -0.2, scale: ONE },
+  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, 20, 9), rotY: 0.5, scale: ONE },
+  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, 20, 20), rotY: -0.4, scale: ONE },
+  { asset: 'corral', ...at(CHANCA_CITY_ANCHOR, -20, -8), rotY: 0, scale: ONE },
+  { asset: 'campfire', ...at(CHANCA_CITY_ANCHOR, 17, -8), rotY: 0, scale: ONE },
+  { asset: 'campfire', ...at(CHANCA_CITY_ANCHOR, -16, 17), rotY: 0, scale: ONE },
 ];
+
+/** The two gates of the Chanca pucará, just outside their walls: the east one faces Cusco. */
+export const CHANCA_CAMP_GATES = {
+  east: { x: CHANCA_CITY_ANCHOR.x + 11, z: CHANCA_CITY_ANCHOR.z },
+  south: { x: CHANCA_CITY_ANCHOR.x, z: CHANCA_CITY_ANCHOR.z + 11 },
+} as const;
 
 /** Every solid piece blocks; the plaza floor stays walkable and the lifted altar rides the terrace. */
 export function wariCityBlockers() {

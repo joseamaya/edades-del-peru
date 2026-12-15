@@ -11,33 +11,29 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
  *
  * Usage: node scripts/capture_chanca_intro.mjs [--only=pampa]
  */
-const OUT = path.join(process.cwd(), 'public', 'media', 'chanca');
+const OUT = path.join(process.cwd(), cliArg('out', path.join('public', 'media', 'chanca')));
 fs.mkdirSync(OUT, { recursive: true });
-
-/** The House of the Sun and the Carmenca works, in world metres (`src/model/defs/yahuarCusco.ts`). */
-const INTICANCHA = { x: 205, z: 148 };
-const CARMENCA = { x: 139, z: 142 };
 
 const SHOTS = [
   // Act I: the Killke town round the old Inticancha, seen from the plaza side.
   {
     id: 'inticancha',
     phase: 'killke',
-    point: INTICANCHA,
+    heritage: 'inticancha',
     cinematic: { eye: [-30, 17, 22], look: [2, 2, 0], fov: 50, time: 0.55 },
   },
   // Act II: the pircas across the Carmenca approach, the pampa and the Chanca heights beyond.
   {
     id: 'carmenca',
     phase: 'defences',
-    point: CARMENCA,
+    heritage: 'carmenca',
     cinematic: { eye: [-4, 12, 24], look: [-10, 2, -14], fov: 54, time: 0.55 },
   },
   // Act IV: Pachacútec's House of the Sun, finished, seen from the east past its curved wall.
   {
     id: 'coricancha',
     phase: 'coricancha',
-    point: INTICANCHA,
+    heritage: 'inticancha',
     cinematic: { eye: [36, 19, 24], look: [-2, 2, 0], fov: 48, time: 0.55 },
   },
   // Act III: Ichupampa, the Chanca pucará on the heights, seen from the pampa the Inca host crosses.
@@ -50,7 +46,7 @@ const SHOTS = [
   {
     id: 'epilogo',
     phase: 'coricancha',
-    point: INTICANCHA,
+    heritage: 'inticancha',
     cinematic: { eye: [-38, 16, -26], look: [0, 2, 2], fov: 50, time: 0.26 },
   },
 ];
@@ -96,16 +92,20 @@ try {
         g.applyQualityPreset('high');
         const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
         const base = g.playerCenter(0);
-        const pursuitDef = g.mission.def.objectives.find((o) => o.id === 'obj_persecucion');
-        const pursuit = pursuitDef ? g.resolveMissionPoint(pursuitDef.pos) : { x: base.x, z: base.z };
+        const proxy = (id) => g.siteDef?.heritageProxies?.find((p) => p.id === id);
+        const routeDef = g.mission.def.objectives.find((o) => o.id === 'a3_ruta');
+        const route = routeDef ? g.resolveMissionPoint(routeDef.pos) : { x: base.x, z: base.z };
         if (shot.phase) g.setSitePhase(shot.phase);
-        const centre = shot.point
-          ? shot.point
-          : shot.anchor === 'site'
-            ? site
-            : shot.centre === 'pursuit'
-              ? pursuit
-              : { x: base.x, z: base.z };
+        const centre =
+          shot.heritage === 'inticancha'
+            ? (proxy('cusco_inticancha') ?? base)
+            : shot.heritage === 'carmenca'
+              ? (proxy('yahuar_carmenca') ?? base)
+              : shot.anchor === 'site'
+                ? site
+                : shot.centre === 'route'
+                  ? route
+                  : { x: base.x, z: base.z };
         g.sky.setTimeOfDay(shot.time ?? 0.5);
         let t = 1;
         for (let i = 0; i < 30; i++) {

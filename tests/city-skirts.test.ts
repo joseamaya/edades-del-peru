@@ -62,6 +62,11 @@ describe('city skirts', () => {
     for (const plan of PLANS) {
       const rows = citySkirtPlacements(plan.id).length;
       expect(rows % 2, plan.id).toBe(0);
+      // A war camp authors its own pieces and asks for no residential fabric.
+      if (plan.target === 0) {
+        expect(rows, plan.id).toBe(0);
+        continue;
+      }
       expect(rows, plan.id).toBeGreaterThanOrEqual(4);
       expect(rows, plan.id).toBeLessThanOrEqual(plan.target * 2);
     }

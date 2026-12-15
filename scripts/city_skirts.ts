@@ -206,7 +206,9 @@ export const PLANS: readonly SitePlan[] = [
     baseBlockers: chancaCityBlockers(),
     cityBlockers: layoutBlockers(CHANCA_CITY_LAYOUT, WARI_KIT_FOOTPRINTS),
     clearWaveSpawns: true,
-    target: 3,
+    // A marching army's camp, not a town: its tents, corral and fires are authored in the layout, so the
+    // generator adds no residential fabric round it.
+    target: 0,
     contiguity: 30,
   },
 ];
@@ -501,7 +503,8 @@ export function skirtFor(plan: SitePlan): SkirtData {
     taken.push(rect);
     manzanas += 1;
   }
-  if (manzanas < 1) {
+  // A plan may deliberately ask for no fabric (a war camp whose pieces are authored in its layout).
+  if (manzanas < 1 && plan.target > 0) {
     throw new Error(`${plan.id}: placed ${manzanas} manzanas; the plan needs at least one`);
   }
   return { kit: plan.kit, placements };
