@@ -3346,7 +3346,9 @@ export class HUD {
       .map(
         (c) =>
           `<div class="ed-cmd-card">${portraitSvg(c, 56)}<div class="ed-cmd-info"><b>${escapeHtml(c.name)}</b><span>${escapeHtml(this.commanderRole(c.id, c.role))}</span>${
-            mis.commanderNotes?.[c.id] ? `<em class="ed-commander-note">${escapeHtml(mis.commanderNotes[c.id]!)}</em>` : ''
+            mis.commanderNotes?.[c.id]
+              ? `<em class="ed-commander-note">${escapeHtml(mis.commanderNotes[c.id]!)}</em>`
+              : ''
           }${c.status === 'abstraction' ? `<em class="ed-stylized">${t('hud.menu.briefing.stylized')}</em>` : ''}</div></div>`,
       )
       .join('');
