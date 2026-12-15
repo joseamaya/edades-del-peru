@@ -1179,15 +1179,13 @@ export class Game {
   }
 
   /**
-   * Player-facing resource label, icon and colour, with the running mission's scoped override: Moche's
-   * adobe huacas call the stone slot clay, while every other map keeps the generic names.
+   * Player-facing resource label and icon, with the running mission's scoped override: Moche's adobe
+   * huacas call the stone slot clay, while every other map keeps the generic names.
    */
-  resourceInfo(key: ResourceKey): { name: string; icon: string; color: string } {
-    const base = RESOURCE_INFO[key];
+  resourceInfo(key: ResourceKey): { name: string; icon: string } {
     return {
-      name: this.missionDef?.resourceNames?.[key] ?? base.name,
-      icon: this.missionDef?.resourceIcons?.[key] ?? base.icon,
-      color: base.color,
+      name: this.missionDef?.resourceNames?.[key] ?? RESOURCE_INFO[key].name,
+      icon: this.missionDef?.resourceIcons?.[key] ?? RESOURCE_INFO[key].icon,
     };
   }
 

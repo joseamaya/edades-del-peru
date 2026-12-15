@@ -70,19 +70,23 @@ test('m3 keeps one objective ring and lets the panel switch it', async ({ page }
     const m = g.mission;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Open three goals at once, as Act III does.
+    // Open three goals at once, as Act III does. The HUD refreshes every 0.15 s, so run a few ticks.
     for (const id of ['a3_viviendas', 'a3_taller_ceramica', 'a3_taller_textil']) m.objState.set(id, 'activo');
-    g.update(1 / 60, 0);
-    const rings = () => g.scene.getObjectByName('mission-rings').children.length;
-    const before = { rings: rings(), focused: m.focusedObjectiveId() };
-    m.setFocusedObjective('a3_taller_ceramica');
+    for (let i = 0; i < 12; i++) g.update(1 / 60, i / 60);
+    // Bands are the base rings (renderOrder 2); a work turn adds a brighter progress arc on top.
+    const bands = () =>
+      g.scene.getObjectByName('mission-rings').children.filter((o: any) => o.renderOrder === 2).length;
+    const before = { rings: bands(), focused: m.focusedObjectiveId() };
+    // The panel folds the others: open the fold and click the textile row like a player.
+    document.querySelector<HTMLElement>('details.obj-more[data-more="main"] summary')?.click();
+    document.querySelector<HTMLElement>('.obj[data-obj="a3_taller_textil"]')?.click();
     g.update(1 / 60, 1);
-    return { before, after: { rings: rings(), focused: m.focusedObjectiveId() } };
+    return { before, after: { rings: bands(), focused: m.focusedObjectiveId() } };
   });
   // One band for the focused goal, never one per open goal.
   expect(out.before.rings).toBe(1);
   expect(out.after.rings).toBe(1);
-  expect(out.after.focused).toBe('a3_taller_ceramica');
+  expect(out.after.focused).toBe('a3_taller_textil');
 });
 
 /** Play the four acts with scripted buildings and workers placed on the work rings. */

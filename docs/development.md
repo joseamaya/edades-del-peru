@@ -831,7 +831,7 @@ Definition of Done and the building audit see
   stand) and gates each visit on `ObjectiveDef.inspectRadius` (a player unit within 8 m of the card's footprint);
   `obj_asamblea` is announced with Act III (`awaitsCall`: listed but pending until the player calls it); the Act III camera reveal is a `reveal` trigger effect that plays
   the discovery animation over the Pyramid Mayor. `MissionCanal.lockedUntilObjective` keeps the gate inert
-  until `a2_canal`, and `MissionRings` draws a ground ring under the active `reach`/`hold` goals. Guards:
+  until `a2_canal`, and `MissionRings` draws a ground ring under the focused goal (the HUD's current objective; `?rings=all` draws every active goal). Guards:
   `tests/caral-acts.test.ts`, `tests/discoveries.test.ts`, `tests/mission-rings.test.ts`,
   `tests/tutorial.test.ts` and `tests/e2e/caral-city.spec.ts`. No new simulation state or command
   semantics, so the replay/save versions stay.

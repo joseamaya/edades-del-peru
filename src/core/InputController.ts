@@ -342,10 +342,11 @@ export class InputController {
     if (picked.resource) {
       const node = picked.resource;
       const ni = node.reed ? REED_INFO[node.reed] : NODE_INFO[node.kind];
+      const label = this.game.missionDef?.resourceNames?.[node.resource];
       const cannotGather = this.game.selectedUnits.length > 0 && !this.hasSelectedWorker();
       return {
-        icon: ni.icon,
-        title: ni.name,
+        icon: label ? this.game.resourceInfo(node.resource).icon : ni.icon,
+        title: label ?? ni.name,
         detalle:
           `${Math.ceil(node.amount)} ${this.game.resourceInfo(node.resource).name}` +
           (cannotGather ? ` · ${t('hud.toast.noGather')}` : ''),

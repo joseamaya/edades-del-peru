@@ -20,8 +20,9 @@ interface RingEntry {
 }
 
 /**
- * Ground rings under the active `reach`/`hold` objectives: the tutorial says "the valley marker",
- * so the marker has to exist in the world, not only as a diamond on the minimap. Purely visual.
+ * Ground ring under the focused objective: the tutorial says "the valley marker", so the marker has to
+ * exist in the world, not only as a diamond on the minimap. `?rings=all` feeds every active goal instead.
+ * Purely visual.
  *
  * Each ring is draped over the terrain, one ground sample per vertex. A flat disc seated at the
  * centre's height floated over a dip on one side and sank under a rise on the other, so a wide hold
