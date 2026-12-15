@@ -192,6 +192,7 @@ export const m6bGuerraCivil: MissionDef = {
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
+    [BuildingKind.FARM]: 'Andén',
   },
   objectives: [
     // --- Act I: the qollqas of the road (LeVine 1992; Sarmiento ch. LXIV has the generals at Curahuasi) ---

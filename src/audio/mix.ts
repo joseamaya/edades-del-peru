@@ -90,7 +90,7 @@ export function ambienceForMap(map: MapType): AmbienceKind {
 }
 
 /** Recorded ambience beds (CC0 field recordings under `public/audio/ambience/`, credited in ATTRIBUTION.md). */
-export type AmbienceBed = 'surf' | 'sea' | 'wind' | 'river' | 'birds';
+export type AmbienceBed = 'surf' | 'sea' | 'wind' | 'river' | 'birds' | 'insects' | 'crowd';
 
 export const AMBIENCE_BED_FILES: Readonly<Record<AmbienceBed, string>> = {
   surf: 'audio/ambience/caral-olas.ogg',
@@ -98,6 +98,8 @@ export const AMBIENCE_BED_FILES: Readonly<Record<AmbienceBed, string>> = {
   wind: 'audio/ambience/caral-viento-valle.ogg',
   river: 'audio/ambience/andes-rio.ogg',
   birds: 'audio/ambience/andes-aves.ogg',
+  insects: 'audio/ambience/costa-insectos.ogg',
+  crowd: 'audio/ambience/plaza-gente.ogg',
 };
 
 /** Gull calls cut into short random slices; they only sound near the surf. */
@@ -129,14 +131,21 @@ export function andesAmbienceMix(): Partial<Record<AmbienceBed, number>> {
   return { wind: 0.5 };
 }
 
-/** Chavín's beds: the valley wind under the Wacheqsa-Mosna water and the dawn birds. */
-export function chavinAmbienceMix(): Partial<Record<AmbienceBed, number>> {
-  return { wind: 0.8, river: 0.6, birds: 0.25 };
-}
+/**
+ * Recorded beds per authored site, over the biome default: Chavín hears its river and dawn birds,
+ * Moche the coastal scrub under the shared surf, Wari the plaza murmur under the highland wind.
+ */
+const SITE_AMBIENCE_BEDS: Readonly<Record<string, Partial<Record<AmbienceBed, number>>>> = {
+  chavin_site: { wind: 0.8, river: 0.6, birds: 0.25 },
+  moche_site: { surf: 0.7, sea: 0.5, insects: 0.3 },
+  wari_site: { wind: 0.6, birds: 0.3, crowd: 0.2 },
+};
 
-/** Recorded beds for an Andean site: Chavín adds its river and birds, the rest keep the wind. */
-export function andeanSiteAmbienceMix(siteId: string | undefined): Partial<Record<AmbienceBed, number>> {
-  return siteId === 'chavin_site' ? chavinAmbienceMix() : andesAmbienceMix();
+/** Recorded beds for a site: its authored mix, else the biome's default (the Andes keep the wind). */
+export function siteAmbienceMix(siteId: string | undefined, kind: AmbienceKind): Partial<Record<AmbienceBed, number>> {
+  const authored = siteId ? SITE_AMBIENCE_BEDS[siteId] : undefined;
+  if (authored) return authored;
+  return kind === 'andes' ? andesAmbienceMix() : {};
 }
 
 export type MusicIntensity = 'calm' | 'tension' | 'combat';

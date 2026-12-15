@@ -38,6 +38,7 @@ describe('campaign heritage buildings', () => {
       'wari_conchopata_d',
       'wari_cerro_baul',
       'wari_tiahuanaco_sector',
+      'wari_canal',
       'moche_canal',
       'chanca_pucara',
       'cusco_inticancha',

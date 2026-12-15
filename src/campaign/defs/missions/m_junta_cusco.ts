@@ -255,6 +255,7 @@ export const mJuntaCusco: MissionDef = {
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
+    [BuildingKind.FARM]: 'Andén',
   },
   objectives: [
     // --- Act I: the Junta and its expeditions ---

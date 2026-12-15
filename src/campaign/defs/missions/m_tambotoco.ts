@@ -427,6 +427,7 @@ export const mTambotoco: MissionDef = {
   buildingNames: {
     [BuildingKind.MILL]: 'Depósito comunal',
     [BuildingKind.ARSENAL]: 'Casa de armas',
+    [BuildingKind.FARM]: 'Andén',
   },
   // The party leaves the cave with its workers and scout; only the militia and slingers can be raised
   // once the barracks and the Casa de armas stand.

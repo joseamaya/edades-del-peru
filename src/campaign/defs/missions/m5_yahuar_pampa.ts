@@ -306,6 +306,7 @@ export const m5YahuarPampa: MissionDef = {
     [BuildingKind.WALL]: 'Pirca',
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
+    [BuildingKind.FARM]: 'Andén',
   },
   objectives: [
     // --- Act I: el Cusco abandonado (Sarmiento ch. XXVII; Cieza, Señorío ch. XLV) ---

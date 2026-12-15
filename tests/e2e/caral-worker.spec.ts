@@ -132,6 +132,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
       carry: !!worker.rig?.root.getObjectByName('attire_carry')?.visible,
       tool: !!worker.rig?.root.getObjectByName('attire_tool')?.visible,
       axe: !!worker.rig?.root.getObjectByName('attire_axe')?.visible,
+      maul: !!worker.rig?.root.getObjectByName('attire_maul')?.visible,
     });
     const place = (x: number, z: number): void => {
       worker.clearOrders();
@@ -195,7 +196,15 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
   });
   // Felling is a swing with the stone axe, not the field harvest with the digging stick.
   expect(tasks.gather).toMatchObject({ state: 'chop', clip: 'TreeChopping_Loop', tool: false, axe: true });
-  expect(tasks.build).toMatchObject({ state: 'build', clip: 'Push_Loop', carry: false, tool: false, axe: false });
+  expect(tasks.build).toMatchObject({
+    state: 'build',
+    // The rig has no construction clip: the Andean crew hammers with the stone maul instead of pushing.
+    clip: 'TreeChopping_Loop',
+    carry: false,
+    tool: false,
+    axe: false,
+    maul: true,
+  });
   expect(tasks.deliver).toMatchObject({
     state: 'walk_carry',
     clip: 'Walk_Carry_Loop',

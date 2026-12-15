@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   AMBIENCE_BED_FILES,
   DEFAULT_VOLUMES,
-  andeanSiteAmbienceMix,
   andesAmbienceMix,
   caralAmbienceMix,
   listenerFor,
@@ -13,6 +12,7 @@ import {
   intensityFor,
   musicLayerGains,
   panFor,
+  siteAmbienceMix,
 } from '../src/audio/mix';
 
 describe('mixer volumes', () => {
@@ -135,14 +135,24 @@ describe('Caral recorded ambience', () => {
     expect(wind).toBeLessThanOrEqual(1);
   });
 
-  it('gives Chavín its river and birds over the wind, and other Andean sites only wind', () => {
-    const chavin = andeanSiteAmbienceMix('chavin_site');
+  it('gives each authored site its beds and keeps the biome default elsewhere', () => {
+    const chavin = siteAmbienceMix('chavin_site', 'andes');
     expect(chavin.wind).toBeGreaterThan(0);
     expect(chavin.river).toBeGreaterThan(0);
     expect(chavin.birds).toBeGreaterThan(0);
-    const wari = andeanSiteAmbienceMix('wari_site');
+    // Moche shares Caral's coastal recordings and adds the dry scrub.
+    const moche = siteAmbienceMix('moche_site', 'coast');
+    expect(moche.surf).toBeGreaterThan(0);
+    expect(moche.sea).toBeGreaterThan(0);
+    expect(moche.insects).toBeGreaterThan(0);
+    // Wari is the highland wind with birds and the plaza murmur.
+    const wari = siteAmbienceMix('wari_site', 'andes');
     expect(wari.wind).toBeGreaterThan(0);
-    expect(wari.river).toBeUndefined();
-    expect(wari.birds).toBeUndefined();
+    expect(wari.crowd).toBeGreaterThan(0);
+    // A site without an authored mix keeps the biome default (or none).
+    const inca = siteAmbienceMix('cusco_site', 'andes');
+    expect(inca.wind).toBeGreaterThan(0);
+    expect(inca.crowd).toBeUndefined();
+    expect(siteAmbienceMix('lima_site', 'coast')).toEqual({});
   });
 });

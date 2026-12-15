@@ -1195,6 +1195,7 @@ describe('rigged model assets', () => {
     expect(carry).toBeDefined();
     expect(tool).toBeDefined();
     expect(carry.visible).toBe(false);
+    // The accessory exists before any task sync; walking or idling puts it away.
     expect(tool.visible).toBe(true);
 
     rig.setCarrying(true, 0x44cc44);
@@ -1207,10 +1208,14 @@ describe('rigged model assets', () => {
     expect(bundle.material).toBe((tool.children[0] as THREE.Mesh).material);
     rig.setCarrying(false);
     expect(carry.visible).toBe(false);
-    expect(tool.visible).toBe(true);
+    expect(tool.visible).toBe(false);
 
     expect(RIG_VARIANT_CLIPS.caral_worker_f?.attack).toBe('TreeChopping_Loop');
     expect(RIG_VARIANT_CLIPS.caral_worker_m?.attack).toBe('TreeChopping_Loop');
+    // The Andean worker swings the hammerstone at the works too: the rig has no construction clip.
+    expect(RIG_VARIANT_CLIPS.caral_worker_m?.build).toBe('TreeChopping_Loop');
+    expect(RIG_VARIANT_CLIPS.chavin_worker_m?.build).toBe('TreeChopping_Loop');
+    expect(RIG_VARIANT_CLIPS.moche_worker_f?.build).toBe('TreeChopping_Loop');
 
     const dispose = vi.spyOn(headband.geometry, 'dispose');
     rig.dispose();
