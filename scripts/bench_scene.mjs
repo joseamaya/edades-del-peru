@@ -310,8 +310,11 @@ const BUDGETS = {
   // 2026-12-14 (320 m redesign, software, both waves): measured 780,238 / 408, kit 64,226 / 12; cap ratcheted
   // to 820k / 435. The earlier 735,686 / 328 row was taken after `t_counter` was renamed and silently skipped.
   m_cusco_1536_battle: { sceneTriangles: 820_000, sceneDrawCalls: 435, kitTriangles: 70_000, kitDrawCalls: 14 },
-  // m_vilcabamba: 483,225 / 269, 51 rigs.
-  m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 295, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // m_vilcabamba: ~480-500k / ~290-294 across runs, measured on 2026-12-14 after the 320 m rebuild (structural counts,
+  // software renderer). The draw cap moved 295 → 310: the redesigned Act II fights on two fronts
+  // (column and Cañari auxiliaries) and the procedural vegetation varies by ~10 calls between runs,
+  // so the old cap had no headroom.
+  m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru: 558,831 / 427, 57 rigs.
   m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 465, kitTriangles: 17_000, kitDrawCalls: 10 },
   // 2026-12-07: Umachiri is now fought behind the battery on the Llalli's west bank (t_acto4): 598,428 / 486,

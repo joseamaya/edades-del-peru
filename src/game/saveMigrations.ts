@@ -284,10 +284,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tambotoco') return null;
     return { ...save, version: 42 };
   },
-  // v42 → v43 rebuilds m_cusco_1536 on the 320 m map with the army depot economy, the documented
-  // Sacsayhuamán sequence and the regrouped withdrawal: its coordinates, objectives and phases are new.
+  // v42 → v43 rebuilds Vilcabamba on the 320 m map with a depot economy and six site phases, and
+  // m_cusco_1536 with the army depot economy, the documented Sacsayhuamán sequence and the regrouped
+  // withdrawal: their coordinates, objectives and phases are new, so a mid-mission save cannot be
+  // placed honestly.
   42: (save) => {
     const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_vilcabamba') return null;
     if (settings?.missionId === 'm_cusco_1536') return null;
     return { ...save, version: 43 };
   },

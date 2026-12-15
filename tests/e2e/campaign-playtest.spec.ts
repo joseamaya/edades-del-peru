@@ -4821,7 +4821,7 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
 test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo and the evacuation, the flight', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
@@ -4840,19 +4840,24 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     const curi = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'curi_paucar') as any;
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !curi || workers.length < 3) return { setup: false, workers: workers.length };
+    if (!curi || !center || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
+    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
+    // cannot leave the court with no workers at all.
+    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
-    // Curi Paucar marches with the army but stays in its rear: losing him loses the court.
+    // Curi Paucar marches with the army but stays in its rear: his presence at the ford rallies the rear guard.
     const army = () =>
       [...g.units.values()]
         .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== curi)
         .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const point = (id: string) => {
+      const anchor = m.getObjectiveAnchor(id) as { x: number; z: number } | null;
+      return anchor!;
+    };
     const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
       if (unitIds.length)
         g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
@@ -4870,7 +4875,10 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
     };
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!u || u.dead) continue;
+        // A worker carrying a load finishes its delivery; anyone else is reassigned, so the next
+        // stockUp (wood after stone, food after wood) actually changes what the crew gathers.
+        if (u.carryCountNow() > 0) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -4893,99 +4901,114 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
       return { wait, have: Math.round(res()[resource]) };
     };
     const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
+    const camp = point('a1_piedra');
+    const galgas = point('a1_galgas_obras');
+    const fort = point('a2_huayna');
+    const access = point('a2_acceso');
 
-    // Act I: the workers quarry stone by the camp and carry it to the ridge; the army climbs with them and
-    // guards the crew from the vanguard while it raises the parapet.
-    const galgas = point('a1_piedra');
-    const huaynaBefore = bot.state('a2_huayna');
-    const stoneI = stockUp('stone', 250, 420, camp);
-    bot.move(ids(workers), galgas.x, galgas.z);
+    // Act I: the quarry supplies the depot, and the crest crew raises the parapet in two paid turns.
+    const stoneI = stockUp('stone', 300, 480, camp);
+    const woodI = stockUp('wood', 60, 240, camp);
+    bot.move(ids(crew()), galgas.x, galgas.z);
     attackMove(army(), galgas);
     bot.move([curi.id], galgas.x - 6, galgas.z + 6);
-    let loadsI = 0;
-    const piedra = runUntil('a1_piedra', 150, () => {
-      if (bot.deliver('vilcabamba_galgas')) loadsI++;
-    });
-    const turnFood = res().food;
+    bot.run(2);
+    bot.visit('vilcabamba_galgas', 'Alzar el parapeto');
+    const obrasI = runUntil(
+      'a1_galgas_obras',
+      150,
+      () => {
+        bot.move(ids(crew()), galgas.x, galgas.z);
+        attackMove(army(), galgas);
+      },
+      3,
+    );
+    bot.visit('vilcabamba_galgas', 'Subir las galgas');
     const galgasDone = runUntil(
       'a1_galgas',
-      120,
+      150,
       () => {
-        bot.move(ids(workers), galgas.x, galgas.z);
+        bot.move(ids(crew()), galgas.x, galgas.z);
         attackMove(army(), { x: galgas.x, z: galgas.z - 6 });
       },
       3,
     );
     phases.galgas = g.sitePhase;
 
-    // Act II: the army holds the pucará against the column while the captain waits west of the refuge, off the
-    // column's way round to the south gate; the workers go back to gather the court's food.
-    const fort = point('a2_huayna');
-    bot.move([curi.id], fort.x - 22, fort.z + 2);
-    const huayna = runUntil(
-      'a2_huayna',
-      240,
-      () => {
-        attackMove(army(), fort);
-        mine('food', camp);
-      },
-      4,
-    );
-
-    // Act III: the food goes to the cargo ramada, the porters make it up under the army's guard and the court
-    // leaves by the south road; the refuge burns behind it.
-    // The army comes down to the ramada with the captain while the expedition's pursuit reaches the pucará.
-    const fardos = point('a3_maiz');
+    // Act II: clear the access, release the boulders, hold the pucará, withdraw to the south gate.
+    attackMove(army(), access);
+    const acceso = runUntil('a2_acceso', 180, () => attackMove(army(), access), 3);
+    bot.move(ids(crew()), galgas.x, galgas.z);
+    const soltar = runUntil('a2_soltar', 120, () => bot.move(ids(crew()), galgas.x, galgas.z), 3);
+    attackMove(army(), fort);
+    const huayna = runUntil('a2_huayna', 300, () => attackMove(army(), fort), 4);
+    const gate = point('a2_repliegue');
+    bot.move([...army(), curi.id], gate.x, gate.z);
+    const repliegue = runUntil('a2_repliegue', 120, () => bot.move(army(), gate.x, gate.z), 3);
     phases.carga = g.sitePhase;
+
+    // Act III: the depot feeds the court's cargo, the porters close it, and the column forms at the way out.
+    const fardos = point('a3_fardos_obras');
+    const foodIII = stockUp('food', 420, 540, camp);
+    const woodIII = stockUp('wood', 100, 240, camp);
+    bot.move(ids(crew()), fardos.x, fardos.z);
     attackMove(army(), fardos);
     bot.move([curi.id], fardos.x - 4, fardos.z + 6);
-    const foodIII = stockUp('food', 360, 420, camp);
-    bot.move(ids(workers), fardos.x, fardos.z);
-    attackMove(army(), fardos);
-    let loadsIII = 0;
-    const maiz = runUntil('a3_maiz', 150, () => {
-      if (bot.deliver('vilcabamba_fardos')) loadsIII++;
-    });
-    const fardosDone = runUntil(
-      'a3_fardos',
-      120,
+    bot.visit('vilcabamba_fardos', 'Atar los fardos');
+    const fardos1 = runUntil(
+      'a3_fardos_obras',
+      150,
       () => {
-        bot.move(ids(workers), fardos.x, fardos.z);
+        bot.move(ids(crew()), fardos.x, fardos.z);
+        attackMove(army(), { x: fardos.x + 4, z: fardos.z - 4 });
+      },
+      3,
+    );
+    bot.visit('vilcabamba_fardos', 'Cerrar la carga');
+    const fardos2 = runUntil(
+      'a3_fardos',
+      150,
+      () => {
+        bot.move(ids(crew()), fardos.x, fardos.z);
         attackMove(army(), { x: fardos.x + 4, z: fardos.z - 4 });
       },
       3,
     );
     phases.fardos = g.sitePhase;
     const exit = point('a3_evacua');
-    const evacua = runUntil('a3_evacua', 120, () => bot.move([curi.id, ...army()], exit.x, exit.z), 4);
+    const evacua = runUntil('a3_evacua', 150, () => bot.move([curi.id, ...army()], exit.x, exit.z), 4);
 
-    // Act IV: the army and the captain cover the flight on the road to the lower Urubamba.
+    // Act IV: cross the ford, regroup, and bring the court into the lower Urubamba. The captain stays
+    // at the court's seat: he is a commander, not a line soldier, and the optional protect goal exists
+    // precisely so his loss would not end the mission.
+    bot.move([curi.id], center.pos.x, center.pos.z + 4);
+    const ford = point('a4_vado');
+    attackMove(army(), ford);
+    const vado = runUntil('a4_vado', 300, () => attackMove(army(), ford), 4);
+    const rally = point('a4_reagrupa');
+    bot.move(army(), rally.x, rally.z);
+    const reagrupa = runUntil('a4_reagrupa', 180, () => bot.move(army(), rally.x, rally.z), 4);
     const escape = point('a4_huida');
-    const huida = runUntil(
-      'a4_huida',
-      300,
-      () => {
-        attackMove(army(), escape);
-        bot.move([curi.id], escape.x - 4, escape.z + 4);
-      },
-      4,
-    );
+    bot.move(army(), escape.x, escape.z);
+    const huida = runUntil('a4_huida', 240, () => bot.move(army(), escape.x, escape.z), 4);
     bot.run(3);
     return {
       setup: true,
-      huaynaBefore,
       stoneI,
-      piedra,
-      loadsI,
-      turnFood,
+      woodI,
+      obrasI,
       galgasDone,
+      acceso,
+      soltar,
       huayna,
+      repliegue,
       foodIII,
-      maiz,
-      loadsIII,
-      fardosDone,
+      woodIII,
+      fardos1,
+      fardos2,
       evacua,
+      vado,
+      reagrupa,
       huida,
       phases,
       marks,
@@ -5000,24 +5023,29 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
   const why = JSON.stringify(out);
   test.info().annotations.push({ type: 'vilcabamba-bot', description: why });
   expect(out.setup, why).toBe(true);
-  expect(out.huaynaBefore, 'the pucará waits for the galgas').toBe('pendiente');
-  expect(out.piedra, why).toBe('completed');
+  expect(out.obrasI, why).toBe('completed');
   expect(out.galgasDone, why).toBe('completed');
-  expect(out.phases?.galgas, 'the galgas stand after the work turn').toBe('galgas');
+  expect(out.phases?.galgas, 'the galgas stand after the second work turn').toBe('galgas');
+  expect(out.acceso, why).toBe('completed');
+  expect(out.soltar, why).toBe('completed');
   expect(out.huayna, why).toBe('completed');
-  expect(out.phases?.carga, 'the cargo is being made up when Act III opens').toBe('carga');
-  expect(out.maiz, why).toBe('completed');
-  expect(out.fardosDone, why).toBe('completed');
-  expect(out.phases?.fardos, 'the loads are ready after the work turn').toBe('fardos');
+  expect(out.repliegue, why).toBe('completed');
+  expect(out.phases?.carga, 'the cargo ramada stands when Act III opens').toBe('carga');
+  expect(out.fardos1, why).toBe('completed');
+  expect(out.fardos2, why).toBe('completed');
+  expect(out.phases?.fardos, 'the loads are ready after the second cargo turn').toBe('fardos');
   expect(out.evacua, why).toBe('completed');
+  expect(out.vado, why).toBe('completed');
+  expect(out.reagrupa, why).toBe('completed');
   expect(out.huida, why).toBe('completed');
-  expect(out.curiAlive, why).toBe(true);
-  expect(out.objectives?.obj_curi, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~9.3 simulated minutes (stone 2:40, galgas 3:16, Huayna Pucará 4:44,
-  // food 6:38, cargo 7:08, the way out 7:12, the flight 9:17), locked to 9–20 like Cusco 1536, m6b and Lima.
+  // The protect goal is optional: the captain's loss costs the ford reinforcement, not the court.
+  // A victory closes the open goals, so a living captain ends as completed (or still active mid-run).
+  if (out.curiAlive) expect(['activo', 'completed'], why).toContain(out.objectives?.obj_curi);
+  else expect(out.objectives?.obj_curi, why).toBe('failed');
+  // Pacing lock: the four acts stay inside the model-mission band, 9–20 simulated minutes.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
   expect(out.site).toBe('vilcabamba_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);

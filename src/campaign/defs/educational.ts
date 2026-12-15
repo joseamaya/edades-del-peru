@@ -610,7 +610,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'La campaña de 1572 fue el último capítulo militar del Estado neoinca. Toledo envió a Martín Hurtado de ' +
       'Arbieto contra Vilcabamba, con aliados cañaris y nobles del Cusco. En Huayna Pucará los defensores la ' +
-      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino. El 24 de junio la expedición entró en ' +
+      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino. El mapa del juego comprime la geografía: Huayna Pucará se dibuja junto al refugio y la entrada de la expedición al noreste, para hacer jugable el episodio. El 24 de junio la expedición entró en ' +
       'la ciudad y la encontró desierta y humeante: la corte y sus habitantes se habían llevado lo que podían ' +
       'cargar y la habían incendiado antes de huir. ' +
       'En las semanas siguientes los españoles capturaron a la mayoría de la corte, y Martín García Óñez de ' +

@@ -19,19 +19,8 @@
   expedición; captura de la corte y del Inca; ejecución en el Cusco.
 - **Desenlace documentado**: fin del Estado neoinca. La resistencia armada termina; la memoria de
   Vilcabamba permanece.
-- **Mapa**: `jungle`, con un transecto comprimido Vilcabamba → Huayna Pucará → bajo Urubamba → camino a
-  Cusco. El cauce junto al refugio se rotula **río Chontabamba** (Espíritu Pampa está junto a este afluente,
-  a unos 1.450 m); el Urubamba es la ruta de huida río abajo. Compresión declarada: Huayna Pucará, en
-  realidad un poblado de cresta sobre el camino de Pampaconas a unos dos días de Vilcabamba, se dibuja
-  junto al refugio, y la entrada española está al noreste aunque la expedición venía de Vitcos y
-  Pampaconas, desde el sureste.
-- **En el juego**: cuatro actos (desde el 2026-12-06). El jugador lleva piedra a la cresta y alza las galgas
-  de Huayna Pucará, defiende el pucará ante la columna, lleva comida a la ramada donde la corte prepara sus
-  fardos, evacúa Vilcabamba (que arde al salir la corte) y cubre la huida hacia el bajo Urubamba. La victoria cuenta que la corte fue capturada en las semanas siguientes; la
-  captura y ejecución de Túpac Amaru I se cuentan en el epílogo, fuera de pantalla; no se premia la
-  violencia. La corte de Vilcabamba mantiene **honderos**, telar y quipus; no hay mercados, caballería ni
-  doctrina española. La expedición es la **hueste indiana** (sin uniforme regimental: morrión, espada y
-  arcabuz), no los «realistas» de 1810–1824, y sus oleadas llevan **aliados andinos** (cañaris).
+- **Mapa**: `jungle`, de 320 m, con un transecto comprimido Vilcabamba → Huayna Pucará → bajo Urubamba → camino a Cusco. El cauce junto al refugio se rotula **río Chontabamba** (Espíritu Pampa está junto a este afluente, a unos 1.450 m); aguas abajo se rotula el **Urubamba** y la zona de huida como **bajo Urubamba**. Dos vados cruzan el cauce: el de la guarnición y el de la retirada. Compresión declarada: Huayna Pucará, en realidad un poblado de cresta sobre el camino de Pampaconas a unos dos días de Vilcabamba, se dibuja junto al refugio, y la entrada española está al noreste aunque la expedición venía de Vitcos y Pampaconas, desde el sureste. El mapa no es una planta arqueológica.
+- **En el juego**: cuatro actos. La corte reúne piedra y madera en su **depósito**, y desde las fichas de las galgas y de los fardos llama obras que consumen esos materiales por fases (`huayna` → `galgas_obras` → `galgas` → `carga` → `fardos_obras` → `fardos`). No hay entregas directas a las tarjetas. En Huayna Pucará el jugador despeja el acceso, suelta las galgas sobre la columna (golpe real, sin física simulada), sostiene la cresta y el recinto y se repliega a la puerta sur. Después guarda los víveres de la corte, prepara los fardos, forma la columna en la salida (el refugio arde al salir la corte), cruza el vado, reagrupa y alcanza el bajo Urubamba. La victoria cuenta la retirada; la captura y ejecución de Túpac Amaru I se cuentan en el epílogo, fuera de pantalla; no se premia la violencia. La corte de Vilcabamba mantiene **honderos**, telar y quipus; no hay mercados, caballería ni doctrina española. La expedición es la **hueste indiana** (sin uniforme regimental: morrión, espada y arcabuz), no los «realistas» de 1810–1824, y sus oleadas llevan **aliados andinos** (cañaris).
 
 ## Tabla de certeza
 
@@ -44,10 +33,11 @@
 | Ejecución en el Cusco (24 sep 1572) | Documentado | Bibliografía; el proceso es debatido. |
 | Discurso final del Inca | Tradición | Baltasar de Ocampo (1610), autor tardío; no se escenifica como cita textual. |
 | Curi Paucar | Documentado | Capitán neoinca citado en la bibliografía; su representación es una abstracción. |
-| Galgas de Huayna Pucará | Documentado (práctica) | Los defensores esperaron a la expedición con piedras listas para despeñarlas sobre el camino (Hemming; Bauer et al. 2016). El parapeto y los montones del juego son inferidos. |
-| Carga de la corte | Abstracción | La corte se llevó lo que podía cargar (Murúa; parte de Arbieto). La ramada con fardos y cántaros, y la comida que el jugador entrega, son una abstracción. |
+| Galgas de Huayna Pucará | Documentado (práctica) | Los defensores esperaron a la expedición con piedras listas para despeñarlas sobre el camino (Hemming; Bauer et al. 2016). El parapeto y los montones del juego son inferidos; el golpe sobre la columna es una abstracción jugable del despeñadero, no una simulación física. |
+| Carga de la corte | Abstracción | La corte se llevó lo que podía cargar (Murúa; parte de Arbieto). La ramada con fardos y cántaros, y la comida que el jugador guarda y consume en el depósito, son una abstracción. |
+| Diálogos del juego | Recreación / narración | No hay citas documentadas de las palabras de la corte en este episodio: las personas históricas no hablan en la misión y la narración describe los hechos. |
 | Quema de Vilcabamba | Documentado (corte) | La corte y los habitantes la incendiaron al abandonarla; la expedición la encontró humeante (Murúa y el parte de Arbieto, en Bauer et al. 2016). El fuego sigue a la evacuación del jugador. |
-| Aliados andinos de la expedición | Documentado | Cañaris y nobles del Cusco; se representan como «Aliado andino» en las oleadas. |
+| Aliados andinos de la expedición | Documentado (composición) / abstracción (aspecto) | Cañaris y nobles del Cusco. La hueste los despliega con el rig inca de «Aliado andino», color de facción enemiga y se nombran en la narración de las oleadas: cañaris como auxiliares y nobles del Cusco en la línea de asalto. No llevan uniforme español. |
 | Río del refugio | Documentado | Chontabamba, afluente del Urubamba. |
 | Posición de Huayna Pucará y de la entrada española | Abstracción | Comprimidas junto al refugio; véase **Mapa**. |
 | Cifras de tropas | Aproximado | Las fuentes varían; no se muestran como dato duro. |

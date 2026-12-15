@@ -571,28 +571,29 @@ until the human no-cheat playtest and later save coverage are recorded.
 
 ## El último Inca playable status (m_vilcabamba)
 
-Raised to Caral quality on 2026-12-06: four acts, with the galgas of Huayna Pucará and the court's cargo raised by
-deliveries and work turns on the site's own phases (`huayna` → `galgas` → `carga` → `fardos`).
+Raised to Caral quality on 2026-12-06 and rebuilt on the 320 m map on 2026-12-14: four acts, with the galgas of
+Huayna Pucará and the court's cargo raised by work turns paid from the court's depot on the site's own phases
+(`huayna` → `galgas_obras` → `galgas` → `carga` → `fardos_obras` → `fardos`). No deliveries to a card.
 
 | Gate        | m_vilcabamba                                                                                                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | History     | Met: `docs/historia/campanas/vilcabamba.md` with a certainty table; the galgas, the court's cargo and the fire carry their own rows.                                          |
-| Identity    | Met: ready the ridge, hold the pucará, make up the cargo, leave the refuge burning and cover the flight; the jungle trails are optional.                                      |
-| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.3). A human playtest remains recommended.     |
-| Contract    | Met: Acts I–IV goals hidden until their act after the first delivery, the deliveries show live progress, the trails optional, Curi Paucar protected from the start.           |
-| Onboarding  | Met: four-step tutorial (supplying the ridge, the pucará in defensive stance, guarding the porters, the queued escape route), briefing and Codex.                             |
+| Identity    | Met: supply the depot, ready the ridge, defend the pucará, release the galgas, make up the cargo, leave the refuge burning, cross the ford, regroup and cover the flight; the trails and the rear guard are optional. |
+| Play        | Met (automated): four acts complete with real gather/call/hold/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~12.6–15.1). A human playtest remains recommended.     |
+| Contract    | Met: Acts I–IV goals hidden until their act, the stockpile goals show live progress, the trails optional, Curi Paucar protected from the start as an optional goal (his loss costs the ford reinforcement, not the court). |
+| Onboarding  | Met: four-step tutorial (supplying the depot, the pucará in defensive stance on the crest, guarding the porters, the queued escape route), briefing and Codex.                             |
 | Closure     | Met: the court leaves; the victory text and epilogue state the capture and the end of the neo-Inca state.                                                                     |
 | UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                              |
-| Visuals     | Partial: the accepted kit refuge, and the new galgas and cargo pieces (Cusco kit) with crews; the new pieces await art review.                                                |
-| Site        | Met: `huayna` (the parapet going up) → `galgas` → `carga` (the ramada with a few bundles) → `fardos` (the loads ready, the court carrying them out); both are work turns.     |
-| Persistence | Met: save/load round-trip while the court makes up its cargo in `save-campaign.spec.ts`; `SAVE_VERSION` 20 drops pre-rework saves.                                            |
-| Tests       | Met: `tests/vilcabamba.test.ts`, the Wari kit layout test, scale, `vilcabamba.spec.ts` and the four-act playtest.                                                             |
+| Visuals     | Partial: the accepted kit refuge, and the galgas and cargo pieces (Cusco kit) with crews; the four pieces await art review.                                                |
+| Site        | Met: `huayna` (the parapet going up) → `galgas_obras` (it gains height) → `galgas` (heaps ready) → `carga` (the ramada with a few bundles) → `fardos_obras` (more tied) → `fardos` (loads ready); all four works are depot-paid turns.     |
+| Persistence | Met: save/load round-trip while the court prepares its cargo in `save-campaign.spec.ts`; `SAVE_VERSION` 43 drops pre-320 saves.                                            |
+| Tests       | Met: `tests/vilcabamba.test.ts`, the Wari kit layout test, scale, `vilcabamba.spec.ts` (turns, strike, holds, camp loss without defeat) and the four-act playtest.                                                             |
 | Docs        | Met: dossier, `vilcabamba-model-mission.md`, PROVENANCE and this table.                                                                                                       |
-| Performance | Met (2026-12-06, `--gpu`): opening 505,128 tris / 354 calls under 700k / 540, late ~532,000 / ~400 under 820k / 440 (call cap re-recorded 400 → 440 for the works and crews). |
+| Performance | Partial (2026-12-14, software renderer, structural; AGENTS.md: SwiftShader is not a GPU benchmark, so the GPU frame pass remains): opening 541,723 tris / 418 calls under 700k / 540, late 559,201 / 422 under 820k / 470, battle 480,599 / 293 under 520k / 310. |
 | Art         | Pending: `galgas_works`, `galgas`, `fardos_works` and `fardos` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                  |
 | Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                 |
 | Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-galgas` and `intro-fardos` new) and the epilogue backdrop.                                          |
-| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                          |
+| Scale       | Met: 320 m map, 321 height samples (1 m), 128² painted ground, worker crossing ≈2:28 (`tests/campaign-scale.test.ts`).                                                                          |
 
 ## Cusco en llamas playable status (m_cusco_1536)
 

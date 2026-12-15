@@ -12,10 +12,10 @@ import type { SitePhasePlan } from './sitePhases';
  *
  * The galgas are documented at Huayna Pucará (Hemming, *The Conquest of the Incas*; Bauer et al. 2016);
  * the court left Vilcabamba with what it could carry and fired the rest (Murúa; Arbieto's report). The
- * parapet, the heaps and the ramada are inferred. Positions are world metres on the 256 m map.
+ * parapet, the heaps and the ramada are inferred. Positions are world metres on the 320 m map.
  */
 export const VILCABAMBA_PHASE_PLAN: SitePhasePlan = {
-  phases: ['huayna', 'galgas', 'carga', 'fardos'],
+  phases: ['huayna', 'galgas_obras', 'galgas', 'carga', 'fardos_obras', 'fardos'],
   initial: 'huayna',
 };
 
@@ -82,7 +82,7 @@ export const VILCABAMBA_CREWS = {
       { x: VILCABAMBA_GALGAS_REAR.x - 4, z: VILCABAMBA_GALGAS_REAR.z },
     ],
     stations: [behindGalgas(-4.5), behindGalgas(-1.5), behindGalgas(1.5), behindGalgas(4.5)],
-    phases: { huayna: 6 } as Record<string, number>,
+    phases: { huayna: 6, galgas_obras: 6 } as Record<string, number>,
   },
   watch: {
     route: [behindGalgas(-5), behindGalgas(5), { x: VILCABAMBA_GALGAS_REAR.x, z: VILCABAMBA_GALGAS_REAR.z }].map(
@@ -101,14 +101,14 @@ export const VILCABAMBA_CREWS = {
       { x: VILCABAMBA_FARDOS.x - 2, z: VILCABAMBA_FARDOS.z + 3.6, yaw: Math.PI },
       { x: VILCABAMBA_FARDOS.x + 1, z: VILCABAMBA_FARDOS.z + 3.6, yaw: Math.PI },
     ],
-    phases: { carga: 5 } as Record<string, number>,
+    phases: { carga: 5, fardos_obras: 5 } as Record<string, number>,
   },
   court: {
     // From the loads to the way out where the road leaves for the lower Urubamba (`a3_evacua`).
     route: [
       { x: VILCABAMBA_FARDOS_FRONT.x, z: VILCABAMBA_FARDOS_FRONT.z },
-      { x: 155, z: 132 },
-      { x: 144, z: 138 },
+      { x: 160, z: 138 },
+      { x: 156, z: 150 },
     ],
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { fardos: 5 } as Record<string, number>,

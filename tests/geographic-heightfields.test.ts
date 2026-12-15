@@ -16,6 +16,7 @@ interface Case {
 
 interface CaseSpec {
   id: string;
+  /** Height samples per side. */
   size: number;
   hasRiver: boolean;
   keepsWater: boolean;
@@ -32,7 +33,7 @@ const CASES: CaseSpec[] = [
   { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
   { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
-  { id: 'm_vilcabamba', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
+  { id: 'm_vilcabamba', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_brena', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
 ];
 
@@ -269,11 +270,11 @@ describe('mission-scoped heightfields', () => {
       for (const [label, point] of [
         ['base', mission.layout!.base],
         ['enemyBase', mission.layout!.enemyBase],
-        ['anchor', { x: site.anchor.x / mission.map.size, z: site.anchor.z / mission.map.size }],
+        ['anchor', { x: site.anchor.x / field.worldSize, z: site.anchor.z / field.worldSize }],
       ] as const) {
         if (!point) continue;
         expect(
-          walkable(field, point.x * mission.map.size, point.z * mission.map.size),
+          walkable(field, point.x * field.worldSize, point.z * field.worldSize),
           `${id} ${label} is on the path grid`,
         ).toBe(true);
       }
@@ -287,7 +288,7 @@ describe('mission-scoped heightfields', () => {
     const { override } = resolve('m_vilcabamba');
     expect(override.river, 'm_vilcabamba river metadata').toBeDefined();
     expect(override.fords?.length, 'm_vilcabamba ford metadata').toBeGreaterThan(0);
-    for (const z of [134, 144]) {
+    for (const z of [140, 178]) {
       const nearest = override.river!.path.reduce((best, p) =>
         Math.abs(p[1]! - z) < Math.abs(best[1]! - z) ? p : best,
       );

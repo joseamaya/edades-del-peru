@@ -924,7 +924,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Cinema-intro stills (in-engine recreations)
 
-- **Location**: `public/media/<dir>/cine-*.webp` (1920x1080, WebP, ~80 KB target): `arica/cine-{linea,puerto}`; `brena/cine-{mantaro,paso}`; `caral/cine-{aspero,obra}`; `chanca/cine-{cusco,defensa}`; `chavin/cine-{plaza,valle}`; `chimu/cine-{costa,vanguardia}`; `cusco-1536/cine-{ciudad,fortaleza}`; `cusco-inca/cine-{cusco,quipaipan}`; `cusco/cine-{rebelion,valle}`; `independencia/cine-{ayacucho,junin}`; `junta/cine-{apacheta,cusco}`; `lima-1821/cine-{lima,lurin}`; `lima/cine-{ciudad,llano}`; `miraflores/cine-{lima,linea}`; `moche/cine-{huacas,plaza}`; `real-felipe/cine-{bastion,baterias}`; `tambotoco/cine-{cueva,partida}`; `tarapaca/cine-{linea,quebrada}`; `vilcabamba/cine-{pucara,selva}`; `wari/cine-{camino,complejo}`.
+- **Location**: `public/media/<dir>/cine-*.webp` (1920x1080, WebP, ~80 KB target): `arica/cine-{linea,puerto}`; `brena/cine-{mantaro,paso}`; `caral/cine-{aspero,obra}`; `chanca/cine-{cusco,defensa}`; `chavin/cine-{plaza,valle}`; `chimu/cine-{costa,vanguardia}`; `cusco-1536/cine-{ciudad,fortaleza}`; `cusco-inca/cine-{cusco,quipaipan}`; `cusco/cine-{rebelion,valle}`; `independencia/cine-{ayacucho,junin}`; `junta/cine-{apacheta,cusco}`; `lima-1821/cine-{lima,lurin}`; `lima/cine-{ciudad,llano}`; `miraflores/cine-{lima,linea}`; `moche/cine-{huacas,plaza}`; `real-felipe/cine-{bastion,baterias}`; `tambotoco/cine-{cueva,partida}`; `tarapaca/cine-{linea,quebrada}`; `vilcabamba/cine-{llamas,pucara,selva}`; `wari/cine-{camino,complejo}`.
 - **Source**: captured from the game itself by `scripts/capture_cinema.mjs` (shots in
   `scripts/cinema-shots/<campaign>.mjs`), with staged troops and buildings, the site phase where noted, the apron fogged into the horizon and the world labels
   hidden. Regenerate with `node scripts/capture_cinema.mjs --mission=<id> [--only=<shot>] [--gpu]` after art
@@ -947,7 +947,8 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   and 1572 Vilcabamba transects: the Inca plaza and Sacsayhuamán, the cloud-forest fort and the escape
   road. Rendered without the HUD at 1600×900 and resized with `sharp`. The Cusco set was recaptured on
   2026-12-14 from the 320 m mission field (`scripts/build_cusco1536_heightmap.py`), together with the two
-  cinema stills (`capture_cinema.mjs`). Regenerate with
+  cinema stills (`capture_cinema.mjs`); the Vilcabamba set (the four cards and the cinema stills) was
+  regenerated the same day for its 320 m rebuild. Regenerate with
   `node scripts/capture_virreinato_arc.mjs --mission=ID --only=ID` after art changes.
 - **Runtime**: `m_cusco_1536` uses `intro-{ciudad,sacsay,pircas,retirada,epilogo}` (`ciudad` is the briefing;
   `sacsay` is Act II's card; `pircas` is Act III's, the barricades traced across the campiña road with the crew,
