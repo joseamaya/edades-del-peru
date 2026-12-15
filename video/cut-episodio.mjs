@@ -13,7 +13,17 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { cliArg } from '../scripts/lib.mjs';
 import { formatTarget } from '../scripts/mission_trailers_plan.mjs';
-import { GOLD, DISPLAY, SANS, GRADE_BASE, text, run, endCard, endOverlay } from '../scripts/trailer_edit_lib.mjs';
+import {
+  GOLD,
+  CREAM,
+  DISPLAY,
+  SANS,
+  GRADE_BASE,
+  text,
+  run,
+  endCard,
+  endOverlay,
+} from '../scripts/trailer_edit_lib.mjs';
 import { ROOT, loadEpisode, subtitleCards, trailerPlan } from './lib.mjs';
 
 const mission = cliArg('mission', '');
@@ -143,22 +153,34 @@ BLOCKS.forEach((_b, i) => {
     at += len;
   }
 });
-const labels = BLOCKS.map((b, i) =>
-  text(b.label.toUpperCase(), {
+const blockSpan = (i) => [starts[i] - LEAD + 0.05, (i === NS - 1 ? END : starts[i + 1] - LEAD) - 0.05];
+// Fact/game guiones: an "EN EL JUEGO" block is framed in gold, its label on a band, so the viewer sees at a
+// glance that this is the real game; "what the game simplifies" reads in a softer tone.
+const labels = BLOCKS.map((b, i) => {
+  const [from, to] = blockSpan(i);
+  const game = b.type === 'juego';
+  return text(b.label.toUpperCase(), {
     font: DISPLAY,
     size: L.labelSize,
-    color: GOLD,
+    color: b.type === 'simplifica' ? CREAM : GOLD,
     y: `h*${L.labelY}`,
-    from: starts[i] - LEAD + 0.05,
-    to: (i === NS - 1 ? END : starts[i + 1] - LEAD) - 0.05,
-    border: 4,
-  }),
-);
+    from,
+    to,
+    border: game ? 0 : 4,
+    band: game,
+  });
+});
+const frames = BLOCKS.flatMap((b, i) => {
+  if (b.type !== 'juego') return [];
+  const [from, to] = blockSpan(i);
+  return [`drawbox=x=0:y=0:w=iw:h=ih:color=${GOLD}@0.9:t=10:enable='between(t,${from.toFixed(2)},${to.toFixed(2)})'`];
+});
 const end = trailerPlan().end;
 
 const filters = [
   ...GRADE_BASE,
   `drawbox=x=0:y=ih*${L.band[0]}:w=iw:h=ih*${L.band[1]}:color=black@0.25:t=fill:enable='lt(t,${END})'`,
+  ...frames,
   endOverlay(END, TOTAL),
   `fade=t=out:st=${(TOTAL - 0.4).toFixed(2)}:d=0.4`,
   ...labels,

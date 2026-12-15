@@ -110,15 +110,20 @@
       ]
     },
     "m_cusco_1536": {
-      "number": 10, "slug": "10-cusco-1536", "guion": "episodios/10-cusco-1536.md", "endLine": "PRÓXIMO EPISODIO: VILCABAMBA",
+      "number": 10, "slug": "10-cusco-1536", "guion": "episodios/10-cusco-1536.md", "endLine": "MISIÓN 10 · CUSCO EN LLAMAS",
       "shots": [
-        {"name": "b1", "use": "trailers:apertura", "seconds": 11},
-        {"name": "b2", "use": "trailers:momento", "seconds": 11, "pendiente": true},
-        {"name": "b3", "use": "trailers:juego", "seconds": 11},
-        {"name": "b4", "use": "trailers:apertura", "seconds": 11, "pendiente": true},
-        {"name": "b5", "use": "trailers:cierre", "seconds": 11, "pendiente": true},
-        {"name": "b6", "use": "trailers:momento", "seconds": 11},
-        {"name": "b7", "use": "trailers:cierre", "seconds": 11}
+        {"name": "b1", "use": "video:climax", "seconds": 11},
+        {"name": "b2", "use": "video:manco", "seconds": 11},
+        {"name": "b3", "seconds": 11, "time": 0.4, "phases": [[0, "qollqas"]], "rows": [{"kind": "worker", "owner": 0, "count": 8, "at": [66, 198], "to": [74, 192], "order": "move"}], "eye": [[64, 6, 206], [68, 5, 204]], "look": [[82, 3, 192], [83, 3, 192]], "fov": 46, "clearLens": true},
+        {"name": "b4", "use": "video:qollqas", "seconds": 11},
+        {"name": "b5", "use": "video:llamas", "seconds": 11},
+        {"name": "b6", "seconds": 11, "hud": true, "time": 0.36, "missionFires": true, "rows": [{"kind": "inca_slinger", "owner": 0, "count": 12, "anchor": "site", "dx": -32, "dz": 4, "toDx": 10, "order": "attack_move", "select": true}, {"kind": "soldier", "owner": 1, "count": 6, "anchor": "site", "dx": -12, "dz": 4, "order": "hold", "immortal": true}], "rts": {"anchor": "site", "dx": -20, "dz": -4, "toDx": -14, "height": [44, 40]}},
+        {"name": "b7", "use": "video:sacsay", "seconds": 11},
+        {"name": "b8", "use": "video:jinetes", "seconds": 11},
+        {"name": "b9", "seconds": 11, "time": 0.4, "phases": [[0, "pircas"]], "rows": [{"kind": "inca_warrior", "owner": 0, "count": 10, "at": [104, 184], "to": [106, 186], "order": "hold"}, {"kind": "inca_slinger", "owner": 0, "count": 6, "at": [104, 192], "to": [106, 192], "order": "hold"}], "eye": [[126, 4, 200], [124, 4.5, 197]], "look": [[110, 2, 188], [110, 2.4, 188]], "fov": 46},
+        {"name": "b10", "use": "video:pircas", "seconds": 11},
+        {"name": "b11", "use": "video:cerco", "seconds": 11},
+        {"name": "b12", "use": "video:retirada", "seconds": 11}
       ]
     },
     "m_vilcabamba": {

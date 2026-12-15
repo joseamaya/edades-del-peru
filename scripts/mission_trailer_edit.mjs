@@ -67,9 +67,13 @@ fs.mkdirSync(tmp, { recursive: true });
  * the place are fitted to the frame (split at the colon, then shrunk), so a long title such as Chavín's
  * keeps every word on screen.
  */
+/** The shot under the title card: `titleShot` names it (a trailer may open on a wordless hook), else the first. */
+const titleSeg = segments.find((seg) => seg.name === plan.titleShot) ?? segments[0];
+
 function titleCard(vertical) {
   const k = vertical ? 0.8 : 1;
-  const end = Math.min(plan.shots[0].seconds - 0.1, 3.6);
+  const at = titleSeg.t;
+  const end = at + Math.min(titleSeg.seconds - 0.1, 3.6);
   const number = String(plan.number).padStart(2, '0');
   const max = width * 0.86;
   // A hook (the Reel's question) takes the big line; the mission title follows it in gold.
@@ -83,7 +87,7 @@ function titleCard(vertical) {
         size: Math.round(30 * k),
         color: GOLD,
         y: vertical ? 'h*0.2' : 'h*0.22',
-        from: 0.35,
+        from: at + 0.35,
         to: end,
         spacing: 1,
         border: 2,
@@ -93,7 +97,7 @@ function titleCard(vertical) {
           font: DISPLAY,
           size: Math.round(hook.size),
           y: `${hookY}+${i}*${Math.round(hook.size * 1.18)}`,
-          from: 0.45,
+          from: at + 0.45,
           to: end,
           pop: true,
           border: 4,
@@ -104,7 +108,7 @@ function titleCard(vertical) {
         size: Math.round(32 * k),
         color: GOLD,
         y: `${vertical ? 'h*0.3' : 'h*0.36'}+${push}`,
-        from: 0.75,
+        from: at + 0.75,
         to: end,
         border: 3,
       }),
@@ -121,7 +125,7 @@ function titleCard(vertical) {
       size: Math.round(30 * k),
       color: GOLD,
       y: vertical ? 'h*0.2' : 'h*0.24',
-      from: 0.35,
+      from: at + 0.35,
       to: end,
       spacing: 1,
       border: 2,
@@ -131,7 +135,7 @@ function titleCard(vertical) {
         font: DISPLAY,
         size: Math.round(title.size),
         y: `${titleY}+${i}*${Math.round(title.size * 1.15)}`,
-        from: 0.45,
+        from: at + 0.45,
         to: end,
         pop: true,
         border: 4,
@@ -143,7 +147,7 @@ function titleCard(vertical) {
         size: Math.round(place.size),
         color: GOLD,
         y: `${placeY}+${push}+${i}*${Math.round(place.size * 1.3)}`,
-        from: 0.7,
+        from: at + 0.7,
         to: end,
         border: 2,
       }),
@@ -208,6 +212,9 @@ function captions(vertical) {
             // `until` closes a line before the shot ends, so a story can tell one sentence at a time.
             to: entry.until !== undefined ? seg.t + entry.until : to,
             band: entry.band ?? false,
+            // A trailer's punch line pops in with a stroke so it reads over fire and sky.
+            pop: entry.pop ?? false,
+            border: entry.pop ? 4 : 0,
           }),
         ),
       );
@@ -275,7 +282,12 @@ function gradeAndTitles(list) {
     `fade=t=out:st=${TOTAL - 0.5}:d=0.5`,
     ...(plain ? [] : titleCard(vertical)),
     ...captions(vertical),
-    ...(plain ? [] : endCard(PLAN.end, { from: END, total: TOTAL, vertical, width, sources: plan.sources ?? [] })),
+    ...(plain
+      ? []
+      : endCard(
+          { ...PLAN.end, ...(plan.endLine ? { line: plan.endLine } : {}) },
+          { from: END, total: TOTAL, vertical, width, sources: plan.sources ?? [] },
+        )),
   ].join(',');
   return cutVideo(list, filters, { fps: FPS, out: path.join(tmp, 'graded.mp4') });
 }
@@ -286,7 +298,7 @@ const graded = gradeAndTitles(list);
 if (silent) run(['-i', graded, '-c', 'copy', out]);
 else mux(graded, music, out);
 // The cover is the mission, not the brand card: a frame under its title card.
-run(['-ss', String(chosen.shots[0].seconds * 0.45), '-i', out, '-frames:v', '1', '-q:v', '2', cover]);
+run(['-ss', String(titleSeg.t + titleSeg.seconds * 0.45), '-i', out, '-frames:v', '1', '-q:v', '2', cover]);
 console.log(
   `[mission-edit] ${out} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB, ${TOTAL.toFixed(1)} s) + ${path.basename(cover)}`,
 );

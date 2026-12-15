@@ -18,7 +18,17 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { cliArg } from '../scripts/lib.mjs';
-import { ROOT, OUT, loadEpisode, paths, selectFormats, selectMissions, writeCapturePlan } from './lib.mjs';
+import {
+  ROOT,
+  OUT,
+  TRAILERS_PATH,
+  loadEpisode,
+  paths,
+  selectFormats,
+  selectMissions,
+  sellingTrailer,
+  writeCapturePlan,
+} from './lib.mjs';
 
 const command = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'ayuda';
 const gpu = process.argv.includes('--gpu') ? ['--gpu'] : [];
@@ -52,14 +62,19 @@ function dropFrames(dir, mission) {
 function trailer(mission, format) {
   const dir = paths.frames('trailers', format);
   const out = paths.trailer(format, mission);
-  console.log(`\n[video] trailer ${mission} · ${format}`);
-  capture([], mission, format, dir);
+  // The selling trailer (`video/trailers.json`) where the mission has one; the short legacy cut otherwise.
+  const planArgs = sellingTrailer(mission) ? [`--plan=${TRAILERS_PATH}`] : [];
+  console.log(
+    `\n[video] trailer ${mission} · ${format}${planArgs.length ? '' : ' (corto, sin plan en video/trailers.json)'}`,
+  );
+  capture(planArgs, mission, format, dir);
   if (preview) return console.log(`[video] vista previa en ${rel(path.join(dir, mission))}`);
   const music = path.join(dir, `${mission}-music.wav`);
-  run('python3', ['scripts/mission_trailer_music.py', `--mission=${mission}`, `--out=${music}`]);
+  run('python3', ['scripts/mission_trailer_music.py', ...planArgs, `--mission=${mission}`, `--out=${music}`]);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   run(node, [
     'scripts/mission_trailer_edit.mjs',
+    ...planArgs,
     `--mission=${mission}`,
     `--format=${format}`,
     `--dir=${dir}`,

@@ -28,8 +28,8 @@ describe('video episodes', () => {
     }
     for (const shot of ep.shots) {
       expect(shot.seconds).toBeGreaterThan(0);
-      // A borrowed shot keeps the source's staging: a preset, an anchor, fixed eyes or an RTS camera.
-      expect(Boolean(shot.preset || shot.anchor || shot.eye || shot.rts)).toBe(true);
+      // A shot keeps some staging: a preset, an anchor, fixed eyes, a followed hero or an RTS camera.
+      expect(Boolean(shot.preset || shot.anchor || shot.eye || shot.follow || shot.rts)).toBe(true);
     }
     expect(ep.endLine).toBeTruthy();
   });

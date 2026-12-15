@@ -14,10 +14,13 @@ export const VIDEO = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.dirname(VIDEO);
 export const OUT = path.join(VIDEO, 'out');
 export const EPISODES_PATH = path.join(VIDEO, 'episodios.json');
+/** Selling trailers (45–60 s): hook, promise, escalation, climax. Missions not in it keep the short cut. */
+export const TRAILERS_PATH = path.join(VIDEO, 'trailers.json');
 
 /** The shot plans an episode shot may borrow from: `use: "<source>:<shot>"`. */
 export const SOURCES = {
   trailers: 'scripts/mission-trailers.json',
+  video: 'video/trailers.json',
   cuts: 'scripts/mission-cuts.json',
   reels: 'scripts/mission-reels.json',
   showcases: 'scripts/mission-showcases.json',
@@ -32,6 +35,7 @@ export function readJson(file) {
 
 export const trailerPlan = () => readJson(SOURCES.trailers);
 export const episodePlan = () => readJson(EPISODES_PATH);
+export const sellingTrailer = (mission) => readJson(TRAILERS_PATH).missions[mission] ?? null;
 
 /** Mission ids in campaign order (the trailer plan's order). */
 export const missionIds = () => Object.keys(trailerPlan().missions);
@@ -57,7 +61,7 @@ export function selectFormats(arg = 'all') {
 }
 
 /**
- * The guion's table: `| # | label | text | what is seen |`. Numbered rows are filmed blocks; the last row
+ * The guion's table: `| # | label | text | what is seen |`, or `| # | Tipo | label | text | what is seen |`. Numbered rows are filmed blocks; the last row
  * (`—` or `Cierre`) is the closing over the end card. Returns the title (the `#` heading) too.
  */
 export function parseGuion(file) {
@@ -75,12 +79,12 @@ export function parseGuion(file) {
     );
   if (rows.length < 2) throw new Error(`${file}: la tabla de "## Guion" necesita bloques y un cierre`);
   const clean = (s) => s.replace(/`/g, '').replace(/\s+/g, ' ').trim();
-  const blocks = rows.map(([n, label, text, seen]) => ({
-    n,
-    label: clean(label),
-    text: clean(text),
-    seen: clean(seen ?? ''),
-  }));
+  // The fact/game format adds a `Tipo` column (gancho, contexto, hecho, juego, simplifica, reto) after `#`.
+  const typed = /^\|\s*#\s*\|\s*Tipo\s*\|/im.test(section);
+  const blocks = rows.map((cells) => {
+    const [n, type, label, text, seen] = typed ? cells : [cells[0], 'hecho', ...cells.slice(1)];
+    return { n, type: clean(type).toLowerCase(), label: clean(label), text: clean(text), seen: clean(seen ?? '') };
+  });
   return { title, blocks: blocks.slice(0, -1), closing: blocks.at(-1) };
 }
 

@@ -2,10 +2,15 @@
 
 Un solo entorno para grabar, desde el juego real, dos tipos de video por misión:
 
-- **Trailer** (15–30 s): cinemático, con tarjeta de título, una toma de juego con HUD y tarjeta final.
-  Plan: `scripts/mission-trailers.json` (ver `docs/design/mission-trailers.md`).
-- **Episodio educativo** (~90 s): enseña la historia de la misión en siete bloques. Cada bloque es una toma
-  con su rótulo y sus subtítulos, que duran lo que tarda leerlos. No lleva voz: los subtítulos cuentan la historia.
+- **Trailer de venta** (45–60 s): tiene que dar ganas de jugar la misión. Gancho en el momento más
+  espectacular, sin texto. Promesa (título, quién eres). Escalada de 10–14 cortes rápidos de lo que haces en cada
+  acto, con frases cortas sacadas de los objetivos reales y la mitad con HUD. Clímax en la gran batalla, y cierre
+  con «juega gratis». Plan: `video/trailers.json`. Las misiones que todavía no tienen uno usan el trailer corto
+  de `scripts/mission-trailers.json` (ver `docs/design/mission-trailers.md`).
+- **Episodio educativo** (~2 min): enseña historia *a través del juego*. Pregunta gancho, contexto, pares
+  **hecho → en el juego** (el dato histórico con una toma de cine y, después, cómo lo juegas, con partida real,
+  HUD y un marco dorado), lo que el juego simplifica, y un reto para jugar la misión. Solo subtítulos, que duran
+  lo que tarda leerlos.
 
 Las dos cosas salen en 16:9 (YouTube, itch) y en 9:16 (TikTok, Reels).
 
@@ -43,15 +48,20 @@ video/out/.frames/…      frames temporales: se borran solos cuando el MP4 qued
 ```
 video/episodios/NN-slug.md   el guion: texto, fuentes y la tabla de bloques (fuente del texto del video)
 video/episodios.json         qué toma graba cada bloque y cuánto se captura
+video/trailers.json          los trailers de venta: tomas, frases de impacto, toma del título (`titleShot`)
 video/cut-episodio.mjs       montaje: tomas → subtítulos → música → tarjeta final
 video/video.mjs              el comando `yarn video`
 video/lib.mjs                lectura del plan y de los guiones
 video/notas/                 notas de trabajo (errores de texto del juego encontrados al preparar episodios)
 ```
 
-**El guion manda el texto.** La tabla de `## Guion` tiene una fila por bloque, `| # | rótulo | subtítulo |
-lo que se ve |`, y una última fila de cierre (`—` o `Cierre`) que va sobre la tarjeta final. Si cambias un
-subtítulo en el guion, el próximo montaje lo usa; no hay que copiar el texto a ningún otro lado.
+**El guion manda el texto.** La tabla de `## Guion` tiene una fila por bloque y una última fila de cierre
+(`—` o `Cierre`) que va sobre la tarjeta final. El formato hecho/juego (`10-cusco-1536.md` es el modelo) usa
+`| # | Tipo | Rótulo | Lo que se dice | Lo que se ve |`, con estos tipos: `gancho`, `contexto`, `hecho`, `juego`,
+`simplifica` y `reto`. Un bloque `juego` sale con marco dorado y el rótulo «EN EL JUEGO» sobre una franja; lo que
+dice tiene que coincidir con lo que la misión hace de verdad (sus objetivos). Los guiones viejos sin columna
+`Tipo` siguen funcionando. Si cambias un subtítulo en el guion, el próximo montaje lo usa: no hay que copiar el
+texto a ningún otro lado.
 
 **El plan manda la imagen.** `video/episodios.json` tiene, por misión, el número, el slug, el archivo del guion,
 la línea de la tarjeta final (`endLine`) y una toma por bloque, en orden:
@@ -62,7 +72,8 @@ la línea de la tarjeta final (`endLine`) y una toma por bloque, en orden:
 {"name": "b3", "use": "trailers:apertura", "seconds": 11, "pendiente": true}
 ```
 
-- `use: "<fuente>:<toma>"` toma prestada una toma ya escenificada de la misma misión: `trailers`
+- `use: "<fuente>:<toma>"` toma prestada una toma ya escenificada de la misma misión: `video`
+  (`video/trailers.json`, el trailer de venta), `trailers`
   (`scripts/mission-trailers.json`), `cuts` (`mission-cuts.json`), `reels` (`mission-reels.json`) o
   `showcases` (`mission-showcases.json`). Los demás campos la sobrescriben (encuadre, filas de unidades,
   fases, hora del día). Sin `use`, la toma se escribe entera con los campos de `docs/design/mission-trailers.md`.
