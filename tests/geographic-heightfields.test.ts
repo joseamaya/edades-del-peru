@@ -18,8 +18,6 @@ interface CaseSpec {
   id: string;
   /** Height samples per side. */
   size: number;
-  /** World extent in metres (the 320 m model missions declare it). */
-  world?: number;
   hasRiver: boolean;
   keepsWater: boolean;
   /** Painted grass above 0.6: the game only plants groves on cells this green. */
@@ -30,12 +28,12 @@ interface CaseSpec {
 
 const CASES: CaseSpec[] = [
   { id: 'm6b_guerra_civil', size: 257, hasRiver: false, keepsWater: false, groves: true, bare: true },
-  { id: 'm_cusco_1536', size: 129, hasRiver: false, keepsWater: false, groves: true, bare: true },
+  { id: 'm_cusco_1536', size: 161, hasRiver: false, keepsWater: false, groves: true, bare: true },
   { id: 'm_lima_1821', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
   { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
-  { id: 'm_vilcabamba', size: 321, world: 320, hasRiver: true, keepsWater: true, groves: true, bare: true },
+  { id: 'm_vilcabamba', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_brena', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
 ];
 
@@ -142,9 +140,9 @@ function missionProfile(mission: MissionDef) {
 
 describe('mission-scoped heightfields', () => {
   it('gives every reuse-chain mission its own field', () => {
-    for (const { id, size, world } of CASES) {
-      const { override } = resolve(id);
-      expect(override.worldSize, id).toBe(world ?? 256);
+    for (const { id, size } of CASES) {
+      const { mission, override } = resolve(id);
+      expect(override.worldSize, id).toBe(mission.map.size);
       expect(override.size, id).toBe(size);
       expect(override.heights.length, id).toBe(size * size);
     }
@@ -164,10 +162,12 @@ describe('mission-scoped heightfields', () => {
     }
   });
 
-  it('keeps every pair of fields visibly apart on a common grid', () => {
+  // The grid samples the same normalized position of each field, so a 256 m and a 320 m field are compared
+  // where they represent the same place, not at the same world metre.
+  it('keeps every pair of fields visibly apart on matching normalized positions', () => {
     const grids = CASES.map(({ id }) => {
       const { override } = resolve(id);
-      return sampleGrid(SAMPLE_STEPS).map(([x, z]) => sampleAuthoredHeight(override, x, z));
+      return sampleGrid(SAMPLE_STEPS, override.worldSize).map(([x, z]) => sampleAuthoredHeight(override, x, z));
     });
     for (let a = 0; a < grids.length; a++) {
       for (let b = a + 1; b < grids.length; b++) {
@@ -257,7 +257,7 @@ describe('mission-scoped heightfields', () => {
   it('keeps the steep missions reachable on the path grid', () => {
     // The steep fields must not fence areas off: the pathfinder blocks a 1 m cell above
     // MAX_WALKABLE_SLOPE, so a sharp ridge can leave whole pockets unreachable (it did once).
-    for (const id of ['m_vilcabamba', 'm_brena', 'm_tarapaca', 'm6b_guerra_civil']) {
+    for (const id of ['m_vilcabamba', 'm_brena', 'm_tarapaca', 'm6b_guerra_civil', 'm_cusco_1536']) {
       const { mission, override } = resolve(id);
       const field = override;
       const cells = walkableComponents(field);
@@ -404,7 +404,7 @@ describe('mission-scoped heightfields', () => {
       const { mission, override } = resolve(id);
       const site = getAuthoredSite(mission.layout!.site!.id)!;
       const profile = missionProfile(mission);
-      const data = new TerrainData(256, 96, mission.map.seed, profile, mission.layout, {
+      const data = new TerrainData(mission.map.size, 96, mission.map.seed, profile, mission.layout, {
         ...site,
         heightField: override,
       });

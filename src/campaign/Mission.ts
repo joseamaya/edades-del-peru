@@ -790,6 +790,7 @@ export class Mission {
 
   private evalTriggers(): void {
     for (const tr of this.def.triggers) {
+      if (tr.requiresAll?.some((id) => this.objState.get(id) !== 'completed')) continue;
       const last = this.lastFired.get(tr.id);
       if (this.fired.has(tr.id)) {
         if (!tr.repeat) continue;
@@ -826,6 +827,7 @@ export class Mission {
         const owner = c.owner ?? 1;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;
+          if (c.unitKinds && !c.unitKinds.includes(unit.kind)) continue;
           if (distance2D(unit.pos.x, unit.pos.z, tp.x, tp.z) <= c.radius) return true;
         }
         return false;
@@ -963,6 +965,7 @@ export class Mission {
         const owner = fx.owner ?? 1;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;
+          if (fx.unitKinds && !fx.unitKinds.includes(unit.kind)) continue;
           if (distance2D(unit.pos.x, unit.pos.z, p.x, p.z) > fx.radius) continue;
           unit.takeDamage(fx.damage, -1);
           this.game.particles?.emit({
@@ -1042,10 +1045,19 @@ export class Mission {
         }
         break;
       }
-      case 'objective':
-        if (fx.state === 'activate') this.activate(fx.objectiveId, fx.announce === true);
-        else this.objState.set(fx.objectiveId, fx.state === 'complete' ? 'completed' : 'failed');
+      case 'objective': {
+        if (fx.state === 'activate') {
+          this.activate(fx.objectiveId, fx.announce === true);
+          break;
+        }
+        // A finished goal is never un-finished: an act's scripted "fail" must not flip a bonus the
+        // player already earned.
+        const next = fx.state === 'complete' ? 'completed' : 'failed';
+        const current = this.objState.get(fx.objectiveId);
+        if (current === 'completed' || current === next) break;
+        this.objState.set(fx.objectiveId, next);
         break;
+      }
       case 'camera': {
         const p = this.resolvePoint(fx.pos);
         if (fx.zoom === undefined && fx.seconds === undefined) this.game.camera.focusOn(p.x, p.z);

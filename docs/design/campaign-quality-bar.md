@@ -36,7 +36,7 @@ The human half of the final gate (readability, pacing, audio, the three HUD view
 | Opening     | A narrated intro and a briefing with the mission's own art (or a neutral backdrop), chapter-card and epilogue images captured in engine and documented as such.                              |
 | Art         | New models and images carry `confidence` and pass a recorded human review; PROVENANCE and the dossier certainty table agree.                                                                 |
 | Performance | The mission's opening (and, when its late game fills the screen, its late view) is in `scripts/bench_scene.mjs` and passes `yarn bench:check`; `dist/` stays under its budget.               |
-| Scale       | A model mission uses a 256 m map and painted ground sampled every 2 m; its worker crosses in 130–160 s. The documented 320 m exceptions (Yahuar Pampa, Caral, Chavín, Moche, Wari, Tambotoco) use 0.9 and ~2.5 m ground. `tests/campaign-scale.test.ts` enforces both. |
+| Scale       | A model mission uses a 256 m map and painted ground sampled every 2 m; its worker crosses in 130–160 s. The documented 320 m exceptions (Yahuar Pampa, Caral, Chavín, Moche, Wari, Tambotoco, Cusco 1536) use 0.9 and ~2.5 m ground. `tests/campaign-scale.test.ts` enforces both. |
 
 ## Audit 2026-11-14: where every mission stands
 

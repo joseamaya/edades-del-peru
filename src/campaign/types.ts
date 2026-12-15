@@ -455,8 +455,11 @@ export type TriggerCond =
   | { type: 'objective'; objectiveId: string; state: 'activate' | 'completed' | 'failed' }
   | { type: 'entity_dead'; entityTag: string }
   | { type: 'unit_near'; entityTag: string; pos: MissionPoint; radius: number }
-  /** Any living unit of `owner` (default 1) inside the circle: a mine, a rockfall, a prepared ambush. */
-  | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1 };
+  /**
+   * Any living unit of `owner` (default 1) inside the circle: a mine, a rockfall, a prepared ambush.
+   * `unitKinds` narrows it (the pits answer horses, not the auxiliaries walking past them).
+   */
+  | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1; unitKinds?: UnitKind[] };
 
 export type TriggerEffect =
   | {
@@ -500,8 +503,11 @@ export type TriggerEffect =
    * to `pos`. A charge that breaks off, a sortie recalled behind the walls.
    */
   | { type: 'withdraw'; owner: 0 | 1; pos: MissionPoint; from?: MissionPoint; radius?: number }
-  /** A one-shot area strike: damage every living unit of `owner` (default 1) inside the radius. */
-  | { type: 'strike'; pos: MissionPoint; radius: number; damage: number; owner?: 0 | 1 }
+  /**
+   * A one-shot area strike: damage every living unit of `owner` (default 1) inside the radius.
+   * `unitKinds` narrows the victims (the pits break the horses, not the Inca infantry).
+   */
+  | { type: 'strike'; pos: MissionPoint; radius: number; damage: number; owner?: 0 | 1; unitKinds?: UnitKind[] }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
   /** Chapter card between acts of one mission (pauses the mission clock while open). */
   | { type: 'act'; kicker: string; title: string; text: string; image?: string }
@@ -541,6 +547,8 @@ export interface TriggerDef {
   id: string;
   condition: TriggerCond;
   effects: TriggerEffect[];
+  /** Every listed objective must be completed before the trigger can fire (a trap armed by the works). */
+  requiresAll?: string[];
   /** If true, the trigger can fire again after `cooldown` seconds. */
   repeat?: boolean;
   cooldown?: number;
