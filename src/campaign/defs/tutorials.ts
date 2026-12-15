@@ -475,9 +475,15 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     advisor: { name: 'Manco Inca', portrait: 'manco_inca' },
     steps: [
       {
+        id: 'deposito',
+        text: 'Un ejército se sostiene con sus depósitos: levanta el depósito junto al campamento y lleva allí el maíz, la piedra y la madera que recogen tus obreros.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_deposito' },
+      },
+      {
         id: 'qollqas',
-        text: 'Un ejército se sostiene con sus depósitos: recoge maíz con los obreros (bayas y caza junto al campamento), llévalos a la terraza de las qollqas y usa «Entregar materiales» en su ficha.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_maiz' },
+        text: 'Con la piedra y la madera guardadas, abre la ficha de las qollqas y pulsa «Levantar las qollqas»: los obreros trabajan en la terraza y el depósito paga el material mientras dura la obra.',
+        gateObjective: 'a1_qollqas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_qollqas' },
       },
       {
         id: 'sacsay',
@@ -487,15 +493,21 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'pircas',
-        text: 'Los jinetes salen contra la obra: deja a tus guerreros junto a los obreros de la pirca mientras alzan la línea y cavan los hoyos.',
+        text: 'Los jinetes salen contra la obra: deja a tus guerreros junto a los obreros de la pirca mientras alzan la línea y cavan los hoyos. Los hoyos frenan a los caballos.',
         gateObjective: 'a3_pircas',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_pircas' },
       },
       {
         id: 'cerco',
-        text: 'El cerco consume comida mientras dura: vigila la reserva en la barra superior. Si se vacía, el cerco se detiene hasta reponerla.',
+        text: 'El anillo consume comida mientras lo sostienes: vigila la reserva en la barra superior. Si se vacía, el cerco se detiene hasta reponerla.',
         gateObjective: 'a3_cerco',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_cerco' },
+      },
+      {
+        id: 'retirada',
+        text: 'La retirada también se gana: reagrupa el ejército, cubre el paso con la retaguardia y sal con Manco y ocho unidades más por el camino de Ollantaytambo.',
+        gateObjective: 'a4_ejercito',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_ejercito' },
       },
     ],
   },

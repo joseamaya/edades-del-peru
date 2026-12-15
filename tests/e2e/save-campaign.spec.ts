@@ -1139,8 +1139,10 @@ test('saves and loads Cusco 1536 while the siege pircas go up', async ({ page })
     return {
       phase: g.sitePhase as string,
       sacsay: g.mission.getObjectiveState('a2_sacsay'),
-      piedra: g.mission.getObjectiveState('a3_piedra'),
-      progress: g.mission.getObjectiveProgress('a3_piedra'),
+      repliegue: g.mission.getObjectiveState('a2_repliegue'),
+      acopio: g.mission.getObjectiveState('a3_acopio'),
+      pircas: g.mission.getObjectiveState('a3_pircas'),
+      progress: g.mission.getObjectiveProgress('a3_pircas'),
       cerco: g.mission.getObjectiveState('a3_cerco'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
@@ -1149,9 +1151,24 @@ test('saves and loads Cusco 1536 while the siege pircas go up', async ({ page })
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–II (the qollqas, Sacsayhuamán) are played in campaign-playtest: mark them done so the save lands
-    // in Act III, with the qollqas standing, the roofs burning and the barricades traced.
-    for (const id of ['a1_maiz', 'a1_qollqas', 'a2_sacsay']) g.mission.objState.set(id, 'completed');
+    // Acts I–II are played in campaign-playtest: mark them done so the save lands in Act III, when the
+    // fortress has been lost and the barricades are traced.
+    for (const id of [
+      'a1_deposito',
+      'a1_explorar',
+      'a1_maiz',
+      'a1_materiales',
+      'a1_qollqas',
+      'a2_marcha',
+      'a2_sacsay',
+      'a2_repliegue',
+    ])
+      g.mission.objState.set(id, 'completed');
+    // The pirca work turn is under way with part of its timer and materials spent: the save must
+    // round-trip the partial hold, not just a pending objective.
+    g.mission.objState.set('a3_acopio', 'completed');
+    g.mission.objState.set('a3_pircas', 'activo');
+    g.mission.holdTimers.set('a3_pircas', 12);
     const dt = 1 / 60;
     let t = 0;
     for (let i = 0; i < Math.ceil(4 / dt) && !g.mission.ended; i++) {
@@ -1164,7 +1181,10 @@ test('saves and loads Cusco 1536 while the siege pircas go up', async ({ page })
   }, snapshot.toString());
   expect(before.phase).toBe('pircas_obras');
   expect(before.sacsay).toBe('completed');
-  expect(before.piedra).toBe('activo');
+  expect(before.repliegue).toBe('completed');
+  expect(before.acopio).toBe('completed');
+  expect(before.pircas).toBe('activo');
+  expect(before.progress.current, 'the partial work turn is saved').toBeGreaterThan(0);
   expect(before.cerco).toBe('pendiente');
 
   await page.goto('/?load=1');

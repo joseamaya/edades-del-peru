@@ -81,12 +81,6 @@ def site_pad(h: float, x: float, z: float, site: tuple[float, float], elevation:
 # the pad against the real anchor, so a drift in either place fails CI.
 QUIPAIPAN_SITE = (166.4, 174.1333)  # cuscoIncaPoint(124.8, 130.6)
 QUIPAIPAN_Y = 5.0
-CUSCO1536_SITE = (166.4, 174.1333)
-CUSCO1536_Y = 5.0
-# The siege barricades across the campiña road (`CUSCO_1536_PIRCA_GATE` in src/model/defs/cusco1536Works.ts):
-# a north-south line 24 m long with its pits 4 m in front, levelled so the pits are not buried in a terrace.
-CUSCO1536_PIRCAS = (114.5, 116.6)
-CUSCO1536_PIRCAS_Y = 4.6
 LIMA_SITE = (90.0, 150.0)  # LIMA_SITE_ORIGIN
 LIMA_Y = 5.6
 ARICA_SITE = (179.7333, 97.3333)  # aricaPoint(134.8, 73)
@@ -136,14 +130,6 @@ def paint_highland(h: Height, x: float, z: float) -> tuple[float, float, float, 
     dirt = (1.0 - rock) * 0.14
     sand = (1.0 - rock) * 0.03
     return normalize((grass, dirt, sand, rock))
-
-
-def paint_cusco1536(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
-    """Highland paint plus the city's trodden basin and the stone of Sacsayhuamán."""
-    grass, dirt, sand, rock = paint_highland(h, x, z)
-    city = 1.0 - smooth(20.0, 48.0, math.hypot(x - 166.0, z - 174.0))
-    stone = 1.0 - smooth(0.45, 1.0, math.hypot((x - 158.0) / 30.0, (z - 141.0) / 14.0))
-    return normalize((grass * (1.0 - city), dirt + 0.8 * city, sand, rock + 0.9 * stone))
 
 
 def paint_sierra(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
@@ -244,31 +230,6 @@ def paint_pampa(h: Height, x: float, z: float) -> tuple[float, float, float, flo
     sand = min(free, sand + free * 0.6 * wash)
     grass = max(0.0, free - dirt - sand - rock)
     return normalize((grass, dirt, sand, rock))
-
-
-def cusco1536(x: float, z: float) -> float:
-    """Cusco 1536: the basin, Sacsayhuamán on its ridge, the campiña terraces and the retreat valley."""
-    h = 5.2 + 0.35 * noise(x, z, 0.9)
-    basin = 1.0 - smooth(30.0, 92.0, math.hypot(x - 166.0, z - 174.0))
-    h = h * (1.0 - basin) + 5.0 * basin
-    # Campiña: low irrigated terraces between the Inca camp and the city.
-    camp = math.exp(-((z - 118.0) / 28.0) ** 2) * smooth(58.0, 92.0, x) * (1.0 - smooth(150.0, 182.0, x))
-    h += (0.55 * math.sin(x * 0.16) + 0.3 * math.sin(z * 0.21)) * camp
-    # Sacsayhuamán: a ridge north of the plaza with a flattened fortress shoulder.
-    ridge = 1.0 - smooth(0.55, 1.0, math.hypot((x - 158.0) / 36.0, (z - 141.0) / 17.0))
-    shoulder = 1.0 - smooth(0.0, 0.42, math.hypot((x - 158.0) / 22.0, (z - 141.0) / 8.0))
-    h = h * (1.0 - ridge) + (7.3 + 0.9 * math.sin(x * 0.12)) * ridge
-    h = h * (1.0 - shoulder * 0.35) + 7.6 * shoulder * 0.35
-    # Retreat corridor: the road north-west to Ollantaytambo stays low and open.
-    retreat = math.exp(-((x - 77.0) / 22.0) ** 2) * smooth(150.0, 186.0, z)
-    h = h * (1.0 - retreat) + 4.6 * retreat
-    h += smooth(236.0, 256.0, x) * 9.0 + smooth(240.0, 256.0, z) * 7.0
-    h += smooth(0.0, 22.0, 22.0 - z) * 6.0 + smooth(0.0, 20.0, 20.0 - x) * 5.0
-    # The barricade line: a soft rectangular pad over the walls and their pits.
-    px, pz = CUSCO1536_PIRCAS
-    line = (1.0 - smooth(6.0, 12.0, abs(x - px))) * (1.0 - smooth(17.0, 25.0, abs(z - pz)))
-    h = h * (1.0 - line) + CUSCO1536_PIRCAS_Y * line
-    return site_pad(max(3.2, h), x, z, CUSCO1536_SITE, CUSCO1536_Y)
 
 
 def lima1821(x: float, z: float) -> float:
@@ -430,7 +391,6 @@ class Field:
 
 FIELDS = (
     Field('quipaipan', 257, quipaipan, paint_pampa, 'heightmapCodec', ()),
-    Field('cusco1536', 129, cusco1536, paint_cusco1536, 'heightmapCodec', ()),
     Field(
         'lima1821',
         129,

@@ -284,6 +284,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tambotoco') return null;
     return { ...save, version: 42 };
   },
+  // v42 → v43 rebuilds m_cusco_1536 on the 320 m map with the army depot economy, the documented
+  // Sacsayhuamán sequence and the regrouped withdrawal: its coordinates, objectives and phases are new.
+  42: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_cusco_1536') return null;
+    return { ...save, version: 43 };
+  },
 };
 
 export type MigrationResult =

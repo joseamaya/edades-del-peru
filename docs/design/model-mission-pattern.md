@@ -68,7 +68,7 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
   the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
   numbers for the missions listed as model missions.
-- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche, Wari and Tambotoco).** A playtest of the 20 missions found the 256 m
+- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche, Wari, Tambotoco and Cusco 1536).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
   points span almost the whole width, was the first trial at 320 m: the field and every position authored on
@@ -84,8 +84,11 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   (`WARI_STRETCH`, `wariPoint`, `wariLength`), using the room for Conchopata, the capital's sectors and the
   Cerro Baúl enclave instead of longer walks. Tambotoco is the first 320 m map **authored natively at
   320** (`scripts/build_tambotoco_heightmap.py`, 161 samples over 320 m): its geography was rebuilt from
-  the south-west origin to the north-east valley, so there was no 256 m transect worth preserving. Extend
-  the stretch recipe to other missions only after playing it.
+  the south-west origin to the north-east valley, so there was no 256 m transect worth preserving. Cusco 1536
+  followed on 2026-12, also natively at 320 (`scripts/build_cusco1536_heightmap.py`): the shared Cusco
+  composition keeps its absolute 256 m anchor, so the extra land is new geography around the city and
+  `m6b_guerra_civil` keeps its own 256 m field unchanged. Extend the stretch recipe to other missions only
+  after playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the

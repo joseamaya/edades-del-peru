@@ -945,11 +945,14 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
 - **Source**: captured from the game itself by `scripts/capture_virreinato_arc.mjs` on the 1536 Cusco
   and 1572 Vilcabamba transects: the Inca plaza and Sacsayhuamán, the cloud-forest fort and the escape
-  road. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
+  road. Rendered without the HUD at 1600×900 and resized with `sharp`. The Cusco set was recaptured on
+  2026-12-14 from the 320 m mission field (`scripts/build_cusco1536_heightmap.py`), together with the two
+  cinema stills (`capture_cinema.mjs`). Regenerate with
   `node scripts/capture_virreinato_arc.mjs --mission=ID --only=ID` after art changes.
-- **Runtime**: `m_cusco_1536` uses `intro-{ciudad,alzamiento,sacsay,pircas,retirada,epilogo}` (`alzamiento` is
-  Act I's card over the qollqas going up beside the camp; `pircas` is Act III's, the barricades traced across the
-  campiña road with the crew, captured in the `pircas_obras` phase); `m_vilcabamba` uses
+- **Runtime**: `m_cusco_1536` uses `intro-{ciudad,sacsay,pircas,retirada,epilogo}` (`ciudad` is the briefing;
+  `sacsay` is Act II's card; `pircas` is Act III's, the barricades traced across the campiña road with the crew,
+  captured in the `pircas_obras` phase; `retirada` closes Act IV. `intro-alzamiento` is captured for the arc but
+  not wired: the briefing already sets Act I); `m_vilcabamba` uses
   `intro-{galgas,pucara,fardos,epilogo}` (`galgas` is Act I's card over the parapet going up on the ridge, captured
   in the `huayna` phase; `fardos` is Act III's, the court's cargo being made up by the refuge, in the `carga` phase;
   the escape-road `intro-captura` card was retired with the four-act rework).
@@ -1110,7 +1113,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   `inferred`: the pits, the flooded fields and the barricades are documented in general, Hemming ch. 10, not
   their plan). Placed by `src/model/defs/cusco1536Works.ts` and swapped by the site's phases; the four pirca
   files add 89,992 B. The mission heightfield levels a pad under the line
-  (`scripts/build_geographic_heightmaps.py`, `CUSCO1536_PIRCAS`) so the pits are not buried in the campiña's
+  (`scripts/build_cusco1536_heightmap.py`, `PIRCAS` = 112, 188) so the pits are not buried in the campiña's
   terraces. Manifests cite `docs/historia/campanas/cusco_1536.md`. Art review pending.
 - **m_vilcabamba works** (`vilcabamba_site`, beside the Wari kit's refuge): `galgas_works` and `galgas` (12 m of
   dry fieldstone parapet with boulders heaped behind it, held by stakes and cross-logs; half-raised with the first

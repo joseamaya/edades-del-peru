@@ -1,19 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { startMission } from './mission-start';
-import { installHeritageClick } from './heritage';
 import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
 
 /**
- * Cusco 1536: Sacsayhuamán waits for the army's qollqas, and is then taken with ordinary move orders. The
- * store is topped up for the deliveries (the economy is the four-act playtest's job, campaign-playtest.spec);
- * the maize is handed over through the qollqas' field card and the crew raises them in a work turn.
+ * Cusco 1536: the army's qollqas are raised from the depot's store, and Sacsayhuamán is then taken with
+ * ordinary move orders. The store is topped up (the economy is the four-act playtest's job,
+ * campaign-playtest.spec); the depot, the qollqa work turn and the Sacsayhuamán occupation run through
+ * the ordinary command layer.
  */
-test('m_cusco_1536 takes Sacsayhuamán with real move orders once the qollqas stand', async ({ page }) => {
+test('m_cusco_1536 raises the qollqas, takes Sacsayhuamán and loses it by the documented withdrawal', async ({
+  page,
+}) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
-  await installHeritageClick(page);
 
   await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
@@ -29,42 +30,74 @@ test('m_cusco_1536 takes Sacsayhuamán with real move orders once the qollqas st
     const m = g.mission;
     const own = (kind?: string) =>
       [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && (!kind || u.kind === kind)) as any[];
+    const state = (id: string) => m.getObjectiveState(id) as string;
+    const workers = own('worker');
     const army = own()
-      .filter((u) => u.kind !== 'worker' && u.tag !== 'manco_inca')
+      .filter((u) => u.kind !== 'worker' && u.kind !== 'scout' && u.tag !== 'manco_inca')
       .map((u) => u.id);
-    const workers = own('worker').map((u) => u.id);
+    const scout = own('scout')[0];
     const sacsay = m.getObjectiveAnchor('a2_sacsay') as { x: number; z: number };
-    const qollqas = m.getObjectiveAnchor('a1_maiz') as { x: number; z: number };
+    const qollqas = m.getObjectiveAnchor('a1_qollqas') as { x: number; z: number };
+    const crossing = m.getObjectiveAnchor('a1_explorar') as { x: number; z: number };
+    const rally = m.getObjectiveAnchor('a2_repliegue') as { x: number; z: number };
+    if (workers.length < 4 || army.length < 6 || !scout) return { setup: false };
 
     // The army on the fortress during Act I does not take it: the act waits for the qollqas.
     bot.move(army, sacsay.x, sacsay.z);
-    bot.run(70);
-    const early = m.getObjectiveState('a2_sacsay') as string;
+    bot.run(60);
+    const early = state('a2_sacsay');
 
-    g.players[0].resources.food += 300;
-    bot.move(workers, qollqas.x, qollqas.z);
+    // The depot, then the store the works draw from (topped up: the playtest gathers it).
+    const spot = g.findFreeSpot(86, 164, 2);
+    g.executeCommand({ kind: 'place', building: 'mill', x: spot.x, z: spot.z });
+    const depot = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'mill' && !b.dead) as any;
+    bot.build([workers[0].id], depot.id);
+    bot.run(30);
+    g.players[0].resources.food += 500;
+    g.players[0].resources.stone += 400;
+    g.players[0].resources.wood += 300;
+    bot.move([scout.id], crossing.x, crossing.z);
+    bot.run(20);
+    const depotState = state('a1_deposito');
+    const explored = state('a1_explorar');
+
+    // The qollqa turn: started from its card, the crew on the terrace, the depot paying the materials.
+    bot.move(
+      workers.map((u) => u.id),
+      qollqas.x,
+      qollqas.z,
+    );
     let waited = 0;
-    while (m.getObjectiveState('a1_maiz') !== 'completed' && waited < 120) {
-      bot.deliver('cusco_qollqas');
+    while (state('a1_qollqas') !== 'activo' && waited < 40) {
+      const call = m.callableAt('cusco_qollqas')[0];
+      if (call?.ready) m.activateObjective(call.def.id);
       bot.run(2);
       waited += 2;
     }
-    const maiz = m.getObjectiveState('a1_maiz') as string;
     waited = 0;
-    while (m.getObjectiveState('a1_qollqas') !== 'completed' && waited < 90) {
+    while (state('a1_qollqas') !== 'completed' && waited < 90) {
+      bot.move(
+        workers.filter((u) => !u.dead).map((u) => u.id),
+        qollqas.x,
+        qollqas.z,
+      );
       bot.run(2);
       waited += 2;
     }
+    const qollqasDone = state('a1_qollqas');
     const qollqasPhase = g.sitePhase as string;
 
-    // Act II: the army is already up; it holds against the picket from the plaza.
+    // Act II: the army climbs the fortress road and holds the shoulder against the picket.
+    const foot = m.getObjectiveAnchor('a2_marcha') as { x: number; z: number };
+    bot.move(army, foot.x, foot.z);
+    bot.run(20);
     waited = 0;
-    while (m.getObjectiveState('a2_sacsay') !== 'completed' && waited < 150 && !m.ended) {
+    while (state('a2_sacsay') !== 'completed' && waited < 180 && !m.ended) {
       g.executeCommand(
         {
           kind: 'order',
           unitIds: own()
-            .filter((u) => u.kind !== 'worker' && u.tag !== 'manco_inca')
+            .filter((u) => u.kind !== 'worker' && u.kind !== 'scout' && u.tag !== 'manco_inca')
             .map((u) => u.id),
           order: { kind: 'attack_move', target: sacsay },
           clear: true,
@@ -74,28 +107,59 @@ test('m_cusco_1536 takes Sacsayhuamán with real move orders once the qollqas st
       bot.run(5);
       waited += 5;
     }
+    const sacsayDone = state('a2_sacsay');
+
+    // The documented recovery: the garrison withdraws and the Spanish return to the fortress.
+    const keep = own().filter((u) => u.kind !== 'worker' && u.kind !== 'scout' && u.tag !== 'manco_inca');
+    bot.move(
+      keep.slice(0, 4).map((u) => u.id),
+      rally.x,
+      rally.z,
+    );
+    waited = 0;
+    while (state('a2_repliegue') !== 'completed' && waited < 90) {
+      bot.move(
+        keep
+          .slice(0, 4)
+          .filter((u) => !u.dead)
+          .map((u) => u.id),
+        rally.x,
+        rally.z,
+      );
+      bot.run(3);
+      waited += 3;
+    }
     return {
-      army: army.length,
+      setup: true,
       early,
-      maiz,
-      qollqas: m.getObjectiveState('a1_qollqas') as string,
+      depotState,
+      explored,
+      qollqasDone,
       qollqasPhase,
-      sacsay: m.getObjectiveState('a2_sacsay') as string,
-      piedra: m.getObjectiveState('a3_piedra') as string,
+      sacsayDone,
+      repliegue: state('a2_repliegue'),
       phase: g.sitePhase as string,
+      pircas: state('a3_acopio'),
+      pircaTurn: state('a3_pircas'),
+      pircaCard: m.callableAt('cusco_pircas')[0]?.ready ?? false,
       ended: m.ended as boolean,
     };
   });
 
   const why = JSON.stringify(out);
-  expect(out.army).toBeGreaterThanOrEqual(6);
+  expect(out.setup, why).toBe(true);
   expect(out.early, 'the fortress waits for the qollqas').toBe('pendiente');
-  expect(out.maiz, why).toBe('completed');
-  expect(out.qollqas, why).toBe('completed');
+  expect(out.depotState, why).toBe('completed');
+  expect(out.explored, why).toBe('completed');
+  expect(out.qollqasDone, why).toBe('completed');
   expect(out.qollqasPhase, 'the qollqas stand after the work turn').toBe('qollqas');
-  expect(out.sacsay, 'Sacsayhuamán was not held after real move orders').toBe('completed');
-  expect(out.piedra, 'the siege works did not open after the fortress').toBe('activo');
-  expect(out.phase, 'the barricades are traced when Act III opens').toBe('pircas_obras');
+  expect(out.sacsayDone, 'Sacsayhuamán was not held after real move orders').toBe('completed');
+  expect(out.repliegue, why).toBe('completed');
+  expect(out.phase, 'the barricades are traced after the withdrawal').toBe('pircas_obras');
+  expect(['activo', 'completed'], 'the siege works open after the fortress').toContain(out.pircas);
+  // The stockpile arms the card; the turn itself is the player's call, never automatic.
+  expect(out.pircaTurn, 'the pirca work waits for its card').toBe('pendiente');
+  expect(out.pircaCard, 'the pirca card is ready once the store is full').toBe(true);
   expect(out.ended).toBe(false);
   expect(errors).toEqual([]);
 });

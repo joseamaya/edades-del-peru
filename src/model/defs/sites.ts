@@ -1320,17 +1320,20 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // The qollqa row faces west (its long side runs north-south); the barricade line runs north-south across
       // the road, its pits in front.
       { id: 'cusco_qollqas', ...CUSCO_1536_QOLLQAS, w: 5.6, d: 23.6, h: 4.7 },
+      // The barricade line runs north-south along z, its pits east: the pick volume covers the walls and the
+      // pit field, not a cross-street band.
       { id: 'cusco_pircas', x: CUSCO_1536_PIRCA_GATE.x + 1.5, z: CUSCO_1536_PIRCA_GATE.z, w: 8, d: 30, h: 1.6 },
     ],
     // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
     blockers: [...CUSCO_CITY_BLOCKERS, ...cusco1536WorksBlockers(), ...citySkirtBlockers('cusco_inca_site')],
     simulationCollision: true,
     blockerPadding: 0.4,
-    // The field, the qollqa terrace by the camp and the barricade line on the approach.
+    // The 320 m frame of `m_cusco_1536` (which repeats them in its own layout): the city, the qollqa
+    // terrace by the camp and the barricade line. Only this mission runs on the site.
     buildKeepout: [
-      { x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 },
-      { x: 0.398, z: 0.297, rx: 0.035, rz: 0.055 },
-      { x: 0.443, z: 0.455, rx: 0.06, rz: 0.06 },
+      { x: 0.52, z: 0.544, rx: 0.064, rz: 0.054 },
+      { x: 0.263, z: 0.6, rx: 0.024, rz: 0.046 },
+      { x: 0.35, z: 0.588, rx: 0.034, rz: 0.054 },
     ],
     wallCollision: {
       meshPatterns: [/cusco/i],

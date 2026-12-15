@@ -150,10 +150,12 @@ Definition of Done and the building audit see
   `MissionSite.heightField`; the site model, anchor and collision stay shared while the terrain geometry and its
   paint are mission-specific. Every override flattens a 15 m pad at the authored site anchor to `MissionSite.y`,
   so the shared model neither floats nor sinks, paints its own ground from that field's relief, and keeps the base
-  `river` metadata where it applies (the Rímac in Lima 1821 and Miraflores). Applied to Quipaipan, Cusco 1536,
+  `river` metadata where it applies (the Rímac in Lima 1821 and Miraflores). Applied to Quipaipan,
   Lima 1821, Miraflores, Callao, Tarapacá, Vilcabamba and Mantaro
-  (`scripts/build_geographic_heightmaps.py`). `cusco_inca_site` has no field of its own: both missions that use
-  it supply one, which pays for the new data inside the `dist` budget.
+  (`scripts/build_geographic_heightmaps.py`) and to Cusco 1536 on its native 320 m map
+  (`scripts/build_cusco1536_heightmap.py`). `cusco_inca_site` has no field of its own: `m_cusco_1536` supplies
+  one, which pays for the new data inside the `dist` budget (`m6b_guerra_civil` reuses the same model under
+  `quipaipan_site`, with Quipaipan's field).
 - **Site landmarks retired** (2026-11-25): the procedural `SiteLandmarks` composition and
   `MissionLayout.siteLandmarks` are gone. Every authored site draws its buildings from an architecture kit:
   Cusco, colonial, Republican (`republicCity.ts`), Independence (`independenceCity.ts`), Moche/Chimú

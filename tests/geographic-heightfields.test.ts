@@ -27,7 +27,7 @@ interface CaseSpec {
 
 const CASES: CaseSpec[] = [
   { id: 'm6b_guerra_civil', size: 257, hasRiver: false, keepsWater: false, groves: true, bare: true },
-  { id: 'm_cusco_1536', size: 129, hasRiver: false, keepsWater: false, groves: true, bare: true },
+  { id: 'm_cusco_1536', size: 161, hasRiver: false, keepsWater: false, groves: true, bare: true },
   { id: 'm_lima_1821', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
@@ -58,17 +58,17 @@ const RING: Array<[number, number]> = [
 
 function countWater(field: AuthoredHeightField): number {
   let water = 0;
-  for (const [x, z] of sampleGrid(SAMPLE_STEPS)) {
+  for (const [x, z] of sampleGrid(SAMPLE_STEPS, field.worldSize)) {
     if (sampleAuthoredHeight(field, x, z) < WATER_LEVEL - 0.15) water++;
   }
   return water;
 }
 
-function sampleGrid(steps: number): Array<[number, number]> {
+function sampleGrid(steps: number, world = 256): Array<[number, number]> {
   const out: Array<[number, number]> = [];
   for (let zi = 0; zi < steps; zi++) {
     for (let xi = 0; xi < steps; xi++) {
-      out.push([(xi / (steps - 1)) * 256, (zi / (steps - 1)) * 256]);
+      out.push([(xi / (steps - 1)) * world, (zi / (steps - 1)) * world]);
     }
   }
   return out;
@@ -140,8 +140,8 @@ function missionProfile(mission: MissionDef) {
 describe('mission-scoped heightfields', () => {
   it('gives every reuse-chain mission its own field', () => {
     for (const { id, size } of CASES) {
-      const { override } = resolve(id);
-      expect(override.worldSize, id).toBe(256);
+      const { mission, override } = resolve(id);
+      expect(override.worldSize, id).toBe(mission.map.size);
       expect(override.size, id).toBe(size);
       expect(override.heights.length, id).toBe(size * size);
     }
@@ -161,10 +161,12 @@ describe('mission-scoped heightfields', () => {
     }
   });
 
-  it('keeps every pair of fields visibly apart on a common grid', () => {
+  // The grid samples the same normalized position of each field, so a 256 m and a 320 m field are compared
+  // where they represent the same place, not at the same world metre.
+  it('keeps every pair of fields visibly apart on matching normalized positions', () => {
     const grids = CASES.map(({ id }) => {
       const { override } = resolve(id);
-      return sampleGrid(SAMPLE_STEPS).map(([x, z]) => sampleAuthoredHeight(override, x, z));
+      return sampleGrid(SAMPLE_STEPS, override.worldSize).map(([x, z]) => sampleAuthoredHeight(override, x, z));
     });
     for (let a = 0; a < grids.length; a++) {
       for (let b = a + 1; b < grids.length; b++) {
@@ -254,7 +256,7 @@ describe('mission-scoped heightfields', () => {
   it('keeps the steep missions reachable on the path grid', () => {
     // The steep fields must not fence areas off: the pathfinder blocks a 1 m cell above
     // MAX_WALKABLE_SLOPE, so a sharp ridge can leave whole pockets unreachable (it did once).
-    for (const id of ['m_vilcabamba', 'm_brena', 'm_tarapaca', 'm6b_guerra_civil']) {
+    for (const id of ['m_vilcabamba', 'm_brena', 'm_tarapaca', 'm6b_guerra_civil', 'm_cusco_1536']) {
       const { mission, override } = resolve(id);
       const field = override;
       const cells = walkableComponents(field);
@@ -267,10 +269,13 @@ describe('mission-scoped heightfields', () => {
       for (const [label, point] of [
         ['base', mission.layout!.base],
         ['enemyBase', mission.layout!.enemyBase],
-        ['anchor', { x: site.anchor.x / 256, z: site.anchor.z / 256 }],
+        ['anchor', { x: site.anchor.x / mission.map.size, z: site.anchor.z / mission.map.size }],
       ] as const) {
         if (!point) continue;
-        expect(walkable(field, point.x * 256, point.z * 256), `${id} ${label} is on the path grid`).toBe(true);
+        expect(
+          walkable(field, point.x * mission.map.size, point.z * mission.map.size),
+          `${id} ${label} is on the path grid`,
+        ).toBe(true);
       }
     }
   });
@@ -398,7 +403,7 @@ describe('mission-scoped heightfields', () => {
       const { mission, override } = resolve(id);
       const site = getAuthoredSite(mission.layout!.site!.id)!;
       const profile = missionProfile(mission);
-      const data = new TerrainData(256, 96, mission.map.seed, profile, mission.layout, {
+      const data = new TerrainData(mission.map.size, 96, mission.map.seed, profile, mission.layout, {
         ...site,
         heightField: override,
       });

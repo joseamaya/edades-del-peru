@@ -33,9 +33,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * huacas, the city's workshops and the caravans' exchange; 85: the Wari 320 m redesign, with Conchopata,
  * the capital's sectors, the caravan supply and Cerro Baúl; 86: the Tambotoco 320 m redesign, with the
  * south-west to north-east route, four cancha turns fed from the communal deposit and the water after the
- * foundation).
+ * foundation; 87: the Cusco 1536 320 m redesign, with the army depot feeding the qollqa and pirca turns, the
+ * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal).
  */
-export const REPLAY_VERSION = 86;
+export const REPLAY_VERSION = 87;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

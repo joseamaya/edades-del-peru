@@ -204,7 +204,8 @@ const BUDGETS = {
   // the scene cap moves to 830k (the late view stays under its own).
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 871,949 / 594.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_cusco_1536: { sceneTriangles: 930_000, sceneDrawCalls: 1_000, kitTriangles: 100_000, kitDrawCalls: 20 },
+  // 2026-12-14 (320 m redesign, software): measured 765,804 / 572, kit 23,400 / 15; cap ratcheted to 810k / 620.
+  m_cusco_1536: { sceneTriangles: 810_000, sceneDrawCalls: 620, kitTriangles: 40_000, kitDrawCalls: 18 },
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
   // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 22-call cap leaves two.
@@ -258,7 +259,8 @@ const BUDGETS = {
   // the barricades standing: 793,708 / 461 (main 756,135 / 436).
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 827,192 / 505.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_cusco_1536_late: { sceneTriangles: 900_000, sceneDrawCalls: 540, kitTriangles: 100_000, kitDrawCalls: 20 },
+  // 2026-12-14 (320 m redesign, software): measured 790,902 / 473, kit 80,834 / 12; cap ratcheted to 835k / 510.
+  m_cusco_1536_late: { sceneTriangles: 835_000, sceneDrawCalls: 510, kitTriangles: 90_000, kitDrawCalls: 14 },
   // Breña: 984,606-984,726 / 559-562, kit 78,630 / 18.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 778,881 / 659.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
@@ -305,7 +307,9 @@ const BUDGETS = {
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
   // m_cusco_1536: 785,594 / 397, 73 rigs.
   // 2026-12-07 (`--gpu`, period tactics): the flanking wing pulls the framed centroid aside; 67,666 / 12 kit.
-  m_cusco_1536_battle: { sceneTriangles: 845_000, sceneDrawCalls: 430, kitTriangles: 74_000, kitDrawCalls: 14 },
+  // 2026-12-14 (320 m redesign, software, both waves): measured 780,238 / 408, kit 64,226 / 12; cap ratcheted
+  // to 820k / 435. The earlier 735,686 / 328 row was taken after `t_counter` was renamed and silently skipped.
+  m_cusco_1536_battle: { sceneTriangles: 820_000, sceneDrawCalls: 435, kitTriangles: 70_000, kitDrawCalls: 14 },
   // m_vilcabamba: 483,225 / 269, 51 rigs.
   m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 295, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru: 558,831 / 427, 57 rigs.
@@ -389,7 +393,7 @@ const BATTLE_STAGES = {
   m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
   m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },
-  m_cusco_1536: { triggers: ['t_counter', 't_jinetes'], seconds: 15 },
+  m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
   m7_tupac_amaru: { triggers: ['t_cerco'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto4'], seconds: 15 },
@@ -548,7 +552,10 @@ try {
         // The mission card pauses the match: play it, or the columns stand at their spawn.
         if (g.getPaused()) g.togglePause();
         const before = new Set(g.units.keys());
-        for (const id of battle.triggers) g.mission.runTrigger(id);
+        for (const id of battle.triggers) {
+          // A renamed trigger would otherwise leave the bench measuring half the battle in silence.
+          if (!g.mission.runTrigger(id)) throw new Error(`battle trigger '${id}' does not exist in ${mission}`);
+        }
         let t = 1;
         for (let i = 0; i < battle.seconds * 20; i++) {
           g.update(0.05, t);

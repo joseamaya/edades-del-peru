@@ -285,6 +285,13 @@ describe('save migrations', () => {
     const controlV39 = snapshot(39);
     controlV39.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV39).status).toBe('migrated');
+    // Cusco 1536 is rebuilt on the 320 m map with the depot economy and the regrouped withdrawal.
+    const oldCuscoRebuild = snapshot(42);
+    oldCuscoRebuild.settings = { missionId: 'm_cusco_1536' } as never;
+    expect(migrateSave(oldCuscoRebuild).status).toBe('too-old');
+    const controlV42 = snapshot(42);
+    controlV42.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV42).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {
