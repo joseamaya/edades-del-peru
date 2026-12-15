@@ -1122,9 +1122,10 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
   expect(out.exchanges, JSON.stringify(out)).toBeGreaterThanOrEqual(2);
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'wari-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
-  // Four full acts with a real caravan network: the bot never idles. Measured ~30 min;
-  // a human path is slower (the 30–40 target band).
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(24);
+  // Four full acts with a real caravan network: the bot never idles, so it is the fast bound. Measured 24.2 min
+  // with the valley's red-berry bushes and 21.5 min without them (2026-12): the bushes only slowed the Act II
+  // patio works. A human path is slower (the 30–40 target band).
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(19);
   expect(out.minutes, JSON.stringify(out)).toBeLessThan(40);
   expect(errors).toEqual([]);
 });
