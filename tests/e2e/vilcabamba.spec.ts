@@ -4,11 +4,12 @@ import { installHeritageClick } from './heritage';
 import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
 
 /**
- * Vilcabamba 1572: Huayna Pucará waits for its galgas, and is then held with ordinary move orders. The store
- * is topped up for the delivery (the economy is the four-act playtest's job, campaign-playtest.spec); the stone
- * is handed over through the parapet's field card and the crew raises it in a work turn.
+ * Vilcabamba 1572: the parapet is raised from its field card in two work turns paid from the depot,
+ * the galgas are released on the column, and the pucará is held with ordinary move orders. The economy
+ * is topped up here (the gather-and-store play is campaign-playtest.spec's job); the turns, the strike
+ * and the tactical holds are the mechanics under test.
  */
-test('m_vilcabamba holds Huayna Pucará with real move orders once the galgas stand', async ({ page }) => {
+test('m_vilcabamba raises the galgas from the depot and holds Huayna Pucará with real orders', async ({ page }) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -29,78 +30,146 @@ test('m_vilcabamba holds Huayna Pucará with real move orders once the galgas st
     const m = g.mission;
     const own = (kind?: string) =>
       [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && (!kind || u.kind === kind)) as any[];
-    // The garrison's warriors and soldiers hold the line; Curi Paucar, the required protect goal, stays back.
     const garrison = () =>
       own()
-        .filter((u) => (u.kind === 'inca_warrior' || u.kind === 'soldier') && u.tag !== 'curi_paucar')
+        .filter(
+          (u) =>
+            (u.kind === 'inca_warrior' || u.kind === 'soldier' || u.kind === 'inca_slinger') && u.tag !== 'curi_paucar',
+        )
         .map((u) => u.id);
-    const army = garrison();
     const workers = own('worker').map((u) => u.id);
-    const fort = m.getObjectiveAnchor('a2_huayna') as { x: number; z: number };
-    const galgas = m.getObjectiveAnchor('a1_piedra') as { x: number; z: number };
+    const point = (id: string) =>
+      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const attackMove = (ids: number[], target: { x: number; z: number }) => {
+      if (ids.length)
+        g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'attack_move', target }, clear: true }, false);
+    };
+    const runUntil = (id: string, cap: number, each?: () => void, step = 2) => {
+      let waited = 0;
+      while (m.getObjectiveState(id) !== 'completed' && waited < cap && !m.ended) {
+        each?.();
+        bot.run(step);
+        waited += step;
+      }
+      return m.getObjectiveState(id) as string;
+    };
+    const fort = point('a2_huayna');
+    const access = point('a2_acceso');
+    const galgas = point('a1_galgas_obras');
 
-    // The garrison on the pucará during Act I does not hold it: the act waits for the galgas.
-    bot.move(army, fort.x, fort.z);
-    bot.run(70);
+    // The pucará is not held before the works: the act waits for the galgas.
+    bot.move(garrison(), fort.x, fort.z);
+    bot.run(30);
     const early = m.getObjectiveState('a2_huayna') as string;
 
-    g.players[0].resources.stone += 250;
-    g.players[0].resources.food += 100;
+    // Act I: the depot is stocked, the workers climb, and the two turns are called from the card.
+    g.players[0].resources.stone += 300;
+    g.players[0].resources.wood += 90;
+    g.players[0].resources.food += 300;
     bot.move(workers, galgas.x, galgas.z);
-    // The vanguard probes the ridge once the work turn opens: the garrison comes down to guard the crew (an
-    // attack-move: in its defensive stance a plain move leaves it watching the probe cut the workers down).
-    g.executeCommand(
-      { kind: 'order', unitIds: garrison(), order: { kind: 'attack_move', target: galgas }, clear: true },
-      false,
-    );
-    let waited = 0;
-    while (m.getObjectiveState('a1_piedra') !== 'completed' && waited < 150) {
-      bot.deliver('vilcabamba_galgas');
-      bot.run(2);
-      waited += 2;
-    }
+    bot.run(2);
     const piedra = m.getObjectiveState('a1_piedra') as string;
-    waited = 0;
-    while (m.getObjectiveState('a1_galgas') !== 'completed' && waited < 90) {
-      bot.move(workers, galgas.x, galgas.z);
-      bot.run(2);
-      waited += 2;
-    }
+    bot.visit('vilcabamba_galgas', 'Alzar el parapeto');
+    attackMove(garrison(), galgas);
+    const obras = runUntil('a1_galgas_obras', 90, () => attackMove(garrison(), galgas));
+    bot.visit('vilcabamba_galgas', 'Subir las galgas');
+    const galgasDone = runUntil(
+      'a1_galgas',
+      90,
+      () => {
+        bot.move(workers, galgas.x, galgas.z);
+        attackMove(garrison(), { x: galgas.x, z: galgas.z - 6 });
+      },
+      3,
+    );
     const galgasPhase = g.sitePhase as string;
 
-    // Act II: the garrison is already up; it holds against the column with real move orders.
-    waited = 0;
-    while (m.getObjectiveState('a2_huayna') !== 'completed' && waited < 150 && !m.ended) {
-      bot.move(garrison(), fort.x, fort.z);
-      bot.run(5);
-      waited += 5;
-    }
+    // Act II: clear the access, release the boulders, hold the fort, withdraw to the south gate.
+    attackMove(garrison(), access);
+    const acceso = runUntil('a2_acceso', 150, () => attackMove(garrison(), access), 3);
+    bot.move(workers, galgas.x, galgas.z);
+    const soltar = runUntil('a2_soltar', 90, () => bot.move(workers, galgas.x, galgas.z), 3);
+    attackMove(garrison(), fort);
+    const huayna = runUntil('a2_huayna', 240, () => attackMove(garrison(), fort), 4);
+    const gate = point('a2_repliegue');
+    bot.move(
+      [
+        ...garrison(),
+        ...own()
+          .filter((u) => u.tag === 'curi_paucar')
+          .map((u) => u.id),
+      ],
+      gate.x,
+      gate.z,
+    );
+    const repliegue = runUntil('a2_repliegue', 90, () => bot.move(garrison(), gate.x, gate.z), 3);
+
     return {
-      army: army.length,
       early,
       piedra,
-      galgas: m.getObjectiveState('a1_galgas') as string,
+      obras,
+      galgas: galgasDone,
       galgasPhase,
-      huayna: m.getObjectiveState('a2_huayna') as string,
-      curi: m.getObjectiveState('obj_curi') as string,
-      maiz: m.getObjectiveState('a3_maiz') as string,
+      acceso,
+      soltar,
+      huayna,
+      repliegue,
+      viveres: m.getObjectiveState('a3_viveres') as string,
       huida: m.getObjectiveState('a4_huida') as string,
+      curi: m.getObjectiveState('obj_curi') as string,
       phase: g.sitePhase as string,
       ended: m.ended as boolean,
     };
   });
 
   const why = JSON.stringify(out);
-  expect(out.army).toBeGreaterThanOrEqual(6);
   expect(out.early, 'the pucará waits for the galgas').toBe('pendiente');
   expect(out.piedra, why).toBe('completed');
+  expect(out.obras, why).toBe('completed');
   expect(out.galgas, why).toBe('completed');
-  expect(out.galgasPhase, 'the galgas stand after the work turn').toBe('galgas');
+  expect(out.galgasPhase, 'the galgas stand after the second work turn').toBe('galgas');
+  expect(out.acceso, why).toBe('completed');
+  expect(out.soltar, why).toBe('completed');
   expect(out.huayna, 'Huayna Pucará was not held after real move orders').toBe('completed');
-  expect(out.curi, 'Curi Paucar survived the hold').not.toBe('failed');
-  expect(out.maiz, 'the court cargo did not open after the fortress').toBe('activo');
-  expect(out.phase, 'the cargo is being made up when Act III opens').toBe('carga');
+  expect(out.repliegue, why).toBe('completed');
+  expect(out.curi, 'Curi Paucar survived').not.toBe('failed');
+  expect(out.viveres, 'the court cargo did not open after the pucará').toBe('activo');
+  expect(out.phase, 'the cargo ramada stands when Act III opens').toBe('carga');
   expect(out.huida, 'the flight opened before the evacuation').toBe('pendiente');
   expect(out.ended).toBe(false);
   expect(errors).toEqual([]);
+});
+
+/**
+ * Vilcabamba is a withdrawal: losing the camp must not end it while the court still has people who
+ * can continue the resistance. Only losing every unit does.
+ */
+test('m_vilcabamba survives the loss of its camp while the court still has units', async ({ page }) => {
+  test.setTimeout(120_000);
+  await installCampaignBot(page);
+  await page.goto('/?mission=m_vilcabamba&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: unknown }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  await startMission(page);
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    center.takeDamage(100000, -1);
+    bot.run(3);
+    const afterCamp = {
+      ended: g.mission.ended as boolean,
+      units: [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).length,
+    };
+    for (const unit of [...g.units.values()] as any[]) if (unit.owner === 0 && !unit.dead) unit.takeDamage(100000, -1);
+    bot.run(3);
+    return { afterCamp, afterUnits: { ended: g.mission.ended as boolean, won: g.mission.won as boolean | null } };
+  });
+  expect(out.afterCamp.units, 'the court still had units').toBeGreaterThan(0);
+  expect(out.afterCamp.ended, 'the camp is not the court').toBe(false);
+  expect(out.afterUnits.ended, 'losing every unit ends it').toBe(true);
+  expect(out.afterUnits.won).toBe(false);
 });

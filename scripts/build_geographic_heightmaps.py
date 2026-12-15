@@ -97,7 +97,7 @@ VILCABAMBA_Y = 5.0
 # The court's works (src/model/defs/vilcabambaWorks.ts): the galgas parapet on the slope north of the refuge,
 # levelled as a terrace cut into it, and the cargo ramada by the south gate.
 VILCABAMBA_GALGAS = (172.0, 77.0)
-VILCABAMBA_GALGAS_Y = 7.0
+VILCABAMBA_GALGAS_Y = 8.0
 VILCABAMBA_FARDOS = (164.0, 122.0)
 VILCABAMBA_FARDOS_Y = 6.2
 INDEPENDENCE_SITE = (179.7333, 94.6667)  # BRENA_CITY_ANCHOR = independencePoint(134.8, 71)
@@ -198,8 +198,13 @@ def paint_coastal_city(
 
 
 def urubamba_x(z: float) -> float:
-    """Urubamba centreline: a gentle meander around x=132, where both mission roads cross it."""
-    return 132.0 + 6.0 * math.sin(z * 0.032 + 0.4)
+    """Chontabamba/Urubamba centreline on the 320 m field: a wide meander around x=140."""
+    return 140.0 + 8.0 * math.sin(z * 0.022 + 0.4) + 3.0 * math.sin(z * 0.05 + 1.3)
+
+
+# The two crossings of the 320 m mission: the garrison's road to the pucará and the court's escape
+# road. The mission's roads cross the river inside these reaches; tests pin the crossing against them.
+VILCABAMBA_FORDS = ((140.0, 14.0), (178.0, 14.0))
 
 
 def paint_cloud_forest(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
@@ -351,26 +356,35 @@ def tarapaca(x: float, z: float) -> float:
 
 
 def vilcabamba(x: float, z: float) -> float:
-    """Cloud-forest valley: the wet Urubamba, a low floor and long, walkable walls on both sides."""
+    """Cloud-forest valley at 320 m: the refuge terrace, the pucará spur and the long escape corridor.
+
+    The historical core (refuge, Huayna Pucará's galgas, the court's ramada) keeps its authored
+    positions; the map grows around it instead of stretching it. The south-west stays low for the
+    withdrawal and the north-east keeps the expedition's approach.
+    """
     h = 5.0 + 0.3 * noise(x, z, 2.1)
-    # West wall (opening to the south-west escape corridor) and east wall behind the fort spur: long
-    # wavelengths keep every cell under MAX_WALKABLE_SLOPE while the valley still reads enclosed.
-    h += 10.5 * smooth(96, 34, x) * (1.0 - smooth(170, 226, z))
-    h += 9.5 * (0.5 + 0.5 * math.sin(x * 0.030 + 1.1)) * smooth(150, 214, x)
-    h += 3.2 * (0.5 + 0.5 * math.sin(z * 0.028 + 0.3))
-    # The Urubamba: a narrow wet channel with one shallow ford where both mission roads cross it
-    # (camp -> fort and fort -> escape). The ford's bed stays under the waterline and above
-    # `waterLevel - 0.75`, which is what `isFordAt` reads.
+    # West wall (opening into the south-west escape corridor) and east wall behind the approach.
+    # Long wavelengths keep every cell under MAX_WALKABLE_SLOPE while the valley reads enclosed.
+    h += 11.0 * smooth(74, 22, x) * (1.0 - smooth(190, 250, z))
+    h += 10.0 * (0.5 + 0.5 * math.sin(x * 0.024 + 1.1)) * smooth(250, 300, x)
+    h += 4.0 * (0.5 + 0.5 * math.sin(z * 0.022 + 0.3))
+    # The pucará spur: high ground west of the expedition's road, where the galgas terrace is cut.
+    h += 4.2 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 168.0) / 44.0, (z - 84.0) / 34.0)))
+    # Rims: the valley closes north and south, but the south-west stays low for the withdrawal.
+    h += smooth(300, 320, z) * (6.0 + 3.0 * smooth(120, 200, x))
+    h += smooth(0, 22, 22 - z) * 6.0 + smooth(0, 20, 20 - x) * 5.0
+    # The river: a wet channel with two shallow fords where the mission roads cross. It widens
+    # downstream, where the Chontabamba reaches the Urubamba the court follows.
     cx = urubamba_x(z)
-    shoulder = math.exp(-((x - cx) / 22.0) ** 2)
+    shoulder = math.exp(-((x - cx) / 24.0) ** 2)
     h = h * (1.0 - shoulder) + 3.9 * shoulder
-    channel = math.exp(-((x - cx) / 7.0) ** 2)
-    ford = smooth(16, 8, abs(z - 139.0))
+    width = 7.0 + 3.0 * smooth(150, 230, z)
+    channel = math.exp(-((x - cx) / width) ** 2)
+    ford = max(smooth(17, 9, abs(z - fz)) for fz, _ in VILCABAMBA_FORDS)
     bed = 0.7 + 1.2 * ford
     h = h * (1.0 - channel) + bed * channel
-    h += smooth(236, 256, z) * 6 + smooth(236, 256, x) * 5
     h = site_pad(max(0.9, h), x, z, CHANCA_SITE, VILCABAMBA_Y)
-    # The works' pads go over the site pad: the galgas terrace sits on its rim.
+    # The works' pads go over the site pad: the galgas terrace sits on the spur's rim.
     for (px, pz), y, (hx, hz) in ((VILCABAMBA_GALGAS, VILCABAMBA_GALGAS_Y, (8.0, 4.5)),
                                   (VILCABAMBA_FARDOS, VILCABAMBA_FARDOS_Y, (5.0, 5.0))):
         pad = (1.0 - smooth(hx, hx + 5.0, abs(x - px))) * (1.0 - smooth(hz, hz + 4.0, abs(z - pz)))
@@ -419,6 +433,9 @@ class Field:
     base_module: str
     imports: tuple[str, ...]
     river: str | None = None
+    # World extent of the field, in metres. The model-mission 320 m exceptions declare it; the
+    # 256 m missions keep the default.
+    world: float = WORLD
     # Inline river channel: written into the generated module as `<NAME>_RIVER_PATH`. Used by the fields
     # whose course is not a shared constant (the Urubamba).
     inline_river: tuple[tuple[float, float], ...] | None = None
@@ -460,16 +477,17 @@ FIELDS = (
     Field('tarapaca', 257, tarapaca, paint_quebrada, 'heightmapCodec', ()),
     Field(
         'vilcabamba',
-        257,
+        321,
         vilcabamba,
         paint_cloud_forest,
         'heightmapCodec',
         (),
-        inline_river=tuple((round(urubamba_x(z), 1), float(z)) for z in range(0, 257, 4)),
+        world=320.0,
+        inline_river=tuple((round(urubamba_x(z), 1), float(z)) for z in range(0, 321, 4)),
         inline_half_width=12.0,
-        # Both mission roads cross the Urubamba around z 134-144: one wadeable ford there, so the
+        # The garrison road and the escape road cross the Chontabamba at their own fords; the
         # channel stays continuous and the valley is still one walkable component.
-        fords=((139.0, 14.0),),
+        fords=VILCABAMBA_FORDS,
     ),
     Field(
         'mantaro',
@@ -528,9 +546,9 @@ def pack_indices(indices: list[int]) -> str:
 def encode_ground(field: Field) -> tuple[str, list[tuple[int, int, int, int]]]:
     cells: list[tuple[int, int, int, int]] = []
     for gz in range(GROUND_SIZE):
-        z = (gz + 0.5) * WORLD / GROUND_SIZE
+        z = (gz + 0.5) * field.world / GROUND_SIZE
         for gx in range(GROUND_SIZE):
-            x = (gx + 0.5) * WORLD / GROUND_SIZE
+            x = (gx + 0.5) * field.world / GROUND_SIZE
             cells.append(tuple(max(0, min(255, round(w * 255))) for w in field.paint(field.fn, x, z)))  # type: ignore[arg-type]
     palette, indices = quantize_palette(cells)
     return pack_indices(indices), palette
@@ -542,8 +560,8 @@ def write(field: Field) -> None:
     values = []
     for z in range(size):
         for x in range(size):
-            wx = x / (size - 1) * WORLD
-            wz = z / (size - 1) * WORLD
+            wx = x / (size - 1) * field.world
+            wz = z / (size - 1) * field.world
             values.append(max(300, round(field.fn(wx, wz) * 1000)))
 
     raw = bytearray()
@@ -584,7 +602,7 @@ def write(field: Field) -> None:
         "import type { AuthoredHeightField } from './authoredTerrain';\n"
         '\n'
         f'export const {key}_HEIGHTMAP_SIZE = {size};\n'
-        f'export const {key}_HEIGHTMAP_WORLD_SIZE = {WORLD:g};\n'
+        f'export const {key}_HEIGHTMAP_WORLD_SIZE = {field.world:g};\n'
         f'export const {key}_HEIGHTMAP_SCALE = 0.001;\n'
         'const B64 =\n'
         f"  '{b64}';\n"

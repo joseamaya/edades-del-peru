@@ -505,18 +505,18 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'galgas',
-        text: 'Una cresta se defiende con piedra: extrae piedra con los obreros (la cantera junto al campamento), llévalos al parapeto de Huayna Pucará y usa «Entregar materiales» en su ficha.',
+        text: 'La cresta se prepara desde el depósito: lleva obreros a la cantera junto al campamento, reúne piedra y madera en el depósito y llama la obra desde la ficha de las galgas de Huayna Pucará.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_piedra' },
       },
       {
         id: 'huayna',
-        text: 'Defender un pucará es aguantar dentro: selecciona a tus guerreros y ponlos en postura «Defensivo» para que no abandonen la muralla.',
+        text: 'Defender un pucará es aguantar dentro y en alto: selecciona a tus guerreros y ponlos en postura «Defensivo» para que no abandonen la cresta, y coloca los honderos donde dominen la subida.',
         gateObjective: 'a2_huayna',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_huayna' },
       },
       {
         id: 'fardos',
-        text: 'La corte no sale con las manos vacías: lleva comida a la ramada de los fardos y deja guerreros junto a los cargadores en postura «Agresivo»; en «Defensivo» no salen a proteger a los obreros.',
+        text: 'La corte no sale con las manos vacías: guarda comida y madera en el depósito, llama «Atar los fardos» desde la ramada y deja guerreros junto a los cargadores en postura «Agresivo»; en «Defensivo» no salen a protegerlos.',
         gateObjective: 'a3_fardos',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_fardos' },
       },

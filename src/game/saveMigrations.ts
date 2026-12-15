@@ -284,6 +284,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tambotoco') return null;
     return { ...save, version: 42 };
   },
+  // v42 → v43 rebuilds Vilcabamba on the 320 m map with a depot economy and six site phases: its
+  // coordinates, objectives and phases are new, so a mid-mission save cannot be placed honestly.
+  42: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_vilcabamba') return null;
+    return { ...save, version: 43 };
+  },
 };
 
 export type MigrationResult =

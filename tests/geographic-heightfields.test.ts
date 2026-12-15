@@ -16,7 +16,10 @@ interface Case {
 
 interface CaseSpec {
   id: string;
+  /** Height samples per side. */
   size: number;
+  /** World extent in metres (the 320 m model missions declare it). */
+  world?: number;
   hasRiver: boolean;
   keepsWater: boolean;
   /** Painted grass above 0.6: the game only plants groves on cells this green. */
@@ -32,7 +35,7 @@ const CASES: CaseSpec[] = [
   { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
   { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
-  { id: 'm_vilcabamba', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
+  { id: 'm_vilcabamba', size: 321, world: 320, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_brena', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
 ];
 
@@ -58,17 +61,17 @@ const RING: Array<[number, number]> = [
 
 function countWater(field: AuthoredHeightField): number {
   let water = 0;
-  for (const [x, z] of sampleGrid(SAMPLE_STEPS)) {
+  for (const [x, z] of sampleGrid(SAMPLE_STEPS, field.worldSize)) {
     if (sampleAuthoredHeight(field, x, z) < WATER_LEVEL - 0.15) water++;
   }
   return water;
 }
 
-function sampleGrid(steps: number): Array<[number, number]> {
+function sampleGrid(steps: number, world = 256): Array<[number, number]> {
   const out: Array<[number, number]> = [];
   for (let zi = 0; zi < steps; zi++) {
     for (let xi = 0; xi < steps; xi++) {
-      out.push([(xi / (steps - 1)) * 256, (zi / (steps - 1)) * 256]);
+      out.push([(xi / (steps - 1)) * world, (zi / (steps - 1)) * world]);
     }
   }
   return out;
@@ -139,9 +142,9 @@ function missionProfile(mission: MissionDef) {
 
 describe('mission-scoped heightfields', () => {
   it('gives every reuse-chain mission its own field', () => {
-    for (const { id, size } of CASES) {
+    for (const { id, size, world } of CASES) {
       const { override } = resolve(id);
-      expect(override.worldSize, id).toBe(256);
+      expect(override.worldSize, id).toBe(world ?? 256);
       expect(override.size, id).toBe(size);
       expect(override.heights.length, id).toBe(size * size);
     }
@@ -267,10 +270,13 @@ describe('mission-scoped heightfields', () => {
       for (const [label, point] of [
         ['base', mission.layout!.base],
         ['enemyBase', mission.layout!.enemyBase],
-        ['anchor', { x: site.anchor.x / 256, z: site.anchor.z / 256 }],
+        ['anchor', { x: site.anchor.x / field.worldSize, z: site.anchor.z / field.worldSize }],
       ] as const) {
         if (!point) continue;
-        expect(walkable(field, point.x * 256, point.z * 256), `${id} ${label} is on the path grid`).toBe(true);
+        expect(
+          walkable(field, point.x * field.worldSize, point.z * field.worldSize),
+          `${id} ${label} is on the path grid`,
+        ).toBe(true);
       }
     }
   });
@@ -282,7 +288,7 @@ describe('mission-scoped heightfields', () => {
     const { override } = resolve('m_vilcabamba');
     expect(override.river, 'm_vilcabamba river metadata').toBeDefined();
     expect(override.fords?.length, 'm_vilcabamba ford metadata').toBeGreaterThan(0);
-    for (const z of [134, 144]) {
+    for (const z of [140, 178]) {
       const nearest = override.river!.path.reduce((best, p) =>
         Math.abs(p[1]! - z) < Math.abs(best[1]! - z) ? p : best,
       );

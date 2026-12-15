@@ -112,6 +112,8 @@ export const CITY_SKIRTS = {
   vilcabamba_site: {
     kit: 'wari',
     placements: [
+      { asset: 'room_row', x: 197.25, z: 126.7, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'room_row', x: 208.65, z: 126.7, rotY: -Math.PI / 2, scale: ONE },
       { asset: 'room_row', x: 220.05, z: 97, rotY: Math.PI / 2, scale: ONE },
       { asset: 'room_row', x: 231.45, z: 97, rotY: -Math.PI / 2, scale: ONE },
       { asset: 'room_row', x: 220.05, z: 126.7, rotY: Math.PI / 2, scale: ONE },

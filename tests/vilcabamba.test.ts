@@ -5,61 +5,99 @@ import { getAuthoredSite } from '../src/model/defs/sites';
 import {
   VILCABAMBA_FARDOS,
   VILCABAMBA_GALGAS,
+  VILCABAMBA_PHASE_PLAN,
   VILCABAMBA_WORKS_LAYOUT,
   vilcabambaWorksBlockers,
 } from '../src/model/defs/vilcabambaWorks';
 import { VILCABAMBA_REFUGE_ANCHOR, vilcabambaRefugeBlockers } from '../src/model/defs/wariChancaCity';
-import { CivId, HistoricalPeriod, UnitKind } from '../src/core/types';
+import { BuildingKind, CivId, HistoricalPeriod, UnitKind } from '../src/core/types';
 
 const VILCABAMBA = MISSIONS.find((m) => m.id === 'm_vilcabamba')!;
 const goal = (id: string) => VILCABAMBA.objectives.find((o) => o.id === id)!;
+const trigger = (id: string) => VILCABAMBA.triggers.find((t) => t.id === id)!;
 
 describe('El último Inca', () => {
   it('raises the galgas and the court cargo as phases of its own site', () => {
     expect(VILCABAMBA.modelMission).toBe(true);
-    expect(VILCABAMBA.map.size).toBe(256);
+    expect(VILCABAMBA.map.size).toBe(320);
     expect(VILCABAMBA.period).toBe(HistoricalPeriod.VICEROYALTY);
     expect(VILCABAMBA.playerCiv).toBe(CivId.INCA);
     const site = getAuthoredSite(VILCABAMBA.layout?.site?.id)!;
     expect(site.id).toBe('vilcabamba_site');
-    expect(site.phases?.phases).toEqual(['huayna', 'galgas', 'carga', 'fardos']);
+    expect(site.phases?.phases).toEqual(['huayna', 'galgas_obras', 'galgas', 'carga', 'fardos_obras', 'fardos']);
+    expect(VILCABAMBA_PHASE_PLAN.phases).toEqual(site.phases?.phases);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['vilcabamba_galgas', 'vilcabamba_fardos']);
     // The cargo's card appears when the court starts to make it up, not before.
     expect(site.heritageSince).toEqual({ vilcabamba_fardos: 'carga' });
     const phases = VILCABAMBA.triggers.flatMap((t) =>
       t.effects.filter((fx) => fx.type === 'site_phase').map((fx) => (fx.type === 'site_phase' ? fx.phase : '')),
     );
-    expect(phases).toEqual(['galgas', 'carga', 'fardos']);
+    expect(phases).toEqual(['galgas_obras', 'galgas', 'carga', 'fardos_obras', 'fardos']);
     expect(VILCABAMBA_WORKS_LAYOUT.find((p) => p.asset === 'fardos_works')?.phaseAssets).toEqual({ fardos: 'fardos' });
   });
 
+  it('gathers into the depot and builds by work turns: no hand-over at the works', () => {
+    // The two old deliveries are gone: no objective takes materials to a field card.
+    expect(VILCABAMBA.objectives.filter((o) => o.kind === 'deliver')).toEqual([]);
+    expect(goal('a1_piedra')).toMatchObject({ kind: 'gather', stockpile: { stone: 250, wood: 40 } });
+    expect(goal('a3_viveres')).toMatchObject({ kind: 'gather', stockpile: { food: 360, wood: 80 } });
+    for (const [id, materials, afterPhase] of [
+      ['a1_galgas_obras', { stone: 125, wood: 20 }, 'galgas_obras'],
+      ['a1_galgas', { stone: 125, wood: 20 }, 'galgas'],
+      ['a3_fardos_obras', { food: 150, wood: 40 }, 'fardos_obras'],
+      ['a3_fardos', { food: 150, wood: 40 }, 'fardos'],
+    ] as const) {
+      const o = goal(id);
+      expect(o.kind, id).toBe('hold');
+      expect(o.unitKind, id).toBe(UnitKind.WORKER);
+      expect(o.consume?.store, id).toBe(BuildingKind.MILL);
+      expect(o.consume?.materials, id).toEqual(materials);
+      expect(o.raisesPhase, id).toBe(afterPhase);
+      expect(o.afterPhase, id).toBe(afterPhase);
+      expect(o.awaitsCall, id).toBe(true);
+      expect(o.startsAt?.heritageId, id).toBe(id.startsWith('a1') ? 'vilcabamba_galgas' : 'vilcabamba_fardos');
+    }
+    // The court's depot is the store the turns pay from.
+    expect(VILCABAMBA.start.buildings?.some((b) => b.kind === BuildingKind.MILL && b.tag === 'deposito')).toBe(true);
+    expect(VILCABAMBA.buildingDropTypes?.[BuildingKind.MILL]).toEqual(['food', 'wood', 'stone']);
+    // Every turn that spends materials names the depot as its store.
+    for (const o of VILCABAMBA.objectives) {
+      if (o.consume?.materials) expect(o.consume.store, o.id).toBe(BuildingKind.MILL);
+    }
+    // The stock was not enough: the stores start below what the works ask.
+    expect(VILCABAMBA.startingResources.stone).toBeLessThan(250);
+    expect(VILCABAMBA.startingResources.food).toBeLessThan(360);
+    expect(VILCABAMBA.startingResources.wood).toBeLessThan(80);
+  });
+
   it('plays four acts: the galgas, Huayna Pucará, the cargo and the evacuation, the flight', () => {
-    expect(goal('a1_piedra')).toMatchObject({
-      kind: 'deliver',
-      resource: 'stone',
-      count: 250,
-      heritageId: 'vilcabamba_galgas',
+    expect(goal('a2_acceso')).toMatchObject({ kind: 'hold', clearEnemies: true, requires: 'a1_galgas' });
+    expect(goal('a2_soltar')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, requires: 'a2_acceso' });
+    expect(goal('a2_huayna')).toMatchObject({
+      kind: 'hold',
+      minUnits: 5,
+      clearEnemies: true,
+      requires: 'a2_soltar',
     });
-    expect(goal('a1_galgas')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'galgas' });
-    expect(goal('a1_galgas').consume).toEqual({ resource: 'food', perSecond: 1.5 });
-    expect(goal('a2_huayna')).toMatchObject({ kind: 'hold', minUnits: 6, time: 75, requires: 'a1_galgas' });
-    expect(goal('a3_maiz')).toMatchObject({
-      kind: 'deliver',
-      resource: 'food',
-      count: 300,
-      heritageId: 'vilcabamba_fardos',
-    });
-    expect(goal('a3_fardos')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'fardos' });
-    expect(goal('a3_evacua')).toMatchObject({ kind: 'reach', requires: 'a3_fardos' });
+    expect(goal('a2_repliegue')).toMatchObject({ kind: 'hold', minUnits: 4, requires: 'a2_huayna' });
+    // The boulders are a real strike on the column, not only a narrated line.
+    const soltar = trigger('t_soltar');
+    expect(soltar.condition).toEqual({ type: 'objective', objectiveId: 'a2_soltar', state: 'completed' });
+    const strike = soltar.effects.find((fx) => fx.type === 'strike');
+    expect(strike).toMatchObject({ type: 'strike', radius: 18, damage: 100 });
+    expect(soltar.effects.some((fx) => fx.type === 'withdraw')).toBe(true);
+    // The court leaves as a column, not as one unit reaching a point.
+    expect(goal('a3_evacua')).toMatchObject({ kind: 'hold', minUnits: 4, requires: 'a3_fardos' });
+    expect(goal('a4_vado')).toMatchObject({ kind: 'hold', clearEnemies: true, requires: 'a3_evacua' });
+    expect(goal('a4_huida')).toMatchObject({ kind: 'hold', minUnits: 3, requires: 'a4_reagrupa' });
+    expect(goal('a4_reagrupa').kind).toBe('hold');
+    expect(goal('obj_curi')).toMatchObject({ kind: 'protect', optional: true });
     expect(goal('a3_senderos').optional).toBe(true);
-    expect(goal('a4_huida')).toMatchObject({ kind: 'hold', minUnits: 5, requires: 'a3_evacua' });
-    expect(goal('obj_curi').kind).toBe('protect');
-    // Every act goal after the first waits for its act; the deliveries outweigh the starting stock.
+    expect(goal('a4_retaguardia').optional).toBe(true);
+    // Every act goal after the first waits for its act; the works outweigh the starting stock.
     for (const o of VILCABAMBA.objectives.filter((o) => o.id !== 'a1_piedra' && o.id !== 'obj_curi')) {
       expect(o.hidden, o.id).toBe(true);
     }
-    expect(VILCABAMBA.startingResources.stone).toBeLessThan(250);
-    expect(VILCABAMBA.startingResources.food).toBeLessThan(300);
     // The way out is a march from the porters, not inside their circle.
     const exit = goal('a3_evacua');
     const front = goal('a3_fardos').pos!;
@@ -81,12 +119,33 @@ describe('El último Inca', () => {
     for (const t of waves) expect(t.condition.type, t.id).toBe('objective');
     // A probe at the galgas crew, and Cañari scouts at the porters: each work turn is guarded.
     for (const [id, work] of [
-      ['t_probe', 'a1_galgas'],
-      ['t_canaris', 'a3_fardos'],
+      ['t_probe', 'a1_galgas_obras'],
+      ['t_canaris', 'a3_fardos_obras'],
     ] as const) {
-      const t = VILCABAMBA.triggers.find((tr) => tr.id === id)!;
+      const t = trigger(id);
       expect(t.condition).toEqual({ type: 'objective', objectiveId: work, state: 'activate' });
     }
+    // The column marches in order and plays a period tactic instead of scattering.
+    const column = trigger('t_columna').effects.find((fx) => fx.type === 'wave');
+    expect(column).toMatchObject({ type: 'wave', formation: 'column' });
+    if (column?.type === 'wave') expect(column.tactic?.kind).toBe('volley');
+    // No wave pops in mid-map: every one names an entry point and a destination.
+    for (const t of waves) {
+      for (const fx of t.effects) {
+        if (fx.type !== 'wave') continue;
+        expect(fx.spawn, `${t.id} spawn`).toBeDefined();
+        expect(fx.target ?? fx.pos, `${t.id} destination`).toBeDefined();
+      }
+    }
+  });
+
+  it('does not put invented lines in the mouth of the historical cast', () => {
+    // No documented quote exists for the court's words in this episode: everything is narration.
+    const spoken = VILCABAMBA.triggers.flatMap((t) =>
+      t.effects.filter((fx) => fx.type === 'dialogue' && fx.speaker !== undefined),
+    );
+    expect(spoken).toEqual([]);
+    expect(VILCABAMBA.narrator).toBe('Vilcabamba');
   });
 
   it('draws the works clear of the refuge and its roads', () => {
@@ -101,7 +160,7 @@ describe('El último Inca', () => {
     expect(VILCABAMBA_FARDOS.z).toBeGreaterThan(VILCABAMBA_REFUGE_ANCHOR.z + 15);
   });
 
-  it('teaches supplying the ridge, the pucará, guarding the porters and the escape route', () => {
+  it('teaches supplying the depot, the pucará, guarding the porters and the escape route', () => {
     expect(tutorialForMission('m_vilcabamba')!.steps.map((s) => s.id)).toEqual([
       'galgas',
       'huayna',

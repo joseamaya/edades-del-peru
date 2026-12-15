@@ -285,6 +285,14 @@ describe('save migrations', () => {
     const controlV39 = snapshot(39);
     controlV39.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV39).status).toBe('migrated');
+    // Vilcabamba is rebuilt on the 320 m map with a depot economy and six site phases: old m_vilcabamba
+    // saves cannot be placed in the new sequence.
+    const oldVilcabamba320 = snapshot(42);
+    oldVilcabamba320.settings = { missionId: 'm_vilcabamba' } as never;
+    expect(migrateSave(oldVilcabamba320).status).toBe('too-old');
+    const controlV42 = snapshot(42);
+    controlV42.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV42).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {
