@@ -67,8 +67,13 @@ const LANDING_AGE_SECONDS = 9;
  */
 function prepareLanding(): void {
   const landing = document.getElementById('landing');
-  const button = landing?.querySelector('button');
-  if (!landing || !button) {
+  if (!landing) {
+    void loadGame();
+    return;
+  }
+  const button = landing.querySelector('button');
+  if (!button) {
+    landing.remove();
     void loadGame();
     return;
   }

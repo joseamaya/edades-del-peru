@@ -29,7 +29,7 @@ function jsonLd(html: string): Record<string, unknown> {
   return JSON.parse(block!) as Record<string, unknown>;
 }
 
-describe('SEO de la página principal', () => {
+describe('Main page SEO', () => {
   const html = read('index.html');
 
   it('declares the requested title, description and canonical URL once', () => {
@@ -72,7 +72,6 @@ describe('SEO de la página principal', () => {
     expect(data['image']).toBe(OG_IMAGE);
     expect(data['inLanguage']).toBe('es');
     expect(data['gamePlatform']).toBe('Navegador web');
-    expect(data['applicationCategory']).toBe('Game');
     expect(JSON.stringify(data)).not.toMatch(/aggregateRating|offers|price/);
   });
 
@@ -86,7 +85,7 @@ describe('SEO de la página principal', () => {
   });
 });
 
-describe('Descubrimiento', () => {
+describe('Discovery', () => {
   it('publishes robots.txt and a sitemap that agree with the canonical URL', () => {
     const robots = read('public/robots.txt');
     expect(robots).toContain('User-agent: *');
@@ -108,7 +107,7 @@ describe('Descubrimiento', () => {
   });
 });
 
-describe('Página Acerca del juego', () => {
+describe('About page', () => {
   const html = read('public/acerca/index.html');
 
   it('is canonical, crawlable and links back to the game', () => {

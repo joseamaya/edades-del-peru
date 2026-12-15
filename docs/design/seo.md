@@ -75,6 +75,9 @@ Only verified URLs are linked:
 | GitHub | <https://github.com/joseamaya/edades-del-peru> | Landing, about page |
 | TikTok | <https://www.tiktok.com/@edadesdelperu.juego> | Landing, about page |
 
+The TikTok handle comes from the project's diffusion notes
+(`video/notas/difusion-tiktok.md`); confirm it is still the official account before a release.
+
 Pending, do not invent: **itch.io** (the store page is not published; `docs/itch-description.md` is
 only a draft), **YouTube** and **Instagram** (no official URLs exist in the repository). When itch.io
 is published, add the real URL to the landing CTA, the about page and this table.
@@ -85,6 +88,17 @@ A static page is enough: create `public/novedades/<slug>/index.html` with its ow
 description, Open Graph tags and a link back to the game, then add the URL to `public/sitemap.xml`
 and link it from the about page. Only publish a post with real, documented content; do not create
 keyword-only pages. The architecture does not need a router or a build step for this.
+
+## Known duplication
+
+The canonical URL and the OG/Twitter block appear in both static pages. The build has no HTML
+templating, so this is deliberate: `tests/seo.test.ts` is the drift guard that keeps canonical,
+`og:url`, the sitemap and the robots directive in agreement. If a third static page appears, extract a
+small generator instead of copying the block again.
+
+The landing CSS is split on purpose: the panel lives in `index.html` so it paints without JavaScript,
+while the age/ember animation is injected by `src/main.ts` because its timing derives from
+`LANDING_AGE_SECONDS`.
 
 ## Validation
 
