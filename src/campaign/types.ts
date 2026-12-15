@@ -398,6 +398,13 @@ export interface ObjectiveDef {
    */
   amount?: number;
   /**
+   * `supply` only: the market the run must start from (a centre, not any market beside the target). With
+   * `fromRadius`, an arrival from elsewhere does not count, so the network is a directed circuit.
+   */
+  from?: MissionPoint;
+  /** Radius around `from` that an origin market must fall in; defaults to the goal's own radius. */
+  fromRadius?: number;
+  /**
    * For a `gather` objective: count only what was harvested from this node kind (e.g. `fishing`).
    * The counter is monotonic, so spending or training units never moves it backwards.
    */

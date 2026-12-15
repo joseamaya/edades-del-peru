@@ -127,10 +127,10 @@ export const CITY_SKIRTS = {
       { asset: 'room_row', x: 179.2, z: 88, rotY: Math.PI, scale: ONE, since: 'in_use' },
       { asset: 'room_row', x: 149.5, z: 76.6, rotY: 0, scale: ONE, since: 'in_use' },
       { asset: 'room_row', x: 149.5, z: 88, rotY: Math.PI, scale: ONE, since: 'in_use' },
-      { asset: 'room_row', x: 208.9, z: 208.85, rotY: 0, scale: ONE, since: 'in_use' },
-      { asset: 'room_row', x: 208.9, z: 220.25, rotY: Math.PI, scale: ONE, since: 'in_use' },
       { asset: 'room_row', x: 179.2, z: 53.8, rotY: 0, scale: ONE, since: 'in_use' },
       { asset: 'room_row', x: 179.2, z: 65.2, rotY: Math.PI, scale: ONE, since: 'in_use' },
+      { asset: 'room_row', x: 119.8, z: 76.6, rotY: 0, scale: ONE, since: 'in_use' },
+      { asset: 'room_row', x: 119.8, z: 88, rotY: Math.PI, scale: ONE, since: 'in_use' },
     ],
   },
   chanca_site: {

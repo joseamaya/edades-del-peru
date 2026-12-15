@@ -391,14 +391,14 @@ test('saves and loads the Wari network and caravan supply', async ({ page }) => 
     step(2);
     // One real caravan arrival unloads into the supply goal.
     m.objState.set('a3_abasto_a', 'activo');
-    m.caravanArrived(nodes[0].x, nodes[0].z);
+    m.caravanArrived(nodes[0].x, nodes[0].z, { x: nodes[1].x, z: nodes[1].z });
     // Then the junction hold runs for a while: its timer must round-trip.
     m.objState.set('a3_mantener', 'activo');
     const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
       x: number;
       z: number;
     };
-    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 3) as any[];
     for (let i = 0; i < 10 / dt; i++) {
       for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
       g.update(dt, t);

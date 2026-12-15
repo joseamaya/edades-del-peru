@@ -1273,9 +1273,10 @@ export class Mission {
   /**
    * A caravan unloaded at (x, z) after a trade run: the first active `supply` goal whose circle contains the
    * market takes its goods from the player's stores and counts the arrival. Without the goods the trip is
-   * wasted, not counted, so the network really has to be provisioned.
+   * wasted, not counted, so the network really has to be provisioned. A goal with `from` also checks the
+   * run's origin market, so goods travel the authored way between centres instead of appearing at the target.
    */
-  caravanArrived(x: number, z: number): void {
+  caravanArrived(x: number, z: number, origin?: { x: number; z: number }): void {
     const p = this.game.players[0];
     if (!p) return;
     for (const o of this.def.objectives) {
@@ -1285,6 +1286,14 @@ export class Mission {
       if (done >= (o.count ?? 0)) continue;
       const at = this.resolvePoint(o.pos);
       if (Math.hypot(x - at.x, z - at.z) > (o.radius ?? 12)) continue;
+      if (o.from) {
+        const from = this.resolvePoint(o.from);
+        const reach = o.fromRadius ?? o.radius ?? 12;
+        if (!origin || Math.hypot(origin.x - from.x, origin.z - from.z) > reach) {
+          this.game.hud.showToast(t('hud.supply.wrongOrigin'), 'warning');
+          return;
+        }
+      }
       const resource = o.resource ?? 'food';
       const amount = o.amount ?? 0;
       if (p.resources[resource] < amount) {

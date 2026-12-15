@@ -857,16 +857,17 @@ test('m4 network opens the southern enclave', async ({ page }) => {
     for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
     m.objState.set('a3_red', 'completed');
     step(2);
-    // The supply and the junction hold are played in campaign-playtest: mark the supply done and hold.
+    // The supplies and the junction hold are played in campaign-playtest: mark both supplies done and hold.
     m.objState.set('a3_abasto_a', 'completed');
+    m.objState.set('a3_abasto_b', 'completed');
     step(2);
     const active = m.getObjectiveState('a3_mantener') as string;
     const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
       x: number;
       z: number;
     };
-    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
-    step(65, () => {
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 3) as any[];
+    step(55, () => {
       for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
     });
     return {

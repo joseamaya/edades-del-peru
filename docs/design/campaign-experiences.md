@@ -119,18 +119,19 @@ before it is rewritten.
 
 ## Unique units in the campaign
 
-**Decision: keep the documented unique units available in m3–m6b.** They are ordinary barracks units
-already backed by [`docs/historia/unidades-unicas.md`](../historia/unidades-unicas.md), not an
-undocumented campaign bonus. No mission-specific `allowedUnits` restriction is added; the existing
-real-command playtests for m3–m6b remain green with the decision applied, and no balance change was
-needed. The campaign unit test and the `civ-uniques` E2E also check the barracks roster and the player/enemy availability. Briefings
+**Decision: keep the documented unique units available in m3–m6b, except m4 Wari.** The Middle Horizon
+mission is an administrative network with no documented war, so it fields no barracks and no guardian; the
+guardian remains the Wari unique in skirmish. The other missions keep ordinary barracks units already
+backed by [`docs/historia/unidades-unicas.md`](../historia/unidades-unicas.md), not an undocumented campaign
+bonus. No mission-specific `allowedUnits` restriction is added to them; their real-command playtests remain
+green, and no balance change was needed. The campaign unit test and the `civ-uniques` E2E also check the barracks roster and the player/enemy availability. Briefings
 name the unique unit when it belongs to the player's civilization, and the Codex keeps the fuller
 source.
 
 | Mission               | Player unique  | Enemy unique                                               |
 | --------------------- | -------------- | ---------------------------------------------------------- |
 | m3 Moche–Recuay       | Guerrero Moche | Guerrero Recuay                                            |
-| m4 Wari               | Guardián Wari  | — (Tiahuanaco has a documented gap; the enemy is inactive) |
+| m4 Wari               | — (network mission: no army) | — (Tiahuanaco has a documented gap; the enemy is inactive) |
 | m5 Yahuar Pampa       | Guerrero Inca  | Guerrero Chanca                                            |
 | m6 Chimú–Inca         | Guerrero Inca  | Fixi Chimú                                                 |
 | m6b Guerra Civil Inca | Guerrero Inca  | Guerrero Inca                                              |
