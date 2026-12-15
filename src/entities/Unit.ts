@@ -122,7 +122,7 @@ export interface UnitContext {
   gather(nodeId: number, unitId: number, amount: number, resource: string): void;
   /** Monotonic harvest ledger by node kind (missions count e.g. only fished food). */
   recordHarvest(owner: number, kind: ResourceKind, amount: number): void;
-  tradeIncome(owner: number, amount: number, x: number, z: number): void;
+  tradeIncome(owner: number, amount: number, x: number, z: number, origin?: { x: number; z: number }): void;
   /**
    * A merchant's barter with a heritage partner (Caral → Lurihuasi): how much surplus one trip carries (0 when
    * the partner takes nothing), and the goods it gives back for `amount` of `resource` (null: no deal).
@@ -2344,7 +2344,7 @@ export class Unit {
       this.finishOrder();
       return;
     }
-    this.ctx.tradeIncome(this.owner, income, target.pos.x, target.pos.z);
+    this.ctx.tradeIncome(this.owner, income, target.pos.x, target.pos.z, origin);
     this.finishOrder();
   }
 

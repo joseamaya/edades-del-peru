@@ -323,8 +323,8 @@ export const m4Wari: MissionDef = {
   startingResources: { food: 400, wood: 700, silver: 200, stone: 100 },
   start: {},
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
-  // An administrative network with no enemy on the map: the Wari guardian can still be raised, but no
-  // arsenal, stable, pucará, walls or towers.
+  // An administrative network with no enemy on the map: no war camp, no soldiers and no guardian (the
+  // briefing says there is no documented war), and no arsenal, stable, pucará, walls or towers.
   allowedBuildings: [
     BuildingKind.HOUSE,
     BuildingKind.FARM,
@@ -334,9 +334,8 @@ export const m4Wari: MissionDef = {
     BuildingKind.SMELTER,
     BuildingKind.INSTITUTE,
     BuildingKind.MARKET,
-    BuildingKind.BARRACKS,
   ],
-  allowedUnits: [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.SOLDIER, UnitKind.WARI_GUARDIAN, UnitKind.SCOUT],
+  allowedUnits: [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.SCOUT],
   // Wari's farms are the andenes its bonus names: stepped plots, not flat valley fields.
   buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
   allowedTechs: [
@@ -368,9 +367,9 @@ export const m4Wari: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.FARM,
       count: 3,
-      // The terraced fields by the canal: the ring marks where the water reaches.
+      // The terraced fields by the canal: a tight ring round the water, not the whole valley floor.
       pos: WARI_FIELDS_AT,
-      radius: 26,
+      radius: 14,
       title: 'Acto I · Prepara tres andenes junto al canal de Conchopata',
     },
     {
@@ -539,16 +538,19 @@ export const m4Wari: MissionDef = {
       hidden: true,
       title: 'Acto III · Funda dos centros provinciales en la red de caminos',
     },
+    // Each provincial centre is a cell: the administrative seat, its depot and a flow of goods.
     {
-      id: 'a3_abasto_a',
-      kind: 'supply',
+      id: 'a3_deposito_a',
+      kind: 'build',
+      buildingKind: BuildingKind.MILL,
+      count: 1,
       pos: WARI_NODE_A,
       radius: wariLength(16),
-      count: 2,
-      resource: 'food',
-      amount: 40,
+      // The prerequisite also repairs old saves: the objective is new, and its activating
+      // trigger already fired in a save written before it existed (Mission.applySave).
+      requires: 'a3_red',
       hidden: true,
-      title: 'Acto III · Abastece el centro del sur con dos caravanas (comida)',
+      title: 'Acto III · Levanta el depósito del centro del sur',
     },
     {
       id: 'a3_deposito_b',
@@ -557,26 +559,57 @@ export const m4Wari: MissionDef = {
       count: 1,
       pos: WARI_NODE_B,
       radius: wariLength(16),
-      optional: true,
+      requires: 'a3_red',
       hidden: true,
-      title: 'Acto III · Levanta el depósito del centro provincial del norte (opcional)',
+      title: 'Acto III · Levanta el depósito del centro del norte',
+    },
+    {
+      id: 'a3_abasto_a',
+      kind: 'supply',
+      pos: WARI_NODE_A,
+      radius: wariLength(16),
+      count: 2,
+      resource: 'food',
+      amount: 40,
+      // The goods must come from the other centre, not from a market beside the target.
+      from: WARI_NODE_B,
+      fromRadius: wariLength(16),
+      requires: 'a3_deposito_a',
+      hidden: true,
+      title: 'Acto III · Lleva comida al centro del sur desde el norte (dos caravanas)',
+    },
+    {
+      id: 'a3_abasto_b',
+      kind: 'supply',
+      pos: WARI_NODE_B,
+      radius: wariLength(16),
+      count: 1,
+      resource: 'stone',
+      amount: 40,
+      from: WARI_NODE_A,
+      fromRadius: wariLength(16),
+      requires: 'a3_deposito_b',
+      hidden: true,
+      title: 'Acto III · Lleva piedra al centro del norte desde el sur (una caravana)',
     },
     {
       id: 'a3_quipus',
       kind: 'research',
       tech: 'quipus_watchers',
+      optional: true,
       hidden: true,
-      title: 'Acto III · Desarrolla la administración con quipus',
+      title: 'Acto III · Desarrolla la administración con quipus (opcional)',
     },
     {
       id: 'a3_mantener',
       kind: 'hold',
       pos: WARI_JUNCTION,
       radius: wariLength(14),
-      time: 60,
-      minUnits: 2,
-      // The network's centres eat while the junction coordinates them: the drought bites here.
-      consume: { resource: 'food', perSecond: 1.5, store: BuildingKind.MILL },
+      time: 45,
+      minUnits: 3,
+      requiresAll: ['a3_abasto_a', 'a3_abasto_b'],
+      // The road administration eats while it keeps the two centres talking: the drought bites here.
+      consume: { resource: 'food', perSecond: 2, store: BuildingKind.MILL },
       hidden: true,
       title: 'Acto III · Mantén la red operativa en la confluencia',
     },
@@ -595,6 +628,8 @@ export const m4Wari: MissionDef = {
       count: 1,
       pos: WARI_BONUS_NODE,
       radius: wariLength(16),
+      // The third centre is the reward of the administrative tech, not another copy of the loop.
+      requires: 'a3_quipus',
       optional: true,
       hidden: true,
       title: 'Amplía la red con un tercer centro (opcional)',
@@ -632,15 +667,14 @@ export const m4Wari: MissionDef = {
     },
     {
       id: 'a4_abastecer',
-      kind: 'hold',
+      kind: 'supply',
       pos: WARI_BAUL_AT,
       radius: 28,
-      time: 15,
-      unitKind: UnitKind.CARAVAN,
-      minUnits: 1,
-      consume: { resource: 'food', perSecond: 1, store: BuildingKind.MILL },
+      count: 1,
+      resource: 'food',
+      amount: 40,
       hidden: true,
-      title: 'Acto IV · Abastece el enclave con una caravana y sus bienes',
+      title: 'Acto IV · Abastece el enclave con una caravana (comida)',
     },
     {
       id: 'a4_convivencia',
@@ -661,7 +695,7 @@ export const m4Wari: MissionDef = {
       radius: 24,
       time: 45,
       minUnits: 2,
-      consume: { resource: 'food', perSecond: 2, store: BuildingKind.MILL },
+      consume: { resource: 'food', perSecond: 2.5, store: BuildingKind.MILL },
       hidden: true,
       title: 'Acto IV · Sostén el enclave durante la sequía',
     },
@@ -846,15 +880,7 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto III · La red',
           title: 'Los caminos del estado',
           image: 'media/wari/cine-camino.webp',
-          text: 'La capital está en uso. El estado sale del valle: funda centros en los caminos y manténlos con caravanas. La integración de las regiones fue diversa: no fue una conquista militar uniforme.',
-        },
-        // The Quelccaya ice cores record a long drought around AD 562-594: the evidence is
-        // palaeoclimatic, its relation to Wari's expansion a hypothesis (the dialogue says so).
-        { type: 'environment', event: 'drought' },
-        {
-          type: 'dialogue',
-          text: 'Las lluvias fallan. Los núcleos de hielo del Quelccaya registran una gran sequía hacia 562–594 d.C.; su relación con la expansión wari es una hipótesis, no una causa demostrada. Guarda más: el almacén y la diversificación sostienen la red.',
-          duration: 10,
+          text: 'La capital está en uso. El estado sale del valle: funda centros en los caminos, dótalos de depósito y mantenlos con caravanas. La integración de las regiones fue diversa: no fue una conquista militar uniforme.',
         },
         { type: 'objective', objectiveId: 'a3_red', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_quipus', state: 'activate', announce: true },
@@ -867,22 +893,22 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los centros están enlazados. Forma caravanas en el centro administrativo y envíalas a los nodos: cada llegada descarga bienes del depósito y cuenta como abasto.',
+          text: 'Los centros están enlazados. Cada centro provincial es una celda: la sede administrativa, su depósito y el flujo de bienes entre ambos. Levanta los dos depósitos.',
         },
-        { type: 'objective', objectiveId: 'a3_abasto_a', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_deposito_a', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_deposito_b', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'bonus_red', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_a3_abasto_a',
-      condition: { type: 'objective', objectiveId: 'a3_abasto_a', state: 'completed' },
+      id: 't_a3_deposito_a',
+      condition: { type: 'objective', objectiveId: 'a3_deposito_a', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'El centro del sur recibe sus bienes. La distancia cuesta tiempo: cuanto más lejos la caravana, más plata rinde el viaje, pero más tarda en volver. Mantén ahora la red operativa en la confluencia.',
+          text: 'El centro del sur ya guarda. Forma caravanas y llévalas al sur desde el norte: cada llegada descarga comida del depósito y cuenta como abasto.',
         },
-        { type: 'objective', objectiveId: 'a3_mantener', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_abasto_a', state: 'activate', announce: true },
       ],
     },
     {
@@ -891,8 +917,34 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El centro del norte guarda sus reservas, y la red tiene un depósito más para sostener los caminos.',
+          text: 'El centro del norte guarda sus reservas. Llévale piedra desde el sur: la red no solo recibe, también devuelve lo que cada centro necesita.',
         },
+        { type: 'objective', objectiveId: 'a3_abasto_b', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_abasto_a',
+      condition: { type: 'objective', objectiveId: 'a3_abasto_a', state: 'completed' },
+      effects: [
+        // The Quelccaya ice cores record a long drought around AD 562-594: the evidence is
+        // palaeoclimatic, its relation to Wari's expansion a hypothesis (the dialogue says so).
+        { type: 'environment', event: 'drought' },
+        {
+          type: 'dialogue',
+          text: 'Las lluvias fallan. Los núcleos de hielo del Quelccaya registran una gran sequía hacia 562–594 d.C.; su relación con la expansión wari es una hipótesis, no una causa demostrada. Los andenes rinden menos y el canal se seca: guarda comida y sigue abasteciendo desde el norte.',
+          duration: 10,
+        },
+      ],
+    },
+    {
+      id: 't_a3_abasto_b',
+      condition: { type: 'objective', objectiveId: 'a3_abasto_b', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Los dos centros intercambian bienes bajo la sequía. La red se sostiene con lo que circula: mantén la administración de la confluencia.',
+        },
+        { type: 'objective', objectiveId: 'a3_mantener', state: 'activate', announce: true },
       ],
     },
     {

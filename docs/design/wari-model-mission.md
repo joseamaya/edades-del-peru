@@ -25,8 +25,8 @@ Four acts on the model pattern: each one is a chain of hidden goals revealed by 
 | --- | --- | --- | --- |
 | I · Conchopata | The productive settlement | Condition three andenes by the canal, open its gate, raise a depot and the workshops, learn storage ceramics, keep a surplus | Agriculture, craft production and stored surplus fund the state |
 | II · The capital | Wari | Stock the depot, dismantle Moraduchayuq's sunken temple, deliver stone, raise the patio groups, the administrative enclosure and the families' houses, celebrate the plaza offering | The capital grows by sectors; the patio group is the state's architecture |
-| III · The network | Capital and provincial nodes | Found two provincial centres, run caravans that unload goods into the southern centre, keep records with quipus, hold the junction | Planned centres, roads and caravans articulate a diverse territorial integration |
-| IV · Cerro Baúl | The southern enclave | Reach the mesa, raise its centre, sustain a caravan there, exchange with the Tiahuanaco sector, hold through the drought | Contact and coexistence on the frontier, not an invented war |
+| III · The network | Capital and provincial nodes | Found two provincial centres, give each its depot, run food south and stone north between them, hold the junction | Planned centres, roads and caravans articulate a diverse territorial integration |
+| IV · Cerro Baúl | The southern enclave | Reach the mesa, raise its centre, provision it with a real caravan run, exchange with the Tiahuanaco sector, hold through the drought | Contact and coexistence on the frontier, not an invented war |
 
 Optional: visit Conchopata's D-shaped precinct (Act I); tour Cheqo Wasi, the great enclosure and the painted
 walls (Act II); research irrigation canals and supply the third centre (Act III); tour the enclave and the
@@ -66,16 +66,20 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
 
 ## Economy and the network
 
-- Wari workers, warriors, the Wari guardian and caravans; no arsenal, stable, pucará, walls or towers, and no
-  ranged units. The institute and the smelter are the state workshops.
+- Wari workers and caravans (plus the opening scout); no war camp, soldiers or guardian, since the mission
+  documents no war; no arsenal, stable, pucará, walls or towers, and no ranged units. The institute and the
+  smelter are the state workshops.
 - The depot (`MILL`) accepts food, wood and stone: the works and the caravan supply draw from it.
 - `wari_ceramics` (Vasijas de Almacenamiento) at the institute gives +5 carry capacity: the pottery workshop
   is an economic building, not scenery.
-- **The network mechanic.** A caravan trade run already earns silver by distance. The mission adds one
-  minimal extension, the `supply` objective: when a caravan finishes a run at a market inside the goal's
-  circle, the goal takes its goods from the player's stores and counts the arrival; an empty store wastes the
-  trip. The southern provincial centre is provisioned this way, so the player must produce, store, caravan
-  and keep the road working. No road-speed system is added: distance and relief are the cost.
+- **The network mechanic.** A caravan trade run already earns silver by distance. The mission extends it
+  with the `supply` objective: when a caravan finishes a run at a market inside the goal's circle, the goal
+  takes its goods from the player's stores and counts the arrival; an empty store wastes the trip. Each
+  provincial centre is a cell (administrative seat + depot) and the two centres provision each other in both
+  directions (food south, stone north). A supply that names `from` only counts when the run started at that
+  centre, so goods travel the authored way instead of appearing beside the target. No road-speed system is
+  added: the roads are the network's spatial frame and the authorised routes, and distance and relief are
+  the cost.
 - Cerro Baúl sustains a caravan hold (`hold` with `unitKind: CARAVAN`) fed from the depot, the pattern Moche
   already uses.
 - No enemy is active on the map: Tiahuanaco is a neighbouring sphere, not an army.
@@ -83,11 +87,13 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
 ## Agriculture, water and the drought
 
 The canal (`layout.canal`, irrigation) crosses Conchopata's fields and is opened by its act I goal; farms on
-terraced, moist or canal-watered ground keep the existing yield bonuses. The drought starts with Act III
-(40 s ramp, half farm yield, dry haze and riparian trees) and presses through Act IV. Storage, the canal and
-a second farming sector are the answers; the mission never attributes the Horizon's end to the drought
-alone. The dialogue says the Quelccaya evidence is palaeoclimatic and its link to Wari's expansion a
-hypothesis.
+terraced, moist or canal-watered ground keep the existing yield bonuses. The drought starts after the first
+provincial supply, not when Act III opens: one route is run in normal conditions and the second has to be
+kept with the rains failing. It ramps over 40 s, halves farm yield, dries the canal (from 0.35 drought),
+turns the haze dusty and dries the riparian trees. Storage, more andenes, the market exchange (caravan
+silver into food) and the irrigation tech are the answers; the mission never attributes the Horizon's end to
+the drought alone. The dialogue says the Quelccaya evidence is palaeoclimatic and its link to Wari's
+expansion a hypothesis.
 
 ## Opening and closing
 
@@ -96,7 +102,8 @@ hypothesis.
   outcome.
 - The three act cards captured in engine by [`scripts/capture_wari_intro.mjs`](../../scripts/capture_wari_intro.mjs).
 - Victory: the network and the enclave hold; the epilogue narrates the Middle Horizon's transformation
-  toward 1000–1100 AD without a single cause. Defeat: the network loses its stores.
+  toward 1000–1100 AD without a single cause. Defeat: the seat loses its last people and any way to train
+  more; a short store stalls the works but does not end the mission.
 
 ## Tutorial
 
@@ -108,7 +115,8 @@ capital's work turns, the network, caravans, the frontier hold. The briefing and
 - Data: `tests/campaign.test.ts`, `tests/campaign-contract.test.ts`, `tests/campaign-layout.test.ts`,
   `tests/authored-sites.test.ts`, `tests/wari-architecture-kit.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
-- The supply contract: `tests/mission.test.ts` (paid arrivals, empty-store arrivals, completed goals).
+- The supply contract: `tests/mission.test.ts` (paid arrivals, empty-store arrivals, origin-checked
+  arrivals, completed goals).
 - E2E: `wari-campaign.spec.ts` (site, roads, acts, supply, enclave), `campaign.spec.ts` (network nodes and
   the southern route), `save-campaign.spec.ts` (network hold and supply counter round-trip),
   `campaign-playtest.spec.ts` (real orders, no cheats).

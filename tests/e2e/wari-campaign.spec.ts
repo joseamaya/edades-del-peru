@@ -114,24 +114,26 @@ test('m4 runs the acts, the caravan supply and the southern enclave without a ba
     const nodes = network.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
     for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
     complete('a3_red');
+    complete('a3_deposito_a');
+    complete('a3_deposito_b');
     g.players[0].resources.food = 1200;
     g.players[0].resources.wood = 600;
     const supply = m.def.objectives.find((o: any) => o.id === 'a3_abasto_a');
     const supplyAt = g.resolveMissionPoint(supply.pos) as { x: number; z: number };
     m.objState.set('a3_abasto_a', 'activo');
     const foodBefore = g.players[0].resources.food;
-    m.caravanArrived(supplyAt.x, supplyAt.z);
+    m.caravanArrived(supplyAt.x, supplyAt.z, { x: nodes[1].x, z: nodes[1].z });
     const foodAfter = g.players[0].resources.food;
     const delivered = m.delivered.get('a3_abasto_a') ?? 0;
-    for (const id of ['a3_abasto_a', 'a3_quipus']) complete(id);
+    for (const id of ['a3_abasto_a', 'a3_abasto_b', 'a3_quipus']) complete(id);
 
-    // The network is kept: two people at the junction for a minute, fed from the depot.
+    // The network is kept: three people at the junction for 45 s, fed from the depot.
     m.objState.set('a3_mantener', 'activo');
     const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
       x: number;
       z: number;
     };
-    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 2) as any[];
+    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 3) as any[];
     for (let i = 0; i < 70 * 60 && !m.ended; i++) {
       for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
       g.players[0].resources.food = Math.max(g.players[0].resources.food, 800);

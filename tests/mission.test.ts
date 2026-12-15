@@ -1313,4 +1313,25 @@ describe('caravan supply', () => {
     expect(mission.getObjectiveProgress('abasto')?.current).toBe(0);
     expect(mission.getObjectiveState('abasto')).toBe('activo');
   });
+
+  it('checks the run origin when the goal names one', () => {
+    const game = stubGame({ id: 1, tag: '', owner: 0, dead: false, kind: UnitKind.CARAVAN }) as any;
+    game.players[0].resources.food = 200;
+    const def = supplyDef();
+    def.objectives[0].from = { dx: 0, dz: 0 };
+    def.objectives[0].fromRadius = 12;
+    const mission = new Mission(game, def, () => {});
+    mission.start();
+
+    // An arrival from elsewhere, or with no recorded origin, does not unload.
+    mission.caravanArrived(50, 0);
+    mission.caravanArrived(50, 0, { x: 50, z: 0 });
+    expect(mission.getObjectiveProgress('abasto')?.current).toBe(0);
+    expect(game.players[0].resources.food).toBe(200);
+
+    // The run that starts at the named centre unloads.
+    mission.caravanArrived(50, 0, { x: 0, z: 0 });
+    expect(mission.getObjectiveProgress('abasto')?.current).toBe(1);
+    expect(game.players[0].resources.food).toBe(150);
+  });
 });

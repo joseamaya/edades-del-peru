@@ -151,8 +151,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     briefing:
       'Andes centrales, c. 600–1000 d.C. Wari teje una red de centros provinciales, caminos, andenes y ' +
       'caravanas; Tiahuanaco compite por la misma esfera de influencia sin una guerra única documentada. ' +
-      'Desarrolla Conchopata, construye la capital, abastece los centros y sostén Cerro Baúl. Wari alista al ' +
-      'Guardián Wari como unidad única.',
+      'Desarrolla Conchopata, construye la capital, abastece los centros y sostén Cerro Baúl con caravanas.',
     context:
       'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
       'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +

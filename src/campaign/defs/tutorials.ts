@@ -257,7 +257,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'andenes',
-        text: 'Conchopata vive del campo: levanta tres andenes junto al canal (círculo dorado) y abre su compuerta para regarlos.',
+        text: 'Conchopata vive del campo: abre la compuerta del canal y levanta tres andenes dentro de su círculo dorado, junto al cauce que los riega.',
         gateObjective: 'a1_andenes',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_canal' },
       },
@@ -275,20 +275,20 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'network',
-        text: 'Wari no conquista ciudades: une centros. Los nodos están marcados en el mapa y en el minimapa; con tus obreros, levanta un centro administrativo (en la barra inferior) en cada uno.',
+        text: 'Wari no conquista ciudades: une centros. Los nodos están marcados en el mapa y en el minimapa; con tus obreros, levanta un centro administrativo (en la barra inferior) y su depósito en cada uno.',
         highlight: buildBottom,
         gateObjective: 'a3_red',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_red' },
       },
       {
         id: 'caravana',
-        text: 'Forma caravanas en un centro administrativo y envíalas al otro nodo: cada llegada descarga bienes del depósito y cuenta como abasto. Si no hay víveres guardados, la caravana vuelve sin descargar.',
+        text: 'Forma caravanas en un centro administrativo y envíalas al otro nodo: cada llegada descarga bienes del depósito y cuenta como abasto. La caravana debe salir del centro indicado; si no hay víveres guardados, vuelve sin descargar.',
         gateObjective: 'a3_abasto_a',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_abasto_a' },
       },
       {
         id: 'frontier',
-        text: 'El enclave del sur se sostiene con presencia y abasto: lleva una caravana al centro de Cerro Baúl y mantén el depósito lleno, porque la caravana y la guardia comen mientras duran. Con la sequía, más andenes o los canales de regadío ayudan. Usa {key:centerBase} para volver a tu ciudad.',
+        text: 'El enclave del sur se sostiene con presencia y abasto: envía una caravana con comida al centro de Cerro Baúl y mantén el depósito lleno, porque la administración come mientras dura la sequía. Con la sequía, más andenes o los canales de regadío ayudan. Usa {key:centerBase} para volver a tu ciudad.',
         gateObjective: 'a4_camino',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_abastecer' },
       },

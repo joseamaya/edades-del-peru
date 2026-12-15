@@ -266,7 +266,6 @@ describe('campaign educational content', () => {
   it('keeps documented unique units available and named in chapter I-II campaign missions', () => {
     const cases: Array<[string, UnitKind, UnitKind?]> = [
       ['m3_moche_recuay', UnitKind.MOCHE_WARRIOR, UnitKind.RECUAY_WARRIOR],
-      ['m4_wari', UnitKind.WARI_GUARDIAN],
       ['m5_yahuar_pampa', UnitKind.INCA_WARRIOR, UnitKind.CHANCA_WARRIOR],
       ['m6_chimu_inca', UnitKind.INCA_WARRIOR, UnitKind.CHIMU_FIXI],
       ['m6b_guerra_civil', UnitKind.INCA_WARRIOR, UnitKind.INCA_WARRIOR],
@@ -941,9 +940,12 @@ describe('campaign educational content', () => {
     expect(m3.allowedTechs).not.toContain('bow_and_bolas');
 
     const m4 = mission('m4_wari');
-    expect(m4.allowedUnits).toEqual(expect.arrayContaining([UnitKind.WARI_GUARDIAN, UnitKind.CARAVAN]));
+    // The network mission has no army: workers, caravans and a scout, and no war camp.
+    expect(m4.allowedUnits).toEqual(expect.arrayContaining([UnitKind.CARAVAN, UnitKind.WORKER]));
+    expect(m4.allowedUnits).not.toContain(UnitKind.WARI_GUARDIAN);
     expect(m4.allowedUnits).not.toContain(UnitKind.MUSKETEER);
     expect(m4.allowedUnits).not.toContain(UnitKind.RIFLEMAN);
+    expect(m4.allowedBuildings).not.toContain(BuildingKind.BARRACKS);
     expect(m4.allowedBuildings).toEqual(expect.arrayContaining([BuildingKind.INSTITUTE, BuildingKind.SMELTER]));
     expect(m4.allowedTechs).toContain('quipus_watchers');
 

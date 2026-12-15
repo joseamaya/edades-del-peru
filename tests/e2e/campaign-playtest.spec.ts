@@ -781,9 +781,9 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       z: number;
     };
     const farms = [
-      placeAndBuild('farm', fields.x - 10, fields.z - 6, farmerA),
-      placeAndBuild('farm', fields.x, fields.z + 6, farmerB),
-      placeAndBuild('farm', fields.x + 10, fields.z - 6, farmerC),
+      placeAndBuild('farm', fields.x - 6, fields.z - 4, farmerA),
+      placeAndBuild('farm', fields.x, fields.z + 5, farmerB),
+      placeAndBuild('farm', fields.x + 6, fields.z - 4, farmerC),
     ];
     if (farms.some((f) => !f)) return { setup: false, reason: 'farm placement' };
     const terraces = runUntil('a1_andenes', 240);
@@ -919,6 +919,25 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
         gatherNearest([quarryA, quarryB, ...spare], 'wood');
       }
     });
+    // Each provincial centre is a cell: its depot is part of the centre, not a bonus.
+    let depotA: any = null;
+    const depositoA = runUntil('a3_deposito_a', 300, () => {
+      if (!depotA) {
+        if (res().wood >= 50) depotA = placeAndBuild('mill', nodes[0].x + 10, nodes[0].z + 10, builder);
+        else gatherNearest([quarryB, ...spare], 'wood');
+      }
+      if (depotA && !depotA.constructionComplete) bot.build(ids([builder]), depotA.id);
+      keepFarms(farms);
+    });
+    let depotB: any = null;
+    const depositoB = runUntil('a3_deposito_b', 300, () => {
+      if (!depotB) {
+        if (res().wood >= 50) depotB = placeAndBuild('mill', nodes[1].x + 10, nodes[1].z + 10, quarryA);
+        else gatherNearest([quarryB, ...spare], 'wood');
+      }
+      if (depotB && !depotB.constructionComplete) bot.build(ids([quarryA]), depotB.id);
+      keepFarms(farms);
+    });
     const trainCaravan = (market: any): any => {
       if (!market) return null;
       let tries = 0;
@@ -982,8 +1001,15 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     };
     const abastoA = supplyUntil('a3_abasto_a', markets[0], markets[1], 600);
     const deliveredA = m.delivered.get('a3_abasto_a') ?? 0;
-    // Optional depth: the northern depot is a bonus, not a gate.
-    const depositoB = state('a3_deposito_b');
+    // The northern centre receives stone from the south: the network flows both ways.
+    let stoneWaitB = 0;
+    while (res().stone < 40 && stoneWaitB < 240 && !bot.ended()) {
+      gatherNearest([quarryA, quarryB, ...spare], 'stone');
+      keepFarms(farms);
+      bot.run(3);
+      stoneWaitB += 3;
+    }
+    const abastoB = supplyUntil('a3_abasto_b', markets[1], markets[0], 600);
     let quipusResearched = false;
     const quipus = runUntil('a3_quipus', 140, () => {
       if (!quipusResearched) quipusResearched = bot.research('quipus_watchers');
@@ -994,7 +1020,7 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       z: number;
     };
     const mantener = runUntil('a3_mantener', 180, () => {
-      bot.move(ids([builder, quarryA]), junction.x, junction.z);
+      bot.move(ids([builder, quarryA, quarryB]), junction.x, junction.z);
       keepFarms(farms);
     });
     const phaseAfterNetwork = g.sitePhase;
@@ -1017,12 +1043,8 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       if (baulMarket && !baulMarket.constructionComplete) bot.build(ids([builder, quarryA]), baulMarket.id);
       gatherNearest([quarryB, ...spare], 'wood');
     });
-    // The frontier centre trains its own caravan: it unloads where it is needed.
-    const baulCaravan = (baulMarket ? trainCaravan(baulMarket) : null) ?? caravans[0] ?? null;
-    const abastecer = runUntil('a4_abastecer', 240, () => {
-      if (baulCaravan) bot.move([baulCaravan.id], baul.x, baul.z);
-      keepFarms(farms);
-    });
+    // The frontier centre is provisioned by a real caravan run, like the provincial nodes.
+    const abastecer = supplyUntil('a4_abastecer', baulMarket, markets[0], 600);
     const tiahu = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_convivencia').pos) as {
       x: number;
       z: number;
@@ -1063,6 +1085,8 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       markets: markets.length,
       caravans: caravans.length,
       abastoA,
+      abastoB,
+      depositoA,
       depositoB,
       deliveredA,
       poolSize: pool.length,
@@ -1104,6 +1128,8 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     'ofrenda',
     'red',
     'abastoA',
+    'abastoB',
+    'depositoA',
     'quipus',
     'mantener',
     'camino',

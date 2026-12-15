@@ -148,7 +148,6 @@ test('post-1532 civs train their unique units', async ({ page }) => {
 test('campaign missions expose their unique infantry in the barracks', async ({ page }) => {
   for (const [mission, name, kind] of [
     ['m3_moche_recuay', 'Guerrero Moche', 'moche_warrior'],
-    ['m4_wari', 'Guardián Wari', 'wari_guardian'],
     ['m5_yahuar_pampa', 'Guerrero Inca', 'inca_warrior'],
     ['m6_chimu_inca', 'Guerrero Inca', 'inca_warrior'],
     ['m6b_guerra_civil', 'Guerrero Inca', 'inca_warrior'],
