@@ -11,33 +11,39 @@ const VILCABAMBA_SIZE = 320;
 const VILCABAMBA_REFUGE = { x: 180, z: 97 } as const;
 // The defended crest between the galgas terrace and the refuge's north wall.
 const VILCABAMBA_FORT = { x: 176, z: 84 } as const;
+const VILCABAMBA_SOUTH_GATE = { x: 180, z: 112 } as const;
 // The settlement label sits below the refuge's south gate, clear of the Huayna Pucará name.
-const VILCABAMBA_TOWN_LABEL = { x: 178, z: 112 } as const;
+const VILCABAMBA_TOWN_LABEL = { x: VILCABAMBA_SOUTH_GATE.x - 2, z: VILCABAMBA_SOUTH_GATE.z } as const;
 const VILCABAMBA_CAMP = { x: 96, z: 176 } as const;
 // The depot the court gathers into: the camp's store, a few metres off the centre.
 const VILCABAMBA_DEPOT = { x: VILCABAMBA_CAMP.x + 10, z: VILCABAMBA_CAMP.z + 8 } as const;
 const VILCABAMBA_ENEMY = { x: 210, z: 60 } as const;
 const VILCABAMBA_ESCAPE = { x: 64, z: 276 } as const;
 const VILCABAMBA_RALLY = { x: 116, z: 214 } as const;
-const VILCABAMBA_RETAGUARDIA = { x: 132, z: 196 } as const;
+const VILCABAMBA_RETAGUARDIA = { x: 112, z: 205 } as const;
 // Where the Cusco road leaves the valley, north-east of Arbieto's camp.
 const VILCABAMBA_CUSCO_ROAD = { x: 272, z: 48 } as const;
 // The court's way out of the refuge, where the escape road leaves for the lower Urubamba (Act III):
 // past the cargo ramada, so the evacuation is a march and not a step from the porters.
-const VILCABAMBA_EXIT = { x: 144, z: 138 } as const;
-const VILCABAMBA_SOUTH_GATE = { x: 180, z: 112 } as const;
+const VILCABAMBA_EXIT = { x: 156, z: 150 } as const;
 // The column is met on the road below the galgas; the kill zone is where the boulders fall.
 const VILCABAMBA_ACCESS = { x: 186, z: 72 } as const;
 const VILCABAMBA_KILL_ZONE = { x: 190, z: 74 } as const;
-const VILCABAMBA_FORT_POINT = { dx: VILCABAMBA_FORT.x, dz: VILCABAMBA_FORT.z } as const;
+const VILCABAMBA_EAST_TRAIL = { x: 236, z: 118 } as const;
+const VILCABAMBA_RAID_TRAIL = { x: 206, z: 112 } as const;
+const at = (p: { x: number; z: number }) => ({ dx: p.x, dz: p.z });
+const VILCABAMBA_FORT_POINT = at(VILCABAMBA_FORT);
 
 // The stone quarry the court works in Act I, west of the Chontabamba and around its camp.
 const VILCABAMBA_QUARRIES = [
   { x: 110, z: 150 },
-  { x: 130, z: 190 },
+  { x: 105, z: 195 },
   { x: 100, z: 200 },
 ] as const;
-const VILCABAMBA_QUARRY_CENTER = { x: 113, z: 180 } as const;
+const VILCABAMBA_QUARRY_CENTER = {
+  x: VILCABAMBA_QUARRIES.reduce((sum, q) => sum + q.x, 0) / VILCABAMBA_QUARRIES.length,
+  z: VILCABAMBA_QUARRIES.reduce((sum, q) => sum + q.z, 0) / VILCABAMBA_QUARRIES.length,
+} as const;
 const VILCABAMBA_QUARRY_RADIUS = 32;
 
 // The river's centreline is generated (it meanders): the labels and the ford anchors read it, never
@@ -61,23 +67,26 @@ const GALGAS_TURN = 20;
 const FARDOS_TURN = 15;
 
 const norm = (x: number, z: number) => ({ x: x / VILCABAMBA_SIZE, z: z / VILCABAMBA_SIZE });
-const rect = (name: string, x: number, z: number, rx: number, rz: number) => ({
-  name,
+const scaled = (x: number, z: number, rx: number, rz: number) => ({
   ...norm(x, z),
   rx: rx / VILCABAMBA_SIZE,
   rz: rz / VILCABAMBA_SIZE,
 });
-const keep = (x: number, z: number, rx: number, rz: number) => ({
-  ...norm(x, z),
-  rx: rx / VILCABAMBA_SIZE,
-  rz: rz / VILCABAMBA_SIZE,
-});
+const rect = (name: string, x: number, z: number, rx: number, rz: number) => ({ name, ...scaled(x, z, rx, rz) });
+const keep = (x: number, z: number, rx: number, rz: number) => scaled(x, z, rx, rz);
 const grove = (x: number, z: number, rx: number, rz: number, count: number, minHeight: number) => ({
-  ...norm(x, z),
-  rx: rx / VILCABAMBA_SIZE,
-  rz: rz / VILCABAMBA_SIZE,
+  ...scaled(x, z, rx, rz),
   count,
   minHeight,
+});
+// A work turn: the crew eats while the depot gives up the turn's materials. One shape for all four.
+const workTurn = (
+  time: number,
+  foodPerSecond: number,
+  materials: { stone?: number; wood?: number; food?: number },
+) => ({
+  time,
+  consume: { resource: 'food' as const, perSecond: foodPerSecond, store: BuildingKind.MILL, materials },
 });
 
 export const mVilcabamba: MissionDef = {
@@ -92,7 +101,7 @@ export const mVilcabamba: MissionDef = {
   victory:
     'La corte sale de Vilcabamba antes de que llegue la expedición. Durante semanas evita a los españoles en la selva, pero sus miembros son capturados uno a uno; Martín García Óñez de Loyola alcanza a Túpac Amaru I más allá de Momorí. El epílogo cuenta su ejecución y el fin del Estado neoinca.',
   defeat:
-    'La defensa de Huayna Pucará se quiebra y la corte no logra salir. La expedición de Toledo ocupa Vilcabamba y captura a Túpac Amaru I.',
+    'La defensa de Huayna Pucará se quiebra y la corte no logra salir. La expedición de Toledo entra en Vilcabamba; semanas después, la corte y Túpac Amaru I son capturados en la selva y el Inca es ejecutado en el Cusco.',
   outcome: 'retirada',
   period: HistoricalPeriod.VICEROYALTY,
   periodNote: 'Campaña de Vilcabamba · 1572',
@@ -141,7 +150,7 @@ export const mVilcabamba: MissionDef = {
         // The crossing and the final camp stay readable on the retreat: trees at the ford and the
         // rally would hide the court exactly where the player has to make decisions.
         keep(134, 178, 18, 20),
-        keep(64, 276, 24, 20),
+        keep(VILCABAMBA_ESCAPE.x, VILCABAMBA_ESCAPE.z, 24, 20),
       ],
       buildKeepout: [keep(VILCABAMBA_REFUGE.x, VILCABAMBA_REFUGE.z, 17, 15.5)],
     },
@@ -192,7 +201,7 @@ export const mVilcabamba: MissionDef = {
   unitSpeedScale: 0.9,
   // The refuge lives on what it gathers: the galgas' stone and the court's food come from the valley
   // (the quarry and the berries by the camp), not from a stocked store.
-  startingResources: { food: 150, wood: 20, silver: 200, stone: 0 },
+  startingResources: { food: 150, wood: 20, silver: 300, stone: 0 },
   start: {
     enemyOpeningUnits: false,
     buildings: [{ kind: BuildingKind.MILL, dx: 10, dz: 8, tag: 'deposito' }],
@@ -330,13 +339,7 @@ export const mVilcabamba: MissionDef = {
       pos: GALGAS,
       radius: 12,
       unitKind: UnitKind.WORKER,
-      time: GALGAS_TURN,
-      consume: {
-        resource: 'food',
-        perSecond: CREW_FOOD,
-        store: BuildingKind.MILL,
-        materials: { stone: 125, wood: 20 },
-      },
+      ...workTurn(GALGAS_TURN, CREW_FOOD, { stone: 125, wood: 20 }),
       afterPhase: 'galgas_obras',
       raisesPhase: 'galgas_obras',
       hidden: true,
@@ -351,13 +354,7 @@ export const mVilcabamba: MissionDef = {
       pos: GALGAS,
       radius: 10,
       unitKind: UnitKind.WORKER,
-      time: GALGAS_TURN,
-      consume: {
-        resource: 'food',
-        perSecond: CREW_FOOD,
-        store: BuildingKind.MILL,
-        materials: { stone: 125, wood: 20 },
-      },
+      ...workTurn(GALGAS_TURN, CREW_FOOD, { stone: 125, wood: 20 }),
       afterPhase: 'galgas',
       raisesPhase: 'galgas',
       hidden: true,
@@ -388,7 +385,6 @@ export const mVilcabamba: MissionDef = {
       unitKind: UnitKind.WORKER,
       time: 4,
       hidden: true,
-      requires: 'a2_acceso',
       title: 'Acto II · Suelta las galgas cuando la columna esté bajo la cresta',
     },
     {
@@ -426,7 +422,7 @@ export const mVilcabamba: MissionDef = {
       clearEnemies: true,
       clearRadius: 20,
       hidden: true,
-      requires: 'a2_soltar',
+      requiresAll: ['a2_acceso', 'a2_soltar'],
       title: 'Acto II · Defiende el pucará y despeja el recinto bajo el asalto',
     },
     {
@@ -457,13 +453,7 @@ export const mVilcabamba: MissionDef = {
       pos: FARDOS,
       radius: 10,
       unitKind: UnitKind.WORKER,
-      time: FARDOS_TURN,
-      consume: {
-        resource: 'food',
-        perSecond: CARGO_CREW_FOOD,
-        store: BuildingKind.MILL,
-        materials: { food: 150, wood: 40 },
-      },
+      ...workTurn(FARDOS_TURN, CARGO_CREW_FOOD, { food: 150, wood: 40 }),
       afterPhase: 'fardos_obras',
       raisesPhase: 'fardos_obras',
       hidden: true,
@@ -478,13 +468,7 @@ export const mVilcabamba: MissionDef = {
       pos: FARDOS,
       radius: 10,
       unitKind: UnitKind.WORKER,
-      time: FARDOS_TURN,
-      consume: {
-        resource: 'food',
-        perSecond: CARGO_CREW_FOOD,
-        store: BuildingKind.MILL,
-        materials: { food: 150, wood: 40 },
-      },
+      ...workTurn(FARDOS_TURN, CARGO_CREW_FOOD, { food: 150, wood: 40 }),
       afterPhase: 'fardos',
       raisesPhase: 'fardos',
       hidden: true,
@@ -638,6 +622,7 @@ export const mVilcabamba: MissionDef = {
           text: 'Las galgas están listas sobre el camino. La columna, con sus aliados cañaris, carga contra el pucará: despeja el acceso, suelta las piedras cuando estén bajo la cresta y sostén el recinto el tiempo suficiente para que la corte prepare su salida.',
         },
         { type: 'objective', objectiveId: 'a2_acceso', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_soltar', state: 'activate' },
         { type: 'objective', objectiveId: 'a2_cresta', state: 'activate' },
         { type: 'objective', objectiveId: 'a2_ruta', state: 'activate' },
         { type: 'camera', pos: VILCABAMBA_FORT_POINT, seconds: 2.5 },
@@ -667,10 +652,10 @@ export const mVilcabamba: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 1 },
+            { kind: UnitKind.INCA_WARRIOR, count: 2 },
             { kind: UnitKind.INCA_SLINGER, count: 1 },
           ],
-          spawn: { dx: 236, dz: 118 },
+          spawn: at(VILCABAMBA_EAST_TRAIL),
           pos: { dx: VILCABAMBA_FARDOS_FRONT.x, dz: VILCABAMBA_FARDOS_FRONT.z },
           target: { dx: VILCABAMBA_FARDOS_FRONT.x, dz: VILCABAMBA_FARDOS_FRONT.z },
           radius: 6,
@@ -686,10 +671,9 @@ export const mVilcabamba: MissionDef = {
       id: 't_acceso',
       condition: { type: 'objective', objectiveId: 'a2_acceso', state: 'completed' },
       effects: [
-        { type: 'objective', objectiveId: 'a2_soltar', state: 'activate', announce: true },
         {
           type: 'dialogue',
-          text: 'El acceso está despejado. Un obrero puede subir a las galgas: suelta las piedras cuando la columna esté bajo la cresta.',
+          text: 'El acceso está despejado. La cresta sigue en pie: si aún quedan piedras, suéltalas sobre la columna.',
         },
       ],
     },
@@ -716,6 +700,37 @@ export const mVilcabamba: MissionDef = {
           text: 'Las galgas ruedan por la ladera. La columna se rompe y retrocede; el pucará gana el tiempo que la corte necesita.',
         },
         { type: 'objective', objectiveId: 'a2_huayna', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_cresta',
+      condition: { type: 'objective', objectiveId: 'a2_cresta', state: 'completed' },
+      effects: [
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.INCA_SLINGER, count: 2 }],
+          pos: VILCABAMBA_FORT_POINT,
+          radius: 8,
+        },
+        {
+          type: 'dialogue',
+          text: 'Los honderos de la cresta castigan la subida. Dos más llegan desde el pucará.',
+        },
+      ],
+    },
+    {
+      id: 't_ruta',
+      condition: { type: 'objective', objectiveId: 'a2_ruta', state: 'completed' },
+      effects: [
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.INCA_WARRIOR, count: 2 }],
+          pos: VILCABAMBA_NORTH_FORD,
+          radius: 8,
+        },
+        { type: 'dialogue', text: 'El vado sigue abierto. Refuerzos del campamento cruzan al pucará.' },
       ],
     },
     {
@@ -819,7 +834,7 @@ export const mVilcabamba: MissionDef = {
             { kind: UnitKind.INCA_WARRIOR, count: 2 },
             { kind: UnitKind.CAVALRY, count: 1 },
           ],
-          spawn: { dx: 206, dz: 112 },
+          spawn: at(VILCABAMBA_RAID_TRAIL),
           pos: FARDOS,
           target: FARDOS,
           radius: 6,

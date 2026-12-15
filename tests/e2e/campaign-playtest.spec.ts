@@ -4993,7 +4993,9 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
   expect(out.reagrupa, why).toBe('completed');
   expect(out.huida, why).toBe('completed');
   // The protect goal is optional: the captain's loss costs the ford reinforcement, not the court.
-  expect(out.objectives?.obj_curi, why).toBe(out.curiAlive ? 'activo' : 'failed');
+  // A victory closes the open goals, so a living captain ends as completed (or still active mid-run).
+  if (out.curiAlive) expect(['activo', 'completed'], why).toContain(out.objectives?.obj_curi);
+  else expect(out.objectives?.obj_curi, why).toBe('failed');
   // Pacing lock: the four acts stay inside the model-mission band, 9–20 simulated minutes.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(20);

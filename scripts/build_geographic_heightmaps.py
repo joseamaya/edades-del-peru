@@ -36,6 +36,13 @@ GROUND_SIZE = 128
 PALETTE_SIZE = 16
 
 
+def segment_distance(x: float, z: float, a: tuple[float, float], b: tuple[float, float]) -> float:
+    ax, az = a
+    dx, dz = b[0] - ax, b[1] - az
+    t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+    return math.hypot(x - (ax + t * dx), z - (az + t * dz))
+
+
 def smooth(a: float, b: float, x: float) -> float:
     t = max(0.0, min(1.0, (x - a) / (b - a)))
     return t * t * (3.0 - 2.0 * t)
@@ -97,7 +104,7 @@ VILCABAMBA_Y = 5.0
 # The court's works (src/model/defs/vilcabambaWorks.ts): the galgas parapet on the slope north of the refuge,
 # levelled as a terrace cut into it, and the cargo ramada by the south gate.
 VILCABAMBA_GALGAS = (172.0, 77.0)
-VILCABAMBA_GALGAS_Y = 8.0
+VILCABAMBA_GALGAS_Y = 9.0
 VILCABAMBA_FARDOS = (164.0, 122.0)
 VILCABAMBA_FARDOS_Y = 6.2
 INDEPENDENCE_SITE = (179.7333, 94.6667)  # BRENA_CITY_ANCHOR = independencePoint(134.8, 71)
@@ -367,9 +374,13 @@ def vilcabamba(x: float, z: float) -> float:
     # Long wavelengths keep every cell under MAX_WALKABLE_SLOPE while the valley reads enclosed.
     h += 11.0 * smooth(74, 22, x) * (1.0 - smooth(190, 250, z))
     h += 10.0 * (0.5 + 0.5 * math.sin(x * 0.024 + 1.1)) * smooth(250, 300, x)
-    h += 4.0 * (0.5 + 0.5 * math.sin(z * 0.022 + 0.3))
+    h += 2.0 * (0.5 + 0.5 * math.sin(z * 0.022 + 0.3))
     # The pucará spur: high ground west of the expedition's road, where the galgas terrace is cut.
     h += 4.2 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 168.0) / 44.0, (z - 84.0) / 34.0)))
+    # The road from the expedition's camp is cut into the spur, so the crest stands above the men who
+    # climb it. The cut fades out inside the refuge's pad, which keeps its own level.
+    road = math.exp(-((segment_distance(x, z, (210.0, 60.0), (176.0, 84.0)) / 10.0) ** 2))
+    h -= 2.6 * road * smooth(0.0, 1.0, math.hypot((x - 180.0) / 18.0, (z - 97.0) / 18.0))
     # Rims: the valley closes north and south, but the south-west stays low for the withdrawal.
     h += smooth(300, 320, z) * (6.0 + 3.0 * smooth(120, 200, x))
     h += smooth(0, 22, 22 - z) * 6.0 + smooth(0, 20, 20 - x) * 5.0
@@ -380,7 +391,7 @@ def vilcabamba(x: float, z: float) -> float:
     h = h * (1.0 - shoulder) + 3.9 * shoulder
     width = 7.0 + 3.0 * smooth(150, 230, z)
     channel = math.exp(-((x - cx) / width) ** 2)
-    ford = max(smooth(17, 9, abs(z - fz)) for fz, _ in VILCABAMBA_FORDS)
+    ford = max(smooth(hw + 3.0, hw - 5.0, abs(z - fz)) for fz, hw in VILCABAMBA_FORDS)
     bed = 0.7 + 1.2 * ford
     h = h * (1.0 - channel) + bed * channel
     h = site_pad(max(0.9, h), x, z, CHANCA_SITE, VILCABAMBA_Y)

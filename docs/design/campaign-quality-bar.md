@@ -579,7 +579,7 @@ Huayna Pucará and the court's cargo raised by work turns paid from the court's 
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | History     | Met: `docs/historia/campanas/vilcabamba.md` with a certainty table; the galgas, the court's cargo and the fire carry their own rows.                                          |
 | Identity    | Met: supply the depot, ready the ridge, defend the pucará, release the galgas, make up the cargo, leave the refuge burning, cross the ford, regroup and cover the flight; the trails and the rear guard are optional. |
-| Play        | Met (automated): four acts complete with real gather/call/hold/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~15.1). A human playtest remains recommended.     |
+| Play        | Met (automated): four acts complete with real gather/call/hold/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~12.6–15.1). A human playtest remains recommended.     |
 | Contract    | Met: Acts I–IV goals hidden until their act, the stockpile goals show live progress, the trails optional, Curi Paucar protected from the start as an optional goal (his loss costs the ford reinforcement, not the court). |
 | Onboarding  | Met: four-step tutorial (supplying the depot, the pucará in defensive stance on the crest, guarding the porters, the queued escape route), briefing and Codex.                             |
 | Closure     | Met: the court leaves; the victory text and epilogue state the capture and the end of the neo-Inca state.                                                                     |
@@ -589,7 +589,7 @@ Huayna Pucará and the court's cargo raised by work turns paid from the court's 
 | Persistence | Met: save/load round-trip while the court prepares its cargo in `save-campaign.spec.ts`; `SAVE_VERSION` 43 drops pre-320 saves.                                            |
 | Tests       | Met: `tests/vilcabamba.test.ts`, the Wari kit layout test, scale, `vilcabamba.spec.ts` (turns, strike, holds, camp loss without defeat) and the four-act playtest.                                                             |
 | Docs        | Met: dossier, `vilcabamba-model-mission.md`, PROVENANCE and this table.                                                                                                       |
-| Performance | Met (2026-12-14, software renderer, structural): opening 541,723 tris / 418 calls under 700k / 540, late 559,201 / 422 under 820k / 470, battle 499,775 / 294 under 520k / 310. |
+| Performance | Partial (2026-12-14, software renderer, structural; AGENTS.md: SwiftShader is not a GPU benchmark, so the GPU frame pass remains): opening 541,723 tris / 418 calls under 700k / 540, late 559,201 / 422 under 820k / 470, battle 480,599 / 293 under 520k / 310. |
 | Art         | Pending: `galgas_works`, `galgas`, `fardos_works` and `fardos` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                  |
 | Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                 |
 | Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-galgas` and `intro-fardos` new) and the epilogue backdrop.                                          |

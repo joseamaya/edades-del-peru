@@ -38,8 +38,7 @@ test('m_vilcabamba raises the galgas from the depot and holds Huayna Pucará wit
         )
         .map((u) => u.id);
     const workers = own('worker').map((u) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+    const point = (id: string) => m.getObjectiveAnchor(id) as { x: number; z: number };
     const attackMove = (ids: number[], target: { x: number; z: number }) => {
       if (ids.length)
         g.executeCommand({ kind: 'order', unitIds: ids, order: { kind: 'attack_move', target }, clear: true }, false);

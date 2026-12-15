@@ -107,8 +107,8 @@ export const VILCABAMBA_CREWS = {
     // From the loads to the way out where the road leaves for the lower Urubamba (`a3_evacua`).
     route: [
       { x: VILCABAMBA_FARDOS_FRONT.x, z: VILCABAMBA_FARDOS_FRONT.z },
-      { x: 155, z: 132 },
-      { x: 144, z: 138 },
+      { x: 160, z: 138 },
+      { x: 156, z: 150 },
     ],
     stations: [] as { x: number; z: number; yaw: number }[],
     phases: { fardos: 5 } as Record<string, number>,

@@ -72,13 +72,27 @@ describe('El último Inca', () => {
 
   it('plays four acts: the galgas, Huayna Pucará, the cargo and the evacuation, the flight', () => {
     expect(goal('a2_acceso')).toMatchObject({ kind: 'hold', clearEnemies: true, requires: 'a1_galgas' });
-    expect(goal('a2_soltar')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, requires: 'a2_acceso' });
+    expect(goal('a2_soltar')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER });
     expect(goal('a2_huayna')).toMatchObject({
       kind: 'hold',
       minUnits: 5,
       clearEnemies: true,
-      requires: 'a2_soltar',
+      requiresAll: ['a2_acceso', 'a2_soltar'],
     });
+    // The boulders can be released before the access is cleared, and the two optional plays pay off.
+    expect(goal('a2_soltar').requires).toBeUndefined();
+    for (const [id, triggerId] of [
+      ['a2_cresta', 't_cresta'],
+      ['a2_ruta', 't_ruta'],
+    ] as const) {
+      expect(goal(id).optional, id).toBe(true);
+      const t = trigger(triggerId);
+      expect(t.condition).toEqual({ type: 'objective', objectiveId: id, state: 'completed' });
+      expect(
+        t.effects.some((fx) => fx.type === 'reinforce'),
+        `${id} reward`,
+      ).toBe(true);
+    }
     expect(goal('a2_repliegue')).toMatchObject({ kind: 'hold', minUnits: 4, requires: 'a2_huayna' });
     // The boulders are a real strike on the column, not only a narrated line.
     const soltar = trigger('t_soltar');

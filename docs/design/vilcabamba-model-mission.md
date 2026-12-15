@@ -76,7 +76,7 @@ Four non-blocking steps: supplying the depot from the quarry, the pucará held i
 
 - `tests/vilcabamba.test.ts`: the six phases and proxies, the depot economy and the absence of deliveries, the two turns per work, the galgas strike, the tactical Act II holds, the Act IV regroup, the optional protect, the fire tied to the evacuation, no invented lines attributed to the cast, the tutorial.
 - Data: `tests/campaign.test.ts`, `tests/campaigns.test.ts`, `tests/campaign-scale.test.ts` (320 m), `tests/geographic-heightfields.test.ts` (321 samples, 320 m, two fords, one walkable component), `tests/campaign-contract.test.ts`, `tests/wari-architecture-kit.test.ts`, scale/layout/profile guards.
-- Real commands: `tests/e2e/vilcabamba.spec.ts` (the two turns from the card, the strike, the Act II holds, and the loss of the camp without defeat) and `tests/e2e/campaign-playtest.spec.ts` (the four acts, no resource top-up, real gather/call/hold/attack orders). Pacing lock: the bot takes ~15.1 simulated minutes, inside 9–20.
+- Real commands: `tests/e2e/vilcabamba.spec.ts` (the two turns from the card, the strike, the Act II holds, and the loss of the camp without defeat) and `tests/e2e/campaign-playtest.spec.ts` (the four acts, no resource top-up, real gather/call/hold/attack orders). Pacing lock: the bot takes ~12.6–15.1 simulated minutes across runs, inside 9–20.
 - Save/load in Act III (`save-campaign.spec.ts`); `SAVE_VERSION` 43 drops pre-rebuild Vilcabamba saves.
 
 ## Saves
@@ -85,9 +85,10 @@ Four non-blocking steps: supplying the depot from the quarry, the pucará held i
 
 ## Performance
 
-`bench_scene.mjs` on 2026-12-14, software renderer (structural counts; the caps are structural): opening 541,723 triangles / 418 draw calls (caps 700k / 540), late (`fardos`) 559,201 / 422 (caps 820k / 470), battle (`t_columna`) 499,775 / 294 (caps 520k / 310). The battle draw cap moved 295 → 310: the two-front Act II and the procedural vegetation's run-to-run variation left no headroom at 295.
+`bench_scene.mjs` on 2026-12-14, software renderer (structural counts; the caps are structural, and the GPU frame pass remains pending on real hardware): opening 541,723 triangles / 418 draw calls (caps 700k / 540), late (`fardos`) 559,201 / 422 (caps 820k / 470), battle (`t_columna`) 480,599 / 293 in the last run, varying a few calls with the procedural vegetation (caps 520k / 310). The battle draw cap moved 295 → 310: the two-front Act II and the procedural vegetation's run-to-run variation left no headroom at 295.
 
 ## Open items
 
-1. Art review of `galgas_works`, `galgas`, `fardos_works` and `fardos` (`reviewed: false` in their manifests) after the Blender pass.
+1. Art review of `galgas_works`, `galgas`, `fardos_works` and `fardos` (`reviewed: false` in their manifests) after the Blender pass. During each work turn the construction rises with the timer (`raisesPhase`, `RuntimeController.updateSiteWork`), but the intermediate *standing* asset is the same GLB until the final swap: a distinct mid-phase model belongs to this art pass.
 2. A human no-cheat playtest.
+3. A GPU frame-time pass on real hardware: the structural counts are under the caps, but SwiftShader is not a GPU benchmark.

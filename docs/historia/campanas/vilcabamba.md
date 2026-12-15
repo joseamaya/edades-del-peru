@@ -37,7 +37,7 @@
 | Carga de la corte | Abstracción | La corte se llevó lo que podía cargar (Murúa; parte de Arbieto). La ramada con fardos y cántaros, y la comida que el jugador guarda y consume en el depósito, son una abstracción. |
 | Diálogos del juego | Recreación / narración | No hay citas documentadas de las palabras de la corte en este episodio: las personas históricas no hablan en la misión y la narración describe los hechos. |
 | Quema de Vilcabamba | Documentado (corte) | La corte y los habitantes la incendiaron al abandonarla; la expedición la encontró humeante (Murúa y el parte de Arbieto, en Bauer et al. 2016). El fuego sigue a la evacuación del jugador. |
-| Aliados andinos de la expedición | Documentado (composición) / abstracción (aspecto) | Cañaris y nobles del Cusco. La hueste los despliega con el rig inca de «Aliado andino», color de facción enemiga y nombres en las oleadas: cañaris como auxiliares y nobles del Cusco en la línea de asalto. No llevan uniforme español. |
+| Aliados andinos de la expedición | Documentado (composición) / abstracción (aspecto) | Cañaris y nobles del Cusco. La hueste los despliega con el rig inca de «Aliado andino», color de facción enemiga y se nombran en la narración de las oleadas: cañaris como auxiliares y nobles del Cusco en la línea de asalto. No llevan uniforme español. |
 | Río del refugio | Documentado | Chontabamba, afluente del Urubamba. |
 | Posición de Huayna Pucará y de la entrada española | Abstracción | Comprimidas junto al refugio; véase **Mapa**. |
 | Cifras de tropas | Aproximado | Las fuentes varían; no se muestran como dato duro. |
