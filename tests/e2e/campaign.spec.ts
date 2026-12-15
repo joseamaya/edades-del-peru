@@ -705,7 +705,7 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
 test('authored campaign geography spawns its local base and features', async ({ context }) => {
   const cases = [
     { id: 'm2_chavin', river: true, decor: null, site: 'chavin_site', canal: true },
-    // Three authored clay banks inside the tendal ring: the huacas are built from adobe, not stone.
+    // Three authored clay banks inside the clay ring: the huacas are built from adobe, not stone.
     { id: 'm3_moche_recuay', flats: true, decor: 'mission_decor_recuay_pashash', canal: true, quarries: 3 },
     { id: 'm4_wari', flats: true, decor: 'mission_decor_tiahuanaco_complex', canal: true, quarries: 2 },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
