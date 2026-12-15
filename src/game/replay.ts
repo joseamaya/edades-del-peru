@@ -36,7 +36,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * foundation; 87: the Cusco 1536 320 m redesign, with the army depot feeding the qollqa and pirca turns, the
  * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal).
  */
-export const REPLAY_VERSION = 87;
+export const REPLAY_VERSION = 88;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

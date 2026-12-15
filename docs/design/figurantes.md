@@ -23,4 +23,4 @@ Como no se controlan, no deben confundirse con las unidades del jugador. Las reg
    trabajo), que se cierra sobre la ruta cerca de sus extremos (una puerta, un acopio), y su propio paso
    (0,85–1,15 del de la cuadrilla). Ya no van en fila india al mismo ritmo.
 5. **No estorban.** Sus rutas van por calles, plazas y caminos del lugar, fuera de las zonas donde el jugador
-   construye o combate (en Yahuar Pampa, fuera del círculo de Carmenca).
+   construye o combate (en Yahuar Pampa, fuera de la línea de Carmenca).

@@ -294,6 +294,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_cusco_1536') return null;
     return { ...save, version: 43 };
   },
+  // v43 → v44 rebuilds Yahuar Pampa's acts around the Carmenca posts and gate, the three Chanca approaches,
+  // the camp assault and the depot rebuild of the House of the Sun: its objectives and site phases are new.
+  43: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm5_yahuar_pampa') return null;
+    return { ...save, version: 44 };
+  },
 };
 
 export type MigrationResult =

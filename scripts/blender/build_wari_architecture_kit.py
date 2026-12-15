@@ -73,6 +73,10 @@ CONFIDENCE = {
     'chambers': 'documented',
     'great_wall': 'documented',
     'stone_yard': 'inferred',
+    'camp_tent': 'assumed',
+    'corral': 'assumed',
+    'campfire': 'assumed',
+    'idol': 'inferred',
 }
 
 BUDGET = {
@@ -453,6 +457,103 @@ def stone_yard(mats, lod):
     return kit
 
 
+def _face(kit, points, key):
+    """One face from its corner points, in the order that gives the outward normal."""
+    verts = [kit.bm.verts.new(p) for p in points]
+    face = kit.bm.faces.new(verts)
+    face.material_index = kit.mat(key)
+    return face
+
+
+def camp_tent(mats, lod):
+    """A soldier's field tent: a closed hide ridge over a pegged footprint, the poles showing at the ends
+    and a windbreak of fieldstone. The plan and the hide panels are a game abstraction, not a survey."""
+    kit = ak.Kit(mats, MATERIALS, lod, 371)
+    hw, hd, ridge = 1.8, 2.0, 1.8
+    a0, a1 = (-hw, 0.0, ridge), (hw, 0.0, ridge)
+    b0, b1 = (-hw, hd, 0.0), (hw, hd, 0.0)
+    c0, c1 = (-hw, -hd, 0.0), (hw, -hd, 0.0)
+    _face(kit, [a0, b0, c0], 'thatch')
+    _face(kit, [a1, c1, b1], 'thatch')
+    _face(kit, [a0, a1, b1, b0], 'thatch')
+    _face(kit, [a0, c0, c1, a1], 'thatch')
+    _face(kit, [b0, b1, c1, c0], 'earth')
+    # The ridge pole and the forked uprights show beyond the hide.
+    kit.box(0.0, 0.0, ridge + 0.04, hw * 2 + 0.5, 0.1, 0.1, 'wood')
+    for x in (-hw - 0.12, hw + 0.12):
+        kit.box(x, 0.0, 0.0, 0.12, 0.12, ridge + 0.1, 'wood')
+    for x, y in ((-hw - 0.4, hd), (hw + 0.4, hd), (-hw - 0.4, -hd), (hw + 0.4, -hd)):
+        kit.box(x, y, 0.0, 0.14, 0.14, 0.35, 'wood')
+    # The windbreak of fieldstone by the entrance.
+    if lod == 0:
+        rng = kit.rng
+        for _ in range(6):
+            kit.box(rng.uniform(-2.2, 2.2), hd + 0.6, 0.0, rng.uniform(0.3, 0.5), rng.uniform(0.2, 0.3),
+                    rng.uniform(0.15, 0.3), 'stone')
+    return kit
+
+
+def corral(mats, lod):
+    """A llama pen: low fieldstone walls with a gate, a stone trough and stacked wool bundles."""
+    kit = ak.Kit(mats, MATERIALS, lod, 372)
+    w, d, h = 8.4, 6.0, 0.8
+    ak.wall(kit, w, d, h, 0.5, front=[(w / 2, 2.0, h, 0.0)], wall_key='stone', hole_key='dark')
+    kit.box(0.8, -1.2, 0.0, 1.6, 0.7, 0.45, 'cutstone')
+    kit.box(0.8, -1.2, 0.45, 1.2, 0.5, 0.12, 'dark')
+    if lod == 0:
+        for x, y in ((-2.6, 1.4), (-2.2, 1.7), (2.4, -1.8)):
+            kit.box(x, y, 0.0, 0.6, 0.5, 0.4, 'thatch')
+    return kit
+
+
+def hearth(kit, x, y, lod):
+    """A hearth: a ring of fieldstones, crossed logs, a tripod and a hanging pot."""
+    segments = 8 if lod == 0 else 5
+    for i in range(segments):
+        angle = 2 * math.pi * i / segments
+        kit.box(x + math.cos(angle) * 0.7, y + math.sin(angle) * 0.7, 0.0, 0.3, 0.22, 0.24, 'stone')
+    for k, angle in enumerate((0.4, 1.4, 2.4)):
+        cos, sin = math.cos(angle), math.sin(angle)
+        length, width = 1.3, 0.16
+        pts = [
+            (x - length / 2 * cos + width / 2 * sin, y - length / 2 * sin - width / 2 * cos),
+            (x + length / 2 * cos + width / 2 * sin, y + length / 2 * sin - width / 2 * cos),
+            (x + length / 2 * cos - width / 2 * sin, y + length / 2 * sin + width / 2 * cos),
+            (x - length / 2 * cos - width / 2 * sin, y - length / 2 * sin + width / 2 * cos),
+        ]
+        kit.prism(pts, 0.1 + k * 0.07, 0.26 + k * 0.07, 'wood')
+    for i in range(3):
+        angle = 2 * math.pi * i / 3
+        kit.box(x + math.cos(angle) * 0.55, y + math.sin(angle) * 0.55, 0.0, 0.1, 0.1, 1.35, 'wood')
+    kit.frustum(x, y, 0.45, 0.45, 1.1, 0.32, 0.28, 'dark')
+
+
+def campfire(mats, lod):
+    """The camp's hearth, with the tripod and pot of the army's cooks."""
+    kit = ak.Kit(mats, MATERIALS, lod, 373)
+    hearth(kit, 0.0, 0.0, lod)
+    return kit
+
+
+def idol(mats, lod):
+    """The image of Uscovilca: a wrapped bundle of cloth on a litter, a painted face and a feather fan.
+    The bundle is an abstraction of a carried image, not a portrait."""
+    kit = ak.Kit(mats, MATERIALS, lod, 373)
+    kit.box(0.0, 0.0, 0.0, 1.6, 1.0, 0.18, 'dark')
+    for y in (-0.35, 0.35):
+        kit.box(0.0, y, 0.18, 2.4, 0.1, 0.1, 'dark')
+    kit.frustum(0.0, 0.0, 0.9, 0.8, 0.18, 1.2, 0.55, 'plaster_red')
+    kit.frustum(0.0, 0.0, 0.75, 0.68, 1.35, 0.35, 0.5, 'thatch')
+    kit.box(0.0, -0.18, 1.5, 0.42, 0.3, 0.42, 'cutstone')
+    for x in (-0.12, 0.12):
+        kit.box(x, -0.34, 1.62, 0.08, 0.04, 0.06, 'dark')
+    kit.box(0.0, -0.34, 1.55, 0.16, 0.04, 0.04, 'dark')
+    for k in range(5 if lod == 0 else 3):
+        angle = -0.6 + k * 0.3
+        kit.box(math.sin(angle) * 0.25, 0.1, 1.85, 0.08, 0.08, 0.5, 'thatch')
+    return kit
+
+
 ASSETS = {
     'd_temple': d_temple,
     'plaza': plaza,
@@ -471,6 +572,10 @@ ASSETS = {
     'chambers': chambers,
     'great_wall': great_wall,
     'stone_yard': stone_yard,
+    'camp_tent': camp_tent,
+    'corral': corral,
+    'campfire': campfire,
+    'idol': idol,
 }
 
 

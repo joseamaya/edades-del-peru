@@ -297,6 +297,14 @@ describe('save migrations', () => {
     const controlV42 = snapshot(42);
     controlV42.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV42).status).toBe('migrated');
+    // Yahuar Pampa is rebuilt around the Carmenca posts and gate, the three Chanca approaches, the camp
+    // assault and the depot rebuild of the House of the Sun: old m5 saves point at objectives that no longer exist.
+    const oldYahuarRebuild = snapshot(43);
+    oldYahuarRebuild.settings = { missionId: 'm5_yahuar_pampa' } as never;
+    expect(migrateSave(oldYahuarRebuild).status).toBe('too-old');
+    const controlV43 = snapshot(43);
+    controlV43.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV43).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

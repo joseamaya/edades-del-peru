@@ -14,7 +14,7 @@ test('the mission briefing shows commander portrait cards @smoke', async ({ page
     cards: document.querySelectorAll('.ed-cmd-card').length,
     portraits: document.querySelectorAll('.ed-cmd-card .ed-portrait').length,
     names: [...document.querySelectorAll('.ed-cmd-info b')].map((e) => e.textContent),
-    stylized: document.querySelectorAll('.ed-cmd-info em').length,
+    stylized: document.querySelectorAll('.ed-cmd-info .ed-stylized').length,
   }));
   expect(out.cards).toBe(2);
   expect(out.portraits).toBe(2);

@@ -686,6 +686,83 @@ def stone_yard(mats, lod):
     return kit
 
 
+def cord(kit, p0, p1, z=0.8):
+    """A taut cord between two stakes, as a thin plan quad."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    length = math.hypot(dx, dy)
+    nx, ny = -dy / length * 0.03, dx / length * 0.03
+    quad = [(p0[0] + nx, p0[1] + ny), (p1[0] + nx, p1[1] + ny), (p1[0] - nx, p1[1] - ny), (p0[0] - nx, p0[1] - ny)]
+    kit.prism(quad, z, z + 0.03, 'adobe')
+
+
+def coricancha_plan(mats, lod):
+    """The old shrine taken down: the new plan staked and corded over its ground, the rubble of the Killke
+    walls heaped inside, dressed blocks set aside and the old enclosure left as a low scar with gaps."""
+    kit = Kit(mats, lod, 82)
+    hx, hy = CORI_W / 2, CORI_D / 2
+    ring = cori_ring()
+    for x, y in ring + [(CORI_APSE_R, hy), (-CORI_APSE_R, hy)]:
+        kit.box(x, y, 0.0, 0.1, 0.1, 0.95, 'adobe')
+    for i in range(4):
+        cord(kit, ring[i], ring[(i + 1) % 4])
+    apse = apse_points(8 if lod == 0 else 5)
+    for p0, p1 in zip(apse, apse[1:]):
+        cord(kit, p0, p1)
+    # The old Inticancha's enclosure, taken down to its footing: two runs per side with a gap.
+    old = [(-10.0, -9.0), (10.0, -9.0), (10.0, 9.0), (-10.0, 9.0)]
+    for i in range(4):
+        p0, p1 = old[i], old[(i + 1) % 4]
+        for a, b in ((0.0, 0.38), (0.62, 1.0)):
+            q0 = (p0[0] + (p1[0] - p0[0]) * a, p0[1] + (p1[1] - p0[1]) * a)
+            q1 = (p0[0] + (p1[0] - p0[0]) * b, p0[1] + (p1[1] - p0[1]) * b)
+            run = math.dist(q0, q1)
+            kit.slab(q0, q1, 0.7, [(0.0, 0.0), (run, 0.0), (run, 0.35), (0.0, 0.35)], 'joint')
+    # Rubble: heaps of fieldstone and earth where the shrine stood, a few dressed blocks kept aside.
+    rng = kit.rng
+    for x, y, r in ((-3.0, 1.0, 1.6), (2.2, -1.6, 1.3), (0.4, 3.2, 1.1)):
+        kit.prism([(x - r, y - r * 0.7), (x + r, y - r * 0.6), (x + r * 0.8, y + r * 0.7), (x - r * 0.9, y + r * 0.5)],
+                  0.0, 0.45, 'earth')
+        if lod == 0:
+            for _ in range(5):
+                kit.box(x + rng.uniform(-r, r) * 0.7, y + rng.uniform(-r, r) * 0.5, 0.2, rng.uniform(0.3, 0.6),
+                        rng.uniform(0.25, 0.45), rng.uniform(0.2, 0.35), 'megalith')
+    for x, y in ((5.2, 2.4), (6.0, 2.0), (5.6, 1.2), (6.4, 1.0)):
+        kit.box(x, y, 0.0, 1.0, 0.7, 0.5, 'megalith')
+    return kit
+
+
+def stub_wall(kit, p0, p1, top, thick=0.7, door=0.0):
+    """One wall standing a course or two high, with its coursed face and an optional doorway."""
+    length = math.dist(p0, p1)
+    dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+    nx, ny = dy, -dx
+    q0 = (p0[0] - nx * thick / 2, p0[1] - ny * thick / 2)
+    q1 = (p1[0] - nx * thick / 2, p1[1] - ny * thick / 2)
+    doors = [(length / 2, door, door * 0.8, min(top, 1.9))] if door else []
+    kit.slab(q0, q1, thick, door_outline(length, top, doors), 'joint')
+    gaps = [trapezoid_gap(uc, b, t, h) for uc, b, t, h in doors]
+    kit.coursed_face(p0, p1, 0.0, top, 'ashlar', course=0.5, width=(1.2, 1.9), bulge=0.03, gaps=gaps)
+
+
+def coricancha_halls(mats, lod):
+    """The enclosure at its full height and the halls' walls rising inside it: the back hall's doorway on
+    the court, the side halls' inner walls, the sanctuary dais under the apse and the scaffolding."""
+    kit = Kit(mats, lod, 83)
+    hx, hy = cori_enclosure(kit, (CORI_WALL, CORI_WALL, CORI_WALL, CORI_WALL))
+    stub_wall(kit, (-6.0, hy - 7.0), (6.0, hy - 7.0), 2.2, door=1.2)
+    for side in (-1, 1):
+        x = side * (hx - 3.8) - side * 2.5
+        stub_wall(kit, (x, -5.7), (x, 3.3), 1.5)
+        stub_wall(kit, (x, -5.7), (x + side * 1.2, -5.7), 1.1)
+        stub_wall(kit, (x, 3.3), (x + side * 1.2, 3.3), 1.1)
+    kit.box(0.0, hy + 1.4, 0.0, 6.0, 2.4, 0.45, 'megalith')
+    if lod == 0:
+        for x, y in ((-6.0, 4.0), (6.0, 4.0), (-6.0, 8.0), (6.0, 8.0), (-2.0, 6.5), (2.0, 6.5)):
+            kit.box(x, y, 0.0, 0.12, 0.12, 3.1, 'adobe')
+            kit.box(x, y, 3.1, 1.2, 0.1, 0.1, 'adobe')
+    return kit
+
+
 # ------------------------------------------------------------------ La Guerra Civil (`m6b_guerra_civil`)
 # The army's qollqas on the Quito road (Act I) and the camp at Quiuipay where the victors held Huáscar, half a
 # league from Cusco (Act IV; Sarmiento, ch. LXV). Storehouses in rows on a levelled terrace are documented
@@ -1053,7 +1130,7 @@ def fardos_works(mats, lod):
 
 
 # The Yahuar Pampa rebuild of the House of the Sun (Act IV of `m5_yahuar_pampa`).
-YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'stone_yard')
+YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'coricancha_plan', 'coricancha_halls', 'stone_yard')
 CIVIL_WAR_PIECES = ('qollqa_row', 'qollqa_works', 'quiuipay', 'quiuipay_works')
 # `qollqa_*` also serve Manco's army in `m_cusco_1536`; the pircas are its own.
 VILCABAMBA_PIECES = ('galgas', 'galgas_works', 'fardos', 'fardos_works')
@@ -1069,6 +1146,8 @@ ASSETS = {
     'sacsay_square': lambda mats, lod: sacsay_section(mats, lod, 'square'),
     'coricancha': coricancha,
     'coricancha_works': coricancha_works,
+    'coricancha_plan': coricancha_plan,
+    'coricancha_halls': coricancha_halls,
     'stone_yard': stone_yard,
     'qollqa_row': qollqa_row,
     'qollqa_works': qollqa_works,
@@ -1093,6 +1172,8 @@ CONFIDENCE = {
     'sacsay_square': 'inferred',
     'coricancha': 'inferred',
     'coricancha_works': 'inferred',
+    'coricancha_plan': 'inferred',
+    'coricancha_halls': 'inferred',
     'stone_yard': 'inferred',
     'qollqa_row': 'documented',
     'qollqa_works': 'inferred',
@@ -1113,6 +1194,7 @@ BUDGET = {
     # The House of the Sun is a compound of three halls inside its enclosure: a block piece.
     'coricancha': ak.BLOCK_BUDGET,
     'coricancha_works': MONUMENT_BUDGET,
+    'coricancha_halls': ak.BLOCK_BUDGET,
     'qollqa_row': ak.BLOCK_BUDGET,
     'qollqa_works': MONUMENT_BUDGET,
     'quiuipay': ak.BLOCK_BUDGET,

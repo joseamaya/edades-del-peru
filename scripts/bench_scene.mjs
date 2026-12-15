@@ -390,7 +390,7 @@ const BUDGETS = {
 const BATTLE_STAGES = {
   // Act II: the Carmenca and western columns (18 + 14 Chancas in host order) against the Cusco defenders.
   // Carmenca, authored at (139, 142) on 256 m and stretched onto the 320 m pilot map.
-  m5_yahuar_pampa: { triggers: ['t_pircas', 't_wave_2'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
+  m5_yahuar_pampa: { triggers: ['t_acceso', 't_oeste'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
   // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
   m3_moche_recuay: { triggers: ['t_templo'], seconds: 20 },
   m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
@@ -594,7 +594,10 @@ try {
                           : mission === 'm7_tupac_amaru'
                             ? // Act III–IV: the provisions made up at Tungasuca and the siege line standing.
                               'cerco'
-                            : 'in_use',
+                            : mission === 'm5_yahuar_pampa'
+                              ? // Act IV: the House of the Sun finished on the Inticancha's ground.
+                                'coricancha'
+                              : 'in_use',
           );
         }
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas

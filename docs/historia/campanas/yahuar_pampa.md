@@ -29,8 +29,10 @@
   de Betanzos, Sarmiento y Cieza, coherente con Cusi Yupanqui; de Garcilaso conserva solo el nombre de la
   misión. En Sarmiento, **Anco Ayllo** es un capitán chanca posterior, ya al servicio inca (cap. XXXVIII).
 - **Mapa**: `andes`. El campo de juego se muestrea **espejado de este a oeste** (`chancaPoint`,
-  `CHANCA_SITE_HEIGHTMAP` en `src/model/defs/chancaSite.ts`): el Cusco queda al sureste y el campamento chanca
-  al noroeste. Vilcabamba reutiliza el mismo campo sin espejar.
+  `CHANCA_SITE_HEIGHTMAP` en `src/model/defs/chancaSite.ts`) sobre el piloto de 320 m (`YAHUAR_MAP_SIZE`): el
+  Cusco queda al sureste y el campamento chanca al noroeste. Vilcabamba reutiliza el mismo campo sin espejar.
+  El campamento de Ichupampa está a unas cinco leguas (~25 km) del Cusco en la geografía real; el mapa lo
+  comprime a unos 130 m para que la batalla quepa, y la interfaz lo dice. No es una distancia histórica.
 - **El Cusco de 1438**: ya era la capital de los incas, no un caserío. Era un pueblo de **kanchas**
   (recintos cercados con varias casas alrededor de un patio) en torno a la plaza (Huacaypata), con la
   Inticancha y las casas de los incas anteriores. La ciudad de piedra labrada vino después, con la
@@ -54,9 +56,10 @@
   Apurímac (oeste). Cuatro actos: I los que se quedaron levantan pircas en la entrada de Carmenca, II la
   defensa del Cusco con los aliados que bajan de los cerros, III la batalla de Ichupampa y la persecución
   hacia Andahuaylas, IV la reconstrucción de la Inticancha como casa del Sol, ya en paz con los chancas.
-  El sitio cambia por fases: el pueblo killke con la vieja Inticancha, las pircas, la obra y la casa del Sol
-  terminada. La línea a distancia inca es de **honderos** (`INCA_SLINGER`); no se añaden arqueros ni una
-  economía de mercado inca, y el arsenal se etiqueta «Casa de armas».
+  El sitio cambia por fases: el pueblo killke con la vieja Inticancha, las pircas, el desmontaje y el acopio, los
+  muros, los recintos y la casa del Sol terminada. La línea a distancia inca es de **honderos**
+  (`INCA_SLINGER`); no se añaden arqueros ni una economía de mercado inca, y el arsenal se etiqueta «Casa de
+  armas». La piedra de la obra se acopia en el depósito y se consume por fases, como en Caral.
 
 ## Certeza
 

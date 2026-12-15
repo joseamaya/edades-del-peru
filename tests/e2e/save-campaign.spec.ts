@@ -934,8 +934,11 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
       phase: g.sitePhase as string,
       teams: g.players.map((p: any) => p.team),
       desmonte: g.mission.getObjectiveState('a4_desmonte'),
-      piedra: g.mission.getObjectiveState('a4_piedra'),
-      progress: g.mission.getObjectiveProgress('a4_piedra'),
+      deposito: g.mission.getObjectiveState('a4_deposito'),
+      acopio: g.mission.getObjectiveState('a4_acopio'),
+      muros: g.mission.getObjectiveState('a4_muros'),
+      progress: g.mission.getObjectiveProgress('a4_muros'),
+      resources: { ...g.players[0].resources },
       cusi: g.mission.getObjectiveState('obj_cusi'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
@@ -946,7 +949,17 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     if (g.getPaused()) g.togglePause();
     // Acts I–III (the pircas, the defence, Ichupampa) are played in campaign-playtest: mark them done so the
     // save lands in Act IV, after the old Inticancha came down and with the Chancas integrated.
-    for (const id of ['a1_piedra', 'a1_pircas', 'obj_defend', 'a2_cerros', 'obj_kill', 'obj_persecucion'])
+    for (const id of [
+      'a1_carmenca',
+      'a1_pircas',
+      'a1_acceso',
+      'obj_defend',
+      'a2_oeste',
+      'a2_cerros',
+      'a3_marcha',
+      'obj_kill',
+      'a3_ruta',
+    ])
       g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
     let t = 0;
@@ -960,12 +973,25 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     run(2);
     g.mission.objState.set('a4_desmonte', 'completed');
     run(3);
+    g.mission.objState.set('a4_deposito', 'completed');
+    run(2);
+    // Materials hauled to the depot before the works start.
+    Object.assign(g.players[0].resources, { stone: 260, wood: 90, food: 220 });
+    g.mission.objState.set('a4_acopio', 'completed');
+    run(2);
+    g.mission.activateObjective('a4_muros');
+    run(2);
+    g.mission.holdTimers.set('a4_muros', 10);
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
-  expect(before.phase).toBe('rebuild_works');
+  expect(before.phase).toBe('acopio');
   expect(before.desmonte).toBe('completed');
-  expect(before.piedra).toBe('activo');
+  expect(before.deposito).toBe('completed');
+  expect(before.acopio).toBe('completed');
+  expect(before.muros).toBe('activo');
+  expect(before.progress?.current ?? 0).toBeGreaterThan(0);
+  expect(before.resources.stone).toBe(260);
   expect(before.teams[1], 'the Chancas joined the Inca').toBe(before.teams[0]);
 
   await page.goto('/?load=1');

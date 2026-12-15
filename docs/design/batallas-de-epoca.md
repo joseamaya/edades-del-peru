@@ -203,13 +203,15 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
   | --- | ---: | ---: |
   | Columna de Carmenca | 6 | 18 (6 honderos) |
   | Columna del oeste | 7 | 14 |
-  | Columna del sur | 9 | 20 |
-  | Guarnición de Ichupampa | 7 | 14, formada |
+  | Columna del sur | 9 | 17 |
+  | Guarnición de Ichupampa | 7 | 11, formada dentro del pucará |
+  | Reserva de la ciudad en Ichupampa | - | 8, formada |
   | Defensores del Cusco | 9 | 21 |
   | Aliados que bajan de los cerros | 9 | 18, formados |
 
-  La proporción del primer asalto se mantiene en unos 1,5 atacantes por defensor, la misma de antes. Así
-  la partida sigue siendo ganable con el bot de la prueba E2E, y se ve el doble o el triple de gente.
+  Las columnas atacan accesos distintos (Carmenca, el pucará del oeste y el del sur) con tácticas
+  distintas, y el asalto al campamento recibe la reserva de la ciudad: el bot de la prueba E2E lo juega
+  con órdenes reales.
 
 - Acto IV: como los asaltos más grandes pueden matar a los vecinos que cargaron la piedra, la obra de la
   casa del Sol trae cuadrillas de la mit'a (6 obreros). Pasan años entre el Acto III y el IV, y la obra es

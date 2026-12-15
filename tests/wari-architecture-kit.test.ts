@@ -1,5 +1,5 @@
 import { VILCABAMBA_PHASE_PLAN, vilcabambaWorksBlockers } from '../src/model/defs/vilcabambaWorks';
-import { YAHUAR_CARMENCA_LAYOUT, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from '../src/model/defs/yahuarCusco';
+import { YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from '../src/model/defs/yahuarCusco';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,11 +87,15 @@ describe('wari architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
       'altar',
+      'camp_tent',
+      'campfire',
       'chambers',
+      'corral',
       'd_enclosure',
       'd_temple',
       'gallery',
       'great_wall',
+      'idol',
       'mural',
       'patio_foundation',
       'patio_group',
@@ -211,20 +215,27 @@ describe('highland layouts', () => {
     }
   });
 
-  it('blocks the pucará walls and towers but keeps the gate open', () => {
-    // The pucará's ten solid pieces, then the Carmenca works drawn by the same kit.
+  it('blocks the pucará walls and towers but keeps both gates open', () => {
+    // The camp's solid pieces (walls, towers, altar, image, tents, corral, fires), then Carmenca's works.
     const blockers = chancaCityBlockers();
     const a = CHANCA_CITY_ANCHOR;
-    expect(blockers).toHaveLength(10 + YAHUAR_CARMENCA_LAYOUT.length);
-    expect(blockersCover(blockers, a.x, a.z - 6.2), 'north wall').toBe(true);
-    expect(blockersCover(blockers, a.x + 3, a.z + 2), 'terrace').toBe(false);
-    expect(blockersCover(blockers, a.x, a.z + 6.4), 'gate').toBe(false);
-    // The two southern segments leave a gate wide enough for the site pad (0.8 m per side at runtime).
-    const south = blockers.filter((b) => b.z > a.z + 4 && b.d < 3).sort((l, r) => l.x - r.x);
-    const gate = south[1]!.x - south[1]!.w / 2 - (south[0]!.x + south[0]!.w / 2);
-    expect(gate, 'gate width').toBeGreaterThanOrEqual(4);
-    expect(blockersCover(blockers, a.x - 5.2, a.z + 6.4), 'south wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 9.3, a.z - 8.7), 'north-west tower').toBe(true);
+    expect(blockers).toHaveLength(20);
+    expect(blockersCover(blockers, a.x, a.z - 9), 'north wall').toBe(true);
+    expect(blockersCover(blockers, a.x - 9, a.z), 'west wall').toBe(true);
+    expect(blockersCover(blockers, a.x, a.z + 6), 'muster ground').toBe(false);
+    // The east gate faces Cusco; the south gate opens on the pampa.
+    expect(blockersCover(blockers, a.x + 10, a.z), 'east gate').toBe(false);
+    expect(blockersCover(blockers, a.x, a.z + 10), 'south gate').toBe(false);
+    const east = blockers.filter((b) => b.x > a.x + 7 && b.w < 3 && b.d > 4).sort((l, r) => l.z - r.z);
+    const south = blockers.filter((b) => b.z > a.z + 7 && b.d < 3 && b.w > 6).sort((l, r) => l.x - r.x);
+    expect(east).toHaveLength(2);
+    expect(south).toHaveLength(2);
+    expect(east[1]!.z - east[1]!.d / 2 - (east[0]!.z + east[0]!.d / 2), 'east gate width').toBeGreaterThanOrEqual(3);
+    expect(south[1]!.x - south[1]!.w / 2 - (south[0]!.x + south[0]!.w / 2), 'south gate width').toBeGreaterThanOrEqual(
+      4,
+    );
+    expect(blockersCover(blockers, a.x - 6, a.z + 9), 'south wall').toBe(true);
+    expect(blockersCover(blockers, a.x - 10.8, a.z - 10.8), 'north-west tower').toBe(true);
   });
 
   it('leaves ≥2 m between buildings; the pucará walls and towers meet at their corners', () => {

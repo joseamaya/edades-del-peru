@@ -7,7 +7,11 @@ import {
 } from './chancaHeightmap';
 import { siteComposition } from './siteComposition';
 
-/** The Chanca pucará was authored for the former 160 m map; the model mission samples it on 256 m. */
+/**
+ * The Chanca pucará was authored for the former 160 m map. The shared field is sampled on 256 m;
+ * Yahuar Pampa stretches it (and every point authored there) onto its 320 m pilot map, while
+ * Vilcabamba keeps the 256 m frame.
+ */
 const composition = siteComposition(CHANCA_HEIGHTMAP_WORLD_SIZE, 160);
 
 export const CHANCA_MAP_SIZE = composition.mapSize;
