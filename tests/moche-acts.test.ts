@@ -125,6 +125,19 @@ describe('Moche model mission', () => {
     mission.start();
     tick(mission, 9);
     expect(game.dialogues[0]).toBe('Voz de los valles moche');
+    // The valley opens with houses, chacras and the Depósito; the rest develops act by act.
+    for (const kind of [BuildingKind.HOUSE, BuildingKind.FARM, BuildingKind.MILL]) {
+      expect(mission.isBuildingUnlocked(kind), kind).toBe(true);
+    }
+    for (const kind of [
+      BuildingKind.SMELTER,
+      BuildingKind.SAWMILL,
+      BuildingKind.BARRACKS,
+      BuildingKind.ARSENAL,
+      BuildingKind.MARKET,
+    ]) {
+      expect(mission.isBuildingUnlocked(kind), kind).toBe(false);
+    }
 
     // Act I: the canal, three irrigated plots, the Depósito and the food reserve.
     game.toggleCanal();
@@ -169,12 +182,17 @@ describe('Moche model mission', () => {
 
     // Act III: the city's houses, workshops and stored food, then the Sol's summit.
     expect(mission.getObjectiveState('a3_viviendas')).toBe('activo');
+    expect(mission.isBuildingUnlocked(BuildingKind.SMELTER)).toBe(true);
+    // The textile workshop opens with its own goal, after the ceramic one.
+    expect(mission.isBuildingUnlocked(BuildingKind.SAWMILL)).toBe(false);
+    expect(mission.isBuildingUnlocked(BuildingKind.BARRACKS)).toBe(false);
     // One workshop circle at a time: the textile workshop waits for the ceramic one.
     expect(mission.getObjectiveState('a3_taller_textil')).toBe('pendiente');
     build(game, BuildingKind.SMELTER, 1);
     tick(mission, 2);
     expect(mission.getObjectiveState('a3_taller_ceramica')).toBe('completed');
     expect(mission.getObjectiveState('a3_taller_textil')).toBe('activo');
+    expect(mission.isBuildingUnlocked(BuildingKind.SAWMILL)).toBe(true);
     build(game, BuildingKind.HOUSE, 6);
     build(game, BuildingKind.SAWMILL, 1);
     game.players[0].resources.food = 2000;
@@ -194,10 +212,13 @@ describe('Moche model mission', () => {
     const renovation = mission.callableAt('moche_frisos')[0]!;
     expect(renovation.def.id).toBe('a4_renovacion');
     mission.activateObjective('a4_renovacion');
+    expect(mission.isBuildingUnlocked(BuildingKind.BARRACKS)).toBe(true);
     tick(mission, 21);
     expect(game.sitePhase).toBe('renovation');
     tick(mission, 16);
     expect(mission.getObjectiveState('a4_ceremonia')).toBe('completed');
+    expect(mission.isBuildingUnlocked(BuildingKind.ARSENAL)).toBe(true);
+    expect(mission.isBuildingUnlocked(BuildingKind.MARKET)).toBe(true);
     game.players[0].techs.add('moche_metallurgy');
     build(game, BuildingKind.MARKET, 1);
     // The exchange is a caravan hold paid with the basket from the plaza store: two caravans, goods in store.
@@ -252,5 +273,18 @@ describe('Moche model mission', () => {
       ],
     });
     expect(game.sitePhase).toBe('new_temple');
+  });
+
+  it('names an existing objective for every building it unlocks, and only allowed buildings', () => {
+    const ids = new Set(MOCHE.objectives.map((o) => o.id));
+    for (const [kind, id] of Object.entries(MOCHE.buildingUnlocks ?? {})) {
+      expect(ids.has(id!), `${kind} → ${id}`).toBe(true);
+      expect(MOCHE.allowedBuildings, kind).toContain(kind);
+    }
+    // A community that builds: no army at the start and no fortifications in the menu.
+    expect(MOCHE.start?.units ?? []).toEqual([]);
+    for (const kind of [BuildingKind.WALL, BuildingKind.GATE, BuildingKind.TOWER, BuildingKind.FORTRESS]) {
+      expect(MOCHE.allowedBuildings, kind).not.toContain(kind);
+    }
   });
 });

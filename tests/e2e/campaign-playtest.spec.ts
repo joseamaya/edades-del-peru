@@ -1893,6 +1893,9 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     }
     const ceramic = place('smelter', { x: 188, z: 162 }, builders[0], 2);
     waitBuild(ceramic);
+    // The textile workshop opens with its goal, once the ceramic workshop's goal closes.
+    for (let k = 0; k < 20 && state('a3_taller_textil') === 'pendiente'; k++) bot.run(1);
+    stock({ wood: 80 });
     const textile = place('sawmill', { x: 205, z: 160 }, builders[1], 2);
     waitBuild(textile);
     const surplus = wait('a3_excedente', 900, () => {
@@ -1932,10 +1935,11 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const ceremonyAt = at('a4_ceremonia');
     const ceremony = hold('a4_ceremonia', 3, ceremonyAt, 120);
     stock({ wood: 220, food: 120 });
-    const barracks = place('barracks', { x: 210, z: 185 }, workers()[0], 3);
-    waitBuild(barracks, 240);
-    if (!barracks?.constructionComplete) place('barracks', { x: 175, z: 188 }, workers()[0], 3);
-    waitBuild(placed.get('barracks')?.at(-1), 240);
+    // The metallurgy is learnt in the Taller metalúrgico, which Act IV opens.
+    const workshop = place('arsenal', { x: 210, z: 185 }, workers()[0], 3);
+    waitBuild(workshop, 240);
+    if (!workshop?.constructionComplete) place('arsenal', { x: 175, z: 188 }, workers()[0], 3);
+    waitBuild(placed.get('arsenal')?.at(-1), 240);
     let techWait = 0;
     while (state('a4_metalurgia') !== 'completed' && techWait < 300 && !bot.ended()) {
       bot.research('moche_metallurgy');

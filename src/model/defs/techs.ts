@@ -335,7 +335,8 @@ export const TECHS: TechDef[] = [
     minPeriod: HistoricalPeriod.EARLY_INTERMEDIATE,
     maxPeriod: HistoricalPeriod.EARLY_INTERMEDIATE,
     civs: [CivId.MOCHE],
-    building: BuildingKind.BARRACKS,
+    // The metalworkers' workshop of the urban core, not the warriors' house.
+    building: BuildingKind.ARSENAL,
     effect: { attackMult: 0.1 },
     unique: true,
     source: 'docs/historia/civilizaciones/moche.md',

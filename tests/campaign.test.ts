@@ -933,9 +933,11 @@ describe('campaign educational content', () => {
       expect.arrayContaining([UnitKind.MOCHE_WARRIOR, UnitKind.MUSKETEER, UnitKind.CARAVAN]),
     );
     expect(m3.allowedUnits).not.toContain(UnitKind.RIFLEMAN);
-    expect(m3.allowedBuildings).toEqual(
-      expect.arrayContaining([BuildingKind.ARSENAL, BuildingKind.MARKET, BuildingKind.INSTITUTE]),
-    );
+    expect(m3.allowedBuildings).toEqual(expect.arrayContaining([BuildingKind.ARSENAL, BuildingKind.MARKET]));
+    // No fortifications or ancestors' house: no objective gives them a role.
+    for (const kind of [BuildingKind.INSTITUTE, BuildingKind.WALL, BuildingKind.FORTRESS]) {
+      expect(m3.allowedBuildings).not.toContain(kind);
+    }
     expect(m3.allowedTechs).not.toContain('bow_and_bolas');
 
     const m4 = mission('m4_wari');
