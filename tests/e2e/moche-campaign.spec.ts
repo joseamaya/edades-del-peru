@@ -63,6 +63,28 @@ test('m3 loads the authored Huacas de Moche site on the 320 m map', { tag: '@smo
   expect(out.names.some((name) => /Moche_LOD1_(Apron|Terrain)/.test(name))).toBe(false);
 });
 
+test('m3 keeps one objective ring and lets the panel switch it', async ({ page }) => {
+  await start(page);
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    // Open three goals at once, as Act III does.
+    for (const id of ['a3_viviendas', 'a3_taller_ceramica', 'a3_taller_textil']) m.objState.set(id, 'activo');
+    g.update(1 / 60, 0);
+    const rings = () => g.scene.getObjectByName('mission-rings').children.length;
+    const before = { rings: rings(), focused: m.focusedObjectiveId() };
+    m.setFocusedObjective('a3_taller_ceramica');
+    g.update(1 / 60, 1);
+    return { before, after: { rings: rings(), focused: m.focusedObjectiveId() } };
+  });
+  // One band for the focused goal, never one per open goal.
+  expect(out.before.rings).toBe(1);
+  expect(out.after.rings).toBe(1);
+  expect(out.after.focused).toBe('a3_taller_ceramica');
+});
+
 /** Play the four acts with scripted buildings and workers placed on the work rings. */
 async function playFourActs(page: Page) {
   return page.evaluate(() => {

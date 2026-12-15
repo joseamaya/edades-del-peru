@@ -1,7 +1,6 @@
 import type { Game } from './Game';
 import type { GameSettings } from './Config';
 import { getHeritageBuilding } from '../model/defs/heritage';
-import { RESOURCE_INFO } from './Config';
 import { t } from '../i18n';
 import { barterLabel, barterReturn } from '../campaign/barter';
 import { saveToStorage, serializeGame } from '../game/SaveGame';
@@ -395,7 +394,7 @@ export class RuntimeController {
       t('hud.heritage.barter.done', {
         place: getHeritageBuilding(heritageId)?.name ?? '',
         amount,
-        resource: RESOURCE_INFO[resource].name.toLowerCase(),
+        resource: this.game.resourceInfo(resource).name.toLowerCase(),
         back: barterLabel(back),
       }),
       'success',

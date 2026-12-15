@@ -1318,7 +1318,7 @@ LOD/update throttling at the 16-animal cap.
 - URL params: `?play=1`, `?menu=0/1`, `?load=1`, `?replay=1`, `?seed=`, `?fog=0`, `?low=1`, `?speed=`, `?era=N`,
   `?period=N`, `?mission=ID`, `?rig=1` (mount two independent rigged-model instances for the GLB pipeline),
   `?lod=0/1` (site LOD; LOD1 by default, Caral falls back to LOD1 because its LOD0 is authoring-only), `?noloop=1` (do not auto-start the loop; tests drive fixed steps from step 0), `?cardhold=1` (keep the mission title card until clicked),
-  `?fps=1` (show the debug FPS overlay, hidden by default), `?civ=ID` (force the player civilization; with
+  `?fps=1` (show the debug FPS overlay, hidden by default), `?rings=all` (draw every active objective ring; by default only the focused goal's ring is drawn), `?civ=ID` (force the player civilization; with
   `?period=N` it drives the geography), `?map=TYPE` (force the map type), `?intro=0` (skip the campaign
   camera flyover; `?noloop=1` skips it too) and `?cine=1` (disables the software-renderer fallback; `?low=1` wins).
 - Shared `scripts/lib.mjs` (`launchChromium`, `withViteServer`, `readPng`, `classify`, `waitForHighlandKits`). Scripts

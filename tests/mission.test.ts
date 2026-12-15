@@ -686,6 +686,66 @@ describe('mission delivery objectives', () => {
     expect(m.getObjectiveState('red')).toBe('completed');
   });
 
+  it('draws one focused ring and follows the player’s pick', () => {
+    const unit = { id: 1, tag: '', owner: 0, dead: false, kind: UnitKind.WORKER, pos: { x: 0, z: 0 } };
+    const game = stubGame(unit) as any;
+    const focusDef: MissionDef = {
+      ...def,
+      objectives: [
+        {
+          id: 'uno',
+          kind: 'build',
+          buildingKind: BuildingKind.MARKET,
+          count: 1,
+          pos: { dx: 10, dz: 10 },
+          radius: 8,
+          title: 'uno',
+        },
+        {
+          id: 'dos',
+          kind: 'build',
+          buildingKind: BuildingKind.MARKET,
+          count: 1,
+          pos: { dx: 30, dz: 10 },
+          radius: 8,
+          title: 'dos',
+        },
+        {
+          id: 'llamada',
+          kind: 'build',
+          buildingKind: BuildingKind.SAWMILL,
+          count: 1,
+          pos: { dx: 50, dz: 10 },
+          radius: 8,
+          awaitsCall: true,
+          requiresAll: ['uno'],
+          title: 'llamada',
+        },
+      ],
+      triggers: [],
+    };
+    const m = new Mission(game, focusDef, () => {});
+    m.start();
+    // The panel's top goal owns the ring; the rest wait under the fold.
+    expect(m.focusedObjectiveId()).toBe('uno');
+    expect(m.focusedGoal()?.id).toBe('uno');
+    m.setFocusedObjective('dos');
+    expect(m.focusedGoal()?.id).toBe('dos');
+    // A call that still waits on requiresAll is not offered, so it never takes the ring.
+    expect(m.activeGoals().map((goal) => goal.id)).not.toContain('llamada');
+    // Finishing the picked goal falls back to the first open one.
+    game.buildings.set(2, {
+      owner: 0,
+      kind: BuildingKind.MARKET,
+      constructionComplete: true,
+      dead: false,
+      pos: { x: 30, z: 10 },
+    });
+    m.update(0.1, 0);
+    expect(m.getObjectiveState('dos')).toBe('completed');
+    expect(m.focusedObjectiveId()).toBe('uno');
+  });
+
   it('loads an older save without delivered state', () => {
     const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
     const game = stubGame(unit) as any;

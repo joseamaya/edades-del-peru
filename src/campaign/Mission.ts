@@ -66,6 +66,8 @@ export class Mission {
   /** Count of matching buildings standing when each `newOnly` build objective activated. */
   private buildBaseline = new Map<string, number>();
   private stalledHolds = new Set<string>();
+  /** The objective the player focused from the HUD; null follows the automatic pick. */
+  private focusId: string | null = null;
   /** Activations a one-shot trigger requested before their `requires` prerequisite completed. */
   private deferredActivations = new Map<string, boolean>();
   private delivered = new Map<string, number>();
@@ -133,12 +135,53 @@ export class Mission {
     return goals;
   }
 
+  /** Whether an objective is open and would draw something in the world (the `activeGoals` rule). */
+  private hasGoalRing(o: ObjectiveDef): boolean {
+    if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather')) return true;
+    if ((o.kind === 'canal_open' || o.kind === 'canal_closed') && this.game.canalSite) return true;
+    return o.kind === 'network' && !!o.nodes?.length;
+  }
+
+  private goalCandidate(o: ObjectiveDef): boolean {
+    return this.objState.get(o.id) === 'activo' || this.offeredAtCard(o);
+  }
+
+  /**
+   * The one objective the world ring follows: the player's pick while it is still open, else the first
+   * required goal with a ring (the panel's top row), else the first optional one. A campaign can stack
+   * four circles on the same ground; one ring plus the panel keeps each goal legible.
+   */
+  focusedObjectiveId(): string | null {
+    if (this.focusId) {
+      const picked = this.objective(this.focusId);
+      if (picked && this.goalCandidate(picked) && this.hasGoalRing(picked)) return this.focusId;
+      this.focusId = null;
+    }
+    const candidates = this.def.objectives.filter((o) => this.goalCandidate(o) && this.hasGoalRing(o));
+    return (candidates.find((o) => !o.optional) ?? candidates[0])?.id ?? null;
+  }
+
+  /** Focus one objective's ring (a HUD row click); null returns to the automatic pick. */
+  setFocusedObjective(id: string | null): void {
+    this.focusId = id;
+  }
+
+  /** The single ground marker the world draws, or null when the focused goal has no position. */
+  focusedGoal(): MissionGoal | null {
+    const id = this.focusedObjectiveId();
+    if (!id) return null;
+    return this.activeGoals().find((g) => g.id === id || g.id.startsWith(`${id}:`)) ?? null;
+  }
+
   /**
    * A work turn the monument card already offers («Iniciar construcción»): it is still pending, but the player
    * has to know where to go before pressing the button, so its ring shows with the button (as `callableAt`).
    */
   private offeredAtCard(o: ObjectiveDef): boolean {
     if (o.awaitsCall !== true || this.objState.get(o.id) !== 'pendiente') return false;
+    // A work turn waits for every gate, not only its first prerequisite: a ring on a call the card
+    // would refuse reads as "go here" and then does nothing.
+    if ((o.requiresAll ?? []).some((id) => this.objState.get(id) !== 'completed')) return false;
     if (!o.requires) return true;
     const before = this.objState.get(o.requires);
     // A monument card offers its work turn while the provisioning runs; other calls wait for it to finish.

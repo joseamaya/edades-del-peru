@@ -8,7 +8,6 @@ import { Building } from '../entities/Building';
 import { ResourceNode } from '../entities/ResourceNode';
 import { bus } from './EventBus';
 import { getBuildingGhostModel, getBuildingStats } from '../model/defs/buildings';
-import { RESOURCE_INFO } from './Config';
 import { isConverter, unitDisplayDescription, unitDisplayIcon } from '../model/defs/units';
 import { getHeritageBuilding, type HeritageBuildingDef } from '../model/defs/heritage';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
@@ -348,7 +347,7 @@ export class InputController {
         icon: ni.icon,
         title: ni.name,
         detalle:
-          `${Math.ceil(node.amount)} ${RESOURCE_INFO[node.resource].name}` +
+          `${Math.ceil(node.amount)} ${this.game.resourceInfo(node.resource).name}` +
           (cannotGather ? ` · ${t('hud.toast.noGather')}` : ''),
       };
     }

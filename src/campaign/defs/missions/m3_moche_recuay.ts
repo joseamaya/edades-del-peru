@@ -293,6 +293,9 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.MILL]: 'Depósito',
     [BuildingKind.BARRACKS]: 'Casa del guerrero',
   },
+  // The huacas are adobe: the stone slot is the clay bank, so the HUD and the node tooltip say so.
+  resourceNames: { stone: 'Arcilla' },
+  resourceIcons: { stone: '🧱' },
   objectives: [
     // --- Act I: the valley and its water ---
     {
@@ -453,7 +456,8 @@ export const m3MocheRecuay: MissionDef = {
       pos: { dx: MOCHE_WORKSHOPS_AT.x, dz: MOCHE_WORKSHOPS_AT.z },
       radius: mocheLength(40),
       hidden: true,
-      requires: 'a2_sol_cuerpo',
+      // One workshop circle at a time: the textile workshop opens once the ceramic one stands.
+      requires: 'a3_taller_ceramica',
       title: 'Acto III · Abre el taller textil junto al de cerámica',
     },
     {
