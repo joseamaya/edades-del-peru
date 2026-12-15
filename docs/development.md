@@ -1499,6 +1499,9 @@ The `Deploy GitHub Pages` workflow is the explicit release path. Pages is now
 enabled and the live site is <https://joseamaya.github.io/edades-del-peru/>. The
 artifact and live URL were smoke-tested on 2026-10-30; see
 [`docs/design/release-candidate.md`](./design/release-candidate.md).
+The SEO surface (canonical URL, metadata, sitemap, robots, OG image and the
+static content page) is documented in [`design/seo.md`](./design/seo.md); keep
+every canonical reference in sync with the deployment.
 
 ## Colonial site conversion (2026-11-25)
 
