@@ -60,10 +60,17 @@
 | Huacas de adobe ampliadas por etapas | Documentado | Uceda y Morales 2010; Hastings y Moseley 1975 |
 | Templo Nuevo al este del Viejo, tras un episodio tipo El Niño hacia 600 d.C. | Documentado | Uceda y Morales 2010; _Latin American Antiquity_ |
 | Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
+| Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas | Uceda y Morales 2010; Chapdelaine 2011 |
+| Techos de caña y estera sobre vigas en la costa, no de paja de puna | Inferido (material costeño; los techos no se conservan) | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
+| Almacenes en cuartos de los conjuntos y, en el Moche tardío, en Pampa Grande | Documentado; forma del juego representativa | Shimada; el Depósito no copia el bloque de celdas chimú |
 | Intercambio de élite (metal, cerámica, textiles) | Documentado | Piezas y redes de intercambio |
 | La canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
 | Nombres de gobernantes moche o recuay | No se conocen; no se inventan | Silencio de las fuentes |
 | Los actos, oleadas y la Plaza de intercambio | Abstracción jugable sobre el conflicto y la organización atestiguados | Este dossier y `docs/design/moche-model-mission.md` |
+
+## Arquitectura doméstica
+
+La **Vivienda** es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. El **Taller textil** y el **Taller de cerámica** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en el otro. Ninguno es una huaca en miniatura.
 
 ## Fuentes
 

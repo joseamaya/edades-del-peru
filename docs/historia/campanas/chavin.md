@@ -65,6 +65,13 @@
 | Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` por refuerzo; sin altar ni cargo inventado. |
 | Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece, sin destrucción. |
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
+| Ocupación doméstica en la periferia inmediata (Wacheqsa, La Banda): cuartos de piedra de campo sobre terrazas de nivelación | Documentado (Mesía-Montenegro 2022; Sayre) | Vivienda, Depósito y Recinto comunal de pirca con techo de paja; planta y techo inferidos. |
+| Almacenes en Chavín | No documentados | El Depósito es abstracción: cuarto de piedra con ramada, cántaros y una vara de secado. |
+| Cabezas clavas, hiladas alternas, bloques labrados y techos de losas | Documentados solo en la arquitectura monumental | No se ponen en viviendas, depósito ni recinto comunal. |
+
+## Arquitectura doméstica
+
+Los edificios que levanta el jugador siguen la vivienda de la periferia, no el templo. La **Vivienda** es un cuarto de pirca sobre una terraza baja, con puerta de dintel de piedra, techo de paja a dos aguas, fogón y cántaro afuera. El **Recinto comunal** es un patio cercado de pirca con un cuarto largo al fondo, otro lateral, fogón común, batán y banco. Su uso comunal es una abstracción. El **Depósito** es un cuarto de pirca con una ramada delante. Los techos no se conservan y se infieren de la sierra; la pieza `house` del kit de escenario usa el mismo lenguaje.
 
 ## Fuentes
 

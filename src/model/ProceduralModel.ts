@@ -1108,6 +1108,7 @@ function buildMissionary(ctx: BuildContext, gender: PersonGender): THREE.Group {
 
 function buildStructure(type: string, ctx: BuildContext): THREE.Group {
   const b = new Builder(ctx);
+  if (buildCivDomestic(b, type)) return b.finish();
   switch (type) {
     case 'center_steam':
       if (b.civId === CivId.CARAL) buildCaralCenter(b, 3.4);
@@ -3370,6 +3371,821 @@ function buildCaralCenter(b: Builder, size: number): void {
   caralEntryStep(b, w, d, stone);
   andeanBanner(b, w * 0.46, 0.62, d * 0.5 + 0.24, 1.15);
   b.group.name = 'caral_center';
+}
+
+// ---------------------------------------------------------------------------
+// Player-built economy buildings of Chavín, Moche and Wari. Like Caral's, each culture gets the domestic
+// language of its own record instead of the generic stepped-platform structure: Chavín's fieldstone rooms
+// of the residential periphery (Wacheqsa, La Banda), the Moche adobe compounds between the huacas, and
+// the Wari patio group. Sources and the documented/abstraction split: docs/historia/campanas/chavin.md,
+// moche_recuay.md and wari_tiahuanaco.md ("Arquitectura doméstica"). Built at the origin, front at +Z.
+// ---------------------------------------------------------------------------
+
+/** Four walls of a w×d room (outer size) with an optional doorway in the front (+Z) wall. */
+function domesticWalls(
+  b: Builder,
+  w: number,
+  d: number,
+  h: number,
+  t: number,
+  color: string,
+  tex: TexKind | undefined,
+  o: { door?: number; doorHead?: number; x?: number; z?: number; y?: number } = {},
+): void {
+  const x = o.x ?? 0;
+  const z = o.z ?? 0;
+  const y = o.y ?? 0;
+  b.box(w, h, t, color, { x, y: y + h / 2, z: z - d / 2 + t / 2, tex });
+  b.box(t, h, d - 2 * t, color, { x: x - w / 2 + t / 2, y: y + h / 2, z, tex });
+  b.box(t, h, d - 2 * t, color, { x: x + w / 2 - t / 2, y: y + h / 2, z, tex });
+  domesticRun(
+    b,
+    'x',
+    x - w / 2,
+    x + w / 2,
+    z + d / 2 - t / 2,
+    y,
+    h,
+    t,
+    color,
+    tex,
+    o.door ? [[x, o.door]] : [],
+    o.doorHead,
+  );
+}
+
+/**
+ * A straight wall from `a0` to `a1` along X (or Z) at the fixed coordinate `c`, with doorways given as
+ * [centre, width]. A doorway lower than the wall keeps a head over it; `sill` adds a raised threshold.
+ */
+function domesticRun(
+  b: Builder,
+  axis: 'x' | 'z',
+  a0: number,
+  a1: number,
+  c: number,
+  y: number,
+  h: number,
+  t: number,
+  color: string,
+  tex: TexKind | undefined,
+  gaps: ReadonlyArray<readonly [number, number]>,
+  doorHead = h,
+  sill = 0,
+): void {
+  const piece = (from: number, to: number, py: number, ph: number): void => {
+    if (to - from <= 0.01 || ph <= 0.01) return;
+    const mid = (from + to) / 2;
+    const len = to - from;
+    if (axis === 'x') b.box(len, ph, t, color, { x: mid, y: py + ph / 2, z: c, tex });
+    else b.box(t, ph, len, color, { x: c, y: py + ph / 2, z: mid, tex });
+  };
+  let cursor = a0;
+  for (const [centre, width] of [...gaps].sort((p, q) => p[0] - q[0])) {
+    const g0 = centre - width / 2;
+    const g1 = centre + width / 2;
+    piece(cursor, g0, y, h);
+    const head = Math.min(h, doorHead);
+    if (head < h) piece(g0, g1, y + head, h - head);
+    if (sill > 0) piece(g0, g1, y, sill);
+    cursor = g1;
+  }
+  piece(cursor, a1, y, h);
+}
+
+/**
+ * A 45° pitched roof over a w×d room whose walls stop at `top`: the ridge runs along X (or Z), and the
+ * gable ends are closed with a triangle of `fill` set in the end walls.
+ */
+function domesticGable(
+  b: Builder,
+  w: number,
+  d: number,
+  top: number,
+  color: string,
+  tex: TexKind,
+  o: {
+    alongZ?: boolean;
+    x?: number;
+    z?: number;
+    eave?: number;
+    thick?: number;
+    fill?: string;
+    fillTex?: TexKind;
+    fillT?: number;
+  } = {},
+): void {
+  const x = o.x ?? 0;
+  const z = o.z ?? 0;
+  const eave = o.eave ?? 0.25;
+  const thick = o.thick ?? 0.12;
+  const alongZ = o.alongZ === true;
+  const span = alongZ ? w : d;
+  const length = alongZ ? d : w;
+  const rise = span / 2;
+  const slope = (span / 2) * Math.SQRT2 + eave;
+  const q = Math.PI / 4;
+  const y = top + rise / 2 + thick / 2;
+  for (const s of [-1, 1]) {
+    if (alongZ) {
+      b.box(slope, thick, length + 2 * eave, color, {
+        x: x + s * (span / 4 + eave / 4),
+        y,
+        z,
+        rz: -s * q,
+        tex,
+        texScale: 2,
+      });
+    } else {
+      b.box(length + 2 * eave, thick, slope, color, {
+        x,
+        y,
+        z: z + s * (span / 4 + eave / 4),
+        rx: s * q,
+        tex,
+        texScale: 2,
+      });
+    }
+  }
+  if (o.fill) {
+    const side = span / Math.SQRT2;
+    const ft = o.fillT ?? 0.24;
+    for (const s of [-1, 1]) {
+      if (alongZ) {
+        b.box(side, side, ft, o.fill, { x, y: top, z: z + s * (length / 2 - ft / 2), rz: q, tex: o.fillTex });
+      } else {
+        b.box(ft, side, side, o.fill, { x: x + s * (length / 2 - ft / 2), y: top, z, rx: q, tex: o.fillTex });
+      }
+    }
+  }
+}
+
+/** A large storage jar standing on `y` (wide shoulder, narrow foot and neck). */
+function domesticJar(
+  b: Builder,
+  x: number,
+  z: number,
+  r: number,
+  h: number,
+  color: string,
+  y = 0,
+  band?: string,
+): void {
+  b.cyl(r, r * 0.55, h * 0.5, 10, color, { x, y: y + h * 0.25, z, tex: 'dirt' });
+  b.cyl(r * 0.5, r, h * 0.38, 10, color, { x, y: y + h * 0.69, z, tex: 'dirt' });
+  b.cyl(r * 0.42, r * 0.46, h * 0.12, 8, color, { x, y: y + h * 0.94, z });
+  if (band) b.cyl(r * 1.01, r * 0.98, h * 0.08, 10, band, { x, y: y + h * 0.52, z });
+}
+
+/** An open hearth: three stones around a dark ash bed. */
+function domesticHearth(b: Builder, x: number, z: number, stone: string, y = 0, r = 0.26): void {
+  b.cyl(r, r, 0.03, 10, '#2f2721', { x, y: y + 0.015, z });
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.4;
+    b.box(0.16, 0.14, 0.14, stone, {
+      x: x + Math.cos(a) * r,
+      y: y + 0.07,
+      z: z + Math.sin(a) * r,
+      ry: a,
+      tex: 'fieldstone',
+    });
+  }
+}
+
+/** A filled sack or bundle. */
+function domesticSack(b: Builder, x: number, z: number, color: string, y = 0, ry = 0): void {
+  b.box(0.42, 0.3, 0.3, color, { x, y: y + 0.15, z, ry, tex: 'cloth' });
+  b.box(0.14, 0.08, 0.14, color, { x: x + Math.cos(ry) * 0.18, y: y + 0.32, z: z - Math.sin(ry) * 0.18, ry });
+}
+
+/** A flat roof of cane mats with a thin mud cover, laid on algarrobo beams whose ends show at the front. */
+function caneRoof(b: Builder, w: number, d: number, top: number, color: string, wood: string, x = 0, z = 0): void {
+  b.box(w + 0.16, 0.09, d + 0.16, color, { x, y: top + 0.045, z, rx: 0.05, tex: 'thatch', texScale: 2 });
+  const beams = Math.max(2, Math.round(w / 0.7));
+  for (let i = 0; i < beams; i++) {
+    const bx = x - w / 2 + (w * (i + 0.5)) / beams;
+    b.box(0.08, 0.08, 0.22, wood, { x: bx, y: top - 0.02, z: z + d / 2 + 0.08, tex: 'wood' });
+  }
+}
+
+// --- Chavín -------------------------------------------------------------------------------------
+
+function chavinColors(b: Builder): {
+  stone: string;
+  footing: string;
+  thatch: string;
+  wood: string;
+  dark: string;
+  earth: string;
+} {
+  // Fieldstone set in mud mortar (pirca), greyer than Caral's plastered stone; thatch on a timber frame.
+  return {
+    stone: mixHex(b.pal.primary, '#b4aa96', 0.88),
+    footing: mixHex(b.pal.primary, '#958b78', 0.86),
+    thatch: andeanThatch(b),
+    wood: '#6b4a33',
+    dark: '#2e261d',
+    earth: mixHex(b.pal.primary, '#8a7458', 0.78),
+  };
+}
+
+/**
+ * A Chavín dwelling: one fieldstone room on a low levelling terrace, a stone-lintel doorway and a 45°
+ * thatch roof, with the hearth and the water jar outside. The domestic sectors around the centre are
+ * documented (Wacheqsa, La Banda); the plan and the roof are inferred (the roof does not survive).
+ * No tenoned heads, niches or dressed courses: those belong to the temple.
+ */
+function buildChavinHouse(b: Builder, size: number): void {
+  const { stone, footing, thatch, wood, dark, earth } = chavinColors(b);
+  const w = size * 1.85;
+  const d = size * 1.35;
+  const h = 1.45;
+  const t = 0.26;
+  const base = 0.24;
+  b.box(w + 0.9, base, d + 1.2, footing, { y: base / 2, z: 0.15, tex: 'stone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, dark, { y: base + 0.01 });
+  domesticWalls(b, w, d, h, t, stone, 'stone', { y: base, door: 0.62, doorHead: 1.12 });
+  b.box(0.95, 0.12, t + 0.06, footing, { y: base + 1.18, z: d / 2 - t / 2, tex: 'stone' });
+  domesticGable(b, w, d, base + h, thatch, 'thatch', { eave: 0.3, fill: stone, fillTex: 'stone', fillT: t });
+  domesticHearth(b, -w * 0.3, d / 2 + 0.45, footing, base);
+  domesticJar(b, w * 0.18, d / 2 + 0.3, 0.2, 0.5, earth, base);
+  for (let i = 0; i < 3; i++) {
+    b.cyl(0.05, 0.05, 0.9, 5, wood, {
+      x: w / 2 + 0.22,
+      y: base + 0.06 + i * 0.1,
+      z: -0.1 + (i % 2) * 0.12,
+      rx: Math.PI / 2,
+      tex: 'wood',
+    });
+  }
+  b.group.name = 'chavin_house';
+}
+
+/**
+ * The Depósito: a fieldstone storeroom with a thatch roof and, in front, a ramada where jars and sacks are
+ * sorted and meat dries on a pole. No storehouse is documented at Chavín, so the building is a game
+ * abstraction; camelid meat in the diet grows in the Janabarriu phase.
+ */
+function buildChavinDepot(b: Builder, size: number): void {
+  const { stone, footing, thatch, wood, dark, earth } = chavinColors(b);
+  const w = size * 1.7;
+  const d = size * 1.15;
+  const h = 1.3;
+  const t = 0.26;
+  const base = 0.2;
+  const z0 = -0.6;
+  b.box(w + 0.8, base, d + 2.0, footing, { y: base / 2, z: 0.25, tex: 'stone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, dark, { y: base + 0.01, z: z0 });
+  domesticWalls(b, w, d, h, t, stone, 'stone', { y: base, z: z0, door: 0.7, doorHead: 1.05 });
+  b.box(1.0, 0.12, t + 0.06, footing, { y: base + 1.11, z: z0 + d / 2 - t / 2, tex: 'stone' });
+  domesticGable(b, w, d, base + h, thatch, 'thatch', {
+    z: z0,
+    eave: 0.28,
+    fill: stone,
+    fillTex: 'stone',
+    fillT: t,
+  });
+  // The ramada: four poles, a flat thatch cover and the drying pole between the front poles.
+  const rz0 = z0 + d / 2 + 0.2;
+  const rz1 = rz0 + 1.0;
+  for (const px of [-1.15, 1.15]) {
+    for (const pz of [rz0, rz1]) b.cyl(0.05, 0.06, 1.55, 6, wood, { x: px, y: base + 0.78, z: pz, tex: 'wood' });
+  }
+  b.box(2.6, 0.08, 1.3, thatch, { y: base + 1.58, z: (rz0 + rz1) / 2, rx: -0.08, tex: 'thatch' });
+  b.cyl(0.03, 0.03, 2.3, 5, wood, { y: base + 1.3, z: rz1, rz: Math.PI / 2, tex: 'wood' });
+  for (let i = 0; i < 5; i++) b.box(0.1, 0.32, 0.03, '#7a3b2a', { x: -0.8 + i * 0.4, y: base + 1.12, z: rz1 });
+  domesticJar(b, -0.75, rz0 + 0.45, 0.24, 0.62, earth, base);
+  domesticJar(b, -0.25, rz0 + 0.55, 0.2, 0.52, earth, base);
+  domesticSack(b, 0.4, rz0 + 0.4, '#b39a6c', base, 0.3);
+  domesticSack(b, 0.85, rz0 + 0.55, '#a88d60', base, -0.2);
+  b.group.name = 'chavin_depot';
+}
+
+/**
+ * The Recinto comunal of the first community: a pirca enclosure round a patio with a long room at the
+ * back and a side room, a shared hearth, a grinding stone and a bench. The form follows the domestic
+ * record (fieldstone rooms on levelled ground); its use as a communal place is the game's abstraction.
+ */
+function buildChavinCenter(b: Builder, size: number): void {
+  const { stone, footing, thatch, dark, earth } = chavinColors(b);
+  const w = size * 1.8;
+  const d = size * 1.55;
+  const t = 0.32;
+  const base = 0.2;
+  b.box(w + 0.6, base, d + 0.6, footing, { y: base / 2, tex: 'stone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#b3a07c', 0.4), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, 1.15, t, stone, 'stone', { y: base, door: 1.1 });
+  // The long room along the back wall.
+  const rw = w - 2 * t;
+  const rd = 1.8;
+  const rz = -d / 2 + t + rd / 2;
+  domesticWalls(b, rw, rd, 1.75, 0.26, stone, 'stone', { y: base, z: rz, door: 0.7, doorHead: 1.25 });
+  domesticGable(b, rw, rd, base + 1.75, thatch, 'thatch', {
+    z: rz,
+    eave: 0.22,
+    fill: stone,
+    fillTex: 'stone',
+    fillT: 0.26,
+  });
+  // The side room, gable along the depth.
+  const sw = 1.6;
+  const sd = 2.0;
+  const sx = -w / 2 + t + sw / 2;
+  const sz = rz + rd / 2 + sd / 2 + 0.1;
+  domesticWalls(b, sw, sd, 1.6, 0.24, stone, 'stone', { y: base, x: sx, z: sz, door: 0.6, doorHead: 1.15 });
+  domesticGable(b, sw, sd, base + 1.6, thatch, 'thatch', {
+    alongZ: true,
+    x: sx,
+    z: sz,
+    eave: 0.2,
+    fill: stone,
+    fillTex: 'stone',
+    fillT: 0.24,
+  });
+  // The patio: shared hearth with a cooking pot, a grinding stone, a bench and the jars.
+  const hx = w * 0.12;
+  const hz = d * 0.14;
+  domesticHearth(b, hx, hz, footing, base, 0.42);
+  b.cyl(0.22, 0.16, 0.26, 9, dark, { x: hx, y: base + 0.15, z: hz });
+  b.box(0.62, 0.1, 0.42, footing, { x: hx + 1.0, y: base + 0.05, z: hz + 0.6, tex: 'stone' });
+  b.box(0.22, 0.1, 0.16, stone, { x: hx + 1.0, y: base + 0.14, z: hz + 0.6, tex: 'stone' });
+  b.box(0.42, 0.36, 1.9, footing, { x: w / 2 - t - 0.21, y: base + 0.18, z: hz, tex: 'stone' });
+  domesticJar(b, w / 2 - t - 0.75, -d * 0.05, 0.24, 0.64, earth, base);
+  domesticJar(b, w / 2 - t - 0.8, d * 0.33, 0.2, 0.54, earth, base);
+  b.group.name = 'chavin_center';
+}
+
+// --- Moche --------------------------------------------------------------------------------------
+
+function mocheColors(b: Builder): {
+  adobe: string;
+  plaster: string;
+  red: string;
+  footing: string;
+  cane: string;
+  wood: string;
+  dark: string;
+  earth: string;
+  cream: string;
+} {
+  // Adobe walls on a footing of river cobbles, mud-plastered, some painted; cane-mat roofs.
+  return {
+    adobe: mixHex(b.pal.primary, '#c9a878', 0.86),
+    plaster: mixHex(b.pal.primary, '#dcc39c', 0.88),
+    red: '#8f3b2c',
+    footing: '#958c7e',
+    cane: '#c2a66c',
+    wood: '#6b4a33',
+    dark: '#3a2a1e',
+    earth: mixHex(b.pal.primary, '#a8835c', 0.82),
+    cream: '#d9c48f',
+  };
+}
+
+/**
+ * A Moche house, after the adobe compounds of the urban core between the huacas: a walled patio with a
+ * bench (banqueta), two rooms at the back under a cane-mat roof, the storage jars and the hearth. The
+ * compounds are documented (Uceda and Morales 2010; Chapdelaine 2011); this plan is representative.
+ */
+function buildMocheHouse(b: Builder, size: number): void {
+  const { plaster, footing, cane, wood, dark, earth } = mocheColors(b);
+  const w = size * 2.0;
+  const d = size * 1.7;
+  const h = 1.4;
+  const t = 0.22;
+  const base = 0.2;
+  b.box(w + 0.1, base + 0.02, d + 0.1, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door: 0.7, doorHead: 1.2 });
+  // The back rooms: a cross wall with two doorways and a partition between the rooms.
+  const roomD = 1.15;
+  const cz = -d / 2 + t + roomD;
+  const xi = w / 2 - t;
+  domesticRun(
+    b,
+    'x',
+    -xi,
+    xi,
+    cz,
+    base,
+    h * 0.92,
+    0.18,
+    plaster,
+    undefined,
+    [
+      [-w * 0.24, 0.5],
+      [w * 0.24, 0.5],
+    ],
+    1.05,
+  );
+  b.box(0.18, h * 0.92, roomD, plaster, { y: base + (h * 0.92) / 2, z: cz - roomD / 2, tex: undefined });
+  caneRoof(b, w - 0.1, roomD + t + 0.1, base + h, cane, wood, 0, cz - (roomD + t) / 2);
+  // The patio: bench along the west wall, jars in the east corner, the hearth.
+  b.box(0.44, 0.38, 1.1, plaster, { x: -xi + 0.22, y: base + 0.19, z: cz + 0.75, tex: undefined });
+  domesticJar(b, xi - 0.32, cz + 0.4, 0.22, 0.6, earth, base);
+  domesticJar(b, xi - 0.36, cz + 0.95, 0.18, 0.5, earth, base);
+  domesticHearth(b, 0.1, cz + 0.8, footing, base, 0.2);
+  b.cyl(0.16, 0.12, 0.2, 9, dark, { x: 0.1, y: base + 0.12, z: cz + 0.8 });
+  b.group.name = 'moche_house';
+}
+
+/**
+ * The Depósito: an adobe compound with three storerooms in a row, each behind a raised sill, under a
+ * cane roof, and big jars in the patio. Storage rooms inside the urban compounds are documented, and
+ * at Pampa Grande in the late period; the layout is representative, not the Chimú storeroom block.
+ */
+function buildMocheDepot(b: Builder, size: number): void {
+  const { plaster, footing, cane, wood, earth } = mocheColors(b);
+  const w = size * 2.1;
+  const d = size * 1.7;
+  const h = 1.5;
+  const t = 0.22;
+  const base = 0.2;
+  b.box(w + 0.1, base + 0.02, d + 0.1, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door: 0.85, doorHead: 1.25 });
+  const wi = w - 2 * t;
+  const roomD = 1.2;
+  const cz = -d / 2 + t + roomD;
+  const cells = [-wi / 3, 0, wi / 3];
+  domesticRun(
+    b,
+    'x',
+    -wi / 2,
+    wi / 2,
+    cz,
+    base,
+    h,
+    0.2,
+    plaster,
+    undefined,
+    cells.map((c) => [c, 0.5] as const),
+    1.0,
+    0.32,
+  );
+  for (const px of [-wi / 6, wi / 6]) {
+    b.box(0.18, h, roomD, plaster, { x: px, y: base + h / 2, z: cz - roomD / 2, tex: undefined });
+  }
+  caneRoof(b, w - 0.1, roomD + t + 0.1, base + h, cane, wood, 0, cz - (roomD + t) / 2);
+  // Jars set in the patio floor and sacks waiting by the cells.
+  const jz = cz + 0.75;
+  for (const [x, r] of [
+    [-wi * 0.32, 0.26],
+    [-wi * 0.1, 0.22],
+    [wi * 0.12, 0.26],
+  ] as const) {
+    domesticJar(b, x, jz, r, r * 2.6, earth, base - 0.08);
+  }
+  domesticSack(b, wi * 0.34, cz + 0.35, '#c9b48a', base, 0.15);
+  domesticSack(b, wi * 0.36, cz + 0.8, '#bba27a', base, -0.3);
+  b.group.name = 'moche_depot';
+}
+
+/**
+ * The player's seat: a plastered enclosure with a red dado, a low adobe platform reached by a ramp with
+ * a painted front, and a portico of posts with a cane roof on top, after the elite compounds of the urban
+ * core. Painted walls, ramps and porticoes are documented; this combination is representative.
+ */
+function buildMocheCenter(b: Builder, size: number): void {
+  const { adobe, plaster, red, footing, cane, wood, earth, cream } = mocheColors(b);
+  const w = size * 1.8;
+  const d = size * 1.55;
+  const h = 1.6;
+  const t = 0.3;
+  const base = 0.2;
+  b.box(w + 0.12, base + 0.02, d + 0.12, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door: 1.2 });
+  // Red dado on the outer faces.
+  const dado = 0.5;
+  b.box(w + 0.02, dado, 0.04, red, { y: base + dado / 2, z: -d / 2 - 0.01 });
+  for (const s of [-1, 1]) {
+    b.box(0.04, dado, d + 0.02, red, { x: s * (w / 2 + 0.01), y: base + dado / 2 });
+    b.box((w - 1.2) / 2, dado, 0.04, red, { x: s * (w / 2 - (w - 1.2) / 4), y: base + dado / 2, z: d / 2 + 0.01 });
+  }
+  // The platform at the back, its painted front and the ramp.
+  const pw = w - 2 * t - 0.3;
+  const pd = 2.3;
+  const ph = 0.75;
+  const pz = -d / 2 + t + pd / 2;
+  b.box(pw, ph, pd, adobe, { y: base + ph / 2, z: pz, tex: undefined });
+  b.box(pw + 0.04, 0.16, 0.04, red, { y: base + ph - 0.14, z: pz + pd / 2 + 0.01 });
+  b.box(pw + 0.04, 0.1, 0.04, cream, { y: base + ph - 0.3, z: pz + pd / 2 + 0.01 });
+  const rampLen = 1.5;
+  const angle = Math.atan2(ph, rampLen);
+  b.box(1.0, 0.1, Math.hypot(ph, rampLen), adobe, {
+    y: base + ph / 2,
+    z: pz + pd / 2 + rampLen / 2,
+    rx: angle,
+    tex: undefined,
+  });
+  // On top: a back room and the portico.
+  const top = base + ph;
+  b.box(pw - 0.2, 1.3, 0.22, plaster, { y: top + 0.65, z: pz - pd / 2 + 0.2, tex: undefined });
+  for (let i = 0; i < 4; i++) {
+    const px = -pw / 2 + 0.35 + ((pw - 0.7) * i) / 3;
+    b.cyl(0.07, 0.08, 1.3, 7, wood, { x: px, y: top + 0.65, z: pz + pd / 2 - 0.3, tex: 'wood' });
+  }
+  caneRoof(b, pw - 0.1, pd - 0.2, top + 1.3, cane, wood, 0, pz);
+  // The patio: a bench along each side wall and the jars.
+  for (const s of [-1, 1]) {
+    b.box(0.4, 0.36, 1.3, plaster, { x: s * (w / 2 - t - 0.2), y: base + 0.18, z: d * 0.2, tex: undefined });
+  }
+  domesticJar(b, w * 0.28, d * 0.36, 0.22, 0.6, earth, base);
+  domesticJar(b, -w * 0.28, d * 0.36, 0.22, 0.6, earth, base);
+  b.group.name = 'moche_center';
+}
+
+/**
+ * A workshop of the urban core: a low-walled yard and a cane ramada over the work floor. Textile and
+ * ceramic workshops are documented between the huacas; the props are representative: a backstrap loom
+ * and cotton for the weavers, a firing pit and stacked vessels for the potters (Moche pottery was fired
+ * in the open, not in kilns).
+ */
+function buildMocheWorkshop(b: Builder, size: number, craft: 'textile' | 'ceramics'): void {
+  const { plaster, footing, cane, wood, dark, earth, red } = mocheColors(b);
+  const w = size * 2.0;
+  const d = size * 1.7;
+  const h = 0.9;
+  const t = 0.2;
+  const base = 0.15;
+  b.box(w + 0.1, base + 0.02, d + 0.1, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door: 1.3 });
+  const rz = -d * 0.18;
+  const rd = d * 0.5;
+  for (const px of [-w * 0.36, w * 0.36]) {
+    for (const pz of [rz - rd / 2 + 0.1, rz + rd / 2]) {
+      b.cyl(0.05, 0.06, 1.7, 6, wood, { x: px, y: base + 0.85, z: pz, tex: 'wood' });
+    }
+  }
+  caneRoof(b, w * 0.8, rd + 0.2, base + 1.7, cane, wood, 0, rz);
+  if (craft === 'textile') {
+    // Backstrap loom: the far bar tied to a post, the warp, the cloth and the weaver's bar.
+    b.cyl(0.03, 0.03, 0.9, 5, wood, { x: -0.2, y: base + 0.5, z: rz - rd / 2 + 0.1, rz: Math.PI / 2 });
+    b.box(0.8, 0.02, 1.1, '#e8dcc2', { x: -0.2, y: base + 0.28, z: rz + 0.05, rx: 0.35 });
+    b.box(0.8, 0.025, 0.45, red, { x: -0.2, y: base + 0.12, z: rz + 0.45, rx: 0.35, tex: 'textile_moche' });
+    b.cyl(0.03, 0.03, 0.9, 5, wood, { x: -0.2, y: base + 0.05, z: rz + 0.68, rz: Math.PI / 2 });
+    for (let i = 0; i < 4; i++)
+      b.cyl(0.14, 0.16, 0.24, 7, '#f0ebe0', {
+        x: w * 0.25,
+        y: base + 0.12 + (i > 2 ? 0.22 : 0),
+        z: rz - 0.3 + i * 0.22,
+      });
+  } else {
+    // Firing pit with ash and fuel, and vessels waiting to be fired.
+    b.cyl(0.55, 0.6, 0.12, 12, footing, { x: w * 0.18, y: base + 0.06, z: d * 0.22, tex: 'fieldstone' });
+    b.cyl(0.45, 0.45, 0.13, 12, dark, { x: w * 0.18, y: base + 0.07, z: d * 0.22 });
+    for (let i = 0; i < 5; i++) {
+      domesticJar(b, -w * 0.3 + (i % 3) * 0.34, rz - 0.2 + Math.floor(i / 3) * 0.4, 0.13, 0.34, earth, base);
+    }
+    b.box(0.3, 0.18, 0.3, earth, { x: w * 0.3, y: base + 0.09, z: rz, tex: 'dirt' });
+  }
+  b.group.name = `moche_workshop_${craft}`;
+}
+
+// --- Wari ---------------------------------------------------------------------------------------
+
+type WariPatioUse = 'house' | 'depot' | 'wood' | 'stone' | 'metal' | 'admin';
+
+function wariColors(b: Builder): {
+  stone: string;
+  plaster: string;
+  red: string;
+  thatch: string;
+  dark: string;
+  earth: string;
+  wood: string;
+} {
+  // Fieldstone in mud mortar under a white plaster, with red plaster on some faces (Huari, Conchopata).
+  return {
+    stone: mixHex(b.pal.primary, '#8f8577', 0.86),
+    plaster: mixHex(b.pal.primary, '#d6ccb6', 0.9),
+    red: '#8f3226',
+    thatch: andeanThatch(b),
+    dark: '#2e2620',
+    earth: mixHex(b.pal.primary, '#8a7458', 0.8),
+    wood: '#6b4a33',
+  };
+}
+
+/**
+ * The Wari patio group, the planned unit of Huari, Conchopata and the provincial centres: a square patio
+ * ringed by long narrow rooms on three sides inside a high plastered enclosure with one doorway. Corbel
+ * stones on the patio walls carry an upper floor. Documented (Isbell, Brewster-Wray and Spickard 1991;
+ * McEwan); the roofs are inferred. What the patio holds tells the buildings apart. The storerooms are an
+ * abstraction: Wari has no large-scale storage, and the small-room rows of Pikillacta and Azángaro were
+ * shown not to be storehouses (Anders 1991; McEwan 1991), so the Depósito keeps jars in a patio group,
+ * like the great urns of Conchopata.
+ */
+function buildWariPatioGroup(b: Builder, size: number, use: WariPatioUse): void {
+  const { stone, plaster, red, thatch, dark, earth, wood } = wariColors(b);
+  const S = size * 1.9;
+  const admin = use === 'admin';
+  const H = admin ? 2.6 : 2.3;
+  const t = 0.28;
+  const g = Math.min(1.25, S * 0.21);
+  const hi = H - 0.3;
+  const base = 0.0;
+  // The fieldstone footing fills the plan: the patio floor sits on it at `fy`.
+  const fy = 0.44;
+  b.box(S + 0.14, 0.42, S + 0.14, stone, { y: 0.21, tex: 'fieldstone' });
+  domesticWalls(b, S, S, H, t, plaster, 'plaster', {
+    y: base,
+    door: admin ? 0.9 : 0.62,
+    doorHead: fy + (admin ? 1.5 : 1.25),
+  });
+  // A red plaster band under the wall top on the front, as on the red-painted Wari facades.
+  if (admin) b.box(S + 0.02, 0.32, 0.04, red, { y: H - 0.3, z: S / 2 + 0.01 });
+  const ix = S / 2 - t;
+  const backZ = -S / 2 + t + g;
+  // The inner walls of the three galleries, each with one doorway onto the patio.
+  domesticRun(b, 'x', -ix, ix, backZ, base, hi, 0.22, plaster, 'plaster', [[0, 0.5]], fy + 1.15);
+  for (const s of [-1, 1]) {
+    domesticRun(
+      b,
+      'z',
+      backZ,
+      S / 2 - t,
+      s * (ix - g),
+      base,
+      hi,
+      0.22,
+      plaster,
+      'plaster',
+      [[(backZ + S / 2 - t) / 2, 0.5]],
+      fy + 1.15,
+    );
+  }
+  // Gallery roofs.
+  domesticGable(b, S - 2 * t, g, hi, thatch, 'thatch', { z: -S / 2 + t + g / 2, eave: 0.12, thick: 0.1 });
+  const sideLen = S / 2 - t - backZ;
+  for (const s of [-1, 1]) {
+    domesticGable(b, g, sideLen, hi, thatch, 'thatch', {
+      alongZ: true,
+      x: s * (ix - g / 2),
+      z: (backZ + S / 2 - t) / 2,
+      eave: 0.12,
+      thick: 0.1,
+    });
+  }
+  // Corbels for the upper floor on the patio faces.
+  const cy = fy + (hi - fy) * 0.55;
+  const pw = 2 * (ix - g);
+  for (let i = 0; i < 4; i++) {
+    b.box(0.12, 0.1, 0.2, stone, { x: -pw / 2 + (pw * (i + 0.5)) / 4, y: cy, z: backZ + 0.18, tex: 'fieldstone' });
+  }
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      b.box(0.2, 0.1, 0.12, stone, {
+        x: s * (ix - g - 0.18),
+        y: cy,
+        z: backZ + ((S / 2 - t - backZ) * (i + 0.5)) / 3,
+        tex: 'fieldstone',
+      });
+    }
+  }
+  // The patio floor and what it holds.
+  const pz0 = backZ;
+  const pz1 = S / 2 - t;
+  const pzc = (pz0 + pz1) / 2;
+  b.box(pw, 0.02, pz1 - pz0, mixHex(plaster, '#bfb39a', 0.4), { y: fy - 0.01, z: pzc });
+  if (use === 'house') {
+    domesticHearth(b, -pw * 0.2, pzc, stone, fy, 0.22);
+    domesticJar(b, pw * 0.26, pzc - 0.2, 0.2, 0.55, earth, fy);
+    b.box(0.5, 0.09, 0.34, stone, { x: pw * 0.2, y: fy + 0.045, z: pzc + 0.45, tex: 'fieldstone' });
+  } else if (use === 'depot') {
+    const n = 3;
+    for (let i = 0; i < n; i++) {
+      domesticJar(b, -pw * 0.3 + (pw * 0.6 * i) / (n - 1), pzc - 0.1, 0.27, 0.78, earth, fy, red);
+    }
+    domesticSack(b, -pw * 0.2, pzc + 0.55, '#c2ad84', fy, 0.2);
+    domesticSack(b, pw * 0.2, pzc + 0.55, '#b39c72', fy, -0.25);
+  } else if (use === 'wood') {
+    for (let layer = 0; layer < 3; layer++) {
+      for (let i = 0; i < 4 - layer; i++) {
+        b.cyl(0.09, 0.09, pw * 0.7, 6, wood, {
+          x: 0,
+          y: fy + 0.09 + layer * 0.16,
+          z: pzc - 0.3 + (i + layer * 0.5) * 0.19,
+          rz: Math.PI / 2,
+          tex: 'wood',
+        });
+      }
+    }
+  } else if (use === 'stone') {
+    for (let i = 0; i < 5; i++) {
+      const x = -pw * 0.28 + (i % 3) * pw * 0.28;
+      b.box(0.42, 0.3, 0.3, stone, {
+        x,
+        y: fy + 0.15 + (i > 2 ? 0.3 : 0),
+        z: pzc + (i > 2 ? -0.05 : 0),
+        ry: i * 0.2,
+        tex: 'fieldstone',
+      });
+    }
+  } else if (use === 'metal') {
+    // A clay furnace with its blowpipes, crucibles and a work stone.
+    b.cyl(0.26, 0.32, 0.44, 10, earth, { x: -pw * 0.18, y: fy + 0.22, z: pzc, tex: 'dirt' });
+    b.cyl(0.16, 0.16, 0.05, 10, dark, { x: -pw * 0.18, y: fy + 0.45, z: pzc });
+    for (const s of [-1, 1])
+      b.cyl(0.02, 0.02, 0.6, 5, wood, { x: -pw * 0.18 + s * 0.38, y: fy + 0.35, z: pzc + 0.1, rz: s * 1.1 });
+    for (let i = 0; i < 3; i++)
+      b.cyl(0.07, 0.05, 0.1, 8, '#9a8a70', { x: pw * 0.15 + i * 0.18, y: fy + 0.05, z: pzc + 0.3 });
+    b.box(0.5, 0.2, 0.36, stone, { x: pw * 0.22, y: fy + 0.1, z: pzc - 0.25, tex: 'fieldstone' });
+  } else {
+    // The administrative patio: niches along the patio face of the back gallery and a stone bench.
+    const nn = 5;
+    for (let i = 0; i < nn; i++) {
+      const x = -pw / 2 + (pw * (i + 0.5)) / nn;
+      if (Math.abs(x) < 0.4) continue;
+      b.box(0.34, 0.5, 0.05, dark, { x, y: fy + 0.75, z: backZ + 0.12 });
+    }
+    b.box(pw * 0.8, 0.34, 0.36, stone, { y: fy + 0.17, z: pz1 - 0.3, tex: 'fieldstone' });
+    domesticJar(b, -pw * 0.3, pzc, 0.24, 0.66, earth, fy, red);
+    domesticJar(b, pw * 0.3, pzc, 0.24, 0.66, earth, fy, red);
+  }
+  // The high walls hide the patio from the camera, so each use also shows outside, beside the doorway.
+  const ox = S * 0.3;
+  const oz = S / 2 + 0.45;
+  if (use === 'depot') {
+    domesticJar(b, ox - 0.3, oz, 0.24, 0.7, earth, 0, red);
+    domesticJar(b, ox + 0.3, oz + 0.1, 0.2, 0.6, earth, 0, red);
+  } else if (use === 'wood') {
+    for (let i = 0; i < 3; i++)
+      b.cyl(0.1, 0.1, 1.3, 6, wood, {
+        x: ox,
+        y: 0.1 + (i === 2 ? 0.17 : 0),
+        z: oz - 0.1 + (i === 2 ? 0.1 : i * 0.2),
+        rz: Math.PI / 2,
+        tex: 'wood',
+      });
+  } else if (use === 'stone') {
+    b.box(0.5, 0.32, 0.36, stone, { x: ox - 0.2, y: 0.16, z: oz, ry: 0.2, tex: 'fieldstone' });
+    b.box(0.42, 0.3, 0.34, stone, { x: ox + 0.35, y: 0.15, z: oz + 0.05, ry: -0.3, tex: 'fieldstone' });
+  } else if (use === 'metal') {
+    b.cyl(0.2, 0.26, 0.38, 9, earth, { x: ox, y: 0.19, z: oz, tex: 'dirt' });
+    b.cyl(0.12, 0.12, 0.04, 9, dark, { x: ox, y: 0.39, z: oz });
+  } else if (use === 'house') {
+    b.box(0.5, 0.09, 0.34, stone, { x: ox, y: 0.045, z: oz, tex: 'fieldstone' });
+  }
+  b.group.name = `wari_${use}`;
+}
+
+/**
+ * Route the economy buildings of Chavín, Moche and Wari to their own domestic models. Returns false for
+ * every other civilization, era or building, which keep the shared constructors.
+ */
+function buildCivDomestic(b: Builder, type: string): boolean {
+  if (!b.isAndean) return false;
+  const role = type.startsWith('center_')
+    ? 'center'
+    : type.startsWith('house_')
+      ? 'house'
+      : type.startsWith('mill_')
+        ? 'mill'
+        : type.startsWith('sawmill_')
+          ? 'sawmill'
+          : type.startsWith('smelter_')
+            ? 'smelter'
+            : type === 'refinery'
+              ? 'refinery'
+              : type.startsWith('market_')
+                ? 'market'
+                : null;
+  if (!role) return false;
+  switch (b.civId) {
+    case CivId.CHAVIN:
+      if (role === 'center') buildChavinCenter(b, 3.6);
+      else if (role === 'house') buildChavinHouse(b, 1.8);
+      else if (role === 'mill') buildChavinDepot(b, 1.9);
+      else return false;
+      return true;
+    case CivId.MOCHE:
+      if (role === 'center') buildMocheCenter(b, 3.6);
+      else if (role === 'house') buildMocheHouse(b, 1.8);
+      else if (role === 'mill') buildMocheDepot(b, 1.9);
+      else if (role === 'sawmill') buildMocheWorkshop(b, 1.9, 'textile');
+      else if (role === 'smelter') buildMocheWorkshop(b, 1.9, 'ceramics');
+      else return false;
+      return true;
+    case CivId.WARI: {
+      const plan: Record<string, [number, WariPatioUse]> = {
+        center: [3.4, 'admin'],
+        market: [2.7, 'admin'],
+        house: [1.9, 'house'],
+        mill: [2.0, 'depot'],
+        sawmill: [2.0, 'wood'],
+        refinery: [2.2, 'stone'],
+        smelter: [2.1, 'metal'],
+      };
+      const [size, use] = plan[role];
+      buildWariPatioGroup(b, size, use);
+      return true;
+    }
+    default:
+      return false;
+  }
 }
 
 function buildCaralPlaza(
