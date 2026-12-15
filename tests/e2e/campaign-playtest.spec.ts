@@ -1152,9 +1152,6 @@ test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán,
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !manco || workers.length < 4) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const state = (id: string) => m.getObjectiveState(id) as string;
     const army = () =>
@@ -1188,10 +1185,7 @@ test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán,
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead) continue;
-        // A worker carrying a load finishes its delivery; anyone else is reassigned, so the next
-        // stockUp (wood after stone, food after wood) actually changes what the crew gathers.
-        if (u.carryCountNow() > 0) continue;
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -2081,9 +2075,6 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !enemy || !quizquiz || workers.length < 5) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const army = () =>
       [...g.units.values()]
@@ -2109,10 +2100,7 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead) continue;
-        // A worker carrying a load finishes its delivery; anyone else is reassigned, so the next
-        // stockUp (wood after stone, food after wood) actually changes what the crew gathers.
-        if (u.carryCountNow() > 0) continue;
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -2261,9 +2249,6 @@ test('plays La Defensa de Arica in four acts: the summons and the forts, the bom
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!fort || !bolognesi || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // Bolognesi must survive the bombardment: a real player keeps the colonel by the fort.
     const army = () =>
@@ -2441,9 +2426,6 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !caceres || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // Cáceres is wounded in the act he must survive: a real player keeps him behind the line.
     const army = () =>
@@ -2657,9 +2639,6 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !caceres || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // Cáceres directs the campaign from the camp: a real player keeps him out of the fighting.
     const army = () =>
@@ -2867,9 +2846,6 @@ test('plays m5 Yahuar Pampa in four acts: the pircas, the defence, Ichupampa and
     let workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !enemy || workers.length < 4) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const army = () =>
       [...g.units.values()]
@@ -3093,9 +3069,6 @@ test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !hero || workers.length < 5) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const army = () =>
       [...g.units.values()]
@@ -3323,9 +3296,6 @@ test('plays La Junta del Cusco in four acts: the expeditions, La Apacheta, the L
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !pumacahua || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // Pumacahua must survive: a real player keeps the commander behind the line.
     const army = () =>
@@ -3571,9 +3541,6 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
     if (!center || !sanMartin || workers.length < 3 || montoneras.length < 3)
       return { setup: false, workers: workers.length, montoneras: montoneras.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // San Martín must survive: a real player keeps the Protector behind the camp, out of the fighting.
     const army = () =>
@@ -3763,9 +3730,6 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !miller || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const ofKind = (kind: string) =>
       [...g.units.values()]
@@ -3962,9 +3926,6 @@ test('plays El último bastión in four acts: Bellavista, the blockade, the adva
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!salom || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const ofKind = (kind: string) =>
       [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind === kind).map((u: any) => u.id);
@@ -4159,9 +4120,6 @@ test('plays La quebrada in four acts: the village, the heights, the rancho and t
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!hq || !caceres || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // Cáceres must survive: a real player keeps him behind the line until the retreat.
     const army = () =>
@@ -4431,9 +4389,6 @@ test('plays La Gran Rebelión in four acts: the provisions, Sangarará, the sieg
     ) as any[];
     if (!center || !tupac || workers.length < 3) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     // Túpac Amaru stays with the camp until the retreat: his death ends the rebellion.
     const army = () =>
@@ -4673,9 +4628,6 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
     if (!center || !pizarro || workers.length < 5) return { setup: false, workers: workers.length };
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
     const res = () => g.players[0].resources;
     const army = () =>
       [...g.units.values()]
@@ -4703,10 +4655,7 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead) continue;
-        // A worker carrying a load finishes its delivery; anyone else is reassigned, so the next
-        // stockUp (wood after stone, food after wood) actually changes what the crew gathers.
-        if (u.carryCountNow() > 0) continue;
+        if (!u || u.dead || u.orderQueue.length > 0) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
