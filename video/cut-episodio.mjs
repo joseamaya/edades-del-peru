@@ -50,9 +50,7 @@ const L = vertical
       subY: 0.7,
       labelSize: 50,
       labelY: 0.105,
-      seriesSize: 30,
-      seriesY: 0.065,
-      band: [0.04, 0.11],
+      band: [0.07, 0.07],
     }
   : {
       line: 42,
@@ -61,9 +59,7 @@ const L = vertical
       subY: 0.8,
       labelSize: 46,
       labelY: 0.1,
-      seriesSize: 26,
-      seriesY: 0.05,
-      band: [0.02, 0.13],
+      band: [0.055, 0.09],
     };
 
 const cardSeconds = (c) => Math.max(CARD_MIN, CARD_BASE + c.join(' ').length / CPS);
@@ -158,14 +154,6 @@ const labels = BLOCKS.map((b, i) =>
     border: 4,
   }),
 );
-const series = text(`EPISODIO ${EP.number}`, {
-  font: SANS,
-  size: L.seriesSize,
-  y: `h*${L.seriesY}`,
-  from: 0,
-  to: END - 0.05,
-  border: 3,
-});
 const end = trailerPlan().end;
 
 const filters = [
@@ -173,7 +161,6 @@ const filters = [
   `drawbox=x=0:y=ih*${L.band[0]}:w=iw:h=ih*${L.band[1]}:color=black@0.25:t=fill:enable='lt(t,${END})'`,
   endOverlay(END, TOTAL),
   `fade=t=out:st=${(TOTAL - 0.4).toFixed(2)}:d=0.4`,
-  series,
   ...labels,
   ...subs,
   ...endCard(
