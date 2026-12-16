@@ -37,5 +37,7 @@ __pycache__/
 .tmpcap/
 # Rendered videos and their scratch frames (video/README.md). Plans, guiones and scripts in video/ are tracked.
 video/out/
+# Locally produced video exports (trailers, episodes, cuts) kept outside the video environment.
+videos/
 # Local outreach notes (creators to contact): not for a public repo.
 video/notas/difusion-tiktok.md
