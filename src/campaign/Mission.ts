@@ -1247,7 +1247,8 @@ export class Mission {
    * own: it is read back from the `yields` objective that made it, whose state the save already carries. A
    * restored save therefore cannot duplicate it, and a repeated objective cannot produce it twice.
    */
-  craftedGoods(): Map<string, number> {
+  /** Goods the completed work turns produced, before any hand-over spends them. */
+  producedGoods(): Map<string, number> {
     const goods = new Map<string, number>();
     for (const o of this.def.objectives) {
       if (!o.yields || this.objState.get(o.id) !== 'completed') continue;
@@ -1256,15 +1257,42 @@ export class Mission {
     return goods;
   }
 
-  /** Each good a basket needs with what the workshops have produced. */
-  basketGoods(basket: GoodBasket): GoodStock[] {
-    const made = this.craftedGoods();
+  /**
+   * Goods still available: the work turns' products minus every basket already handed over. The basket is
+   * spent by its `deliver` objective (recorded in `delivered`, which the save carries), so a second hand-over
+   * cannot reuse the same batch, and a restored save neither duplicates nor refunds it.
+   */
+  craftedGoods(): Map<string, number> {
+    const goods = this.producedGoods();
+    for (const o of this.def.objectives) {
+      if (!o.goods || (this.delivered.get(o.id) ?? 0) <= 0) continue;
+      for (const [good, need] of Object.entries(o.goods)) {
+        const left = (goods.get(good) ?? 0) - need;
+        if (left > 0) goods.set(good, left);
+        else goods.delete(good);
+      }
+    }
+    return goods;
+  }
+
+  /** A basket read against a stock of goods. */
+  private basketAgainst(made: Map<string, number>, basket: GoodBasket): GoodStock[] {
     return Object.entries(basket).map(([good, need]) => ({ good, have: made.get(good) ?? 0, need }));
   }
 
-  /** Each good a basket needs with the produced count and the shortfall (empty when the basket is ready). */
+  /** Each good a basket needs with what the workshops have produced and not yet handed over. */
+  basketGoods(basket: GoodBasket): GoodStock[] {
+    return this.basketAgainst(this.craftedGoods(), basket);
+  }
+
+  /** Each good a basket needs with the available count and the shortfall (empty when it is ready). */
   basketShortfall(basket: GoodBasket): GoodStock[] {
     return this.basketGoods(basket).filter(isGoodShort);
+  }
+
+  /** The shortfall of a basket against what was produced, ignoring baskets already handed over. */
+  private producedShortfall(basket: GoodBasket): GoodStock[] {
+    return this.basketAgainst(this.producedGoods(), basket).filter(isGoodShort);
   }
 
   /** Whether every good of a hand-over basket has been produced. */
@@ -1654,11 +1682,18 @@ export class Mission {
     this.stalledHolds.clear();
     this.deferredActivations = new Map(s.deferredActivations ?? []);
     this.delivered = new Map(s.delivered ?? []);
-    // A craft hand-over counts a basket, not raw materials. A save from before the change may carry stone
-    // progress on it: drop that progress (the goods themselves are read from the completed work turns, so a
-    // batch already finished is not lost) instead of letting it win the basket without the goods.
+    // A craft hand-over counts a basket, not raw materials. An older save may carry stone progress on it,
+    // or may have completed it with stone: drop that progress, and reopen a completed hand-over whose
+    // workshop goods were never made (unless the mission already ended with it). The goods themselves are
+    // read from the completed work turns, so a batch already finished is not lost.
     for (const o of this.def.objectives) {
-      if (o.kind !== 'deliver' || !o.goods || this.objState.get(o.id) === 'completed') continue;
+      if (o.kind !== 'deliver' || !o.goods) continue;
+      if (this.objState.get(o.id) !== 'completed') {
+        this.delivered.set(o.id, 0);
+        continue;
+      }
+      if (this.ended || this.producedShortfall(o.goods).length === 0) continue;
+      this.objState.set(o.id, 'activo');
       this.delivered.set(o.id, 0);
     }
     this.battleGroups.applySave(s.battleGroups);

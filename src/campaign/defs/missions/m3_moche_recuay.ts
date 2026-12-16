@@ -346,7 +346,6 @@ export const m3MocheRecuay: MissionDef = {
     // (docs/historia/campanas/moche_recuay.md).
     [BuildingKind.SMELTER]: ['stone', 'wood'],
     [BuildingKind.SAWMILL]: ['wood'],
-    [BuildingKind.ARSENAL]: ['silver', 'wood'],
   },
   buildingNames: {
     [BuildingKind.ARSENAL]: 'Taller metalúrgico',
@@ -913,7 +912,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 60 } },
         {
           type: 'dialogue',
-          text: 'La hornada sale del taller y queda guardada como cerámica; el excedente se vende en la plaza. Vasijas para guardar y para intercambiar: el barrio de talleres puede abrir el taller textil.',
+          text: 'La hornada sale del taller y queda guardada como cerámica; el valor del excedente queda en plata. Vasijas para guardar y para intercambiar: el barrio de talleres puede abrir el taller textil.',
         },
         { type: 'objective', objectiveId: 'a3_taller_textil', state: 'activate', announce: true },
       ],
@@ -924,7 +923,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El telar funciona. Teje una pieza con dos obreros: la fibra sale del taller textil.',
+          text: 'El telar funciona. El algodón llega como fibra vegetal, el recurso madera del depósito. Teje una pieza con dos obreros.',
         },
         { type: 'objective', objectiveId: 'a3_textil_lote', state: 'activate', announce: true },
       ],
@@ -936,7 +935,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 50 } },
         {
           type: 'dialogue',
-          text: 'La pieza textil queda guardada para el intercambio y su excedente se vende. Con la ciudad en pie, la Sol puede coronar su cima.',
+          text: 'La pieza textil queda guardada para el intercambio; el valor de su excedente queda en plata. Con la ciudad en pie, la Sol puede coronar su cima.',
         },
       ],
     },
