@@ -9,7 +9,7 @@ async function boot(page: Page): Promise<void> {
   });
 }
 
-test('the Chavín campaign and its Paracas rival use rigged infantry', async ({ page }) => {
+test('the Chavín campaign rival shares its rig and Paracas infantry keeps its own outfit', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await boot(page);
@@ -22,7 +22,13 @@ test('the Chavín campaign and its Paracas rival use rigged infantry', async ({ 
     const pick = (kind: string) => units.find((u: any) => u.kind === kind);
     const soldier = g.spawnScriptedUnit('soldier', 0, base.x + 10, base.z + 4);
     const ranged = g.spawnScriptedUnit('musketeer', 0, base.x + 8, base.z + 8);
-    const paracas = g.spawnScriptedUnit('soldier', 1, base.x + 14, base.z + 4);
+    // The Chavín mission deliberately shares its civ with the inactive rival seat (#805), so the
+    // rival dresses as Chavín. Borrow the seat's civ to dress a Paracas soldier and restore it after.
+    const rival = g.spawnScriptedUnit('soldier', 1, base.x + 14, base.z + 4);
+    const rivalCiv = g.players[1].civ;
+    g.players[1].civ = 'paracas';
+    const paracas = g.spawnScriptedUnit('soldier', 1, base.x + 18, base.z + 4);
+    g.players[1].civ = rivalCiv;
     const visible = (unit: any, name: string): boolean => {
       const mesh = unit?.rig?.root.getObjectByName(name);
       return !!mesh && mesh.visible;
@@ -51,10 +57,11 @@ test('the Chavín campaign and its Paracas rival use rigged infantry', async ({ 
     return {
       soldier: describe(soldier),
       ranged: describe(ranged),
+      rival: describe(rival),
       paracas: describe(paracas),
       worker: describe(pick('worker')),
       scout: describe(pick('scout')),
-      allRigged: [...units, soldier, ranged].every((u: any) => !!u.rig),
+      allRigged: [...units, soldier, ranged, rival, paracas].every((u: any) => !!u.rig),
     };
   });
 
@@ -73,6 +80,11 @@ test('the Chavín campaign and its Paracas rival use rigged infantry', async ({ 
   expect(out.ranged.sling).toBe(true);
   expect(out.ranged.hasAttack).toBe(true);
   expect(out.ranged.attackClip).toBe('OverhandThrow');
+
+  // The shared-civ rival keeps the Chavín outfit: no Paracas-only long manta leaks across cultures.
+  expect(out.rival.variant).toMatch(/^chavin_soldier_[fm]$/);
+  expect(out.rival.manta).toBe(true);
+  expect(out.rival.mantaHeight).toBe(out.soldier.mantaHeight);
 
   expect(out.paracas.variant).toMatch(/^paracas_soldier_[fm]$/);
   expect(out.paracas.macana).toBe(true);

@@ -111,7 +111,7 @@ test('the codex opens with periods, civilizations and dossiers', async ({ page }
   await codex.getByRole('button', { name: /Campañas/ }).click();
   await expect(codex.locator('.ed-codex-nav')).toContainText('La Ciudad Sagrada');
   await expect(codex.locator('.ed-codex-nav')).toContainText('Chavín de Huántar: la piedra y el agua');
-  await expect(codex.locator('.ed-codex-nav')).toContainText('La Frontera de los Valles');
+  await expect(codex.locator('.ed-codex-nav')).toContainText('La Ciudad de las Huacas');
   await expect(codex.locator('.ed-codex-nav')).toContainText('El Horizonte Medio');
   await codex.getByRole('button', { name: /Dossiers/ }).click();
   await expect(codex.locator('.ed-codex-content')).toContainText('Fuentes');
@@ -1232,7 +1232,7 @@ test('the campaign hub shows preinca progress and its four missions', async ({ p
     menu.getByRole('button', { name: 'Volver a jugar Chavín de Huántar: la piedra y el agua' }),
   ).toBeVisible();
   await expect(menu.getByRole('button', { name: /Jugar La Ciudad Sagrada/ })).toHaveCount(0);
-  await expect(menu.getByRole('button', { name: /Jugar La Frontera de los Valles/ })).toBeVisible();
+  await expect(menu.getByRole('button', { name: /Jugar La Ciudad de las Huacas/ })).toBeVisible();
   await expect(menu.getByRole('button', { name: /Jugar El Horizonte Medio/ })).toBeVisible();
   const inca = menu.locator('.ed-campaign-card[data-campaign="inca"]');
   await expect(inca).toBeEnabled();
@@ -1305,7 +1305,7 @@ test('the campaign hub shows each chapter completed missions from legacy progres
   for (const title of [
     'La Ciudad Sagrada',
     'Chavín de Huántar: la piedra y el agua',
-    'La Frontera de los Valles',
+    'La Ciudad de las Huacas',
     'El Horizonte Medio',
   ]) {
     await expect(menu.getByRole('button', { name: `Volver a jugar ${title}` })).toBeVisible();
