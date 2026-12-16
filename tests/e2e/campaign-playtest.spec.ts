@@ -1779,18 +1779,20 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
         if (node) order(u, { kind: 'gather', entityId: node.id });
       }
     };
-    const stock = (need: { wood?: number; stone?: number; food?: number }, cap = 600) => {
+    const stock = (need: { wood?: number; stone?: number; food?: number; silver?: number }, cap = 600) => {
       let waited = 0;
       const short = () =>
         (need.wood ?? 0) > bot.resources().wood ||
         (need.stone ?? 0) > bot.resources().stone ||
-        (need.food ?? 0) > bot.resources().food;
+        (need.food ?? 0) > bot.resources().food ||
+        (need.silver ?? 0) > bot.resources().silver;
       while (short() && waited < cap && !bot.ended()) {
-        const spare = workers().slice(-4);
+        const spare = workers().slice(-5);
         if (need.stone && spare[0]) forceGather([spare[0].id], 'stone', clay);
         if (need.stone && spare[1]) forceGather([spare[1].id], 'stone', clay);
         if (need.wood && spare[2]) forceGather([spare[2].id], 'wood', base);
         if (need.food && spare[3] && farms[0]) order(spare[3], { kind: 'gather', entityId: farms[0].id });
+        if (need.silver && spare[4]) forceGather([spare[4].id], 'silver', clay);
         bot.run(3);
         waited += 3;
       }
@@ -1999,7 +2001,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     // The metal workshop stands on its reserved plot inside the site keepout.
     const workshop = place('arsenal', { x: 205, z: 177 }, workers()[0], 3);
     waitBuild(workshop, 240);
-    stock({ stone: 40, food: 80 });
+    stock({ silver: 30, wood: 20, food: 80 });
     const metalLot = hold('a4_metal_lote', 3, { x: 205, z: 177 }, 180);
     let techWait = 0;
     while (state('a4_metalurgia') !== 'completed' && techWait < 300 && !bot.ended()) {
