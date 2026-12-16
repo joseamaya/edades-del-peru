@@ -77,9 +77,9 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
   takes its goods from the player's stores and counts the arrival; an empty store wastes the trip. Each
   provincial centre is a cell (administrative seat + depot) and the two centres provision each other in both
   directions (food south, stone north). A supply that names `from` only counts when the run started at that
-  centre, so goods travel the authored way instead of appearing beside the target. No road-speed system is
-  added: the roads are the network's spatial frame and the authorised routes, and distance and relief are
-  the cost.
+  centre, so goods travel the authored way instead of appearing beside the target. The authored roads also
+  give caravans a speed bonus while they walk them (`src/game/missionRoads.ts`): the network is
+  infrastructure, not only scenery, and distance and relief stay the cost.
 - Cerro Baúl sustains a caravan hold (`hold` with `unitKind: CARAVAN`) fed from the depot, the pattern Moche
   already uses.
 - No enemy is active on the map: Tiahuanaco is a neighbouring sphere, not an army.

@@ -50,6 +50,7 @@ test('m4 draws the provincial road network', async ({ page }) => {
     const endpoints = new Set(planRoads.flatMap((r: any) => [`${r.from.x},${r.from.z}`, `${r.to.x},${r.to.z}`]));
     const base = g.playerCenter(0);
     const baseLeg = planRoads.some((r: any) => Math.hypot(r.from.x - base.x, r.from.z - base.z) < 0.01);
+    const road = planRoads[0];
     return {
       found: overlays.length > 0,
       overlays: overlays.length,
@@ -58,6 +59,8 @@ test('m4 draws the provincial road network', async ({ page }) => {
       planRoads: planRoads.length,
       endpoints: endpoints.size,
       baseLeg,
+      // The authored roads are infrastructure: a caravan on one moves faster.
+      roadSpeed: g.roadSpeedAt((road.from.x + road.to.x) / 2, (road.from.z + road.to.z) / 2),
       names: overlays.map((s: any) => s.group.name),
     };
   });
@@ -67,6 +70,7 @@ test('m4 draws the provincial road network', async ({ page }) => {
   expect(out.planRoads).toBe(6);
   expect(out.endpoints).toBeGreaterThanOrEqual(6);
   expect(out.baseLeg).toBe(true);
+  expect(out.roadSpeed).toBeGreaterThan(1);
   expect(out.names.every((name) => name.startsWith('mission-roads'))).toBe(true);
   expect(out.meshes).toBeGreaterThan(0);
 });

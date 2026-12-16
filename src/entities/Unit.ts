@@ -88,6 +88,8 @@ export interface UnitContext {
   segmentWalkable?(ax: number, az: number, bx: number, bz: number, owner?: number): boolean;
   /** Terrain-only water test (ignores obstacles and gates), for clamping orders off the sea. */
   isWater(x: number, z: number): boolean;
+  /** Speed multiplier on the authored mission roads (caravans move goods faster on the network). */
+  roadSpeedAt?(x: number, z: number): number;
   /**
    * Nearest walkable point used to resolve a unit embedded in a solid footprint. Passing the
    * unit's `fromX`/`fromZ` restricts the search to its reachable pathfinding component; a blocked
@@ -1157,6 +1159,8 @@ export class Unit {
 
     const direct = this.directApproach;
     this.directApproach = false;
+    // Authored roads move goods faster: a caravan reads the mission network under it.
+    const roadFactor = this.kind === UnitKind.CARAVAN ? (this.ctx.roadSpeedAt?.(this.pos.x, this.pos.z) ?? 1) : 1;
 
     if (direct) {
       // `directStep` already set the velocity/targetYaw; just animate the walk.
@@ -1193,7 +1197,7 @@ export class Unit {
         const wp = this.path[this.pathIdx];
         this.targetYaw = angleTo(this.pos.x, this.pos.z, wp.x, wp.z);
         // speed: a group marches at its slowest member
-        const spd = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity);
+        const spd = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * roadFactor;
         this.vel.x = Math.cos(this.targetYaw) * spd;
         this.vel.z = Math.sin(this.targetYaw) * spd;
         this.walkCycle += dt * spd;
@@ -1208,7 +1212,7 @@ export class Unit {
     this.applySeparation(dt);
 
     // separation must not make a unit faster than its (possibly capped) speed
-    const cap = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * 1.25;
+    const cap = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;
     const speed = Math.hypot(this.vel.x, this.vel.z);
     if (speed > cap) {
       const k = cap / speed;
