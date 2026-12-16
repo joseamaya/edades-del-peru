@@ -32,7 +32,9 @@ test('unit stats are formatted without floating-point noise', { tag: '@smoke' },
   await boot(page, '/?play=1&seed=777&fog=0&low=1');
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    g.selectUnits([...g.units.values()].filter((u: any) => u.owner === 0).map((u: any) => u.id));
+    // One unit: a group no longer shows the first member's stat chips as if they were the group's.
+    const unit = [...g.units.values()].find((u: any) => u.owner === 0);
+    g.selectUnits([unit.id]);
   });
   const bottom = page.locator('#ed-bottom');
   // The stat chips carry their name as a tooltip next to a glyph; the value is the chip's text.
