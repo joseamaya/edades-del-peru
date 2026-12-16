@@ -658,6 +658,661 @@
         }
       ]
     },
+    "m3_moche_recuay": {
+      "number": 3,
+      "act": "CULTURAS PREINCAS",
+      "title": "La Ciudad de las Huacas",
+      "place": "Valle de Moche · c. 100–800 d.C.",
+      "hero": "",
+      "titleShot": "titulo",
+      "endLine": "MISIÓN 3 · HUACAS DE MOCHE",
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.8,
+          "time": 0.4,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 84,
+              "height": 36,
+              "azimuth": 80
+            },
+            "to": {
+              "dist": 62,
+              "height": 26,
+              "azimuth": 60
+            }
+          },
+          "fov": 44,
+          "phases": [
+            [0, "old_temple"],
+            [0.14, "adobe_yard"],
+            [0.28, "new_temple_fill"],
+            [0.42, "new_temple"],
+            [0.56, "sol_first"],
+            [0.7, "sol_second"],
+            [0.84, "renovation"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "anchor": "site",
+              "dx": -6,
+              "dz": 22,
+              "toDx": 4,
+              "toDz": -6,
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.36,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 104,
+              "height": 46,
+              "azimuth": 128
+            },
+            "to": {
+              "dist": 88,
+              "height": 38,
+              "azimuth": 114
+            }
+          },
+          "fov": 44,
+          "phases": [[0, "renovation"]],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "comunidad",
+          "seconds": 3.6,
+          "time": 0.3,
+          "phases": [[0, "old_temple"]],
+          "eye": [
+            [119, 13, 235],
+            [114, 11, 230]
+          ],
+          "look": [
+            [96, 3, 210],
+            [96, 3, 210]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [104, 222],
+              "to": [98, 214],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "TU COMUNIDAD LEVANTARÁ LAS HUACAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "compuerta",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [[0, "old_temple"]],
+          "objectives": {
+            "through": "obj_canal"
+          },
+          "canal": "open",
+          "canalAt": 0.35,
+          "eye": [
+            [144, 10, 199],
+            [142, 9, 196]
+          ],
+          "look": [
+            [135, 1, 160],
+            [135, 1, 160]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [138, 180],
+              "to": [136, 172],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "ABRE LA COMPUERTA DEL CANAL",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "chacras",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.4,
+          "phases": [[0, "old_temple"]],
+          "objectives": {
+            "through": "a1_campos"
+          },
+          "canal": "open",
+          "canalAt": 0,
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500,
+            "silver": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 9,
+              "at": [104, 182],
+              "to": [108, 176],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "farm",
+              "at": [102, 170],
+              "search": 10,
+              "from": 0.05,
+              "to": 0.8
+            },
+            {
+              "kind": "farm",
+              "at": [114, 172],
+              "search": 10,
+              "from": 0.15,
+              "to": 0.9
+            },
+            {
+              "kind": "farm",
+              "at": [108, 180],
+              "search": 10,
+              "from": 0.25,
+              "to": 0.95
+            }
+          ],
+          "rts": {
+            "at": [108, 177],
+            "to": [108, 174],
+            "height": [30, 27]
+          },
+          "texts": [
+            {
+              "str": "SIEMBRA CHACRAS REGADAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "arcilla",
+          "seconds": 2.8,
+          "time": 0.36,
+          "warmup": 2.5,
+          "phases": [[0, "adobe_yard"]],
+          "eye": [
+            [116, 5, 201],
+            [118, 4.5, 199]
+          ],
+          "look": [
+            [123.5, 1.5, 190.5],
+            [123.5, 1.5, 190.5]
+          ],
+          "fov": 40,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [126, 196],
+              "to": [123, 191],
+              "order": "gather",
+              "gather": "well"
+            }
+          ],
+          "texts": [
+            {
+              "str": "EXTRAE LA ARCILLA DEL VALLE",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "adobes",
+          "seconds": 2.8,
+          "time": 0.4,
+          "phases": [[0, "adobe_yard"]],
+          "eye": [
+            [243, 8, 157],
+            [240, 7, 154]
+          ],
+          "look": [
+            [226, 2, 140],
+            [226, 2, 140]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [232, 146],
+              "to": [227, 141],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "MOLDEA LOS ADOBES",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "luna",
+          "seconds": 3,
+          "time": 0.44,
+          "phases": [
+            [0, "new_temple_fill"],
+            [0.4, "new_temple"]
+          ],
+          "eye": [
+            [224, 22, 162],
+            [222, 20, 158]
+          ],
+          "look": [
+            [240, 6, 112],
+            [240, 6, 112]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "at": [214, 132],
+              "to": [216, 120],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "LEVANTA LA HUACA DE LA LUNA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "sol",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.46,
+          "phases": [
+            [0, "sol_first"],
+            [0.4, "sol_second"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "at": [150, 124],
+              "to": [152, 114],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "at": [164, 116],
+            "to": [166, 112],
+            "height": [54, 50]
+          },
+          "texts": [
+            {
+              "str": "AMPLÍA LA HUACA DEL SOL",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "talleres",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.5,
+          "phases": [[0, "sol_second"]],
+          "objectives": {
+            "through": "a3_taller_ceramica"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500,
+            "silver": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [186, 170],
+              "to": [188, 166],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "smelter",
+              "at": [188, 162],
+              "search": 8,
+              "from": 0.05,
+              "to": 0.9
+            }
+          ],
+          "rts": {
+            "at": [188, 159],
+            "to": [188, 157],
+            "height": [34, 31]
+          },
+          "texts": [
+            {
+              "str": "ABRE EL TALLER DE CERÁMICA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "frisos",
+          "seconds": 3,
+          "time": 0.62,
+          "phases": [
+            [0, "sol_second"],
+            [0.4, "renovation"]
+          ],
+          "eye": [
+            [197, 6.5, 121],
+            [199, 6, 119]
+          ],
+          "look": [
+            [219, 9, 112],
+            [219, 9, 112]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 4,
+              "at": [205, 121],
+              "to": [212, 116],
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [207, 125],
+              "to": [213, 119],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "RENUEVA LOS FRISOS DE LA LUNA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [196, 7, 124],
+              [198, 6.5, 121]
+            ],
+            "look": [
+              [221, 8, 112],
+              [221, 8, 112]
+            ],
+            "fov": 60
+          }
+        },
+        {
+          "name": "ceremonia",
+          "seconds": 3,
+          "time": 0.55,
+          "warmup": 2,
+          "phases": [[0, "renovation"]],
+          "eye": [
+            [199, 19, 149],
+            [199, 18, 146]
+          ],
+          "look": [
+            [199, 3, 114],
+            [199, 3, 114]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 30,
+              "at": [199, 130],
+              "to": [199, 116],
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 5,
+              "at": [204, 124],
+              "to": [206, 113],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "CELEBRA LA CEREMONIA EN LA PLAZA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "feria",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.6,
+          "phases": [[0, "renovation"]],
+          "objectives": {
+            "through": "a4_feria"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500,
+            "silver": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "objective",
+              "dx": -4,
+              "dz": 5,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "market",
+              "anchor": "objective",
+              "dx": 0,
+              "dz": 0,
+              "search": 18,
+              "from": 0.05,
+              "to": 0.9
+            }
+          ],
+          "rts": {
+            "anchor": "objective",
+            "dz": -3,
+            "toDz": -4,
+            "height": [28, 25]
+          },
+          "texts": [
+            {
+              "str": "ABRE LA PLAZA DE INTERCAMBIO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.6,
+          "phases": [[0, "renovation"]],
+          "eye": [
+            [134.9, 48, 211.7],
+            [174.5, 30, 187.4]
+          ],
+          "look": [
+            [198.4, 4, 121.6],
+            [198.4, 4, 121.6]
+          ],
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 30,
+              "at": [190, 150],
+              "to": [198, 118],
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 6,
+              "at": [204, 146],
+              "to": [202, 118],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "¿HASTA DÓNDE CRECERÁ TU CIUDAD?",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true,
+              "delay": 2.4
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 6,
+          "time": 0.66,
+          "phases": [[0, "renovation"]],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 44,
+              "height": 18,
+              "azimuth": 110,
+              "lookHeight": 5
+            },
+            "to": {
+              "dist": 105,
+              "height": 46,
+              "azimuth": 126,
+              "lookHeight": 5
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "anchor": "site",
+              "dx": -4,
+              "dz": 16,
+              "toDx": 2,
+              "toDz": -6,
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        }
+      ]
+    },
     "m_cusco_1536": {
       "number": 10,
       "act": "EL VIRREINATO",
