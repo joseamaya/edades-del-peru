@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joseamaya.github.io/edades-del-peru/sitemap.xml

@@ -156,6 +156,7 @@ All twenty released missions have a model-mission document. For the live status 
 | [`development/site-view-performance.md`](./development/site-view-performance.md) | Real-GPU site-view frame times, the D3 pass and its decision | Living |
 | [`ai-difficulty.md`](./ai-difficulty.md) | Why AI difficulty is not tuned with the AI-vs-AI mirror | Snapshot |
 | [`design/authoring-tools.md`](./design/authoring-tools.md) | Blender/GIMP versions, MCP setup, source layout, security and CI | Living |
+| [`design/seo.md`](./design/seo.md) | Canonical URL, metadata, sitemap/robots, OG image and official links | Living |
 | [`design/blender-art.md`](./design/blender-art.md) | Blender sources, export, ingestion, manifest and review | Living |
 | [`design/settlement-generator.md`](./design/settlement-generator.md) | Settlement layout design (core implemented; dropsites and defense deferred) | Approved (core implemented; extras deferred) |
 | [`design/prp-status.md`](./design/prp-status.md) | Map/architecture/landscape audit and building classification | Snapshot |

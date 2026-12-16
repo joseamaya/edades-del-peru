@@ -7,7 +7,15 @@ const DIST = path.join(ROOT, 'dist');
 // 40 MB since ADR 0009 (site kits; 28 MB in ADR 0008, 25 MB before).
 const TOTAL_LIMIT = 40 * 1024 * 1024;
 const ENTRY_GZIP_LIMIT = 600 * 1024;
-const REQUIRED_ROOT_FILES = ['LICENSE', 'ATTRIBUTION.md'];
+const REQUIRED_FILES = [
+  'LICENSE',
+  'ATTRIBUTION.md',
+  'favicon.svg',
+  'robots.txt',
+  'sitemap.xml',
+  'og/edades-del-peru.jpg',
+  'acerca/index.html',
+];
 
 function walk(dir) {
   const files = [];
@@ -74,9 +82,9 @@ console.log(
   `first play payload (loader + ${firstPlayFiles.size - 1} chunks): ${mb(firstPlayGzip)} MB gzip (informational)`,
 );
 
-for (const required of REQUIRED_ROOT_FILES) {
+for (const required of REQUIRED_FILES) {
   if (!fs.existsSync(path.join(DIST, required))) {
-    console.error(`missing ${required} in dist/ (the build must ship licence and attribution)`);
+    console.error(`missing ${required} in dist/ (the build must ship its public files)`);
     failed = true;
   }
 }
