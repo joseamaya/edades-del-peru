@@ -73,6 +73,14 @@ describe('mission deliveries', () => {
         heritageId: 'moche_nucleo_urbano',
         title: 'hand',
       },
+      {
+        id: 'hand2',
+        kind: 'deliver',
+        goods: { ceramica: 1, textil: 1 },
+        count: 1,
+        heritageId: 'moche_plaza',
+        title: 'hand2',
+      },
     ],
     triggers: [],
   };
@@ -92,20 +100,24 @@ describe('mission deliveries', () => {
   });
 
   it('hands a craft basket over once and keeps it across save/restore', () => {
-    const mission = crafted({ clay: 'completed', cloth: 'completed', hand: 'activo' });
+    const mission = crafted({ clay: 'completed', cloth: 'completed', hand: 'activo', hand2: 'activo' });
     expect(mission.recordGoodsDelivery('hand')).toBe(1);
     expect(mission.getObjectiveState('hand')).toBe('completed');
+    // The basket is spent: a second hand-over of the same batch cannot pay another objective.
     expect(mission.recordGoodsDelivery('hand')).toBe(0);
-
-    const loaded = new Mission(stubGame(), CRAFT, () => {});
-    loaded.applySave(mission.toSave());
-    expect(loaded.craftedGoods()).toEqual(
+    expect(mission.recordGoodsDelivery('hand2')).toBe(0);
+    expect(mission.craftedGoods()).toEqual(new Map());
+    expect(mission.producedGoods()).toEqual(
       new Map([
         ['ceramica', 1],
         ['textil', 1],
       ]),
     );
-    expect(loaded.recordGoodsDelivery('hand')).toBe(0);
+
+    const loaded = new Mission(stubGame(), CRAFT, () => {});
+    loaded.applySave(mission.toSave());
+    expect(loaded.craftedGoods()).toEqual(new Map());
+    expect(loaded.recordGoodsDelivery('hand2')).toBe(0);
   });
 
   it('drops the raw-material progress an older save carried on a craft hand-over', () => {
