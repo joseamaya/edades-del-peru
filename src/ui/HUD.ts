@@ -2183,6 +2183,19 @@ export class HUD {
     }
   }
 
+  /** Water left for the fields of a canal network: connected plots, capacity and the resulting share. */
+  private canalStatusLine(): string {
+    const capacity = this.game.missionLayout?.canal?.capacity;
+    if (!capacity) return '';
+    const demand = this.game.runtime.canalDemand();
+    const share = this.game.runtime.canalShare();
+    return `<span class="ed-certainty">💧 ${t('hud.heritage.waterStatus', {
+      demand,
+      capacity,
+      percent: Math.round(share * 100),
+    })}</span>`;
+  }
+
   private renderHeritagePanel(heritage: HeritageBuildingDef): void {
     const visited = this.game.isHeritageVisited(heritage.id);
     this.setDesc(
@@ -2192,12 +2205,20 @@ export class HUD {
         // How sure the reconstruction is: a line of the card, not a command tile (long texts overflowed it).
         `<span class="ed-certainty">📚 <b>${t('hud.heritage.certainty', { confidence: heritage.confidence })}</b> · ${
           visited ? t('hud.heritage.fieldRecord') : t('hud.heritage.fieldCard')
-        }</span>`,
+        }</span>` +
+        (heritage.operation === 'toggle-canal' ? this.canalStatusLine() : ''),
     );
     this.clearGrid();
     if (heritage.operation === 'toggle-canal') {
       const open = this.game.isCanalOpen();
       this.addCommand(open ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'), () => this.game.toggleCanal());
+      (this.game.missionLayout?.canal?.branches ?? []).forEach((branch, i) => {
+        const branchOpen = this.game.isCanalOpen(i);
+        this.addCommand(
+          t(branchOpen ? 'hud.heritage.closeBranch' : 'hud.heritage.openBranch', { name: branch.name }),
+          () => this.game.toggleCanalBranch(i),
+        );
+      });
     }
     // When the mission has an active hand-over at this monument, that button is the action: the
     // generic offer/trade button would repeat the same material with a different label.

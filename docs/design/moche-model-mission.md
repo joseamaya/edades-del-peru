@@ -21,12 +21,12 @@ Huacas de Moche: the mission keeps it to an optional frontier episode.
 Four acts on the model pattern, each a short chain of hidden goals revealed by the previous one. Both huacas
 are the player's work, as Caral's Pyramid Mayor is.
 
-| Act                             | Place                                     | Player action                                                                                                                                                      | Historical idea                                                                          |
-| ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| I · El valle y el agua          | Valley, river intake, canal               | Explore to the intake, open the gate, sow three irrigated plots, build the Depósito, store 400 food                                                                | Water is the valley's power and the canal is its infrastructure                          |
-| II · Los constructores de adobe | Clay bank, adobe yard, Luna, Sol          | Gather 100 clay, prepare the mud with 2 workers, stock 160 adobes / 80 wood / 120 food, fill the old Luna temple, raise the Templo Nuevo east of it, start the Sol | Marked adobes count communal work; each temple filled and encased the one before         |
-| III · La ciudad de las huacas   | Residential sector, workshop quarter, Sol | Raise 6 houses, open the ceramic and textile workshops, store 700 food, crown the Sol                                                                              | The urban core is a real economic centre, not decoration                                 |
-| IV · Poder e intercambio        | Luna friezes, plaza, urban core           | Renew the friezes, hold the ceremony, learn the Moche metallurgy, open the Plaza de intercambio, run the exchange with two caravans                                | Moche kept elite exchange with the sierra and other polities; its power later fragmented |
+| Act                             | Place                                     | Player action                                                                                                                                                                                                             | Historical idea                                                                          |
+| ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| I · El valle y el agua          | Valley, river intake, main canal, branch  | Explore to the intake, open the main gate, open the community acequia, sow three irrigated plots, build the Depósito, store 800 food                                                                                        | Water is the valley's power and the canal network is its infrastructure                 |
+| II · Los constructores de adobe | Clay bank, adobe yard, Luna, Sol          | Gather 100 clay, prepare the mud with 2 workers, stock 160 adobes / 80 wood / 120 food, fill the old Luna temple, raise the Templo Nuevo east of it, start the Sol                                                           | Marked adobes count communal work; each temple filled and encased the one before         |
+| III · La ciudad de las huacas   | Residential sector, workshop quarter, Sol | Raise 6 houses; open the ceramic workshop and fire a batch; open the textile workshop and weave a piece; open the city acequia and sow its southern fields; crown the Sol                                                         | The urban core is a real economic centre, not decoration                                 |
+| IV · Poder e intercambio        | Luna friezes, plaza, exchange post         | Renew the friezes, hold the ceremony, forge a metal piece and learn the Moche metallurgy, open the Plaza and the exchange post, run a caravan supply and hand the craft goods over at the urban core                            | Moche kept elite exchange with the sierra and other polities; its power later fragmented |
 
 Optional: visit the Huaca de la Luna (Act I); walk the adobe yard and the urban core (Act II); hold the
 sierra route against a Recuay band (Act IV, a documented frontier episode, not an invasion).
@@ -65,9 +65,15 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 
 ## Economy and units
 
-- **Water.** The canal is an authored path from the river intake past the huacas' west side into the fields
-  (`MissionCanal.path`), with the gate as the Act I mechanic (`canal_open`, heritage `moche_canal`) and an
-  irrigation reach of 14 m, so where the player sows along the trace matters.
+- **Water network.** The canal is an authored path from the river intake past the huacas' west side into
+  the fields (`MissionCanal.path`), with the gate as the Act I mechanic (`canal_open`, heritage
+  `moche_canal`) and an irrigation reach of 14 m, so where the player sows along the trace matters. Two
+  secondary acequias (`MissionCanal.branches`, each with its own sluice gate and `canal_open` objective)
+  feed the community's fields (Act I) and the city's southern sector (Act III). The river carries water
+  for `capacity` plots: every connected field beyond it lowers the irrigation share of all of them, so
+  opening a branch, sowing more fields or losing a field changes the harvest. There is no flow
+  simulation: the abstraction is a capacity/demand share, deterministic and save-safe. The canal card
+  lists each gate and the current share; the farm panel shows the resulting bonus.
 - **Adobe chain (Caral pattern, Moche material).** Clay is gathered from the clay bank (the `stone` resource
   slot of `well` nodes: there are no stone quarries for the huacas). The HUD and the node tooltip call the
   slot «Arcilla» here (`resourceNames`/`resourceIcons`), while the mission's titles speak of adobes. Three
@@ -84,17 +90,24 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 - **Works turns.** Luna fill (60 adobes, 20 wood), Templo Nuevo (80/30, 5 workers), Sol first body
   (60/20), Sol summit (80/30, 5 workers), frieze renovation (70/35, 5 workers). Quantities are game
   numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller.
-- **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`; the barracks is the
-  «Casa del guerrero», the arsenal the «Taller metalúrgico» and the market the «Plaza de intercambio».
-  They are representative: they keep the engine's generic dropsite functions under craft names, and the
-  "goods" are the workshop objectives that gate the exchange, not a separate goods ledger. The two
-  workshops share one ground spot, so the textile one opens only once the ceramic one stands.
-- **Exchange.** No silver hand-over: the exchange is a 20 s caravan hold (`UnitKind.CARAVAN`, 2 units) at the
-  urban core. The "basket" is the set of workshop objectives (ceramic, textile, metallurgy) plus the
-  ceremony and the Plaza de intercambio; the caravans themselves cost food and a little silver. No hidden
-  resource drain is charged on the final hold.
+- **Workshops.** The ceramic workshop is a `SMELTER` (a clay and firewood dropsite here), the textile one a
+  `SAWMILL` (fibre), the metal one an `ARSENAL` and the barracks the «Casa del guerrero»; the market is the
+  «Plaza de intercambio». Each craft has a work batch (`hold` with the workshop as its `store`) that really
+  consumes raw materials from the player's stores and returns the value of the worked goods: the chain is
+  raw material → workshop → batch → exchange → caravan route. The "goods" are still the engine's four
+  resources (the mission has no separate goods ledger), and silver is the game's generic token of value,
+  not a claim that Moche used money (the dossier says there was no documented Moche currency). The
+  ceramic workshop's firing pays for the textile one, and the textile workshop only opens once the
+  ceramic one has worked.
+- **Exchange.** Two mechanisms, both real: a caravan `supply` trip from the Plaza de intercambio to the
+  exchange post (the arrival unloads goods from the player's stores, and the origin market is checked),
+  and a `deliver` of craft goods at the urban core's field card. No hold is completed by waiting alone.
+  The exchange post is placed in the valley, clear of the Recuay camp's defensive ground, so the required
+  circuit cannot be destroyed by the optional frontier's AI.
 - **Recuay.** The camp is a scripted force (`enemy.economy: false`, `enemy.attacks: false`); its village
-  remains, but only the optional frontier trigger sends bands down the sierra route.
+  remains, but only the optional frontier trigger sends bands down the sierra route. The band fields the
+  Recuay warrior (`RECUAY_WARRIOR`) and a hondero. The required exchange post sits in the valley, outside
+  the camp's defensive ground: the frontier is a choice, never a tax on the caravan circuit.
 - Moche workers, warriors and hondero (ranged) units; `UnitKind.MUSKETEER` is the project's legacy ranged
   id and renders as a hondero with a sling, not a firearm. No bow, no firearms, horses or engines.
 - The narrator is an anonymous **Voz de los valles moche**: no Moche or Recuay ruler is known, so the mission
@@ -110,29 +123,32 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 
 ## Tutorial
 
-Thirteen non-blocking steps: the canal, the plots, the Depósito, the clay, the mud turn, the stockpile, the
-Luna's two turns, the Sol's first body, the city's houses and workshops, the Sol's summit, the renovation and
-the exchange. The historical context stays in the briefing, the chapter cards and the Codex.
+Eighteen non-blocking steps: the canal, the community acequia, the plots, the Depósito, the clay, the mud
+turn, the stockpile, the Luna's two turns, the Sol's first body, the city's houses, the two workshop batches,
+the city acequia and its fields, the Sol's summit, the renovation, the metal batch and the exchange. The historical context stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
 
-- Data: `tests/moche-acts.test.ts` (the four acts, the adobe chain, the Luna and Sol turns, the workshops,
-  the exchange and the transformation), `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`,
+- Data: `tests/moche-acts.test.ts` (the four acts, the adobe chain, the Luna and Sol turns, the workshop
+  batches, the exchange and the transformation), `tests/moche-water.test.ts` (branch reach, finite flow
+  and demand share), `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`,
   `tests/authored-sites.test.ts`, `tests/moche-architecture-kit.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
-- E2E: `moche-campaign.spec.ts` (site, four acts, field cards, tutorial), `campaign-playtest.spec.ts` (real
-  orders, no cheats) and `save-campaign.spec.ts` (the canal, a partial adobe turn and the site phase
-  round-trip). `campaign-completable.spec.ts` follows the shared contract.
+- E2E: `moche-campaign.spec.ts` (site, branch gates, a real caravan exchange, four acts, field cards,
+  tutorial), `campaign-playtest.spec.ts` (real orders, no cheats) and `save-campaign.spec.ts` (the main
+  gate and a branch gate, a partial adobe turn and the site phase round-trip).
+  `campaign-completable.spec.ts` follows the shared contract.
 - `SAVE_VERSION` 40 rejects older m3 saves (their objectives and phases are gone); `REPLAY_VERSION` 84.
 - Bench: `scripts/bench_scene.mjs` measures the opening and the huacas plaza; `yarn bench:check`.
 
 ## Pacing
 
-The real-command bot plays the four acts with ordinary orders (plots, clay and mud, the Luna and Sol turns,
-the city's houses and workshops, the renovation, the metallurgy and the caravans' exchange) and reaches the
-ending in about **72 min** of simulated time on the software renderer; `campaign-playtest.spec.ts` locks it
-between 12 and 150 min. The bot hauls inefficiently and the model pattern's 30–40 min band is a human
-target, not claimed here: the human path has not been measured. Caral's bot takes ~27 min.
+The real-command bot plays the four acts with ordinary orders (the two acequias, plots, clay and mud, the
+Luna and Sol turns, the city's houses and workshop batches, the southern fields, the renovation, the metal
+batch, the two markets and the caravan supply) and reaches the ending within the band
+`campaign-playtest.spec.ts` locks (30–110 simulated minutes on the software renderer). The bot hauls
+inefficiently and the model pattern's 30–40 min band is a human target, not claimed here: the human path
+has not been measured. Caral's bot takes ~27 min.
 
 ## Performance
 

@@ -279,8 +279,10 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.toggleCanal();
     g.update(1 / 60, 0);
     // Acts I are played in campaign-playtest: land the save in the Luna's first adobe turn.
-    for (const id of ['a1_campos', 'a1_deposito', 'a1_comida', 'a2_arcilla', 'a2_barro', 'a2_acopio'])
+    for (const id of ['a1_acequia', 'a1_campos', 'a1_deposito', 'a1_comida', 'a2_arcilla', 'a2_barro', 'a2_acopio'])
       g.mission.objState.set(id, 'completed');
+    // The network's branch gate is part of the saved state too.
+    g.toggleCanalBranch(0);
     g.setSitePhase('adobe_yard');
     g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
     const base = g.playerCenter(0) as { x: number; z: number };
@@ -306,12 +308,14 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.saveMatch();
     return {
       canal: g.isCanalOpen(),
+      branch: g.isCanalOpen(0),
       work: g.mission.getObjectiveProgress('a2_luna_relleno'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       phase: g.sitePhase,
     };
   });
   expect(before.canal).toBe(true);
+  expect(before.branch).toBe(true);
   expect(before.work?.current).toBeGreaterThan(0);
   expect(before.phase).toBe('adobe_yard');
   expect(before.tutorialStep).not.toBeNull();
@@ -330,6 +334,7 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.loop.stop();
     return {
       canal: g.isCanalOpen(),
+      branch: g.isCanalOpen(0),
       work: g.mission.getObjectiveProgress('a2_luna_relleno'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       phase: g.sitePhase,

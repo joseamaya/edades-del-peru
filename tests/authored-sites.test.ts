@@ -409,6 +409,7 @@ describe('authored campaign sites', () => {
     ]);
     expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
       'canal',
+      'acequia',
       'campos',
       'deposito',
       'arcilla',
@@ -418,8 +419,12 @@ describe('authored campaign sites', () => {
       'luna_nuevo',
       'sol',
       'ciudad',
+      'ceramica',
+      'textil',
+      'acequia_ciudad',
       'sol_cima',
       'renovacion',
+      'metal',
       'trade',
     ]);
     expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual([

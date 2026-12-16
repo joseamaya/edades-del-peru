@@ -111,6 +111,50 @@ export class RuntimeController {
     this.game.audio.uiClick?.();
   }
 
+  /** Water demand cache for the canal network (-1 = recompute). */
+  private canalDemandCache = -1;
+
+  /** Best raw irrigation strength (0..1) at a point from the open traces, before the water share. */
+  canalReachAt(x: number, z: number): number {
+    const spec = this.game.missionLayout?.canal;
+    if (!spec?.irrigation) return 0;
+    const reach = spec.irrigationReach ?? CANAL_IRRIGATION_REACH;
+    let best = 0;
+    const path = this.game.canalPath;
+    if (path && path.length >= 2) best = canalIrrigationAt(path, x, z, reach);
+    this.game.canalBranchPaths.forEach((branchPath, i) => {
+      if (!this.game.canalBranchOpen[i] || branchPath.length < 2) return;
+      best = Math.max(best, canalIrrigationAt(branchPath, x, z, spec.branches?.[i]?.irrigationReach ?? reach));
+    });
+    return best;
+  }
+
+  /** Farms connected to the open network: the water demand, in plot units. */
+  canalDemand(): number {
+    if (!this.game.missionLayout?.canal?.capacity) return 0;
+    if (this.canalDemandCache >= 0) return this.canalDemandCache;
+    let count = 0;
+    for (const b of this.game.buildings.values()) {
+      if (!b.isFarm || b.dead || b.owner !== 0) continue;
+      if (this.canalReachAt(b.pos.x, b.pos.z) > 0) count++;
+    }
+    this.canalDemandCache = count;
+    return count;
+  }
+
+  /** The farm set or a gate changed: the next demand read recounts. */
+  invalidateCanalDemand(): void {
+    this.canalDemandCache = -1;
+  }
+
+  /** Share of the irrigation each connected plot gets: 1 while the capacity covers the demand. */
+  canalShare(): number {
+    const capacity = this.game.missionLayout?.canal?.capacity;
+    if (!capacity || capacity <= 0) return 1;
+    const demand = this.canalDemand();
+    return demand <= capacity ? 1 : capacity / demand;
+  }
+
   authoredCanalAt(x: number, z: number): number {
     const spec = this.game.missionLayout?.canal;
     if (!spec?.irrigation) return 0;
@@ -118,7 +162,8 @@ export class RuntimeController {
     if (path && path.length >= 2) {
       if (!this.game.canalOpen) return 0;
       if ((this.game.environment.drought ?? 0) >= CANAL_DRY_DROUGHT) return 0;
-      return canalIrrigationAt(path, x, z, spec.irrigationReach);
+      const reach = this.canalReachAt(x, z);
+      return reach > 0 ? reach * this.canalShare() : 0;
     }
     if (!this.game.canalOpen || !this.game.canalSite) return 0;
     const yaw = spec.yaw ?? 0;
@@ -130,30 +175,46 @@ export class RuntimeController {
     return Math.max(0, 1 - Math.abs(across) / (spec.irrigationReach ?? CANAL_IRRIGATION_REACH));
   }
 
+  private applyCanalWater(water: THREE.Mesh | null, flowing: boolean, authored: boolean): void {
+    if (!water) return;
+    const material = water.material as THREE.MeshStandardMaterial;
+    material.opacity = flowing ? 0.82 : authored ? 0.32 : 0.38;
+    material.color.setHex(flowing ? 0x2f6f7a : 0x5c4a33);
+    material.transparent = true;
+    material.needsUpdate = true;
+  }
+
   updateCanalVisual(): void {
-    if (!this.game.canalWater) return;
-    const material = this.game.canalWater.material as THREE.MeshStandardMaterial;
     const authored = !!this.game.canalPath;
     const drought = this.game.environment.drought ?? 0;
     const wet = this.game.environment.wet_season ?? 0;
     const flowing = authored
       ? drought < CANAL_DRY_DROUGHT && (this.game.canalOpen || wet > CANAL_WET_FLOW)
       : this.game.canalOpen;
-    material.opacity = flowing ? 0.82 : authored ? 0.32 : 0.38;
-    material.color.setHex(flowing ? 0x2f6f7a : 0x5c4a33);
-    material.transparent = true;
-    material.needsUpdate = true;
+    this.applyCanalWater(this.game.canalWater, flowing, authored);
     this.game.aylluSite?.setIrrigated(flowing);
     if (this.game.canalGate) {
       if (authored) this.game.canalGate.visible = !flowing;
       else this.game.canalGate.position.y = this.game.canalOpen ? 1.55 : 0.8;
     }
+    this.game.canalBranchWater.forEach((water, i) => {
+      const branchFlowing = this.game.canalOpen && this.game.canalBranchOpen[i] && drought < CANAL_DRY_DROUGHT;
+      this.applyCanalWater(water, branchFlowing, true);
+      const gate = this.game.canalBranchGates[i];
+      if (gate) gate.visible = !branchFlowing;
+    });
   }
 
   /** Scroll the acequia's ripples while the gate is open; visual only, no simulation state. */
   updateCanalFlow(dt: number): void {
-    const water = this.game.canalWater;
-    if (!water || !this.game.canalOpen) return;
+    if (this.game.canalOpen) this.scrollCanalWater(this.game.canalWater, dt);
+    this.game.canalBranchWater.forEach((water, i) => {
+      if (this.game.canalBranchOpen[i]) this.scrollCanalWater(water, dt);
+    });
+  }
+
+  private scrollCanalWater(water: THREE.Mesh | null, dt: number): void {
+    if (!water) return;
     const material = water.material as THREE.MeshStandardMaterial;
     const ripple = material.normalMap;
     if (!ripple) return;
@@ -167,6 +228,10 @@ export class RuntimeController {
   applySnapshot(data: SaveData): void {
     this.game.rng.setState(data.rngState);
     this.game.canalOpen = data.canalOpen ?? this.game.canalOpen;
+    if (data.canalBranches) {
+      this.game.canalBranchOpen = this.game.canalBranchPaths.map((_, i) => data.canalBranches?.[i] ?? false);
+    }
+    this.invalidateCanalDemand();
     if (data.sitePhase) {
       this.game.setSitePhase(data.sitePhase);
       this.game.sitePhaseRestored = true;
@@ -1288,8 +1353,10 @@ export class RuntimeController {
         this.game.units.delete(id);
       }
     }
+    let lostFarm = false;
     for (const [id, b] of this.game.buildings) {
       if (b.dead) {
+        if (b.isFarm) lostFarm = true;
         const h = this.game.obstacleHandles.get(b.id);
         if (h) {
           if (h.gate) this.game.pathfinder.removeGate(h as { x: number; z: number; radius: number; owners: number[] });
@@ -1300,6 +1367,11 @@ export class RuntimeController {
         this.game.terrain.clearWear(b.pos.x, b.pos.z, b.radius * 1.6);
         this.game.buildings.delete(id);
       }
+    }
+    // A lost field frees its share of the canal for the ones still standing.
+    if (lostFarm) {
+      this.invalidateCanalDemand();
+      this.game.refreshFarmYields();
     }
     for (const [id, n] of this.game.resourceNodes) {
       if (n.dead) {

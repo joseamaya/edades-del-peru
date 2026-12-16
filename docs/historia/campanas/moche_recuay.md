@@ -28,16 +28,18 @@
   un abanico irrigado con canales, campos y bancos de arcilla; la terraza plana de las Huacas; el Cerro
   Blanco detrás de la Huaca de la Luna; la quebrada seca y la ruta de la sierra al sureste. La misión corre
   en 320 m: el transecto de 256 m se estira ×1.25 y el sitio, el río y el canal se recomponen con él.
-- **En el juego**: base en el suroeste del valle, sitio autorado de las Huacas del Sol y de la Luna y canal
-  operable con trazado desde la toma del río hasta los campos. Cuatro actos:
-  1. **El valle y el agua**: explorar, abrir la compuerta, sembrar tres chacras, construir el Depósito y
-     guardar comida.
+- **En el juego**: base en el suroeste del valle, sitio autorado de las Huacas del Sol y de la Luna y red de
+  acequias operable con trazado desde la toma del río hasta los campos (canal principal y dos acequias
+  secundarias con compuerta propia, que comparten un caudal finito). Cuatro actos:
+  1. **El valle y el agua**: explorar, abrir la compuerta principal y la acequia de la comunidad, sembrar
+     tres chacras regadas, construir el Depósito y guardar comida.
   2. **Los constructores de adobe**: extraer arcilla, preparar barro y moldear, reunir adobes, madera y
      comida, y levantar el relleno de la Luna, el Templo Nuevo al este del Viejo y el primer cuerpo de la Sol.
-  3. **La ciudad de las huacas**: viviendas en el sector residencial, talleres de cerámica y textil,
-     excedente almacenado y la cima de la Sol.
-  4. **Poder e intercambio**: renovar frisos, ceremonia en la plaza, metalurgia, Plaza de intercambio y la
-     canasta de bienes llevada al núcleo con caravanas; después, la transformación ambiental y social.
+  3. **La ciudad de las huacas**: viviendas en el sector residencial, hornada de cerámica, pieza textil,
+     acequia de la ciudad con sus chacras del sur y la cima de la Sol.
+  4. **Poder e intercambio**: renovar frisos, ceremonia en la plaza, pieza metalúrgica y metalurgia, Plaza de
+     intercambio y puesto de trueque, caravana con bienes reales y entrega de la cerámica y los adobes en el
+     núcleo urbano; después, la transformación ambiental y social.
   El combate recuay es un **episodio fronterizo opcional** del acto IV, no el eje de la campaña.
 - **Secuencia de las huacas**: el Templo Viejo de la Luna está en uso al inicio; el relleno lo cubre y el
   Templo Nuevo se levanta **al este**, en la misma ladera del Cerro Blanco, tras el episodio climático de

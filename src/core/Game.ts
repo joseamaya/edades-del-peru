@@ -241,6 +241,13 @@ export class Game {
   canalWater: THREE.Mesh | null = null;
   canalGate: THREE.Mesh | null = null;
   canalOpen = false;
+  /** World-space traces of the secondary acequias, in layout order. */
+  canalBranchPaths: { x: number; z: number }[][] = [];
+  /** Whether each secondary acequia's gate is open (saved). */
+  canalBranchOpen: boolean[] = [];
+  /** Water and gate meshes per secondary acequia (visual state follows the gate). */
+  canalBranchWater: (THREE.Mesh | null)[] = [];
+  canalBranchGates: (THREE.Mesh | null)[] = [];
   scenarioDecor: THREE.Group | null = null;
   /** Decorative historical landmark of the map (visual only), if any. */
   landmark: THREE.Group | null = null;
@@ -620,6 +627,50 @@ export class Game {
     location.reload();
   };
 
+  /**
+   * Resolve the authored canal network into world traces. Shared by the graphical and the headless
+   * world, so a probe or a bench sees the same acequias (and the same field placement rules).
+   */
+  private initCanalTraces(): void {
+    const canal = this.missionLayout?.canal;
+    if (!canal) return;
+    const size = this.settings.mapSize;
+    let cx = canal.x * size;
+    let cz = canal.z * size;
+    if (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)) {
+      for (let r = 3; r <= 18 && (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)); r += 3) {
+        for (let a = 0; a < 16; a++) {
+          const ang = (a / 16) * Math.PI * 2;
+          const nx = canal.x * size + Math.cos(ang) * r;
+          const nz = canal.z * size + Math.sin(ang) * r;
+          if (!this.terrain.isWater(nx, nz) && !this.terrain.isBeach(nx, nz)) {
+            cx = nx;
+            cz = nz;
+            break;
+          }
+        }
+      }
+    }
+    this.canalSite = { x: cx, z: cz };
+    this.canalPath = canal.path
+      ? smoothPolyline(
+          canal.path.map((p) => ({ x: p.x * size, z: p.z * size })),
+          2,
+        )
+      : null;
+    this.canalOpen = canal.initiallyOpen ?? false;
+    const branches = canal.branches ?? [];
+    this.canalBranchPaths = branches.map((branch) =>
+      smoothPolyline(
+        branch.path.map((p) => ({ x: p.x * size, z: p.z * size })),
+        2,
+      ),
+    );
+    this.canalBranchOpen = branches.map((branch) => branch.initiallyOpen ?? false);
+    this.canalBranchWater = branches.map(() => null);
+    this.canalBranchGates = branches.map(() => null);
+  }
+
   private initWorld(): void {
     if (this.headless) {
       this.initHeadlessWorld();
@@ -668,33 +719,7 @@ export class Game {
         fords,
       });
     }
-    const canal = this.missionLayout?.canal;
-    if (canal) {
-      let cx = canal.x * s.mapSize;
-      let cz = canal.z * s.mapSize;
-      if (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)) {
-        for (let r = 3; r <= 18 && (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)); r += 3) {
-          for (let a = 0; a < 16; a++) {
-            const ang = (a / 16) * Math.PI * 2;
-            const nx = canal.x * s.mapSize + Math.cos(ang) * r;
-            const nz = canal.z * s.mapSize + Math.sin(ang) * r;
-            if (!this.terrain.isWater(nx, nz) && !this.terrain.isBeach(nx, nz)) {
-              cx = nx;
-              cz = nz;
-              break;
-            }
-          }
-        }
-      }
-      this.canalSite = { x: cx, z: cz };
-      this.canalPath = canal.path
-        ? smoothPolyline(
-            canal.path.map((p) => ({ x: p.x * s.mapSize, z: p.z * s.mapSize })),
-            2,
-          )
-        : null;
-      this.canalOpen = canal.initiallyOpen ?? false;
-    }
+    this.initCanalTraces();
     const departure = this.missionLayout?.departure;
     if (departure) this.departureSite = { x: departure.x * s.mapSize, z: departure.z * s.mapSize };
     this.sky = new Sky(this.scene);
@@ -878,6 +903,7 @@ export class Game {
     );
     this.fow = new Fow(s.mapSize, 128);
     this.startSpots = this.planStartSpots();
+    this.initCanalTraces();
     if (!this.pendingSnapshot) this.world.spawnResources();
   }
 
@@ -1027,6 +1053,11 @@ export class Game {
     if (this.canalPath) {
       const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
       if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(width) + CANAL_PROP_MARGIN) return true;
+    }
+    for (const [i, path] of this.canalBranchPaths.entries()) {
+      const width =
+        this.missionLayout?.canal?.branches?.[i]?.width ?? this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
+      if (distanceToPath(x, z, path) < canalEdgeHalfWidth(width) + CANAL_PROP_MARGIN) return true;
     }
     for (const field of this.caralValleyPlan?.fields ?? []) {
       const radius = field.size / 2 + VALLEY_FIELD_MARGIN;
@@ -2087,6 +2118,7 @@ export class Game {
     const drops = this.missionDef?.buildingDropTypes?.[b.kind];
     if (drops) b.dropTypes = [...drops];
     this.buildings.set(b.id, b);
+    if (b.isFarm) this.runtime.invalidateCanalDemand();
     if (!this.headless) {
       this.terrain.paintWear(b.pos.x, b.pos.z, b.radius * 1.6, 0.9);
       this.groundCover?.excludeCircle(b.pos.x, b.pos.z, b.radius + 0.7);
@@ -2188,11 +2220,12 @@ export class Game {
     if (!this.spendResource(0, stats.cost)) return null;
     const b = new Building(kind, 0, this.players[0].era);
     b.pos.set(x, this.terrain.getHeight(x, z), z);
-    this.applyTerrainFarmYield(b);
     this.attachBuilding(b);
     b.beginConstruction();
     if (BUILDING_DEFS[kind].instant && !this.missionDef?.labouredBuildings?.includes(kind)) b.completeInstantly();
     this.addBuilding(b);
+    // After registering it: the plot counts toward the canal's demand when its own yield is read.
+    this.applyTerrainFarmYield(b);
     this.registerObstacle(b);
     return b;
   }
@@ -2220,8 +2253,10 @@ export class Game {
     });
   }
 
-  isCanalOpen(): boolean {
-    return this.canalOpen;
+  /** Gate state of the main canal, or of one secondary acequia (`branch` index). */
+  isCanalOpen(branch?: number): boolean {
+    if (branch === undefined) return this.canalOpen;
+    return this.canalBranchOpen[branch] ?? false;
   }
 
   /** Shallow ford over the site's river: walkable water that links both banks (Caral's Supe). */
@@ -2262,6 +2297,7 @@ export class Game {
       return this.canalOpen;
     }
     this.canalOpen = !this.canalOpen;
+    this.runtime.invalidateCanalDemand();
     this.updateCanalVisual();
     this.refreshFarmYields();
     const irrigation = this.missionLayout?.canal?.irrigation !== false;
@@ -2273,6 +2309,28 @@ export class Game {
         };
     this.hud?.showToast(messages[this.canalOpen ? 'open' : 'closed'], this.canalOpen ? 'success' : 'info');
     return this.canalOpen;
+  }
+
+  /** Open or close one secondary acequia's sluice gate. */
+  toggleCanalBranch(index: number): boolean {
+    const branch = this.missionLayout?.canal?.branches?.[index];
+    if (!branch || !this.canalBranchPaths[index]) return this.isCanalOpen(index);
+    const locked = branch.lockedUntilObjective;
+    const lockState = locked ? this.mission?.getObjectiveState(locked) : 'activo';
+    if (lockState !== 'activo' && lockState !== 'completed') {
+      this.hud?.showToast(this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
+      return this.isCanalOpen(index);
+    }
+    this.canalBranchOpen[index] = !this.canalBranchOpen[index];
+    this.runtime.invalidateCanalDemand();
+    this.updateCanalVisual();
+    this.refreshFarmYields();
+    const open = this.canalBranchOpen[index];
+    this.hud?.showToast(
+      t(open ? 'hud.toast.branchOpen' : 'hud.toast.branchClosed', { name: branch.name }),
+      open ? 'success' : 'info',
+    );
+    return open;
   }
 
   trainUnit(buildingId: number, unit: UnitKind): boolean {
@@ -2710,6 +2768,11 @@ export class Game {
     if (this.canalPath) {
       const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
       if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(width) + r) return false;
+    }
+    for (const [i, path] of this.canalBranchPaths.entries()) {
+      const width =
+        this.missionLayout?.canal?.branches?.[i]?.width ?? this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
+      if (distanceToPath(x, z, path) < canalEdgeHalfWidth(width) + r) return false;
     }
     if (this.siteBlocksConstruction(x, z, r, kind)) return false;
     for (let dx = -r; dx <= r; dx += 1.2) {

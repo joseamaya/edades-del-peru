@@ -44,6 +44,25 @@ export interface MissionSetpiece {
  * `base` fixes the player's starting center; `setpiece` adds a source-backed
  * scenery composition; `terrain` carves the documented local landforms.
  */
+/**
+ * A secondary acequia fed by the mission's main canal, with its own sluice gate. The gate starts
+ * closed; opening it connects another field sector to the same water.
+ */
+export interface MissionCanalBranch {
+  /** Player-facing name of the sector the branch waters (the gate's button on the canal card). */
+  name: string;
+  /** Normalized polyline from the main canal into the field sector. */
+  path: MissionAnchor[];
+  /** Channel width in world units; defaults to the main canal's. */
+  width?: number;
+  /** Irrigation reach in metres; defaults to the main canal's. */
+  irrigationReach?: number;
+  /** Initial gate state; defaults to closed. */
+  initiallyOpen?: boolean;
+  /** Objective that must be active before the gate answers, like the main canal's lock. */
+  lockedUntilObjective?: string;
+}
+
 export interface MissionCanal {
   /** Optional documented place-name for authored layouts. */
   name?: string;
@@ -76,6 +95,14 @@ export interface MissionCanal {
   lockedHint?: string;
   /** Optional heritage field card exposed by clicking the canal. */
   heritageId?: HeritageBuildingId;
+  /** Secondary acequias fed by the main canal, each with its own gate. */
+  branches?: MissionCanalBranch[];
+  /**
+   * Water the network carries at full river level, in watered-plot equivalents. When the farms
+   * connected to the open network need more, every one of them shares what there is. Omit for
+   * no limit (the single-canal missions keep their behaviour).
+   */
+  capacity?: number;
 }
 
 export interface MissionRoad {
@@ -391,6 +418,11 @@ export interface ObjectiveDef {
    */
   leadKind?: UnitKind;
   buildingKind?: BuildingKind;
+  /**
+   * `canal_open`/`canal_closed` only: one secondary acequia's gate (index in `layout.canal.branches`)
+   * instead of the main canal's.
+   */
+  branch?: number;
   resource?: keyof Resources;
   /**
    * `supply` only: goods a caravan unloads from the player's stores at each counted arrival. The trip counts
