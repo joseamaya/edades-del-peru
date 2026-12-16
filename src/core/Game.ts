@@ -131,6 +131,7 @@ import { tutorialForMission } from '../campaign/defs/tutorials';
 import { PlayerCommand, Replay, ReplayPlayer, ReplayRecorder } from '../game/replay';
 import { MatchStatsCollector } from '../game/matchStats';
 import { applyMarketTrade, createMarketState, marketQuote, type MarketQuote, type MarketState } from '../game/market';
+import { roadSpeedFactor, type RoadSegment } from '../game/missionRoads';
 import { getMission } from '../campaign/defs/campaign';
 import type { MissionDef, MissionAtmosphere, MissionLayout, MissionLabel, MissionPoint } from '../campaign/types';
 import { reservedPlotAt, seatStartsWithBase } from '../campaign/types';
@@ -202,6 +203,8 @@ export class Game {
   /** Authored scenario config (base, terrain, setpiece), if any. */
   readonly missionDef?: MissionDef;
   readonly missionLayout?: MissionLayout;
+  /** Authored mission roads in world metres, cached for the caravan road bonus. */
+  private roadSegments: RoadSegment[] | null = null;
   /** Authored site definition resolved from the mission layout. */
   readonly siteDef?: AuthoredSiteDef;
   setpiecePlan: CaralCityPlan | null = null;
@@ -1051,7 +1054,20 @@ export class Game {
     return { x: ref.x + p.dx, z: ref.z + p.dz };
   }
 
-  /** Draw the mission's visual road network; no pathfinding or gameplay effect. */
+  /**
+   * Caravan speed multiplier at a point: the authored mission roads are the state's infrastructure, so
+   * goods move faster on them. Resolved lazily, once the base and the site exist.
+   */
+  roadSpeedAt(x: number, z: number): number {
+    if (!this.roadSegments) {
+      this.roadSegments = (this.missionLayout?.roads ?? []).map((road) => ({
+        from: this.resolveMissionPoint(road.from),
+        to: this.resolveMissionPoint(road.to),
+      }));
+    }
+    return roadSpeedFactor(this.roadSegments, x, z);
+  }
+
   registerObstacle(b: Building): void {
     const stats = getBuildingStats(b.kind, b.era);
     if (b.kind === BuildingKind.GATE) {

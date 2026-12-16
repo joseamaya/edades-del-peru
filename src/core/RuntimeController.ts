@@ -294,6 +294,7 @@ export class RuntimeController {
       isWalkable: (x, z, owner) => this.game.pathfinder.isWalkable(x, z, owner),
       segmentWalkable: (ax, az, bx, bz, owner) => this.game.pathfinder.segmentWalkable(ax, az, bx, bz, owner),
       isWater: (x, z) => this.game.pathfinder.isWaterAt(x, z),
+      roadSpeedAt: (x, z) => this.game.roadSpeedAt(x, z),
       nearestWalkable: (x, z, fromX?, fromZ?) => {
         const component =
           fromX === undefined || fromZ === undefined ? 0 : this.game.pathfinder.componentAt(fromX, fromZ);
