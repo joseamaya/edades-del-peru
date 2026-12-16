@@ -122,14 +122,17 @@ export class RuntimeController {
     let best = 0;
     const path = this.game.canalPath;
     if (path && path.length >= 2) best = canalIrrigationAt(path, x, z, reach);
-    this.game.canalBranchPaths.forEach((branchPath, i) => {
-      if (!this.game.canalBranchOpen[i] || branchPath.length < 2) return;
-      best = Math.max(best, canalIrrigationAt(branchPath, x, z, spec.branches?.[i]?.irrigationReach ?? reach));
+    this.game.canalBranches.forEach((branch, i) => {
+      if (!branch.open || branch.path.length < 2) return;
+      best = Math.max(best, canalIrrigationAt(branch.path, x, z, spec.branches?.[i]?.irrigationReach ?? reach));
     });
     return best;
   }
 
-  /** Farms connected to the open network: the water demand, in plot units. */
+  /**
+   * Farms fed by the open acequia traces, in plot units: the water demand. The main gate decides
+   * whether water actually flows; a closed branch is left out because its fields get none.
+   */
   canalDemand(): number {
     if (!this.game.missionLayout?.canal?.capacity) return 0;
     if (this.canalDemandCache >= 0) return this.canalDemandCache;
@@ -197,19 +200,18 @@ export class RuntimeController {
       if (authored) this.game.canalGate.visible = !flowing;
       else this.game.canalGate.position.y = this.game.canalOpen ? 1.55 : 0.8;
     }
-    this.game.canalBranchWater.forEach((water, i) => {
-      const branchFlowing = this.game.canalOpen && this.game.canalBranchOpen[i] && drought < CANAL_DRY_DROUGHT;
-      this.applyCanalWater(water, branchFlowing, true);
-      const gate = this.game.canalBranchGates[i];
-      if (gate) gate.visible = !branchFlowing;
+    this.game.canalBranches.forEach((branch) => {
+      const branchFlowing = this.game.canalOpen && branch.open && drought < CANAL_DRY_DROUGHT;
+      this.applyCanalWater(branch.water, branchFlowing, true);
+      if (branch.gate) branch.gate.visible = !branchFlowing;
     });
   }
 
   /** Scroll the acequia's ripples while the gate is open; visual only, no simulation state. */
   updateCanalFlow(dt: number): void {
     if (this.game.canalOpen) this.scrollCanalWater(this.game.canalWater, dt);
-    this.game.canalBranchWater.forEach((water, i) => {
-      if (this.game.canalBranchOpen[i]) this.scrollCanalWater(water, dt);
+    this.game.canalBranches.forEach((branch) => {
+      if (branch.open) this.scrollCanalWater(branch.water, dt);
     });
   }
 
@@ -229,7 +231,9 @@ export class RuntimeController {
     this.game.rng.setState(data.rngState);
     this.game.canalOpen = data.canalOpen ?? this.game.canalOpen;
     if (data.canalBranches) {
-      this.game.canalBranchOpen = this.game.canalBranchPaths.map((_, i) => data.canalBranches?.[i] ?? false);
+      this.game.canalBranches.forEach((branch, i) => {
+        branch.open = data.canalBranches?.[i] ?? false;
+      });
     }
     this.invalidateCanalDemand();
     if (data.sitePhase) {
@@ -1369,10 +1373,7 @@ export class RuntimeController {
       }
     }
     // A lost field frees its share of the canal for the ones still standing.
-    if (lostFarm) {
-      this.invalidateCanalDemand();
-      this.game.refreshFarmYields();
-    }
+    if (lostFarm) this.game.refreshCanalWater();
     for (const [id, n] of this.game.resourceNodes) {
       if (n.dead) {
         const h = this.game.obstacleHandles.get(n.id);

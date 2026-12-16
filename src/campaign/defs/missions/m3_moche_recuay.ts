@@ -41,8 +41,8 @@ const MOCHE_ACEQUIA_CIUDAD = [
   { x: 0.53, z: 0.5 },
 ] as const;
 // The middle of each branch, where its fields count.
-const MOCHE_BRANCH_COMUNIDAD = { x: 0.34, z: 0.54 } as const;
-const MOCHE_BRANCH_CIUDAD = { x: 0.48, z: 0.53 } as const;
+const MOCHE_BRANCH_COMUNIDAD = MOCHE_ACEQUIA_COMUNIDAD[2];
+const MOCHE_BRANCH_CIUDAD = MOCHE_ACEQUIA_CIUDAD[2];
 // The clay bank in the irrigated fan west of the huacas: earth for the moulded adobes, far from the
 // optional sierra frontier so the adobe crews are not raided while the player ignores that episode.
 const MOCHE_CLAY = { x: 0.45, z: 0.65 } as const;
@@ -53,15 +53,21 @@ const MOCHE_HOUSE_ZONE = { x: 0.48, z: 0.52, rx: 0.055, rz: 0.065 } as const;
 const MOCHE_WORKSHOPS = { x: 0.6, z: 0.5 } as const;
 // The exchange plaza on the valley edge south of the site keepout (a market cannot rise inside it).
 const MOCHE_FERIA = { x: 0.6, z: 0.58 } as const;
-// Reserved plots for the ceramic and textile workshops (world metres), clear of the urban blockers.
-const MOCHE_WORKSHOP_PLOTS = [
-  { x: 188, z: 162, w: 12, d: 12, label: 'Solar reservado para el taller de cerámica', allows: BuildingKind.SMELTER },
-  { x: 205, z: 160, w: 12, d: 12, label: 'Solar reservado para el taller textil', allows: BuildingKind.SAWMILL },
-  { x: 205, z: 177, w: 12, d: 12, label: 'Solar reservado para el taller metalúrgico', allows: BuildingKind.ARSENAL },
-] as const;
+// Reserved plots for the ceramic, textile and metal workshops (world metres), clear of the urban blockers.
 const MOCHE_CERAMICA = { x: 188, z: 162 } as const;
 const MOCHE_TEXTIL = { x: 205, z: 160 } as const;
 const MOCHE_METAL = { x: 205, z: 177 } as const;
+const MOCHE_WORKSHOP_PLOTS = [
+  {
+    ...MOCHE_CERAMICA,
+    w: 12,
+    d: 12,
+    label: 'Solar reservado para el taller de cerámica',
+    allows: BuildingKind.SMELTER,
+  },
+  { ...MOCHE_TEXTIL, w: 12, d: 12, label: 'Solar reservado para el taller textil', allows: BuildingKind.SAWMILL },
+  { ...MOCHE_METAL, w: 12, d: 12, label: 'Solar reservado para el taller metalúrgico', allows: BuildingKind.ARSENAL },
+] as const;
 // The sierra route, where the optional frontier episode plays; the Recuay camp sits beyond it.
 const MOCHE_ENEMY_ANCHOR = { x: 0.82, z: 0.72 } as const;
 const MOCHE_FRONTIER = { x: 0.74, z: 0.66 } as const;
@@ -73,6 +79,8 @@ const MOCHE_SOL_WORKS = { x: MOCHE_HUACA_SOL_ANCHOR.x - mocheLength(15), z: MOCH
 
 /** World metres of a map fraction, for the anchors that are not heritage points. */
 const world = (p: { x: number; z: number }) => ({ x: p.x * MOCHE_MAP_SIZE, z: p.z * MOCHE_MAP_SIZE });
+/** A normalized point as an absolute objective anchor. */
+const objectiveAt = (p: { x: number; z: number }) => ({ dx: p.x * MOCHE_MAP_SIZE, dz: p.z * MOCHE_MAP_SIZE });
 /** Map fraction of a world point, for the layout fields authored in metres. */
 const fraction = (p: { x: number; z: number }) => ({ x: p.x / MOCHE_MAP_SIZE, z: p.z / MOCHE_MAP_SIZE });
 const MOCHE_CLAY_AT = world(MOCHE_CLAY);
@@ -223,8 +231,8 @@ export const m3MocheRecuay: MissionDef = {
       initiallyOpen: false,
       irrigation: true,
       heritageId: 'moche_canal',
-      // The river carries water for six fully watered plots: more fields than that share it.
-      capacity: 6,
+      // The river carries water for four fully watered plots: more fields than that share it.
+      capacity: 4,
       branches: [
         {
           name: 'Acequia de la comunidad',
@@ -366,10 +374,7 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'canal_open',
       branch: 0,
       // The branch's intake, where its gate opens off the main canal.
-      pos: {
-        dx: MOCHE_ACEQUIA_COMUNIDAD[0].x * MOCHE_MAP_SIZE,
-        dz: MOCHE_ACEQUIA_COMUNIDAD[0].z * MOCHE_MAP_SIZE,
-      },
+      pos: objectiveAt(MOCHE_ACEQUIA_COMUNIDAD[0]),
       radius: mocheLength(10),
       hidden: true,
       requires: 'obj_canal',
@@ -380,9 +385,9 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.FARM,
       count: 3,
-      // On the community branch: the ring matches where the acequia really waters.
-      pos: { dx: MOCHE_BRANCH_COMUNIDAD.x * MOCHE_MAP_SIZE, dz: MOCHE_BRANCH_COMUNIDAD.z * MOCHE_MAP_SIZE },
-      radius: mocheLength(24),
+      // On the community branch: the ring is the acequia's reach, so every plot in it is watered.
+      pos: objectiveAt(MOCHE_BRANCH_COMUNIDAD),
+      radius: mocheLength(14),
       hidden: true,
       requires: 'a1_acequia',
       title: 'Acto I · Siembra tres chacras regadas junto a la acequia',
@@ -557,10 +562,7 @@ export const m3MocheRecuay: MissionDef = {
       id: 'a3_acequia',
       kind: 'canal_open',
       branch: 1,
-      pos: {
-        dx: MOCHE_ACEQUIA_CIUDAD[0].x * MOCHE_MAP_SIZE,
-        dz: MOCHE_ACEQUIA_CIUDAD[0].z * MOCHE_MAP_SIZE,
-      },
+      pos: objectiveAt(MOCHE_ACEQUIA_CIUDAD[0]),
       radius: mocheLength(10),
       hidden: true,
       requires: 'a3_viviendas',
@@ -571,8 +573,8 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.FARM,
       count: 2,
-      pos: { dx: MOCHE_BRANCH_CIUDAD.x * MOCHE_MAP_SIZE, dz: MOCHE_BRANCH_CIUDAD.z * MOCHE_MAP_SIZE },
-      radius: mocheLength(22),
+      pos: objectiveAt(MOCHE_BRANCH_CIUDAD),
+      radius: mocheLength(16),
       hidden: true,
       requires: 'a3_acequia',
       title: 'Acto III · Siembra dos chacras en el sector sur, regadas por la nueva acequia',
@@ -1017,7 +1019,6 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_metal_lote',
       condition: { type: 'objective', objectiveId: 'a4_metal_lote', state: 'completed' },
       effects: [
-        { type: 'resources', player: 0, amount: { silver: 40 } },
         {
           type: 'dialogue',
           text: 'La pieza de metal está forjada y pule las porras de cobre arsenical. El taller puede enseñar la metalurgia moche.',

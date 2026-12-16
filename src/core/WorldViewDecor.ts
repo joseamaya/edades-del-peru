@@ -1987,19 +1987,19 @@ export class WorldViewDecor {
     this.game.canalWater = main.water;
     this.game.canalGate = main.gate;
     (spec.branches ?? []).forEach((branch, i) => {
-      const branchPath = this.game.canalBranchPaths[i];
-      if (!branchPath || branchPath.length < 2) return;
-      const branchGeometry = buildCanalGeometry(branchPath, branch.width ?? width, heightAt);
+      const state = this.game.canalBranches[i];
+      if (!state || state.path.length < 2) return;
+      const branchGeometry = buildCanalGeometry(state.path, branch.width ?? width, heightAt);
       if (!branchGeometry) return;
       const meshes = this.canalMeshes(branchGeometry, `_${i}`);
       group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate);
-      this.game.canalBranchWater[i] = meshes.water;
-      this.game.canalBranchGates[i] = meshes.gate;
+      state.water = meshes.water;
+      state.gate = meshes.gate;
     });
     return true;
   }
 
-  /** Legacy straight canal for missions that have not authored a trace yet (m3, m6). */
+  /** Legacy straight canal for missions that have not authored a trace (m6). */
   private spawnStraightCanal(group: THREE.Group, spec: MissionCanal): void {
     const site = this.game.canalSite!;
     const length = spec.length ?? 24;

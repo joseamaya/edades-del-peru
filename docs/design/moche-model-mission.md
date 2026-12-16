@@ -16,6 +16,28 @@ workshops for the city and goods for the exchange. Recuay is a contemporary high
 attested armed component on the southern frontier (Lau 2004; Proulx 1982; Wilson 1988), not an invader of the
 Huacas de Moche: the mission keeps it to an optional frontier episode.
 
+## Audit (2026-12) and what changed
+
+Before this pass the mission had a real adobe and monument economy, but several systems were only
+representational:
+
+- The canal was one trace with one binary gate. `a1_campos` counted plots up to 52.5 m from the canal
+  while irrigation reached 17.5 m, so the goal could be met with unwatered fields, and the gate was never
+  touched again.
+- The ceramic and textile «workshops» were renamed dropsites with no production (the ceramic one did
+  not even accept clay); the metallurgy was a +10 % attack technology.
+- The exchange was a 20 s caravan hold that consumed nothing, and the market never took part.
+- Three «store food» goals and two build-count goals padded Act III; the drought only arrived after the
+  exchange.
+
+This pass adds a branch network with a finite shared flow, moves the field goals inside the real reach,
+gives each workshop a batch that consumes raw materials, replaces the fake hold with a caravan supply
+and a craft hand-over, and re-cuts the acts around those mechanics. The flow is a capacity/demand share,
+not a flow simulation, and it is uniform among connected plots: what differentiates a field is its
+distance to the trace, whether its branch is open, and the season. A separate goods ledger and district
+bonuses were left out on purpose: they would be new systems duplicating the four-resource economy and the
+existing dropsite/route logic.
+
 ## Acts
 
 Four acts on the model pattern, each a short chain of hidden goals revealed by the previous one. Both huacas

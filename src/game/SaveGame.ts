@@ -35,7 +35,7 @@ export function serializeGame(game: Game): SaveData {
     camera: { x: target.x, z: target.z, zoom: cam.getZoom(), yaw: cam.getYaw() },
     fog: game.fow.serialize(),
     canalOpen: game.isCanalOpen(),
-    canalBranches: game.canalBranchOpen.length > 0 ? [...game.canalBranchOpen] : undefined,
+    canalBranches: game.canalBranches.length > 0 ? game.canalBranches.map((branch) => branch.open) : undefined,
     sitePhase: game.sitePhase,
     siteBuilds: [...game.siteBuilds],
     environment: { ...game.environment },

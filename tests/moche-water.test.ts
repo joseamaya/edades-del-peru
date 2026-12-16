@@ -16,16 +16,16 @@ describe('Moche irrigation network', () => {
     const game = headlessMission('m3_moche_recuay');
     try {
       expect(game.missionLayout?.canal?.branches?.length).toBe(2);
-      expect(game.canalBranchPaths).toHaveLength(2);
-      const trace = game.canalBranchPaths[0];
+      expect(game.canalBranches).toHaveLength(2);
+      const trace = game.canalBranches[0].path;
       const point = trace[trace.length - 1];
       game.canalOpen = true;
-      game.canalBranchOpen[0] = true;
+      game.canalBranches[0].open = true;
       expect(game.runtime.authoredCanalAt(point.x, point.z)).toBeGreaterThan(0.9);
-      game.canalBranchOpen[0] = false;
+      game.canalBranches[0].open = false;
       expect(game.runtime.authoredCanalAt(point.x, point.z)).toBe(0);
       // The main canal alone does not reach the branch's far end.
-      game.canalBranchOpen[0] = true;
+      game.canalBranches[0].open = true;
       game.canalOpen = false;
       expect(game.runtime.authoredCanalAt(point.x, point.z)).toBe(0);
     } finally {
@@ -40,16 +40,19 @@ describe('Moche irrigation network', () => {
       const capacity = game.missionLayout?.canal?.capacity ?? 0;
       expect(capacity).toBeGreaterThan(0);
       game.canalOpen = true;
-      game.canalBranchOpen[0] = true;
-      const point = game.canalBranchPaths[0][1];
+      game.canalBranches[0].open = true;
+      const point = game.canalBranches[0].path[1];
       for (let i = 0; i < capacity; i++) addFarm(game, point.x + i * 0.2, point.z);
       game.runtime.invalidateCanalDemand();
       expect(game.runtime.canalDemand()).toBe(capacity);
       expect(game.runtime.canalShare()).toBe(1);
+      // The share reaches the farm's own yield, not just the network bookkeeping.
+      const watered = game.farmYieldAt(point.x, point.z);
       for (let i = 0; i < capacity; i++) addFarm(game, point.x + i * 0.2, point.z + 0.4);
       game.runtime.invalidateCanalDemand();
       expect(game.runtime.canalDemand()).toBe(capacity * 2);
       expect(game.runtime.canalShare()).toBeCloseTo(0.5, 5);
+      expect(game.farmYieldAt(point.x, point.z)).toBeLessThan(watered);
       // A field far from every trace does not drink from the network.
       addFarm(game, 10, 10);
       game.runtime.invalidateCanalDemand();
