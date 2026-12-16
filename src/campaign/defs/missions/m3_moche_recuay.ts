@@ -340,9 +340,12 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.CENTER]: ['food', 'wood'],
     [BuildingKind.MARKET]: ['food', 'wood', 'stone'],
-    // The ceramic workshop takes the clay and firewood it works; the textile one takes fibre.
+    // The ceramic workshop takes the clay and firewood it works; the textile one takes fibre; the metal one
+    // its ore and charcoal. Cotton fibre is the engine's plant-fibre slot (`wood`), as in Caral: the game has
+    // no separate fibre resource and the Moche dossier documents cotton at the loom.
     [BuildingKind.SMELTER]: ['stone', 'wood'],
     [BuildingKind.SAWMILL]: ['wood'],
+    [BuildingKind.ARSENAL]: ['silver', 'wood'],
   },
   buildingNames: {
     [BuildingKind.ARSENAL]: 'Taller metalúrgico',
@@ -355,6 +358,9 @@ export const m3MocheRecuay: MissionDef = {
   // The huacas are adobe: the stone slot is the clay bank, so the HUD and the node tooltip say so.
   resourceNames: { stone: 'Arcilla' },
   resourceIcons: { stone: '🧱' },
+  // The workshops' finished goods. They are not resources: each one is the completed work turn that made it
+  // (`yields`), and the exchange basket only checks that all three exist. No second inventory is stored.
+  goodNames: { ceramica: 'cerámica', textil: 'textil', metal: 'pieza de metal' },
   objectives: [
     // --- Act I: the valley and its water ---
     {
@@ -529,6 +535,7 @@ export const m3MocheRecuay: MissionDef = {
       minUnits: 2,
       // The workshop is the store the crew works from: clay and firewood become pottery.
       consume: { resource: 'food', perSecond: 1, store: BuildingKind.SMELTER, materials: { stone: 40, wood: 20 } },
+      yields: { good: 'ceramica' },
       hidden: true,
       requires: 'a3_taller_ceramica',
       title: 'Acto III · Hornea una hornada de cerámica con arcilla y leña',
@@ -553,10 +560,13 @@ export const m3MocheRecuay: MissionDef = {
       time: 12,
       unitKind: UnitKind.WORKER,
       minUnits: 2,
+      // The loom works cotton: the engine has one plant-fibre slot (`wood`), the same abstraction Caral
+      // uses for its cotton nets. The product is a named good, not a resource.
       consume: { resource: 'food', perSecond: 1, store: BuildingKind.SAWMILL, materials: { wood: 40 } },
+      yields: { good: 'textil' },
       hidden: true,
       requires: 'a3_taller_textil',
-      title: 'Acto III · Teje una pieza textil con la fibra del taller',
+      title: 'Acto III · Teje una pieza textil con fibra de algodón',
     },
     {
       id: 'a3_acequia',
@@ -656,10 +666,13 @@ export const m3MocheRecuay: MissionDef = {
       time: 18,
       unitKind: UnitKind.WORKER,
       minUnits: 3,
-      consume: { resource: 'food', perSecond: 1, store: BuildingKind.ARSENAL, materials: { silver: 30, stone: 20 } },
+      // Silver is the metal; wood stands for the charcoal. Clay is not the ore a smith works, even
+      // where this mission's stone slot is named Arcilla.
+      consume: { resource: 'food', perSecond: 1, store: BuildingKind.ARSENAL, materials: { silver: 30, wood: 20 } },
+      yields: { good: 'metal' },
       hidden: true,
       requires: 'a4_renovacion',
-      title: 'Acto IV · Forja una pieza de metal en el taller metalúrgico',
+      title: 'Acto IV · Forja una pieza de metal con plata y carbón en el taller metalúrgico',
     },
     {
       id: 'a4_metalurgia',
@@ -686,16 +699,17 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a4_entregar_bienes',
       kind: 'deliver',
-      resource: 'stone',
-      count: 100,
-      step: 50,
+      // The workshops' basket, not a resource: the hand-over checks that each batch really exists.
+      goods: { ceramica: 1, textil: 1, metal: 1 },
+      count: 1,
       heritageId: 'moche_nucleo_urbano',
       // The hand-over happens at the urban core's card; the ring is not drawn for a deliver, but
       // the point documents where the carrier must stand.
       pos: { dx: MOCHE_URBAN_CORE.x, dz: MOCHE_URBAN_CORE.z },
       hidden: true,
       requires: 'a4_llevar_comida',
-      title: 'Acto IV · Entrega la cerámica y los adobes en el núcleo urbano para el intercambio',
+      requiresAll: ['a3_ceramica_lote', 'a3_textil_lote', 'a4_metal_lote'],
+      title: 'Acto IV · Entrega en el núcleo urbano la cerámica, el textil y la pieza de metal',
     },
     {
       id: 'a4_transformacion',
@@ -893,10 +907,12 @@ export const m3MocheRecuay: MissionDef = {
       id: 't_ceramica_lote',
       condition: { type: 'objective', objectiveId: 'a3_ceramica_lote', state: 'completed' },
       effects: [
+        // The surplus is sold at the plaza: silver is the market value, while the batch itself is
+        // recorded as the ceramic good (`yields`).
         { type: 'resources', player: 0, amount: { silver: 60 } },
         {
           type: 'dialogue',
-          text: 'La hornada sale del taller. Vasijas para guardar y para intercambiar: el barrio de talleres puede abrir el taller textil.',
+          text: 'La hornada sale del taller y queda guardada como cerámica; el excedente se vende en la plaza. Vasijas para guardar y para intercambiar: el barrio de talleres puede abrir el taller textil.',
         },
         { type: 'objective', objectiveId: 'a3_taller_textil', state: 'activate', announce: true },
       ],
@@ -919,7 +935,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 50 } },
         {
           type: 'dialogue',
-          text: 'La pieza textil está lista para el intercambio. Con la ciudad en pie, la Sol puede coronar su cima.',
+          text: 'La pieza textil queda guardada para el intercambio y su excedente se vende. Con la ciudad en pie, la Sol puede coronar su cima.',
         },
       ],
     },
@@ -1010,7 +1026,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La primera caravana descargó víveres. Lleva ahora la cerámica y los adobes al núcleo urbano: el intercambio es de ida y vuelta.',
+          text: 'La primera caravana descargó víveres. Lleva ahora al núcleo urbano la cerámica, el textil y la pieza de metal: el intercambio es de ida y vuelta.',
         },
         { type: 'objective', objectiveId: 'a4_entregar_bienes', state: 'activate', announce: true },
       ],
@@ -1021,7 +1037,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La pieza de metal está forjada y pule las porras de cobre arsenical. El taller puede enseñar la metalurgia moche.',
+          text: 'La pieza de metal está forjada y se guarda con la cerámica y el textil para el intercambio. El taller puede enseñar la metalurgia moche.',
         },
         { type: 'objective', objectiveId: 'a4_metalurgia', state: 'activate', announce: true },
       ],
@@ -1033,7 +1049,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 80, wood: 40 } },
         {
           type: 'dialogue',
-          text: 'La sierra responde con metal y madera. Cerámica, textiles y adobes fueron y volvieron otros bienes, y el centro moche vive su apogeo.',
+          text: 'La sierra responde con metal y madera. La cerámica, el textil y la pieza de metal fueron y volvieron otros bienes, y el centro moche vive su apogeo.',
         },
         { type: 'environment', event: 'drought' },
         { type: 'site_phase', phase: 'late' },

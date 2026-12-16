@@ -694,6 +694,8 @@ export class Mission {
       case 'build':
         return this.builtProgress(o) >= (o.count ?? 1) ? 'win' : 'ok';
       case 'deliver':
+        // A craft hand-over counts its basket, and only when the workshops' goods really exist.
+        if (o.goods) return (this.delivered.get(o.id) ?? 0) > 0 && this.goodsReady(o) ? 'win' : 'ok';
         return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
       case 'supply':
         return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
@@ -1237,6 +1239,54 @@ export class Mission {
     return recorded;
   }
 
+  /**
+   * Finished goods the completed work turns have produced. A good is not a resource and has no store of its
+   * own: it is read back from the `yields` objective that made it, whose state the save already carries. A
+   * restored save therefore cannot duplicate it, and a repeated objective cannot produce it twice.
+   */
+  craftedGoods(): Map<string, number> {
+    const goods = new Map<string, number>();
+    for (const o of this.def.objectives) {
+      if (!o.yields || this.objState.get(o.id) !== 'completed') continue;
+      goods.set(o.yields.good, (goods.get(o.yields.good) ?? 0) + (o.yields.amount ?? 1));
+    }
+    return goods;
+  }
+
+  /** Each good a basket needs with the stock the workshops have produced. */
+  goodsStock(basket: Record<string, number>): { good: string; have: number; need: number }[] {
+    const stock = this.craftedGoods();
+    return Object.entries(basket).map(([good, need]) => ({ good, have: stock.get(good) ?? 0, need }));
+  }
+
+  /** Each good a basket needs with the stock and the shortfall (empty when the basket is ready). */
+  goodsShortfall(basket: Record<string, number>): { good: string; have: number; need: number }[] {
+    return this.goodsStock(basket).filter((g) => g.have < g.need);
+  }
+
+  /** Whether every good of a hand-over basket has been produced. */
+  goodsReady(o: ObjectiveDef): boolean {
+    return !!o.goods && this.goodsShortfall(o.goods).length === 0;
+  }
+
+  /**
+   * Record a craft hand-over at a field card: the basket of a `deliver` objective whose goods the workshops
+   * produced. Nothing moves in the four-resource economy and the basket is not spent from a stock (the goods
+   * are the completed work turns themselves), so one objective can hand it over exactly once, even across a
+   * save and restore.
+   */
+  recordGoodsDelivery(objectiveId: string): number {
+    const o = this.objective(objectiveId);
+    if (!o || o.kind !== 'deliver' || !o.goods) return 0;
+    if (this.objState.get(o.id) !== 'activo') return 0;
+    if ((this.delivered.get(o.id) ?? 0) > 0) return 0;
+    if (!this.goodsReady(o)) return 0;
+    this.delivered.set(o.id, 1);
+    this.complete(o.id);
+    this.checkAllComplete();
+    return 1;
+  }
+
   /** The active `deliver` objective a field card collects materials for, if any. */
   /**
    * The barter a heritage partner offers (a `deliver` objective with `returns`): open once its objective is
@@ -1489,6 +1539,7 @@ export class Mission {
           current: Math.min(this.delivered.get(o.id) ?? 0, o.count ?? 0),
           target: o.count ?? 0,
           format: 'count',
+          ...(o.goods ? { goods: this.goodsStock(o.goods) } : {}),
         };
       case 'supply':
         return {
@@ -1600,6 +1651,13 @@ export class Mission {
     this.stalledHolds.clear();
     this.deferredActivations = new Map(s.deferredActivations ?? []);
     this.delivered = new Map(s.delivered ?? []);
+    // A craft hand-over counts a basket, not raw materials. A save from before the change may carry stone
+    // progress on it: drop that progress (the goods themselves are read from the completed work turns, so a
+    // batch already finished is not lost) instead of letting it win the basket without the goods.
+    for (const o of this.def.objectives) {
+      if (o.kind !== 'deliver' || !o.goods || this.objState.get(o.id) === 'completed') continue;
+      this.delivered.set(o.id, 0);
+    }
     this.battleGroups.applySave(s.battleGroups);
     this.battleGroups.applyBodies(s.waveBodies);
     this.game.setVisitedHeritage(s.heritage ?? []);

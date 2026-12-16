@@ -34,9 +34,11 @@ This pass adds a branch network with a finite shared flow, moves the field goals
 gives each workshop a batch that consumes raw materials, replaces the fake hold with a caravan supply
 and a craft hand-over, and re-cuts the acts around those mechanics. The flow is a capacity/demand share,
 not a flow simulation, and it is uniform among connected plots: what differentiates a field is its
-distance to the trace, whether its branch is open, and the season. A separate goods ledger and district
-bonuses were left out on purpose: they would be new systems duplicating the four-resource economy and the
-existing dropsite/route logic.
+distance to the trace, whether its branch is open, and the season. The workshops' products are named
+goods (`ObjectiveDef.yields`) read back from the completed work turn, not a second inventory:
+`Mission.craftedGoods()` derives the basket from the objective state the save already carries, so a
+restored save cannot duplicate it. District bonuses were left out on purpose: they would duplicate the
+four-resource economy.
 
 ## Acts
 
@@ -112,18 +114,22 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 - **Works turns.** Luna fill (60 adobes, 20 wood), Templo Nuevo (80/30, 5 workers), Sol first body
   (60/20), Sol summit (80/30, 5 workers), frieze renovation (70/35, 5 workers). Quantities are game
   numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller.
-- **Workshops.** The ceramic workshop is a `SMELTER` (a clay and firewood dropsite here), the textile one a
-  `SAWMILL` (fibre), the metal one an `ARSENAL` and the barracks the «Casa del guerrero»; the market is the
-  «Plaza de intercambio». Each craft has a work batch (`hold` with the workshop as its `store`) that really
-  consumes raw materials from the player's stores and returns the value of the worked goods: the chain is
-  raw material → workshop → batch → exchange → caravan route. The "goods" are still the engine's four
-  resources (the mission has no separate goods ledger), and silver is the game's generic token of value,
-  not a claim that Moche used money (the dossier says there was no documented Moche currency). The
-  ceramic workshop's firing pays for the textile one, and the textile workshop only opens once the
-  ceramic one has worked.
+- **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`, the metal one an
+  `ARSENAL` and the barracks the «Casa del guerrero»; the market is the «Plaza de intercambio». Each craft
+  has a work batch (`hold` with the workshop as its `store`) that consumes raw materials from the player's
+  stores: clay and firewood for pottery, cotton fibre for textiles, silver and charcoal for metal. Cotton
+  is the engine's plant-fibre slot (`wood`), the same abstraction Caral documents for its nets, and the
+  clay slot is never a metal input, even here where it is named Arcilla. Each batch names its product
+  (`yields`), and the product is read back from the completed objective instead of stored twice:
+  `Mission.craftedGoods()` is the basket. Silver is the game's metal, not a claim that Moche used money
+  (the dossier says there was no documented Moche currency); the batches' surplus is sold at the plaza for
+  the silver a caravan costs, and that sale is not the product. The ceramic workshop's firing opens the
+  textile one.
 - **Exchange.** Two mechanisms, both real: a caravan `supply` trip from the Plaza de intercambio to the
   exchange post (the arrival unloads goods from the player's stores, and the origin market is checked),
-  and a `deliver` of craft goods at the urban core's field card. No hold is completed by waiting alone.
+  and a goods hand-over at the urban core's field card: the `deliver` takes the basket of ceramic,
+  textile and metal, refuses it until each workshop turn exists, and completes once. No hold is
+  completed by waiting alone, and no raw resource stands in for the basket.
   The exchange post is placed in the valley, clear of the Recuay camp's defensive ground, so the required
   circuit cannot be destroyed by the optional frontier's AI.
 - **Recuay.** The camp is a scripted force (`enemy.economy: false`, `enemy.attacks: false`); its village

@@ -90,7 +90,9 @@ for (const mis of COMPLETABLE_MISSIONS) {
               } else g.players[0].resources[o.resource ?? 'food'] = o.count ?? 0;
               break;
             case 'deliver':
-              m.recordDelivery(o.resource ?? 'food', o.count ?? 0);
+              // A craft basket is handed over only when its work turns produced the goods.
+              if (o.goods) m.recordGoodsDelivery(o.id);
+              else m.recordDelivery(o.resource ?? 'food', o.count ?? 0);
               break;
             case 'supply': {
               // A caravan arrival unloads goods from the stores into the centre, from the authored origin.

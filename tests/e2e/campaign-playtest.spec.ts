@@ -2091,15 +2091,16 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       return state(objective);
     };
     const supplyFood = supplyTrip('a4_llevar_comida');
-    // The craft goods are handed over at the urban core's field card (the elite exchange).
+    // The workshop basket is handed over at the urban core's field card (the elite exchange). The
+    // hand-over takes the goods the three work turns produced, not a resource gathered on the way.
     const coreAt = at('a4_entregar_bienes');
     const carrier = workers()[0];
     if (carrier && !carrier.dead) order(carrier, { kind: 'move', target: coreAt });
     bot.run(30);
+    const craftGoods = [...m.craftedGoods().entries()];
     let deliverWait = 0;
     while (state('a4_entregar_bienes') !== 'completed' && deliverWait < 300 && !bot.ended()) {
-      stock({ stone: 60 });
-      bot.deliver('moche_nucleo_urbano');
+      bot.deliver('moche_nucleo_urbano', 'Entregar bienes');
       bot.run(4);
       deliverWait += 4;
     }
@@ -2134,6 +2135,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       post: postBuilt,
       supplyFood,
       supplyGoods,
+      craftGoods,
       minutes: Math.round(bot.time() / 6) / 10,
       won: m.won as boolean | null,
     };
@@ -2166,6 +2168,11 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.plaza, JSON.stringify(out)).toBe('completed');
   expect(out.post, JSON.stringify(out)).toBe('completed');
   expect(out.supplyFood, JSON.stringify(out)).toBe('completed');
+  expect(out.craftGoods, JSON.stringify(out)).toEqual([
+    ['ceramica', 1],
+    ['textil', 1],
+    ['metal', 1],
+  ]);
   expect(out.supplyGoods, JSON.stringify(out)).toBe('completed');
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min` });

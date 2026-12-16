@@ -19,6 +19,8 @@ export interface DeliveryGate {
   reason: 'away' | 'short' | null;
   /** How much of `resource` is still missing when `reason` is `short`. */
   missing: number;
+  /** A craft hand-over's basket: each finished good, its stock and what it needs. */
+  goods?: { good: string; have: number; need: number }[];
 }
 
 /** Selection, focus, formation and heritage/assembly helpers. */
@@ -117,13 +119,34 @@ export class SelectionController {
   deliverToHeritage(id: HeritageBuildingId): boolean {
     const mission: Mission | null = this.game.mission;
     const delivery = mission?.activeDeliveryFor(id);
-    if (!delivery?.def.resource) return false;
+    if (!delivery) return false;
     const { def } = delivery;
-    return this.handOver('construct', def.resource!, this.deliveryGate(id).amount, {
+    if (def.goods) return this.handOverGoods(def);
+    if (!def.resource) return false;
+    return this.handOver('construct', def.resource, this.deliveryGate(id).amount, {
       at: this.deliveryAnchor(def),
       radius: def.radius ?? 18,
       heritageId: id,
     });
+  }
+
+  /**
+   * Hand a workshop basket over at a field card. No resource moves: the goods are the completed work turns
+   * themselves, and the mission records the basket once.
+   */
+  private handOverGoods(def: ObjectiveDef): boolean {
+    if (!this.workerNear(this.deliveryAnchor(def), def.radius ?? 18)) {
+      this.game.hud?.showToast(t('hud.heritage.deliverAway'), 'warning');
+      return false;
+    }
+    const recorded = this.game.mission?.recordGoodsDelivery(def.id) ?? 0;
+    if (recorded <= 0) {
+      this.game.hud?.showToast(t('hud.heritage.deliverGoodsShort'), 'warning');
+      return false;
+    }
+    this.game.hud?.showToast(t('hud.heritage.deliverGoodsDone'), 'success');
+    this.game.audio.uiClick?.();
+    return true;
   }
 
   /**
@@ -201,7 +224,19 @@ export class SelectionController {
   deliveryGate(id: HeritageBuildingId): DeliveryGate {
     const delivery = this.game.mission?.activeDeliveryFor(id);
     const def = delivery?.def;
-    if (!delivery || !def?.resource) return { ok: false, amount: 0, resource: null, reason: null, missing: 0 };
+    if (!delivery || !def) return { ok: false, amount: 0, resource: null, reason: null, missing: 0 };
+    // A craft hand-over takes the workshops' basket, not a resource: it is ready when every good exists
+    // and a worker stands at the card.
+    if (def.goods) {
+      const goods = this.game.mission!.goodsStock(def.goods);
+      const short = goods.filter((g) => g.have < g.need);
+      const missing = short.reduce((n, g) => n + (g.need - g.have), 0);
+      if (!this.workerNear(this.deliveryAnchor(def), def.radius ?? 18))
+        return { ok: false, amount: 1, resource: null, reason: 'away', missing, goods };
+      if (short.length) return { ok: false, amount: 1, resource: null, reason: 'short', missing, goods };
+      return { ok: true, amount: 1, resource: null, reason: null, missing: 0, goods };
+    }
+    if (!def.resource) return { ok: false, amount: 0, resource: null, reason: null, missing: 0 };
     const resource = def.resource;
     const amount = Math.min(def.step ?? 50, (def.count ?? 0) - delivery.delivered);
     if (amount <= 0) return { ok: false, amount: 0, resource, reason: null, missing: 0 };

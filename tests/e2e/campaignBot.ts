@@ -7,8 +7,8 @@ export interface CampaignBot {
   /** Send each unit to a live node of `resource`, nearest to `near` (or to the unit). */
   gather(ids: number[], resource: string, near?: { x: number; z: number }): void;
   build(ids: number[], entityId: number): void;
-  /** Select the monument and press its field card's «Entregar materiales» (needs `installHeritageClick`). */
-  deliver(id: string): boolean;
+  /** Select the monument and press its field card's hand-over command (needs `installHeritageClick`). */
+  deliver(id: string, labelSource?: string): boolean;
   /** Queue a technology at the first owned building that accepts it. */
   research(tech: string): boolean;
   /** Select a monument on the map and press its HUD command (`Visitar` by default). */
@@ -97,15 +97,15 @@ export async function installCampaignBot(page: Page): Promise<void> {
           g.executeCommand({ kind: 'order', unitIds: [id], order: { kind: 'build', entityId }, clear: true }, false);
         }
       },
-      deliver(id: string): boolean {
+      deliver(id: string, labelSource = 'Entregar materiales'): boolean {
         // The card's button is disabled while no worker stands at the site or the treasury is short; a
         // click would find no command, so the gate is read first (the same check the HUD renders from).
         if (!game().deliveryGate(id).ok) return false;
         const click = (window as unknown as { __heritageClick?: (id: string, label: string) => void }).__heritageClick;
         if (!click) throw new Error('installHeritageClick was not installed');
-        // Select the monument on the map and press «Entregar materiales» in its field card; the helper
+        // Select the monument on the map and press its hand-over command in the field card; the helper
         // throws if the click selects something else or the enabled command is missing.
-        click(id, 'Entregar materiales');
+        click(id, labelSource);
         return true;
       },
       research(tech: string): boolean {

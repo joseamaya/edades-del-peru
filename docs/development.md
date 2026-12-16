@@ -362,7 +362,12 @@ Definition of Done and the building audit see
   objective keeps a player unit inside a radius for `time` seconds (m8 Junín/Ayacucho); `holdTimers` are saved. A `hold`
   may also `consume` a resource per second (Caral's construction turns pause when the communal store is empty),
   and new hidden objectives declare `afterPhase`/`requires` so a save written before they existed repairs
-  itself on load. A repeating trigger (`repeat` + `cooldown`) can be capped with `maxFires`; the count is
+  itself on load. A work turn can name its product (`ObjectiveDef.yields: { good }`): `Mission.craftedGoods()`
+  reads it back from the completed objective, so the good needs no save field and a restored save cannot
+  duplicate it. A `deliver` with `goods` (Moche's exchange basket) is a hand-over of those goods, not of a
+  resource: `Mission.recordGoodsDelivery` refuses it until every good exists and completes it once, and
+  `MissionDef.goodNames` labels the basket in the HUD. A repeating trigger (`repeat` + `cooldown`) can be
+  capped with `maxFires`; the count is
   saved (`fireCounts`, and an old save without it counts a fired trigger as one), so a reload does not restart
   the relief columns. Trigger ids must be unique within a mission: `fired` is keyed by id, so a repeated id
   marks both triggers fired when the first one runs (m_brena's rockfall silently disabled its Act III trigger);

@@ -58,6 +58,66 @@ const DELIVERY: MissionDef = {
 };
 
 describe('mission deliveries', () => {
+  /** A tiny craft chain: two work turns produce the basket one field card hands over. */
+  const CRAFT: MissionDef = {
+    ...MOCHE,
+    id: 'test_craft',
+    objectives: [
+      { id: 'clay', kind: 'hold', time: 1, yields: { good: 'ceramica' }, title: 'clay' },
+      { id: 'cloth', kind: 'hold', time: 1, yields: { good: 'textil' }, title: 'cloth' },
+      {
+        id: 'hand',
+        kind: 'deliver',
+        goods: { ceramica: 1, textil: 1 },
+        count: 1,
+        heritageId: 'moche_nucleo_urbano',
+        title: 'hand',
+      },
+    ],
+    triggers: [],
+  };
+  type State = 'pendiente' | 'activo' | 'completed' | 'failed';
+  function crafted(states: Record<string, State>): Mission {
+    const mission = new Mission(stubGame(), CRAFT, () => {});
+    const save = mission.toSave();
+    mission.applySave({ ...save, objState: save.objState.map(([id, st]) => [id, states[id] ?? st]) });
+    return mission;
+  }
+
+  it('refuses a craft hand-over until every workshop good exists', () => {
+    const mission = crafted({ clay: 'completed', hand: 'activo' });
+    expect(mission.craftedGoods()).toEqual(new Map([['ceramica', 1]]));
+    expect(mission.goodsShortfall({ ceramica: 1, textil: 1 })).toEqual([{ good: 'textil', have: 0, need: 1 }]);
+    expect(mission.recordGoodsDelivery('hand')).toBe(0);
+    expect(mission.getObjectiveState('hand')).toBe('activo');
+  });
+
+  it('hands a craft basket over once and keeps it across save/restore', () => {
+    const mission = crafted({ clay: 'completed', cloth: 'completed', hand: 'activo' });
+    expect(mission.recordGoodsDelivery('hand')).toBe(1);
+    expect(mission.getObjectiveState('hand')).toBe('completed');
+    expect(mission.recordGoodsDelivery('hand')).toBe(0);
+
+    const loaded = new Mission(stubGame(), CRAFT, () => {});
+    loaded.applySave(mission.toSave());
+    expect(loaded.craftedGoods()).toEqual(
+      new Map([
+        ['ceramica', 1],
+        ['textil', 1],
+      ]),
+    );
+    expect(loaded.recordGoodsDelivery('hand')).toBe(0);
+  });
+
+  it('drops the raw-material progress an older save carried on a craft hand-over', () => {
+    const mission = crafted({ clay: 'completed', hand: 'activo' });
+    const save = mission.toSave();
+    save.delivered = [['hand', 100]];
+    const loaded = new Mission(stubGame(), CRAFT, () => {});
+    loaded.applySave(save);
+    expect(new Map(loaded.toSave().delivered ?? []).get('hand')).toBe(0);
+  });
+
   it('credits the required and optional hand-over at the same heritage with one load', () => {
     const mission = new Mission(stubGame(), DELIVERY, () => {});
     expect(mission.recordDelivery('silver', 50, undefined, 'moche_nucleo_urbano')).toBe(50);
@@ -90,7 +150,9 @@ describe('mission deliveries', () => {
     // The craft goods are handed over at the urban core, not conjured by a hold.
     const handOver = MOCHE.objectives.find((o) => o.kind === 'deliver');
     expect(handOver?.heritageId).toBe('moche_nucleo_urbano');
-    expect(handOver?.resource).toBe('stone');
+    // The basket is the workshops' products, not a raw resource: no clay is handed over as craft goods.
+    expect(handOver?.resource).toBeUndefined();
+    expect(handOver?.goods).toEqual({ ceramica: 1, textil: 1, metal: 1 });
     // Silver is only a workshop material here, not the exchange currency.
     expect(MOCHE.startingResources.silver).toBeLessThanOrEqual(320);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_declive')).toBe(false);

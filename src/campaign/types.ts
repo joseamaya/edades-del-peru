@@ -324,6 +324,8 @@ export interface ObjectiveProgress {
   stock?: { resource: keyof Resources; have: number; need: number }[];
   /** For a work turn that uses stored materials: what it takes in total and how much is still to be laid. */
   materials?: { resource: keyof Resources; total: number; left: number }[];
+  /** For a craft hand-over: each finished good the basket needs and how many are in stock. */
+  goods?: { good: string; have: number; need: number }[];
 }
 
 /** Ground marker for an active objective (`Mission.activeGoals` → `MissionRings`). */
@@ -423,6 +425,17 @@ export interface ObjectiveDef {
    * instead of the main canal's.
    */
   branch?: number;
+  /**
+   * A work turn's product: the finished good it leaves behind once its timer completes. The good is not a
+   * resource and is not stored separately: `Mission.craftedGoods` reads it back from this objective's state,
+   * which the save already carries, so a restored save cannot duplicate it.
+   */
+  yields?: { good: string; amount?: number };
+  /**
+   * `deliver` only: a basket of finished goods the hand-over checks instead of a resource. The hand-over is
+   * refused until every good in the basket has been produced by its work turn.
+   */
+  goods?: Record<string, number>;
   resource?: keyof Resources;
   /**
    * `supply` only: goods a caravan unloads from the player's stores at each counted arrival. The trip counts
@@ -856,6 +869,11 @@ export interface MissionDef {
   resourceNames?: Partial<Record<ResourceKey, string>>;
   /** Icons paired with `resourceNames`, used by the HUD and the node tooltips. */
   resourceIcons?: Partial<Record<ResourceKey, string>>;
+  /**
+   * Player-facing names of the finished goods the workshops produce (`ObjectiveDef.yields`) and the exchange
+   * hands over (`ObjectiveDef.goods`). Craft goods are not resources: they have no stock of their own.
+   */
+  goodNames?: Record<string, string>;
   /**
    * If set, only these technologies may be researched in the match. An empty list means no research
    * (a fixed-force battle or a base-less opening such as Tambotoco).

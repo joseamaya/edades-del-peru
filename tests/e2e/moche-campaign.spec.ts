@@ -288,9 +288,13 @@ async function playFourActs(page: Page) {
     send();
     step(90);
     const supplyFood = state('a4_llevar_comida');
-    // The craft goods are handed over at the urban core's field card.
-    m.recordDelivery('stone', 50, undefined, 'moche_nucleo_urbano');
-    m.recordDelivery('stone', 50, undefined, 'moche_nucleo_urbano');
+    // The workshop basket is handed over at the urban core's field card: a worker stands there and
+    // the real gate checks the three goods, not a resource.
+    place(1, at('a4_entregar_bienes'));
+    step(0.3);
+    const goodsReady = [...m.craftedGoods().entries()];
+    const goodsGate = g.deliveryGate('moche_nucleo_urbano');
+    const goodsDelivered = g.deliverToHeritage('moche_nucleo_urbano');
     step(0.3);
     const supplyGoods = state('a4_entregar_bienes');
     step(16);
@@ -315,6 +319,9 @@ async function playFourActs(page: Page) {
       metallurgy,
       supplyFood,
       supplyGoods,
+      goodsReady,
+      goodsGate,
+      goodsDelivered,
       acts,
       won: m.won as boolean | null,
     };
@@ -340,6 +347,14 @@ test('m3 plays the four acts: water, adobe, city and exchange', async ({ page })
   expect(out.metalLot).toBe('completed');
   expect(out.metallurgy).toBe('completed');
   expect(out.supplyFood).toBe('completed');
+  // The exchange takes the basket the workshops really made, and the hand-over runs once.
+  expect(out.goodsReady).toEqual([
+    ['ceramica', 1],
+    ['textil', 1],
+    ['metal', 1],
+  ]);
+  expect(out.goodsGate.ok).toBe(true);
+  expect(out.goodsDelivered).toBe(true);
   expect(out.supplyGoods).toBe('completed');
   // Every act opens with its chapter card.
   const acts = out.acts.join(' ');
