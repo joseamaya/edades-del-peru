@@ -231,13 +231,22 @@ test(
     await stopLoop(page);
     expect(await panFrames(page, 30)).toBeGreaterThan(0.5);
 
-    // The bar content (resources, buttons) sits below the 10 px band, so it does not pan.
-    await page.mouse.move(x, Math.round(bar.top + bar.height / 2));
-    const onCanvas = await page.evaluate(() => {
-      const g = (window as unknown as { game: any }).game;
-      return document.elementFromPoint(g.mouseScreen.x, g.mouseScreen.y) === g.renderer.domElement;
+    // The bar's content (below the 10 px band) captures the pointer, so it neither pans nor lets a
+    // click through to the map; the physical top edge above it still pans.
+    const spacer = await page.evaluate(() => {
+      const r = document.querySelector('.ed-spacer')!.getBoundingClientRect();
+      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
     });
-    expect(onCanvas).toBe(true);
+    await page.mouse.move(spacer.x, spacer.y);
+    const overBar = await page.evaluate(() => {
+      const g = (window as unknown as { game: any }).game;
+      return {
+        overUi: g.hud.isPointerOverUi(g.mouseScreen.x, g.mouseScreen.y),
+        onCanvas: document.elementFromPoint(g.mouseScreen.x, g.mouseScreen.y) === g.renderer.domElement,
+      };
+    });
+    expect(overBar.onCanvas).toBe(false);
+    expect(overBar.overUi).toBe(true);
     expect(await panFrames(page, 30)).toBe(0);
 
     // A real control that overlaps the band (the speed buttons start ~9 px from the top) is guarded.
