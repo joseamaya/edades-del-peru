@@ -231,6 +231,11 @@ export async function boot(): Promise<void> {
       (window as any).__rigDemo = demo;
     }
   }
+  // Free camera for framing trailer shots (`video/README.md`): never part of a normal match.
+  if (params.get('director') === '1') {
+    const { mountDirector } = await import('./dev/DirectorCamera');
+    mountDirector(game);
+  }
   if (params.get('fps') === '1' || settings.showFps) game.hud.setShowFps(true);
   if (params.get('intro') === '0' || noloop) {
     game.introEnabled = false;

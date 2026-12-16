@@ -517,7 +517,24 @@ export async function stageShot(page, shot, { vertical }) {
   );
 }
 
-export async function filmShot(page, shot, dir) {
+/**
+ * Arms the collision check for the staged shot (`src/dev/cameraCheck.ts`, loaded through the Vite dev server):
+ * `window.__camCheck()` reports whether the lens sits inside a mesh, under the ground, or against a wall.
+ */
+export async function armCameraCheck(page) {
+  await page.evaluate(async () => {
+    const { checkCamera, describeProblems } = await import('/src/dev/cameraCheck.ts');
+    const g = window.game;
+    window.__camCheck = () =>
+      describeProblems(checkCamera(g.scene, g.camera.camera, (x, z) => g.terrain.getHeight(x, z)));
+  });
+}
+
+/** Frames whose camera is checked: the first, the middle and the last. */
+const checkedFrames = (n) => new Set([0, Math.floor((n - 1) / 2), n - 1]);
+
+export async function filmShot(page, shot, dir, warnings = []) {
+  const checked = checkedFrames(shot.frames);
   const started = Date.now();
   const folder = path.join(dir, shot.name);
   fs.rmSync(folder, { recursive: true, force: true });
@@ -525,8 +542,8 @@ export async function filmShot(page, shot, dir) {
   for (let i = 0; i < shot.frames; i++) {
     const k = shot.frames === 1 ? 1 : i / (shot.frames - 1);
     const file = path.join(folder, `${String(i).padStart(5, '0')}.jpg`);
-    const b64 = await page.evaluate(
-      ({ k, hud }) => {
+    const result = await page.evaluate(
+      ({ k, hud, check }) => {
         const g = window.game;
         window.__phase(k);
         window.__build(k);
@@ -535,10 +552,18 @@ export async function filmShot(page, shot, dir) {
         window.__cam(k);
         g.runtime.frameShadows();
         g.runtime.render();
-        return hud ? null : g.renderer.domElement.toDataURL('image/jpeg', 0.97);
+        const problems = check && window.__camCheck ? window.__camCheck() : [];
+        return { problems, b64: hud ? null : g.renderer.domElement.toDataURL('image/jpeg', 0.97) };
       },
-      { k, hud: !!shot.hud },
+      { k, hud: !!shot.hud, check: checked.has(i) },
     );
+    const b64 = result.b64;
+    for (const problem of result.problems) {
+      const at = i === 0 ? 'inicio' : i === shot.frames - 1 ? 'final' : 'mitad';
+      const line = `${shot.name} (${at}): ${problem}`;
+      if (!warnings.includes(line)) warnings.push(line);
+      console.warn(`[capture] ⚠ ${line}`);
+    }
     // Gameplay shots keep the HUD, which lives in the page, not in the canvas.
     if (shot.hud) await page.screenshot({ path: file, type: 'jpeg', quality: 93 });
     else fs.writeFileSync(file, Buffer.from(b64.split(',')[1], 'base64'));

@@ -93,6 +93,53 @@ la línea de la tarjeta final (`endLine`) y una toma por bloque, en orden:
    frames en `video/out/.frames/episodios/9x16/m_tambotoco/b3/`. Repetir en `16x9`.
 4. Quitar `pendiente` y montar el episodio.
 
+## Encuadrar tomas con la cámara de director
+
+Las coordenadas escritas a mano no saben qué hay delante de la cámara. Una toma calculada así puede acabar
+dentro de un templo. Es mejor encuadrar la toma en el juego y copiarla:
+
+1. `yarn dev` y abrir `http://localhost:5173/?mission=m2_chavin&intro=0&fog=0&director=1`. Pulsar
+   **COMENZAR MISIÓN**.
+2. Con la cámara del juego, ir a la zona de la toma y pulsar **F8**. La cámara pasa a ser libre, y el HUD y
+   los nombres de lugares se ocultan.
+3. Moverse y encuadrar:
+
+   | Tecla | Acción |
+   | --- | --- |
+   | `W` `A` `S` `D` | Mover |
+   | `R` / `F` | Subir / bajar |
+   | `Shift` | Más rápido |
+   | Arrastrar el ratón o flechas | Girar la cámara |
+   | Rueda | Zoom (cambia el fov) |
+   | `,` / `.` | Fase anterior / siguiente del sitio, para ver el templo como estará en la toma |
+   | `G` | Guía vertical 9:16, para ver qué queda dentro del formato vertical |
+   | `H` | Ocultar el panel |
+   | `F8` | Volver a la cámara del juego |
+
+4. Pulsar `C` en el encuadre inicial y otra vez `C` en el final: la toma queda copiada en el portapapeles
+   (también se muestra en la consola, F12). `V` copia una toma fija y `X` borra el inicio marcado.
+5. Pegar esas líneas en la toma de `video/trailers.json` o `episodios.json`, en lugar de `anchor`/`camera`:
+
+   ```json
+   "phases": [[0, "apogee"]],
+   "eye": [[125.5, 70, 226], [117.7, 70, 224.3]],
+   "look": [[139.9, 0, 158.5], [132, 0, 156.9]],
+   "fov": 48
+   ```
+
+   Las alturas son sobre el suelo, igual que en la captura.
+
+Si el panel del director marca `⚠ cámara dentro de…` o `… pegado a la lente`, la toma saldrá mal.
+
+**Comprobación al grabar.** Cada captura revisa la cámara en el primer frame, el del medio y el último de
+cada toma. Al terminar, lista los problemas: cámara dentro de un edificio, bajo el suelo, o con una superficie
+pegada a la lente que tapa buena parte del cuadro. Para revisar un plan entero en un par de minutos, antes de
+grabarlo completo:
+
+```bash
+yarn video trailer --mission=m2_chavin --format=16x9 --preview=3 --gpu
+```
+
 ## Reglas
 
 - Es una recreación con el motor del juego, no una película histórica. Los títulos, lugares y héroes salen de

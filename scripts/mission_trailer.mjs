@@ -16,7 +16,7 @@ import path from 'path';
 import { cliArg, launchChromium, reviewDir, waitForHighlandKits, withViteServer } from './lib.mjs';
 import { formatTarget, loadPlan } from './mission_trailers_plan.mjs';
 import { presetShot } from './trailer_stages.mjs';
-import { filmShot, stageShot } from './trailer_capture_lib.mjs';
+import { armCameraCheck, filmShot, stageShot } from './trailer_capture_lib.mjs';
 
 const PLAN = loadPlan(cliArg('plan', '') || undefined);
 const format = cliArg('format', '16x9');
@@ -31,6 +31,8 @@ const cine = cliArg('cine', '1');
 
 const started = Date.now();
 let written = 0;
+/** Camera collisions found while filming (lens inside a mesh, under the ground, or behind a wall). */
+const warnings = [];
 
 /** A plan shot resolved against the staging table: the name is the frame folder, `frames` the output count. */
 function resolveShot(mission, shot) {
@@ -100,7 +102,8 @@ async function main() {
         }
         // `setup`: staging the shared lib does not cover (episode beats): fishing, the canal gate, the drought.
         if (shot.setup) await applySetup(page, shot.setup);
-        written += await filmShot(page, shot, path.join(dir, mission));
+        await armCameraCheck(page);
+        written += await filmShot(page, shot, path.join(dir, mission), warnings);
         await context.close();
       }
     }
@@ -109,6 +112,11 @@ async function main() {
     await close();
   }
   console.log(`[mission] ${dir}: ${written} frames in ${((Date.now() - started) / 1000).toFixed(0)}s`);
+  if (warnings.length) {
+    console.warn(`\n[mission] ⚠ ${warnings.length} problema(s) de cámara:`);
+    for (const w of warnings) console.warn(`  - ${w}`);
+    console.warn('[mission] Reencuadra esas tomas con la cámara de director (?director=1, ver video/README.md).\n');
+  }
 }
 
 try {
