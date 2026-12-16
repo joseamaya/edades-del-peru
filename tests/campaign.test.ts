@@ -620,7 +620,12 @@ describe('campaign educational content', () => {
     }
     const handOver = m3.objectives.find((o) => o.kind === 'deliver');
     expect(handOver?.heritageId).toBe('moche_nucleo_urbano');
-    expect(handOver?.step).toBeGreaterThan(0);
+    // The basket is checked, not a raw resource: each good comes from a completed workshop turn.
+    expect(handOver?.resource).toBeUndefined();
+    expect(handOver?.goods).toEqual({ ceramica: 1, textil: 1, metal: 1 });
+    expect(handOver?.requiresAll).toEqual(
+      expect.arrayContaining(['a3_ceramica_lote', 'a3_textil_lote', 'a4_metal_lote']),
+    );
     // The water is a network: a main canal and two gates of its own.
     expect(m3.layout?.canal?.branches?.length).toBe(2);
     expect(m3.objectives.some((o) => o.kind === 'canal_open' && o.branch === 0)).toBe(true);

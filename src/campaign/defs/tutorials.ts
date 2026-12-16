@@ -269,7 +269,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'trade',
-        text: 'Abre la Plaza de intercambio y un puesto de trueque. Forma caravanas en la Plaza y llévalas al puesto: cada llegada descarga bienes reales de tus reservas. Después entrega la cerámica y los adobes en el núcleo urbano.',
+        text: 'Abre la Plaza de intercambio y un puesto de trueque. Forma caravanas en la Plaza y llévalas al puesto: cada llegada descarga bienes reales de tus reservas. Después entrega en el núcleo urbano la cerámica, el textil y la pieza de metal.',
         gateObjective: 'a4_llevar_comida',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_entregar_bienes' },
       },

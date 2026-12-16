@@ -60,7 +60,7 @@ import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
 import type { MissionDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
-import { seatStartsWithBase } from '../campaign/types';
+import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
   COMMANDERS,
   commanderById,
@@ -1536,7 +1536,20 @@ export class HUD {
           resource: resourceName(m.resource, true),
         })}</span>`,
       );
+    for (const g of p.goods ?? [])
+      parts.push(
+        `<span class="upkeep${isGoodShort(g) ? ' short' : ''}">${t('hud.objective.goods', {
+          good: this.goodName(g.good),
+          have: g.have,
+          need: g.need,
+        })}</span>`,
+      );
     return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
+  }
+
+  /** Player-facing name of a workshop good, from the running mission's `goodNames`. */
+  private goodName(good: string): string {
+    return this.game.mission?.def.goodNames?.[good] ?? good;
   }
 
   private objectiveProgressText(p: ObjectiveProgress): string {
@@ -1927,7 +1940,9 @@ export class HUD {
     // as a worker arrives or the stock is topped up (issue 387).
     const gate = this.game.deliveryGate(heritageId);
     const state = gate.ok ? 'ok' : `${gate.reason}:${gate.missing}`;
-    return `:d${delivery.def.id}=${delivery.delivered}:g${state}${barter}`;
+    // A craft basket changes as each workshop good appears, even when the missing total repeats.
+    const goods = gate.goods?.length ? `:${gate.goods.map((g) => `${g.good}${g.have}/${g.need}`).join(',')}` : '';
+    return `:d${delivery.def.id}=${delivery.delivered}:g${state}${goods}${barter}`;
   }
 
   /** Chapter card between the acts of one mission; the mission clock waits while it is open. */
@@ -2263,27 +2278,45 @@ export class HUD {
         this.addCommand(`${label}${progress} · ${reason}`, () => {}, '', { disabled: true });
       }
     }
-    if (delivery?.def.resource && !delivery.def.returns) {
-      const resource = delivery.def.resource;
+    if (delivery && !delivery.def.returns) {
       const gate = this.game.deliveryGate(heritage.id);
-      const label = t('hud.heritage.deliver', {
-        amount: gate.amount,
-        resource: this.game.resourceInfo(resource).name.toLowerCase(),
-        done: delivery.delivered,
-        total: delivery.def.count ?? 0,
-      });
-      if (gate.ok) {
-        this.addCommand(label, () => this.game.deliverToHeritage(heritage.id));
-      } else {
-        // Keep the amount/progress visible and append why the button cannot run.
-        const reason =
-          gate.reason === 'away'
-            ? t('hud.heritage.deliverAway')
-            : t('hud.heritage.deliverShort', {
-                amount: gate.missing,
-                resource: this.game.resourceInfo(resource).name.toLowerCase(),
-              });
-        this.addCommand(`${label} · ${reason}`, () => {}, '', { disabled: true });
+      if (delivery.def.goods) {
+        const goods = gate.goods ?? [];
+        const label = t('hud.heritage.deliverGoods', {
+          goods: goods.map((g) => this.goodName(g.good)).join(', '),
+          done: delivery.delivered,
+          total: 1,
+        });
+        if (gate.ok) this.addCommand(label, () => this.game.deliverToHeritage(heritage.id));
+        else {
+          const short = goods.filter(isGoodShort).map((g) => this.goodName(g.good));
+          const reason =
+            gate.reason === 'away'
+              ? t('hud.heritage.deliverAway')
+              : t('hud.heritage.deliverGoodsMissing', { goods: short.join(', ') });
+          this.addCommand(`${label} · ${reason}`, () => {}, '', { disabled: true });
+        }
+      } else if (delivery.def.resource) {
+        const resource = delivery.def.resource;
+        const label = t('hud.heritage.deliver', {
+          amount: gate.amount,
+          resource: this.game.resourceInfo(resource).name.toLowerCase(),
+          done: delivery.delivered,
+          total: delivery.def.count ?? 0,
+        });
+        if (gate.ok) {
+          this.addCommand(label, () => this.game.deliverToHeritage(heritage.id));
+        } else {
+          // Keep the amount/progress visible and append why the button cannot run.
+          const reason =
+            gate.reason === 'away'
+              ? t('hud.heritage.deliverAway')
+              : t('hud.heritage.deliverShort', {
+                  amount: gate.missing,
+                  resource: this.game.resourceInfo(resource).name.toLowerCase(),
+                });
+          this.addCommand(`${label} · ${reason}`, () => {}, '', { disabled: true });
+        }
       }
     }
     // A project started from this card (Caral's works on the Pyramid Mayor): enabled once its

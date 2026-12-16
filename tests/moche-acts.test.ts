@@ -43,6 +43,7 @@ function stubGame() {
       },
     },
     buildingName: (kind: BuildingKind) => (kind === BuildingKind.MILL ? 'Depósito' : String(kind)),
+    resourceInfo: (key: string) => ({ name: String(key) }),
     sitePhase: 'old_temple',
     sitePhasePlan: MOCHE_PHASE_PLAN,
     acts: [] as string[],
@@ -261,13 +262,21 @@ describe('Moche model mission', () => {
     game.players[0].techs.add('moche_metallurgy');
     tick(mission, 2);
     expect(mission.getObjectiveState('a4_metalurgia')).toBe('completed');
-    // A caravan unloads real goods; then the craft goods are handed over at the urban core.
+    // A caravan unloads real goods; then the workshop basket is handed over at the urban core.
     mission.caravanArrived(0, 0, { x: 0, z: 0 });
     tick(mission);
     expect(mission.getObjectiveState('a4_llevar_comida')).toBe('completed');
     expect(mission.getObjectiveState('a4_entregar_bienes')).toBe('activo');
-    mission.recordDelivery('stone', 50, undefined, 'moche_nucleo_urbano');
-    mission.recordDelivery('stone', 50, undefined, 'moche_nucleo_urbano');
+    // The three batches are the basket: no resource is handed over in their place.
+    expect(mission.craftedGoods()).toEqual(
+      new Map([
+        ['ceramica', 1],
+        ['textil', 1],
+        ['metal', 1],
+      ]),
+    );
+    expect(mission.recordGoodsDelivery('a4_entregar_bienes')).toBe(1);
+    expect(mission.recordGoodsDelivery('a4_entregar_bienes')).toBe(0);
     tick(mission, 16);
     expect(mission.getObjectiveState('a4_entregar_bienes')).toBe('completed');
     expect(mission.getObjectiveState('a4_transformacion')).toBe('completed');
@@ -324,5 +333,75 @@ describe('Moche model mission', () => {
     for (const kind of [BuildingKind.WALL, BuildingKind.GATE, BuildingKind.TOWER, BuildingKind.FORTRESS]) {
       expect(MOCHE.allowedBuildings, kind).not.toContain(kind);
     }
+  });
+
+  it('gives each workshop a documented raw material and a named product', () => {
+    const input = (id: string) => MOCHE.objectives.find((o) => o.id === id)!.consume!.materials!;
+    expect(input('a3_ceramica_lote')).toEqual({ stone: 40, wood: 20 });
+    // Cotton is the engine's plant-fibre slot (`wood`), the same abstraction Caral documents.
+    expect(input('a3_textil_lote')).toEqual({ wood: 40 });
+    // Silver ore and charcoal: clay is not a metal input, even where the stone slot is named Arcilla.
+    expect(input('a4_metal_lote')).toEqual({ silver: 30, wood: 20 });
+    expect(MOCHE.objectives.find((o) => o.id === 'a4_metal_lote')!.yields).toEqual({ good: 'metal' });
+  });
+
+  it('pauses a craft batch when its materials run out and spends the authored totals', () => {
+    const game = stubGame();
+    build(game, BuildingKind.SMELTER, 1);
+    const mission = new Mission(game, MOCHE, () => {});
+    mission.start();
+    const save = mission.toSave();
+    mission.applySave({
+      ...save,
+      objState: save.objState.map(([id, st]) => [id, id === 'a3_ceramica_lote' ? 'activo' : st]),
+    });
+    game.players[0].resources = { food: 100, wood: 100, stone: 100, silver: 0 };
+    tick(mission, 5);
+    expect(mission.getObjectiveState('a3_ceramica_lote')).toBe('activo');
+    expect(game.players[0].resources.stone).toBeCloseTo(100 - (40 * 5) / 15, 4);
+    expect(game.players[0].resources.wood).toBeCloseTo(100 - (20 * 5) / 15, 4);
+    expect(game.players[0].resources.food).toBeCloseTo(95, 4);
+    // An empty clay store stops the turn where it is: it neither completes nor resets.
+    game.players[0].resources.stone = 0;
+    tick(mission, 5);
+    expect(mission.getObjectiveProgress('a3_ceramica_lote')?.current).toBeCloseTo(5, 4);
+    expect(mission.getObjectiveState('a3_ceramica_lote')).toBe('activo');
+    // Refilled, it finishes, spends the whole turn and records the product. The stone was refilled to
+    // 100 after the first half was discarded, so its balance is the last 10 s of work; wood and food
+    // were never reset and show the turn's full totals (20 and 15).
+    game.players[0].resources.stone = 100;
+    tick(mission, 11);
+    expect(mission.getObjectiveState('a3_ceramica_lote')).toBe('completed');
+    expect(game.players[0].resources.stone).toBeCloseTo(100 - (40 * 10) / 15, 4);
+    expect(game.players[0].resources.wood).toBeCloseTo(80, 4);
+    expect(game.players[0].resources.food).toBeCloseTo(85, 4);
+    expect(mission.craftedGoods().get('ceramica')).toBe(1);
+  });
+
+  it('counts the caravan supply only from the plaza and only when it can unload', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    mission.start();
+    const save = mission.toSave();
+    mission.applySave({
+      ...save,
+      objState: save.objState.map(([id, st]) => [id, id === 'a4_llevar_comida' ? 'activo' : st]),
+    });
+    game.players[0].resources = { food: 100, wood: 0, silver: 0, stone: 0 };
+    // A market elsewhere is not the authored origin.
+    mission.caravanArrived(0, 0, { x: 1e6, z: 1e6 });
+    expect(mission.getObjectiveState('a4_llevar_comida')).toBe('activo');
+    expect(game.players[0].resources.food).toBe(100);
+    // An empty store wastes the trip instead of counting it.
+    game.players[0].resources.food = 10;
+    mission.caravanArrived(0, 0, { x: 0, z: 0 });
+    expect(mission.getObjectiveState('a4_llevar_comida')).toBe('activo');
+    expect(game.players[0].resources.food).toBe(10);
+    // The plaza's caravan unloads 40 and the trip counts.
+    game.players[0].resources.food = 100;
+    mission.caravanArrived(0, 0, { x: 0, z: 0 });
+    tick(mission);
+    expect(mission.getObjectiveState('a4_llevar_comida')).toBe('completed');
+    expect(game.players[0].resources.food).toBe(60);
   });
 });
