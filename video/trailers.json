@@ -9,6 +9,655 @@
     "url": "joseamaya.github.io/edades-del-peru"
   },
   "missions": {
+    "m2_chavin": {
+      "number": 2,
+      "act": "CULTURAS PREINCAS",
+      "title": "La piedra y el agua",
+      "place": "Chavín de Huántar · c. 1200–400 a.C.",
+      "hero": "",
+      "titleShot": "titulo",
+      "endLine": "MISIÓN 2 · CHAVÍN DE HUÁNTAR",
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.8,
+          "time": 0.4,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 74,
+              "height": 32,
+              "azimuth": 200
+            },
+            "to": {
+              "dist": 52,
+              "height": 22,
+              "azimuth": 176
+            }
+          },
+          "fov": 44,
+          "phases": [
+            [0, "community"],
+            [0.14, "separate_mound"],
+            [0.28, "expansion"],
+            [0.42, "consolidation"],
+            [0.56, "plazas"],
+            [0.7, "black_white"],
+            [0.84, "apogee"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "anchor": "site",
+              "dx": -10,
+              "dz": 12,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.34,
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 86,
+              "height": 38,
+              "azimuth": 168
+            },
+            "to": {
+              "dist": 62,
+              "height": 26,
+              "azimuth": 184
+            }
+          },
+          "fov": 44,
+          "phases": [[0, "apogee"]],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "comunidad",
+          "seconds": 3.6,
+          "time": 0.28,
+          "phases": [[0, "community"]],
+          "anchor": "opening",
+          "camera": {
+            "from": {
+              "dist": 40,
+              "height": 18,
+              "azimuth": -18,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 30,
+              "height": 13,
+              "azimuth": -8,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "anchor": "opening",
+              "dx": -7,
+              "dz": 6,
+              "toDx": 5,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "TU COMUNIDAD LEVANTARÁ UN TEMPLO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "deposito",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.32,
+          "phases": [[0, "community"]],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "base",
+              "dx": 10,
+              "dz": -6,
+              "toDx": 14,
+              "toDz": -8,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "mill",
+              "anchor": "base",
+              "dx": 16,
+              "dz": -10,
+              "from": 0.05,
+              "to": 0.9
+            }
+          ],
+          "rts": {
+            "anchor": "base",
+            "dx": 12,
+            "dz": -14,
+            "toDx": 15,
+            "height": [40, 36]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA EL DEPÓSITO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "cantera",
+          "seconds": 2.8,
+          "time": 0.34,
+          "phases": [[0, "community"]],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [89, 169],
+              "to": [94, 172],
+              "order": "gather",
+              "gather": "mine"
+            }
+          ],
+          "eye": [
+            [93, 4.6, 185],
+            [90, 4, 182]
+          ],
+          "look": [
+            [94, 1, 171],
+            [94, 1, 171]
+          ],
+          "fov": 40,
+          "clearLens": true,
+          "texts": [
+            {
+              "str": "ARRANCA LA PIEDRA DEL TEMPLO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "warmup": 2.5
+        },
+        {
+          "name": "monticulo",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.42,
+          "phases": [
+            [0, "community"],
+            [0.4, "separate_mound"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "at": [140, 156],
+              "to": [146, 150],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "at": [146, 152],
+            "to": [146, 148],
+            "height": [46, 42]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA EL PRIMER MONTÍCULO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "plataformas",
+          "seconds": 2.8,
+          "time": 0.44,
+          "phases": [
+            [0, "separate_mound"],
+            [0.45, "expansion"]
+          ],
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "anchor": "site",
+              "dx": -12,
+              "dz": 10,
+              "toDx": -4,
+              "toDz": -2,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "AMPLÍA LAS PLATAFORMAS EN U",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "eye": [
+            [191, 28, 197],
+            [185, 26, 190]
+          ],
+          "look": [
+            [150, 3, 150],
+            [150, 3, 150]
+          ],
+          "clearLens": true
+        },
+        {
+          "name": "compuerta",
+          "seconds": 3,
+          "time": 0.5,
+          "phases": [[0, "expansion"]],
+          "canal": "open",
+          "canalAt": 0.35,
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [190, 167],
+              "to": [184, 163],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "ABRE LA COMPUERTA DEL AGUA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "objectives": {
+            "through": "a2_canal"
+          },
+          "eye": [
+            [208, 10, 181],
+            [205, 9, 178]
+          ],
+          "look": [
+            [180, 1, 160],
+            [180, 1, 160]
+          ],
+          "clearLens": true
+        },
+        {
+          "name": "lanzon",
+          "seconds": 3,
+          "time": 0.52,
+          "phases": [[0, "black_white"]],
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 3,
+              "at": [164, 146],
+              "to": [156, 141],
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "at": [167, 148],
+              "to": [160, 143],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [172, 4, 150],
+            [170, 3.6, 148]
+          ],
+          "look": [
+            [152, 4, 140],
+            [152, 4, 140]
+          ],
+          "fov": 42,
+          "clearLens": true,
+          "texts": [
+            {
+              "str": "DESCIENDE A LA GALERÍA DEL LANZÓN",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "plaza",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.5,
+          "phases": [
+            [0, "consolidation"],
+            [0.4, "plazas"]
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "anchor": "site",
+              "dx": -2,
+              "dz": 14,
+              "toDx": 2,
+              "toDz": 8,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "anchor": "site",
+            "dz": 8,
+            "toDz": 4,
+            "height": [46, 42]
+          },
+          "texts": [
+            {
+              "str": "CONSTRUYE LA PLAZA CIRCULAR",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "portada",
+          "seconds": 2.8,
+          "time": 0.33,
+          "phases": [[0, "black_white"]],
+          "rows": [
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 4,
+              "at": [184, 160],
+              "to": [178, 165],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [189, 6.5, 151],
+            [186, 6, 154]
+          ],
+          "look": [
+            [174, 5, 167],
+            [174, 5, 167]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "texts": [
+            {
+              "str": "ALZA LA PORTADA DE LAS FALCÓNIDAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "peregrinos",
+          "seconds": 3,
+          "phases": [[0, "apogee"]],
+          "texts": [
+            {
+              "str": "RECIBE LA GRAN PEREGRINACIÓN",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "time": 0.45,
+          "warmup": 2,
+          "eye": [
+            [215, 10, 168],
+            [212, 9, 168]
+          ],
+          "look": [
+            [182, 4, 167],
+            [182, 4, 167]
+          ],
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 24,
+              "at": [200, 170],
+              "to": [184, 168],
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 5,
+              "at": [196, 166],
+              "to": [180, 167],
+              "order": "move"
+            }
+          ]
+        },
+        {
+          "name": "feria",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.64,
+          "phases": [[0, "apogee"]],
+          "objectives": {
+            "through": "a4_mercado"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500,
+            "silver": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "objective",
+              "dx": -4,
+              "dz": 5,
+              "toDx": 4,
+              "toDz": -4,
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 2,
+              "anchor": "objective",
+              "dx": 2,
+              "dz": 7,
+              "toDx": -2,
+              "toDz": -3,
+              "order": "move"
+            }
+          ],
+          "build": [
+            {
+              "kind": "market",
+              "anchor": "objective",
+              "dx": 0,
+              "dz": 0,
+              "search": 18,
+              "from": 0.05,
+              "to": 0.9
+            }
+          ],
+          "rts": {
+            "anchor": "objective",
+            "dz": -4,
+            "toDz": -6,
+            "height": [40, 36]
+          },
+          "texts": [
+            {
+              "str": "INTERCAMBIA CON LOS VISITANTES",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.6,
+          "phases": [[0, "apogee"]],
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 30,
+              "anchor": "site",
+              "dx": -14,
+              "dz": 18,
+              "toDx": 0,
+              "toDz": 2,
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 6,
+              "anchor": "site",
+              "dx": 8,
+              "dz": 16,
+              "toDx": 2,
+              "toDz": 2,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "¿HASTA DÓNDE CRECERÁ TU TEMPLO?",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true,
+              "delay": 2.4
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "eye": [
+            [234.3, 32, 156.6],
+            [208.5, 22, 165.2]
+          ],
+          "look": [
+            [172.5, 3, 140],
+            [172.5, 3, 140]
+          ]
+        },
+        {
+          "name": "cierre",
+          "seconds": 6,
+          "time": 0.66,
+          "phases": [[0, "apogee"]],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 19,
+              "azimuth": 190,
+              "lookHeight": 5
+            },
+            "to": {
+              "dist": 96,
+              "height": 44,
+              "azimuth": 168,
+              "lookHeight": 5
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        }
+      ]
+    },
     "m_cusco_1536": {
       "number": 10,
       "act": "EL VIRREINATO",
