@@ -342,7 +342,8 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.MARKET]: ['food', 'wood', 'stone'],
     // The ceramic workshop takes the clay and firewood it works; the textile one takes fibre; the metal one
     // its ore and charcoal. Cotton fibre is the engine's plant-fibre slot (`wood`), as in Caral: the game has
-    // no separate fibre resource and the Moche dossier documents cotton at the loom.
+    // no separate fibre resource and the Moche dossier documents cotton at the loom
+    // (docs/historia/campanas/moche_recuay.md).
     [BuildingKind.SMELTER]: ['stone', 'wood'],
     [BuildingKind.SAWMILL]: ['wood'],
     [BuildingKind.ARSENAL]: ['silver', 'wood'],

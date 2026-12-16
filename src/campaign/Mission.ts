@@ -11,6 +11,9 @@ import {
   TriggerEffect,
   MissionPoint,
   MissionGoal,
+  GoodBasket,
+  GoodStock,
+  isGoodShort,
   seatStartsWithBase,
 } from './types';
 import type { HeritageBuildingId } from '../model/defs/heritage';
@@ -1248,25 +1251,25 @@ export class Mission {
     const goods = new Map<string, number>();
     for (const o of this.def.objectives) {
       if (!o.yields || this.objState.get(o.id) !== 'completed') continue;
-      goods.set(o.yields.good, (goods.get(o.yields.good) ?? 0) + (o.yields.amount ?? 1));
+      goods.set(o.yields.good, (goods.get(o.yields.good) ?? 0) + 1);
     }
     return goods;
   }
 
-  /** Each good a basket needs with the stock the workshops have produced. */
-  goodsStock(basket: Record<string, number>): { good: string; have: number; need: number }[] {
-    const stock = this.craftedGoods();
-    return Object.entries(basket).map(([good, need]) => ({ good, have: stock.get(good) ?? 0, need }));
+  /** Each good a basket needs with what the workshops have produced. */
+  basketGoods(basket: GoodBasket): GoodStock[] {
+    const made = this.craftedGoods();
+    return Object.entries(basket).map(([good, need]) => ({ good, have: made.get(good) ?? 0, need }));
   }
 
-  /** Each good a basket needs with the stock and the shortfall (empty when the basket is ready). */
-  goodsShortfall(basket: Record<string, number>): { good: string; have: number; need: number }[] {
-    return this.goodsStock(basket).filter((g) => g.have < g.need);
+  /** Each good a basket needs with the produced count and the shortfall (empty when the basket is ready). */
+  basketShortfall(basket: GoodBasket): GoodStock[] {
+    return this.basketGoods(basket).filter(isGoodShort);
   }
 
   /** Whether every good of a hand-over basket has been produced. */
   goodsReady(o: ObjectiveDef): boolean {
-    return !!o.goods && this.goodsShortfall(o.goods).length === 0;
+    return !!o.goods && this.basketShortfall(o.goods).length === 0;
   }
 
   /**
@@ -1539,7 +1542,7 @@ export class Mission {
           current: Math.min(this.delivered.get(o.id) ?? 0, o.count ?? 0),
           target: o.count ?? 0,
           format: 'count',
-          ...(o.goods ? { goods: this.goodsStock(o.goods) } : {}),
+          ...(o.goods ? { goods: this.basketGoods(o.goods) } : {}),
         };
       case 'supply':
         return {

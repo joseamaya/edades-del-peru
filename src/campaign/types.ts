@@ -324,9 +324,22 @@ export interface ObjectiveProgress {
   stock?: { resource: keyof Resources; have: number; need: number }[];
   /** For a work turn that uses stored materials: what it takes in total and how much is still to be laid. */
   materials?: { resource: keyof Resources; total: number; left: number }[];
-  /** For a craft hand-over: each finished good the basket needs and how many are in stock. */
-  goods?: { good: string; have: number; need: number }[];
+  /** For a craft hand-over: each finished good the basket needs and how many the workshops have made. */
+  goods?: GoodStock[];
 }
+
+/** A basket of finished workshop goods: good id → how many the hand-over needs. */
+export type GoodBasket = Record<string, number>;
+
+/** One good of a basket with what the workshops have produced and what is needed. */
+export interface GoodStock {
+  good: string;
+  have: number;
+  need: number;
+}
+
+/** Whether a basket good is still missing. */
+export const isGoodShort = (g: GoodStock): boolean => g.have < g.need;
 
 /** Ground marker for an active objective (`Mission.activeGoals` → `MissionRings`). */
 export interface MissionGoal {
@@ -430,12 +443,12 @@ export interface ObjectiveDef {
    * resource and is not stored separately: `Mission.craftedGoods` reads it back from this objective's state,
    * which the save already carries, so a restored save cannot duplicate it.
    */
-  yields?: { good: string; amount?: number };
+  yields?: { good: string };
   /**
    * `deliver` only: a basket of finished goods the hand-over checks instead of a resource. The hand-over is
    * refused until every good in the basket has been produced by its work turn.
    */
-  goods?: Record<string, number>;
+  goods?: GoodBasket;
   resource?: keyof Resources;
   /**
    * `supply` only: goods a caravan unloads from the player's stores at each counted arrival. The trip counts

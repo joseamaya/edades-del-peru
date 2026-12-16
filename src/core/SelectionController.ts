@@ -6,7 +6,7 @@ import { Building } from '../entities/Building';
 import { Era, OrderKind, UnitKind, type Resources } from '../core/types';
 import { periodOrders, type FormationPreset } from '../game/periodFormations';
 import type { Mission } from '../campaign/Mission';
-import type { ObjectiveDef } from '../campaign/types';
+import { isGoodShort, type GoodStock, type ObjectiveDef } from '../campaign/types';
 import { distance2D } from '../util/math';
 import { getHeritageBuilding } from '../model/defs/heritage';
 import { t } from '../i18n';
@@ -19,8 +19,8 @@ export interface DeliveryGate {
   reason: 'away' | 'short' | null;
   /** How much of `resource` is still missing when `reason` is `short`. */
   missing: number;
-  /** A craft hand-over's basket: each finished good, its stock and what it needs. */
-  goods?: { good: string; have: number; need: number }[];
+  /** A craft hand-over's basket: each finished good, what the workshops made and what it needs. */
+  goods?: GoodStock[];
 }
 
 /** Selection, focus, formation and heritage/assembly helpers. */
@@ -228,8 +228,8 @@ export class SelectionController {
     // A craft hand-over takes the workshops' basket, not a resource: it is ready when every good exists
     // and a worker stands at the card.
     if (def.goods) {
-      const goods = this.game.mission!.goodsStock(def.goods);
-      const short = goods.filter((g) => g.have < g.need);
+      const goods = this.game.mission!.basketGoods(def.goods);
+      const short = goods.filter(isGoodShort);
       const missing = short.reduce((n, g) => n + (g.need - g.have), 0);
       if (!this.workerNear(this.deliveryAnchor(def), def.radius ?? 18))
         return { ok: false, amount: 1, resource: null, reason: 'away', missing, goods };

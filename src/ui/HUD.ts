@@ -60,7 +60,7 @@ import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
 import type { MissionDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
-import { seatStartsWithBase } from '../campaign/types';
+import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
   COMMANDERS,
   commanderById,
@@ -1497,7 +1497,6 @@ export class HUD {
       const name = this.game.resourceInfo(key).name;
       return lower ? name.toLowerCase() : name;
     };
-    const goodName = (good: string): string => this.goodName(good);
     if (p.crew) {
       const { current, need, unitKind } = p.crew;
       const text = unitKind
@@ -1539,8 +1538,8 @@ export class HUD {
       );
     for (const g of p.goods ?? [])
       parts.push(
-        `<span class="upkeep${g.have < g.need ? ' short' : ''}">${t('hud.objective.goods', {
-          good: goodName(g.good),
+        `<span class="upkeep${isGoodShort(g) ? ' short' : ''}">${t('hud.objective.goods', {
+          good: this.goodName(g.good),
           have: g.have,
           need: g.need,
         })}</span>`,
@@ -1942,8 +1941,8 @@ export class HUD {
     const gate = this.game.deliveryGate(heritageId);
     const state = gate.ok ? 'ok' : `${gate.reason}:${gate.missing}`;
     // A craft basket changes as each workshop good appears, even when the missing total repeats.
-    const goods = gate.goods?.map((g) => `${g.good}${g.have}/${g.need}`).join(',') ?? '';
-    return `:d${delivery.def.id}=${delivery.delivered}:g${state}:${goods}${barter}`;
+    const goods = gate.goods?.length ? `:${gate.goods.map((g) => `${g.good}${g.have}/${g.need}`).join(',')}` : '';
+    return `:d${delivery.def.id}=${delivery.delivered}:g${state}${goods}${barter}`;
   }
 
   /** Chapter card between the acts of one mission; the mission clock waits while it is open. */
@@ -2290,7 +2289,7 @@ export class HUD {
         });
         if (gate.ok) this.addCommand(label, () => this.game.deliverToHeritage(heritage.id));
         else {
-          const short = goods.filter((g) => g.have < g.need).map((g) => this.goodName(g.good));
+          const short = goods.filter(isGoodShort).map((g) => this.goodName(g.good));
           const reason =
             gate.reason === 'away'
               ? t('hud.heritage.deliverAway')

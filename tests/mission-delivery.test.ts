@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { Era } from '../src/core/types';
-import type { MissionDef } from '../src/campaign/types';
+import type { MissionDef, ObjState } from '../src/campaign/types';
 
 const MOCHE = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
 const WARI = MISSIONS.find((m) => m.id === 'm4_wari')!;
@@ -76,8 +76,7 @@ describe('mission deliveries', () => {
     ],
     triggers: [],
   };
-  type State = 'pendiente' | 'activo' | 'completed' | 'failed';
-  function crafted(states: Record<string, State>): Mission {
+  function crafted(states: Record<string, ObjState>): Mission {
     const mission = new Mission(stubGame(), CRAFT, () => {});
     const save = mission.toSave();
     mission.applySave({ ...save, objState: save.objState.map(([id, st]) => [id, states[id] ?? st]) });
@@ -87,7 +86,7 @@ describe('mission deliveries', () => {
   it('refuses a craft hand-over until every workshop good exists', () => {
     const mission = crafted({ clay: 'completed', hand: 'activo' });
     expect(mission.craftedGoods()).toEqual(new Map([['ceramica', 1]]));
-    expect(mission.goodsShortfall({ ceramica: 1, textil: 1 })).toEqual([{ good: 'textil', have: 0, need: 1 }]);
+    expect(mission.basketShortfall({ ceramica: 1, textil: 1 })).toEqual([{ good: 'textil', have: 0, need: 1 }]);
     expect(mission.recordGoodsDelivery('hand')).toBe(0);
     expect(mission.getObjectiveState('hand')).toBe('activo');
   });
