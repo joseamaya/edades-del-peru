@@ -176,7 +176,7 @@ export class InputController {
           this.game.executeCommand({ kind: 'rally', buildingId: this.rallyTargeting, target: { x: wp.x, z: wp.z } });
         }
       }
-      this.rallyTargeting = null;
+      this.cancelRallyTargeting();
       return;
     }
     if (e.button === 0) {
@@ -1018,12 +1018,22 @@ export class InputController {
   beginRallyTargeting(buildingId: number): void {
     this.cancelPlacement();
     this.rallyTargeting = buildingId;
+    // Right click cancels even over the HUD, where the canvas never sees the event.
+    window.addEventListener('mousedown', this.onRallyCancel, true);
     this.game.hud.showToast(t('hud.toast.rallyPick'), 'info');
   }
 
   cancelRallyTargeting(): void {
     this.rallyTargeting = null;
+    window.removeEventListener('mousedown', this.onRallyCancel, true);
   }
+
+  private onRallyCancel = (e: MouseEvent): void => {
+    if (e.button !== 2) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.cancelRallyTargeting();
+  };
 
   // --- keyboard ---
 
@@ -1037,28 +1047,17 @@ export class InputController {
     if (e.repeat) return;
     const k = e.key.toLowerCase();
     if (this.game.gameEnded) return;
-    // Esc: close the pause menu, cancel a placement/rally/selection, or open the pause menu. It is
-    // handled before the paused guard so it can also close the menu that paused the match.
+    // Esc: close the pause menu, cancel a placement/rally, or open the pause menu. It is handled
+    // before the paused guard so it can also close the menu that paused the match.
     if (k === 'escape') {
-      const pauseMenuOpen = !!document.getElementById('ed-paused');
-      if (pauseMenuOpen) {
+      if (this.game.hud.isPauseMenuOpen()) {
         this.togglePause();
         return;
       }
       if (this.game.hud.hasBlockingOverlay()) return;
-      if (
-        this.placingBuilding ||
-        this.rallyTargeting !== null ||
-        this.game.selectedUnits.length ||
-        this.game.selectedBuilding !== null ||
-        this.game.selectedHeritage !== null
-      ) {
+      if (this.placingBuilding || this.rallyTargeting !== null) {
         this.cancelPlacement();
         this.cancelRallyTargeting();
-        this.game.selectedUnits = [];
-        this.game.selectedBuilding = null;
-        this.game.selectedHeritage = null;
-        this.refreshSelectionVisuals();
         return;
       }
       if (!this.game.paused) this.togglePause();
@@ -1237,6 +1236,7 @@ export class InputController {
     window.removeEventListener('keyup', this.onKeyUp);
     window.removeEventListener('blur', this.onBlur);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    window.removeEventListener('mousedown', this.onRallyCancel, true);
     if (this.hoverRaf) cancelAnimationFrame(this.hoverRaf);
   }
 }

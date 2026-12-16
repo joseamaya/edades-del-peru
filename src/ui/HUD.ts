@@ -214,8 +214,10 @@ const CSS = /* css */ `
   #ui-root h1, #ui-root h2, #ui-root h3, .ed-logo { font-family: Georgia, "Times New Roman", serif; letter-spacing: 1px; }
   #ui-root * { box-sizing: border-box; }
   .ed-btn { pointer-events: auto; }
-  /* The bar itself stays transparent so the top screen edge still pans the camera; its widgets swallow
-     clicks (a click on a resource counter used to reach the map and deselect the army). */
+  /* The bar's content swallows clicks (a click on a resource counter used to reach the map and deselect
+     the army), while its top 10 px stay transparent so the physical top edge still pans the camera. */
+  .ed-topbar::before { content: ''; position: absolute; inset: 10px 0 0; pointer-events: auto; }
+  .ed-topbar > * { position: relative; z-index: 1; }
   .ed-topbar > :not(.ed-spacer) { pointer-events: auto; }
   .ed-topbar { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: linear-gradient(180deg, rgba(12,14,18,0.96), rgba(12,14,18,0.82)); border-bottom: 1px solid var(--line); overflow: hidden; }
   .ed-logo { font-weight: 700; font-size: 15px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
@@ -312,9 +314,9 @@ const CSS = /* css */ `
 
   /* Toast */
   #ed-toasts { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; z-index: 41; transition: top .18s ease; }
-  /* The objective banner owns the slot under the top bar while it shows; toasts drop below it instead of
-     being covered (the banner is ~100 px tall with a two-line title). */
-  #ed-toasts.below-banner { top: 172px; }
+  /* The objective banner owns the slot under the top bar while it shows; toasts drop below its measured
+     height instead of being covered. */
+  #ed-toasts.below-banner { top: var(--toasts-below-banner, 172px); }
   .ed-toast { padding: 8px 18px; border-radius: 4px; font-size: 13px; font-weight: 600; border: 1px solid; animation: toast-in 0.25s ease; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
   .ed-toast.info { background: rgba(20,30,60,0.95); border-color: var(--blue); color: var(--text); }
   .ed-toast.success { background: rgba(16,44,28,0.95); border-color: var(--green); color: var(--green); }
@@ -1187,7 +1189,10 @@ export class HUD {
     this.objBannerEl.addEventListener('animationend', () => {
       this.objBannerEl.classList.remove('show');
       this.objBannerBusy = false;
-      if (this.objBannerQueue.length === 0) this.toastsEl.classList.remove('below-banner');
+      if (this.objBannerQueue.length === 0) {
+        this.toastsEl.classList.remove('below-banner');
+        this.toastsEl.style.removeProperty('--toasts-below-banner');
+      }
       this.nextObjectiveBanner();
     });
   }
@@ -1223,8 +1228,11 @@ export class HUD {
     (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = next.title.replace(ACT_TITLE, '').trim();
     void this.objBannerEl.offsetWidth;
     this.objBannerEl.classList.add('show');
-    // Toasts drop below the banner instead of being covered by it.
     this.toastsEl.classList.add('below-banner');
+    this.toastsEl.style.setProperty(
+      '--toasts-below-banner',
+      `${this.objBannerEl.offsetTop + this.objBannerEl.offsetHeight + 10}px`,
+    );
   }
 
   private buildToasts(): void {
@@ -1767,16 +1775,27 @@ export class HUD {
       return btn;
     };
     add('ed-primary', t('hud.pause.resume'), () => this.game.togglePause());
-    // Loading drops the match in progress, so the first click only asks.
-    let loadArmed = false;
-    const load = add('ed-ghostbtn', t('hud.pause.load'), () => {
-      if (!loadArmed) {
-        loadArmed = true;
-        load.textContent = t('hud.pause.loadConfirm');
-        return;
-      }
-      this.game.loadMatch();
-    });
+    // Anything that drops the match in progress asks first: the first click only arms the button.
+    const confirmable = (
+      cls: string,
+      label: string,
+      confirmLabel: string,
+      onConfirm: () => void,
+    ): HTMLButtonElement => {
+      let armed = false;
+      const btn = add(cls, label, () => {
+        if (!armed) {
+          armed = true;
+          btn.textContent = confirmLabel;
+          return;
+        }
+        onConfirm();
+      });
+      return btn;
+    };
+    const load = confirmable('ed-ghostbtn', t('hud.pause.load'), t('hud.pause.loadConfirm'), () =>
+      this.game.loadMatch(),
+    );
     load.disabled = !hasSave();
     const save = add('ed-ghostbtn', t('hud.pause.save'), () => {
       if (this.game.saveMatch()) {
@@ -1787,14 +1806,7 @@ export class HUD {
     list.insertBefore(save, load);
     add('ed-ghostbtn', t('hud.techTree.title'), () => this.showTechTree());
     add('ed-ghostbtn', t('hud.pause.options'), () => this.showOptions());
-    // Leaving drops the match in progress, so the first click only asks (as Load does).
-    let menuArmed = false;
-    const mainMenu = add('ed-ghostbtn ed-pause-mainmenu', t('hud.pause.mainMenu'), () => {
-      if (!menuArmed) {
-        menuArmed = true;
-        mainMenu.textContent = t('hud.pause.mainMenuConfirm');
-        return;
-      }
+    confirmable('ed-ghostbtn ed-pause-mainmenu', t('hud.pause.mainMenu'), t('hud.pause.mainMenuConfirm'), () => {
       this.game.saveRecording();
       location.href = location.pathname;
     });
@@ -1803,9 +1815,14 @@ export class HUD {
 
   /** True if a modal menu is open (other than the pause panel). */
   hasBlockingOverlay(): boolean {
+    if (this.isMissionCardOpen()) return true;
     return [...this.root.querySelectorAll('.ed-overlay')].some(
       (o) => o.id !== 'ed-paused' && !o.classList.contains('hidden'),
     );
+  }
+
+  isPauseMenuOpen(): boolean {
+    return !!document.getElementById('ed-paused');
   }
 
   /**
@@ -2080,6 +2097,7 @@ export class HUD {
     card.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
+        event.stopPropagation();
         dismiss();
       }
     });
@@ -2133,6 +2151,11 @@ export class HUD {
     if (!el || el.classList.contains('disabled')) return false;
     el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
     return true;
+  }
+
+  /** The card's accent: economic for civilians, military for combatants (a worker is not a soldier). */
+  private cardCategory(kind: UnitKind): string {
+    return isCivilianKind(kind) ? 'econ' : 'mil';
   }
 
   private addCard(
@@ -2441,12 +2464,12 @@ export class HUD {
         .join(',');
       const one = units.length === 1 ? units[0]! : null;
       const live = one
-        ? `|t:${one.orderQueue[0]?.kind ?? ''}:${one.orderQueue[0]?.entityId ?? ''}:${Math.floor(one.carryCountNow())}|hp:${Math.ceil(one.hp)}|st:${one.combatStance}`
-        : `|hp:${Math.ceil(units.reduce((sum, u) => sum + u.hp, 0))}|st:${[...new Set(units.map((u) => u.combatStance))].sort().join('+')}`;
+        ? `|t:${one.orderQueue[0]?.kind ?? ''}:${one.orderQueue[0]?.entityId ?? ''}:${Math.floor(one.carryCountNow())}|hp:${Math.ceil(one.hp)}/${Math.ceil(one.maxHp)}|st:${one.combatStance}`
+        : `|hp:${Math.ceil(units.reduce((sum, u) => sum + u.hp, 0))}/${Math.ceil(units.reduce((sum, u) => sum + u.maxHp, 0))}|st:${[...new Set(units.map((u) => u.combatStance))].sort().join('+')}`;
       return 'u:' + ids + live + tail;
     }
     if (building) {
-      const hp = Math.ceil(building.hp);
+      const hp = `${Math.ceil(building.hp)}/${Math.ceil(building.maxHp)}`;
       if (building.owner !== 0) return 'enemy:' + building.id + ':hp' + hp + tail;
       return (
         'b:' +
@@ -2693,13 +2716,13 @@ export class HUD {
   /** A group's vitals are the sum of its health, never the first unit's bar passed off as everyone's. */
   private groupVitals(units: Unit[]): string {
     const mission = this.game.mission;
-    const shown = mission && !mission.def.enemy.active ? units.filter((u) => !isCivilianKind(u.kind)) : units;
-    if (!shown.length) return '';
-    const hp = shown.reduce((sum, u) => sum + u.hp, 0);
-    const maxHp = shown.reduce((sum, u) => sum + u.maxHp, 0);
-    const uniform = shown.every((u) => u.combatStance === shown[0]!.combatStance);
+    // The peaceful missions' civilians have no health bar at all, as on the single-unit card.
+    if (mission && !mission.def.enemy.active && units.every((u) => isCivilianKind(u.kind))) return '';
+    const hp = units.reduce((sum, u) => sum + u.hp, 0);
+    const maxHp = units.reduce((sum, u) => sum + u.maxHp, 0);
+    const uniform = units.every((u) => u.combatStance === units[0]!.combatStance);
     // Civilians have no combat stance to report, and a mixed group has no single one.
-    const stance = uniform && shown.every((u) => !isCivilianKind(u.kind)) ? shown[0]!.combatStance : null;
+    const stance = uniform && units.every((u) => !isCivilianKind(u.kind)) ? units[0]!.combatStance : null;
     return this.vitalsHtml(hp, maxHp, stance);
   }
 
@@ -2751,7 +2774,7 @@ export class HUD {
         () => this.game.executeCommand({ kind: 'cancel', buildingId: b.id, index: i }),
         {
           progress: item.progress,
-          cat: isCivilianKind(item.unit) ? 'econ' : 'mil',
+          cat: this.cardCategory(item.unit),
         },
       );
       card.dataset.prodIdx = String(i);
@@ -2777,7 +2800,7 @@ export class HUD {
         {
           disabled,
           afford: !disabled && this.canAfford(stats.cost),
-          cat: isCivilianKind(unitKind) ? 'econ' : 'mil',
+          cat: this.cardCategory(unitKind),
         },
       );
     }

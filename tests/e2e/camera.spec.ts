@@ -231,18 +231,22 @@ test(
     await stopLoop(page);
     expect(await panFrames(page, 30)).toBeGreaterThan(0.5);
 
-    // The bar's widgets swallow clicks, but the flexible spacer between them stays transparent, so
-    // the bar itself does not turn into an edge-scroll dead zone.
+    // The bar's content (below the 10 px band) captures the pointer, so it neither pans nor lets a
+    // click through to the map; the physical top edge above it still pans.
     const spacer = await page.evaluate(() => {
       const r = document.querySelector('.ed-spacer')!.getBoundingClientRect();
       return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
     });
     await page.mouse.move(spacer.x, spacer.y);
-    const onCanvas = await page.evaluate(() => {
+    const overBar = await page.evaluate(() => {
       const g = (window as unknown as { game: any }).game;
-      return document.elementFromPoint(g.mouseScreen.x, g.mouseScreen.y) === g.renderer.domElement;
+      return {
+        overUi: g.hud.isPointerOverUi(g.mouseScreen.x, g.mouseScreen.y),
+        onCanvas: document.elementFromPoint(g.mouseScreen.x, g.mouseScreen.y) === g.renderer.domElement,
+      };
     });
-    expect(onCanvas).toBe(true);
+    expect(overBar.onCanvas).toBe(false);
+    expect(overBar.overUi).toBe(true);
     expect(await panFrames(page, 30)).toBe(0);
 
     // A real control that overlaps the band (the speed buttons start ~9 px from the top) is guarded.

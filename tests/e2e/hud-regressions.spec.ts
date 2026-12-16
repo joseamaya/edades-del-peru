@@ -10,7 +10,21 @@ async function boot(page: Page, url = SKIRMISH): Promise<void> {
   });
 }
 
-test('the idle-worker counter reacts to a click', async ({ page }) => {
+/** Stop the loop, select one of the player's buildings and paint the command panel. */
+async function selectBuilding(page: Page, kind = 'center'): Promise<void> {
+  await page.evaluate((kind) => {
+    const g = (window as any).game;
+    g.loop.stop();
+    const b = [...g.buildings.values()].find((x: any) => x.owner === 0 && x.kind === kind);
+    g.selectedUnits = [];
+    g.selectedBuilding = b.id;
+    g.selectedHeritage = null;
+    g.refreshSelectionVisuals();
+    g.hud.update(0.2, 0);
+  }, kind);
+}
+
+test('the idle-worker counter reacts to a click', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
   const before = await page.evaluate(() => {
     const g = (window as any).game;
@@ -31,7 +45,7 @@ test('the idle-worker counter reacts to a click', async ({ page }) => {
   expect(after.kind).toBe('worker');
 });
 
-test('a click on a top-bar counter does not reach the map', async ({ page }) => {
+test('a click on a top-bar counter does not reach the map', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
   const selected = await page.evaluate(() => {
     const g = (window as any).game;
@@ -79,7 +93,7 @@ test('the stop tooltip shows the key that is really bound', async ({ page }) => 
   expect(out.title).toBe(out.hotkey.toUpperCase());
 });
 
-test('the selection panel follows health and stance', async ({ page }) => {
+test('the selection panel follows health and stance', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
   const text = await page.evaluate(() => {
     const g = (window as any).game;
@@ -117,14 +131,10 @@ test('a group panel shows the group health, not the first unit', async ({ page }
 
 test('a selected building panel follows its health', async ({ page }) => {
   await boot(page);
+  await selectBuilding(page);
   const out = await page.evaluate(() => {
     const g = (window as any).game;
-    g.loop.stop();
-    const b = [...g.buildings.values()].find((x: any) => x.owner === 0 && x.kind === 'center');
-    g.selectedUnits = [];
-    g.selectedBuilding = b.id;
-    g.selectedHeritage = null;
-    g.refreshSelectionVisuals();
+    const b = g.getSelectedBuilding();
     b.hp -= 7;
     g.hud.update(0.2, 0);
     return { text: document.querySelector('#ed-bottom')?.textContent ?? '', hp: Math.ceil(b.hp) };
@@ -134,15 +144,9 @@ test('a selected building panel follows its health', async ({ page }) => {
 
 test('the worker train card is not styled as military', async ({ page }) => {
   await boot(page);
+  await selectBuilding(page);
   const out = await page.evaluate(() => {
     const g = (window as any).game;
-    g.loop.stop();
-    const b = [...g.buildings.values()].find((x: any) => x.owner === 0 && x.kind === 'center');
-    g.selectedUnits = [];
-    g.selectedBuilding = b.id;
-    g.selectedHeritage = null;
-    g.refreshSelectionVisuals();
-    g.hud.update(0.2, 0);
     const name = g.unitName('worker', 0);
     const cards = [...document.querySelectorAll<HTMLElement>('.ed-grid .ed-card')];
     const card = cards.find((c) => c.querySelector('.nm')?.textContent === name);
@@ -154,20 +158,22 @@ test('the worker train card is not styled as military', async ({ page }) => {
 
 test('the rally button arms a map click', async ({ page }) => {
   await boot(page);
-  await page.evaluate(() => {
-    const g = (window as any).game;
-    g.loop.stop();
-    const b = [...g.buildings.values()].find((x: any) => x.owner === 0 && x.kind === 'center');
-    g.selectedUnits = [];
-    g.selectedBuilding = b.id;
-    g.selectedHeritage = null;
-    g.refreshSelectionVisuals();
-    g.hud.update(0.2, 0);
-  });
+  await selectBuilding(page);
 
-  await page.getByRole('button', { name: /Punto de reunión/ }).click();
+  const rallyButton = page.getByRole('button', { name: /Punto de reunión/ });
+  await rallyButton.click();
   expect(await page.evaluate(() => (window as any).game.input.rallyTargeting !== null)).toBe(true);
 
+  // Right click cancels even over the HUD, where the canvas never sees the event.
+  await page.locator('#ed-res-wood').click({ button: 'right' });
+  const cancelled = await page.evaluate(() => {
+    const g = (window as any).game;
+    return { armed: g.input.rallyTargeting, rally: g.buildings.get(g.selectedBuilding).hasRallyPoint };
+  });
+  expect(cancelled.armed).toBe(null);
+  expect(cancelled.rally).toBe(false);
+
+  await rallyButton.click();
   await page.mouse.click(640, 360);
   const out = await page.evaluate(() => {
     const g = (window as any).game;
@@ -193,14 +199,15 @@ test('the pause menu asks before leaving the match', async ({ page }) => {
 
 test('Esc opens and closes the pause menu', async ({ page }) => {
   await boot(page);
-  await page.evaluate(() => {
+  const selected = await page.evaluate(() => {
     const g = (window as any).game;
     g.loop.stop();
-    g.selectedUnits = [];
-    g.selectedBuilding = null;
-    g.selectedHeritage = null;
-    g.refreshSelectionVisuals();
+    const u = [...g.units.values()].find((x: any) => x.owner === 0);
+    g.selectUnits([u.id]);
+    return g.selectedUnits.length;
   });
+  // A selection must not swallow Esc: it opens the menu (a placement/rally would still cancel first).
+  expect(selected).toBe(1);
   await page.keyboard.press('Escape');
   await expect(page.locator('#ed-paused')).toBeVisible();
   await expect(page.locator('#ed-pause-btn')).toHaveText('▶');

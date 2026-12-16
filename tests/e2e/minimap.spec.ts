@@ -41,7 +41,7 @@ test('the minimap is north-up and shows the camera footprint and compass', { tag
   expect(state.compass).toContain('N');
   expect(state.compass).toContain('E');
   expect(state.compass).toContain('S');
-  expect(state.compass).toContain('W');
+  expect(state.compass).toContain('O');
   expect(state.yaw).toBeCloseTo(0, 5);
 
   // North-up at yaw 0: the north edge has a smaller world z.

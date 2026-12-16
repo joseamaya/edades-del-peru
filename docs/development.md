@@ -530,7 +530,7 @@ Definition of Done and the building audit see
   `#ed-selbox`) · right click = order (**right button no longer pans**; panning is by screen edges, WASD/arrows,
   middle-mouse drag, or dragging the **bottom-left minimap**). Minimap: drag = move viewport, right click = order
   (`Game.commandMoveToWorld`). The minimap is **north-up** (`-z` is north, `+x` is east) and draws a fixed
-  `N/E/S/W` compass; the camera footprint is a rotated quad from `getGroundQuad()` so it stays truthful when the
+  `N/E/S/O` compass (Oeste); the camera footprint is a rotated quad from `getGroundQuad()` so it stays truthful when the
   camera yaw changes. Its ground bands come from the mission's `TERRAIN_PALETTES` palette
   (`src/ui/minimapPalette.ts`), so a desert map is ochre instead of the old hard-coded green. Optional camera rotation with Z/X (`settings.rotateCamera`, off = fixed camera).
   Control groups (Ctrl/Alt+1-9 assign, 1-9 recall, Shift+1-9 add). Hover tooltip (`computeHover`) and
@@ -542,6 +542,8 @@ Definition of Done and the building audit see
   clicking it selects and focuses the unit. The HUD also deduplicates the same unit/reason for six seconds.
   The bottom **command panel** (`#ed-bottom`) is hidden unless a **unit or building is selected** (0 A.D.-style):
   building therefore starts from a selected worker (or the H/F/G/V shortcuts), not from an idle panel.
+  `Esc` toggles the pause menu (an armed placement or rally point is cancelled first), and the building panel's
+  «Punto de reunión» arms the next map click (right click cancels) while Shift+right click sets it directly.
 - **HUD feedback (`tests/e2e/hud-feedback.spec.ts`)**: `HUD.showToast` keys toasts by type + text, so a
   repeated message refreshes the same toast and shows `×N`, and the stack is capped at four (fading nodes are
   trimmed too). `InputController` ignores `e.repeat`, so holding an order key fires it once. Decorative cards opt
@@ -589,8 +591,8 @@ Definition of Done and the building audit see
   **blocking overlay** is open (`camera.setUiCaptured`); **edge scrolling is off while the pointer is over any HUD
   panel or control** (`hud.isPointerOverUi` — panel rects plus `document.elementFromPoint`, because `#ui-root` is
   `pointer-events:none`). Its trigger is the physical screen edge (0 A.D./OpenRA-style): the top bar's background at
-  the very top is part of the top band, while its buttons keep `pointer-events:auto` and remain guarded by the
-  pointer-over-UI check. It starts after a **0.15 s** delay and ramps to full speed over 0.2 s (`edgeSpeedFactor`),
+  the very top is part of the top band, while its content below the 10 px band captures the pointer (widgets and
+  the bar's hit layer) and remains guarded by the pointer-over-UI check. It starts after a **0.15 s** delay and ramps to full speed over 0.2 s (`edgeSpeedFactor`),
   and it can be turned off from Options (`settings.edgeScroll`, persisted in `peru-settings`). `F` follows the
   selected unit and **toggles off**; any manual pan (WASD/arrows, edge, middle drag) or map move (`moveTo`, which
   includes the minimap and save restore) releases the follow, and a dead unit clears it. Losing focus (`blur`/`visibilitychange`) drops held keys, the drag flag and
