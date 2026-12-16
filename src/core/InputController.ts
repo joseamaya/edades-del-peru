@@ -71,6 +71,8 @@ export class InputController {
   private raycaster = new THREE.Raycaster();
   private groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   placingBuilding: { kind: BuildingKind; valid: boolean; ghost: THREE.Group } | null = null;
+  /** Building whose rally point the next left click will set (the HUD's «Punto de reunión» button). */
+  rallyTargeting: number | null = null;
   private shiftQueue = false;
 
   constructor(private readonly game: Game) {}
@@ -165,6 +167,16 @@ export class InputController {
       } else if (e.button === 2) {
         this.cancelPlacement();
       }
+      return;
+    }
+    if (this.rallyTargeting !== null) {
+      if (e.button === 0) {
+        const wp = this.screenToWorld(e.clientX, e.clientY);
+        if (wp) {
+          this.game.executeCommand({ kind: 'rally', buildingId: this.rallyTargeting, target: { x: wp.x, z: wp.z } });
+        }
+      }
+      this.rallyTargeting = null;
       return;
     }
     if (e.button === 0) {
@@ -865,6 +877,7 @@ export class InputController {
   // --- construction ---
 
   startPlacement(kind: BuildingKind): void {
+    this.cancelRallyTargeting();
     // RTS standard: building requires selected workers
     if (!this.hasSelectedWorker()) {
       this.game.hud.showToast('Selecciona obreros para construir', 'warning');
@@ -1001,6 +1014,17 @@ export class InputController {
     }
   }
 
+  /** Arm the next left click on the map as the rally point of a building. */
+  beginRallyTargeting(buildingId: number): void {
+    this.cancelPlacement();
+    this.rallyTargeting = buildingId;
+    this.game.hud.showToast(t('hud.toast.rallyPick'), 'info');
+  }
+
+  cancelRallyTargeting(): void {
+    this.rallyTargeting = null;
+  }
+
   // --- keyboard ---
 
   private key(action: HotkeyAction): string {
@@ -1013,6 +1037,33 @@ export class InputController {
     if (e.repeat) return;
     const k = e.key.toLowerCase();
     if (this.game.gameEnded) return;
+    // Esc: close the pause menu, cancel a placement/rally/selection, or open the pause menu. It is
+    // handled before the paused guard so it can also close the menu that paused the match.
+    if (k === 'escape') {
+      const pauseMenuOpen = !!document.getElementById('ed-paused');
+      if (pauseMenuOpen) {
+        this.togglePause();
+        return;
+      }
+      if (this.game.hud.hasBlockingOverlay()) return;
+      if (
+        this.placingBuilding ||
+        this.rallyTargeting !== null ||
+        this.game.selectedUnits.length ||
+        this.game.selectedBuilding !== null ||
+        this.game.selectedHeritage !== null
+      ) {
+        this.cancelPlacement();
+        this.cancelRallyTargeting();
+        this.game.selectedUnits = [];
+        this.game.selectedBuilding = null;
+        this.game.selectedHeritage = null;
+        this.refreshSelectionVisuals();
+        return;
+      }
+      if (!this.game.paused) this.togglePause();
+      return;
+    }
     if (k === this.key('pause')) {
       this.togglePause();
       return;
@@ -1050,14 +1101,6 @@ export class InputController {
       e.preventDefault();
       if (e.ctrlKey || e.metaKey) this.game.selectIdleWorkers();
       else this.game.cycleIdleWorker();
-      return;
-    }
-    if (k === 'escape') {
-      this.cancelPlacement();
-      this.game.selectedUnits = [];
-      this.game.selectedBuilding = null;
-      this.game.selectedHeritage = null;
-      this.refreshSelectionVisuals();
       return;
     }
     // control groups (Ctrl/Alt+n assign, n recall, Shift+n add)

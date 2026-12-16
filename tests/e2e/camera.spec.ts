@@ -231,8 +231,13 @@ test(
     await stopLoop(page);
     expect(await panFrames(page, 30)).toBeGreaterThan(0.5);
 
-    // The bar content (resources, buttons) sits below the 10 px band, so it does not pan.
-    await page.mouse.move(x, Math.round(bar.top + bar.height / 2));
+    // The bar's widgets swallow clicks, but the flexible spacer between them stays transparent, so
+    // the bar itself does not turn into an edge-scroll dead zone.
+    const spacer = await page.evaluate(() => {
+      const r = document.querySelector('.ed-spacer')!.getBoundingClientRect();
+      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+    });
+    await page.mouse.move(spacer.x, spacer.y);
     const onCanvas = await page.evaluate(() => {
       const g = (window as unknown as { game: any }).game;
       return document.elementFromPoint(g.mouseScreen.x, g.mouseScreen.y) === g.renderer.domElement;

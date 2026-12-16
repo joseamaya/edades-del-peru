@@ -214,6 +214,9 @@ const CSS = /* css */ `
   #ui-root h1, #ui-root h2, #ui-root h3, .ed-logo { font-family: Georgia, "Times New Roman", serif; letter-spacing: 1px; }
   #ui-root * { box-sizing: border-box; }
   .ed-btn { pointer-events: auto; }
+  /* The bar itself stays transparent so the top screen edge still pans the camera; its widgets swallow
+     clicks (a click on a resource counter used to reach the map and deselect the army). */
+  .ed-topbar > :not(.ed-spacer) { pointer-events: auto; }
   .ed-topbar { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: linear-gradient(180deg, rgba(12,14,18,0.96), rgba(12,14,18,0.82)); border-bottom: 1px solid var(--line); overflow: hidden; }
   .ed-logo { font-weight: 700; font-size: 15px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
   .ed-logo svg { width: 22px; height: 22px; }
@@ -308,7 +311,10 @@ const CSS = /* css */ `
   .ed-command.disabled:hover { border-color: var(--line); color: var(--text); }
 
   /* Toast */
-  #ed-toasts { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  #ed-toasts { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; z-index: 41; transition: top .18s ease; }
+  /* The objective banner owns the slot under the top bar while it shows; toasts drop below it instead of
+     being covered (the banner is ~100 px tall with a two-line title). */
+  #ed-toasts.below-banner { top: 172px; }
   .ed-toast { padding: 8px 18px; border-radius: 4px; font-size: 13px; font-weight: 600; border: 1px solid; animation: toast-in 0.25s ease; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
   .ed-toast.info { background: rgba(20,30,60,0.95); border-color: var(--blue); color: var(--text); }
   .ed-toast.success { background: rgba(16,44,28,0.95); border-color: var(--green); color: var(--green); }
@@ -521,6 +527,17 @@ const CSS = /* css */ `
     #ui-root { --minimap-size: 160px; }
     #ed-desc { flex-basis: 190px; }
     #ed-commands { flex-basis: 190px; }
+    /* 1024 px: the top bar used to clip the era to «Intermedi» and wrap «☰ Menú» onto two lines. */
+    .ed-topbar { gap: 5px; padding: 6px 8px; }
+    .ed-logo { font-size: 0; gap: 0; }
+    .ed-logo svg { width: 20px; height: 20px; }
+    .ed-res { min-width: 62px; padding: 3px 6px; font-size: 12px; }
+    .ed-res .res-icon { font-size: 12px; }
+    #ed-pop, .ed-idle, #ed-era { font-size: 11px; }
+    #ed-era { max-width: 160px; }
+    #ed-era .era-dates { display: none; }
+    .ed-topbtn { padding: 5px 7px; white-space: nowrap; flex-shrink: 0; }
+    .speed-btn { width: 22px; height: 24px; }
   }
   @media (max-width: 820px) {
     .ed-menu-shell { width: 100%; padding: 30px 22px 24px; }
@@ -779,7 +796,7 @@ const CSS = /* css */ `
  * Persistent HUD panels that must stop edge scrolling even though the HUD root is
  * `pointer-events:none`: `elementFromPoint` only sees controls whose own `pointer-events` is `auto`.
  * Add any new always-on panel here. The top bar is deliberately absent: its top edge is the physical
- * screen edge, and its buttons keep `pointer-events:auto`, so hovering them still blocks the pan.
+ * screen edge, and its widgets keep `pointer-events:auto`, so hovering them still blocks the pan.
  */
 const EDGE_GUARD_SELECTOR =
   '#ed-bottom, #ed-minimap-wrap, #ed-objectives, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
@@ -811,6 +828,9 @@ export class HUD {
   private idleEl!: HTMLElement;
   private eraEl!: HTMLElement;
   private eraDot!: HTMLElement;
+  private pauseBtn!: HTMLButtonElement;
+  /** Speed last painted on the top bar; the loop can change it from outside the buttons (`?speed=`). */
+  private shownSpeed = -1;
   private bottomEl!: HTMLElement;
   private bottomHeader!: HTMLElement;
   /** Persistent HUD panels that swallow edge scrolling even when they are pointer-events:none. */
@@ -1052,7 +1072,8 @@ export class HUD {
     this.eraEl.id = 'ed-era';
     this.eraDot = this.el('span', 'era-dot');
     this.eraEl.appendChild(this.eraDot);
-    this.eraEl.appendChild(this.el('span', ''));
+    this.eraEl.appendChild(this.el('span', 'era-name'));
+    this.eraEl.appendChild(this.el('span', 'era-dates'));
     top.appendChild(this.eraEl);
     top.appendChild(this.el('div', 'ed-spacer'));
     const speed = this.el('div', '');
@@ -1068,18 +1089,22 @@ export class HUD {
       speed.appendChild(btn);
     }
     top.appendChild(speed);
-    const pauseBtn = this.el('button', 'ed-topbtn') as HTMLButtonElement;
-    pauseBtn.textContent = '⏸';
-    pauseBtn.title = t('hud.topbar.pauseTitle');
-    pauseBtn.addEventListener('click', () => this.game.togglePause());
-    top.appendChild(pauseBtn);
+    this.pauseBtn = this.el('button', 'ed-topbtn') as HTMLButtonElement;
+    this.pauseBtn.id = 'ed-pause-btn';
+    this.pauseBtn.textContent = '⏸';
+    this.pauseBtn.title = t('hud.topbar.pauseTitle');
+    this.pauseBtn.setAttribute('aria-pressed', 'false');
+    this.pauseBtn.addEventListener('click', () => this.game.togglePause());
+    top.appendChild(this.pauseBtn);
     const menuBtn = this.el('button', 'ed-topbtn') as HTMLButtonElement;
     menuBtn.textContent = t('hud.topbar.menu');
     menuBtn.addEventListener('click', () => this.showPauseMenu());
     top.appendChild(menuBtn);
+    this.refreshSpeed();
   }
 
   private refreshSpeed(): void {
+    this.shownSpeed = this.game.loop.speed;
     const btns = this.root.querySelectorAll<HTMLButtonElement>('#ed-speed .speed-btn');
     btns.forEach((b) =>
       b.classList.toggle('active', (b.textContent === '½' ? 0.5 : parseFloat(b.textContent!)) === this.game.loop.speed),
@@ -1120,7 +1145,7 @@ export class HUD {
     compass.id = 'ed-compass';
     compass.setAttribute('aria-hidden', 'true');
     compass.innerHTML =
-      '<span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span>';
+      '<span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">O</span>';
     wrap.appendChild(compass);
     this.minimapCtx = this.minimapCanvas.getContext('2d')!;
     const toWorld = (cx: number, cy: number): { x: number; z: number } => {
@@ -1162,6 +1187,7 @@ export class HUD {
     this.objBannerEl.addEventListener('animationend', () => {
       this.objBannerEl.classList.remove('show');
       this.objBannerBusy = false;
+      if (this.objBannerQueue.length === 0) this.toastsEl.classList.remove('below-banner');
       this.nextObjectiveBanner();
     });
   }
@@ -1197,6 +1223,8 @@ export class HUD {
     (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = next.title.replace(ACT_TITLE, '').trim();
     void this.objBannerEl.offsetWidth;
     this.objBannerEl.classList.add('show');
+    // Toasts drop below the banner instead of being covered by it.
+    this.toastsEl.classList.add('below-banner');
   }
 
   private buildToasts(): void {
@@ -1718,6 +1746,11 @@ export class HUD {
   }
 
   setPaused(p: boolean): void {
+    if (this.pauseBtn) {
+      this.pauseBtn.textContent = p ? '▶' : '⏸';
+      this.pauseBtn.setAttribute('aria-pressed', String(p));
+      this.pauseBtn.title = t(p ? 'hud.topbar.resumeTitle' : 'hud.topbar.pauseTitle');
+    }
     const existing = document.getElementById('ed-paused');
     if (existing) existing.remove();
     if (!p) return;
@@ -1754,7 +1787,14 @@ export class HUD {
     list.insertBefore(save, load);
     add('ed-ghostbtn', t('hud.techTree.title'), () => this.showTechTree());
     add('ed-ghostbtn', t('hud.pause.options'), () => this.showOptions());
-    add('ed-ghostbtn', t('hud.pause.mainMenu'), () => {
+    // Leaving drops the match in progress, so the first click only asks (as Load does).
+    let menuArmed = false;
+    const mainMenu = add('ed-ghostbtn ed-pause-mainmenu', t('hud.pause.mainMenu'), () => {
+      if (!menuArmed) {
+        menuArmed = true;
+        mainMenu.textContent = t('hud.pause.mainMenuConfirm');
+        return;
+      }
       this.game.saveRecording();
       location.href = location.pathname;
     });
@@ -2148,6 +2188,8 @@ export class HUD {
       });
     }
     this.applyHotkey(btn);
+    // No authored hint: show the key that was actually assigned instead of a stale literal.
+    if (!title && btn.dataset.hotkey) btn.title = btn.dataset.hotkey.toUpperCase();
     this.commandsEl.appendChild(btn);
   }
 
@@ -2399,17 +2441,20 @@ export class HUD {
         .join(',');
       const one = units.length === 1 ? units[0]! : null;
       const live = one
-        ? `|t:${one.orderQueue[0]?.kind ?? ''}:${one.orderQueue[0]?.entityId ?? ''}:${Math.floor(one.carryCountNow())}`
-        : '';
+        ? `|t:${one.orderQueue[0]?.kind ?? ''}:${one.orderQueue[0]?.entityId ?? ''}:${Math.floor(one.carryCountNow())}|hp:${Math.ceil(one.hp)}|st:${one.combatStance}`
+        : `|hp:${Math.ceil(units.reduce((sum, u) => sum + u.hp, 0))}|st:${[...new Set(units.map((u) => u.combatStance))].sort().join('+')}`;
       return 'u:' + ids + live + tail;
     }
     if (building) {
-      if (building.owner !== 0) return 'enemy:' + building.id + tail;
+      const hp = Math.ceil(building.hp);
+      if (building.owner !== 0) return 'enemy:' + building.id + ':hp' + hp + tail;
       return (
         'b:' +
         building.id +
         ':' +
         (building.constructionComplete ? 1 : 0) +
+        ':hp' +
+        hp +
         ':q' +
         building.productionQueue.map((q) => q.unit).join(',') +
         ':r' +
@@ -2491,6 +2536,7 @@ export class HUD {
             })
             .join('')}</div>`;
     const mixed = new Set(units.map((u) => u.kind)).size > 1;
+    const group = units.length > 1;
     const title = commander
       ? commanderLabel(commander)
       : mixed
@@ -2501,8 +2547,8 @@ export class HUD {
       title,
       commander
         ? `${commander.hero ? `${t('hud.unit.hero')} · ` : ''}${this.commanderRole(commander.id, commander.role)}<br>${this.unitDesc(first)}`
-        : `${chips}${this.unitDesc(first)}`,
-      this.unitVitals(first),
+        : `${chips}${group ? this.groupDesc(units) : this.unitDesc(first)}`,
+      group ? this.groupVitals(units) : this.unitVitals(first),
     );
     this.clearGrid();
     // summary by type (click = select only that type) — AoE2 style
@@ -2532,7 +2578,7 @@ export class HUD {
         );
       }
     }
-    this.addCommand(t('hud.unit.stop'), () => this.orderStop(), 'S');
+    this.addCommand(t('hud.unit.stop'), () => this.orderStop());
     // Merchants: send them on the barter route of each open partner (Caral → Lurihuasi).
     const merchantIds = units.filter((u) => u.kind === UnitKind.MERCHANT).map((u) => u.id);
     if (merchantIds.length > 0) {
@@ -2547,6 +2593,9 @@ export class HUD {
     const civilians = units.every((u) => isCivilianKind(u.kind));
     const mission = this.game.mission;
     if (civilians && mission && !mission.def.enemy.active) return;
+    // Workers and merchants have no military orders even in a skirmish: formation, stances and patrol
+    // are for soldiers (they stay when the group mixes civilians and combatants).
+    if (units.every((u) => u.kind === UnitKind.WORKER || u.kind === UnitKind.MERCHANT)) return;
     this.addCommand(t('hud.unit.formation'), () => this.game.cycleFormation());
     this.addCommand(t('hud.unit.attackMove'), () => this.orderAttackMove(), t('hud.unit.attackMoveHint'));
     this.addCommand(t('hud.unit.aggressive'), () => this.orderStance('agresivo'));
@@ -2638,10 +2687,37 @@ export class HUD {
   private unitVitals(u: Unit): string {
     const mission = this.game.mission;
     if (mission && !mission.def.enemy.active && isCivilianKind(u.kind)) return '';
-    const hpPct = u.maxHp > 0 ? Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100)) : 0;
+    return this.vitalsHtml(u.hp, u.maxHp, u.combatStance);
+  }
+
+  /** A group's vitals are the sum of its health, never the first unit's bar passed off as everyone's. */
+  private groupVitals(units: Unit[]): string {
+    const mission = this.game.mission;
+    const shown = mission && !mission.def.enemy.active ? units.filter((u) => !isCivilianKind(u.kind)) : units;
+    if (!shown.length) return '';
+    const hp = shown.reduce((sum, u) => sum + u.hp, 0);
+    const maxHp = shown.reduce((sum, u) => sum + u.maxHp, 0);
+    const uniform = shown.every((u) => u.combatStance === shown[0]!.combatStance);
+    // Civilians have no combat stance to report, and a mixed group has no single one.
+    const stance = uniform && shown.every((u) => !isCivilianKind(u.kind)) ? shown[0]!.combatStance : null;
+    return this.vitalsHtml(hp, maxHp, stance);
+  }
+
+  private vitalsHtml(hp: number, maxHp: number, stance: keyof typeof STANCE_LABEL | null): string {
+    const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
     const hpTone = hpPct > 60 ? 'ok' : hpPct > 30 ? 'mid' : 'low';
-    const hp = t('hud.unit.hp', { hp: Math.ceil(u.hp), maxHp: Math.ceil(u.maxHp) });
-    return `<div class="ed-vitals"><div class="ed-hp ed-hp--${hpTone}"><i style="width:${hpPct.toFixed(1)}%"></i><span>${hp}</span></div><span class="ed-stance" title="${STANCE_TOOLTIP[u.combatStance]}">${STANCE_LABEL[u.combatStance]}</span></div>`;
+    const hpText = t('hud.unit.hp', { hp: Math.ceil(hp), maxHp: Math.ceil(maxHp) });
+    const stanceHtml = stance
+      ? `<span class="ed-stance" title="${STANCE_TOOLTIP[stance]}">${STANCE_LABEL[stance]}</span>`
+      : '';
+    return `<div class="ed-vitals"><div class="ed-hp ed-hp--${hpTone}"><i style="width:${hpPct.toFixed(1)}%"></i><span>${hpText}</span></div>${stanceHtml}</div>`;
+  }
+
+  /** What a multi-unit selection is made of, instead of one member's task read as the group's. */
+  private groupDesc(units: Unit[]): string {
+    const counts = new Map<UnitKind, number>();
+    for (const u of units) counts.set(u.kind, (counts.get(u.kind) ?? 0) + 1);
+    return [...counts].map(([kind, count]) => `${count}× ${this.game.unitName(kind, units[0]!.owner)}`).join(' · ');
   }
 
   private renderBuildingPanel(b: Building): void {
@@ -2675,7 +2751,7 @@ export class HUD {
         () => this.game.executeCommand({ kind: 'cancel', buildingId: b.id, index: i }),
         {
           progress: item.progress,
-          cat: 'mil',
+          cat: isCivilianKind(item.unit) ? 'econ' : 'mil',
         },
       );
       card.dataset.prodIdx = String(i);
@@ -2701,7 +2777,7 @@ export class HUD {
         {
           disabled,
           afford: !disabled && this.canAfford(stats.cost),
-          cat: 'mil',
+          cat: isCivilianKind(unitKind) ? 'econ' : 'mil',
         },
       );
     }
@@ -2788,7 +2864,7 @@ export class HUD {
     }
 
     this.addCommand(t('hud.techTree.title'), () => this.showTechTree());
-    this.addCommand(t('hud.building.rally'), () => this.game.hud.showToast(t('hud.toast.rallyHint'), 'info'));
+    this.addCommand(t('hud.building.rally'), () => this.game.input.beginRallyTargeting(b.id));
     if (b.garrisonedIds.length > 0) {
       this.addCommand(t('hud.building.ungarrison', { count: b.garrisonedIds.length }), () => this.ungarrison(b.id));
     }
@@ -3923,27 +3999,25 @@ export class HUD {
     }
     const p = this.game.players[0];
     if (p) {
-      // resources
+      // resources unavailable in the match (e.g. Stone without a Quarry or quarry nodes, Silver in Caral)
+      const stoneOff = !this.game.canBuildKind(BuildingKind.REFINERY) && !this.resourceOnMap('well');
+      const silverOff = !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0;
       for (const k of RESOURCE_KEYS) {
         const el = this.resEls[k];
         const val = Math.floor(p.resources[k]);
         const span = el.querySelector('.res-val')!;
-        span.textContent = formatNumber(val);
-        el.classList.toggle('res-low', val < 30);
+        const text = formatNumber(val);
+        if (span.textContent !== text) span.textContent = text;
+        const unavailable = (k === 'stone' && stoneOff) || (k === 'silver' && silverOff);
+        el.classList.toggle('res-unavailable', unavailable);
+        // A resource the map does not have is dimmed, never red: zero silver in Caral is not a shortage.
+        el.classList.toggle('res-low', !unavailable && val < 30);
       }
-      // hide resources unavailable in the match (e.g. Stone without a Quarry or quarry nodes, Silver in Caral)
-      this.resEls.stone.classList.toggle(
-        'res-unavailable',
-        !this.game.canBuildKind(BuildingKind.REFINERY) && !this.resourceOnMap('well'),
-      );
-      this.resEls.silver.classList.toggle(
-        'res-unavailable',
-        !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0,
-      );
       this.popEl.querySelector('span')!.textContent = `${p.populationUsed}/${p.populationCap}`;
       const period = getPeriod(this.game.settings.period);
       const hasNote = !!this.game.mission?.def.periodNote;
-      this.eraEl.querySelector('span:last-child')!.textContent = `${period.name}${hasNote ? '' : ` · ${period.dates}`}`;
+      this.eraEl.querySelector('.era-name')!.textContent = period.name;
+      this.eraEl.querySelector('.era-dates')!.textContent = hasNote ? '' : ` · ${period.dates}`;
       this.eraDot.style.background = `#${ERA_COLORS[p.era].toString(16).padStart(6, '0')}`;
     }
     if (this.updateAcc > 0.15) {
@@ -3951,6 +4025,8 @@ export class HUD {
       const idle = this.game.idleWorkerIds().length;
       this.idleEl.querySelector('.idle-val')!.textContent = String(idle);
       this.idleEl.classList.toggle('none', idle === 0);
+      // `?speed=` (and any other outside change) must light the matching button.
+      if (this.shownSpeed !== this.game.loop.speed) this.refreshSpeed();
       this.renderBottomIfChanged();
       this.updateBottomProgress();
       this.renderMinimap();
