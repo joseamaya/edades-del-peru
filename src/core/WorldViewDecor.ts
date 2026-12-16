@@ -100,7 +100,7 @@ import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
 import { SiteCrew, type CrewCast } from '../rendering/SiteCrew';
 import { CARAL_WORKER_ASSET_ID } from '../model/defs/modelAssets';
-import { buildCanalGeometry, canalFlowTexture } from '../rendering/canal';
+import { buildCanalGeometry, canalFlowTexture, type CanalMeshGeometry } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
 import { DEFAULT_CANAL_WIDTH } from '../model/defs/canal';
 import { planProps, propCountFor, type PropPlacement } from '../model/defs/props';
@@ -144,6 +144,13 @@ import { type AuthoredSiteDef, type SiteBlocker, type SiteHeritageProxy } from '
 import { getMission } from '../campaign/defs/campaign';
 
 const AMBIENT_PROP_SEED = 7;
+/** The four meshes of one authored acequia. */
+interface CanalMeshes {
+  bed: THREE.Mesh;
+  water: THREE.Mesh;
+  banks: THREE.Mesh;
+  gate: THREE.Mesh;
+}
 /**
  * Townspeople, pilgrims, processions and caravans draw up to this many times the figures their crew authors: the
  * people of a town, not a handful (`SiteCrew`). Work crews keep their authored size. Each rigged figure costs
@@ -1930,54 +1937,69 @@ export class WorldViewDecor {
     this.game.updateCanalVisual();
   }
 
+  /** Bed, water, berms and intake plug of one earth acequia, each with its own materials. */
+  private canalMeshes(geometry: CanalMeshGeometry, suffix = ''): CanalMeshes {
+    const material = (color: number, roughness: number) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, side: THREE.DoubleSide });
+    const bed = new THREE.Mesh(geometry.bed, material(0x6b5a42, 1));
+    bed.name = `canal_bed${suffix}`;
+    bed.receiveShadow = true;
+    const ripple = MaterialTex.normal(41).clone();
+    ripple.wrapS = ripple.wrapT = THREE.RepeatWrapping;
+    ripple.repeat.set(2.5, 1);
+    ripple.needsUpdate = true;
+    const water = new THREE.Mesh(
+      geometry.water,
+      new THREE.MeshStandardMaterial({
+        color: 0x3a8a94,
+        roughness: 0.28,
+        metalness: 0.05,
+        transparent: true,
+        side: THREE.DoubleSide,
+        map: canalFlowTexture(),
+        normalMap: ripple,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+      }),
+    );
+    water.name = `canal_water${suffix}`;
+    water.receiveShadow = true;
+    const banks = new THREE.Mesh(geometry.banks, material(0x8a7454, 1));
+    banks.name = `canal_bank${suffix}`;
+    banks.castShadow = true;
+    banks.receiveShadow = true;
+    const gate = new THREE.Mesh(geometry.gate, material(0x8a8275, 0.95));
+    gate.name = `canal_gate${suffix}`;
+    gate.castShadow = true;
+    gate.receiveShadow = true;
+    return { bed, water, banks, gate };
+  }
+
   /** Earth acequia along the authored polyline: bed, water, berms and a stone plug at the intake. */
   private spawnAuthoredCanal(group: THREE.Group, spec: MissionCanal): boolean {
     const path = this.game.canalPath;
     if (!path || path.length < 2) return false;
     const width = spec.width ?? DEFAULT_CANAL_WIDTH;
-    const geometry = buildCanalGeometry(path, width, (x, z) => this.game.terrain.getHeight(x, z));
+    const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+    const geometry = buildCanalGeometry(path, width, heightAt);
     if (!geometry) return false;
-    const material = (color: number, roughness: number) =>
-      new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, side: THREE.DoubleSide });
-    const bed = new THREE.Mesh(geometry.bed, material(0x6b5a42, 1));
-    bed.name = 'canal_bed';
-    bed.receiveShadow = true;
-    const water = new THREE.Mesh(
-      geometry.water,
-      (() => {
-        const ripple = MaterialTex.normal(41).clone();
-        ripple.wrapS = ripple.wrapT = THREE.RepeatWrapping;
-        ripple.repeat.set(2.5, 1);
-        ripple.needsUpdate = true;
-        return new THREE.MeshStandardMaterial({
-          color: 0x3a8a94,
-          roughness: 0.28,
-          metalness: 0.05,
-          transparent: true,
-          side: THREE.DoubleSide,
-          map: canalFlowTexture(),
-          normalMap: ripple,
-          normalScale: new THREE.Vector2(0.55, 0.55),
-        });
-      })(),
-    );
-    water.name = 'canal_water';
-    water.receiveShadow = true;
-    const banks = new THREE.Mesh(geometry.banks, material(0x8a7454, 1));
-    banks.name = 'canal_bank';
-    banks.castShadow = true;
-    banks.receiveShadow = true;
-    const gate = new THREE.Mesh(geometry.gate, material(0x8a8275, 0.95));
-    gate.name = 'canal_gate';
-    gate.castShadow = true;
-    gate.receiveShadow = true;
-    group.add(bed, water, banks, gate);
-    this.game.canalWater = water;
-    this.game.canalGate = gate;
+    const main = this.canalMeshes(geometry);
+    group.add(main.bed, main.water, main.banks, main.gate);
+    this.game.canalWater = main.water;
+    this.game.canalGate = main.gate;
+    (spec.branches ?? []).forEach((branch, i) => {
+      const state = this.game.canalBranches[i];
+      if (!state || state.path.length < 2) return;
+      const branchGeometry = buildCanalGeometry(state.path, branch.width ?? width, heightAt);
+      if (!branchGeometry) return;
+      const meshes = this.canalMeshes(branchGeometry, `_${i}`);
+      group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate);
+      state.water = meshes.water;
+      state.gate = meshes.gate;
+    });
     return true;
   }
 
-  /** Legacy straight canal for missions that have not authored a trace yet (m3, m6). */
+  /** Legacy straight canal for missions that have not authored a trace (m6). */
   private spawnStraightCanal(group: THREE.Group, spec: MissionCanal): void {
     const site = this.game.canalSite!;
     const length = spec.length ?? 24;

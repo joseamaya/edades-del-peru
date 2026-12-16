@@ -93,21 +93,33 @@ for (const mis of COMPLETABLE_MISSIONS) {
               m.recordDelivery(o.resource ?? 'food', o.count ?? 0);
               break;
             case 'supply': {
-              // A caravan arrival unloads goods from the stores into the centre.
+              // A caravan arrival unloads goods from the stores into the centre, from the authored origin.
               if (!o.pos) break;
               const base = refPoint(o.pos);
               const tp = { x: base.x + o.pos.dx, z: base.z + o.pos.dz };
+              const fromBase = o.from ? refPoint(o.from) : null;
+              const origin = fromBase && o.from ? { x: fromBase.x + o.from.dx, z: fromBase.z + o.from.dz } : undefined;
               const resource = o.resource ?? 'food';
               g.players[0].resources[resource] = Math.max(
                 g.players[0].resources[resource],
                 (o.amount ?? 0) * (o.count ?? 1) + 10,
               );
-              for (let n = 0; n < (o.count ?? 1); n++) m.caravanArrived(tp.x, tp.z);
+              for (let n = 0; n < (o.count ?? 1); n++) m.caravanArrived(tp.x, tp.z, origin);
               break;
             }
-            case 'canal_open':
-              if (!g.isCanalOpen()) g.toggleCanal();
+            case 'canal_open': {
+              // A branch gate is its own sluice, and the goal may ask for a crew at it.
+              if (o.pos) {
+                const base = refPoint(o.pos);
+                const tp = { x: base.x + o.pos.dx, z: base.z + o.pos.dz };
+                const crew = [...g.units.values()].find((unit: any) => unit.owner === 0 && !unit.dead) as any;
+                if (crew) crew.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              }
+              if (o.branch !== undefined) {
+                if (!g.isCanalOpen(o.branch)) g.toggleCanalBranch(o.branch);
+              } else if (!g.isCanalOpen()) g.toggleCanal();
               break;
+            }
             case 'canal_closed': {
               // The gate must be closed with a crew at the canal, not from anywhere on the map.
               if (o.pos) {
@@ -194,9 +206,11 @@ for (const mis of COMPLETABLE_MISSIONS) {
                     (!o.unitKind || unit.kind === o.unitKind),
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
-              // A hold that asks for a caravan (Wari's enclave) gets one, as the player would bring it.
-              if (o.unitKind === 'caravan' && holders.length === 0) {
-                holders.push(g.spawnScriptedUnit('caravan', 0, tp.x, tp.z));
+              // A hold that asks for a cohort (Moche's five-worker temple turn, Wari's caravan) gets the
+              // missing units, as the player would bring or train them.
+              const need = Math.max(1, o.minUnits ?? 1);
+              if (o.unitKind) {
+                while (holders.length < need) holders.push(g.spawnScriptedUnit(o.unitKind, 0, tp.x, tp.z));
               }
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
               // A rite needs its leader too (Chavín's priest in the Lanzón gallery).
@@ -256,14 +270,18 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 bx = c.x + 6;
                 bz = c.z + 6;
               }
-              const have = [...g.buildings.values()].filter(
-                (b: any) =>
-                  b.owner === 0 &&
-                  b.kind === o.buildingKind &&
-                  b.constructionComplete &&
-                  !b.dead &&
-                  (!o.pos || Math.hypot(b.pos.x - bx, b.pos.z - bz) <= (o.radius ?? 12)),
-              ).length;
+              // A `newOnly` goal counts what is raised after it activates, so the harness raises its
+              // full count instead of mistaking an older building in the ring for the new one.
+              const have = o.newOnly
+                ? 0
+                : [...g.buildings.values()].filter(
+                    (b: any) =>
+                      b.owner === 0 &&
+                      b.kind === o.buildingKind &&
+                      b.constructionComplete &&
+                      !b.dead &&
+                      (!o.pos || Math.hypot(b.pos.x - bx, b.pos.z - bz) <= (o.radius ?? 12)),
+                  ).length;
               // A grid of 2 m cells round the target, so a long count (m5's sixteen pirca segments) stays in the ring.
               const side = Math.ceil(Math.sqrt(need));
               for (let k = have; k < need; k++) {

@@ -89,6 +89,59 @@ test('m3 keeps one objective ring and lets the panel switch it', async ({ page }
   expect(out.after.focused).toBe('a3_taller_textil');
 });
 
+test('m3 exchange: a caravan unloads goods at the exchange post', async ({ page }) => {
+  await start(page);
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const point = (id: string) => g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos);
+    const feriaAt = point('a4_feria');
+    const postAt = point('a4_puesto_sierra');
+    const feria = g.spawnScriptedBuilding('market', 0, feriaAt.x, feriaAt.z);
+    const post = g.spawnScriptedBuilding('market', 0, postAt.x, postAt.z);
+    for (const id of ['a4_renovacion', 'a4_feria', 'a4_puesto_sierra']) m.objState.set(id, 'completed');
+    m.objState.set('a4_llevar_comida', 'activo');
+    g.players[0].resources = { food: 500, wood: 500, silver: 500, stone: 500 };
+    const dt = 1 / 60;
+    let t = 0;
+    const advance = (seconds: number, until?: () => boolean): void => {
+      for (let i = 0; i < Math.ceil(seconds / dt) && !(until?.() ?? false); i++) {
+        g.update(dt, t);
+        t += dt;
+      }
+    };
+    // The player's path: form the caravan at the plaza.
+    g.executeCommand({ kind: 'train', buildingId: feria.id, unit: 'caravan' }, false);
+    advance(60, () => [...g.units.values()].some((u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead));
+    const caravan = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead) as any;
+    g.executeCommand(
+      {
+        kind: 'order',
+        unitIds: [caravan.id],
+        order: { kind: 'trade', entityId: post.id, origin: { x: feria.pos.x, z: feria.pos.z } },
+        clear: true,
+      },
+      false,
+    );
+    advance(180, () => m.getObjectiveState('a4_llevar_comida') === 'completed');
+    return {
+      state: m.getObjectiveState('a4_llevar_comida'),
+      order: caravan.orderQueue[0]?.kind ?? null,
+      caravan: { x: Math.round(caravan.pos.x), z: Math.round(caravan.pos.z) },
+      feria: { x: Math.round(feria.pos.x), z: Math.round(feria.pos.z) },
+      post: { x: Math.round(post.pos.x), z: Math.round(post.pos.z) },
+      postAlive: !post.dead,
+      postHp: Math.round(post.hp),
+      food: g.players[0].resources.food,
+    };
+  });
+  expect(out.state, JSON.stringify(out)).toBe('completed');
+  // The exchange post is not inside the Recuay camp's defensive ground.
+  expect(out.postAlive, JSON.stringify(out)).toBe(true);
+});
+
 /** Play the four acts with scripted buildings and workers placed on the work rings. */
 async function playFourActs(page: Page) {
   return page.evaluate(() => {
@@ -122,18 +175,30 @@ async function playFourActs(page: Page) {
     };
     const at = (id: string) => g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos);
     const state = (id: string) => m.getObjectiveState(id);
+    const build = (kind: string, x: number, z: number) => g.spawnScriptedBuilding(kind, 0, x, z);
+    const marketNear = (p: { x: number; z: number }) =>
+      [...g.buildings.values()]
+        .filter((b: any) => b.owner === 0 && b.kind === 'market' && b.constructionComplete && !b.dead)
+        .sort(
+          (a: any, b: any) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z),
+        )[0];
 
-    // Act I: the canal, three irrigated plots, the Depósito and the food reserve.
+    // Act I: the canal, its community branch, three irrigated plots, the Depósito and the food reserve.
     const canalAt = g.resolveMissionPoint({ ref: 'canal', dx: 0, dz: 0 });
     place(1, canalAt);
     g.toggleCanal();
     step(0.3);
     const canal = state('obj_canal');
     const explore = state('a1_explorar');
-    for (const dx of [-8, 0, 8]) g.spawnScriptedBuilding('farm', 0, canalAt.x + dx, canalAt.z + 8);
+    g.toggleCanalBranch(0);
+    place(1, at('a1_acequia'));
     step(0.3);
-    g.spawnScriptedBuilding('mill', 0, canalAt.x, canalAt.z - 6);
-    g.players[0].resources = { food: 3000, wood: 3000, silver: 0, stone: 3000 };
+    const acequia = state('a1_acequia');
+    const communityFields = at('a1_campos');
+    for (const dx of [-8, 0, 8]) build('farm', communityFields.x + dx, communityFields.z + 8);
+    step(0.3);
+    build('mill', canalAt.x, canalAt.z - 6);
+    g.players[0].resources = { food: 4000, wood: 4000, silver: 1000, stone: 4000 };
     step(1);
     const phases = [g.sitePhase as string];
 
@@ -157,21 +222,37 @@ async function playFourActs(page: Page) {
     step(21);
     phases.push(g.sitePhase);
 
-    // Act III: houses, workshops, stored food and the Sol's summit.
-    for (let i = 0; i < 6; i++) g.spawnScriptedBuilding('house', 0, 140 + i * 6, 175);
-    g.spawnScriptedBuilding('smelter', 0, 188, 162);
-    g.spawnScriptedBuilding('sawmill', 0, 205, 160);
+    // Act III: houses, the potters' firing, the weavers' piece, the second acequia and the summit.
+    g.players[0].resources = { food: 4000, wood: 4000, silver: 1000, stone: 4000 };
+    for (let i = 0; i < 6; i++) build('house', 140 + i * 6, 175);
+    build('smelter', 188, 162);
     step(1);
     const houses = state('a3_viviendas');
     const ceramics = state('a3_taller_ceramica');
+    place(2, { x: 188, z: 162 });
+    step(16);
+    const ceramicsLot = state('a3_ceramica_lote');
+    build('sawmill', 205, 160);
+    step(1);
     const textiles = state('a3_taller_textil');
+    place(2, { x: 205, z: 160 });
+    step(13);
+    const textileLot = state('a3_textil_lote');
+    g.toggleCanalBranch(1);
+    place(1, at('a3_acequia'));
+    step(0.3);
+    const cityAcequia = state('a3_acequia');
+    const cityFields = at('a3_campos');
+    for (const dx of [-6, 6]) build('farm', cityFields.x + dx, cityFields.z + 6);
+    step(0.3);
+    const cityFieldsDone = state('a3_campos');
     const summit = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a3_sol_cumbre');
     m.activateObjective(summit.def.id);
     place(5, at('a3_sol_cumbre'));
     step(21);
     phases.push(g.sitePhase);
 
-    // Act IV: frieze renovation, ceremony, metallurgy, the plaza and the caravans' exchange.
+    // Act IV: friezes, ceremony, the two markets, the metal batch and the caravan exchange.
     const renovation = m.callableAt('moche_frisos')[0];
     m.activateObjective(renovation.def.id);
     place(5, at('a4_renovacion'));
@@ -180,30 +261,60 @@ async function playFourActs(page: Page) {
     place(3, at('a4_ceremonia'));
     step(16);
     const ceremony = state('a4_ceremonia');
+    const feriaAt = at('a4_feria');
+    build('market', feriaAt.x, feriaAt.z);
+    step(1);
+    const postAt = at('a4_puesto_sierra');
+    build('market', postAt.x, postAt.z);
+    step(1);
+    const post = state('a4_puesto_sierra');
+    build('arsenal', 205, 177);
+    place(3, { x: 205, z: 177 });
+    step(19);
+    const metalLot = state('a4_metal_lote');
     g.players[0].techs.add('moche_metallurgy');
-    g.spawnScriptedBuilding('market', 0, 192, 185.6);
     step(1);
-    const core = at('obj_intercambio');
-    g.spawnScriptedUnit('caravan', 0, core.x, core.z);
-    g.spawnScriptedUnit('caravan', 0, core.x, core.z);
-    step(1);
-    const tradeActive = state('obj_intercambio');
-    step(21);
-    const trade = state('obj_intercambio');
+    const metallurgy = state('a4_metalurgia');
+    const feria = marketNear(feriaAt);
+    const postMarket = marketNear(postAt);
+    const send = () => {
+      const caravan = g.spawnScriptedUnit('caravan', 0, feria.pos.x, feria.pos.z);
+      g.orderUnit(
+        caravan,
+        { kind: 'trade', entityId: postMarket.id, origin: { x: feria.pos.x, z: feria.pos.z } },
+        true,
+      );
+    };
+    send();
+    step(90);
+    const supplyFood = state('a4_llevar_comida');
+    // The craft goods are handed over at the urban core's field card.
+    m.recordDelivery('stone', 50, undefined, 'moche_nucleo_urbano');
+    m.recordDelivery('stone', 50, undefined, 'moche_nucleo_urbano');
+    step(0.3);
+    const supplyGoods = state('a4_entregar_bienes');
     step(16);
     phases.push(g.sitePhase);
 
     return {
       canal,
       explore,
+      acequia,
       barro,
       phases,
       houses,
       ceramics,
+      ceramicsLot,
       textiles,
+      textileLot,
+      cityAcequia,
+      cityFieldsDone,
       ceremony,
-      tradeActive,
-      trade,
+      post,
+      metalLot,
+      metallurgy,
+      supplyFood,
+      supplyGoods,
       acts,
       won: m.won as boolean | null,
     };
@@ -215,13 +326,21 @@ test('m3 plays the four acts: water, adobe, city and exchange', async ({ page })
   const out = await playFourActs(page);
   expect(out.canal).toBe('completed');
   expect(out.explore).toBe('completed');
+  expect(out.acequia).toBe('completed');
   expect(out.barro).toBe('completed');
   expect(out.houses).toBe('completed');
   expect(out.ceramics).toBe('completed');
+  expect(out.ceramicsLot).toBe('completed');
   expect(out.textiles).toBe('completed');
+  expect(out.textileLot).toBe('completed');
+  expect(out.cityAcequia).toBe('completed');
+  expect(out.cityFieldsDone).toBe('completed');
   expect(out.ceremony).toBe('completed');
-  expect(out.tradeActive).toBe('activo');
-  expect(out.trade).toBe('completed');
+  expect(out.post).toBe('completed');
+  expect(out.metalLot).toBe('completed');
+  expect(out.metallurgy).toBe('completed');
+  expect(out.supplyFood).toBe('completed');
+  expect(out.supplyGoods).toBe('completed');
   // Every act opens with its chapter card.
   const acts = out.acts.join(' ');
   expect(acts).toContain('Acto II');
@@ -312,8 +431,8 @@ test('m3 tutorial follows the new act chain', async ({ page }) => {
     const canal = g.tutorial?.toSave().stepId ?? null;
     return { first, waiting, canal };
   });
-  // The first tip is the canal itself; it waits for the gate, then the plots tip follows.
+  // The first tip is the canal itself; it waits for the gate, then the acequia tip follows.
   expect(out.first).toBe('canal');
   expect(out.waiting).toBe('canal');
-  expect(out.canal).toBe('campos');
+  expect(out.canal).toBe('acequia');
 });

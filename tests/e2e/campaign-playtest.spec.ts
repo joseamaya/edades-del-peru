@@ -1829,14 +1829,29 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       return state(id);
     };
 
-    // Act I: the canal, three irrigated plots, the Depósito and the food reserve.
+    // Act I: the canal, its community branch, three irrigated plots, the Depósito and the food reserve.
     const scoutWorker = workers()[0];
     order(scoutWorker, { kind: 'move', target: canal });
     g.toggleCanal();
     bot.run(1);
+    const branchAt = at('a1_acequia');
+    order(scoutWorker, { kind: 'move', target: branchAt });
+    let branchWait = 0;
+    while (state('a1_acequia') !== 'activo' && branchWait < 120 && !bot.ended()) {
+      bot.run(1);
+      branchWait += 1;
+    }
+    g.toggleCanalBranch(0);
+    branchWait = 0;
+    while (state('a1_acequia') !== 'completed' && branchWait < 180 && !bot.ended()) {
+      bot.run(1);
+      branchWait += 1;
+    }
+    const acequia = state('a1_acequia');
+    const fieldsAt = at('a1_campos');
     const farms: any[] = [];
     for (let i = 0; i < 12 && farms.length < 3; i++) {
-      const farm = place('farm', { x: canal.x - 8 + i * 8, z: canal.z + 10 }, workers()[i % workers().length]);
+      const farm = place('farm', { x: fieldsAt.x - 8 + i * 8, z: fieldsAt.z + 6 }, workers()[i % workers().length]);
       if (farm) farms.push(farm);
       bot.run(0.5);
     }
@@ -1920,16 +1935,35 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     }
     const ceramic = place('smelter', { x: 188, z: 162 }, builders[0], 2);
     waitBuild(ceramic);
-    // The textile workshop opens with its goal, once the ceramic workshop's goal closes.
-    for (let k = 0; k < 20 && state('a3_taller_textil') === 'pendiente'; k++) bot.run(1);
+    // The potters' firing consumes clay and firewood at the workshop.
+    stock({ stone: 60, wood: 40, food: 80 });
+    const ceramicsLot = hold('a3_ceramica_lote', 2, { x: 188, z: 162 }, 180);
     stock({ wood: 80 });
     const textile = place('sawmill', { x: 205, z: 160 }, builders[1], 2);
     waitBuild(textile);
-    const surplus = wait('a3_excedente', 900, () => {
-      farmCrew(farms);
-      gather(1, 'wood', base);
-      train('worker');
-    });
+    stock({ wood: 60, food: 60 });
+    const textileLot = hold('a3_textil_lote', 2, { x: 205, z: 160 }, 180);
+    // The city grows: its second acequia and the southern fields.
+    const cityBranchAt = at('a3_acequia');
+    order(workers()[0], { kind: 'move', target: cityBranchAt });
+    let cityBranchWait = 0;
+    while (state('a3_acequia') !== 'activo' && cityBranchWait < 180 && !bot.ended()) {
+      bot.run(1);
+      cityBranchWait += 1;
+    }
+    g.toggleCanalBranch(1);
+    cityBranchWait = 0;
+    while (state('a3_acequia') !== 'completed' && cityBranchWait < 240 && !bot.ended()) {
+      bot.run(1);
+      cityBranchWait += 1;
+    }
+    const cityAcequia = state('a3_acequia');
+    const cityFieldsAt = at('a3_campos');
+    for (let i = 0; i < 2; i++) {
+      const farm = place('farm', { x: cityFieldsAt.x - 6 + i * 12, z: cityFieldsAt.z + 6 }, workers()[i]);
+      waitBuild(farm);
+    }
+    const cityFields = state('a3_campos');
     ensureWorkers(5);
     const summit = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a3_sol_cumbre');
     if (!summit?.ready) {
@@ -1961,12 +1995,12 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const renovation = hold('a4_renovacion', 5, renovationAt);
     const ceremonyAt = at('a4_ceremonia');
     const ceremony = hold('a4_ceremonia', 3, ceremonyAt, 120);
-    stock({ wood: 220, food: 120 });
-    // The metallurgy is learnt in the Taller metalúrgico, which Act IV opens.
-    const workshop = place('arsenal', { x: 210, z: 185 }, workers()[0], 3);
+    stock({ wood: 240, food: 160 });
+    // The metal workshop stands on its reserved plot inside the site keepout.
+    const workshop = place('arsenal', { x: 205, z: 177 }, workers()[0], 3);
     waitBuild(workshop, 240);
-    if (!workshop?.constructionComplete) place('arsenal', { x: 175, z: 188 }, workers()[0], 3);
-    waitBuild(placed.get('arsenal')?.at(-1), 240);
+    stock({ stone: 40, food: 80 });
+    const metalLot = hold('a4_metal_lote', 3, { x: 205, z: 177 }, 180);
     let techWait = 0;
     while (state('a4_metalurgia') !== 'completed' && techWait < 300 && !bot.ended()) {
       bot.research('moche_metallurgy');
@@ -1974,60 +2008,108 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       techWait += 3;
     }
     const metallurgy = state('a4_metalurgia');
-    stock({ wood: 200, food: 120 });
+    stock({ wood: 260, food: 180 });
     const marketAt = at('a4_feria');
     const market = place('market', marketAt, workers()[0], 3);
     waitBuild(market, 240);
     let feriaWait = 0;
-    while (state('a4_feria') !== 'completed' && feriaWait < 120 && !bot.ended()) {
+    while (state('a4_feria') !== 'completed' && feriaWait < 180 && !bot.ended()) {
       bot.run(2);
       feriaWait += 2;
     }
     const plazaBuilt = state('a4_feria');
-    // Caravans from the plaza carry the basket to the urban core.
-    for (let i = 0; i < 2; i++) {
-      let tries = 0;
-      while (
-        market &&
-        !market.dead &&
-        [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead).length < i + 1 &&
-        tries < 60 &&
-        !bot.ended()
-      ) {
-        g.executeCommand({ kind: 'train', buildingId: market.id, unit: 'caravan' }, false);
-        bot.run(3);
-        tries += 3;
-      }
-    }
-    const caravans = [...g.units.values()].filter(
-      (u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead,
-    ) as any[];
-    // The exchange spends the basket (80 wood, 80 adobes) and food; keep a margin in the plaza store.
-    stock({ wood: 140, stone: 180, food: 120 });
-    const core = at('obj_intercambio');
-    if (caravans.length >= 2)
-      bot.move(
-        caravans.slice(0, 2).map((u) => u.id),
-        core.x,
-        core.z,
-      );
-    let tradeWait = 0;
-    while (state('obj_intercambio') !== 'completed' && tradeWait < 300 && !bot.ended()) {
-      if (caravans.length >= 2)
-        bot.move(
-          caravans.slice(0, 2).map((u) => u.id),
-          core.x,
-          core.z,
-        );
+    // The sierra post is the other end of the exchange: the caravan circuit needs both markets.
+    stock({ wood: 140 });
+    const postAt = at('a4_puesto_sierra');
+    const post = place('market', postAt, workers()[1], 3);
+    waitBuild(post, 300);
+    let postWait = 0;
+    while (state('a4_puesto_sierra') !== 'completed' && postWait < 180 && !bot.ended()) {
       bot.run(2);
-      tradeWait += 2;
+      postWait += 2;
     }
-    const trade = state('obj_intercambio');
+    const postBuilt = state('a4_puesto_sierra');
+    // The exchange adds people (caravans) to a town already near its dwellings' cap.
+    for (let i = 0; i < 2; i++) {
+      const extra = place('house', { x: 143 + i * 12, z: 178 + i * 4 }, builders[i % builders.length], 2);
+      waitBuild(extra, 120);
+    }
+    const caravans = () =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead) as any[];
+    // Form one caravan at the plaza and send it along the route: an arrival unloads goods from the stores.
+    const trainCaravan = (): any => {
+      if (!market || market.dead) return null;
+      const before = caravans().length;
+      g.executeCommand({ kind: 'train', buildingId: market.id, unit: 'caravan' }, false);
+      let waited = 0;
+      while (caravans().length <= before && waited < 180 && !bot.ended()) {
+        bot.run(2);
+        waited += 2;
+      }
+      return caravans().at(-1) ?? null;
+    };
+    const sendCaravan = (caravan: any): void => {
+      if (!caravan || !post || !market) return;
+      // Walk clear of the market's footprint before taking the route: a unit trained against the
+      // building can have no path out of the cell it spawned in.
+      if (Math.hypot(caravan.pos.x - market.pos.x, caravan.pos.z - market.pos.z) < 8) {
+        order(caravan, { kind: 'move', target: { x: market.pos.x + 7, z: market.pos.z + 7 } });
+        bot.run(5);
+      }
+      g.executeCommand(
+        {
+          kind: 'order',
+          unitIds: [caravan.id],
+          order: { kind: 'trade', entityId: post.id, origin: { x: market.pos.x, z: market.pos.z } },
+          clear: true,
+        },
+        false,
+      );
+    };
+    // Keep the stores above what each arrival unloads; a wasted trip is retried with a new caravan.
+    // One caravan makes both round trips: a second one trained against the same market can find the
+    // post's approach taken.
+    let exchangeCaravan: any = null;
+    const supplyTrip = (objective: string): string => {
+      let waited = 0;
+      while (state(objective) !== 'completed' && waited < 900 && !bot.ended()) {
+        stock({ food: 160, stone: 160 }, 300);
+        if (!exchangeCaravan || exchangeCaravan.dead) exchangeCaravan = trainCaravan();
+        sendCaravan(exchangeCaravan);
+        let trip = 0;
+        while (state(objective) !== 'completed' && trip < 150 && !bot.ended()) {
+          bot.run(3);
+          trip += 3;
+        }
+        waited += trip;
+      }
+      // Back to the plaza for the next trip, and off the post's approach.
+      if (exchangeCaravan && !exchangeCaravan.dead) {
+        order(exchangeCaravan, { kind: 'move', target: { x: market.pos.x + 5, z: market.pos.z + 5 } });
+        bot.run(8);
+      }
+      return state(objective);
+    };
+    const supplyFood = supplyTrip('a4_llevar_comida');
+    // The craft goods are handed over at the urban core's field card (the elite exchange).
+    const coreAt = at('a4_entregar_bienes');
+    const carrier = workers()[0];
+    if (carrier && !carrier.dead) order(carrier, { kind: 'move', target: coreAt });
+    bot.run(30);
+    let deliverWait = 0;
+    while (state('a4_entregar_bienes') !== 'completed' && deliverWait < 300 && !bot.ended()) {
+      stock({ stone: 60 });
+      bot.deliver('moche_nucleo_urbano');
+      bot.run(4);
+      deliverWait += 4;
+    }
+    const supplyGoods = state('a4_entregar_bienes');
     bot.run(20);
 
     return {
       setup: true,
       canal: state('obj_canal'),
+      acequia,
       sown,
       fed,
       clayed,
@@ -2038,15 +2120,20 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       phaseAfterFill,
       phaseAfterTemple,
       solBody,
-      surplus,
+      ceramicsLot,
+      textileLot,
+      cityAcequia,
+      cityFields,
       solSummit,
       phaseAfterSummit,
       renovation,
       ceremony,
+      metalLot,
       metallurgy,
       plaza: plazaBuilt,
-      trade,
-      caravans: caravans.length,
+      post: postBuilt,
+      supplyFood,
+      supplyGoods,
       minutes: Math.round(bot.time() / 6) / 10,
       won: m.won as boolean | null,
     };
@@ -2055,6 +2142,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.aborted, JSON.stringify(out)).toBeUndefined();
   expect(out.canal, JSON.stringify(out)).toBe('completed');
+  expect(out.acequia, JSON.stringify(out)).toBe('completed');
   expect(out.sown, JSON.stringify(out)).toBe('completed');
   expect(out.fed, JSON.stringify(out)).toBe('completed');
   expect(out.clayed, JSON.stringify(out)).toBe('completed');
@@ -2065,19 +2153,24 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.phaseAfterFill).toBe('new_temple_fill');
   expect(out.phaseAfterTemple).toBe('new_temple');
   expect(out.solBody, JSON.stringify(out)).toBe('completed');
-  expect(out.surplus, JSON.stringify(out)).toBe('completed');
+  expect(out.ceramicsLot, JSON.stringify(out)).toBe('completed');
+  expect(out.textileLot, JSON.stringify(out)).toBe('completed');
+  expect(out.cityAcequia, JSON.stringify(out)).toBe('completed');
+  expect(out.cityFields, JSON.stringify(out)).toBe('completed');
   expect(out.solSummit, JSON.stringify(out)).toBe('completed');
   expect(out.phaseAfterSummit).toBe('sol_second');
   expect(out.renovation, JSON.stringify(out)).toBe('completed');
   expect(out.ceremony, JSON.stringify(out)).toBe('completed');
+  expect(out.metalLot, JSON.stringify(out)).toBe('completed');
   expect(out.metallurgy, JSON.stringify(out)).toBe('completed');
   expect(out.plaza, JSON.stringify(out)).toBe('completed');
-  expect(out.caravans, JSON.stringify(out)).toBeGreaterThanOrEqual(2);
-  expect(out.trade, JSON.stringify(out)).toBe('completed');
+  expect(out.post, JSON.stringify(out)).toBe('completed');
+  expect(out.supplyFood, JSON.stringify(out)).toBe('completed');
+  expect(out.supplyGoods, JSON.stringify(out)).toBe('completed');
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min` });
   // The four-act path (docs/design/moche-model-mission.md) keeps a measured band so a regression shows.
-  // The bot hauls inefficiently (~72 min); the band tracks its path, not the human 30–40 min target.
+  // The bot hauls inefficiently; the band tracks its measured path, not the human 30–40 min target.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(30);
   expect(out.minutes, JSON.stringify(out)).toBeLessThan(110);
   expect(errors).toEqual([]);

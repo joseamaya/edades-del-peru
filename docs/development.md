@@ -93,7 +93,7 @@ Definition of Done and the building audit see
   `MissionLayout.roads` draws terrain-following, visual-only ribbons with `SettlementOverlay`
   (`Game.spawnMissionRoads`). The frontier hold is gated by the network; there is no active enemy. The
   pre-kit master stays in `art-src/blender/wari/`. See `docs/design/wari-chanca-sites.md`.
-- **Mission canals**: `MissionLayout.canal` (`src/campaign/types.ts`) gives a normalized canal site and, optionally, an authored `path`; `Game.spawnCanal` builds relief-following ribbons (`src/rendering/canal.ts`) when the path exists (m1, m3), or the legacy straight box for m6. `MissionPoint.ref: 'canal'` resolves the site for a `reach` objective; `canalIrrigationAt` measures the farm bonus along the trace and `Game.canPlace`/`isReserved` keep buildings and props off the channel. m1's closed communal gate raises `farmYieldAt` along the trace; m6 uses the canal as the Chan Chan surrender target. The canal has no pathfinding obstacle. See `tests/canal.test.ts`, `tests/e2e/campaign.spec.ts` and `tests/e2e/caral-city.spec.ts`.
+- **Mission canals**: `MissionLayout.canal` (`src/campaign/types.ts`) gives a normalized canal site and, optionally, an authored `path`; `Game.spawnCanal` builds relief-following ribbons (`src/rendering/canal.ts`) when the path exists (m1, m3, m4), or the legacy straight box for m6. `MissionPoint.ref: 'canal'` resolves the site for a `reach` objective; `canalIrrigationAt` measures the farm bonus along the trace and `Game.canPlace`/`isReserved` keep buildings and props off the channel. m1's closed communal gate raises `farmYieldAt` along the trace; m6 uses the canal as the Chan Chan surrender target. The canal has no pathfinding obstacle. A mission can add `branches` (secondary acequias with their own sluice gates, toggled from the canal card and targeted by `canal_open` objectives with `branch`) and a `capacity` in plot equivalents: once the connected farms need more water, every one shares it (`RuntimeController.canalShare`), so sowing more fields lowers all their irrigation. The main gate and each branch are saved (`canalOpen`, `canalBranches`); the demand is derived and recomputed, never saved. See `tests/canal.test.ts`, `tests/moche-water.test.ts`, `tests/e2e/campaign.spec.ts` and `tests/e2e/caral-city.spec.ts`.
 - **Building/unit materials are AI-overridable**: `mat()` (`ProceduralModel.ts`) maps a `TexKind` to an
   AI-generated material via `TEX_GEN` (e.g. `adobe → wall_adobe`, `brick → wall_brick`, `roof → tile`,
   `thatch → roof_thatch`, `textile_inca → textile_inca`); the architecture profile (`archProfileFor`) picks the
@@ -712,7 +712,7 @@ Definition of Done and the building audit see
   units; `canalIrrigationAt` measures the farm bonus by distance to the trace, `Game.canPlace` keeps buildings
   out of the channel, `Game.isReserved` keeps props out, and `spawnCanal` builds relief-following ribbons plus a
   merged stone plug (`src/rendering/canal.ts`) instead of boxes. Missions without `path` keep the legacy
-  straight box (m3/m6). This changes Caral's irrigation and placement, so `REPLAY_VERSION` is 24; guarded by `tests/canal.test.ts`
+  straight box (m6). This changes Caral's irrigation and placement, so `REPLAY_VERSION` is 24; guarded by `tests/canal.test.ts`
   and `tests/e2e/caral-city.spec.ts`.
 - **Act IV departure and save repair** (issue 388): `MissionLayout.departure` is the authored beach
   marker (resolved through `MissionPoint.ref: 'departure'`), and procedural fishing banks keep 22 m clear

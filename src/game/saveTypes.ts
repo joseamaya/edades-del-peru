@@ -181,6 +181,8 @@ export interface SaveData {
   tutorial?: TutorialSave;
   /** Authored irrigation gate state (optional; absent in older saves). */
   canalOpen?: boolean;
+  /** Secondary acequia gate states, in layout order (optional; absent in older saves). */
+  canalBranches?: boolean[];
   /** Construction phase of the authored site's main monument (optional; absent in older saves). */
   sitePhase?: string;
   /** Site buildings raised one by one (Caral's smaller complexes); absent in older saves. */

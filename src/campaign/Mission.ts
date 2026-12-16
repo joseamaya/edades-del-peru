@@ -254,7 +254,8 @@ export class Mission {
 
   /** Whether the gate is in the state the canal goal asks for (and a crew is there when scoped). */
   private canalDone(o: ObjectiveDef): boolean {
-    const state = o.kind === 'canal_open' ? this.game.isCanalOpen() : !this.game.isCanalOpen();
+    const open = this.game.isCanalOpen(o.branch);
+    const state = o.kind === 'canal_open' ? open : !open;
     return state && (!o.pos || this.reached(o));
   }
 

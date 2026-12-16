@@ -175,6 +175,17 @@ export interface DecorGrove {
   z: number;
 }
 
+/** One secondary acequia: its trace, its gate and the meshes the world draws for it. */
+export interface CanalBranchState {
+  /** World-space trace, intake first. */
+  path: { x: number; z: number }[];
+  /** Whether the sluice gate is open (saved). */
+  open: boolean;
+  /** Water ribbon and intake plug once the world is drawn. */
+  water: THREE.Mesh | null;
+  gate: THREE.Mesh | null;
+}
+
 /** Campaign intro flyover framing, relative to the player base. */
 const INTRO_CAMERA = { offset: 34, fromHeight: 52, toZoom: 30, seconds: 2.6 } as const;
 /** How long m1's drought takes to dry the valley out. */
@@ -241,6 +252,8 @@ export class Game {
   canalWater: THREE.Mesh | null = null;
   canalGate: THREE.Mesh | null = null;
   canalOpen = false;
+  /** The secondary acequias of the canal network, in layout order. */
+  canalBranches: CanalBranchState[] = [];
   scenarioDecor: THREE.Group | null = null;
   /** Decorative historical landmark of the map (visual only), if any. */
   landmark: THREE.Group | null = null;
@@ -620,6 +633,49 @@ export class Game {
     location.reload();
   };
 
+  /**
+   * Resolve the authored canal network into world traces. Shared by the graphical and the headless
+   * world, so a probe or a bench sees the same acequias (and the same field placement rules).
+   */
+  private initCanalTraces(): void {
+    const canal = this.missionLayout?.canal;
+    if (!canal) return;
+    const size = this.settings.mapSize;
+    let cx = canal.x * size;
+    let cz = canal.z * size;
+    if (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)) {
+      for (let r = 3; r <= 18 && (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)); r += 3) {
+        for (let a = 0; a < 16; a++) {
+          const ang = (a / 16) * Math.PI * 2;
+          const nx = canal.x * size + Math.cos(ang) * r;
+          const nz = canal.z * size + Math.sin(ang) * r;
+          if (!this.terrain.isWater(nx, nz) && !this.terrain.isBeach(nx, nz)) {
+            cx = nx;
+            cz = nz;
+            break;
+          }
+        }
+      }
+    }
+    this.canalSite = { x: cx, z: cz };
+    this.canalPath = canal.path
+      ? smoothPolyline(
+          canal.path.map((p) => ({ x: p.x * size, z: p.z * size })),
+          2,
+        )
+      : null;
+    this.canalOpen = canal.initiallyOpen ?? false;
+    this.canalBranches = (canal.branches ?? []).map((branch) => ({
+      path: smoothPolyline(
+        branch.path.map((p) => ({ x: p.x * size, z: p.z * size })),
+        2,
+      ),
+      open: branch.initiallyOpen ?? false,
+      water: null,
+      gate: null,
+    }));
+  }
+
   private initWorld(): void {
     if (this.headless) {
       this.initHeadlessWorld();
@@ -668,33 +724,7 @@ export class Game {
         fords,
       });
     }
-    const canal = this.missionLayout?.canal;
-    if (canal) {
-      let cx = canal.x * s.mapSize;
-      let cz = canal.z * s.mapSize;
-      if (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)) {
-        for (let r = 3; r <= 18 && (this.terrain.isWater(cx, cz) || this.terrain.isBeach(cx, cz)); r += 3) {
-          for (let a = 0; a < 16; a++) {
-            const ang = (a / 16) * Math.PI * 2;
-            const nx = canal.x * s.mapSize + Math.cos(ang) * r;
-            const nz = canal.z * s.mapSize + Math.sin(ang) * r;
-            if (!this.terrain.isWater(nx, nz) && !this.terrain.isBeach(nx, nz)) {
-              cx = nx;
-              cz = nz;
-              break;
-            }
-          }
-        }
-      }
-      this.canalSite = { x: cx, z: cz };
-      this.canalPath = canal.path
-        ? smoothPolyline(
-            canal.path.map((p) => ({ x: p.x * s.mapSize, z: p.z * s.mapSize })),
-            2,
-          )
-        : null;
-      this.canalOpen = canal.initiallyOpen ?? false;
-    }
+    this.initCanalTraces();
     const departure = this.missionLayout?.departure;
     if (departure) this.departureSite = { x: departure.x * s.mapSize, z: departure.z * s.mapSize };
     this.sky = new Sky(this.scene);
@@ -878,6 +908,7 @@ export class Game {
     );
     this.fow = new Fow(s.mapSize, 128);
     this.startSpots = this.planStartSpots();
+    this.initCanalTraces();
     if (!this.pendingSnapshot) this.world.spawnResources();
   }
 
@@ -1027,6 +1058,9 @@ export class Game {
     if (this.canalPath) {
       const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
       if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(width) + CANAL_PROP_MARGIN) return true;
+    }
+    for (const [i, branch] of this.canalBranches.entries()) {
+      if (distanceToPath(x, z, branch.path) < canalEdgeHalfWidth(this.branchWidth(i)) + CANAL_PROP_MARGIN) return true;
     }
     for (const field of this.caralValleyPlan?.fields ?? []) {
       const radius = field.size / 2 + VALLEY_FIELD_MARGIN;
@@ -2087,6 +2121,7 @@ export class Game {
     const drops = this.missionDef?.buildingDropTypes?.[b.kind];
     if (drops) b.dropTypes = [...drops];
     this.buildings.set(b.id, b);
+    if (b.isFarm) this.runtime.invalidateCanalDemand();
     if (!this.headless) {
       this.terrain.paintWear(b.pos.x, b.pos.z, b.radius * 1.6, 0.9);
       this.groundCover?.excludeCircle(b.pos.x, b.pos.z, b.radius + 0.7);
@@ -2188,11 +2223,12 @@ export class Game {
     if (!this.spendResource(0, stats.cost)) return null;
     const b = new Building(kind, 0, this.players[0].era);
     b.pos.set(x, this.terrain.getHeight(x, z), z);
-    this.applyTerrainFarmYield(b);
     this.attachBuilding(b);
     b.beginConstruction();
     if (BUILDING_DEFS[kind].instant && !this.missionDef?.labouredBuildings?.includes(kind)) b.completeInstantly();
     this.addBuilding(b);
+    // The plot joins the canal's demand: every standing field re-reads its share of the water.
+    if (b.isFarm) this.refreshFarmYields();
     this.registerObstacle(b);
     return b;
   }
@@ -2220,8 +2256,32 @@ export class Game {
     });
   }
 
-  isCanalOpen(): boolean {
-    return this.canalOpen;
+  /** Gate state of the main canal, or of one secondary acequia (`branch` index). */
+  isCanalOpen(branch?: number): boolean {
+    if (branch === undefined) return this.canalOpen;
+    return this.canalBranches[branch]?.open ?? false;
+  }
+
+  /** Channel width of a secondary acequia: its own, else the main canal's. */
+  private branchWidth(index: number): number {
+    return (
+      this.missionLayout?.canal?.branches?.[index]?.width ?? this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH
+    );
+  }
+
+  /** Whether a gated canal answers yet: its lock objective is active or completed. */
+  private canalGateAnswers(lockedUntilObjective?: string): boolean {
+    const lockState = lockedUntilObjective ? this.mission?.getObjectiveState(lockedUntilObjective) : 'activo';
+    if (lockState === 'activo' || lockState === 'completed') return true;
+    this.hud?.showToast(this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
+    return false;
+  }
+
+  /** A gate, field or load changed the water: share, visuals and standing yields follow. */
+  refreshCanalWater(): void {
+    this.runtime.invalidateCanalDemand();
+    this.updateCanalVisual();
+    this.refreshFarmYields();
   }
 
   /** Shallow ford over the site's river: walkable water that links both banks (Caral's Supe). */
@@ -2255,15 +2315,9 @@ export class Game {
 
   toggleCanal(): boolean {
     if (!this.canalSite) return false;
-    const locked = this.missionLayout?.canal?.lockedUntilObjective;
-    const lockState = locked ? this.mission?.getObjectiveState(locked) : 'activo';
-    if (lockState !== 'activo' && lockState !== 'completed') {
-      this.hud?.showToast(this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
-      return this.canalOpen;
-    }
+    if (!this.canalGateAnswers(this.missionLayout?.canal?.lockedUntilObjective)) return this.canalOpen;
     this.canalOpen = !this.canalOpen;
-    this.updateCanalVisual();
-    this.refreshFarmYields();
+    this.refreshCanalWater();
     const irrigation = this.missionLayout?.canal?.irrigation !== false;
     const messages = irrigation
       ? { open: 'Compuerta abierta: las chacras cercanas riegan mejor', closed: 'Compuerta cerrada' }
@@ -2273,6 +2327,21 @@ export class Game {
         };
     this.hud?.showToast(messages[this.canalOpen ? 'open' : 'closed'], this.canalOpen ? 'success' : 'info');
     return this.canalOpen;
+  }
+
+  /** Open or close one secondary acequia's sluice gate. */
+  toggleCanalBranch(index: number): boolean {
+    const branch = this.missionLayout?.canal?.branches?.[index];
+    const state = this.canalBranches[index];
+    if (!branch || !state) return this.isCanalOpen(index);
+    if (!this.canalGateAnswers(branch.lockedUntilObjective)) return state.open;
+    state.open = !state.open;
+    this.refreshCanalWater();
+    this.hud?.showToast(
+      t(state.open ? 'hud.toast.branchOpen' : 'hud.toast.branchClosed', { name: branch.name }),
+      state.open ? 'success' : 'info',
+    );
+    return state.open;
   }
 
   trainUnit(buildingId: number, unit: UnitKind): boolean {
@@ -2710,6 +2779,9 @@ export class Game {
     if (this.canalPath) {
       const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
       if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(width) + r) return false;
+    }
+    for (const [i, branch] of this.canalBranches.entries()) {
+      if (distanceToPath(x, z, branch.path) < canalEdgeHalfWidth(this.branchWidth(i)) + r) return false;
     }
     if (this.siteBlocksConstruction(x, z, r, kind)) return false;
     for (let dx = -r; dx <= r; dx += 1.2) {

@@ -609,12 +609,22 @@ describe('campaign educational content', () => {
     // Both huacas have their own work turns, not one static decoration.
     expect(m3.objectives.find((o) => o.id === 'a2_sol_cuerpo')?.raisesPhase).toBe('sol_first');
     expect(m3.objectives.find((o) => o.id === 'a3_sol_cumbre')?.raisesPhase).toBe('sol_second');
-    // The exchange is a caravan hold paid with the workshops' basket, gated on the ceremony and the plaza.
-    const trade = m3.objectives.find((o) => o.id === 'obj_intercambio')!;
-    expect(trade.kind).toBe('hold');
-    expect(trade.unitKind).toBe(UnitKind.CARAVAN);
-    expect(trade.requiresAll).toEqual(['a4_ceremonia', 'a4_metalurgia', 'a4_feria']);
-    expect(trade.consume).toBeUndefined();
+    // The exchange is real: a caravan circuit pays goods from the player's stores, and the craft
+    // goods are handed over at the urban core, not a hold that only waits.
+    const supplies = m3.objectives.filter((o) => o.kind === 'supply');
+    expect(supplies.length).toBeGreaterThanOrEqual(1);
+    for (const supply of supplies) {
+      expect(supply.from, supply.id).toBeDefined();
+      expect(supply.amount, supply.id).toBeGreaterThan(0);
+      expect(supply.resource, supply.id).toBeDefined();
+    }
+    const handOver = m3.objectives.find((o) => o.kind === 'deliver');
+    expect(handOver?.heritageId).toBe('moche_nucleo_urbano');
+    expect(handOver?.step).toBeGreaterThan(0);
+    // The water is a network: a main canal and two gates of its own.
+    expect(m3.layout?.canal?.branches?.length).toBe(2);
+    expect(m3.objectives.some((o) => o.kind === 'canal_open' && o.branch === 0)).toBe(true);
+    expect(m3.objectives.some((o) => o.kind === 'canal_open' && o.branch === 1)).toBe(true);
     // The ending is a documented transformation, not an invented final battle.
     expect(m3.objectives.some((o) => o.id === 'a4_transformacion' && o.kind === 'wait')).toBe(true);
   });
