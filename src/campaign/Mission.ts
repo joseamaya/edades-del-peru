@@ -262,19 +262,41 @@ export class Mission {
     return state && (!o.pos || this.reached(o));
   }
 
+  /**
+   * Whether a canal goal still waits for a crew at its ring: while it is open, its gate does not answer
+   * the card until a player unit stands where the water has to arrive. Only the move toward the goal is
+   * gated, so closing a branch that is already open stays free.
+   */
+  needsGateCrew(id?: string, gateOpen?: boolean): boolean {
+    if (!id) return false;
+    const o = this.objective(id);
+    if (!o || !o.pos || (o.kind !== 'canal_open' && o.kind !== 'canal_closed')) return false;
+    if (this.objState.get(id) !== 'activo') return false;
+    if (gateOpen !== undefined) {
+      if (o.kind === 'canal_open' && gateOpen) return false;
+      if (o.kind === 'canal_closed' && !gateOpen) return false;
+    }
+    return this.unitsInside(o) === 0;
+  }
+
   /** Resolved world point of a position-scoped objective. */
   private objectivePoint(o: ObjectiveDef): { x: number; z: number } | null {
     return o.pos ? this.resolvePoint(o.pos) : null;
   }
 
-  /** A `reach` objective with no tag accepts any living player unit. */
-  private reached(o: ObjectiveDef): boolean {
+  /** Player units standing inside an objective's ring. */
+  private unitsInside(o: ObjectiveDef): number {
     const tp = this.objectivePoint(o);
-    if (!tp) return false;
+    if (!tp) return 0;
     const pts = o.entityTag
       ? this.byTag(o.entityTag).filter((e) => !e.dead && 'owner' in e && (e as Unit).owner === 0)
       : [...this.game.units.values()].filter((u) => u.owner === 0 && !u.dead);
-    return pts.some((e) => distance2D(e.pos.x, e.pos.z, tp.x, tp.z) < (o.radius ?? 6));
+    return pts.filter((e) => distance2D(e.pos.x, e.pos.z, tp.x, tp.z) < (o.radius ?? 6)).length;
+  }
+
+  /** A `reach` objective with no tag accepts any living player unit. */
+  private reached(o: ObjectiveDef): boolean {
+    return this.unitsInside(o) > 0;
   }
 
   /** Hostile units standing inside an objective's radius (a contested reconquest is not taken). */
@@ -1450,7 +1472,8 @@ export class Mission {
   getObjectiveAnchor(id: string): { x: number; z: number } | null {
     const o = this.objective(id);
     if (!o) return null;
-    if (o.kind === 'canal_open' || o.kind === 'canal_closed') return this.game.canalSite;
+    if (o.kind === 'canal_open' || o.kind === 'canal_closed')
+      return o.pos ? this.resolvePoint(o.pos) : this.game.canalSite;
     if (o.kind === 'network') {
       const node = o.nodes?.find((point) => {
         const p = this.resolvePoint(point);
@@ -1613,8 +1636,15 @@ export class Mission {
         return { current: visited, target: ids.length, format: 'count' };
       }
       case 'canal_open':
-      case 'canal_closed':
-        return { current: this.canalDone(o) ? 1 : 0, target: 1, format: 'count' };
+      case 'canal_closed': {
+        // A goal scoped to the intake needs a crew there: the panel says so instead of a mute 0/1.
+        return {
+          current: this.canalDone(o) ? 1 : 0,
+          target: 1,
+          format: 'count',
+          ...(o.pos ? { crew: { current: this.unitsInside(o), need: 1 } } : {}),
+        };
+      }
       case 'reach':
         return {
           current: this.reached(o) ? 1 : 0,

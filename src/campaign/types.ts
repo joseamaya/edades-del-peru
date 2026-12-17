@@ -61,6 +61,8 @@ export interface MissionCanalBranch {
   initiallyOpen?: boolean;
   /** Objective that must be active before the gate answers, like the main canal's lock. */
   lockedUntilObjective?: string;
+  /** Toast shown when this branch is clicked while locked; defaults to the canal's hint. */
+  lockedHint?: string;
 }
 
 export interface MissionCanal {

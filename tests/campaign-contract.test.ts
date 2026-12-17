@@ -104,6 +104,11 @@ describe('campaign mission contract', () => {
     expect(wari.buildingModels?.[BuildingKind.FARM]?.type).toBe('anden');
   });
 
+  it('draws Moche’s exchange plaza as its own market court', () => {
+    const moche = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
+    expect(moche.buildingModels?.[BuildingKind.MARKET]?.type).toBe('market_moche');
+  });
+
   it('wires every authored canal to a heritage card that can open it', () => {
     const canals = MISSIONS.filter((m) => m.layout?.canal);
     expect(canals.length).toBeGreaterThan(0);

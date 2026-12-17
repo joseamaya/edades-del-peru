@@ -231,6 +231,7 @@ export const m3MocheRecuay: MissionDef = {
       initiallyOpen: false,
       irrigation: true,
       heritageId: 'moche_canal',
+      lockedHint: 'Primero abre la compuerta principal del canal; después las acequias reparten el agua.',
       // The river carries water for four fully watered plots: more fields than that share it.
       capacity: 4,
       branches: [
@@ -240,6 +241,7 @@ export const m3MocheRecuay: MissionDef = {
           width: 1.8,
           irrigationReach: mocheLength(14),
           lockedUntilObjective: 'a1_acequia',
+          lockedHint: 'Abre antes la compuerta principal del canal.',
         },
         {
           name: 'Acequia de la ciudad',
@@ -247,6 +249,7 @@ export const m3MocheRecuay: MissionDef = {
           width: 1.8,
           irrigationReach: mocheLength(16),
           lockedUntilObjective: 'a3_acequia',
+          lockedHint: 'La ciudad aún no pide más agua: amplía la red en el Acto III.',
         },
       ],
     },
@@ -355,6 +358,8 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.MILL]: 'Depósito',
     [BuildingKind.BARRACKS]: 'Casa del guerrero',
   },
+  // The exchange plaza is an open Moche court with ramadas, not the shared Andean market box.
+  buildingModels: { [BuildingKind.MARKET]: { type: 'market_moche', scale: 1 } },
   // The huacas are adobe: the stone slot is the clay bank, so the HUD and the node tooltip say so.
   resourceNames: { stone: 'Arcilla' },
   resourceIcons: { stone: '🧱' },
@@ -613,12 +618,12 @@ export const m3MocheRecuay: MissionDef = {
       radius: mocheLength(18),
       ...mocheWorkTurn(MOCHE_RENOVATION_MATERIALS, 5),
       unitKind: UnitKind.WORKER,
-      hidden: true,
       requires: 'a3_sol_cumbre',
       awaitsCall: true,
-      startsAt: { heritageId: 'moche_frisos', label: '🎨 Renovar los frisos' },
+      // The call sits on the Luna's own card: the thin frieze facade proxy is hard to find and click.
+      startsAt: { heritageId: 'moche_huaca_luna', label: '🎨 Renovar los frisos' },
       raisesPhase: 'renovation',
-      title: 'Acto IV · Renueva los frisos de la Huaca de la Luna con una cuadrilla',
+      title: 'Acto IV · Renueva los frisos de la Huaca de la Luna desde su ficha',
     },
     {
       id: 'a4_ceremonia',
@@ -975,7 +980,7 @@ export const m3MocheRecuay: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'Los frisos esperan su repintado. Al pie de la Luna, la cuadrilla puede renovarlos desde su ficha.',
+          text: 'Los frisos esperan su repintado. Abre la ficha de la Huaca de la Luna y pulsa «Renovar los frisos»: la cuadrilla trabajará en la plaza.',
         },
       ],
     },

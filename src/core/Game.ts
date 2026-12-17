@@ -186,6 +186,15 @@ export interface CanalBranchState {
   gate: THREE.Mesh | null;
 }
 
+/** Why a canal gate does not answer its card: still locked by its act, or waiting for a crew. */
+export type CanalGateBlock = 'locked' | 'crew';
+
+/** What a canal gate's field card shows: its state and, when it would not answer, why. */
+export interface CanalGateState {
+  open: boolean;
+  blocked: CanalGateBlock | null;
+}
+
 /** Campaign intro flyover framing, relative to the player base. */
 const INTRO_CAMERA = { offset: 34, fromHeight: 52, toZoom: 30, seconds: 2.6 } as const;
 /** How long m1's drought takes to dry the valley out. */
@@ -2270,11 +2279,35 @@ export class Game {
   }
 
   /** Whether a gated canal answers yet: its lock objective is active or completed. */
-  private canalGateAnswers(lockedUntilObjective?: string): boolean {
+  private canalGateReady(lockedUntilObjective?: string): boolean {
     const lockState = lockedUntilObjective ? this.mission?.getObjectiveState(lockedUntilObjective) : 'activo';
-    if (lockState === 'activo' || lockState === 'completed') return true;
-    this.hud?.showToast(this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
+    return lockState === 'activo' || lockState === 'completed';
+  }
+
+  /** The lock check with its toast, for a click; the card state uses `canalGateReady` silently. */
+  private canalGateAnswers(lockedUntilObjective?: string, hint?: string): boolean {
+    if (this.canalGateReady(lockedUntilObjective)) return true;
+    this.hud?.showToast(hint ?? this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
     return false;
+  }
+
+  /** Gate state of the main canal for its field card (no toast: safe to poll). */
+  canalGateState(): CanalGateState {
+    const lock = this.missionLayout?.canal?.lockedUntilObjective;
+    if (!this.canalGateReady(lock)) return { open: this.canalOpen, blocked: 'locked' };
+    if (this.mission?.needsGateCrew(lock, this.canalOpen)) return { open: this.canalOpen, blocked: 'crew' };
+    return { open: this.canalOpen, blocked: null };
+  }
+
+  /** Gate state of one secondary acequia for its field card (no toast: safe to poll). */
+  branchGateState(index: number): CanalGateState {
+    const branch = this.missionLayout?.canal?.branches?.[index];
+    const state = this.canalBranches[index];
+    if (!branch || !state) return { open: false, blocked: 'locked' };
+    if (!this.canalGateReady(branch.lockedUntilObjective)) return { open: state.open, blocked: 'locked' };
+    if (this.mission?.needsGateCrew(branch.lockedUntilObjective, state.open))
+      return { open: state.open, blocked: 'crew' };
+    return { open: state.open, blocked: null };
   }
 
   /** A gate, field or load changed the water: share, visuals and standing yields follow. */
@@ -2315,7 +2348,13 @@ export class Game {
 
   toggleCanal(): boolean {
     if (!this.canalSite) return false;
-    if (!this.canalGateAnswers(this.missionLayout?.canal?.lockedUntilObjective)) return this.canalOpen;
+    const lock = this.missionLayout?.canal?.lockedUntilObjective;
+    if (!this.canalGateAnswers(lock)) return this.canalOpen;
+    // A scoped goal also asks a crew at the ring: the gate alone does not finish it.
+    if (this.mission?.needsGateCrew(lock, this.canalOpen)) {
+      this.hud?.showToast(t('hud.toast.gateNeedsUnit'), 'info');
+      return this.canalOpen;
+    }
     this.canalOpen = !this.canalOpen;
     this.refreshCanalWater();
     const irrigation = this.missionLayout?.canal?.irrigation !== false;
@@ -2334,7 +2373,11 @@ export class Game {
     const branch = this.missionLayout?.canal?.branches?.[index];
     const state = this.canalBranches[index];
     if (!branch || !state) return this.isCanalOpen(index);
-    if (!this.canalGateAnswers(branch.lockedUntilObjective)) return state.open;
+    if (!this.canalGateAnswers(branch.lockedUntilObjective, branch.lockedHint)) return state.open;
+    if (this.mission?.needsGateCrew(branch.lockedUntilObjective, state.open)) {
+      this.hud?.showToast(t('hud.toast.branchNeedsUnit', { name: branch.name }), 'info');
+      return state.open;
+    }
     state.open = !state.open;
     this.refreshCanalWater();
     this.hud?.showToast(
@@ -2908,6 +2951,14 @@ export class Game {
     // Caral's sacred-fire altar exists only where a mission lists it (never in a skirmish).
     if (kind === BuildingKind.FIRE_ALTAR && !allowed) return false;
     return this.players[0].era >= BUILDING_DEFS[kind].minEra;
+  }
+
+  /** Whether a player's stock covers a cost (no spending). */
+  canAfford(player: number, cost: Partial<Resources>): boolean {
+    const p = this.players[player];
+    if (!p) return false;
+    for (const k of RESOURCE_KEYS) if (p.resources[k] < (cost[k] ?? 0)) return false;
+    return true;
   }
 
   spendResource(player: number, res: Resources): boolean {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
+import { m3MocheRecuay } from '../src/campaign/defs/missions/m3_moche_recuay';
 import { mMiraflores } from '../src/campaign/defs/missions/m_miraflores';
 import { BuildingKind, Era } from '../src/core/types';
 import { getBuildingGhostModel, getBuildingModel } from '../src/model/defs/buildings';
@@ -10,6 +11,17 @@ describe('mission-scoped building models', () => {
     expect(getBuildingModel(BuildingKind.FORTRESS, Era.REPUBLIC, mMiraflores.buildingModels)).toEqual({
       type: 'redoubt_1881',
       scale: 1.06,
+    });
+  });
+
+  it('gives Moche’s exchange plaza its own market court, ghost included', () => {
+    const spec = { type: 'market_moche', scale: 1 };
+    expect(getBuildingModel(BuildingKind.MARKET, Era.REGIONAL_STATES, m3MocheRecuay.buildingModels)).toEqual(spec);
+    expect(getBuildingGhostModel(BuildingKind.MARKET, m3MocheRecuay.buildingModels)).toEqual(spec);
+    // Another mission keeps the shared Andean market.
+    expect(getBuildingModel(BuildingKind.MARKET, Era.REGIONAL_STATES)).toEqual({
+      type: 'market_imperial',
+      scale: 1,
     });
   });
 

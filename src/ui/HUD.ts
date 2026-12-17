@@ -1,4 +1,4 @@
-import type { Game } from '../core/Game';
+import type { CanalGateState, Game } from '../core/Game';
 import type { Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 import {
@@ -190,6 +190,9 @@ const BUILDABLE_KINDS: BuildingKind[] = [
   BuildingKind.INSTITUTE,
   BuildingKind.WONDER,
 ];
+
+/** Wood a dead farm costs to replant (the card and its affordability check share it). */
+const REPLANT_COST: Partial<Resources> = { wood: 40 };
 
 const CSS = /* css */ `
   :root {
@@ -2163,7 +2166,14 @@ export class HUD {
     name: string,
     costText: string,
     onClick: () => void,
-    opts: { disabled?: boolean; afford?: boolean; cat?: string; progress?: number; hotkey?: boolean } = {},
+    opts: {
+      disabled?: boolean;
+      afford?: boolean;
+      cat?: string;
+      progress?: number;
+      hotkey?: boolean;
+      title?: string;
+    } = {},
   ): HTMLElement {
     const card = this.el(
       'div',
@@ -2172,6 +2182,7 @@ export class HUD {
         (opts.afford ? ' afford' : '') +
         (opts.cat ? ' cat-' + opts.cat : ''),
     );
+    if (opts.title) card.title = opts.title;
     if (opts.hotkey === false) card.dataset.noHotkey = '1';
     card.innerHTML = `<span class="ic">${icon}</span><span class="nm">${name}</span><span class="cost">${costText}</span>`;
     if (opts.progress !== undefined) {
@@ -2225,11 +2236,16 @@ export class HUD {
   }
 
   private canAfford(cost: Partial<Resources>): boolean {
-    const p = this.game.players[0];
-    for (const k of RESOURCE_KEYS) {
-      if (p.resources[k] < (cost[k] ?? 0)) return false;
-    }
-    return true;
+    return this.game.canAfford(0, cost);
+  }
+
+  /** What a cost is missing from the player's stock, named for the card's tooltip. */
+  private missingText(cost: Partial<Resources>): string {
+    const resources = this.game.players[0].resources;
+    const missing = RESOURCE_KEYS.filter((k) => resources[k] < (cost[k] ?? 0)).map(
+      (k) => `${Math.ceil((cost[k] ?? 0) - resources[k])} ${this.game.resourceInfo(k).name.toLowerCase()}`,
+    );
+    return missing.length ? t('hud.build.missing', { list: missing.join(', ') }) : '';
   }
 
   private renderBottom(): void {
@@ -2276,6 +2292,27 @@ export class HUD {
     })}</span>`;
   }
 
+  /** Live state of the canal card: each gate, and whether it answers (the button label follows). */
+  private canalCardKey(): string {
+    const gate = this.game.canalGateState();
+    const branches = (this.game.missionLayout?.canal?.branches ?? []).map((_, i) => {
+      const s = this.game.branchGateState(i);
+      return `${Number(s.open)}${s.blocked ?? ''}`;
+    });
+    return `:c${Number(gate.open)}${gate.blocked ?? ''}|${branches.join(',')}`;
+  }
+
+  /** A canal gate command: disabled with its reason when the gate would not answer. */
+  private addGateCommand(state: CanalGateState, label: string, onToggle: () => void, lockedHint: string): void {
+    if (!state.blocked) {
+      this.addCommand(label, onToggle);
+      return;
+    }
+    const reason = state.blocked === 'crew' ? t('hud.heritage.gateNeedsUnit') : t('hud.heritage.gateLocked');
+    const title = state.blocked === 'crew' ? t('hud.toast.gateNeedsUnit') : lockedHint;
+    this.addCommand(`${label} · ${reason}`, () => {}, title, { disabled: true });
+  }
+
   private renderHeritagePanel(heritage: HeritageBuildingDef): void {
     const visited = this.game.isHeritageVisited(heritage.id);
     this.setDesc(
@@ -2290,13 +2327,20 @@ export class HUD {
     );
     this.clearGrid();
     if (heritage.operation === 'toggle-canal') {
-      const open = this.game.isCanalOpen();
-      this.addCommand(open ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'), () => this.game.toggleCanal());
-      (this.game.missionLayout?.canal?.branches ?? []).forEach((branch, i) => {
-        const branchOpen = this.game.isCanalOpen(i);
-        this.addCommand(
-          t(branchOpen ? 'hud.heritage.closeBranch' : 'hud.heritage.openBranch', { name: branch.name }),
+      const canal = this.game.missionLayout?.canal;
+      this.addGateCommand(
+        this.game.canalGateState(),
+        this.game.isCanalOpen() ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'),
+        () => this.game.toggleCanal(),
+        canal?.lockedHint ?? t('hud.toast.canalLocked'),
+      );
+      (canal?.branches ?? []).forEach((branch, i) => {
+        const state = this.game.branchGateState(i);
+        this.addGateCommand(
+          state,
+          t(state.open ? 'hud.heritage.closeBranch' : 'hud.heritage.openBranch', { name: branch.name }),
           () => this.game.toggleCanalBranch(i),
+          branch.lockedHint ?? canal?.lockedHint ?? t('hud.toast.canalLocked'),
         );
       });
     }
@@ -2451,6 +2495,8 @@ export class HUD {
       unlocks +
       '|res:' +
       res +
+      '|af:' +
+      this.affordSignature() +
       '|m:' +
       marketKey +
       '|f:' +
@@ -2490,7 +2536,7 @@ export class HUD {
         'h:' +
         heritage.id +
         (this.game.isHeritageVisited(heritage.id) ? ':v' : '') +
-        (heritage.operation === 'toggle-canal' ? ':c' + Number(this.game.isCanalOpen()) : '') +
+        (heritage.operation === 'toggle-canal' ? this.canalCardKey() : '') +
         // The call also waits for its prerequisite (Caral's walls), so its readiness redraws the card.
         (heritage.operation === 'assembly'
           ? ':a' + this.game.getAssemblyState() + Number(this.game.canStartAssembly())
@@ -2500,6 +2546,37 @@ export class HUD {
         tail
       );
     return 'idle' + tail;
+  }
+
+  /**
+   * Affordability bits of the cards the bottom panel draws: the resource bucket alone is too coarse
+   * to flip a card exactly when the stock crosses its cost.
+   */
+  private affordSignature(): string {
+    const era = this.game.players[0]?.era ?? Era.FORMATIVE;
+    const units = this.game.getSelectedUnits();
+    const building = this.game.getSelectedBuilding();
+    const bit = (cost: Partial<Resources>): string => (this.canAfford(cost) ? '1' : '0');
+    let key = '';
+    if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
+      key +=
+        'w' +
+        BUILDABLE_KINDS.filter((kind) => this.game.canBuildKind(kind))
+          .map((kind) => bit(getBuildingStats(kind, era).cost))
+          .join('');
+    }
+    if (building && building.owner === 0) {
+      if (building.kind === BuildingKind.CENTER) {
+        key +=
+          'c' +
+          [BuildingKind.HOUSE, BuildingKind.FARM]
+            .filter((kind) => this.game.canBuildKind(kind))
+            .map((kind) => bit(getBuildingStats(kind, era).cost))
+            .join('');
+      }
+      if (building.isFarm && building.foodAmount <= 0) key += 'r' + bit(REPLANT_COST);
+    }
+    return key;
   }
 
   /** Update the bottom panel progress bars in place (without recreating nodes). */
@@ -2592,12 +2669,13 @@ export class HUD {
       for (const kind of BUILDABLE_KINDS) {
         if (!this.game.canBuildKind(kind)) continue;
         const stats = getBuildingStats(kind, this.game.players[0].era);
+        const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
           this.game.buildingName(kind),
           this.costText(stats.cost),
           () => this.game.startPlacement(kind),
-          { afford: this.canAfford(stats.cost), cat: 'econ' },
+          { afford, disabled: !afford, title: afford ? '' : this.missingText(stats.cost), cat: 'econ' },
         );
       }
     }
@@ -2862,12 +2940,13 @@ export class HUD {
       }
     }
     if (b.kind === BuildingKind.FARM && b.foodAmount <= 0) {
+      const afford = this.canAfford(REPLANT_COST);
       this.addCard(
         '🌱',
         t('hud.building.replant'),
-        this.costText({ ...({ food: 0, wood: 40, silver: 0, stone: 0 } as Resources) }),
+        this.costText(REPLANT_COST),
         () => this.game.executeCommand({ kind: 'replant', buildingId: b.id }),
-        { cat: 'econ' },
+        { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(REPLANT_COST) },
       );
     }
 
@@ -2876,12 +2955,14 @@ export class HUD {
       // Same names as the worker's build menu, and only what this match allows.
       for (const kind of [BuildingKind.HOUSE, BuildingKind.FARM]) {
         if (!this.game.canBuildKind(kind)) continue;
+        const stats = getBuildingStats(kind, b.era);
+        const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
           this.game.buildingName(kind),
-          this.costText(getBuildingStats(kind, b.era).cost),
+          this.costText(stats.cost),
           () => this.game.startPlacement(kind),
-          { cat: 'econ' },
+          { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(stats.cost) },
         );
       }
     }
