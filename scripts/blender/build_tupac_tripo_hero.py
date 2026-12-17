@@ -3,7 +3,7 @@
 The Tripo GLB is a character sheet in 3D: four separate figures (a front three-quarter body, a
 profile, a back view and a bust) laid along glTF Z, each facing +X. Only the front body is kept.
 It is turned to face -Y, put on the ground at the shared body's height, decimated to a unit
-budget and its 4K textures are baked onto a single 1024 px atlas of the low mesh.
+budget and its 4K colour map is baked onto a single 1024 px atlas of the low mesh.
 
 Rigging fits the shared 65-bone skeleton (tambotoco_hero.glb: same bones and clips as every
 humanoid) to the figure's arms-down pose, weights the mesh there with bone heat on a manifold
@@ -26,14 +26,13 @@ from mathutils import Matrix, Quaternion, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 HERO_SRC = os.path.join(ROOT, 'src/assets/models/tambotoco_hero.glb')
-WORKER_SRC = os.path.join(ROOT, 'src/assets/models/caral_worker.glb')
 REVIEW = os.path.join(ROOT, 'review/tupac_tripo')
 GLB_OUT = os.path.join(ROOT, 'src/assets/models/tupac_amaru_hero.glb')
 
 # Blender Y slab (glTF -Z) of the front body in the sheet; the other three figures are dropped.
 FRONT_SLAB = (-0.5, -0.222)
 TARGET_HEIGHT = 1.84  # crown of the headband; the shared body tops out at 1.82 without hair
-TARGET_TRIS = 14000
+TARGET_TRIS = 11000
 TWIST = math.radians(-15)
 TEX_SIZE = 1024
 
@@ -158,47 +157,33 @@ def bake(high, low):
     bsdf = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED')
     bsdf.inputs['Roughness'].default_value = 0.7
     low.data.materials.append(mat)
-    images = {}
-    for kind, colorspace in (('color', 'sRGB'), ('normal', 'Non-Color')):
-        image = bpy.data.images.new(f'Tupac_{kind}', TEX_SIZE, TEX_SIZE, alpha=False)
-        image.colorspace_settings.name = colorspace
-        images[kind] = image
-    tex_nodes = {}
-    for kind, image in images.items():
-        node = nodes.new('ShaderNodeTexImage')
-        node.image = image
-        tex_nodes[kind] = node
+    # Colour only: a normal map cost a third of the GLB (plus tangents) for relief the RTS camera
+    # cannot resolve, and the dist budget has no room for it.
+    image = bpy.data.images.new('Tupac_color', TEX_SIZE, TEX_SIZE, alpha=False)
+    image.colorspace_settings.name = 'sRGB'
+    node = nodes.new('ShaderNodeTexImage')
+    node.image = image
+    nodes.active = node
     bake_settings = scene.render.bake
     bake_settings.use_selected_to_active = True
     bake_settings.use_cage = False
     bake_settings.cage_extrusion = 0.03
     bake_settings.max_ray_distance = 0.08
     bake_settings.margin = 6
+    bake_settings.use_pass_direct = False
+    bake_settings.use_pass_indirect = False
+    bake_settings.use_pass_color = True
     bpy.ops.object.select_all(action='DESELECT')
     high.select_set(True)
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
-    for kind in ('color', 'normal'):
-        nodes.active = tex_nodes[kind]
-        if kind == 'color':
-            bake_settings.use_pass_direct = False
-            bake_settings.use_pass_indirect = False
-            bake_settings.use_pass_color = True
-            bpy.ops.object.bake(type='DIFFUSE')
-        else:
-            bake_settings.normal_space = 'TANGENT'
-            bpy.ops.object.bake(type='NORMAL')
-        path = os.path.join(REVIEW, f'tupac_{kind}.png')
-        images[kind].filepath_raw = path
-        images[kind].file_format = 'PNG'
-        images[kind].save()
-        print('BAKED', kind, path)
-    links = mat.node_tree.links
-    links.new(tex_nodes['color'].outputs['Color'], bsdf.inputs['Base Color'])
-    normal_map = nodes.new('ShaderNodeNormalMap')
-    links.new(tex_nodes['normal'].outputs['Color'], normal_map.inputs['Color'])
-    links.new(normal_map.outputs['Normal'], bsdf.inputs['Normal'])
-
+    bpy.ops.object.bake(type='DIFFUSE')
+    path = os.path.join(REVIEW, 'tupac_color.png')
+    image.filepath_raw = path
+    image.file_format = 'PNG'
+    image.save()
+    print('BAKED color', path)
+    mat.node_tree.links.new(node.outputs['Color'], bsdf.inputs['Base Color'])
 
 def stage1():
     os.makedirs(REVIEW, exist_ok=True)
@@ -624,21 +609,6 @@ def unpose_to_rest(low, arm):
     bpy.context.view_layer.update()
 
 
-def borrow_rifle_clip():
-    """The shared Rifle_Shoot clip from the worker GLB (identical skeleton); nothing else of it."""
-    before_objects = set(bpy.data.objects)
-    before_actions = set(bpy.data.actions)
-    bpy.ops.import_scene.gltf(filepath=WORKER_SRC)
-    for obj in [o for o in bpy.data.objects if o not in before_objects]:
-        bpy.data.objects.remove(obj, do_unlink=True)
-    for action in [a for a in bpy.data.actions if a not in before_actions]:
-        if action.name == 'Rifle_Shoot':
-            action.use_fake_user = True
-        else:
-            bpy.data.actions.remove(action)
-    print('ACTIONS', sorted(a.name for a in bpy.data.actions))
-
-
 def stage2():
     bpy.ops.wm.open_mainfile(filepath=os.path.join(REVIEW, 'stage1.blend'))
     low = bpy.data.objects['GEO-Tupac_Body']
@@ -657,7 +627,6 @@ def stage2():
     low.parent = arm
     mod = low.modifiers.new('Armature', 'ARMATURE')
     mod.object = arm
-    borrow_rifle_clip()
     for track in arm.animation_data.nla_tracks:
         track.mute = False
     for image in bpy.data.images:
@@ -679,7 +648,8 @@ def stage2():
         export_apply=False,
         export_yup=True,
         export_image_format='JPEG',
-        export_image_quality=85,
+        # The atlas is the GLB's largest part; 78 keeps the brocade readable at unit scale.
+        export_image_quality=78,
     )
     print('EXPORTED', GLB_OUT, os.path.getsize(GLB_OUT))
 
