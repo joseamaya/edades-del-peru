@@ -127,7 +127,7 @@ export const HEAD_FIT: Record<'m' | 'f', HeadFit> = {
 const EAR_FIT = { x: 0.088, y: 0.115, z: 0.02 } as const;
 
 /**
- * Mean of the cotton weave texture baked into `caral_worker.glb` (the `#cdbb95` ground with the `#8d7a58`
+ * Mean of the cotton weave texture baked into `human_base.glb` (the `#cdbb95` ground with the `#8d7a58`
  * threads at 16 %): the colour a garment material's tint is multiplied by. The body painted under a tunic
  * uses the same product, so a bulge reads as the cloth, not as skin.
  */
@@ -923,7 +923,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   }
 
   /**
-   * The tunic and the skirt/wrap are shells derived from the same body (`scripts/build_caral_worker.mjs`),
+   * The tunic and the skirt/wrap are shells derived from the same body (`scripts/build_human_base.mjs`),
    * offset 3–4 cm along the normals and clipped to their volumes. Where the body bulges through them it
    * showed bare skin, so paint the covered vertices in the garment's own colour (weave × its tinted
    * material). The boxes come from the posed garment vertices, so the classification also follows the

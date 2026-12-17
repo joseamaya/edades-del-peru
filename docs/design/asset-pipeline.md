@@ -92,7 +92,7 @@ compares the committed data with the plan and fails when they differ.
 9. If the character also has a briefing portrait, follow Path C for the render; do not treat the GLB as a
    portrait.
 
-Existing examples: `scripts/build_caral_worker.mjs` (CC0 body/hair/clips + project-authored cotton),
+Existing examples: `scripts/build_human_base.mjs` (CC0 body/hair/clips + project-authored cotton),
 `scripts/blender/build_mounted_rig.py`, `build_siege_rig.py` and `build_vehicle_rig.py`.
 
 ## Path C · Render, intro, Codex or educational art

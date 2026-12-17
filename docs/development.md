@@ -231,7 +231,7 @@ Definition of Done and the building audit see
   and only then calls `clearModelAssets()`, which owns the glTF resources and defers disposal of any asset that
   still has a live rig. Clip names are data in `modelAssetRegistry.ts`; a new model needs a `.glb`, a
   `ModelAssetId`, a registry entry and (when it should be used) a mapping in `unitModelAsset`. The **Caral worker
-  asset** (`caral_worker.glb`, #116) is built by `scripts/build_caral_worker.mjs` from pinned CC0
+  asset** (`human_base.glb`, #116) is built by `scripts/build_human_base.mjs` from pinned CC0
   body/hair/clips plus project-authored cotton tunic/skirt/sash; `src/rendering/workerAttire.ts` only adds the
   headband, digging stick and carry bundle as rigid bone attachments. The carry bundle is tinted/shown by
   `RigInstance.setCarrying` from the unit's real carry state. The eyes (`shadowSkipMeshes` in the registry) skip
@@ -566,9 +566,9 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   the reason appended when it cannot run.
 - **Hero model chain**: `yarn models:hero` builds the male-only base hero, runs
   `scripts/blender/bake_character_proportions.py` to bake the head/hand proportions and shoulder/waist taper,
-  then `scripts/blender/sculpt_tambotoco_hero.py` to shape the body (vertex-only, so skinning and clips stay),
-  then meshopt-encodes with `simplify_caral_worker.mjs --hero` (which keeps the longer tunic), then
-  `scripts/blender/refine_tambotoco_hero_head.py` for the 6.5–7-head proportion, the nose/brow and the face
+  then `scripts/blender/sculpt_manco_capac_hero.py` to shape the body (vertex-only, so skinning and clips stay),
+  then meshopt-encodes with `simplify_human_base.mjs --hero` (which keeps the longer tunic), then
+  `scripts/blender/refine_manco_capac_hero_head.py` for the 6.5–7-head proportion, the nose/brow and the face
   paint, and meshopt-encodes once more. The second encode is deliberate: the head pass runs on the already
   simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
   dependency; the GLB is committed.
@@ -580,7 +580,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   stays outside the repo. Needs Blender plus python3 with numpy, scipy and Pillow. The method, the sheet
   spec, the tuning loop, the game wiring and the acceptance bar are in
   [`docs/art/heroes-from-sheet.md`](art/heroes-from-sheet.md). The m7 unit tagged `tupac_amaru` uses
-  `TUPAC_HERO_ASSET_ID`; its outfit is a presentation reconstruction (the 1780 rebels' dress is not documented,
+  `TUPAC_AMARU_HERO_ASSET_ID`; its outfit is a presentation reconstruction (the 1780 rebels' dress is not documented,
   `docs/historia/atuendos.md`) and the face is a representation, not a portrait.
 - **Mission camera cues**: the `camera` trigger effect accepts optional `zoom`/`seconds`; a zoomed cue calls
   `Camera.flyTo(..., holdClock=false)`, so it frames a place without stalling the mission clock. Only the
@@ -1156,8 +1156,8 @@ and sash are shared GLB geometry/materials. The tunic and skirt are shells deriv
 normal offset, so `workerAttire.ts` paints the body under their posed boxes in the garment's colour
 (`bodyPaint.ts`); the body is a textured draw of its own, which is why the paint survives `consolidateRig`.
 Campaign heroes are the deliberate exception, and they have two draw paths. Manco is built as the dedicated
-`tambotoco_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; Túpac Amaru II (m7) has its
-own `tupac_hero` asset with the outfit baked in; the other seven use the
+`manco_capac_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; Túpac Amaru II (m7) has its
+own `tupac_amaru_hero` asset with the outfit baked in; the other seven use the
 shared worker rig, where `consolidateRig` folds those garments into one `rig:consolidated` merge and leaves the
 sources on the reference layer. `heroCloth.ts` dresses both: it clones the shared tunic/skirt material and dyes it
 with the commander accent (`heroClothTone`: the accent's hue, saturated and darkened into cloth range), and
@@ -1167,8 +1167,8 @@ disposed with the view; the shared rig geometry is untouched. The body paint fol
 Ayar (`CommanderDef.hero`); field commanders keep their uniforms. The order-driven poses are captured by
 `node scripts/shots_evidence.mjs --scene=caral-worker-tasks --out=review/evidence/caral-worker-tasks`.
 
-The mounted rig (asset id `mounted_rig`) is Quaternius' CC0 horse (`quaternius_horse.glb`, built by
-`scripts/build_mounted_horse.mjs` from `art-src/quaternius/horse.glb`) with five clips (`Idle`, `Walk` trot,
+The mounted rig (asset id `mounted_rig`) is Quaternius' CC0 horse (`mounted_rig.glb`, built by
+`scripts/build_mounted_rig.mjs` from `art-src/quaternius/horse.glb`) with five clips (`Idle`, `Walk` trot,
 `Gallop`, `Attack_Headbutt` charge, `Death`). It maps `HUSSAR`/`CAVALRY` in the Viceroyalty and Republic eras: the
 late-colonial rebel and the four post-colonial civilizations. Its back sits at ~1.6 m against the 1.86 m
 infantry; the walk clip is a working trot and `run` switches to the gallop above the rig's `runSpeedThreshold`
@@ -1234,7 +1234,7 @@ key; `addHumanoid` uses it for shoulder/hip proportions, long/short hair and a l
 procedural units. It never changes stats, movement, saves or the simulation. Caral's gender division of labour
 and ratio are not documented, so this is a plausible representation, not a historical claim.
 
-The worker GLB is generated by `scripts/build_caral_worker.mjs`: it fetches the pinned CC0 sources, verifies
+The worker GLB is generated by `scripts/build_human_base.mjs`: it fetches the pinned CC0 sources, verifies
 their SHA-256, rebinds both bodies/hair sets onto one 65-bone skeleton, generates the cotton garments from each
 body surface and exports the clips. `Rifle_Shoot` is project-authored by
 `scripts/blender/build_rifle_clip.py` (the CC0 `Pistol_Shoot` pose plus a recoil impulse) and the build verifies

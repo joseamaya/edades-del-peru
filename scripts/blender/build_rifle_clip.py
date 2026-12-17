@@ -3,7 +3,7 @@
 The post-colonial ranged role plays `Pistol_Shoot`, a near-static support aim (the hands 10 cm apart with no
 recoil). A rifleman needs a kick: this script copies the clip on the shared skeleton and adds a recoil impulse
 through the spine and the firing arm, then exports only that action as a GLB that
-`scripts/build_caral_worker.mjs` merges into the shipped worker.
+`scripts/build_human_base.mjs` merges into the shipped worker.
 
 The source is the hash-pinned CC0 UAL1 fixture (`ual_mannequin.glb`), not the built worker, so the clip does not
 depend on a previous build artifact.
@@ -110,7 +110,7 @@ def main():
             render_stills(stills)
         return
 
-    # One action only, no mesh: the merge step in scripts/build_caral_worker.mjs supplies the body.
+    # One action only, no mesh: the merge step in scripts/build_human_base.mjs supplies the body.
     bpy.ops.object.select_all(action='DESELECT')
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm

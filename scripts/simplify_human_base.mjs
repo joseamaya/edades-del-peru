@@ -13,7 +13,7 @@ import { cliArg } from './lib.mjs';
  * hair and the tunics are simplified in place (skin weights, UVs and normals stay per vertex, open
  * borders such as hems are locked), and the GLB is re-encoded with meshopt compression.
  *
- * Usage: node scripts/simplify_caral_worker.mjs [--file=src/assets/models/caral_worker.glb]
+ * Usage: node scripts/simplify_human_base.mjs [--file=src/assets/models/human_base.glb]
  * `yarn models:build` runs it after rebuilding the worker from its sources.
  */
 /**
@@ -33,7 +33,7 @@ const HERO_BUDGETS = { ...PART_BUDGETS, attire_tunic_m: { budget: 2800, ratio: 0
 const hero = process.argv.includes('--hero');
 const budgets = hero ? HERO_BUDGETS : PART_BUDGETS;
 
-export async function simplifyCaralWorker(file) {
+export async function simplifyHumanBase(file) {
   await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
   const io = new NodeIO()
     .registerExtensions(ALL_EXTENSIONS)
@@ -71,8 +71,8 @@ export async function simplifyCaralWorker(file) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const file = path.resolve(cliArg('file', 'src/assets/models/caral_worker.glb'));
+  const file = path.resolve(cliArg('file', 'src/assets/models/human_base.glb'));
   const before = fs.statSync(file).size;
-  for (const line of await simplifyCaralWorker(file)) console.log(line);
+  for (const line of await simplifyHumanBase(file)) console.log(line);
   console.log(`${path.relative(process.cwd(), file)}: ${before} -> ${fs.statSync(file).size} bytes`);
 }

@@ -7,9 +7,9 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
  * Characters + Universal Animation Library) plus project-authored cotton cloth
  * generated from the base body surface.
  *
- * Usage: node scripts/build_caral_worker.mjs [--out=src/assets/models/caral_worker.glb]
- *        node scripts/build_caral_worker.mjs --hero --out=src/assets/models/tambotoco_hero.glb
- *        node scripts/build_caral_worker.mjs --hero-female --out=review/hero_base_f_raw.glb  (heroine base: body only)
+ * Usage: node scripts/build_human_base.mjs [--out=src/assets/models/human_base.glb]
+ *        node scripts/build_human_base.mjs --hero --out=src/assets/models/manco_capac_hero.glb
+ *        node scripts/build_human_base.mjs --hero-female --out=review/hero_base_f_raw.glb  (heroine base: body only)
  *
  * Sources are fetched from the pinned mirror commit and verified by SHA-256.
  * The generated GLB owns one skeleton, the body/hair meshes and the worker
@@ -70,7 +70,7 @@ const CLIPS = [
 const heroFemale = process.argv.includes('--hero-female');
 const hero = process.argv.includes('--hero') || heroFemale;
 const HERO_CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A', 'Death01', 'Hit_Chest'];
-const outFile = path.resolve(cliArg('out', 'review/caral_worker_test.glb'));
+const outFile = path.resolve(cliArg('out', 'review/human_base_test.glb'));
 
 const { base, close } = await withViteServer({ optimizeDeps: { noDiscovery: true } });
 const browser = await launchChromium();

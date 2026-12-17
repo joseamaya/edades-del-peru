@@ -1,6 +1,6 @@
 """Refine the Tambotoco hero's head: 6.5-7 heads and a geometric nose and brow.
 
-The body sculpt (`sculpt_tambotoco_hero.py`) owns the shoulders, chest, limbs and jaw on the shared rig.
+The body sculpt (`sculpt_manco_capac_hero.py`) owns the shoulders, chest, limbs and jaw on the shared rig.
 This second pass runs on the *simplified* hero (meshopt has already brought `Body_m` to its 3,000-triangle
 budget), so the meshopt pass that follows has no reason to decimate the face again. It moves existing
 vertices and repaints the body atlas: no new topology, bones, clips or weights.
@@ -17,9 +17,9 @@ vertices and repaints the body atlas: no new topology, bones, clips or weights.
 
 Run after the body sculpt and its meshopt pass, then meshopt once more:
 
-  blender --background --python scripts/blender/refine_tambotoco_hero_head.py -- \
-      --in=src/assets/models/tambotoco_hero.glb --out=src/assets/models/tambotoco_hero.glb
-  node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero
+  blender --background --python scripts/blender/refine_manco_capac_hero_head.py -- \
+      --in=src/assets/models/manco_capac_hero.glb --out=src/assets/models/manco_capac_hero.glb
+  node scripts/simplify_human_base.mjs --file=src/assets/models/manco_capac_hero.glb --hero
 
 `yarn models:hero` runs the whole chain.
 """
@@ -42,8 +42,8 @@ def arg(name, fallback):
     return fallback
 
 
-SRC = arg('in', 'src/assets/models/tambotoco_hero.glb')
-OUT = arg('out', 'src/assets/models/tambotoco_hero.glb')
+SRC = arg('in', 'src/assets/models/manco_capac_hero.glb')
+OUT = arg('out', 'src/assets/models/manco_capac_hero.glb')
 # 7.21 heads -> ~6.95: the art direction's 6.5-7 band, from a body-specific pass instead of a whole-body scale.
 HEAD_BOOST = 1.045
 

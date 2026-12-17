@@ -23,7 +23,7 @@ restate the dossiers.
 ## 1. Audit of the current system
 
 The runtime source of truth is `src/model/defs/modelAssets.ts` and
-`src/rendering/modelAssetRegistry.ts`. Every humanoid unit uses one asset, `caral_worker.glb`:
+`src/rendering/modelAssetRegistry.ts`. Every humanoid unit uses one asset, `human_base.glb`:
 
 | Item                           | Measured                                                                              |
 | ------------------------------ | ------------------------------------------------------------------------------------- |
@@ -70,7 +70,7 @@ The experiment was removed. The pilot therefore uses the project's existing, pro
 bone attachments on the shared worker rig** (`workerAttire.ts`, `uniformAttire.ts`), which keeps the
 skeleton, clips, save/replay determinism and fallback intact. This is a deliberate result of the audit, not
 a shortcut: **re-exporting the finished worker GLB** is not safe. A source-based build (the
-`tambotoco_hero.glb` path) remains viable, but extending it to three new bodies was outside this pilot's
+`manco_capac_hero.glb` path) remains viable, but extending it to three new bodies was outside this pilot's
 budget.
 
 ## 3. The three units
@@ -245,26 +245,26 @@ the bottom); the existing Moche/Wari/Chimú E2E specs keep asserting the documen
 
 The shared worker had no jog and no hit reaction, so a charging soldier and a running scout both replayed the
 walk, and damage had no pose. Both clips are CC0 UAL1 clips already used by the project; they are added at
-**build time** in `scripts/build_caral_worker.mjs` (not by re-exporting the finished GLB), so the skin, the
+**build time** in `scripts/build_human_base.mjs` (not by re-exporting the finished GLB), so the skin, the
 skeleton and the bind matrices are untouched:
 
 - `Jog_Fwd_Loop` (~0.93 s worker / 0.92 s hero) and `Hit_Chest` (0.33 s) are appended to the worker and the
   hero GLBs.
-- `run: 'Jog_Fwd_Loop'` is registered for `caral_worker` and `tambotoco_hero`; `UnitView` already asked the rig
+- `run: 'Jog_Fwd_Loop'` is registered for `human_base` and `manco_capac_hero`; `UnitView` already asked the rig
   for `run` when a unit charges or exceeds the speed threshold, so scouts and charging infantry now jog.
 - `Hit_Chest` plays as a **presentation-only overlay**: `Unit.takeDamage` sets a 0.3 s `hitReact` timer,
   `UnitView` calls `RigInstance.playHit()`, and the rig restarts the latest requested state when the clip ends
   (the resume calls `play()`, not only `fadeIn()`, so a state requested during the flinch actually starts).
   A 0.6 s cooldown stops a burst of damage from restarting the flinch; the timer is not serialized and cannot
   affect the simulation, replay determinism or balance.
-- `build_caral_worker.mjs` now records the two clips in its clip list and the hero filter (4 → 6 clips).
+- `build_human_base.mjs` now records the two clips in its clip list and the hero filter (4 → 6 clips).
 
 ### Costs
 
 | Gate                 | Result                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| `caral_worker.glb`   | 2.36 → 2.45 MiB (2 clips)                                                              |
-| `tambotoco_hero.glb` | 1.38 → 1.48 MiB (2 clips)                                                              |
+| `human_base.glb`   | 2.36 → 2.45 MiB (2 clips)                                                              |
+| `manco_capac_hero.glb` | 1.38 → 1.48 MiB (2 clips)                                                              |
 | `dist`               | 27.61 → 27.80 MB (limit 28 MB, 1024-based; ~0.20 MB headroom); first play 1.88 MB gzip |
 | Unit cost            | unchanged (the clips do not add draws or triangles)                                    |
 
@@ -283,7 +283,7 @@ behaviour change. `yarn test` (1,092 tests) and `yarn test:e2e:fast` (349 tests)
 
 The pilot left the shared CC0 body at ~8 heads. The hero already had a baked proportion pass
 (`bake_character_proportions.py`: head and hands +12 % around their bone pivots, shoulders/waist taper); the
-worker now gets the same pass **inside `build_caral_worker.mjs`**, before the tunic is derived from the body,
+worker now gets the same pass **inside `build_human_base.mjs`**, before the tunic is derived from the body,
 so every humanoid variant shares the new silhouette.
 
 ![Manco at 7.21 heads on main and at 6.95 with the painted face and sculpted nose](../media/tambotoco-hero-face.webp)
@@ -295,7 +295,7 @@ so every humanoid variant shares the new silhouette.
 | Hero head/body     | 7.21 heads      | 6.95 heads (2026-12-04)     |
 | Hero head scale    | 1.12 (+12 %)    | 1.17 (+17 %: 1.12 bake × 1.045 head pass) |
 | Head/hand scale    | 1.00            | 1.12 around the bone pivots |
-| `caral_worker.glb` | 2,571,908 bytes | 2,572,416 bytes             |
+| `human_base.glb` | 2,571,908 bytes | 2,572,416 bytes             |
 | `dist`             | 27.80 MB        | 27.80 MB (1024-based)       |
 
 The ratio is measured on the dominant-`Head` vertices against the body bbox in the bind pose; the absolute
@@ -308,7 +308,7 @@ through Blender splits its welded vertices and grew the shared GLB by ~0.17 MB (
 the browser pass adds ~0.5 KB. The hero keeps the Blender authoring path because it is a separate asset.
 
 **Remaining gap.** The shared worker bodies sit at 7.0–7.2 heads. Manco now lands at 6.95: the 2026-12-04
-head pass (`scripts/blender/refine_tambotoco_hero_head.py`) grows the head 4.5 % around its pivot, sculpts a
+head pass (`scripts/blender/refine_manco_capac_hero_head.py`) grows the head 4.5 % around its pivot, sculpts a
 geometric nose and brow ridge, and repaints the source face (eyes, brows, mouth) at the atlas' own
 landmarks, replacing the separate eye and brow meshes. The eyes and mouth are still paint rather than modelled
 eyelids, and the head keeps the shared CC0 topology, so a retopologised head with modelled eyelids remains
@@ -326,7 +326,7 @@ the silhouette change alone.
    retopologised head with modelled eyelids remains open.
 2. **Bind-matrix-safe GLB export.** Re-exporting the finished worker GLB remains blocked by the shared-skeleton
    problem in §2. A future body replacement should start from the original Quaternius sources (the
-   `tambotoco_hero.glb` path) or prove that its export preserves the inverse bind matrices and tracks.
+   `manco_capac_hero.glb` path) or prove that its export preserves the inverse bind matrices and tracks.
 3. **Two-handed firearm aim.** §9 added `run` and the hit reaction, and the attack now uses the project
    `Rifle_Shoot` (`scripts/blender/build_rifle_clip.py`): the shared support pose plus a recoil impulse,
    merged at build time. A fully authored musket aim (stock to the shoulder, cheek weld) is still open.
@@ -355,7 +355,7 @@ standard.**
   a geometric nose/brow and a painted face. The next real quality step is the shared body itself: a
   retopologised 6.5–7-head sculpt with modelled eyelids. Uniform scaling has reached its limit; no amount of
   gear will change that.
-- Keep the shared `caral_worker` body and clips for now. A new body must come with a bind-safe GLB export
+- Keep the shared `human_base` body and clips for now. A new body must come with a bind-safe GLB export
   and a before/after that proves the animation did not stretch.
 - The 28 MiB budget is untouched because the gear is runtime geometry; that is the strongest argument for the
   runtime path until the export problem is solved.
@@ -426,7 +426,7 @@ the m7 rebel red-brown (`0x6a3a2a`), so those soldiers read as bare-chested at a
 The low-poly mount of `mounted_rig.glb` (a lofted barrel with a wedge head and tube legs) is replaced by
 Quaternius' CC0 animated horse, from the same pack as the alpaca (sources and hashes in `PROVENANCE.md`).
 
-- **Asset:** `scripts/build_mounted_horse.mjs` keeps five clips (`Idle`, `Walk` trot, `Gallop`,
+- **Asset:** `scripts/build_mounted_rig.mjs` keeps five clips (`Idle`, `Walk` trot, `Gallop`,
   `Attack_Headbutt` charge, `Death`) and drops the constant tracks: 320 KiB (§17) against the retired GLB's 207 KB, so
   `dist/` measures 27.98 of 28 MB with the old mount removed. The budget was not raised.
 - **Fit:** `scale` 0.46 puts the back at ~1.6 m. The back's surface is 0.31 m above the `Torso2` bone (measured
@@ -476,7 +476,7 @@ other. Each one had its own cause.
 
 - **Horse legs.** The hooves and lower legs are weighted to the leg IK bones (`IKFrontLeg.*`, `IKBackLeg.*`),
   which move by translation. The build dropped every non-root translation track as "constant", so the hooves
-  stayed behind while the upper legs swung. `scripts/build_mounted_horse.mjs` now drops only the tracks that do
+  stayed behind while the upper legs swung. `scripts/build_mounted_rig.mjs` now drops only the tracks that do
   not move (range under 1e-4); the GLB grows from 319 to 320 KiB.
 - **Floating helmets, hair and weapons.** three (r185) updates a skeleton during the cull, before it advances
   `info.render.frame`, and the shadow pass then updates the casters under the new value; the next render
@@ -567,7 +567,7 @@ the skull narrows, which reads as padding, not a gap.
 
 The close captures also showed the body through the Andean tunics: brown patches on the Inca warrior's chest,
 shoulder and belly, and on the Moche warrior's bust and shoulder. The tunic and the skirt/wrap are shells
-derived from the body in `scripts/build_caral_worker.mjs` (the same skin weights, offset 3–4 cm along the
+derived from the body in `scripts/build_human_base.mjs` (the same skin weights, offset 3–4 cm along the
 normals and clipped to the torso/sleeve and the hip tube), so wherever a pose bulges more than the offset the
 body shows through the cloth. The post-1532 uniforms already painted the body under the coat
 (`bodyPaint.ts`); the Andean dresser did not.
@@ -598,7 +598,7 @@ colour, so the patch matches the Inca gold, the Moche red or Caral's cream. The 
 own and is not merged by `consolidateRig`, so the paint is a vertex attribute plus a small shader mix; the
 cache is keyed by body, variant and colours.
 
-**Tests.** `tests/andean-tunic-paint.test.ts` loads `caral_worker.glb` and `tambotoco_hero.glb`, dresses the
+**Tests.** `tests/andean-tunic-paint.test.ts` loads `human_base.glb` and `manco_capac_hero.glb`, dresses the
 Inca, Moche, Caral, chasqui, Chanca, Recuay, Wari and Chimú variants, both genders, and checks the paint
 attribute: the torso and pelvis carry the garment colour while the hands, lower arms, feet, knees and head stay
 at alpha 0. The hero's longer uncu paints the thigh, and a `setClothColors` call repaints the body with the
@@ -661,7 +661,7 @@ The 2026-11-26 close capture of idle and walking Caral workers, front, side and 
 
 What changed:
 
-- **Drape** (`drapeShell` in `scripts/build_caral_worker.mjs`, rebuilt with `yarn models:build`).
+- **Drape** (`drapeShell` in `scripts/build_human_base.mjs`, rebuilt with `yarn models:build`).
   - Around the torso axis, each front and back vertex of the tunic is pushed out to the widest point of the
     shell up to 0.3 m above it, and across ±3 angular bins. The cloth now falls from the chest and the
     shoulder blades and bridges the cleavage and the cleft instead of dipping into them.
@@ -678,7 +678,7 @@ What changed:
   - The shades are a plausible abstraction: no Caral garment colour is documented.
 
 The pipeline was checked first: rebuilding the old script reproduced the committed GLB byte for byte. The
-GLB stays at 2.57 MB and the garment triangle counts are unchanged. The hero GLB (`tambotoco_hero.glb`) was
+GLB stays at 2.57 MB and the garment triangle counts are unchanged. The hero GLB (`manco_capac_hero.glb`) was
 not rebuilt; it picks up the drape the next time `yarn models:hero` runs.
 
 **Still open.** The dark slit at the back of the female skirt is the sash's hanging end, not a hole. The
@@ -694,7 +694,7 @@ The 2026-11-26 close capture of the shoulders showed three problems:
 - **A dark band at the male waist.** The suit's black belt showed below the tunic hem and turned blue in the
   sky-lit shadow.
 
-What changed in `scripts/build_caral_worker.mjs`:
+What changed in `scripts/build_human_base.mjs`:
 
 - **Sleeve cut.** The sleeve ends `sleeve` (0.15 m) down the upper arm, cut square to the bone. The cut
   applies only to triangles that the arm bones carry at least half of, so it cannot slice the torso. The
@@ -712,8 +712,8 @@ The Tambotoco hero is rebuilt with `yarn models:hero` (Blender 5.3):
   below the crotch, bulged the long uncu between the legs, so the hero first shipped body-following
   (`drape: false`). It now takes `drape: { frontOnly: true, minY: 0.9 }`: the hang applies to the front
   above the crotch, easing in over 5 cm, while the back under the mantle and the hem below 0.9 m keep the
-  body shell. `yarn models:build` still reproduces `caral_worker.glb` byte for byte, so only
-  `tambotoco_hero.glb` changes (`yarn models:hero`).
+  body shell. `yarn models:build` still reproduces `human_base.glb` byte for byte, so only
+  `manco_capac_hero.glb` changes (`yarn models:hero`).
 
 [`../design/art-direction.md`](../design/art-direction.md) §4.1 ·
 [`../design/characters.md`](../design/characters.md) ·

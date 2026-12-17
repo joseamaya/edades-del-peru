@@ -40,8 +40,8 @@ import { MODEL_ASSET_DEFS } from '../src/rendering/modelAssetRegistry';
 import { CONSOLIDATED_SOURCE_LAYER } from '../src/rendering/modelConsolidation';
 
 const MODEL_URL = new URL('../src/assets/models/ual_mannequin.glb', import.meta.url);
-const WORKER_URL = new URL('../src/assets/models/caral_worker.glb', import.meta.url);
-const MOUNTED_URL = new URL('../src/assets/models/quaternius_horse.glb', import.meta.url);
+const WORKER_URL = new URL('../src/assets/models/human_base.glb', import.meta.url);
+const MOUNTED_URL = new URL('../src/assets/models/mounted_rig.glb', import.meta.url);
 const SIEGE_URL = new URL('../src/assets/models/siege_rig.glb', import.meta.url);
 const VEHICLE_URL = new URL('../src/assets/models/vehicle_rig.glb', import.meta.url);
 let glb: ArrayBuffer;
@@ -226,58 +226,58 @@ describe('rigged model assets', () => {
 
   it('maps the Caral worker to the finished worker asset and preloads it for Caral matches', () => {
     expect(unitModelAsset(UnitKind.WORKER, Era.FORMATIVE, CivId.CARAL, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'caral_worker_f',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.FORMATIVE, CivId.CARAL, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'caral_worker_m',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.FORMATIVE, CivId.CARAL, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'caral_scout_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.FORMATIVE, CivId.CARAL, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'caral_scout_m',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.REGIONAL_STATES, CivId.CARAL)).toBeNull();
     expect(unitModelAsset(UnitKind.WORKER, Era.FORMATIVE, CivId.MOCHE)).toBeNull();
-    expect(modelAssetIdsForMatch(HistoricalPeriod.ARCHAIC, [CivId.CARAL])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.ARCHAIC, [CivId.CARAL])).toContain('human_base');
     expect(modelAssetIdsForMatch(HistoricalPeriod.ARCHAIC, [CivId.MOCHE])).toEqual(['llama']);
-    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.REALISTAS])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.REALISTAS])).toContain('human_base');
   });
 
   it('selects the hero asset only for Manco in a Killke match', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male', 'manco_capac')).toEqual({
-      asset: 'tambotoco_hero',
+      asset: 'manco_capac_hero',
       variant: 'inca_killke_soldier_m',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male', 'ayar_auca')?.asset).toBe(
-      'caral_worker',
+      'human_base',
     );
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male')?.asset).toBe(
-      'caral_worker',
+      'human_base',
     );
   });
 
   it('preloads the Tambotoco hero for Killke matches', () => {
-    const file = fileURLToPath(new URL('../src/assets/models/tambotoco_hero.glb', import.meta.url));
+    const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
     expect(fs.statSync(file).size).toBeLessThan(1_600_000);
-    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).toContain('tambotoco_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).toContain('manco_capac_hero');
   });
 
   it('gives Túpac Amaru his own m7 hero rig and preloads it', async () => {
     expect(
       unitModelAsset(UnitKind.RIFLEMAN, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'tupac_amaru', 'm7_tupac_amaru'),
-    ).toEqual({ asset: 'tupac_hero', variant: 'tupac_hero' });
+    ).toEqual({ asset: 'tupac_amaru_hero', variant: 'tupac_amaru_hero' });
     // The tag only selects the hero in m7: the 1536 and 1572 Incas keep the shared rig.
     expect(
       unitModelAsset(UnitKind.RIFLEMAN, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'tupac_amaru', 'm_cusco_1536'),
-    ).toEqual({ asset: 'caral_worker', variant: 'inca_ranged_m' });
-    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).toContain('tupac_hero');
+    ).toEqual({ asset: 'human_base', variant: 'inca_ranged_m' });
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).toContain('tupac_amaru_hero');
     expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).not.toContain(
-      'tupac_hero',
+      'tupac_amaru_hero',
     );
 
     const file = fileURLToPath(new URL('../src/assets/models/tupac_amaru_hero.glb', import.meta.url));
@@ -295,7 +295,7 @@ describe('rigged model assets', () => {
     };
     try {
       const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
-      const asset = await loadModelAssetFromData('tupac_hero', buffer);
+      const asset = await loadModelAssetFromData('tupac_amaru_hero', buffer);
       for (const clip of ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A']) {
         expect(asset.clipNames.has(clip), clip).toBe(true);
       }
@@ -309,15 +309,15 @@ describe('rigged model assets', () => {
   it('gives Manco Inca his own 1536 hero rig and preloads it only there', async () => {
     expect(
       unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'manco_inca', 'm_cusco_1536'),
-    ).toEqual({ asset: 'manco_hero', variant: 'manco_hero' });
+    ).toEqual({ asset: 'manco_inca_hero', variant: 'manco_inca_hero' });
     // Elsewhere the same tag keeps the shared Andean rig.
     expect(
       unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'manco_inca', 'm_vilcabamba')
         ?.asset,
-    ).toBe('caral_worker');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).toContain('manco_hero');
+    ).toBe('human_base');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).toContain('manco_inca_hero');
     expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).not.toContain(
-      'manco_hero',
+      'manco_inca_hero',
     );
 
     const file = fileURLToPath(new URL('../src/assets/models/manco_inca_hero.glb', import.meta.url));
@@ -333,7 +333,7 @@ describe('rigged model assets', () => {
     };
     try {
       const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
-      const asset = await loadModelAssetFromData('manco_hero', buffer);
+      const asset = await loadModelAssetFromData('manco_inca_hero', buffer);
       for (const clip of ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A', 'Death01', 'Hit_Chest']) {
         expect(asset.clipNames.has(clip), clip).toBe(true);
       }
@@ -396,33 +396,33 @@ describe('rigged model assets', () => {
     );
     // The Killke señorío has its own variant, and the recursion must carry the override.
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 3, 'female')?.asset).toBe(
-      'caral_worker',
+      'human_base',
     );
   });
 
   it('maps post-1532 humanoid classes to colonial/republican rig variants', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_soldier_f',
     });
     expect(unitModelAsset(UnitKind.MUSKETEER, Era.VICEROYALTY, CivId.REALISTAS, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_ranged_m',
     });
     expect(unitModelAsset(UnitKind.MISSIONARY, Era.REPUBLIC, CivId.PATRIOTAS, 4)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'patriotas_missionary_f',
     });
     expect(unitModelAsset(UnitKind.RIFLEMAN, Era.REPUBLIC, CivId.CHILE, 5)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chile_ranged_m',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REPUBLIC, CivId.REPUBLIC, 6)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'republica_soldier_f',
     });
     expect(unitModelAsset(UnitKind.SNIPER, Era.REPUBLIC, CivId.PATRIOTAS, 7)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'patriotas_ranged_m',
     });
     expect(unitModelAsset(UnitKind.COMMISSAR, Era.REPUBLIC, CivId.PATRIOTAS)).toBeNull();
@@ -442,12 +442,12 @@ describe('rigged model assets', () => {
     });
     // The hueste's scripted Andean allies keep the Inca rig, not the Spanish one.
     expect(unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.HUESTE_INDIANA, 8)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_soldier_f',
     });
     // The Inca slinger keeps the Andean ranged rig in the conquest missions, not a firearm model.
     expect(unitModelAsset(UnitKind.INCA_SLINGER, Era.VICEROYALTY, CivId.INCA, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_ranged_m',
     });
     expect(unitModelAsset(UnitKind.CAVALRY, Era.CONTEMPORARY, CivId.REPUBLIC)).toEqual({
@@ -471,7 +471,7 @@ describe('rigged model assets', () => {
       variant: 'siege_mortar_chile',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.CONTEMPORARY, CivId.REPUBLIC, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'contemporary_republica_soldier_m',
     });
   });
@@ -479,26 +479,26 @@ describe('rigged model assets', () => {
   it('keeps the Inca of 1536 and 1572 in the Andean rig and gives m7 the rebel outfit', () => {
     const soldier = (missionId: string, kind = UnitKind.SOLDIER, gender: PersonGender = 'male') =>
       unitModelAsset(kind, Era.VICEROYALTY, CivId.INCA, 1, gender, '', missionId);
-    expect(soldier('m_cusco_1536')).toEqual({ asset: 'caral_worker', variant: 'inca_soldier_m' });
-    expect(soldier('m_vilcabamba')).toEqual({ asset: 'caral_worker', variant: 'inca_soldier_m' });
-    expect(soldier('m7_tupac_amaru')).toEqual({ asset: 'caral_worker', variant: 'rebelde_soldier_m' });
+    expect(soldier('m_cusco_1536')).toEqual({ asset: 'human_base', variant: 'inca_soldier_m' });
+    expect(soldier('m_vilcabamba')).toEqual({ asset: 'human_base', variant: 'inca_soldier_m' });
+    expect(soldier('m7_tupac_amaru')).toEqual({ asset: 'human_base', variant: 'rebelde_soldier_m' });
     expect(soldier('m_cusco_1536', UnitKind.MUSKETEER)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_ranged_m',
     });
     expect(soldier('m7_tupac_amaru', UnitKind.MUSKETEER)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'rebelde_ranged_m',
     });
     expect(soldier('m_cusco_1536', UnitKind.WORKER, 'female')).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_worker_f',
     });
     // The 1536/1572 rosters exclude these two; a mod that unlocks them gets the procedural fallback.
     expect(soldier('m_cusco_1536', UnitKind.SNIPER)).toBeNull();
     expect(soldier('m_cusco_1536', UnitKind.MISSIONARY)).toBeNull();
     // No mission (free play) does not get the 1780 rebel abstraction.
-    expect(soldier('')).toEqual({ asset: 'caral_worker', variant: 'inca_soldier_m' });
+    expect(soldier('')).toEqual({ asset: 'human_base', variant: 'inca_soldier_m' });
   });
 
   it('maps the remaining pre-Hispanic cultures and the Caral infantry', () => {
@@ -517,66 +517,66 @@ describe('rigged model assets', () => {
         [UnitKind.RIFLEMAN, 'ranged'],
       ] as const) {
         expect(unitModelAsset(kind, era, civ, 2)).toEqual({
-          asset: 'caral_worker',
+          asset: 'human_base',
           variant: `${culture}_${role}_f`,
         });
       }
-      expect(modelAssetIdsForMatch(period, [civ])).toContain('caral_worker');
+      expect(modelAssetIdsForMatch(period, [civ])).toContain('human_base');
     }
     expect(unitModelAsset(UnitKind.SOLDIER, Era.FORMATIVE, CivId.CARAL, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'caral_soldier_m',
     });
     expect(unitModelAsset(UnitKind.MUSKETEER, Era.FORMATIVE, CivId.CARAL, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'caral_ranged_f',
     });
   });
 
   it('maps the Amauta to an unarmed Inca variant', () => {
     expect(unitModelAsset(UnitKind.COMMISSAR, Era.TAHUANTINSUYO, CivId.INCA, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_amauta_f',
     });
     expect(RIG_VARIANT_CLIPS.inca_amauta_f?.attack).toBeNull();
-    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.INCA])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.INCA])).toContain('human_base');
   });
 
   it('covers Realistas in the Independence period and the post-1532 workers and scouts', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REPUBLIC, CivId.REALISTAS, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_bicorn_soldier_m',
     });
     expect(unitModelAsset(UnitKind.SNIPER, Era.REPUBLIC, CivId.REALISTAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_bicorn_ranged_f',
     });
     expect(unitModelAsset(UnitKind.MISSIONARY, Era.REPUBLIC, CivId.REALISTAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_bicorn_missionary_f',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.REPUBLIC, CivId.REALISTAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_bicorn_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.REPUBLIC, CivId.REALISTAS, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_bicorn_scout_m',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.VICEROYALTY, CivId.REALISTAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.REPUBLIC, CivId.PATRIOTAS, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'patriotas_scout_m',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.REPUBLIC, CivId.REPUBLIC, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'republica_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.REPUBLIC, CivId.CHILE, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chile_scout_m',
     });
     expect(RIG_VARIANT_CLIPS.realistas_worker_f?.gather).toBe('Farm_Harvest');
@@ -584,21 +584,21 @@ describe('rigged model assets', () => {
     expect(RIG_VARIANT_CLIPS.realistas_bicorn_soldier_m?.attack).toBe('Sword_Regular_A');
     expect(RIG_VARIANT_CLIPS.republica_worker_m?.build).toBe('Push_Loop');
     expect(RIG_VARIANT_CLIPS.republica_worker_m?.walk_carry).toBe('Walk_Carry_Loop');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.INDEPENDENCE, [CivId.REALISTAS])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.INDEPENDENCE, [CivId.REALISTAS])).toContain('human_base');
   });
 
   it('keeps the morion in 1535–1572, the tricorn in 1780 and wears the bicorn in 1810–1826', () => {
     expect(
       unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2, undefined, '', 'm_cusco_1536'),
-    ).toEqual({ asset: 'caral_worker', variant: 'realistas_soldier_f' });
+    ).toEqual({ asset: 'human_base', variant: 'realistas_soldier_f' });
     expect(
       unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2, undefined, '', 'm_vilcabamba'),
-    ).toEqual({ asset: 'caral_worker', variant: 'realistas_soldier_f' });
+    ).toEqual({ asset: 'human_base', variant: 'realistas_soldier_f' });
     expect(
       unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2, undefined, '', 'm7_tupac_amaru'),
-    ).toEqual({ asset: 'caral_worker', variant: 'realistas_tricorn_soldier_f' });
+    ).toEqual({ asset: 'human_base', variant: 'realistas_tricorn_soldier_f' });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REPUBLIC, CivId.REALISTAS, 2, undefined, '', 'm_real_felipe')).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_bicorn_soldier_f',
     });
     expect(
@@ -624,7 +624,7 @@ describe('rigged model assets', () => {
       [UnitKind.MISSIONARY, 'missionary'],
     ] as const) {
       expect(unitModelAsset(kind, Era.CONTEMPORARY, CivId.REPUBLIC, 2)).toEqual({
-        asset: 'caral_worker',
+        asset: 'human_base',
         variant: `contemporary_republica_${role}_f`,
       });
     }
@@ -634,7 +634,7 @@ describe('rigged model assets', () => {
     expect(RIG_VARIANT_CLIPS.contemporary_republica_sniper_m?.attack).toBe('Rifle_Shoot');
     expect(RIG_VARIANT_CLIPS.contemporary_republica_missionary_f?.attack).toBeNull();
     expect(modelAssetIdsForMatch(HistoricalPeriod.CONTEMPORARY, [CivId.REPUBLIC])).toEqual(
-      expect.arrayContaining(['caral_worker', 'vehicle_rig']),
+      expect.arrayContaining(['human_base', 'vehicle_rig']),
     );
     for (const era of [Era.FORMATIVE, Era.REGIONAL_STATES, Era.TAHUANTINSUYO, Era.VICEROYALTY, Era.REPUBLIC]) {
       const choice = unitModelAsset(UnitKind.SOLDIER, era, CivId.REPUBLIC);
@@ -653,12 +653,12 @@ describe('rigged model assets', () => {
       [UnitKind.MISSIONARY, 'missionary'],
     ] as const) {
       expect(unitModelAsset(kind, Era.VICEROYALTY, CivId.INCA, 2, 'female', '', 'm7_tupac_amaru')).toEqual({
-        asset: 'caral_worker',
+        asset: 'human_base',
         variant: `rebelde_${role}_f`,
       });
     }
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_soldier_m',
     });
     expect(unitModelAsset(UnitKind.HUSSAR, Era.VICEROYALTY, CivId.INCA)).toEqual({
@@ -670,14 +670,14 @@ describe('rigged model assets', () => {
       variant: 'siege_cannon_rebelde',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.VICEROYALTY, CivId.REALISTAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'realistas_soldier_f',
     });
     expect(RIG_VARIANT_CLIPS.rebelde_ranged_m?.attack).toBe('Rifle_Shoot');
     expect(RIG_VARIANT_CLIPS.rebelde_worker_f?.gather).toBe('Farm_Harvest');
     expect(RIG_VARIANT_CLIPS.rebelde_missionary_m?.attack).toBeNull();
     expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA])).toEqual(
-      expect.arrayContaining(['caral_worker', 'mounted_rig', 'siege_rig']),
+      expect.arrayContaining(['human_base', 'mounted_rig', 'siege_rig']),
     );
 
     await load();
@@ -735,8 +735,8 @@ describe('rigged model assets', () => {
     expect(rig.runSpeedThreshold()).toBe(3.8);
     // The mount charges at the gallop at any pace; the foot rigs jog only at a jog's pace.
     expect(rig.chargeRuns()).toBe(true);
-    expect(MODEL_ASSET_DEFS.caral_worker.chargeRuns).toBeUndefined();
-    expect(MODEL_ASSET_DEFS.tambotoco_hero.chargeRuns).toBeUndefined();
+    expect(MODEL_ASSET_DEFS.human_base.chargeRuns).toBeUndefined();
+    expect(MODEL_ASSET_DEFS.manco_capac_hero.chargeRuns).toBeUndefined();
     const coatOf = (root: THREE.Object3D): number | null => {
       let hex: number | null = null;
       root.traverse((o) => {
@@ -779,7 +779,7 @@ describe('rigged model assets', () => {
     // The shared worker is not cached in this test: the horse goes riderless instead of a placeholder.
     let rider = false;
     rig.root.traverse((o) => {
-      if (o.name === 'rig:caral_worker') rider = true;
+      if (o.name === 'rig:human_base') rider = true;
     });
     expect(rider).toBe(false);
     rig.dispose();
@@ -805,10 +805,10 @@ describe('rigged model assets', () => {
     };
     try {
       await loadModelAssetFromData('mounted_rig', read(MOUNTED_URL));
-      await loadModelAssetFromData('caral_worker', read(WORKER_URL));
+      await loadModelAssetFromData('human_base', read(WORKER_URL));
       const rig = acquireRig('mounted_rig', 'mounted_realistas')!;
 
-      const rider = rig.root.getObjectByName('rig:caral_worker');
+      const rider = rig.root.getObjectByName('rig:human_base');
       expect(rider).toBeDefined();
       expect(rider!.parent?.name).toBe('Torso2');
 
@@ -1195,8 +1195,8 @@ describe('rigged model assets', () => {
         'Hit_Chest',
       ]),
     );
-    expect(MODEL_ASSET_DEFS.caral_worker.clips.run).toBe('Jog_Fwd_Loop');
-    expect(MODEL_ASSET_DEFS.caral_worker.hitClip).toBe('Hit_Chest');
+    expect(MODEL_ASSET_DEFS.human_base.clips.run).toBe('Jog_Fwd_Loop');
+    expect(MODEL_ASSET_DEFS.human_base.hitClip).toBe('Hit_Chest');
     const clipDuration = (name: string): number => {
       const clip = json.animations.find((entry) => entry.name === name);
       if (!clip) return 0;
@@ -1230,8 +1230,8 @@ describe('rigged model assets', () => {
     expect(RIG_VARIANT_CLIPS.chanca_soldier_m?.attack).toBe('Sword_Regular_A');
     expect(RIG_VARIANT_CLIPS.chanca_ranged_m?.attack).toBe('OverhandThrow');
     expect(RIG_VARIANT_CLIPS.chanca_worker_m?.attack).toBe('Punch_Jab');
-    expect(MODEL_ASSET_DEFS.caral_worker.deathClip).toBe('Death01');
-    expect(MODEL_ASSET_DEFS.caral_worker.clips.attack).toBe('Punch_Jab');
+    expect(MODEL_ASSET_DEFS.human_base.deathClip).toBe('Death01');
+    expect(MODEL_ASSET_DEFS.human_base.clips.attack).toBe('Punch_Jab');
   });
 
   it('uses the firearm clip for ranged roles and the stock swing for line infantry', () => {
@@ -1358,7 +1358,7 @@ describe('rigged model assets', () => {
     // Only the Andean workers, who hold an axe or a hammerstone, swing; the tool-less colonial worker harvests.
     expect(RIG_VARIANT_CLIPS.caral_worker_m?.chop).toBe('TreeChopping_Loop');
     expect(RIG_VARIANT_CLIPS.inca_worker_m?.chop).toBe('TreeChopping_Loop');
-    expect(MODEL_ASSET_DEFS.caral_worker.clips.chop).toBeUndefined();
+    expect(MODEL_ASSET_DEFS.human_base.clips.chop).toBeUndefined();
     expect(RIG_VARIANT_CLIPS.realistas_worker_m?.chop).toBeUndefined();
   });
 
@@ -1392,104 +1392,104 @@ describe('rigged model assets', () => {
 
   it('maps the Inca scout to the chasqui presentation and preloads it for the Inca period', () => {
     expect(unitModelAsset(UnitKind.SCOUT, Era.TAHUANTINSUYO, CivId.INCA, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_chasqui_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.TAHUANTINSUYO, CivId.INCA, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_chasqui_m',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.TAHUANTINSUYO, CivId.INCA, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.FORMATIVE, CivId.INCA)).toBeNull();
     expect(unitModelAsset(UnitKind.SCOUT, Era.TAHUANTINSUYO, CivId.CARAL)).toBeNull();
-    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.INCA])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.INCA])).toContain('human_base');
     expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.MOCHE])).toEqual(['llama']);
   });
 
   it('maps the Moche and Recuay infantry to their rigged variants', () => {
     expect(unitModelAsset(UnitKind.WORKER, Era.REGIONAL_STATES, CivId.MOCHE, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'moche_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.REGIONAL_STATES, CivId.MOCHE, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'moche_scout_m',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REGIONAL_STATES, CivId.MOCHE, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'moche_soldier_f',
     });
     expect(unitModelAsset(UnitKind.MUSKETEER, Era.REGIONAL_STATES, CivId.MOCHE, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'moche_ranged_m',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REGIONAL_STATES, CivId.RECUAY, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'recuay_soldier_f',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.MOCHE)).toBeNull();
-    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.MOCHE])).toContain('caral_worker');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.RECUAY])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.MOCHE])).toContain('human_base');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.RECUAY])).toContain('human_base');
     expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.CARAL])).toEqual(['llama']);
   });
 
   it('maps Chavín and Paracas infantry to their rigged variants', () => {
     expect(unitModelAsset(UnitKind.WORKER, Era.REGIONAL_STATES, CivId.CHAVIN, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chavin_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.REGIONAL_STATES, CivId.CHAVIN, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chavin_scout_m',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REGIONAL_STATES, CivId.CHAVIN, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chavin_soldier_f',
     });
     expect(unitModelAsset(UnitKind.MUSKETEER, Era.REGIONAL_STATES, CivId.PARACAS, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'paracas_ranged_m',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.REGIONAL_STATES, CivId.PARACAS, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'paracas_soldier_f',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.CHAVIN)).toBeNull();
-    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_HORIZON, [CivId.CHAVIN])).toContain('caral_worker');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_HORIZON, [CivId.PARACAS])).toContain('caral_worker');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.PARACAS])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_HORIZON, [CivId.CHAVIN])).toContain('human_base');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_HORIZON, [CivId.PARACAS])).toContain('human_base');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_INTERMEDIATE, [CivId.PARACAS])).toContain('human_base');
   });
 
   it('maps Wari and Tiahuanaco infantry to the Middle Horizon variants', () => {
     expect(unitModelAsset(UnitKind.WORKER, Era.TAHUANTINSUYO, CivId.WARI, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'wari_worker_f',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.WARI, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'wari_soldier_m',
     });
     expect(unitModelAsset(UnitKind.WORKER, Era.TAHUANTINSUYO, CivId.TIAHUANACO, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'tiahuanaco_worker_f',
     });
     expect(unitModelAsset(UnitKind.SCOUT, Era.TAHUANTINSUYO, CivId.TIAHUANACO, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'tiahuanaco_scout_m',
     });
     expect(unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, CivId.TIAHUANACO, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'tiahuanaco_ranged_f',
     });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.TIAHUANACO, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'tiahuanaco_soldier_m',
     });
     expect(modelAssetIdsForMatch(HistoricalPeriod.MIDDLE_HORIZON, [CivId.WARI, CivId.TIAHUANACO])).toContain(
-      'caral_worker',
+      'human_base',
     );
     expect(modelAssetIdsForMatch(HistoricalPeriod.MIDDLE_HORIZON, [CivId.MOCHE])).toEqual(['llama']);
     expect(modelAssetIdsForMatch(HistoricalPeriod.EARLY_HORIZON, [CivId.MOCHE])).toEqual(['llama']);
@@ -1502,24 +1502,24 @@ describe('rigged model assets', () => {
       [CivId.INCA, 'inca'],
     ] as const) {
       expect(unitModelAsset(UnitKind.WORKER, Era.TAHUANTINSUYO, civ, 2)).toEqual({
-        asset: 'caral_worker',
+        asset: 'human_base',
         variant: `${culture}_worker_f`,
       });
       expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, civ, 3)).toEqual({
-        asset: 'caral_worker',
+        asset: 'human_base',
         variant: `${culture}_soldier_m`,
       });
       expect(unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, civ, 2)).toEqual({
-        asset: 'caral_worker',
+        asset: 'human_base',
         variant: `${culture}_ranged_f`,
       });
     }
     expect(unitModelAsset(UnitKind.SCOUT, Era.TAHUANTINSUYO, CivId.INCA, 3)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_chasqui_m',
     });
-    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.CHANCA, CivId.INCA])).toContain('caral_worker');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.CHIMU, CivId.INCA])).toContain('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.CHANCA, CivId.INCA])).toContain('human_base');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.CHIMU, CivId.INCA])).toContain('human_base');
     expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.CHANCA])).toEqual(['llama']);
     expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.MOCHE])).toEqual(['llama']);
   });

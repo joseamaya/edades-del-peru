@@ -306,7 +306,7 @@ pre-Hispanic figures have no attested likeness, so the data marks them as
 Units can opt into a local rigged glTF/GLB (`src/model/defs/modelAssets.ts` → `src/rendering/RigInstance.ts`)
 while the procedural model remains the fallback. The pipeline is intentionally **presentation-only**: the
 simulation owns position/navigation and root motion is ignored. The first asset (`ual_mannequin.glb`) is a
-CC0 pipeline fixture for `?rig=1`; the finished **Caral worker** (`caral_worker.glb`, #116) composes a CC0
+CC0 pipeline fixture for `?rig=1`; the finished **Caral worker** (`human_base.glb`, #116) composes a CC0
 Quaternius body/face and hair with project-authored cotton tunic, skirt and sash generated from the body
 surface, plus UAL1/UAL2 clips. The headband, carry bundle and digging stick are runtime accessories on bones.
 `docs/historia/atuendos.md` documents cotton textiles for Caral-Supe but marks specific garments as **not

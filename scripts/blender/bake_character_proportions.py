@@ -3,17 +3,17 @@
 The CC0 Quaternius body reads as ~8 heads. This pass bakes the art-direction proportions into the mesh:
 the head and hands are scaled +12 % around their bone pivots and the shoulders/waist get a gentle taper,
 so the committed asset owns the silhouette. It does not retopologise the body. Keep the constants and the
-taper bands in sync with `bakeProportions` in `scripts/build_caral_worker.mjs` (the worker path).
+taper bands in sync with `bakeProportions` in `scripts/build_human_base.mjs` (the worker path).
 
 Run after the base hero build, then meshopt with the hero tunic budget:
 
-  node scripts/build_caral_worker.mjs --hero --out=review/tambotoco_hero_base.glb
+  node scripts/build_human_base.mjs --hero --out=review/manco_capac_hero_base.glb
   blender --background --python scripts/blender/bake_character_proportions.py -- \
-      --in=review/tambotoco_hero_base.glb --out=src/assets/models/tambotoco_hero.glb
-  node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero
+      --in=review/manco_capac_hero_base.glb --out=src/assets/models/manco_capac_hero.glb
+  node scripts/simplify_human_base.mjs --file=src/assets/models/manco_capac_hero.glb --hero
 
 `yarn models:hero` runs the whole chain (Blender is a local authoring tool, not a CI dependency). The
-worker applies the same pass inside `build_caral_worker.mjs`, because a Blender round-trip splits the
+worker applies the same pass inside `build_human_base.mjs`, because a Blender round-trip splits the
 welded vertices and grows the shared GLB by ~0.17 MB; the hero keeps this authoring path.
 """
 import sys
@@ -31,8 +31,8 @@ def arg(name, fallback):
     return fallback
 
 
-SRC = arg('in', 'review/tambotoco_hero_base.glb')
-OUT = arg('out', 'src/assets/models/tambotoco_hero.glb')
+SRC = arg('in', 'review/manco_capac_hero_base.glb')
+OUT = arg('out', 'src/assets/models/manco_capac_hero.glb')
 HEAD_SCALE = 1.12
 HAND_SCALE = 1.12
 

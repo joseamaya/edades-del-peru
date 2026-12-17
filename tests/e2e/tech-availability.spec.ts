@@ -61,7 +61,7 @@ test('the Misionero converts an enemy unit', async ({ page }) => {
     enemy.clearOrders();
     missionary.issueOrder({ kind: 'convert', entityId: enemy.id }, true);
     // the model must be the humanoid builder, not the structure fallback
-    const humanoid = missionary.rig?.root.name === 'rig:caral_worker';
+    const humanoid = missionary.rig?.root.name === 'rig:human_base';
     const before = enemy.owner;
     let t = 0;
     for (let i = 0; i < 1500 && enemy.owner === before; i++) {

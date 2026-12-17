@@ -7,7 +7,7 @@ render, not campaign art: no manifest entry is involved.
 Usage:
 
   blender --background --python scripts/blender/render_hero_face.py -- \
-      --in=src/assets/models/tambotoco_hero.glb --out=review/hero-face.png
+      --in=src/assets/models/manco_capac_hero.glb --out=review/hero-face.png
 
 The subject is the dominant-`Head` vertex cloud; the camera is orthographic and frontal. Workbench studio
 lighting is deterministic and does not need a scene.
@@ -29,7 +29,7 @@ def arg(name, fallback):
     return fallback
 
 
-SRC = arg('in', 'src/assets/models/tambotoco_hero.glb')
+SRC = arg('in', 'src/assets/models/manco_capac_hero.glb')
 OUT = arg('out', 'review/hero-face.png')
 SIZE = int(arg('size', '640'))
 

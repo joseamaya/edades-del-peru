@@ -26,7 +26,7 @@ describe('hero garment kits', () => {
     for (const [id, kit] of Object.entries(KITS)) {
       expect(COMMANDERS[id as keyof typeof COMMANDERS].garment, id).toBe(kit);
     }
-    // Manco has the bespoke `tambotoco_hero` asset; Mama Raua has no documented role to base a kit on.
+    // Manco has the bespoke `manco_capac_hero` asset; Mama Raua has no documented role to base a kit on.
     expect(COMMANDERS.manco_capac.garment).toBeUndefined();
     expect(COMMANDERS.mama_raua.garment).toBeUndefined();
   });
