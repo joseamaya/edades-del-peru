@@ -13,6 +13,7 @@ import pelicanUrl from '../assets/models/pelican.glb?url';
 import deerUrl from '../assets/models/deer.glb?url';
 import caralWorkerUrl from '../assets/models/caral_worker.glb?url';
 import tambotocoHeroUrl from '../assets/models/tambotoco_hero.glb?url';
+import tupacHeroUrl from '../assets/models/tupac_amaru_hero.glb?url';
 import mountedHorseUrl from '../assets/models/quaternius_horse.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -138,6 +139,30 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   tambotoco_hero: {
     url: tambotocoHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Túpac Amaru II hero for m7: the shared body, skeleton and clips with a late-colonial outfit
+   * built by `scripts/blender/build_tupac_amaru_hero.py`. The garments are a presentation
+   * reconstruction from a reference sheet: the 1780 rebels' dress is not documented
+   * (docs/historia/atuendos.md), and the face is a representation, not a portrait.
+   */
+  tupac_hero: {
+    url: tupacHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

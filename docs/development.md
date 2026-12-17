@@ -572,6 +572,11 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   paint, and meshopt-encodes once more. The second encode is deliberate: the head pass runs on the already
   simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
   dependency; the GLB is committed.
+- **Túpac Amaru hero (m7)**: `yarn models:tupac` runs `scripts/blender/build_tupac_amaru_hero.py`, which starts
+  from the shared hero GLB (same 65-bone skeleton and clips), derives the late-colonial outfit as skinned shells
+  of the body and exports `src/assets/models/tupac_amaru_hero.glb`. The m7 unit tagged `tupac_amaru` uses it
+  (`TUPAC_HERO_ASSET_ID`). The outfit is a presentation reconstruction from a reference sheet: the 1780 rebels'
+  dress is not documented (`docs/historia/atuendos.md`), and the face is a representation, not a portrait.
 - **Mission camera cues**: the `camera` trigger effect accepts optional `zoom`/`seconds`; a zoomed cue calls
   `Camera.flyTo(..., holdClock=false)`, so it frames a place without stalling the mission clock. Only the
   opening flight (`playIntro`) keeps `holdClock` true. A manual pan (WASD/arrows, the edge band after its
@@ -1146,7 +1151,8 @@ and sash are shared GLB geometry/materials. The tunic and skirt are shells deriv
 normal offset, so `workerAttire.ts` paints the body under their posed boxes in the garment's colour
 (`bodyPaint.ts`); the body is a textured draw of its own, which is why the paint survives `consolidateRig`.
 Campaign heroes are the deliberate exception, and they have two draw paths. Manco is built as the dedicated
-`tambotoco_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; the other seven use the
+`tambotoco_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; Túpac Amaru II (m7) has its
+own `tupac_hero` asset with the outfit baked in; the other seven use the
 shared worker rig, where `consolidateRig` folds those garments into one `rig:consolidated` merge and leaves the
 sources on the reference layer. `heroCloth.ts` dresses both: it clones the shared tunic/skirt material and dyes it
 with the commander accent (`heroClothTone`: the accent's hue, saturated and darkened into cloth range), and
