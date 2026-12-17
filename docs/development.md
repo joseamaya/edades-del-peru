@@ -549,9 +549,9 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   trimmed too). `InputController` ignores `e.repeat`, so holding an order key fires it once. Order buttons bind
   named actions (`orderStop`, `orderAttackMove`, the three stances, …), so their key never moves when a card is
   unlocked before them; generic cards use ten stable slots (`command1..10`) from a pool without the keys that need
-  AltGr on Spanish/Latin-American layouts (`[ ] ' ; \``). A card opts out with `hotkey: null` (the heritage
-  «Certeza» chip no longer takes a slot) while real commands keep their key when disabled, so keys stay stable as
-  stock changes. Vivienda and Chacra use the same action in the card and in the global shortcut. The tutorial
+  AltGr on Spanish/Latin-American layouts (`[ ] ' ; \``). A card with no binding (omitted or `hotkey: null`) shows
+  no key (the heritage «Certeza» chip no longer takes a slot), while real commands keep their key when disabled,
+  so keys stay stable as stock changes. Vivienda and Chacra use the same action in the card and in the global shortcut. The tutorial
   writes `{key:buildHouse}` / `{key:buildFarm}` from `settings.hotkeys` instead of literal V/G, and its
   `highlight` selectors point at `[data-tutorial]` tokens on the concrete card (the HUD re-applies the pulse after
   every command-panel rebuild). The field-card delivery button uses

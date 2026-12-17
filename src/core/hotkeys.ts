@@ -62,6 +62,11 @@ export const COMMAND_SLOT_COUNT = 10;
  */
 const COMMAND_KEYS = ['u', 'i', 'o', 'l', 'm', ',', '/', '-', '=', '0'];
 
+const COMMAND_DEFAULTS = Object.fromEntries(COMMAND_KEYS.map((key, index) => [`command${index + 1}`, key])) as Pick<
+  HotkeyMap,
+  CommandHotkeyAction
+>;
+
 export const DEFAULT_KEYMAP: HotkeyMap = {
   toggleHelp: '?',
   nextIdleWorker: '.',
@@ -85,16 +90,7 @@ export const DEFAULT_KEYMAP: HotkeyMap = {
   orderPatrol: 'y',
   orderVolley: 'b',
   orderRally: 'j',
-  command1: 'u',
-  command2: 'i',
-  command3: 'o',
-  command4: 'l',
-  command5: 'm',
-  command6: ',',
-  command7: '/',
-  command8: '-',
-  command9: '=',
-  command10: '0',
+  ...COMMAND_DEFAULTS,
 };
 
 const NAMED_LABELS: { action: HotkeyAction; label: string; group: HotkeyDef['group'] }[] = [

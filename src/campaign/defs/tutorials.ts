@@ -1,9 +1,9 @@
 import { BuildingKind, UnitKind } from '../../core/types';
 import type { TutorialDef } from '../types';
+import { tutorialTarget } from '../tutorialTargets';
 
-const buildBottom = '#ed-bottom';
 /** The concrete build card, so the pulse lands on the button the step is talking about. */
-const buildCard = (kind: BuildingKind): string => `[data-tutorial="build:${kind}"]`;
+const buildCard = (kind: BuildingKind): string => `[data-tutorial="${tutorialTarget.build(kind)}"]`;
 
 /**
  * Mission tutorials, spoken by each mission's advisor. A campaign RTS teaches the basics once, in the
@@ -54,6 +54,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'canal',
         text: 'Haz clic en la compuerta del canal del valle y ábrela: el agua corre a las chacras y el río crece.',
+        highlight: `[data-tutorial="${tutorialTarget.canal('gate')}"]`,
         gateObjective: 'a2_canal',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_canal' },
       },
@@ -171,6 +172,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'canal',
         text: 'En la costa el agua manda: sigue el río hasta la toma, haz clic en la compuerta y ábrela desde su ficha. Sin agua, las chacras del valle no producen.',
+        highlight: `[data-tutorial="${tutorialTarget.canal('gate')}"]`,
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
       {
@@ -442,6 +444,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'canal',
         text: 'Los campos de Chan Chan viven del riego. Lleva piedra a la bocatoma, deja obreros en el dique hasta que lo levanten, y luego abre la ficha del canal y cierra la compuerta. Un asedio puede ganarse sin asaltar los muros.',
+        highlight: `[data-tutorial="${tutorialTarget.canal('gate')}"]`,
         gateObjective: 'a2_piedra',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
@@ -626,7 +629,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'cabildo',
         text: 'El Cabildo tiene ficha: lleva una unidad junto a él, haz clic sobre el edificio y pulsa el botón de su ficha para reunir la Junta.',
-        highlight: buildBottom,
+        highlight: `[data-tutorial="${tutorialTarget.heritage('start')}"]`,
         check: { type: 'objectiveCompleted', objectiveId: 'a1_cabildo' },
       },
       {

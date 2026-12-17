@@ -82,6 +82,7 @@ import { hasSave, saveIncompatible } from '../game/SaveGame';
 import { hasReplay, saveReplay } from '../game/replay';
 import { mountMatchStats } from './MatchStatsPanel';
 import { escapeHtml } from '../util/escapeHtml';
+import { tutorialTarget } from '../campaign/tutorialTargets';
 import {
   COMMAND_SLOT_COUNT,
   HOTKEYS,
@@ -94,6 +95,13 @@ import {
 } from '../core/hotkeys';
 
 const ACT_TITLE = /^(Acto [IVXL]+) ·/;
+
+/** A stable named action, a preferred generic slot, or no hotkey at all. */
+type HotkeyBinding = HotkeyAction | { slot: number } | null;
+/** Preferred slot for a card with no natural position: the first free one. */
+const NEXT_SLOT = { slot: 0 } as const;
+/** Preferred heritage slots, so one action appearing or completing never moves the others. */
+const HERITAGE_SLOT = { gate: 0, branch: 1, exchange: 3, delivery: 4, call: 5, assembly: 6, visit: 9 } as const;
 
 /** How long a met goal stays ticked in the current list before it moves to the archive. */
 const OBJ_LINGER_MS = 4000;
@@ -1343,14 +1351,13 @@ export class HUD {
 
   /**
    * The command panel is rebuilt as the selection changes, so the tutorial's pulse must be
-   * re-applied after each render. Falls back to the bar itself while the target card is not mounted.
+   * re-applied after each render. Nothing pulses while the target card is not mounted: a pulse
+   * on the whole bar would not say which button the step is talking about.
    */
   private applyHudHint(): void {
     this.root.querySelectorAll('.ed-hint-pulse').forEach((el) => el.classList.remove('ed-hint-pulse'));
     if (!this.hudHint) return;
-    const target =
-      this.root.querySelector(this.hudHint) ?? (this.bottomEl.style.display !== 'none' ? this.bottomEl : null);
-    if (target) target.classList.add('ed-hint-pulse');
+    this.root.querySelector(this.hudHint)?.classList.add('ed-hint-pulse');
   }
 
   private refreshObjectives(): void {
@@ -2143,14 +2150,14 @@ export class HUD {
     this.gridEl.innerHTML = '';
   }
 
-  /** A stable named action, a preferred generic slot, or no hotkey at all. */
-  private applyHotkey(el: HTMLElement, binding: HotkeyAction | { slot: number } | null): void {
-    // Decorative chips opt out so they neither take a slot nor show a key (the heritage
-    // «Certeza» card used to eat Q). Real commands keep their slot when disabled, so keys
-    // stay stable as stock changes (issue 387).
-    if (!binding || el.dataset.noHotkey === '1') return;
+  private applyHotkey(el: HTMLElement, binding: HotkeyBinding): void {
+    // Decorative chips opt out with `null` so they neither take a slot nor show a key (the
+    // heritage «Certeza» card used to eat Q). Real commands keep their slot when disabled,
+    // so keys stay stable as stock changes (issue 387).
+    if (!binding) return;
     const action = typeof binding === 'string' ? binding : this.claimCommandSlot(binding.slot);
     if (!action) return;
+    if (typeof binding === 'string') el.dataset.command = action;
     const key = keyFor(action, this.game.settings.hotkeys);
     if (!key) return;
     el.dataset.hotkey = key;
@@ -2185,6 +2192,19 @@ export class HUD {
     return isCivilianKind(kind) ? 'econ' : 'mil';
   }
 
+  /** The same key and tutorial token for a build card wherever it is drawn (worker menu or centre). */
+  private buildCardBinding(kind: BuildingKind): { hotkey: HotkeyBinding; tutorial: string } {
+    return {
+      hotkey:
+        kind === BuildingKind.HOUSE
+          ? 'buildHouse'
+          : kind === BuildingKind.FARM
+            ? 'buildFarm'
+            : { slot: BUILDABLE_KINDS.indexOf(kind) },
+      tutorial: tutorialTarget.build(kind),
+    };
+  }
+
   private addCard(
     icon: string,
     name: string,
@@ -2195,7 +2215,7 @@ export class HUD {
       afford?: boolean;
       cat?: string;
       progress?: number;
-      hotkey?: HotkeyAction | { slot: number } | null;
+      hotkey?: HotkeyBinding;
       title?: string;
       tutorial?: string;
     } = {},
@@ -2209,7 +2229,6 @@ export class HUD {
     );
     if (opts.title) card.title = opts.title;
     if (opts.tutorial) card.dataset.tutorial = opts.tutorial;
-    if (opts.hotkey === null) card.dataset.noHotkey = '1';
     card.innerHTML = `<span class="ic">${icon}</span><span class="nm">${name}</span><span class="cost">${costText}</span>`;
     if (opts.progress !== undefined) {
       card.classList.add('progress');
@@ -2232,19 +2251,12 @@ export class HUD {
     label: string,
     onClick: () => void,
     title = '',
-    opts: {
-      disabled?: boolean;
-      hotkey?: HotkeyAction | { slot: number } | null;
-      id?: string;
-      tutorial?: string;
-    } = {},
+    opts: { disabled?: boolean; hotkey?: HotkeyBinding; tutorial?: string } = {},
   ): void {
     const btn = this.el('button', 'ed-command') as HTMLButtonElement;
     btn.textContent = label;
     btn.title = title;
-    if (opts.id) btn.dataset.command = opts.id;
     if (opts.tutorial) btn.dataset.tutorial = opts.tutorial;
-    if (opts.hotkey === null) btn.dataset.noHotkey = '1';
     if (opts.disabled) {
       btn.classList.add('disabled');
       btn.disabled = true;
@@ -2311,7 +2323,9 @@ export class HUD {
         t('hud.heritage.enemyBase', { hp: Math.ceil(building.hp), maxHp: Math.ceil(building.maxHp) }),
       );
       this.clearGrid();
-      this.addCommand(t('hud.heritage.attack'), () => this.orderAttackBuilding(building.id));
+      this.addCommand(t('hud.heritage.attack'), () => this.orderAttackBuilding(building.id), '', {
+        hotkey: NEXT_SLOT,
+      });
     } else if (heritage) {
       this.renderHeritagePanel(heritage);
     }
@@ -2347,15 +2361,17 @@ export class HUD {
     label: string,
     onToggle: () => void,
     lockedHint: string,
+    slot: number,
     tutorial?: string,
   ): void {
     if (!state.blocked) {
-      this.addCommand(label, onToggle, '', { hotkey: { slot: 0 }, tutorial });
+      this.addCommand(label, onToggle, '', { hotkey: { slot }, tutorial });
       return;
     }
     const reason = state.blocked === 'crew' ? t('hud.heritage.gateNeedsUnit') : t('hud.heritage.gateLocked');
     const title = state.blocked === 'crew' ? t('hud.toast.gateNeedsUnit') : lockedHint;
-    this.addCommand(`${label} · ${reason}`, () => {}, title, { disabled: true, hotkey: null, tutorial });
+    // A blocked action keeps its slot: the ones after it must not move when it becomes available.
+    this.addCommand(`${label} · ${reason}`, () => {}, title, { disabled: true, hotkey: { slot }, tutorial });
   }
 
   private renderHeritagePanel(heritage: HeritageBuildingDef): void {
@@ -2378,7 +2394,8 @@ export class HUD {
         this.game.isCanalOpen() ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'),
         () => this.game.toggleCanal(),
         canal?.lockedHint ?? t('hud.toast.canalLocked'),
-        'canal:gate',
+        HERITAGE_SLOT.gate,
+        tutorialTarget.canal('gate'),
       );
       (canal?.branches ?? []).forEach((branch, i) => {
         const state = this.game.branchGateState(i);
@@ -2387,7 +2404,7 @@ export class HUD {
           t(state.open ? 'hud.heritage.closeBranch' : 'hud.heritage.openBranch', { name: branch.name }),
           () => this.game.toggleCanalBranch(i),
           branch.lockedHint ?? canal?.lockedHint ?? t('hud.toast.canalLocked'),
-          `canal:branch:${i}`,
+          HERITAGE_SLOT.branch + i,
         );
       });
     }
@@ -2401,7 +2418,7 @@ export class HUD {
         t('hud.heritage.offering', { amount, resource: this.game.resourceInfo(resource).name.toLowerCase() }),
         () => this.game.makeOffering(heritage.id),
         '',
-        { hotkey: { slot: 0 } },
+        { hotkey: { slot: HERITAGE_SLOT.exchange } },
       );
     }
     if (heritage.operation === 'trade' && !delivery) {
@@ -2411,7 +2428,7 @@ export class HUD {
         t('hud.heritage.trade', { amount, resource: this.game.resourceInfo(resource).name.toLowerCase() }),
         () => this.game.makeTrade(heritage.id),
         '',
-        { hotkey: { slot: 0 } },
+        { hotkey: { slot: HERITAGE_SLOT.exchange } },
       );
     }
     // A barter partner (Lurihuasi): the store's merchants make the trips, the card only sends them.
@@ -2428,7 +2445,7 @@ export class HUD {
       const progress = delivery ? ` · ${delivery.delivered}/${delivery.def.count ?? 0}` : '';
       if (merchants.total > merchants.trading) {
         this.addCommand(`${label}${progress}`, () => this.game.sendMerchants(heritage.id), '', {
-          hotkey: { slot: 0 },
+          hotkey: { slot: HERITAGE_SLOT.exchange },
         });
       } else {
         const reason =
@@ -2437,7 +2454,10 @@ export class HUD {
             : hasRequiredTechs(UnitKind.MERCHANT, this.game.settings.period, this.game.players[0].techs)
               ? t('hud.heritage.barterNoMerchant')
               : t('hud.heritage.barterNoTech');
-        this.addCommand(`${label}${progress} · ${reason}`, () => {}, '', { disabled: true, hotkey: null });
+        this.addCommand(`${label}${progress} · ${reason}`, () => {}, '', {
+          disabled: true,
+          hotkey: { slot: HERITAGE_SLOT.exchange },
+        });
       }
     }
     if (delivery && !delivery.def.returns) {
@@ -2451,8 +2471,7 @@ export class HUD {
         });
         if (gate.ok)
           this.addCommand(label, () => this.game.deliverToHeritage(heritage.id), '', {
-            hotkey: { slot: 0 },
-            tutorial: 'heritage:deliver',
+            hotkey: { slot: HERITAGE_SLOT.delivery },
           });
         else {
           const short = goods.filter(isGoodShort).map((g) => this.goodName(g.good));
@@ -2462,8 +2481,7 @@ export class HUD {
               : t('hud.heritage.deliverGoodsMissing', { goods: short.join(', ') });
           this.addCommand(`${label} · ${reason}`, () => {}, '', {
             disabled: true,
-            hotkey: null,
-            tutorial: 'heritage:deliver',
+            hotkey: { slot: HERITAGE_SLOT.delivery },
           });
         }
       } else if (delivery.def.resource) {
@@ -2476,8 +2494,7 @@ export class HUD {
         });
         if (gate.ok) {
           this.addCommand(label, () => this.game.deliverToHeritage(heritage.id), '', {
-            hotkey: { slot: 0 },
-            tutorial: 'heritage:deliver',
+            hotkey: { slot: HERITAGE_SLOT.delivery },
           });
         } else {
           // Keep the amount/progress visible and append why the button cannot run.
@@ -2490,8 +2507,7 @@ export class HUD {
                 });
           this.addCommand(`${label} · ${reason}`, () => {}, '', {
             disabled: true,
-            hotkey: null,
-            tutorial: 'heritage:deliver',
+            hotkey: { slot: HERITAGE_SLOT.delivery },
           });
         }
       }
@@ -2502,7 +2518,8 @@ export class HUD {
       const start = call.def.startsAt!;
       if (call.ready)
         this.addCommand(start.label, () => this.game.mission?.activateObjective(call.def.id), '', {
-          hotkey: { slot: 0 },
+          hotkey: { slot: HERITAGE_SLOT.call },
+          tutorial: tutorialTarget.heritage('start'),
         });
       else {
         // A technique still pending says which one; otherwise the work waits for the store's materials.
@@ -2513,14 +2530,18 @@ export class HUD {
             ? getTech(before.tech)
             : undefined;
         const reason = tech ? t('hud.heritage.startNeedsTech', { tech: tech.name }) : t('hud.heritage.startNotReady');
-        this.addCommand(`${start.label} · ${reason}`, () => {}, '', { disabled: true, hotkey: null });
+        this.addCommand(`${start.label} · ${reason}`, () => {}, '', {
+          disabled: true,
+          hotkey: { slot: HERITAGE_SLOT.call },
+          tutorial: tutorialTarget.heritage('start'),
+        });
       }
     }
     if (heritage.operation === 'assembly') {
       const state = this.game.getAssemblyState();
       if (state === 'pendiente' && this.game.canStartAssembly()) {
         this.addCommand(t('hud.heritage.assemblyCall'), () => this.game.startAssembly(), '', {
-          hotkey: { slot: 0 },
+          hotkey: { slot: HERITAGE_SLOT.assembly },
         });
       } else if (state === 'activo') {
         this.addCommand(t('hud.heritage.assemblyActive'), () => {}, '', { hotkey: null });
@@ -2532,7 +2553,7 @@ export class HUD {
       visited ? t('hud.heritage.visited') : t('hud.heritage.visit'),
       () => this.game.visitHeritage(heritage.id),
       '',
-      { hotkey: { slot: 0 }, tutorial: 'heritage:visit' },
+      { hotkey: { slot: HERITAGE_SLOT.visit } },
     );
   }
 
@@ -2764,18 +2785,12 @@ export class HUD {
             disabled: !afford,
             title: afford ? '' : this.missingText(stats.cost),
             cat: 'econ',
-            hotkey:
-              kind === BuildingKind.HOUSE
-                ? 'buildHouse'
-                : kind === BuildingKind.FARM
-                  ? 'buildFarm'
-                  : { slot: BUILDABLE_KINDS.indexOf(kind) },
-            tutorial: `build:${kind}`,
+            ...this.buildCardBinding(kind),
           },
         );
       }
     }
-    this.addCommand(t('hud.unit.stop'), () => this.orderStop(), '', { hotkey: 'orderStop', id: 'stop' });
+    this.addCommand(t('hud.unit.stop'), () => this.orderStop(), '', { hotkey: 'orderStop' });
     // Merchants: send them on the barter route of each open partner (Caral → Lurihuasi).
     const merchantIds = units.filter((u) => u.kind === UnitKind.MERCHANT).map((u) => u.id);
     if (merchantIds.length > 0) {
@@ -2785,7 +2800,7 @@ export class HUD {
           t('hud.unit.barterTo', { place: name }),
           () => this.game.sendMerchants(partner as HeritageBuildingId, merchantIds),
           '',
-          { hotkey: { slot: 0 } },
+          { hotkey: NEXT_SLOT },
         );
       }
     }
@@ -2796,29 +2811,22 @@ export class HUD {
     // Workers and merchants have no military orders even in a skirmish: formation, stances and patrol
     // are for soldiers (they stay when the group mixes civilians and combatants).
     if (units.every((u) => u.kind === UnitKind.WORKER || u.kind === UnitKind.MERCHANT)) return;
-    this.addCommand(t('hud.unit.formation'), () => this.game.cycleFormation(), '', {
-      hotkey: 'orderFormation',
-      id: 'formation',
-    });
+    this.addCommand(t('hud.unit.formation'), () => this.game.cycleFormation(), '', { hotkey: 'orderFormation' });
     this.addCommand(t('hud.unit.attackMove'), () => this.orderAttackMove(), t('hud.unit.attackMoveHint'), {
       hotkey: 'orderAttackMove',
-      id: 'attackMove',
     });
     this.addCommand(t('hud.unit.aggressive'), () => this.orderStance('agresivo'), '', {
       hotkey: 'stanceAggressive',
-      id: 'stanceAggressive',
     });
     this.addCommand(t('hud.unit.defensive'), () => this.orderStance('defensivo'), '', {
       hotkey: 'stanceDefensive',
-      id: 'stanceDefensive',
     });
     this.addCommand(t('hud.unit.passive'), () => this.orderStance('pasivo'), '', {
       hotkey: 'stancePassive',
-      id: 'stancePassive',
     });
-    this.addCommand(t('hud.unit.patrol'), () => this.orderPatrol(), '', { hotkey: 'orderPatrol', id: 'patrol' });
+    this.addCommand(t('hud.unit.patrol'), () => this.orderPatrol(), '', { hotkey: 'orderPatrol' });
     if (units.some((u) => unitClassFor(u.kind) === 'ranged')) {
-      this.addCommand(t('hud.unit.volley'), () => this.orderVolley(), '', { hotkey: 'orderVolley', id: 'volley' });
+      this.addCommand(t('hud.unit.volley'), () => this.orderVolley(), '', { hotkey: 'orderVolley' });
     }
   }
 
@@ -3040,19 +3048,30 @@ export class HUD {
         const sell = this.game.marketQuote(b.owner, resource, 'sell');
         const silver = this.game.players[b.owner]?.resources.silver ?? 0;
         const have = this.game.players[b.owner]?.resources[resource] ?? 0;
+        const marketIndex = (['food', 'wood', 'stone'] as const).indexOf(resource);
         this.addCard(
           info.icon,
           t('hud.building.buy', { resource: info.name }),
           t('hud.building.silver', { amount: buy.silver }),
           () => this.game.executeCommand({ kind: 'market', action: 'buy', resource, amount: buy.amount }),
-          { cat: 'econ', disabled: silver < buy.silver, afford: silver >= buy.silver, hotkey: { slot: 0 } },
+          {
+            cat: 'econ',
+            disabled: silver < buy.silver,
+            afford: silver >= buy.silver,
+            hotkey: { slot: 4 + marketIndex },
+          },
         );
         this.addCard(
           info.icon,
           t('hud.building.sell', { resource: info.name }),
           t('hud.building.silver', { amount: sell.silver }),
           () => this.game.executeCommand({ kind: 'market', action: 'sell', resource, amount: sell.amount }),
-          { cat: 'econ', disabled: have < sell.amount, afford: have >= sell.amount, hotkey: { slot: 0 } },
+          {
+            cat: 'econ',
+            disabled: have < sell.amount,
+            afford: have >= sell.amount,
+            hotkey: { slot: 7 + marketIndex },
+          },
         );
       }
     }
@@ -3068,7 +3087,7 @@ export class HUD {
           afford,
           disabled: !afford,
           title: afford ? '' : this.missingText(FARM_REPLANT_COST),
-          hotkey: { slot: 0 },
+          hotkey: NEXT_SLOT,
         },
       );
     }
@@ -3089,29 +3108,22 @@ export class HUD {
             afford,
             disabled: !afford,
             title: afford ? '' : this.missingText(stats.cost),
-            hotkey:
-              kind === BuildingKind.HOUSE
-                ? 'buildHouse'
-                : kind === BuildingKind.FARM
-                  ? 'buildFarm'
-                  : { slot: BUILDABLE_KINDS.indexOf(kind) },
-            tutorial: `build:${kind}`,
+            ...this.buildCardBinding(kind),
           },
         );
       }
     }
 
-    this.addCommand(t('hud.techTree.title'), () => this.showTechTree(), '', { hotkey: 'techTree', id: 'techTree' });
+    this.addCommand(t('hud.techTree.title'), () => this.showTechTree(), '', { hotkey: 'techTree' });
     this.addCommand(t('hud.building.rally'), () => this.game.input.beginRallyTargeting(b.id), '', {
       hotkey: 'orderRally',
-      id: 'rally',
     });
     if (b.garrisonedIds.length > 0) {
       this.addCommand(
         t('hud.building.ungarrison', { count: b.garrisonedIds.length }),
         () => this.ungarrison(b.id),
         '',
-        { hotkey: { slot: 0 } },
+        { hotkey: NEXT_SLOT },
       );
     }
   }
