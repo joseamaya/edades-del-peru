@@ -1459,19 +1459,23 @@ try {
           maleBody.bindMatrix,
         );
       }
-      const skirtF = addSkinned(makeSkirt(femaleBody, { topY: 0.97, bottomY: 0.68 }), cotton, 'attire_skirt_f');
+      const skirtF = addSkinned(
+        makeSkirt(femaleBody, { topY: 0.97, bottomY: 0.42, rings: 16, hemEase: 0.11, legWeight: 0.85 }),
+        cotton,
+        'attire_skirt_f',
+      );
       const cottonChasqui = cotton.clone();
       cottonChasqui.color.setHex(0xe8d8b8);
       const chasquiSkirtF = addSkinned(
         // It starts under the chasqui's belt (she wears no sash), so the body paint covers the hips up to it.
-        makeSkirt(femaleBody, { topY: 0.99, bottomY: 0.58, rings: 13, hemEase: 0.06 }),
+        makeSkirt(femaleBody, { topY: 0.99, bottomY: 0.5, rings: 15, hemEase: 0.06 }),
         cottonChasqui,
         'attire_skirt_chasqui_f',
       );
       const wrapM = addSkinned(
         // A short wrap: it needs the most room at the hem, where the forward thigh cut through the old
         // tube on every stride.
-        makeSkirt(addedMaleBody, { topY: 0.97, bottomY: 0.78, rings: 8, hemEase: 0.06, pleats: 12 }),
+        makeSkirt(addedMaleBody, { topY: 0.97, bottomY: 0.6, rings: 12, hemEase: 0.06, pleats: 12 }),
         cotton,
         'attire_wrap_m',
         maleBody.bindMatrix,

@@ -1425,7 +1425,9 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
     pleats that deepen toward a turned hem, and eases to both thighs across the front. The tunics get a woven
     band round each sleeve opening, the sleeve is cut by one continuous cut round the arm, and the cloth behind
     a tucked edge is relaxed.
-  - SHA-256: `81995273aa8ec148e49ac21d93efa2b0019c16a9411502de409b07aeb6a9b942` (2,606,024 bytes). The
+  - Lengths (2026-12-17): the skirt falls below the knee (0.42 m) with a wider hem that follows the thighs
+    more, the chasqui's to the knee (0.5 m) and the wrap to just above it (0.6 m); they ended mid-thigh.
+  - SHA-256: `a035f89932c32a7f1306378567a0e9922c4cc35720bdd1d20e2699f83f971a6d` (2,616,752 bytes). The
     build runs `resample`/`prune` before meshopt; the jog and hit clips still leave `dist/` inside its
     28 MB budget.
   - Proportions: the build bakes the same pass as the hero — head and hands +12 % around their bone pivots
