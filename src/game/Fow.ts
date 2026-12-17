@@ -9,6 +9,8 @@ export class Fow {
   readonly cell: number;
   private grid: Uint8Array;
   private dirty = true;
+  /** Bumps whenever a cell becomes explored, so cheap consumers (the minimap) can cache their layer. */
+  private exploredVersion = 0;
   /** RGBA bytes consumed by the renderer's DataTexture. */
   readonly data: Uint8Array;
   enabled = true;
@@ -52,6 +54,7 @@ export class Fow {
         if (nx < 0 || nz < 0 || nx >= this.cells || nz >= this.cells) continue;
         const i = nz * this.cells + nx;
         if (this.grid[i] < level) {
+          if (this.grid[i] === 0) this.exploredVersion++;
           this.grid[i] = level;
           this.dirty = true;
         }
@@ -77,6 +80,11 @@ export class Fow {
   isExplored(x: number, z: number): boolean {
     const { x: cx, z: cz } = this.toCell(x, z);
     return this.grid[cz * this.cells + cx] >= 1;
+  }
+
+  /** Changes whenever the explored mask changes (a restore counts as a change). */
+  getExploredVersion(): number {
+    return this.exploredVersion;
   }
 
   /** Refresh the RGBA buffer; returns true when the renderer must re-upload it. */
@@ -112,6 +120,7 @@ export class Fow {
       const bin = atob(data);
       if (bin.length !== this.grid.length) return;
       for (let i = 0; i < bin.length; i++) this.grid[i] = bin.charCodeAt(i);
+      this.exploredVersion++;
       this.dirty = true;
     } catch {
       /* ignore malformed data */

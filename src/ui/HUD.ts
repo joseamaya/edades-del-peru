@@ -72,7 +72,7 @@ import {
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
 import { getHeritageBuilding } from '../model/defs/heritage';
 import { portraitSvg } from './Portrait';
-import { minimapGroundColor } from './minimapPalette';
+import { MINIMAP_SIDE, minimapGroundColor, minimapSide } from './minimapPalette';
 import { textOverlap } from './textOverlap';
 import { DamageNumbers } from './DamageNumbers';
 import { openCodex } from './Codex';
@@ -929,6 +929,7 @@ export class HUD {
   dispose(): void {
     this.commandBarObserver.disconnect();
     this.objectivesObserver.disconnect();
+    window.removeEventListener('resize', this.onMinimapResize);
     for (const entry of this.toasts.values()) window.clearTimeout(entry.timer);
     this.toasts.clear();
     this.toastsEl?.replaceChildren();
@@ -1152,8 +1153,6 @@ export class HUD {
     wrap.id = 'ed-minimap-wrap';
     this.minimapCanvas = document.createElement('canvas');
     this.minimapCanvas.id = 'ed-minimap';
-    this.minimapCanvas.width = 210;
-    this.minimapCanvas.height = 210;
     wrap.appendChild(this.minimapCanvas);
     const compass = this.el('div', '');
     compass.id = 'ed-compass';
@@ -1162,6 +1161,8 @@ export class HUD {
       '<span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">O</span>';
     wrap.appendChild(compass);
     this.minimapCtx = this.minimapCanvas.getContext('2d')!;
+    this.resizeMinimap();
+    window.addEventListener('resize', this.onMinimapResize);
     const toWorld = (cx: number, cy: number): { x: number; z: number } => {
       const rect = this.minimapCanvas.getBoundingClientRect();
       const nx = (cx - rect.left) / rect.width;
@@ -3246,11 +3247,33 @@ export class HUD {
   private minimapBg: HTMLCanvasElement | null = null;
   private minimapSeed = -1;
   private minimapPalette: string | null = null;
+  /** Unexplored mask, rebuilt only when the fog's explored version changes. */
+  private minimapFog: HTMLCanvasElement | null = null;
+  private minimapFogVersion = -1;
+  private minimapFogOn = false;
+  private minimapFow: unknown = null;
+
+  private onMinimapResize = (): void => this.resizeMinimap();
+
+  /** Back the canvas with CSS size × DPR: the fixed 210 px buffer was blurry on HiDPI and at 190 px wide. */
+  private resizeMinimap(): void {
+    const rect = this.minimapCanvas.getBoundingClientRect();
+    const css = rect.width || 190;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const size = Math.max(1, Math.round(css * dpr));
+    if (this.minimapCanvas.width === size && this.minimapCanvas.height === size) return;
+    this.minimapCanvas.width = size;
+    this.minimapCanvas.height = size;
+  }
 
   private renderMinimap(): void {
     const ctx = this.minimapCtx;
     const s = this.game.settings.mapSize;
     const w = 210;
+    // Everything below draws in the old 210-unit logical space; the transform maps it to the
+    // device-pixel buffer so text and dots stay crisp.
+    ctx.setTransform(this.minimapCanvas.width / w, 0, 0, this.minimapCanvas.height / w, 0, 0);
+    ctx.clearRect(0, 0, w, w);
     const terrain = this.game.terrain;
     const fow = this.game.fow;
     const fogOn = this.game.settings.fogOfWar;
@@ -3277,16 +3300,36 @@ export class HUD {
     }
     ctx.drawImage(this.minimapBg, 0, 0);
 
-    // fog on the minimap (unexplored areas in black)
+    // Fog on the minimap (unexplored areas in black), cached at the fog grid's resolution: the
+    // old loop issued ~11 000 fillRects every 0.15 s even when nothing had changed.
     if (fogOn) {
-      const step = 2;
-      for (let y = 0; y < w; y += step) {
-        for (let x = 0; x < w; x += step) {
-          if (fow.isExplored((x / w) * s, (y / w) * s)) continue;
-          ctx.fillStyle = 'rgba(4,4,8,0.92)';
-          ctx.fillRect(x, y, step, step);
+      const version = fow.getExploredVersion();
+      if (
+        !this.minimapFog ||
+        this.minimapFow !== fow ||
+        this.minimapFogOn !== fogOn ||
+        this.minimapFogVersion !== version
+      ) {
+        this.minimapFow = fow;
+        this.minimapFogOn = fogOn;
+        this.minimapFogVersion = version;
+        this.minimapFog = document.createElement('canvas');
+        this.minimapFog.width = this.minimapFog.height = fow.cells;
+        const fctx = this.minimapFog.getContext('2d')!;
+        const img = fctx.createImageData(fow.cells, fow.cells);
+        for (let y = 0; y < fow.cells; y++) {
+          for (let x = 0; x < fow.cells; x++) {
+            const explored = fow.isExplored((x + 0.5) * fow.cell, (y + 0.5) * fow.cell);
+            const o = (y * fow.cells + x) * 4;
+            img.data[o] = 4;
+            img.data[o + 1] = 4;
+            img.data[o + 2] = 8;
+            img.data[o + 3] = explored ? 0 : 235;
+          }
         }
+        fctx.putImageData(img, 0, 0);
       }
+      ctx.drawImage(this.minimapFog, 0, 0, w, w);
     }
 
     // place names, under the resource/unit dots so they never hide the board state
@@ -3326,11 +3369,22 @@ export class HUD {
     // buildings
     for (const b of this.game.buildings.values()) {
       if (b.dead) continue;
-      const vis = !fogOn || fow.isExplored(b.pos.x, b.pos.z);
-      if (!vis) continue;
+      const side = minimapSide(b.owner, 0, this.game.players[b.owner]?.team, this.game.players[0]?.team);
+      const explored = !fogOn || fow.isExplored(b.pos.x, b.pos.z);
       const visibleNow = !fogOn || fow.isVisible(b.pos.x, b.pos.z);
-      ctx.fillStyle = b.owner === 0 ? '#4a8a4a' : visibleNow ? '#c03a3a' : 'rgba(110,110,110,0.6)';
-      ctx.fillRect((b.pos.x / s) * w - 1, (b.pos.z / s) * w - 1, 3, 3);
+      if (side === 'enemy') {
+        if (!visibleNow) {
+          if (!explored) continue;
+          ctx.fillStyle = 'rgba(110,110,110,0.6)';
+        } else {
+          ctx.fillStyle = MINIMAP_SIDE.enemy.color;
+        }
+      } else {
+        if (side === 'ally' && !explored) continue;
+        ctx.fillStyle = MINIMAP_SIDE[side].color;
+      }
+      const size = MINIMAP_SIDE[side].size + 1;
+      ctx.fillRect((b.pos.x / s) * w - size / 2, (b.pos.z / s) * w - size / 2, size, size);
     }
     // active objectives: a small gold diamond gives the player a destination
     // without revealing hidden objectives or unexplored resources
@@ -3353,18 +3407,17 @@ export class HUD {
         ctx.restore();
       }
     }
-    // units: only own ones and currently visible enemy ones
+    // units: own and allied ones seen on the board, enemies only while visible
     for (const u of this.game.units.values()) {
       if (u.dead) continue;
+      const side = minimapSide(u.owner, 0, this.game.players[u.owner]?.team, this.game.players[0]?.team);
       if (fogOn) {
-        if (u.owner === 0) {
-          if (!fow.isVisible(u.pos.x, u.pos.z)) continue;
-        } else if (!fow.isVisible(u.pos.x, u.pos.z)) {
-          continue;
-        }
+        if (side === 'enemy' && !fow.isVisible(u.pos.x, u.pos.z)) continue;
+        if (side === 'ally' && !fow.isExplored(u.pos.x, u.pos.z)) continue;
       }
-      ctx.fillStyle = u.owner === 0 ? '#6ad06a' : '#e05a5a';
-      ctx.fillRect((u.pos.x / s) * w - 0.5, (u.pos.z / s) * w - 0.5, 1.5, 1.5);
+      const tone = MINIMAP_SIDE[side];
+      ctx.fillStyle = tone.color;
+      ctx.fillRect((u.pos.x / s) * w - tone.size / 2, (u.pos.z / s) * w - tone.size / 2, tone.size, tone.size);
     }
     ctx.strokeStyle = 'rgba(255,255,255,0.5)';
     ctx.strokeRect(0, 0, w, w);

@@ -18,6 +18,30 @@ function rgba(hex: string, alpha: number): string {
  * mission (Tarapacá) still looked like a jungle on the minimap; the bands now come from the same
  * `TERRAIN_PALETTES` the terrain renders with.
  */
+export type MinimapSide = 'own' | 'ally' | 'enemy';
+
+/** How a minimap dot reads: our own, an ally on the same team, or an enemy. */
+export function minimapSide(
+  owner: number,
+  ownPlayer: number,
+  ownerTeam: number | undefined,
+  ownTeam: number | undefined,
+): MinimapSide {
+  if (owner === ownPlayer) return 'own';
+  if (ownerTeam !== undefined && ownerTeam === ownTeam) return 'ally';
+  return 'enemy';
+}
+
+/**
+ * Colour and dot size per side. The size carries the meaning too, so the dots stay
+ * distinguishable when the hues are not (red/green colour blindness).
+ */
+export const MINIMAP_SIDE = {
+  own: { color: '#5ad1ff', size: 3 },
+  ally: { color: '#f0c85a', size: 2.2 },
+  enemy: { color: '#ff5a4a', size: 1.8 },
+} as const;
+
 export function minimapGroundColor(
   palette: TerrainPaletteId | undefined,
   height: number,
