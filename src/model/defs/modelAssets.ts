@@ -43,6 +43,7 @@ export type ModelAssetId =
   | 'deer'
   | 'caral_worker'
   | 'tambotoco_hero'
+  | 'tupac_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -53,6 +54,8 @@ export const MANNEQUIN_ASSET_ID: ModelAssetId = 'ual_mannequin';
 export const CARAL_WORKER_ASSET_ID: ModelAssetId = 'caral_worker';
 /** Male-only Tambotoco hero (same CC0 body/skeleton/clips, hero outfit). */
 export const TAMBOTOCO_HERO_ASSET_ID: ModelAssetId = 'tambotoco_hero';
+/** Male-only Túpac Amaru II hero for m7 (same shared skeleton/clips, late-colonial outfit). */
+export const TUPAC_HERO_ASSET_ID: ModelAssetId = 'tupac_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = CARAL_WORKER_ASSET_ID;
 const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
@@ -75,6 +78,7 @@ export type RigVariant =
   | 'caral_priest_m'
   | 'inca_chasqui_f'
   | 'inca_chasqui_m'
+  | 'tupac_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -388,6 +392,7 @@ export function unitModelAsset(
     // INCA has no Viceroyalty period in the civ def. m7 (1780) uses the late-colonial rebel
     // abstraction; the 1536 and 1572 resistance keeps the Andean rig and weapons.
     if (missionId === REBELDE_MISSION_ID) {
+      if (tag === 'tupac_amaru') return { asset: TUPAC_HERO_ASSET_ID, variant: 'tupac_hero' };
       const role = postColonialFieldRole(kind);
       if (role) {
         const suffix = unitGender === 'female' ? 'f' : 'm';
@@ -455,6 +460,8 @@ export function modelAssetIdsForMatch(period: HistoricalPeriod, civs: readonly C
     }
   }
   if (civs.includes(CivId.INCA_KILLKE)) ids.add(TAMBOTOCO_HERO_ASSET_ID);
+  // m7 is the only Viceroyalty match played as INCA; its named hero has a bespoke rig.
+  if (civs.includes(CivId.INCA) && era === Era.VICEROYALTY) ids.add(TUPAC_HERO_ASSET_ID);
   ids.add('llama');
   return [...ids];
 }

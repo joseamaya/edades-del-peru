@@ -1727,6 +1727,22 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
     including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
     and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
+- **`tupac_amaru_hero.glb` (Túpac Amaru II, m7)**: male-only hero built in Blender over the same CC0
+  Quaternius body, hair cap, 65-bone skeleton and six clips as `tambotoco_hero.glb` (its source GLB is the
+  starting point; the attire meshes are dropped). Everything else is **project-authored** by
+  `scripts/blender/tupac_hero/` (`yarn models:tupac`): the body is re-proportioned and posed to the sheet's
+  stance, fitted row by row to the sheet's front/side/back silhouettes, given a coat skirt, a sash tail and a
+  long hair curtain, unwrapped, and textured by projecting the sheet's four panels onto it (z-buffered, the
+  face from the close-up). The result is unposed back to the shared T rest by inverse skinning.
+  - **Reference sheet**: a front/side/back/close-up character sheet the author generated with ChatGPT
+    (OpenAI's terms assign the output to the user). It is **not in the repo**: the build reads it from
+    `TUPAC_SHEET`. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
+  - SHA-256: `2a3f6ac10056b181ef2fe6b74868a4aee103848d56c508bcf3f631946fe81982` (605,904 bytes); the build
+    reproduces it byte for byte from the same sheet.
+  - Contents: 1 skinned mesh (`GEO-Tupac_Body`, 7,166 triangles, up to 4 influences), 1 double-sided material,
+    6 clips. Silhouette IoU against the sheet: front 0.91, side 0.90, back 0.85.
+  - **Review**: presentation reconstruction. The 1780 rebels' dress is not documented
+    (`docs/historia/atuendos.md`); the face is a representation, not a portrait.
 - **Tambotoco hero face capture (studio evidence)**: `docs/media/tambotoco-hero-face.webp`.
   - **Location**: `docs/media/tambotoco-hero-face.webp` (1284×640 WebP q90, 27 KB).
   - **Source**: `git show main:src/assets/models/tambotoco_hero.glb > review/hero-face-before.glb`, then

@@ -572,6 +572,18 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   paint, and meshopt-encodes once more. The second encode is deliberate: the head pass runs on the already
   simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
   dependency; the GLB is committed.
+- **Túpac Amaru hero (m7)**: `TUPAC_SHEET=/path/to/sheet.png yarn models:tupac` runs
+  `scripts/blender/tupac_hero/build.sh` (Blender plus python3 with numpy, scipy and Pillow). The reference sheet
+  (1536×1024: front, side, back, face close-up) stays outside the repo. Steps: `segment.py` masks the four
+  panels; `stage_a.py` (Blender) takes the shared hero body, skeleton and clips from `tambotoco_hero.glb`,
+  re-proportions and poses it to the sheet's stance; `run_fit.py` fits each body part row by row to the
+  front/side silhouettes; `build_c.py` adds the coat skirt, sash tail and hair curtain (`extras.py`); `uv.py`
+  (Blender) unwraps the quads; `bake.py` projects the four panels into a colour atlas; `final.py` (Blender)
+  unposes the mesh to the T rest by inverse skinning and exports `src/assets/models/tupac_amaru_hero.glb`,
+  which `simplify_caral_worker.mjs --hero` then meshopt-encodes. Work files go to `TUPAC_WORK`
+  (default `review/tupac_hero/`); `preview.py` renders review views. The m7 unit tagged `tupac_amaru` uses it
+  (`TUPAC_HERO_ASSET_ID`). The outfit is a presentation reconstruction: the 1780 rebels' dress is not
+  documented (`docs/historia/atuendos.md`), and the face is a representation, not a portrait.
 - **Mission camera cues**: the `camera` trigger effect accepts optional `zoom`/`seconds`; a zoomed cue calls
   `Camera.flyTo(..., holdClock=false)`, so it frames a place without stalling the mission clock. Only the
   opening flight (`playIntro`) keeps `holdClock` true. A manual pan (WASD/arrows, the edge band after its
@@ -1146,7 +1158,8 @@ and sash are shared GLB geometry/materials. The tunic and skirt are shells deriv
 normal offset, so `workerAttire.ts` paints the body under their posed boxes in the garment's colour
 (`bodyPaint.ts`); the body is a textured draw of its own, which is why the paint survives `consolidateRig`.
 Campaign heroes are the deliberate exception, and they have two draw paths. Manco is built as the dedicated
-`tambotoco_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; the other seven use the
+`tambotoco_hero` asset and draws the named `attire_tunic_*`/`attire_wrap_*` meshes; Túpac Amaru II (m7) has its
+own `tupac_hero` asset with the outfit baked in; the other seven use the
 shared worker rig, where `consolidateRig` folds those garments into one `rig:consolidated` merge and leaves the
 sources on the reference layer. `heroCloth.ts` dresses both: it clones the shared tunic/skirt material and dyes it
 with the commander accent (`heroClothTone`: the accent's hue, saturated and darkened into cloth range), and
