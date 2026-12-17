@@ -14,7 +14,7 @@ import {
   CombatStance,
   MapType,
 } from '../core/types';
-import { BUILDING_DEFS, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
 import { droughtYieldFactor } from '../model/defs/farmYield';
 import { getBuildingCard } from '../model/defs/buildingCards';
 import {
@@ -191,9 +191,6 @@ const BUILDABLE_KINDS: BuildingKind[] = [
   BuildingKind.WONDER,
 ];
 
-/** Wood a dead farm costs to replant (the card and its affordability check share it). */
-const REPLANT_COST: Partial<Resources> = { wood: 40 };
-
 const CSS = /* css */ `
   :root {
     --gold: #e8c36a;
@@ -300,6 +297,7 @@ const CSS = /* css */ `
   .ed-card .cost { color: var(--text-dim); font-size: 9px; }
   .ed-card.disabled { opacity: 0.35; cursor: not-allowed; }
   .ed-card.afford { border-color: rgba(95,208,138,0.5); }
+  .ed-card .cost .miss { color: #f0a070; }
   .ed-card.cat-econ { border-left: 3px solid #6aa85a; }
   .ed-card.cat-mil { border-left: 3px solid #a85a5a; }
   .ed-card.cat-avance { border-left: 3px solid var(--gold); }
@@ -2227,10 +2225,15 @@ export class HUD {
     this.commandsEl.appendChild(btn);
   }
 
-  private costText(cost: Partial<Resources>): string {
+  private costText(cost: Partial<Resources>, markMissing = false): string {
+    const missing = new Set(
+      markMissing ? this.game.missingResources(0, cost).map((m) => m.resource) : ([] as (keyof Resources)[]),
+    );
     const parts: string[] = [];
     for (const k of RESOURCE_KEYS) {
-      if (cost[k] && cost[k]! > 0) parts.push(`${this.game.resourceInfo(k).icon}${cost[k]}`);
+      if (!cost[k] || cost[k]! <= 0) continue;
+      const text = `${this.game.resourceInfo(k).icon}${cost[k]}`;
+      parts.push(missing.has(k) ? `<span class="miss">${text}</span>` : text);
     }
     return parts.join(' ');
   }
@@ -2241,10 +2244,9 @@ export class HUD {
 
   /** What a cost is missing from the player's stock, named for the card's tooltip. */
   private missingText(cost: Partial<Resources>): string {
-    const resources = this.game.players[0].resources;
-    const missing = RESOURCE_KEYS.filter((k) => resources[k] < (cost[k] ?? 0)).map(
-      (k) => `${Math.ceil((cost[k] ?? 0) - resources[k])} ${this.game.resourceInfo(k).name.toLowerCase()}`,
-    );
+    const missing = this.game
+      .missingResources(0, cost)
+      .map((m) => `${m.missing} ${this.game.resourceInfo(m.resource).name.toLowerCase()}`);
     return missing.length ? t('hud.build.missing', { list: missing.join(', ') }) : '';
   }
 
@@ -2548,6 +2550,16 @@ export class HUD {
     return 'idle' + tail;
   }
 
+  /** Worker build cards the panel draws (the affordability signature follows the same list). */
+  private workerBuildKinds(): BuildingKind[] {
+    return BUILDABLE_KINDS.filter((kind) => this.game.canBuildKind(kind));
+  }
+
+  /** The centre's quick-build cards. */
+  private centreBuildKinds(): BuildingKind[] {
+    return [BuildingKind.HOUSE, BuildingKind.FARM].filter((kind) => this.game.canBuildKind(kind));
+  }
+
   /**
    * Affordability bits of the cards the bottom panel draws: the resource bucket alone is too coarse
    * to flip a card exactly when the stock crosses its cost.
@@ -2561,7 +2573,7 @@ export class HUD {
     if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
       key +=
         'w' +
-        BUILDABLE_KINDS.filter((kind) => this.game.canBuildKind(kind))
+        this.workerBuildKinds()
           .map((kind) => bit(getBuildingStats(kind, era).cost))
           .join('');
     }
@@ -2569,12 +2581,11 @@ export class HUD {
       if (building.kind === BuildingKind.CENTER) {
         key +=
           'c' +
-          [BuildingKind.HOUSE, BuildingKind.FARM]
-            .filter((kind) => this.game.canBuildKind(kind))
+          this.centreBuildKinds()
             .map((kind) => bit(getBuildingStats(kind, era).cost))
             .join('');
       }
-      if (building.isFarm && building.foodAmount <= 0) key += 'r' + bit(REPLANT_COST);
+      if (building.isFarm && building.foodAmount <= 0) key += 'r' + bit(FARM_REPLANT_COST);
     }
     return key;
   }
@@ -2666,14 +2677,13 @@ export class HUD {
       }
     }
     if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
-      for (const kind of BUILDABLE_KINDS) {
-        if (!this.game.canBuildKind(kind)) continue;
+      for (const kind of this.workerBuildKinds()) {
         const stats = getBuildingStats(kind, this.game.players[0].era);
         const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
           this.game.buildingName(kind),
-          this.costText(stats.cost),
+          this.costText(stats.cost, !afford),
           () => this.game.startPlacement(kind),
           { afford, disabled: !afford, title: afford ? '' : this.missingText(stats.cost), cat: 'econ' },
         );
@@ -2940,27 +2950,26 @@ export class HUD {
       }
     }
     if (b.kind === BuildingKind.FARM && b.foodAmount <= 0) {
-      const afford = this.canAfford(REPLANT_COST);
+      const afford = this.canAfford(FARM_REPLANT_COST);
       this.addCard(
         '🌱',
         t('hud.building.replant'),
-        this.costText(REPLANT_COST),
+        this.costText(FARM_REPLANT_COST, !afford),
         () => this.game.executeCommand({ kind: 'replant', buildingId: b.id }),
-        { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(REPLANT_COST) },
+        { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(FARM_REPLANT_COST) },
       );
     }
 
     // build more (if center, house, etc.)
     if (b.kind === BuildingKind.CENTER) {
       // Same names as the worker's build menu, and only what this match allows.
-      for (const kind of [BuildingKind.HOUSE, BuildingKind.FARM]) {
-        if (!this.game.canBuildKind(kind)) continue;
+      for (const kind of this.centreBuildKinds()) {
         const stats = getBuildingStats(kind, b.era);
         const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
           this.game.buildingName(kind),
-          this.costText(stats.cost),
+          this.costText(stats.cost, !afford),
           () => this.game.startPlacement(kind),
           { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(stats.cost) },
         );

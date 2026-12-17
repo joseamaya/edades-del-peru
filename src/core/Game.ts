@@ -120,7 +120,7 @@ import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
-import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, BUILDING_INFO, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
 import { getUnitStats, unitAvailableToCiv, unitDisplayName, type DamageClass } from '../model/defs/units';
 import { namedEntityName } from '../model/defs/commanders';
 import { getTech } from '../model/defs/techs';
@@ -2291,12 +2291,16 @@ export class Game {
     return false;
   }
 
+  /** One gate's card state: why it would not answer, if it would not. */
+  private gateState(lock: string | undefined, open: boolean, branch?: number): CanalGateState {
+    if (!this.canalGateReady(lock)) return { open, blocked: 'locked' };
+    if (this.mission?.gateCrewNeeded(branch, open)) return { open, blocked: 'crew' };
+    return { open, blocked: null };
+  }
+
   /** Gate state of the main canal for its field card (no toast: safe to poll). */
   canalGateState(): CanalGateState {
-    const lock = this.missionLayout?.canal?.lockedUntilObjective;
-    if (!this.canalGateReady(lock)) return { open: this.canalOpen, blocked: 'locked' };
-    if (this.mission?.needsGateCrew(lock, this.canalOpen)) return { open: this.canalOpen, blocked: 'crew' };
-    return { open: this.canalOpen, blocked: null };
+    return this.gateState(this.missionLayout?.canal?.lockedUntilObjective, this.canalOpen);
   }
 
   /** Gate state of one secondary acequia for its field card (no toast: safe to poll). */
@@ -2304,10 +2308,7 @@ export class Game {
     const branch = this.missionLayout?.canal?.branches?.[index];
     const state = this.canalBranches[index];
     if (!branch || !state) return { open: false, blocked: 'locked' };
-    if (!this.canalGateReady(branch.lockedUntilObjective)) return { open: state.open, blocked: 'locked' };
-    if (this.mission?.needsGateCrew(branch.lockedUntilObjective, state.open))
-      return { open: state.open, blocked: 'crew' };
-    return { open: state.open, blocked: null };
+    return this.gateState(branch.lockedUntilObjective, state.open, index);
   }
 
   /** A gate, field or load changed the water: share, visuals and standing yields follow. */
@@ -2351,7 +2352,7 @@ export class Game {
     const lock = this.missionLayout?.canal?.lockedUntilObjective;
     if (!this.canalGateAnswers(lock)) return this.canalOpen;
     // A scoped goal also asks a crew at the ring: the gate alone does not finish it.
-    if (this.mission?.needsGateCrew(lock, this.canalOpen)) {
+    if (this.mission?.gateCrewNeeded(undefined, this.canalOpen)) {
       this.hud?.showToast(t('hud.toast.gateNeedsUnit'), 'info');
       return this.canalOpen;
     }
@@ -2374,7 +2375,7 @@ export class Game {
     const state = this.canalBranches[index];
     if (!branch || !state) return this.isCanalOpen(index);
     if (!this.canalGateAnswers(branch.lockedUntilObjective, branch.lockedHint)) return state.open;
-    if (this.mission?.needsGateCrew(branch.lockedUntilObjective, state.open)) {
+    if (this.mission?.gateCrewNeeded(index, state.open)) {
       this.hud?.showToast(t('hud.toast.branchNeedsUnit', { name: branch.name }), 'info');
       return state.open;
     }
@@ -2591,7 +2592,7 @@ export class Game {
   replantFarm(buildingId: number, player = 0): boolean {
     const b = this.buildings.get(buildingId);
     if (!b || b.owner !== player || !b.isFarm || b.foodAmount > 0 || b.dead) return false;
-    if (!this.spendResource(player, { ...ZERO_RESOURCES, wood: 40 })) return false;
+    if (!this.spendResource(player, { ...ZERO_RESOURCES, ...FARM_REPLANT_COST })) return false;
     b.replant();
     return true;
   }
@@ -2953,12 +2954,19 @@ export class Game {
     return this.players[0].era >= BUILDING_DEFS[kind].minEra;
   }
 
+  /** Resources a cost is short of, with the amount missing (empty when the stock covers it). */
+  missingResources(player: number, cost: Partial<Resources>): { resource: keyof Resources; missing: number }[] {
+    const p = this.players[player];
+    if (!p) return [];
+    return RESOURCE_KEYS.filter((k) => p.resources[k] < (cost[k] ?? 0)).map((k) => ({
+      resource: k,
+      missing: Math.ceil((cost[k] ?? 0) - p.resources[k]),
+    }));
+  }
+
   /** Whether a player's stock covers a cost (no spending). */
   canAfford(player: number, cost: Partial<Resources>): boolean {
-    const p = this.players[player];
-    if (!p) return false;
-    for (const k of RESOURCE_KEYS) if (p.resources[k] < (cost[k] ?? 0)) return false;
-    return true;
+    return this.missingResources(player, cost).length === 0;
   }
 
   spendResource(player: number, res: Resources): boolean {

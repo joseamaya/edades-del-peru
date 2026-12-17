@@ -618,6 +618,8 @@ export const m3MocheRecuay: MissionDef = {
       radius: mocheLength(18),
       ...mocheWorkTurn(MOCHE_RENOVATION_MATERIALS, 5),
       unitKind: UnitKind.WORKER,
+      // Hidden from the opening briefing only: `awaitsCall` still lists it once the Sol is crowned.
+      hidden: true,
       requires: 'a3_sol_cumbre',
       awaitsCall: true,
       // The call sits on the Luna's own card: the thin frieze facade proxy is hard to find and click.

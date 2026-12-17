@@ -237,10 +237,10 @@ describe('Moche model mission', () => {
     expect(game.acts).toHaveLength(3);
 
     // Act IV: friezes, ceremony, the two markets, the metal batch and the real caravan exchange.
-    // The renovation's call lives on the Luna's card, not on the thin frieze proxy, and is listed
-    // as pending once the Sol is crowned.
+    // The renovation's call lives on the Luna's card, not on the thin frieze proxy.
     expect(mission.getObjectiveState('a4_renovacion')).toBe('pendiente');
-    expect(mission.activeObjectives.some(({ def }) => def.id === 'a4_renovacion')).toBe(true);
+    expect(mission.callableAt('moche_huaca_luna').some(({ def }) => def.id === 'a4_renovacion')).toBe(true);
+    expect(mission.callableAt('moche_frisos')).toEqual([]);
     const renovation = mission.callableAt('moche_huaca_luna')[0]!;
     expect(renovation.def.id).toBe('a4_renovacion');
     mission.activateObjective('a4_renovacion');
@@ -301,8 +301,8 @@ describe('Moche model mission', () => {
     expect(mission.getObjectiveState('a1_acequia')).toBe('activo');
     expect(mission.getObjectiveProgress('a1_acequia')?.crew).toEqual({ current: 0, need: 1 });
     // Only the move toward the goal is gated: an open branch can always be closed again.
-    expect(mission.needsGateCrew('a1_acequia', false)).toBe(true);
-    expect(mission.needsGateCrew('a1_acequia', true)).toBe(false);
+    expect(mission.gateCrewNeeded(0, false)).toBe(true);
+    expect(mission.gateCrewNeeded(0, true)).toBe(false);
     // One unit back at the intake completes it.
     [...game.units.values()][0]!.pos = { x: 0, z: 0 };
     tick(mission);

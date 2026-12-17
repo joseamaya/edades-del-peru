@@ -41,6 +41,9 @@ function cost(c: Partial<Resources>): Resources {
   return { ...BASE, ...c };
 }
 
+/** Wood a dead farm costs to replant (the HUD card and the command share it). */
+export const FARM_REPLANT_COST: Partial<Resources> = { wood: 40 };
+
 export const BUILDING_DEFS: Record<BuildingKind, BuildingDef> = {
   fire_altar: {
     id: BuildingKind.FIRE_ALTAR,

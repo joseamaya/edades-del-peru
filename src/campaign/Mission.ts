@@ -267,16 +267,22 @@ export class Mission {
    * the card until a player unit stands where the water has to arrive. Only the move toward the goal is
    * gated, so closing a branch that is already open stays free.
    */
-  needsGateCrew(id?: string, gateOpen?: boolean): boolean {
-    if (!id) return false;
-    const o = this.objective(id);
-    if (!o || !o.pos || (o.kind !== 'canal_open' && o.kind !== 'canal_closed')) return false;
-    if (this.objState.get(id) !== 'activo') return false;
-    if (gateOpen !== undefined) {
-      if (o.kind === 'canal_open' && gateOpen) return false;
-      if (o.kind === 'canal_closed' && !gateOpen) return false;
-    }
+  gateCrewNeeded(branch: number | undefined, gateOpen: boolean): boolean {
+    const o = this.canalGoal(branch);
+    if (!o || !o.pos) return false;
+    if (o.kind === 'canal_open' && gateOpen) return false;
+    if (o.kind === 'canal_closed' && !gateOpen) return false;
     return this.unitsInside(o) === 0;
+  }
+
+  /** The open canal goal that owns a gate: a branch index, or the main gate when omitted. */
+  private canalGoal(branch?: number): ObjectiveDef | undefined {
+    return this.def.objectives.find(
+      (o) =>
+        (o.kind === 'canal_open' || o.kind === 'canal_closed') &&
+        o.branch === branch &&
+        this.objState.get(o.id) === 'activo',
+    );
   }
 
   /** Resolved world point of a position-scoped objective. */

@@ -1721,54 +1721,50 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const clay = at('a2_arcilla');
     const state = (id: string) => bot.state(id);
     const placed = new Map<string, any[]>();
-    const place = (kind: string, p: { x: number; z: number }, builder: any, size = 3): any => {
-      const spot = g.findFreeSpot(p.x, p.z, size, kind);
-      if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z }, false)) return null;
-      const b = [...g.buildings.values()].find(
-        (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
-      ) as any;
-      if (!b) return null;
-      placed.set(kind, [...(placed.get(kind) ?? []), b]);
-      if (builder && !builder.dead) bot.build([builder.id], b.id);
-      return b;
-    };
-    /** A market with a real approach for a caravan: the exchange is a game goal, not a pathing lottery. */
-    const placeMarket = (p: { x: number; z: number }, builder: any, from?: any): any => {
-      // A market's own footprint is 3: check the stand ring as it will be once the building stands.
-      const reach = (from?.radius ?? 3) + 1.4;
-      for (let r = 0; r <= 20; r += 4) {
-        for (let a = 0; a < 12; a++) {
-          const q = {
-            x: p.x + Math.cos((a / 12) * Math.PI * 2) * r,
-            z: p.z + Math.sin((a / 12) * Math.PI * 2) * r,
-          };
-          const spot = g.findFreeSpot(q.x, q.z, 3, 'market');
-          if (!spot) continue;
-          if (from) {
-            const approach = g.pathfinder.findApproachPath(
-              from.pos.x,
-              from.pos.z,
-              spot.x,
-              spot.z,
-              Math.max(0.5, reach - 0.6),
-              0,
-              { footprintRadius: 3 },
-            );
-            if (approach.length === 0) continue;
-          } else if (g.pathfinder.standCapacity(spot.x, spot.z, reach, 0, { footprintRadius: 3 }) <= 0) {
-            continue;
+    const place = (
+      kind: string,
+      p: { x: number; z: number },
+      builder: any,
+      size = 3,
+      accept?: (spot: { x: number; z: number }) => boolean,
+    ): any => {
+      // With a validator, search outward until a solar passes it; without one, keep the first free spot.
+      for (let r = 0; r <= (accept ? 20 : 0); r += 4) {
+        for (let a = 0; a < (accept ? 12 : 1); a++) {
+          const q = accept
+            ? { x: p.x + Math.cos((a / 12) * Math.PI * 2) * r, z: p.z + Math.sin((a / 12) * Math.PI * 2) * r }
+            : p;
+          const spot = g.findFreeSpot(q.x, q.z, size, kind);
+          if (!spot || (accept && !accept(spot))) continue;
+          if (!g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z }, false)) {
+            if (accept) continue;
+            return null;
           }
-          if (!g.executeCommand({ kind: 'place', building: 'market', x: spot.x, z: spot.z }, false)) continue;
           const b = [...g.buildings.values()].find(
-            (c: any) => c.owner === 0 && c.kind === 'market' && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
+            (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
           ) as any;
-          if (!b) continue;
-          placed.set('market', [...(placed.get('market') ?? []), b]);
+          if (!b) {
+            if (accept) continue;
+            return null;
+          }
+          placed.set(kind, [...(placed.get(kind) ?? []), b]);
           if (builder && !builder.dead) bot.build([builder.id], b.id);
           return b;
         }
       }
       return null;
+    };
+    /** A market with a real approach for a caravan: the exchange is a game goal, not a pathing lottery. */
+    const placeMarket = (p: { x: number; z: number }, builder: any, from?: any): any => {
+      // A market's own footprint is 3: check the stand ring as it will be once the building stands.
+      const reach = (from?.radius ?? 3) + 1.4;
+      const approachOk = (spot: { x: number; z: number }): boolean =>
+        from
+          ? g.pathfinder.findApproachPath(from.pos.x, from.pos.z, spot.x, spot.z, Math.max(0.5, reach - 0.6), 0, {
+              footprintRadius: 3,
+            }).length > 0
+          : g.pathfinder.standCapacity(spot.x, spot.z, reach, 0, { footprintRadius: 3 }) > 0;
+      return place('market', p, builder, 3, approachOk);
     };
     const waitBuild = (b: any, cap = 180): void => {
       let waited = 0;

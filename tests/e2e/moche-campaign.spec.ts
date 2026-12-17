@@ -488,7 +488,12 @@ test('m3 build cards and placement wait for their materials', async ({ page }) =
       g.startPlacement('house');
       const placing = g.input.placingBuilding !== null;
       g.cancelPlacement();
-      return { disabled: card?.classList.contains('disabled') ?? false, title: card?.title ?? '', placing };
+      return {
+        disabled: card?.classList.contains('disabled') ?? false,
+        title: card?.title ?? '',
+        marked: card?.querySelector('.cost .miss')?.textContent ?? '',
+        placing,
+      };
     };
     g.players[0].resources = { food: 0, wood: 0, silver: 0, stone: 0 };
     const poor = probe();
@@ -496,9 +501,10 @@ test('m3 build cards and placement wait for their materials', async ({ page }) =
     const rich = probe();
     return { poor, rich };
   });
-  // Without stock the card is off and placement does not start; with it, both answer.
+  // Without stock the card is off (and marks the missing cost) and placement does not start.
   expect(out.poor.disabled).toBe(true);
   expect(out.poor.title).toContain('Falta');
+  expect(out.poor.marked).not.toBe('');
   expect(out.poor.placing).toBe(false);
   expect(out.rich.disabled).toBe(false);
   expect(out.rich.placing).toBe(true);
