@@ -1730,13 +1730,13 @@ docs/art/character-visual-pilot.md §19"`. No Blender
 - **`tupac_amaru_hero.glb` (Túpac Amaru II, m7)**: male-only hero built in Blender over the same CC0
   Quaternius body, hair cap, 65-bone skeleton and six clips as `tambotoco_hero.glb` (its source GLB is the
   starting point; the attire meshes are dropped). Everything else is **project-authored** by
-  `scripts/blender/tupac_hero/` (`yarn models:tupac`): the body is re-proportioned and posed to the sheet's
+  `scripts/blender/hero_sheet/` with `scripts/blender/heroes/tupac_amaru.json` (`yarn models:tupac`): the body is re-proportioned and posed to the sheet's
   stance, fitted row by row to the sheet's front/side/back silhouettes, given a coat skirt, a sash tail and a
   long hair curtain, unwrapped, and textured by projecting the sheet's four panels onto it (z-buffered, the
   face from the close-up). The result is unposed back to the shared T rest by inverse skinning.
   - **Reference sheet**: a front/side/back/close-up character sheet the author generated with ChatGPT
     (OpenAI's terms assign the output to the user). It is **not in the repo**: the build reads it from
-    `TUPAC_SHEET`. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
+    `HERO_SHEET`. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
   - SHA-256: `2a3f6ac10056b181ef2fe6b74868a4aee103848d56c508bcf3f631946fe81982` (605,904 bytes); the build
     reproduces it byte for byte from the same sheet.
   - Contents: 1 skinned mesh (`GEO-Tupac_Body`, 7,166 triangles, up to 4 influences), 1 double-sided material,

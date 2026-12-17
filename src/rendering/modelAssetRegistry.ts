@@ -157,7 +157,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
   },
   /**
    * Túpac Amaru II hero for m7: the shared body, skeleton and clips with a late-colonial outfit
-   * built by `scripts/blender/tupac_hero/`. The garments are a presentation
+   * built by `scripts/blender/hero_sheet/` (docs/art/heroes-from-sheet.md). The garments are a presentation
    * reconstruction from a reference sheet: the 1780 rebels' dress is not documented
    * (docs/historia/atuendos.md), and the face is a representation, not a portrait.
    */

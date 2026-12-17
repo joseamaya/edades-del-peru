@@ -7,9 +7,9 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import ROOT, WORK as D  # noqa: E402
-GLB_OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else ROOT + '/src/assets/models/tupac_amaru_hero.glb'
-MESH_NAME = 'GEO-Tupac_Body'
+from config import CFG, ROOT, WORK as D  # noqa: E402
+GLB_OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else ROOT + '/' + CFG['out']
+MESH_NAME = CFG['mesh_name']
 MAX_INFLUENCES = 4
 OPEN_PIECES = ('skirt', 'sash', 'hair')
 
@@ -58,14 +58,14 @@ def main():
     obj = bpy.data.objects.new(MESH_NAME, mesh)
     bpy.context.scene.collection.objects.link(obj)
 
-    mat = bpy.data.materials.new('MAT-Tupac')
+    mat = bpy.data.materials.new(CFG['material_name'])
     mat.use_nodes = True
     mat.use_backface_culling = False  # the coat skirts, hair and sash are single surfaces
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
     tex = nt.nodes.new('ShaderNodeTexImage')
     tex.image = bpy.data.images.load(D + 'tex_1024.png')
-    tex.image.name = 'tupac_color'
+    tex.image.name = CFG['id'] + '_color'
     nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
     bsdf.inputs['Roughness'].default_value = 0.8
     bsdf.inputs['Metallic'].default_value = 0.0

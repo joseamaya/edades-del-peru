@@ -1,0 +1,168 @@
+# Heroes from a reference sheet
+
+How a campaign figure gets their own rigged model: a character sheet drawn for the figure, a Blender
+pipeline that fits the shared body to it and projects the sheet onto it as the texture, and the game
+wiring. Túpac Amaru II (m7, `tupac_amaru_hero.glb`) was the first one; his config
+(`scripts/blender/heroes/tupac_amaru.json`) is the worked example and the regression test: the pipeline
+must keep rebuilding his GLB byte for byte.
+
+The method in one line: **do not model the figure from scratch; reshape the shared CC0 body until its
+silhouettes match the sheet's, add the few garments the body cannot carry, and paint it with the sheet
+itself.** Skeleton, weights and the six clips stay the shared ones, so the hero animates like everyone else.
+
+## 1. The reference sheet
+
+The sheet is the only input that varies, and its quality bounds the result. One image, **1536×1024**, four
+panels side by side on a plain light-grey gradient:
+
+| Panel    | Content                                                                      |
+| -------- | ---------------------------------------------------------------------------- |
+| front    | full body, head to soles, facing the viewer                                  |
+| side     | full body in strict profile, **the figure's right side**, facing image right |
+| back     | full body from behind                                                        |
+| close-up | head and shoulders, facing the viewer, larger                                |
+
+What makes a sheet usable:
+
+- The same figure, outfit and scale in the three full-body panels; feet on one floor line, the head near the
+  top. No props in the hands, no cape across the body, nothing touching the panel edges.
+- A relaxed A-pose: arms hanging about 15° from the body, hands open and apart from the coat, feet slightly
+  apart. Arms glued to the torso cannot be told apart from it, and the fit then has to guess.
+- Even, flat light with soft shadows. Strong highlights and cast shadows get baked into the texture.
+- Orthographic-looking views (no perspective, no three-quarter turn).
+
+Prompt used for ChatGPT (adapt the figure and the outfit; keep the layout lines):
+
+> Hoja de personaje para un videojuego, una sola imagen horizontal 1536×1024 con cuatro paneles en fila sobre
+> fondo gris claro liso: (1) cuerpo entero de frente, (2) cuerpo entero de perfil mostrando su lado derecho y
+> mirando hacia la derecha de la imagen, (3) cuerpo entero de espaldas, (4) primer plano de la cabeza y los
+> hombros de frente. Mismo personaje, misma ropa y misma escala en las tres vistas de cuerpo entero, pies
+> sobre la misma línea, postura relajada con los brazos colgando ligeramente separados del cuerpo y las manos
+> abiertas, sin objetos en las manos. Luz uniforme y suave, sin sombras proyectadas, vista ortográfica.
+> Personaje: [figura, época, edad, rasgos]. Vestimenta: [prendas, colores, materiales, según
+> docs/historia/atuendos.md].
+
+**Rights.** Use a sheet the author generated (OpenAI's terms assign ChatGPT output to the user) or drew. Do
+not use images downloaded from third-party 3D or image services, or anything whose licence does not let you
+redistribute derived work. The sheet itself **never goes in the repo**; keep it local and pass its path in.
+The baked texture is derived from it, and `PROVENANCE.md` says so.
+
+**History.** The outfit follows `docs/historia/atuendos.md` and the campaign file; where dress is not
+documented the model is a presentation reconstruction, and a face is a representation, not a portrait,
+unless `commanders.ts` marks the figure `documented` and the sheet follows an attested likeness.
+
+## 2. The pipeline
+
+`scripts/blender/hero_sheet/` (Blender for the rig, the unwrap and the export; numpy/scipy for the rest):
+
+| Step       | Script       | What it does                                                                      |
+| ---------- | ------------ | --------------------------------------------------------------------------------- |
+| `segment`  | `segment.py` | masks the four panels (background model, small-hole fill, floor-shadow cut)       |
+|            | `measure.py` | suggests the calibration: top and sole rows, axis column of each panel            |
+| `stage_a`  | `stage_a.py` | base body re-proportioned (height map, head, arms, hands) and posed to the sheet  |
+|            | `align.py`   | slides the model sideways per panel; the best overlap is the true axis column     |
+| `fit`      | `run_fit.py` | torso, arms and legs fitted row by row to the front/side silhouettes              |
+| `assemble` | `build_c.py` | body + hair cap + the config's garments (`extras.py`) in one mesh                 |
+| `uv`       | `uv.py`      | quad unwrap into one atlas, the head at extra texel density                       |
+| `bake`     | `bake.py`    | every texel coloured from the panels that see it squarely; face from the close-up |
+| `preview`  | `preview.py` | review renders (front, side, back, three-quarters, head) into `debug/`            |
+| `export`   | `final.py`   | inverse skinning back to the T rest, 4 influences, GLB, then meshopt              |
+
+`check.py` prints the silhouette IoU after stages A, B and C and writes an overlay
+(yellow both, red model only, green sheet only) to `$HERO_WORK/debug/`.
+
+Run it:
+
+```bash
+HERO_SHEET=/path/to/sheet.png yarn models:hero-sheet <hero_id>
+STEPS=segment HERO_SHEET=… yarn models:hero-sheet <hero_id>          # one step (comma list)
+STEPS=uv,bake,preview HERO_SHEET=… yarn models:hero-sheet <hero_id>  # re-texture only
+```
+
+Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
+
+## 3. A new hero, step by step
+
+1. **Config.** Copy `scripts/blender/heroes/tupac_amaru.json` to `<hero_id>.json`; set `id`, `out`
+   (`src/assets/models/<hero_id>_hero.glb`), `mesh_name` (not `Body_m`: the meshopt pass decimates
+   `Body_m` to the worker budget) and `material_name`; drop the `garments` that do not apply.
+2. **Panels.** Set `sheet.panels` to the four panels' x ranges and `floor_row` to a row just above the
+   feet's floor shadow. Run `STEPS=segment`; look at the masks (`masks.npz`): legs apart, no floor, no
+   background. Paste `measure.py`'s top and sole rows into `calibration`.
+3. **Proportions and stance.** Run `STEPS=stage_a`. Paste `align.py`'s columns into `calibration` and run
+   it again. Then tune `proportions` (heights of knee, hip, shoulder and head; arm joints; hand size) and
+   `stance` (arm angle, elbow, leg spread, toe-out) until the stage-A overlay matches by eye. Target
+   IoU ≥ 0.75 front/back, ≥ 0.65 side at this stage. Measure the sheet with a pixel grid, not by eye:
+   heights are sheet rows over the calibration scale.
+4. **Fit.** `STEPS=fit`. `fit.allowed_rows` limits each part to rows where the sheet shows it alone (a
+   torso under crossed arms, legs under a skirt cannot be measured; leave those rows out). `leg_scale` is
+   the leg width where it cannot be measured. Target ≥ 0.85 front.
+5. **Garments.** `STEPS=assemble`. Builders: `coat_skirt` (coat or tunic skirt, open or closed front),
+   `panel` (sash end, apron, flap), `hair_curtain` (long hair). Each takes sheet rows/columns and metric
+   heights; see `extras.py`. Anything tight to the body (sleeves, breeches, stockings, a waistcoat) is not
+   geometry: the texture carries it. Target ≥ 0.9 front, ≥ 0.85 side and back.
+6. **Texture.** `STEPS=uv,bake,preview`. Set `bake.close.front_eyes` and `close_eyes` to the eye centres
+   in the front panel and in the close-up (they map one onto the other), and `crop` to the close-up's head
+   box. Look at `debug/preview_*.png` and `debug/coverage.png` (green seen, red filled): the face, the
+   front and the back must come from the sheet; filled areas should only be under the arms and inside
+   garments.
+7. **Export and animation.** `STEPS=export`. Check the clips on the rig (walk, jog, attack, hit, death):
+   skirts and hair follow pelvis/thighs and head/neck/spine weights; anything that tears needs its
+   garment weights changed in `extras.py`.
+
+## 4. Into the game
+
+- `src/model/defs/modelAssets.ts`: a `<HERO>_HERO_ASSET_ID`, the id and the variant in the unions, the
+  mission/tag branch in `unitModelAsset`, and the id in `modelAssetIdsForMatch` for that match.
+- `src/rendering/modelAssetRegistry.ts`: the import and the `MODEL_ASSET_DEFS` entry (copy `tupac_hero`).
+- `tests/model-assets.test.ts`: the mapping, the preload, the size and the clips (copy the Túpac test).
+- `package.json`: a `models:<hero>` alias if useful.
+- `PROVENANCE.md`: entry under _Rigged 3D models_ with the base, the sheet's origin (author, tool, not
+  in the repo), SHA-256, size, contents and IoU (copy Túpac's).
+
+## 5. Acceptance
+
+- Silhouette IoU at stage C: front ≥ 0.9, side and back ≥ 0.85.
+- GLB ≤ 0.8 MB (Túpac: 0.61 MB, 7.2k triangles, one 1024² JPEG); `yarn dist:check` passes: the
+  per-hero cap is 1.5 MB and all rigged characters share 10 MB (ADR 0013).
+- `npx vitest run tests/model-assets.test.ts` passes.
+- In-game captures of the mission: close-up from five angles, the walk cycle and the RTS framing, no
+  console errors.
+- Rebuilding from a fresh `HERO_WORK` gives the same GLB.
+
+## 6. Limits
+
+- **Base body.** The proportion functions work in the baked male hero's rest space
+  (`tambotoco_hero.glb`). A female hero needs a female base baked the same way first (the worker's
+  `Body_f` is not baked: its rest coordinates differ); `base.clips` already trims the worker's 14 clips to
+  the hero six.
+- **Hands and feet** keep the base shapes; the sheet only paints them.
+- **Unseen surfaces** (under the arms, inside open garments) get colour from their neighbours.
+- **Big silhouette pieces** (hats with brims, ponchos, capes, armour) need a new builder in `extras.py`.
+
+## 7. Candidates
+
+Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/missions/`), so a bespoke
+model would be seen. Budget on 2026-12-17: rigged characters 5.05 of 10 MB and `dist` 39.64 of 44 MB, so
+about seven more heroes at Túpac's size fit before the character cap.
+
+| Mission              | Tagged figures                                          |
+| -------------------- | ------------------------------------------------------- |
+| `m_tambotoco`        | Ayar Manco (has `tambotoco_hero`), the other seven Ayar |
+| `m5_yahuar_pampa`    | Cusi Yupanqui                                           |
+| `m6_chimu_inca`      | Túpac Yupanqui                                          |
+| `m6b_guerra_civil`   | Quizquiz                                                |
+| `m_lima`             | Pizarro                                                 |
+| `m_cusco_1536`       | Manco Inca                                              |
+| `m_vilcabamba`       | Curi Paucar                                             |
+| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                 |
+| `m_junta_cusco`      | Pumacahua, Melgar                                       |
+| `m_lima_1821`        | San Martín                                              |
+| `m_real_felipe`      | Salom                                                   |
+| `m8_independencia`   | Miller                                                  |
+| `m_miraflores`       | Cáceres                                                 |
+| `m9_guerra_pacifico` | Bolognesi                                               |
+
+Female figures (Micaela Bastidas, the Mama) wait for the female base (section 6). Uniformed officers
+(Salom, Miller, Cáceres, Bolognesi) wear the shared uniforms today; a hero model for them is worth it only
+where the uniform differs from their troops'.

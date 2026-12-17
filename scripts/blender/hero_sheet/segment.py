@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import SHEET, WORK as D  # noqa: E402
+from config import CFG, SHEET, WORK as D  # noqa: E402
 
 import numpy as np
 from PIL import Image
@@ -26,7 +26,7 @@ num=np.stack([ndi.gaussian_filter(im[...,c]*w,40) for c in range(3)],-1)
 den=ndi.gaussian_filter(w,40)[...,None]+1e-6
 bg=num/den
 diff=np.sqrt(((im-bg)**2).sum(2))
-VIEWS={'front':(15,450),'side':(450,730),'back':(730,1118),'close':(1118,1536)}
+VIEWS={k:tuple(v) for k,v in CFG['sheet']['panels'].items()}
 masks={}
 for k,(a,b) in VIEWS.items():
     m=np.zeros((H,W),bool)
@@ -38,7 +38,7 @@ for k,(a,b) in VIEWS.items():
     hl,hn=ndi.label(holes); hs=ndi.sum(holes,hl,range(1,hn+1))
     sub=sub|np.isin(hl,1+np.where(hs<1500)[0])
     # floor shadow: neutral grey near the feet that is neither the dark shoe nor the white stocking
-    floor=np.zeros_like(sub); floor[880:]=True
+    floor=np.zeros_like(sub); floor[CFG['sheet']['floor_row']:]=True
     v=val[:,a:b]; c=chroma[:,a:b]
     shadow=floor&(c<0.06)&(v>0.2)&(v<0.5)&(diff[:,a:b]<0.16)
     sub=sub&~shadow

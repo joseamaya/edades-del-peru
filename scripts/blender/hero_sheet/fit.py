@@ -8,6 +8,7 @@ reliable ratio. Parts blend by skin weight, so joints stay smooth.
 import numpy as np
 
 from calib import cameras
+from config import CFG
 from views import SHEET_H, SHEET_W, rasterize
 
 PARTS = {
@@ -18,18 +19,9 @@ PARTS = {
     'leg_r': ('thigh_r', 'calf_r'),
 }
 # Rows (sheet y) where a part may be fitted in a view; elsewhere the ratio is interpolated.
-ALLOWED = {
-    ('torso', 'front'): (180, 420),
-    ('torso', 'side'): (290, 420),
-    ('leg_l', 'front'): (650, 900),
-    ('leg_r', 'front'): (650, 900),
-    ('leg_l', 'side'): (650, 900),
-    ('leg_r', 'side'): (650, 900),
-    ('arm_l', 'front'): (300, 500),
-    ('arm_r', 'front'): (300, 500),
-}
-# Under the coat the thighs become breeches: a little fuller than the bare leg.
-UNDER_COAT_SCALE = {'leg_l': 1.12, 'leg_r': 1.12}
+ALLOWED = {tuple(k.split('.')): tuple(v) for k, v in CFG['fit']['allowed_rows'].items()}
+# Baseline width scale for the legs where the sheet cannot measure them (breeches under a coat, say).
+UNDER_COAT_SCALE = {'leg_l': CFG['fit']['leg_scale'], 'leg_r': CFG['fit']['leg_scale']}
 # In the side view the arms sit inside the torso and the legs overlap each other.
 IGNORE_CLASH = {'side': {('torso', 'arm_l'), ('torso', 'arm_r'), ('leg_l', 'leg_r'), ('leg_r', 'leg_l')}}
 
@@ -123,7 +115,7 @@ def fit_view(view, cam, co, tris, part_w, sheet_mask):
     return maps, xy
 
 
-def apply_fit(co, tris, W, bone_names, masks, under_coat_row=640):
+def apply_fit(co, tris, W, bone_names, masks):
     cams = cameras()
     part_w = part_weights(W, bone_names)
     out = co.copy().astype(np.float64)

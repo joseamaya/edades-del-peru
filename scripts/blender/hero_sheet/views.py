@@ -2,7 +2,9 @@
 
 import numpy as np
 
-SHEET_W, SHEET_H = 1536, 1024
+from config import CFG
+
+SHEET_W, SHEET_H = CFG['sheet']['size']
 
 # Each view: (image x from world, depth from world). Scale/offsets are calibrated per view.
 VIEWS = {

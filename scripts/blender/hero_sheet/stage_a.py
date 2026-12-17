@@ -1,6 +1,6 @@
 """Stage A: the base hero body re-proportioned to the sheet, posed in the sheet's stance.
 
-Writes $TUPAC_WORK/stage_a.blend and stage_a.npz (posed mesh arrays for the fitting/projection).
+Writes $HERO_WORK/stage_a.blend and stage_a.npz (posed mesh arrays for the fitting/projection).
 """
 
 import math
@@ -12,28 +12,32 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import ROOT, WORK  # noqa: E402
-SRC = f'{ROOT}/src/assets/models/tambotoco_hero.glb'
+from config import CFG, ROOT, WORK  # noqa: E402
+
+BASE = CFG['base']
+SRC = f"{ROOT}/{BASE['glb']}"
 OUT = WORK.rstrip('/')
 
 # --- proportions (rest pose, metres) --------------------------------------------------------------
 # Vertical map for the legs and torso: base z -> sheet z (sheet measured at 1.89 m to the hair top).
-Z_POINTS = [(0.0, 0.0), (0.071, 0.08), (0.535, 0.515), (0.944, 0.955), (1.418, 1.49)]
-HEAD_PIVOT_OLD, HEAD_PIVOT_NEW, HEAD_SCALE = 1.55, 1.6325, 0.85
+_P = CFG['proportions']
+Z_POINTS = [tuple(p) for p in _P['z_points']]
+HEAD_PIVOT_OLD, HEAD_PIVOT_NEW, HEAD_SCALE = _P['head_pivot_old'], _P['head_pivot_new'], _P['head_scale']
 # The base skull is stylised tall: above the nose tip it is compressed so the eyes and nose land on the sheet's.
-HEAD_CRANIUM_FROM, HEAD_CRANIUM_SCALE = 0.13, 0.78
+HEAD_CRANIUM_FROM, HEAD_CRANIUM_SCALE = _P['head_cranium_from'], _P['head_cranium_scale']
 # Arm map along |x| in the T pose: shoulder joint, elbow, wrist.
-X_POINTS = [(0.0, 0.0), (0.029, 0.029), (0.152, 0.19), (0.392, 0.482), (0.641, 0.774)]
-HAND_SCALE = 0.7
-ARM_Z_OLD, ARM_Y = 1.418, 0.052
+X_POINTS = [tuple(p) for p in _P['x_points']]
+HAND_SCALE = _P['hand_scale']
+ARM_Z_OLD, ARM_Y = _P['arm_z_old'], _P['arm_y']
 
 # --- sheet stance (degrees) --------------------------------------------------------------------------
-ARM_DOWN = 77.0  # upper arm from horizontal to 16 deg off vertical, as in the front view
-ARM_FORWARD = 6.0
-ELBOW_BEND = 8.0
-LEG_SPREAD = 2.8
-TOE_OUT = 14.0
-FINGER_CURL = 9.0  # relaxed hands, as in the sheet
+_S = CFG['stance']
+ARM_DOWN = _S['arm_down']  # upper arm from horizontal toward vertical, as in the front view
+ARM_FORWARD = _S['arm_forward']
+ELBOW_BEND = _S['elbow_bend']
+LEG_SPREAD = _S['leg_spread']
+TOE_OUT = _S['toe_out']
+FINGER_CURL = _S['finger_curl']  # relaxed hands
 
 
 def zmap(z):
@@ -225,10 +229,19 @@ def main():
     for pb in arm.pose.bones:
         pb.matrix_basis.identity()
     bpy.context.view_layer.update()
+    keep = BASE.get('clips')  # optional: only these clips ship (the worker base carries 14)
+    if keep:
+        for action in list(bpy.data.actions):
+            if action.name not in keep:
+                bpy.data.actions.remove(action)
+        if arm.animation_data:
+            for track in list(arm.animation_data.nla_tracks):
+                if not any(strip.action for strip in track.strips):
+                    arm.animation_data.nla_tracks.remove(track)
     for obj in list(bpy.data.objects):
-        if obj.type == 'MESH' and (obj.name.startswith('attire_') or obj.name.startswith('Icosphere')):
+        if obj.type == 'MESH' and obj.name.startswith(tuple(BASE['drop_prefixes'])):
             bpy.data.objects.remove(obj, do_unlink=True)
-    body, hair = bpy.data.objects['Body_m'], bpy.data.objects['Hair_m']
+    body, hair = bpy.data.objects[BASE['body']], bpy.data.objects[BASE['hair']]
     for obj in (body, hair):
         reshape_mesh(obj)
     reshape_bones(arm)

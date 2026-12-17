@@ -9,8 +9,9 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import WORK as D  # noqa: E402
-HEAD_DENSITY = 2.4
+from config import CFG, WORK as D  # noqa: E402
+
+HEAD_DENSITY = CFG['uv']['head_density']
 
 
 def main():
