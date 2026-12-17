@@ -9,6 +9,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
  *
  * Usage: node scripts/build_caral_worker.mjs [--out=src/assets/models/caral_worker.glb]
  *        node scripts/build_caral_worker.mjs --hero --out=src/assets/models/tambotoco_hero.glb
+ *        node scripts/build_caral_worker.mjs --hero-female --out=review/hero_base_f_raw.glb  (heroine base: body only)
  *
  * Sources are fetched from the pinned mirror commit and verified by SHA-256.
  * The generated GLB owns one skeleton, the body/hair meshes and the worker
@@ -66,7 +67,8 @@ const CLIPS = [
   ['ual1', 'Death01'],
   ['ual1', 'Hit_Chest'],
 ];
-const hero = process.argv.includes('--hero');
+const heroFemale = process.argv.includes('--hero-female');
+const hero = process.argv.includes('--hero') || heroFemale;
 const HERO_CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A', 'Death01', 'Hit_Chest'];
 const outFile = path.resolve(cliArg('out', 'review/caral_worker_test.glb'));
 
@@ -76,7 +78,7 @@ const page = await browser.newPage();
 try {
   await page.goto(`${base}/?noloop=1`, { waitUntil: 'domcontentloaded' });
   const result = await page.evaluate(
-    async ({ sources, clipsSpec, hero, heroClips }) => {
+    async ({ sources, clipsSpec, hero, heroFemale, heroClips }) => {
       const THREE = await import('/node_modules/three/build/three.module.js');
       const { GLTFLoader, GLTFExporter } = await import('/scripts/gltf_tools.mjs');
       const { HUMAN_HAIR, HUMAN_SKIN } = await import('/src/model/defs/people.ts');
@@ -962,7 +964,16 @@ try {
         animations.push(clip);
       }
 
-      if (hero) {
+      if (heroFemale) {
+        // Heroine base for scripts/blender/hero_sheet/: the female body, hair, eyes and brows only (no
+        // garments; the sheet pipeline adds its own) and the hero clips.
+        const keep = new Set(['Body_f', 'Hair_f', 'Eyes_f', 'Eyebrows_f']);
+        for (const mesh of skinned(baseGltf.scene)) if (!keep.has(mesh.name)) mesh.removeFromParent();
+        animations = animations.filter((clip) => heroClips.includes(clip.name));
+        if (!skinned(baseGltf.scene).some((mesh) => mesh.name === 'Body_f') || animations.length !== 6) {
+          throw new Error(`heroine filter: ${skinned(baseGltf.scene).length} meshes / ${animations.length} clips`);
+        }
+      } else if (hero) {
         // Male-only Tambotoco hero: drop the female body/garments and the clips a hero never plays.
         for (const name of [
           'Body_f',
@@ -1019,7 +1030,7 @@ try {
         boneCount: skeleton.bones.length,
       };
     },
-    { sources: SOURCES, clipsSpec: CLIPS, hero, heroClips: HERO_CLIPS },
+    { sources: SOURCES, clipsSpec: CLIPS, hero, heroFemale, heroClips: HERO_CLIPS },
   );
 
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

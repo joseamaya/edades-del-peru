@@ -1727,6 +1727,13 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
     including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
     and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
+- **Hero sheet bases (`art-src/heroes/`, not shipped)**: the frozen starting bodies of
+  `scripts/blender/hero_sheet/`. `hero_base_m.glb` is a byte copy of `tambotoco_hero.glb` (SHA-256
+  `9fd1783f7cc34e279a811454dec64ce3b8fe759a4d15ae11c382fca268a7fbc9`), so a later change to Ayar Manco does
+  not move the other heroes. `hero_base_f.glb` (SHA-256
+  `451a508afb66292c11b8cd47daf3414296c30d413a0d5323b9a03723563d754d`) is built by `yarn models:hero-base-f`
+  from the same CC0 Quaternius sources as `caral_worker.glb` (`Superhero_Female`, `Hair_Long`, UAL1/UAL2
+  clips): female body, hair, eyes and brows only, the six hero clips, proportion-baked and meshopt-encoded.
 - **`tupac_amaru_hero.glb` (Túpac Amaru II, m7)**: male-only hero built in Blender over the same CC0
   Quaternius body, hair cap, 65-bone skeleton and six clips as `tambotoco_hero.glb` (its source GLB is the
   starting point; the attire meshes are dropped). Everything else is **project-authored** by

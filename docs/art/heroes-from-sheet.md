@@ -144,10 +144,14 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 
 ## 6. Limits
 
-- **Base body.** The proportion functions work in the baked male hero's rest space
-  (`tambotoco_hero.glb`). A female hero needs a female base baked the same way first (the worker's
-  `Body_f` is not baked: its rest coordinates differ); `base.clips` already trims the worker's 14 clips to
-  the hero six.
+- **Base bodies** live in `art-src/heroes/` and are frozen: a hero's GLB must not change because another
+  asset was retouched. `hero_base_m.glb` is a byte copy of `tambotoco_hero.glb` as of 2026-12-17 (its Killke
+  attire is dropped by `base.drop_prefixes`). `hero_base_f.glb` is the heroine base: the CC0 female body,
+  long hair, eyes and brows on the same 65-bone skeleton with the six hero clips, proportion-baked like the
+  male (`yarn models:hero-base-f`). For a heroine set
+  `"base": {"glb": "art-src/heroes/hero_base_f.glb", "body": "Body_f", "hair": "Hair_f",
+"drop_prefixes": ["Eyes_", "Eyebrows_", "Icosphere"]}`; the skeleton is shared, so the proportion and
+  stance values start from the male ones and are tuned to the sheet as usual.
 - **Hands and feet** keep the base shapes; the sheet only paints them.
 - **Unseen surfaces** (under the arms, inside open garments) get colour from their neighbours.
 - **Big silhouette pieces** (hats with brims, ponchos, capes, armour) need a new builder in `extras.py`.
@@ -176,6 +180,6 @@ more heroes at this size fit before the character cap.
 | `m9_guerra_pacifico` | Bolognesi                                               |
 
 Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
-rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) wait for the female base (section 6). Uniformed officers
+rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers
 (Salom, Miller, Cáceres, Bolognesi) wear the shared uniforms today; a hero model for them is worth it only
 where the uniform differs from their troops'.

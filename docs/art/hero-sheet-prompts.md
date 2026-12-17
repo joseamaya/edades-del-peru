@@ -130,6 +130,26 @@ Es `documented`: el rostro debe seguir sus retratos de la época. El uniforme si
 de sus retratos; `atuendos.md` aún no tiene una ficha del Ejército de los Andes, así que el detalle de
 vueltas y bordados es de presentación.
 
+## Heroínas
+
+Usan la base femenina (`art-src/heroes/hero_base_f.glb`; ver la sección 6 de la guía).
+
+### Micaela Bastidas — `m7_tupac_amaru` (1780)
+
+> Personaje: Micaela Bastidas en 1780, esposa de Túpac Amaru II y organizadora de la intendencia de la
+> rebelión, mujer andina de unos 36 años, complexión delgada y firme, rostro sereno y decidido, cabello negro
+> largo recogido en una trenza a la espalda.
+>
+> Vestimenta: falda larga y amplia de lana (bayeta) de color oscuro que llega hasta los tobillos, blusa de
+> manga larga de lienzo claro, y una lliclla (manta pequeña tejida con franjas de colores) sobre los hombros,
+> cerrada en el pecho con un tupu (alfiler) de plata. Faja tejida en la cintura. Zapatos sencillos de cuero.
+> Sin sombrero, sin capa larga.
+
+Es `documented` en `commanders.ts`, pero no hay retrato contemporáneo: sus imágenes conocidas son
+posteriores, así que el rostro es una representación. `atuendos.md` no documenta la ropa de las mujeres en
+1780: falda, lliclla y tupu son una **abstracción plausible** del vestido andino tardocolonial, no un
+atuendo atestiguado de ella. La lliclla debe quedar corta y pegada a los hombros, sin tapar los brazos.
+
 ## Antes de pasar la lámina al pipeline
 
 1. Los cuatro paneles muestran a la misma persona con la misma ropa, y el perfil mira a la derecha.
@@ -139,4 +159,5 @@ vueltas y bordados es de presentación.
    retrato conocido. Si no, regenera la lámina.
 
 Guárdala en `review/hero_sheet/<id>/sheet.png`. El `id` es el de `commanders.ts` (`cusi_yupanqui`,
-`tupac_yupanqui`, `quizquiz`, `curi_paucar`, `pizarro`, `pumacahua`, `melgar`, `san_martin`).
+`tupac_yupanqui`, `quizquiz`, `curi_paucar`, `pizarro`, `pumacahua`, `melgar`, `san_martin`,
+`micaela_bastidas`).

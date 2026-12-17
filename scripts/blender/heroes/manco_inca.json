@@ -5,7 +5,7 @@
   "mesh_name": "GEO-Manco_Body",
   "material_name": "MAT-Manco",
   "base": {
-    "glb": "src/assets/models/tambotoco_hero.glb",
+    "glb": "art-src/heroes/hero_base_m.glb",
     "body": "Body_m",
     "hair": "Hair_m",
     "drop_prefixes": ["attire_", "Icosphere"]
