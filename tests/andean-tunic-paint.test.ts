@@ -6,8 +6,8 @@ import { acquireRig, clearModelAssets, loadModelAssetFromData } from '../src/ren
 import type { RigInstance } from '../src/rendering/RigInstance';
 import { CARAL_COTTON_SHADES, COTTON_WEAVE } from '../src/rendering/workerAttire';
 
-const WORKER_URL = new URL('../src/assets/models/caral_worker.glb', import.meta.url);
-const HERO_URL = new URL('../src/assets/models/tambotoco_hero.glb', import.meta.url);
+const WORKER_URL = new URL('../src/assets/models/human_base.glb', import.meta.url);
+const HERO_URL = new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url);
 const textureLoad = THREE.TextureLoader.prototype.load;
 const previousSelf = (globalThis as { self?: unknown }).self;
 
@@ -21,8 +21,8 @@ beforeAll(async () => {
     return texture;
   };
   for (const [id, url] of [
-    ['caral_worker', WORKER_URL],
-    ['tambotoco_hero', HERO_URL],
+    ['human_base', WORKER_URL],
+    ['manco_capac_hero', HERO_URL],
   ] as const) {
     const file = fs.readFileSync(fileURLToPath(url));
     const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
@@ -88,7 +88,7 @@ function expectColor(actual: THREE.Color, expected: THREE.Color): void {
 
 describe('Caral cotton shades', () => {
   it('dresses consecutive Caral workers in different natural cotton shades', () => {
-    const rigs = Array.from({ length: 4 }, () => acquireRig('caral_worker', 'caral_worker_f')!);
+    const rigs = Array.from({ length: 4 }, () => acquireRig('human_base', 'caral_worker_f')!);
     const shades = rigs.map((rig) => {
       const tunic = rig.root.getObjectByName('attire_tunic_f') as THREE.Mesh;
       return (tunic.material as THREE.MeshStandardMaterial).color.getHex();
@@ -101,7 +101,7 @@ describe('Caral cotton shades', () => {
 
 describe('Andean tunic body paint', () => {
   it('paints the torso under the Inca tunic but not the bare lower arms, hands or feet', () => {
-    const rig = acquireRig('caral_worker', 'inca_soldier_m')!;
+    const rig = acquireRig('human_base', 'inca_soldier_m')!;
     try {
       const body = bodyOf(rig);
       const bones = dominantBones(body);
@@ -144,7 +144,7 @@ describe('Andean tunic body paint', () => {
   });
 
   it('matches each culture’s tinted cloth (Moche red, Caral cream) rather than the skin', () => {
-    const moche = acquireRig('caral_worker', 'moche_soldier_m')!;
+    const moche = acquireRig('human_base', 'moche_soldier_m')!;
     try {
       const body = bodyOf(moche);
       const index = spineVertex(body);
@@ -155,7 +155,7 @@ describe('Andean tunic body paint', () => {
       moche.dispose();
     }
 
-    const caral = acquireRig('caral_worker', 'caral_worker_m')!;
+    const caral = acquireRig('human_base', 'caral_worker_m')!;
     try {
       const body = bodyOf(caral);
       const index = spineVertex(body);
@@ -167,7 +167,7 @@ describe('Andean tunic body paint', () => {
   });
 
   it('paints the pelvis under the chasqui skirt', () => {
-    const rig = acquireRig('caral_worker', 'inca_chasqui_f')!;
+    const rig = acquireRig('human_base', 'inca_chasqui_f')!;
     try {
       const body = bodyOf(rig, false);
       const pelvis = dominantBones(body)
@@ -193,7 +193,7 @@ describe('Andean tunic body paint', () => {
       'inca_soldier_f',
       'moche_soldier_f',
     ] as const) {
-      const rig = acquireRig('caral_worker', variant)!;
+      const rig = acquireRig('human_base', variant)!;
       try {
         const male = variant.endsWith('_m');
         const body = bodyOf(rig, male);
@@ -207,7 +207,7 @@ describe('Andean tunic body paint', () => {
   });
 
   it('paints the longer uncu of the hero and follows its accent', () => {
-    const rig = acquireRig('tambotoco_hero', 'inca_killke_soldier_m')!;
+    const rig = acquireRig('manco_capac_hero', 'inca_killke_soldier_m')!;
     try {
       const body = bodyOf(rig);
       const bones = dominantBones(body);
@@ -245,7 +245,7 @@ describe('Andean tunic body paint', () => {
       ['inca_soldier_f', false, 'attire_skirt_f'],
       ['inca_chasqui_f', false, 'attire_skirt_chasqui_f'],
     ] as const) {
-      const rig = acquireRig('caral_worker', variant)!;
+      const rig = acquireRig('human_base', variant)!;
       try {
         const body = bodyOf(rig, male);
         const bones = dominantBones(body);
@@ -286,7 +286,7 @@ describe('Andean tunic body paint', () => {
       ['inca_soldier_f', false, 'attire_skirt_f'],
       ['moche_soldier_m', true, 'attire_wrap_m'],
     ] as const) {
-      const rig = acquireRig('caral_worker', variant)!;
+      const rig = acquireRig('human_base', variant)!;
       try {
         const body = bodyOf(rig, male);
         const pelvis = dominantBones(body)

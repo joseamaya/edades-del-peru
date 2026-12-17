@@ -17,6 +17,7 @@ import { consolidateRig } from './modelConsolidation';
 import { OUTLINE_BINS, bodySection, ellipticalShell, sectionReach, type BodySection } from './bodySection';
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
+import { applyGarmentPattern } from './garmentPatterns';
 import {
   ANDEAN_SPECS,
   andeanCultureForVariant,
@@ -127,7 +128,7 @@ export const HEAD_FIT: Record<'m' | 'f', HeadFit> = {
 const EAR_FIT = { x: 0.088, y: 0.115, z: 0.02 } as const;
 
 /**
- * Mean of the cotton weave texture baked into `caral_worker.glb` (the `#cdbb95` ground with the `#8d7a58`
+ * Mean of the cotton weave texture baked into `human_base.glb` (the `#cdbb95` ground with the `#8d7a58`
  * threads at 16 %): the colour a garment material's tint is multiplied by. The body painted under a tunic
  * uses the same product, so a bulge reads as the cloth, not as skin.
  */
@@ -227,13 +228,14 @@ export function andeanSlingPieces(accent: THREE.Color): [THREE.BufferGeometry, T
   const cord = (x0: number, x1: number) => {
     const top = new THREE.Vector3(x0, 0, 0);
     const bottom = new THREE.Vector3(x1, -length, 0);
-    const g = new THREE.CylinderGeometry(0.0065, 0.0065, top.distanceTo(bottom), 4, 1);
+    // Thicker than a real braid (~6 mm) so the cords still read at the game camera's distance.
+    const g = new THREE.CylinderGeometry(0.011, 0.011, top.distanceTo(bottom), 4, 1);
     g.rotateZ(Math.atan2(x1 - x0, length));
     g.translate((x0 + x1) / 2, -length / 2, 0);
     return g;
   };
-  const pouch = new THREE.SphereGeometry(0.034, 8, 5).scale(1.25, 0.55, 0.8).translate(0, -length - 0.012, 0);
-  const stone = new THREE.SphereGeometry(0.022, 6, 4).translate(0, -length + 0.004, 0);
+  const pouch = new THREE.SphereGeometry(0.045, 8, 5).scale(1.25, 0.55, 0.8).translate(0, -length - 0.014, 0);
+  const stone = new THREE.SphereGeometry(0.028, 6, 4).translate(0, -length + 0.006, 0);
   return [
     [cord(-0.008, -0.03), fibre],
     [cord(0.008, 0.03), accent.clone().multiplyScalar(0.75)],
@@ -397,13 +399,18 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', 0xe8d8b8);
   }
   if (palette) {
+    // Moche women wear one long dress: the skirt in the tunic's colour reads as a single garment, which
+    // also tells them from the men in the same red tunic and short wrap.
+    const dress = andeanCulture === 'moche' && !male && role !== 'soldier';
+    const lowerTint = dress ? palette.primary : palette.secondary;
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', palette.primary);
-    tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', palette.secondary);
+    tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', lowerTint);
     // The waistband: the lower garment's rendered colour, a shade darker where the cloth is rolled.
-    tintGarment(
-      sashName,
-      new THREE.Color(tintedCotton(new THREE.Color(palette.secondary))).multiplyScalar(0.82).getHex(),
-    );
+    tintGarment(sashName, new THREE.Color(tintedCotton(new THREE.Color(lowerTint))).multiplyScalar(0.82).getHex());
+    if (spec?.tunicPattern && !villager) {
+      const tunicMesh = root.getObjectByName(male ? 'attire_tunic_m' : 'attire_tunic_f') as THREE.Mesh | null;
+      if (tunicMesh) applyGarmentPattern(tunicMesh, spec.tunicPattern);
+    }
   }
   // Undyed native cotton in its natural shades: the tunic and the lower garment are picked independently,
   // cycling through the 16 pairs as workers are dressed (presentation only; no simulation input).
@@ -504,8 +511,15 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   const spine = bonePosition('spine_03');
   const hand = bonePosition('hand_r');
 
-  if ((scout || priest) && spine) {
-    const mantleMat = makeMaterial(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, 0.95);
+  /**
+   * A mantle over the shoulders, tied at the chest and open in front: a tight ring at the base of the neck,
+   * out over the deltoids, then straight down behind the arms. Fitted to this body's torso (and tunic), so
+   * it rests on the shoulders instead of a free cylinder the arms passed through, which read as two flat
+   * panels at the sides of the chest.
+   */
+  const addMantle = (color: number, length: number, hemGrow: number, name: string): void => {
+    if (!spine) return;
+    const mantleMat = makeMaterial(color, 0.95);
     mantleMat.side = THREE.DoubleSide;
     const neck = bonePosition('neck_01');
     const clavicle = bonePosition('clavicle_l');
@@ -518,7 +532,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         spine,
         y,
         0.015,
-        (name) => name.startsWith('spine') || name.startsWith('neck') || name.startsWith('clavicle'),
+        (boneName) => boneName.startsWith('spine') || boneName.startsWith('neck') || boneName.startsWith('clavicle'),
         tag,
       );
     const neckY = neck ? neck.y - spine.y - 0.01 : 0.16;
@@ -526,27 +540,23 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const neckRing = torso(neckY, 'mantle-neck');
     const chest = torso(shoulderY - 0.08, 'mantle-chest');
     if (neckRing && chest) {
-      // A mantle over the shoulders, tied at the chest and open in front: a tight ring at the base of the
-      // neck, out over the deltoids, then straight down behind the arms. Fitted to this body's torso, so it
-      // rests on the shoulders instead of the old free cylinder the arms passed through.
-      const length = priest ? 0.5 : 0.3;
       // The front edges run back from the knot at the chest to behind the arms at the hem, and the hem
       // hangs lower at the back. The shoulder rows clear the deltoids, which the torso filter leaves out.
       const rows = [
         { y: neckY, section: growSection(neckRing, 0.012), gap: Math.PI * 0.35 },
         { y: shoulderY + 0.03, section: growSection(chest, 0.06, 0.03), gap: Math.PI * 0.5 },
         { y: shoulderY - 0.05, section: growSection(chest, 0.09, 0.04), gap: Math.PI * 0.7 },
-        { y: shoulderY - 0.05 - length, section: growSection(chest, priest ? 0.105 : 0.1, 0.05), gap: Math.PI * 0.85 },
+        { y: shoulderY - 0.05 - length, section: growSection(chest, hemGrow, 0.05), gap: Math.PI * 0.85 },
       ];
       const mantle = new THREE.Mesh(trackGeometry(ellipticalShell(rows, 20, 0, 0.04)), mantleMat);
-      mantle.name = 'attire_mantle';
+      mantle.name = name;
       attach('spine_03', mantle, spine.clone());
     } else {
       // No measurable torso (a body without skin weights): the plain open cylinder.
       const geometry = new THREE.CylinderGeometry(
         0.2,
-        priest ? 0.3 : 0.27,
-        priest ? 0.46 : 0.3,
+        0.27 + (hemGrow - 0.1),
+        length + 0.16,
         10,
         1,
         true,
@@ -554,21 +564,25 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         Math.PI * 1.6,
       );
       const mantle = new THREE.Mesh(trackGeometry(geometry), mantleMat);
-      mantle.name = 'attire_mantle';
+      mantle.name = name;
       attach('spine_03', mantle, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
     }
-  }
+  };
 
-  // A villager always wears the manta (a man's yacolla, a woman's lliklla) in the culture's colours.
-  if (spec && (spec.manta !== 'none' || villager) && spine && palette) {
-    const mantaMat = makeMaterial(palette.accent, 0.95);
-    const height = spec.manta === 'long' || (villager && !male) ? 0.38 : 0.3;
-    const manta = new THREE.Mesh(
-      trackGeometry(new THREE.CylinderGeometry(0.2, 0.27, height, 10, 1, true, Math.PI * 0.2, Math.PI * 1.6)),
-      mantaMat,
-    );
-    manta.name = 'attire_andean_manta';
-    attach('spine_03', manta, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
+  if (scout || priest)
+    addMantle(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, priest ? 0.5 : 0.3, priest ? 0.105 : 0.1, 'attire_mantle');
+
+  // A villager always wears the manta (a man's yacolla, a woman's lliklla) in the culture's colours, and so
+  // does every unit of a culture whose dossier keeps it. A scout of a culture without one wears it too, in
+  // the lighter ground colour, so it no longer looks like the worker it was dressed from.
+  if (spec && palette) {
+    const cultureManta = spec.manta !== 'none' || villager;
+    if (cultureManta) {
+      const long = spec.manta === 'long' || (villager && !male);
+      addMantle(role === 'scout' ? palette.secondary : palette.accent, long ? 0.24 : 0.16, 0.1, 'attire_andean_manta');
+    } else if (role === 'scout') {
+      addMantle(palette.secondary, 0.2, 0.1, 'attire_andean_manta');
+    }
   }
 
   // One vertex-coloured material for the tools, the net and the carried loads (`workerLoads.ts`).
@@ -854,6 +868,31 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         const sling = addMesh(slingGeometry, vertexMaterial(0.95), 'attire_andean_sling');
         attach('hand_r', sling, new THREE.Vector3(hand.x, hand.y - 0.04, hand.z));
       }
+      // The stone bag on the left hip, clear of the sling hand: a slinger carried his ammunition, and the full bag is what tells him from
+      // a worker or a scout at a glance (the sling itself is a few braided cords).
+      const pelvis = bonePosition('pelvis');
+      if (pelvis) {
+        const stoneColor = new THREE.Color(0x8a8172);
+        const bagGeometry = mergeColoredGeometry([
+          [
+            new THREE.SphereGeometry(0.075, 10, 7).scale(0.9, 1.05, 0.62),
+            new THREE.Color(palette.secondary).multiplyScalar(0.85),
+          ],
+          [
+            new THREE.CylinderGeometry(0.069, 0.069, 0.035, 10, 1, true).scale(0.9, 1, 0.62),
+            new THREE.Color(palette.accent),
+          ],
+          [new THREE.SphereGeometry(0.03, 6, 4).translate(-0.02, 0.07, 0), stoneColor],
+          [
+            new THREE.SphereGeometry(0.026, 6, 4).translate(0.025, 0.068, 0.005),
+            stoneColor.clone().multiplyScalar(0.85),
+          ],
+        ]);
+        if (bagGeometry) {
+          const bag = addMesh(bagGeometry, vertexMaterial(0.95), 'attire_andean_stone_bag');
+          attach('pelvis', bag, new THREE.Vector3(pelvis.x + 0.19, pelvis.y - 0.04, pelvis.z + 0.02));
+        }
+      }
     }
   }
 
@@ -923,7 +962,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   }
 
   /**
-   * The tunic and the skirt/wrap are shells derived from the same body (`scripts/build_caral_worker.mjs`),
+   * The tunic and the skirt/wrap are shells derived from the same body (`scripts/build_human_base.mjs`),
    * offset 3–4 cm along the normals and clipped to their volumes. Where the body bulges through them it
    * showed bare skin, so paint the covered vertices in the garment's own colour (weave × its tinted
    * material). The boxes come from the posed garment vertices, so the classification also follows the

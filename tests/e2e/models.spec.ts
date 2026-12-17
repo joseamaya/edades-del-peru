@@ -47,7 +47,7 @@ test('local GLB rigs load, clone independently and animate without touching the 
   });
 
   // `?rig=1` previews the shipped worker now; the 1.9 MB mannequin fixture is no longer loaded.
-  const worker = state.assets.find((entry) => entry.id === 'caral_worker');
+  const worker = state.assets.find((entry) => entry.id === 'human_base');
   expect(worker?.state).toBe('ready');
   expect(worker?.clips).toContain('Idle_Loop');
   // The shipped worker is also referenced by the match units, so the demo is not the only owner.
@@ -113,7 +113,7 @@ test('m7 cavalry, rebel infantry and riflemen load their rigs instead of procedu
       infantry: infantry.map((unit) => unit.rig?.root.name ?? null),
       mounted: assets.find((asset) => asset.id === 'mounted_rig')?.state,
       siege: assets.find((asset) => asset.id === 'siege_rig')?.state,
-      worker: assets.find((asset) => asset.id === 'caral_worker')?.state,
+      worker: assets.find((asset) => asset.id === 'human_base')?.state,
     };
   });
   expect(state.cavalry.length).toBeGreaterThan(0);
@@ -121,7 +121,9 @@ test('m7 cavalry, rebel infantry and riflemen load their rigs instead of procedu
   // The m7 dossier records that the rebels had no artillery train; this mission ships none.
   expect(state.artillery.length).toBe(0);
   expect(state.infantry.length).toBeGreaterThan(0);
-  expect(state.infantry.every((name) => name === 'rig:caral_worker')).toBe(true);
+  // Túpac Amaru II is a rifleman with his own hero rig; the rest of the infantry shares the human base.
+  expect(state.infantry.filter((name) => name === 'rig:tupac_amaru_hero')).toHaveLength(1);
+  expect(state.infantry.every((name) => name === 'rig:human_base' || name === 'rig:tupac_amaru_hero')).toBe(true);
   expect(state.mounted).toBe('ready');
   expect(state.worker).toBe('ready');
   expect(warnings).toEqual([]);
@@ -174,7 +176,7 @@ test('cavalry seats the shared infantry body astride the mount', async ({ page }
       const root = unit.rig!.root;
       let rider: Obj | null = null;
       root.traverse((o) => {
-        if (o.name === 'rig:caral_worker') rider = o;
+        if (o.name === 'rig:human_base') rider = o;
       });
       if (!rider) return { rider: false, seatParent: '', thighForward: 0, pelvisLift: 0 };
       const r = rider as Obj;

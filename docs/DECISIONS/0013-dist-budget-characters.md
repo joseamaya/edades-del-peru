@@ -15,10 +15,10 @@ architecture kits. Other new art "still needs its own ledger with offsets". Two 
   across 350 files, which is the revisit point 0009 named ("when the converted sites approach 40 MB … the option
   is LOD streaming or a third LOD, not another silent raise").
 - **Characters grew with no category of their own.** Rigged character GLBs now take **4.47 MB** (13 files):
-  `caral_worker` 2.44, `tambotoco_hero` 1.07, mounts/siege/vehicle rigs 0.68 and fauna 0.29. None of them has a
+  `human_base` 2.44, `manco_capac_hero` 1.07, mounts/siege/vehicle rigs 0.68 and fauna 0.29. None of them has a
   byte ledger, so nothing told the next hero how much room was left.
 
-`dist/` is now **39.06 MB**, 0.94 MB under the limit. A per-mission hero at the quality of `tambotoco_hero`
+`dist/` is now **39.06 MB**, 0.94 MB under the limit. A per-mission hero at the quality of `manco_capac_hero`
 (~1–1.5 MB with a normal map) no longer fits: the first one fails every CI job that builds the site, and the
 only way through would be to strip its relief and triangles until it does.
 

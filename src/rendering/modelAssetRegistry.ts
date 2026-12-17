@@ -11,11 +11,11 @@ import vicunaUrl from '../assets/models/vicuna.glb?url';
 import condorUrl from '../assets/models/condor.glb?url';
 import pelicanUrl from '../assets/models/pelican.glb?url';
 import deerUrl from '../assets/models/deer.glb?url';
-import caralWorkerUrl from '../assets/models/caral_worker.glb?url';
-import tambotocoHeroUrl from '../assets/models/tambotoco_hero.glb?url';
+import humanBaseUrl from '../assets/models/human_base.glb?url';
+import tambotocoHeroUrl from '../assets/models/manco_capac_hero.glb?url';
 import tupacHeroUrl from '../assets/models/tupac_amaru_hero.glb?url';
 import mancoHeroUrl from '../assets/models/manco_inca_hero.glb?url';
-import mountedHorseUrl from '../assets/models/quaternius_horse.glb?url';
+import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
 
@@ -58,7 +58,7 @@ const VICUNA_URL = vicunaUrl;
 const CONDOR_URL = condorUrl;
 const PELICAN_URL = pelicanUrl;
 const DEER_URL = deerUrl;
-const CARAL_WORKER_URL = caralWorkerUrl;
+const CARAL_WORKER_URL = humanBaseUrl;
 const MOUNTED_RIG_URL = mountedHorseUrl;
 const SIEGE_RIG_URL = siegeRigUrl;
 const VEHICLE_RIG_URL = vehicleRigUrl;
@@ -102,9 +102,9 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
   /**
    * Caral worker/scout: Quaternius Universal Base Characters body/hair (CC0)
    * with project-authored cotton garments and clips from UAL1/UAL2. The
-   * generated GLB is built by `scripts/build_caral_worker.mjs`.
+   * generated GLB is built by `scripts/build_human_base.mjs`.
    */
-  caral_worker: {
+  human_base: {
     url: CARAL_WORKER_URL,
     scale: 1,
     yawOffset: 0,
@@ -138,7 +138,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    * and brow, painted face). The skeleton, weights and clips are the shared rig's. Built by
    * `yarn models:hero`.
    */
-  tambotoco_hero: {
+  manco_capac_hero: {
     url: tambotocoHeroUrl,
     scale: 1,
     yawOffset: 0,
@@ -162,7 +162,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    * reconstruction from a reference sheet: the 1780 rebels' dress is not documented
    * (docs/historia/atuendos.md), and the face is a representation, not a portrait.
    */
-  tupac_hero: {
+  tupac_amaru_hero: {
     url: tupacHeroUrl,
     scale: 1,
     yawOffset: 0,
@@ -186,7 +186,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    * `scripts/blender/hero_sheet/` from `scripts/blender/heroes/manco_inca.json`. Garments follow
    * docs/historia/atuendos.md (Inca); the face is a representation, not a portrait.
    */
-  manco_hero: {
+  manco_inca_hero: {
     url: mancoHeroUrl,
     scale: 1,
     yawOffset: 0,
@@ -206,7 +206,7 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
   },
   /**
    * Cavalry mount: Quaternius' CC0 «Horse» (Ultimate Animated Animal Pack), slimmed by
-   * `scripts/build_mounted_horse.mjs`. The rider is the shared infantry body, seated by `dressMounted`.
+   * `scripts/build_mounted_rig.mjs`. The rider is the shared infantry body, seated by `dressMounted`.
    * `scale` brings the withers to ~1.6 m against the 1.86 m person (art direction §4.1).
    */
   mounted_rig: {

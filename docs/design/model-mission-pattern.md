@@ -285,7 +285,7 @@ begun), so the shown text and the step cannot disagree
   screen, a `--stage=late` view; `yarn bench:check` asserts both. Targets: art-direction §11 (600k
   triangles; the opening also within its draw-call budget).
 - Known costs from Caral: skinned units cannot be instanced (about six draws per unit in view), so keep
-  rigs simplified (`scripts/simplify_caral_worker.mjs`) and only the body in the shadow pass; ground cover
+  rigs simplified (`scripts/simplify_human_base.mjs`) and only the body in the shadow pass; ground cover
   draws the whole map; the `dist/` budget is 40 MB since ADR 0009 (28 MB in ADR 0008; Caral left ~0.4 MB of it).
 
 ## 10. Tests

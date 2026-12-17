@@ -4,7 +4,7 @@
  * PROVENANCE.md). The source GLB stays untouched in `art-src/quaternius/horse.glb`; this keeps the clips the
  * mounted rig plays, drops the FBX duplicates (`AnimalArmature|*`) and the rest, and re-encodes with meshopt.
  *
- * Usage: node scripts/build_mounted_horse.mjs [--src=art-src/quaternius/horse.glb] [--out=src/assets/models/quaternius_horse.glb]
+ * Usage: node scripts/build_mounted_rig.mjs [--src=art-src/quaternius/horse.glb] [--out=src/assets/models/mounted_rig.glb]
  */
 import fs from 'fs';
 import { NodeIO } from '@gltf-transform/core';
@@ -14,7 +14,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { cliArg } from './lib.mjs';
 
 const src = cliArg('src', 'art-src/quaternius/horse.glb');
-const out = cliArg('out', 'src/assets/models/quaternius_horse.glb');
+const out = cliArg('out', 'src/assets/models/mounted_rig.glb');
 /** Idle, trot (the walk), gallop, the charge strike and death: the states the mounted rig plays. */
 export const HORSE_CLIPS = ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Death'];
 

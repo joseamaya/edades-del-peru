@@ -41,10 +41,10 @@ export type ModelAssetId =
   | 'condor'
   | 'pelican'
   | 'deer'
-  | 'caral_worker'
-  | 'tambotoco_hero'
-  | 'tupac_hero'
-  | 'manco_hero'
+  | 'human_base'
+  | 'manco_capac_hero'
+  | 'tupac_amaru_hero'
+  | 'manco_inca_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -52,15 +52,15 @@ export type ModelAssetId =
 /** CC0 Quaternius mannequin: pipeline fixture kept for the model tests, not shipped in `dist`. */
 export const MANNEQUIN_ASSET_ID: ModelAssetId = 'ual_mannequin';
 /** Finished Caral worker asset (CC0 body/hair/clips + project-authored cotton cloth). */
-export const CARAL_WORKER_ASSET_ID: ModelAssetId = 'caral_worker';
+export const HUMAN_BASE_ASSET_ID: ModelAssetId = 'human_base';
 /** Male-only Tambotoco hero (same CC0 body/skeleton/clips, hero outfit). */
-export const TAMBOTOCO_HERO_ASSET_ID: ModelAssetId = 'tambotoco_hero';
+export const MANCO_CAPAC_HERO_ASSET_ID: ModelAssetId = 'manco_capac_hero';
 /** Male-only Túpac Amaru II hero for m7 (same shared skeleton/clips, late-colonial outfit). */
-export const TUPAC_HERO_ASSET_ID: ModelAssetId = 'tupac_hero';
+export const TUPAC_AMARU_HERO_ASSET_ID: ModelAssetId = 'tupac_amaru_hero';
 /** Male-only Manco Inca hero for m_cusco_1536 (same shared skeleton/clips, Sapa Inca uncu and llawt'u). */
-export const MANCO_HERO_ASSET_ID: ModelAssetId = 'manco_hero';
+export const MANCO_INCA_HERO_ASSET_ID: ModelAssetId = 'manco_inca_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
-export const RIG_DEMO_ASSET_ID: ModelAssetId = CARAL_WORKER_ASSET_ID;
+export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
 const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
 const SIEGE_RIG_ASSET_ID: ModelAssetId = 'siege_rig';
 const VEHICLE_RIG_ASSET_ID: ModelAssetId = 'vehicle_rig';
@@ -81,8 +81,8 @@ export type RigVariant =
   | 'caral_priest_m'
   | 'inca_chasqui_f'
   | 'inca_chasqui_m'
-  | 'tupac_hero'
-  | 'manco_hero'
+  | 'tupac_amaru_hero'
+  | 'manco_inca_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -313,17 +313,17 @@ const REBELDE_MISSION_ID = 'm7_tupac_amaru';
 function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: PersonGender): RigModelChoice | null {
   const suffix = unitGender === 'female' ? 'f' : 'm';
   const variant = (role: AndeanRole): RigVariant => `${culture}_${role}_${suffix}` as RigVariant;
-  if (kind === UnitKind.WORKER) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('worker') };
-  if (kind === UnitKind.SCOUT) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('scout') };
-  if (kind === UnitKind.SOLDIER) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('soldier') };
+  if (kind === UnitKind.WORKER) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('worker') };
+  if (kind === UnitKind.SCOUT) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('scout') };
+  if (kind === UnitKind.SOLDIER) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('soldier') };
   if (kind === UnitKind.MUSKETEER || kind === UnitKind.RIFLEMAN || kind === UnitKind.INCA_SLINGER) {
-    return { asset: CARAL_WORKER_ASSET_ID, variant: variant('ranged') };
+    return { asset: HUMAN_BASE_ASSET_ID, variant: variant('ranged') };
   }
-  if (kind === UnitKind.COMMISSAR) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('amauta') };
+  if (kind === UnitKind.COMMISSAR) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('amauta') };
   // No dedicated priest or merchant role exists in the rig: the ritual specialist wears the sage's
   // dress and the trader the worker's, rather than a procedural body unlike every other participant.
-  if (kind === UnitKind.PRIEST) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('amauta') };
-  if (kind === UnitKind.MERCHANT) return { asset: CARAL_WORKER_ASSET_ID, variant: variant('worker') };
+  if (kind === UnitKind.PRIEST) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('amauta') };
+  if (kind === UnitKind.MERCHANT) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('worker') };
   return null;
 }
 
@@ -338,8 +338,8 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
  * docs/art/heroes-from-sheet.md). The tag only selects the rig in that mission.
  */
 const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigModelChoice>>>> = {
-  [REBELDE_MISSION_ID]: { tupac_amaru: { asset: TUPAC_HERO_ASSET_ID, variant: 'tupac_hero' } },
-  m_cusco_1536: { manco_inca: { asset: MANCO_HERO_ASSET_ID, variant: 'manco_hero' } },
+  [REBELDE_MISSION_ID]: { tupac_amaru: { asset: TUPAC_AMARU_HERO_ASSET_ID, variant: 'tupac_amaru_hero' } },
+  m_cusco_1536: { manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' } },
 };
 
 export function unitModelAsset(
@@ -368,28 +368,28 @@ export function unitModelAsset(
   // 1535/1536/1572 keep the morion; the 1780 army wears the tricorn and the Independence realistas the bicorn.
   const realistaHat: RealistaHat | null = civ === CivId.REALISTAS ? realistaHatFor(era, missionId) : null;
   if (tag === 'manco_capac' && civ === CivId.INCA_KILLKE) {
-    return { asset: TAMBOTOCO_HERO_ASSET_ID, variant: 'inca_killke_soldier_m' };
+    return { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'inca_killke_soldier_m' };
   }
   if (civ === CivId.HUESTE_INDIANA) return unitModelAsset(kind, era, CivId.REALISTAS, id, gender, tag, missionId);
   if (civ === CivId.CARAL && era === Era.FORMATIVE) {
     const female = unitGender === 'female';
     if (kind === UnitKind.WORKER) {
-      return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_worker_f' : 'caral_worker_m' };
+      return { asset: HUMAN_BASE_ASSET_ID, variant: female ? 'caral_worker_f' : 'caral_worker_m' };
     }
     if (kind === UnitKind.SCOUT) {
-      return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_scout_f' : 'caral_scout_m' };
+      return { asset: HUMAN_BASE_ASSET_ID, variant: female ? 'caral_scout_f' : 'caral_scout_m' };
     }
     if (kind === UnitKind.PRIEST) {
-      return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_priest_f' : 'caral_priest_m' };
+      return { asset: HUMAN_BASE_ASSET_ID, variant: female ? 'caral_priest_f' : 'caral_priest_m' };
     }
     // The merchant is a valley person on foot with the load on the back (the worker's carry pose).
     if (kind === UnitKind.MERCHANT) {
-      return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'caral_worker_f' : 'caral_worker_m' };
+      return { asset: HUMAN_BASE_ASSET_ID, variant: female ? 'caral_worker_f' : 'caral_worker_m' };
     }
   }
   if (civ === CivId.INCA && era === Era.TAHUANTINSUYO && kind === UnitKind.SCOUT) {
     const female = unitGender === 'female';
-    return { asset: CARAL_WORKER_ASSET_ID, variant: female ? 'inca_chasqui_f' : 'inca_chasqui_m' };
+    return { asset: HUMAN_BASE_ASSET_ID, variant: female ? 'inca_chasqui_f' : 'inca_chasqui_m' };
   }
   const andeanCulture = andeanCultureForEra(civ, era);
   if (kind === UnitKind.CARAVAN) {
@@ -410,7 +410,7 @@ export function unitModelAsset(
       const role = postColonialFieldRole(kind);
       if (role) {
         const suffix = unitGender === 'female' ? 'f' : 'm';
-        return { asset: CARAL_WORKER_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
+        return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
       }
     } else {
       const andean = andeanCultureForEra(civ, Era.TAHUANTINSUYO);
@@ -436,7 +436,7 @@ export function unitModelAsset(
                   : null;
     if (role) {
       const suffix = unitGender === 'female' ? 'f' : 'm';
-      return { asset: CARAL_WORKER_ASSET_ID, variant: `${modernCulture}_${role}_${suffix}` };
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `${modernCulture}_${role}_${suffix}` };
     }
   }
   const postColonial = postColonialCultureForCiv(civ);
@@ -450,7 +450,7 @@ export function unitModelAsset(
         postColonial === 'realistas' && realistaHat !== null && realistaHat !== 'morion'
           ? (`realistas_${realistaHat}` as const)
           : postColonial;
-      return { asset: CARAL_WORKER_ASSET_ID, variant: `${culture}_${role}_${suffix}` as PostColonialRigVariant };
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `${culture}_${role}_${suffix}` as PostColonialRigVariant };
     }
   }
   if (andeanCulture) {
@@ -477,7 +477,7 @@ export function modelAssetIdsForMatch(
       if (choice) ids.add(choice.asset);
     }
   }
-  if (civs.includes(CivId.INCA_KILLKE)) ids.add(TAMBOTOCO_HERO_ASSET_ID);
+  if (civs.includes(CivId.INCA_KILLKE)) ids.add(MANCO_CAPAC_HERO_ASSET_ID);
   // A mission's named heroes with a bespoke rig load only in that mission.
   for (const choice of Object.values(MISSION_HERO_RIGS[missionId] ?? {})) ids.add(choice.asset);
   ids.add('llama');

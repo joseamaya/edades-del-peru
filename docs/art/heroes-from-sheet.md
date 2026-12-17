@@ -126,7 +126,7 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 
 - `src/model/defs/modelAssets.ts`: a `<HERO>_HERO_ASSET_ID`, the id and the variant in the unions, and the
   mission → tag → rig entry in `MISSION_HERO_RIGS` (it selects the rig and preloads it in that mission only).
-- `src/rendering/modelAssetRegistry.ts`: the import and the `MODEL_ASSET_DEFS` entry (copy `manco_hero`).
+- `src/rendering/modelAssetRegistry.ts`: the import and the `MODEL_ASSET_DEFS` entry (copy `manco_inca_hero`).
 - `tests/model-assets.test.ts`: the mapping, the preload, the size and the clips (copy the Manco test).
 - `package.json`: a `models:<hero>` alias if useful.
 - `PROVENANCE.md`: entry under _Rigged 3D models_ with the base, the sheet's origin (author, tool, not
@@ -145,7 +145,7 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 ## 6. Limits
 
 - **Base bodies** live in `art-src/heroes/` and are frozen: a hero's GLB must not change because another
-  asset was retouched. `hero_base_m.glb` is a byte copy of `tambotoco_hero.glb` as of 2026-12-17 (its Killke
+  asset was retouched. `hero_base_m.glb` is a byte copy of `manco_capac_hero.glb` as of 2026-12-17 (its Killke
   attire is dropped by `base.drop_prefixes`). `hero_base_f.glb` is the heroine base: the CC0 female body,
   long hair, eyes and brows on the same 65-bone skeleton with the six hero clips, proportion-baked like the
   male (`yarn models:hero-base-f`). For a heroine set
@@ -164,7 +164,7 @@ more heroes at this size fit before the character cap.
 
 | Mission              | Tagged figures                                          |
 | -------------------- | ------------------------------------------------------- |
-| `m_tambotoco`        | Ayar Manco (has `tambotoco_hero`), the other seven Ayar |
+| `m_tambotoco`        | Ayar Manco (has `manco_capac_hero`), the other seven Ayar |
 | `m5_yahuar_pampa`    | Cusi Yupanqui                                           |
 | `m6_chimu_inca`      | Túpac Yupanqui                                          |
 | `m6b_guerra_civil`   | Quizquiz                                                |

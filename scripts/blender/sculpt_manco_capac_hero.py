@@ -1,6 +1,6 @@
 """Sculpt the Tambotoco hero's body: authored forms on the shared rig, without re-skinning.
 
-The base hero (`build_caral_worker.mjs --hero`) and the proportion bake own the skeleton and the weights; this
+The base hero (`build_human_base.mjs --hero`) and the proportion bake own the skeleton and the weights; this
 pass only moves existing vertices, so every clip keeps its skinning. The strokes are deterministic and
 bone-anchored: shoulders and traps, chest and back mass, forearms and calves, a jaw and skull volume, and
 slightly larger feet. It is a sculpt pass, not a retopologised body: no new topology and no new bones.
@@ -9,9 +9,9 @@ The forms are a Cusco-valley hero abstraction (`docs/historia/atuendos.md`), not
 
 Run after the proportion bake, then meshopt:
 
-  blender --background --python scripts/blender/sculpt_tambotoco_hero.py -- \
-      --in=review/tambotoco_hero_baked.glb --out=src/assets/models/tambotoco_hero.glb
-  node scripts/simplify_caral_worker.mjs --file=src/assets/models/tambotoco_hero.glb --hero
+  blender --background --python scripts/blender/sculpt_manco_capac_hero.py -- \
+      --in=review/manco_capac_hero_baked.glb --out=src/assets/models/manco_capac_hero.glb
+  node scripts/simplify_human_base.mjs --file=src/assets/models/manco_capac_hero.glb --hero
 
 `yarn models:hero` runs the whole chain.
 """
@@ -33,8 +33,8 @@ def arg(name, fallback):
     return fallback
 
 
-SRC = arg('in', 'review/tambotoco_hero_baked.glb')
-OUT = arg('out', 'review/tambotoco_hero_sculpted.glb')
+SRC = arg('in', 'review/manco_capac_hero_baked.glb')
+OUT = arg('out', 'review/manco_capac_hero_sculpted.glb')
 
 
 def smoothstep(t):

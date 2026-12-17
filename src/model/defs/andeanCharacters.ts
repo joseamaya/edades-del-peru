@@ -45,6 +45,11 @@ export interface AndeanSpec {
   pectoral: boolean;
   facePaint: boolean;
   shoulderSash: boolean;
+  /**
+   * A woven or painted pattern on the tunic instead of the plain primary colour (`garmentPatterns.ts`).
+   * Wari's primary is the brown of the skin, so a plain Wari tunic read as a bare torso.
+   */
+  tunicPattern?: 'wari_tapestry' | 'chavin_painted';
 }
 
 const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
@@ -132,6 +137,7 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
     pectoral: false,
     facePaint: false,
     shoulderSash: false,
+    tunicPattern: 'chavin_painted',
   },
   paracas: {
     metal: null,
@@ -158,6 +164,7 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
     pectoral: true,
     facePaint: false,
     shoulderSash: false,
+    tunicPattern: 'wari_tapestry',
   },
   tiahuanaco: {
     metal: null,

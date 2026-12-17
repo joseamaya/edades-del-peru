@@ -89,7 +89,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
       hasPickProxy: !!worker.view.pickProxy,
     };
   }, shadowSkip);
-  expect(initial.assets.find((asset) => asset.id === 'caral_worker')?.state).toBe('ready');
+  expect(initial.assets.find((asset) => asset.id === 'human_base')?.state).toBe('ready');
   expect(initial.workers).toBeGreaterThan(0);
   expect(initial.rigged).toBe(initial.workers);
   expect(initial.headHeight).toBeGreaterThan(0.26);
@@ -246,9 +246,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     const selected = g.selectedUnits.includes(worker.id);
     const saved = g.saveMatch();
     const workerAsset = () =>
-      (window as unknown as { __modelAssets: () => any[] })
-        .__modelAssets()
-        .find((asset) => asset.id === 'caral_worker');
+      (window as unknown as { __modelAssets: () => any[] }).__modelAssets().find((asset) => asset.id === 'human_base');
     const refsBefore = workerAsset().refs;
     const spawned = g.spawnScriptedUnit('worker', 0, worker.pos.x + 3, worker.pos.z + 3);
     const spawnedRigged = !!spawned.rig;
@@ -291,7 +289,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
       rigged: workers.filter((u: any) => !!u.rig).length,
       asset: (window as unknown as { __modelAssets: () => any[] })
         .__modelAssets()
-        .find((asset) => asset.id === 'caral_worker')?.state,
+        .find((asset) => asset.id === 'human_base')?.state,
       gender: restoredWorker?.gender ?? null,
       variant: restoredWorker?.rig?.variantId ?? null,
     };

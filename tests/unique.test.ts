@@ -135,27 +135,27 @@ describe('unique units', () => {
       expect(unitModelAsset(unit.id, era, unit.civs![0])).not.toBeNull();
     }
     expect(unitModelAsset(UnitKind.MOCHE_WARRIOR, Era.REGIONAL_STATES, CivId.MOCHE, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'moche_soldier_f',
     });
     expect(unitModelAsset(UnitKind.RECUAY_WARRIOR, Era.REGIONAL_STATES, CivId.RECUAY, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'recuay_soldier_f',
     });
     expect(unitModelAsset(UnitKind.WARI_GUARDIAN, Era.TAHUANTINSUYO, CivId.WARI, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'wari_soldier_f',
     });
     expect(unitModelAsset(UnitKind.CHANCA_WARRIOR, Era.TAHUANTINSUYO, CivId.CHANCA, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chanca_soldier_f',
     });
     expect(unitModelAsset(UnitKind.CHIMU_FIXI, Era.TAHUANTINSUYO, CivId.CHIMU, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chimu_soldier_f',
     });
     expect(unitModelAsset(UnitKind.INCA_WARRIOR, Era.TAHUANTINSUYO, CivId.INCA, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'inca_soldier_f',
     });
     expect(unitModelAsset(UnitKind.REALISTA_DRAGON, Era.VICEROYALTY, CivId.REALISTAS, 2)).toEqual({
@@ -167,11 +167,11 @@ describe('unique units', () => {
       variant: 'mounted_patriotas',
     });
     expect(unitModelAsset(UnitKind.REPUBLICA_DEFENSOR, Era.REPUBLIC, CivId.REPUBLIC, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'republica_ranged_f',
     });
     expect(unitModelAsset(UnitKind.CHILE_INFANTE, Era.REPUBLIC, CivId.CHILE, 2)).toEqual({
-      asset: 'caral_worker',
+      asset: 'human_base',
       variant: 'chile_ranged_f',
     });
   });

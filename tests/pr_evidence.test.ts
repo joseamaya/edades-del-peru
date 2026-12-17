@@ -17,7 +17,7 @@ describe('pr evidence classifier', () => {
     expect(ids(['src/assets/architecture/tambotoco/tambotoco_cave_lod0.glb'])).toEqual(['tambotoco-pilot']);
     expect(ids(['src/core/WorldViewDecor.ts'])).toEqual(['runtime']);
     expect(ids(['src/model/defs/units.ts'])).toEqual(['models']);
-    expect(ids(['src/assets/models/caral_worker.glb'])).toEqual(['models']);
+    expect(ids(['src/assets/models/human_base.glb'])).toEqual(['models']);
     expect(ids(['src/campaign/defs/missions.ts'])).toEqual(['campaign']);
     expect(ids(['src/audio/AudioEngine.ts'])).toEqual(['audio']);
     expect(ids(['src/art/manifest.json'])).toEqual(['art']);

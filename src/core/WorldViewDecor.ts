@@ -99,7 +99,7 @@ import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
 import { SiteCrew, type CrewCast } from '../rendering/SiteCrew';
-import { CARAL_WORKER_ASSET_ID } from '../model/defs/modelAssets';
+import { HUMAN_BASE_ASSET_ID } from '../model/defs/modelAssets';
 import { buildCanalGeometry, canalFlowTexture, type CanalMeshGeometry } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
 import { DEFAULT_CANAL_WIDTH } from '../model/defs/canal';
@@ -500,7 +500,7 @@ export class WorldViewDecor {
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The Expedition's soldiers dig the battery and keep watch behind it.
-          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const soldier = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'patriotas_soldier_m' });
           const crew = (spec: (typeof LIMA_1821_CREWS)[keyof typeof LIMA_1821_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -537,10 +537,10 @@ export class WorldViewDecor {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The communities' porters and diggers in Andean dress; the Junta's militia watch the finished battery.
           const porter = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'rebelde_soldier_m' });
+          const watch = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'rebelde_soldier_m' });
           const crew = (spec: (typeof JUNTA_CREWS)[keyof typeof JUNTA_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -578,10 +578,10 @@ export class WorldViewDecor {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The communities' porters and diggers in Andean dress; rebel militia watch the finished line.
           const porter = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'rebelde_soldier_m' });
+          const watch = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'rebelde_soldier_m' });
           const crew = (spec: (typeof TUPAC_CREWS)[keyof typeof TUPAC_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -644,7 +644,7 @@ export class WorldViewDecor {
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // Salom's soldiers dig the batteries and the gunners keep watch behind the finished works.
-          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const soldier = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'patriotas_soldier_m' });
           const crew = (spec: (typeof REAL_FELIPE_CREWS)[keyof typeof REAL_FELIPE_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -682,7 +682,7 @@ export class WorldViewDecor {
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The garrison's soldiers raise the parapets and keep watch behind them.
-          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'republica_soldier_m' });
+          const soldier = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'republica_soldier_m' });
           const crew = (spec: (typeof ARICA_CREWS)[keyof typeof ARICA_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -723,7 +723,7 @@ export class WorldViewDecor {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The rabonas and the soldiers carry the rations and make up the loads of the retreat.
           const cast = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
           });
           const crew = (spec: (typeof TARAPACA_CREWS)[keyof typeof TARAPACA_CREWS], options = {}) =>
@@ -753,7 +753,7 @@ export class WorldViewDecor {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The reservists raise the trench; soldiers and women of Lima tend the ambulance.
           const cast = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
           });
           const crew = (spec: (typeof MIRAFLORES_CREWS)[keyof typeof MIRAFLORES_CREWS], options = {}) =>
@@ -800,10 +800,10 @@ export class WorldViewDecor {
           // Community porters bring the rations; the army's soldiers drill on the review ground and stack the
           // bivouac's firewood.
           const porter = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const soldier = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'patriotas_soldier_m' });
+          const soldier = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'patriotas_soldier_m' });
           const crew = (spec: (typeof AYACUCHO_CREWS)[keyof typeof AYACUCHO_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -841,7 +841,7 @@ export class WorldViewDecor {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           // The comuneros heap the galgas and bring the communities' supplies to the depot.
           const comunero = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
           const crew = (spec: (typeof BRENA_CREWS)[keyof typeof BRENA_CREWS], options = {}) =>
@@ -871,16 +871,16 @@ export class WorldViewDecor {
       if (def.id === 'moche_site' && !this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         const worker = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'moche_worker_m' : 'moche_worker_f',
         });
         // Townspeople and the procession: men and women of the valley, warriors and a priest, and llamas
         // carrying the offerings up from the valley.
         const townsfolk = (index: number): CrewCast => {
           if (index % 5 === 4) return { asset: 'llama', variant: 'caravan' };
-          if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_soldier_m' };
-          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'moche_villager_m' : 'moche_villager_f' };
+          if (index % 6 === 2) return { asset: HUMAN_BASE_ASSET_ID, variant: 'moche_soldier_m' };
+          if (index % 7 === 5) return { asset: HUMAN_BASE_ASSET_ID, variant: 'moche_amauta_m' };
+          return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'moche_villager_m' : 'moche_villager_f' };
         };
         const crew = (spec: (typeof MOCHE_CREWS)[keyof typeof MOCHE_CREWS], options = {}) =>
           new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -923,19 +923,19 @@ export class WorldViewDecor {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         // The Inca masons at the administrative centre's works.
         const mason = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
         });
         // The people of Chan Chan (north-coast dress, shared with the Moche cast) and a guard now and then.
         const chimu = (index: number): CrewCast => {
-          if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_soldier_m' };
-          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'moche_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'chimu_villager_m' : 'chimu_villager_f' };
+          if (index % 6 === 2) return { asset: HUMAN_BASE_ASSET_ID, variant: 'moche_soldier_m' };
+          if (index % 7 === 5) return { asset: HUMAN_BASE_ASSET_ID, variant: 'moche_amauta_m' };
+          return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'chimu_villager_m' : 'chimu_villager_f' };
         };
         // Under the Inca order: officials and soldiers of the Inca among the Chimú townspeople.
         const officials = (index: number): CrewCast => {
-          if (index % 3 === 0) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
-          if (index % 4 === 1) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
+          if (index % 3 === 0) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_amauta_m' };
+          if (index % 4 === 1) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_soldier_m' };
           return chimu(index);
         };
         const crew = (spec: (typeof CHIMU_CREWS)[keyof typeof CHIMU_CREWS], options = {}) =>
@@ -996,16 +996,16 @@ export class WorldViewDecor {
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           const mason = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
           // The people who come to the House of the Sun: men and women of the town in undyed cloth, a priest, a
           // llama led to the offering and a warrior now and then.
           const townsfolk = (index: number): CrewCast => {
             if (index % 6 === 2) return { asset: 'llama', variant: 'caravan' };
-            if (index % 6 === 4) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
-            if (index % 11 === 7) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' };
-            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_villager_m' : 'inca_villager_f' };
+            if (index % 6 === 4) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_amauta_m' };
+            if (index % 11 === 7) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_soldier_m' };
+            return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'inca_villager_m' : 'inca_villager_f' };
           };
           const crew = (spec: (typeof YAHUAR_CREWS)[keyof typeof YAHUAR_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -1042,14 +1042,14 @@ export class WorldViewDecor {
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
           const porter = (index: number): CrewCast => ({
-            asset: CARAL_WORKER_ASSET_ID,
+            asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' });
+          const watch = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'inca_soldier_m' });
           // The court on the move: porters under their loads, the women of the court and a noble now and then.
           const court = (index: number): CrewCast => {
-            if (index % 5 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'inca_amauta_m' };
-            return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_villager_f' };
+            if (index % 5 === 2) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_amauta_m' };
+            return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_villager_f' };
           };
           const crew = (spec: (typeof VILCABAMBA_CREWS)[keyof typeof VILCABAMBA_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -1092,24 +1092,24 @@ export class WorldViewDecor {
       if (def.id === 'wari_site' && !this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         const worker = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'wari_worker_m' : 'wari_worker_f',
         });
         // Townspeople of the capital: men and women, a guard now and then and an official.
         const townsfolk = (index: number): CrewCast => {
-          if (index % 6 === 2) return { asset: CARAL_WORKER_ASSET_ID, variant: 'wari_soldier_m' };
-          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'wari_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_villager_m' : 'wari_villager_f' };
+          if (index % 6 === 2) return { asset: HUMAN_BASE_ASSET_ID, variant: 'wari_soldier_m' };
+          if (index % 7 === 5) return { asset: HUMAN_BASE_ASSET_ID, variant: 'wari_amauta_m' };
+          return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'wari_villager_m' : 'wari_villager_f' };
         };
         // The officiants walking to the D-shaped temple.
         const officiants = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 3 === 0 ? 'wari_villager_f' : 'wari_amauta_m',
         });
         // Herders driving llama trains with the provinces' goods.
         const caravan = (index: number): CrewCast =>
           index % 3 === 0
-            ? { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'wari_villager_m' : 'wari_villager_f' }
+            ? { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'wari_villager_m' : 'wari_villager_f' }
             : { asset: 'llama', variant: 'caravan' };
         const crew = (spec: (typeof WARI_CREWS)[keyof typeof WARI_CREWS], options = {}) =>
           new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -1235,7 +1235,7 @@ export class WorldViewDecor {
             countForPhase: (phase) => BEAD_WORKSHOP_CREW.phases[phase] ?? 0,
             workersFor: (target) => Math.min(2, target),
             cast: (index: number): CrewCast => ({
-              asset: CARAL_WORKER_ASSET_ID,
+              asset: HUMAN_BASE_ASSET_ID,
               variant: index % 2 === 0 ? 'caral_worker_f' : 'caral_worker_m',
             }),
             carry: false,
@@ -1253,7 +1253,7 @@ export class WorldViewDecor {
             countForPhase: (phase) => AMPHITHEATRE_CREW.phases[phase] ?? 0,
             workersFor: () => 0,
             cast: (index: number): CrewCast => ({
-              asset: CARAL_WORKER_ASSET_ID,
+              asset: HUMAN_BASE_ASSET_ID,
               variant: index === 0 ? 'caral_priest_f' : index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f',
             }),
             carry: false,
@@ -1278,14 +1278,14 @@ export class WorldViewDecor {
       if (!this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         const mason = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'chavin_worker_m' : 'chavin_worker_f',
         });
         // Pilgrims: men and women of the valley, a religious specialist, and llamas carrying the offerings.
         const pilgrim = (index: number): CrewCast => {
           if (index % 4 === 3) return { asset: 'llama', variant: 'caravan' };
-          if (index % 7 === 5) return { asset: CARAL_WORKER_ASSET_ID, variant: 'chavin_amauta_m' };
-          return { asset: CARAL_WORKER_ASSET_ID, variant: index % 2 === 0 ? 'chavin_villager_m' : 'chavin_villager_f' };
+          if (index % 7 === 5) return { asset: HUMAN_BASE_ASSET_ID, variant: 'chavin_amauta_m' };
+          return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'chavin_villager_m' : 'chavin_villager_f' };
         };
         const camp = (crew: (typeof CHAVIN_CREWS)['oldTemple']) =>
           new SiteCrew(this.game.scene, heightAt, crew.route, crew.stations, {
@@ -1324,10 +1324,10 @@ export class WorldViewDecor {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         // Manco's army: porters and diggers in Inca dress, warriors watching the finished line.
         const porter = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
         });
-        const watch = (): CrewCast => ({ asset: CARAL_WORKER_ASSET_ID, variant: 'inca_soldier_m' });
+        const watch = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'inca_soldier_m' });
         const crew = (spec: (typeof CUSCO_1536_CREWS)[keyof typeof CUSCO_1536_CREWS], options = {}) =>
           new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
             countForPhase: (phase) => spec.phases[phase] ?? 0,
@@ -1366,11 +1366,11 @@ export class WorldViewDecor {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         // Atahualpa's army: porters and masons in Inca dress, the guard at the finished camp.
         const porter = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
         });
         const guard = (index: number): CrewCast => ({
-          asset: CARAL_WORKER_ASSET_ID,
+          asset: HUMAN_BASE_ASSET_ID,
           variant: index % 4 === 1 ? 'inca_amauta_m' : 'inca_soldier_m',
         });
         const crew = (spec: (typeof QUIPAIPAN_CREWS)[keyof typeof QUIPAIPAN_CREWS], options = {}) =>

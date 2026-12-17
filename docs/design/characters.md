@@ -136,8 +136,8 @@ rig grazes with `eat`; a flying rig's `idle` is its glide loop (the condor's `So
   implements shaped runtime equipment for the Inca warrior, the 16th-century Spanish infantry, the 1879 line
   infantry, the documented Moche/Wari/Chimú warriors and the late-colonial bicorn, plus a `run` clip and a
   presentation-only hit reaction, and a baked ~7.1-head proportion pass (head/hands +12 %, waist taper). The
-  common bodies keep that pass; Manco has the body sculpt (`scripts/blender/sculpt_tambotoco_hero.py`) and
-  the 2026-12-04 head pass (`scripts/blender/refine_tambotoco_hero_head.py`), which lands him at 6.95 heads
+  common bodies keep that pass; Manco has the body sculpt (`scripts/blender/sculpt_manco_capac_hero.py`) and
+  the 2026-12-04 head pass (`scripts/blender/refine_manco_capac_hero_head.py`), which lands him at 6.95 heads
   with a sculpted nose/brow and a painted face, keeping the shared rig and weights. A retopologised head with
   modelled eyelids and a bind-matrix-safe character GLB remain pending.
 - `m1`–`m4` have no named cast by design; their narrators are anonymous.

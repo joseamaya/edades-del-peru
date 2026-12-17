@@ -414,7 +414,7 @@ use, the drought and 35 workers in view over the Sacred City.
 | Opening | 474k tris / 224 calls  | ~346k / ~164 | 375k / 230 |
 | Late    | 1.57M tris / 396 calls | ~582k / ~262 | 600k / 275 |
 
-The workers dominated the late view. `scripts/simplify_caral_worker.mjs` (run by `yarn models:build`)
+The workers dominated the late view. `scripts/simplify_human_base.mjs` (run by `yarn models:build`)
 simplifies the base bodies from ~12k to ~2.5k triangles and the long hair and tunics by half or more;
 they are mostly under the garments and the difference is invisible at game camera distances. Only the
 body is in the shadow pass, and the eyes are hidden. Skinned workers cannot be instanced, so each one in

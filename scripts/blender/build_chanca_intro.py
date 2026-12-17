@@ -717,7 +717,7 @@ def build_pucara():
 
 
 def add_worker(loc, yaw=math.radians(115), variant=0, leader=False):
-    glb = ROOT / 'src' / 'assets' / 'models' / 'caral_worker.glb'
+    glb = ROOT / 'src' / 'assets' / 'models' / 'human_base.glb'
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(glb))
     new = [o for o in bpy.data.objects if o not in before]

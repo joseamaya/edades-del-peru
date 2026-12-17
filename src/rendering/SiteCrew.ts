@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { acquireRig, loadModelAsset } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
 import { RIG_FAR_DISTANCE, rigLodReady, setRigFar } from './rigLod';
-import { CARAL_WORKER_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
+import { HUMAN_BASE_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
 
 /** Workers on the Caral construction site in each phase (the camp is gone once the city is in use). */
 export function crewCountForPhase(phase: string): number {
@@ -57,7 +57,7 @@ export const CREW_PICK_PX = 18;
 const LANE_TAPER = 4;
 
 const CARAL_CAST = (index: number): CrewCast => ({
-  asset: CARAL_WORKER_ASSET_ID,
+  asset: HUMAN_BASE_ASSET_ID,
   variant: index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f',
 });
 
@@ -272,7 +272,7 @@ export class SiteCrew {
         z: this.route[0]!.z,
         yaw: 0,
       };
-      const carrying = this.carry && cast.asset === CARAL_WORKER_ASSET_ID;
+      const carrying = this.carry && cast.asset === HUMAN_BASE_ASSET_ID;
       const actor: Actor = {
         rig,
         mode,

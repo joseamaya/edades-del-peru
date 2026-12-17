@@ -23,5 +23,5 @@ if has preview; then blender_run preview.py; fi
 if has export; then
   blender_run final.py
   OUT=$(python3 -c "import json,sys; print(json.load(open('$HERE/../heroes/$HERO_ID.json'))['out'])")
-  node "$HERE/../../simplify_caral_worker.mjs" --file="$OUT" --hero
+  node "$HERE/../../simplify_human_base.mjs" --file="$OUT" --hero
 fi
