@@ -256,15 +256,15 @@ describe('rigged model assets', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male', 'ayar_auca')?.asset).toBe(
       'human_base',
     );
-    expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male')?.asset).toBe(
-      'human_base',
-    );
+    expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male')?.asset).toBe('human_base');
   });
 
   it('preloads the Tambotoco hero for Killke matches', () => {
     const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
     expect(fs.statSync(file).size).toBeLessThan(1_600_000);
-    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).toContain('manco_capac_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).toContain(
+      'manco_capac_hero',
+    );
   });
 
   it('gives Túpac Amaru his own m7 hero rig and preloads it', async () => {
@@ -275,7 +275,9 @@ describe('rigged model assets', () => {
     expect(
       unitModelAsset(UnitKind.RIFLEMAN, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'tupac_amaru', 'm_cusco_1536'),
     ).toEqual({ asset: 'human_base', variant: 'inca_ranged_m' });
-    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).toContain('tupac_amaru_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).toContain(
+      'tupac_amaru_hero',
+    );
     expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).not.toContain(
       'tupac_amaru_hero',
     );
@@ -315,7 +317,9 @@ describe('rigged model assets', () => {
       unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'manco_inca', 'm_vilcabamba')
         ?.asset,
     ).toBe('human_base');
-    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).toContain('manco_inca_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).toContain(
+      'manco_inca_hero',
+    );
     expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).not.toContain(
       'manco_inca_hero',
     );

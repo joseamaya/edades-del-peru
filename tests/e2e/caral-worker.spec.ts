@@ -246,9 +246,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     const selected = g.selectedUnits.includes(worker.id);
     const saved = g.saveMatch();
     const workerAsset = () =>
-      (window as unknown as { __modelAssets: () => any[] })
-        .__modelAssets()
-        .find((asset) => asset.id === 'human_base');
+      (window as unknown as { __modelAssets: () => any[] }).__modelAssets().find((asset) => asset.id === 'human_base');
     const refsBefore = workerAsset().refs;
     const spawned = g.spawnScriptedUnit('worker', 0, worker.pos.x + 3, worker.pos.z + 3);
     const spawnedRigged = !!spawned.rig;

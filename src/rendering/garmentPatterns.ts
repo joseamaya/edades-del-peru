@@ -88,7 +88,15 @@ export function applyGarmentPattern(mesh: THREE.Mesh, pattern: GarmentPatternId)
       a.fromBufferAttribute(position, i);
       b.fromBufferAttribute(position, i + 1);
       c.fromBufferAttribute(position, i + 2);
-      cell.setHex(def.color(a.add(b).add(c).multiplyScalar(1 / 3), box));
+      cell.setHex(
+        def.color(
+          a
+            .add(b)
+            .add(c)
+            .multiplyScalar(1 / 3),
+          box,
+        ),
+      );
       // Scale of the ground tint, so the material colour times the vertex colour is the cell's colour.
       for (let k = i; k < i + 3; k++) {
         colors[k * 3] = cell.r / Math.max(ground.r, 1e-3);
