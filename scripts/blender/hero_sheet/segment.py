@@ -18,7 +18,13 @@ im=np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32)/255
 H,W,_=im.shape
 # smooth background estimate: blur of the image with figures masked by a loose first pass
 chroma=im.max(2)-im.min(2); val=im.mean(2)
-loose=(chroma>0.06)|(val<0.2)|(val>0.55)
+band=CFG['sheet'].get('background_band')
+if band is None:
+    loose=(chroma>0.06)|(val<0.2)|(val>0.55)  # a mid-grey background
+else:
+    # any background tone: far from the sheet border's median value
+    border=np.concatenate([val[:8].ravel(),val[-8:].ravel(),val[:,:8].ravel(),val[:,-8:].ravel()])
+    loose=(chroma>0.06)|(np.abs(val-np.median(border))>band)
 loose=ndi.binary_dilation(loose,iterations=6)
 bgimg=im.copy()
 w=(~loose).astype(np.float32)

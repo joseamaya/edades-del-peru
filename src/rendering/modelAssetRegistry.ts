@@ -14,6 +14,7 @@ import deerUrl from '../assets/models/deer.glb?url';
 import caralWorkerUrl from '../assets/models/caral_worker.glb?url';
 import tambotocoHeroUrl from '../assets/models/tambotoco_hero.glb?url';
 import tupacHeroUrl from '../assets/models/tupac_amaru_hero.glb?url';
+import mancoHeroUrl from '../assets/models/manco_inca_hero.glb?url';
 import mountedHorseUrl from '../assets/models/quaternius_horse.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -163,6 +164,30 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   tupac_hero: {
     url: tupacHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Manco Inca hero for m_cusco_1536: the shared body, skeleton and clips with the Sapa Inca's uncu
+   * (checkerboard with red V yoke), llawt'u with maskapaycha and gold ear spools, built by
+   * `scripts/blender/hero_sheet/` from `scripts/blender/heroes/manco_inca.json`. Garments follow
+   * docs/historia/atuendos.md (Inca); the face is a representation, not a portrait.
+   */
+  manco_hero: {
+    url: mancoHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

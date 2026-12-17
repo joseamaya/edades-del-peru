@@ -1743,6 +1743,23 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     6 clips. Silhouette IoU against the sheet: front 0.91, side 0.90, back 0.85.
   - **Review**: presentation reconstruction. The 1780 rebels' dress is not documented
     (`docs/historia/atuendos.md`); the face is a representation, not a portrait.
+- **`manco_inca_hero.glb` (Manco Inca, m_cusco_1536)**: male-only hero built the same way as
+  `tupac_amaru_hero.glb` (same CC0 Quaternius base, hair cap, 65-bone skeleton and six clips) by
+  `scripts/blender/hero_sheet/` with `scripts/blender/heroes/manco_inca.json`
+  (`HERO_SHEET=… yarn models:hero-sheet manco_inca`): the uncu skirt and a short hair curtain are the only added
+  garments; the trapezius of the base body is lowered to the sheet's shoulders. Everything else is
+  **project-authored**.
+  - **Reference sheet**: a front/side/back/close-up character sheet the author generated with ChatGPT
+    (OpenAI's terms assign the output to the user), prompted from `docs/historia/atuendos.md` (Inca: uncu with
+    checkerboard and red V yoke, tocapu, llawt'u with maskapaycha, gold ear spools). It is **not in the repo**.
+    The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
+  - SHA-256: `bc8e8eb5e2104f96624253fba4b68d53708785da239d9fd19bbe55232309643b` (612,992 bytes); the build
+    reproduces it byte for byte from the same sheet.
+  - Contents: 1 skinned mesh (`GEO-Manco_Body`), 1 double-sided material, 6 clips. Silhouette IoU against the
+    sheet: front 0.90, side 0.92, back 0.89.
+  - **Review**: Manco is an `abstraction` in `commanders.ts`: no attested likeness; the face is a
+    representation. The uncu, llawt'u and maskapaycha follow the documented Sapa Inca regalia; their exact
+    design on Manco in 1536 is not documented.
 - **Tambotoco hero face capture (studio evidence)**: `docs/media/tambotoco-hero-face.webp`.
   - **Location**: `docs/media/tambotoco-hero-face.webp` (1284×640 WebP q90, 27 KB).
   - **Source**: `git show main:src/assets/models/tambotoco_hero.glb > review/hero-face-before.glb`, then

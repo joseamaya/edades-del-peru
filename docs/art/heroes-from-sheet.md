@@ -2,7 +2,8 @@
 
 How a campaign figure gets their own rigged model: a character sheet drawn for the figure, a Blender
 pipeline that fits the shared body to it and projects the sheet onto it as the texture, and the game
-wiring. Túpac Amaru II (m7, `tupac_amaru_hero.glb`) was the first one; his config
+wiring. Túpac Amaru II (m7, `tupac_amaru_hero.glb`) was the first one and Manco Inca
+(`m_cusco_1536`) the second; Túpac's config
 (`scripts/blender/heroes/tupac_amaru.json`) is the worked example and the regression test: the pipeline
 must keep rebuilding his GLB byte for byte.
 
@@ -110,12 +111,21 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
    skirts and hair follow pelvis/thighs and head/neck/spine weights; anything that tears needs its
    garment weights changed in `extras.py`.
 
+### Options learned on Manco
+
+- `sheet.background_band`: if the masks swallow the whole panel, the background is lighter or darker than the
+  mid grey the default expects; set a band (0.05 worked) and the background is taken from the sheet border.
+- `proportions.trapezius_drop` (0–1): the base body's shoulders slope up steeply from the neck; a coat hides
+  it, bare shoulders do not. 0.8 brought Manco's shoulders to the sheet's.
+- `bake.part_view_gain`: per body part, a gain per view, e.g. `{"arm": {"side": 0, "side_l": 0}}` when the
+  profile places the arm over the garment and paints its pattern on the arm.
+
 ## 4. Into the game
 
-- `src/model/defs/modelAssets.ts`: a `<HERO>_HERO_ASSET_ID`, the id and the variant in the unions, the
-  mission/tag branch in `unitModelAsset`, and the id in `modelAssetIdsForMatch` for that match.
-- `src/rendering/modelAssetRegistry.ts`: the import and the `MODEL_ASSET_DEFS` entry (copy `tupac_hero`).
-- `tests/model-assets.test.ts`: the mapping, the preload, the size and the clips (copy the Túpac test).
+- `src/model/defs/modelAssets.ts`: a `<HERO>_HERO_ASSET_ID`, the id and the variant in the unions, and the
+  mission → tag → rig entry in `MISSION_HERO_RIGS` (it selects the rig and preloads it in that mission only).
+- `src/rendering/modelAssetRegistry.ts`: the import and the `MODEL_ASSET_DEFS` entry (copy `manco_hero`).
+- `tests/model-assets.test.ts`: the mapping, the preload, the size and the clips (copy the Manco test).
 - `package.json`: a `models:<hero>` alias if useful.
 - `PROVENANCE.md`: entry under _Rigged 3D models_ with the base, the sheet's origin (author, tool, not
   in the repo), SHA-256, size, contents and IoU (copy Túpac's).
@@ -143,8 +153,8 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 ## 7. Candidates
 
 Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/missions/`), so a bespoke
-model would be seen. Budget on 2026-12-17: rigged characters 5.05 of 10 MB and `dist` 39.64 of 44 MB, so
-about seven more heroes at Túpac's size fit before the character cap.
+model would be seen. Budget on 2026-12-17, with Manco: rigged characters 5.64 of 10 MB and `dist` 40.23 of 44 MB, so about six
+more heroes at this size fit before the character cap.
 
 | Mission              | Tagged figures                                          |
 | -------------------- | ------------------------------------------------------- |
@@ -153,7 +163,7 @@ about seven more heroes at Túpac's size fit before the character cap.
 | `m6_chimu_inca`      | Túpac Yupanqui                                          |
 | `m6b_guerra_civil`   | Quizquiz                                                |
 | `m_lima`             | Pizarro                                                 |
-| `m_cusco_1536`       | Manco Inca                                              |
+| `m_cusco_1536`       | Manco Inca (done)                                       |
 | `m_vilcabamba`       | Curi Paucar                                             |
 | `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                 |
 | `m_junta_cusco`      | Pumacahua, Melgar                                       |

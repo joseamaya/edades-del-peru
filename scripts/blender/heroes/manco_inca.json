@@ -1,0 +1,132 @@
+{
+  "id": "manco_inca",
+  "title": "Manco Inca (m_cusco_1536)",
+  "out": "src/assets/models/manco_inca_hero.glb",
+  "mesh_name": "GEO-Manco_Body",
+  "material_name": "MAT-Manco",
+  "base": {
+    "glb": "src/assets/models/tambotoco_hero.glb",
+    "body": "Body_m",
+    "hair": "Hair_m",
+    "drop_prefixes": ["attire_", "Icosphere"]
+  },
+  "sheet": {
+    "size": [1536, 1024],
+    "panels": {
+      "front": [0, 420],
+      "side": [420, 692],
+      "back": [692, 1064],
+      "close": [1066, 1536]
+    },
+    "floor_row": 940,
+    "background_band": 0.05
+  },
+  "calibration": {
+    "model_top": 1.893,
+    "model_sole": -0.008,
+    "front": [32, 985, 202.5],
+    "side": [31, 987, 566.5],
+    "back": [35, 981, 891.0]
+  },
+  "proportions": {
+    "z_points": [
+      [0.0, 0.0],
+      [0.071, 0.08],
+      [0.535, 0.515],
+      [0.944, 0.955],
+      [1.418, 1.49]
+    ],
+    "head_pivot_old": 1.55,
+    "head_pivot_new": 1.6325,
+    "head_scale": 0.85,
+    "head_cranium_from": 0.13,
+    "head_cranium_scale": 0.78,
+    "x_points": [
+      [0.0, 0.0],
+      [0.029, 0.029],
+      [0.152, 0.19],
+      [0.392, 0.468],
+      [0.641, 0.73]
+    ],
+    "hand_scale": 0.7,
+    "arm_z_old": 1.418,
+    "arm_y": 0.052,
+    "trapezius_drop": 0.8
+  },
+  "stance": {
+    "arm_down": 80.0,
+    "arm_forward": 6.0,
+    "elbow_bend": 8.0,
+    "leg_spread": 2.8,
+    "toe_out": 14.0,
+    "finger_curl": 9.0
+  },
+  "fit": {
+    "allowed_rows": {
+      "torso.front": [150, 380],
+      "torso.side": [200, 380],
+      "arm_l.front": [220, 500],
+      "arm_r.front": [220, 500],
+      "arm_l.side": [260, 480],
+      "arm_r.side": [260, 480],
+      "leg_l.front": [690, 900],
+      "leg_r.front": [690, 900],
+      "leg_l.side": [690, 900],
+      "leg_r.side": [690, 900]
+    },
+    "leg_scale": 1.0
+  },
+  "hair_cap_flatten": 0.012,
+  "garments": [
+    {
+      "type": "coat_skirt",
+      "name": "uncu",
+      "rows": [384, 672],
+      "segments": 40,
+      "front_gap": [0.0, 0.0, 1.0],
+      "side_trim_px": 0,
+      "thigh_share": 0.42
+    },
+    {
+      "type": "hair_curtain",
+      "z": [1.8, 1.62],
+      "rings": 10,
+      "segments": 22,
+      "half_width": [
+        [1.62, 0.1],
+        [1.7, 0.112],
+        [1.8, 0.105]
+      ]
+    }
+  ],
+  "uv": {
+    "head_density": 2.4
+  },
+  "bake": {
+    "size": 2048,
+    "view_gain": {
+      "front": 1.0,
+      "back": 1.0,
+      "side": 0.9,
+      "side_l": 0.7
+    },
+    "close": {
+      "front_eyes": [
+        [188.0, 92.5],
+        [227.0, 92.5]
+      ],
+      "close_eyes": [
+        [1250.0, 325.0],
+        [1372.0, 325.0]
+      ],
+      "crop": [1075, 40, 1530, 760],
+      "gain": 8.0
+    },
+    "part_view_gain": {
+      "arm": {
+        "side": 0.0,
+        "side_l": 0.0
+      }
+    }
+  }
+}

@@ -28,6 +28,7 @@ CLOSE_GAIN = _CL['gain']
 CLOSE_K = (_CE1[0] - _CE0[0]) / (_FE1[0] - _FE0[0])
 CLOSE_FROM, CLOSE_TO = np.array(_FE0), np.array(_CE0)
 CLOSE_CROP = _CL['crop']
+PART_BONES = {'arm': ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'), 'leg': ('thigh', 'calf', 'foot', 'ball')}
 
 
 def vertex_normals(co, tris):
@@ -104,6 +105,13 @@ def main():
     # garments are single surfaces, seen from both sides; the body and its hair cap are closed
     open_mask = np.isin(tex_piece, [i for i, n in enumerate(piece_names) if n not in ('body', 'haircap')])
     head_w = (W[:, names.index('Head')][vi] * bary).sum(1)
+    # optional per-part view gains, e.g. arms that one view places badly against the sheet
+    part_gain = {}
+    for part, gains in CFG['bake'].get('part_view_gain', {}).items():
+        cols = [i for i, n in enumerate(names) if n.startswith(PART_BONES[part])]
+        share = (W[:, cols].sum(1)[vi] * bary).sum(1)
+        for view, gain in gains.items():
+            part_gain[view] = part_gain.get(view, 1.0) * (1.0 - share * (1.0 - gain))
     print('texels', len(xs))
 
     sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32) / 255
@@ -128,7 +136,7 @@ def main():
         mi = np.clip(txy.astype(int), 0, [SHEET_W - 1, SHEET_H - 1])
         inside = mask[mi[:, 1], mi[:, 0]]
         w = np.clip((facing - 0.08) / 0.92, 0, 1) ** 2.5 * VIEW_GAIN[name]
-        w = w * visible * inside
+        w = w * visible * inside * part_gain.get(name, 1.0)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
         acc += col * w[:, None]
         wsum += w
