@@ -38,6 +38,13 @@ with **Cloudflare Workers AI** (FLUX models) and post-processed by the project's
 project assets. This release is distributed free of charge; commercial redistribution must re-check the
 current Cloudflare Workers AI and model terms first (see `PROVENANCE.md`).
 
+## Túpac Amaru hero model
+
+`tupac_amaru_hero.glb` (mission m7) is AI-generated: a reference sheet made with **ChatGPT** (OpenAI) and a
+3D sculpt made from it with **Tripo** (tripo3d.ai) on its free plan. Tripo waives the copyright of free outputs
+(Terms §5.2.1), so the sculpt is public and not exclusive to this game. The project decimated, textured, rigged
+and animated it (`scripts/blender/build_tupac_tripo_hero.py`); see `PROVENANCE.md`.
+
 ## Sound
 
 Effects and music are synthesised in code. The Caral ambience uses field recordings from
