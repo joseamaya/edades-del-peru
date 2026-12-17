@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MINIMAP_SIDE, minimapGroundColor, minimapSide } from '../src/ui/minimapPalette';
+import { MINIMAP_SIDE_STYLE, minimapGroundColor, minimapSide } from '../src/ui/minimapPalette';
 
 function channels(color: string): { r: number; g: number; b: number } {
   const match = color.match(/rgba?\((\d+),(\d+),(\d+)/);
@@ -39,8 +39,10 @@ describe('minimap palette', () => {
   });
 
   it('distinguishes the sides by size as well as colour', () => {
-    expect(MINIMAP_SIDE.own.size).toBeGreaterThan(MINIMAP_SIDE.ally.size);
-    expect(MINIMAP_SIDE.ally.size).toBeGreaterThan(MINIMAP_SIDE.enemy.size);
-    expect(new Set([MINIMAP_SIDE.own.color, MINIMAP_SIDE.ally.color, MINIMAP_SIDE.enemy.color]).size).toBe(3);
+    expect(MINIMAP_SIDE_STYLE.own.size).toBeGreaterThan(MINIMAP_SIDE_STYLE.ally.size);
+    expect(MINIMAP_SIDE_STYLE.ally.size).toBeGreaterThan(MINIMAP_SIDE_STYLE.enemy.size);
+    expect(
+      new Set([MINIMAP_SIDE_STYLE.own.color, MINIMAP_SIDE_STYLE.ally.color, MINIMAP_SIDE_STYLE.enemy.color]).size,
+    ).toBe(3);
   });
 });

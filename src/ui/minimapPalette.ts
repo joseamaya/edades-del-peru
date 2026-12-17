@@ -36,10 +36,10 @@ export function minimapSide(
  * Colour and dot size per side. The size carries the meaning too, so the dots stay
  * distinguishable when the hues are not (red/green colour blindness).
  */
-export const MINIMAP_SIDE = {
-  own: { color: '#5ad1ff', size: 3 },
-  ally: { color: '#f0c85a', size: 2.2 },
-  enemy: { color: '#ff5a4a', size: 1.8 },
+export const MINIMAP_SIDE_STYLE = {
+  own: { color: '#5ad1ff', size: 4 },
+  ally: { color: '#f0c85a', size: 3.4 },
+  enemy: { color: '#ff5a4a', size: 3 },
 } as const;
 
 export function minimapGroundColor(

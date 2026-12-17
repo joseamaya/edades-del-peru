@@ -532,7 +532,11 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   (`Game.commandMoveToWorld`). The minimap is **north-up** (`-z` is north, `+x` is east) and draws a fixed
   `N/E/S/O` compass (Oeste); the camera footprint is a rotated quad from `getGroundQuad()` so it stays truthful when the
   camera yaw changes. Its ground bands come from the mission's `TERRAIN_PALETTES` palette
-  (`src/ui/minimapPalette.ts`), so a desert map is ochre instead of the old hard-coded green. Optional camera rotation with Z/X (`settings.rotateCamera`, off = fixed camera).
+  (`src/ui/minimapPalette.ts`), so a desert map is ochre instead of the old hard-coded green. The canvas buffer
+  follows its CSS size × `devicePixelRatio` (drawing stays in the old 210-unit space through a transform), and
+  `minimapSide` colours dots as own (blue square), ally (amber circle) or enemy (red-orange square) with size as
+  a second channel for colour blindness. The unexplored mask is cached per `Fow.getExploredVersion()` (rebuilt at
+  most once a second while exploration changes it) instead of redrawing ~11 000 cells every 0.15 s. Optional camera rotation with Z/X (`settings.rotateCamera`, off = fixed camera).
   Control groups (Ctrl/Alt+1-9 assign, 1-9 recall, Shift+1-9 add). Hover tooltip (`computeHover`) and
   **contextual cursor** (`hoverAction`). Damage icons/numbers (`src/ui/DamageNumbers.ts`), clickable alerts that
   pulse on the minimap (`pushAlert` + `alert` event), and order markers (`src/entities/OrderMarker.ts`). Named

@@ -9,7 +9,6 @@ export class Fow {
   readonly cell: number;
   private grid: Uint8Array;
   private dirty = true;
-  /** Bumps whenever a cell becomes explored, so cheap consumers (the minimap) can cache their layer. */
   private exploredVersion = 0;
   /** RGBA bytes consumed by the renderer's DataTexture. */
   readonly data: Uint8Array;

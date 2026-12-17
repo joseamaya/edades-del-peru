@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function boot(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?play=1&seed=777&fog=0&low=1&noloop=1');
+  await page.goto('/?play=1&seed=777&fog=1&low=1&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
     timeout: 30_000,
   });
@@ -49,7 +49,7 @@ test('the minimap is north-up and shows the camera footprint and compass', { tag
     const canvas = document.querySelector('#ed-minimap') as HTMLCanvasElement;
     return { width: canvas.width, css: canvas.getBoundingClientRect().width, dpr: window.devicePixelRatio };
   });
-  expect(buffer.width).toBe(Math.round(buffer.css * Math.min(buffer.dpr, 3)));
+  expect(buffer.width).toBe(Math.round(buffer.css * buffer.dpr));
 
   // North-up at yaw 0: the north edge has a smaller world z.
   const northEdgeMid = {
