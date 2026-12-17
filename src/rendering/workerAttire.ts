@@ -14,7 +14,7 @@ import {
   mergePieces,
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
-import { bodySection, ellipticalShell, type BodySection } from './bodySection';
+import { OUTLINE_BINS, bodySection, ellipticalShell, sectionReach, type BodySection } from './bodySection';
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import {
@@ -142,8 +142,25 @@ function tintedCotton(tint: THREE.Color): number {
 
 const ORIGIN = new THREE.Vector3();
 
+/** Two outlines merged angle by angle, keeping the wider reach (the centre is `a`'s). */
+function widerOutline(a: BodySection, b: BodySection): BodySection {
+  if (!a.radii || !b.radii) return a.hw * a.hd >= b.hw * b.hd ? a : b;
+  const radii = a.radii.map((r, k) => {
+    const theta = (k / a.radii!.length) * Math.PI * 2;
+    const [x, z] = sectionReach(b, theta);
+    // `b`'s reach is about its own centre; measured from `a`'s it shifts by the centres' offset.
+    return Math.max(r, Math.hypot(b.cx + x - a.cx, b.cz + z - a.cz));
+  });
+  return { ...a, hw: Math.max(a.hw, b.hw), hd: Math.max(a.hd, b.hd), radii };
+}
+
 function growSection(section: BodySection, margin: number, depthMargin = margin): BodySection {
-  return { ...section, hw: section.hw + margin, hd: section.hd + depthMargin };
+  return {
+    ...section,
+    hw: section.hw + margin,
+    hd: section.hd + depthMargin,
+    radii: section.radii?.map((r) => r + margin),
+  };
 }
 
 function headFit(male: boolean): HeadFit {
@@ -435,25 +452,27 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     // separate draws on every Andean unit. The band is fitted to the skull instead of the bone: the old
     // 0.098 ring sat inside the temples, so only its front arc showed as a bar across the face.
     const fit = headFit(male);
-    // At the hairline, not the brow: a ring there is the widest cross-section of the head, so it hugs it
-    // instead of passing in front of the eyes like a visor.
-    // A woven cloth strip, not a cord: a 2.6 cm band at the hairline, measured on this asset's hair and
-    // skull, so it hugs them (the old torus sat 4–5 cm out on every side and read as a halo), and lower over
-    // the nape than on the brow, as a band is tied.
+    // A woven cloth strip at the hairline, not a cord: a 2.6 cm band, lower over the nape than on the brow
+    // as a band is tied. It follows the hair and skull outline angle by angle (the old torus, and then an
+    // ellipse holding the boxy head, stood 2–5 cm off it and read as a floating halo), and both edges take
+    // the wider of the two heights' outlines, so the band stands straight instead of flaring like a brim
+    // where long hair widens below it.
     const bandY = fit.brow + (fit.crown - fit.brow) * 0.6;
     const BAND_DROP = 0.03;
+    const BAND_HALF = 0.013;
     const headMeshes = male ? ['Hair_m', 'Body_m'] : ['Hair_f', 'Body_f'];
-    const front = bodySection(root, headMeshes, head, ORIGIN, bandY, 0.01, undefined, 'headband');
-    const back = bodySection(root, headMeshes, head, ORIGIN, bandY - BAND_DROP, 0.01, undefined, 'headband-nape');
-    const section =
-      front && back ? { ...front, hd: Math.max(front.hd, back.hd), hw: Math.max(front.hw, back.hw) } : null;
-    const bandGeometry = section
+    const edge = (y: number, tag: string): BodySection | null =>
+      bodySection(root, headMeshes, head, ORIGIN, y, 0.018, undefined, tag, { backDrop: BAND_DROP });
+    const lower = edge(bandY - BAND_HALF, 'headband-low');
+    const upper = edge(bandY + BAND_HALF, 'headband-high');
+    const band = lower && upper ? widerOutline(lower, upper) : null;
+    const bandGeometry = band
       ? ellipticalShell(
           [
-            { y: bandY - 0.013, section: growSection(section, 0.004) },
-            { y: bandY + 0.013, section: growSection(section, 0.002) },
+            { y: bandY - BAND_HALF, section: growSection(band, 0.005) },
+            { y: bandY + BAND_HALF, section: growSection(band, 0.005) },
           ],
-          24,
+          OUTLINE_BINS,
           0,
           BAND_DROP,
         )
