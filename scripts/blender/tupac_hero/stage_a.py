@@ -1,0 +1,270 @@
+"""Stage A: the base hero body re-proportioned to the sheet, posed in the sheet's stance.
+
+Writes $TUPAC_WORK/stage_a.blend and stage_a.npz (posed mesh arrays for the fitting/projection).
+"""
+
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Euler, Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import ROOT, WORK  # noqa: E402
+SRC = f'{ROOT}/src/assets/models/tambotoco_hero.glb'
+OUT = WORK.rstrip('/')
+
+# --- proportions (rest pose, metres) --------------------------------------------------------------
+# Vertical map for the legs and torso: base z -> sheet z (sheet measured at 1.89 m to the hair top).
+Z_POINTS = [(0.0, 0.0), (0.071, 0.08), (0.535, 0.515), (0.944, 0.955), (1.418, 1.49)]
+HEAD_PIVOT_OLD, HEAD_PIVOT_NEW, HEAD_SCALE = 1.55, 1.6325, 0.85
+# The base skull is stylised tall: above the nose tip it is compressed so the eyes and nose land on the sheet's.
+HEAD_CRANIUM_FROM, HEAD_CRANIUM_SCALE = 0.13, 0.78
+# Arm map along |x| in the T pose: shoulder joint, elbow, wrist.
+X_POINTS = [(0.0, 0.0), (0.029, 0.029), (0.152, 0.19), (0.392, 0.482), (0.641, 0.774)]
+HAND_SCALE = 0.7
+ARM_Z_OLD, ARM_Y = 1.418, 0.052
+
+# --- sheet stance (degrees) --------------------------------------------------------------------------
+ARM_DOWN = 77.0  # upper arm from horizontal to 16 deg off vertical, as in the front view
+ARM_FORWARD = 6.0
+ELBOW_BEND = 8.0
+LEG_SPREAD = 2.8
+TOE_OUT = 14.0
+FINGER_CURL = 9.0  # relaxed hands, as in the sheet
+
+
+def zmap(z):
+    pts = Z_POINTS
+    if z <= pts[0][0]:
+        return z
+    for (a, a2), (b, b2) in zip(pts, pts[1:]):
+        if z <= b:
+            return a2 + (z - a) * (b2 - a2) / (b - a)
+    a, a2 = pts[-1]
+    return a2 + (z - a) * (HEAD_PIVOT_NEW - a2) / (HEAD_PIVOT_OLD - a)
+
+
+def xmap(ax):
+    pts = X_POINTS
+    for (a, a2), (b, b2) in zip(pts, pts[1:]):
+        if ax <= b:
+            return a2 + (ax - a) * (b2 - a2) / (b - a)
+    a, a2 = pts[-1]
+    return a2 + (ax - a) * HAND_SCALE
+
+
+def f_vertical(p):
+    return Vector((p.x, p.y, zmap(p.z)))
+
+
+def f_head(p):
+    c_old = Vector((0.0, 0.011, HEAD_PIVOT_OLD))
+    c_new = Vector((0.0, 0.011, HEAD_PIVOT_NEW))
+    d = p - c_old
+    if d.z > HEAD_CRANIUM_FROM:
+        d.z = HEAD_CRANIUM_FROM + (d.z - HEAD_CRANIUM_FROM) * HEAD_CRANIUM_SCALE
+    return c_new + d * HEAD_SCALE
+
+
+def f_arm(p):
+    side = 1.0 if p.x >= 0 else -1.0
+    ax = abs(p.x)
+    dz = zmap(ARM_Z_OLD) - ARM_Z_OLD
+    if ax <= X_POINTS[-1][0]:
+        return Vector((side * xmap(ax), p.y, p.z + dz))
+    # hand and fingers: uniform scale about the wrist
+    wrist_old = Vector((side * X_POINTS[-1][0], ARM_Y, ARM_Z_OLD))
+    wrist_new = Vector((side * X_POINTS[-1][1], ARM_Y, ARM_Z_OLD + dz))
+    return wrist_new + (p - wrist_old) * HAND_SCALE
+
+
+ARM_BONES = ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
+
+
+def family(bone_name):
+    if bone_name in ('Head',):
+        return 'head'
+    if bone_name.startswith(ARM_BONES):
+        return 'arm'
+    return 'vertical'
+
+
+FAMILY_FN = {'vertical': f_vertical, 'head': f_head, 'arm': f_arm}
+
+
+def reshape_mesh(obj):
+    names = {g.index: g.name for g in obj.vertex_groups}
+    for v in obj.data.vertices:
+        p = v.co.copy()
+        acc = Vector((0, 0, 0))
+        total = 0.0
+        for g in v.groups:
+            if g.weight <= 0:
+                continue
+            fam = family(names[g.group])
+            acc += FAMILY_FN[fam](p) * g.weight
+            total += g.weight
+        v.co = acc / total if total > 0 else f_vertical(p)
+    obj.data.update()
+
+
+def reshape_bones(arm):
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    for eb in arm.data.edit_bones:
+        fn = FAMILY_FN[family(eb.name)]
+        head, tail = eb.head.copy(), eb.tail.copy()
+        eb.head = fn(head)
+        eb.tail = (f_arm if eb.name.startswith('clavicle') else fn)(tail)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def pose_stance(arm):
+    pb = arm.pose.bones
+    for side, sgn in (('l', 1), ('r', -1)):
+        up = pb[f'upperarm_{side}']
+        up.rotation_mode = 'XYZ'
+        # bone local axes: Y along the bone; rotate in armature space then convert
+        rot = Matrix.Rotation(math.radians(sgn * ARM_DOWN), 4, 'Y') @ Matrix.Rotation(
+            math.radians(-ARM_FORWARD) * sgn, 4, 'Z'
+        )
+        set_world_rotation(arm, up, rot)
+        lo = pb[f'lowerarm_{side}']
+        set_world_rotation(arm, lo, Matrix.Rotation(math.radians(-ELBOW_BEND), 4, 'X') @ current_world_rot(arm, up))
+        th = pb[f'thigh_{side}']
+        set_world_rotation(arm, th, Matrix.Rotation(math.radians(-sgn * LEG_SPREAD), 4, 'Y'))
+        ft = pb[f'foot_{side}']
+        bpy.context.view_layer.update()
+        set_world_rotation(arm, ft, Matrix.Rotation(math.radians(sgn * TOE_OUT), 4, 'Z') @ current_world_rot(arm, th))
+        bpy.context.view_layer.update()
+        curl_fingers(arm, side)
+
+
+def tuck_thumb(arm, side):
+    """Turn the thumb in along the hand: the T-pose thumb sticks out sideways once the arm hangs."""
+    pb = arm.pose.bones
+    thumb = pb[f'thumb_01_{side}']
+    thumb.rotation_mode = 'XYZ'
+    tip = pb[f'thumb_04_leaf_{side}']
+    target_bone = pb[f'index_02_{side}']
+    best = None
+    for ax in range(-60, 61, 10):
+        for az in range(-60, 61, 10):
+            thumb.rotation_euler = (math.radians(ax), 0.0, math.radians(az))
+            bpy.context.view_layer.update()
+            target = arm.matrix_world @ target_bone.head
+            d = ((arm.matrix_world @ tip.tail) - target).length
+            if best is None or d < best[0]:
+                best = (d, ax, az)
+    thumb.rotation_euler = (math.radians(best[1]), 0.0, math.radians(best[2]))
+    bpy.context.view_layer.update()
+    print('THUMB', side, best)
+
+
+def curl_fingers(arm, side):
+    pb = arm.pose.bones
+    tip = pb[f'middle_04_leaf_{side}']
+
+    def tip_reach():
+        bpy.context.view_layer.update()
+        return abs((arm.matrix_world @ tip.tail).x)
+
+    before = tip_reach()
+    probe = pb[f'middle_01_{side}']
+    probe.rotation_mode = 'XYZ'
+    probe.rotation_euler.x = math.radians(FINGER_CURL)
+    sign = 1.0 if tip_reach() < before else -1.0
+    for finger in ('index', 'middle', 'ring', 'pinky'):
+        for seg, share in (('01', 0.8), ('02', 1.0), ('03', 0.8)):
+            bone = pb[f'{finger}_{seg}_{side}']
+            bone.rotation_mode = 'XYZ'
+            bone.rotation_euler.x = sign * math.radians(FINGER_CURL * share)
+    tuck_thumb(arm, side)
+    bpy.context.view_layer.update()
+    print('CURL', side, 'sign', sign, 'reach', round(before, 3), '->', round(tip_reach(), 3))
+
+
+def current_world_rot(arm, pose_bone):
+    bpy.context.view_layer.update()
+    m = pose_bone.matrix @ pose_bone.bone.matrix_local.inverted()
+    return m.to_3x3().to_4x4()
+
+
+def set_world_rotation(arm, pose_bone, rot):
+    """Rotate a pose bone so its armature-space transform is `rot` applied to its rest, about its own head."""
+    bpy.context.view_layer.update()
+    rest = pose_bone.bone.matrix_local
+    head_now = pose_bone.matrix.to_translation()
+    target = Matrix.Translation(head_now) @ rot.to_3x3().to_4x4() @ rest.to_3x3().to_4x4()
+    pose_bone.matrix = target
+    bpy.context.view_layer.update()
+
+
+def posed_arrays(obj):
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(dg)
+    mesh = ev.to_mesh()
+    mesh.calc_loop_triangles()
+    co = np.array([obj.matrix_world @ v.co for v in mesh.vertices], dtype=np.float32)
+    tris = np.array([t.vertices[:] for t in mesh.loop_triangles], dtype=np.int32)
+    ev.to_mesh_clear()
+    return co, tris
+
+
+def main():
+    bpy.ops.wm.read_homefile(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=SRC)
+    arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
+    if arm.animation_data:
+        arm.animation_data.action = None
+        for track in arm.animation_data.nla_tracks:
+            track.mute = True
+    for pb in arm.pose.bones:
+        pb.matrix_basis.identity()
+    bpy.context.view_layer.update()
+    for obj in list(bpy.data.objects):
+        if obj.type == 'MESH' and (obj.name.startswith('attire_') or obj.name.startswith('Icosphere')):
+            bpy.data.objects.remove(obj, do_unlink=True)
+    body, hair = bpy.data.objects['Body_m'], bpy.data.objects['Hair_m']
+    for obj in (body, hair):
+        reshape_mesh(obj)
+    reshape_bones(arm)
+    bpy.context.view_layer.update()
+    pose_stance(arm)
+    co, tris = posed_arrays(body)
+    hco, htris = posed_arrays(hair)
+    bone_names = [b.name for b in arm.data.bones]
+    pose_m = np.array([np.array(arm.pose.bones[n].matrix @ arm.data.bones[n].matrix_local.inverted()) for n in bone_names])
+    extra = {}
+    for key, obj in (('', body), ('h', hair)):
+        names = {g.index: g.name for g in obj.vertex_groups}
+        W = np.zeros((len(obj.data.vertices), len(bone_names)), np.float32)
+        for v in obj.data.vertices:
+            for g in v.groups:
+                if g.weight > 0 and names[g.group] in bone_names:
+                    W[v.index, bone_names.index(names[g.group])] = g.weight
+        W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+        extra[key + 'w'] = W
+        extra[key + 'rest'] = np.array([v.co[:] for v in obj.data.vertices], np.float32)
+        extra[key + 'polys'] = np.array([len(p.vertices) for p in obj.data.polygons], np.int32)
+        extra[key + 'loops'] = np.array([i for p in obj.data.polygons for i in p.vertices], np.int32)
+    np.savez_compressed(
+        f'{OUT}/stage_a.npz', co=co, tris=tris, hco=hco, htris=htris, bone_names=np.array(bone_names),
+        pose_m=pose_m, **extra,
+    )
+    bones = {}
+    for pb in arm.pose.bones:
+        bones[pb.name] = (tuple(arm.matrix_world @ pb.head), tuple(arm.matrix_world @ pb.tail))
+    np.save(f'{OUT}/stage_a_bones.npy', bones, allow_pickle=True)
+    bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/stage_a.blend')
+    print('STAGE_A verts', len(co), 'z', co[:, 2].min(), co[:, 2].max(), 'hair top', hco[:, 2].max())
+    for name in ('upperarm_l', 'lowerarm_l', 'hand_l', 'thigh_l', 'calf_l', 'foot_l', 'Head'):
+        h, t = bones[name]
+        print('BONE', name, np.round(h, 3), np.round(t, 3))
+
+
+if __name__ == '__main__':
+    main()

@@ -267,6 +267,42 @@ describe('rigged model assets', () => {
     expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).toContain('tambotoco_hero');
   });
 
+  it('gives Túpac Amaru his own m7 hero rig and preloads it', async () => {
+    expect(
+      unitModelAsset(UnitKind.RIFLEMAN, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'tupac_amaru', 'm7_tupac_amaru'),
+    ).toEqual({ asset: 'tupac_hero', variant: 'tupac_hero' });
+    // The tag only selects the hero in m7: the 1536 and 1572 Incas keep the shared rig.
+    expect(
+      unitModelAsset(UnitKind.RIFLEMAN, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'tupac_amaru', 'm_cusco_1536'),
+    ).toEqual({ asset: 'caral_worker', variant: 'inca_ranged_m' });
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA])).toContain('tupac_hero');
+
+    const file = fileURLToPath(new URL('../src/assets/models/tupac_amaru_hero.glb', import.meta.url));
+    const data = fs.readFileSync(file);
+    expect(data.byteLength).toBeLessThan(1_600_000);
+
+    // Node has no `self` and no image decoding; the loader only needs a texture object here.
+    const previousSelf = (globalThis as { self?: unknown }).self;
+    const textureLoad = THREE.TextureLoader.prototype.load;
+    (globalThis as { self?: unknown }).self = globalThis;
+    THREE.TextureLoader.prototype.load = function (_url, onLoad) {
+      const texture = new THREE.Texture();
+      onLoad?.(texture);
+      return texture;
+    };
+    try {
+      const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
+      const asset = await loadModelAssetFromData('tupac_hero', buffer);
+      for (const clip of ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A']) {
+        expect(asset.clipNames.has(clip), clip).toBe(true);
+      }
+    } finally {
+      THREE.TextureLoader.prototype.load = textureLoad;
+      if (previousSelf === undefined) delete (globalThis as { self?: unknown }).self;
+      else (globalThis as { self?: unknown }).self = previousSelf;
+    }
+  });
+
   it('resolves the longest Andean culture prefix and its palette', () => {
     expect(andeanCultureForVariant('inca_killke_soldier_f')).toBe('inca_killke');
     expect(andeanRoleForVariant('inca_killke_soldier_f')).toBe('soldier');
