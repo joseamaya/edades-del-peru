@@ -558,7 +558,10 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   so keys stay stable as stock changes. Vivienda and Chacra use the same action in the card and in the global shortcut. The tutorial
   writes `{key:buildHouse}` / `{key:buildFarm}` from `settings.hotkeys` instead of literal V/G, and its
   `highlight` selectors point at `[data-tutorial]` tokens on the concrete card (the HUD re-applies the pulse after
-  every command-panel rebuild). The field-card delivery button uses
+  every command-panel rebuild). The top bar refreshes on the 0.15 s HUD tick instead of every frame, names each
+  resource with its approximate per-minute income in the tooltip/`aria-label`, and turns the population counter
+  amber near the cap and red at it; alerts keep their 9 s lifetime while hovered or focused. The field-card
+  delivery button uses
   `SelectionController.deliveryGate` (a worker near the site and enough stock) and is disabled with the amount and
   the reason appended when it cannot run.
 - **Hero model chain**: `yarn models:hero` builds the male-only base hero, runs

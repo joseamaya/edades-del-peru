@@ -84,6 +84,7 @@ import { hasReplay, saveReplay } from '../game/replay';
 import { mountMatchStats } from './MatchStatsPanel';
 import { escapeHtml } from '../util/escapeHtml';
 import { tutorialTarget } from '../campaign/tutorialTargets';
+import { GameLoop } from '../core/GameLoop';
 import {
   COMMAND_SLOT_COUNT,
   HOTKEYS,
@@ -240,6 +241,8 @@ const CSS = /* css */ `
   .ed-res .res-val { color: var(--text); }
   .ed-res.res-low .res-val { color: var(--red); }
   #ed-pop { display: flex; align-items: center; gap: 5px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+  #ed-pop.near { color: var(--gold); }
+  #ed-pop.full { color: var(--red); }
   #ed-era { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; flex-shrink: 1; }
   #ed-era .era-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .ed-spacer { flex: 1 1 auto; min-width: 0; }
@@ -1007,17 +1010,47 @@ export class HUD {
     }
     const el = document.createElement('div');
     el.className = 'ed-alert' + (info.warn ? ' warn' : '');
-    el.innerHTML = `${info.icon} ${info.text}`;
+    el.textContent = `${info.icon} ${info.text}`;
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
     if (info.unitId !== undefined) el.dataset.unitId = String(info.unitId);
+    let timer = 0;
+    const dismiss = (): void => {
+      window.clearTimeout(timer);
+      el.remove();
+    };
     el.addEventListener('click', () => {
       if (info.unitId !== undefined) this.game.focusUnit(info.unitId);
       else this.game.camera.focusOn(info.x, info.z);
-      el.remove();
+      dismiss();
     });
+    this.activateOnKey(el, () => el.click());
     this.alertsEl.prepend(el);
     while (this.alertsEl.children.length > MAX_ALERTS) this.alertsEl.lastChild?.remove();
     this.pingMap(info.x, info.z);
-    setTimeout(() => el.remove(), 9000);
+    // The 9 s lifetime stops while the pointer or the focus is on the alert.
+    let remaining = 9000;
+    let startedAt = performance.now();
+    const pause = (): void => {
+      if (!timer) return;
+      window.clearTimeout(timer);
+      timer = 0;
+      remaining = Math.max(0, remaining - (performance.now() - startedAt));
+    };
+    const resume = (): void => {
+      if (timer || !el.isConnected) return;
+      if (remaining <= 0) {
+        dismiss();
+        return;
+      }
+      startedAt = performance.now();
+      timer = window.setTimeout(dismiss, remaining);
+    };
+    timer = window.setTimeout(dismiss, remaining);
+    el.addEventListener('mouseenter', pause);
+    el.addEventListener('mouseleave', resume);
+    el.addEventListener('focus', pause);
+    el.addEventListener('blur', resume);
   }
 
   private pingMap(x: number, z: number, discovery = false): void {
@@ -1037,7 +1070,13 @@ export class HUD {
       return;
     }
     this.hoverEl.style.display = 'block';
-    this.hoverEl.innerHTML = `<div class="h-title">${info.icon} ${info.title}</div><div class="h-sub">${info.detalle}</div>`;
+    const title = document.createElement('div');
+    title.className = 'h-title';
+    title.textContent = `${info.icon} ${info.title}`;
+    const sub = document.createElement('div');
+    sub.className = 'h-sub';
+    sub.textContent = info.detalle;
+    this.hoverEl.replaceChildren(title, sub);
     const off = 16;
     this.hoverEl.style.left = Math.min(x + off, window.innerWidth - 250) + 'px';
     this.hoverEl.style.top = Math.min(y + off, window.innerHeight - 74) + 'px';
@@ -1062,6 +1101,15 @@ export class HUD {
     return e;
   }
 
+  /** Enter/Space activate a role=button element, the keyboard equivalent of a click. */
+  private activateOnKey(el: HTMLElement, onActivate: () => void): void {
+    el.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      onActivate();
+    });
+  }
+
   private buildTopBar(): void {
     const top = this.el('div', 'ed-topbar');
     const logo = this.el('div', 'ed-logo');
@@ -1071,19 +1119,28 @@ export class HUD {
       const info = this.game.resourceInfo(k);
       const res = this.el('div', 'ed-res');
       res.id = 'ed-res-' + k;
+      res.title = info.name;
+      res.setAttribute('role', 'img');
+      res.setAttribute('aria-label', info.name);
       res.innerHTML = `<span class="res-icon">${info.icon}</span><span class="res-val">0</span>`;
       top.appendChild(res);
       this.resEls[k] = res;
     }
     this.popEl = this.el('div', '');
     this.popEl.id = 'ed-pop';
+    this.popEl.setAttribute('role', 'img');
+    this.popEl.setAttribute('aria-label', t('hud.topbar.popTip', { used: 0, cap: 0 }));
     this.popEl.innerHTML = `👥 <span>0/0</span>`;
     top.appendChild(this.popEl);
     this.idleEl = this.el('div', 'ed-idle', top);
     this.idleEl.id = 'ed-idle';
     this.idleEl.title = t('hud.topbar.idle');
+    this.idleEl.tabIndex = 0;
+    this.idleEl.setAttribute('role', 'button');
+    this.idleEl.setAttribute('aria-label', t('hud.topbar.idleAria', { count: 0 }));
     this.idleEl.innerHTML = `👷 <span class="idle-val">0</span>`;
     this.idleEl.addEventListener('click', () => this.game.cycleIdleWorker());
+    this.activateOnKey(this.idleEl, () => this.game.cycleIdleWorker());
     this.eraEl = this.el('div', '');
     this.eraEl.id = 'ed-era';
     this.eraDot = this.el('span', 'era-dot');
@@ -1094,14 +1151,16 @@ export class HUD {
     top.appendChild(this.el('div', 'ed-spacer'));
     const speed = this.el('div', '');
     speed.id = 'ed-speed';
-    for (const s of [0.5, 1, 2, 3]) {
+    speed.setAttribute('role', 'group');
+    speed.setAttribute('aria-label', t('hud.topbar.speedGroup'));
+    for (const s of GameLoop.SPEEDS) {
       const btn = this.el('button', 'speed-btn') as HTMLButtonElement;
-      btn.textContent = s === 0.5 ? '½' : String(s) + '×';
-      btn.addEventListener('click', () => {
-        this.game.loop.speed = s;
-        this.refreshSpeed();
-      });
-      if (s === 1) btn.classList.add('active');
+      const label = this.speedLabel(s);
+      btn.dataset.speed = String(s);
+      btn.textContent = label;
+      btn.title = t('hud.topbar.speedAria', { speed: label });
+      btn.setAttribute('aria-label', t('hud.topbar.speedAria', { speed: label }));
+      btn.addEventListener('click', () => this.setSpeed(s));
       speed.appendChild(btn);
     }
     top.appendChild(speed);
@@ -1109,6 +1168,7 @@ export class HUD {
     this.pauseBtn.id = 'ed-pause-btn';
     this.pauseBtn.textContent = '⏸';
     this.pauseBtn.title = t('hud.topbar.pauseTitle');
+    this.pauseBtn.setAttribute('aria-label', t('hud.topbar.pauseTitle'));
     this.pauseBtn.setAttribute('aria-pressed', 'false');
     this.pauseBtn.addEventListener('click', () => this.game.togglePause());
     top.appendChild(this.pauseBtn);
@@ -1116,15 +1176,27 @@ export class HUD {
     menuBtn.textContent = t('hud.topbar.menu');
     menuBtn.addEventListener('click', () => this.showPauseMenu());
     top.appendChild(menuBtn);
-    this.refreshSpeed();
+    this.syncSpeed();
   }
 
-  private refreshSpeed(): void {
+  private speedLabel(speed: number): string {
+    return speed === 0.5 ? '½' : `${speed}×`;
+  }
+
+  setSpeed(speed: number): void {
+    this.game.loop.setSpeed(speed);
+    this.syncSpeed();
+  }
+
+  /** Paint the loop's current speed on the buttons (also after a keyboard or `?speed=` change). */
+  syncSpeed(): void {
     this.shownSpeed = this.game.loop.speed;
     const btns = this.root.querySelectorAll<HTMLButtonElement>('#ed-speed .speed-btn');
-    btns.forEach((b) =>
-      b.classList.toggle('active', (b.textContent === '½' ? 0.5 : parseFloat(b.textContent!)) === this.game.loop.speed),
-    );
+    btns.forEach((b) => {
+      const active = Number(b.dataset.speed) === this.game.loop.speed;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   }
 
   private buildBottom(): void {
@@ -1422,7 +1494,7 @@ export class HUD {
       // An open row focuses its ring when clicked; a finished one only stays in the archive.
       const focus =
         open && mis.hasGroundMarker(row.def.id) ? ` data-obj="${row.def.id}" tabindex="0" role="button"` : '';
-      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${title}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
+      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(title)}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
     };
     const main = current.filter((row) => !row.def.optional);
     const bonus = current.filter((row) => row.def.optional);
@@ -1783,6 +1855,7 @@ export class HUD {
       this.pauseBtn.textContent = p ? '▶' : '⏸';
       this.pauseBtn.setAttribute('aria-pressed', String(p));
       this.pauseBtn.title = t(p ? 'hud.topbar.resumeTitle' : 'hud.topbar.pauseTitle');
+      this.pauseBtn.setAttribute('aria-label', this.pauseBtn.title);
     }
     const existing = document.getElementById('ed-paused');
     if (existing) existing.remove();
@@ -4291,6 +4364,79 @@ export class HUD {
 
   // --- update ---
 
+  /** One snapshot per second of the player's stock, for the per-minute estimate in the tooltip. */
+  private resourceHistory: { at: number; values: Resources }[] = [];
+  private eraKey = '';
+
+  /**
+   * Top bar: resources with their income estimate, the population warning and the era.
+   * Called from the 0.15 s tick instead of rewriting the DOM on every frame.
+   */
+  private refreshTopBar(): void {
+    const p = this.game.players[0];
+    if (!p) return;
+    const now = performance.now();
+    const last = this.resourceHistory[this.resourceHistory.length - 1];
+    if (!last || now - last.at >= 1000) {
+      this.resourceHistory.push({ at: now, values: { ...p.resources } });
+      if (this.resourceHistory.length > 61) this.resourceHistory.shift();
+    }
+    const first = this.resourceHistory[0];
+    const seconds = first ? (now - first.at) / 1000 : 0;
+    // Resources unavailable in the match (e.g. Stone without a Quarry or quarry nodes, Silver in Caral).
+    const stoneOff = !this.game.canBuildKind(BuildingKind.REFINERY) && !this.resourceOnMap('well');
+    const silverOff = !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0;
+    for (const k of RESOURCE_KEYS) {
+      const el = this.resEls[k];
+      const val = Math.floor(p.resources[k]);
+      const span = el.querySelector('.res-val')!;
+      const text = formatNumber(val);
+      if (span.textContent !== text) span.textContent = text;
+      const unavailable = (k === 'stone' && stoneOff) || (k === 'silver' && silverOff);
+      el.classList.toggle('res-unavailable', unavailable);
+      // A resource the map does not have is dimmed, never red: zero silver in Caral is not a shortage.
+      el.classList.toggle('res-low', !unavailable && val < 30);
+      // Gross income: only increases between samples, so spending does not read as a negative rate.
+      let gained = 0;
+      if (seconds > 5) {
+        for (let i = 1; i < this.resourceHistory.length; i++) {
+          const previous = this.resourceHistory[i - 1]!.values[k];
+          const current = this.resourceHistory[i]!.values[k];
+          if (current > previous) gained += current - previous;
+        }
+      }
+      const rate = seconds > 5 ? (gained / seconds) * 60 : 0;
+      const rateText = rate >= 1 ? t('hud.topbar.rate', { sign: '+', rate: Math.round(rate) }) : '';
+      const tip = t('hud.topbar.resourceTip', { name: this.game.resourceInfo(k).name, value: text, rate: rateText });
+      if (el.title !== tip) {
+        el.title = tip;
+        el.setAttribute('aria-label', tip);
+      }
+    }
+    const used = p.populationUsed;
+    const cap = p.populationCap;
+    const popText = `${used}/${cap}`;
+    const popSpan = this.popEl.querySelector('span')!;
+    if (popSpan.textContent !== popText) popSpan.textContent = popText;
+    const popTip = t('hud.topbar.popTip', { used, cap });
+    if (this.popEl.title !== popTip) {
+      this.popEl.title = popTip;
+      this.popEl.setAttribute('aria-label', popTip);
+    }
+    const ratio = cap > 0 ? used / cap : 0;
+    this.popEl.classList.toggle('near', ratio >= 0.85 && used < cap);
+    this.popEl.classList.toggle('full', used >= cap);
+    const period = getPeriod(this.game.settings.period);
+    const hasNote = !!this.game.mission?.def.periodNote;
+    const eraKey = `${period.name}|${hasNote ? '' : period.dates}|${p.era}`;
+    if (this.eraKey !== eraKey) {
+      this.eraKey = eraKey;
+      this.eraEl.querySelector('.era-name')!.textContent = period.name;
+      this.eraEl.querySelector('.era-dates')!.textContent = hasNote ? '' : ` · ${period.dates}`;
+      this.eraDot.style.background = `#${ERA_COLORS[p.era].toString(16).padStart(6, '0')}`;
+    }
+  }
+
   update(dt: number, time: number): void {
     void time;
     this.updateAcc += dt;
@@ -4317,36 +4463,15 @@ export class HUD {
     } else {
       this.objPanelEl.style.display = 'none';
     }
-    const p = this.game.players[0];
-    if (p) {
-      // resources unavailable in the match (e.g. Stone without a Quarry or quarry nodes, Silver in Caral)
-      const stoneOff = !this.game.canBuildKind(BuildingKind.REFINERY) && !this.resourceOnMap('well');
-      const silverOff = !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0;
-      for (const k of RESOURCE_KEYS) {
-        const el = this.resEls[k];
-        const val = Math.floor(p.resources[k]);
-        const span = el.querySelector('.res-val')!;
-        const text = formatNumber(val);
-        if (span.textContent !== text) span.textContent = text;
-        const unavailable = (k === 'stone' && stoneOff) || (k === 'silver' && silverOff);
-        el.classList.toggle('res-unavailable', unavailable);
-        // A resource the map does not have is dimmed, never red: zero silver in Caral is not a shortage.
-        el.classList.toggle('res-low', !unavailable && val < 30);
-      }
-      this.popEl.querySelector('span')!.textContent = `${p.populationUsed}/${p.populationCap}`;
-      const period = getPeriod(this.game.settings.period);
-      const hasNote = !!this.game.mission?.def.periodNote;
-      this.eraEl.querySelector('.era-name')!.textContent = period.name;
-      this.eraEl.querySelector('.era-dates')!.textContent = hasNote ? '' : ` · ${period.dates}`;
-      this.eraDot.style.background = `#${ERA_COLORS[p.era].toString(16).padStart(6, '0')}`;
-    }
     if (this.updateAcc > 0.15) {
       this.updateAcc = 0;
+      this.refreshTopBar();
       const idle = this.game.idleWorkerIds().length;
       this.idleEl.querySelector('.idle-val')!.textContent = String(idle);
       this.idleEl.classList.toggle('none', idle === 0);
+      this.idleEl.setAttribute('aria-label', t('hud.topbar.idleAria', { count: idle }));
       // `?speed=` (and any other outside change) must light the matching button.
-      if (this.shownSpeed !== this.game.loop.speed) this.refreshSpeed();
+      if (this.shownSpeed !== this.game.loop.speed) this.syncSpeed();
       this.renderBottomIfChanged();
       this.updateBottomProgress();
       this.renderMinimap();
