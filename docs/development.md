@@ -575,9 +575,11 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
 - **Túpac Amaru hero (m7)**: `scripts/blender/build_tupac_tripo_hero.py` starts from a Tripo sculpt of the
   reference sheet (a 50 MB GLB with four figures, not tracked). Stage 1 (`-- --src=<tripo.glb>`) keeps the front
   figure, turns it to -Y at the shared body's height, decimates it to 14k tris and bakes its 4K maps onto one
-  1024 px colour + normal atlas (`review/tupac_tripo/stage1.blend`). Stage 2 (`yarn models:tupac`) fits the shared
-  65-bone skeleton to the arms-down sculpt, weights it with bone heat on a voxel proxy (hair kept off the arms,
-  coat tails shared with the pelvis), inverse-skins it into the T rest so the shared clips play unchanged, and
+  1024 px colour + normal atlas (`review/tupac_tripo/stage1.blend`). Stage 2 (`yarn models:tupac`) gives the shared
+  65-bone skeleton the sculpt's proportions (knee and ankle from where the white stockings start and end, wrists
+  from the lace cuffs, hands from the skin below them; only bone lengths change, so the clips still apply), poses
+  it into the sculpt's stance (spine lean, arms down, toes out), weights it with bone heat on a voxel proxy (hair kept off the arms,
+  coat tails shared with the pelvis, coat beside the hands kept on the torso), inverse-skins it into the T rest so the shared clips play unchanged, and
   exports `src/assets/models/tupac_amaru_hero.glb` (meshopt, ~1.3 MB). The m7 unit tagged `tupac_amaru` uses it
   (`TUPAC_HERO_ASSET_ID`). The outfit is a presentation reconstruction from a reference sheet: the 1780 rebels'
   dress is not documented (`docs/historia/atuendos.md`), and the face is a representation, not a portrait.

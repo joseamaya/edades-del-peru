@@ -22,7 +22,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 HERO_SRC = os.path.join(ROOT, 'src/assets/models/tambotoco_hero.glb')
@@ -257,34 +257,219 @@ def aim_bone(arm, name, target_dir):
     bpy.context.view_layer.update()
 
 
-def fit_pose(arm, co):
-    """Pose the shared skeleton into the figure's arms-down stance from mesh landmarks."""
-    report = {}
+def vertex_colours(obj):
+    """Mean baked colour per vertex: white stockings and cuffs, skin, against the dark cloth."""
+    me = obj.data
+    image = next(img for img in bpy.data.images if img.name.startswith('Tupac_color'))
+    w, h = image.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    image.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    uv = np.empty(len(me.loops) * 2)
+    me.uv_layers[0].data.foreach_get('uv', uv)
+    uv = uv.reshape(-1, 2)
+    vi = np.empty(len(me.loops), dtype=np.int64)
+    me.loops.foreach_get('vertex_index', vi)
+    rgb = px[np.clip((uv[:, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1), :3]
+    total = np.zeros((len(me.vertices), 3))
+    count = np.zeros(len(me.vertices))
+    np.add.at(total, vi, rgb)
+    np.add.at(count, vi, 1)
+    return total / np.maximum(count, 1)[:, None]
+
+
+def band_centre(co, mask, z, half=0.02):
+    pts = co[mask & (np.abs(co[:, 2] - z) < half)]
+    return pts.mean(axis=0) if len(pts) else None
+
+
+def landmarks(low):
+    """Joint positions of the sculpt, from its silhouette and its baked colours.
+
+    Knee: the breeches end just below it, where the white stocking starts. Ankle: the top of the
+    shoe, where the stocking ends. Hip: the crotch plus a hand's width. Shoulder: where the chest
+    band narrows into the neck. Wrist: a hand above the fingertips of the hanging arm.
+    """
+    co = mesh_coords(low)
+    rgb = vertex_colours(low)
+    lum = rgb.mean(axis=1)
+    skin = (rgb[:, 0] - rgb[:, 2] > 0.1) & (rgb[:, 0] > rgb[:, 1]) & (lum > 0.15) & (lum < 0.6)
+    lm = {}
     for side, sign in (('l', 1.0), ('r', -1.0)):
-        shoulder = arm.pose.bones[f'upperarm_{side}'].head
-        # The hanging arm: outside the torso, between hip and shoulder; the wrist is its lowest band.
-        arm_pts = co[(sign * co[:, 0] > 0.2) & (co[:, 2] > 0.75) & (co[:, 2] < 1.45)]
-        low_z = arm_pts[:, 2].min()
-        hand = arm_pts[arm_pts[:, 2] < low_z + 0.1].mean(axis=0)
-        elbow_band = arm_pts[np.abs(arm_pts[:, 2] - (shoulder.z + hand[2]) / 2) < 0.04]
-        elbow = elbow_band.mean(axis=0) if len(elbow_band) else (np.array(shoulder) + hand) / 2
-        aim_bone(arm, f'upperarm_{side}', Vector(elbow) - shoulder)
-        lower = arm.pose.bones[f'lowerarm_{side}']
-        aim_bone(arm, f'lowerarm_{side}', Vector(hand) - lower.head)
-        report[side] = (tuple(np.round(elbow, 3)), tuple(np.round(hand, 3)))
-        # Legs: aim hip to ankle; the ankle is the centre of the shoe's top band on that side.
-        leg = co[(sign * co[:, 0] > 0.0) & (co[:, 2] < 0.16) & (co[:, 2] > 0.08)]
-        ankle = leg.mean(axis=0)
-        thigh = arm.pose.bones[f'thigh_{side}']
-        aim_bone(arm, f'thigh_{side}', Vector(ankle) - thigh.head)
-        report[f'ankle_{side}'] = tuple(np.round(ankle, 3))
-    print('FIT', report)
+        leg = (sign * co[:, 0] > 0.03) & (np.abs(co[:, 0]) < 0.3) & (co[:, 2] < 0.75)
+        zs = np.arange(0.06, 0.6, 0.01)
+        bright = [z for z in zs if (sel := leg & (np.abs(co[:, 2] - z) < 0.012)).sum() and lum[sel].mean() > 0.4]
+        stocking_top, stocking_bottom = max(bright), min(bright)
+        knee_z = stocking_top + 0.05
+        ankle_z = stocking_bottom - 0.03
+        lm[f'knee_{side}'] = band_centre(co, leg, knee_z, 0.03)
+        lm[f'ankle_{side}'] = band_centre(co, leg, ankle_z, 0.025)
+        lm[f'knee_{side}'][2] = knee_z
+        lm[f'ankle_{side}'][2] = ankle_z
+        shoe = co[leg & (co[:, 2] < 0.07)][:, :2]
+        shoe = shoe - shoe.mean(axis=0)
+        _, vecs = np.linalg.eigh(np.cov(shoe.T))
+        toe = vecs[:, 1] if vecs[1, 1] < 0 else -vecs[:, 1]
+        lm[f'toe_{side}'] = toe
+    # The coat hides the hips and the hair widens the neck band, so both come from proportions:
+    # the thigh 1.15 times the shin (femur to tibia, joint to joint; it puts the hips a hand below the
+    # sash), and the shoulder joint as far below the headband as on the
+    # shared body (0.29 m).
+    shin = np.mean([lm[f'knee_{x}'][2] - lm[f'ankle_{x}'][2] for x in ('l', 'r')])
+    lm['hip_z'] = np.mean([lm[f'knee_{x}'][2] for x in ('l', 'r')]) + 1.15 * shin
+    lm['head_c'] = band_centre(co, np.ones(len(co), bool), 1.72, 0.02)
+    lm['shoulder_z'] = lm['head_c'][2] - 0.29
+    # Wrist: the white lace cuff. Hand: the skin just below it (the coat beside it is not the hand).
+    for side, sign in (('l', 1.0), ('r', -1.0)):
+        cuff = (lum > 0.55) & (sign * co[:, 0] > 0.18) & (co[:, 2] > 0.7) & (co[:, 2] < 1.2)
+        wrist = co[cuff].mean(axis=0)
+        wrist[2] -= 0.02
+        near = np.linalg.norm(co[:, :2] - wrist[:2], axis=1) < 0.12
+        hand = co[skin & near & (co[:, 2] < wrist[2]) & (co[:, 2] > wrist[2] - 0.25)]
+        lm[f'wrist_{side}'] = wrist
+        lm[f'hand_{side}'] = hand.mean(axis=0)
+        lm[f'arm_len_{side}'] = (lm['shoulder_z'] - wrist[2]) + 0.02
+    # Posture: pelvis band centre to the headband ring centre.
+    torso = np.abs(co[:, 0]) < 0.16
+    lm['pelvis_c'] = band_centre(co, torso, lm['hip_z'] + 0.05, 0.03)
+    print('LANDMARKS', {k: np.round(v, 3).tolist() if hasattr(v, '__len__') else round(float(v), 3) for k, v in lm.items()})
+    return lm
+
+
+def refit_rest(arm, lm):
+    """Give the shared skeleton the sculpt's proportions, keeping every bone's rest direction.
+
+    Only lengths and offsets change, so each clip (rotations relative to the rest) still plays: the
+    knees bend at the sculpt's knees, the elbows at its elbows. Feet keep their ground contact.
+    """
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = arm.data.edit_bones
+    old = {b.name: (b.head.copy(), b.tail.copy()) for b in eb}
+    vec = {n: t - h for n, (h, t) in old.items()}
+    off = {b.name: (old[b.name][0] - old[b.parent.name][1]) if b.parent else old[b.name][0].copy() for b in eb}
+
+    def layout(spine_scale):
+        heads = {}
+        tails = {}
+
+        def walk(b):
+            head = (tails[b.parent.name] + off[b.name]) if b.parent else off[b.name]
+            heads[b.name] = head
+            tails[b.name] = head + vec_new(b.name, spine_scale)
+            for child in b.children:
+                walk(child)
+
+        walk(eb['root'])
+        return heads, tails
+
+    lengths = {}
+    hip_z = lm['hip_z']
+    for side in ('l', 'r'):
+        knee_z = (lm[f'knee_{side}'][2])
+        ankle_z = lm[f'ankle_{side}'][2]
+        lengths[f'thigh_{side}'] = (hip_z - knee_z) / abs(vec[f'thigh_{side}'].z) * vec[f'thigh_{side}'].length
+        lengths[f'calf_{side}'] = (knee_z - ankle_z) / abs(vec[f'calf_{side}'].z) * vec[f'calf_{side}'].length
+        # The arm hangs nearly straight: its shoulder-to-wrist drop is its length, split like the rig's.
+        upper, lower = vec[f'upperarm_{side}'].length, vec[f'lowerarm_{side}'].length
+        reach = lm[f'arm_len_{side}']
+        lengths[f'upperarm_{side}'] = reach * upper / (upper + lower)
+        lengths[f'lowerarm_{side}'] = reach * lower / (upper + lower)
+    spine_bones = ('pelvis', 'spine_01', 'spine_02', 'spine_03')
+
+    def vec_new(name, spine_scale):
+        if name in lengths:
+            return vec[name].normalized() * lengths[name]
+        if name in spine_bones:
+            return vec[name] * spine_scale
+        return vec[name]
+
+    # Pelvis height puts the hips at hip_z; then the spine stretches until the shoulders reach theirs.
+    thigh_off = off['thigh_l'].z
+    lo_s, hi_s = 0.5, 1.8
+    for _ in range(40):
+        s = (lo_s + hi_s) / 2
+        off['pelvis'] = Vector((off['pelvis'].x, off['pelvis'].y, 0))
+        root_tail = old['root'][1]
+        pelvis_head_z = hip_z - thigh_off - vec['pelvis'].z * s
+        off['pelvis'].z = pelvis_head_z - root_tail.z
+        heads, tails = layout(s)
+        if heads['upperarm_l'].z < lm['shoulder_z']:
+            lo_s = s
+        else:
+            hi_s = s
+    heads, tails = layout(s)
+    # Feet: the foot runs from the new ankle down to its old ground contact.
+    for side in ('l', 'r'):
+        tails[f'foot_{side}'] = old[f'foot_{side}'][1].copy()
+        for name in (f'ball_{side}', f'ball_leaf_{side}'):
+            heads[name] = old[name][0].copy()
+            tails[name] = old[name][1].copy()
+    for b in eb:
+        b.use_connect = False
+    for b in eb:
+        b.head = heads[b.name]
+        b.tail = tails[b.name]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print('REFIT spine x%.3f' % s, {n: round(lengths[n], 3) for n in lengths},
+          'hip', round(heads['thigh_l'].z, 3), 'shoulder', round(heads['upperarm_l'].z, 3))
+
+
+def rotate_pose_bone(arm, name, quat):
+    pbone = arm.pose.bones[name]
+    bpy.context.view_layer.update()
+    mat = pbone.matrix.copy()
+    loc = mat.to_translation()
+    rot = quat.to_matrix().to_4x4() @ mat.to_3x3().to_4x4()
+    rot.translation = loc
+    pbone.matrix = rot
+    bpy.context.view_layer.update()
+
+
+def fit_pose(arm, low, lm):
+    """Pose the refitted skeleton into the sculpt's stance: posture, arms down, legs and feet."""
+    co = mesh_coords(low)
+    # Posture: lean the spine so pelvis-to-head matches the sculpt (it stands a little back).
+    bpy.context.view_layer.update()
+    pb = arm.pose.bones
+    skel = (pb['Head'].head + Vector((0, 0, 1.72 - pb['Head'].head.z))) - pb['pelvis'].head
+    sculpt = Vector(lm['head_c']) - Vector(lm['pelvis_c'])
+    lean = skel.normalized().rotation_difference(sculpt.normalized())
+    angle = lean.angle
+    for name in ('spine_01', 'spine_02', 'spine_03'):
+        rotate_pose_bone(arm, name, Quaternion(lean.axis, angle / 3))
+    for side in ('l', 'r'):
+        aim_bone(arm, f'upperarm_{side}', Vector(lm[f'wrist_{side}']) - pb[f'upperarm_{side}'].head)
+        # Elbow: the arm's own centre halfway down, then the forearm to the wrist.
+        upper = pb[f'upperarm_{side}']
+        # Only vertices near the shoulder-wrist line: the flared coat beside the arm is not the sleeve.
+        a_ = np.array(upper.head)
+        b_ = np.array(lm[f'wrist_{side}'])
+        limb = np.array([segment_distance(p, a_, b_) < 0.09 for p in co])
+        elbow = band_centre(co, limb, upper.tail.z, 0.03)
+        if elbow is not None:
+            aim_bone(arm, f'upperarm_{side}', Vector(elbow) - upper.head)
+        aim_bone(arm, f'lowerarm_{side}', Vector(lm[f'wrist_{side}']) - pb[f'lowerarm_{side}'].head)
+        aim_bone(arm, f'hand_{side}', Vector(lm[f'hand_{side}']) - pb[f'hand_{side}'].head)
+        aim_bone(arm, f'thigh_{side}', Vector(lm[f'knee_{side}']) - pb[f'thigh_{side}'].head)
+        aim_bone(arm, f'calf_{side}', Vector(lm[f'ankle_{side}']) - pb[f'calf_{side}'].head)
+        # Toes out: turn the foot about the vertical to the shoe's own direction.
+        foot = pb[f'ball_{side}']
+        cur = foot.tail - foot.head
+        cur2 = Vector((cur.x, cur.y, 0)).normalized()
+        toe = Vector((lm[f'toe_{side}'][0], lm[f'toe_{side}'][1], 0)).normalized()
+        rotate_pose_bone(arm, f'foot_{side}', cur2.rotation_difference(toe))
+    print('FIT lean deg %.1f' % math.degrees(angle))
 
 
 NON_DEFORM = ('root', '_leaf', 'index_', 'middle_', 'ring_', 'pinky_', 'thumb_')
 
 
 ARM_BONES = ('clavicle_', 'upperarm_', 'lowerarm_', 'hand_')
+# Sleeve radius around each arm bone (fitted pose); farther than this is coat, not arm.
+LIMB_RADIUS = {'upperarm': 0.13, 'lowerarm': 0.115}
 
 
 def segment_distance(point, head, tail):
@@ -304,7 +489,13 @@ def fix_cloth_weights(low, rest):
     bones = {b.name: (np.array(b.head_local), np.array(b.tail_local)) for b in rest.data.bones}
     pelvis = groups['pelvis']
     spine = groups['spine_03']
-    hair_fixed = coat_fixed = 0
+    # The hand bone is only the palm root: the fingers reach about 0.22 m past it.
+    hand_reach = {}
+    for side in ('l', 'r'):
+        head, tail = bones[f'hand_{side}']
+        direction = (tail - head) / np.linalg.norm(tail - head)
+        hand_reach[side] = (head, head + direction * 0.22)
+    hair_fixed = coat_fixed = arm_fixed = 0
     for vert in low.data.vertices:
         co = np.array(vert.co)
         weights = {low.vertex_groups[e.group].name: e.weight for e in vert.groups}
@@ -316,20 +507,35 @@ def fix_cloth_weights(low, rest):
                         groups[name].remove([vert.index])
                 spine.add([vert.index], weights.get('spine_03', 0.0) + moved, 'REPLACE')
                 hair_fixed += 1
-        if 0.5 < co[2] < 1.0:
+        # The coat beside a hanging hand is not the hand: anything well away from the arm's bones
+        # follows the torso at its height instead.
+        side = 'l' if co[0] > 0 else 'r'
+        palm, tip = hand_reach[side]
+        in_hand = segment_distance(co, palm, tip) <= 0.11
+        for name, w in list(weights.items()):
+            radius = LIMB_RADIUS.get(name.rsplit('_', 1)[0])
+            if radius is None or w <= 0 or in_hand or segment_distance(co, *bones[name]) <= radius:
+                continue
+            torso = 'pelvis' if co[2] < 1.0 else 'spine_01' if co[2] < 1.15 else 'spine_02'
+            groups[name].remove([vert.index])
+            weights.pop(name)
+            weights[torso] = weights.get(torso, 0.0) + w
+            groups[torso].add([vert.index], weights[torso], 'REPLACE')
+            arm_fixed += 1
+        if 0.4 < co[2] < 1.05:
             for side in ('l', 'r'):
                 name = f'thigh_{side}'
                 w = weights.get(name, 0.0)
                 if w <= 0:
                     continue
                 dist = segment_distance(co, *bones[name])
-                share = min(1.0, max(0.0, (dist - 0.1) / 0.08)) * 0.7
+                share = min(1.0, max(0.0, (dist - 0.075) / 0.05)) * 0.92
                 if share > 0:
                     groups[name].add([vert.index], w * (1 - share), 'REPLACE')
                     pelvis.add([vert.index], weights.get('pelvis', 0.0) + w * share, 'REPLACE')
                     weights['pelvis'] = weights.get('pelvis', 0.0) + w * share
                     coat_fixed += 1
-    print('CLOTH hair verts', hair_fixed, 'coat verts', coat_fixed)
+    print('CLOTH hair verts', hair_fixed, 'coat verts', coat_fixed, 'off-arm verts', arm_fixed)
 
 
 def weight_by_proxy(low, arm):
@@ -437,11 +643,13 @@ def stage2():
     bpy.ops.wm.open_mainfile(filepath=os.path.join(REVIEW, 'stage1.blend'))
     low = bpy.data.objects['GEO-Tupac_Body']
     arm = import_shared_rig()
+    lm = landmarks(low)
+    refit_rest(arm, lm)
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = arm
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='POSE')
-    fit_pose(arm, mesh_coords(low))
+    fit_pose(arm, low, lm)
     bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(REVIEW, 'stage2_fit.blend'))
     weight_by_proxy(low, arm)
