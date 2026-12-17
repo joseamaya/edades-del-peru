@@ -98,6 +98,7 @@ export function showSharedHumanoidBody(root: THREE.Object3D, male: boolean): voi
   show('attire_skirt_chasqui_f', false);
   show('attire_belt_chasqui', false);
   show('attire_sash', false);
+  show('attire_sash_m', false);
   show('attire_headband', false);
   show('attire_mantle', false);
   show('attire_canteen', false);

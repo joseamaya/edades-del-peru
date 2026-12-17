@@ -1220,6 +1220,7 @@ describe('rigged model assets', () => {
         'attire_skirt_chasqui_f',
         'attire_wrap_m',
         'attire_sash',
+        'attire_sash_m',
         'attire_belt_chasqui',
       ]),
     );

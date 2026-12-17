@@ -366,7 +366,13 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   show('attire_skirt_f', !male && !chasqui);
   show('attire_skirt_chasqui_f', !male && chasqui);
   show('attire_wrap_m', male);
-  show('attire_sash', !chasqui && !andean);
+  // Each body has its own sash, fitted to its tunic. Andean cultures wear it in the lower garment's colour,
+  // as the skirt's or wrap's waistband: the tunic hem tucks under it, and without it the open top of the
+  // skirt showed. A soldier with a culture belt keeps that belt instead.
+  const sashName = male ? 'attire_sash_m' : 'attire_sash';
+  const sash = !chasqui && !(andean && role === 'soldier' && spec?.belt);
+  show('attire_sash', !male && sash);
+  show('attire_sash_m', male && sash);
   show('attire_belt_chasqui', chasqui);
   root.updateMatrixWorld(true);
 
@@ -376,6 +382,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   if (palette) {
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', palette.primary);
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', palette.secondary);
+    // The waistband: the lower garment's rendered colour, a shade darker where the cloth is rolled.
+    tintGarment(
+      sashName,
+      new THREE.Color(tintedCotton(new THREE.Color(palette.secondary))).multiplyScalar(0.82).getHex(),
+    );
   }
   // Undyed native cotton in its natural shades: the tunic and the lower garment are picked independently,
   // cycling through the 16 pairs as workers are dressed (presentation only; no simulation input).
@@ -399,6 +410,10 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const lowerShade = (Math.floor(n / shades) + 1 + n) % shades;
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', VILLAGER_UNDYED_SHADES[tunicShade]);
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', VILLAGER_UNDYED_SHADES[lowerShade]);
+    tintGarment(
+      sashName,
+      new THREE.Color(tintedCotton(new THREE.Color(VILLAGER_UNDYED_SHADES[lowerShade]))).multiplyScalar(0.82).getHex(),
+    );
     shadeKey = `|undyed${tunicShade}${lowerShade}`;
   }
 

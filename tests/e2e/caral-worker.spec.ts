@@ -33,7 +33,8 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     const male = String(worker.rig.variantId).endsWith('_m');
     const tunic = male ? 'attire_tunic_m' : 'attire_tunic_f';
     const lower = male ? 'attire_wrap_m' : 'attire_skirt_f';
-    const attire = [tunic, lower, 'attire_sash', 'attire_headband', 'attire_carry', 'attire_tool'].map(
+    const sash = male ? 'attire_sash_m' : 'attire_sash';
+    const attire = [tunic, lower, sash, 'attire_headband', 'attire_carry', 'attire_tool'].map(
       (name) => !!worker.rig.root.getObjectByName(name),
     );
     // The proportion pass scales the head 1.12 around its bone pivot (female ~0.284 m, male ~0.269 m in the
@@ -81,7 +82,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
           const flags = shadows(name);
           return !!flags && flags.cast && flags.receive;
         }) &&
-        [tunic, lower, 'attire_sash'].every((name) => {
+        [tunic, lower, male ? 'attire_sash_m' : 'attire_sash'].every((name) => {
           const flags = shadows(name);
           return !!flags && !flags.cast && !flags.receive;
         }),

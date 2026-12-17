@@ -43,7 +43,7 @@ test('the Inca scout uses the chasqui rigged set for both genders', async ({ pag
           skirt: visible(unit, 'attire_skirt_f'),
           chasquiSkirt: visible(unit, 'attire_skirt_chasqui_f'),
           wrap: visible(unit, 'attire_wrap_m'),
-          sash: visible(unit, 'attire_sash'),
+          sash: visible(unit, 'attire_sash') || visible(unit, 'attire_sash_m'),
           belt: visible(unit, 'attire_belt_chasqui'),
           mantle: visible(unit, 'attire_mantle'),
           tool: visible(unit, 'attire_tool'),

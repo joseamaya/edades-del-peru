@@ -615,6 +615,78 @@ try {
         }
       };
 
+      /**
+       * Pulls the open edges of a body-derived shell (neck, sleeves, hem) down to `gap` above the body they
+       * were offset from and smooths each edge loop. The clipped edges followed the body triangles and, standing
+       * a full offset off the skin, read as torn cloth with a lip; a skirt crossing the hem showed through it as
+       * shards. Tucked, the edge meets the (cloth-painted) body and slips under the next garment.
+       */
+      const tuckBorders = (p, n, under, indices, gap) => {
+        const count = p.length / 3;
+        const key = (i) =>
+          `${Math.round(under[i * 3] * 1e4)},${Math.round(under[i * 3 + 1] * 1e4)},${Math.round(under[i * 3 + 2] * 1e4)}`;
+        const keys = Array.from({ length: count }, (_, i) => key(i));
+        const edges = new Map();
+        for (let t = 0; t < indices.length; t += 3) {
+          for (let e = 0; e < 3; e++) {
+            const a = keys[indices[t + e]];
+            const b = keys[indices[t + ((e + 1) % 3)]];
+            if (a === b) continue;
+            const k = a < b ? `${a}|${b}` : `${b}|${a}`;
+            edges.set(k, (edges.get(k) ?? 0) + 1);
+          }
+        }
+        const neighbours = new Map();
+        for (const [k, uses] of edges) {
+          if (uses !== 1) continue;
+          const [a, b] = k.split('|');
+          if (!neighbours.has(a)) neighbours.set(a, []);
+          if (!neighbours.has(b)) neighbours.set(b, []);
+          neighbours.get(a).push(b);
+          neighbours.get(b).push(a);
+        }
+        const verts = new Map();
+        for (let i = 0; i < count; i++) {
+          if (!neighbours.has(keys[i])) continue;
+          if (!verts.has(keys[i])) verts.set(keys[i], []);
+          verts.get(keys[i]).push(i);
+        }
+        const position = new Map();
+        for (const [k, list] of verts) {
+          const i = list[0];
+          position.set(k, [
+            under[i * 3] + n[i * 3] * gap,
+            under[i * 3 + 1] + n[i * 3 + 1] * gap,
+            under[i * 3 + 2] + n[i * 3 + 2] * gap,
+          ]);
+        }
+        for (let pass = 0; pass < 3; pass++) {
+          const next = new Map();
+          for (const [k, pos] of position) {
+            const ring = neighbours.get(k).filter((other) => position.has(other));
+            if (ring.length !== 2) {
+              next.set(k, pos);
+              continue;
+            }
+            const a = position.get(ring[0]);
+            const b = position.get(ring[1]);
+            next.set(
+              k,
+              pos.map((value, axis) => value * 0.5 + (a[axis] + b[axis]) * 0.25),
+            );
+          }
+          for (const [k, pos] of next) position.set(k, pos);
+        }
+        for (const [k, list] of verts) {
+          const pos = position.get(k);
+          for (const i of list) {
+            p[i * 3] = pos[0];
+            p[i * 3 + 1] = pos[1];
+            p[i * 3 + 2] = pos[2];
+          }
+        }
+      };
+
       // A short-sleeved cotton tunic derived from the body surface: same skin weights,
       // slightly offset along the normals, with the arms and neck excluded. `drape` lets the front and back
       // fall straight from the chest and the shoulder blades, as woven cotton does, instead of following
@@ -622,7 +694,7 @@ try {
       // hero's `{ frontOnly, minY }` limits.
       const makeTunic = (
         sourceBody,
-        { topY = 1.48, bottomY = 0.88, sideX = 0.22, offset = 0.03, drape = true, sleeve = 0.15 } = {},
+        { topY = 1.48, bottomY = 0.88, sideX = 0.22, offset = 0.03, drape = true, sleeve = 0.15, tuck = 0 } = {},
       ) => {
         const geometry = sourceBody.geometry;
         const positions = geometry.getAttribute('position');
@@ -678,6 +750,8 @@ try {
         const si = [];
         const sw = [];
         const indices = [];
+        // The body point under each shell vertex, for `tuck`.
+        const under = [];
         const planes = [
           [0, 1, 0, -topY],
           [0, -1, 0, bottomY],
@@ -734,6 +808,7 @@ try {
           if (poly.length < 3) continue;
           const base = p.length / 3;
           for (const v of poly) {
+            under.push(v.x, v.y, v.z);
             p.push(v.x + v.nx * offset, v.y + v.ny * offset, v.z + v.nz * offset);
             n.push(v.nx, v.ny, v.nz);
             uv.push(v.u, v.v);
@@ -743,6 +818,7 @@ try {
           for (let i = 1; i < poly.length - 1; i++) indices.push(base, base + i, base + i + 1);
         }
         if (drape) drapeShell(p, n, indices, { bottomY, topY, ...(drape === true ? {} : drape) });
+        if (tuck > 0) tuckBorders(p, n, under, indices, tuck);
         const out = new THREE.BufferGeometry();
         out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
         out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
@@ -804,6 +880,127 @@ try {
         return out;
       };
 
+      /**
+       * A cloth sash fitted over the tunic and the lower garment's waist: each ring follows the outline of
+       * the tunic's vertices at its height and of the lower garment's top ring, plus `margin`, and every
+       * vertex takes the skin weights of the nearest tunic vertex, so the sash moves with the cloth it binds.
+       * The old free tube stood 5–7 cm off the draped waist, showed its dark inside and, with its lower ring
+       * weighted to the thighs, dipped into a point over the groin on every stride.
+       */
+      const makeSash = (tunic, lower, { topY = 0.985, bottomY = 0.925, segments = 32, margin = 0.008 } = {}) => {
+        const tp = tunic.getAttribute('position');
+        const legBones = new Set(
+          skeleton.bones
+            .filter((bone) => /^(thigh|calf|foot|ball)_/.test(bone.name))
+            .map((bone) => boneIndex.get(bone.name)),
+        );
+        const ti = tunic.getAttribute('skinIndex');
+        const tw = tunic.getAttribute('skinWeight');
+        const p = [];
+        const uv = [];
+        const si = [];
+        const sw = [];
+        const indices = [];
+        // The band, plus a lip at each edge turned in onto the cloth, so the open tube does not show its
+        // dark inside from the game camera.
+        const ringRows = [
+          { y: topY + 0.006, margin: -0.006 },
+          { y: topY, margin },
+          { y: (topY + bottomY) / 2, margin },
+          { y: bottomY, margin },
+          { y: bottomY - 0.006, margin: -0.006 },
+        ];
+        const rings = ringRows.length;
+        for (let r = 0; r < rings; r++) {
+          const t = r / (rings - 1);
+          const { y, margin: ringMargin } = ringRows[r];
+          const points = [];
+          for (let i = 0; i < tp.count; i++) {
+            if (Math.abs(tp.getY(i) - y) <= 0.012) points.push([tp.getX(i), tp.getZ(i)]);
+          }
+          for (let k = 0; k < 24; k++) {
+            const a = (k / 24) * Math.PI * 2;
+            points.push([Math.cos(a) * lower.rx * 1.03, Math.sin(a) * lower.rz * 1.03]);
+          }
+          let minX = Infinity;
+          let maxX = -Infinity;
+          let minZ = Infinity;
+          let maxZ = -Infinity;
+          for (const [x, z] of points) {
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            minZ = Math.min(minZ, z);
+            maxZ = Math.max(maxZ, z);
+          }
+          const cx = (minX + maxX) / 2;
+          const cz = (minZ + maxZ) / 2;
+          // The outline angle by angle (the widest point in each sector, smoothed), not an ellipse: the
+          // draped tunic is flat in front, and an ellipse holding it stood off the sides and showed the gap.
+          const reach = new Array(segments).fill(0);
+          for (const [x, z] of points) {
+            const a = Math.atan2(z - cz, x - cx);
+            const k = Math.round(((a + Math.PI * 2) % (Math.PI * 2)) / ((Math.PI * 2) / segments)) % segments;
+            const r = Math.hypot(x - cx, z - cz);
+            for (const dk of [-1, 0, 1]) {
+              const j = (k + dk + segments) % segments;
+              reach[j] = Math.max(reach[j], r);
+            }
+          }
+          for (let pass = 0; pass < 2; pass++) {
+            const prev = reach.slice();
+            for (let k = 0; k < segments; k++) {
+              reach[k] = Math.max(
+                prev[k],
+                (prev[(k + segments - 1) % segments] + prev[k] * 2 + prev[(k + 1) % segments]) / 4,
+              );
+            }
+          }
+          for (let k = 0; k < segments; k++) {
+            const a = (k / segments) * Math.PI * 2;
+            const x = cx + Math.cos(a) * (reach[k] + ringMargin);
+            const z = cz + Math.sin(a) * (reach[k] + ringMargin);
+            p.push(x, y, z);
+            uv.push(k / segments, t);
+            let best = 0;
+            let bestD = Infinity;
+            for (let i = 0; i < tp.count; i++) {
+              const d = (tp.getX(i) - x) ** 2 + (tp.getY(i) - y) ** 2 + (tp.getZ(i) - z) ** 2;
+              if (d < bestD) {
+                bestD = d;
+                best = i;
+              }
+            }
+            // Without the leg bones: the draped front near the groin carries thigh weight, which bent the
+            // sash into a point. What is left is renormalised.
+            const bones = [ti.getX(best), ti.getY(best), ti.getZ(best), ti.getW(best)];
+            const weights = [tw.getX(best), tw.getY(best), tw.getZ(best), tw.getW(best)].map((w, k) =>
+              legBones.has(bones[k]) ? 0 : w,
+            );
+            const total = weights.reduce((a, b) => a + b, 0);
+            si.push(...(total > 0 ? bones : [boneIndex.get('pelvis'), 0, 0, 0]));
+            sw.push(...(total > 0 ? weights.map((w) => w / total) : [1, 0, 0, 0]));
+          }
+        }
+        for (let r = 0; r < rings - 1; r++) {
+          for (let k = 0; k < segments; k++) {
+            const a = r * segments + k;
+            const b = r * segments + ((k + 1) % segments);
+            const c = (r + 1) * segments + k;
+            const d = (r + 1) * segments + ((k + 1) % segments);
+            indices.push(a, b, c, b, d, c);
+          }
+        }
+        const out = new THREE.BufferGeometry();
+        out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+        out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        out.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+        out.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+        out.setIndex(indices);
+        out.computeVertexNormals();
+        out.computeBoundingSphere();
+        return out;
+      };
+
       const weaveCanvas = document.createElement('canvas');
       weaveCanvas.width = weaveCanvas.height = 256;
       const weaveCtx = weaveCanvas.getContext('2d');
@@ -845,9 +1042,10 @@ try {
         baseGltf.scene.add(mesh);
         return mesh;
       };
-      const tunicF = addSkinned(makeTunic(femaleBody), cotton, 'attire_tunic_f');
+      // The hem ends under the sash, tucked: lower, it crossed the skirt and showed through it as shards.
+      const tunicF = addSkinned(makeTunic(femaleBody, { bottomY: 0.93, tuck: 0.006 }), cotton, 'attire_tunic_f');
       const tunicM = addSkinned(
-        makeTunic(addedMaleBody, { sideX: 0.3 }),
+        makeTunic(addedMaleBody, { sideX: 0.3, bottomY: 0.93, tuck: 0.006 }),
         cotton,
         'attire_tunic_m',
         maleBody.bindMatrix,
@@ -938,20 +1136,15 @@ try {
         sashChasqui,
         'attire_belt_chasqui',
       );
-      const belt = addSkinned(
-        makeTube({
-          topY: 0.98,
-          bottomY: 0.93,
-          topRx: 0.245,
-          topRz: 0.185,
-          bottomRx: 0.25,
-          bottomRz: 0.19,
-          segments: 32,
-          rings: 2,
-        }),
-        sash,
-        'attire_sash',
-      );
+      // One sash per body, fitted to its own tunic over the skirt (f) or the wrap (m).
+      // The male-only hero keeps the one `attire_sash`, fitted to its own long uncu.
+      const heroTunic = hero ? baseGltf.scene.getObjectByName('attire_tunic_m') : null;
+      const belt = heroTunic
+        ? addSkinned(makeSash(heroTunic.geometry, { rx: 0.235, rz: 0.18 }), sash, 'attire_sash', maleBody.bindMatrix)
+        : addSkinned(makeSash(tunicF.geometry, { rx: 0.23, rz: 0.17 }), sash, 'attire_sash');
+      if (!hero) {
+        addSkinned(makeSash(tunicM.geometry, { rx: 0.235, rz: 0.18 }), sash, 'attire_sash_m', maleBody.bindMatrix);
+      }
       const byName = (gltf, name) => gltf.animations.find((clip) => clip.name === name);
       let animations = [];
       const gltfBySource = { ual1, ual2, project };
