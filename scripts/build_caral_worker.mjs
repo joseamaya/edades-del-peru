@@ -617,7 +617,9 @@ try {
 
       /**
        * Pulls the open edges of a body-derived shell (neck, sleeves, hem) down to `gap` above the body they
-       * were offset from and smooths each edge loop. The clipped edges followed the body triangles and, standing
+       * were offset from and smooths each edge loop. Keep `gap` above the body's decimation error (~2 cm):
+       * the shipped body is simplified after the tunic is derived from it, and at 6 mm it poked through
+       * every tucked edge as dark teeth. The clipped edges followed the body triangles and, standing
        * a full offset off the skin, read as torn cloth with a lip; a skirt crossing the hem showed through it as
        * shards. Tucked, the edge meets the (cloth-painted) body and slips under the next garment.
        */
@@ -677,6 +679,28 @@ try {
           }
           for (const [k, pos] of next) position.set(k, pos);
         }
+        // The rows behind the edge ease toward the body over `FADE`: with only the edge tucked, the next
+        // row still hung at the full drape and stood up as flaps round the neckline.
+        const FADE = 0.05;
+        const edgePoints = [...verts.values()].map((list) => list[0]);
+        for (let i = 0; i < count; i++) {
+          if (verts.has(keys[i])) continue;
+          let nearest = Infinity;
+          for (const e of edgePoints) {
+            const d = Math.hypot(
+              under[i * 3] - under[e * 3],
+              under[i * 3 + 1] - under[e * 3 + 1],
+              under[i * 3 + 2] - under[e * 3 + 2],
+            );
+            if (d < nearest) nearest = d;
+          }
+          if (nearest >= FADE) continue;
+          const w = (1 - nearest / FADE) ** 2;
+          for (let axis = 0; axis < 3; axis++) {
+            const tucked = under[i * 3 + axis] + n[i * 3 + axis] * gap;
+            p[i * 3 + axis] += (tucked - p[i * 3 + axis]) * w;
+          }
+        }
         for (const [k, list] of verts) {
           const pos = position.get(k);
           for (const i of list) {
@@ -694,7 +718,16 @@ try {
       // hero's `{ frontOnly, minY }` limits.
       const makeTunic = (
         sourceBody,
-        { topY = 1.48, bottomY = 0.88, sideX = 0.22, offset = 0.03, drape = true, sleeve = 0.15, tuck = 0 } = {},
+        {
+          topY = 1.48,
+          bottomY = 0.88,
+          sideX = 0.22,
+          offset = 0.03,
+          drape = true,
+          sleeve = 0.15,
+          tuck = 0,
+          neck = null,
+        } = {},
       ) => {
         const geometry = sourceBody.geometry;
         const positions = geometry.getAttribute('position');
@@ -729,13 +762,16 @@ try {
           si: a.si.slice(),
           sw: a.sw.slice(),
         });
-        const clip = (poly, nx, ny, nz, d) => {
+        const clip = (poly, nx, ny, nz, d) => clipBy(poly, (v) => nx * v.x + ny * v.y + nz * v.z + d);
+        // Keeps the part of the polygon where `f <= 0`, cutting each edge where `f` crosses zero (linearly
+        // interpolated, which is exact for a plane and close enough for the neck cylinder).
+        const clipBy = (poly, f) => {
           const out = [];
           for (let i = 0; i < poly.length; i++) {
             const a = poly[i];
             const b = poly[(i + 1) % poly.length];
-            const da = nx * a.x + ny * a.y + nz * a.z + d;
-            const db = nx * b.x + ny * b.y + nz * b.z + d;
+            const da = f(a);
+            const db = f(b);
             const insideA = da <= 0;
             const insideB = db <= 0;
             if (insideA) out.push(a);
@@ -787,6 +823,35 @@ try {
           return { plane: [axis.x, axis.y, axis.z, -axis.dot(cut)], bones, x: Math.sign(shoulder.x) };
         });
         const outerX = sideX + 0.25;
+        /**
+         * `neck: { rx, rz, front, above, below }`: a round neckline instead of the flat `topY` cut. An elliptic cylinder
+         * around the neck bone, pushed `front` metres forward, removes the cloth inside it, so the edge runs
+         * round the base of the neck where the shoulders rise into it; `topY` then only trims the head. The
+         * flat cut at 1.48 m crossed the male chest below the shoulders and left a straight line there. The
+         * cylinder only reaches `below` under the neck bone; `above` is a safety trim well over the shoulders.
+         */
+        const neckBone = neck ? bonePosition('neck_01') : null;
+        const neckCut = neckBone
+          ? // Inside the cylinder and above the neckline's base: unbounded below, the cylinder also cut a
+            // slit down the hollow of the spine and a V between the pectorals.
+            (v) =>
+              Math.min(
+                1 - ((v.x - neckBone.x) / neck.rx) ** 2 - ((v.z - neckBone.z - neck.front) / neck.rz) ** 2,
+                (v.y - (neckBone.y - neck.below)) / 0.05,
+              )
+          : null;
+        // The neck and head themselves go by their skin weights, not by a height: the male trapezius rises
+        // well above the female's, so a flat trim low enough to clear her jaw cut his shoulders off.
+        const headBones = new Set();
+        if (neckBone) {
+          sourceBody.skeleton.bones
+            .find((bone) => bone.name === 'neck_01')
+            .traverse((bone) => {
+              const i = sourceBody.skeleton.bones.indexOf(bone);
+              if (i >= 0) headBones.add(i);
+            });
+          planes[0][3] = -(neckBone.y + neck.above);
+        }
         for (let t = 0; t < triangles; t++) {
           const ia = index ? index.getX(t * 3) : t * 3;
           const ib = index ? index.getX(t * 3 + 1) : t * 3 + 1;
@@ -805,6 +870,15 @@ try {
             poly = clip(poly, nx, ny, nz, d);
             if (poly.length < 3) break;
           }
+          if (headBones.size) {
+            const onHead =
+              poly.reduce(
+                (sum, v) => sum + v.si.reduce((w, bone, k) => w + (headBones.has(bone) ? v.sw[k] : 0), 0),
+                0,
+              ) / poly.length;
+            if (onHead >= 0.5) continue;
+          }
+          if (neckCut && poly.length >= 3) poly = clipBy(poly, neckCut);
           if (poly.length < 3) continue;
           const base = p.length / 3;
           for (const v of poly) {
@@ -817,7 +891,10 @@ try {
           }
           for (let i = 1; i < poly.length - 1; i++) indices.push(base, base + i, base + i + 1);
         }
-        if (drape) drapeShell(p, n, indices, { bottomY, topY, ...(drape === true ? {} : drape) });
+        // The drape grid spans the cloth actually kept: with the neckline, that is above the old 1.48 m top,
+        // and the rows over it were all clamped into the top one and stood up as spikes.
+        const drapeTop = neckBone ? neckBone.y + neck.above : topY;
+        if (drape) drapeShell(p, n, indices, { bottomY, topY: drapeTop, ...(drape === true ? {} : drape) });
         if (tuck > 0) tuckBorders(p, n, under, indices, tuck);
         const out = new THREE.BufferGeometry();
         out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
@@ -1042,10 +1119,16 @@ try {
         baseGltf.scene.add(mesh);
         return mesh;
       };
+      // A round neckline a little wider than the neck and scooped forward (see `makeTunic`).
+      const WORKER_NECK = { rx: 0.105, rz: 0.095, front: 0.025, above: 0.12, below: 0.06 };
       // The hem ends under the sash, tucked: lower, it crossed the skirt and showed through it as shards.
-      const tunicF = addSkinned(makeTunic(femaleBody, { bottomY: 0.93, tuck: 0.006 }), cotton, 'attire_tunic_f');
+      const tunicF = addSkinned(
+        makeTunic(femaleBody, { bottomY: 0.93, tuck: 0.02, neck: WORKER_NECK }),
+        cotton,
+        'attire_tunic_f',
+      );
       const tunicM = addSkinned(
-        makeTunic(addedMaleBody, { sideX: 0.3, bottomY: 0.93, tuck: 0.006 }),
+        makeTunic(addedMaleBody, { sideX: 0.3, bottomY: 0.93, tuck: 0.02, neck: WORKER_NECK }),
         cotton,
         'attire_tunic_m',
         maleBody.bindMatrix,
