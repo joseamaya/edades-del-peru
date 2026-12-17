@@ -45,8 +45,8 @@ describe('hotkey map', () => {
     expect(keyFor('buildHouse')).toBe('v');
     expect(keyFor('pause')).toBe('p');
     expect(keyFor('lastBattle')).toBe(' ');
-    expect(keyFor('speedDown')).toBe('-');
-    expect(keyFor('speedUp')).toBe('=');
+    expect(keyFor('speedDown')).toBe('<');
+    expect(keyFor('speedUp')).toBe('>');
   });
 
   it('rejects duplicate remaps and fills missing actions from defaults', () => {

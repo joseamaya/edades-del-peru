@@ -101,11 +101,11 @@ test('the speed hotkeys step through the speeds', async ({ page }) => {
     g.loop.speed = 1;
     g.hud.setSpeed(1);
   });
-  await page.keyboard.press('=');
+  await page.keyboard.press('>');
   expect(await page.evaluate(() => (window as any).game.loop.speed)).toBe(2);
-  await page.keyboard.press('-');
+  await page.keyboard.press('<');
   expect(await page.evaluate(() => (window as any).game.loop.speed)).toBe(1);
-  await page.keyboard.press('-');
+  await page.keyboard.press('<');
   expect(await page.evaluate(() => (window as any).game.loop.speed)).toBe(0.5);
 });
 

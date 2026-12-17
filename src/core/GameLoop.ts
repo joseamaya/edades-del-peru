@@ -5,6 +5,9 @@ const STEP_BUDGET_MS = 40;
 
 /** Main loop with smoothed delta time and game-speed scaling. */
 export class GameLoop {
+  /** Selectable game speeds, slowest to fastest. */
+  static readonly SPEEDS: readonly number[] = [0.5, 1, 2, 3];
+
   private running = false;
   private rafId = 0;
   private lastTime = 0;
@@ -20,6 +23,18 @@ export class GameLoop {
 
   getFps(): number {
     return this.lastFps;
+  }
+
+  setSpeed(speed: number): void {
+    this.speed = speed;
+  }
+
+  /** Step one place through SPEEDS, clamped at both ends. */
+  changeSpeed(direction: number): void {
+    const speeds = GameLoop.SPEEDS;
+    const current = speeds.indexOf(this.speed);
+    const next = speeds[Math.max(0, Math.min(speeds.length - 1, (current < 0 ? 1 : current) + direction))];
+    if (next !== undefined) this.speed = next;
   }
 
   start(): void {

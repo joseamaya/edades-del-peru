@@ -75,4 +75,20 @@ describe('GameLoop simulation clock', () => {
     expect(times.length).toBeGreaterThanOrEqual(35);
     loop.stop();
   });
+
+  it('steps through the selectable speeds and clamps at both ends', () => {
+    const loop = new GameLoop();
+    loop.setSpeed(1);
+    loop.changeSpeed(1);
+    expect(loop.speed).toBe(2);
+    loop.changeSpeed(1);
+    expect(loop.speed).toBe(3);
+    loop.changeSpeed(1);
+    expect(loop.speed).toBe(3);
+    loop.changeSpeed(-1);
+    expect(loop.speed).toBe(2);
+    loop.setSpeed(0.5);
+    loop.changeSpeed(-1);
+    expect(loop.speed).toBe(0.5);
+  });
 });

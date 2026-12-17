@@ -84,6 +84,7 @@ import { hasReplay, saveReplay } from '../game/replay';
 import { mountMatchStats } from './MatchStatsPanel';
 import { escapeHtml } from '../util/escapeHtml';
 import { tutorialTarget } from '../campaign/tutorialTargets';
+import { GameLoop } from '../core/GameLoop';
 import {
   COMMAND_SLOT_COUNT,
   HOTKEYS,
@@ -1023,11 +1024,7 @@ export class HUD {
       else this.game.camera.focusOn(info.x, info.z);
       dismiss();
     });
-    el.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      el.click();
-    });
+    this.activateOnKey(el, () => el.click());
     this.alertsEl.prepend(el);
     while (this.alertsEl.children.length > MAX_ALERTS) this.alertsEl.lastChild?.remove();
     this.pingMap(info.x, info.z);
@@ -1038,10 +1035,14 @@ export class HUD {
       if (!timer) return;
       window.clearTimeout(timer);
       timer = 0;
-      remaining -= performance.now() - startedAt;
+      remaining = Math.max(0, remaining - (performance.now() - startedAt));
     };
     const resume = (): void => {
-      if (timer || remaining <= 0 || !el.isConnected) return;
+      if (timer || !el.isConnected) return;
+      if (remaining <= 0) {
+        dismiss();
+        return;
+      }
       startedAt = performance.now();
       timer = window.setTimeout(dismiss, remaining);
     };
@@ -1100,6 +1101,15 @@ export class HUD {
     return e;
   }
 
+  /** Enter/Space activate a role=button element, the keyboard equivalent of a click. */
+  private activateOnKey(el: HTMLElement, onActivate: () => void): void {
+    el.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      onActivate();
+    });
+  }
+
   private buildTopBar(): void {
     const top = this.el('div', 'ed-topbar');
     const logo = this.el('div', 'ed-logo');
@@ -1110,6 +1120,7 @@ export class HUD {
       const res = this.el('div', 'ed-res');
       res.id = 'ed-res-' + k;
       res.title = info.name;
+      res.setAttribute('role', 'img');
       res.setAttribute('aria-label', info.name);
       res.innerHTML = `<span class="res-icon">${info.icon}</span><span class="res-val">0</span>`;
       top.appendChild(res);
@@ -1117,6 +1128,7 @@ export class HUD {
     }
     this.popEl = this.el('div', '');
     this.popEl.id = 'ed-pop';
+    this.popEl.setAttribute('role', 'img');
     this.popEl.setAttribute('aria-label', t('hud.topbar.popTip', { used: 0, cap: 0 }));
     this.popEl.innerHTML = `👥 <span>0/0</span>`;
     top.appendChild(this.popEl);
@@ -1128,11 +1140,7 @@ export class HUD {
     this.idleEl.setAttribute('aria-label', t('hud.topbar.idleAria', { count: 0 }));
     this.idleEl.innerHTML = `👷 <span class="idle-val">0</span>`;
     this.idleEl.addEventListener('click', () => this.game.cycleIdleWorker());
-    this.idleEl.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      this.game.cycleIdleWorker();
-    });
+    this.activateOnKey(this.idleEl, () => this.game.cycleIdleWorker());
     this.eraEl = this.el('div', '');
     this.eraEl.id = 'ed-era';
     this.eraDot = this.el('span', 'era-dot');
@@ -1145,9 +1153,10 @@ export class HUD {
     speed.id = 'ed-speed';
     speed.setAttribute('role', 'group');
     speed.setAttribute('aria-label', t('hud.topbar.speedGroup'));
-    for (const s of [0.5, 1, 2, 3]) {
+    for (const s of GameLoop.SPEEDS) {
       const btn = this.el('button', 'speed-btn') as HTMLButtonElement;
       const label = this.speedLabel(s);
+      btn.dataset.speed = String(s);
       btn.textContent = label;
       btn.title = t('hud.topbar.speedAria', { speed: label });
       btn.setAttribute('aria-label', t('hud.topbar.speedAria', { speed: label }));
@@ -1167,7 +1176,7 @@ export class HUD {
     menuBtn.textContent = t('hud.topbar.menu');
     menuBtn.addEventListener('click', () => this.showPauseMenu());
     top.appendChild(menuBtn);
-    this.refreshSpeed();
+    this.syncSpeed();
   }
 
   private speedLabel(speed: number): string {
@@ -1175,23 +1184,16 @@ export class HUD {
   }
 
   setSpeed(speed: number): void {
-    this.game.loop.speed = speed;
-    this.refreshSpeed();
+    this.game.loop.setSpeed(speed);
+    this.syncSpeed();
   }
 
-  /** Step through ½×, 1×, 2× and 3× (the keyboard shortcut and the buttons share this). */
-  changeSpeed(direction: number): void {
-    const speeds = [0.5, 1, 2, 3];
-    const current = speeds.indexOf(this.game.loop.speed);
-    const next = speeds[Math.max(0, Math.min(speeds.length - 1, (current < 0 ? 1 : current) + direction))]!;
-    if (next !== this.game.loop.speed) this.setSpeed(next);
-  }
-
-  private refreshSpeed(): void {
+  /** Paint the loop's current speed on the buttons (also after a keyboard or `?speed=` change). */
+  syncSpeed(): void {
     this.shownSpeed = this.game.loop.speed;
     const btns = this.root.querySelectorAll<HTMLButtonElement>('#ed-speed .speed-btn');
     btns.forEach((b) => {
-      const active = (b.textContent === '½' ? 0.5 : parseFloat(b.textContent!)) === this.game.loop.speed;
+      const active = Number(b.dataset.speed) === this.game.loop.speed;
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', String(active));
     });
@@ -4363,7 +4365,8 @@ export class HUD {
   // --- update ---
 
   /** One snapshot per second of the player's stock, for the per-minute estimate in the tooltip. */
-  private resourceHistory: { at: number; values: Record<string, number> }[] = [];
+  private resourceHistory: { at: number; values: Resources }[] = [];
+  private eraKey = '';
 
   /**
    * Top bar: resources with their income estimate, the population warning and the era.
@@ -4393,29 +4396,45 @@ export class HUD {
       el.classList.toggle('res-unavailable', unavailable);
       // A resource the map does not have is dimmed, never red: zero silver in Caral is not a shortage.
       el.classList.toggle('res-low', !unavailable && val < 30);
-      const rate = first && seconds > 5 ? ((p.resources[k] - first.values[k]) / seconds) * 60 : 0;
-      const rateText =
-        Math.abs(rate) >= 1
-          ? t('hud.topbar.rate', { sign: rate > 0 ? '+' : '−', rate: Math.abs(Math.round(rate)) })
-          : '';
+      // Gross income: only increases between samples, so spending does not read as a negative rate.
+      let gained = 0;
+      if (seconds > 5) {
+        for (let i = 1; i < this.resourceHistory.length; i++) {
+          const previous = this.resourceHistory[i - 1]!.values[k];
+          const current = this.resourceHistory[i]!.values[k];
+          if (current > previous) gained += current - previous;
+        }
+      }
+      const rate = seconds > 5 ? (gained / seconds) * 60 : 0;
+      const rateText = rate >= 1 ? t('hud.topbar.rate', { sign: '+', rate: Math.round(rate) }) : '';
       const tip = t('hud.topbar.resourceTip', { name: this.game.resourceInfo(k).name, value: text, rate: rateText });
-      el.title = tip;
-      el.setAttribute('aria-label', tip);
+      if (el.title !== tip) {
+        el.title = tip;
+        el.setAttribute('aria-label', tip);
+      }
     }
     const used = p.populationUsed;
     const cap = p.populationCap;
-    this.popEl.querySelector('span')!.textContent = `${used}/${cap}`;
+    const popText = `${used}/${cap}`;
+    const popSpan = this.popEl.querySelector('span')!;
+    if (popSpan.textContent !== popText) popSpan.textContent = popText;
     const popTip = t('hud.topbar.popTip', { used, cap });
-    this.popEl.title = popTip;
-    this.popEl.setAttribute('aria-label', popTip);
+    if (this.popEl.title !== popTip) {
+      this.popEl.title = popTip;
+      this.popEl.setAttribute('aria-label', popTip);
+    }
     const ratio = cap > 0 ? used / cap : 0;
     this.popEl.classList.toggle('near', ratio >= 0.85 && used < cap);
     this.popEl.classList.toggle('full', used >= cap);
     const period = getPeriod(this.game.settings.period);
     const hasNote = !!this.game.mission?.def.periodNote;
-    this.eraEl.querySelector('.era-name')!.textContent = period.name;
-    this.eraEl.querySelector('.era-dates')!.textContent = hasNote ? '' : ` · ${period.dates}`;
-    this.eraDot.style.background = `#${ERA_COLORS[p.era].toString(16).padStart(6, '0')}`;
+    const eraKey = `${period.name}|${hasNote ? '' : period.dates}|${p.era}`;
+    if (this.eraKey !== eraKey) {
+      this.eraKey = eraKey;
+      this.eraEl.querySelector('.era-name')!.textContent = period.name;
+      this.eraEl.querySelector('.era-dates')!.textContent = hasNote ? '' : ` · ${period.dates}`;
+      this.eraDot.style.background = `#${ERA_COLORS[p.era].toString(16).padStart(6, '0')}`;
+    }
   }
 
   update(dt: number, time: number): void {
@@ -4452,7 +4471,7 @@ export class HUD {
       this.idleEl.classList.toggle('none', idle === 0);
       this.idleEl.setAttribute('aria-label', t('hud.topbar.idleAria', { count: idle }));
       // `?speed=` (and any other outside change) must light the matching button.
-      if (this.shownSpeed !== this.game.loop.speed) this.refreshSpeed();
+      if (this.shownSpeed !== this.game.loop.speed) this.syncSpeed();
       this.renderBottomIfChanged();
       this.updateBottomProgress();
       this.renderMinimap();

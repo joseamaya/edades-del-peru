@@ -1160,9 +1160,12 @@ export class InputController {
       this.game.hud.showTechTree();
       return;
     }
-    if (k === this.key('speedDown') || k === this.key('speedUp')) {
+    const speedDown = this.key('speedDown');
+    const speedUp = this.key('speedUp');
+    if (k === speedDown || k === speedUp) {
       e.preventDefault();
-      this.game.hud.changeSpeed(k === this.key('speedUp') ? 1 : -1);
+      this.game.loop.changeSpeed(k === speedUp ? 1 : -1);
+      this.game.hud.syncSpeed();
       return;
     }
     // The global build keys win over the same key on a card: without the return the card's
