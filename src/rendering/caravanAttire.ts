@@ -16,19 +16,43 @@ export function dressCaravan(rig: RigInstance): RigVariantHandle | null {
     return null;
   }
 
-  const cloth = new THREE.Color(0x7a4a28);
-  const sack = new THREE.Color(0xb08a5a);
-  const rope = new THREE.Color(0x2e2018);
+  // A woven saddle blanket over the back and two soft bales of cloth-wrapped goods, roped on: the old boxes
+  // read as crates. Llamas carried about 25–30 kg in sacks and bundles (presentation abstraction).
+  const blanket = new THREE.Color(0x9a3a28);
+  const stripe = new THREE.Color(0xd8a040);
+  const sack = new THREE.Color(0xb89a6a);
+  const rope = new THREE.Color(0x3a2a1c);
+  const bale = (x: number) =>
+    new THREE.CapsuleGeometry(0.085, 0.24, 4, 10)
+      .rotateX(Math.PI / 2)
+      .scale(1, 1.15, 1)
+      .translate(x, -0.06, 0);
+  const band = (x: number, z: number) =>
+    new THREE.CylinderGeometry(0.095, 0.095, 0.03, 10, 1, true)
+      .rotateX(Math.PI / 2)
+      .scale(1, 1.15, 1)
+      .translate(x, -0.06, z);
   const packPieces: [THREE.BufferGeometry, THREE.Color][] = [
-    [new THREE.BoxGeometry(0.34, 0.22, 0.42).translate(0, 0.02, 0), cloth],
-    [new THREE.BoxGeometry(0.12, 0.28, 0.32).translate(0.22, -0.02, 0), sack],
-    [new THREE.BoxGeometry(0.12, 0.28, 0.32).translate(-0.22, -0.02, 0), sack],
-    [new THREE.BoxGeometry(0.16, 0.14, 0.2).translate(0.1, 0.16, 0.08), sack],
-    [new THREE.CylinderGeometry(0.06, 0.06, 0.38, 8).rotateZ(Math.PI / 2).translate(0, 0.17, -0.06), cloth],
-    [new THREE.BoxGeometry(0.36, 0.03, 0.03).translate(0, 0.15, -0.15), rope],
-    [new THREE.BoxGeometry(0.36, 0.03, 0.03).translate(0, 0.15, 0.15), rope],
-    [new THREE.BoxGeometry(0.03, 0.03, 0.38).translate(0.18, -0.08, 0), rope],
-    [new THREE.BoxGeometry(0.03, 0.03, 0.38).translate(-0.18, -0.08, 0), rope],
+    // The blanket: a cap over the back and a flap down each flank, with a woven stripe near its edge.
+    [
+      new THREE.SphereGeometry(0.22, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.32)
+        .scale(1, 0.55, 1.15)
+        .translate(0, -0.02, 0),
+      blanket,
+    ],
+    [new THREE.BoxGeometry(0.02, 0.16, 0.42).translate(0.16, -0.06, 0), blanket],
+    [new THREE.BoxGeometry(0.02, 0.16, 0.42).translate(-0.16, -0.06, 0), blanket],
+    [new THREE.BoxGeometry(0.024, 0.03, 0.43).translate(0.16, -0.1, 0), stripe],
+    [new THREE.BoxGeometry(0.024, 0.03, 0.43).translate(-0.16, -0.1, 0), stripe],
+    // The bales hang against the flaps, each tied with two bands.
+    [bale(0.25), sack],
+    [bale(-0.25), sack],
+    [band(0.25, -0.08), rope],
+    [band(0.25, 0.08), rope],
+    [band(-0.25, -0.08), rope],
+    [band(-0.25, 0.08), rope],
+    // The cinch over the top, from bale to bale.
+    [new THREE.BoxGeometry(0.5, 0.02, 0.03).translate(0, 0.09, 0), rope],
   ];
 
   const merged = mergeColoredGeometry(packPieces);
