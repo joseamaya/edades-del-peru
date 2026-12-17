@@ -709,6 +709,63 @@ try {
             p[i * 3 + 2] = pos[2];
           }
         }
+        // Relax the band behind the edge: the clipped cut leaves slivers whose inner corners sit at uneven
+        // tuck weights, and with only the edge loop smoothed they stood out as saw teeth along the male
+        // sleeves. The edge stays where it is; the cloth within `FADE` of it moves toward its neighbours.
+        const adjacency = new Map();
+        for (let t = 0; t < indices.length; t += 3) {
+          for (let e = 0; e < 3; e++) {
+            const a = keys[indices[t + e]];
+            const b = keys[indices[t + ((e + 1) % 3)]];
+            if (a === b) continue;
+            if (!adjacency.has(a)) adjacency.set(a, new Set());
+            if (!adjacency.has(b)) adjacency.set(b, new Set());
+            adjacency.get(a).add(b);
+            adjacency.get(b).add(a);
+          }
+        }
+        const firstOf = new Map();
+        const band = new Set();
+        for (let i = 0; i < count; i++) {
+          if (!firstOf.has(keys[i])) firstOf.set(keys[i], i);
+          if (verts.has(keys[i])) continue;
+          for (const e of edgePoints) {
+            if (
+              Math.hypot(
+                under[i * 3] - under[e * 3],
+                under[i * 3 + 1] - under[e * 3 + 1],
+                under[i * 3 + 2] - under[e * 3 + 2],
+              ) < FADE
+            ) {
+              band.add(keys[i]);
+              break;
+            }
+          }
+        }
+        for (let pass = 0; pass < 4; pass++) {
+          const next = new Map();
+          for (const k of band) {
+            const ring = [...(adjacency.get(k) ?? [])];
+            if (!ring.length) continue;
+            const i = firstOf.get(k);
+            const avg = [0, 0, 0];
+            for (const other of ring) {
+              const j = firstOf.get(other);
+              for (let axis = 0; axis < 3; axis++) avg[axis] += p[j * 3 + axis] / ring.length;
+            }
+            next.set(
+              k,
+              [0, 1, 2].map((axis) => p[i * 3 + axis] * 0.5 + avg[axis] * 0.5),
+            );
+          }
+          for (let i = 0; i < count; i++) {
+            const pos = next.get(keys[i]);
+            if (!pos) continue;
+            p[i * 3] = pos[0];
+            p[i * 3 + 1] = pos[1];
+            p[i * 3 + 2] = pos[2];
+          }
+        }
       };
 
       // A short-sleeved cotton tunic derived from the body surface: same skin weights,
@@ -727,6 +784,7 @@ try {
           sleeve = 0.15,
           tuck = 0,
           neck = null,
+          sleeveBand = false,
         } = {},
       ) => {
         const geometry = sourceBody.geometry;
@@ -820,9 +878,11 @@ try {
               const i = sourceBody.skeleton.bones.indexOf(bone);
               if (i >= 0) bones.add(i);
             });
-          return { plane: [axis.x, axis.y, axis.z, -axis.dot(cut)], bones, x: Math.sign(shoulder.x) };
+          return { plane: [axis.x, axis.y, axis.z, -axis.dot(cut)], bones, x: Math.sign(shoulder.x), shoulder, axis };
         });
         const outerX = sideX + 0.25;
+        // How far from the arm's axis the sleeve cut reaches: past the upper arm's surface, short of the chest.
+        const SLEEVE_REACH = 0.09;
         /**
          * `neck: { rx, rz, front, above, below }`: a round neckline instead of the flat `topY` cut. An elliptic cylinder
          * around the neck bone, pushed `front` metres forward, removes the cloth inside it, so the edge runs
@@ -858,18 +918,28 @@ try {
           const ic = index ? index.getX(t * 3 + 2) : t * 3 + 2;
           let poly = [vertex(ia), vertex(ib), vertex(ic)];
           const triPlanes = [...planes, [1, 0, 0, -outerX], [-1, 0, 0, -outerX]];
-          for (const arm of armSides) {
-            const weight =
-              poly.reduce(
-                (sum, v) => sum + v.si.reduce((w, bone, k) => w + (arm.bones.has(bone) ? v.sw[k] : 0), 0),
-                0,
-              ) / 3;
-            if (weight >= 0.5) triPlanes.push(arm.plane);
-          }
           for (const [nx, ny, nz, d] of triPlanes) {
             poly = clip(poly, nx, ny, nz, d);
             if (poly.length < 3) break;
           }
+          // The sleeve ends where the arm crosses its plane, within `SLEEVE_REACH` of the arm's axis: one
+          // continuous cut for every triangle, whatever its weights. Gated by arm weight, the arm's
+          // triangles were cut and their torso-weighted neighbours were not, and the seam between the two
+          // ran along the sleeve's edge as saw teeth. Under the arm the cut curves into the side as an
+          // armhole, which the arm hides.
+          for (const arm of armSides) {
+            if (poly.length < 3) break;
+            if (!poly.some((v) => Math.sign(v.x) === arm.x && Math.abs(v.x) > 0.06)) continue;
+            poly = clipBy(poly, (v) => {
+              const rel = new THREE.Vector3(v.x, v.y, v.z).sub(arm.shoulder);
+              const along = rel.dot(arm.axis);
+              const fromAxis = rel.addScaledVector(arm.axis, -along).length();
+              const [nx, ny, nz, d] = arm.plane;
+              // Kept where f <= 0: before the plane, or clear of the arm.
+              return Math.min(nx * v.x + ny * v.y + nz * v.z + d, SLEEVE_REACH - fromAxis);
+            });
+          }
+          if (poly.length < 3) continue;
           if (headBones.size) {
             const onHead =
               poly.reduce(
@@ -896,6 +966,74 @@ try {
         const drapeTop = neckBone ? neckBone.y + neck.above : topY;
         if (drape) drapeShell(p, n, indices, { bottomY, topY: drapeTop, ...(drape === true ? {} : drape) });
         if (tuck > 0) tuckBorders(p, n, under, indices, tuck);
+        if (sleeveBand) {
+          // A woven border round each sleeve opening: a short band just over the cut, following the
+          // sleeve's outline angle by angle. It gives the opening a finished edge instead of the cut cloth's
+          // paper-thin, ragged line, as the bordered openings of Andean tunics have.
+          const BAND_SEGMENTS = 24;
+          for (const arm of armSides) {
+            const cutAlong = sleeve;
+            const side = new THREE.Vector3(1, 0, 0).cross(arm.axis);
+            if (side.lengthSq() < 1e-6) side.set(0, 0, 1);
+            side.normalize();
+            const other = arm.axis.clone().cross(side).normalize();
+            const reach = new Array(BAND_SEGMENTS).fill(0);
+            const nearest = new Array(BAND_SEGMENTS).fill(-1);
+            const rel = new THREE.Vector3();
+            for (let i = 0; i < p.length / 3; i++) {
+              rel.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).sub(arm.shoulder);
+              const along = rel.dot(arm.axis);
+              if (Math.abs(along - cutAlong) > 0.03) continue;
+              const x = rel.dot(side);
+              const y = rel.dot(other);
+              const r = Math.hypot(x, y);
+              if (r > SLEEVE_REACH + 0.04) continue;
+              const k =
+                Math.round(((Math.atan2(y, x) / (Math.PI * 2)) * BAND_SEGMENTS + BAND_SEGMENTS) % BAND_SEGMENTS) %
+                BAND_SEGMENTS;
+              if (r > reach[k]) {
+                reach[k] = r;
+                nearest[k] = i;
+              }
+            }
+            if (nearest.some((i) => i < 0)) continue;
+            const base = p.length / 3;
+            for (const [offset, grow] of [
+              [-0.02, 0.003],
+              [-0.008, 0.008],
+              [0.016, 0.009],
+              [0.026, 0.002],
+            ]) {
+              for (let k = 0; k < BAND_SEGMENTS; k++) {
+                const a = (k / BAND_SEGMENTS) * Math.PI * 2;
+                const r = reach[k] + grow;
+                const point = arm.shoulder
+                  .clone()
+                  .addScaledVector(arm.axis, cutAlong + offset)
+                  .addScaledVector(side, Math.cos(a) * r)
+                  .addScaledVector(other, Math.sin(a) * r);
+                const j = nearest[k];
+                p.push(point.x, point.y, point.z);
+                under.push(point.x, point.y, point.z);
+                n.push(
+                  Math.cos(a) * side.x + Math.sin(a) * other.x,
+                  Math.cos(a) * side.y + Math.sin(a) * other.y,
+                  Math.cos(a) * side.z + Math.sin(a) * other.z,
+                );
+                uv.push(k / BAND_SEGMENTS, offset);
+                si.push(si[j * 4], si[j * 4 + 1], si[j * 4 + 2], si[j * 4 + 3]);
+                sw.push(sw[j * 4], sw[j * 4 + 1], sw[j * 4 + 2], sw[j * 4 + 3]);
+              }
+            }
+            for (let row = 0; row < 3; row++) {
+              for (let k = 0; k < BAND_SEGMENTS; k++) {
+                const q = base + row * BAND_SEGMENTS + k;
+                const r = base + row * BAND_SEGMENTS + ((k + 1) % BAND_SEGMENTS);
+                indices.push(q, r, q + BAND_SEGMENTS, r, r + BAND_SEGMENTS, q + BAND_SEGMENTS);
+              }
+            }
+          }
+        }
         const out = new THREE.BufferGeometry();
         out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
         out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
@@ -943,6 +1081,175 @@ try {
             const b = r * segments + ((s + 1) % segments);
             const c = (r + 1) * segments + s;
             const d = (r + 1) * segments + ((s + 1) % segments);
+            indices.push(a, b, c, b, d, c);
+          }
+        }
+        const out = new THREE.BufferGeometry();
+        out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+        out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        out.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+        out.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+        out.setIndex(indices);
+        out.computeVertexNormals();
+        out.computeBoundingSphere();
+        return out;
+      };
+
+      /**
+       * A skirt or wrap that hangs from the hips like cloth instead of the stiff cone `makeTube` makes.
+       *
+       * - Fitted: each ring follows this body's outline at its height (arms and hands left out), angle by
+       *   angle, plus `ease` (above the shipped body's ~2 cm decimation error), and never narrows below the
+       *   ring above it, so the cloth falls from the widest
+       *   point of the hips over the thighs instead of standing off them as a lampshade.
+       * - Pleats: vertical folds that deepen toward the hem, so the light draws the cloth.
+       * - A turned hem: the last ring folds back up inside by `hem`, so the edge has a body instead of a
+       *   paper-thin line.
+       * - Weights: the pelvis at the waist, easing toward the thighs at the hem; left and right blend across
+       *   the front and back instead of switching at the centre, where the old tube creased on every stride.
+       */
+      const makeSkirt = (
+        sourceBody,
+        {
+          topY,
+          bottomY,
+          rings = 11,
+          segments = 56,
+          ease = 0.03,
+          hemEase = 0.075,
+          pleats = 14,
+          depth = 0.014,
+          hem = 0.02,
+          legWeight = 0.72,
+        },
+      ) => {
+        const geometry = sourceBody.geometry;
+        const positions = geometry.getAttribute('position');
+        const skinIndex = geometry.getAttribute('skinIndex');
+        const skinWeight = geometry.getAttribute('skinWeight');
+        const names = skeleton.bones.map((bone) => bone.name);
+        const limb = /arm|hand|thumb|index|middle|ring|pinky/i;
+        const torsoVertex = [];
+        for (let i = 0; i < positions.count; i++) {
+          let best = 0;
+          for (let j = 1; j < 4; j++) if (skinWeight.getComponent(i, j) > skinWeight.getComponent(i, best)) best = j;
+          torsoVertex.push(!limb.test(names[skinIndex.getComponent(i, best)] ?? ''));
+        }
+        // The ring centre: the middle of the hips' front-to-back extent at the waist.
+        let zMin = Infinity;
+        let zMax = -Infinity;
+        for (let i = 0; i < positions.count; i++) {
+          if (!torsoVertex[i] || Math.abs(positions.getY(i) - topY) > 0.03) continue;
+          zMin = Math.min(zMin, positions.getZ(i));
+          zMax = Math.max(zMax, positions.getZ(i));
+        }
+        const cz = Number.isFinite(zMin) ? (zMin + zMax) / 2 : 0;
+        const reachAt = (y) => {
+          const reach = new Array(segments).fill(0);
+          for (let i = 0; i < positions.count; i++) {
+            // A tall window, reaching further down than up: the decimated body is sparse, and the ring has
+            // to clear everything between it and the next ring below.
+            const dy = positions.getY(i) - y;
+            if (!torsoVertex[i] || dy > 0.03 || dy < -0.06) continue;
+            const x = positions.getX(i);
+            const z = positions.getZ(i) - cz;
+            const bin = Math.round(((Math.atan2(z, x) / (Math.PI * 2)) * segments + segments) % segments) % segments;
+            reach[bin] = Math.max(reach[bin], Math.hypot(x, z));
+          }
+          // Empty bins (the gap between the legs) take their neighbours' reach; then two smoothing passes.
+          for (let pass = 0; pass < segments && reach.some((r) => r === 0); pass++) {
+            for (let k = 0; k < segments; k++) {
+              if (reach[k] > 0) continue;
+              const l = reach[(k + segments - 1) % segments];
+              const r = reach[(k + 1) % segments];
+              if (l > 0 || r > 0) reach[k] = Math.max(l, r);
+            }
+          }
+          for (let pass = 0; pass < 2; pass++) {
+            const prev = reach.slice();
+            for (let k = 0; k < segments; k++) {
+              reach[k] = Math.max(
+                prev[k],
+                (prev[(k + segments - 1) % segments] + 2 * prev[k] + prev[(k + 1) % segments]) / 4,
+              );
+            }
+          }
+          return reach;
+        };
+        const thighL = boneIndex.get('thigh_l');
+        const thighR = boneIndex.get('thigh_r');
+        const pelvis = boneIndex.get('pelvis');
+        if (pelvis === undefined || thighL === undefined || thighR === undefined)
+          throw new Error('hip bones not found');
+        const p = [];
+        const uv = [];
+        const si = [];
+        const sw = [];
+        const indices = [];
+        let above = null;
+        const ringRadii = [];
+        for (let r = 0; r < rings; r++) {
+          const t = r / (rings - 1);
+          const y = topY + (bottomY - topY) * t;
+          const reach = reachAt(y);
+          const radii = reach.map((d, k) => {
+            const fitted = d + ease + (hemEase - ease) * t;
+            return above ? Math.max(fitted, above[k] + 0.002) : fitted;
+          });
+          above = radii;
+          ringRadii.push(radii);
+        }
+        const pushVertex = (x, y, z, u, v, lower) => {
+          // Left/right thigh blend across the front and back, over ±8 cm.
+          const side = Math.min(1, Math.max(0, (x + 0.08) / 0.16));
+          const leg = lower * legWeight;
+          si.push(pelvis, thighL, thighR, 0);
+          sw.push(1 - leg, leg * side, leg * (1 - side), 0);
+          p.push(x, y, z);
+          uv.push(u, v);
+        };
+        for (let r = 0; r < rings; r++) {
+          const t = r / (rings - 1);
+          const y = topY + (bottomY - topY) * t;
+          for (let k = 0; k < segments; k++) {
+            const a = (k / segments) * Math.PI * 2;
+            // Pleats start flat at the waistband and deepen toward the hem.
+            const fold = 1 + (depth / 0.3) * t * Math.sin(a * pleats + 0.6 * Math.sin(a * 3));
+            const radius = ringRadii[r][k] * fold;
+            pushVertex(Math.cos(a) * radius, y, cz + Math.sin(a) * radius, (k / segments) * 2, t * 1.5, t);
+          }
+        }
+        // The turned hem: one more ring, folded up inside the last. It starts from its own copy of the bottom
+        // ring: sharing those vertices averaged the skirt's outward normals with the fold's inward ones, and
+        // the hem shaded as dark and light teeth.
+        if (hem > 0) {
+          const last = (rings - 1) * segments;
+          for (let k = 0; k < segments; k++) {
+            const i = last + k;
+            pushVertex(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], uv[i * 2], uv[i * 2 + 1], 1);
+          }
+          for (let k = 0; k < segments; k++) {
+            const a = (k / segments) * Math.PI * 2;
+            const fold = 1 + (depth / 0.3) * Math.sin(a * pleats + 0.6 * Math.sin(a * 3));
+            const radius = ringRadii[rings - 1][k] * fold - 0.006;
+            pushVertex(
+              Math.cos(a) * radius,
+              bottomY + hem,
+              cz + Math.sin(a) * radius,
+              (k / segments) * 2,
+              1.5 + hem,
+              1,
+            );
+          }
+        }
+        const total = rings + (hem > 0 ? 2 : 0);
+        for (let r = 0; r < total - 1; r++) {
+          if (hem > 0 && r === rings - 1) continue; // The bottom ring and its copy are one edge, not a band.
+          for (let k = 0; k < segments; k++) {
+            const a = r * segments + k;
+            const b = r * segments + ((k + 1) % segments);
+            const c = (r + 1) * segments + k;
+            const d = (r + 1) * segments + ((k + 1) % segments);
             indices.push(a, b, c, b, d, c);
           }
         }
@@ -1123,12 +1430,12 @@ try {
       const WORKER_NECK = { rx: 0.105, rz: 0.095, front: 0.025, above: 0.12, below: 0.06 };
       // The hem ends under the sash, tucked: lower, it crossed the skirt and showed through it as shards.
       const tunicF = addSkinned(
-        makeTunic(femaleBody, { bottomY: 0.93, tuck: 0.02, neck: WORKER_NECK }),
+        makeTunic(femaleBody, { bottomY: 0.93, tuck: 0.02, neck: WORKER_NECK, sleeveBand: true }),
         cotton,
         'attire_tunic_f',
       );
       const tunicM = addSkinned(
-        makeTunic(addedMaleBody, { sideX: 0.3, bottomY: 0.93, tuck: 0.02, neck: WORKER_NECK }),
+        makeTunic(addedMaleBody, { sideX: 0.3, bottomY: 0.93, tuck: 0.02, neck: WORKER_NECK, sleeveBand: true }),
         cotton,
         'attire_tunic_m',
         maleBody.bindMatrix,
@@ -1152,50 +1459,19 @@ try {
           maleBody.bindMatrix,
         );
       }
-      const skirtF = addSkinned(
-        makeTube({
-          topY: 0.97,
-          bottomY: 0.68,
-          topRx: 0.23,
-          topRz: 0.17,
-          bottomRx: 0.3,
-          bottomRz: 0.23,
-          segments: 32,
-          rings: 7,
-        }),
-        cotton,
-        'attire_skirt_f',
-      );
+      const skirtF = addSkinned(makeSkirt(femaleBody, { topY: 0.97, bottomY: 0.68 }), cotton, 'attire_skirt_f');
       const cottonChasqui = cotton.clone();
       cottonChasqui.color.setHex(0xe8d8b8);
       const chasquiSkirtF = addSkinned(
-        makeTube({
-          topY: 0.97,
-          bottomY: 0.58,
-          topRx: 0.25,
-          topRz: 0.19,
-          bottomRx: 0.33,
-          bottomRz: 0.25,
-          segments: 32,
-          rings: 7,
-        }),
+        // It starts under the chasqui's belt (she wears no sash), so the body paint covers the hips up to it.
+        makeSkirt(femaleBody, { topY: 0.99, bottomY: 0.58, rings: 13, hemEase: 0.06 }),
         cottonChasqui,
         'attire_skirt_chasqui_f',
       );
       const wrapM = addSkinned(
-        makeTube({
-          topY: 0.97,
-          bottomY: 0.78,
-          // The waist hugs the hips: wider, the open top of the tube showed its dark inside as a band
-          // between the tunic hem and the wrap.
-          topRx: 0.235,
-          topRz: 0.18,
-          // The hem flares: at 0.29 x 0.22 the forward thigh cut through the wrap on every stride.
-          bottomRx: 0.31,
-          bottomRz: 0.27,
-          segments: 28,
-          rings: 4,
-        }),
+        // A short wrap: it needs the most room at the hem, where the forward thigh cut through the old
+        // tube on every stride.
+        makeSkirt(addedMaleBody, { topY: 0.97, bottomY: 0.78, rings: 8, hemEase: 0.06, pleats: 12 }),
         cotton,
         'attire_wrap_m',
         maleBody.bindMatrix,

@@ -38,9 +38,13 @@ test('the Chavín campaign rival shares its rig and Paracas infantry keeps its o
       tool: visible(unit, 'attire_tool'),
       carry: visible(unit, 'attire_carry'),
       manta: visible(unit, 'attire_andean_manta'),
-      mantaHeight:
-        (unit?.rig?.root.getObjectByName('attire_andean_manta')?.geometry?.parameters?.height as number | undefined) ??
-        null,
+      // The manta is a fitted shell, not a cylinder with a `height` parameter: measure its bounds.
+      mantaHeight: (() => {
+        const geometry = unit?.rig?.root.getObjectByName('attire_andean_manta')?.geometry;
+        if (!geometry) return null;
+        geometry.computeBoundingBox();
+        return geometry.boundingBox.max.y - geometry.boundingBox.min.y;
+      })(),
       helmet: visible(unit, 'attire_andean_helmet'),
       backflap: visible(unit, 'attire_andean_backflap'),
       ear: visible(unit, 'attire_andean_ear'),

@@ -1420,7 +1420,12 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   - Neckline (2026-12-17): the worker tunics end in a round neckline (an elliptic cylinder round `neck_01`)
     instead of the flat 1.48 m cut, which crossed the male chest; head and neck cloth is dropped by skin
     weight, and the tucked edges sit 2 cm over the body so the decimated body no longer pokes through.
-  - SHA-256: `090f54ff5a741b9b6578e801f113b318ef47bddc699662739dbc5101d3136e6b` (2,562,204 bytes). The
+  - Skirts and sleeves (2026-12-17): the skirt, the chasqui skirt and the wrap hang from the hips instead of a
+    stiff cone: each ring follows the body's outline plus some ease, never narrows below the ring above, has
+    pleats that deepen toward a turned hem, and eases to both thighs across the front. The tunics get a woven
+    band round each sleeve opening, the sleeve is cut by one continuous cut round the arm, and the cloth behind
+    a tucked edge is relaxed.
+  - SHA-256: `81995273aa8ec148e49ac21d93efa2b0019c16a9411502de409b07aeb6a9b942` (2,606,024 bytes). The
     build runs `resample`/`prune` before meshopt; the jog and hit clips still leave `dist/` inside its
     28 MB budget.
   - Proportions: the build bakes the same pass as the hero — head and hands +12 % around their bone pivots
