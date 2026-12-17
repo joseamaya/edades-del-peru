@@ -36,6 +36,24 @@ describe('Fow grid', () => {
     expect([...fow.data.slice(centre, centre + 4)]).toEqual([150, 0, 0, 255]);
   });
 
+  it('bumps the explored version only when the explored mask changes', () => {
+    const fow = new Fow(100, 10);
+    const v0 = fow.getExploredVersion();
+    fow.reveal(50, 50, 12);
+    const v1 = fow.getExploredVersion();
+    expect(v1).toBeGreaterThan(v0);
+    // Visible -> explored keeps the mask; revealing an explored cell changes nothing.
+    fow.decay();
+    expect(fow.getExploredVersion()).toBe(v1);
+    fow.reveal(50, 50, 12);
+    expect(fow.getExploredVersion()).toBe(v1);
+    fow.explore(10, 10, 5);
+    expect(fow.getExploredVersion()).toBeGreaterThan(v1);
+    const restored = new Fow(100, 10);
+    restored.restore(fow.serialize());
+    expect(restored.getExploredVersion()).toBeGreaterThan(0);
+  });
+
   it('round-trips the explored grid through save data', () => {
     const fow = new Fow(100, 10);
     fow.reveal(20, 20, 8);

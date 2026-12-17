@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { minimapGroundColor } from '../src/ui/minimapPalette';
+import { MINIMAP_SIDE_STYLE, minimapGroundColor, minimapSide } from '../src/ui/minimapPalette';
 
 function channels(color: string): { r: number; g: number; b: number } {
   const match = color.match(/rgba?\((\d+),(\d+),(\d+)/);
@@ -28,5 +28,21 @@ describe('minimap palette', () => {
     expect(water.b).toBeGreaterThan(water.r);
     const beach = channels(minimapGroundColor('atacama', 3, false, true));
     expect(beach.r).toBeGreaterThan(beach.b);
+  });
+
+  it('reads allies by team instead of painting them as enemies', () => {
+    expect(minimapSide(0, 0, 1, 1)).toBe('own');
+    expect(minimapSide(3, 0, 1, 1)).toBe('ally');
+    expect(minimapSide(2, 0, 2, 1)).toBe('enemy');
+    // A player without a team is never mistaken for an ally.
+    expect(minimapSide(3, 0, undefined, undefined)).toBe('enemy');
+  });
+
+  it('distinguishes the sides by size as well as colour', () => {
+    expect(MINIMAP_SIDE_STYLE.own.size).toBeGreaterThan(MINIMAP_SIDE_STYLE.ally.size);
+    expect(MINIMAP_SIDE_STYLE.ally.size).toBeGreaterThan(MINIMAP_SIDE_STYLE.enemy.size);
+    expect(
+      new Set([MINIMAP_SIDE_STYLE.own.color, MINIMAP_SIDE_STYLE.ally.color, MINIMAP_SIDE_STYLE.enemy.color]).size,
+    ).toBe(3);
   });
 });
