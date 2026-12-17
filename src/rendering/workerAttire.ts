@@ -14,6 +14,7 @@ import {
   mergePieces,
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
+import { bodySection, ellipticalShell, type BodySection } from './bodySection';
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import {
@@ -137,6 +138,12 @@ type AndeanPaintRegion = 'tunic' | 'skirt';
 /** The colour a cotton garment renders at, for a material tint: the weave mean times the tint. */
 function tintedCotton(tint: THREE.Color): number {
   return new THREE.Color(COTTON_WEAVE).multiply(tint).getHex();
+}
+
+const ORIGIN = new THREE.Vector3();
+
+function growSection(section: BodySection, margin: number, depthMargin = margin): BodySection {
+  return { ...section, hw: section.hw + margin, hd: section.hd + depthMargin };
 }
 
 function headFit(male: boolean): HeadFit {
@@ -415,8 +422,30 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const fit = headFit(male);
     // At the hairline, not the brow: a ring there is the widest cross-section of the head, so it hugs it
     // instead of passing in front of the eyes like a visor.
-    const bandGeometry = new THREE.TorusGeometry(fit.radius * 1.06, 0.011, 6, 20).rotateX(Math.PI / 2);
-    bandGeometry.scale(1, 1, 1.12).translate(0, fit.brow + (fit.crown - fit.brow) * 0.4, fit.centreZ);
+    // A woven cloth strip, not a cord: a 2.6 cm band at the hairline, measured on this asset's hair and
+    // skull, so it hugs them (the old torus sat 4–5 cm out on every side and read as a halo), and lower over
+    // the nape than on the brow, as a band is tied.
+    const bandY = fit.brow + (fit.crown - fit.brow) * 0.6;
+    const BAND_DROP = 0.03;
+    const headMeshes = male ? ['Hair_m', 'Body_m'] : ['Hair_f', 'Body_f'];
+    const front = bodySection(root, headMeshes, head, ORIGIN, bandY, 0.01, undefined, 'headband');
+    const back = bodySection(root, headMeshes, head, ORIGIN, bandY - BAND_DROP, 0.01, undefined, 'headband-nape');
+    const section =
+      front && back ? { ...front, hd: Math.max(front.hd, back.hd), hw: Math.max(front.hw, back.hw) } : null;
+    const bandGeometry = section
+      ? ellipticalShell(
+          [
+            { y: bandY - 0.013, section: growSection(section, 0.004) },
+            { y: bandY + 0.013, section: growSection(section, 0.002) },
+          ],
+          24,
+          0,
+          BAND_DROP,
+        )
+      : new THREE.TorusGeometry(fit.radius * 1.06, 0.011, 6, 20)
+          .rotateX(Math.PI / 2)
+          .scale(1, 1, 1.12)
+          .translate(0, bandY, fit.centreZ);
     const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : [[bandGeometry, bandColor]];
     if (spec?.facePaint && (role === 'soldier' || role === 'ranged')) {
       for (const side of [-1, 1]) {
@@ -430,6 +459,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     if (merged) {
       const details = new THREE.Mesh(trackGeometry(merged), makeMaterial(0xffffff, 0.9));
       (details.material as THREE.MeshStandardMaterial).vertexColors = true;
+      (details.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
       details.name = 'attire_headband';
       details.userData.facePaint = !!(spec?.facePaint && (role === 'soldier' || role === 'ranged'));
       head.add(details);
@@ -442,23 +472,57 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
 
   if ((scout || priest) && spine) {
     const mantleMat = makeMaterial(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, 0.95);
-    const mantle = new THREE.Mesh(
-      trackGeometry(
-        new THREE.CylinderGeometry(
-          0.2,
-          priest ? 0.3 : 0.27,
-          priest ? 0.46 : 0.3,
-          10,
-          1,
-          true,
-          Math.PI * 0.2,
-          Math.PI * 1.6,
-        ),
-      ),
-      mantleMat,
-    );
-    mantle.name = 'attire_mantle';
-    attach('spine_03', mantle, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
+    mantleMat.side = THREE.DoubleSide;
+    const neck = bonePosition('neck_01');
+    const clavicle = bonePosition('clavicle_l');
+    const torso = (y: number, tag: string): BodySection | null =>
+      bodySection(
+        root,
+        // The tunic too: measured on the bare body, the cloth showed through the mantle's back.
+        male ? ['Body_m', 'attire_tunic_m'] : ['Body_f', 'attire_tunic_f'],
+        null,
+        spine,
+        y,
+        0.015,
+        (name) => name.startsWith('spine') || name.startsWith('neck') || name.startsWith('clavicle'),
+        tag,
+      );
+    const neckY = neck ? neck.y - spine.y - 0.01 : 0.16;
+    const shoulderY = clavicle ? clavicle.y - spine.y : 0.12;
+    const neckRing = torso(neckY, 'mantle-neck');
+    const chest = torso(shoulderY - 0.08, 'mantle-chest');
+    if (neckRing && chest) {
+      // A mantle over the shoulders, tied at the chest and open in front: a tight ring at the base of the
+      // neck, out over the deltoids, then straight down behind the arms. Fitted to this body's torso, so it
+      // rests on the shoulders instead of the old free cylinder the arms passed through.
+      const length = priest ? 0.5 : 0.3;
+      // The front edges run back from the knot at the chest to behind the arms at the hem, and the hem
+      // hangs lower at the back. The shoulder rows clear the deltoids, which the torso filter leaves out.
+      const rows = [
+        { y: neckY, section: growSection(neckRing, 0.012), gap: Math.PI * 0.35 },
+        { y: shoulderY + 0.03, section: growSection(chest, 0.06, 0.03), gap: Math.PI * 0.5 },
+        { y: shoulderY - 0.05, section: growSection(chest, 0.09, 0.04), gap: Math.PI * 0.7 },
+        { y: shoulderY - 0.05 - length, section: growSection(chest, priest ? 0.105 : 0.1, 0.05), gap: Math.PI * 0.85 },
+      ];
+      const mantle = new THREE.Mesh(trackGeometry(ellipticalShell(rows, 20, 0, 0.04)), mantleMat);
+      mantle.name = 'attire_mantle';
+      attach('spine_03', mantle, spine.clone());
+    } else {
+      // No measurable torso (a body without skin weights): the plain open cylinder.
+      const geometry = new THREE.CylinderGeometry(
+        0.2,
+        priest ? 0.3 : 0.27,
+        priest ? 0.46 : 0.3,
+        10,
+        1,
+        true,
+        Math.PI * 0.2,
+        Math.PI * 1.6,
+      );
+      const mantle = new THREE.Mesh(trackGeometry(geometry), mantleMat);
+      mantle.name = 'attire_mantle';
+      attach('spine_03', mantle, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
+    }
   }
 
   // A villager always wears the manta (a man's yacolla, a woman's lliklla) in the culture's colours.
