@@ -11,21 +11,19 @@ export type CommandHotkeyAction =
   | 'command7'
   | 'command8'
   | 'command9'
-  | 'command10'
-  | 'command11'
-  | 'command12'
-  | 'command13'
-  | 'command14'
-  | 'command15'
-  | 'command16'
-  | 'command17'
-  | 'command18'
-  | 'command19'
-  | 'command20'
-  | 'command21'
-  | 'command22'
-  | 'command23'
-  | 'command24';
+  | 'command10';
+
+/** Orders keep a named key so they never move when a card is unlocked before them. */
+export type OrderHotkeyAction =
+  | 'orderStop'
+  | 'orderFormation'
+  | 'orderAttackMove'
+  | 'stanceAggressive'
+  | 'stanceDefensive'
+  | 'stancePassive'
+  | 'orderPatrol'
+  | 'orderVolley'
+  | 'orderRally';
 
 export type HotkeyAction =
   | 'toggleHelp'
@@ -40,6 +38,7 @@ export type HotkeyAction =
   | 'techTree'
   | 'rotateLeft'
   | 'rotateRight'
+  | OrderHotkeyAction
   | CommandHotkeyAction;
 
 export type HotkeyMap = Record<HotkeyAction, string>;
@@ -51,33 +50,17 @@ export interface HotkeyDef {
   group: 'game' | 'camera' | 'commands';
 }
 
-export const COMMAND_SLOT_COUNT = 24;
+/**
+ * Generic card slots. They are reused across panels (a worker's build cards, a
+ * building's training cards), so ten safe keys cover every panel.
+ */
+export const COMMAND_SLOT_COUNT = 10;
 
-const COMMAND_KEYS = [
-  'q',
-  'r',
-  't',
-  'y',
-  'u',
-  'i',
-  'o',
-  'l',
-  'c',
-  'b',
-  'n',
-  'm',
-  ';',
-  "'",
-  '[',
-  ']',
-  '\\',
-  ',',
-  '/',
-  '-',
-  '=',
-  '0',
-  '`',
-];
+/**
+ * Defaults for the generic slots, in Latin-American/Spanish-layout-safe order:
+ * no `[ ] ' ; \` or dead keys (those need AltGr or sit elsewhere on those keyboards).
+ */
+const COMMAND_KEYS = ['u', 'i', 'o', 'l', 'm', ',', '/', '-', '=', '0'];
 
 export const DEFAULT_KEYMAP: HotkeyMap = {
   toggleHelp: '?',
@@ -92,30 +75,26 @@ export const DEFAULT_KEYMAP: HotkeyMap = {
   techTree: 'k',
   rotateLeft: 'z',
   rotateRight: 'x',
-  command1: 'q',
-  command2: 'r',
-  command3: 't',
-  command4: 'y',
-  command5: 'u',
-  command6: 'i',
-  command7: 'o',
-  command8: 'l',
-  command9: 'c',
-  command10: 'b',
-  command11: 'n',
-  command12: 'm',
-  command13: ';',
-  command14: "'",
-  command15: '[',
-  command16: ']',
-  command17: '\\',
-  command18: ',',
-  command19: '/',
-  command20: '-',
-  command21: '=',
-  command22: '0',
-  command23: '`',
-  command24: 'f7',
+  // Named orders: stable regardless of how many cards precede them.
+  orderStop: 'backspace',
+  orderFormation: 'r',
+  orderAttackMove: 't',
+  stanceAggressive: 'q',
+  stanceDefensive: 'c',
+  stancePassive: 'n',
+  orderPatrol: 'y',
+  orderVolley: 'b',
+  orderRally: 'j',
+  command1: 'u',
+  command2: 'i',
+  command3: 'o',
+  command4: 'l',
+  command5: 'm',
+  command6: ',',
+  command7: '/',
+  command8: '-',
+  command9: '=',
+  command10: '0',
 };
 
 const NAMED_LABELS: { action: HotkeyAction; label: string; group: HotkeyDef['group'] }[] = [
@@ -131,6 +110,15 @@ const NAMED_LABELS: { action: HotkeyAction; label: string; group: HotkeyDef['gro
   { action: 'techTree', label: t('hotkey.techTree'), group: 'game' },
   { action: 'rotateLeft', label: t('hotkey.rotateLeft'), group: 'camera' },
   { action: 'rotateRight', label: t('hotkey.rotateRight'), group: 'camera' },
+  { action: 'orderStop', label: t('hotkey.orderStop'), group: 'commands' },
+  { action: 'orderFormation', label: t('hotkey.orderFormation'), group: 'commands' },
+  { action: 'orderAttackMove', label: t('hotkey.orderAttackMove'), group: 'commands' },
+  { action: 'stanceAggressive', label: t('hotkey.stanceAggressive'), group: 'commands' },
+  { action: 'stanceDefensive', label: t('hotkey.stanceDefensive'), group: 'commands' },
+  { action: 'stancePassive', label: t('hotkey.stancePassive'), group: 'commands' },
+  { action: 'orderPatrol', label: t('hotkey.orderPatrol'), group: 'commands' },
+  { action: 'orderVolley', label: t('hotkey.orderVolley'), group: 'commands' },
+  { action: 'orderRally', label: t('hotkey.orderRally'), group: 'commands' },
 ];
 
 function commandAction(index: number): CommandHotkeyAction {

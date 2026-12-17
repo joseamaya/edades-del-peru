@@ -2,6 +2,8 @@ import { BuildingKind, UnitKind } from '../../core/types';
 import type { TutorialDef } from '../types';
 
 const buildBottom = '#ed-bottom';
+/** The concrete build card, so the pulse lands on the button the step is talking about. */
+const buildCard = (kind: BuildingKind): string => `[data-tutorial="build:${kind}"]`;
 
 /**
  * Mission tutorials, spoken by each mission's advisor. A campaign RTS teaches the basics once, in the
@@ -27,7 +29,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'house',
         text: 'Con obreros seleccionados, pulsa {key:buildHouse} (o el botón Vivienda) y haz clic en el suelo para construir una vivienda de quincha.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.HOUSE),
         check: { type: 'build', buildingKind: BuildingKind.HOUSE, baseline: 'houses' },
       },
       {
@@ -45,7 +47,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'farm',
         text: 'Pulsa {key:buildFarm} (o el botón Chacra) y coloca los campos junto al canal: la tierra húmeda rinde más.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.FARM),
         gateObjective: 'a2_campos',
         check: { type: 'build', buildingKind: BuildingKind.FARM, baseline: 'farms' },
       },
@@ -58,7 +60,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'storage',
         text: 'Construye un depósito comunal para guardar el excedente de la comunidad.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.MILL),
         gateObjective: 'a2_troje',
         check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
       },
@@ -99,7 +101,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'depot',
         text: 'La obra necesita un Depósito: con obreros seleccionados, constrúyelo cerca del sitio. Allí se guardan la piedra, la madera y los alimentos de cada turno.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.MILL),
         gateObjective: 'a1_deposito',
         check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
       },
@@ -130,7 +132,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'chacras',
         text: 'Prepara dos chacras junto a la comunidad: la comida sostiene a la cuadrilla durante los turnos.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.FARM),
         gateObjective: 'a2_chacras',
         check: { type: 'build', buildingKind: BuildingKind.FARM, baseline: 'farms' },
       },
@@ -306,7 +308,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'network',
         text: 'Wari no conquista ciudades: une centros. Los nodos están marcados en el mapa y en el minimapa; con tus obreros, levanta un centro administrativo (en la barra inferior) y su depósito en cada uno.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.MARKET),
         gateObjective: 'a3_red',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_red' },
       },
@@ -335,7 +337,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'campamento',
         text: 'Selecciona obreros, pulsa el botón Depósito comunal en la barra inferior y haz clic en el suelo para colocarlo. Los obreros lo construyen.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.MILL),
         gateObjective: 'a1_campamento',
         check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
       },
@@ -499,7 +501,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'cabildo',
         text: 'Con obreros seleccionados, elige el cabildo en la barra inferior y haz clic en su solar para colocarlo. Los obreros lo levantan solos.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.MARKET),
         gateObjective: 'a1_cabildo',
         check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
       },
@@ -594,7 +596,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'cuartel',
         text: 'La rebelión se arma: con obreros seleccionados levanta un cuartel, luego selecciónalo y pulsa una unidad en su ficha para instruirla. Con Shift + clic derecho fijas dónde se reúnen.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.BARRACKS),
         check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
       },
       {
@@ -777,7 +779,6 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'battery',
         text: 'El fuerte cubre el puerto: su cañón dispara a las oleadas. Lleva fusileros junto a él y no dejes que lo asalten.',
-        highlight: buildBottom,
         check: { type: 'unitNearEntity', entityTag: 'puerto', unitKind: UnitKind.RIFLEMAN, radius: 8 },
       },
       {
@@ -811,7 +812,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'reductos',
         text: 'Una línea defensiva se construye por tramos: con obreros seleccionados, levanta un reducto en cada punto marcado. El minimapa señala el siguiente que falta.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.FORTRESS),
         check: { type: 'objectiveCompleted', objectiveId: 'a1_reductos' },
       },
       {
@@ -841,7 +842,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'comunidades',
         text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad marcada para sumarla a la red. Dan apoyo, comida y terreno.',
-        highlight: buildBottom,
+        highlight: buildCard(BuildingKind.HOUSE),
         check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
       },
       {

@@ -1160,8 +1160,16 @@ export class InputController {
       this.game.hud.showTechTree();
       return;
     }
-    if (k === this.key('buildFarm')) this.startPlacement(BuildingKind.FARM);
-    if (k === this.key('buildHouse')) this.startPlacement(BuildingKind.HOUSE);
+    // The global build keys win over the same key on a card: without the return the card's
+    // pointerdown would start a second placement and leak the first ghost.
+    if (k === this.key('buildFarm')) {
+      this.startPlacement(BuildingKind.FARM);
+      return;
+    }
+    if (k === this.key('buildHouse')) {
+      this.startPlacement(BuildingKind.HOUSE);
+      return;
+    }
     if (this.game.hud.triggerHotkey(k)) e.preventDefault();
   };
 

@@ -1880,7 +1880,7 @@ test(
     });
     const bottom = page.locator('#ed-bottom');
     await expect(bottom.locator('.ed-card.disabled .ed-hotkey')).toHaveCount(0);
-    await expect(bottom.locator('#ed-commands .ed-command').first().locator('.ed-hotkey')).toHaveText('Q');
+    await expect(bottom.locator('#ed-commands .ed-command').first().locator('.ed-hotkey')).toHaveText('U');
   },
 );
 

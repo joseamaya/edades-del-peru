@@ -546,10 +546,15 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   «Punto de reunión» arms the next map click (right click cancels) while Shift+right click sets it directly.
 - **HUD feedback (`tests/e2e/hud-feedback.spec.ts`)**: `HUD.showToast` keys toasts by type + text, so a
   repeated message refreshes the same toast and shows `×N`, and the stack is capped at four (fading nodes are
-  trimmed too). `InputController` ignores `e.repeat`, so holding an order key fires it once. Decorative cards opt
-  out of hotkeys with `hotkey: false` (the heritage «Certeza» chip no longer takes Q) while real commands keep
-  their slot when disabled, so keys stay stable as stock changes. The tutorial writes `{key:buildHouse}` /
-  `{key:buildFarm}` from `settings.hotkeys` instead of literal V/G. The field-card delivery button uses
+  trimmed too). `InputController` ignores `e.repeat`, so holding an order key fires it once. Order buttons bind
+  named actions (`orderStop`, `orderAttackMove`, the three stances, …), so their key never moves when a card is
+  unlocked before them; generic cards use ten stable slots (`command1..10`) from a pool without the keys that need
+  AltGr on Spanish/Latin-American layouts (`[ ] ' ; \``). A card opts out with `hotkey: null` (the heritage
+  «Certeza» chip no longer takes a slot) while real commands keep their key when disabled, so keys stay stable as
+  stock changes. Vivienda and Chacra use the same action in the card and in the global shortcut. The tutorial
+  writes `{key:buildHouse}` / `{key:buildFarm}` from `settings.hotkeys` instead of literal V/G, and its
+  `highlight` selectors point at `[data-tutorial]` tokens on the concrete card (the HUD re-applies the pulse after
+  every command-panel rebuild). The field-card delivery button uses
   `SelectionController.deliveryGate` (a worker near the site and enough stock) and is disabled with the amount and
   the reason appended when it cannot run.
 - **Hero model chain**: `yarn models:hero` builds the male-only base hero, runs

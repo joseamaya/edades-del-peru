@@ -15,10 +15,27 @@ describe('hotkey map', () => {
 
   it('keeps camera rotation separate from army selection', () => {
     expect(keyFor('selectArmy')).toBe('e');
-    expect(keyFor('command1')).toBe('q');
+    expect(keyFor('command1')).toBe('u');
     expect(keyFor('rotateLeft')).not.toBe('e');
     expect(keyFor('rotateRight')).not.toBe('e');
     expect(keyFor('rotateLeft')).not.toBe(keyFor('rotateRight'));
+  });
+
+  it('binds orders by name instead of by their position in the panel', () => {
+    expect(keyFor('orderStop')).toBe('backspace');
+    expect(keyFor('orderFormation')).toBe('r');
+    expect(keyFor('orderAttackMove')).toBe('t');
+    expect(keyFor('stanceAggressive')).toBe('q');
+    expect(keyFor('stanceDefensive')).toBe('c');
+    expect(keyFor('stancePassive')).toBe('n');
+    expect(keyFor('orderPatrol')).toBe('y');
+    expect(keyFor('orderVolley')).toBe('b');
+    expect(keyFor('orderRally')).toBe('j');
+  });
+
+  it('avoids keys that need AltGr on Spanish and Latin-American layouts', () => {
+    const awkward = [';', "'", '[', ']', '\\', '`'];
+    for (const hotkey of HOTKEYS) expect(awkward, hotkey.action).not.toContain(hotkey.key);
   });
 
   it('matches the actions handled by the game and the camera', () => {
