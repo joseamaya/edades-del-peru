@@ -4,8 +4,17 @@ import zlib from 'node:zlib';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
-// 40 MB since ADR 0009 (site kits; 28 MB in ADR 0008, 25 MB before).
-const TOTAL_LIMIT = 40 * 1024 * 1024;
+// 44 MB since ADR 0013 (category caps below; 40 MB in ADR 0009, 28 MB in ADR 0008, 25 MB before).
+const TOTAL_LIMIT = 44 * 1024 * 1024;
+// ADR 0013: architecture kit pieces and rigged characters each get their own cap, so neither eats the other's
+// room; a hero GLB has its own per-file cap.
+const KIT_LIMIT = 12.5 * 1024 * 1024;
+const CHARACTER_LIMIT = 10 * 1024 * 1024;
+const HERO_FILE_LIMIT = 1.5 * 1024 * 1024;
+// itch.io takes at most 1,000 files in an HTML5 zip (https://itch.io/docs/creators/html5).
+const FILE_WARN = 900;
+const FILE_LIMIT = 950;
+const KIT_PIECE = /_lod[01]-[^/]+\.glb$/;
 const ENTRY_GZIP_LIMIT = 600 * 1024;
 const REQUIRED_FILES = [
   'LICENSE',
@@ -81,6 +90,40 @@ if (entryGzip > ENTRY_GZIP_LIMIT) {
 console.log(
   `first play payload (loader + ${firstPlayFiles.size - 1} chunks): ${mb(firstPlayGzip)} MB gzip (informational)`,
 );
+
+// GLB categories (ADR 0013): `*_lod0/1` are kit pieces, every other GLB is a rigged character.
+const glbs = files.filter((file) => file.endsWith('.glb'));
+const kitBytes = glbs.filter((file) => KIT_PIECE.test(file)).reduce((sum, file) => sum + fs.statSync(file).size, 0);
+const characters = glbs.filter((file) => !KIT_PIECE.test(file));
+const characterBytes = characters.reduce((sum, file) => sum + fs.statSync(file).size, 0);
+console.log(`architecture kits: ${mb(kitBytes)} MB (limit ${mb(KIT_LIMIT)} MB)`);
+if (kitBytes > KIT_LIMIT) {
+  console.error(
+    `  over budget by ${mb(kitBytes - KIT_LIMIT)} MB (ADR 0013: the next kit needs LOD streaming or a third LOD)`,
+  );
+  failed = true;
+}
+console.log(
+  `rigged characters: ${mb(characterBytes)} MB in ${characters.length} files (limit ${mb(CHARACTER_LIMIT)} MB)`,
+);
+if (characterBytes > CHARACTER_LIMIT) {
+  console.error(`  over budget by ${mb(characterBytes - CHARACTER_LIMIT)} MB`);
+  failed = true;
+}
+for (const file of characters.filter((f) => /_hero-[^/]+\.glb$/.test(f))) {
+  const size = fs.statSync(file).size;
+  if (size > HERO_FILE_LIMIT) {
+    console.error(`hero ${path.basename(file)}: ${mb(size)} MB (limit ${mb(HERO_FILE_LIMIT)} MB per hero)`);
+    failed = true;
+  }
+}
+console.log(`files: ${files.length} (itch.io takes at most 1000; warn at ${FILE_WARN}, fail at ${FILE_LIMIT})`);
+if (files.length > FILE_LIMIT) {
+  console.error(`  ${files.length - FILE_LIMIT} files over the limit`);
+  failed = true;
+} else if (files.length > FILE_WARN) {
+  console.warn(`  warning: ${files.length} files, close to itch.io's 1000-file limit`);
+}
 
 for (const required of REQUIRED_FILES) {
   if (!fs.existsSync(path.join(DIST, required))) {
