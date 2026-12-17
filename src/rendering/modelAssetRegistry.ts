@@ -156,10 +156,11 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
     hitClip: 'Hit_Chest',
   },
   /**
-   * Túpac Amaru II hero for m7: the shared body, skeleton and clips with a late-colonial outfit
-   * built by `scripts/blender/build_tupac_amaru_hero.py`. The garments are a presentation
-   * reconstruction from a reference sheet: the 1780 rebels' dress is not documented
-   * (docs/historia/atuendos.md), and the face is a representation, not a portrait.
+   * Túpac Amaru II hero for m7: a Tripo sculpt of the reference sheet's front figure, decimated,
+   * baked to one 1024 px atlas and skinned to the shared skeleton and clips by
+   * `scripts/blender/build_tupac_tripo_hero.py`. The garments are a presentation reconstruction:
+   * the 1780 rebels' dress is not documented (docs/historia/atuendos.md), and the face is a
+   * representation, not a portrait.
    */
   tupac_hero: {
     url: tupacHeroUrl,

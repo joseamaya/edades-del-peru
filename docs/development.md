@@ -572,9 +572,13 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   paint, and meshopt-encodes once more. The second encode is deliberate: the head pass runs on the already
   simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
   dependency; the GLB is committed.
-- **Túpac Amaru hero (m7)**: `yarn models:tupac` runs `scripts/blender/build_tupac_amaru_hero.py`, which starts
-  from the shared hero GLB (same 65-bone skeleton and clips), derives the late-colonial outfit as skinned shells
-  of the body and exports `src/assets/models/tupac_amaru_hero.glb`. The m7 unit tagged `tupac_amaru` uses it
+- **Túpac Amaru hero (m7)**: `scripts/blender/build_tupac_tripo_hero.py` starts from a Tripo sculpt of the
+  reference sheet (a 50 MB GLB with four figures, not tracked). Stage 1 (`-- --src=<tripo.glb>`) keeps the front
+  figure, turns it to -Y at the shared body's height, decimates it to 14k tris and bakes its 4K maps onto one
+  1024 px colour + normal atlas (`review/tupac_tripo/stage1.blend`). Stage 2 (`yarn models:tupac`) fits the shared
+  65-bone skeleton to the arms-down sculpt, weights it with bone heat on a voxel proxy (hair kept off the arms,
+  coat tails shared with the pelvis), inverse-skins it into the T rest so the shared clips play unchanged, and
+  exports `src/assets/models/tupac_amaru_hero.glb` (meshopt, ~1.3 MB). The m7 unit tagged `tupac_amaru` uses it
   (`TUPAC_HERO_ASSET_ID`). The outfit is a presentation reconstruction from a reference sheet: the 1780 rebels'
   dress is not documented (`docs/historia/atuendos.md`), and the face is a representation, not a portrait.
 - **Mission camera cues**: the `camera` trigger effect accepts optional `zoom`/`seconds`; a zoomed cue calls
