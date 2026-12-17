@@ -1160,6 +1160,11 @@ export class InputController {
       this.game.hud.showTechTree();
       return;
     }
+    if (k === this.key('speedDown') || k === this.key('speedUp')) {
+      e.preventDefault();
+      this.game.hud.changeSpeed(k === this.key('speedUp') ? 1 : -1);
+      return;
+    }
     // The global build keys win over the same key on a card: without the return the card's
     // pointerdown would start a second placement and leak the first ghost.
     if (k === this.key('buildFarm')) {

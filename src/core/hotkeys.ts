@@ -2,16 +2,7 @@ import { t } from '../i18n';
 
 /** Single source of truth for in-match keyboard shortcuts. */
 export type CommandHotkeyAction =
-  | 'command1'
-  | 'command2'
-  | 'command3'
-  | 'command4'
-  | 'command5'
-  | 'command6'
-  | 'command7'
-  | 'command8'
-  | 'command9'
-  | 'command10';
+  'command1' | 'command2' | 'command3' | 'command4' | 'command5' | 'command6' | 'command7' | 'command8';
 
 /** Orders keep a named key so they never move when a card is unlocked before them. */
 export type OrderHotkeyAction =
@@ -36,6 +27,8 @@ export type HotkeyAction =
   | 'buildFarm'
   | 'buildHouse'
   | 'techTree'
+  | 'speedDown'
+  | 'speedUp'
   | 'rotateLeft'
   | 'rotateRight'
   | OrderHotkeyAction
@@ -54,13 +47,13 @@ export interface HotkeyDef {
  * Generic card slots. They are reused across panels (a worker's build cards, a
  * building's training cards), so ten safe keys cover every panel.
  */
-export const COMMAND_SLOT_COUNT = 10;
+export const COMMAND_SLOT_COUNT = 8;
 
 /**
  * Defaults for the generic slots, in Latin-American/Spanish-layout-safe order:
  * no `[ ] ' ; \` or dead keys (those need AltGr or sit elsewhere on those keyboards).
  */
-const COMMAND_KEYS = ['u', 'i', 'o', 'l', 'm', ',', '/', '-', '=', '0'];
+const COMMAND_KEYS = ['u', 'i', 'o', 'l', 'm', ',', '/', '0'];
 
 const COMMAND_DEFAULTS = Object.fromEntries(COMMAND_KEYS.map((key, index) => [`command${index + 1}`, key])) as Pick<
   HotkeyMap,
@@ -78,6 +71,8 @@ export const DEFAULT_KEYMAP: HotkeyMap = {
   buildFarm: 'g',
   buildHouse: 'v',
   techTree: 'k',
+  speedDown: '-',
+  speedUp: '=',
   rotateLeft: 'z',
   rotateRight: 'x',
   // Named orders: stable regardless of how many cards precede them.
@@ -104,6 +99,8 @@ const NAMED_LABELS: { action: HotkeyAction; label: string; group: HotkeyDef['gro
   { action: 'buildFarm', label: t('hotkey.buildFarm'), group: 'game' },
   { action: 'buildHouse', label: t('hotkey.buildHouse'), group: 'game' },
   { action: 'techTree', label: t('hotkey.techTree'), group: 'game' },
+  { action: 'speedDown', label: t('hotkey.speedDown'), group: 'game' },
+  { action: 'speedUp', label: t('hotkey.speedUp'), group: 'game' },
   { action: 'rotateLeft', label: t('hotkey.rotateLeft'), group: 'camera' },
   { action: 'rotateRight', label: t('hotkey.rotateRight'), group: 'camera' },
   { action: 'orderStop', label: t('hotkey.orderStop'), group: 'commands' },

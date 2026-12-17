@@ -93,6 +93,70 @@ test('the stop tooltip shows the key that is really bound', async ({ page }) => 
   expect(out.title).toBe(out.hotkey.toUpperCase());
 });
 
+test('the speed hotkeys step through the speeds', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const g = (window as any).game;
+    g.loop.stop();
+    g.loop.speed = 1;
+    g.hud.setSpeed(1);
+  });
+  await page.keyboard.press('=');
+  expect(await page.evaluate(() => (window as any).game.loop.speed)).toBe(2);
+  await page.keyboard.press('-');
+  expect(await page.evaluate(() => (window as any).game.loop.speed)).toBe(1);
+  await page.keyboard.press('-');
+  expect(await page.evaluate(() => (window as any).game.loop.speed)).toBe(0.5);
+});
+
+test('the top bar names its resources and warns about population', async ({ page }) => {
+  await boot(page);
+  const out = await page.evaluate(() => {
+    const g = (window as any).game;
+    g.loop.stop();
+    g.hud.update(0.2, 0);
+    const wood = document.querySelector('#ed-res-wood') as HTMLElement;
+    const p = g.players[0];
+    p.populationUsed = p.populationCap - 1;
+    g.hud.update(0.2, 0);
+    const pop = document.querySelector('#ed-pop') as HTMLElement;
+    return {
+      woodTitle: wood.title,
+      woodAria: wood.getAttribute('aria-label'),
+      popNear: pop.classList.contains('near'),
+      popTitle: pop.title,
+    };
+  });
+  expect(out.woodTitle).toContain('Madera');
+  expect(out.woodAria).toContain('Madera');
+  expect(out.popNear).toBe(true);
+  expect(out.popTitle).toContain('Población');
+});
+
+test('hover and alert labels are inserted as text, not markup', async ({ page }) => {
+  await boot(page);
+  const out = await page.evaluate(() => {
+    const g = (window as any).game;
+    g.loop.stop();
+    g.hud.setHover({ icon: '', title: '<b id="xss-t">t</b>', detalle: '<i id="xss-d">d</i>' }, 10, 10);
+    g.hud.pushAlert({ icon: '', text: '<img id="xss-a" src=x>', x: 0, z: 0 });
+    const hover = document.querySelector('#ed-hover') as HTMLElement;
+    const alert = document.querySelector('.ed-alert') as HTMLElement;
+    return {
+      hoverMarkup: !!hover.querySelector('b, i'),
+      hoverText: hover.textContent ?? '',
+      alertMarkup: !!alert.querySelector('img'),
+      alertText: alert.textContent ?? '',
+      alertRole: alert.getAttribute('role'),
+    };
+  });
+  expect(out.hoverMarkup).toBe(false);
+  expect(out.hoverText).toContain('<b id="xss-t">t</b>');
+  expect(out.alertMarkup).toBe(false);
+  expect(out.alertText).toContain('<img');
+  expect(out.alertRole).toBe('button');
+});
+
 test('the selection panel follows health and stance', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
   const text = await page.evaluate(() => {
