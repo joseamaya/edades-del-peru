@@ -48,7 +48,7 @@ Package manager **Yarn 1** (`yarn.lock` exists — never create a `package-lock.
 - `yarn art:textures` — re-encode material PBR WebPs (`--only=…`, `--dry-run`, `--force`); `--terrain` downloads/verifies the CC0 terrain sources and packs `_albedo`/`_surface` (`--only=…`, `--dry-run`, `--check`)
 - `yarn skirts` — regenerate the city fabric around the authored plazas (`src/model/defs/citySkirts.ts`)
   from `scripts/city_skirts.ts`; `tests/city-skirts.test.ts` fails when the committed file drifts
-- `yarn dist:check` — verify `dist/` (<40 MB, ADR 0009) and the entry chunk (<600 KB gzip)
+- `yarn dist:check` — verify `dist/` (<44 MB with kit, character and per-hero caps and a file-count guard, ADR 0013) and the entry chunk (<600 KB gzip)
 - `yarn art:validate` — validate the Blender render manifest/assets; `yarn art:review` — human review gate
 
 Everything runs through `package.json`; there is no `npm test`. The CI gate, in order, is

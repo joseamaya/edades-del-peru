@@ -23,6 +23,7 @@ and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the
 | 0010 | [Layer-31 merge sources stay in the shadow-coverage count](./0010-shadow-coverage-sources.md) | Proposed |
 | 0011 | [Mission fires derive from objective state](./0011-mission-fires.md) | Proposed |
 | 0012 | [Every released mission opens from the campaign menu](./0012-open-mission-selection.md) | Provisional |
+| 0013 | [A 44 MB `dist/` budget with per-category caps for kits and characters](./0013-dist-budget-characters.md) | Proposed |
 
 ## Writing a new record
 
