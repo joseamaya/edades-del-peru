@@ -120,7 +120,7 @@ import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
-import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, BUILDING_INFO, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
 import { getUnitStats, unitAvailableToCiv, unitDisplayName, type DamageClass } from '../model/defs/units';
 import { namedEntityName } from '../model/defs/commanders';
 import { getTech } from '../model/defs/techs';
@@ -184,6 +184,15 @@ export interface CanalBranchState {
   /** Water ribbon and intake plug once the world is drawn. */
   water: THREE.Mesh | null;
   gate: THREE.Mesh | null;
+}
+
+/** Why a canal gate does not answer its card: still locked by its act, or waiting for a crew. */
+export type CanalGateBlock = 'locked' | 'crew';
+
+/** What a canal gate's field card shows: its state and, when it would not answer, why. */
+export interface CanalGateState {
+  open: boolean;
+  blocked: CanalGateBlock | null;
 }
 
 /** Campaign intro flyover framing, relative to the player base. */
@@ -2270,11 +2279,36 @@ export class Game {
   }
 
   /** Whether a gated canal answers yet: its lock objective is active or completed. */
-  private canalGateAnswers(lockedUntilObjective?: string): boolean {
+  private canalGateReady(lockedUntilObjective?: string): boolean {
     const lockState = lockedUntilObjective ? this.mission?.getObjectiveState(lockedUntilObjective) : 'activo';
-    if (lockState === 'activo' || lockState === 'completed') return true;
-    this.hud?.showToast(this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
+    return lockState === 'activo' || lockState === 'completed';
+  }
+
+  /** The lock check with its toast, for a click; the card state uses `canalGateReady` silently. */
+  private canalGateAnswers(lockedUntilObjective?: string, hint?: string): boolean {
+    if (this.canalGateReady(lockedUntilObjective)) return true;
+    this.hud?.showToast(hint ?? this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
     return false;
+  }
+
+  /** One gate's card state: why it would not answer, if it would not. */
+  private gateState(lock: string | undefined, open: boolean, branch?: number): CanalGateState {
+    if (!this.canalGateReady(lock)) return { open, blocked: 'locked' };
+    if (this.mission?.gateCrewNeeded(branch, open)) return { open, blocked: 'crew' };
+    return { open, blocked: null };
+  }
+
+  /** Gate state of the main canal for its field card (no toast: safe to poll). */
+  canalGateState(): CanalGateState {
+    return this.gateState(this.missionLayout?.canal?.lockedUntilObjective, this.canalOpen);
+  }
+
+  /** Gate state of one secondary acequia for its field card (no toast: safe to poll). */
+  branchGateState(index: number): CanalGateState {
+    const branch = this.missionLayout?.canal?.branches?.[index];
+    const state = this.canalBranches[index];
+    if (!branch || !state) return { open: false, blocked: 'locked' };
+    return this.gateState(branch.lockedUntilObjective, state.open, index);
   }
 
   /** A gate, field or load changed the water: share, visuals and standing yields follow. */
@@ -2315,7 +2349,13 @@ export class Game {
 
   toggleCanal(): boolean {
     if (!this.canalSite) return false;
-    if (!this.canalGateAnswers(this.missionLayout?.canal?.lockedUntilObjective)) return this.canalOpen;
+    const lock = this.missionLayout?.canal?.lockedUntilObjective;
+    if (!this.canalGateAnswers(lock)) return this.canalOpen;
+    // A scoped goal also asks a crew at the ring: the gate alone does not finish it.
+    if (this.mission?.gateCrewNeeded(undefined, this.canalOpen)) {
+      this.hud?.showToast(t('hud.toast.gateNeedsUnit'), 'info');
+      return this.canalOpen;
+    }
     this.canalOpen = !this.canalOpen;
     this.refreshCanalWater();
     const irrigation = this.missionLayout?.canal?.irrigation !== false;
@@ -2334,7 +2374,11 @@ export class Game {
     const branch = this.missionLayout?.canal?.branches?.[index];
     const state = this.canalBranches[index];
     if (!branch || !state) return this.isCanalOpen(index);
-    if (!this.canalGateAnswers(branch.lockedUntilObjective)) return state.open;
+    if (!this.canalGateAnswers(branch.lockedUntilObjective, branch.lockedHint)) return state.open;
+    if (this.mission?.gateCrewNeeded(index, state.open)) {
+      this.hud?.showToast(t('hud.toast.branchNeedsUnit', { name: branch.name }), 'info');
+      return state.open;
+    }
     state.open = !state.open;
     this.refreshCanalWater();
     this.hud?.showToast(
@@ -2548,7 +2592,7 @@ export class Game {
   replantFarm(buildingId: number, player = 0): boolean {
     const b = this.buildings.get(buildingId);
     if (!b || b.owner !== player || !b.isFarm || b.foodAmount > 0 || b.dead) return false;
-    if (!this.spendResource(player, { ...ZERO_RESOURCES, wood: 40 })) return false;
+    if (!this.spendResource(player, { ...ZERO_RESOURCES, ...FARM_REPLANT_COST })) return false;
     b.replant();
     return true;
   }
@@ -2908,6 +2952,21 @@ export class Game {
     // Caral's sacred-fire altar exists only where a mission lists it (never in a skirmish).
     if (kind === BuildingKind.FIRE_ALTAR && !allowed) return false;
     return this.players[0].era >= BUILDING_DEFS[kind].minEra;
+  }
+
+  /** Resources a cost is short of, with the amount missing (empty when the stock covers it). */
+  missingResources(player: number, cost: Partial<Resources>): { resource: keyof Resources; missing: number }[] {
+    const p = this.players[player];
+    if (!p) return [];
+    return RESOURCE_KEYS.filter((k) => p.resources[k] < (cost[k] ?? 0)).map((k) => ({
+      resource: k,
+      missing: Math.ceil((cost[k] ?? 0) - p.resources[k]),
+    }));
+  }
+
+  /** Whether a player's stock covers a cost (no spending). */
+  canAfford(player: number, cost: Partial<Resources>): boolean {
+    return this.missingResources(player, cost).length === 0;
   }
 
   spendResource(player: number, res: Resources): boolean {

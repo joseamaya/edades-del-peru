@@ -312,19 +312,35 @@ describe('mission canal objectives', () => {
     const m = new Mission(game, missionDef, () => {});
     m.start();
 
-    expect(m.getObjectiveAnchor('corta')).toEqual({ x: 30, z: 40 });
-    expect(m.getObjectiveProgress('corta')).toEqual({ current: 0, target: 1, format: 'count' });
+    // The goal is scoped to the landmark, so that is where its ping and its crew belong.
+    expect(m.getObjectiveAnchor('corta')).toEqual({ x: 10, z: 10 });
+    expect(m.getObjectiveProgress('corta')).toEqual({
+      current: 0,
+      target: 1,
+      format: 'count',
+      crew: { current: 0, need: 1 },
+    });
     m.update(0.1, 0);
     expect(m.getObjectiveState('corta')).toBe('activo');
 
     // Closing the gate from a distance is not cutting the canal.
     open = false;
-    expect(m.getObjectiveProgress('corta')).toEqual({ current: 0, target: 1, format: 'count' });
+    expect(m.getObjectiveProgress('corta')).toEqual({
+      current: 0,
+      target: 1,
+      format: 'count',
+      crew: { current: 0, need: 1 },
+    });
     m.update(0.1, 0.1);
     expect(m.getObjectiveState('corta')).toBe('activo');
 
     unit.pos = { x: 10, z: 10 };
-    expect(m.getObjectiveProgress('corta')).toEqual({ current: 1, target: 1, format: 'count' });
+    expect(m.getObjectiveProgress('corta')).toEqual({
+      current: 1,
+      target: 1,
+      format: 'count',
+      crew: { current: 1, need: 1 },
+    });
     m.update(0.1, 0.2);
     expect(m.getObjectiveState('corta')).toBe('completed');
   });

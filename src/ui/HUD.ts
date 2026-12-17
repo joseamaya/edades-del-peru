@@ -1,4 +1,4 @@
-import type { Game } from '../core/Game';
+import type { CanalGateState, Game } from '../core/Game';
 import type { Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 import {
@@ -14,7 +14,7 @@ import {
   CombatStance,
   MapType,
 } from '../core/types';
-import { BUILDING_DEFS, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
 import { droughtYieldFactor } from '../model/defs/farmYield';
 import { getBuildingCard } from '../model/defs/buildingCards';
 import {
@@ -297,6 +297,7 @@ const CSS = /* css */ `
   .ed-card .cost { color: var(--text-dim); font-size: 9px; }
   .ed-card.disabled { opacity: 0.35; cursor: not-allowed; }
   .ed-card.afford { border-color: rgba(95,208,138,0.5); }
+  .ed-card .cost .miss { color: #f0a070; }
   .ed-card.cat-econ { border-left: 3px solid #6aa85a; }
   .ed-card.cat-mil { border-left: 3px solid #a85a5a; }
   .ed-card.cat-avance { border-left: 3px solid var(--gold); }
@@ -2163,7 +2164,14 @@ export class HUD {
     name: string,
     costText: string,
     onClick: () => void,
-    opts: { disabled?: boolean; afford?: boolean; cat?: string; progress?: number; hotkey?: boolean } = {},
+    opts: {
+      disabled?: boolean;
+      afford?: boolean;
+      cat?: string;
+      progress?: number;
+      hotkey?: boolean;
+      title?: string;
+    } = {},
   ): HTMLElement {
     const card = this.el(
       'div',
@@ -2172,6 +2180,7 @@ export class HUD {
         (opts.afford ? ' afford' : '') +
         (opts.cat ? ' cat-' + opts.cat : ''),
     );
+    if (opts.title) card.title = opts.title;
     if (opts.hotkey === false) card.dataset.noHotkey = '1';
     card.innerHTML = `<span class="ic">${icon}</span><span class="nm">${name}</span><span class="cost">${costText}</span>`;
     if (opts.progress !== undefined) {
@@ -2216,20 +2225,29 @@ export class HUD {
     this.commandsEl.appendChild(btn);
   }
 
-  private costText(cost: Partial<Resources>): string {
+  private costText(cost: Partial<Resources>, markMissing = false): string {
+    const missing = new Set(
+      markMissing ? this.game.missingResources(0, cost).map((m) => m.resource) : ([] as (keyof Resources)[]),
+    );
     const parts: string[] = [];
     for (const k of RESOURCE_KEYS) {
-      if (cost[k] && cost[k]! > 0) parts.push(`${this.game.resourceInfo(k).icon}${cost[k]}`);
+      if (!cost[k] || cost[k]! <= 0) continue;
+      const text = `${this.game.resourceInfo(k).icon}${cost[k]}`;
+      parts.push(missing.has(k) ? `<span class="miss">${text}</span>` : text);
     }
     return parts.join(' ');
   }
 
   private canAfford(cost: Partial<Resources>): boolean {
-    const p = this.game.players[0];
-    for (const k of RESOURCE_KEYS) {
-      if (p.resources[k] < (cost[k] ?? 0)) return false;
-    }
-    return true;
+    return this.game.canAfford(0, cost);
+  }
+
+  /** What a cost is missing from the player's stock, named for the card's tooltip. */
+  private missingText(cost: Partial<Resources>): string {
+    const missing = this.game
+      .missingResources(0, cost)
+      .map((m) => `${m.missing} ${this.game.resourceInfo(m.resource).name.toLowerCase()}`);
+    return missing.length ? t('hud.build.missing', { list: missing.join(', ') }) : '';
   }
 
   private renderBottom(): void {
@@ -2276,6 +2294,27 @@ export class HUD {
     })}</span>`;
   }
 
+  /** Live state of the canal card: each gate, and whether it answers (the button label follows). */
+  private canalCardKey(): string {
+    const gate = this.game.canalGateState();
+    const branches = (this.game.missionLayout?.canal?.branches ?? []).map((_, i) => {
+      const s = this.game.branchGateState(i);
+      return `${Number(s.open)}${s.blocked ?? ''}`;
+    });
+    return `:c${Number(gate.open)}${gate.blocked ?? ''}|${branches.join(',')}`;
+  }
+
+  /** A canal gate command: disabled with its reason when the gate would not answer. */
+  private addGateCommand(state: CanalGateState, label: string, onToggle: () => void, lockedHint: string): void {
+    if (!state.blocked) {
+      this.addCommand(label, onToggle);
+      return;
+    }
+    const reason = state.blocked === 'crew' ? t('hud.heritage.gateNeedsUnit') : t('hud.heritage.gateLocked');
+    const title = state.blocked === 'crew' ? t('hud.toast.gateNeedsUnit') : lockedHint;
+    this.addCommand(`${label} · ${reason}`, () => {}, title, { disabled: true });
+  }
+
   private renderHeritagePanel(heritage: HeritageBuildingDef): void {
     const visited = this.game.isHeritageVisited(heritage.id);
     this.setDesc(
@@ -2290,13 +2329,20 @@ export class HUD {
     );
     this.clearGrid();
     if (heritage.operation === 'toggle-canal') {
-      const open = this.game.isCanalOpen();
-      this.addCommand(open ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'), () => this.game.toggleCanal());
-      (this.game.missionLayout?.canal?.branches ?? []).forEach((branch, i) => {
-        const branchOpen = this.game.isCanalOpen(i);
-        this.addCommand(
-          t(branchOpen ? 'hud.heritage.closeBranch' : 'hud.heritage.openBranch', { name: branch.name }),
+      const canal = this.game.missionLayout?.canal;
+      this.addGateCommand(
+        this.game.canalGateState(),
+        this.game.isCanalOpen() ? t('hud.heritage.closeGate') : t('hud.heritage.openGate'),
+        () => this.game.toggleCanal(),
+        canal?.lockedHint ?? t('hud.toast.canalLocked'),
+      );
+      (canal?.branches ?? []).forEach((branch, i) => {
+        const state = this.game.branchGateState(i);
+        this.addGateCommand(
+          state,
+          t(state.open ? 'hud.heritage.closeBranch' : 'hud.heritage.openBranch', { name: branch.name }),
           () => this.game.toggleCanalBranch(i),
+          branch.lockedHint ?? canal?.lockedHint ?? t('hud.toast.canalLocked'),
         );
       });
     }
@@ -2451,6 +2497,8 @@ export class HUD {
       unlocks +
       '|res:' +
       res +
+      '|af:' +
+      this.affordSignature() +
       '|m:' +
       marketKey +
       '|f:' +
@@ -2490,7 +2538,7 @@ export class HUD {
         'h:' +
         heritage.id +
         (this.game.isHeritageVisited(heritage.id) ? ':v' : '') +
-        (heritage.operation === 'toggle-canal' ? ':c' + Number(this.game.isCanalOpen()) : '') +
+        (heritage.operation === 'toggle-canal' ? this.canalCardKey() : '') +
         // The call also waits for its prerequisite (Caral's walls), so its readiness redraws the card.
         (heritage.operation === 'assembly'
           ? ':a' + this.game.getAssemblyState() + Number(this.game.canStartAssembly())
@@ -2500,6 +2548,46 @@ export class HUD {
         tail
       );
     return 'idle' + tail;
+  }
+
+  /** Worker build cards the panel draws (the affordability signature follows the same list). */
+  private workerBuildKinds(): BuildingKind[] {
+    return BUILDABLE_KINDS.filter((kind) => this.game.canBuildKind(kind));
+  }
+
+  /** The centre's quick-build cards. */
+  private centreBuildKinds(): BuildingKind[] {
+    return [BuildingKind.HOUSE, BuildingKind.FARM].filter((kind) => this.game.canBuildKind(kind));
+  }
+
+  /**
+   * Affordability bits of the cards the bottom panel draws: the resource bucket alone is too coarse
+   * to flip a card exactly when the stock crosses its cost.
+   */
+  private affordSignature(): string {
+    const era = this.game.players[0]?.era ?? Era.FORMATIVE;
+    const units = this.game.getSelectedUnits();
+    const building = this.game.getSelectedBuilding();
+    const bit = (cost: Partial<Resources>): string => (this.canAfford(cost) ? '1' : '0');
+    let key = '';
+    if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
+      key +=
+        'w' +
+        this.workerBuildKinds()
+          .map((kind) => bit(getBuildingStats(kind, era).cost))
+          .join('');
+    }
+    if (building && building.owner === 0) {
+      if (building.kind === BuildingKind.CENTER) {
+        key +=
+          'c' +
+          this.centreBuildKinds()
+            .map((kind) => bit(getBuildingStats(kind, era).cost))
+            .join('');
+      }
+      if (building.isFarm && building.foodAmount <= 0) key += 'r' + bit(FARM_REPLANT_COST);
+    }
+    return key;
   }
 
   /** Update the bottom panel progress bars in place (without recreating nodes). */
@@ -2589,15 +2677,15 @@ export class HUD {
       }
     }
     if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
-      for (const kind of BUILDABLE_KINDS) {
-        if (!this.game.canBuildKind(kind)) continue;
+      for (const kind of this.workerBuildKinds()) {
         const stats = getBuildingStats(kind, this.game.players[0].era);
+        const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
           this.game.buildingName(kind),
-          this.costText(stats.cost),
+          this.costText(stats.cost, !afford),
           () => this.game.startPlacement(kind),
-          { afford: this.canAfford(stats.cost), cat: 'econ' },
+          { afford, disabled: !afford, title: afford ? '' : this.missingText(stats.cost), cat: 'econ' },
         );
       }
     }
@@ -2862,26 +2950,28 @@ export class HUD {
       }
     }
     if (b.kind === BuildingKind.FARM && b.foodAmount <= 0) {
+      const afford = this.canAfford(FARM_REPLANT_COST);
       this.addCard(
         '🌱',
         t('hud.building.replant'),
-        this.costText({ ...({ food: 0, wood: 40, silver: 0, stone: 0 } as Resources) }),
+        this.costText(FARM_REPLANT_COST, !afford),
         () => this.game.executeCommand({ kind: 'replant', buildingId: b.id }),
-        { cat: 'econ' },
+        { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(FARM_REPLANT_COST) },
       );
     }
 
     // build more (if center, house, etc.)
     if (b.kind === BuildingKind.CENTER) {
       // Same names as the worker's build menu, and only what this match allows.
-      for (const kind of [BuildingKind.HOUSE, BuildingKind.FARM]) {
-        if (!this.game.canBuildKind(kind)) continue;
+      for (const kind of this.centreBuildKinds()) {
+        const stats = getBuildingStats(kind, b.era);
+        const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
           this.game.buildingName(kind),
-          this.costText(getBuildingStats(kind, b.era).cost),
+          this.costText(stats.cost, !afford),
           () => this.game.startPlacement(kind),
-          { cat: 'econ' },
+          { cat: 'econ', afford, disabled: !afford, title: afford ? '' : this.missingText(stats.cost) },
         );
       }
     }

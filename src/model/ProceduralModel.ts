@@ -1319,6 +1319,9 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'market_imperial':
       buildMarket(b, 2.7, 'brick');
       break;
+    case 'market_moche':
+      buildMocheExchange(b, 2.7);
+      break;
     case 'market_modern':
       buildConcrete(b, 2.7, false);
       break;
@@ -3871,6 +3874,87 @@ function mocheColors(b: Builder): {
     earth: mixHex(b.pal.primary, '#a8835c', 0.82),
     cream: '#d9c48f',
   };
+}
+
+/**
+ * The Moche exchange plaza: an open adobe court with two ramadas where the valley's goods are laid
+ * on cloth (bichrome pottery, textiles, pacae and spondylus), a bench and a painted banner. The
+ * market is a game abstraction; the court and ramada follow the urban forms of the huacas' city
+ * (Uceda and Morales 2010). It replaces the shared Andean market for this mission.
+ */
+function buildMocheExchange(b: Builder, size: number): void {
+  const { adobe, plaster, red, footing, cane, wood, earth, cream } = mocheColors(b);
+  const w = size * 2.0;
+  const d = size * 1.7;
+  const y0 = 0.18;
+  const wallH = 0.5;
+  const t = 0.22;
+  // The court: a cobble footing, a painted floor and low adobe walls on three sides.
+  b.box(w + 0.12, y0, d + 0.12, footing, { y: y0 / 2, tex: 'fieldstone' });
+  b.box(w, 0.03, d, mixHex(earth, '#d8bd92', 0.55), { y: y0 + 0.015, tex: 'dirt' });
+  b.box(w, wallH, t, adobe, { y: y0 + wallH / 2, z: -d / 2 + t / 2, tex: 'adobe' });
+  for (const s of [-1, 1])
+    b.box(t, wallH, d - t, adobe, { x: s * (w / 2 - t / 2), y: y0 + wallH / 2, z: t / 2, tex: 'adobe' });
+  // Bichrome bands on the back wall: red on cream, the huacas' paint.
+  b.box(w * 0.96, 0.09, 0.02, red, { y: y0 + wallH * 0.7, z: -d / 2 + t + 0.01 });
+  b.box(w * 0.96, 0.04, 0.02, cream, { y: y0 + wallH * 0.3, z: -d / 2 + t + 0.01 });
+
+  // Two ramadas over the goods.
+  const ramada = (cx: number, cz: number): void => {
+    const rw = 1.7;
+    const rd = 1.4;
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        b.cyl(0.05, 0.06, 1.55, 6, wood, {
+          x: cx + sx * (rw / 2),
+          y: y0 + 0.78,
+          z: cz + sz * (rd / 2),
+          tex: 'wood',
+        });
+    b.box(rw + 0.4, 0.07, rd + 0.4, cane, { x: cx, y: y0 + 1.56, z: cz, rx: -0.1, tex: 'thatch' });
+  };
+  const leftX = -w * 0.22;
+  const rightX = w * 0.22;
+  const rz = -d * 0.1;
+  ramada(leftX, rz);
+  ramada(rightX, rz);
+
+  // Cloths, then what each stall lays on them.
+  const cloth = (cx: number, cz: number, color: string): void => {
+    b.box(1.2, 0.02, 0.75, color, { x: cx, y: y0 + 0.04, z: cz, tex: 'textile_moche' });
+  };
+  cloth(leftX, rz, '#b98a52');
+  for (let i = 0; i < 3; i++) {
+    // Bichrome vessels: cream slip, a red band and the neck.
+    const vx = leftX - 0.35 + i * 0.35;
+    b.cyl(0.11, 0.13, 0.24, 9, cream, { x: vx, y: y0 + 0.16, z: rz - 0.12 });
+    b.cyl(0.12, 0.12, 0.05, 9, red, { x: vx, y: y0 + 0.25, z: rz - 0.12 });
+    b.cyl(0.05, 0.06, 0.09, 8, cream, { x: vx, y: y0 + 0.32, z: rz - 0.12 });
+  }
+  // A portrait vessel: one round chamber under a stirrup spout.
+  b.sphere(0.14, red, { x: leftX + 0.16, y: y0 + 0.15, z: rz + 0.18 });
+  b.cyl(0.03, 0.03, 0.16, 6, cream, { x: leftX + 0.16, y: y0 + 0.31, z: rz + 0.18 });
+
+  cloth(rightX, rz, '#8e5a3c');
+  // Folded textiles and the produce of the valley.
+  for (let i = 0; i < 3; i++)
+    b.box(0.45, 0.05, 0.3, mixHex(red, '#e0c088', i * 0.3), {
+      x: rightX - 0.3,
+      y: y0 + 0.07 + i * 0.055,
+      z: rz - 0.12,
+      tex: 'textile_moche',
+    });
+  for (let i = 0; i < 4; i++)
+    b.box(0.05, 0.05, 0.22, '#8a9a4a', { x: rightX + 0.08 + i * 0.1, y: y0 + 0.06, z: rz + 0.14, ry: 0.4 });
+  for (let i = 0; i < 3; i++)
+    b.box(0.12, 0.05, 0.1, '#c4552e', { x: rightX + 0.14 + i * 0.13, y: y0 + 0.05, z: rz - 0.22, ry: i * 0.7 });
+
+  // The exchange's bench, its store jars and the banner.
+  b.box(0.9, 0.22, 0.5, adobe, { y: y0 + 0.11, z: -d * 0.3, tex: 'adobe' });
+  for (let i = 0; i < 3; i++)
+    b.cyl(0.12, 0.16, 0.3, 8, plaster, { x: -0.5 + i * 0.4, y: y0 + 0.15, z: -d * 0.34, tex: 'adobe' });
+  b.cyl(0.04, 0.04, 2.1, 6, wood, { x: -w * 0.38, y: y0 + 1.05, z: -d * 0.36, tex: 'wood' });
+  b.box(0.05, 0.85, 0.5, b.civPrimary, { x: -w * 0.38, y: y0 + 1.45, z: -d * 0.36 + 0.27, tex: 'textile_moche' });
 }
 
 /**

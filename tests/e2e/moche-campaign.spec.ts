@@ -190,8 +190,13 @@ async function playFourActs(page: Page) {
     step(0.3);
     const canal = state('obj_canal');
     const explore = state('a1_explorar');
-    g.toggleCanalBranch(0);
+    // The branch gate waits for a crew at its intake: away from the ring it does not open.
+    place(1, g.playerCenter(0));
+    const branchWithoutCrew = g.toggleCanalBranch(0);
+    const branchBlocked = g.branchGateState(0).blocked;
     place(1, at('a1_acequia'));
+    step(0.3);
+    const branchWithCrew = g.toggleCanalBranch(0);
     step(0.3);
     const acequia = state('a1_acequia');
     const communityFields = at('a1_campos');
@@ -238,8 +243,11 @@ async function playFourActs(page: Page) {
     place(2, { x: 205, z: 160 });
     step(13);
     const textileLot = state('a3_textil_lote');
-    g.toggleCanalBranch(1);
+    place(1, g.playerCenter(0));
+    const cityBranchWithoutCrew = g.toggleCanalBranch(1);
     place(1, at('a3_acequia'));
+    step(0.3);
+    const cityBranchWithCrew = g.toggleCanalBranch(1);
     step(0.3);
     const cityAcequia = state('a3_acequia');
     const cityFields = at('a3_campos');
@@ -253,7 +261,7 @@ async function playFourActs(page: Page) {
     phases.push(g.sitePhase);
 
     // Act IV: friezes, ceremony, the two markets, the metal batch and the caravan exchange.
-    const renovation = m.callableAt('moche_frisos')[0];
+    const renovation = m.callableAt('moche_huaca_luna')[0];
     m.activateObjective(renovation.def.id);
     place(5, at('a4_renovacion'));
     step(21);
@@ -303,6 +311,9 @@ async function playFourActs(page: Page) {
     return {
       canal,
       explore,
+      branchWithoutCrew,
+      branchBlocked,
+      branchWithCrew,
       acequia,
       barro,
       phases,
@@ -311,6 +322,8 @@ async function playFourActs(page: Page) {
       ceramicsLot,
       textiles,
       textileLot,
+      cityBranchWithoutCrew,
+      cityBranchWithCrew,
       cityAcequia,
       cityFieldsDone,
       ceremony,
@@ -333,6 +346,10 @@ test('m3 plays the four acts: water, adobe, city and exchange', async ({ page })
   const out = await playFourActs(page);
   expect(out.canal).toBe('completed');
   expect(out.explore).toBe('completed');
+  // The acequia opens only with a crew at its intake, and then the goal completes.
+  expect(out.branchWithoutCrew).toBe(false);
+  expect(out.branchBlocked).toBe('crew');
+  expect(out.branchWithCrew).toBe(true);
   expect(out.acequia).toBe('completed');
   expect(out.barro).toBe('completed');
   expect(out.houses).toBe('completed');
@@ -340,6 +357,8 @@ test('m3 plays the four acts: water, adobe, city and exchange', async ({ page })
   expect(out.ceramicsLot).toBe('completed');
   expect(out.textiles).toBe('completed');
   expect(out.textileLot).toBe('completed');
+  expect(out.cityBranchWithoutCrew).toBe(false);
+  expect(out.cityBranchWithCrew).toBe(true);
   expect(out.cityAcequia).toBe('completed');
   expect(out.cityFieldsDone).toBe('completed');
   expect(out.ceremony).toBe('completed');
@@ -408,11 +427,11 @@ test('m3 canal, Luna and frieze field-card buttons work', { tag: '@smoke' }, asy
     await page.evaluate(() => (window as unknown as { game: any }).game.mission.getObjectiveState('a2_luna_relleno')),
   ).toBe('activo');
 
-  // The friezes' card offers the renovation once the Sol is crowned.
+  // The friezes' card offers the renovation once the Sol is crowned: the call sits on the Luna.
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.mission.objState.set('a3_sol_cumbre', 'completed');
-    g.selectedHeritage = 'moche_frisos';
+    g.selectedHeritage = 'moche_huaca_luna';
     g.hud.update(0.2, 0);
   });
   await expect(bottom).toContainText('Renovar los frisos');
@@ -450,4 +469,43 @@ test('m3 tutorial follows the new act chain', async ({ page }) => {
   expect(out.first).toBe('canal');
   expect(out.waiting).toBe('canal');
   expect(out.canal).toBe('acequia');
+});
+
+test('m3 build cards and placement wait for their materials', async ({ page }) => {
+  await start(page);
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    const worker = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker') as any;
+    g.selectUnits([worker.id]);
+    const houseCard = (): HTMLElement | null =>
+      [...document.querySelectorAll<HTMLElement>('.ed-card')].find((el) => el.textContent?.includes('Vivienda')) ??
+      null;
+    const probe = () => {
+      g.hud.update(0.2, 0);
+      const card = houseCard();
+      g.startPlacement('house');
+      const placing = g.input.placingBuilding !== null;
+      g.cancelPlacement();
+      return {
+        disabled: card?.classList.contains('disabled') ?? false,
+        title: card?.title ?? '',
+        marked: card?.querySelector('.cost .miss')?.textContent ?? '',
+        placing,
+      };
+    };
+    g.players[0].resources = { food: 0, wood: 0, silver: 0, stone: 0 };
+    const poor = probe();
+    g.players[0].resources = { food: 5000, wood: 5000, silver: 5000, stone: 5000 };
+    const rich = probe();
+    return { poor, rich };
+  });
+  // Without stock the card is off (and marks the missing cost) and placement does not start.
+  expect(out.poor.disabled).toBe(true);
+  expect(out.poor.title).toContain('Falta');
+  expect(out.poor.marked).not.toBe('');
+  expect(out.poor.placing).toBe(false);
+  expect(out.rich.disabled).toBe(false);
+  expect(out.rich.placing).toBe(true);
 });

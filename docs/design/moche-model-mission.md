@@ -45,12 +45,12 @@ four-resource economy.
 Four acts on the model pattern, each a short chain of hidden goals revealed by the previous one. Both huacas
 are the player's work, as Caral's Pyramid Mayor is.
 
-| Act                             | Place                                     | Player action                                                                                                                                                                                                             | Historical idea                                                                          |
-| ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| I · El valle y el agua          | Valley, river intake, main canal, branch  | Explore to the intake, open the main gate, open the community acequia, sow three irrigated plots, build the Depósito, store 800 food                                                                                        | Water is the valley's power and the canal network is its infrastructure                 |
-| II · Los constructores de adobe | Clay bank, adobe yard, Luna, Sol          | Gather 100 clay, prepare the mud with 2 workers, stock 160 adobes / 80 wood / 120 food, fill the old Luna temple, raise the Templo Nuevo east of it, start the Sol                                                           | Marked adobes count communal work; each temple filled and encased the one before         |
-| III · La ciudad de las huacas   | Residential sector, workshop quarter, Sol | Raise 6 houses; open the ceramic workshop and fire a batch; open the textile workshop and weave a piece; open the city acequia and sow its southern fields; crown the Sol                                                         | The urban core is a real economic centre, not decoration                                 |
-| IV · Poder e intercambio        | Luna friezes, plaza, exchange post         | Renew the friezes, hold the ceremony, forge a metal piece and learn the Moche metallurgy, open the Plaza and the exchange post, run a caravan supply and hand the craft goods over at the urban core                            | Moche kept elite exchange with the sierra and other polities; its power later fragmented |
+| Act                             | Place                                     | Player action                                                                                                                                                                                        | Historical idea                                                                          |
+| ------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| I · El valle y el agua          | Valley, river intake, main canal, branch  | Explore to the intake, open the main gate, open the community acequia, sow three irrigated plots, build the Depósito, store 800 food                                                                 | Water is the valley's power and the canal network is its infrastructure                  |
+| II · Los constructores de adobe | Clay bank, adobe yard, Luna, Sol          | Gather 100 clay, prepare the mud with 2 workers, stock 160 adobes / 80 wood / 120 food, fill the old Luna temple, raise the Templo Nuevo east of it, start the Sol                                   | Marked adobes count communal work; each temple filled and encased the one before         |
+| III · La ciudad de las huacas   | Residential sector, workshop quarter, Sol | Raise 6 houses; open the ceramic workshop and fire a batch; open the textile workshop and weave a piece; open the city acequia and sow its southern fields; crown the Sol                            | The urban core is a real economic centre, not decoration                                 |
+| IV · Poder e intercambio        | Luna friezes, plaza, exchange post        | Renew the friezes, hold the ceremony, forge a metal piece and learn the Moche metallurgy, open the Plaza and the exchange post, run a caravan supply and hand the craft goods over at the urban core | Moche kept elite exchange with the sierra and other polities; its power later fragmented |
 
 Optional: visit the Huaca de la Luna (Act I); walk the adobe yard and the urban core (Act II); hold the
 sierra route against a Recuay band (Act IV, a documented frontier episode, not an invasion).
@@ -113,9 +113,12 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   would refuse the call does not ask the player to walk there.
 - **Works turns.** Luna fill (60 adobes, 20 wood), Templo Nuevo (80/30, 5 workers), Sol first body
   (60/20), Sol summit (80/30, 5 workers), frieze renovation (70/35, 5 workers). Quantities are game
-  numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller.
+  numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller. The
+  frieze renovation is called from the Huaca de la Luna's card (the thin frieze facade stays a field
+  card), and its goal is listed as pending once the Sol is crowned.
 - **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`, the metal one an
-  `ARSENAL` and the barracks the «Casa del guerrero»; the market is the «Plaza de intercambio». Each craft
+  `ARSENAL` and the barracks the «Casa del guerrero»; the market is the «Plaza de intercambio», drawn
+  with its own Moche court (`market_moche`: adobe court, ramadas and goods). Each craft
   has a work batch (`hold` with the workshop as its `store`) that consumes raw materials from the player's
   stores: clay and firewood for pottery, cotton fibre for textiles, silver and charcoal for metal. Cotton
   is the engine's plant-fibre slot (`wood`), the same abstraction Caral documents for its nets, and the

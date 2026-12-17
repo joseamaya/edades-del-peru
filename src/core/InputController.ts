@@ -883,6 +883,11 @@ export class InputController {
       this.game.hud.showToast('Selecciona obreros para construir', 'warning');
       return;
     }
+    const stats = getBuildingStats(kind, this.game.players[0].era);
+    if (!this.game.canAfford(0, stats.cost)) {
+      this.game.hud.showToast(t('hud.toast.insufficientResources'), 'error');
+      return;
+    }
     const ctx = this.game.makeBuildContext(0);
     const ghost = new THREE.Group();
     this.placingBuilding = { kind, valid: false, ghost };
@@ -898,7 +903,7 @@ export class InputController {
     const stats = getBuildingStats(this.placingBuilding.kind, this.game.players[0].era);
     const foot = stats.size;
     const y = this.game.terrain.getHeight(x, z);
-    const valid = this.game.canPlace(x, z, foot, this.placingBuilding.kind);
+    const valid = this.game.canPlace(x, z, foot, this.placingBuilding.kind) && this.game.canAfford(0, stats.cost);
     this.placingBuilding.valid = valid;
     this.placingBuilding.ghost.position.set(x, y + 0.1, z);
     this.placingBuilding.ghost.visible = true;

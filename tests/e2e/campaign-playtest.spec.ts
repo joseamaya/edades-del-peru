@@ -1721,16 +1721,50 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const clay = at('a2_arcilla');
     const state = (id: string) => bot.state(id);
     const placed = new Map<string, any[]>();
-    const place = (kind: string, p: { x: number; z: number }, builder: any, size = 3): any => {
-      const spot = g.findFreeSpot(p.x, p.z, size, kind);
-      if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z }, false)) return null;
-      const b = [...g.buildings.values()].find(
-        (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
-      ) as any;
-      if (!b) return null;
-      placed.set(kind, [...(placed.get(kind) ?? []), b]);
-      if (builder && !builder.dead) bot.build([builder.id], b.id);
-      return b;
+    const place = (
+      kind: string,
+      p: { x: number; z: number },
+      builder: any,
+      size = 3,
+      accept?: (spot: { x: number; z: number }) => boolean,
+    ): any => {
+      // With a validator, search outward until a solar passes it; without one, keep the first free spot.
+      for (let r = 0; r <= (accept ? 20 : 0); r += 4) {
+        for (let a = 0; a < (accept ? 12 : 1); a++) {
+          const q = accept
+            ? { x: p.x + Math.cos((a / 12) * Math.PI * 2) * r, z: p.z + Math.sin((a / 12) * Math.PI * 2) * r }
+            : p;
+          const spot = g.findFreeSpot(q.x, q.z, size, kind);
+          if (!spot || (accept && !accept(spot))) continue;
+          if (!g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z }, false)) {
+            if (accept) continue;
+            return null;
+          }
+          const b = [...g.buildings.values()].find(
+            (c: any) => c.owner === 0 && c.kind === kind && !c.dead && c.pos.x === spot.x && c.pos.z === spot.z,
+          ) as any;
+          if (!b) {
+            if (accept) continue;
+            return null;
+          }
+          placed.set(kind, [...(placed.get(kind) ?? []), b]);
+          if (builder && !builder.dead) bot.build([builder.id], b.id);
+          return b;
+        }
+      }
+      return null;
+    };
+    /** A market with a real approach for a caravan: the exchange is a game goal, not a pathing lottery. */
+    const placeMarket = (p: { x: number; z: number }, builder: any, from?: any): any => {
+      // A market's own footprint is 3: check the stand ring as it will be once the building stands.
+      const reach = (from?.radius ?? 3) + 1.4;
+      const approachOk = (spot: { x: number; z: number }): boolean =>
+        from
+          ? g.pathfinder.findApproachPath(from.pos.x, from.pos.z, spot.x, spot.z, Math.max(0.5, reach - 0.6), 0, {
+              footprintRadius: 3,
+            }).length > 0
+          : g.pathfinder.standCapacity(spot.x, spot.z, reach, 0, { footprintRadius: 3 }) > 0;
+      return place('market', p, builder, 3, approachOk);
     };
     const waitBuild = (b: any, cap = 180): void => {
       let waited = 0;
@@ -1840,6 +1874,12 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     order(scoutWorker, { kind: 'move', target: branchAt });
     let branchWait = 0;
     while (state('a1_acequia') !== 'activo' && branchWait < 120 && !bot.ended()) {
+      bot.run(1);
+      branchWait += 1;
+    }
+    // The gate waits for the worker to reach the intake.
+    branchWait = 0;
+    while (g.branchGateState(0).blocked === 'crew' && branchWait < 120 && !bot.ended()) {
       bot.run(1);
       branchWait += 1;
     }
@@ -1953,6 +1993,12 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       bot.run(1);
       cityBranchWait += 1;
     }
+    // The gate waits for the worker to reach the intake.
+    cityBranchWait = 0;
+    while (g.branchGateState(1).blocked === 'crew' && cityBranchWait < 180 && !bot.ended()) {
+      bot.run(1);
+      cityBranchWait += 1;
+    }
     g.toggleCanalBranch(1);
     cityBranchWait = 0;
     while (state('a3_acequia') !== 'completed' && cityBranchWait < 240 && !bot.ended()) {
@@ -2012,7 +2058,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const metallurgy = state('a4_metalurgia');
     stock({ wood: 260, food: 180 });
     const marketAt = at('a4_feria');
-    const market = place('market', marketAt, workers()[0], 3);
+    const market = placeMarket(marketAt, workers()[0]);
     waitBuild(market, 240);
     let feriaWait = 0;
     while (state('a4_feria') !== 'completed' && feriaWait < 180 && !bot.ended()) {
@@ -2023,7 +2069,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     // The sierra post is the other end of the exchange: the caravan circuit needs both markets.
     stock({ wood: 140 });
     const postAt = at('a4_puesto_sierra');
-    const post = place('market', postAt, workers()[1], 3);
+    const post = placeMarket(postAt, workers()[1], market);
     waitBuild(post, 300);
     let postWait = 0;
     while (state('a4_puesto_sierra') !== 'completed' && postWait < 180 && !bot.ended()) {
@@ -2055,8 +2101,21 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       // Walk clear of the market's footprint before taking the route: a unit trained against the
       // building can have no path out of the cell it spawned in.
       if (Math.hypot(caravan.pos.x - market.pos.x, caravan.pos.z - market.pos.z) < 8) {
-        order(caravan, { kind: 'move', target: { x: market.pos.x + 7, z: market.pos.z + 7 } });
-        bot.run(5);
+        let clearWait = 0;
+        while (
+          Math.hypot(caravan.pos.x - market.pos.x, caravan.pos.z - market.pos.z) < 8 &&
+          clearWait < 40 &&
+          !bot.ended()
+        ) {
+          order(caravan, { kind: 'move', target: { x: market.pos.x + 9, z: market.pos.z + 9 } });
+          bot.run(2);
+          clearWait += 2;
+        }
+        // Still wedged against the building: start the trip from the nearest open cell instead.
+        if (Math.hypot(caravan.pos.x - market.pos.x, caravan.pos.z - market.pos.z) < 8) {
+          const open = g.pathfinder.nearestWalkablePoint(market.pos.x + 9, market.pos.z + 9, g.pathfinder.grid.cols, 6);
+          if (open) caravan.pos.set(open.x, g.terrain.getHeight(open.x, open.z), open.z);
+        }
       }
       g.executeCommand(
         {

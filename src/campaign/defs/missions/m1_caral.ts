@@ -363,6 +363,7 @@ export const m1Caral: MissionDef = {
       heritageId: 'caral_canal',
       // The gate answers once the fields are ready; before that it would complete the goal on sight.
       lockedUntilObjective: 'a2_canal',
+      lockedHint: 'La compuerta del canal aún no está lista: primero prepara los campos del valle.',
     },
   },
   mapOverrides: {
