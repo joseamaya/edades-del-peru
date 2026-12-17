@@ -188,7 +188,7 @@ export async function boot(): Promise<void> {
   const mission = settings.missionId ? getMission(settings.missionId) : undefined;
   const civs = mission ? [mission.playerCiv, mission.enemyCiv] : [settings.civPlayer, settings.civAI];
   const period = mission?.period ?? settings.period;
-  const modelIds = modelAssetIdsForMatch(period, civs);
+  const modelIds = modelAssetIdsForMatch(period, civs, mission?.id);
   // Mirrors the mission overrides Game applies before `resolveMapProfile`, so
   // fauna preload and the planner resolve the same region.
   const mapType = mission?.map.type ?? settings.mapType;

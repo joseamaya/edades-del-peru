@@ -292,11 +292,13 @@ describe('consolidateRig', () => {
     for (const v of expected) expect(nearest(v).distanceTo(v)).toBeLessThan(1e-4);
     // The handle lands where the bone would have put it (weight 1 on knee_l).
     expect(nearest(expectedGear).distanceTo(expectedGear)).toBeLessThan(0.25);
-    // The merged draw must stay cullable, and `Frustum` reads the mesh's own sphere, not the geometry's.
+    // The merged draw must stay cullable, and `Frustum` reads the mesh's own sphere, not the geometry's:
+    // it must hold the posed vertices (the bind-space sphere sat below a worker's head and culled it).
     const mesh = result.meshes[0];
     expect(mesh.frustumCulled).toBe(true);
     expect(mesh.boundingSphere).not.toBeNull();
-    expect(mesh.boundingSphere!.radius).toBeCloseTo(mesh.geometry.boundingSphere!.radius, 6);
+    const sphere = mesh.boundingSphere!.clone().applyMatrix4(mesh.matrixWorld);
+    for (const v of actual) expect(sphere.containsPoint(v)).toBe(true);
   });
 
   it('leaves hidden and textured-differently parts alone', () => {

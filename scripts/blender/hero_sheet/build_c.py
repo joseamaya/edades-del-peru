@@ -1,0 +1,72 @@
+"""Stage C: the fitted body, its hair cap and the config's garments as one mesh (quads kept for the unwrap)."""
+
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import CFG, WORK as D  # noqa: E402
+from extras import build_garment  # noqa: E402
+
+ARM_BONES = ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
+
+
+def polys_of(counts, loops):
+    out, i = [], 0
+    for c in counts:
+        out.append(list(loops[i:i + c]))
+        i += c
+    return out
+
+
+def main():
+    b = np.load(D + 'stage_b.npz')
+    masks = np.load(D + 'masks.npz')
+    names = list(b['bone_names'])
+    bi = {n: i for i, n in enumerate(names)}
+    nb = len(names)
+    co, W = b['co'], b['w']
+    head_sel = W[:, bi['Head']] > 0.5
+
+    hco = b['hco'].copy()
+    # flatten a top knot of the base hair cap: long loose hair lies flat on the skull
+    flat = CFG.get('hair_cap_flatten')
+    if flat is not None:
+        skin_top = co[head_sel][:, 2].max()
+        over = hco[:, 2] > skin_top + flat
+        hco[over, 2] = skin_top + flat + (hco[over, 2] - skin_top - flat) * 0.25
+    pieces = [
+        ('body', co, polys_of(b['polys'], b['loops']), W),
+        ('haircap', hco, polys_of(b['hpolys'], b['hloops']), b['hw']),
+    ]
+    arm_bones = [i for n, i in bi.items() if n.startswith(ARM_BONES)]
+    core = W[:, arm_bones].sum(1) < 0.2  # the body without its arms: garments wrap this
+    for spec in CFG.get('garments', []):
+        pieces.append(build_garment(spec, co, masks, bi, nb, core, co[head_sel]))
+
+    allc, allp, allw, pid, off = [], [], [], [], 0
+    for k, (name, c, faces, w) in enumerate(pieces):
+        faces = [list(f) for f in faces]
+        allc.append(c)
+        allp += [[i + off for i in f] for f in faces]
+        allw.append(w)
+        pid += [k] * len(c)
+        off += len(c)
+        print('PIECE', name, len(c), 'verts', len(faces), 'faces')
+    tris = np.array([[f[0], f[j], f[j + 1]] for f in allp for j in range(1, len(f) - 1)])
+    out = dict(b)
+    out.update(
+        co=np.concatenate(allc).astype(np.float32),
+        tris=tris.astype(np.int32),
+        w=np.concatenate(allw).astype(np.float32),
+        piece=np.array(pid, np.int32),
+        pcount=np.array([len(f) for f in allp], np.int32),
+        ploops=np.array([i for f in allp for i in f], np.int32),
+        piece_names=np.array([p[0] for p in pieces]),
+    )
+    np.savez_compressed(D + 'stage_c.npz', **out)
+
+
+if __name__ == '__main__':
+    main()

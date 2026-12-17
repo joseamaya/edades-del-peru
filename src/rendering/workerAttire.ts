@@ -14,6 +14,7 @@ import {
   mergePieces,
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
+import { OUTLINE_BINS, bodySection, ellipticalShell, sectionReach, type BodySection } from './bodySection';
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import {
@@ -137,6 +138,29 @@ type AndeanPaintRegion = 'tunic' | 'skirt';
 /** The colour a cotton garment renders at, for a material tint: the weave mean times the tint. */
 function tintedCotton(tint: THREE.Color): number {
   return new THREE.Color(COTTON_WEAVE).multiply(tint).getHex();
+}
+
+const ORIGIN = new THREE.Vector3();
+
+/** Two outlines merged angle by angle, keeping the wider reach (the centre is `a`'s). */
+function widerOutline(a: BodySection, b: BodySection): BodySection {
+  if (!a.radii || !b.radii) return a.hw * a.hd >= b.hw * b.hd ? a : b;
+  const radii = a.radii.map((r, k) => {
+    const theta = (k / a.radii!.length) * Math.PI * 2;
+    const [x, z] = sectionReach(b, theta);
+    // `b`'s reach is about its own centre; measured from `a`'s it shifts by the centres' offset.
+    return Math.max(r, Math.hypot(b.cx + x - a.cx, b.cz + z - a.cz));
+  });
+  return { ...a, hw: Math.max(a.hw, b.hw), hd: Math.max(a.hd, b.hd), radii };
+}
+
+function growSection(section: BodySection, margin: number, depthMargin = margin): BodySection {
+  return {
+    ...section,
+    hw: section.hw + margin,
+    hd: section.hd + depthMargin,
+    radii: section.radii?.map((r) => r + margin),
+  };
 }
 
 function headFit(male: boolean): HeadFit {
@@ -359,7 +383,13 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   show('attire_skirt_f', !male && !chasqui);
   show('attire_skirt_chasqui_f', !male && chasqui);
   show('attire_wrap_m', male);
-  show('attire_sash', !chasqui && !andean);
+  // Each body has its own sash, fitted to its tunic. Andean cultures wear it in the lower garment's colour,
+  // as the skirt's or wrap's waistband: the tunic hem tucks under it, and without it the open top of the
+  // skirt showed. A soldier with a culture belt keeps that belt instead.
+  const sashName = male ? 'attire_sash_m' : 'attire_sash';
+  const sash = !chasqui && !(andean && role === 'soldier' && spec?.belt);
+  show('attire_sash', !male && sash);
+  show('attire_sash_m', male && sash);
   show('attire_belt_chasqui', chasqui);
   root.updateMatrixWorld(true);
 
@@ -369,6 +399,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   if (palette) {
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', palette.primary);
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', palette.secondary);
+    // The waistband: the lower garment's rendered colour, a shade darker where the cloth is rolled.
+    tintGarment(
+      sashName,
+      new THREE.Color(tintedCotton(new THREE.Color(palette.secondary))).multiplyScalar(0.82).getHex(),
+    );
   }
   // Undyed native cotton in its natural shades: the tunic and the lower garment are picked independently,
   // cycling through the 16 pairs as workers are dressed (presentation only; no simulation input).
@@ -392,6 +427,10 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const lowerShade = (Math.floor(n / shades) + 1 + n) % shades;
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', VILLAGER_UNDYED_SHADES[tunicShade]);
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', VILLAGER_UNDYED_SHADES[lowerShade]);
+    tintGarment(
+      sashName,
+      new THREE.Color(tintedCotton(new THREE.Color(VILLAGER_UNDYED_SHADES[lowerShade]))).multiplyScalar(0.82).getHex(),
+    );
     shadeKey = `|undyed${tunicShade}${lowerShade}`;
   }
 
@@ -413,10 +452,34 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     // separate draws on every Andean unit. The band is fitted to the skull instead of the bone: the old
     // 0.098 ring sat inside the temples, so only its front arc showed as a bar across the face.
     const fit = headFit(male);
-    // At the hairline, not the brow: a ring there is the widest cross-section of the head, so it hugs it
-    // instead of passing in front of the eyes like a visor.
-    const bandGeometry = new THREE.TorusGeometry(fit.radius * 1.06, 0.011, 6, 20).rotateX(Math.PI / 2);
-    bandGeometry.scale(1, 1, 1.12).translate(0, fit.brow + (fit.crown - fit.brow) * 0.4, fit.centreZ);
+    // A woven cloth strip at the hairline, not a cord: a 2.6 cm band, lower over the nape than on the brow
+    // as a band is tied. It follows the hair and skull outline angle by angle (the old torus, and then an
+    // ellipse holding the boxy head, stood 2–5 cm off it and read as a floating halo), and both edges take
+    // the wider of the two heights' outlines, so the band stands straight instead of flaring like a brim
+    // where long hair widens below it.
+    const bandY = fit.brow + (fit.crown - fit.brow) * 0.6;
+    const BAND_DROP = 0.03;
+    const BAND_HALF = 0.013;
+    const headMeshes = male ? ['Hair_m', 'Body_m'] : ['Hair_f', 'Body_f'];
+    const edge = (y: number, tag: string): BodySection | null =>
+      bodySection(root, headMeshes, head, ORIGIN, y, 0.018, undefined, tag, { backDrop: BAND_DROP });
+    const lower = edge(bandY - BAND_HALF, 'headband-low');
+    const upper = edge(bandY + BAND_HALF, 'headband-high');
+    const band = lower && upper ? widerOutline(lower, upper) : null;
+    const bandGeometry = band
+      ? ellipticalShell(
+          [
+            { y: bandY - BAND_HALF, section: growSection(band, 0.005) },
+            { y: bandY + BAND_HALF, section: growSection(band, 0.005) },
+          ],
+          OUTLINE_BINS,
+          0,
+          BAND_DROP,
+        )
+      : new THREE.TorusGeometry(fit.radius * 1.06, 0.011, 6, 20)
+          .rotateX(Math.PI / 2)
+          .scale(1, 1, 1.12)
+          .translate(0, bandY, fit.centreZ);
     const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : [[bandGeometry, bandColor]];
     if (spec?.facePaint && (role === 'soldier' || role === 'ranged')) {
       for (const side of [-1, 1]) {
@@ -430,6 +493,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     if (merged) {
       const details = new THREE.Mesh(trackGeometry(merged), makeMaterial(0xffffff, 0.9));
       (details.material as THREE.MeshStandardMaterial).vertexColors = true;
+      (details.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
       details.name = 'attire_headband';
       details.userData.facePaint = !!(spec?.facePaint && (role === 'soldier' || role === 'ranged'));
       head.add(details);
@@ -442,23 +506,57 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
 
   if ((scout || priest) && spine) {
     const mantleMat = makeMaterial(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, 0.95);
-    const mantle = new THREE.Mesh(
-      trackGeometry(
-        new THREE.CylinderGeometry(
-          0.2,
-          priest ? 0.3 : 0.27,
-          priest ? 0.46 : 0.3,
-          10,
-          1,
-          true,
-          Math.PI * 0.2,
-          Math.PI * 1.6,
-        ),
-      ),
-      mantleMat,
-    );
-    mantle.name = 'attire_mantle';
-    attach('spine_03', mantle, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
+    mantleMat.side = THREE.DoubleSide;
+    const neck = bonePosition('neck_01');
+    const clavicle = bonePosition('clavicle_l');
+    const torso = (y: number, tag: string): BodySection | null =>
+      bodySection(
+        root,
+        // The tunic too: measured on the bare body, the cloth showed through the mantle's back.
+        male ? ['Body_m', 'attire_tunic_m'] : ['Body_f', 'attire_tunic_f'],
+        null,
+        spine,
+        y,
+        0.015,
+        (name) => name.startsWith('spine') || name.startsWith('neck') || name.startsWith('clavicle'),
+        tag,
+      );
+    const neckY = neck ? neck.y - spine.y - 0.01 : 0.16;
+    const shoulderY = clavicle ? clavicle.y - spine.y : 0.12;
+    const neckRing = torso(neckY, 'mantle-neck');
+    const chest = torso(shoulderY - 0.08, 'mantle-chest');
+    if (neckRing && chest) {
+      // A mantle over the shoulders, tied at the chest and open in front: a tight ring at the base of the
+      // neck, out over the deltoids, then straight down behind the arms. Fitted to this body's torso, so it
+      // rests on the shoulders instead of the old free cylinder the arms passed through.
+      const length = priest ? 0.5 : 0.3;
+      // The front edges run back from the knot at the chest to behind the arms at the hem, and the hem
+      // hangs lower at the back. The shoulder rows clear the deltoids, which the torso filter leaves out.
+      const rows = [
+        { y: neckY, section: growSection(neckRing, 0.012), gap: Math.PI * 0.35 },
+        { y: shoulderY + 0.03, section: growSection(chest, 0.06, 0.03), gap: Math.PI * 0.5 },
+        { y: shoulderY - 0.05, section: growSection(chest, 0.09, 0.04), gap: Math.PI * 0.7 },
+        { y: shoulderY - 0.05 - length, section: growSection(chest, priest ? 0.105 : 0.1, 0.05), gap: Math.PI * 0.85 },
+      ];
+      const mantle = new THREE.Mesh(trackGeometry(ellipticalShell(rows, 20, 0, 0.04)), mantleMat);
+      mantle.name = 'attire_mantle';
+      attach('spine_03', mantle, spine.clone());
+    } else {
+      // No measurable torso (a body without skin weights): the plain open cylinder.
+      const geometry = new THREE.CylinderGeometry(
+        0.2,
+        priest ? 0.3 : 0.27,
+        priest ? 0.46 : 0.3,
+        10,
+        1,
+        true,
+        Math.PI * 0.2,
+        Math.PI * 1.6,
+      );
+      const mantle = new THREE.Mesh(trackGeometry(geometry), mantleMat);
+      mantle.name = 'attire_mantle';
+      attach('spine_03', mantle, new THREE.Vector3(spine.x, spine.y - 0.01, spine.z));
+    }
   }
 
   // A villager always wears the manta (a man's yacolla, a woman's lliklla) in the culture's colours.

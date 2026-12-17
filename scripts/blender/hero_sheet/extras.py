@@ -1,6 +1,10 @@
-"""Garment pieces the body cannot carry: the coat skirts (open at the front), the long hair and the sash tail.
+"""Garment pieces the body cannot carry, built in the posed (sheet) space from the sheet silhouettes and
+the fitted body, with skin weights. Each config `garments` entry names one builder in BUILDERS:
 
-All are built in the posed (sheet) space from the sheet silhouettes and the fitted body, with skin weights.
+- `coat_skirt`: a coat's skirts from the waist to the hem, open at the front (or `front_gap` [0, 0, 1]
+  for a closed tunic skirt); width from the front silhouette, depth from the side one.
+- `panel`: a flat hanging panel (sash end, apron, poncho flap) over sheet columns `front_cols`.
+- `hair_curtain`: long hair hanging behind the head down to `z[1]`.
 """
 
 import numpy as np
@@ -45,12 +49,14 @@ def body_extent(co, z, x_range=None, half=0.02):
     return co[sel]
 
 
-def skirt(co, masks, bone_index, n_bones, core=None):
+def skirt(co, masks, bone_index, n_bones, core=None, rows=(392, 648), segments=40, front_gap=(0.04, 0.125, 2.2),
+          side_trim_px=14, thigh_share=0.42):
     cams = cameras()
     fc, sc = cams['front'], cams['side']
-    top_row, hem_row = 392, 648
+    top_row, hem_row = rows
     rows = list(range(top_row, hem_row + 1, ROW_STEP))
-    segs = 40
+    segs = segments
+    gap0, gap1, gap_rate = front_gap
     verts, weights = [], []
     for row in rows:
         z = row_to_z(fc, row)
@@ -60,7 +66,7 @@ def skirt(co, masks, bone_index, n_bones, core=None):
         sa, sb = run_at(masks['side'], srow, sc.cx)
         # side image right = -Y; trim the sash tail that hangs past the coat front
         t = (row - top_row) / (hem_row - top_row)
-        y_front = -(sb - 14 * min(1, t * 3) - sc.cx) / sc.s
+        y_front = -(sb - side_trim_px * min(1, t * 3) - sc.cx) / sc.s
         y_back = -(sa - sc.cx) / sc.s
         # never inside the fitted body
         ring = body_extent(co[core] if core is not None else co, z)
@@ -71,7 +77,7 @@ def skirt(co, masks, bone_index, n_bones, core=None):
             y_front = min(y_front, ring[:, 1].min() - 0.012)
         cx, cy = (x_l + x_r) / 2, (y_front + y_back) / 2
         ax, by = (x_r - x_l) / 2, (y_back - y_front) / 2
-        gap = 0.04 + 0.125 * min(1.0, t * 2.2)  # half-width of the front opening
+        gap = gap0 + gap1 * min(1.0, t * gap_rate)  # half-width of the front opening
         phi_g = np.arcsin(min(0.98, gap / ax))
         phis = np.linspace(phi_g, 2 * np.pi - phi_g, segs)
         # a squarer section than an ellipse: coats hang flat at the back
@@ -81,7 +87,7 @@ def skirt(co, masks, bone_index, n_bones, core=None):
         for x, y in zip(px, py):
             verts.append((x, y, z))
             w = np.zeros(n_bones, np.float32)
-            share = 0.42 * t ** 1.3
+            share = thigh_share * t ** 1.3
             side_l = np.clip(0.5 + x / 0.16, 0, 1)
             w[bone_index['pelvis']] = 1 - share
             w[bone_index['thigh_l']] = share * side_l
@@ -91,13 +97,13 @@ def skirt(co, masks, bone_index, n_bones, core=None):
     return np.array(verts, np.float32), faces, np.array(weights)
 
 
-def sash_tail(co, bone_index, n_bones):
+def panel(co, bone_index, n_bones, rows=(396, 662), front_cols=(238, 334), columns=6, bone='thigh_l'):
     cams = cameras()
     fc = cams['front']
-    top_row, bottom_row = 396, 662
-    x0, x1 = (238 - fc.cx) / fc.s, (334 - fc.cx) / fc.s
+    top_row, bottom_row = rows
+    x0, x1 = (front_cols[0] - fc.cx) / fc.s, (front_cols[1] - fc.cx) / fc.s
     rows = list(range(top_row, bottom_row + 1, ROW_STEP))
-    cols = 6
+    cols = columns
     # one depth for the whole tail: in front of the waist and the thigh it hangs over
     band = co[(co[:, 0] > x0 - 0.02) & (co[:, 0] < x1 + 0.02) & (co[:, 2] > 0.6) & (co[:, 2] < 1.2)]
     sash_front = min(band[:, 1].min() - 0.03, -0.15)
@@ -113,18 +119,20 @@ def sash_tail(co, bone_index, n_bones):
             verts.append((x, y, z))
             w = np.zeros(n_bones, np.float32)
             w[bone_index['pelvis']] = 1 - 0.35 * t
-            w[bone_index['thigh_l']] = 0.35 * t
+            w[bone_index[bone]] = 0.35 * t
             weights.append(w)
     return np.array(verts, np.float32), grid_faces(len(rows), cols), np.array(weights)
 
 
-def hair(co, head_co, masks, bone_index, n_bones):
+def hair(co, head_co, masks, bone_index, n_bones, z=(1.8, 1.36), rings=26, segments=22,
+         half_width=((1.36, 0.085), (1.5, 0.12), (1.62, 0.13), (1.8, 0.11))):
     """A curtain of long hair: the back half of the skull, continued down to the shoulder blades."""
     cams = cameras()
     bc, sc = cams['back'], cams['side']
-    z_top, z_bottom = 1.80, 1.36
-    zs = np.linspace(z_top, z_bottom, 26)
-    segs = 22
+    z_top, z_bottom = z
+    zs = np.linspace(z_top, z_bottom, rings)
+    segs = segments
+    hw_z, hw_v = [p[0] for p in half_width], [p[1] for p in half_width]
     verts, weights = [], []
     head_c = head_co.mean(0)
     for z in zs:
@@ -134,7 +142,7 @@ def hair(co, head_co, masks, bone_index, n_bones):
         half_w = (b - a) / 2 / bc.s
         t = (z_top - z) / (z_top - z_bottom)
         # under the head the curtain narrows to the hair's own width, not the shoulders'
-        hair_half = np.interp(z, [1.36, 1.5, 1.62, 1.80], [0.085, 0.12, 0.13, 0.11])
+        hair_half = np.interp(z, hw_z, hw_v)
         half_w = min(half_w, hair_half) if z < 1.66 else max(half_w * 0.98, 0.09)
         srow = int(round(sc.by - z * sc.s))
         sa, sb = run_at(masks['side'], srow, sc.cx)
@@ -157,3 +165,16 @@ def hair(co, head_co, masks, bone_index, n_bones):
             w[bone_index['spine_03']] = (1 - head_share) * 0.6
             weights.append(w)
     return np.array(verts, np.float32), grid_faces(len(zs), segs), np.array(weights)
+
+
+def build_garment(spec, co, masks, bone_index, n_bones, core, head_co):
+    """(name, verts, faces, weights) for one config `garments` entry."""
+    kind = spec['type']
+    args = {k: (tuple(v) if isinstance(v, list) else v) for k, v in spec.items() if k not in ('type', 'name')}
+    if kind == 'coat_skirt':
+        return (spec.get('name', 'skirt'),) + skirt(co, masks, bone_index, n_bones, core, **args)
+    if kind == 'panel':
+        return (spec.get('name', 'panel'),) + panel(co, bone_index, n_bones, **args)
+    if kind == 'hair_curtain':
+        return (spec.get('name', 'hair'),) + hair(co, head_co, masks, bone_index, n_bones, **args)
+    raise SystemExit(f'unknown garment type {kind!r}')

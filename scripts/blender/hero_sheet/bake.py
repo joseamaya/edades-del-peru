@@ -16,15 +16,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from calib import cameras  # noqa: E402
 from views import SHEET_H, SHEET_W, VIEWS, rasterize  # noqa: E402
 
-from paths import SHEET, WORK as D  # noqa: E402
-N = 2048
+from config import CFG, SHEET, WORK as D  # noqa: E402
+
+N = CFG['bake']['size']
 SS = 2  # z-buffer supersampling
-OPEN_PIECES = ('skirt', 'sash', 'hair')
-VIEW_GAIN = {'front': 1.0, 'back': 1.0, 'side': 0.9, 'side_l': 0.7}
-CLOSE_GAIN = 8.0
-# close-up = front view scaled about the eyes (front eyes 213.75/252.5 @ 74.5; close-up 1292.5/1398.75 @ 228)
-CLOSE_K = (1398.75 - 1292.5) / (252.5 - 213.75)
-CLOSE_FROM, CLOSE_TO = np.array([213.75, 74.5]), np.array([1292.5, 228.0])
+VIEW_GAIN = CFG['bake']['view_gain']
+_CL = CFG['bake']['close']
+CLOSE_GAIN = _CL['gain']
+# close-up = front view scaled about the eyes: the pair of eye centres in each panel fixes scale and offset
+(_FE0, _FE1), (_CE0, _CE1) = _CL['front_eyes'], _CL['close_eyes']
+CLOSE_K = (_CE1[0] - _CE0[0]) / (_FE1[0] - _FE0[0])
+CLOSE_FROM, CLOSE_TO = np.array(_FE0), np.array(_CE0)
+CLOSE_CROP = _CL['crop']
+PART_BONES = {'arm': ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'), 'leg': ('thigh', 'calf', 'foot', 'ball')}
 
 
 def vertex_normals(co, tris):
@@ -98,8 +102,16 @@ def main():
     vn = vertex_normals(co, tris)
     ys, xs, t, vi, bary, pos, nrm = texel_geometry(co, tris, corner_uv, vn)
     tex_piece = piece[vi[:, 0]]
-    open_mask = np.isin(tex_piece, [piece_names.index(p) for p in OPEN_PIECES])
+    # garments are single surfaces, seen from both sides; the body and its hair cap are closed
+    open_mask = np.isin(tex_piece, [i for i, n in enumerate(piece_names) if n not in ('body', 'haircap')])
     head_w = (W[:, names.index('Head')][vi] * bary).sum(1)
+    # optional per-part view gains, e.g. arms that one view places badly against the sheet
+    part_gain = {}
+    for part, gains in CFG['bake'].get('part_view_gain', {}).items():
+        cols = [i for i, n in enumerate(names) if n.startswith(PART_BONES[part])]
+        share = (W[:, cols].sum(1)[vi] * bary).sum(1)
+        for view, gain in gains.items():
+            part_gain[view] = part_gain.get(view, 1.0) * (1.0 - share * (1.0 - gain))
     print('texels', len(xs))
 
     sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32) / 255
@@ -124,7 +136,7 @@ def main():
         mi = np.clip(txy.astype(int), 0, [SHEET_W - 1, SHEET_H - 1])
         inside = mask[mi[:, 1], mi[:, 0]]
         w = np.clip((facing - 0.08) / 0.92, 0, 1) ** 2.5 * VIEW_GAIN[name]
-        w = w * visible * inside
+        w = w * visible * inside * part_gain.get(name, 1.0)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
         acc += col * w[:, None]
         wsum += w
@@ -134,7 +146,8 @@ def main():
             close_xy = CLOSE_TO + CLOSE_K * (txy - CLOSE_FROM)
             ci = np.clip(close_xy.astype(int), 0, [SHEET_W - 1, SHEET_H - 1])
             cmask = ndi.binary_erosion(masks['close'], iterations=3)[ci[:, 1], ci[:, 0]]
-            in_crop = (close_xy[:, 0] > 1130) & (close_xy[:, 0] < 1530) & (close_xy[:, 1] > 55) & (close_xy[:, 1] < 520)
+            x0, y0, x1, y1 = CLOSE_CROP
+            in_crop = (close_xy[:, 0] > x0) & (close_xy[:, 0] < x1) & (close_xy[:, 1] > y0) & (close_xy[:, 1] < y1)
             wc = np.clip((facing - 0.2) / 0.8, 0, 1) ** 1.5 * np.clip((head_w - 0.4) / 0.4, 0, 1)
             wc = wc * visible * cmask * in_crop * CLOSE_GAIN
             acc += bilinear(sheet, close_xy[:, 0], close_xy[:, 1]) * wc[:, None]

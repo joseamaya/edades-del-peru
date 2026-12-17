@@ -151,6 +151,8 @@ export const CONSOLIDATED_SOURCE_LAYER = 31;
 
 /** Merged rig geometry per variant and part group, shared by every unit of that variant. */
 const rigGeometryCache = new Map<string, THREE.BufferGeometry>();
+/** The merged draw's culling sphere in its own space, per variant and part group (see `consolidateRig`). */
+const rigSphereCache = new Map<string, THREE.Sphere>();
 
 export interface RigConsolidation {
   meshes: THREE.SkinnedMesh[];
@@ -316,9 +318,19 @@ export function consolidateRig(root: THREE.Object3D, options: RigConsolidationOp
     mesh.scale.copy(shared.scale);
     mesh.updateMatrixWorld(true);
     mesh.bind(new THREE.Skeleton(bones, inverses), shared.bindMatrix);
-    // `Frustum` prefers a SkinnedMesh's own sphere over the geometry's, so hand it the inflated bind-pose
-    // bound instead of letting three compute an un-margined one from the first posed frame.
-    if (geometry.boundingSphere) mesh.boundingSphere = geometry.boundingSphere.clone();
+    // `Frustum` prefers a SkinnedMesh's own sphere over the geometry's. The geometry's sphere is in the
+    // skeleton's bind space, which for the shared worker sits ~0.85 m below the posed body: handed to the
+    // mesh, it covered the legs and chest but not the head, so a close-up that framed only the head culled
+    // the hair, the headband and the merged gear. The sphere is taken from the posed, skinned vertices (the
+    // rig is in its dressing pose here, the same for every unit of a variant) with the same margin.
+    let sphere = key ? rigSphereCache.get(key) : undefined;
+    if (!sphere) {
+      mesh.computeBoundingSphere();
+      sphere = mesh.boundingSphere!.clone();
+      sphere.radius *= 1.35;
+      if (key) rigSphereCache.set(key, sphere);
+    }
+    mesh.boundingSphere = sphere.clone();
     for (const { part } of merged) part.mesh.layers.set(CONSOLIDATED_SOURCE_LAYER);
     out.meshes.push(mesh);
     out.materials.push(material);

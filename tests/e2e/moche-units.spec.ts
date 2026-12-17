@@ -32,7 +32,7 @@ test('the Moche campaign uses rigged infantry instead of primitives', async ({ p
       variant: unit?.rig?.variantId ?? null,
       tool: visible(unit, 'attire_tool'),
       carry: visible(unit, 'attire_carry'),
-      sash: visible(unit, 'attire_sash'),
+      sash: visible(unit, 'attire_sash') || visible(unit, 'attire_sash_m'),
       helmet: visible(unit, 'attire_andean_helmet'),
       backflap: visible(unit, 'attire_andean_backflap'),
       ear: visible(unit, 'attire_andean_ear'),

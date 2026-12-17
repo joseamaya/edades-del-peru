@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import WORK as D  # noqa: E402
+from config import WORK as D  # noqa: E402
 TEX = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else D + 'tex_2048.png'
 OUT = sys.argv[sys.argv.index('--') + 2] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 2 else D + 'debug/preview'
 
@@ -18,7 +18,7 @@ def build():
     co, tris = data['co'], data['tris']
     uvd = np.load(D + 'stage_c_uv.npz')
     corner_uv, tris = uvd['uv'], uvd['tris']
-    mesh = bpy.data.meshes.new('tupac')
+    mesh = bpy.data.meshes.new('hero')
     mesh.from_pydata(co.tolist(), [], tris.tolist())
     mesh.update()
     uv = mesh.uv_layers.new(name='UVMap')
@@ -27,9 +27,9 @@ def build():
             uv.data[li].uv = corner_uv[poly.index, k]
     for poly in mesh.polygons:
         poly.use_smooth = True
-    obj = bpy.data.objects.new('tupac', mesh)
+    obj = bpy.data.objects.new('hero', mesh)
     bpy.context.scene.collection.objects.link(obj)
-    mat = bpy.data.materials.new('tupac')
+    mat = bpy.data.materials.new('hero')
     mat.use_nodes = True
     mat.use_backface_culling = False
     nt = mat.node_tree

@@ -275,7 +275,10 @@ describe('rigged model assets', () => {
     expect(
       unitModelAsset(UnitKind.RIFLEMAN, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'tupac_amaru', 'm_cusco_1536'),
     ).toEqual({ asset: 'caral_worker', variant: 'inca_ranged_m' });
-    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA])).toContain('tupac_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).toContain('tupac_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).not.toContain(
+      'tupac_hero',
+    );
 
     const file = fileURLToPath(new URL('../src/assets/models/tupac_amaru_hero.glb', import.meta.url));
     const data = fs.readFileSync(file);
@@ -294,6 +297,44 @@ describe('rigged model assets', () => {
       const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
       const asset = await loadModelAssetFromData('tupac_hero', buffer);
       for (const clip of ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A']) {
+        expect(asset.clipNames.has(clip), clip).toBe(true);
+      }
+    } finally {
+      THREE.TextureLoader.prototype.load = textureLoad;
+      if (previousSelf === undefined) delete (globalThis as { self?: unknown }).self;
+      else (globalThis as { self?: unknown }).self = previousSelf;
+    }
+  });
+
+  it('gives Manco Inca his own 1536 hero rig and preloads it only there', async () => {
+    expect(
+      unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'manco_inca', 'm_cusco_1536'),
+    ).toEqual({ asset: 'manco_hero', variant: 'manco_hero' });
+    // Elsewhere the same tag keeps the shared Andean rig.
+    expect(
+      unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.INCA, 1, 'male', 'manco_inca', 'm_vilcabamba')
+        ?.asset,
+    ).toBe('caral_worker');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm_cusco_1536')).toContain('manco_hero');
+    expect(modelAssetIdsForMatch(HistoricalPeriod.VICEROYALTY, [CivId.INCA], 'm7_tupac_amaru')).not.toContain(
+      'manco_hero',
+    );
+
+    const file = fileURLToPath(new URL('../src/assets/models/manco_inca_hero.glb', import.meta.url));
+    const data = fs.readFileSync(file);
+    expect(data.byteLength).toBeLessThan(1_600_000);
+    const previousSelf = (globalThis as { self?: unknown }).self;
+    const textureLoad = THREE.TextureLoader.prototype.load;
+    (globalThis as { self?: unknown }).self = globalThis;
+    THREE.TextureLoader.prototype.load = function (_url, onLoad) {
+      const texture = new THREE.Texture();
+      onLoad?.(texture);
+      return texture;
+    };
+    try {
+      const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
+      const asset = await loadModelAssetFromData('manco_hero', buffer);
+      for (const clip of ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Regular_A', 'Death01', 'Hit_Chest']) {
         expect(asset.clipNames.has(clip), clip).toBe(true);
       }
     } finally {
@@ -1179,6 +1220,7 @@ describe('rigged model assets', () => {
         'attire_skirt_chasqui_f',
         'attire_wrap_m',
         'attire_sash',
+        'attire_sash_m',
         'attire_belt_chasqui',
       ]),
     );

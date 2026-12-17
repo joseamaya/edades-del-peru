@@ -572,18 +572,16 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   paint, and meshopt-encodes once more. The second encode is deliberate: the head pass runs on the already
   simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
   dependency; the GLB is committed.
-- **Túpac Amaru hero (m7)**: `TUPAC_SHEET=/path/to/sheet.png yarn models:tupac` runs
-  `scripts/blender/tupac_hero/build.sh` (Blender plus python3 with numpy, scipy and Pillow). The reference sheet
-  (1536×1024: front, side, back, face close-up) stays outside the repo. Steps: `segment.py` masks the four
-  panels; `stage_a.py` (Blender) takes the shared hero body, skeleton and clips from `tambotoco_hero.glb`,
-  re-proportions and poses it to the sheet's stance; `run_fit.py` fits each body part row by row to the
-  front/side silhouettes; `build_c.py` adds the coat skirt, sash tail and hair curtain (`extras.py`); `uv.py`
-  (Blender) unwraps the quads; `bake.py` projects the four panels into a colour atlas; `final.py` (Blender)
-  unposes the mesh to the T rest by inverse skinning and exports `src/assets/models/tupac_amaru_hero.glb`,
-  which `simplify_caral_worker.mjs --hero` then meshopt-encodes. Work files go to `TUPAC_WORK`
-  (default `review/tupac_hero/`); `preview.py` renders review views. The m7 unit tagged `tupac_amaru` uses it
-  (`TUPAC_HERO_ASSET_ID`). The outfit is a presentation reconstruction: the 1780 rebels' dress is not
-  documented (`docs/historia/atuendos.md`), and the face is a representation, not a portrait.
+- **Heroes from a reference sheet** (Túpac Amaru II in m7 so far): `HERO_SHEET=/path/to/sheet.png yarn
+  models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the config
+  `scripts/blender/heroes/<hero_id>.json` (`yarn models:tupac` is the Túpac alias). It reshapes and poses the
+  shared hero body to the sheet, fits it to the sheet's silhouettes, adds the garments the body cannot carry,
+  projects the sheet's panels into one colour atlas and exports a skinned GLB with the shared clips. The sheet
+  stays outside the repo. Needs Blender plus python3 with numpy, scipy and Pillow. The method, the sheet
+  spec, the tuning loop, the game wiring and the acceptance bar are in
+  [`docs/art/heroes-from-sheet.md`](art/heroes-from-sheet.md). The m7 unit tagged `tupac_amaru` uses
+  `TUPAC_HERO_ASSET_ID`; its outfit is a presentation reconstruction (the 1780 rebels' dress is not documented,
+  `docs/historia/atuendos.md`) and the face is a representation, not a portrait.
 - **Mission camera cues**: the `camera` trigger effect accepts optional `zoom`/`seconds`; a zoomed cue calls
   `Camera.flyTo(..., holdClock=false)`, so it frames a place without stalling the mission clock. Only the
   opening flight (`playIntro`) keeps `holdClock` true. A manual pan (WASD/arrows, the edge band after its

@@ -1,15 +1,14 @@
 """Sheet camera calibration: one orthographic camera per panel, fitted to the figure's height and centre."""
 
+from config import CFG
 from views import Cam
 
-MODEL_TOP, MODEL_SOLE = 1.893, -0.008
-PANELS = {'front': (15, 450), 'side': (450, 730), 'back': (730, 1118)}
-# (top row, sole row, image column of the model's axis)
-FIT = {
-    'front': (19, 983, 229.0),
-    'side': (24, 982, 600.0),
-    'back': (34, 977, 938.0),
-}
+_C = CFG['calibration']
+# the model height the camera scale maps to: hair top and sole of the posed stage-A body
+MODEL_TOP, MODEL_SOLE = _C['model_top'], _C['model_sole']
+PANELS = {k: tuple(v) for k, v in CFG['sheet']['panels'].items() if k != 'close'}
+# (top row, sole row, image column of the model's axis), from `measure.py` and checked by eye
+FIT = {k: tuple(_C[k]) for k in ('front', 'side', 'back')}
 
 
 def cameras():

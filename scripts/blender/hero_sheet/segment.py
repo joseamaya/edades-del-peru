@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import SHEET, WORK as D  # noqa: E402
+from config import CFG, SHEET, WORK as D  # noqa: E402
 
 import numpy as np
 from PIL import Image
@@ -18,7 +18,13 @@ im=np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32)/255
 H,W,_=im.shape
 # smooth background estimate: blur of the image with figures masked by a loose first pass
 chroma=im.max(2)-im.min(2); val=im.mean(2)
-loose=(chroma>0.06)|(val<0.2)|(val>0.55)
+band=CFG['sheet'].get('background_band')
+if band is None:
+    loose=(chroma>0.06)|(val<0.2)|(val>0.55)  # a mid-grey background
+else:
+    # any background tone: far from the sheet border's median value
+    border=np.concatenate([val[:8].ravel(),val[-8:].ravel(),val[:,:8].ravel(),val[:,-8:].ravel()])
+    loose=(chroma>0.06)|(np.abs(val-np.median(border))>band)
 loose=ndi.binary_dilation(loose,iterations=6)
 bgimg=im.copy()
 w=(~loose).astype(np.float32)
@@ -26,7 +32,7 @@ num=np.stack([ndi.gaussian_filter(im[...,c]*w,40) for c in range(3)],-1)
 den=ndi.gaussian_filter(w,40)[...,None]+1e-6
 bg=num/den
 diff=np.sqrt(((im-bg)**2).sum(2))
-VIEWS={'front':(15,450),'side':(450,730),'back':(730,1118),'close':(1118,1536)}
+VIEWS={k:tuple(v) for k,v in CFG['sheet']['panels'].items()}
 masks={}
 for k,(a,b) in VIEWS.items():
     m=np.zeros((H,W),bool)
@@ -38,7 +44,7 @@ for k,(a,b) in VIEWS.items():
     hl,hn=ndi.label(holes); hs=ndi.sum(holes,hl,range(1,hn+1))
     sub=sub|np.isin(hl,1+np.where(hs<1500)[0])
     # floor shadow: neutral grey near the feet that is neither the dark shoe nor the white stocking
-    floor=np.zeros_like(sub); floor[880:]=True
+    floor=np.zeros_like(sub); floor[CFG['sheet']['floor_row']:]=True
     v=val[:,a:b]; c=chroma[:,a:b]
     shadow=floor&(c<0.06)&(v>0.2)&(v<0.5)&(diff[:,a:b]<0.16)
     sub=sub&~shadow
