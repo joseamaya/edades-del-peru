@@ -43,6 +43,8 @@ Prompt used for ChatGPT (adapt the figure and the outfit; keep the layout lines)
 > Personaje: [figura, época, edad, rasgos]. Vestimenta: [prendas, colores, materiales, según
 > docs/historia/atuendos.md].
 
+Ready-made prompts for every candidate are in [`hero-sheet-prompts.md`](hero-sheet-prompts.md).
+
 **Rights.** Use a sheet the author generated (OpenAI's terms assign ChatGPT output to the user) or drew. Do
 not use images downloaded from third-party 3D or image services, or anything whose licence does not let you
 redistribute derived work. The sheet itself **never goes in the repo**; keep it local and pass its path in.
@@ -173,6 +175,7 @@ more heroes at this size fit before the character cap.
 | `m_miraflores`       | Cáceres                                                 |
 | `m9_guerra_pacifico` | Bolognesi                                               |
 
-Female figures (Micaela Bastidas, the Mama) wait for the female base (section 6). Uniformed officers
+Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
+rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) wait for the female base (section 6). Uniformed officers
 (Salom, Miller, Cáceres, Bolognesi) wear the shared uniforms today; a hero model for them is worth it only
 where the uniform differs from their troops'.
