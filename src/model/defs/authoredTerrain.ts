@@ -8,8 +8,12 @@ export interface AuthoredHeightField {
   worldSize: number;
   /** Row-major heights in world metres. */
   heights: Float32Array;
-  /** Optional painted ground: RGBA (grass, dirt, sand, rock) weights on a `size` x `size` grid. */
-  ground?: { size: number; weights: Uint8Array };
+  /**
+   * Optional painted ground: RGBA (grass, dirt, sand, rock) weights on a `size` x `size` grid. `variant`
+   * (same grid, RGBA) is the share of each of those four drawn with the site's variant material
+   * (`SiteTerrainStyle.variants`): river cobbles instead of sand in a wash, desert gravel instead of earth.
+   */
+  ground?: { size: number; weights: Uint8Array; variant?: Uint8Array };
   /** Optional carved river channel: centreline in world metres and its half-width. */
   river?: { path: Polyline; halfWidth: number };
   /** Optional coastline as the waterline x sampled every `step` metres along z. */
@@ -29,9 +33,29 @@ export function sampleAuthoredGround(
 ): [number, number, number, number] | null {
   const g = field.ground;
   if (!g) return null;
-  const n = g.size;
-  const fx = Math.max(0, Math.min(n - 1, (x / field.worldSize) * n - 0.5));
-  const fz = Math.max(0, Math.min(n - 1, (z / field.worldSize) * n - 0.5));
+  return sampleGroundGrid(g.weights, g.size, field.worldSize, x, z);
+}
+
+/** Bilinear lookup of the painted variant shares (grass, dirt, sand, rock; 0..1), or null. */
+export function sampleAuthoredVariant(
+  field: AuthoredHeightField,
+  x: number,
+  z: number,
+): [number, number, number, number] | null {
+  const g = field.ground;
+  if (!g?.variant) return null;
+  return sampleGroundGrid(g.variant, g.size, field.worldSize, x, z);
+}
+
+function sampleGroundGrid(
+  weights: Uint8Array,
+  n: number,
+  worldSize: number,
+  x: number,
+  z: number,
+): [number, number, number, number] {
+  const fx = Math.max(0, Math.min(n - 1, (x / worldSize) * n - 0.5));
+  const fz = Math.max(0, Math.min(n - 1, (z / worldSize) * n - 0.5));
   const x0 = Math.floor(fx);
   const z0 = Math.floor(fz);
   const x1 = Math.min(n - 1, x0 + 1);
@@ -40,8 +64,8 @@ export function sampleAuthoredGround(
   const tz = fz - z0;
   const out: [number, number, number, number] = [0, 0, 0, 0];
   for (let c = 0; c < 4; c++) {
-    const a = g.weights[(z0 * n + x0) * 4 + c]! * (1 - tx) + g.weights[(z0 * n + x1) * 4 + c]! * tx;
-    const b = g.weights[(z1 * n + x0) * 4 + c]! * (1 - tx) + g.weights[(z1 * n + x1) * 4 + c]! * tx;
+    const a = weights[(z0 * n + x0) * 4 + c]! * (1 - tx) + weights[(z0 * n + x1) * 4 + c]! * tx;
+    const b = weights[(z1 * n + x0) * 4 + c]! * (1 - tx) + weights[(z1 * n + x1) * 4 + c]! * tx;
     out[c] = (a * (1 - tz) + b * tz) / 255;
   }
   return out;

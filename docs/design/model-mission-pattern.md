@@ -110,6 +110,12 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   crests, pale sand down the gullies and the dry washes, scree at the foot. Such a map may paint its ground
   on 256 samples (~1.25 m on 320 m) so the paint follows the gullies. Check walkability before and after:
   every objective, resource and spawn must stay connected.
+- Give each ground material a regional variant where the photo set reads wrong (`terrain.variants` of the
+  site, packed slots in `scripts/terrain-textures.json`): the generator writes `ground.variant`, the share of
+  each painted material drawn with its variant. Caral: desert gravel on the dry earth, river cobbles in the
+  washes and gullies, layered rock on the hills. Variants change only the look; seasons, footpaths and
+  ground cover keep reading the four base weights. The materials live in two texture arrays
+  (`src/rendering/terrainLayers.ts`, nine layers), so a site may add variants without new texture units.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
 - Keep the start base clear and reachable; check the walkable path from base to every objective.

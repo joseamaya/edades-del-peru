@@ -65,7 +65,7 @@ Usage:
   yarn art:textures [--only=id1,id2] [--dry-run] [--force]
   yarn art:textures --terrain [--manifest=scripts/terrain-textures.json]
                    [--only=slot1,slot2] [--dry-run] [--check]
-                   [--format=webp] [--max-bytes=2200000]
+                   [--format=webp] [--max-bytes=3000000]
   yarn art:validate
   yarn art:review --id=ASSET_ID --reviewer=NAME --approve|--reject
 

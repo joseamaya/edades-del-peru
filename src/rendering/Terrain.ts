@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainIndexCapacity } from './terrainLod';
 import { getGroundTextures, GroundTextures } from './Textures';
-import { getGroundPBR } from './Biomes';
+import { TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
 import { buildTerrainSplat, TERRAIN_SPLAT_SIZE, type TerrainSplat } from './terrainSplat';
 import { SKIRT_RINGS, skirtRing, skirtSea, skirtWave } from './terrainSkirt';
 import { TerrainData } from '../sim/TerrainData';
@@ -31,15 +31,6 @@ const _cBase = new THREE.Color();
 const _cTerraced = new THREE.Color();
 const _cCanalBed = new THREE.Color();
 const _cBeach = new THREE.Color();
-
-/** 1x1 filler surface: neutral normal, constant roughness, mid height. */
-function flatSurfaceTex(): THREE.DataTexture {
-  const t = new THREE.DataTexture(new Uint8Array([128, 128, 204, 128]), 1, 1, THREE.RGBAFormat);
-  t.needsUpdate = true;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.NoColorSpace;
-  return t;
-}
 
 /**
  * Procedural terrain: FBM heightmap + mountains + rivers + beaches.
@@ -72,7 +63,8 @@ export class Terrain {
   private skirt: THREE.Mesh | null = null;
 
   private textures: GroundTextures;
-  private pbrExtra: THREE.Texture[] = [];
+  /** Ground materials as texture arrays: five base layers and four per-site variants (terrainLayers.ts). */
+  private layers!: TerrainLayerBank;
   private profile: HistoricalMapProfile;
   private readonly siteTerrain?: SiteTerrainStyle;
   private readonly palette: TerrainPalette;
@@ -88,6 +80,8 @@ export class Terrain {
   private readonly splat: TerrainSplat;
   /** GPU copy of `splat`, sampled by the terrain shader. */
   private readonly splatTexture: THREE.DataTexture;
+  /** GPU copy of `splat.variant`: the share of each material drawn with the site's variant. */
+  private readonly variantTexture: THREE.DataTexture;
   /** Untouched weights, used as the base for wear/path painting. */
   private readonly splatBase: Uint8Array;
 
@@ -147,6 +141,19 @@ export class Terrain {
     splatTexture.colorSpace = THREE.NoColorSpace;
     splatTexture.needsUpdate = true;
     this.splatTexture = splatTexture;
+    const variantTexture = new THREE.DataTexture(
+      this.splat.variant,
+      this.splat.size,
+      this.splat.size,
+      THREE.RGBAFormat,
+    );
+    variantTexture.minFilter = THREE.LinearFilter;
+    variantTexture.magFilter = THREE.LinearFilter;
+    variantTexture.wrapS = THREE.ClampToEdgeWrapping;
+    variantTexture.wrapT = THREE.ClampToEdgeWrapping;
+    variantTexture.colorSpace = THREE.NoColorSpace;
+    variantTexture.needsUpdate = true;
+    this.variantTexture = variantTexture;
     this.mesh = this.buildMesh();
     this.group.add(this.mesh);
     this.buildSkirt();
@@ -404,33 +411,30 @@ export class Terrain {
     const tex = this.textures;
     const style = this.siteTerrain;
     const pbrSlot = (key: GroundPbrSlot): string => style?.pbr[key] ?? this.profile.groundPbr?.[key] ?? key;
-    const pbr = {
-      grass: getGroundPBR(pbrSlot('grass')),
-      dirt: getGroundPBR(pbrSlot('dirt')),
-      sand: getGroundPBR(pbrSlot('sand')),
-      rock: getGroundPBR(pbrSlot('rock')),
-      snow: getGroundPBR(pbrSlot('snow')),
-    };
-    const flatSurface = flatSurfaceTex();
-    const albedo = (slot: keyof typeof pbr, fallback: THREE.Texture): THREE.Texture => pbr[slot]?.albedo ?? fallback;
-    const surface = (slot: keyof typeof pbr): THREE.Texture => pbr[slot]?.surface ?? flatSurface;
-    this.pbrExtra = [flatSurface];
+    const baseTint = (key: GroundPbrSlot) => paletteColor(this.palette.materials[key]);
+    // Layers 0-4: grass, dirt, sand, rock, snow. Layers 5-8: the site's variant of the first four, or the
+    // base material again (its share is then zero anyway, but the layer must hold a texture).
+    const slots: string[] = TERRAIN_BASE_SLOTS.map((key) => pbrSlot(key));
+    const fallbacks: HTMLCanvasElement[] = TERRAIN_BASE_SLOTS.map((key) => tex[key].image as HTMLCanvasElement);
+    const tints: THREE.Color[] = TERRAIN_BASE_SLOTS.map((key) => baseTint(key));
+    for (const key of TERRAIN_VARIANT_SLOTS) {
+      const variant = style?.variants?.[key];
+      slots.push(variant?.slot ?? pbrSlot(key));
+      fallbacks.push(tex[key].image as HTMLCanvasElement);
+      tints.push(variant?.tint ? new THREE.Color(...variant.tint) : baseTint(key));
+    }
+    this.layers = new TerrainLayerBank(slots, fallbacks);
     // `lights: true` makes three wire the scene's light and shadow state into this material, so its
     // uniform object must contain the lights placeholders. The custom textures keep their references
     // (only the empty lights block is cloned).
     const uniforms = {
       ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights]),
-      grass: { value: albedo('grass', tex.grass) },
-      dirt: { value: albedo('dirt', tex.dirt) },
-      sand: { value: albedo('sand', tex.sand) },
-      rock: { value: albedo('rock', tex.rock) },
-      snow: { value: albedo('snow', tex.snow) },
-      grassSurface: { value: surface('grass') },
-      dirtSurface: { value: surface('dirt') },
-      sandSurface: { value: surface('sand') },
-      rockSurface: { value: surface('rock') },
-      snowSurface: { value: surface('snow') },
+      groundAlbedo: { value: this.layers.albedo },
+      groundSurface: { value: this.layers.surface },
+      layersReady: this.layers.ready,
+      layerTint: { value: tints },
       splatMap: { value: this.splatTexture },
+      variantMap: { value: this.variantTexture },
       flatNormals: { value: style?.flatNormals ? 1 : 0 },
       terrainDetail: { value: 1 },
       macroBlend: { value: this.palette.macro?.blend ?? 0.65 },
@@ -453,11 +457,6 @@ export class Terrain {
       fowMap: { value: null as THREE.Texture | null },
       fowEnabled: { value: 0 },
       snowLine: { value: this.profile.elevation.snowLine },
-      grassTint: { value: paletteColor(this.palette.materials.grass) },
-      dirtTint: { value: paletteColor(this.palette.materials.dirt) },
-      sandTint: { value: paletteColor(this.palette.materials.sand) },
-      rockTint: { value: paletteColor(this.palette.materials.rock) },
-      snowTint: { value: paletteColor(this.palette.materials.snow) },
       textureMix: { value: this.palette.textureMix },
       groundSaturation: { value: this.grade?.saturation ?? 1 },
       groundBalance: { value: new THREE.Vector3(...(this.grade?.balance ?? [1, 1, 1])) },
@@ -495,17 +494,12 @@ export class Terrain {
       fragmentShader: /* glsl */ `
         #include <common>
         #include <shadowmap_pars_fragment>
-        uniform sampler2D grass;
-        uniform sampler2D dirt;
-        uniform sampler2D sand;
-        uniform sampler2D rock;
-        uniform sampler2D snow;
-        uniform sampler2D grassSurface;
-        uniform sampler2D dirtSurface;
-        uniform sampler2D sandSurface;
-        uniform sampler2D rockSurface;
-        uniform sampler2D snowSurface;
+        uniform sampler2DArray groundAlbedo;
+        uniform sampler2DArray groundSurface;
+        uniform float layersReady;
+        uniform vec3 layerTint[9];
         uniform sampler2D splatMap;
+        uniform sampler2D variantMap;
         uniform float flatNormals;
         uniform float terrainDetail;
         uniform float macroBlend;
@@ -527,11 +521,6 @@ export class Terrain {
         uniform sampler2D fowMap;
         uniform float fowEnabled;
         uniform float snowLine;
-        uniform vec3 grassTint;
-        uniform vec3 dirtTint;
-        uniform vec3 sandTint;
-        uniform vec3 rockTint;
-        uniform vec3 snowTint;
         uniform float textureMix;
         uniform float groundSaturation;
         uniform vec3 groundBalance;
@@ -566,26 +555,32 @@ export class Terrain {
           return v;
         }
 ${FOW_DIM_GLSL}
-        vec3 sampleNormalMap(sampler2D tex, vec2 uv) {
-          vec2 s = texture2D(tex, uv).rg * 2.0 - 1.0;
+        // Per-layer tiling: non-integer scales and offsets so no two materials share a tile grid.
+        const float LAYER_SCALE[9] = float[9](1.0, 1.13, 0.91, 1.07, 1.21, 0.97, 1.09, 0.95, 1.03);
+        const float LAYER_OFFSET[9] = float[9](0.0, 3.0, 7.0, 13.0, 19.0, 23.0, 29.0, 37.0, 43.0);
+        const float LAYER_FAR_SCALE[9] = float[9](1.0, 0.87, 1.19, 0.93, 1.11, 1.05, 0.9, 1.15, 0.96);
+        const float LAYER_FAR_OFFSET[9] = float[9](0.0, 11.0, 23.0, 31.0, 41.0, 47.0, 53.0, 59.0, 61.0);
+
+        vec3 sampleNormalMap(float layer, vec2 uv) {
+          vec2 s = texture(groundSurface, vec3(uv, layer)).rg * 2.0 - 1.0;
           return vec3(s, sqrt(max(0.0, 1.0 - dot(s, s))));
         }
 
-        vec3 triplanarAlbedo(sampler2D tex, vec3 p, vec3 n, float scale) {
+        vec3 triplanarAlbedo(float layer, vec3 p, vec3 n, float scale) {
           vec3 w = pow(abs(n), vec3(4.0));
           w /= max(1e-4, w.x + w.y + w.z);
-          vec3 x = texture2D(tex, p.zy * scale).rgb;
-          vec3 y = texture2D(tex, p.xz * scale).rgb;
-          vec3 z = texture2D(tex, p.xy * scale).rgb;
+          vec3 x = texture(groundAlbedo, vec3(p.zy * scale, layer)).rgb;
+          vec3 y = texture(groundAlbedo, vec3(p.xz * scale, layer)).rgb;
+          vec3 z = texture(groundAlbedo, vec3(p.xy * scale, layer)).rgb;
           return x * w.x + y * w.y + z * w.z;
         }
 
-        vec3 triplanarNormal(sampler2D tex, vec3 p, vec3 n, float scale) {
+        vec3 triplanarNormal(float layer, vec3 p, vec3 n, float scale) {
           vec3 w = pow(abs(n), vec3(4.0));
           w /= max(1e-4, w.x + w.y + w.z);
-          vec3 nx = sampleNormalMap(tex, p.zy * scale);
-          vec3 ny = sampleNormalMap(tex, p.xz * scale);
-          vec3 nz = sampleNormalMap(tex, p.xy * scale);
+          vec3 nx = sampleNormalMap(layer, p.zy * scale);
+          vec3 ny = sampleNormalMap(layer, p.xz * scale);
+          vec3 nz = sampleNormalMap(layer, p.xy * scale);
           nx = vec3(nx.xy + n.zy, abs(nx.z) * n.x);
           ny = vec3(ny.xy + n.xz, abs(ny.z) * n.y);
           nz = vec3(nz.xy + n.xy, abs(nz.z) * n.z);
@@ -601,16 +596,23 @@ ${FOW_DIM_GLSL}
           // real slope (normal pointing up)
           float slope = 1.0 - clamp(vNormal.y, 0.0, 1.0);
 
-          // CPU splatmap: grass, dirt, sand and rock. Snow stays procedural so
-          // it follows the heightfield without another texture.
-          vec4 splat = texture2D(splatMap, clamp(vWorldPos.xz / mapSize, vec2(0.001), vec2(0.999)));
+          // CPU splatmap: grass, dirt, sand and rock, each split into its base material and the site's
+          // variant (variantMap). Snow stays procedural so it follows the heightfield.
+          vec2 splatUv = clamp(vWorldPos.xz / mapSize, vec2(0.001), vec2(0.999));
+          vec4 splat = texture2D(splatMap, splatUv);
+          vec4 variant = texture2D(variantMap, splatUv);
           float snowAmt = (1.0 - suppressSnow) * smoothstep(snowLine - 4.0, snowLine + 0.5, vHeight);
           float shore = (1.0 - smoothstep(0.0, shoreHeight, abs(vHeight - waterLevel))) * (1.0 - smoothstep(0.35, 0.7, slope));
-          float grassWeight = splat.r;
-          float dirtWeight = splat.g;
-          float sandWeight = splat.b;
-          float rockWeight = splat.a;
-          float snowWeight = snowAmt;
+          float w[9];
+          w[0] = splat.r * (1.0 - variant.r);
+          w[1] = splat.g * (1.0 - variant.g);
+          w[2] = splat.b * (1.0 - variant.b);
+          w[3] = splat.a * (1.0 - variant.a);
+          w[4] = snowAmt;
+          w[5] = splat.r * variant.r;
+          w[6] = splat.g * variant.g;
+          w[7] = splat.b * variant.b;
+          w[8] = splat.a * variant.a;
 
           // Two non-integer scales plus a low-frequency macro mask hide the
           // tile grid without stochastic sampling.
@@ -620,83 +622,65 @@ ${FOW_DIM_GLSL}
           float macro = 1.0;
           if (terrainDetail > 0.5) macro = smoothstep(0.15, 0.85, fbm(worldXZ * 0.012 + 7.0));
 
-          vec2 uvGrassNear = uvNear;
-          vec2 uvDirtNear = uvNear * 1.13 + 3.0;
-          vec2 uvSandNear = uvNear * 0.91 + 7.0;
-          vec2 uvRockNear = uvNear * 1.07 + 13.0;
-          vec2 uvSnowNear = uvNear * 1.21 + 19.0;
-
+          // Height blend: a weightless material cannot appear, while taller materials keep a crisper edge.
           // Packed surface: R/G normal.xy, B roughness, A height.
-          vec4 grassSurfaceTex = texture2D(grassSurface, uvGrassNear);
-          vec4 dirtSurfaceTex = texture2D(dirtSurface, uvDirtNear);
-          vec4 sandSurfaceTex = texture2D(sandSurface, uvSandNear);
-          vec4 rockSurfaceTex = texture2D(rockSurface, uvRockNear);
-          vec4 snowSurfaceTex = texture2D(snowSurface, uvSnowNear);
-
-          // Height blend: a weightless material cannot appear, while taller
-          // materials keep a crisper edge.
           const float HEIGHT_STRENGTH = 0.9;
-          float grassHeightScore = grassWeight * (1.0 + grassSurfaceTex.a * HEIGHT_STRENGTH);
-          float dirtHeightScore = dirtWeight * (1.0 + dirtSurfaceTex.a * HEIGHT_STRENGTH);
-          float sandHeightScore = sandWeight * (1.0 + sandSurfaceTex.a * HEIGHT_STRENGTH);
-          float rockHeightScore = rockWeight * (1.0 + rockSurfaceTex.a * HEIGHT_STRENGTH);
-          float snowHeightScore = snowWeight * (1.0 + snowSurfaceTex.a * HEIGHT_STRENGTH);
-          float heightSum = max(1e-4, grassHeightScore + dirtHeightScore + sandHeightScore + rockHeightScore + snowHeightScore);
-          grassWeight = grassHeightScore / heightSum;
-          dirtWeight = dirtHeightScore / heightSum;
-          sandWeight = sandHeightScore / heightSum;
-          rockWeight = rockHeightScore / heightSum;
-          snowWeight = snowHeightScore / heightSum;
-
-          vec4 grassTex = texture2D(grass, uvGrassNear);
-          vec4 dirtTex = texture2D(dirt, uvDirtNear);
-          vec4 sandTex = texture2D(sand, uvSandNear);
-          vec4 rockTex = texture2D(rock, uvRockNear);
-          vec4 snowTex = texture2D(snow, uvSnowNear);
+          vec4 surf[9];
+          float heightSum = 0.0;
+          for (int i = 0; i < 9; i++) {
+            surf[i] = vec4(0.5, 0.5, 0.8, 0.5);
+            if (w[i] < 0.003) {
+              w[i] = 0.0;
+              continue;
+            }
+            surf[i] = texture(groundSurface, vec3(uvNear * LAYER_SCALE[i] + LAYER_OFFSET[i], float(i)));
+            w[i] *= 1.0 + surf[i].a * HEIGHT_STRENGTH;
+            heightSum += w[i];
+          }
+          heightSum = max(1e-4, heightSum);
 
           vec3 geometricNormal = normalize(vNormal);
           float rockTriplanarWeight = smoothstep(0.40, 0.52, slope);
-          if (rockTriplanarWeight > 0.0) {
-            rockTex.rgb = mix(rockTex.rgb, triplanarAlbedo(rock, vWorldPos, geometricNormal, 0.075), rockTriplanarWeight);
-          }
-
-          vec3 groundNear =
-            grassTex.rgb * grassTint * grassWeight +
-            dirtTex.rgb * dirtTint * dirtWeight +
-            sandTex.rgb * sandTint * sandWeight +
-            rockTex.rgb * rockTint * rockWeight +
-            snowTex.rgb * snowTint * snowWeight;
-          float aoNear = grassTex.a * grassWeight + dirtTex.a * dirtWeight + sandTex.a * sandWeight + rockTex.a * rockWeight + snowTex.a * snowWeight;
-          vec3 groundFar = groundNear;
-          float aoFar = aoNear;
-          if (terrainDetail > 0.5) {
-            vec2 uvGrassFar = uvFar;
-            vec2 uvDirtFar = uvFar * 0.87 + 11.0;
-            vec2 uvSandFar = uvFar * 1.19 + 23.0;
-            vec2 uvRockFar = uvFar * 0.93 + 31.0;
-            vec2 uvSnowFar = uvFar * 1.11 + 41.0;
-            vec4 grassFarTex = texture2D(grass, uvGrassFar);
-            vec4 dirtFarTex = texture2D(dirt, uvDirtFar);
-            vec4 sandFarTex = texture2D(sand, uvSandFar);
-            vec4 rockFarTex = texture2D(rock, uvRockFar);
-            vec4 snowFarTex = texture2D(snow, uvSnowFar);
-            if (rockTriplanarWeight > 0.0) {
-              rockFarTex.rgb = mix(rockFarTex.rgb, triplanarAlbedo(rock, vWorldPos, geometricNormal, 0.029), rockTriplanarWeight);
+          vec3 groundNear = vec3(0.0);
+          vec3 groundFar = vec3(0.0);
+          float aoNear = 0.0;
+          float aoFar = 0.0;
+          vec2 normalBump = vec2(0.0);
+          float rough = 0.0;
+          for (int i = 0; i < 9; i++) {
+            if (w[i] <= 0.0) continue;
+            float wi = w[i] / heightSum;
+            w[i] = wi;
+            float layer = float(i);
+            bool rockLayer = i == 3 || i == 8;
+            vec4 nearTex = texture(groundAlbedo, vec3(uvNear * LAYER_SCALE[i] + LAYER_OFFSET[i], layer));
+            if (rockLayer && rockTriplanarWeight > 0.0) {
+              nearTex.rgb = mix(nearTex.rgb, triplanarAlbedo(layer, vWorldPos, geometricNormal, 0.075), rockTriplanarWeight);
             }
-            groundFar =
-              grassFarTex.rgb * grassTint * grassWeight +
-              dirtFarTex.rgb * dirtTint * dirtWeight +
-              sandFarTex.rgb * sandTint * sandWeight +
-              rockFarTex.rgb * rockTint * rockWeight +
-              snowFarTex.rgb * snowTint * snowWeight;
-            aoFar = grassFarTex.a * grassWeight + dirtFarTex.a * dirtWeight + sandFarTex.a * sandWeight + rockFarTex.a * rockWeight + snowFarTex.a * snowWeight;
+            groundNear += nearTex.rgb * layerTint[i] * wi;
+            aoNear += nearTex.a * wi;
+            if (terrainDetail > 0.5) {
+              vec4 farTex = texture(groundAlbedo, vec3(uvFar * LAYER_FAR_SCALE[i] + LAYER_FAR_OFFSET[i], layer));
+              if (rockLayer && rockTriplanarWeight > 0.0) {
+                farTex.rgb = mix(farTex.rgb, triplanarAlbedo(layer, vWorldPos, geometricNormal, 0.029), rockTriplanarWeight);
+              }
+              groundFar += farTex.rgb * layerTint[i] * wi;
+              aoFar += farTex.a * wi;
+            }
+            normalBump += (surf[i].rg * 2.0 - 1.0) * wi;
+            rough += surf[i].b * wi;
+          }
+          if (terrainDetail <= 0.5) {
+            groundFar = groundNear;
+            aoFar = aoNear;
           }
           // Keep the macro mask for tiling breakup, but soften its large light/dark blotches: at
           // 1920x1080 the high-contrast near/far AO blend read as turf patches on the hamlet slope.
           vec3 ground = mix(groundNear, groundFar, macro * macroBlend * terrainDetail);
           ground *= mix(1.0, mix(aoNear, aoFar, macro * macroBlend * terrainDetail), macroAo);
           ground = (ground - 0.5) * groundContrast + 0.5;
-          col = mix(col, ground, textureMix);
+          // Until the layer arrays are filled (a frame or two at load) the biome colours stand in.
+          col = mix(col, ground, textureMix * layersReady);
           col *= groundTint;
           // Per-palette grade of the final albedo, after the mission tint: the shared photo textures carry a
           // warm cast that the tints compound, so a palette pulls saturation and white balance back towards
@@ -719,26 +703,18 @@ ${FOW_DIM_GLSL}
           float nZ = fbm(nu + vec2(0.0, 0.06));
           float bumpAmt = (1.0 - smoothstep(0.0, 0.5, slope)) * 0.6;
           vec2 bump = vec2((nC - nX) * bumpAmt, (nC - nZ) * bumpAmt);
-          float rough = 0.9;
 
-          vec2 normalBump =
-            (grassSurfaceTex.rg * 2.0 - 1.0) * grassWeight +
-            (dirtSurfaceTex.rg * 2.0 - 1.0) * dirtWeight +
-            (sandSurfaceTex.rg * 2.0 - 1.0) * sandWeight +
-            (rockSurfaceTex.rg * 2.0 - 1.0) * rockWeight +
-            (snowSurfaceTex.rg * 2.0 - 1.0) * snowWeight;
-          normalBump *= 1.0 - flatNormals;
+          normalBump *= (1.0 - flatNormals) * layersReady;
           bump += normalBump * 0.8;
-          rough =
-            grassSurfaceTex.b * grassWeight + dirtSurfaceTex.b * dirtWeight +
-            sandSurfaceTex.b * sandWeight + rockSurfaceTex.b * rockWeight +
-            snowSurfaceTex.b * snowWeight;
+          rough = mix(0.9, rough, layersReady);
           rough = mix(rough, 0.22, shore * 0.75);
 
+          // Steep rock takes a triplanar normal from whichever rock layer (base or variant) dominates.
           vec3 rockTriplanarNormal = vec3(0.0);
           float rockTriplanarBlend = 0.0;
-          if (flatNormals < 0.5 && rockTriplanarWeight > 0.001 && rockWeight > 0.001) {
-            rockTriplanarNormal = triplanarNormal(rockSurface, vWorldPos, geometricNormal, 0.075);
+          float rockWeight = w[3] + w[8];
+          if (flatNormals < 0.5 && layersReady > 0.5 && rockTriplanarWeight > 0.001 && rockWeight > 0.001) {
+            rockTriplanarNormal = triplanarNormal(w[8] > w[3] ? 8.0 : 3.0, vWorldPos, geometricNormal, 0.075);
             rockTriplanarBlend = rockTriplanarWeight * rockWeight;
           }
 
@@ -803,6 +779,8 @@ ${FOW_DIM_GLSL}
     // keeps its authored response while casters (huts, trees, people) land on the ground.
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
+    // The layer arrays fill on the GPU as their textures decode; the renderer is only at hand here.
+    mesh.onBeforeRender = (renderer) => this.layers.flush(renderer);
     return mesh;
   }
 
@@ -1137,7 +1115,9 @@ ${FOW_DIM_GLSL}
     const z1 = Math.min(size - 1, Math.ceil(bounds.maxZ / cell));
     const base = this.splatBase;
     const out = this.splat.data;
+    const variant = this.splat.variant;
     let changed = false;
+    let variantChanged = false;
     for (let tz = z0; tz <= z1; tz++) {
       const wz = (tz + 0.5) * cell;
       for (let tx = x0; tx <= x1; tx++) {
@@ -1159,6 +1139,14 @@ ${FOW_DIM_GLSL}
         if (mode === 'trail' || mode === 'stone') {
           const stone = mode === 'stone';
           this.blendTrail(out, i, Math.min(1, weight), stone);
+          // A trodden path is the base gravel or stone, not the site's variant (cobbles, layered rock).
+          const keepVariant = 1 - Math.min(1, weight);
+          for (let c = 0; c < 4; c++) {
+            if (variant[i + c]! > 0) {
+              variant[i + c] = Math.round(variant[i + c]! * keepVariant);
+              variantChanged = true;
+            }
+          }
           // A trail painted after a restored drought/flood must also live in that season's baseline;
           // otherwise the next setDrought/setWetSeason call would erase it.
           if (this.preDrought) this.blendTrail(this.preDrought, i, Math.min(1, weight), stone);
@@ -1180,6 +1168,7 @@ ${FOW_DIM_GLSL}
       }
     }
     if (changed) this.splatTexture.needsUpdate = true;
+    if (variantChanged) this.variantTexture.needsUpdate = true;
   }
 
   /** Low quality samples one texture scale and skips triplanar rock. */
@@ -1196,9 +1185,9 @@ ${FOW_DIM_GLSL}
       (this.skirt.material as THREE.Material).dispose();
       this.skirt = null;
     }
-    this.pbrExtra.forEach((t) => t.dispose());
-    this.pbrExtra = [];
+    this.layers.dispose();
     this.splatTexture.dispose();
+    this.variantTexture.dispose();
     this.group.removeFromParent();
   }
 }

@@ -223,7 +223,9 @@ def boundary_shift(z: float) -> float:
     )
 
 
-def ground(x: float, z: float, relief: Relief) -> tuple[float, float, float, float]:
+def ground(x: float, z: float, relief: Relief) -> tuple[tuple[float, float, float, float], tuple[float, float, float, float]]:
+    """(weights, variant): grass, dirt, sand, rock weights, and the share of each drawn with the site's variant
+    material (sites.ts `variants`: desert gravel, river cobbles, layered rock)."""
     h = relief.base(x, z)
     lx, _ = city_local(x, z)
     c = coast(z)
@@ -287,7 +289,8 @@ def ground(x: float, z: float, relief: Relief) -> tuple[float, float, float, flo
     dirt += foot * 0.5
     rock += foot * 0.25 * steep
     # Dry washes over the open desert: only where the flow gathers and the ground is not tilled or built.
-    wash = max(smoothstep(4.0, 6.5, fa), relief.wash(x, z)) * (1.0 - hill) * open_ground * min(1.0, terrace + coastal)
+    flow_wash = smoothstep(4.0, 6.5, fa)
+    wash = max(flow_wash, relief.wash(x, z)) * (1.0 - hill) * open_ground * min(1.0, terrace + coastal)
     sand += wash * 1.6
     dirt += wash * 0.15
     rock += wash * 0.12
@@ -295,6 +298,9 @@ def ground(x: float, z: float, relief: Relief) -> tuple[float, float, float, flo
     pav = relief.mottle(x, z) * open_ground * (1.0 - hill) * (terrace + coastal * 0.6)
     dirt += pav * 0.9 * (1.0 - wash)
     sand *= 1.0 - 0.45 * pav * (1.0 - wash)
+    # Cobble strand: a narrow band of river stones where the Supe's water meets its green banks.
+    strand = (1.0 - smoothstep(5.0, 8.0, d)) * smoothstep(3.5, 5.0, d) * (1.0 - beach)
+    sand += strand * 0.9
     # Under water the refraction shows the bed: keep it dark so the sea and the river read as water.
     under = 1.0 - smoothstep(WATER - 0.4, WATER + 0.1, h)
     grass = grass * (1.0 - under) + under * 0.8
@@ -302,7 +308,16 @@ def ground(x: float, z: float, relief: Relief) -> tuple[float, float, float, flo
     dirt = dirt * (1.0 - under) + under * 0.2
     rock *= 1.0 - under
     total = max(1e-6, grass + dirt + sand + rock)
-    return grass / total, dirt / total, sand / total, rock / total
+    # Variants. Desert gravel (dry_ground_rocks) for the open desert's earth, the hills and their scree;
+    # the valley's dark loam stays loam. River cobbles (dry_river_pebbles) down the washes, the gullies and
+    # the strand. Layered rock (cliff_side) on the dry hills: the photographed base rock is mossy.
+    dry = min(1.0, terrace + coastal * 0.8) * (1.0 - f) * (1.0 - floodplain * 0.8)
+    v_dirt = min(1.0, 0.85 * dry + 0.7 * hill + 0.6 * foot)
+    # The noise-drawn washes keep some sand between their stones; the gathered flow is all cobbles.
+    v_sand = min(1.0, wash * (0.65 + 0.3 * flow_wash) + 0.95 * hill * gully + 1.2 * strand)
+    v_rock = min(1.0, 0.95 * high + 0.9 * hill)
+    weights = (grass / total, dirt / total, sand / total, rock / total)
+    return weights, (0.0, v_dirt * (1.0 - under), v_sand * (1.0 - under), v_rock)
 
 
 def protect_mask(x: float, z: float) -> tuple[float, float]:
@@ -359,10 +374,12 @@ class Relief:
         self.pavement = terrain_lib.smoothstep(-0.2, 0.5, terrain_lib.fbm(xx / 9.0, zz / 9.0, 4, seed=19))
         # Dry quebradas: sinuous, braided washes running from the eastern hills down to the valley (west).
         # The terrace is a flat plateau where computed flow does not gather, so they are drawn from noise
-        # stretched along x and bent by a warp.
-        qx, qz = terrain_lib.warp(xx / 70.0, zz / 15.0, 0.35, 1.3, seed=29)
+        # stretched along x and bent by a strong warp; a broad gate leaves stretches of plain gravel between
+        # them, so they read as a few braided channels and not as ploughed rows (their cobbles show it).
+        qx, qz = terrain_lib.warp(xx / 60.0, zz / 22.0, 0.9, 1.1, seed=29)
         line = 1.0 - np.abs(terrain_lib.fbm(qx, qz, 3, seed=31))
-        self.washes = terrain_lib.smoothstep(0.86, 0.97, line)
+        gate = terrain_lib.smoothstep(-0.45, 0.05, terrain_lib.fbm(xx / 55.0, zz / 55.0, 3, seed=37))
+        self.washes = terrain_lib.smoothstep(0.86, 0.96, line) * gate
 
     def _bilinear(self, a: np.ndarray, x: float, z: float) -> float:
         fx = min(N - 1.001, max(0.0, x / self.cell))
@@ -394,15 +411,20 @@ class Relief:
 RELIEF = Relief()
 
 ground_bytes = bytearray()
+variant_bytes = bytearray()
 for gz in range(GROUND_SIZE):
     z = (gz + 0.5) * SIZE / GROUND_SIZE
     for gx in range(GROUND_SIZE):
         x = (gx + 0.5) * SIZE / GROUND_SIZE
         # 16 levels per channel (steps of 17): the splat blends them smoothly, and the 256 x 256 grid
         # compresses to about a third of its full-precision size in the bundle.
-        for w in ground(x, z, RELIEF):
+        weights, variant = ground(x, z, RELIEF)
+        for w in weights:
             ground_bytes.append(max(0, min(255, round(w * 15) * 17)))
+        for v in variant:
+            variant_bytes.append(max(0, min(255, round(v * 15) * 17)))
 ground_b64 = base64.b64encode(ground_bytes).decode('ascii')
+variant_b64 = base64.b64encode(variant_bytes).decode('ascii')
 
 values = [round(float(v) * 1000.0) for v in RELIEF.grid.ravel()]
 
@@ -455,6 +477,13 @@ OUT.write_text(
     'export const CARAL_GROUND = Uint8Array.from(\n'
     '  atob(\n'
     "    '" + ground_b64 + "',\n"
+    '  ),\n'
+    '  (c) => c.charCodeAt(0),\n'
+    ');\n'
+    '/** RGBA share of grass, dirt, sand and rock drawn with the site variant (sites.ts `variants`), same grid. */\n'
+    'export const CARAL_GROUND_VARIANT = Uint8Array.from(\n'
+    '  atob(\n'
+    "    '" + variant_b64 + "',\n"
     '  ),\n'
     '  (c) => c.charCodeAt(0),\n'
     ');\n',

@@ -59,6 +59,7 @@ import {
   CARAL_COAST_X,
   CARAL_FORDS,
   CARAL_GROUND,
+  CARAL_GROUND_VARIANT,
   CARAL_GROUND_SIZE,
   CARAL_HEIGHTMAP,
   CARAL_HEIGHTMAP_SIZE,
@@ -291,6 +292,13 @@ export interface SiteTerrainStyle {
   /** Optional palette override (Caral keeps the authored desert/valley treatment). */
   palette?: TerrainPaletteId;
   pbr: Record<GroundPbrSlot, string>;
+  /**
+   * Optional second material for grass, dirt, sand or rock (a packed terrain slot), drawn where the
+   * painted `ground.variant` asks for it, with an optional linear RGB multiplier (defaults to the palette's
+   * tint of the base material; components may pass 1 to pull a photo's colour cast back towards neutral).
+   * Caral: desert gravel for the dry earth, river cobbles in the washes, layered rock on the hills.
+   */
+  variants?: Partial<Record<'grass' | 'dirt' | 'sand' | 'rock', { slot: string; tint?: [number, number, number] }>>;
   /** Disable photographic normal maps where they alias at RTS tiling. */
   flatNormals: boolean;
   suppressSnow: boolean;
@@ -631,7 +639,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       size: CARAL_HEIGHTMAP_SIZE,
       worldSize: CARAL_MAP_SIZE,
       heights: CARAL_HEIGHTMAP,
-      ground: { size: CARAL_GROUND_SIZE, weights: CARAL_GROUND },
+      ground: { size: CARAL_GROUND_SIZE, weights: CARAL_GROUND, variant: CARAL_GROUND_VARIANT },
       river: CARAL_RIVER,
       coast: CARAL_COAST,
       fords: CARAL_SUPE_FORDS,
@@ -661,6 +669,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         sand: 'sand',
         rock: 'rock',
         snow: 'snow',
+      },
+      // The dry Norte Chico: ochre desert gravel on the terrace and the hills, river cobbles in the Supe's
+      // strand and the dry quebradas, bare layered rock on the foothills (Poly Haven CC0, terrain-textures.json).
+      // The tints pull the photos' red cast (cliff_side is red sandstone) towards the grey-brown granite hills.
+      variants: {
+        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
       },
       flatNormals: false,
       suppressSnow: true,
