@@ -343,6 +343,8 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
 const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigModelChoice>>>> = {
   [REBELDE_MISSION_ID]: { tupac_amaru: { asset: TUPAC_AMARU_HERO_ASSET_ID, variant: 'tupac_amaru_hero' } },
   m_cusco_1536: { manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' } },
+  // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
+  m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },
 };
 
 /** A mission whose rival is the player's own culture dresses the rival side in a culture of its own. */
@@ -372,6 +374,10 @@ export function unitModelAsset(
   // The Inca slinger is always an Andean thrower, never a post-1532 firearm role (m7 rebels included).
   if (kind === UnitKind.INCA_SLINGER) {
     return unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, CivId.INCA, id, gender, tag, missionId, rival);
+  }
+  // The patriot montoneras are irregular horsemen: their own civilian rider, poncho and lance.
+  if (kind === UnitKind.PATRIOTA_MONTONERA && (era === Era.VICEROYALTY || era === Era.REPUBLIC)) {
+    return { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' };
   }
   const baseKind = unitBaseKind(kind);
   if (baseKind !== kind) return unitModelAsset(baseKind, era, civ, id, gender, tag, missionId, rival);

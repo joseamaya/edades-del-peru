@@ -168,6 +168,22 @@ try {
       const maleHair = rebind(maleHairMesh, 'Hair_m');
       maleHair.material.color.set(HUMAN_HAIR);
       const addedMaleBody = rebind(maleBody, 'Body_m');
+      // The fingers follow the hand bone (a still, open hand) on both bodies. The male body rides the female
+      // skeleton, whose knuckles sit ~9 cm inside his, so a curling clip turned his fingers around foreign
+      // joints and flung them off the palm in strips; the female fist folded her fingers through the palm
+      // and showed their inner faces as dark shards.
+      for (const body of [femaleBody, addedMaleBody]) {
+        const skinIndex = body.geometry.getAttribute('skinIndex');
+        const handOf = (name) => (name.endsWith('_l') ? 'hand_l' : 'hand_r');
+        const finger = /^(index|middle|ring|pinky|thumb)_/;
+        for (let i = 0; i < skinIndex.count; i++) {
+          for (let k = 0; k < 4; k++) {
+            const name = skeleton.bones[skinIndex.getComponent(i, k)]?.name ?? '';
+            if (finger.test(name)) skinIndex.setComponent(i, k, boneIndex.get(handOf(name)));
+          }
+        }
+        skinIndex.needsUpdate = true;
+      }
       if (maleEyes) rebind(maleEyes, 'Eyes_m');
 
       // Recolour the exposed skin to the shared darker Andean palette while
@@ -432,7 +448,15 @@ try {
           const pivot = (bone) => mesh.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
           const headPivot = pivot(head);
           const pelvisPivot = pivot(pelvis);
-          const handPivots = new Map(hands.map((bone) => [bone.name, pivot(bone)]));
+          // The fingers and thumb follow their hand: scaling only the palm's vertices pulled the palm away
+          // from the fingers and tore the hand into loose strips.
+          const handPivots = new Map();
+          for (const hand of hands) {
+            const handPivot = pivot(hand);
+            hand.traverse((bone) => {
+              if (bone.isBone) handPivots.set(bone.name, handPivot);
+            });
+          }
           const span = Math.max(1e-4, headPivot.y - pelvisPivot.y);
           for (let i = 0; i < position.count; i++) {
             let x = position.getX(i);

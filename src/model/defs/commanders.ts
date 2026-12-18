@@ -38,6 +38,7 @@ export const PORTRAIT_IDS = [
   'mama_raua',
   'pizarro',
   'quizu_yupanqui',
+  'miller',
 ] as const;
 
 export type PortraitId = (typeof PORTRAIT_IDS)[number];
@@ -205,6 +206,9 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.PATRIOTAS,
     status: 'documented',
     source: 'docs/historia/campanas/independencia.md',
+    // Marked in the field: sabre, plume on the bicorn and a command sash in the accent (`dressFieldCommander`).
+    fieldCommander: true,
+    accent: '#c8a040',
     headwear: 'bicorne',
     uniform: 'military',
   },
@@ -238,6 +242,10 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.PATRIOTAS,
     status: 'documented',
     source: 'docs/historia/campanas/real_felipe.md',
+    fieldCommander: true,
+    accent: '#c8a040',
+    headwear: 'bicorne',
+    uniform: 'military',
   },
   rodil: {
     gender: 'male',
@@ -391,6 +399,9 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.PATRIOTAS,
     status: 'documented',
     source: 'docs/historia/campanas/junta_cusco.md',
+    // Rides as a montonero (poncho and felt hat, `MISSION_HERO_RIGS`); the poncho takes the accent.
+    fieldCommander: true,
+    accent: '#3a7a5a',
     headwear: 'hat',
     beard: true,
     uniform: 'military',
@@ -403,6 +414,10 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.PATRIOTAS,
     status: 'documented',
     source: 'docs/historia/campanas/junta_cusco.md',
+    fieldCommander: true,
+    accent: '#8a4ab0',
+    headwear: 'bicorne',
+    uniform: 'military',
   },
   ramirez_orozco: {
     gender: 'male',
@@ -570,6 +585,20 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     accent: '#a8302a',
     headwear: 'morion',
     beard: true,
+    uniform: 'military',
+  },
+  miller: {
+    gender: 'male',
+    id: 'miller',
+    name: 'Guillermo Miller',
+    role: 'Patriotas · caballería',
+    civ: CivId.PATRIOTAS,
+    status: 'documented',
+    source: 'docs/historia/campanas/independencia.md',
+    // Mounted: cape and plume in the accent (`dressMountedCommander`).
+    fieldCommander: true,
+    accent: '#c23a32',
+    headwear: 'bicorne',
     uniform: 'military',
   },
   quizu_yupanqui: {

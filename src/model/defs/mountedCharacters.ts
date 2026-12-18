@@ -21,6 +21,8 @@ export const MOUNTED_VARIANTS = [
   'mounted_republica',
   'mounted_chile',
   'mounted_rebelde',
+  // The patriot montoneras (1820–1824): irregular horsemen in civilian dress, poncho and lance.
+  'mounted_montonera',
 ] as const;
 
 export type MountedRigVariant = (typeof MOUNTED_VARIANTS)[number];
@@ -34,12 +36,13 @@ export interface HorsePalette {
 export type MountedSpec = Pick<PostColonialSpec, 'coat' | 'trim' | 'trousers' | 'hat' | 'hatColor'> & HorsePalette;
 
 /** Bay/chestnut/dark-bay variety; a presentation abstraction, not a breed claim. */
-const HORSE_COATS: Record<PostColonialCulture | 'rebelde', HorsePalette> = {
+const HORSE_COATS: Record<PostColonialCulture | 'rebelde' | 'montonera', HorsePalette> = {
   realistas: { horseCoat: 0x6a4224, horsePoints: 0x1c120b },
   patriotas: { horseCoat: 0x8a5a34, horsePoints: 0x4a2c18 },
   republica: { horseCoat: 0x5a3a22, horsePoints: 0x2a1a10 },
   chile: { horseCoat: 0x7a4a28, horsePoints: 0x2a1a10 },
   rebelde: { horseCoat: 0x6b4a30, horsePoints: 0x2e1d12 },
+  montonera: { horseCoat: 0x9a7a52, horsePoints: 0x3a2618 },
 };
 
 export const MOUNTED_SPECS: Record<MountedRigVariant, MountedSpec> = {
@@ -63,6 +66,13 @@ export const MOUNTED_SPECS: Record<MountedRigVariant, MountedSpec> = {
     ...REBELDE_PALETTE,
     hat: 'bicorn',
     ...HORSE_COATS.rebelde,
+  },
+  mounted_montonera: {
+    ...specFromCulture('patriotas'),
+    // A plain woollen saddle cloth, not the line cavalry's trim.
+    trim: 0x7a2e24,
+    hat: 'none',
+    ...HORSE_COATS.montonera,
   },
 };
 
