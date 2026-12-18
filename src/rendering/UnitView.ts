@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { EntityView } from '../entities/EntityView';
 import { commanderAccent, commanderById, hasFieldMarker, type CommanderDef } from '../model/defs/commanders';
 import { acquireRig } from './ModelAssets';
+import { isMountedVariant } from '../model/defs/mountedCharacters';
 import type { RigInstance } from './RigInstance';
 import { RIG_FAR_DISTANCE, setRigFar } from './rigLod';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
@@ -23,7 +24,7 @@ import {
   type RigAttireTools,
 } from './rigAttire';
 import { limitShadowCasters } from './shadowCasters';
-import { andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
+import { HEAD_FIT, andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
 import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { heroGarmentPieces } from './heroGarments';
 import { clamp } from '../util/math';
@@ -63,6 +64,7 @@ export class UnitView {
   private net: FishingNetFx | null = null;
   private heroAttire: RigAttireTools | null = null;
   private identityDressed = false;
+  private mounted = false;
 
   constructor(
     private readonly unit: Unit,
@@ -81,6 +83,7 @@ export class UnitView {
       unit.owner !== 0,
     );
     this.rig = choice ? acquireRig(choice.asset, choice.variant) : null;
+    this.mounted = !!this.rig && !!choice?.variant && isMountedVariant(choice.variant);
     const model = this.rig
       ? this.rig.root
       : buildModel({ ...getUnitModel(unit.kind, unit.era), gender: unit.gender }, ctx);
@@ -97,7 +100,10 @@ export class UnitView {
     this.identityDressed = true;
     this.view.group.scale.multiplyScalar(commander.hero ? 1.16 * (commander.bulk ?? 1) : 1.12);
     if (!commander.hero) {
-      if (commander.uniform === 'military') this.dressFieldCommander(commander);
+      if (this.mounted) this.dressMountedCommander(commander);
+      else if (commander.uniform === 'military') this.dressFieldCommander(commander);
+      else if (commander.uniform === 'civil') this.dressCivilCommander(commander);
+      if (this.rig) limitShadowCasters(this.rig.root);
       return;
     }
     this.dressHero(commander);
@@ -150,6 +156,126 @@ export class UnitView {
     }
     this.rig?.setClipOverride('attack', 'Sword_Regular_A');
     if (this.rig) limitShadowCasters(this.rig.root);
+  }
+
+  /**
+   * Mounted field commander: the rider keeps the line's uniform and reins, so the accent goes on a riding cape
+   * and a plume on the morion. The rider is a body of its own seated on the mount, so its bones are found under
+   * the seat and the pieces take the rider's frame, not the horse's. Presentation only.
+   */
+  private dressMountedCommander(commander: CommanderDef): void {
+    const root = this.rig?.root;
+    const spine = root?.getObjectByName('spine_03');
+    const head = root?.getObjectByName('neck_01')?.children.find((child) => child.name === 'Head');
+    if (!root || !spine) return;
+    // Walk up through the rider's own bones to the object the seat bone carries.
+    let riderRoot: THREE.Object3D = spine;
+    while (riderRoot.parent && riderRoot.parent.name !== 'Torso2') riderRoot = riderRoot.parent;
+    root.updateMatrixWorld(true);
+    const tools = createRigAttireTools(root);
+    this.heroAttire = tools;
+    const accent = new THREE.Color(commanderAccent(commander));
+    const riderQuaternion = riderRoot.getWorldQuaternion(new THREE.Quaternion());
+    const riderScale = riderRoot.getWorldScale(new THREE.Vector3());
+    const place = (bone: THREE.Object3D, mesh: THREE.Mesh): void => {
+      bone.getWorldPosition(mesh.position);
+      mesh.quaternion.copy(riderQuaternion);
+      mesh.scale.copy(riderScale);
+      mesh.updateMatrixWorld(true);
+      bone.attach(mesh);
+      tools.enableShadows(mesh);
+    };
+    const clothMaterial = tools.material(accent.getHex(), 0.9);
+    clothMaterial.side = THREE.DoubleSide;
+    // Open at the front, hanging from the shoulders over the horse's croup.
+    const cape = new THREE.Mesh(
+      tools.track(new THREE.CylinderGeometry(0.22, 0.36, 0.62, 14, 1, true, Math.PI * 0.3, Math.PI * 1.4)),
+      clothMaterial,
+    );
+    cape.geometry.translate(0, -0.1, -0.02);
+    cape.name = 'attire_field_cape';
+    place(spine, cape);
+    if (head) {
+      const plume: [THREE.BufferGeometry, THREE.Color][] = [];
+      // Feathers swept back from the morion's comb, not standing up like a spike.
+      for (let i = 0; i < 3; i++) {
+        const length = 0.34 - i * 0.04;
+        const feather = new THREE.ConeGeometry(0.045, length, 6);
+        feather.translate(0, length / 2, 0).scale(1, 1, 0.55);
+        feather.rotateX(-1.15 - i * 0.2).rotateZ((i - 1) * 0.18);
+        plume.push([feather.translate(0, 0.29, 0.02 - i * 0.02), i === 1 ? new THREE.Color(0xe8e0d0) : accent]);
+      }
+      const merged = mergeColoredGeometry(plume);
+      if (merged) {
+        const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+        tools.ownedMaterials.push(material);
+        const mesh = new THREE.Mesh(tools.track(merged), material);
+        mesh.name = 'attire_field_plume';
+        place(head, mesh);
+      }
+    }
+  }
+
+  /**
+   * Civilian field commander (Micaela Bastidas): the rebel's own civilian body stays, marked by a lliclla
+   * (shoulder cloth) in the accent pinned with a tupu, and a montera, the flat Andean hat of the period.
+   * Presentation only: no specific garment of hers is documented.
+   */
+  private dressCivilCommander(commander: CommanderDef): void {
+    const root = this.rig?.root;
+    if (!root) return;
+    const tools = createRigAttireTools(root);
+    this.heroAttire = tools;
+    const accent = new THREE.Color(commanderAccent(commander));
+    const female = this.unit.gender === 'female';
+    const dark = new THREE.Color(0x2a1c12);
+    const gold = new THREE.Color(0xd8b050);
+    const vertexMaterial = (): THREE.MeshStandardMaterial => {
+      const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide });
+      tools.ownedMaterials.push(material);
+      return material;
+    };
+    const spine = tools.bonePosition('spine_03');
+    if (spine) {
+      const lliclla = new THREE.CylinderGeometry(0.2, 0.31, 0.4, 14, 1, true, Math.PI * 0.22, Math.PI * 1.56);
+      lliclla.translate(0, 0.02, -0.01);
+      const border = new THREE.CylinderGeometry(0.31, 0.315, 0.04, 14, 1, true, Math.PI * 0.22, Math.PI * 1.56);
+      border.translate(0, -0.16, -0.01);
+      const merged = mergeColoredGeometry([
+        [lliclla, accent],
+        [border, accent.clone().lerp(new THREE.Color(0xd8c39c), 0.6)],
+        [new THREE.CylinderGeometry(0.03, 0.03, 0.012, 10).rotateX(Math.PI / 2).translate(0, 0.14, 0.2), gold],
+        [new THREE.CylinderGeometry(0.006, 0.006, 0.12, 5).translate(0, 0.2, 0.2), gold],
+      ]);
+      if (merged) {
+        const mesh = new THREE.Mesh(tools.track(merged), vertexMaterial());
+        mesh.name = 'attire_field_lliclla';
+        tools.attach('spine_03', mesh, spine.clone());
+      }
+    }
+    const head = tools.bonePosition('Head');
+    if (head) {
+      // Fitted to the skull (`HEAD_FIT`): the flat brim just over the brow, a low crown wide enough for the hair.
+      const fit = HEAD_FIT[female ? 'f' : 'm'];
+      const base = fit.brow + 0.06;
+      const crownRadius = fit.radius * 1.3;
+      const brim = new THREE.CylinderGeometry(0.21, 0.21, 0.025, 20);
+      brim.translate(0, base, fit.centreZ * 0.5);
+      const crown = new THREE.CylinderGeometry(crownRadius * 0.95, crownRadius, fit.crown + 0.05 - base, 16);
+      crown.translate(0, (base + fit.crown + 0.05) / 2, fit.centreZ * 0.5);
+      const band = new THREE.CylinderGeometry(0.212, 0.212, 0.01, 20, 1, true);
+      band.translate(0, base - 0.012, fit.centreZ * 0.5);
+      const merged = mergeColoredGeometry([
+        [brim, dark],
+        [crown, dark],
+        [band, accent],
+      ]);
+      if (merged) {
+        const mesh = new THREE.Mesh(tools.track(merged), vertexMaterial());
+        mesh.name = 'attire_field_montera';
+        tools.attach('Head', mesh, head.clone());
+      }
+    }
   }
 
   /**

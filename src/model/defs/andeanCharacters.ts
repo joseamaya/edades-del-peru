@@ -23,6 +23,8 @@ export const ANDEAN_CULTURES = [
   'ayllus',
   // Mission-only: Huáscar's Cusco army in the civil war, the same Inca civ as the player's (Atahualpa's).
   'inca_cusco',
+  // Mission-only: the Andean allies of the hueste (Huaylas, Cañari, Chachapoya contingents), never the Inca army.
+  'aliados_andinos',
 ] as const;
 /**
  * `villager` is never a unit: the townspeople, pilgrims and onlookers of the presentation crews (`SiteCrew`), in
@@ -78,6 +80,7 @@ const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
   inca_killke: CivId.INCA_KILLKE,
   ayllus: CivId.AYLLUS,
   inca_cusco: CivId.INCA,
+  aliados_andinos: CivId.HUESTE_INDIANA,
 };
 
 /**
@@ -88,6 +91,9 @@ const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
 const ANDEAN_PALETTE_OVERRIDES: Partial<Record<AndeanCulture, { primary: string; secondary: string; accent: string }>> =
   {
     inca_cusco: { primary: '#2c3e6e', secondary: '#e0d2b0', accent: '#b03028' },
+    // The hueste's allies fight beside the Spanish against the Inca army: green and cream, so neither side
+    // takes them for Quizu Yupanqui's or Manco Inca's yellow-and-red troops. Not a documented colour.
+    aliados_andinos: { primary: '#3f6a3a', secondary: '#e0d2b0', accent: '#8a2e1e' },
   };
 
 /** Cultures with a civ of their own, as opposed to a mission side such as `inca_cusco`. */
@@ -256,6 +262,8 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
   // ayllu soldier read as a worker holding a club.
   inca_killke: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
   ayllus: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
+  // A plain tunic, the band and the rodela: the Inca army's padded helmet stays with the Inca side.
+  aliados_andinos: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
   inca_cusco: {
     metal: null,
     helmet: false,

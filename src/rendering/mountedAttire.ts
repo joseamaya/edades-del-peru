@@ -50,9 +50,9 @@ const HORSE_MATERIAL_ROLES: Record<string, 'coat' | 'light' | 'dark' | 'points'>
  * forward to the reins. Angles in degrees.
  */
 export const RIDER_SEAT_POSE = {
-  thighForward: -78,
-  thighSpread: 30,
-  kneeBend: 84,
+  thighForward: -55,
+  thighSpread: 18,
+  kneeBend: 74,
   upperArmForward: -28,
   forearmForward: -52,
   /**

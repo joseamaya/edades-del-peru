@@ -32,7 +32,8 @@ test('post-1532 infantry, ranged and missionary classes use the shared rig', asy
         hat: hatType !== null,
         hatType,
         weapon: !!root?.getObjectByName('attire_post_weapon'),
-        cross: !!root?.getObjectByName('attire_post_cross'),
+        // The friar's cross is merged into the habit (cowl and cross); the knotted cord hangs at the waist.
+        cross: !!root?.getObjectByName('attire_post_habit') && !!root?.getObjectByName('attire_post_cord'),
         sword: !!root?.getObjectByName('attire_post_sword'),
       };
     };
@@ -44,7 +45,8 @@ test('post-1532 infantry, ranged and missionary classes use the shared rig', asy
   expect(result.ranged).toMatchObject({ rig: true, weapon: true });
   expect(result.ranged.variant).toMatch(/^realistas_bicorn_ranged_[fm]$/);
   expect(result.missionary).toMatchObject({ rig: true, cross: true, weapon: false, sword: false });
-  expect(result.missionary.variant).toMatch(/^realistas_bicorn_missionary_[fm]$/);
+  // The colonial missionary is a friar: always the male body.
+  expect(result.missionary.variant).toBe('realistas_bicorn_missionary_m');
 });
 
 test('a Viceroyalty skirmish keeps the morion', async ({ page }) => {

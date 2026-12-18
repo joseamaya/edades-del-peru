@@ -445,10 +445,10 @@ describe('rigged model assets', () => {
       asset: 'mounted_rig',
       variant: 'mounted_rebelde',
     });
-    // The hueste's scripted Andean allies keep the Inca rig, not the Spanish one.
+    // The hueste's scripted Andean allies keep an Andean rig, not the Spanish one, in a palette of their own.
     expect(unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.HUESTE_INDIANA, 8)).toEqual({
       asset: 'human_base',
-      variant: 'inca_soldier_f',
+      variant: 'aliados_andinos_soldier_f',
     });
     // The Inca slinger keeps the Andean ranged rig in the conquest missions, not a firearm model.
     expect(unitModelAsset(UnitKind.INCA_SLINGER, Era.VICEROYALTY, CivId.INCA, 3)).toEqual({
@@ -499,9 +499,10 @@ describe('rigged model assets', () => {
       asset: 'human_base',
       variant: 'inca_worker_f',
     });
-    // The 1536/1572 rosters exclude these two; a mod that unlocks them gets the procedural fallback.
+    // The 1536/1572 rosters exclude the sniper; a mod that unlocks it gets the procedural fallback. The
+    // missionary kind wears the Andean religious specialist's dress, never a procedural body.
     expect(soldier('m_cusco_1536', UnitKind.SNIPER)).toBeNull();
-    expect(soldier('m_cusco_1536', UnitKind.MISSIONARY)).toBeNull();
+    expect(soldier('m_cusco_1536', UnitKind.MISSIONARY)).toEqual({ asset: 'human_base', variant: 'inca_amauta_m' });
     // No mission (free play) does not get the 1780 rebel abstraction.
     expect(soldier('')).toEqual({ asset: 'human_base', variant: 'inca_soldier_m' });
   });
