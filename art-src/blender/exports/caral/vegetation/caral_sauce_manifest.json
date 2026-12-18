@@ -17,60 +17,60 @@
   "reviewed": true,
   "lods": {
     "LOD0": {
-      "triangles": 1132,
+      "triangles": 1184,
       "draw_calls": 2,
       "materials": [
-        "MAT-Kit_Bark",
+        "MAT-Kit_WillowBark",
         "MAT-Kit_WillowLeaf"
       ],
       "bounds": {
         "min": [
-          -1.8255,
-          -1.5743,
-          -0.1094
+          -1.632,
+          -1.5263,
+          -0.1433
         ],
         "max": [
-          1.8281,
-          1.8922,
-          7.6427
+          1.9601,
+          1.9402,
+          7.633
         ],
         "size": [
-          3.6536,
+          3.5921,
           3.4665,
-          7.7521
+          7.7763
         ]
       },
       "file": "caral_sauce_lod0.glb",
-      "bytes": 115852
+      "bytes": 147684
     },
     "LOD1": {
-      "triangles": 330,
+      "triangles": 334,
       "draw_calls": 2,
       "materials": [
-        "MAT-Kit_Bark",
+        "MAT-Kit_WillowBark",
         "MAT-Kit_WillowLeaf"
       ],
       "bounds": {
         "min": [
-          -2.0069,
-          -1.6427,
-          -0.1092
+          -1.8634,
+          -1.3678,
+          -0.1395
         ],
         "max": [
-          1.8194,
-          2.3414,
-          8.1805
+          1.7423,
+          2.1232,
+          7.9569
         ],
         "size": [
-          3.8263,
-          3.984,
-          8.2897
+          3.6057,
+          3.491,
+          8.0963
         ]
       },
       "file": "caral_sauce_lod1.glb",
-      "bytes": 49824
+      "bytes": 80160
     }
   },
   "reviewer": "Miguel Amaya",
-  "reviewedAt": "2026-11-14T13:13:16.000Z"
+  "reviewedAt": "2026-12-18T17:54:36.000Z"
 }

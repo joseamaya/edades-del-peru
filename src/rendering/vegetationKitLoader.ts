@@ -1,6 +1,13 @@
 import type { Props } from './Props';
 import type { TreeInstances } from './TreeInstances';
-import { KIT_PROPS, loadKitModel, VEGETATION_PACKS, type VegetationKitId, type VegetationPack } from './vegetationKit';
+import {
+  KIT_PROPS,
+  KIT_TREE_FORMS,
+  loadKitModel,
+  VEGETATION_PACKS,
+  type VegetationKitId,
+  type VegetationPack,
+} from './vegetationKit';
 import type { PropId } from '../model/defs/props';
 import type { TreeVariant } from '../model/defs/profiles';
 
@@ -20,7 +27,10 @@ export async function attachVegetationKit(
   const def = pack ? VEGETATION_PACKS[pack] : null;
   const nearLeafShadows = def?.nearLeafShadows ?? false;
   for (const [variant, id] of Object.entries(def?.trees ?? {}) as [TreeVariant, VegetationKitId][]) {
-    jobs.push(loadKitModel(id).then((model) => trees.attachKit(variant, model, { nearLeafShadows })));
+    const forms = KIT_TREE_FORMS[id] ?? [id];
+    jobs.push(
+      Promise.all(forms.map(loadKitModel)).then((models) => trees.attachKit(variant, models, { nearLeafShadows })),
+    );
   }
   for (const [prop, id] of Object.entries(def?.props ?? KIT_PROPS) as [PropId, VegetationKitId][]) {
     jobs.push(loadKitModel(id).then((model) => props.attachKit(prop, model)));

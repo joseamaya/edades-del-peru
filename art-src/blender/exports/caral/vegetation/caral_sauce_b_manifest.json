@@ -1,0 +1,76 @@
+{
+  "asset_id": "caral_sauce_b",
+  "source_scene": "scenes/caral_vegetation_kit.blend",
+  "script": "scripts/blender/build_caral_vegetation_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "pivot": "trunk base at origin",
+  "confidence": "documented",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 1200,
+    "LOD1": 350
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 1184,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_WillowBark",
+        "MAT-Kit_WillowLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -1.8157,
+          -1.6442,
+          -0.1358
+        ],
+        "max": [
+          0.9192,
+          1.8685,
+          6.8722
+        ],
+        "size": [
+          2.7349,
+          3.5127,
+          7.008
+        ]
+      },
+      "file": "caral_sauce_b_lod0.glb",
+      "bytes": 150212
+    },
+    "LOD1": {
+      "triangles": 334,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_WillowBark",
+        "MAT-Kit_WillowLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -2.0609,
+          -1.7886,
+          -0.14
+        ],
+        "max": [
+          1.0902,
+          1.8259,
+          7.1257
+        ],
+        "size": [
+          3.1511,
+          3.6144,
+          7.2658
+        ]
+      },
+      "file": "caral_sauce_b_lod1.glb",
+      "bytes": 80644
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-12-18T17:54:36.000Z"
+}

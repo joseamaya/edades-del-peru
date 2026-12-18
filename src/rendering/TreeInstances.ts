@@ -83,6 +83,13 @@ interface Slot {
   fallTime: number;
   /** Canopy colour multiplier (region tint x per-tree jitter). */
   tint: THREE.Color;
+  /** Deterministic 0..1 pick among a species' kit forms, from the tree's position. */
+  form: number;
+}
+
+/** Which of `count` kit forms a tree with pick `form` (0..1) draws. */
+export function kitFormFor(form: number, count: number): number {
+  return Math.min(count - 1, Math.floor(form * count));
 }
 
 /**
@@ -102,7 +109,8 @@ export class TreeInstances {
   private readonly variantUse = new Map<TreeVariant, number>();
   private time = 0;
   private windStrength = 0.035;
-  private readonly kits = new Map<TreeVariant, KitLayer>();
+  /** Kit forms per variant (a huarango comes in several shapes, so a grove is not one stamp). */
+  private readonly kits = new Map<TreeVariant, KitLayer[]>();
   private focusX = 0;
   private focusZ = 0;
   private hasFocus = false;
@@ -193,6 +201,7 @@ export class TreeInstances {
         visible: false,
         fallTime: 0,
         tint: new THREE.Color(1, 1, 1),
+        form: 0,
       });
     }
     // Hand out low slots first so the procedural meshes only draw up to the highest slot in use
@@ -277,6 +286,8 @@ export class TreeInstances {
     s.visible = true;
     s.fallTime = 0;
     foliageTintFor(x, z, this.foliage, s.tint);
+    const f = Math.sin(x * 63.7264 + z * 10.873) * 43758.5453;
+    s.form = f - Math.floor(f);
     this.variantUse.set(variant, (this.variantUse.get(variant) ?? 0) + 1);
     if (slot >= this.highWater) this.highWater = slot + 1;
     this.syncCounts();
@@ -344,7 +355,7 @@ export class TreeInstances {
         if (id >= 0) out.push({ dist: h.distance, id });
       }
     }
-    for (const kit of this.kits.values()) {
+    for (const kit of [...this.kits.values()].flat()) {
       kit.meshes.forEach((parts, lod) => {
         for (const mesh of parts) {
           if (mesh.count === 0) continue;
@@ -361,13 +372,31 @@ export class TreeInstances {
   }
 
   /**
-   * Draw `variant` with a Blender kit model instead of the procedural trunk and cards. Instances
-   * are packed every update (only visible trees are drawn) and split by distance into LOD0/LOD1.
+   * Draw `variant` with Blender kit models instead of the procedural trunk and cards: one model, or
+   * several forms of the species, each tree drawing the form its position picks. Instances are packed
+   * every update (only visible trees are drawn) and split by distance into LOD0/LOD1.
    */
-  attachKit(variant: TreeVariant, model: KitModel, options: { nearLeafShadows?: boolean } = {}): void {
+  attachKit(
+    variant: TreeVariant,
+    model: KitModel | readonly KitModel[],
+    options: { nearLeafShadows?: boolean } = {},
+  ): void {
     // Kit models are session-cached by the loader; the instancer only owns its meshes.
-    if (this.disposed || this.kits.has(variant)) return;
+    const models = Array.isArray(model) ? (model as readonly KitModel[]) : [model as KitModel];
+    if (this.disposed || this.kits.has(variant) || models.length === 0) return;
     const nearLeafShadows = options.nearLeafShadows ?? false;
+    this.kits.set(
+      variant,
+      models.map((m) => this.kitLayer(m, nearLeafShadows)),
+    );
+    this.syncCounts();
+    for (let i = 0; i < this.slots.length; i++) {
+      if (this.slots[i].used && this.slots[i].variant === variant) this.writeZero(i);
+    }
+    this.repackKits();
+  }
+
+  private kitLayer(model: KitModel, nearLeafShadows: boolean): KitLayer {
     const meshes = model.lods.map((parts, lod) =>
       parts.map((part) => {
         const mesh = new THREE.InstancedMesh(part.geometry, part.material, MAX);
@@ -387,12 +416,7 @@ export class TreeInstances {
         return mesh;
       }),
     );
-    this.kits.set(variant, { model, meshes, slots: [[], []] });
-    this.syncCounts();
-    for (let i = 0; i < this.slots.length; i++) {
-      if (this.slots[i].used && this.slots[i].variant === variant) this.writeZero(i);
-    }
-    this.repackKits();
+    return { model, meshes, slots: [[], []] };
   }
 
   hasKit(variant: TreeVariant): boolean {
@@ -401,12 +425,15 @@ export class TreeInstances {
 
   private repackKits(): void {
     if (this.kits.size === 0) return;
-    for (const [variant, kit] of this.kits) {
-      kit.slots[0].length = 0;
-      kit.slots[1].length = 0;
+    for (const [variant, forms] of this.kits) {
+      for (const kit of forms) {
+        kit.slots[0].length = 0;
+        kit.slots[1].length = 0;
+      }
       for (let i = 0; i < this.slots.length; i++) {
         const s = this.slots[i];
         if (!s.used || s.variant !== variant || (!s.visible && s.fallTime === 0)) continue;
+        const kit = forms[kitFormFor(s.form, forms.length)]!;
         const dx = s.x - this.focusX;
         const dz = s.z - this.focusZ;
         const lod = this.hasFocus ? kitLodFor(dx * dx + dz * dz, this.kitLod0Radius) : 1;
@@ -430,23 +457,27 @@ export class TreeInstances {
         });
         kit.slots[lod].push(i);
       }
-      kit.meshes.forEach((parts, lod) => {
-        for (const mesh of parts) {
-          mesh.count = kit.slots[lod].length;
-          // Hide an unused LOD outright: count 0 still sets up its program and counts as a draw call.
-          mesh.visible = mesh.count > 0;
-          // Upload only the packed instances, not the whole MAX-sized buffer.
-          mesh.instanceMatrix.clearUpdateRanges();
-          mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
-          mesh.instanceMatrix.needsUpdate = true;
-          if (mesh.instanceColor) {
-            mesh.instanceColor.clearUpdateRanges();
-            mesh.instanceColor.addUpdateRange(0, mesh.count * 3);
-            mesh.instanceColor.needsUpdate = true;
-          }
-        }
-      });
+      for (const kit of forms) this.uploadKit(kit);
     }
+  }
+
+  private uploadKit(kit: KitLayer): void {
+    kit.meshes.forEach((parts, lod) => {
+      for (const mesh of parts) {
+        mesh.count = kit.slots[lod].length;
+        // Hide an unused LOD outright: count 0 still sets up its program and counts as a draw call.
+        mesh.visible = mesh.count > 0;
+        // Upload only the packed instances, not the whole MAX-sized buffer.
+        mesh.instanceMatrix.clearUpdateRanges();
+        mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) {
+          mesh.instanceColor.clearUpdateRanges();
+          mesh.instanceColor.addUpdateRange(0, mesh.count * 3);
+          mesh.instanceColor.needsUpdate = true;
+        }
+      }
+    });
   }
 
   private baseMatrix(s: Slot, out: THREE.Matrix4, fallAngle = 0): void {
@@ -539,7 +570,7 @@ export class TreeInstances {
       this.canopyMesh[variant].removeFromParent();
     }
     this.materials.forEach((m) => m.dispose());
-    for (const kit of this.kits.values()) {
+    for (const kit of [...this.kits.values()].flat()) {
       kit.meshes.forEach((parts) => parts.forEach((mesh) => mesh.removeFromParent()));
     }
     this.kits.clear();
