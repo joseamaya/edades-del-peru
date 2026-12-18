@@ -36,6 +36,8 @@ const BUDGETS: Record<VegetationKitId, [number, number]> = {
   carrizo: [400, 120],
   totora: [400, 120],
   pacae: [1100, 320],
+  chilca: [700, 220],
+  pajaro_bobo: [800, 240],
   molle: [1500, 400],
   pacay: [1100, 320],
   ichu: [220, 60],
@@ -53,9 +55,22 @@ const CARAL_IDS: VegetationKitId[] = [
   'carrizo',
   'totora',
   'pacae',
+  'chilca',
+  'pajaro_bobo',
 ];
+/** Reconstructed plants: the crop shrub and the riparian scrub species (the scrub itself is documented). */
+const INFERRED_IDS: VegetationKitId[] = ['pacae', 'chilca', 'pajaro_bobo'];
 /** Tree forms: the far LOD keeps the near footprint so the swap does not pop. */
-const TREE_IDS: VegetationKitId[] = ['huarango', 'huarango_b', 'huarango_c', 'sauce', 'sauce_b', 'pacae'];
+const TREE_IDS: VegetationKitId[] = [
+  'huarango',
+  'huarango_b',
+  'huarango_c',
+  'sauce',
+  'sauce_b',
+  'pacae',
+  'chilca',
+  'pajaro_bobo',
+];
 const ANDES_IDS: VegetationKitId[] = ['molle', 'pacay', 'ichu'];
 /** The fieldstone prop: ground-level bounds, so it gets its own scale checks. */
 const ANDES_PROP_ID: VegetationKitId = 'rock';
@@ -213,7 +228,7 @@ describe.each(CARAL_IDS)('%s kit GLB', (id) => {
     expect(m.reviewed, id).toBe(true);
     expect(m.reviewer, id).toBeTruthy();
     expect(Number.isNaN(Date.parse(m.reviewedAt ?? '')), id).toBe(false);
-    expect(m.confidence).toBe(id === 'pacae' ? 'inferred' : 'documented');
+    expect(m.confidence).toBe(INFERRED_IDS.includes(id) ? 'inferred' : 'documented');
     expect(m.sources.length).toBeGreaterThan(0);
     expect(m.budget).toEqual({ LOD0: BUDGETS[id][0], LOD1: BUDGETS[id][1] });
     expect(m.lods.LOD0.triangles).toBeLessThanOrEqual(BUDGETS[id][0]);

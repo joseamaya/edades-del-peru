@@ -127,7 +127,10 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
 - Give the valley floor its cover (`vegetation.groundCoverWeights` in the mission's `mapOverrides`): an
   irrigated valley is mostly grass, with low scrub (`shrub`, opt-in, no region places it) on the field
   margins; pebbles and gravel belong on the dry terrace and the beach. Caral: grass 3.4, shrub 0.45, pebble
-  0.14, gravel 0.12, inside the shared 16k ground-cover budget.
+  0.14, gravel 0.12, inside the shared 16k ground-cover budget. With `vegetation.coverStyle: 'caral'` the
+  tufts become fans of blade cards from a texture atlas (`scripts/art/build_grass_cards.py`: lush, dry-tipped,
+  straw and short grama; the dry kinds follow the meadow's dry patches) and the shrubs are the Blender kit's
+  chilca and pájaro bobo (the wet ground takes the pájaro bobo), each over a soft contact shadow.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
 - Carve a river as a river, not a trench: let its width breathe, leave its low water snaking between

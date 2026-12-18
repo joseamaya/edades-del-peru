@@ -15,7 +15,7 @@ Run from the repository root:
   yarn art:models --only=caral_huarango_lod0,...   (meshopt geometry)
 
 The tree forms (huarango, huarango_b, huarango_c, sauce, sauce_b) carry their own bark and leaf textures,
-so they also go to WebP (LOD1 textures halved to 128 px) to stay inside the kit budget (check-dist):
+so they also go to WebP (LOD1 textures halved to 128 px; the chilca and pájaro bobo shrubs to 64 px) to stay inside the kit budget (check-dist):
   npx gltf-transform resize IN OUT --width 128 --height 128      (LOD1 only)
   npx gltf-transform webp IN OUT --quality 88
   npx gltf-transform meshopt IN OUT                              (webp drops the meshopt extension)
@@ -56,6 +56,9 @@ BUDGETS = {
     'totora': (400, 120),
     'pacae': (1100, 320),
     'achupalla': (400, 120),
+    # Low valley scrub, drawn by the ground-cover instancer in the hundreds: kept light.
+    'chilca': (700, 220),
+    'pajaro_bobo': (800, 240),
 }
 
 # The provenance gate: species and zones come from the dossier; the pacae shrub itself is a
@@ -72,6 +75,10 @@ CONFIDENCE = {
     'pacae': 'inferred',
     # The plant and its dunes are documented; the clump of rosettes is a reconstruction.
     'achupalla': 'inferred',
+    # The monte ribereño and its scrub are documented (Shady); these two species are the riparian scrub
+    # of today's coastal valleys, so the choice of plant is a reconstruction.
+    'chilca': 'inferred',
+    'pajaro_bobo': 'inferred',
 }
 SOURCES = ['docs/historia/campanas/caral.md', 'docs/historia/civilizaciones/caral.md']
 
@@ -234,6 +241,10 @@ def build_materials():
     willow_tex = leaf_texture('TEX-Kit_WillowLeaf', 256, 11, 3.2, 0.49, 2, lobes=0.4)
     plume_tex = leaf_texture('TEX-Kit_Plume', 64, 6, 3.5, 0.46, 3)
     pacae_tex = leaf_texture('TEX-Kit_PacaeLeaf', 256, 14, 1.6, 0.5, 4)
+    # Chilca (Baccharis): narrow, willow-like leaves in upright sprays. Pájaro bobo (Tessaria): small
+    # grey-green oblong leaves.
+    chilca_tex = leaf_texture('TEX-Kit_ChilcaLeaf', 128, 12, 3.6, 0.49, 7, lobes=0.5)
+    bobo_tex = leaf_texture('TEX-Kit_BoboLeaf', 128, 10, 2.3, 0.49, 8, lobes=0.45)
     # Prosopis bark: deep, stringy furrows; willow bark: shallower, closer ridges.
     huarango_bark = bark_texture('TEX-Kit_HuarangoBark', 128, 256, 13, 5)
     willow_bark = bark_texture('TEX-Kit_WillowBark', 128, 256, 17, 6)
@@ -248,6 +259,8 @@ def build_materials():
         'reed': mat_basic('MAT-Kit_Reed', PAL['reed_green'], 0.8),
         'plume': mat_cards('MAT-Kit_Plume', V(PAL['cane']).lerp(V(PAL['cotton']), 0.35), plume_tex),
         'pacae_leaf': mat_cards('MAT-Kit_PacaeLeaf', V(PAL['huarango']) * 1.35, pacae_tex),
+        'chilca_leaf': mat_cards('MAT-Kit_ChilcaLeaf', slice_kit.hex_rgb('#5f7b3c'), chilca_tex),
+        'bobo_leaf': mat_cards('MAT-Kit_BoboLeaf', slice_kit.hex_rgb('#8b9878'), bobo_tex),
         'pacae_pod': mat_basic('MAT-Kit_PacaePod', V(PAL['reed_green']) * 1.45, 0.8),
         # Silvery grey-green leaves flushed red on the dunes (Tillandsia latiflora, "achupalla roja").
         'achupalla': mat_basic('MAT-Kit_Achupalla', V(PAL['lomas']).lerp(V(PAL['red']), 0.45), 0.85),
@@ -554,6 +567,70 @@ def achupalla(mats, lod):
     return kit, [mats['achupalla']], None
 
 
+def _cards_left(kit, budget):
+    """Leaf cards that fit in what the stems left of the triangle budget (two triangles a card)."""
+    wood = sum(len(f.verts) - 2 for f in kit['bm'].faces)
+    return max(40, (budget - wood) // 2 - 4)
+
+
+def chilca(mats, lod):
+    """Chilca (Baccharis salicifolia): a fountain of slender stems from one base, leafy in upright sprays
+    along their upper half; about 1.5 m, on the field margins and ditch banks."""
+    rng = random.Random(21)
+    kit = slice_kit.new_kit()
+    stems = []
+    for k in range(11):
+        a = k / 11 * math.tau + rng.uniform(-0.25, 0.25)
+        tilt = rng.uniform(0.12, 0.42)
+        h = rng.uniform(1.15, 1.65)
+        base = Vector((math.cos(a) * rng.uniform(0.03, 0.12), math.sin(a) * rng.uniform(0.03, 0.12), -0.05))
+        out = Vector((math.cos(a), math.sin(a), 0.0))
+        mid = base + out * h * tilt * 0.4 + Vector((0, 0, h * 0.55))
+        tip = base + out * h * tilt + Vector((0, 0, h))
+        stems.append((base, mid, tip, out, h))
+    # Same sprays at both LODs (a smaller LOD1 crown would pop); LOD1 draws every other stem.
+    for k, (base, mid, tip, _, _) in enumerate(stems):
+        if lod == 1 and k % 2:
+            continue
+        slice_kit.ktube(kit, [base, mid, tip] if lod == 0 else [base, tip], 0.022, 0.007, 3, 0)
+    blobs = []
+    for base, mid, tip, out, h in stems:
+        blobs.append((tuple(mid.lerp(tip, 0.6)), (0.3, 0.3, h * 0.34)))
+        blobs.append((tuple(base.lerp(mid, 0.7) + out * 0.06), (0.26, 0.26, 0.3)))
+    blobs.append(((0.0, 0.0, 0.3), (0.5, 0.5, 0.32)))
+    crown = sum((Vector(b[0]) for b in blobs), Vector()) / len(blobs)
+    cards = _cards_left(kit, BUDGETS['chilca'][lod])
+    slice_kit.kcrown(kit, blobs, cards, 0.5 if lod == 0 else 0.64, rng, 1, aspect=0.75, surface=0.55)
+    return kit, [mats['bark'], mats['chilca_leaf']], crown
+
+
+def pajaro_bobo(mats, lod):
+    """Pájaro bobo (Tessaria integrifolia): a clump of slim, pale stems about 2.4 m tall with small grey-green
+    crowns, the pioneer scrub of the river's sand bars and banks."""
+    rng = random.Random(22)
+    kit = slice_kit.new_kit()
+    blobs = []
+    for k in range(3):
+        a = k / 3 * math.tau + rng.uniform(-0.3, 0.3)
+        out = Vector((math.cos(a), math.sin(a), 0.0))
+        h = rng.uniform(1.9, 2.6)
+        base = out * 0.12 + Vector((0, 0, -0.05))
+        mid = base + out * 0.18 + Vector((0, 0, h * 0.5))
+        tip = base + out * rng.uniform(0.3, 0.5) + Vector((0, 0, h))
+        slice_kit.ktube(kit, [base, mid, tip] if lod == 0 else [base, tip], 0.038, 0.014, 4 if lod == 0 else 3, 0)
+        if lod == 0:
+            twig = mid.lerp(tip, 0.45)
+            side = Vector((math.cos(a + 1.3), math.sin(a + 1.3), 0.0))
+            slice_kit.ktube(kit, [twig, twig + side * 0.35 + Vector((0, 0, 0.35))], 0.018, 0.008, 3, 0)
+        blobs.append((tuple(tip + Vector((0, 0, -0.15))), (0.62, 0.58, 0.5)))
+        blobs.append((tuple(mid.lerp(tip, 0.4) + out * 0.22), (0.46, 0.44, 0.42)))
+        blobs.append((tuple(base.lerp(mid, 0.6) + out * 0.25), (0.36, 0.36, 0.34)))
+    crown = sum((Vector(b[0]) for b in blobs), Vector()) / len(blobs)
+    cards = _cards_left(kit, BUDGETS['pajaro_bobo'][lod])
+    slice_kit.kcrown(kit, blobs, cards, 0.55 if lod == 0 else 0.85, rng, 1, surface=0.5)
+    return kit, [mats['bark'], mats['bobo_leaf']], crown
+
+
 SPECIES = {
     'huarango': huarango,
     'huarango_b': huarango_b,
@@ -566,6 +643,8 @@ SPECIES = {
     'totora': totora,
     'pacae': pacae,
     'achupalla': achupalla,
+    'chilca': chilca,
+    'pajaro_bobo': pajaro_bobo,
 }
 
 

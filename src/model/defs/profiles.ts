@@ -128,6 +128,12 @@ export interface HistoricalMapProfile {
     groundCover?: number;
     /** Mission-scoped species mix on top of the regional weights. */
     groundCoverWeights?: Partial<Record<GroundCoverSpecies, number>>;
+    /**
+     * Ground-cover art set. `caral`: grass tufts as textured blade cards (four tuft kinds, the dry ones on
+     * the meadow's dry patches) and shrubs drawn with the Blender kit (chilca, pájaro bobo) over a soft
+     * contact shadow. Absent: the procedural tufts and bushes.
+     */
+    coverStyle?: 'caral';
   };
   /** Regional Blender vegetation pack; omitted derives it from `region`. */
   vegetationKit?: VegetationPack;

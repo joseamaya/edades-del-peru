@@ -16,6 +16,10 @@ import sauceLod0 from '../assets/vegetation/caral/caral_sauce_lod0.glb?url';
 import sauceLod1 from '../assets/vegetation/caral/caral_sauce_lod1.glb?url';
 import sauceBLod0 from '../assets/vegetation/caral/caral_sauce_b_lod0.glb?url';
 import sauceBLod1 from '../assets/vegetation/caral/caral_sauce_b_lod1.glb?url';
+import chilcaLod0 from '../assets/vegetation/caral/caral_chilca_lod0.glb?url';
+import chilcaLod1 from '../assets/vegetation/caral/caral_chilca_lod1.glb?url';
+import pajaroBoboLod0 from '../assets/vegetation/caral/caral_pajaro_bobo_lod0.glb?url';
+import pajaroBoboLod1 from '../assets/vegetation/caral/caral_pajaro_bobo_lod1.glb?url';
 import pacaeLod0 from '../assets/vegetation/caral/caral_pacae_lod0.glb?url';
 import pacaeLod1 from '../assets/vegetation/caral/caral_pacae_lod1.glb?url';
 import totoraLod0 from '../assets/vegetation/caral/caral_totora_lod0.glb?url';
@@ -50,6 +54,8 @@ export type VegetationKitId =
   | 'totora'
   | 'pacae'
   | 'achupalla'
+  | 'chilca'
+  | 'pajaro_bobo'
   | 'molle'
   | 'pacay'
   | 'ichu'
@@ -74,6 +80,8 @@ const VEGETATION_KIT_URLS: Record<VegetationKitId, { lod0: string; lod1: string 
   totora: { lod0: totoraLod0, lod1: totoraLod1 },
   pacae: { lod0: pacaeLod0, lod1: pacaeLod1 },
   achupalla: { lod0: achupallaLod0, lod1: achupallaLod1 },
+  chilca: { lod0: chilcaLod0, lod1: chilcaLod1 },
+  pajaro_bobo: { lod0: pajaroBoboLod0, lod1: pajaroBoboLod1 },
   molle: { lod0: molleLod0, lod1: molleLod1 },
   pacay: { lod0: pacayLod0, lod1: pacayLod1 },
   ichu: { lod0: ichuLod0, lod1: ichuLod1 },
@@ -98,6 +106,12 @@ export const KIT_TREE_FORMS: Partial<Record<VegetationKitId, readonly Vegetation
   huarango: ['huarango', 'huarango_b', 'huarango_c'],
   sauce: ['sauce', 'sauce_b'],
 };
+
+/**
+ * Valley scrub drawn by the ground-cover instancer (`GroundCover`, cover style `caral`): chilca on the field
+ * margins, pájaro bobo on the wet ground by the river.
+ */
+export const KIT_SHRUB_FORMS = { dry: 'chilca', wet: 'pajaro_bobo' } as const satisfies Record<string, VegetationKitId>;
 
 /** Tambotoco's highland valley: the two valley trees plus the shared riverbank willow. */
 export const KIT_TREE_VARIANTS_ANDES: Partial<Record<TreeVariant, VegetationKitId>> = {

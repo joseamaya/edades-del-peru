@@ -1,0 +1,76 @@
+{
+  "asset_id": "caral_chilca",
+  "source_scene": "scenes/caral_vegetation_kit.blend",
+  "script": "scripts/blender/build_caral_vegetation_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "pivot": "trunk base at origin",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 700,
+    "LOD1": 220
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 692,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_Bark",
+        "MAT-Kit_ChilcaLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -0.929,
+          -0.7798,
+          -0.1786
+        ],
+        "max": [
+          0.8122,
+          0.7826,
+          1.7685
+        ],
+        "size": [
+          1.7412,
+          1.5624,
+          1.9471
+        ]
+      },
+      "file": "caral_chilca_lod0.glb",
+      "bytes": 67392
+    },
+    "LOD1": {
+      "triangles": 212,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_Bark",
+        "MAT-Kit_ChilcaLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -0.8907,
+          -0.848,
+          -0.2367
+        ],
+        "max": [
+          0.9106,
+          0.8695,
+          1.7798
+        ],
+        "size": [
+          1.8013,
+          1.7175,
+          2.0165
+        ]
+      },
+      "file": "caral_chilca_lod1.glb",
+      "bytes": 26412
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-12-18T18:25:38.000Z"
+}
