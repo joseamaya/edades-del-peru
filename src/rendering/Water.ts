@@ -28,6 +28,8 @@ export class Water {
   private flowTexture: THREE.DataTexture;
   /** Scene colour with the water hidden, sampled for screen-space refraction. */
   readonly refractionRT: THREE.WebGLRenderTarget;
+  /** Waterline x sampled along z, as given to the shader (null: no authored coast). */
+  private readonly coastX: readonly number[] | null;
   refractionEnabled = false;
 
   constructor(
@@ -42,11 +44,13 @@ export class Water {
     gridSegments = 128,
   ) {
     const n = Math.round(Math.sqrt(heightMap.length));
-    const depthData = new Uint8Array(n * n);
+    // Half floats, not bytes: 8 bits over 45 m stored the ground in 18 cm steps, so the waterline (where the
+    // surface meets the bed) ran in stair steps along every gentle beach. Half floats are filterable in WebGL2.
+    const depthData = new Uint16Array(n * n);
     for (let i = 0; i < heightMap.length; i++) {
-      depthData[i] = Math.round(Math.max(0, Math.min(1, heightMap[i] / 45)) * 255);
+      depthData[i] = THREE.DataUtils.toHalfFloat(Math.max(0, Math.min(1, heightMap[i] / 45)));
     }
-    this.depthTexture = new THREE.DataTexture(depthData, n, n, THREE.RedFormat, THREE.UnsignedByteType);
+    this.depthTexture = new THREE.DataTexture(depthData, n, n, THREE.RedFormat, THREE.HalfFloatType);
     this.depthTexture.magFilter = THREE.LinearFilter;
     this.depthTexture.minFilter = THREE.LinearFilter;
     this.depthTexture.needsUpdate = true;
@@ -57,6 +61,7 @@ export class Water {
     // One texel per coastline sample (x in world metres, sampled along z). The sea west of it keeps
     // its level while the river follows the flood and the drought.
     const coast = coastX && coastX.length > 1 ? coastX : null;
+    this.coastX = coast;
     const coastTexture = new THREE.DataTexture(
       new Float32Array(coast ?? [0]),
       Math.max(1, coast?.length ?? 1),
@@ -114,6 +119,9 @@ export class Water {
       riverShallow: { value: new THREE.Color(0x76866a) },
       riverSpeed: { value: 1 },
       flowSize: { value: 1 },
+      seaDetail: { value: 0 },
+      /** Where the river meets the sea (x, z) and whether it has a silt plume (z of the vector: 1 on). */
+      riverMouth: { value: new THREE.Vector3(0, 0, 0) },
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -138,12 +146,22 @@ export class Water {
         varying float vLevel;
         varying vec2 vScreen;
         varying float vSea;
+        varying vec2 vLocal;
+        varying float vCalm;
+        varying float vCoastDist;
+        uniform float seaDetail;
         void main() {
           vUv = uv;
           vec3 p = position;
-          // A river runs calm: the sea's swell would roll across it as broad pale blotches.
-          vec2 flowUv = (modelMatrix * vec4(position, 1.0)).xz / mapSize;
-          float riverV = useRiver * texture2D(flowMap, clamp(flowUv, 0.0, 1.0)).b;
+          vLocal = position.xz;
+          // A river runs calm: the sea's swell would roll across it as broad pale blotches. Past the coast its
+          // channel fades into the swell over 30 m instead of running on as a flat stripe through the waves.
+          vec2 groundXZ = (modelMatrix * vec4(position, 1.0)).xz;
+          vec2 flowUv = groundXZ / mapSize;
+          float coastHere = texture2D(coastMap, vec2(clamp(flowUv.y, 0.0, 1.0), 0.5)).r;
+          vCoastDist = mix(1e4, groundXZ.x - coastHere, useCoast);
+          float riverV = useRiver * texture2D(flowMap, clamp(flowUv, 0.0, 1.0)).b
+            * mix(1.0, 1.0 - smoothstep(0.0, 30.0, -vCoastDist), step(0.001, seaDetail));
           float w1 = sin(p.x * 0.12 + time * 1.1) * cos(p.z * 0.09 - time * 0.9);
           float w2 = sin(p.x * 0.24 - time * 1.7 + 2.0) * sin(p.z * 0.2 + time * 1.3);
           float w3 = sin((p.x + p.z) * 0.05 + time * 0.5) * 1.4;
@@ -151,10 +169,15 @@ export class Water {
           // Shallow water calms down: a ford or a sandbar 0.3 m under the surface would otherwise break the
           // surface in every trough and show as dry ground cutting the river (the Mantaro ford in Breña).
           vec2 duv = vec2((uv.x - 0.5) / depthScale + 0.5, (0.5 - uv.y) / depthScale + 0.5);
+          // Past the map the bed keeps the map edge's depth and sinks away over a few metres, instead of
+          // dropping to 0 at the edge (a straight seam in the sea, parallel to the coast).
+          vec2 outsideUv = max(vec2(0.0), max(-duv, duv - 1.0));
           float inDepthMap = step(0.0, duv.x) * step(duv.x, 1.0) * step(0.0, duv.y) * step(duv.y, 1.0);
-          float bedH = texture2D(depthMap, clamp(duv, 0.0, 1.0)).r * 45.0;
-          float calm = mix(1.0, smoothstep(0.1, 1.6, waterLevel - bedH), inDepthMap);
-          p.y += disp * calm * (1.0 - 0.95 * riverV);
+          float bedFade = mix(inDepthMap, 1.0 - smoothstep(0.0, 0.08, length(outsideUv)), step(0.001, seaDetail));
+          float bedH = texture2D(depthMap, clamp(duv, 0.0, 1.0)).r * 45.0 * bedFade;
+          float calm = smoothstep(0.1, 1.6, waterLevel - bedH);
+          vCalm = calm * (1.0 - 0.95 * riverV);
+          p.y += disp * vCalm;
           vWave = w1 + w2;
           vec4 wp = modelMatrix * vec4(p, 1.0);
           // The sea stays put: only inland water (east of the authored coastline) follows the season.
@@ -197,12 +220,18 @@ export class Water {
         uniform vec3 riverShallow;
         uniform float riverSpeed;
         uniform float flowSize;
+        uniform float seaDetail;
+        uniform vec3 riverMouth;
+        uniform float waveHeight;
         varying vec3 vWorldPos;
         varying vec2 vUv;
         varying float vWave;
         varying float vLevel;
         varying vec2 vScreen;
         varying float vSea;
+        varying vec2 vLocal;
+        varying float vCalm;
+        varying float vCoastDist;
 
         ${FOW_DIM_GLSL}
 
@@ -233,7 +262,34 @@ export class Water {
           vec4 f01 = texture2D(flowMap, (clamp(fi + vec2(0.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
           vec4 f11 = texture2D(flowMap, (clamp(fi + vec2(1.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
           vec4 flowS = mix(mix(f00, f10, ff.x), mix(f01, f11, ff.x), ff.y);
-          float river = useRiver * flowS.b * (1.0 - vSea);
+          // The river's own look runs past the coastline and fades into the sea over 30 m (an estuary), instead
+          // of stopping at the waterline in a straight seam.
+          float estuary = 1.0 - smoothstep(0.0, 30.0, -vCoastDist);
+          float river = useRiver * flowS.b * mix(1.0 - vSea, mix(1.0, estuary, vSea), step(0.001, seaDetail));
+          if (seaDetail > 0.0) {
+            // The swell's own slope (the vertex displacement, differentiated) plus two octaves of wind ripples:
+            // the 6 m grid's flat facets read as pale and dark polygons.
+            vec2 q = vLocal;
+            float a1 = q.x * 0.12 + time * 1.1;
+            float b1 = q.y * 0.09 - time * 0.9;
+            float a2 = q.x * 0.24 - time * 1.7 + 2.0;
+            float b2 = q.y * 0.2 + time * 1.3;
+            float e3 = (q.x + q.y) * 0.05 + time * 0.5;
+            float amp = waveHeight * vCalm;
+            float dhdx = (0.7 * 0.12 * cos(a1) * cos(b1) + 0.35 * 0.24 * cos(a2) * sin(b2) + 0.2 * 1.4 * 0.05 * cos(e3)) * amp;
+            float dhdz = (-0.7 * 0.09 * sin(a1) * sin(b1) + 0.35 * 0.2 * sin(a2) * cos(b2) + 0.2 * 1.4 * 0.05 * cos(e3)) * amp;
+            vec2 wq = vWorldPos.xz;
+            vec2 drift = vec2(time * 0.35, time * 0.22);
+            float r0 = noise(wq * 0.5 + drift);
+            float rx = noise(wq * 0.5 + drift + vec2(0.08, 0.0)) - r0;
+            float rz = noise(wq * 0.5 + drift + vec2(0.0, 0.08)) - r0;
+            float s0 = noise(wq * 1.4 - drift * 1.6 + 7.0);
+            float sx = noise(wq * 1.4 - drift * 1.6 + 7.0 + vec2(0.08, 0.0)) - s0;
+            float sz = noise(wq * 1.4 - drift * 1.6 + 7.0 + vec2(0.0, 0.08)) - s0;
+            vec2 ripple = vec2(rx, rz) * 0.9 + vec2(sx, sz) * 0.55;
+            vec3 seaN = normalize(vec3(-dhdx - ripple.x, 1.0, -dhdz - ripple.y));
+            N = normalize(mix(N, seaN, seaDetail * (1.0 - river)));
+          }
           vec2 rq = flowS.rg;
           float rt = time * riverSpeed * 0.55;
           float rh = 0.0;
@@ -255,7 +311,9 @@ export class Water {
           // real depth from the terrain heightmap (the plane is 4x the map)
           vec2 duv = vec2((vUv.x - 0.5) / depthScale + 0.5, (0.5 - vUv.y) / depthScale + 0.5);
           float inMap = step(0.0, duv.x) * step(duv.x, 1.0) * step(0.0, duv.y) * step(duv.y, 1.0);
-          float landH = mix(0.0, texture2D(depthMap, clamp(duv, 0.0, 1.0)).r * 45.0, inMap);
+          vec2 outsideUv = max(vec2(0.0), max(-duv, duv - 1.0));
+          float landH = texture2D(depthMap, clamp(duv, 0.0, 1.0)).r * 45.0
+            * mix(inMap, 1.0 - smoothstep(0.0, 0.08, length(outsideUv)), step(0.001, seaDetail));
           float depth = vLevel - landH;
           // do not draw water over solid land (avoids covering the terrain)
           if (inMap > 0.5 && depth < 0.05) discard;
@@ -265,7 +323,19 @@ export class Water {
           vec3 base = mix(shallowColor, depthColor, deep);
           // River: silty olive water, paler over the shallow cobbles and darker down the thalweg.
           vec3 riverBase = mix(riverShallow, riverDeep, smoothstep(0.15, 1.1, depth));
+          // Still inland water on a river map (lagoons, marsh pools behind the beach) is the valley's water, not
+          // the sea's: the sea's pale shallow tone made them read as ice.
+          float inlandStill = useRiver * (1.0 - vSea) * (1.0 - river) * step(0.001, seaDetail);
+          // A still pool is dark peaty water from a few centimetres in, not a pale shallow rim.
+          vec3 poolBase = mix(riverShallow, riverDeep * 0.8, smoothstep(0.02, 0.35, depth));
           base = mix(base, riverBase, river);
+          base = mix(base, poolBase, inlandStill);
+          // The river's silt plume spreads into the sea off its mouth.
+          if (riverMouth.z > 0.5) {
+            float md = distance(vWorldPos.xz, riverMouth.xy);
+            float plume = vSea * exp(-md * md / (2.0 * 24.0 * 24.0)) * (0.55 + 0.45 * noise(vWorldPos.xz * 0.06 + time * 0.03));
+            base = mix(base, mix(riverShallow, riverDeep, 0.55), plume * 0.6);
+          }
           base *= 0.85 + 0.15 * mix(ripple, rh, river);
 
           // lighting
@@ -280,11 +350,17 @@ export class Water {
           // foam on the coast (very shallow depth) and wave crests
           float shoreFoam = (1.0 - smoothstep(0.15, 0.55, depth)) * 0.35;
           float waveFoam = smoothstep(0.55, 0.95, abs(vWave)) * 0.3 * (1.0 - river);
+          // Whitecaps break into flecks on the crests, not broad pale bands along the swell.
+          float fleck = noise(vWorldPos.xz * 0.9 + time * 0.25) * 0.65 + noise(vWorldPos.xz * 2.3 - time * 0.4) * 0.35;
+          waveFoam *= mix(1.0, smoothstep(0.6, 0.8, fleck) * 0.8, seaDetail);
           // Riffles: white streaks where the river runs fast over shallow cobbles (the fords, the bar tails).
           // A broad noise gate breaks them into patches, so the bank is not lined with one white band.
           float riffleGate = smoothstep(0.45, 0.75, noise(vWorldPos.xz * 0.09 + 5.0));
           float riffle = river * smoothstep(0.68, 0.9, rh) * (1.0 - smoothstep(0.12, 0.45, depth)) * riffleGate * 0.45;
           shoreFoam = mix(shoreFoam, shoreFoam * 0.35 * riffleGate, river);
+          // Still water has no surf or whitecaps: the foam ring round each marsh pool read as ice.
+          shoreFoam *= 1.0 - inlandStill;
+          waveFoam *= 1.0 - inlandStill;
           // Surf on a sea beach: crests run in over the shallow shelf and wash up as a white swash line.
           float surfZone = (1.0 - smoothstep(0.1, 0.95, depth)) * vSea * surf;
           float surfPhase = depth * 13.0 + time * 1.3 + noise(vWorldPos.xz * 0.12) * 2.5;
@@ -298,7 +374,10 @@ export class Water {
           if (refractionAmount > 0.001) {
             vec2 ruv = clamp(vScreen + N.xz * refractionStrength, 0.003, 0.997);
             vec3 refr = texture2D(refractionMap, ruv).rgb;
-            col = mix(col, refr, refractionAmount * (1.0 - fresnel));
+            // On the detailed sea the bed shows only through shallow water: past ~1.5 m the refraction picked
+            // up the dark terrain apron beyond the map edge as a straight seam in open water.
+            float seeBed = mix(1.0, 1.0 - smoothstep(0.3, 1.5, depth), seaDetail * vSea);
+            col = mix(col, refr, refractionAmount * (1.0 - fresnel) * seeBed);
           }
 
           // fresnel toward the sky color (attenuated so it does not whiten the water)
@@ -314,8 +393,12 @@ export class Water {
           float fw = fowEnabled > 0.5 ? texture2D(fowMap, vWorldPos.xz / mapSize).r : 1.0;
           col *= fowDim(fw);
 
-          // A shallow river lets its bed show at the edges instead of ending in an opaque band.
+          // A shallow river lets its bed show at its edges, and so does a marsh pool: its wet rim fades into
+          // the ground instead of ending in an opaque line.
           float alpha = mix(0.96, mix(0.62, 0.95, smoothstep(0.05, 0.7, depth)), river);
+          alpha = mix(alpha, mix(0.45, 0.94, smoothstep(0.02, 0.4, depth)), inlandStill);
+          // The open sea is opaque: at 0.96 the terrain mesh's edge (x = 0) showed through as a straight seam.
+          alpha = mix(alpha, 1.0, seaDetail * vSea * (1.0 - river));
           gl_FragColor = vec4(col, alpha);
         }
       `,
@@ -342,6 +425,7 @@ export class Water {
     fog: number;
     refraction: number;
     surf?: number;
+    seaDetail?: number;
     river?: RiverWaterStyle;
   }): void {
     this.uniforms.refractionAmount.value *= palette.refraction / this.refractionScale;
@@ -353,6 +437,7 @@ export class Water {
     this.uniforms.sheen.value = palette.sheen;
     this.uniforms.foamAmount.value = palette.foam;
     this.uniforms.surf!.value = palette.surf ?? 0;
+    this.uniforms.seaDetail!.value = palette.seaDetail ?? 0;
     if (palette.river) this.setRiver(palette.river);
   }
 
@@ -377,6 +462,9 @@ export class Water {
     (this.uniforms.riverShallow!.value as THREE.Color).set(river.shallow);
     this.uniforms.riverSpeed!.value = river.speed;
     this.uniforms.flowSize!.value = RIVER_FLOW_SIZE;
+    // The silt plume belongs to the detailed sea (Caral first); other river maps keep their sea as it was.
+    const mouth = (this.uniforms.seaDetail!.value as number) > 0 ? riverMouth(river.path, this.coastX, size) : null;
+    (this.uniforms.riverMouth!.value as THREE.Vector3).set(mouth?.[0] ?? 0, mouth?.[1] ?? 0, mouth ? 1 : 0);
   }
 
   /** Fog of war, shared with the terrain so unexplored water is not a bright band in the dark. */
@@ -440,4 +528,22 @@ export class Water {
     this.flowTexture.dispose();
     this.refractionRT.dispose();
   }
+}
+
+/**
+ * Where a river meets the sea: the first point of its path (it flows from the first point to the last) that
+ * reaches the authored waterline. Null when there is no coast or the river never reaches it.
+ */
+export function riverMouth(
+  path: readonly (readonly [number, number])[],
+  coastX: readonly number[] | null,
+  size: number,
+): [number, number] | null {
+  if (!coastX || coastX.length < 2) return null;
+  for (const [x, z] of path) {
+    // The shader samples the coast texture at z / size across its texels (nearest).
+    const i = Math.min(coastX.length - 1, Math.max(0, Math.floor((z / size) * coastX.length)));
+    if (x <= coastX[i]) return [x, z];
+  }
+  return null;
 }

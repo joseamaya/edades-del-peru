@@ -338,6 +338,12 @@ export interface SiteTerrainStyle {
     refraction: number;
     /** Breaking surf on the sea's shallow shelf (0 none, 1 full), for a coast with a beach. */
     surf?: number;
+    /**
+     * Optional sea surface detail (0 off .. 1 full): smooth wave normals from the swell itself plus fine wind
+     * ripples, and whitecaps broken into flecks, instead of the grid's flat-shaded facets (each ~6 m triangle
+     * lit as one pale or dark polygon). Caral first; the other coasts keep the old look.
+     */
+    seaDetail?: number;
     /** Optional water-grid segments (default 128; Tambotoco uses 64 to pay for the site detail). */
     grid?: number;
     /**
@@ -721,6 +727,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         fog: 0.3,
         refraction: 0.2,
         surf: 1,
+        seaDetail: 1,
         // The Supe: a shallow, silty river over cobbles, olive-grey rather than the sea's blue-green.
         river: { ...CARAL_RIVER, deep: '#34514a', shallow: '#7a8a6e', speed: 1.1 },
       },

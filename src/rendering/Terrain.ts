@@ -34,6 +34,8 @@ const _cBase = new THREE.Color();
 const _cTerraced = new THREE.Color();
 const _cCanalBed = new THREE.Color();
 const _cBeach = new THREE.Color();
+/** Metres round a marsh pool that keep the valley's ground instead of the beach's sand colour. */
+const MARSH_RIM = 7;
 
 /**
  * Procedural terrain: FBM heightmap + mountains + rivers + beaches.
@@ -74,6 +76,7 @@ export class Terrain {
   private readonly river?: { path: Polyline; halfWidth: number };
   private profile: HistoricalMapProfile;
   private readonly siteTerrain?: SiteTerrainStyle;
+  private readonly site?: AuthoredSiteDef;
   private readonly palette: TerrainPalette;
   private readonly bandColors: {
     valley: THREE.Color;
@@ -115,6 +118,7 @@ export class Terrain {
     this.profile = profile;
     const style = site?.terrain;
     this.siteTerrain = style;
+    this.site = site;
     this.river = style ? site?.heightField?.river : undefined;
     const paletteId = style?.palette ?? (profile.region as TerrainPaletteId);
     this.palette = TERRAIN_PALETTES[paletteId] ?? TERRAIN_PALETTES.central_coast;
@@ -362,12 +366,47 @@ export class Terrain {
     return { grass: d[i] / 255, dirt: d[i + 1] / 255, sand: d[i + 2] / 255, rock: d[i + 3] / 255 };
   }
 
+  /**
+   * 1 within a few metres of still inland water (a marsh pool east of the authored coastline, not the sea
+   * and not the river), fading to 0 at MARSH_RIM metres; per mesh vertex. Null-free: all zeros without a coast.
+   */
+  private marshRimMap(n: number): Float32Array {
+    const rim = new Float32Array(n * n);
+    const coast = this.site?.heightField?.coast;
+    if (!coast) return rim;
+    const step = this.size / this.resolution;
+    const pools: [number, number][] = [];
+    for (let z = 0; z < n; z++) {
+      for (let x = 0; x < n; x++) {
+        const wx = x * step;
+        const wz = z * step;
+        const cx = coast.x[Math.min(coast.x.length - 1, Math.max(0, Math.round(wz / coast.step)))] ?? 0;
+        if (wx > cx + 3 && this.data.isWater(wx, wz) && !this.data.isRiver(wx, wz)) pools.push([x, z]);
+      }
+    }
+    const r = Math.ceil(MARSH_RIM / step);
+    for (const [px, pz] of pools) {
+      for (let dz = -r; dz <= r; dz++) {
+        for (let dx = -r; dx <= r; dx++) {
+          const x = px + dx;
+          const z = pz + dz;
+          if (x < 0 || z < 0 || x >= n || z >= n) continue;
+          const w = 1 - smoothstep(MARSH_RIM * 0.5, MARSH_RIM, Math.hypot(dx, dz) * step);
+          const i = z * n + x;
+          if (w > rim[i]) rim[i] = w;
+        }
+      }
+    }
+    return rim;
+  }
+
   private buildMesh(): THREE.Mesh {
     const n = this.resolution + 1;
     const positions = new Float32Array(n * n * 3);
     const colors = new Float32Array(n * n * 3);
     const uvs = new Float32Array(n * n * 2);
     const waterLevel = this.waterLevel;
+    const marsh = this.siteTerrain?.beach ? this.marshRimMap(n) : null;
     for (let z = 0; z < n; z++) {
       for (let x = 0; x < n; x++) {
         const i = z * n + x;
@@ -390,7 +429,10 @@ export class Terrain {
         if (beach) {
           const sand = this.data.getAuthoredGround(wx, wz)?.[2] ?? 0;
           const low = 1 - smoothstep(waterLevel + beach.height * 0.6, waterLevel + beach.height, h);
-          if (sand > 0 && low > 0) col.lerp(_cBeach.set(beach.color), sand * low);
+          // Not around the marsh pools behind the beach: their rim is wet valley ground, not the pale strand
+          // (it read as a frozen edge round each pool).
+          const seaward = 1 - (marsh?.[i] ?? 0);
+          if (sand > 0 && low > 0 && seaward > 0) col.lerp(_cBeach.set(beach.color), sand * low * seaward);
         }
         const terrace = this.terraceMap[i];
         if (terrace > 0) {
