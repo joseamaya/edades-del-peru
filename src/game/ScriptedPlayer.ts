@@ -1,7 +1,7 @@
 import { BuildingKind, OrderKind, Resources, UnitKind } from '../core/types';
 import { getBuildingStats } from '../model/defs/buildings';
 import { distance2D } from '../util/math';
-import type { Game } from '../core/Game';
+import type { CommandContext } from './SimContext';
 import type { Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 
@@ -20,12 +20,12 @@ const MAX_HOUSES = 8;
  * It is intentionally simple (a greedy build order), not a strong player.
  */
 export class ScriptedPlayer {
-  private readonly game: Game;
+  private readonly game: CommandContext;
   private readonly playerId: number;
   private timer = 0;
   private attackTimer = 0;
 
-  constructor(game: Game, playerId = 0) {
+  constructor(game: CommandContext, playerId = 0) {
     this.game = game;
     this.playerId = playerId;
   }

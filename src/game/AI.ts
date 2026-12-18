@@ -7,7 +7,7 @@ import { BUILDING_DEFS, getBuildingStats } from '../model/defs/buildings';
 import { getUnitStats } from '../model/defs/units';
 import { hasRequiredTechs, unitAvailableInPeriod } from '../model/defs/units';
 import { ERA_DEFS } from '../model/defs/eras';
-import type { Game } from '../core/Game';
+import type { AIContext } from './SimContext';
 import { MELEE_ATTACK_RANGE, gatherApproachFor, gatherStandRangeFor, type Unit } from '../entities/Unit';
 import { Building } from '../entities/Building';
 import type { ResourceNode } from '../entities/ResourceNode';
@@ -81,7 +81,7 @@ export interface AIOptions {
 }
 
 export class AI {
-  private game: Game;
+  private game: AIContext;
   readonly playerId: number;
   private rng: RNG;
   private mult: { aggression: number; reaction: number };
@@ -110,7 +110,7 @@ export class AI {
   /** Coarse threat map keyed by 24 m zones, fed by perception. */
   private threatZones = new Map<string, { value: number; at: number }>();
 
-  constructor(game: Game, playerId: number, difficulty?: Difficulty, options: AIOptions = {}) {
+  constructor(game: AIContext, playerId: number, difficulty?: Difficulty, options: AIOptions = {}) {
     this.game = game;
     this.playerId = playerId;
     const diff = difficulty ?? game.settings.difficulty ?? 'normal';

@@ -1,4 +1,4 @@
-import type { Game } from '../core/Game';
+import type { SimWorld } from './SimContext';
 import type { ResourceNode } from '../entities/ResourceNode';
 import { UnitKind, OrderKind, Resources } from '../core/types';
 import { distance2D } from '../util/math';
@@ -8,7 +8,7 @@ import { distance2D } from '../util/math';
  * duplicated between the player (auto-assignment) and the AI.
  */
 export class Economy {
-  constructor(private game: Game) {}
+  constructor(private game: SimWorld) {}
 
   /** Scarcest resource according to already-assigned workers and current resources. */
   neededResource(owner: number): keyof Resources {
