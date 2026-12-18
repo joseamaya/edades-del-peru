@@ -342,6 +342,11 @@ const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigMode
   m_cusco_1536: { manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' } },
 };
 
+/** A mission whose rival is the player's own culture dresses the rival side in a culture of its own. */
+const MISSION_RIVAL_CULTURE: Readonly<Record<string, Partial<Record<AndeanCulture, AndeanCulture>>>> = {
+  m6b_guerra_civil: { inca: 'inca_cusco' },
+};
+
 export function unitModelAsset(
   kind: UnitKind,
   era: Era,
@@ -350,6 +355,7 @@ export function unitModelAsset(
   gender?: PersonGender,
   tag = '',
   missionId = '',
+  rival = false,
 ): RigModelChoice | null {
   // A named commander passes its declared gender; anonymous units keep the deterministic id split.
   const unitGender = gender ?? genderForId(id);
@@ -357,20 +363,21 @@ export function unitModelAsset(
   if (heroRig) return heroRig;
   // The hueste's Andean allies are scripted, not trained: keep the Inca rig instead of the Spanish one.
   if (civ === CivId.HUESTE_INDIANA && kind === UnitKind.INCA_WARRIOR) {
-    return unitModelAsset(kind, era, CivId.INCA, id, gender, tag, missionId);
+    return unitModelAsset(kind, era, CivId.INCA, id, gender, tag, missionId, rival);
   }
   // The Inca slinger is always an Andean thrower, never a post-1532 firearm role (m7 rebels included).
   if (kind === UnitKind.INCA_SLINGER) {
-    return unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, CivId.INCA, id, gender, tag, missionId);
+    return unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, CivId.INCA, id, gender, tag, missionId, rival);
   }
   const baseKind = unitBaseKind(kind);
-  if (baseKind !== kind) return unitModelAsset(baseKind, era, civ, id, gender, tag, missionId);
+  if (baseKind !== kind) return unitModelAsset(baseKind, era, civ, id, gender, tag, missionId, rival);
   // 1535/1536/1572 keep the morion; the 1780 army wears the tricorn and the Independence realistas the bicorn.
   const realistaHat: RealistaHat | null = civ === CivId.REALISTAS ? realistaHatFor(era, missionId) : null;
   if (tag === 'manco_capac' && civ === CivId.INCA_KILLKE) {
     return { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'inca_killke_soldier_m' };
   }
-  if (civ === CivId.HUESTE_INDIANA) return unitModelAsset(kind, era, CivId.REALISTAS, id, gender, tag, missionId);
+  if (civ === CivId.HUESTE_INDIANA)
+    return unitModelAsset(kind, era, CivId.REALISTAS, id, gender, tag, missionId, rival);
   if (civ === CivId.CARAL && era === Era.FORMATIVE) {
     const female = unitGender === 'female';
     if (kind === UnitKind.WORKER) {
@@ -454,7 +461,8 @@ export function unitModelAsset(
     }
   }
   if (andeanCulture) {
-    const choice = andeanRigChoice(andeanCulture, kind, unitGender);
+    const side = rival ? (MISSION_RIVAL_CULTURE[missionId]?.[andeanCulture] ?? andeanCulture) : andeanCulture;
+    const choice = andeanRigChoice(side, kind, unitGender);
     if (choice) return choice;
   }
   return null;

@@ -47,9 +47,11 @@ export type HeroCrest = 'diamond' | 'tetra' | 'stone' | 'spire';
 
 /** Presentation-only silhouette fields; they do not claim a documented Ayar costume. */
 export type HeroWeapon = 'staff' | 'maul' | 'sling' | 'digging' | 'macana' | 'none';
-export type HeroHeaddress = 'band' | 'feathers' | 'turban' | 'none';
+/** `llauto`: the Inca nobles' braided head cord with an upright tuft of feathers at the front. */
+export type HeroHeaddress = 'band' | 'feathers' | 'turban' | 'llauto' | 'none';
 export type HeroHair = 'loose' | 'bun' | 'braids' | 'topknot';
-export type HeroPattern = 'plain' | 'stripes' | 'checks' | 'zigzag';
+/** `tocapu`: rows of small framed squares with a motif each, the grid of the Inca nobles' tunics. */
+export type HeroPattern = 'plain' | 'stripes' | 'checks' | 'zigzag' | 'tocapu';
 /** Extra garment kit layered over the shared hero dress; an abstraction of the sibling's role, not a costume. */
 export type HeroGarment = 'stone' | 'stele' | 'huaca' | 'bolas' | 'spindle' | 'basket';
 
@@ -99,6 +101,8 @@ export interface CommanderDef {
   pattern?: HeroPattern;
   /** Garment kit that gives a hero a silhouette of their own beyond the cloth, mantle and props. */
   garment?: HeroGarment;
+  /** Gold ear spools: the orejones, the Inca nobility named for them by the Spanish chroniclers. */
+  ears?: boolean;
   /** Multiplier on the hero's build (Cachi is broader, the Mamas slightly lighter). */
   bulk?: number;
   /** Presentation-only portrait silhouette cues; not a claim of a documented uniform. */
@@ -119,6 +123,15 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     name: 'Cusi Yupanqui',
     role: 'Inca · Cusco',
     civ: CivId.INCA,
+    hero: true,
+    accent: '#b8402e',
+    crest: 'tetra',
+    weapon: 'macana',
+    headdress: 'llauto',
+    hair: 'loose',
+    pattern: 'tocapu',
+    ears: true,
+    bulk: 1.04,
     status: 'abstraction',
     source: 'docs/historia/campanas/yahuar_pampa.md',
   },
@@ -128,6 +141,15 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     name: 'Túpac Yupanqui',
     role: 'Inca · auqui',
     civ: CivId.INCA,
+    hero: true,
+    accent: '#3a5fa8',
+    crest: 'tetra',
+    weapon: 'macana',
+    headdress: 'llauto',
+    hair: 'loose',
+    pattern: 'tocapu',
+    ears: true,
+    bulk: 1.04,
     status: 'abstraction',
     source: 'docs/historia/campanas/chimu_inca.md',
   },
@@ -326,6 +348,15 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     name: 'Quizquiz',
     role: 'Inca · general de Atahualpa',
     civ: CivId.INCA,
+    hero: true,
+    accent: '#2f8a5a',
+    crest: 'tetra',
+    weapon: 'macana',
+    headdress: 'llauto',
+    hair: 'loose',
+    pattern: 'tocapu',
+    ears: true,
+    bulk: 1.04,
     status: 'abstraction',
     source: 'docs/historia/campanas/guerra_civil_inca.md',
   },
