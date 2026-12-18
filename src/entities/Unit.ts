@@ -29,7 +29,7 @@ import { Order, OrderKind, OrderTarget, GatherAnchor } from '../core/types';
 import { angleDelta, angleTo, distance2D, clamp, facingRotation, lerp } from '../util/math';
 import { tradeIncomeForDistance } from '../game/market';
 import { commanderById } from '../model/defs/commanders';
-import { genderForId, type PersonGender } from '../model/defs/people';
+import { unitGenderFor, type PersonGender } from '../model/defs/people';
 import type { UnitSave } from '../game/saveTypes';
 import { fishingApproach, type ApproachOptions } from '../game/Pathfinding';
 
@@ -367,10 +367,11 @@ export class Unit {
 
   /**
    * Presentation gender. A named commander's declared gender wins, so the eight Ayar keep their real
-   * bodies and garments instead of the unit-id split; everyone else keeps the deterministic split.
+   * bodies and garments instead of the unit-id split; everyone else keeps the deterministic split (the
+   * colonial missionary is always a man, `unitGenderFor`).
    */
   get gender(): PersonGender {
-    return commanderById(this.tag)?.gender ?? genderForId(this.id);
+    return commanderById(this.tag)?.gender ?? unitGenderFor(this.kind, this.era, this.id);
   }
 
   /** Presentation hooks used by UnitView. */

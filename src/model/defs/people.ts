@@ -6,9 +6,21 @@
 export const HUMAN_SKIN = '#6b3f22';
 export const HUMAN_HAIR = '#2a1c12';
 
+import { Era, UnitKind } from '../../core/types';
+
 export type PersonGender = 'female' | 'male';
 
 /** Deterministic presentation gender for a unit id (50/50, no gameplay effect). */
 export function genderForId(id: number): PersonGender {
   return id % 2 === 0 ? 'female' : 'male';
+}
+
+/**
+ * Presentation gender of an anonymous unit. The Viceroyalty and Independence missionary is a friar or a
+ * parish priest, and the Church ordained only men, so that role is always male; every other unit keeps the
+ * deterministic split.
+ */
+export function unitGenderFor(kind: UnitKind, era: Era, id: number): PersonGender {
+  if (kind === UnitKind.MISSIONARY && (era === Era.VICEROYALTY || era === Era.REPUBLIC)) return 'male';
+  return genderForId(id);
 }

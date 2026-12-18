@@ -20,8 +20,16 @@ import {
 import { consolidateRig } from './modelConsolidation';
 import { paintBodyUnderGarments, type PaintRegion } from './bodyPaint';
 import { createWorkerLoad, workerLoadFor, type WorkerLoad, type WorkerLoadHandle } from './workerLoads';
+import { HEAD_FIT } from './workerAttire';
 
 export { EARLY_SPANISH_COAT };
+
+/** Undyed grey-brown wool of the friar's habit, cowl and sleeves. */
+const FRIAR_HABIT = 0x6a5a48;
+/** The knotted cord at the friar's waist. */
+const FRIAR_CORD = 0xe0d6c0;
+/** Knitted wool stockings under the civilian breeches. */
+const CIVILIAN_STOCKINGS = 0xb8ab90;
 
 /**
  * Shared uniform dresser for the documented post-1532 cultures and the m7 rebels.
@@ -47,20 +55,33 @@ export function dressUniform(
   // The 1780 rebels' line infantry fought with the pike/sling it could make, not with the royal musket:
   // the firearm is reserved for the ranged role.
   const weaponKind = postColonialWeaponFor(role, spec.weapon, variant.startsWith('rebelde_'));
-  const coatColor = earlySpanish ? EARLY_SPANISH_COAT : spec.coat;
+  const rebel = variant.startsWith('rebelde_');
+  const missionary = role === 'missionary';
+  const coatColor = missionary ? FRIAR_HABIT : earlySpanish ? EARLY_SPANISH_COAT : spec.coat;
   const trouserColor = earlySpanish ? EARLY_SPANISH_TROUSERS : spec.trousers;
   const tools = createRigAttireTools(root);
   const { track, material, tint, show, bonePosition, attach, dispose } = tools;
 
   showSharedHumanoidBody(root, male);
   tint(male ? 'attire_tunic_m' : 'attire_tunic_f', coatColor);
-  // The coat covers the hips; the period breeches/trousers replace the Andean lower cloth.
-  show('attire_skirt_f', false);
+  // The coat covers the hips; the period breeches/trousers replace the Andean lower cloth. A civilian woman
+  // keeps the long skirt (the saya, the rebels' wool pollera) and the friar's habit falls to the ankles; the
+  // skirt is the skinned cloth, so it follows the stride instead of a rigid tube the knees cut through.
+  const skirtShown = civilian && (!male || missionary);
+  show('attire_skirt_f', skirtShown);
   show('attire_wrap_m', false);
+  if (skirtShown)
+    tint('attire_skirt_f', missionary ? FRIAR_HABIT : civilianSkirtColor(earlySpanish, rebel, trouserColor));
   root.updateMatrixWorld(true);
 
   const spine = bonePosition('spine_03');
   const pelvis = bonePosition('pelvis');
+  // Felt hats sit on the skull, not on top of it: the band just over the brow and a crown wide enough to
+  // take the hair (the shared male hair rises ~3 cm over the crown). Measured on the skinned head.
+  const fit = HEAD_FIT[male ? 'm' : 'f'];
+  const hatBase = fit.brow + 0.06;
+  const hatCrownRadius = fit.radius * 1.28;
+  const hatTop = fit.crown + (male ? 0.06 : 0.05);
   const head = bonePosition('Head');
   const hand = bonePosition('hand_r');
   const coatMat = material(coatColor, 0.95);
@@ -124,21 +145,6 @@ export function dressUniform(
       scabbard.rotation.z = 0.35;
       attach('spine_03', scabbard, new THREE.Vector3(spine.x + 0.2, spine.y - 0.28, spine.z + 0.08));
     }
-    if (role === 'missionary') {
-      const robeMat = material(0x6a5a48, 0.95);
-      const robe = new THREE.Mesh(track(new THREE.CylinderGeometry(0.22, 0.34, 0.85, 10, 1, true)), robeMat);
-      robe.name = 'attire_post_robe';
-      attach('spine_03', robe, new THREE.Vector3(spine.x, spine.y - 0.45, spine.z));
-      const crossMat = material(0xc8a040, 0.5, 0.4);
-      for (const [w, h] of [
-        [0.035, 0.16],
-        [0.12, 0.035],
-      ]) {
-        const bar = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, 0.015)), crossMat);
-        bar.name = 'attire_post_cross';
-        attach('spine_03', bar, new THREE.Vector3(spine.x, spine.y + 0.06, spine.z + 0.17));
-      }
-    }
   }
 
   /** A ball over a joint, so a rigid sleeve or leg never opens a gap of skin when the limb bends. */
@@ -150,6 +156,169 @@ export function dressUniform(
     mesh.position.copy(at);
     attach(boneName, mesh, at);
   };
+
+  /** The seat of the breeches/trousers: it closes the hip between the coat and the legs. */
+  const breechesSeat = (): void => {
+    if (!pelvis) return;
+    const seat = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(male ? 0.18 : 0.19, male ? 0.19 : 0.2, 0.26, 18, 1, false)),
+      trouserMat,
+    );
+    seat.scale.set(1, 1, 0.78);
+    seat.name = 'attire_post_seat';
+    const seatAt = new THREE.Vector3(pelvis.x, pelvis.y - 0.07, pelvis.z + 0.06);
+    seat.position.copy(seatAt);
+    attach('pelvis', seat, seatAt);
+  };
+
+  /** Shoes over the whole foot: heel, instep and toe follow the foot and ball bones. */
+  const shoes = (side: string): void => {
+    jointCap(`foot_${side}`, 0.07, leatherMat, `attire_post_heel_${side}`);
+    limbTube(`foot_${side}`, `ball_${side}`, 0.066, 0.058, leatherMat, `attire_post_shoe_${side}`, 0, 1);
+    jointCap(`ball_${side}`, 0.056, leatherMat, `attire_post_toe_${side}`);
+  };
+
+  // A civilian man wears knee breeches over the bare Andean body, which read as undressed: the Spanish and
+  // the realistas over wool stockings and shoes, the 1780 rebels barefoot below the knee (presentation
+  // abstraction of the period's calzón; no specific garment is documented).
+  if (civilian && male && !missionary) {
+    breechesSeat();
+    for (const side of ['l', 'r']) {
+      limbTube(`thigh_${side}`, `calf_${side}`, 0.15, 0.1, trouserMat, `attire_post_breeches_${side}`, -0.12, 1.04);
+      jointCap(`calf_${side}`, 0.094, trouserMat, `attire_post_knee_${side}`);
+      if (!rebel) {
+        limbTube(
+          `calf_${side}`,
+          `foot_${side}`,
+          0.082,
+          0.064,
+          material(CIVILIAN_STOCKINGS, 0.95),
+          `attire_post_stocking_${side}`,
+          0,
+          0.95,
+        );
+        shoes(side);
+      }
+    }
+  }
+
+  if (role === 'scout' && spine) {
+    if (rebel) {
+      // The rebel runner: a short striped poncho over the shoulders and the chuspa (woven coca bag) at the hip.
+      // The warp stripes run down the cloth, front and back, as on a woven poncho.
+      const poncho = new THREE.CylinderGeometry(0.12, 0.3, 0.46, 16, 1, false);
+      poncho.scale(1, 1, 0.72);
+      const ponchoParts: [THREE.BufferGeometry, number][] = [[poncho.translate(0, -0.04, 0), REBEL_PONCHO]];
+      for (const x of [-0.09, 0.09]) {
+        for (const z of [1, -1]) {
+          const stripe = new THREE.BoxGeometry(0.028, 0.4, 0.01);
+          stripe.rotateX(-z * 0.33).translate(x, -0.05, z * 0.155);
+          ponchoParts.push([stripe, 0xd8c39c]);
+        }
+      }
+      mergeGear(ponchoParts, 'spine_03', new THREE.Vector3(spine.x, spine.y + 0.03, spine.z), 'attire_post_poncho');
+      if (pelvis) {
+        mergeGear(
+          [
+            [new THREE.BoxGeometry(0.14, 0.15, 0.04).translate(0, -0.03, 0), spec.trim],
+            [new THREE.BoxGeometry(0.145, 0.03, 0.045).translate(0, -0.02, 0), REBEL_PONCHO],
+            [new THREE.BoxGeometry(0.02, 0.42, 0.02).rotateZ(-0.5).translate(-0.1, 0.17, 0), 0x2a1e16],
+          ],
+          'pelvis',
+          new THREE.Vector3(pelvis.x + 0.21, pelvis.y - 0.04, pelvis.z + 0.04),
+          'attire_post_chuspa',
+        );
+      }
+    } else {
+      // The Spanish and realista explorer: a broad-brimmed felt hat and a short riding cape.
+      const capeMat = material(trouserColor, 0.95);
+      capeMat.side = THREE.DoubleSide;
+      const cape = new THREE.Mesh(
+        track(new THREE.CylinderGeometry(0.22, 0.33, 0.5, 14, 1, true, Math.PI * 0.3, Math.PI * 1.4)),
+        capeMat,
+      );
+      cape.name = 'attire_post_cape';
+      const capeAt = new THREE.Vector3(spine.x, spine.y - 0.04, spine.z);
+      cape.position.copy(capeAt);
+      attach('spine_03', cape, capeAt);
+      if (head) {
+        // A broad brim that droops a little at the edge and a rounded crown over the hair, not a top hat.
+        const brimRadius = 0.24;
+        const brim = new THREE.CylinderGeometry(brimRadius, brimRadius, 0.02, 24);
+        const brimPosition = brim.getAttribute('position');
+        for (let i = 0; i < brimPosition.count; i++) {
+          const d = Math.hypot(brimPosition.getX(i), brimPosition.getZ(i));
+          const t = Math.max(0, (d - hatCrownRadius) / (brimRadius - hatCrownRadius));
+          brimPosition.setY(i, brimPosition.getY(i) - 0.035 * t * t);
+        }
+        brim.computeVertexNormals();
+        brim.translate(0, hatBase, fit.centreZ * 0.5);
+        const crownHeight = hatTop - hatBase;
+        const crown = new THREE.LatheGeometry(
+          [
+            [hatCrownRadius, 0],
+            [hatCrownRadius * 0.97, crownHeight * 0.55],
+            [hatCrownRadius * 0.86, crownHeight * 0.88],
+            [hatCrownRadius * 0.5, crownHeight],
+            [0, crownHeight],
+          ].map(([x, y]) => new THREE.Vector2(x, y)),
+          16,
+        );
+        crown.translate(0, hatBase, fit.centreZ * 0.5);
+        const band = new THREE.CylinderGeometry(hatCrownRadius * 1.01, hatCrownRadius * 1.01, 0.028, 16, 1, true);
+        band.translate(0, hatBase + 0.022, fit.centreZ * 0.5);
+        mergeGear(
+          [
+            [brim, SCOUT_HAT],
+            [crown, SCOUT_HAT],
+            [band, spec.trim],
+          ],
+          'Head',
+          new THREE.Vector3(head.x, head.y, head.z),
+          'attire_post_scout_hat',
+        );
+      }
+    }
+  }
+
+  if (missionary && spine) {
+    // The friar's habit: the coat-tinted tunic is its body and the skinned skirt its fall to the ankles; the
+    // wide sleeves, the cowl at the back of the neck, the knotted cord at the waist and the cross on the chest
+    // make the silhouette (the earlier plain cone read as a sack).
+    const habitMat = material(FRIAR_HABIT, 0.95);
+    for (const side of ['l', 'r']) {
+      jointCap(`upperarm_${side}`, 0.11, habitMat, `attire_post_habit_shoulder_${side}`);
+      limbTube(`upperarm_${side}`, `lowerarm_${side}`, 0.088, 0.1, habitMat, `attire_post_habit_sleeve_${side}`, 0, 1);
+      jointCap(`lowerarm_${side}`, 0.098, habitMat, `attire_post_habit_elbow_${side}`);
+      limbTube(`lowerarm_${side}`, `hand_${side}`, 0.1, 0.135, habitMat, `attire_post_habit_cuff_${side}`, 0, 0.82);
+    }
+    const neck = bonePosition('neck_01');
+    const habitParts: [THREE.BufferGeometry, number][] = [];
+    if (neck) {
+      const cowl = new THREE.SphereGeometry(0.15, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+      cowl.scale(1, 0.75, 0.7);
+      cowl.rotateX(-0.5);
+      habitParts.push([cowl.translate(0, neck.y - spine.y - 0.02, -0.13), FRIAR_HABIT]);
+      habitParts.push([
+        new THREE.TorusGeometry(0.1, 0.035, 6, 14).rotateX(Math.PI / 2).translate(0, neck.y - spine.y - 0.04, -0.01),
+        FRIAR_HABIT,
+      ]);
+    }
+    habitParts.push([new THREE.BoxGeometry(0.035, 0.17, 0.015).translate(0, 0.04, 0.17), 0xc8a040]);
+    habitParts.push([new THREE.BoxGeometry(0.12, 0.035, 0.015).translate(0, 0.07, 0.17), 0xc8a040]);
+    mergeGear(habitParts, 'spine_03', new THREE.Vector3(spine.x, spine.y, spine.z), 'attire_post_habit');
+    if (pelvis) {
+      const cordParts: [THREE.BufferGeometry, number][] = [];
+      const belt = new THREE.TorusGeometry(0.205, 0.016, 6, 22).rotateX(Math.PI / 2);
+      belt.scale(1, 1, 0.82);
+      cordParts.push([belt.translate(0, 0.1, 0.03), FRIAR_CORD]);
+      cordParts.push([new THREE.CylinderGeometry(0.012, 0.012, 0.46, 6).translate(0.09, -0.13, 0.19), FRIAR_CORD]);
+      for (const y of [-0.02, -0.14, -0.26]) {
+        cordParts.push([new THREE.SphereGeometry(0.024, 6, 5).translate(0.09, y, 0.19), FRIAR_CORD]);
+      }
+      mergeGear(cordParts, 'pelvis', new THREE.Vector3(pelvis.x, pelvis.y, pelvis.z), 'attire_post_cord');
+    }
+  }
 
   // The worker tunic is the coat body; the shared tunic has a low neckline and no shoulders, and the earlier
   // short tubes left skin at the shoulder, elbow, hip, knee and foot. Everything below closes those gaps.
@@ -202,27 +371,13 @@ export function dressUniform(
         0.94,
       );
     }
-    if (pelvis) {
-      // The seat of the breeches/trousers, under the coat: it closes the hip between the coat and the legs.
-      const seat = new THREE.Mesh(
-        track(new THREE.CylinderGeometry(male ? 0.18 : 0.19, male ? 0.19 : 0.2, 0.26, 18, 1, false)),
-        trouserMat,
-      );
-      seat.scale.set(1, 1, 0.78);
-      seat.name = 'attire_post_seat';
-      const seatAt = new THREE.Vector3(pelvis.x, pelvis.y - 0.07, pelvis.z + 0.06);
-      seat.position.copy(seatAt);
-      attach('pelvis', seat, seatAt);
-    }
+    breechesSeat();
     for (const side of ['l', 'r']) {
       limbTube(`thigh_${side}`, `calf_${side}`, 0.148, 0.098, trouserMat, `attire_post_breeches_${side}`, -0.12, 1);
       jointCap(`calf_${side}`, 0.092, trouserMat, `attire_post_knee_${side}`);
       limbTube(`calf_${side}`, `foot_${side}`, 0.092, 0.08, trouserMat, `attire_post_leg_${side}`, 0, 0.4);
       limbTube(`calf_${side}`, `foot_${side}`, 0.1, 0.085, leatherMat, `attire_post_boot_${side}`, 0.3, 1.02);
-      // Shoes over the whole foot: heel, instep and toe follow the foot and ball bones.
-      jointCap(`foot_${side}`, 0.07, leatherMat, `attire_post_heel_${side}`);
-      limbTube(`foot_${side}`, `ball_${side}`, 0.066, 0.058, leatherMat, `attire_post_shoe_${side}`, 0, 1);
-      jointCap(`ball_${side}`, 0.056, leatherMat, `attire_post_toe_${side}`);
+      shoes(side);
     }
   }
 
@@ -272,10 +427,11 @@ export function dressUniform(
         brimPosition.setY(i, brimPosition.getY(i) + lift);
       }
       brim.computeVertexNormals();
-      brim.translate(0, 0.27, 0);
-      const crown = new THREE.SphereGeometry(0.11, 12, 8);
-      crown.scale(1, 0.75, 1);
-      crown.translate(0, 0.32, 0);
+      brim.translate(0, hatBase + 0.01, fit.centreZ * 0.5);
+      // A low dome over the skull, wide enough to take the hair, its top just over it.
+      const crown = new THREE.SphereGeometry(hatCrownRadius, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+      crown.scale(1, (hatTop - hatBase) / hatCrownRadius, 1.08);
+      crown.translate(0, hatBase, fit.centreZ * 0.5);
       mergeGear(
         [
           [brim, spec.hatColor],
@@ -312,10 +468,10 @@ export function dressUniform(
         brimPosition.setY(i, brimPosition.getY(i) + 0.05 * t * t);
       }
       brim.computeVertexNormals();
-      brim.translate(0, 0.25, 0);
-      const crown = new THREE.SphereGeometry(0.11, 12, 8);
-      crown.scale(1, 0.8, 1);
-      crown.translate(0, 0.3, 0);
+      brim.translate(0, hatBase, fit.centreZ * 0.5);
+      const crown = new THREE.SphereGeometry(hatCrownRadius, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+      crown.scale(1, (hatTop - hatBase) / hatCrownRadius, 1.08);
+      crown.translate(0, hatBase, fit.centreZ * 0.5);
       mergeGear(
         [
           [brim, spec.hatColor],
@@ -464,6 +620,17 @@ export function dressUniform(
   tools.ownedGeometries.push(...consolidated.geometries);
   tools.ownedMaterials.push(...consolidated.materials);
   if (!civilian) paintCoveredBody(rig, variant, male, coatColor, trouserColor);
+  // A civilian's skin shows at the arms and the shins; under the tunic, the skirt or the breeches the body takes
+  // the cloth's colour, so a hip or a thigh through the skinned skirt never reads as bare skin.
+  else
+    paintCivilianBody(
+      rig,
+      variant,
+      male,
+      coatColor,
+      skirtShown ? (missionary ? FRIAR_HABIT : civilianSkirtColor(earlySpanish, rebel, trouserColor)) : trouserColor,
+      missionary,
+    );
   // Only the body silhouette is in the shadow pass: the merged garments and gear would be a second copy of
   // every soldier in the shadow map (both flags go, as in the worker rule).
   bodyOnlyShadows(root);
@@ -520,6 +687,26 @@ function paintCoveredBody(rig: RigInstance, variant: RigVariant, male: boolean, 
     return null;
   };
   paintBodyUnderGarments(body, `uniform:${variant}`, { coat, trousers, boots: 0x2a1e16 }, regionOf);
+}
+
+/** The civilian counterpart of `paintCoveredBody`: torso and hips only (the friar's arms too, under the sleeves). */
+function paintCivilianBody(
+  rig: RigInstance,
+  variant: RigVariant,
+  male: boolean,
+  coat: number,
+  lower: number,
+  sleeves: boolean,
+): void {
+  const body = rig.root.getObjectByName(male ? 'Body_m' : 'Body_f') as THREE.SkinnedMesh | undefined;
+  if (!body?.isSkinnedMesh) return;
+  const regionOf = (bone: string): PaintRegion => {
+    if (/^(spine_0[123]|clavicle_[lr])$/.test(bone)) return 'coat';
+    if (sleeves && /^(upperarm_[lr]|lowerarm_[lr])$/.test(bone)) return 'coat';
+    if (/^(pelvis|thigh_[lr])$/.test(bone)) return 'trousers';
+    return null;
+  };
+  paintBodyUnderGarments(body, `uniform-civilian:${variant}`, { coat, trousers: lower, boots: 0x2a1e16 }, regionOf);
 }
 
 interface FirearmGrip {
@@ -579,4 +766,20 @@ function firearmGrip(rig: RigInstance, weapon: THREE.Object3D, ranged: boolean):
       weapon.quaternion.copy(handQ.invert().multiply(target));
     },
   };
+}
+
+/** The rebel runner's poncho: a madder-red wool, clear of the shared skin and of the realistas' blue. */
+const REBEL_PONCHO = 0x9a3a2a;
+/** The explorer's felt hat. */
+const SCOUT_HAT = 0x2a2018;
+
+/**
+ * The civilian woman's skirt: a dark blue-grey saya under the early Spanish brown doublet, the rebels' dark wine
+ * wool pollera under their undyed jacket, and the uniform's own dark cloth for the later realistas. Presentation
+ * colours chosen to read apart from the coat; no specific garment is documented.
+ */
+function civilianSkirtColor(earlySpanish: boolean, rebel: boolean, trousers: number): number {
+  if (rebel) return 0x4a2430;
+  if (earlySpanish) return 0x2f3340;
+  return trousers;
 }

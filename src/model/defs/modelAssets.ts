@@ -322,7 +322,10 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
   if (kind === UnitKind.COMMISSAR) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('amauta') };
   // No dedicated priest or merchant role exists in the rig: the ritual specialist wears the sage's
   // dress and the trader the worker's, rather than a procedural body unlike every other participant.
-  if (kind === UnitKind.PRIEST) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('amauta') };
+  // The Andean side's missionary (an Inca army of 1536 or 1572) is its own religious specialist, not a friar.
+  if (kind === UnitKind.PRIEST || kind === UnitKind.MISSIONARY) {
+    return { asset: HUMAN_BASE_ASSET_ID, variant: variant('amauta') };
+  }
   if (kind === UnitKind.MERCHANT) return { asset: HUMAN_BASE_ASSET_ID, variant: variant('worker') };
   return null;
 }
@@ -361,9 +364,10 @@ export function unitModelAsset(
   const unitGender = gender ?? genderForId(id);
   const heroRig = tag && missionId ? MISSION_HERO_RIGS[missionId]?.[tag] : undefined;
   if (heroRig) return heroRig;
-  // The hueste's Andean allies are scripted, not trained: keep the Inca rig instead of the Spanish one.
+  // The hueste's Andean allies are scripted, not trained: an Andean rig instead of the Spanish one.
+  // They wear a palette of their own, so they never read as the Inca army they fight.
   if (civ === CivId.HUESTE_INDIANA && kind === UnitKind.INCA_WARRIOR) {
-    return unitModelAsset(kind, era, CivId.INCA, id, gender, tag, missionId, rival);
+    return andeanRigChoice('aliados_andinos', UnitKind.SOLDIER, unitGender);
   }
   // The Inca slinger is always an Andean thrower, never a post-1532 firearm role (m7 rebels included).
   if (kind === UnitKind.INCA_SLINGER) {
