@@ -1,6 +1,24 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
+/** Simulation code must not reach presentation. */
+const SIM_NO_RENDER = [
+  {
+    group: ['three', 'three/*', 'three/addons/*'],
+    message: 'Simulation code must not import Three.js; keep presentation in src/rendering.',
+  },
+  {
+    group: ['**/rendering/*'],
+    message: 'Simulation code must not depend on src/rendering; let render read the sim instead.',
+  },
+];
+
+/** Logic takes the slice of the match it needs (src/game/SimContext.ts), not the whole Game. */
+const SIM_NO_GAME = {
+  group: ['**/core/Game'],
+  message: 'Depend on an interface in src/game/SimContext.ts instead of the whole Game.',
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -41,23 +59,12 @@ export default tseslint.config(
   },
   {
     files: ['src/game/**/*.ts', 'src/sim/**/*.ts', 'src/campaign/**/*.ts', 'src/core/types.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['three', 'three/*', 'three/addons/*'],
-              message: 'Simulation code must not import Three.js; keep presentation in src/rendering.',
-            },
-            {
-              group: ['**/rendering/*'],
-              message: 'Simulation code must not depend on src/rendering; let render read the sim instead.',
-            },
-          ],
-        },
-      ],
-    },
+    rules: { 'no-restricted-imports': ['error', { patterns: [...SIM_NO_RENDER, SIM_NO_GAME] }] },
+  },
+  {
+    // Ratchet: these still take the whole Game. Type them against src/game/SimContext.ts and drop them here.
+    files: ['src/game/SaveGame.ts', 'src/campaign/Mission.ts', 'src/campaign/Tutorial.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: SIM_NO_RENDER }] },
   },
   {
     files: [
