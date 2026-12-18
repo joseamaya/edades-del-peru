@@ -98,6 +98,55 @@ def river_distance(x: float, z: float) -> float:
     return best
 
 
+def _river_segments() -> list[tuple[float, float, float, float, float, float]]:
+    """(ax, az, vx, vz, length, arc length at a) per segment of the centreline."""
+    segs = []
+    s0 = 0.0
+    for (ax, az), (bx, bz) in zip(RIVER_PATH, RIVER_PATH[1:]):
+        length = math.hypot(bx - ax, bz - az)
+        segs.append((ax, az, bx - ax, bz - az, length, s0))
+        s0 += length
+    return segs
+
+
+RIVER_SEGMENTS = _river_segments()
+# Alternate bars: a straight sandy-gravel river leaves its low-water thread snaking between cobble bars on
+# alternating banks, about five widths apart. The corridor stays where it was (fields, fords and hamlets
+# follow the centreline); the water inside it meanders.
+BAR_WAVELENGTH = 46.0
+
+
+def river_frame(x: float, z: float) -> tuple[float, float, float]:
+    """(distance, signed offset (+ on the right bank), arc length) to the Supe's centreline."""
+    best = (1e9, 0.0, 0.0)
+    for ax, az, vx, vz, length, s0 in RIVER_SEGMENTS:
+        if abs(x - ax) > 40 and abs(z - az) > 40:
+            continue
+        t = max(0.0, min(1.0, ((x - ax) * vx + (z - az) * vz) / (length * length)))
+        px, pz = ax + vx * t, az + vz * t
+        d = math.hypot(x - px, z - pz)
+        if d < best[0]:
+            side = 1.0 if vx * (z - az) - vz * (x - ax) >= 0 else -1.0
+            best = (d, side * d, s0 + t * length)
+    return best
+
+
+def channel_shape(t: float, s: float) -> tuple[float, float, float]:
+    """(half-width, bed height, bar) of the Supe's channel at signed offset ``t`` and arc length ``s``.
+
+    The width breathes between ~3 and ~6 m; the bed is a trough whose deepest line (the thalweg) swings
+    away from each bar; the bars rise just above the low water as cobble banks."""
+    w = 4.6 + 0.9 * math.sin(s * 0.083 + 0.7) + 0.5 * math.sin(s * 0.21 + 2.1)
+    phase = math.sin(s * math.tau / BAR_WAVELENGTH + 0.6 * math.sin(s * 0.05))
+    side = 1.0 if phase >= 0 else -1.0
+    amp = abs(phase) ** 0.7
+    bar = amp * (1.0 - smoothstep(w * 0.22, w * 0.62, abs(t - side * w * 0.55)))
+    thalweg = -side * w * 0.35 * amp
+    bed = RIVER + 1.1 * min(1.0, ((t - thalweg) / w) ** 2)
+    bed = bed * (1.0 - bar) + max(bed, WATER + 0.12) * bar
+    return w, bed, bar
+
+
 def city_local(x: float, z: float) -> tuple[float, float]:
     return x - CITY_OFFSET_X, z
 
@@ -149,12 +198,13 @@ def height(x: float, z: float) -> float:
     ponds = max(0.0, math.sin(x * 0.31 + 1.1) * math.sin(z * 0.27 + 0.4)) * 0.75
     h = h * (1.0 - wet) + (marsh - ponds) * wet
 
-    # The Supe: a shallow channel with a broad green floodplain.
-    d = river_distance(x, z)
-    channel = 1.0 - smoothstep(3.0, 5.5, d)
-    bank = 1.0 - smoothstep(5.5, 18.0, d)
+    # The Supe: a channel of varying width with cobble bars and a broad green floodplain.
+    d, t, s_arc = river_frame(x, z)
+    w, bed, _ = channel_shape(t, s_arc)
+    channel = 1.0 - smoothstep(w, w + 1.8, d)
+    bank = 1.0 - smoothstep(w + 1.0, 18.0, d)
     h = h * (1.0 - bank) + (VALLEY - 0.6) * bank
-    h = h * (1.0 - channel) + RIVER * channel
+    h = h * (1.0 - channel) + bed * channel
 
     # Fords: shallow gravel bars where people and llama-less caravans cross the Supe on foot. The bed
     # stays just under the waterline, so the river is continuous there and a thin sheet of water marks
@@ -298,9 +348,15 @@ def ground(x: float, z: float, relief: Relief) -> tuple[tuple[float, float, floa
     pav = relief.mottle(x, z) * open_ground * (1.0 - hill) * (terrace + coastal * 0.6)
     dirt += pav * 0.9 * (1.0 - wash)
     sand *= 1.0 - 0.45 * pav * (1.0 - wash)
-    # Cobble strand: a narrow band of river stones where the Supe's water meets its green banks.
-    strand = (1.0 - smoothstep(5.0, 8.0, d)) * smoothstep(3.5, 5.0, d) * (1.0 - beach)
-    sand += strand * 0.9
+    # Cobble strand: a narrow band of river stones where the Supe's water meets its green banks, and the
+    # bars the low water leaves dry inside the channel.
+    _, t_river, s_river = river_frame(x, z)
+    w_river, _, bar = channel_shape(t_river, s_river)
+    strand = (1.0 - smoothstep(w_river + 0.5, w_river + 3.0, d)) * smoothstep(w_river - 1.5, w_river, d) * (1.0 - beach)
+    bar_dry = bar * smoothstep(WATER - 0.05, WATER + 0.08, h) * (1.0 - beach)
+    strand = max(strand, bar_dry)
+    sand += strand * 0.9 + bar_dry * 2.0
+    grass *= 1.0 - bar_dry
     # Under water the refraction shows the bed: keep it dark so the sea and the river read as water.
     under = 1.0 - smoothstep(WATER - 0.4, WATER + 0.1, h)
     grass = grass * (1.0 - under) + under * 0.8
@@ -535,7 +591,7 @@ OUT.write_text(
     '/** Supe channel centreline in world metres, for telling river water from the sea. */\n'
     'export const CARAL_RIVER_PATH: Polyline = [\n' + river_lines + '\n];\n'
     '/** Half-width of the carved Supe channel: water inside it is the river, not the sea. */\n'
-    'export const CARAL_RIVER_HALF_WIDTH = 5.5;\n'
+    'export const CARAL_RIVER_HALF_WIDTH = 6.0;\n'
     '/** Waterline x sampled every CARAL_COAST_STEP metres along z; west of it is sea. */\n'
     'export const CARAL_COAST_STEP = ' + str(coast_step) + ';\n'
     'export const CARAL_COAST_X: readonly number[] = [\n' + coast_lines + '\n];\n'

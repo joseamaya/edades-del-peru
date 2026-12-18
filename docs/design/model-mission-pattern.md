@@ -125,6 +125,11 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   glosses the low banks of the authored river. Off by default, so a site that does not ask keeps its look.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
+- Carve a river as a river, not a trench: let its width breathe, leave its low water snaking between
+  alternate cobble bars with a deeper thalweg (Caral: `channel_shape` in `scripts/build_caral_heightmap.py`),
+  and give it `terrain.water.river` (its path and half-width, silty colours, speed). The water shader then
+  draws it calm, with ripples streaming downstream in river coordinates (`src/rendering/riverFlow.ts`),
+  riffle foam over the shallows and a bed that shows through at the edges; the sea keeps its waves.
 - Keep the start base clear and reachable; check the walkable path from base to every objective.
 - Vegetation and fauna are the region's own (Caral: huarango, willow, caña brava, carrizo, totora; deer,
   riparian birds, pelicans). Remove anything the botanical or zoological record does not support (no palms

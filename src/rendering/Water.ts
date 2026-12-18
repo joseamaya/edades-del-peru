@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { FOW_DIM_GLSL } from './fowGlsl';
+import { buildRiverFlowMap, RIVER_FLOW_SIZE } from './riverFlow';
+import type { RiverWaterStyle } from '../model/defs/sites';
 
 /**
  * Water with Gerstner waves, fresnel, sun glints, shore foam
@@ -22,6 +24,8 @@ export class Water {
   mesh: THREE.Mesh;
   private uniforms: Record<string, THREE.IUniform>;
   private depthTexture: THREE.DataTexture;
+  /** Downstream direction (RG) and channel mask (B) of a flowing river, or a 1x1 empty map. */
+  private flowTexture: THREE.DataTexture;
   /** Scene colour with the water hidden, sampled for screen-space refraction. */
   readonly refractionRT: THREE.WebGLRenderTarget;
   refractionEnabled = false;
@@ -68,6 +72,9 @@ export class Water {
       coastTexture.needsUpdate = true;
     }
 
+    this.flowTexture = new THREE.DataTexture(new Float32Array([0, 0, 0, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+    this.flowTexture.needsUpdate = true;
+
     // On coastal maps the water extends beyond the map (sea/horizon).
     // On inland maps (andes/altiplano/jungle) it covers only the map (lakes and rivers).
     const span = inland ? size : size * 2.5;
@@ -101,6 +108,12 @@ export class Water {
       surf: { value: 0 },
       fowMap: { value: null as THREE.Texture | null },
       fowEnabled: { value: 0 },
+      flowMap: { value: this.flowTexture },
+      useRiver: { value: 0 },
+      riverDeep: { value: new THREE.Color(0x2c463f) },
+      riverShallow: { value: new THREE.Color(0x76866a) },
+      riverSpeed: { value: 1 },
+      flowSize: { value: 1 },
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -117,6 +130,8 @@ export class Water {
         uniform float mapSize;
         uniform sampler2D depthMap;
         uniform float depthScale;
+        uniform sampler2D flowMap;
+        uniform float useRiver;
         varying vec3 vWorldPos;
         varying vec2 vUv;
         varying float vWave;
@@ -126,6 +141,9 @@ export class Water {
         void main() {
           vUv = uv;
           vec3 p = position;
+          // A river runs calm: the sea's swell would roll across it as broad pale blotches.
+          vec2 flowUv = (modelMatrix * vec4(position, 1.0)).xz / mapSize;
+          float riverV = useRiver * texture2D(flowMap, clamp(flowUv, 0.0, 1.0)).b;
           float w1 = sin(p.x * 0.12 + time * 1.1) * cos(p.z * 0.09 - time * 0.9);
           float w2 = sin(p.x * 0.24 - time * 1.7 + 2.0) * sin(p.z * 0.2 + time * 1.3);
           float w3 = sin((p.x + p.z) * 0.05 + time * 0.5) * 1.4;
@@ -136,7 +154,7 @@ export class Water {
           float inDepthMap = step(0.0, duv.x) * step(duv.x, 1.0) * step(0.0, duv.y) * step(duv.y, 1.0);
           float bedH = texture2D(depthMap, clamp(duv, 0.0, 1.0)).r * 45.0;
           float calm = mix(1.0, smoothstep(0.1, 1.6, waterLevel - bedH), inDepthMap);
-          p.y += disp * calm;
+          p.y += disp * calm * (1.0 - 0.95 * riverV);
           vWave = w1 + w2;
           vec4 wp = modelMatrix * vec4(p, 1.0);
           // The sea stays put: only inland water (east of the authored coastline) follows the season.
@@ -173,6 +191,12 @@ export class Water {
         uniform sampler2D fowMap;
         uniform float fowEnabled;
         uniform float mapSize;
+        uniform sampler2D flowMap;
+        uniform float useRiver;
+        uniform vec3 riverDeep;
+        uniform vec3 riverShallow;
+        uniform float riverSpeed;
+        uniform float flowSize;
         varying vec3 vWorldPos;
         varying vec2 vUv;
         varying float vWave;
@@ -190,8 +214,41 @@ export class Water {
           return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
                      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
         }
+        // Ripples of a flowing river in its own frame (x downstream, y across): stretched along the flow and
+        // carried downstream, two octaves at different speeds so the pattern never repeats as one block.
+        float riverRipple(vec2 q, float t) {
+          return noise(vec2(q.x * 0.55 - t, q.y * 2.2)) * 0.6 + noise(vec2(q.x * 1.3 - t * 1.7, q.y * 4.6 + 3.1)) * 0.4;
+        }
+
         void main() {
           vec3 N = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
+          // River coordinates (arc length, offset across, mask), interpolated by hand from the four
+          // nearest float texels; the same weights give their slopes across the cell.
+          vec2 fp = clamp(vWorldPos.xz / mapSize, 0.0, 1.0) * flowSize - 0.5;
+          vec2 fi = floor(fp);
+          vec2 ff = fp - fi;
+          float fmax = flowSize - 1.0;
+          vec4 f00 = texture2D(flowMap, (clamp(fi, 0.0, fmax) + 0.5) / flowSize);
+          vec4 f10 = texture2D(flowMap, (clamp(fi + vec2(1.0, 0.0), 0.0, fmax) + 0.5) / flowSize);
+          vec4 f01 = texture2D(flowMap, (clamp(fi + vec2(0.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
+          vec4 f11 = texture2D(flowMap, (clamp(fi + vec2(1.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
+          vec4 flowS = mix(mix(f00, f10, ff.x), mix(f01, f11, ff.x), ff.y);
+          float river = useRiver * flowS.b * (1.0 - vSea);
+          vec2 rq = flowS.rg;
+          float rt = time * riverSpeed * 0.55;
+          float rh = 0.0;
+          if (river > 0.001) {
+            // d(s, t)/dx and d(s, t)/dz inside the cell, per metre.
+            float texel = mapSize / flowSize;
+            vec2 dX = mix(f10.rg - f00.rg, f11.rg - f01.rg, ff.y) / texel;
+            vec2 dZ = mix(f01.rg - f00.rg, f11.rg - f10.rg, ff.x) / texel;
+            // Ripple slope in river coordinates, carried to the world by the chain rule.
+            rh = riverRipple(rq, rt);
+            float hs = (riverRipple(rq + vec2(0.35, 0.0), rt) - rh) / 0.35;
+            float ht = (riverRipple(rq + vec2(0.0, 0.12), rt) - rh) / 0.12;
+            vec2 gw = vec2(hs * dX.x + ht * dX.y, hs * dZ.x + ht * dZ.y) * 0.3;
+            N = normalize(mix(N, normalize(vec3(-gw.x, 1.0, -gw.y)), river));
+          }
           vec3 V = normalize(cameraPosition - vWorldPos);
           float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
@@ -206,7 +263,10 @@ export class Water {
 
           float ripple = noise(vUv * 40.0 + time * 0.6) * 0.5 + noise(vUv * 90.0 - time * 0.8) * 0.3;
           vec3 base = mix(shallowColor, depthColor, deep);
-          base *= 0.85 + 0.15 * ripple;
+          // River: silty olive water, paler over the shallow cobbles and darker down the thalweg.
+          vec3 riverBase = mix(riverShallow, riverDeep, smoothstep(0.15, 1.1, depth));
+          base = mix(base, riverBase, river);
+          base *= 0.85 + 0.15 * mix(ripple, rh, river);
 
           // lighting
           vec3 L = normalize(sunDir);
@@ -219,14 +279,19 @@ export class Water {
 
           // foam on the coast (very shallow depth) and wave crests
           float shoreFoam = (1.0 - smoothstep(0.15, 0.55, depth)) * 0.35;
-          float waveFoam = smoothstep(0.55, 0.95, abs(vWave)) * 0.3;
+          float waveFoam = smoothstep(0.55, 0.95, abs(vWave)) * 0.3 * (1.0 - river);
+          // Riffles: white streaks where the river runs fast over shallow cobbles (the fords, the bar tails).
+          // A broad noise gate breaks them into patches, so the bank is not lined with one white band.
+          float riffleGate = smoothstep(0.45, 0.75, noise(vWorldPos.xz * 0.09 + 5.0));
+          float riffle = river * smoothstep(0.68, 0.9, rh) * (1.0 - smoothstep(0.12, 0.45, depth)) * riffleGate * 0.45;
+          shoreFoam = mix(shoreFoam, shoreFoam * 0.35 * riffleGate, river);
           // Surf on a sea beach: crests run in over the shallow shelf and wash up as a white swash line.
           float surfZone = (1.0 - smoothstep(0.1, 0.95, depth)) * vSea * surf;
           float surfPhase = depth * 13.0 + time * 1.3 + noise(vWorldPos.xz * 0.12) * 2.5;
           float crest = smoothstep(0.72, 0.97, sin(surfPhase) * 0.5 + 0.5);
           float swash = (1.0 - smoothstep(0.05, 0.3, depth)) * (0.55 + 0.45 * sin(time * 0.9 + vWorldPos.z * 0.08));
           float surfFoam = surfZone * (crest * 0.9 + swash * 0.8) * (0.7 + 0.3 * ripple);
-          float foam = clamp(shoreFoam + waveFoam + surfFoam, 0.0, 1.0);
+          float foam = clamp(shoreFoam + waveFoam + surfFoam + riffle, 0.0, 1.0);
           col = mix(col, foamColor, foam * foamAmount);
 
           // screen-space refraction of the scene behind the surface (seabed)
@@ -249,7 +314,9 @@ export class Water {
           float fw = fowEnabled > 0.5 ? texture2D(fowMap, vWorldPos.xz / mapSize).r : 1.0;
           col *= fowDim(fw);
 
-          gl_FragColor = vec4(col, 0.96);
+          // A shallow river lets its bed show at the edges instead of ending in an opaque band.
+          float alpha = mix(0.96, mix(0.62, 0.95, smoothstep(0.05, 0.7, depth)), river);
+          gl_FragColor = vec4(col, alpha);
         }
       `,
     });
@@ -275,6 +342,7 @@ export class Water {
     fog: number;
     refraction: number;
     surf?: number;
+    river?: RiverWaterStyle;
   }): void {
     this.uniforms.refractionAmount.value *= palette.refraction / this.refractionScale;
     this.refractionScale = palette.refraction;
@@ -285,6 +353,30 @@ export class Water {
     this.uniforms.sheen.value = palette.sheen;
     this.uniforms.foamAmount.value = palette.foam;
     this.uniforms.surf!.value = palette.surf ?? 0;
+    if (palette.river) this.setRiver(palette.river);
+  }
+
+  /** A flowing river: its flow map, its own colours and its ripple speed (the sea keeps its waves). */
+  private setRiver(river: RiverWaterStyle): void {
+    const size = this.uniforms.mapSize!.value as number;
+    this.flowTexture.dispose();
+    this.flowTexture = new THREE.DataTexture(
+      buildRiverFlowMap(river.path, river.halfWidth, size),
+      RIVER_FLOW_SIZE,
+      RIVER_FLOW_SIZE,
+      THREE.RGBAFormat,
+      THREE.FloatType,
+    );
+    // Float textures are not filterable everywhere: the shader interpolates the four texels itself.
+    this.flowTexture.magFilter = THREE.NearestFilter;
+    this.flowTexture.minFilter = THREE.NearestFilter;
+    this.flowTexture.needsUpdate = true;
+    this.uniforms.flowMap!.value = this.flowTexture;
+    this.uniforms.useRiver!.value = 1;
+    (this.uniforms.riverDeep!.value as THREE.Color).set(river.deep);
+    (this.uniforms.riverShallow!.value as THREE.Color).set(river.shallow);
+    this.uniforms.riverSpeed!.value = river.speed;
+    this.uniforms.flowSize!.value = RIVER_FLOW_SIZE;
   }
 
   /** Fog of war, shared with the terrain so unexplored water is not a bright band in the dark. */
@@ -345,6 +437,7 @@ export class Water {
     (this.mesh.material as THREE.Material).dispose();
     this.depthTexture.dispose();
     (this.uniforms.coastMap?.value as THREE.DataTexture | undefined)?.dispose();
+    this.flowTexture.dispose();
     this.refractionRT.dispose();
   }
 }

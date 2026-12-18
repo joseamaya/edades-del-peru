@@ -2,6 +2,7 @@ import type { AuthoredHeightField } from './authoredTerrain';
 import type { GroundPbrSlot } from './profiles';
 import type { TerrainPaletteId } from './terrainPalettes';
 import type { HeritageBuildingId } from './heritage';
+import type { Polyline } from '../../util/math';
 import { CARAL_PHASE_PLAN } from './caralPhases';
 import {
   CHAVIN_CITY_BLOCKERS,
@@ -338,7 +339,23 @@ export interface SiteTerrainStyle {
     surf?: number;
     /** Optional water-grid segments (default 128; Tambotoco uses 64 to pay for the site detail). */
     grid?: number;
+    /**
+     * Optional flowing river (Water.ts flow map): its channel, flowing from the first point of `path` to
+     * the last, drawn with its own silty colours, calm surface, downstream ripples and riffle foam instead
+     * of the sea's waves.
+     */
+    river?: RiverWaterStyle;
   };
+}
+
+/** A flowing river's channel and look (SiteTerrainStyle `water.river`). */
+export interface RiverWaterStyle {
+  path: Polyline;
+  halfWidth: number;
+  deep: string;
+  shallow: string;
+  /** Surface speed of the ripples, metres per second. */
+  speed: number;
 }
 
 export interface SiteLife {
@@ -695,7 +712,17 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       beach: { color: '#e6d3ae', height: 3.2, wetHeight: 0.45 },
       // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun; the Pacific off Áspero
       // reads blue-green over its shallow shelf, with the surf breaking white on the beach.
-      water: { deep: '#123646', shallow: '#3f7c78', sheen: 0.08, foam: 0.5, fog: 0.3, refraction: 0.2, surf: 1 },
+      water: {
+        deep: '#123646',
+        shallow: '#3f7c78',
+        sheen: 0.08,
+        foam: 0.5,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 1,
+        // The Supe: a shallow, silty river over cobbles, olive-grey rather than the sea's blue-green.
+        river: { ...CARAL_RIVER, deep: '#34514a', shallow: '#7a8a6e', speed: 1.1 },
+      },
     },
     life: {
       fireHeight: 16.6,
