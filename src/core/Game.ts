@@ -950,7 +950,6 @@ export class Game {
         name,
         civ: civ.id,
         team: i as Team,
-        color: new THREE.Color(colorHex),
         colorHex,
         isAI,
         difficulty: i === 1 ? 1 : 0,

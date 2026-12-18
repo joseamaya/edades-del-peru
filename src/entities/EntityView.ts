@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 export { reserveIds } from '../sim/ids';
-import { EntityRef } from '../core/types';
 import { facingRotation } from '../util/math';
 import type { Unit } from './Unit';
 import type { Building } from './Building';
@@ -317,9 +316,5 @@ export class EntityView {
     this.pickProxy.geometry.dispose();
     this.pickProxy.removeFromParent();
     this.healthBar?.removeFromParent();
-  }
-
-  toRef(id: number, owner: number, kind: string, pos: THREE.Vector3, hp: number, maxHp: number): EntityRef {
-    return { id, owner, kind, pos, radius: this.radius, hp, maxHp, selected: false, dead: false };
   }
 }
