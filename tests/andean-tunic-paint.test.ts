@@ -177,8 +177,9 @@ describe('Andean tunic body paint', () => {
       const painted = pelvis.find((index) => paintAlpha(body, index) === 1);
       expect(painted).toBeDefined();
       expectColor(paintColor(body, painted!), clothColor(rig, 'attire_skirt_chasqui_f'));
-      // The skirt covers the hips, not the whole pelvis ring: most of the pelvis vertices are painted.
-      expect(pelvis.filter((index) => paintAlpha(body, index) === 1).length).toBeGreaterThan(pelvis.length * 0.5);
+      // The skirt covers the hips, not the whole pelvis ring: about half the pelvis vertices are painted (the
+      // region-weighted simplification keeps fewer of them on the hips than on the crotch seam).
+      expect(pelvis.filter((index) => paintAlpha(body, index) === 1).length).toBeGreaterThan(pelvis.length * 0.4);
     } finally {
       rig.dispose();
     }

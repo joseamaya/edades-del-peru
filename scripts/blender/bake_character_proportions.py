@@ -49,6 +49,11 @@ pelvis_z = bones['pelvis'].head_local.z
 head_z = bones['Head'].head_local.z
 head_pivot = bones['Head'].head_local.copy()
 hand_pivots = {'hand_l': bones['hand_l'].head_local.copy(), 'hand_r': bones['hand_r'].head_local.copy()}
+# The fingers and thumb follow their hand: scaling only the palm tore the hand into loose strips.
+finger_hand = {}
+for hand_name in hand_pivots:
+    for child in bones[hand_name].children_recursive:
+        finger_hand[child.name] = hand_name
 center_x = bones['pelvis'].head_local.x
 span = max(1e-4, head_z - pelvis_z)
 
@@ -80,10 +85,11 @@ for o in meshes:
         if name == 'Head':
             co = head_pivot + (co - head_pivot) * HEAD_SCALE
             counts['Head'] += 1
-        elif name in hand_pivots:
-            p = hand_pivots[name]
+        elif name in hand_pivots or name in finger_hand:
+            hand_name = finger_hand.get(name, name)
+            p = hand_pivots[hand_name]
             co = p + (co - p) * HAND_SCALE
-            counts[name] += 1
+            counts[hand_name] += 1
         v.co = co
 print('COUNTS', counts)
 bpy.ops.object.select_all(action='SELECT')
