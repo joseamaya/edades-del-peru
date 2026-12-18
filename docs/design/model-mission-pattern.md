@@ -120,6 +120,9 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   crests and steep faces, boulders on the hills, stones at their foot and down the gullies, only where the
   protect mask leaves the ground open. They are visual only; a building or road painted on the ground hides
   the rocks under it.
+- Turn on relief shading for the site (`terrain.shading`): `cavity` darkens gullies and slope feet from the
+  mesh's curvature and lifts crests, `rockSlope` shows rock from about 20 degrees, `wetBank` darkens and
+  glosses the low banks of the authored river. Off by default, so a site that does not ask keeps its look.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
 - Keep the start base clear and reachable; check the walkable path from base to every objective.

@@ -3,12 +3,13 @@ import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainI
 import { getGroundTextures, GroundTextures } from './Textures';
 import { TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
 import { TerrainRocks } from './terrainRocks';
+import { buildReliefAttribute } from './terrainRelief';
 import { decodeAuthoredRocks } from '../model/defs/authoredTerrain';
 import { buildTerrainSplat, TERRAIN_SPLAT_SIZE, type TerrainSplat } from './terrainSplat';
 import { SKIRT_RINGS, skirtRing, skirtSea, skirtWave } from './terrainSkirt';
 import { TerrainData } from '../sim/TerrainData';
 import type { GroundCoverWeights } from '../model/defs/groundCover';
-import { smoothstep } from '../util/math';
+import { smoothstep, type Polyline } from '../util/math';
 import { fbm2 } from '../util/noise';
 import { FOW_DIM_GLSL } from './fowGlsl';
 import type { GroundPbrSlot, HistoricalMapProfile } from '../model/defs/profiles';
@@ -69,6 +70,8 @@ export class Terrain {
   private layers!: TerrainLayerBank;
   /** Outcrops, boulders and stones of an authored relief (terrainRocks.ts), or null. */
   rocks: TerrainRocks | null = null;
+  /** The authored river channel, for the wet banks of the relief shading. */
+  private readonly river?: { path: Polyline; halfWidth: number };
   private profile: HistoricalMapProfile;
   private readonly siteTerrain?: SiteTerrainStyle;
   private readonly palette: TerrainPalette;
@@ -112,6 +115,7 @@ export class Terrain {
     this.profile = profile;
     const style = site?.terrain;
     this.siteTerrain = style;
+    this.river = style ? site?.heightField?.river : undefined;
     const paletteId = style?.palette ?? (profile.region as TerrainPaletteId);
     this.palette = TERRAIN_PALETTES[paletteId] ?? TERRAIN_PALETTES.central_coast;
     this.bandColors = {
@@ -418,6 +422,16 @@ export class Terrain {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    // Cavity and wet banks (terrainRelief.ts); zero where the site does not ask for relief shading.
+    geo.setAttribute(
+      'relief',
+      new THREE.BufferAttribute(
+        this.siteTerrain?.shading
+          ? buildReliefAttribute(this.heightMap, this.resolution, this.size, this.waterLevel, this.river)
+          : new Float32Array(n * n * 2),
+        2,
+      ),
+    );
     const indexAttr = new THREE.BufferAttribute(lodIndex, 1);
     indexAttr.setUsage(THREE.DynamicDrawUsage);
     geo.setIndex(indexAttr);
@@ -452,6 +466,9 @@ export class Terrain {
       splatMap: { value: this.splatTexture },
       variantMap: { value: this.variantTexture },
       flatNormals: { value: style?.flatNormals ? 1 : 0 },
+      cavityStrength: { value: style?.shading?.cavity ?? 0 },
+      rockSlope: { value: style?.shading?.rockSlope ?? 0 },
+      wetBank: { value: style?.shading?.wetBank ?? 0 },
       terrainDetail: { value: 1 },
       macroBlend: { value: this.palette.macro?.blend ?? 0.65 },
       macroAo: { value: this.palette.macro?.ao ?? 0.7 },
@@ -490,13 +507,16 @@ export class Terrain {
         #include <common>
         #include <shadowmap_pars_vertex>
         attribute vec3 color;
+        attribute vec2 relief;
         varying vec3 vColor;
         varying vec3 vWorldPos;
         varying vec2 vUv;
         varying float vHeight;
         varying vec3 vNormal;
+        varying vec2 vRelief;
         void main() {
           vColor = color;
+          vRelief = relief;
           vUv = uv;
           vec4 worldPosition = modelMatrix * vec4(position, 1.0);
           vWorldPos = worldPosition.xyz;
@@ -517,6 +537,10 @@ export class Terrain {
         uniform sampler2D splatMap;
         uniform sampler2D variantMap;
         uniform float flatNormals;
+        uniform float cavityStrength;
+        uniform float rockSlope;
+        uniform float wetBank;
+        varying vec2 vRelief;
         uniform float terrainDetail;
         uniform float macroBlend;
         uniform float macroAo;
@@ -629,6 +653,20 @@ ${FOW_DIM_GLSL}
           w[6] = splat.g * variant.g;
           w[7] = splat.b * variant.b;
           w[8] = splat.a * variant.a;
+          // Relief shading: rock shows from gentler slopes than the painted weights give it (about 20
+          // degrees up), taking from the earth and sand first, so the hills read as stone under a high sun.
+          float reveal = rockSlope * smoothstep(0.05, 0.2, slope) * (1.0 - shore);
+          if (reveal > 0.0) {
+            float moved = 0.0;
+            for (int i = 0; i < 8; i++) {
+              if (i == 3 || i == 4) continue;
+              float take = w[i] * reveal * ((i == 0 || i == 5) ? 0.5 : 0.85);
+              w[i] -= take;
+              moved += take;
+            }
+            w[3] += moved * (1.0 - variant.a);
+            w[8] += moved * variant.a;
+          }
 
           // Two non-integer scales plus a low-frequency macro mask hide the
           // tile grid without stochastic sampling.
@@ -656,7 +694,7 @@ ${FOW_DIM_GLSL}
           heightSum = max(1e-4, heightSum);
 
           vec3 geometricNormal = normalize(vNormal);
-          float rockTriplanarWeight = smoothstep(0.40, 0.52, slope);
+          float rockTriplanarWeight = smoothstep(mix(0.40, 0.12, rockSlope), mix(0.52, 0.3, rockSlope), slope);
           vec3 groundNear = vec3(0.0);
           vec3 groundFar = vec3(0.0);
           float aoNear = 0.0;
@@ -703,6 +741,13 @@ ${FOW_DIM_GLSL}
           // its own landscape (the palette grade in terrainPalettes.ts).
           col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, groundSaturation) * groundBalance;
           col = mix(col, col * vec3(0.55, 0.52, 0.45), shore * 0.6);
+          // Relief shading: gullies, channels and slope feet darken, crests and spurs lift a little.
+          float cavity = vRelief.x;
+          col *= 1.0 - cavityStrength * 0.38 * smoothstep(0.05, 0.7, -cavity);
+          col *= 1.0 + cavityStrength * 0.12 * smoothstep(0.05, 0.6, cavity);
+          // Wet river banks, with a ragged edge up the bank.
+          float wet = wetBank * smoothstep(0.1, 0.55, vRelief.y + (detail - 0.5) * 0.4);
+          col = mix(col, col * vec3(0.56, 0.54, 0.5), wet * 0.75);
           col = mix(col, col * (0.9 + 0.2 * detail2), 0.25);
 
           // slope-based AO
@@ -724,6 +769,7 @@ ${FOW_DIM_GLSL}
           bump += normalBump * 0.8;
           rough = mix(0.9, rough, layersReady);
           rough = mix(rough, 0.22, shore * 0.75);
+          rough = mix(rough, 0.3, wet * 0.8);
 
           // Steep rock takes a triplanar normal from whichever rock layer (base or variant) dominates.
           vec3 rockTriplanarNormal = vec3(0.0);
