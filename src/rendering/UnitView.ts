@@ -23,7 +23,7 @@ import {
   type RigAttireTools,
 } from './rigAttire';
 import { limitShadowCasters } from './shadowCasters';
-import { andeanSlingPieces } from './workerAttire';
+import { andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
 import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { heroGarmentPieces } from './heroGarments';
 import { clamp } from '../util/math';
@@ -69,7 +69,17 @@ export class UnitView {
     ctx: BuildContext,
   ) {
     // `Unit.gender` already resolves a tagged commander before the id split.
-    const choice = unitModelAsset(unit.kind, unit.era, ctx.civ.id, unit.id, unit.gender, unit.tag ?? '', ctx.missionId);
+    // Seat 0 is the player; any other seat is the mission's rival, which a civil war dresses apart.
+    const choice = unitModelAsset(
+      unit.kind,
+      unit.era,
+      ctx.civ.id,
+      unit.id,
+      unit.gender,
+      unit.tag ?? '',
+      ctx.missionId,
+      unit.owner !== 0,
+    );
     this.rig = choice ? acquireRig(choice.asset, choice.variant) : null;
     const model = this.rig
       ? this.rig.root
@@ -193,8 +203,11 @@ export class UnitView {
     if (head) {
       const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
       const headdress = commander.headdress ?? 'band';
-      if (headdress !== 'none') {
-        pieces.push([new THREE.TorusGeometry(0.1, 0.014, 6, 20), dark]);
+      // The band is the unit's own headband, fitted to its skull, in the hero's dark tone; the llauto is a fitted
+      // head of its own. A free ring at the head bone sat round the neck, and one at a fixed height floated.
+      if (headdress !== 'none' && headdress !== 'llauto') {
+        tools.show('attire_headband', true);
+        tint('attire_headband', dark);
       }
       if (headdress === 'feathers') {
         for (let i = 0; i < 3; i++) {
@@ -202,6 +215,8 @@ export class UnitView {
           feather.rotateZ((i - 1) * 0.28);
           pieces.push([feather, i % 2 === 0 ? accent : cream]);
         }
+      } else if (headdress === 'llauto') {
+        pieces.push(...incaNobleHeadPieces(!female, accent, cloth));
       } else if (headdress === 'turban') {
         pieces.push([new THREE.CylinderGeometry(0.115, 0.11, 0.1, 12).translate(0, 0.17, 0), accent]);
       }
@@ -233,6 +248,18 @@ export class UnitView {
         mesh.name = 'attire_hero_head';
         tools.enableShadows(mesh);
         head.add(mesh);
+      }
+    }
+    const headPosition = tools.bonePosition('Head');
+    if (commander.ears && headPosition) {
+      const gold = new THREE.MeshStandardMaterial({ color: 0xd8b050, roughness: 0.45, metalness: 0.4 });
+      tools.ownedMaterials.push(gold);
+      const spools = earSpoolGeometry();
+      if (spools) {
+        const mesh = new THREE.Mesh(tools.track(spools), gold);
+        mesh.name = 'attire_hero_ears';
+        tools.enableShadows(mesh);
+        tools.attach('Head', mesh, headPosition.clone());
       }
     }
     const spine = tools.bonePosition('spine_03');
