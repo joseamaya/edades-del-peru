@@ -27,6 +27,8 @@ export type DressingKind =
   | 'loom'
   | 'crate'
   | 'barrel'
+  | 'fishing_net'
+  | 'shell_pile'
   | 'stela'
   | 'offering'
   | 'stone_head'
@@ -270,6 +272,8 @@ const PROP_RADIUS: Record<DressingKind, number> = {
   loom: 0.65,
   crate: 0.46,
   barrel: 0.26,
+  fishing_net: 1.4,
+  shell_pile: 0.55,
   stela: 0.55,
   offering: 0.7,
   stone_head: 0.5,

@@ -223,6 +223,12 @@ function buildProp(p: DressingPlacement, y: number): THREE.BufferGeometry[] {
     case 'barrel':
       barrel(b);
       break;
+    case 'fishing_net':
+      fishingNet(b);
+      break;
+    case 'shell_pile':
+      shellPile(b);
+      break;
     case 'stela':
       stela(b);
       break;
@@ -316,6 +322,23 @@ function dryingRack(b: PartBatch): void {
     const x = (i - 1) * 0.34;
     b.cyl(0.012, 0.012, 0.22, 4, '#d8cfba', x, 0.89, 0);
     b.sphere(0.1, FISH, x, 0.76, 0, 1.7, 0.5, 0.55);
+  }
+}
+
+/** Fallback for the kit's drying net: two posts, the net as a pale panel, mate floats on the line. */
+function fishingNet(b: PartBatch): void {
+  for (const sx of [-1, 1]) b.cyl(0.04, 0.05, 1.15, 5, WOOD, sx * 1.26, 0.55, 0);
+  b.box(2.4, 0.8, 0.02, '#a89c80', 0, 0.6, 0);
+  for (let i = 0; i < 4; i++) b.sphere(0.08, '#c9a560', -0.9 + i * 0.6, 1.02, 0);
+  b.sphere(0.4, '#a89c80', 0.3, 0.03, 0.6, 1.3, 0.2, 0.75);
+}
+
+/** Fallback for the kit's shell heap: a low grey mound flecked with pale shells. */
+function shellPile(b: PartBatch): void {
+  b.sphere(0.5, '#7a7066', 0, 0.02, 0, 1, 0.38, 0.85);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    b.sphere(0.08, i % 2 ? '#3e3c44' : '#ece6da', Math.cos(a) * 0.25, 0.14, Math.sin(a) * 0.2, 1, 0.3, 0.8);
   }
 }
 

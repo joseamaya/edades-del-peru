@@ -56,6 +56,8 @@ BUDGETS = {
     'loom': (650, 220),
     'crate': (420, 180),
     'barrel': (340, 150),
+    'fishing_net': (950, 340),
+    'shell_pile': (700, 200),
 }
 
 CONFIDENCE = {
@@ -70,6 +72,8 @@ CONFIDENCE = {
     'loom': 'inferred',
     'crate': 'assumed',
     'barrel': 'assumed',
+    'fishing_net': 'inferred',
+    'shell_pile': 'inferred',
 }
 
 # COLOR_0 tone per piece: a shared palette still reads as ash-dark stone, raw cotton or a pale gourd.
@@ -91,6 +95,19 @@ TINTS = {
     'crate': {'MAT-Arch_Wood': (0.98, 0.9, 0.78)},
     # Dark hoops over warm staves; the cane tile at this size reads as a bound band, not woven matting.
     'barrel': {'MAT-Arch_Wood': (0.93, 0.78, 0.6), 'MAT-Arch_CaneMat': (0.34, 0.33, 0.31)},
+    # Undyed cotton cord, pale yellow mate floats, grey beach cobbles as sinkers.
+    'fishing_net': {
+        'MAT-Arch_PlasterWhite': (0.5, 0.46, 0.39),
+        'MAT-Arch_Wood': (0.85, 0.78, 0.68),
+        'MAT-Arch_Stone': (0.8, 0.8, 0.82),
+        'MAT-Arch_CaneMat': (1.0, 0.82, 0.48),
+    },
+    # Bleached machas over a dark ash-and-sand core, with the blue-black choro zapato valves.
+    'shell_pile': {
+        'MAT-Arch_PlasterWhite': (1.0, 0.97, 0.92),
+        'MAT-Arch_Stone': (0.42, 0.4, 0.46),
+        'MAT-Arch_Earth': (0.48, 0.44, 0.4),
+    },
 }
 
 # The household pieces are 0.2-1.2 m tall: the shared tiles are re-scaled so the weave, grain and
@@ -430,6 +447,105 @@ def barrel(mats, lod):
     return bm, [mats['wood'], mats['cane']]
 
 
+def fishing_net(mats, lod):
+    """A cotton fishing net hung to dry on a line between two forked posts, mate floats along its head
+    rope and beach-cobble sinkers along its foot, with a second net heaped on the sand. Áspero's nets of
+    cotton, stone weights and mate floats are documented (caral.md, *Áspero, la ciudad pesquera*); drying them
+    on a line on the beach is an inferred use, so the piece is `inferred`."""
+    bm = bmesh.new()
+    cord, wood, stone, gourd = 0, 1, 2, 3
+    rng = random.Random(41)
+    half = 1.2
+    top = 1.02
+    sag = 0.07
+    sides = 5 if lod == 0 else 4
+
+    def head(t):
+        return top - sag * math.sin(math.pi * t)
+
+    def foot(t):
+        # The foot rope hangs lower in the middle, where the net bags towards the sand.
+        return 0.2 - 0.1 * math.sin(math.pi * t)
+
+    for sx in (-1, 1):
+        x = sx * (half + 0.06)
+        timber(bm, (x, 0.0, -0.05), (x + sx * 0.04, 0.0, top + 0.12), 0.045, 0.032, sides, wood)
+        if lod == 0:
+            # The fork that holds the line.
+            timber(bm, (x + sx * 0.04, 0.0, top + 0.08), (x + sx * 0.1, 0.0, top + 0.22), 0.02, 0.014, 4, wood)
+    segs = 6 if lod == 0 else 3
+    for k in range(segs):
+        t0, t1 = k / segs, (k + 1) / segs
+        x0, x1 = -half + t0 * 2 * half, -half + t1 * 2 * half
+        timber(bm, (x0, 0.0, head(t0)), (x1, 0.0, head(t1)), 0.022, 0.022, 4, cord)
+        timber(bm, (x0, 0.01, foot(t0)), (x1, 0.01, foot(t1)), 0.02, 0.02, 4, cord)
+    # Diamond mesh: two sets of diagonal cords between the head and the foot rope.
+    lines = 12 if lod == 0 else 5
+    run = 0.55
+    for k in range(lines + 1):
+        for d in (-1, 1):
+            t_top = k / lines
+            t_bot = t_top + d * run / (2 * half)
+            if not 0.0 <= t_bot <= 1.0:
+                continue
+            x0 = -half + t_top * 2 * half
+            x1 = -half + t_bot * 2 * half
+            # Thicker than a real cord: at the RTS camera a true-to-scale mesh vanishes into the sand.
+            r = 0.016 if lod == 0 else 0.024
+            timber(bm, (x0, 0.0, head(t_top)), (x1, 0.0, foot(t_bot)), r, r, 3, cord)
+    # Mate floats strung along the head rope.
+    floats = 6 if lod == 0 else 3
+    for k in range(floats):
+        t = (k + 0.5) / floats
+        ball(bm, (-half + t * 2 * half, 0.0, head(t) + 0.01), (0.08, 0.07, 0.07), 7 if lod == 0 else 5, 4, 0.1,
+             140 + k, gourd)
+    # Beach-cobble sinkers along the foot rope, resting on the sand.
+    sinkers = 7 if lod == 0 else 3
+    for k in range(sinkers):
+        t = (k + 0.5) / sinkers
+        x = -half + t * 2 * half + rng.uniform(-0.04, 0.04)
+        ball(bm, (x, 0.02, max(0.05, foot(t) - 0.06)), (0.07, 0.06, 0.05), 5 if lod == 0 else 4, 3, 0.25, 160 + k,
+             stone)
+    # A second net heaped on the sand in front, its floats showing on top.
+    ball(bm, (0.3, 0.6, 0.04), (0.5, 0.3, 0.08), 9 if lod == 0 else 6, 4 if lod == 0 else 3, 0.32, 170, cord)
+    if lod == 0:
+        ball(bm, (0.0, 0.72, 0.03), (0.3, 0.2, 0.05), 7, 3, 0.3, 171, cord)
+        for k in range(3):
+            ball(bm, (0.05 + k * 0.25, 0.58 + rng.uniform(-0.1, 0.1), 0.11), (0.075, 0.065, 0.06), 6, 3, 0.1,
+                 180 + k, gourd)
+    return bm, [mats['plaster_early'], mats['wood'], mats['stone'], mats['cane']]
+
+
+def shell_pile(mats, lod):
+    """A heap of discarded shells on the beach: the pale machas and the blue-black choro zapato valves of
+    Áspero's documented diet over a low mound of ash and sand (caral.md). The heap itself is an inferred
+    form of the middens the excavations describe."""
+    bm = bmesh.new()
+    shell, dark, core = 0, 1, 2
+    rng = random.Random(42)
+    ball(bm, (0, 0, 0.02), (0.5, 0.42, 0.2), 10 if lod == 0 else 7, 4 if lod == 0 else 3, 0.14, 190, core)
+    count = 40 if lod == 0 else 10
+    for k in range(count):
+        a = rng.uniform(0, math.tau)
+        r = math.sqrt(rng.uniform(0, 1)) * 0.5
+        x, y = math.cos(a) * r, math.sin(a) * r * 0.82
+        # On the mound's surface: higher towards the centre.
+        z = 0.02 + 0.19 * max(0.0, 1 - (r / 0.5) ** 2) + 0.015
+        choro = k % 3 == 0
+        size = rng.uniform(0.06, 0.085) if not choro else rng.uniform(0.07, 0.1)
+        ball(
+            bm,
+            (x, y, z),
+            (size, size * (0.55 if choro else 0.8), 0.018),
+            5 if lod == 0 else 4,
+            2,
+            0.12,
+            200 + k,
+            dark if choro else shell,
+        )
+    return bm, [mats['plaster_early'], mats['stone'], mats['earth']]
+
+
 ASSETS = {
     'granodiorite': granodiorite,
     'hearth': hearth,
@@ -442,6 +558,8 @@ ASSETS = {
     'loom': loom,
     'crate': crate,
     'barrel': barrel,
+    'fishing_net': fishing_net,
+    'shell_pile': shell_pile,
 }
 
 
