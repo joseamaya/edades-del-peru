@@ -11,7 +11,7 @@
   - Realistas: corregidor **Antonio de Arriaga** (de Tinta, ejecutado el 10 nov 1780); posteriormente el
     visitador **José Antonio de Areche** y el general **José del Valle**.
 - **Contexto histórico**: rebelión contra las reformas borbónicas, el **reparto de mercancías**, la **mita**
-  minera, los **obrajes** y los corregimientos. Túpac Amaru decretó la **libertad de los esclavos**
+  minera, los **obrajes** y los corregimientos. Túpac Amaru ofreció la **libertad a los esclavos** que se unieran a la rebelión
   (16 nov 1780), dos días antes de Sangarará.
 - **Hitos**: captura de Arriaga (4 nov 1780) y su ejecución en la plaza de **Tungasuca**, el propio
   cacicazgo de Túpac Amaru (10 nov); **victoria de Sangarará** (18 nov 1780) sobre la expedición de milicias
@@ -47,41 +47,40 @@
   avituallamiento y el campamento sobre el Cusco están documentados, no su forma. Las oleadas realistas
   son una abstracción del asalto, no una orden de batalla literal. El jugador entrena **milicias**; los
   pocos **fusileros** y los dos jinetes del inicio representan armas y caballos capturados y no se
-  reemplazan. Los realistas de 1780 llevan **tricornio** (el bicornio lo sustituye a finales de los años
-  1790) y su infantería de fuego se llama «Fusilero».
+  reemplazan. Los realistas de 1780 llevan **tricornio** (el bicornio lo sustituye a finales de los años 1790) y su infantería de fuego se llama «Fusilero».
 
 ## Tabla de certeza
 
-| Elemento | Estado | Fuente / nota |
-| --- | --- | --- |
-| Rebelión de Túpac Amaru II (4 nov 1780 – 1781) | Documentado | O'Phelan; Serulnikov; partes y bibliografía. |
-| Captura y ejecución del corregidor Arriaga | Documentado | Se narra; no se escenifica la ejecución. |
-| Abolición de la esclavitud (16 nov 1780) | Documentado | Decreto de Túpac Amaru II. |
-| Victoria de Sangarará (18 nov 1780) | Documentado | Expedición ofensiva de milicias del Cusco (Tiburcio Landa) que acampa en el pueblo y se encierra en la iglesia; la violencia se cuenta en el epílogo, no se premia. |
-| Campaña del Collao y regreso (nov–dic 1780) | Documentado | Las cartas de Micaela le urgen a volver; el retraso permite el socorro. |
-| Socorro de Avilés (entra el 1 ene 1781) | Documentado | Llega **antes** del cerco, no lo rompe. |
-| Cerco del Cusco (2–10/11 ene 1781) | Documentado | La ciudad no cae: deserciones y milicias leales (Pumacahua); los detalles tácticos y las cifras se debaten. |
-| Retirada a Tungasuca (15–17 ene 1781) | Documentado | Langui es el lugar de la captura en abril, no de la retirada de enero. |
-| Ejército de Del Valle y Areche (24 feb 1781) | Documentado | Se cuenta en la victoria y el epílogo. |
-| Checacupe/Combapata y captura en Langui | Documentado | Abril de 1781; cifras aproximadas. |
-| Micaela Bastidas y el avituallamiento | Documentado | Papel central en la organización y la intendencia. |
-| Ramada de víveres en Tungasuca | Inferido | El acopio de víveres está documentado (cartas de Micaela; Stavig; Walker); la ramada y las cargas son una forma plausible. |
-| Línea de pircas y fosos frente al Cusco | Inferido | El campamento rebelde sobre la ciudad está documentado; su traza y sus parapetos no. La línea se dibuja al este de la ciudad por la geometría del mapa. |
-| Diego Cristóbal Túpac Amaru y la continuidad hasta 1783 | Documentado | La rebelión no termina con la ejecución de mayo de 1781. |
-| Ejecución de Túpac Amaru y Micaela (18 may 1781) | Documentado | Se cuenta en el epílogo, fuera de pantalla. |
-| Cifras de tropas | Aproximado | Las fuentes varían; no se muestran como dato duro. |
-| Armas de fuego rebeldes | Documentado en lo general | Unos mil fusiles y cañones pequeños fundidos o capturados; la misión no les da un tren de artillería. |
-| Tricornio realista y «Fusilero» | Documentado | Tricornio reglamentario hacia 1780; fusil de chispa en la infantería. Las milicias del Cusco apenas vestían uniforme: la casaca es una abstracción. |
-| Orientación del mapa | Inferido | Orden noroeste–sureste real (Cusco, Sangarará, Tinta); distancias comprimidas. |
-| Caballería rebelde | Plausible | Documentada en la campaña; el juego la abstrae. |
-| Traza y edificios del Cusco de 1780 | Inferido | La plaza y el templo colonial son una abstracción tipológica. |
-| Oleadas realistas | Abstracción | Representan las salidas de la guarnición y la persecución, no una orden de batalla literal. |
+| Elemento                                                | Estado                    | Fuente / nota                                                                                                                                                       |
+| ------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rebelión de Túpac Amaru II (4 nov 1780 – 1781)          | Documentado               | O'Phelan; Serulnikov; partes y bibliografía.                                                                                                                        |
+| Captura y ejecución del corregidor Arriaga              | Documentado               | Se narra; no se escenifica la ejecución.                                                                                                                            |
+| Abolición de la esclavitud (16 nov 1780)                | Documentado               | Decreto de Túpac Amaru II.                                                                                                                                          |
+| Victoria de Sangarará (18 nov 1780)                     | Documentado               | Expedición ofensiva de milicias del Cusco (Tiburcio Landa) que acampa en el pueblo y se encierra en la iglesia; la violencia se cuenta en el epílogo, no se premia. |
+| Campaña del Collao y regreso (nov–dic 1780)             | Documentado               | Las cartas de Micaela le urgen a volver; el retraso permite el socorro.                                                                                             |
+| Socorro de Avilés (entra el 1 ene 1781)                 | Documentado               | Llega **antes** del cerco, no lo rompe.                                                                                                                             |
+| Cerco del Cusco (2–10/11 ene 1781)                      | Documentado               | La ciudad no cae: deserciones y milicias leales (Pumacahua); los detalles tácticos y las cifras se debaten.                                                         |
+| Retirada a Tungasuca (15–17 ene 1781)                   | Documentado               | Langui es el lugar de la captura en abril, no de la retirada de enero.                                                                                              |
+| Ejército de Del Valle y Areche (24 feb 1781)            | Documentado               | Se cuenta en la victoria y el epílogo.                                                                                                                              |
+| Checacupe/Combapata y captura en Langui                 | Documentado               | Abril de 1781; cifras aproximadas.                                                                                                                                  |
+| Micaela Bastidas y el avituallamiento                   | Documentado               | Papel central en la organización y la intendencia.                                                                                                                  |
+| Ramada de víveres en Tungasuca                          | Inferido                  | El acopio de víveres está documentado (cartas de Micaela; Stavig; Walker); la ramada y las cargas son una forma plausible.                                          |
+| Línea de pircas y fosos frente al Cusco                 | Inferido                  | El campamento rebelde sobre la ciudad está documentado; su traza y sus parapetos no. La línea se dibuja al este de la ciudad por la geometría del mapa.             |
+| Diego Cristóbal Túpac Amaru y la continuidad hasta 1783 | Documentado               | La rebelión no termina con la ejecución de mayo de 1781.                                                                                                            |
+| Ejecución de Túpac Amaru y Micaela (18 may 1781)        | Documentado               | Se cuenta en el epílogo, fuera de pantalla.                                                                                                                         |
+| Cifras de tropas                                        | Aproximado                | Las fuentes varían; no se muestran como dato duro.                                                                                                                  |
+| Armas de fuego rebeldes                                 | Documentado en lo general | Unos mil fusiles y cañones pequeños fundidos o capturados; la misión no les da un tren de artillería.                                                               |
+| Tricornio realista y «Fusilero»                         | Documentado               | Tricornio reglamentario hacia 1780; fusil de chispa en la infantería. Las milicias del Cusco apenas vestían uniforme: la casaca es una abstracción.                 |
+| Orientación del mapa                                    | Inferido                  | Orden noroeste–sureste real (Cusco, Sangarará, Tinta); distancias comprimidas.                                                                                      |
+| Caballería rebelde                                      | Plausible                 | Documentada en la campaña; el juego la abstrae.                                                                                                                     |
+| Traza y edificios del Cusco de 1780                     | Inferido                  | La plaza y el templo colonial son una abstracción tipológica.                                                                                                       |
+| Oleadas realistas                                       | Abstracción               | Representan las salidas de la guarnición y la persecución, no una orden de batalla literal.                                                                         |
 
 ## Fuentes
 
-- O'Phelan Godoy, S. (2021). *La gran rebelión de Túpac Amaru II y la temprana independencia del Perú*.
-- Serulnikov, S. (2010). *Revolution in the Andes: The Age of Túpac Amaru*.
-- Thomson, S. (2002). *We Alone Will Rule: Native Andean Politics in the Age of Insurgency*.
-- Walker, C. F. (2014). *The Tupac Amaru Rebellion*. Harvard University Press, caps. 2–5.
-- Stavig, W. (1999). *The World of Túpac Amaru*. University of Nebraska Press.
+- O'Phelan Godoy, S. (2021). _La gran rebelión de Túpac Amaru II y la temprana independencia del Perú_.
+- Serulnikov, S. (2010). _Revolution in the Andes: The Age of Túpac Amaru_.
+- Thomson, S. (2002). _We Alone Will Rule: Native Andean Politics in the Age of Insurgency_.
+- Walker, C. F. (2014). _The Tupac Amaru Rebellion_. Harvard University Press, caps. 2–5.
+- Stavig, W. (1999). _The World of Túpac Amaru_. University of Nebraska Press.
 - Wikipedia: [Rebelión de Túpac Amaru II](https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_T%C3%BApac_Amaru_II), [Túpac Amaru II](https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_II), [Battle of Sangarará](https://en.wikipedia.org/wiki/Battle_of_Sangarar%C3%A1).

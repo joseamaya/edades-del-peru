@@ -76,7 +76,7 @@ export const CAMPAIGNS: CampaignDef[] = [
     subtitle: 'De la fundación de Lima a Túpac Amaru II',
     description: 'La conquista, el cerco del Cusco, la resistencia de Vilcabamba y la gran rebelión de Túpac Amaru II.',
     summary:
-      'Lima se funda junto al Rímac y resiste el cerco de Quizu Yupanqui. Manco Inca cerca el Cusco y combate en Sacsayhuamán; la resistencia inca sobrevive en Vilcabamba hasta 1572. Dos siglos y medio después, la rebelión de Túpac Amaru II desafía al Virreinato.',
+      'Lima se funda junto al Rímac y resiste el cerco de Quizu Yupanqui. Manco Inca cerca el Cusco y combate en Sacsayhuamán; la resistencia inca sobrevive en Vilcabamba hasta 1572. Dos siglos después, la rebelión de Túpac Amaru II desafía al Virreinato.',
     releasedMissionIds: ['m_lima', 'm_cusco_1536', 'm_vilcabamba', 'm7_tupac_amaru'],
     status: 'available',
     era: '1532 — 1781',

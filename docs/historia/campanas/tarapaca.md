@@ -14,7 +14,7 @@
   oasis de Tarapacá, donde se le une la división de Ríos desde Iquique. El 27 de noviembre, Arteaga divide su
   fuerza en tres columnas: Santa Cruz por las alturas, para cortar la retirada; Ramírez por el fondo de la
   quebrada, contra el pueblo; y Arteaga por el borde, de flanco. Santa Cruz se pierde en la niebla y hacia
-  las 8:00 la división de Cáceres (Zepita y 2 de Mayo) lo ataca en las alturas y le toma sus cuatro Krupp.
+  las 8:00 la división de Cáceres (Zepita y 2 de Mayo) lo ataca en las alturas y le toma sus cañones Krupp (cuatro según algunas fuentes; el número varía).
   Ramírez combate después en el pueblo; las divisiones de Herrera y Dávila llegan desde Pachica en una pausa
   y Ramírez muere en el combate de la tarde.
 - **Hitos**: combate en las alturas y captura de los Krupp; defensa del pueblo; refuerzos de Pachica;
