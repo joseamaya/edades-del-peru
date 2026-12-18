@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 export const RESOURCE_KEYS = ['food', 'wood', 'silver', 'stone'] as const;
 export type ResourceKey = (typeof RESOURCE_KEYS)[number];
 
@@ -216,7 +214,6 @@ export interface PlayerState {
   name: string;
   civ: CivId;
   team: Team;
-  color: THREE.Color;
   colorHex: string;
   isAI: boolean;
   difficulty: number; // 0..1
@@ -232,18 +229,6 @@ export interface PlayerState {
   wonderActive: boolean;
   bonus: CivBonuses;
   stats: { created: number; destroyed: number; military: number; econ: number };
-}
-
-export interface EntityRef {
-  id: number;
-  owner: number;
-  kind: string;
-  pos: THREE.Vector3;
-  radius: number;
-  hp: number;
-  maxHp: number;
-  selected: boolean;
-  dead: boolean;
 }
 
 type EmptyEvent = Record<string, never>;

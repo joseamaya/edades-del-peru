@@ -30,6 +30,7 @@ import { resolveConquest } from '../game/systems/VictorySystem';
 import { areaDamage, resolveAttackDamage, selectAreaTargets, selectNearestTarget } from '../game/systems/CombatSystem';
 import type { SaveData } from '../game/saveTypes';
 import type { RigInstance } from '../rendering/RigInstance';
+import { playerColor } from '../rendering/playerColor';
 import { SHADOW_MAP_SIZE, viewFootprint } from '../rendering/shadowFrame';
 import { OccluderGrid, UnitSilhouette, mayBeOccluded } from '../rendering/UnitSilhouettes';
 
@@ -927,9 +928,9 @@ export class RuntimeController {
         continue;
       }
       if (!s) {
-        const color = this.game.players[u.owner]?.color;
-        if (!color) continue;
-        s = new UnitSilhouette(view.view.group, color);
+        const owner = this.game.players[u.owner];
+        if (!owner) continue;
+        s = new UnitSilhouette(view.view.group, playerColor(owner.colorHex));
         this.silhouettes.set(u.id, s);
       }
       s.setShown(true);
@@ -1235,7 +1236,7 @@ export class RuntimeController {
       u.ctx = this.game.unitContext;
       // show a health bar for selected or damaged units (all owners): makes fights
       // and wounded enemies readable without hovering
-      u.view?.showHealthBar(u.selected || u.hp < u.maxHp, this.game.players[u.owner].color);
+      u.view?.showHealthBar(u.selected || u.hp < u.maxHp, playerColor(this.game.players[u.owner].colorHex));
       u.update(d, t);
       u.unitView?.sync(d, t);
       u.unitView?.updateLod(this.game.camera.camera.position);

@@ -40,7 +40,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/game/**/*.ts', 'src/sim/**/*.ts'],
+    files: ['src/game/**/*.ts', 'src/sim/**/*.ts', 'src/campaign/**/*.ts', 'src/core/types.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -49,6 +49,10 @@ export default tseslint.config(
             {
               group: ['three', 'three/*', 'three/addons/*'],
               message: 'Simulation code must not import Three.js; keep presentation in src/rendering.',
+            },
+            {
+              group: ['**/rendering/*'],
+              message: 'Simulation code must not depend on src/rendering; let render read the sim instead.',
             },
           ],
         },

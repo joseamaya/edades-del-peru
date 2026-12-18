@@ -1,10 +1,13 @@
-import type { ExtrasBody } from '../rendering/WaveExtras';
-
 /** A body this small is a squad, not a formed body with ranks behind it: it gets no extras. */
 export const PLAYER_BODY_MIN = 4;
 
-interface PlayerBody extends ExtrasBody {
+/** Structurally an `ExtrasBody` (`WaveExtras.ts`), so the extras can follow it without the sim importing render. */
+export interface PlayerBody {
   ids: number[];
+  /** Men the body started with. */
+  start: number;
+  /** Seconds since it broke; null while it still stands. */
+  routedFor: number | null;
 }
 
 /**
@@ -22,7 +25,7 @@ interface PlayerBody extends ExtrasBody {
 export class PlayerBodies {
   private list: PlayerBody[] = [];
 
-  get bodies(): readonly Readonly<ExtrasBody>[] {
+  get bodies(): readonly Readonly<PlayerBody>[] {
     return this.list;
   }
 
