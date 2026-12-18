@@ -72,7 +72,7 @@
 
 ## Arquitectura doméstica
 
-La **Vivienda** es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. El **Taller textil** y el **Taller de cerámica** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en el otro. Ninguno es una huaca en miniatura.
+La **Vivienda** es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. Ninguno es una huaca en miniatura.
 
 ## Fuentes
 

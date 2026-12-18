@@ -506,6 +506,12 @@ export interface ObjectiveDef {
    */
   startsAt?: { heritageId: HeritageBuildingId; label: string };
   /**
+   * A workshop action: the building's own panel offers the button and shows its progress, so the
+   * player works the trade from the workshop instead of walking a crew to a ring on the ground.
+   * A `hold` with `workAt` advances while that finished building stands (its upkeep still applies).
+   */
+  workAt?: { buildingKind: BuildingKind; label: string; icon?: string };
+  /**
    * Objectives sharing a group are alternatives: the group is satisfied when
    * any member is (a strategic choice, e.g. assault *or* besiege). Omit for a
    * required objective.

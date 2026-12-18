@@ -47,7 +47,10 @@ records its measured path and the exception in its design document. Acts are seq
   `canal_open`/`canal_closed`, `research`, `supply` (a caravan arrival unloads goods into a centre) and the
   classic `build`/`gather`/`survive`. A `hold` may also
   `consume` a resource per second and a total of `materials` while it advances, so an empty store pauses
-  construction instead of resetting it. Prefer ones that need the mission's mechanic.
+  construction instead of resetting it. A workshop turn (Moche's ceramic, textile and metal batches) is a
+  `hold` with `awaitsCall` and `workAt`: its button and progress live in the workshop's own panel and it
+  advances while the finished workshop stands, with no crew ring on the ground. Prefer ones that need the
+  mission's mechanic.
 - **Monumental project** (Caral's Act III; reuse it for any phased monument): a `gather` with a `stockpile`
   collects the materials in the stores by ordinary gathering (they count at the drop-off); a first `hold`
   with `awaitsCall` and `startsAt` puts «Iniciar construcción» on the monument's card, enabled only once the

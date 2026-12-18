@@ -237,13 +237,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'ceramica',
-        text: 'La cerámica se hace, no solo se construye: lleva dos obreros al taller y hornea una tanda con arcilla y leña. El textil se abre después.',
+        text: 'La cerámica se hace, no solo se construye: selecciona el taller y pulsa «Hornear hornada de cerámica»; consume arcilla y leña. El textil se abre después.',
         gateObjective: 'a3_ceramica_lote',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_ceramica_lote' },
       },
       {
         id: 'textil',
-        text: 'Teje una pieza en el taller textil con dos obreros: la fibra se trabaja allí mismo.',
+        text: 'Teje una pieza en el taller textil desde su panel: la fibra se trabaja allí mismo.',
         gateObjective: 'a3_textil_lote',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_textil_lote' },
       },
@@ -273,7 +273,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'trade',
-        text: 'Abre la Plaza de intercambio y un puesto de trueque. Forma caravanas en la Plaza y llévalas al puesto: cada llegada descarga bienes reales de tus reservas. Después entrega en el núcleo urbano la cerámica, el textil y la pieza de metal.',
+        text: 'Abre la Plaza de intercambio y una segunda plaza como puesto de trueque. Forma caravanas en la Plaza y llévalas al puesto: cada llegada descarga bienes reales de tus reservas. Después entrega en el núcleo urbano la cerámica, el textil y la pieza de metal.',
         gateObjective: 'a4_llevar_comida',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_entregar_bienes' },
       },

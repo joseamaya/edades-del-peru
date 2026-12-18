@@ -4112,12 +4112,13 @@ function buildMocheCenter(b: Builder, size: number): void {
 }
 
 /**
- * A workshop of the urban core: a low-walled yard and a cane ramada over the work floor. Textile and
- * ceramic workshops are documented between the huacas; the props are representative: a backstrap loom
- * and cotton for the weavers, a firing pit and stacked vessels for the potters (Moche pottery was fired
- * in the open, not in kilns).
+ * A workshop of the urban core: a low-walled yard and a cane ramada over the work floor. Textile,
+ * ceramic and metal workshops are documented between the huacas; the props are representative: a
+ * backstrap loom and cotton for the weavers, a firing pit and stacked vessels for the potters (Moche
+ * pottery was fired in the open, not in kilns), and a crucible hearth with hammerstones and worked
+ * sheets for the metalworkers.
  */
-function buildMocheWorkshop(b: Builder, size: number, craft: 'textile' | 'ceramics'): void {
+function buildMocheWorkshop(b: Builder, size: number, craft: 'textile' | 'ceramics' | 'metal'): void {
   const { plaster, footing, cane, wood, dark, earth, red } = mocheColors(b);
   const w = size * 2.0;
   const d = size * 1.7;
@@ -4147,7 +4148,7 @@ function buildMocheWorkshop(b: Builder, size: number, craft: 'textile' | 'cerami
         y: base + 0.12 + (i > 2 ? 0.22 : 0),
         z: rz - 0.3 + i * 0.22,
       });
-  } else {
+  } else if (craft === 'ceramics') {
     // Firing pit with ash and fuel, and vessels waiting to be fired.
     b.cyl(0.55, 0.6, 0.12, 12, footing, { x: w * 0.18, y: base + 0.06, z: d * 0.22, tex: 'fieldstone' });
     b.cyl(0.45, 0.45, 0.13, 12, dark, { x: w * 0.18, y: base + 0.07, z: d * 0.22 });
@@ -4155,6 +4156,29 @@ function buildMocheWorkshop(b: Builder, size: number, craft: 'textile' | 'cerami
       domesticJar(b, -w * 0.3 + (i % 3) * 0.34, rz - 0.2 + Math.floor(i / 3) * 0.4, 0.13, 0.34, earth, base);
     }
     b.box(0.3, 0.18, 0.3, earth, { x: w * 0.3, y: base + 0.09, z: rz, tex: 'dirt' });
+  } else {
+    // Metal workshop: a low hearth with a ceramic crucible, hammerstones on a bench and worked sheets.
+    domesticHearth(b, w * 0.2, d * 0.2, footing, base, 0.3);
+    b.cyl(0.16, 0.13, 0.22, 8, earth, { x: w * 0.2, y: base + 0.11, z: d * 0.2, tex: 'dirt' });
+    b.box(0.9, 0.28, 0.7, plaster, { x: -w * 0.28, y: base + 0.14, z: rz, tex: undefined });
+    for (let i = 0; i < 3; i++) {
+      b.box(0.3, 0.03, 0.22, '#b07a3a', {
+        x: -w * 0.28 + (i - 1) * 0.22,
+        y: base + 0.3,
+        z: rz - 0.12 + i * 0.12,
+        tex: 'metalWarm',
+      });
+    }
+    b.box(0.2, 0.12, 0.2, wood, { x: -w * 0.28, y: base + 0.34, z: rz + 0.24, tex: 'wood' });
+    for (let i = 0; i < 2; i++) {
+      b.cyl(0.09, 0.11, 0.12, 6, footing, {
+        x: w * 0.3,
+        y: base + 0.06,
+        z: rz - 0.1 + i * 0.24,
+        tex: 'fieldstone',
+      });
+    }
+    b.box(0.24, 0.05, 0.34, '#8a6a4a', { x: w * 0.3, y: base + 0.02, z: rz + 0.24, tex: 'metalDark' });
   }
   b.group.name = `moche_workshop_${craft}`;
 }
@@ -4367,7 +4391,9 @@ function buildCivDomestic(b: Builder, type: string): boolean {
               ? 'refinery'
               : type.startsWith('market_')
                 ? 'market'
-                : null;
+                : type.startsWith('arsenal_')
+                  ? 'arsenal'
+                  : null;
   if (!role) return false;
   switch (b.civId) {
     case CivId.CHAVIN:
@@ -4383,6 +4409,7 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       else if (role === 'mill') buildMocheDepot(b, 1.9);
       else if (role === 'sawmill') buildMocheWorkshop(b, 1.9, 'textile');
       else if (role === 'smelter') buildMocheWorkshop(b, 1.9, 'ceramics');
+      else if (role === 'arsenal') buildMocheWorkshop(b, 1.9, 'metal');
       else return false;
       return true;
     case CivId.WARI: {
@@ -4395,7 +4422,9 @@ function buildCivDomestic(b: Builder, type: string): boolean {
         refinery: [2.2, 'stone'],
         smelter: [2.1, 'metal'],
       };
-      const [size, use] = plan[role];
+      const entry = plan[role];
+      if (!entry) return false;
+      const [size, use] = entry;
       buildWariPatioGroup(b, size, use);
       return true;
     }

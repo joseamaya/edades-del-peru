@@ -208,14 +208,18 @@ describe('Moche model mission', () => {
     build(game, BuildingKind.SMELTER, 1);
     tick(mission, 2);
     expect(mission.getObjectiveState('a3_taller_ceramica')).toBe('completed');
-    expect(mission.getObjectiveState('a3_ceramica_lote')).toBe('activo');
+    // The firing is an action of the workshop's own panel: it waits for the call, then runs there.
+    expect(mission.getObjectiveState('a3_ceramica_lote')).toBe('pendiente');
+    expect(mission.workTurnsAt(BuildingKind.SMELTER).map(({ def }) => def.id)).toEqual(['a3_ceramica_lote']);
+    expect(mission.activateObjective('a3_ceramica_lote')).toBe(true);
     tick(mission, 16);
     expect(mission.getObjectiveState('a3_ceramica_lote')).toBe('completed');
     expect(mission.getObjectiveState('a3_taller_textil')).toBe('activo');
     expect(mission.isBuildingUnlocked(BuildingKind.SAWMILL)).toBe(true);
     build(game, BuildingKind.SAWMILL, 1);
     tick(mission, 2);
-    expect(mission.getObjectiveState('a3_textil_lote')).toBe('activo');
+    expect(mission.getObjectiveState('a3_textil_lote')).toBe('pendiente');
+    expect(mission.activateObjective('a3_textil_lote')).toBe(true);
     tick(mission, 13);
     expect(mission.getObjectiveState('a3_textil_lote')).toBe('completed');
     // The city grows: its houses bring the second acequia and the southern fields.
@@ -260,6 +264,12 @@ describe('Moche model mission', () => {
     tick(mission, 2);
     expect(mission.getObjectiveState('a4_puesto_sierra')).toBe('completed');
     expect(mission.getObjectiveState('a4_llevar_comida')).toBe('activo');
+    // The optional sierra episode opens too, but the required caravan goal keeps the focus and the ring.
+    expect(MOCHE.objectives.find((o) => o.id === 'bonus_frontera')?.optional).toBe(true);
+    // The caravan goal draws its own ring, so the focused goal is a required one, never the bonus.
+    expect(mission.hasGroundMarker('a4_llevar_comida')).toBe(true);
+    const focused = MOCHE.objectives.find((o) => o.id === mission.focusedObjectiveId());
+    expect(focused?.optional).not.toBe(true);
     build(game, BuildingKind.ARSENAL, 1);
     tick(mission, 19);
     expect(mission.getObjectiveState('a4_metal_lote')).toBe('completed');

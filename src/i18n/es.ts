@@ -266,6 +266,7 @@ export const es = {
   'hud.building.sell': 'Vender {resource}',
   'hud.building.silver': '{amount} plata',
   'hud.building.replant': 'Replantar',
+  'hud.building.workTurnLocked': 'Termina antes la obra que abre este taller',
   'hud.build.missing': 'Falta: {list}',
   'hud.building.house': 'Vivienda',
   'hud.building.farm': 'Chacra',
