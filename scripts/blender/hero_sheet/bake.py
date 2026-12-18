@@ -157,7 +157,19 @@ def main():
     color = np.zeros((N, N, 3), np.float32)
     weight = np.zeros((N, N), np.float32)
     seen = wsum > 1e-6
-    color[ys[seen], xs[seen]] = (acc[seen] / wsum[seen][:, None]).astype(np.float32)
+    texel_color = acc / np.maximum(wsum, 1e-9)[:, None]
+    # The hands are the base's thin open hands, narrower than the sheet's drawn hands: the views project the
+    # sleeve, the garment or the background onto their backs. They take one skin tone instead, the median of
+    # what the views gave the hands (mostly skin), so a stray patch cannot smear across the fingers.
+    hand_cols = [i for i, n in enumerate(names) if n.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]
+    hand_share = (W[:, hand_cols].sum(1)[vi] * bary).sum(1)
+    on_hand = (hand_share > 0.5) & ~open_mask
+    if (on_hand & seen).sum() > 50:
+        skin = np.median(texel_color[on_hand & seen], axis=0)
+        texel_color[on_hand] = skin
+        seen = seen | on_hand
+        print('hand skin', np.round(skin, 3), int(on_hand.sum()))
+    color[ys[seen], xs[seen]] = texel_color[seen].astype(np.float32)
     weight[ys[seen], xs[seen]] = 1.0
     print('coverage', round(seen.mean(), 3))
     filled = push_pull(color, weight)

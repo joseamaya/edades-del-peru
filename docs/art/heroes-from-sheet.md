@@ -145,14 +145,15 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 ## 6. Limits
 
 - **Base bodies** live in `art-src/heroes/` and are frozen: a hero's GLB must not change because another
-  asset was retouched. `hero_base_m.glb` is a byte copy of `manco_capac_hero.glb` as of 2026-12-17 (its Killke
+  asset was retouched. `hero_base_m.glb` is a byte copy of `manco_capac_hero.glb` as of 2026-12-18 (its `Body_m` replaced by the `yarn models:hero` body with the region-weighted simplification and the fingers following the hand; the garments stay those of the shipped asset, whose wrap predates the workers' longer one) (its Killke
   attire is dropped by `base.drop_prefixes`). `hero_base_f.glb` is the heroine base: the CC0 female body,
   long hair, eyes and brows on the same 65-bone skeleton with the six hero clips, proportion-baked like the
   male (`yarn models:hero-base-f`). For a heroine set
   `"base": {"glb": "art-src/heroes/hero_base_f.glb", "body": "Body_f", "hair": "Hair_f",
 "drop_prefixes": ["Eyes_", "Eyebrows_", "Icosphere"]}`; the skeleton is shared, so the proportion and
   stance values start from the male ones and are tuned to the sheet as usual.
-- **Hands and feet** keep the base shapes; the sheet only paints them.
+- **Hands and feet** keep the base shapes; the sheet only paints them. The hands take one skin tone, the median
+  the views give them (`bake.py`), so the sleeve or the background projected onto their backs does not show.
 - **Unseen surfaces** (under the arms, inside open garments) get colour from their neighbours.
 - **Big silhouette pieces** (hats with brims, ponchos, capes, armour) need a new builder in `extras.py`.
 
@@ -162,22 +163,22 @@ Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/mi
 model would be seen. Budget on 2026-12-17, with Manco: rigged characters 5.64 of 10 MB and `dist` 40.23 of 44 MB, so about six
 more heroes at this size fit before the character cap.
 
-| Mission              | Tagged figures                                          |
-| -------------------- | ------------------------------------------------------- |
+| Mission              | Tagged figures                                            |
+| -------------------- | --------------------------------------------------------- |
 | `m_tambotoco`        | Ayar Manco (has `manco_capac_hero`), the other seven Ayar |
-| `m5_yahuar_pampa`    | Cusi Yupanqui                                           |
-| `m6_chimu_inca`      | Túpac Yupanqui                                          |
-| `m6b_guerra_civil`   | Quizquiz                                                |
-| `m_lima`             | Pizarro                                                 |
-| `m_cusco_1536`       | Manco Inca (done)                                       |
-| `m_vilcabamba`       | Curi Paucar                                             |
-| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                 |
-| `m_junta_cusco`      | Pumacahua, Melgar                                       |
-| `m_lima_1821`        | San Martín                                              |
-| `m_real_felipe`      | Salom                                                   |
-| `m8_independencia`   | Miller                                                  |
-| `m_miraflores`       | Cáceres                                                 |
-| `m9_guerra_pacifico` | Bolognesi                                               |
+| `m5_yahuar_pampa`    | Cusi Yupanqui                                             |
+| `m6_chimu_inca`      | Túpac Yupanqui                                            |
+| `m6b_guerra_civil`   | Quizquiz                                                  |
+| `m_lima`             | Pizarro                                                   |
+| `m_cusco_1536`       | Manco Inca (done)                                         |
+| `m_vilcabamba`       | Curi Paucar                                               |
+| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                   |
+| `m_junta_cusco`      | Pumacahua, Melgar                                         |
+| `m_lima_1821`        | San Martín                                                |
+| `m_real_felipe`      | Salom                                                     |
+| `m8_independencia`   | Miller                                                    |
+| `m_miraflores`       | Cáceres                                                   |
+| `m9_guerra_pacifico` | Bolognesi                                                 |
 
 Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
 rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers
