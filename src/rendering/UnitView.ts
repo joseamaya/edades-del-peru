@@ -154,6 +154,30 @@ export class UnitView {
       tools.enableShadows(mesh);
       tools.attach(`upperarm_${side}`, mesh, shoulder.clone());
     }
+    // A command sash across the coat and a plume on the hat, both in the accent: from the RTS camera the
+    // chevrons alone did not tell the commander from the line.
+    const spine = tools.bonePosition('spine_03');
+    if (spine) {
+      const sash = mergeColoredGeometry([
+        // Outside the coat's yoke (its chest is ~0.21 in front of the spine, its back ~0.11 behind).
+        [new THREE.BoxGeometry(0.09, 0.56, 0.025).rotateZ(-0.6).translate(0, -0.06, 0.228), accent],
+        [new THREE.BoxGeometry(0.09, 0.56, 0.025).rotateZ(-0.6).translate(0, -0.06, -0.13), accent],
+      ]);
+      if (sash) {
+        const mesh = new THREE.Mesh(tools.track(sash), vertexMaterial(0.05));
+        mesh.name = 'attire_field_sash';
+        tools.attach('spine_03', mesh, spine.clone());
+      }
+    }
+    const head = tools.bonePosition('Head');
+    if (head && commander.headwear === 'bicorne') {
+      const plume = mergeColoredGeometry(fieldPlumePieces(accent));
+      if (plume) {
+        const mesh = new THREE.Mesh(tools.track(plume), vertexMaterial(0.05));
+        mesh.name = 'attire_field_plume';
+        tools.attach('Head', mesh, head.clone());
+      }
+    }
     this.rig?.setClipOverride('attack', 'Sword_Regular_A');
     if (this.rig) limitShadowCasters(this.rig.root);
   }
@@ -185,6 +209,13 @@ export class UnitView {
       bone.attach(mesh);
       tools.enableShadows(mesh);
     };
+    // A montonero commander (Pumacahua) already wears the poncho: it takes the accent instead of a cape.
+    const poncho = root.getObjectByName('attire_montonero_poncho') as THREE.Mesh | undefined;
+    if (poncho?.isMesh) {
+      const ponchoMaterial = tools.material(accent.getHex(), 0.9);
+      poncho.material = ponchoMaterial;
+      return;
+    }
     const clothMaterial = tools.material(accent.getHex(), 0.9);
     clothMaterial.side = THREE.DoubleSide;
     // Open at the front, hanging from the shoulders over the horse's croup.
@@ -196,16 +227,7 @@ export class UnitView {
     cape.name = 'attire_field_cape';
     place(spine, cape);
     if (head) {
-      const plume: [THREE.BufferGeometry, THREE.Color][] = [];
-      // Feathers swept back from the morion's comb, not standing up like a spike.
-      for (let i = 0; i < 3; i++) {
-        const length = 0.34 - i * 0.04;
-        const feather = new THREE.ConeGeometry(0.045, length, 6);
-        feather.translate(0, length / 2, 0).scale(1, 1, 0.55);
-        feather.rotateX(-1.15 - i * 0.2).rotateZ((i - 1) * 0.18);
-        plume.push([feather.translate(0, 0.29, 0.02 - i * 0.02), i === 1 ? new THREE.Color(0xe8e0d0) : accent]);
-      }
-      const merged = mergeColoredGeometry(plume);
+      const merged = mergeColoredGeometry(fieldPlumePieces(accent));
       if (merged) {
         const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
         tools.ownedMaterials.push(material);
@@ -626,4 +648,19 @@ export class UnitView {
     this.heroAttire?.dispose();
     this.heroAttire = null;
   }
+}
+
+/** Three feathers swept back from the top of a morion or bicorn, in the commander's accent and white. */
+function fieldPlumePieces(accent: THREE.Color): [THREE.BufferGeometry, THREE.Color][] {
+  const plume: [THREE.BufferGeometry, THREE.Color][] = [];
+  // Feathers swept back from the crown, not standing up like a spike.
+  for (let i = 0; i < 3; i++) {
+    const length = 0.34 - i * 0.04;
+    const feather = new THREE.ConeGeometry(0.045, length, 6);
+    feather.translate(0, length / 2, 0).scale(1, 1, 0.55);
+    feather.rotateX(-1.15 - i * 0.2).rotateZ((i - 1) * 0.18);
+    // Rooted at the top of the crown (a bicorn rises to ~0.35 over the head bone), so it clears the hat.
+    plume.push([feather.translate(0, 0.335, 0.0 - i * 0.02), i === 1 ? new THREE.Color(0xe8e0d0) : accent]);
+  }
+  return plume;
 }

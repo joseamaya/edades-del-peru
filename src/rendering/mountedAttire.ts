@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
 import { MOUNTED_SPECS, isMountedVariant, type MountedRigVariant } from '../model/defs/mountedCharacters';
 import type { RigInstance } from './RigInstance';
-import { createRigAttireTools, mergeColoredGeometry } from './rigAttire';
+import { createRigAttireTools, mergeColoredGeometry, type RigAttireTools } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
 import type { RigVariantHandle } from './rigVariants';
 
@@ -18,6 +18,9 @@ export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant> = {
   mounted_republica: 'republica_soldier_m',
   mounted_chile: 'chile_soldier_m',
   mounted_rebelde: 'rebelde_soldier_m',
+  // The montonero rides in the patriot civilian's shirt, breeches and felt hat; the poncho and lance are
+  // added on the seat (`dressMontonero`).
+  mounted_montonera: 'patriotas_scout_m',
 };
 
 /**
@@ -101,6 +104,7 @@ export function dressMounted(rig: RigInstance, variant: RigVariant): RigVariantH
 
   const rider = seatRider(rig, MOUNTED_RIDER_VARIANTS[variant]);
   if (!rider) return { dispose };
+  if (variant === 'mounted_montonera') dressMontonero(tools, rider.root);
 
   return {
     setTask(state: RigClipState) {
@@ -153,6 +157,7 @@ function addSaddle(tools: ReturnType<typeof createRigAttireTools>, trim: number)
 }
 
 interface SeatedRider {
+  readonly root: THREE.Object3D;
   setState(state: RigClipState): void;
   update(dt: number): void;
   die(): void;
@@ -210,6 +215,7 @@ function seatRider(mount: RigInstance, riderVariant: RigVariant): SeatedRider | 
   apply();
 
   return {
+    root: rider.root,
     setState(next) {
       if (dead) return;
       // The horse walks, trots and gallops; the rider sits still on it and only draws for the attack.
@@ -229,6 +235,60 @@ function seatRider(mount: RigInstance, riderVariant: RigVariant): SeatedRider | 
       rider.dispose();
     },
   };
+}
+
+/** Madder-red montonero poncho with undyed warp stripes; a presentation abstraction, not a documented garment. */
+const MONTONERO_PONCHO = 0x8a3a26;
+
+/**
+ * The montonero's kit on the seated civilian rider: a poncho over the shoulders and a long lance with a small
+ * red-and-white pennant held upright in the right hand. The pieces take the rider's frame (it sits turned on
+ * the mount) and ride on its bones, so the seat and the gallop carry them.
+ */
+function dressMontonero(tools: RigAttireTools, riderRoot: THREE.Object3D): void {
+  riderRoot.updateMatrixWorld(true);
+  const quaternion = riderRoot.getWorldQuaternion(new THREE.Quaternion());
+  const scale = riderRoot.getWorldScale(new THREE.Vector3());
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+  tools.ownedMaterials.push(material);
+  const place = (boneName: string, parts: [THREE.BufferGeometry, THREE.Color][], name: string): void => {
+    const bone = riderRoot.getObjectByName(boneName);
+    const merged = mergeColoredGeometry(parts);
+    if (!bone || !merged) return;
+    const mesh = new THREE.Mesh(tools.track(merged), material);
+    mesh.name = name;
+    bone.getWorldPosition(mesh.position);
+    mesh.quaternion.copy(quaternion);
+    mesh.scale.copy(scale);
+    mesh.updateMatrixWorld(true);
+    bone.attach(mesh);
+  };
+  const cream = new THREE.Color(0xd8c39c);
+  // Over the shirt and the arms' roots, wide enough to read from the RTS camera.
+  const poncho = new THREE.CylinderGeometry(0.15, 0.4, 0.58, 16, 1, false);
+  poncho.scale(1, 1, 0.78).translate(0, 0.0, 0.02);
+  const ponchoParts: [THREE.BufferGeometry, THREE.Color][] = [[poncho, new THREE.Color(MONTONERO_PONCHO)]];
+  for (const x of [-0.1, 0.1]) {
+    for (const z of [1, -1]) {
+      ponchoParts.push([
+        new THREE.BoxGeometry(0.035, 0.52, 0.01).rotateX(-z * 0.38).translate(x * 1.15, -0.01, 0.02 + z * 0.205),
+        cream,
+      ]);
+    }
+  }
+  place('spine_03', ponchoParts, 'attire_montonero_poncho');
+  const wood = new THREE.Color(0x6b4a2f);
+  const steel = new THREE.Color(0xb9c0c6);
+  place(
+    'hand_r',
+    [
+      [new THREE.CylinderGeometry(0.016, 0.02, 2.6, 6).translate(0, 0.6, 0), wood],
+      [new THREE.ConeGeometry(0.03, 0.22, 6).translate(0, 2.0, 0), steel],
+      [new THREE.BoxGeometry(0.005, 0.1, 0.16).translate(0, 1.8, -0.08), new THREE.Color(0xc8302a)],
+      [new THREE.BoxGeometry(0.006, 0.05, 0.16).translate(0, 1.8, -0.08), new THREE.Color(0xe8e0d0)],
+    ],
+    'attire_montonero_lance',
+  );
 }
 
 /** Rotations applied after the clip, in the rider's space; bases restored before each mixer update. */

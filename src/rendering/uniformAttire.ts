@@ -24,6 +24,8 @@ import { HEAD_FIT } from './workerAttire';
 
 export { EARLY_SPANISH_COAT };
 
+/** The white crossbelts sit on the coat's yoke, whose chest is ~0.21 in front of the spine bone. */
+const CROSSBELT_Z = 0.218;
 /** Undyed grey-brown wool of the friar's habit, cowl and sleeves. */
 const FRIAR_HABIT = 0x6a5a48;
 /** The knotted cord at the friar's waist. */
@@ -57,8 +59,20 @@ export function dressUniform(
   const weaponKind = postColonialWeaponFor(role, spec.weapon, variant.startsWith('rebelde_'));
   const rebel = variant.startsWith('rebelde_');
   const missionary = role === 'missionary';
-  const coatColor = missionary ? FRIAR_HABIT : earlySpanish ? EARLY_SPANISH_COAT : spec.coat;
-  const trouserColor = earlySpanish ? EARLY_SPANISH_TROUSERS : spec.trousers;
+  // Workers and scouts wear civilian clothes where the side declares them, not the army's coat colour.
+  const plainClothes = (role === 'worker' || role === 'scout') && !earlySpanish;
+  const coatColor = missionary
+    ? FRIAR_HABIT
+    : plainClothes && spec.civilianCoat !== undefined
+      ? spec.civilianCoat
+      : earlySpanish
+        ? EARLY_SPANISH_COAT
+        : spec.coat;
+  const trouserColor = earlySpanish
+    ? EARLY_SPANISH_TROUSERS
+    : plainClothes && spec.civilianLower !== undefined
+      ? spec.civilianLower
+      : spec.trousers;
   const tools = createRigAttireTools(root);
   const { track, material, tint, show, bonePosition, attach, dispose } = tools;
 
@@ -432,15 +446,24 @@ export function dressUniform(
       const crown = new THREE.SphereGeometry(hatCrownRadius, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
       crown.scale(1, (hatTop - hatBase) / hatCrownRadius, 1.08);
       crown.translate(0, hatBase, fit.centreZ * 0.5);
-      mergeGear(
-        [
-          [brim, spec.hatColor],
-          [crown, spec.hatColor],
-        ],
-        'Head',
-        headPos,
-        'attire_post_bicorn',
-      );
+      const bicornParts: [THREE.BufferGeometry, number][] = [
+        [brim, spec.hatColor],
+        [crown, spec.hatColor],
+      ];
+      if (spec.cockade) {
+        // The side's cockade at the front of the crown, where the RTS camera sees it.
+        const front = hatCrownRadius * 1.08 + fit.centreZ * 0.5;
+        const cockadeY = hatBase + (hatTop - hatBase) * 0.4;
+        bicornParts.push([
+          new THREE.CylinderGeometry(0.04, 0.04, 0.012, 14).rotateX(Math.PI / 2).translate(0, cockadeY, front),
+          spec.cockade[0],
+        ]);
+        bicornParts.push([
+          new THREE.CylinderGeometry(0.02, 0.02, 0.014, 10).rotateX(Math.PI / 2).translate(0, cockadeY, front + 0.003),
+          spec.cockade[1],
+        ]);
+      }
+      mergeGear(bicornParts, 'Head', headPos, 'attire_post_bicorn');
     } else if (spec.hat === 'tricorn') {
       // The 1780 cocked hat: from the RTS camera the read is a three-pointed brim, one point forward
       // (+z is the face) and two behind, its sides bowed in toward a low crown. The cocked points are
@@ -513,10 +536,23 @@ export function dressUniform(
     if (weaponKind === 'musket') {
       const strapAngle = 0.62;
       const strapCenter = { x: 0.02, y: -0.05 };
+      // The later realista line wears its two white crossbelts (cartridge box and bayonet) instead of the
+      // single dark bandolier.
+      const strapColor = spec.crossbelts ? 0xe8e4d8 : 0x2a1e16;
       torsoParts.push([
-        new THREE.BoxGeometry(0.055, 0.5, 0.02).rotateZ(strapAngle).translate(strapCenter.x, strapCenter.y, 0.14),
-        0x2a1e16,
+        new THREE.BoxGeometry(0.055, 0.5, 0.02)
+          .rotateZ(strapAngle)
+          .translate(strapCenter.x, strapCenter.y, spec.crossbelts ? CROSSBELT_Z : 0.14),
+        strapColor,
       ]);
+      if (spec.crossbelts) {
+        torsoParts.push([
+          new THREE.BoxGeometry(0.055, 0.5, 0.02)
+            .rotateZ(-strapAngle)
+            .translate(-strapCenter.x, strapCenter.y, CROSSBELT_Z + 0.004),
+          strapColor,
+        ]);
+      }
       // The powder flasks follow the strap instead of a loose vertical column; the earlier row read as
       // oversized buttons on the chest.
       for (let i = 0; i < 5; i++) {
@@ -530,6 +566,17 @@ export function dressUniform(
               0.155,
             ),
           0xb08a3a,
+        ]);
+      }
+    }
+    if (spec.crossbelts && weaponKind !== 'musket') {
+      // The line infantry's white crossbelts, on the sword-armed soldier too.
+      for (const side of [1, -1]) {
+        torsoParts.push([
+          new THREE.BoxGeometry(0.055, 0.5, 0.02)
+            .rotateZ(side * 0.62)
+            .translate(side * 0.02, -0.05, CROSSBELT_Z + side * 0.003),
+          0xe8e4d8,
         ]);
       }
     }
@@ -780,6 +827,7 @@ const SCOUT_HAT = 0x2a2018;
  */
 function civilianSkirtColor(earlySpanish: boolean, rebel: boolean, trousers: number): number {
   if (rebel) return 0x4a2430;
+  // `trousers` is already the side's civilian lower colour where it declares one.
   if (earlySpanish) return 0x2f3340;
   return trousers;
 }

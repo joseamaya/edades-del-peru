@@ -162,9 +162,10 @@ describe('unique units', () => {
       asset: 'mounted_rig',
       variant: 'mounted_realistas',
     });
+    // The montonera is irregular horse: its own civilian rider with poncho and lance, not the line's coat.
     expect(unitModelAsset(UnitKind.PATRIOTA_MONTONERA, Era.REPUBLIC, CivId.PATRIOTAS, 2)).toEqual({
       asset: 'mounted_rig',
-      variant: 'mounted_patriotas',
+      variant: 'mounted_montonera',
     });
     expect(unitModelAsset(UnitKind.REPUBLICA_DEFENSOR, Era.REPUBLIC, CivId.REPUBLIC, 2)).toEqual({
       asset: 'human_base',

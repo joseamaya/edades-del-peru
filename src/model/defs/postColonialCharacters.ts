@@ -38,6 +38,14 @@ export interface PostColonialSpec {
   hatColor: number;
   weapon: PostColonialFirearm;
   sidearm: 'sword' | 'none';
+  /** The worker's and scout's shirt: civilians do not wear the army's coat colour. */
+  civilianCoat?: number;
+  /** The civilian man's breeches and the civilian woman's skirt. */
+  civilianLower?: number;
+  /** A white crossbelt pair over the coat of the armed roles. */
+  crossbelts?: boolean;
+  /** Cockade on the bicorn: outer ring and centre. */
+  cockade?: readonly [number, number];
 }
 
 /**
@@ -58,6 +66,9 @@ export function postColonialWeaponFor(
   if (role === 'soldier') return rebelde ? 'spear' : 'sword';
   return weapon;
 }
+
+/** The 1810–1826 realista line's white breeches. */
+export const REALISTA_LINE_TROUSERS = 0xd8d2c4;
 
 /** Bicorn colour shared with the patriotas; the late realistas (and the 1780 tricorn) are the same dark felt. */
 export const REALISTA_BICORN_HAT_COLOR = 0x2b2f36;
@@ -88,6 +99,9 @@ export const POST_COLONIAL_SPECS: Record<PostColonialCulture, PostColonialSpec> 
     hatColor: 0x8a8f94,
     weapon: 'musket',
     sidearm: 'sword',
+    // Civilians of the realista side: a grey-green homespun shirt over dark breeches or skirt.
+    civilianCoat: 0x5e6660,
+    civilianLower: 0x3a3328,
   },
   patriotas: {
     civ: CivId.PATRIOTAS,
@@ -98,6 +112,10 @@ export const POST_COLONIAL_SPECS: Record<PostColonialCulture, PostColonialSpec> 
     hatColor: 0x2b2f36,
     weapon: 'musket',
     sidearm: 'none',
+    // The red-and-white cockade of the 1820 Peruvian flag; civilians in undyed linen over dark breeches.
+    cockade: [0xc8302a, 0xe8e0d0],
+    civilianCoat: 0xd8ccb0,
+    civilianLower: 0x3a3a46,
   },
   republica: {
     civ: CivId.REPUBLIC,
@@ -132,7 +150,17 @@ export function postColonialSpecForVariant(variant: string): PostColonialSpec | 
   if (!culture) return null;
   const spec = POST_COLONIAL_SPECS[culture];
   if (variant.startsWith('realistas_bicorn_')) {
-    return { ...spec, hat: 'bicorn', hatColor: REALISTA_BICORN_HAT_COLOR };
+    // The 1810–1826 realista line: white breeches and white crossbelts, and the red Spanish cockade, so it
+    // reads apart from the patriots' blue at the RTS zoom. Both armies wore blue coats; the white legs and
+    // belts are a presentation choice from the period's line infantry, not a regimental reconstruction.
+    return {
+      ...spec,
+      hat: 'bicorn',
+      hatColor: REALISTA_BICORN_HAT_COLOR,
+      trousers: REALISTA_LINE_TROUSERS,
+      crossbelts: true,
+      cockade: [0xc8302a, 0xc8302a],
+    };
   }
   if (variant.startsWith('realistas_tricorn_')) {
     return { ...spec, hat: 'tricorn', hatColor: REALISTA_BICORN_HAT_COLOR };
