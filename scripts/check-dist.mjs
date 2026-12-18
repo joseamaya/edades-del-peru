@@ -4,10 +4,10 @@ import zlib from 'node:zlib';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
-// 44 MB since ADR 0013 (category caps below; 40 MB in ADR 0009, 28 MB in ADR 0008, 25 MB before).
+// Proposed ADR 0013 limits are currently enforced here pending the project author's decision.
+// The earlier accepted limits were 40 MB in ADR 0009 and 28 MB in ADR 0008.
 const TOTAL_LIMIT = 44 * 1024 * 1024;
-// ADR 0013: architecture kit pieces and rigged characters each get their own cap, so neither eats the other's
-// room; a hero GLB has its own per-file cap.
+// Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
 const KIT_LIMIT = 12.5 * 1024 * 1024;
 const CHARACTER_LIMIT = 10 * 1024 * 1024;
 const HERO_FILE_LIMIT = 1.5 * 1024 * 1024;
@@ -15,6 +15,7 @@ const HERO_FILE_LIMIT = 1.5 * 1024 * 1024;
 const FILE_WARN = 900;
 const FILE_LIMIT = 950;
 const KIT_PIECE = /_lod[01]-[^/]+\.glb$/;
+const HERO_MODEL = /_hero(?:-[^/]+)?\.glb$/;
 const ENTRY_GZIP_LIMIT = 600 * 1024;
 const REQUIRED_FILES = [
   'LICENSE',
@@ -110,7 +111,14 @@ if (characterBytes > CHARACTER_LIMIT) {
   console.error(`  over budget by ${mb(characterBytes - CHARACTER_LIMIT)} MB`);
   failed = true;
 }
-for (const file of characters.filter((f) => /_hero-[^/]+\.glb$/.test(f))) {
+const heroes = characters.filter((file) => HERO_MODEL.test(file));
+if (heroes.length === 0) {
+  console.error(
+    'no hero GLB files found in dist (expected names ending in _hero.glb, optionally followed by a Vite hash)',
+  );
+  failed = true;
+}
+for (const file of heroes) {
   const size = fs.statSync(file).size;
   if (size > HERO_FILE_LIMIT) {
     console.error(`hero ${path.basename(file)}: ${mb(size)} MB (limit ${mb(HERO_FILE_LIMIT)} MB per hero)`);

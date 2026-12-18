@@ -331,7 +331,7 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.SMELTER]: 'a3_taller_ceramica',
     [BuildingKind.SAWMILL]: 'a3_taller_textil',
     [BuildingKind.BARRACKS]: 'a4_renovacion',
-    [BuildingKind.ARSENAL]: 'a4_metal_lote',
+    [BuildingKind.ARSENAL]: 'a4_renovacion',
     [BuildingKind.MARKET]: 'a4_feria',
   },
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
@@ -666,14 +666,12 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a4_metal_lote',
       kind: 'hold',
-      pos: { dx: MOCHE_METAL.x, dz: MOCHE_METAL.z },
-      radius: mocheLength(12),
       time: 18,
-      unitKind: UnitKind.WORKER,
-      minUnits: 3,
       // Silver is the metal; wood stands for the charcoal. Clay is not the ore a smith works, even
       // where this mission's stone slot is named Arcilla.
       consume: { resource: 'food', perSecond: 1, store: BuildingKind.ARSENAL, materials: { silver: 30, wood: 20 } },
+      awaitsCall: true,
+      workAt: { buildingKind: BuildingKind.ARSENAL, label: 'Forjar pieza de metal', icon: '🔨' },
       yields: { good: 'metal' },
       hidden: true,
       requires: 'a4_renovacion',
@@ -989,11 +987,10 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'site_phase', phase: 'renovation' },
         {
           type: 'dialogue',
-          text: 'Los frisos se repintan. Reúne a la comunidad en la plaza para la ceremonia, aprende la metalurgia y abre la Plaza de intercambio.',
+          text: 'Los frisos se repintan. Reúne a la comunidad para la ceremonia. El taller metalúrgico ya está disponible: constrúyelo, selecciónalo y pulsa «Forjar pieza de metal»; después aprende la metalurgia y abre la Plaza de intercambio.',
         },
         { type: 'objective', objectiveId: 'a4_ceremonia', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_feria', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a4_metal_lote', state: 'activate', announce: true },
       ],
     },
     {

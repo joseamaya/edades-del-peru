@@ -1864,7 +1864,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       }
       return state(id);
     };
-    /** Call a workshop turn from its panel and let it run; no crew stands at a ring. */
+    /** Scripted progression starts the turn; visible-panel coverage is in the Moche campaign E2E. */
     const work = (id: string, cap = 180): string => {
       m.activateObjective(id);
       let waited = 0;
@@ -2058,7 +2058,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const workshop = place('arsenal', { x: 205, z: 177 }, workers()[0], 3);
     waitBuild(workshop, 240);
     stock({ silver: 30, wood: 20, food: 80 });
-    const metalLot = hold('a4_metal_lote', 3, { x: 205, z: 177 }, 180);
+    const metalLot = work('a4_metal_lote');
     let techWait = 0;
     while (state('a4_metalurgia') !== 'completed' && techWait < 300 && !bot.ended()) {
       bot.research('moche_metallurgy');

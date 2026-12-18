@@ -2689,6 +2689,11 @@ export class HUD {
     if (building) {
       const hp = `${Math.ceil(building.hp)}/${Math.ceil(building.maxHp)}`;
       if (building.owner !== 0) return 'enemy:' + building.id + ':hp' + hp + tail;
+      const workTurns =
+        this.game.mission
+          ?.workTurnsAt(building.kind)
+          .map(({ def, state, ready }) => `${def.id}:${state}:${Number(ready)}`)
+          .join(',') ?? '';
       return (
         'b:' +
         building.id +
@@ -2696,6 +2701,8 @@ export class HUD {
         (building.constructionComplete ? 1 : 0) +
         ':hp' +
         hp +
+        ':w' +
+        workTurns +
         ':q' +
         building.productionQueue.map((q) => q.unit).join(',') +
         ':r' +

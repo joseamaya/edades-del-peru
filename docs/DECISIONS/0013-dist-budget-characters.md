@@ -5,6 +5,9 @@
 > Proposed on the project author's instruction (2026-12-17: draft an ADR that gives heroes and characters
 > their own budget); the figures are the agent's proposal and wait for the author, per
 > [`README.md`](./README.md) rule 6.
+>
+> `scripts/check-dist.mjs` currently enforces these proposed limits. That implementation state is not formal
+> acceptance; the status remains Proposed until the project author decides.
 
 ## Context
 
