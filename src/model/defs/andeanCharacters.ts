@@ -55,8 +55,8 @@ export interface AndeanSpec {
    */
   tunicPattern?: 'wari_tapestry' | 'chavin_painted';
   /**
-   * A flat metal half-moon plate rising from the brow: the Chimú lords' sheet-gold headdress (Museo Larco,
-   * Lambayeque and Chimú metalwork). It is what tells a Chimú warrior from a Chanca one at the game camera.
+   * Optional half-moon metal plate. It is not assigned to a culture-wide unit profile without evidence for
+   * that use; Chimú identity currently comes from the documented metal ear ornaments and textile palette.
    */
   crescent?: boolean;
 }
@@ -233,7 +233,6 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
     pectoral: false,
     facePaint: false,
     shoulderSash: false,
-    crescent: true,
   },
   inca: {
     metal: null,

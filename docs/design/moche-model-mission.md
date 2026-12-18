@@ -119,7 +119,10 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 - **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`, the metal one an
   `ARSENAL` and the barracks the «Casa del guerrero»; the market is the «Plaza de intercambio», drawn
   with its own Moche court (`market_moche`: adobe court, ramadas and goods). Each craft
-  has a work batch (`hold` with the workshop as its `store`) that consumes raw materials from the player's
+  has a work batch (`hold` with `workAt` and the workshop as its `store`) started from that building's panel,
+  with its duration, materials, upkeep and progress shown there. The metal workshop unlocks after the frieze
+  renovation; its batch requires an explicit «Forjar pieza de metal» action and no worker ring. Each batch
+  consumes raw materials from the player's
   stores: clay and firewood for pottery, cotton fibre for textiles, silver and charcoal for metal. Cotton
   is the engine's plant-fibre slot (`wood`), the same abstraction Caral documents for its nets, and the
   clay slot is never a metal input, even here where it is named Arcilla. Each batch names its product

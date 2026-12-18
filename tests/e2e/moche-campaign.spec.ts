@@ -9,6 +9,88 @@ async function start(page: Page): Promise<void> {
   await page.waitForTimeout(800);
 }
 
+async function exposeMocheWorkshopAction(page: Page): Promise<void> {
+  await page.exposeFunction(
+    '__mocheWorkshopAction',
+    async (buildingId: number, objectiveId: string, label: string, checkControls: boolean) => {
+      const point = await page.evaluate((id) => {
+        const w = window as unknown as { game: any; THREE: any; innerWidth: number; innerHeight: number };
+        const g = w.game;
+        const building = g.buildings.get(id);
+        g.camera.moveTo(building.pos.x, building.pos.z, true);
+        g.camera.update(0, performance.now() / 1000);
+        g.camera.camera.updateMatrixWorld(true);
+        const projected = new w.THREE.Vector3(
+          building.pos.x,
+          building.pos.y + Math.max(0.5, building.stats.size * 0.5),
+          building.pos.z,
+        ).project(g.camera.camera);
+        return {
+          x: (projected.x * 0.5 + 0.5) * w.innerWidth,
+          y: (-projected.y * 0.5 + 0.5) * w.innerHeight,
+        };
+      }, buildingId);
+      await page.mouse.click(point.x, point.y);
+      const selected = await page.evaluate((id) => {
+        const g = (window as unknown as { game: any }).game;
+        return g.getSelectedBuilding()?.id === id;
+      }, buildingId);
+      if (!selected) throw new Error(`The visible map click did not select workshop ${buildingId}`);
+      await page.evaluate(() => {
+        const g = (window as unknown as { game: any }).game;
+        g.hud.update(0.2, 0);
+      });
+
+      const action = page.locator('.ed-card').filter({ hasText: label }).first();
+      await expect(action).toBeVisible();
+      const idleText = await action.innerText();
+      let speed: number | null = null;
+      let pausedStable: boolean | null = null;
+      if (checkControls) {
+        const speedButton = page.locator('#ed-speed button[data-speed="2"]');
+        await speedButton.click();
+        await expect(speedButton).toHaveClass(/active/);
+        speed = await page.evaluate(() => (window as unknown as { game: any }).game.loop.speed);
+      }
+
+      await action.click();
+      await page.evaluate(() => {
+        const g = (window as unknown as { game: any }).game;
+        g.hud.update(0.2, 0);
+      });
+      await expect(page.locator(`[data-work-id="${objectiveId}"]`)).toBeVisible();
+      if (checkControls) {
+        const beforePause = await page.evaluate((id) => {
+          const g = (window as unknown as { game: any }).game;
+          const card = document.querySelector<HTMLElement>(`[data-work-id="${id}"]`);
+          return {
+            food: g.players[0].resources.food,
+            progress: card?.querySelector('.cost')?.textContent ?? '',
+          };
+        }, objectiveId);
+        await page.locator('#ed-pause-btn').click();
+        await expect(page.locator('#ed-paused')).toBeVisible();
+        await page.evaluate(() => {
+          const g = (window as unknown as { game: any }).game;
+          g.update(1, 0);
+        });
+        const afterPause = await page.evaluate((id) => {
+          const g = (window as unknown as { game: any }).game;
+          const card = document.querySelector<HTMLElement>(`[data-work-id="${id}"]`);
+          return {
+            food: g.players[0].resources.food,
+            progress: card?.querySelector('.cost')?.textContent ?? '',
+          };
+        }, objectiveId);
+        pausedStable = beforePause.food === afterPause.food && beforePause.progress === afterPause.progress;
+        await page.locator('#ed-paused .ed-primary').click();
+        await expect(page.locator('#ed-paused')).toHaveCount(0);
+      }
+      return { selected, idleText, speed, pausedStable };
+    },
+  );
+}
+
 test('m3 loads the authored Huacas de Moche site on the 320 m map', { tag: '@smoke' }, async ({ page }) => {
   await start(page);
   const out = await page.evaluate(() => {
@@ -144,7 +226,7 @@ test('m3 exchange: a caravan unloads goods at the exchange post', async ({ page 
 
 /** Play the four acts with scripted buildings and workers placed on the work rings. */
 async function playFourActs(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const g = (window as unknown as { game: any }).game;
     const m = g.mission;
     g.loop.stop();
@@ -182,6 +264,52 @@ async function playFourActs(page: Page) {
         .sort(
           (a: any, b: any) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z),
         )[0];
+    const work = async (
+      id: string,
+      building: { id: number },
+      label: string,
+      duration: number,
+      checkControls = false,
+    ) => {
+      const activate = (
+        window as unknown as {
+          __mocheWorkshopAction: (
+            buildingId: number,
+            objectiveId: string,
+            label: string,
+            checkControls: boolean,
+          ) => Promise<{
+            selected: boolean;
+            idleText: string;
+            speed: number | null;
+            pausedStable: boolean | null;
+          }>;
+        }
+      ).__mocheWorkshopAction;
+      const stateBefore = state(id);
+      const foodBefore = g.players[0].resources.food;
+      const ui = await activate(building.id, id, label, checkControls);
+      const stateAfterStart = state(id);
+      step(1);
+      g.hud.update(0.2, t);
+      const foodAfterOneSecond = g.players[0].resources.food;
+      const progressText = document.querySelector<HTMLElement>(`[data-work-id="${id}"] .cost`)?.textContent ?? '';
+      const progress = Number.parseInt(progressText, 10) || 0;
+      const stateDuring = state(id);
+      step(duration);
+      return {
+        stateBefore,
+        stateAfterStart,
+        stateDuring,
+        state: state(id),
+        progressText,
+        progress,
+        foodBefore,
+        foodAfterOneSecond,
+        foodConsumed: foodBefore - foodAfterOneSecond,
+        ui,
+      };
+    };
 
     // Act I: the canal, its community branch, three irrigated plots, the Depósito and the food reserve.
     const canalAt = g.resolveMissionPoint({ ref: 'canal', dx: 0, dz: 0 });
@@ -230,20 +358,18 @@ async function playFourActs(page: Page) {
     // Act III: houses, the potters' firing, the weavers' piece, the second acequia and the summit.
     g.players[0].resources = { food: 4000, wood: 4000, silver: 1000, stone: 4000 };
     for (let i = 0; i < 6; i++) build('house', 140 + i * 6, 175);
-    build('smelter', 188, 162);
+    const ceramic = build('smelter', 188, 162);
     step(1);
     const houses = state('a3_viviendas');
     const ceramics = state('a3_taller_ceramica');
     // The workshop turns are called from each workshop's panel, not a crew ring.
-    m.activateObjective('a3_ceramica_lote');
-    step(16);
-    const ceramicsLot = state('a3_ceramica_lote');
-    build('sawmill', 205, 160);
+    const ceramicTurn = await work('a3_ceramica_lote', ceramic, 'Hornear hornada de cerámica', 15);
+    const ceramicsLot = ceramicTurn.state;
+    const textile = build('sawmill', 205, 160);
     step(1);
     const textiles = state('a3_taller_textil');
-    m.activateObjective('a3_textil_lote');
-    step(13);
-    const textileLot = state('a3_textil_lote');
+    const textileTurn = await work('a3_textil_lote', textile, 'Tejer pieza textil', 12);
+    const textileLot = textileTurn.state;
     place(1, g.playerCenter(0));
     const cityBranchWithoutCrew = g.toggleCanalBranch(1);
     place(1, at('a3_acequia'));
@@ -277,10 +403,9 @@ async function playFourActs(page: Page) {
     build('market', postAt.x, postAt.z);
     step(1);
     const post = state('a4_puesto_sierra');
-    build('arsenal', 205, 177);
-    place(3, { x: 205, z: 177 });
-    step(19);
-    const metalLot = state('a4_metal_lote');
+    const metalWorkshop = build('arsenal', 205, 177);
+    const metalTurn = await work('a4_metal_lote', metalWorkshop, 'Forjar pieza de metal', 18, true);
+    const metalLot = metalTurn.state;
     g.players[0].techs.add('moche_metallurgy');
     step(1);
     const metallurgy = state('a4_metalurgia');
@@ -320,8 +445,10 @@ async function playFourActs(page: Page) {
       phases,
       houses,
       ceramics,
+      ceramicTurn,
       ceramicsLot,
       textiles,
+      textileTurn,
       textileLot,
       cityBranchWithoutCrew,
       cityBranchWithCrew,
@@ -329,6 +456,7 @@ async function playFourActs(page: Page) {
       cityFieldsDone,
       ceremony,
       post,
+      metalTurn,
       metalLot,
       metallurgy,
       supplyFood,
@@ -342,8 +470,9 @@ async function playFourActs(page: Page) {
   });
 }
 
-test('m3 plays the four acts: water, adobe, city and exchange', async ({ page }) => {
+test('m3 plays the four acts and starts workshop batches from their visible panels', async ({ page }) => {
   await start(page);
+  await exposeMocheWorkshopAction(page);
   const out = await playFourActs(page);
   expect(out.canal).toBe('completed');
   expect(out.explore).toBe('completed');
@@ -356,8 +485,21 @@ test('m3 plays the four acts: water, adobe, city and exchange', async ({ page })
   expect(out.houses).toBe('completed');
   expect(out.ceramics).toBe('completed');
   expect(out.ceramicsLot).toBe('completed');
+  expect(out.ceramicTurn.stateBefore).toBe('pendiente');
+  expect(out.ceramicTurn.stateAfterStart).toBe('activo');
+  expect(out.ceramicTurn.stateDuring).toBe('activo');
+  expect(out.ceramicTurn.progress).toBeGreaterThan(0);
+  expect(out.ceramicTurn.foodConsumed).toBeGreaterThan(0);
+  expect(out.ceramicTurn.ui.selected).toBe(true);
+  expect(out.ceramicTurn.ui.idleText).toContain('15 s');
   expect(out.textiles).toBe('completed');
   expect(out.textileLot).toBe('completed');
+  expect(out.textileTurn.stateBefore).toBe('pendiente');
+  expect(out.textileTurn.stateAfterStart).toBe('activo');
+  expect(out.textileTurn.progress).toBeGreaterThan(0);
+  expect(out.textileTurn.foodConsumed).toBeGreaterThan(0);
+  expect(out.textileTurn.ui.selected).toBe(true);
+  expect(out.textileTurn.ui.idleText).toContain('12 s');
   expect(out.cityBranchWithoutCrew).toBe(false);
   expect(out.cityBranchWithCrew).toBe(true);
   expect(out.cityAcequia).toBe('completed');
@@ -365,6 +507,18 @@ test('m3 plays the four acts: water, adobe, city and exchange', async ({ page })
   expect(out.ceremony).toBe('completed');
   expect(out.post).toBe('completed');
   expect(out.metalLot).toBe('completed');
+  expect(out.metalTurn.stateBefore).toBe('pendiente');
+  expect(out.metalTurn.stateAfterStart).toBe('activo');
+  expect(out.metalTurn.stateDuring).toBe('activo');
+  expect(out.metalTurn.progress).toBeGreaterThan(0);
+  expect(out.metalTurn.foodConsumed).toBeGreaterThan(0);
+  expect(out.metalTurn.ui.selected).toBe(true);
+  expect(out.metalTurn.ui.idleText).toContain('18 s');
+  expect(out.metalTurn.ui.idleText).toContain('30 Plata');
+  expect(out.metalTurn.ui.idleText).toContain('20 Madera');
+  expect(out.metalTurn.ui.idleText).toContain('1 Comida/s');
+  expect(out.metalTurn.ui.speed).toBe(2);
+  expect(out.metalTurn.ui.pausedStable).toBe(true);
   expect(out.metallurgy).toBe('completed');
   expect(out.supplyFood).toBe('completed');
   // The exchange takes the basket the workshops really made, and the hand-over runs once.

@@ -58,6 +58,9 @@ era). Donde un dato no está atestiguado se indica **«no documentado»**; no se
   espalda unida por hombros** (disco pectoral). — Museo Larco, catálogo ML301403.
 - **Tiahuanaco**: uso del **arco** representado en textiles (según Métraux). Prendas: **no documentado**.
 - **Chimú**: **orfebrería**; **orejeras y máscaras** de metal; **tumi**. Prendas: **no documentado**.
+  La media luna de lámina dorada no se asigna como uniforme a todos los soldados: la evidencia reunida aquí
+  no respalda esa generalización. Si se conserva en una futura representación de élite, debe citarse y
+  etiquetarse según su grado de certeza; la diferenciación actual usa las orejeras y los motivos textiles.
 - **Chincha**: comercio; **no documentado** atuendo.
 - **Chanca**: **pintura facial** («se pintaban el rostro»). Prendas: **no documentado**.
 - **Collas/Lupaca**: señoríos aimaras del altiplano (ganadería, chullpas). Atuendo: **no documentado**.

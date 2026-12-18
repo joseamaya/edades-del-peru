@@ -267,7 +267,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'metal',
-        text: 'Forja una pieza en el taller metalúrgico con una cuadrilla: la metalurgia moche se aprende después.',
+        text: 'Construye y selecciona el taller metalúrgico; pulsa «Forjar pieza de metal». La metalurgia moche se aprende después.',
         gateObjective: 'a4_metal_lote',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_metal_lote' },
       },

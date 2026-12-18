@@ -206,6 +206,16 @@ describe('Andean tunic body paint', () => {
     }
   });
 
+  it('keeps the Chimú half-moon headdress off the standard soldier profile', () => {
+    const rig = acquireRig('human_base', 'chimu_soldier_m')!;
+    try {
+      expect(rig.root.getObjectByName('attire_andean_crescent')).toBeUndefined();
+      expect(rig.root.getObjectByName('attire_andean_ear')).toBeTruthy();
+    } finally {
+      rig.dispose();
+    }
+  });
+
   it('paints the longer uncu of the hero and follows its accent', () => {
     const rig = acquireRig('manco_capac_hero', 'inca_killke_soldier_m')!;
     try {
