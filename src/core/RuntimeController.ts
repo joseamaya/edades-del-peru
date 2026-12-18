@@ -399,39 +399,11 @@ export class RuntimeController {
   }
 
   unitsNear(x: number, z: number, radius: number): Unit[] {
-    const out: Unit[] = [];
-    const r2 = radius;
-    const c = this.game.spatialCell;
-    const x0 = Math.floor((x - r2) / c);
-    const x1 = Math.floor((x + r2) / c);
-    const z0 = Math.floor((z - r2) / c);
-    const z1 = Math.floor((z + r2) / c);
-    for (let cz = z0; cz <= z1; cz++) {
-      for (let cx = x0; cx <= x1; cx++) {
-        const bucket = this.game.spatial.get(cz * 1000 + cx);
-        if (!bucket) continue;
-        for (const u of bucket) {
-          if (u.dead) continue;
-          if (distance2D(x, z, u.pos.x, u.pos.z) < r2 + u.radius) out.push(u);
-        }
-      }
-    }
-    return out;
+    return this.game.match.unitsNear(x, z, radius);
   }
 
   rebuildSpatial(): void {
-    this.game.spatial.clear();
-    const c = this.game.spatialCell;
-    for (const u of this.game.units.values()) {
-      if (u.dead) continue;
-      const key = Math.floor(u.pos.z / c) * 1000 + Math.floor(u.pos.x / c);
-      let bucket = this.game.spatial.get(key);
-      if (!bucket) {
-        bucket = [];
-        this.game.spatial.set(key, bucket);
-      }
-      bucket.push(u);
-    }
+    this.game.match.rebuildSpatial();
   }
 
   deliverGather(dropId: number, unitId: number, amount: number, resource: string): void {
