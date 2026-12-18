@@ -25,12 +25,24 @@ const _scale = new THREE.Vector3();
 const CHUNK_SIZE = 24;
 const FADE_START = 0.45;
 const FADE_END = 0.75;
-/** Chunks nearer the camera than this (m, ground plane) draw the kit shrubs at LOD0, the rest at LOD1. */
-const KIT_NEAR = 45;
+/**
+ * Camera heights above the ground (m) at which the kit shrubs switch LOD, all at once: LOD0 below the first,
+ * back to LOD1 above the second (the gap keeps a zoom on the edge from flickering). Choosing the LOD per chunk
+ * by distance swapped chunks of shrubs at the ring every time the camera panned, which read as shrubs
+ * popping in and out; a zoom-driven switch happens only while the player zooms.
+ */
+const KIT_NEAR_HEIGHT = 30;
+const KIT_FAR_HEIGHT = 36;
 /** Moisture from which a kit shrub is the riverside pájaro bobo instead of the chilca. */
 const WET_SHRUB = 0.5;
 /** Metres a chunk's box grows by for the culling test: the tallest tuft, its wind sway and its spread. */
 const CULL_MARGIN = 1;
+/**
+ * Extra height of a shrub chunk's box: the kit's pájaro bobo stands ~3.5 m at its largest scale. A box only
+ * 1 m tall left the frustum while the crowns were still on screen, and whole chunks of shrubs blinked at the
+ * view's edges.
+ */
+const SHRUB_CULL_HEIGHT = 4;
 
 /** One species' instances in a 24 m chunk: a contiguous range of the chunk-sorted source arrays. */
 interface CoverChunk {
@@ -134,6 +146,8 @@ export class GroundCover {
   private readonly grassMap: THREE.Texture | null = null;
   private readonly contactMaterials: THREE.Material[] = [];
   private lastPicks: Map<CoverLayer, PickedChunk[]> | null = null;
+  /** Kit shrubs draw their LOD0 (camera low enough), see `KIT_NEAR_HEIGHT`. */
+  private kitNear = false;
   private disposed = false;
 
   constructor(
@@ -246,6 +260,7 @@ export class GroundCover {
       for (const c of chunkList) {
         c.box.min.addScalar(-CULL_MARGIN);
         c.box.max.addScalar(CULL_MARGIN);
+        if (id === 'shrub') c.box.max.y += SHRUB_CULL_HEIGHT;
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -334,7 +349,10 @@ export class GroundCover {
     const cam = camera.getWorldPosition(_pos);
     // A chunk is kept while any part of it may be inside the fade ring: centre distance minus its half-diagonal.
     const reach = this.fadeEnd + CHUNK_SIZE * Math.SQRT1_2;
-    let key = '';
+    const height = cam.y - this.terrain.getHeight(cam.x, cam.z);
+    if (height < KIT_NEAR_HEIGHT) this.kitNear = true;
+    else if (height > KIT_FAR_HEIGHT) this.kitNear = false;
+    let key = this.kitNear ? 'near|' : 'far|';
     const picks = new Map<CoverLayer, PickedChunk[]>();
     for (const layer of this.layers.values()) {
       const picked: PickedChunk[] = [];
@@ -343,9 +361,8 @@ export class GroundCover {
         const dist = Math.hypot(chunk.cx - cam.x, chunk.cz - cam.z);
         if (dist > reach) continue;
         if (!this.frustum.intersectsBox(chunk.box)) continue;
-        const near = layer.kit !== undefined && dist < KIT_NEAR + CHUNK_SIZE * Math.SQRT1_2;
-        picked.push({ chunk, near });
-        key += near ? `${c}n,` : `${c},`;
+        picked.push({ chunk, near: layer.kit !== undefined && this.kitNear });
+        key += `${c},`;
       }
       key += '|';
       picks.set(layer, picked);

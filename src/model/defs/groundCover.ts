@@ -98,8 +98,10 @@ function habitatWeight(id: GroundCoverSpecies, s: GroundCoverSample, vegetation:
     case 'gravel':
       return (w.sand * 0.8 + w.rock * 1.1 + w.dirt * 0.25) * (0.6 + s.slope * 0.8);
     case 'shrub':
-      // Scrub on the field margins and the dry edge of the floodplain: grass and earth, not sand or rock.
-      return (w.grass * 0.7 + w.dirt * 0.6 + w.sand * 0.15) * (0.45 + s.moisture * 0.7) * flat * flat;
+      // Valley scrub (field margins, ditch and river banks): it needs the valley's grass and its water table.
+      // Never on the beach, the sand or the dry terrace and desert, where only stones and achupallas belong.
+      if (s.beach || w.grass < 0.35 || w.sand > 0.25 || s.moisture < 0.3) return 0;
+      return (w.grass * 0.8 + w.dirt * 0.3) * (0.3 + s.moisture) * flat * flat;
   }
 }
 

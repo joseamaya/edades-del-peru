@@ -82,6 +82,27 @@ describe('ground cover planner', () => {
     const placements = planGroundCover(caral, 9, 1200, fakeQuery());
     const count = (id: string) => placements.filter((p) => p.species === id).length;
     expect(count('shrub')).toBeGreaterThan(0);
+    // Valley scrub only: none on the beach, the sand or dry ground.
+    const desert = planGroundCover(
+      caral,
+      9,
+      1200,
+      fakeQuery({
+        getMoisture: (x) => (x < 48 ? 0.1 : 0.6),
+        isBeach: (_x, z) => z < 30,
+        getSplatWeights: (x, z) =>
+          x > 72
+            ? { grass: 0.1, dirt: 0.2, sand: 0.6, rock: 0.1 }
+            : { grass: 0.6, dirt: 0.2, sand: z > 80 ? 0.5 : 0.1, rock: 0.1 },
+      }),
+    );
+    for (const p of desert.filter((d) => d.species === 'shrub')) {
+      expect(p.x).toBeGreaterThanOrEqual(48);
+      expect(p.x).toBeLessThanOrEqual(72);
+      expect(p.z).toBeGreaterThanOrEqual(30);
+      expect(p.z).toBeLessThanOrEqual(80);
+    }
+    expect(desert.some((d) => d.species === 'shrub')).toBe(true);
     expect(count('grass')).toBeGreaterThan(count('pebble') + count('gravel'));
   });
 
