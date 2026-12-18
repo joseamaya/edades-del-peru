@@ -26,6 +26,29 @@ export function heroClothTone(accent: THREE.ColorRepresentation): THREE.Color {
  */
 const HERO_PATTERNS = new Map<HeroPattern, THREE.DataTexture>();
 
+/**
+ * Tocapu: 8-pixel framed squares, each with one of four motifs (a centred square, a diagonal, a step and a
+ * cross), so the cloth reads as a grid of small emblems rather than a plain check. An abstraction of the
+ * tocapu grid, not a copy of a particular tunic's signs.
+ */
+function tocapuValue(x: number, y: number): number {
+  const cx = x >> 3;
+  const cy = y >> 3;
+  const u = x & 7;
+  const v = y & 7;
+  if (u === 0 || v === 0) return 0.3;
+  const motif = (cx * 3 + cy) % 4;
+  const inside =
+    motif === 0
+      ? u >= 3 && u <= 5 && v >= 3 && v <= 5
+      : motif === 1
+        ? Math.abs(u - v) <= 1
+        : motif === 2
+          ? (u <= 4 && v >= 5) || (u >= 3 && v >= 3 && u <= 6 && v <= 4)
+          : u === 4 || v === 4;
+  return inside ? 0.45 : 0.98;
+}
+
 export function heroPatternTexture(pattern: HeroPattern | undefined): THREE.DataTexture | null {
   if (!pattern || pattern === 'plain') return null;
   const cached = HERO_PATTERNS.get(pattern);
@@ -35,19 +58,22 @@ export function heroPatternTexture(pattern: HeroPattern | undefined): THREE.Data
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const value =
-        pattern === 'stripes'
-          ? x % 8 < 4
-            ? 0.45
-            : 0.98
-          : pattern === 'checks'
-            ? ((x >> 2) + (y >> 2)) % 2 === 0
-              ? 0.5
+        pattern === 'tocapu'
+          ? tocapuValue(x, y)
+          : pattern === 'stripes'
+            ? x % 8 < 4
+              ? 0.45
               : 0.98
-            : (x + y) % 8 < 2
-              ? 0.4
-              : (x + y) % 8 < 4
-                ? 0.72
-                : 0.98;
+            : pattern === 'checks'
+              ? ((x >> 2) + (y >> 2)) % 2 === 0
+                ? 0.5
+                : 0.98
+              : // Zigzag: horizontal chevron bands. The old (x + y) diagonal read as candy stripes, not a weave.
+                (y + Math.abs((x % 16) - 8)) % 8 < 2
+                ? 0.4
+                : (y + Math.abs((x % 16) - 8)) % 8 < 4
+                  ? 0.72
+                  : 0.98;
       const i = (y * size + x) * 4;
       data[i] = Math.round(value * 255);
       data[i + 1] = Math.round(value * 255);

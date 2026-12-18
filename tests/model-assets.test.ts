@@ -15,6 +15,7 @@ import { BUILDING_DEFS } from '../src/model/defs/buildings';
 import type { PersonGender } from '../src/model/defs/people';
 import {
   ANDEAN_CULTURES,
+  andeanCultureHasCiv,
   andeanCultureForEra,
   andeanCultureForVariant,
   andeanPalette,
@@ -375,7 +376,7 @@ describe('rigged model assets', () => {
       UnitKind.PRIEST,
       UnitKind.MERCHANT,
     ];
-    for (const culture of ANDEAN_CULTURES) {
+    for (const culture of ANDEAN_CULTURES.filter(andeanCultureHasCiv)) {
       const civ = culture as unknown as CivId;
       const era = (Object.values(Era) as (string | Era)[]).find(
         (e): e is Era => typeof e === 'number' && andeanCultureForEra(civ, e) === culture,

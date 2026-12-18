@@ -113,6 +113,10 @@ export const HERO_HIDDEN_PARTS = [
   'attire_andean_shield',
   'attire_andean_belt',
   'attire_andean_manta',
+  // The Inca infantry's quilted cap: an Inca hero wears the llauto instead.
+  'attire_andean_padded_helmet',
+  // The fighter's chest band: the hero dress has its own strap.
+  'attire_andean_sash',
 ] as const;
 
 /** The macana the hero shows or hides from its commander's weapon. */

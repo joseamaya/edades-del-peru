@@ -217,6 +217,57 @@ function earSpool(): THREE.BufferGeometry {
   );
 }
 
+/**
+ * An Inca noble's head in head-local space: hair cropped short (the chroniclers' orejones wore it cut), the
+ * llauto cord wound round it at the hairline, and an upright tuft of feathers at its front.
+ */
+export function incaNobleHeadPieces(
+  male: boolean,
+  cord: THREE.Color,
+  feather: THREE.Color,
+): [THREE.BufferGeometry, THREE.Color][] {
+  const fit = headFit(male);
+  const [hair] = fittedCap(fit, fit.crown + 0.006, fit.radius * 1.01);
+  const bandY = fit.brow + (fit.crown - fit.brow) * 0.35;
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [[hair, new THREE.Color(0x221810)]];
+  for (const [dy, colour] of [
+    [-0.012, cord],
+    [0.012, cord.clone().multiplyScalar(0.6)],
+  ] as const) {
+    pieces.push([
+      new THREE.TorusGeometry(fit.radius * 1.03, 0.013, 5, 22)
+        .rotateX(Math.PI / 2)
+        .scale(1, 1, 1.1)
+        .translate(0, bandY + dy, fit.centreZ),
+      colour,
+    ]);
+  }
+  const front = fit.centreZ + fit.radius * 1.1;
+  for (let i = 0; i < 3; i++) {
+    const plume = new THREE.ConeGeometry(0.024, 0.2 - Math.abs(i - 1) * 0.04, 5).translate(0, 0.1, 0);
+    plume.rotateZ((1 - i) * 0.25).translate((i - 1) * 0.022, bandY + 0.01, front);
+    pieces.push([plume, i === 1 ? new THREE.Color(0xf0e8d8) : feather]);
+  }
+  return pieces;
+}
+
+/**
+ * Both ear spools in head-local space, for `attach('Head', …, headBone)`. The spool base sits inside the skull
+ * at ear height (the temples are only 0.08 wide there), so only the flange reads, instead of a hoop floating
+ * behind the jaw.
+ */
+export function earSpoolGeometry(): THREE.BufferGeometry | null {
+  const spools: THREE.BufferGeometry[] = [];
+  for (const side of [-1, 1]) {
+    spools.push(
+      earSpool()
+        .rotateZ((-side * Math.PI) / 2)
+        .translate(side * EAR_FIT.x, EAR_FIT.y, EAR_FIT.z),
+    );
+  }
+  return mergePieces(spools);
+}
+
 /** A shallow domed round shield (rodela) with a raised rim; the lathe axis is +Y. */
 /**
  * A sling held at rest, built hanging from its grip at the origin: two cords (the retained one in the fibre
@@ -451,9 +502,10 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   const head = bone('Head');
   // A helmet replaces the headband: worn under it, the ring poked through the cap and, with the head
   // pitched into a swing, cut across the eyes.
-  const helmeted =
-    (spec?.helmet === true && role === 'soldier') ||
-    (andeanCulture === 'inca' && (role === 'soldier' || role === 'ranged'));
+  // The Inca slinger keeps the band: his spare sling is wound round it (below), and the quilted cap is the
+  // infantry's.
+  const incaArmy = andeanCulture === 'inca' || andeanCulture === 'inca_cusco';
+  const helmeted = (spec?.helmet === true && role === 'soldier') || (incaArmy && role === 'soldier');
   if (head) {
     // Band + face paint in one vertex-coloured mesh: the old two-to-four head attachments were
     // separate draws on every Andean unit. The band is fitted to the skull instead of the bone: the old
@@ -488,6 +540,27 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
           .scale(1, 1, 1.12)
           .translate(0, bandY, fit.centreZ);
     const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : [[bandGeometry, bandColor]];
+    if (spec && role === 'ranged' && !helmeted) {
+      // A slinger wound his spare warak'a round the head, as Andean slingers still do: the cords run down
+      // from the band behind the ear to the pouch hanging at the nape. At the game camera the hanging
+      // pouch is what tells a slinger from the infantry beside him.
+      const fibre = new THREE.Color(0xd8c8a0);
+      const backZ = fit.centreZ - fit.radius - 0.012;
+      const top = new THREE.Vector3(0.04, bandY - BAND_DROP, backZ + 0.01);
+      const pouch = new THREE.Vector3(0.06, bandY - BAND_DROP - 0.14, backZ - 0.012);
+      for (const dx of [-0.012, 0.012]) {
+        const from = top.clone().setX(top.x + dx);
+        const to = pouch.clone().setX(pouch.x + dx * 0.5);
+        const cord = new THREE.CylinderGeometry(0.008, 0.008, from.distanceTo(to), 4, 1);
+        cord.lookAt(to.clone().sub(from));
+        cord.rotateX(Math.PI / 2);
+        pieces.push([cord.translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2), fibre]);
+      }
+      pieces.push([
+        new THREE.SphereGeometry(0.04, 8, 5).scale(1.15, 0.6, 0.7).translate(pouch.x, pouch.y, pouch.z),
+        new THREE.Color(bandColor).multiplyScalar(0.8),
+      ]);
+    }
     if (spec?.facePaint && (role === 'soldier' || role === 'ranged')) {
       for (const side of [-1, 1]) {
         pieces.push([
@@ -610,6 +683,43 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       canteen.add(neck);
       attach('pelvis', canteen, new THREE.Vector3(pelvis.x + 0.15, pelvis.y - 0.02, pelvis.z - 0.1));
     }
+    // Guaman Poma draws the chasqui with the pututo, the conch he blew to call the next runner, slung on
+    // a cord at his chest, and a white plume on his head: the two marks of the office.
+    const chest = bonePosition('spine_03');
+    const pututoGeometry = mergeColoredGeometry([
+      [new THREE.ConeGeometry(0.05, 0.17, 8).rotateZ(Math.PI / 2).translate(-0.03, 0, 0), new THREE.Color(0xe8d4c0)],
+      [new THREE.SphereGeometry(0.055, 8, 6).scale(1, 0.9, 0.85).translate(0.06, 0, 0), new THREE.Color(0xd8b8a0)],
+      [
+        new THREE.TorusGeometry(0.03, 0.008, 4, 10).rotateY(Math.PI / 2).translate(0.1, 0, 0),
+        new THREE.Color(0xc8a888),
+      ],
+    ]);
+    if (chest && pututoGeometry) {
+      const pututo = new THREE.Mesh(trackGeometry(pututoGeometry), vertexMaterial(0.7));
+      pututo.name = 'attire_pututo';
+      pututo.rotation.z = -0.5;
+      enableShadows(pututo);
+      attach('spine_03', pututo, new THREE.Vector3(chest.x + 0.1, chest.y - 0.12, chest.z + 0.15));
+    }
+    if (head) {
+      const fit = headFit(male);
+      const plume: [THREE.BufferGeometry, THREE.Color][] = [];
+      for (let i = 0; i < 4; i++) {
+        const feather = new THREE.ConeGeometry(0.022, 0.18, 5).translate(0, 0.09, 0);
+        feather.rotateZ((i - 1.5) * 0.3).rotateX(-0.35);
+        plume.push([
+          feather.translate((i - 1.5) * 0.02, fit.crown - 0.03, fit.centreZ - 0.02),
+          new THREE.Color(i % 2 ? 0xf4f0e6 : 0xe6e0d0),
+        ]);
+      }
+      const plumeGeometry = mergeColoredGeometry(plume);
+      if (plumeGeometry) {
+        const mesh = new THREE.Mesh(trackGeometry(plumeGeometry), vertexMaterial(0.9));
+        mesh.name = 'attire_chasqui_plume';
+        enableShadows(mesh);
+        head.add(mesh);
+      }
+    }
   }
 
   const toolSet = new Map<WorkerToolKind, THREE.Group>();
@@ -715,9 +825,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const headBone = bonePosition('Head');
     if (spec.shoulderSash && spine) {
       const sashMat = makeMaterial(palette.secondary, 0.95);
-      const sash = addMesh(new THREE.BoxGeometry(0.07, 0.4, 0.02), sashMat, 'attire_andean_sash');
+      // Over the tunic, shoulder to hip: at 0.12 the draped cloth covered all but a corner of it. The Inca
+      // army keeps it under the red V of the yoke, which is its chest mark.
+      const sash = addMesh(new THREE.BoxGeometry(0.07, incaArmy ? 0.4 : 0.5, 0.02), sashMat, 'attire_andean_sash');
       sash.rotation.z = 0.6;
-      attach('spine_03', sash, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z + 0.12));
+      attach('spine_03', sash, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z + (incaArmy ? 0.12 : 0.185)));
     }
     if (spec.pectoral && spine) {
       // Wari: the chest and back plates form one cuirass joined over the shoulders (Museo Larco
@@ -771,6 +883,21 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         attach('Head', helmet, headBone);
       }
     }
+    if (spec.crescent && soldier && headBone && metalMat) {
+      // The half-disc stands on the brow, facing forward, and rises a hand above the crown.
+      const fit = headFit(male);
+      const plate = new THREE.CylinderGeometry(0.15, 0.15, 0.012, 18, 1, false, Math.PI / 2, Math.PI)
+        .rotateX(Math.PI / 2)
+        .translate(0, fit.brow + 0.07, fit.centreZ + fit.radius + 0.012);
+      const band = new THREE.TorusGeometry(fit.radius * 1.02, 0.014, 5, 20)
+        .rotateX(Math.PI / 2)
+        .translate(0, fit.brow + 0.07, fit.centreZ);
+      const crescentGeometry = mergePieces([plate, band]);
+      if (crescentGeometry) {
+        const crescent = addMesh(crescentGeometry, metalMat, 'attire_andean_crescent');
+        attach('Head', crescent, headBone);
+      }
+    }
     if (spec.backflap && soldier && spine) {
       // Trapezoidal back armour, wider at the bottom, hanging behind the tunic. The dossier documents the
       // shape and calls it armour on the tunic, not the material: a contrasting textile panel reads at the
@@ -780,17 +907,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       attach('spine_03', backflap, new THREE.Vector3(spine.x, spine.y - 0.1, spine.z - 0.18));
     }
     if (spec.ear && headBone && metalMat) {
-      // The spool base sits inside the skull at ear height (the temples are only 0.08 wide there), so only
-      // the flange reads, instead of a hoop floating behind the jaw.
-      const spools: THREE.BufferGeometry[] = [];
-      for (const side of [-1, 1]) {
-        spools.push(
-          earSpool()
-            .rotateZ((-side * Math.PI) / 2)
-            .translate(side * EAR_FIT.x, EAR_FIT.y, EAR_FIT.z),
-        );
-      }
-      const spoolGeometry = mergePieces(spools);
+      const spoolGeometry = earSpoolGeometry();
       if (spoolGeometry) {
         const ears = addMesh(spoolGeometry, metalMat, 'attire_andean_ear');
         attach('Head', ears, headBone);
@@ -898,13 +1015,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
 
   // Inca field infantry: a quilted cotton helmet, the red V yoke and usuta sandals. The dossier
   // documents the uncu, padded protection, rodela and porra; the exact pattern is an abstraction.
-  if (andeanCulture === 'inca' && palette && (role === 'soldier' || role === 'ranged')) {
+  if (incaArmy && palette && (role === 'soldier' || role === 'ranged')) {
     const headBone = bonePosition('Head');
     const spineBone = bonePosition('spine_03');
     const cream = new THREE.Color(0xe0d2b4);
-    // The quilted cotton cap covers the skull from the brow to the crown, so the hair goes under it.
-    show(male ? 'Hair_m' : 'Hair_f', false);
-    if (headBone) {
+    // The quilted cotton cap covers the skull from the brow to the crown, so the hair goes under it. Only the
+    // infantry wears it: the slinger keeps his hair and the band with the sling wound round it.
+    if (role === 'soldier') show(male ? 'Hair_m' : 'Hair_f', false);
+    if (headBone && role === 'soldier') {
       const fit = headFit(male);
       // An ellipsoidal cap on the measured skull, not a hemisphere on the bone: the old 0.145 dome with
       // three hoops sat on the crown like a bowl and left the hair showing under its rim.

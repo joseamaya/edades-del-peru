@@ -21,6 +21,8 @@ export const ANDEAN_CULTURES = [
   'huanca',
   'inca_killke',
   'ayllus',
+  // Mission-only: Huáscar's Cusco army in the civil war, the same Inca civ as the player's (Atahualpa's).
+  'inca_cusco',
 ] as const;
 /**
  * `villager` is never a unit: the townspeople, pilgrims and onlookers of the presentation crews (`SiteCrew`), in
@@ -50,6 +52,11 @@ export interface AndeanSpec {
    * Wari's primary is the brown of the skin, so a plain Wari tunic read as a bare torso.
    */
   tunicPattern?: 'wari_tapestry' | 'chavin_painted';
+  /**
+   * A flat metal half-moon plate rising from the brow: the Chimú lords' sheet-gold headdress (Museo Larco,
+   * Lambayeque and Chimú metalwork). It is what tells a Chimú warrior from a Chanca one at the game camera.
+   */
+  crescent?: boolean;
 }
 
 const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
@@ -70,7 +77,23 @@ const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
   huanca: CivId.HUANCA,
   inca_killke: CivId.INCA_KILLKE,
   ayllus: CivId.AYLLUS,
+  inca_cusco: CivId.INCA,
 };
+
+/**
+ * Cultures that are a side of a mission rather than a civ: both armies of the Inca civil war are the Inca
+ * civ, so Huáscar's Cusco troops get a palette of their own (indigo and cream with the red accent) and the
+ * two sides read apart. A presentation choice, not a documented colour of either army.
+ */
+const ANDEAN_PALETTE_OVERRIDES: Partial<Record<AndeanCulture, { primary: string; secondary: string; accent: string }>> =
+  {
+    inca_cusco: { primary: '#2c3e6e', secondary: '#e0d2b0', accent: '#b03028' },
+  };
+
+/** Cultures with a civ of their own, as opposed to a mission side such as `inca_cusco`. */
+export function andeanCultureHasCiv(culture: AndeanCulture): boolean {
+  return !(culture in ANDEAN_PALETTE_OVERRIDES);
+}
 
 const GENERAL_ANDEAN_SPEC: AndeanSpec = {
   metal: null,
@@ -204,6 +227,7 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
     pectoral: false,
     facePaint: false,
     shoulderSash: false,
+    crescent: true,
   },
   inca: {
     metal: null,
@@ -228,8 +252,23 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
   // Killke/ayllu honderos and porras (tambotoco-model-mission.md): plain tunic and the documented rodela
   // (atuendos.md); no imperial helmet, maskapaycha or metal. The dossier keeps the short manta; the runtime
   // omits it so the late scene keeps one draw per unit. Presentation abstraction.
-  inca_killke: GENERAL_ANDEAN_SPEC,
-  ayllus: GENERAL_ANDEAN_SPEC,
+  // The fighters wear a cloth band across the chest in the culture's second colour: without it a Killke or
+  // ayllu soldier read as a worker holding a club.
+  inca_killke: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
+  ayllus: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
+  inca_cusco: {
+    metal: null,
+    helmet: false,
+    backflap: false,
+    ear: false,
+    belt: true,
+    shield: true,
+    manta: 'none',
+    macanaHead: 'stone',
+    pectoral: false,
+    facePaint: false,
+    shoulderSash: true,
+  },
 };
 
 function andeanCultureForCiv(civ: CivId): AndeanCulture | null {
@@ -269,7 +308,7 @@ export interface AndeanPalette {
 
 /** Derive the presentation palette from the civilization defs. */
 export function andeanPalette(culture: AndeanCulture): AndeanPalette {
-  const colors = getCiv(ANDEAN_CIV[culture]).colors;
+  const colors = ANDEAN_PALETTE_OVERRIDES[culture] ?? getCiv(ANDEAN_CIV[culture]).colors;
   const color = (value: string): number => {
     const { r, g, b } = hexToRgb(value);
     return (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
