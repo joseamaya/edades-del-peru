@@ -122,7 +122,12 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   the rocks under it.
 - Turn on relief shading for the site (`terrain.shading`): `cavity` darkens gullies and slope feet from the
   mesh's curvature and lifts crests, `rockSlope` shows rock from about 20 degrees, `wetBank` darkens and
-  glosses the low banks of the authored river. Off by default, so a site that does not ask keeps its look.
+  glosses the low banks of the authored river, `meadow` breaks the grass into green, straw-dry and worn
+  bare-earth patches (greener by the river). Off by default, so a site that does not ask keeps its look.
+- Give the valley floor its cover (`vegetation.groundCoverWeights` in the mission's `mapOverrides`): an
+  irrigated valley is mostly grass, with low scrub (`shrub`, opt-in, no region places it) on the field
+  margins; pebbles and gravel belong on the dry terrace and the beach. Caral: grass 3.4, shrub 0.45, pebble
+  0.14, gravel 0.12, inside the shared 16k ground-cover budget.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
 - Carve a river as a river, not a trench: let its width breathe, leave its low water snaking between

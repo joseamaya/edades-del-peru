@@ -52,6 +52,22 @@ const COLORS: Record<GroundCoverSpecies, readonly string[]> = {
   fern: ['#3f6a3a', '#4d7a42', '#365c34'],
   pebble: ['#8a8378', '#9b9488', '#746e64'],
   gravel: ['#9a9488', '#aaa396', '#858076'],
+  // Dusty coastal scrub (chilca, pájaro bobo): olive and grey-green, darker than the grass.
+  shrub: ['#5d6e3e', '#687a45', '#55653a', '#76804c', '#6a7350'],
+};
+
+/**
+ * Height (m, before the instance scale) over which a species shades from its root to its tip: tufts and
+ * shrubs are darker at the foot, where they shade themselves and the soil, and lighter at the tips. Stones
+ * keep a flat shade.
+ */
+const SHADE_HEIGHT: Record<GroundCoverSpecies, number> = {
+  grass: 0.5,
+  ichu: 0.72,
+  fern: 0.5,
+  pebble: 0,
+  gravel: 0,
+  shrub: 0.85,
 };
 
 /**
@@ -147,7 +163,7 @@ export class GroundCover {
       const keyed = unsorted.map((p, i) => ({ p, i, key: chunkOf(p) }));
       keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i));
       const list = keyed.map((k) => k.p);
-      const material = this.makeMaterial();
+      const material = this.makeMaterial(SHADE_HEIGHT[id]);
       const mesh = new THREE.InstancedMesh(coverGeometry(id), material, list.length);
       mesh.name = `cover_${id}`;
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -267,10 +283,11 @@ export class GroundCover {
     this.visibleCount = total;
   }
 
-  private makeMaterial(): THREE.ShaderMaterial {
+  private makeMaterial(shadeHeight: number): THREE.ShaderMaterial {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uCoverTime: this.timeUniform,
+        uCoverShadeHeight: { value: shadeHeight },
         uCoverFadeStart: { value: this.fadeStart },
         uCoverFadeEnd: { value: this.fadeEnd },
         uSunDir: this.sunDirUniform,
@@ -287,6 +304,7 @@ export class GroundCover {
         uniform float uCoverTime;
         uniform float uCoverFadeStart;
         uniform float uCoverFadeEnd;
+        uniform float uCoverShadeHeight;
         varying vec3 vColor;
         varying vec3 vNormalW;
         varying vec3 vWorldPos;
@@ -301,6 +319,13 @@ export class GroundCover {
           vWorldPos = world.xyz;
           vNormalW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
           vColor = instanceColor;
+          if (uCoverShadeHeight > 0.0) {
+            float coverTip = clamp(position.y / uCoverShadeHeight, 0.0, 1.0);
+            vColor *= mix(0.55, 1.12, coverTip);
+            // Leafy species speckle per vertex, so a shrub's clumps do not read as one smooth surface.
+            float coverSpeck = fract(sin(dot(position, vec3(12.989, 78.233, 37.719))) * 43758.5453);
+            vColor *= 0.82 + 0.32 * coverSpeck;
+          }
           // Fade by each instance's own distance: a per-chunk distance switched whole 24 m patches of
           // pebbles and tufts on and off at once while the camera panned.
           vec2 coverPos = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
@@ -418,7 +443,8 @@ function coverGeometry(id: GroundCoverSpecies): THREE.BufferGeometry {
   if (id === 'gravel') return pebbleGeometry(0.09, 0.045);
   if (id === 'ichu') return tuftGeometry(10, 0.72, 0.09, 0.3);
   if (id === 'fern') return tuftGeometry(8, 0.5, 0.16, 0.7);
-  return tuftGeometry(7, 0.5, 0.13, 0.26);
+  if (id === 'shrub') return shrubGeometry();
+  return tuftGeometry(11, 0.5, 0.13, 0.32);
 }
 
 /** A tuft of tapered blades (two triangles each), rooted at y=0. */
@@ -445,6 +471,69 @@ function tuftGeometry(blades: number, height: number, width: number, spread: num
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * A low bush (~0.85 m before scale): a dome of thirteen small leafy clumps, each a jittered icosahedron. Its
+ * normals lean out from the clump's own centre (the lit side reads round) but keep some of the facet, so the
+ * surface breaks into leaf-sized planes instead of a smooth stone; the shader speckles it per vertex. Faces
+ * that look straight down are dropped, as for the pebbles. Deterministic: every instance shares the one
+ * geometry and the instance rotation and scale vary it.
+ */
+function shrubGeometry(): THREE.BufferGeometry {
+  const rng = new RNG(0x5eed5);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const lobes: Array<[number, number, number, number]> = [
+    [0, 0.6, 0, 0.22],
+    [0.05, 0.42, -0.08, 0.24],
+  ];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + rng.range(-0.25, 0.25);
+    const ring = i % 2 === 0 ? rng.range(0.34, 0.46) : rng.range(0.16, 0.28);
+    const y = i % 2 === 0 ? rng.range(0.16, 0.3) : rng.range(0.38, 0.52);
+    lobes.push([Math.cos(a) * ring, y, Math.sin(a) * ring, rng.range(0.15, 0.22)]);
+  }
+  const n = new THREE.Vector3();
+  const face = new THREE.Vector3();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  for (const [cx, cy, cz, radius] of lobes) {
+    const ico = new THREE.IcosahedronGeometry(1, 0);
+    const src = ico.getAttribute('position');
+    // Jitter each corner once (shared corners move together, so the clump stays closed).
+    const jitter = new Map<string, number>();
+    const corner = (i: number, out: THREE.Vector3) => {
+      out.fromBufferAttribute(src, i);
+      const key = `${out.x.toFixed(3)},${out.y.toFixed(3)},${out.z.toFixed(3)}`;
+      let k = jitter.get(key);
+      if (k === undefined) {
+        k = rng.range(0.7, 1.25);
+        jitter.set(key, k);
+      }
+      return out.multiplyScalar(k);
+    };
+    for (let i = 0; i < src.count; i += 3) {
+      corner(i, a);
+      corner(i + 1, b);
+      corner(i + 2, c);
+      if ((a.y + b.y + c.y) / 3 < -0.55) continue;
+      face.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a)).normalize();
+      for (const p of [a, b, c]) {
+        n.copy(p).normalize().addScaledVector(face, 0.7).normalize();
+        positions.push(cx + p.x * radius, Math.max(0, cy + p.y * radius * 0.85), cz + p.z * radius);
+        normals.push(n.x, n.y, n.z);
+      }
+    }
+    ico.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   return geo;
 }
 

@@ -469,6 +469,7 @@ export class Terrain {
       cavityStrength: { value: style?.shading?.cavity ?? 0 },
       rockSlope: { value: style?.shading?.rockSlope ?? 0 },
       wetBank: { value: style?.shading?.wetBank ?? 0 },
+      meadow: { value: style?.shading?.meadow ?? 0 },
       terrainDetail: { value: 1 },
       macroBlend: { value: this.palette.macro?.blend ?? 0.65 },
       macroAo: { value: this.palette.macro?.ao ?? 0.7 },
@@ -540,6 +541,7 @@ export class Terrain {
         uniform float cavityStrength;
         uniform float rockSlope;
         uniform float wetBank;
+        uniform float meadow;
         varying vec2 vRelief;
         uniform float terrainDetail;
         uniform float macroBlend;
@@ -740,6 +742,21 @@ ${FOW_DIM_GLSL}
           // warm cast that the tints compound, so a palette pulls saturation and white balance back towards
           // its own landscape (the palette grade in terrainPalettes.ts).
           col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, groundSaturation) * groundBalance;
+          // Meadow: the grass is not one green. Large patches turn straw-dry or lusher, and small worn spots
+          // show the earth; the low river banks stay green.
+          float grassShare = w[0] + w[5];
+          if (meadow > 0.0 && grassShare > 0.01) {
+            float meadowPatch = fbm(worldXZ * 0.035 + 31.0);
+            float meadowFine = fbm(worldXZ * 0.16 + 5.0);
+            float dryness = smoothstep(0.42, 0.72, meadowPatch + (meadowFine - 0.5) * 0.35) * (1.0 - vRelief.y);
+            float lush = 1.0 - smoothstep(0.22, 0.48, meadowPatch - vRelief.y * 0.3);
+            float bare = smoothstep(0.64, 0.8, meadowFine) * smoothstep(0.4, 0.68, meadowPatch);
+            float lum = dot(col, vec3(0.299, 0.587, 0.114));
+            vec3 meadowCol = mix(col, vec3(lum) * vec3(1.3, 1.13, 0.74), dryness * 0.75);
+            meadowCol = mix(meadowCol, col * vec3(0.8, 1.02, 0.76), lush * 0.6);
+            meadowCol = mix(meadowCol, vec3(lum) * vec3(0.98, 0.83, 0.64), bare * 0.7);
+            col = mix(col, meadowCol, grassShare * meadow);
+          }
           col = mix(col, col * vec3(0.55, 0.52, 0.45), shore * 0.6);
           // Relief shading: gullies, channels and slope feet darken, crests and spurs lift a little.
           float cavity = vRelief.x;

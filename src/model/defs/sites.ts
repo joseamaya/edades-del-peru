@@ -304,9 +304,10 @@ export interface SiteTerrainStyle {
   /**
    * Optional relief shading (0 off .. 1 full): `cavity` darkens gullies and lifts crests from the mesh's
    * curvature, `rockSlope` shows rock from gentler slopes (about 20 degrees instead of 55), `wetBank` darkens
-   * and glosses the low banks of the authored river. Caral first; the other sites keep the old look.
+   * and glosses the low banks of the authored river. `meadow` breaks the grass into green, straw-dry and
+   * bare-earth patches (greener by the river). Caral first; the other sites keep the old look.
    */
-  shading?: { cavity?: number; rockSlope?: number; wetBank?: number };
+  shading?: { cavity?: number; rockSlope?: number; wetBank?: number; meadow?: number };
   /** Disable photographic normal maps where they alias at RTS tiling. */
   flatNormals: boolean;
   suppressSnow: boolean;
@@ -703,7 +704,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
         rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
       },
-      shading: { cavity: 1, rockSlope: 1, wetBank: 1 },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,

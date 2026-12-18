@@ -68,6 +68,23 @@ describe('ground cover planner', () => {
     expect(andes.some((p) => p.species === 'ichu')).toBe(true);
   });
 
+  it('keeps shrubs opt-in: no region places them, a mission weight does', () => {
+    for (const profile of Object.values(MAP_PROFILES) as HistoricalMapProfile[]) {
+      expect(planGroundCover(profile, 9, 600, fakeQuery()).some((p) => p.species === 'shrub')).toBe(false);
+    }
+    const caral = {
+      ...MAP_PROFILES.central_coast,
+      vegetation: {
+        ...MAP_PROFILES.central_coast.vegetation,
+        groundCoverWeights: { grass: 3.4, pebble: 0.14, gravel: 0.12, shrub: 0.45 },
+      },
+    };
+    const placements = planGroundCover(caral, 9, 1200, fakeQuery());
+    const count = (id: string) => placements.filter((p) => p.species === id).length;
+    expect(count('shrub')).toBeGreaterThan(0);
+    expect(count('grass')).toBeGreaterThan(count('pebble') + count('gravel'));
+  });
+
   it('scales the target with vegetation density and respects the budget', () => {
     expect(groundCoverCount(192, 0, GROUND_COVER_INSTANCE_BUDGET)).toBeLessThan(
       groundCoverCount(192, 1, GROUND_COVER_INSTANCE_BUDGET),

@@ -4,7 +4,14 @@ import type { GeographicRegion, GroundCoverSpecies, HistoricalMapProfile } from 
 /** Re-exported for consumers of the ground-cover planner. */
 export type { GroundCoverSpecies };
 
-export const GROUND_COVER_SPECIES: readonly GroundCoverSpecies[] = ['grass', 'ichu', 'fern', 'pebble', 'gravel'];
+export const GROUND_COVER_SPECIES: readonly GroundCoverSpecies[] = [
+  'grass',
+  'ichu',
+  'fern',
+  'pebble',
+  'gravel',
+  'shrub',
+];
 
 /** Hard cap shared by the renderer, tests and the benchmark. */
 export const GROUND_COVER_INSTANCE_BUDGET = 16000;
@@ -46,15 +53,18 @@ export interface GroundCoverPlacement {
   scale: number;
 }
 
-/** Relative presence of each species per geographic region. */
+/**
+ * Relative presence of each species per geographic region. Low shrubs (`shrub`) are opt-in per mission
+ * (`vegetation.groundCoverWeights`), so the regions keep their former mix until their model pass.
+ */
 const REGION_WEIGHTS: Record<GeographicRegion, Record<GroundCoverSpecies, number>> = {
-  north_coast: { grass: 0.9, ichu: 0, fern: 0, pebble: 0.9, gravel: 0.7 },
-  central_coast: { grass: 1.0, ichu: 0, fern: 0, pebble: 0.7, gravel: 0.5 },
-  south_coast: { grass: 0.35, ichu: 0, fern: 0, pebble: 1.2, gravel: 1.0 },
-  andean_valley: { grass: 1.1, ichu: 0.5, fern: 0, pebble: 0.35, gravel: 0.3 },
-  high_andes: { grass: 0.45, ichu: 1.3, fern: 0, pebble: 0.6, gravel: 0.5 },
-  altiplano: { grass: 0.6, ichu: 1.2, fern: 0, pebble: 0.4, gravel: 0.35 },
-  amazon: { grass: 0.7, ichu: 0, fern: 1.2, pebble: 0.15, gravel: 0.1 },
+  north_coast: { grass: 0.9, ichu: 0, fern: 0, pebble: 0.9, gravel: 0.7, shrub: 0 },
+  central_coast: { grass: 1.0, ichu: 0, fern: 0, pebble: 0.7, gravel: 0.5, shrub: 0 },
+  south_coast: { grass: 0.35, ichu: 0, fern: 0, pebble: 1.2, gravel: 1.0, shrub: 0 },
+  andean_valley: { grass: 1.1, ichu: 0.5, fern: 0, pebble: 0.35, gravel: 0.3, shrub: 0 },
+  high_andes: { grass: 0.45, ichu: 1.3, fern: 0, pebble: 0.6, gravel: 0.5, shrub: 0 },
+  altiplano: { grass: 0.6, ichu: 1.2, fern: 0, pebble: 0.4, gravel: 0.35, shrub: 0 },
+  amazon: { grass: 0.7, ichu: 0, fern: 1.2, pebble: 0.15, gravel: 0.1, shrub: 0 },
 };
 
 const SCALE_RANGE: Record<GroundCoverSpecies, readonly [number, number]> = {
@@ -63,6 +73,7 @@ const SCALE_RANGE: Record<GroundCoverSpecies, readonly [number, number]> = {
   fern: [0.8, 1.2],
   pebble: [0.6, 1.4],
   gravel: [0.5, 1.2],
+  shrub: [0.7, 1.35],
 };
 
 /** Per-species habitat weight at a sample (0 = never place). */
@@ -86,6 +97,9 @@ function habitatWeight(id: GroundCoverSpecies, s: GroundCoverSample, vegetation:
       return (w.sand * 1.2 + w.rock * 0.9 + (s.beach ? 0.8 : 0)) * (0.7 + s.slope * 0.6);
     case 'gravel':
       return (w.sand * 0.8 + w.rock * 1.1 + w.dirt * 0.25) * (0.6 + s.slope * 0.8);
+    case 'shrub':
+      // Scrub on the field margins and the dry edge of the floodplain: grass and earth, not sand or rock.
+      return (w.grass * 0.7 + w.dirt * 0.6 + w.sand * 0.15) * (0.45 + s.moisture * 0.7) * flat * flat;
   }
 }
 

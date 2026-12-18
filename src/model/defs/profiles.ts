@@ -35,7 +35,7 @@ export function highValleyVegetation(density: number): {
 }
 
 /** Low ground-cover species; the authoritative list is `GROUND_COVER_SPECIES` in `groundCover.ts`. */
-export type GroundCoverSpecies = 'grass' | 'ichu' | 'fern' | 'pebble' | 'gravel';
+export type GroundCoverSpecies = 'grass' | 'ichu' | 'fern' | 'pebble' | 'gravel' | 'shrub';
 
 /** Regional Blender vegetation pack; the mission chooses one explicitly. */
 export type VegetationPack = 'caral' | 'andes';
