@@ -29,7 +29,8 @@ describe('authored campaign sites', () => {
     // 256 m and stretched onto the 320 m map.
     expect(caral.anchor).toEqual({ x: 205, z: 37.5 });
     expect(caral.heightField?.worldSize).toBe(320);
-    expect(caral.heightField?.ground?.size).toBe(128);
+    // 1.25 m per texel: the paint follows the gullies and crests of the eroded hills.
+    expect(caral.heightField?.ground?.size).toBe(256);
     expect(caral.heritageProxies.map((p) => p.id)).toContain('caral_pyramid_mayor');
     expect(caral.buildKeepout.length).toBe(4);
     // The city in use (architecture kit) blocks through its own house footprints, not the hidden ruins.

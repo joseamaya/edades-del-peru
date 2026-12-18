@@ -102,6 +102,14 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
 - Paint ground zones in the same script (Caral's `CARAL_GROUND` RGBA weights, read by
   `TerrainData.getAuthoredGround`): beach, marsh, floodplain, terrace, rock. Trees, reeds and ground cover
   only grow where the paint allows.
+- Give the land real relief with `scripts/terrain_lib.py` (Caral first, 2026-12-18): warped ridged noise
+  on the hills that frame the transect, droplet and thermal erosion for gullies and scree, and a gentle
+  swell on open ground. A protect mask keeps the authored shape wherever the mission needs it (the city
+  terrace, the river and its fords, the beach, resource sites); erosion may cut at most `MAX_CUT` and fill
+  `MAX_FILL`. The paint then reads the eroded relief (slope, curvature, flow): rock on steep faces and
+  crests, pale sand down the gullies and the dry washes, scree at the foot. Such a map may paint its ground
+  on 256 samples (~1.25 m on 320 m) so the paint follows the gullies. Check walkability before and after:
+  every objective, resource and spawn must stay connected.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
 - Keep the start base clear and reachable; check the walkable path from base to every objective.

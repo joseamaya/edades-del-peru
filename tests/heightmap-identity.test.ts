@@ -17,8 +17,9 @@ import { WARI_HEIGHTMAP } from '../src/model/defs/wariHeightmap';
 const EXPECTED: Record<string, string> = {
   // Regenerated with the Morro de Arica plateau (historical-fidelity pass).
   arica: '4505c702fb6056e71cd45eda69a9fc74ac4f919f5f2df99f7ffc74272896fdb6',
-  // The sea floor shelves off the beach (a shallow surf band) instead of dropping at the waterline.
-  caral: '3de875310bc40e6a53ea40de1bc46c95c1e410d96611271a34938541f909a1b2',
+  // Fractal relief and droplet erosion on the foothills and lomas (scripts/terrain_lib.py); the city
+  // terrace, the Supe, the fords, the beach and the quarries keep their authored shape.
+  caral: '1a9eb3a1ab17fcc2908bacd9aead0fe9927f26254dc57e5924a08cf21bda097e',
   chanca: 'bbd8d0534a82fdd249b139ee0451b439cdc691cf0b23765bc8ac877bed207a14',
   // The Huachecsa is a narrow stream carved through to the Mosna, under steep Conchucos slopes without andenes
   // (no Formative agricultural terraces are documented at Chavín).
