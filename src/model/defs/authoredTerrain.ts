@@ -14,6 +14,8 @@ export interface AuthoredHeightField {
    * (`SiteTerrainStyle.variants`): river cobbles instead of sand in a wash, desert gravel instead of earth.
    */
   ground?: { size: number; weights: Uint8Array; variant?: Uint8Array };
+  /** Optional rocks read from the relief, packed 6 bytes each (`decodeAuthoredRocks`). Visual only. */
+  rocks?: Uint8Array;
   /** Optional carved river channel: centreline in world metres and its half-width. */
   river?: { path: Polyline; halfWidth: number };
   /** Optional coastline as the waterline x sampled every `step` metres along z. */
@@ -89,4 +91,41 @@ export function sampleAuthoredHeight(field: AuthoredHeightField, x: number, z: n
   const a = h00 + (h10 - h00) * tx;
   const b = h01 + (h11 - h01) * tx;
   return a + (b - a) * tz;
+}
+
+export type AuthoredRockKind = 'outcrop' | 'boulder' | 'stone';
+
+export interface AuthoredRock {
+  kind: AuthoredRockKind;
+  /** World metres. */
+  x: number;
+  z: number;
+  /** Rough diameter in world metres. */
+  size: number;
+  /** Radians. */
+  yaw: number;
+}
+
+const ROCK_KINDS: readonly AuthoredRockKind[] = ['outcrop', 'boulder', 'stone'];
+
+/**
+ * Unpack `AuthoredHeightField.rocks`: per rock, x and z as little-endian 16-bit fractions of the map, the
+ * size in 2.5 cm steps, then the kind (top two bits) and the yaw in 64 steps.
+ */
+export function decodeAuthoredRocks(field: AuthoredHeightField): AuthoredRock[] {
+  const bytes = field.rocks;
+  if (!bytes) return [];
+  const out: AuthoredRock[] = [];
+  for (let i = 0; i + 6 <= bytes.length; i += 6) {
+    const kind = ROCK_KINDS[bytes[i + 5]! >> 6];
+    if (!kind) continue;
+    out.push({
+      kind,
+      x: ((bytes[i]! | (bytes[i + 1]! << 8)) / 65535) * field.worldSize,
+      z: ((bytes[i + 2]! | (bytes[i + 3]! << 8)) / 65535) * field.worldSize,
+      size: bytes[i + 4]! / 40,
+      yaw: ((bytes[i + 5]! & 63) / 64) * Math.PI * 2,
+    });
+  }
+  return out;
 }

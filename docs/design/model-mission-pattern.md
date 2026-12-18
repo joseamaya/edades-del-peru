@@ -116,6 +116,10 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   washes and gullies, layered rock on the hills. Variants change only the look; seasons, footpaths and
   ground cover keep reading the four base weights. The materials live in two texture arrays
   (`src/rendering/terrainLayers.ts`, nine layers), so a site may add variants without new texture units.
+- Scatter rocks from the same relief (`heightField.rocks`, `src/rendering/terrainRocks.ts`): outcrops on
+  crests and steep faces, boulders on the hills, stones at their foot and down the gullies, only where the
+  protect mask leaves the ground open. They are visual only; a building or road painted on the ground hides
+  the rocks under it.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
 - Keep the start base clear and reachable; check the walkable path from base to every objective.

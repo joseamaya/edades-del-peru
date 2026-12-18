@@ -371,6 +371,7 @@ class Relief:
         self.curv = terrain_lib.curvature(self.grid, self.cell, radius=2)
         self.flow = np.log1p(terrain_lib.flow_accumulation(self.grid))
         self.hills = hills
+        self.keep = keep
         self.pavement = terrain_lib.smoothstep(-0.2, 0.5, terrain_lib.fbm(xx / 9.0, zz / 9.0, 4, seed=19))
         # Dry quebradas: sinuous, braided washes running from the eastern hills down to the valley (west).
         # The terrace is a flat plateau where computed flow does not gather, so they are drawn from noise
@@ -407,6 +408,62 @@ class Relief:
     def wash(self, x: float, z: float) -> float:
         return self._bilinear(self.washes, x, z)
 
+    def protect(self, x: float, z: float) -> float:
+        return self._bilinear(self.keep, x, z)
+
+
+# Rocks: 0 outcrop (a layered slab on the crests and steep faces), 1 boulder, 2 stone (scree, gully beds).
+ROCK_OUTCROP, ROCK_BOULDER, ROCK_STONE = 0, 1, 2
+# World metres (the map is the transect stretched to 320 m): (min, max) size per kind.
+ROCK_SIZES = {ROCK_OUTCROP: (2.6, 5.5), ROCK_BOULDER: (0.9, 1.9), ROCK_STONE: (0.25, 0.6)}
+
+
+def plan_rocks(relief: Relief) -> list[tuple[float, float, float, int, float]]:
+    """(x, z, size, kind, yaw) in transect metres, from the eroded relief: outcrops break the hill crests and
+    steep faces with a few boulders round them, boulders strew the hills, stones gather at the foot of the
+    slopes and down the gullies. Only on ground the protect mask leaves open (no city, river, beach,
+    wetland or quarry)."""
+    rng = np.random.default_rng(41)
+    rocks: list[tuple[float, float, float, int, float]] = []
+    step = 2.0
+
+    def size(kind: int) -> float:
+        lo, hi = ROCK_SIZES[kind]
+        return float(lo + (hi - lo) * rng.random() ** 1.6)
+
+    def add(x: float, z: float, kind: int, s: float | None = None) -> None:
+        if not (1.0 < x < SIZE - 1.0 and 1.0 < z < SIZE - 1.0):
+            return
+        if relief.protect(x, z) < 0.9 or relief.base(x, z) < WATER + 0.6:
+            return
+        rocks.append((x, z, s if s is not None else size(kind), kind, float(rng.random() * math.tau)))
+
+    for gz in np.arange(step / 2, SIZE, step):
+        for gx in np.arange(step / 2, SIZE, step):
+            x = float(gx + (rng.random() - 0.5) * step)
+            z = float(gz + (rng.random() - 0.5) * step)
+            s, cv, fa, hills = relief.sample(x, z)
+            keep = relief.protect(x, z)
+            if keep < 0.9:
+                continue
+            steep = smoothstep(0.25, 0.7, s)
+            crest = smoothstep(0.03, 0.25, cv)
+            gully = smoothstep(0.03, 0.2, -cv) * smoothstep(1.8, 4.0, fa)
+            foot = smoothstep(0.08, 0.3, hills) * (1.0 - smoothstep(0.45, 0.8, hills))
+            roll = rng.random()
+            if roll < hills * (0.6 * crest + 0.45 * steep) * 0.07:
+                add(x, z, ROCK_OUTCROP)
+                for _ in range(int(rng.integers(1, 4))):
+                    a = rng.random() * math.tau
+                    r = 1.6 + rng.random() * 2.6
+                    add(x + math.cos(a) * r, z + math.sin(a) * r, ROCK_BOULDER)
+            elif roll < hills * (0.25 + steep) * 0.045 + foot * 0.015:
+                add(x, z, ROCK_BOULDER)
+            elif roll < foot * 0.3 + hills * gully * 0.4 + hills * steep * 0.08:
+                for _ in range(int(rng.integers(2, 6))):
+                    add(x + (rng.random() - 0.5) * step, z + (rng.random() - 0.5) * step, ROCK_STONE)
+    return rocks
+
 
 RELIEF = Relief()
 
@@ -424,6 +481,20 @@ for gz in range(GROUND_SIZE):
         for v in variant:
             variant_bytes.append(max(0, min(255, round(v * 15) * 17)))
 ground_b64 = base64.b64encode(ground_bytes).decode('ascii')
+
+ROCKS = plan_rocks(RELIEF)
+rock_bytes = bytearray()
+for rx, rz, rsize, rkind, ryaw in ROCKS:
+    # 6 bytes a rock: x and z as 16-bit fractions of the map, size in 2.5 cm steps, kind and yaw (64 steps).
+    rock_bytes.extend(min(65535, round(rx / SIZE * 65535)).to_bytes(2, 'little'))
+    rock_bytes.extend(min(65535, round(rz / SIZE * 65535)).to_bytes(2, 'little'))
+    rock_bytes.append(max(1, min(255, round(rsize * 40))))
+    rock_bytes.append((rkind << 6) | (round(ryaw / math.tau * 64) & 63))
+rocks_b64 = base64.b64encode(rock_bytes).decode('ascii')
+print(
+    'rocks:',
+    {k: sum(1 for r in ROCKS if r[3] == k) for k in (ROCK_OUTCROP, ROCK_BOULDER, ROCK_STONE)},
+)
 variant_b64 = base64.b64encode(variant_bytes).decode('ascii')
 
 values = [round(float(v) * 1000.0) for v in RELIEF.grid.ravel()]
@@ -484,6 +555,13 @@ OUT.write_text(
     'export const CARAL_GROUND_VARIANT = Uint8Array.from(\n'
     '  atob(\n'
     "    '" + variant_b64 + "',\n"
+    '  ),\n'
+    '  (c) => c.charCodeAt(0),\n'
+    ');\n'
+    '/** Rocks from the relief, 6 bytes each (authoredTerrain.ts `decodeAuthoredRocks`). */\n'
+    'export const CARAL_ROCKS = Uint8Array.from(\n'
+    '  atob(\n'
+    "    '" + rocks_b64 + "',\n"
     '  ),\n'
     '  (c) => c.charCodeAt(0),\n'
     ');\n',

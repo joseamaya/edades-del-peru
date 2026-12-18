@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainIndexCapacity } from './terrainLod';
 import { getGroundTextures, GroundTextures } from './Textures';
 import { TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
+import { TerrainRocks } from './terrainRocks';
+import { decodeAuthoredRocks } from '../model/defs/authoredTerrain';
 import { buildTerrainSplat, TERRAIN_SPLAT_SIZE, type TerrainSplat } from './terrainSplat';
 import { SKIRT_RINGS, skirtRing, skirtSea, skirtWave } from './terrainSkirt';
 import { TerrainData } from '../sim/TerrainData';
@@ -65,6 +67,8 @@ export class Terrain {
   private textures: GroundTextures;
   /** Ground materials as texture arrays: five base layers and four per-site variants (terrainLayers.ts). */
   private layers!: TerrainLayerBank;
+  /** Outcrops, boulders and stones of an authored relief (terrainRocks.ts), or null. */
+  rocks: TerrainRocks | null = null;
   private profile: HistoricalMapProfile;
   private readonly siteTerrain?: SiteTerrainStyle;
   private readonly palette: TerrainPalette;
@@ -157,6 +161,18 @@ export class Terrain {
     this.mesh = this.buildMesh();
     this.group.add(this.mesh);
     this.buildSkirt();
+    const rocks = style && site?.heightField ? decodeAuthoredRocks(site.heightField) : [];
+    if (rocks.length > 0) {
+      // The rocks read the terrain's own fog uniforms, so `setFow` reaches them too.
+      const u = (this.mesh.material as THREE.ShaderMaterial).uniforms;
+      this.rocks = new TerrainRocks(
+        rocks,
+        (x, z) => this.getHeight(x, z),
+        { fowMap: u.fowMap!, fowEnabled: u.fowEnabled!, mapSize: u.mapSize! },
+        style?.variants?.rock?.slot,
+      );
+      this.group.add(this.rocks.group);
+    }
   }
 
   /**
@@ -1169,12 +1185,15 @@ ${FOW_DIM_GLSL}
     }
     if (changed) this.splatTexture.needsUpdate = true;
     if (variantChanged) this.variantTexture.needsUpdate = true;
+    // A building or a road laid over rocks hides them; clearing the wear leaves them gone.
+    if (mode !== 'clear') this.rocks?.hideWithin(bounds, distance, radius);
   }
 
   /** Low quality samples one texture scale and skips triplanar rock. */
   setLowDetail(low: boolean): void {
     const mat = this.mesh.material as THREE.ShaderMaterial;
     mat.uniforms.terrainDetail.value = low ? 0 : 1;
+    this.rocks?.setLowDetail(low);
   }
 
   dispose(): void {
@@ -1186,6 +1205,7 @@ ${FOW_DIM_GLSL}
       this.skirt = null;
     }
     this.layers.dispose();
+    this.rocks?.dispose();
     this.splatTexture.dispose();
     this.variantTexture.dispose();
     this.group.removeFromParent();
