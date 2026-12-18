@@ -32,10 +32,10 @@ export const m6ChimuInca: MissionDef = {
   title: 'La Guerra del Norte',
   subtitle: 'Costa norte · c. 1460–1470',
   history:
-    'Hacia 1460–1470, según la cronología tradicional, el Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Solo falta el poderoso Reino Chimú de Minchancaman.\n' +
+    'Hacia 1460–1470, según la cronología tradicional, el Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Al norte queda el poderoso Reino Chimú de Minchancaman.\n' +
     'Al mando del auqui Túpac Yupanqui, avanza por Paramonga, Huarmey y el valle del Santa hasta el valle de Moche. Corta el canal que riega los campos de Chan Chan: sin cosechas, la ciudad no podrá sostener un asedio largo.',
   victory:
-    'El canal está cortado y Chan Chan capitula. Minchancaman es llevado al Cusco junto con orfebres chimúes, y el Tahuantinsuyo se extiende por la costa norte.',
+    'Chan Chan capitula. Minchancaman es llevado al Cusco junto con orfebres chimúes, y el Tahuantinsuyo se extiende por la costa norte.',
   defeat: 'La resistencia chimú detiene al ejército inca y la costa norte permanece libre.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
@@ -49,7 +49,7 @@ export const m6ChimuInca: MissionDef = {
     {
       kicker: 'Costa norte · c. 1460–1470',
       title: 'La Guerra del Norte',
-      text: 'El Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Solo falta el poderoso Reino Chimú de Minchancaman, con su capital en Chan Chan.',
+      text: 'El Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Al norte queda el poderoso Reino Chimú de Minchancaman, con su capital en Chan Chan.',
       seconds: 11,
       source: 'docs/historia/campanas/chimu_inca.md',
       image: 'media/chimu/cine-costa.webp',
@@ -504,7 +504,7 @@ export const m6ChimuInca: MissionDef = {
           kicker: 'Acto III · La capitulación',
           title: 'Chan Chan se rinde',
           image: 'media/chimu/intro-rendicion.webp',
-          text: 'El canal está cortado y el dique resiste. Marcha a Chan Chan y recibe la capitulación de Minchancaman: sin cosechas, la ciudad no puede sostener un asedio largo.',
+          text: 'El canal está cortado y el dique resiste. Marcha a Chan Chan y recibe la capitulación de Minchancaman. Una tradición tardía dice que, sin cosechas, la ciudad no pudo sostener un asedio.',
         },
         {
           type: 'dialogue',
@@ -523,7 +523,7 @@ export const m6ChimuInca: MissionDef = {
           kicker: 'Acto IV · El orden inca',
           title: 'La costa del Tahuantinsuyo',
           image: 'media/chimu/intro-tambo.webp',
-          text: 'Minchancaman capitula y será llevado al Cusco, con los orfebres de Chimor. Junto a Chan Chan, el Tahuantinsuyo levanta su propio centro, de adobe de la costa y portadas del Cusco, para gobernar el valle.',
+          text: 'Minchancaman capitula y será llevado al Cusco, con los orfebres de Chimor. El Tahuantinsuyo gobernó la costa norte desde centros propios, de adobe de la costa y portadas del Cusco, como Farfán en el valle de Jequetepeque; el mapa levanta uno cerca de Chan Chan.',
         },
         {
           type: 'dialogue',
@@ -556,7 +556,7 @@ export const m6ChimuInca: MissionDef = {
         { type: 'site_phase', phase: 'inca_admin' },
         {
           type: 'dialogue',
-          text: 'El centro inca está en pie junto a la ciudadela. Desde aquí se gobierna la costa norte.',
+          text: 'El centro inca está en pie. Desde centros como este, Farfán entre ellos, se gobernó la costa norte.',
         },
       ],
     },

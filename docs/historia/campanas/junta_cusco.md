@@ -10,7 +10,7 @@
     **Mateo García Pumacahua** (cacique de Chinchero y jefe militar), **Mariano Melgar** (auditor de guerra).
   - Realistas: el virrey **José Fernando de Abascal**, **Juan Ramírez Orozco** (vencedor en Umachiri),
     **Francisco Picoaga** y **Pío Tristán**.
-- **Contexto histórico**: el conflicto nació entre el cabildo constitucional de Cádiz (1812) y la Real
+- **Contexto histórico**: el conflicto nació entre el cabildo constitucional del Cusco, elegido según la Constitución de Cádiz (1812), y la Real
   Audiencia del Cusco. La Junta tomó el gobierno, nombró capitán general a José Angulo, jefe militar a Pumacahua y envió tres
   expediciones: a Huamanga (Hurtado de Mendoza), a Puno y La Paz (Pinelo y el cura Muñecas) y a Arequipa
   (Pumacahua y Vicente Angulo). Melgar, que estaba en Majes, se unió a la columna de Arequipa en Chuquibamba en

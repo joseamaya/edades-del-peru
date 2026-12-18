@@ -173,7 +173,7 @@ export const m8Independencia: MissionDef = {
     {
       kicker: 'Junín y Ayacucho · 1824',
       title: 'Dos campos',
-      text: 'El 6 de agosto, en la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac: no se dispara un solo tiro. Después, el ejército patriota marcha al sureste, hacia el campo de Ayacucho.',
+      text: 'El 6 de agosto, en la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac, casi sin disparos según la tradición. Después, el ejército patriota marcha al sureste, hacia el campo de Ayacucho.',
       seconds: 13,
       source: 'docs/historia/campanas/independencia.md',
       map: {
@@ -232,8 +232,8 @@ export const m8Independencia: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'De Rancas a Ayacucho',
-      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. En agosto, Bolívar pasa revista al Ejército Unido, peruanos y grancolombianos, en la pampa de Rancas. Antes de Junín el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
-      seconds: 21,
+      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. En agosto, Bolívar pasa revista al Ejército Unido, peruanos y grancolombianos con jefes rioplatenses y chilenos, en la pampa de Rancas. Antes de Junín el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
+      seconds: 23,
       source: 'docs/historia/campanas/independencia.md',
       image: 'media/independencia/cine-junin.webp',
       motion: 'pan-right',
@@ -376,7 +376,7 @@ export const m8Independencia: MissionDef = {
           kicker: 'Acto II · 6 de agosto de 1824',
           title: 'Junín',
           image: 'media/independencia/intro-junin.webp',
-          text: 'En la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac: no se dispara un solo tiro, solo lanza y sable. Resiste la carga realista y protege a Miller.',
+          text: 'En la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac: según la tradición, casi no se dispara, todo es lanza y sable. Resiste la carga realista y protege a Miller.',
         },
         { type: 'objective', objectiveId: 'obj_junin', state: 'activate', announce: true },
         {
@@ -418,7 +418,7 @@ export const m8Independencia: MissionDef = {
           kicker: 'Acto III · Agosto–diciembre de 1824',
           title: 'La marcha',
           image: 'media/independencia/intro-marcha.webp',
-          text: 'Junín resiste. Bolívar baja a Lima y deja el ejército a Sucre, que marcha al sureste por la sierra. En la pampa de la Quinua, al pie del Condorcunca, el ejército acampa: lleva leña al vivac antes de la batalla.',
+          text: 'Junín resiste. Bolívar marcha a la costa para recuperar Lima y deja el ejército a Sucre, que marcha al sureste por la sierra. En la pampa de la Quinua, al pie del Condorcunca, el ejército acampa: lleva leña al vivac antes de la batalla.',
         },
         {
           type: 'dialogue',

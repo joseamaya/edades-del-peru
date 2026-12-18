@@ -140,8 +140,8 @@ export const m9GuerraPacifico: MissionDef = {
     {
       kicker: 'Arica · 5 de junio de 1880',
       title: 'El parlamento',
-      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El 5 de junio, el parlamento de Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y responde que defenderán Arica hasta quemar el último cartucho.',
-      seconds: 15,
+      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El 5 de junio, el parlamento de Juan José de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y, según la tradición, responde que defenderán Arica hasta quemar el último cartucho.',
+      seconds: 17,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-puerto.webp',
       motion: 'push',

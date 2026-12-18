@@ -38,7 +38,7 @@ export const mBrena: MissionDef = {
     'Tras la caída de Lima (1881), Andrés A. Cáceres organiza la resistencia en la sierra central. La campaña de la Breña combina guerrillas, comunidades campesinas, emboscadas y galgas contra las columnas chilenas que ocupan el valle del Mantaro.\n' +
     'En julio de 1882 Cáceres lanza su ofensiva: el 9 de julio ataca Marcavalle y Pucará, y entre el 9 y el 10 cae la guarnición chilena de Concepción. Los chilenos evacúan el valle. Un año después la campaña terminará en Huamachuco, en el norte.',
   victory:
-    'La ofensiva de julio de 1882 obliga a los chilenos a evacuar el valle del Mantaro. Un año después, Cáceres marcha al norte contra Miguel Iglesias, que desde Montán pide la paz con cesión territorial, y es derrotado en Huamachuco (10 de julio de 1883); escapa a Ayacucho. El Tratado de Ancón cierra la guerra en octubre, y Cáceres tardará meses en aceptarlo. Los fusilamientos de Huamachuco se recuerdan sin convertirlos en espectáculo.',
+    'La ofensiva de julio de 1882 obliga a los chilenos a evacuar el valle del Mantaro. Un año después, Cáceres marcha al norte contra Miguel Iglesias, que desde Montán pide la paz con cesión territorial; en Huamachuco (10 de julio de 1883) lo derrota la división chilena de Alejandro Gorostiaga, y escapa a Ayacucho. El Tratado de Ancón cierra la guerra en octubre, y Cáceres tardará meses en aceptarlo. Los fusilamientos de Huamachuco se recuerdan sin convertirlos en espectáculo.',
   defeat:
     'La red de comunidades se deshace y Cáceres cae antes de la ofensiva. La resistencia de la Breña queda sin jefe y sin capacidad de prolongar la guerra.',
   outcome: 'resistencia',

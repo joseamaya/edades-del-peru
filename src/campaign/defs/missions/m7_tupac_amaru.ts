@@ -71,7 +71,7 @@ export const m7TupacAmaru: MissionDef = {
   playerCiv: CivId.INCA,
   enemyCiv: CivId.REALISTAS,
   playerName: 'Rebeldes de Túpac Amaru',
-  enemyName: 'Realistas del Cusco',
+  enemyName: 'Milicias del Cusco',
   region: 'high_andes',
   map: { seed: 1780, type: 'andes', size: TUPAC_MAP_SIZE },
   layout: {

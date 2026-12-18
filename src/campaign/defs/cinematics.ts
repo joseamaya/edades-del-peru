@@ -173,7 +173,7 @@ export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'CUSCO · 1536',
     title: 'El cerco del Cusco',
-    text: 'Manco Inca se alza contra los conquistadores y cerca el Cusco. La guerra se decide en Sacsayhuamán y en los campos de cultivo que sostienen a la ciudad.',
+    text: 'Manco Inca se alza contra los conquistadores y cerca el Cusco. Sacsayhuamán y los campos de cultivo que sostienen a la ciudad son claves del cerco.',
     seconds: 8,
     source: 'docs/historia/propuestas/virreinato.md',
   },
@@ -194,7 +194,7 @@ export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'SANGARARÁ · NOVIEMBRE DE 1780',
     title: 'Una rebelión que se extiende',
-    text: 'Túpac Amaru II decreta la libertad de los esclavos (16 de noviembre) y dos días después vence en Sangarará. Micaela Bastidas organiza el avituallamiento y la red de apoyo de la rebelión.',
+    text: 'Túpac Amaru II ofrece la libertad a los esclavos que se unan a la rebelión (16 de noviembre) y dos días después vence en Sangarará. Micaela Bastidas organiza el avituallamiento y la red de apoyo de la rebelión.',
     seconds: 7,
     source: 'docs/historia/campanas/tupac_amaru.md',
   },

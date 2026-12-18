@@ -347,8 +347,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra las ' +
       'reformas borbónicas: el reparto de mercancías, la mita minera y los obrajes. Capturó al corregidor ' +
-      'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780), decretó la libertad de los esclavos ' +
-      '(16 de noviembre) y destruyó en Sangarará la expedición de milicias salida del Cusco (18 de noviembre). ' +
+      'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780), ofreció la libertad a los esclavos ' +
+      'que se unieran a la rebelión (16 de noviembre) y destruyó en Sangarará la expedición de milicias salida del Cusco (18 de noviembre). ' +
       'Luego marchó al Collao y no volvió sobre el Cusco hasta fines de diciembre: el socorro de Lima de Gabriel ' +
       'de Avilés ya había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +
       'las deserciones y por las milicias de curacas leales como Mateo Pumacahua, y el ejército volvió a ' +
@@ -357,7 +357,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Túpac Amaru y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; Diego Cristóbal ' +
       'Túpac Amaru mantuvo la rebelión hasta 1783. Se abolieron el reparto y los corregimientos.',
     didYouKnow:
-      'Túpac Amaru II decretó la libertad de los esclavos el 16 de noviembre de 1780. Mateo Pumacahua, que ' +
+      'Túpac Amaru II ofreció la libertad a los esclavos que se unieran a la rebelión el 16 de noviembre de 1780. Mateo Pumacahua, que ' +
       'combatió contra él en 1780, encabezaría la rebelión del Cusco en 1814.',
     epilogue:
       'Sangarará fue una victoria sangrienta: la columna se refugió en la iglesia y la violencia alcanzó a ' +
@@ -379,11 +379,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_junta_cusco: {
     briefing:
-      'Cusco, 1814. El cabildo constitucional y la Real Audiencia chocan; los hermanos Angulo forman una junta y ' +
+      'Cusco, 1814. El cabildo constitucional del Cusco y la Real Audiencia chocan; los hermanos Angulo forman una junta y ' +
       'Pumacahua la dirige militarmente. La rebelión se extiende al altiplano y termina en Umachiri (1815).',
     context:
-      'La revolución del Cusco de 1814 nació del conflicto entre el cabildo constitucional de Cádiz y la Real ' +
-      'Audiencia. La Junta, presidida por José Angulo y con Mateo García Pumacahua como jefe militar, envió ' +
+      'La revolución del Cusco de 1814 nació del conflicto entre el cabildo del Cusco, elegido según la Constitución de ' +
+      'Cádiz, y la Real Audiencia. La Junta, presidida por José Angulo y con Mateo García Pumacahua como jefe militar, envió ' +
       'tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Pumacahua venció en La Apacheta (9–10 de ' +
       'noviembre de 1814; las fuentes discrepan), donde cayeron prisioneros Picoaga y el intendente Moscoso, y ' +
       'ocupó Arequipa. La división de Juan Ramírez Orozco, veterana del Alto Perú, alcanzó a los rebeldes en ' +
@@ -579,8 +579,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'La rebelión de Manco Inca estalló en 1536. El ejército inca cercó el Cusco el 6 de mayo y los españoles ' +
       'quedaron encerrados en dos edificios de la plaza, con miles de auxiliares cañaris, chachapoyas y de otros ' +
-      'pueblos. La lucha por Sacsayhuamán fue decisiva: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
-      'de muerte por una pedrada, recuperó la fortaleza, y el orejón Titu Cusi Gualpa resistió en las torres ' +
+      'pueblos. La lucha por Sacsayhuamán fue un momento clave: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
+      'de muerte por una pedrada, recuperó la fortaleza, y un orejón, al que la tradición llama Titu Cusi Gualpa, resistió en las torres ' +
       'hasta el final. Para frenar a los caballos, los sitiadores cavaron hoyos, anegaron los campos y cerraron ' +
       'los accesos con barreras de piedra; el ejército comía de sus depósitos y cosechas. ' +
       'El cerco siguió desde las alturas; en agosto buena parte del ejército volvió a sus ' +
@@ -637,10 +637,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Arica, 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
       'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae ese día.',
     context:
-      'En la Guerra del Pacífico (1879–1883), por el salitre, el Perú y Bolivia se enfrentaron a ' +
-      'Chile. Al mando del monitor Huáscar, el almirante Miguel Grau contuvo con audaces correrías a una escuadra ' +
+      'En la Guerra del Pacífico (1879–1883), nacida de la disputa por el salitre de Antofagasta y de la ' +
+      'alianza defensiva peruano-boliviana de 1873, el Perú y Bolivia se enfrentaron a Chile. Al mando del monitor Huáscar, el contralmirante Miguel Grau contuvo con audaces correrías a una escuadra ' +
       'superior hasta caer en Angamos (8 de octubre de 1879). La derrota aliada en Tacna (26 de mayo de 1880) dejó ' +
-      'Arica aislada. En Arica, el parlamento de Juan de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
+      'Arica aislada. En Arica, el parlamento de Juan José de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
       'Bolognesi y sus jefes la rechazaron. El ingeniero Teodoro Elmore había minado los accesos antes de caer ' +
       'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —planeado ' +
       'por Baquedano y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +

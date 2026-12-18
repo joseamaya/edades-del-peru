@@ -666,7 +666,7 @@ export const mCusco1536: MissionDef = {
           kicker: 'Acto III · El cerco',
           title: 'La ciudad en llamas',
           image: 'media/cusco-1536/intro-pircas.webp',
-          text: 'A mediados de mayo los españoles recuperan Sacsayhuamán; el orejón Titu Cusi Gualpa resiste en las torres. Los techos de la ciudad arden y el cerco sigue desde las alturas. Alza pircas y cava hoyos contra los caballos en el paso de la campiña: acopia piedra y madera en el depósito y empieza la obra desde su ficha.',
+          text: 'A mediados de mayo los españoles recuperan Sacsayhuamán; un orejón, al que la tradición llama Titu Cusi Gualpa, resiste en las torres. Los techos de la ciudad arden y el cerco sigue desde las alturas. Alza pircas y cava hoyos contra los caballos en el paso de la campiña: acopia piedra y madera en el depósito y empieza la obra desde su ficha.',
         },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
         { type: 'camera', pos: PIRCAS, zoom: 50, seconds: 2.5 },
