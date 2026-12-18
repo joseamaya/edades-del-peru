@@ -533,12 +533,11 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a3_ceramica_lote',
       kind: 'hold',
-      pos: { dx: MOCHE_CERAMICA.x, dz: MOCHE_CERAMICA.z },
-      radius: mocheLength(12),
       time: 15,
-      unitKind: UnitKind.WORKER,
-      minUnits: 2,
-      // The workshop is the store the crew works from: clay and firewood become pottery.
+      // The turn is worked from the ceramic workshop's own panel, not a crew ring: the workshop is
+      // both the workplace and the store (clay and firewood become pottery).
+      awaitsCall: true,
+      workAt: { buildingKind: BuildingKind.SMELTER, label: 'Hornear hornada de cerámica', icon: '🏺' },
       consume: { resource: 'food', perSecond: 1, store: BuildingKind.SMELTER, materials: { stone: 40, wood: 20 } },
       yields: { good: 'ceramica' },
       hidden: true,
@@ -560,11 +559,10 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 'a3_textil_lote',
       kind: 'hold',
-      pos: { dx: MOCHE_TEXTIL.x, dz: MOCHE_TEXTIL.z },
-      radius: mocheLength(12),
       time: 12,
-      unitKind: UnitKind.WORKER,
-      minUnits: 2,
+      // Worked from the textile workshop's panel, as the ceramic batch is from the potters'.
+      awaitsCall: true,
+      workAt: { buildingKind: BuildingKind.SAWMILL, label: 'Tejer pieza textil', icon: '🧵' },
       // The loom works cotton: the engine has one plant-fibre slot (`wood`), the same abstraction Caral
       // uses for its cotton nets. The product is a named good, not a resource.
       consume: { resource: 'food', perSecond: 1, store: BuildingKind.SAWMILL, materials: { wood: 40 } },
@@ -663,7 +661,7 @@ export const m3MocheRecuay: MissionDef = {
       radius: mocheLength(24),
       hidden: true,
       requires: 'a4_feria',
-      title: 'Acto IV · Abre un puesto de trueque al sur del núcleo urbano',
+      title: 'Acto IV · Construye una segunda Plaza de intercambio al sur del núcleo: el puesto de trueque',
     },
     {
       id: 'a4_metal_lote',
@@ -905,9 +903,8 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El taller de cerámica está listo. Lleva dos obreros y horna una primera tanda: consume arcilla y leña del Depósito.',
+          text: 'El taller de cerámica está listo. Selecciónalo y pulsa «Hornear hornada de cerámica» en su panel: la tanda consume arcilla y leña.',
         },
-        { type: 'objective', objectiveId: 'a3_ceramica_lote', state: 'activate', announce: true },
       ],
     },
     {
@@ -930,9 +927,8 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El telar funciona. El algodón llega como fibra vegetal, el recurso madera del depósito. Teje una pieza con dos obreros.',
+          text: 'El telar funciona. El algodón llega como fibra vegetal, el recurso madera del depósito. Pulsa «Tejer pieza textil» en el panel del taller.',
         },
-        { type: 'objective', objectiveId: 'a3_textil_lote', state: 'activate', announce: true },
       ],
     },
     {
@@ -1006,7 +1002,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La Plaza de intercambio está abierta. Los bienes de los talleres saldrán de aquí: levanta un puesto de trueque al sur del núcleo urbano.',
+          text: 'La Plaza de intercambio está abierta. Los bienes de los talleres saldrán de aquí: levanta una segunda Plaza al sur del núcleo urbano, que hará de puesto de trueque.',
         },
         { type: 'objective', objectiveId: 'a4_puesto_sierra', state: 'activate', announce: true },
       ],

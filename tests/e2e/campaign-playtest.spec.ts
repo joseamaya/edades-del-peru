@@ -1864,6 +1864,16 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       }
       return state(id);
     };
+    /** Call a workshop turn from its panel and let it run; no crew stands at a ring. */
+    const work = (id: string, cap = 180): string => {
+      m.activateObjective(id);
+      let waited = 0;
+      while (state(id) !== 'completed' && waited < cap && !bot.ended()) {
+        bot.run(2);
+        waited += 2;
+      }
+      return state(id);
+    };
 
     // Act I: the canal, its community branch, three irrigated plots, the Depósito and the food reserve.
     const scoutWorker = workers()[0];
@@ -1979,12 +1989,12 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     waitBuild(ceramic);
     // The potters' firing consumes clay and firewood at the workshop.
     stock({ stone: 60, wood: 40, food: 80 });
-    const ceramicsLot = hold('a3_ceramica_lote', 2, { x: 188, z: 162 }, 180);
+    const ceramicsLot = work('a3_ceramica_lote');
     stock({ wood: 80 });
     const textile = place('sawmill', { x: 205, z: 160 }, builders[1], 2);
     waitBuild(textile);
     stock({ wood: 60, food: 60 });
-    const textileLot = hold('a3_textil_lote', 2, { x: 205, z: 160 }, 180);
+    const textileLot = work('a3_textil_lote');
     // The city grows: its second acequia and the southern fields.
     const cityBranchAt = at('a3_acequia');
     order(workers()[0], { kind: 'move', target: cityBranchAt });

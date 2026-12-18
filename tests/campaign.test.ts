@@ -886,9 +886,14 @@ describe('campaign educational content', () => {
     for (const mis of MISSIONS) {
       for (const o of mis.objectives) {
         if (o.kind !== 'hold') continue;
+        expect(o.time, `${mis.id}/${o.id} hold without time`).toBeGreaterThan(0);
+        // A workshop turn is worked from the building's panel, so it draws no crew ring.
+        if (o.workAt) {
+          expect(o.pos, `${mis.id}/${o.id} workshop hold with a ring`).toBeUndefined();
+          continue;
+        }
         expect(o.pos, `${mis.id}/${o.id} hold without pos`).toBeDefined();
         expect(o.radius, `${mis.id}/${o.id} hold without radius`).toBeGreaterThan(0);
-        expect(o.time, `${mis.id}/${o.id} hold without time`).toBeGreaterThan(0);
       }
     }
   });

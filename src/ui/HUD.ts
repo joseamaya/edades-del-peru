@@ -59,7 +59,7 @@ import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
 import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
-import type { MissionDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
+import type { MissionDef, ObjectiveDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
   COMMANDERS,
@@ -2760,6 +2760,19 @@ export class HUD {
     return key;
   }
 
+  /** A workshop turn's price line: duration, stored materials and the upkeep while it runs. */
+  private workTurnCost(o: ObjectiveDef): string {
+    const parts: string[] = [];
+    if (o.time) parts.push(`${o.time} s`);
+    for (const [resource, amount] of Object.entries(o.consume?.materials ?? {}) as [keyof Resources, number][]) {
+      parts.push(`${amount} ${this.game.resourceInfo(resource).name}`);
+    }
+    if (o.consume) {
+      parts.push(`${o.consume.perSecond} ${this.game.resourceInfo(o.consume.resource).name}/s`);
+    }
+    return parts.join(' · ');
+  }
+
   /** Update the bottom panel progress bars in place (without recreating nodes). */
   private updateBottomProgress(): void {
     const b = this.game.getSelectedBuilding();
@@ -2785,6 +2798,15 @@ export class HUD {
       const item = b.researchQueue[Number((el as HTMLElement).dataset.researchIdx)];
       if (!item) return;
       const pct = Math.round(item.progress * 100);
+      const bar = el.querySelector('.progbar') as HTMLElement | null;
+      if (bar) bar.style.width = pct + '%';
+      const cost = el.querySelector('.cost');
+      if (cost) cost.textContent = `${pct}%`;
+    });
+    this.gridEl.querySelectorAll('[data-work-id]').forEach((el) => {
+      const progress = this.game.mission?.getObjectiveProgress((el as HTMLElement).dataset.workId ?? '');
+      if (!progress || progress.target <= 0) return;
+      const pct = Math.round(Math.min(1, progress.current / progress.target) * 100);
       const bar = el.querySelector('.progbar') as HTMLElement | null;
       if (bar) bar.style.width = pct + '%';
       const cost = el.querySelector('.cost');
@@ -3094,6 +3116,31 @@ export class HUD {
         cat: 'advance',
       });
       card.dataset.researchIdx = String(i);
+    }
+
+    // Workshop turns: the action and its progress live in the workshop's own panel, not a crew ring.
+    for (const { def, state, ready } of this.game.mission?.workTurnsAt(b.kind) ?? []) {
+      const work = def.workAt!;
+      const icon = work.icon ?? this.game.buildingIcon(b.kind);
+      if (state === 'activo') {
+        const progress = this.game.mission?.getObjectiveProgress(def.id);
+        const ratio = progress && progress.target > 0 ? Math.min(1, progress.current / progress.target) : 0;
+        const card = this.addCard(icon, work.label, `${Math.round(ratio * 100)}%`, () => {}, {
+          disabled: true,
+          progress: ratio,
+          hotkey: null,
+          cat: 'econ',
+        });
+        card.dataset.workId = def.id;
+      } else {
+        this.addCard(icon, work.label, this.workTurnCost(def), () => this.game.mission?.activateObjective(def.id), {
+          disabled: !ready,
+          afford: ready,
+          hotkey: null,
+          cat: 'econ',
+          title: ready ? '' : t('hud.building.workTurnLocked'),
+        });
+      }
     }
 
     // technologies (institute)

@@ -116,7 +116,12 @@ export class Mission {
    */
   private goalsOf(o: ObjectiveDef): MissionGoal[] {
     if (this.objState.get(o.id) !== 'activo' && !this.offeredAtCard(o)) return [];
-    if (o.pos && (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather')) {
+    // A workshop action lives in its building's panel: a ring would send the crew to the wrong place.
+    if (o.workAt) return [];
+    if (
+      o.pos &&
+      (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather' || o.kind === 'supply')
+    ) {
       const p = this.resolvePoint(o.pos);
       const progress =
         o.kind === 'hold' && o.time ? Math.min(1, (this.holdTimers.get(o.id) ?? 0) / (o.time ?? 1)) : undefined;
@@ -436,10 +441,12 @@ export class Mission {
 
   private updateHoldTimers(dt: number): void {
     for (const o of this.def.objectives) {
-      if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo' || !o.pos) continue;
+      if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo') continue;
+      if (!o.pos && !o.workAt) continue;
       const need = o.minUnits ?? 1;
-      const crew = this.holdCrewCount(o);
-      const held = crew >= need && this.holdLeadPresent(o);
+      const crew = o.workAt ? 0 : this.holdCrewCount(o);
+      // A workshop turn needs no crew on the ground: the finished workshop is the workplace.
+      const held = o.workAt ? this.ownsFinished(o.workAt.buildingKind) : crew >= need && this.holdLeadPresent(o);
       const contested = o.clearEnemies === true && this.enemiesInside(o) > 0;
       const current = this.holdTimers.get(o.id) ?? 0;
       if (!held || contested) {
@@ -450,7 +457,7 @@ export class Mission {
         continue;
       }
       // More hands raise the works faster, with diminishing returns (only missions tuned for it).
-      const speed = this.def.crewSpeed ? holdSpeed(crew, need) : 1;
+      const speed = o.workAt ? 1 : this.def.crewSpeed ? holdSpeed(crew, need) : 1;
       const paid = current >= (o.time ?? 0) ? 1 : this.payHoldCost(o, dt * speed, (o.time ?? 0) - current);
       if (paid > 0) {
         this.stalledHolds.delete(o.id);
@@ -503,7 +510,7 @@ export class Mission {
    */
   private checkHoldOutOfReach(): void {
     for (const o of this.def.objectives) {
-      if (o.kind !== 'hold' || o.optional || this.objState.get(o.id) !== 'activo') continue;
+      if (o.kind !== 'hold' || o.optional || o.workAt || this.objState.get(o.id) !== 'activo') continue;
       const need = o.minUnits ?? 1;
       let alive = 0;
       for (const u of this.game.units.values()) if (this.holdsFor(u, o)) alive++;
@@ -674,6 +681,18 @@ export class Mission {
         )
         .map((def) => ({ def, ready: this.canActivateObjective(def.id) }))
     );
+  }
+
+  /** Workshop turns offered or running at a building kind; their button lives in that building's panel. */
+  workTurnsAt(kind: BuildingKind): { def: ObjectiveDef; state: ObjState; ready: boolean }[] {
+    return this.def.objectives
+      .filter((o) => o.workAt?.buildingKind === kind)
+      .map((def) => ({
+        def,
+        state: this.objState.get(def.id) ?? 'pendiente',
+        ready: this.canActivateObjective(def.id),
+      }))
+      .filter(({ state }) => state === 'pendiente' || state === 'activo');
   }
 
   private gatherCurrent(o: ObjectiveDef): number {
@@ -1628,7 +1647,9 @@ export class Mission {
           current: this.holdTimers.get(o.id) ?? 0,
           target: o.time ?? 0,
           format: 'time',
-          ...(need > 1 || o.unitKind ? { crew: { current: this.holdCrewCount(o), need, unitKind: o.unitKind } } : {}),
+          ...(!o.workAt && (need > 1 || o.unitKind)
+            ? { crew: { current: this.holdCrewCount(o), need, unitKind: o.unitKind } }
+            : {}),
           ...(o.leadKind ? { lead: { unitKind: o.leadKind, present: this.holdLeadPresent(o) } } : {}),
           ...(o.consume ? { upkeep: { resource: o.consume.resource, perSecond: o.consume.perSecond } } : {}),
           ...(o.consume?.materials ? { materials: this.materialsLeft(o) } : {}),

@@ -234,13 +234,14 @@ async function playFourActs(page: Page) {
     step(1);
     const houses = state('a3_viviendas');
     const ceramics = state('a3_taller_ceramica');
-    place(2, { x: 188, z: 162 });
+    // The workshop turns are called from each workshop's panel, not a crew ring.
+    m.activateObjective('a3_ceramica_lote');
     step(16);
     const ceramicsLot = state('a3_ceramica_lote');
     build('sawmill', 205, 160);
     step(1);
     const textiles = state('a3_taller_textil');
-    place(2, { x: 205, z: 160 });
+    m.activateObjective('a3_textil_lote');
     step(13);
     const textileLot = state('a3_textil_lote');
     place(1, g.playerCenter(0));
