@@ -2,7 +2,12 @@ import { generateHeightField, CANAL_WIDTH_CELLS } from './heightField';
 import { clamp, distanceToPolyline, lerp, terrainSlope } from '../util/math';
 import type { HistoricalMapProfile } from '../model/defs/profiles';
 import type { TerrainLayout } from '../model/defs/terrainLayout';
-import { sampleAuthoredGround, sampleAuthoredHeight, type AuthoredHeightField } from '../model/defs/authoredTerrain';
+import {
+  sampleAuthoredGround,
+  sampleAuthoredHeight,
+  sampleAuthoredVariant,
+  type AuthoredHeightField,
+} from '../model/defs/authoredTerrain';
 import type { AuthoredSiteDef, SiteTerrainStyle } from '../model/defs/sites';
 
 function authoredHeightField(
@@ -106,6 +111,11 @@ export class TerrainData {
   /** Painted ground weights of an authored site (grass, dirt, sand, rock), or null for procedural maps. */
   getAuthoredGround(wx: number, wz: number): [number, number, number, number] | null {
     return this.authored ? sampleAuthoredGround(this.authored, wx, wz) : null;
+  }
+
+  /** Share of each painted material drawn with the site's variant (grass, dirt, sand, rock), or null. */
+  getAuthoredVariant(wx: number, wz: number): [number, number, number, number] | null {
+    return this.authored ? sampleAuthoredVariant(this.authored, wx, wz) : null;
   }
 
   getHeight(wx: number, wz: number): number {

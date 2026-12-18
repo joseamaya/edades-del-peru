@@ -207,6 +207,12 @@ the engine. Do not rebuild the whole site as one GLB.
 - **Vegetation:** grow in groups that read as groves, hedgerows and riparian bands, never an even scatter.
   Every tree is instanced with wind and at least two LODs. Species need a source or a plausible label; do not
   invent a species for a mission.
+  A common tree comes in several forms (`KIT_TREE_FORMS`: Caral's huarango is mature, old and leaning, or grown
+  from several stems), each tree drawing the one its position picks, so a grove is not one stamp. Carry the
+  foliage in separate pads on visible limbs, not one ball of cards.
+  Low cover is textured too: grass as fans of blade cards (they must splay, because the RTS camera looks down
+  on upright cards edge-on) and shrubs as kit models with leaf cards, grounded by a contact shadow. A shrub
+  made of primitive blobs reads as a stone.
 - **Rocks:** only where slope or the dossier justifies them; cluster them and keep fields and plazas clear.
 - **Water:** cold Humboldt/Andean palette, depth gradient, soft banks, foam only at fords and drops. No flat
   turquoise ribbon.

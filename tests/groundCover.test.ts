@@ -68,6 +68,44 @@ describe('ground cover planner', () => {
     expect(andes.some((p) => p.species === 'ichu')).toBe(true);
   });
 
+  it('keeps shrubs opt-in: no region places them, a mission weight does', () => {
+    for (const profile of Object.values(MAP_PROFILES) as HistoricalMapProfile[]) {
+      expect(planGroundCover(profile, 9, 600, fakeQuery()).some((p) => p.species === 'shrub')).toBe(false);
+    }
+    const caral = {
+      ...MAP_PROFILES.central_coast,
+      vegetation: {
+        ...MAP_PROFILES.central_coast.vegetation,
+        groundCoverWeights: { grass: 3.4, pebble: 0.14, gravel: 0.12, shrub: 0.45 },
+      },
+    };
+    const placements = planGroundCover(caral, 9, 1200, fakeQuery());
+    const count = (id: string) => placements.filter((p) => p.species === id).length;
+    expect(count('shrub')).toBeGreaterThan(0);
+    // Valley scrub only: none on the beach, the sand or dry ground.
+    const desert = planGroundCover(
+      caral,
+      9,
+      1200,
+      fakeQuery({
+        getMoisture: (x) => (x < 48 ? 0.1 : 0.6),
+        isBeach: (_x, z) => z < 30,
+        getSplatWeights: (x, z) =>
+          x > 72
+            ? { grass: 0.1, dirt: 0.2, sand: 0.6, rock: 0.1 }
+            : { grass: 0.6, dirt: 0.2, sand: z > 80 ? 0.5 : 0.1, rock: 0.1 },
+      }),
+    );
+    for (const p of desert.filter((d) => d.species === 'shrub')) {
+      expect(p.x).toBeGreaterThanOrEqual(48);
+      expect(p.x).toBeLessThanOrEqual(72);
+      expect(p.z).toBeGreaterThanOrEqual(30);
+      expect(p.z).toBeLessThanOrEqual(80);
+    }
+    expect(desert.some((d) => d.species === 'shrub')).toBe(true);
+    expect(count('grass')).toBeGreaterThan(count('pebble') + count('gravel'));
+  });
+
   it('scales the target with vegetation density and respects the budget', () => {
     expect(groundCoverCount(192, 0, GROUND_COVER_INSTANCE_BUDGET)).toBeLessThan(
       groundCoverCount(192, 1, GROUND_COVER_INSTANCE_BUDGET),

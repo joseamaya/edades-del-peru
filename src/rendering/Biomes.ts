@@ -68,6 +68,14 @@ export function getGroundPBR(slot: string): GroundPbrSet | null {
   return { albedo, surface };
 }
 
+/** URLs of a packed terrain slot (albedo RGB + AO alpha, surface normal.xy + roughness + height), or null. */
+export function getGroundPbrUrls(slot: string): { albedo: string; surface: string } | null {
+  const base = '../assets/textures/terrain';
+  const albedo = terrainMods[`${base}/${slot}_albedo.webp`];
+  const surface = terrainMods[`${base}/${slot}_surface.webp`];
+  return albedo && surface ? { albedo, surface } : null;
+}
+
 /** PBR material set for modeling (wood, adobe, tile, clay, mud, textile). */
 export function getGeneratedMaterial(kind: string): PbrSet | null {
   const base = '../assets/textures/materials';

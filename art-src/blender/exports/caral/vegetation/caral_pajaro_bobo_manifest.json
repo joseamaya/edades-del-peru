@@ -1,0 +1,76 @@
+{
+  "asset_id": "caral_pajaro_bobo",
+  "source_scene": "scenes/caral_vegetation_kit.blend",
+  "script": "scripts/blender/build_caral_vegetation_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "pivot": "trunk base at origin",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 800,
+    "LOD1": 240
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 792,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_Bark",
+        "MAT-Kit_BoboLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -1.1916,
+          -1.4767,
+          -0.1575
+        ],
+        "max": [
+          1.2855,
+          1.1401,
+          2.647
+        ],
+        "size": [
+          2.4772,
+          2.6168,
+          2.8045
+        ]
+      },
+      "file": "caral_pajaro_bobo_lod0.glb",
+      "bytes": 77108
+    },
+    "LOD1": {
+      "triangles": 232,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_Bark",
+        "MAT-Kit_BoboLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -1.3848,
+          -1.3209,
+          -0.1977
+        ],
+        "max": [
+          1.3313,
+          1.1502,
+          2.6913
+        ],
+        "size": [
+          2.7161,
+          2.4711,
+          2.8889
+        ]
+      },
+      "file": "caral_pajaro_bobo_lod1.glb",
+      "bytes": 28932
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-12-18T18:25:38.000Z"
+}

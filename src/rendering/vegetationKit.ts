@@ -8,8 +8,18 @@ import carrizoLod0 from '../assets/vegetation/caral/caral_carrizo_lod0.glb?url';
 import carrizoLod1 from '../assets/vegetation/caral/caral_carrizo_lod1.glb?url';
 import huarangoLod0 from '../assets/vegetation/caral/caral_huarango_lod0.glb?url';
 import huarangoLod1 from '../assets/vegetation/caral/caral_huarango_lod1.glb?url';
+import huarangoBLod0 from '../assets/vegetation/caral/caral_huarango_b_lod0.glb?url';
+import huarangoBLod1 from '../assets/vegetation/caral/caral_huarango_b_lod1.glb?url';
+import huarangoCLod0 from '../assets/vegetation/caral/caral_huarango_c_lod0.glb?url';
+import huarangoCLod1 from '../assets/vegetation/caral/caral_huarango_c_lod1.glb?url';
 import sauceLod0 from '../assets/vegetation/caral/caral_sauce_lod0.glb?url';
 import sauceLod1 from '../assets/vegetation/caral/caral_sauce_lod1.glb?url';
+import sauceBLod0 from '../assets/vegetation/caral/caral_sauce_b_lod0.glb?url';
+import sauceBLod1 from '../assets/vegetation/caral/caral_sauce_b_lod1.glb?url';
+import chilcaLod0 from '../assets/vegetation/caral/caral_chilca_lod0.glb?url';
+import chilcaLod1 from '../assets/vegetation/caral/caral_chilca_lod1.glb?url';
+import pajaroBoboLod0 from '../assets/vegetation/caral/caral_pajaro_bobo_lod0.glb?url';
+import pajaroBoboLod1 from '../assets/vegetation/caral/caral_pajaro_bobo_lod1.glb?url';
 import pacaeLod0 from '../assets/vegetation/caral/caral_pacae_lod0.glb?url';
 import pacaeLod1 from '../assets/vegetation/caral/caral_pacae_lod1.glb?url';
 import totoraLod0 from '../assets/vegetation/caral/caral_totora_lod0.glb?url';
@@ -35,12 +45,17 @@ import type { PropId } from '../model/defs/props';
  */
 export type VegetationKitId =
   | 'huarango'
+  | 'huarango_b'
+  | 'huarango_c'
   | 'sauce'
+  | 'sauce_b'
   | 'cana_brava'
   | 'carrizo'
   | 'totora'
   | 'pacae'
   | 'achupalla'
+  | 'chilca'
+  | 'pajaro_bobo'
   | 'molle'
   | 'pacay'
   | 'ichu'
@@ -56,12 +71,17 @@ export type { VegetationPack };
 
 const VEGETATION_KIT_URLS: Record<VegetationKitId, { lod0: string; lod1: string }> = {
   huarango: { lod0: huarangoLod0, lod1: huarangoLod1 },
+  huarango_b: { lod0: huarangoBLod0, lod1: huarangoBLod1 },
+  huarango_c: { lod0: huarangoCLod0, lod1: huarangoCLod1 },
   sauce: { lod0: sauceLod0, lod1: sauceLod1 },
+  sauce_b: { lod0: sauceBLod0, lod1: sauceBLod1 },
   cana_brava: { lod0: canaBravaLod0, lod1: canaBravaLod1 },
   carrizo: { lod0: carrizoLod0, lod1: carrizoLod1 },
   totora: { lod0: totoraLod0, lod1: totoraLod1 },
   pacae: { lod0: pacaeLod0, lod1: pacaeLod1 },
   achupalla: { lod0: achupallaLod0, lod1: achupallaLod1 },
+  chilca: { lod0: chilcaLod0, lod1: chilcaLod1 },
+  pajaro_bobo: { lod0: pajaroBoboLod0, lod1: pajaroBoboLod1 },
   molle: { lod0: molleLod0, lod1: molleLod1 },
   pacay: { lod0: pacayLod0, lod1: pacayLod1 },
   ichu: { lod0: ichuLod0, lod1: ichuLod1 },
@@ -76,6 +96,22 @@ export const KIT_TREE_VARIANTS: Partial<Record<TreeVariant, VegetationKitId>> = 
   algarrobo: 'huarango',
   sauce: 'sauce',
 };
+
+/**
+ * Extra forms of a kit tree: each tree draws one of them, picked from its position (TreeInstances
+ * `kitFormFor`), so a grove of huarangos mixes a mature spreading tree, an old leaning one and one
+ * grown from several stems instead of repeating a single model.
+ */
+export const KIT_TREE_FORMS: Partial<Record<VegetationKitId, readonly VegetationKitId[]>> = {
+  huarango: ['huarango', 'huarango_b', 'huarango_c'],
+  sauce: ['sauce', 'sauce_b'],
+};
+
+/**
+ * Valley scrub drawn by the ground-cover instancer (`GroundCover`, cover style `caral`): chilca on the field
+ * margins, pájaro bobo on the wet ground by the river.
+ */
+export const KIT_SHRUB_FORMS = { dry: 'chilca', wet: 'pajaro_bobo' } as const satisfies Record<string, VegetationKitId>;
 
 /** Tambotoco's highland valley: the two valley trees plus the shared riverbank willow. */
 export const KIT_TREE_VARIANTS_ANDES: Partial<Record<TreeVariant, VegetationKitId>> = {
@@ -143,6 +179,24 @@ export interface KitModel {
   lods: [KitPart[], KitPart[]];
 }
 
+/**
+ * Leaf cards carry crown normals (the whole crown shades as one volume). Double-sided rendering
+ * would flip them on a card's back face, so a card turned away from the camera shades as if it faced
+ * into the crown and reads as a black slash: keep the authored normal on both faces.
+ */
+function keepCrownNormals(material: THREE.Material): void {
+  const previous = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previous.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      '#include <normal_fragment_begin>\n  normal = normalize( vNormal );',
+    );
+  };
+  const key = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${key()}|crown-normals`;
+}
+
 /** Card materials need alpha testing (not blending) so they sort and cast shadows correctly. */
 function prepareMaterial(material: THREE.Material): boolean {
   const std = material as THREE.MeshStandardMaterial;
@@ -152,6 +206,7 @@ function prepareMaterial(material: THREE.Material): boolean {
     std.transparent = false;
     std.depthWrite = true;
     preserveAlphaCoverage(std);
+    keepCrownNormals(std);
   }
   // Cards are seen from both sides; the glTF flag is enough for closed meshes (the rock kit culls).
   if (leaf) std.side = THREE.DoubleSide;

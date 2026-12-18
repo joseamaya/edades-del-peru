@@ -1,0 +1,76 @@
+{
+  "asset_id": "caral_huarango_c",
+  "source_scene": "scenes/caral_vegetation_kit.blend",
+  "script": "scripts/blender/build_caral_vegetation_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "pivot": "trunk base at origin",
+  "confidence": "documented",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 1500,
+    "LOD1": 400
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 1484,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_HuarangoBark",
+        "MAT-Kit_HuarangoLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -3.2962,
+          -2.6221,
+          -0.2569
+        ],
+        "max": [
+          3.5078,
+          3.5801,
+          6.1143
+        ],
+        "size": [
+          6.804,
+          6.2022,
+          6.3711
+        ]
+      },
+      "file": "caral_huarango_c_lod0.glb",
+      "bytes": 184672
+    },
+    "LOD1": {
+      "triangles": 384,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Kit_HuarangoBark",
+        "MAT-Kit_HuarangoLeaf"
+      ],
+      "bounds": {
+        "min": [
+          -3.5314,
+          -3.3549,
+          -0.2308
+        ],
+        "max": [
+          3.885,
+          3.8004,
+          6.6129
+        ],
+        "size": [
+          7.4164,
+          7.1552,
+          6.8437
+        ]
+      },
+      "file": "caral_huarango_c_lod1.glb",
+      "bytes": 94172
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-12-18T17:54:36.000Z"
+}

@@ -2,6 +2,7 @@ import type { AuthoredHeightField } from './authoredTerrain';
 import type { GroundPbrSlot } from './profiles';
 import type { TerrainPaletteId } from './terrainPalettes';
 import type { HeritageBuildingId } from './heritage';
+import type { Polyline } from '../../util/math';
 import { CARAL_PHASE_PLAN } from './caralPhases';
 import {
   CHAVIN_CITY_BLOCKERS,
@@ -59,6 +60,8 @@ import {
   CARAL_COAST_X,
   CARAL_FORDS,
   CARAL_GROUND,
+  CARAL_GROUND_VARIANT,
+  CARAL_ROCKS,
   CARAL_GROUND_SIZE,
   CARAL_HEIGHTMAP,
   CARAL_HEIGHTMAP_SIZE,
@@ -291,6 +294,20 @@ export interface SiteTerrainStyle {
   /** Optional palette override (Caral keeps the authored desert/valley treatment). */
   palette?: TerrainPaletteId;
   pbr: Record<GroundPbrSlot, string>;
+  /**
+   * Optional second material for grass, dirt, sand or rock (a packed terrain slot), drawn where the
+   * painted `ground.variant` asks for it, with an optional linear RGB multiplier (defaults to the palette's
+   * tint of the base material; components may pass 1 to pull a photo's colour cast back towards neutral).
+   * Caral: desert gravel for the dry earth, river cobbles in the washes, layered rock on the hills.
+   */
+  variants?: Partial<Record<'grass' | 'dirt' | 'sand' | 'rock', { slot: string; tint?: [number, number, number] }>>;
+  /**
+   * Optional relief shading (0 off .. 1 full): `cavity` darkens gullies and lifts crests from the mesh's
+   * curvature, `rockSlope` shows rock from gentler slopes (about 20 degrees instead of 55), `wetBank` darkens
+   * and glosses the low banks of the authored river. `meadow` breaks the grass into green, straw-dry and
+   * bare-earth patches (greener by the river). Caral first; the other sites keep the old look.
+   */
+  shading?: { cavity?: number; rockSlope?: number; wetBank?: number; meadow?: number };
   /** Disable photographic normal maps where they alias at RTS tiling. */
   flatNormals: boolean;
   suppressSnow: boolean;
@@ -321,9 +338,31 @@ export interface SiteTerrainStyle {
     refraction: number;
     /** Breaking surf on the sea's shallow shelf (0 none, 1 full), for a coast with a beach. */
     surf?: number;
+    /**
+     * Optional sea surface detail (0 off .. 1 full): smooth wave normals from the swell itself plus fine wind
+     * ripples, and whitecaps broken into flecks, instead of the grid's flat-shaded facets (each ~6 m triangle
+     * lit as one pale or dark polygon). Caral first; the other coasts keep the old look.
+     */
+    seaDetail?: number;
     /** Optional water-grid segments (default 128; Tambotoco uses 64 to pay for the site detail). */
     grid?: number;
+    /**
+     * Optional flowing river (Water.ts flow map): its channel, flowing from the first point of `path` to
+     * the last, drawn with its own silty colours, calm surface, downstream ripples and riffle foam instead
+     * of the sea's waves.
+     */
+    river?: RiverWaterStyle;
   };
+}
+
+/** A flowing river's channel and look (SiteTerrainStyle `water.river`). */
+export interface RiverWaterStyle {
+  path: Polyline;
+  halfWidth: number;
+  deep: string;
+  shallow: string;
+  /** Surface speed of the ripples, metres per second. */
+  speed: number;
 }
 
 export interface SiteLife {
@@ -631,7 +670,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       size: CARAL_HEIGHTMAP_SIZE,
       worldSize: CARAL_MAP_SIZE,
       heights: CARAL_HEIGHTMAP,
-      ground: { size: CARAL_GROUND_SIZE, weights: CARAL_GROUND },
+      ground: { size: CARAL_GROUND_SIZE, weights: CARAL_GROUND, variant: CARAL_GROUND_VARIANT },
+      rocks: CARAL_ROCKS,
       river: CARAL_RIVER,
       coast: CARAL_COAST,
       fords: CARAL_SUPE_FORDS,
@@ -662,6 +702,15 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         rock: 'rock',
         snow: 'snow',
       },
+      // The dry Norte Chico: ochre desert gravel on the terrace and the hills, river cobbles in the Supe's
+      // strand and the dry quebradas, bare layered rock on the foothills (Poly Haven CC0, terrain-textures.json).
+      // The tints pull the photos' red cast (cliff_side is red sandstone) towards the grey-brown granite hills.
+      variants: {
+        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
@@ -670,7 +719,18 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       beach: { color: '#e6d3ae', height: 3.2, wetHeight: 0.45 },
       // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun; the Pacific off Áspero
       // reads blue-green over its shallow shelf, with the surf breaking white on the beach.
-      water: { deep: '#123646', shallow: '#3f7c78', sheen: 0.08, foam: 0.5, fog: 0.3, refraction: 0.2, surf: 1 },
+      water: {
+        deep: '#123646',
+        shallow: '#3f7c78',
+        sheen: 0.08,
+        foam: 0.5,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 1,
+        seaDetail: 1,
+        // The Supe: a shallow, silty river over cobbles, olive-grey rather than the sea's blue-green.
+        river: { ...CARAL_RIVER, deep: '#34514a', shallow: '#7a8a6e', speed: 1.1 },
+      },
     },
     life: {
       fireHeight: 16.6,

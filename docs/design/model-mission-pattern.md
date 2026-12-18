@@ -102,8 +102,42 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
 - Paint ground zones in the same script (Caral's `CARAL_GROUND` RGBA weights, read by
   `TerrainData.getAuthoredGround`): beach, marsh, floodplain, terrace, rock. Trees, reeds and ground cover
   only grow where the paint allows.
+- Give the land real relief with `scripts/terrain_lib.py` (Caral first, 2026-12-18): warped ridged noise
+  on the hills that frame the transect, droplet and thermal erosion for gullies and scree, and a gentle
+  swell on open ground. A protect mask keeps the authored shape wherever the mission needs it (the city
+  terrace, the river and its fords, the beach, resource sites); erosion may cut at most `MAX_CUT` and fill
+  `MAX_FILL`. The paint then reads the eroded relief (slope, curvature, flow): rock on steep faces and
+  crests, pale sand down the gullies and the dry washes, scree at the foot. Such a map may paint its ground
+  on 256 samples (~1.25 m on 320 m) so the paint follows the gullies. Check walkability before and after:
+  every objective, resource and spawn must stay connected.
+- Give each ground material a regional variant where the photo set reads wrong (`terrain.variants` of the
+  site, packed slots in `scripts/terrain-textures.json`): the generator writes `ground.variant`, the share of
+  each painted material drawn with its variant. Caral: desert gravel on the dry earth, river cobbles in the
+  washes and gullies, layered rock on the hills. Variants change only the look; seasons, footpaths and
+  ground cover keep reading the four base weights. The materials live in two texture arrays
+  (`src/rendering/terrainLayers.ts`, nine layers), so a site may add variants without new texture units.
+- Scatter rocks from the same relief (`heightField.rocks`, `src/rendering/terrainRocks.ts`): outcrops on
+  crests and steep faces, boulders on the hills, stones at their foot and down the gullies, only where the
+  protect mask leaves the ground open. They are visual only; a building or road painted on the ground hides
+  the rocks under it.
+- Turn on relief shading for the site (`terrain.shading`): `cavity` darkens gullies and slope feet from the
+  mesh's curvature and lifts crests, `rockSlope` shows rock from about 20 degrees, `wetBank` darkens and
+  glosses the low banks of the authored river, `meadow` breaks the grass into green, straw-dry and worn
+  bare-earth patches (greener by the river). Off by default, so a site that does not ask keeps its look.
+- Give the valley floor its cover (`vegetation.groundCoverWeights` in the mission's `mapOverrides`): an
+  irrigated valley is mostly grass, with low scrub (`shrub`, opt-in, no region places it) on the field
+  margins; pebbles and gravel belong on the dry terrace and the beach. Caral: grass 3.4, shrub 0.45, pebble
+  0.14, gravel 0.12, inside the shared 16k ground-cover budget. With `vegetation.coverStyle: 'caral'` the
+  tufts become fans of blade cards from a texture atlas (`scripts/art/build_grass_cards.py`: lush, dry-tipped,
+  straw and short grama; the dry kinds follow the meadow's dry patches) and the shrubs are the Blender kit's
+  chilca and pájaro bobo (the wet ground takes the pájaro bobo), each over a soft contact shadow.
 - Give the site its own water palette (`terrain.water` of its site in `src/model/defs/sites.ts`) and fords where units
   must cross.
+- Carve a river as a river, not a trench: let its width breathe, leave its low water snaking between
+  alternate cobble bars with a deeper thalweg (Caral: `channel_shape` in `scripts/build_caral_heightmap.py`),
+  and give it `terrain.water.river` (its path and half-width, silty colours, speed). The water shader then
+  draws it calm, with ripples streaming downstream in river coordinates (`src/rendering/riverFlow.ts`),
+  riffle foam over the shallows and a bed that shows through at the edges; the sea keeps its waves.
 - Keep the start base clear and reachable; check the walkable path from base to every objective.
 - Vegetation and fauna are the region's own (Caral: huarango, willow, caña brava, carrizo, totora; deer,
   riparian birds, pelicans). Remove anything the botanical or zoological record does not support (no palms

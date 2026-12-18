@@ -39,7 +39,8 @@ describe('model-mission scale', () => {
       // A mission may override its site's field (Phase 1/2); the scale rules follow what the mission runs.
       const field = mission.layout?.site?.heightField ?? site.heightField!;
       expect(field.worldSize, `${mission.id} heightfield world size`).toBe(size);
-      expect(field.ground?.size, `${mission.id} painted ground samples`).toBe(128);
+      // 128 samples is the floor; an eroded relief may paint on 256 so the paint follows its gullies (§3).
+      expect(field.ground?.size, `${mission.id} painted ground samples`).toBeGreaterThanOrEqual(128);
       const groundStep = field.worldSize / ((field.ground?.size ?? 0) - 1);
       expect(groundStep, `${mission.id} painted ground spacing`).toBeLessThanOrEqual(2.1 * (size / 256));
 

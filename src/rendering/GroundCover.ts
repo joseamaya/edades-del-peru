@@ -11,8 +11,10 @@ import {
   type GroundCoverWeights,
 } from '../model/defs/groundCover';
 import { RNG } from '../util/rng';
+import grassCardsUrl from '../assets/textures/cover/caral_grass_cards.webp?url';
 import { FOW_DIM_GLSL } from './fowGlsl';
-import type { FowUniforms } from './FowMaterial';
+import { applyFow, type FowUniforms } from './FowMaterial';
+import { KIT_SHRUB_FORMS, loadKitModel, type KitModel } from './vegetationKit';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -23,8 +25,24 @@ const _scale = new THREE.Vector3();
 const CHUNK_SIZE = 24;
 const FADE_START = 0.45;
 const FADE_END = 0.75;
+/**
+ * Camera heights above the ground (m) at which the kit shrubs switch LOD, all at once: LOD0 below the first,
+ * back to LOD1 above the second (the gap keeps a zoom on the edge from flickering). Choosing the LOD per chunk
+ * by distance swapped chunks of shrubs at the ring every time the camera panned, which read as shrubs
+ * popping in and out; a zoom-driven switch happens only while the player zooms.
+ */
+const KIT_NEAR_HEIGHT = 30;
+const KIT_FAR_HEIGHT = 36;
+/** Moisture from which a kit shrub is the riverside pájaro bobo instead of the chilca. */
+const WET_SHRUB = 0.5;
 /** Metres a chunk's box grows by for the culling test: the tallest tuft, its wind sway and its spread. */
 const CULL_MARGIN = 1;
+/**
+ * Extra height of a shrub chunk's box: the kit's pájaro bobo stands ~3.5 m at its largest scale. A box only
+ * 1 m tall left the frustum while the crowns were still on screen, and whole chunks of shrubs blinked at the
+ * view's edges.
+ */
+const SHRUB_CULL_HEIGHT = 4;
 
 /** One species' instances in a 24 m chunk: a contiguous range of the chunk-sorted source arrays. */
 interface CoverChunk {
@@ -36,6 +54,21 @@ interface CoverChunk {
   cz: number;
 }
 
+/** A chunk picked by `cull`, and whether it is near enough for the kit's LOD0. */
+interface PickedChunk {
+  chunk: CoverChunk;
+  near: boolean;
+}
+
+/** Kit shrubs drawn over a layer's placements: one instanced mesh per form, LOD and material part. */
+interface ShrubKit {
+  forms: { lods: [THREE.InstancedMesh[], THREE.InstancedMesh[]] }[];
+  /** Form index of each placement (chunk-sorted order). */
+  formOf: Uint8Array;
+  /** Soft dark disc under every shrub in view. */
+  contact: THREE.InstancedMesh;
+}
+
 /** One species: the full chunk-sorted placement (source) and the instances currently uploaded. */
 interface CoverLayer {
   mesh: THREE.InstancedMesh;
@@ -44,6 +77,7 @@ interface CoverLayer {
   colors: Float32Array;
   alive: Uint8Array;
   chunks: CoverChunk[];
+  kit?: ShrubKit;
 }
 
 const COLORS: Record<GroundCoverSpecies, readonly string[]> = {
@@ -52,6 +86,25 @@ const COLORS: Record<GroundCoverSpecies, readonly string[]> = {
   fern: ['#3f6a3a', '#4d7a42', '#365c34'],
   pebble: ['#8a8378', '#9b9488', '#746e64'],
   gravel: ['#9a9488', '#aaa396', '#858076'],
+  // Dusty coastal scrub (chilca, pájaro bobo): olive and grey-green, darker than the grass.
+  shrub: ['#5d6e3e', '#687a45', '#55653a', '#76804c', '#6a7350'],
+};
+
+/** Near-white tints for textured tufts and kit shrubs: the texture and model carry the colour. */
+const CARD_TINTS = ['#ffffff', '#f1f3e4', '#e6ead2', '#fff4df', '#dfe3cc'] as const;
+
+/**
+ * Height (m, before the instance scale) over which a species shades from its root to its tip: tufts and
+ * shrubs are darker at the foot, where they shade themselves and the soil, and lighter at the tips. Stones
+ * keep a flat shade.
+ */
+const SHADE_HEIGHT: Record<GroundCoverSpecies, number> = {
+  grass: 0.5,
+  ichu: 0.72,
+  fern: 0.5,
+  pebble: 0,
+  gravel: 0,
+  shrub: 0.85,
 };
 
 /**
@@ -88,6 +141,14 @@ export class GroundCover {
   private readonly hemiIntensityUniform = { value: 1 };
   private readonly fadeStart: number;
   private readonly fadeEnd: number;
+  /** Textured tufts and kit shrubs (`vegetation.coverStyle`). */
+  private readonly cards: boolean;
+  private readonly grassMap: THREE.Texture | null = null;
+  private readonly contactMaterials: THREE.Material[] = [];
+  private lastPicks: Map<CoverLayer, PickedChunk[]> | null = null;
+  /** Kit shrubs draw their LOD0 (camera low enough), see `KIT_NEAR_HEIGHT`. */
+  private kitNear = false;
+  private disposed = false;
 
   constructor(
     private readonly terrain: {
@@ -108,6 +169,13 @@ export class GroundCover {
     this.instanceBudget = GROUND_COVER_INSTANCE_BUDGET;
     this.fadeStart = terrain.size * FADE_START;
     this.fadeEnd = terrain.size * FADE_END;
+    this.cards = profile.vegetation.coverStyle === 'caral';
+    if (this.cards) {
+      const map = new THREE.TextureLoader().load(grassCardsUrl);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      this.grassMap = map;
+    }
     const chunkSize = CHUNK_SIZE;
     const count = Math.round(
       groundCoverCount(terrain.size, profile.vegetation.density, this.instanceBudget) *
@@ -147,15 +215,16 @@ export class GroundCover {
       const keyed = unsorted.map((p, i) => ({ p, i, key: chunkOf(p) }));
       keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i));
       const list = keyed.map((k) => k.p);
-      const material = this.makeMaterial();
-      const mesh = new THREE.InstancedMesh(coverGeometry(id), material, list.length);
+      const card = this.cards && id === 'grass';
+      const material = this.makeMaterial(card ? 0 : SHADE_HEIGHT[id], card);
+      const mesh = new THREE.InstancedMesh(card ? grassCardGeometry() : coverGeometry(id), material, list.length);
       mesh.name = `cover_${id}`;
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       mesh.frustumCulled = false;
       const color = new THREE.Color();
-      const palette = COLORS[id];
+      const palette = this.cards && (id === 'grass' || id === 'shrub') ? CARD_TINTS : COLORS[id];
       const rng = new RNG((seed ^ (id.length * 2654435761) ^ 0x9e3779b9) >>> 0);
       const matrices = new Float32Array(list.length * 16);
       const colors = new Float32Array(list.length * 3);
@@ -191,6 +260,7 @@ export class GroundCover {
       for (const c of chunkList) {
         c.box.min.addScalar(-CULL_MARGIN);
         c.box.max.addScalar(CULL_MARGIN);
+        if (id === 'shrub') c.box.max.y += SHRUB_CULL_HEIGHT;
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -206,6 +276,65 @@ export class GroundCover {
       this.group.add(mesh);
     }
     this.visibleCount = this.instanceCount;
+    if (this.cards && this.layers.has('shrub')) {
+      Promise.all([loadKitModel(KIT_SHRUB_FORMS.dry), loadKitModel(KIT_SHRUB_FORMS.wet)])
+        .then((models) => this.attachShrubKit(models))
+        .catch((err) => console.warn('[ground-cover] shrub kit failed to load', err));
+    }
+  }
+
+  /**
+   * Draw the shrub placements with the Blender kit: the chilca on the dry margins, the pájaro bobo on wet
+   * ground, each over a soft contact shadow. The procedural bushes keep the placements and hide.
+   */
+  attachShrubKit(models: readonly KitModel[]): void {
+    const layer = this.layers.get('shrub');
+    if (this.disposed || !layer || layer.kit) return;
+    const capacity = layer.entries.length;
+    const make = (part: { geometry: THREE.BufferGeometry; material: THREE.Material }, name: string) => {
+      applyFow(part.material, this.fow);
+      const mesh = new THREE.InstancedMesh(part.geometry, part.material, capacity);
+      mesh.name = name;
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+      this.group.add(mesh);
+      return mesh;
+    };
+    const forms = models.map((model) => ({
+      lods: model.lods.map((parts, lod) => parts.map((part) => make(part, `cover_kit_${model.id}_lod${lod}`))) as [
+        THREE.InstancedMesh[],
+        THREE.InstancedMesh[],
+      ],
+    }));
+    const formOf = new Uint8Array(capacity);
+    for (let i = 0; i < capacity; i++) {
+      const p = layer.entries[i];
+      const flip = Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453) % 1 < 0.15;
+      const wet = this.terrain.getMoisture(p.x, p.z) >= WET_SHRUB;
+      formOf[i] = Math.min(forms.length - 1, (wet ? 1 : 0) ^ (flip ? 1 : 0));
+    }
+    const contactMaterial = contactShadowMaterial();
+    this.contactMaterials.push(contactMaterial);
+    const contact = new THREE.InstancedMesh(contactShadowGeometry(), contactMaterial, capacity);
+    contact.name = 'cover_contact_shadow';
+    contact.frustumCulled = false;
+    contact.renderOrder = 1;
+    contact.count = 0;
+    this.group.add(contact);
+    layer.kit = { forms, formOf, contact };
+    layer.mesh.visible = false;
+    this.cullKey = '';
+    this.upload(this.lastPicks ?? this.allChunks());
+  }
+
+  private allChunks(): Map<CoverLayer, PickedChunk[]> {
+    return new Map(
+      [...this.layers.values()].map((layer) => [layer, layer.chunks.map((chunk) => ({ chunk, near: false }))]),
+    );
   }
 
   /**
@@ -220,32 +349,37 @@ export class GroundCover {
     const cam = camera.getWorldPosition(_pos);
     // A chunk is kept while any part of it may be inside the fade ring: centre distance minus its half-diagonal.
     const reach = this.fadeEnd + CHUNK_SIZE * Math.SQRT1_2;
-    let key = '';
-    const picks = new Map<CoverLayer, CoverChunk[]>();
+    const height = cam.y - this.terrain.getHeight(cam.x, cam.z);
+    if (height < KIT_NEAR_HEIGHT) this.kitNear = true;
+    else if (height > KIT_FAR_HEIGHT) this.kitNear = false;
+    let key = this.kitNear ? 'near|' : 'far|';
+    const picks = new Map<CoverLayer, PickedChunk[]>();
     for (const layer of this.layers.values()) {
-      const picked: CoverChunk[] = [];
+      const picked: PickedChunk[] = [];
       for (let c = 0; c < layer.chunks.length; c++) {
         const chunk = layer.chunks[c];
-        if (Math.hypot(chunk.cx - cam.x, chunk.cz - cam.z) > reach) continue;
+        const dist = Math.hypot(chunk.cx - cam.x, chunk.cz - cam.z);
+        if (dist > reach) continue;
         if (!this.frustum.intersectsBox(chunk.box)) continue;
-        picked.push(chunk);
+        picked.push({ chunk, near: layer.kit !== undefined && this.kitNear });
         key += `${c},`;
       }
       key += '|';
       picks.set(layer, picked);
     }
+    this.lastPicks = picks;
     if (key === this.cullKey) return;
     this.cullKey = key;
     this.upload(picks);
   }
 
-  private upload(picks: Map<CoverLayer, CoverChunk[]>): void {
+  private upload(picks: Map<CoverLayer, PickedChunk[]>): void {
     let total = 0;
     for (const [layer, picked] of picks) {
       const dst = layer.mesh.instanceMatrix.array as Float32Array;
       const dstColor = layer.mesh.instanceColor?.array as Float32Array | undefined;
       let n = 0;
-      for (const chunk of picked) {
+      for (const { chunk } of picked) {
         for (let i = chunk.start; i < chunk.end; i++) {
           if (!layer.alive[i]) continue;
           dst.set(layer.matrices.subarray(i * 16, i * 16 + 16), n * 16);
@@ -253,6 +387,7 @@ export class GroundCover {
           n++;
         }
       }
+      if (layer.kit) uploadKit(layer, layer.kit, picked);
       layer.mesh.count = n;
       layer.mesh.instanceMatrix.clearUpdateRanges();
       layer.mesh.instanceMatrix.addUpdateRange(0, n * 16);
@@ -267,10 +402,13 @@ export class GroundCover {
     this.visibleCount = total;
   }
 
-  private makeMaterial(): THREE.ShaderMaterial {
+  private makeMaterial(shadeHeight: number, cards = false): THREE.ShaderMaterial {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uCoverTime: this.timeUniform,
+        uCoverShadeHeight: { value: shadeHeight },
+        uCoverCards: { value: cards ? 1 : 0 },
+        uCoverMap: { value: cards ? this.grassMap : null },
         uCoverFadeStart: { value: this.fadeStart },
         uCoverFadeEnd: { value: this.fadeEnd },
         uSunDir: this.sunDirUniform,
@@ -287,10 +425,34 @@ export class GroundCover {
         uniform float uCoverTime;
         uniform float uCoverFadeStart;
         uniform float uCoverFadeEnd;
+        uniform float uCoverShadeHeight;
+        uniform float uCoverCards;
         varying vec3 vColor;
         varying vec3 vNormalW;
         varying vec3 vWorldPos;
         varying float vCoverFade;
+        varying vec2 vCoverUv;
+
+        // The terrain shader's value noise (Terrain.ts), so a tuft picks the dry texture on the same dry
+        // meadow patches the ground paints.
+        float coverHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float coverNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(coverHash(i), coverHash(i + vec2(1.0, 0.0)), f.x),
+                     mix(coverHash(i + vec2(0.0, 1.0)), coverHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        float coverFbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 5; i++) {
+            v += a * coverNoise(p);
+            p *= 2.1;
+            a *= 0.5;
+          }
+          return v;
+        }
 
         void main() {
           vec3 transformed = position;
@@ -301,6 +463,26 @@ export class GroundCover {
           vWorldPos = world.xyz;
           vNormalW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
           vColor = instanceColor;
+          vCoverUv = uv;
+          if (uCoverCards > 0.5) {
+            // Atlas of four tufts (2x2): 0 lush, 1 green with dry tips, 2 straw, 3 short grama.
+            vec2 root = instanceMatrix[3].xz;
+            float pick = fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453);
+            float patchDry = coverFbm(root * 0.035 + 31.0);
+            float fineDry = coverFbm(root * 0.16 + 5.0);
+            float dryness = smoothstep(0.42, 0.72, patchDry + (fineDry - 0.5) * 0.35);
+            float tile = pick < 0.18 ? 3.0 : (pick < 0.45 ? 1.0 : 0.0);
+            if (dryness > 0.2 + pick * 0.6) tile = pick < 0.3 ? 1.0 : 2.0;
+            vec2 offset = vec2(mod(tile, 2.0) * 0.5, tile < 2.0 ? 0.5 : 0.0);
+            vCoverUv = offset + clamp(uv, vec2(0.004), vec2(0.996)) * 0.5;
+          }
+          if (uCoverShadeHeight > 0.0) {
+            float coverTip = clamp(position.y / uCoverShadeHeight, 0.0, 1.0);
+            vColor *= mix(0.55, 1.12, coverTip);
+            // Leafy species speckle per vertex, so a shrub's clumps do not read as one smooth surface.
+            float coverSpeck = fract(sin(dot(position, vec3(12.989, 78.233, 37.719))) * 43758.5453);
+            vColor *= 0.82 + 0.32 * coverSpeck;
+          }
           // Fade by each instance's own distance: a per-chunk distance switched whole 24 m patches of
           // pebbles and tufts on and off at once while the camera panned.
           vec2 coverPos = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
@@ -322,14 +504,27 @@ export class GroundCover {
         varying vec3 vNormalW;
         varying vec3 vWorldPos;
         varying float vCoverFade;
+        varying vec2 vCoverUv;
+        uniform float uCoverCards;
+        uniform sampler2D uCoverMap;
         ${FOW_DIM_GLSL}
 
         void main() {
           vec3 n = normalize(vNormalW);
-          if (!gl_FrontFacing) n = -n;
+          vec3 albedo = vColor;
+          if (uCoverCards > 0.5) {
+            // Blade cards: the texture carries the colour; alpha is sharpened by its screen-space slope so
+            // thin blades keep their edge in the mip levels instead of dissolving.
+            vec4 tex = texture2D(uCoverMap, vCoverUv);
+            float coverage = (tex.a - 0.5) / max(fwidth(tex.a), 1e-4) + 0.5;
+            if (coverage < 0.5) discard;
+            albedo *= tex.rgb;
+          } else if (!gl_FrontFacing) {
+            n = -n;
+          }
           float ndl = max(dot(n, normalize(uSunDir)), 0.0);
           vec3 hemi = mix(uGroundColor, uSkyColor, n.y * 0.5 + 0.5) * uHemiIntensity;
-          vec3 lit = vColor * (hemi * 0.7 + uSunColor * ndl * 0.4);
+          vec3 lit = albedo * (hemi * 0.7 + uSunColor * ndl * 0.4);
           if (uFowEnabled > 0.5) {
             float fowValue = texture2D(uFowMap, vWorldPos.xz / uFowMapSize).r;
             lit *= fowDim(fowValue);
@@ -398,14 +593,22 @@ export class GroundCover {
     if (!changed) return;
     // Before the first cull (and with the cover off) every live instance stays uploaded.
     this.cullKey = '';
-    this.upload(new Map([...this.layers.values()].map((layer) => [layer, layer.chunks])));
+    this.upload(this.allChunks());
   }
 
   dispose(): void {
-    for (const { mesh } of this.layers.values()) {
+    this.disposed = true;
+    for (const { mesh, kit } of this.layers.values()) {
       mesh.geometry.dispose();
       mesh.removeFromParent();
+      if (!kit) continue;
+      // Kit geometry and materials are session-cached by the loader; only the meshes are ours.
+      for (const form of kit.forms) form.lods.flat().forEach((m) => m.removeFromParent());
+      kit.contact.geometry.dispose();
+      kit.contact.removeFromParent();
     }
+    this.contactMaterials.forEach((m) => m.dispose());
+    this.grassMap?.dispose();
     this.materials.forEach((m) => m.dispose());
     this.materials.length = 0;
     this.layers.clear();
@@ -418,7 +621,8 @@ function coverGeometry(id: GroundCoverSpecies): THREE.BufferGeometry {
   if (id === 'gravel') return pebbleGeometry(0.09, 0.045);
   if (id === 'ichu') return tuftGeometry(10, 0.72, 0.09, 0.3);
   if (id === 'fern') return tuftGeometry(8, 0.5, 0.16, 0.7);
-  return tuftGeometry(7, 0.5, 0.13, 0.26);
+  if (id === 'shrub') return shrubGeometry();
+  return tuftGeometry(11, 0.5, 0.13, 0.32);
 }
 
 /** A tuft of tapered blades (two triangles each), rooted at y=0. */
@@ -445,6 +649,69 @@ function tuftGeometry(blades: number, height: number, width: number, spread: num
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * A low bush (~0.85 m before scale): a dome of thirteen small leafy clumps, each a jittered icosahedron. Its
+ * normals lean out from the clump's own centre (the lit side reads round) but keep some of the facet, so the
+ * surface breaks into leaf-sized planes instead of a smooth stone; the shader speckles it per vertex. Faces
+ * that look straight down are dropped, as for the pebbles. Deterministic: every instance shares the one
+ * geometry and the instance rotation and scale vary it.
+ */
+function shrubGeometry(): THREE.BufferGeometry {
+  const rng = new RNG(0x5eed5);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const lobes: Array<[number, number, number, number]> = [
+    [0, 0.6, 0, 0.22],
+    [0.05, 0.42, -0.08, 0.24],
+  ];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + rng.range(-0.25, 0.25);
+    const ring = i % 2 === 0 ? rng.range(0.34, 0.46) : rng.range(0.16, 0.28);
+    const y = i % 2 === 0 ? rng.range(0.16, 0.3) : rng.range(0.38, 0.52);
+    lobes.push([Math.cos(a) * ring, y, Math.sin(a) * ring, rng.range(0.15, 0.22)]);
+  }
+  const n = new THREE.Vector3();
+  const face = new THREE.Vector3();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  for (const [cx, cy, cz, radius] of lobes) {
+    const ico = new THREE.IcosahedronGeometry(1, 0);
+    const src = ico.getAttribute('position');
+    // Jitter each corner once (shared corners move together, so the clump stays closed).
+    const jitter = new Map<string, number>();
+    const corner = (i: number, out: THREE.Vector3) => {
+      out.fromBufferAttribute(src, i);
+      const key = `${out.x.toFixed(3)},${out.y.toFixed(3)},${out.z.toFixed(3)}`;
+      let k = jitter.get(key);
+      if (k === undefined) {
+        k = rng.range(0.7, 1.25);
+        jitter.set(key, k);
+      }
+      return out.multiplyScalar(k);
+    };
+    for (let i = 0; i < src.count; i += 3) {
+      corner(i, a);
+      corner(i + 1, b);
+      corner(i + 2, c);
+      if ((a.y + b.y + c.y) / 3 < -0.55) continue;
+      face.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a)).normalize();
+      for (const p of [a, b, c]) {
+        n.copy(p).normalize().addScaledVector(face, 0.7).normalize();
+        positions.push(cx + p.x * radius, Math.max(0, cy + p.y * radius * 0.85), cz + p.z * radius);
+        normals.push(n.x, n.y, n.z);
+      }
+    }
+    ico.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   return geo;
 }
 
@@ -477,4 +744,123 @@ function pebbleGeometry(radius: number, y: number): THREE.BufferGeometry {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(kept, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(keptNormals, 3));
   return geo;
+}
+
+/** Upload the kit shrubs (and their contact shadows) of the picked chunks: LOD0 near, LOD1 beyond. */
+function uploadKit(layer: CoverLayer, kit: ShrubKit, picked: readonly PickedChunk[]): void {
+  const counts = kit.forms.map(() => [0, 0]);
+  let contacts = 0;
+  const contactDst = kit.contact.instanceMatrix.array as Float32Array;
+  for (const { chunk, near } of picked) {
+    const lod = near ? 0 : 1;
+    for (let i = chunk.start; i < chunk.end; i++) {
+      if (!layer.alive[i]) continue;
+      const matrix = layer.matrices.subarray(i * 16, i * 16 + 16);
+      const color = layer.colors.subarray(i * 3, i * 3 + 3);
+      const f = kit.formOf[i];
+      const n = counts[f][lod]++;
+      for (const mesh of kit.forms[f].lods[lod]) {
+        (mesh.instanceMatrix.array as Float32Array).set(matrix, n * 16);
+        (mesh.instanceColor?.array as Float32Array | undefined)?.set(color, n * 3);
+      }
+      contactDst.set(matrix, contacts * 16);
+      contacts++;
+    }
+  }
+  kit.forms.forEach((form, f) => {
+    form.lods.forEach((meshes, lod) => {
+      for (const mesh of meshes) {
+        mesh.count = counts[f][lod];
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      }
+    });
+  });
+  kit.contact.count = contacts;
+  kit.contact.instanceMatrix.needsUpdate = true;
+}
+
+/**
+ * A grass tuft as a fan of five blade cards (0.9 x 0.7 m) for the blade-atlas texture: each card stands on a
+ * short base edge round the root and leans out about 40 degrees, so the steep RTS camera sees the blades
+ * splay instead of looking down on edge-on cards. Ten triangles show more blades than the procedural tuft's
+ * 22. Normals lean up and out, so the tuft lights as one volume and a card seen from behind does not turn
+ * dark.
+ */
+function grassCardGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const index: number[] = [];
+  const cards = 5;
+  for (let k = 0; k < cards; k++) {
+    // Uneven cards (golden-ratio steps), so the fan does not read as a regular star from above.
+    const step = (k * 0.618034) % 1;
+    const w = 0.38 + 0.14 * step;
+    const h = 0.6 + 0.2 * ((step * 2.3) % 1);
+    const lean = 0.5 + 0.38 * ((step * 3.7) % 1);
+    const a = (k / cards) * Math.PI * 2 + 0.4 + (step - 0.5) * 0.7;
+    // Out from the root, and along the card's base edge.
+    const ox = Math.cos(a);
+    const oz = Math.sin(a);
+    const tx = -oz;
+    const tz = ox;
+    const up = h * Math.cos(lean);
+    const reach = h * Math.sin(lean);
+    const base = positions.length / 3;
+    const corners: Array<[number, number, number, number, number]> = [
+      [-w, 0, 0.04, 0, 0],
+      [w, 0, 0.04, 1, 0],
+      [w, up, 0.04 + reach, 1, 1],
+      [-w, up, 0.04 + reach, 0, 1],
+    ];
+    for (const [u, y, out, tu, tv] of corners) {
+      const x = tx * u + ox * out;
+      const z = tz * u + oz * out;
+      positions.push(x, y, z);
+      const n = new THREE.Vector3(x * 0.5, 1, z * 0.5).normalize();
+      normals.push(n.x, n.y, n.z);
+      uvs.push(tu, tv);
+    }
+    index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(index);
+  return geo;
+}
+
+/** A flat 1.7 m quad just above the ground, under a kit shrub. */
+function contactShadowGeometry(): THREE.BufferGeometry {
+  const geo = new THREE.PlaneGeometry(1.7, 1.7);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0.05, 0);
+  return geo;
+}
+
+/** Soft dark disc: grounds a shrub that casts no shadow-map shadow (the cover stays out of that pass). */
+function contactShadowMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    vertexShader: `
+      varying vec2 vContactUv;
+      void main() {
+        vContactUv = uv;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      varying vec2 vContactUv;
+      void main() {
+        float r = length(vContactUv * 2.0 - 1.0);
+        float a = 0.42 * (1.0 - smoothstep(0.15, 1.0, r));
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+      }`,
+  });
 }

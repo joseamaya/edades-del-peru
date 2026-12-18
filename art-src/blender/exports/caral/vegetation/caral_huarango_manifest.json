@@ -17,60 +17,60 @@
   "reviewed": true,
   "lods": {
     "LOD0": {
-      "triangles": 1402,
+      "triangles": 1484,
       "draw_calls": 2,
       "materials": [
-        "MAT-Kit_Bark",
+        "MAT-Kit_HuarangoBark",
         "MAT-Kit_HuarangoLeaf"
       ],
       "bounds": {
         "min": [
-          -3.5818,
-          -3.6355,
-          -0.1417
+          -3.6335,
+          -3.3189,
+          -0.283
         ],
         "max": [
-          3.9134,
-          3.4977,
-          5.9961
+          4.183,
+          3.4761,
+          5.4514
         ],
         "size": [
-          7.4952,
-          7.1332,
-          6.1378
+          7.8165,
+          6.7949,
+          5.7344
         ]
       },
       "file": "caral_huarango_lod0.glb",
-      "bytes": 160852
+      "bytes": 186428
     },
     "LOD1": {
-      "triangles": 382,
+      "triangles": 384,
       "draw_calls": 2,
       "materials": [
-        "MAT-Kit_Bark",
+        "MAT-Kit_HuarangoBark",
         "MAT-Kit_HuarangoLeaf"
       ],
       "bounds": {
         "min": [
-          -4.0953,
-          -4.3455,
-          -0.1283
+          -3.9534,
+          -3.4481,
+          -0.2611
         ],
         "max": [
-          3.677,
-          3.9693,
-          6.3777
+          4.7671,
+          3.7368,
+          6.114
         ],
         "size": [
-          7.7722,
-          8.3148,
-          6.506
+          8.7205,
+          7.1849,
+          6.3751
         ]
       },
       "file": "caral_huarango_lod1.glb",
-      "bytes": 79068
+      "bytes": 94328
     }
   },
   "reviewer": "Miguel Amaya",
-  "reviewedAt": "2026-11-14T13:13:16.000Z"
+  "reviewedAt": "2026-12-18T17:54:36.000Z"
 }

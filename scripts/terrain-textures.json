@@ -476,7 +476,7 @@
     {
       "slot": "caral_grass",
       "kind": "local",
-      "author": "Jos\u00e9 Amaya",
+      "author": "José Amaya",
       "license": "CC BY 4.0",
       "url": "https://github.com/joseamaya/ciudades-sagradas",
       "source": "ciudades-sagradas/blender/textures/generated/remaster/dry_grass_{diffuse.jpg,normal.png,roughness.jpg}",
@@ -516,6 +516,183 @@
       },
       "date": "2026-11-03",
       "heightSource": "derived-luminance"
+    },
+    {
+      "slot": "desert_gravel",
+      "kind": "polyhaven",
+      "assetId": "dry_ground_rocks",
+      "author": "Rob Tuytel",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/dry_ground_rocks",
+      "width": 384,
+      "maps": {
+        "albedo": {
+          "map": "Diffuse",
+          "file": ".cache/terrain-textures/desert_gravel/albedo.jpg",
+          "sha256": "491ac5be54859171730c620ad768a615f600b81ce00d83bbeab8a7aed7b199d8",
+          "bytes": 826834
+        },
+        "normal": {
+          "map": "nor_gl",
+          "file": ".cache/terrain-textures/desert_gravel/normal.jpg",
+          "sha256": "0bba49a710d0d1f7497ac7c72db2f0ed622ed07397539ce2d5ba756bf5fb3051",
+          "bytes": 1263934
+        },
+        "roughness": {
+          "map": "Rough",
+          "file": ".cache/terrain-textures/desert_gravel/roughness.jpg",
+          "sha256": "7138e6101ccc994eab22d9b02289e72668d2b2c0863e22141cb42b1043e9f122",
+          "bytes": 454494
+        },
+        "ao": {
+          "map": "AO",
+          "file": ".cache/terrain-textures/desert_gravel/ao.jpg",
+          "sha256": "e425feccc700d33aec02daacb898b427ab5284b24ad695894a0981e251978831",
+          "bytes": 610553
+        },
+        "height": {
+          "map": "Displacement",
+          "file": ".cache/terrain-textures/desert_gravel/height.jpg",
+          "sha256": "cda36e17af747c982f24ec7876236ec0db82263e12c9265d3a2c765995d7732d",
+          "bytes": 268176
+        }
+      },
+      "outputs": {
+        "albedo": "src/assets/textures/terrain/desert_gravel_albedo.webp",
+        "surface": "src/assets/textures/terrain/desert_gravel_surface.webp"
+      },
+      "date": "2026-12-18",
+      "heightSource": "displacement",
+      "outputMeta": {
+        "albedo": {
+          "sha256": "ada95cda29f64589867ea2c9dcf639f000a7f8604816a3d630f70a1a01dd9db6",
+          "bytes": 163926,
+          "width": 384
+        },
+        "surface": {
+          "sha256": "82a6ac74d02c2fc06be69117b67a92f10b1f76280244a224e4552ee7bbba5335",
+          "bytes": 122046,
+          "width": 384
+        }
+      }
+    },
+    {
+      "slot": "river_cobbles",
+      "kind": "polyhaven",
+      "assetId": "dry_river_pebbles",
+      "author": "Amal Kumar",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/dry_river_pebbles",
+      "width": 384,
+      "maps": {
+        "albedo": {
+          "map": "Diffuse",
+          "file": ".cache/terrain-textures/river_cobbles/albedo.jpg",
+          "sha256": "fee6e37afda0396857e0b7ae79fb7eaf3aa40eab71fba0cbb66d43f258f564a6",
+          "bytes": 876327
+        },
+        "normal": {
+          "map": "nor_gl",
+          "file": ".cache/terrain-textures/river_cobbles/normal.jpg",
+          "sha256": "6e266f6cde5ed79b103533bd14bb4a29fbb5966c00782790bd5db41d12ab4e97",
+          "bytes": 1137689
+        },
+        "roughness": {
+          "map": "Rough",
+          "file": ".cache/terrain-textures/river_cobbles/roughness.jpg",
+          "sha256": "2a108753c134f2d755613b45dff51f65193b609ffe5277498350befcbf190a5a",
+          "bytes": 556724
+        },
+        "ao": {
+          "map": "AO",
+          "file": ".cache/terrain-textures/river_cobbles/ao.jpg",
+          "sha256": "9f5da92bb29f1712d71252af1588dc1347b9e43b5c0d43c4213506d867a28801",
+          "bytes": 757272
+        },
+        "height": {
+          "map": "Displacement",
+          "file": ".cache/terrain-textures/river_cobbles/height.jpg",
+          "sha256": "0356b989d8875c6c061ed78ff1f4e0551ffab11ab563e2fe9c50f8c988f726aa",
+          "bytes": 363601
+        }
+      },
+      "outputs": {
+        "albedo": "src/assets/textures/terrain/river_cobbles_albedo.webp",
+        "surface": "src/assets/textures/terrain/river_cobbles_surface.webp"
+      },
+      "date": "2026-12-18",
+      "heightSource": "displacement",
+      "outputMeta": {
+        "albedo": {
+          "sha256": "10809e2202d5d7774a4fc22ae13374ea817e17c59eced89a101d18cd1d1776c6",
+          "bytes": 143948,
+          "width": 384
+        },
+        "surface": {
+          "sha256": "e4976754ead1df509e1fcf0dc9b547109f1282a19ac0b975c546b7ba311a0eed",
+          "bytes": 120946,
+          "width": 384
+        }
+      }
+    },
+    {
+      "slot": "layered_rock",
+      "kind": "polyhaven",
+      "assetId": "cliff_side",
+      "author": "James Ray Cock, Jenelle van Heerden, Dario Barresi",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/cliff_side",
+      "width": 384,
+      "maps": {
+        "albedo": {
+          "map": "Diffuse",
+          "file": ".cache/terrain-textures/layered_rock/albedo.jpg",
+          "sha256": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5",
+          "bytes": 859756
+        },
+        "normal": {
+          "map": "nor_gl",
+          "file": ".cache/terrain-textures/layered_rock/normal.jpg",
+          "sha256": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3",
+          "bytes": 1007837
+        },
+        "roughness": {
+          "map": "Rough",
+          "file": ".cache/terrain-textures/layered_rock/roughness.jpg",
+          "sha256": "9d62079c5fc52d1a0dc659d2ad7f807e489dea18b5cb1a130bcea276fdc9f550",
+          "bytes": 422579
+        },
+        "ao": {
+          "map": "AO",
+          "file": ".cache/terrain-textures/layered_rock/ao.jpg",
+          "sha256": "726a57a786c5130a8bcb7c78d81657b68652dd4ee424a7e4683225cfdbb00dfc",
+          "bytes": 412993
+        },
+        "height": {
+          "map": "Displacement",
+          "file": ".cache/terrain-textures/layered_rock/height.jpg",
+          "sha256": "ea5b276f7ecc84e0f8052229499d0db2af56907e26a66768509047fdff3507bd",
+          "bytes": 210785
+        }
+      },
+      "outputs": {
+        "albedo": "src/assets/textures/terrain/layered_rock_albedo.webp",
+        "surface": "src/assets/textures/terrain/layered_rock_surface.webp"
+      },
+      "date": "2026-12-18",
+      "heightSource": "displacement",
+      "outputMeta": {
+        "albedo": {
+          "sha256": "616d605fc6f42fbf27463e10553fec8dace9fe7500893be8e9acf8fb6d68b92f",
+          "bytes": 88810,
+          "width": 384
+        },
+        "surface": {
+          "sha256": "d528f090aeb8c139216299f5002c563b9710fc5c10e7f6963c2182b6be156e08",
+          "bytes": 79054,
+          "width": 384
+        }
+      }
     }
   ],
   "quality": 80

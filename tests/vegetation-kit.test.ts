@@ -9,23 +9,35 @@ import {
   KIT_PROPS,
   KIT_PROPS_ANDES,
   KIT_TREE_VARIANTS,
+  KIT_TREE_FORMS,
   KIT_TREE_VARIANTS_ANDES,
   VEGETATION_PACKS,
   partsFromScene,
   type VegetationKitId,
 } from '../src/rendering/vegetationKit';
-import { KIT_LOD0_RADIUS, KIT_LOD0_RADIUS_LOW, kitLod0RadiusFor, kitLodFor } from '../src/rendering/TreeInstances';
+import {
+  KIT_LOD0_RADIUS,
+  KIT_LOD0_RADIUS_LOW,
+  kitFormFor,
+  kitLod0RadiusFor,
+  kitLodFor,
+} from '../src/rendering/TreeInstances';
 import { PROP_IDS } from '../src/model/defs/props';
 import type { VegetationPack } from '../src/model/defs/profiles';
 
 // Per-species LOD0/LOD1 triangle budgets, docs/design/art-direction.md §7.
 const BUDGETS: Record<VegetationKitId, [number, number]> = {
   huarango: [1500, 400],
+  huarango_b: [1500, 400],
+  huarango_c: [1500, 400],
   sauce: [1200, 350],
+  sauce_b: [1200, 350],
   cana_brava: [600, 150],
   carrizo: [400, 120],
   totora: [400, 120],
   pacae: [1100, 320],
+  chilca: [700, 220],
+  pajaro_bobo: [800, 240],
   molle: [1500, 400],
   pacay: [1100, 320],
   ichu: [220, 60],
@@ -33,7 +45,32 @@ const BUDGETS: Record<VegetationKitId, [number, number]> = {
 };
 /** Bark + leaf cards; only the Caral pacae adds hanging pods. */
 const MAX_PARTS: Partial<Record<VegetationKitId, number>> = { pacae: 3 };
-const CARAL_IDS: VegetationKitId[] = ['huarango', 'sauce', 'cana_brava', 'carrizo', 'totora', 'pacae'];
+const CARAL_IDS: VegetationKitId[] = [
+  'huarango',
+  'huarango_b',
+  'huarango_c',
+  'sauce',
+  'sauce_b',
+  'cana_brava',
+  'carrizo',
+  'totora',
+  'pacae',
+  'chilca',
+  'pajaro_bobo',
+];
+/** Reconstructed plants: the crop shrub and the riparian scrub species (the scrub itself is documented). */
+const INFERRED_IDS: VegetationKitId[] = ['pacae', 'chilca', 'pajaro_bobo'];
+/** Tree forms: the far LOD keeps the near footprint so the swap does not pop. */
+const TREE_IDS: VegetationKitId[] = [
+  'huarango',
+  'huarango_b',
+  'huarango_c',
+  'sauce',
+  'sauce_b',
+  'pacae',
+  'chilca',
+  'pajaro_bobo',
+];
 const ANDES_IDS: VegetationKitId[] = ['molle', 'pacay', 'ichu'];
 /** The fieldstone prop: ground-level bounds, so it gets its own scale checks. */
 const ANDES_PROP_ID: VegetationKitId = 'rock';
@@ -126,6 +163,22 @@ describe('vegetation kit mapping', () => {
     expect(KIT_TREE_VARIANTS).toEqual({ algarrobo: 'huarango', sauce: 'sauce' });
   });
 
+  it('mixes several forms of the huarango and the willow, the first being the species itself', () => {
+    expect(KIT_TREE_FORMS).toEqual({
+      huarango: ['huarango', 'huarango_b', 'huarango_c'],
+      sauce: ['sauce', 'sauce_b'],
+    });
+  });
+
+  it('picks every form for some trees and stays in range', () => {
+    const seen = new Set<number>();
+    for (let k = 0; k < 100; k++) seen.add(kitFormFor(k / 100, 3));
+    expect([...seen].sort()).toEqual([0, 1, 2]);
+    expect(kitFormFor(0.9999, 3)).toBe(2);
+    expect(kitFormFor(1, 3)).toBe(2);
+    expect(kitFormFor(0.7, 1)).toBe(0);
+  });
+
   it('draws the highland molle and pacay and keeps the shared willow', () => {
     expect(KIT_TREE_VARIANTS_ANDES).toEqual({ molle: 'molle', pacay: 'pacay', sauce: 'sauce' });
   });
@@ -175,7 +228,7 @@ describe.each(CARAL_IDS)('%s kit GLB', (id) => {
     expect(m.reviewed, id).toBe(true);
     expect(m.reviewer, id).toBeTruthy();
     expect(Number.isNaN(Date.parse(m.reviewedAt ?? '')), id).toBe(false);
-    expect(m.confidence).toBe(id === 'pacae' ? 'inferred' : 'documented');
+    expect(m.confidence).toBe(INFERRED_IDS.includes(id) ? 'inferred' : 'documented');
     expect(m.sources.length).toBeGreaterThan(0);
     expect(m.budget).toEqual({ LOD0: BUDGETS[id][0], LOD1: BUDGETS[id][1] });
     expect(m.lods.LOD0.triangles).toBeLessThanOrEqual(BUDGETS[id][0]);
@@ -186,7 +239,7 @@ describe.each(CARAL_IDS)('%s kit GLB', (id) => {
 
   it('keeps the far LOD footprint close to the near one so the swap does not pop', () => {
     // Clumps legitimately thin out at LOD1; trees and the pacae shrub keep their silhouette.
-    if (!['huarango', 'sauce', 'pacae'].includes(id)) return;
+    if (!TREE_IDS.includes(id)) return;
     expectStableFootprint(partsFromScene(lod0.scene), partsFromScene(lod1.scene));
   });
 

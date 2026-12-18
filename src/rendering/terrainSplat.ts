@@ -11,6 +11,11 @@ export interface TerrainSplat {
   size: number;
   /** RGBA: grass, dirt, sand, rock (0-255 each). */
   data: Uint8Array;
+  /**
+   * RGBA: the share of grass, dirt, sand and rock drawn with the site's variant material (0-255 each;
+   * all zero on maps without authored variants). Seasons and footpaths repaint `data` only.
+   */
+  variant: Uint8Array;
 }
 
 export interface TerrainSplatOptions {
@@ -33,6 +38,7 @@ export function buildTerrainSplat(
   const size = Math.max(2, Math.round(options.size ?? TERRAIN_SPLAT_SIZE));
   const seed = options.seed ?? 0;
   const out = new Uint8Array(size * size * 4);
+  const variant = new Uint8Array(size * size * 4);
   const water = data.waterLevel;
   const aridity = profile.climate.aridity;
   const veg = profile.vegetation.density;
@@ -81,6 +87,8 @@ export function buildTerrainSplat(
         const total = Math.max(1e-6, w[0]! + w[1]! + w[2]! + w[3]!);
         const i = (z * size + x) * 4;
         for (let c = 0; c < 4; c++) out[i + c] = Math.round((w[c]! / total) * 255);
+        const v = data.getAuthoredVariant(wx, wz);
+        if (v) for (let c = 0; c < 4; c++) variant[i + c] = Math.round(v[c]! * 255);
         continue;
       }
 
@@ -119,5 +127,5 @@ export function buildTerrainSplat(
     }
   }
 
-  return { size, data: out };
+  return { size, data: out, variant };
 }

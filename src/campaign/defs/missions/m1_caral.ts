@@ -371,7 +371,14 @@ export const m1Caral: MissionDef = {
     climate: { aridity: 0.78, moisture: 0.34 },
     // Only the kit-backed species: molle and pacay have no Blender tree kit and read as a different
     // art style. The pacae shrub is the food node instead (docs/historia/campanas/caral.md).
-    vegetation: { density: 0.06, variants: { algarrobo: 0.7, sauce: 0.3, molle: 0, pacay: 0 } },
+    // The irrigated valley floor is meadow and scrub, not gravel: most of the ground cover is grass, with low
+    // shrubs on the field margins; pebbles and gravel stay on the dry terrace and the beach.
+    vegetation: {
+      density: 0.06,
+      groundCoverWeights: { grass: 3.4, pebble: 0.14, gravel: 0.12, shrub: 0.45 },
+      coverStyle: 'caral',
+      variants: { algarrobo: 0.7, sauce: 0.3, molle: 0, pacay: 0 },
+    },
     berryShrub: 'pacae',
     quarryStyle: 'granodiorite',
     // Caral has no documented silver extraction or coastal vicuña herds.

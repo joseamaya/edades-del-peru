@@ -1,0 +1,61 @@
+import { smoothstep, type Polyline } from '../util/math';
+
+/** Flow-map resolution over the whole map (1.25 m a texel on the 320 m maps). */
+export const RIVER_FLOW_SIZE = 256;
+
+/**
+ * River coordinates for the water shader, RGBA floats on a RIVER_FLOW_SIZE grid over the map:
+ * R the arc length of the nearest point of the centreline, measured downstream from the first point
+ * (metres), G the signed offset across it (metres, positive on the right bank looking downstream, y up), B the
+ * channel mask (1 inside the channel, fading out a few metres past its half-width), A 1.
+ *
+ * Ripples drawn in these coordinates follow the river round its bends without the seams a
+ * per-segment flow direction leaves where one segment hands over to the next. Pure.
+ */
+export function buildRiverFlowMap(path: Polyline, halfWidth: number, mapSize: number): Float32Array {
+  const n = RIVER_FLOW_SIZE;
+  const out = new Float32Array(n * n * 4);
+  const cell = mapSize / n;
+  const reach = halfWidth + 10;
+  const starts: number[] = [];
+  let arc = 0;
+  for (let i = 0; i + 1 < path.length; i++) {
+    starts.push(arc);
+    const [ax, az] = path[i]!;
+    const [bx, bz] = path[i + 1]!;
+    arc += Math.hypot(bx - ax, bz - az);
+  }
+  for (let z = 0; z < n; z++) {
+    const wz = (z + 0.5) * cell;
+    for (let x = 0; x < n; x++) {
+      const wx = (x + 0.5) * cell;
+      let best = Infinity;
+      let s = 0;
+      let t = 0;
+      for (let i = 0; i + 1 < path.length; i++) {
+        const [ax, az] = path[i]!;
+        const [bx, bz] = path[i + 1]!;
+        if (Math.abs(wx - ax) > reach && Math.abs(wz - az) > reach) continue;
+        const vx = bx - ax;
+        const vz = bz - az;
+        const len2 = vx * vx + vz * vz;
+        if (len2 <= 0) continue;
+        const u = Math.max(0, Math.min(1, ((wx - ax) * vx + (wz - az) * vz) / len2));
+        const d = Math.hypot(wx - (ax + vx * u), wz - (az + vz * u));
+        if (d < best) {
+          best = d;
+          const len = Math.sqrt(len2);
+          s = starts[i]! + u * len;
+          // The right bank is positive: the cross product of the segment and the point (y up).
+          t = (vx * (wz - az) - vz * (wx - ax)) / len;
+        }
+      }
+      const k = (z * n + x) * 4;
+      out[k] = s;
+      out[k + 1] = t;
+      out[k + 2] = best === Infinity ? 0 : 1 - smoothstep(halfWidth + 1, halfWidth + 5, best);
+      out[k + 3] = 1;
+    }
+  }
+  return out;
+}

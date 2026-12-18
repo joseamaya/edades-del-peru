@@ -8,7 +8,14 @@ const DIST = path.join(ROOT, 'dist');
 // The earlier accepted limits were 40 MB in ADR 0009 and 28 MB in ADR 0008.
 const TOTAL_LIMIT = 44 * 1024 * 1024;
 // Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
+// Proposed ADR 0014 splits the kit cap: buildings and sites keep 12.5 MB, vegetation and props get 2.5 MB.
 const KIT_LIMIT = 12.5 * 1024 * 1024;
+const LANDSCAPE_KIT_LIMIT = 2.5 * 1024 * 1024;
+/** `src/assets/<folder>` of each kit cap (ADR 0014). */
+const KIT_FOLDERS = {
+  buildings: ['architecture', 'sites', 'cities', 'scenery'],
+  landscape: ['vegetation', 'props'],
+};
 const CHARACTER_LIMIT = 10 * 1024 * 1024;
 const HERO_FILE_LIMIT = 1.5 * 1024 * 1024;
 // itch.io takes at most 1,000 files in an HTML5 zip (https://itch.io/docs/creators/html5).
@@ -92,16 +99,49 @@ console.log(
   `first play payload (loader + ${firstPlayFiles.size - 1} chunks): ${mb(firstPlayGzip)} MB gzip (informational)`,
 );
 
-// GLB categories (ADR 0013): `*_lod0/1` are kit pieces, every other GLB is a rigged character.
+// GLB categories (ADR 0013): `*_lod0/1` are kit pieces, every other GLB is a rigged character. A kit piece
+// counts against the cap of the `src/assets/` folder its name comes from (ADR 0014); the hashed `dist/` name
+// alone cannot tell a tree from a building of the same site.
 const glbs = files.filter((file) => file.endsWith('.glb'));
-const kitBytes = glbs.filter((file) => KIT_PIECE.test(file)).reduce((sum, file) => sum + fs.statSync(file).size, 0);
+const kitCapOf = new Map();
+const SRC_ASSETS = path.join(ROOT, 'src', 'assets');
+for (const [cap, folders] of Object.entries(KIT_FOLDERS)) {
+  for (const folder of folders) {
+    const dir = path.join(SRC_ASSETS, folder);
+    if (!fs.existsSync(dir)) continue;
+    for (const file of walk(dir).filter((f) => /_lod[01]\.glb$/.test(f))) {
+      const name = path.basename(file, '.glb');
+      const caps = kitCapOf.get(name) ?? new Set();
+      caps.add(cap);
+      kitCapOf.set(name, caps);
+    }
+  }
+}
+const kitBytes = { buildings: 0, landscape: 0 };
+for (const file of glbs.filter((f) => KIT_PIECE.test(f))) {
+  const name = /^(.*_lod[01])-[^/]+\.glb$/.exec(path.basename(file))?.[1];
+  const caps = name ? kitCapOf.get(name) : undefined;
+  if (!caps || caps.size !== 1) {
+    console.error(
+      `  kit piece ${path.basename(file)} ${caps ? 'is named in both kit caps' : 'has no source in src/assets'} (ADR 0014)`,
+    );
+    failed = true;
+    continue;
+  }
+  kitBytes[[...caps][0]] += fs.statSync(file).size;
+}
 const characters = glbs.filter((file) => !KIT_PIECE.test(file));
 const characterBytes = characters.reduce((sum, file) => sum + fs.statSync(file).size, 0);
-console.log(`architecture kits: ${mb(kitBytes)} MB (limit ${mb(KIT_LIMIT)} MB)`);
-if (kitBytes > KIT_LIMIT) {
+console.log(`building and site kits: ${mb(kitBytes.buildings)} MB (limit ${mb(KIT_LIMIT)} MB)`);
+if (kitBytes.buildings > KIT_LIMIT) {
   console.error(
-    `  over budget by ${mb(kitBytes - KIT_LIMIT)} MB (ADR 0013: the next kit needs LOD streaming or a third LOD)`,
+    `  over budget by ${mb(kitBytes.buildings - KIT_LIMIT)} MB (ADR 0013: the next kit needs LOD streaming or a third LOD)`,
   );
+  failed = true;
+}
+console.log(`vegetation and prop kits: ${mb(kitBytes.landscape)} MB (limit ${mb(LANDSCAPE_KIT_LIMIT)} MB)`);
+if (kitBytes.landscape > LANDSCAPE_KIT_LIMIT) {
+  console.error(`  over budget by ${mb(kitBytes.landscape - LANDSCAPE_KIT_LIMIT)} MB (ADR 0014)`);
   failed = true;
 }
 console.log(

@@ -57,7 +57,7 @@ export interface TerrainTextureResult {
   manifestUpdated: boolean;
 }
 
-export const TERRAIN_TEXTURE_BUDGET_BYTES = 2_200_000;
+export const TERRAIN_TEXTURE_BUDGET_BYTES = 3_000_000;
 const DEFAULT_MANIFEST = path.join(REPO_ROOT, 'scripts', 'terrain-textures.json');
 const POLYHAVEN_FILES = 'https://api.polyhaven.com/files';
 
