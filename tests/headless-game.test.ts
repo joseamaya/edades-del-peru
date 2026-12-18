@@ -110,6 +110,33 @@ describe('drought grove', () => {
   });
 });
 
+describe('one simulation step for browser and headless', () => {
+  it('advances an environmental event through the regular step, without a renderer', () => {
+    setAutoStart(false);
+    const game = new Game(
+      { ...DEFAULT_SETTINGS, mapSize: 128, fogOfWar: false, cinematic: false, showHints: false, soundEnabled: false },
+      null,
+      null,
+      false,
+      true,
+    );
+    game.ais.length = 0;
+    const farm = game.spawnScriptedBuilding(BuildingKind.FARM, 0, 64, 64);
+    const before = farm.foodAmount;
+
+    game.startEnvironmentalEvent('drought');
+    const step = game.stepCount;
+    // The headless loop used to skip the environment: a drought never reached the fields without a browser.
+    for (let i = 0; i < 45; i++) game.update(1, i);
+    expect(game.stepCount).toBe(step + 45);
+    expect(game.environment.drought).toBe(1);
+    expect(farm.foodAmount).toBeLessThan(before);
+
+    game.destroy();
+    setAutoStart(true);
+  });
+});
+
 describe('drought on standing fields', () => {
   it('dries the harvest down and replanting does not refill it', () => {
     setAutoStart(false);
