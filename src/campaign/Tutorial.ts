@@ -1,4 +1,4 @@
-import type { Game } from '../core/Game';
+import type { MissionContext } from './MissionContext';
 import { BuildingKind, UnitKind } from '../core/types';
 import { DEFAULT_KEYMAP, keyFor, type HotkeyAction, type HotkeyMap } from '../core/hotkeys';
 import { distance2D } from '../util/math';
@@ -24,7 +24,7 @@ export function tutorialText(text: string, hotkeys: HotkeyMap = DEFAULT_KEYMAP):
  * respects the «Mostrar consejos» setting.
  */
 export class Tutorial {
-  private game: Game;
+  private game: MissionContext;
   private pasos: TutorialStepDef[];
   private advisor: TutorialDef['advisor'];
   private idx = 0;
@@ -39,7 +39,7 @@ export class Tutorial {
   private stepGates = new Set<string>();
   private base: TutorialBase;
 
-  constructor(game: Game, def: TutorialDef) {
+  constructor(game: MissionContext, def: TutorialDef) {
     this.game = game;
     const countB = (kind: BuildingKind): number =>
       [...game.buildings.values()].filter((b) => b.owner === 0 && b.kind === kind && !b.dead).length;

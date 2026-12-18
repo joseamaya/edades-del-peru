@@ -1,4 +1,4 @@
-import type { Game } from '../core/Game';
+import type { MissionContext } from './MissionContext';
 import { unitSpacing, type Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 import {
@@ -54,7 +54,7 @@ export class Mission {
   private winning = false;
   /** Result once `ended` is true: `true` won, `false` lost, `null` still running. */
   won: boolean | null = null;
-  private game: Game;
+  private game: MissionContext;
   private timer = 0;
   private started = false;
   private objState = new Map<string, ObjState>();
@@ -81,7 +81,7 @@ export class Mission {
   /** Formed enemy waves playing their period tactic (`waveFormation.ts`). */
   readonly battleGroups: BattleGroups;
 
-  constructor(game: Game, def: MissionDef, onEnd: (win: boolean) => void) {
+  constructor(game: MissionContext, def: MissionDef, onEnd: (win: boolean) => void) {
     this.game = game;
     this.def = def;
     this.onEnd = onEnd;

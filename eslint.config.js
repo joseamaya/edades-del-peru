@@ -63,7 +63,7 @@ export default tseslint.config(
   },
   {
     // Ratchet: these still take the whole Game. Type them against src/game/SimContext.ts and drop them here.
-    files: ['src/game/SaveGame.ts', 'src/campaign/Mission.ts', 'src/campaign/Tutorial.ts'],
+    files: ['src/game/SaveGame.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: SIM_NO_RENDER }] },
   },
   {

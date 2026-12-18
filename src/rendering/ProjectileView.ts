@@ -65,6 +65,11 @@ export class ProjectileView {
     }
   }
 
+  /** The projectile landed: its last `sync` disposed the view. */
+  get dead(): boolean {
+    return this.projectile.dead;
+  }
+
   sync(dt: number): void {
     const p = this.projectile;
     this.mesh.position.copy(p.pos);

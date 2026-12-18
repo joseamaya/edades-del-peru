@@ -399,39 +399,11 @@ export class RuntimeController {
   }
 
   unitsNear(x: number, z: number, radius: number): Unit[] {
-    const out: Unit[] = [];
-    const r2 = radius;
-    const c = this.game.spatialCell;
-    const x0 = Math.floor((x - r2) / c);
-    const x1 = Math.floor((x + r2) / c);
-    const z0 = Math.floor((z - r2) / c);
-    const z1 = Math.floor((z + r2) / c);
-    for (let cz = z0; cz <= z1; cz++) {
-      for (let cx = x0; cx <= x1; cx++) {
-        const bucket = this.game.spatial.get(cz * 1000 + cx);
-        if (!bucket) continue;
-        for (const u of bucket) {
-          if (u.dead) continue;
-          if (distance2D(x, z, u.pos.x, u.pos.z) < r2 + u.radius) out.push(u);
-        }
-      }
-    }
-    return out;
+    return this.game.match.unitsNear(x, z, radius);
   }
 
   rebuildSpatial(): void {
-    this.game.spatial.clear();
-    const c = this.game.spatialCell;
-    for (const u of this.game.units.values()) {
-      if (u.dead) continue;
-      const key = Math.floor(u.pos.z / c) * 1000 + Math.floor(u.pos.x / c);
-      let bucket = this.game.spatial.get(key);
-      if (!bucket) {
-        bucket = [];
-        this.game.spatial.set(key, bucket);
-      }
-      bucket.push(u);
-    }
+    this.game.match.rebuildSpatial();
   }
 
   deliverGather(dropId: number, unitId: number, amount: number, resource: string): void {
@@ -1158,21 +1130,59 @@ export class RuntimeController {
 
   // --- main update ---
   update(dt: number, time: number): boolean {
-    const t = time;
     const realTime = performance.now() / 1000;
     if (this.game.paused) {
       if (!this.game.headless) this.game.hud.update(dt, realTime);
       return false;
     }
+    if (this.game.headless) {
+      this.stepSimulation(dt, time);
+      return true;
+    }
+    this.game.qualityGovernor.update(dt);
+    this.updateScenery(dt, realTime);
+    this.stepSimulation(dt, time);
+    this.syncViews(dt, time, realTime);
+    return true;
+  }
+
+  /**
+   * One fixed step of the match: the only place the rules advance, the same in the browser and headless.
+   * It reads and writes simulation state only; anything drawn is synced afterwards by `syncViews`.
+   */
+  stepSimulation(dt: number, time: number): void {
     this.game.matchStats.update(dt, this.game.players, this.game.units.values(), this.game.buildings.values());
     for (const market of this.game.markets) tickMarket(market, dt);
-    if (this.game.headless) return this.updateHeadless(dt, time);
-    this.game.qualityGovernor.update(dt);
     if (this.game.replay) {
       for (const cmd of this.game.replay.commandsFor(this.game.stepCount)) this.game.executeCommand(cmd, false);
     }
-    const d = dt;
+    this.rebuildSpatial();
+    this.game.updateEnvironment(dt);
+    for (const u of this.game.units.values()) {
+      if (u.dead) continue;
+      u.ctx = this.game.unitContext;
+      u.update(dt, time);
+    }
+    for (const b of this.game.buildings.values()) {
+      if (b.dead) continue;
+      b.ctx = this.game.unitContext;
+      b.update(dt, time);
+    }
+    for (const p of this.game.projectiles) p.update(dt);
+    this.game.projectiles = this.game.projectiles.filter((p) => !p.dead);
+    this.updatePopulation();
+    // campaign mission: evaluate BEFORE cleaning up dead so that
+    // objectives detect freshly destroyed entities (destroy/protect)
+    this.game.mission?.update(dt, time);
+    this.game.tutorial?.update(dt);
+    this.cleanupDead(dt);
+    for (const ai of this.game.ais) ai.update(dt, time);
+    this.checkVictory();
+    this.game.stepCount++;
+  }
 
+  /** The world around the match that the step does not touch: sky, water, terrain, props, camera, cities. */
+  private updateScenery(d: number, realTime: number): void {
     this.game.sky.update(realTime);
     this.game.water.setSunDir(this.game.sky.sunDir);
     this.game.water.setDayFactor(this.game.sky.getDayFactor());
@@ -1226,21 +1236,20 @@ export class RuntimeController {
     this.game.mocheCity?.update(this.game.camera.camera.position);
     this.game.wariCity?.update(this.game.camera.camera.position);
     this.game.tambotocoCity?.update(this.game.camera.camera.position);
-    this.rebuildSpatial();
+  }
 
-    this.game.updateEnvironment(d);
+  /** Bring everything drawn up to the state the step left: unit views, crowds, projectiles, fog, labels, HUD. */
+  private syncViews(d: number, t: number, realTime: number): void {
     this.game.updateCityLife(d);
-    // units
+    const eye = this.game.camera.camera;
     for (const u of this.game.units.values()) {
       if (u.dead) continue;
-      u.ctx = this.game.unitContext;
       // show a health bar for selected or damaged units (all owners): makes fights
       // and wounded enemies readable without hovering
       u.view?.showHealthBar(u.selected || u.hp < u.maxHp, playerColor(this.game.players[u.owner].colorHex));
-      u.update(d, t);
       u.unitView?.sync(d, t);
-      u.unitView?.updateLod(this.game.camera.camera.position);
-      u.view?.faceHealthBar(this.game.camera.camera.quaternion);
+      u.unitView?.updateLod(eye.position);
+      u.view?.faceHealthBar(eye.quaternion);
     }
     // The extras behind the formed waves follow the men they march with (WaveExtras.ts).
     // The player's formed bodies march with them too.
@@ -1257,24 +1266,14 @@ export class RuntimeController {
       });
       this.waveExtras.sync(bodies, d);
     }
-    // buildings
-    for (const b of this.game.buildings.values()) {
-      if (b.dead) continue;
-      b.ctx = this.game.unitContext;
-      b.update(d, t);
-    }
-    // resources
     for (const n of this.game.resourceNodes.values()) {
       if (n.dead) continue;
-      n.update(realTime, this.game.camera.camera.position);
+      n.update(realTime, eye.position);
     }
-    // projectiles
-    for (const p of this.game.projectiles) {
-      p.update(d);
-      this.game.projectileViews.get(p.id)?.sync(d);
-      if (p.dead) this.game.projectileViews.delete(p.id);
+    for (const [id, view] of this.game.projectileViews) {
+      view.sync(d);
+      if (view.dead) this.game.projectileViews.delete(id);
     }
-    this.game.projectiles = this.game.projectiles.filter((p: { dead: boolean }) => !p.dead);
     updateProjectilePools(d);
 
     this.updateFow(d);
@@ -1292,15 +1291,6 @@ export class RuntimeController {
     if (cinematic && this.game.heroMarkers) this.game.heroMarkers.group.visible = false;
     this.game.memoryStones?.update(t);
     this.applyLod();
-    this.updatePopulation();
-
-    // campaign mission: evaluate BEFORE cleaning up dead so that
-    // objectives detect freshly destroyed entities (destroy/protect)
-    this.game.mission?.update(d, t);
-    this.game.tutorial?.update(d);
-
-    // clean up dead
-    this.cleanupDead(d);
 
     // Alert of attack on the player base
     this.game.alertTimer -= d;
@@ -1309,46 +1299,7 @@ export class RuntimeController {
       this.checkBaseThreat();
     }
 
-    // AI
-    for (const ai of this.game.ais) ai.update(d, t);
-
-    this.checkVictory();
-
     this.game.hud.update(d, realTime);
-    this.game.stepCount++;
-    return true;
-  }
-
-  updateHeadless(dt: number, time: number): boolean {
-    this.rebuildSpatial();
-    if (this.game.replay) {
-      for (const cmd of this.game.replay.commandsFor(this.game.stepCount)) this.game.executeCommand(cmd, false);
-    }
-    for (const u of this.game.units.values()) {
-      if (u.dead) continue;
-      u.ctx = this.game.unitContext;
-      u.update(dt, time);
-    }
-    for (const b of this.game.buildings.values()) {
-      if (b.dead) continue;
-      b.ctx = this.game.unitContext;
-      b.update(dt, time);
-    }
-    for (const p of this.game.projectiles as Array<{ update(dt: number): void }>) p.update(dt);
-    this.game.projectiles = this.game.projectiles.filter((p: { dead: boolean }) => !p.dead);
-    applyPopulation(
-      this.game.units.values(),
-      this.game.buildings.values(),
-      this.game.players,
-      this.game.settings.populationCap,
-    );
-    this.game.mission?.update(dt, time);
-    this.game.tutorial?.update(dt);
-    this.cleanupDead(dt);
-    for (const ai of this.game.ais) ai.update(dt, time);
-    this.checkVictory();
-    this.game.stepCount++;
-    return true;
   }
 
   cleanupDead(dt: number): void {

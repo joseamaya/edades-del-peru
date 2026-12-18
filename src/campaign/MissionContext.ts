@@ -1,0 +1,126 @@
+import type { GameSettings } from '../core/Config';
+import type { BuildingKind, ResourceKey, ResourceKind, Resources, UnitKind } from '../core/types';
+import type { Unit } from '../entities/Unit';
+import type { SimNotifier, SimWorld } from '../game/SimContext';
+import type { PortraitId } from '../model/defs/commanders';
+import type { HeritageBuildingId } from '../model/defs/heritage';
+import type { SitePhasePlan } from '../model/defs/sitePhases';
+import type { Mission } from './Mission';
+import type { MissionDef, MissionPoint } from './types';
+
+/**
+ * What a mission and its tutorial see of the running match. `Game` satisfies it structurally. The presentation
+ * it drives (HUD, camera, particles, fog, cinematics) comes through the narrow ports below, so the campaign
+ * never depends on the renderer or the UI classes, and a headless match can stand in for any of them.
+ */
+
+/** The mission's voice on screen: briefings, dialogue, objective banners and the tutorial card. */
+export interface MissionHud extends SimNotifier {
+  announceObjective(
+    kind: 'new' | 'completed' | 'failed',
+    title: string,
+    at?: { x: number; z: number } | null,
+    id?: string,
+  ): void;
+  showDialogue(name: string, text: string, duration?: number, portrait?: PortraitId): void;
+  showActCard(kicker: string, title: string, text: string, image?: string): void;
+  showBriefing(mis: MissionDef, onStart: () => void): void;
+  playMissionIntro(mis: MissionDef, done: () => void): void;
+  showTutorialStep(
+    text: string,
+    index: number,
+    total: number,
+    onSkip?: () => void,
+    advisor?: { name: string; portrait?: PortraitId },
+  ): void;
+  hideTutorial(): void;
+  highlightHud(selector: string): void;
+  clearHudHighlight(): void;
+}
+
+/** The camera moves a mission scripts. */
+export interface MissionCamera {
+  focusOn(x: number, z: number): void;
+  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock?: boolean): void;
+  getYaw(): number;
+  getZoom(): number;
+}
+
+/** A burst of smoke, fire, sparks or dust for a scripted moment. */
+export interface MissionEffects {
+  emit(opts: {
+    x: number;
+    y: number;
+    z: number;
+    count?: number;
+    color?: string | number;
+    speed?: number;
+    life?: number;
+    size?: number;
+    grow?: number;
+    kind?: 'smoke' | 'fire' | 'spark' | 'explosion' | 'dust' | 'flare';
+    spread?: number;
+    gravity?: number;
+    emissive?: boolean;
+    plume?: boolean;
+  }): void;
+}
+
+export interface MissionContext extends SimWorld {
+  /** BattleGroups (`BattleHost`) needs the live map. */
+  readonly units: Map<number, Unit>;
+  readonly settings: Readonly<Pick<GameSettings, 'hotkeys'>>;
+  readonly rng: { float(): number };
+  readonly headless: boolean;
+  readonly mission: Mission | null;
+  readonly selectedUnits: readonly number[];
+
+  // Presentation ports.
+  readonly hud: MissionHud;
+  readonly camera: MissionCamera;
+  readonly particles: MissionEffects;
+  readonly fow: { explore(cx: number, cz: number, radius: number): void };
+  readonly loop: { start(): void };
+  readonly terrain: { getHeight(x: number, z: number): number };
+  /** The authored site's landmark, where the tutorial walks the player to. */
+  readonly landmark: { position: { x: number; z: number } } | null;
+  readonly runtime: { adjustStock(owner: number, delta: Partial<Resources>): void };
+  readonly introEnabled: boolean;
+  isCinematicActive(): boolean;
+  playIntro(): void;
+  reframeMissionOpening(): void;
+  getPaused(): boolean;
+  togglePause(): void;
+
+  // The authored site.
+  readonly siteCenter: { x: number; z: number } | null;
+  readonly canalSite: { x: number; z: number } | null;
+  readonly sitePhase: string;
+  readonly sitePhasePlan: SitePhasePlan;
+  readonly sitePhaseRestored: boolean;
+  readonly environmentRestored: boolean;
+  setSitePhase(phase: string): void;
+  addSiteBuild(id: string): void;
+  isCanalOpen(branch?: number): boolean;
+  startEnvironmentalEvent(event: string, instant?: boolean): void;
+  playSiteRitual(x: number, z: number, sound?: 'pututu'): void;
+  raiseMemoryStone(id: string, x: number, z: number, label: string): void;
+
+  // Heritage and discoveries.
+  isHeritageVisited(id: HeritageBuildingId): boolean;
+  getVisitedHeritage(): HeritageBuildingId[];
+  setVisitedHeritage(ids: HeritageBuildingId[]): void;
+  revealDiscovery(id: HeritageBuildingId): void;
+
+  // Scripted forces and the match's state.
+  spawnScriptedUnit(kind: UnitKind, owner: number, x: number, z: number, tag?: string): Unit;
+  retireCharacter(tag: string): { x: number; z: number } | null;
+  declareTruce(owner: number, restored?: boolean): void;
+  enemiesNear(x: number, z: number, radius: number, owner: number): Unit[];
+  playerCenter(owner: number): { x: number; z: number };
+  resolveMissionPoint(p: MissionPoint): { x: number; z: number };
+  hasBuildings(player: number): boolean;
+  harvestedBy(owner: number, kind: ResourceKind): number;
+  buildingName(kind: BuildingKind): string;
+  resourceInfo(key: ResourceKey): { name: string; icon: string };
+}

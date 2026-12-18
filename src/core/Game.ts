@@ -120,7 +120,7 @@ import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
-import { BUILDING_DEFS, BUILDING_INFO, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
 import { getUnitStats, unitAvailableToCiv, unitDisplayName, type DamageClass } from '../model/defs/units';
 import { namedEntityName } from '../model/defs/commanders';
 import { getTech } from '../model/defs/techs';
@@ -130,7 +130,7 @@ import { Tutorial } from '../campaign/Tutorial';
 import { tutorialForMission } from '../campaign/defs/tutorials';
 import { PlayerCommand, Replay, ReplayPlayer, ReplayRecorder } from '../game/replay';
 import { MatchStatsCollector } from '../game/matchStats';
-import { applyMarketTrade, createMarketState, marketQuote, type MarketQuote, type MarketState } from '../game/market';
+import type { MarketQuote, MarketState } from '../game/market';
 import { roadSpeedFactor, type RoadSegment } from '../game/missionRoads';
 import { getMission } from '../campaign/defs/campaign';
 import type { MissionDef, MissionAtmosphere, MissionLayout, MissionLabel, MissionPoint } from '../campaign/types';
@@ -146,7 +146,7 @@ import type { SettlementDressingProfile } from '../model/defs/settlementDressing
 import { SelectionController, type DeliveryGate } from './SelectionController';
 import { PlayerBodies } from '../game/playerBodies';
 import { MissionRings } from '../rendering/MissionRings';
-import { stateHashOf } from '../game/stateHash';
+import { MatchState, type ObstacleHandle } from '../game/MatchState';
 import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
 
 /** When false the main loop does not auto-start, so tests can drive fixed steps from step 0. */
@@ -360,17 +360,46 @@ export class Game {
   economy!: Economy;
 
   settings: GameSettings;
+  /** The match's state and pure rules (no renderer); the members below forward to it. */
+  readonly match = new MatchState();
   /** Deterministic match RNG (derived from the map seed). */
-  readonly rng: RNG;
+  get rng(): RNG {
+    return this.match.rng;
+  }
   /** Force a specific devicePixelRatio (e.g. low mode). */
   pixelRatioOverride: number | null = null;
   /** Play the campaign's camera flyover at mission start (off with `?intro=0`). */
   introEnabled = true;
-  players: PlayerState[] = [];
-  units = new Map<number, Unit>();
-  buildings = new Map<number, Building>();
-  resourceNodes = new Map<number, ResourceNode>();
-  projectiles: Projectile[] = [];
+  get players(): PlayerState[] {
+    return this.match.players;
+  }
+  set players(value: PlayerState[]) {
+    this.match.players = value;
+  }
+  get units(): Map<number, Unit> {
+    return this.match.units;
+  }
+  set units(value: Map<number, Unit>) {
+    this.match.units = value;
+  }
+  get buildings(): Map<number, Building> {
+    return this.match.buildings;
+  }
+  set buildings(value: Map<number, Building>) {
+    this.match.buildings = value;
+  }
+  get resourceNodes(): Map<number, ResourceNode> {
+    return this.match.resourceNodes;
+  }
+  set resourceNodes(value: Map<number, ResourceNode>) {
+    this.match.resourceNodes = value;
+  }
+  get projectiles(): Projectile[] {
+    return this.match.projectiles;
+  }
+  set projectiles(value: Projectile[]) {
+    this.match.projectiles = value;
+  }
   projectileViews = new Map<number, ProjectileView>();
 
   readonly input = new InputController(this);
@@ -400,9 +429,21 @@ export class Game {
   selectedBuilding: number | null = null;
   selectedHeritage: HeritageBuildingId | null = null;
   readonly visitedHeritage = new Set<HeritageBuildingId>();
-  obstacleHandles = new Map<number, { x: number; z: number; radius: number; gate?: boolean; owner?: number }>();
-  readonly spatialCell = 6;
-  spatial = new Map<number, Unit[]>();
+  get obstacleHandles(): Map<number, ObstacleHandle> {
+    return this.match.obstacleHandles;
+  }
+  set obstacleHandles(value: Map<number, ObstacleHandle>) {
+    this.match.obstacleHandles = value;
+  }
+  get spatialCell(): number {
+    return this.match.spatialCell;
+  }
+  get spatial(): Map<number, Unit[]> {
+    return this.match.spatial;
+  }
+  set spatial(value: Map<number, Unit[]>) {
+    this.match.spatial = value;
+  }
   readonly headless: boolean;
   paused = false;
   gameEnded = false;
@@ -411,14 +452,23 @@ export class Game {
   private readonly enemyActive: boolean;
   private pendingSnapshot: SaveData | null = null;
   /** Simulation step counter (fixed 60Hz ticks), used to time recorded commands. */
-  stepCount = 0;
+  get stepCount(): number {
+    return this.match.stepCount;
+  }
+  set stepCount(value: number) {
+    this.match.stepCount = value;
+  }
   readonly matchStats = new MatchStatsCollector();
-  /**
-   * Monotonic amount harvested per player and node kind. Missions use it to count e.g. only
-   * food fished (issue 378); unlike `resources` it never goes down when units are trained.
-   */
-  readonly harvested = new Map<number, Map<ResourceKind, number>>();
-  markets: MarketState[] = [];
+  /** Monotonic harvest ledger per player and node kind (see `MatchState.harvested`). */
+  get harvested(): Map<number, Map<ResourceKind, number>> {
+    return this.match.harvested;
+  }
+  get markets(): MarketState[] {
+    return this.match.markets;
+  }
+  set markets(value: MarketState[]) {
+    this.match.markets = value;
+  }
   /** Last finished/abandoned replay, kept for the post-game action. */
   lastReplay: Replay | null = null;
   fxRng!: RNG;
@@ -501,7 +551,7 @@ export class Game {
     }
     this.sitePhase = this.siteDef?.phases?.initial ?? 'in_use';
     this.enemyActive = !mis || mis.enemy.active;
-    this.rng = new RNG((this.settings.mapSeed * 2654435761) >>> 0);
+    this.match.seed(this.settings.mapSeed);
     // Cosmetic-only randomness must not consume the simulation sequence.
     this.fxRng = new RNG((this.settings.mapSeed * 2654435761 + 0x9e3779b9) >>> 0);
     if (!headless) {
@@ -935,7 +985,7 @@ export class Game {
   private initPlayers(): void {
     const civs = [this.settings.civPlayer, this.settings.civAI];
     const preset = this.missionDef ? 'standard' : (this.settings.startingResources ?? 'standard');
-    this.markets = [createMarketState(), createMarketState()];
+    this.match.resetMarkets();
     for (let i = 0; i < 2; i++) {
       const civ = getCiv(civs[i] as CivId);
       const isAI = i === 1;
@@ -2162,50 +2212,25 @@ export class Game {
 
   /** A stable hash of the gameplay state (replay/determinism verification). */
   stateHash(): number {
-    return stateHashOf({
-      units: this.units.values(),
-      buildings: this.buildings.values(),
-      nodes: this.resourceNodes.values(),
-      players: this.players,
-      rngState: this.rng.getState(),
-      markets: this.markets.map((market) => market.pressure),
-      harvested: this.harvestedSave(),
-    });
+    return this.match.stateHash();
   }
 
   /** Record a harvest into the monotonic ledger (see `harvested`). */
   recordHarvest(owner: number, kind: ResourceKind, amount: number): void {
-    if (amount > 0) this.addHarvested(owner, kind, amount);
-  }
-
-  private addHarvested(owner: number, kind: ResourceKind, amount: number): void {
-    let byKind = this.harvested.get(owner);
-    if (!byKind) {
-      byKind = new Map();
-      this.harvested.set(owner, byKind);
-    }
-    byKind.set(kind, (byKind.get(kind) ?? 0) + amount);
+    this.match.recordHarvest(owner, kind, amount);
   }
 
   /** Total amount of one node kind harvested by a player. */
   harvestedBy(owner: number, kind: ResourceKind): number {
-    return this.harvested.get(owner)?.get(kind) ?? 0;
+    return this.match.harvestedBy(owner, kind);
   }
 
   harvestedSave(): HarvestLedgerRow[] {
-    const out: HarvestLedgerRow[] = [];
-    for (const [player, byKind] of this.harvested) {
-      for (const [kind, amount] of byKind) out.push([player, kind, amount]);
-    }
-    return out;
+    return this.match.harvestedSave();
   }
 
   restoreHarvested(entries: HarvestLedgerRow[] | undefined): void {
-    this.harvested.clear();
-    for (const [player, kind, amount] of entries ?? []) {
-      if (!Number.isFinite(amount) || amount <= 0) continue;
-      this.addHarvested(player, kind, amount);
-    }
+    this.match.restoreHarvested(entries);
   }
 
   /** The replay recorded so far (skirmish only), or null. */
@@ -2553,47 +2578,21 @@ export class Game {
   // --- UnitContext context ---
 
   enemiesNear(x: number, z: number, radius: number, owner: number): Unit[] {
-    const out: Unit[] = [];
-    const team = this.players[owner]?.team;
-    const c = this.spatialCell;
-    const x0 = Math.floor((x - radius) / c);
-    const x1 = Math.floor((x + radius) / c);
-    const z0 = Math.floor((z - radius) / c);
-    const z1 = Math.floor((z + radius) / c);
-    for (let cz = z0; cz <= z1; cz++) {
-      for (let cx = x0; cx <= x1; cx++) {
-        const bucket = this.spatial.get(cz * 1000 + cx);
-        if (!bucket) continue;
-        for (const u of bucket) {
-          if (u.dead || u.owner === owner) continue;
-          if (this.players[u.owner]?.team === team) continue;
-          if (distance2D(x, z, u.pos.x, u.pos.z) < radius + u.radius) out.push(u);
-        }
-      }
-    }
-    return out;
+    return this.match.enemiesNear(x, z, radius, owner);
   }
 
-  /** Rebuild the unit spatial hash (once per frame). */
   marketQuote(player: number, resource: keyof Resources, action: 'buy' | 'sell', amount = 100): MarketQuote {
-    return marketQuote(this.markets[player] ?? createMarketState(), resource, action, amount);
+    return this.match.marketQuote(player, resource, action, amount);
   }
 
   /** Buy or sell at a player's market. AI uses it directly, player input via a recorded command. */
   tradeMarket(player: number, resource: keyof Resources, action: 'buy' | 'sell', amount = 100): boolean {
-    const state = this.markets[player];
-    if (!state || !applyMarketTrade(this.players[player].resources, state, resource, action, amount)) return false;
-    bus.emit('resources:changed', { player, resources: { ...this.players[player].resources } });
-    return true;
+    return this.match.tradeMarket(player, resource, action, amount);
   }
 
   /** Restore a depleted farm's food reserve for a wood cost. */
   replantFarm(buildingId: number, player = 0): boolean {
-    const b = this.buildings.get(buildingId);
-    if (!b || b.owner !== player || !b.isFarm || b.foodAmount > 0 || b.dead) return false;
-    if (!this.spendResource(player, { ...ZERO_RESOURCES, ...FARM_REPLANT_COST })) return false;
-    b.replant();
-    return true;
+    return this.match.replantFarm(buildingId, player);
   }
 
   canAdvanceEra(player: number): { ok: boolean; reason?: string } {
@@ -2917,10 +2916,7 @@ export class Game {
   }
 
   hasBuildings(player: number): boolean {
-    for (const b of this.buildings.values()) {
-      if (b.owner === player && !b.dead) return true;
-    }
-    return false;
+    return this.match.hasBuildings(player);
   }
 
   saveRecording(): void {
@@ -2955,33 +2951,20 @@ export class Game {
 
   /** Resources a cost is short of, with the amount missing (empty when the stock covers it). */
   missingResources(player: number, cost: Partial<Resources>): { resource: keyof Resources; missing: number }[] {
-    const p = this.players[player];
-    if (!p) return [];
-    return RESOURCE_KEYS.filter((k) => p.resources[k] < (cost[k] ?? 0)).map((k) => ({
-      resource: k,
-      missing: Math.ceil((cost[k] ?? 0) - p.resources[k]),
-    }));
+    return this.match.missingResources(player, cost);
   }
 
   /** Whether a player's stock covers a cost (no spending). */
   canAfford(player: number, cost: Partial<Resources>): boolean {
-    return this.missingResources(player, cost).length === 0;
+    return this.match.canAfford(player, cost);
   }
 
   spendResource(player: number, res: Resources): boolean {
-    const p = this.players[player];
-    for (const k of RESOURCE_KEYS) {
-      if (p.resources[k] < res[k]) return false;
-    }
-    for (const k of RESOURCE_KEYS) p.resources[k] -= res[k];
-    bus.emit('resources:changed', { player, resources: { ...p.resources } });
-    return true;
+    return this.match.spendResource(player, res);
   }
 
   addResource(player: number, res: Resources): void {
-    const p = this.players[player];
-    for (const k of RESOURCE_KEYS) p.resources[k] += res[k];
-    bus.emit('resources:changed', { player, resources: { ...p.resources } });
+    this.match.addResource(player, res);
   }
 
   cancelProduction(buildingId: number, index: number): void {
