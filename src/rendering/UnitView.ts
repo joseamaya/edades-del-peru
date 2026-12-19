@@ -106,7 +106,10 @@ export class UnitView {
       if (this.rig) limitShadowCasters(this.rig.root);
       return;
     }
-    this.dressHero(commander);
+    // A hero built from a reference sheet (`*_hero` rig) already wears its own garments in the texture; it
+    // keeps the marker, the scale and its prop, not the shared rig's mantle, band and dye.
+    if (this.rig?.variantId?.endsWith('_hero')) this.dressSheetHero(commander);
+    else this.dressHero(commander);
     // The hero's mantle and band are attached after the rig was built; re-pick the shadow silhouette.
     if (this.rig) limitShadowCasters(this.rig.root);
   }
@@ -442,7 +445,40 @@ export class UnitView {
       tools.enableShadows(mesh);
       tools.attach('spine_03', mesh, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z));
     }
-    const hand = tools.bonePosition('hand_r');
+    this.attachHeroProp(tools, commander, { accent, dark, stone, wood }, accessoryMaterial);
+  }
+
+  /** The prop of a hero whose garments come from a reference sheet: its staff, sling or tool, nothing else. */
+  private dressSheetHero(commander: CommanderDef): void {
+    const root = this.rig?.root;
+    if (!root) return;
+    const tools = createRigAttireTools(root);
+    this.heroAttire = tools;
+    const accent = new THREE.Color(commanderAccent(commander));
+    const dark = heroClothTone(accent).multiplyScalar(0.52);
+    const material = (): THREE.MeshStandardMaterial => {
+      const made = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.05 });
+      tools.ownedMaterials.push(made);
+      return made;
+    };
+    this.attachHeroProp(
+      tools,
+      commander,
+      { accent, dark, stone: new THREE.Color(0x8a8172), wood: new THREE.Color(0x6b4a2f) },
+      material,
+    );
+  }
+
+  /** The hero's hand prop on `hand_r` and the attack clip that goes with it. */
+  private attachHeroProp(
+    tools: ReturnType<typeof createRigAttireTools>,
+    commander: CommanderDef,
+    palette: { accent: THREE.Color; dark: THREE.Color; stone: THREE.Color; wood: THREE.Color },
+    accessoryMaterial: () => THREE.MeshStandardMaterial,
+  ): void {
+    const { accent, dark, stone, wood } = palette;
+    const root = this.rig?.root;
+    const hand = (root && handGripPosition(root, 'hand_r')) ?? tools.bonePosition('hand_r');
     if (!hand) return;
     const propPieces: [THREE.BufferGeometry, THREE.Color][] = [];
     if (commander.weapon === 'staff') {
@@ -464,7 +500,7 @@ export class UnitView {
       const mesh = new THREE.Mesh(tools.track(prop), accessoryMaterial());
       mesh.name = 'attire_hero_weapon';
       tools.enableShadows(mesh);
-      tools.attach('hand_r', mesh, hand.clone());
+      tools.attach('hand_r', mesh, hand);
     }
     const attackClip = commander.weapon === 'sling' ? 'OverhandThrow' : 'Sword_Regular_A';
     this.rig?.setClipOverride('attack', attackClip);
@@ -663,4 +699,38 @@ function fieldPlumePieces(accent: THREE.Color): [THREE.BufferGeometry, THREE.Col
     plume.push([feather.translate(0, 0.335, 0.0 - i * 0.02), i === 1 ? new THREE.Color(0xe8e0d0) : accent]);
   }
   return plume;
+}
+
+/**
+ * Centre of the visible hand (the skinned vertices the hand bone leads), in world space. The hand bone sits at
+ * the wrist, so a prop hung there floated beside the palm; from the hand's own vertices it lands in the grip.
+ */
+function handGripPosition(root: THREE.Object3D, boneName: string): THREE.Vector3 | null {
+  let body: THREE.SkinnedMesh | null = null;
+  root.traverse((object) => {
+    const mesh = object as THREE.SkinnedMesh;
+    if (body || !mesh.isSkinnedMesh || !mesh.visible || !/^(Body_|GEO-)/.test(mesh.name)) return;
+    if (mesh.skeleton.bones.some((bone) => bone.name === boneName)) body = mesh;
+  });
+  if (!body) return null;
+  const mesh: THREE.SkinnedMesh = body;
+  const index = mesh.skeleton.bones.findIndex((bone) => bone.name === boneName);
+  const skinIndex = mesh.geometry.getAttribute('skinIndex');
+  const skinWeight = mesh.geometry.getAttribute('skinWeight');
+  if (!skinIndex || !skinWeight) return null;
+  // The bones are the mesh's siblings: bring the whole rig to its current pose before skinning the vertices.
+  root.updateMatrixWorld(true);
+  mesh.skeleton.update();
+  const centre = new THREE.Vector3();
+  const vertex = new THREE.Vector3();
+  let count = 0;
+  for (let i = 0; i < skinIndex.count; i++) {
+    let best = 0;
+    for (let k = 1; k < 4; k++) if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, best)) best = k;
+    if (skinIndex.getComponent(i, best) !== index) continue;
+    mesh.getVertexPosition(i, vertex);
+    centre.add(vertex.applyMatrix4(mesh.matrixWorld));
+    count++;
+  }
+  return count ? centre.divideScalar(count) : null;
 }

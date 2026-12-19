@@ -83,6 +83,7 @@ export type RigVariant =
   | 'inca_chasqui_m'
   | 'tupac_amaru_hero'
   | 'manco_inca_hero'
+  | 'manco_capac_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -343,6 +344,7 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
 const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigModelChoice>>>> = {
   [REBELDE_MISSION_ID]: { tupac_amaru: { asset: TUPAC_AMARU_HERO_ASSET_ID, variant: 'tupac_amaru_hero' } },
   m_cusco_1536: { manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' } },
+  m_tambotoco: { manco_capac: { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' } },
   // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
   m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },
 };
@@ -383,8 +385,9 @@ export function unitModelAsset(
   if (baseKind !== kind) return unitModelAsset(baseKind, era, civ, id, gender, tag, missionId, rival);
   // 1535/1536/1572 keep the morion; the 1780 army wears the tricorn and the Independence realistas the bicorn.
   const realistaHat: RealistaHat | null = civ === CivId.REALISTAS ? realistaHatFor(era, missionId) : null;
+  // Ayar Manco wears his sheet-built rig wherever the Killke field him, not only in Tambotoco.
   if (tag === 'manco_capac' && civ === CivId.INCA_KILLKE) {
-    return { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'inca_killke_soldier_m' };
+    return { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' };
   }
   if (civ === CivId.HUESTE_INDIANA)
     return unitModelAsset(kind, era, CivId.REALISTAS, id, gender, tag, missionId, rival);

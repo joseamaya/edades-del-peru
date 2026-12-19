@@ -12,7 +12,7 @@ HERO_ID=${1:-$HERO_ID}
 export HERO_ID HERO_SHEET
 STEPS=${STEPS:-segment,stage_a,fit,assemble,uv,bake,export}
 has() { case ",$STEPS," in *",$1,"*) return 0 ;; esac; return 1; }
-blender_run() { blender --background --python "$HERE/$1" 2>&1 | grep -E "^(STAGE_A|CURL|THUMB|UV|EXPORTED|rest)|Error|Traceback" || true; }
+blender_run() { blender --background --python "$HERE/$1" 2>&1 | grep -E "^(STAGE_A|CURL|THUMB|FIST|UV|EXPORTED|rest)|Error|Traceback" || true; }
 if has segment; then python3 "$HERE/segment.py"; python3 "$HERE/measure.py"; fi
 if has stage_a; then blender_run stage_a.py; python3 "$HERE/align.py"; python3 "$HERE/check.py" stage_a; fi
 if has fit; then python3 "$HERE/run_fit.py"; python3 "$HERE/check.py" stage_b; fi

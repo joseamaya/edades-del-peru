@@ -250,10 +250,14 @@ describe('rigged model assets', () => {
   });
 
   it('selects the hero asset only for Manco in a Killke match', () => {
+    // Ayar Manco wears his sheet-built rig (its own garments), in Tambotoco and wherever the Killke field him.
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male', 'manco_capac')).toEqual({
       asset: 'manco_capac_hero',
-      variant: 'inca_killke_soldier_m',
+      variant: 'manco_capac_hero',
     });
+    expect(
+      unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male', 'manco_capac', 'm_tambotoco'),
+    ).toEqual({ asset: 'manco_capac_hero', variant: 'manco_capac_hero' });
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male', 'ayar_auca')?.asset).toBe(
       'human_base',
     );

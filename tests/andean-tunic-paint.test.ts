@@ -7,7 +7,9 @@ import type { RigInstance } from '../src/rendering/RigInstance';
 import { CARAL_COTTON_SHADES, COTTON_WEAVE } from '../src/rendering/workerAttire';
 
 const WORKER_URL = new URL('../src/assets/models/human_base.glb', import.meta.url);
-const HERO_URL = new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url);
+// The procedural Ayar Manco (`yarn models:hero`), now the sheet heroes' base: the one rig with a longer uncu
+// dressed by the worker attire. The shipped `manco_capac_hero.glb` is sheet-built and wears its own garments.
+const HERO_URL = new URL('../art-src/heroes/hero_base_m.glb', import.meta.url);
 const textureLoad = THREE.TextureLoader.prototype.load;
 const previousSelf = (globalThis as { self?: unknown }).self;
 

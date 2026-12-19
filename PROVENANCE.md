@@ -82,12 +82,12 @@ Downloaded on 2026-12-10 as Freesound's high-quality OGG previews, then cut into
 equal-power crossfade of the tail into the head), loudness-normalised with ffmpeg `loudnorm` and
 re-encoded as Vorbis q3, 44.1 kHz stereo. Licence: <https://creativecommons.org/publicdomain/zero/1.0/>.
 
-| File | Source | Author | Cut |
-|---|---|---|---|
-| `public/audio/ambience/caral-olas.ogg` | <https://freesound.org/s/855797/> | Chris.sonido.peru | 5–80 s, −22 LUFS |
-| `public/audio/ambience/caral-mar-lejano.ogg` | <https://freesound.org/s/855794/> | Chris.sonido.peru | 154–229 s, −24 LUFS |
-| `public/audio/ambience/caral-viento-valle.ogg` | <https://freesound.org/s/146436/> | felix.blume | 97–172 s, −24 LUFS |
-| `public/audio/ambience/caral-gaviotas.ogg` | <https://freesound.org/s/155747/> | felix.blume | 20–70 s, 700 Hz high-pass, −22 LUFS |
+| File                                           | Source                            | Author            | Cut                                 |
+| ---------------------------------------------- | --------------------------------- | ----------------- | ----------------------------------- |
+| `public/audio/ambience/caral-olas.ogg`         | <https://freesound.org/s/855797/> | Chris.sonido.peru | 5–80 s, −22 LUFS                    |
+| `public/audio/ambience/caral-mar-lejano.ogg`   | <https://freesound.org/s/855794/> | Chris.sonido.peru | 154–229 s, −24 LUFS                 |
+| `public/audio/ambience/caral-viento-valle.ogg` | <https://freesound.org/s/146436/> | felix.blume       | 97–172 s, −24 LUFS                  |
+| `public/audio/ambience/caral-gaviotas.ogg`     | <https://freesound.org/s/155747/> | felix.blume       | 20–70 s, 700 Hz high-pass, −22 LUFS |
 
 ### Andean ambience (Wikimedia Commons, CC0 1.0)
 
@@ -95,12 +95,12 @@ Downloaded on 2026-12-14 from the Wikimedia Commons originals, then cut into 28 
 equal-power crossfade of the tail into the head), loudness-normalised with ffmpeg `loudnorm` and
 re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommons.org/publicdomain/zero/1.0/>.
 
-| File | Source | Author | Cut |
-|---|---|---|---|
-| `public/audio/ambience/andes-rio.ogg` | <https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav> | jackthemurray | 10–42 s, −24 LUFS |
-| `public/audio/ambience/andes-aves.ogg` | <https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg> | Joseph Sardin | 10–42 s, −24 LUFS |
-| `public/audio/ambience/costa-insectos.ogg` | <https://commons.wikimedia.org/wiki/File:Chorus_Cicada_singing.ogg> | Siobhan Leachman | 2–22 s, −24 LUFS |
-| `public/audio/ambience/plaza-gente.ogg` | <https://commons.wikimedia.org/wiki/File:442697-SBssa-Crowd_Talking_003.wav> | SoundSnap | 10–40 s, −24 LUFS |
+| File                                       | Source                                                                                         | Author           | Cut               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------- | ---------------- | ----------------- |
+| `public/audio/ambience/andes-rio.ogg`      | <https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav> | jackthemurray    | 10–42 s, −24 LUFS |
+| `public/audio/ambience/andes-aves.ogg`     | <https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg>                          | Joseph Sardin    | 10–42 s, −24 LUFS |
+| `public/audio/ambience/costa-insectos.ogg` | <https://commons.wikimedia.org/wiki/File:Chorus_Cicada_singing.ogg>                            | Siobhan Leachman | 2–22 s, −24 LUFS  |
+| `public/audio/ambience/plaza-gente.ogg`    | <https://commons.wikimedia.org/wiki/File:442697-SBssa-Crowd_Talking_003.wav>                   | SoundSnap        | 10–40 s, −24 LUFS |
 
 ## Blender render assets
 
@@ -1721,31 +1721,32 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   `yarn visual:update`.
 - **Review**: no historical claim; the proportions are a presentation abstraction.
 
-- **`manco_capac_hero.glb` (Tambotoco hero; named `tambotoco_hero.glb` until 2026-12-17)**: male-only derivation of `human_base.glb` for Ayar Manco,
-  with the Killke tunic/wrap and the `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sword_Regular_A`, `Death01` and
-  `Hit_Chest` clips. It uses the same CC0 Quaternius body/hair and the project-authored cotton garment; the
-  female body, the non-hero clips and the unused garments are removed before export. E7 bakes the proportion
-  pass (head and hands +12 %, shoulders/waist taper) and the 2026-12-03 body sculpt
-  (`scripts/blender/sculpt_manco_capac_hero.py`) shapes the chest, back, limbs, feet and jaw. The 2026-12-04
-  head pass (`scripts/blender/refine_manco_capac_hero_head.py`) runs _after_ meshopt, so the face is not
-  decimated again: it grows the head 4.5 % around its pivot (with the hair, +17 % on the head in total) and lands at
-  **6.95 heads** (was 7.21), sculpts the nose bridge/tip, the alae and a brow ridge, repaints the source texture's faint face
-  (eyes, brows, mouth) at the source face island's own atlas landmarks, and drops the separate eye and brow meshes. The paint is
-  a stylized presentation abstraction, not a portrait; modelled eyelids and a retopologised head remain open.
-  Skeleton, weights and the six clips are untouched by both passes. The body sculpt's measured forms (chest
-  depth +31 mm, arm thickness +21 mm, calf +13 mm, foot length +23 mm, jaw width +6 mm, shoulder span +12 mm)
-  are still the ones recorded by the 2026-12-03 evidence.
-  - Built by `yarn models:hero`: base → proportion bake → body sculpt → meshopt → head refine → meshopt.
-  - SHA-256: `9fd1783f7cc34e279a811454dec64ce3b8fe759a4d15ae11c382fca268a7fbc9` (1,117,004 bytes).
-  - Contents: 5 skinned meshes / 5 materials, 6 clips, one 65-bone
-    skeleton, 6,090 GLB triangles; `yarn hero:budget` measures 6,380 visible triangles / 7 meshes on Manco
-    including the runtime attire, and reports the common unit at 9,874 triangles / 16 meshes. Dropping the eye
-    and brow meshes (and the eye texture) made the asset 0.42 MB smaller than the 2026-12-03 one.
+- **`manco_capac_hero.glb` (Ayar Manco, m_tambotoco; named `tambotoco_hero.glb` until 2026-12-17)**: since
+  2026-12-19 a male-only hero built like `manco_inca_hero.glb`, by `scripts/blender/hero_sheet/` with
+  `scripts/blender/heroes/manco_capac.json` (`HERO_SHEET=… yarn models:manco-capac`) over
+  `art-src/heroes/hero_base_m.glb` (same CC0 Quaternius body, hair cap, 65-bone skeleton and six clips): the
+  uncu skirt and a shoulder-length hair curtain are the only added garments. Everything else is
+  **project-authored**.
+  - **Reference sheet**: a front/side/back/close-up character sheet the author generated with ChatGPT
+    (OpenAI's terms assign the output to the user), prompted from `docs/historia/atuendos.md` (Killke:
+    plain uncu, no imperial metal) and Ayar Manco's entry in `commanders.ts` (checkers, band, loose hair). It
+    is **not in the repo**. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
+  - SHA-256: `6cc3229a84a682392f353cffac4a4a157e63f27873f8af21f28870a6d66f39bb` (612,392 bytes).
+  - Contents: 1 skinned mesh (`GEO-AyarManco_Body`, 8,117 triangles), 1 double-sided material, 6 clips.
+    Silhouette IoU against the sheet: front 0.90, side 0.92, back 0.87.
+    The right hand's fingers are rolled closed in the rest mesh (`stance.fist`) round his staff.
+  - **Review**: Ayar Manco is a mythic figure (`abstraction`): the face is a representation and the Killke
+    dress a presentation reconstruction. His staff is the runtime hero prop, not part of the sheet.
+  - **Before 2026-12-19** the asset was the procedural derivation of `human_base.glb` (Killke tunic/wrap, the
+    2026-12-03 body sculpt and the 2026-12-04 head pass, built by `yarn models:hero`). That build now writes
+    `art-src/heroes/hero_base_m.glb`, the base of every sheet hero.
 - **Hero sheet bases (`art-src/heroes/`, not shipped)**: the frozen starting bodies of
-  `scripts/blender/hero_sheet/`. `hero_base_m.glb` is a byte copy of `manco_capac_hero.glb` (SHA-256
-  `9fd1783f7cc34e279a811454dec64ce3b8fe759a4d15ae11c382fca268a7fbc9`), so a later change to Ayar Manco does
-  not move the other heroes. `hero_base_f.glb` (SHA-256
-  `451a508afb66292c11b8cd47daf3414296c30d413a0d5323b9a03723563d754d`) is built by `yarn models:hero-base-f`
+  `scripts/blender/hero_sheet/`. `hero_base_m.glb` (SHA-256
+  `7e74384d2cacc3494d013dd944817f424667ee9f7c986461e146ade070293eea`) is the procedural Ayar Manco of
+  `yarn models:hero` as shipped until 2026-12-19, its `Body_m` rebuilt on 2026-12-18 with the region-weighted
+  simplification and the fingers following the hand, so a change to a hero does not move the others.
+  `hero_base_f.glb` (SHA-256
+  `630fc763a65cb781be2a12b5c82e2b008790d006a148cc87f72181f18204ce2f`) is built by `yarn models:hero-base-f`
   from the same CC0 Quaternius sources as `human_base.glb` (`Superhero_Female`, `Hair_Long`, UAL1/UAL2
   clips): female body, hair, eyes and brows only, the six hero clips, proportion-baked and meshopt-encoded.
 - **`tupac_amaru_hero.glb` (Túpac Amaru II, m7)**: male-only hero built in Blender over the same CC0
@@ -1758,8 +1759,8 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Reference sheet**: a front/side/back/close-up character sheet the author generated with ChatGPT
     (OpenAI's terms assign the output to the user). It is **not in the repo**: the build reads it from
     `HERO_SHEET`. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
-  - SHA-256: `2a3f6ac10056b181ef2fe6b74868a4aee103848d56c508bcf3f631946fe81982` (605,904 bytes); the build
-    reproduces it byte for byte from the same sheet.
+  - SHA-256: `4a57702d1599501bea8e057ff7ea126d008439c7fd6a6725827926175cf3a7ea` (615,880 bytes), rebuilt on
+    2026-12-18 over the fixed hero base (hands one skin tone); the build reproduces it from the same sheet.
   - Contents: 1 skinned mesh (`GEO-Tupac_Body`, 7,166 triangles, up to 4 influences), 1 double-sided material,
     6 clips. Silhouette IoU against the sheet: front 0.91, side 0.90, back 0.85.
   - **Review**: presentation reconstruction. The 1780 rebels' dress is not documented
@@ -1774,8 +1775,8 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     (OpenAI's terms assign the output to the user), prompted from `docs/historia/atuendos.md` (Inca: uncu with
     checkerboard and red V yoke, tocapu, llawt'u with maskapaycha, gold ear spools). It is **not in the repo**.
     The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
-  - SHA-256: `bc8e8eb5e2104f96624253fba4b68d53708785da239d9fd19bbe55232309643b` (612,992 bytes); the build
-    reproduces it byte for byte from the same sheet.
+  - SHA-256: `87e1353cf68d4f1f96595ec573d79a0069738d727dccdf41b9a70b97d17a1309` (628,548 bytes), rebuilt on
+    2026-12-18 over the fixed hero base (hands one skin tone); the build reproduces it from the same sheet.
   - Contents: 1 skinned mesh (`GEO-Manco_Body`), 1 double-sided material, 6 clips. Silhouette IoU against the
     sheet: front 0.90, side 0.92, back 0.89.
   - **Review**: Manco is an `abstraction` in `commanders.ts`: no attested likeness; the face is a
