@@ -456,6 +456,12 @@ const DEFAULT_SITE_TERRAIN: SiteTerrainStyle = {
   moisture: { valleyHeight: 6.2, valleyRange: 3.8, bankStart: 0.12, bankRange: 0.1 },
 };
 
+/** The Moche river's carved channel on the 320 m map (heightfield and flowing water). */
+const MOCHE_RIVER = {
+  path: MOCHE_RIVER_PATH.map(([x, z]): [number, number] => [mocheTransectLength(x), mocheTransectLength(z)]),
+  halfWidth: mocheTransectLength(MOCHE_RIVER_HALF_WIDTH),
+};
+
 /** Uniform source-to-game scale for the Ciudades Sagradas Caral remaster. */
 const CARAL_SITE_SCALE = 0.25;
 
@@ -834,10 +840,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       heights: MOCHE_HEIGHTMAP,
       ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND },
       // The Moche river north of the huacas, with one ford to the strip beyond it.
-      river: {
-        path: MOCHE_RIVER_PATH.map(([x, z]): [number, number] => [mocheTransectLength(x), mocheTransectLength(z)]),
-        halfWidth: mocheTransectLength(MOCHE_RIVER_HALF_WIDTH),
-      },
+      river: MOCHE_RIVER,
       fords: MOCHE_FORDS.map((ford) => ({
         z: mocheTransectLength(ford.z),
         halfWidth: mocheTransectLength(ford.halfWidth),
@@ -873,7 +876,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'moche_coast',
-      flatNormals: true,
+      // Relief shading as in Caral: gullies and crests on Cerro Blanco, rock on its steep faces, wet banks
+      // along the Moche and the irrigated plots broken into green, straw and bare patches.
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      flatNormals: false,
       suppressSnow: true,
       pbr: {
         grass: 'grass',
@@ -881,6 +887,17 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         sand: 'sand',
         rock: 'rock',
         snow: 'snow',
+      },
+      // The sea keeps the default water; the Moche becomes a flowing river: a silty, brown-olive channel off
+      // the Andes, calmer than the sea.
+      water: {
+        deep: '#0a3a5a',
+        shallow: '#1a8a9a',
+        sheen: 0.7,
+        foam: 0.55,
+        fog: 1,
+        refraction: 1,
+        river: { ...MOCHE_RIVER, deep: '#3d4a3e', shallow: '#8a8364', speed: 1.0 },
       },
     },
     hideNodePatterns: [/Moche_LOD[01]_(Terrain|Apron)/],
