@@ -96,7 +96,14 @@ import {
   MOCHE_RIVER_PATH,
 } from './mocheHeightmap';
 import { MOCHE_MAP_SIZE, mocheLength, mochePoint, mocheTransectLength } from './mocheSite';
-import { WARI_GROUND, WARI_GROUND_SIZE, WARI_HEIGHTMAP, WARI_HEIGHTMAP_SIZE } from './wariHeightmap';
+import {
+  WARI_GROUND,
+  WARI_GROUND_SIZE,
+  WARI_GROUND_VARIANT,
+  WARI_HEIGHTMAP,
+  WARI_HEIGHTMAP_SIZE,
+  WARI_ROCKS,
+} from './wariHeightmap';
 import { WARI_MAP_SIZE, wariLength, wariPoint } from './wariSite';
 import {
   CHANCA_GROUND,
@@ -983,7 +990,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // The heightfield was authored on the 256 m transect; the mission samples it over the 320 m map.
       worldSize: WARI_MAP_SIZE,
       heights: WARI_HEIGHTMAP,
-      ground: { size: WARI_GROUND_SIZE, weights: WARI_GROUND },
+      ground: { size: WARI_GROUND_SIZE, weights: WARI_GROUND, variant: WARI_GROUND_VARIANT },
+      rocks: WARI_ROCKS,
     },
     pathCellSize: 1,
     // Moraduchayuq is rebuilt with the mission's acts: the old temple, the works, the patio groups.
@@ -1016,7 +1024,21 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'ayacucho_basin',
-      flatNormals: true,
+      // The Ayacucho basin as in Caral: ichu and rock on the puna rims (Poly Haven CC0, terrain-textures.json),
+      // desert gravel on the dry basin and at the rims' foot, cobbles in the quebradas and the washes, layered
+      // grey rock on the crests and steep faces.
+      variants: {
+        grass: { slot: 'puna_grass' },
+        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
+      // Relief shading as in Caral: gullies and crests on the rims, rock on their steep faces and the basin's
+      // ichu broken into green, dry and bare patches.
+      shading: { cavity: 1, rockSlope: 1, meadow: 1 },
+      // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the puna's grey stone.
+      rockTint: [0.84, 1.0, 0.96],
+      flatNormals: false,
       suppressSnow: true,
     },
     hideNodePatterns: [/Wari_LOD[01]_(Terrain|Apron)/],
