@@ -163,6 +163,7 @@ export class TerrainRocks {
     getHeight: (x: number, z: number) => number,
     fow: FowUniforms,
     textureSlot = 'layered_rock',
+    tint: readonly [number, number, number] = ROCK_TINT,
   ) {
     this.group.name = 'terrain-rocks';
     this.count = rocks.length;
@@ -218,7 +219,7 @@ export class TerrainRocks {
         // A little value and warmth per rock, so a cluster does not read as copies.
         const shade = 0.82 + hash(rock.x * 0.37 + rock.z * 1.91) * 0.26;
         const warm = hash(rock.x * 2.17 - rock.z * 0.53) * 0.08;
-        color.setRGB(ROCK_TINT[0] * shade * (1 + warm), ROCK_TINT[1] * shade, ROCK_TINT[2] * shade * (1 - warm));
+        color.setRGB(tint[0] * shade * (1 + warm), tint[1] * shade, tint[2] * shade * (1 - warm));
         mesh.setColorAt(index, color);
         this.slots.push({ mesh, index, x: rock.x, z: rock.z, size: rock.size, hidden: false });
       });

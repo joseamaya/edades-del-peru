@@ -179,6 +179,7 @@ export class Terrain {
         (x, z) => this.getHeight(x, z),
         { fowMap: u.fowMap!, fowEnabled: u.fowEnabled!, mapSize: u.mapSize! },
         style?.variants?.rock?.slot,
+        style?.rockTint,
       );
       this.group.add(this.rocks.group);
     }

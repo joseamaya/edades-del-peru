@@ -73,10 +73,14 @@ import {
   CHAVIN_FORDS,
   CHAVIN_GROUND,
   CHAVIN_GROUND_SIZE,
+  CHAVIN_GROUND_VARIANT,
   CHAVIN_HEIGHTMAP,
   CHAVIN_HEIGHTMAP_SIZE,
   CHAVIN_RIVER_HALF_WIDTH,
+  CHAVIN_MOSNA_PATH,
   CHAVIN_RIVER_PATH,
+  CHAVIN_ROCKS,
+  CHAVIN_WACHEQSA_PATH,
 } from './chavinHeightmap';
 import {
   MOCHE_COAST_STEP,
@@ -312,6 +316,8 @@ export interface SiteTerrainStyle {
    * bare-earth patches (greener by the river). Caral first; the other sites keep the old look.
    */
   shading?: { cavity?: number; rockSlope?: number; wetBank?: number; meadow?: number };
+  /** Linear RGB tint of the relief's rock meshes (terrainRocks.ts); defaults to a warm grey. */
+  rockTint?: [number, number, number];
   /** Disable photographic normal maps where they alias at RTS tiling. */
   flatNormals: boolean;
   suppressSnow: boolean;
@@ -367,6 +373,8 @@ export interface RiverWaterStyle {
   shallow: string;
   /** Surface speed of the ripples, metres per second. */
   speed: number;
+  /** Side streams that join the river, each flowing from its first point to its last (riverFlow.ts). */
+  tributaries?: readonly Polyline[];
 }
 
 export interface SiteLife {
@@ -777,7 +785,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // keep their authored composition while the valley gains room.
       worldSize: CHAVIN_MAP_SIZE,
       heights: CHAVIN_HEIGHTMAP,
-      ground: { size: CHAVIN_GROUND_SIZE, weights: CHAVIN_GROUND },
+      ground: { size: CHAVIN_GROUND_SIZE, weights: CHAVIN_GROUND, variant: CHAVIN_GROUND_VARIANT },
+      rocks: CHAVIN_ROCKS,
       // The Huachecsa north of the terrace and the Mosna past its east flank, with one ford over the Mosna.
       river: {
         path: CHAVIN_RIVER_PATH.map(([x, z]): [number, number] => [x * CHAVIN_STRETCH, z * CHAVIN_STRETCH]),
@@ -814,10 +823,42 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'chavin_valley',
-      flatNormals: true,
+      // The Callejón de Conchucos as in Caral: ichu and rock on the valley sides (Poly Haven CC0,
+      // terrain-textures.json), scree gravel at their foot, cobbles in the gullies and the river strands,
+      // layered grey rock on the crests and steep faces.
+      variants: {
+        grass: { slot: 'puna_grass' },
+        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
+      // Relief shading as in Caral: gullies and crests on the valley sides, rock on their steep faces, wet
+      // banks along both rivers and the valley grass broken into green, dry and bare patches.
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the valley's grey stone.
+      rockTint: [0.84, 1.0, 0.96],
+      flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
-      water: { deep: '#204a4a', shallow: '#4f7d72', sheen: 0.12, foam: 0.12, fog: 0.25, refraction: 0.15 },
+      // The Mosna and the Wacheqsa: clear, cold Andean rivers, green-grey over their cobbles, running fast.
+      water: {
+        deep: '#204a4a',
+        shallow: '#4f7d72',
+        sheen: 0.12,
+        foam: 0.12,
+        fog: 0.25,
+        refraction: 0.15,
+        river: {
+          path: CHAVIN_MOSNA_PATH.map(([x, z]): [number, number] => [x * CHAVIN_STRETCH, z * CHAVIN_STRETCH]),
+          tributaries: [
+            CHAVIN_WACHEQSA_PATH.map(([x, z]): [number, number] => [x * CHAVIN_STRETCH, z * CHAVIN_STRETCH]),
+          ],
+          halfWidth: chavinLength(CHAVIN_RIVER_HALF_WIDTH),
+          deep: '#24453f',
+          shallow: '#6f8a78',
+          speed: 1.4,
+        },
+      },
     },
     life: { fireHeight: chavinLength(6.2), firePhase: 'apogee', quietPhase: 'decline' },
     environs: { suppressPropIds: ['cactus'] },
@@ -895,6 +936,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // Relief shading as in Caral: gullies and crests on Cerro Blanco, rock on its steep faces, wet banks
       // along the Moche and the irrigated plots broken into green, straw and bare patches.
       shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      // Cerro Blanco's loose rocks are granite too: less red than the layered-rock photo's sandstone.
+      rockTint: [0.84, 1.0, 0.96],
       flatNormals: false,
       suppressSnow: true,
       pbr: {

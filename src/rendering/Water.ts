@@ -446,7 +446,7 @@ export class Water {
     const size = this.uniforms.mapSize!.value as number;
     this.flowTexture.dispose();
     this.flowTexture = new THREE.DataTexture(
-      buildRiverFlowMap(river.path, river.halfWidth, size),
+      buildRiverFlowMap(river.path, river.halfWidth, size, river.tributaries),
       RIVER_FLOW_SIZE,
       RIVER_FLOW_SIZE,
       THREE.RGBAFormat,
