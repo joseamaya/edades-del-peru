@@ -21,8 +21,10 @@ test('the Caral base is dressed with the household prop kit', { tag: '@smoke' },
   await page.waitForFunction(
     () => {
       const g = (window as unknown as { game?: any }).game;
-      return (g?.settlementDressing ?? []).some((d: any) =>
-        d.group.children.some((c: any) => c.name.startsWith('props_kit_dressing_')),
+      const all = g?.settlementDressing ?? [];
+      return (
+        all.length > 0 &&
+        all.every((d: any) => d.group.children.some((c: any) => c.name.startsWith('props_kit_dressing_')))
       );
     },
     null,
@@ -30,7 +32,11 @@ test('the Caral base is dressed with the household prop kit', { tag: '@smoke' },
   );
   const state = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const dressing = g.settlementDressing ?? [];
+    // The household dressing; Áspero's fishing camps share the kit but are their own group, checked below.
+    const all = g.settlementDressing ?? [];
+    const dressing = all.filter((d: any) => d.group.name !== 'aspero-shore');
+    const shore = all.find((d: any) => d.group.name === 'aspero-shore');
+    const shoreKit = (shore?.group.children ?? []).filter((c: any) => c.name.startsWith('props_kit_dressing_'));
     const overlays = g.settlements ?? [];
     const hasCrops = overlays.some((o: any) =>
       o.group.children.some((c: any) => c.name === 'crops' && c.geometry?.attributes?.position),
@@ -49,6 +55,10 @@ test('the Caral base is dressed with the household prop kit', { tag: '@smoke' },
       verts: visible.reduce((n: number, m: any) => n + m.geometry.attributes.position.count, 0),
       hasCrops,
       landmark: !!g.landmark,
+      shoreMaterials: [
+        ...new Set(shoreKit.map((m: any) => m.name.replace(/^props_kit_dressing_|_lod[01]$/g, ''))),
+      ].sort(),
+      shoreVisible: shoreKit.filter((m: any) => m.visible).length,
     };
   });
   expect(state.count).toBeGreaterThan(0);
@@ -62,6 +72,9 @@ test('the Caral base is dressed with the household prop kit', { tag: '@smoke' },
   // No decal plots around Áspero: the player's chacras are the only fields.
   expect(state.hasCrops).toBe(false);
   expect(state.landmark).toBe(true);
+  // The fishing camps on Áspero's beach: nets (cane floats, stone sinkers), racks, shell heaps on earth.
+  expect(state.shoreMaterials).toEqual(['canemat', 'earth', 'plasterwhite', 'stone', 'wood']);
+  expect(state.shoreVisible).toBe(5);
   expect(errors).toEqual([]);
 });
 
