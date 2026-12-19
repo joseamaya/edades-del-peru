@@ -1,6 +1,7 @@
 import { RNG } from '../../util/rng';
-import { distanceToPath } from '../../util/math';
-import { CARAL_RIVER, CARAL_STRETCH, CARAL_SUPE_FORDS, caralLength } from './sites';
+import { distanceToPath, distanceToPolyline } from '../../util/math';
+import { CARAL_COAST, CARAL_RIVER, CARAL_STRETCH, CARAL_SUPE_FORDS, caralLength } from './sites';
+import type { DressingPlacement } from './settlementDressing';
 import type { PropPlacement } from './props';
 import type { WildlifeSpawn } from './wildlife';
 import type { SettlementField, SettlementRoad } from './settlementPlan';
@@ -267,7 +268,142 @@ export function planCaralValleyProps(
       break;
     }
   }
-  return [...out, ...planCaralDunes(seed, q)];
+  return [...out, ...planCaralPoolReeds(seed, q, out), ...planCaralDunes(seed, q)];
+}
+
+/** Waterline x of the authored coast at a given z (metres on the 320 m map). */
+export function caralCoastX(z: number): number {
+  const xs = CARAL_COAST.x;
+  return xs[Math.min(xs.length - 1, Math.max(0, Math.round(z / CARAL_COAST.step)))] ?? 0;
+}
+
+/** Map side of the stretched Caral map: the authored coast spans it. */
+const CARAL_MAP_SIZE = CARAL_COAST.x.length * CARAL_COAST.step;
+/** Totora clumps round one marsh pool, at most. */
+const POOL_REEDS_PER_POOL = 14;
+
+/**
+ * Totora and junco round the marsh pools behind the beach (the documented «oconales» of the lower valley,
+ * docs/historia/campanas/caral.md): still water east of the coastline and outside the Supe's channel. Each
+ * pool gets a ring of clumps on the wet ground at its edge, clear of the props already placed.
+ */
+export function planCaralPoolReeds(
+  seed: number,
+  q: CaralValleyQuery,
+  placed: readonly PropPlacement[] = [],
+): PropPlacement[] {
+  const rng = new RNG((seed * 2246822519 + 61) >>> 0);
+  const step = 2;
+  const isPool = (x: number, z: number): boolean =>
+    q.isWater(x, z) &&
+    x > caralCoastX(z) + 3 &&
+    distanceToPolyline(x, z, CARAL_RIVER.path) > CARAL_RIVER.halfWidth + 1.5;
+  // Flood-fill the pool cells into pools, so every pool gets its own ring.
+  const cells = new Map<string, [number, number]>();
+  for (let z = 0; z <= CARAL_MAP_SIZE; z += step) {
+    for (let x = 0; x <= CARAL_MAP_SIZE; x += step) if (isPool(x, z)) cells.set(`${x},${z}`, [x, z]);
+  }
+  const pools: [number, number][][] = [];
+  const seen = new Set<string>();
+  for (const [key, cell] of cells) {
+    if (seen.has(key)) continue;
+    const pool: [number, number][] = [];
+    const stack = [cell];
+    seen.add(key);
+    while (stack.length) {
+      const [x, z] = stack.pop()!;
+      pool.push([x, z]);
+      for (const [dx, dz] of [
+        [step, 0],
+        [-step, 0],
+        [0, step],
+        [0, -step],
+      ] as const) {
+        const k = `${x + dx},${z + dz}`;
+        const next = cells.get(k);
+        if (next && !seen.has(k)) {
+          seen.add(k);
+          stack.push(next);
+        }
+      }
+    }
+    pools.push(pool);
+  }
+  const out: PropPlacement[] = [];
+  const taken = (x: number, z: number, d: number): boolean =>
+    [...placed, ...out].some((p) => Math.hypot(p.x - x, p.z - z) < d);
+  for (const pool of pools) {
+    const cx = pool.reduce((a, c) => a + c[0], 0) / pool.length;
+    const cz = pool.reduce((a, c) => a + c[1], 0) / pool.length;
+    const radius = Math.sqrt((pool.length * step * step) / Math.PI);
+    let count = 0;
+    for (let attempt = 0; attempt < POOL_REEDS_PER_POOL * 6 && count < POOL_REEDS_PER_POOL; attempt++) {
+      const a = rng.range(0, Math.PI * 2);
+      const r = radius + rng.range(-0.5, 1.8);
+      const x = cx + Math.cos(a) * r;
+      const z = cz + Math.sin(a) * r;
+      // The rim of a pool is wet, unbuildable ground: totora grows there, so only water, reservations and
+      // steep banks rule a clump out. It must stand within 2.5 m of this pool's water.
+      if (q.isWater(x, z) || q.isReserved(x, z) || q.getSlope(x, z) > VALLEY_PROP_SLOPE_LIMIT) continue;
+      if (!pool.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.5)) continue;
+      if (taken(x, z, 1.3)) continue;
+      out.push({ id: 'totora', x, z, rotY: rng.range(0, Math.PI * 2), scale: rng.range(0.8, 1.25) });
+      count++;
+    }
+  }
+  return out;
+}
+
+/**
+ * A fishing camp on Áspero's beach in local coordinates (`across` inland from the waterline, `along` the
+ * coast). The nets hang on lines running inland, so the camera (looking along the coast) sees their mesh face
+ * on instead of edge on.
+ */
+const SHORE_CAMP: readonly { kind: DressingPlacement['kind']; across: number; along: number; yaw: number }[] = [
+  { kind: 'fishing_net', across: 1.5, along: 0, yaw: 0 },
+  { kind: 'fishing_net', across: 1.8, along: 2.4, yaw: 0.1 },
+  { kind: 'drying_rack', across: 5.2, along: -1.6, yaw: Math.PI / 2 },
+  { kind: 'shell_pile', across: 5.6, along: 2.4, yaw: 0.6 },
+  { kind: 'basket', across: 4.2, along: 0.6, yaw: 0.3 },
+  { kind: 'gourd', across: 3.6, along: -2.8, yaw: 1.4 },
+];
+/**
+ * Áspero's beach camps: the z of each along the coast, on the open strand between the town's buildings and
+ * the surf (the Huaca Alta and the base hold the beach from z 204 to 240).
+ */
+const SHORE_CAMP_Z = [148, 170, 190, 247] as const;
+/** How far inland from the waterline a camp's first net stands, so the fishers at the surf keep their room. */
+const SHORE_CAMP_SETBACK = 5;
+
+/**
+ * Áspero's fishermen's beach: nets of cotton hung to dry with their mate floats and stone sinkers, a fish
+ * drying rack, a heap of machas and choros, a basket and gourds. Nets, floats, sinkers, dried anchoveta and
+ * shellfish are documented for Áspero (docs/historia/campanas/caral.md); laying them out on the beach is an
+ * inference. Visual only and deterministic: a piece that would stand on water, a building, a reserved cell or
+ * a steep bank is left out, never moved.
+ */
+export function planAsperoShore(
+  seed: number,
+  base: { x: number; z: number },
+  q: CaralValleyQuery,
+): DressingPlacement[] {
+  const rng = new RNG((seed * 2654435761 + 4099) >>> 0);
+  const out: DressingPlacement[] = [];
+  for (const cz of SHORE_CAMP_Z) {
+    const z0 = cz + rng.range(-2, 2);
+    const x0 = caralCoastX(z0) + SHORE_CAMP_SETBACK + rng.range(0, 1.5);
+    for (const piece of SHORE_CAMP) {
+      const x = x0 + piece.across + rng.range(-0.3, 0.3);
+      const z = z0 + piece.along + rng.range(-0.3, 0.3);
+      if (q.isWater(x, z) || !q.isBuildable(x, z) || q.isReserved(x, z)) continue;
+      if (q.getSlope(x, z) > VALLEY_PROP_SLOPE_LIMIT) continue;
+      if (Math.hypot(x - base.x, z - base.z) < 12) continue;
+      // The surf strip stays clear: nothing within 3 m of the sea.
+      if (q.isWater(x - 3, z) || q.isWater(x - 2, z + 1.5) || q.isWater(x - 2, z - 1.5)) continue;
+      out.push({ kind: piece.kind, x, z, yaw: piece.yaw + rng.range(-0.12, 0.12), scale: rng.range(1.05, 1.2) });
+    }
+  }
+  return out;
 }
 
 /** The plants of the cane brakes and reed beds: the quincha's caña brava, the carrizo and the totora. */

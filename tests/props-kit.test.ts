@@ -101,6 +101,20 @@ const PIECES: Piece[] = [
     materials: ['MAT-Arch_CaneMat', 'MAT-Arch_Wood'],
     maxSize: 0.75,
   },
+  {
+    id: 'fishing_net',
+    budget: [950, 340],
+    confidence: 'inferred',
+    materials: ['MAT-Arch_CaneMat', 'MAT-Arch_PlasterWhite', 'MAT-Arch_Stone', 'MAT-Arch_Wood'],
+    maxSize: 2.8,
+  },
+  {
+    id: 'shell_pile',
+    budget: [700, 200],
+    confidence: 'inferred',
+    materials: ['MAT-Arch_Earth', 'MAT-Arch_PlasterWhite', 'MAT-Arch_Stone'],
+    maxSize: 1.2,
+  },
 ];
 
 function manifestOf(id: string): Manifest {
@@ -118,7 +132,13 @@ function glbJson(file: string): {
   return JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'));
 }
 
-const ALL_MATERIALS = ['MAT-Arch_Stone', 'MAT-Arch_Wood', 'MAT-Arch_CaneMat', 'MAT-Arch_PlasterWhite'];
+const ALL_MATERIALS = [
+  'MAT-Arch_Stone',
+  'MAT-Arch_Wood',
+  'MAT-Arch_CaneMat',
+  'MAT-Arch_PlasterWhite',
+  'MAT-Arch_Earth',
+];
 
 describe.each(PIECES)('Caral prop kit: $id', (piece: Piece) => {
   const manifest = manifestOf(piece.id);

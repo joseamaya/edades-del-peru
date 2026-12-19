@@ -1,0 +1,81 @@
+{
+  "asset_id": "caral_fishing_net",
+  "source_scene": "scenes/caral_props_kit.blend",
+  "script": "scripts/blender/build_caral_props_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 950,
+    "LOD1": 340
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 906,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_CaneMat",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone",
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -1.373,
+          -0.069,
+          -0.051
+        ],
+        "max": [
+          1.373,
+          0.943,
+          1.246
+        ],
+        "size": [
+          2.746,
+          1.012,
+          1.297
+        ]
+      },
+      "file": "caral_fishing_net_lod0.glb",
+      "bytes": 92952
+    },
+    "LOD1": {
+      "triangles": 322,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_CaneMat",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone",
+        "MAT-Arch_Wood"
+      ],
+      "bounds": {
+        "min": [
+          -1.332,
+          -0.061,
+          -0.052
+        ],
+        "max": [
+          1.332,
+          0.872,
+          1.141
+        ],
+        "size": [
+          2.664,
+          0.933,
+          1.193
+        ]
+      },
+      "file": "caral_fishing_net_lod1.glb",
+      "bytes": 35668
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-12-18T19:58:48.000Z"
+}

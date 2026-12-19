@@ -1,0 +1,79 @@
+{
+  "asset_id": "caral_shell_pile",
+  "source_scene": "scenes/caral_props_kit.blend",
+  "script": "scripts/blender/build_caral_props_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/campanas/caral.md",
+    "docs/historia/civilizaciones/caral.md"
+  ],
+  "budget": {
+    "LOD0": 700,
+    "LOD1": 200
+  },
+  "reviewed": true,
+  "lods": {
+    "LOD0": {
+      "triangles": 460,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_Earth",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone"
+      ],
+      "bounds": {
+        "min": [
+          -0.555,
+          -0.449,
+          -0.178
+        ],
+        "max": [
+          0.541,
+          0.466,
+          0.243
+        ],
+        "size": [
+          1.096,
+          0.915,
+          0.422
+        ]
+      },
+      "file": "caral_shell_pile_lod0.glb",
+      "bytes": 59964
+    },
+    "LOD1": {
+      "triangles": 108,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_Earth",
+        "MAT-Arch_PlasterWhite",
+        "MAT-Arch_Stone"
+      ],
+      "bounds": {
+        "min": [
+          -0.474,
+          -0.373,
+          -0.194
+        ],
+        "max": [
+          0.476,
+          0.412,
+          0.243
+        ],
+        "size": [
+          0.95,
+          0.785,
+          0.437
+        ]
+      },
+      "file": "caral_shell_pile_lod1.glb",
+      "bytes": 16628
+    }
+  },
+  "reviewer": "Miguel Amaya",
+  "reviewedAt": "2026-12-18T19:58:48.000Z"
+}

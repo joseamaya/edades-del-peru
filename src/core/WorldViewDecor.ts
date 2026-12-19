@@ -131,6 +131,7 @@ import {
   planCaralCoastFauna,
   planCaralValleyFauna,
   planCaralValleyProps,
+  planAsperoShore,
   planCaralReedBeds,
   CARAL_REED_BED_FIBRE,
   CARAL_REED_BED_RADIUS,
@@ -2325,6 +2326,7 @@ export class WorldViewDecor {
         isReserved: (x, z) =>
           valley.isReserved(x, z) || trees.some((t) => Math.hypot(t.pos.x - x, t.pos.z - z) < FAUNA_TREE_CLEARANCE),
       };
+      this.addAsperoShore(base);
       fauna = [
         ...planCaralValleyFauna(this.game.settings.mapSeed, base, faunaQuery),
         ...planCaralCoastFauna(this.game.settings.mapSeed),
@@ -2568,6 +2570,23 @@ export class WorldViewDecor {
         })
         .catch((error) => console.warn('[props-kit] settlement dressing failed to load', error));
     }
+  }
+
+  /** Áspero's fishing camps on the beach (visual only, deterministic, no obstacles), drawn with the prop kit. */
+  private addAsperoShore(base: { x: number; z: number }): void {
+    if (this.game.headless) return;
+    const placements = planAsperoShore(this.game.settings.mapSeed, base, this.caralValleyQuery());
+    if (!placements.length) return;
+    const dressing = new SettlementDressing(placements, (x, z) => this.game.terrain.getHeight(x, z), 0xffffff);
+    dressing.group.name = 'aspero-shore';
+    applyFowToObject(dressing.group, this.game.fowUniforms);
+    this.game.scene.add(dressing.group);
+    this.game.settlementDressing.push(dressing);
+    void loadDressingKit()
+      .then((kit) => {
+        if (dressing.attachKit(kit)) applyFowToObject(dressing.group, this.game.fowUniforms);
+      })
+      .catch((error) => console.warn('[props-kit] Áspero shore failed to load', error));
   }
 
   caralValleyQuery(): CaralValleyQuery {
