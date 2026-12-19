@@ -916,7 +916,7 @@ export class Game {
       this.fowUniforms,
     );
     this.scene.add(this.groundCover.group);
-    this.groundCover.setEnabled(!(this.softwareFallback || this.settings.quality === 'low'));
+    this.groundCover.setEnabled(!this.softwareFallback);
   }
 
   /** Keep cover off buildings, resources, fields, roads, water and authored keep-outs. */
