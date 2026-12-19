@@ -38,7 +38,9 @@ const EXPECTED: Record<string, string> = {
   moche: '96094d2c7857fe357fe5543cee4cbb5bd5962d46d486284a055002b9e822a104',
   // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
   tambotoco: 'fb5199882fb108d09b30ab78bc25519017e8952097b836fa83963d4d6b91461b',
-  wari: '29699e548d06b03106452f5b37bc2a7b7ddb9cb75180dd507e9efd3aec2d6c6f',
+  // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
+  // their authored shape, and the quebradas' beds stay above the water (no pond between capital and Conchopata).
+  wari: 'e999a70af58291bd53bff83e32040d8072e91a491d4063f848fc0dd40b349753',
 };
 
 const FIELDS: Record<string, Float32Array> = {
