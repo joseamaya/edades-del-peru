@@ -79,9 +79,13 @@ import {
   CHAVIN_RIVER_PATH,
 } from './chavinHeightmap';
 import {
+  MOCHE_COAST_STEP,
+  MOCHE_COAST_X,
   MOCHE_FORDS,
   MOCHE_GROUND,
   MOCHE_GROUND_SIZE,
+  MOCHE_GROUND_VARIANT,
+  MOCHE_ROCKS,
   MOCHE_HEIGHTMAP,
   MOCHE_HEIGHTMAP_SIZE,
   MOCHE_RIVER_HALF_WIDTH,
@@ -838,9 +842,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // the valley gains room. The river and the ford stretch with it.
       worldSize: MOCHE_MAP_SIZE,
       heights: MOCHE_HEIGHTMAP,
-      ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND },
+      ground: { size: MOCHE_GROUND_SIZE, weights: MOCHE_GROUND, variant: MOCHE_GROUND_VARIANT },
+      rocks: MOCHE_ROCKS,
       // The Moche river north of the huacas, with one ford to the strip beyond it.
       river: MOCHE_RIVER,
+      coast: { step: mocheTransectLength(MOCHE_COAST_STEP), x: MOCHE_COAST_X.map(mocheTransectLength) },
       fords: MOCHE_FORDS.map((ford) => ({
         z: mocheTransectLength(ford.z),
         halfWidth: mocheTransectLength(ford.halfWidth),
@@ -876,6 +882,13 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'moche_coast',
+      // Regional ground as in Caral: desert gravel on the pampa, river cobbles in the Moche's bed and the
+      // washes, layered granite on Cerro Blanco and the foothills (Poly Haven CC0, terrain-textures.json).
+      variants: {
+        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
       // Relief shading as in Caral: gullies and crests on Cerro Blanco, rock on its steep faces, wet banks
       // along the Moche and the irrigated plots broken into green, straw and bare patches.
       shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
@@ -888,15 +901,19 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         rock: 'rock',
         snow: 'snow',
       },
-      // The sea keeps the default water; the Moche becomes a flowing river: a silty, brown-olive channel off
-      // the Andes, calmer than the sea.
+      // The fishing hamlet's beach: pale sand above a narrow wet strip at the surf.
+      beach: { color: '#e2d0a8', height: 2.4, wetHeight: 0.4 },
+      // The Pacific as off Áspero (smooth swell, wind ripples, whitecaps broken into flecks, surf on the
+      // beach), and the Moche as a flowing river: a silty, brown-olive channel off the Andes.
       water: {
-        deep: '#0a3a5a',
-        shallow: '#1a8a9a',
-        sheen: 0.7,
-        foam: 0.55,
-        fog: 1,
-        refraction: 1,
+        deep: '#123646',
+        shallow: '#3f7c78',
+        sheen: 0.08,
+        foam: 0.5,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 1,
+        seaDetail: 1,
         river: { ...MOCHE_RIVER, deep: '#3d4a3e', shallow: '#8a8364', speed: 1.0 },
       },
     },

@@ -303,7 +303,8 @@ describe('authored campaign sites', () => {
     expect(painted[1], 'the huacas terrace is painted dirt').toBeGreaterThan(0.2);
     // The former 256 m sample points stretch with the 320 m map.
     const at = (x: number, z: number) => ({ x: mocheTransectLength(x), z: mocheTransectLength(z) });
-    const beachAt = at(10, 128);
+    // The dry beach above the waterline (the sea bed under the water is painted dark, as in Caral).
+    const beachAt = at(32, 128);
     const beach = sampleAuthoredGround(moche.heightField!, beachAt.x, beachAt.z)!;
     expect(beach[2], 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
     // The irrigated valley is a grid of plots with earth borders and fallow plots: on average it is grass,

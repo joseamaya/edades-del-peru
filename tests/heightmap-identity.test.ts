@@ -32,8 +32,9 @@ const EXPECTED: Record<string, string> = {
   independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
   junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
-  // Carved the Moche river north of the huacas and repainted the valley fan, the clay bank and the terraces.
-  moche: '2a5af0810697a26b2b9fc86f599c5ccc904bb8134157fe00e5140a5d91d24ead',
+  // Relief and erosion on Cerro Blanco and the foothills, a gently sloping beach on a curving shore; the
+  // terraces, the river with its ford, the quebrada and the Recuay camp keep their heights.
+  moche: '96094d2c7857fe357fe5543cee4cbb5bd5962d46d486284a055002b9e822a104',
   // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
   tambotoco: 'fb5199882fb108d09b30ab78bc25519017e8952097b836fa83963d4d6b91461b',
   wari: '29699e548d06b03106452f5b37bc2a7b7ddb9cb75180dd507e9efd3aec2d6c6f',
