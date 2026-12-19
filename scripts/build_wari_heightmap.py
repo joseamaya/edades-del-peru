@@ -190,8 +190,16 @@ BAUL_AT = (167.0, 161.3)
 QUARRIES = [(166.1, 28.8), (161.3, 23.0), (170.9, 34.6)]
 CANAL = [(23.0, 126.7), (30.7, 130.6), (38.4, 136.3), (46.1, 144.0), (53.8, 149.8), (63.4, 153.6)]
 # Roads and walking routes between the nodes (straight reads of the mission's roads and objectives).
+# The junction south of the plaza where the mission's roads meet (WARI_JUNCTION in m4_wari.ts).
+JUNCTION_AT = (107.5, 100.4)
+# The mission's roads (m4_wari.ts `roads`) plus the caravan and quarry runs: the provincial centres trade
+# with each other along their own road, so the relief must leave that line walkable too.
 ROUTES = [
     [CONCHOPATA_AT, (60.0, 118.0), CITY],
+    [CONCHOPATA_AT, JUNCTION_AT, CITY],
+    [JUNCTION_AT, NODE_SOUTH_AT],
+    [JUNCTION_AT, NODE_NORTH_AT],
+    [NODE_SOUTH_AT, NODE_NORTH_AT],
     [CITY, NODE_SOUTH_AT, BAUL_AT],
     [CITY, NODE_NORTH_AT, QUARRIES[0]],
     [CITY, BONUS_NODE],

@@ -745,6 +745,20 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
         );
     };
     const gatherNearest = (list: any[], resource: string, near?: { x: number; z: number }): void => {
+      // The bot leaves a loaded worker alone, so one that went idle with a scrap of its last load (0.99 of
+      // stone after a hold) would never take a new job: order it to the new source directly.
+      const at = near ?? center.pos;
+      const source = [...g.resourceNodes.values()]
+        .filter((n: any) => n.resource === resource && !n.dead && !n.depleted)
+        .sort(
+          (a: any, b: any) => Math.hypot(a.pos.x - at.x, a.pos.z - at.z) - Math.hypot(b.pos.x - at.x, b.pos.z - at.z),
+        )[0] as any;
+      for (const u of list)
+        if (source && u && !u.dead && u.orderQueue.length === 0 && u.carryCountNow() > 0)
+          g.executeCommand(
+            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: source.id }, clear: true },
+            false,
+          );
       bot.gather(ids(list), resource, near ?? center.pos);
     };
     const shortOf = (objectiveId: string): string | null => {

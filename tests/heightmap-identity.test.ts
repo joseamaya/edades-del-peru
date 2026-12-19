@@ -40,7 +40,7 @@ const EXPECTED: Record<string, string> = {
   tambotoco: 'fb5199882fb108d09b30ab78bc25519017e8952097b836fa83963d4d6b91461b',
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
   // their authored shape, and the quebradas' beds stay above the water (no pond between capital and Conchopata).
-  wari: 'e999a70af58291bd53bff83e32040d8072e91a491d4063f848fc0dd40b349753',
+  wari: 'af693ed149bdcaea3da7f97c6582c2233a1dc23a3d54b6ecd51c7a38b133b2aa',
 };
 
 const FIELDS: Record<string, Float32Array> = {
