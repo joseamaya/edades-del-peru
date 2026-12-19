@@ -203,6 +203,39 @@ def curl_fingers(arm, side):
     print('CURL', side, 'sign', sign, 'reach', round(before, 3), '->', round(tip_reach(), 3))
 
 
+def bake_fist(body, side, cfg):
+    """Roll one hand's fingers round a staff-sized cylinder, in the base rest mesh (before the reshape).
+
+    The male body is bound to the female skeleton: its fingers sit 9-17 cm past the finger bones and are
+    weighted rigidly to the hand, so the bones cannot close it. Every vertex of this hand past the knuckle line
+    is bent about an axis along y under the palm (the T rest hand points along x, palm down, thumb forward):
+    a smooth fist with the palm and thumb untouched, and no clip can open it.
+    """
+    sgn = 1.0 if side == 'l' else -1.0
+    knuckle, radius = cfg['knuckle_x'], cfg['radius']
+    max_angle = math.radians(cfg.get('max_deg', 165.0))
+    names = {g.index: g.name for g in body.vertex_groups}
+    hand = f'hand_{side}'
+    fingers = []
+    for v in body.data.vertices:
+        ws = {names[g.group]: g.weight for g in v.groups}
+        if ws and max(ws, key=ws.get) == hand and sgn * v.co.x > knuckle:
+            fingers.append(v)
+    mid_z = float(np.median([v.co.z for v in fingers]))
+    axis_z = mid_z - radius
+    for v in fingers:
+        t = sgn * v.co.x - knuckle
+        h = v.co.z - axis_z
+        theta = min(t / radius, max_angle)
+        rest = t - theta * radius  # past the cap the finger runs straight on, along the tangent
+        along = h * math.sin(theta) + rest * math.cos(theta)
+        up = h * math.cos(theta) - rest * math.sin(theta)
+        v.co.x = sgn * (knuckle + along)
+        v.co.z = axis_z + up
+    body.data.update()
+    print('FIST', side, 'vertices', len(fingers), 'mid_z', round(mid_z, 3))
+
+
 def current_world_rot(arm, pose_bone):
     bpy.context.view_layer.update()
     m = pose_bone.matrix @ pose_bone.bone.matrix_local.inverted()
@@ -254,6 +287,10 @@ def main():
         if obj.type == 'MESH' and obj.name.startswith(tuple(BASE['drop_prefixes'])):
             bpy.data.objects.remove(obj, do_unlink=True)
     body, hair = bpy.data.objects[BASE['body']], bpy.data.objects[BASE['hair']]
+    # Optional: a hand closed round the hero's prop (`stance.fist`: {"sides": ["r"], "knuckle_x", "radius"}).
+    fist = CFG['stance'].get('fist')
+    for side in fist['sides'] if fist else []:
+        bake_fist(body, side, fist)
     for obj in (body, hair):
         reshape_mesh(obj)
     reshape_bones(arm)

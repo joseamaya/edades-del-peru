@@ -59,7 +59,13 @@
     "elbow_bend": 8.0,
     "leg_spread": 2.2,
     "toe_out": 14.0,
-    "finger_curl": 9.0
+    "finger_curl": 9.0,
+    "fist": {
+      "sides": ["r"],
+      "knuckle_x": 0.89,
+      "radius": 0.032,
+      "max_deg": 165
+    }
   },
   "fit": {
     "allowed_rows": {

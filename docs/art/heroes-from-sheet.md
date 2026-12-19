@@ -94,7 +94,10 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
    background. Paste `measure.py`'s top and sole rows into `calibration`.
 3. **Proportions and stance.** Run `STEPS=stage_a`. Paste `align.py`'s columns into `calibration` and run
    it again. Then tune `proportions` (heights of knee, hip, shoulder and head; arm joints; hand size) and
-   `stance` (arm angle, elbow, leg spread, toe-out) until the stage-A overlay matches by eye. Target
+   `stance` (arm angle, elbow, leg spread, toe-out) until the stage-A overlay matches by eye. A hero that
+   carries a prop gets `stance.fist` (`{"sides": ["r"], "knuckle_x", "radius"}`): that hand's fingers are
+   rolled round a staff-sized cylinder in the rest mesh, since the base fingers follow the hand bone and
+   cannot be posed. The game hangs the prop at the centre of the hand's vertices. Target
    IoU ≥ 0.75 front/back, ≥ 0.65 side at this stage. Measure the sheet with a pixel grid, not by eye:
    heights are sheet rows over the calibration scale.
 4. **Fit.** `STEPS=fit`. `fit.allowed_rows` limits each part to rows where the sheet shows it alone (a

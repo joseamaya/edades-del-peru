@@ -1731,9 +1731,10 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     (OpenAI's terms assign the output to the user), prompted from `docs/historia/atuendos.md` (Killke:
     plain uncu, no imperial metal) and Ayar Manco's entry in `commanders.ts` (checkers, band, loose hair). It
     is **not in the repo**. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
-  - SHA-256: `4a1e4113a0a95ea037ecabaedfebb7d176d1adf45bd9728f0362689be6b982e8` (612,176 bytes).
+  - SHA-256: `6cc3229a84a682392f353cffac4a4a157e63f27873f8af21f28870a6d66f39bb` (612,392 bytes).
   - Contents: 1 skinned mesh (`GEO-AyarManco_Body`, 8,117 triangles), 1 double-sided material, 6 clips.
     Silhouette IoU against the sheet: front 0.90, side 0.92, back 0.87.
+    The right hand's fingers are rolled closed in the rest mesh (`stance.fist`) round his staff.
   - **Review**: Ayar Manco is a mythic figure (`abstraction`): the face is a representation and the Killke
     dress a presentation reconstruction. His staff is the runtime hero prop, not part of the sheet.
   - **Before 2026-12-19** the asset was the procedural derivation of `human_base.glb` (Killke tunic/wrap, the
