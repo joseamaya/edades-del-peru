@@ -1313,6 +1313,747 @@
         }
       ]
     },
+    "m4_wari": {
+      "number": 4,
+      "act": "CULTURAS PREINCAS",
+      "title": "El Horizonte Medio",
+      "place": "Ayacucho · c. 600–1000 d.C.",
+      "hero": "",
+      "titleShot": "titulo",
+      "endLine": "MISIÓN 4 · WARI",
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.8,
+          "time": 0.4,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 120,
+              "height": 62,
+              "azimuth": -34
+            },
+            "to": {
+              "dist": 86,
+              "height": 44,
+              "azimuth": -14
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "caravan",
+              "owner": 0,
+              "count": 5,
+              "anchor": "site",
+              "dx": 22,
+              "dz": 30,
+              "toDx": 40,
+              "toDz": 46,
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "anchor": "site",
+              "dx": -10,
+              "dz": 12,
+              "toDx": 4,
+              "toDz": -2,
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "fauna": true
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.36,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 64,
+              "height": 30,
+              "azimuth": 28,
+              "dx": 14,
+              "dz": -12
+            },
+            "to": {
+              "dist": 46,
+              "height": 20,
+              "azimuth": 14,
+              "dx": 14,
+              "dz": -12
+            }
+          },
+          "fov": 44,
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "conchopata",
+          "seconds": 3.6,
+          "time": 0.3,
+          "phases": [[0, "capital"]],
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 42,
+              "height": 20,
+              "azimuth": -20,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 32,
+              "height": 14,
+              "azimuth": -6,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "anchor": "base",
+              "dx": -7,
+              "dz": 6,
+              "toDx": 5,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "TU PUEBLO LEVANTARÁ UN ESTADO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "andenes",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.32,
+          "phases": [[0, "capital"]],
+          "objectives": {
+            "through": "a1_andenes"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 9,
+              "at": [80, 236],
+              "to": [84, 242],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "farm",
+              "at": [78, 244],
+              "search": 10,
+              "from": 0.05,
+              "to": 0.8
+            },
+            {
+              "kind": "farm",
+              "at": [90, 240],
+              "search": 10,
+              "from": 0.15,
+              "to": 0.9
+            },
+            {
+              "kind": "farm",
+              "at": [84, 252],
+              "search": 10,
+              "from": 0.25,
+              "to": 0.95
+            }
+          ],
+          "rts": {
+            "at": [84, 244],
+            "to": [84, 241],
+            "height": [34, 30]
+          },
+          "texts": [
+            {
+              "str": "PREPARA LOS ANDENES",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "compuerta",
+          "seconds": 3,
+          "time": 0.34,
+          "phases": [[0, "capital"]],
+          "objectives": {
+            "through": "a1_canal"
+          },
+          "canal": "open",
+          "canalAt": 0.35,
+          "anchor": "canal",
+          "camera": {
+            "from": {
+              "dist": 26,
+              "height": 11,
+              "azimuth": 40,
+              "lookHeight": 1
+            },
+            "to": {
+              "dist": 22,
+              "height": 9,
+              "azimuth": 30,
+              "lookHeight": 1
+            }
+          },
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "anchor": "canal",
+              "dx": 6,
+              "dz": 8,
+              "toDx": 2,
+              "toDz": 3,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "ABRE EL CANAL DE RIEGO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "talleres",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.36,
+          "phases": [[0, "capital"]],
+          "objectives": {
+            "through": "a1_talleres"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "base",
+              "dx": 8,
+              "dz": -4,
+              "toDx": 12,
+              "toDz": -8,
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "institute",
+              "anchor": "base",
+              "dx": 14,
+              "dz": -10,
+              "search": 12,
+              "from": 0.05,
+              "to": 0.9
+            }
+          ],
+          "rts": {
+            "anchor": "base",
+            "dx": 12,
+            "dz": -10,
+            "toDx": 14,
+            "height": [26, 23]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA LOS TALLERES DE CONCHOPATA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "desmonte",
+          "seconds": 3,
+          "time": 0.4,
+          "phases": [[0, "capital"]],
+          "objectives": {
+            "through": "a2_desmonte"
+          },
+          "anchor": "objective",
+          "camera": {
+            "from": {
+              "dist": 34,
+              "height": 17,
+              "azimuth": 200,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 27,
+              "height": 13,
+              "azimuth": 188,
+              "lookHeight": 2
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "at": [196, 134],
+              "to": [205, 123],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "DESMONTA EL VIEJO TEMPLO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "patios",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.42,
+          "phases": [
+            [0, "patio_works"],
+            [0.55, "patio_groups"]
+          ],
+          "objectives": {
+            "through": "a2_obra"
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 14,
+              "at": [196, 132],
+              "to": [204, 124],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "at": [205, 125],
+            "to": [205, 121],
+            "height": [44, 40]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA LOS PATIOS Y GALERÍAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "ofrenda",
+          "seconds": 3,
+          "time": 0.46,
+          "phases": [[0, "patio_groups"]],
+          "objectives": {
+            "through": "a2_ofrenda"
+          },
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 30,
+              "height": 11,
+              "azimuth": 170,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 25,
+              "height": 9,
+              "azimuth": 160,
+              "lookHeight": 3
+            }
+          },
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 24,
+              "anchor": "site",
+              "dx": -4,
+              "dz": 22,
+              "toDx": 0,
+              "toDz": 4,
+              "order": "move"
+            },
+            {
+              "kind": "priest",
+              "owner": 0,
+              "count": 4,
+              "anchor": "site",
+              "dx": 2,
+              "dz": 18,
+              "toDx": 0,
+              "toDz": 1,
+              "order": "move"
+            }
+          ],
+          "warmup": 1.5,
+          "texts": [
+            {
+              "str": "CELEBRA LA OFRENDA EN LA PLAZA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "red",
+          "seconds": 2.8,
+          "hud": true,
+          "time": 0.48,
+          "phases": [[0, "patio_groups"]],
+          "objectives": {
+            "through": "a3_red"
+          },
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [234, 194],
+              "to": [240, 198],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "market",
+              "at": [244, 202],
+              "search": 12,
+              "from": 0.05,
+              "to": 0.9
+            }
+          ],
+          "rts": {
+            "at": [242, 200],
+            "to": [242, 197],
+            "height": [28, 25]
+          },
+          "texts": [
+            {
+              "str": "FUNDA CENTROS EN LA RED DE CAMINOS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "caravanas",
+          "seconds": 3,
+          "time": 0.5,
+          "phases": [[0, "patio_groups"]],
+          "objectives": {
+            "through": "a3_abasto_a"
+          },
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "caravan",
+              "owner": 0,
+              "count": 5,
+              "at": [194, 175],
+              "to": [214, 186],
+              "order": "move"
+            }
+          ],
+          "warmup": 1,
+          "texts": [
+            {
+              "str": "ENVÍA CARAVANAS ENTRE LOS CENTROS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "eye": [
+            [214, 9, 201],
+            [211, 8, 198]
+          ],
+          "look": [
+            [200, 1, 178],
+            [203, 1, 180]
+          ],
+          "fauna": true
+        },
+        {
+          "name": "sequia",
+          "seconds": 2.8,
+          "time": 0.52,
+          "phases": [[0, "patio_groups"]],
+          "objectives": {
+            "through": "a4_sequia"
+          },
+          "setup": {
+            "drought": true
+          },
+          "anchor": "base",
+          "camera": {
+            "from": {
+              "dist": 58,
+              "height": 26,
+              "azimuth": -30,
+              "lookHeight": 2
+            },
+            "to": {
+              "dist": 48,
+              "height": 21,
+              "azimuth": -18,
+              "lookHeight": 2
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "anchor": "base",
+              "dx": -6,
+              "dz": 8,
+              "toDx": 4,
+              "toDz": -2,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "RESISTE LA SEQUÍA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "baul",
+          "seconds": 3,
+          "hud": true,
+          "time": 0.5,
+          "phases": [[0, "patio_groups"]],
+          "objectives": {
+            "through": "a4_convivencia"
+          },
+          "rows": [
+            {
+              "kind": "caravan",
+              "owner": 0,
+              "count": 3,
+              "at": [280, 268],
+              "to": [290, 278],
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [276, 272],
+              "to": [286, 278],
+              "order": "move"
+            }
+          ],
+          "rts": {
+            "at": [282, 272],
+            "to": [284, 275],
+            "height": [32, 28]
+          },
+          "texts": [
+            {
+              "str": "INTERCAMBIA CON TIAHUANACO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "fauna": true,
+          "stock": {
+            "wood": 500,
+            "stone": 500,
+            "food": 500
+          },
+          "build": [
+            {
+              "kind": "market",
+              "at": [276, 266],
+              "search": 12,
+              "from": 0.55,
+              "to": 1
+            }
+          ]
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.44,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 46,
+              "height": 22,
+              "azimuth": 200,
+              "lookHeight": 3
+            },
+            "to": {
+              "dist": 170,
+              "height": 110,
+              "azimuth": 176,
+              "dx": 20,
+              "dz": 30,
+              "lookHeight": 3
+            }
+          },
+          "fov": 46,
+          "rows": [
+            {
+              "kind": "caravan",
+              "owner": 0,
+              "count": 5,
+              "anchor": "site",
+              "dx": 30,
+              "dz": 26,
+              "toDx": 54,
+              "toDz": 48,
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 20,
+              "anchor": "site",
+              "dx": -12,
+              "dz": 16,
+              "toDx": 0,
+              "toDz": 2,
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "¿HASTA DÓNDE LLEGARÁ TU RED?",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true,
+              "delay": 2.4
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "fauna": true
+        },
+        {
+          "name": "cierre",
+          "seconds": 6,
+          "time": 0.5,
+          "phases": [[0, "patio_groups"]],
+          "anchor": "site",
+          "camera": {
+            "from": {
+              "dist": 44,
+              "height": 19,
+              "azimuth": 10,
+              "lookHeight": 4
+            },
+            "to": {
+              "dist": 96,
+              "height": 44,
+              "azimuth": -14,
+              "lookHeight": 4
+            }
+          },
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "anchor": "site",
+              "dx": -8,
+              "dz": 10,
+              "toDx": 6,
+              "toDz": -4,
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          }
+        }
+      ]
+    },
     "m_cusco_1536": {
       "number": 10,
       "act": "EL VIRREINATO",
