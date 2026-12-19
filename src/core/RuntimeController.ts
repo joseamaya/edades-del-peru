@@ -1539,7 +1539,9 @@ export class RuntimeController {
     // A new map size disposes the map; if the game is paused nothing else will re-flag the pass and the
     // world would render unshadowed until it resumes.
     if (this.game.renderer) this.game.renderer.shadowMap.needsUpdate = true;
-    this.game.groundCover?.setEnabled(q !== 'low' && !this.game.usesSoftwareRenderer);
+    // Ground cover stays on at every preset: it costs about 5% of a frame on an integrated GPU, and without
+    // it the valleys read bare. Only the software renderer drops it.
+    this.game.groundCover?.setEnabled(!this.game.usesSoftwareRenderer);
     // The governor can apply a preset before the world (and its trees) exists.
     if (this.game.trees) this.game.trees.kitLod0Radius = this.game.kitLod0RadiusFor(q);
   }

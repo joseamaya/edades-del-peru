@@ -12,6 +12,7 @@ import type { GroundCoverWeights } from '../model/defs/groundCover';
 import { smoothstep, type Polyline } from '../util/math';
 import { fbm2 } from '../util/noise';
 import { FOW_DIM_GLSL } from './fowGlsl';
+import { getTerrainNoiseTexture, TERRAIN_NOISE_GLSL } from './terrainNoise';
 import type { GroundPbrSlot, HistoricalMapProfile } from '../model/defs/profiles';
 import {
   TERRAIN_PALETTES,
@@ -532,6 +533,7 @@ export class Terrain {
       mapSize: { value: this.size },
       fowMap: { value: null as THREE.Texture | null },
       fowEnabled: { value: 0 },
+      terrainNoise: { value: getTerrainNoiseTexture() },
       snowLine: { value: this.profile.elevation.snowLine },
       textureMix: { value: this.palette.textureMix },
       groundSaturation: { value: this.grade?.saturation ?? 1 },
@@ -620,24 +622,7 @@ export class Terrain {
         varying float vHeight;
         varying vec3 vNormal;
 
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        float fbm(vec2 p) {
-          float v = 0.0;
-          float a = 0.5;
-          for (int i = 0; i < 5; i++) {
-            v += a * noise(p);
-            p *= 2.1;
-            a *= 0.5;
-          }
-          return v;
-        }
+${TERRAIN_NOISE_GLSL}
 ${FOW_DIM_GLSL}
         // Per-layer tiling: non-integer scales and offsets so no two materials share a tile grid.
         const float LAYER_SCALE[9] = float[9](1.0, 1.13, 0.91, 1.07, 1.21, 0.97, 1.09, 0.95, 1.03);
