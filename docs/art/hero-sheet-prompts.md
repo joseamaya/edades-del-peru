@@ -6,7 +6,7 @@ dos líneas propias: **Personaje** y **Vestimenta**, redactadas a partir de
 [`docs/historia/atuendos.md`](../historia/atuendos.md), del archivo de su campaña y de su ficha en
 `src/model/defs/commanders.ts`. Antes de pasarle la lámina al pipeline, revisa los cuatro puntos del final.
 
-Ya hechos: Túpac Amaru II (m7) y Manco Inca (`m_cusco_1536`).
+Ya hechos: Túpac Amaru II (m7), Manco Inca (`m_cusco_1536`) y Ayar Manco (`m_tambotoco`).
 
 ## Parte fija
 
@@ -19,6 +19,22 @@ Pégala siempre igual y añade debajo las dos líneas del personaje:
 > entero, pies sobre la misma línea, postura relajada con los brazos colgando ligeramente separados del cuerpo
 > y las manos abiertas, sin objetos en las manos. Luz uniforme y suave, sin sombras proyectadas, vista
 > ortográfica.
+
+## Ayar Manco — `m_tambotoco` (hecho)
+
+> Personaje: Ayar Manco, jefe de los ocho hermanos Ayar en el relato del origen del Cusco, hombre andino adulto
+> de unos 35 años, complexión fuerte y ancha de hombros, rostro sereno y firme, pómulos marcados, cabello negro
+> liso y suelto hasta los hombros.
+>
+> Vestimenta: uncu sencillo de lana de camélido, túnica sin mangas que llega justo por encima de las rodillas,
+> con ajedrezado de cuadros medianos en ocre dorado y marrón oscuro, sin canesú y sin tocapu. En la cabeza, un
+> llawt'u sencillo: una banda trenzada de lana marrón y ocre que rodea la frente, sin borla ni plumas. Sin
+> orejeras, sin joyas de metal, sin collar. Piernas y brazos desnudos, sandalias andinas de cuero (usuta)
+> atadas al tobillo. Sin manta, sin capa y sin casco.
+
+Killke, no Inca imperial (`atuendos.md`): uncu simple, sin maskapaycha, tocapu ni orejeras de oro. El
+ajedrezado, la banda y el pelo suelto siguen su ficha en `commanders.ts`. La vara de oro de la tradición la
+añade el juego en la mano; la lámina va sin objetos.
 
 ## Incas y generales andinos
 

@@ -106,7 +106,10 @@ export class UnitView {
       if (this.rig) limitShadowCasters(this.rig.root);
       return;
     }
-    this.dressHero(commander);
+    // A hero built from a reference sheet (`*_hero` rig) already wears its own garments in the texture; it
+    // keeps the marker, the scale and its prop, not the shared rig's mantle, band and dye.
+    if (this.rig?.variantId?.endsWith('_hero')) this.dressSheetHero(commander);
+    else this.dressHero(commander);
     // The hero's mantle and band are attached after the rig was built; re-pick the shadow silhouette.
     if (this.rig) limitShadowCasters(this.rig.root);
   }
@@ -442,6 +445,38 @@ export class UnitView {
       tools.enableShadows(mesh);
       tools.attach('spine_03', mesh, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z));
     }
+    this.attachHeroProp(tools, commander, { accent, dark, stone, wood }, accessoryMaterial);
+  }
+
+  /** The prop of a hero whose garments come from a reference sheet: its staff, sling or tool, nothing else. */
+  private dressSheetHero(commander: CommanderDef): void {
+    const root = this.rig?.root;
+    if (!root) return;
+    const tools = createRigAttireTools(root);
+    this.heroAttire = tools;
+    const accent = new THREE.Color(commanderAccent(commander));
+    const dark = heroClothTone(accent).multiplyScalar(0.52);
+    const material = (): THREE.MeshStandardMaterial => {
+      const made = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.05 });
+      tools.ownedMaterials.push(made);
+      return made;
+    };
+    this.attachHeroProp(
+      tools,
+      commander,
+      { accent, dark, stone: new THREE.Color(0x8a8172), wood: new THREE.Color(0x6b4a2f) },
+      material,
+    );
+  }
+
+  /** The hero's hand prop on `hand_r` and the attack clip that goes with it. */
+  private attachHeroProp(
+    tools: ReturnType<typeof createRigAttireTools>,
+    commander: CommanderDef,
+    palette: { accent: THREE.Color; dark: THREE.Color; stone: THREE.Color; wood: THREE.Color },
+    accessoryMaterial: () => THREE.MeshStandardMaterial,
+  ): void {
+    const { accent, dark, stone, wood } = palette;
     const hand = tools.bonePosition('hand_r');
     if (!hand) return;
     const propPieces: [THREE.BufferGeometry, THREE.Color][] = [];

@@ -133,10 +133,10 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
     hitClip: 'Hit_Chest',
   },
   /**
-   * Tambotoco hero: male-only derivation of the Caral worker with the Killke outfit and the
-   * combat/death clips, the 2026-12-03 body sculpt and the 2026-12-04 head pass (6.95 heads, sculpted nose
-   * and brow, painted face). The skeleton, weights and clips are the shared rig's. Built by
-   * `yarn models:hero`.
+   * Ayar Manco hero for m_tambotoco: the shared body, skeleton and clips with a plain checkered uncu, a
+   * woven band and loose hair, built by `scripts/blender/hero_sheet/` from
+   * `scripts/blender/heroes/manco_capac.json`. The Killke dress is a presentation reconstruction
+   * (docs/historia/atuendos.md); the face is a representation, not a portrait.
    */
   manco_capac_hero: {
     url: tambotocoHeroUrl,
