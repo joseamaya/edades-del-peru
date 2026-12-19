@@ -206,9 +206,13 @@ def ground(x: float, z: float, relief: 'Relief') -> tuple[tuple[float, float, fl
     gully = smoothstep(0.03, 0.2, -cv) * smoothstep(1.8, 4.0, fa)
     open_ground = (1.0 - irrigated) * (1.0 - floodplain) * (1.0 - beach) * (1.0 - terrace)
     rough = hills * open_ground
-    rock = rock * (1.0 - rough) + rough * (0.25 + 1.6 * steep + 1.2 * crest) * (1.0 - 0.85 * gully)
-    sand += rough * (0.2 * (1.0 - steep) + 1.6 * gully)
-    dirt += rough * (0.35 + 0.3 * (1.0 - crest))
+    # Cerro Blanco is bare grey granite: the desert's sand and earth thin out over it, and sand stays only
+    # down its gullies.
+    sand *= 1.0 - 0.95 * rough
+    dirt *= 1.0 - 0.9 * rough
+    rock = rock * (1.0 - rough) + rough * (1.0 + 1.6 * steep + 1.2 * crest) * (1.0 - 0.8 * gully)
+    sand += rough * 1.4 * gully
+    dirt += rough * 0.06
     grass *= 1.0 - rough
     foot = smoothstep(0.08, 0.3, hills) * (1.0 - smoothstep(0.45, 0.8, hills)) * open_ground
     dirt += foot * 0.5

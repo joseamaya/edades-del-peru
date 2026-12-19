@@ -887,7 +887,10 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       variants: {
         dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
         sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
-        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+        // Cerro Blanco is grey granite: the mission's warm sand tint (groundTint #e2cc9a) pulls blue out of the
+        // ground, so the rock takes back more of it than Caral's does. Measured in game, the rock alone reads
+        // neutral grey; the dusk light and haze still warm the whole scene.
+        rock: { slot: 'layered_rock', tint: [0.95, 1.45, 2.9] },
       },
       // Relief shading as in Caral: gullies and crests on Cerro Blanco, rock on its steep faces, wet banks
       // along the Moche and the irrigated plots broken into green, straw and bare patches.
