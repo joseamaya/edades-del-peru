@@ -174,7 +174,9 @@ export const m2Chavin: MissionDef = {
   region: 'andean_valley',
   map: { seed: 900, type: 'andes', size: CHAVIN_MAP_SIZE },
   timeOfDay: 'noon',
-  atmosphere: { fogDensity: 0.0042, skyTint: '#c8d6d0', sunWarmth: 0.9 },
+  // The thin, clear air at 3150 m: Caral's light haze, not a fog bank (0.0042 washed the valley white from
+  // the usual camera heights).
+  atmosphere: { fogDensity: 0.0018, skyTint: '#c8d6d0', sunWarmth: 0.9 },
   layout: {
     labels: [
       { text: 'Chavín de Huántar', ...CHAVIN_SITE_FOCUS, kind: 'settlement' },
