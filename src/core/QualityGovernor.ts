@@ -16,7 +16,7 @@ const HIGH_WINDOWS = 3; // consecutive high windows before stepping back up
 
 /**
  * Adaptive post-processing quality. Only steps down from the quality the player
- * chose (never above it) and restores it when the frame rate recovers. It never
+ * chose (never above it; one step above a preset only suggested for the GPU, see `probe`) and restores it when the frame rate recovers. It never
  * writes `settings.quality` (the player's choice), only the applied preset, so an
  * automatic downgrade is never persisted as the saved default. Purely visual: it
  * never touches the simulation or the RNG.
@@ -30,6 +30,12 @@ export class QualityGovernor {
   private highWindows = 0;
   private droppedScale = false;
   private prevRatio: number | null = null;
+  /**
+   * One preset above `base` the governor may try when the base was only suggested for the GPU
+   * (`allowProbe`): a UHD 770 that holds 60 FPS on low climbs to medium. Withdrawn for the session the
+   * first time the frame rate drops it back, so a machine never swings between the two.
+   */
+  private probe: Quality | null = null;
 
   constructor(game: Game) {
     this.game = game;
@@ -42,8 +48,20 @@ export class QualityGovernor {
     return this.current;
   }
 
+  /** The base preset was suggested for the GPU, not chosen: allow one step above it (`probe`). */
+  allowProbe(): void {
+    const above = ORDER[ORDER.indexOf(this.base) + 1];
+    this.probe = above ?? null;
+  }
+
+  /** The highest preset the governor may apply now. */
+  get ceiling(): Quality {
+    return this.probe ?? this.base;
+  }
+
   /** A new player-chosen preset: it becomes the ceiling and is applied at once. */
   setUserQuality(q: Quality): void {
+    this.probe = null;
     this.base = q;
     this.current = q;
     this.lowWindows = 0;
@@ -88,9 +106,11 @@ export class QualityGovernor {
 
   private step(dir: -1 | 1): void {
     const cur = ORDER.indexOf(this.current);
-    const ceiling = ORDER.indexOf(this.base);
+    const ceiling = ORDER.indexOf(this.ceiling);
     const next = ORDER[Math.max(0, Math.min(cur + dir, ceiling))];
     if (next === this.current) return;
+    // The probe could not hold: settle on the suggested preset for the rest of the session.
+    if (dir < 0 && this.current === this.probe) this.probe = null;
     this.current = next;
     this.game.applyQualityPreset(next);
     if (next === this.base) this.restoreScale();
