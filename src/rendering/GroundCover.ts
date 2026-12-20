@@ -598,13 +598,21 @@ export class GroundCover {
 
   dispose(): void {
     this.disposed = true;
+    // `InstancedMesh.dispose` frees the instance buffers only; geometry and materials are released apart.
     for (const { mesh, kit } of this.layers.values()) {
       mesh.geometry.dispose();
+      mesh.dispose();
       mesh.removeFromParent();
       if (!kit) continue;
       // Kit geometry and materials are session-cached by the loader; only the meshes are ours.
-      for (const form of kit.forms) form.lods.flat().forEach((m) => m.removeFromParent());
+      for (const form of kit.forms) {
+        form.lods.flat().forEach((m) => {
+          m.dispose();
+          m.removeFromParent();
+        });
+      }
       kit.contact.geometry.dispose();
+      kit.contact.dispose();
       kit.contact.removeFromParent();
     }
     this.contactMaterials.forEach((m) => m.dispose());

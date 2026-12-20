@@ -82,6 +82,21 @@ describe('ground cover culling', () => {
   });
 });
 
+describe('ground cover teardown', () => {
+  it('frees every instanced mesh, so a restarted match does not leak instance buffers', () => {
+    const c = cover();
+    const meshes: THREE.InstancedMesh[] = [];
+    c.group.traverse((o) => {
+      if ((o as THREE.InstancedMesh).isInstancedMesh) meshes.push(o as THREE.InstancedMesh);
+    });
+    expect(meshes.length).toBeGreaterThan(0);
+    const freed = new Set<THREE.InstancedMesh>();
+    for (const mesh of meshes) mesh.addEventListener('dispose', () => freed.add(mesh));
+    c.dispose();
+    expect(freed.size).toBe(meshes.length);
+  });
+});
+
 describe('rig far geometry', () => {
   it('simplifies a skinned part over the same vertex buffers and swaps back', async () => {
     expect(await rigLodReady()).toBe(true);
