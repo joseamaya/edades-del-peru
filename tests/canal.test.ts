@@ -3,13 +3,8 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { HERITAGE_BUILDINGS } from '../src/model/defs/heritage';
 import { CARAL_RIVER, caralLength } from '../src/model/defs/sites';
 import { canalIrrigationAt } from '../src/model/defs/canal';
-import {
-  buildCanalGeometry,
-  CANAL_BANK_LIFT,
-  CANAL_BED_LIFT,
-  CANAL_WATER_LIFT,
-  type CanalMeshGeometry,
-} from '../src/rendering/canal';
+import { buildCanalGeometry, CANAL_BANK_LIFT, CANAL_WATER_LIFT } from '../src/rendering/canal';
+import { canalEdgeHalfWidth } from '../src/model/defs/canal';
 import { distanceToPolyline, type XZPoint } from '../src/util/math';
 
 const CARAL = MISSIONS.find((mission) => mission.id === 'm1_caral')!;
@@ -18,20 +13,6 @@ const SIZE = CARAL.map.size;
 /** Caral's authored canal in world metres. */
 function canalPath(): { x: number; z: number }[] {
   return (CARAL.layout?.canal?.path ?? []).map((p) => ({ x: p.x * SIZE, z: p.z * SIZE }));
-}
-
-function expectFollowsRelief(
-  geometry: CanalMeshGeometry['water'],
-  lift: number,
-  height: (x: number, z: number) => number,
-): void {
-  const position = geometry.getAttribute('position');
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const z = position.getZ(i);
-    expect(y, `vertex ${i} at (${x}, ${z})`).toBeCloseTo(height(x, z) + lift, 5);
-  }
 }
 
 describe('Caral communal canal', () => {
@@ -68,23 +49,55 @@ describe('Caral communal canal', () => {
     expect(canalIrrigationAt(path, 200, 200)).toBe(0);
   });
 
-  it('builds relief-following ribbons instead of a flat canal', () => {
+  it('builds a channel between berms that follows the relief downstream', () => {
     const path = canalPath();
     const height = (x: number, z: number) => 2 + x * 0.05 + Math.sin(z * 0.2) * 0.4;
     const geometry = buildCanalGeometry(path, 2.2, height);
     expect(geometry).not.toBeNull();
-    expectFollowsRelief(geometry!.water, CANAL_WATER_LIFT, height);
-    expectFollowsRelief(geometry!.bed, CANAL_BED_LIFT, height);
-    expectFollowsRelief(geometry!.banks, CANAL_BANK_LIFT, height);
-
-    const ys = geometry!.water.getAttribute('position');
+    const water = geometry!.water.getAttribute('position');
     let min = Infinity;
     let max = -Infinity;
-    for (let i = 0; i < ys.count; i++) {
-      min = Math.min(min, ys.getY(i));
-      max = Math.max(max, ys.getY(i));
+    for (let i = 0; i < water.count; i += 2) {
+      // Level across each section: both edges of the sheet at one height.
+      expect(water.getY(i)).toBeCloseTo(water.getY(i + 1), 5);
+      for (const k of [i, i + 1]) {
+        const lift = water.getY(k) - height(water.getX(k), water.getZ(k));
+        expect(lift, `water vertex ${k} sits above the ground`).toBeGreaterThan(0.05);
+        expect(lift, `water vertex ${k} is not perched`).toBeLessThan(1);
+      }
+      min = Math.min(min, water.getY(i));
+      max = Math.max(max, water.getY(i));
     }
-    expect(max - min, 'the ribbon is not pinned to one central height').toBeGreaterThan(0.5);
+    expect(max - min, 'the water runs down the relief, not at one height').toBeGreaterThan(0.5);
+
+    // The berms rise above the water and stay inside the footprint placement keeps clear.
+    const banks = geometry!.banks.getAttribute('position');
+    const reach = canalEdgeHalfWidth(2.2) + 0.02;
+    const trace = path.map((p) => [p.x, p.z] as const) as XZPoint[];
+    let crest = -Infinity;
+    for (let i = 0; i < banks.count; i++) {
+      crest = Math.max(crest, banks.getY(i) - height(banks.getX(i), banks.getZ(i)));
+      expect(distanceToPolyline(banks.getX(i), banks.getZ(i), trace)).toBeLessThan(reach);
+    }
+    expect(crest).toBeGreaterThan(CANAL_BANK_LIFT - CANAL_WATER_LIFT);
+    // Earth (outer slopes and crests) and lining (inner walls) are separate material groups.
+    expect(geometry!.banks.groups.length).toBe(2);
+    for (const geo of Object.values(geometry!)) expect(geo.type).not.toBe('BoxGeometry');
+  });
+
+  it('starts the channel on the bank when the intake lies in the river', () => {
+    const path = [
+      { x: 0, z: 0 },
+      { x: 10, z: 0 },
+      { x: 30, z: 0 },
+    ];
+    // A river below the water plane (2.2) for x < 8, a bank at 3 m beyond.
+    const height = (x: number) => (x < 8 ? 1 : 3);
+    const geometry = buildCanalGeometry(path, 2, height, 2.2)!;
+    const water = geometry.water.getAttribute('position');
+    for (let i = 0; i < water.count; i++) expect(water.getX(i)).toBeGreaterThan(5);
+    geometry.jambs.computeBoundingBox();
+    expect(geometry.jambs.boundingBox!.min.x, 'the sluice stands on the bank').toBeGreaterThan(7);
   });
 
   it('does not call Caral fields andenes', () => {

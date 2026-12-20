@@ -1238,14 +1238,15 @@ test('a Caral Blender pyramid opens an educational field card', async ({ page })
 
 test('the Caral canal is an earth trace that follows the relief', async ({ page }) => {
   await boot(page);
-  const state = await page.evaluate((waterLift) => {
+  const state = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     const group = g.canalGroup;
     const children = group ? [...group.children] : [];
     const water = group?.getObjectByName('canal_water');
     const position = water?.geometry?.attributes?.position;
-    let maxError = 0;
+    let minLift = Infinity;
+    let maxLift = -Infinity;
     let minY = Infinity;
     let maxY = -Infinity;
     if (position) {
@@ -1253,7 +1254,9 @@ test('the Caral canal is an earth trace that follows the relief', async ({ page 
         const x = position.getX(i);
         const y = position.getY(i);
         const z = position.getZ(i);
-        maxError = Math.max(maxError, Math.abs(y - g.terrain.getHeight(x, z) - waterLift));
+        const lift = y - g.terrain.getHeight(x, z);
+        minLift = Math.min(minLift, lift);
+        maxLift = Math.max(maxLift, lift);
         minY = Math.min(minY, y);
         maxY = Math.max(maxY, y);
       }
@@ -1262,15 +1265,19 @@ test('the Caral canal is an earth trace that follows the relief', async ({ page 
       path: g.canalPath?.length ?? 0,
       names: children.map((child: any) => child.name),
       boxes: children.filter((child: any) => child.geometry?.type === 'BoxGeometry').length,
-      maxError,
+      minLift,
+      maxLift,
       span: maxY - minY,
       hasGate: !!group?.getObjectByName('canal_gate'),
     };
-  }, CANAL_WATER_LIFT);
+  });
   expect(state.path).toBeGreaterThanOrEqual(4);
   expect(state.names).toEqual(expect.arrayContaining(['canal_bed', 'canal_water', 'canal_bank', 'canal_gate']));
   expect(state.boxes, 'Caral must not use the legacy canal boxes').toBe(0);
-  expect(state.maxError, 'the water ribbon follows the terrain').toBeLessThan(0.02);
+  // The water lies level between the berms, cut to the highest ground under each section: always above
+  // the terrain, never perched far over it.
+  expect(state.minLift, 'the water sits above the ground').toBeGreaterThan(CANAL_WATER_LIFT / 2);
+  expect(state.maxLift, 'the water is not perched over the ground').toBeLessThan(1.2);
   expect(state.span).toBeGreaterThan(0.1);
   expect(state.hasGate).toBe(true);
 });

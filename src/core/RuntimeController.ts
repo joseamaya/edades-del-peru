@@ -196,16 +196,24 @@ export class RuntimeController {
       ? drought < CANAL_DRY_DROUGHT && (this.game.canalOpen || wet > CANAL_WET_FLOW)
       : this.game.canalOpen;
     this.applyCanalWater(this.game.canalWater, flowing, authored);
+    this.showCanalFoam('canal_foam', flowing);
     this.game.aylluSite?.setIrrigated(flowing);
     if (this.game.canalGate) {
       if (authored) this.game.canalGate.visible = !flowing;
       else this.game.canalGate.position.y = this.game.canalOpen ? 1.55 : 0.8;
     }
-    this.game.canalBranches.forEach((branch) => {
+    this.game.canalBranches.forEach((branch, i) => {
       const branchFlowing = this.game.canalOpen && branch.open && drought < CANAL_DRY_DROUGHT;
       this.applyCanalWater(branch.water, branchFlowing, true);
+      this.showCanalFoam(`canal_foam_${i}`, branchFlowing);
       if (branch.gate) branch.gate.visible = !branchFlowing;
     });
+  }
+
+  /** White water below an open sluice. */
+  private showCanalFoam(name: string, flowing: boolean): void {
+    const foam = this.game.canalGroup?.getObjectByName(name);
+    if (foam) foam.visible = flowing;
   }
 
   /** Scroll the acequia's ripples while the gate is open; visual only, no simulation state. */
