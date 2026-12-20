@@ -572,6 +572,8 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     }
     clickHeritage('tambotoco_huanacaure', 'Visitar');
     const huanacaure = runUntil('a2_huanacaure', 10);
+    // Ayar Uchu's offering: the army stays at the huaca while the store pays the maize and game.
+    const ofrenda = runUntil('a2_ofrenda', 60);
 
     // Act III: the valley's encounter and the occupation of Huanaypata.
     const hold = points.hold;
@@ -586,6 +588,25 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     bot.run(15);
     if (bot.state('a3_encuentro') !== 'completed')
       return { failedAt: 'a3_encuentro', pop: g.players[0].populationUsed };
+    // Matahua: the army keeps Sinchi Roca's huarachico, then the store reads the land with Mama Huaco's staffs.
+    const matahua = point('a3_huarachico');
+    const stragglers = () =>
+      [...g.units.values()].filter(
+        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - matahua.x, u.pos.z - matahua.z) < 30,
+      ) as any[];
+    // A slinger of the encounter may linger on the ring beside Matahua: the army clears it first.
+    for (let i = 0; i < 20 && stragglers().length; i++) {
+      order(army(), { kind: 'attack', entityId: stragglers()[0].id });
+      bot.run(3);
+    }
+    bot.move(army(), matahua.x, matahua.z);
+    const huarachico = runUntil('a3_huarachico', 120);
+    bot.research('ayar_varas');
+    const varas = runUntil('a3_varas', 90, () => {
+      if (!g.players[0].techs.has('ayar_varas')) bot.research('ayar_varas');
+    });
+    // From Matahua the army escorts the families down to Huanaypata and on to the plaza.
+    bot.move(army(), points.huanaypata.x, points.huanaypata.z);
     const huanaypata = runUntil(
       'a3_huanaypata',
       150,
@@ -595,6 +616,7 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
 
     // Act IV: trace Inticancha, stock the communal deposit and raise the four canchas.
     const plaza = point('a4_traza');
+    bot.move(army(), plaza.x - 10, plaza.z - 8);
     const traza = runUntil('a4_traza', 120, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
     phases.traza = g.sitePhase;
     if (traza !== 'completed')
@@ -636,6 +658,13 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     const toma = runUntil('a5_toma', 150);
     clickHeritage('tambotoco_acequia', 'Abrir compuerta');
     const acequia = runUntil('a5_acequia', 10);
+    // The andenes are learned in the store before the irrigated field goes up.
+    stockUp('food', 140, 120, { x: plaza.x + 20, z: plaza.z + 14 });
+    stockUp('wood', 40, 120, { x: plaza.x + 20, z: plaza.z + 14 });
+    bot.research('killke_andenes');
+    const andenes = runUntil('a4_andenes', 90, () => {
+      if (!g.players[0].techs.has('killke_andenes')) bot.research('killke_andenes');
+    });
     bot.move(workers(), points.outlet.x, points.outlet.z);
     bot.run(12);
     const farm = raise('farm', points.outlet.x + 2.5, points.outlet.z);
@@ -646,6 +675,10 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     if (!g.isCanalOpen()) g.toggleCanal();
     const farmYield = wetYield - dryYield;
     const riego = runUntil('a5_riego', 200, () => bot.move(workers(), points.outlet.x, points.outlet.z));
+    // The first sowing on the watered field, then Inticancha in use.
+    stockUp('food', 40, 150, { x: points.outlet.x, z: points.outlet.z });
+    const siembra = runUntil('a4_siembra', 120, () => bot.move(workers(), points.outlet.x, points.outlet.z));
+    const enUso = runUntil('a4_en_uso', 60);
     bot.run(3);
     return {
       salida,
@@ -653,7 +686,10 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       caza,
       tamboDone,
       huanacaure,
+      ofrenda,
       encuentro,
+      huarachico,
+      varas,
       huanaypata,
       traza,
       acopio,
@@ -663,7 +699,10 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       y,
       toma,
       acequia,
+      andenes,
       riego,
+      siembra,
+      enUso,
       farmYield,
       phases,
       marks,
@@ -680,7 +719,10 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
   expect(out.phases.start).toBe('cave');
   expect(out.phases.tambo, 'the tambo stands after the work turn').toBe('tambo');
   expect(out.huanacaure, why).toBe('completed');
+  expect(out.ofrenda, why).toBe('completed');
   expect(out.encuentro, why).toBe('completed');
+  expect(out.huarachico, why).toBe('completed');
+  expect(out.varas, why).toBe('completed');
   expect(out.huanaypata, why).toBe('completed');
   expect(out.traza, why).toBe('completed');
   expect(out.phases.traza, 'the plaza and plots are traced').toBe('inticancha');
@@ -690,7 +732,10 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
   expect(out.phases.fundada, 'the four canchas found Inticancha').toBe('fundada');
   expect(out.toma, why).toBe('completed');
   expect(out.acequia, why).toBe('completed');
+  expect(out.andenes, why).toBe('completed');
   expect(out.riego, why).toBe('completed');
+  expect(out.siembra, why).toBe('completed');
+  expect(out.enUso, why).toBe('completed');
   expect(out.farmYield, 'the farm yield drops when the acequia closes').toBeGreaterThan(0);
   // Pacing lock: a bot plays faster than a person; a player should land in the 30-40 min target.
   expect(out.minutes, why).toBeGreaterThanOrEqual(12);

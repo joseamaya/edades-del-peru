@@ -4,6 +4,7 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import {
   TAMBOTOCO_CANAL_GATE,
   TAMBOTOCO_HUANAYPATA,
+  TAMBOTOCO_MATAHUA,
   TAMBOTOCO_OUTLET,
   TAMBOTOCO_SECOND_SECTOR,
   TAMBOTOCO_WAVE,
@@ -128,16 +129,17 @@ describe('Los hijos de Tambotoco', () => {
     expect(huanacaure.pos).toEqual({ dx: TAMBOTOCO_SHRINE.x, dz: TAMBOTOCO_SHRINE.z });
     expect(huanacaure.zoom).toBe(34);
     expect(huanacaure.reveal).toBe(45);
-    // Wide: the wave's approach, not the far valley.
-    const valley = shot('t_huanacaure');
+    // Wide: the wave's approach, not the far valley (after Ayar Uchu's offering).
+    const valley = shot('t_ofrenda');
     expect(valley.pos).toEqual({ dx: TAMBOTOCO_WAVE.x, dz: TAMBOTOCO_WAVE.z });
     expect(valley.zoom).toBeGreaterThan(huanacaure.zoom!);
     // Detail: the gate, only after Inticancha stands.
     const gate = shot('t_canchas');
     expect(gate.pos).toEqual({ dx: TAMBOTOCO_CANAL_GATE.x + 1, dz: TAMBOTOCO_CANAL_GATE.z + 1 });
     expect(gate.zoom).toBe(36);
-    // Wide: the occupied valley, then the traced Inticancha.
-    const occupation = shot('t_encuentro');
+    // Matahua, where Sinchi Roca's huarachico is held, then the wide occupied valley once the staffs fall.
+    expect(shot('t_encuentro').pos).toEqual({ dx: TAMBOTOCO_MATAHUA.x, dz: TAMBOTOCO_MATAHUA.z });
+    const occupation = shot('t_varas');
     expect(occupation.pos).toEqual({ dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z });
     const traced = shot('t_huanaypata');
     expect(traced.pos).toEqual({ dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z });
