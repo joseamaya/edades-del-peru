@@ -302,7 +302,10 @@ export class Water {
             rh = riverRipple(rq, rt);
             float hs = (riverRipple(rq + vec2(0.35, 0.0), rt) - rh) / 0.35;
             float ht = (riverRipple(rq + vec2(0.0, 0.12), rt) - rh) / 0.12;
-            vec2 gw = vec2(hs * dX.x + ht * dX.y, hs * dZ.x + ht * dZ.y) * 0.3;
+            // Where the nearest centreline jumps (across a tight bend), the river coordinates tear between two
+            // texels and the chain rule turns that into a wall of slope: drop the ripple there instead.
+            float seamless = 1.0 - smoothstep(4.0, 10.0, max(length(dX), length(dZ)));
+            vec2 gw = vec2(hs * dX.x + ht * dX.y, hs * dZ.x + ht * dZ.y) * 0.3 * seamless;
             N = normalize(mix(N, normalize(vec3(-gw.x, 1.0, -gw.y)), river));
           }
           vec3 V = normalize(cameraPosition - vWorldPos);

@@ -11,8 +11,10 @@ export const RIVER_FLOW_SIZE = 256;
  *
  * Ripples drawn in these coordinates follow the river round its bends without the seams a
  * per-segment flow direction leaves where one segment hands over to the next. `tributaries` are side streams
- * that join it (Chavín's Wacheqsa into the Mosna), each flowing from its first point to its last and
- * measured from its own source. Pure.
+ * that join it (Chavín's Wacheqsa into the Mosna), each flowing from its first point to its last. A tributary's
+ * arc length is offset so that its mouth reads the main river's arc length where it joins: measured from its own
+ * source, the two disagreed by the tributary's whole length across the confluence, and the ripples tore along a
+ * line there. Pure.
  */
 export function buildRiverFlowMap(
   path: Polyline,
@@ -25,8 +27,8 @@ export function buildRiverFlowMap(
   const cell = mapSize / n;
   const reach = halfWidth + 10;
   const segments: { ax: number; az: number; bx: number; bz: number; start: number }[] = [];
-  for (const line of [path, ...tributaries]) {
-    let arc = 0;
+  for (const [index, line] of [path, ...tributaries].entries()) {
+    let arc = index === 0 ? 0 : arcAt(path, line[line.length - 1]!) - polylineLength(line);
     for (let i = 0; i + 1 < line.length; i++) {
       const [ax, az] = line[i]!;
       const [bx, bz] = line[i + 1]!;
@@ -42,7 +44,9 @@ export function buildRiverFlowMap(
       let s = 0;
       let t = 0;
       for (const { ax, az, bx, bz, start } of segments) {
-        if (Math.abs(wx - ax) > reach && Math.abs(wz - az) > reach) continue;
+        // Outside the segment's box grown by `reach`, no point of it is within `reach`.
+        if (wx < Math.min(ax, bx) - reach || wx > Math.max(ax, bx) + reach) continue;
+        if (wz < Math.min(az, bz) - reach || wz > Math.max(az, bz) + reach) continue;
         const vx = bx - ax;
         const vz = bz - az;
         const len2 = vx * vx + vz * vz;
@@ -65,4 +69,34 @@ export function buildRiverFlowMap(
     }
   }
   return out;
+}
+
+function polylineLength(line: Polyline): number {
+  let total = 0;
+  for (let i = 0; i + 1 < line.length; i++)
+    total += Math.hypot(line[i + 1]![0] - line[i]![0], line[i + 1]![1] - line[i]![1]);
+  return total;
+}
+
+/** Arc length along `line` of its point nearest to `p`. */
+function arcAt(line: Polyline, p: readonly [number, number]): number {
+  let best = Infinity;
+  let arcBest = 0;
+  let arc = 0;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [ax, az] = line[i]!;
+    const [bx, bz] = line[i + 1]!;
+    const vx = bx - ax;
+    const vz = bz - az;
+    const len2 = vx * vx + vz * vz;
+    const len = Math.sqrt(len2);
+    const u = len2 > 0 ? Math.max(0, Math.min(1, ((p[0] - ax) * vx + (p[1] - az) * vz) / len2)) : 0;
+    const d = Math.hypot(p[0] - (ax + vx * u), p[1] - (az + vz * u));
+    if (d < best) {
+      best = d;
+      arcBest = arc + u * len;
+    }
+    arc += len;
+  }
+  return arcBest;
 }
