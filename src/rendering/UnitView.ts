@@ -1,3 +1,4 @@
+import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
 import { EntityView } from '../entities/EntityView';
 import { commanderAccent, commanderById, hasFieldMarker, type CommanderDef } from '../model/defs/commanders';
@@ -88,6 +89,9 @@ export class UnitView {
       ? this.rig.root
       : buildModel({ ...getUnitModel(unit.kind, unit.era), gender: unit.gender }, ctx);
     this.view = new EntityView(model, unit.radius, unit, this.rig ? 'radius' : 'model');
+    // Every person reads larger than life (`CHARACTER_SCALE`); the ring, bars and contact shadow follow.
+    this.view.group.scale.setScalar(CHARACTER_SCALE);
+    this.view.setBlobScale(CHARACTER_SCALE);
     if (!this.rig) this.findPivots(model);
     this.ensureHeroIdentity();
   }
