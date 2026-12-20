@@ -105,3 +105,17 @@ describe('ground cover quality gate', () => {
     cover.dispose();
   });
 });
+
+describe('preset render scale', () => {
+  it('renders a 1x screen at 0.85 on low and leaves the other presets at the device ratio', async () => {
+    const { presetPixelRatio, LOW_RENDER_SCALE } = await import('../src/core/RuntimeController');
+    expect(LOW_RENDER_SCALE).toBe(0.85);
+    expect(presetPixelRatio('low', 1)).toBeCloseTo(0.85);
+    expect(presetPixelRatio('medium', 1)).toBe(1);
+    expect(presetPixelRatio('high', 1)).toBe(1);
+    // HiDPI: low drops to 1x, the others keep the device ratio up to 2.
+    expect(presetPixelRatio('low', 2)).toBe(1);
+    expect(presetPixelRatio('high', 2)).toBe(2);
+    expect(presetPixelRatio('high', 3)).toBe(2);
+  });
+});
