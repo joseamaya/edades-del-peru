@@ -1325,7 +1325,7 @@
         {
           "name": "gancho",
           "seconds": 3.8,
-          "time": 0.4,
+          "time": 0.5,
           "phases": [[0, "patio_groups"]],
           "anchor": "site",
           "camera": {
@@ -1373,7 +1373,7 @@
         {
           "name": "titulo",
           "seconds": 4,
-          "time": 0.36,
+          "time": 0.5,
           "phases": [[0, "patio_groups"]],
           "anchor": "site",
           "camera": {
@@ -1400,7 +1400,7 @@
         {
           "name": "conchopata",
           "seconds": 3.6,
-          "time": 0.3,
+          "time": 0.5,
           "phases": [[0, "capital"]],
           "anchor": "base",
           "camera": {
@@ -1448,7 +1448,7 @@
           "name": "andenes",
           "seconds": 3,
           "hud": true,
-          "time": 0.32,
+          "time": 0.5,
           "phases": [[0, "capital"]],
           "objectives": {
             "through": "a1_andenes"
@@ -1510,7 +1510,7 @@
         {
           "name": "compuerta",
           "seconds": 3,
-          "time": 0.34,
+          "time": 0.5,
           "phases": [[0, "capital"]],
           "objectives": {
             "through": "a1_canal"
@@ -1561,7 +1561,7 @@
           "name": "talleres",
           "seconds": 2.8,
           "hud": true,
-          "time": 0.36,
+          "time": 0.5,
           "phases": [[0, "capital"]],
           "objectives": {
             "through": "a1_talleres"
@@ -1616,7 +1616,7 @@
         {
           "name": "desmonte",
           "seconds": 3,
-          "time": 0.4,
+          "time": 0.5,
           "phases": [[0, "capital"]],
           "objectives": {
             "through": "a2_desmonte"
@@ -1661,7 +1661,7 @@
           "name": "patios",
           "seconds": 3,
           "hud": true,
-          "time": 0.42,
+          "time": 0.5,
           "phases": [
             [0, "patio_works"],
             [0.55, "patio_groups"]
@@ -1698,7 +1698,7 @@
         {
           "name": "ofrenda",
           "seconds": 3,
-          "time": 0.46,
+          "time": 0.5,
           "phases": [[0, "patio_groups"]],
           "objectives": {
             "through": "a2_ofrenda"
@@ -1759,7 +1759,7 @@
           "name": "red",
           "seconds": 2.8,
           "hud": true,
-          "time": 0.48,
+          "time": 0.5,
           "phases": [[0, "patio_groups"]],
           "objectives": {
             "through": "a3_red"
@@ -1847,7 +1847,7 @@
         {
           "name": "sequia",
           "seconds": 2.8,
-          "time": 0.52,
+          "time": 0.5,
           "phases": [[0, "patio_groups"]],
           "objectives": {
             "through": "a4_sequia"
@@ -1955,7 +1955,7 @@
         {
           "name": "climax",
           "seconds": 5,
-          "time": 0.44,
+          "time": 0.5,
           "phases": [[0, "patio_groups"]],
           "anchor": "site",
           "camera": {

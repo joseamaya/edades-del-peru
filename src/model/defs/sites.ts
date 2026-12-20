@@ -1029,7 +1029,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // grey rock on the crests and steep faces.
       variants: {
         grass: { slot: 'puna_grass' },
-        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        // The basin's gravel stays warm (ochre earth), unlike Caral's cooled desert.
+        dirt: { slot: 'desert_gravel', tint: [1.05, 1.0, 0.9] },
         sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
         rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
       },
