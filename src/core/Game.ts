@@ -370,6 +370,8 @@ export class Game {
   pixelRatioOverride: number | null = null;
   /** The WebGL renderer string (unmasked when allowed), for the starting quality and the debug overlay. */
   gpuName = '';
+  /** `settings.quality` was suggested for the GPU this launch (`suggestedQuality`), not chosen by the player. */
+  private qualitySuggested = false;
   /** Play the campaign's camera flyover at mission start (off with `?intro=0`). */
   introEnabled = true;
   get players(): PlayerState[] {
@@ -563,6 +565,7 @@ export class Game {
       this.postfx.setQuality(this.softwareFallback ? 'low' : this.settings.quality);
       this.qualityGovernor = new QualityGovernor(this);
       if (this.softwareFallback) this.qualityGovernor.setUserQuality('low');
+      else if (this.qualitySuggested) this.qualityGovernor.allowProbe();
     } else {
       const noop = (): void => {};
       const proxy = new Proxy({}, { get: () => noop });
@@ -672,6 +675,7 @@ export class Game {
     // Automated captures (trailers, benches, E2E: `navigator.webdriver`) keep the saved preset, high by default.
     if (!this.settings.qualityChosen && !this.softwareFallback && !navigator.webdriver) {
       this.settings.quality = suggestedQuality(this.gpuName);
+      this.qualitySuggested = true;
     }
     this.camera = new RTSCamera(this.renderer.domElement, this.settings.mapSize);
     this.camera.setKeymap(this.settings.hotkeys);
