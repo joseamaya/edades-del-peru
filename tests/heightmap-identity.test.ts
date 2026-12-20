@@ -37,7 +37,7 @@ const EXPECTED: Record<string, string> = {
   // terraces, the river with its ford, the quebrada and the Recuay camp keep their heights.
   moche: '96094d2c7857fe357fe5543cee4cbb5bd5962d46d486284a055002b9e822a104',
   // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
-  tambotoco: 'fb5199882fb108d09b30ab78bc25519017e8952097b836fa83963d4d6b91461b',
+  tambotoco: '7fb149f41c386e3d14dfea54b98ee0e97bce831dbbeadb4e6b35d3049beff93c',
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
   // their authored shape, and the quebradas' beds stay above the water (no pond between capital and Conchopata).
   wari: 'af693ed149bdcaea3da7f97c6582c2233a1dc23a3d54b6ecd51c7a38b133b2aa',

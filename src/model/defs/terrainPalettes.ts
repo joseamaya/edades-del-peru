@@ -185,6 +185,9 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     bands: { valley: '#6b7444', slope: '#8f8660', loma: '#a09368', summit: '#c8c0aa' },
     textureMix: 0.82,
     foliage: [0.94, 1.03, 0.9],
+    // Olive puna and a green-yellow valley floor: ungraded, the ichu and the valley grass washed out to cream,
+    // almost snow, under the morning haze.
+    grade: { saturation: 1.1, balance: [0.92, 1.0, 0.8] },
     // E7: the 1920 captures exposed large turf patches around the hamlet; soften the macro/AO blend
     // here instead of changing the shared terrain look for every campaign.
     macro: { blend: 0.45, ao: 0.45, contrast: 1.06 },

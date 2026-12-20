@@ -57,7 +57,7 @@ describe('Los hijos de Tambotoco', () => {
     const site = getAuthoredSite(TAMBOTOCO.layout?.site?.id);
     expect(site?.id).toBe('tambotoco_site');
     expect(site?.heightField?.worldSize).toBe(320);
-    expect(site?.heightField?.size).toBe(161);
+    expect(site?.heightField?.size).toBe(321);
     expect(site?.heightField?.ground?.size).toBe(128);
     expect(site?.heritageProxies.map((p) => p.id)).toEqual(['tambotoco_huanacaure', 'tambotoco_inticancha']);
     expect(site?.heritageSince).toEqual({ tambotoco_inticancha: 'inticancha' });
