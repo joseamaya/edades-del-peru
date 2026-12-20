@@ -1573,8 +1573,11 @@ export class RuntimeController {
   /** Apply a preset to the renderer without touching the saved settings (governor). */
   applyQualityPreset(q: GameSettings['quality']): void {
     this.game.postfx.setQuality(q);
-    this.game.terrain?.setLowDetail(q === 'low');
-    this.game.water?.setLowDetail(q === 'low');
+    // Medium keeps the full resolution and the bloom but takes low's terrain and water shaders: before, it only
+    // softened the bloom and the shadow map and cost the same as high (27 ms against 27 on the Caral opening,
+    // Intel UHD 770), so a governor step from high to medium bought nothing.
+    this.game.terrain?.setLowDetail(q !== 'high');
+    this.game.water?.setLowDetail(q !== 'high');
     this.game.sky?.setShadowMapSize(SHADOW_MAP_SIZE[q]);
     // A new map size disposes the map; if the game is paused nothing else will re-flag the pass and the
     // world would render unshadowed until it resumes.
@@ -1606,7 +1609,9 @@ export class RuntimeController {
   shouldRenderWaterRefraction(): boolean {
     // `__noWaterRefraction` isolates the water pass for the scene bench (#447); `__directRender` skips it too.
     if ((window as unknown as { __noWaterRefraction?: boolean }).__noWaterRefraction) return false;
-    return this.game.postfx.cinematicEnabled && this.getAppliedQuality() !== 'low';
+    // High only: the pass re-draws the whole scene (about 9 ms of a 36 ms late view on an integrated GPU, even every
+    // second frame), and it is what kept medium at high's cost.
+    return this.game.postfx.cinematicEnabled && this.getAppliedQuality() === 'high';
   }
 
   /**
