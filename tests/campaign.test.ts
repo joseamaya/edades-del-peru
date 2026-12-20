@@ -971,7 +971,8 @@ describe('campaign educational content', () => {
 
     const tambotoco = mission('m_tambotoco');
     expect(tambotoco.allowedUnits).toEqual([UnitKind.SOLDIER, UnitKind.MUSKETEER]);
-    expect(tambotoco.allowedTechs).toEqual([]);
+    // The ayllus learn only in the communal store: Mama Huaco's staffs and the valley's andenes.
+    expect(tambotoco.allowedTechs).toEqual(['ayar_varas', 'killke_andenes']);
 
     const junta = mission('m_junta_cusco');
     expect(junta.allowedUnits).not.toContain(UnitKind.RIFLEMAN);
