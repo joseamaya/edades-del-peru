@@ -392,7 +392,9 @@ const BATTLE_STAGES = {
   // Carmenca, authored at (139, 142) on 256 m and stretched onto the 320 m pilot map.
   m5_yahuar_pampa: { triggers: ['t_acceso', 't_oeste'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
   // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
-  m3_moche_recuay: { triggers: ['t_templo'], seconds: 20 },
+  // The Recuay party on the highland route. 't_templo' brought the battle until #798 moved the waves out of
+  // the temple acts; since then it raised no men and the view framed the map corner (0, 0).
+  m3_moche_recuay: { triggers: ['t_frontera'], seconds: 20 },
   m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
   m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },
@@ -565,6 +567,10 @@ try {
           t += 0.05;
         }
         const fresh = [...g.units.values()].filter((u) => !before.has(u.id) && !u.dead);
+        // Without men the centroid is the map corner and the bench would measure an empty view as the battle.
+        if (!battle.focus && fresh.length === 0) {
+          throw new Error(`battle triggers ${battle.triggers.join(', ')} raised no units in ${mission}`);
+        }
         p = battle.focus ?? {
           x: fresh.reduce((sum, u) => sum + u.pos.x, 0) / Math.max(1, fresh.length),
           z: fresh.reduce((sum, u) => sum + u.pos.z, 0) / Math.max(1, fresh.length),

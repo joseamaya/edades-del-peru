@@ -563,15 +563,24 @@ export class TreeInstances {
 
   dispose(): void {
     this.disposed = true;
+    // `InstancedMesh.dispose` frees the instance buffers only; geometry and materials are released apart.
     this.trunkMesh.geometry.dispose();
+    this.trunkMesh.dispose();
     this.trunkMesh.removeFromParent();
     for (const variant of VARIANTS) {
       this.canopyMesh[variant].geometry.dispose();
+      this.canopyMesh[variant].dispose();
       this.canopyMesh[variant].removeFromParent();
     }
     this.materials.forEach((m) => m.dispose());
+    // Kit geometry and materials are session-cached by the loader; only the meshes are ours.
     for (const kit of [...this.kits.values()].flat()) {
-      kit.meshes.forEach((parts) => parts.forEach((mesh) => mesh.removeFromParent()));
+      kit.meshes.forEach((parts) =>
+        parts.forEach((mesh) => {
+          mesh.dispose();
+          mesh.removeFromParent();
+        }),
+      );
     }
     this.kits.clear();
   }

@@ -724,7 +724,10 @@ ${FOW_DIM_GLSL}
           heightSum = max(1e-4, heightSum);
 
           vec3 geometricNormal = normalize(vNormal);
-          float rockTriplanarWeight = smoothstep(mix(0.40, 0.12, rockSlope), mix(0.52, 0.3, rockSlope), slope);
+          // \`rockSlope\` widens the triplanar band to most hillsides (rock shows from about 20 degrees). Low
+          // quality keeps it to the cliffs, where the planar projection visibly stretches, and no further.
+          float triplanarReach = rockSlope * terrainDetail;
+          float rockTriplanarWeight = smoothstep(mix(0.40, 0.12, triplanarReach), mix(0.52, 0.3, triplanarReach), slope);
           vec3 groundNear = vec3(0.0);
           vec3 groundFar = vec3(0.0);
           float aoNear = 0.0;
@@ -820,7 +823,7 @@ ${FOW_DIM_GLSL}
           vec3 rockTriplanarNormal = vec3(0.0);
           float rockTriplanarBlend = 0.0;
           float rockWeight = w[3] + w[8];
-          if (flatNormals < 0.5 && layersReady > 0.5 && rockTriplanarWeight > 0.001 && rockWeight > 0.001) {
+          if (terrainDetail > 0.5 && flatNormals < 0.5 && layersReady > 0.5 && rockTriplanarWeight > 0.001 && rockWeight > 0.001) {
             rockTriplanarNormal = triplanarNormal(w[8] > w[3] ? 8.0 : 3.0, vWorldPos, geometricNormal, 0.075);
             rockTriplanarBlend = rockTriplanarWeight * rockWeight;
           }
@@ -1280,7 +1283,10 @@ ${FOW_DIM_GLSL}
     if (mode !== 'clear') this.rocks?.hideWithin(bounds, distance, radius);
   }
 
-  /** Low quality samples one texture scale and skips triplanar rock. */
+  /**
+   * Low quality samples one texture scale, keeps the triplanar rock albedo to the cliffs (not the hillsides a
+   * site's `rockSlope` widens it to) and skips the triplanar rock normal.
+   */
   setLowDetail(low: boolean): void {
     const mat = this.mesh.material as THREE.ShaderMaterial;
     mat.uniforms.terrainDetail.value = low ? 0 : 1;

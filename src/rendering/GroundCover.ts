@@ -15,6 +15,7 @@ import grassCardsUrl from '../assets/textures/cover/caral_grass_cards.webp?url';
 import { FOW_DIM_GLSL } from './fowGlsl';
 import { applyFow, type FowUniforms } from './FowMaterial';
 import { KIT_SHRUB_FORMS, loadKitModel, type KitModel } from './vegetationKit';
+import { getTerrainNoiseTexture, TERRAIN_NOISE_GLSL } from './terrainNoise';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -148,6 +149,10 @@ export class GroundCover {
   private lastPicks: Map<CoverLayer, PickedChunk[]> | null = null;
   /** Kit shrubs draw their LOD0 (camera low enough), see `KIT_NEAR_HEIGHT`. */
   private kitNear = false;
+  /** Low quality keeps the kit shrubs on their far LOD at any height. */
+  private lowDetail = false;
+  /** The fade ring shared with the kit shrub materials (`applyKitFade`). */
+  private readonly kitFade: KitFade;
   private disposed = false;
 
   constructor(
@@ -169,6 +174,7 @@ export class GroundCover {
     this.instanceBudget = GROUND_COVER_INSTANCE_BUDGET;
     this.fadeStart = terrain.size * FADE_START;
     this.fadeEnd = terrain.size * FADE_END;
+    this.kitFade = { start: this.fadeStart, end: this.fadeEnd };
     this.cards = profile.vegetation.coverStyle === 'caral';
     if (this.cards) {
       const map = new THREE.TextureLoader().load(grassCardsUrl);
@@ -293,6 +299,7 @@ export class GroundCover {
     const capacity = layer.entries.length;
     const make = (part: { geometry: THREE.BufferGeometry; material: THREE.Material }, name: string) => {
       applyFow(part.material, this.fow);
+      applyKitFade(part.material, this.kitFade);
       const mesh = new THREE.InstancedMesh(part.geometry, part.material, capacity);
       mesh.name = name;
       mesh.castShadow = false;
@@ -317,7 +324,7 @@ export class GroundCover {
       const wet = this.terrain.getMoisture(p.x, p.z) >= WET_SHRUB;
       formOf[i] = Math.min(forms.length - 1, (wet ? 1 : 0) ^ (flip ? 1 : 0));
     }
-    const contactMaterial = contactShadowMaterial();
+    const contactMaterial = contactShadowMaterial(this.fadeStart, this.fadeEnd);
     this.contactMaterials.push(contactMaterial);
     const contact = new THREE.InstancedMesh(contactShadowGeometry(), contactMaterial, capacity);
     contact.name = 'cover_contact_shadow';
@@ -352,7 +359,8 @@ export class GroundCover {
     const height = cam.y - this.terrain.getHeight(cam.x, cam.z);
     if (height < KIT_NEAR_HEIGHT) this.kitNear = true;
     else if (height > KIT_FAR_HEIGHT) this.kitNear = false;
-    let key = this.kitNear ? 'near|' : 'far|';
+    const kitNear = this.kitNear && !this.lowDetail;
+    let key = kitNear ? 'near|' : 'far|';
     const picks = new Map<CoverLayer, PickedChunk[]>();
     for (const layer of this.layers.values()) {
       const picked: PickedChunk[] = [];
@@ -361,7 +369,7 @@ export class GroundCover {
         const dist = Math.hypot(chunk.cx - cam.x, chunk.cz - cam.z);
         if (dist > reach) continue;
         if (!this.frustum.intersectsBox(chunk.box)) continue;
-        picked.push({ chunk, near: layer.kit !== undefined && this.kitNear });
+        picked.push({ chunk, near: layer.kit !== undefined && kitNear });
         key += `${c},`;
       }
       key += '|';
@@ -408,6 +416,7 @@ export class GroundCover {
         uCoverTime: this.timeUniform,
         uCoverShadeHeight: { value: shadeHeight },
         uCoverCards: { value: cards ? 1 : 0 },
+        terrainNoise: { value: getTerrainNoiseTexture() },
         uCoverMap: { value: cards ? this.grassMap : null },
         uCoverFadeStart: { value: this.fadeStart },
         uCoverFadeEnd: { value: this.fadeEnd },
@@ -433,26 +442,9 @@ export class GroundCover {
         varying float vCoverFade;
         varying vec2 vCoverUv;
 
-        // The terrain shader's value noise (Terrain.ts), so a tuft picks the dry texture on the same dry
-        // meadow patches the ground paints.
-        float coverHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float coverNoise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(coverHash(i), coverHash(i + vec2(1.0, 0.0)), f.x),
-                     mix(coverHash(i + vec2(0.0, 1.0)), coverHash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        float coverFbm(vec2 p) {
-          float v = 0.0;
-          float a = 0.5;
-          for (int i = 0; i < 5; i++) {
-            v += a * coverNoise(p);
-            p *= 2.1;
-            a *= 0.5;
-          }
-          return v;
-        }
+        // The terrain shader's own noise (terrainNoise.ts, sampled the same way as Terrain.ts), so a tuft picks
+        // the dry texture on the same dry meadow patches the ground paints.
+${TERRAIN_NOISE_GLSL}
 
         void main() {
           vec3 transformed = position;
@@ -468,8 +460,8 @@ export class GroundCover {
             // Atlas of four tufts (2x2): 0 lush, 1 green with dry tips, 2 straw, 3 short grama.
             vec2 root = instanceMatrix[3].xz;
             float pick = fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453);
-            float patchDry = coverFbm(root * 0.035 + 31.0);
-            float fineDry = coverFbm(root * 0.16 + 5.0);
+            float patchDry = fbm(root * 0.035 + 31.0);
+            float fineDry = fbm(root * 0.16 + 5.0);
             float dryness = smoothstep(0.42, 0.72, patchDry + (fineDry - 0.5) * 0.35);
             float tile = pick < 0.18 ? 3.0 : (pick < 0.45 ? 1.0 : 0.0);
             if (dryness > 0.2 + pick * 0.6) tile = pick < 0.3 ? 1.0 : 2.0;
@@ -540,6 +532,14 @@ export class GroundCover {
     return material;
   }
 
+  /** Low quality: the kit shrubs stay on their far LOD (a few hundred triangles) however close the camera. */
+  setLowDetail(low: boolean): void {
+    if (this.lowDetail === low) return;
+    this.lowDetail = low;
+    // Re-upload on the next cull: the LOD of every picked chunk changes.
+    this.cullKey = '';
+  }
+
   setEnabled(on: boolean): void {
     this.enabled = on;
     this.group.visible = on;
@@ -598,13 +598,21 @@ export class GroundCover {
 
   dispose(): void {
     this.disposed = true;
+    // `InstancedMesh.dispose` frees the instance buffers only; geometry and materials are released apart.
     for (const { mesh, kit } of this.layers.values()) {
       mesh.geometry.dispose();
+      mesh.dispose();
       mesh.removeFromParent();
       if (!kit) continue;
       // Kit geometry and materials are session-cached by the loader; only the meshes are ours.
-      for (const form of kit.forms) form.lods.flat().forEach((m) => m.removeFromParent());
+      for (const form of kit.forms) {
+        form.lods.flat().forEach((m) => {
+          m.dispose();
+          m.removeFromParent();
+        });
+      }
       kit.contact.geometry.dispose();
+      kit.contact.dispose();
       kit.contact.removeFromParent();
     }
     this.contactMaterials.forEach((m) => m.dispose());
@@ -841,26 +849,99 @@ function contactShadowGeometry(): THREE.BufferGeometry {
 }
 
 /** Soft dark disc: grounds a shrub that casts no shadow-map shadow (the cover stays out of that pass). */
-function contactShadowMaterial(): THREE.ShaderMaterial {
+function contactShadowMaterial(fadeStart: number, fadeEnd: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
+    uniforms: { uContactFadeStart: { value: fadeStart }, uContactFadeEnd: { value: fadeEnd } },
     vertexShader: `
+      uniform float uContactFadeStart;
+      uniform float uContactFadeEnd;
       varying vec2 vContactUv;
+      varying float vContactFade;
       void main() {
         vContactUv = uv;
-        gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        float dist = distance((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, cameraPosition.xz);
+        vContactFade = 1.0 - smoothstep(uContactFadeStart, uContactFadeEnd, dist);
+        gl_Position = projectionMatrix * viewMatrix * world;
+        if (dist > uContactFadeEnd) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       }`,
     fragmentShader: `
       varying vec2 vContactUv;
+      varying float vContactFade;
       void main() {
         float r = length(vContactUv * 2.0 - 1.0);
-        float a = 0.42 * (1.0 - smoothstep(0.15, 1.0, r));
+        float a = 0.42 * (1.0 - smoothstep(0.15, 1.0, r)) * vContactFade;
         if (a < 0.004) discard;
         gl_FragColor = vec4(0.0, 0.0, 0.0, a);
       }`,
   });
+}
+
+/** The distance band over which the kit shrubs dither out, as the procedural cover does (`FADE_START`..`FADE_END`). */
+export interface KitFade {
+  start: number;
+  end: number;
+}
+
+const kitFadePatched = new WeakSet<THREE.Material>();
+
+/**
+ * Fade a kit shrub material out by each instance's distance, with the same dither as the procedural cover.
+ * Without it the shrubs were uploaded per 24 m chunk and popped in and out a whole patch at a time at the
+ * edge of the ring. The kit materials are cached for the session, so the band is read through
+ * `userData.kitFade` and a later match rebinds it (as `applyFow` does).
+ */
+export function applyKitFade(material: THREE.Material, fade: KitFade): void {
+  material.userData.kitFade = fade;
+  if (kitFadePatched.has(material)) return;
+  kitFadePatched.add(material);
+  const bound = (): KitFade => material.userData.kitFade as KitFade;
+  const previous = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previous.call(material, shader, renderer);
+    shader.uniforms.uKitFadeStart = {
+      get value() {
+        return bound().start;
+      },
+    };
+    shader.uniforms.uKitFadeEnd = {
+      get value() {
+        return bound().end;
+      },
+    };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uKitFadeStart;\nuniform float uKitFadeEnd;\nvarying float vKitFade;',
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+  #ifdef USE_INSTANCING
+    float kitDist = distance((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, cameraPosition.xz);
+  #else
+    float kitDist = distance((modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, cameraPosition.xz);
+  #endif
+  vKitFade = 1.0 - smoothstep(uKitFadeStart, uKitFadeEnd, kitDist);
+  if (kitDist > uKitFadeEnd) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vKitFade;')
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+  if (vKitFade < 0.999) {
+    float kitDither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    if (kitDither > vKitFade) discard;
+  }`,
+      );
+  };
+  const previousKey = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${previousKey()}|kit-fade`;
+  material.needsUpdate = true;
 }

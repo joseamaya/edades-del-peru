@@ -30,16 +30,33 @@ const patched = new WeakSet<THREE.Material>();
  * keep their alpha and rely on the same RGB dimming.
  */
 export function applyFow(material: THREE.Material, u: FowUniforms): void {
+  // The uniforms are per match, but some materials outlive it: the vegetation kits and shared GLBs are
+  // cached for the session. Rebinding is all a later match needs: the shader reads the current binding.
+  material.userData.fow = u;
   // A second patch would declare the varyings twice and break the shader (a group can be decorated
-  // again when its kit model arrives). The uniforms are per match, so the first one wins.
+  // again when its kit model arrives).
   if (patched.has(material)) return;
   patched.add(material);
   const previous = material.onBeforeCompile;
+  const bound = (): FowUniforms => material.userData.fow as FowUniforms;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
-    shader.uniforms.fowMap = u.fowMap;
-    shader.uniforms.fowEnabled = u.fowEnabled;
-    shader.uniforms.fowMapSize = u.mapSize;
+    // Live views of the current binding, so a compiled program follows a rebind without recompiling.
+    shader.uniforms.fowMap = {
+      get value() {
+        return bound().fowMap.value;
+      },
+    };
+    shader.uniforms.fowEnabled = {
+      get value() {
+        return bound().fowEnabled.value;
+      },
+    };
+    shader.uniforms.fowMapSize = {
+      get value() {
+        return bound().mapSize.value;
+      },
+    };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vFowWorld;')
       .replace(
@@ -65,7 +82,6 @@ export function applyFow(material: THREE.Material, u: FowUniforms): void {
   // two fow materials with different shader hooks do not share a compiled program.
   const previousKey = material.customProgramCacheKey.bind(material);
   material.customProgramCacheKey = () => `${previousKey()}|fow-v2`;
-  material.userData.fow = u;
   material.needsUpdate = true;
 }
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GroundCover } from '../src/rendering/GroundCover';
 import { farGeometryFor, rigLodReady, setRigFar, RIG_LOD_RATIO } from '../src/rendering/rigLod';
 import { MAP_PROFILES } from '../src/model/defs/profiles';
@@ -79,6 +79,45 @@ describe('ground cover culling', () => {
     expect(Array.from(meshB.instanceColor!.array.slice(0, n))).toEqual(
       Array.from(meshA.instanceColor!.array.slice(0, n)),
     );
+  });
+});
+
+describe('ground cover teardown', () => {
+  it('frees every instanced mesh, so a restarted match does not leak instance buffers', () => {
+    const c = cover();
+    const meshes: THREE.InstancedMesh[] = [];
+    c.group.traverse((o) => {
+      if ((o as THREE.InstancedMesh).isInstancedMesh) meshes.push(o as THREE.InstancedMesh);
+    });
+    expect(meshes.length).toBeGreaterThan(0);
+    const freed = new Set<THREE.InstancedMesh>();
+    for (const mesh of meshes) mesh.addEventListener('dispose', () => freed.add(mesh));
+    c.dispose();
+    expect(freed.size).toBe(meshes.length);
+  });
+});
+
+describe('ground cover dryness', () => {
+  it('reads the terrain noise at the meadow frequencies, so straw tufts sit on the dry patches', async () => {
+    const { TERRAIN_NOISE_GLSL } = await import('../src/rendering/terrainNoise');
+    const caralLike = { ...profile, vegetation: { ...profile.vegetation, coverStyle: 'caral' as const } };
+    // The grass atlas loads through the DOM; the shader is all this test reads.
+    const load = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(new THREE.Texture());
+    const c = new GroundCover(terrain, caralLike, 7, { isExcluded: () => false }, fow);
+    const shaders = new Set<string>();
+    c.group.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (m?.vertexShader?.includes('patchDry')) shaders.add(m.vertexShader);
+    });
+    expect(shaders.size).toBeGreaterThan(0);
+    for (const vs of shaders) {
+      expect(vs).toContain(TERRAIN_NOISE_GLSL);
+      // The same patches as the ground's meadow block in Terrain.ts.
+      expect(vs).toContain('fbm(root * 0.035 + 31.0)');
+      expect(vs).toContain('fbm(root * 0.16 + 5.0)');
+    }
+    c.dispose();
+    load.mockRestore();
   });
 });
 

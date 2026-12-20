@@ -120,6 +120,8 @@ export class Water {
       riverSpeed: { value: 1 },
       flowSize: { value: 1 },
       seaDetail: { value: 0 },
+      // 0 on low quality: the sea keeps its look but drops the wind-ripple normals (`setLowDetail`).
+      waterDetail: { value: 1 },
       /** Where the river meets the sea (x, z) and whether it has a silt plume (z of the vector: 1 on). */
       riverMouth: { value: new THREE.Vector3(0, 0, 0) },
     };
@@ -221,6 +223,7 @@ export class Water {
         uniform float riverSpeed;
         uniform float flowSize;
         uniform float seaDetail;
+        uniform float waterDetail;
         uniform vec3 riverMouth;
         uniform float waveHeight;
         varying vec3 vWorldPos;
@@ -257,16 +260,23 @@ export class Water {
           vec2 fi = floor(fp);
           vec2 ff = fp - fi;
           float fmax = flowSize - 1.0;
-          vec4 f00 = texture2D(flowMap, (clamp(fi, 0.0, fmax) + 0.5) / flowSize);
-          vec4 f10 = texture2D(flowMap, (clamp(fi + vec2(1.0, 0.0), 0.0, fmax) + 0.5) / flowSize);
-          vec4 f01 = texture2D(flowMap, (clamp(fi + vec2(0.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
-          vec4 f11 = texture2D(flowMap, (clamp(fi + vec2(1.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
+          // A map without a river skips the four float fetches (the sea and lagoons of most maps).
+          vec4 f00 = vec4(0.0);
+          vec4 f10 = vec4(0.0);
+          vec4 f01 = vec4(0.0);
+          vec4 f11 = vec4(0.0);
+          if (useRiver > 0.5) {
+            f00 = texture2D(flowMap, (clamp(fi, 0.0, fmax) + 0.5) / flowSize);
+            f10 = texture2D(flowMap, (clamp(fi + vec2(1.0, 0.0), 0.0, fmax) + 0.5) / flowSize);
+            f01 = texture2D(flowMap, (clamp(fi + vec2(0.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
+            f11 = texture2D(flowMap, (clamp(fi + vec2(1.0, 1.0), 0.0, fmax) + 0.5) / flowSize);
+          }
           vec4 flowS = mix(mix(f00, f10, ff.x), mix(f01, f11, ff.x), ff.y);
           // The river's own look runs past the coastline and fades into the sea over 30 m (an estuary), instead
           // of stopping at the waterline in a straight seam.
           float estuary = 1.0 - smoothstep(0.0, 30.0, -vCoastDist);
           float river = useRiver * flowS.b * mix(1.0 - vSea, mix(1.0, estuary, vSea), step(0.001, seaDetail));
-          if (seaDetail > 0.0) {
+          if (seaDetail > 0.0 && waterDetail > 0.5) {
             // The swell's own slope (the vertex displacement, differentiated) plus two octaves of wind ripples:
             // the 6 m grid's flat facets read as pale and dark polygons.
             vec2 q = vLocal;
@@ -302,7 +312,10 @@ export class Water {
             rh = riverRipple(rq, rt);
             float hs = (riverRipple(rq + vec2(0.35, 0.0), rt) - rh) / 0.35;
             float ht = (riverRipple(rq + vec2(0.0, 0.12), rt) - rh) / 0.12;
-            vec2 gw = vec2(hs * dX.x + ht * dX.y, hs * dZ.x + ht * dZ.y) * 0.3;
+            // Where the nearest centreline jumps (across a tight bend), the river coordinates tear between two
+            // texels and the chain rule turns that into a wall of slope: drop the ripple there instead.
+            float seamless = 1.0 - smoothstep(4.0, 10.0, max(length(dX), length(dZ)));
+            vec2 gw = vec2(hs * dX.x + ht * dX.y, hs * dZ.x + ht * dZ.y) * 0.3 * seamless;
             N = normalize(mix(N, normalize(vec3(-gw.x, 1.0, -gw.y)), river));
           }
           vec3 V = normalize(cameraPosition - vWorldPos);
@@ -502,6 +515,11 @@ export class Water {
   setFog(color: string, density: number): void {
     (this.uniforms.fogColor.value as THREE.Color).set(color);
     this.uniforms.fogDensity.value = density * this.fogScale;
+  }
+
+  /** Low quality keeps the water's colours and foam but drops the detailed sea's wind-ripple normals. */
+  setLowDetail(low: boolean): void {
+    this.uniforms.waterDetail!.value = low ? 0 : 1;
   }
 
   /** Enable or disable screen-space refraction (samples `refractionRT`). */
