@@ -158,9 +158,11 @@ import {
 import {
   TAMBOTOCO_GROUND,
   TAMBOTOCO_GROUND_SIZE,
+  TAMBOTOCO_GROUND_VARIANT,
   TAMBOTOCO_HEIGHTMAP,
   TAMBOTOCO_HEIGHTMAP_SIZE,
   TAMBOTOCO_HEIGHTMAP_WORLD_SIZE,
+  TAMBOTOCO_ROCKS,
   TAMBOTOCO_STREAM_HALF_WIDTH,
   TAMBOTOCO_STREAM_PATH,
 } from './tambotocoHeightmap';
@@ -1808,7 +1810,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       size: TAMBOTOCO_HEIGHTMAP_SIZE,
       worldSize: TAMBOTOCO_HEIGHTMAP_WORLD_SIZE,
       heights: TAMBOTOCO_HEIGHTMAP,
-      ground: { size: TAMBOTOCO_GROUND_SIZE, weights: TAMBOTOCO_GROUND },
+      ground: { size: TAMBOTOCO_GROUND_SIZE, weights: TAMBOTOCO_GROUND, variant: TAMBOTOCO_GROUND_VARIANT },
+      rocks: TAMBOTOCO_ROCKS,
       river: { path: TAMBOTOCO_STREAM_PATH, halfWidth: TAMBOTOCO_STREAM_HALF_WIDTH },
       fords: [{ z: 122, halfWidth: 10 }],
     },
@@ -1842,11 +1845,41 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'cusco_valley',
       pbr: { grass: 'puna_grass', dirt: 'dirt', sand: 'sand', rock: 'rock', snow: 'snow' },
-      flatNormals: true,
+      // The Cusco valley as in Caral: ichu on the puna (the base grass), the irrigated valley floor and the
+      // stream's banks green (Poly Haven CC0, terrain-textures.json), scree gravel on Huanacaure and at the
+      // hills' foot, cobbles in the stream and the gullies, layered grey rock on the crests and steep faces.
+      variants: {
+        grass: { slot: 'caral_grass', tint: [0.95, 1.0, 0.9] },
+        dirt: { slot: 'desert_gravel', tint: [1.0, 1.0, 1.0] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
+      // Relief shading as in Caral: gullies and crests on the hills, rock on their steep faces, wet banks
+      // along the stream and the valley grass broken into green, dry and bare patches.
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the hills' grey stone.
+      rockTint: [0.84, 1.0, 0.96],
+      flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
       moisture: { valleyHeight: 6.4, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
-      water: { deep: '#2c4748', shallow: '#4e6b65', sheen: 0.1, foam: 0.08, fog: 0.22, refraction: 0.15, grid: 64 },
+      // The stream off Huanacaure: a clear, cold mountain stream, green-grey over its cobbles.
+      water: {
+        deep: '#2c4748',
+        shallow: '#4e6b65',
+        sheen: 0.1,
+        foam: 0.08,
+        fog: 0.22,
+        refraction: 0.15,
+        grid: 64,
+        river: {
+          path: TAMBOTOCO_STREAM_PATH,
+          halfWidth: TAMBOTOCO_STREAM_HALF_WIDTH,
+          deep: '#28453f',
+          shallow: '#6f8a78',
+          speed: 1.2,
+        },
+      },
     },
   },
 };

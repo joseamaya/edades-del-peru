@@ -187,7 +187,7 @@ describe('authored campaign sites', () => {
     expect(site.scale).toBe(0.7);
     expect(site.anchor).toEqual({ x: 170, z: 170 });
     expect(site.heightField?.worldSize).toBe(320);
-    expect(site.heightField?.size).toBe(161);
+    expect(site.heightField?.size).toBe(321);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.river?.halfWidth).toBe(3.5);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['tambotoco_huanacaure', 'tambotoco_inticancha']);

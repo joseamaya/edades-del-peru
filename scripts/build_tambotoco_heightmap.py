@@ -6,6 +6,11 @@ to the Cusco valley in the north-east, with the huaca of Huanacaure on the pass 
 them. That is the real direction: Pacaritambo lies south-south-west of Cusco
 (Sarmiento ch. XI; Bauer 1991). Real distances are not to scale; the sequence is
 (docs/design/tambotoco-model-mission.md).
+
+The route, the pads, the hamlets, the fields, the acequia and the stream keep their authored shapes; the
+Huanacaure massif, the Pacaritambo ridge and the hills that frame the valley gain real relief (spurs,
+gullies, scree) and the ground paint follows it, as in Caral. Edit this script, never
+`src/model/defs/tambotocoHeightmap.ts`.
 """
 
 from __future__ import annotations
@@ -14,11 +19,14 @@ import base64
 import math
 from pathlib import Path
 
+import numpy as np
+
+import terrain_lib
 from reencode_heightmaps import reencode_file
 
 SIZE = 320
-# Painted ground is sampled every 2.5 m; the heightfield keeps a 2 m grid.
-N = SIZE // 2 + 1
+# Painted ground is sampled every 2.5 m; the heightfield keeps a 1 m grid, fine enough for the relief.
+N = SIZE + 1
 GROUND_SIZE = 128
 WATER = 2.2
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,9 +189,10 @@ def ground(x: float, z: float) -> tuple[float, float, float, float]:
     high = smoothstep(8.0, 15.0, h)
     mottle = 0.8 + 0.4 * (0.5 + 0.5 * math.sin(x * 0.12 + 1.2) * math.sin(z * 0.1 + 0.5))
 
-    grass = (valley * 1.0 + 0.18) * mottle
-    dirt = road * 0.55 + cave * 0.45 + hill * 0.2
-    sand = (1.0 - valley) * 0.5
+    # Off the valley floor the dry puna is ichu over ochre earth, not sand: sand is the stream's alone.
+    grass = (valley * 1.0 + 0.18 + (1.0 - valley) * 0.32) * mottle
+    dirt = road * 0.55 + cave * 0.45 + hill * 0.2 + (1.0 - valley) * 0.26 * (1.6 - mottle)
+    sand = 0.0
     rock = high * 1.15 + hill * 0.45 + cave * 0.3
     d = stream_distance(x, z)
     bar = (1.0 - smoothstep(3.0, 8.0, abs(z - FORD_Z))) * (1.0 - smoothstep(8.0, 12.0, d))
@@ -202,33 +211,294 @@ def ground(x: float, z: float) -> tuple[float, float, float, float]:
     return grass / total, dirt / total, sand / total, rock / total
 
 
-def main() -> None:
-    values = []
-    for iz in range(N):
-        z = iz * SIZE / (N - 1)
-        for ix in range(N):
-            x = ix * SIZE / (N - 1)
-            values.append(round(height(x, z) * 1000.0))
+# Deepest gully the erosion may cut and highest fan it may build (metres).
+MAX_CUT = 2.2
+MAX_FILL = 0.9
+# Mission points the relief leaves as authored (tambotocoLayout.ts / m_tambotoco.ts): the start and the
+# cave mouth, Tambo Quiro, the huaca and the defended ring, Matahua, the valley sortie, the hamlets, their
+# fields and terraces, Inticancha, the acequia's head, second sector and outlet, and the slab bridge.
+POINTS = [
+    (96.0, 238.0, 10.0),
+    (82.0, 246.0, 8.0),
+    (178.0, 160.0, 12.0),
+    (190.0, 148.0, 10.0),
+    (212.0, 128.0, 10.0),
+    (240.0, 114.0, 9.0),
+    (286.0, 74.0, 9.0),
+    (210.0, 96.0, 9.0),
+    (250.0, 128.0, 9.0),
+    (268.0, 126.0, 9.0),
+    (244.0, 136.0, 11.0),
+    (288.0, 114.0, 11.0),
+    (270.0, 128.0, 8.0),
+    (284.0, 90.0, 8.0),
+    (214.0, 120.0, 8.0),
+    (276.0, 120.0, 6.0),
+    (280.0, 84.0, 14.0),
+]
+# The acequia (m_tambotoco.ts `canal.path`).
+CANAL = [
+    (214.0, 120.0),
+    (220.0, 126.0),
+    (228.0, 130.0),
+    (240.0, 132.0),
+    (252.0, 132.0),
+    (264.0, 128.0),
+    (274.0, 120.0),
+    (280.0, 108.0),
+    (283.0, 96.0),
+    (284.0, 90.0),
+]
+# The mission's roads (m_tambotoco.ts `roads`) and the footpaths between the hamlets (tambotocoLayout.ts).
+ROUTES = [
+    [(92.0, 242.0), (116.0, 224.0), (140.0, 200.0), SITE, MATAHUA, (240.0, 122.0), (240.0, 104.0), (278.0, 96.0)],
+    [SITE, (180.0, 156.0), (196.0, 140.0), (214.0, 132.0), (232.0, 126.0), (240.0, 122.0)],
+    [INTICANCHA, (246.0, 102.0), (236.0, 103.0), (224.0, 104.0)],
+    [INTICANCHA, (266.0, 94.0), (274.0, 88.0), (280.0, 84.0)],
+    [INTICANCHA, (250.0, 108.0), (244.0, 116.0), (240.0, 122.0)],
+]
 
+
+def line_distance(x: float, z: float, line: list[tuple[float, float]]) -> float:
+    return min(_segment(x, z, *line[i], *line[i + 1])[0] for i in range(len(line) - 1))
+
+
+def protect_mask(x: float, z: float) -> tuple[float, float]:
+    """(keep, hills). ``keep`` is 0 where the mission needs the authored shape (the route and the paths, the
+    pads, the hamlets and fields, the acequia and the stream), 1 on open ground. ``hills`` is 1 on the high
+    ground, where real relief belongs."""
+    corridor, _ = route_distance(x, z)
+    route = max(
+        1.0 - smoothstep(10.0, 17.0, corridor),
+        *[1.0 - smoothstep(6.0, 12.0, line_distance(x, z, line)) for line in ROUTES],
+    )
+    pads = max(
+        1.0 - smoothstep(14.0, 22.0, math.hypot(x - CAVE[0], z - CAVE[1])),
+        1.0 - smoothstep(16.0, 24.0, math.hypot(x - TAMBO[0], z - TAMBO[1])),
+        1.0 - smoothstep(20.0, 28.0, math.hypot(x - SITE[0], z - SITE[1])),
+        1.0 - smoothstep(22.0, 30.0, math.hypot(x - INTICANCHA[0], z - INTICANCHA[1])),
+        *[1.0 - smoothstep(14.0, 20.0, math.hypot(x - hx, z - hz)) for hx, hz, _ in HAMLETS],
+        *[1.0 - smoothstep(r, r + 6.0, math.hypot(x - px, z - pz)) for px, pz, r in POINTS],
+    )
+    water = max(
+        1.0 - smoothstep(6.0, 11.0, line_distance(x, z, CANAL)),
+        1.0 - smoothstep(9.0, 14.0, stream_distance(x, z)),
+    )
+    keep = (1.0 - route) * (1.0 - pads) * (1.0 - water)
+    return keep, keep * smoothstep(6.4, 9.6, height(x, z))
+
+
+class Relief:
+    """The authored base heights plus fractal relief and erosion on the high ground, on the 1 m grid."""
+
+    def __init__(self) -> None:
+        coords = np.arange(N) * SIZE / (N - 1)
+        self.base_grid = np.array([[height(x, z) for x in coords] for z in coords])
+        masks = np.array([[protect_mask(x, z) for x in coords] for z in coords])
+        keep = masks[..., 0]
+        hills = masks[..., 1]
+        zz, xx = np.meshgrid(coords, coords, indexing='ij')
+
+        # Huanacaure, the Pacaritambo ridge and the valley's frame: warped ridged noise gives spurs, saddles
+        # and side ravines.
+        wx, wz = terrain_lib.warp(xx / 34.0, zz / 34.0, 0.6, 0.55, seed=131)
+        crests = terrain_lib.ridged(wx, wz, 5, seed=137) - 0.42
+        rough = terrain_lib.fbm(xx / 12.0, zz / 12.0, 4, seed=139)
+        relief = hills * (7.5 * crests + 1.5 * rough)
+        # The valley floor and the saddle country keep a gentle swell: open but not a table.
+        swell = keep * (1.0 - hills) * (
+            0.24 * terrain_lib.fbm(xx / 20.0, zz / 20.0, 3, seed=149) + 0.05 * terrain_lib.fbm(xx / 4.0, zz / 4.0, 2, seed=151)
+        )
+        shaped = self.base_grid + relief + swell
+
+        eroded = terrain_lib.hydraulic_erosion(shaped, 70000, seed=157, spawn=hills + 0.02, radius=2, max_steps=80)
+        eroded = terrain_lib.thermal_erosion(eroded, 1.0, talus=1.1, iterations=12)
+        change = np.clip(eroded - shaped, -MAX_CUT, MAX_FILL)
+        cut = np.minimum(change, 0.0) * terrain_lib.smoothstep(7.0, 9.5, self.base_grid)
+        fill = np.maximum(change, 0.0) * terrain_lib.smoothstep(5.2, 7.5, self.base_grid)
+        # Never below the old floor of the map, and never into the water plane off the stream.
+        floor = np.where(keep > 0.5, WATER + 0.6, 0.8)
+        self.grid = np.maximum(np.minimum(self.base_grid, floor), shaped + (cut + fill) * keep)
+        self.grid = np.maximum(0.8, self.grid)
+
+        self.cell = SIZE / (N - 1)
+        self.slope = terrain_lib.slope(self.grid, self.cell)
+        self.curv = terrain_lib.curvature(self.grid, self.cell, radius=2)
+        self.flow = np.log1p(terrain_lib.flow_accumulation(self.grid))
+        self.hills = hills
+        self.keep = keep
+        self.patches = terrain_lib.smoothstep(-0.25, 0.45, terrain_lib.fbm(xx / 8.0, zz / 8.0, 4, seed=163))
+
+    def _bilinear(self, a: np.ndarray, x: float, z: float) -> float:
+        fx = min(N - 1.001, max(0.0, x / self.cell))
+        fz = min(N - 1.001, max(0.0, z / self.cell))
+        ix, iz = int(fx), int(fz)
+        tx, tz = fx - ix, fz - iz
+        top = a[iz, ix] * (1 - tx) + a[iz, ix + 1] * tx
+        bottom = a[iz + 1, ix] * (1 - tx) + a[iz + 1, ix + 1] * tx
+        return float(top * (1 - tz) + bottom * tz)
+
+    def height(self, x: float, z: float) -> float:
+        return self._bilinear(self.grid, x, z)
+
+    def sample(self, x: float, z: float) -> tuple[float, float, float, float]:
+        return (
+            self._bilinear(self.slope, x, z),
+            self._bilinear(self.curv, x, z),
+            self._bilinear(self.flow, x, z),
+            self._bilinear(self.hills, x, z),
+        )
+
+    def mottle(self, x: float, z: float) -> float:
+        return self._bilinear(self.patches, x, z)
+
+    def protect(self, x: float, z: float) -> float:
+        return self._bilinear(self.keep, x, z)
+
+
+def relief_ground(x: float, z: float, relief: Relief) -> tuple[tuple[float, float, float, float], tuple[float, float, float, float]]:
+    """(weights, variant): grass, dirt, sand, rock weights, and the share of each drawn with the site's
+    variant material (sites.ts `variants`: green valley grass, scree gravel, river cobbles, layered rock)."""
+    grass, dirt, sand, rock = ground(x, z)
+    s, cv, fa, hills = relief.sample(x, z)
+    steep = smoothstep(0.3, 0.8, s)
+    crest = smoothstep(0.03, 0.25, cv)
+    gully = smoothstep(0.03, 0.2, -cv) * smoothstep(1.8, 4.0, fa)
+    keep = relief.protect(x, z)
+    rough = hills
+    # The puna: ichu on the gentle ground, bare rock on the crests and steep faces, gravel and cobbles down
+    # the gullies. The authored high-ground rock gives way to the relief's own.
+    slope_grass = (1.0 - steep) * (1.0 - 0.7 * crest) * (0.7 + 0.5 * relief.mottle(x, z))
+    grass = grass * (1.0 - rough) + rough * slope_grass * 1.1 * (1.0 - gully)
+    rock = rock * (1.0 - rough) + rough * (0.08 + 1.8 * steep + 1.1 * crest) * (1.0 - 0.8 * gully)
+    dirt = dirt * (1.0 - rough) + rough * (0.15 + 0.3 * steep * (1.0 - crest))
+    sand = sand * (1.0 - rough) + rough * 1.2 * gully
+    # Scree and gravel fans at the foot of the hills.
+    foot = smoothstep(0.06, 0.3, hills) * (1.0 - smoothstep(0.45, 0.85, hills))
+    dirt += foot * 0.4
+    rock += foot * 0.2 * steep
+    grass *= 1.0 - 0.35 * foot
+    # Runoff off the hills gathers into shallow washes across the open ground.
+    wash = smoothstep(4.4, 6.6, fa) * (1.0 - rough) * keep
+    sand += wash * 0.8
+    grass *= 1.0 - 0.5 * wash
+    total = max(1e-6, grass + dirt + sand + rock)
+    # Variants. The irrigated valley floor and the stream's banks take the green valley grass; the puna keeps
+    # its ichu. Scree gravel on the hills and at their foot; cobbles in the stream, the gullies and the washes;
+    # layered rock on the hills.
+    valley = valley_mask(x, z)
+    bank = 1.0 - smoothstep(4.0, 14.0, stream_distance(x, z))
+    canal = 1.0 - smoothstep(3.0, 12.0, line_distance(x, z, CANAL))
+    v_grass = min(1.0, (0.85 * valley + 0.6 * bank + 0.5 * canal) * (1.0 - rough))
+    v_dirt = min(1.0, 0.9 * rough + 0.8 * foot)
+    v_sand = min(1.0, 0.95 * rough * gully + 0.9 * wash + 0.9 * (1.0 - smoothstep(2.0, 8.0, stream_distance(x, z))))
+    v_rock = min(1.0, 0.95 * rough + 0.6 * foot)
+    weights = (grass / total, dirt / total, sand / total, rock / total)
+    return weights, (v_grass, v_dirt, v_sand, v_rock)
+
+
+# Rocks: 0 outcrop (a layered slab on the crests and steep faces), 1 boulder, 2 stone (scree, gully beds).
+ROCK_OUTCROP, ROCK_BOULDER, ROCK_STONE = 0, 1, 2
+ROCK_SIZES = {ROCK_OUTCROP: (2.2, 5.0), ROCK_BOULDER: (0.9, 1.8), ROCK_STONE: (0.25, 0.6)}
+
+
+def plan_rocks(relief: Relief) -> list[tuple[float, float, float, int, float]]:
+    """(x, z, size, kind, yaw) in world metres, from the eroded relief, only on open ground."""
+    rng = np.random.default_rng(167)
+    rocks: list[tuple[float, float, float, int, float]] = []
+    step = 2.0
+
+    def size(kind: int) -> float:
+        lo, hi = ROCK_SIZES[kind]
+        return float(lo + (hi - lo) * rng.random() ** 1.6)
+
+    def add(x: float, z: float, kind: int) -> None:
+        if not (1.0 < x < SIZE - 1.0 and 1.0 < z < SIZE - 1.0):
+            return
+        if relief.protect(x, z) < 0.9:
+            return
+        rocks.append((x, z, size(kind), kind, float(rng.random() * math.tau)))
+
+    for gz in np.arange(step / 2, SIZE, step):
+        for gx in np.arange(step / 2, SIZE, step):
+            x = float(gx + (rng.random() - 0.5) * step)
+            z = float(gz + (rng.random() - 0.5) * step)
+            if relief.protect(x, z) < 0.9:
+                continue
+            s, cv, fa, hills = relief.sample(x, z)
+            steep = smoothstep(0.3, 0.8, s)
+            crest = smoothstep(0.03, 0.25, cv)
+            gully = smoothstep(0.03, 0.2, -cv) * smoothstep(1.8, 4.0, fa)
+            foot = smoothstep(0.06, 0.3, hills) * (1.0 - smoothstep(0.45, 0.85, hills))
+            roll = rng.random()
+            if roll < hills * (0.6 * crest + 0.5 * steep) * 0.05:
+                add(x, z, ROCK_OUTCROP)
+                for _ in range(int(rng.integers(1, 4))):
+                    a = rng.random() * math.tau
+                    r = 1.6 + rng.random() * 2.6
+                    add(x + math.cos(a) * r, z + math.sin(a) * r, ROCK_BOULDER)
+            elif roll < hills * (0.2 + steep) * 0.035 + foot * 0.012:
+                add(x, z, ROCK_BOULDER)
+            elif roll < foot * 0.2 + hills * gully * 0.3 + hills * steep * 0.05:
+                for _ in range(int(rng.integers(2, 6))):
+                    add(x + (rng.random() - 0.5) * step, z + (rng.random() - 0.5) * step, ROCK_STONE)
+    return rocks
+
+
+def b64_bytes(data: bytearray) -> str:
+    return base64.b64encode(data).decode('ascii')
+
+
+def main() -> None:
+    relief = Relief()
+    values = [round(float(v) * 1000.0) for v in relief.grid.ravel()]
     raw = bytearray()
     for v in values:
         raw.extend(int(v).to_bytes(2, 'little'))
-    b64 = base64.b64encode(raw).decode('ascii')
+    b64 = b64_bytes(raw)
 
     ground_bytes = bytearray()
+    variant_bytes = bytearray()
+    # 16 levels per channel (steps of 17), as Caral.
     for gz in range(GROUND_SIZE):
         z = (gz + 0.5) * SIZE / GROUND_SIZE
         for gx in range(GROUND_SIZE):
             x = (gx + 0.5) * SIZE / GROUND_SIZE
-            for w in ground(x, z):
-                ground_bytes.append(max(0, min(255, round(w * 255))))
-    ground_b64 = base64.b64encode(ground_bytes).decode('ascii')
+            weights, variant = relief_ground(x, z, relief)
+            levels = [max(0, min(255, round(w * 15) * 17)) for w in weights]
+            # The dominant channel takes the rounding remainder, so every texel's weights still sum to 255.
+            top = max(range(4), key=lambda i: weights[i])
+            levels[top] = max(0, min(255, levels[top] + 255 - sum(levels)))
+            ground_bytes.extend(levels)
+            for v in variant:
+                variant_bytes.append(max(0, min(255, round(v * 15) * 17)))
+
+    rocks = plan_rocks(relief)
+    rock_bytes = bytearray()
+    for rx, rz, rsize, rkind, ryaw in rocks:
+        # 6 bytes a rock: x and z as 16-bit fractions of the map, size in 2.5 cm steps, kind and yaw (64 steps).
+        rock_bytes.extend(min(65535, round(rx / SIZE * 65535)).to_bytes(2, 'little'))
+        rock_bytes.extend(min(65535, round(rz / SIZE * 65535)).to_bytes(2, 'little'))
+        rock_bytes.append(max(1, min(255, round(rsize * 40))))
+        rock_bytes.append((rkind << 6) | (round(ryaw / math.tau * 64) & 63))
+    print('rocks:', {k: sum(1 for r in rocks if r[3] == k) for k in (ROCK_OUTCROP, ROCK_BOULDER, ROCK_STONE)})
 
     def _num(v: float) -> str:
         text = f'{v:.2f}'
         return text[:-1] if text.endswith('0') else text
 
     stream_lines = '\n'.join('  [{x}, {z}],'.format(x=_num(x), z=_num(z)) for x, z in STREAM)
+
+    def u8(name: str, doc: str, data: bytearray) -> str:
+        return (
+            f'/** {doc} */\n'
+            f'export const {name} = Uint8Array.from(\n'
+            '  atob(\n'
+            "    '" + b64_bytes(data) + "',\n"
+            '  ),\n'
+            '  (c) => c.charCodeAt(0),\n'
+            ');\n'
+        )
 
     OUT.write_text(
         '// Generated by scripts/build_tambotoco_heightmap.py. Do not edit by hand.\n'
@@ -247,21 +517,21 @@ def main() -> None:
         '  return out;\n'
         '}\n'
         'export const TAMBOTOCO_HEIGHTMAP = decode();\n'
-        '/** Stream that feeds the valley acequia, centreline in world metres. */\n'
+        '/** Stream that feeds the valley acequia, centreline in world metres, from its source downstream. */\n'
         'export const TAMBOTOCO_STREAM_PATH: Polyline = [\n' + stream_lines + '\n];\n'
         '/** Half-width of the carved stream channel. */\n'
         'export const TAMBOTOCO_STREAM_HALF_WIDTH = 3.5;\n'
-        '/** RGBA ground weights (grass, dirt, sand, rock) on a ' + str(GROUND_SIZE) + ' x ' + str(GROUND_SIZE) + ' grid. */\n'
         'export const TAMBOTOCO_GROUND_SIZE = ' + str(GROUND_SIZE) + ';\n'
-        'export const TAMBOTOCO_GROUND = Uint8Array.from(\n'
-        '  atob(\n'
-        "    '" + ground_b64 + "',\n"
-        '  ),\n'
-        '  (c) => c.charCodeAt(0),\n'
-        ');\n',
+        + u8('TAMBOTOCO_GROUND', f'RGBA ground weights (grass, dirt, sand, rock) on a {GROUND_SIZE} x {GROUND_SIZE} grid.', ground_bytes)
+        + u8(
+            'TAMBOTOCO_GROUND_VARIANT',
+            'RGBA share of grass, dirt, sand and rock drawn with the site variant (sites.ts `variants`), same grid.',
+            variant_bytes,
+        )
+        + u8('TAMBOTOCO_ROCKS', 'Rocks from the relief, 6 bytes each (authoredTerrain.ts `decodeAuthoredRocks`).', rock_bytes),
         encoding='utf-8',
     )
-    print(f'wrote {OUT} ({len(b64)} height chars, {len(ground_b64)} ground chars, {len(values)} samples)')
+    print(f'wrote {OUT} ({len(b64)} height chars, {len(values)} samples)')
 
 
 if __name__ == '__main__':
