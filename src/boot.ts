@@ -66,6 +66,9 @@ function sanitizeSettings(raw: unknown): GameSettings {
   if (typeof r.showHints === 'boolean') s.showHints = r.showHints;
   if (typeof r.cinematic === 'boolean') s.cinematic = r.cinematic;
   if (r.quality === 'high' || r.quality === 'medium' || r.quality === 'low') s.quality = r.quality;
+  // Settings saved before the flag existed always stored a quality; there only a non-default one shows a choice.
+  s.qualityChosen =
+    typeof r.qualityChosen === 'boolean' ? r.qualityChosen : r.quality === 'medium' || r.quality === 'low';
   // v<2 stored the previous cinematic-off default; adopt the new on default once. A user who
   // explicitly toggled it off at the current version keeps it.
   const storedVersion = Number.isFinite(r.settingsVersion) ? (r.settingsVersion as number) : 0;

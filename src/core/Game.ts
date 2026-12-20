@@ -118,7 +118,7 @@ import { SettlementDressing } from '../rendering/SettlementDressing';
 import { VALLEY_FIELD_MARGIN, type CaralValleyPlan } from '../model/defs/caralValley';
 import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
-import { detectSoftwareRenderer } from '../util/gpu';
+import { detectSoftwareRenderer, gpuRendererName, suggestedQuality } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
 import { getUnitStats, unitAvailableToCiv, unitDisplayName, type DamageClass } from '../model/defs/units';
@@ -368,6 +368,8 @@ export class Game {
   }
   /** Force a specific devicePixelRatio (e.g. low mode). */
   pixelRatioOverride: number | null = null;
+  /** The WebGL renderer string (unmasked when allowed), for the starting quality and the debug overlay. */
+  gpuName = '';
   /** Play the campaign's camera flyover at mission start (off with `?intro=0`). */
   introEnabled = true;
   get players(): PlayerState[] {
@@ -664,6 +666,13 @@ export class Game {
       this.pixelRatioOverride = 1;
       this.renderer.setPixelRatio(1);
     }
+    // A player who never picked a preset starts at the one their GPU suggests (an Intel UHD laptop on low)
+    // instead of high; the choice is not saved, so a new GPU gets its own suggestion.
+    this.gpuName = gpuRendererName(this.renderer.getContext());
+    // Automated captures (trailers, benches, E2E: `navigator.webdriver`) keep the saved preset, high by default.
+    if (!this.settings.qualityChosen && !this.softwareFallback && !navigator.webdriver) {
+      this.settings.quality = suggestedQuality(this.gpuName);
+    }
     this.camera = new RTSCamera(this.renderer.domElement, this.settings.mapSize);
     this.camera.setKeymap(this.settings.hotkeys);
     this.camera.setRotationEnabled(this.settings.rotateCamera);
@@ -760,7 +769,7 @@ export class Game {
       this.siteDef,
     );
     this.terrain.camera = this.camera.camera;
-    this.terrain.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
+    this.terrain.setLowDetail(this.softwareFallback || this.settings.quality !== 'high');
     this.scene.add(this.terrain.group);
     const city = this.missionLayout?.setpiece;
     if (city && city.id === 'caral_sacred_city' && !this.missionLayout?.site) {
@@ -803,7 +812,7 @@ export class Game {
     );
     const waterPalette = this.siteDef?.terrain?.water;
     if (waterPalette) this.water.setPalette(waterPalette);
-    this.water.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
+    this.water.setLowDetail(this.softwareFallback || this.settings.quality !== 'high');
     // The preset's render scale (low renders a 1x screen at 0.85); an override (software, `?low=1`) keeps its own.
     if (this.pixelRatioOverride === null) this.onResize();
     this.world.applyAtmosphere();

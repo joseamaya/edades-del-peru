@@ -4146,7 +4146,10 @@ export class HUD {
         ['high', 'medium', 'low'] as const,
         { high: t('quality.high'), medium: t('quality.medium'), low: t('quality.low') },
         this.game.settings.quality,
-        (v) => this.game.setQuality(v),
+        (v) => {
+          this.game.settings.qualityChosen = true;
+          this.game.setQuality(v);
+        },
       ),
     );
     row.appendChild(q);
