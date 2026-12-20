@@ -15,6 +15,7 @@ import grassCardsUrl from '../assets/textures/cover/caral_grass_cards.webp?url';
 import { FOW_DIM_GLSL } from './fowGlsl';
 import { applyFow, type FowUniforms } from './FowMaterial';
 import { KIT_SHRUB_FORMS, loadKitModel, type KitModel } from './vegetationKit';
+import { getTerrainNoiseTexture, TERRAIN_NOISE_GLSL } from './terrainNoise';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -408,6 +409,7 @@ export class GroundCover {
         uCoverTime: this.timeUniform,
         uCoverShadeHeight: { value: shadeHeight },
         uCoverCards: { value: cards ? 1 : 0 },
+        terrainNoise: { value: getTerrainNoiseTexture() },
         uCoverMap: { value: cards ? this.grassMap : null },
         uCoverFadeStart: { value: this.fadeStart },
         uCoverFadeEnd: { value: this.fadeEnd },
@@ -433,26 +435,9 @@ export class GroundCover {
         varying float vCoverFade;
         varying vec2 vCoverUv;
 
-        // The terrain shader's value noise (Terrain.ts), so a tuft picks the dry texture on the same dry
-        // meadow patches the ground paints.
-        float coverHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float coverNoise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(coverHash(i), coverHash(i + vec2(1.0, 0.0)), f.x),
-                     mix(coverHash(i + vec2(0.0, 1.0)), coverHash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        float coverFbm(vec2 p) {
-          float v = 0.0;
-          float a = 0.5;
-          for (int i = 0; i < 5; i++) {
-            v += a * coverNoise(p);
-            p *= 2.1;
-            a *= 0.5;
-          }
-          return v;
-        }
+        // The terrain shader's own noise (terrainNoise.ts, sampled the same way as Terrain.ts), so a tuft picks
+        // the dry texture on the same dry meadow patches the ground paints.
+${TERRAIN_NOISE_GLSL}
 
         void main() {
           vec3 transformed = position;
@@ -468,8 +453,8 @@ export class GroundCover {
             // Atlas of four tufts (2x2): 0 lush, 1 green with dry tips, 2 straw, 3 short grama.
             vec2 root = instanceMatrix[3].xz;
             float pick = fract(sin(dot(root, vec2(12.9898, 78.233))) * 43758.5453);
-            float patchDry = coverFbm(root * 0.035 + 31.0);
-            float fineDry = coverFbm(root * 0.16 + 5.0);
+            float patchDry = fbm(root * 0.035 + 31.0);
+            float fineDry = fbm(root * 0.16 + 5.0);
             float dryness = smoothstep(0.42, 0.72, patchDry + (fineDry - 0.5) * 0.35);
             float tile = pick < 0.18 ? 3.0 : (pick < 0.45 ? 1.0 : 0.0);
             if (dryness > 0.2 + pick * 0.6) tile = pick < 0.3 ? 1.0 : 2.0;
