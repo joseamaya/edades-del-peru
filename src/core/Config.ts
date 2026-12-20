@@ -33,6 +33,11 @@ export interface GameSettings {
   cinematic: boolean;
   /** Post-processing quality preset (also auto-lowered by the quality governor). */
   quality: 'high' | 'medium' | 'low';
+  /**
+   * The player picked `quality` in the options. Until then the game starts at the preset its GPU suggests
+   * (`suggestedQuality`) on every launch instead of the saved default.
+   */
+  qualityChosen?: boolean;
   /** Settings schema version, for one-time migrations of stored settings. */
   settingsVersion: number;
   /** Allow rotating the camera with Z/X (AoE2 DE style). Off = fixed camera like SC2. */
