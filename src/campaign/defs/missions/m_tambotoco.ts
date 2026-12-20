@@ -221,6 +221,8 @@ export const mTambotoco: MissionDef = {
       ],
     },
     canal: {
+      // The Inca valley acequias are stone-walled.
+      lining: 'stone',
       name: 'Acequia de los alcabizas',
       x: TAMBOTOCO_INTAKE.x / TAMBOTOCO_MAP_SIZE,
       z: TAMBOTOCO_INTAKE.z / TAMBOTOCO_MAP_SIZE,

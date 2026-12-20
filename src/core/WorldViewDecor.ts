@@ -100,7 +100,7 @@ import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
 import { SiteCrew, type CrewCast } from '../rendering/SiteCrew';
 import { HUMAN_BASE_ASSET_ID } from '../model/defs/modelAssets';
-import { buildCanalGeometry, canalFlowTexture, type CanalMeshGeometry } from '../rendering/canal';
+import { buildCanalGeometry, canalFlowTexture, canalFoamTexture, type CanalMeshGeometry } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
 import { DEFAULT_CANAL_WIDTH } from '../model/defs/canal';
 import { planProps, propCountFor, type PropPlacement } from '../model/defs/props';
@@ -145,12 +145,14 @@ import { type AuthoredSiteDef, type SiteBlocker, type SiteHeritageProxy } from '
 import { getMission } from '../campaign/defs/campaign';
 
 const AMBIENT_PROP_SEED = 7;
-/** The four meshes of one authored acequia. */
+/** The meshes of one authored acequia. */
 interface CanalMeshes {
   bed: THREE.Mesh;
   water: THREE.Mesh;
   banks: THREE.Mesh;
   gate: THREE.Mesh;
+  jambs: THREE.Mesh;
+  foam: THREE.Mesh;
 }
 /**
  * Townspeople, pilgrims, processions and caravans draw up to this many times the figures their crew authors: the
@@ -1938,41 +1940,73 @@ export class WorldViewDecor {
     this.game.updateCanalVisual();
   }
 
-  /** Bed, water, berms and intake plug of one earth acequia, each with its own materials. */
-  private canalMeshes(geometry: CanalMeshGeometry, suffix = ''): CanalMeshes {
-    const material = (color: number, roughness: number) =>
-      new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, side: THREE.DoubleSide });
-    const bed = new THREE.Mesh(geometry.bed, material(0x6b5a42, 1));
+  /** Bed, water, berms, sluice and intake foam of one acequia, each with its own materials. */
+  private canalMeshes(geometry: CanalMeshGeometry, suffix = '', lining: 'earth' | 'stone' = 'earth'): CanalMeshes {
+    const textured = (texture: THREE.Texture, repeat: number, color: THREE.ColorRepresentation, roughness = 1) => {
+      const map = texture.clone();
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(repeat, repeat);
+      map.needsUpdate = true;
+      return new THREE.MeshStandardMaterial({ map, color, roughness, metalness: 0 });
+    };
+    // The berms take the map's own ground colour, pulled towards a neutral loam. The dirt map is warm
+    // (#7a6045), so the tint divides that cast out: the product reads as the target, not orange.
+    const target = new THREE.Color(this.game.mapProfile.groundTint ?? '#9a8462').lerp(new THREE.Color('#8a8274'), 0.4);
+    const dirtBase = new THREE.Color('#7a6045');
+    const earthColor = new THREE.Color(target.r / dirtBase.r, target.g / dirtBase.g, target.b / dirtBase.b);
+    earthColor.multiplyScalar(1 / Math.max(earthColor.r, earthColor.g, earthColor.b));
+    const earth = textured(MaterialTex.dirt(), 1, earthColor);
+    const bed = new THREE.Mesh(geometry.bed, textured(MaterialTex.dirt(), 1, earthColor.clone().multiplyScalar(0.62)));
     bed.name = `canal_bed${suffix}`;
     bed.receiveShadow = true;
     const ripple = MaterialTex.normal(41).clone();
     ripple.wrapS = ripple.wrapT = THREE.RepeatWrapping;
-    ripple.repeat.set(2.5, 1);
+    ripple.repeat.set(1.5, 1);
     ripple.needsUpdate = true;
-    const water = new THREE.Mesh(
-      geometry.water,
-      new THREE.MeshStandardMaterial({
-        color: 0x3a8a94,
-        roughness: 0.28,
-        metalness: 0.05,
-        transparent: true,
-        side: THREE.DoubleSide,
-        map: canalFlowTexture(),
-        normalMap: ripple,
-        normalScale: new THREE.Vector2(0.55, 0.55),
-      }),
-    );
+    const waterMaterial = new THREE.MeshStandardMaterial({
+      color: 0x2f6f7a,
+      roughness: 0.12,
+      metalness: 0,
+      transparent: true,
+      vertexColors: true,
+      map: canalFlowTexture(),
+      normalMap: ripple,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+    });
+    const water = new THREE.Mesh(geometry.water, waterMaterial);
     water.name = `canal_water${suffix}`;
     water.receiveShadow = true;
-    const banks = new THREE.Mesh(geometry.banks, material(0x8a7454, 1));
+    // Inner walls: the damp earth of the cut, or fitted stone where the culture lined its channels.
+    const stone = textured(MaterialTex.stone(), 1, 0xd8d6d0, 0.95);
+    const wall =
+      lining === 'stone'
+        ? textured(MaterialTex.stone(), 1.6, 0xd4d0c6, 0.92)
+        : textured(MaterialTex.dirt(), 1, earthColor.clone().multiplyScalar(0.8));
+    const banks = new THREE.Mesh(geometry.banks, [earth, wall]);
     banks.name = `canal_bank${suffix}`;
     banks.castShadow = true;
     banks.receiveShadow = true;
-    const gate = new THREE.Mesh(geometry.gate, material(0x8a8275, 0.95));
+    const gate = new THREE.Mesh(geometry.gate, stone);
     gate.name = `canal_gate${suffix}`;
     gate.castShadow = true;
     gate.receiveShadow = true;
-    return { bed, water, banks, gate };
+    const jambs = new THREE.Mesh(geometry.jambs, stone);
+    jambs.name = `canal_jambs${suffix}`;
+    jambs.castShadow = true;
+    jambs.receiveShadow = true;
+    const foam = new THREE.Mesh(
+      geometry.foam,
+      new THREE.MeshStandardMaterial({
+        map: canalFoamTexture(),
+        transparent: true,
+        depthWrite: false,
+        roughness: 0.6,
+        metalness: 0,
+      }),
+    );
+    foam.name = `canal_foam${suffix}`;
+    foam.renderOrder = 2;
+    return { bed, water, banks, gate, jambs, foam };
   }
 
   /** Earth acequia along the authored polyline: bed, water, berms and a stone plug at the intake. */
@@ -1981,56 +2015,54 @@ export class WorldViewDecor {
     if (!path || path.length < 2) return false;
     const width = spec.width ?? DEFAULT_CANAL_WIDTH;
     const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-    const geometry = buildCanalGeometry(path, width, heightAt);
+    const waterLevel = this.game.terrain.waterLevel;
+    const geometry = buildCanalGeometry(path, width, heightAt, waterLevel);
     if (!geometry) return false;
-    const main = this.canalMeshes(geometry);
-    group.add(main.bed, main.water, main.banks, main.gate);
+    const main = this.canalMeshes(geometry, '', spec.lining);
+    group.add(main.bed, main.water, main.banks, main.gate, main.jambs, main.foam);
     this.game.canalWater = main.water;
     this.game.canalGate = main.gate;
     (spec.branches ?? []).forEach((branch, i) => {
       const state = this.game.canalBranches[i];
       if (!state || state.path.length < 2) return;
-      const branchGeometry = buildCanalGeometry(state.path, branch.width ?? width, heightAt);
+      const branchGeometry = buildCanalGeometry(state.path, branch.width ?? width, heightAt, waterLevel);
       if (!branchGeometry) return;
-      const meshes = this.canalMeshes(branchGeometry, `_${i}`);
-      group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate);
+      const meshes = this.canalMeshes(branchGeometry, `_${i}`, spec.lining);
+      group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate, meshes.jambs, meshes.foam);
       state.water = meshes.water;
       state.gate = meshes.gate;
     });
     return true;
   }
 
-  /** Legacy straight canal for missions that have not authored a trace (m6). */
+  /**
+   * A straight canal for a mission that places it by centre, length and yaw (Chimú's Chan Chan canal): the
+   * same channel as an authored trace, laid from the gate end (local +x, where the intake is) to the
+   * other. The mission keeps its straight-canal rules; only the drawing is shared.
+   */
   private spawnStraightCanal(group: THREE.Group, spec: MissionCanal): void {
     const site = this.game.canalSite!;
-    const length = spec.length ?? 24;
-    group.position.set(site.x, this.game.terrain.getHeight(site.x, site.z), site.z);
-    group.rotation.y = spec.yaw ?? 0;
-    const water = new THREE.Mesh(
-      new THREE.BoxGeometry(length, 0.12, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x2f6f7a, roughness: 0.45, metalness: 0.1 }),
+    const half = (spec.length ?? 24) / 2;
+    const yaw = spec.yaw ?? 0;
+    // A group turned by `yaw` maps local +x to world (cos yaw, -sin yaw).
+    const ux = Math.cos(yaw);
+    const uz = -Math.sin(yaw);
+    const path = [
+      { x: site.x + ux * half, z: site.z + uz * half },
+      { x: site.x - ux * half, z: site.z - uz * half },
+    ];
+    const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+    const geometry = buildCanalGeometry(
+      path,
+      spec.width ?? DEFAULT_CANAL_WIDTH,
+      heightAt,
+      this.game.terrain.waterLevel,
     );
-    water.name = 'canal_water';
-    water.position.y = 0.08;
-    water.receiveShadow = true;
-    group.add(water);
-    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x9a8460, roughness: 1, metalness: 0 });
-    for (const side of [-1, 1]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(length, 0.7, 0.5), wallMaterial);
-      wall.name = 'canal_bank';
-      wall.position.set(0, 0.35, side * 1.35);
-      wall.castShadow = true;
-      wall.receiveShadow = true;
-      group.add(wall);
-    }
-    const gate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.6, 3.2), wallMaterial);
-    gate.name = 'canal_gate';
-    gate.position.set(length / 2, 0.8, 0);
-    gate.castShadow = true;
-    gate.receiveShadow = true;
-    group.add(gate);
-    this.game.canalWater = water;
-    this.game.canalGate = gate;
+    if (!geometry) return;
+    const meshes = this.canalMeshes(geometry, '', spec.lining);
+    group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate, meshes.jambs, meshes.foam);
+    this.game.canalWater = meshes.water;
+    this.game.canalGate = meshes.gate;
   }
 
   spawnCulturalLandscape(): void {

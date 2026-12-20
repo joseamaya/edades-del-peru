@@ -30,6 +30,7 @@ import { resolveConquest } from '../game/systems/VictorySystem';
 import { areaDamage, resolveAttackDamage, selectAreaTargets, selectNearestTarget } from '../game/systems/CombatSystem';
 import type { SaveData } from '../game/saveTypes';
 import type { RigInstance } from '../rendering/RigInstance';
+import { CANAL_SLAB_RAISE } from '../rendering/canal';
 import { playerColor } from '../rendering/playerColor';
 import { SHADOW_MAP_SIZE, viewFootprint } from '../rendering/shadowFrame';
 import { OccluderGrid, UnitSilhouette, mayBeOccluded } from '../rendering/UnitSilhouettes';
@@ -183,9 +184,19 @@ export class RuntimeController {
     if (!water) return;
     const material = water.material as THREE.MeshStandardMaterial;
     material.opacity = flowing ? 0.82 : authored ? 0.32 : 0.38;
-    material.color.setHex(flowing ? 0x2f6f7a : 0x5c4a33);
+    material.color.setHex(flowing ? this.canalFlowColor() : 0x5c4a33);
     material.transparent = true;
     material.needsUpdate = true;
+  }
+
+  /**
+   * The acequia carries the river's own water, shallower and silted: the map's shallow river colour pulled
+   * a third of the way to its deep one, a touch of silt and dimmed, so canal and river read as one water.
+   */
+  private canalFlowColor(): number {
+    const colors = this.game.water?.colors();
+    if (!colors) return 0x2f6f7a;
+    return colors.shallow.lerp(colors.deep, 0.35).lerp(new THREE.Color(0x6b5a42), 0.18).multiplyScalar(0.8).getHex();
   }
 
   updateCanalVisual(): void {
@@ -196,16 +207,25 @@ export class RuntimeController {
       ? drought < CANAL_DRY_DROUGHT && (this.game.canalOpen || wet > CANAL_WET_FLOW)
       : this.game.canalOpen;
     this.applyCanalWater(this.game.canalWater, flowing, authored);
+    this.showCanalFoam('canal_foam', flowing);
     this.game.aylluSite?.setIrrigated(flowing);
     if (this.game.canalGate) {
       if (authored) this.game.canalGate.visible = !flowing;
-      else this.game.canalGate.position.y = this.game.canalOpen ? 1.55 : 0.8;
+      // A straight canal's slab is drawn up into the lintel while the gate stands open.
+      else this.game.canalGate.position.y = this.game.canalOpen ? CANAL_SLAB_RAISE : 0;
     }
-    this.game.canalBranches.forEach((branch) => {
+    this.game.canalBranches.forEach((branch, i) => {
       const branchFlowing = this.game.canalOpen && branch.open && drought < CANAL_DRY_DROUGHT;
       this.applyCanalWater(branch.water, branchFlowing, true);
+      this.showCanalFoam(`canal_foam_${i}`, branchFlowing);
       if (branch.gate) branch.gate.visible = !branchFlowing;
     });
+  }
+
+  /** White water below an open sluice. */
+  private showCanalFoam(name: string, flowing: boolean): void {
+    const foam = this.game.canalGroup?.getObjectByName(name);
+    if (foam) foam.visible = flowing;
   }
 
   /** Scroll the acequia's ripples while the gate is open; visual only, no simulation state. */

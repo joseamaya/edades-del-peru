@@ -222,6 +222,8 @@ export const m2Chavin: MissionDef = {
       phase: 'community',
     },
     canal: {
+      // Chavín's channels are stone-lined (the temple's galleries and drains).
+      lining: 'stone',
       name: 'Canal de drenaje del centro ceremonial',
       x: CHAVIN_CANAL.x,
       z: CHAVIN_CANAL.z,

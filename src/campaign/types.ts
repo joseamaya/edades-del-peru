@@ -82,6 +82,11 @@ export interface MissionCanal {
   path?: MissionAnchor[];
   /** Channel width in world units for the authored trace; defaults to 2.2. */
   width?: number;
+  /**
+   * The inner walls: packed earth (the coastal acequias, the default) or fitted stone (Chavín's
+   * channels, the Wari and Inca highland canals).
+   */
+  lining?: 'earth' | 'stone';
   /** Initial gate state; defaults to closed. */
   initiallyOpen?: boolean;
   /** Whether the authored canal contributes irrigation yield to nearby farms. */
