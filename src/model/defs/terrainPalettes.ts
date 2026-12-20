@@ -205,6 +205,11 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     bands: { valley: '#6c7a40', slope: '#857f52', loma: '#9a9068', summit: '#c4c0b0' },
     textureMix: 0.82,
     foliage: [0.88, 1.04, 0.9],
+    // The Mosna valley in the dry season: green floodplain, ochre terraces, grey rock. The pale grass, the
+    // cool highland period grade and the valley haze washed it into one grey-green (saturation 0.28 measured
+    // in game, Caral's 0.49): warm the earth back. The macro stays softened (large turf patches at 1920); the
+    // site's broad tone carries the large-scale variation instead.
+    grade: { saturation: 1.18, balance: [1.06, 1.0, 0.88] },
     macro: { blend: 0.5, ao: 0.45, contrast: 1.06 },
   },
   // The Moche valley: the huacas stand on the dry coastal plain; only the irrigated plots and the river's
@@ -220,6 +225,10 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     bands: { valley: '#b49c72', slope: '#a48a68', loma: '#ae9470', summit: '#bcb2a0' },
     textureMix: 0.8,
     foliage: [1.0, 1.02, 0.92],
+    // The lower Moche is a pale grey-beige desert round green plots: the warm textures, the sand groundTint
+    // and the coast's warm period grade compounded into an orange-brown floor (saturation 0.72 measured in
+    // game, Caral's 0.49).
+    grade: { saturation: 0.78, balance: [1.18, 1.22, 1.36] },
   },
   // The Ayacucho–Huanta basin (~2800 m) in the dry season: semi-arid ground of ochre earth and pale ichu,
   // molle scrub rather than turf; the ridges grey rock. Mission-scoped through wari_site.
