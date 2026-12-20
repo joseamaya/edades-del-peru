@@ -803,6 +803,7 @@ export class Game {
     );
     const waterPalette = this.siteDef?.terrain?.water;
     if (waterPalette) this.water.setPalette(waterPalette);
+    this.water.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
     this.world.applyAtmosphere();
     this.postfx.setColorGrade(resolveColorGrade(s.period, this.mapProfile));
     this.syncWaterRefractionSize();
@@ -917,6 +918,7 @@ export class Game {
     );
     this.scene.add(this.groundCover.group);
     this.groundCover.setEnabled(!this.softwareFallback);
+    this.groundCover.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
   }
 
   /** Keep cover off buildings, resources, fields, roads, water and authored keep-outs. */

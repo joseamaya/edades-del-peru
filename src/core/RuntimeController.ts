@@ -1555,6 +1555,7 @@ export class RuntimeController {
   applyQualityPreset(q: GameSettings['quality']): void {
     this.game.postfx.setQuality(q);
     this.game.terrain?.setLowDetail(q === 'low');
+    this.game.water?.setLowDetail(q === 'low');
     this.game.sky?.setShadowMapSize(SHADOW_MAP_SIZE[q]);
     // A new map size disposes the map; if the game is paused nothing else will re-flag the pass and the
     // world would render unshadowed until it resumes.
@@ -1562,6 +1563,7 @@ export class RuntimeController {
     // Ground cover stays on at every preset: it costs about 5% of a frame on an integrated GPU, and without
     // it the valleys read bare. Only the software renderer drops it.
     this.game.groundCover?.setEnabled(!this.game.usesSoftwareRenderer);
+    this.game.groundCover?.setLowDetail(q === 'low');
     // The governor can apply a preset before the world (and its trees) exists.
     if (this.game.trees) this.game.trees.kitLod0Radius = this.game.kitLod0RadiusFor(q);
   }
