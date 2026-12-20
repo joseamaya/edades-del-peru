@@ -310,6 +310,9 @@ function buildFoam(secs: Section[], wetHalf: number): THREE.BufferGeometry | nul
   return geo;
 }
 
+/** How far a raised slab is drawn up into the sluice's lintel while the gate stands open. */
+export const CANAL_SLAB_RAISE = 0.5;
+
 /** Texture scale of a dressed stone: one tile of the stone map per this many metres. */
 const STONE_TILE = 0.7;
 

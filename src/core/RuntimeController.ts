@@ -30,6 +30,7 @@ import { resolveConquest } from '../game/systems/VictorySystem';
 import { areaDamage, resolveAttackDamage, selectAreaTargets, selectNearestTarget } from '../game/systems/CombatSystem';
 import type { SaveData } from '../game/saveTypes';
 import type { RigInstance } from '../rendering/RigInstance';
+import { CANAL_SLAB_RAISE } from '../rendering/canal';
 import { playerColor } from '../rendering/playerColor';
 import { SHADOW_MAP_SIZE, viewFootprint } from '../rendering/shadowFrame';
 import { OccluderGrid, UnitSilhouette, mayBeOccluded } from '../rendering/UnitSilhouettes';
@@ -210,7 +211,8 @@ export class RuntimeController {
     this.game.aylluSite?.setIrrigated(flowing);
     if (this.game.canalGate) {
       if (authored) this.game.canalGate.visible = !flowing;
-      else this.game.canalGate.position.y = this.game.canalOpen ? 1.55 : 0.8;
+      // A straight canal's slab is drawn up into the lintel while the gate stands open.
+      else this.game.canalGate.position.y = this.game.canalOpen ? CANAL_SLAB_RAISE : 0;
     }
     this.game.canalBranches.forEach((branch, i) => {
       const branchFlowing = this.game.canalOpen && branch.open && drought < CANAL_DRY_DROUGHT;

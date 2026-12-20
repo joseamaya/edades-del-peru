@@ -2035,37 +2035,34 @@ export class WorldViewDecor {
     return true;
   }
 
-  /** Legacy straight canal for missions that have not authored a trace (m6). */
+  /**
+   * A straight canal for a mission that places it by centre, length and yaw (Chimú's Chan Chan canal): the
+   * same channel as an authored trace, laid from the gate end (local +x, where the intake is) to the
+   * other. The mission keeps its straight-canal rules; only the drawing is shared.
+   */
   private spawnStraightCanal(group: THREE.Group, spec: MissionCanal): void {
     const site = this.game.canalSite!;
-    const length = spec.length ?? 24;
-    group.position.set(site.x, this.game.terrain.getHeight(site.x, site.z), site.z);
-    group.rotation.y = spec.yaw ?? 0;
-    const water = new THREE.Mesh(
-      new THREE.BoxGeometry(length, 0.12, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x2f6f7a, roughness: 0.45, metalness: 0.1 }),
+    const half = (spec.length ?? 24) / 2;
+    const yaw = spec.yaw ?? 0;
+    // A group turned by `yaw` maps local +x to world (cos yaw, -sin yaw).
+    const ux = Math.cos(yaw);
+    const uz = -Math.sin(yaw);
+    const path = [
+      { x: site.x + ux * half, z: site.z + uz * half },
+      { x: site.x - ux * half, z: site.z - uz * half },
+    ];
+    const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+    const geometry = buildCanalGeometry(
+      path,
+      spec.width ?? DEFAULT_CANAL_WIDTH,
+      heightAt,
+      this.game.terrain.waterLevel,
     );
-    water.name = 'canal_water';
-    water.position.y = 0.08;
-    water.receiveShadow = true;
-    group.add(water);
-    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x9a8460, roughness: 1, metalness: 0 });
-    for (const side of [-1, 1]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(length, 0.7, 0.5), wallMaterial);
-      wall.name = 'canal_bank';
-      wall.position.set(0, 0.35, side * 1.35);
-      wall.castShadow = true;
-      wall.receiveShadow = true;
-      group.add(wall);
-    }
-    const gate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.6, 3.2), wallMaterial);
-    gate.name = 'canal_gate';
-    gate.position.set(length / 2, 0.8, 0);
-    gate.castShadow = true;
-    gate.receiveShadow = true;
-    group.add(gate);
-    this.game.canalWater = water;
-    this.game.canalGate = gate;
+    if (!geometry) return;
+    const meshes = this.canalMeshes(geometry, '', spec.lining);
+    group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate, meshes.jambs, meshes.foam);
+    this.game.canalWater = meshes.water;
+    this.game.canalGate = meshes.gate;
   }
 
   spawnCulturalLandscape(): void {
