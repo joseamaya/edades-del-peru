@@ -1977,7 +1977,7 @@ export class WorldViewDecor {
     water.name = `canal_water${suffix}`;
     water.receiveShadow = true;
     // Inner walls: the damp earth of the cut, or fitted stone where the culture lined its channels.
-    const stone = textured(MaterialTex.stone(), 0.8, 0xd8d6d0, 0.95);
+    const stone = textured(MaterialTex.stone(), 1, 0xd8d6d0, 0.95);
     const wall =
       lining === 'stone'
         ? textured(MaterialTex.stone(), 1.6, 0xd4d0c6, 0.92)

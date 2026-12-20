@@ -310,9 +310,55 @@ function buildFoam(secs: Section[], wetHalf: number): THREE.BufferGeometry | nul
   return geo;
 }
 
+/** Texture scale of a dressed stone: one tile of the stone map per this many metres. */
+const STONE_TILE = 0.7;
+
 /**
- * The intake sluice: two dressed-stone jambs on the berms and a stone slab between them across the
- * channel. Deterministic, so screenshots and replays match.
+ * A dressed block with its UVs in metres, so the stone map keeps its scale on every face (a raw box
+ * stretches one tile over each face, whatever its size).
+ */
+function stoneBlock(w: number, h: number, d: number): THREE.BufferGeometry {
+  const box = new THREE.BoxGeometry(w, h, d);
+  const uv = box.getAttribute('uv');
+  // Face order: +x, -x, +y, -y, +z, -z, four vertices each.
+  const dims: [number, number][] = [
+    [d, h],
+    [d, h],
+    [w, d],
+    [w, d],
+    [w, h],
+    [w, h],
+  ];
+  for (let face = 0; face < 6; face++) {
+    for (let k = 0; k < 4; k++) {
+      const i = face * 4 + k;
+      uv.setXY(i, (uv.getX(i) * dims[face][0]) / STONE_TILE, (uv.getY(i) * dims[face][1]) / STONE_TILE);
+    }
+  }
+  uv.needsUpdate = true;
+  return box;
+}
+
+/** Place a block at `(lateral, along, y)` of a section, turned `yaw` plus its own small twist. */
+function placeBlock(
+  block: THREE.BufferGeometry,
+  s: Section,
+  yaw: number,
+  lateral: number,
+  along: number,
+  y: number,
+  twist = 0,
+): THREE.BufferGeometry {
+  block.rotateY(yaw + twist);
+  // Along the trace is the normal turned a quarter: (nz, -nx).
+  block.translate(s.x + s.nx * lateral + s.nz * along, y, s.z + s.nz * lateral - s.nx * along);
+  return block;
+}
+
+/**
+ * The intake sluice: on each berm a jamb of three dressed blocks, set a little out of true like hand-laid
+ * stone, a lintel across the top that frames the gate, and the stone slab that shuts the channel.
+ * Deterministic, so screenshots and replays match.
  */
 function buildCanalSluice(
   s: Section,
@@ -321,25 +367,34 @@ function buildCanalSluice(
   // Box x runs across the channel (along the section's normal).
   const yaw = Math.atan2(-s.nz, s.nx);
   const half = width / 2;
-  const top = s.base + CANAL_BANK_LIFT;
+  const foot = s.base + CANAL_BED_LIFT;
   const pieces: THREE.BufferGeometry[] = [];
+  const courses = [
+    { w: 0.5, h: 0.34, d: 0.56, shift: 0.0, twist: 0.0 },
+    { w: 0.44, h: 0.3, d: 0.5, shift: 0.025, twist: 0.05 },
+    { w: 0.47, h: 0.3, d: 0.52, shift: -0.02, twist: -0.04 },
+  ];
+  let jambTop = foot;
   for (const side of [-1, 1]) {
-    const d = side * (half + WALL_RUN + 0.12);
-    const height = 0.95;
-    const jamb = new THREE.BoxGeometry(0.42, height, 0.5);
-    jamb.rotateY(yaw);
-    jamb.translate(s.x + s.nx * d, top - 0.25 + height / 2, s.z + s.nz * d);
-    pieces.push(jamb);
-    const cap = new THREE.BoxGeometry(0.52, 0.12, 0.6);
-    cap.rotateY(yaw);
-    cap.translate(s.x + s.nx * d, top - 0.25 + height + 0.06, s.z + s.nz * d);
-    pieces.push(cap);
+    const d = side * (half + 0.24);
+    let y = foot;
+    courses.forEach((c, i) => {
+      const twist = c.twist * side;
+      pieces.push(
+        placeBlock(stoneBlock(c.w, c.h, c.d), s, yaw, d + c.shift * side, c.shift * (i - 1), y + c.h / 2, twist),
+      );
+      y += c.h + 0.01;
+    });
+    jambTop = y;
   }
+  // The lintel bridges both jambs: the frame that reads as a gate from the RTS camera.
+  const span = width + 0.48 + 0.5;
+  pieces.push(placeBlock(stoneBlock(span, 0.2, 0.46), s, yaw, 0, 0, jambTop + 0.1, 0.01));
   const jambs = mergeGeometries(pieces, false);
   pieces.forEach((geo) => geo.dispose());
-  const slab = new THREE.BoxGeometry(width + WALL_RUN * 2 + 0.1, 0.62, 0.12);
-  slab.rotateY(yaw);
-  slab.translate(s.x, s.base + CANAL_BED_LIFT + 0.31, s.z);
+  // The slab sits in the jambs' groove, from the bed to just over the water.
+  const slabHeight = CANAL_WATER_LIFT - CANAL_BED_LIFT + 0.28;
+  const slab = placeBlock(stoneBlock(width + 0.36, slabHeight, 0.1), s, yaw, 0, 0.02, foot + slabHeight / 2);
   // Merged into a plain BufferGeometry: the canal is built from ribbons and dressed stone, never boxes.
   const gate = mergeGeometries([slab], false);
   slab.dispose();
