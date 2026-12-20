@@ -514,6 +514,7 @@ export class Terrain {
       rockSlope: { value: style?.shading?.rockSlope ?? 0 },
       wetBank: { value: style?.shading?.wetBank ?? 0 },
       meadow: { value: style?.shading?.meadow ?? 0 },
+      broadTone: { value: style?.shading?.broadTone ?? 0 },
       terrainDetail: { value: 1 },
       macroBlend: { value: this.palette.macro?.blend ?? 0.65 },
       macroAo: { value: this.palette.macro?.ao ?? 0.7 },
@@ -587,6 +588,7 @@ export class Terrain {
         uniform float rockSlope;
         uniform float wetBank;
         uniform float meadow;
+        uniform float broadTone;
         varying vec2 vRelief;
         uniform float terrainDetail;
         uniform float macroBlend;
@@ -787,6 +789,15 @@ ${FOW_DIM_GLSL}
             meadowCol = mix(meadowCol, col * vec3(0.8, 1.02, 0.76), lush * 0.6);
             meadowCol = mix(meadowCol, vec3(lum) * vec3(0.98, 0.83, 0.64), bare * 0.7);
             col = mix(col, meadowCol, grassShare * meadow);
+          }
+          // Broad tone: a slow swell of light and dark, warm and cool, over the whole ground (one coarse fetch at
+          // ~40 m, a third of the game camera's view), so a valley floor of one material does not read as one flat colour from the game camera.
+          if (broadTone > 0.0) {
+            float broad = texture2D(terrainNoise, worldXZ * 0.0004 + vec2(0.21, 0.73)).r;
+            float swell = smoothstep(0.2, 0.8, broad) * 2.0 - 1.0;
+            vec3 toned = col * (1.0 + swell * 0.22);
+            toned *= mix(vec3(0.95, 0.99, 1.05), vec3(1.05, 1.0, 0.92), smoothstep(-0.6, 0.6, swell));
+            col = mix(col, toned, broadTone * (1.0 - shore));
           }
           col = mix(col, col * vec3(0.55, 0.52, 0.45), shore * 0.6);
           // Relief shading: gullies, channels and slope feet darken, crests and spurs lift a little.
