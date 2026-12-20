@@ -322,9 +322,11 @@ export interface SiteTerrainStyle {
    * Optional relief shading (0 off .. 1 full): `cavity` darkens gullies and lifts crests from the mesh's
    * curvature, `rockSlope` shows rock from gentler slopes (about 20 degrees instead of 55), `wetBank` darkens
    * and glosses the low banks of the authored river. `meadow` breaks the grass into green, straw-dry and
-   * bare-earth patches (greener by the river). Caral first; the other sites keep the old look.
+   * bare-earth patches (greener by the river). `broadTone` lays a slow light/dark and warm/cool swell over
+   * the whole ground (patches about 40 m across), so the valley floor does not read as one flat colour from
+   * the game camera. Caral first; the other sites keep the old look.
    */
-  shading?: { cavity?: number; rockSlope?: number; wetBank?: number; meadow?: number };
+  shading?: { cavity?: number; rockSlope?: number; wetBank?: number; meadow?: number; broadTone?: number };
   /** Linear RGB tint of the relief's rock meshes (terrainRocks.ts); defaults to a warm grey. */
   rockTint?: [number, number, number];
   /** Disable photographic normal maps where they alias at RTS tiling. */
@@ -737,7 +739,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
         rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
       },
-      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
@@ -843,7 +845,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
       // Relief shading as in Caral: gullies and crests on the valley sides, rock on their steep faces, wet
       // banks along both rivers and the valley grass broken into green, dry and bare patches.
-      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
       // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the valley's grey stone.
       rockTint: [0.84, 1.0, 0.96],
       flatNormals: false,
@@ -944,7 +946,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
       // Relief shading as in Caral: gullies and crests on Cerro Blanco, rock on its steep faces, wet banks
       // along the Moche and the irrigated plots broken into green, straw and bare patches.
-      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
       // Cerro Blanco's loose rocks are granite too: less red than the layered-rock photo's sandstone.
       rockTint: [0.84, 1.0, 0.96],
       flatNormals: false,
@@ -1038,7 +1040,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
       // Relief shading as in Caral: gullies and crests on the rims, rock on their steep faces and the basin's
       // ichu broken into green, dry and bare patches.
-      shading: { cavity: 1, rockSlope: 1, meadow: 1 },
+      shading: { cavity: 1, rockSlope: 1, meadow: 1, broadTone: 1 },
       // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the puna's grey stone.
       rockTint: [0.84, 1.0, 0.96],
       flatNormals: false,
@@ -1856,7 +1858,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
       // Relief shading as in Caral: gullies and crests on the hills, rock on their steep faces, wet banks
       // along the stream and the valley grass broken into green, dry and bare patches.
-      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1 },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
       // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the hills' grey stone.
       rockTint: [0.84, 1.0, 0.96],
       flatNormals: false,

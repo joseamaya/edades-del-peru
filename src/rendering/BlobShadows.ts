@@ -16,8 +16,11 @@ function shadowTexture(): THREE.CanvasTexture {
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
   const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
-  g.addColorStop(0, 'rgba(0,0,0,0.42)');
-  g.addColorStop(0.55, 'rgba(0,0,0,0.30)');
+  // A firm dark core under the feet: at the game camera a figure is a few pixels tall, and on mid-tone
+  // ground (Moche's pampa, Chavín's grass) the old 0.42 haze let earth-coloured clothes melt into the floor.
+  g.addColorStop(0, 'rgba(0,0,0,0.58)');
+  g.addColorStop(0.4, 'rgba(0,0,0,0.46)');
+  g.addColorStop(0.7, 'rgba(0,0,0,0.18)');
   g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);

@@ -289,6 +289,9 @@ export const m3MocheRecuay: MissionDef = {
   },
   atmosphere: { fogDensity: 0.0018, sunWarmth: 1.05, skyTint: '#e2d8c6' },
   timeOfDay: 'dusk',
+  // Mid-afternoon sun from the west (~40°), not the preset dusk (~11°): at 0.28 the flat pampa took a fifth of
+  // the direct light and half the frame read near black. The warm sky and the side shadows stay.
+  timeOfDayValue: 0.38,
   startingEra: Era.REGIONAL_STATES,
   // No stone: the adobes have to be made. A little silver is a workshop material (the smelter and the
   // market cost some), never the exchange currency: the exchange is a basket of goods.
