@@ -269,6 +269,8 @@ export const m4Wari: MissionDef = {
       { from: WARI_NODE_A, to: WARI_BAUL_AT, width: wariLength(2) },
     ],
     canal: {
+      // Wari's highland canals are stone-walled.
+      lining: 'stone',
       name: 'Canal de riego del valle',
       // The intake is on the western edge; the gate the player opens sits by Conchopata's fields.
       x: 0.2,

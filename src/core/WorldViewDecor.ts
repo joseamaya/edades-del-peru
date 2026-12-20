@@ -1941,7 +1941,7 @@ export class WorldViewDecor {
   }
 
   /** Bed, water, berms, sluice and intake foam of one acequia, each with its own materials. */
-  private canalMeshes(geometry: CanalMeshGeometry, suffix = ''): CanalMeshes {
+  private canalMeshes(geometry: CanalMeshGeometry, suffix = '', lining: 'earth' | 'stone' = 'earth'): CanalMeshes {
     const textured = (texture: THREE.Texture, repeat: number, color: THREE.ColorRepresentation, roughness = 1) => {
       const map = texture.clone();
       map.wrapS = map.wrapT = THREE.RepeatWrapping;
@@ -1976,12 +1976,16 @@ export class WorldViewDecor {
     const water = new THREE.Mesh(geometry.water, waterMaterial);
     water.name = `canal_water${suffix}`;
     water.receiveShadow = true;
-    const wallColor = earthColor.clone().multiplyScalar(0.8);
-    const banks = new THREE.Mesh(geometry.banks, [earth, textured(MaterialTex.dirt(), 1, wallColor)]);
+    // Inner walls: the damp earth of the cut, or fitted stone where the culture lined its channels.
+    const stone = textured(MaterialTex.stone(), 0.8, 0xd8d6d0, 0.95);
+    const wall =
+      lining === 'stone'
+        ? textured(MaterialTex.stone(), 1.6, 0xd4d0c6, 0.92)
+        : textured(MaterialTex.dirt(), 1, earthColor.clone().multiplyScalar(0.8));
+    const banks = new THREE.Mesh(geometry.banks, [earth, wall]);
     banks.name = `canal_bank${suffix}`;
     banks.castShadow = true;
     banks.receiveShadow = true;
-    const stone = textured(MaterialTex.stone(), 0.8, 0xd8d6d0, 0.95);
     const gate = new THREE.Mesh(geometry.gate, stone);
     gate.name = `canal_gate${suffix}`;
     gate.castShadow = true;
@@ -2014,7 +2018,7 @@ export class WorldViewDecor {
     const waterLevel = this.game.terrain.waterLevel;
     const geometry = buildCanalGeometry(path, width, heightAt, waterLevel);
     if (!geometry) return false;
-    const main = this.canalMeshes(geometry);
+    const main = this.canalMeshes(geometry, '', spec.lining);
     group.add(main.bed, main.water, main.banks, main.gate, main.jambs, main.foam);
     this.game.canalWater = main.water;
     this.game.canalGate = main.gate;
@@ -2023,7 +2027,7 @@ export class WorldViewDecor {
       if (!state || state.path.length < 2) return;
       const branchGeometry = buildCanalGeometry(state.path, branch.width ?? width, heightAt, waterLevel);
       if (!branchGeometry) return;
-      const meshes = this.canalMeshes(branchGeometry, `_${i}`);
+      const meshes = this.canalMeshes(branchGeometry, `_${i}`, spec.lining);
       group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate, meshes.jambs, meshes.foam);
       state.water = meshes.water;
       state.gate = meshes.gate;
