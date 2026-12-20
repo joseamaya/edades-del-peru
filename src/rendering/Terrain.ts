@@ -715,7 +715,9 @@ ${FOW_DIM_GLSL}
           float heightSum = 0.0;
           for (int i = 0; i < 9; i++) {
             surf[i] = vec4(0.5, 0.5, 0.8, 0.5);
-            if (w[i] < 0.003) {
+            // Low quality drops the faint layers of a transition (often four or five blend there): each costs a
+            // surface and an albedo fetch over a fill-bound screen.
+            if (w[i] < (terrainDetail > 0.5 ? 0.003 : 0.06)) {
               w[i] = 0.0;
               continue;
             }
