@@ -9,6 +9,8 @@ const WINDOW = 3; // seconds per evaluation window
 const LOW_FPS = 45; // below this the preset steps down
 const HIGH_FPS = 58; // above this it can step back up
 const SEVERE_FPS = 25; // below this the render scale is dropped
+/** The emergency render scale: below the low preset's own 0.85, so it also helps a 1x screen. */
+const SEVERE_RATIO = 0.7;
 const LOW_WINDOWS = 2; // consecutive low windows before stepping down
 const HIGH_WINDOWS = 3; // consecutive high windows before stepping back up
 
@@ -80,7 +82,7 @@ export class QualityGovernor {
     if (fps < SEVERE_FPS && this.current === 'low' && !this.droppedScale) {
       this.prevRatio = this.game.pixelRatioOverride;
       this.droppedScale = true;
-      this.game.setPixelRatioOverride(1);
+      this.game.setPixelRatioOverride(SEVERE_RATIO);
     }
   }
 

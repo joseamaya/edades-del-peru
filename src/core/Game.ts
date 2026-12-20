@@ -804,6 +804,8 @@ export class Game {
     const waterPalette = this.siteDef?.terrain?.water;
     if (waterPalette) this.water.setPalette(waterPalette);
     this.water.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
+    // The preset's render scale (low renders a 1x screen at 0.85); an override (software, `?low=1`) keeps its own.
+    if (this.pixelRatioOverride === null) this.onResize();
     this.world.applyAtmosphere();
     this.postfx.setColorGrade(resolveColorGrade(s.period, this.mapProfile));
     this.syncWaterRefractionSize();
