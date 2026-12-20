@@ -1961,20 +1961,19 @@ export class WorldViewDecor {
     bed.receiveShadow = true;
     const ripple = MaterialTex.normal(41).clone();
     ripple.wrapS = ripple.wrapT = THREE.RepeatWrapping;
-    ripple.repeat.set(2.5, 1);
+    ripple.repeat.set(1.5, 1);
     ripple.needsUpdate = true;
-    const water = new THREE.Mesh(
-      geometry.water,
-      new THREE.MeshStandardMaterial({
-        color: 0x3a8a94,
-        roughness: 0.28,
-        metalness: 0.05,
-        transparent: true,
-        map: canalFlowTexture(),
-        normalMap: ripple,
-        normalScale: new THREE.Vector2(0.55, 0.55),
-      }),
-    );
+    const waterMaterial = new THREE.MeshStandardMaterial({
+      color: 0x2f6f7a,
+      roughness: 0.12,
+      metalness: 0,
+      transparent: true,
+      vertexColors: true,
+      map: canalFlowTexture(),
+      normalMap: ripple,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+    });
+    const water = new THREE.Mesh(geometry.water, waterMaterial);
     water.name = `canal_water${suffix}`;
     water.receiveShadow = true;
     const wallColor = earthColor.clone().multiplyScalar(0.8);

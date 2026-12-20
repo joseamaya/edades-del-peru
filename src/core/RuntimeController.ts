@@ -183,9 +183,19 @@ export class RuntimeController {
     if (!water) return;
     const material = water.material as THREE.MeshStandardMaterial;
     material.opacity = flowing ? 0.82 : authored ? 0.32 : 0.38;
-    material.color.setHex(flowing ? 0x2f6f7a : 0x5c4a33);
+    material.color.setHex(flowing ? this.canalFlowColor() : 0x5c4a33);
     material.transparent = true;
     material.needsUpdate = true;
+  }
+
+  /**
+   * The acequia carries the river's own water, shallower and silted: the map's shallow river colour pulled
+   * a third of the way to its deep one, a touch of silt and dimmed, so canal and river read as one water.
+   */
+  private canalFlowColor(): number {
+    const colors = this.game.water?.colors();
+    if (!colors) return 0x2f6f7a;
+    return colors.shallow.lerp(colors.deep, 0.35).lerp(new THREE.Color(0x6b5a42), 0.18).multiplyScalar(0.8).getHex();
   }
 
   updateCanalVisual(): void {

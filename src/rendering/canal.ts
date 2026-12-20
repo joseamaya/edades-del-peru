@@ -49,7 +49,7 @@ export function canalFlowTexture(): THREE.DataTexture {
       const v = (y / size) * Math.PI * 2;
       // Broken, irregular streaks: two incommensurate waves so the tile does not read as stripes.
       const streak = 0.5 + 0.25 * Math.sin(u * 3 + Math.sin(v * 2) * 1.6) + 0.25 * Math.sin(u * 7 + v * 3.1);
-      const value = Math.round((0.9 + streak * 0.1) * 255);
+      const value = Math.round((0.78 + streak * 0.22) * 255);
       const i = (y * size + x) * 4;
       data[i] = value;
       data[i + 1] = value;
@@ -236,7 +236,7 @@ export function buildCanalGeometry(
   const wetHalf = half + (WALL_RUN * (CANAL_WATER_LIFT - CANAL_BED_LIFT)) / (CANAL_BANK_LIFT - CANAL_BED_LIFT);
 
   const bed = strip(secs, half, -half, at(CANAL_BED_LIFT), at(CANAL_BED_LIFT), width, 2);
-  const water = strip(secs, wetHalf, -wetHalf, at(CANAL_WATER_LIFT), at(CANAL_WATER_LIFT), wetHalf * 2, 4);
+  const water = waterSheet(secs, wetHalf, at(CANAL_WATER_LIFT));
   const earth: THREE.BufferGeometry[] = [];
   const lining: THREE.BufferGeometry[] = [];
   for (const side of [1, -1]) {
@@ -258,6 +258,34 @@ export function buildCanalGeometry(
     return null;
   }
   return { bed, water, banks, gate: sluice.gate, jambs: sluice.jambs, foam };
+}
+
+/** Water depth shade at the edges of the sheet against its centre line (vertex colour, multiplies the tint). */
+export const CANAL_EDGE_SHADE = 1.25;
+
+/**
+ * The water sheet in two halves that share a centre line, so a vertex colour can darken the deep middle
+ * against the shallow edges; the UVs run along the channel (u) for the scrolling ripples.
+ */
+function waterSheet(secs: Section[], wetHalf: number, y: (s: Section) => number): THREE.BufferGeometry {
+  const left = strip(secs, wetHalf, 0, y, y, wetHalf, 4);
+  const right = strip(secs, 0, -wetHalf, y, y, wetHalf, 4);
+  for (const [geo, edgeFirst] of [
+    [left, true],
+    [right, false],
+  ] as const) {
+    const count = geo.getAttribute('position').count;
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const edge = i % 2 === 0 ? edgeFirst : !edgeFirst;
+      colors.fill(edge ? CANAL_EDGE_SHADE : 1, i * 3, i * 3 + 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
+  const merged = mergeGeometries([left, right], false)!;
+  left.dispose();
+  right.dispose();
+  return merged;
 }
 
 /** White water over the first metres below the intake, just above the water sheet. */
