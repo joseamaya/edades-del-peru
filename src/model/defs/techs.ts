@@ -108,6 +108,44 @@ export const TECHS: TechDef[] = [
     icon: '🧺',
   },
   {
+    id: 'ayar_varas',
+    name: 'Las Varas de Mama Huaco',
+    description:
+      'Mama Huaco lanza dos varas de oro hacia el norte: una no se hinca en Colcapampa, la otra entra en la tierra de Huanaypata y la muestra fértil. Los ayllus saben dónde sembrar: +10% de recolección de comida.',
+    // Only food: the party arrives at Matahua with the little wood the tambo left, and needs it for the store.
+    cost: cost({ food: 50 }),
+    time: 25,
+    minPeriod: HistoricalPeriod.LATE_INTERMEDIATE,
+    maxPeriod: HistoricalPeriod.LATE_INTERMEDIATE,
+    civs: [CivId.INCA_KILLKE],
+    // Sarmiento (ch. XIII) has Mama Huaco throw the staffs from Matahua; the game researches the reading of the
+    // land in the communal store, where the seed is kept.
+    building: BuildingKind.MILL,
+    effect: { gatheringMult: { food: 0.1 } },
+    unique: true,
+    source: 'docs/historia/campanas/tambotoco.md',
+    icon: '🌾',
+  },
+  {
+    id: 'killke_andenes',
+    name: 'Andenes y Chaquitaclla',
+    description:
+      'Los ayllus del valle cortan andenes en la ladera y voltean la tierra con la chaquitaclla, el arado de pie andino: los andenes rinden más con el agua de la acequia (+15% de recolección de comida).',
+    // Only food: the canchas' roofs take the valley's wood, and the irrigated andén still needs its own.
+    cost: cost({ food: 80 }),
+    time: 30,
+    minPeriod: HistoricalPeriod.LATE_INTERMEDIATE,
+    maxPeriod: HistoricalPeriod.LATE_INTERMEDIATE,
+    civs: [CivId.INCA_KILLKE],
+    // The Killke-era valley already farmed on terraces (Bauer and Covey 2002); learning them in the store is the
+    // game's abstraction, not a documented moment.
+    building: BuildingKind.MILL,
+    effect: { gatheringMult: { food: 0.15 } },
+    unique: true,
+    source: 'docs/historia/campanas/tambotoco.md',
+    icon: '⛰️',
+  },
+  {
     id: 'andean_loom',
     name: 'Telar Andino',
     description: 'Talleres más eficientes. Madera y plata se recolectan un 15% más rápido.',
