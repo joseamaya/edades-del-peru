@@ -245,7 +245,7 @@ export const TERRAIN_PALETTES: Record<TerrainPaletteId, TerrainPalette> = {
     foliage: [1.02, 1.0, 0.86],
     // Dry olive-brown basin scrub, leaning to warm ochre earth: a cooler balance read as grey, almost snow,
     // under the noon sun and in the trailer's low shots.
-    grade: { saturation: 0.9, balance: [1.22, 1.0, 0.86] },
+    grade: { saturation: 0.92, balance: [1.3, 1.08, 0.92] },
     macro: { blend: 0.5, ao: 0.45, contrast: 1.06 },
   },
   high_andes: {
