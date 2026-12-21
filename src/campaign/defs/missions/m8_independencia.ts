@@ -557,8 +557,9 @@ export const m8Independencia: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 14 },
             { kind: UnitKind.MUSKETEER, count: 6 },
             { kind: UnitKind.CAVALRY, count: 4 },
-            // The royalists brought about eleven guns to the Condorcunca; Sucre, one.
-            { kind: UnitKind.ARTILLERY, count: 2 },
+            // The royalists brought about eleven guns to the Condorcunca, Sucre one. One gun here: two killed
+            // Miller in every bot run, and the hold must stay winnable.
+            { kind: UnitKind.ARTILLERY, count: 1 },
           ],
           formation: 'line',
           tactic: { kind: 'volley', seconds: 15, standoff: 14 },
