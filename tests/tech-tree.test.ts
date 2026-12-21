@@ -90,7 +90,9 @@ describe('tech tree', () => {
       ).not.toContain(kind);
     }
     expect(junin.units.map((unit) => unit.id)).toContain(UnitKind.CAVALRY);
-    expect(junin.techs.map((tech) => tech.id)).toEqual(expect.arrayContaining(['irrigation_canal', 'shock_cavalry']));
+    expect(junin.techs.map((tech) => tech.id)).toContain('shock_cavalry');
+    // A campaign army opens no irrigation canals.
+    expect(junin.techs.map((tech) => tech.id)).not.toContain('irrigation_canal');
     expect(junin.techs.map((tech) => tech.id)).not.toContain('rifle_drill');
 
     const tarapaca = techTreeData(match('m_tarapaca'))[0]!;

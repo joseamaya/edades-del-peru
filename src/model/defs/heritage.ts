@@ -758,7 +758,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Independencia',
     role: 'Los víveres con que el ejército sube a la pampa de Junín',
     summary:
-      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos con jefes rioplatenses y chilenos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
+      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos con jefes y soldados rioplatenses, chilenos y británicos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
     confidence: 'revista y campaña documentadas; la ramada es una abstracción',
     citation: 'Basadre, Historia de la República del Perú; Sherwell 1924, Antonio José de Sucre',
     sources: ['docs/historia/campanas/independencia.md'],

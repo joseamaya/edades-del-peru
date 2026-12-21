@@ -15,7 +15,7 @@ describe('republic campaign contract', () => {
 
   it('puts the Junín label on the pampa and gives the charge twelve riders', () => {
     const m8 = mission('m8_independencia');
-    const label = m8.layout!.labels!.find((entry) => entry.text === 'Junín')!;
+    const label = m8.layout!.labels!.find((entry) => entry.text === 'Pampa de Junín')!;
     // The camp is at 0.35; the hold is 32 m east of it.
     expect(label.x).toBeGreaterThan(0.42);
     const charge = m8.triggers.find((tr) => tr.id === 't_wave_1')!;
