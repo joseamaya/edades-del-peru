@@ -248,7 +248,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chavín',
     role: 'Galería y santuario interior',
     summary:
-      'El Edificio B alberga la Galería del Lanzón. El Lanzón es una reconstrucción propia y simplificada, no la malla escaneada de CyArk; su escala y posición siguen las fuentes publicadas. Los peregrinos entregan aquí alimentos y sostienen el culto y la obra del templo.',
+      'El Edificio B alberga la Galería del Lanzón. El Lanzón es una reconstrucción propia y simplificada, no la malla escaneada de CyArk; su escala y posición siguen las fuentes publicadas. Se interpreta que los visitantes llegaban como peregrinos y aportaban bienes y trabajo (Burger 1992); en el juego, las entregas al templo son una abstracción.',
     confidence: 'planta documentada; escultura y cubierta interpretadas',
     citation: 'Dossier de Chavín · Rick et al. 1998 / UNESCO 330',
     sources: ['docs/historia/civilizaciones/chavin.md', 'docs/historia/campanas/chavin.md'],

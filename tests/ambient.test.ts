@@ -143,4 +143,14 @@ describe('ambient wildlife planning', () => {
   it('defines a fauna count for every region', () => {
     for (const r of REGIONS) expect(faunaCountFor(r)).toBeGreaterThan(0);
   });
+
+  it('lets a mission move the hunt to deer and thin the puna camelids out of its valley', () => {
+    expect(huntModelAssetIds('andes', 'deer')).toEqual(['deer']);
+    const valley = { alpaca: 0, vicuna: 0 };
+    expect(wildlifeModelAssetIds('andean_valley', valley)).not.toContain('vicuna');
+    expect(wildlifeModelAssetIds('andean_valley', valley)).not.toContain('alpaca');
+    const out = planWildlife('high_andes', 42, SIZE, 30, makeQuery({ height: 8 }), valley);
+    expect(out.length).toBeGreaterThan(0);
+    for (const s of out) expect(['alpaca', 'vicuna']).not.toContain(s.id);
+  });
 });

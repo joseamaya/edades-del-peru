@@ -45,9 +45,20 @@ export function huntModelChoice(species: HuntSpecies): RigModelChoice | null {
   return wildlifeModelChoice(species) ?? (species === 'deer' ? { asset: 'deer' } : null);
 }
 
+/**
+ * A mission's own fauna, when the region's defaults misplace it: Chavín's and Wari's valleys sit below the
+ * puna, so their hunt is deer, not vicuña, and the domestic or puna camelids are thinned out of the scatter.
+ */
+export interface FaunaOverride {
+  /** Hunt-herd species for every hunt node on the map. */
+  hunt?: HuntSpecies;
+  /** Per-species weights replacing the region's (0 removes a species). */
+  weights?: Partial<Record<SpeciesId, number>>;
+}
+
 /** Rigged assets the hunt herds of a map type can spawn (preloaded at boot). */
-export function huntModelAssetIds(mapType: MapType): ModelAssetId[] {
-  const choice = huntModelChoice(huntSpeciesFor(mapType));
+export function huntModelAssetIds(mapType: MapType, hunt?: HuntSpecies): ModelAssetId[] {
+  const choice = huntModelChoice(hunt ?? huntSpeciesFor(mapType));
   return choice ? [choice.asset] : [];
 }
 
@@ -90,10 +101,14 @@ export function faunaCountFor(region: GeographicRegion): number {
 }
 
 /** Rigged assets a region can spawn (preloaded before the wildlife planner runs). */
-export function wildlifeModelAssetIds(region: GeographicRegion): ModelAssetId[] {
+export function wildlifeModelAssetIds(
+  region: GeographicRegion,
+  weights?: Partial<Record<SpeciesId, number>>,
+): ModelAssetId[] {
   const ids = new Set<ModelAssetId>();
+  const merged = { ...REGION_WEIGHTS[region], ...weights };
   for (const id of SPECIES_IDS) {
-    if (REGION_WEIGHTS[region][id] <= 0) continue;
+    if (merged[id] <= 0) continue;
     const choice = wildlifeModelChoice(id);
     if (choice) ids.add(choice.asset);
   }
@@ -128,8 +143,9 @@ export function planWildlife(
   size: number,
   count: number,
   query: AmbientQuery,
+  override?: Partial<Record<SpeciesId, number>>,
 ): WildlifeSpawn[] {
-  const weights = REGION_WEIGHTS[region];
+  const weights = { ...REGION_WEIGHTS[region], ...override };
   return scatterAmbient<SpeciesId>({
     seed,
     size,

@@ -201,8 +201,8 @@ export async function boot(): Promise<void> {
     mapType,
     region: mission?.region,
   });
-  modelIds.push(...wildlifeModelAssetIds(profile.region));
-  modelIds.push(...huntModelAssetIds(mapType));
+  modelIds.push(...wildlifeModelAssetIds(profile.region, mission?.fauna?.weights));
+  modelIds.push(...huntModelAssetIds(mapType, mission?.fauna?.hunt));
   if (params.get('rig') === '1') modelIds.push(RIG_DEMO_ASSET_ID);
   if (modelIds.length) await preloadModelAssets(modelIds);
   const game = new Game(

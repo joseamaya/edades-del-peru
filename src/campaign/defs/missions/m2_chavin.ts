@@ -105,7 +105,7 @@ export const m2Chavin: MissionDef = {
     {
       kicker: 'LA COMUNIDAD',
       title: 'Piedra, agua y trabajo',
-      text: 'La cuenca ofrece cuarcita, arenisca y, más lejos, granito y caliza para las tallas. Los ríos bajan de las montañas y se desbordan en la estación húmeda: hay que encauzarlos y drenar el sitio.',
+      text: 'La cuenca ofrece cuarcita, arenisca y, probablemente más lejos, granito y caliza para las tallas. Los ríos bajan de las montañas y se desbordan en la estación húmeda: hay que encauzarlos y drenar el sitio.',
       seconds: 13,
       source: 'docs/historia/civilizaciones/chavin.md',
       map: {
@@ -172,6 +172,9 @@ export const m2Chavin: MissionDef = {
   // No documented enemy: the coetaneous pairing is not a war, so the seat is inactive and shares the civ.
   enemyCiv: CivId.CHAVIN,
   region: 'andean_valley',
+  // At 3150 m in the Mosna valley the faunal record shows deer early and llamas later (Miller and Burger 1995);
+  // vicuña and alpaca belong to the puna above, so the hunt is deer and the scatter keeps llamas and condors.
+  fauna: { hunt: 'deer', weights: { alpaca: 0, vicuna: 0 } },
   map: { seed: 900, type: 'andes', size: CHAVIN_MAP_SIZE },
   timeOfDay: 'noon',
   // The thin, clear air at 3150 m: Caral's light haze, not a fog bank (0.0042 washed the valley white from
@@ -269,6 +272,9 @@ export const m2Chavin: MissionDef = {
     [BuildingKind.CENTER]: ['food', 'wood'],
     [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
   },
+  // The silver slot is the long-distance goods of the visitors (Spondylus, obsidian, fine pottery), never coin.
+  resourceNames: { silver: 'Bienes exóticos' },
+  resourceIcons: { silver: '🐚' },
   buildingNames: {
     [BuildingKind.CENTER]: 'Recinto comunal',
     [BuildingKind.MILL]: 'Depósito',
@@ -462,7 +468,7 @@ export const m2Chavin: MissionDef = {
       id: 'a3_agua',
       kind: 'canal_closed',
       hidden: true,
-      title: 'Acto III · Cierra la compuerta para el rito del agua',
+      title: 'Acto III · Cierra la compuerta: el posible uso ritual del agua',
     },
     {
       id: 'a3_agua_abrir',
@@ -506,7 +512,7 @@ export const m2Chavin: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'chavin_edificio_a', label: '🏗️ Completar el Edificio A' },
       raisesPhase: 'apogee',
-      title: 'Acto IV · Completa el Edificio A y sus terrazas',
+      title: 'Acto IV · Amplía las terrazas del Edificio A',
     },
     {
       id: 'a4_pututos',
@@ -582,7 +588,7 @@ export const m2Chavin: MissionDef = {
       unitKind: UnitKind.WORKER,
       hidden: true,
       raisesPhase: 'support',
-      title: 'Acto IV · Realiza las obras de mantenimiento del centro',
+      title: 'Acto IV · Refuerza el centro con muros de apoyo',
     },
     {
       id: 'a4_cierre',
@@ -742,7 +748,7 @@ export const m2Chavin: MissionDef = {
           kicker: 'Acto III · La piedra fina',
           title: 'Las plazas y las galerías',
           image: 'media/chavin/intro-nuevo.webp',
-          text: 'Kembel documentó al menos 15 fases en 5 etapas: las plazas conocidas se construyeron en la etapa final Blanco y Negro, aunque la fecha de la Plaza Circular está discutida. El granito y la caliza de las tallas llegaban de más lejos. Acarrear esa piedra y abrir el interior del templo será la obra del acto.',
+          text: 'Kembel documentó al menos 15 fases en 5 etapas: las plazas conocidas se construyeron en la cuarta etapa, Blanco y Negro, aunque la fecha de la Plaza Circular está discutida. El granito y la caliza de las tallas procedían, probablemente, de fuentes más alejadas que la piedra de los muros. Acarrear esa piedra y abrir el interior del templo será la obra del acto.',
         },
         { type: 'objective', objectiveId: 'a3_piedra_fina', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_canteria', state: 'activate', announce: true },
@@ -870,7 +876,7 @@ export const m2Chavin: MissionDef = {
           kicker: 'Acto IV · El apogeo',
           title: 'El centro en uso',
           image: 'media/chavin/intro-declive.webp',
-          text: 'El centro alcanza su mayor complejidad. Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones; los especialistas rituales sostienen la vida ceremonial. Completa el Edificio A desde su ficha; después vendrá el mantenimiento y el declive documentado, sin guerra ni destrucción inventada.',
+          text: 'El centro alcanza su mayor complejidad. Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones; los especialistas rituales sostienen la vida ceremonial. Amplía las terrazas del Edificio A desde su ficha; después vendrán los muros de apoyo y el declive documentado, sin guerra ni destrucción inventada.',
         },
       ],
     },
@@ -919,7 +925,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Llegan bienes de lejos, como las conchas Spondylus y Strombus del mar cálido del norte, obsidiana de la sierra sur y cerámica de otras regiones, parte de ella hallada en la Galería de las Ofrendas. No hay un mercado ni una feria atestiguados: la forma del intercambio es una abstracción del juego.',
+          text: 'Llegan bienes de lejos, como las conchas Spondylus y Strombus del mar cálido del norte, obsidiana de Quispisisa, en la sierra centro-sur, y cerámica de otras regiones, parte de ella hallada en la Galería de las Ofrendas. No hay un mercado ni una feria atestiguados: la forma del intercambio es una abstracción del juego.',
         },
         { type: 'resources', player: 0, amount: { silver: 80, food: 100 } },
         {
@@ -947,7 +953,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Hemos recorrido el centro. Plazas, galerías, portada y templos están en pie. Falta el último trabajo de mantenimiento, el que sostiene lo construido.',
+          text: 'Hemos recorrido el centro. Plazas, galerías, portada y templos están en pie. Falta la última etapa: los muros de apoyo que sostienen lo construido.',
         },
       ],
     },
@@ -958,7 +964,7 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'support' },
         {
           type: 'dialogue',
-          text: 'La etapa de mantenimiento repara y sostiene lo construido. Después, la comunidad se reúne una última vez.',
+          text: 'La última etapa añade muros de apoyo que refuerzan y sostienen lo construido. Después, la comunidad se reúne una última vez.',
         },
         { type: 'objective', objectiveId: 'a4_cierre', state: 'activate', announce: true },
       ],

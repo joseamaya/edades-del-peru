@@ -2334,7 +2334,14 @@ export class WorldViewDecor {
     };
     const propCount = propCountFor(s.mapSize);
     let placements = planProps(region, propSeed, s.mapSize, propCount, query);
-    let fauna = planWildlife(region, faunaSeed, s.mapSize, faunaCountFor(region), query);
+    let fauna = planWildlife(
+      region,
+      faunaSeed,
+      s.mapSize,
+      faunaCountFor(region),
+      query,
+      this.game.missionDef?.fauna?.weights,
+    );
     if (this.game.siteDef?.environs?.valley === 'caral') {
       const base = this.game.caralValleyBase ?? this.game.playerCenter(0);
       const suppressedProps = new Set(this.game.siteDef.environs.suppressPropIds ?? []);
