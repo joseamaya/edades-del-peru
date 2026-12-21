@@ -1,3 +1,4 @@
+import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
 import { acquireRig, loadModelAsset } from './ModelAssets';
 import type { RigInstance } from './RigInstance';
@@ -265,6 +266,7 @@ export class SiteCrew {
       const cast = this.cast(index);
       const rig = acquireRig(cast.asset, cast.variant);
       if (!rig) continue;
+      rig.root.scale.setScalar(CHARACTER_SCALE);
       this.group.add(rig.root);
       const mode: Actor['mode'] = index < walkers ? 'carry' : 'work';
       const station = this.stations[(index - walkers) % Math.max(1, this.stations.length)] ?? {
