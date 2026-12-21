@@ -239,4 +239,11 @@ describe('Yahuar Pampa Cusco', () => {
       expect(Math.hypot(x - YAHUAR_CARMENCA.x, z - YAHUAR_CARMENCA.z)).toBeGreaterThan(22);
     }
   });
+
+  it('lets the works depot take every material Act IV stockpiles', () => {
+    // The centre can fall in Act II; the depot the player raises in Act IV must then receive the whole haul.
+    expect(objective('a4_deposito')).toMatchObject({ kind: 'build', buildingKind: 'mill' });
+    const drops = m5.buildingDropTypes?.mill ?? [];
+    for (const resource of Object.keys(objective('a4_acopio').stockpile ?? {})) expect(drops).toContain(resource);
+  });
 });

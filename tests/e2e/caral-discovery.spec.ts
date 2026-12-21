@@ -12,6 +12,18 @@ async function start(page: Page): Promise<void> {
   await page.goto(URL);
   const briefing = page.locator('.ed-overlay').filter({ hasText: 'OBJETIVOS' });
   await expect(briefing).toBeVisible({ timeout: 30_000 });
+  // Record every toast when the HUD raises it: one lives 2.6 s of wall time, and the discovery can fire while the
+  // live loop still runs after the click, so a slow runner read the page after that toast had gone.
+  await page.evaluate(() => {
+    const w = window as unknown as { game: any; __toasts: string[] };
+    const seen: string[] = (w.__toasts = []);
+    const hud = w.game.hud;
+    const show = hud.showToast.bind(hud);
+    hud.showToast = (msg: string, type?: string) => {
+      seen.push(msg);
+      show(msg, type);
+    };
+  });
   await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await briefing.waitFor({ state: 'detached', timeout: 15_000 });
   await page.evaluate(() => {
@@ -53,11 +65,11 @@ test('the Huaca discovery grows a fog clearing and announces its name', async ({
     for (let i = 0; i < 4; i++) g.update(1 / 60, i / 60);
     return {
       state: g.discoveries.sites[0].state,
-      toast: document.querySelector('.ed-toast')?.textContent ?? null,
+      toasts: (window as unknown as { __toasts: string[] }).__toasts,
     };
   });
   expect(early.state).toBe('revealing');
-  expect(early.toast).toBe(HUACA_TOAST);
+  expect(early.toasts).toContain(HUACA_TOAST);
 
   const late = await page.evaluate((huaca) => {
     const g = (window as unknown as { game: any }).game;
