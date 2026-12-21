@@ -577,7 +577,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Cusco, 1536. Manco Inca se alza contra los Pizarro y cerca la ciudad. Los combates se extienden a ' +
       'Sacsayhuamán; cuando el ejército debe volver a sembrar, el cerco se afloja, y a comienzos de 1537 termina.',
     context:
-      'La rebelión de Manco Inca estalló en 1536. El ejército inca cercó el Cusco el 6 de mayo y los españoles ' +
+      'La rebelión de Manco Inca estalló en 1536. El ejército inca rodeó el Cusco a fines de abril y lanzó el gran asalto el 6 de mayo; los españoles ' +
       'quedaron encerrados en dos edificios de la plaza, con miles de auxiliares cañaris, chachapoyas y de otros ' +
       'pueblos. La lucha por Sacsayhuamán fue un momento clave: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
       'de muerte por una pedrada, recuperó la fortaleza, y un orejón, al que la tradición llama Titu Cusi Gualpa, resistió en las torres ' +
@@ -591,8 +591,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'El cerco del Cusco no se rompió solo por las armas: el ejército inca necesitaba volver a sembrar para ' +
       'no perder su base económica.',
     epilogue:
-      'Manco no toma el Cusco, pero conserva el ejército y la resistencia. La guerra continúa en ' +
-      'Ollantaytambo y Vilcabamba; la ciudad queda en manos de los Pizarro y la conquista sigue su curso.',
+      'Manco no toma el Cusco, pero conserva el ejército y la resistencia. En Ollantaytambo rechaza el ataque de ' +
+      'Hernando Pizarro, y en abril de 1537 Almagro, de vuelta de Chile, arrebata la ciudad a los Pizarro. ' +
+      'La resistencia sigue en Vilcabamba.',
     sources: [
       {
         text: 'Batalla de Sacsayhuamán (Wikipedia)',
