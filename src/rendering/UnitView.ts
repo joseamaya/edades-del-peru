@@ -320,7 +320,8 @@ export class UnitView {
     const cloth = heroClothTone(accent);
     const dark = cloth.clone().multiplyScalar(0.52);
     const cream = new THREE.Color('#d8c39c');
-    const light = cloth.clone().lerp(cream, 0.62);
+    // The mantle is undyed wool warmed by the hero's cloth: nearer white it read as a stiff board on the back.
+    const light = cloth.clone().lerp(cream, 0.42);
     const tools = createRigAttireTools(root);
     this.heroAttire = tools;
     const accessoryMaterial = (): THREE.MeshStandardMaterial => {
@@ -373,7 +374,10 @@ export class UnitView {
       } else if (headdress === 'llauto') {
         pieces.push(...incaNobleHeadPieces(!female, accent, cloth));
       } else if (headdress === 'turban') {
-        pieces.push([new THREE.CylinderGeometry(0.115, 0.11, 0.1, 12).translate(0, 0.17, 0), accent]);
+        // Wound above the brow line (the Mamas' eyebrows end at y 0.18): lower, it covered the forehead and the
+        // brows drew over it.
+        pieces.push([new THREE.CylinderGeometry(0.088, 0.108, 0.075, 12).translate(0, 0.225, -0.012), accent]);
+        pieces.push([new THREE.CylinderGeometry(0.11, 0.11, 0.014, 12).translate(0, 0.192, -0.012), dark]);
       }
       const hair = commander.hair ?? 'loose';
       if (hair === 'bun') {
@@ -421,20 +425,31 @@ export class UnitView {
     if (!spine) return;
     const stone = new THREE.Color(0x8a8172);
     const wood = new THREE.Color(0x6b4a2f);
+    // A shoulder mantle that follows the torso (wider than deep, a slight flare) with a dark woven hem; a
+    // round bell stood off the back like a board when the torso leaned.
+    const mantleLength = commander.mantle === 'long' ? 0.56 : 0.44;
+    const mantleArc = [Math.PI * 0.2, Math.PI * 1.5] as const;
+    // The male torso is a hand wider: a mantle cut for the Mamas sank into it and showed as loose patches.
+    const bulk = commander.bulk ?? 1;
+    const [mantleTop, mantleHem] = female ? [0.235, 0.3] : [0.315 * bulk, 0.38 * bulk];
+    const mantle = new THREE.CylinderGeometry(mantleTop, mantleHem, mantleLength, 14, 1, true, ...mantleArc);
+    const hem = new THREE.CylinderGeometry(
+      mantleHem + 0.001,
+      mantleHem + 0.006,
+      0.035,
+      14,
+      1,
+      true,
+      ...mantleArc,
+    ).translate(0, -mantleLength / 2 + 0.03, 0);
+    // The Mamas' torso is wider than deep; the men's is round and sits a little behind the spine bone.
+    for (const geometry of [mantle, hem]) {
+      if (female) geometry.scale(1.06, 1, 0.94);
+      else geometry.translate(0, 0, -0.03);
+    }
     const clothPieces: [THREE.BufferGeometry, THREE.Color][] = [
-      [
-        new THREE.CylinderGeometry(
-          0.22,
-          0.34,
-          commander.mantle === 'long' ? 0.58 : 0.46,
-          10,
-          1,
-          true,
-          Math.PI * 0.2,
-          Math.PI * 1.5,
-        ),
-        light,
-      ],
+      [mantle, light],
+      [hem, dark],
       [new THREE.BoxGeometry(0.09, 0.46, 0.025).rotateZ(0.62).translate(0, -0.02, 0.14), dark],
     ];
     if (commander.carryBundle) {
@@ -448,6 +463,24 @@ export class UnitView {
       mesh.name = 'attire_hero_cloth';
       tools.enableShadows(mesh);
       tools.attach('spine_03', mesh, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z));
+    }
+    // Usuta sandals: the Ayar walked barefoot beside a sheet-built Ayar Manco who wears his. The foot bone is
+    // the ankle, so the sole is dropped to the ground under it and runs forward under the toes.
+    const leather = new THREE.Color(0x2a1e16);
+    const ground = root.getWorldPosition(new THREE.Vector3()).y;
+    for (const side of ['l', 'r'] as const) {
+      const foot = tools.bonePosition(`foot_${side}`);
+      if (!foot) continue;
+      const drop = ground - foot.y;
+      const sandal = mergeColoredGeometry([
+        [new THREE.BoxGeometry(0.12, 0.022, 0.3).translate(0, drop + 0.011, 0.07), leather],
+        [new THREE.BoxGeometry(0.125, 0.07, 0.022).translate(0, drop + 0.05, 0.13), leather],
+        [new THREE.BoxGeometry(0.125, 0.022, 0.13).translate(0, drop + 0.085, -0.005), leather],
+      ]);
+      if (!sandal) continue;
+      const mesh = new THREE.Mesh(tools.track(sandal), accessoryMaterial());
+      mesh.name = `attire_hero_sandal_${side}`;
+      tools.attach(`foot_${side}`, mesh, foot);
     }
     this.attachHeroProp(tools, commander, { accent, dark, stone, wood }, accessoryMaterial);
   }

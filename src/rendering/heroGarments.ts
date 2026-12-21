@@ -23,9 +23,17 @@ export function heroGarmentPieces(
     // Ayar Cachi: the brother walled up by deceit in the Tambotoco cave (`docs/historia/campanas/tambotoco.md`).
     case 'stone':
       return [
-        // A collar of cut stone over the shoulders, outside the mantle so it reads from the strategic camera.
-        [new THREE.TorusGeometry(0.235, 0.04, 6, 14).rotateX(Math.PI / 2).translate(0, 0.29, -0.02), stone],
-        [new THREE.TorusGeometry(0.24, 0.011, 4, 14).rotateX(Math.PI / 2).translate(0, 0.315, -0.02), accent],
+        // A necklace of cut stones on a cord over the shoulders, outside the mantle so it reads from the
+        // strategic camera. A solid stone ring read as a neck brace.
+        [new THREE.TorusGeometry(0.24, 0.012, 4, 16).rotateX(Math.PI / 2).translate(0, 0.3, -0.02), dark],
+        ...[-1.05, -0.52, 0, 0.52, 1.05].map((angle, i): [THREE.BufferGeometry, THREE.Color] => [
+          new THREE.DodecahedronGeometry(i === 2 ? 0.05 : 0.04, 0).translate(
+            Math.sin(angle) * 0.24,
+            0.292,
+            Math.cos(angle) * 0.24 - 0.02,
+          ),
+          i % 2 === 0 ? stone : accent,
+        ]),
         // A stone-studded belt below the mantle hem (y −0.23), where the wrap is exposed, with three cut
         // stones on the front.
         [new THREE.TorusGeometry(0.32, 0.032, 5, 16).rotateX(Math.PI / 2).translate(0, -0.27, -0.02), stone],
@@ -51,10 +59,12 @@ export function heroGarmentPieces(
     // Ayar Uchu: turned to stone at Huanacaure, which became a huaca. A monolith pendant on a cord.
     case 'huaca':
       return [
-        [new THREE.CylinderGeometry(0.028, 0.055, 0.24, 4).translate(0, 0.02, 0.31), stone],
-        [new THREE.BoxGeometry(0.012, 0.22, 0.012).translate(-0.05, 0.25, 0.27), cream],
-        [new THREE.BoxGeometry(0.012, 0.22, 0.012).translate(0.05, 0.25, 0.27), cream],
-        [new THREE.DodecahedronGeometry(0.04, 0).translate(0, 0.35, 0.2), accent],
+        // The monolith lies on the chest and its cords lean back to the neck: hung straight down in front of
+        // the chest they read as two white sticks.
+        [new THREE.CylinderGeometry(0.028, 0.055, 0.22, 4).translate(0, 0.03, 0.3), stone],
+        [new THREE.BoxGeometry(0.012, 0.26, 0.012).rotateZ(-0.2).rotateX(0.5).translate(-0.05, 0.25, 0.235), dark],
+        [new THREE.BoxGeometry(0.012, 0.26, 0.012).rotateZ(0.2).rotateX(0.5).translate(0.05, 0.25, 0.235), dark],
+        [new THREE.DodecahedronGeometry(0.035, 0).translate(0, 0.145, 0.3), accent],
         [new THREE.DodecahedronGeometry(0.045, 0).translate(0, -0.02, -0.29), stone],
       ];
     // Mama Huaco: boleadoras at the hip, one of the Andean ranged weapons in `docs/historia/combate.md`. The
