@@ -92,10 +92,23 @@ describe('authored campaign sites', () => {
     const painted = sampleAuthoredGround(site.heightField!, site.anchor.x, site.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the Chan Chan terrace is painted dirt').toBeGreaterThan(0.2);
-    const beach = sampleAuthoredGround(site.heightField!, 10, 128)!;
-    expect(beach[2], 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
-    const valley = sampleAuthoredGround(site.heightField!, 80, 60)!;
-    expect(valley[0], 'the irrigated valley is painted grass').toBeGreaterThan(0.2);
+    // The beach above the surf (the seabed under the waterline is painted dark, as Moche's).
+    const beachSand = Math.max(
+      ...Array.from({ length: 16 }, (_, i) => sampleAuthoredGround(site.heightField!, 20 + i * 1.5, 128)![2]),
+    );
+    expect(beachSand, 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
+    // Only the canal's plots and the wachaques behind the beach are green; the plain is desert.
+    const greenest = (x0: number, z0: number, x1: number, z1: number) => {
+      let best = 0;
+      for (let x = x0; x <= x1; x += 2) {
+        for (let z = z0; z <= z1; z += 2) best = Math.max(best, sampleAuthoredGround(site.heightField!, x, z)![0]);
+      }
+      return best;
+    };
+    expect(greenest(90, 116, 200, 140), 'the canal waters its plots').toBeGreaterThan(0.6);
+    expect(greenest(36, 64, 60, 140), 'the wachaques are green').toBeGreaterThan(0.6);
+    const desert = sampleAuthoredGround(site.heightField!, 150, 40)!;
+    expect(desert[0], 'the open plain is desert').toBeLessThan(0.1);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['chimu_compound', 'chimu_tambo']);
     expect(site.heritageProxies[0]?.w).toBeCloseTo(24, 3);
     expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
