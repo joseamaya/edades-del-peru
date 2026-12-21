@@ -3117,17 +3117,22 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
     const cusi = () => [...g.units.values()].find((u: any) => u.tag === 'cusi_yupanqui' && !u.dead) as any;
     const point = (id: string) =>
       g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway.
+    // Back to the quarry, like a player: an idle worker still holding a partial load is sent anyway. The
+    // crew spreads over the three nearest quarries that still hold a load, as a player would: sending every
+    // man to one face left them crowding a quarry with a few stones left (a flaky Act IV stockpile).
+    let quarryTurn = 0;
     const quarry = (list: any[]) => {
+      const faces = ([...g.resourceNodes.values()] as any[])
+        .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
+        .sort(
+          (a, b) =>
+            Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
+            Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
+        );
+      const loaded = faces.filter((n) => n.amount >= 20).slice(0, 3);
       for (const u of list) {
         if (!u || u.dead || u.orderQueue.length > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
-          .sort(
-            (a, b) =>
-              Math.hypot(a.pos.x - center.pos.x, a.pos.z - center.pos.z) -
-              Math.hypot(b.pos.x - center.pos.x, b.pos.z - center.pos.z),
-          )[0];
+        const node = loaded.length > 0 ? loaded[quarryTurn++ % loaded.length] : faces[0];
         if (node)
           g.executeCommand(
             { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },

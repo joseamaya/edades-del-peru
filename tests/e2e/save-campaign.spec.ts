@@ -1628,7 +1628,9 @@ test('saves and loads the Breña while the galgas go up', async ({ page }) => {
 });
 
 test('saves and loads the later campaign missions', async ({ context }) => {
-  test.setTimeout(180_000);
+  // Seventeen missions booted, played 15 s, saved and loaded: 1.5–1.8 min on a CI runner, 2.7 min on two local
+  // cores, and a slow runner ran past the old 180 s while the code was unchanged.
+  test.setTimeout(360_000);
   for (const id of [
     'm4_wari',
     'm_tambotoco',

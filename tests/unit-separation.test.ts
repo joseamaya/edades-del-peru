@@ -148,7 +148,8 @@ describe('stop-and-fight separation', () => {
     game.run(14);
 
     expect(soldiers.every((s) => !s.isBusy())).toBe(true);
-    expect(closestPair(soldiers)).toBeGreaterThanOrEqual(0.8);
+    // 0.98 m (`SEPARATION_IDLE_FOOT`), less the settling margin: the men drawn larger than life must not touch.
+    expect(closestPair(soldiers)).toBeGreaterThanOrEqual(0.93);
   });
 
   it('leaves an idle packed line alone while an enemy is near (the m6b hold)', () => {

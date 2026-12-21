@@ -181,10 +181,17 @@ const SEPARATION = 1.4;
  */
 const SEPARATION_RELAX = 0.8;
 /**
- * Share of the spacing an idle foot soldier keeps out of combat. A foot line stands shoulder to shoulder at
- * the full 1.4 m, so this only opens units that ended a move on the same point, never a formed line.
+ * Share of the spacing an idle foot soldier keeps out of combat: 0.98 m. It only opens units that ended a
+ * move on the same point. It must stay under the 1.0 m of a packed line (the m6b hold at Quipaipan stands
+ * that way between waves, with no enemy near), or the idle pass would open the line. At 0.6 (0.84 m) the
+ * men drawn at `CHARACTER_SCALE` touched and a company at rest read as one mass of helmets.
  */
-const SEPARATION_IDLE_FOOT = 0.6;
+export const SEPARATION_IDLE_FOOT = 0.7;
+/**
+ * Workers keep the old 0.84 m: idle workers wait round a quarry or a field between trips, and opening them
+ * wider crowded the stand points, so Yahuar Pampa's Act IV crew never emptied its last quarry.
+ */
+const SEPARATION_IDLE_WORKER = 0.6;
 /**
  * No idle opening with an enemy this close: a line packed between waves is the battle's shape, and opening
  * it (even to one body) lost the m6b hold at Quipaipan and let the Tambotoco wave reach the workers.
@@ -1298,7 +1305,11 @@ export class Unit {
       nearby.length > 1 &&
       this.ctx.enemiesNear(this.pos.x, this.pos.z, IDLE_SEPARATION_ENEMY_RADIUS, this.owner).length === 0
     )
-      this.relaxSeparation(nearby, false, SEPARATION_IDLE_FOOT);
+      this.relaxSeparation(
+        nearby,
+        false,
+        this.kind === UnitKind.WORKER ? SEPARATION_IDLE_WORKER : SEPARATION_IDLE_FOOT,
+      );
   }
 
   /**
