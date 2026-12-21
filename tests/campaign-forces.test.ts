@@ -127,6 +127,8 @@ describe('campaign force contract', () => {
       expect(MISSIONS.find((m) => m.id === 'm_lima')!.enemy.economy).not.toBe(false);
       // A minute later the camp has hired past its five opening crew: with `economy: false` those five
       // would survive unchanged, so this is what proves the hunger of a besieging army.
+      // The camp's opening force is authored; only what it trains later must fit the roster.
+      const opened = new Set([...town.units.values()].filter((u) => u.owner === 1).map((u) => u.kind));
       const opening = [...town.units.values()].filter(
         (u) => u.owner === 1 && !u.dead && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT),
       ).length;
@@ -135,6 +137,18 @@ describe('campaign force contract', () => {
         (u) => u.owner === 1 && !u.dead && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT),
       );
       expect(crew.length, 'the Lima camp stopped hiring').toBeGreaterThan(opening);
+      // …but as an Andean army of 1536: no stable, workshop or arquebusiers, whatever it can afford.
+      for (let i = 0; i < 6 * 60 * 60; i++) town.update(1 / 60, i / 60);
+      const roster = MISSIONS.find((m) => m.id === 'm_lima')!.enemy.roster!;
+      for (const b of town.buildings.values()) {
+        if (b.owner !== 1 || b.kind === BuildingKind.CENTER) continue;
+        expect(roster.buildings, `Quizu's camp raised a ${b.kind}`).toContain(b.kind);
+      }
+      for (const u of town.units.values()) {
+        if (u.owner !== 1 || opened.has(u.kind)) continue;
+        expect(roster.units, `Quizu's camp trained a ${u.kind}`).toContain(u.kind);
+      }
+      expect(town.players[1].techs.size, "Quizu's camp researched").toBe(0);
     } finally {
       town.destroy();
       setAutoStart(true);
