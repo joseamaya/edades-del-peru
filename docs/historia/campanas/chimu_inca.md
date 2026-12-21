@@ -4,7 +4,7 @@
   Rowe, c. 1470 cae aún antes del inicio del P5 (c. 1476).
 - **Fecha**: c. **1460–1470**, cronología tradicional (Rowe 1948, «The Kingdom of Chimor»); probablemente
   demasiado tardía según las fechas radiocarbónicas de la expansión inca (Ogburn 2012; Marsh et al. 2017).
-- **Lugar**: costa norte y centro del actual Perú: **Paramonga** (valle de Fortaleza, unos 400 km al
+- **Lugar**: costa norte y centro del actual Perú: **Paramonga** (valle de Fortaleza, unos 350 km de costa al
   sur-sureste de Chan Chan; Cieza, _Señorío_, cap. LVIII, n. 219: «cerca de la costa, al sur de Guarmey»),
   **Huarmey**, valle del **Santa**, hasta **Chan Chan**, en el valle de **Moche** (Trujillo).
 - **Bandos**: **Imperio incaico** (Túpac Yupanqui) vs **Reino Chimú** (Minchancaman).
@@ -21,7 +21,8 @@
     (Huarmey) y Santa. **Es la versión que sigue la misión.**
   - **Cieza** (_Señorío_, cap. LVIII): Túpac, ya Inca, baja por la costa de norte a sur desde Túmbez, gana
     una «guerra cruel» en el valle de Chimu y perdona; después manda construir la fortaleza de Parmunquilla,
-    de modo que Paramonga sería obra inca.
+    de modo que Paramonga sería obra inca. Garcilaso (VI.33) coincide en esto: el príncipe mandó levantar la
+    fortaleza de Parmunca «en memoria de su victoria». La arqueología discute si fue fortaleza o templo.
   - **Sarmiento** (caps. XXXVIII y XLIV): el primer choque es de **Cápac Yupanqui**, que captura a Chimu
     Cápac, aliado de Guzmango Cápac, en **Cajamarca**; Túpac conquista después los valles de Pacasmayo y
     Chimu bajando de la sierra.

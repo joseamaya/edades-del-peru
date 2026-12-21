@@ -263,15 +263,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'el Reino Chimú de Minchancaman. Las crónicas lo cuentan de tres maneras: Garcilaso narra un avance desde ' +
       'el sur por Paramonga, Huarmey y el Santa, que es el que sigue la misión; Cieza, un descenso por la costa ' +
       'desde Túmbez, con una batalla muy reñida en el valle de Chimu; y Sarmiento atribuye el primer choque a ' +
-      'Cápac Yupanqui en Cajamarca. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
+      'Cápac Yupanqui en Cajamarca. Garcilaso llama al jefe «el príncipe Inca Yupanqui» y Cieza lo presenta ya como Inca; la identificación con el auqui Túpac Yupanqui sigue a Sarmiento y a Rowe. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
       'ni Cieza ni Sarmiento lo mencionan, y Chan Chan bebía sobre todo de pozos que llegaban a la capa ' +
-      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 400 km ' +
-      'al sur de Chan Chan: el mapa comprime esa marcha. Minchancaman fue llevado preso al Cusco junto con ' +
-      'orfebres chimúes. El asalto a Chan Chan es una variante opcional del juego.',
+      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 350 km ' +
+      'de costa al sur de Chan Chan: el mapa comprime esa marcha. Según la Historia anónima de Trujillo (1604), que sigue Rowe, Minchancaman fue llevado preso al Cusco; Garcilaso cuenta, en cambio, que el príncipe lo perdonó y le dejó su señorío. Los orfebres chimúes fueron llevados al Cusco (Cieza). El asalto a Chan Chan es una variante opcional del juego.',
     didYouKnow:
       'Chan Chan tenía más de 140 pozos escalonados que alcanzaban la capa freática: sus canales regaban campos, no abastecían de agua potable a la ciudad.',
     epilogue:
-      'Chan Chan capituló; Minchancaman fue llevado preso al Cusco y el territorio chimú quedó bajo el ' +
+      'Chan Chan capituló; según la Historia anónima de Trujillo, Minchancaman fue llevado preso al Cusco (Garcilaso dice que conservó su señorío), y el territorio chimú quedó bajo el ' +
       'Tahuantinsuyo. Según Calancha, una fuente agustina tardía (1638), un capitán chimú llamado Querrotumi ' +
       'resistió y luego se sublevó; ese episodio no está confirmado. La costa norte quedó integrada al Tahuantinsuyo.',
     sources: [
