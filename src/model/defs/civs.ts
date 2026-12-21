@@ -215,7 +215,8 @@ export const CIVS: CivDef[] = [
     geography: 'andes',
     bonuses: ['Guerreros de altura: +ataque', 'Fortalezas en cerros: defensa', 'Movilización rápida'],
     effects: { attack: 0.15, speed: 0.05 },
-    description: 'La confederación guerrera de Andahuaylas que estuvo a punto de tomar el Cusco en 1438.',
+    description:
+      'La confederación guerrera de Andahuaylas que estuvo a punto de tomar el Cusco hacia 1438 (cronología tradicional).',
   },
   {
     id: CivId.COLLAS_LUPACA,
