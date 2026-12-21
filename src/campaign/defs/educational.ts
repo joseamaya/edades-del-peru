@@ -220,12 +220,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m5_yahuar_pampa: {
     briefing:
       'Cusco, c. 1438 (cronología tradicional). Los chancas avanzan sobre la ciudad desde el oeste. Cusi Yupanqui organiza la defensa: ' +
-      'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca y el Guerrero ' +
-      'Chanca son las unidades únicas de cada bando.',
+      'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca es la unidad única ' +
+      'de tu bando; el Guerrero Chanca, de lanza larga, guarda el campamento de Ichupampa.',
     context:
-      'Según Betanzos, Sarmiento y Cieza, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
+      'Según Sarmiento, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
       'Tomay Huaraca y con la imagen de su fundador Uscovilca, acamparon en Ichupampa, al oeste del Cusco, y ' +
-      'entraron por Carmenca. El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
+      'entraron por Carmenca (Cieza los hace acampar en Carmenca; Betanzos hace de Uscovilca el caudillo vivo). El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
       'organizó la defensa, rechazó el asalto a la ciudad y venció después en Ichupampa. Asumió el poder como ' +
       'Pachacútec e inició la expansión del Tahuantinsuyo. Garcilaso cuenta otra versión: el caudillo chanca es ' +
       'Hancohuallu, el vencedor es el príncipe Viracocha y la batalla, en Yahuarpampa, junto a Sacsahuana; de ' +
@@ -234,7 +234,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     didYouKnow:
       'Según las crónicas, los cusqueños resistieron con aliados y la leyenda de los pururaucas, «soldados de piedra».',
     epilogue:
-      'Los chancas se rindieron y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
+      'Los chancas fueron derrotados y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
       'asumió el poder como Pachacútec e inició la expansión incaica desde el Cusco.',
     sources: [
       { text: 'Wikipedia: Cultura chanca', url: 'https://es.wikipedia.org/wiki/Cultura_chanca' },
