@@ -49,7 +49,7 @@ export const mJuntaCusco: MissionDef = {
   playerCiv: CivId.PATRIOTAS,
   enemyCiv: CivId.REALISTAS,
   playerName: 'Junta del Cusco',
-  enemyName: 'Realistas del Alto Perú',
+  enemyName: 'Realistas',
   region: 'high_andes',
   map: { seed: 1814, type: 'andes', size: 256 },
   layout: {
@@ -147,8 +147,8 @@ export const mJuntaCusco: MissionDef = {
     {
       kicker: 'Cusco · 3 de agosto de 1814',
       title: 'La Junta',
-      text: 'En el Cusco chocan el cabildo, elegido según la Constitución de Cádiz, y la Real Audiencia. El 3 de agosto de 1814 los hermanos Angulo toman el gobierno y nombran capitán general a José Angulo; Mateo García Pumacahua, cacique de Chinchero, dirige la fuerza militar.',
-      seconds: 15,
+      text: 'En el Cusco chocan el cabildo, elegido según la Constitución de Cádiz, y la Real Audiencia. El 3 de agosto de 1814 los hermanos Angulo toman el gobierno y nombran capitán general a José Angulo. Días después se les une Mateo García Pumacahua, cacique de Chinchero, como jefe militar.',
+      seconds: 17,
       source: 'docs/historia/campanas/junta_cusco.md',
       image: 'media/junta/cine-cusco.webp',
       motion: 'push',
@@ -183,7 +183,7 @@ export const mJuntaCusco: MissionDef = {
           },
           {
             side: 'enemy',
-            label: 'Vanguardia',
+            label: 'Picoaga y Moscoso',
             points: [
               { x: JUNTA_APACHETA_ENTRY.dx, z: JUNTA_APACHETA_ENTRY.dz },
               { x: JUNTA_APACHETA.x + 4, z: JUNTA_APACHETA.z + 4 },
@@ -222,7 +222,6 @@ export const mJuntaCusco: MissionDef = {
     UnitKind.HUSSAR,
     UnitKind.ARTILLERY,
     UnitKind.SCOUT,
-    UnitKind.MISSIONARY,
   ],
   allowedBuildings: [
     BuildingKind.CENTER,
@@ -237,22 +236,27 @@ export const mJuntaCusco: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.SMELTER,
     BuildingKind.REFINERY,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
-    BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
   // The few muskets are the Junta's scarce firearms; the trainable line is militia, muskets, montoneras,
   // cavalry and artillery.
-  allowedTechs: [
-    'irrigation_canal',
-    'silver_metallurgy',
-    'shock_cavalry',
-    'siege_engines',
-    'evangelization',
-    'patriota_sierra',
-  ],
+  allowedTechs: ['shock_cavalry', 'siege_engines'],
+  // Community levies with a few hundred muskets: no republic, no uniformed line (the model is the rebel outfit).
+  unitNames: {
+    [UnitKind.SOLDIER]: 'Miliciano',
+    [UnitKind.CAVALRY]: 'Jinete',
+    [UnitKind.PATRIOTA_MONTONERA]: 'Jinete de la Junta',
+  },
+  unitDescriptions: {
+    [UnitKind.SOLDIER]:
+      'Hombre de las comunidades del Cusco con lanza, honda y macana: la masa del ejército de la Junta.',
+    [UnitKind.MUSKETEER]: 'Fusil de chispa: la Junta tenía entre 500 y 800 para miles de hombres.',
+    [UnitKind.CAVALRY]: 'Jinete de las milicias de la Junta, con lanza y sable.',
+    [UnitKind.PATRIOTA_MONTONERA]: 'Jinetes de las milicias y comunidades, con lanza: rápidos para hostigar.',
+    [UnitKind.ARTILLERY]: 'Cañón de campaña de la Junta. Melgar dirigió su artillería en Umachiri.',
+  },
   buildingNames: {
+    [BuildingKind.CENTER]: 'Campamento',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
     [BuildingKind.FARM]: 'Andén',
@@ -408,7 +412,7 @@ export const mJuntaCusco: MissionDef = {
           type: 'dialogue',
           speaker: 'Pumacahua',
           duration: 8,
-          text: '—La Junta está formada. Organicemos el cuartel y preparemos las columnas antes de que la Audiencia reaccione.',
+          text: '—La Junta está formada y la Audiencia, presa. Organicemos el cuartel y preparemos las columnas antes de que Lima y el Alto Perú respondan.',
         },
         { type: 'objective', objectiveId: 'a1_cuartel', state: 'activate', announce: true },
       ],
@@ -462,7 +466,7 @@ export const mJuntaCusco: MissionDef = {
           type: 'dialogue',
           speaker: 'Pumacahua',
           duration: 8,
-          text: '—La Apacheta está a la vista. Sostengan la posición: si la vanguardia realista cruza, la columna se deshace.',
+          text: '—La Apacheta está a la vista. Picoaga y Moscoso salen de Arequipa a cerrarnos el paso: sostengan la posición.',
         },
         { type: 'objective', objectiveId: 'a2_batalla', state: 'activate', announce: true },
         {
@@ -491,7 +495,7 @@ export const mJuntaCusco: MissionDef = {
           kicker: 'Acto III · Marzo de 1815',
           title: 'La batería del Llalli',
           image: 'media/junta/intro-bateria.webp',
-          text: 'Meses después, ya en el altiplano de Puno, la división de Ramírez alcanza a la Junta junto al río Llalli, en el llano de Umachiri. Melgar dirige la artillería rebelde: lleva piedra a la orilla y cava la batería frente al vado antes de que la infantería realista cruce.',
+          text: 'Meses después, ya en el altiplano de Puno, la división de Ramírez alcanza a la Junta junto al río Llalli, en el llano de Umachiri. Melgar dirige la artillería rebelde. En el juego, lleva piedra a la orilla y cava la batería frente al vado antes de que la infantería realista cruce.',
         },
         {
           type: 'dialogue',
@@ -557,7 +561,7 @@ export const mJuntaCusco: MissionDef = {
           kicker: 'Acto IV · 11 de marzo de 1815',
           title: 'Umachiri',
           image: 'media/junta/intro-umachiri.webp',
-          text: 'Al amanecer la infantería veterana de Ramírez cruza el Llalli bajo el fuego de la batería, con el agua al pecho, y carga. La línea de la Junta, con pocos fusiles, no puede ganar el campo: resiste el tiempo que los líderes necesitan para retirarse.',
+          text: 'Por la mañana la infantería veterana de Ramírez cruza el Llalli bajo el fuego de la batería, con el agua al pecho, y carga. La línea de la Junta, con pocos fusiles, se rompe. En el juego, resiste el tiempo que los líderes necesitan para retirarse.',
         },
         {
           type: 'dialogue',

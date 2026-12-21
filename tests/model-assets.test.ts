@@ -499,6 +499,15 @@ describe('rigged model assets', () => {
       asset: 'human_base',
       variant: 'rebelde_ranged_m',
     });
+    // The 1814 Junta's levies wear the civilian rebel outfit, not the 1820 patriot coat and cockade.
+    const junta = (kind: UnitKind, missionId = 'm_junta_cusco') =>
+      unitModelAsset(kind, Era.REPUBLIC, CivId.PATRIOTAS, 1, 'male', '', missionId);
+    expect(junta(UnitKind.SOLDIER)).toEqual({ asset: 'human_base', variant: 'rebelde_soldier_m' });
+    expect(junta(UnitKind.MUSKETEER)).toEqual({ asset: 'human_base', variant: 'rebelde_ranged_m' });
+    expect(junta(UnitKind.SOLDIER, 'm8_independencia')).not.toEqual({
+      asset: 'human_base',
+      variant: 'rebelde_soldier_m',
+    });
     expect(soldier('m_cusco_1536', UnitKind.WORKER, 'female')).toEqual({
       asset: 'human_base',
       variant: 'inca_worker_f',
