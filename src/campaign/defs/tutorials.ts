@@ -735,7 +735,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'capitulacion',
-        text: 'La capitulación se fuerza con hambre: mantén ocho unidades en el círculo del Real Felipe. El ejército consume comida mientras sostiene el cerco; no la gastes antes.',
+        text: 'El hambre de la plaza trae la capitulación: mantén ocho unidades en el círculo del Real Felipe. Sostener el cerco cuesta víveres a tu ejército; no los gastes antes.',
         gateObjective: 'a4_capitulacion',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_capitulacion' },
       },
