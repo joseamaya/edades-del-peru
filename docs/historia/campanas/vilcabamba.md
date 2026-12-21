@@ -8,7 +8,8 @@
 - **Comandantes**:
   - Neoincas: **Túpac Amaru I**, capitanes como **Curi Paucar**.
   - Virreinato: **Francisco de Toledo**, **Martín Hurtado de Arbieto**, **Martín García Óñez de Loyola**
-    (captura del Inca); aliados cañaris y nobles incas del Cusco.
+    (captura del Inca); aliados cañaris y chachapoyas, mestizos y nobles incas del Cusco (Bauer); la columna de
+    Arias de Sotelo se les unió en Pampaconas.
 - **Contexto histórico**: tras la muerte de Titu Cusi (1571) y el asesinato del enviado Atilano de Anaya,
   Toledo declaró la guerra al Estado neoinca. La expedición entró en la selva y combatió en Huayna Pucará.
   El 24 de junio de 1572 la expedición entró en Vilcabamba y la encontró desierta y humeante: la corte y sus

@@ -318,7 +318,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_lima: {
     briefing:
-      'Lima, 1535–1536. Pizarro funda la Ciudad de los Reyes junto al Rímac, en tierras del curacazgo de Lima. ' +
+      'Lima, 1535–1536. Pizarro funda la Ciudad de los Reyes junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. ' +
       'En 1536 el ejército de Quizu Yupanqui baja de los cerros para destruirla.',
     context:
       'Pizarro fundó Lima el 18 de enero de 1535, con aliados andinos y sobre un valle ya habitado. En agosto de ' +
@@ -346,26 +346,28 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Micaela Bastidas sostiene el avituallamiento. La campaña se juega como la rebelión la vivió: Sangarará ' +
       'se gana, pero el cerco del Cusco fracasa y hay que retirarse. El epílogo cuenta la captura y la ejecución.',
     context:
-      'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra las ' +
-      'reformas borbónicas: el reparto de mercancías, la mita minera y los obrajes. Capturó al corregidor ' +
+      'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra el ' +
+      'reparto de mercancías, la mita minera y los obrajes, agravados por las reformas borbónicas (alcabala más ' +
+      'alta, aduanas). Al principio decía actuar en nombre del rey contra los malos corregidores. Capturó al corregidor ' +
       'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780), ofreció la libertad a los esclavos ' +
       'que se unieran a la rebelión (16 de noviembre) y destruyó en Sangarará la expedición de milicias salida del Cusco (18 de noviembre). ' +
-      'Luego marchó al Collao y no volvió sobre el Cusco hasta fines de diciembre: el socorro de Lima de Gabriel ' +
-      'de Avilés ya había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +
+      'Luego marchó al Collao y no acampó sobre el Cusco hasta comienzos de enero: el socorro de Lima de Gabriel ' +
+      'de Avilés había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +
       'las deserciones y por las milicias de curacas leales como Mateo Pumacahua, y el ejército volvió a ' +
       'Tungasuca. El ejército de José del Valle, con el visitador Areche, llegó en febrero; tras las derrotas ' +
       'de Checacupe y Combapata (abril), Túpac Amaru fue entregado en Langui. Areche dictó la sentencia, y ' +
       'Túpac Amaru y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; Diego Cristóbal ' +
-      'Túpac Amaru mantuvo la rebelión hasta 1783. Se abolieron el reparto y los corregimientos.',
+      'Túpac Amaru siguió la guerra hasta aceptar el indulto en enero de 1782, y fue apresado y ejecutado en 1783. Se abolieron el reparto y los corregimientos.',
     didYouKnow:
       'Túpac Amaru II ofreció la libertad a los esclavos que se unieran a la rebelión el 16 de noviembre de 1780. Mateo Pumacahua, que ' +
       'combatió contra él en 1780, encabezaría la rebelión del Cusco en 1814.',
     epilogue:
-      'Sangarará fue una victoria sangrienta: la columna se refugió en la iglesia y la violencia alcanzó a ' +
-      'civiles. El cerco del Cusco, en cambio, fracasó. El ejército de José del Valle derrotó a la rebelión en ' +
+      'Sangarará fue una victoria sangrienta: la columna se refugió en la iglesia, que ardió con soldados y ' +
+      'vecinos dentro, y el obispo del Cusco, Moscoso, excomulgó a Túpac Amaru. El cerco del Cusco, en cambio, fracasó. El ejército de José del Valle derrotó a la rebelión en ' +
       'Checacupe y Combapata (abril de 1781) y Túpac Amaru fue entregado en Langui. El visitador Areche dictó ' +
-      'la sentencia: Túpac Amaru II y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; la ' +
-      'rebelión continuó hasta 1783. El Virreinato abolió el ' +
+      'la sentencia: Túpac Amaru II y Micaela Bastidas fueron ejecutados en la plaza del Cusco el 18 de mayo de ' +
+      '1781, con su hijo Hipólito, la cacica Tomasa Tito Condemayta y varios capitanes. Diego Cristóbal siguió ' +
+      'la guerra hasta el indulto de enero de 1782; fue apresado y ejecutado en 1783. El Virreinato abolió el ' +
       'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia.',
     sources: [
       { text: "O'Phelan Godoy, S. (2021). La gran rebelión de Túpac Amaru II y la temprana independencia del Perú." },
@@ -578,7 +580,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Cusco, 1536. Manco Inca se alza contra los Pizarro y cerca la ciudad. Los combates se extienden a ' +
       'Sacsayhuamán; cuando el ejército debe volver a sembrar, el cerco se afloja, y a comienzos de 1537 termina.',
     context:
-      'La rebelión de Manco Inca estalló en 1536. El ejército inca cercó el Cusco el 6 de mayo y los españoles ' +
+      'La rebelión de Manco Inca estalló en 1536. El ejército inca rodeó el Cusco a fines de abril y lanzó el gran asalto el 6 de mayo; los españoles ' +
       'quedaron encerrados en dos edificios de la plaza, con miles de auxiliares cañaris, chachapoyas y de otros ' +
       'pueblos. La lucha por Sacsayhuamán fue un momento clave: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
       'de muerte por una pedrada, recuperó la fortaleza, y un orejón, al que la tradición llama Titu Cusi Gualpa, resistió en las torres ' +
@@ -592,8 +594,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'El cerco del Cusco no se rompió solo por las armas: el ejército inca necesitaba volver a sembrar para ' +
       'no perder su base económica.',
     epilogue:
-      'Manco no toma el Cusco, pero conserva el ejército y la resistencia. La guerra continúa en ' +
-      'Ollantaytambo y Vilcabamba; la ciudad queda en manos de los Pizarro y la conquista sigue su curso.',
+      'Manco no toma el Cusco, pero conserva el ejército y la resistencia. En Ollantaytambo rechaza el ataque de ' +
+      'Hernando Pizarro, y en abril de 1537 Almagro, de vuelta de Chile, arrebata la ciudad a los Pizarro. ' +
+      'La resistencia sigue en Vilcabamba.',
     sources: [
       {
         text: 'Batalla de Sacsayhuamán (Wikipedia)',
@@ -605,12 +608,16 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_vilcabamba: {
     briefing:
-      'Vilcabamba, 1572. El virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra ' +
+      'Vilcabamba, 1572. Muerto Titu Cusi, gobierna Túpac Amaru I; tras la muerte del enviado Atilano de Anaya, ' +
+      'el virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra ' +
       'en la selva; Huayna Pucará resiste mientras la corte busca salir hacia el bajo Urubamba.',
     context:
-      'La campaña de 1572 fue el último capítulo militar del Estado neoinca. Toledo envió a Martín Hurtado de ' +
-      'Arbieto contra Vilcabamba, con aliados cañaris y nobles del Cusco. En Huayna Pucará los defensores la ' +
-      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino. El mapa del juego comprime la geografía: Huayna Pucará se dibuja junto al refugio y la entrada de la expedición al noreste, para hacer jugable el episodio. El 24 de junio la expedición entró en ' +
+      'La campaña de 1572 fue el último capítulo militar del Estado neoinca. En 1571 murió Titu Cusi, y los suyos ' +
+      'culparon a los religiosos; le sucedió su hermano Túpac Amaru I. A comienzos de 1572 los incas mataron a ' +
+      'Atilano de Anaya, enviado del virrey, y Toledo lo tomó como causa de la guerra. Envió a Martín Hurtado de ' +
+      'Arbieto contra Vilcabamba, con aliados cañaris y chachapoyas, mestizos y nobles del Cusco. En Huayna Pucará los defensores la ' +
+      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino, pero un informante reveló la ' +
+      'emboscada y la expedición siguió hacia Vilcabamba. El mapa del juego comprime la geografía: Huayna Pucará se dibuja junto al refugio y la entrada de la expedición al noreste, para hacer jugable el episodio. El 24 de junio la expedición entró en ' +
       'la ciudad y la encontró desierta y humeante: la corte y sus habitantes se habían llevado lo que podían ' +
       'cargar y la habían incendiado antes de huir. ' +
       'En las semanas siguientes los españoles capturaron a la mayoría de la corte, y Martín García Óñez de ' +
@@ -622,7 +629,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'la huida.',
     epilogue:
       'La corte sale de Vilcabamba antes de que llegue la expedición, pero sus miembros son capturados uno a ' +
-      'uno en la selva. Vilcabamba queda en ruinas y Túpac Amaru I es capturado y ejecutado en el Cusco. La ' +
+      'uno en la selva. Vilcabamba queda en ruinas y Túpac Amaru I es capturado; tras un juicio de pocos días, cuya ' +
+      'legalidad aún se discute, es decapitado en la plaza del Cusco el 24 de septiembre de 1572. La ' +
       'resistencia armada termina; el recuerdo de Vilcabamba permanece en la memoria andina.',
     sources: [
       { text: 'Túpac Amaru I (Wikipedia)', url: 'https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I' },

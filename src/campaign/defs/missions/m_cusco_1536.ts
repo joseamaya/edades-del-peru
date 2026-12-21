@@ -57,7 +57,7 @@ export const mCusco1536: MissionDef = {
     'En abril–mayo de 1536 Manco Inca se alza contra los conquistadores y reúne un gran ejército para cercar el Cusco. Los españoles y sus auxiliares andinos quedan encerrados en los edificios de la plaza; los incas ocupan Sacsayhuamán el 5 de mayo y la salida de Juan Pizarro la recupera a mediados de mes. En agosto parte del ejército se dispersa para sembrar, el cerco continúa y Manco se retira a Ollantaytambo; la resistencia sigue hasta 1537 y después en Vilcabamba.\n' +
     'Abastece el depósito del ejército, levanta las qollqas, disputa Sacsayhuamán, alza pircas y cava hoyos contra los caballos, sostén el cerco y retira el ejército hacia Ollantaytambo con Manco con vida. La ciudad no cae: la misión termina con la retirada, no con una victoria inventada.',
   victory:
-    'El ejército inca disputó Sacsayhuamán, incendió los techos del Cusco y mantuvo el cerco hasta la siembra. Cusco no fue conquistado: Manco se retiró a Ollantaytambo con parte de su ejército y la guerra continuó hasta 1537 y más tarde desde Vilcabamba.',
+    'El ejército inca disputó Sacsayhuamán, incendió los techos del Cusco y mantuvo el cerco hasta la siembra. Cusco no fue conquistado: Manco se retiró a Ollantaytambo, donde rechazó el ataque de Hernando Pizarro con el llano inundado, y la guerra continuó hasta 1537 y más tarde desde Vilcabamba.',
   defeat:
     'Los contraataques rompen el cerco y Manco cae o es capturado antes de la retirada. La rebelión pierde a su jefe y el Cusco queda en manos de los Pizarro.',
   outcome: 'retirada',
@@ -177,8 +177,8 @@ export const mCusco1536: MissionDef = {
     {
       kicker: 'Cusco · 1536',
       title: 'La rebelión',
-      text: 'Manco Inca huye del Cusco, se alza contra los Pizarro y reúne en el valle a los guerreros de las cuatro regiones. Los españoles quedan encerrados en la plaza; los combates se extienden a Sacsayhuamán.',
-      seconds: 12,
+      text: 'Tres meses antes del cerco de Lima, Manco Inca huye del Cusco, se alza contra los Pizarro y reúne en el valle a los guerreros de las cuatro regiones. Los españoles quedan encerrados en la plaza; los combates se extienden a Sacsayhuamán.',
+      seconds: 14,
       source: 'docs/historia/campanas/cusco_1536.md',
       image: 'media/cusco-1536/cine-ciudad.webp',
       motion: 'push',
@@ -186,7 +186,7 @@ export const mCusco1536: MissionDef = {
     {
       kicker: 'Sacsayhuamán · mayo de 1536',
       title: 'La fortaleza',
-      text: 'La lucha por Sacsayhuamán marca el cerco. Los incas ocupan la fortaleza el 5 de mayo; días después, la salida de Juan Pizarro la recupera y él muere de una pedrada. El cerco sigue desde las alturas.',
+      text: 'La lucha por Sacsayhuamán marca el cerco. Los incas ocupan la fortaleza el 5 de mayo; días después, la salida de Juan Pizarro toma las terrazas; él cae herido de una pedrada y muere poco después. El cerco sigue desde las alturas.',
       seconds: 14,
       source: 'docs/historia/campanas/cusco_1536.md',
       map: {
@@ -232,8 +232,8 @@ export const mCusco1536: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén el cerco',
-      text: 'Manco Inca manda el ejército desde su campamento. Aprovisiona el depósito, levanta las qollqas, disputa Sacsayhuamán, alza pircas y cava hoyos contra los caballos, sostiene el cerco y retira el ejército hacia Ollantaytambo. Si Manco cae, la rebelión pierde a su jefe.',
-      seconds: 14,
+      text: 'Manco Inca manda el ejército; las crónicas lo sitúan en su cuartel de Calca, con Villac Umu al frente del cerco. En el juego, Manco manda en el campo. Aprovisiona el depósito, levanta las qollqas, disputa Sacsayhuamán, alza pircas y cava hoyos contra los caballos, sostiene el cerco y retira el ejército hacia Ollantaytambo. Si Manco cae, la rebelión pierde a su jefe.',
+      seconds: 21,
       source: 'docs/historia/campanas/cusco_1536.md',
       image: 'media/cusco-1536/cine-fortaleza.webp',
       motion: 'pan-left',
@@ -258,6 +258,7 @@ export const mCusco1536: MissionDef = {
   // The Inca state keeps its own record-keeping and textile techs; no Spanish cavalry, siege or doctrine.
   allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers'],
   buildingNames: {
+    [BuildingKind.CENTER]: 'Campamento de Manco',
     [BuildingKind.MILL]: 'Depósito del ejército',
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
@@ -268,7 +269,12 @@ export const mCusco1536: MissionDef = {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.CENTER]: ['food', 'wood', 'silver'],
   },
-  unitNames: { [UnitKind.SOLDIER]: 'Milicia inca' },
+  unitNames: { [UnitKind.SOLDIER]: 'Guerrero de leva' },
+  unitDescriptions: {
+    [UnitKind.SOLDIER]: 'Leva de los ayllus con porra, lanza y rodela de madera; el grueso del ejército de Manco.',
+  },
+  resourceNames: { silver: 'Ropa y bienes del Inca' },
+  resourceIcons: { silver: '🧶' },
   // The documented fire: once Sacsayhuamán falls, the city roofs burn while the siege closes. The points
   // come from the kit (`CUSCO_CITY_FIRES`), so a moved house takes its fire with it.
   fires: CUSCO_CITY_FIRES.map((fire) => ({ objectiveId: 'a2_sacsay', ...fire })),
@@ -350,7 +356,7 @@ export const mCusco1536: MissionDef = {
       minUnits: 6,
       hidden: true,
       requires: 'a2_marcha',
-      title: 'Acto II · Ocupa Sacsayhuamán: desaloja la guardia y mantén seis unidades',
+      title: 'Acto II · Ocupa Sacsayhuamán: rechaza la partida y mantén seis unidades',
     },
     {
       // The documented recovery: the player can hold longer for a reward, but the withdrawal is the way out.
@@ -572,7 +578,7 @@ export const mCusco1536: MissionDef = {
           kicker: 'Acto II · 5 de mayo de 1536',
           title: 'Sacsayhuamán',
           image: 'media/cusco-1536/intro-sacsay.webp',
-          text: 'Las qollqas están llenas y el ejército sube a la fortaleza que domina el Cusco. La ocupan los incas el 5 de mayo; los españoles la recuperarán a mediados de mes. Tómala primero con seis unidades y decide después cuánto resistes antes de replegarte.',
+          text: 'Las qollqas están llenas y el ejército sube a la fortaleza que domina el Cusco. El sumo sacerdote Villac Umu la ocupa el 5 de mayo; los españoles la recuperarán a mediados de mes. Tómala primero con seis unidades y decide después cuánto resistes antes de replegarte.',
         },
         { type: 'objective', objectiveId: 'a2_marcha', state: 'activate', announce: true },
         { type: 'camera', pos: SACSAY, seconds: 2.5 },
@@ -584,7 +590,7 @@ export const mCusco1536: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La fortaleza está delante, sobre las terrazas. Una avanzada española sube desde la plaza: desalojadla y manteneos seis unidades dentro.',
+          text: 'La fortaleza está delante, sobre las terrazas, vacía. Una partida sale de la plaza a estorbar la subida: rechazadla y manteneos seis unidades dentro.',
         },
         { type: 'objective', objectiveId: 'a2_sacsay', state: 'activate', announce: true },
         {
@@ -666,7 +672,7 @@ export const mCusco1536: MissionDef = {
           kicker: 'Acto III · El cerco',
           title: 'La ciudad en llamas',
           image: 'media/cusco-1536/intro-pircas.webp',
-          text: 'A mediados de mayo los españoles recuperan Sacsayhuamán; un orejón, al que la tradición llama Titu Cusi Gualpa, resiste en las torres. Los techos de la ciudad arden y el cerco sigue desde las alturas. Alza pircas y cava hoyos contra los caballos en el paso de la campiña: acopia piedra y madera en el depósito y empieza la obra desde su ficha.',
+          text: 'A mediados de mayo los españoles recuperan Sacsayhuamán; un orejón, al que la tradición llama Titu Cusi Gualpa, resiste en las torres. La ciudad arde desde el asalto del 6 de mayo y el cerco sigue desde las alturas. Alza pircas y cava hoyos contra los caballos en el paso de la campiña: acopia piedra y madera en el depósito y empieza la obra desde su ficha.',
         },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
         { type: 'camera', pos: PIRCAS, zoom: 50, seconds: 2.5 },
@@ -758,7 +764,7 @@ export const mCusco1536: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La línea está en pie. Es hora de cerrar el cerco sobre la plaza y dejar que el hambre haga el resto.',
+          text: 'La línea está en pie. Es hora de cerrar el cerco sobre la plaza y no dejarles salida.',
         },
       ],
     },
@@ -805,7 +811,7 @@ export const mCusco1536: MissionDef = {
         { type: 'resources', player: 0, amount: { food: 200, silver: 100 } },
         {
           type: 'dialogue',
-          text: 'Los almacenes de la ciudad quedan abiertos. Comida y plata para sostener el cerco.',
+          text: 'Cortáis el paso a los cargadores que llevan maíz a la plaza: su carga queda en vuestras manos.',
         },
       ],
     },
@@ -867,7 +873,7 @@ export const mCusco1536: MissionDef = {
           target: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
           radius: 8,
         },
-        { type: 'dialogue', text: 'La columna española sigue a la retirada. Que el paso aguante.' },
+        { type: 'dialogue', text: 'Una partida española sale tras la retirada. Que el paso aguante.' },
       ],
     },
     {

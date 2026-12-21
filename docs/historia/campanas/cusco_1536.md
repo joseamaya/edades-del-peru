@@ -9,7 +9,7 @@
 - **Comandantes**:
   - Inca: **Manco Inca**, el sumo sacerdote **Villac Umu**.
   - Españoles: **Hernando**, **Juan** y **Gonzalo Pizarro**, con unos 190 españoles y auxiliares
-    cañaris y chachapoyas; nobles incas colaboracionistas como **Paullu Inca**.
+    cañaris y chachapoyas; nobles incas aliados como **Pasac**; **Paullu Inca** estaba entonces con Almagro en Chile.
 - **Contexto histórico**: Manco Inca huyó del Cusco y reunió un gran ejército. Los incas incendiaron los
   techos de la ciudad con proyectiles encendidos y encerraron a los españoles en dos edificios de la
   plaza. Los incas ocuparon Sacsayhuamán, vacía, el 5 de mayo. Una semana después la salida de Juan Pizarro

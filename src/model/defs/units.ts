@@ -1462,6 +1462,8 @@ export function unitDisplayName(kind: UnitKind, civ: CivId | undefined, era: Era
   if (kind === UnitKind.RIFLEMAN && civ === CivId.REALISTAS && era === Era.VICEROYALTY) return 'Fusilero';
   // The hueste's Andean allies (Cañaris, Chachapoyas, Huaylas) fight in its waves as Andean units.
   if (kind === UnitKind.INCA_WARRIOR && civ === CivId.HUESTE_INDIANA) return 'Aliado andino';
+  // The conquest hueste (1532–1572) fought with sword and buckler: no pike line, no viceroyalty yet.
+  if (kind === UnitKind.SOLDIER && civ === CivId.HUESTE_INDIANA) return 'Rodelero';
   return eraIdentityFor(kind, era)?.name ?? UNIT_ARCHETYPES[kind].name;
 }
 
@@ -1469,6 +1471,12 @@ export function unitDisplayName(kind: UnitKind, civ: CivId | undefined, era: Era
 export function unitDisplayDescription(kind: UnitKind, civ: CivId | undefined, era: Era): string {
   if (kind === UnitKind.SCOUT && civ === CivId.INCA) {
     return 'Mensajero veloz del Qhapaq Ñan. Ilumina el mapa con su visión.';
+  }
+  if (kind === UnitKind.SOLDIER && civ === CivId.HUESTE_INDIANA) {
+    return 'Infante de espada y rodela, con morrión o celada: el grueso de la hueste de la conquista.';
+  }
+  if (kind === UnitKind.INCA_WARRIOR && civ === CivId.HUESTE_INDIANA) {
+    return 'Auxiliar andino de la hueste (cañari, chachapoya, huaylas o noble del Cusco); combate con sus propias armas: honda, porra y lanza.';
   }
   return eraIdentityFor(kind, era)?.description ?? UNIT_ARCHETYPES[kind].description;
 }

@@ -31,10 +31,10 @@ export const mLima: MissionDef = {
   title: 'La Ciudad de los Reyes',
   subtitle: 'Lima · 1535–1536',
   history:
-    'El 18 de enero de 1535 Francisco Pizarro funda la Ciudad de los Reyes junto al Rímac, sobre señoríos del curacazgo de Lima y con aliados andinos.\n' +
+    'El 18 de enero de 1535 Francisco Pizarro funda la Ciudad de los Reyes junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle, y con aliados andinos.\n' +
     'En agosto de 1536 el ejército de Quizu Yupanqui, enviado por Manco Inca, baja de los cerros y cerca la ciudad. La caballería y los aliados andinos, con el socorro que envía Contarhuacho, curaca de Huaylas, sostienen el llano; Quizu muere y el cerco se levanta. El Cusco sigue cercado.',
   victory:
-    'El cerco de Lima se rompe: Quizu Yupanqui cae y la ciudad queda en pie. La victoria no termina la guerra: el Cusco sigue cercado y la conquista continuará.',
+    'El cerco de Lima se rompe: Quizu Yupanqui ha muerto y su ejército se retira de los cerros. La ciudad queda en pie. La victoria no termina la guerra: el Cusco sigue cercado y la conquista continuará.',
   defeat: 'Lima cae ante el ejército de Quizu. La Ciudad de los Reyes deja de ser la cabeza de la conquista.',
   period: HistoricalPeriod.VICEROYALTY,
   periodNote: 'Conquista · 1535–1536',
@@ -103,19 +103,40 @@ export const mLima: MissionDef = {
       { kind: UnitKind.MUSKETEER, dx: 10, dz: 2, count: 6 },
       { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 4 },
       { kind: UnitKind.CAVALRY, dx: 6, dz: 0, count: 1, tag: 'pizarro' },
-      { kind: UnitKind.INCA_WARRIOR, dx: 2, dz: 6, count: 4 },
-      { kind: UnitKind.MISSIONARY, dx: 8, dz: 8, count: 1 },
+      // The Andean allies were counted by the thousand (Huaylas alone sent 1000–4000): more than a token squad.
+      { kind: UnitKind.INCA_WARRIOR, dx: 2, dz: 6, count: 10 },
     ],
   },
   mark: [{ tag: 'campamento_quizu', kind: BuildingKind.CENTER, owner: 1 }],
   // Quizu's army comes down in August 1536, more than a year after the foundation: the besieging camp keeps
   // its economy and garrison, but its assaults on the city are authored columns, so the founding works are
   // not raided before the siege.
-  enemy: { active: true, difficulty: 'normal', aggression: 0.8, attacks: false },
+  // The camp keeps its economy (a besieging army eats), but only as an Andean army of 1536: no stable, artillery
+  // workshop or arquebusiers, and no research.
+  enemy: {
+    active: true,
+    difficulty: 'normal',
+    aggression: 0.8,
+    attacks: false,
+    roster: {
+      units: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.INCA_WARRIOR, UnitKind.INCA_SLINGER],
+      buildings: [
+        BuildingKind.HOUSE,
+        BuildingKind.FARM,
+        BuildingKind.MILL,
+        BuildingKind.SAWMILL,
+        BuildingKind.BARRACKS,
+        BuildingKind.ARSENAL,
+      ],
+      techs: [],
+    },
+  },
   tutorial: true,
   modelMission: true,
   epilogueImage: 'media/lima/intro-epilogo.webp',
   buildingNames: {
+    // The plaza mayor is the traza's own card; both centres are camps (the hueste's and Quizu's).
+    [BuildingKind.CENTER]: 'Campamento',
     [BuildingKind.MARKET]: 'Cabildo y plaza',
     [BuildingKind.BARRACKS]: 'Cuartel',
     [BuildingKind.STABLE]: 'Caballeriza',
@@ -135,8 +156,8 @@ export const mLima: MissionDef = {
     {
       kicker: 'Rímac · 18 de enero de 1535',
       title: 'La Ciudad de los Reyes',
-      text: 'Pizarro funda Lima junto al Rímac, en tierras del curacazgo de Lima. La ciudad se levanta con aliados andinos: sin ellos no hay defensa posible.',
-      seconds: 10,
+      text: 'Pizarro funda Lima junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. La ciudad se levanta con aliados andinos: sin ellos no hay defensa posible.',
+      seconds: 11,
       source: 'docs/historia/campanas/lima.md',
       image: 'media/lima/cine-ciudad.webp',
       motion: 'push',
@@ -204,14 +225,7 @@ export const mLima: MissionDef = {
       motion: 'pan-right',
     },
   ],
-  allowedUnits: [
-    UnitKind.WORKER,
-    UnitKind.SOLDIER,
-    UnitKind.MUSKETEER,
-    UnitKind.CAVALRY,
-    UnitKind.SCOUT,
-    UnitKind.MISSIONARY,
-  ],
+  allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.MUSKETEER, UnitKind.CAVALRY, UnitKind.SCOUT],
   // No walls, gates or fortress: the 1536 defence was fought on the llano and in the streets; Lima's wall is
   // of 1684–1687.
   allowedBuildings: [
@@ -223,11 +237,10 @@ export const mLima: MissionDef = {
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
     BuildingKind.STABLE,
-    BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
   // No siege train and no Inca research: the falconetes are a scripted reinforcement, not a workshop unit.
-  allowedTechs: ['irrigation_canal', 'shock_cavalry', 'evangelization'],
+  allowedTechs: ['shock_cavalry'],
   objectives: [
     // --- Act I: the foundation (18 January 1535) ---
     {
@@ -261,7 +274,7 @@ export const mLima: MissionDef = {
       radius: 24,
       hidden: true,
       requires: 'a1_solares',
-      title: 'Acto I · Levanta el cabildo en su solar',
+      title: 'Acto I · Levanta la casa del cabildo en su solar',
     },
     // --- Act II: the city goes up (1535–1536), adobe on footings of river cobbles and timber for the beams ---
     {
@@ -377,7 +390,7 @@ export const mLima: MissionDef = {
           type: 'dialogue',
           speaker: 'Pizarro',
           duration: 8,
-          text: '—Los solares están repartidos y los muros empiezan a subir. Falta el cabildo: sin él no hay ciudad, solo un campamento.',
+          text: '—Los solares están repartidos y los muros empiezan a subir. Falta la casa del cabildo, en su solar junto a la plaza.',
         },
         { type: 'objective', objectiveId: 'a1_cabildo', state: 'activate', announce: true },
       ],
@@ -391,7 +404,7 @@ export const mLima: MissionDef = {
           kicker: 'Acto II · 1535–1536',
           title: 'La ciudad',
           image: 'media/lima/intro-obras.webp',
-          text: 'El cabildo reparte solares y obliga a los vecinos a poblarlos. Las casas y la iglesia se levantan con adobe sobre cimientos de canto rodado, con madera para las vigas y con el trabajo de la gente del valle.',
+          text: 'El cabildo, venido de Jauja con la fundación, reparte solares y obliga a los vecinos a poblarlos. Las casas y la iglesia se levantan con adobe sobre cimientos de canto rodado, con madera para las vigas y con el trabajo de la gente del valle.',
         },
         { type: 'objective', objectiveId: 'a2_madera', state: 'activate', announce: true },
         { type: 'camera', pos: PLAZA, zoom: 46, seconds: 2.5 },
@@ -440,7 +453,10 @@ export const mLima: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 12 }],
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 12 },
+            { kind: UnitKind.INCA_SLINGER, count: 2 },
+          ],
           formation: 'host',
           tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
           pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
@@ -461,7 +477,7 @@ export const mLima: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 4 }],
+          units: [{ kind: UnitKind.INCA_WARRIOR, count: 5 }],
           formation: 'host',
           tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
           spawn: { dx: LIMA_ENEMY.x - 10, dz: LIMA_ENEMY.z + 12 },
@@ -480,14 +496,17 @@ export const mLima: MissionDef = {
           kicker: 'Acto IV · El llano',
           title: 'La ruptura',
           image: 'media/lima/intro-cerco.webp',
-          text: 'El asalto se detiene en el llano. La caballería y los aliados andinos pueden pasar al ataque: el campamento de Quizu está en los cerros.',
+          text: 'El asalto se detiene en el llano. Las crónicas cuentan que Quizu murió en su ataque a la ciudad, cargado por la caballería; en el juego, el cerco se rompe tomando su campamento en los cerros.',
         },
         { type: 'objective', objectiveId: 'a4_ruptura', state: 'activate', announce: true },
         // Two relief columns reach the camp from the sierra: the break-out meets them there.
         {
           type: 'wave',
           owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 6 }],
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 7 },
+            { kind: UnitKind.INCA_SLINGER, count: 1 },
+          ],
           formation: 'host',
           spawn: LIMA_RELIEF_ENTRY,
           pos: { dx: LIMA_ENEMY.x, dz: LIMA_ENEMY.z },
@@ -509,7 +528,7 @@ export const mLima: MissionDef = {
         {
           type: 'reinforce',
           owner: 0,
-          units: [{ kind: UnitKind.INCA_WARRIOR, count: 6 }],
+          units: [{ kind: UnitKind.INCA_WARRIOR, count: 12 }],
           formation: 'column',
           pos: PLAZA,
           radius: 10,

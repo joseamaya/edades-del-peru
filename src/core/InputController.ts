@@ -8,7 +8,7 @@ import { Building } from '../entities/Building';
 import { ResourceNode } from '../entities/ResourceNode';
 import { bus } from './EventBus';
 import { getBuildingGhostModel, getBuildingStats } from '../model/defs/buildings';
-import { isConverter, unitDisplayDescription, unitDisplayIcon } from '../model/defs/units';
+import { isConverter, unitDisplayIcon } from '../model/defs/units';
 import { getHeritageBuilding, type HeritageBuildingDef } from '../model/defs/heritage';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
 import { insideTerrainRect } from '../model/defs/terrainLayout';
@@ -369,9 +369,9 @@ export class InputController {
       return {
         icon: unitDisplayIcon(picked.unit.kind, picked.unit.era),
         title: this.game.unitNameFor(picked.unit),
-        detalle: `${own} · HP ${Math.ceil(picked.unit.hp)}/${Math.ceil(picked.unit.maxHp)} · ${unitDisplayDescription(
+        detalle: `${own} · HP ${Math.ceil(picked.unit.hp)}/${Math.ceil(picked.unit.maxHp)} · ${this.game.unitDescription(
           picked.unit.kind,
-          this.game.players[picked.unit.owner]?.civ,
+          picked.unit.owner,
           picked.unit.era,
         )}`,
       };

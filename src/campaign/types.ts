@@ -22,6 +22,7 @@ import type { AuthoredSiteId, DecorModelId } from '../model/defs/sites';
 import type { ModelSpec } from '../model/defs/units';
 import type { WaveOrder, WaveTactic } from './waveFormation';
 import type { FaunaOverride } from '../model/defs/wildlife';
+import type { AIRoster } from '../game/AI';
 
 /** Normalized map point (0..1); resolved to world units from the mission map size. */
 export interface MissionAnchor {
@@ -838,6 +839,8 @@ export interface MissionDef {
     economy?: boolean;
     /** `false`: the AI never launches its own attacks; authored waves carry the offensive. */
     attacks?: boolean;
+    /** With `economy` on: what the enemy may build, train and research (omit a list for no limit). */
+    roster?: AIRoster;
   };
   /**
    * If set, the player can only train these units (a scenario restriction, e.g.
@@ -882,6 +885,11 @@ export interface MissionDef {
   buildingModels?: Partial<Record<BuildingKind, ModelSpec>>;
   /** Player-facing unit labels for this scenario (e.g. Tarapacá's Republican unique). */
   unitNames?: Partial<Record<UnitKind, string>>;
+  /**
+   * Player-facing unit descriptions for the player's seat, beside `unitNames`: a renamed unit must not keep the
+   * era's generic card (Manco's levies are no «base de los ejércitos virreinales»).
+   */
+  unitDescriptions?: Partial<Record<UnitKind, string>>;
   /**
    * Briefing-only notes for commander cards, e.g. Buendía as the army's overall commander when he is
    * not a unit on the field. Not a likeness claim.

@@ -648,7 +648,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Virreinato',
     role: 'Traza, cabildo e iglesia de la Ciudad de los Reyes',
     summary:
-      'Lima se fundó en 1535 junto al Rímac, sobre señoríos del curacazgo de Lima. La plaza, el cabildo y la iglesia son una abstracción de la traza colonial; el valle ya estaba habitado y la ciudad se levantó con aliados andinos, no sobre un vacío.',
+      'Lima se fundó en 1535 junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. El señor del valle era Taulichusco; según la tradición, Pizarro levantó su casa donde estaba la suya. La plaza, el cabildo y la iglesia son una abstracción de la traza colonial; el valle ya estaba habitado y la ciudad se levantó con aliados andinos, no sobre un vacío.',
     confidence: 'fundación documentada; planta y edificios, abstracción',
     citation: 'Dossier de La Ciudad de los Reyes · actas de fundación y crónicas',
     sources: ['docs/historia/campanas/lima.md', 'docs/historia/arquitectura.md'],
@@ -681,7 +681,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Virreinato',
     role: 'Piedras listas en la cresta para echarlas sobre la columna',
     summary:
-      'En 1572 los defensores de Huayna Pucará esperaron a la expedición de Arbieto con piedras grandes preparadas en lo alto para despeñarlas sobre el camino. La práctica está en las crónicas y en los partes de la expedición; este parapeto de pirca con sus montones de galgas detrás es una reconstrucción inferida, y su lugar junto al refugio, una compresión del mapa.',
+      'En 1572 los defensores de Huayna Pucará esperaron a la expedición de Arbieto con piedras grandes preparadas en lo alto para despeñarlas sobre el camino; un informante reveló la emboscada y la expedición siguió adelante. La práctica está en las crónicas y en los partes de la expedición; este parapeto de pirca con sus montones de galgas detrás es una reconstrucción inferida, y su lugar junto al refugio, una compresión del mapa.',
     confidence: 'práctica documentada; parapeto y sitio inferidos',
     citation: 'Hemming, La conquista de los incas; Bauer et al. 2016, Voices from Vilcabamba',
     sources: ['docs/historia/campanas/vilcabamba.md'],
