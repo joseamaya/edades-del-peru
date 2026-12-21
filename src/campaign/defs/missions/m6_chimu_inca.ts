@@ -4,7 +4,7 @@ import { CHIMU_MAP_SIZE, chimuLength } from '../../../model/defs/chimuSite';
 import { CHIMU_INTAKE, CHIMU_TAMBO_GATE } from '../../../model/defs/mocheChimuCity';
 
 // Paramonga is its own point on the advance (world metres), on the map's south edge: the fortress stands in
-// the Fortaleza valley, some 400 km south-south-east of Chan Chan (Cieza, Señorío ch. LVIII, n. 219: near the
+// the Fortaleza valley, some 350 km of coast south-south-east of Chan Chan (Cieza, Señorío ch. LVIII, n. 219: near the
 // coast, south of Huarmey). The map compresses that march; it no longer sits beside the Chimú capital.
 const CHIMU_PARAMONGA_WORLD = { dx: 150, dz: 200 } as const;
 /** The Inca camp, the Chan Chan canal, the city and the Chimú centre (normalized). */
@@ -33,9 +33,9 @@ export const m6ChimuInca: MissionDef = {
   subtitle: 'Costa norte · c. 1460–1470',
   history:
     'Hacia 1460–1470, según la cronología tradicional, el Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Al norte queda el poderoso Reino Chimú de Minchancaman.\n' +
-    'Al mando del auqui Túpac Yupanqui, avanza por Paramonga, Huarmey y el valle del Santa hasta el valle de Moche. Corta el canal que riega los campos de Chan Chan: sin cosechas, la ciudad no podrá sostener un asedio largo.',
+    'Al mando del auqui Túpac Yupanqui y, según Garcilaso, avanza por Paramonga, Huarmey y el valle del Santa hasta el valle de Moche. Una tradición tardía cuenta que cortó el canal que regaba los campos de Chan Chan: sin cosechas, la ciudad no podría sostener un asedio largo.',
   victory:
-    'Chan Chan capitula. Minchancaman es llevado al Cusco junto con orfebres chimúes, y el Tahuantinsuyo se extiende por la costa norte.',
+    'Chan Chan capitula. Los orfebres chimúes parten al Cusco, y el Tahuantinsuyo se extiende por la costa norte.',
   defeat: 'La resistencia chimú detiene al ejército inca y la costa norte permanece libre.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
@@ -58,11 +58,11 @@ export const m6ChimuInca: MissionDef = {
     {
       kicker: 'Paramonga',
       title: 'El camino a Chan Chan',
-      text: 'Según la versión de Garcilaso, la vanguardia sube desde Paramonga, en el sur, por Huarmey y el Santa hasta el canal que riega los campos de Chan Chan. El mapa comprime unos 400 km de costa.',
+      text: 'Según Garcilaso, la vanguardia sube desde Paramonga, en el sur, por Huarmey y el Santa hacia Chan Chan. El mapa comprime unos 350 km de costa.',
       seconds: 13,
       source: 'docs/historia/campanas/chimu_inca.md',
       map: {
-        // From Paramonga on the south edge and the Inca camp to the Chimú capital in the north.
+        // The advance runs north from Paramonga on the south edge to the canal, toward the Chimú capital.
         view: { x: 66, z: 52, size: 168 },
         marks: [
           { ...at(CHIMU_PARAMONGA_WORLD), label: 'Paramonga', side: 'place' },
@@ -75,7 +75,7 @@ export const m6ChimuInca: MissionDef = {
           {
             side: 'player',
             label: 'Avance',
-            points: [world(CHIMU_CAMP), at(CHIMU_PARAMONGA_WORLD)],
+            points: [at(CHIMU_PARAMONGA_WORLD), world(CHIMU_CANAL)],
             delay: 1.6,
             draw: 2.6,
           },
@@ -203,17 +203,14 @@ export const m6ChimuInca: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.INSTITUTE,
   ],
-  allowedTechs: [
-    'irrigation_canal',
-    'andean_loom',
-    'silver_metallurgy',
-    'quipus_watchers',
-    'amauta_words',
-    'swift_chasquis',
-  ],
+  allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers', 'amauta_words', 'swift_chasquis'],
+  // The silver slot is prestige goods (Chimú metalwork and cloth), never coin; the sawmill is the valley's firewood.
+  resourceNames: { silver: 'Bienes de prestigio' },
+  resourceIcons: { silver: '🧶' },
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
+    [BuildingKind.SAWMILL]: 'Depósito de leña',
   },
   objectives: [
     // --- Act I: Paramonga (Garcilaso, Comentarios reales, book VI) ---
@@ -313,7 +310,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 22,
       hidden: true,
       requires: 'obj_rendicion',
-      title: 'Acto IV · Entrega 200 de plata a los orfebres chimúes que parten al Cusco',
+      title: 'Acto IV · Reúne 200 de bienes de prestigio para el Cusco, adonde parten los orfebres chimúes',
     },
     {
       // The ground is laid out before the walls go up.
@@ -430,7 +427,7 @@ export const m6ChimuInca: MissionDef = {
           kicker: 'Acto II · El canal',
           title: 'El riego de Chan Chan',
           image: 'media/chimu/intro-canal.webp',
-          text: 'Paramonga ha caído y los curacas de Pachacámac y Runahuanac se suman con sus hombres. Tras semanas de marcha, el ejército llega al valle de Moche: lleva piedra a la bocatoma del canal y cierra el paso del agua a los campos de Chan Chan.',
+          text: 'Paramonga ha caído y llegan refuerzos pedidos al Cusco; los curacas de Pachacámac y Runahuanac, que se sumaron en el Rímac, combaten a su lado. Tras semanas de marcha, el ejército llega al valle de Moche: lleva piedra a la bocatoma del canal y cierra el paso del agua a los campos de Chan Chan.',
         },
         {
           type: 'dialogue',
@@ -481,8 +478,10 @@ export const m6ChimuInca: MissionDef = {
         {
           type: 'wave',
           owner: 1,
+          // The Chimú army's own warriors lead the counterattack on the bank.
           units: [
-            { kind: UnitKind.SOLDIER, count: 12 },
+            { kind: UnitKind.CHIMU_FIXI, count: 3 },
+            { kind: UnitKind.SOLDIER, count: 9 },
             { kind: UnitKind.MUSKETEER, count: 6 },
           ],
           formation: 'host',
@@ -523,7 +522,7 @@ export const m6ChimuInca: MissionDef = {
           kicker: 'Acto IV · El orden inca',
           title: 'La costa del Tahuantinsuyo',
           image: 'media/chimu/intro-tambo.webp',
-          text: 'Minchancaman capitula y será llevado al Cusco, con los orfebres de Chimor. El Tahuantinsuyo gobernó la costa norte desde centros propios, de adobe de la costa y portadas del Cusco, como Farfán en el valle de Jequetepeque; el mapa levanta uno cerca de Chan Chan.',
+          text: 'Minchancaman capitula, y los orfebres de Chimor parten al Cusco. El Tahuantinsuyo gobernó la costa norte a través de señores locales y desde centros nuevos o rehechos sobre los chimúes, como Farfán en el valle de Jequetepeque; el mapa levanta uno cerca de Chan Chan.',
         },
         {
           type: 'dialogue',
@@ -556,7 +555,7 @@ export const m6ChimuInca: MissionDef = {
         { type: 'site_phase', phase: 'inca_admin' },
         {
           type: 'dialogue',
-          text: 'El centro inca está en pie. Desde centros como este, Farfán entre ellos, se gobernó la costa norte.',
+          text: 'El centro inca está en pie. Desde centros como este, y con los señores locales, se gobernó la costa norte.',
         },
       ],
     },
