@@ -287,22 +287,26 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m6b_guerra_civil: {
     briefing:
       'Sierra andina, c. 1529–1532. Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. ' +
-      'Avanza con el ejército de Atahualpa hacia el Cusco; en el campo mandan sus generales Chalcuchímac y ' +
-      'Quizquiz. Derrota a Huáscar y mantén con vida a Quizquiz. Ambos ejércitos alistan al Guerrero Inca.',
+      'Baja con el ejército de Atahualpa por el camino de Cotabamba; en el campo mandan sus generales ' +
+      'Chalcuchímac y Quizquiz. Resiste el primer día en Huanacu-pampa, tiende la emboscada en la quebrada y ' +
+      'captura a Huáscar sin perder a ninguno de los dos generales. Ambos ejércitos alistan al Guerrero Inca.',
     context:
       'La guerra civil inca enfrentó a los partidarios de Huáscar, en el Cusco, con los de Atahualpa, en Quito. ' +
       'Las campañas de Chillopampa, Mullihambato y Chimborazo precedieron a la batalla final de 1532. Según ' +
-      'Sarmiento, Chalcuchímac y Quizquiz vencieron a Huáscar en Cotabambas: tras una primera jornada favorable ' +
-      'a Huáscar, Chalcuchímac le tendió una emboscada en la quebrada y lo sacó en persona de su litera. Los ' +
-      'vencedores acamparon en Quiuipay (Quipaipan), a media legua del Cusco, nombre con que la historiografía ' +
-      'conoce la batalla. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
+      'Sarmiento, Chalcuchímac y Quizquiz dejaron el camino real en Curahuasi y bajaron por Cotabamba. El primer ' +
+      'día, en el llano de Huanacu-pampa, Huáscar los venció prendiendo fuego al pajonal. Al día siguiente ' +
+      'Chalcuchímac le tendió una emboscada en una quebrada y lo sacó en persona de su litera; luego llevó la ' +
+      'litera hacia el resto del ejército de Huáscar, que la tomó por su Inca y fue derrotado junto al puente de ' +
+      'Cotabamba. Los vencedores hicieron su cuartel en las casas de Quiuipay, a media legua del Cusco; la ' +
+      'historiografía moderna llama a la batalla Quipaipan. El mapa del juego reúne en un solo valle lugares ' +
+      'separados por decenas de kilómetros. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
       'conquista española: los españoles ya estaban en la costa norte, y ese mismo año Pizarro capturó a Atahualpa en Cajamarca.',
     didYouKnow:
       'La guerra civil terminó con la captura de Huáscar, pero Atahualpa fue capturado por los españoles en Cajamarca en 1532.',
     epilogue:
       'Atahualpa ganó la guerra civil, pero el Tahuantinsuyo quedó debilitado y en disputa. Según Sarmiento, su enviado ' +
       'Cusi Yupanqui hizo matar en el Cusco a mujeres, hijos y parientes de Huáscar, ante el propio prisionero; ' +
-      'Huáscar fue muerto en 1533 por orden de Atahualpa, ya preso de los españoles. Poco después de Quipaipan, los ' +
+      'Huáscar fue muerto en 1533 por orden de Atahualpa, ya preso de los españoles. Poco después de la batalla, los ' +
       'españoles capturaron a Atahualpa en Cajamarca. La guerra civil no fue una guerra contra España: fue una ' +
       'disputa dinástica inca.',
     sources: [
@@ -310,7 +314,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Betanzos, J. (1551). Suma y narración de los incas.' },
       { text: 'Cieza de León, P. Crónica del Perú.' },
       {
-        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. LXIV–LXV',
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. LXIV–LXVII',
         url: 'https://www.gutenberg.org/ebooks/20218',
       },
       { text: 'Hemming, J. (1970). The Conquest of the Incas, cap. 1.' },

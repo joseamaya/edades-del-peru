@@ -655,7 +655,7 @@ describe('campaign educational content', () => {
     expect(m3.triggers.some((t) => t.id === 't_renovacion')).toBe(true);
   });
 
-  it('m6 closes the Chan Chan gate and m6b captures Huáscar on the pampa', () => {
+  it('m6 closes the Chan Chan gate and m6b captures Huáscar at his litter', () => {
     const m6 = MISSIONS.find((m) => m.id === 'm6_chimu_inca')!;
     expect(m6.modelMission).toBe(true);
     expect(m6.narrator).toBe('Túpac Yupanqui');
@@ -687,21 +687,21 @@ describe('campaign educational content', () => {
     expect(gate.radius).toBeCloseTo(21.333, 3);
 
     const m6b = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
-    const battle = m6b.objectives.find((o) => o.id === 'obj_quipaipan')!;
+    // The first day at Huanacu-pampa: the line holds, then Huáscar fires the grass (Sarmiento ch. LXIV).
+    const battle = m6b.objectives.find((o) => o.id === 'a2_linea')!;
     expect(battle.kind).toBe('hold');
-    expect(battle.pos).toEqual({ ref: 'site', dx: 0, dz: 0 });
-    expect(battle.radius).toBeCloseTo(24, 3);
-    expect(battle.time).toBe(90);
+    expect(battle.time).toBe(120);
     expect(battle.minUnits).toBe(6);
     expect(battle.unitKind).toBe(UnitKind.SOLDIER);
-    expect(battle.entityTag).toBeUndefined();
-    // The Cusco centre is not the victory: Quipaipan ends with Huáscar's capture.
+    expect(battle.requires).toBe('a1_cruce');
+    expect(m6b.fires?.every((fire) => fire.objectiveId === 'a2_linea' && fire.until === 'a2_retirada')).toBe(true);
+    // The Cusco centre is not the victory: the war ends with Huáscar taken at his litter by Chalcuchímac.
     expect(m6b.mark).toBeUndefined();
     expect(m6b.objectives.some((o) => o.kind === 'destroy' && o.entityTag === 'huascar')).toBe(false);
     expect(m6b.modelMission).toBe(true);
     expect(m6b.narrator).toBe('Atahualpa');
-    expect(m6b.map.size).toBe(256);
-    expect(m6b.unitSpeedScale).toBe(0.75);
+    expect(m6b.map.size).toBe(320);
+    expect(m6b.unitSpeedScale).toBe(0.9);
     expect(m6b.intro?.length).toBe(3);
     // Cinema intro: two in-engine stills of the mission and one campaign map.
     expect(m6b.introStyle).toBe('cinema');
@@ -711,17 +711,22 @@ describe('campaign educational content', () => {
     expect(m6bStills.every((image) => image.startsWith('media/cusco-inca/cine-'))).toBe(true);
     expect(m6b.epilogueImage).toContain('media/cusco-inca/');
     const m6bActTitles = m6b.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    // Four acts: the qollqas, the pampa, the capture and the camp at Quiuipay (cards from Act II on).
-    expect(m6bActTitles).toHaveLength(3);
-    expect(m6bActTitles[1]).toContain('Huáscar');
-    const capture = m6b.objectives.find((o) => o.id === 'obj_captura')!;
+    // Four acts: the Cotabamba road, Huanacu-pampa, the ravine and Quiuipay (cards from Act II on).
+    expect(m6bActTitles).toEqual(['El primer día', 'La emboscada', 'Las casas de Quiuipay']);
+    const capture = m6b.objectives.find((o) => o.id === 'a3_huascar')!;
     expect(capture.kind).toBe('hold');
-    expect(capture.pos).toEqual({ ref: 'enemy', dx: 0, dz: 0 });
-    expect(capture.radius).toBeCloseTo(10.667, 3);
-    expect(capture.time).toBe(20);
-    expect(capture.minUnits).toBe(4);
-    expect(capture.requires).toBe('obj_quipaipan');
+    expect(capture.leadTag).toBe('chalcuchimac');
+    expect(capture.clearEnemies).toBe(true);
+    expect(capture.requires).toBe('a3_emboscada');
     expect(capture.hidden).toBe(true);
+    // The stratagem: Chalcuchímac himself carries the litter back to the plateau.
+    const ruse = m6b.objectives.find((o) => o.id === 'a3_engano')!;
+    expect(ruse.kind).toBe('reach');
+    expect(ruse.entityTag).toBe('chalcuchimac');
+    expect(m6b.objectives.filter((o) => o.kind === 'research').map((o) => o.tech)).toEqual([
+      'cotabamba_quipus',
+      'chasquis_a_atahualpa',
+    ]);
   });
 
   it('m4 is a model mission with four acts and in-engine images', () => {

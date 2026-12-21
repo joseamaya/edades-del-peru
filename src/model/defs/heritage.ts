@@ -622,12 +622,12 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   quiuipay: {
     id: 'quiuipay',
-    name: 'Campamento de Quiuipay',
+    name: 'Casas de Quiuipay',
     sector: 'Guerra Civil Inca',
-    role: 'Donde los vencedores retienen a Huáscar',
+    role: 'Cuartel de los vencedores, a media legua del Cusco',
     summary:
-      'Tras la captura, Chalcuchímac y Quizquiz acampan en Quiuipay, a media legua del Cusco, con Huáscar prisionero; desde allí llaman a los señores de la ciudad a reconocer a Atahualpa. Según Sarmiento (cap. LXVII), Cusi Yupanqui, enviado de Atahualpa, hizo matar allí cerca, en el camino a Xaquixahuana, a mujeres, hijos y parientes de Huáscar y a señores cusqueños de su bando, ante el propio prisionero. Sarmiento nombra el campamento, no su planta: el recinto amurallado con la sala de la guardia y la casa del prisionero es una reconstrucción inferida.',
-    confidence: 'campamento documentado (Sarmiento); planta inferida',
+      'Tras romper al ejército de Huáscar junto al puente de Cotabamba, Chalcuchímac y Quizquiz llegan a las casas de Quiuipay, a media legua del Cusco, y hacen de ellas su cuartel con Huáscar prisionero. Allí salen a sentarse los ayllus de la ciudad para reconocer a Atahualpa, y desde allí parten los mensajeros que le piden órdenes. Según Sarmiento (cap. LXVII), Cusi Yupanqui, enviado de Atahualpa, hizo matar después, en el camino a Xaquixahuana, a mujeres, hijos y parientes de Huáscar y a señores cusqueños de su bando, ante el propio prisionero. Sarmiento nombra las casas, no su planta: el recinto con la sala de la guardia y la casa del prisionero es una reconstrucción inferida.',
+    confidence: 'casas documentadas (Sarmiento); planta inferida',
     citation: 'Sarmiento de Gamboa 1572, caps. LXV y LXVII',
     sources: ['docs/historia/campanas/guerra_civil_inca.md'],
   },

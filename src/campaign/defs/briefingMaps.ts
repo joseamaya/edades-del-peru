@@ -111,16 +111,16 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
     ],
   },
   m6b_guerra_civil: {
-    site: { label: 'Quipaipan', lat: -13.48, lon: -71.92, side: 'player' },
+    site: { label: 'Huanacu-pampa', lat: -13.7, lon: -72.28, side: 'player' },
     places: [
       { label: 'Quito', lat: -0.22, lon: -78.51, side: 'player' },
       { label: 'Cajamarca', lat: -7.16, lon: -78.51, side: 'player' },
       { label: 'Cusco', ...CUSCO, side: 'enemy' },
-      // Sarmiento (ch. LXIV-LXV): Chalco Chima took Huáscar in an ambush in the Cotabambas ravine; Quiuipay
-      // (Quipaipan), half a league from the Cusco, is where the victors camped with him.
-      { label: 'Cotabambas', lat: -13.75, lon: -72.35, side: 'neutral', labelLeft: true },
+      // Sarmiento (ch. LXIV): the generals left the main road at Curahuasi to avoid the Apurímac bridge and came
+      // down the Cotabamba road; the battle was at Huanacu-pampa and the ambush in a ravine beside it.
+      { label: 'Curahuasi', lat: -13.54, lon: -72.69, side: 'neutral', labelLeft: true },
     ],
-    // Atahualpa's generals march south from Quito by Cajamarca and Jauja to the Cusco (1531–1532).
+    // Atahualpa's generals march south from Quito by Cajamarca and Jauja to Curahuasi, then by Cotabamba.
     routes: [
       {
         side: 'player',
@@ -131,7 +131,8 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
           [-9.5, -77.2],
           [-11.77, -75.5],
           [-13.0, -73.6],
-          [-13.45, -72.05],
+          [-13.54, -72.69],
+          [-13.7, -72.28],
         ],
       },
     ],

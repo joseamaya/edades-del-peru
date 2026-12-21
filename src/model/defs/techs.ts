@@ -127,6 +127,42 @@ export const TECHS: TechDef[] = [
     icon: '🌾',
   },
   {
+    id: 'cotabamba_quipus',
+    name: 'Quipus de las Qollqas',
+    description:
+      'Los quipucamayoc del ejército anudan en sus cordeles lo que guarda cada qollqa del camino: el maíz se reparte sin pérdida (+10% de recolección de comida).',
+    // Only food: the army counts its own stores before the march.
+    cost: cost({ food: 60 }),
+    time: 25,
+    minPeriod: HistoricalPeriod.LATE_HORIZON,
+    maxPeriod: HistoricalPeriod.LATE_HORIZON,
+    civs: [CivId.INCA],
+    // The state's storehouses were kept on quipus (Murra; LeVine 1992); researching it in the camp is the game's
+    // abstraction, not a documented moment of the war.
+    building: BuildingKind.CENTER,
+    effect: { gatheringMult: { food: 0.1 } },
+    unique: true,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    icon: '🪢',
+  },
+  {
+    id: 'chasquis_a_atahualpa',
+    name: 'Chasquis a Atahualpa',
+    description:
+      'Chalcuchímac y Quizquiz envían chasquis al norte para pedir órdenes a Atahualpa. El camino real queda en manos del ejército: los obreros cargan 5 recursos más por viaje.',
+    cost: cost({ food: 80, silver: 60 }),
+    time: 30,
+    minPeriod: HistoricalPeriod.LATE_HORIZON,
+    maxPeriod: HistoricalPeriod.LATE_HORIZON,
+    civs: [CivId.INCA],
+    // Sarmiento (ch. LXV): the victors send messengers to Atahualpa from Quiuipay to ask what to do.
+    building: BuildingKind.CENTER,
+    effect: { capacityBonus: 5 },
+    unique: true,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    icon: '🏃',
+  },
+  {
     id: 'killke_andenes',
     name: 'Andenes y Chaquitaclla',
     description:
