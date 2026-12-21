@@ -169,8 +169,32 @@ function buildHeightmap(): Float32Array {
   return out;
 }
 
-/** The Yahuar Pampa heightfield: the Chanca field with Cusco's relief (`chanca_site`). */
+/**
+ * The Yahuar Pampa base heightfield: the Chanca field with Cusco's relief. `scripts/build_yahuar_heightmap.py`
+ * reads it (through `scripts/dump_yahuar_base.ts`) and adds eroded relief, rocks and regional paint on the open
+ * hills; the mission samples that result (`yahuarHeightmap.ts`). Regenerate it after changing this file.
+ */
 export const YAHUAR_SITE_HEIGHTMAP = buildHeightmap();
+
+/**
+ * How much the authored shape must be kept at (x, z), 0..1: the shields (the pucará, the plaza and the
+ * battle pampa), the Inticancha's terrace, every kancha platform with its margin and the andenes. The
+ * generator adds relief only where this is 0.
+ */
+export function yahuarProtection(x: number, z: number): number {
+  const pads = protectionPads();
+  return Math.max(
+    ...SHIELDS.map((p) => padWeight(p, x, z)),
+    padWeight(INTICANCHA_PAD, x, z),
+    ...pads.map((p) => padWeight(p, x, z)),
+    andenWeight(x, z),
+  );
+}
+let cachedPads: Pad[] | null = null;
+function protectionPads(): Pad[] {
+  cachedPads ??= kanchaPads(bilinear(CHANCA_SITE_HEIGHTMAP, N, YAHUAR_MAP_SIZE));
+  return cachedPads;
+}
 
 /**
  * The painted ground over the new relief: the hills and the andenes take grass, their steepest flanks rock,

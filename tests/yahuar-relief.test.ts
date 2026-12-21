@@ -5,10 +5,16 @@ import { YAHUAR_MAP_SIZE } from '../src/model/defs/chancaSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { KANCHA_PAD, YAHUAR_INTICANCHA, YAHUAR_KANCHAS } from '../src/model/defs/yahuarCusco';
 import {
+  YAHUAR_GROUND,
+  YAHUAR_GROUND_VARIANT,
+  YAHUAR_HEIGHTMAP,
+  YAHUAR_ROCKS,
+} from '../src/model/defs/yahuarHeightmap';
+import {
   YAHUAR_CARMENCA_HILL,
   YAHUAR_SACSAYHUAMAN,
-  YAHUAR_SITE_GROUND,
   YAHUAR_SITE_HEIGHTMAP,
+  yahuarProtection,
 } from '../src/model/defs/yahuarRelief';
 import { MAX_WALKABLE_SLOPE } from '../src/game/Pathfinding';
 import { terrainSlope } from '../src/util/math';
@@ -21,7 +27,8 @@ const height = (x: number, z: number) => {
   const z0 = Math.min(N - 2, Math.floor(fz));
   const tx = fx - x0;
   const tz = fz - z0;
-  const at = (ix: number, iz: number) => YAHUAR_SITE_HEIGHTMAP[iz * N + ix]!;
+  // The field the mission plays: the Cusco relief with the generator's eroded hills.
+  const at = (ix: number, iz: number) => YAHUAR_HEIGHTMAP[iz * N + ix]!;
   const a = at(x0, z0) + (at(x0 + 1, z0) - at(x0, z0)) * tx;
   const b = at(x0, z0 + 1) + (at(x0 + 1, z0 + 1) - at(x0, z0 + 1)) * tx;
   return a + (b - a) * tz;
@@ -33,9 +40,30 @@ const base = { x: m5.layout!.base!.x * YAHUAR_MAP_SIZE, z: m5.layout!.base!.z * 
 
 describe('Yahuar Pampa relief', () => {
   it('is the site the mission samples', () => {
-    expect(AUTHORED_SITES.chanca_site.heightField?.heights).toBe(YAHUAR_SITE_HEIGHTMAP);
-    expect(AUTHORED_SITES.chanca_site.heightField?.ground?.weights).toBe(YAHUAR_SITE_GROUND);
-    expect(YAHUAR_SITE_GROUND.length).toBe(AUTHORED_SITES.chanca_site.heightField!.ground!.size ** 2 * 4);
+    const field = AUTHORED_SITES.chanca_site.heightField!;
+    expect(field.heights).toBe(YAHUAR_HEIGHTMAP);
+    expect(field.ground?.weights).toBe(YAHUAR_GROUND);
+    expect(field.ground?.variant).toBe(YAHUAR_GROUND_VARIANT);
+    expect(field.rocks).toBe(YAHUAR_ROCKS);
+    expect(YAHUAR_GROUND.length).toBe(field.ground!.size ** 2 * 4);
+  });
+
+  it('adds relief only on the open hills: the protected Cusco keeps its authored heights', () => {
+    const cell = YAHUAR_MAP_SIZE / (N - 1);
+    let protectedCells = 0;
+    let changedHills = 0;
+    for (let iz = 0; iz < N; iz += 2) {
+      for (let ix = 0; ix < N; ix += 2) {
+        const i = iz * N + ix;
+        const change = Math.abs(YAHUAR_HEIGHTMAP[i]! - YAHUAR_SITE_HEIGHTMAP[i]!);
+        if (yahuarProtection(ix * cell, iz * cell) >= 1) {
+          protectedCells++;
+          expect(change, `protected cell ${ix},${iz}`).toBeLessThan(0.03);
+        } else if (change > 0.5) changedHills++;
+      }
+    }
+    expect(protectedCells).toBeGreaterThan(1000);
+    expect(changedHills, 'the open hills gain eroded relief').toBeGreaterThan(500);
   });
 
   it('keeps the order of Cusco heights: Sacsayhuamán, Carmenca, the upper town, the plaza, the Inticancha', () => {
