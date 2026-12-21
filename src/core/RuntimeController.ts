@@ -1500,6 +1500,9 @@ export class RuntimeController {
   // --- render ---
 
   render(): void {
+    // Under the briefing or a menu the canvas is hidden: drawing it cost an integrated GPU the whole frame
+    // (Caral's briefing held 50 FPS of nothing on an Intel UHD 770). The canvas keeps the last frame drawn.
+    if (this.game.hud?.isWorldCovered()) return;
     if ((window as any).__directRender) {
       this.game.renderer.render(this.game.scene, this.game.camera.camera);
     } else {
