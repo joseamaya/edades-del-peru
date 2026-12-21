@@ -10,6 +10,7 @@ import { INDEPENDENCE_HEIGHTMAP } from '../src/model/defs/independenceHeightmap'
 import { JUNTA_HEIGHTMAP } from '../src/model/defs/juntaHeightmap';
 import { LIMA_HEIGHTMAP } from '../src/model/defs/limaHeightmap';
 import { MOCHE_HEIGHTMAP } from '../src/model/defs/mocheHeightmap';
+import { QUIPAIPAN_HEIGHTMAP } from '../src/model/defs/quipaipanHeightmap';
 import { TAMBOTOCO_HEIGHTMAP } from '../src/model/defs/tambotocoHeightmap';
 import { WARI_HEIGHTMAP } from '../src/model/defs/wariHeightmap';
 
@@ -36,6 +37,7 @@ const EXPECTED: Record<string, string> = {
   // Relief and erosion on Cerro Blanco and the foothills, a gently sloping beach on a curving shore; the
   // terraces, the river with its ford, the quebrada and the Recuay camp keep their heights.
   moche: '96094d2c7857fe357fe5543cee4cbb5bd5962d46d486284a055002b9e822a104',
+  quipaipan: '147cde5ceeaad364141c3af847464d0c8f112e01ff4606c340f5412ff8e14640',
   // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
   tambotoco: '7fb149f41c386e3d14dfea54b98ee0e97bce831dbbeadb4e6b35d3049beff93c',
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
@@ -54,6 +56,7 @@ const FIELDS: Record<string, Float32Array> = {
   junta: JUNTA_HEIGHTMAP,
   lima: LIMA_HEIGHTMAP,
   moche: MOCHE_HEIGHTMAP,
+  quipaipan: QUIPAIPAN_HEIGHTMAP,
   tambotoco: TAMBOTOCO_HEIGHTMAP,
   wari: WARI_HEIGHTMAP,
 };

@@ -2476,9 +2476,10 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
   expect(out.enemyAlive, 'the Cusco centre is not razed to win').toBe(true);
   expect(out.enemyTag, 'no fabricated Huáscar tag on a generic centre').toBeNull();
   expect(out.objectives?.obj_quizquiz, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~11.6 simulated minutes, locked to 9–20 like m5 and m6 (a player,
-  // slower, lands later).
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  // Pacing lock: the four acts take the bot ~8.7 simulated minutes, locked to 8.5–20 (a player, slower, lands
+  // later). The eroded hill west of Quiuipay draws quarries near the camp (`pickResourceKind` weighs them by
+  // slope), so the bot's Act IV stone run is shorter than on the old smooth pampa (~11.5 minutes).
+  expect(out.minutes, why).toBeGreaterThanOrEqual(8.5);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('quipaipan_site');

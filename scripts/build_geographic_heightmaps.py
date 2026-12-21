@@ -418,7 +418,7 @@ class Field:
 
 
 FIELDS = (
-    Field('quipaipan', 257, quipaipan, paint_pampa, 'heightmapCodec', ()),
+    # Quipaipan's base (`quipaipan`, `paint_pampa`) is finished by scripts/build_quipaipan_heightmap.py.
     Field(
         'lima1821',
         129,

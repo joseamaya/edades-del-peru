@@ -276,6 +276,10 @@ describe('authored campaign sites', () => {
     expect(pampa[0], 'the Quipaipan pampa is painted grass').toBeGreaterThan(0.2);
     const ridge = sampleAuthoredGround(pampaField, 232, 244)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
+    // The Caral look: regional ground variants and rocks from the eroded relief (build_quipaipan_heightmap.py).
+    expect(pampaField.ground?.variant?.length).toBe(128 * 128 * 4);
+    expect(pampaField.rocks?.length).toBeGreaterThan(6 * 100);
+    expect(own.terrain?.flatNormals).toBe(false);
 
     const cusco = MISSIONS.find((m) => m.id === 'm_cusco_1536')!;
     const cityField = cusco.layout!.site!.heightField!;
