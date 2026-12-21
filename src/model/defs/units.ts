@@ -153,7 +153,7 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
   caravan: {
     id: UnitKind.CARAVAN,
     name: 'Caravana de camélidos',
-    description: 'Transporta bienes entre mercados. Genera plata según la distancia de la ruta.',
+    description: 'Lleva bienes entre dos centros de intercambio: cuanto más larga la ruta, más rinde cada viaje.',
     category: 'econ',
     eraStats: {
       [Era.FORMATIVE]: { hp: 1 },
