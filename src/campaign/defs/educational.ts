@@ -155,7 +155,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
       'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +
-      'provinciales planificados unidos por caminos —muchos reutilizados después por los incas— y aseguró los ' +
+      'provinciales planificados unidos por caminos —que, según algunos autores, los incas reutilizaron después— y aseguró los ' +
       'andenes agrícolas; el grado de control territorial sigue en debate. Su único contacto directo bien ' +
       'documentado fue en Moquegua, donde el enclave wari de Cerro Baúl convivió con colonias tiwanaku; el ' +
       'mapa acerca esa frontera para jugarla. Ambos colapsan hacia 1000–1100 d.C.',

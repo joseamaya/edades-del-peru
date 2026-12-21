@@ -390,7 +390,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'wari_galeria',
     name: 'Grandes recintos',
     sector: 'Wari',
-    role: 'Administración y almacenamiento',
+    role: 'Administración y residencia de élite',
     summary:
       'La capital se organizó en grandes recintos de muros altos de piedra con mortero de barro, enlucidos, que encerraban galerías, patios y viviendas. Los muros llegaron a superar los diez metros; el juego los deja en siete para leerlos desde la cámara.',
     confidence: 'documentado; recinto representativo',
@@ -447,7 +447,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Frontera y presencia territorial',
     summary:
-      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~500 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
+      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~550–600 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
     confidence: 'documentado; el enclave es representativo y la distancia está comprimida',
     citation: 'Williams (2001) · Dossier de Wari',
     sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
@@ -458,7 +458,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Esfera vecina en la frontera',
     summary:
-      'Junto al enclave wari de Cerro Baúl se documentaron colonias tiwanaku. El juego representa esa esfera con arquitectura monumental megalítica abstracta y relaciones de intercambio y convivencia, no una guerra. No hay una batalla Wari–Tiahuanaco documentada.',
+      'Junto al enclave wari de Cerro Baúl se documentaron colonias tiwanaku. Eran aldeas agrícolas con un templo de terrazas modestas en Omo; el juego representa esa esfera con un modelo monumental abstracto que no corresponde a Moquegua, y una convivencia con poco intercambio documentado, no una guerra. No hay una batalla Wari–Tiahuanaco documentada.',
     confidence: 'documentado (coexistencia); el trazado del juego es una abstracción',
     citation: 'Williams (2001) · Moseley et al. (2005)',
     sources: ['docs/historia/civilizaciones/tiahuanaco.md', 'docs/historia/campanas/wari_tiahuanaco.md'],

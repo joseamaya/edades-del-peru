@@ -15,7 +15,7 @@ inventado.
 | Paracas | — (hueco documentado) | — | Textiles de Paracas / Fardos Funerarios | [`civilizaciones/paracas.md`](./civilizaciones/paracas.md) |
 | Cultura Moche | Guerrero Moche | Guerrero (`soldier`) | Metalurgia Moche | [`civilizaciones/moche.md`](./civilizaciones/moche.md), [`atuendos.md`](./atuendos.md) §2 |
 | Cultura Recuay | Guerrero Recuay | Guerrero (`soldier`) | Orejeras de Pashash | [`civilizaciones/recuay.md`](./civilizaciones/recuay.md), [`atuendos.md`](./atuendos.md) §2 |
-| Imperio Wari | Guardián Wari | Guerrero (`soldier`) | Colonos wari | [`civilizaciones/wari.md`](./civilizaciones/wari.md), [`atuendos.md`](./atuendos.md) §2 |
+| Wari | Guardián Wari | Guerrero (`soldier`) | Colonos wari | [`civilizaciones/wari.md`](./civilizaciones/wari.md), [`atuendos.md`](./atuendos.md) §2 |
 | Tiahuanaco | — (hueco documentado) | — | Monolitos de Tiahuanaco / Puerta del Sol | [`civilizaciones/tiahuanaco.md`](./civilizaciones/tiahuanaco.md) |
 
 ### Cultura Moche
@@ -33,7 +33,7 @@ Pashash. El «Guerrero Recuay» es una infantería resistente con orejeras y esc
 refuerza la armadura. — [`civilizaciones/recuay.md`](./civilizaciones/recuay.md),
 [`atuendos.md`](./atuendos.md) §2.
 
-### Imperio Wari
+### Wari
 
 Para muchos arqueólogos el primer estado expansivo andino; se le atribuyen colonos en centros provinciales
 (hipótesis), caminos y el disco pectoral del guerrero.
