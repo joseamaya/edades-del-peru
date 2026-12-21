@@ -7,15 +7,14 @@ import { headlessMission } from './headless';
 /**
  * Missions whose enemy is a scripted force or a garrison that keeps a town: they keep their centre and
  * houses but must not run the generic peasant economy (no opening crew, sawmill or mill). Tambotoco stays out because its
- * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, Arica)
- * are out because they have no centre or houses to keep and are pinned by their own tests; m_lima (the
+ * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, Arica, the
+ * civil war's two days at Huanacu-pampa and the ravine) are out because they have no centre or houses to keep and are pinned by their own tests; m_lima (the
  * 1535 besieging camp) is the deliberate control that keeps its economy.
  */
 const SCRIPTED_ENEMY = [
   'm3_moche_recuay',
   'm5_yahuar_pampa',
   'm6_chimu_inca',
-  'm6b_guerra_civil',
   'm_cusco_1536',
   'm_vilcabamba',
   'm_real_felipe',
@@ -102,12 +101,9 @@ describe('campaign force contract', () => {
         const def = MISSIONS.find((m) => m.id === id)!;
         expect(def.enemy.economy, `${id} runs a generic enemy economy`).toBe(false);
         // Chimú and Cusco 1536 must not let launchAttack override their held garrisons. Moche keeps its
-        // camp without an AI offensive: its Recuay frontier is an optional authored episode. The Inca civil
-        // war is a field battle whose garrison sallies with the columns. Yahuar Pampa's columns are authored
-        // waves, so its Act I works and the Act IV rebuild are not raided.
-        const sally = new Set(['m6b_guerra_civil']);
-        if (sally.has(id)) expect(def.enemy.attacks ?? true, `${id} must sally`).toBe(true);
-        else expect(def.enemy.attacks, `${id} must hold its garrison`).toBe(false);
+        // camp without an AI offensive: its Recuay frontier is an optional authored episode.
+        // Yahuar Pampa's columns are authored waves, so its Act I works and the Act IV rebuild are not raided.
+        expect(def.enemy.attacks, `${id} must hold its garrison`).toBe(false);
         const centre = [...game.buildings.values()].find((b) => b.owner === 1 && b.kind === BuildingKind.CENTER);
         expect(centre, `${id} lost the enemy town it keeps around the scripted force`).toBeDefined();
         expect(centre!.dead).toBeFalsy();
@@ -196,7 +192,7 @@ describe('campaign force contract', () => {
     // `objective: 'position'`, or it walks off and leaves the city it was meant to hold. Headless has no
     // site geometry, so this pins the order; the authored post and its clearance are exercised by the
     // canal/surrender spec and the real-order playtest.
-    for (const id of ['m5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil']) {
+    for (const id of ['m5_yahuar_pampa', 'm6_chimu_inca']) {
       const game = headlessMission(id);
       try {
         for (let i = 0; i < 2 * 60; i++) game.update(1 / 60, i / 60);

@@ -456,7 +456,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Formations for an open field, and a capture held inside a ring instead of a demolition.
+  // Formations for an open field, a retreat that is an order, and an ambush laid with two commanders.
   m6b_guerra_civil: {
     advisor: { name: 'Atahualpa', portrait: 'atahualpa' },
     steps: [
@@ -467,16 +467,23 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'formation',
-        text: 'Antes de la batalla, elige la formación: con el ejército seleccionado pulsa «Formación» para pasar de caja a línea o dispersa. En la pampa, la línea aprovecha a todos tus guerreros.',
-        // The march opens once the qollqas stand (Act I's deliveries and work turn were taught in Yahuar Pampa).
-        gateObjective: 'obj_avanzar',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_avanzar' },
+        text: 'Antes de la batalla, elige la formación: con el ejército seleccionado pulsa «Formación» para pasar de caja a línea o dispersa. En el llano, la línea aprovecha a todos tus guerreros.',
+        // The plateau opens once the army is across the ford (Act I's deliveries and work turn were taught in
+        // Yahuar Pampa).
+        gateObjective: 'a1_cruce',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_cruce' },
       },
       {
-        id: 'captura',
-        text: 'Capturar no es destruir: el centro de Huáscar queda en pie. Lleva tus tropas al círculo y sostenlas allí; si las mandas al ataque, saldrán de él.',
-        gateObjective: 'obj_captura',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_captura' },
+        id: 'retirada',
+        text: 'Retirarse también es una orden: selecciona todo el ejército y haz clic derecho al otro lado del vado. Un ejército que sale del fuego a tiempo puede volver a pelear al día siguiente.',
+        gateObjective: 'a2_retirada',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_retirada' },
+      },
+      {
+        id: 'flancos',
+        text: 'Una emboscada se tiende con dos grupos: selecciona a Chalcuchímac con unos guerreros y pulsa Ctrl + 1; a Quizquiz con otros y pulsa Ctrl + 2. Con 1 y 2 los recuperas para llevar cada grupo a su flanco.',
+        gateObjective: 'a3_flanco_n',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_emboscada' },
       },
     ],
   },

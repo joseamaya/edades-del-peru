@@ -1,3 +1,9 @@
+import {
+  QUIPAIPAN_BRIDGE,
+  QUIPAIPAN_FORD,
+  QUIPAIPAN_FORD_HALF_WIDTH,
+  QUIPAIPAN_STREAM_PATH,
+} from '../src/model/defs/quipaipanCamp';
 import { describe, it, expect } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { AUTHORED_SITES, getAuthoredSite } from '../src/model/defs/sites';
@@ -27,7 +33,7 @@ interface CaseSpec {
 }
 
 const CASES: CaseSpec[] = [
-  { id: 'm6b_guerra_civil', size: 257, hasRiver: false, keepsWater: false, groves: true, bare: true },
+  { id: 'm6b_guerra_civil', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_cusco_1536', size: 161, hasRiver: false, keepsWater: false, groves: true, bare: true },
   { id: 'm_lima_1821', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
@@ -339,10 +345,30 @@ describe('mission-scoped heightfields', () => {
       }
     }
     expect(waterCells, 'Callao has no water in the fortress frame').toBeGreaterThan(10);
-    // Quipaipan's dry arroyo is a real incision, not a painted stripe.
-    const pampa = resolve('m6b_guerra_civil').override;
-    const drop = sampleAuthoredHeight(pampa, 120, 150) - sampleAuthoredHeight(pampa, 120, 128);
-    expect(drop, 'Quipaipan arroyo depth').toBeGreaterThan(1.5);
+  });
+
+  it('runs the Cotabamba round Huanacu-pampa with one ford and one narrow bridge', () => {
+    // The army's road, the plateau and the Cusco valley meet only at the ford (wadeable water) and the bridge
+    // (a dry deck): elsewhere the river and the stream at the sierra's foot are water the host cannot cross.
+    const { override } = resolve('m6b_guerra_civil');
+    const at = (x: number, z: number) => sampleAuthoredHeight(override, x, z);
+    expect(override.river, 'm6b river metadata').toBeDefined();
+    expect(override.fords).toEqual([{ z: QUIPAIPAN_FORD.z, halfWidth: QUIPAIPAN_FORD_HALF_WIDTH }]);
+    expect(at(QUIPAIPAN_FORD.x, QUIPAIPAN_FORD.z), 'ford depth').toBeGreaterThan(WATER_LEVEL - 0.75);
+    expect(at(QUIPAIPAN_FORD.x, QUIPAIPAN_FORD.z), 'ford is water').toBeLessThan(WATER_LEVEL);
+    expect(at(QUIPAIPAN_BRIDGE.x, QUIPAIPAN_BRIDGE.z), 'bridge deck').toBeGreaterThan(WATER_LEVEL + 0.35);
+    // Away from the crossings the channels are too deep to wade.
+    for (const [x, z] of [
+      [104, 280],
+      [112, 214],
+      [260, 175],
+      [170, 174],
+    ]) {
+      expect(at(x!, z!), `Cotabamba channel at ${x},${z}`).toBeLessThan(WATER_LEVEL - 0.75);
+    }
+    for (const [x, z] of QUIPAIPAN_STREAM_PATH.slice(1, -1)) {
+      expect(at(x, z), `stream at ${x},${z}`).toBeLessThan(WATER_LEVEL);
+    }
   });
 
   it('connects the Callao bay to the Pacific and keeps the blockade on its shore', () => {

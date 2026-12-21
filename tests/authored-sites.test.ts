@@ -1,3 +1,4 @@
+import { QUIPAIPAN_CUSCO, QUIPAIPAN_FIELD } from '../src/model/defs/quipaipanCamp';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
@@ -265,17 +266,19 @@ describe('authored campaign sites', () => {
     // m6b draws the same city under its own id, with the army's works by phase.
     expect(quipaipan.layout?.site?.id).toBe('quipaipan_site');
     const own = getAuthoredSite('quipaipan_site')!;
-    expect(own.anchor).toEqual(site.anchor);
+    // The same composition moved as a whole to the north-east of the 320 m map, at its own scale.
+    expect(own.anchor).toEqual(QUIPAIPAN_CUSCO);
+    expect(own.scale).toBeCloseTo(site.scale, 6);
     expect(own.heritageProxies.map((p) => p.id)).toEqual(['cusco_ushnu', 'quipaipan_qollqas', 'quiuipay']);
     const pampaField = quipaipan.layout!.site!.heightField!;
-    expect(pampaField.worldSize).toBe(256);
+    expect(pampaField.worldSize).toBe(320);
     expect(pampaField.ground?.size).toBe(128);
     expect(pampaField.ground?.weights.length).toBe(128 * 128 * 4);
-    const pampa = sampleAuthoredGround(pampaField, 80, 150)!;
+    const pampa = sampleAuthoredGround(pampaField, QUIPAIPAN_FIELD.x, QUIPAIPAN_FIELD.z)!;
     expect(pampa.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
-    expect(pampa[0], 'the Quipaipan pampa is painted grass').toBeGreaterThan(0.2);
-    const ridge = sampleAuthoredGround(pampaField, 232, 244)!;
-    expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
+    expect(pampa[0], 'Huanacu-pampa is painted grass').toBeGreaterThan(0.5);
+    const bed = sampleAuthoredGround(pampaField, 104, 280)!;
+    expect(bed[2], 'the Cotabamba runs over cobbles').toBeGreaterThan(0.35);
     // The Caral look: regional ground variants and rocks from the eroded relief (build_quipaipan_heightmap.py).
     expect(pampaField.ground?.variant?.length).toBe(128 * 128 * 4);
     expect(pampaField.rocks?.length).toBeGreaterThan(6 * 100);

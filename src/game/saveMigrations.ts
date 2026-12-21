@@ -301,6 +301,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm5_yahuar_pampa') return null;
     return { ...save, version: 44 };
   },
+  // v44 → v45 moves the civil war onto its own 320 m map (Curahuasi, the Cotabamba, Huanacu-pampa, the
+  // ravine and the houses of Quiuipay) with new acts: its positions, objectives and site phases are new.
+  44: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm6b_guerra_civil') return null;
+    return { ...save, version: 45 };
+  },
 };
 
 export type MigrationResult =

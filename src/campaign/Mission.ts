@@ -387,6 +387,7 @@ export class Mission {
     this.fireTicks += 1;
     for (const fire of fires) {
       if (this.objState.get(fire.objectiveId) !== 'completed') continue;
+      if (fire.until && this.objState.get(fire.until) === 'completed') continue;
       const p = this.resolvePoint(fire.pos);
       const y = (this.game.terrain?.getHeight(p.x, p.z) ?? 0) + (fire.height ?? 0);
       const count = fire.count ?? 1;
@@ -470,6 +471,11 @@ export class Mission {
 
   /** Whether a hold's leading unit (a rite's priest) stands inside its circle; true when it names none. */
   private holdLeadPresent(o: ObjectiveDef): boolean {
+    if (o.leadTag && o.pos) {
+      const tp = this.resolvePoint(o.pos);
+      const lead = this.byTag(o.leadTag).find((e) => !e.dead && 'owner' in e && (e as Unit).owner === 0);
+      if (!lead || distance2D(lead.pos.x, lead.pos.z, tp.x, tp.z) > (o.radius ?? 8)) return false;
+    }
     if (!o.leadKind || !o.pos) return true;
     const tp = this.resolvePoint(o.pos);
     const radius = o.radius ?? 8;
@@ -971,6 +977,7 @@ export class Mission {
   private spawnFormed(fx: WaveEffect, origin: { x: number; z: number }, position: { x: number; z: number }): void {
     const order = fx.formation!;
     const kinds = fx.units.flatMap((u) => new Array<UnitKind>(u.count).fill(u.kind));
+    const tags = fx.units.flatMap((u) => new Array<string | undefined>(u.count).fill('tag' in u ? u.tag : undefined));
     const ranged = kinds.map((k) => unitClassFor(k) === 'ranged');
     const mounted = kinds.map((k) => unitClassFor(k) === 'cavalry');
     const objective = fx.owner === 1 ? this.waveObjective(fx, position) : null;
@@ -995,7 +1002,9 @@ export class Mission {
       const jz = (this.game.rng.float() - 0.5) * 2 * jitter;
       const slot = { lateral: slots[i].lateral + jx, depth: slots[i].depth + jz };
       const at = slotToWorld(origin, fwd, slot);
-      const unit = this.game.spawnScriptedUnit(kind, fx.owner, at.x, at.z);
+      const tag = tags[i];
+      const unit = this.game.spawnScriptedUnit(kind, fx.owner, at.x, at.z, tag);
+      if (tag) this.spawnedCount.set(tag, (this.spawnedCount.get(tag) ?? 0) + 1);
       unit.yaw = unit.targetYaw = angleTo(0, 0, fwd.x, fwd.z);
       members.push({ id: unit.id, ranged: ranged[i], mounted: mounted[i], ...slot });
       units.push(unit);
@@ -1045,7 +1054,9 @@ export class Mission {
       for (let i = 0; i < u.count; i++) {
         const jitter = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
         const k = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
-        const unit = this.game.spawnScriptedUnit(u.kind, fx.owner, origin.x + jitter, origin.z + k);
+        const tag = 'tag' in u ? u.tag : undefined;
+        const unit = this.game.spawnScriptedUnit(u.kind, fx.owner, origin.x + jitter, origin.z + k, tag);
+        if (tag) this.spawnedCount.set(tag, (this.spawnedCount.get(tag) ?? 0) + 1);
         if (fx.owner === 1) {
           // enemy waves attack a target: an explicit point, the objective position, or the player base
           const t = this.waveObjective(fx, position);
@@ -1063,7 +1074,9 @@ export class Mission {
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;
           if (fx.unitKinds && !fx.unitKinds.includes(unit.kind)) continue;
-          if (distance2D(unit.pos.x, unit.pos.z, p.x, p.z) > fx.radius) continue;
+          if (fx.entityTag) {
+            if (unit.tag !== fx.entityTag) continue;
+          } else if (distance2D(unit.pos.x, unit.pos.z, p.x, p.z) > fx.radius) continue;
           unit.takeDamage(fx.damage, -1);
           this.game.particles?.emit({
             x: unit.pos.x,

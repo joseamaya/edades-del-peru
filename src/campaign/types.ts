@@ -441,6 +441,8 @@ export interface ObjectiveDef {
    * rite needs the priest who leads it; Caral's fire offering and the sealing of the Pyramid Mayor).
    */
   leadKind?: UnitKind;
+  /** For a `hold`: this named player unit (a commander tag) must stand inside the circle (Chalcuchímac at the litter). */
+  leadTag?: string;
   buildingKind?: BuildingKind;
   /**
    * `canal_open`/`canal_closed` only: one secondary acequia's gate (index in `layout.canal.branches`)
@@ -546,7 +548,8 @@ export type TriggerEffect =
   | {
       type: 'wave';
       owner: 0 | 1;
-      units: { kind: UnitKind; count: number }[];
+      /** `tag` names the man (a commander id): a captain on either side, carried by his wave. */
+      units: { kind: UnitKind; count: number; tag?: string }[];
       pos: MissionPoint;
       /** Spawn origin. `pos` is the objective/position the wave marches to; defaults to `pos` (legacy). */
       spawn?: MissionPoint;
@@ -588,7 +591,16 @@ export type TriggerEffect =
    * A one-shot area strike: damage every living unit of `owner` (default 1) inside the radius.
    * `unitKinds` narrows the victims (the pits break the horses, not the Inca infantry).
    */
-  | { type: 'strike'; pos: MissionPoint; radius: number; damage: number; owner?: 0 | 1; unitKinds?: UnitKind[] }
+  | {
+      type: 'strike';
+      pos: MissionPoint;
+      radius: number;
+      damage: number;
+      owner?: 0 | 1;
+      unitKinds?: UnitKind[];
+      /** Only the tagged unit, wherever it stands: a named captain who falls in the fight (Tomay Rima). */
+      entityTag?: string;
+    }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
   /** Chapter card between acts of one mission (pauses the mission clock while open). */
   | { type: 'act'; kicker: string; title: string; text: string; image?: string }
@@ -685,6 +697,8 @@ export interface MissionFire {
   count?: number;
   /** Height of the flames over the terrain, in metres, so a fire sits on a roof instead of the paving. */
   height?: number;
+  /** The fire dies down once this objective completes (a burnt-out grass fire); omitted, it burns on. */
+  until?: string;
 }
 
 export interface MissionDef {

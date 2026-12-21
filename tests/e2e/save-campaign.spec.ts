@@ -1086,7 +1086,7 @@ test('saves and loads m6 while the Inca centre goes up', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads m6b while the camp at Quiuipay goes up', async ({ page }) => {
+test('saves and loads m6b while the houses of Quiuipay are repaired', async ({ page }) => {
   await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -1102,10 +1102,10 @@ test('saves and loads m6b while the camp at Quiuipay goes up', async ({ page }) 
     return {
       phase: g.sitePhase as string,
       teams: g.players.map((p: any) => p.team),
-      captura: g.mission.getObjectiveState('obj_captura'),
-      trazo: g.mission.getObjectiveState('a4_trazo'),
+      huascar: g.mission.getObjectiveState('a3_huascar'),
+      casas: g.mission.getObjectiveState('a4_quiuipay'),
+      deposito: g.mission.getObjectiveState('a4_deposito'),
       piedra: g.mission.getObjectiveState('a4_piedra'),
-      progress: g.mission.getObjectiveProgress('a4_piedra'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   };
@@ -1113,9 +1113,26 @@ test('saves and loads m6b while the camp at Quiuipay goes up', async ({ page }) 
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–III (the qollqas, the pampa, the capture) are played in campaign-playtest: mark them done so the
-    // save lands in Act IV, with the qollqas standing and Huáscar's army stood down.
-    for (const id of ['a1_maiz', 'a1_qollqas', 'obj_avanzar', 'obj_quipaipan', 'obj_captura'])
+    // Acts I–III (the road, Huanacu-pampa, the ravine) are played in campaign-playtest: mark them done so the
+    // save lands in Act IV, with Huáscar taken and his army stood down.
+    for (const id of [
+      'a1_maiz',
+      'a1_quipus',
+      'a1_qollqas',
+      'a1_camino',
+      'a1_vado',
+      'a1_cruce',
+      'a2_linea',
+      'a2_tomay',
+      'a2_humo',
+      'a2_retirada',
+      'a3_flanco_n',
+      'a3_flanco_s',
+      'a3_emboscada',
+      'a3_huascar',
+      'a3_engano',
+      'a3_puente',
+    ])
       g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
     let t = 0;
@@ -1127,14 +1144,15 @@ test('saves and loads m6b while the camp at Quiuipay goes up', async ({ page }) 
       }
     };
     run(2);
-    g.mission.objState.set('a4_trazo', 'completed');
+    g.mission.objState.set('a4_quiuipay', 'completed');
     run(3);
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
   expect(before.phase).toBe('quiuipay_works');
-  expect(before.trazo).toBe('completed');
-  expect(before.piedra).toBe('activo');
+  expect(before.casas).toBe('completed');
+  expect(before.deposito).toBe('activo');
+  expect(before.piedra).toBe('pendiente');
   expect(before.teams[1], 'Huáscar is taken: his army stood down').toBe(before.teams[0]);
 
   await page.goto('/?load=1');
