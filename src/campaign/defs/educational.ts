@@ -317,7 +317,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_lima: {
     briefing:
-      'Lima, 1535–1536. Pizarro funda la Ciudad de los Reyes junto al Rímac, en tierras del curacazgo de Lima. ' +
+      'Lima, 1535–1536. Pizarro funda la Ciudad de los Reyes junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. ' +
       'En 1536 el ejército de Quizu Yupanqui baja de los cerros para destruirla.',
     context:
       'Pizarro fundó Lima el 18 de enero de 1535, con aliados andinos y sobre un valle ya habitado. En agosto de ' +

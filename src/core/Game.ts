@@ -630,6 +630,7 @@ export class Game {
         aggression: mis?.enemy.aggression,
         economy: mis?.enemy.economy,
         attacks: mis?.enemy.attacks,
+        roster: mis?.enemy.roster,
       });
     }
     if (!this.headless) {

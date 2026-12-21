@@ -22,6 +22,7 @@ import type { AuthoredSiteId, DecorModelId } from '../model/defs/sites';
 import type { ModelSpec } from '../model/defs/units';
 import type { WaveOrder, WaveTactic } from './waveFormation';
 import type { FaunaOverride } from '../model/defs/wildlife';
+import type { AIRoster } from '../game/AI';
 
 /** Normalized map point (0..1); resolved to world units from the mission map size. */
 export interface MissionAnchor {
@@ -838,6 +839,8 @@ export interface MissionDef {
     economy?: boolean;
     /** `false`: the AI never launches its own attacks; authored waves carry the offensive. */
     attacks?: boolean;
+    /** With `economy` on: what the enemy may build, train and research (omit a list for no limit). */
+    roster?: AIRoster;
   };
   /**
    * If set, the player can only train these units (a scenario restriction, e.g.

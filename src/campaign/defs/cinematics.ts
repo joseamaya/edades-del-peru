@@ -166,8 +166,8 @@ export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'LIMA · 1535–1536',
     title: 'La Ciudad de los Reyes',
-    text: 'Francisco Pizarro funda Lima junto al Rímac. Al año siguiente, Quizu Yupanqui y los señores andinos cercan la ciudad; la defensa depende de los aliados andinos.',
-    seconds: 8,
+    text: 'Francisco Pizarro funda Lima junto al Rímac. Al año siguiente, el ejército de Manco Inca, al mando de Quizu Yupanqui, cerca la ciudad; la defensa depende también de los curacas aliados.',
+    seconds: 10,
     source: 'docs/historia/campanas/lima.md',
   },
   {

@@ -78,6 +78,18 @@ export interface AIOptions {
   economy?: boolean;
   /** `false`: no autonomous attack waves; combat micro and defense still run. */
   attacks?: boolean;
+  /**
+   * What the AI may build, train and research, when a campaign keeps its economy but not the generic roster
+   * (Quizu's 1536 camp feeds the siege; it raises no stable and trains no arquebusiers). Omit a list for no limit.
+   */
+  roster?: AIRoster;
+}
+
+/** Allowed lists for a campaign AI; a missing list does not restrict. */
+export interface AIRoster {
+  units?: readonly UnitKind[];
+  buildings?: readonly BuildingKind[];
+  techs?: readonly string[];
 }
 
 export class AI {
@@ -88,6 +100,7 @@ export class AI {
   private profile: AIProfile;
   private readonly economy: boolean;
   private readonly attacks: boolean;
+  private readonly roster: AIRoster;
   private attackTimer = 60;
   /** Consecutive attack checks where the army was below the ideal threshold. */
   private attackStall = 0;
@@ -119,6 +132,7 @@ export class AI {
     this.profile = profileFor(diff);
     this.economy = options.economy ?? true;
     this.attacks = options.attacks ?? true;
+    this.roster = options.roster ?? {};
     this.rng = new RNG(game.settings.mapSeed + playerId * 77);
   }
 
@@ -342,8 +356,10 @@ export class AI {
     const buildPlan: { kind: BuildingKind; cost: Resources; priority: number; essential?: boolean }[] = [];
     const woodCost = (k: BuildingKind) => getBuildingStats(k, p.era).cost;
     const steps = aiBuildSteps(p.civ, this.game.settings.difficulty ?? 'normal');
+    const buildable = (k: BuildingKind) => !this.roster.buildings || this.roster.buildings.includes(k);
     for (const step of steps) {
       if (has(step.building)) continue;
+      if (!buildable(step.building)) continue;
       if (p.era < BUILDING_DEFS[step.building].minEra) continue;
       if (step.minEra !== undefined && p.era < step.minEra) continue;
       if (step.requiresBuilding && !has(step.requiresBuilding)) continue;
@@ -360,10 +376,10 @@ export class AI {
     // Enough houses for the workers + army this profile wants. A flat count
     // leaves higher-difficulty profiles stuck at the population cap.
     const desiredPop = workerTarget(this.profile, p.era) + armyTarget(this.profile, p.era) + 4;
-    if (countOf(BuildingKind.HOUSE) < Math.ceil(desiredPop / 5)) {
+    if (buildable(BuildingKind.HOUSE) && countOf(BuildingKind.HOUSE) < Math.ceil(desiredPop / 5)) {
       buildPlan.push({ kind: BuildingKind.HOUSE, cost: woodCost(BuildingKind.HOUSE), priority: 85 });
     }
-    if (p.era >= Era.REGIONAL_STATES && countOf(BuildingKind.FARM) < 4)
+    if (buildable(BuildingKind.FARM) && p.era >= Era.REGIONAL_STATES && countOf(BuildingKind.FARM) < 4)
       buildPlan.push({
         kind: BuildingKind.FARM,
         cost: woodCost(BuildingKind.FARM),
@@ -457,6 +473,7 @@ export class AI {
         const category = UNIT_CATEGORY[u];
         if (!category) continue;
         if (!unitAvailableToCiv(u, p.civ)) continue;
+        if (this.roster.units && !this.roster.units.includes(u)) continue;
         if (!hasRequiredTechs(u, this.game.settings.period, p.techs)) continue;
         if (!unitAvailableInPeriod(u, this.game.settings.period)) continue;
         if (!this.canAfford(getUnitStats(u, p.era).cost)) continue;
@@ -514,6 +531,7 @@ export class AI {
     const p = this.p;
     for (const tech of TECHS) {
       if (!techAvailable(tech, this.game.settings.period, p.civ) || p.techs.has(tech.id)) continue;
+      if (this.roster.techs && !this.roster.techs.includes(tech.id)) continue;
       if (tech.requirements && !tech.requirements.every((r) => p.techs.has(r))) continue;
       const bld = this.myBuildings().find((b) => b.kind === tech.building && b.constructionComplete);
       if (!bld || bld.researchQueue.length > 0) continue;
