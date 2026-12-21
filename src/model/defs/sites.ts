@@ -1620,8 +1620,18 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // The battle line on Huanacu-pampa, the qollqa terrace and the houses of Quiuipay with their gateway.
     buildKeepout: [
       { x: QUIPAIPAN_FIELD.x / QUIPAIPAN_MAP_SIZE, z: QUIPAIPAN_FIELD.z / QUIPAIPAN_MAP_SIZE, rx: 0.07, rz: 0.06 },
-      { x: (QUIPAIPAN_QOLLQAS.x - 4) / QUIPAIPAN_MAP_SIZE, z: QUIPAIPAN_QOLLQAS.z / QUIPAIPAN_MAP_SIZE, rx: 0.03, rz: 0.045 },
-      { x: QUIPAIPAN_QUIUIPAY.x / QUIPAIPAN_MAP_SIZE, z: (QUIPAIPAN_QUIUIPAY.z + 6) / QUIPAIPAN_MAP_SIZE, rx: 0.05, rz: 0.05 },
+      {
+        x: (QUIPAIPAN_QOLLQAS.x - 4) / QUIPAIPAN_MAP_SIZE,
+        z: QUIPAIPAN_QOLLQAS.z / QUIPAIPAN_MAP_SIZE,
+        rx: 0.03,
+        rz: 0.045,
+      },
+      {
+        x: QUIPAIPAN_QUIUIPAY.x / QUIPAIPAN_MAP_SIZE,
+        z: (QUIPAIPAN_QUIUIPAY.z + 6) / QUIPAIPAN_MAP_SIZE,
+        rx: 0.05,
+        rz: 0.05,
+      },
     ],
     wallCollision: {
       meshPatterns: [/cusco/i],

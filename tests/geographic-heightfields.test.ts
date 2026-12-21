@@ -1,4 +1,9 @@
-import { QUIPAIPAN_BRIDGE, QUIPAIPAN_FORD, QUIPAIPAN_FORD_HALF_WIDTH, QUIPAIPAN_STREAM_PATH } from '../src/model/defs/quipaipanCamp';
+import {
+  QUIPAIPAN_BRIDGE,
+  QUIPAIPAN_FORD,
+  QUIPAIPAN_FORD_HALF_WIDTH,
+  QUIPAIPAN_STREAM_PATH,
+} from '../src/model/defs/quipaipanCamp';
 import { describe, it, expect } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { AUTHORED_SITES, getAuthoredSite } from '../src/model/defs/sites';

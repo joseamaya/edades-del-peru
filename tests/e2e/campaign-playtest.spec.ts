@@ -2400,7 +2400,9 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
     };
     // A player keeps the generals inside the host, not ahead of it: they follow its centre, a little back.
     const hostCentre = () => {
-      const list = army().map((id: number) => g.units.get(id)).filter(Boolean) as any[];
+      const list = army()
+        .map((id: number) => g.units.get(id))
+        .filter(Boolean) as any[];
       if (!list.length) return null;
       return {
         x: list.reduce((s, u) => s + u.pos.x, 0) / list.length,
@@ -2553,11 +2555,16 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
 
     // Act IV: the houses of Quiuipay, a depot for the valley's stone, the repairs, the ayllus and the chasquis.
     const quiuipay = point('a4_quiuipay');
-    const casas = runUntil('a4_quiuipay', 240, () => {
-      order(army(), 'move', quiuipay);
-      order(ids([...generals]), 'move', quiuipay);
-      bot.move(ids(workers), quiuipay.x, quiuipay.z);
-    }, 4);
+    const casas = runUntil(
+      'a4_quiuipay',
+      240,
+      () => {
+        order(army(), 'move', quiuipay);
+        order(ids([...generals]), 'move', quiuipay);
+        bot.move(ids(workers), quiuipay.x, quiuipay.z);
+      },
+      4,
+    );
     phases.casas = g.sitePhase;
     let depot: any = null;
     // The depot goes between the houses and the quarries at the sierra's foot, west of Quiuipay.
