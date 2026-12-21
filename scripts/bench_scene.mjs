@@ -189,7 +189,9 @@ const BUDGETS = {
   // in software. Re-recorded at 930k / 465 (~10 % over the GPU figure). Over the 600k target, as before.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 913,272 / 555.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 595, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 320 m map (2026-12, PR #888): the Cotabamba, the ford, the narrow bridge and the Quiuipay quarries draw
+  // ~597 calls at the opening (739k tris); re-recorded from 595, as the 256 m caps were before.
+  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 610, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
   // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
