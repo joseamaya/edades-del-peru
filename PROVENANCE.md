@@ -868,13 +868,15 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 - **Location**: `public/media/cusco-inca/intro-{guerra,quipaipan,captura,quiuipay,epilogo}.webp` (960x540,
   WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_cusco_inca_intro.mjs` on the 256 m
-  Cusco–Quipaipan transect, each shot at its site phase: the qollqa works by the Quito camp, the Quipaipan
-  ushnu, the Cusco centre and the camp at Quiuipay going up, plus a dusk epilogue over the finished camp.
+- **Source**: captured from the game itself by `scripts/capture_cusco_inca_intro.mjs` on the 320 m
+  Cotabamba map (recaptured 2026-12-21), each shot at its site phase with Inca troops staged on both sides:
+  the qollqas above the camp at Curahuasi, the first day on Huanacu-pampa with the grass burning, the ambush
+  in the ravine, the houses of Quiuipay repaired, plus a dusk epilogue over Quiuipay and Cusco.
   Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_cusco_inca_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the "Tu senda" card use `intro-quipaipan`; the three intro beats and the act
-  cards use the war, Quipaipan, capture and Quiuipay captures; the victory epilogue uses `intro-epilogo`.
+- **Runtime**: the act cards of Acts II, III and IV use `intro-quipaipan`, `intro-captura` and
+  `intro-quiuipay`; the victory epilogue uses `intro-epilogo`. `intro-guerra` is kept for the Act I view but
+  no screen loads it today.
 - **Content**: project-owned game renders (authored Cusco heightfield, the Cusco architecture kit with the
   army's qollqas and the Quiuipay camp, and the procedural camps). Recreations of the game's own scenes: never historical photographs, and not
   Blender renders (so not in `src/art/manifest.json`).
