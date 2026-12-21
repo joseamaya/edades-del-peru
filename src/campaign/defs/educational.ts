@@ -187,7 +187,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Uchu se vuelve piedra en Huanacaure; desde Matahua, Ayar Auca se vuelve la piedra de posesión que da nombre ' +
       'al sitio; los recién llegados ocupan las tierras de huallas y sauaseray, fundan Inticancha en cuatro ' +
       'canchas y, después, por consejo de Mama Huaco, quitan el agua a los alcabizas para obligarlos a ceder. ' +
-      'Otras versiones: Cieza cuenta tres hermanos y pone la transformación de Ayar Cachi en Huanacaure; ' +
+      'Otras versiones: Cieza cuenta tres hermanos y tres hermanas, y pone la transformación de Ayar Cachi en Huanacaure; ' +
       'Betanzos reordena nombres y episodios; Garcilaso (1609) cuenta la salida de Manco Cápac y Mama Ocllo ' +
       'desde el Titicaca. Evidencia arqueológica: una ocupación Killke del valle del Cusco c. 1000–1400, ' +
       'anterior al imperio. El relato no tiene fecha histórica demostrada.',

@@ -259,7 +259,11 @@ export const CIVS: CivDef[] = [
     colors: { primary: '#b08a4a', secondary: '#d8c8a0', accent: '#8a5a32' },
     periods: [HistoricalPeriod.LATE_INTERMEDIATE],
     geography: 'andes',
-    bonuses: ['Ayllus del valle: mano de obra comunal', 'Honderos y porras: guerra de señoríos', 'Riego de valle'],
+    bonuses: [
+      'Ayllus del Cusco: mano de obra comunal (minka)',
+      'Honderos y porras: guerra de señoríos',
+      'Riego de valle',
+    ],
     effects: { gathering: { food: 0.1 }, training: 0.05 },
     description:
       'El señorío del Cusco anterior al imperio (cultura Killke). Un mosaico de ayllus en el valle, sin ejército imperial ni conquistas lejanas.',
