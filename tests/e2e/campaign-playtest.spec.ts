@@ -2313,8 +2313,10 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(errors).toEqual([]);
 });
 
-test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp at Quiuipay', async ({ page }) => {
-  test.setTimeout(300_000);
+test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and the houses of Quiuipay', async ({
+  page,
+}) => {
+  test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
@@ -2334,21 +2336,24 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const enemy = [...g.buildings.values()].find((b: any) => b.owner === 1 && b.kind === 'center' && !b.dead) as any;
-    const quizquiz = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'quizquiz') as any;
+    const tagged = (tag: string) => [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === tag) as any;
+    const quizquiz = tagged('quizquiz');
+    const chalcuchimac = tagged('chalcuchimac');
+    const tomayRima = tagged('tomay_rima');
     const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !enemy || !quizquiz || workers.length < 5) return { setup: false, workers: workers.length };
+    if (!center || !quizquiz || !chalcuchimac || !tomayRima || workers.length < 5)
+      return { setup: false, workers: workers.length };
+    const generals = new Set([quizquiz, chalcuchimac]);
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
     const res = () => g.players[0].resources;
     const army = () =>
       [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== quizquiz)
+        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && !generals.has(u))
         .map((u: any) => u.id);
     const point = (id: string) =>
       g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    const order = (unitIds: number[], kind: 'attack_move' | 'move', target: { x: number; z: number }) => {
+      if (unitIds.length) g.executeCommand({ kind: 'order', unitIds, order: { kind, target }, clear: true }, false);
     };
     const marks: Record<string, number> = {};
     const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
@@ -2388,69 +2393,247 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
     };
     const phases: Record<string, string> = { start: g.sitePhase };
     const camp = { x: center.pos.x, z: center.pos.z };
+    // The generals ride behind the host: a few metres back from where it is sent.
+    const behind = (target: { x: number; z: number }, from: { x: number; z: number }, metres: number) => {
+      const d = Math.hypot(target.x - from.x, target.z - from.z) || 1;
+      return { x: target.x - ((target.x - from.x) / d) * metres, z: target.z - ((target.z - from.z) / d) * metres };
+    };
+    // A player keeps the generals inside the host, not ahead of it: they follow its centre, a little back.
+    const hostCentre = () => {
+      const list = army().map((id: number) => g.units.get(id)).filter(Boolean) as any[];
+      if (!list.length) return null;
+      return {
+        x: list.reduce((s, u) => s + u.pos.x, 0) / list.length,
+        z: list.reduce((s, u) => s + u.pos.z, 0) / list.length,
+      };
+    };
+    const lead = (target: { x: number; z: number }, from: { x: number; z: number }, metres = 18) => {
+      order(army(), 'attack_move', target);
+      const c = hostCentre();
+      const goal = behind(target, from, metres);
+      // Still marching: 8 m behind the host's centre. Arrived: at the goal, behind the front.
+      const far = c && Math.hypot(goal.x - c.x, goal.z - c.z) > 12;
+      order(ids([...generals]), 'move', far && c ? behind(c, goal, -8) : goal);
+    };
 
-    // Act I: the workers gather maize by the camp and stock the qollqas, then raise them in a work turn.
+    // Act I: the stores counted and filled, then down the Cotabamba road to the ford and across.
+    const researched = bot.research('cotabamba_quipus');
     const qollqas = point('a1_maiz');
-    const avanzarBefore = bot.state('obj_avanzar');
-    const maizStock = stockUp('food', 200, 240, camp);
+    const caminoBefore = bot.state('a1_camino');
+    const maizStock = stockUp('food', 200, 300, camp);
     bot.move(ids(workers), qollqas.x, qollqas.z);
     let loadsI = 0;
-    const maiz = runUntil('a1_maiz', 120, () => {
+    const maiz = runUntil('a1_maiz', 150, () => {
       if (bot.deliver('quipaipan_qollqas')) loadsI++;
       else if (res().food < 50) mine('food', camp);
     });
-    const turnFood = stockUp('food', 60, 120, camp);
-    const qollqasDone = runUntil('a1_qollqas', 120, () => bot.move(ids(workers), qollqas.x, qollqas.z));
+    const turnFood = stockUp('food', 60, 150, camp);
+    const qollqasDone = runUntil('a1_qollqas', 150, () => bot.move(ids(workers), qollqas.x, qollqas.z));
     phases.qollqas = g.sitePhase;
+    const quipus = runUntil('a1_quipus', 90);
+    // The workers go back to the valley's food: the work turns ahead eat from the store.
+    mine('food', camp);
+    const road = point('a1_camino');
+    const camino = runUntil('a1_camino', 240, () => lead(road, camp), 4);
+    const ford = point('a1_vado');
+    const westBank = behind(ford, road, 16);
+    const hold = () => order(ids([...generals]), 'move', westBank);
+    const vado = runUntil(
+      'a1_vado',
+      240,
+      () => {
+        order(army(), 'attack_move', ford);
+        hold();
+      },
+      4,
+    );
+    // Huáscar's scouts first: the generals wait on the west bank until no sling reaches the ford.
+    const foesNear = (p: { x: number; z: number }, r: number) =>
+      ([...g.units.values()] as any[]).filter(
+        (e) => e.owner === 1 && !e.dead && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < r,
+      );
+    let scoutWait = 0;
+    while (foesNear(ford, 60).length > 0 && scoutWait < 120 && !bot.ended()) {
+      const foe = foesNear(ford, 60)[0];
+      order(army(), 'attack_move', { x: foe.pos.x, z: foe.pos.z });
+      hold();
+      bot.run(4);
+      scoutWait += 4;
+    }
+    const field = point('a1_cruce');
+    const cruce = runUntil(
+      'a1_cruce',
+      240,
+      () => {
+        order(army(), 'attack_move', field);
+        hold();
+      },
+      4,
+    );
 
-    // Act II: Quizquiz stays behind the line; the army marches to the pampa and holds it against the waves.
-    const site = point('obj_avanzar');
-    bot.move([quizquiz.id], site.x - 30, site.z + 18);
-    const avanzar = runUntil('obj_avanzar', 240, () => attackMove(army(), site), 4);
-    const quipaipan = runUntil('obj_quipaipan', 200, () => attackMove(army(), site), 5);
+    // Act II: hold the line through the day; Tomay Rima falls; then out of the burning grass across the river.
+    // The generals cross once the host holds the far bank, and command from behind the line.
+    const behindLine = behind(field, ford, 26);
+    const linea = runUntil(
+      'a2_linea',
+      260,
+      () => {
+        mine('food', camp);
+        order(army(), 'attack_move', field);
+        order(ids([...generals]), 'move', behindLine);
+      },
+      4,
+    );
+    const tomayDead = tomayRima.dead === true;
+    const armyAtLine = army().length;
+    const fireOn = m.def.fires.length > 0;
+    const ravine = point('a2_retirada');
+    const retirada = runUntil(
+      'a2_retirada',
+      240,
+      () => {
+        order(army(), 'move', ravine);
+        order(ids([...generals]), 'move', ravine);
+      },
+      4,
+    );
 
-    // Act III: from the pampa to Huáscar's centre, and hold the capture.
-    const capture = point('obj_captura');
-    // Huáscar's guard stands at his centre: the army fights its way in (attack-move) and holds there.
-    const captura = runUntil('obj_captura', 150, () => attackMove(army(), capture), 5);
+    const armyAfterRetreat = army().length;
+    // Act III: both flanks, each with its general; the ambush, the litter, the stratagem and the bridge.
+    const north = point('a3_flanco_n');
+    const south = point('a3_flanco_s');
+    const flanks = () => {
+      const host = army();
+      const half = Math.ceil(host.length / 2);
+      order(host.slice(0, half), 'move', north);
+      order(host.slice(half), 'move', south);
+      order([chalcuchimac.id], 'move', north);
+      order([quizquiz.id], 'move', south);
+    };
+    const flancoN = runUntil('a3_flanco_n', 150, flanks, 4);
+    const flancoS = runUntil('a3_flanco_s', 150, flanks, 4);
+    const ravineFloor = point('a3_emboscada');
+    const emboscada = runUntil('a3_emboscada', 200, () => order(army(), 'attack_move', ravineFloor), 4);
+    const litter = point('a3_huascar');
+    const huascar = runUntil(
+      'a3_huascar',
+      260,
+      () => {
+        order(army(), 'attack_move', litter);
+        // Chalcuchímac goes to the litter once the squadron is thinned.
+        const guard = [...g.units.values()].filter(
+          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - litter.x, u.pos.z - litter.z) < 24,
+        ).length;
+        order([chalcuchimac.id], 'move', guard < 6 ? litter : behind(litter, north, 20));
+        order([quizquiz.id], 'move', behind(litter, south, 22));
+      },
+      4,
+    );
+    const engano = runUntil(
+      'a3_engano',
+      240,
+      () => {
+        order([chalcuchimac.id], 'move', field);
+        order(army(), 'move', behind(field, ford, 30));
+        order([quizquiz.id], 'move', behind(field, ford, 40));
+      },
+      4,
+    );
+    const bridge = point('a3_puente');
+    const puente = runUntil(
+      'a3_puente',
+      240,
+      () => {
+        order(army(), 'attack_move', bridge);
+        order(ids([...generals]), 'move', behind(bridge, field, 26));
+      },
+      4,
+    );
     const teams = g.players.map((p: any) => p.team);
 
-    // Act IV: trace the camp at Quiuipay, quarry the stone by the road, hand it over and raise the walls.
-    const quiuipay = point('a4_trazo');
-    const trazo = runUntil('a4_trazo', 150, () => bot.move(ids(workers).slice(0, 2), quiuipay.x, quiuipay.z));
-    phases.trazo = g.sitePhase;
-    const stoneIV = stockUp('stone', 200, 360, quiuipay);
+    // Act IV: the houses of Quiuipay, a depot for the valley's stone, the repairs, the ayllus and the chasquis.
+    const quiuipay = point('a4_quiuipay');
+    const casas = runUntil('a4_quiuipay', 240, () => {
+      order(army(), 'move', quiuipay);
+      order(ids([...generals]), 'move', quiuipay);
+      bot.move(ids(workers), quiuipay.x, quiuipay.z);
+    }, 4);
+    phases.casas = g.sitePhase;
+    let depot: any = null;
+    // The depot goes between the houses and the quarries at the sierra's foot, west of Quiuipay.
+    for (const [ox, oz] of [
+      [-12, -4],
+      [-12, 6],
+      [-14, -12],
+      [-8, 14],
+      [22, 8],
+      [-22, 8],
+    ]) {
+      depot = g.placeBuilding('refinery', quiuipay.x + ox, quiuipay.z + oz);
+      if (depot) break;
+    }
+    if (depot)
+      g.executeCommand(
+        { kind: 'order', unitIds: ids(workers), order: { kind: 'build', entityId: depot.id }, clear: true },
+        false,
+      );
+    const deposito = runUntil('a4_deposito', 150);
+    const stoneIV = stockUp('stone', 150, 420, quiuipay);
     bot.move(ids(workers), quiuipay.x, quiuipay.z);
     let loadsIV = 0;
-    const piedra = runUntil('a4_piedra', 120, () => {
+    const piedra = runUntil('a4_piedra', 150, () => {
       if (bot.deliver('quiuipay')) loadsIV++;
     });
-    const foodIV = stockUp('food', 70, 180, camp);
+    const foodIV = stockUp('food', 70, 240, quiuipay);
     const obra = runUntil('a4_obra', 150, () => bot.move(ids(workers), quiuipay.x, quiuipay.z));
     phases.obra = g.sitePhase;
+    const ayllus = runUntil('a4_ayllus', 120, () => order(army(), 'move', quiuipay), 4);
+    const chasquisFood = stockUp('food', 100, 240, quiuipay);
+    const chasquisStarted = bot.research('chasquis_a_atahualpa');
+    const chasquis = runUntil('a4_chasquis', 120);
     bot.run(3);
     return {
       setup: true,
-      avanzarBefore,
+      researched,
+      caminoBefore,
       maizStock,
       maiz,
       loadsI,
       turnFood,
       qollqasDone,
-      avanzar,
-      quipaipan,
-      captura,
+      quipus,
+      camino,
+      vado,
+      scoutWait,
+      cruce,
+      linea,
+      tomayDead,
+      armyAtLine,
+      armyAfterRetreat,
+      fireOn,
+      retirada,
+      flancoN,
+      flancoS,
+      emboscada,
+      huascar,
+      engano,
+      puente,
       teams,
-      trazo,
+      casas,
+      deposito,
       stoneIV,
       piedra,
       loadsIV,
       foodIV,
       obra,
+      ayllus,
+      chasquisFood,
+      chasquisStarted,
+      chasquis,
       phases,
       marks,
-      enemyAlive: !enemy.dead,
-      enemyTag: enemy.tag ?? null,
+      army: army().length,
+      generals: { quizquiz: Math.round(quizquiz.hp), chalcuchimac: Math.round(chalcuchimac.hp) },
       minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
@@ -2460,28 +2643,39 @@ test('plays m6b in four acts: the qollqas, Quipaipan, the capture and the camp a
   });
   const why = JSON.stringify(out);
   expect(out.setup, why).toBe(true);
-  expect(out.avanzarBefore, 'the march waits for the qollqas').toBe('pendiente');
+  expect(out.caminoBefore, 'the march waits for the qollqas').toBe('pendiente');
   expect(out.maiz, why).toBe('completed');
   expect(out.qollqasDone, why).toBe('completed');
   expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
-  expect(out.avanzar, why).toBe('completed');
-  expect(out.quipaipan, why).toBe('completed');
-  expect(out.captura, why).toBe('completed');
+  expect(out.quipus, why).toBe('completed');
+  expect(out.camino, why).toBe('completed');
+  expect(out.vado, why).toBe('completed');
+  expect(out.cruce, why).toBe('completed');
+  expect(out.linea, why).toBe('completed');
+  expect(out.tomayDead, 'Tomay Rima falls on the first day').toBe(true);
+  expect(out.retirada, why).toBe('completed');
+  expect(out.flancoN, why).toBe('completed');
+  expect(out.flancoS, why).toBe('completed');
+  expect(out.emboscada, why).toBe('completed');
+  expect(out.huascar, why).toBe('completed');
+  expect(out.engano, why).toBe('completed');
+  expect(out.puente, why).toBe('completed');
   expect(out.teams?.[0], 'Huáscar is taken: his army stands down').toBe(out.teams?.[1]);
-  expect(out.trazo, why).toBe('completed');
-  expect(out.phases?.trazo, 'the camp at Quiuipay goes up').toBe('quiuipay_works');
+  expect(out.casas, why).toBe('completed');
+  expect(out.phases?.casas, 'the victors repair the houses of Quiuipay').toBe('quiuipay_works');
+  expect(out.deposito, why).toBe('completed');
   expect(out.piedra, why).toBe('completed');
   expect(out.obra, why).toBe('completed');
-  expect(out.phases?.obra, 'the camp at Quiuipay stands').toBe('quiuipay');
-  expect(out.enemyAlive, 'the Cusco centre is not razed to win').toBe(true);
-  expect(out.enemyTag, 'no fabricated Huáscar tag on a generic centre').toBeNull();
+  expect(out.phases?.obra, 'the houses of Quiuipay stand repaired').toBe('quiuipay');
+  expect(out.ayllus, why).toBe('completed');
+  expect(out.chasquis, why).toBe('completed');
   expect(out.objectives?.obj_quizquiz, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~8.7 simulated minutes, locked to 8.5–20 (a player, slower, lands
-  // later). The eroded hill west of Quiuipay draws quarries near the camp (`pickResourceKind` weighs them by
-  // slope), so the bot's Act IV stone run is shorter than on the old smooth pampa (~11.5 minutes).
-  expect(out.minutes, why).toBeGreaterThanOrEqual(8.5);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
+  expect(out.objectives?.obj_chalcuchimac, why).not.toBe('failed');
+  // Pacing lock: the four acts take the bot ~14 simulated minutes (a player, who reads the cards and manages
+  // the flanks by hand, lands near twice that); locked to 12–25 so a shortcut or a stall shows up.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(12);
+  expect(out.minutes, why).toBeLessThanOrEqual(25);
+  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
   expect(out.site).toBe('quipaipan_site');
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
