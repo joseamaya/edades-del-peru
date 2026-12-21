@@ -102,10 +102,10 @@ export const mTambotoco: MissionDef = {
   title: 'Los hijos de Tambotoco',
   subtitle: 'Pacaritambo–Cusco · Leyenda',
   history:
-    'La tradición recogida por Sarmiento, Cieza y Betanzos cuenta que ocho hermanos salieron de la cueva de Tambotoco, en Pacaritambo, y peregrinaron hacia el valle del Cusco. Sus hermanos engañaron a Ayar Cachi y lo emparedaron en la misma cueva, Ayar Uchu se convirtió en piedra en Huanacaure y Ayar Auca, vuelto piedra, dio nombre al sitio del Cusco.\n' +
+    'La tradición que recoge Sarmiento cuenta que ocho hermanos salieron de la cueva de Tambotoco, en Pacaritambo, y peregrinaron hacia el valle del Cusco. Sus hermanos engañaron a Ayar Cachi y lo emparedaron en la misma cueva, Ayar Uchu se convirtió en piedra en Huanacaure y Ayar Auca, vuelto piedra, dio nombre al sitio del Cusco. Cieza y Betanzos cuentan versiones con otros nombres y otro orden.\n' +
     'En el valle ya vivían huallas, sauaseray y alcabizas. Los recién llegados tomaron tierras, fundaron Inticancha y después quitaron el agua a los alcabizas. Se cuenta como Leyenda: el Códice señala que Sarmiento escribió para desacreditar a los incas y que Garcilaso da otra versión.',
   victory:
-    'Inticancha queda fundada, sus cuatro canchas ordenan el sitio y el agua riega las chacras del asentamiento. La leyenda continúa: el señorío del Cusco crecerá hasta el Tahuantinsuyo.',
+    'Inticancha queda fundada, sus cuatro canchas ordenan el sitio y el agua riega las chacras del asentamiento. Aquí acaba la leyenda: el señorío del Cusco crecerá después, ya en la historia, hasta el Tahuantinsuyo.',
   defeat:
     'Los ayllus del valle rechazan a los recién llegados. Sin tierras ni agua, la peregrinación no funda Inticancha y la leyenda se pierde en la sierra.',
   period: HistoricalPeriod.LATE_INTERMEDIATE,
@@ -118,6 +118,9 @@ export const mTambotoco: MissionDef = {
   playerName: 'Ayllus de Ayar',
   enemyName: 'Ayllus del valle',
   region: 'andean_valley',
+  // The Cusco valley at ~3400 m was farmed and settled: the vicuña is a puna animal and alpacas are herded, so the
+  // hunt is deer (taruca) and the scatter keeps llamas and condors, as in Chavín and Wari.
+  fauna: { hunt: 'deer', weights: { alpaca: 0, vicuna: 0 } },
   map: { seed: 1200, type: 'andes', size: TAMBOTOCO_MAP_SIZE },
   mapOverrides: {
     culturalLandscape: TAMBOTOCO_LANDSCAPE,
@@ -597,7 +600,7 @@ export const mTambotoco: MissionDef = {
       label: '🏗️ Quinticancha',
       materials: { wood: 40 },
       requires: 'a4_acopio',
-      title: 'Acto IV · Levanta Quinticancha, el recinto de las familias',
+      title: 'Acto IV · Levanta Quinticancha, la primera cancha',
     }),
     canchaWorkTurn({
       id: 'a4_obra_ch',
@@ -605,7 +608,7 @@ export const mTambotoco: MissionDef = {
       label: '🏗️ Chumpicancha',
       materials: { wood: 40, food: 40 },
       requires: 'a4_obra_q',
-      title: 'Acto IV · Levanta Chumpicancha, las qollqas del maíz',
+      title: 'Acto IV · Levanta Chumpicancha, la segunda cancha',
     }),
     canchaWorkTurn({
       id: 'a4_obra_s',
@@ -613,7 +616,7 @@ export const mTambotoco: MissionDef = {
       label: '🏗️ Sayricancha',
       materials: { wood: 40 },
       requires: 'a4_obra_ch',
-      title: 'Acto IV · Levanta Sayricancha, la casa de reunión',
+      title: 'Acto IV · Levanta Sayricancha, la tercera cancha',
     }),
     canchaWorkTurn({
       id: 'a4_obra_y',
@@ -621,7 +624,7 @@ export const mTambotoco: MissionDef = {
       label: '🏗️ Yarampuycancha',
       materials: { wood: 40, food: 40 },
       requires: 'a4_obra_s',
-      title: 'Acto IV · Levanta Yarampuycancha, la cocina y el taller',
+      title: 'Acto IV · Levanta Yarampuycancha, la última cancha',
     }),
     {
       id: 'a5_toma',
@@ -643,7 +646,7 @@ export const mTambotoco: MissionDef = {
       tech: 'killke_andenes',
       hidden: true,
       requires: 'a5_acequia',
-      title: 'Acto IV · Aprende a labrar andenes con la chaquitaclla en el depósito comunal',
+      title: 'Acto IV · Adopta los andenes y la chaquitaclla de los ayllus del valle en el depósito comunal',
     },
     {
       id: 'a5_riego',
@@ -700,7 +703,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Mama Huaco',
           duration: 9,
-          text: '—Salimos de la cueva sin nada más que nuestra gente. Busquemos tierra y agua: donde el valle se abra, fundaremos.',
+          text: '—Salimos de la cueva con nuestra gente y las varas de oro. Busquemos tierra y agua: donde la vara se hunda, fundaremos.',
         },
       ],
     },
@@ -824,7 +827,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'La huaca de Huanacaure recibe su primera ofrenda. Al bajar hacia el valle, los sauaseras de Copalimayta salen al paso.',
+          text: 'La huaca de Huanacaure recibe su primera ofrenda. Al bajar hacia el valle, guerreros de los ayllus salen al paso.',
         },
         {
           type: 'act',
@@ -865,7 +868,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 8,
-          text: 'Los sauaseras se repliegan hacia sus chacras. La partida baja a Matahua, al pie de Huanacaure: allí armarán a Sinchi Roca y le horadarán las orejas, el huarachico.',
+          text: 'Los guerreros de los ayllus se repliegan hacia sus chacras. La partida baja a Matahua, al pie de Huanacaure: allí armarán a Sinchi Roca y le horadarán las orejas, el huarachico.',
         },
         {
           type: 'camera',
@@ -916,7 +919,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 9,
-          text: 'Expulsados los huallas de Huanaypata, la partida ocupa sus chacras. En Matahua, Ayar Auca se adelanta al sitio del Cusco, se vuelve piedra de posesión y le da nombre.',
+          text: 'Expulsados los huallas de Huanaypata, la partida ocupa sus chacras. Antes, desde Matahua, Ayar Auca se había adelantado al sitio del Cusco y se había vuelto su piedra de posesión.',
         },
         // Sarmiento (ch. XIII): Ayar Auca flew from Matahua to the site and became its stone of possession
         // before the ayllus enter the valley.
@@ -931,7 +934,7 @@ export const mTambotoco: MissionDef = {
           kicker: 'Acto IV · La fundación',
           title: 'Ayar Auca en Inticancha',
           image: 'media/tambotoco/intro-traza.webp',
-          text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseras y trazan Inticancha en cuatro canchas. La leyenda del Cusco empieza aquí.',
+          text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseray y trazan Inticancha en cuatro canchas. La leyenda del Cusco empieza aquí.',
         },
         {
           type: 'camera',
@@ -973,7 +976,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 6,
-          text: 'Quinticancha, el recinto de las familias, ya tiene sus casas en pie.',
+          text: 'Quinticancha ya tiene sus casas en pie. Las crónicas no dicen qué guardaba cada cancha: el juego lo imagina.',
         },
       ],
     },
@@ -986,7 +989,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 6,
-          text: 'Chumpicancha guarda el maíz en sus qollqas redondas.',
+          text: 'Chumpicancha ya está en pie; en el juego, sus qollqas redondas guardan el maíz.',
         },
       ],
     },
@@ -999,7 +1002,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 6,
-          text: 'Sayricancha abre su casa de reunión al consejo de los ayllus.',
+          text: 'Sayricancha ya está en pie; en el juego, allí se reúne el consejo de los ayllus.',
         },
       ],
     },
@@ -1012,7 +1015,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Memoria de los Ayar',
           duration: 6,
-          text: 'Yarampuycancha enciende su hogar: la cocina y el taller del asentamiento.',
+          text: 'Yarampuycancha enciende su hogar; en el juego, es la cocina y el taller del asentamiento.',
         },
       ],
     },
@@ -1037,7 +1040,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Mama Huaco',
           duration: 9,
-          text: '—Inticancha está fundada: cuatro canchas alrededor de su plaza. Pero los alcabizas todavía gobiernan el agua. Quitémosles la acequia y cederán sus tierras, como cuenta Sarmiento que hicimos.',
+          text: '—Inticancha está fundada y el sitio queda dividido en cuatro canchas. Pero los alcabizas gobiernan el agua: quitémosles la acequia y cederán sus tierras.',
         },
         {
           type: 'camera',
@@ -1123,7 +1126,7 @@ export const mTambotoco: MissionDef = {
           type: 'dialogue',
           speaker: 'Mama Huaco',
           duration: 10,
-          text: '—Inticancha ya tiene plaza, canchas, tierras y agua. Humea la cocina de Yarampuycancha, el maíz llena las qollqas de Chumpicancha y el consejo se reúne en Sayricancha: el asentamiento queda en pie.',
+          text: '—Inticancha ya tiene canchas, tierras y agua. Humea un hogar y el maíz llena las qollqas: el asentamiento queda en pie.',
         },
         { type: 'objective', objectiveId: 'a4_en_uso', state: 'activate', announce: true },
       ],

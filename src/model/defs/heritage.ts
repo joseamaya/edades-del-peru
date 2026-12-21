@@ -891,7 +891,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Riego de valle y palanca política',
     summary:
-      'Sarmiento cuenta que, por idea de Mama Huaco, los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. Lo sitúa después de la fundación de Inticancha; la misión adelanta el episodio. La acequia es una abstracción jugable del riego andino y del control del agua como poder.',
+      'Sarmiento cuenta que, por idea de Mama Huaco, los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. Lo sitúa después de la fundación de Inticancha, y la misión respeta ese orden. La acequia es una abstracción jugable del riego andino y del control del agua como poder.',
     confidence: 'tradición documentada; trazado y compuerta abstraídos',
     citation: 'Dossier de Tambotoco · Sarmiento, segundo cap. XIV',
     operation: 'toggle-canal',
