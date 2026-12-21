@@ -169,7 +169,7 @@ export const m1Caral: MissionDef = {
     'En Áspero, junto al mar, pescadores de anchoveta tejen sus redes con algodón que no crece en la playa. Río arriba, el valle de Supe guarda agua y tierra fértil.\n' +
     'Vive cuatro momentos de una de las ciudades más antiguas de América: el pueblo pesquero, los campos del valle, la construcción de la Ciudad Sagrada y la crisis que llevó a su abandono. No hay guerra documentada.',
   victory:
-    'La comunidad sella la Pirámide Mayor y parte hacia la costa. En Vichama, en el valle de Huaura, los relieves de barro se interpretan como memoria de la crisis.',
+    'La comunidad sella la Pirámide Mayor y buena parte parte hacia la costa. En Vichama, en el valle de Huaura, los relieves de barro se interpretan como memoria de la crisis.',
   defeat:
     'El valle no logra sostener a su comunidad. Una de las ciudades más antiguas de América no llega a consolidarse.',
   period: HistoricalPeriod.ARCHAIC,
@@ -198,7 +198,7 @@ export const m1Caral: MissionDef = {
     {
       kicker: 'RÍO ARRIBA',
       title: 'El valle',
-      text: 'Tierra adentro, el río corre entre sauces y huarangos. Con canales, el valle puede dar algodón, mates, zapallos y frijoles: lo que la costa necesita. Más arriba, sobre una terraza del desierto, se levantará Caral.',
+      text: 'Tierra adentro, el Supe corre pocos meses al año entre sauces y cañaverales. Con canales, el valle puede dar algodón, mates, zapallos y frijoles: lo que la costa necesita. Más arriba, sobre una terraza del desierto, se levantará Caral.',
       seconds: 13,
       source: 'docs/historia/campanas/caral.md',
       map: {
@@ -465,7 +465,7 @@ export const m1Caral: MissionDef = {
       kind: 'gather',
       stockpile: { wood: 60, food: 60 },
       hidden: true,
-      title: 'Acto I · Reúne caña y comida para ampliar la Huaca de los Ídolos',
+      title: 'Acto I · Reúne caña y comida para la cuadrilla que ampliará la Huaca de los Ídolos',
     },
     {
       id: 'a1_huaca_obra',
@@ -553,7 +553,7 @@ export const m1Caral: MissionDef = {
       pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z },
       radius: CARAL_QUARRIES_RADIUS,
       hidden: true,
-      title: 'Acto III · Reúne piedra, madera y comida en el depósito comunal para la obra',
+      title: 'Acto III · Reúne piedra, caña y fibra, y comida en el depósito comunal para la obra',
     },
     {
       id: 'a3_shicras',
@@ -784,7 +784,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Nuestros abuelos levantaron la Huaca de los Ídolos por fases: antes de cada nueva plataforma enterraron ofrendas de arcilla bajo el piso. Reúnan caña y comida; luego, desde la huaca, inicien la ampliación.',
+          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Reúnan caña para el relleno y comida para la cuadrilla; luego, desde la huaca, inicien la ampliación.',
         },
         { type: 'objective', objectiveId: 'a1_huaca_acopio', state: 'activate', announce: true },
       ],
@@ -825,7 +825,7 @@ export const m1Caral: MissionDef = {
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
         {
           type: 'dialogue',
-          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi reúne los excedentes del valle. Con Intercambio Interregional, el depósito comunal forma comerciantes: envíalos a Lurihuasi (clic derecho sobre el pueblo o desde su ficha) y llevarán pescado seco y volverán con fibra de algodón, viaje tras viaje.',
+          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi habría reunido los excedentes del valle. Con Intercambio Interregional, el depósito comunal forma comerciantes: envíalos a Lurihuasi (clic derecho sobre el pueblo o desde su ficha) y llevarán pescado seco y volverán con fibra de algodón, viaje tras viaje.',
         },
         // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
         {
@@ -900,7 +900,7 @@ export const m1Caral: MissionDef = {
         { type: 'explore', pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z }, radius: 40 },
         {
           type: 'dialogue',
-          text: 'La piedra sale de las canteras al pie de los cerros, al este de Caral Alto (el círculo dorado). Construye un depósito comunal junto a ellas: así los obreros no cargan la piedra por todo el valle.',
+          text: 'La piedra sale de los cerros que rodean la ciudad; en el juego, las canteras están al pie de los cerros, al este de Caral Alto (el círculo dorado). Construye un depósito comunal junto a ellas: así los obreros no cargan la piedra por todo el valle.',
         },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_shicras', state: 'activate', announce: true },
@@ -916,7 +916,7 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La obra se consagra con ritos que dirigen las autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto (el círculo dorado), y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
+          text: 'La obra se consagra con ritos; según Shady, los dirigían autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto (el círculo dorado), y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
         },
         { type: 'objective', objectiveId: 'a3_altar', state: 'activate', announce: true },
       ],
@@ -975,7 +975,7 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: en el recinto comunal, los especialistas modelan en arcilla las otras cinco pirámides de Caral Alto. Luego levántalas desde su ficha, con los obreros al pie, y construye viviendas en la periferia, sobre los campos, para las familias que llegan a trabajar.',
+          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: como hicieron en El Molino, los especialistas modelan en arcilla los edificios antes de levantarlos; en el recinto comunal se planifican las otras cinco pirámides de Caral Alto. Luego levántalas desde su ficha, con los obreros al pie, y construye viviendas en la periferia, al borde de la terraza que mira al valle, para las familias que llegan a trabajar.',
         },
         { type: 'objective', objectiveId: 'a3_planificacion', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
@@ -1007,7 +1007,7 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'A la feria llegan comerciantes de la sierra, de la selva y de la costa del norte. Forma dos comerciantes en el depósito comunal (con Intercambio Interregional, que se investiga en el centro) y llévalos a la feria con anchoveta seca y algodón.',
+          text: 'A la feria llegan comerciantes y peregrinos del área norcentral, con productos de la sierra, la selva y la costa del norte. Forma dos comerciantes en el depósito comunal (con Intercambio Interregional, que se investiga en el centro) y llévalos a la feria con anchoveta seca y algodón.',
         },
         { type: 'explore', pos: { dx: CARAL_FAIR.x, dz: CARAL_FAIR.z }, radius: 24 },
         { type: 'objective', objectiveId: 'a3_feria', state: 'activate', announce: true },
@@ -1020,7 +1020,7 @@ export const m1Caral: MissionDef = {
         { type: 'resources', amount: { food: CARAL_FAIR_OCA } },
         {
           type: 'dialogue',
-          text: 'Del Ecuador llegan conchas Spondylus para las cuentas de los principales; de la Amazonía, plumas de guacamayo y caracoles; de la sierra, oca. Caral es el centro de una red que une la costa, la sierra y la selva.',
+          text: 'Del Ecuador llegan conchas Spondylus para las cuentas de los principales; de la Amazonía, plumas de guacamayo y caracoles; de la sierra, oca. Caral participa de una red de intercambio que une la costa, la sierra y la selva.',
         },
         { type: 'objective', objectiveId: 'a3_prosperidad', state: 'activate', announce: true },
       ],
@@ -1050,14 +1050,14 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'sealed' },
         {
           type: 'dialogue',
-          text: 'La pirámide queda sellada bajo piedra y arena, como un último acto de cuidado. Reúne a la gente en la playa.',
+          text: 'La pirámide queda sellada bajo capas de piedra. Reúne a la gente en la playa.',
         },
         // The beach is across the map from the Mayor, where all of Act IV happened: show where to go.
         { type: 'explore', pos: { ref: 'departure', dx: 0, dz: 0 }, radius: 24 },
         { type: 'camera', pos: { ref: 'departure', dx: 0, dz: 0 }, zoom: 42, seconds: 2.2 },
         {
           type: 'dialogue',
-          text: 'Desde la playa de Áspero, la gente sigue la costa hacia el sur, hasta Vichama, en el valle de Huaura (el círculo dorado).',
+          text: 'Desde la costa, parte de la gente se dirige al sur, hacia Vichama, en el valle de Huaura (el círculo dorado).',
         },
         { type: 'objective', objectiveId: 'a4_partida', state: 'activate', announce: true },
       ],

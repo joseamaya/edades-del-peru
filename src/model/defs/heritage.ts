@@ -124,7 +124,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Valle de Supe',
     role: 'Centro urbano de acopio e intercambio',
     summary:
-      'Centro de 38 ha a 3 km al oeste de Caral, en una quebrada con manantiales. Vivía del mar (70 % de anchoveta) y de sus campos de algodón, mate y frutales, y una red de caminos lo unía al valle y al litoral de Huaura. Habría sido un punto de acopio de excedentes; el trueque de pescado por algodón es una abstracción del juego.',
+      'Centro de 38 ha a 3 km al oeste de Caral, en una quebrada con manantiales. Comía pescado del litoral (la anchoveta es el 70 % de los restos marinos) y cultivaba algodón, mate y frutales, y una red de caminos lo unía al valle y al litoral de Huaura. Habría sido un punto de acopio de excedentes; el trueque de pescado por algodón es una abstracción del juego.',
     confidence:
       'documentado: economía mixta, caminos y punto de acopio (propuesto); trueque pescado-algodón, abstracción',
     citation: 'Zona Arqueológica Caral, Lurihuasi (2025)',
