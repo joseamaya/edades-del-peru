@@ -626,9 +626,9 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Guerra Civil Inca',
     role: 'Donde los vencedores retienen a Huáscar',
     summary:
-      'Tras la captura, Chalcuchímac y Quizquiz acampan en Quiuipay, a media legua del Cusco, con Huáscar prisionero; desde allí llaman a los señores de la ciudad a reconocer a Atahualpa. Sarmiento nombra el campamento, no su planta: el recinto amurallado con la sala de la guardia y la casa del prisionero es una reconstrucción inferida.',
+      'Tras la captura, Chalcuchímac y Quizquiz acampan en Quiuipay, a media legua del Cusco, con Huáscar prisionero; desde allí llaman a los señores de la ciudad a reconocer a Atahualpa. Según Sarmiento (cap. LXVII), Cusi Yupanqui, enviado de Atahualpa, hizo matar allí cerca, en el camino a Xaquixahuana, a mujeres, hijos y parientes de Huáscar y a señores cusqueños de su bando, ante el propio prisionero. Sarmiento nombra el campamento, no su planta: el recinto amurallado con la sala de la guardia y la casa del prisionero es una reconstrucción inferida.',
     confidence: 'campamento documentado (Sarmiento); planta inferida',
-    citation: 'Sarmiento de Gamboa 1572, cap. LXV',
+    citation: 'Sarmiento de Gamboa 1572, caps. LXV y LXVII',
     sources: ['docs/historia/campanas/guerra_civil_inca.md'],
   },
   tambotoco_huanacaure: {

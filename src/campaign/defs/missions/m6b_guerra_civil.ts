@@ -36,7 +36,7 @@ export const m6bGuerraCivil: MissionDef = {
     'Tras la muerte de Huayna Cápac, el Tahuantinsuyo se divide entre Huáscar, en el Cusco, y Atahualpa, en Quito. La guerra civil enfrenta a los ejércitos incas por el trono.\n' +
     'Los generales de Atahualpa, Chalcuchímac y Quizquiz, bajan hacia el Cusco. Llena las qollqas del camino, derrota al ejército de Huáscar, captúralo, levanta el campamento de Quiuipay y mantén con vida a Quizquiz.',
   victory:
-    'El ejército de Atahualpa vence: Chalcuchímac captura a Huáscar en la quebrada de Cotabambas y los vencedores lo retienen en su campamento de Quiuipay, a media legua del Cusco. La guerra civil deja al Tahuantinsuyo debilitado justo antes de la llegada española.',
+    'El ejército de Atahualpa vence: Chalcuchímac captura a Huáscar en la quebrada de Cotabambas y los vencedores lo retienen en su campamento de Quiuipay, a media legua del Cusco. La guerra civil deja al Tahuantinsuyo debilitado cuando los españoles ya están en la costa norte.',
   defeat: 'El ejército de Huáscar resiste y el trono del Tahuantinsuyo queda en disputa.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
@@ -59,8 +59,8 @@ export const m6bGuerraCivil: MissionDef = {
     {
       kicker: 'Quipaipan · 1532',
       title: 'La batalla',
-      text: 'Atahualpa no va al frente: desde Huamachuco envía sus órdenes por chasqui. Sus generales Chalcuchímac y Quizquiz parten de Curahuasi hacia el Cusco, donde Huáscar ha reunido su ejército. A la retaguardia, sus columnas pueden cortar el camino. La pampa es el objetivo; el centro del Cusco, no.',
-      seconds: 16,
+      text: 'Atahualpa no va al frente: desde Huamachuco envía sus órdenes por chasqui. Sus generales Chalcuchímac y Quizquiz avanzan desde Curahuasi, y Huáscar sale del Cusco a su encuentro. A la retaguardia, columnas de Huáscar pueden cortar el camino. La pampa es el objetivo; el centro del Cusco, no.',
+      seconds: 17,
       source: 'docs/historia/campanas/guerra_civil_inca.md',
       map: {
         // From the camp on the Quito road to Huáscar's headquarters beyond the pampa.
@@ -92,8 +92,8 @@ export const m6bGuerraCivil: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Presenta batalla',
-      text: 'El ejército vive de las qollqas del camino: llénalas antes de marchar. Quizquiz manda la línea y Chalcuchímac prepara la captura. Sostén la pampa, captura a Huáscar y mantén con vida a Quizquiz: el Cusco no reconocerá a Atahualpa mientras Huáscar resista.',
-      seconds: 14,
+      text: "El ejército vive de las qollqas del camino: con la mit'a del valle, llénalas antes de marchar. Quizquiz manda la línea y Chalcuchímac prepara la captura. Sostén la pampa, captura a Huáscar y mantén con vida a Quizquiz: el Cusco no reconocerá a Atahualpa mientras Huáscar resista.",
+      seconds: 16,
       source: 'docs/historia/campanas/guerra_civil_inca.md',
       image: 'media/cusco-inca/cine-quipaipan.webp',
       motion: 'pan-right',
@@ -188,7 +188,10 @@ export const m6bGuerraCivil: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.INSTITUTE,
   ],
-  allowedTechs: ['irrigation_canal', 'andean_loom', 'silver_metallurgy', 'quipus_watchers', 'swift_chasquis'],
+  allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers', 'swift_chasquis'],
+  // The silver slot is what the Inca gave his soldiers (cloth and goods), never pay in coin.
+  resourceNames: { silver: 'Ropa y bienes del Inca' },
+  resourceIcons: { silver: '🧶' },
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
@@ -218,7 +221,7 @@ export const m6bGuerraCivil: MissionDef = {
       afterPhase: 'qollqas',
       hidden: true,
       requires: 'a1_maiz',
-      title: 'Acto I · Levanta las qollqas: mantén obreros en la terraza',
+      title: 'Acto I · Repara y techa las qollqas: mantén obreros en la terraza',
     },
     {
       id: 'obj_avanzar',
@@ -337,7 +340,7 @@ export const m6bGuerraCivil: MissionDef = {
           type: 'dialogue',
           // Atahualpa stayed in the north (Sarmiento ch. LXV: at Cajamarca or Huamachuco): his word comes by chasqui.
           speaker: 'atahualpa',
-          text: '—Por chasqui, desde Huamachuco: el Cusco no reconocerá mi mando mientras Huáscar viva. Llenad las qollqas y avanzad hacia el Cusco.',
+          text: '—Por chasqui, desde Huamachuco: el Cusco no reconocerá mi mando mientras Huáscar siga libre. Llenad las qollqas y avanzad hacia el Cusco.',
         },
       ],
     },
@@ -346,7 +349,7 @@ export const m6bGuerraCivil: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a1_maiz', state: 'completed' },
       effects: [
         { type: 'objective', objectiveId: 'a1_qollqas', state: 'activate' },
-        { type: 'dialogue', text: 'El maíz está en la terraza. Que los obreros levanten los depósitos y los techen.' },
+        { type: 'dialogue', text: 'El maíz está en la terraza. Que los obreros reparen los depósitos y los techen.' },
       ],
     },
     {
@@ -358,7 +361,7 @@ export const m6bGuerraCivil: MissionDef = {
         {
           type: 'dialogue',
           speaker: 'quizquiz',
-          text: '—Las qollqas están llenas: el ejército puede marchar. ¡A la pampa, frente al Cusco!',
+          text: '—Las qollqas están llenas: el ejército puede marchar. ¡A la pampa, contra Huáscar!',
         },
         { type: 'camera', pos: { ref: 'enemy', dx: 0, dz: 0 }, seconds: 2.5 },
       ],
@@ -383,8 +386,10 @@ export const m6bGuerraCivil: MissionDef = {
         {
           type: 'wave',
           owner: 1,
+          // Huáscar's host is an Inca army too: its picked warriors stand in the battle line.
           units: [
-            { kind: UnitKind.SOLDIER, count: 16 },
+            { kind: UnitKind.INCA_WARRIOR, count: 4 },
+            { kind: UnitKind.SOLDIER, count: 12 },
             { kind: UnitKind.INCA_SLINGER, count: 4 },
           ],
           formation: 'host',
@@ -452,7 +457,7 @@ export const m6bGuerraCivil: MissionDef = {
         { type: 'site_phase', phase: 'quiuipay' },
         {
           type: 'dialogue',
-          text: 'El campamento de Quiuipay está en pie, a media legua del Cusco. La guerra civil termina, pero Cajamarca espera a Atahualpa.',
+          text: 'El campamento de Quiuipay está en pie, a media legua del Cusco. Huáscar es prisionero; la noticia corre hacia el norte, donde Atahualpa espera en Cajamarca.',
         },
       ],
     },

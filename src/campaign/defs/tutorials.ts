@@ -462,7 +462,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'qollqas',
-        text: 'El ejército marcha de depósito en depósito: recoge maíz con los obreros (bayas y caza junto al campamento), llévalos a la terraza de las qollqas y usa «Entregar materiales» en su ficha.',
+        text: 'El ejército marcha de depósito en depósito: recoge comida con los obreros (caza y recolección junto al campamento), llévala a la terraza de las qollqas y usa «Entregar materiales» en su ficha.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_maiz' },
       },
       {

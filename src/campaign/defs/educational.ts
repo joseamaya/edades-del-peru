@@ -296,11 +296,13 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'a Huáscar, Chalcuchímac le tendió una emboscada en la quebrada y lo sacó en persona de su litera. Los ' +
       'vencedores acamparon en Quiuipay (Quipaipan), a media legua del Cusco, nombre con que la historiografía ' +
       'conoce la batalla. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
-      'conquista española, que comenzó con la captura de Atahualpa en Cajamarca ese mismo año.',
+      'conquista española: los españoles ya estaban en la costa norte, y ese mismo año Pizarro capturó a Atahualpa en Cajamarca.',
     didYouKnow:
       'La guerra civil terminó con la captura de Huáscar, pero Atahualpa fue capturado por los españoles en Cajamarca en 1532.',
     epilogue:
-      'Atahualpa ganó la guerra civil, pero el Tahuantinsuyo quedó debilitado y en disputa. Poco después, los ' +
+      'Atahualpa ganó la guerra civil, pero el Tahuantinsuyo quedó debilitado y en disputa. Según Sarmiento, su enviado ' +
+      'Cusi Yupanqui hizo matar en el Cusco a mujeres, hijos y parientes de Huáscar, ante el propio prisionero; ' +
+      'Huáscar fue muerto en 1533 por orden de Atahualpa, ya preso de los españoles. Poco después de Quipaipan, los ' +
       'españoles capturaron a Atahualpa en Cajamarca. La guerra civil no fue una guerra contra España: fue una ' +
       'disputa dinástica inca.',
     sources: [
