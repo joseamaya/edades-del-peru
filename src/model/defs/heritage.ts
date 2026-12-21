@@ -293,7 +293,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Moche',
     role: 'Plataforma monumental y poder político',
     summary:
-      'La Huaca del Sol es la mayor plataforma escalonada de adobe de los Huacas de Moche. La reconstrucción representa su volumen y sus terrazas; la altura original y los frisos son lecturas plausibles, no un levantamiento.',
+      'La Huaca del Sol es la mayor plataforma escalonada de adobe de las Huacas de Moche. La reconstrucción representa su volumen y sus terrazas; la altura original y los frisos son lecturas plausibles, no un levantamiento.',
     confidence: 'planta y volumen documentados; remates inferidos',
     citation: 'Dossier de Moche · Huacas del Sol y de la Luna',
     sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/campanas/moche_recuay.md'],

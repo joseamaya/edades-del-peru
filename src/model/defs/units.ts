@@ -390,7 +390,7 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
   musketeer: {
     id: UnitKind.MUSKETEER,
     name: 'Hondero',
-    description: 'Tirador con honda y boleadora. Buen daño a distancia en masa.',
+    description: 'Tirador con honda. Buen daño a distancia en masa.',
     category: 'ranged',
     bonusVs: { infantry: 0.3, ranged: 0.15 },
     eraStats: {
@@ -413,19 +413,19 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
       [Era.FORMATIVE]: {
         name: 'Hondero',
         icon: '🏹',
-        description: 'Tirador con honda y boleadora. Buen daño a distancia en masa.',
+        description: 'Tirador con honda. Buen daño a distancia en masa.',
         weapon: 'sling',
       },
       [Era.REGIONAL_STATES]: {
         name: 'Hondero',
         icon: '🏹',
-        description: 'Tirador con honda y boleadora. Buen daño a distancia en masa.',
+        description: 'Tirador con honda. Buen daño a distancia en masa.',
         weapon: 'sling',
       },
       [Era.TAHUANTINSUYO]: {
         name: 'Hondero',
         icon: '🏹',
-        description: 'Tirador con honda y boleadora. Buen daño a distancia en masa.',
+        description: 'Tirador con honda. Buen daño a distancia en masa.',
         weapon: 'sling',
       },
       [Era.VICEROYALTY]: {
@@ -1425,7 +1425,7 @@ export function overrideUnit(id: UnitKind, o: UnitOverride): void {
 export const UNIT_INFO: Record<UnitKind, { name: string; icon: string; category: string }> = {
   worker: { name: 'Obrero', icon: '⛏️', category: 'Economía' },
   soldier: { name: 'Guerrero', icon: '🗡️', category: 'Infantería' },
-  musketeer: { name: 'Hondero', icon: '🏹', category: 'Distancia' },
+  musketeer: { name: 'Hondero', icon: '🪨', category: 'Distancia' },
   rifleman: { name: 'Arquero', icon: '🎯', category: 'Distancia' },
   sniper: { name: 'Cazador', icon: '🦅', category: 'Distancia' },
   hussar: { name: 'Jinete', icon: '🐎', category: 'Caballería' },
@@ -1441,7 +1441,7 @@ export const UNIT_INFO: Record<UnitKind, { name: string; icon: string; category:
   commissar: { name: 'Amauta', icon: '🧙', category: 'Especial' },
   missionary: { name: 'Misionero', icon: '⛪', category: 'Especial' },
   nuclear: { name: 'Artillería de Cohetes', icon: '🚀', category: 'Asedio' },
-  moche_warrior: { name: 'Guerrero Moche', icon: '🪓', category: 'Única' },
+  moche_warrior: { name: 'Guerrero Moche', icon: '🔨', category: 'Única' },
   recuay_warrior: { name: 'Guerrero Recuay', icon: '🛡️', category: 'Única' },
   wari_guardian: { name: 'Guardián Wari', icon: '🪶', category: 'Única' },
   chanca_warrior: { name: 'Guerrero Chanca', icon: '🎨', category: 'Única' },
