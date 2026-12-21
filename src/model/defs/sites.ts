@@ -20,7 +20,18 @@ import {
   chavinPoint,
 } from './chavinCity';
 import { CUSCO_CITY_BLOCKERS } from './cuscoCity';
-import { QUIPAIPAN_PHASE_PLAN, QUIPAIPAN_QOLLQAS, QUIPAIPAN_QUIUIPAY, quipaipanWorksBlockers } from './quipaipanCamp';
+import {
+  QUIPAIPAN_CUSCO,
+  QUIPAIPAN_FIELD,
+  QUIPAIPAN_MAP_SIZE,
+  QUIPAIPAN_PHASE_PLAN,
+  QUIPAIPAN_QOLLQAS,
+  QUIPAIPAN_QUIUIPAY,
+  QUIPAIPAN_RIVER_HALF_WIDTH,
+  QUIPAIPAN_RIVER_PATH,
+  quipaipanCityBlockers,
+  quipaipanWorksBlockers,
+} from './quipaipanCamp';
 import {
   CUSCO_1536_PHASE_PLAN,
   CUSCO_1536_PIRCA_GATE,
@@ -1575,51 +1586,48 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   quipaipan_site: {
     id: 'quipaipan_site',
-    label: 'Quipaipan y el Cusco incaico',
+    label: 'Huanacu-pampa, Quiuipay y el Cusco incaico',
     modelName: 'cusco_inca_site',
-    // The 192 m composition is scaled by 4/3 into the 256 m transect; the model, proxies and blockers
-    // scale with it so the ushnu still covers its plaza.
+    // The shared Cusco composition, moved as a whole to the north-east of the civil war's 320 m map
+    // (`quipaipanCamp.ts`): the model, proxies and blockers keep its 4/3 scale round the new plaza.
     scale: cuscoIncaLength(0.7),
-    origin: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
-    anchor: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
+    origin: { ...QUIPAIPAN_CUSCO },
+    anchor: { ...QUIPAIPAN_CUSCO },
     cameraHeight: cuscoIncaLength(58),
     framing: 'site-biased',
-    // La Guerra Civil's own copy of the Cusco site: the same city and field, plus the army's qollqas and the
-    // camp at Quiuipay by phase (`quipaipanCamp.ts`). `m_cusco_1536` has its own works on `cusco_inca_site`.
+    // La Guerra Civil's own copy of the Cusco site: the same city, plus the army's qollqas and the
+    // houses of Quiuipay by phase. `m_cusco_1536` has its own works on `cusco_inca_site`.
     phases: QUIPAIPAN_PHASE_PLAN,
     heritageSince: { quiuipay: 'quiuipay_works' },
     pathCellSize: 1,
     heritageProxies: [
       {
         id: 'cusco_ushnu',
-        // The drawn ushnu is the 20 x 15 m kit piece at 3/4: its pick volume matches the model, not the
-        // old full-size footprint that stuck ~1 m out and 3 m up.
-        ...cuscoIncaPoint({ x: 124.8, z: 130.6 }),
+        // The drawn ushnu is the 20 x 15 m kit piece at 3/4: its pick volume matches the model.
+        ...QUIPAIPAN_CUSCO,
         w: cuscoIncaLength(11.4),
         d: cuscoIncaLength(8.55),
         h: cuscoIncaLength(3.9),
       },
-      // The qollqa row faces west (its long side runs north-south); the camp is one walled compound.
+      // The qollqa row faces west (its long side runs north-south); the houses are one walled compound.
       { id: 'quipaipan_qollqas', ...QUIPAIPAN_QOLLQAS, w: 5.6, d: 23.6, h: 4.7 },
       { id: 'quiuipay', ...QUIPAIPAN_QUIUIPAY, w: 26, d: 20, h: 5.7 },
     ],
-    // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
-    blockers: [...CUSCO_CITY_BLOCKERS, ...quipaipanWorksBlockers(), ...citySkirtBlockers('quipaipan_site')],
+    // Every building of the moved city, from the same layout the renderer bakes, and the army's works.
+    blockers: [...quipaipanCityBlockers(), ...quipaipanWorksBlockers(), ...citySkirtBlockers('quipaipan_site')],
     simulationCollision: true,
     blockerPadding: 0.4,
-    // The field, the qollqa terrace and the camp at Quiuipay with the ground before its gateway.
+    // The battle line on Huanacu-pampa, the qollqa terrace and the houses of Quiuipay with their gateway.
     buildKeepout: [
-      { x: 0.65, z: 0.68, rx: 0.08, rz: 0.07 },
-      { x: 0.459, z: 0.305, rx: 0.035, rz: 0.055 },
-      { x: 0.383, z: 0.555, rx: 0.06, rz: 0.06 },
+      { x: QUIPAIPAN_FIELD.x / QUIPAIPAN_MAP_SIZE, z: QUIPAIPAN_FIELD.z / QUIPAIPAN_MAP_SIZE, rx: 0.07, rz: 0.06 },
+      { x: (QUIPAIPAN_QOLLQAS.x - 4) / QUIPAIPAN_MAP_SIZE, z: QUIPAIPAN_QOLLQAS.z / QUIPAIPAN_MAP_SIZE, rx: 0.03, rz: 0.045 },
+      { x: QUIPAIPAN_QUIUIPAY.x / QUIPAIPAN_MAP_SIZE, z: (QUIPAIPAN_QUIUIPAY.z + 6) / QUIPAIPAN_MAP_SIZE, rx: 0.05, rz: 0.05 },
     ],
     wallCollision: {
       meshPatterns: [/cusco/i],
       maxStartYAboveBase: cuscoIncaLength(1.2),
     },
     walkableCorridor: { width: cuscoIncaLength(8) },
-    // The pampa north of the Cusco, the same valley as Tambotoco's and Yahuar Pampa's: its palette and the
-    // relief, rocks and regional ground of `build_quipaipan_heightmap.py` (the mission's own field).
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       palette: 'cusco_valley',
@@ -1639,6 +1647,22 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       grade: { saturation: 0.92, balance: [0.98, 1.0, 0.9] },
       flatNormals: false,
       suppressSnow: true,
+      // The Cotabamba: a cold Andean river, green-grey over its cobbles, running fast round Huanacu-pampa.
+      water: {
+        deep: '#204a4a',
+        shallow: '#4f7d72',
+        sheen: 0.12,
+        foam: 0.12,
+        fog: 0.25,
+        refraction: 0.15,
+        river: {
+          path: QUIPAIPAN_RIVER_PATH,
+          halfWidth: QUIPAIPAN_RIVER_HALF_WIDTH,
+          deep: '#24453f',
+          shallow: '#6f8a78',
+          speed: 1.4,
+        },
+      },
     },
   },
   // 1814 Cusco reuses the colonial plaza model on a new 256 m Cusco–Umachiri transect

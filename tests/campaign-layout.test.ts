@@ -27,6 +27,8 @@ describe('campaign authored geography', () => {
         layout!.decor ? 'decor' : null,
         // An authored site owns its own heightfield, river and fords (Chavín).
         site?.heightField?.river ? 'site-river' : null,
+        // ...or the mission's own heightfield does (the civil war's Cotabamba).
+        layout!.site?.heightField?.river ? 'mission-river' : null,
       ].filter(Boolean);
       expect(features.length, `${id} only has a procedural map`).toBeGreaterThan(0);
       const named = [

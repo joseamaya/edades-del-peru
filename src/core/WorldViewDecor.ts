@@ -48,6 +48,7 @@ import {
 } from '../model/defs/lima1821Works';
 import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
 import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
+import { quipaipanBridge } from '../rendering/quipaipanBridge';
 import {
   COLONIAL_CITY_PHASE,
   COLONIAL_PHASE_PLAN,
@@ -1367,6 +1368,14 @@ export class WorldViewDecor {
       });
       if (!this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        // The narrow bridge of Cotabamba over the causeway the host walks; it goes with the site.
+        const landmark = this.game.landmark;
+        if (landmark) {
+          const bridge = quipaipanBridge(heightAt);
+          bridge.position.y = -landmark.position.y;
+          applyFowToObject(bridge, this.game.fowUniforms);
+          landmark.add(bridge);
+        }
         // Atahualpa's army: porters and masons in Inca dress, the guard at the finished camp.
         const porter = (index: number): CrewCast => ({
           asset: HUMAN_BASE_ASSET_ID,
