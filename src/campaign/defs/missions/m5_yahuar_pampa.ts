@@ -157,7 +157,7 @@ export const m5YahuarPampa: MissionDef = {
     {
       kicker: 'Yahuar Pampa',
       title: 'La pampa de sangre',
-      text: 'Desde su campamento de Ichupampa, a cinco leguas del Cusco en la geografía real y acercado aquí para poder jugarlo, las columnas chancas avanzan por Carmenca, por el camino del Apurímac y por el sur. Cusi resiste con los cusqueños y sus aliados; de esta defensa nace la tradición de los pururaucas.',
+      text: 'Desde su campamento de Ichupampa, a cinco leguas del Cusco en la geografía real y acercado aquí para poder jugarlo, las columnas chancas avanzan por Carmenca, por el oeste y por Chocos-chacona. Cusi resiste con los cusqueños y sus aliados; de esta defensa nace la tradición de los pururaucas.',
       seconds: 18,
       source: 'docs/historia/campanas/yahuar_pampa.md',
       map: {
@@ -165,7 +165,7 @@ export const m5YahuarPampa: MissionDef = {
         view: { ...yahuarPoint({ x: 34, z: 56 }), size: yahuarLength(156) },
         marks: [
           { ...world(CHANCA_CUSCO), label: 'Cusco', side: 'place' },
-          { ...world(CHANCA_PAMPA), label: 'Pampa de Yahuar', side: 'place' },
+          { ...world(CHANCA_PAMPA), label: 'Llano de Carmenca', side: 'place' },
           { ...world(CHANCA_HEIGHTS), label: 'Campamento de Ichupampa', side: 'place' },
           {
             ...fromCusco({ dx: chancaLength(8), dz: chancaLength(8) }),
@@ -184,13 +184,13 @@ export const m5YahuarPampa: MissionDef = {
           },
           {
             side: 'enemy',
-            label: 'Camino del Apurímac',
+            label: 'Por el oeste',
             points: [fromCusco(CHANCA_WAVE_WEST), TARGET_WEST],
             delay: 4.4,
           },
           {
             side: 'enemy',
-            label: 'Por el sur',
+            label: 'Por Chocos-chacona',
             points: [fromCusco(CHANCA_WAVE_SOUTH), TARGET_SOUTH],
             delay: 6.6,
           },
@@ -200,7 +200,7 @@ export const m5YahuarPampa: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Defiende el Cusco',
-      text: 'Cusi Yupanqui manda la defensa desde los pucarás. Cubre los accesos de Carmenca con pircas, deja una puerta para maniobrar, resiste las columnas chancas y mantén con vida al príncipe: sin él, la defensa se deshace.',
+      text: 'Cusi Yupanqui manda la defensa desde la plaza. Cubre los accesos de Carmenca con pircas, deja una puerta para maniobrar, resiste las columnas chancas y mantén con vida al príncipe: sin él, la defensa se deshace.',
       seconds: 12,
       source: 'docs/historia/campanas/yahuar_pampa.md',
       image: 'media/chanca/cine-defensa.webp',
@@ -218,7 +218,7 @@ export const m5YahuarPampa: MissionDef = {
   layout: {
     labels: [
       { text: 'Cusco', x: CHANCA_CUSCO.x, z: CHANCA_CUSCO.z, kind: 'settlement' },
-      { text: 'Pampa de Yahuar', x: CHANCA_PAMPA.x, z: CHANCA_PAMPA.z, kind: 'region' },
+      { text: 'Llano de Carmenca', x: CHANCA_PAMPA.x, z: CHANCA_PAMPA.z, kind: 'region' },
       { text: 'Campamento de Ichupampa', x: CHANCA_HEIGHTS.x, z: CHANCA_HEIGHTS.z, kind: 'region' },
       {
         text: 'Camino a Andahuaylas',
@@ -347,21 +347,20 @@ export const m5YahuarPampa: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.INSTITUTE,
   ],
-  allowedTechs: [
-    'irrigation_canal',
-    'andean_loom',
-    'silver_metallurgy',
-    'quipus_watchers',
-    'amauta_words',
-    'swift_chasquis',
-  ],
+  allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers', 'amauta_words', 'swift_chasquis'],
   // The pircas are piled up by the workers, not dropped in place like the generic wall segments.
   labouredBuildings: [BuildingKind.WALL, BuildingKind.GATE],
   // The seat stands on the Huacaypata, the town's open ground: no plots or household props round it.
   openPlaza: true,
   // A low fieldstone parapet, not the generic crenellated wall.
   buildingModels: { [BuildingKind.WALL]: { type: 'pirca' } },
+  // The silver slot is prestige goods (cumbi cloth and metal), never coin; the seat on the Huacaypata is no colonial
+  // «Plaza Mayor».
+  resourceNames: { silver: 'Bienes de prestigio' },
+  resourceIcons: { silver: '🧶' },
   buildingNames: {
+    [BuildingKind.CENTER]: 'Sede del Inca',
+    [BuildingKind.SMELTER]: 'Taller de metal',
     [BuildingKind.WALL]: 'Pirca',
     [BuildingKind.GATE]: 'Puerta de pirca',
     [BuildingKind.FORTRESS]: 'Pucará',
@@ -476,7 +475,7 @@ export const m5YahuarPampa: MissionDef = {
       entityTag: 'centro_chanca',
       hidden: true,
       requires: 'a3_marcha',
-      title: 'Acto III · Asalta Ichupampa y destruye el centro del campamento chanca',
+      title: 'Acto III · Vence al ejército chanca en Ichupampa y toma su campamento',
     },
     {
       id: 'a3_ruta',
@@ -593,8 +592,10 @@ export const m5YahuarPampa: MissionDef = {
         {
           type: 'reinforce',
           owner: 1,
+          // The sinchis' own guard: the Chanca warriors, whose long lances Sarmiento names (ch. XXVIII).
           units: [
-            { kind: UnitKind.SOLDIER, count: 8 },
+            { kind: UnitKind.CHANCA_WARRIOR, count: 4 },
+            { kind: UnitKind.SOLDIER, count: 4 },
             { kind: UnitKind.MUSKETEER, count: 3 },
           ],
           pos: { dx: CHANCA_CITY.x * YAHUAR_MAP_SIZE, dz: CHANCA_CITY.z * YAHUAR_MAP_SIZE },
@@ -612,7 +613,7 @@ export const m5YahuarPampa: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los nobles se han ido a los cerros. Los que quedamos cerraremos Carmenca con piedra.',
+          text: 'El inca Viracocha se ha ido a Chita con Urco. Los que quedamos cerraremos Carmenca con piedra.',
         },
         { type: 'camera', pos: CARMENCA, zoom: 46, seconds: 2.5 },
       ],
@@ -646,8 +647,8 @@ export const m5YahuarPampa: MissionDef = {
         { type: 'site_phase', phase: 'defences' },
         {
           type: 'act',
-          kicker: 'Acto II · Por cuatro partes',
-          title: 'La pampa de sangre',
+          kicker: 'Acto II · Por varias partes',
+          title: 'El asalto al Cusco',
           image: 'media/chanca/intro-carmenca.webp',
           text: 'Los chancas de Asto Huaraca y Tomay Huaraca llegan con la imagen de Uscovilca y atacan el Cusco por varias partes. Muchos miran desde los cerros sin decidirse: resiste, y acude a cada entrada que ceda.',
         },
@@ -678,7 +679,7 @@ export const m5YahuarPampa: MissionDef = {
         { type: 'objective', objectiveId: 'a2_oeste', state: 'activate' },
         {
           type: 'dialogue',
-          text: '¡Otra columna sube por el camino del Apurímac, al oeste! Busca el pucará de la plaza.',
+          text: '¡Otra columna sube por el oeste! Busca el pucará de la plaza.',
         },
         {
           type: 'wave',
@@ -748,7 +749,7 @@ export const m5YahuarPampa: MissionDef = {
           kicker: 'Acto III · Ichupampa',
           title: 'La segunda batalla',
           image: 'media/chanca/intro-andahuaylas.webp',
-          text: 'El Cusco resiste. Los chancas se rehacen en su campamento de Ichupampa, al oeste, y allí guardan la imagen de Uscovilca. Marcha sobre él, asalta sus puertas y abre la ruta hacia Andahuaylas por donde se repliegan.',
+          text: 'El Cusco resiste y la imagen de Uscovilca ha quedado en sus manos. Los chancas se rehacen en Ichupampa, al oeste, y juntan más gente. Marcha sobre ellos, vence a su ejército y abre la ruta hacia Andahuaylas por donde se repliegan.',
         },
         { type: 'dialogue', text: 'El Cusco resiste. ¡Marcha al oeste, a Ichupampa!' },
         { type: 'objective', objectiveId: 'a3_marcha', state: 'activate' },
@@ -762,7 +763,7 @@ export const m5YahuarPampa: MissionDef = {
         { type: 'objective', objectiveId: 'a3_reconocer', state: 'activate' },
         {
           type: 'dialogue',
-          text: 'El campamento está sobre la altura. Tiene una puerta al este, frente a nosotros, y otra al sur. Reconoce la posición antes de asaltarla.',
+          text: 'Los chancas esperan en la altura. Reconoce su posición antes de atacar.',
         },
         // The city's reserve joins the army at the height: the assault is the Inca's, not a raid.
         {
@@ -788,7 +789,7 @@ export const m5YahuarPampa: MissionDef = {
         { type: 'objective', objectiveId: 'a3_ruta', state: 'activate' },
         {
           type: 'dialogue',
-          text: 'Asto Huaraca y Tomay Huaraca han caído. Los chancas que quedan buscan la salida hacia Andahuaylas.',
+          text: 'Asto Huaraca y Tomay Huaraca han caído, cuenta Sarmiento. Los chancas que quedan buscan la salida hacia Andahuaylas.',
         },
       ],
     },
@@ -804,7 +805,7 @@ export const m5YahuarPampa: MissionDef = {
           kicker: 'Acto IV · Pachacútec',
           title: 'El que transforma el mundo',
           image: 'media/chanca/intro-coricancha.webp',
-          text: 'Pasan los años. Cusi Yupanqui reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada y vuelve a levantar la casa del Sol: primero desmonta la vieja Inticancha.',
+          text: 'Pasan los años. Cusi Yupanqui reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada y vuelve a levantar la casa del Sol sobre la vieja Inticancha.',
         },
         {
           type: 'dialogue',

@@ -233,7 +233,7 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
   inca_warrior: {
     id: UnitKind.INCA_WARRIOR,
     name: 'Guerrero Inca',
-    description: 'Infantería imperial inca con uncu y canesú; resistente y equilibrada.',
+    description: 'Infantería inca con uncu y canesú; resistente y equilibrada.',
     category: 'unique',
     baseKind: UnitKind.SOLDIER,
     civs: [CivId.INCA],

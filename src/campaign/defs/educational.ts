@@ -187,7 +187,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Uchu se vuelve piedra en Huanacaure; desde Matahua, Ayar Auca se vuelve la piedra de posesión que da nombre ' +
       'al sitio; los recién llegados ocupan las tierras de huallas y sauaseray, fundan Inticancha en cuatro ' +
       'canchas y, después, por consejo de Mama Huaco, quitan el agua a los alcabizas para obligarlos a ceder. ' +
-      'Otras versiones: Cieza cuenta tres hermanos y pone la transformación de Ayar Cachi en Huanacaure; ' +
+      'Otras versiones: Cieza cuenta tres hermanos y tres hermanas, y pone la transformación de Ayar Cachi en Huanacaure; ' +
       'Betanzos reordena nombres y episodios; Garcilaso (1609) cuenta la salida de Manco Cápac y Mama Ocllo ' +
       'desde el Titicaca. Evidencia arqueológica: una ocupación Killke del valle del Cusco c. 1000–1400, ' +
       'anterior al imperio. El relato no tiene fecha histórica demostrada.',
@@ -220,12 +220,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m5_yahuar_pampa: {
     briefing:
       'Cusco, c. 1438 (cronología tradicional). Los chancas avanzan sobre la ciudad desde el oeste. Cusi Yupanqui organiza la defensa: ' +
-      'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca y el Guerrero ' +
-      'Chanca son las unidades únicas de cada bando.',
+      'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca es la unidad única ' +
+      'de tu bando; el Guerrero Chanca, de lanza larga, guarda el campamento de Ichupampa.',
     context:
-      'Según Betanzos, Sarmiento y Cieza, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
+      'Según Sarmiento, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
       'Tomay Huaraca y con la imagen de su fundador Uscovilca, acamparon en Ichupampa, al oeste del Cusco, y ' +
-      'entraron por Carmenca. El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
+      'entraron por Carmenca (Cieza los hace acampar en Carmenca; Betanzos hace de Uscovilca el caudillo vivo). El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
       'organizó la defensa, rechazó el asalto a la ciudad y venció después en Ichupampa. Asumió el poder como ' +
       'Pachacútec e inició la expansión del Tahuantinsuyo. Garcilaso cuenta otra versión: el caudillo chanca es ' +
       'Hancohuallu, el vencedor es el príncipe Viracocha y la batalla, en Yahuarpampa, junto a Sacsahuana; de ' +
@@ -234,7 +234,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     didYouKnow:
       'Según las crónicas, los cusqueños resistieron con aliados y la leyenda de los pururaucas, «soldados de piedra».',
     epilogue:
-      'Los chancas se rindieron y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
+      'Los chancas fueron derrotados y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
       'asumió el poder como Pachacútec e inició la expansión incaica desde el Cusco.',
     sources: [
       { text: 'Wikipedia: Cultura chanca', url: 'https://es.wikipedia.org/wiki/Cultura_chanca' },
@@ -263,15 +263,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'el Reino Chimú de Minchancaman. Las crónicas lo cuentan de tres maneras: Garcilaso narra un avance desde ' +
       'el sur por Paramonga, Huarmey y el Santa, que es el que sigue la misión; Cieza, un descenso por la costa ' +
       'desde Túmbez, con una batalla muy reñida en el valle de Chimu; y Sarmiento atribuye el primer choque a ' +
-      'Cápac Yupanqui en Cajamarca. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
+      'Cápac Yupanqui en Cajamarca. Garcilaso llama al jefe «el príncipe Inca Yupanqui» y Cieza lo presenta ya como Inca; la identificación con el auqui Túpac Yupanqui sigue a Sarmiento y a Rowe. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
       'ni Cieza ni Sarmiento lo mencionan, y Chan Chan bebía sobre todo de pozos que llegaban a la capa ' +
-      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 400 km ' +
-      'al sur de Chan Chan: el mapa comprime esa marcha. Minchancaman fue llevado preso al Cusco junto con ' +
-      'orfebres chimúes. El asalto a Chan Chan es una variante opcional del juego.',
+      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 350 km ' +
+      'de costa al sur de Chan Chan: el mapa comprime esa marcha. Según la Historia anónima de Trujillo (1604), que sigue Rowe, Minchancaman fue llevado preso al Cusco; Garcilaso cuenta, en cambio, que el príncipe lo perdonó y le dejó su señorío. Los orfebres chimúes fueron llevados al Cusco (Cieza). El asalto a Chan Chan es una variante opcional del juego.',
     didYouKnow:
       'Chan Chan tenía más de 140 pozos escalonados que alcanzaban la capa freática: sus canales regaban campos, no abastecían de agua potable a la ciudad.',
     epilogue:
-      'Chan Chan capituló; Minchancaman fue llevado preso al Cusco y el territorio chimú quedó bajo el ' +
+      'Chan Chan capituló; según la Historia anónima de Trujillo, Minchancaman fue llevado preso al Cusco (Garcilaso dice que conservó su señorío), y el territorio chimú quedó bajo el ' +
       'Tahuantinsuyo. Según Calancha, una fuente agustina tardía (1638), un capitán chimú llamado Querrotumi ' +
       'resistió y luego se sublevó; ese episodio no está confirmado. La costa norte quedó integrada al Tahuantinsuyo.',
     sources: [
@@ -297,11 +296,13 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'a Huáscar, Chalcuchímac le tendió una emboscada en la quebrada y lo sacó en persona de su litera. Los ' +
       'vencedores acamparon en Quiuipay (Quipaipan), a media legua del Cusco, nombre con que la historiografía ' +
       'conoce la batalla. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
-      'conquista española, que comenzó con la captura de Atahualpa en Cajamarca ese mismo año.',
+      'conquista española: los españoles ya estaban en la costa norte, y ese mismo año Pizarro capturó a Atahualpa en Cajamarca.',
     didYouKnow:
       'La guerra civil terminó con la captura de Huáscar, pero Atahualpa fue capturado por los españoles en Cajamarca en 1532.',
     epilogue:
-      'Atahualpa ganó la guerra civil, pero el Tahuantinsuyo quedó debilitado y en disputa. Poco después, los ' +
+      'Atahualpa ganó la guerra civil, pero el Tahuantinsuyo quedó debilitado y en disputa. Según Sarmiento, su enviado ' +
+      'Cusi Yupanqui hizo matar en el Cusco a mujeres, hijos y parientes de Huáscar, ante el propio prisionero; ' +
+      'Huáscar fue muerto en 1533 por orden de Atahualpa, ya preso de los españoles. Poco después de Quipaipan, los ' +
       'españoles capturaron a Atahualpa en Cajamarca. La guerra civil no fue una guerra contra España: fue una ' +
       'disputa dinástica inca.',
     sources: [
