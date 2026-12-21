@@ -256,6 +256,8 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     role: 'Realistas · Real Felipe',
     civ: CivId.REALISTAS,
     status: 'documented',
+    uniform: 'military',
+    headwear: 'bicorne',
     source: 'docs/historia/campanas/real_felipe.md',
   },
   caceres: {
