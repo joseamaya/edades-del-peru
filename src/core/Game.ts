@@ -121,7 +121,13 @@ import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } fr
 import { detectSoftwareRenderer, gpuRendererName, suggestedQuality } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
-import { getUnitStats, unitAvailableToCiv, unitDisplayName, type DamageClass } from '../model/defs/units';
+import {
+  getUnitStats,
+  unitAvailableToCiv,
+  unitDisplayDescription,
+  unitDisplayName,
+  type DamageClass,
+} from '../model/defs/units';
 import { namedEntityName } from '../model/defs/commanders';
 import { getTech } from '../model/defs/techs';
 import { AudioEngine } from '../audio/AudioEngine';
@@ -1296,6 +1302,13 @@ export class Game {
     const p = this.players[owner];
     const override = owner === 0 ? this.missionDef?.unitNames?.[kind] : undefined;
     return override ?? unitDisplayName(kind, p?.civ, p?.era ?? this.settings.startingEra);
+  }
+
+  /** Player-facing unit description, with the mission's scoped override for the player's seat. */
+  unitDescription(kind: UnitKind, owner = 0, era?: Era): string {
+    const p = this.players[owner];
+    const override = owner === 0 ? this.missionDef?.unitDescriptions?.[kind] : undefined;
+    return override ?? unitDisplayDescription(kind, p?.civ, era ?? p?.era ?? this.settings.startingEra);
   }
 
   /** Name of one entity: a tagged named character keeps their name instead of the generic unit kind. */

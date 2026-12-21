@@ -883,6 +883,11 @@ export interface MissionDef {
   /** Player-facing unit labels for this scenario (e.g. Tarapacá's Republican unique). */
   unitNames?: Partial<Record<UnitKind, string>>;
   /**
+   * Player-facing unit descriptions for the player's seat, beside `unitNames`: a renamed unit must not keep the
+   * era's generic card (Manco's levies are no «base de los ejércitos virreinales»).
+   */
+  unitDescriptions?: Partial<Record<UnitKind, string>>;
+  /**
    * Briefing-only notes for commander cards, e.g. Buendía as the army's overall commander when he is
    * not a unit on the field. Not a likeness claim.
    */
