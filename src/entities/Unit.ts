@@ -188,6 +188,11 @@ const SEPARATION_RELAX = 0.8;
  */
 export const SEPARATION_IDLE_FOOT = 0.7;
 /**
+ * Workers keep the old 0.84 m: idle workers wait round a quarry or a field between trips, and opening them
+ * wider crowded the stand points, so Yahuar Pampa's Act IV crew never emptied its last quarry.
+ */
+const SEPARATION_IDLE_WORKER = 0.6;
+/**
  * No idle opening with an enemy this close: a line packed between waves is the battle's shape, and opening
  * it (even to one body) lost the m6b hold at Quipaipan and let the Tambotoco wave reach the workers.
  */
@@ -1300,7 +1305,11 @@ export class Unit {
       nearby.length > 1 &&
       this.ctx.enemiesNear(this.pos.x, this.pos.z, IDLE_SEPARATION_ENEMY_RADIUS, this.owner).length === 0
     )
-      this.relaxSeparation(nearby, false, SEPARATION_IDLE_FOOT);
+      this.relaxSeparation(
+        nearby,
+        false,
+        this.kind === UnitKind.WORKER ? SEPARATION_IDLE_WORKER : SEPARATION_IDLE_FOOT,
+      );
   }
 
   /**
