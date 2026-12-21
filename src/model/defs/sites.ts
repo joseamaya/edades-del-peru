@@ -1618,9 +1618,26 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       maxStartYAboveBase: cuscoIncaLength(1.2),
     },
     walkableCorridor: { width: cuscoIncaLength(8) },
+    // The pampa north of the Cusco, the same valley as Tambotoco's and Yahuar Pampa's: its palette and the
+    // relief, rocks and regional ground of `build_quipaipan_heightmap.py` (the mission's own field).
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
-      flatNormals: true,
+      palette: 'cusco_valley',
+      pbr: { grass: 'puna_grass', dirt: 'dirt', sand: 'sand', rock: 'rock', snow: 'snow' },
+      // Ichu on the hills (the base grass), green grass on the pampa floor, scree gravel on the hills and at
+      // their foot, cobbles in the arroyo and the gullies, layered grey rock on the crests (Poly Haven CC0).
+      variants: {
+        grass: { slot: 'caral_grass', tint: [0.95, 1.0, 0.9] },
+        dirt: { slot: 'desert_gravel', tint: [1.0, 1.0, 1.0] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
+      rockTint: [0.84, 1.0, 0.96],
+      // The pampa is mostly grass, like Yahuar Pampa's: the valley grade's olive push turns it acid
+      // yellow-green, so it takes the same quieter grade (measured live).
+      grade: { saturation: 0.92, balance: [0.98, 1.0, 0.9] },
+      flatNormals: false,
       suppressSnow: true,
     },
   },
