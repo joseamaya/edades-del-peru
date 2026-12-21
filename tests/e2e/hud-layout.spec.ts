@@ -488,7 +488,7 @@ test.describe('objectives at 1280x720', () => {
     await bootMission(page, 'm1_caral');
     const state = await act3State(page);
     expect(state.texts.join(' | ')).toContain('Remonta el río Supe');
-    expect(state.texts.join(' | ')).toContain('Reúne piedra, madera y comida');
+    expect(state.texts.join(' | ')).toContain('Reúne piedra, caña y fibra, y comida');
     expect(state.texts.join(' | ')).toContain('Convoca una asamblea comunal');
     expect(state.rows).toHaveLength(3);
     // The panel hugs its content and never reaches the command bar or the tutorial.

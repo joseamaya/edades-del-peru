@@ -412,6 +412,9 @@ export const m1Caral: MissionDef = {
   // chacras in the irrigated valley and its store a communal deposit.
   // The communal store is also the works' store: it takes the valley's food, the canes and fibre, and the
   // quarry stone. Áspero's centre keeps food and wood, so the stone for the works is stored at the store.
+  // The wood slot is cane (caña brava, carrizo) and the plant fibre of the shicras: Caral had little timber.
+  resourceNames: { wood: 'Caña y fibra' },
+  resourceIcons: { wood: '🌾' },
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.CENTER]: ['food', 'wood'],
