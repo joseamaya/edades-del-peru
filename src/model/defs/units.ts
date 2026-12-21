@@ -1454,6 +1454,57 @@ export const UNIT_INFO: Record<UnitKind, { name: string; icon: string; category:
   chile_infante: { name: 'Infante de Línea', icon: '🎯', category: 'Única' },
 };
 
+/**
+ * The independence armies (1814–1826) fight in the Republic era, but neither is a republic's army yet and both
+ * carry the smoothbore flintlock: the era's generic «de la República» and rifle cards do not fit them.
+ */
+const INDEPENDENCE_ARMY_CARDS: Partial<
+  Record<CivId, Partial<Record<UnitKind, { name: string; description: string }>>>
+> = {
+  [CivId.REALISTAS]: {
+    [UnitKind.SOLDIER]: {
+      name: 'Infante realista',
+      description:
+        'Infantería de línea del ejército del rey, con fusil de chispa y bayoneta; reclutada en su mayoría en el propio virreinato.',
+    },
+    [UnitKind.MUSKETEER]: {
+      name: 'Fusilero realista',
+      description: 'Fusilero de línea del ejército del rey, con fusil de chispa: la infantería de fuego.',
+    },
+    [UnitKind.RIFLEMAN]: {
+      name: 'Cazador realista',
+      description: 'Infantería ligera del ejército del rey, con fusil de chispa; tira suelto delante de la línea.',
+    },
+    [UnitKind.ARTILLERY]: {
+      name: 'Artillería de campaña',
+      description: 'Cañón de campaña del ejército del rey. Batea las líneas y las obras a distancia.',
+    },
+  },
+  [CivId.PATRIOTAS]: {
+    [UnitKind.SOLDIER]: {
+      name: 'Infante',
+      description: 'Infantería de línea patriota, con fusil de chispa y bayoneta; sostiene la posición.',
+    },
+    [UnitKind.MUSKETEER]: {
+      name: 'Fusilero',
+      description: 'Fusilero de línea patriota, con fusil de chispa: la infantería de fuego.',
+    },
+    [UnitKind.RIFLEMAN]: {
+      name: 'Cazador',
+      description: 'Compañía de cazadores: infantería ligera con fusil de chispa que combate en orden abierto.',
+    },
+    [UnitKind.ARTILLERY]: {
+      name: 'Artillería de campaña',
+      description: 'Cañón de campaña patriota. Batea las líneas y las obras a distancia.',
+    },
+  },
+};
+
+function independenceCard(kind: UnitKind, civ: CivId | undefined, era: Era) {
+  if (civ === undefined || era !== Era.REPUBLIC) return undefined;
+  return INDEPENDENCE_ARMY_CARDS[civ]?.[kind];
+}
+
 /** Player-facing unit name for an era; the Chasqui label is reserved for the Inca. */
 export function unitDisplayName(kind: UnitKind, civ: CivId | undefined, era: Era): string {
   if (kind === UnitKind.SCOUT && civ === CivId.INCA) return 'Chasqui';
@@ -1464,6 +1515,8 @@ export function unitDisplayName(kind: UnitKind, civ: CivId | undefined, era: Era
   if (kind === UnitKind.INCA_WARRIOR && civ === CivId.HUESTE_INDIANA) return 'Aliado andino';
   // The conquest hueste (1532–1572) fought with sword and buckler: no pike line, no viceroyalty yet.
   if (kind === UnitKind.SOLDIER && civ === CivId.HUESTE_INDIANA) return 'Rodelero';
+  const independence = independenceCard(kind, civ, era);
+  if (independence) return independence.name;
   return eraIdentityFor(kind, era)?.name ?? UNIT_ARCHETYPES[kind].name;
 }
 
@@ -1478,6 +1531,8 @@ export function unitDisplayDescription(kind: UnitKind, civ: CivId | undefined, e
   if (kind === UnitKind.INCA_WARRIOR && civ === CivId.HUESTE_INDIANA) {
     return 'Auxiliar andino de la hueste (cañari, chachapoya, huaylas o noble del Cusco); combate con sus propias armas: honda, porra y lanza.';
   }
+  const independence = independenceCard(kind, civ, era);
+  if (independence) return independence.description;
   return eraIdentityFor(kind, era)?.description ?? UNIT_ARCHETYPES[kind].description;
 }
 

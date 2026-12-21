@@ -12,4 +12,16 @@ describe('unit cards', () => {
     expect(ally).toContain('Auxiliar andino');
     expect(ally).not.toContain('imperial');
   });
+
+  it("keeps the independence armies off the Republic era's republican and rifle cards", () => {
+    for (const civ of [CivId.REALISTAS, CivId.PATRIOTAS]) {
+      for (const kind of [UnitKind.SOLDIER, UnitKind.MUSKETEER, UnitKind.RIFLEMAN]) {
+        const card = unitDisplayDescription(kind, civ, Era.REPUBLIC);
+        expect(card, `${civ} ${kind}`).not.toMatch(/Rep[uú]blica|republicano|rifle/);
+        expect(card, `${civ} ${kind}`).toContain('fusil de chispa');
+      }
+    }
+    expect(unitDisplayName(UnitKind.SOLDIER, CivId.REALISTAS, Era.REPUBLIC)).toBe('Infante realista');
+    expect(unitDisplayName(UnitKind.RIFLEMAN, CivId.PATRIOTAS, Era.REPUBLIC)).toBe('Cazador');
+  });
 });
