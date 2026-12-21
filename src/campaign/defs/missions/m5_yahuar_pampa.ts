@@ -369,6 +369,12 @@ export const m5YahuarPampa: MissionDef = {
     [BuildingKind.FARM]: 'Andén',
     [BuildingKind.MILL]: 'Depósito de la obra',
   },
+  // Act IV stockpiles stone, wood and food "in the depot", so the depot takes all three. As a plain troje it took
+  // food only: a player whose centre fell to the Chanca assault had nowhere to unload stone, and the crew stood
+  // at the quarry with full loads for good.
+  buildingDropTypes: {
+    [BuildingKind.MILL]: ['food', 'wood', 'stone'],
+  },
   objectives: [
     // --- Act I: el Cusco abandonado (Sarmiento ch. XXVII; Cieza, Señorío ch. XLV) ---
     {
