@@ -1919,6 +1919,17 @@ export class HUD {
     );
   }
 
+  /**
+   * An opaque full-screen overlay (`ed-epic`: the title and campaign menus, the mission briefing) covers the
+   * whole world, so the frame need not draw it.
+   */
+  isWorldCovered(): boolean {
+    for (const o of this.root.querySelectorAll('.ed-overlay.ed-epic')) {
+      if (!o.classList.contains('hidden')) return true;
+    }
+    return false;
+  }
+
   isPauseMenuOpen(): boolean {
     return !!document.getElementById('ed-paused');
   }

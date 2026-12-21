@@ -425,7 +425,7 @@ function ensureStyles(): void {
 const BAND = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cpath d='M0 11h6V7h6V3h6v4h-3v4h9V7h-3V3h6v4h6v4h3' fill='none' stroke='%23e8c36a' stroke-width='1.4'/%3E%3C/svg%3E")`;
 
 const CSS = /* css */ `
-  .ed-epic { overflow: hidden; background: #05070a; }
+  .ed-epic { overflow: hidden; background: #05070a; backdrop-filter: none; }
   .ed-epic-bg { position: absolute; inset: -4%; background-size: cover; background-position: 60% 45%; animation: ed-epic-drift 48s ease-in-out infinite alternate; filter: saturate(1.08) contrast(1.05); }
   .ed-epic-shade { position: absolute; inset: 0; pointer-events: none; background:
     radial-gradient(ellipse at 70% 40%, transparent 0%, rgba(4,6,9,.18) 45%, rgba(4,6,9,.72) 100%),
