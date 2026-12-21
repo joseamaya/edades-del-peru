@@ -314,18 +314,19 @@ export const CIVS: CivDef[] = [
   {
     id: CivId.REALISTAS,
     visual: { arch: 'colonial', emblem: 'cross' },
-    name: 'Realistas (España)',
+    name: 'Realistas',
     adjective: 'realista',
     colors: { primary: '#8a2a2a', secondary: '#d8c8a0', accent: '#c8a040' },
     periods: [HistoricalPeriod.VICEROYALTY, HistoricalPeriod.INDEPENDENCE],
     geography: 'andes',
     bonuses: [
-      'Ejército virreinal: infantería más resistente',
-      'Mita minera: plata +20%',
-      'Obrajes: producción acelerada',
+      'Ejército del rey: infantería más resistente',
+      'Cajas reales: plata +20%',
+      'Reclutas del virreinato: entrenamiento acelerado',
     ],
     effects: { armor: 0.1, gathering: { silver: 0.2 }, training: 0.1 },
-    description: 'El ejército y la administración del Virreinato del Perú, defensores de la Corona española.',
+    description:
+      'El ejército y la administración del Virreinato del Perú, fieles a la Corona; su tropa se reclutaba sobre todo en el propio virreinato.',
   },
   {
     id: CivId.PATRIOTAS,
