@@ -95,7 +95,7 @@ export const mVilcabamba: MissionDef = {
   title: 'El último Inca',
   subtitle: 'Vilcabamba · 1572',
   history:
-    'En abril de 1572 el virrey Francisco de Toledo declara la guerra a Vilcabamba. La expedición de Martín Hurtado de Arbieto, con aliados cañaris y nobles del Cusco, entra en la selva y combate en Huayna Pucará.\n' +
+    'En 1571 muere Titu Cusi y le sucede su hermano Túpac Amaru I. A comienzos de 1572 los incas matan a Atilano de Anaya, enviado del virrey, y en abril Francisco de Toledo declara la guerra a Vilcabamba. La expedición de Martín Hurtado de Arbieto, con aliados cañaris y chachapoyas, mestizos y nobles del Cusco, entra en la selva y combate en Huayna Pucará.\n' +
     'El 24 de junio la expedición entra en Vilcabamba y la encuentra desierta y humeante: la corte y sus habitantes la han incendiado antes de huir. Túpac Amaru I huye hacia el bajo Urubamba y es capturado; el epílogo cuenta su ejecución en el Cusco el 24 de septiembre. La misión no cambia el desenlace: se juega la resistencia, la evacuación y la huida de la corte.\n' +
     'Mapa comprimido: Huayna Pucará, a unos dos días del refugio en la documentación, se dibuja junto a él para hacer jugable el episodio; la entrada de la expedición se sitúa al noreste, aunque venía de Vitcos y Pampaconas. No es una planta arqueológica.',
   victory:
@@ -230,8 +230,8 @@ export const mVilcabamba: MissionDef = {
     {
       kicker: 'Vilcabamba · 1572',
       title: 'La última corte',
-      text: 'El virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra en la selva; Vilcabamba es el último refugio de la corte.',
-      seconds: 10,
+      text: 'Muerto Titu Cusi, gobierna su hermano Túpac Amaru I. Tras la muerte del enviado Atilano de Anaya, el virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra en la selva; Vilcabamba es el último refugio de la corte.',
+      seconds: 16,
       source: 'docs/historia/campanas/vilcabamba.md',
       image: 'media/vilcabamba/cine-selva.webp',
       motion: 'push',
@@ -315,7 +315,12 @@ export const mVilcabamba: MissionDef = {
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
   },
-  unitNames: { [UnitKind.SOLDIER]: 'Milicia inca' },
+  unitNames: { [UnitKind.SOLDIER]: 'Guerrero neoinca' },
+  unitDescriptions: {
+    [UnitKind.SOLDIER]: 'Guerrero de la resistencia neoinca, con porra, lanza y escudo.',
+  },
+  resourceNames: { silver: 'Bienes de la corte' },
+  resourceIcons: { silver: '🧶' },
   commanderRoles: {
     tupac_amaru_i: 'Autoridad de la corte',
     curi_paucar: 'Capitán de la guarnición',
@@ -511,7 +516,7 @@ export const mVilcabamba: MissionDef = {
       clearRadius: 16,
       hidden: true,
       requires: 'a3_evacua',
-      title: 'Acto IV · Cruza el vado del Urubamba y despeja la persecución',
+      title: 'Acto IV · Cruza el vado del río y despeja la persecución',
     },
     {
       id: 'a4_retaguardia',
@@ -697,7 +702,7 @@ export const mVilcabamba: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'Las galgas ruedan por la ladera. La columna se rompe y retrocede; el pucará gana el tiempo que la corte necesita.',
+          text: 'Las galgas ruedan por la ladera. La columna se detiene y se rehace; el pucará gana horas para la corte, pero la expedición seguirá.',
         },
         { type: 'objective', objectiveId: 'a2_huayna', state: 'activate', announce: true },
       ],
@@ -794,7 +799,7 @@ export const mVilcabamba: MissionDef = {
           kicker: 'Acto III · Vilcabamba',
           title: 'La salida de la corte',
           image: 'media/vilcabamba/intro-fardos.webp',
-          text: 'Huayna Pucará resiste el tiempo suficiente. La corte y sus habitantes se preparan para abandonar Vilcabamba antes de que llegue la expedición: guarda víveres y madera en el depósito, prepara los fardos en la ramada y forma la columna en la salida.',
+          text: 'Huayna Pucará ha ganado unas horas: un informante reveló la emboscada y la expedición sigue adelante. La corte y sus habitantes se preparan para abandonar Vilcabamba antes de que llegue la expedición: guarda víveres y madera en el depósito, prepara los fardos en la ramada y forma la columna en la salida.',
         },
         { type: 'objective', objectiveId: 'a3_viveres', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_senderos', state: 'activate' },
@@ -839,7 +844,7 @@ export const mVilcabamba: MissionDef = {
           target: FARDOS,
           radius: 6,
         },
-        { type: 'dialogue', text: 'Exploradores cañaris en la puerta del sur. Protege a los cargadores.' },
+        { type: 'dialogue', text: 'Exploradores cañaris y un jinete en la puerta del sur. Protege a los cargadores.' },
       ],
     },
     {
@@ -871,7 +876,7 @@ export const mVilcabamba: MissionDef = {
       effects: [
         {
           type: 'act',
-          kicker: 'Acto IV · 24 de junio de 1572',
+          kicker: 'Acto IV · Junio de 1572',
           title: 'La ciudad en llamas',
           image: 'media/vilcabamba/cine-llamas.webp',
           text: 'Vilcabamba arde a sus espaldas: la corte le ha prendido fuego antes de partir, y la expedición la encontrará desierta y humeante. La corte corre hacia el bajo Urubamba; hay que cruzar el vado, reagruparse y cubrir a los que aún pueden resistir.',

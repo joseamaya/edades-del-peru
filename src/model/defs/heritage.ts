@@ -681,7 +681,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Virreinato',
     role: 'Piedras listas en la cresta para echarlas sobre la columna',
     summary:
-      'En 1572 los defensores de Huayna Pucará esperaron a la expedición de Arbieto con piedras grandes preparadas en lo alto para despeñarlas sobre el camino. La práctica está en las crónicas y en los partes de la expedición; este parapeto de pirca con sus montones de galgas detrás es una reconstrucción inferida, y su lugar junto al refugio, una compresión del mapa.',
+      'En 1572 los defensores de Huayna Pucará esperaron a la expedición de Arbieto con piedras grandes preparadas en lo alto para despeñarlas sobre el camino; un informante reveló la emboscada y la expedición siguió adelante. La práctica está en las crónicas y en los partes de la expedición; este parapeto de pirca con sus montones de galgas detrás es una reconstrucción inferida, y su lugar junto al refugio, una compresión del mapa.',
     confidence: 'práctica documentada; parapeto y sitio inferidos',
     citation: 'Hemming, La conquista de los incas; Bauer et al. 2016, Voices from Vilcabamba',
     sources: ['docs/historia/campanas/vilcabamba.md'],

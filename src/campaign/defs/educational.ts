@@ -605,12 +605,16 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_vilcabamba: {
     briefing:
-      'Vilcabamba, 1572. El virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra ' +
+      'Vilcabamba, 1572. Muerto Titu Cusi, gobierna Túpac Amaru I; tras la muerte del enviado Atilano de Anaya, ' +
+      'el virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra ' +
       'en la selva; Huayna Pucará resiste mientras la corte busca salir hacia el bajo Urubamba.',
     context:
-      'La campaña de 1572 fue el último capítulo militar del Estado neoinca. Toledo envió a Martín Hurtado de ' +
-      'Arbieto contra Vilcabamba, con aliados cañaris y nobles del Cusco. En Huayna Pucará los defensores la ' +
-      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino. El mapa del juego comprime la geografía: Huayna Pucará se dibuja junto al refugio y la entrada de la expedición al noreste, para hacer jugable el episodio. El 24 de junio la expedición entró en ' +
+      'La campaña de 1572 fue el último capítulo militar del Estado neoinca. En 1571 murió Titu Cusi, y los suyos ' +
+      'culparon a los religiosos; le sucedió su hermano Túpac Amaru I. A comienzos de 1572 los incas mataron a ' +
+      'Atilano de Anaya, enviado del virrey, y Toledo lo tomó como causa de la guerra. Envió a Martín Hurtado de ' +
+      'Arbieto contra Vilcabamba, con aliados cañaris y chachapoyas, mestizos y nobles del Cusco. En Huayna Pucará los defensores la ' +
+      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino, pero un informante reveló la ' +
+      'emboscada y la expedición siguió hacia Vilcabamba. El mapa del juego comprime la geografía: Huayna Pucará se dibuja junto al refugio y la entrada de la expedición al noreste, para hacer jugable el episodio. El 24 de junio la expedición entró en ' +
       'la ciudad y la encontró desierta y humeante: la corte y sus habitantes se habían llevado lo que podían ' +
       'cargar y la habían incendiado antes de huir. ' +
       'En las semanas siguientes los españoles capturaron a la mayoría de la corte, y Martín García Óñez de ' +
@@ -622,7 +626,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'la huida.',
     epilogue:
       'La corte sale de Vilcabamba antes de que llegue la expedición, pero sus miembros son capturados uno a ' +
-      'uno en la selva. Vilcabamba queda en ruinas y Túpac Amaru I es capturado y ejecutado en el Cusco. La ' +
+      'uno en la selva. Vilcabamba queda en ruinas y Túpac Amaru I es capturado; tras un juicio de pocos días, cuya ' +
+      'legalidad aún se discute, es decapitado en la plaza del Cusco el 24 de septiembre de 1572. La ' +
       'resistencia armada termina; el recuerdo de Vilcabamba permanece en la memoria andina.',
     sources: [
       { text: 'Túpac Amaru I (Wikipedia)', url: 'https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I' },
