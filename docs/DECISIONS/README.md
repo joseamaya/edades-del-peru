@@ -25,6 +25,7 @@ and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the
 | 0012 | [Every released mission opens from the campaign menu](./0012-open-mission-selection.md)                   | Provisional |
 | 0013 | [A 44 MB `dist/` budget with per-category caps for kits and characters](./0013-dist-budget-characters.md) | Proposed    |
 | 0014 | [Vegetation and prop kits get their own `dist/` cap](./0014-dist-budget-vegetation.md)                    | Proposed    |
+| 0015 | [A 48 MB `dist/` budget for the sheet heroes of Tambotoco](./0015-dist-budget-48mb.md)                    | Proposed    |
 
 ## Writing a new record
 

@@ -177,8 +177,8 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 ## 7. Candidates
 
 Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/missions/`), so a bespoke
-model would be seen. Budget on 2026-12-17, with Manco: rigged characters 5.64 of 10 MB and `dist` 40.23 of 44 MB, so about six
-more heroes at this size fit before the character cap.
+model would be seen. Budget on 2026-12-21, with five sheet heroes: rigged characters 6.40 of 10 MB and `dist`
+43.84 of 48 MB (ADR 0015), so the five remaining Ayar fit and the character cap binds after them.
 
 | Mission              | Tagged figures                                                    |
 | -------------------- | ----------------------------------------------------------------- |
