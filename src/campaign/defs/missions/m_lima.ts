@@ -99,7 +99,7 @@ export const mLima: MissionDef = {
   start: {
     units: [
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 5 },
-      { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 12 },
+      { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 16 },
       { kind: UnitKind.MUSKETEER, dx: 10, dz: 2, count: 6 },
       { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 4 },
       { kind: UnitKind.CAVALRY, dx: 6, dz: 0, count: 1, tag: 'pizarro' },
@@ -454,8 +454,8 @@ export const mLima: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 8 },
-            { kind: UnitKind.INCA_SLINGER, count: 4 },
+            { kind: UnitKind.INCA_WARRIOR, count: 12 },
+            { kind: UnitKind.INCA_SLINGER, count: 2 },
           ],
           formation: 'host',
           tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
@@ -477,10 +477,7 @@ export const mLima: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 3 },
-            { kind: UnitKind.INCA_SLINGER, count: 1 },
-          ],
+          units: [{ kind: UnitKind.INCA_WARRIOR, count: 5 }],
           formation: 'host',
           tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
           spawn: { dx: LIMA_ENEMY.x - 10, dz: LIMA_ENEMY.z + 12 },
@@ -507,8 +504,8 @@ export const mLima: MissionDef = {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 4 },
-            { kind: UnitKind.INCA_SLINGER, count: 2 },
+            { kind: UnitKind.INCA_WARRIOR, count: 7 },
+            { kind: UnitKind.INCA_SLINGER, count: 1 },
           ],
           formation: 'host',
           spawn: LIMA_RELIEF_ENTRY,
