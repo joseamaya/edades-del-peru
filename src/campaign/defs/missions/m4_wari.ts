@@ -67,8 +67,8 @@ export const m4Wari: MissionDef = {
   title: 'El Horizonte Medio',
   subtitle: 'Horizonte Medio · c. 600–1000 d.C.',
   history:
-    'Wari, desde el valle de Ayacucho, levanta uno de los primeros estados expansivos andinos: centros provinciales planificados, unidos por caminos y sostenidos por andenes, depósitos y talleres. En el mismo valle, Conchopata crece como asentamiento productivo y ceremonial. Al sur, Tiahuanaco domina el altiplano y comparte el culto al dios de los báculos.\n' +
-    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 500 km al sureste, en Moquegua. No hay una guerra única documentada: tu arma es la red de centros, caminos y caravanas.',
+    'Wari, desde el valle de Ayacucho, levanta uno de los primeros estados expansivos andinos: centros provinciales planificados, unidos por caminos y sostenidos por andenes, caminos y talleres. En el mismo valle, Conchopata crece como asentamiento productivo y ceremonial. Al sur, Tiahuanaco domina el altiplano y comparte con Wari la imagen del dios de los báculos.\n' +
+    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 550–600 km al sureste, en Moquegua. No hay una guerra única documentada: tu arma es la red de centros, caminos y caravanas.',
   victory:
     'La red wari abastece sus centros y el enclave del sur se sostiene. El Horizonte Medio transforma los Andes centrales: hacia 1000–1100 d.C. los grandes centros wari y tiahuanaco se debilitan y el Intermedio Tardío reorganiza el territorio.',
   defeat: 'La red se queda sin víveres y sus centros dejan de sostener la esfera wari.',
@@ -81,7 +81,7 @@ export const m4Wari: MissionDef = {
     {
       kicker: 'VALLE DE AYACUCHO · c. 600–1000 d.C.',
       title: 'El Horizonte Medio',
-      text: 'Wari, para muchos arqueólogos el primer estado expansivo andino, levanta centros planificados unidos por caminos. El templo en D, los patios rodeados de galerías y los grandes recintos amurallados articulan culto, administración y almacenamiento.',
+      text: 'Wari, para muchos arqueólogos el primer estado expansivo andino, levanta centros planificados unidos por caminos. El templo en D, los patios rodeados de galerías y los grandes recintos amurallados articulan culto, administración y vida de élite.',
       seconds: 12,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-complejo.webp',
@@ -163,7 +163,7 @@ export const m4Wari: MissionDef = {
     {
       kicker: 'TU RED',
       title: 'La ciudad y el estado',
-      text: 'Empiezas en Conchopata: acondiciona andenes, abre el canal, guarda el excedente y levanta talleres. La capital se construye por sectores y la red se sostiene con caravanas que llevan bienes a los centros. El estado se sostiene con lo que almacena.',
+      text: 'Empiezas en Conchopata: acondiciona andenes, abre el canal, guarda el excedente y levanta talleres. La capital se construye por sectores y la red se sostiene con caravanas que llevan bienes a los centros. La red se sostiene con lo que produce y hace circular.',
       seconds: 15,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-camino.webp',
@@ -174,6 +174,9 @@ export const m4Wari: MissionDef = {
   playerCiv: CivId.WARI,
   enemyCiv: CivId.TIAHUANACO,
   region: 'high_andes',
+  // Conchopata and the capital sit in a semi-arid valley at ~2700 m: the vicuña is a puna animal and alpacas are
+  // herded, not wild, so the hunt is deer and the scatter keeps llamas (herds) and condors.
+  fauna: { hunt: 'deer', weights: { alpaca: 0, vicuna: 0 } },
   map: { seed: 800, type: 'andes', size: WARI_MAP_SIZE },
   // 320 m on the Caral recipe (model-mission-pattern.md §3): a worker crosses in ≈2:28.
   unitSpeedScale: 0.9,
@@ -355,9 +358,12 @@ export const m4Wari: MissionDef = {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
   },
+  // The silver slot is prestige goods (tapestry, fine pottery, shell), never a coin.
+  resourceNames: { silver: 'Bienes de prestigio' },
+  resourceIcons: { silver: '🧶' },
   buildingNames: {
     [BuildingKind.MARKET]: 'Centro administrativo wari',
-    [BuildingKind.INSTITUTE]: 'Talleres estatales',
+    [BuildingKind.INSTITUTE]: 'Talleres de alfareros',
     [BuildingKind.SMELTER]: 'Taller de orfebrería',
     [BuildingKind.MILL]: 'Depósito',
     [BuildingKind.SAWMILL]: 'Depósito de madera',
@@ -403,7 +409,7 @@ export const m4Wari: MissionDef = {
       kind: 'research',
       tech: 'wari_ceramics',
       hidden: true,
-      title: 'Acto I · Aprende a hacer vasijas de almacenamiento',
+      title: 'Acto I · Aprende la técnica de los alfares de Conchopata',
     },
     {
       id: 'a1_excedente',
@@ -690,7 +696,7 @@ export const m4Wari: MissionDef = {
       pos: WARI_TIAHUANACO_AT,
       radius: 22,
       hidden: true,
-      title: 'Acto IV · Intercambia bienes con el sector tiahuanaco',
+      title: 'Acto IV · Establece contacto con el sector tiahuanaco',
     },
     {
       id: 'a4_sequia',
@@ -763,7 +769,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los alfares modelan vasijas para guardar y transportar. Aprende su técnica: más carga para los obreros y la red.',
+          text: 'Los alfares de Conchopata hacían desde grandes urnas ceremoniales, rotas a propósito en ofrendas, hasta tinajas de uso diario. Aprende su técnica: más carga para los obreros y la red.',
         },
         { type: 'objective', objectiveId: 'a1_vasijas', state: 'activate', announce: true },
       ],
@@ -848,7 +854,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las galerías del recinto guardan y administran. Los centros provinciales repetirán esa celda: patio, galería y depósito.',
+          text: 'Las galerías del recinto reúnen y administran. Los centros provinciales repetirán esa celda de patio y galerías; el depósito del juego es una abstracción, porque no se ha documentado un almacenamiento estatal a gran escala.',
         },
       ],
     },
@@ -935,7 +941,7 @@ export const m4Wari: MissionDef = {
         { type: 'environment', event: 'drought' },
         {
           type: 'dialogue',
-          text: 'Las lluvias fallan. Los núcleos de hielo del Quelccaya registran una gran sequía hacia 562–594 d.C.; su relación con la expansión wari es una hipótesis, no una causa demostrada. Los andenes rinden menos y el canal se seca: guarda comida y sigue abasteciendo desde el norte.',
+          text: 'Las lluvias fallan. Los Andes conocieron sequías largas: el hielo del Quelccaya registra una hacia 562–594 d.C., justo antes del auge wari; su relación con la expansión es una hipótesis, no una causa demostrada. Los andenes rinden menos y el canal se seca: guarda comida y sigue abasteciendo desde el norte.',
           duration: 10,
         },
       ],
@@ -975,7 +981,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Cerro Baúl mira al altiplano. Levanta aquí un centro, abastécelo con una caravana y trata con el sector tiahuanaco.',
+          text: 'Cerro Baúl domina el valle alto de Moquegua. Levanta aquí un centro, abastécelo con una caravana y trata con el sector tiahuanaco.',
         },
         { type: 'objective', objectiveId: 'a4_centro', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_convivencia', state: 'activate', announce: true },
@@ -1000,7 +1006,7 @@ export const m4Wari: MissionDef = {
         { type: 'resources', amount: { silver: 80 } },
         {
           type: 'dialogue',
-          text: 'El intercambio con el sector tiahuanaco deja plata y una relación de vecinos. Las dos esferas compartieron culto y compitieron por influencia sin una guerra única documentada.',
+          text: 'El contacto con el sector tiahuanaco se mantiene en paz. Las dos esferas convivieron a la vista una de otra, con poco intercambio documentado y sin guerra conocida; los bienes que recibes son una abstracción del juego.',
         },
       ],
     },
@@ -1022,7 +1028,7 @@ export const m4Wari: MissionDef = {
         { type: 'site_phase', phase: 'late' },
         {
           type: 'dialogue',
-          text: 'La red y el enclave se sostienen. El Horizonte Medio no cayó por una sola causa: hacia 1000–1100 d.C. los grandes centros se debilitaron entre presiones climáticas, políticas y económicas, y el Intermedio Tardío reorganizó los Andes.',
+          text: 'La red y el enclave se sostienen. El Horizonte Medio no cayó por una sola causa: hacia 1000–1100 d.C. los grandes centros se debilitaron entre presiones climáticas, políticas y económicas, y el Intermedio Tardío reorganizó los Andes. En Cerro Baúl, los wari elaboraban chicha de molle en una gran cervecería; al abandonar la mesa, hacia el 1000 d.C., quemaron el recinto de festines y rompieron sus vasijas en un ritual de cierre.',
           duration: 10,
         },
       ],
@@ -1038,7 +1044,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'En el altiplano, Tiahuanaco difunde el mismo culto del dios de los báculos: dos estados coetáneos que compiten por influencia, sin una guerra única documentada.',
+          text: 'En el altiplano, Tiahuanaco comparte con Wari la imagen del dios de los báculos: dos estados coetáneos que se vigilan a distancia, sin una guerra única documentada.',
         },
       ],
     },

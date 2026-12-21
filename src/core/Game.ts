@@ -2219,6 +2219,7 @@ export class Game {
         treeMgr: trees,
         treeVariants: variants,
         berryShrub: this.mapProfile.berryShrub,
+        huntSpecies: this.missionDef?.fauna?.hunt,
         quarryMgr: this.quarries ?? undefined,
         pacaeMgr: this.pacae ?? undefined,
         reedMgrs: this.reeds,

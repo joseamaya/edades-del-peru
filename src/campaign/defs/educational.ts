@@ -121,7 +121,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'El contacto con Recuay (sierra de Áncash) tuvo un componente bélico en la frontera sur, en Santa y ' +
       'Nepeña, no una invasión del valle de Moche.',
     didYouKnow:
-      'La Huaca del Sol es la mayor estructura de adobe de las Américas, y el Templo Nuevo de la Luna se construyó al este del Viejo tras un episodio climático hacia el 600 d.C.',
+      'La Huaca del Sol, levantada con unos 140 millones de adobes, es una de las mayores estructuras de adobe de América, y el Templo Nuevo de la Luna se construyó al este del Viejo tras un episodio climático hacia el 600 d.C.',
     epilogue:
       'Los moche del sur, desde el valle de Moche, y los del norte, en Lambayeque y Jequetepeque, fueron ' +
       'probablemente entidades políticas distintas; el poder del sur se fragmentó hacia 800–850 d.C. por una ' +
@@ -155,7 +155,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
       'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +
-      'provinciales planificados unidos por caminos —muchos reutilizados después por los incas— y aseguró los ' +
+      'provinciales planificados unidos por caminos —que, según algunos autores, los incas reutilizaron después— y aseguró los ' +
       'andenes agrícolas; el grado de control territorial sigue en debate. Su único contacto directo bien ' +
       'documentado fue en Moquegua, donde el enclave wari de Cerro Baúl convivió con colonias tiwanaku; el ' +
       'mapa acerca esa frontera para jugarla. Ambos colapsan hacia 1000–1100 d.C.',

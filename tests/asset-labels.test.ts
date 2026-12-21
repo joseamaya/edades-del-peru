@@ -77,7 +77,7 @@ describe('culture and era building labels', () => {
   it('keeps Yachaywasi for the Inca scenarios and names the others by culture/era', () => {
     expect(BUILDING_INFO.institute.name).toBe('Yachaywasi');
     expect(name('m5_yahuar_pampa', BuildingKind.INSTITUTE)).toBe('Yachaywasi');
-    expect(name('m4_wari', BuildingKind.INSTITUTE)).toBe('Talleres estatales');
+    expect(name('m4_wari', BuildingKind.INSTITUTE)).toBe('Talleres de alfareros');
     // m8 and m9 no longer allow the institute, so they carry no scoped label for it.
     expect(name('m8_independencia', BuildingKind.INSTITUTE)).toBe('Yachaywasi');
     expect(name('m9_guerra_pacifico', BuildingKind.INSTITUTE)).toBe('Yachaywasi');

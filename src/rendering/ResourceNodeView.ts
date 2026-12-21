@@ -8,7 +8,7 @@ import { TreeInstances, type TreeVariant } from './TreeInstances';
 import { HuntHerd } from './HuntHerd';
 import type { ResourceNode } from '../entities/ResourceNode';
 import { WATER_LEVEL, type BerryShrubId, type QuarryStyle } from '../model/defs/profiles';
-import { huntSpeciesFor } from '../model/defs/wildlife';
+import { huntSpeciesFor, type HuntSpecies } from '../model/defs/wildlife';
 import type { MapType } from '../core/types';
 import type { PropKitInstances } from './PropKitInstances';
 import type { ReedSpecies } from '../model/defs/caralValley';
@@ -109,6 +109,8 @@ export interface ResourceLook {
   pacaeMgr?: PropKitInstances;
   /** Caral's cane brakes and reed beds, one instancer per plant. */
   reedMgrs?: Partial<Record<ReedSpecies, PropKitInstances>>;
+  /** The mission's hunt species, when it overrides the map type's (`MissionDef.fauna`). */
+  huntSpecies?: HuntSpecies;
 }
 function variantForMap(mapType: string): TreeVariant {
   if (mapType === 'altiplano') return 'needle';
@@ -139,6 +141,7 @@ export class ResourceNodeView {
   /** The drought killed this tree standing: bare wood, no canopy, kit instance hidden. */
   private dry = false;
   private huntHerd: HuntHerd | null = null;
+  private readonly huntSpecies?: HuntSpecies;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -147,6 +150,7 @@ export class ResourceNodeView {
     look: ResourceLook = {},
   ) {
     this.mapType = mapType;
+    this.huntSpecies = look.huntSpecies;
     this.treeMgr = look.treeMgr;
     this.treeVariants = look.treeVariants;
     this.berryShrub = look.berryShrub;
@@ -466,7 +470,7 @@ export class ResourceNodeView {
   }
 
   private buildHunt(rng: RNG): void {
-    this.huntHerd = new HuntHerd(rng.range(0, 1000), huntSpeciesFor(this.mapType));
+    this.huntHerd = new HuntHerd(rng.range(0, 1000), this.huntSpecies ?? huntSpeciesFor(this.mapType));
     this.view.add(this.huntHerd.group);
   }
 

@@ -21,6 +21,7 @@ import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { AuthoredSiteId, DecorModelId } from '../model/defs/sites';
 import type { ModelSpec } from '../model/defs/units';
 import type { WaveOrder, WaveTactic } from './waveFormation';
+import type { FaunaOverride } from '../model/defs/wildlife';
 
 /** Normalized map point (0..1); resolved to world units from the mission map size. */
 export interface MissionAnchor {
@@ -748,6 +749,8 @@ export interface MissionDef {
    * coast). Left undefined, it is derived from the civilization.
    */
   region?: GeographicRegion;
+  /** The mission's own hunt species and ambient fauna weights, when the region's defaults misplace them. */
+  fauna?: FaunaOverride;
   /** Optional per-scenario atmosphere override (e.g. the Chavín mist). */
   atmosphere?: MissionAtmosphere;
   /** Authored base/setpiece/terrain layout (campaign scenarios). */

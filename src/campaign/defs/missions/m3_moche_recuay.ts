@@ -123,12 +123,12 @@ function mocheWorkTurn(materials: { stone?: number; wood?: number }, minUnits = 
 export const m3MocheRecuay: MissionDef = {
   id: 'm3_moche_recuay',
   title: 'La Ciudad de las Huacas',
-  subtitle: 'Intermedio Temprano · c. 100–800 d.C.',
+  subtitle: 'Moche · c. 100–800 d.C.',
   history:
     'En el valle bajo del río Moche, en la costa norte, una comunidad crece entre campos irrigados, talleres y las Huacas del Sol y de la Luna. El agua del río se reparte por canales; el barro del valle se vuelve adobe; y el adobe levanta los templos.\n' +
     'Vive cuatro momentos: el valle y el agua, los constructores de adobe, la ciudad de las huacas y el poder, el intercambio y la transformación.',
   victory:
-    'El centro de las Huacas de Moche alcanza su apogeo: el valle irrigado, los talleres y los templos sostenidos por el trabajo comunal. Hacia 800–850 d.C. el poder moche se fragmenta; el juego no atribuye ese cambio a una sola causa.',
+    'El centro de las Huacas de Moche alcanza su apogeo: el valle irrigado, los talleres y los templos sostenidos por el trabajo comunal. Hacia 800–850 d.C. el centro de las Huacas de Moche pierde su poder y se abandona; las causas se debaten y el juego no las reduce a una sola.',
   defeat: 'El valle no logra sostener su comunidad ni sus templos.',
   period: HistoricalPeriod.EARLY_INTERMEDIATE,
   tutorial: true,
@@ -341,7 +341,9 @@ export const m3MocheRecuay: MissionDef = {
   },
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
   // No generic loom bonus: it is learnt in the Casa de los ancestros, which this mission does not build.
-  allowedTechs: ['silver_metallurgy', 'moche_metallurgy'],
+  // Only the workshop's own metallurgy: the generic «Metalurgia de la Plata» (+10 % armour) would be researched in
+  // the pottery workshop, the SMELTER slot here, and Moche warriors wore no metal armour.
+  allowedTechs: ['moche_metallurgy'],
   // The Depósito is the works' store: it takes food, wood and adobes (the stone slot). The exchange plaza
   // takes the basket's goods.
   buildingDropTypes: {
@@ -366,8 +368,9 @@ export const m3MocheRecuay: MissionDef = {
   // The exchange plaza is an open Moche court with ramadas, not the shared Andean market box.
   buildingModels: { [BuildingKind.MARKET]: { type: 'market_moche', scale: 1 } },
   // The huacas are adobe: the stone slot is the clay bank, so the HUD and the node tooltip say so.
-  resourceNames: { stone: 'Arcilla' },
-  resourceIcons: { stone: '🧱' },
+  // The silver slot is ore for the metal workshop (copper, silver and gold were all worked), never a coin.
+  resourceNames: { stone: 'Arcilla', silver: 'Mineral' },
+  resourceIcons: { stone: '🧱', silver: '⛏️' },
   // The workshops' finished goods. They are not resources: each one is the completed work turn that made it
   // (`yields`), and the exchange basket only checks that all three exist. No second inventory is stored.
   goodNames: { ceramica: 'cerámica', textil: 'textil', metal: 'pieza de metal' },
@@ -450,7 +453,7 @@ export const m3MocheRecuay: MissionDef = {
       consume: { resource: 'wood', perSecond: MOCHE_MUD_WOOD / MOCHE_MUD_TIME },
       hidden: true,
       requires: 'a2_arcilla',
-      title: 'Acto II · Prepara el barro y moldea la primera hornada de adobes junto a la cantera',
+      title: 'Acto II · Prepara el barro y moldea la primera tanda de adobes junto a la cantera',
     },
     {
       id: 'a2_acopio',
@@ -628,7 +631,7 @@ export const m3MocheRecuay: MissionDef = {
       // The call sits on the Luna's own card: the thin frieze facade proxy is hard to find and click.
       startsAt: { heritageId: 'moche_huaca_luna', label: '🎨 Renovar los frisos' },
       raisesPhase: 'renovation',
-      title: 'Acto IV · Renueva los frisos de la Huaca de la Luna desde su ficha',
+      title: 'Acto IV · Renueva los frisos del Templo Nuevo de la Huaca de la Luna desde su ficha',
     },
     {
       id: 'a4_ceremonia',
@@ -680,7 +683,7 @@ export const m3MocheRecuay: MissionDef = {
       yields: { good: 'metal' },
       hidden: true,
       requires: 'a4_renovacion',
-      title: 'Acto IV · Forja una pieza de metal con plata y carbón en el taller metalúrgico',
+      title: 'Acto IV · Forja una pieza de metal con mineral y carbón en el taller metalúrgico',
     },
     {
       id: 'a4_metalurgia',
@@ -822,7 +825,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto II · Los constructores de adobe',
           title: 'Del barro al templo',
           image: 'media/moche/intro-huacas.webp',
-          text: 'Las huacas se levantan con adobes de barro y paja, secados al sol. Muchos llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo. Extrae arcilla, prepara el barro y reúne los adobes para la obra.',
+          text: 'Las huacas se levantan con adobes de barro moldeados y secados al sol. Muchos llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo. Extrae arcilla, prepara el barro y reúne los adobes para la obra.',
         },
         { type: 'explore', pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z }, radius: 40 },
         { type: 'objective', objectiveId: 'a2_arcilla', state: 'activate', announce: true },
@@ -846,7 +849,7 @@ export const m3MocheRecuay: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La primera hornada se seca al sol. Reúne adobes, madera y comida en el Depósito para la obra de las huacas.',
+          text: 'La primera tanda se seca al sol. Reúne adobes, madera y comida en el Depósito para la obra de las huacas.',
         },
         { type: 'objective', objectiveId: 'a2_acopio', state: 'activate', announce: true },
       ],
@@ -868,7 +871,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'site_phase', phase: 'new_temple_fill' },
         {
           type: 'dialogue',
-          text: 'El relleno cubre el Templo Viejo. Tras un episodio climático, la Luna se renovó: el Templo Nuevo se construye al este del anterior.',
+          text: 'Tras un episodio climático hacia el 600 d.C., el Templo Viejo se clausura bajo un relleno de adobes y la Luna se renueva: el Templo Nuevo se construye al este del anterior.',
         },
         { type: 'objective', objectiveId: 'a2_luna_nuevo', state: 'activate', announce: true },
       ],
@@ -919,7 +922,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 60 } },
         {
           type: 'dialogue',
-          text: 'La hornada sale del taller y queda guardada como cerámica; el valor del excedente queda en plata. Vasijas para guardar y para intercambiar: el barrio de talleres puede abrir el taller textil.',
+          text: 'La hornada sale del taller y queda guardada como cerámica, y parte del excedente se cambia por mineral para los talleres. Vasijas para guardar y para intercambiar: el barrio de talleres puede abrir el taller textil.',
         },
         { type: 'objective', objectiveId: 'a3_taller_textil', state: 'activate', announce: true },
       ],
@@ -941,7 +944,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 50 } },
         {
           type: 'dialogue',
-          text: 'La pieza textil queda guardada para el intercambio; el valor de su excedente queda en plata. Con la ciudad en pie, la Sol puede coronar su cima.',
+          text: 'La pieza textil queda guardada para el intercambio, y parte de su excedente se cambia por mineral. Con la ciudad en pie, la Sol puede coronar su cima.',
         },
       ],
     },
@@ -977,11 +980,11 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto IV · Poder e intercambio',
           title: 'El apogeo',
           image: 'media/moche/intro-sierra.webp',
-          text: 'La ciudad se ha convertido en el centro político, productivo y ceremonial del valle. Quedan la renovación de los frisos, la ceremonia y el intercambio: los bienes de los talleres viajan en caravana al puesto de trueque y vuelven de la sierra.',
+          text: 'La ciudad se ha convertido en el centro político, productivo y ceremonial del valle. Quedan la renovación de los frisos, la ceremonia y el intercambio: las caravanas llevan víveres al puesto de trueque, los bienes de los talleres se reúnen en el núcleo urbano y de la sierra vuelven otros bienes.',
         },
         {
           type: 'dialogue',
-          text: 'Los frisos esperan su repintado. Abre la ficha de la Huaca de la Luna y pulsa «Renovar los frisos»: la cuadrilla trabajará en la plaza.',
+          text: 'Los frisos del Templo Nuevo esperan su repintado. Abre la ficha de la Huaca de la Luna y pulsa «Renovar los frisos»: la cuadrilla trabajará en la plaza.',
         },
       ],
     },
@@ -1054,13 +1057,13 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 80, wood: 40 } },
         {
           type: 'dialogue',
-          text: 'La sierra responde con metal y madera. La cerámica, el textil y la pieza de metal fueron y volvieron otros bienes, y el centro moche vive su apogeo.',
+          text: 'La sierra responde con metal, lana de camélido y otros bienes de altura. La cerámica, el textil y la pieza de metal salieron hacia la sierra, y el centro moche vive su apogeo.',
         },
         { type: 'environment', event: 'drought' },
         { type: 'site_phase', phase: 'late' },
         {
           type: 'dialogue',
-          text: 'Años secos, lluvias de El Niño y tensiones internas debilitan el valle. Hacia 800–850 d.C. el poder moche se fragmenta: no hay una sola causa ni una conquista final.',
+          text: 'Hacia 800–850 d.C. el centro de las Huacas de Moche pierde su poder y se abandona. Las causas se debaten: el clima por sí solo no las explica, y no hubo una conquista final.',
         },
         { type: 'objective', objectiveId: 'a4_transformacion', state: 'activate' },
       ],
@@ -1098,7 +1101,7 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'resources', player: 0, amount: { silver: 120 } },
         {
           type: 'dialogue',
-          text: 'La ruta queda abierta y el intercambio con la sierra prospera. Las relaciones con Recuay fueron de contacto e intercambio, con episodios de conflicto.',
+          text: 'La ruta queda abierta y el intercambio con la sierra prospera. Las relaciones con Recuay fueron de contacto e intercambio, con episodios de conflicto. En la historia, ese contacto se dio en la frontera sur, en los valles de Santa y Nepeña; el mapa acerca esa frontera al valle de Moche.',
         },
       ],
     },

@@ -152,13 +152,13 @@ export const CIVS: CivDef[] = [
   {
     id: CivId.WARI,
     visual: { arch: 'andean-masonry', emblem: 'staff' },
-    name: 'Imperio Wari',
+    name: 'Wari',
     adjective: 'wari',
     colors: { primary: '#8a5a2a', secondary: '#d8b06a', accent: '#3a3a3a' },
     periods: [HistoricalPeriod.MIDDLE_HORIZON],
     geography: 'andes',
     bonuses: [
-      'Primer estado expansivo: más población',
+      'Estado expansivo temprano: más población',
       'Red vial: unidades más veloces',
       'Andenes: granjas más productivas',
     ],

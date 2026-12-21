@@ -124,7 +124,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Valle de Supe',
     role: 'Centro urbano de acopio e intercambio',
     summary:
-      'Centro de 38 ha a 3 km al oeste de Caral, en una quebrada con manantiales. Vivía del mar (70 % de anchoveta) y de sus campos de algodón, mate y frutales, y una red de caminos lo unía al valle y al litoral de Huaura. Habría sido un punto de acopio de excedentes; el trueque de pescado por algodón es una abstracción del juego.',
+      'Centro de 38 ha a 3 km al oeste de Caral, en una quebrada con manantiales. Comía pescado del litoral (la anchoveta es el 70 % de los restos marinos) y cultivaba algodón, mate y frutales, y una red de caminos lo unía al valle y al litoral de Huaura. Habría sido un punto de acopio de excedentes; el trueque de pescado por algodón es una abstracción del juego.',
     confidence:
       'documentado: economía mixta, caminos y punto de acopio (propuesto); trueque pescado-algodón, abstracción',
     citation: 'Zona Arqueológica Caral, Lurihuasi (2025)',
@@ -248,7 +248,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chavín',
     role: 'Galería y santuario interior',
     summary:
-      'El Edificio B alberga la Galería del Lanzón. El Lanzón es una reconstrucción propia y simplificada, no la malla escaneada de CyArk; su escala y posición siguen las fuentes publicadas. Los peregrinos entregan aquí alimentos y sostienen el culto y la obra del templo.',
+      'El Edificio B alberga la Galería del Lanzón. El Lanzón es una reconstrucción propia y simplificada, no la malla escaneada de CyArk; su escala y posición siguen las fuentes publicadas. Se interpreta que los visitantes llegaban como peregrinos y aportaban bienes y trabajo (Burger 1992); en el juego, las entregas al templo son una abstracción.',
     confidence: 'planta documentada; escultura y cubierta interpretadas',
     citation: 'Dossier de Chavín · Rick et al. 1998 / UNESCO 330',
     sources: ['docs/historia/civilizaciones/chavin.md', 'docs/historia/campanas/chavin.md'],
@@ -293,7 +293,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Moche',
     role: 'Plataforma monumental y poder político',
     summary:
-      'La Huaca del Sol es la mayor plataforma escalonada de adobe de los Huacas de Moche. La reconstrucción representa su volumen y sus terrazas; la altura original y los frisos son lecturas plausibles, no un levantamiento.',
+      'La Huaca del Sol es la mayor plataforma escalonada de adobe de las Huacas de Moche. La reconstrucción representa su volumen y sus terrazas; la altura original y los frisos son lecturas plausibles, no un levantamiento.',
     confidence: 'planta y volumen documentados; remates inferidos',
     citation: 'Dossier de Moche · Huacas del Sol y de la Luna',
     sources: ['docs/historia/civilizaciones/moche.md', 'docs/historia/campanas/moche_recuay.md'],
@@ -390,7 +390,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'wari_galeria',
     name: 'Grandes recintos',
     sector: 'Wari',
-    role: 'Administración y almacenamiento',
+    role: 'Administración y residencia de élite',
     summary:
       'La capital se organizó en grandes recintos de muros altos de piedra con mortero de barro, enlucidos, que encerraban galerías, patios y viviendas. Los muros llegaron a superar los diez metros; el juego los deja en siete para leerlos desde la cámara.',
     confidence: 'documentado; recinto representativo',
@@ -447,7 +447,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Frontera y presencia territorial',
     summary:
-      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~500 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
+      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~550–600 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
     confidence: 'documentado; el enclave es representativo y la distancia está comprimida',
     citation: 'Williams (2001) · Dossier de Wari',
     sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],
@@ -458,7 +458,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Esfera vecina en la frontera',
     summary:
-      'Junto al enclave wari de Cerro Baúl se documentaron colonias tiwanaku. El juego representa esa esfera con arquitectura monumental megalítica abstracta y relaciones de intercambio y convivencia, no una guerra. No hay una batalla Wari–Tiahuanaco documentada.',
+      'Junto al enclave wari de Cerro Baúl se documentaron colonias tiwanaku. Eran aldeas agrícolas con un templo de terrazas modestas en Omo; el juego representa esa esfera con un modelo monumental abstracto que no corresponde a Moquegua, y una convivencia con poco intercambio documentado, no una guerra. No hay una batalla Wari–Tiahuanaco documentada.',
     confidence: 'documentado (coexistencia); el trazado del juego es una abstracción',
     citation: 'Williams (2001) · Moseley et al. (2005)',
     sources: ['docs/historia/civilizaciones/tiahuanaco.md', 'docs/historia/campanas/wari_tiahuanaco.md'],

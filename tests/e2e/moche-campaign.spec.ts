@@ -514,7 +514,7 @@ test('m3 plays the four acts and starts workshop batches from their visible pane
   expect(out.metalTurn.foodConsumed).toBeGreaterThan(0);
   expect(out.metalTurn.ui.selected).toBe(true);
   expect(out.metalTurn.ui.idleText).toContain('18 s');
-  expect(out.metalTurn.ui.idleText).toContain('30 Plata');
+  expect(out.metalTurn.ui.idleText).toContain('30 Mineral');
   expect(out.metalTurn.ui.idleText).toContain('20 Madera');
   expect(out.metalTurn.ui.idleText).toContain('1 Comida/s');
   expect(out.metalTurn.ui.speed).toBe(2);
