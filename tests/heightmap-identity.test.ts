@@ -26,7 +26,7 @@ const EXPECTED: Record<string, string> = {
   // (no Formative agricultural terraces are documented at Chavín). Fractal relief and droplet erosion on the
   // valley sides; the terrace, the rivers, the ford, the quarries and the canal keep their authored shape.
   chavin: 'd9e46502931f25324053bf8052ba9d6ef41ce7a0964a2eaa9d0aa6dca8ba1323',
-  chimu: 'df2c5758cfb17b96c242c1bac96b3269de9505136a027da0f07faf591e317040',
+  chimu: '1fabde9a61c0b1e835f6c2606debbec065e96c57b2c0259d5c4b7f222644ac67',
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
   colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',
   // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).

@@ -116,9 +116,11 @@ import { YAHUAR_MAP_SIZE, chancaLength, chancaPoint, yahuarPoint } from './chanc
 import {
   CHIMU_GROUND,
   CHIMU_GROUND_SIZE,
+  CHIMU_GROUND_VARIANT,
   CHIMU_HEIGHTMAP,
   CHIMU_HEIGHTMAP_SIZE,
   CHIMU_HEIGHTMAP_WORLD_SIZE,
+  CHIMU_ROCKS,
 } from './chimuHeightmap';
 import { chimuLength, chimuPoint } from './chimuSite';
 import {
@@ -1125,7 +1127,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       size: CHIMU_HEIGHTMAP_SIZE,
       worldSize: CHIMU_HEIGHTMAP_WORLD_SIZE,
       heights: CHIMU_HEIGHTMAP,
-      ground: { size: CHIMU_GROUND_SIZE, weights: CHIMU_GROUND },
+      ground: { size: CHIMU_GROUND_SIZE, weights: CHIMU_GROUND, variant: CHIMU_GROUND_VARIANT },
+      rocks: CHIMU_ROCKS,
     },
     pathCellSize: 1,
     heritageProxies: [
@@ -1155,12 +1158,41 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     walkableCorridor: { width: chimuLength(8) },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
-      flatNormals: true,
+      // The same lower Moche valley as m3: pale grey-beige desert round the green plots.
+      palette: 'moche_coast',
+      // Regional ground as in Caral and Moche: desert gravel on the plain, river cobbles in the washes and
+      // the canal's banks, layered granite on the eastern foothills (Poly Haven CC0, terrain-textures.json).
+      variants: {
+        dirt: { slot: 'desert_gravel', tint: [0.95, 1.0, 1.1] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [0.95, 1.45, 2.9] },
+      },
+      // Relief shading as in Moche: gullies and crests on the foothills, rock on their steep faces, wet banks
+      // along the canal and the plots broken into green, straw and bare patches.
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
+      rockTint: [0.84, 1.0, 0.96],
+      flatNormals: false,
       suppressSnow: true,
-      // Chan Chan stands in open desert: the painted turf and the dark loam turn to sand, with green only
-      // on the Moche river's banks and the irrigated plots.
-      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.7, wetBand: 0.4 },
-      grade: { saturation: 0.9, balance: [1.05, 1, 1.2] },
+      pbr: {
+        grass: 'grass',
+        dirt: 'dirt',
+        sand: 'sand',
+        rock: 'rock',
+        snow: 'snow',
+      },
+      // The beach below the wachaques: pale sand above a narrow wet strip at the surf.
+      beach: { color: '#e2d0a8', height: 2.4, wetHeight: 0.4 },
+      // The Pacific as off Moche: smooth swell, wind ripples, whitecaps and surf on the beach.
+      water: {
+        deep: '#123646',
+        shallow: '#3f7c78',
+        sheen: 0.08,
+        foam: 0.5,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 1,
+        seaDetail: 1,
+      },
     },
   },
   colonial_site: {
