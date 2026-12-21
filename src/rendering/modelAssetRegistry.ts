@@ -15,6 +15,8 @@ import humanBaseUrl from '../assets/models/human_base.glb?url';
 import tambotocoHeroUrl from '../assets/models/manco_capac_hero.glb?url';
 import tupacHeroUrl from '../assets/models/tupac_amaru_hero.glb?url';
 import mancoHeroUrl from '../assets/models/manco_inca_hero.glb?url';
+import mamaHuacoHeroUrl from '../assets/models/mama_huaco_hero.glb?url';
+import mamaOclloHeroUrl from '../assets/models/mama_ocllo_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -188,6 +190,54 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   manco_inca_hero: {
     url: mancoHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Mama Huaco for m_tambotoco: the heroine base (shared skeleton and clips) with a striped or zigzag anacu, a
+   * short lliclla and a woven band, built by `scripts/blender/hero_sheet/` from
+   * `scripts/blender/heroes/mama_huaco.json`. The Killke women's dress is a presentation reconstruction
+   * (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  mama_huaco_hero: {
+    url: mamaHuacoHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Mama Ocllo for m_tambotoco: the heroine base (shared skeleton and clips) with a striped or zigzag anacu, a
+   * short lliclla and a woven band, built by `scripts/blender/hero_sheet/` from
+   * `scripts/blender/heroes/mama_ocllo.json`. The Killke women's dress is a presentation reconstruction
+   * (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  mama_ocllo_hero: {
+    url: mamaOclloHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

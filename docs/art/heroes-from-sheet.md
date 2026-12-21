@@ -104,7 +104,8 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
    torso under crossed arms, legs under a skirt cannot be measured; leave those rows out). `leg_scale` is
    the leg width where it cannot be measured. Target ≥ 0.85 front.
 5. **Garments.** `STEPS=assemble`. Builders: `coat_skirt` (coat or tunic skirt, open or closed front),
-   `panel` (sash end, apron, flap), `hair_curtain` (long hair). Each takes sheet rows/columns and metric
+   `panel` (sash end, apron, flap), `hair_curtain` (long hair), `cape` (a short shoulder mantle, skinned from
+   the body under it) and `bun` (a knot of hair placed from sheet pixels). Each takes sheet rows/columns and metric
    heights; see `extras.py`. Anything tight to the body (sleeves, breeches, stockings, a waistcoat) is not
    geometry: the texture carries it. Target ≥ 0.9 front, ≥ 0.85 side and back.
 6. **Texture.** `STEPS=uv,bake,preview`. Set `bake.close.front_eyes` and `close_eyes` to the eye centres
@@ -124,6 +125,19 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
   it, bare shoulders do not. 0.8 brought Manco's shoulders to the sheet's.
 - `bake.part_view_gain`: per body part, a gain per view, e.g. `{"arm": {"side": 0, "side_l": 0}}` when the
   profile places the arm over the garment and paints its pattern on the arm.
+
+### Options learned on the Mamas (the heroine base)
+
+- `calibration.model_top`: the heroine base is shorter (hair top 1.826 after the proportion map); set it to the
+  `hair top` that stage A prints. With a bun, the panel's top row is the crown under it, not the bun's top.
+- `hide_body_rows` (`[top, bottom]` sheet rows): under a long closed skirt, the hips and legs between those
+  rows are dropped. Without it a thigh came through the skirt in the idle and the walk, whatever the weights.
+- `hair_cap_cut` (metres below the skull top): hair gathered up; the base cap's hanging locks are dropped and
+  the skull under them is painted from the sheet. Moving them inside the head broke the face.
+- `proportions.jaw_widen`: the base face narrows to a stylised V that long hair hides; 1.3 brought Mama
+  Huaco's jaw to her sheet.
+- A mantle with weights of its own tore at the chest and shoulders in the clips: `cape` blends the weights of
+  the nearest body vertices instead.
 
 ## 4. Into the game
 
@@ -166,22 +180,22 @@ Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/mi
 model would be seen. Budget on 2026-12-17, with Manco: rigged characters 5.64 of 10 MB and `dist` 40.23 of 44 MB, so about six
 more heroes at this size fit before the character cap.
 
-| Mission              | Tagged figures                          |
-| -------------------- | --------------------------------------- |
-| `m_tambotoco`        | Ayar Manco (done), the other seven Ayar |
-| `m5_yahuar_pampa`    | Cusi Yupanqui                           |
-| `m6_chimu_inca`      | Túpac Yupanqui                          |
-| `m6b_guerra_civil`   | Quizquiz                                |
-| `m_lima`             | Pizarro                                 |
-| `m_cusco_1536`       | Manco Inca (done)                       |
-| `m_vilcabamba`       | Curi Paucar                             |
-| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas |
-| `m_junta_cusco`      | Pumacahua, Melgar                       |
-| `m_lima_1821`        | San Martín                              |
-| `m_real_felipe`      | Salom                                   |
-| `m8_independencia`   | Miller                                  |
-| `m_miraflores`       | Cáceres                                 |
-| `m9_guerra_pacifico` | Bolognesi                               |
+| Mission              | Tagged figures                                                    |
+| -------------------- | ----------------------------------------------------------------- |
+| `m_tambotoco`        | Ayar Manco, Mama Huaco and Mama Ocllo (done), the other five Ayar |
+| `m5_yahuar_pampa`    | Cusi Yupanqui                                                     |
+| `m6_chimu_inca`      | Túpac Yupanqui                                                    |
+| `m6b_guerra_civil`   | Quizquiz                                                          |
+| `m_lima`             | Pizarro                                                           |
+| `m_cusco_1536`       | Manco Inca (done)                                                 |
+| `m_vilcabamba`       | Curi Paucar                                                       |
+| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                           |
+| `m_junta_cusco`      | Pumacahua, Melgar                                                 |
+| `m_lima_1821`        | San Martín                                                        |
+| `m_real_felipe`      | Salom                                                             |
+| `m8_independencia`   | Miller                                                            |
+| `m_miraflores`       | Cáceres                                                           |
+| `m9_guerra_pacifico` | Bolognesi                                                         |
 
 Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
 rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers

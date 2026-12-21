@@ -5,9 +5,13 @@ the fitted body, with skin weights. Each config `garments` entry names one build
   for a closed tunic skirt); width from the front silhouette, depth from the side one.
 - `panel`: a flat hanging panel (sash end, apron, poncho flap) over sheet columns `front_cols`.
 - `hair_curtain`: long hair hanging behind the head down to `z[1]`.
+- `bun`: a knot of hair on the crown, a ball placed from sheet pixels (`center_row`, `radius_px`, `back_px`).
+- `cape`: a short shoulder mantle (a lliclla) from the neck to its hem, over the shoulders and upper arms;
+  width from the front silhouette, depth from the side one.
 """
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from calib import cameras
 
@@ -167,7 +171,73 @@ def hair(co, head_co, masks, bone_index, n_bones, z=(1.8, 1.36), rings=26, segme
     return np.array(verts, np.float32), grid_faces(len(zs), segs), np.array(weights)
 
 
-def build_garment(spec, co, masks, bone_index, n_bones, core, head_co):
+def cape(co, masks, body_w, rows=(190, 330), segments=36, clearance=0.014, neighbours=6):
+    """A closed ring per sheet row round the shoulders. Each vertex takes the blended weights of the body
+    vertices under it (chest, clavicles, upper arms), so the mantle moves with the body it lies on; weights of
+    its own tore at the chest and the shoulders in the clips."""
+    cams = cameras()
+    fc, sc = cams['front'], cams['side']
+    top_row, hem_row = rows
+    rows = list(range(top_row, hem_row + 1, ROW_STEP))
+    verts = []
+    for row in rows:
+        z = row_to_z(fc, row)
+        a, b = run_at(masks['front'], row, fc.cx)
+        x_l, x_r = (a - fc.cx) / fc.s, (b - fc.cx) / fc.s
+        srow = int(round(sc.by - z * sc.s))
+        sa, sb = run_at(masks['side'], srow, sc.cx)
+        y_front, y_back = -(sb - sc.cx) / sc.s, -(sa - sc.cx) / sc.s
+        # never inside the body or the arms it covers
+        ring = body_extent(co, z)
+        if len(ring):
+            x_l = min(x_l, ring[:, 0].min() - clearance)
+            x_r = max(x_r, ring[:, 0].max() + clearance)
+            y_back = max(y_back, ring[:, 1].max() + clearance)
+            y_front = min(y_front, ring[:, 1].min() - clearance)
+        cx, cy = (x_l + x_r) / 2, (y_front + y_back) / 2
+        ax, by = (x_r - x_l) / 2, (y_back - y_front) / 2
+        phis = np.linspace(0, 2 * np.pi, segments, endpoint=False)
+        sx, sy = np.sin(phis), -np.cos(phis)
+        px = cx + ax * np.sign(sx) * np.abs(sx) ** 0.85
+        py = cy + by * np.sign(sy) * np.abs(sy) ** 0.85
+        for x, y in zip(px, py):
+            verts.append((x, y, z))
+    # Turn the hem in to the body it hangs over, so the mantle does not end in an open ledge.
+    hem = np.array(verts[-segments:], np.float32)
+    under = body_extent(co, hem[0, 2], half=0.03)
+    if len(under):
+        centre = under[:, :2].mean(0)
+        reach = np.abs(under[:, :2] - centre).max(0) + 0.004
+        for x, y, z in hem:
+            d = np.array([x, y]) - centre
+            scale = min(1.0, float(np.min(reach / np.maximum(np.abs(d), 1e-6))))
+            verts.append((centre[0] + d[0] * scale, centre[1] + d[1] * scale, z - 0.004))
+        rows = rows + [hem_row]
+    verts = np.array(verts, np.float32)
+    dist, near = cKDTree(co).query(verts, k=neighbours)
+    share = 1.0 / np.maximum(dist, 1e-4) ** 2
+    weights = (body_w[near] * share[..., None]).sum(1)
+    weights /= weights.sum(1, keepdims=True)
+    return verts, grid_faces(len(rows), segments, closed=True), weights.astype(np.float32)
+
+
+def bun(bone_index, n_bones, center_row=55, radius_px=28, back_px=40, rings=7, segments=12):
+    """A ball of hair that follows the head: centre on the body axis at `center_row`, `back_px` behind it."""
+    fc = cameras()['front']
+    r = radius_px / fc.s
+    centre = np.array([0.0, back_px / fc.s, row_to_z(fc, center_row)])
+    verts = []
+    for i in range(rings):
+        lat = np.pi * (0.06 + 0.88 * i / (rings - 1))  # small open caps instead of poles: quads only
+        for j in range(segments):
+            lon = 2 * np.pi * j / segments
+            verts.append(centre + r * np.array([np.sin(lat) * np.cos(lon), np.sin(lat) * np.sin(lon), np.cos(lat)]))
+    weights = np.zeros((len(verts), n_bones), np.float32)
+    weights[:, bone_index['Head']] = 1.0
+    return np.array(verts, np.float32), grid_faces(rings, segments, closed=True), weights
+
+
+def build_garment(spec, co, masks, bone_index, n_bones, core, head_co, body_w=None):
     """(name, verts, faces, weights) for one config `garments` entry."""
     kind = spec['type']
     args = {k: (tuple(v) if isinstance(v, list) else v) for k, v in spec.items() if k not in ('type', 'name')}
@@ -177,4 +247,8 @@ def build_garment(spec, co, masks, bone_index, n_bones, core, head_co):
         return (spec.get('name', 'panel'),) + panel(co, bone_index, n_bones, **args)
     if kind == 'hair_curtain':
         return (spec.get('name', 'hair'),) + hair(co, head_co, masks, bone_index, n_bones, **args)
+    if kind == 'bun':
+        return (spec.get('name', 'bun'),) + bun(bone_index, n_bones, **args)
+    if kind == 'cape':
+        return (spec.get('name', 'cape'),) + cape(co, masks, body_w, **args)
     raise SystemExit(f'unknown garment type {kind!r}')

@@ -264,6 +264,26 @@ describe('rigged model assets', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male')?.asset).toBe('human_base');
   });
 
+  it('gives Mama Huaco and Mama Ocllo their sheet-built rigs in Tambotoco only', () => {
+    for (const [tag, asset] of [
+      ['mama_huaco', 'mama_huaco_hero'],
+      ['mama_ocllo', 'mama_ocllo_hero'],
+    ] as const) {
+      expect(
+        unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'female', tag, 'm_tambotoco'),
+      ).toEqual({ asset, variant: asset });
+      expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'female', tag)?.asset).toBe(
+        'human_base',
+      );
+      const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
+      expect(fs.statSync(file).size).toBeLessThan(800_000);
+      expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE], 'm_tambotoco')).toContain(
+        asset,
+      );
+      expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).not.toContain(asset);
+    }
+  });
+
   it('preloads the Tambotoco hero for Killke matches', () => {
     const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
     expect(fs.statSync(file).size).toBeLessThan(1_600_000);
