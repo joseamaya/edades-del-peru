@@ -187,8 +187,8 @@ export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'SUR ANDINO · 1780',
     title: 'La Gran Rebelión',
-    text: 'Las reformas borbónicas recargan el reparto de mercancías, la mita minera y los obrajes. José Gabriel Condorcanqui, Túpac Amaru II, se alza en Tinta contra los abusos del Virreinato.',
-    seconds: 7,
+    text: 'El reparto de mercancías, la mita minera y los obrajes pesan sobre las comunidades, y las reformas borbónicas suben la alcabala. José Gabriel Condorcanqui, Túpac Amaru II, se alza en Tinta contra los abusos del Virreinato.',
+    seconds: 11,
     source: 'docs/historia/campanas/tupac_amaru.md',
   },
   {

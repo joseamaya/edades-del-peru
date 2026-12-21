@@ -179,7 +179,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     gender: 'male',
     id: 'tupac_amaru',
     name: 'Túpac Amaru II',
-    role: 'Rebelión · Cusco',
+    role: 'Rebelión · Tinta',
     civ: CivId.INCA,
     status: 'documented',
     source: 'docs/historia/campanas/tupac_amaru.md',

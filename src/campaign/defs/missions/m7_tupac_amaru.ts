@@ -151,8 +151,8 @@ export const m7TupacAmaru: MissionDef = {
     {
       kicker: 'Tinta · noviembre de 1780',
       title: 'La Gran Rebelión',
-      text: 'José Gabriel Condorcanqui, Túpac Amaru II, se alza contra el reparto, la mita y los obrajes: el 4 de noviembre de 1780 apresa al corregidor Arriaga y el 10 lo hace ejecutar en Tungasuca. Micaela Bastidas organiza el avituallamiento y la red de comunidades del sur andino.',
-      seconds: 16,
+      text: 'José Gabriel Condorcanqui, Túpac Amaru II, se alza contra el reparto, la mita y los obrajes: el 4 de noviembre de 1780 apresa al corregidor Arriaga y el 10, invocando una orden del rey, lo hace ejecutar en Tungasuca. Micaela Bastidas organiza el avituallamiento y la red de comunidades del sur andino.',
+      seconds: 18,
       source: 'docs/historia/campanas/tupac_amaru.md',
       image: 'media/cusco/cine-valle.webp',
       motion: 'push',
@@ -244,7 +244,7 @@ export const m7TupacAmaru: MissionDef = {
   epilogueImage: 'media/cusco/intro-epilogo.webp',
   // The few captured firelocks and the two horses open the mission; the militia, not a firearm train,
   // is what the rebellion can raise.
-  allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.SCOUT, UnitKind.MISSIONARY],
+  allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.SCOUT],
   allowedBuildings: [
     BuildingKind.CENTER,
     BuildingKind.HOUSE,
@@ -257,10 +257,16 @@ export const m7TupacAmaru: MissionDef = {
     BuildingKind.REFINERY,
   ],
   // No artillery, fortifications or cavalry school: the town economy, the cuartel and the smelter.
-  allowedTechs: ['irrigation_canal', 'silver_metallurgy', 'evangelization'],
+  allowedTechs: ['irrigation_canal'],
   buildingNames: { [BuildingKind.BARRACKS]: 'Cuartel', [BuildingKind.FARM]: 'Andén' },
   // 1780 infantry carried the flintlock fusil: «Fusilero», not the early-colonial «Mosquetero».
-  unitNames: { [UnitKind.SOLDIER]: 'Miliciano', [UnitKind.RIFLEMAN]: 'Fusilero' },
+  unitNames: { [UnitKind.SOLDIER]: 'Miliciano', [UnitKind.RIFLEMAN]: 'Fusilero', [UnitKind.SCOUT]: 'Mensajero' },
+  // 250 years after the empire, no Chasqui of the Qhapaq Ñan and no viceroyalty pike line.
+  unitDescriptions: {
+    [UnitKind.SOLDIER]: 'Comunero armado con lanza, honda y macana; la masa del ejército rebelde.',
+    [UnitKind.RIFLEMAN]: 'Fusil de chispa capturado. Son pocos y no se reemplazan.',
+    [UnitKind.SCOUT]: 'Lleva órdenes y cartas entre las comunidades rebeldes.',
+  },
   objectives: [
     // --- Act I: the rising at Tinta and Tungasuca ---
     {
@@ -508,7 +514,7 @@ export const m7TupacAmaru: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          speaker: 'Micaela Bastidas',
+          speaker: 'Túpac Amaru II',
           duration: 7,
           text: '—La piedra está en la línea. Que los obreros alcen las pircas y caven los fosos contra los caballos.',
         },
@@ -551,7 +557,7 @@ export const m7TupacAmaru: MissionDef = {
         { type: 'site_phase', phase: 'cerco' },
         {
           type: 'dialogue',
-          speaker: 'Micaela Bastidas',
+          speaker: 'Túpac Amaru II',
           duration: 7,
           text: '—Las pircas están en pie. Que nadie baje al valle: el Cusco no debe recibir ni un saco de maíz.',
         },
@@ -600,7 +606,7 @@ export const m7TupacAmaru: MissionDef = {
           kicker: 'Acto IV · Hacia el 10 de enero de 1781',
           title: 'La retirada',
           image: 'media/cusco/intro-cusco.webp',
-          text: 'Las deserciones vacían el campamento y la ciudad resiste. Túpac Amaru levanta el cerco y ordena volver a Tinta y Tungasuca: retirar el ejército y a sus líderes es la única salida.',
+          text: 'Las deserciones vacían el campamento, las milicias de los curacas leales defienden la ciudad y Túpac Amaru no quiere asaltar a los indios que los realistas ponen en su vanguardia. Levanta el cerco y ordena volver a Tinta y Tungasuca: retirar el ejército y a sus líderes es la única salida.',
         },
         {
           type: 'dialogue',

@@ -46,7 +46,7 @@
   les da artillería entrenable. La ramada de víveres y la línea de pircas y fosos son **inferidas**: el
   avituallamiento y el campamento sobre el Cusco están documentados, no su forma. Las oleadas realistas
   son una abstracción del asalto, no una orden de batalla literal. El jugador entrena **milicias**; los
-  pocos **fusileros** y los dos jinetes del inicio representan armas y caballos capturados y no se
+  pocos **fusileros** y los cuatro jinetes del inicio representan armas y caballos capturados y no se
   reemplazan. Los realistas de 1780 llevan **tricornio** (el bicornio lo sustituye a finales de los años 1790) y su infantería de fuego se llama «Fusilero».
 
 ## Tabla de certeza

@@ -345,26 +345,28 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Micaela Bastidas sostiene el avituallamiento. La campaña se juega como la rebelión la vivió: Sangarará ' +
       'se gana, pero el cerco del Cusco fracasa y hay que retirarse. El epílogo cuenta la captura y la ejecución.',
     context:
-      'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra las ' +
-      'reformas borbónicas: el reparto de mercancías, la mita minera y los obrajes. Capturó al corregidor ' +
+      'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra el ' +
+      'reparto de mercancías, la mita minera y los obrajes, agravados por las reformas borbónicas (alcabala más ' +
+      'alta, aduanas). Al principio decía actuar en nombre del rey contra los malos corregidores. Capturó al corregidor ' +
       'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780), ofreció la libertad a los esclavos ' +
       'que se unieran a la rebelión (16 de noviembre) y destruyó en Sangarará la expedición de milicias salida del Cusco (18 de noviembre). ' +
-      'Luego marchó al Collao y no volvió sobre el Cusco hasta fines de diciembre: el socorro de Lima de Gabriel ' +
-      'de Avilés ya había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +
+      'Luego marchó al Collao y no acampó sobre el Cusco hasta comienzos de enero: el socorro de Lima de Gabriel ' +
+      'de Avilés había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +
       'las deserciones y por las milicias de curacas leales como Mateo Pumacahua, y el ejército volvió a ' +
       'Tungasuca. El ejército de José del Valle, con el visitador Areche, llegó en febrero; tras las derrotas ' +
       'de Checacupe y Combapata (abril), Túpac Amaru fue entregado en Langui. Areche dictó la sentencia, y ' +
       'Túpac Amaru y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; Diego Cristóbal ' +
-      'Túpac Amaru mantuvo la rebelión hasta 1783. Se abolieron el reparto y los corregimientos.',
+      'Túpac Amaru siguió la guerra hasta aceptar el indulto en enero de 1782, y fue apresado y ejecutado en 1783. Se abolieron el reparto y los corregimientos.',
     didYouKnow:
       'Túpac Amaru II ofreció la libertad a los esclavos que se unieran a la rebelión el 16 de noviembre de 1780. Mateo Pumacahua, que ' +
       'combatió contra él en 1780, encabezaría la rebelión del Cusco en 1814.',
     epilogue:
-      'Sangarará fue una victoria sangrienta: la columna se refugió en la iglesia y la violencia alcanzó a ' +
-      'civiles. El cerco del Cusco, en cambio, fracasó. El ejército de José del Valle derrotó a la rebelión en ' +
+      'Sangarará fue una victoria sangrienta: la columna se refugió en la iglesia, que ardió con soldados y ' +
+      'vecinos dentro, y el obispo del Cusco, Moscoso, excomulgó a Túpac Amaru. El cerco del Cusco, en cambio, fracasó. El ejército de José del Valle derrotó a la rebelión en ' +
       'Checacupe y Combapata (abril de 1781) y Túpac Amaru fue entregado en Langui. El visitador Areche dictó ' +
-      'la sentencia: Túpac Amaru II y Micaela Bastidas fueron ejecutados en el Cusco el 18 de mayo de 1781; la ' +
-      'rebelión continuó hasta 1783. El Virreinato abolió el ' +
+      'la sentencia: Túpac Amaru II y Micaela Bastidas fueron ejecutados en la plaza del Cusco el 18 de mayo de ' +
+      '1781, con su hijo Hipólito, la cacica Tomasa Tito Condemayta y varios capitanes. Diego Cristóbal siguió ' +
+      'la guerra hasta el indulto de enero de 1782; fue apresado y ejecutado en 1783. El Virreinato abolió el ' +
       'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia.',
     sources: [
       { text: "O'Phelan Godoy, S. (2021). La gran rebelión de Túpac Amaru II y la temprana independencia del Perú." },
