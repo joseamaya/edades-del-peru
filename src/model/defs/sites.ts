@@ -53,7 +53,14 @@ import {
   vilcabambaWorksBlockers,
 } from './vilcabambaWorks';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
-import { YAHUAR_SITE_GROUND, YAHUAR_SITE_HEIGHTMAP } from './yahuarRelief';
+import {
+  YAHUAR_GROUND,
+  YAHUAR_GROUND_SIZE,
+  YAHUAR_GROUND_VARIANT,
+  YAHUAR_HEIGHTMAP,
+  YAHUAR_HEIGHTMAP_SIZE,
+  YAHUAR_ROCKS,
+} from './yahuarHeightmap';
 import type { SitePhasePlan } from './sitePhases';
 import {
   CARAL_COAST_STEP,
@@ -1062,14 +1069,16 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 })),
     cameraHeight: chancaLength(48),
     framing: 'site-biased',
-    // Sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`), stretched over the
-    // 320 m pilot map (`YAHUAR_MAP_SIZE`) and sculpted with Cusco's relief (`yahuarRelief.ts`: Sacsayhuamán,
-    // Carmenca, the platforms); Vilcabamba keeps the authored field on 256 m.
+    // The Chanca field sampled mirrored east-west so the Chancas come from the west (see `chancaPoint`),
+    // stretched over the 320 m pilot map (`YAHUAR_MAP_SIZE`), sculpted with Cusco's relief (`yahuarRelief.ts`:
+    // Sacsayhuamán, Carmenca, the platforms) and given eroded hills, rocks and regional paint
+    // (`build_yahuar_heightmap.py`). Vilcabamba keeps the authored field on 256 m.
     heightField: {
-      size: CHANCA_HEIGHTMAP_SIZE,
+      size: YAHUAR_HEIGHTMAP_SIZE,
       worldSize: YAHUAR_MAP_SIZE,
-      heights: YAHUAR_SITE_HEIGHTMAP,
-      ground: { size: CHANCA_GROUND_SIZE, weights: YAHUAR_SITE_GROUND },
+      heights: YAHUAR_HEIGHTMAP,
+      ground: { size: YAHUAR_GROUND_SIZE, weights: YAHUAR_GROUND, variant: YAHUAR_GROUND_VARIANT },
+      rocks: YAHUAR_ROCKS,
     },
     pathCellSize: 1,
     // The Cusco of the mission: the Killke town, the Carmenca pircas, then Pachacútec's House of the Sun.
@@ -1103,7 +1112,26 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     walkableCorridor: { width: chancaLength(8) },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
-      flatNormals: true,
+      // The same Cusco valley as Tambotoco's, a few generations later: its palette and regional ground.
+      palette: 'cusco_valley',
+      pbr: { grass: 'puna_grass', dirt: 'dirt', sand: 'sand', rock: 'rock', snow: 'snow' },
+      // Ichu on the hills (the base grass), green grass on the valley floor, scree gravel on the hills and at
+      // their foot, cobbles in the washes and gullies, layered grey rock on the crests (Poly Haven CC0).
+      variants: {
+        grass: { slot: 'caral_grass', tint: [0.95, 1.0, 0.9] },
+        dirt: { slot: 'desert_gravel', tint: [1.0, 1.0, 1.0] },
+        sand: { slot: 'river_cobbles', tint: [1.0, 1.0, 1.05] },
+        rock: { slot: 'layered_rock', tint: [1.0, 1.3, 1.7] },
+      },
+      // Relief shading as in Caral: gullies and crests on the hills, rock on their steep faces and the
+      // valley grass broken into green, dry and bare patches.
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
+      rockTint: [0.84, 1.0, 0.96],
+      // Yahuar's paint is mostly grass (Tambotoco's is ichu and earth): the valley grade's olive push turned it
+      // acid yellow-green, so the site takes a quieter grade (measured live). No valley haze either: the town
+      // stands on the valley floor and read through a veil.
+      grade: { saturation: 0.92, balance: [0.98, 1.0, 0.9] },
+      flatNormals: false,
       suppressSnow: true,
     },
   },

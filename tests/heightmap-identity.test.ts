@@ -12,6 +12,7 @@ import { LIMA_HEIGHTMAP } from '../src/model/defs/limaHeightmap';
 import { MOCHE_HEIGHTMAP } from '../src/model/defs/mocheHeightmap';
 import { TAMBOTOCO_HEIGHTMAP } from '../src/model/defs/tambotocoHeightmap';
 import { WARI_HEIGHTMAP } from '../src/model/defs/wariHeightmap';
+import { YAHUAR_HEIGHTMAP } from '../src/model/defs/yahuarHeightmap';
 
 /** SHA-256 of the Float32Array bytes at the migration commit; pins the lossless decode. */
 const EXPECTED: Record<string, string> = {
@@ -41,6 +42,7 @@ const EXPECTED: Record<string, string> = {
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
   // their authored shape, and the quebradas' beds stay above the water (no pond between capital and Conchopata).
   wari: 'af693ed149bdcaea3da7f97c6582c2233a1dc23a3d54b6ecd51c7a38b133b2aa',
+  yahuar: 'b727621a5b00996e081ce108ff5c9c1069cbe9e54bac284eaa10d7af120981ed',
 };
 
 const FIELDS: Record<string, Float32Array> = {
@@ -56,6 +58,7 @@ const FIELDS: Record<string, Float32Array> = {
   moche: MOCHE_HEIGHTMAP,
   tambotoco: TAMBOTOCO_HEIGHTMAP,
   wari: WARI_HEIGHTMAP,
+  yahuar: YAHUAR_HEIGHTMAP,
 };
 
 describe('authored heightmap identity', () => {
