@@ -425,12 +425,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'hasta septiembre, cuando la guarnición de José de La Mar capituló. La guerra continuó en la sierra hasta Junín ' +
       'y Ayacucho, en 1824.',
     didYouKnow:
-      'La independencia proclamada en Lima no puso fin a la guerra: el Callao y la sierra siguieron en manos realistas ' +
-      'durante años.',
+      'La independencia proclamada en Lima no puso fin a la guerra: la sierra siguió en manos realistas hasta 1824, y ' +
+      'el Callao, rendido en septiembre de 1821, volvió al rey en 1824 y resistió hasta enero de 1826.',
     epilogue:
       'Lima proclama la independencia y el Callao capitula en septiembre de 1821. La capital cambia de bando, pero la ' +
-      'guerra continúa en la sierra. La historia recuerda el debate entre una independencia «concedida» y una ' +
-      '«conseguida»: la campaña de 1821 muestra que ambas cosas se mezclaron.',
+      'guerra continúa en la sierra. Los historiadores discuten si fue una independencia «concedida» o ' +
+      '«conseguida» (Bonilla y Spalding, 1972, y las respuestas posteriores); el juego no zanja ese debate.',
     sources: [
       { text: 'Primer sitio del Callao (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Primer_sitio_del_Callao' },
       { text: 'Independencia del Perú (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Independencia_del_Per%C3%BA' },

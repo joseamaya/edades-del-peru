@@ -31,11 +31,11 @@ export const mLima1821: MissionDef = {
   subtitle: 'Lima y Callao · 1821',
   history:
     'La Expedición Libertadora desembarca en Paracas en septiembre de 1820 y se reembarca hacia Huacho y Huaura, al norte de Lima. Las montoneras cortan los caminos de Lima, Cochrane bloquea el Callao y el virrey La Serna evacua la capital en julio de 1821.\n' +
-    'San Martín entra en Lima y proclama la independencia el 28 de julio. El primer sitio del Callao se extiende hasta septiembre: la guarnición de La Mar capitula, mientras Canterac se acerca desde la sierra y se retira sin dar batalla.',
+    'San Martín entra en Lima y proclama la independencia el 28 de julio. El primer sitio del Callao se extiende hasta septiembre: Canterac baja de la sierra, entra en las fortalezas sin que San Martín le dé batalla y se retira; días después capitula la guarnición de La Mar.',
   victory:
     'Lima proclama la independencia y el primer sitio del Callao termina con la capitulación de La Mar. La guerra no ha terminado: la sierra sigue en manos realistas y la campaña final esperará a Bolívar y Sucre.',
   defeat:
-    'El cerco se rompe antes de la proclamación. La capital sigue bajo el virrey y la Expedición Libertadora pierde su base política en la costa.',
+    'El cerco se rompe. La Expedición Libertadora pierde la iniciativa en la costa y el Callao sigue en manos del rey.',
   period: HistoricalPeriod.INDEPENDENCE,
   periodNote: 'Campaña de Lima · 1821',
   narrator: 'Campaña de Lima',
@@ -222,7 +222,6 @@ export const mLima1821: MissionDef = {
     UnitKind.HUSSAR,
     UnitKind.ARTILLERY,
     UnitKind.SCOUT,
-    UnitKind.MISSIONARY,
   ],
   allowedBuildings: [
     BuildingKind.CENTER,
@@ -237,24 +236,26 @@ export const mLima1821: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.WALL,
     BuildingKind.GATE,
-    BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
-  allowedTechs: [
-    'irrigation_canal',
-    'rifle_drill',
-    'shock_cavalry',
-    'siege_engines',
-    'evangelization',
-    'patriota_sierra',
-  ],
+  allowedTechs: ['rifle_drill', 'shock_cavalry', 'siege_engines', 'patriota_sierra'],
+  // A siege battery of 1821 was earth, fascines and gabions, not masonry.
+  resourceNames: { stone: 'Tierra y fajinas' },
   buildingNames: {
+    // Two «Plaza Mayor» on the map (the camp and the Callao forts) while Act II sends the player to Lima's.
+    [BuildingKind.CENTER]: 'Cuartel general',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
   // The 1820 expedition was flintlock line infantry; muzzle-loading rifle companies are plausible, a
   // telescopic «tirador de élite» is not.
   unitNames: { [UnitKind.RIFLEMAN]: 'Cazador' },
+  unitDescriptions: {
+    [UnitKind.SOLDIER]: 'Infantería de línea de la Expedición Libertadora, con fusil de chispa y bayoneta.',
+    [UnitKind.MUSKETEER]: 'Fusilero de línea con fusil de chispa: el fuego de los batallones de Chile y de los Andes.',
+  },
+  // San Martín took the title of Protector on 3 August 1821, after the proclamation.
+  commanderRoles: { san_martin: 'Patriotas · Expedición Libertadora' },
   objectives: [
     // --- Act I: the roads of Lima ---
     {
@@ -321,7 +322,7 @@ export const mLima1821: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'a2_plaza',
-      title: 'Acto III · Lleva 300 de piedra a la batería frente al Callao',
+      title: 'Acto III · Lleva 300 de tierra y fajinas a la batería frente al Callao',
     },
     {
       id: 'a3_bateria',
@@ -370,7 +371,7 @@ export const mLima1821: MissionDef = {
           type: 'dialogue',
           speaker: 'San Martín',
           duration: 8,
-          text: '—El camino de Lurín está cortado. La capital siente el cerco; avancemos antes de que La Serna reaccione.',
+          text: '—El camino de Lurín está cortado. Lima siente el cerco; si La Serna la abandona, entraremos sin disparar un tiro.',
         },
         { type: 'objective', objectiveId: 'a1_lima', state: 'activate', announce: true },
       ],
@@ -384,7 +385,7 @@ export const mLima1821: MissionDef = {
           kicker: 'Acto II · Julio de 1821',
           title: 'La proclamación',
           image: 'media/lima-1821/intro-plaza.webp',
-          text: 'La Serna ha evacuado la capital y el cabildo llama a San Martín. Lima está desabastecida tras el cerco: lleva víveres a la Plaza Mayor y proclama allí la independencia, ante sus vecinos, no en un campo de batalla.',
+          text: 'La Serna ha evacuado la capital y el cabildo llama a San Martín; el 15 de julio sus vecinos firman el acta de independencia. Lima está desabastecida tras el cerco: lleva víveres a la Plaza Mayor y proclama allí la independencia, ante sus vecinos, no en un campo de batalla.',
         },
         { type: 'objective', objectiveId: 'a2_viveres', state: 'activate', announce: true },
       ],
@@ -413,7 +414,7 @@ export const mLima1821: MissionDef = {
           kicker: 'Acto III · Julio–septiembre de 1821',
           title: 'El primer sitio del Callao',
           image: 'media/lima-1821/intro-sitio.webp',
-          text: 'La independencia está proclamada, pero las fortalezas del Callao siguen en manos realistas y La Mar no se rinde. Lleva piedra a las obras frente a la plaza y levanta la batería de sitio.',
+          text: 'La independencia está proclamada, pero las fortalezas del Callao siguen en manos realistas y La Mar no se rinde. Lleva tierra y fajinas a las obras frente a las fortalezas y levanta la batería de sitio.',
         },
         { type: 'camera', pos: { dx: LIMA_1821_SITIO.x, dz: LIMA_1821_SITIO.z }, seconds: 2.5 },
         { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
@@ -427,7 +428,7 @@ export const mLima1821: MissionDef = {
           type: 'dialogue',
           speaker: 'San Martín',
           duration: 8,
-          text: '—La piedra está en las obras. Que los obreros levanten la batería; la infantería, delante, por si La Mar sale.',
+          text: '—Las fajinas están en las obras. Que los obreros levanten la batería; la infantería, delante, por si La Mar sale.',
         },
         { type: 'objective', objectiveId: 'a3_bateria', state: 'activate', announce: true },
       ],
@@ -490,7 +491,7 @@ export const mLima1821: MissionDef = {
           type: 'dialogue',
           speaker: 'San Martín',
           duration: 9,
-          text: '—Canterac se ha vuelto a la sierra y La Mar ha capitulado. El Callao queda en nuestras manos; la sierra todavía no. La independencia se defenderá en Junín y Ayacucho.',
+          text: '—Canterac se ha vuelto a la sierra y La Mar ha capitulado. El Callao es nuestro; la sierra todavía no, y allí habrá que ganar la independencia.',
         },
       ],
     },
