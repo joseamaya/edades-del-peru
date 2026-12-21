@@ -141,14 +141,14 @@ export const INCA_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'CUSCO–QUITO · c. 1529–1532',
     title: 'La guerra civil',
-    text: 'Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. La guerra civil enfrenta a los ejércitos incas y deja al Tahuantinsuyo dividido antes de la llegada española.',
+    text: 'Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. La guerra civil enfrenta a los ejércitos incas y deja al Tahuantinsuyo debilitado cuando los españoles ya han desembarcado en el norte.',
     seconds: 7,
     source: 'docs/historia/campanas/guerra_civil_inca.md',
   },
   {
     kicker: 'LEYENDA, DEFENSA, EXPANSIÓN Y GUERRA CIVIL',
     title: 'Cuatro capítulos, un imperio',
-    text: 'La fundación legendaria, la defensa frente a los chancas, la guerra del norte y la guerra civil muestran cómo el Tahuantinsuyo se formó, se expandió y se dividió antes de la llegada europea.',
+    text: 'La fundación legendaria, la defensa frente a los chancas, la guerra del norte y la guerra civil muestran cómo el Tahuantinsuyo se formó, se expandió y se desgarró en una guerra entre hermanos.',
     seconds: 7,
     source: 'docs/historia/periodizacion.md',
   },
@@ -159,7 +159,7 @@ export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
     kicker: 'CAJAMARCA · 1532',
     title: 'El Inca capturado',
-    text: 'Tras la victoria de Atahualpa en la guerra civil, Francisco Pizarro llega a Cajamarca. La captura del Inca abre la conquista del Tahuantinsuyo y el fin de la guerra entre Huáscar y Atahualpa.',
+    text: 'Tras la victoria de Atahualpa en la guerra civil, Francisco Pizarro llega a Cajamarca. La captura del Inca abre la conquista del Tahuantinsuyo; desde su prisión, Atahualpa ordena la muerte de Huáscar.',
     seconds: 8,
     source: 'docs/historia/campanas/guerra_civil_inca.md',
   },
