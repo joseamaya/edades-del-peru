@@ -123,6 +123,9 @@ const MOCHE_GATE_DEADLINE = 110;
 const MOCHE_YARD_DEADLINE = 120;
 const MOCHE_RAIN_LOSS = { stone: -100, wood: -20 } as const;
 
+/** People on foot, 15 % above the model missions' 0.9. */
+const MOCHE_FOOT_SPEED = 1.035;
+
 function mocheWorkTurn(materials: { stone?: number; wood?: number }, minUnits = 4) {
   return {
     time: MOCHE_TURN_TIME,
@@ -204,6 +207,18 @@ export const m3MocheRecuay: MissionDef = {
   map: { seed: 400, type: 'coast', size: MOCHE_MAP_SIZE },
   // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band (pattern §3).
   unitSpeedScale: 0.9,
+  // At the campaign pace (×1.5) people on foot cover 3.7–3.9 m a second, a jog, and the scout 6: Age of Empires IV
+  // moves its villager at 1.125 tiles/s and its mounted scout at 1.625, and ours outran it on foot. A loaded
+  // worker keeps the 0.9 walk.
+  unitSpeedByKind: {
+    [UnitKind.WORKER]: MOCHE_FOOT_SPEED,
+    [UnitKind.SOLDIER]: MOCHE_FOOT_SPEED,
+    [UnitKind.MOCHE_WARRIOR]: MOCHE_FOOT_SPEED,
+    [UnitKind.RECUAY_WARRIOR]: MOCHE_FOOT_SPEED,
+    [UnitKind.MUSKETEER]: MOCHE_FOOT_SPEED,
+    [UnitKind.SCOUT]: 0.71,
+  },
+  loadedPace: 0.9 / MOCHE_FOOT_SPEED,
   // Extra hands shorten the works: spare workers are worth training.
   crewSpeed: true,
   layout: {

@@ -275,6 +275,10 @@ export const WALK_CLIP_RATE_MAX = 1.6;
 export const RUN_CLIP_RATE_MAX = 2.2;
 /** Default speed above which a rig with a `run` clip gallops; an attack order also charges. */
 export const RUN_CLIP_SPEED_THRESHOLD = 3.8;
+/** Metres per real second from which a unit on foot jogs: a sped-up walk clip reads as frantic steps. */
+export const JOG_SPEED = 3.5;
+/** A jogger held below this share of its speed (a crowd, a formation) falls back to the walk. */
+export const JOG_MIN_SHARE = 0.6;
 
 export interface RigStateInput {
   moving: boolean;

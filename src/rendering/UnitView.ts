@@ -12,6 +12,7 @@ import {
   unitModelAsset,
   rigClipStateFor,
   type RigClipState,
+  JOG_MIN_SHARE,
   RUN_CLIP_RATE_MAX,
   WALK_CLIP_RATE_MIN,
   WALK_CLIP_RATE_MAX,
@@ -612,7 +613,8 @@ export class UnitView {
       // A mount charges at the gallop; a man on foot jogs only at a jog's pace (the jog slowed to a march
       // floats between strides, as if he hopped).
       const charging = (order === 'attack' || order === 'attack_move') && this.rig.chargeRuns();
-      const running = this.rig.hasState('run') && (charging || speed > this.rig.runSpeedThreshold());
+      const jogging = u.jogs && !this.rig.chargeRuns() && speed > u.stats.speed * JOG_MIN_SHARE;
+      const running = this.rig.hasState('run') && (charging || jogging || speed > this.rig.runSpeedThreshold());
       const state = rigClipStateFor({
         moving: speed > 0.15,
         gathering: working && (order === 'gather' || tilling),

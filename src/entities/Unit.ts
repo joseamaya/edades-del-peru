@@ -333,6 +333,10 @@ export class Unit {
   /** Last unit that damaged this one; a defensive unit returns fire even from outside its leash. */
   private retaliationId: number | null = null;
   private retaliationTimer = 0;
+  /** Share of the speed kept while carrying a load (mission pacing). */
+  loadedPace = 1;
+  /** Covers ground at a jog, so its view plays the jog clip instead of a hurried walk. */
+  jogs = false;
   /** Group move speed cap (the slowest member), cleared by any non-move order. */
   moveSpeedLimit: number | null = null;
   /** Metres a rider has galloped without striking (`CHARGE_RUN`); 0 for everyone else. */
@@ -385,6 +389,11 @@ export class Unit {
   /** Presentation hooks used by UnitView. */
   isWorkingNow(): boolean {
     return this.isWorking();
+  }
+
+  /** Walking speed right now: a load slows the unit where the mission says so. */
+  private pacedSpeed(): number {
+    return this.stats.speed * (this.carryCountNow() > 0 ? this.loadedPace : 1);
   }
 
   carryCountNow(): number {
@@ -1206,7 +1215,7 @@ export class Unit {
         const wp = this.path[this.pathIdx];
         this.targetYaw = angleTo(this.pos.x, this.pos.z, wp.x, wp.z);
         // speed: a group marches at its slowest member
-        const spd = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * roadFactor;
+        const spd = Math.min(this.pacedSpeed(), this.moveSpeedLimit ?? Infinity) * roadFactor;
         this.vel.x = Math.cos(this.targetYaw) * spd;
         this.vel.z = Math.sin(this.targetYaw) * spd;
         this.walkCycle += dt * spd;
@@ -1221,7 +1230,7 @@ export class Unit {
     this.applySeparation(dt);
 
     // separation must not make a unit faster than its (possibly capped) speed
-    const cap = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;
+    const cap = Math.min(this.pacedSpeed(), this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;
     const speed = Math.hypot(this.vel.x, this.vel.z);
     if (speed > cap) {
       const k = cap / speed;

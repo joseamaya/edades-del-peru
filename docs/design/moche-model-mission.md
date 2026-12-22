@@ -80,8 +80,9 @@ authored on a 192 m frame and stretched ×1.25 (`MOCHE_STRETCH`):
 - **Dry quebrada and Andean foothills** (south-east), the sierra route and the Recuay camp.
 
 Painted ground uses `MOCHE_GROUND` (beach sand, valley grass and dirt, Huacas terrace dirt, clay, foothills
-rock) sampled at 128 × 128 over 320 m. The worker crosses in ≈2:28 (`unitSpeedScale: 0.9`), inside the
-model-mission band. The heightfield keeps 257 samples over the 320 m map.
+rock) sampled at 128 × 128 over 320 m. The worker crosses in ≈2:09 of game time (1:26 real): people on
+foot move at 1.035 (`unitSpeedByKind`) and jog, a loaded worker keeps the 0.9 walk (`loadedPace`) and the scout runs at
+6 m per real second. The heightfield keeps 257 samples over the 320 m map.
 
 ## Site
 
@@ -184,8 +185,8 @@ historical context stays in the briefing, the chapter cards and the Codex.
 The real-command bot plays the four acts with ordinary orders (the two acequias, plots, clay and mud, the
 Luna and Sol turns, the city's houses and workshop batches, the southern fields, the renovation, the metal
 batch, the two markets and the caravan supply) and reaches the ending within the band
-`campaign-playtest.spec.ts` locks (20–42 simulated minutes on the software renderer; 28.3 measured on 2026-12-22, down
-from 41.9 and 57.7, which is about 19 real minutes at the campaign pace). Its first fight starts at minute 2.7, where
+`campaign-playtest.spec.ts` locks (20–42 simulated minutes on the software renderer; 31.3 measured on 2026-12-22, down
+from 41.9 and 57.7, which is about 21 real minutes at the campaign pace). Its first fight starts at minute 2.5, where
 it used to wait until minute 24: the caravan rescue, two more starting workers, `crewSpeed` and a storm that clears
 once both goals are met. The bot hauls
 inefficiently and the model pattern's 30–40 min band is a human target, not claimed here: the human path

@@ -2624,7 +2624,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
   // The four-act path (docs/design/moche-model-mission.md) keeps a measured band so a regression shows.
-  // The bot hauls inefficiently; the band tracks its measured path (about 28 min), not the human one.
+  // The bot hauls inefficiently; the band tracks its measured path (about 31 min), not the human one.
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(20);
   expect(out.minutes, JSON.stringify(out)).toBeLessThan(42);
   expect(errors).toEqual([]);

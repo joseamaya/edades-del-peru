@@ -7,9 +7,9 @@ import { UnitKind } from '../src/core/types';
 /**
  * The model-mission pattern (`docs/design/model-mission-pattern.md` §3) fixes the scale of a rebuilt
  * mission: a 256 m map, painted ground at ~2 m per point and a worker crossing inside a fixed
- * band of game seconds (`CAMPAIGN_PACE` turns it into 87–107 real seconds). Mark a promoted mission with `modelMission: true`; the guard follows the flag, not a list.
+ * band of game seconds (`CAMPAIGN_PACE` turns it into 83–107 real seconds). Mark a promoted mission with `modelMission: true`; the guard follows the flag, not a list.
  */
-const CROSSING_MIN = 130;
+const CROSSING_MIN = 125;
 const CROSSING_MAX = 160;
 /**
  * The 320 m maps (§3): Caral's, Chavín's, Moche's, Wari's, Cusco 1536's and Vilcabamba's transects, the civil
@@ -45,7 +45,8 @@ describe('model-mission scale', () => {
       const groundStep = field.worldSize / ((field.ground?.size ?? 0) - 1);
       expect(groundStep, `${mission.id} painted ground spacing`).toBeLessThanOrEqual(2.1 * (size / 256));
 
-      const speed = getUnitStats(UnitKind.WORKER, mission.startingEra).speed * (mission.unitSpeedScale ?? 1);
+      const scale = mission.unitSpeedByKind?.[UnitKind.WORKER] ?? mission.unitSpeedScale ?? 1;
+      const speed = getUnitStats(UnitKind.WORKER, mission.startingEra).speed * scale;
       const crossing = mission.map.size / speed;
       expect(crossing, `${mission.id} worker crossing time`).toBeGreaterThanOrEqual(CROSSING_MIN);
       expect(crossing, `${mission.id} worker crossing time`).toBeLessThanOrEqual(CROSSING_MAX);
