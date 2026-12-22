@@ -502,17 +502,20 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'chileno en Pisagua (2 de noviembre) y la derrota aliada en San Francisco o Dolores (19 de noviembre), el ' +
       'ejército de Juan Buendía se replegó a Tarapacá, donde se le unió la división de Ríos desde Iquique; ' +
       'Belisario Suárez era su jefe de Estado Mayor. Por Chile, Luis Arteaga dividió sus fuerzas en tres ' +
-      'columnas: la de Santa Cruz, extraviada en la niebla, fue atacada en las alturas por la división de ' +
+      'columnas. Creía enfrentar a un resto desmoralizado; eran más de 4000 hombres con las divisiones de ' +
+      'Pachica, cerca del doble que sus 2300 (las cifras varían según la fuente). De las columnas, la de Santa Cruz, extraviada en la niebla, fue atacada en las alturas por la división de ' +
       'Cáceres, que le tomó sus cañones Krupp; la de Eleuterio Ramírez avanzó por el fondo de la quebrada sobre ' +
       'el pueblo, donde Ramírez murió en el combate de la tarde. Sin caballería ni artillería, la resistencia ' +
       'recibió refuerzos desde Pachica, pero la provincia se perdió y el ejército se retiró a Arica por la ' +
       'sierra. En el Perú se conmemora como Día de la Infantería.',
     didYouKnow:
-      'Tarapacá se recuerda como una victoria táctica: se capturaron cañones, pero la campaña terrestre siguió ' +
-      'su curso hacia Arica.',
+      'En Tarapacá el ejército peruano capturó el estandarte del 2.º de Línea chileno, cuyo jefe, Eleuterio ' +
+      'Ramírez, murió en la batalla. Chile lo recuperó en Tacna en 1880. El 27 de noviembre es en el Perú el ' +
+      'Día de la Infantería.',
     epilogue:
       'La quebrada queda en manos peruanas y se capturan cañones chilenos. La victoria no cambia el curso de la ' +
-      'guerra: la provincia se pierde y el ejército inicia una retirada por el desierto hacia Arica.',
+      'guerra: la provincia se pierde y esa misma noche el ejército inicia la retirada hacia Arica por la sierra: ' +
+      'unos veinte días de marcha.',
     sources: [
       { text: 'Batalla de Tarapacá (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Tarapac%C3%A1' },
       { text: 'Basadre, Historia de la República del Perú' },
@@ -522,23 +525,24 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m_miraflores: {
     briefing:
       'Lima, enero de 1881. Tras San Juan y Chorrillos, Nicolás de Piérola reúne la defensa en la línea de ' +
-      'reductos de Miraflores, levantada antes de la batalla. Muchos defensores son reservistas limeños; ' +
+      'reductos de Miraflores, levantada antes de San Juan. Muchos defensores son reservistas limeños; ' +
       'Cáceres manda el sector derecho, junto al mar.',
     context:
       'La defensa de Lima se libró en dos jornadas: San Juan y Chorrillos el 13 de enero de 1881, y Miraflores ' +
       'el 15 de enero. La línea de Miraflores, preparada antes del 13, tenía unos diez reductos a lo largo de ' +
       'unos 12 km, de la costa al río Surco. El 15, durante una tregua mediada por el cuerpo diplomático, se ' +
       'rompió el fuego hacia las 14:30 (cada bando culpa al otro); la división de Pedro Lagos atacó desde ' +
-      'Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió y hacia las 17:15 Piérola ' +
-      'disolvió el ejército y marchó al interior. Cáceres, herido, se ocultó en Lima y salió en secreto a la ' +
-      'sierra semanas después. Lima fue ocupada el 17 de enero. El saqueo de Chorrillos y la ocupación de la ' +
-      'capital se narran con sobriedad, sin escenificarlos.',
+      'Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió al caer la tarde; Piérola ' +
+      'dejó el campo rumbo a la sierra y el ejército se dispersó. Cáceres, herido, se ocultó en Lima y salió en ' +
+      'secreto a la sierra en abril. Tras la batalla del 13, Chorrillos fue saqueado e incendiado por tropa ' +
+      'chilena fuera de control; Barranco ardió el 14 y Miraflores después del 15. Lima, entregada por su ' +
+      'alcalde Rufino Torrico, fue ocupada el 17 de enero.',
     didYouKnow:
-      'Cáceres no salió de Miraflores hacia la sierra: herido, se escondió en Lima y escapó semanas después; ' +
-      'en abril de 1881 ya era jefe político y militar del centro, donde organizó la campaña de la Breña.',
+      'Cáceres no salió de Miraflores hacia la sierra: herido, se escondió en Lima y escapó en abril de 1881; ' +
+      'a fines de ese mes ya era jefe político y militar del centro, donde organizó la campaña de la Breña.',
     epilogue:
       'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; ' +
-      'semanas después escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 ' +
+      'tres meses después, en abril, escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 ' +
       'de enero.',
     sources: [
       { text: 'Batalla de Miraflores (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Miraflores' },
@@ -551,23 +555,27 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_brena: {
     briefing:
-      'Valle del Mantaro, 1882. Tras la caída de Lima, Andrés A. Cáceres organiza la resistencia en la sierra ' +
+      'Valle del Mantaro, 1882. Tras la caída de Lima, Andrés A. Cáceres sostiene la resistencia en la sierra ' +
       'central con comunidades campesinas, emboscadas y galgas, y en julio lanza su ofensiva contra las ' +
       'guarniciones chilenas del valle: Marcavalle, Pucará y Concepción.',
     context:
       'La Campaña de la Breña (1881–1883) fue una guerra de guerrillas en la sierra central y el norte del Perú. ' +
       'Cáceres combinó columnas móviles, apoyo campesino e indígena y emboscadas con galgas. En la ofensiva de ' +
-      'julio de 1882 atacó Marcavalle y Pucará (9 de julio) y Concepción (9–10 de julio), y los chilenos ' +
-      'evacuaron el valle del Mantaro. Cuando Miguel Iglesias, desde Montán (agosto de 1882), pidió la paz con ' +
-      'cesión territorial, Cáceres marchó al norte para impedirlo: en Huamachuco (La Libertad, 10 de julio de ' +
-      '1883) atacó el cerro Sazón, la munición se agotó y la caballería chilena rompió su línea; Cáceres escapó ' +
-      'a Ayacucho. El Tratado de Ancón (20 de octubre de 1883) cerró la guerra. La violencia contra combatientes ' +
-      'y civiles se narra sin convertirla en espectáculo.',
+      'julio de 1882 atacó Marcavalle y Pucará (9 de julio), mientras la columna de Juan Gastó y los guerrilleros ' +
+      'de Comas de Ambrosio Salazar tomaban Concepción (9–10 de julio). Allí murieron los 77 hombres de la ' +
+      'compañía del Chacabuco, con su capitán Ignacio Carrera Pinto; al día siguiente la división de Del Canto ' +
+      'incendió el pueblo en represalia. Los chilenos, que ya preparaban su retirada, evacuaron el valle ' +
+      'hostigados. Miguel Iglesias, desde Montán (agosto de 1882), pidió la paz con cesión territorial. En 1883, ' +
+      'perseguido por las divisiones de Lynch, Cáceres se retiró al norte para unirse a Recavarren y golpear a ' +
+      'la división de Gorostiaga, que sostenía a Iglesias: en Huamachuco (La Libertad, 10 de julio de 1883) ' +
+      'atacó el cerro Sazón, la munición se agotó y la caballería chilena rompió su línea; Cáceres escapó a ' +
+      'Ayacucho. Tras la batalla, Gorostiaga hizo fusilar a prisioneros y heridos, entre ellos el coronel ' +
+      'Leoncio Prado. El Tratado de Ancón (20 de octubre de 1883) cerró la guerra.',
     didYouKnow:
       'La Breña no fue una campaña de grandes batallas: fue una red de comunidades, pasos y emboscadas que ' +
       'mantuvo viva la resistencia después de la caída de Lima.',
     epilogue:
-      'Los chilenos evacúan el valle del Mantaro tras la ofensiva de julio de 1882. Un año después, en ' +
+      'Los chilenos evacúan el valle del Mantaro, hostigados, en julio de 1882. Un año después, en ' +
       'Huamachuco, los batallones de Cáceres suben el cerro Sazón, pero la munición se agota y la caballería ' +
       'chilena rompe la línea; Cáceres escapa a Ayacucho. La campaña no gana la guerra, pero sostiene la ' +
       'resistencia hasta el Tratado de Ancón, que Cáceres tardará meses en aceptar, y deja una memoria de ' +
@@ -647,25 +655,28 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m9_guerra_pacifico: {
     briefing:
-      'Arica, 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
-      'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae ese día.',
+      'Arica, 5 al 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
+      'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae el día 7.',
     context:
       'En la Guerra del Pacífico (1879–1883), nacida de la disputa por el salitre de Antofagasta y de la ' +
       'alianza defensiva peruano-boliviana de 1873, el Perú y Bolivia se enfrentaron a Chile. Al mando del monitor Huáscar, el contralmirante Miguel Grau contuvo con audaces correrías a una escuadra ' +
       'superior hasta caer en Angamos (8 de octubre de 1879). La derrota aliada en Tacna (26 de mayo de 1880) dejó ' +
-      'Arica aislada. En Arica, el parlamento de Juan José de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
+      'Arica aislada. En Arica, el parlamentario Juan de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
       'Bolognesi y sus jefes la rechazaron. El ingeniero Teodoro Elmore había minado los accesos antes de caer ' +
-      'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —planeado ' +
-      'por Baquedano y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +
-      'terminó en la cumbre del Morro, al sur de la ciudad. Bolognesi murió en la defensa y el monitor Manco ' +
-      'Cápac fue inutilizado.',
+      'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —ordenado ' +
+      'por Baquedano, planeado y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +
+      'terminó en la cumbre del Morro, al sur de la ciudad. Bolognesi murió en la defensa y su tripulación hundió ' +
+      'el monitor Manco Cápac para que no lo capturaran.',
     didYouKnow:
       'La frase «hasta quemar el último cartucho» la recoge Vicuña Mackenna (1881); el ingeniero Teodoro Elmore ' +
-      'minó los accesos a la plaza antes del asalto.',
+      'minó los accesos a la plaza; el 7 de junio casi ninguna mina detuvo el asalto, y las del Morro no ' +
+      'estallaron cuando se intentó volarlas.',
     epilogue:
       'La plaza cayó el 7 de junio de 1880. Bolognesi murió en el asalto, junto a Juan Guillermo More y Alfonso ' +
-      'Ugarte, y el Manco Cápac fue inutilizado para que no lo capturaran. La defensa quedó como símbolo de la ' +
-      'resistencia peruana; la guerra continuó hasta 1883.',
+      'Ugarte, y la tripulación del Manco Cápac lo hundió para que no lo capturaran. Murió cerca de la mitad de ' +
+      'la guarnición. Tras las voladuras de los fuertes, parte de la tropa asaltante no dio cuartel: las fuentes ' +
+      'chilenas lo atribuyen a la ira por las minas y las peruanas lo recuerdan como el repase de los heridos. ' +
+      'La defensa quedó como símbolo de la resistencia peruana; la guerra continuó hasta 1883.',
     sources: [
       { text: 'Sater, W. (2007). Andean Tragedy: Fighting the War of the Pacific, 1879–1884.' },
       { text: 'Vicuña Mackenna, B. (1881). Historia de la campaña de Tacna y Arica.' },

@@ -24,4 +24,15 @@ describe('unit cards', () => {
     expect(unitDisplayName(UnitKind.SOLDIER, CivId.REALISTAS, Era.REPUBLIC)).toBe('Infante realista');
     expect(unitDisplayName(UnitKind.RIFLEMAN, CivId.PATRIOTAS, Era.REPUBLIC)).toBe('Cazador');
   });
+
+  it('shows the War of the Pacific line as breech-loading infantry, not elite marksmen', () => {
+    for (const civ of [CivId.REPUBLIC, CivId.CHILE]) {
+      expect(unitDisplayName(UnitKind.RIFLEMAN, civ, Era.REPUBLIC), civ).not.toContain('Élite');
+      expect(unitDisplayDescription(UnitKind.RIFLEMAN, civ, Era.REPUBLIC), civ).toContain('fusil');
+      expect(unitDisplayDescription(UnitKind.SOLDIER, civ, Era.REPUBLIC), civ).toContain('bayoneta');
+      expect(unitDisplayDescription(UnitKind.ARTILLERY, civ, Era.REPUBLIC), civ).not.toContain('Asedio');
+    }
+    // «de la República» is Peru's name in the game: Chile's assault infantry must not carry it.
+    expect(unitDisplayDescription(UnitKind.SOLDIER, CivId.CHILE, Era.REPUBLIC)).not.toMatch(/Rep[uú]blica/);
+  });
 });

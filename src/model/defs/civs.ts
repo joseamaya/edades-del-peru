@@ -348,9 +348,14 @@ export const CIVS: CivDef[] = [
     colors: { primary: '#b03030', secondary: '#e8e8e8', accent: '#c8a040' },
     periods: [HistoricalPeriod.REPUBLIC, HistoricalPeriod.CONTEMPORARY],
     geography: 'coast',
-    bonuses: ['Defensa del puerto: fortificaciones', 'Marina: unidades navales', 'Logística republicana'],
+    bonuses: [
+      'Defensa de plazas: fortificaciones',
+      'Guarnición: +10 % de armadura',
+      'Instrucción: adiestramiento más rápido',
+    ],
     effects: { armor: 0.1, training: 0.1 },
-    description: 'La República del Perú. Del guano y el salitre a la defensa de su litoral en la Guerra del Pacífico.',
+    description:
+      'La República del Perú. Del guano y el salitre a la defensa de su territorio en la Guerra del Pacífico.',
   },
   {
     id: CivId.CHILE,
@@ -360,7 +365,7 @@ export const CIVS: CivDef[] = [
     colors: { primary: '#1f3a6a', secondary: '#e8e8e8', accent: '#c8302a' },
     periods: [HistoricalPeriod.REPUBLIC],
     geography: 'coast',
-    bonuses: ['Escuadra blindada: unidades navales', 'Artillería pesada', 'Fuerzas expedicionarias'],
+    bonuses: ['Infantería veterana: +15 % de ataque', 'Artillería Krupp', 'Fuerzas expedicionarias: marcha más rápida'],
     effects: { attack: 0.15, speed: 0.05 },
     description: 'La escuadra y el ejército de Chile durante la Guerra del Pacífico (1879–1883).',
   },

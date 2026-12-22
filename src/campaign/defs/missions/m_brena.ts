@@ -6,7 +6,9 @@ import { BRENA_ACOPIO_FRONT, BRENA_GALGAS_REAR } from '../../../model/defs/brena
 
 // La Breña: the Mantaro communities, the ambush pass and the July 1882 offensive on the Chilean garrisons of
 // the valley. Huamachuco (La Libertad, 1883) is ~540 km north and is told in the epilogue, not placed here.
-// North-south order on the map follows the valley: Concepción (north), Marcavalle, Pucará (south).
+// North to south the valley runs Concepción, Huancayo, Pucará, Marcavalle. The three network nodes are
+// communities that rose in 1882 (Sicaya, Chupaca, Comas); Pucará and Marcavalle were Chilean outposts on the
+// southern road and are only labelled.
 const BRENA_CAMP = { x: 0.35, z: 0.63 } as const;
 const BRENA_ENEMY = { x: 0.772, z: 0.37 } as const;
 const BRENA_COMMUNITY_1 = { x: 0.28, z: 0.46 } as const;
@@ -35,10 +37,10 @@ export const mBrena: MissionDef = {
   title: 'El brujo de los Andes',
   subtitle: 'Valle del Mantaro · 1882',
   history:
-    'Tras la caída de Lima (1881), Andrés A. Cáceres organiza la resistencia en la sierra central. La campaña de la Breña combina guerrillas, comunidades campesinas, emboscadas y galgas contra las columnas chilenas que ocupan el valle del Mantaro.\n' +
-    'En julio de 1882 Cáceres lanza su ofensiva: el 9 de julio ataca Marcavalle y Pucará, y entre el 9 y el 10 cae la guarnición chilena de Concepción. Los chilenos evacúan el valle. Un año después la campaña terminará en Huamachuco, en el norte.',
+    'Tras la caída de Lima (1881), Andrés A. Cáceres sostiene la resistencia en la sierra central. La campaña de la Breña combina guerrillas, comunidades campesinas, emboscadas y galgas contra las columnas chilenas que ocupan el valle del Mantaro.\n' +
+    'En julio de 1882 Cáceres lanza su ofensiva: el 9 de julio ataca Marcavalle y Pucará, y entre el 9 y el 10 la columna de Juan Gastó y los guerrilleros de Comas toman Concepción. La división chilena, que ya preparaba su retirada, evacúa el valle hostigada. Un año después la campaña terminará en Huamachuco, en el norte.',
   victory:
-    'La ofensiva de julio de 1882 obliga a los chilenos a evacuar el valle del Mantaro. Un año después, Cáceres marcha al norte contra Miguel Iglesias, que desde Montán pide la paz con cesión territorial; en Huamachuco (10 de julio de 1883) lo derrota la división chilena de Alejandro Gorostiaga, y escapa a Ayacucho. El Tratado de Ancón cierra la guerra en octubre, y Cáceres tardará meses en aceptarlo. Los fusilamientos de Huamachuco se recuerdan sin convertirlos en espectáculo.',
+    'Diezmada por el tifus y las guerrillas, la división chilena ya preparaba su retirada; la ofensiva de julio de 1882 la convierte en una evacuación hostigada del valle del Mantaro. Un año después, perseguido por las divisiones de Lynch, Cáceres se retira al norte para unirse a Recavarren y golpear a la división de Alejandro Gorostiaga, que sostiene a Miguel Iglesias; en Huamachuco (10 de julio de 1883) Gorostiaga derrota a Cáceres, que escapa a Ayacucho. Tras la batalla, Gorostiaga hace fusilar a prisioneros y heridos, entre ellos el coronel Leoncio Prado. El Tratado de Ancón cierra la guerra en octubre, y Cáceres tardará meses en aceptarlo.',
   defeat:
     'La red de comunidades se deshace y Cáceres cae antes de la ofensiva. La resistencia de la Breña queda sin jefe y sin capacidad de prolongar la guerra.',
   outcome: 'resistencia',
@@ -54,8 +56,12 @@ export const mBrena: MissionDef = {
   layout: {
     labels: [
       { text: 'Valle del Mantaro', x: BRENA_CAMP.x, z: BRENA_CAMP.z, kind: 'region' },
-      { text: 'Pucará', x: BRENA_COMMUNITY_2.x, z: BRENA_COMMUNITY_2.z, kind: 'region' },
-      { text: 'Marcavalle', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, kind: 'region' },
+      { text: 'Sicaya', x: BRENA_COMMUNITY_1.x, z: BRENA_COMMUNITY_1.z, kind: 'region' },
+      { text: 'Chupaca', x: BRENA_COMMUNITY_2.x, z: BRENA_COMMUNITY_2.z, kind: 'region' },
+      { text: 'Comas', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, kind: 'region' },
+      { text: 'Huancayo', x: BRENA_HUANCAYO_ROAD.x, z: BRENA_HUANCAYO_ROAD.z, kind: 'region' },
+      { text: 'Pucará', x: 0.46, z: 0.7, kind: 'region' },
+      { text: 'Marcavalle', x: 0.4, z: 0.76, kind: 'region' },
       { text: 'Concepción', x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, kind: 'region' },
       { text: 'Río Mantaro', x: 0.54, z: 0.24, kind: 'region' },
       { text: 'Camino a Ayacucho', x: BRENA_AYACUCHO.x, z: BRENA_AYACUCHO.z, kind: 'region' },
@@ -67,7 +73,7 @@ export const mBrena: MissionDef = {
     terrain: {
       flats: [
         { name: 'Valle del Mantaro', x: BRENA_CAMP.x, z: BRENA_CAMP.z, rx: 0.16, rz: 0.12 },
-        { name: 'Paso de Marcavalle', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, rx: 0.12, rz: 0.1 },
+        { name: 'Alturas de Comas', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, rx: 0.12, rz: 0.1 },
         { name: 'Concepción', x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, rx: 0.12, rz: 0.1 },
       ],
     },
@@ -129,8 +135,9 @@ export const mBrena: MissionDef = {
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 4 },
       { kind: UnitKind.REPUBLICA_DEFENSOR, dx: 8, dz: 0, count: 16 },
       { kind: UnitKind.RIFLEMAN, dx: 10, dz: 2, count: 8 },
-      { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 6 },
-      { kind: UnitKind.HUSSAR, dx: 14, dz: 0, count: 4 },
+      // The Ejército del Centro had very little horse: an escort. The rest are the communities' rejoneros.
+      { kind: UnitKind.CAVALRY, dx: 12, dz: -2, count: 3 },
+      { kind: UnitKind.SOLDIER, dx: 14, dz: 0, count: 7 },
       { kind: UnitKind.ARTILLERY, dx: 6, dz: 8, count: 1 },
       { kind: UnitKind.RIFLEMAN, dx: 6, dz: 0, count: 1, tag: 'caceres' },
     ],
@@ -150,8 +157,8 @@ export const mBrena: MissionDef = {
     {
       kicker: 'Sierra central · 1882',
       title: 'La Breña',
-      text: 'Tras la caída de Lima, Cáceres organiza la resistencia en el valle del Mantaro. Las comunidades campesinas aportan guerrilleros, alimentos y conocimiento del terreno.',
-      seconds: 9,
+      text: 'Tras la caída de Lima, Cáceres sostiene la guerra en la sierra central. En 1882 las comunidades del Mantaro se alzan contra las requisas chilenas y se suman a su ejército.',
+      seconds: 11,
       source: 'docs/historia/campanas/brena.md',
       image: 'media/brena/cine-mantaro.webp',
       motion: 'push',
@@ -170,13 +177,13 @@ export const mBrena: MissionDef = {
           {
             x: brenaWorld(BRENA_COMMUNITY_2).x,
             z: brenaWorld(BRENA_COMMUNITY_2).z + 7,
-            label: 'Pucará',
+            label: 'Chupaca',
             side: 'place',
           },
           {
             x: brenaWorld(BRENA_COMMUNITY_3).x - 4,
             z: brenaWorld(BRENA_COMMUNITY_3).z - 7,
-            label: 'Marcavalle',
+            label: 'Comas',
             side: 'place',
           },
           {
@@ -220,8 +227,8 @@ export const mBrena: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'La red de la sierra',
-      text: 'Cáceres manda la resistencia. Organiza la red de comunidades, embosca a la columna chilena en el paso y prepara la ofensiva contra las guarniciones del valle. Mantén con vida a tu jefe.',
-      seconds: 11,
+      text: 'Cáceres manda la resistencia. Suma a la red a las comunidades alzadas, embosca a la columna chilena en el paso y prepara la ofensiva contra las guarniciones del valle. Mantén con vida a tu jefe.',
+      seconds: 12,
       source: 'docs/historia/campanas/brena.md',
       image: 'media/brena/cine-paso.webp',
       motion: 'pan-left',
@@ -247,20 +254,33 @@ export const mBrena: MissionDef = {
     BuildingKind.ARSENAL,
     BuildingKind.STABLE,
     BuildingKind.FORTRESS,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
     BuildingKind.TOWER,
-    BuildingKind.MARKET,
   ],
-  allowedTechs: ['irrigation_canal', 'rifle_drill', 'shock_cavalry', 'hunters', 'republica_puerto'],
+  allowedTechs: ['rifle_drill', 'shock_cavalry', 'hunters'],
   buildingNames: {
+    [BuildingKind.CENTER]: 'Cuartel general',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
-    [BuildingKind.FARM]: 'Andén',
+    [BuildingKind.TOWER]: 'Vigía',
   },
-  // The Breña was fought by the Mantaro communities' guerrillas, not by the Arica garrison. The one
-  // captured piece is scripted; there is no artillery workshop in the valley.
-  unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Guerrillero de la Breña' },
+  // Two forces fought the Breña: Cáceres's regular battalions, with rifles, and the Mantaro communities'
+  // guerrillas, with rejón and sling. The one mountain gun is scripted; there is no workshop in the valley.
+  unitNames: {
+    [UnitKind.REPUBLICA_DEFENSOR]: 'Infante del Ejército del Centro',
+    [UnitKind.SOLDIER]: 'Rejonero',
+    [UnitKind.ARTILLERY]: 'Cañón de montaña',
+  },
+  unitDescriptions: {
+    [UnitKind.REPUBLICA_DEFENSOR]:
+      'Soldado de los batallones de Cáceres —Tarapacá, Zepita, Junín—, con fusil de retrocarga.',
+    [UnitKind.SOLDIER]:
+      'Comunero del Mantaro con rejón, la lanza de las guerrillas; carga cuando el enemigo se desordena.',
+    [UnitKind.ARTILLERY]: 'Pieza de montaña del Ejército del Centro, llevada a lomo de mula.',
+  },
+  commanderNotes: {
+    caceres:
+      'Mandó en persona en Marcavalle y Pucará; Concepción la tomaron Gastó y los guerrilleros de Comas. No lo lleves al asalto: si cae, la misión se pierde.',
+  },
   objectives: [
     {
       id: 'a1_comunidades',
@@ -273,7 +293,7 @@ export const mBrena: MissionDef = {
         { dx: BRENA_COMMUNITY_3.x * 256, dz: BRENA_COMMUNITY_3.z * 256 },
       ],
       radius: 14,
-      title: 'Acto I · Organiza la red de comunidades del Mantaro',
+      title: 'Acto I · Suma a la red a las comunidades alzadas del Mantaro',
     },
     {
       id: 'a2_piedra',
@@ -388,7 +408,7 @@ export const mBrena: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—No podemos vencer a un ejército en campo abierto. Seamos el terreno: comunidades, pasos y galgas. Que Chile no pueda dormir en la sierra.',
+          text: '—Todavía no podemos buscarlos en campo abierto. Seamos el terreno: comunidades, pasos y galgas. Que Chile no pueda dormir en la sierra.',
         },
       ],
     },
@@ -465,7 +485,7 @@ export const mBrena: MissionDef = {
           kicker: 'Acto III · 9 de julio de 1882',
           title: 'La ofensiva de julio',
           image: 'media/brena/intro-huamachuco.webp',
-          text: 'Cáceres pasa a la ofensiva contra las guarniciones chilenas del valle: Marcavalle y Pucará son atacadas el 9 de julio, y la guarnición de Concepción, al norte, resiste hasta el día siguiente.',
+          text: 'Cáceres ataca Marcavalle y Pucará el 9 de julio. Al norte, la columna de Juan Gastó y los guerrilleros de Comas de Ambrosio Salazar cercan a la guarnición de Concepción, que resiste hasta el día siguiente.',
         },
         { type: 'objective', objectiveId: 'a3_concepcion', state: 'activate', announce: true },
         {
@@ -494,7 +514,7 @@ export const mBrena: MissionDef = {
           kicker: 'Acto IV · 10 de julio de 1882',
           title: 'El acopio',
           image: 'media/brena/intro-acopio.webp',
-          text: 'Concepción ha caído y los chilenos evacúan el valle hacia La Oroya. Las comunidades traen sus víveres: llévalos al acopio, arma las cargas y que las montoneras no les den respiro.',
+          text: 'Concepción ha caído y la división de Del Canto apura su retirada del valle hacia La Oroya. Las comunidades traen sus víveres: llévalos al acopio, arma las cargas y que las montoneras no les den respiro.',
         },
         { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
         { type: 'camera', pos: ACOPIO, seconds: 2.5 },

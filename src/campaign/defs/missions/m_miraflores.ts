@@ -39,7 +39,7 @@ export const mMiraflores: MissionDef = {
     'En enero de 1881 el ejército chileno avanza sobre Lima. Tras la derrota de San Juan y Chorrillos (13 de enero), Nicolás de Piérola reúne lo que queda del ejército en la línea de reductos de Miraflores, levantada antes de la batalla, con reservistas limeños y tropas de Cáceres.\n' +
     'El 15 de enero, en plena tregua, se rompe el fuego. La misión no pide ganar la guerra: pide sostener los reductos de la derecha el mayor tiempo posible y poner a salvo a Cáceres cuando la línea ceda.',
   victory:
-    'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; semanas después escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 de enero.',
+    'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; tres meses después, en abril, escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 de enero.',
   defeat:
     'La línea se rompe y Cáceres cae o es capturado en el campo. La resistencia de la sierra pierde al jefe que habría de organizarla.',
   outcome: 'retirada',
@@ -58,6 +58,8 @@ export const mMiraflores: MissionDef = {
       { text: 'Miraflores', x: MIRAFLORES_LINE.x / 256, z: MIRAFLORES_LINE.z / 256, kind: 'region' },
       { text: 'San Juan', x: MIRAFLORES_SAN_JUAN.x / 256, z: MIRAFLORES_SAN_JUAN.z / 256, kind: 'region' },
       { text: 'Chorrillos', x: MIRAFLORES_CHORRILLOS.x / 256, z: MIRAFLORES_CHORRILLOS.z / 256, kind: 'region' },
+      // Barranco lies between Chorrillos and the line: Lagos's division attacked from it.
+      { text: 'Barranco', x: 66 / 256, z: 204 / 256, kind: 'region' },
       { text: 'Camino a la sierra', x: MIRAFLORES_SIERRA.x / 256, z: MIRAFLORES_SIERRA.z / 256, kind: 'region' },
     ],
     base: { x: MIRAFLORES_CAMP.x / 256, z: MIRAFLORES_CAMP.z / 256 },
@@ -136,8 +138,8 @@ export const mMiraflores: MissionDef = {
     {
       kicker: 'Lima · enero de 1881',
       title: 'La defensa de Lima',
-      text: 'Tras San Juan y Chorrillos, Piérola reúne la defensa en Miraflores. La línea de diez reductos, levantada antes de la batalla, cruza el sur de Lima desde la costa; muchos defensores son reservistas de la ciudad.',
-      seconds: 12,
+      text: 'Tras San Juan y Chorrillos, Piérola reúne la defensa en Miraflores. La línea de reductos, unos diez trazados antes de San Juan y no todos acabados, cierra el camino a Lima desde la costa; muchos defensores son reservistas de la ciudad.',
+      seconds: 14,
       source: 'docs/historia/campanas/miraflores.md',
       image: 'media/miraflores/cine-lima.webp',
       motion: 'push',
@@ -197,8 +199,8 @@ export const mMiraflores: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén la línea',
-      text: 'Cáceres manda el sector derecho, junto al mar. Refuerza los reductos durante la tregua del 14, sostén la línea con los reservistas y mantén con vida a Cáceres.',
-      seconds: 10,
+      text: 'Cáceres manda el sector derecho, junto al mar. Refuerza los reductos en la pausa del 14, mientras se parlamenta, sostén la línea con los reservistas y mantén con vida a Cáceres.',
+      seconds: 11,
       source: 'docs/historia/campanas/miraflores.md',
       image: 'media/miraflores/cine-linea.webp',
       motion: 'pan-left',
@@ -227,20 +229,26 @@ export const mMiraflores: MissionDef = {
     // The redoubt line historically had guns; the workshop is what lets the player replace them.
     BuildingKind.FACTORY,
     BuildingKind.FORTRESS,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
-    BuildingKind.TOWER,
-    BuildingKind.MARKET,
   ],
-  allowedTechs: ['irrigation_canal', 'rifle_drill', 'shock_cavalry', 'siege_engines', 'hunters', 'republica_puerto'],
+  allowedTechs: ['rifle_drill', 'shock_cavalry', 'siege_engines', 'hunters'],
   buildingNames: {
+    [BuildingKind.CENTER]: 'Cuartel general',
     [BuildingKind.FORTRESS]: 'Reducto',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
   // The Miraflores line was earth-and-fascine fieldwork with guns, not a stone castle (asset audit P1-2).
   buildingModels: { [BuildingKind.FORTRESS]: { type: 'redoubt_1881', scale: 1.06 } },
   // The Miraflores line was held by limeño reservists, not by the Arica garrison.
-  unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Reservista de Miraflores' },
+  unitNames: {
+    [UnitKind.REPUBLICA_DEFENSOR]: 'Reservista de Miraflores',
+    [UnitKind.RIFLEMAN]: 'Infante de línea',
+  },
+  unitDescriptions: {
+    [UnitKind.REPUBLICA_DEFENSOR]:
+      'Vecino de Lima encuadrado en los batallones de la Reserva: comerciantes, abogados, estudiantes y artesanos con fusil, que guarnecen los reductos.',
+    [UnitKind.RIFLEMAN]: 'Infantería de línea con fusil de retrocarga: los restos del ejército de San Juan.',
+  },
+  commanderRoles: { caceres: 'Perú · Defensa de Lima' },
   objectives: [
     {
       id: 'a1_reductos',
@@ -388,7 +396,7 @@ export const mMiraflores: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 7,
-          text: '—La fajina está en la obra. Que los reservistas cierren la trinchera; la escuadra vigila la costa.',
+          text: '—La fajina está en la obra. Que los reservistas cierren la trinchera; la escuadra chilena tiene la costa a tiro.',
         },
         { type: 'objective', objectiveId: 'a2_trinchera', state: 'activate', announce: true },
       ],
@@ -460,7 +468,7 @@ export const mMiraflores: MissionDef = {
           radius: 12,
           target: { dx: MIRAFLORES_LINE.x, dz: MIRAFLORES_LINE.z },
         },
-        { type: 'dialogue', text: 'La caballería chilena persigue a los dispersos de la línea.' },
+        { type: 'dialogue', text: 'La caballería chilena carga sobre los dispersos; las tapias y la noche la frenan.' },
         { type: 'camera', pos: AMBULANCIA, seconds: 2.5 },
       ],
     },

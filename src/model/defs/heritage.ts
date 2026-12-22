@@ -824,7 +824,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'La obra entre los reductos 1 y 2, en el sector de Cáceres junto al mar',
     summary:
-      'La línea de Miraflores era una cadena de reductos de tierra y fajina levantada antes de la batalla de San Juan. Durante la tregua del 14 de enero de 1881 los reservistas limeños y las tropas de Cáceres la guarnecieron de nuevo. La trinchera que el juego levanta entre dos reductos es una reconstrucción inferida.',
+      'La línea de Miraflores era una cadena de reductos de tierra y fajina levantada antes de la batalla de San Juan. En la pausa del 14 y la tregua del 15 de enero de 1881 los reservistas limeños y las tropas de Cáceres la guarnecieron de nuevo. La trinchera que el juego levanta entre dos reductos es una reconstrucción inferida.',
     confidence: 'reductos de tierra y fajina y tregua documentados; la trinchera es inferida',
     citation: 'Basadre, t. VIII; Sater 2007; Cáceres, Memorias',
     sources: ['docs/historia/campanas/miraflores.md'],
@@ -835,7 +835,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'Los heridos de la línea, en el camino de vuelta a Lima',
     summary:
-      'Al caer la tarde del 15 de enero de 1881 la línea cedió y Piérola disolvió el ejército. Cáceres, herido en el sector derecho, fue llevado de vuelta a Lima, donde se ocultó antes de salir a la sierra. Esta ambulancia en el camino de Lima, con sus carpas y sus víveres, es una reconstrucción inferida.',
+      'Al caer la tarde del 15 de enero de 1881 la línea cedió y el ejército se dispersó. Cáceres, herido en el sector derecho, fue llevado de vuelta a Lima, donde se ocultó antes de salir a la sierra. La ambulancia donde lo curaron y ocultaron estaba en San Pedro, en Lima (Memorias); esta, en el camino, con sus carpas y sus víveres, es una reconstrucción inferida.',
     confidence: 'herida y retirada de Cáceres documentadas; la ambulancia es inferida',
     citation: 'Cáceres, Memorias; Basadre, t. VIII; Sater 2007',
     sources: ['docs/historia/campanas/miraflores.md'],
@@ -846,7 +846,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'Las piedras amontonadas sobre el paso para la emboscada',
     summary:
-      'En la campaña de la Breña (1881–1883) las montoneras y las comunidades del Mantaro emboscaron a las columnas chilenas en los pasos de la sierra, a menudo haciendo rodar galgas, grandes piedras, desde las laderas. Las galgas y las emboscadas están documentadas; este parapeto y su lugar sobre el paso son una reconstrucción inferida.',
+      'En la campaña de la Breña (1881–1883) las montoneras y las comunidades del Mantaro emboscaron a las columnas chilenas en los pasos de la sierra, a menudo haciendo rodar galgas, grandes piedras, desde las laderas. La más recordada fue la de Sierralumi (2 de marzo de 1882), obra de los comuneros de Comas. Las galgas y las emboscadas están documentadas; este parapeto y su lugar sobre el paso son una reconstrucción inferida.',
     confidence: 'galgas y emboscadas documentadas; el parapeto es inferido',
     citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
     sources: ['docs/historia/campanas/brena.md'],
@@ -857,7 +857,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'Los víveres de las comunidades para las montoneras',
     summary:
-      'El ejército de Cáceres en la sierra central vivía del apoyo de las comunidades campesinas, que le daban víveres, bestias y combatientes. En julio de 1882, tras la caída de Concepción, los chilenos evacuaron el valle del Mantaro y las montoneras los hostigaron. Este depósito al sur de Concepción es una reconstrucción inferida.',
+      'El ejército de Cáceres en la sierra central vivía del apoyo de las comunidades campesinas, que le daban víveres, bestias y combatientes. En julio de 1882 los chilenos evacuaron el valle del Mantaro, hostigados por las montoneras. Este depósito al sur de Concepción es una reconstrucción inferida.',
     confidence: 'apoyo de las comunidades y evacuación documentados; el depósito es inferido',
     citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
     sources: ['docs/historia/campanas/brena.md'],
@@ -868,7 +868,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'La Ciudadela y el fuerte Este, sobre las alturas al este de Arica',
     summary:
-      'Arica se defendía con fuertes de tierra sobre las alturas del este, la Ciudadela y el fuerte Este, frente al valle de Azapa por donde llegó el ejército chileno, y con el campo minado que dispuso Teodoro Elmore. El 7 de junio de 1880 fueron los primeros en caer. Los fuertes están documentados; el trazado de sus parapetos en el juego es una reconstrucción inferida.',
+      'Arica se defendía con fuertes de tierra sobre las alturas del este, la Ciudadela y el fuerte Este, frente al valle de Azapa, desde donde atacó el ejército chileno, y con el campo minado que dispuso Teodoro Elmore. El 7 de junio de 1880 fueron los primeros en caer. Los fuertes están documentados; el trazado de sus parapetos en el juego es una reconstrucción inferida.',
     confidence: 'fuertes documentados; los parapetos son inferidos',
     citation: 'Basadre; Sater 2007; Batalla de Arica (bibliografía)',
     sources: ['docs/historia/campanas/guerra_del_pacifico.md'],
@@ -879,7 +879,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'La última línea en la cumbre del Morro',
     summary:
-      'El Morro de Arica tenía baterías en su cumbre. Tras la caída de los fuertes del Este, Bolognesi, More y los últimos defensores se replegaron a la cumbre, donde cayeron el 7 de junio de 1880. El parapeto que el juego levanta la noche anterior es una reconstrucción inferida.',
+      'El Morro de Arica tenía baterías en su cumbre. Tras la caída de los fuertes del Este, Bolognesi y los últimos defensores se replegaron a la cumbre, donde More mandaba las baterías; allí cayeron el 7 de junio de 1880. El parapeto que el juego levanta la noche anterior es una reconstrucción inferida.',
     confidence: 'baterías y caída en el Morro documentadas; el parapeto es inferido',
     citation: 'Basadre; Sater 2007; Batalla de Arica (bibliografía)',
     sources: ['docs/historia/campanas/guerra_del_pacifico.md'],

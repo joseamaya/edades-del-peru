@@ -262,10 +262,10 @@ export const REPUBLICA_PROLOGUE: CinematicBeat[] = [
     source: 'docs/historia/propuestas/independencia-republica.md',
   },
   {
-    kicker: 'SIERRA CENTRAL · 1882–1883',
+    kicker: 'SIERRA CENTRAL · 1881–1883',
     title: 'La Breña',
-    text: 'En la sierra central, la resistencia se organiza en montoneras y columnas móviles. Andrés A. Cáceres sostiene una campaña de desgaste hasta Huamachuco, en 1883.',
-    seconds: 8,
+    text: 'En la sierra central, la resistencia se organiza en montoneras y columnas móviles. Andrés A. Cáceres sostiene una campaña de desgaste hasta Huamachuco, en la sierra norte, en 1883.',
+    seconds: 10,
     source: 'docs/historia/propuestas/independencia-republica.md',
   },
 ];

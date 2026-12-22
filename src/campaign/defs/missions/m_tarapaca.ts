@@ -231,8 +231,8 @@ export const mTarapaca: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Sostén el pueblo',
-      text: 'Cáceres manda la 2.ª División a pie. Aguanta a la columna de Ramírez en el pueblo, retoma las alturas y mantén vivo al ejército: la quebrada se defiende con la línea que no se rompe.',
-      seconds: 12,
+      text: 'Cáceres manda la 2.ª División a pie. Aguanta a la columna de Ramírez en el pueblo, sube a tomar las alturas y mantén vivo al ejército: la quebrada se defiende con la línea que no se rompe.',
+      seconds: 13,
       source: 'docs/historia/campanas/tarapaca.md',
       image: 'media/tarapaca/cine-linea.webp',
       motion: 'pan-right',
@@ -243,12 +243,22 @@ export const mTarapaca: MissionDef = {
   // No settlement construction and no research: the mission is a single-day battle, not a founding scenario.
   allowedBuildings: [],
   allowedTechs: [],
-  buildingNames: { [BuildingKind.FORTRESS]: 'Fortín' },
-  unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Tarapacá' },
+  buildingNames: { [BuildingKind.CENTER]: 'Cuartel general', [BuildingKind.FORTRESS]: 'Fortín' },
+  unitNames: {
+    [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Tarapacá',
+    [UnitKind.SOLDIER]: 'Infante a la bayoneta',
+    [UnitKind.WORKER]: 'Arriero',
+    [UnitKind.ARTILLERY]: 'Cañón Krupp',
+  },
+  unitDescriptions: {
+    [UnitKind.SOLDIER]: 'Infantería del Zepita y el 2 de Mayo que carga a la bayoneta: así se tomaron los Krupp.',
+    [UnitKind.WORKER]: 'Arrieros y rabonas del tren del ejército: cargan los víveres, cocinan y arman las cargas.',
+    [UnitKind.ARTILLERY]: 'Pieza de montaña Krupp de retrocarga, tomada a la columna de Santa Cruz.',
+  },
   // His division opened the battle on the heights; in the game he is kept behind the line, because the
   // mission is lost if he falls.
   commanderNotes: {
-    buendia: 'Mando general · no en el campo',
+    buendia: 'General en jefe · dirige la defensa del pueblo; no es una unidad del mapa',
     caceres:
       'Su división abrió el combate en las alturas; aquí manda desde la retaguardia: no lo lleves al asalto. Si cae, la misión se pierde.',
   },
@@ -276,7 +286,7 @@ export const mTarapaca: MissionDef = {
       clearRadius: 30,
       hidden: true,
       requires: 'a1_pueblo',
-      title: 'Acto II · Reconquista las alturas de la quebrada',
+      title: 'Acto II · Toma las alturas de la quebrada',
     },
     {
       id: 'a2_pachica',
@@ -312,7 +322,7 @@ export const mTarapaca: MissionDef = {
       afterPhase: 'rancho',
       hidden: true,
       requires: 'a3_viveres',
-      title: 'Acto III · Levanta el rancho: mantén obreros en las raciones',
+      title: 'Acto III · Levanta el rancho: mantén arrieros en las raciones',
     },
     {
       id: 'a3_resistir',
@@ -323,7 +333,7 @@ export const mTarapaca: MissionDef = {
       minUnits: 4,
       hidden: true,
       requires: 'a3_rancho',
-      title: 'Acto III · Sostén las alturas hasta la retirada chilena',
+      title: 'Acto III · Domina las alturas hasta que Chile se retire a la pampa',
     },
     // --- Act IV: the retreat ---
     {
@@ -350,7 +360,7 @@ export const mTarapaca: MissionDef = {
       afterPhase: 'convoy',
       hidden: true,
       requires: 'a4_viveres',
-      title: 'Acto IV · Arma el convoy: mantén obreros en las cargas',
+      title: 'Acto IV · Arma el convoy: mantén arrieros en las cargas',
     },
     {
       id: 'a4_retirada',
@@ -414,7 +424,7 @@ export const mTarapaca: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 8,
-          text: '—La columna de Pachica ha llegado. Refuerza la línea y aprovecha para recuperar las alturas.',
+          text: '—Pachica está avisada: su vanguardia ya está aquí, y Herrera y Dávila vienen en marcha. Toma las alturas mientras llegan.',
         },
         {
           type: 'reinforce',
@@ -433,9 +443,9 @@ export const mTarapaca: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Las alturas',
-          title: 'Tres columnas',
+          title: 'Los Krupp de Santa Cruz',
           image: 'media/tarapaca/intro-alturas.webp',
-          text: 'En las alturas, la columna de Santa Cruz emplaza sus cañones Krupp. La división de Cáceres —batallones Zepita y 2 de Mayo— sube a tomarlos; desde Pachica llegan las divisiones de Herrera y Dávila.',
+          text: 'En las alturas, la columna de Santa Cruz emplaza sus cañones Krupp. La división de Cáceres —batallones Zepita y 2 de Mayo— sube a tomarlos. A Pachica sale un propio para llamar a las divisiones de Herrera y Dávila.',
         },
         { type: 'objective', objectiveId: 'a2_alturas', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_pachica', state: 'activate' },
@@ -454,15 +464,6 @@ export const mTarapaca: MissionDef = {
           radius: 7,
           target: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
         },
-        {
-          // The Pachica column reached the field during the battle, not only through the optional link.
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.REPUBLICA_DEFENSOR, count: 8 }],
-          formation: 'open',
-          pos: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
-          radius: 8,
-        },
       ],
     },
     {
@@ -475,7 +476,7 @@ export const mTarapaca: MissionDef = {
           kicker: 'Acto III · Mediodía',
           title: 'La pausa',
           image: 'media/tarapaca/intro-rancho.webp',
-          text: 'Las alturas y los cañones Krupp quedan en manos peruanas. Al mediodía el combate se detiene: los dos ejércitos están agotados. Lleva comida al rancho del oasis y que la tropa coma antes de que Chile vuelva a atacar por la tarde.',
+          text: 'Las alturas y los cañones Krupp quedan en manos peruanas. Al mediodía el combate se detiene: los dos ejércitos están agotados y los chilenos bajan a beber a la quebrada. En el juego, lleva comida al rancho del oasis y que la tropa coma antes de volver al combate por la tarde.',
         },
         { type: 'objective', objectiveId: 'a3_viveres', state: 'activate', announce: true },
         {
@@ -510,7 +511,17 @@ export const mTarapaca: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 8,
-          text: '—Por la tarde Chile vuelve con refuerzos. En el pueblo cae Eleuterio Ramírez; nosotros sostenemos las alturas.',
+          text: '—Herrera y Dávila han llegado de Pachica. Los chilenos beben y descansan en la quebrada, creyendo ganada la jornada: volvemos al ataque.',
+        },
+        {
+          // The Pachica divisions (Herrera, Dávila) were called when the battle opened and fought in the
+          // afternoon: the Peruvian side was the reinforced one.
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.REPUBLICA_DEFENSOR, count: 12 }],
+          formation: 'open',
+          pos: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
+          radius: 8,
         },
         { type: 'objective', objectiveId: 'a3_resistir', state: 'activate', announce: true },
         {
@@ -541,7 +552,7 @@ export const mTarapaca: MissionDef = {
           kicker: 'Acto IV · Noche del 27 de noviembre',
           title: 'La retirada',
           image: 'media/tarapaca/intro-convoy.webp',
-          text: 'La quebrada es peruana, pero la provincia no: el ejército no tiene con qué sostenerla. Esa misma noche emprende la retirada hacia Arica por la sierra, veinte días de marcha. Lleva víveres al convoy y arma las cargas.',
+          text: 'La quebrada es peruana, pero la provincia no: el ejército no tiene con qué sostenerla. Eleuterio Ramírez ha muerto en el pueblo y los cañones tomados se entierran por falta de mulas. Esa misma noche emprende la retirada hacia Arica por la sierra, veinte días de marcha. Lleva víveres al convoy y arma las cargas.',
         },
         { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
         { type: 'camera', pos: CONVOY, seconds: 2.5 },
@@ -569,7 +580,7 @@ export const mTarapaca: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—La quebrada es nuestra, pero la provincia no. Recojan los cañones y emprendamos la retirada por la sierra: Arica nos espera.',
+          text: '—La quebrada es nuestra, pero la provincia no. No hay mulas para los cañones: que los entierren. El general ordena la retirada por la sierra.',
         },
         { type: 'objective', objectiveId: 'a4_retirada', state: 'activate', announce: true },
       ],

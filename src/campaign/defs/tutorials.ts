@@ -816,7 +816,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'parapetos',
-        text: 'Los parapetos se levantan con piedra: extráela con obreros, abre la ficha de los fuertes del Este en el mapa y entrégala. Después mantén obreros en la obra hasta que el parapeto esté en pie; comen mientras trabajan.',
+        text: 'Los parapetos se levantan con sacos y piedra: extráela con obreros, abre la ficha de los fuertes del Este en el mapa y entrégala. Después mantén obreros en la obra hasta que el parapeto esté en pie; comen mientras trabajan.',
         gateObjective: 'a1_piedra',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_fuertes' },
       },
@@ -864,7 +864,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'comunidades',
-        text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad marcada para sumarla a la red. Dan apoyo, comida y terreno.',
+        text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad alzada (Sicaya, Chupaca, Comas) para sumarla a la red. Dan apoyo, comida y terreno.',
         highlight: buildCard(BuildingKind.HOUSE),
         check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
       },

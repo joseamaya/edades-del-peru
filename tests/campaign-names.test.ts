@@ -17,7 +17,7 @@ describe('campaign unit names', () => {
   it('gives each republican mission its own force', () => {
     expect(m9GuerraPacifico.unitNames?.[DEFENSOR]).toBe('Defensor de Arica');
     expect(mMiraflores.unitNames?.[DEFENSOR]).toBe('Reservista de Miraflores');
-    expect(mBrena.unitNames?.[DEFENSOR]).toBe('Guerrillero de la Breña');
+    expect(mBrena.unitNames?.[DEFENSOR]).toBe('Infante del Ejército del Centro');
   });
 
   it('shows a named character by name, not by the unit kind', () => {

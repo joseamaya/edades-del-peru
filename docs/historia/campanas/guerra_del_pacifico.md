@@ -5,7 +5,11 @@
 - **Lugar**: litoral del Pacífico sur: **Iquique**, **Punta Angamos**, **Arica**; luego Lima (1881).
 - **Bandos**: **Perú** (aliado con Bolivia) vs **Chile**.
 - **Comandantes**:
-  - Perú: **Miguel Grau** (monitor **Huáscar**), **Francisco Bolognesi** (defensa de Arica).
+  - Perú: **Miguel Grau** (monitor **Huáscar**), **Francisco Bolognesi** (defensa de Arica), con
+    **Juan Guillermo More** (baterías del Morro), **Alfonso Ugarte** (8.ª división) y **José Joaquín Inclán**
+    (7.ª división).
+  - Chile en Arica: **Manuel Baquedano** (general en jefe, ordenó el asalto) y **Pedro Lagos** (lo planeó y
+    dirigió).
   - Chile: **Galvarino Riveros** (jefe de escuadra), **Juan José Latorre** (blindado _Cochrane_),
     **Arturo Prat** (corbeta _Esmeralda_).
 - **Contexto histórico**: guerra nacida de la disputa por el salitre de Antofagasta y de la alianza defensiva peruano-boliviana de 1873. La campaña marítima fue decisiva: Grau,
@@ -18,12 +22,12 @@
 - **Mapa**: `costa` con litoral y puerto.
 - **En el juego**: la misión representa la **defensa terrestre de Arica (7 de junio de 1880)**, no un combate
   naval. La campaña marítima de Grau y Angamos queda como contexto histórico; el juego no simula el Huáscar ni
-  la escuadra. La misión se juega en tres actos: el **rechazo al parlamento de Salvo** (5 de junio) y la
+  la escuadra. La misión se juega en cuatro actos: el **rechazo al parlamento de Salvo** (5 de junio) y la
   revisión de las minas que **Teodoro Elmore** había sembrado antes de caer prisionero (2 de junio); el
   **bombardeo** de tierra y mar (5 y 6 de junio), sosteniendo los **fuertes del Este**; y el **asalto final**
   del 7 de junio, que entra desde el este y termina en la **cumbre del Morro de Arica**, al sur de la ciudad,
-  donde cayeron Bolognesi y More. La guarnición incluye **defensores de Arica** y el asalto chileno (planeado
-  por Baquedano y dirigido por Pedro Lagos). No hay establo, taller de artillería ni academia: las baterías
+  donde cayeron Bolognesi y More. La guarnición incluye **defensores de Arica** y el asalto chileno (ordenado
+  por Baquedano, planeado y dirigido por Pedro Lagos). No hay establo, taller de artillería ni academia: las baterías
   pertenecen al fuerte y la defensa es de **infantería de línea**. El mapa fija la terraza portuaria, la
   batería, el campamento chileno al este (valle de Azapa) y el **Morro** como meseta transitable al sur del
   puerto, con rampa por el este. La victoria es táctica: cumplir la defensa y sostener la cumbre del Morro,
@@ -50,6 +54,8 @@
 | Salto de Alfonso Ugarte desde el Morro                                                          | Tradición   | Sin confirmación documental sólida; no se escenifica.                                                                                                                                                                               |
 | Planta del cuartel, fuerte y batería                                                            | Inferido    | Abstracción tipológica del sitio jugable; no es un levantamiento.                                                                                                                                                                   |
 | Oleadas del asalto                                                                              | Abstracción | Representan el asalto documentado, no una orden de batalla literal.                                                                                                                                                                 |
+| Minas que estallan bajo las columnas del asalto                                                 | Abstracción | El 7 de junio casi ninguna mina detuvo el asalto; lo documentado son las voladuras dentro de la Ciudadela y el fuerte Este, y las del Morro no estallaron.                                                                          |
+| Oleada de infantería por el este durante el bombardeo del 6                                     | Abstracción | Representa el cañoneo; ese día la demostración de infantería la hizo el Lautaro por el norte.                                                                                                                                       |
 | Parapetos de los fuertes del Este y última línea del Morro (misión en cuatro actos, 2026-12-07) | Inferido    | La Ciudadela, el fuerte Este y las baterías del Morro están documentados; la planta de los parapetos, la piedra entregada y los turnos de obra de la guarnición son una abstracción jugable (`src/model/defs/aricaWorks.ts`).       |
 
 ## Fuentes

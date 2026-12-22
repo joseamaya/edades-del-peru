@@ -26,7 +26,7 @@ describe('Tarapacá battle contract', () => {
     expect(roster).toBeGreaterThanOrEqual(12);
     expect(mTarapaca.start.units?.some((u) => u.tag === 'caceres')).toBe(true);
     expect(mTarapaca.unitNames?.[UnitKind.REPUBLICA_DEFENSOR]).toBe('Defensor de Tarapacá');
-    expect(mTarapaca.commanderNotes?.buendia).toContain('no en el campo');
+    expect(mTarapaca.commanderNotes?.buendia).toContain('no es una unidad del mapa');
     // His card must say he stays in the rear: sending him with the assault is how the mission is lost.
     expect(mTarapaca.commanderNotes?.caceres).toMatch(/retaguardia/i);
     expect(mTarapaca.commanderNotes?.caceres).toMatch(/no lo lleves al asalto/i);

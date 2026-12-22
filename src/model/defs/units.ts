@@ -1498,6 +1498,45 @@ const INDEPENDENCE_ARMY_CARDS: Partial<
       description: 'Cañón de campaña patriota. Batea las líneas y las obras a distancia.',
     },
   },
+  // The War of the Pacific (1879–1883): both lines carried breech-loading rifles, so the «elite marksman» is
+  // plain line infantry, and the melee «Infante» is the bayonet assault.
+  [CivId.REPUBLIC]: {
+    [UnitKind.SOLDIER]: {
+      name: 'Infante',
+      description: 'Infantería peruana que defiende el parapeto y carga a la bayoneta.',
+    },
+    [UnitKind.RIFLEMAN]: {
+      name: 'Fusilero',
+      description:
+        'Infantería con fusil de retrocarga (Chassepot reformado, Peabody o Remington); combate en guerrilla, en orden abierto.',
+    },
+    [UnitKind.CAVALRY]: {
+      name: 'Caballería',
+      description: 'Escuadrón de caballería con sable y carabina; carga sobre la infantería suelta.',
+    },
+    [UnitKind.ARTILLERY]: {
+      name: 'Artillería de campaña',
+      description: 'Pieza de campaña o de montaña de retrocarga. Bate las líneas y las obras a distancia.',
+    },
+  },
+  [CivId.CHILE]: {
+    [UnitKind.SOLDIER]: {
+      name: 'Infante de asalto',
+      description: 'Infantería chilena que carga a la bayoneta y al corvo tras la descarga.',
+    },
+    [UnitKind.RIFLEMAN]: {
+      name: 'Fusilero chileno',
+      description: 'Infantería de línea chilena con fusil Comblain o Gras; combate en guerrilla, en orden abierto.',
+    },
+    [UnitKind.CAVALRY]: {
+      name: 'Granadero a caballo',
+      description: 'Caballería chilena de sable y carabina; escolta las columnas y carga sobre la infantería suelta.',
+    },
+    [UnitKind.ARTILLERY]: {
+      name: 'Artillería Krupp',
+      description: 'Pieza Krupp de campaña o de montaña, de retrocarga. Bate las líneas y las obras a distancia.',
+    },
+  },
 };
 
 function independenceCard(kind: UnitKind, civ: CivId | undefined, era: Era) {
