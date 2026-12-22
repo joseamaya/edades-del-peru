@@ -47,6 +47,9 @@ export type ModelAssetId =
   | 'manco_inca_hero'
   | 'mama_huaco_hero'
   | 'mama_ocllo_hero'
+  | 'ayar_cachi_hero'
+  | 'ayar_uchu_hero'
+  | 'ayar_auca_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -64,6 +67,10 @@ export const MANCO_INCA_HERO_ASSET_ID: ModelAssetId = 'manco_inca_hero';
 /** Mama Huaco and Mama Ocllo for m_tambotoco: the heroine base (same skeleton/clips), anacu and lliclla. */
 export const MAMA_HUACO_HERO_ASSET_ID: ModelAssetId = 'mama_huaco_hero';
 export const MAMA_OCLLO_HERO_ASSET_ID: ModelAssetId = 'mama_ocllo_hero';
+/** Ayar Cachi, Ayar Uchu and Ayar Auca for m_tambotoco: the hero base with each brother's plain uncu. */
+export const AYAR_CACHI_HERO_ASSET_ID: ModelAssetId = 'ayar_cachi_hero';
+export const AYAR_UCHU_HERO_ASSET_ID: ModelAssetId = 'ayar_uchu_hero';
+export const AYAR_AUCA_HERO_ASSET_ID: ModelAssetId = 'ayar_auca_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
 const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
@@ -91,6 +98,9 @@ export type RigVariant =
   | 'manco_capac_hero'
   | 'mama_huaco_hero'
   | 'mama_ocllo_hero'
+  | 'ayar_cachi_hero'
+  | 'ayar_uchu_hero'
+  | 'ayar_auca_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -355,6 +365,9 @@ const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigMode
     manco_capac: { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' },
     mama_huaco: { asset: MAMA_HUACO_HERO_ASSET_ID, variant: 'mama_huaco_hero' },
     mama_ocllo: { asset: MAMA_OCLLO_HERO_ASSET_ID, variant: 'mama_ocllo_hero' },
+    ayar_cachi: { asset: AYAR_CACHI_HERO_ASSET_ID, variant: 'ayar_cachi_hero' },
+    ayar_uchu: { asset: AYAR_UCHU_HERO_ASSET_ID, variant: 'ayar_uchu_hero' },
+    ayar_auca: { asset: AYAR_AUCA_HERO_ASSET_ID, variant: 'ayar_auca_hero' },
   },
   // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
   m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },

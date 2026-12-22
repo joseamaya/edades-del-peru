@@ -17,6 +17,9 @@ import tupacHeroUrl from '../assets/models/tupac_amaru_hero.glb?url';
 import mancoHeroUrl from '../assets/models/manco_inca_hero.glb?url';
 import mamaHuacoHeroUrl from '../assets/models/mama_huaco_hero.glb?url';
 import mamaOclloHeroUrl from '../assets/models/mama_ocllo_hero.glb?url';
+import ayarCachiHeroUrl from '../assets/models/ayar_cachi_hero.glb?url';
+import ayarUchuHeroUrl from '../assets/models/ayar_uchu_hero.glb?url';
+import ayarAucaHeroUrl from '../assets/models/ayar_auca_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -238,6 +241,75 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   mama_ocllo_hero: {
     url: mamaOclloHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Ayar Cachi for m_tambotoco: the hero base (shared skeleton and clips) with his plain uncu and woven band,
+   * built by `scripts/blender/hero_sheet/` from `scripts/blender/heroes/ayar_cachi.json`. The Killke dress is a
+   * presentation reconstruction (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  ayar_cachi_hero: {
+    url: ayarCachiHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Ayar Uchu for m_tambotoco: the hero base (shared skeleton and clips) with his plain uncu and woven band,
+   * built by `scripts/blender/hero_sheet/` from `scripts/blender/heroes/ayar_uchu.json`. The Killke dress is a
+   * presentation reconstruction (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  ayar_uchu_hero: {
+    url: ayarUchuHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Ayar Auca for m_tambotoco: the hero base (shared skeleton and clips) with his plain uncu and woven band,
+   * built by `scripts/blender/hero_sheet/` from `scripts/blender/heroes/ayar_auca.json`. The Killke dress is a
+   * presentation reconstruction (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  ayar_auca_hero: {
+    url: ayarAucaHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

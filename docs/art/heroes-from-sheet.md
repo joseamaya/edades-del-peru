@@ -126,6 +126,16 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 - `bake.part_view_gain`: per body part, a gain per view, e.g. `{"arm": {"side": 0, "side_l": 0}}` when the
   profile places the arm over the garment and paints its pattern on the arm.
 
+### Options learned on the Ayar brothers
+
+- `coat_skirt.top_blend_px`: a tunic that hangs straight is wider than the tapered torso under it, and the
+  fit cannot widen the torso on rows where the arms touch it. The skirt then started with a ledge round the
+  waist. With this option its top row lies on the body and it reaches the sheet's width over that many rows.
+  Do not start the skirt higher instead: where the arms touch the tunic the mask run includes them.
+- `hide_body_rows` also suits a knee-length uncu: a thigh showed through it in the idle.
+- A top knot on a man: `hair_cap_cut` plus `bun`, with the calibration's top row at the crown under the knot and
+  the knot's centre low enough to sink into the skull (it floated when placed on the sheet's exact row).
+
 ### Options learned on the Mamas (the heroine base)
 
 - `calibration.model_top`: the heroine base is shorter (hair top 1.826 after the proportion map); set it to the
@@ -180,22 +190,22 @@ Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/mi
 model would be seen. Budget on 2026-12-21, with five sheet heroes: rigged characters 6.40 of 10 MB and `dist`
 43.84 of 48 MB (ADR 0015), so the five remaining Ayar fit and the character cap binds after them.
 
-| Mission              | Tagged figures                                                    |
-| -------------------- | ----------------------------------------------------------------- |
-| `m_tambotoco`        | Ayar Manco, Mama Huaco and Mama Ocllo (done), the other five Ayar |
-| `m5_yahuar_pampa`    | Cusi Yupanqui                                                     |
-| `m6_chimu_inca`      | Túpac Yupanqui                                                    |
-| `m6b_guerra_civil`   | Quizquiz                                                          |
-| `m_lima`             | Pizarro                                                           |
-| `m_cusco_1536`       | Manco Inca (done)                                                 |
-| `m_vilcabamba`       | Curi Paucar                                                       |
-| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                           |
-| `m_junta_cusco`      | Pumacahua, Melgar                                                 |
-| `m_lima_1821`        | San Martín                                                        |
-| `m_real_felipe`      | Salom                                                             |
-| `m8_independencia`   | Miller                                                            |
-| `m_miraflores`       | Cáceres                                                           |
-| `m9_guerra_pacifico` | Bolognesi                                                         |
+| Mission              | Tagged figures                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `m_tambotoco`        | Ayar Manco, Mama Huaco, Mama Ocllo, Ayar Cachi, Ayar Uchu and Ayar Auca (done); Mama Ipacura and Mama Raua |
+| `m5_yahuar_pampa`    | Cusi Yupanqui                                                                                              |
+| `m6_chimu_inca`      | Túpac Yupanqui                                                                                             |
+| `m6b_guerra_civil`   | Quizquiz                                                                                                   |
+| `m_lima`             | Pizarro                                                                                                    |
+| `m_cusco_1536`       | Manco Inca (done)                                                                                          |
+| `m_vilcabamba`       | Curi Paucar                                                                                                |
+| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                                                                    |
+| `m_junta_cusco`      | Pumacahua, Melgar                                                                                          |
+| `m_lima_1821`        | San Martín                                                                                                 |
+| `m_real_felipe`      | Salom                                                                                                      |
+| `m8_independencia`   | Miller                                                                                                     |
+| `m_miraflores`       | Cáceres                                                                                                    |
+| `m9_guerra_pacifico` | Bolognesi                                                                                                  |
 
 Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
 rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers

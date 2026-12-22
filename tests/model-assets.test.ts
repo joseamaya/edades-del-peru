@@ -264,15 +264,18 @@ describe('rigged model assets', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male')?.asset).toBe('human_base');
   });
 
-  it('gives Mama Huaco and Mama Ocllo their sheet-built rigs in Tambotoco only', () => {
-    for (const [tag, asset] of [
-      ['mama_huaco', 'mama_huaco_hero'],
-      ['mama_ocllo', 'mama_ocllo_hero'],
+  it('gives the Mamas and the Ayar brothers their sheet-built rigs in Tambotoco only', () => {
+    for (const [tag, asset, gender] of [
+      ['mama_huaco', 'mama_huaco_hero', 'female'],
+      ['mama_ocllo', 'mama_ocllo_hero', 'female'],
+      ['ayar_cachi', 'ayar_cachi_hero', 'male'],
+      ['ayar_uchu', 'ayar_uchu_hero', 'male'],
+      ['ayar_auca', 'ayar_auca_hero', 'male'],
     ] as const) {
       expect(
-        unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'female', tag, 'm_tambotoco'),
+        unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, gender, tag, 'm_tambotoco'),
       ).toEqual({ asset, variant: asset });
-      expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'female', tag)?.asset).toBe(
+      expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, gender, tag)?.asset).toBe(
         'human_base',
       );
       const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
