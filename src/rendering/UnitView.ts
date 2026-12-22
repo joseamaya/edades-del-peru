@@ -11,6 +11,7 @@ import { getUnitModel } from '../model/defs/units';
 import {
   unitModelAsset,
   rigClipStateFor,
+  type RigClipState,
   RUN_CLIP_RATE_MAX,
   WALK_CLIP_RATE_MIN,
   WALK_CLIP_RATE_MAX,
@@ -20,6 +21,7 @@ import { FishingNetFx } from './FishingNetFx';
 import {
   HERO_HIDDEN_PARTS,
   HERO_WEAPON_PARTS,
+  boneToRoot,
   createRigAttireTools,
   mergeColoredGeometry,
   type RigAttireTools,
@@ -64,6 +66,8 @@ export class UnitView {
   private scene: THREE.Scene | null = null;
   private net: FishingNetFx | null = null;
   private heroAttire: RigAttireTools | null = null;
+  /** Keeps a hero's staff upright in the hand; null for every other prop. */
+  private heroStaff: UprightStaff | null = null;
   private identityDressed = false;
   private mounted = false;
 
@@ -538,6 +542,7 @@ export class UnitView {
       mesh.name = 'attire_hero_weapon';
       tools.enableShadows(mesh);
       tools.attach('hand_r', mesh, hand);
+      if (root && commander.weapon === 'staff') this.heroStaff = uprightStaff(root, mesh);
     }
     const attackClip = commander.weapon === 'sling' ? 'OverhandThrow' : 'Sword_Regular_A';
     this.rig?.setClipOverride('attack', attackClip);
@@ -624,6 +629,7 @@ export class UnitView {
       const maxRate = state === 'run' ? RUN_CLIP_RATE_MAX : WALK_CLIP_RATE_MAX;
       this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);
       this.rig.update(dt);
+      if (!u.dead) this.heroStaff?.(state);
       this.bobY = 0;
       return;
     }
@@ -720,6 +726,7 @@ export class UnitView {
     }
     this.heroAttire?.dispose();
     this.heroAttire = null;
+    this.heroStaff = null;
   }
 }
 
@@ -736,6 +743,31 @@ function fieldPlumePieces(accent: THREE.Color): [THREE.BufferGeometry, THREE.Col
     plume.push([feather.translate(0, 0.335, 0.0 - i * 0.02), i === 1 ? new THREE.Color(0xe8e0d0) : accent]);
   }
   return plume;
+}
+
+type UprightStaff = (state: RigClipState) => void;
+
+/**
+ * Re-aim a staff after each clip frame so it stays plumb while its bearer stands or walks. Fixed to the wrist
+ * it followed the arm's swing, and on every step it lay across the air in front of him. In a blow the clip
+ * owns it.
+ */
+export function uprightStaff(root: THREE.Object3D, staff: THREE.Object3D): UprightStaff | null {
+  const hand = staff.parent;
+  if (!hand) return null;
+  const held = staff.quaternion.clone();
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const rotation = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+  return (state) => {
+    if (state === 'attack') {
+      staff.quaternion.copy(held);
+      return;
+    }
+    boneToRoot(root, hand, matrix).decompose(position, rotation, scale);
+    staff.quaternion.copy(rotation.invert());
+  };
 }
 
 /**

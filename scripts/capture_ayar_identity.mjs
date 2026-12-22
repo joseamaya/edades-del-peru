@@ -4,7 +4,7 @@ import { launchChromium, withViteServer, reviewDir } from './lib.mjs';
 
 /**
  * Evidence captures for the Ayar identity pass: the eight briefing medallions, the party at the
- * strategic zoom (rings only) and a close group of four siblings (bodies, garments and crests).
+ * strategic zoom (rings only) and a close group of four siblings (bodies and garments).
  * Usage: node scripts/capture_ayar_identity.mjs
  * Writes review/ayar-identity-*.png and the 960x540 WebP copies under docs/media/.
  */
@@ -87,7 +87,7 @@ async function main() {
       u.view.setPosition(x, u.pos.y, z);
     });
     g.characterLabels?.setVisible(false);
-    g.heroMarkers?.sync(g.units.values(), 30, g.camera.maxZoom);
+    g.heroMarkers?.sync(g.units.values());
     const y = g.terrain.getHeight(c.x, c.z);
     const cam = g.camera.camera;
     cam.position.set(c.x + 1.4, y + 2.3, c.z + 7.2);
@@ -117,7 +117,7 @@ async function main() {
       u.view.setPosition(x, u.pos.y, z);
     });
     g.characterLabels?.setVisible(false);
-    g.heroMarkers?.sync(heroes, 30, g.camera.maxZoom);
+    g.heroMarkers?.sync(heroes);
     // Evidence-only: the canopy can sit between the low camera and the two hero rows.
     for (const name of [
       'trees_trunk',

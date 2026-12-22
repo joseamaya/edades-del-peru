@@ -49,7 +49,7 @@ try {
       u.rig?.update(0.4);
     });
     g.characterLabels?.setVisible(false);
-    g.heroMarkers?.sync(heroes, 30, g.camera.maxZoom);
+    g.heroMarkers?.sync(heroes);
     const manco = heroes[0];
     return {
       x: c.x,

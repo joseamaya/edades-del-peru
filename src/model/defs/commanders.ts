@@ -47,9 +47,6 @@ export const PORTRAIT_IDS = [
 
 export type PortraitId = (typeof PORTRAIT_IDS)[number];
 
-/** Field-marker crest shape for heroes; presentation only, not a historical emblem. */
-export type HeroCrest = 'diamond' | 'tetra' | 'stone' | 'spire';
-
 /** Presentation-only silhouette fields; they do not claim a documented Ayar costume. */
 export type HeroWeapon = 'staff' | 'maul' | 'sling' | 'digging' | 'macana' | 'none';
 /** `llauto`: the Inca nobles' braided head cord with an upright tuft of feathers at the front. */
@@ -77,22 +74,20 @@ export interface CommanderDef {
   /** `documented` = an attested likeness exists; `abstraction` = stylized. */
   status: 'documented' | 'abstraction';
   source?: string;
-  /** Lead figure: gets a field banner, a hero ring and the hero card in the HUD. */
+  /** Lead figure: gets a hero ring and the hero card in the HUD. */
   hero?: boolean;
   /**
    * Field commander: gets a battle marker/ring and keeps the unit's ordinary body (modern officers
    * must not wear the Ayar hero attire). Use for tagged protect objectives such as Cáceres.
    */
   fieldCommander?: boolean;
-  /** Presentation accent for the field marker, nameplate, medallion and hero attire (not a historical colour). */
+  /** Presentation accent for the nameplate, medallion and hero attire (not a historical colour). */
   accent?: string;
   /**
    * Presentation gender. It picks the shared rig's body/garments and the portrait silhouette; it is not
    * a claim beyond the documented name. A named hero keeps its declared gender instead of the unit-id split.
    */
   gender: PersonGender;
-  /** Field-marker crest shape; a hero without one keeps the diamond. */
-  crest?: HeroCrest;
   /** Hero mantle length; the Mamas wear the long cloth, everyone else the short one. */
   mantle?: 'short' | 'long';
   /** Presentation-only silhouette props, chosen so the eight siblings read apart without new bodies. */
@@ -130,7 +125,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA,
     hero: true,
     accent: '#b8402e',
-    crest: 'tetra',
     weapon: 'macana',
     headdress: 'llauto',
     hair: 'loose',
@@ -148,7 +142,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA,
     hero: true,
     accent: '#3a5fa8',
-    crest: 'tetra',
     weapon: 'macana',
     headdress: 'llauto',
     hair: 'loose',
@@ -199,7 +192,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA,
     hero: true,
     accent: '#c8872e',
-    crest: 'diamond',
     mantle: 'long',
     weapon: 'macana',
     headdress: 'band',
@@ -343,7 +335,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA,
     hero: true,
     accent: '#9a3a6a',
-    crest: 'tetra',
     weapon: 'macana',
     headdress: 'llauto',
     hair: 'loose',
@@ -405,7 +396,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA,
     hero: true,
     accent: '#2f8a5a',
-    crest: 'tetra',
     weapon: 'macana',
     headdress: 'llauto',
     hair: 'loose',
@@ -425,7 +415,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA,
     hero: true,
     accent: '#8a6a2f',
-    crest: 'tetra',
     weapon: 'macana',
     headdress: 'llauto',
     hair: 'loose',
@@ -503,7 +492,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#e0b84a',
-    crest: 'spire',
     weapon: 'staff',
     headdress: 'band',
     hair: 'loose',
@@ -520,7 +508,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#4a9a5a',
-    crest: 'diamond',
     weapon: 'sling',
     headdress: 'feathers',
     hair: 'topknot',
@@ -537,7 +524,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#c98a3a',
-    crest: 'stone',
     weapon: 'maul',
     headdress: 'band',
     hair: 'loose',
@@ -555,7 +541,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#4a7ab6',
-    crest: 'tetra',
     weapon: 'staff',
     headdress: 'feathers',
     hair: 'loose',
@@ -572,7 +557,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#b64a3a',
-    crest: 'tetra',
     mantle: 'long',
     weapon: 'sling',
     headdress: 'feathers',
@@ -590,7 +574,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#8a5aa8',
-    crest: 'diamond',
     mantle: 'long',
     weapon: 'digging',
     headdress: 'band',
@@ -608,7 +591,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#3a9a9a',
-    crest: 'stone',
     mantle: 'long',
     weapon: 'digging',
     headdress: 'turban',
@@ -627,7 +609,6 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#c86a2a',
-    crest: 'spire',
     mantle: 'long',
     weapon: 'digging',
     headdress: 'band',

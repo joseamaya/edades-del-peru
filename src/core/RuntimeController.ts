@@ -1321,7 +1321,7 @@ export class RuntimeController {
       this.game.fow,
       this.game.settings.fogOfWar,
     );
-    this.game.heroMarkers?.sync(this.game.units.values(), this.game.camera.getZoom(), this.game.camera.maxZoom);
+    this.game.heroMarkers?.sync(this.game.units.values());
     // The mission card and the opening flight own the screen: plates and banners over the text are noise.
     const cinematic = this.game.isCinematicActive();
     this.game.characterLabels?.setVisible(!cinematic);

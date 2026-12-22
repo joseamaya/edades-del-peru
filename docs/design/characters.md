@@ -16,15 +16,16 @@ table. This document explains the cast and the rules; the code decides what the 
 1. **A name needs a dossier.** A named character exists only if the campaign's dossier documents the name.
    Societies without known rulers (Caral, Chavín, Moche, Wari) get an anonymous narrator or a community voice,
    never an invented ruler.
-2. **Likeness is not the same as the name.** `CommanderDef.status` describes the *likeness*, not the
+2. **Likeness is not the same as the name.** `CommanderDef.status` describes the _likeness_, not the
    historical existence of the person:
    - `documented`: an attested likeness or portrait tradition exists.
    - `abstraction`: the name is documented but there is no attested face; the portrait is a stylized
      medallion. Pre-Hispanic figures are normally `abstraction`.
 3. **No portrait is a historical photograph.** Portraits and medallions are game art. The Codex and captions
    must say so when an image could be mistaken for a document.
-4. **The accent is presentation.** The banner crest, tunic tint and macana tint use the commander's `accent`
-   so the player can tell figures apart. The hero ring is a shared gold marker. None of this is a claim about a
+4. **The accent is presentation.** The tunic tint and macana tint use the commander's `accent`
+   so the player can tell figures apart. The hero ring is a shared gold marker on
+   the ground; nothing else floats beside a character (a pole without a bearer reads as a flying stick). None of this is a claim about a
    culture's colours.
 5. **Hero treatment is deliberate.** `hero: true` adds the `★` nameplate, the field hero treatment and the hero
    card. The eight Ayar siblings are the current hero cast; other named commanders are identified by their
@@ -43,48 +44,48 @@ The `commander id` is the key in `commanders.ts`. The mission `commanders` list 
 a unit `tag` with the same id drives the world nameplate. `Source` is the campaign dossier that documents the
 name.
 
-| Mission | Character | `commander id` | Likeness | Presentation | Source |
-| --- | --- | --- | --- | --- | --- |
-| `m1_caral` | No named characters; anonymous community narrator | — | — | — | [`caral.md`](../historia/campanas/caral.md) |
-| `m2_chavin` | No named rulers; the oracle is a voice, not a person | — | — | — | [`chavin.md`](../historia/campanas/chavin.md) |
-| `m3_moche_recuay` | No named rulers | — | — | — | [`moche_recuay.md`](../historia/campanas/moche_recuay.md) |
-| `m4_wari` | No named rulers | — | — | — | [`wari_tiahuanaco.md`](../historia/campanas/wari_tiahuanaco.md) |
-| `m_tambotoco` | Ayar Manco (Manco Cápac) | `manco_capac` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate, hero card | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Ayar Auca | `ayar_auca` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Ayar Cachi | `ayar_cachi` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Ayar Uchu | `ayar_uchu` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Mama Huaco | `mama_huaco` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Mama Ocllo | `mama_ocllo` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Mama Ipacura | `mama_ipacura` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m_tambotoco` | Mama Raua | `mama_raua` | Abstraction | Hero ring (gold), banner with accent, `★` nameplate | [`tambotoco.md`](../historia/campanas/tambotoco.md) |
-| `m5_yahuar_pampa` | Cusi Yupanqui | `cusi_yupanqui` | Abstraction | Briefing portrait; field nameplate | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md) |
-| `m5_yahuar_pampa` | Asto Huaraca | `asto_huaraca` | Abstraction | Briefing portrait only | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md) |
-| `m6_chimu_inca` | Túpac Yupanqui | `tupac_yupanqui` | Abstraction | Briefing portrait; field nameplate | [`chimu_inca.md`](../historia/campanas/chimu_inca.md) |
-| `m6_chimu_inca` | Minchancaman | `minchancaman` | Abstraction | Briefing portrait only | [`chimu_inca.md`](../historia/campanas/chimu_inca.md) |
-| `m6b_guerra_civil` | Atahualpa | `atahualpa` | Abstraction | Briefing portrait; narrator | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
-| `m6b_guerra_civil` | Huáscar | `huascar` | Abstraction | Briefing portrait only | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
-| `m6b_guerra_civil` | Quizquiz | `quizquiz` | Abstraction | Briefing portrait; protected field nameplate | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
-| `m6b_guerra_civil` | Chalcuchímac | `chalcuchimac` | Abstraction | Briefing portrait; dialogue (the ambush line) | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md) |
-| `m_lima` | Francisco Pizarro | `pizarro` | Documented | Briefing portrait; field nameplate | [`lima.md`](../historia/campanas/lima.md) |
-| `m_lima` | Quizu Yupanqui | `quizu_yupanqui` | Abstraction | Briefing portrait only | [`lima.md`](../historia/campanas/lima.md) |
-| `m7_tupac_amaru` | Túpac Amaru II | `tupac_amaru` | Documented | Briefing portrait; field nameplate | [`tupac_amaru.md`](../historia/campanas/tupac_amaru.md) |
-| `m7_tupac_amaru` | Micaela Bastidas | `micaela_bastidas` | Documented | Briefing portrait; field nameplate | [`tupac_amaru.md`](../historia/campanas/tupac_amaru.md) |
-| `m_junta_cusco` | Mateo García Pumacahua | `pumacahua` | Documented | Briefing portrait; field nameplate | [`junta_cusco.md`](../historia/campanas/junta_cusco.md) |
-| `m_junta_cusco` | Mariano Melgar | `melgar` | Documented | Briefing portrait; field nameplate | [`junta_cusco.md`](../historia/campanas/junta_cusco.md) |
-| `m_junta_cusco` | Juan Ramírez Orozco | `ramirez_orozco` | Documented | Briefing portrait only | [`junta_cusco.md`](../historia/campanas/junta_cusco.md) |
-| `m_lima_1821` | José de San Martín | `san_martin` | Documented | Briefing portrait; protected field nameplate | [`lima_1821.md`](../historia/campanas/lima_1821.md) |
-| `m8_independencia` | Antonio José de Sucre | `sucre` | Documented | Briefing portrait; protected field nameplate; narrator | [`independencia.md`](../historia/campanas/independencia.md) |
-| `m_real_felipe` | Bartolomé Salom | `salom` | Documented | Briefing portrait; protected field nameplate | [`real_felipe.md`](../historia/campanas/real_felipe.md) |
-| `m_real_felipe` | José Ramón Rodil | `rodil` | Documented | Briefing portrait only | [`real_felipe.md`](../historia/campanas/real_felipe.md) |
-| `m_tarapaca` | Juan Buendía | `buendia` | Documented | Briefing portrait only | [`tarapaca.md`](../historia/campanas/tarapaca.md) |
-| `m_cusco_1536` | Manco Inca | `manco_inca` | Abstraction | Briefing portrait; protected field nameplate | [`cusco_1536.md`](../historia/campanas/cusco_1536.md) |
-| `m_vilcabamba` | Túpac Amaru I | `tupac_amaru_i` | Abstraction | Briefing portrait only | [`vilcabamba.md`](../historia/campanas/vilcabamba.md) |
-| `m_vilcabamba` | Curi Paucar | `curi_paucar` | Abstraction | Briefing portrait; protected field nameplate | [`vilcabamba.md`](../historia/campanas/vilcabamba.md) |
-| `m_tarapaca` | Andrés A. Cáceres | `caceres` | Documented | Briefing portrait; protected field nameplate | [`tarapaca.md`](../historia/campanas/tarapaca.md) |
-| `m_miraflores` | Andrés A. Cáceres | `caceres` | Documented | Briefing portrait; protected field nameplate | [`miraflores.md`](../historia/campanas/miraflores.md) |
-| `m_brena` | Andrés A. Cáceres | `caceres` | Documented | Briefing portrait; protected field nameplate | [`brena.md`](../historia/campanas/brena.md) |
-| `m9_guerra_pacifico` | Francisco Bolognesi | `bolognesi` | Documented | Briefing portrait; protected field nameplate | [`guerra_del_pacifico.md`](../historia/campanas/guerra_del_pacifico.md) |
-| `m9_guerra_pacifico` | Miguel Grau | `grau` | Documented | Narration/education only; not fielded | [`guerra_del_pacifico.md`](../historia/campanas/guerra_del_pacifico.md) |
+| Mission              | Character                                            | `commander id`     | Likeness    | Presentation                                                   | Source                                                                  |
+| -------------------- | ---------------------------------------------------- | ------------------ | ----------- | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `m1_caral`           | No named characters; anonymous community narrator    | —                  | —           | —                                                              | [`caral.md`](../historia/campanas/caral.md)                             |
+| `m2_chavin`          | No named rulers; the oracle is a voice, not a person | —                  | —           | —                                                              | [`chavin.md`](../historia/campanas/chavin.md)                           |
+| `m3_moche_recuay`    | No named rulers                                      | —                  | —           | —                                                              | [`moche_recuay.md`](../historia/campanas/moche_recuay.md)               |
+| `m4_wari`            | No named rulers                                      | —                  | —           | —                                                              | [`wari_tiahuanaco.md`](../historia/campanas/wari_tiahuanaco.md)         |
+| `m_tambotoco`        | Ayar Manco (Manco Cápac)                             | `manco_capac`      | Abstraction | Hero ring (gold), banner with accent, `★` nameplate, hero card | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Ayar Auca                                            | `ayar_auca`        | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Ayar Cachi                                           | `ayar_cachi`       | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Ayar Uchu                                            | `ayar_uchu`        | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Mama Huaco                                           | `mama_huaco`       | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Mama Ocllo                                           | `mama_ocllo`       | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Mama Ipacura                                         | `mama_ipacura`     | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m_tambotoco`        | Mama Raua                                            | `mama_raua`        | Abstraction | Hero ring (gold), banner with accent, `★` nameplate            | [`tambotoco.md`](../historia/campanas/tambotoco.md)                     |
+| `m5_yahuar_pampa`    | Cusi Yupanqui                                        | `cusi_yupanqui`    | Abstraction | Briefing portrait; field nameplate                             | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md)               |
+| `m5_yahuar_pampa`    | Asto Huaraca                                         | `asto_huaraca`     | Abstraction | Briefing portrait only                                         | [`yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md)               |
+| `m6_chimu_inca`      | Túpac Yupanqui                                       | `tupac_yupanqui`   | Abstraction | Briefing portrait; field nameplate                             | [`chimu_inca.md`](../historia/campanas/chimu_inca.md)                   |
+| `m6_chimu_inca`      | Minchancaman                                         | `minchancaman`     | Abstraction | Briefing portrait only                                         | [`chimu_inca.md`](../historia/campanas/chimu_inca.md)                   |
+| `m6b_guerra_civil`   | Atahualpa                                            | `atahualpa`        | Abstraction | Briefing portrait; narrator                                    | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md)     |
+| `m6b_guerra_civil`   | Huáscar                                              | `huascar`          | Abstraction | Briefing portrait only                                         | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md)     |
+| `m6b_guerra_civil`   | Quizquiz                                             | `quizquiz`         | Abstraction | Briefing portrait; protected field nameplate                   | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md)     |
+| `m6b_guerra_civil`   | Chalcuchímac                                         | `chalcuchimac`     | Abstraction | Briefing portrait; dialogue (the ambush line)                  | [`guerra_civil_inca.md`](../historia/campanas/guerra_civil_inca.md)     |
+| `m_lima`             | Francisco Pizarro                                    | `pizarro`          | Documented  | Briefing portrait; field nameplate                             | [`lima.md`](../historia/campanas/lima.md)                               |
+| `m_lima`             | Quizu Yupanqui                                       | `quizu_yupanqui`   | Abstraction | Briefing portrait only                                         | [`lima.md`](../historia/campanas/lima.md)                               |
+| `m7_tupac_amaru`     | Túpac Amaru II                                       | `tupac_amaru`      | Documented  | Briefing portrait; field nameplate                             | [`tupac_amaru.md`](../historia/campanas/tupac_amaru.md)                 |
+| `m7_tupac_amaru`     | Micaela Bastidas                                     | `micaela_bastidas` | Documented  | Briefing portrait; field nameplate                             | [`tupac_amaru.md`](../historia/campanas/tupac_amaru.md)                 |
+| `m_junta_cusco`      | Mateo García Pumacahua                               | `pumacahua`        | Documented  | Briefing portrait; field nameplate                             | [`junta_cusco.md`](../historia/campanas/junta_cusco.md)                 |
+| `m_junta_cusco`      | Mariano Melgar                                       | `melgar`           | Documented  | Briefing portrait; field nameplate                             | [`junta_cusco.md`](../historia/campanas/junta_cusco.md)                 |
+| `m_junta_cusco`      | Juan Ramírez Orozco                                  | `ramirez_orozco`   | Documented  | Briefing portrait only                                         | [`junta_cusco.md`](../historia/campanas/junta_cusco.md)                 |
+| `m_lima_1821`        | José de San Martín                                   | `san_martin`       | Documented  | Briefing portrait; protected field nameplate                   | [`lima_1821.md`](../historia/campanas/lima_1821.md)                     |
+| `m8_independencia`   | Antonio José de Sucre                                | `sucre`            | Documented  | Briefing portrait; protected field nameplate; narrator         | [`independencia.md`](../historia/campanas/independencia.md)             |
+| `m_real_felipe`      | Bartolomé Salom                                      | `salom`            | Documented  | Briefing portrait; protected field nameplate                   | [`real_felipe.md`](../historia/campanas/real_felipe.md)                 |
+| `m_real_felipe`      | José Ramón Rodil                                     | `rodil`            | Documented  | Briefing portrait only                                         | [`real_felipe.md`](../historia/campanas/real_felipe.md)                 |
+| `m_tarapaca`         | Juan Buendía                                         | `buendia`          | Documented  | Briefing portrait only                                         | [`tarapaca.md`](../historia/campanas/tarapaca.md)                       |
+| `m_cusco_1536`       | Manco Inca                                           | `manco_inca`       | Abstraction | Briefing portrait; protected field nameplate                   | [`cusco_1536.md`](../historia/campanas/cusco_1536.md)                   |
+| `m_vilcabamba`       | Túpac Amaru I                                        | `tupac_amaru_i`    | Abstraction | Briefing portrait only                                         | [`vilcabamba.md`](../historia/campanas/vilcabamba.md)                   |
+| `m_vilcabamba`       | Curi Paucar                                          | `curi_paucar`      | Abstraction | Briefing portrait; protected field nameplate                   | [`vilcabamba.md`](../historia/campanas/vilcabamba.md)                   |
+| `m_tarapaca`         | Andrés A. Cáceres                                    | `caceres`          | Documented  | Briefing portrait; protected field nameplate                   | [`tarapaca.md`](../historia/campanas/tarapaca.md)                       |
+| `m_miraflores`       | Andrés A. Cáceres                                    | `caceres`          | Documented  | Briefing portrait; protected field nameplate                   | [`miraflores.md`](../historia/campanas/miraflores.md)                   |
+| `m_brena`            | Andrés A. Cáceres                                    | `caceres`          | Documented  | Briefing portrait; protected field nameplate                   | [`brena.md`](../historia/campanas/brena.md)                             |
+| `m9_guerra_pacifico` | Francisco Bolognesi                                  | `bolognesi`        | Documented  | Briefing portrait; protected field nameplate                   | [`guerra_del_pacifico.md`](../historia/campanas/guerra_del_pacifico.md) |
+| `m9_guerra_pacifico` | Miguel Grau                                          | `grau`             | Documented  | Narration/education only; not fielded                          | [`guerra_del_pacifico.md`](../historia/campanas/guerra_del_pacifico.md) |
 
 `Grau` is defined in `commanders.ts` for the naval narration and the educational layer; the Arica mission's
 field commander is Bolognesi. Do not add him to the mission's `commanders` list without a design decision.

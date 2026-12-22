@@ -24,7 +24,7 @@ export class CharacterLabels {
   /** Follow living characters; enemy names only show while the fog lets the player see them. */
   sync(units: Iterable<Unit>, camera: RTSCamera, fow: Fow, fogOn: boolean): void {
     // Nameplates belong to the close game: at the strategic zoom they overlap each other, so only the
-    // hero rings carry identity. They finish fading just past the banner/crest cutoff.
+    // hero rings carry identity. They finish fading just past the cutoff.
     const fade = labelFade(camera.getZoom(), camera.maxZoom * (HERO_DETAIL_ZOOM + 0.05));
     const live = new Set<number>();
     for (const unit of units) {

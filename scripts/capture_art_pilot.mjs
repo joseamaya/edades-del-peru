@@ -155,7 +155,7 @@ async function main() {
               place(hero, -0.9, 0, 0.2);
               place(worker, 0.9, 0.45, -0.2);
               g.characterLabels?.setVisible(false);
-              g.heroMarkers?.sync(g.units.values(), 30, g.camera.maxZoom);
+              g.heroMarkers?.sync(g.units.values());
               const y = g.terrain.getHeight(c.x, c.z);
               const cam = g.camera.camera;
               if (face) {
