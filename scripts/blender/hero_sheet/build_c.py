@@ -6,6 +6,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from calib import cameras  # noqa: E402
 from config import CFG, WORK as D  # noqa: E402
 from extras import build_garment  # noqa: E402
 
@@ -36,14 +37,29 @@ def main():
         skin_top = co[head_sel][:, 2].max()
         over = hco[:, 2] > skin_top + flat
         hco[over, 2] = skin_top + flat + (hco[over, 2] - skin_top - flat) * 0.25
-    pieces = [
-        ('body', co, polys_of(b['polys'], b['loops']), W),
-        ('haircap', hco, polys_of(b['hpolys'], b['hloops']), b['hw']),
-    ]
+    # hair gathered up (a bun, a knot): drop the locks the base cap hangs beside the face and the neck; the
+    # skull under them is painted from the sheet
+    hair_polys = polys_of(b['hpolys'], b['hloops'])
+    cut = CFG.get('hair_cap_cut')
+    if cut is not None:
+        floor = co[head_sel][:, 2].max() - cut
+        hair_polys = [f for f in hair_polys if hco[f, 2].min() > floor]
     arm_bones = [i for n, i in bi.items() if n.startswith(ARM_BONES)]
     core = W[:, arm_bones].sum(1) < 0.2  # the body without its arms: garments wrap this
+    body_polys = polys_of(b['polys'], b['loops'])
+    # a long closed skirt: drop the hips and legs it hides (sheet rows), so no clip can push them through it
+    hidden = CFG.get('hide_body_rows')
+    if hidden is not None:
+        cam = cameras()['front']
+        z_hi, z_lo = ((cam.by - row) / cam.s for row in hidden)
+        under = core & (co[:, 2] < z_hi) & (co[:, 2] > z_lo)
+        body_polys = [f for f in body_polys if not under[f].all()]
+    pieces = [
+        ('body', co, body_polys, W),
+        ('haircap', hco, hair_polys, b['hw']),
+    ]
     for spec in CFG.get('garments', []):
-        pieces.append(build_garment(spec, co, masks, bi, nb, core, co[head_sel]))
+        pieces.append(build_garment(spec, co, masks, bi, nb, core, co[head_sel], W))
 
     allc, allp, allw, pid, off = [], [], [], [], 0
     for k, (name, c, faces, w) in enumerate(pieces):

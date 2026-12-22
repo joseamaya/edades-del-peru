@@ -28,6 +28,7 @@ HEAD_CRANIUM_FROM, HEAD_CRANIUM_SCALE = _P['head_cranium_from'], _P['head_craniu
 # Arm map along |x| in the T pose: shoulder joint, elbow, wrist.
 X_POINTS = [tuple(p) for p in _P['x_points']]
 HAND_SCALE = _P['hand_scale']
+JAW_WIDEN = _P.get('jaw_widen', 1.0)
 ARM_Z_OLD, ARM_Y = _P['arm_z_old'], _P['arm_y']
 
 # --- sheet stance (degrees) --------------------------------------------------------------------------
@@ -82,6 +83,9 @@ def f_head(p):
     d = p - c_old
     if d.z > HEAD_CRANIUM_FROM:
         d.z = HEAD_CRANIUM_FROM + (d.z - HEAD_CRANIUM_FROM) * HEAD_CRANIUM_SCALE
+    if JAW_WIDEN != 1.0:
+        # the base face narrows to a stylised V: widen it from the nose down (hair gathered up shows the jaw)
+        d.x *= 1.0 + (JAW_WIDEN - 1.0) * min(max((HEAD_CRANIUM_FROM - d.z) / 0.06, 0.0), 1.0)
     return c_new + d * HEAD_SCALE
 
 
