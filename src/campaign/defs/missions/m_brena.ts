@@ -6,14 +6,17 @@ import { BRENA_ACOPIO_FRONT, BRENA_GALGAS_REAR } from '../../../model/defs/brena
 
 // La Breña: the Mantaro communities, the ambush pass and the July 1882 offensive on the Chilean garrisons of
 // the valley. Huamachuco (La Libertad, 1883) is ~540 km north and is told in the epilogue, not placed here.
-// North to south the valley runs Concepción, Huancayo, Pucará, Marcavalle. The three network nodes are
-// communities that rose in 1882 (Sicaya, Chupaca, Comas); Pucará and Marcavalle were Chilean outposts on the
-// southern road and are only labelled.
+// North to south the east bank runs Concepción, Huancayo, Pucará, Marcavalle. The three network nodes are
+// communities that rose in 1882: Sicaya and Chupaca on the west bank, and Comas in the heights north-east of
+// Concepción, behind the Chilean garrison. Pucará and Marcavalle were Chilean outposts on the road south of
+// Huancayo, on the east bank, and are only labelled.
 const BRENA_CAMP = { x: 0.35, z: 0.63 } as const;
 const BRENA_ENEMY = { x: 0.772, z: 0.37 } as const;
 const BRENA_COMMUNITY_1 = { x: 0.28, z: 0.46 } as const;
 const BRENA_COMMUNITY_2 = { x: 0.46, z: 0.54 } as const;
-const BRENA_COMMUNITY_3 = { x: 0.58, z: 0.42 } as const;
+const BRENA_COMMUNITY_3 = { x: 0.86, z: 0.17 } as const;
+// The west-bank road down from Jauja: the requisition party comes this way, without crossing the pass.
+const BRENA_JAUJA_ROAD = { x: 0.3, z: 0.06 } as const;
 const BRENA_PASS = { x: 0.6, z: 0.55 } as const;
 // Concepción, the Chilean garrison town attacked on 9–10 July 1882, 26 m west of the Chilean camp (at
 // 0.702 the two overlapped and the objective contained the enemy base). East bank of the Mantaro.
@@ -25,6 +28,7 @@ const BRENA_OROYA = { x: 0.64, z: 0.2 } as const;
 const BRENA_HUANCAYO_ROAD = { x: 0.7, z: 0.55 } as const;
 /** An anchor (0..1) as a world point on the 256 m map. */
 const brenaWorld = (a: { x: number; z: number }) => ({ x: a.x * 256, z: a.z * 256 });
+const brenaWorldOffset = (a: { x: number; z: number }) => ({ dx: a.x * 256, dz: a.z * 256 });
 // Behind the galgas (Act II) and in front of the communities' depot (Act IV): deliveries and work turns.
 const GALGAS = { dx: BRENA_GALGAS_REAR.x, dz: BRENA_GALGAS_REAR.z };
 const ACOPIO = { dx: BRENA_ACOPIO_FRONT.x, dz: BRENA_ACOPIO_FRONT.z };
@@ -60,8 +64,8 @@ export const mBrena: MissionDef = {
       { text: 'Chupaca', x: BRENA_COMMUNITY_2.x, z: BRENA_COMMUNITY_2.z, kind: 'region' },
       { text: 'Comas', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, kind: 'region' },
       { text: 'Huancayo', x: BRENA_HUANCAYO_ROAD.x, z: BRENA_HUANCAYO_ROAD.z, kind: 'region' },
-      { text: 'Pucará', x: 0.46, z: 0.7, kind: 'region' },
-      { text: 'Marcavalle', x: 0.4, z: 0.76, kind: 'region' },
+      { text: 'Pucará', x: 0.7, z: 0.72, kind: 'region' },
+      { text: 'Marcavalle', x: 0.68, z: 0.86, kind: 'region' },
       { text: 'Concepción', x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, kind: 'region' },
       { text: 'Río Mantaro', x: 0.54, z: 0.24, kind: 'region' },
       { text: 'Camino a Ayacucho', x: BRENA_AYACUCHO.x, z: BRENA_AYACUCHO.z, kind: 'region' },
@@ -132,7 +136,7 @@ export const mBrena: MissionDef = {
   start: {
     enemyOpeningUnits: false,
     units: [
-      { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 4 },
+      { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 6 },
       { kind: UnitKind.REPUBLICA_DEFENSOR, dx: 8, dz: 0, count: 16 },
       { kind: UnitKind.RIFLEMAN, dx: 10, dz: 2, count: 8 },
       // The Ejército del Centro had very little horse: an escort. The rest are the communities' rejoneros.
@@ -171,7 +175,7 @@ export const mBrena: MissionDef = {
       source: 'docs/historia/campanas/brena.md',
       map: {
         // The valley from the camp to the Chilean column's camp in the north-east.
-        view: { x: 48, z: 60, size: 168 },
+        view: { x: 48, z: 28, size: 196 },
         marks: [
           { x: brenaWorld(BRENA_CAMP).x, z: brenaWorld(BRENA_CAMP).z + 8, label: 'Valle del Mantaro', side: 'place' },
           {
@@ -212,7 +216,12 @@ export const mBrena: MissionDef = {
           {
             side: 'player',
             dashed: true,
-            points: [brenaWorld(BRENA_CAMP), brenaWorld(BRENA_COMMUNITY_2), brenaWorld(BRENA_COMMUNITY_3)],
+            points: [
+              brenaWorld(BRENA_CAMP),
+              brenaWorld(BRENA_COMMUNITY_2),
+              brenaWorld(BRENA_PASS),
+              brenaWorld(BRENA_COMMUNITY_3),
+            ],
             delay: 1.8,
           },
           {
@@ -299,14 +308,14 @@ export const mBrena: MissionDef = {
       id: 'a2_piedra',
       kind: 'deliver',
       resource: 'stone',
-      count: 400,
+      count: 200,
       step: 50,
       heritageId: 'brena_galgas',
       pos: GALGAS,
       radius: 9,
       hidden: true,
       requires: 'a1_comunidades',
-      title: 'Acto II · Lleva 400 de piedra a las galgas sobre el paso',
+      title: 'Acto II · Lleva 200 de piedra a las galgas sobre el paso',
     },
     {
       id: 'a2_obra',
@@ -391,9 +400,11 @@ export const mBrena: MissionDef = {
   ],
   triggers: [
     // The galgas are a prepared rockfall, not a 45 s wait: the first Chilean unit in the pass takes the hit.
-    // The column only marches once the galgas stand (`t_galgas_listas`).
+    // The column only marches once the galgas stand (`t_galgas_listas`), and the trap is armed by the works:
+    // the requisition party that opens Act II cannot spring it if it strays to the ford.
     {
       id: 't_galgas',
+      requiresAll: ['a2_obra'],
       condition: { type: 'enemy_in_area', pos: { dx: BRENA_PASS.x * 256, dz: BRENA_PASS.z * 256 }, radius: 20 },
       effects: [
         { type: 'strike', pos: { dx: BRENA_PASS.x * 256, dz: BRENA_PASS.z * 256 }, radius: 20, damage: 60 },
@@ -434,6 +445,25 @@ export const mBrena: MissionDef = {
           radius: 12,
         },
         { type: 'camera', pos: GALGAS, seconds: 2.5 },
+        {
+          type: 'dialogue',
+          duration: 8,
+          text: 'Una partida chilena de requisa baja por la margen oeste hacia Sicaya: viene por el ganado y el grano de la comunidad.',
+        },
+        {
+          // The requisitions are what raised the valley: a foraging party falls on Sicaya while the stone
+          // is quarried. It keeps to the west bank, so it never walks under the galgas.
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.CHILE_INFANTE, count: 8 },
+            { kind: UnitKind.CAVALRY, count: 2 },
+          ],
+          formation: 'open',
+          pos: brenaWorldOffset(BRENA_JAUJA_ROAD),
+          radius: 8,
+          target: brenaWorldOffset(BRENA_COMMUNITY_1),
+        },
       ],
     },
     {

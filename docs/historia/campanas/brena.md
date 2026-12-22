@@ -24,8 +24,10 @@
 - **Desenlace documentado**: derrota en Huamachuco y fin de la guerra con el Tratado de Ancón. La
   resistencia no gana la guerra, pero sostiene la campaña y deja una memoria de guerrilla campesina.
 - **Mapa**: `andes`, con un transecto comprimido del valle del Mantaro: el río (permanente, con un vado),
-  las comunidades de la margen oeste, el paso, Concepción al norte, Marcavalle y Pucará al sur, y el camino a
-  Ayacucho. Huamachuco (La Libertad) queda a unos 540 km al norte y no está en el mapa.
+  Sicaya y Chupaca en la margen oeste, Comas en las alturas al nordeste de Concepción, el paso, y en la
+  margen este Concepción, Huancayo, Pucará y Marcavalle de norte a sur; al sur, el camino a Ayacucho. Al
+  abrir el Acto II una partida chilena de requisa baja por la margen oeste sobre Sicaya (las requisas
+  levantaron el valle; la partida concreta es una abstracción de juego). Huamachuco (La Libertad) queda a unos 540 km al norte y no está en el mapa.
 - **En el juego**: cuatro actos situados en 1882 (2026-12-08). El jugador organiza la red de comunidades,
   lleva piedra y amontona las galgas sobre el paso, embosca allí la columna chilena y, en la **ofensiva de
   julio de 1882**, asalta la guarnición chilena de Concepción; luego abastece el acopio de las comunidades,
