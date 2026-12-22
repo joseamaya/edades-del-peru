@@ -279,7 +279,7 @@ export const RUN_CLIP_SPEED_THRESHOLD = 3.8;
 /** Pace the derived brisk walk is played for (units/s): its step is 1.1 m against the 0.7 m of the walk, played for 1.4. */
 export const BRISK_CLIP_REFERENCE_SPEED = 2;
 /** Metres per real second from which a unit on foot walks briskly: the plain walk sped up reads as frantic. */
-export const BRISK_WALK_SPEED = 3.5;
+export const BRISK_WALK_SPEED = 3;
 /** Held below this share of its speed (a crowd, a formation), it falls back to the plain walk. */
 export const BRISK_MIN_SHARE = 0.6;
 

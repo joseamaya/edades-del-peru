@@ -513,6 +513,7 @@ export class Mission {
     return (
       u.owner === 0 &&
       !u.dead &&
+      (!o.fighters || ['infantry', 'ranged', 'cavalry'].includes(unitClassFor(u.kind))) &&
       (!o.unitKind ||
         u.kind === o.unitKind ||
         (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(o.unitKind)))

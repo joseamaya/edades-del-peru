@@ -66,11 +66,15 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
 ## 3. The map: a geographic transect
 
 - **Scale**: a model mission uses a **256 m** map and painted ground sampled every **2 m**
-  (`GROUND_SIZE = 128` over 256 m). A worker must cross it in **130–160 s**; the 256 m missions use
+  (`GROUND_SIZE = 128` over 256 m). A worker must cross it in **120–160 s**; the 256 m missions use
   `MissionDef.unitSpeedScale: 0.75` (1.8 m/s, ≈2:22): the transect still reads as travel, but walking no
   longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
   the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
   numbers for the missions listed as model missions.
+- **Who walks faster** (`src/game/campaignSpeed.ts`, every mission): people on foot move 15 % above
+  `unitSpeedScale`, at a brisk walk (`briskWalk.ts`), so the real crossing is ≈2:04 on 256 m and ≈2:09 on 320 m of
+  game time; the ≈2:22 and ≈2:28 quoted in each mission's document are the plain scale, which a loaded worker, a
+  mount, a gun and a llama train keep. A scout tops out at 6 m per real second.
 - **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche, Wari, Tambotoco, Cusco 1536, Vilcabamba and La Guerra Civil).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose

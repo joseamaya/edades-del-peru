@@ -743,7 +743,10 @@ export class Unit {
    */
   private rememberGatherOrder(order: Order): void {
     if (order.kind === OrderKind.GATHER && order.entityId !== undefined) {
-      this.rememberGatherNode(this.ctx.resourceNodes.get(order.entityId) as GatherNodeRef | undefined);
+      const node = this.ctx.resourceNodes.get(order.entityId) as GatherNodeRef | undefined;
+      // It ran out while the load was on its way: the place is what finds the next bank.
+      if (!node && this.lastGather?.id === order.entityId) return;
+      this.rememberGatherNode(node);
       return;
     }
     if (order.kind !== OrderKind.BUILD) this.lastGather = null;

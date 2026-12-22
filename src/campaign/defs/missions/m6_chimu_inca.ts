@@ -258,9 +258,9 @@ export const m6ChimuInca: MissionDef = {
     {
       id: 'obj_canal',
       kind: 'canal_closed',
-      // The straight canal's gate sits at one end (18.67 m from its centre): the crew may close it from there.
-      pos: { ref: 'canal', dx: 0, dz: 0 },
-      radius: chimuLength(16),
+      // The gate is at the canal's end by the intake: the crew that raised the bank closes it from where it stands.
+      pos: INTAKE,
+      radius: 14,
       hidden: true,
       requires: 'a2_dique',
       title: 'Acto II · Corta el riego de Chan Chan: cierra la compuerta',

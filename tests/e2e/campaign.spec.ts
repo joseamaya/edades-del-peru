@@ -593,7 +593,8 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
     run(1);
     if (!canal) return { afterParamonga, canal: false, won: m.won as boolean | null };
     // Reaching the canal is not cutting it: the objective stays active and the water keeps running.
-    setPos(canal.x, canal.z);
+    const gate = m.getObjectiveAnchor('obj_canal') as { x: number; z: number };
+    setPos(gate.x, gate.z);
     run(0.2);
     // Open the field card the way clicking the canal does, so the HUD renders its action.
     g.selectedUnits = [];

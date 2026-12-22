@@ -13,6 +13,7 @@ import { ResourceNode } from '../entities/ResourceNode';
 import { Projectile } from '../entities/Projectile';
 import { ProjectileView, updateProjectilePools } from '../rendering/ProjectileView';
 import { EntityView, reserveIds } from '../entities/EntityView';
+import { CAMPAIGN_LOADED_PACE, campaignSpeed } from '../game/campaignSpeed';
 import { BRISK_WALK_SPEED } from '../model/defs/modelAssets';
 import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSync';
 import { WaveExtras } from '../rendering/WaveExtras';
@@ -846,9 +847,11 @@ export class RuntimeController {
     u.stats.los += p.bonus.los;
     if (u.stats.range > 0) u.stats.range += p.bonus.range;
     const mission = this.game.missionDef;
-    const scale = mission?.unitSpeedByKind?.[u.kind] ?? this.game.unitSpeedScale;
-    u.stats.speed = u.stats.speed * scale + p.bonus.speed;
-    u.loadedPace = mission?.loadedPace ?? 1;
+    if (mission) {
+      u.stats.speed = campaignSpeed(u.kind, u.stats.speed, this.game.unitSpeedScale);
+      u.loadedPace = CAMPAIGN_LOADED_PACE;
+    }
+    u.stats.speed += p.bonus.speed;
     u.walksBriskly = u.stats.speed * this.game.loop.pace >= BRISK_WALK_SPEED;
   }
 

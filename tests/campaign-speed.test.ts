@@ -1,3 +1,5 @@
+import { CAMPAIGN_PACE } from '../src/core/GameLoop';
+import { campaignSpeed } from '../src/game/campaignSpeed';
 import { describe, expect, it } from 'vitest';
 import { Game, setAutoStart } from '../src/core/Game';
 import { DEFAULT_SETTINGS } from '../src/core/Config';
@@ -53,36 +55,31 @@ describe('campaign map seed', () => {
 });
 
 describe('campaign unit speed scale', () => {
-  it('sets every Caral unit to 0.9 so the 320 m transect takes about 2:28 to cross', () => {
-    const caral = MISSIONS.find((m) => m.id === 'm1_caral')!;
-    const game = headlessFor('m1_caral');
-    try {
-      expect(game.unitSpeedScale).toBe(0.9);
-      for (const kind of [UnitKind.WORKER, UnitKind.SCOUT]) {
-        const unit = game.spawnScriptedUnit(kind, 0, 20, 20);
-        const base = getUnitStats(kind, Era.FORMATIVE).speed;
-        expect(unit.stats.speed).toBeCloseTo(base * 0.9, 6);
+  it('gives people on foot a brisk walk in every mission and keeps the mounts and the llamas at its pace', () => {
+    for (const m of MISSIONS) {
+      const scale = m.unitSpeedScale ?? 1;
+      const real = (kind: UnitKind) =>
+        campaignSpeed(kind, getUnitStats(kind, m.startingEra).speed, scale) * CAMPAIGN_PACE;
+      const base = (kind: UnitKind) => getUnitStats(kind, m.startingEra).speed * scale * CAMPAIGN_PACE;
+      for (const kind of [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.MUSKETEER, UnitKind.PRIEST]) {
+        expect(real(kind), `${m.id} ${kind}`).toBeCloseTo(base(kind) * 1.15, 6);
       }
-      const worker = [...game.units.values()].find((u) => u.kind === UnitKind.WORKER)!;
-      const crossing = caral.map.size / worker.stats.speed;
-      expect(crossing).toBeGreaterThan(135);
-      expect(crossing).toBeLessThan(150);
-    } finally {
-      game.destroy();
-      setAutoStart(true);
+      expect(real(UnitKind.WORKER), m.id).toBeGreaterThan(3);
+      expect(real(UnitKind.WORKER), m.id).toBeLessThan(4);
+      expect(real(UnitKind.SCOUT), m.id).toBeLessThanOrEqual(6);
+      expect(real(UnitKind.HUSSAR), m.id).toBeCloseTo(base(UnitKind.HUSSAR), 6);
+      expect(real(UnitKind.CARAVAN), m.id).toBeCloseTo(base(UnitKind.CARAVAN), 6);
     }
   });
 
-  it('quickens Moche’s people on foot, slows a load and reins the scout in', () => {
-    const game = headlessFor('m3_moche_recuay');
+  it('spawns Caral’s people at that speed and slows a load', () => {
+    const game = headlessFor('m1_caral');
     try {
-      const real = (kind: UnitKind) => game.spawnScriptedUnit(kind, 0, 60, 230).stats.speed * game.loop.pace;
-      expect(real(UnitKind.WORKER)).toBeCloseTo(3.73, 1);
-      expect(real(UnitKind.MOCHE_WARRIOR)).toBeCloseTo(3.88, 1);
-      expect(real(UnitKind.SCOUT)).toBeCloseTo(6, 1);
-      const worker = game.spawnScriptedUnit(UnitKind.WORKER, 0, 60, 230);
+      const worker = game.spawnScriptedUnit(UnitKind.WORKER, 0, 20, 20);
+      expect(worker.stats.speed).toBeCloseTo(2.4 * 0.9 * 1.15, 6);
       expect(worker.walksBriskly).toBe(true);
       expect(worker.stats.speed * worker.loadedPace).toBeCloseTo(2.4 * 0.9, 6);
+      expect(game.spawnScriptedUnit(UnitKind.SCOUT, 0, 20, 20).stats.speed).toBeCloseTo(4, 6);
     } finally {
       game.destroy();
       setAutoStart(true);

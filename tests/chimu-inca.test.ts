@@ -87,6 +87,9 @@ describe('La Guerra del Norte: Chan Chan and the Inca order', () => {
     expect(objective('a2_dique')).toMatchObject({ kind: 'hold', requires: 'a2_piedra', afterPhase: 'dam' });
     expect(objective('a2_dique').consume?.resource).toBe('food');
     expect(objective('obj_canal')).toMatchObject({ kind: 'canal_closed', requires: 'a2_dique' });
+    // Whoever stood in the work turn's circle can close the gate without being sent anywhere else.
+    expect(objective('obj_canal')!.pos).toEqual(objective('a2_dique')!.pos);
+    expect(objective('obj_canal')!.radius!).toBeGreaterThan(objective('a2_dique')!.radius!);
     expect(objective('a2_defensa')).toMatchObject({ kind: 'hold', requires: 'obj_canal', clearEnemies: true });
     expect(objective('obj_rendicion').requires).toBe('a2_defensa');
     expect(objective('a4_orfebres')).toMatchObject({ kind: 'deliver', resource: 'silver', requires: 'obj_rendicion' });
