@@ -4446,8 +4446,7 @@ function incaOpening(
     const h = o.h / courses;
     put(w, h + 0.005, o.y + h * (i + 0.5), dark, t);
   }
-  if (o.lintel !== false)
-    put(o.w * 1.25, Math.max(0.05, o.h * 0.1), o.y + o.h + o.h * 0.05, ashlar, t * 1.3, 'cutstone');
+  if (o.lintel !== false) put(o.w * 1.25, Math.max(0.05, o.h * 0.1), o.y + o.h + o.h * 0.05, ashlar, t * 1.3);
 }
 
 interface IncaHall {
@@ -4575,7 +4574,7 @@ function incaMasma(b: Builder, x: number, z: number, len: number, dep: number, w
   const frontH = wallH * 0.7;
   for (const s of [-1, 1])
     b.cyl(0.05, 0.06, frontH, 6, c.wood, { x: x + s * len * 0.2, y: frontH / 2, z: z + dep / 2 - 0.06 });
-  incaBox(b, len, 0.07, 0.08, c.wood, { x, y: frontH, z: z + dep / 2 - 0.06, tex: 'wood' });
+  incaBox(b, len, 0.07, 0.08, c.wood, { x, y: frontH, z: z + dep / 2 - 0.06 });
   const pitch = Math.atan2(wallH - frontH + 0.1, dep);
   incaBox(b, len + 0.3, 0.14, dep / Math.cos(pitch) + 0.3, c.thatch, {
     x,
@@ -4615,7 +4614,7 @@ function incaQollqa(b: Builder, x: number, z: number, r: number, h: number): voi
 function incaStandard(b: Builder, x: number, z: number, h: number): void {
   const { wood } = incaColors(b);
   b.cyl(0.025, 0.03, h, 6, wood, { x, y: h / 2, z });
-  incaBox(b, 0.34, 0.34, 0.03, b.civPrimary, { x: x + 0.19, y: h - 0.2, z, tex: 'cloth' });
+  incaBox(b, 0.34, 0.34, 0.03, b.civPrimary, { x: x + 0.19, y: h - 0.2, z });
   incaBox(b, 0.34, 0.07, 0.035, b.civSecondary, { x: x + 0.19, y: h - 0.2, z });
 }
 
@@ -4653,8 +4652,8 @@ function buildIncaHouse(b: Builder, w: number): void {
   incaYardWall(b, w * 0.36, w * 0.5, w * 0.3, 'x', w * 0.24);
   incaYardWall(b, -w * 0.02, w * 0.5, w * 0.14, 'x', w * 0.24);
   // The hearth's pots and the grinding stone in the yard.
-  b.cyl(0.07, 0.1, 0.16, 8, c.clay, { x: w * 0.2, y: 0.08, z: w * 0.02, tex: 'dirt' });
-  b.cyl(0.05, 0.08, 0.12, 8, c.clay, { x: w * 0.3, y: 0.06, z: w * 0.08, tex: 'dirt' });
+  b.cyl(0.07, 0.1, 0.16, 8, c.clay, { x: w * 0.2, y: 0.08, z: w * 0.02 });
+  b.cyl(0.05, 0.08, 0.12, 8, c.clay, { x: w * 0.3, y: 0.06, z: w * 0.08 });
   incaBox(b, 0.3, 0.09, 0.22, c.ashlar, { x: w * 0.24, y: 0.045, z: w * 0.3, tex: 'stone' });
   b.group.name = 'inca_house';
 }
@@ -4694,13 +4693,12 @@ function buildIncaWoodStore(b: Builder, w: number): void {
   incaLogs(b, w * 0.2, w * 0.32, w * 0.5, 3);
   incaYardWall(b, -w * 0.52, w * 0.3, w * 0.46, 'z', w * 0.2);
   // Chopping block and a trunk waiting for the axe.
-  b.cyl(0.13, 0.15, 0.2, 8, c.wood, { x: -w * 0.24, y: 0.1, z: w * 0.3, tex: 'wood' });
+  b.cyl(0.13, 0.15, 0.2, 8, c.wood, { x: -w * 0.24, y: 0.1, z: w * 0.3 });
   b.cyl(0.07, 0.08, w * 0.4, 6, mixHex(c.wood, '#3c2c1c', 0.3), {
     x: -w * 0.24,
     y: 0.08,
     z: w * 0.48,
     rz: Math.PI / 2,
-    tex: 'wood',
   });
   b.group.name = 'inca_wood_store';
 }
@@ -4717,23 +4715,21 @@ function buildIncaMetalWorkshop(b: Builder, w: number): void {
     [w * 0.02, w * 0.26, 0.9],
   ] as const) {
     const h = w * 0.3 * s;
-    b.cyl(0.09 * s, 0.14 * s, h, 8, c.clay, { x, y: h / 2, z, tex: 'dirt' });
+    b.cyl(0.09 * s, 0.14 * s, h, 8, c.clay, { x, y: h / 2, z });
     // The draught holes, and the charcoal alight at the mouth.
     incaBox(b, 0.05, 0.05, 0.03, c.dark, { x, y: h * 0.35, z: z + 0.12 * s });
     incaBox(b, 0.05, 0.05, 0.03, c.dark, { x, y: h * 0.65, z: z + 0.105 * s });
     b.cyl(0.07 * s, 0.07 * s, 0.03, 8, '#e8752a', { x, y: h + 0.01, z, emissive: '#e8752a', emissiveIntensity: 1.4 });
   }
   // Ore, charcoal and a few copper ingots on the work stone.
-  b.cone(0.16, 0.14, 6, mixHex(c.ashlar, '#4f6a5c', 0.5), { x: -w * 0.3, y: 0.07, z: w * 0.3, flatShading: true });
-  b.cone(0.14, 0.1, 6, '#2a2622', { x: -w * 0.12, y: 0.05, z: w * 0.4, flatShading: true });
+  b.cone(0.16, 0.14, 6, mixHex(c.ashlar, '#4f6a5c', 0.5), { x: -w * 0.3, y: 0.07, z: w * 0.3 });
+  b.cone(0.14, 0.1, 6, '#2a2622', { x: -w * 0.12, y: 0.05, z: w * 0.4 });
   incaBox(b, 0.3, 0.12, 0.24, c.ashlar, { x: -w * 0.22, y: 0.06, z: -w * 0.16, tex: 'stone' });
   for (let i = 0; i < 2; i++)
     incaBox(b, 0.1, 0.03, 0.06, '#b8703c', {
       x: -w * 0.22 + (i - 0.5) * 0.13,
       y: 0.135,
       z: -w * 0.16,
-      metalness: 0.6,
-      roughness: 0.4,
     });
   b.group.name = 'inca_metal_workshop';
 }
@@ -4751,7 +4747,6 @@ function buildIncaStoneYard(b: Builder, w: number): void {
     y: 0.04,
     z: w * 0.22,
     rz: 0.05,
-    tex: 'dirt',
   });
   for (let i = 0; i < 3; i++)
     b.cyl(0.04, 0.04, w * 0.32, 6, c.wood, {
@@ -4759,7 +4754,6 @@ function buildIncaStoneYard(b: Builder, w: number): void {
       y: 0.1,
       z: w * 0.22,
       rx: Math.PI / 2,
-      tex: 'wood',
     });
   incaBox(b, w * 0.3, w * 0.2, w * 0.22, c.ashlar, {
     x: w * 0.22,
@@ -4777,27 +4771,26 @@ function buildIncaStoneYard(b: Builder, w: number): void {
     ry: 0.1,
     tex: 'cutstone',
   });
-  incaBox(b, w * 0.18, w * 0.14, w * 0.2, rough, { x: -w * 0.3, y: w * 0.07, z: w * 0.3, ry: 0.5, flatShading: true });
+  incaBox(b, w * 0.18, w * 0.14, w * 0.2, rough, { x: -w * 0.3, y: w * 0.07, z: w * 0.3, ry: 0.5 });
   incaBox(b, w * 0.13, w * 0.1, w * 0.12, rough, {
     x: -w * 0.12,
     y: w * 0.05,
     z: w * 0.42,
     ry: -0.3,
-    flatShading: true,
   });
-  b.cone(0.13, 0.07, 6, rough, { x: -w * 0.08, y: 0.035, z: w * 0.14, flatShading: true });
+  b.cone(0.13, 0.07, 6, rough, { x: -w * 0.08, y: 0.035, z: w * 0.14 });
   b.group.name = 'inca_stone_yard';
 }
 
 /** A rack of maces, with round shields leaning on it. */
 function incaArmsRack(b: Builder, x: number, z: number, len: number): void {
   const c = incaColors(b);
-  for (const s of [-1, 1]) b.cyl(0.03, 0.04, 0.6, 6, c.wood, { x: x + (s * len) / 2, y: 0.3, z, tex: 'wood' });
-  b.cyl(0.025, 0.025, len + 0.1, 6, c.wood, { x, y: 0.56, z, rz: Math.PI / 2, tex: 'wood' });
+  for (const s of [-1, 1]) b.cyl(0.03, 0.04, 0.6, 6, c.wood, { x: x + (s * len) / 2, y: 0.3, z });
+  b.cyl(0.025, 0.025, len + 0.1, 6, c.wood, { x, y: 0.56, z, rz: Math.PI / 2 });
   const count = Math.max(3, Math.round(len / 0.2));
   for (let i = 0; i < count; i++) {
     const px = x - len / 2 + ((i + 0.5) * len) / count;
-    b.cyl(0.018, 0.018, 0.68, 5, c.wood, { x: px, y: 0.32, z: z + 0.1, rx: -0.3, tex: 'wood' });
+    b.cyl(0.018, 0.018, 0.68, 5, c.wood, { x: px, y: 0.32, z: z + 0.1, rx: -0.3 });
     b.cyl(0.06, 0.06, 0.045, 6, i % 2 ? c.ashlar : '#b8703c', { x: px, y: 0.64, z });
   }
 }
@@ -4826,7 +4819,6 @@ function buildIncaKallanka(b: Builder, w: number): void {
       y: w * 0.07 + 0.17,
       z: w * 0.1,
       rx: -0.2,
-      tex: 'leather',
     });
   }
   incaStandard(b, w * 0.52, w * 0.4, w * 0.62);
@@ -4843,7 +4835,7 @@ function buildIncaArmsStore(b: Builder, w: number): void {
   // Spears bundled upright, shields stacked.
   for (const x of [-w * 0.3, -w * 0.2]) {
     for (let i = 0; i < 3; i++)
-      b.cyl(0.015, 0.015, 0.95, 5, c.wood, { x: x + i * 0.03, y: 0.47, z: w * 0.4, rz: (i - 1) * 0.08, tex: 'wood' });
+      b.cyl(0.015, 0.015, 0.95, 5, c.wood, { x: x + i * 0.03, y: 0.47, z: w * 0.4, rz: (i - 1) * 0.08 });
   }
   for (let i = 0; i < 4; i++)
     incaBox(b, 0.26, 0.035, 0.3, i % 2 ? b.civSecondary : b.civPrimary, {
@@ -4851,7 +4843,6 @@ function buildIncaArmsStore(b: Builder, w: number): void {
       y: 0.03 + i * 0.04,
       z: w * 0.4,
       ry: i * 0.12,
-      tex: 'leather',
     });
   incaArmsRack(b, 0, w * 0.42, w * 0.2);
   b.group.name = 'inca_arms_store';
@@ -4884,7 +4875,7 @@ function buildIncaFineHall(b: Builder, w: number): void {
       tex: 'cutstone',
     });
   // The quipus: knotted cords hung on a frame by the door.
-  incaBox(b, w * 0.2, 0.03, 0.03, c.wood, { x: w * 0.34, y: w * 0.18 + 0.56, z: w * 0.2, tex: 'wood' });
+  incaBox(b, w * 0.2, 0.03, 0.03, c.wood, { x: w * 0.34, y: w * 0.18 + 0.56, z: w * 0.2 });
   for (let i = 0; i < 5; i++)
     incaBox(b, 0.02, 0.26 + (i % 2) * 0.08, 0.02, i % 2 ? b.civPrimary : '#e6dcc0', {
       x: w * 0.34 + (i - 2) * 0.1,
@@ -4951,9 +4942,9 @@ function buildIncaPucara(b: Builder, w: number): void {
   const c = incaColors(b);
   const fill = mixHex(c.wall, '#7a6a50', 0.5);
   b.cyl(w * 0.6, w * 0.66, w * 0.24, 10, c.ashlar, { y: w * 0.12, tex: 'cutstone' });
-  b.cyl(w * 0.56, w * 0.56, w * 0.02, 10, fill, { y: w * 0.245, tex: 'dirt' });
+  b.cyl(w * 0.56, w * 0.56, w * 0.02, 10, fill, { y: w * 0.245 });
   b.cyl(w * 0.42, w * 0.47, w * 0.22, 10, c.ashlar, { y: w * 0.35, tex: 'cutstone' });
-  b.cyl(w * 0.39, w * 0.39, w * 0.02, 10, fill, { y: w * 0.465, tex: 'dirt' });
+  b.cyl(w * 0.39, w * 0.39, w * 0.02, 10, fill, { y: w * 0.465 });
   // The way up: a stair through a trapezoidal gate in each ring.
   for (let i = 0; i < 4; i++)
     incaBox(b, w * 0.16, w * 0.06, w * 0.08, c.ashlar, {
@@ -5031,7 +5022,7 @@ function buildIncaGate(b: Builder): void {
   }
   incaBox(b, 2.3, 0.42, 1.1, mixHex(c.ashlar, '#cfc6b4', 0.15), { y: 2.42, tex: 'cutstone' });
   // The closure: a screen of poles lashed to two crossbars, set back in the passage.
-  for (let i = 0; i < 8; i++) b.cyl(0.035, 0.04, 1.9, 5, c.wood, { x: (i - 3.5) * 0.14, y: 0.95, tex: 'wood' });
+  for (let i = 0; i < 8; i++) b.cyl(0.035, 0.04, 1.9, 5, c.wood, { x: (i - 3.5) * 0.14, y: 0.95 });
   for (const y of [0.55, 1.5])
     b.cyl(0.03, 0.03, 1.2, 5, mixHex(c.wood, '#3c2c1c', 0.4), { y, z: 0.05, rz: Math.PI / 2 });
   b.group.name = 'inca_gate';
