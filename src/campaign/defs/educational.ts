@@ -502,17 +502,20 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'chileno en Pisagua (2 de noviembre) y la derrota aliada en San Francisco o Dolores (19 de noviembre), el ' +
       'ejército de Juan Buendía se replegó a Tarapacá, donde se le unió la división de Ríos desde Iquique; ' +
       'Belisario Suárez era su jefe de Estado Mayor. Por Chile, Luis Arteaga dividió sus fuerzas en tres ' +
-      'columnas: la de Santa Cruz, extraviada en la niebla, fue atacada en las alturas por la división de ' +
+      'columnas. Creía enfrentar a un resto desmoralizado; eran más de 4000 hombres con las divisiones de ' +
+      'Pachica, cerca del doble que sus 2300 (las cifras varían según la fuente). De las columnas, la de Santa Cruz, extraviada en la niebla, fue atacada en las alturas por la división de ' +
       'Cáceres, que le tomó sus cañones Krupp; la de Eleuterio Ramírez avanzó por el fondo de la quebrada sobre ' +
       'el pueblo, donde Ramírez murió en el combate de la tarde. Sin caballería ni artillería, la resistencia ' +
       'recibió refuerzos desde Pachica, pero la provincia se perdió y el ejército se retiró a Arica por la ' +
       'sierra. En el Perú se conmemora como Día de la Infantería.',
     didYouKnow:
-      'Tarapacá se recuerda como una victoria táctica: se capturaron cañones, pero la campaña terrestre siguió ' +
-      'su curso hacia Arica.',
+      'En Tarapacá el ejército peruano capturó el estandarte del 2.º de Línea chileno, cuyo jefe, Eleuterio ' +
+      'Ramírez, murió en la batalla. Chile lo recuperó en Tacna en 1880. El 27 de noviembre es en el Perú el ' +
+      'Día de la Infantería.',
     epilogue:
       'La quebrada queda en manos peruanas y se capturan cañones chilenos. La victoria no cambia el curso de la ' +
-      'guerra: la provincia se pierde y el ejército inicia una retirada por el desierto hacia Arica.',
+      'guerra: la provincia se pierde y esa misma noche el ejército inicia la retirada hacia Arica por la sierra: ' +
+      'unos veinte días de marcha.',
     sources: [
       { text: 'Batalla de Tarapacá (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Tarapac%C3%A1' },
       { text: 'Basadre, Historia de la República del Perú' },

@@ -35,23 +35,24 @@
 
 ## Tabla de certeza
 
-| Elemento                                                            | Estado      | Fuente / nota                                                                                                              |
-| ------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Rabonas y escasez de víveres y agua tras San Francisco              | Documentado | Cáceres, _Memorias_; Sater 2007. Las rabonas seguían al ejército y cocinaban.                                              |
-| Pausa del mediodía y reanudación por la tarde                       | Documentado | Bibliografía de la batalla.                                                                                                |
-| Rancho del oasis, chacras junto al cuartel y convoy de la retirada  | Inferido    | Abstracción de juego: el lugar y el trazado son reconstrucciones.                                                          |
-| Batalla del 27 de noviembre de 1879                                 | Documentado | Partes y bibliografía; Basadre, Sater.                                                                                     |
-| Buendía al mando peruano                                            | Documentado | Bibliografía; Cáceres y Bolognesi participaron.                                                                            |
-| Tres columnas chilenas escalonadas                                  | Documentado | Bibliografía; la composición exacta varía.                                                                                 |
-| Refuerzos desde Pachica                                             | Documentado | Unos 1440 hombres en Pachica según la investigación previa.                                                                |
-| Cifras de tropas                                                    | Aproximado  | Unos 4486 peruanos y 2281 chilenos; las fuentes varían y no se muestran como dato duro.                                    |
-| Captura de cañones                                                  | Documentado | La artillería chilena quedó en el campo; se representa como refuerzo tras tomar las alturas.                               |
-| Derrota de San Francisco (19 de noviembre) como causa del repliegue | Documentado | Wikipedia: Batalla de Dolores; Batalla de Tarapacá.                                                                        |
-| Combate en las alturas antes que en el pueblo                       | Documentado | Wikipedia: Batalla de Tarapacá; Sater (2007). El juego invierte el orden de los actos por jugabilidad.                     |
-| Victoria táctica y retirada a Arica                                 | Documentado | La provincia se pierde; la retirada remonta la quebrada y cruza la precordillera.                                          |
-| Quebrada como oasis                                                 | Documentado | San Lorenzo de Tarapacá es un pueblo de oasis junto al río Tarapacá; el mapa lo pinta como franja verde en el fondo.       |
-| Abusos contra heridos                                               | Debatido    | Denuncias del bando peruano; se narran sin escenificarlos.                                                                 |
-| Pueblo y quebrada                                                   | Abstracción | El sitio se dibuja como caserío de adobe en la quebrada; no es un levantamiento topográfico ni una planta del pueblo real. |
+| Elemento                                                            | Estado      | Fuente / nota                                                                                                                                  |
+| ------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rabonas y escasez de víveres y agua tras San Francisco              | Documentado | Cáceres, _Memorias_; Sater 2007. Las rabonas seguían al ejército y cocinaban.                                                                  |
+| Pausa del mediodía y reanudación por la tarde                       | Documentado | Bibliografía de la batalla.                                                                                                                    |
+| Rancho del oasis, chacras junto al cuartel y convoy de la retirada  | Inferido    | Abstracción de juego: el lugar y el trazado son reconstrucciones.                                                                              |
+| Batalla del 27 de noviembre de 1879                                 | Documentado | Partes y bibliografía; Basadre, Sater.                                                                                                         |
+| Buendía al mando peruano                                            | Documentado | Bibliografía; Cáceres y Bolognesi participaron.                                                                                                |
+| Tres columnas chilenas escalonadas                                  | Documentado | Bibliografía; la composición exacta varía.                                                                                                     |
+| Refuerzos desde Pachica                                             | Documentado | Unos 1440 hombres en Pachica según la investigación previa.                                                                                    |
+| Cifras de tropas                                                    | Aproximado  | Unos 4486 peruanos y 2281 chilenos; las fuentes varían y no se muestran como dato duro.                                                        |
+| Captura de cañones                                                  | Documentado | La artillería chilena quedó en el campo; se representa como refuerzo tras tomar las alturas.                                                   |
+| Derrota de San Francisco (19 de noviembre) como causa del repliegue | Documentado | Wikipedia: Batalla de Dolores; Batalla de Tarapacá.                                                                                            |
+| Combate en las alturas antes que en el pueblo                       | Documentado | Wikipedia: Batalla de Tarapacá; Sater (2007). El juego invierte el orden de los actos por jugabilidad.                                         |
+| Victoria táctica y retirada a Arica                                 | Documentado | La provincia se pierde; la retirada remonta la quebrada y cruza la precordillera.                                                              |
+| Quebrada como oasis                                                 | Documentado | San Lorenzo de Tarapacá es un pueblo de oasis junto al río Tarapacá; el mapa lo pinta como franja verde en el fondo.                           |
+| Abusos contra heridos                                               | Debatido    | Denuncias del bando peruano; se narran sin escenificarlos.                                                                                     |
+| Pueblo y quebrada                                                   | Abstracción | El sitio se dibuja como caserío de adobe en la quebrada; no es un levantamiento topográfico ni una planta del pueblo real.                     |
+| Entrada de la columna de Ramírez                                    | Abstracción | Ramírez subió desde Huarasiña, quebrada abajo, el lado opuesto a Pachica. En el mapa comprimido entra por el este, del mismo lado que Pachica. |
 
 ## Fuentes
 
