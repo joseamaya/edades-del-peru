@@ -2858,6 +2858,9 @@ export class HUD {
             .join('')}</div>`;
     const mixed = new Set(units.map((u) => u.kind)).size > 1;
     const group = units.length > 1;
+    // The filter cards beside the panel already count the group by kind. Under the portraits the same
+    // line overflows the panel (eight Ayar of four kinds), so the portraits replace it.
+    const groupText = chips || this.groupDesc(units);
     const title = commander
       ? commanderLabel(commander)
       : mixed
@@ -2868,7 +2871,9 @@ export class HUD {
       title,
       commander
         ? `${commander.hero ? `${t('hud.unit.hero')} · ` : ''}${this.commanderRole(commander.id, commander.role)}<br>${this.unitDesc(first)}`
-        : `${chips}${group ? this.groupDesc(units) : this.unitDesc(first)}`,
+        : group
+          ? groupText
+          : `${chips}${this.unitDesc(first)}`,
       group ? this.groupVitals(units) : this.unitVitals(first),
     );
     this.clearGrid();
