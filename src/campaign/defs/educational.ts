@@ -555,23 +555,27 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_brena: {
     briefing:
-      'Valle del Mantaro, 1882. Tras la caída de Lima, Andrés A. Cáceres organiza la resistencia en la sierra ' +
+      'Valle del Mantaro, 1882. Tras la caída de Lima, Andrés A. Cáceres sostiene la resistencia en la sierra ' +
       'central con comunidades campesinas, emboscadas y galgas, y en julio lanza su ofensiva contra las ' +
       'guarniciones chilenas del valle: Marcavalle, Pucará y Concepción.',
     context:
       'La Campaña de la Breña (1881–1883) fue una guerra de guerrillas en la sierra central y el norte del Perú. ' +
       'Cáceres combinó columnas móviles, apoyo campesino e indígena y emboscadas con galgas. En la ofensiva de ' +
-      'julio de 1882 atacó Marcavalle y Pucará (9 de julio) y Concepción (9–10 de julio), y los chilenos ' +
-      'evacuaron el valle del Mantaro. Cuando Miguel Iglesias, desde Montán (agosto de 1882), pidió la paz con ' +
-      'cesión territorial, Cáceres marchó al norte para impedirlo: en Huamachuco (La Libertad, 10 de julio de ' +
-      '1883) atacó el cerro Sazón, la munición se agotó y la caballería chilena rompió su línea; Cáceres escapó ' +
-      'a Ayacucho. El Tratado de Ancón (20 de octubre de 1883) cerró la guerra. La violencia contra combatientes ' +
-      'y civiles se narra sin convertirla en espectáculo.',
+      'julio de 1882 atacó Marcavalle y Pucará (9 de julio), mientras la columna de Juan Gastó y los guerrilleros ' +
+      'de Comas de Ambrosio Salazar tomaban Concepción (9–10 de julio). Allí murieron los 77 hombres de la ' +
+      'compañía del Chacabuco, con su capitán Ignacio Carrera Pinto; al día siguiente la división de Del Canto ' +
+      'incendió el pueblo en represalia. Los chilenos, que ya preparaban su retirada, evacuaron el valle ' +
+      'hostigados. Miguel Iglesias, desde Montán (agosto de 1882), pidió la paz con cesión territorial. En 1883, ' +
+      'perseguido por las divisiones de Lynch, Cáceres se retiró al norte para unirse a Recavarren y golpear a ' +
+      'la división de Gorostiaga, que sostenía a Iglesias: en Huamachuco (La Libertad, 10 de julio de 1883) ' +
+      'atacó el cerro Sazón, la munición se agotó y la caballería chilena rompió su línea; Cáceres escapó a ' +
+      'Ayacucho. Tras la batalla, Gorostiaga hizo fusilar a prisioneros y heridos, entre ellos el coronel ' +
+      'Leoncio Prado. El Tratado de Ancón (20 de octubre de 1883) cerró la guerra.',
     didYouKnow:
       'La Breña no fue una campaña de grandes batallas: fue una red de comunidades, pasos y emboscadas que ' +
       'mantuvo viva la resistencia después de la caída de Lima.',
     epilogue:
-      'Los chilenos evacúan el valle del Mantaro tras la ofensiva de julio de 1882. Un año después, en ' +
+      'Los chilenos evacúan el valle del Mantaro, hostigados, en julio de 1882. Un año después, en ' +
       'Huamachuco, los batallones de Cáceres suben el cerro Sazón, pero la munición se agota y la caballería ' +
       'chilena rompe la línea; Cáceres escapa a Ayacucho. La campaña no gana la guerra, pero sostiene la ' +
       'resistencia hasta el Tratado de Ancón, que Cáceres tardará meses en aceptar, y deja una memoria de ' +

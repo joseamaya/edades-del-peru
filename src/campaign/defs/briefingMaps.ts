@@ -213,7 +213,7 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
       { label: 'Lima', lat: -12.05, lon: -77.03, side: 'enemy' },
     ],
     // The Chilean evacuation of the Mantaro valley after the July 1882 offensive: Huancayo, Concepción,
-    // Jauja and out by La Oroya toward Lima.
+    // Jauja, Tarma and out by La Oroya toward Lima.
     routes: [
       {
         side: 'enemy',
@@ -221,6 +221,7 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
           [-12.07, -75.21],
           [-11.92, -75.31],
           [-11.78, -75.5],
+          [-11.42, -75.69],
           [-11.52, -75.9],
         ],
       },

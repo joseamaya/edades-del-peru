@@ -851,7 +851,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'comunidades',
-        text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad marcada para sumarla a la red. Dan apoyo, comida y terreno.',
+        text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad alzada (Sicaya, Chupaca, Comas) para sumarla a la red. Dan apoyo, comida y terreno.',
         highlight: buildCard(BuildingKind.HOUSE),
         check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
       },
