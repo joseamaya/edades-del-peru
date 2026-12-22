@@ -222,6 +222,16 @@ export class Mission {
     return this.byTag(tag).filter((e) => !e.dead).length;
   }
 
+  /** Units a `destroy` goal still has to beat: the living, less the fled when it counts a rout as a win. */
+  private countStanding(o: ObjectiveDef): number {
+    if (!o.entityTag) return 0;
+    const field = o.routCounts && o.pos && o.radius ? this.resolvePoint(o.pos) : null;
+    return this.byTag(o.entityTag).filter((e) => {
+      if (e.dead || (o.routCounts && 'routed' in e && e.routed)) return false;
+      return !field || distance2D(e.pos.x, e.pos.z, field.x, field.z) <= o.radius!;
+    }).length;
+  }
+
   /** Buildings that satisfy a `build` objective, including its optional location. */
   /** Progress of a build objective: every matching building, or only those added since it activated. */
   private builtProgress(o: ObjectiveDef): number {
@@ -713,7 +723,7 @@ export class Mission {
       case 'destroy': {
         if (!o.entityTag) return 'ok';
         if (!this.spawned(o.entityTag)) return 'ok';
-        return this.countAlive(o.entityTag) === 0 ? 'win' : 'ok';
+        return this.countStanding(o) === 0 ? 'win' : 'ok';
       }
       case 'eliminate_all': {
         const enemyUnits = [...this.game.units.values()].filter(
@@ -921,6 +931,8 @@ export class Mission {
         if (!c.entityTag) return false;
         if (!this.spawned(c.entityTag)) return false;
         return this.countAlive(c.entityTag) === 0;
+      case 'entity_hurt':
+        return this.byTag(c.entityTag).some((e) => !e.dead && e.hp < e.maxHp * c.below);
       case 'unit_near': {
         const tp = this.resolvePoint(c.pos);
         return this.byTag(c.entityTag).some((e) => !e.dead && distance2D(e.pos.x, e.pos.z, tp.x, tp.z) < c.radius);
@@ -1111,13 +1123,20 @@ export class Mission {
         const routed: number[] = [];
         for (const unit of this.game.units.values()) {
           if (unit.owner !== fx.owner || unit.dead) continue;
+          if (fx.entityTag && unit.tag !== fx.entityTag) continue;
           if (from && distance2D(unit.pos.x, unit.pos.z, from.x, from.z) > radius) continue;
-          if (fx.rout) routed.push(unit.id);
+          if (fx.disband) this.game.dismissUnit(unit.id);
+          else if (fx.rout) routed.push(unit.id);
           else unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
         }
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         break;
       }
+      case 'rest':
+        for (const unit of this.game.units.values()) {
+          if (unit.owner === (fx.owner ?? 0) && !unit.dead) unit.hp = unit.maxHp;
+        }
+        break;
       case 'dialogue':
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
         break;

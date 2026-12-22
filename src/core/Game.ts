@@ -1379,11 +1379,18 @@ export class Game {
     const unit = [...this.units.values()].find((u) => u.tag === tag && !u.dead);
     if (!unit) return null;
     const at = { x: unit.pos.x, z: unit.pos.z };
+    this.dismissUnit(unit.id);
+    return at;
+  }
+
+  /** Take a living unit off the board without a death: no corpse, no kill, no loss counted. */
+  dismissUnit(id: number): void {
+    const unit = this.units.get(id);
+    if (!unit) return;
     unit.dead = true;
     detachUnit(unit);
-    this.units.delete(unit.id);
-    this.selectedUnits = this.selectedUnits.filter((id) => id !== unit.id);
-    return at;
+    this.units.delete(id);
+    this.selectedUnits = this.selectedUnits.filter((other) => other !== id);
   }
 
   /** Raise a memory stone (huaca) for a character the legend leaves behind. */

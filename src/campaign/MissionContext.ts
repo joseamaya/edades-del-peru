@@ -115,6 +115,8 @@ export interface MissionContext extends SimWorld {
   // Scripted forces and the match's state.
   spawnScriptedUnit(kind: UnitKind, owner: number, x: number, z: number, tag?: string): Unit;
   retireCharacter(tag: string): { x: number; z: number } | null;
+  /** Take a living unit off the board without a death. */
+  dismissUnit(id: number): void;
   declareTruce(owner: number, restored?: boolean): void;
   enemiesNear(x: number, z: number, radius: number, owner: number): Unit[];
   playerCenter(owner: number): { x: number; z: number };

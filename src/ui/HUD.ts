@@ -1500,7 +1500,10 @@ export class HUD {
     const bonus = current.filter((row) => row.def.optional);
     // The panel always keeps one goal open, even when nothing draws a ring (a research or inspect goal).
     const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
-    const freshRows = current.filter((row) => fresh(row) && row !== focusRow);
+    // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends) has to be read.
+    const ticking = (row: (typeof rows)[number]): boolean =>
+      row.state === 'activo' && (row.def.kind === 'defend' || row.def.kind === 'survive') && row.progress !== null;
+    const freshRows = current.filter((row) => row !== focusRow && (fresh(row) || ticking(row)));
     const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
     // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
     // finished ones.
