@@ -74,6 +74,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
             m.activateObjective(o.id);
           }
         }
+        // Two holds open at once (the Guerra Civil's two flanks) each need their own men.
+        const claimed = new Set<number>();
         for (const o of def.objectives) {
           if (m.getObjectiveState(o.id) !== 'activo') continue;
           switch (o.kind) {
@@ -195,6 +197,26 @@ for (const mis of COMPLETABLE_MISSIONS) {
               break;
             }
             case 'hold': {
+              // A workshop turn (Moche's ceramic batch) has no ground to hold: the finished workshop works
+              // it, and the player's part is keeping its food and materials in store.
+              if (!o.pos && o.workAt && o.consume) {
+                const stock = g.players[0].resources;
+                if (stock[o.consume.resource] < 400) stock[o.consume.resource] = 400;
+                for (const [material, need] of Object.entries(o.consume.materials ?? {})) {
+                  if (stock[material] < (need as number)) stock[material] = need as number;
+                }
+                // No build objective asks for the metal workshop: the player raises it for the turn.
+                const kind = o.workAt.buildingKind;
+                const standing = [...g.buildings.values()].some(
+                  (b: any) => b.owner === 0 && !b.dead && b.kind === kind && b.constructionComplete,
+                );
+                if (!standing) {
+                  const c = centerOf(0);
+                  const spot = g.findFreeSpot(c.x + 12, c.z + 12, 4);
+                  const shop = spot && g.spawnScriptedBuilding(kind, 0, spot.x, spot.z);
+                  if (shop && !shop.constructionComplete) shop.addBuildProgress?.(99999);
+                }
+              }
               if (!o.pos) break;
               const base = refPoint(o.pos!);
               const tp = { x: base.x + o.pos.dx, z: base.z + o.pos.dz };
@@ -204,10 +226,12 @@ for (const mis of COMPLETABLE_MISSIONS) {
                   (unit: any) =>
                     unit.owner === 0 &&
                     !unit.dead &&
+                    !claimed.has(unit.id) &&
                     (o.entityTag ? unit.tag === o.entityTag : !protectedTags.has(unit.tag)) &&
                     (!o.unitKind || unit.kind === o.unitKind),
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
+              for (const u of holders) claimed.add(u.id);
               // A hold that asks for a cohort (Moche's five-worker temple turn, Wari's caravan) gets the
               // missing units, as the player would bring or train them.
               const need = Math.max(1, o.minUnits ?? 1);
@@ -226,6 +250,13 @@ for (const mis of COMPLETABLE_MISSIONS) {
               if (o.leadKind) {
                 const lead = [...g.units.values()].find(
                   (unit: any) => unit.owner === 0 && !unit.dead && unit.kind === o.leadKind,
+                ) as any;
+                if (lead) lead.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              }
+              // A named captain posts his men himself (the Guerra Civil's flanks): the hold waits for him.
+              if (o.leadTag) {
+                const lead = [...g.units.values()].find(
+                  (unit: any) => unit.owner === 0 && !unit.dead && unit.tag === o.leadTag,
                 ) as any;
                 if (lead) lead.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
               }

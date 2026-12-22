@@ -711,7 +711,8 @@ test('authored campaign geography spawns its local base and features', async ({ 
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
     { id: 'm5_yahuar_pampa', flats: true, decor: null, site: 'chanca_site', canal: false },
     { id: 'm6_chimu_inca', flats: true, decor: null, site: 'chimu_site', canal: true },
-    { id: 'm6b_guerra_civil', flats: true, decor: null, site: 'quipaipan_site', canal: false },
+    // Quipaipán's ground is its authored site heightfield (320 m map): no layout flats.
+    { id: 'm6b_guerra_civil', decor: null, site: 'quipaipan_site', canal: false },
     { id: 'm_lima', flats: true, decor: null, site: 'lima_site', canal: false },
     { id: 'm7_tupac_amaru', flats: true, decor: null, site: 'colonial_site', canal: false },
     { id: 'm_junta_cusco', flats: true, decor: 'mission_decor_patriotas_camp', site: 'cusco_junta_site', canal: false },
