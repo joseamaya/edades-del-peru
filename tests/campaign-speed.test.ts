@@ -73,6 +73,22 @@ describe('campaign unit speed scale', () => {
     }
   });
 
+  it('quickens Moche’s people on foot, slows a load and reins the scout in', () => {
+    const game = headlessFor('m3_moche_recuay');
+    try {
+      const real = (kind: UnitKind) => game.spawnScriptedUnit(kind, 0, 60, 230).stats.speed * game.loop.pace;
+      expect(real(UnitKind.WORKER)).toBeCloseTo(3.73, 1);
+      expect(real(UnitKind.MOCHE_WARRIOR)).toBeCloseTo(3.88, 1);
+      expect(real(UnitKind.SCOUT)).toBeCloseTo(6, 1);
+      const worker = game.spawnScriptedUnit(UnitKind.WORKER, 0, 60, 230);
+      expect(worker.walksBriskly).toBe(true);
+      expect(worker.stats.speed * worker.loadedPace).toBeCloseTo(2.4 * 0.9, 6);
+    } finally {
+      game.destroy();
+      setAutoStart(true);
+    }
+  });
+
   it('leaves a skirmish without a scale at the base speed', () => {
     setAutoStart(false);
     const game = new Game(

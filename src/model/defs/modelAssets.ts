@@ -111,10 +111,11 @@ export type RigVariant =
 
 /**
  * Animation states mapped to clips; `eat` and `flap` are fauna-only. A rig may omit any state except `idle`.
+ * `brisk` is derived from the walk and the jog when a rig has both (`briskWalk.ts`), so no asset maps it.
  * A flying rig's `idle` is its gliding loop (the condor soars) and `flap` is the wing beat.
  */
 export type RigClipState =
-  'idle' | 'walk' | 'walk_carry' | 'run' | 'gather' | 'chop' | 'build' | 'attack' | 'eat' | 'flap';
+  'idle' | 'walk' | 'walk_carry' | 'brisk' | 'run' | 'gather' | 'chop' | 'build' | 'attack' | 'eat' | 'flap';
 
 /** The states every rig understands; fauna map `eat` (grazing) and fliers `flap` on their own assets. */
 export const RIG_CLIP_STATES: readonly RigClipState[] = [
@@ -275,6 +276,12 @@ export const WALK_CLIP_RATE_MAX = 1.6;
 export const RUN_CLIP_RATE_MAX = 2.2;
 /** Default speed above which a rig with a `run` clip gallops; an attack order also charges. */
 export const RUN_CLIP_SPEED_THRESHOLD = 3.8;
+/** Pace the derived brisk walk is played for (units/s): its step is 1.1 m against the 0.7 m of the walk, played for 1.4. */
+export const BRISK_CLIP_REFERENCE_SPEED = 2;
+/** Metres per real second from which a unit on foot walks briskly: the plain walk sped up reads as frantic. */
+export const BRISK_WALK_SPEED = 3.5;
+/** Held below this share of its speed (a crowd, a formation), it falls back to the plain walk. */
+export const BRISK_MIN_SHARE = 0.6;
 
 export interface RigStateInput {
   moving: boolean;
@@ -283,6 +290,8 @@ export interface RigStateInput {
   attacking: boolean;
   carrying: boolean;
   running?: boolean;
+  /** Covering ground at a brisk walk (`BRISK_WALK_SPEED`). */
+  brisk?: boolean;
   /** The work is felling or quarrying: a swing, not the field harvest (rigs without `chop` fall back). */
   chopping?: boolean;
 }
@@ -294,6 +303,7 @@ export interface RigStateInput {
 export function rigClipStateFor(input: RigStateInput): RigClipState {
   if (input.moving) {
     if (input.running && !input.carrying) return 'run';
+    if (input.brisk && !input.carrying) return 'brisk';
     return input.carrying ? 'walk_carry' : 'walk';
   }
   if (input.gathering) return input.chopping ? 'chop' : 'gather';

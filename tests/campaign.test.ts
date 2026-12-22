@@ -650,10 +650,12 @@ describe('campaign educational content', () => {
     const road = m3.objectives.find((o) => o.id === 'a4_frontera')!;
     expect(road.optional).not.toBe(true);
     const waves = m3.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
-    expect(waves).toHaveLength(3);
-    for (const wave of waves) {
+    const rescue = m3.objectives.find((o) => o.id === 'a2_rescate')!;
+    expect(waves).toHaveLength(4);
+    for (const [i, wave] of waves.entries()) {
       expect(wave.type === 'wave' && wave.objective).toBe('position');
-      expect(wave.type === 'wave' && wave.pos).toEqual(road.pos);
+      // The first band holds the caravan on the way up; the other three fight for the frontier.
+      expect(wave.type === 'wave' && wave.pos).toEqual(i === 0 ? rescue.pos : road.pos);
     }
     expect(m3.triggers.some((t) => t.id === 't_canal')).toBe(true);
     expect(m3.triggers.some((t) => t.id === 't_renovacion')).toBe(true);

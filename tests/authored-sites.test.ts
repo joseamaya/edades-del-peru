@@ -432,6 +432,7 @@ describe('authored campaign sites', () => {
     expect(tutorialForMission('m3_moche_recuay')?.steps.map((s) => s.id)).toEqual([
       'canal',
       'reparto',
+      'rescate',
       'arcilla',
       'barro',
       'acopio',

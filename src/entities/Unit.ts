@@ -188,11 +188,18 @@ const SEPARATION_RELAX = 0.8;
  * men drawn at `CHARACTER_SCALE` touched and a company at rest read as one mass of helmets.
  */
 export const SEPARATION_IDLE_FOOT = 0.7;
-/**
- * Workers keep the old 0.84 m: idle workers wait round a quarry or a field between trips, and opening them
- * wider crowded the stand points, so Yahuar Pampa's Act IV crew never emptied its last quarry.
- */
-const SEPARATION_IDLE_WORKER = 0.6;
+/** Share of the spacing idle workers keep: 1.19 m, clear of the 0.84 m at which their bodies touched. */
+const SEPARATION_IDLE_WORKER = 0.85;
+/** Workers walking the same way keep 1.05 m: enough to read as people in file, not one body with many legs. */
+const SEPARATION_WALK_WORKER = 0.75;
+/** Workers open to their full 1.4 m round what they harvest or build, while the ring has room. */
+const SEPARATION_WORK = 1;
+/** Correction per tick for workers (1.2 m a second): they drift apart instead of being shoved. */
+const WORKER_PUSH = 0.02;
+/** Margin kept inside the reach of a building site, so opening the ring never puts a builder out of it. */
+const BUILD_RING_MARGIN = 0.1;
+/** The same round a resource, deeper: a woodcutter pushed out to the full reach would chop the air. */
+const GATHER_RING_MARGIN = 0.5;
 /**
  * No idle opening with an enemy this close: a line packed between waves is the battle's shape, and opening
  * it (even to one body) lost the m6b hold at Quipaipan and let the Tambotoco wave reach the workers.
@@ -333,6 +340,10 @@ export class Unit {
   /** Last unit that damaged this one; a defensive unit returns fire even from outside its leash. */
   private retaliationId: number | null = null;
   private retaliationTimer = 0;
+  /** Share of the speed kept while carrying a load (mission pacing). */
+  loadedPace = 1;
+  /** Covers ground faster than a walk, so its view plays the longer brisk stride. */
+  walksBriskly = false;
   /** Group move speed cap (the slowest member), cleared by any non-move order. */
   moveSpeedLimit: number | null = null;
   /** Metres a rider has galloped without striking (`CHARGE_RUN`); 0 for everyone else. */
@@ -385,6 +396,11 @@ export class Unit {
   /** Presentation hooks used by UnitView. */
   isWorkingNow(): boolean {
     return this.isWorking();
+  }
+
+  /** Walking speed right now: a load slows the unit where the mission says so. */
+  private pacedSpeed(): number {
+    return this.stats.speed * (this.carryCountNow() > 0 ? this.loadedPace : 1);
   }
 
   carryCountNow(): number {
@@ -1206,7 +1222,7 @@ export class Unit {
         const wp = this.path[this.pathIdx];
         this.targetYaw = angleTo(this.pos.x, this.pos.z, wp.x, wp.z);
         // speed: a group marches at its slowest member
-        const spd = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * roadFactor;
+        const spd = Math.min(this.pacedSpeed(), this.moveSpeedLimit ?? Infinity) * roadFactor;
         this.vel.x = Math.cos(this.targetYaw) * spd;
         this.vel.z = Math.sin(this.targetYaw) * spd;
         this.walkCycle += dt * spd;
@@ -1221,7 +1237,7 @@ export class Unit {
     this.applySeparation(dt);
 
     // separation must not make a unit faster than its (possibly capped) speed
-    const cap = Math.min(this.stats.speed, this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;
+    const cap = Math.min(this.pacedSpeed(), this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;
     const speed = Math.hypot(this.vel.x, this.vel.z);
     if (speed > cap) {
       const k = cap / speed;
@@ -1290,6 +1306,10 @@ export class Unit {
       }
       this.vel.x += fx * 4.5 * dt;
       this.vel.z += fz * 4.5 * dt;
+      // The path rewrites the velocity every tick, so that force alone let a crew walk inside one another.
+      // Not once it has arrived: its step may still be fading, and the push would take it out of reach again.
+      if (this.kind === UnitKind.WORKER && !this.isPathDone())
+        this.relaxSeparation(nearby, false, SEPARATION_WALK_WORKER, WORKER_PUSH);
     }
     // A stopped unit damps its velocity and walk cycle every tick, so the walking force cannot keep it
     // apart. Mounted bodies take the full positional correction whenever they stop or fight. A foot line is
@@ -1310,6 +1330,7 @@ export class Unit {
         nearby,
         false,
         this.kind === UnitKind.WORKER ? SEPARATION_IDLE_WORKER : SEPARATION_IDLE_FOOT,
+        this.kind === UnitKind.WORKER ? WORKER_PUSH : SEPARATION_PUSH,
       );
   }
 
@@ -1320,7 +1341,13 @@ export class Unit {
    * at `share` of the pair's spacing. Enemies are left alone (a melee attacker must stay in contact with its
    * target), except two riders, who keep a contact distance inside the melee reach.
    */
-  private relaxSeparation(nearby: Unit[], cancelClosing: boolean, share: number): void {
+  private relaxSeparation(
+    nearby: Unit[],
+    cancelClosing: boolean,
+    share: number,
+    maxPush = SEPARATION_PUSH,
+    work?: { x: number; z: number; reach: number },
+  ): void {
     const mounted = unitClassFor(this.kind) === 'cavalry';
     let px = 0;
     let pz = 0;
@@ -1356,8 +1383,33 @@ export class Unit {
     }
     const length = Math.sqrt(px * px + pz * pz);
     if (length < 1e-4) return;
-    const scale = Math.min(1, SEPARATION_PUSH / length);
-    this.pushOut(px * scale, pz * scale);
+    const scale = Math.min(1, maxPush / length);
+    let dx = px * scale;
+    let dz = pz * scale;
+    if (work) {
+      // Past the reach the step slides along its edge: the crew opens round the target and keeps working.
+      const wx = this.pos.x + dx - work.x;
+      const wz = this.pos.z + dz - work.z;
+      const reach = Math.max(work.reach, Math.hypot(this.pos.x - work.x, this.pos.z - work.z));
+      const over = Math.hypot(wx, wz) / reach;
+      if (over > 1) {
+        dx += wx / over - wx;
+        dz += wz / over - wz;
+      }
+    }
+    this.pushOut(dx, dz);
+  }
+
+  /** Open a crew round the resource or the building it works, instead of piling it on the nearest point. */
+  private spreadAtWork(centre: { x: number; z: number }, reach: number): void {
+    const mates = this.ctx
+      .unitsNear(this.pos.x, this.pos.z, this.spacing)
+      .filter((u: Unit) => u.id === this.id || u.walkCycle <= 0.01);
+    if (mates.length < 2) return;
+    // The route ends where a mate already works: walking on would press into it until the order gave up.
+    this.path.length = 0;
+    this.pathIdx = 0;
+    this.relaxSeparation(mates, false, SEPARATION_WORK, WORKER_PUSH, { x: centre.x, z: centre.z, reach });
   }
 
   /** The same player or an ally on the same team: bodies on one side of a battle keep their spacing. */
@@ -1767,6 +1819,7 @@ export class Unit {
     }
     this.vel.multiplyScalar(Math.pow(0.05, dt));
     this.targetYaw = angleTo(this.pos.x, this.pos.z, node.pos.x, node.pos.z);
+    this.spreadAtWork(node.pos, harvestRange - GATHER_RING_MARGIN);
     if (!node.farm) this.rememberGatherNode(node);
 
     this.gatherTimer += dt;
@@ -2109,6 +2162,7 @@ export class Unit {
       return;
     }
     this.vel.multiplyScalar(Math.pow(0.05, dt));
+    this.spreadAtWork(bld.pos, bld.radius + BUILD_REACH_PAD - BUILD_RING_MARGIN);
     bld.addBuildProgress(this.buildEfficiency * dt);
     this.targetYaw = angleTo(this.pos.x, this.pos.z, bld.pos.x, bld.pos.z);
   }

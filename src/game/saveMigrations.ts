@@ -322,6 +322,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm3_moche_recuay') return null;
     return { ...save, version: 47 };
   },
+  // v47 → v48 adds Moche's caravan rescue, which Act I's end opens: a save past that point could not finish it.
+  47: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay') return null;
+    return { ...save, version: 48 };
+  },
 };
 
 export type MigrationResult =

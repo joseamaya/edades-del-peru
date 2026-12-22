@@ -36,7 +36,8 @@
   secundarias con compuerta propia, que comparten un caudal finito). Cuatro actos:
   1. **El valle y el agua**: abrir la compuerta principal y decidir qué sector riega primero, la comunidad (dos
      obreros más) o los adoberos (arcilla ya extraída). El otro espera hasta el acto III.
-  2. **Los constructores de adobe**: arcilla, barro y acopio; caen las lluvias de El Niño y hay que cubrir los
+  2. **Los constructores de adobe**: una partida recuay retiene una caravana en la ruta y una escolta prestada sube a
+     liberarla mientras los obreros trabajan; arcilla, barro y acopio; caen las lluvias de El Niño y hay que cubrir los
      adobes y cerrar la compuerta a la vez. Lo que no se protege se pierde. Después, el relleno del Templo Viejo
      y el Templo Nuevo al este.
   3. **La ciudad de las huacas**: primer cuerpo de la Sol, viviendas, tres talleres en el orden que se quiera, la
@@ -46,7 +47,7 @@
      transformación ambiental y social.
   El combate se da **en la ruta y porque el jugador sube a ella**: ninguna partida recuay baja a las huacas.
 - **Lo que añade el juego** (dicho en pantalla o aquí): una sola tormenta resume años de clima adverso; el
-  turno de agua, sus recompensas y las pérdidas de la lluvia; las dos partidas recuay y la tregua que cierra el
+  turno de agua, sus recompensas y las pérdidas de la lluvia; la caravana retenida, las tres partidas recuay y la tregua que cierra el
   combate; la compresión que acerca la frontera de Santa y Nepeña.
 - **Secuencia de las huacas**: el Templo Viejo de la Luna está en uso al inicio; el relleno lo cubre y el
   Templo Nuevo se levanta **al este**, en la misma ladera del Cerro Blanco, tras el episodio climático de

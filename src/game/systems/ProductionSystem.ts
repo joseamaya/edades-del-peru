@@ -22,7 +22,7 @@ export function advanceProduction(
   rates: ProductionRates,
   spawn?: (unit: UnitKind) => boolean,
 ): void {
-  const speed = rates.trainMultiplier * (1 - rates.trainingBonus);
+  const speed = rates.trainMultiplier / (1 - rates.trainingBonus);
   for (let i = queue.length - 1; i >= 0; i--) {
     const item = queue[i];
     const stats = getUnitStats(item.unit, rates.era);

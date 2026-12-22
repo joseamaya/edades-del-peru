@@ -12,6 +12,7 @@ import {
   unitModelAsset,
   rigClipStateFor,
   type RigClipState,
+  BRISK_MIN_SHARE,
   RUN_CLIP_RATE_MAX,
   WALK_CLIP_RATE_MIN,
   WALK_CLIP_RATE_MAX,
@@ -609,9 +610,10 @@ export class UnitView {
       const speed = Math.hypot(u.vel.x, u.vel.z);
       // Preparing a field is digging with the stick, not raising a building: play the work clip.
       const tilling = working && order === 'build' && !!u.ctx?.buildings.get(u.orderQueue[0]?.entityId ?? -1)?.isFarm;
-      // A mount charges at the gallop; a man on foot jogs only at a jog's pace (the jog slowed to a march
-      // floats between strides, as if he hopped).
+      // A mount charges at the gallop; anyone on foot hurrying keeps a brisk walk, since the jog slowed to
+      // that pace floats between strides, as if hopping.
       const charging = (order === 'attack' || order === 'attack_move') && this.rig.chargeRuns();
+      const brisk = u.walksBriskly && !this.rig.chargeRuns() && speed > u.stats.speed * BRISK_MIN_SHARE;
       const running = this.rig.hasState('run') && (charging || speed > this.rig.runSpeedThreshold());
       const state = rigClipStateFor({
         moving: speed > 0.15,
@@ -620,6 +622,7 @@ export class UnitView {
         attacking: u.isAttackingTarget() || (order === 'attack' && u.targetEntityId !== null),
         carrying: u.carryCountNow() > 0,
         running,
+        brisk,
         chopping: CHOP_NODES.has(u.lastGather?.kind ?? ''),
       });
       this.rig.play(state);

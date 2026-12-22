@@ -4532,7 +4532,8 @@ export class HUD {
     if (this.alertPings.length) this.alertPings = this.alertPings.filter((p) => p.until > now);
     // dialogue with auto-close
     if (this.dialogueTimer > 0) {
-      this.dialogueTimer -= dt;
+      // Reading time is real time: the campaign pace speeds the valley up, not the reader.
+      this.dialogueTimer -= dt / this.game.loop.pace;
       if (this.dialogueTimer <= 0) this.dialogueEl.classList.remove('show');
     }
     // campaign objectives panel (tick shared with the minimap); the chapter card

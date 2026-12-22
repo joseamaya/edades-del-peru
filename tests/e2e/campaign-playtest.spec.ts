@@ -2178,8 +2178,31 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const sown = state('a1_campos_comunidad');
     mark('act1');
 
+    // The caravan's call: the escort climbs while the crews dig, as the guide asks.
+    const rescueAt = at('a2_rescate');
+    const escort = () => {
+      if (state('a2_rescate') !== 'activo') return;
+      for (const u of g.units.values() as Iterable<any>)
+        if (u.owner === 0 && !u.dead && (u.kind === 'moche_warrior' || u.kind === 'musketeer') && !u.orderQueue.length)
+          order(u, { kind: 'attack_move', target: rescueAt });
+    };
+    const rescueCrew = () =>
+      [...g.units.values()].filter(
+        (u: any) => u.owner === 0 && !u.dead && (u.kind === 'moche_warrior' || u.kind === 'musketeer'),
+      ).length;
+    let firstFight = 0;
+    const watchRescue = () => {
+      escort();
+      if (!firstFight && [...g.units.values()].some((u: any) => u.owner === 1 && u.hp < u.maxHp)) {
+        firstFight = 1;
+        mark('fight');
+      }
+      if (state('a2_rescate') === 'completed' && marks.rescue === undefined) mark('rescue');
+    };
+
     // Act II: clay from the bank, the mud turn, the works' stock and the huacas' turns.
     const clayed = wait('a2_arcilla', 900, () => {
+      watchRescue();
       gather(4, 'stone', clay);
       farmCrew(farms);
       train('worker');
@@ -2194,6 +2217,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     stock({ wood: 80 });
     const mud = hold('a2_barro', 2, mudAt, 120);
     const stocked = wait('a2_acopio', 900, () => {
+      watchRescue();
       const hands = workers();
       for (const [i, w] of hands.entries()) {
         if (w.orderQueue.length > 0) continue;
@@ -2202,6 +2226,9 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       }
       train('worker');
     });
+    // The road is cleared before the rain asks for every hand.
+    const rescued = wait('a2_rescate', 240, watchRescue);
+    const escortLeft = rescueCrew();
     mark('rain');
     // The El Niño rain: four hands to the yard and one to the gate, at the same time.
     const rainCrew = workers();
@@ -2326,6 +2353,7 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     waitBuild(market, 240);
     bot.run(2);
     const plazaBuilt = state('a4_feria');
+    mark('plaza');
     // The workshop basket is put together at the urban core's field card: the three work turns' goods.
     const carrier = workers()[0];
     if (carrier && !carrier.dead) order(carrier, { kind: 'move', target: at('a4_entregar_bienes') });
@@ -2337,7 +2365,9 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       deliverWait += 4;
     }
     const supplyGoods = state('a4_entregar_bienes');
+    mark('basket');
     stock({ wood: 180, silver: 40 });
+    mark('casaStock');
     const casa = place('barracks', { x: marketAt.x - 26, z: marketAt.z + 6 }, workers()[1], 3);
     waitBuild(casa, 240);
     const army = () =>
@@ -2510,6 +2540,8 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
       clayed,
       mud,
       stocked,
+      rescued,
+      escortLeft,
       fill,
       temple,
       phaseAfterFill,
@@ -2553,6 +2585,10 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.clayed, JSON.stringify(out)).toBe('completed');
   expect(out.mud, JSON.stringify(out)).toBe('completed');
   expect(out.stocked, JSON.stringify(out)).toBe('completed');
+  // The first fight comes early, and the escort the guide lends is enough to win it.
+  expect(out.rescued, JSON.stringify(out)).toBe('completed');
+  expect(out.escortLeft, JSON.stringify(out)).toBeGreaterThanOrEqual(3);
+  expect(out.marks!.fight, JSON.stringify(out)).toBeLessThan(8);
   expect(out.fill, JSON.stringify(out)).toBe('completed');
   expect(out.temple, JSON.stringify(out)).toBe('completed');
   expect(out.phaseAfterFill).toBe('new_temple_fill');
@@ -2569,8 +2605,9 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   // A player who answers the rain in time keeps the adobes and the fields.
   expect(out.yard, JSON.stringify(out)).toBe('completed');
   expect(out.gate, JSON.stringify(out)).toBe('completed');
-  // Two warriors and three slingers come from the workshops; the road costs lives but not the army.
-  expect(out.armed, JSON.stringify(out)).toBe(5);
+  // The rescue's survivors plus two warriors and three slingers from the workshops; the road costs lives but
+  // not the army.
+  expect(out.armed, JSON.stringify(out)).toBe(out.escortLeft! + 5);
   expect(out.climb, JSON.stringify(out)).toBe('completed');
   expect(out.road, JSON.stringify(out)).toBe('completed');
   expect(out.defence, JSON.stringify(out)).toBe('completed');
@@ -2587,9 +2624,9 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'moche-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
   // The four-act path (docs/design/moche-model-mission.md) keeps a measured band so a regression shows.
-  // The bot hauls inefficiently; the band tracks its measured path (about 42 min), not the human one.
-  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(30);
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(60);
+  // The bot hauls inefficiently; the band tracks its measured path (about 31 min), not the human one.
+  expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(20);
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(42);
   expect(errors).toEqual([]);
 });
 

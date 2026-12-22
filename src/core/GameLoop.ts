@@ -1,5 +1,12 @@
-/** Most fixed steps one frame may run: the 0.25 s frame clamp at 3x speed is 45 steps. */
-const MAX_STEPS = 48;
+/**
+ * Game seconds per real second at 1× in a campaign. Age of Empires IV trains a spearman in 15 s and raises a
+ * house in 15 s; at 1.0 ours took 21–23 s and 20 s and every walk dragged. Scaling the clock speeds up walking,
+ * works and training together, so each mission keeps its own balance.
+ */
+export const CAMPAIGN_PACE = 1.5;
+
+/** Most fixed steps one frame may run: the 0.25 s frame clamp at 3x speed and the campaign pace is 68 steps. */
+const MAX_STEPS = 72;
 /** Simulation work one frame may spend catching up before the backlog is dropped. */
 const STEP_BUDGET_MS = 40;
 
@@ -17,7 +24,10 @@ export class GameLoop {
   private fpsTimer = 0;
   private stepCount = 0;
 
+  /** The speed the player picks (½×–3×). */
   speed = 1;
+  /** Base pace under it, set once per match: what the player reads as 1×. */
+  pace = 1;
   onUpdate: (dt: number, time: number) => void | boolean = () => {};
   onRender: (alpha: number) => void = () => {};
 
@@ -46,7 +56,7 @@ export class GameLoop {
       let dt = (now - this.lastTime) / 1000;
       this.lastTime = now;
       dt = Math.min(dt, 0.25);
-      this.acc += dt * this.speed;
+      this.acc += dt * this.speed * this.pace;
 
       // FPS
       this.frames++;

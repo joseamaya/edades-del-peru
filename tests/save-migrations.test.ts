@@ -313,6 +313,10 @@ describe('save migrations', () => {
     const oldMocheRoad = snapshot(46);
     oldMocheRoad.settings = { missionId: 'm3_moche_recuay' } as never;
     expect(migrateSave(oldMocheRoad).status).toBe('too-old');
+    // The caravan rescue opens at the end of Moche's Act I.
+    const oldMocheRescue = snapshot(47);
+    oldMocheRescue.settings = { missionId: 'm3_moche_recuay' } as never;
+    expect(migrateSave(oldMocheRescue).status).toBe('too-old');
     const controlV45 = snapshot(45);
     controlV45.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV45).status).toBe('migrated');

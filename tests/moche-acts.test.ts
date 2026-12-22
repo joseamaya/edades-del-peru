@@ -134,6 +134,12 @@ function tick(mission: Mission, seconds = 1): void {
   for (let i = 0; i < seconds; i++) mission.update(1, 0);
 }
 
+/** Run until an objective reaches a state, failing loudly instead of looping forever. */
+function until(mission: Mission, id: string, state: string, cap = 60): void {
+  for (let i = 0; i < cap && mission.getObjectiveState(id) !== state; i++) tick(mission);
+  expect(mission.getObjectiveState(id), id).toBe(state);
+}
+
 describe('Moche model mission', () => {
   it('plays the four acts: the irrigated valley, the adobe huacas, the city and the exchange', () => {
     const game = stubGame();
@@ -178,12 +184,23 @@ describe('Moche model mission', () => {
     build(game, BuildingKind.MILL, 1);
     tick(mission, 2);
     expect(game.acts).toEqual(['Acto II · Los constructores de adobe']);
+    // The first fight: an escort answers the caravan's call while the crews dig.
+    expect(mission.isBuildingUnlocked(BuildingKind.BARRACKS), 'a lost escort can be raised again').toBe(true);
+    const enemies = () => [...game.units.values()].filter((u: any) => u.owner === 1 && !u.dead);
+    expect(enemies()).toHaveLength(4);
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a2_rescate'), 'the band still holds the road').toBe('activo');
+    for (const u of enemies() as any[]) u.dead = true;
+    const ore = game.players[0].resources.silver;
+    tick(mission);
+    expect(mission.getObjectiveState('a2_rescate')).toBe('completed');
+    expect(game.players[0].resources.silver).toBe(ore + 100);
 
     // Act II: clay, mud, the works' stock; then the rain falls on all of it.
     game.players[0].resources.stone = 400;
     game.players[0].resources.wood = 1000;
     game.players[0].resources.food = 200;
-    tick(mission, 16);
+    until(mission, 'a2_lluvia', 'activo');
     expect(mission.getObjectiveState('a2_barro')).toBe('completed');
     expect(mission.getObjectiveState('a2_acopio')).toBe('completed');
     expect(game.environmentEvents).toEqual(['el_nino']);
@@ -195,9 +212,10 @@ describe('Moche model mission', () => {
     ).toBe(false);
     game.toggleCanal();
     game.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
-    tick(mission, 104);
+    tick(mission, 14);
     expect(mission.getObjectiveState('a2_tendal')).toBe('completed');
     expect(mission.getObjectiveState('a2_compuerta')).toBe('completed');
+    // Nothing left to save: the sky clears without waiting out the storm's clock.
     expect(game.players[0].resources.stone, 'the covered adobes are all there').toBe(2000);
     expect(game.environmentEvents).toEqual(['el_nino', 'clearing']);
     const fill = mission.callableAt('moche_huaca_luna')[0]!;
@@ -217,7 +235,6 @@ describe('Moche model mission', () => {
     // Act III: three workshops open at once, each paying for the road; the sector that waited gets its water.
     for (const kind of [BuildingKind.SMELTER, BuildingKind.SAWMILL, BuildingKind.ARSENAL])
       expect(mission.isBuildingUnlocked(kind), kind).toBe(true);
-    expect(mission.isBuildingUnlocked(BuildingKind.BARRACKS)).toBe(false);
     expect(mission.getObjectiveState('a3_acequia_ciudad')).toBe('activo');
     expect(mission.getObjectiveState('a3_acequia_comunidad')).toBe('pendiente');
     const sol = mission.callableAt('moche_huaca_sol')[0]!;
@@ -264,7 +281,9 @@ describe('Moche model mission', () => {
     expect(game.acts).toHaveLength(3);
 
     // Act IV: the basket, the escort and the road; then the truce, the caravan and the friezes.
-    expect(mission.isBuildingUnlocked(BuildingKind.BARRACKS)).toBe(true);
+    // The first escort fell on the way: only the two armed by the workshop are left.
+    for (const u of [...game.units.values()].filter((w: any) => w.kind === UnitKind.MOCHE_WARRIOR).slice(0, 4) as any[])
+      u.dead = true;
     build(game, BuildingKind.MARKET, 1);
     tick(mission, 2);
     expect(mission.getObjectiveState('a4_feria')).toBe('completed');
@@ -285,7 +304,6 @@ describe('Moche model mission', () => {
     for (let i = 0; i < 2; i++) game.spawnScriptedUnit(UnitKind.MOCHE_WARRIOR, 0, 0, 0);
     tick(mission, 5);
     expect(mission.getObjectiveState('a4_frontera')).toBe('completed');
-    const enemies = () => [...game.units.values()].filter((u: any) => u.owner === 1 && !u.dead);
     expect(enemies()).toHaveLength(6);
     tick(mission, 20);
     expect(mission.getObjectiveState('a4_ruta'), 'contested ground is not taken').toBe('activo');
@@ -345,14 +363,13 @@ describe('Moche model mission', () => {
     build(game, BuildingKind.FARM, 3);
     build(game, BuildingKind.MILL, 1);
     game.players[0].resources = { food: 500, wood: 500, silver: 0, stone: 160 };
-    tick(mission, 18);
-    expect(mission.getObjectiveState('a2_tendal')).toBe('activo');
+    until(mission, 'a2_tendal', 'activo');
     for (const u of game.units.values()) u.pos = { x: 1e4, z: 1e4 };
-    const wood = game.players[0].resources.wood;
-    tick(mission, 104);
+    const { wood, stone } = game.players[0].resources;
+    tick(mission, 134);
     expect(mission.getObjectiveState('a2_tendal')).toBe('failed');
     expect(mission.getObjectiveState('a2_compuerta')).toBe('failed');
-    expect(game.players[0].resources.stone).toBe(60);
+    expect(game.players[0].resources.stone).toBe(stone - 100);
     expect(game.players[0].resources.wood).toBe(wood - 20);
     const farms = [...game.buildings.values()].filter((b: any) => b.kind === BuildingKind.FARM);
     expect(farms.filter((b: any) => b.dead)).toHaveLength(2);
@@ -427,8 +444,8 @@ describe('Moche model mission', () => {
       expect(ids.has(id!), `${kind} → ${id}`).toBe(true);
       expect(MOCHE.allowedBuildings, kind).toContain(kind);
     }
-    // A community that builds: no army at the start and no fortifications in the menu.
-    expect(MOCHE.start?.units ?? []).toEqual([]);
+    // A community that builds: only workers at the start and no fortifications in the menu.
+    expect((MOCHE.start?.units ?? []).every((u) => u.kind === UnitKind.WORKER)).toBe(true);
     for (const kind of [BuildingKind.WALL, BuildingKind.GATE, BuildingKind.TOWER, BuildingKind.FORTRESS]) {
       expect(MOCHE.allowedBuildings, kind).not.toContain(kind);
     }

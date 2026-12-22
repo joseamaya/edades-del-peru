@@ -1034,6 +1034,9 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   per entity/frame.
 - **The unit spatial hash is rebuilt once per frame** (`Game.rebuildSpatial`). If you move units after that point,
   `unitsNear`/`enemiesNear` can be stale.
+- **Campaign pace.** `CAMPAIGN_PACE` (1.5) runs 1.5 game seconds per real second at the player's 1× in every
+  mission; skirmishes stay at 1. It only changes how many fixed steps a frame owes, so authored seconds, replays and
+  the bots' simulated minutes keep their meaning, and dialogue stays on screen in real time.
 - **Game speed is applied only in `GameLoop`** (fixed step). Do not multiply `dt` by `speed` again in `Game.update`.
 - `ResourceNode.subtract()` is idempotent and depleted nodes are removed; do not decrement `amount` by hand.
 - **Ground picking**: `Game.screenToWorld` must refine against the heightfield (`Terrain.getHeight`) by fixed-point

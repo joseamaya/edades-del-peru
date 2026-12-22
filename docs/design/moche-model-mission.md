@@ -50,12 +50,12 @@ said on screen or in the dossier.
 
 ## Acts
 
-| Act                             | Player action                                                                                                                                                                                  | Decision or threat                                                                                                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots there; build the Depósito                                        | The other sector stays shut until Act III (`group: 'a1_turno'`)                                                                                                                        |
-| II · Los constructores de adobe | Clay, mud and stockpile; the El Niño rain: 4 workers cover the yard (90 s) and one shuts the gate (80 s); fill the Templo Viejo, reopen the canal, raise the Templo Nuevo                      | Uncovered adobes cost 100 clay and 20 wood; an open gate loses two chacras (`flood`)                                                                                                   |
-| III · La ciudad de las huacas   | The Sol's first body, 4 houses, the sector that waited and two more plots, three workshops, the Sol's summit                                                                                   | Free order: pottery gives 150 food, the loom 3 slingers, the metal shop 2 Moche warriors                                                                                               |
-| IV · La ruta de la sierra       | The Plaza and the goods basket; the Casa del guerrero; climb with 4 warriors, clear the road, build the exchange post, hold it, run the caravan, renew the friezes with the community gathered | A band of 6 on the road, the escort recovers and two warriors come up as relief with the post's timber, then 8 from two sides (the camp and the dry quebrada); a truce opens the trade |
+| Act                             | Player action                                                                                                                                                                                                                                                     | Decision or threat                                                                                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots there; build the Depósito                                                                                                           | The other sector stays shut until Act III (`group: 'a1_turno'`)                                                                                                                        |
+| II · Los constructores de adobe | An escort of 4 warriors and 2 honderos climbs to free a caravan while the crews bring clay, mud and stockpile; the El Niño rain: 4 workers cover the yard (120 s) and one shuts the gate (110 s); fill the Templo Viejo, reopen the canal, raise the Templo Nuevo | A band of 4 holds the road; uncovered adobes cost 100 clay and 20 wood; an open gate loses two chacras (`flood`)                                                                       |
+| III · La ciudad de las huacas   | The Sol's first body, 4 houses, the sector that waited and two more plots, three workshops, the Sol's summit                                                                                                                                                      | Free order: pottery gives 150 food, the loom 3 slingers, the metal shop 2 Moche warriors                                                                                               |
+| IV · La ruta de la sierra       | The Plaza and the goods basket; the Casa del guerrero; climb with 4 warriors, clear the road, build the exchange post, hold it, run the caravan, renew the friezes with the community gathered                                                                    | A band of 6 on the road, the escort recovers and two warriors come up as relief with the post's timber, then 8 from two sides (the camp and the dry quebrada); a truce opens the trade |
 
 Optional: visit the Huaca de la Luna; walk the adobe yard and the urban core; learn the Moche metallurgy.
 
@@ -80,8 +80,9 @@ authored on a 192 m frame and stretched ×1.25 (`MOCHE_STRETCH`):
 - **Dry quebrada and Andean foothills** (south-east), the sierra route and the Recuay camp.
 
 Painted ground uses `MOCHE_GROUND` (beach sand, valley grass and dirt, Huacas terrace dirt, clay, foothills
-rock) sampled at 128 × 128 over 320 m. The worker crosses in ≈2:28 (`unitSpeedScale: 0.9`), inside the
-model-mission band. The heightfield keeps 257 samples over the 320 m map.
+rock) sampled at 128 × 128 over 320 m. The worker crosses in ≈2:09 of game time (1:26 real): people on
+foot move at 1.035 (`unitSpeedByKind`) at a brisk walk (`briskWalk.ts`), a loaded worker keeps the 0.9 walk (`loadedPace`) and the scout runs at
+6 m per real second. The heightfield keeps 257 samples over the 320 m map.
 
 ## Site
 
@@ -111,7 +112,7 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   slot «Arcilla» here (`resourceNames`/`resourceIcons`), while the mission's titles speak of adobes. Three
   authored banks stand inside the `a2_arcilla` ring, so the circled ground always has clay to dig whatever
   the seed scatters, and the map's resource weights favour clay over the few silver mines. The adobe yard is
-  the working site; a 15 s mud turn with 2 workers consumes wood, then the Depósito (`MILL`) holds the
+  the working site; a 12 s mud turn with 2 workers consumes wood, then the Depósito (`MILL`) holds the
   works' stock. Each monumental turn is a `hold` with `consume.materials` from the Depósito and
   `raisesPhase`; an empty store pauses the turn without resetting or double-charging it. Crew sizes (4–5
   workers) stand for the cuadrillas.
@@ -145,7 +146,7 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   completed by waiting alone, and no raw resource stands in for the basket.
   The exchange post stands on the road the player cleared, and the caravan only leaves after the truce.
 - **Recuay.** The camp is a scripted force (`enemy.economy: false`, `enemy.attacks: false`); its village
-  remains, but only Act IV's triggers send bands, and always to the road. They field the Recuay warrior
+  remains, but only Act II's and Act IV's triggers send bands, and always to the road. They field the Recuay warrior
   (`RECUAY_WARRIOR`) and honderos.
 - Moche workers, warriors and hondero (ranged) units; `UnitKind.MUSKETEER` is the project's legacy ranged
   id and renders as a hondero with a sling, not a firearm. No bow, no firearms, horses or engines.
@@ -162,7 +163,7 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 
 ## Tutorial
 
-Fifteen non-blocking steps, from the canal to the frieze renovation. They explain each choice and its price; the
+Sixteen non-blocking steps, from the canal to the frieze renovation. They explain each choice and its price; the
 historical context stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
@@ -176,7 +177,7 @@ historical context stays in the briefing, the chapter cards and the Codex.
   tutorial), `campaign-playtest.spec.ts` (real orders, no cheats) and `save-campaign.spec.ts` (the main
   gate and a branch gate, a partial adobe turn and the site phase round-trip).
   `campaign-completable.spec.ts` follows the shared contract.
-- `SAVE_VERSION` 47 rejects older m3 saves (their objectives are gone).
+- `SAVE_VERSION` 48 rejects older m3 saves (their objectives are gone).
 - Bench: `scripts/bench_scene.mjs` measures the opening and the huacas plaza; `yarn bench:check`.
 
 ## Pacing
@@ -184,7 +185,10 @@ historical context stays in the briefing, the chapter cards and the Codex.
 The real-command bot plays the four acts with ordinary orders (the two acequias, plots, clay and mud, the
 Luna and Sol turns, the city's houses and workshop batches, the southern fields, the renovation, the metal
 batch, the two markets and the caravan supply) and reaches the ending within the band
-`campaign-playtest.spec.ts` locks (30–60 simulated minutes on the software renderer; 41.9 measured on 2026-12-22, down from 57.7). The bot hauls
+`campaign-playtest.spec.ts` locks (20–42 simulated minutes on the software renderer; 31.3 measured on 2026-12-22, down
+from 41.9 and 57.7, which is about 21 real minutes at the campaign pace). Its first fight starts at minute 2.5, where
+it used to wait until minute 24: the caravan rescue, two more starting workers, `crewSpeed` and a storm that clears
+once both goals are met. The bot hauls
 inefficiently and the model pattern's 30–40 min band is a human target, not claimed here: the human path
 has not been measured. Caral's bot takes ~27 min.
 
