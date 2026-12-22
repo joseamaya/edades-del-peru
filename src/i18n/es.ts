@@ -510,6 +510,8 @@ export const es = {
   'hud.supply.empty': 'La caravana llega vacía: faltan víveres en el depósito',
   'hud.supply.wrongOrigin': 'La caravana debe salir del centro indicado para descargar aquí',
   'hud.environment.wetSeason': 'Crecida de verano',
+  'hud.environment.nightfall': 'Cae la noche',
+  'hud.environment.dawn': 'Amanece',
   'hud.cinematic.skip': 'Saltar',
   'hud.cinematic.continue': 'Continuar',
   'hud.cinematic.next': 'Siguiente',

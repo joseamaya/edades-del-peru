@@ -117,7 +117,8 @@ export const m9GuerraPacifico: MissionDef = {
     enemyBase: false,
     buildings: [{ kind: BuildingKind.FORTRESS, dx: -aricaLength(10), dz: -aricaLength(6), tag: 'puerto' }],
     units: [
-      { kind: UnitKind.WORKER, dx: aricaLength(4), dz: aricaLength(6), count: 3 },
+      // Five hands: with three the Morro's parapet alone took the bot 7.7 min of quarrying with no combat.
+      { kind: UnitKind.WORKER, dx: aricaLength(4), dz: aricaLength(6), count: 5 },
       {
         kind: UnitKind.RIFLEMAN,
         dx: aricaLength(6),
@@ -329,14 +330,15 @@ export const m9GuerraPacifico: MissionDef = {
       id: 'a3_piedra',
       kind: 'deliver',
       resource: 'stone',
-      count: 300,
+      // One short night: half the load of the eastern forts.
+      count: 150,
       step: 50,
       heritageId: 'arica_morro',
       pos: MORRO_REAR,
       radius: aricaLength(9),
       hidden: true,
       requires: 'a2_bombardeo',
-      title: 'Acto III · Lleva 300 de sacos y piedra al parapeto del Morro',
+      title: 'Acto III · Lleva 150 de sacos y piedra al parapeto del Morro',
     },
     {
       id: 'a3_parapeto',
@@ -365,6 +367,33 @@ export const m9GuerraPacifico: MissionDef = {
     },
   ],
   triggers: [
+    // The reserve (the Buin) followed the 3.º and 4.º up the Morro: the garrison was outnumbered two to one,
+    // and the summit's own mines did not fire when the defenders tried to blow them.
+    {
+      id: 't_reserva',
+      condition: { type: 'enemy_in_area', pos: ARICA_LAST_LINE, radius: aricaLength(11) },
+      effects: [
+        {
+          type: 'dialogue',
+          duration: 8,
+          text: 'El enemigo corona la cumbre. Se intenta volar las minas del Morro y no estallan; detrás sube la reserva chilena.',
+        },
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.CHILE_INFANTE, count: 8 },
+            { kind: UnitKind.SOLDIER, count: 4 },
+          ],
+          formation: 'open',
+          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
+          spawn: ARICA_APPROACH_EAST,
+          pos: ARICA_LAST_LINE,
+          radius: aricaLength(7),
+          target: ARICA_LAST_LINE,
+        },
+      ],
+    },
     // Elmore's minefield is a real trap: each charge fires once when a Chilean unit steps on it.
     {
       id: 't_mina_1',
@@ -490,6 +519,8 @@ export const m9GuerraPacifico: MissionDef = {
           image: 'media/arica/intro-morro.webp',
           text: 'El bombardeo cesa por la tarde. Elmore, prisionero, trae una segunda propuesta de rendición, y Bolognesi no la acepta. De noche, Lagos mueve su infantería hacia el este sin que la plaza lo advierta. La última línea será la cumbre del Morro: lleva sacos y piedra a su parapeto y levántalo antes de que amanezca.',
         },
+        // The night of 6 June: Lagos moved east in the dark, behind lit camp fires.
+        { type: 'environment', event: 'nightfall' },
         { type: 'objective', objectiveId: 'a2_bolognesi', state: 'complete' },
         { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
         { type: 'camera', pos: MORRO_REAR, seconds: 2.5 },
@@ -520,6 +551,8 @@ export const m9GuerraPacifico: MissionDef = {
           image: 'media/arica/intro-asalto.webp',
           text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi se repliega a la cumbre, donde More manda las baterías: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
         },
+        // The assault opened before first light and ended in daylight.
+        { type: 'environment', event: 'dawn' },
         { type: 'objective', objectiveId: 'a4_asalto', state: 'activate', announce: true },
         {
           type: 'dialogue',

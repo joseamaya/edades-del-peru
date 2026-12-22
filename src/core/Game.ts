@@ -8,7 +8,7 @@ import { SHADOW_MAP_SIZE } from '../rendering/shadowFrame';
 import { Sky } from '../rendering/Sky';
 import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
-import { ENVIRONMENT_EVENTS, waterLevelOffset, type EnvironmentEventId } from './environment';
+import { ENVIRONMENT_EVENTS, nightSkyHour, waterLevelOffset, type EnvironmentEventId } from './environment';
 import { t } from '../i18n';
 import { Terrain } from '../rendering/Terrain';
 import { HeadlessTerrain } from '../sim/HeadlessTerrain';
@@ -224,6 +224,8 @@ export class Game {
   /** Explicit map region of the current mission, if any. */
   private missionRegion?: GeographicRegion;
   missionAtmosphere?: MissionAtmosphere;
+  /** The mission's own sky hour (0 = midnight, 0.5 = noon), before any night event. */
+  private baseSkyHour = 0.5;
   /** Campaign pacing multiplier applied to every unit's base speed (1 = the skirmish speeds). */
   readonly unitSpeedScale: number;
   /** Authored scenario config (base, terrain, setpiece), if any. */
@@ -811,7 +813,10 @@ export class Game {
     // No atmospheric fog over the board: classic RTS look, sharp.
     this.scene.fog = null;
     this.setTimeOfDay(s.timeOfDay);
-    if (this.missionDef?.timeOfDayValue !== undefined) this.sky.setTimeOfDay(this.missionDef.timeOfDayValue);
+    if (this.missionDef?.timeOfDayValue !== undefined) {
+      this.baseSkyHour = this.missionDef.timeOfDayValue;
+      this.sky.setTimeOfDay(this.baseSkyHour);
+    }
     this.water = new Water(
       this.scene,
       this.terrain.heightMap,
@@ -998,7 +1003,8 @@ export class Game {
   /** Plan the valley before resource/prop scatter so no node lands on a plot. */
   private setTimeOfDay(mode: string): void {
     const map: Record<string, number> = { morning: 0.62, noon: 0.5, dusk: 0.28, night: 0.05 };
-    this.sky.setTimeOfDay(map[mode] ?? 0.5);
+    this.baseSkyHour = map[mode] ?? 0.5;
+    this.sky.setTimeOfDay(this.baseSkyHour);
   }
 
   /**
@@ -1786,6 +1792,10 @@ export class Game {
   private applyEnvironmentalEvent(event: string, level: number): void {
     if (event === 'drought') this.applyDrought(level);
     else if (event === 'wet_season') this.applyWetSeason(level);
+    // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
+    else if (event === 'nightfall' || event === 'dawn') {
+      if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
+    }
   }
 
   /** Summer flood (sierra rains): the river rises; the lomas green is a separate winter-fog cue (purely visual). */

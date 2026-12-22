@@ -14,9 +14,27 @@ export const ENVIRONMENT_EVENTS = {
   drought: { labelKey: 'hud.environment.drought', duration: 40 },
   /** The Supe's summer flood (sierra rains). The winter-fog lomas green is a separate visual cue. */
   wet_season: { labelKey: 'hud.environment.wetSeason', duration: 30 },
+  /** The day ends: the sky runs from the mission's hour down to night (Arica, the night of 6 June 1880). */
+  nightfall: { labelKey: 'hud.environment.nightfall', duration: 25 },
+  /** First light after a `nightfall`: the low sun of dawn, not full day. */
+  dawn: { labelKey: 'hud.environment.dawn', duration: 40 },
 } as const satisfies Record<string, EnvironmentEventDef>;
 
 export type EnvironmentEventId = keyof typeof ENVIRONMENT_EVENTS;
+
+/**
+ * Sky hours (0 = midnight, 0.5 = noon) the night events run between. A playable night, not a true one:
+ * below 0.25 the ground goes black and the units cannot be read.
+ */
+export const NIGHT_SKY = { night: 0.262, dawn: 0.33 } as const;
+
+/** Sky hour for the night events at their current levels, from the mission's own hour. */
+export function nightSkyHour(base: number, environment: Record<string, number>): number {
+  const night = Math.max(0, Math.min(1, environment.nightfall ?? 0));
+  const dawn = Math.max(0, Math.min(1, environment.dawn ?? 0));
+  const dark = base + (NIGHT_SKY.night - base) * night;
+  return dark + (NIGHT_SKY.dawn - dark) * dawn;
+}
 
 /** Metres the water plane moves per event at full strength (the drought overrides the flood). */
 export const WATER_LEVEL_OFFSET = { drought: -0.75, wetSeason: 0.45 } as const;
