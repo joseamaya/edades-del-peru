@@ -80,6 +80,12 @@ la línea de la tarjeta final (`endLine`) y una toma por bloque, en orden:
 - `seconds` es lo que se graba. El montaje estira o acelera cada toma hasta lo que duran sus subtítulos
   (unos 8–14 s), así que conviene grabar 10–12 s para que el movimiento no se vea en cámara lenta.
 - `setup` añade lo que la librería común no escenifica: `{"fishing": 2, "canal": true, "drought": true, "settle": 3}`.
+  Para una leyenda con personajes con nombre (Tambotoco): `cast` pone a cada hermano en su marca
+  (`{"tag": "ayar_cachi", "at": [95, 241], "to": [83, 246], "select": true}`), `party` lleva al resto de la
+  partida a otro lugar, `memoryAt` aplica el efecto de memoria de la misión en un segundo de la toma (el
+  hermano queda hecho piedra) y `routAt` hace huir a un grupo con la desbandada de la misión.
+- En una toma de cine con `eye`/`look`, la captura centra la cámara del juego en lo que mira la lente: el
+  terreno solo dibuja su detalle cerca de esa cámara, y sin eso un valle lejano sale lavado, casi blanco.
 - `pendiente: true` marca un bloque que todavía usa una toma prestada que no muestra lo que pide el guion.
   `yarn video lista` muestra cada pendiente junto con la columna "lo que se ve" del guion.
 

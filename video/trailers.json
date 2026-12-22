@@ -2054,6 +2054,808 @@
         }
       ]
     },
+    "m_tambotoco": {
+      "number": 5,
+      "act": "EL TAHUANTINSUYO",
+      "title": "Los hijos de Tambotoco",
+      "place": "Pacaritambo–Cusco · Leyenda",
+      "hero": "Ayar Manco",
+      "titleShot": "titulo",
+      "endLine": "MISIÓN 5 · LOS AYAR",
+      "highlandKits": true,
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.8,
+          "time": 0.52,
+          "phases": [[0, "fundada"]],
+          "canal": "open",
+          "fov": 44,
+          "fauna": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "at": [250, 110],
+              "to": [258, 102],
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "eye": [
+            [224, 32, 142],
+            [234, 23, 130]
+          ],
+          "look": [
+            [258, 3, 100],
+            [258, 3, 100]
+          ]
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.42,
+          "preset": "tambotoco",
+          "phases": [[0, "cave"]],
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "hermanos",
+          "seconds": 3.6,
+          "time": 0.42,
+          "phases": [[0, "cave"]],
+          "fov": 34,
+          "clearLens": true,
+          "setup": {
+            "cast": [
+              {
+                "tag": "manco_capac",
+                "at": [103, 233],
+                "to": [115, 221]
+              },
+              {
+                "tag": "mama_huaco",
+                "at": [101, 231],
+                "to": [113, 219]
+              },
+              {
+                "tag": "ayar_cachi",
+                "at": [105, 235],
+                "to": [117, 223]
+              },
+              {
+                "tag": "ayar_uchu",
+                "at": [99, 233],
+                "to": [111, 221]
+              },
+              {
+                "tag": "ayar_auca",
+                "at": [103, 237],
+                "to": [115, 225]
+              },
+              {
+                "tag": "mama_ocllo",
+                "at": [97, 231],
+                "to": [109, 219]
+              },
+              {
+                "tag": "mama_ipacura",
+                "at": [101, 235],
+                "to": [113, 223]
+              },
+              {
+                "tag": "mama_raua",
+                "at": [99, 229],
+                "to": [111, 217]
+              }
+            ]
+          },
+          "eye": [
+            [118, 2.2, 217],
+            [116.5, 2.4, 218.5]
+          ],
+          "look": [
+            [104, 1.8, 232],
+            [105, 1.8, 231]
+          ],
+          "texts": [
+            {
+              "str": "OCHO HERMANOS SALEN DE UNA CUEVA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "tambo",
+          "seconds": 3,
+          "time": 0.42,
+          "hud": true,
+          "phases": [
+            [0, "cave"],
+            [0.5, "tambo"]
+          ],
+          "objectives": {
+            "through": "a1_tambo"
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [118, 222],
+              "to": [123, 219],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "at": [124, 220],
+            "to": [124, 217],
+            "height": [34, 30]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA EL TAMBO DEL CAMINO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "cachi",
+          "seconds": 3.2,
+          "time": 0.42,
+          "hud": true,
+          "phases": [[0, "tambo"]],
+          "objectives": {
+            "through": "a1_cachi"
+          },
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [140, 200]
+            },
+            "cast": [
+              {
+                "tag": "ayar_cachi",
+                "at": [95, 241],
+                "to": [83, 246],
+                "select": true
+              }
+            ],
+            "memoryAt": {
+              "tag": "ayar_cachi",
+              "at": 2.5
+            }
+          },
+          "rts": {
+            "at": [92, 243],
+            "to": [89, 244],
+            "height": [30, 27]
+          },
+          "texts": [
+            {
+              "str": "ENVÍA A AYAR CACHI DE VUELTA A LA CUEVA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [91, 240],
+              "to": [88, 243]
+            }
+          }
+        },
+        {
+          "name": "huanacaure",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [
+            [0, "tambo"],
+            [0.62, "huanacaure"]
+          ],
+          "objectives": {
+            "through": "a2_uchu"
+          },
+          "fov": 44,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [172, 190],
+              "face": [170, 172]
+            },
+            "cast": [
+              {
+                "tag": "ayar_uchu",
+                "at": [169, 184],
+                "to": [170, 177]
+              }
+            ],
+            "memoryAt": {
+              "tag": "ayar_uchu",
+              "at": 1.9
+            }
+          },
+          "eye": [
+            [160, 7.5, 193],
+            [163, 6, 189]
+          ],
+          "look": [
+            [170, 3, 175],
+            [170, 3, 174]
+          ],
+          "texts": [
+            {
+              "str": "LLEVA A AYAR UCHU HASTA LA HUACA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "huarachico",
+          "seconds": 2.8,
+          "time": 0.42,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a3_huarachico"
+          },
+          "fov": 46,
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [190, 148],
+              "face": [230, 120]
+            },
+            "cast": [
+              {
+                "tag": "mama_ocllo",
+                "at": [192, 146],
+                "face": [230, 120]
+              },
+              {
+                "tag": "manco_capac",
+                "at": [194, 148],
+                "face": [230, 120]
+              }
+            ]
+          },
+          "eye": [
+            [174, 13, 166],
+            [177, 11, 162]
+          ],
+          "look": [
+            [198, 2, 140],
+            [202, 2, 136]
+          ],
+          "texts": [
+            {
+              "str": "CELEBRA EL HUARACHICO EN MATAHUA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "auca",
+          "seconds": 3.2,
+          "time": 0.42,
+          "hud": true,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a3_auca"
+          },
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [190, 148]
+            },
+            "cast": [
+              {
+                "tag": "ayar_auca",
+                "at": [251, 112],
+                "to": [264, 106],
+                "select": true
+              }
+            ],
+            "memoryAt": {
+              "tag": "ayar_auca",
+              "at": 2.5
+            }
+          },
+          "rts": {
+            "at": [258, 110],
+            "to": [261, 108],
+            "height": [32, 28]
+          },
+          "texts": [
+            {
+              "str": "AYAR AUCA SE ADELANTA AL VALLE",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [258, 107],
+              "to": [262, 105]
+            }
+          }
+        },
+        {
+          "name": "varas",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a3_vara_huanay"
+          },
+          "fov": 42,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [244, 134],
+              "face": [254, 126]
+            },
+            "cast": [
+              {
+                "tag": "mama_huaco",
+                "at": [249, 128],
+                "to": [254, 126],
+                "pace": 1.6
+              }
+            ]
+          },
+          "eye": [
+            [261, 2.6, 131],
+            [259.5, 2.8, 130]
+          ],
+          "look": [
+            [252, 1.8, 127],
+            [253, 1.8, 126.5]
+          ],
+          "texts": [
+            {
+              "str": "PRUEBA LA TIERRA CON MAMA HUACO",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "huallas",
+          "seconds": 2.8,
+          "time": 0.42,
+          "hud": true,
+          "warmup": 0.8,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a3_huallas"
+          },
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 6,
+              "at": [243, 131],
+              "to": [252, 125],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 3,
+              "at": [253, 124],
+              "to": [249, 127],
+              "order": "hold"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 1,
+              "count": 1,
+              "at": [256, 122],
+              "to": [249, 127],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [214, 138]
+            },
+            "cast": [
+              {
+                "tag": "mama_huaco",
+                "at": [245, 130],
+                "to": [253, 124],
+                "order": "attack_move",
+                "select": true
+              }
+            ],
+            "routAt": {
+              "at": 1.4,
+              "owner": 1,
+              "near": [253, 124],
+              "radius": 16,
+              "to": [300, 44]
+            }
+          },
+          "rts": {
+            "at": [250, 127],
+            "to": [252, 125],
+            "height": [32, 29]
+          },
+          "texts": [
+            {
+              "str": "TOMA HUANAYPATA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "copalimayta",
+          "seconds": 3.2,
+          "time": 0.42,
+          "warmup": 1.2,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a3_resiste"
+          },
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 10,
+              "at": [270, 92],
+              "to": [254, 108],
+              "order": "move"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 1,
+              "count": 5,
+              "at": [274, 88],
+              "to": [258, 104],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 8,
+              "at": [249, 113],
+              "to": [250, 112],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [214, 138]
+            },
+            "cast": [
+              {
+                "tag": "manco_capac",
+                "at": [247, 115],
+                "face": [262, 100]
+              },
+              {
+                "tag": "mama_huaco",
+                "at": [250, 116],
+                "face": [262, 100]
+              }
+            ]
+          },
+          "eye": [
+            [240, 7, 123],
+            [242.5, 5.5, 120.5]
+          ],
+          "look": [
+            [258, 2, 104],
+            [258, 2.4, 104]
+          ],
+          "texts": [
+            {
+              "str": "RESISTE A COPALIMAYTA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "cuartel",
+          "seconds": 2.8,
+          "time": 0.42,
+          "hud": true,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a3_cuartel"
+          },
+          "stock": {
+            "wood": 500,
+            "silver": 200,
+            "food": 500
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [234, 126],
+              "to": [237, 123],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "barracks",
+              "at": [236, 118],
+              "search": 10,
+              "from": 0.05,
+              "to": 0.85
+            },
+            {
+              "kind": "farm",
+              "at": [246, 128],
+              "search": 10,
+              "from": 0.2,
+              "to": 0.95
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [214, 138]
+            }
+          },
+          "rts": {
+            "at": [239, 123],
+            "to": [239, 120],
+            "height": [34, 30]
+          },
+          "texts": [
+            {
+              "str": "HAZTE FUERTE EN HUANAYPATA",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [236, 125],
+              "to": [237, 122]
+            }
+          }
+        },
+        {
+          "name": "canchas",
+          "seconds": 3.2,
+          "time": 0.42,
+          "hud": true,
+          "phases": [
+            [0, "inticancha"],
+            [0.22, "cancha_q"],
+            [0.44, "cancha_ch"],
+            [0.66, "cancha_s"],
+            [0.88, "cancha_y"]
+          ],
+          "objectives": {
+            "through": "a4_obra_q"
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [250, 110],
+              "to": [257, 103],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [240, 124]
+            }
+          },
+          "rts": {
+            "at": [258, 104],
+            "to": [258, 100],
+            "height": [46, 42]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA LAS CUATRO CANCHAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "acequia",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [[0, "cancha_y"]],
+          "objectives": {
+            "through": "a5_acequia"
+          },
+          "canal": "open",
+          "canalAt": 0.35,
+          "fov": 44,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [220, 128],
+              "to": [216, 123],
+              "order": "move"
+            }
+          ],
+          "texts": [
+            {
+              "str": "QUITA EL AGUA A LOS ALCABIZAS",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true
+            }
+          ],
+          "eye": [
+            [227, 11, 137],
+            [225, 9, 134]
+          ],
+          "look": [
+            [214, 1, 120],
+            [214, 1, 120]
+          ]
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.42,
+          "warmup": 1.5,
+          "phases": [[0, "huanacaure"]],
+          "fov": 46,
+          "clearLens": true,
+          "hero": {
+            "tag": "manco_capac",
+            "at": [266, 96],
+            "to": [279, 85],
+            "order": "attack_move"
+          },
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [264, 98],
+              "to": [278, 86],
+              "order": "attack_move"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 0,
+              "count": 6,
+              "at": [260, 102],
+              "to": [272, 92],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 10,
+              "at": [277, 87],
+              "to": [268, 95],
+              "order": "attack_move"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 1,
+              "count": 4,
+              "at": [282, 83],
+              "to": [274, 90],
+              "order": "attack_move"
+            }
+          ],
+          "eye": [
+            [258, 15, 110],
+            [264, 5, 102]
+          ],
+          "look": [
+            [274, 2, 90],
+            [275, 2.6, 89]
+          ],
+          "v": {
+            "eye": [
+              [260, 11, 108],
+              [265, 4.5, 101]
+            ],
+            "look": [
+              [274, 2, 90],
+              [275, 2.6, 89]
+            ],
+            "fov": 60
+          },
+          "texts": [
+            {
+              "str": "¿FUNDARÁS EL CUSCO?",
+              "font": "display",
+              "size": 60,
+              "y": "h*0.2",
+              "pop": true,
+              "delay": 2.4
+            }
+          ]
+        },
+        {
+          "name": "cierre",
+          "seconds": 6,
+          "time": 0.52,
+          "phases": [[0, "fundada"]],
+          "canal": "open",
+          "fov": 44,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [250, 110],
+              "to": [258, 102],
+              "order": "move"
+            }
+          ],
+          "v": {
+            "keep": true
+          },
+          "eye": [
+            [244, 10, 116],
+            [216, 36, 148]
+          ],
+          "look": [
+            [258, 4, 100],
+            [258, 4, 100]
+          ]
+        }
+      ]
+    },
     "m_cusco_1536": {
       "number": 10,
       "act": "EL VIRREINATO",
