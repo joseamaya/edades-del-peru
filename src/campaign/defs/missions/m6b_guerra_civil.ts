@@ -468,7 +468,8 @@ export const m6bGuerraCivil: MissionDef = {
       pos: QUIUIPAY,
       radius: 16,
       minUnits: 6,
-      unitKind: UnitKind.SOLDIER,
+      // Whoever is left of the host: after the ravine it can be slingers alone.
+      fighters: true,
       time: 20,
       hidden: true,
       requires: 'a4_obra',
@@ -681,7 +682,7 @@ export const m6bGuerraCivil: MissionDef = {
           type: 'reinforce',
           owner: 0,
           units: [
-            { kind: UnitKind.SOLDIER, count: 10 },
+            { kind: UnitKind.SOLDIER, count: 14 },
             { kind: UnitKind.INCA_SLINGER, count: 6 },
           ],
           formation: 'host',

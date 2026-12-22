@@ -399,6 +399,8 @@ export interface ObjectiveDef {
   clearRadius?: number;
   /** Unit kind that must hold the position (optional; all player units by default). */
   unitKind?: UnitKind;
+  /** `hold` only: any fighter counts, slings included, but not the workers standing by. */
+  fighters?: boolean;
   /**
    * For `hold` with `time`: consume a resource per second while the hold advances. The timer pauses (it
    * does not reset) when the player cannot pay or the crew steps out of the radius, so an empty communal
