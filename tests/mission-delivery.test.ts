@@ -62,6 +62,8 @@ describe('mission deliveries', () => {
   const CRAFT: MissionDef = {
     ...MOCHE,
     id: 'test_craft',
+    // Goods made by work turns, without a city that stores them.
+    city: undefined,
     objectives: [
       { id: 'clay', kind: 'hold', time: 1, yields: { good: 'ceramica' }, title: 'clay' },
       { id: 'cloth', kind: 'hold', time: 1, yields: { good: 'textil' }, title: 'cloth' },
@@ -149,21 +151,20 @@ describe('mission deliveries', () => {
     expect(mission.won, 'the optional alone never wins').toBeNull();
   });
 
-  it('m3 exchanges goods with a caravan circuit and a craft hand-over at the core', () => {
-    // The caravan arrival really unloads from the player's stores.
-    const supplies = MOCHE.objectives.filter((o) => o.kind === 'supply');
-    expect(supplies.length).toBeGreaterThanOrEqual(1);
-    for (const supply of supplies) {
-      expect(supply.from, supply.id).toBeDefined();
-      expect(supply.amount, supply.id).toBeGreaterThan(0);
-      expect(supply.resource, supply.id).toBeDefined();
-    }
-    // The craft goods are handed over at the urban core, not conjured by a hold.
-    const handOver = MOCHE.objectives.find((o) => o.kind === 'deliver');
-    expect(handOver?.heritageId).toBe('moche_nucleo_urbano');
-    // The basket is the workshops' products, not a raw resource: no clay is handed over as craft goods.
-    expect(handOver?.resource).toBeUndefined();
-    expect(handOver?.goods).toEqual({ ceramica: 1, textil: 1, metal: 1 });
+  it('m3 trades its goods on a road between two markets and hands a basket over at the core', () => {
+    const city = MOCHE.city!;
+    const road = MOCHE.objectives.find((o) => o.kind === 'network')!;
+    // The caravans' road joins the very markets the goal asks for, and they carry what a workshop makes.
+    expect([city.route.from, city.route.to]).toEqual(road.nodes);
+    expect(city.route.radius).toBeGreaterThanOrEqual(road.radius!);
+    expect(city.workshops.map((w) => w.good)).toContain(city.route.good);
+    // The craft goods are handed over at the urban core, and the stores can hold the price.
+    const handOver = MOCHE.objectives.find((o) => o.kind === 'deliver')!;
+    expect(handOver.heritageId).toBe('moche_nucleo_urbano');
+    expect(handOver.resource).toBeUndefined();
+    for (const goods of [handOver.goods!, MOCHE.objectives.find((o) => o.id === 'a3_bienes')!.city!.goods!])
+      for (const [good, need] of Object.entries(goods))
+        expect(city.workshops.find((w) => w.good === good)!.cap, good).toBeGreaterThanOrEqual(need);
     // Silver is only a workshop material here, not the exchange currency.
     expect(MOCHE.startingResources.silver).toBeLessThanOrEqual(320);
     expect(MOCHE.triggers.some((tr) => tr.id === 't_declive')).toBe(false);

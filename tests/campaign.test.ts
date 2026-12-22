@@ -592,43 +592,25 @@ describe('campaign educational content', () => {
     expect(
       m3.objectives.some((o) => o.id === 'a2_acopio' && o.kind === 'gather' && (o.stockpile?.stone ?? 0) > 0 && o.pos),
     ).toBe(true);
-    const mud = m3.objectives.find((o) => o.id === 'a2_barro')!;
-    expect(mud.kind).toBe('hold');
-    expect(mud.minUnits).toBeGreaterThanOrEqual(2);
-    const fill = m3.objectives.find((o) => o.id === 'a2_luna_relleno')!;
-    expect(fill.kind).toBe('hold');
-    expect(fill.requires).toBe('a2_lluvia');
-    expect(fill.awaitsCall).toBe(true);
-    expect(fill.startsAt?.heritageId).toBe('moche_huaca_luna');
-    expect(fill.consume?.materials?.stone).toBe(60);
-    expect(fill.raisesPhase).toBe('new_temple_fill');
     const temple = m3.objectives.find((o) => o.id === 'a2_luna_nuevo')!;
+    expect(temple.kind).toBe('hold');
+    expect(temple.requires).toBe('a2_lluvia');
+    expect(temple.awaitsCall).toBe(true);
+    expect(temple.startsAt?.heritageId).toBe('moche_huaca_luna');
     expect(temple.raisesPhase).toBe('new_temple');
     // Both huacas have their own work turns, not one static decoration.
     expect(m3.objectives.find((o) => o.id === 'a3_sol_cuerpo')?.raisesPhase).toBe('sol_first');
     expect(m3.objectives.find((o) => o.id === 'a3_sol_cumbre')?.raisesPhase).toBe('sol_second');
-    // The exchange is real: a caravan circuit pays goods from the player's stores, and the craft
-    // goods are handed over at the urban core, not a hold that only waits.
-    const supplies = m3.objectives.filter((o) => o.kind === 'supply');
-    expect(supplies.length).toBeGreaterThanOrEqual(1);
-    for (const supply of supplies) {
-      expect(supply.from, supply.id).toBeDefined();
-      expect(supply.amount, supply.id).toBeGreaterThan(0);
-      expect(supply.resource, supply.id).toBeDefined();
-    }
-    const handOver = m3.objectives.find((o) => o.kind === 'deliver');
-    expect(handOver?.heritageId).toBe('moche_nucleo_urbano');
-    // The basket is checked, not a raw resource: each good comes from a completed workshop turn.
-    expect(handOver?.resource).toBeUndefined();
-    expect(handOver?.goods).toEqual({ ceramica: 1, textil: 1, metal: 1 });
-    expect(handOver?.requiresAll).toEqual(
-      expect.arrayContaining(['a3_ceramica_lote', 'a3_textil_lote', 'a3_metal_lote']),
-    );
+    // Few, large goals: a living city, not a list of errands.
+    const required = m3.objectives.filter((o) => !o.optional && o.kind !== 'wait');
+    const steps = new Set(required.map((o) => o.group ?? o.id));
+    expect(steps.size).toBeLessThanOrEqual(15);
+    expect(m3.city?.startsAfter).toBe('a1_deposito');
     // The water is a network: a main canal and two gates of its own.
     expect(m3.layout?.canal?.branches?.length).toBe(2);
     expect(m3.objectives.some((o) => o.kind === 'canal_open' && o.branch === 0)).toBe(true);
     expect(m3.objectives.some((o) => o.kind === 'canal_open' && o.branch === 1)).toBe(true);
-    // The ending is a documented transformation, not an invented final battle.
+    // The ending is a documented transformation, not a conquest.
     expect(m3.objectives.some((o) => o.id === 'a4_transformacion' && o.kind === 'wait')).toBe(true);
   });
 
@@ -640,22 +622,15 @@ describe('campaign educational content', () => {
     expect(m3.layout?.canal?.path?.length).toBeGreaterThan(2);
     expect(m3.objectives.some((o) => o.id === 'obj_canal' && o.kind === 'canal_open')).toBe(true);
     expect(m3.layout?.site?.houseZones?.length).toBeGreaterThan(0);
-    expect(m3.objectives.some((o) => o.id === 'a3_taller_ceramica' && o.buildingKind === BuildingKind.SMELTER)).toBe(
-      true,
-    );
-    expect(m3.objectives.some((o) => o.id === 'a3_taller_textil' && o.buildingKind === BuildingKind.SAWMILL)).toBe(
-      true,
-    );
-    // The frontier is the climax, but on the sierra road: no band is ever sent against the valley.
-    const road = m3.objectives.find((o) => o.id === 'a4_frontera')!;
-    expect(road.optional).not.toBe(true);
+    // The fighting stays on the sierra road and its quebrada: no band is ever sent against the valley.
     const waves = m3.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
     const rescue = m3.objectives.find((o) => o.id === 'a2_rescate')!;
-    expect(waves).toHaveLength(4);
-    for (const [i, wave] of waves.entries()) {
+    const camp = m3.objectives.find((o) => o.id === 'a3_paso_pelear')!;
+    const post = m3.objectives.find((o) => o.id === 'a3_ruta')!.nodes![1];
+    expect(waves).toHaveLength(5);
+    for (const wave of waves) {
       expect(wave.type === 'wave' && wave.objective).toBe('position');
-      // The first band holds the caravan on the way up; the other three fight for the frontier.
-      expect(wave.type === 'wave' && wave.pos).toEqual(i === 0 ? rescue.pos : road.pos);
+      expect([rescue.pos, camp.pos, post]).toContainEqual(wave.type === 'wave' && wave.pos);
     }
     expect(m3.triggers.some((t) => t.id === 't_canal')).toBe(true);
     expect(m3.triggers.some((t) => t.id === 't_renovacion')).toBe(true);

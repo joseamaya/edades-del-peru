@@ -435,7 +435,7 @@ describe('Moche clay bank', () => {
     const game = headlessMission('m3_moche_recuay');
     try {
       const mission = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
-      const clay = mission.objectives.find((o) => o.id === 'a2_arcilla')!;
+      const clay = mission.objectives.find((o) => o.id === 'a2_acopio')!;
       const at = clay.pos!;
       const radius = clay.radius ?? 0;
       const authored = mission.layout?.quarries ?? [];
