@@ -27,6 +27,7 @@ for (const seed of [777, 778, 779]) {
       const workerIds = workers.map((w) => w.id);
       const placed: boolean[] = [];
       const accepted: boolean[] = [];
+      const built: boolean[] = [];
       // The act cards pause the game; a player reads and closes them.
       const dismissCard = (): void => {
         if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
@@ -61,18 +62,22 @@ for (const seed of [777, 778, 779]) {
             ),
           ),
         );
+        // The heights of Comas are a long walk from the valley: wait for the house, not for a fixed time.
         const dt = 1 / 60;
         let t = 0;
-        for (let i = 0; i < Math.ceil(50 / dt); i++) {
+        for (let i = 0; i < Math.ceil(180 / dt) && !house.constructionComplete && !house.dead; i++) {
           dismissCard();
           g.update(dt, t);
           t += dt;
         }
+        built.push(house.constructionComplete && !house.dead);
       };
 
-      placeCommunity(0.28 * 256, 0.46 * 256);
-      placeCommunity(0.46 * 256, 0.54 * 256);
-      placeCommunity(0.58 * 256, 0.42 * 256);
+      // The nodes come from the mission, so moving a community on the map does not leave the test behind.
+      for (const node of g.mission.def.objectives.find((o: any) => o.id === 'a1_comunidades').nodes) {
+        const at = g.mission.resolvePoint(node);
+        placeCommunity(at.x, at.z);
+      }
       const dt = 1 / 60;
       let t = 0;
       for (let i = 0; i < Math.ceil(5 / dt); i++) {
@@ -85,6 +90,7 @@ for (const seed of [777, 778, 779]) {
         workers: workers.length,
         placed,
         accepted,
+        built,
         comunidades: g.mission.getObjectiveState('a1_comunidades') as string,
         piedra: g.mission.getObjectiveState('a2_piedra') as string,
       };
@@ -93,6 +99,7 @@ for (const seed of [777, 778, 779]) {
     expect(out.workers).toBeGreaterThan(0);
     expect(out.placed, 'a community could not be placed').toEqual([true, true, true]);
     expect(out.accepted, 'a build order was rejected').toEqual([true, true, true]);
+    expect(out.built, 'a community was not finished').toEqual([true, true, true]);
     expect(out.comunidades, 'the community network did not complete').toBe('completed');
     expect(out.piedra, 'the galgas did not open after the network').toBe('activo');
     expect(errors).toEqual([]);
