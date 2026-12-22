@@ -294,7 +294,7 @@ describe('Moche model mission', () => {
     expect(mission.getObjectiveState('a4_ruta')).toBe('completed');
     build(game, BuildingKind.MARKET, 1);
     tick(mission, 2);
-    expect(enemies(), 'the second attack comes from two sides').toHaveLength(9);
+    expect(enemies(), 'the second attack comes from two sides').toHaveLength(8);
     for (const u of enemies() as any[]) u.dead = true;
     tick(mission, 14);
     expect(mission.getObjectiveState('a4_defensa')).toBe('completed');

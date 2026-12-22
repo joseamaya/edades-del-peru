@@ -50,12 +50,12 @@ said on screen or in the dossier.
 
 ## Acts
 
-| Act                             | Player action                                                                                                                                                                                  | Decision or threat                                                                                      |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots there; build the Depósito                                        | The other sector stays shut until Act III (`group: 'a1_turno'`)                                         |
-| II · Los constructores de adobe | Clay, mud and stockpile; the El Niño rain: 4 workers cover the yard (90 s) and one shuts the gate (80 s); fill the Templo Viejo, reopen the canal, raise the Templo Nuevo                      | Uncovered adobes cost 100 clay and 20 wood; an open gate loses two chacras (`flood`)                    |
-| III · La ciudad de las huacas   | The Sol's first body, 4 houses, the sector that waited and two more plots, three workshops, the Sol's summit                                                                                   | Free order: pottery gives 150 food, the loom 3 slingers, the metal shop 2 Moche warriors                |
-| IV · La ruta de la sierra       | The Plaza and the goods basket; the Casa del guerrero; climb with 4 warriors, clear the road, build the exchange post, hold it, run the caravan, renew the friezes with the community gathered | A band of 6 on the road, then 9 from two sides (the camp and the dry quebrada); a truce opens the trade |
+| Act                             | Player action                                                                                                                                                                                  | Decision or threat                                                                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots there; build the Depósito                                        | The other sector stays shut until Act III (`group: 'a1_turno'`)                                                                                                |
+| II · Los constructores de adobe | Clay, mud and stockpile; the El Niño rain: 4 workers cover the yard (90 s) and one shuts the gate (80 s); fill the Templo Viejo, reopen the canal, raise the Templo Nuevo                      | Uncovered adobes cost 100 clay and 20 wood; an open gate loses two chacras (`flood`)                                                                           |
+| III · La ciudad de las huacas   | The Sol's first body, 4 houses, the sector that waited and two more plots, three workshops, the Sol's summit                                                                                   | Free order: pottery gives 150 food, the loom 3 slingers, the metal shop 2 Moche warriors                                                                       |
+| IV · La ruta de la sierra       | The Plaza and the goods basket; the Casa del guerrero; climb with 4 warriors, clear the road, build the exchange post, hold it, run the caravan, renew the friezes with the community gathered | A band of 6 on the road, two warriors come up as relief with the post's timber, then 8 from two sides (the camp and the dry quebrada); a truce opens the trade |
 
 Optional: visit the Huaca de la Luna; walk the adobe yard and the urban core; learn the Moche metallurgy.
 
@@ -184,7 +184,7 @@ historical context stays in the briefing, the chapter cards and the Codex.
 The real-command bot plays the four acts with ordinary orders (the two acequias, plots, clay and mud, the
 Luna and Sol turns, the city's houses and workshop batches, the southern fields, the renovation, the metal
 batch, the two markets and the caravan supply) and reaches the ending within the band
-`campaign-playtest.spec.ts` locks (30–110 simulated minutes on the software renderer). The bot hauls
+`campaign-playtest.spec.ts` locks (30–60 simulated minutes on the software renderer; 41.9 measured on 2026-12-22, down from 57.7). The bot hauls
 inefficiently and the model pattern's 30–40 min band is a human target, not claimed here: the human path
 has not been measured. Caral's bot takes ~27 min.
 

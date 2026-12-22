@@ -1334,9 +1334,18 @@ export const m3MocheRecuay: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a4_ruta', state: 'completed' },
       effects: [
         {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.MOCHE_WARRIOR, count: 2 }],
+          pos: objectiveAt(MOCHE_FRONTIER),
+          radius: 5,
+        },
+        // The relief carries the post's timber: the next fight follows the last one, not a gathering wait.
+        { type: 'resources', player: 0, amount: { food: 100, wood: 200, silver: 80 } },
+        {
           type: 'dialogue',
-          duration: 8,
-          text: 'La ruta está despejada. En las vasijas moche aparecen combates como este, cuerpo a cuerpo y con vencidos llevados cautivos. Levanta aquí el puesto de trueque antes de que vuelvan.',
+          duration: 9,
+          text: 'La ruta está despejada. Suben de relevo dos guerreros con madera y mineral para el puesto. En las vasijas moche aparecen combates como este, cuerpo a cuerpo y con vencidos llevados cautivos. Levanta aquí el puesto de trueque antes de que vuelvan.',
         },
         { type: 'objective', objectiveId: 'a4_puesto_sierra', state: 'activate', announce: true },
       ],
@@ -1350,7 +1359,7 @@ export const m3MocheRecuay: MissionDef = {
           owner: 1,
           units: [
             { kind: UnitKind.RECUAY_WARRIOR, count: 4 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
+            { kind: UnitKind.MUSKETEER, count: 1 },
           ],
           formation: 'host',
           spawn: objectiveAt(MOCHE_ENEMY_ANCHOR),
