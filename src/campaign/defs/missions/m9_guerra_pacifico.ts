@@ -46,6 +46,11 @@ const ARICA_LAST_LINE = aricaWorldPoint(ARICA_MORRO_SOURCE.x, ARICA_MORRO_SOURCE
 const ARICA_APPROACH_EAST = aricaWorldPoint(146, 118);
 const ARICA_APPROACH_NORTH = aricaWorldPoint(40, 48);
 const ARICA_COAST_BEND = aricaWorldPoint(40, 116);
+// The Lautaro attacked the beach forts north of the town, not the Morro: its column goes for the port fort.
+const ARICA_PORT_FORT = {
+  dx: ARICA_BASE_WORLD.x - aricaLength(10),
+  dz: ARICA_BASE_WORLD.z - aricaLength(6),
+} as const;
 /** Behind each line's parapet: the stone is delivered here and the crew works. */
 const EAST_REAR = { dx: ARICA_EAST_REAR.x, dz: ARICA_EAST_REAR.z } as const;
 const MORRO_REAR = { dx: ARICA_MORRO_REAR.x, dz: ARICA_MORRO_REAR.z } as const;
@@ -79,7 +84,7 @@ export const m9GuerraPacifico: MissionDef = {
       { text: 'Arica', x: ARICA_BASE_ANCHOR.x, z: ARICA_BASE_ANCHOR.z, kind: 'settlement' },
       // The Morro is the coastal headland south of the town, raised as a plateau in the heightfield.
       { text: 'Morro de Arica', x: ARICA_MORRO_ANCHOR.x, z: ARICA_MORRO_ANCHOR.z, kind: 'region' },
-      { text: 'Campamento chileno (Azapa)', x: ARICA_CAMP_ANCHOR.x, z: ARICA_CAMP_ANCHOR.z, kind: 'region' },
+      { text: 'Posiciones chilenas (Azapa)', x: ARICA_CAMP_ANCHOR.x, z: ARICA_CAMP_ANCHOR.z, kind: 'region' },
     ],
     base: ARICA_BASE_ANCHOR,
     enemyBase: ARICA_CAMP_ANCHOR,
@@ -140,7 +145,7 @@ export const m9GuerraPacifico: MissionDef = {
     {
       kicker: 'Arica · 5 de junio de 1880',
       title: 'El parlamento',
-      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El 5 de junio, el parlamento de Juan José de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y, según la tradición, responde que defenderán Arica hasta quemar el último cartucho.',
+      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El 5 de junio, el parlamentario Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y, según la tradición, responde que defenderán Arica hasta quemar el último cartucho.',
       seconds: 17,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-puerto.webp',
@@ -196,7 +201,7 @@ export const m9GuerraPacifico: MissionDef = {
             points: [
               { x: ARICA_APPROACH_NORTH.dx, z: ARICA_APPROACH_NORTH.dz },
               { x: ARICA_COAST_BEND.dx, z: ARICA_COAST_BEND.dz },
-              { x: ARICA_LAST_LINE.dx, z: ARICA_LAST_LINE.dz },
+              { x: ARICA_PORT_FORT.dx, z: ARICA_PORT_FORT.dz },
             ],
             delay: 5,
           },
@@ -214,36 +219,31 @@ export const m9GuerraPacifico: MissionDef = {
     },
   ],
   epilogueImage: 'media/arica/intro-epilogo.webp',
-  allowedUnits: [
-    UnitKind.WORKER,
-    UnitKind.SOLDIER,
-    UnitKind.RIFLEMAN,
-    UnitKind.REPUBLICA_DEFENSOR,
-    UnitKind.SNIPER,
-    UnitKind.SCOUT,
-  ],
+  allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.RIFLEMAN, UnitKind.REPUBLICA_DEFENSOR, UnitKind.SNIPER],
   // The port and fort keep an infantry garrison: no cavalry stable, artillery workshop or academy.
   allowedBuildings: [
     BuildingKind.CENTER,
     BuildingKind.HOUSE,
-    BuildingKind.FARM,
-    BuildingKind.MILL,
-    BuildingKind.SAWMILL,
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
     BuildingKind.FORTRESS,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
     BuildingKind.TOWER,
-    BuildingKind.MARKET,
   ],
   allowedTechs: ['rifle_drill', 'hunters', 'republica_puerto'],
   buildingNames: {
     [BuildingKind.CENTER]: 'Comandancia',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
+    [BuildingKind.TOWER]: 'Garita',
   },
+  // Arica's forts were earth and sandbags, like the Miraflores redoubts: not a stone castle.
+  buildingModels: { [BuildingKind.FORTRESS]: { type: 'redoubt_1881', scale: 1.06 } },
+  resourceNames: { stone: 'Sacos y piedra' },
   unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Arica' },
+  unitDescriptions: {
+    [UnitKind.RIFLEMAN]:
+      'Infantería de la guarnición de Arica, con fusil de retrocarga; en su mayoría guardia nacional recién levantada.',
+  },
   objectives: [
     {
       id: 'obj_puerto',
@@ -280,7 +280,7 @@ export const m9GuerraPacifico: MissionDef = {
       radius: aricaLength(9),
       hidden: true,
       requires: 'a1_minas',
-      title: 'Acto I · Lleva 300 de piedra a los parapetos de los fuertes del Este',
+      title: 'Acto I · Lleva 300 de sacos y piedra a los parapetos de los fuertes del Este',
     },
     {
       id: 'a1_fuertes',
@@ -336,7 +336,7 @@ export const m9GuerraPacifico: MissionDef = {
       radius: aricaLength(9),
       hidden: true,
       requires: 'a2_bombardeo',
-      title: 'Acto III · Lleva 300 de piedra al parapeto del Morro',
+      title: 'Acto III · Lleva 300 de sacos y piedra al parapeto del Morro',
     },
     {
       id: 'a3_parapeto',
@@ -371,7 +371,7 @@ export const m9GuerraPacifico: MissionDef = {
       condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx - 8, dz: ARICA_MINES_WORLD.dz }, radius: 14 },
       effects: [
         { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx - 8, dz: ARICA_MINES_WORLD.dz }, radius: 14, damage: 60 },
-        { type: 'dialogue', text: 'Una mina de Elmore estalla bajo la columna chilena.' },
+        { type: 'dialogue', text: 'Estalla una mina en el acceso del este; la columna chilena se rehace y sigue.' },
       ],
     },
     {
@@ -379,7 +379,7 @@ export const m9GuerraPacifico: MissionDef = {
       condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx + 8, dz: ARICA_MINES_WORLD.dz }, radius: 14 },
       effects: [
         { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx + 8, dz: ARICA_MINES_WORLD.dz }, radius: 14, damage: 60 },
-        { type: 'dialogue', text: 'Otra carga oculta rompe la formación en el campo minado.' },
+        { type: 'dialogue', text: 'Otra carga revienta en el arenal; muchas no llegan a estallar.' },
       ],
     },
     {
@@ -397,7 +397,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 8,
-          text: '—El parlamentario Salvo exige la rendición. Arica no se rinde: según la tradición, responderemos que defenderemos la plaza hasta quemar el último cartucho.',
+          text: '—El mayor Salvo exige la rendición de la plaza. Arica no se rinde: mis jefes y yo la defenderemos hasta el final.',
         },
       ],
     },
@@ -409,7 +409,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 7,
-          text: '—Elmore ha caído prisionero; que los zapadores revisen las líneas de mecha. Cada hombre a su puesto: los fuertes y el Morro son la plaza.',
+          text: '—Elmore ha caído prisionero; que los zapadores revisen los hilos de las minas. Cada hombre a su puesto: los fuertes y el Morro son la plaza.',
         },
         { type: 'objective', objectiveId: 'a1_minas', state: 'activate', announce: true },
       ],
@@ -422,7 +422,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 7,
-          text: '—Las minas están cebadas. Ahora la piedra a los fuertes del Este: que los parapetos aguanten el cañoneo.',
+          text: '—Las minas están cebadas. Ahora los sacos y la piedra a los fuertes del Este: que los parapetos aguanten el cañoneo.',
         },
         { type: 'objective', objectiveId: 'a1_piedra', state: 'activate', announce: true },
         { type: 'camera', pos: EAST_REAR, seconds: 2.5 },
@@ -488,7 +488,7 @@ export const m9GuerraPacifico: MissionDef = {
           kicker: 'Acto III · Noche del 6 de junio',
           title: 'El Morro',
           image: 'media/arica/intro-morro.webp',
-          text: 'El bombardeo cesa al caer la noche. Los defensores saben que el asalto vendrá al alba y que la última línea será la cumbre del Morro: lleva piedra a su parapeto y levántalo antes de que amanezca.',
+          text: 'El bombardeo cesa por la tarde. Elmore, prisionero, trae una segunda propuesta de rendición, y Bolognesi no la acepta. De noche, Lagos mueve su infantería hacia el este sin que la plaza lo advierta. La última línea será la cumbre del Morro: lleva sacos y piedra a su parapeto y levántalo antes de que amanezca.',
         },
         { type: 'objective', objectiveId: 'a2_bolognesi', state: 'complete' },
         { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
@@ -503,7 +503,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'dialogue',
           speaker: 'bolognesi',
           duration: 7,
-          text: '—La piedra está en la cumbre. Que los obreros levanten el parapeto; al alba no habrá tiempo.',
+          text: '—Los sacos y la piedra están en la cumbre. Que los obreros levanten el parapeto; al alba no habrá tiempo.',
         },
         { type: 'objective', objectiveId: 'a3_parapeto', state: 'activate', announce: true },
       ],
@@ -518,7 +518,7 @@ export const m9GuerraPacifico: MissionDef = {
           kicker: 'Acto IV · 7 de junio de 1880',
           title: 'El asalto',
           image: 'media/arica/intro-asalto.webp',
-          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi y More se repliegan a la cumbre: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
+          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi se repliega a la cumbre, donde More manda las baterías: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
         },
         { type: 'objective', objectiveId: 'a4_asalto', state: 'activate', announce: true },
         {
@@ -552,9 +552,14 @@ export const m9GuerraPacifico: MissionDef = {
           formation: 'open',
           tactic: { kind: 'volley', seconds: 15, standoff: 14 },
           spawn: ARICA_APPROACH_NORTH,
-          pos: ARICA_LAST_LINE,
+          pos: ARICA_PORT_FORT,
           radius: aricaLength(6),
-          target: ARICA_LAST_LINE,
+          target: ARICA_PORT_FORT,
+        },
+        {
+          type: 'dialogue',
+          duration: 8,
+          text: 'La división de Ugarte llega a la carrera desde los fuertes del norte: los batallones Tarapacá e Iquique suben al Morro.',
         },
         {
           type: 'reinforce',

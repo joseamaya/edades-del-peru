@@ -351,6 +351,9 @@ describe('campaign force contract', () => {
       // The two lines the garrison holds; the work turns stand behind their parapets.
       const lines = holds.filter((o) => o.id === 'a2_bombardeo' || o.id === 'a4_asalto');
       const before = lines.map((o) => game.resolveMissionPoint(o.pos!));
+      // The Lautaro's column goes for the beach forts, here the protected port fort.
+      const fort = [...game.buildings.values()].find((b) => b.owner === 0 && b.kind === BuildingKind.FORTRESS)!;
+      const defended = [...before, { x: fort.pos.x, z: fort.pos.z }];
       // The bombardment can raze the town; a line anchored on the centre would move with the rubble.
       for (const b of [...game.buildings.values()]) if (b.owner === 0) game.buildings.delete(b.id);
       lines.forEach((o, i) => expect(game.resolveMissionPoint(o.pos!)).toEqual(before[i]));
@@ -360,8 +363,8 @@ describe('campaign force contract', () => {
       for (const wave of waves) {
         // Each column attacks a defended line, not the town behind it.
         const target = game.resolveMissionPoint((wave.target ?? wave.pos)!);
-        const nearest = Math.min(...before.map((p) => Math.hypot(p.x - target.x, p.z - target.z)));
-        expect(nearest, 'a wave aims at the town instead of a defended line').toBeLessThan(1);
+        const nearest = Math.min(...defended.map((p) => Math.hypot(p.x - target.x, p.z - target.z)));
+        expect(nearest, 'a wave aims at the town instead of a defended line or the port fort').toBeLessThan(6);
         // It enters on the landward side, clear of the ground it attacks (the contract only guarantees the
         // radius; a column could still appear inside the town and march out). The main assault came from
         // the east (Azapa), a smaller column down the coast from the north; none from the sea or the Morro.

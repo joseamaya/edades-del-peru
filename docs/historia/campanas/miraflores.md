@@ -17,7 +17,7 @@
   tregua mediada por el cuerpo diplomático, se rompió el fuego hacia las 14:30; la división de Lagos atacó
   desde Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió (Barceló tomó los
   reductos 2 y 3) y hacia las 17:15 Piérola disolvió el ejército y marchó al interior. Cáceres, herido, fue
-  llevado a Lima y se ocultó; salió en secreto a la sierra semanas después (en febrero según *El Peruano*) y
+  llevado a Lima y se ocultó; salió en secreto a la sierra semanas después (en febrero según _El Peruano_) y
   a finales de abril de 1881 fue nombrado jefe político y militar del centro.
 - **Hitos**: San Juan y Chorrillos (13 de enero); tregua (14 de enero); línea de Miraflores (15 de enero);
   disolución del ejército por Piérola; ocupación de Lima (17 de enero); salida de Cáceres a la sierra
@@ -37,29 +37,29 @@
 
 ## Tabla de certeza
 
-| Elemento | Estado | Fuente / nota |
-| --- | --- | --- |
-| San Juan y Chorrillos (13 de enero de 1881) | Documentado | Partes y bibliografía; Basadre, Sater. |
-| Miraflores (15 de enero de 1881) | Documentado | Bibliografía; las bajas son dispares. |
-| Línea de diez reductos | Documentado | La investigación previa la describe a lo largo de unos 12 km. |
-| Reservistas limeños | Documentado | Composición de la defensa; se representan como infantería republicana. |
-| Cáceres en el sector derecho | Documentado | Bibliografía. Herido, se ocultó en Lima y salió a la sierra semanas después (fecha incierta: febrero o abril de 1881). *El Peruano*, «La memoria de la batalla»; Cáceres, *Memorias*. |
-| Línea preparada antes del 13 de enero | Documentado | Wikipedia: Batalla de Miraflores; Basadre, t. VIII. La construcción del juego representa su refuerzo. |
-| Ataque principal junto al mar (división Lagos) | Documentado | Con apoyo de la escuadra (*Blanco Encalada*, *Huáscar*, *O'Higgins*, *Pilcomayo*). |
-| Cifras de tropas y bajas | Aproximado | Perú 20 000–22 000; Chile unos 23 129; bajas dispares. No se muestran como dato duro. |
-| Saqueo de Chorrillos y ocupación de Lima | Documentado | Se narra con sobriedad; no se escenifica. |
-| Quién rompió el armisticio | Debatido | Cada bando culpa al otro; el juego no lo resuelve. |
-| Reductos de tierra y fajina | Documentado | Obra de campaña de 1881: la línea se levantó con tierra y fajina. Basadre, Sater; auditoría de activos P1-2. |
-| Terraplén, sacos, gabiones y dos piezas | Abstracción | Composición del modelo a partir del tipo de obra documentado; no es un inventario pieza por pieza de un reducto concreto. |
-| La aldea y la línea de reductos | Abstracción | El `miraflores_site` usa el kit republicano: una calle con capilla, casas de adobe, pozo y corral, más los reductos como fuertes del jugador. No reproduce la Plaza Mayor de Lima ni un plano catastral de 1881. |
-| Trinchera de fajina entre reductos y ambulancia en el camino de Lima (misión en cuatro actos, 2026-12-08) | Inferido | Los reductos de tierra y fajina, la tregua del 14 de enero y la herida de Cáceres están documentados; la planta de la trinchera, la ambulancia, la madera y la comida entregadas y los turnos de obra son una abstracción jugable (`src/model/defs/mirafloresWorks.ts`). |
+| Elemento                                                                                                  | Estado      | Fuente / nota                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| San Juan y Chorrillos (13 de enero de 1881)                                                               | Documentado | Partes y bibliografía; Basadre, Sater.                                                                                                                                                                                                                                   |
+| Miraflores (15 de enero de 1881)                                                                          | Documentado | Bibliografía; las bajas son dispares.                                                                                                                                                                                                                                    |
+| Línea de diez reductos                                                                                    | Documentado | La investigación previa la describe a lo largo de unos 12 km.                                                                                                                                                                                                            |
+| Reservistas limeños                                                                                       | Documentado | Composición de la defensa; se representan como infantería republicana.                                                                                                                                                                                                   |
+| Cáceres en el sector derecho                                                                              | Documentado | Bibliografía. Herido, se ocultó en Lima y salió a la sierra semanas después (fecha incierta: febrero o abril de 1881). _El Peruano_, «La memoria de la batalla»; Cáceres, _Memorias_.                                                                                    |
+| Línea preparada antes del 13 de enero                                                                     | Documentado | Wikipedia: Batalla de Miraflores; Basadre, t. VIII. La construcción del juego representa su refuerzo.                                                                                                                                                                    |
+| Ataque principal junto al mar (división Lagos)                                                            | Documentado | Con apoyo de la escuadra (_Blanco Encalada_, _Huáscar_, _O'Higgins_, _Pilcomayo_).                                                                                                                                                                                       |
+| Cifras de tropas y bajas                                                                                  | Aproximado  | Perú 20 000–22 000; Chile unos 23 129; bajas dispares. No se muestran como dato duro.                                                                                                                                                                                    |
+| Saqueo de Chorrillos y ocupación de Lima                                                                  | Documentado | Se narra con sobriedad; no se escenifica.                                                                                                                                                                                                                                |
+| Quién rompió el armisticio                                                                                | Debatido    | Cada bando culpa al otro; el juego no lo resuelve.                                                                                                                                                                                                                       |
+| Reductos de tierra y fajina                                                                               | Documentado | Obra de campaña de 1881: la línea se levantó con tierra y fajina. Basadre, Sater; auditoría de activos P1-2.                                                                                                                                                             |
+| Terraplén, sacos, gabiones y dos piezas                                                                   | Abstracción | Composición del modelo a partir del tipo de obra documentado; no es un inventario pieza por pieza de un reducto concreto.                                                                                                                                                |
+| La aldea y la línea de reductos                                                                           | Abstracción | El `miraflores_site` usa el kit republicano: una calle con capilla, casas de adobe, pozo y corral, más los reductos como fuertes del jugador. No reproduce la Plaza Mayor de Lima ni un plano catastral de 1881.                                                         |
+| Trinchera de fajina entre reductos y ambulancia en el camino de Lima (misión en cuatro actos, 2026-12-08) | Inferido    | Los reductos de tierra y fajina, la tregua del 14 de enero y la herida de Cáceres están documentados; la planta de la trinchera, la ambulancia, la madera y la comida entregadas y los turnos de obra son una abstracción jugable (`src/model/defs/mirafloresWorks.ts`). |
 
 ## Fuentes
 
-- Cáceres, A. *Memorias*.
-- Markham, C. *The War between Peru and Chile* (1882).
-- Sater, W. *Andean Tragedy* (2007).
-- Basadre, J. *Historia de la República del Perú*.
+- Cáceres, A. _Memorias_.
+- Markham, C. _The War between Peru and Chile_ (1882).
+- Sater, W. _Andean Tragedy_ (2007).
+- Basadre, J. _Historia de la República del Perú_.
 - Wikipedia: [Batalla de San Juan y Chorrillos](https://es.wikipedia.org/wiki/Batalla_de_San_Juan_y_Chorrillos) ·
   [Batalla de Miraflores](https://es.wikipedia.org/wiki/Batalla_de_Miraflores).
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

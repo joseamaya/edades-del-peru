@@ -17,10 +17,10 @@
 ## Qué cuentan las fuentes
 
 - **[MITO]** La salida de la cueva de Tambotoco y la peregrinación de los ocho hermanos (Sarmiento, caps.
-  IX–XIV; Cieza, *Señorío*, caps. VI–VIII; Betanzos, *Suma*, parte I).
+  IX–XIV; Cieza, _Señorío_, caps. VI–VIII; Betanzos, _Suma_, parte I).
 - **[MITO]** En **Haysquisro** los hermanos deciden deshacerse de Ayar Cachi: lo envían de vuelta a
   **Tambotoco** y allí Tampu-chacay lo encierra dentro de la ventana **Capac Tocco** (Sarmiento, cap. XII).
-  En **Tambo Quiro** nace **Sinchi Roca**. Cieza (*Señorío*, caps. VI–VII) también lo encierra en «la boca de
+  En **Tambo Quiro** nace **Sinchi Roca**. Cieza (_Señorío_, caps. VI–VII) también lo encierra en «la boca de
   una cueva» de origen, y los hermanos fundan Tampu Quiru después.
 - **[MITO]** Ayar Uchu se convierte en piedra en Huanacaure (Sarmiento, cap. XIII). En Cieza (cap. VII) son
   tres hermanos y el que se vuelve piedra en Huanacaure es Ayar Cachi.
@@ -40,41 +40,41 @@
 
 ## Tabla de certeza
 
-| Elemento | Estado | Fuente / nota |
-| --- | --- | --- |
-| Cueva de Tambotoco y peregrinación de los Ayar | Mito/tradición | Sarmiento, Cieza, Betanzos. |
-| Ocho hermanos y sus nombres | Tradición | Las listas varían entre crónicas; se sigue a Sarmiento. |
-| Ayar Cachi emparedado en la cueva de Tambotoco (Capac Tocco) | Mito | Sarmiento cap. XII; Cieza caps. VI–VII. En Tambo Quiro nace Sinchi Roca. |
-| Ayar Uchu convertido en piedra en Huanacaure | Mito | Sarmiento; en Cieza es Ayar Cachi. La huaca es tradición. |
-| Ayar Auca, piedra de posesión y nombre del Cusco, antes de la fundación | Mito | Sarmiento cap. XIII. |
-| Huallas, sauaseray, alcabizas y culunchimas | Tradición | Sarmiento; identificación arqueológica, plausible. |
-| Agua quitada a los alcabizas, después de la fundación e idea de Mama Huaco | Tradición | Sarmiento, segundo cap. XIV. La misión respeta el orden: Inticancha se funda primero y el agua se disputa después. |
-| Inticancha y las cuatro canchas | Tradición | Sarmiento; planta arqueológica del Cusco, parcial. |
-| Fechas | No aplica | El relato es mítico; la ocupación Killke es c. 1000–1400. |
-| Violencia de Mama Huaco | Tradición, elidida | Se sugiere, no se muestra. |
-| Ocupar las chacras de Huanaypata que dejan los huallas | Abstracción de juego | Los huallas son expulsados con violencia y los recién llegados toman sus tierras en Huanaypata; la ocupación es un objetivo de juego, sin entrega directa de recursos. |
-| Tambo levantado en Tambo Quiro (una casa, una qollqa y una ramada) | Abstracción de juego | Sarmiento nombra la parada y el nacimiento de Sinchi Roca, no un campamento construido; el turno de obra del acto I lo representa, pagado desde el depósito comunal. |
-| Inticancha levantada con maíz, madera y turnos de obra | Abstracción de juego | Las cuatro canchas son tradición (Sarmiento, caps. XIII–XIV); el acopio en el depósito, la minka por turnos y la planta de las casas son una reconstrucción inferida. La función de cada cancha no está documentada. |
-| Encuentro al pie de Huanacaure | Abstracción de juego | Sarmiento no narra combate en Huanacauri; el breve encuentro representa a los sauaseray de Copalimayta saliendo al paso. No es una batalla histórica. |
-| Ofrenda en la huaca de Ayar Uchu | Mito; abstracción de juego | Sarmiento cap. XII: convertido en piedra, Ayar Uchu pide ser el primero en recibir las ofrendas y que se le honre en el huarachico. El turno de obra que paga maíz y caza desde el depósito es del juego. |
-| Huarachico de Sinchi Roca en Matahua | Tradición | Sarmiento cap. XIII: en Matahua arman caballero a Sinchi Roca y le horadan las orejas, y los ayllus se quedan allí dos años. Mantener al ejército en Matahua es la representación del juego. |
-| Las varas de oro de Mama Huaco | Mito | Sarmiento cap. XIII: Mama Huaco lanza dos varas hacia el norte; en Colcapampa no se hinca y en Huanaypata entra entera, señal de tierra fértil (en una variante la prueba la hace Manco Cápac con su vara). Investigarla en el depósito comunal es una abstracción. El orden sigue a Sarmiento: huarachico, varas, ocupación de Huanaypata. |
-| Andenes y chaquitaclla | Abstracción de juego | Los ayllus de la ocupación Killke ya cultivaban en andenes con el arado de pie; aprenderlos en el depósito después de tomar el agua no es un momento documentado. |
-| Primera siembra e Inticancha en uso | Abstracción de juego | Sarmiento solo dice que en Huanaypata obtuvieron buena cosecha de maíz; no atribuye la primera siembra a Mama Huaco (la tradición de Sausero viene de otras crónicas). La siembra y la escena final son del juego. |
-| Orientación del mapa | Resuelto en el rediseño | El mapa de 320 m pone la cueva al suroeste y el valle al noreste, con Huanacaure en el paso intermedio: la ruta avanza en el sentido real Pacaritambo → Cusco. |
+| Elemento                                                                   | Estado                     | Fuente / nota                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cueva de Tambotoco y peregrinación de los Ayar                             | Mito/tradición             | Sarmiento, Cieza, Betanzos.                                                                                                                                                                                                                                                                                                                 |
+| Ocho hermanos y sus nombres                                                | Tradición                  | Las listas varían entre crónicas; se sigue a Sarmiento.                                                                                                                                                                                                                                                                                     |
+| Ayar Cachi emparedado en la cueva de Tambotoco (Capac Tocco)               | Mito                       | Sarmiento cap. XII; Cieza caps. VI–VII. En Tambo Quiro nace Sinchi Roca.                                                                                                                                                                                                                                                                    |
+| Ayar Uchu convertido en piedra en Huanacaure                               | Mito                       | Sarmiento; en Cieza es Ayar Cachi. La huaca es tradición.                                                                                                                                                                                                                                                                                   |
+| Ayar Auca, piedra de posesión y nombre del Cusco, antes de la fundación    | Mito                       | Sarmiento cap. XIII.                                                                                                                                                                                                                                                                                                                        |
+| Huallas, sauaseray, alcabizas y culunchimas                                | Tradición                  | Sarmiento; identificación arqueológica, plausible.                                                                                                                                                                                                                                                                                          |
+| Agua quitada a los alcabizas, después de la fundación e idea de Mama Huaco | Tradición                  | Sarmiento, segundo cap. XIV. La misión respeta el orden: Inticancha se funda primero y el agua se disputa después.                                                                                                                                                                                                                          |
+| Inticancha y las cuatro canchas                                            | Tradición                  | Sarmiento; planta arqueológica del Cusco, parcial.                                                                                                                                                                                                                                                                                          |
+| Fechas                                                                     | No aplica                  | El relato es mítico; la ocupación Killke es c. 1000–1400.                                                                                                                                                                                                                                                                                   |
+| Violencia de Mama Huaco                                                    | Tradición, elidida         | Se sugiere, no se muestra.                                                                                                                                                                                                                                                                                                                  |
+| Ocupar las chacras de Huanaypata que dejan los huallas                     | Abstracción de juego       | Los huallas son expulsados con violencia y los recién llegados toman sus tierras en Huanaypata; la ocupación es un objetivo de juego, sin entrega directa de recursos.                                                                                                                                                                      |
+| Tambo levantado en Tambo Quiro (una casa, una qollqa y una ramada)         | Abstracción de juego       | Sarmiento nombra la parada y el nacimiento de Sinchi Roca, no un campamento construido; el turno de obra del acto I lo representa, pagado desde el depósito comunal.                                                                                                                                                                        |
+| Inticancha levantada con maíz, madera y turnos de obra                     | Abstracción de juego       | Las cuatro canchas son tradición (Sarmiento, caps. XIII–XIV); el acopio en el depósito, la minka por turnos y la planta de las casas son una reconstrucción inferida. La función de cada cancha no está documentada.                                                                                                                        |
+| Encuentro al pie de Huanacaure                                             | Abstracción de juego       | Sarmiento no narra combate en Huanacauri; el breve encuentro representa a los sauaseray de Copalimayta saliendo al paso. No es una batalla histórica.                                                                                                                                                                                       |
+| Ofrenda en la huaca de Ayar Uchu                                           | Mito; abstracción de juego | Sarmiento cap. XII: convertido en piedra, Ayar Uchu pide ser el primero en recibir las ofrendas y que se le honre en el huarachico. El turno de obra que paga maíz y caza desde el depósito es del juego.                                                                                                                                   |
+| Huarachico de Sinchi Roca en Matahua                                       | Tradición                  | Sarmiento cap. XIII: en Matahua arman caballero a Sinchi Roca y le horadan las orejas, y los ayllus se quedan allí dos años. Mantener al ejército en Matahua es la representación del juego.                                                                                                                                                |
+| Las varas de oro de Mama Huaco                                             | Mito                       | Sarmiento cap. XIII: Mama Huaco lanza dos varas hacia el norte; en Colcapampa no se hinca y en Huanaypata entra entera, señal de tierra fértil (en una variante la prueba la hace Manco Cápac con su vara). Investigarla en el depósito comunal es una abstracción. El orden sigue a Sarmiento: huarachico, varas, ocupación de Huanaypata. |
+| Andenes y chaquitaclla                                                     | Abstracción de juego       | Los ayllus de la ocupación Killke ya cultivaban en andenes con el arado de pie; aprenderlos en el depósito después de tomar el agua no es un momento documentado.                                                                                                                                                                           |
+| Primera siembra e Inticancha en uso                                        | Abstracción de juego       | Sarmiento solo dice que en Huanaypata obtuvieron buena cosecha de maíz; no atribuye la primera siembra a Mama Huaco (la tradición de Sausero viene de otras crónicas). La siembra y la escena final son del juego.                                                                                                                          |
+| Orientación del mapa                                                       | Resuelto en el rediseño    | El mapa de 320 m pone la cueva al suroeste y el valle al noreste, con Huanacaure en el paso intermedio: la ruta avanza en el sentido real Pacaritambo → Cusco.                                                                                                                                                                              |
 
 ## Fuentes
 
-- Sarmiento de Gamboa, P. *Historia de los Incas* (1572), caps. IX–XIV y XVII:
+- Sarmiento de Gamboa, P. _Historia de los Incas_ (1572), caps. IX–XIV y XVII:
   [Gutenberg](https://www.gutenberg.org/ebooks/20218).
-- Cieza de León, P. *El señorío de los Incas* (parte II de la *Crónica del Perú*), caps. VI–VIII:
+- Cieza de León, P. _El señorío de los Incas_ (parte II de la _Crónica del Perú_), caps. VI–VIII:
   [Gutenberg](https://www.gutenberg.org/ebooks/48785).
-- Betanzos, J. de. *Suma y narración de los incas* (1551), parte I:
+- Betanzos, J. de. _Suma y narración de los incas_ (1551), parte I:
   [DOI](https://doi.org/10.7560/755604-010).
-- Garcilaso de la Vega, I. *Comentarios reales* (1609), lib. I (versión del Titicaca).
-- Bauer, B. S. (1991). «Pacariqtambo and the Mythical Origins of the Inca», *Latin American Antiquity*
+- Garcilaso de la Vega, I. _Comentarios reales_ (1609), lib. I (versión del Titicaca).
+- Bauer, B. S. (1991). «Pacariqtambo and the Mythical Origins of the Inca», _Latin American Antiquity_
   2(1): 7–26. [DOI](https://doi.org/10.2307/971893).
-- Bauer, B. y Covey, R. A. (2002). «Processes of State Formation in the Inca Heartland», *American
-  Anthropologist* 104(3): [DOI](https://doi.org/10.1525/aa.2002.104.3.846).
+- Bauer, B. y Covey, R. A. (2002). «Processes of State Formation in the Inca Heartland», _American
+  Anthropologist_ 104(3): [DOI](https://doi.org/10.1525/aa.2002.104.3.846).
 - Investigación previa: [`docs/historia/propuestas/tahuantinsuyo.md`](../propuestas/tahuantinsuyo.md),
   hito H2.

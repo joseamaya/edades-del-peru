@@ -650,25 +650,28 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m9_guerra_pacifico: {
     briefing:
-      'Arica, 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
-      'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae ese día.',
+      'Arica, 5 al 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
+      'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae el día 7.',
     context:
       'En la Guerra del Pacífico (1879–1883), nacida de la disputa por el salitre de Antofagasta y de la ' +
       'alianza defensiva peruano-boliviana de 1873, el Perú y Bolivia se enfrentaron a Chile. Al mando del monitor Huáscar, el contralmirante Miguel Grau contuvo con audaces correrías a una escuadra ' +
       'superior hasta caer en Angamos (8 de octubre de 1879). La derrota aliada en Tacna (26 de mayo de 1880) dejó ' +
-      'Arica aislada. En Arica, el parlamento de Juan José de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
+      'Arica aislada. En Arica, el parlamentario Juan de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
       'Bolognesi y sus jefes la rechazaron. El ingeniero Teodoro Elmore había minado los accesos antes de caer ' +
-      'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —planeado ' +
-      'por Baquedano y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +
-      'terminó en la cumbre del Morro, al sur de la ciudad. Bolognesi murió en la defensa y el monitor Manco ' +
-      'Cápac fue inutilizado.',
+      'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —ordenado ' +
+      'por Baquedano, planeado y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +
+      'terminó en la cumbre del Morro, al sur de la ciudad. Bolognesi murió en la defensa y su tripulación hundió ' +
+      'el monitor Manco Cápac para que no lo capturaran.',
     didYouKnow:
       'La frase «hasta quemar el último cartucho» la recoge Vicuña Mackenna (1881); el ingeniero Teodoro Elmore ' +
-      'minó los accesos a la plaza antes del asalto.',
+      'minó los accesos a la plaza; el 7 de junio casi ninguna mina detuvo el asalto, y las del Morro no ' +
+      'estallaron cuando se intentó volarlas.',
     epilogue:
       'La plaza cayó el 7 de junio de 1880. Bolognesi murió en el asalto, junto a Juan Guillermo More y Alfonso ' +
-      'Ugarte, y el Manco Cápac fue inutilizado para que no lo capturaran. La defensa quedó como símbolo de la ' +
-      'resistencia peruana; la guerra continuó hasta 1883.',
+      'Ugarte, y la tripulación del Manco Cápac lo hundió para que no lo capturaran. Murió cerca de la mitad de ' +
+      'la guarnición. Tras las voladuras de los fuertes, parte de la tropa asaltante no dio cuartel: las fuentes ' +
+      'chilenas lo atribuyen a la ira por las minas y las peruanas lo recuerdan como el repase de los heridos. ' +
+      'La defensa quedó como símbolo de la resistencia peruana; la guerra continuó hasta 1883.',
     sources: [
       { text: 'Sater, W. (2007). Andean Tragedy: Fighting the War of the Pacific, 1879–1884.' },
       { text: 'Vicuña Mackenna, B. (1881). Historia de la campaña de Tacna y Arica.' },
