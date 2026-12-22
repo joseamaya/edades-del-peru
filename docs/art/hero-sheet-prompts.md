@@ -6,8 +6,8 @@ dos líneas propias: **Personaje** y **Vestimenta**, redactadas a partir de
 [`docs/historia/atuendos.md`](../historia/atuendos.md), del archivo de su campaña y de su ficha en
 `src/model/defs/commanders.ts`. Antes de pasarle la lámina al pipeline, revisa los cuatro puntos del final.
 
-Ya hechos: Túpac Amaru II (m7), Manco Inca (`m_cusco_1536`) y, en `m_tambotoco`, Ayar Manco, Mama Huaco y
-Mama Ocllo.
+Ya hechos: Túpac Amaru II (m7), Manco Inca (`m_cusco_1536`) y, en `m_tambotoco`, Ayar Manco, Mama Huaco,
+Mama Ocllo, Ayar Cachi, Ayar Uchu y Ayar Auca. Con lámina pendiente: Mama Ipacura y Mama Raua.
 
 ## Parte fija
 
@@ -36,6 +36,76 @@ Pégala siempre igual y añade debajo las dos líneas del personaje:
 Killke, no Inca imperial (`atuendos.md`): uncu simple, sin maskapaycha, tocapu ni orejeras de oro. El
 ajedrezado, la banda y el pelo suelto siguen su ficha en `commanders.ts`. La vara de oro de la tradición la
 añade el juego en la mano; la lámina va sin objetos.
+
+## Los demás Ayar — `m_tambotoco`
+
+Misma base Killke que Ayar Manco: uncu sencillo, banda tejida, sin metal. Color, patrón y peinado siguen la
+ficha de cada uno en `commanders.ts`; las plumas de Ayar Uchu y Ayar Auca se dejaron fuera, como en Mama
+Huaco. A la parte fija se le añadió «Estilo realista pintado, sin texto ni rótulos en la imagen».
+
+### Ayar Cachi (hecho)
+
+> Personaje: Ayar Cachi, el más fuerte de los hermanos Ayar en el relato del origen del Cusco, hombre andino
+> adulto de unos 35 años, muy corpulento, de espalda y hombros muy anchos, brazos gruesos, rostro duro y
+> ceñudo, mandíbula ancha, pómulos marcados, cabello negro liso y suelto hasta los hombros.
+>
+> Vestimenta: uncu sencillo de lana de camélido, túnica sin mangas que llega justo por encima de las rodillas,
+> con franjas verticales anchas en ocre anaranjado y marrón oscuro, sin canesú y sin tocapu. En la cabeza, una
+> banda tejida sencilla de lana marrón oscuro que rodea la frente, sin borla. Piernas y brazos desnudos,
+> sandalias andinas de cuero (usuta) atadas al tobillo. Sin orejeras, sin joyas de metal, sin collar, sin
+> plumas, sin manta, sin capa y sin casco.
+
+### Ayar Uchu (hecho)
+
+> Personaje: Ayar Uchu, uno de los hermanos Ayar en el relato del origen del Cusco, el que queda convertido en
+> piedra en Huanacaure, hombre andino adulto de unos 30 años, complexión delgada y fibrosa, rostro alargado y
+> grave, pómulos marcados, cabello negro liso y suelto hasta los hombros.
+>
+> Vestimenta: uncu sencillo de lana de camélido, túnica sin mangas que llega justo por encima de las rodillas,
+> con ajedrezado de cuadros medianos en azul añil y crema, sin canesú y sin tocapu. En la cabeza, una banda
+> tejida sencilla de lana azul oscuro que rodea la frente, sin borla. Piernas y brazos desnudos, sandalias
+> andinas de cuero (usuta) atadas al tobillo. Sin orejeras, sin joyas de metal, sin collar, sin plumas, sin
+> manta, sin capa y sin casco.
+
+### Ayar Auca (hecho)
+
+> Personaje: Ayar Auca, el menor de los hermanos Ayar en el relato del origen del Cusco, hombre andino joven
+> de unos 25 años, complexión ágil y atlética, rostro despierto y resuelto, pómulos marcados, cabello negro
+> liso recogido en un moño alto sobre la coronilla.
+>
+> Vestimenta: uncu sencillo de lana de camélido, túnica sin mangas que llega justo por encima de las rodillas,
+> con bandas horizontales en zigzag en verde oscuro y verde claro, sin canesú y sin tocapu. En la cabeza, una
+> banda tejida sencilla de lana verde oscuro que rodea la frente, sin borla. Piernas y brazos desnudos,
+> sandalias andinas de cuero (usuta) atadas al tobillo. Sin orejeras, sin joyas de metal, sin collar, sin
+> plumas, sin manta, sin capa y sin casco.
+
+### Mama Ipacura (lámina pendiente)
+
+> Personaje: Mama Ipacura, también llamada Mama Cura, una de las cuatro hermanas Ayar en el relato del origen
+> del Cusco, mujer andina adulta de unos 40 años, complexión robusta, rostro redondo y tranquilo, pómulos
+> marcados, cabello negro liso recogido en un moño bajo en la nuca.
+>
+> Vestimenta: anacu sencillo de lana de camélido, vestido envolvente sin mangas que llega hasta media
+> pantorrilla, con ajedrezado de cuadros medianos en verde azulado (turquesa oscuro) y crema, ceñido a la
+> cintura con una faja tejida (chumpi) en marrón y crema. Sobre los hombros, una lliclla corta de lana color
+> crema con un borde verde azulado, pegada a los hombros y sin tapar los brazos, cerrada en el pecho con un
+> tupu sencillo de cobre. En la cabeza, un paño de lana verde azulado enrollado ceñido alrededor de la cabeza
+> como un turbante bajo, que deja ver la frente. Brazos desnudos, sandalias andinas de cuero (usuta) atadas al
+> tobillo. Sin joyas de oro ni plata, sin orejeras, sin plumas, sin capa larga.
+
+### Mama Raua (lámina pendiente)
+
+> Personaje: Mama Raua, la más joven de las cuatro hermanas Ayar en el relato del origen del Cusco, mujer
+> andina joven de unos 22 años, complexión delgada, rostro ovalado y atento, pómulos marcados, cabello negro
+> liso, largo y suelto, que cae recto por la espalda hasta media espalda y deja libres los hombros por
+> delante.
+>
+> Vestimenta: anacu sencillo de lana de camélido, vestido envolvente sin mangas que llega hasta media
+> pantorrilla, con franjas verticales anchas en naranja quemado y ocre, ceñido a la cintura con una faja
+> tejida (chumpi) en marrón y crema. Sobre los hombros, una lliclla corta de lana color crema con un borde
+> naranja, pegada a los hombros y sin tapar los brazos, cerrada en el pecho con un tupu sencillo de cobre. En
+> la cabeza, una banda tejida naranja oscuro que rodea la frente. Brazos desnudos, sandalias andinas de cuero
+> (usuta) atadas al tobillo. Sin joyas de oro ni plata, sin orejeras, sin plumas, sin capa larga.
 
 ## Incas y generales andinos
 
