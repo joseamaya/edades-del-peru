@@ -46,7 +46,7 @@ export const m8Independencia: MissionDef = {
   title: 'La Independencia',
   subtitle: 'Junín–Ayacucho · 1824',
   history:
-    'San Martín proclama la independencia en Lima en 1821. La campaña final se libra en la sierra: en Junín (6 de agosto de 1824), la caballería que lanza Bolívar resiste la carga de Canterac y la rompe por el flanco. En la pampa de Ayacucho (9 de diciembre de 1824), los realistas bajan del Condorcunca a atacar y el ejército de Sucre los derrota.\n' +
+    'San Martín proclama la independencia en Lima en 1821. La campaña final se libra en la sierra: en Junín (6 de agosto de 1824), la carga de Canterac desbarata a la caballería patriota, pero los Húsares del Perú la atacan por el flanco y la rompen. En la pampa de Ayacucho (9 de diciembre de 1824), los realistas bajan del Condorcunca a atacar y el ejército de Sucre los derrota.\n' +
     'Resiste en Junín con la caballería, protege a Miller y vence en la pampa de Ayacucho hasta la capitulación realista.',
   victory:
     'La Serna cae herido y prisionero, y Canterac firma la capitulación ese mismo día. Ayacucho sella la independencia del Perú; el último bastión realista resistirá en el Callao hasta 1826.',
@@ -61,10 +61,10 @@ export const m8Independencia: MissionDef = {
     labels: [
       // The label marks the pampa the cavalry must hold, not the camp behind it.
       {
-        text: 'Junín',
+        text: 'Pampa de Junín',
         x: MAP_JUNIN.x / INDEPENDENCE_MAP_SIZE,
         z: MAP_JUNIN.z / INDEPENDENCE_MAP_SIZE,
-        kind: 'settlement',
+        kind: 'region',
       },
       // The battle was fought on the pampa of Quinua (the «campo de Ayacucho»), ~37 km from the city, which
       // was still called Huamanga until 1825: no settlement label here.
@@ -142,11 +142,8 @@ export const m8Independencia: MissionDef = {
     BuildingKind.SAWMILL,
     BuildingKind.STABLE,
     BuildingKind.FORTRESS,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
-    BuildingKind.TOWER,
   ],
-  allowedTechs: ['irrigation_canal', 'shock_cavalry'],
+  allowedTechs: ['shock_cavalry'],
   mark: [{ tag: 'centro_realista', kind: BuildingKind.CENTER, owner: 1 }],
   // The royalist army is a scripted force: it keeps its centre and houses but no peasant economy, and its
   // pressure is the Junín charge, the Ayacucho garrison and its attack down from the Condorcunca.
@@ -164,8 +161,8 @@ export const m8Independencia: MissionDef = {
     {
       kicker: 'Sierra del Perú · 1824',
       title: 'La campaña final',
-      text: 'San Martín proclamó la independencia en Lima en 1821, pero la sierra sigue en manos realistas. La campaña final se decide allí, con Bolívar y Sucre al mando de los ejércitos libertadores.',
-      seconds: 11,
+      text: 'San Martín proclamó la independencia en Lima en 1821, pero en 1824 los realistas dominan la sierra y han recuperado Lima y el Callao. Bolívar rehace en el norte el ejército libertador, con Sucre como segundo.',
+      seconds: 12,
       source: 'docs/historia/campanas/independencia.md',
       image: 'media/independencia/cine-ayacucho.webp',
       motion: 'push',
@@ -173,7 +170,7 @@ export const m8Independencia: MissionDef = {
     {
       kicker: 'Junín y Ayacucho · 1824',
       title: 'Dos campos',
-      text: 'El 6 de agosto, en la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac, casi sin disparos según la tradición. Después, el ejército patriota marcha al sureste, hacia el campo de Ayacucho.',
+      text: 'El 6 de agosto, en la pampa de Junín, la caballería de Necochea sale al llano y Canterac carga primero, casi sin disparos según la tradición. Después, el ejército patriota marcha al sureste, hacia el campo de Ayacucho.',
       seconds: 13,
       source: 'docs/historia/campanas/independencia.md',
       map: {
@@ -232,15 +229,32 @@ export const m8Independencia: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'De Rancas a Ayacucho',
-      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir. En agosto, Bolívar pasa revista al Ejército Unido, peruanos y grancolombianos con jefes rioplatenses y chilenos, en la pampa de Rancas. Antes de Junín el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
-      seconds: 23,
+      text: 'Bolívar manda en Junín; Necochea y, cuando cae herido, Miller llevan la caballería. Sucre y la infantería vienen detrás y no llegan a combatir en Junín. En agosto, Bolívar pasa revista al Ejército Unido, peruanos y grancolombianos con jefes y soldados rioplatenses, chilenos y británicos como el propio Miller, en la pampa de Rancas. Antes de Junín el ejército tiene que comer; después, marchar y acampar. Mantén vivo a Miller: sin él, la caballería se dispersa.',
+      seconds: 26,
       source: 'docs/historia/campanas/independencia.md',
       image: 'media/independencia/cine-junin.webp',
       motion: 'pan-right',
     },
   ],
   epilogueImage: 'media/independencia/intro-epilogo.webp',
-  buildingNames: { [BuildingKind.FORTRESS]: 'Fortín', [BuildingKind.FARM]: 'Andén' },
+  buildingNames: {
+    [BuildingKind.CENTER]: 'Cuartel general',
+    [BuildingKind.FORTRESS]: 'Fortín',
+    [BuildingKind.FARM]: 'Chacra',
+  },
+  // Junín was lance and sabre; in 1824 the line carried the smoothbore flintlock, the rifle was one battalion's.
+  unitNames: {
+    [UnitKind.CAVALRY]: 'Lancero',
+    [UnitKind.RIFLEMAN]: 'Fusilero',
+    [UnitKind.ARTILLERY]: 'Artillería de montaña',
+  },
+  unitDescriptions: {
+    [UnitKind.CAVALRY]:
+      'Jinete con lanza y sable: granaderos y húsares del Ejército Unido. En Junín casi no se disparó.',
+    [UnitKind.RIFLEMAN]:
+      'Infantería de línea con fusil de chispa y bayoneta: los batallones peruanos y grancolombianos de Sucre.',
+    [UnitKind.ARTILLERY]: 'Pieza ligera que se lleva a lomo de mula; Sucre llevó una sola a Ayacucho.',
+  },
   objectives: [
     // --- Act I: the review at Rancas ---
     {
@@ -308,7 +322,7 @@ export const m8Independencia: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'obj_marcha',
-      title: 'Acto III · Lleva 500 de madera al vivac de la pampa: la noche de la puna es fría',
+      title: 'Acto III · Lleva 500 de madera al vivac de la pampa: a 3300 metros la noche es fría',
     },
     {
       id: 'a3_vivac',
@@ -350,7 +364,7 @@ export const m8Independencia: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: '—Soldados: vais a completar la obra más grande que el cielo ha encargado a los hombres. Que no falte el pan a nadie.',
+          text: '—¡Soldados! Vais a completar la obra más grande que el cielo ha podido encargar a los hombres: la de salvar un mundo entero de la esclavitud.',
         },
       ],
     },
@@ -376,7 +390,7 @@ export const m8Independencia: MissionDef = {
           kicker: 'Acto II · 6 de agosto de 1824',
           title: 'Junín',
           image: 'media/independencia/intro-junin.webp',
-          text: 'En la pampa de Junín, Bolívar lanza la caballería de Necochea contra los jinetes de Canterac: según la tradición, casi no se dispara, todo es lanza y sable. Resiste la carga realista y protege a Miller.',
+          text: 'En la pampa de Junín, la caballería de Necochea sale al llano y Canterac carga primero: según la tradición, casi no se dispara, todo es lanza y sable. Resiste la carga realista y protege a Miller.',
         },
         { type: 'objective', objectiveId: 'obj_junin', state: 'activate', announce: true },
         {
@@ -414,6 +428,10 @@ export const m8Independencia: MissionDef = {
       condition: { type: 'objective', objectiveId: 'obj_junin', state: 'completed' },
       effects: [
         {
+          type: 'dialogue',
+          text: 'Los Húsares del Perú de Suárez cargan por el flanco: la caballería realista se retira y Junín queda en manos patriotas.',
+        },
+        {
           type: 'act',
           kicker: 'Acto III · Agosto–diciembre de 1824',
           title: 'La marcha',
@@ -422,7 +440,7 @@ export const m8Independencia: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: '—Junín es nuestro. Ahora, al sur: la decisión final está en Ayacucho.',
+          text: '—Junín es nuestro. Canterac se retira al sur: lo seguiremos hasta Huamanga.',
         },
         { type: 'objective', objectiveId: 'obj_marcha', state: 'activate', announce: true },
         // The charge breaks off when Junín holds: the surviving royalist horse retires to its camp.
@@ -433,10 +451,6 @@ export const m8Independencia: MissionDef = {
           from: INDEPENDENCE_JUNIN,
           radius: independenceLength(32),
         },
-        {
-          type: 'dialogue',
-          text: 'Los Húsares del Perú de Suárez cargan por el flanco: la caballería realista se retira y Junín queda en manos patriotas.',
-        },
         // Junín was cavalry-only. Sucre's infantry, the montoneras and the artillery join the army for Ayacucho.
         {
           type: 'reinforce',
@@ -444,7 +458,7 @@ export const m8Independencia: MissionDef = {
           units: [
             { kind: UnitKind.RIFLEMAN, count: 20 },
             { kind: UnitKind.PATRIOTA_MONTONERA, count: 4 },
-            { kind: UnitKind.ARTILLERY, count: 2 },
+            { kind: UnitKind.ARTILLERY, count: 1 },
           ],
           formation: 'line',
           pos: { ref: 'player', dx: 0, dz: 0 },
@@ -475,7 +489,7 @@ export const m8Independencia: MissionDef = {
           type: 'dialogue',
           speaker: 'Antonio José de Sucre',
           duration: 8,
-          text: '—Acampamos en la pampa. Que traigan leña al vivac: la noche en la puna es larga y mañana hay que estar en pie.',
+          text: '—Acampamos en la pampa. Que traigan leña al vivac: la noche en la sierra es larga y mañana hay que estar en pie.',
         },
         { type: 'objective', objectiveId: 'a3_lena', state: 'activate', announce: true },
         { type: 'camera', pos: VIVAC, seconds: 2.5 },
@@ -543,6 +557,9 @@ export const m8Independencia: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 14 },
             { kind: UnitKind.MUSKETEER, count: 6 },
             { kind: UnitKind.CAVALRY, count: 4 },
+            // The royalists brought about eleven guns to the Condorcunca, Sucre one. One gun here: two killed
+            // Miller in every bot run, and the hold must stay winnable.
+            { kind: UnitKind.ARTILLERY, count: 1 },
           ],
           formation: 'line',
           tactic: { kind: 'volley', seconds: 15, standoff: 14 },

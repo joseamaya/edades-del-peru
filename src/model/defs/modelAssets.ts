@@ -316,6 +316,11 @@ function postColonialFieldRole(kind: UnitKind): PostColonialRole | null {
 
 /** The only mission that uses the 1780 rebel outfit; 1536/1572 keep the Andean rig. */
 const REBELDE_MISSION_ID = 'm7_tupac_amaru';
+/**
+ * The 1814 Junta was community levies with a few hundred muskets, not a uniformed line: its foot wears the same
+ * civilian rebel outfit, not the patriot coat and the 1820 cockade.
+ */
+const JUNTA_MISSION_ID = 'm_junta_cusco';
 
 /** Andean rig choice shared by the pre-Hispanic path and the post-1532 Inca override. */
 function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: PersonGender): RigModelChoice | null {
@@ -447,6 +452,13 @@ export function unitModelAsset(
       const andean = andeanCultureForEra(civ, Era.TAHUANTINSUYO);
       const choice = andean ? andeanRigChoice(andean, kind, unitGender) : null;
       if (choice) return choice;
+    }
+  }
+  if (civ === CivId.PATRIOTAS && missionId === JUNTA_MISSION_ID) {
+    const role = postColonialFieldRole(kind);
+    if (role) {
+      const suffix = unitGender === 'female' ? 'f' : 'm';
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
     }
   }
   const modernCulture = modernCultureForCiv(civ);

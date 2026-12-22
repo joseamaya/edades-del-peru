@@ -41,10 +41,10 @@ export const mRealFelipe: MissionDef = {
   title: 'El último bastión',
   subtitle: 'Callao · 1824–1826',
   history:
-    'En febrero de 1824 la guarnición del Callao se sublevó y entregó la plaza a los realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a acogerse a la capitulación. El general Bartolomé Salom sitió la fortaleza por tierra desde Bellavista, y la escuadra de Martin Guise, con buques chilenos y grancolombianos, la bloqueó por mar.\n' +
+    'En febrero de 1824 la guarnición del Callao se sublevó y entregó la plaza a los realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a acogerse a la capitulación. El general Bartolomé Salom sitió la fortaleza por tierra desde Bellavista, y una escuadra combinada (la peruana de Martin Guise, la chilena de Manuel Blanco Encalada hasta junio de 1825 y buques grancolombianos) la bloqueó por mar.\n' +
     'Miles de civiles se refugiaron en la fortaleza y la escasez de víveres provocó una crisis humanitaria. Rodil resistió hasta enero de 1826, cuando capituló y salió con honores: fue el último bastión español en el Perú.',
   victory:
-    'El Real Felipe capitula en enero de 1826. Rodil sale con honores y la guerra de independencia termina en el Perú; la resistencia realista ya no tiene base en el país.',
+    'El Real Felipe capitula en enero de 1826. Rodil sale con honores y cae la última plaza española en el Perú: la guerra de independencia termina.',
   defeat:
     'El cerco se rompe y la guarnición de Rodil recibe socorro. El último bastión realista prolonga la guerra y la independencia queda en suspenso.',
   period: HistoricalPeriod.INDEPENDENCE,
@@ -60,7 +60,6 @@ export const mRealFelipe: MissionDef = {
     labels: [
       { text: 'Mar del Sur', x: 0.12, z: 0.3, kind: 'water' },
       { text: 'Bahía del Callao', x: REAL_FELIPE_BAY.x, z: REAL_FELIPE_BAY.z, kind: 'water' },
-      { text: 'Callao', x: REAL_FELIPE.x, z: REAL_FELIPE.z, kind: 'settlement' },
       { text: 'Real Felipe', x: REAL_FELIPE.x, z: REAL_FELIPE.z, kind: 'settlement' },
       { text: 'Bellavista', x: REAL_FELIPE_CAMP.x, z: REAL_FELIPE_CAMP.z, kind: 'settlement' },
       { text: 'Camino de Lima', x: 0.93, z: 0.56, kind: 'region' },
@@ -116,8 +115,9 @@ export const mRealFelipe: MissionDef = {
     units: [
       { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 6 },
       { kind: UnitKind.SOLDIER, dx: 9, dz: 0, count: 16 },
-      { kind: UnitKind.MUSKETEER, dx: 11, dz: 2, count: 4 },
-      { kind: UnitKind.RIFLEMAN, dx: 8, dz: 0, count: 8 },
+      // Salom's foot was mostly flintlock line infantry; light companies were few.
+      { kind: UnitKind.MUSKETEER, dx: 11, dz: 2, count: 8 },
+      { kind: UnitKind.RIFLEMAN, dx: 8, dz: 0, count: 4 },
       { kind: UnitKind.PATRIOTA_MONTONERA, dx: 14, dz: 1, count: 4 },
       { kind: UnitKind.CAVALRY, dx: 14, dz: -2, count: 4 },
       { kind: UnitKind.ARTILLERY, dx: 6, dz: 8, count: 3 },
@@ -148,7 +148,7 @@ export const mRealFelipe: MissionDef = {
     {
       kicker: 'Callao · 1824–1826',
       title: 'El cerco',
-      text: 'Bartolomé Salom sitia la fortaleza por tierra desde Bellavista, y la escuadra de Guise la bloquea por mar. Miles de civiles se refugian dentro; la comida y el agua se vuelven el problema central.',
+      text: 'Bartolomé Salom sitia la fortaleza por tierra desde Bellavista, y la escuadra patriota la bloquea por mar. Miles de civiles se refugian dentro; el hambre y el escorbuto se vuelven el problema central.',
       seconds: 12,
       source: 'docs/historia/campanas/real_felipe.md',
       map: {
@@ -215,10 +215,9 @@ export const mRealFelipe: MissionDef = {
     UnitKind.CAVALRY,
     UnitKind.ARTILLERY,
     UnitKind.SCOUT,
-    UnitKind.MISSIONARY,
   ],
+  // The only «centre» is the Real Felipe itself; the besiegers camp around their fortín.
   allowedBuildings: [
-    BuildingKind.CENTER,
     BuildingKind.HOUSE,
     BuildingKind.FARM,
     BuildingKind.MILL,
@@ -230,18 +229,12 @@ export const mRealFelipe: MissionDef = {
     BuildingKind.FORTRESS,
     BuildingKind.WALL,
     BuildingKind.GATE,
-    BuildingKind.TOWER,
-    BuildingKind.MARKET,
   ],
-  allowedTechs: [
-    'irrigation_canal',
-    'rifle_drill',
-    'shock_cavalry',
-    'siege_engines',
-    'evangelization',
-    'patriota_sierra',
-  ],
+  allowedTechs: ['rifle_drill', 'shock_cavalry', 'siege_engines'],
+  // A siege battery of 1825 was earth, fascines and gabions, not masonry.
+  resourceNames: { stone: 'Tierra y fajinas' },
   buildingNames: {
+    [BuildingKind.CENTER]: 'Real Felipe',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
@@ -256,7 +249,7 @@ export const mRealFelipe: MissionDef = {
       heritageId: 'bellavista_bateria',
       pos: REAR_A,
       radius: 12,
-      title: 'Acto I · Lleva 400 de piedra a la batería de Bellavista',
+      title: 'Acto I · Lleva 400 de tierra y fajinas a la batería de Bellavista',
     },
     {
       id: 'a1_bateria',
@@ -297,7 +290,7 @@ export const mRealFelipe: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'a2_bloqueo',
-      title: 'Acto III · Lleva 400 de piedra a la batería avanzada',
+      title: 'Acto III · Lleva 400 de tierra y fajinas a la batería avanzada',
     },
     {
       id: 'a3_bateria',
@@ -323,7 +316,7 @@ export const mRealFelipe: MissionDef = {
       consume: { resource: 'food', perSecond: 5 },
       hidden: true,
       requires: 'a3_bateria',
-      title: 'Acto IV · Fuerza la capitulación del Real Felipe',
+      title: 'Acto IV · Mantén el cerco hasta la capitulación del Real Felipe',
     },
     {
       id: 'a4_salom',
@@ -341,7 +334,7 @@ export const mRealFelipe: MissionDef = {
           type: 'dialogue',
           speaker: 'Salom',
           duration: 9,
-          text: '—Rodil no va a rendirse por palabras. Cerremos el puerto, levantemos baterías y que el hambre decida lo que la pólvora no decidió en Ayacucho.',
+          text: '—Rodil no va a rendirse por palabras. Cerremos el puerto, levantemos baterías y que el hambre le haga aceptar lo que los suyos firmaron en Ayacucho.',
         },
       ],
     },
@@ -353,7 +346,7 @@ export const mRealFelipe: MissionDef = {
           type: 'dialogue',
           speaker: 'Salom',
           duration: 7,
-          text: '—La piedra está en la obra. Que los obreros levanten los parapetos y emplacen los cañones.',
+          text: '—Las fajinas están en la obra. Que los obreros levanten los parapetos y emplacen los cañones.',
         },
         { type: 'objective', objectiveId: 'a1_bateria', state: 'activate', announce: true },
       ],
@@ -368,7 +361,7 @@ export const mRealFelipe: MissionDef = {
           kicker: 'Acto II · 1825',
           title: 'El bloqueo',
           image: 'media/real-felipe/intro-baterias.webp',
-          text: 'La batería de Bellavista apunta a la fortaleza. La escuadra de Guise cierra el puerto por mar: cubre la playa con la artillería para que ningún bote con víveres llegue al Real Felipe.',
+          text: 'La batería de Bellavista apunta a la fortaleza. La escuadra patriota cierra el puerto por mar: cubre la playa con la artillería para que ningún bote con víveres llegue al Real Felipe.',
         },
         { type: 'objective', objectiveId: 'a2_bloqueo', state: 'activate', announce: true },
       ],
@@ -383,7 +376,7 @@ export const mRealFelipe: MissionDef = {
           kicker: 'Acto III · 1825',
           title: 'Las salidas',
           image: 'media/real-felipe/intro-salidas.webp',
-          text: 'El bloqueo cierra el puerto. Dentro del Real Felipe se refugian miles de civiles y el hambre crece; Rodil intenta salidas para romper el cerco. Estrecha el cerco con una batería más cerca de la plaza.',
+          text: 'El bloqueo cierra el puerto. Dentro se hacinan miles de refugiados y Rodil expulsa a los que no tienen con qué comer; sus salidas golpean las líneas y buscan víveres. Estrecha el cerco con una batería más cerca de la plaza.',
         },
         { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
         { type: 'camera', pos: REAR_B, seconds: 2.5 },
@@ -397,7 +390,7 @@ export const mRealFelipe: MissionDef = {
           type: 'dialogue',
           speaker: 'Salom',
           duration: 7,
-          text: '—La piedra está en la batería avanzada. Que los obreros trabajen; la infantería, delante de ellos.',
+          text: '—Las fajinas están en la batería avanzada. Que los obreros trabajen; la infantería, delante de ellos.',
         },
         { type: 'objective', objectiveId: 'a3_bateria', state: 'activate', announce: true },
       ],
@@ -438,7 +431,7 @@ export const mRealFelipe: MissionDef = {
           kicker: 'Acto IV · Enero de 1826',
           title: 'La capitulación',
           image: 'media/real-felipe/intro-capitulacion.webp',
-          text: 'Las salidas fracasan y los víveres se agotan. Las dos baterías baten la plaza; Rodil sostiene el Real Felipe con lo que le queda de guarnición. La capitulación es cuestión de días, pero hay que forzarla.',
+          text: 'Las salidas fracasan y los víveres se agotan. Las dos baterías baten la plaza; Rodil sostiene el Real Felipe con lo que le queda de guarnición. La capitulación es cuestión de días: mantén el cerco cerrado hasta que Rodil pida condiciones.',
         },
         { type: 'objective', objectiveId: 'a4_capitulacion', state: 'activate', announce: true },
       ],
@@ -450,8 +443,8 @@ export const mRealFelipe: MissionDef = {
         {
           type: 'dialogue',
           speaker: 'Salom',
-          duration: 9,
-          text: '—Rodil acepta capitular y sale con honores y dos banderas: el último bastión español en el Perú deja de existir. La independencia no se selló solo en Ayacucho; también se sostuvo aquí, con un sitio largo y sin gloria.',
+          duration: 11,
+          text: '—Rodil pide condiciones: capitula y sale con honores, con dos banderas. Cae el último bastión español en el Perú.',
         },
       ],
     },
