@@ -84,7 +84,11 @@ export interface MissionContext extends SimWorld {
   readonly terrain: { getHeight(x: number, z: number): number };
   /** The authored site's landmark, where the tutorial walks the player to. */
   readonly landmark: { position: { x: number; z: number } } | null;
-  readonly runtime: { adjustStock(owner: number, delta: Partial<Resources>): void };
+  readonly runtime: {
+    adjustStock(owner: number, delta: Partial<Resources>): void;
+    /** Share (0..1) of the irrigation each connected plot gets. */
+    canalShare?(): number;
+  };
   readonly introEnabled: boolean;
   isCinematicActive(): boolean;
   playIntro(): void;

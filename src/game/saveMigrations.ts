@@ -328,6 +328,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm3_moche_recuay') return null;
     return { ...save, version: 48 };
   },
+  // v48 → v49 turns Moche into a living city: its goals, workshops and raids are new.
+  48: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay') return null;
+    return { ...save, version: 49 };
+  },
 };
 
 export type MigrationResult =

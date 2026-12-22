@@ -638,6 +638,7 @@ export class Game {
         aggression: mis?.enemy.aggression,
         economy: mis?.enemy.economy,
         attacks: mis?.enemy.attacks,
+        keepsPost: mis?.enemy.keepsPost,
         roster: mis?.enemy.roster,
       });
     }

@@ -1,0 +1,376 @@
+import { BuildingKind, OrderKind, UnitKind, type Resources } from '../core/types';
+import type { Building } from '../entities/Building';
+import type { CitySave } from '../game/saveTypes';
+import { distance2D } from '../util/math';
+import type { MissionContext } from './MissionContext';
+import type { GoodBasket, MissionPoint } from './types';
+import { t } from '../i18n';
+
+/** A workshop that keeps producing while it stands, has its materials and room for one more piece. */
+export interface CityWorkshopDef {
+  good: string;
+  building: BuildingKind;
+  /** Seconds one piece takes, and what it costs when the work begins. */
+  time: number;
+  cost: Partial<Resources>;
+  /** Pieces the workshop keeps before it rests. */
+  cap: number;
+  icon: string;
+}
+
+/** The city turns a workshop's surplus into fighters: they present themselves at the warriors' house. */
+export interface CityGuardDef {
+  good: string;
+  unit: UnitKind;
+  /** Food each one takes to the road. */
+  food: number;
+  every: number;
+  /** Fighters of this kind the city keeps under arms. */
+  max: number;
+}
+
+/** A living city: families that ask for things, workshops that never close and a trade road. */
+export interface CityDef {
+  /** The city wakes when this objective completes. */
+  startsAfter: string;
+  /** Food one family eats per second. */
+  foodPerFamily: number;
+  /** Families also ask for this good once `after` is open; one piece lasts a family `lasts` seconds. */
+  household: { good: string; lasts: number; after: string };
+  workshops: CityWorkshopDef[];
+  guards: { house: BuildingKind; reserve: number; units: CityGuardDef[] };
+  /** Content families bring new hands; neglected ones leave. */
+  growth: { min: number; every: number; maxWorkers: number };
+  decline: { below: number; every: number; minWorkers: number };
+  /** Caravans standing at either market go back and forth on their own and barter this good. */
+  route: {
+    from: MissionPoint;
+    to: MissionPoint;
+    radius: number;
+    good: string;
+    amount: number;
+    gives: Partial<Resources>;
+  };
+}
+
+export type CityNeedId = 'water' | 'food' | 'household';
+
+export interface CityNeed {
+  id: CityNeedId;
+  /** 0 unmet .. 1 fully met. */
+  met: number;
+}
+
+export interface CityWorkshopState {
+  def: CityWorkshopDef;
+  stock: number;
+  progress: number;
+  paused: boolean;
+  /** Why it is idle: the resource it lacks, a full store, or the player's own order. */
+  idle: keyof Resources | 'full' | 'paused' | null;
+}
+
+/** Wellbeing the city starts from, and how fast it moves toward what the needs deserve (points per second). */
+const START_WELLBEING = 60;
+const WELLBEING_SPEED = 0.7;
+const ROUTE_CHECK_SECONDS = 2;
+/** What each need weighs in the families' wellbeing. */
+const NEED_WEIGHT: Record<CityNeedId, number> = { food: 3, water: 2, household: 2 };
+
+/** How fast the monumental works go at a wellbeing of 0..100: 0.6 for a neglected city, 1.4 for a content one. */
+export function cityWorkPace(wellbeing: number): number {
+  return 0.6 + 0.8 * Math.max(0, Math.min(1, wellbeing / 100));
+}
+
+/** Where the needs pull the wellbeing: their weighted mean, 0..100. */
+export function wellbeingTarget(needs: CityNeed[]): number {
+  let sum = 0;
+  let weight = 0;
+  for (const need of needs) {
+    sum += NEED_WEIGHT[need.id] * Math.max(0, Math.min(1, need.met));
+    weight += NEED_WEIGHT[need.id];
+  }
+  return weight > 0 ? (100 * sum) / weight : 100;
+}
+
+/** The mission's city: its state lives here and travels in the mission save. */
+export class City {
+  active = false;
+  wellbeing = START_WELLBEING;
+  needs: CityNeed[] = [];
+  private goods = new Map<string, number>();
+  /** Progress (0..1) of each workshop's piece in hand; absent while none is started. */
+  private inHand = new Map<string, number>();
+  private paused = new Set<string>();
+  private idleReason = new Map<string, CityWorkshopState['idle']>();
+  /** Fraction of a household piece already worn out. */
+  private wear = 0;
+  private growTimer = 0;
+  private leaveTimer = 0;
+  private guardTimers = new Map<string, number>();
+  private routeTimer = 0;
+  private warned = false;
+
+  constructor(
+    private readonly game: MissionContext,
+    readonly def: CityDef,
+    /** Whether an objective is met / open, read from the mission. */
+    private readonly done: (id: string) => boolean,
+    private readonly open: (id: string) => boolean,
+  ) {}
+
+  stockOf(good: string): number {
+    return this.goods.get(good) ?? 0;
+  }
+
+  /** Pieces in store by good, for baskets and goals. */
+  stock(): Map<string, number> {
+    return new Map([...this.goods].filter(([, n]) => n > 0));
+  }
+
+  spend(basket: GoodBasket): boolean {
+    if (Object.entries(basket).some(([good, n]) => this.stockOf(good) < n)) return false;
+    for (const [good, n] of Object.entries(basket)) this.goods.set(good, this.stockOf(good) - n);
+    return true;
+  }
+
+  /** Families living in the city: one per finished dwelling. */
+  families(): number {
+    let n = 0;
+    for (const b of this.game.buildings.values())
+      if (b.owner === 0 && b.kind === BuildingKind.HOUSE && b.constructionComplete && !b.dead) n++;
+    return n;
+  }
+
+  workPace(): number {
+    return this.active ? cityWorkPace(this.wellbeing) : 1;
+  }
+
+  /** Seconds until the next family arrives, or null while none is on its way. */
+  arrivalIn(): number | null {
+    if (!this.active || !this.canGrow()) return null;
+    return Math.max(0, this.def.growth.every - this.growTimer);
+  }
+
+  /** Whether the dwellings are full: content families stay away until there is room. */
+  crowded(): boolean {
+    const p = this.game.players[0];
+    return !!p && p.populationUsed >= p.populationCap;
+  }
+
+  workshopAt(kind: BuildingKind): CityWorkshopState | null {
+    const def = this.def.workshops.find((w) => w.building === kind);
+    if (!def || !this.active) return null;
+    return {
+      def,
+      stock: this.stockOf(def.good),
+      progress: this.inHand.get(def.good) ?? 0,
+      paused: this.paused.has(def.good),
+      idle: this.paused.has(def.good) ? 'paused' : (this.idleReason.get(def.good) ?? null),
+    };
+  }
+
+  /** Stop or resume a workshop, so its clay can go to the huaca instead. */
+  toggleWorkshop(good: string): void {
+    if (!this.paused.delete(good)) this.paused.add(good);
+  }
+
+  update(dt: number): void {
+    if (!this.active) {
+      if (!this.done(this.def.startsAfter)) return;
+      this.active = true;
+    }
+    this.updateNeeds(dt);
+    this.updateWorkshops(dt);
+    this.updatePeople(dt);
+    this.updateGuards(dt);
+    this.updateRoute(dt);
+  }
+
+  private updateNeeds(dt: number): void {
+    const p = this.game.players[0];
+    if (!p) return;
+    const families = this.families();
+    const water = this.game.isCanalOpen() ? (this.game.runtime.canalShare?.() ?? 1) : 0;
+    const eaten = families * this.def.foodPerFamily * dt;
+    const fed = eaten <= 0 ? 1 : Math.min(1, p.resources.food / eaten);
+    p.resources.food = Math.max(0, p.resources.food - eaten);
+    const needs: CityNeed[] = [
+      { id: 'water', met: water },
+      { id: 'food', met: fed },
+    ];
+    const { good, lasts, after } = this.def.household;
+    if (this.open(after)) {
+      if (this.stockOf(good) > 0 || this.wear > 0) {
+        this.wear += (families * dt) / lasts;
+        while (this.wear >= 1 && this.stockOf(good) > 0) {
+          this.goods.set(good, this.stockOf(good) - 1);
+          this.wear -= 1;
+        }
+        this.wear = Math.min(this.wear, 1);
+      }
+      needs.push({ id: 'household', met: this.stockOf(good) > 0 ? 1 : 0 });
+    }
+    this.needs = needs;
+    const target = wellbeingTarget(needs);
+    const step = WELLBEING_SPEED * dt;
+    this.wellbeing += Math.max(-step, Math.min(step, target - this.wellbeing));
+  }
+
+  private updateWorkshops(dt: number): void {
+    const p = this.game.players[0];
+    if (!p) return;
+    for (const w of this.def.workshops) {
+      if (!this.finished(w.building)) {
+        this.idleReason.delete(w.good);
+        continue;
+      }
+      if (this.paused.has(w.good)) continue;
+      let progress = this.inHand.get(w.good);
+      if (progress === undefined) {
+        const costs = Object.entries(w.cost) as [keyof Resources, number][];
+        const short = costs.find(([resource, cost]) => p.resources[resource] < cost);
+        const idle = this.stockOf(w.good) >= w.cap ? 'full' : (short?.[0] ?? null);
+        this.idleReason.set(w.good, idle);
+        if (idle) continue;
+        for (const [resource, cost] of costs) p.resources[resource] -= cost;
+        progress = 0;
+      }
+      progress += dt / w.time;
+      if (progress >= 1) {
+        this.goods.set(w.good, this.stockOf(w.good) + 1);
+        this.inHand.delete(w.good);
+      } else this.inHand.set(w.good, progress);
+    }
+  }
+
+  private workers(): number[] {
+    const ids: number[] = [];
+    for (const u of this.game.units.values())
+      if (u.owner === 0 && !u.dead && u.kind === UnitKind.WORKER) ids.push(u.id);
+    return ids;
+  }
+
+  private canGrow(): boolean {
+    const { min, maxWorkers } = this.def.growth;
+    return this.wellbeing >= min && !this.crowded() && this.workers().length < maxWorkers;
+  }
+
+  private updatePeople(dt: number): void {
+    const { growth, decline } = this.def;
+    this.growTimer = this.canGrow() ? this.growTimer + dt : 0;
+    if (this.growTimer >= growth.every) {
+      this.growTimer = 0;
+      const at = this.game.playerCenter(0);
+      this.game.spawnScriptedUnit(UnitKind.WORKER, 0, at.x + 5, at.z + 5);
+      this.game.hud.showToast(t('city.toast.arrival'), 'success');
+    }
+    const neglected = this.wellbeing < decline.below;
+    if (neglected && !this.warned) this.game.hud.showToast(t('city.toast.neglected'), 'warning');
+    this.warned = neglected;
+    this.leaveTimer = neglected ? this.leaveTimer + dt : 0;
+    if (this.leaveTimer < decline.every) return;
+    this.leaveTimer = 0;
+    const workers = this.workers();
+    if (workers.length <= decline.minWorkers) return;
+    this.game.dismissUnit(workers[workers.length - 1]);
+    this.game.hud.showToast(t('city.toast.departure'), 'warning');
+  }
+
+  private updateGuards(dt: number): void {
+    const p = this.game.players[0];
+    const { house, reserve, units } = this.def.guards;
+    const home = this.finished(house);
+    if (!p || !home) return;
+    for (const guard of units) {
+      let have = 0;
+      for (const u of this.game.units.values()) if (u.owner === 0 && !u.dead && u.kind === guard.unit) have++;
+      // The first pieces stay in store: the road's basket and the city's goals need them.
+      const ready =
+        have < guard.max && this.stockOf(guard.good) > reserve && p.resources.food >= guard.food && !this.crowded();
+      const time = ready ? (this.guardTimers.get(guard.good) ?? 0) + dt : 0;
+      this.guardTimers.set(guard.good, time);
+      if (time < guard.every) continue;
+      this.guardTimers.set(guard.good, 0);
+      this.goods.set(guard.good, this.stockOf(guard.good) - 1);
+      p.resources.food -= guard.food;
+      this.game.spawnScriptedUnit(guard.unit, 0, home.pos.x + 4, home.pos.z + 4);
+    }
+  }
+
+  /** The player's market standing at one end of the road. */
+  private marketAt(point: MissionPoint): Building | null {
+    const at = this.game.resolveMissionPoint(point);
+    for (const b of this.game.buildings.values()) {
+      if (b.owner !== 0 || b.kind !== BuildingKind.MARKET || !b.constructionComplete || b.dead) continue;
+      if (distance2D(b.pos.x, b.pos.z, at.x, at.z) <= this.def.route.radius) return b as Building;
+    }
+    return null;
+  }
+
+  /** Whether goods can travel: both ends of the road stand. */
+  routeOpen(): boolean {
+    return !!this.marketAt(this.def.route.from) && !!this.marketAt(this.def.route.to);
+  }
+
+  /** An idle caravan beside either market takes the road to the other one. One parked elsewhere is left alone. */
+  private updateRoute(dt: number): void {
+    this.routeTimer += dt;
+    if (this.routeTimer < ROUTE_CHECK_SECONDS) return;
+    this.routeTimer = 0;
+    const from = this.marketAt(this.def.route.from);
+    const to = this.marketAt(this.def.route.to);
+    if (!from || !to) return;
+    for (const u of this.game.units.values()) {
+      if (u.owner !== 0 || u.dead || u.kind !== UnitKind.CARAVAN || u.orderQueue.length > 0) continue;
+      const near = (b: Building) => distance2D(u.pos.x, u.pos.z, b.pos.x, b.pos.z) <= (b.radius ?? 3) + 9;
+      const origin = near(from) ? from : near(to) ? to : null;
+      if (!origin) continue;
+      const target = origin === from ? to : from;
+      u.issueOrder({ kind: OrderKind.TRADE, entityId: target.id, origin: { x: origin.pos.x, z: origin.pos.z } });
+    }
+  }
+
+  /** A caravan reached a market: at the far end it barters the valley's goods for the highland's. */
+  caravanArrived(x: number, z: number): void {
+    const { to, radius, good, amount, gives } = this.def.route;
+    const at = this.game.resolveMissionPoint(to);
+    if (!this.active || distance2D(x, z, at.x, at.z) > radius || !this.spend({ [good]: amount })) return;
+    this.game.runtime.adjustStock(0, gives);
+    this.game.hud.showToast(t('city.toast.barter'), 'success');
+  }
+
+  private finished(kind: BuildingKind): Building | null {
+    for (const b of this.game.buildings.values())
+      if (b.owner === 0 && b.kind === kind && b.constructionComplete && !b.dead) return b as Building;
+    return null;
+  }
+
+  toSave(): CitySave {
+    return {
+      active: this.active,
+      wellbeing: this.wellbeing,
+      goods: [...this.goods],
+      inHand: [...this.inHand],
+      paused: [...this.paused],
+      wear: this.wear,
+      growTimer: this.growTimer,
+      leaveTimer: this.leaveTimer,
+      guardTimers: [...this.guardTimers],
+      routeTimer: this.routeTimer,
+    };
+  }
+
+  applySave(s: CitySave): void {
+    this.active = s.active;
+    this.wellbeing = s.wellbeing;
+    this.goods = new Map(s.goods);
+    this.inHand = new Map(s.inHand);
+    this.paused = new Set(s.paused);
+    this.wear = s.wear;
+    this.growTimer = s.growTimer;
+    this.leaveTimer = s.leaveTimer;
+    this.guardTimers = new Map(s.guardTimers);
+    this.routeTimer = s.routeTimer;
+  }
+}

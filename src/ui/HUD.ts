@@ -59,6 +59,8 @@ import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
 import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
+import type { CityWorkshopState } from '../campaign/City';
+import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
 import type { MissionDef, ObjectiveDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
@@ -131,6 +133,7 @@ function objectiveIcon(kind: ObjectiveKind): string {
       return OBJECTIVE_ICONS.flag;
     case 'build':
     case 'network':
+    case 'city':
       return OBJECTIVE_ICONS.build;
     case 'gather':
     case 'deliver':
@@ -202,7 +205,7 @@ const BUILDABLE_KINDS: BuildingKind[] = [
   BuildingKind.WONDER,
 ];
 
-const CSS = /* css */ `
+const CSS = /* css */ `${CITY_PANEL_CSS}
   :root {
     --gold: #e8c36a;
     --gold-dim: #a8883f;
@@ -815,7 +818,7 @@ const CSS = /* css */ `
  * screen edge, and its widgets keep `pointer-events:auto`, so hovering them still blocks the pan.
  */
 const EDGE_GUARD_SELECTOR =
-  '#ed-bottom, #ed-minimap-wrap, #ed-objectives, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
+  '#ed-bottom, #ed-minimap-wrap, #ed-objectives, #ed-city, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
 
 /** Visible toast stack cap: repeated events refresh one toast instead of flooding the screen. */
 const MAX_TOASTS = 4;
@@ -865,6 +868,7 @@ export class HUD {
   /** Generic command slots claimed by the cards of the current panel. */
   private commandSlots = new Set<number>();
   private rightColumnEl!: HTMLElement;
+  private cityPanel!: CityPanel;
   private objPanelEl!: HTMLElement;
   private objBannerEl!: HTMLElement;
   private objBannerQueue: { kind: 'new' | 'completed' | 'failed'; title: string }[] = [];
@@ -915,6 +919,7 @@ export class HUD {
     this.buildHelp();
     this.buildFps();
     this.buildObjectivesPanel();
+    this.cityPanel = new CityPanel(this.root);
     this.buildDialogue();
     this.buildTutorial();
     this.buildHover();
@@ -1458,7 +1463,7 @@ export class HUD {
           const p = row.progress;
           // Time goals rebuild once per displayed second, not on every tick.
           const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
+          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${p.wellbeing?.current ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
         })
         .join('|');
     const lingering = rows.filter(
@@ -1690,6 +1695,10 @@ export class HUD {
           have: g.have,
           need: g.need,
         })}</span>`,
+      );
+    if (p.wellbeing)
+      parts.push(
+        `<span class="upkeep${p.wellbeing.current < p.wellbeing.need ? ' short' : ''}">${t('hud.objective.wellbeing', p.wellbeing)}</span>`,
       );
     return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
   }
@@ -2719,6 +2728,7 @@ export class HUD {
           ?.workTurnsAt(building.kind)
           .map(({ def, state, ready }) => `${def.id}:${state}:${Number(ready)}`)
           .join(',') ?? '';
+      const shop = this.game.mission?.city?.workshopAt(building.kind);
       return (
         'b:' +
         building.id +
@@ -2728,6 +2738,7 @@ export class HUD {
         hp +
         ':w' +
         workTurns +
+        (shop ? `:c${shop.stock}${shop.idle ?? ''}` : '') +
         ':q' +
         building.productionQueue.map((q) => q.unit).join(',') +
         ':r' +
@@ -2805,6 +2816,12 @@ export class HUD {
     return parts.join(' · ');
   }
 
+  /** What keeps a living city's workshop idle. */
+  private workshopStatus(idle: NonNullable<CityWorkshopState['idle']>): string {
+    if (idle === 'paused' || idle === 'full') return t(`city.workshop.${idle}`);
+    return t('city.workshop.short', { resource: this.game.resourceInfo(idle).name.toLowerCase() });
+  }
+
   /** Update the bottom panel progress bars in place (without recreating nodes). */
   private updateBottomProgress(): void {
     const b = this.game.getSelectedBuilding();
@@ -2835,6 +2852,9 @@ export class HUD {
       const cost = el.querySelector('.cost');
       if (cost) cost.textContent = `${pct}%`;
     });
+    const shop = this.game.mission?.city?.workshopAt(b.kind);
+    const shopBar = shop && (this.gridEl.querySelector('[data-city-good] .progbar') as HTMLElement | null);
+    if (shopBar) shopBar.style.width = `${Math.round(shop.progress * 100)}%`;
     this.gridEl.querySelectorAll('[data-work-id]').forEach((el) => {
       const progress = this.game.mission?.getObjectiveProgress((el as HTMLElement).dataset.workId ?? '');
       if (!progress || progress.target <= 0) return;
@@ -3178,6 +3198,20 @@ export class HUD {
           title: ready ? '' : t('hud.building.workTurnLocked'),
         });
       }
+    }
+
+    // A living city's workshop never closes: its card shows the piece in hand and stops or resumes it.
+    const shop = this.game.mission?.city?.workshopAt(b.kind);
+    if (shop && b.constructionComplete) {
+      const { def: work } = shop;
+      const card = this.addCard(
+        work.icon,
+        `${this.goodName(work.good)} · ${shop.stock}/${work.cap}`,
+        shop.idle ? this.workshopStatus(shop.idle) : this.costText(work.cost),
+        () => this.game.mission?.city?.toggleWorkshop(work.good),
+        { progress: shop.progress, hotkey: null, cat: 'econ', title: t('city.workshop.tip') },
+      );
+      card.dataset.cityGood = work.good;
     }
 
     // technologies (institute)
@@ -4554,6 +4588,7 @@ export class HUD {
     if (this.updateAcc > 0.15) {
       this.updateAcc = 0;
       this.refreshTopBar();
+      this.cityPanel.refresh(this.game.mission, this.isMissionCardOpen());
       const idle = this.game.idleWorkerIds().length;
       this.idleEl.querySelector('.idle-val')!.textContent = String(idle);
       this.idleEl.classList.toggle('none', idle === 0);
