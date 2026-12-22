@@ -279,9 +279,9 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.toggleCanal();
     g.update(1 / 60, 0);
     // Acts I are played in campaign-playtest: land the save in the Luna's first adobe turn.
-    for (const id of ['a1_acequia', 'a1_campos', 'a1_deposito', 'a1_comida', 'a2_arcilla', 'a2_barro', 'a2_acopio'])
+    for (const id of ['a1_turno_comunidad', 'a1_deposito', 'a2_arcilla', 'a2_barro', 'a2_acopio', 'a2_lluvia'])
       g.mission.objState.set(id, 'completed');
-    // The network's branch gate is part of the saved state too.
+    // The network's branch gate is part of the saved state too: the community had the first turn.
     g.toggleCanalBranch(0);
     g.setSitePhase('adobe_yard');
     g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };

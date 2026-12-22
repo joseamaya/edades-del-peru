@@ -183,7 +183,10 @@ test('m3 exchange: a caravan unloads goods at the exchange post', async ({ page 
     const postAt = point('a4_puesto_sierra');
     const feria = g.spawnScriptedBuilding('market', 0, feriaAt.x, feriaAt.z);
     const post = g.spawnScriptedBuilding('market', 0, postAt.x, postAt.z);
-    for (const id of ['a4_renovacion', 'a4_feria', 'a4_puesto_sierra']) m.objState.set(id, 'completed');
+    for (const id of ['a4_feria', 'a4_puesto_sierra', 'a4_defensa', 'a4_entregar_bienes'])
+      m.objState.set(id, 'completed');
+    // The caravan only leaves once the road is at peace.
+    g.declareTruce(1);
     m.objState.set('a4_llevar_comida', 'activo');
     g.players[0].resources = { food: 500, wood: 500, silver: 500, stone: 500 };
     const dt = 1 / 60;
@@ -220,7 +223,7 @@ test('m3 exchange: a caravan unloads goods at the exchange post', async ({ page 
     };
   });
   expect(out.state, JSON.stringify(out)).toBe('completed');
-  // The exchange post is not inside the Recuay camp's defensive ground.
+  // After the truce the camp leaves the post on its road alone.
   expect(out.postAlive, JSON.stringify(out)).toBe(true);
 });
 
@@ -245,6 +248,26 @@ async function playFourActs(page: Page) {
         for (const b of g.buildings.values()) if (b.owner === 0 && !b.dead) b.hp = b.maxHp;
         g.update(dt, t);
         t += dt;
+      }
+    };
+    /** Send every idle warrior at the closest band member on the road, as the panel's count asks. */
+    const attackNearest = (): void => {
+      const road = at('a4_ruta');
+      const alive = [...g.units.values()].filter((u: any) => !u.dead) as any[];
+      const foes = alive.filter(
+        (u) => u.owner === 1 && u.kind !== 'worker' && Math.hypot(u.pos.x - road.x, u.pos.z - road.z) < 30,
+      );
+      for (const u of alive.filter((w) => w.owner === 0 && w.kind === 'moche_warrior' && !w.orderQueue.length)) {
+        const gap = (e: any) => Math.hypot(e.pos.x - u.pos.x, e.pos.z - u.pos.z);
+        const foe = foes.sort((x, y) => gap(x) - gap(y))[0];
+        if (foe) g.orderUnit(u, { kind: 'attack_move', target: { x: foe.pos.x, z: foe.pos.z } }, true);
+      }
+    };
+    /** Run until the goal is met, so a long beat costs only the time it takes. */
+    const until = (id: string, cap: number): void => {
+      for (let i = 0; i < cap && state(id) !== 'completed' && !m.ended; i++) {
+        if (i % 3 === 0) attackNearest();
+        step(1);
       }
     };
     const workers = () =>
@@ -322,12 +345,12 @@ async function playFourActs(page: Page) {
     place(1, g.playerCenter(0));
     const branchWithoutCrew = g.toggleCanalBranch(0);
     const branchBlocked = g.branchGateState(0).blocked;
-    place(1, at('a1_acequia'));
+    place(1, at('a1_turno_comunidad'));
     step(0.3);
     const branchWithCrew = g.toggleCanalBranch(0);
     step(0.3);
-    const acequia = state('a1_acequia');
-    const communityFields = at('a1_campos');
+    const acequia = state('a1_turno_comunidad');
+    const communityFields = at('a1_campos_comunidad');
     for (const dx of [-8, 0, 8]) build('farm', communityFields.x + dx, communityFields.z + 8);
     step(0.3);
     build('mill', canalAt.x, canalAt.z - 6);
@@ -339,25 +362,39 @@ async function playFourActs(page: Page) {
     place(2, at('a2_barro'));
     step(16);
     const barro = state('a2_barro');
+    // The El Niño rain: a crew covers the yard and one worker shuts the gate.
+    const rain = g.environment.el_nino ?? 0;
+    place(5, at('a2_tendal'));
+    step(12);
+    const yard = state('a2_tendal');
+    place(1, canalAt);
+    step(0.3);
+    g.toggleCanal();
+    step(0.3);
+    const gate = state('a2_compuerta');
+    until('a2_lluvia', 110);
+    step(0.3);
     const firstLuna = m.callableAt('moche_huaca_luna')[0];
     m.activateObjective(firstLuna.def.id);
     place(4, at('a2_luna_relleno'));
     step(21);
     phases.push(g.sitePhase);
+    g.toggleCanal();
+    step(0.3);
     const preWork = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
     g.spawnScriptedUnit('worker', 0, preWork.x, preWork.z);
     place(5, at('a2_luna_nuevo'));
     step(21);
     phases.push(g.sitePhase);
-    const solBody = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a2_sol_cuerpo');
+    const solBody = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a3_sol_cuerpo');
     m.activateObjective(solBody.def.id);
-    place(4, at('a2_sol_cuerpo'));
+    place(4, at('a3_sol_cuerpo'));
     step(21);
     phases.push(g.sitePhase);
 
     // Act III: houses, the potters' firing, the weavers' piece, the second acequia and the summit.
     g.players[0].resources = { food: 4000, wood: 4000, silver: 1000, stone: 4000 };
-    for (let i = 0; i < 6; i++) build('house', 140 + i * 6, 175);
+    for (let i = 0; i < 4; i++) build('house', 140 + i * 6, 175);
     const ceramic = build('smelter', 188, 162);
     step(1);
     const houses = state('a3_viviendas');
@@ -370,60 +407,35 @@ async function playFourActs(page: Page) {
     const textiles = state('a3_taller_textil');
     const textileTurn = await work('a3_textil_lote', textile, 'Tejer pieza textil', 12);
     const textileLot = textileTurn.state;
+    const metalWorkshop = build('arsenal', 205, 177);
+    step(1);
+    const metalTurn = await work('a3_metal_lote', metalWorkshop, 'Forjar pieza de metal', 18, true);
+    const metalLot = metalTurn.state;
+    g.players[0].techs.add('moche_metallurgy');
+    step(1);
+    const metallurgy = state('a3_metalurgia');
     place(1, g.playerCenter(0));
     const cityBranchWithoutCrew = g.toggleCanalBranch(1);
-    place(1, at('a3_acequia'));
+    place(1, at('a3_acequia_ciudad'));
     step(0.3);
     const cityBranchWithCrew = g.toggleCanalBranch(1);
     step(0.3);
-    const cityAcequia = state('a3_acequia');
-    const cityFields = at('a3_campos');
+    const cityAcequia = state('a3_acequia_ciudad');
+    const cityFields = at('a3_campos_ciudad');
     for (const dx of [-6, 6]) build('farm', cityFields.x + dx, cityFields.z + 6);
     step(0.3);
-    const cityFieldsDone = state('a3_campos');
+    const cityFieldsDone = state('a3_campos_ciudad');
     const summit = m.callableAt('moche_huaca_sol').find((c: any) => c.def.id === 'a3_sol_cumbre');
     m.activateObjective(summit.def.id);
     place(5, at('a3_sol_cumbre'));
     step(21);
     phases.push(g.sitePhase);
 
-    // Act IV: friezes, ceremony, the two markets, the metal batch and the caravan exchange.
-    const renovation = m.callableAt('moche_huaca_luna')[0];
-    m.activateObjective(renovation.def.id);
-    place(5, at('a4_renovacion'));
-    step(21);
-    phases.push(g.sitePhase);
-    place(3, at('a4_ceremonia'));
-    step(16);
-    const ceremony = state('a4_ceremonia');
+    // Act IV: the basket, the escort, the two fights for the road, the caravan and the friezes.
     const feriaAt = at('a4_feria');
     build('market', feriaAt.x, feriaAt.z);
     step(1);
-    const postAt = at('a4_puesto_sierra');
-    build('market', postAt.x, postAt.z);
-    step(1);
-    const post = state('a4_puesto_sierra');
-    const metalWorkshop = build('arsenal', 205, 177);
-    const metalTurn = await work('a4_metal_lote', metalWorkshop, 'Forjar pieza de metal', 18, true);
-    const metalLot = metalTurn.state;
-    g.players[0].techs.add('moche_metallurgy');
-    step(1);
-    const metallurgy = state('a4_metalurgia');
-    const feria = marketNear(feriaAt);
-    const postMarket = marketNear(postAt);
-    const send = () => {
-      const caravan = g.spawnScriptedUnit('caravan', 0, feria.pos.x, feria.pos.z);
-      g.orderUnit(
-        caravan,
-        { kind: 'trade', entityId: postMarket.id, origin: { x: feria.pos.x, z: feria.pos.z } },
-        true,
-      );
-    };
-    send();
-    step(90);
-    const supplyFood = state('a4_llevar_comida');
-    // The workshop basket is handed over at the urban core's field card: a worker stands there and
-    // the real gate checks the three goods, not a resource.
+    // A worker stands at the urban core and the real gate checks the three goods, not a resource.
     place(1, at('a4_entregar_bienes'));
     step(0.3);
     const goodsReady = [...m.craftedGoods().entries()];
@@ -431,7 +443,33 @@ async function playFourActs(page: Page) {
     const goodsDelivered = g.deliverToHeritage('moche_nucleo_urbano');
     step(0.3);
     const supplyGoods = state('a4_entregar_bienes');
-    step(16);
+    build('barracks', feriaAt.x - 26, feriaAt.z + 6);
+    step(1);
+    const roadAt = at('a4_frontera');
+    for (let i = 0; i < 6; i++) g.spawnScriptedUnit('moche_warrior', 0, roadAt.x + i, roadAt.z);
+    // The helper keeps the player's units whole: this checks the chain, the playtest bot checks the balance.
+    until('a4_ruta', 90);
+    step(0.3);
+    const road = state('a4_ruta');
+    const postAt = at('a4_puesto_sierra');
+    build('market', postAt.x, postAt.z);
+    until('a4_defensa', 120);
+    step(0.3);
+    const post = state('a4_puesto_sierra');
+    const defence = state('a4_defensa');
+    const feria = marketNear(feriaAt);
+    const postMarket = marketNear(postAt);
+    const caravan = g.spawnScriptedUnit('caravan', 0, feria.pos.x, feria.pos.z);
+    g.orderUnit(caravan, { kind: 'trade', entityId: postMarket.id, origin: { x: feria.pos.x, z: feria.pos.z } }, true);
+    until('a4_llevar_comida', 120);
+    step(0.3);
+    const supplyFood = state('a4_llevar_comida');
+    const renovation = m.callableAt('moche_huaca_luna')[0];
+    m.activateObjective(renovation.def.id);
+    place(5, at('a4_renovacion'));
+    step(21);
+    phases.push(g.sitePhase);
+    step(14);
     phases.push(g.sitePhase);
 
     return {
@@ -454,7 +492,11 @@ async function playFourActs(page: Page) {
       cityBranchWithCrew,
       cityAcequia,
       cityFieldsDone,
-      ceremony,
+      rain,
+      yard,
+      gate,
+      road,
+      defence,
       post,
       metalTurn,
       metalLot,
@@ -504,7 +546,11 @@ test('m3 plays the four acts and starts workshop batches from their visible pane
   expect(out.cityBranchWithCrew).toBe(true);
   expect(out.cityAcequia).toBe('completed');
   expect(out.cityFieldsDone).toBe('completed');
-  expect(out.ceremony).toBe('completed');
+  expect(out.rain).toBeGreaterThan(0);
+  expect(out.yard).toBe('completed');
+  expect(out.gate).toBe('completed');
+  expect(out.road).toBe('completed');
+  expect(out.defence).toBe('completed');
   expect(out.post).toBe('completed');
   expect(out.metalLot).toBe('completed');
   expect(out.metalTurn.stateBefore).toBe('pendiente');
@@ -571,7 +617,7 @@ test('m3 canal, Luna and frieze field-card buttons work', { tag: '@smoke' }, asy
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.players[0].resources = { food: 1000, wood: 1000, silver: 300, stone: 1000 };
-    for (const id of ['a1_campos', 'a1_deposito', 'a1_comida', 'a2_arcilla', 'a2_barro', 'a2_acopio'])
+    for (const id of ['a1_deposito', 'a2_arcilla', 'a2_barro', 'a2_acopio', 'a2_lluvia'])
       g.mission.objState.set(id, 'completed');
     g.selectedHeritage = 'moche_huaca_luna';
     g.hud.update(0.2, 0);
@@ -582,10 +628,10 @@ test('m3 canal, Luna and frieze field-card buttons work', { tag: '@smoke' }, asy
     await page.evaluate(() => (window as unknown as { game: any }).game.mission.getObjectiveState('a2_luna_relleno')),
   ).toBe('activo');
 
-  // The friezes' card offers the renovation once the Sol is crowned: the call sits on the Luna.
+  // The friezes' card offers the renovation once the caravan is back: the call sits on the Luna.
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    g.mission.objState.set('a3_sol_cumbre', 'completed');
+    g.mission.objState.set('a4_llevar_comida', 'completed');
     g.selectedHeritage = 'moche_huaca_luna';
     g.hud.update(0.2, 0);
   });
@@ -620,10 +666,10 @@ test('m3 tutorial follows the new act chain', async ({ page }) => {
     const canal = g.tutorial?.toSave().stepId ?? null;
     return { first, waiting, canal };
   });
-  // The first tip is the canal itself; it waits for the gate, then the acequia tip follows.
+  // The first tip is the canal itself; it waits for the gate, then the tip about sharing the water follows.
   expect(out.first).toBe('canal');
   expect(out.waiting).toBe('canal');
-  expect(out.canal).toBe('acequia');
+  expect(out.canal).toBe('reparto');
 });
 
 test('m3 build cards and placement wait for their materials', async ({ page }) => {

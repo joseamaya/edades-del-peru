@@ -1225,6 +1225,7 @@ export class RuntimeController {
     this.game.water.setDayFactor(this.game.sky.getDayFactor());
     this.game.water.update(realTime);
     this.updateCanalFlow(d);
+    this.game.updateRain(realTime);
     this.game.terrain.setSunLight(this.game.sky.sunDir, this.game.sky.getSunColor());
     const hemi = this.game.sky.getHemi();
     this.game.terrain.setHemisphere(hemi.color, hemi.groundColor, hemi.intensity);
