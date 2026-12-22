@@ -63,16 +63,20 @@ for (const seed of [777, 778, 779]) {
         );
         const dt = 1 / 60;
         let t = 0;
-        for (let i = 0; i < Math.ceil(50 / dt); i++) {
+        // The third community lies across the valley: the builders walk to it, so wait for the house itself.
+        for (let i = 0; i < Math.ceil(150 / dt) && !house.constructionComplete && !house.dead; i++) {
           dismissCard();
           g.update(dt, t);
           t += dt;
         }
       };
 
-      placeCommunity(0.28 * 256, 0.46 * 256);
-      placeCommunity(0.46 * 256, 0.54 * 256);
-      placeCommunity(0.58 * 256, 0.42 * 256);
+      // The sites come from the mission, so moving a community does not leave this test building elsewhere.
+      const network = g.mission.def.objectives.find((o: any) => o.id === 'a1_comunidades');
+      for (const node of network.nodes) {
+        const at = g.resolveMissionPoint(node);
+        placeCommunity(at.x, at.z);
+      }
       const dt = 1 / 60;
       let t = 0;
       for (let i = 0; i < Math.ceil(5 / dt); i++) {
