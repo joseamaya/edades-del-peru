@@ -3287,7 +3287,7 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
 test('plays El brujo de los Andes in four acts: the communities, the galgas and the ambush, Concepción, the stores and La Oroya', async ({
   page,
 }) => {
-  // About 16 simulated minutes, the longest of the four-act playtests: CI runs it twice as slowly as a desktop.
+  // About 12 simulated minutes; CI runs it twice as slowly as a desktop.
   test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -3356,9 +3356,16 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
           );
       }
     };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
+    const stockUp = (
+      resource: string,
+      amount: number,
+      cap: number,
+      near: { x: number; z: number },
+      each?: () => void,
+    ) => {
       let wait = 0;
       while (res()[resource] < amount && wait < cap && !bot.ended()) {
+        each?.();
         mine(resource, near);
         bot.run(3);
         wait += 3;
@@ -3404,7 +3411,9 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
     phases.galgas_obras = g.sitePhase;
     const galgasAt = point('a2_piedra');
     const pass = point('a2_galgas');
-    const stoneII = stockUp('stone', 480, 540, galgasAt);
+    // The load is 200. Meanwhile the army answers the requisition party that comes down on Sicaya.
+    const sicaya = { x: nodes[0].dx, z: nodes[0].dz };
+    const stoneII = stockUp('stone', 220, 300, galgasAt, () => engage(sicaya));
     bot.move(ids(workers), galgasAt.x, galgasAt.z);
     let loadsII = 0;
     const piedra = runUntil('a2_piedra', 180, () => {
