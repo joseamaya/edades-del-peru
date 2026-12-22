@@ -264,6 +264,26 @@ describe('rigged model assets', () => {
     expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'male')?.asset).toBe('human_base');
   });
 
+  it('gives Mama Huaco and Mama Ocllo their sheet-built rigs in Tambotoco only', () => {
+    for (const [tag, asset] of [
+      ['mama_huaco', 'mama_huaco_hero'],
+      ['mama_ocllo', 'mama_ocllo_hero'],
+    ] as const) {
+      expect(
+        unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'female', tag, 'm_tambotoco'),
+      ).toEqual({ asset, variant: asset });
+      expect(unitModelAsset(UnitKind.SOLDIER, Era.TAHUANTINSUYO, CivId.INCA_KILLKE, 9, 'female', tag)?.asset).toBe(
+        'human_base',
+      );
+      const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
+      expect(fs.statSync(file).size).toBeLessThan(800_000);
+      expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE], 'm_tambotoco')).toContain(
+        asset,
+      );
+      expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).not.toContain(asset);
+    }
+  });
+
   it('preloads the Tambotoco hero for Killke matches', () => {
     const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
     expect(fs.statSync(file).size).toBeLessThan(1_600_000);
@@ -498,6 +518,15 @@ describe('rigged model assets', () => {
     expect(soldier('m7_tupac_amaru', UnitKind.MUSKETEER)).toEqual({
       asset: 'human_base',
       variant: 'rebelde_ranged_m',
+    });
+    // The 1814 Junta's levies wear the civilian rebel outfit, not the 1820 patriot coat and cockade.
+    const junta = (kind: UnitKind, missionId = 'm_junta_cusco') =>
+      unitModelAsset(kind, Era.REPUBLIC, CivId.PATRIOTAS, 1, 'male', '', missionId);
+    expect(junta(UnitKind.SOLDIER)).toEqual({ asset: 'human_base', variant: 'rebelde_soldier_m' });
+    expect(junta(UnitKind.MUSKETEER)).toEqual({ asset: 'human_base', variant: 'rebelde_ranged_m' });
+    expect(junta(UnitKind.SOLDIER, 'm8_independencia')).not.toEqual({
+      asset: 'human_base',
+      variant: 'rebelde_soldier_m',
     });
     expect(soldier('m_cusco_1536', UnitKind.WORKER, 'female')).toEqual({
       asset: 'human_base',

@@ -646,10 +646,10 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'lima_plaza',
     name: 'Plaza Mayor de Lima',
     sector: 'Virreinato',
-    role: 'Traza, cabildo e iglesia de la Ciudad de los Reyes',
+    role: 'Traza de 1535 y proclamación de 1821',
     summary:
-      'Lima se fundó en 1535 junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. El señor del valle era Taulichusco; según la tradición, Pizarro levantó su casa donde estaba la suya. La plaza, el cabildo y la iglesia son una abstracción de la traza colonial; el valle ya estaba habitado y la ciudad se levantó con aliados andinos, no sobre un vacío.',
-    confidence: 'fundación documentada; planta y edificios, abstracción',
+      'Lima se fundó en 1535 junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. El señor del valle era Taulichusco; según la tradición, Pizarro levantó su casa donde estaba la suya. La plaza, el cabildo y la iglesia son una abstracción de la traza colonial; el valle ya estaba habitado y la ciudad se levantó con aliados andinos, no sobre un vacío. En 1821, tras el acta del cabildo abierto del 15 de julio, San Martín proclamó aquí la independencia el 28 de julio, y luego en otras plazas de la ciudad.',
+    confidence: 'fundación y proclamación documentadas; planta y edificios, abstracción',
     citation: 'Dossier de La Ciudad de los Reyes · actas de fundación y crónicas',
     sources: ['docs/historia/campanas/lima.md', 'docs/historia/arquitectura.md'],
   },
@@ -758,7 +758,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Independencia',
     role: 'Los víveres con que el ejército sube a la pampa de Junín',
     summary:
-      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos con jefes rioplatenses y chilenos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
+      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos con jefes y soldados rioplatenses, chilenos y británicos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
     confidence: 'revista y campaña documentadas; la ramada es una abstracción',
     citation: 'Basadre, Historia de la República del Perú; Sherwell 1924, Antonio José de Sucre',
     sources: ['docs/historia/campanas/independencia.md'],

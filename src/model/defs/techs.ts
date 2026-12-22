@@ -225,7 +225,7 @@ export const TECHS: TechDef[] = [
   {
     id: 'rifle_drill',
     name: 'Instrucción de Fusilería',
-    description: 'Desbloquea al Tirador de Élite en el Arsenal. Puntería, fuego en línea y cobertura.',
+    description: 'Desbloquea a los tiradores del Arsenal. Puntería, fuego en orden abierto y cobertura.',
     cost: cost({ silver: 140, food: 70 }),
     time: 55,
     minPeriod: HistoricalPeriod.INDEPENDENCE,
@@ -259,8 +259,9 @@ export const TECHS: TechDef[] = [
   },
   {
     id: 'siege_engines',
-    name: 'Máquinas de Asedio',
-    description: 'Desbloquea la Artillería en el Taller. Máquinas de asedio más potentes.',
+    // Only offered from the Viceroyalty on: a gunpowder train, not medieval engines.
+    name: 'Tren de Artillería',
+    description: 'Desbloquea la Artillería en el Taller. Piezas más potentes.',
     cost: cost({ silver: 180, stone: 40 }),
     time: 60,
     minPeriod: HistoricalPeriod.VICEROYALTY,

@@ -71,7 +71,7 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   longer drags (the 0.5 of the first pass, 3:33, felt slow in play). The 320 m exceptions use 0.9 and keep
   the crossing at ≈2:28. Any exception is documented here, and `tests/campaign-scale.test.ts` enforces the
   numbers for the missions listed as model missions.
-- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche, Wari, Tambotoco, Cusco 1536 and Vilcabamba).** A playtest of the 20 missions found the 256 m
+- **Exception: the 320 m maps (Yahuar Pampa, then Caral, Chavín, Moche, Wari, Tambotoco, Cusco 1536, Vilcabamba and La Guerra Civil).** A playtest of the 20 missions found the 256 m
   maps were not short of room: every mission leaves 52–79 % of its walkable ground more than 40 m from any objective,
   and the farthest objective is already a 50–105 s march. Yahuar Pampa, a pitched battle on a plain whose
   points span almost the whole width, was the first trial at 320 m: the field and every position authored on
@@ -89,11 +89,13 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   320** (`scripts/build_tambotoco_heightmap.py`, 161 samples over 320 m): its geography was rebuilt from
   the south-west origin to the north-east valley, so there was no 256 m transect worth preserving. Cusco 1536
   followed on 2026-12, also natively at 320 (`scripts/build_cusco1536_heightmap.py`): the shared Cusco
-  composition keeps its absolute 256 m anchor, so the extra land is new geography around the city and
-  `m6b_guerra_civil` keeps its own 256 m field unchanged. Vilcabamba followed on 2026-12-14, also
+  composition keeps its absolute 256 m anchor, so the extra land is new geography around the city. Vilcabamba followed on 2026-12-14, also
   natively at 320 (`scripts/build_geographic_heightmaps.py`, 321 samples over 320 m): its historical core
   keeps its absolute positions and the extra land grows the expedition's approach and the retreat
-  corridor, so there was no 256 m transect worth stretching. Extend the stretch recipe to other missions
+  corridor, so there was no 256 m transect worth stretching. La Guerra Civil followed on 2026-12-21, also
+  natively at 320 (`scripts/build_quipaipan_heightmap.py`, 321 samples): it moves the shared Cusco
+  composition to the map's north-east (`QUIPAIPAN_CUSCO`) and lays out Sarmiento's road, river, ford, bridge,
+  ravine and plain, with water as the only barrier between them. Extend the stretch recipe to other missions
   only after playing it.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →

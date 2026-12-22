@@ -6,7 +6,8 @@ dos líneas propias: **Personaje** y **Vestimenta**, redactadas a partir de
 [`docs/historia/atuendos.md`](../historia/atuendos.md), del archivo de su campaña y de su ficha en
 `src/model/defs/commanders.ts`. Antes de pasarle la lámina al pipeline, revisa los cuatro puntos del final.
 
-Ya hechos: Túpac Amaru II (m7), Manco Inca (`m_cusco_1536`) y Ayar Manco (`m_tambotoco`).
+Ya hechos: Túpac Amaru II (m7), Manco Inca (`m_cusco_1536`) y, en `m_tambotoco`, Ayar Manco, Mama Huaco y
+Mama Ocllo.
 
 ## Parte fija
 
@@ -149,6 +150,37 @@ vueltas y bordados es de presentación.
 ## Heroínas
 
 Usan la base femenina (`art-src/heroes/hero_base_f.glb`; ver la sección 6 de la guía).
+
+### Mama Huaco — `m_tambotoco` (hecha)
+
+> Personaje: Mama Huaco, una de las cuatro hermanas Ayar en el relato del origen del Cusco, la guerrera del
+> grupo, mujer andina adulta de unos 30 años, complexión fuerte y atlética, rostro firme y decidido, pómulos
+> marcados, cabello negro liso recogido en un moño alto sobre la coronilla.
+>
+> Vestimenta: anacu sencillo de lana de camélido, vestido envolvente sin mangas que llega hasta media
+> pantorrilla, con franjas verticales anchas en rojo oscuro y rojo ladrillo, ceñido a la cintura con una faja
+> tejida (chumpi) en marrón y crema. Sobre los hombros, una lliclla corta de lana color crema con un borde
+> rojo, pegada a los hombros y sin tapar los brazos, cerrada en el pecho con un tupu sencillo de cobre. En la
+> cabeza, una banda tejida roja oscura que rodea la frente. Brazos desnudos, sandalias andinas de cuero
+> (usuta) atadas al tobillo. Sin joyas de oro ni plata, sin orejeras, sin plumas, sin capa larga.
+
+### Mama Ocllo — `m_tambotoco` (hecha)
+
+> Personaje: Mama Ocllo, una de las cuatro hermanas Ayar en el relato del origen del Cusco, la que enseña a
+> hilar y tejer, mujer andina adulta de unos 30 años, complexión media, rostro sereno y amable, pómulos
+> marcados, cabello negro liso largo recogido en dos trenzas que caen por la espalda.
+>
+> Vestimenta: anacu sencillo de lana de camélido, vestido envolvente sin mangas que llega hasta media
+> pantorrilla, con bandas horizontales en zigzag en morado y violeta oscuro, ceñido a la cintura con una faja
+> tejida (chumpi) en crema y morado. Sobre los hombros, una lliclla corta de lana color crema con un borde
+> morado, pegada a los hombros y sin tapar los brazos, cerrada en el pecho con un tupu sencillo de cobre. En
+> la cabeza, una banda tejida morada oscura que rodea la frente. Brazos desnudos, sandalias andinas de cuero
+> (usuta) atadas al tobillo. Sin joyas de oro ni plata, sin orejeras, sin plumas, sin capa larga.
+
+Killke, no Inca imperial: sin oro, plata ni orejeras. `atuendos.md` no documenta el vestido de las mujeres
+Killke pieza por pieza: anacu, lliclla, chumpi y tupu son una **reconstrucción de presentación**. Colores,
+patrón y peinado siguen su ficha en `commanders.ts`. La honda y el palo de cavar los añade el juego en la
+mano; las plumas del tocado de Huaco se dejaron fuera porque las piezas finas sueltas no se ajustan bien.
 
 ### Micaela Bastidas — `m7_tupac_amaru` (1780)
 

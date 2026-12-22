@@ -45,6 +45,8 @@ export type ModelAssetId =
   | 'manco_capac_hero'
   | 'tupac_amaru_hero'
   | 'manco_inca_hero'
+  | 'mama_huaco_hero'
+  | 'mama_ocllo_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -59,6 +61,9 @@ export const MANCO_CAPAC_HERO_ASSET_ID: ModelAssetId = 'manco_capac_hero';
 export const TUPAC_AMARU_HERO_ASSET_ID: ModelAssetId = 'tupac_amaru_hero';
 /** Male-only Manco Inca hero for m_cusco_1536 (same shared skeleton/clips, Sapa Inca uncu and llawt'u). */
 export const MANCO_INCA_HERO_ASSET_ID: ModelAssetId = 'manco_inca_hero';
+/** Mama Huaco and Mama Ocllo for m_tambotoco: the heroine base (same skeleton/clips), anacu and lliclla. */
+export const MAMA_HUACO_HERO_ASSET_ID: ModelAssetId = 'mama_huaco_hero';
+export const MAMA_OCLLO_HERO_ASSET_ID: ModelAssetId = 'mama_ocllo_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
 const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
@@ -84,6 +89,8 @@ export type RigVariant =
   | 'tupac_amaru_hero'
   | 'manco_inca_hero'
   | 'manco_capac_hero'
+  | 'mama_huaco_hero'
+  | 'mama_ocllo_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -309,6 +316,11 @@ function postColonialFieldRole(kind: UnitKind): PostColonialRole | null {
 
 /** The only mission that uses the 1780 rebel outfit; 1536/1572 keep the Andean rig. */
 const REBELDE_MISSION_ID = 'm7_tupac_amaru';
+/**
+ * The 1814 Junta was community levies with a few hundred muskets, not a uniformed line: its foot wears the same
+ * civilian rebel outfit, not the patriot coat and the 1820 cockade.
+ */
+const JUNTA_MISSION_ID = 'm_junta_cusco';
 
 /** Andean rig choice shared by the pre-Hispanic path and the post-1532 Inca override. */
 function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: PersonGender): RigModelChoice | null {
@@ -344,7 +356,11 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
 const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigModelChoice>>>> = {
   [REBELDE_MISSION_ID]: { tupac_amaru: { asset: TUPAC_AMARU_HERO_ASSET_ID, variant: 'tupac_amaru_hero' } },
   m_cusco_1536: { manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' } },
-  m_tambotoco: { manco_capac: { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' } },
+  m_tambotoco: {
+    manco_capac: { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' },
+    mama_huaco: { asset: MAMA_HUACO_HERO_ASSET_ID, variant: 'mama_huaco_hero' },
+    mama_ocllo: { asset: MAMA_OCLLO_HERO_ASSET_ID, variant: 'mama_ocllo_hero' },
+  },
   // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
   m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },
 };
@@ -436,6 +452,13 @@ export function unitModelAsset(
       const andean = andeanCultureForEra(civ, Era.TAHUANTINSUYO);
       const choice = andean ? andeanRigChoice(andean, kind, unitGender) : null;
       if (choice) return choice;
+    }
+  }
+  if (civ === CivId.PATRIOTAS && missionId === JUNTA_MISSION_ID) {
+    const role = postColonialFieldRole(kind);
+    if (role) {
+      const suffix = unitGender === 'female' ? 'f' : 'm';
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
     }
   }
   const modernCulture = modernCultureForCiv(civ);

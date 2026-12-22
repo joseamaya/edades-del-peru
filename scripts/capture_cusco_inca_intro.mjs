@@ -4,10 +4,15 @@ import sharp from 'sharp';
 import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
- * Capture the Inca civil war intro, chapter-card and epilogue images from the game itself (an in-engine
- * recreation, never a historical photograph), each at its site phase: the qollqas going up by the Quito camp,
- * Quipaipan, the capture of Huáscar and the camp at Quiuipay, plus a dusk epilogue there. Rendered without the HUD or character nameplates at 1600x900 and stored as 960x540 WebP in
+ * Capture the Inca civil war chapter-card and epilogue images from the game itself (an in-engine recreation,
+ * never a historical photograph), each at its site phase on the 320 m map (`quipaipanCamp.ts`): the qollqas of
+ * the Cotabamba road, the first day on Huanacu-pampa with the grass burning, the ambush in the ravine, the
+ * houses of Quiuipay and a dusk epilogue there. Both armies are Inca: warriors, soldiers and slingers, never
+ * firearms. Rendered without the HUD or nameplates at 1600x900 and stored as 960x540 WebP in
  * public/media/cusco-inca/.
+ *
+ * Each shot gives world metres: `center`, the camera `eye` as an offset with its height above the ground,
+ * `look` as an offset from the centre, and `stage` rows of units walked a step toward their `face` point.
  *
  * Usage: node scripts/capture_cusco_inca_intro.mjs [--only=quipaipan]
  */
@@ -15,32 +20,74 @@ const OUT = path.join(process.cwd(), 'public', 'media', 'cusco-inca');
 fs.mkdirSync(OUT, { recursive: true });
 
 const SHOTS = [
-  // Act I: the qollqa terrace going up beside the army's camp on the Quito road.
+  // Act I: the qollqa terrace above the army's camp at Curahuasi, the Cotabamba road below.
   {
     id: 'guerra',
-    anchor: 'qollqas',
-    phase: 'camp',
-    cinematic: { eye: [-17, 9, 13], look: [0, 1, 0], fov: 52, time: 0.6 },
+    center: [86, 40],
+    phase: 'qollqas',
+    // From the north-east, so the frame looks into the valley and not off the map's edge.
+    eye: [24, 12, -14],
+    look: [-6, 1, 10],
+    fov: 50,
+    time: 0.58,
+    stage: [{ kind: 'worker', owner: 0, from: [74, 52], to: [80, 52], count: 4, rows: 1, face: [86, 40] }],
   },
-  { id: 'quipaipan', anchor: 'site', phase: 'qollqas', height: 46, time: 0.52 },
+  // Act II: the first day on Huanacu-pampa; the two Inca hosts face each other and the ichu burns behind
+  // Atahualpa's line (Sarmiento, ch. LXIV).
+  {
+    id: 'quipaipan',
+    center: [178, 242],
+    phase: 'qollqas',
+    // From the south, across the gap between the two lines: Atahualpa's on the left, Huáscar's on the right.
+    eye: [4, 14, 46],
+    look: [4, 0, -4],
+    fov: 50,
+    time: 0.72,
+    fires: true,
+    stage: [
+      { kind: 'soldier', owner: 0, from: [164, 230], to: [164, 254], count: 14, rows: 2, face: [210, 242] },
+      { kind: 'inca_slinger', owner: 0, from: [157, 234], to: [157, 250], count: 6, rows: 1, face: [210, 242] },
+      { kind: 'inca_warrior', owner: 1, from: [196, 232], to: [196, 252], count: 8, rows: 1, face: [150, 242] },
+      { kind: 'soldier', owner: 1, from: [202, 230], to: [202, 254], count: 12, rows: 2, face: [150, 242] },
+    ],
+  },
+  // Act III: the ravine; Huáscar's squadron below the litter, Chalcuchímac's and Quizquiz's men on both
+  // flanks (Sarmiento, ch. LXV).
   {
     id: 'captura',
-    centre: 'enemy',
+    center: [84, 245],
     phase: 'qollqas',
-    cinematic: { eye: [-30, 16, 20], look: [0, 3, 0], fov: 50, time: 0.46 },
+    eye: [-30, 18, 14],
+    look: [6, 0, 0],
+    fov: 50,
+    time: 0.46,
+    stage: [
+      { kind: 'inca_warrior', owner: 1, from: [88, 241], to: [88, 249], count: 4, rows: 1, face: [70, 245] },
+      { kind: 'soldier', owner: 1, from: [94, 239], to: [94, 251], count: 8, rows: 2, face: [70, 245] },
+      { kind: 'soldier', owner: 0, from: [66, 224], to: [80, 224], count: 8, rows: 1, face: [84, 245] },
+      { kind: 'inca_slinger', owner: 0, from: [66, 266], to: [80, 266], count: 6, rows: 1, face: [84, 245] },
+    ],
   },
-  // Act IV: the camp at Quiuipay finished, its gateway towards the Quito road, Cusco beyond.
+  // Act IV: the houses of Quiuipay repaired, half a league from Cusco, the city beyond.
   {
     id: 'quiuipay',
-    anchor: 'quiuipay',
+    center: [178, 108],
     phase: 'quiuipay',
-    cinematic: { eye: [-14, 17, -34], look: [6, 1, 0], fov: 50, time: 0.5 },
+    eye: [-26, 17, 30],
+    look: [8, 1, -6],
+    fov: 50,
+    time: 0.5,
+    stage: [{ kind: 'soldier', owner: 0, from: [170, 128], to: [186, 128], count: 8, rows: 2, face: [178, 108] }],
   },
   {
     id: 'epilogo',
-    anchor: 'quiuipay',
+    center: [178, 108],
     phase: 'quiuipay',
-    cinematic: { eye: [-30, 18, -30], look: [26, 3, 18], fov: 50, time: 0.3 },
+    eye: [-30, 20, 34],
+    look: [40, 3, -22],
+    fov: 50,
+    time: 0.3,
+    stage: [],
   },
 ];
 const only = cliArg('only', '');
@@ -79,61 +126,65 @@ try {
         const labels = document.getElementById('ed-world-labels');
         if (labels) labels.style.display = 'none';
         g.applyQualityPreset('high');
-        const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
-        const enemy = g.resolveMissionPoint({ ref: 'enemy', dx: 0, dz: 0 });
-        const base = g.playerCenter(0);
-        // The army's works stand where `quipaipanCamp.ts` places them (QUIPAIPAN_QOLLQAS, QUIPAIPAN_QUIUIPAY).
-        const works = { qollqas: { x: 122, z: 78 }, quiuipay: { x: 98, z: 146 } };
+        // The scripted waves must not walk into the shot.
+        g.mission.ended = true;
         if (shot.phase) g.setSitePhase(shot.phase);
-        const centre =
-          works[shot.anchor] ??
-          (shot.anchor === 'site' ? site : shot.centre === 'enemy' ? enemy : { x: base.x, z: base.z });
-        if (shot.id === 'captura') {
-          for (let i = 0; i < 8; i++) {
-            g.spawnScriptedUnit(
-              i % 4 === 0 ? 'musketeer' : 'soldier',
-              0,
-              enemy.x - 8 + (i % 4) * 4,
-              enemy.z + 10 + Math.floor(i / 4) * 3,
-            );
-          }
-        }
-        g.sky.setTimeOfDay(shot.time ?? 0.5);
+        // The grass fire burns for a shot that asks for it: its objectives are marked complete and the fire tick
+        // runs by hand, since the ended mission no longer updates.
+        const fireIds = shot.fires ? [...new Set((g.mission.def.fires ?? []).map((f) => f.objectiveId))] : [];
+        for (const id of fireIds) g.mission.objState.set(id, 'completed');
         let t = 1;
-        for (let i = 0; i < 30; i++) {
-          g.update(0.05, t);
-          t += 0.05;
-        }
-        if (shot.cinematic) {
-          const { eye, look, fov, time } = shot.cinematic;
-          const lx = centre.x + look[0];
-          const ly = look[1];
-          const lz = centre.z + look[2];
-          g.sky.setTimeOfDay(time);
-          g.camera.focusOn(lx, lz);
-          for (let i = 0; i < 6; i++) {
+        const tick = (n) => {
+          for (let i = 0; i < n; i++) {
+            if (fireIds.length) g.mission.updateFires(0.05);
             g.update(0.05, t);
             t += 0.05;
           }
-          if (!g.getPaused()) g.togglePause();
-          const c = g.camera.camera;
-          c.fov = fov;
-          c.position.set(centre.x + eye[0], eye[1], centre.z + eye[2]);
-          c.lookAt(lx, ly, lz);
-          c.updateProjectionMatrix();
-          c.updateMatrixWorld();
-          g.terrain.updateLod(c.position, true);
-          g.runtime.frameShadows();
-          g.trees.update(0, { x: lx, z: lz });
-        } else {
-          g.camera.focusOn(centre.x, centre.z);
-          g.camera.setHeight(shot.height);
-          for (let i = 0; i < 60; i++) {
-            g.update(0.05, t);
-            t += 0.05;
+        };
+        for (const row of shot.stage) {
+          const perRow = Math.ceil(row.count / row.rows);
+          const ids = [];
+          for (let i = 0; i < row.count; i++) {
+            const r = Math.floor(i / perRow);
+            const k = (i % perRow) / Math.max(1, perRow - 1);
+            const fx = row.face[0] - row.from[0];
+            const fz = row.face[1] - row.from[1];
+            const len = Math.hypot(fx, fz) || 1;
+            const x = row.from[0] + (row.to[0] - row.from[0]) * k - (fx / len) * r * 1.9;
+            const z = row.from[1] + (row.to[1] - row.from[1]) * k - (fz / len) * r * 1.9;
+            ids.push(g.spawnScriptedUnit(row.kind, row.owner, x, z).id);
           }
-          g.trees.update(0, g.camera.getTarget());
+          g.executeCommand(
+            {
+              kind: 'order',
+              unitIds: ids,
+              order: { kind: 'move', target: { x: row.face[0], z: row.face[1] } },
+              clear: true,
+            },
+            false,
+          );
         }
+        // A short step turns the troops toward their front, then they halt.
+        tick(6);
+        for (const u of g.units.values()) if (u.orderQueue) u.orderQueue.length = 0;
+        const [cx, cz] = shot.center;
+        const lx = cx + shot.look[0];
+        const lz = cz + shot.look[2];
+        g.sky.setTimeOfDay(shot.time);
+        g.camera.focusOn(lx, lz);
+        tick(fireIds.length ? 60 : 8);
+        if (!g.getPaused()) g.togglePause();
+        const c = g.camera.camera;
+        const ex = cx + shot.eye[0];
+        const ez = cz + shot.eye[2];
+        c.fov = shot.fov;
+        c.position.set(ex, g.terrain.getHeight(ex, ez) + shot.eye[1], ez);
+        c.lookAt(lx, g.terrain.getHeight(lx, lz) + shot.look[1], lz);
+        c.updateProjectionMatrix();
+        c.updateMatrixWorld();
+        g.terrain.updateLod(c.position, true);
+        g.runtime.frameShadows();
+        g.trees.update(0, { x: lx, z: lz });
         g.runtime.render();
         g.characterLabels?.setVisible(false);
       },
