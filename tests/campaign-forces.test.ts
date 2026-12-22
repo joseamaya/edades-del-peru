@@ -339,7 +339,8 @@ describe('campaign force contract', () => {
     const sizes = waves.flatMap((t) =>
       t.effects.filter((e) => e.type === 'wave').map((e) => e.units.reduce((sum, u) => sum + u.count, 0)),
     );
-    expect(sizes).toEqual([12, 12, 8]);
+    // The reserve (first in the trigger list), the bombardment's column and the two columns of the assault.
+    expect(sizes).toEqual([12, 12, 12, 8]);
   });
 
   it('pins Arica’s lines to the ground and sends its waves at them', () => {
@@ -359,7 +360,8 @@ describe('campaign force contract', () => {
       lines.forEach((o, i) => expect(game.resolveMissionPoint(o.pos!)).toEqual(before[i]));
 
       const waves = m9.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
-      expect(waves.length).toBe(3);
+      // The bombardment's column, the two of the assault and the reserve that follows them up the Morro.
+      expect(waves.length).toBe(4);
       for (const wave of waves) {
         // Each column attacks a defended line, not the town behind it.
         const target = game.resolveMissionPoint((wave.target ?? wave.pos)!);

@@ -65,7 +65,16 @@ describe('El brujo de los Andes in four acts', () => {
     expect(ready.condition).toEqual({ type: 'objective', objectiveId: 'a2_obra', state: 'completed' });
     expect(ready.effects.some((fx) => fx.type === 'wave')).toBe(true);
     const opening = BRENA.triggers.find((t) => t.id === 't_comunidades')!;
-    expect(opening.effects.some((fx) => fx.type === 'wave')).toBe(false);
+    // The act opens with a requisition party on Sicaya. It keeps to the west bank (the Mantaro runs at
+    // x ~136), so it never walks under the galgas before they stand.
+    const raids = opening.effects.filter((fx) => fx.type === 'wave');
+    expect(raids).toHaveLength(1);
+    const raid = raids[0] as { pos: { dx: number }; target: { dx: number; dz: number } };
+    const sicaya = (goal('a1_comunidades').nodes as { dx: number; dz: number }[])[0];
+    expect(raid.target).toEqual(sicaya);
+    expect(raid.pos.dx).toBeLessThan(120);
+    expect(raid.target.dx).toBeLessThan(120);
+    expect(BRENA.triggers.find((t) => t.id === 't_galgas')!.requiresAll).toEqual(['a2_obra']);
     // The galgas' work turn stands inside the ambush the act holds.
     const obra = goal('a2_obra').pos as { dx: number; dz: number };
     const pass = goal('a2_galgas').pos as { dx: number; dz: number };

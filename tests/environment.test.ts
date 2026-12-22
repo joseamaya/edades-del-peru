@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ENVIRONMENT_EVENTS, WATER_LEVEL_OFFSET, waterLevelOffset } from '../src/core/environment';
+import {
+  ENVIRONMENT_EVENTS,
+  NIGHT_SKY,
+  nightSkyHour,
+  WATER_LEVEL_OFFSET,
+  waterLevelOffset,
+} from '../src/core/environment';
 
 describe('environment events', () => {
   it('moves the water plane for the winter flood and lets the drought override it', () => {
@@ -13,5 +19,18 @@ describe('environment events', () => {
 
   it('gives every event a duration', () => {
     for (const def of Object.values(ENVIRONMENT_EVENTS)) expect(def.duration).toBeGreaterThan(0);
+  });
+
+  it('runs the sky from the mission hour to a playable night and on to dawn', () => {
+    expect(nightSkyHour(0.62, {})).toBe(0.62);
+    expect(nightSkyHour(0.62, { nightfall: 1 })).toBeCloseTo(NIGHT_SKY.night, 6);
+    expect(nightSkyHour(0.62, { nightfall: 1, dawn: 1 })).toBeCloseTo(NIGHT_SKY.dawn, 6);
+    // Halfway down the evening the sky is between the two, and dawn never overshoots into full day.
+    const dusk = nightSkyHour(0.62, { nightfall: 0.5 });
+    expect(dusk).toBeLessThan(0.62);
+    expect(dusk).toBeGreaterThan(NIGHT_SKY.night);
+    expect(NIGHT_SKY.dawn).toBeLessThan(0.5);
+    // Below 0.25 the ground goes black and the units cannot be read.
+    expect(NIGHT_SKY.night).toBeGreaterThan(0.25);
   });
 });
