@@ -237,8 +237,9 @@ export const m9GuerraPacifico: MissionDef = {
     BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
-  allowedTechs: ['irrigation_canal', 'rifle_drill', 'hunters', 'republica_puerto'],
+  allowedTechs: ['rifle_drill', 'hunters', 'republica_puerto'],
   buildingNames: {
+    [BuildingKind.CENTER]: 'Comandancia',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },

@@ -243,7 +243,7 @@ export const mTarapaca: MissionDef = {
   // No settlement construction and no research: the mission is a single-day battle, not a founding scenario.
   allowedBuildings: [],
   allowedTechs: [],
-  buildingNames: { [BuildingKind.FORTRESS]: 'Fortín' },
+  buildingNames: { [BuildingKind.CENTER]: 'Cuartel general', [BuildingKind.FORTRESS]: 'Fortín' },
   unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Tarapacá' },
   // His division opened the battle on the heights; in the game he is kept behind the line, because the
   // mission is lost if he falls.

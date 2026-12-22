@@ -232,8 +232,9 @@ export const mMiraflores: MissionDef = {
     BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
-  allowedTechs: ['irrigation_canal', 'rifle_drill', 'shock_cavalry', 'siege_engines', 'hunters', 'republica_puerto'],
+  allowedTechs: ['rifle_drill', 'shock_cavalry', 'siege_engines', 'hunters'],
   buildingNames: {
+    [BuildingKind.CENTER]: 'Cuartel general',
     [BuildingKind.FORTRESS]: 'Reducto',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },

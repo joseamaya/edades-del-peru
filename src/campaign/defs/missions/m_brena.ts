@@ -252,8 +252,9 @@ export const mBrena: MissionDef = {
     BuildingKind.TOWER,
     BuildingKind.MARKET,
   ],
-  allowedTechs: ['irrigation_canal', 'rifle_drill', 'shock_cavalry', 'hunters', 'republica_puerto'],
+  allowedTechs: ['rifle_drill', 'shock_cavalry', 'hunters'],
   buildingNames: {
+    [BuildingKind.CENTER]: 'Cuartel general',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
     [BuildingKind.FARM]: 'Andén',
