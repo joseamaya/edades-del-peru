@@ -40,7 +40,7 @@
   4. **Poder e intercambio**: renovar frisos, ceremonia en la plaza, pieza metalúrgica y metalurgia, Plaza de
      intercambio y puesto de trueque, caravana con bienes reales y entrega de la cerámica y los adobes en el
      núcleo urbano; después, la transformación ambiental y social.
-     El combate recuay es un **episodio fronterizo opcional** del acto IV, no el eje de la campaña.
+  El combate recuay es un **episodio fronterizo opcional** del acto IV, no el eje de la campaña.
 - **Secuencia de las huacas**: el Templo Viejo de la Luna está en uso al inicio; el relleno lo cubre y el
   Templo Nuevo se levanta **al este**, en la misma ladera del Cerro Blanco, tras el episodio climático de
   c. 600 d.C. (Uceda y Morales 2010). La Huaca del Sol tiene sus propios turnos de ampliación. Los adobes
@@ -53,22 +53,22 @@
 
 ## Certeza
 
-| Afirmación                                                                      | Certeza                                                                        | Base                                                         |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Moche y Recuay fueron coetáneos y sostuvieron interacción de largo alcance      | Documentado                                                                    | Arqueología y piezas de filiación moche en la sierra         |
-| El componente bélico de esa interacción                                         | Atestiguado en la frontera sur (Santa, Nepeña), no como una batalla única      | Proulx 1982; Wilson 1988; Lau 2004 (_CAJ_)                   |
-| Recuay atacando el valle de Moche                                               | No atestiguado; compresión del mapa declarada                                  | El juego acerca el frente sur al valle de las huacas         |
-| Canales y control del agua en los valles                                        | Documentado (infraestructura); el trazado y el reparto son abstracción jugable | Arqueología moche; Billman                                   |
-| Huacas de adobe ampliadas por etapas                                            | Documentado                                                                    | Uceda y Morales 2010; Hastings y Moseley 1975                |
-| Templo Nuevo al este del Viejo, tras un episodio tipo El Niño hacia 600 d.C.    | Documentado                                                                    | Uceda y Morales 2010; _Latin American Antiquity_             |
-| Núcleo urbano con talleres                                                      | Documentado                                                                    | Uceda y Morales 2010; Chapdelaine 2011                       |
-| Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas                                 | Uceda y Morales 2010; Chapdelaine 2011                       |
-| Techos de caña y estera sobre vigas en la costa, no de paja de puna             | Inferido (material costeño; los techos no se conservan)                        | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
-| Almacenes en cuartos de los conjuntos y, en el Moche tardío, en Pampa Grande    | Documentado; forma del juego representativa                                    | Shimada; el Depósito no copia el bloque de celdas chimú      |
-| Intercambio de élite (metal, cerámica, textiles)                                | Documentado                                                                    | Piezas y redes de intercambio                                |
-| La canasta de bienes, los turnos de obra y las cantidades                       | Abstracción jugable                                                            | Este dossier y `docs/design/moche-model-mission.md`          |
-| Nombres de gobernantes moche o recuay                                           | No se conocen; no se inventan                                                  | Silencio de las fuentes                                      |
-| Los actos, oleadas y la Plaza de intercambio                                    | Abstracción jugable sobre el conflicto y la organización atestiguados          | Este dossier y `docs/design/moche-model-mission.md`          |
+| Afirmación | Certeza | Base |
+| --- | --- | --- |
+| Moche y Recuay fueron coetáneos y sostuvieron interacción de largo alcance | Documentado | Arqueología y piezas de filiación moche en la sierra |
+| El componente bélico de esa interacción | Atestiguado en la frontera sur (Santa, Nepeña), no como una batalla única | Proulx 1982; Wilson 1988; Lau 2004 (_CAJ_) |
+| Recuay atacando el valle de Moche | No atestiguado; compresión del mapa declarada | El juego acerca el frente sur al valle de las huacas |
+| Canales y control del agua en los valles | Documentado (infraestructura); el trazado y el reparto son abstracción jugable | Arqueología moche; Billman |
+| Huacas de adobe ampliadas por etapas | Documentado | Uceda y Morales 2010; Hastings y Moseley 1975 |
+| Templo Nuevo al este del Viejo, tras un episodio tipo El Niño hacia 600 d.C. | Documentado | Uceda y Morales 2010; _Latin American Antiquity_ |
+| Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
+| Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas | Uceda y Morales 2010; Chapdelaine 2011 |
+| Techos de caña y estera sobre vigas en la costa, no de paja de puna | Inferido (material costeño; los techos no se conservan) | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
+| Almacenes en cuartos de los conjuntos y, en el Moche tardío, en Pampa Grande | Documentado; forma del juego representativa | Shimada; el Depósito no copia el bloque de celdas chimú |
+| Intercambio de élite (metal, cerámica, textiles) | Documentado | Piezas y redes de intercambio |
+| La canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
+| Nombres de gobernantes moche o recuay | No se conocen; no se inventan | Silencio de las fuentes |
+| Los actos, oleadas y la Plaza de intercambio | Abstracción jugable sobre el conflicto y la organización atestiguados | Este dossier y `docs/design/moche-model-mission.md` |
 
 ## Arquitectura doméstica
 

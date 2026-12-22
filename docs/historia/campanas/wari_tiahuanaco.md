@@ -24,25 +24,25 @@
 
 ## Certeza
 
-| Afirmación                                                                                                   | Certeza                                                                         | Base                                               |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Wari y Tiahuanaco fueron estados coetáneos                                                                   | Documentado                                                                     | Arqueología y cronología andina                    |
-| Difusión del culto del dios de los báculos                                                                   | Documentado                                                                     | Iconografía compartida                             |
-| Una guerra única Wari–Tiahuanaco                                                                             | No documentada; no se inventa                                                   | Silencio de las fuentes                            |
-| Red de centros provinciales wari                                                                             | Documentado                                                                     | Arqueología wari                                   |
-| En Moraduchayuq, un templo semisubterráneo desmontado y cubierto por grupos de patio                         | Documentado; fechas aproximadas                                                 | Isbell, Brewster-Wray y Spickard 1991              |
-| Templos en D (Vegachayoq Moqo, Conchopata) y cámaras de Cheqo Wasi                                           | Documentado; medidas del juego interpretadas                                    | Isbell y McEwan 1991; Ochatoma y Cabrera 2002      |
-| Caminos wari precursores del Qhapaq Ñan                                                                      | Propuesto (Schreiber 1992); extensión y autoría discutidas                      | Schreiber 1992                                     |
-| Wari como «primer estado expansivo»                                                                          | Lectura mayoritaria, debatida                                                   | Isbell, Schreiber; Jennings 2006                   |
-| Frontera Wari–Tiwanaku                                                                                       | Documentada en Moquegua (Cerro Baúl); el mapa la acerca                         | Williams 2001                                      |
-| Nombres de gobernantes wari o tiahuanaco                                                                     | No se conocen; no se inventan                                                   | Silencio de las fuentes                            |
-| Conchopata: producción alfarera, patios y precinto ceremonial en D                                           | Documentado                                                                     | Ochatoma y Cabrera 2002                            |
-| Grupo de patio: patio cuadrado con cuartos largos alrededor, muros altos enlucidos, a menudo de varios pisos | Documentado; techos inferidos                                                   | Isbell, Brewster-Wray y Spickard 1991; McEwan      |
-| Almacenamiento estatal a gran escala                                                                         | No documentado; las filas de cuartos de Pikillacta y Azángaro no eran depósitos | Anders 1991; McEwan 1991, 1998                     |
-| Sequía del siglo VI registrada en los núcleos de hielo del Quelccaya                                         | Documentado (paleoclima)                                                        | Thompson et al. 1985                               |
-| La sequía como causa de la expansión wari                                                                    | Hipótesis, no demostrada                                                        | Se presenta como presión, nunca como causa única   |
-| Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~500 km)                                             | Abstracción declarada del juego                                                 | Este dossier y `docs/design/wari-model-mission.md` |
-| Los actos, la red, las caravanas y la frontera                                                               | Abstracción jugable sobre la competencia por influencia                         | Este dossier y `docs/design/wari-model-mission.md` |
+| Afirmación | Certeza | Base |
+| --- | --- | --- |
+| Wari y Tiahuanaco fueron estados coetáneos | Documentado | Arqueología y cronología andina |
+| Difusión del culto del dios de los báculos | Documentado | Iconografía compartida |
+| Una guerra única Wari–Tiahuanaco | No documentada; no se inventa | Silencio de las fuentes |
+| Red de centros provinciales wari | Documentado | Arqueología wari |
+| En Moraduchayuq, un templo semisubterráneo desmontado y cubierto por grupos de patio | Documentado; fechas aproximadas | Isbell, Brewster-Wray y Spickard 1991 |
+| Templos en D (Vegachayoq Moqo, Conchopata) y cámaras de Cheqo Wasi | Documentado; medidas del juego interpretadas | Isbell y McEwan 1991; Ochatoma y Cabrera 2002 |
+| Caminos wari precursores del Qhapaq Ñan | Propuesto (Schreiber 1992); extensión y autoría discutidas | Schreiber 1992 |
+| Wari como «primer estado expansivo» | Lectura mayoritaria, debatida | Isbell, Schreiber; Jennings 2006 |
+| Frontera Wari–Tiwanaku | Documentada en Moquegua (Cerro Baúl); el mapa la acerca | Williams 2001 |
+| Nombres de gobernantes wari o tiahuanaco | No se conocen; no se inventan | Silencio de las fuentes |
+| Conchopata: producción alfarera, patios y precinto ceremonial en D | Documentado | Ochatoma y Cabrera 2002 |
+| Grupo de patio: patio cuadrado con cuartos largos alrededor, muros altos enlucidos, a menudo de varios pisos | Documentado; techos inferidos | Isbell, Brewster-Wray y Spickard 1991; McEwan |
+| Almacenamiento estatal a gran escala | No documentado; las filas de cuartos de Pikillacta y Azángaro no eran depósitos | Anders 1991; McEwan 1991, 1998 |
+| Sequía del siglo VI registrada en los núcleos de hielo del Quelccaya | Documentado (paleoclima) | Thompson et al. 1985 |
+| La sequía como causa de la expansión wari | Hipótesis, no demostrada | Se presenta como presión, nunca como causa única |
+| Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~500 km) | Abstracción declarada del juego | Este dossier y `docs/design/wari-model-mission.md` |
+| Los actos, la red, las caravanas y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
 
 ## Arquitectura doméstica
 

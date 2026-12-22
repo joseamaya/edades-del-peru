@@ -31,33 +31,33 @@
 
 ## Tabla de certeza
 
-| Elemento                                                                      | Estado                       | Fuente / nota                                                                                                                                                                                        |
-| ----------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fundación de Lima (18 ene 1535)                                               | Documentado                  | Actas y crónicas; Pizarro.                                                                                                                                                                           |
-| Traza, plaza, cabildo e iglesia                                               | Documentado en lo general    | Fundación y cabildo; la plaza, la catedral con su torre, el cabildo, los portales y las casonas con balcón son el kit colonial de Blender (`colonialCity.ts`); planta y medidas son una abstracción. |
-| Reparto de solares por el cabildo                                             | Documentado                  | El acta de fundación y los primeros libros del cabildo reparten solares y obligan a poblarlos; el turno de obra que los «reparte» es una abstracción jugable.                                        |
-| Casas e iglesia de adobe sobre cimientos de canto rodado, con vigas de madera | Documentado en lo general    | Harth-Terré; Gutiérrez. Las piezas de obra del kit colonial (muros a medio subir, andamios, adobes apilados) son una reconstrucción; alturas y disposición, abstracción.                             |
-| Cantidades entregadas (300 de madera, 150 de piedra)                          | Abstracción                  | Medida jugable del esfuerzo; no hay cifras de la obra de 1535–1536.                                                                                                                                  |
-| Paz entre la fundación y el cerco                                             | Documentado en lo general    | El cerco de Quizu es de agosto de 1536; la misión no lanza ataques antes del Acto III.                                                                                                               |
-| Valle ya habitado (curacazgo de Lima)                                         | Documentado                  | Fuentes locales y arqueología; la ciudad no se funda en un vacío.                                                                                                                                    |
-| Cerco de Quizu (ago 1536)                                                     | Documentado                  | Pedro Pizarro, Zárate; Hemming.                                                                                                                                                                      |
-| Artillería en el cerco (ago 1536)                                             | Documentado                  | «Varias piezas de artillería» en la defensa; las piezas de la conquista eran ligeras (falconetes/versos). Sitio de Lima (Wikipedia); Pedro Pizarro, Zárate; Hemming.                                 |
-| Artillería en la fundación (ene 1535)                                         | No consta                    | La ceremonia y el acta no mencionan piezas; la misión no la despliega en el Acto I.                                                                                                                  |
-| Columnas de socorro destruidas                                                | Documentado                  | Crónicas de la conquista.                                                                                                                                                                            |
-| Muerte de Quizu                                                               | Documentado                  | El lugar exacto y el momento se debaten.                                                                                                                                                             |
-| Cifras del ejército inca                                                      | Aproximado                   | Las fuentes varían; no se muestran como dato duro.                                                                                                                                                   |
-| Aliados andinos en la fundación y la defensa                                  | Documentado en lo general    | La ciudad se levanta con aliados andinos; Hemming y la historiografía reciente los subrayan.                                                                                                         |
-| Socorro de Contarhuacho (Huaylas)                                             | Documentado                  | Cifras discutidas (1.000–4.000); varios historiadores lo consideran un factor determinante. Cerco de Lima (Wikipedia).                                                                               |
-| Murallas                                                                      | No consta en 1536            | La muralla de Lima es de 1684–1687; la misión no permite murallas ni puertas.                                                                                                                        |
-| Caballería decisiva en el llano                                               | Documentado / interpretación | El terreno favoreció a los jinetes; el peso relativo se debate.                                                                                                                                      |
-| Periodo del modelo                                                            | Aproximación                 | El motor no tiene un periodo de conquista; la misión usa P6 (1542–1821) con la nota 1535–1536.                                                                                                       |
+| Elemento | Estado | Fuente / nota |
+| --- | --- | --- |
+| Fundación de Lima (18 ene 1535) | Documentado | Actas y crónicas; Pizarro. |
+| Traza, plaza, cabildo e iglesia | Documentado en lo general | Fundación y cabildo; la plaza, la catedral con su torre, el cabildo, los portales y las casonas con balcón son el kit colonial de Blender (`colonialCity.ts`); planta y medidas son una abstracción. |
+| Reparto de solares por el cabildo | Documentado | El acta de fundación y los primeros libros del cabildo reparten solares y obligan a poblarlos; el turno de obra que los «reparte» es una abstracción jugable. |
+| Casas e iglesia de adobe sobre cimientos de canto rodado, con vigas de madera | Documentado en lo general | Harth-Terré; Gutiérrez. Las piezas de obra del kit colonial (muros a medio subir, andamios, adobes apilados) son una reconstrucción; alturas y disposición, abstracción. |
+| Cantidades entregadas (300 de madera, 150 de piedra) | Abstracción | Medida jugable del esfuerzo; no hay cifras de la obra de 1535–1536. |
+| Paz entre la fundación y el cerco | Documentado en lo general | El cerco de Quizu es de agosto de 1536; la misión no lanza ataques antes del Acto III. |
+| Valle ya habitado (curacazgo de Lima) | Documentado | Fuentes locales y arqueología; la ciudad no se funda en un vacío. |
+| Cerco de Quizu (ago 1536) | Documentado | Pedro Pizarro, Zárate; Hemming. |
+| Artillería en el cerco (ago 1536) | Documentado | «Varias piezas de artillería» en la defensa; las piezas de la conquista eran ligeras (falconetes/versos). Sitio de Lima (Wikipedia); Pedro Pizarro, Zárate; Hemming. |
+| Artillería en la fundación (ene 1535) | No consta | La ceremonia y el acta no mencionan piezas; la misión no la despliega en el Acto I. |
+| Columnas de socorro destruidas | Documentado | Crónicas de la conquista. |
+| Muerte de Quizu | Documentado | El lugar exacto y el momento se debaten. |
+| Cifras del ejército inca | Aproximado | Las fuentes varían; no se muestran como dato duro. |
+| Aliados andinos en la fundación y la defensa | Documentado en lo general | La ciudad se levanta con aliados andinos; Hemming y la historiografía reciente los subrayan. |
+| Socorro de Contarhuacho (Huaylas) | Documentado | Cifras discutidas (1.000–4.000); varios historiadores lo consideran un factor determinante. Cerco de Lima (Wikipedia). |
+| Murallas | No consta en 1536 | La muralla de Lima es de 1684–1687; la misión no permite murallas ni puertas. |
+| Caballería decisiva en el llano | Documentado / interpretación | El terreno favoreció a los jinetes; el peso relativo se debate. |
+| Periodo del modelo | Aproximación | El motor no tiene un periodo de conquista; la misión usa P6 (1542–1821) con la nota 1535–1536. |
 
 ## Fuentes
 
-- Pedro Pizarro, _Relación del descubrimiento y conquista de los reinos del Perú_ (1571).
-- Zárate, A. de. _Historia del descubrimiento y conquista del Perú_ (1555).
+- Pedro Pizarro, *Relación del descubrimiento y conquista de los reinos del Perú* (1571).
+- Zárate, A. de. *Historia del descubrimiento y conquista del Perú* (1555).
 - Cartas de Pizarro y documentos de la fundación de Lima.
-- Hemming, J. _The Conquest of the Incas_ (1970), cap. «The Great Rebellion».
+- Hemming, J. *The Conquest of the Incas* (1970), cap. «The Great Rebellion».
 - Wikipedia: [Sitio de Lima](https://es.wikipedia.org/wiki/Sitio_de_Lima) ·
   [Cerco de Lima](https://es.wikipedia.org/wiki/Cerco_de_Lima) ·
   [Murallas de Lima](https://es.wikipedia.org/wiki/Murallas_de_Lima) ·

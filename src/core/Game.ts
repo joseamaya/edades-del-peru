@@ -1357,6 +1357,7 @@ export class Game {
     if (this.players[owner]) this.applyPlayerBonuses(u, this.players[owner]);
     // The tag is hero identity: the view reads it when it is created, so set it before attaching.
     if (tag) u.tag = tag;
+    u.applyHeroMight(true);
     this.attachUnit(u);
     this.units.set(u.id, u);
     const p = this.players[owner];

@@ -215,6 +215,13 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 while (holders.length < need) holders.push(g.spawnScriptedUnit(o.unitKind, 0, tp.x, tp.z));
               }
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              // A named lead goes in person, even when the mission also protects them (Ayar Manco's trace).
+              if (o.leadTag) {
+                const lead = [...g.units.values()].find(
+                  (unit: any) => unit.owner === 0 && !unit.dead && unit.tag === o.leadTag,
+                ) as any;
+                if (lead) lead.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
+              }
               // A rite needs its leader too (Chavín's priest in the Lanzón gallery).
               if (o.leadKind) {
                 const lead = [...g.units.values()].find(

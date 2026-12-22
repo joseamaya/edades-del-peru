@@ -1108,11 +1108,14 @@ export class Mission {
         const to = this.resolvePoint(fx.pos);
         const from = fx.from ? this.resolvePoint(fx.from) : null;
         const radius = fx.radius ?? Infinity;
+        const routed: number[] = [];
         for (const unit of this.game.units.values()) {
           if (unit.owner !== fx.owner || unit.dead) continue;
           if (from && distance2D(unit.pos.x, unit.pos.z, from.x, from.z) > radius) continue;
-          unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
+          if (fx.rout) routed.push(unit.id);
+          else unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
         }
+        if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         break;
       }
       case 'dialogue':

@@ -1,0 +1,31 @@
+import type { UnitStats } from './units';
+
+/** How much stronger a named character is than the ordinary unit that carries them. */
+export interface HeroMight {
+  /** Multiplier on hit points. */
+  hp: number;
+  /** Multiplier on attack damage. */
+  attack: number;
+}
+
+/**
+ * The Ayar whose strength the legend itself tells (Sarmiento, ch. XII–XIII): Ayar Cachi's sling brought down
+ * hills, Mama Huaco fought at the front, and Ayar Manco led the ayllus to the end. The numbers are a game
+ * abstraction of that; the other siblings stay ordinary units.
+ */
+const HERO_MIGHT: Readonly<Record<string, HeroMight>> = {
+  ayar_cachi: { hp: 1.8, attack: 2.2 },
+  mama_huaco: { hp: 2, attack: 1.8 },
+  manco_capac: { hp: 2.5, attack: 1.3 },
+};
+
+export function heroMight(tag: string | null | undefined): HeroMight | undefined {
+  return tag ? HERO_MIGHT[tag] : undefined;
+}
+
+/** The unit's stats with the named character's strength applied; the same object when the tag has none. */
+export function withHeroMight(stats: UnitStats, tag: string | null | undefined): UnitStats {
+  const might = heroMight(tag);
+  if (!might) return stats;
+  return { ...stats, hp: Math.round(stats.hp * might.hp), attack: stats.attack * might.attack };
+}
