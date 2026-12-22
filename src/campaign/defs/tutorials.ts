@@ -356,6 +356,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'a1_tambo' },
       },
       {
+        id: 'hermano',
+        text: 'Algunos objetivos piden a un hermano concreto. Haz clic sobre Ayar Cachi, que lleva su nombre sobre la cabeza, y envíalo con clic derecho al círculo dorado de la cueva.',
+        gateObjective: 'a1_cachi',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_cachi' },
+      },
+      {
         id: 'huanacaure',
         text: 'Lleva a alguien junto a la huaca, haz clic sobre ella y pulsa «🔎 Visitar» en su ficha.',
         gateObjective: 'a2_huanacaure',
@@ -363,13 +369,20 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'valle',
-        text: 'Los ayllus del valle salen a tu encuentro: pulsa {key:selectArmy}, mantén a tu gente dentro del círculo dorado al pie de Huanacaure y haz clic derecho sobre ellos para defenderte. Después baja a Huanaypata y ocupa las chacras que dejan los huallas.',
-        gateObjective: 'a3_encuentro',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_huanaypata' },
+        text: 'Copalimayta sale a tu encuentro: pulsa {key:selectArmy}, vuelve con tu gente al círculo dorado de Huanaypata y haz clic derecho sobre sus guerreros para defenderte.',
+        gateObjective: 'a3_resiste',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_resiste' },
+      },
+      {
+        id: 'cuartel',
+        text: 'Hazte fuerte antes de volver sobre los sauaseray: con obreros seleccionados levanta un Cuartel y siembra dos Chacras; haz clic derecho sobre una chacra para que la trabajen. Después haz clic en el cuartel para armar guerreros con el maíz del depósito.',
+        highlight: buildCard(BuildingKind.BARRACKS),
+        gateObjective: 'a3_cuartel',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_sauaseray' },
       },
       {
         id: 'acopio',
-        text: 'Inticancha se levanta desde el depósito comunal: junta 250 de maíz y 160 de madera con la recolección normal. Los recursos se acumulan en el depósito; no hace falta entregarlos a mano en ningún edificio.',
+        text: 'Inticancha se levanta desde el depósito comunal: junta 180 de maíz y 120 de madera con la recolección normal. Los recursos se acumulan en el depósito; no hace falta entregarlos a mano en ningún edificio.',
         gateObjective: 'a4_traza',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_acopio' },
       },
@@ -381,7 +394,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'agua',
-        text: 'Ya fundaste Inticancha. Toma la acequia de los alcabizas, abre la compuerta con «💧 Abrir compuerta» y riega dos chacras junto al cauce: el agua sube el rendimiento de los campos y, sin ella, los alcabizas cederán sus tierras.',
+        text: 'Ya fundaste Inticancha. Vence a los alcabizas que guardan la toma de la acequia, abre la compuerta con «💧 Abrir compuerta» y riega dos chacras junto al cauce: el agua sube el rendimiento de los campos y, sin ella, los alcabizas cederán sus tierras.',
         gateObjective: 'a5_toma',
         check: { type: 'objectiveCompleted', objectiveId: 'a5_riego' },
       },
