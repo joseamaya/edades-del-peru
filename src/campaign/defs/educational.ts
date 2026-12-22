@@ -525,23 +525,24 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m_miraflores: {
     briefing:
       'Lima, enero de 1881. Tras San Juan y Chorrillos, Nicolás de Piérola reúne la defensa en la línea de ' +
-      'reductos de Miraflores, levantada antes de la batalla. Muchos defensores son reservistas limeños; ' +
+      'reductos de Miraflores, levantada antes de San Juan. Muchos defensores son reservistas limeños; ' +
       'Cáceres manda el sector derecho, junto al mar.',
     context:
       'La defensa de Lima se libró en dos jornadas: San Juan y Chorrillos el 13 de enero de 1881, y Miraflores ' +
       'el 15 de enero. La línea de Miraflores, preparada antes del 13, tenía unos diez reductos a lo largo de ' +
       'unos 12 km, de la costa al río Surco. El 15, durante una tregua mediada por el cuerpo diplomático, se ' +
       'rompió el fuego hacia las 14:30 (cada bando culpa al otro); la división de Pedro Lagos atacó desde ' +
-      'Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió y hacia las 17:15 Piérola ' +
-      'disolvió el ejército y marchó al interior. Cáceres, herido, se ocultó en Lima y salió en secreto a la ' +
-      'sierra semanas después. Lima fue ocupada el 17 de enero. El saqueo de Chorrillos y la ocupación de la ' +
-      'capital se narran con sobriedad, sin escenificarlos.',
+      'Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió al caer la tarde; Piérola ' +
+      'dejó el campo rumbo a la sierra y el ejército se dispersó. Cáceres, herido, se ocultó en Lima y salió en ' +
+      'secreto a la sierra en abril. Tras la batalla del 13, Chorrillos fue saqueado e incendiado por tropa ' +
+      'chilena fuera de control; Barranco ardió el 14 y Miraflores después del 15. Lima, entregada por su ' +
+      'alcalde Rufino Torrico, fue ocupada el 17 de enero.',
     didYouKnow:
-      'Cáceres no salió de Miraflores hacia la sierra: herido, se escondió en Lima y escapó semanas después; ' +
-      'en abril de 1881 ya era jefe político y militar del centro, donde organizó la campaña de la Breña.',
+      'Cáceres no salió de Miraflores hacia la sierra: herido, se escondió en Lima y escapó en abril de 1881; ' +
+      'a fines de ese mes ya era jefe político y militar del centro, donde organizó la campaña de la Breña.',
     epilogue:
       'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; ' +
-      'semanas después escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 ' +
+      'tres meses después, en abril, escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 ' +
       'de enero.',
     sources: [
       { text: 'Batalla de Miraflores (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Miraflores' },

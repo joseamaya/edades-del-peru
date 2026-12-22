@@ -824,7 +824,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'La obra entre los reductos 1 y 2, en el sector de Cáceres junto al mar',
     summary:
-      'La línea de Miraflores era una cadena de reductos de tierra y fajina levantada antes de la batalla de San Juan. Durante la tregua del 14 de enero de 1881 los reservistas limeños y las tropas de Cáceres la guarnecieron de nuevo. La trinchera que el juego levanta entre dos reductos es una reconstrucción inferida.',
+      'La línea de Miraflores era una cadena de reductos de tierra y fajina levantada antes de la batalla de San Juan. En la pausa del 14 y la tregua del 15 de enero de 1881 los reservistas limeños y las tropas de Cáceres la guarnecieron de nuevo. La trinchera que el juego levanta entre dos reductos es una reconstrucción inferida.',
     confidence: 'reductos de tierra y fajina y tregua documentados; la trinchera es inferida',
     citation: 'Basadre, t. VIII; Sater 2007; Cáceres, Memorias',
     sources: ['docs/historia/campanas/miraflores.md'],
@@ -835,7 +835,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'Los heridos de la línea, en el camino de vuelta a Lima',
     summary:
-      'Al caer la tarde del 15 de enero de 1881 la línea cedió y Piérola disolvió el ejército. Cáceres, herido en el sector derecho, fue llevado de vuelta a Lima, donde se ocultó antes de salir a la sierra. Esta ambulancia en el camino de Lima, con sus carpas y sus víveres, es una reconstrucción inferida.',
+      'Al caer la tarde del 15 de enero de 1881 la línea cedió y el ejército se dispersó. Cáceres, herido en el sector derecho, fue llevado de vuelta a Lima, donde se ocultó antes de salir a la sierra. La ambulancia donde lo curaron y ocultaron estaba en San Pedro, en Lima (Memorias); esta, en el camino, con sus carpas y sus víveres, es una reconstrucción inferida.',
     confidence: 'herida y retirada de Cáceres documentadas; la ambulancia es inferida',
     citation: 'Cáceres, Memorias; Basadre, t. VIII; Sater 2007',
     sources: ['docs/historia/campanas/miraflores.md'],
