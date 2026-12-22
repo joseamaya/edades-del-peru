@@ -10,18 +10,24 @@ references them.
 
 The mission is a **Leyenda**: the Ayar siblings leave the cave of Tambotoco, pass Huanacaure and settle in
 the Cusco valley, already occupied by huallas, sauaseray and alcabizas. The mechanic is the documented
-leverage of the tradition: **land and water**, not a pitched battle. The epilogue distinguishes
+leverage of the tradition: **land and water**. The 2026-12-21 redesign keeps that and gives each sibling
+the episode the legend gives them and each valley ayllu its own conflict: the huallas flee, Copalimayta
+turns the party back and is then taken in his hamlet, and the alcabizas lose their water. The epilogue distinguishes
 Sarmiento's hostile account from Cieza's, Betanzos' and Garcilaso's versions and never presents the myth
 as verified history.
 
 ## Acts
 
-| Act                 | Place                     | Player action                                                                                                                              | Historical idea                                                                                                 |
-| ------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| I · La cueva        | Tambotoco / Tambo Quiro   | Leave the cave, raise the communal store, hunt 60 food, raise the tambo in a 25 s work turn paid from the store                           | The peregrination starts as a movement of families; Sinchi Roca is born at Tambo Quiro (Sarmiento ch. XII)      |
-| II · Huanacaure     | Huanacaure hill           | Reach and visit the huaca; optionally explore the quebrada that feeds the valley stream                                                    | Ayar Uchu becomes stone; the huaca marks the route                                                              |
-| III · El valle      | Matahua → Huanaypata      | Hold the ring through the valley groups' brief encounter, then occupy the hualla fields                                                   | The valley is already organized; the occupation is territorial, not an imperial conquest                        |
-| IV · Inticancha     | Cusco valley / acequia    | Trace the plaza, stock maize and timber in the store, raise the four canchas one work turn each, **then** take the acequia and irrigate      | Inticancha is founded in four canchas; the water is taken from the alcabizas **after** the foundation (Sarmiento) |
+| Act             | Place                   | Player action                                                                                                                                                                                                                                  | Historical idea                                                                                                          |
+| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| I · La cueva    | Tambotoco / Tambo Quiro | Leave the cave, raise the communal store, hunt, raise the tambo; reach Haysquisro and **send Ayar Cachi back to Capac Tocco**                                                                                                                  | The siblings fear the strongest of them and trick him back to the cave, where he is walled in (Sarmiento ch. XII)        |
+| II · Huanacaure | Huanacaure hill         | Inspect the huaca, **bring Ayar Uchu to it**, pay the offering; optionally explore the quebrada                                                                                                                                                | Ayar Uchu becomes stone and asks for the first offerings                                                                 |
+| III · El valle  | Matahua → Huanaypata    | Hold the huarachico with Mama Ocllo; send Ayar Auca ahead to the heap of stones; take Mama Huaco to Colcapampa and Huanaypata in either order; drive off the huallas; meet Copalimayta's sortie and hold Huanaypata; sow, arm, take his hamlet | Sarmiento ch. XIII in order: huarachico, Ayar Auca, the two staffs, the huallas, Copalimayta's repulse and later capture |
+| IV · Inticancha | Cusco valley / acequia  | Trace the plaza with Ayar Manco, stock maize and timber, raise the four canchas under alcabiza raids, **then** beat the intake's guard, open the acequia and irrigate                                                                          | Inticancha is founded in four canchas; the water is taken from the alcabizas **after** the foundation                    |
+
+Deferred from the proposal: a rockfall Ayar Cachi clears with his sling (needs a new kit piece and a path
+check), a free order for the four canchas (the site phases are linear) and Sinchi Roca and Copalimayta as
+units (they stay in the text).
 
 ## Map
 
@@ -63,15 +69,15 @@ and kitchen/work reading is an inferred game reconstruction.
 
 ### Site certainty
 
-| Element                                                        | Status                        | Basis                                                                                   |
-| -------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
-| Killke occupation, valley agriculture and canal irrigation      | Documented (period)           | Bauer & Covey 2002; Covey 2006; `docs/historia/campanas/tambotoco.md`                    |
-| Fieldstone/mud walls, thatch roofs, irregular plans              | Plausible/inferred for Killke | Andean domestic construction; no imperial cut-stone or niches                           |
-| Round qollqas, four canchas, plaza with altar, terraced fields   | Plausible reconstruction      | Inticancha tradition and partial Cusco archaeology; game abstraction                    |
-| The function of each cancha                                     | Inferred                      | The chronicle gives only the names; the game assigns domestic/storage/assembly/kitchen  |
-| Molle, pacay, willow and ichu vegetation                         | Inferred                      | Highland-valley species; forms are a game reconstruction, not a botanical survey        |
-| Cave arch, Huanacaure monolith shape, exact hut proportions     | Stylized                      | The myth has no date or documented form; the scene is not a reconstruction              |
-| Ayar clothing, headdresses, props, textile patterns              | Presentation abstraction      | `docs/historia/atuendos.md`; no documented likeness                                     |
+| Element                                                        | Status                        | Basis                                                                                  |
+| -------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
+| Killke occupation, valley agriculture and canal irrigation     | Documented (period)           | Bauer & Covey 2002; Covey 2006; `docs/historia/campanas/tambotoco.md`                  |
+| Fieldstone/mud walls, thatch roofs, irregular plans            | Plausible/inferred for Killke | Andean domestic construction; no imperial cut-stone or niches                          |
+| Round qollqas, four canchas, plaza with altar, terraced fields | Plausible reconstruction      | Inticancha tradition and partial Cusco archaeology; game abstraction                   |
+| The function of each cancha                                    | Inferred                      | The chronicle gives only the names; the game assigns domestic/storage/assembly/kitchen |
+| Molle, pacay, willow and ichu vegetation                       | Inferred                      | Highland-valley species; forms are a game reconstruction, not a botanical survey       |
+| Cave arch, Huanacaure monolith shape, exact hut proportions    | Stylized                      | The myth has no date or documented form; the scene is not a reconstruction             |
+| Ayar clothing, headdresses, props, textile patterns            | Presentation abstraction      | `docs/historia/atuendos.md`; no documented likeness                                    |
 
 The period locks the match to the Intermedio Tardío; no horses, firearms or imperial Inca technology.
 The "honderos" use the ranged archetype, whose model and name are Andean, not a firearm.
@@ -87,7 +93,7 @@ The **communal store is the one deposit** (`buildingDropTypes: { mill: ['food', 
 and timber, and there is no separate sawmill. The works follow Caral's pattern:
 
 1. The player gathers into the store.
-2. A `gather` with `stockpile` counts what is in store (Inticancha: 250 maize, 160 timber).
+2. A `gather` with `stockpile` counts what is in store (Inticancha: 180 maize, 120 timber).
 3. The monument's card offers each work turn (`awaitsCall` + `startsAt`).
 4. The turn consumes the stored materials while its timer runs (`consume.materials`); an empty store
    pauses the work instead of resetting it.
@@ -95,8 +101,12 @@ and timber, and there is no separate sawmill. The works follow Caral's pattern:
 The tambo uses the same rule at a smaller scale: its turn eats 1.5 food/s and lays 30 stored timber.
 There are **no hand-overs of materials to a building card** in this mission.
 
-The party leaves with 120 food and 140 wood. The optional goals never gate victory: keeping Ayar Manco
-alive, exploring the quebrada, and irrigating the second field sector.
+The party leaves with 120 food and 140 wood. Act III adds a second economy at Huanaypata: the lands taken
+from the huallas bring maize, timber and **prestige goods** (the `silver` slot, renamed: the valley has no
+mine), which pay for a barracks, two chacras and the warriors that take the sauaseray hamlet. The hamlet's
+people then join as four workers, the only new hands the party ever gets. The optional goals never gate
+victory: exploring the quebrada and irrigating the second field sector. Keeping Ayar Manco alive is
+required.
 
 ## Characters
 
@@ -106,24 +116,28 @@ The legend is about eight siblings, so all eight are on the board from the start
 combat clips, field markers, briefing medallions) is unchanged and documented in the previous revision of
 this file and in [`characters.md`](./characters.md).
 
-**Myth beats**: Ayar Cachi is retired at the cave mouth (walled up in Capac Tocco, sent back from
-Haysquisro), Ayar Uchu at Huanacaure and Ayar Auca at Inticancha when the valley is reached, before the
-foundation. Each `memory` effect removes the unit without a death animation and raises a named huaca
-marker; the narration explains the transformation. These are presentation abstractions, not claims about
-a documented costume or event.
+**Myth beats**: each sibling leaves the board when the player takes them to their place: Ayar Cachi to
+Capac Tocco, Ayar Uchu to the huaca of Huanacaure and Ayar Auca to the heap of stones at the site (`reach`
+with `entityTag`). Each `memory` effect removes the unit without a death animation and raises a named huaca
+marker; the narration explains the transformation.
+
+**Hero strength** (`src/model/defs/heroMight.ts`): Ayar Cachi is a slinger with ×1.8 health and ×2.2 attack,
+Mama Huaco ×2 and ×1.8, Ayar Manco ×2.5 and ×1.3. The figures are a game abstraction of the strength the
+legend tells; the other siblings are ordinary units.
 
 ## Resistance in the valley
 
-The valley groups' resistance is represented as an abstraction, not an invented battle:
+Each ayllu has its own conflict, sized as a legend's skirmish and labelled as such in the dossier:
 
-- One brief encounter at the Huanacaure ring: a small sauaseray party (3 units) marches from the valley
-  mouth and holds the ring. The mission labels it in the Codex and the dialogue.
-- After it, the pressure is territorial: occupying Huanaypata, taking the canal head, controlling the
-  acequia. There is no second pitched fight.
-- The ayllus keep their hamlets and their town, but run no skirmish economy and launch no AI offensive
-  (`enemy.economy: false`, `enemy.attacks: false`, `enemyOpeningUnits: false`).
-- Opening the acequia makes them yield (`truce`): the documented leverage is land and water, not annihilation.
-- No invented leaders, alliances or armies. Copalimayta is named only as the chronicle's sauaseray chief.
+- **Huallas**: four men stand at Huanaypata once both staffs have been tested. They break on first contact
+  and run out of the valley (`withdraw` with `rout`), as Sarmiento has them flee.
+- **Sauaseray**: Copalimayta's sortie (five men, a `host` wave) marches on Huanaypata when Ayar Manco
+  advances; after 30 s of holding, it routs back to its hamlet. A three-man garrison (`hold_works`) then
+  holds the hamlet until the party, rearmed, clears it with Ayar Manco present.
+- **Alcabizas**: two two-man raids on Huanaypata while the canchas rise, and a four-man guard at the intake.
+  Opening the acequia makes them yield (`truce`).
+- The ayllus run no skirmish economy and launch no AI offensive (`enemy.economy: false`,
+  `enemy.attacks: false`, `enemyOpeningUnits: false`). Copalimayta is named, not modelled.
 
 ## HUD and dialogue
 
@@ -158,8 +172,9 @@ current evidence for the new geography.
 
 ## Tutorial
 
-Nine non-blocking steps, each gated on its objective: move the party, place the communal store, hunt, a work
-turn at the tambo, visit the huaca, hold the valley ring and occupy Huanaypata, stock the deposit, start a
+Eleven non-blocking steps, each gated on its objective: move the party, place the communal store, hunt, a work
+turn at the tambo, order one named sibling (Ayar Cachi), visit the huaca, hold Huanaypata, raise the barracks,
+stock the deposit, start a
 cancha from Inticancha's card, and take the water. It teaches controls, not the cast: the eight siblings and
 the myth live in the briefing and the dialogue.
 
@@ -167,7 +182,9 @@ the myth live in the briefing and the dialogue.
 
 - `tests/tambotoco.test.ts`: 320 m, the south-west → north-east orientation, four acts, hidden goals,
   chapter cards, the water after the foundation, the deposit model (no `deliver`, `stockpile`,
-  `consume.materials`, four cancha turns), the tutorial, the eight siblings and the three huaca beats.
+  `consume.materials`, four cancha turns), the tutorial, the eight siblings, the three huaca beats, each
+  sibling's own objective and each ayllu's conflict.
+- `tests/tambotoco-heroes.test.ts`: hero strength (applied once, wounds kept) and the scripted rout.
 - `tests/tambotoco-layout.test.ts`: huts on dry buildable ground, fields and terraces on gentle slopes,
   canchas at grade, the plaza not sunk.
 - `tests/killke-architecture-kit.test.ts`: the kit pieces, the per-cancha phases and the blockers.
@@ -189,8 +206,8 @@ the myth live in the briefing and the dialogue.
 
 1. Human art review of the regenerated chapter/epilogue and cinema stills, and of the new 320 m site views.
 2. Regenerate and review the Blender briefing render.
-3. A manual 30–40 minute playtest, no cheats, to confirm the pacing target (the bot takes ~24–25 simulated
-   minutes).
-4. Confirm the visual balance of the new encounter and the water sequence in a recorded run.
+3. A manual 30–40 minute playtest, no cheats, to confirm the pacing target (the bot takes ~28 simulated
+   minutes) and the balance of the three fights for a human.
+4. The chapter stills (`intro-valle`, `intro-traza`) and the mission trailer predate the 2026-12-21 redesign.
 5. The Tambotoco autopilots in `scripts/record_mission.mjs` and `scripts/trailer_mission.mjs` still follow the
    pre-redesign sequence; they need a pass before `yarn record`/`yarn trailer:mission` are used for review.

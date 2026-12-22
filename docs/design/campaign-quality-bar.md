@@ -131,7 +131,7 @@ are now modelled Blender pieces (`build_killke_architecture_kit.py`, five pieces
 triangles) placed from `tambotocoCity.ts`, and the same layout yields their blockers; the cave/huaca heroes and
 the continuous ground stay procedural. This closes art-direction §4.2's last procedural buildings. The
 before/after sheet is `docs/media/tambotoco-killke-before-after.webp` and the structural
-`bench_scene --mission=m_tambotoco` counts stay inside the 500k/280 and 660k/360 caps.
+`bench_scene --mission=m_tambotoco` counts stayed inside the 500k/280 (300 since 2026-12-21) and 660k/360 caps.
 
 **Fixed in this pass.** The closing trigger of the goal that wins a mission now fires (Tambotoco's founded
 Inticancha never appeared); waves can march on a `target` (Lima's siege and the Tambotoco valley wave stood at

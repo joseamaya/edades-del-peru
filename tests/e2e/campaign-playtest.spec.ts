@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import {
-  TAMBOTOCO_HOLD,
   TAMBOTOCO_HUANAYPATA,
   TAMBOTOCO_INTAKE,
+  TAMBOTOCO_SAUASERAY,
   TAMBOTOCO_OUTLET,
   TAMBOTOCO_SECOND_SECTOR,
 } from '../../src/campaign/defs/missions/m_tambotoco';
@@ -459,7 +459,7 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
   const points = {
-    hold: TAMBOTOCO_HOLD,
+    sauaseray: TAMBOTOCO_SAUASERAY,
     outlet: TAMBOTOCO_OUTLET,
     huanaypata: TAMBOTOCO_HUANAYPATA,
     intake: TAMBOTOCO_INTAKE,
@@ -524,9 +524,18 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       if (objectiveId) marks[objectiveId] = Math.round(bot.time());
       return b;
     };
+    // Once the party has fields, its maize comes from them: the valley's game is thin and what is left of
+    // it lies under the alcabizas' guard.
+    const fields: any[] = [];
     const mine = (resource: string, near: { x: number; z: number }, kind?: string) => {
+      const sown = fields.filter((f) => !f.dead && f.constructionComplete);
+      let turn = 0;
       for (const u of workerUnits()) {
         if (u.orderQueue.length > 0) continue;
+        if (resource === 'food' && !kind && sown.length) {
+          order([u.id], { kind: 'gather', entityId: sown[turn++ % sown.length].id });
+          continue;
+        }
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource && (!kind || n.kind === kind))
           .sort(
@@ -557,9 +566,33 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     const tamboDone = runUntil('a1_tambo', 150, () => bot.move(workers(), tambo.x, tambo.z));
     phases.tambo = g.sitePhase;
 
-    // Act II: up to Huanacaure and the huaca's card.
+    // Act I ends at Haysquisro: the party walks on and Ayar Cachi is sent back to the cave.
+    const tagged = (tag: string) =>
+      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.tag === tag).map((u: any) => u.id);
+    const attackMove = (unitIds: number[], x: number, z: number) =>
+      unitIds.length &&
+      g.executeCommand(
+        { kind: 'order', unitIds, order: { kind: 'attack_move', target: { x, z } }, clear: true },
+        false,
+      );
+    const foes = (at: { x: number; z: number }, radius: number) =>
+      [...g.units.values()].filter(
+        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - at.x, u.pos.z - at.z) < radius,
+      ).length;
+    const cachiAttack = [...g.units.values()].find((u: any) => u.tag === 'ayar_cachi')?.stats.attack ?? 0;
+    const slingAttack =
+      [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'musketeer' && !u.tag)?.stats.attack ?? 0;
+    const hays = point('a1_haysquisro');
+    bot.move(army(), hays.x, hays.z);
+    const haysquisro = runUntil('a1_haysquisro', 150);
+    const capac = point('a1_cachi');
+    bot.move(tagged('ayar_cachi'), capac.x, capac.z);
+    const cachi = runUntil('a1_cachi', 240);
+    const cachiGone = tagged('ayar_cachi').length === 0;
+
+    // Act II: up to Huanacaure, the huaca's card, and Ayar Uchu onto the huaca.
     const shrine = point('a2_huanacaure');
-    // Only the army goes up: the families wait at the tambo, out of the valley groups' reach.
+    // Only the army goes up: the families wait at the tambo.
     bot.move(army(), shrine.x, shrine.z + 6);
     let waited = 0;
     while (waited < 180 && !bot.ended()) {
@@ -572,58 +605,156 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     }
     clickHeritage('tambotoco_huanacaure', 'Visitar');
     const huanacaure = runUntil('a2_huanacaure', 10);
+    const huaca = point('a2_uchu');
+    bot.move(tagged('ayar_uchu'), huaca.x, huaca.z);
+    const uchu = runUntil('a2_uchu', 90);
     // Ayar Uchu's offering: the army stays at the huaca while the store pays the maize and game.
     const ofrenda = runUntil('a2_ofrenda', 60);
 
-    // Act III: the valley's encounter and the occupation of Huanaypata.
-    const hold = points.hold;
-    // The workers stay out of the ring: two warriors are enough to hold it, and the party's
-    // labour is needed for the tambo, the fields and the canchas. They wait back at the tambo.
-    bot.move(workers(), tambo.x, tambo.z);
-    // One order, then fight: re-issuing a move every few seconds would cancel the army's attacks.
-    bot.move(army(), hold.x, hold.z);
-    const encuentro = runUntil('a3_encuentro', 150);
-    // The ring is done: pull the wounded army back instead of leaving it in the melee.
-    bot.move(army(), tambo.x, tambo.z);
-    bot.run(15);
-    if (bot.state('a3_encuentro') !== 'completed')
-      return { failedAt: 'a3_encuentro', pop: g.players[0].populationUsed };
-    // Matahua: the army keeps Sinchi Roca's huarachico, then the store reads the land with Mama Huaco's staffs.
+    // Act III: Matahua, Ayar Auca's flight, the two staffs and the three ayllus of the valley.
     const matahua = point('a3_huarachico');
-    const stragglers = () =>
-      [...g.units.values()].filter(
-        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - matahua.x, u.pos.z - matahua.z) < 30,
-      ) as any[];
-    // A slinger of the encounter may linger on the ring beside Matahua: the army clears it first.
-    for (let i = 0; i < 20 && stragglers().length; i++) {
-      order(army(), { kind: 'attack', entityId: stragglers()[0].id });
-      bot.run(3);
-    }
-    bot.move(army(), matahua.x, matahua.z);
-    const huarachico = runUntil('a3_huarachico', 120);
-    bot.research('ayar_varas');
-    const varas = runUntil('a3_varas', 90, () => {
-      if (!g.players[0].techs.has('ayar_varas')) bot.research('ayar_varas');
-    });
-    // From Matahua the army escorts the families down to Huanaypata and on to the plaza.
-    bot.move(army(), points.huanaypata.x, points.huanaypata.z);
-    const huanaypata = runUntil(
-      'a3_huanaypata',
-      150,
-      () => bot.move(workers().slice(0, 3), points.huanaypata.x, points.huanaypata.z),
+    bot.move([...army(), ...tagged('mama_ocllo')], matahua.x, matahua.z);
+    const huarachico = runUntil('a3_huarachico', 240);
+    const stone = point('a3_auca');
+    bot.move(tagged('ayar_auca'), stone.x, stone.z);
+    const auca = runUntil('a3_auca', 200);
+    const colca = point('a3_vara_colca');
+    bot.move(tagged('mama_huaco'), colca.x, colca.z);
+    const varaColca = runUntil('a3_vara_colca', 120);
+    const vara = point('a3_vara_huanay');
+    bot.move(army(), vara.x - 4, vara.z + 3);
+    bot.move(tagged('mama_huaco'), vara.x, vara.z);
+    const varaHuanay = runUntil('a3_vara_huanay', 120);
+    const huallasOut = foes(points.huanaypata, 20);
+    attackMove(army(), points.huanaypata.x, points.huanaypata.z);
+    let sinceOrder = 0;
+    const huallas = runUntil(
+      'a3_huallas',
+      240,
+      () => {
+        sinceOrder += 3;
+        if (sinceOrder < 24) return;
+        sinceOrder = 0;
+        attackMove(army(), points.huanaypata.x, points.huanaypata.z);
+      },
       3,
     );
+    if (huallas !== 'completed')
+      return { failedAt: 'a3_huallas', huallasOut, foes: foes(points.huanaypata, 20), army: army().length };
+    // Copalimayta comes out as Manco advances: back to Huanaypata, and hold it.
+    const armyAfterHuallas = army().length;
+    const avancePoint = point('a3_avance');
+    bot.move(army(), avancePoint.x, avancePoint.z);
+    const avance = runUntil('a3_avance', 90);
+    const sortie = foes(points.sauaseray, 40);
+    attackMove(army(), points.huanaypata.x, points.huanaypata.z);
+    const resiste = runUntil('a3_resiste', 300);
+    if (resiste !== 'completed')
+      return { failedAt: 'a3_resiste', sortie, armyAfterHuallas, army: army().length, ended: bot.ended() };
+    // The months at Huanaypata: the families come down, a store, a barracks, two houses and more warriors.
+    const camp = { x: points.huanaypata.x - 10, z: points.huanaypata.z + 12 };
+    bot.move(workers(), camp.x, camp.z);
+    bot.run(60);
+    raise('mill', camp.x, camp.z);
+    stockUp('wood', 160, 300, camp);
+    const barracks = raise('barracks', camp.x - 8, camp.z + 6);
+    const cuartel = runUntil('a3_cuartel', 20);
+    stockUp('wood', 80, 300, camp);
+    raise('house', camp.x + 8, camp.z + 8);
+    stockUp('wood', 40, 300, camp);
+    raise('house', camp.x - 2, camp.z + 14);
+    // Two fields at Huanaypata feed the host from here on: two families stay on them.
+    stockUp('wood', 20, 200, camp);
+    for (const at of [
+      [camp.x + 4, camp.z - 4],
+      [camp.x + 12, camp.z + 2],
+    ] as const) {
+      const field = raise('farm', at[0], at[1]);
+      if (field) fields.push(field);
+    }
+    // Half the families cut timber, the rest work the fields: warriors cost both.
+    const tend = (near: { x: number; z: number } = camp) => {
+      const all = workerUnits();
+      const cutters = all.slice(0, Math.ceil(all.length / 2));
+      for (const u of cutters) {
+        const node = g.resourceNodes.get(u.orderQueue[0]?.entityId);
+        if (u.orderQueue[0]?.kind === 'gather' && node?.resource === 'wood') continue;
+        const tree = ([...g.resourceNodes.values()] as any[])
+          .filter((n) => !n.dead && !n.depleted && n.resource === 'wood')
+          .sort(
+            (p, q) => Math.hypot(p.pos.x - near.x, p.pos.z - near.z) - Math.hypot(q.pos.x - near.x, q.pos.z - near.z),
+          )[0];
+        if (tree) order([u.id], { kind: 'gather', entityId: tree.id });
+      }
+      mine('food', near);
+    };
+    tend();
+    const casas = runUntil('a3_chacras', 20);
+    let trained = 0;
+    for (let i = 0; i < 80 && army().length < 14 && !bot.ended(); i++) {
+      tend();
+      mine('food', camp);
+      if (barracks && g.executeCommand({ kind: 'train', buildingId: (barracks as any).id, unit: 'soldier' }, false))
+        trained++;
+      bot.run(6);
+    }
+    const host = army().length;
+    const guard = foes(points.sauaseray, 24);
+    // Ayar Manco waits at Huanaypata, wounded from the first clash, until the guard is beaten.
+    const fighters = () => army().filter((id: number) => !tagged('manco_capac').includes(id));
+    bot.move(fighters(), camp.x + 6, camp.z - 6);
+    bot.run(20);
+    attackMove(fighters(), points.sauaseray.x, points.sauaseray.z);
+    sinceOrder = 0;
+    const sauaseray = runUntil(
+      'a3_sauaseray',
+      360,
+      () => {
+        sinceOrder += 3;
+        if (sinceOrder < 24) return;
+        sinceOrder = 0;
+        if (foes(points.sauaseray, 20) > 0) attackMove(fighters(), points.sauaseray.x, points.sauaseray.z);
+        else bot.move(tagged('manco_capac'), points.sauaseray.x, points.sauaseray.z);
+      },
+      3,
+    );
+    if (sauaseray !== 'completed')
+      return {
+        failedAt: 'a3_sauaseray',
+        cuartel,
+        casas,
+        host,
+        trained,
+        guard,
+        left: foes(points.sauaseray, 24),
+        army: army().length,
+        ended: bot.ended(),
+        won: bot.won(),
+        res: res(),
+      };
 
-    // Act IV: trace Inticancha, stock the communal deposit and raise the four canchas.
+    // Act IV: trace Inticancha with Ayar Manco, stock the communal deposit and raise the four canchas.
     const plaza = point('a4_traza');
-    bot.move(army(), plaza.x - 10, plaza.z - 8);
-    const traza = runUntil('a4_traza', 120, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
+    // The warriors go back to guard Huanaypata, where the alcabizas will strike; Ayar Manco founds.
+    bot.move(fighters(), camp.x + 2, camp.z - 2);
+    bot.move(tagged('manco_capac'), plaza.x + 2, plaza.z + 2);
+    const traza = runUntil('a4_traza', 180, () => bot.move(workers().slice(0, 2), plaza.x, plaza.z));
     phases.traza = g.sitePhase;
-    if (traza !== 'completed')
-      return { failedAt: 'a4_traza', traza, huanaypata, encuentro, workers: workers().length, res: res() };
+    if (traza !== 'completed') return { failedAt: 'a4_traza', traza, sauaseray, workers: workers().length, res: res() };
+    // The barracks and the warriors spent the timber: gather the second store's share at the camp first.
+    stockUp('wood', 80, 240, camp);
     raise('mill', plaza.x + 20, plaza.z + 14);
-    const food = stockUp('food', 300, 420, { x: plaza.x + 20, z: plaza.z + 14 });
-    const wood = stockUp('wood', 280, 420, { x: plaza.x + 20, z: plaza.z + 14 });
+    // Copalimayta's people sow beside the new store.
+    for (const at of [
+      [plaza.x + 26, plaza.z + 20],
+      [plaza.x + 14, plaza.z + 22],
+    ] as const) {
+      const field = raise('farm', at[0], at[1]);
+      if (field) fields.push(field);
+    }
+    tend({ x: plaza.x + 20, z: plaza.z + 14 });
+    const food = stockUp('food', 200, 420, { x: plaza.x + 20, z: plaza.z + 14 });
+    const wood = stockUp('wood', 140, 420, { x: plaza.x + 20, z: plaza.z + 14 });
     const acopio = runUntil('a4_acopio', 30, () => bot.move(workers(), plaza.x, plaza.z));
     if (acopio !== 'completed')
       return {
@@ -653,9 +784,48 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
 
     // Act V: take the acequia, open its gate and irrigate the new fields.
     const intake = points.intake;
-    // Anyone can take the canal head: it is a place, not a kill count.
-    bot.move([...army(), ...workers()], intake.x, intake.z);
-    const toma = runUntil('a5_toma', 150);
+    // The alcabizas guard their water: the army clears the intake.
+    // The valley fights thinned the party: arm more warriors at the barracks before going for the water.
+    const fightersBefore = fighters().length;
+    // The families gather beside Inticancha, away from the alcabizas' guard at the intake.
+    const safe = { x: plaza.x + 20, z: plaza.z + 14 };
+    for (let i = 0; i < 80 && fighters().length < 11 && !bot.ended(); i++) {
+      tend(safe);
+      if (barracks && !(barracks as any).dead)
+        g.executeCommand({ kind: 'train', buildingId: (barracks as any).id, unit: 'soldier' }, false);
+      bot.run(6);
+    }
+    bot.move(fighters(), plaza.x - 12, plaza.z + 10);
+    bot.run(25);
+    const intakeGuard = foes(intake, 18);
+    attackMove(fighters(), intake.x, intake.z);
+    sinceOrder = 0;
+    const toma = runUntil(
+      'a5_toma',
+      300,
+      () => {
+        sinceOrder += 3;
+        if (sinceOrder < 24) return;
+        sinceOrder = 0;
+        if (foes(intake, 18) > 0) attackMove(fighters(), intake.x, intake.z);
+        else bot.move(fighters().slice(0, 2), intake.x, intake.z);
+      },
+      3,
+    );
+    if (toma !== 'completed')
+      return {
+        failedAt: 'a5_toma',
+        fightersBefore,
+        fighters: fighters().length,
+        intakeGuard,
+        left: foes(intake, 18),
+        army: army().length,
+        marks,
+        ended: bot.ended(),
+        won: bot.won(),
+        y,
+        res: res(),
+      };
     clickHeritage('tambotoco_acequia', 'Abrir compuerta');
     const acequia = runUntil('a5_acequia', 10);
     // The andenes are learned in the store before the irrigated field goes up.
@@ -665,9 +835,14 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     const andenes = runUntil('a4_andenes', 90, () => {
       if (!g.players[0].techs.has('killke_andenes')) bot.research('killke_andenes');
     });
+    // The andén's own maize: the warriors armed for the water ate the store's.
+    tend(safe);
+    stockUp('food', 110, 420, safe);
+    stockUp('wood', 20, 200, safe);
     bot.move(workers(), points.outlet.x, points.outlet.z);
     bot.run(12);
     const farm = raise('farm', points.outlet.x + 2.5, points.outlet.z);
+    if (!farm) return { failedAt: 'a5_riego', res: res(), workers: workers().length };
     const wetYield = (farm as any)?.terrainYield ?? 0;
     // Close the gate and back: the yield must follow the water, not only the terrain.
     if (g.isCanalOpen()) g.toggleCanal();
@@ -676,7 +851,7 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     const farmYield = wetYield - dryYield;
     const riego = runUntil('a5_riego', 200, () => bot.move(workers(), points.outlet.x, points.outlet.z));
     // The first sowing on the watered field, then Inticancha in use.
-    stockUp('food', 40, 150, { x: points.outlet.x, z: points.outlet.z });
+    stockUp('food', 40, 150, safe);
     const siembra = runUntil('a4_siembra', 120, () => bot.move(workers(), points.outlet.x, points.outlet.z));
     const enUso = runUntil('a4_en_uso', 60);
     bot.run(3);
@@ -685,12 +860,30 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
       campamento,
       caza,
       tamboDone,
+      haysquisro,
+      cachi,
+      cachiGone,
+      cachiAttack,
+      slingAttack,
       huanacaure,
+      uchu,
       ofrenda,
-      encuentro,
       huarachico,
-      varas,
-      huanaypata,
+      auca,
+      varaColca,
+      varaHuanay,
+      huallasOut,
+      huallas,
+      avance,
+      sortie,
+      resiste,
+      cuartel,
+      casas,
+      trained,
+      host,
+      guard,
+      sauaseray,
+      intakeGuard,
       traza,
       acopio,
       q,
@@ -720,10 +913,24 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
   expect(out.phases.tambo, 'the tambo stands after the work turn').toBe('tambo');
   expect(out.huanacaure, why).toBe('completed');
   expect(out.ofrenda, why).toBe('completed');
-  expect(out.encuentro, why).toBe('completed');
+  expect(out.haysquisro, why).toBe('completed');
+  expect(out.cachi, why).toBe('completed');
+  expect(out.cachiGone, 'Ayar Cachi leaves the board at Capac Tocco').toBe(true);
+  expect(out.cachiAttack, 'Ayar Cachi hits harder than an ordinary slinger').toBeGreaterThan(out.slingAttack ?? 0);
+  expect(out.uchu, why).toBe('completed');
   expect(out.huarachico, why).toBe('completed');
-  expect(out.varas, why).toBe('completed');
-  expect(out.huanaypata, why).toBe('completed');
+  expect(out.auca, why).toBe('completed');
+  expect(out.varaColca, why).toBe('completed');
+  expect(out.varaHuanay, why).toBe('completed');
+  expect(out.huallasOut, 'the huallas come out to defend Huanaypata').toBeGreaterThan(0);
+  expect(out.huallas, why).toBe('completed');
+  expect(out.avance, why).toBe('completed');
+  expect(out.sortie, 'Copalimayta comes out with his people').toBeGreaterThan(0);
+  expect(out.resiste, why).toBe('completed');
+  expect(out.cuartel, why).toBe('completed');
+  expect(out.casas, why).toBe('completed');
+  expect(out.sauaseray, why).toBe('completed');
+  expect(out.intakeGuard, 'the alcabizas guard the intake').toBeGreaterThan(0);
   expect(out.traza, why).toBe('completed');
   expect(out.phases.traza, 'the plaza and plots are traced').toBe('inticancha');
   expect(out.acopio, why).toBe('completed');
@@ -738,8 +945,8 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
   expect(out.enUso, why).toBe('completed');
   expect(out.farmYield, 'the farm yield drops when the acequia closes').toBeGreaterThan(0);
   // Pacing lock: a bot plays faster than a person; a player should land in the 30-40 min target.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(12);
-  expect(out.minutes, why).toBeLessThanOrEqual(30);
+  expect(out.minutes, why).toBeGreaterThanOrEqual(14);
+  expect(out.minutes, why).toBeLessThanOrEqual(34);
   expect(out.won, why).toBe(true);
   expect(errors).toEqual([]);
 });
