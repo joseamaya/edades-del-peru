@@ -27,6 +27,13 @@ describe('advanceProduction', () => {
     expect(queue).toHaveLength(0);
   });
 
+  it('trains sooner with a civilization training bonus', () => {
+    const queue: ProductionItem[] = [{ unit: UnitKind.WORKER, progress: 0 }];
+    const rates = { era: Era.FORMATIVE, trainMultiplier: 1, trainingBonus: 0.1 };
+    advanceProduction(queue, trainTime * 0.91, rates, () => true);
+    expect(queue).toHaveLength(0);
+  });
+
   it('applies the building training multiplier', () => {
     const queue: ProductionItem[] = [{ unit: UnitKind.WORKER, progress: 0 }];
     advanceProduction(queue, trainTime / 2, { era: Era.FORMATIVE, trainMultiplier: 2, trainingBonus: 0 }, () => false);
