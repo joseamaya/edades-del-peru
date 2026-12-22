@@ -37,9 +37,9 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal; 89: Yahuar Pampa's clock, its four
  * columns and the open battle of Ichupampa; 90: Moche's shared water, El Niño rain, free workshops and sierra road;
  * 91: any of the host holds Huanacu-pampa's line; 92: Moche's caravan rescue and pacing, and the training
- * bonus that used to slow training down, and workers that keep apart at work, walking and idle).
+ * bonus that used to slow training down, and workers that keep apart at work, walking and idle; 93: people on foot walk faster and scouts slower in every mission).
  */
-export const REPLAY_VERSION = 92;
+export const REPLAY_VERSION = 93;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

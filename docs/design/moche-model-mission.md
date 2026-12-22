@@ -80,9 +80,8 @@ authored on a 192 m frame and stretched ×1.25 (`MOCHE_STRETCH`):
 - **Dry quebrada and Andean foothills** (south-east), the sierra route and the Recuay camp.
 
 Painted ground uses `MOCHE_GROUND` (beach sand, valley grass and dirt, Huacas terrace dirt, clay, foothills
-rock) sampled at 128 × 128 over 320 m. The worker crosses in ≈2:09 of game time (1:26 real): people on
-foot move at 1.035 (`unitSpeedByKind`) at a brisk walk (`briskWalk.ts`), a loaded worker keeps the 0.9 walk (`loadedPace`) and the scout runs at
-6 m per real second. The heightfield keeps 257 samples over the 320 m map.
+rock) sampled at 128 × 128 over 320 m. The worker crosses in ≈2:09 of game time (1:26 real): it
+follows the shared campaign walk ([`model-mission-pattern.md`](./model-mission-pattern.md) §3). The heightfield keeps 257 samples over the 320 m map.
 
 ## Site
 

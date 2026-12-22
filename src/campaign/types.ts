@@ -830,14 +830,11 @@ export interface MissionDef {
   timeOfDayValue?: number;
   startingEra: Era;
   /**
-   * Multiplier on every unit's base speed for campaign pacing (1 = the skirmish speeds). Caral, Chavín and
+   * Multiplier on every unit's base speed for campaign pacing (1 = the skirmish speeds); `campaignSpeed` adds the
+   * brisk walk of the people on foot. Caral, Chavín and
    * Yahuar Pampa use 0.9 on their 320 m maps so the transect reads as travel; every unit scales in proportion.
    */
   unitSpeedScale?: number;
-  /** Per-kind multiplier that replaces `unitSpeedScale` for those units. */
-  unitSpeedByKind?: Partial<Record<UnitKind, number>>;
-  /** Share of its speed a unit with a load keeps (1 = the load does not slow it). */
-  loadedPace?: number;
   /**
    * A larger crew raises a hold faster (diminishing returns, at most double) instead of the flat pace.
    * Off by default: each mission's pacing band is tuned, so only the ones designed for it opt in.
