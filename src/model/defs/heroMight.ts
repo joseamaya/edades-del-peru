@@ -9,14 +9,20 @@ export interface HeroMight {
 }
 
 /**
- * The Ayar whose strength the legend itself tells (Sarmiento, ch. XII–XIII): Ayar Cachi's sling brought down
- * hills, Mama Huaco fought at the front, and Ayar Manco led the ayllus to the end. The numbers are a game
- * abstraction of that; the other siblings stay ordinary units.
+ * Named characters the sources tell as fighters. The Ayar's strength is the legend's own (Sarmiento, ch.
+ * XII–XIII): Ayar Cachi's sling brought down hills, Mama Huaco fought at the front, and Ayar Manco led the ayllus
+ * to the end. The numbers are a game abstraction of that; the other siblings stay ordinary units.
  */
 const HERO_MIGHT: Readonly<Record<string, HeroMight>> = {
   ayar_cachi: { hp: 1.8, attack: 2.2 },
   mama_huaco: { hp: 2, attack: 1.8 },
   manco_capac: { hp: 2.5, attack: 1.3 },
+  // Yahuar Pampa (Sarmiento, ch. XXVII–XXVIII): Cusi Yupanqui charges the image in person, Chañan Curi Coca fights
+  // at Chocos-chacona, and the two Chanca sinchis lead their host. They have to stand in the front to be played.
+  cusi_yupanqui: { hp: 10, attack: 2 },
+  chanan_curi_coca: { hp: 2.5, attack: 1.6 },
+  asto_huaraca: { hp: 8, attack: 2 },
+  tomay_huaraca: { hp: 6, attack: 1.8 },
 };
 
 export function heroMight(tag: string | null | undefined): HeroMight | undefined {

@@ -3562,7 +3562,7 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
   expect(errors).toEqual([]);
 });
 
-test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupampa and the depot rebuild', async ({
+test('plays m5 Yahuar Pampa in four acts: the clock, the four columns, Ichupampa, the spoils and the rebuild', async ({
   page,
 }) => {
   // The 320 m pilot map, the laboured pircas and the four acts take several minutes even with the bot.
@@ -3632,9 +3632,6 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
       marks[objectiveId] = Math.round(bot.time());
       return bot.state(objectiveId);
     };
-    // A step only runs when the previous act actually finished: a failed run reports instead of spinning.
-    const next = (ok: boolean, id: string, cap: number, each?: () => void, step = 2) =>
-      ok ? runUntil(id, cap, each, step) : 'pendiente';
     const stockUp = (resource: string, amount: number, cap: number) => {
       let wait = 0;
       while (res()[resource] < amount && wait < cap && !bot.ended()) {
@@ -3649,20 +3646,36 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
         (b) => b.owner === 0 && b.kind === kind && !b.dead && Math.hypot(b.pos.x - x, b.pos.z - z) < 2,
       );
     const phases: Record<string, string> = { start: g.sitePhase };
-    // Read before Act I: the assault must not open until the pircas and the gate stand.
+    const tagged = (tag: string) => [...g.units.values()].filter((u: any) => u.tag === tag && !u.dead) as any[];
+    const order = (list: number[], kind: string, x: number, z: number) =>
+      list.length &&
+      g.executeCommand({ kind: 'order', unitIds: list, order: { kind, target: { x, z } }, clear: true }, false);
+    const everyone = () => [...(cusi() ? [cusi().id] : []), ...army()];
+    const census = () => ({
+      army: army().length,
+      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
+      cusi: cusi() ? Math.round((100 * cusi().hp) / cusi().maxHp) : 0,
+    });
+    const log: Record<string, ReturnType<typeof census>> = {};
+    // Every act needs the one before: a failed run reports where it stopped instead of spinning.
+    let alive = true;
+    const go = (id: string, cap: number, each?: () => void, step = 4) => {
+      const result = alive ? runUntil(id, cap, each, step) : 'pendiente';
+      log[id] = census();
+      if (result !== 'completed') alive = false;
+      return result;
+    };
+    // Read before Act I: the assault must not open before the clock.
     const defendBefore = bot.state('obj_defend');
 
-    // Act I: walk the Carmenca spur, then cover every marked post and leave a gate in the gap.
+    // Act I: walk the Carmenca spur, close the line, leave a gate and dig the pits with the time left.
     const carmenca = point('a1_carmenca');
-    bot.move(
-      ids([...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker').slice(0, 2)),
-      carmenca.x,
-      carmenca.z,
-    );
-    const recon = runUntil('a1_carmenca', 90, () => quarry(workers), 5);
-    const pircaDef = m.def.objectives.find((o: any) => o.id === 'a1_pircas');
-    const nodes = pircaDef.nodes.map((n: any) => g.resolveMissionPoint(n)) as { x: number; z: number }[];
-    const stoneI = stockUp('stone', nodes.length * 10 + 20, 300);
+    bot.move(army().slice(0, 2), carmenca.x, carmenca.z);
+    go('a1_carmenca', 90, () => quarry(workers));
+    const nodes = m.def.objectives
+      .find((o: any) => o.id === 'a1_pircas')
+      .nodes.map((n: any) => g.resolveMissionPoint(n)) as { x: number; z: number }[];
+    const stoneI = stockUp('stone', nodes.length * 10 + 25, 150);
     const sites: any[] = [];
     for (const node of nodes) {
       if (!g.executeCommand({ kind: 'place', building: 'wall', x: node.x, z: node.z }, false)) continue;
@@ -3680,167 +3693,123 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
         false,
       ),
     );
-    const pircas = runUntil('a1_pircas', 240);
-    const acceso = runUntil('a1_acceso', 150);
-    phases.pircas = g.sitePhase;
-
-    // Act II: Carmenca, then the west road, then the allies' counterattack back at Carmenca.
-    // The prince is kept out of the battle line: he is the defeat condition, not a fighter.
-    const prince = cusi();
-    if (prince) bot.move([prince.id], 282, 160);
-    const hold = (x: number, z: number) => {
-      bot.move(army(), x, z);
+    go('a1_pircas', 150);
+    go('a1_acceso', 90);
+    const pits = point('a1_hoyos');
+    go('a1_hoyos', 90, () => bot.move(ids(workers).slice(0, 4), pits.x, pits.z));
+    const clockAt = Math.round(bot.time());
+    go('a1_plazo', 300, () => {
       quarry(workers);
-    };
-    const defend = runUntil('obj_defend', 150, () => hold(carmenca.x, carmenca.z), 10);
-    const oeste = runUntil('a2_oeste', 120, () => hold(181, 206), 10);
-    const cerros = runUntil(
-      'a2_cerros',
-      300,
-      () => {
-        const alive = army();
-        if (alive.length)
-          g.executeCommand(
-            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: carmenca }, clear: true },
-            false,
-          );
-        quarry(workers);
-      },
-      10,
-    );
-    const killBefore = bot.state('obj_kill');
-
-    // Act III: march to the height, assault the camp (its centre is inside the pucará), open the route.
-    const marchPoint = point('a3_marcha');
-    const march = runUntil('a3_marcha', 150, () => bot.move(army(), marchPoint.x, marchPoint.z), 10);
-    const census = () => ({
-      army: army().length,
-      foes: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
-      centreHp: Math.round(enemy.hp),
+      bot.move(everyone(), carmenca.x + 18, carmenca.z + 14);
     });
-    const before = census();
-    // Attack-move into the camp; once enough men stand inside, strike the centre itself.
-    const kill = runUntil(
-      'obj_kill',
-      420,
-      () => {
-        const alive = army();
-        if (!alive.length || enemy.dead) return;
-        const near = alive.filter((id: number) => {
-          const u = g.units.get(id);
-          return u && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 14;
-        });
-        if (near.length >= 5)
-          g.executeCommand(
-            { kind: 'order', unitIds: near, order: { kind: 'attack', entityId: enemy.id }, clear: true },
-            false,
-          );
-        else
-          g.executeCommand(
-            { kind: 'order', unitIds: alive, order: { kind: 'attack_move', target: enemy.pos }, clear: true },
-            false,
-          );
-        quarry(workers);
-      },
-      10,
-    );
-    const after = census();
-    const camp = {
-      inside: [...g.units.values()].filter(
-        (u: any) => u.owner === 0 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 16,
-      ).length,
-      foesInside: [...g.units.values()].filter(
-        (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemy.pos.x, u.pos.z - enemy.pos.z) < 16,
-      ).length,
-    };
-    const rutaPoint = point('a3_ruta');
-    const ruta = next(kill === 'completed', 'a3_ruta', 180, () => bot.move(army(), rutaPoint.x, rutaPoint.z), 10);
+    phases.assault = g.sitePhase;
+    const start = census();
 
-    // Act IV: dismantle the old Inticancha, raise the depot, stock it, then three work turns from its card.
+    // Act II: split the army over the columns still pressing; the prince keeps to the first, and is pulled out of
+    // the line when he is badly hurt.
+    const fronts: [string, number, number][] = [
+      ['columna_carmenca', carmenca.x + 8, carmenca.z + 8],
+      ['columna_oeste', 180, 200],
+      ['columna_sur', 184, 230],
+    ];
+    const fight = () => {
+      const live = fronts.filter(([tag]) => tagged(tag).some((u) => !u.routed));
+      const men = army();
+      live.forEach(([, x, z], i) =>
+        order(
+          men.filter((_: number, k: number) => k % live.length === i),
+          'attack_move',
+          x,
+          z,
+        ),
+      );
+      const prince = cusi();
+      if (!prince || !live.length) return;
+      if (prince.hp < prince.maxHp * 0.35) bot.move([prince.id], 225, 200);
+      else order([prince.id], 'attack_move', live[0][1], live[0][2]);
+    };
+    go('obj_defend', 300, fight);
+    go('a2_oeste', 240, fight);
+    go('a2_sur', 240, fight);
+    const defended = census();
+    bot.move(everyone(), 184, 200);
+    bot.run(20);
+    const image = point('a2_imagen');
+    go('a2_carga', 120, () => order(everyone(), 'attack_move', image.x, image.z));
+    go('a2_imagen', 150, () => {
+      order(army(), 'attack_move', image.x, image.z);
+      if (cusi()) bot.move([cusi().id], image.x + 3, image.z);
+    });
+    const killBefore = bot.state('obj_kill');
+    go('a2_huida', 30);
+
+    // Act III: gather the army, then Tomay Huaraca's wing before Asto Huaraca.
+    const marchPoint = point('a3_marcha');
+    go('a3_marcha', 150, () => bot.move(everyone(), marchPoint.x + 4, marchPoint.z));
+    bot.run(20);
+    const before = census();
+    const chase = (tag: string) => () => {
+      const target = tagged(tag)[0];
+      if (target) order(everyone(), 'attack_move', target.pos.x, target.pos.z);
+    };
+    go('a3_tomay', 240, chase('tomay_huaraca'));
+    go('obj_kill', 300, chase('asto_huaraca'));
+    const after = census();
+    const rutaPoint = point('a3_ruta');
+    go('a3_ruta', 180, () => order(army(), 'attack_move', rutaPoint.x, rutaPoint.z));
+
+    // Act IV: the spoils to Viracocha, back to the city with a rear guard, the fringe; then the works.
+    const spoils = point('a4_despojos');
+    go('a4_despojos', 260, () => bot.move(everyone(), spoils.x, spoils.z));
+    const gate = point('a4_retorno');
+    const urco = tagged('gente_urco').length;
+    go('a4_retorno', 200, () => {
+      if (cusi()) bot.move([cusi().id, ...army().slice(0, 4)], gate.x, gate.z);
+      order(army().slice(4), 'attack_move', spoils.x, spoils.z);
+      quarry(workers);
+    });
+    const teamsBefore = g.players[1].team;
+    go('a4_borla', 100, () => bot.move(everyone().slice(0, 6), gate.x, gate.z));
+    bot.run(1);
+    phases.borla = g.sitePhase;
+    const truce = { before: teamsBefore === g.players[0].team, after: g.players[1].team === g.players[0].team };
     workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead);
-    const gate = point('a4_desmonte');
-    const desmonte = next(ruta === 'completed', 'a4_desmonte', 150, () =>
-      bot.move(ids(workers).slice(0, 3), gate.x, gate.z),
-    );
-    phases.desmonte = g.sitePhase;
     const depotPoint = point('a4_deposito');
-    if (
-      desmonte === 'completed' &&
-      g.executeCommand({ kind: 'place', building: 'mill', x: depotPoint.x, z: depotPoint.z }, false)
-    ) {
+    if (alive && g.executeCommand({ kind: 'place', building: 'mill', x: depotPoint.x, z: depotPoint.z }, false)) {
       const depot = nearest('mill', depotPoint.x, depotPoint.z);
       if (depot) bot.build(ids(workers), depot.id);
     }
-    const deposito = next(desmonte === 'completed', 'a4_deposito', 180, () => quarry(workers));
-    const needs = m.def.objectives.find((o: any) => o.id === 'a4_acopio').stockpile;
-    const stoneIV = deposito === 'completed' ? stockUp('stone', needs.stone, 900) : { wait: 0, have: 0 };
-    const acopio = next(deposito === 'completed', 'a4_acopio', 90);
-    const works: Record<string, string> = {};
-    const workLog: Record<string, unknown> = {};
-    for (const id of ['a4_muros', 'a4_recintos', 'a4_casa']) {
-      if (acopio !== 'completed') {
-        works[id] = 'pendiente';
-        continue;
-      }
-      // The project is started once from the card; the following phases chain from the previous turn.
-      if (id === 'a4_muros') {
-        let wait = 0;
-        while (wait < 150) {
-          const call = m.callableAt('cusco_inticancha').find((c: any) => c.def.id === id);
-          if (call?.ready && m.activateObjective(id)) break;
-          bot.run(2);
-          wait += 2;
-        }
-      }
-      const t0 = bot.time();
-      works[id] = runUntil(id, 180, () => bot.move(ids(workers), gate.x, gate.z), 5);
-      const near = workers.filter((w: any) => !w.dead && Math.hypot(w.pos.x - gate.x, w.pos.z - gate.z) < 10).length;
-      workLog[id] = {
-        seconds: Math.round(bot.time() - t0),
-        near,
-        workers: workers.filter((w: any) => !w.dead).length,
-        res: { ...res() },
-      };
+    go('a4_deposito', 180);
+    go('a4_acopio', 600, () => quarry(workers));
+    for (let wait = 0; alive && wait < 150; wait += 2) {
+      const call = m.callableAt('cusco_inticancha').find((c: any) => c.def.id === 'a4_muros');
+      if (call?.ready && m.activateObjective('a4_muros')) break;
       bot.run(2);
     }
-    phases.obra = g.sitePhase;
+    go('a4_muros', 180, () => bot.move(ids(workers), gate.x, gate.z));
+    go('a4_recintos', 180, () => bot.move(ids(workers), gate.x, gate.z));
+    bot.run(1);
+    phases.recintos = g.sitePhase;
     const court = point('a4_plaza');
-    const plaza = next(
-      works.a4_casa === 'completed',
-      'a4_plaza',
-      120,
-      () =>
-        bot.move(ids([...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead)).slice(0, 6), court.x, court.z),
-      5,
-    );
+    go('a4_plaza', 120, () => bot.move(everyone().slice(0, 7), court.x, court.z));
+    phases.end = g.sitePhase;
     bot.run(3);
     return {
       setup: true,
-      before,
-      after,
-      recon,
       stoneI,
       sites: sites.length,
-      pircas,
-      acceso,
       defendBefore,
-      defend,
-      oeste,
-      cerros,
       killBefore,
-      march,
-      kill,
-      camp,
-      ruta,
-      desmonte,
-      deposito,
-      acopio,
-      stoneIV,
-      works,
-      workLog,
-      plaza,
+      clockAt,
+      start,
+      defended,
+      before,
+      after,
+      urco,
+      truce,
       phases,
       marks,
+      log,
       minutes: Math.round(bot.time() / 6) / 10,
       mapSize: g.settings.mapSize,
       site: g.siteDef?.id,
@@ -3850,31 +3819,31 @@ test('plays m5 Yahuar Pampa in four acts: the pirca posts, the defence, Ichupamp
   });
   const why = JSON.stringify(out);
   expect(out.setup, why).toBe(true);
-  expect(out.recon, why).toBe('completed');
-  expect(out.sites, 'every post and the gate were placed').toBe(7);
-  expect(out.pircas, why).toBe('completed');
-  expect(out.acceso, why).toBe('completed');
-  expect(out.phases?.pircas, 'the stone heap gives way once the pircas stand').toBe('defences');
-  expect(out.defendBefore, 'the assault waits for the gate').toBe('pendiente');
-  expect(out.defend, why).toBe('completed');
-  expect(out.oeste, why).toBe('completed');
-  expect(out.cerros, why).toBe('completed');
-  expect(out.killBefore, 'the counterattack waits for the defence').toBe('pendiente');
-  expect(out.march, why).toBe('completed');
-  expect(out.kill, why).toBe('completed');
-  expect(out.ruta, why).toBe('completed');
-  expect(out.objectives?.obj_cusi, why).not.toBe('failed');
-  expect(out.desmonte, why).toBe('completed');
-  expect(out.phases?.desmonte, 'the old Inticancha comes down and the plan is left').toBe('desmonte');
-  expect(out.deposito, why).toBe('completed');
-  expect(out.acopio, why).toBe('completed');
-  for (const id of ['a4_muros', 'a4_recintos', 'a4_casa']) expect(out.works?.[id], why).toBe('completed');
-  expect(out.phases?.obra, 'the House of the Sun stands').toBe('coricancha');
-  expect(out.plaza, why).toBe('completed');
-  // Pacing lock: the four acts take the bot a long stretch of simulated time (a player, slower, lands later).
-  // The bot lands at 8.1–8.5 min, and at 7.3–7.7 when the Act II assault breaks early and the stone is already
-  // stocked before Act IV; every act still played. The floor catches an act that stops asking for anything.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(7);
+  expect(out.sites, 'every post and the gate were placed').toBe(5);
+  expect(out.defendBefore, 'the assault waits for the clock').toBe('pendiente');
+  expect(out.killBefore, 'Ichupampa waits for the image').toBe('pendiente');
+  // Everything but the preparations and visits this bot leaves out.
+  const skipped = ['a1_alas', 'a1_tierras', 'a1_listo', 'a1_inticancha', 'a3_reconocer', 'a4_recorrido'];
+  const recruits = 'a3_paso_refuerzo';
+  for (const [id, state] of Object.entries(out.objectives ?? {})) {
+    if (!skipped.includes(id) && id !== recruits) expect(state, `${id}: ${why}`).toBe('completed');
+  }
+  expect(out.clockAt, 'the line and the pits fit in the preparation').toBeLessThan(270);
+  // The assault is a battle, not a clock: it costs men, and the defenders are outnumbered when it opens.
+  expect(out.start!.foes, why).toBeGreaterThan(out.start!.army);
+  expect(out.defended!.army, 'the defence costs men').toBeLessThan(out.start!.army);
+  expect(out.after!.army, 'Ichupampa costs men').toBeLessThan(out.before!.army);
+  expect(out.urco, "Urco's men dispute the way back").toBeGreaterThan(0);
+  expect(out.truce, 'the Chancas make peace with the fringe, not before').toEqual({ before: false, after: true });
+  expect(out.phases, why).toEqual({
+    start: 'killke',
+    assault: 'defences',
+    borla: 'desmonte',
+    recintos: 'recintos',
+    end: 'coricancha',
+  });
+  // Pacing lock: the headless strategies land between 9.9 (assault called early) and 12.4 minutes.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
   expect(out.minutes, why).toBeLessThanOrEqual(25);
   expect(out.mapSize, 'the model mission runs on the 320 m pilot map').toBe(320);
   expect(out.site).toBe('chanca_site');

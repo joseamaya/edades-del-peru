@@ -1503,11 +1503,13 @@ export class HUD {
     const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
     const openChoice = (row: (typeof rows)[number]): boolean =>
       row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
-    // Never folded away: a goal against the clock (its countdown has to be read) and the roads of an open
-    // choice.
-    const freshRows = current.filter(
-      (row) => row !== focusRow && (fresh(row) || row.progress?.secondsLeft !== undefined || openChoice(row)),
-    );
+    // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends), a goal with a deadline
+    // (both countdowns have to be read) and the roads of an open choice.
+    const ticking = (row: (typeof rows)[number]): boolean =>
+      row.state === 'activo' &&
+      row.progress !== null &&
+      (row.def.kind === 'defend' || row.def.kind === 'survive' || row.progress.secondsLeft !== undefined);
+    const freshRows = current.filter((row) => row !== focusRow && (fresh(row) || ticking(row) || openChoice(row)));
     const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
     // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
     // finished ones.

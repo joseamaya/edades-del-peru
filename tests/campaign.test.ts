@@ -787,8 +787,9 @@ describe('campaign educational content', () => {
     expect(m5Stills.every((image) => image.startsWith('media/chanca/cine-'))).toBe(true);
     expect(m5.epilogueImage).toContain('media/chanca/');
     const actTitles = m5.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toHaveLength(3);
-    expect(actTitles[2]).toContain('transforma el mundo');
+    // Acts II, III and IV, and the years that pass inside the last one.
+    expect(actTitles).toHaveLength(4);
+    expect(actTitles[3]).toContain('transforma el mundo');
     expect(m5.objectives.find((o) => o.id === 'a3_ruta')?.optional).toBeUndefined();
     const counterattack = m5.objectives.find((o) => o.id === 'obj_kill')!;
     expect(counterattack.hidden).toBe(true);
@@ -1011,12 +1012,15 @@ describe('campaign educational content', () => {
     }
   });
 
-  it('every objective and trigger entityTag is declared by a start/mark tag', () => {
+  it('every objective and trigger entityTag is declared by a start, mark or wave tag', () => {
     for (const mis of MISSIONS) {
       const declared = new Set<string>();
       for (const u of mis.start.units ?? []) if (u.tag) declared.add(u.tag);
       for (const b of mis.start.buildings ?? []) if (b.tag) declared.add(b.tag);
       for (const m of mis.mark ?? []) declared.add(m.tag);
+      for (const e of mis.triggers.flatMap((t) => t.effects)) {
+        if (e.type === 'wave') for (const u of e.units) if (u.tag) declared.add(u.tag);
+      }
       for (const o of mis.objectives) {
         if (o.entityTag) {
           expect(declared.has(o.entityTag), `${mis.id} objective ${o.id} references unknown tag ${o.entityTag}`).toBe(

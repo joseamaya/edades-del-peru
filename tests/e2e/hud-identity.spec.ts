@@ -16,11 +16,11 @@ test('the mission briefing shows commander portrait cards @smoke', async ({ page
     names: [...document.querySelectorAll('.ed-cmd-info b')].map((e) => e.textContent),
     stylized: document.querySelectorAll('.ed-cmd-info .ed-stylized').length,
   }));
-  expect(out.cards).toBe(2);
-  expect(out.portraits).toBe(2);
-  expect(out.names).toContain('Cusi Yupanqui');
-  // pre-Hispanic figures have no attested likeness: both cards are marked as such
-  expect(out.stylized).toBe(2);
+  expect(out.names).toEqual(['Cusi Yupanqui', 'Chañan Curi Coca', 'Asto Huaraca', 'Tomay Huaraca']);
+  expect(out.cards).toBe(4);
+  expect(out.portraits).toBe(4);
+  // pre-Hispanic figures have no attested likeness: every card is marked as such
+  expect(out.stylized).toBe(4);
 });
 
 test('a named dialogue speaker gets their portrait @smoke', async ({ page }) => {

@@ -176,7 +176,7 @@ historical context stays in the briefing, the chapter cards and the Codex.
   tutorial), `campaign-playtest.spec.ts` (real orders, no cheats) and `save-campaign.spec.ts` (the main
   gate and a branch gate, a partial adobe turn and the site phase round-trip).
   `campaign-completable.spec.ts` follows the shared contract.
-- `SAVE_VERSION` 46 rejects older m3 saves (their objectives are gone).
+- `SAVE_VERSION` 47 rejects older m3 saves (their objectives are gone).
 - Bench: `scripts/bench_scene.mjs` measures the opening and the huacas plaza; `yarn bench:check`.
 
 ## Pacing

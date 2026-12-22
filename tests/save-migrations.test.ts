@@ -305,8 +305,12 @@ describe('save migrations', () => {
     const controlV43 = snapshot(43);
     controlV43.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV43).status).toBe('migrated');
+    // Yahuar Pampa again: the clock, the columns to beat, the image and the open battle replace its goals.
+    const oldYahuarClock = snapshot(45);
+    oldYahuarClock.settings = { missionId: 'm5_yahuar_pampa' } as never;
+    expect(migrateSave(oldYahuarClock).status).toBe('too-old');
     // Moche's acts are rebuilt around the shared water, the El Niño rain, the free workshops and the sierra road.
-    const oldMocheRoad = snapshot(45);
+    const oldMocheRoad = snapshot(46);
     oldMocheRoad.settings = { missionId: 'm3_moche_recuay' } as never;
     expect(migrateSave(oldMocheRoad).status).toBe('too-old');
     const controlV45 = snapshot(45);

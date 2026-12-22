@@ -308,12 +308,19 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6b_guerra_civil') return null;
     return { ...save, version: 45 };
   },
-  // v45 → v46 rebuilds Moche's acts around the shared water, the El Niño rain, the three free workshops and
-  // the sierra road: its objectives are new.
+  // v45 → v46 redesigns Yahuar Pampa: a timed preparation, columns to beat, the image of Uscovilca, the open
+  // battle against the two sinchis and the spoils. Its objectives, tags and triggers are new.
   45: (save) => {
     const settings = save.settings as { missionId?: unknown } | undefined;
-    if (settings?.missionId === 'm3_moche_recuay') return null;
+    if (settings?.missionId === 'm5_yahuar_pampa') return null;
     return { ...save, version: 46 };
+  },
+  // v46 → v47 rebuilds Moche's acts around the shared water, the El Niño rain, the three free workshops and
+  // the sierra road: its objectives are new.
+  46: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay') return null;
+    return { ...save, version: 47 };
   },
 };
 
