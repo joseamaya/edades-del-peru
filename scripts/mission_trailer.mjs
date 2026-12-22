@@ -43,6 +43,8 @@ function resolveShot(mission, shot) {
 /**
  * `setup: { fishing: n, canal: true, drought: true, settle: seconds }` — player workers fish the n nearest
  * grounds, the canal gate opens, the drought event starts, then the simulation runs `settle` seconds.
+ * `cast`, `party`, `memoryAt` and `routAt` stage a legend: named characters on their marks and the mission's own
+ * effects at a second of the shot (Tambotoco).
  */
 async function applySetup(page, setup) {
   await page.evaluate((setup) => {
@@ -61,6 +63,90 @@ async function applySetup(page, setup) {
     }
     if (setup.canal && !g.canalOpen) g.toggleCanal();
     if (setup.drought) g.startEnvironmentalEvent('drought', true);
+    // `cast`: named characters (the mission's tagged units) take their marks: `{ tag, at, to, order, select }`.
+    const cast = [];
+    for (const c of setup.cast ?? []) {
+      const u = [...g.units.values()].find((x) => x.tag === c.tag && x.owner === 0 && !x.dead);
+      if (!u) throw new Error(`cast: ${c.tag} is not on the field`);
+      u.pos.x = c.at[0];
+      u.pos.z = c.at[1];
+      u.pos.y = g.terrain.getHeight(u.pos.x, u.pos.z);
+      u.clearOrders?.();
+      const to = c.to ?? c.at;
+      const face = c.face ?? to;
+      if (face[0] !== c.at[0] || face[1] !== c.at[1])
+        u.view?.setRotationY?.(Math.atan2(face[0] - c.at[0], face[1] - c.at[1]));
+      if (c.pace) u.moveSpeedLimit = c.pace;
+      if (c.to && c.order !== 'hold') order(u, { kind: c.order ?? 'move', target: { x: c.to[0], z: c.to[1] } });
+      if (c.select) cast.push(u.id);
+      if (c.immortal !== false) {
+        const prev = window.__hp;
+        window.__hp = () => {
+          prev?.();
+          if (!u.dead) u.hp = u.maxHp;
+        };
+      }
+    }
+    if (cast.length) g.selectUnits([...g.getSelectedUnits().map((u) => u.id), ...cast]);
+    // `party`: the rest of the people who left `from` wait at `to`, so a sibling's episode is theirs alone.
+    if (setup.party) {
+      const { from, to, radius = 30 } = setup.party;
+      const named = new Set((setup.cast ?? []).map((c) => c.tag));
+      for (const u of g.units.values()) {
+        if (u.owner !== 0 || u.dead || named.has(u.tag)) continue;
+        if (Math.hypot(u.pos.x - from[0], u.pos.z - from[1]) > radius) continue;
+        u.pos.x += to[0] - from[0];
+        u.pos.z += to[1] - from[1];
+        u.pos.y = g.terrain.getHeight(u.pos.x, u.pos.z);
+        u.clearOrders?.();
+        if (setup.party.face)
+          u.view?.setRotationY?.(Math.atan2(setup.party.face[0] - u.pos.x, setup.party.face[1] - u.pos.z));
+      }
+    }
+    // Timed beats, in seconds of the shot: the legend's own effects, applied the way the mission applies them.
+    // `memoryAt`: a sibling turns to stone (`{ tag, at }`, the mission's own `memory` effect).
+    // `routAt`: a body breaks and runs (`{ at, owner, near, radius, to }`, the mission's scripted rout).
+    const beats = [];
+    if (setup.memoryAt) {
+      const spec = setup.memoryAt;
+      const fx = g.mission.def.triggers
+        .flatMap((t) => t.effects)
+        .find((e) => e.type === 'memory' && e.tag === spec.tag);
+      if (!fx) throw new Error(`memoryAt: the mission has no memory of ${spec.tag}`);
+      beats.push([spec.at, () => g.mission.applyEffect(fx)]);
+    }
+    if (setup.routAt) {
+      const spec = setup.routAt;
+      beats.push([
+        spec.at,
+        () => {
+          const ids = [...g.units.values()]
+            .filter(
+              (u) =>
+                u.owner === spec.owner &&
+                !u.dead &&
+                Math.hypot(u.pos.x - spec.near[0], u.pos.z - spec.near[1]) <= spec.radius,
+            )
+            .map((u) => u.id);
+          g.mission.battleGroups.routTo(spec.owner, ids, { x: spec.to[0], z: spec.to[1] });
+        },
+      ]);
+    }
+    if (beats.length) {
+      const step = window.__step;
+      const from = window.__t;
+      window.__step = (n) => {
+        for (let i = 0; i < n; i++) {
+          step(1);
+          for (const beat of beats) {
+            if (!beat.done && window.__t - from >= beat[0]) {
+              beat.done = true;
+              beat[1]();
+            }
+          }
+        }
+      };
+    }
     if (setup.settle) window.__step(Math.round(setup.settle * 60));
   }, setup);
 }
@@ -99,6 +185,11 @@ async function main() {
               this.silhouettes.clear();
             };
           });
+        }
+        // A cinematic shot films with a free lens, but the terrain keeps its near detail around the game's own
+        // camera: park that camera on what the lens looks at, or a valley far from it films washed out.
+        if (!shot.hud && shot.look) {
+          await page.evaluate(([x, z]) => window.game.camera.moveTo(x, z, true), [shot.look[0][0], shot.look[0][2]]);
         }
         // `setup`: staging the shared lib does not cover (episode beats): fishing, the canal gate, the drought.
         if (shot.setup) await applySetup(page, shot.setup);
