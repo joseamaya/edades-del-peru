@@ -870,8 +870,11 @@ export class RuntimeController {
     const ctx = this.game.makeBuildContext(player);
     for (const u of this.game.units.values()) {
       if (u.owner !== player) continue;
+      const hp = u.hp;
       u.stats = getUnitStats(u.kind, p.era);
       u.maxHp = u.stats.hp;
+      u.hp = hp;
+      u.applyHeroMight(false);
       if (u.hp > u.maxHp) u.hp = u.maxHp;
       modernizeUnit(u, ctx);
       // reset multipliers before re-applying (avoids double counting)

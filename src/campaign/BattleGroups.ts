@@ -124,6 +124,21 @@ export class BattleGroups {
     this.bodies.push({ owner, ids: [...ids], start: ids.length, home: { ...home }, routedFor: null });
   }
 
+  /**
+   * Break these men by script: they run for `home` turning on no one, and rally there to hold it, as a wave
+   * broken by its losses does. They leave any body they marched with.
+   */
+  routTo(owner: number, ids: number[], home: { x: number; z: number }): void {
+    const alive = ids.map((id) => this.host.units.get(id)).filter((u): u is Unit => !!u && !u.dead);
+    if (alive.length === 0) return;
+    const gone = new Set(alive.map((u) => u.id));
+    for (const b of this.bodies) b.ids = b.ids.filter((id) => !gone.has(id));
+    this.bodies = this.bodies.filter((b) => b.ids.length > 0);
+    const body: WaveBodySave = { owner, ids: [...gone], start: gone.size, home: { ...home }, routedFor: null };
+    this.rout(body, alive);
+    this.bodies.push(body);
+  }
+
   /** Phase of the group that holds unit `id` (tests and the bench). */
   phaseOf(id: number): BattlePhase | null {
     for (const g of this.groups) if (g.members.some((m) => m.id === id)) return g.phase;

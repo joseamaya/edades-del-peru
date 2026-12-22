@@ -29,6 +29,7 @@ import { Order, OrderKind, OrderTarget, GatherAnchor } from '../core/types';
 import { angleDelta, angleTo, distance2D, clamp, facingRotation, lerp } from '../util/math';
 import { tradeIncomeForDistance } from '../game/market';
 import { commanderById } from '../model/defs/commanders';
+import { withHeroMight } from '../model/defs/heroMight';
 import { unitGenderFor, type PersonGender } from '../model/defs/people';
 import type { UnitSave } from '../game/saveTypes';
 import { fishingApproach, type ApproachOptions } from '../game/Pathfinding';
@@ -2481,9 +2482,28 @@ export class Unit {
     this.armorMultiplier = s.armorMultiplier;
     this.lastGather = s.lastGather ? { ...s.lastGather } : null;
     if (s.tag) this.tag = s.tag;
+    this.applyHeroMight(false);
     this.view?.setPosition(this.pos.x, this.pos.y, this.pos.z);
     this.view?.setFacing(this.yaw);
     if (this.view) this.view.setVisible(this.garrisonedIn === null);
     this.view?.updateHealth(this.hp / this.maxHp);
+  }
+
+  /** The stats object `applyHeroMight` produced, so it is never applied twice to the same stats. */
+  private mightyStats: UnitStats | null = null;
+
+  /**
+   * Give a named character the strength the legend tells of them (`heroMight`). Call once on freshly
+   * computed stats: when the unit is spawned (`heal`), restored from a save or re-equipped for a new era.
+   */
+  applyHeroMight(heal: boolean): void {
+    // Already applied to these stats: a second call must not compound the strength.
+    if (this.stats === this.mightyStats) return;
+    const stats = withHeroMight(this.stats, this.tag);
+    if (stats === this.stats) return;
+    this.mightyStats = stats;
+    this.stats = stats;
+    this.maxHp = stats.hp;
+    this.hp = heal ? this.maxHp : Math.min(this.hp, this.maxHp);
   }
 }

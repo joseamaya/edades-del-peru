@@ -586,7 +586,18 @@ export type TriggerEffect =
    * Retire a side's units: those within `radius` of `from` (all of them when `from` is omitted) march
    * to `pos`. A charge that breaks off, a sortie recalled behind the walls.
    */
-  | { type: 'withdraw'; owner: 0 | 1; pos: MissionPoint; from?: MissionPoint; radius?: number }
+  | {
+      type: 'withdraw';
+      owner: 0 | 1;
+      pos: MissionPoint;
+      from?: MissionPoint;
+      radius?: number;
+      /**
+       * The men break: they run turning on no one and rally at `pos` to hold it, as a wave broken by its
+       * losses does (Tambotoco's huallas flee their land; Copalimayta goes back to his hamlet).
+       */
+      rout?: boolean;
+    }
   /**
    * A one-shot area strike: damage every living unit of `owner` (default 1) inside the radius.
    * `unitKinds` narrows the victims (the pits break the horses, not the Inca infantry).
