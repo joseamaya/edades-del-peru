@@ -494,8 +494,12 @@ export class RuntimeController {
     if (!(amount > 0)) return;
     const p = this.game.players[owner];
     if (!p) return;
-    p.resources.silver += amount;
-    bus.emit('resources:changed', { player: owner, resources: { ...p.resources } });
+    // A living city's road pays in what its goods buy (`City.caravanArrived`), not by the distance walked.
+    const bartered = owner === 0 && x !== undefined && z !== undefined && this.game.mission?.city?.barters(x, z);
+    if (!bartered) {
+      p.resources.silver += amount;
+      bus.emit('resources:changed', { player: owner, resources: { ...p.resources } });
+    }
     // A caravan's arrival also unloads into an active supply goal (the network's goods).
     if (owner === 0 && x !== undefined && z !== undefined) this.game.mission?.caravanArrived(x, z, origin);
   }

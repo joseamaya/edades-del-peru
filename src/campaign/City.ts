@@ -49,6 +49,8 @@ export interface CityDef {
     radius: number;
     good: string;
     amount: number;
+    /** Pieces that never leave the store: the caravans only carry what the city can spare. */
+    reserve: number;
     gives: Partial<Resources>;
   };
 }
@@ -298,6 +300,16 @@ export class City {
     }
   }
 
+  /** On the city's own road goods are bartered, not sold: a trip pays only what its vessels buy. */
+  barters(x: number, z: number): boolean {
+    if (!this.active) return false;
+    const { from, to, radius } = this.def.route;
+    return [from, to].some((end) => {
+      const at = this.game.resolveMissionPoint(end);
+      return distance2D(x, z, at.x, at.z) <= radius;
+    });
+  }
+
   /** The player's market standing at one end of the road. */
   private marketAt(point: MissionPoint): Building | null {
     const at = this.game.resolveMissionPoint(point);
@@ -333,9 +345,10 @@ export class City {
 
   /** A caravan reached a market: at the far end it barters the valley's goods for the highland's. */
   caravanArrived(x: number, z: number): void {
-    const { to, radius, good, amount, gives } = this.def.route;
+    const { to, radius, good, amount, reserve, gives } = this.def.route;
     const at = this.game.resolveMissionPoint(to);
-    if (!this.active || distance2D(x, z, at.x, at.z) > radius || !this.spend({ [good]: amount })) return;
+    if (!this.active || distance2D(x, z, at.x, at.z) > radius) return;
+    if (this.stockOf(good) - amount < reserve || !this.spend({ [good]: amount })) return;
     this.game.runtime.adjustStock(0, gives);
     this.game.hud.showToast(t('city.toast.barter'), 'success');
   }
