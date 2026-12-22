@@ -182,6 +182,12 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'objectiveCompleted', objectiveId: 'a1_deposito' },
       },
       {
+        id: 'rescate',
+        text: 'Manda a los obreros a la cantera de arcilla y, mientras trabajan, selecciona a los guerreros y honderos de tu plaza y súbelos a la ruta de la sierra: hay que vencer a la partida que retiene la caravana. Si la escolta cae, levanta la Casa del guerrero y forma otra.',
+        gateObjective: 'a2_rescate',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_rescate' },
+      },
+      {
         id: 'arcilla',
         text: 'Las huacas son de adobe: extrae arcilla y tierra de la cantera marcada (el círculo dorado del mapa), no de canteras de piedra.',
         gateObjective: 'a2_arcilla',

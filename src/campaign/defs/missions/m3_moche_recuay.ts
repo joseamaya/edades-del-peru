@@ -75,6 +75,8 @@ const MOCHE_ENEMY_ANCHOR = { x: 0.82, z: 0.72 } as const;
 const MOCHE_FRONTIER = { x: 0.74, z: 0.66 } as const;
 // The exchange post stands on the route the player opened, where the valley's goods meet the highland's.
 const MOCHE_PUESTO = MOCHE_FRONTIER;
+// Where the band holds the caravan of Act II: on the road up, short of the frontier and far from the huacas.
+const MOCHE_RESCATE = { x: 0.68, z: 0.69 } as const;
 // The dry quebrada south of the route: the second band comes round by it, behind the post.
 const MOCHE_QUEBRADA = { x: 0.66, z: 0.84 } as const;
 // Open apron west of the Huaca del Sol, where the crews work instead of on the monument's own mass.
@@ -114,11 +116,11 @@ const MOCHE_SOL_SUMMIT_MATERIALS = { stone: 80, wood: 30 } as const;
 const MOCHE_RENOVATION_MATERIALS = { stone: 70, wood: 35 } as const;
 /** The project's materials, all in the Depósito before the works start. Game quantities, not a volume. */
 const MOCHE_WORKS_STOCK = { stone: 160, wood: 80, food: 120 } as const;
-/** The El Niño rain (Act II): how long the crews have, and what the yard loses if nobody covers it. */
-const MOCHE_RAIN_TIME = 100;
+/** The El Niño rain (Act II): game seconds the crews have, and what the yard loses if nobody covers it. */
+const MOCHE_RAIN_TIME = 130;
 // Staggered, so the loss of one is told before the next, and both before the sky clears.
-const MOCHE_GATE_DEADLINE = 80;
-const MOCHE_YARD_DEADLINE = 90;
+const MOCHE_GATE_DEADLINE = 110;
+const MOCHE_YARD_DEADLINE = 120;
 const MOCHE_RAIN_LOSS = { stone: -100, wood: -20 } as const;
 
 function mocheWorkTurn(materials: { stone?: number; wood?: number }, minUnits = 4) {
@@ -202,6 +204,8 @@ export const m3MocheRecuay: MissionDef = {
   map: { seed: 400, type: 'coast', size: MOCHE_MAP_SIZE },
   // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band (pattern §3).
   unitSpeedScale: 0.9,
+  // Extra hands shorten the works: spare workers are worth training.
+  crewSpeed: true,
   layout: {
     labels: [
       { text: 'Valle de Moche', ...MOCHE_BASE, kind: 'settlement' },
@@ -307,14 +311,15 @@ export const m3MocheRecuay: MissionDef = {
   startingResources: { food: 500, wood: 400, silver: 320, stone: 0 },
   start: {
     enemyOpeningUnits: false,
-    // A community that builds, not an army: only the opening crew (workers and the scout that finds the canal
-    // intake). The slingers and the first warriors come from the workshops; the Casa del guerrero trains the rest.
-    units: [],
+    // A community that builds, not an army: the opening crew (four workers and the scout that finds the canal
+    // intake) plus two more hands, so the water, the plots and the wood can go at once. The first escort comes
+    // with the caravan's call for help; the workshops and the Casa del guerrero give the rest.
+    units: [{ kind: UnitKind.WORKER, dx: 5, dz: 5, count: 2 }],
   },
   // The Recuay camp on the sierra route, beyond the frontier the player opens in Act IV.
   mark: [{ tag: 'campamento_recuay', kind: BuildingKind.CENTER, owner: 1 }],
   // A camp under pressure, not a skirmish player: no peasant economy behind the waves. Its own attacks
-  // stay off: Act IV's bands are the only combat, and they fight for the route, never for the huacas.
+  // stay off: the bands on the sierra road are the only combat, and they fight for the route, never for the huacas.
   enemy: { active: true, difficulty: 'normal', aggression: 0.6, economy: false, attacks: false },
   // The dossier lists Moche warriors and honderos: the bow is not part of this roster.
   allowedUnits: [
@@ -339,13 +344,13 @@ export const m3MocheRecuay: MissionDef = {
     BuildingKind.MARKET,
   ],
   // The valley develops act by act: houses, chacras and the Depósito from the start; the workshops when the
-  // city's craft quarter opens (Act III), all three at once so the player picks the order; the warrior house and
-  // the exchange plaza in the apogee (Act IV).
+  // city's craft quarter opens (Act III), all three at once so the player picks the order; the warrior house with
+  // the caravan's call for help (Act II), so a lost escort can be raised again; the exchange plaza in Act IV.
   buildingUnlocks: {
     [BuildingKind.SMELTER]: 'a3_taller_ceramica',
     [BuildingKind.SAWMILL]: 'a3_taller_textil',
     [BuildingKind.ARSENAL]: 'a3_taller_metal',
-    [BuildingKind.BARRACKS]: 'a4_casa_guerrero',
+    [BuildingKind.BARRACKS]: 'a2_rescate',
     [BuildingKind.MARKET]: 'a4_feria',
   },
   // The canal gate is the irrigation mechanic; the generic «Canal de Regadío» tech would duplicate it.
@@ -457,6 +462,19 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto I · Construye un Depósito para guardar la cosecha y los adobes',
     },
     // --- Act II: the adobe makers and the rain ---
+    {
+      // The mission's first fight, beside the works and not after them; listed first so the panel and the
+      // ground ring point at it. As in Act IV, the player goes up to it.
+      id: 'a2_rescate',
+      kind: 'reach',
+      pos: objectiveAt(MOCHE_RESCATE),
+      radius: mocheLength(16),
+      unitKind: UnitKind.SOLDIER,
+      clearEnemies: true,
+      hidden: true,
+      requires: 'a1_deposito',
+      title: 'Acto II · Sube con la escolta y libera la caravana detenida en la ruta de la sierra',
+    },
     {
       id: 'a2_arcilla',
       kind: 'gather',
@@ -979,8 +997,61 @@ export const m3MocheRecuay: MissionDef = {
           text: 'Las huacas se levantan con adobes de barro moldeados y secados al sol. Muchos llevan marcas de fabricante, que suelen leerse como la señal de los grupos que aportaban su trabajo. Extrae arcilla, prepara el barro y reúne los adobes para la obra.',
         },
         { type: 'explore', pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z }, radius: 40 },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [
+            { kind: UnitKind.MOCHE_WARRIOR, count: 4 },
+            { kind: UnitKind.MUSKETEER, count: 2 },
+          ],
+          pos: objectiveAt(MOCHE_BASE),
+          radius: 5,
+        },
+        // The band takes its post on the road well before the escort can climb from the community, and waits
+        // there: it never comes down to the valley.
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.RECUAY_WARRIOR, count: 3 },
+            { kind: UnitKind.MUSKETEER, count: 1 },
+          ],
+          formation: 'host',
+          spawn: objectiveAt(MOCHE_ENEMY_ANCHOR),
+          pos: objectiveAt(MOCHE_RESCATE),
+          objective: 'position',
+          radius: mocheLength(6),
+        },
+        { type: 'explore', pos: objectiveAt(MOCHE_RESCATE), radius: 18 },
+        { type: 'objective', objectiveId: 'a2_rescate', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_arcilla', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          speaker: 'Guía de caravanas',
+          duration: 10,
+          text: 'Mi caravana volvía de la sierra con mineral y una partida recuay la tiene detenida en la ruta. Cuatro guerreros y dos honderos se presentan en tu plaza: sube con ellos y ábrenos paso.',
+        },
         { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_rescate',
+      condition: { type: 'objective', objectiveId: 'a2_rescate', state: 'completed' },
+      effects: [
+        { type: 'resources', player: 0, amount: { silver: 100, food: 100 } },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.WORKER, count: 2 }],
+          pos: objectiveAt(MOCHE_FERIA),
+          radius: 5,
+        },
+        {
+          type: 'dialogue',
+          speaker: 'Guía de caravanas',
+          duration: 10,
+          text: 'Pasamos gracias a ustedes: aquí queda el mineral, y dos cargadores se suman a la obra. (La escena es del juego: los choques entre moches y recuay están atestiguados más al sur, en Santa y Nepeña.)',
+        },
       ],
     },
     {
@@ -1023,6 +1094,13 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'objective', objectiveId: 'a2_tendal', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_compuerta', state: 'activate', announce: true },
       ],
+    },
+    {
+      // Both saved: nothing is left to decide, so the sky clears without waiting out the clock.
+      id: 't_lluvia_vencida',
+      condition: { type: 'objective', objectiveId: 'a2_tendal', state: 'completed' },
+      requiresAll: ['a2_compuerta'],
+      effects: [{ type: 'objective', objectiveId: 'a2_lluvia', state: 'complete' }],
     },
     {
       id: 't_tendal_salvado',

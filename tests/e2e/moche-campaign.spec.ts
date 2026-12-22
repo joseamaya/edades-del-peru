@@ -359,9 +359,16 @@ async function playFourActs(page: Page) {
     const phases = [g.sitePhase as string];
 
     // Act II: clay, mud, the works' stock, the two Luna turns and the Sol's first body.
+    // The band that holds the caravan falls to the escort; the playtest bot checks that fight's balance.
+    const rescueAt = at('a2_rescate');
+    for (const u of g.units.values())
+      if (u.owner === 0 && u.kind === 'moche_warrior') g.orderUnit(u, { kind: 'attack_move', target: rescueAt }, true);
+    until('a2_rescate', 180);
+    const rescue = state('a2_rescate');
     place(2, at('a2_barro'));
-    step(16);
+    until('a2_barro', 20);
     const barro = state('a2_barro');
+    step(1);
     // The El Niño rain: a crew covers the yard and one worker shuts the gate.
     const rain = g.environment.el_nino ?? 0;
     place(5, at('a2_tendal'));
@@ -492,6 +499,7 @@ async function playFourActs(page: Page) {
       cityBranchWithCrew,
       cityAcequia,
       cityFieldsDone,
+      rescue,
       rain,
       yard,
       gate,
@@ -523,6 +531,7 @@ test('m3 plays the four acts and starts workshop batches from their visible pane
   expect(out.branchBlocked).toBe('crew');
   expect(out.branchWithCrew).toBe(true);
   expect(out.acequia).toBe('completed');
+  expect(out.rescue).toBe('completed');
   expect(out.barro).toBe('completed');
   expect(out.houses).toBe('completed');
   expect(out.ceramics).toBe('completed');
