@@ -24,6 +24,8 @@ export const REAL_FELIPE_CITY_ANCHOR = ARICA_CITY_ANCHOR;
 /** The battery faces the Pacific from the seaward half of the terrace; the warehouse sits landward. */
 export const ARICA_BATTERY_ANCHOR = at(ARICA_CITY_ANCHOR, -7, 0);
 export const ARICA_WAREHOUSE_ANCHOR = at(ARICA_CITY_ANCHOR, 8, 7);
+/** The port town, on the beach flat west of the garrison's terrace (the shore is at x 38). */
+export const ARICA_TOWN_ANCHOR = { x: 60, z: 150 } as const;
 export const TARAPACA_CITY_ANCHOR = { x: 96, z: 168 } as const;
 export const TARAPACA_HEIGHTS_ANCHOR = { x: 160, z: 120 } as const;
 export const TARAPACA_PACHICA_ANCHOR = { x: 198, z: 150 } as const;
@@ -48,16 +50,32 @@ export const REPUBLIC_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 };
 
 /**
- * Arica: the paved port terrace, the battery facing the sea, the warehouse behind it and the pier
- * running out from the apron. The apron and pier stay walkable; the battery and warehouse block.
+ * Arica: the battery terrace (apron, battery and its warehouse) on the high ground, and the port town on
+ * the beach with its pier. The apron and pier stay walkable; the buildings block.
  */
 export const ARICA_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'apron', ...ARICA_CITY_ANCHOR, rotY: 0, scale: ONE, lift: 0.02 },
   // The battery's front (+Z) turns west, toward the Pacific.
   { asset: 'battery', ...ARICA_BATTERY_ANCHOR, rotY: -Math.PI / 2, scale: ONE, lift: 0.12 },
   { asset: 'warehouse', ...ARICA_WAREHOUSE_ANCHOR, rotY: 0, scale: ONE },
-  // The pier runs west from the apron; it has no footprint and is a landing, not a building.
-  { asset: 'pier', ...at(ARICA_CITY_ANCHOR, -16, -2), rotY: Math.PI / 2, scale: [0.78, 1, 0.78], lift: 0.1 },
+  // The port town on the beach flat between the shore (x 38) and the garrison's terrace: the battery
+  // terrace stands 140 m inland, so the pier belongs here, on the water. San Marcos (the 1876 iron church),
+  // the customs house by the landing and two rows of houses along the street that climbs to the terrace.
+  { asset: 'pier', ...at(ARICA_TOWN_ANCHOR, -22, 3), rotY: Math.PI / 2, scale: [0.78, 1, 0.78], lift: 0.1 },
+  { asset: 'warehouse', ...at(ARICA_TOWN_ANCHOR, -12, 16), rotY: Math.PI / 2, scale: ONE },
+  { asset: 'chapel', ...at(ARICA_TOWN_ANCHOR, -2, -18), rotY: 0, scale: ONE },
+  { asset: 'adobe_row', ...at(ARICA_TOWN_ANCHOR, 2, -5), rotY: 0, scale: ONE },
+  { asset: 'adobe_row', ...at(ARICA_TOWN_ANCHOR, 0, 10), rotY: Math.PI, scale: ONE },
+  ...[
+    [12, -18, 6, 5, 0.1],
+    [-13, -13, 6, 4, 1.5],
+    [10, 22, 6, 4.5, -0.15],
+  ].map(([dx, dz, w, d, rotY]): ArchPlacement => ({
+    asset: 'adobe_house',
+    ...at(ARICA_TOWN_ANCHOR, dx, dz),
+    rotY,
+    scale: [w / 8, 1, d / 6],
+  })),
 ];
 
 /**

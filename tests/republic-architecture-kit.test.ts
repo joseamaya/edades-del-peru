@@ -167,7 +167,13 @@ describe('runtime surfaces', () => {
 
 describe('republican layouts', () => {
   it('blocks the battery and warehouse but leaves the apron and pier walkable', () => {
-    expect(aricaCityBlockers()).toHaveLength(2);
+    // The terrace's battery and warehouse, and the port town: customs house, church, two rows, three houses.
+    const arica = aricaCityBlockers();
+    expect(arica).toHaveLength(9);
+    // The street from the landing up to the terrace stays open, and so does the landing itself.
+    expect(blockersCover(arica, 60, 153), 'the port street').toBe(false);
+    expect(blockersCover(arica, 40, 153), 'the landing').toBe(false);
+    expect(blockersCover(arica, 58, 132), 'San Marcos').toBe(true);
     const walkable = ARICA_CITY_LAYOUT.filter((p) => !REPUBLIC_KIT_FOOTPRINTS[p.asset]).map((p) => p.asset);
     expect(walkable).toEqual(['apron', 'pier']);
   });
