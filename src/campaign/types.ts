@@ -61,8 +61,8 @@ export interface MissionCanalBranch {
   irrigationReach?: number;
   /** Initial gate state; defaults to closed. */
   initiallyOpen?: boolean;
-  /** Objective that must be active before the gate answers, like the main canal's lock. */
-  lockedUntilObjective?: string;
+  /** Objective that must be active before the gate answers, like the main canal's lock; of several, any one. */
+  lockedUntilObjective?: string | readonly string[];
   /** Toast shown when this branch is clicked while locked; defaults to the canal's hint. */
   lockedHint?: string;
 }
@@ -325,7 +325,7 @@ export interface ObjectiveProgress {
   crew?: { current: number; need: number; unitKind?: UnitKind };
   /** For a `hold` with a `leadKind`: whether that unit (the priest) stands in the circle. */
   lead?: { unitKind: UnitKind; present: boolean };
-  /** For a `reach` that must be cleared (`clearEnemies`): enemies still inside the circle. */
+  /** For a `reach` or `hold` that must be cleared (`clearEnemies`): enemies still inside the circle. */
   enemies?: number;
   /** For a `hold` that consumes a resource while it runs: what it costs per second. */
   upkeep?: { resource: keyof Resources; perSecond: number };
@@ -335,6 +335,8 @@ export interface ObjectiveProgress {
   materials?: { resource: keyof Resources; total: number; left: number }[];
   /** For a craft hand-over: each finished good the basket needs and how many the workshops have made. */
   goods?: GoodStock[];
+  /** Seconds left of the goal's `deadline`. */
+  secondsLeft?: number;
 }
 
 /** A basket of finished workshop goods: good id → how many the hand-over needs. */
@@ -531,6 +533,11 @@ export interface ObjectiveDef {
    * victory nor causes defeat when failed.
    */
   optional?: boolean;
+  /**
+   * Seconds from activation to meet the goal; past them it fails. The panel counts them down. Pair it with
+   * `optional` when missing it costs something (a `failed` trigger) instead of the whole mission.
+   */
+  deadline?: number;
 }
 
 export type TriggerCond =
@@ -612,6 +619,11 @@ export type TriggerEffect =
       /** Only the tagged unit, wherever it stands: a named captain who falls in the fight (Tomay Rima). */
       entityTag?: string;
     }
+  /**
+   * A flood takes the player's `count` nearest buildings of a kind around `pos` (the chacras by an acequia
+   * left open under an El Niño rain). A real loss: what falls has to be built again.
+   */
+  | { type: 'flood'; pos: MissionPoint; radius: number; buildingKind: BuildingKind; count: number }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
   /** Chapter card between acts of one mission (pauses the mission clock while open). */
   | { type: 'act'; kicker: string; title: string; text: string; image?: string }

@@ -3,6 +3,7 @@ import {
   ENVIRONMENT_EVENTS,
   NIGHT_SKY,
   nightSkyHour,
+  rainLevel,
   WATER_LEVEL_OFFSET,
   waterLevelOffset,
 } from '../src/core/environment';
@@ -15,6 +16,14 @@ describe('environment events', () => {
     expect(waterLevelOffset({ wet_season: 1, drought: 1 })).toBeCloseTo(WATER_LEVEL_OFFSET.drought, 6);
     // Halfway through the drought the flood still holds back part of the drop.
     expect(waterLevelOffset({ wet_season: 1, drought: 0.5 })).toBeCloseTo(-0.15, 6);
+  });
+
+  it('swells the river while an El Niño rain lasts and gives it back when it clears', () => {
+    expect(rainLevel({})).toBe(0);
+    expect(rainLevel({ el_nino: 1 })).toBe(1);
+    expect(rainLevel({ el_nino: 1, clearing: 0.5 })).toBeCloseTo(0.5, 6);
+    expect(waterLevelOffset({ el_nino: 1 })).toBeCloseTo(WATER_LEVEL_OFFSET.rain, 6);
+    expect(waterLevelOffset({ el_nino: 1, clearing: 1 })).toBe(0);
   });
 
   it('gives every event a duration', () => {

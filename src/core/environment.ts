@@ -18,6 +18,10 @@ export const ENVIRONMENT_EVENTS = {
   nightfall: { labelKey: 'hud.environment.nightfall', duration: 25 },
   /** First light after a `nightfall`: the low sun of dawn, not full day. */
   dawn: { labelKey: 'hud.environment.dawn', duration: 40 },
+  /** Torrential rain on the desert coast (an El Niño-type episode; Huacas de Moche, c. AD 600). */
+  el_nino: { labelKey: 'hud.environment.elNino', duration: 12 },
+  /** The end of an `el_nino`: the rain thins out and the river falls back to its bed. */
+  clearing: { labelKey: 'hud.environment.clearing', duration: 15 },
 } as const satisfies Record<string, EnvironmentEventDef>;
 
 export type EnvironmentEventId = keyof typeof ENVIRONMENT_EVENTS;
@@ -37,11 +41,19 @@ export function nightSkyHour(base: number, environment: Record<string, number>):
 }
 
 /** Metres the water plane moves per event at full strength (the drought overrides the flood). */
-export const WATER_LEVEL_OFFSET = { drought: -0.75, wetSeason: 0.45 } as const;
+export const WATER_LEVEL_OFFSET = { drought: -0.75, wetSeason: 0.45, rain: 0.55 } as const;
+
+/** How hard it rains now (0..1): an `el_nino` as far as its `clearing` has not ended it. */
+export function rainLevel(environment: Record<string, number>): number {
+  const storm = Math.max(0, Math.min(1, environment.el_nino ?? 0));
+  const clear = Math.max(0, Math.min(1, environment.clearing ?? 0));
+  return storm * (1 - clear);
+}
 
 /** Water-plane offset for the current environment; a full drought wins over any flood still on. */
 export function waterLevelOffset(environment: Record<string, number>): number {
   const drought = Math.max(0, Math.min(1, environment.drought ?? 0));
   const wet = Math.max(0, Math.min(1, environment.wet_season ?? 0));
-  return WATER_LEVEL_OFFSET.drought * drought + WATER_LEVEL_OFFSET.wetSeason * wet * (1 - drought);
+  const flood = Math.max(WATER_LEVEL_OFFSET.wetSeason * wet, WATER_LEVEL_OFFSET.rain * rainLevel(environment));
+  return WATER_LEVEL_OFFSET.drought * drought + flood * (1 - drought);
 }

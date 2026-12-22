@@ -8,7 +8,8 @@ import { SHADOW_MAP_SIZE } from '../rendering/shadowFrame';
 import { Sky } from '../rendering/Sky';
 import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
-import { ENVIRONMENT_EVENTS, nightSkyHour, waterLevelOffset, type EnvironmentEventId } from './environment';
+import { ENVIRONMENT_EVENTS, nightSkyHour, rainLevel, waterLevelOffset, type EnvironmentEventId } from './environment';
+import { Rain } from '../rendering/Rain';
 import { t } from '../i18n';
 import { Terrain } from '../rendering/Terrain';
 import { HeadlessTerrain } from '../sim/HeadlessTerrain';
@@ -316,6 +317,10 @@ export class Game {
   /** Whether the standing fields are drawn with the late crops. */
   private caralLateShown = false;
   private droughtBaseAtmosphere: MissionAtmosphere | undefined;
+  /** The mission's own atmosphere while a storm greys it. */
+  private stormBaseAtmosphere: MissionAtmosphere | undefined;
+  /** Rain curtain, built by the first storm. */
+  private rain: Rain | null = null;
   /** Construction phase of the authored site's main monument (mission-driven; the city follows it). */
   sitePhase = 'in_use';
   /** Buildings of the site the player has raised one by one (Caral's smaller complexes), saved with the match. */
@@ -1792,6 +1797,7 @@ export class Game {
   private applyEnvironmentalEvent(event: string, level: number): void {
     if (event === 'drought') this.applyDrought(level);
     else if (event === 'wet_season') this.applyWetSeason(level);
+    else if (event === 'el_nino' || event === 'clearing') this.applyStorm();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
     else if (event === 'nightfall' || event === 'dawn') {
       if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
@@ -1807,6 +1813,33 @@ export class Game {
     this.terrain.setWetSeason(level);
     this.water.setLevelOffset(waterLevelOffset(this.environment));
     this.updateCanalVisual();
+  }
+
+  /** Torrential rain: the river rises, the sky closes and greys; `clearing` gives both back. */
+  private applyStorm(): void {
+    if (this.headless) return;
+    const level = rainLevel(this.environment);
+    this.stormBaseAtmosphere ??= this.missionAtmosphere;
+    const base = this.stormBaseAtmosphere ?? {};
+    const mix = (a: number, b: number) => a + (b - a) * level;
+    const sky = new THREE.Color(base.skyTint ?? '#cdd3d2').lerp(new THREE.Color('#7f898e'), level);
+    this.missionAtmosphere = {
+      fogDensity: mix(base.fogDensity ?? 0.0015, 0.0042),
+      skyTint: `#${sky.getHexString()}`,
+      sunWarmth: mix(base.sunWarmth ?? 0.9, 1),
+    };
+    this.sky.setOvercast(level);
+    this.world.applyAtmosphere();
+    this.water.setLevelOffset(waterLevelOffset(this.environment));
+  }
+
+  /** Move the rain curtain with the view (per frame; nothing until a storm starts). */
+  updateRain(time: number): void {
+    const level = rainLevel(this.environment);
+    if (level <= 0 && !this.rain) return;
+    this.rain ??= new Rain(this.scene);
+    const at = this.camera.getTarget();
+    this.rain.update(level, at.x, this.terrain.getHeight(at.x, at.z), at.z, time);
   }
 
   private applyDrought(level: number): void {
@@ -2346,20 +2379,23 @@ export class Game {
   }
 
   /** Whether a gated canal answers yet: its lock objective is active or completed. */
-  private canalGateReady(lockedUntilObjective?: string): boolean {
-    const lockState = lockedUntilObjective ? this.mission?.getObjectiveState(lockedUntilObjective) : 'activo';
-    return lockState === 'activo' || lockState === 'completed';
+  private canalGateReady(lock?: string | readonly string[]): boolean {
+    if (!lock) return true;
+    return (typeof lock === 'string' ? [lock] : lock).some((id) => {
+      const state = this.mission?.getObjectiveState(id);
+      return state === 'activo' || state === 'completed';
+    });
   }
 
   /** The lock check with its toast, for a click; the card state uses `canalGateReady` silently. */
-  private canalGateAnswers(lockedUntilObjective?: string, hint?: string): boolean {
+  private canalGateAnswers(lockedUntilObjective?: string | readonly string[], hint?: string): boolean {
     if (this.canalGateReady(lockedUntilObjective)) return true;
     this.hud?.showToast(hint ?? this.missionLayout?.canal?.lockedHint ?? t('hud.toast.canalLocked'), 'info');
     return false;
   }
 
   /** One gate's card state: why it would not answer, if it would not. */
-  private gateState(lock: string | undefined, open: boolean, branch?: number): CanalGateState {
+  private gateState(lock: string | readonly string[] | undefined, open: boolean, branch?: number): CanalGateState {
     if (!this.canalGateReady(lock)) return { open, blocked: 'locked' };
     if (this.mission?.gateCrewNeeded(branch, open)) return { open, blocked: 'crew' };
     return { open, blocked: null };
@@ -2720,6 +2756,9 @@ export class Game {
     this.terrain.dispose();
     this.sky.dispose();
     this.water.dispose();
+    this.rain?.dispose();
+    this.rain = null;
+    this.stormBaseAtmosphere = undefined;
     this.particles.dispose();
     this.debris.dispose();
     this.markers.dispose();

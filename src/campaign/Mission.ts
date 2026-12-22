@@ -188,7 +188,7 @@ export class Mission {
     if (o.awaitsCall !== true || this.objState.get(o.id) !== 'pendiente') return false;
     // A work turn waits for every gate, not only its first prerequisite: a ring on a call the card
     // would refuse reads as "go here" and then does nothing.
-    if ((o.requiresAll ?? []).some((id) => this.objState.get(id) !== 'completed')) return false;
+    if ((o.requiresAll ?? []).some((id) => !this.met(id))) return false;
     if (!o.requires) return true;
     const before = this.objState.get(o.requires);
     // A monument card offers its work turn while the provisioning runs; other calls wait for it to finish.
@@ -648,11 +648,17 @@ export class Mission {
       if (st !== 'activo') continue;
       const done = this.evalObjective(o);
       if (done === 'win') this.complete(o.id);
-      else if (done === 'fail') this.fail(o.id);
+      else if (done === 'fail' || this.secondsLeft(o) === 0) this.fail(o.id);
     }
     this.checkAllComplete();
     this.checkBaseLost();
     this.checkHoldOutOfReach();
+  }
+
+  /** Seconds left of a goal's deadline (0 once it ran out), or null when it has none. */
+  private secondsLeft(o: ObjectiveDef): number | null {
+    if (o.deadline === undefined) return null;
+    return Math.max(0, o.deadline - (this.timer - (this.activatedAt.get(o.id) ?? 0)));
   }
 
   /** A `protect` goal guards its entity from the moment that entity exists, not from its act card. */
@@ -893,7 +899,7 @@ export class Mission {
 
   private evalTriggers(): void {
     for (const tr of this.def.triggers) {
-      if (tr.requiresAll?.some((id) => this.objState.get(id) !== 'completed')) continue;
+      if (tr.requiresAll?.some((id) => !this.met(id))) continue;
       const last = this.lastFired.get(tr.id);
       if (this.fired.has(tr.id)) {
         if (!tr.repeat) continue;
@@ -1118,6 +1124,16 @@ export class Mission {
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         break;
       }
+      case 'flood': {
+        const p = this.resolvePoint(fx.pos);
+        const reach = (b: Building): number => distance2D(b.pos.x, b.pos.z, p.x, p.z);
+        [...this.game.buildings.values()]
+          .filter((b) => b.owner === 0 && !b.dead && b.kind === fx.buildingKind && reach(b) <= fx.radius)
+          .sort((a, b) => reach(a) - reach(b) || a.id - b.id)
+          .slice(0, fx.count)
+          .forEach((b) => b.takeDamage(b.maxHp * 100));
+        break;
+      }
       case 'dialogue':
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
         break;
@@ -1153,7 +1169,9 @@ export class Mission {
         const p = this.game.players[fx.player ?? 0];
         if (p) {
           for (const [key, value] of Object.entries(fx.amount)) {
-            p.resources[key as keyof typeof p.resources] += value;
+            // A loss takes what there is: a store never goes below empty.
+            const kind = key as keyof typeof p.resources;
+            p.resources[kind] = Math.max(0, p.resources[kind] + value);
           }
         }
         break;
@@ -1552,12 +1570,19 @@ export class Mission {
     return (Object.keys(unlocks) as BuildingKind[]).map((k) => (this.isBuildingUnlocked(k) ? 1 : 0)).join('');
   }
 
+  /** Whether a prerequisite is done: itself, or any alternative of its `group` (the road not taken counts). */
+  private met(id: string): boolean {
+    if (this.objState.get(id) === 'completed') return true;
+    const group = this.objective(id)?.group;
+    return !!group && this.def.objectives.some((o) => o.group === group && this.objState.get(o.id) === 'completed');
+  }
+
   /** Whether a hidden/pending objective has met its prerequisites. */
   canActivateObjective(id: string): boolean {
     const def = this.objective(id);
     if (!def || this.objState.get(id) !== 'pendiente') return false;
-    if (def.requires && this.objState.get(def.requires) !== 'completed') return false;
-    return (def.requiresAll ?? []).every((other) => this.objState.get(other) === 'completed');
+    if (def.requires && !this.met(def.requires)) return false;
+    return (def.requiresAll ?? []).every((other) => this.met(other));
   }
 
   /**
@@ -1610,6 +1635,13 @@ export class Mission {
   getObjectiveProgress(id: string): ObjectiveProgress | null {
     const o = this.objective(id);
     if (!o) return null;
+    const progress = this.kindProgress(o);
+    const secondsLeft = this.objState.get(id) === 'activo' ? this.secondsLeft(o) : null;
+    return progress && secondsLeft !== null ? { ...progress, secondsLeft } : progress;
+  }
+
+  /** A goal's own meter, by its kind. */
+  private kindProgress(o: ObjectiveDef): ObjectiveProgress | null {
     const p = this.game.players[0];
     switch (o.kind) {
       case 'gather':
@@ -1666,6 +1698,7 @@ export class Mission {
           ...(!o.workAt && (need > 1 || o.unitKind)
             ? { crew: { current: this.holdCrewCount(o), need, unitKind: o.unitKind } }
             : {}),
+          ...(o.clearEnemies ? { enemies: this.enemiesInside(o) } : {}),
           ...(o.leadKind ? { lead: { unitKind: o.leadKind, present: this.holdLeadPresent(o) } } : {}),
           ...(o.consume ? { upkeep: { resource: o.consume.resource, perSecond: o.consume.perSecond } } : {}),
           ...(o.consume?.materials ? { materials: this.materialsLeft(o) } : {}),
