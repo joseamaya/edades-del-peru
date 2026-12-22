@@ -1501,14 +1501,12 @@ export class HUD {
     const bonus = current.filter((row) => row.def.optional);
     // The panel always keeps one goal open, even when nothing draws a ring (a research or inspect goal).
     const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
-    // Never folded away: a goal against the clock (its countdown has to be read) and the other road of the
-    // choice in focus.
+    const openChoice = (row: (typeof rows)[number]): boolean =>
+      row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
+    // Never folded away: a goal against the clock (its countdown has to be read) and the roads of an open
+    // choice.
     const freshRows = current.filter(
-      (row) =>
-        row !== focusRow &&
-        (fresh(row) ||
-          row.progress?.secondsLeft !== undefined ||
-          (row.def.group !== undefined && row.def.group === focusRow?.def.group)),
+      (row) => row !== focusRow && (fresh(row) || row.progress?.secondsLeft !== undefined || openChoice(row)),
     );
     const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
     // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
