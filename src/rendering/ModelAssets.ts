@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HUMAN_BASE_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
 import { MODEL_ASSET_DEFS, type ModelAssetDefinition } from './modelAssetRegistry';
+import { BRISK_WALK_CLIP, briskWalkClip } from './briskWalk';
 import { RigInstance } from './RigInstance';
 import { consolidateSkinnedPrimitives } from './modelConsolidation';
 import { setMountedRiderFactory } from './mountedAttire';
@@ -57,6 +58,9 @@ function finalize(id: ModelAssetId, gltf: GLTF, definition: ModelAssetDefinition
 
   const clipNames = new Map<string, THREE.AnimationClip>();
   for (const clip of gltf.animations) clipNames.set(clip.name, clip);
+  const walk = clipNames.get('Walk_Loop');
+  const jog = clipNames.get('Jog_Fwd_Loop');
+  if (walk && jog) clipNames.set(BRISK_WALK_CLIP, briskWalkClip(walk, jog));
 
   const idleClip = definition.clips.idle;
   if (!idleClip || !clipNames.has(idleClip)) {

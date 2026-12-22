@@ -342,8 +342,8 @@ export class Unit {
   private retaliationTimer = 0;
   /** Share of the speed kept while carrying a load (mission pacing). */
   loadedPace = 1;
-  /** Covers ground at a jog, so its view plays the jog clip instead of a hurried walk. */
-  jogs = false;
+  /** Covers ground faster than a walk, so its view plays the longer brisk stride. */
+  walksBriskly = false;
   /** Group move speed cap (the slowest member), cleared by any non-move order. */
   moveSpeedLimit: number | null = null;
   /** Metres a rider has galloped without striking (`CHARGE_RUN`); 0 for everyone else. */

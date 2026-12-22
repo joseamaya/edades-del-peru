@@ -73,7 +73,7 @@ describe('campaign unit speed scale', () => {
     }
   });
 
-  it('jogs Moche’s people on foot, slows a load and reins the scout in', () => {
+  it('quickens Moche’s people on foot, slows a load and reins the scout in', () => {
     const game = headlessFor('m3_moche_recuay');
     try {
       const real = (kind: UnitKind) => game.spawnScriptedUnit(kind, 0, 60, 230).stats.speed * game.loop.pace;
@@ -81,7 +81,7 @@ describe('campaign unit speed scale', () => {
       expect(real(UnitKind.MOCHE_WARRIOR)).toBeCloseTo(3.88, 1);
       expect(real(UnitKind.SCOUT)).toBeCloseTo(6, 1);
       const worker = game.spawnScriptedUnit(UnitKind.WORKER, 0, 60, 230);
-      expect(worker.jogs).toBe(true);
+      expect(worker.walksBriskly).toBe(true);
       expect(worker.stats.speed * worker.loadedPace).toBeCloseTo(2.4 * 0.9, 6);
     } finally {
       game.destroy();

@@ -207,7 +207,7 @@ export const m3MocheRecuay: MissionDef = {
   map: { seed: 400, type: 'coast', size: MOCHE_MAP_SIZE },
   // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band (pattern §3).
   unitSpeedScale: 0.9,
-  // At the campaign pace (×1.5) people on foot cover 3.7–3.9 m a second, a jog, and the scout 6: Age of Empires IV
+  // At the campaign pace (×1.5) people on foot cover 3.7–3.9 m a second, a brisk walk, and the scout 6: Age of Empires IV
   // moves its villager at 1.125 tiles/s and its mounted scout at 1.625, and ours outran it on foot. A loaded
   // worker keeps the 0.9 walk.
   unitSpeedByKind: {

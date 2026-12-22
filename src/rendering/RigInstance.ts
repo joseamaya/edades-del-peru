@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import {
+  BRISK_CLIP_REFERENCE_SPEED,
   RIG_CLIP_STATES,
   RIG_VARIANT_CLIPS,
   RUN_CLIP_SPEED_THRESHOLD,
@@ -10,6 +11,7 @@ import {
 } from '../model/defs/modelAssets';
 import type { LoadedModelAsset } from './ModelAssets';
 import { applyRigVariant, type RigVariantHandle } from './rigVariants';
+import { BRISK_WALK_CLIP } from './briskWalk';
 import { limitShadowCasters } from './shadowCasters';
 
 /**
@@ -80,6 +82,8 @@ export class RigInstance {
       if (!clip) continue;
       this.actions.set(state, this.mixer.clipAction(clip));
     }
+    const brisk = asset.clipNames.get(BRISK_WALK_CLIP);
+    if (brisk && this.actions.has('walk')) this.actions.set('brisk', this.mixer.clipAction(brisk));
 
     this.play('idle', 0);
     this.mixer.update(0);
@@ -137,6 +141,7 @@ export class RigInstance {
     if (actual === 'walk' || actual === 'walk_carry') {
       return this.asset.definition.walkReferenceSpeed ?? WALK_CLIP_REFERENCE_SPEED;
     }
+    if (actual === 'brisk') return BRISK_CLIP_REFERENCE_SPEED;
     if (actual === 'run') {
       return (
         this.asset.definition.runReferenceSpeed ?? this.asset.definition.walkReferenceSpeed ?? WALK_CLIP_REFERENCE_SPEED
@@ -151,7 +156,7 @@ export class RigInstance {
     // A rig without a felling swing keeps its harvest clip.
     if (state === 'chop' && this.actions.has('gather')) return 'gather';
     // A rig without a gallop should keep its walk/trot, not freeze in idle.
-    return state === 'run' && this.actions.has('walk') ? 'walk' : 'idle';
+    return (state === 'run' || state === 'brisk') && this.actions.has('walk') ? 'walk' : 'idle';
   }
 
   /** Crossfade to a gameplay state; missing states fall back to `idle` (or `run` to `walk`). */
