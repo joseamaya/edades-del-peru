@@ -353,7 +353,7 @@ export const m5YahuarPampa: MissionDef = {
   // The seat stands on the Huacaypata, the town's open ground: no plots or household props round it.
   openPlaza: true,
   // A low fieldstone parapet, not the generic crenellated wall.
-  buildingModels: { [BuildingKind.WALL]: { type: 'pirca' } },
+  buildingModels: { [BuildingKind.WALL]: { type: 'pirca' }, [BuildingKind.FARM]: { type: 'anden' } },
   // The silver slot is prestige goods (cumbi cloth and metal), never coin; the seat on the Huacaypata is no colonial
   // «Plaza Mayor».
   resourceNames: { silver: 'Bienes de prestigio' },

@@ -257,6 +257,8 @@ export const mCusco1536: MissionDef = {
   ],
   // The Inca state keeps its own record-keeping and textile techs; no Spanish cavalry, siege or doctrine.
   allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers'],
+  // The farm is named an andén here, so it is drawn as one.
+  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
   buildingNames: {
     [BuildingKind.CENTER]: 'Campamento de Manco',
     [BuildingKind.MILL]: 'Depósito del ejército',

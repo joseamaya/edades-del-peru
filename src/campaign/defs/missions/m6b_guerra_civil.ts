@@ -213,6 +213,8 @@ export const m6bGuerraCivil: MissionDef = {
   // The silver slot is what the Inca gave his soldiers (cloth and goods), never pay in coin.
   resourceNames: { silver: 'Ropa y bienes del Inca' },
   resourceIcons: { silver: '🧶' },
+  // The farm is named an andén here, so it is drawn as one.
+  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
   buildingNames: {
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
