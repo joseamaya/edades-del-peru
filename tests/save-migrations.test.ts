@@ -305,6 +305,13 @@ describe('save migrations', () => {
     const controlV43 = snapshot(43);
     controlV43.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV43).status).toBe('migrated');
+    // Moche's acts are rebuilt around the shared water, the El Niño rain, the free workshops and the sierra road.
+    const oldMocheRoad = snapshot(45);
+    oldMocheRoad.settings = { missionId: 'm3_moche_recuay' } as never;
+    expect(migrateSave(oldMocheRoad).status).toBe('too-old');
+    const controlV45 = snapshot(45);
+    controlV45.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV45).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

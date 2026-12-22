@@ -441,9 +441,7 @@ describe('campaign educational content', () => {
     }
     // the documented bonus goals are present
     expect(MISSIONS.find((m) => m.id === 'm2_chavin')!.objectives.some((o) => o.id === 'a4_ofrenda')).toBe(true);
-    expect(MISSIONS.find((m) => m.id === 'm3_moche_recuay')!.objectives.some((o) => o.id === 'bonus_frontera')).toBe(
-      true,
-    );
+    expect(MISSIONS.find((m) => m.id === 'm3_moche_recuay')!.objectives.some((o) => o.id === 'bonus_luna')).toBe(true);
     expect(MISSIONS.find((m) => m.id === 'm4_wari')!.objectives.some((o) => o.id === 'bonus_red')).toBe(true);
   });
 
@@ -599,7 +597,7 @@ describe('campaign educational content', () => {
     expect(mud.minUnits).toBeGreaterThanOrEqual(2);
     const fill = m3.objectives.find((o) => o.id === 'a2_luna_relleno')!;
     expect(fill.kind).toBe('hold');
-    expect(fill.requires).toBe('a2_acopio');
+    expect(fill.requires).toBe('a2_lluvia');
     expect(fill.awaitsCall).toBe(true);
     expect(fill.startsAt?.heritageId).toBe('moche_huaca_luna');
     expect(fill.consume?.materials?.stone).toBe(60);
@@ -607,7 +605,7 @@ describe('campaign educational content', () => {
     const temple = m3.objectives.find((o) => o.id === 'a2_luna_nuevo')!;
     expect(temple.raisesPhase).toBe('new_temple');
     // Both huacas have their own work turns, not one static decoration.
-    expect(m3.objectives.find((o) => o.id === 'a2_sol_cuerpo')?.raisesPhase).toBe('sol_first');
+    expect(m3.objectives.find((o) => o.id === 'a3_sol_cuerpo')?.raisesPhase).toBe('sol_first');
     expect(m3.objectives.find((o) => o.id === 'a3_sol_cumbre')?.raisesPhase).toBe('sol_second');
     // The exchange is real: a caravan circuit pays goods from the player's stores, and the craft
     // goods are handed over at the urban core, not a hold that only waits.
@@ -624,7 +622,7 @@ describe('campaign educational content', () => {
     expect(handOver?.resource).toBeUndefined();
     expect(handOver?.goods).toEqual({ ceramica: 1, textil: 1, metal: 1 });
     expect(handOver?.requiresAll).toEqual(
-      expect.arrayContaining(['a3_ceramica_lote', 'a3_textil_lote', 'a4_metal_lote']),
+      expect.arrayContaining(['a3_ceramica_lote', 'a3_textil_lote', 'a3_metal_lote']),
     );
     // The water is a network: a main canal and two gates of its own.
     expect(m3.layout?.canal?.branches?.length).toBe(2);
@@ -648,9 +646,15 @@ describe('campaign educational content', () => {
     expect(m3.objectives.some((o) => o.id === 'a3_taller_textil' && o.buildingKind === BuildingKind.SAWMILL)).toBe(
       true,
     );
-    // Recuay stays a frontier episode, never an invasion of the huacas.
-    const frontier = m3.objectives.find((o) => o.id === 'bonus_frontera')!;
-    expect(frontier.optional).toBe(true);
+    // The frontier is the climax, but on the sierra road: no band is ever sent against the valley.
+    const road = m3.objectives.find((o) => o.id === 'a4_frontera')!;
+    expect(road.optional).not.toBe(true);
+    const waves = m3.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
+    expect(waves).toHaveLength(3);
+    for (const wave of waves) {
+      expect(wave.type === 'wave' && wave.objective).toBe('position');
+      expect(wave.type === 'wave' && wave.pos).toEqual(road.pos);
+    }
     expect(m3.triggers.some((t) => t.id === 't_canal')).toBe(true);
     expect(m3.triggers.some((t) => t.id === 't_renovacion')).toBe(true);
   });

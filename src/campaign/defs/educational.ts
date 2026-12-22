@@ -110,16 +110,18 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m3_moche_recuay: {
     briefing:
       'Valle de Moche (La Libertad), c. 100–800 d.C. El río Moche riega el valle y la comunidad crece entre ' +
-      'templos de adobe, talleres y plazas. Reparte el agua, haz adobes y levanta los templos. Recuay solo ' +
-      'aparece en la ruta de la sierra, como vecino contemporáneo. El Guerrero Moche y los honderos ' +
-      'defienden el valle; el Guerrero Recuay puede probar la frontera.',
+      'templos de adobe, talleres y plazas. Decide a quién llega antes el agua, salva los adobes de las lluvias ' +
+      'y abre la ruta de la sierra. El Guerrero Moche y los honderos escoltan la caravana; el Guerrero Recuay, ' +
+      'vecino contemporáneo, disputa el paso.',
     context:
       'El complejo de las Huacas de Moche se alza en la margen sur del río, al pie del Cerro Blanco: la ' +
       'Huaca del Sol, la Huaca de la Luna y, entre ambas, un núcleo urbano con conjuntos y talleres. Las ' +
       'huacas se construyeron con millones de adobes de barro; muchos llevan marcas que suelen leerse como ' +
       'la señal de las cuadrillas que aportaban su trabajo. Los canales llevaban el agua del río a los campos. ' +
       'El contacto con Recuay (sierra de Áncash) tuvo un componente bélico en la frontera sur, en Santa y ' +
-      'Nepeña, no una invasión del valle de Moche.',
+      'Nepeña, no una invasión del valle de Moche. La cerámica moche pinta combates cuerpo a cuerpo y ' +
+      'cautivos; en la Huaca de la Luna se excavaron restos de decenas de personas sacrificadas, que varios ' +
+      'investigadores leen como cautivos de guerra. Que esos ritos respondieran a El Niño se discute.',
     didYouKnow:
       'La Huaca del Sol, levantada con unos 140 millones de adobes, es una de las mayores estructuras de adobe de América, y el Templo Nuevo de la Luna se construyó al este del Viejo tras un episodio climático hacia el 600 d.C.',
     epilogue:
@@ -132,13 +134,20 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
         text: 'Uceda, S. y Morales, R. (eds.) (2010). Moche: pasado y presente. Trujillo: PHVM / UNT.',
       },
       {
+        text: 'Uceda, S., Gayoso, H., Castillo, F. y Rengifo, C. (2021). Climate and Social Changes: Reviewing the Equation with Data from the Huacas de Moche Archaeological Complex, Peru. Latin American Antiquity 32(4).',
+        url: 'https://doi.org/10.1017/laq.2021.35',
+      },
+      {
+        text: 'Bourget, S. (2016). Sacrifice, Violence, and Ideology Among the Moche. Austin: University of Texas Press.',
+      },
+      {
         text: 'Hastings, C. M. y Moseley, M. E. (1975). The Adobes of Huaca del Sol and Huaca de la Luna. American Antiquity 40(2).',
       },
       {
         text: 'Billman, B. R. (1996). The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru. PhD, UC Santa Barbara.',
       },
       {
-        text: 'Lau, G. F. (2004). Object of Contention: An Examination of Recuay–Moche Combat Imagery. Cambridge Archaeological Journal 14(2).',
+        text: 'Lau, G. F. (2004). Object of Contention: An Examination of Recuay–Moche Combat Imagery. Cambridge Archaeological Journal 14.',
         url: 'https://ueaeprints.uea.ac.uk/id/eprint/9319/',
       },
       {

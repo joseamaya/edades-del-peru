@@ -42,8 +42,15 @@ describe('dialogue speakers', () => {
   });
 
   it('resolves every explicit speaker declared by a mission', () => {
-    // Tambotoco narrates as a chorus, not a person: it is the only authored label without a portrait.
-    const CHORUS = new Set(['Memoria de los Ayar']);
+    // Labels that are not a person, so they have no portrait: Tambotoco's chorus, and Moche's trades (no
+    // Moche name is known and none is invented).
+    const CHORUS = new Set([
+      'Memoria de los Ayar',
+      'Repartidor del agua',
+      'Maestra de los adobes',
+      'Sacerdotisa de la Luna',
+      'Guía de caravanas',
+    ]);
     const missing = dialogueLines()
       .filter(({ line }) => line.speaker && !CHORUS.has(line.speaker))
       .filter(({ line }) => !commanderFor(line.speaker!))

@@ -308,6 +308,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6b_guerra_civil') return null;
     return { ...save, version: 45 };
   },
+  // v45 → v46 rebuilds Moche's acts around the shared water, the El Niño rain, the three free workshops and
+  // the sierra road: its objectives are new.
+  45: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm3_moche_recuay') return null;
+    return { ...save, version: 46 };
+  },
 };
 
 export type MigrationResult =
