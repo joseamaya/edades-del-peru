@@ -1441,7 +1441,7 @@ export const mTambotoco: MissionDef = {
           type: 'reinforce',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
+            { kind: UnitKind.SOLDIER, count: 2 },
             { kind: UnitKind.MUSKETEER, count: 2 },
           ],
           pos: { dx: TAMBOTOCO_INTAKE.x, dz: TAMBOTOCO_INTAKE.z },
