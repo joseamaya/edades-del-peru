@@ -215,6 +215,8 @@ interface PartOpts extends MatOpts {
   ry?: number;
   rx?: number;
   rz?: number;
+  /** Boxes only: plain corners (12 triangles) instead of the rounded box, on the same material. */
+  sharp?: boolean;
 }
 
 class Builder {
@@ -246,8 +248,9 @@ class Builder {
       ry = Math.max(1, Math.min(6, Math.round(h * 2.2) * scale));
       uvKey = `-${rx}x${ry}`;
     }
-    const geo = cachedGeo(`box-${w}-${h}-${d}-${o.flatShading ? 1 : 0}${uvKey}`, () => {
-      const g = o.flatShading ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, 0.045);
+    const plain = o.flatShading || o.sharp;
+    const geo = cachedGeo(`box-${w}-${h}-${d}-${o.flatShading ? 1 : o.sharp ? 2 : 0}${uvKey}`, () => {
+      const g = plain ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, 0.045);
       if (o.flatShading) g.toNonIndexed();
       if (uvKey) scaleUv(g, rx, ry);
       return g;
@@ -1108,6 +1111,7 @@ function buildMissionary(ctx: BuildContext, gender: PersonGender): THREE.Group {
 
 function buildStructure(type: string, ctx: BuildContext): THREE.Group {
   const b = new Builder(ctx);
+  if (buildIncaStructure(b, type)) return b.finish();
   if (buildCivDomestic(b, type)) return b.finish();
   switch (type) {
     case 'center_steam':
@@ -4598,6 +4602,676 @@ function buildWariPatioGroup(b: Builder, size: number, use: WariPatioUse): void 
  * Route the economy buildings of Chavín, Moche and Wari to their own domestic models. Returns false for
  * every other civilization, era or building, which keep the shared constructors.
  */
+// ---------------------------------------------------------------------------
+// Inca (Tahuantinsuyo and the first decades after 1532): what the Inca themselves raise.
+// The generic Andean builders gave every civic building the same stepped block with a banner, every military
+// one the same flat-roofed block, and a crenellated round keep and a hinged wooden door for tower and gate.
+// These follow Inca building as the sources describe it (docs/historia/civilizaciones/inca.md,
+// docs/historia/arquitectura.md): rectangular halls of battered masonry with steep stone gables and thick
+// ichu thatch, trapezoidal doorways and niches, kanchas (halls round a walled yard), round qollqas on
+// terraces, three-walled masmas for work, long kallankas for troops, and fitted-stone walls with no crenels.
+// Workshops and the house of arms are game abstractions housed in documented forms (masma, rectangular store).
+// After 1532 (the colonial-Andean profile) ordinary walls take a lime render; the fitted stone stays.
+// ---------------------------------------------------------------------------
+
+type Axis = 'x' | 'z';
+
+/**
+ * An Inca compound is many small masonry parts; the rounded box costs about 300 triangles each, so these
+ * use plain corners.
+ */
+function incaBox(b: Builder, w: number, h: number, d: number, color: string, o: PartOpts = {}): THREE.Mesh {
+  return b.box(w, h, d, color, { ...o, sharp: true });
+}
+
+function incaColors(b: Builder): {
+  ashlar: string;
+  wall: string;
+  wallTex: TexKind;
+  thatch: string;
+  dark: string;
+  wood: string;
+  clay: string;
+} {
+  const colonial = isColonialAndeanProfile(b.arch);
+  return {
+    // Fitted andesite: grey with a warm cast.
+    ashlar: mixHex(b.pal.primary, '#dccba8', 0.9),
+    // Ordinary walls: fieldstone in clay mortar under a clay wash; a lime render after 1532.
+    wall: colonial ? mixHex(b.pal.primary, '#dccfb4', 0.88) : mixHex(b.pal.primary, '#b89f7c', 0.86),
+    wallTex: colonial ? 'plaster' : 'stone',
+    // Ichu weathers from gold to grey-brown.
+    thatch: mixHex(andeanThatch(b), '#9a8c6c', 0.7),
+    dark: mixHex(b.pal.primary, '#17130e', 0.95),
+    wood: mixHex(b.pal.primary, '#6f553f', 0.82),
+    clay: mixHex(b.pal.primary, '#a8643c', 0.8),
+  };
+}
+
+/** A trapezoidal opening on a wall face: three dark courses that narrow upward, under a stone lintel. */
+function incaOpening(
+  b: Builder,
+  o: { x: number; y: number; z: number; w: number; h: number; normal: Axis; lintel?: boolean; double?: boolean },
+): void {
+  const { ashlar, dark } = incaColors(b);
+  const courses = 3;
+  const t = 0.07;
+  const put = (w: number, h: number, y: number, color: string, depth: number, tex?: TexKind): void => {
+    if (o.normal === 'z') incaBox(b, w, h, depth, color, { x: o.x, y, z: o.z, tex });
+    else incaBox(b, depth, h, w, color, { x: o.x, y, z: o.z, tex });
+  };
+  if (o.double) {
+    // Double jamb: a wider, shallower frame behind the opening marks a building of rank.
+    put(o.w * 1.5, o.h * 1.08, o.y + (o.h * 1.08) / 2, mixHex(ashlar, '#5c554a', 0.35), t * 0.6, 'cutstone');
+  }
+  for (let i = 0; i < courses; i++) {
+    const w = o.w * (1 - 0.14 * i);
+    const h = o.h / courses;
+    put(w, h + 0.005, o.y + h * (i + 0.5), dark, t);
+  }
+  if (o.lintel !== false) put(o.w * 1.25, Math.max(0.05, o.h * 0.1), o.y + o.h + o.h * 0.05, ashlar, t * 1.3);
+}
+
+interface IncaHall {
+  x: number;
+  z: number;
+  /** Length along the ridge and depth across it. */
+  len: number;
+  dep: number;
+  wallH: number;
+  along: Axis;
+  /** Doorways on the long side `side` (+1 / -1). */
+  doors: number;
+  side: 1 | -1;
+  /** Fitted stone instead of fieldstone under a wash. */
+  fine?: boolean;
+  /** A double-jamb doorway. */
+  rank?: boolean;
+  /** Small trapezoidal niches between the doorways. */
+  niches?: boolean;
+}
+
+/** An Inca hall: battered wall, steep stepped stone gables with a gable window, thick ichu thatch. */
+function incaHall(b: Builder, o: IncaHall): void {
+  const c = incaColors(b);
+  const X = o.along === 'x';
+  const color = o.fine ? c.ashlar : c.wall;
+  const tex: TexKind = o.fine ? 'cutstone' : c.wallTex;
+  const sx = X ? o.len : o.dep;
+  const sz = X ? o.dep : o.len;
+  // Batter: a wider lower course under the wall.
+  const baseH = o.wallH * 0.45;
+  incaBox(b, sx + 0.1, baseH, sz + 0.1, o.fine ? c.ashlar : mixHex(color, c.ashlar, 0.55), {
+    x: o.x,
+    y: baseH / 2,
+    z: o.z,
+    tex: o.fine ? 'cutstone' : 'stone',
+  });
+  incaBox(b, sx, o.wallH, sz, color, { x: o.x, y: o.wallH / 2, z: o.z, tex });
+  // Steep gables in stepped courses.
+  const rise = o.dep * 0.72;
+  const steps = 4;
+  for (const end of [-1, 1]) {
+    const off = end * (o.len / 2 - 0.09);
+    for (let i = 0; i < steps; i++) {
+      const width = o.dep * (0.86 - (0.74 * (i + 0.5)) / steps);
+      const h = rise / steps;
+      const y = o.wallH + h * (i + 0.5) - 0.02;
+      if (X) incaBox(b, 0.18, h, width, color, { x: o.x + off, y, z: o.z, tex });
+      else incaBox(b, width, h, 0.18, color, { x: o.x, y, z: o.z + off, tex });
+    }
+    // The gable window that lit and aired the loft.
+    const face = end * (o.len / 2 + 0.005);
+    incaOpening(b, {
+      x: X ? o.x + face : o.x,
+      z: X ? o.z : o.z + face,
+      y: o.wallH + rise * 0.12,
+      w: o.dep * 0.16,
+      h: rise * 0.3,
+      normal: X ? 'x' : 'z',
+      lintel: false,
+    });
+  }
+  // Thatch: two thick slopes well past the wall, and a bound ridge.
+  const run = o.dep / 2 + 0.2;
+  const pitch = Math.atan2(rise, o.dep / 2);
+  const slope = run / Math.cos(pitch) + 0.05;
+  const centre = run / 2;
+  const y = o.wallH + rise - centre * Math.tan(pitch) + 0.07;
+  const roof = { tex: 'thatch' as TexKind, texScale: 2 };
+  for (const s of [-1, 1]) {
+    if (X) incaBox(b, o.len + 0.34, 0.15, slope, c.thatch, { x: o.x, y, z: o.z + s * centre, rx: s * pitch, ...roof });
+    else incaBox(b, slope, 0.15, o.len + 0.34, c.thatch, { x: o.x + s * centre, y, z: o.z, rz: -s * pitch, ...roof });
+  }
+  const ridge = mixHex(c.thatch, '#5e4a26', 0.45);
+  if (X) incaBox(b, o.len + 0.36, 0.12, 0.24, ridge, { x: o.x, y: o.wallH + rise + 0.1, z: o.z, ...roof });
+  else incaBox(b, 0.24, 0.12, o.len + 0.36, ridge, { x: o.x, y: o.wallH + rise + 0.1, z: o.z + 0, ...roof });
+  // Doorways, and niches between them.
+  const doorH = Math.min(o.wallH * 0.84, 1.0);
+  const doorW = Math.min(0.4, doorH * 0.48);
+  const face = o.side * (o.dep / 2 + 0.05);
+  for (let i = 0; i < o.doors; i++) {
+    const along = ((i + 0.5) / o.doors - 0.5) * o.len * 0.86;
+    incaOpening(b, {
+      x: X ? o.x + along : o.x + face,
+      z: X ? o.z + face : o.z + along,
+      y: 0,
+      w: doorW,
+      h: doorH,
+      normal: X ? 'z' : 'x',
+      double: o.rank,
+    });
+  }
+  if (o.niches) {
+    const slots = o.doors + 1;
+    for (let i = 0; i < slots; i++) {
+      const along = (i / o.doors - 0.5) * o.len * 0.86;
+      if (Math.abs(along) > o.len / 2 - 0.18) continue;
+      incaOpening(b, {
+        x: X ? o.x + along : o.x + o.side * (o.dep / 2 + 0.01),
+        z: X ? o.z + o.side * (o.dep / 2 + 0.01) : o.z + along,
+        y: o.wallH * 0.42,
+        w: doorW * 0.5,
+        h: doorH * 0.38,
+        normal: X ? 'z' : 'x',
+        lintel: false,
+      });
+    }
+  }
+}
+
+/** A masma: three walls and a single slope of thatch, open to the yard along +z. */
+function incaMasma(b: Builder, x: number, z: number, len: number, dep: number, wallH: number): void {
+  const c = incaColors(b);
+  const t = 0.16;
+  incaBox(b, len, wallH, t, c.wall, { x, y: wallH / 2, z: z - dep / 2 + t / 2, tex: c.wallTex });
+  for (const s of [-1, 1]) {
+    incaBox(b, t, wallH * 0.86, dep, c.wall, {
+      x: x + s * (len / 2 - t / 2),
+      y: (wallH * 0.86) / 2,
+      z,
+      tex: c.wallTex,
+    });
+  }
+  // The open front rests on a beam over two posts.
+  const frontH = wallH * 0.7;
+  for (const s of [-1, 1])
+    b.cyl(0.05, 0.06, frontH, 6, c.wood, { x: x + s * len * 0.2, y: frontH / 2, z: z + dep / 2 - 0.06 });
+  incaBox(b, len, 0.07, 0.08, c.wood, { x, y: frontH, z: z + dep / 2 - 0.06 });
+  const pitch = Math.atan2(wallH - frontH + 0.1, dep);
+  incaBox(b, len + 0.3, 0.14, dep / Math.cos(pitch) + 0.3, c.thatch, {
+    x,
+    y: (wallH + frontH) / 2 + 0.14,
+    z: z + 0.04,
+    rx: pitch,
+    tex: 'thatch',
+    texScale: 2,
+  });
+}
+
+/** A yard or terrace wall, battered in two courses and without crenels. */
+function incaYardWall(b: Builder, x: number, z: number, len: number, along: Axis, h: number, fine = false): void {
+  const c = incaColors(b);
+  const color = fine ? c.ashlar : mixHex(c.wall, c.ashlar, 0.6);
+  const tex: TexKind = fine ? 'cutstone' : 'stone';
+  const t = 0.2;
+  if (along === 'x') {
+    incaBox(b, len, h * 0.55, t + 0.06, color, { x, y: h * 0.275, z, tex });
+    incaBox(b, len, h * 0.5, t, color, { x, y: h * 0.75, z, tex });
+  } else {
+    incaBox(b, t + 0.06, h * 0.55, len, color, { x, y: h * 0.275, z, tex });
+    incaBox(b, t, h * 0.5, len, color, { x, y: h * 0.75, z, tex });
+  }
+}
+
+/** A round qollqa: stone drum with a small high opening and a steep cone of thatch. */
+function incaQollqa(b: Builder, x: number, z: number, r: number, h: number): void {
+  const c = incaColors(b);
+  b.cyl(r * 0.96, r * 1.06, h, 14, mixHex(c.wall, c.ashlar, 0.5), { x, y: h / 2, z, tex: 'stone' });
+  incaOpening(b, { x, y: h * 0.5, z: z + r * 0.99, w: r * 0.5, h: h * 0.32, normal: 'z' });
+  b.cyl(0.05, r * 1.34, h * 0.9, 14, c.thatch, { x, y: h + h * 0.43, z, tex: 'thatch', texScale: 2 });
+  b.cyl(0.07, 0.09, 0.14, 8, mixHex(c.thatch, '#5e4a26', 0.5), { x, y: h + h * 0.9, z });
+}
+
+/** The unancha: a small square standard on a pole, in the player's colour. The one team mark a compound carries. */
+function incaStandard(b: Builder, x: number, z: number, h: number): void {
+  const { wood } = incaColors(b);
+  b.cyl(0.025, 0.03, h, 6, wood, { x, y: h / 2, z });
+  incaBox(b, 0.34, 0.34, 0.03, b.civPrimary, { x: x + 0.19, y: h - 0.2, z });
+  incaBox(b, 0.34, 0.07, 0.035, b.civSecondary, { x: x + 0.19, y: h - 0.2, z });
+}
+
+/** A stack of logs lying along x. */
+function incaLogs(b: Builder, x: number, z: number, len: number, rows: number): void {
+  const { wood } = incaColors(b);
+  for (let r = 0; r < rows; r++) {
+    for (let i = 0; i < rows - r; i++) {
+      b.cyl(0.06, 0.06, len, 6, r % 2 ? mixHex(wood, '#3c2c1c', 0.25) : wood, {
+        x,
+        y: 0.06 + r * 0.105,
+        z: z + (i - (rows - r - 1) / 2) * 0.125,
+        rz: Math.PI / 2,
+        tex: 'wood',
+      });
+    }
+  }
+}
+
+/** The dwelling: a kancha in small, two halls on a walled yard with one way in. */
+function buildIncaHouse(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaHall(b, { x: 0, z: -w * 0.3, len: w * 0.96, dep: w * 0.4, wallH: w * 0.44, along: 'x', doors: 1, side: 1 });
+  incaHall(b, {
+    x: -w * 0.33,
+    z: w * 0.2,
+    len: w * 0.5,
+    dep: w * 0.32,
+    wallH: w * 0.37,
+    along: 'z',
+    doors: 1,
+    side: 1,
+  });
+  incaYardWall(b, w * 0.5, w * 0.12, w * 0.72, 'z', w * 0.24);
+  incaYardWall(b, w * 0.36, w * 0.5, w * 0.3, 'x', w * 0.24);
+  incaYardWall(b, -w * 0.02, w * 0.5, w * 0.14, 'x', w * 0.24);
+  // The hearth's pots and the grinding stone in the yard.
+  b.cyl(0.07, 0.1, 0.16, 8, c.clay, { x: w * 0.2, y: 0.08, z: w * 0.02 });
+  b.cyl(0.05, 0.08, 0.12, 8, c.clay, { x: w * 0.3, y: 0.06, z: w * 0.08 });
+  incaBox(b, 0.3, 0.09, 0.22, c.ashlar, { x: w * 0.24, y: 0.045, z: w * 0.3, tex: 'stone' });
+  b.group.name = 'inca_house';
+}
+
+/** The store: round qollqas in a row on a terrace, where the slope airs and drains them. */
+function buildIncaStore(b: Builder, w: number): void {
+  const c = incaColors(b);
+  const stone = mixHex(c.wall, c.ashlar, 0.6);
+  incaBox(b, w * 1.14, w * 0.12, w * 0.98, stone, { y: w * 0.06, tex: 'stone' });
+  incaBox(b, w * 1.14, w * 0.12, w * 0.52, stone, { y: w * 0.18, z: -w * 0.23, tex: 'stone' });
+  for (let i = 0; i < 3; i++) {
+    const g = b.group.children.length;
+    incaQollqa(b, (i - 1) * w * 0.38, -w * 0.24, w * 0.17, w * 0.44);
+    for (const part of b.group.children.slice(g)) part.position.y += w * 0.24;
+  }
+  for (let i = 0; i < 2; i++) {
+    const g = b.group.children.length;
+    incaQollqa(b, (i - 0.5) * w * 0.42, w * 0.22, w * 0.16, w * 0.4);
+    for (const part of b.group.children.slice(g)) part.position.y += w * 0.12;
+  }
+  // The steps between the two levels.
+  for (let i = 0; i < 2; i++)
+    incaBox(b, w * 0.2, w * 0.06, w * 0.1, c.ashlar, {
+      x: w * 0.47,
+      y: w * 0.15 + i * w * 0.06,
+      z: w * 0.06 - i * w * 0.08,
+    });
+  b.group.name = 'inca_store';
+}
+
+/** The firewood store: a masma with the cut wood stacked under cover and in the yard. */
+function buildIncaWoodStore(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaMasma(b, 0, -w * 0.18, w * 1.02, w * 0.5, w * 0.52);
+  incaLogs(b, -w * 0.22, -w * 0.2, w * 0.4, 4);
+  incaLogs(b, w * 0.26, -w * 0.22, w * 0.34, 3);
+  incaLogs(b, w * 0.2, w * 0.32, w * 0.5, 3);
+  incaYardWall(b, -w * 0.52, w * 0.3, w * 0.46, 'z', w * 0.2);
+  // Chopping block and a trunk waiting for the axe.
+  b.cyl(0.13, 0.15, 0.2, 8, c.wood, { x: -w * 0.24, y: 0.1, z: w * 0.3 });
+  b.cyl(0.07, 0.08, w * 0.4, 6, mixHex(c.wood, '#3c2c1c', 0.3), {
+    x: -w * 0.24,
+    y: 0.08,
+    z: w * 0.48,
+    rz: Math.PI / 2,
+  });
+  b.group.name = 'inca_wood_store';
+}
+
+/** The metal workshop: huayras, the clay wind furnaces, in a yard beside the smiths' masma. */
+function buildIncaMetalWorkshop(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaMasma(b, -w * 0.14, -w * 0.2, w * 0.76, w * 0.46, w * 0.5);
+  incaYardWall(b, w * 0.5, w * 0.06, w * 0.86, 'z', w * 0.2);
+  incaYardWall(b, w * 0.1, w * 0.5, w * 0.84, 'x', w * 0.2);
+  for (const [x, z, s] of [
+    [w * 0.3, -w * 0.18, 1],
+    [w * 0.3, w * 0.14, 0.85],
+    [w * 0.02, w * 0.26, 0.9],
+  ] as const) {
+    const h = w * 0.3 * s;
+    b.cyl(0.09 * s, 0.14 * s, h, 8, c.clay, { x, y: h / 2, z });
+    // The draught holes, and the charcoal alight at the mouth.
+    incaBox(b, 0.05, 0.05, 0.03, c.dark, { x, y: h * 0.35, z: z + 0.12 * s });
+    incaBox(b, 0.05, 0.05, 0.03, c.dark, { x, y: h * 0.65, z: z + 0.105 * s });
+    b.cyl(0.07 * s, 0.07 * s, 0.03, 8, '#e8752a', { x, y: h + 0.01, z, emissive: '#e8752a', emissiveIntensity: 1.4 });
+  }
+  // Ore, charcoal and a few copper ingots on the work stone.
+  b.cone(0.16, 0.14, 6, mixHex(c.ashlar, '#4f6a5c', 0.5), { x: -w * 0.3, y: 0.07, z: w * 0.3 });
+  b.cone(0.14, 0.1, 6, '#2a2622', { x: -w * 0.12, y: 0.05, z: w * 0.4 });
+  incaBox(b, 0.3, 0.12, 0.24, c.ashlar, { x: -w * 0.22, y: 0.06, z: -w * 0.16, tex: 'stone' });
+  for (let i = 0; i < 2; i++)
+    incaBox(b, 0.1, 0.03, 0.06, '#b8703c', {
+      x: -w * 0.22 + (i - 0.5) * 0.13,
+      y: 0.135,
+      z: -w * 0.16,
+    });
+  b.group.name = 'inca_metal_workshop';
+}
+
+/** The stone yard: blocks hauled from the quarry on rollers and dressed with hammerstones. */
+function buildIncaStoneYard(b: Builder, w: number): void {
+  const c = incaColors(b);
+  const rough = mixHex(c.ashlar, '#8a8070', 0.4);
+  incaYardWall(b, 0, -w * 0.5, w * 1.04, 'x', w * 0.22, true);
+  incaYardWall(b, -w * 0.52, -w * 0.12, w * 0.76, 'z', w * 0.22, true);
+  incaMasma(b, -w * 0.2, -w * 0.3, w * 0.5, w * 0.3, w * 0.4);
+  // A block on its rollers, half way up an earth ramp.
+  incaBox(b, w * 0.5, 0.05, w * 0.34, mixHex(c.wall, '#7a6248', 0.5), {
+    x: w * 0.22,
+    y: 0.04,
+    z: w * 0.22,
+    rz: 0.05,
+  });
+  for (let i = 0; i < 3; i++)
+    b.cyl(0.04, 0.04, w * 0.32, 6, c.wood, {
+      x: w * 0.08 + i * w * 0.13,
+      y: 0.1,
+      z: w * 0.22,
+      rx: Math.PI / 2,
+    });
+  incaBox(b, w * 0.3, w * 0.2, w * 0.22, c.ashlar, {
+    x: w * 0.22,
+    y: 0.14 + w * 0.1,
+    z: w * 0.22,
+    ry: 0.08,
+    tex: 'cutstone',
+  });
+  // Dressed blocks stacked, rough ones waiting, and the chips.
+  incaBox(b, w * 0.2, w * 0.13, w * 0.16, c.ashlar, { x: w * 0.3, y: w * 0.065, z: -w * 0.24, tex: 'cutstone' });
+  incaBox(b, w * 0.2, w * 0.13, w * 0.16, c.ashlar, {
+    x: w * 0.34,
+    y: w * 0.195,
+    z: -w * 0.24,
+    ry: 0.1,
+    tex: 'cutstone',
+  });
+  incaBox(b, w * 0.18, w * 0.14, w * 0.2, rough, { x: -w * 0.3, y: w * 0.07, z: w * 0.3, ry: 0.5 });
+  incaBox(b, w * 0.13, w * 0.1, w * 0.12, rough, {
+    x: -w * 0.12,
+    y: w * 0.05,
+    z: w * 0.42,
+    ry: -0.3,
+  });
+  b.cone(0.13, 0.07, 6, rough, { x: -w * 0.08, y: 0.035, z: w * 0.14 });
+  b.group.name = 'inca_stone_yard';
+}
+
+/** A rack of maces, with round shields leaning on it. */
+function incaArmsRack(b: Builder, x: number, z: number, len: number): void {
+  const c = incaColors(b);
+  for (const s of [-1, 1]) b.cyl(0.03, 0.04, 0.6, 6, c.wood, { x: x + (s * len) / 2, y: 0.3, z });
+  b.cyl(0.025, 0.025, len + 0.1, 6, c.wood, { x, y: 0.56, z, rz: Math.PI / 2 });
+  const count = Math.max(3, Math.round(len / 0.2));
+  for (let i = 0; i < count; i++) {
+    const px = x - len / 2 + ((i + 0.5) * len) / count;
+    b.cyl(0.018, 0.018, 0.68, 5, c.wood, { x: px, y: 0.32, z: z + 0.1, rx: -0.3 });
+    b.cyl(0.06, 0.06, 0.045, 6, i % 2 ? c.ashlar : '#b8703c', { x: px, y: 0.64, z });
+  }
+}
+
+/** The kallanka: one long hall with many doorways onto the parade ground, where troops on the march lodged. */
+function buildIncaKallanka(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaBox(b, w * 1.2, w * 0.07, w * 1.04, mixHex(c.wall, c.ashlar, 0.6), { y: w * 0.035, tex: 'stone' });
+  const g = b.group.children.length;
+  incaHall(b, {
+    x: 0,
+    z: -w * 0.2,
+    len: w * 1.1,
+    dep: w * 0.46,
+    wallH: w * 0.39,
+    along: 'x',
+    doors: 4,
+    side: 1,
+    niches: true,
+  });
+  for (const part of b.group.children.slice(g)) part.position.y += w * 0.07;
+  incaArmsRack(b, -w * 0.3, w * 0.34, w * 0.36);
+  for (let i = 0; i < 3; i++) {
+    incaBox(b, 0.26, 0.3, 0.04, i === 1 ? b.civSecondary : b.civPrimary, {
+      x: w * 0.14 + i * 0.3,
+      y: w * 0.07 + 0.17,
+      z: w * 0.1,
+      rx: -0.2,
+    });
+  }
+  incaStandard(b, w * 0.52, w * 0.4, w * 0.62);
+  b.group.name = 'inca_kallanka';
+}
+
+/** The house of arms: two narrow state stores side by side, the spears and shields counted out in front. */
+function buildIncaArmsStore(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaHall(b, { x: 0, z: -w * 0.32, len: w * 1.04, dep: w * 0.3, wallH: w * 0.35, along: 'x', doors: 2, side: 1 });
+  incaHall(b, { x: 0, z: w * 0.06, len: w * 1.04, dep: w * 0.3, wallH: w * 0.35, along: 'x', doors: 2, side: 1 });
+  incaYardWall(b, -w * 0.54, w * 0.14, w * 0.74, 'z', w * 0.2);
+  incaYardWall(b, w * 0.54, w * 0.14, w * 0.74, 'z', w * 0.2);
+  // Spears bundled upright, shields stacked.
+  for (const x of [-w * 0.3, -w * 0.2]) {
+    for (let i = 0; i < 3; i++)
+      b.cyl(0.015, 0.015, 0.95, 5, c.wood, { x: x + i * 0.03, y: 0.47, z: w * 0.4, rz: (i - 1) * 0.08 });
+  }
+  for (let i = 0; i < 4; i++)
+    incaBox(b, 0.26, 0.035, 0.3, i % 2 ? b.civSecondary : b.civPrimary, {
+      x: w * 0.24,
+      y: 0.03 + i * 0.04,
+      z: w * 0.4,
+      ry: i * 0.12,
+    });
+  incaArmsRack(b, 0, w * 0.42, w * 0.2);
+  b.group.name = 'inca_arms_store';
+}
+
+/** The house of learning: a hall of fitted stone on a platform, double-jamb doorway and a row of niches. */
+function buildIncaFineHall(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaBox(b, w * 1.16, w * 0.09, w * 0.96, c.ashlar, { y: w * 0.045, tex: 'cutstone' });
+  incaBox(b, w * 1.04, w * 0.09, w * 0.76, c.ashlar, { y: w * 0.135, z: -w * 0.06, tex: 'cutstone' });
+  const g = b.group.children.length;
+  incaHall(b, {
+    x: 0,
+    z: -w * 0.12,
+    len: w * 0.94,
+    dep: w * 0.5,
+    wallH: w * 0.46,
+    along: 'x',
+    doors: 1,
+    side: 1,
+    fine: true,
+    rank: true,
+    niches: true,
+  });
+  for (const part of b.group.children.slice(g)) part.position.y += w * 0.18;
+  for (let i = 0; i < 3; i++)
+    incaBox(b, w * 0.34, w * 0.06, w * 0.09, c.ashlar, {
+      y: w * 0.03 + i * w * 0.06,
+      z: w * 0.44 - i * w * 0.08,
+      tex: 'cutstone',
+    });
+  // The quipus: knotted cords hung on a frame by the door.
+  incaBox(b, w * 0.2, 0.03, 0.03, c.wood, { x: w * 0.34, y: w * 0.18 + 0.56, z: w * 0.2 });
+  for (let i = 0; i < 5; i++)
+    incaBox(b, 0.02, 0.26 + (i % 2) * 0.08, 0.02, i % 2 ? b.civPrimary : '#e6dcc0', {
+      x: w * 0.34 + (i - 2) * 0.1,
+      y: w * 0.18 + 0.42 - (i % 2) * 0.04,
+      z: w * 0.2,
+    });
+  b.group.name = 'inca_fine_hall';
+}
+
+/** The seat: a royal kancha. Great hall at the back, two halls on the flanks, a walled court and a double-jamb gate. */
+function buildIncaCourt(b: Builder, w: number): void {
+  const c = incaColors(b);
+  incaBox(b, w * 1.2, w * 0.06, w * 1.16, mixHex(c.wall, c.ashlar, 0.7), { y: w * 0.03, tex: 'stone' });
+  const g = b.group.children.length;
+  incaHall(b, {
+    x: 0,
+    z: -w * 0.36,
+    len: w * 0.98,
+    dep: w * 0.34,
+    wallH: w * 0.35,
+    along: 'x',
+    doors: 3,
+    side: 1,
+    fine: true,
+    rank: true,
+    niches: true,
+  });
+  incaHall(b, {
+    x: -w * 0.4,
+    z: w * 0.12,
+    len: w * 0.5,
+    dep: w * 0.26,
+    wallH: w * 0.28,
+    along: 'z',
+    doors: 2,
+    side: 1,
+    fine: true,
+  });
+  incaHall(b, {
+    x: w * 0.4,
+    z: w * 0.12,
+    len: w * 0.5,
+    dep: w * 0.26,
+    wallH: w * 0.28,
+    along: 'z',
+    doors: 2,
+    side: -1,
+    fine: true,
+  });
+  // The court wall and its gate.
+  incaYardWall(b, -w * 0.36, w * 0.54, w * 0.44, 'x', w * 0.22, true);
+  incaYardWall(b, w * 0.36, w * 0.54, w * 0.44, 'x', w * 0.22, true);
+  incaOpening(b, { x: 0, y: 0, z: w * 0.56, w: w * 0.13, h: w * 0.2, normal: 'z', double: true });
+  // The stone seat in the middle of the court.
+  incaBox(b, w * 0.16, w * 0.05, w * 0.16, c.ashlar, { y: w * 0.025, z: w * 0.14, tex: 'cutstone' });
+  incaBox(b, w * 0.1, w * 0.05, w * 0.1, c.ashlar, { y: w * 0.075, z: w * 0.14, tex: 'cutstone' });
+  for (const part of b.group.children.slice(g)) part.position.y += w * 0.06;
+  incaStandard(b, -w * 0.12, w * 0.5, w * 0.5);
+  b.group.name = 'inca_court';
+}
+
+/** The pucará: a hilltop strongpoint. Two rings of fitted wall, a hall and a round tower inside. */
+function buildIncaPucara(b: Builder, w: number): void {
+  const c = incaColors(b);
+  const fill = mixHex(c.wall, '#7a6a50', 0.5);
+  b.cyl(w * 0.6, w * 0.66, w * 0.24, 10, c.ashlar, { y: w * 0.12, tex: 'cutstone' });
+  b.cyl(w * 0.56, w * 0.56, w * 0.02, 10, fill, { y: w * 0.245 });
+  b.cyl(w * 0.42, w * 0.47, w * 0.22, 10, c.ashlar, { y: w * 0.35, tex: 'cutstone' });
+  b.cyl(w * 0.39, w * 0.39, w * 0.02, 10, fill, { y: w * 0.465 });
+  // The way up: a stair through a trapezoidal gate in each ring.
+  for (let i = 0; i < 4; i++)
+    incaBox(b, w * 0.16, w * 0.06, w * 0.08, c.ashlar, {
+      y: w * 0.03 + i * w * 0.06,
+      z: w * 0.7 - i * w * 0.06,
+      tex: 'cutstone',
+    });
+  incaOpening(b, { x: 0, y: w * 0.02, z: w * 0.645, w: w * 0.1, h: w * 0.19, normal: 'z' });
+  incaOpening(b, { x: 0, y: w * 0.25, z: w * 0.455, w: w * 0.09, h: w * 0.17, normal: 'z' });
+  const g = b.group.children.length;
+  incaHall(b, {
+    x: -w * 0.1,
+    z: -w * 0.06,
+    len: w * 0.44,
+    dep: w * 0.24,
+    wallH: w * 0.23,
+    along: 'x',
+    doors: 1,
+    side: 1,
+    fine: true,
+  });
+  // The round tower: three storeys of fitted stone under a cone of thatch.
+  b.cyl(w * 0.11, w * 0.135, w * 0.44, 12, c.ashlar, { x: w * 0.2, y: w * 0.22, z: w * 0.02, tex: 'cutstone' });
+  incaOpening(b, {
+    x: w * 0.2,
+    y: w * 0.24,
+    z: w * 0.02 + w * 0.118,
+    w: w * 0.05,
+    h: w * 0.09,
+    normal: 'z',
+    lintel: false,
+  });
+  b.cyl(0.04, w * 0.18, w * 0.2, 12, c.thatch, { x: w * 0.2, y: w * 0.54, z: w * 0.02, tex: 'thatch', texScale: 2 });
+  for (const part of b.group.children.slice(g)) part.position.y += w * 0.47;
+  incaStandard(b, -w * 0.3, w * 0.16, w * 0.47 + w * 0.36);
+  b.group.name = 'inca_pucara';
+}
+
+/** The watchtower: a round tower of fitted stone, battered, with trapezoidal windows and a thatch cone. */
+function buildIncaTower(b: Builder): void {
+  const c = incaColors(b);
+  b.cyl(1.22, 1.36, 0.5, 12, c.ashlar, { y: 0.25, tex: 'cutstone' });
+  b.cyl(0.98, 1.2, 2.5, 12, c.ashlar, { y: 1.75, tex: 'cutstone' });
+  incaOpening(b, { x: 0, y: 0.5, z: 1.17, w: 0.42, h: 0.85, normal: 'z' });
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const r = 1.03;
+    const g = b.group.children.length;
+    incaOpening(b, { x: 0, y: 2.1, z: r, w: 0.28, h: 0.42, normal: 'z', lintel: false });
+    for (const part of b.group.children.slice(g)) {
+      part.position.set(Math.sin(a) * r, part.position.y, Math.cos(a) * r);
+      part.rotation.y = a;
+    }
+  }
+  b.cyl(0.08, 1.42, 1.15, 12, c.thatch, { y: 3.55, tex: 'thatch', texScale: 2 });
+  b.cyl(0.1, 0.13, 0.2, 8, mixHex(c.thatch, '#5e4a26', 0.5), { y: 4.15 });
+  b.group.name = 'inca_tower';
+}
+
+/** A wall of fitted stone: three battered courses, no crenels. */
+function buildIncaWall(b: Builder): void {
+  const c = incaColors(b);
+  incaBox(b, 2.3, 0.7, 1.04, mixHex(c.ashlar, '#6e665a', 0.22), { y: 0.35, tex: 'cutstone' });
+  incaBox(b, 2.25, 0.65, 0.92, c.ashlar, { y: 1.0, tex: 'cutstone' });
+  incaBox(b, 2.2, 0.5, 0.8, mixHex(c.ashlar, '#cfc6b4', 0.2), { y: 1.55, tex: 'cutstone' });
+  b.group.name = 'inca_wall';
+}
+
+/** A gateway: leaning jambs that narrow to a monolithic lintel, closed with lashed poles, not a hinged leaf. */
+function buildIncaGate(b: Builder): void {
+  const c = incaColors(b);
+  for (const s of [-1, 1]) {
+    incaBox(b, 0.62, 2.3, 1.02, c.ashlar, { x: s * 0.86, y: 1.15, rz: s * 0.07, tex: 'cutstone' });
+    incaBox(b, 0.5, 0.6, 1.08, mixHex(c.ashlar, '#6e665a', 0.22), { x: s * 1.0, y: 0.3, tex: 'cutstone' });
+  }
+  incaBox(b, 2.3, 0.42, 1.1, mixHex(c.ashlar, '#cfc6b4', 0.15), { y: 2.42, tex: 'cutstone' });
+  // The closure: a screen of poles lashed to two crossbars, set back in the passage.
+  for (let i = 0; i < 8; i++) b.cyl(0.035, 0.04, 1.9, 5, c.wood, { x: (i - 3.5) * 0.14, y: 0.95 });
+  for (const y of [0.55, 1.5])
+    b.cyl(0.03, 0.03, 1.2, 5, mixHex(c.wood, '#3c2c1c', 0.4), { y, z: 0.05, rz: Math.PI / 2 });
+  b.group.name = 'inca_gate';
+}
+
+/** The Inca's own buildings, by building role. Returns false for a role it does not model. */
+function buildIncaStructure(b: Builder, type: string): boolean {
+  if (b.civId !== CivId.INCA || !b.isAndean) return false;
+  const is = (role: string): boolean => type === role || type.startsWith(role + '_');
+  if (is('center')) buildIncaCourt(b, 3.4);
+  else if (is('house')) buildIncaHouse(b, 1.9);
+  else if (is('mill')) buildIncaStore(b, 2.0);
+  else if (is('sawmill')) buildIncaWoodStore(b, 2.0);
+  else if (is('smelter')) buildIncaMetalWorkshop(b, 2.1);
+  else if (is('refinery')) buildIncaStoneYard(b, 2.2);
+  else if (is('barracks')) buildIncaKallanka(b, 2.7);
+  else if (is('arsenal')) buildIncaArmsStore(b, 2.6);
+  else if (is('institute')) buildIncaFineHall(b, 2.7);
+  else if (is('fortress')) buildIncaPucara(b, 3.4);
+  else if (is('tower')) buildIncaTower(b);
+  else if (is('wall')) buildIncaWall(b);
+  else if (is('gate')) buildIncaGate(b);
+  else return false;
+  return true;
+}
+
 function buildCivDomestic(b: Builder, type: string): boolean {
   if (!b.isAndean) return false;
   const role = type.startsWith('center_')
