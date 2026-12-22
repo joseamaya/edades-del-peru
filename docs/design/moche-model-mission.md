@@ -48,23 +48,36 @@ no threat and an optional fight. It now follows Tambotoco's rules
 mechanic, the environment is the rival until Act IV, every loss is real but recoverable, and what the game adds is
 said on screen or in the dossier.
 
+## The living city
+
+Moche is the project's trial of a city builder with a frontier: the player keeps a city alive, and the huacas, the
+trade and the warriors all come out of how well it lives. The system is `MissionDef.city` (`src/campaign/City.ts`)
+and only Moche uses it.
+
+- **Needs.** From the Depósito on, every finished Vivienda is a family. The city needs water (the canal's share),
+  food (0.18 a second per family) and, from Act III, vessels. The wellbeing bar drifts toward their weighted sum.
+- **What it changes.** At 60 or more a worker joins every 50 s while there is housing; under 25 one leaves. The
+  huaca works run between 0.6× and 1.4× with it. A neglected city never loses the mission: six workers stay.
+- **Workshops.** They work on their own while they have materials and room in the store; the card in the building
+  panel stops and resumes them. Pottery fills houses and caravans, the loom makes textiles, the forge metal pieces.
+- **Warriors.** With a Casa del guerrero, metal pieces equip warriors and textiles honderos, above a reserve of 4.
+- **Road.** With a Plaza at each end, the idle caravans travel by themselves: two vessels bring ore and timber, once the store holds
+  more than the six the city keeps. The road pays only by barter.
+
+The rates live in `MOCHE_CITY`; they are game numbers, not historical estimates.
+
 ## Acts
 
-| Act                             | Player action                                                                                                                                                                                                                                                     | Decision or threat                                                                                                                                                                     |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots there; build the Depósito                                                                                                           | The other sector stays shut until Act III (`group: 'a1_turno'`)                                                                                                                        |
-| II · Los constructores de adobe | An escort of 4 warriors and 2 honderos climbs to free a caravan while the crews bring clay, mud and stockpile; the El Niño rain: 4 workers cover the yard (120 s) and one shuts the gate (110 s); fill the Templo Viejo, reopen the canal, raise the Templo Nuevo | A band of 4 holds the road; uncovered adobes cost 100 clay and 20 wood; an open gate loses two chacras (`flood`)                                                                       |
-| III · La ciudad de las huacas   | The Sol's first body, 4 houses, the sector that waited and two more plots, three workshops, the Sol's summit                                                                                                                                                      | Free order: pottery gives 150 food, the loom 3 slingers, the metal shop 2 Moche warriors                                                                                               |
-| IV · La ruta de la sierra       | The Plaza and the goods basket; the Casa del guerrero; climb with 4 warriors, clear the road, build the exchange post, hold it, run the caravan, renew the friezes with the community gathered                                                                    | A band of 6 on the road, the escort recovers and two warriors come up as relief with the post's timber, then 8 from two sides (the camp and the dry quebrada); a truce opens the trade |
+| Act                             | Player action                                                                                                                                                                  | Decision or threat                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots; build the Depósito                              | The other sector stays shut until Act III                                                                                                                  |
+| II · Los constructores de adobe | The city wakes; free the caravan held on the road while the crews stock clay, timber and food; answer the El Niño rain; close the Templo Viejo and raise the Nuevo in one work | Uncovered adobes and an open gate cost materials and two chacras; with the gate shut the city goes thirsty                                                 |
+| III · La ciudad de las huacas   | Ten families living well, the three workshops' stores, a Plaza at each end of the road, the Sol's body and summit                                                              | The post is raided, 110 s after each raid beaten, until the player buys the pass (vessels and textiles, 4 Recuay allies) or storms the quebrada camp (ore) |
+| IV · La ruta de la sierra       | 75 s to muster, the battle for the post, the renewed friezes with the community in the plaza                                                                                   | A host of 12; four more by the quebrada if the camp was left standing                                                                                      |
 
-Optional: visit the Huaca de la Luna; walk the adobe yard and the urban core; learn the Moche metallurgy.
+Optional: visit the Huaca de la Luna; open the acequia that waited; learn the Moche metallurgy.
 
-The ending is a transformation, not a conquest: the caravan returns, the friezes are renewed, and a drought and the
-`late` phase frame the loss of power toward 800–850 AD.
-
-Engine pieces this mission added, all reusable: `ObjectiveDef.deadline` (a countdown in the panel; past it the goal
-fails), the `flood` effect, the `el_nino`/`clearing` environment events with their rain curtain, several locks on
-one acequia gate, and prerequisites met by any alternative of a `group`.
+No band is ever sent against the valley or the huacas. The ending is a transformation, not a conquest.
 
 ## Map
 
@@ -107,46 +120,22 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   simulation: the abstraction is a capacity/demand share, deterministic and save-safe. The canal card
   lists each gate and the current share; the farm panel shows the resulting bonus.
 - **Adobe chain (Caral pattern, Moche material).** Clay is gathered from the clay bank (the `stone` resource
-  slot of `well` nodes: there are no stone quarries for the huacas). The HUD and the node tooltip call the
-  slot «Arcilla» here (`resourceNames`/`resourceIcons`), while the mission's titles speak of adobes. Three
-  authored banks stand inside the `a2_arcilla` ring, so the circled ground always has clay to dig whatever
-  the seed scatters, and the map's resource weights favour clay over the few silver mines. The adobe yard is
-  the working site; a 12 s mud turn with 2 workers consumes wood, then the Depósito (`MILL`) holds the
-  works' stock. Each monumental turn is a `hold` with `consume.materials` from the Depósito and
-  `raisesPhase`; an empty store pauses the turn without resetting or double-charging it. Crew sizes (4–5
-  workers) stand for the cuadrillas.
+  slot of `well` nodes: there are no stone quarries for the huacas), which the HUD calls «Arcilla» here. Three
+  authored banks stand inside the `a2_acopio` ring, so the circled ground always has clay to dig whatever the seed
+  scatters. Each monumental turn is a `hold` with `consume.materials` and `raisesPhase`; an empty store pauses the
+  turn without resetting or double-charging it. Pottery uses the same clay, so the player chooses between both.
 - **One ring at a time.** The HUD keeps one objective in focus (the panel's top row, or the row the player
   clicks) and the world draws only that goal's ground ring; the rest wait under a fold. `?rings=all` restores
   every ring for debugging. A work turn's ring also waits for its whole `requiresAll` gate, so a card that
   would refuse the call does not ask the player to walk there.
-- **Works turns.** Luna fill (60 adobes, 20 wood), Templo Nuevo (80/30, 5 workers), Sol first body
-  (60/20), Sol summit (80/30, 5 workers), frieze renovation (70/35, 5 workers). Quantities are game
-  numbers, not volumes: the two huacas take more turns than Caral's one, so each turn is smaller. The
-  frieze renovation is called from the Huaca de la Luna's card (the thin frieze facade stays a field
-  card), and its goal is listed as pending once the Sol is crowned.
-- **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`, the metal one an
-  `ARSENAL` and the barracks the «Casa del guerrero»; the market is the «Plaza de intercambio», drawn
-  with its own Moche court (`market_moche`: adobe court, ramadas and goods). Each craft
-  has a work batch (`hold` with `workAt` and the workshop as its `store`) started from that building's panel,
-  with its duration, materials, upkeep and progress shown there. The three open together in Act III; the metal
-  batch requires an explicit «Forjar pieza de metal» action and no worker ring. Each batch
-  consumes raw materials from the player's
-  stores: clay and firewood for pottery, cotton fibre for textiles, silver and charcoal for metal. Cotton
-  is the engine's plant-fibre slot (`wood`), the same abstraction Caral documents for its nets, and the
-  clay slot is never a metal input, even here where it is named Arcilla. Each batch names its product
-  (`yields`), and the product is read back from the completed objective instead of stored twice:
-  `Mission.craftedGoods()` is the basket. Silver is the game's metal, not a claim that Moche used money
-  (the dossier says there was no documented Moche currency); the batches' surplus is sold at the plaza for
-  the silver a caravan costs, and that sale is not the product. The three workshops open together.
-- **Exchange.** Two mechanisms, both real: a caravan `supply` trip from the Plaza de intercambio to the
-  exchange post (the arrival unloads goods from the player's stores, and the origin market is checked),
-  and a goods hand-over at the urban core's field card: the `deliver` takes the basket of ceramic,
-  textile and metal, refuses it until each workshop turn exists, and completes once. No hold is
-  completed by waiting alone, and no raw resource stands in for the basket.
-  The exchange post stands on the road the player cleared, and the caravan only leaves after the truce.
-- **Recuay.** The camp is a scripted force (`enemy.economy: false`, `enemy.attacks: false`); its village
-  remains, but only Act II's and Act IV's triggers send bands, and always to the road. They field the Recuay warrior
-  (`RECUAY_WARRIOR`) and honderos.
+- **Works turns.** The Luna's fill and Templo Nuevo in one, the Sol's first body, its summit and the frieze
+  renovation, each called from the huaca's card. Quantities are game numbers, not volumes.
+- **Workshops.** The ceramic workshop is a `SMELTER`, the textile one a `SAWMILL`, the metal one an `ARSENAL` and
+  the barracks the «Casa del guerrero»; the market is the «Plaza de intercambio» (`market_moche`). Cotton is the
+  engine's plant-fibre slot (`wood`), the same abstraction Caral documents for its nets. Silver is the game's metal,
+  not a claim that Moche used money: vessels are bartered on the road.
+- **Recuay.** The camp is a scripted force (`enemy.economy: false`, `enemy.attacks: false`); every band is sent by
+  a trigger, and always to the road or its quebrada. They field the Recuay warrior and honderos.
 - Moche workers, warriors and hondero (ranged) units; `UnitKind.MUSKETEER` is the project's legacy ranged
   id and renders as a hondero with a sling, not a firearm. No bow, no firearms, horses or engines.
 - The narrator is an anonymous **Voz de los valles moche**: no Moche or Recuay ruler is known, so the mission
@@ -157,39 +146,35 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
 - Cinema intro (`introStyle: 'cinema'`): the huacas at dusk; a campaign map with the canal path and the clay
   haul; the plaza and the works. It does not tell the outcome: the act cards and the epilogue do.
 - `MISSION_ART` (`m3_moche_recuay` → `media/moche/intro-valle.webp`) and the briefing use the valley capture.
-- Victory: the exchange and the final wait complete; the epilogue (`media/moche/intro-epilogo.webp`)
+- Victory: the feast and the final wait complete; the epilogue (`media/moche/intro-epilogo.webp`)
   narrates the fragmentation toward 800–850 AD. Defeat: the valley base is lost.
 
 ## Tutorial
 
-Sixteen non-blocking steps, from the canal to the frieze renovation. They explain each choice and its price; the
+Eleven non-blocking steps, from the canal to the frieze renovation. They explain each choice and its price; the
 historical context stays in the briefing, the chapter cards and the Codex.
 
 ## Tests and evidence
 
-- Data: `tests/moche-acts.test.ts` (the four acts, the adobe chain, the Luna and Sol turns, the workshop
-  batches, the exchange and the transformation), `tests/moche-water.test.ts` (branch reach, finite flow
+- Data: `tests/moche-acts.test.ts` (the four acts by both ways of settling the road, the city's
+  growth and decline, its workshops, the rain and the raids), `tests/moche-water.test.ts` (branch reach, finite flow
   and demand share), `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`,
   `tests/authored-sites.test.ts`, `tests/moche-architecture-kit.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
-- E2E: `moche-campaign.spec.ts` (site, branch gates, a real caravan exchange, four acts, field cards,
-  tutorial), `campaign-playtest.spec.ts` (real orders, no cheats) and `save-campaign.spec.ts` (the main
+- E2E: `moche-campaign.spec.ts` (site, the city panel, a workshop card, caravans on their own,
+  field cards, tutorial), `campaign-playtest.spec.ts` (real orders, no cheats) and `save-campaign.spec.ts` (the main
   gate and a branch gate, a partial adobe turn and the site phase round-trip).
   `campaign-completable.spec.ts` follows the shared contract.
-- `SAVE_VERSION` 48 rejects older m3 saves (their objectives are gone).
+- `SAVE_VERSION` 49 rejects older m3 saves (their objectives are gone).
 - Bench: `scripts/bench_scene.mjs` measures the opening and the huacas plaza; `yarn bench:check`.
 
 ## Pacing
 
-The real-command bot plays the four acts with ordinary orders (the two acequias, plots, clay and mud, the
-Luna and Sol turns, the city's houses and workshop batches, the southern fields, the renovation, the metal
-batch, the two markets and the caravan supply) and reaches the ending within the band
-`campaign-playtest.spec.ts` locks (20–42 simulated minutes on the software renderer; 31.3 measured on 2026-12-22, down
-from 41.9 and 57.7, which is about 21 real minutes at the campaign pace). Its first fight starts at minute 2.5, where
-it used to wait until minute 24: the caravan rescue, two more starting workers, `crewSpeed` and a storm that clears
-once both goals are met. The bot hauls
-inefficiently and the model pattern's 30–40 min band is a human target, not claimed here: the human path
-has not been measured. Caral's bot takes ~27 min.
+The real-command bot in `campaign-playtest.spec.ts` runs the city with ordinary orders and wins in 19.9 simulated
+minutes (about 13 real ones at the campaign pace; 2026-12-22). A probe of the other branch, buying the pass, took
+19.5. The first fight comes at minute 1.8, armies are in contact for 90 s (the old mission had about 45), and the
+longest stretch without an enemy in contact is 578 s, in which the rain falls. The bot plays without hesitation: a
+person should take longer, and that has not been measured.
 
 ## Performance
 
