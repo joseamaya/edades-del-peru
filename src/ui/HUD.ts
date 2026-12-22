@@ -97,6 +97,7 @@ import {
 } from '../core/hotkeys';
 
 const ACT_TITLE = /^(Acto [IVXL]+) ·/;
+const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
 
 /** A stable named action, a preferred generic slot, or no hotkey at all. */
 type HotkeyBinding = HotkeyAction | { slot: number } | null;
@@ -1457,7 +1458,7 @@ export class HUD {
           const p = row.progress;
           // Time goals rebuild once per displayed second, not on every tick.
           const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}` : ''}`;
+          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
         })
         .join('|');
     const lingering = rows.filter(
@@ -1500,10 +1501,15 @@ export class HUD {
     const bonus = current.filter((row) => row.def.optional);
     // The panel always keeps one goal open, even when nothing draws a ring (a research or inspect goal).
     const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
-    // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends) has to be read.
+    const openChoice = (row: (typeof rows)[number]): boolean =>
+      row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
+    // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends), a goal with a deadline
+    // (both countdowns have to be read) and the roads of an open choice.
     const ticking = (row: (typeof rows)[number]): boolean =>
-      row.state === 'activo' && (row.def.kind === 'defend' || row.def.kind === 'survive') && row.progress !== null;
-    const freshRows = current.filter((row) => row !== focusRow && (fresh(row) || ticking(row)));
+      row.state === 'activo' &&
+      row.progress !== null &&
+      (row.def.kind === 'defend' || row.def.kind === 'survive' || row.progress.secondsLeft !== undefined);
+    const freshRows = current.filter((row) => row !== focusRow && (fresh(row) || ticking(row) || openChoice(row)));
     const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
     // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
     // finished ones.
@@ -1516,8 +1522,9 @@ export class HUD {
     const actOf = (list: typeof current): string | undefined =>
       list
         .map((row) => ACT_TITLE.exec(row.def.title)?.[1])
-        .filter(Boolean)
-        .pop();
+        .filter((act): act is string => act !== undefined)
+        // The latest act, not the last row: an Act I visit still open is listed after Act II's rain.
+        .reduce<string | undefined>((a, b) => (a && ACT_ORDER.indexOf(a) > ACT_ORDER.indexOf(b) ? a : b), undefined);
     const act = actOf(main) ?? actOf(bonus);
     (this.objPanelEl.querySelector('h4 .act') as HTMLElement).textContent = act ?? '';
     const archive = done.length
@@ -1633,6 +1640,10 @@ export class HUD {
       const name = this.game.resourceInfo(key).name;
       return lower ? name.toLowerCase() : name;
     };
+    if (p.secondsLeft !== undefined)
+      parts.push(
+        `<span class="crew short">${t('hud.objective.deadline', { seconds: Math.ceil(p.secondsLeft) })}</span>`,
+      );
     if (p.crew) {
       const { current, need, unitKind } = p.crew;
       const text = unitKind
@@ -1705,7 +1716,7 @@ export class HUD {
     return objs.map((o) => {
       let title = o.title;
       if (o.group) {
-        if (seen.has(o.group)) title = t('hud.objectives.alternative') + title;
+        if (seen.has(o.group)) title = title.replace(/^(Acto [IVXL]+ · )?/, `$1${t('hud.objectives.alternative')}`);
         seen.add(o.group);
       }
       if (o.optional) title += t('hud.objectives.optionalSuffix');

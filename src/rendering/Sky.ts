@@ -25,6 +25,8 @@ export class Sky {
   /** Region atmosphere: horizon tint and sun warmth (1 = neutral). */
   private atmTint = new THREE.Color(0xffffff);
   private warmth = 1;
+  /** Storm cloud over the sun, 0..1: the direct light greys and fades. */
+  private overcast = 0;
 
   constructor(scene: THREE.Scene) {
     this.light = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -251,6 +253,11 @@ export class Sky {
     this.warmth = warmth;
   }
 
+  /** Cover the sun with storm cloud (0 = the open sky of the hour). */
+  setOvercast(level: number): void {
+    this.overcast = Math.max(0, Math.min(1, level));
+  }
+
   /** Change the shadow-map resolution (the map is reallocated on the next shadow pass). */
   setShadowMapSize(size: number): void {
     const shadow = this.light.shadow;
@@ -304,13 +311,15 @@ export class Sky {
     const day = smoothStepT(sunH, -0.12, 0.12);
     const dusk = 1 - Math.abs(day * 2 - 1) < 0.25 ? smoothStepT(Math.abs(sunH), 0, 0.18) : 0;
     const intensity = 1.7 + day * 0.9;
-    this.light.intensity = intensity;
+    this.light.intensity = intensity * (1 - this.overcast * 0.35);
     // sun warmth shifts the hue (not the brightness): warm → amber, cool → blue
     const w = this.warmth - 1;
     this._cSunTint.setRGB(1, 1, 1);
     if (w > 0) this._cSunTint.setRGB(1, 1 - Math.min(0.3, w * 1.5), 1 - Math.min(0.5, w * 3));
     else if (w < 0) this._cSunTint.setRGB(1 + Math.min(0.15, -w * 1.2), 1 + Math.min(0.08, -w * 0.6), 1);
     this._cSunLit.copy(this.sunColor).multiply(this._cSunTint);
+    // The ground reads the sun's colour, not its intensity: the cloud has to grey and dim the colour too.
+    if (this.overcast > 0) this._cSunLit.lerp(this._cStorm, this.overcast * 0.85);
     this.light.color.copy(this._cSunLit).lerp(this._cWarm, (1 - day) * 0.5);
     this.placeLight();
 
@@ -369,6 +378,7 @@ export class Sky {
   private _sunPos = new THREE.Vector3();
   private _cSunTint = new THREE.Color(0xffffff);
   private _cSunLit = new THREE.Color(0xfff2dd);
+  private readonly _cStorm = new THREE.Color(0.4, 0.46, 0.52);
 
   getSunLight(): THREE.DirectionalLight {
     return this.light;

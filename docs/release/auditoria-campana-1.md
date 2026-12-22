@@ -139,12 +139,12 @@ Partidas automáticas de `main` en `5d3dec5f` (`CI=1`), una por misión. El bot 
 trampas de objetivo, pero no pierde tiempo leyendo, explorando ni dudando: una persona tarda más. Los tiempos
 son de juego simulado.
 
-| Misión | Duración del bot                  | Tramo más largo sin avance                                                                                            | Otras esperas                                                                           |
-| ------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Caral  | 31,5 min (meta del diseño: 30–40) | Acto III: 9 min juntando el acopio (de 8,7 a 17,7 min)                                                                | —                                                                                       |
-| Chavín | 50,8 min                          | Acto III: 7 min entre los visitantes y la Portada, y 5 min seguidos sin una sola orden antes del Acto IV (min. 35–39) | Cantería (investigación) 7 min; chacras del Acto II 5,5 min; ramadas del Acto IV 10 min |
-| Moche  | 57,7 min                          | Acto I: 17,6 min para guardar 800 de comida (`a1_comida`), casi todo el acto                                          | Talleres y viviendas del Acto III, 5 min cada uno                                       |
-| Wari   | 25,7 min                          | Acto III: los quipus, 12 min                                                                                          | Depósitos provinciales, 5 y 7 min                                                       |
+| Misión | Duración del bot                              | Tramo más largo sin avance                                                                                            | Otras esperas                                                                           |
+| ------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Caral  | 31,5 min (meta del diseño: 30–40)             | Acto III: 9 min juntando el acopio (de 8,7 a 17,7 min)                                                                | —                                                                                       |
+| Chavín | 50,8 min                                      | Acto III: 7 min entre los visitantes y la Portada, y 5 min seguidos sin una sola orden antes del Acto IV (min. 35–39) | Cantería (investigación) 7 min; chacras del Acto II 5,5 min; ramadas del Acto IV 10 min |
+| Moche  | 57,7 min → 41,9 tras el rediseño (2026-12-22) | Acto I: 17,6 min para guardar 800 de comida, meta ya retirada                                                         | Talleres y viviendas del Acto III, 7 min en total                                       |
+| Wari   | 25,7 min                                      | Acto III: los quipus, 12 min                                                                                          | Depósitos provinciales, 5 y 7 min                                                       |
 
 **Lo que dicen los números:**
 
