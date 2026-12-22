@@ -94,25 +94,25 @@ export const INCA_SHOTS = [
     shots: [
       {
         id: 'cine-cusco',
-        // Morning over the Quipaipan site and Huáscar's headquarters beyond it: the throne the war is fought for.
-        center: [166, 174],
-        eye: [-30, 28, -22],
-        look: [8, 0, 4],
+        // Morning over Cusco in the north-east of the 320 m map: the throne the war is fought for.
+        center: [246, 74],
+        eye: [-40, 30, 34],
+        look: [0, 0, -4],
         fov: 48,
         time: 0.4,
         stage: [],
       },
       {
         id: 'cine-quipaipan',
-        // Atahualpa's line west of the Quipaipan enclosure, facing Huáscar's army drawn up beyond it.
-        center: [150, 170],
-        eye: [-30, 20, -6],
-        look: [14, 0, 0],
+        // Atahualpa's army on the Cotabamba road, marching south from the qollqas toward the river.
+        center: [60, 178],
+        eye: [-26, 16, -30],
+        look: [4, 0, 12],
         fov: 46,
         time: 0.42,
         stage: [
-          { kind: 'soldier', owner: 0, from: [146, 160], to: [146, 180], count: 12, rows: 2, face: [190, 170] },
-          { kind: 'soldier', owner: 1, from: [170, 148], to: [184, 150], count: 10, rows: 2, face: [150, 170] },
+          { kind: 'soldier', owner: 0, from: [54, 168], to: [54, 192], count: 12, rows: 2, face: [60, 240] },
+          { kind: 'inca_slinger', owner: 0, from: [64, 166], to: [64, 186], count: 6, rows: 1, face: [60, 240] },
         ],
       },
     ],

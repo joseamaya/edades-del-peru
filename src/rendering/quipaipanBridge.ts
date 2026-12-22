@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeStaticByMaterial } from './mergeStatic';
 import { QUIPAIPAN_BRIDGE, QUIPAIPAN_BRIDGE_WIDTH } from '../model/defs/quipaipanCamp';
 
 /** Height of the bridge's deck: the terrain generator raises the walkable causeway under it to 3 m. */
@@ -62,5 +63,7 @@ export function quipaipanBridge(heightAt: (x: number, z: number) => number): THR
     const rail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, 0.05, 5), rope);
     add(rail);
   }
+  // One draw call per material (four), not one per log, block, post and rail.
+  mergeStaticByMaterial(group);
   return group;
 }
