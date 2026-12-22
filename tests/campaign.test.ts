@@ -696,7 +696,8 @@ describe('campaign educational content', () => {
     expect(battle.kind).toBe('hold');
     expect(battle.time).toBe(120);
     expect(battle.minUnits).toBe(6);
-    expect(battle.unitKind).toBe(UnitKind.SOLDIER);
+    // Any of the host holds it: with warriors alone, slingers left on the line could not end the day.
+    expect(battle.unitKind).toBeUndefined();
     expect(battle.requires).toBe('a1_cruce');
     expect(m6b.fires?.every((fire) => fire.objectiveId === 'a2_linea' && fire.until === 'a2_retirada')).toBe(true);
     // The Cusco centre is not the victory: the war ends with Huáscar taken at his litter by Chalcuchímac.

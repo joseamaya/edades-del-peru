@@ -2636,13 +2636,16 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
       if (unitIds.length) g.executeCommand({ kind: 'order', unitIds, order: { kind, target }, clear: true }, false);
     };
     const marks: Record<string, number> = {};
+    // A goal that misses its cap ends the run: playing on through every later cap only hides it in a timeout.
+    let missed = '';
     const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
       let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
+      while (!missed && bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
         each?.();
         bot.run(step);
         waited += step;
       }
+      if (bot.state(objectiveId) !== 'completed') missed ||= objectiveId;
       marks[objectiveId] = Math.round(bot.time());
       return bot.state(objectiveId);
     };
@@ -2664,7 +2667,7 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
     };
     const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
       let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
+      while (!missed && res()[resource] < amount && wait < cap && !bot.ended()) {
         mine(resource, near);
         bot.run(3);
         wait += 3;
@@ -2881,6 +2884,7 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
     bot.run(3);
     return {
       setup: true,
+      missed,
       researched,
       caminoBefore,
       maizStock,
@@ -2930,6 +2934,7 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
   });
   const why = JSON.stringify(out);
   expect(out.setup, why).toBe(true);
+  expect(out.missed, why).toBe('');
   expect(out.caminoBefore, 'the march waits for the qollqas').toBe('pendiente');
   expect(out.maiz, why).toBe('completed');
   expect(out.qollqasDone, why).toBe('completed');
