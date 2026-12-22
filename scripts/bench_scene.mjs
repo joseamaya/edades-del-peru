@@ -297,7 +297,9 @@ const BUDGETS = {
   // 57,604 / 10 kit. Over §7's targets like every battle view; the rigs are ~64 % of the calls (no instancing,
   // see the plan's crowd-rendering step). Caps ~7 % / ~9 % over. The x-ray silhouettes of units behind tree
   // crowns (2026-12-08): 729,450 / 588 against 711,966 / 554 without; the triangle cap moved to 760,000.
-  m5_yahuar_pampa_battle: { sceneTriangles: 760_000, sceneDrawCalls: 600, kitTriangles: 95_000, kitDrawCalls: 17 },
+  // 2026-12-22 (software renderer, the redesign): 808,132 / 601 against 702,918 / 473 on main. The assault grew from 32
+  // to 50 Chancas, and Chañan Curi Coca's neighbours stand with the defenders. Caps ~5 % / ~8 % over.
+  m5_yahuar_pampa_battle: { sceneTriangles: 850_000, sceneDrawCalls: 650, kitTriangles: 95_000, kitDrawCalls: 17 },
   // Each mission's battle peak (`--stage=battle`, `BATTLE_STAGES`): its own authored waves in period order,
   // fired through `Mission.runTrigger`. First measured 2026-12-07 (`--gpu`); caps ~7 % (tris) / ~8 % (calls) over.
   // m3_moche_recuay: 403,280 / 327, 34 rigs.
@@ -391,7 +393,7 @@ const BUDGETS = {
  * line, and framed at `focus` (world metres).
  */
 const BATTLE_STAGES = {
-  // Act II: the Carmenca and western columns (18 + 14 Chancas in host order) against the Cusco defenders.
+  // Act II: the Carmenca and western columns (30 + 20 Chancas in host order) against the Cusco defenders.
   // Carmenca, authored at (139, 142) on 256 m and stretched onto the 320 m pilot map.
   m5_yahuar_pampa: { triggers: ['t_asalto', 't_oeste'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
   // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
