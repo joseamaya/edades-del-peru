@@ -390,10 +390,10 @@ Dialogue speaker labels must not say "Comandante" in this mission.
 
 ## Pacing and map scale
 
-The sea-to-terrace transect is huge in AoE2 terms (64 town centres across at 256 m), so the mission slows
-every unit's base speed. On the 320 m map (since 2026-12-09) `MissionDef.unitSpeedScale: 0.9` keeps the
+The sea-to-terrace transect is meant to feel wide, so the mission slows every unit's base speed (all figures here
+are game seconds; at the campaign pace a real second is 1.5 of them). On the 320 m map (since 2026-12-09) `MissionDef.unitSpeedScale: 0.9` keeps the
 full crossing at ≈2:28, as on Yahuar Pampa. The 256 m history: `unitSpeedScale: 0.75`, workers walk at 1.8 m/s and scouts at ≈4.1, and the
-full crossing takes ≈2:22 (0.45 centres/s, between 0 A.D.'s 0.28 and the skirmish 0.6). The first pass used
+full crossing takes ≈2:22. The first pass used
 0.5 (1.2 m/s, ≈3:33); in play the walks between Áspero, the valley and the city felt slow, so it was raised on
 2026-11-12. The real-command playtest completes the four acts in ≈20 min of bot time at both scales (19.3 min
 at 0.5, 19.8 at 0.75): the length comes from the works and the act timers, not from walking. A learning player

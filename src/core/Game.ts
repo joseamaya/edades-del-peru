@@ -19,7 +19,7 @@ import { SacredCity } from '../rendering/SacredCity';
 import { Particles } from '../rendering/Particles';
 import { Debris } from '../rendering/Debris';
 import { RTSCamera } from './Camera';
-import { GameLoop } from './GameLoop';
+import { CAMPAIGN_PACE, GameLoop } from './GameLoop';
 import {
   ambienceForSite,
   audibleRange,
@@ -551,6 +551,7 @@ export class Game {
       this.settings.victoryMode = 'conquest'; // the campaign does not use wonder victory
     }
     this.missionDef = mis;
+    this.loop.pace = mis ? CAMPAIGN_PACE : 1;
     this.unitSpeedScale = mis?.unitSpeedScale ?? 1;
     this.missionRegion = mis?.region;
     this.missionAtmosphere = mis?.atmosphere;

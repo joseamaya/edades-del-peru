@@ -6,8 +6,8 @@ import { UnitKind } from '../src/core/types';
 
 /**
  * The model-mission pattern (`docs/design/model-mission-pattern.md` §3) fixes the scale of a rebuilt
- * mission: a 256 m map, painted ground at ~2 m per point and a worker crossing inside the AoE2/0 A.D.
- * band. Mark a promoted mission with `modelMission: true`; the guard follows the flag, not a list.
+ * mission: a 256 m map, painted ground at ~2 m per point and a worker crossing inside a fixed
+ * band of game seconds (`CAMPAIGN_PACE` turns it into 87–107 real seconds). Mark a promoted mission with `modelMission: true`; the guard follows the flag, not a list.
  */
 const CROSSING_MIN = 130;
 const CROSSING_MAX = 160;

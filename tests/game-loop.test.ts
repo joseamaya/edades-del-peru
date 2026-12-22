@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GameLoop } from '../src/core/GameLoop';
+import { CAMPAIGN_PACE, GameLoop } from '../src/core/GameLoop';
 
 const originalRaf = globalThis.requestAnimationFrame;
 const originalCancel = globalThis.cancelAnimationFrame;
@@ -73,6 +73,19 @@ describe('GameLoop simulation clock', () => {
     advance(100);
     advance(100);
     expect(times.length).toBeGreaterThanOrEqual(35);
+    loop.stop();
+  });
+
+  it('runs a campaign at its base pace and keeps it at 3x on a slow frame', () => {
+    const { loop, times, advance } = harness();
+    loop.pace = CAMPAIGN_PACE;
+    for (let i = 0; i < 60; i++) advance(1000 / 60);
+    expect(times.length).toBeGreaterThanOrEqual(89);
+    expect(times.length).toBeLessThanOrEqual(90);
+    loop.speed = 3;
+    const before = times.length;
+    advance(250);
+    expect(times.length - before).toBeGreaterThanOrEqual(67);
     loop.stop();
   });
 
