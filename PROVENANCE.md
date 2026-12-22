@@ -1762,6 +1762,30 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations. The Killke women's
     dress is not documented piece by piece (`docs/historia/atuendos.md`); anacu, lliclla, chumpi and a copper
     tupu are a presentation reconstruction. The sling and the digging stick are the runtime hero props.
+- **`ayar_cachi_hero.glb`, `ayar_uchu_hero.glb` and `ayar_auca_hero.glb` (Ayar Cachi, Ayar Uchu and Ayar Auca,
+  m_tambotoco)**: since 2026-12-21, built like `manco_capac_hero.glb` by `scripts/blender/hero_sheet/` with
+  `scripts/blender/heroes/ayar_cachi.json`, `ayar_uchu.json` and `ayar_auca.json` (`HERO_SHEET=… yarn
+models:ayar-cachi`, `models:ayar-uchu`, `models:ayar-auca`) over `art-src/heroes/hero_base_m.glb` (the CC0
+  Quaternius body, hair cap, 65-bone skeleton and six clips). Added garments: the uncu's skirt (its top blended
+  into the torso; the hips and thighs it hides are dropped), a hair curtain on Cachi and Uchu and a top knot on
+  Auca. Everything else is **project-authored**.
+  - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT
+    account (OpenAI's terms assign the output to the user) from the prompts in
+    `docs/art/hero-sheet-prompts.md`. They are **not in the repo**. Each baked colour atlas (1024² JPEG inside
+    the GLB) is derived from its sheet.
+  - `ayar_cachi_hero.glb`: SHA-256 `9802fb3abd19c506f1bf7c389535952c5595237cc1d1f3bf789f0b95b6f4613c`
+    (594,284 bytes); 1 skinned mesh (`GEO-AyarCachi_Body`, 7,787 triangles), 6 clips. Silhouette IoU: front
+    0.88, side 0.92, back 0.86 (his arms touch the tunic in the sheet, so the torso is fitted on few rows).
+  - `ayar_uchu_hero.glb`: SHA-256 `451335697d6871c9983ccc25b590e577f03e50d4307f61c275f673cffed0bc24`
+    (609,672 bytes); 1 skinned mesh (`GEO-AyarUchu_Body`, 7,555 triangles), 6 clips. Silhouette IoU: front
+    0.91, side 0.91, back 0.87.
+  - `ayar_auca_hero.glb`: SHA-256 `93136dba56cad21cf4dc9d79386a646ddd50d0851b480194ded9a48fa95a8e64`
+    (602,428 bytes); 1 skinned mesh (`GEO-AyarAuca_Body`, 7,184 triangles), 6 clips. Silhouette IoU: front
+    0.90, side 0.91, back 0.89.
+  - **Review**: the three are mythic figures (`abstraction`): the faces are representations and the Killke
+    dress a presentation reconstruction (plain uncu, woven band, no imperial metal). Colours, patterns and
+    hair follow `commanders.ts`; the feathers of Uchu's and Auca's entries are left out of the models. The
+    maul, the staff and the sling are the runtime hero props.
 - **Hero sheet bases (`art-src/heroes/`, not shipped)**: the frozen starting bodies of
   `scripts/blender/hero_sheet/`. `hero_base_m.glb` (SHA-256
   `7e74384d2cacc3494d013dd944817f424667ee9f7c986461e146ade070293eea`) is the procedural Ayar Manco of

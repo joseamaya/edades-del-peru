@@ -54,7 +54,7 @@ def body_extent(co, z, x_range=None, half=0.02):
 
 
 def skirt(co, masks, bone_index, n_bones, core=None, rows=(392, 648), segments=40, front_gap=(0.04, 0.125, 2.2),
-          side_trim_px=14, thigh_share=0.42):
+          side_trim_px=14, thigh_share=0.42, top_blend_px=0):
     cams = cameras()
     fc, sc = cams['front'], cams['side']
     top_row, hem_row = rows
@@ -79,6 +79,16 @@ def skirt(co, masks, bone_index, n_bones, core=None, rows=(392, 648), segments=4
             x_r = max(x_r, ring[:, 0].max() + 0.012)
             y_back = max(y_back, ring[:, 1].max() + 0.012)
             y_front = min(y_front, ring[:, 1].min() - 0.012)
+            if top_blend_px:
+                # a tunic wider than the torso under it: leave the body at the top row and reach the sheet's
+                # width over `top_blend_px`, instead of a ledge round the waist
+                k = min(1.0, (row - top_row) / top_blend_px)
+                k = k * k * (3 - 2 * k)
+                c = 0.003 + 0.009 * k
+                x_l = ring[:, 0].min() - c + (x_l - ring[:, 0].min() + c) * k
+                x_r = ring[:, 0].max() + c + (x_r - ring[:, 0].max() - c) * k
+                y_back = ring[:, 1].max() + c + (y_back - ring[:, 1].max() - c) * k
+                y_front = ring[:, 1].min() - c + (y_front - ring[:, 1].min() + c) * k
         cx, cy = (x_l + x_r) / 2, (y_front + y_back) / 2
         ax, by = (x_r - x_l) / 2, (y_back - y_front) / 2
         gap = gap0 + gap1 * min(1.0, t * gap_rate)  # half-width of the front opening
