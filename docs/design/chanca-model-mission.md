@@ -150,9 +150,9 @@ wall and a dwelling and a qollqa against the front.
   spawns to the accesses they attack; the Cusco line facing the first column on the pampa (`cine-defensa`,
   pan). It states the siege, not the counterattack or Pachacútec. Regenerate with
   `node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa [--only=cine-defensa]`.
-- The three act cards (II–IV) captured in engine by
+- The act cards captured in engine by
   [`scripts/capture_chanca_intro.mjs`](../../scripts/capture_chanca_intro.mjs), each in its site phase: the
-  pircas at Carmenca, the Chanca pucará from the pampa and the finished House of the Sun, plus the dusk
+  pircas at Carmenca, the Chanca host drawn up at Ichupampa and the finished House of the Sun, plus the dusk
   epilogue.
 - `MISSION_ART` (`m5_yahuar_pampa` → `media/generated/campaigns/la-senda-del-sol/m5_yahuar/intro.webp`) uses the
   approved EEVEE render from `art-src/blender/chanca/chanca_intro.blend`; the in-engine captures are the
@@ -184,12 +184,11 @@ briefing, the chapter cards and the Codex.
 
 ## Pacing
 
-The real-command bot finishes in about **8.8 min** of simulated time (pircas and gate ≈1:12, the two
-defences and the allies' counterattack ≈3:42, the camp assault ≈4:52, the route ≈5:22, the depot and the
-three work turns ≈5:50–7:14, the final gathering ≈8:48). The E2E locks it to 8–20 min; Caral's bot takes
-about 27. The 270 s of pure defending is gone: the defence is 60 + 45 s plus a contested counterattack, and
-the player acts in every beat. A human playtest is still needed to measure the full path; the bot's time is
-not a human duration.
+Simulated with real orders and no browser, a dozen ways of playing finish in **10 to 13 min** (the short end calls the
+assault early); the proposal estimated about 19. Act I takes 4:37 with the full clock, the assault and the image about
+3 min, Ichupampa and the pursuit about 2, the spoils and the rebuild about 3. The E2E locks its own run to 9–25 min.
+Preparing nothing can still be won, at the cost of up to half the army or most of the seat; standing idle loses the seat
+within two minutes of the assault. A bot's time is not a human duration: a human playtest is still needed.
 
 ## Open items
 
