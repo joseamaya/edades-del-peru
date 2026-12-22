@@ -305,6 +305,13 @@ describe('save migrations', () => {
     const controlV43 = snapshot(43);
     controlV43.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV43).status).toBe('migrated');
+    // Yahuar Pampa again: the clock, the columns to beat, the image and the open battle replace its goals.
+    const oldYahuarClock = snapshot(45);
+    oldYahuarClock.settings = { missionId: 'm5_yahuar_pampa' } as never;
+    expect(migrateSave(oldYahuarClock).status).toBe('too-old');
+    const controlV45 = snapshot(45);
+    controlV45.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV45).status).toBe('migrated');
   });
 
   it('reports a stored save the current build cannot load', () => {

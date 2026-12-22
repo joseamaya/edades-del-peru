@@ -220,7 +220,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m5_yahuar_pampa: {
     briefing:
       'Cusco, c. 1438 (cronología tradicional). Los chancas avanzan sobre la ciudad desde el oeste. Cusi Yupanqui organiza la defensa: ' +
-      'sostén el Cusco, protege al príncipe y rechaza al ejército chanca. El Guerrero Inca es la unidad única ' +
+      'prepara la ciudad antes de que se acabe el tiempo, vence a las columnas y toma la imagen de Uscovilca. Protege al príncipe. El Guerrero Inca es la unidad única ' +
       'de tu bando; el Guerrero Chanca, de lanza larga, guarda el campamento de Ichupampa.',
     context:
       'Según Sarmiento, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
@@ -232,7 +232,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'él viene el nombre de la misión. La fecha de 1438 es la cronología tradicional de Rowe (1945), calculada ' +
       'a partir de Cabello Valboa; el radiocarbono sugiere que la expansión inca empezó antes, hacia 1400.',
     didYouKnow:
-      'Según las crónicas, los cusqueños resistieron con aliados y la leyenda de los pururaucas, «soldados de piedra».',
+      'Sarmiento cuenta que Chañan Curi Coca, una mujer, defendió el barrio de Chocos-chacona, y que mucha gente miraba la batalla desde los cerros y bajó a ayudar cuando los chancas cedieron. De esa ayuda inesperada nació la leyenda de los pururaucas, «soldados de piedra».',
     epilogue:
       'Los chancas fueron derrotados y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
       'asumió el poder como Pachacútec e inició la expansión incaica desde el Cusco.',

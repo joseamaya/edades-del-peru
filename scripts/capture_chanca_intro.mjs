@@ -6,12 +6,12 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 /**
  * Capture the Yahuar Pampa intro, chapter-card and epilogue images from the game itself (an in-engine
  * recreation, never a historical photograph): the Killke town round the old Inticancha, the Carmenca pircas,
- * the route toward Andahuaylas and Pachacútec's House of the Sun, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
+ * the Chanca host at Ichupampa and Pachacútec's House of the Sun, plus a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900
  * and stored as 960x540 WebP in public/media/chanca/ (or in `--out=` for a review copy).
  *
  * Usage: node scripts/capture_chanca_intro.mjs [--only=pampa]
  */
-const OUT = path.join(process.cwd(), cliArg('out', path.join('public', 'media', 'chanca')));
+const OUT = path.resolve(process.cwd(), cliArg('out', path.join('public', 'media', 'chanca')));
 fs.mkdirSync(OUT, { recursive: true });
 
 const SHOTS = [
@@ -36,11 +36,14 @@ const SHOTS = [
     heritage: 'inticancha',
     cinematic: { eye: [36, 19, 24], look: [-2, 2, 0], fov: 48, time: 0.55 },
   },
-  // Act III: Ichupampa, the Chanca pucará on the heights, seen from the pampa the Inca host crosses.
+  // Act III: Ichupampa, the Chanca host drawn up in the open under its two sinchis, seen from the Inca side.
   {
-    id: 'andahuaylas',
-    anchor: 'site',
-    cinematic: { eye: [34, 16, 22], look: [0, 4, 0], fov: 50, time: 0.5 },
+    id: 'ichupampa',
+    phase: 'defences',
+    trigger: 't_contra',
+    seconds: 14,
+    world: { x: 78, z: 206 },
+    cinematic: { eye: [21, 7, 2], look: [-2, 1, 0], fov: 46, time: 0.5 },
   },
   // The epilogue: the finished House of the Sun at dusk, the empire beginning.
   {
@@ -96,8 +99,9 @@ try {
         const routeDef = g.mission.def.objectives.find((o) => o.id === 'a3_ruta');
         const route = routeDef ? g.resolveMissionPoint(routeDef.pos) : { x: base.x, z: base.z };
         if (shot.phase) g.setSitePhase(shot.phase);
-        const centre =
-          shot.heritage === 'inticancha'
+        const centre = shot.world
+          ? shot.world
+          : shot.heritage === 'inticancha'
             ? (proxy('cusco_inticancha') ?? base)
             : shot.heritage === 'carmenca'
               ? (proxy('yahuar_carmenca') ?? base)
@@ -108,7 +112,9 @@ try {
                   : { x: base.x, z: base.z };
         g.sky.setTimeOfDay(shot.time ?? 0.5);
         let t = 1;
-        for (let i = 0; i < 30; i++) {
+        if (shot.trigger) g.mission.runTrigger(shot.trigger);
+        for (let i = 0; i < Math.max(30, (shot.seconds ?? 0) * 20); i++) {
+          document.querySelector('.ed-mission-card')?.click();
           g.update(0.05, t);
           t += 0.05;
         }

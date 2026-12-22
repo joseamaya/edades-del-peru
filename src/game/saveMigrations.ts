@@ -308,6 +308,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6b_guerra_civil') return null;
     return { ...save, version: 45 };
   },
+  // v45 → v46 redesigns Yahuar Pampa: a timed preparation, columns to beat, the image of Uscovilca, the open
+  // battle against the two sinchis and the spoils. Its objectives, tags and triggers are new.
+  45: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm5_yahuar_pampa') return null;
+    return { ...save, version: 46 };
+  },
 };
 
 export type MigrationResult =

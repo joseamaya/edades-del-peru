@@ -949,7 +949,7 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     return {
       phase: g.sitePhase as string,
       teams: g.players.map((p: any) => p.team),
-      desmonte: g.mission.getObjectiveState('a4_desmonte'),
+      borla: g.mission.getObjectiveState('a4_borla'),
       deposito: g.mission.getObjectiveState('a4_deposito'),
       acopio: g.mission.getObjectiveState('a4_acopio'),
       muros: g.mission.getObjectiveState('a4_muros'),
@@ -967,14 +967,20 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     // save lands in Act IV, after the old Inticancha came down and with the Chancas integrated.
     for (const id of [
       'a1_carmenca',
-      'a1_pircas',
-      'a1_acceso',
+      'a1_plazo',
+      'a2_paso_oeste',
+      'a2_paso_sur',
       'obj_defend',
       'a2_oeste',
-      'a2_cerros',
+      'a2_sur',
+      'a2_carga',
+      'a2_imagen',
+      'a2_huida',
       'a3_marcha',
       'obj_kill',
       'a3_ruta',
+      'a4_despojos',
+      'a4_retorno',
     ])
       g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
@@ -987,7 +993,7 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
       }
     };
     run(2);
-    g.mission.objState.set('a4_desmonte', 'completed');
+    g.mission.objState.set('a4_borla', 'completed');
     run(3);
     g.mission.objState.set('a4_deposito', 'completed');
     run(2);
@@ -1002,7 +1008,7 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
   expect(before.phase).toBe('acopio');
-  expect(before.desmonte).toBe('completed');
+  expect(before.borla).toBe('completed');
   expect(before.deposito).toBe('completed');
   expect(before.acopio).toBe('completed');
   expect(before.muros).toBe('activo');

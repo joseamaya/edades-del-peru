@@ -34,9 +34,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * the capital's sectors, the caravan supply and Cerro Baúl; 86: the Tambotoco 320 m redesign, with the
  * south-west to north-east route, four cancha turns fed from the communal deposit and the water after the
  * foundation; 87: the Cusco 1536 320 m redesign, with the army depot feeding the qollqa and pirca turns, the
- * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal).
+ * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal; 89: Yahuar Pampa's clock, its four
+ * columns and the open battle of Ichupampa).
  */
-export const REPLAY_VERSION = 88;
+export const REPLAY_VERSION = 89;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

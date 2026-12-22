@@ -393,7 +393,7 @@ const BUDGETS = {
 const BATTLE_STAGES = {
   // Act II: the Carmenca and western columns (18 + 14 Chancas in host order) against the Cusco defenders.
   // Carmenca, authored at (139, 142) on 256 m and stretched onto the 320 m pilot map.
-  m5_yahuar_pampa: { triggers: ['t_acceso', 't_oeste'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
+  m5_yahuar_pampa: { triggers: ['t_asalto', 't_oeste'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
   // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
   // The Recuay party on the highland route. 't_templo' brought the battle until #798 moved the waves out of
   // the temple acts; since then it raised no men and the view framed the map corner (0, 0).

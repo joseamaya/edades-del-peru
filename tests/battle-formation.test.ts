@@ -74,13 +74,15 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
     expect(waves.length).toBeGreaterThanOrEqual(3);
     const tactics = waves.map((fx) => (fx.type === 'wave' ? fx.tactic?.kind : undefined));
     // Carmenca is the barrage, the west road a flanking wing, the south-west column a volley.
-    expect(tactics).toEqual(['barrage', 'flank', 'volley']);
+    expect(tactics.slice(0, 3)).toEqual(['barrage', 'flank', 'volley']);
     for (const fx of waves) {
       if (fx.type !== 'wave') continue;
       expect(fx.formation).toBe('host');
       const men = fx.units.reduce((sum, u) => sum + u.count, 0);
-      // The columns are two to three times the old six-to-nine men.
-      expect(men).toBeGreaterThanOrEqual(14);
+      // The three columns that press the city are hosts; the feint, the recruits and Urco's men are smaller.
+      if (fx.units.some((u) => /^columna_(carmenca|oeste|sur)$/.test(u.tag ?? ''))) {
+        expect(men).toBeGreaterThanOrEqual(20);
+      }
     }
   });
 
@@ -95,9 +97,11 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
         if (u.tag === 'cusi_yupanqui') u.pos.set(300, u.pos.y, 300);
         else u.takeDamage(1e6, -1);
       }
-      expect(game.mission!.runTrigger('t_acceso')).toBe(true);
+      expect(game.mission!.runTrigger('t_asalto')).toBe(true);
       const wave = enemyWave(game, before);
-      expect(wave).toHaveLength(18);
+      expect(wave).toHaveLength(30);
+      // Chañan Curi Coca's neighbours enter with the assault: they step aside too.
+      for (const u of game.units.values()) if (u.owner === 0 && !before.has(u.id)) u.takeDamage(1e6, -1);
       const slingers = wave.filter((u) => u.kind === UnitKind.MUSKETEER);
       const mass = wave.filter((u) => u.kind === UnitKind.SOLDIER);
       const target = game.resolveMissionPoint({ dx: 183.75, dz: 187.5 });
@@ -135,10 +139,10 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
     const game = headlessMission('m5_yahuar_pampa');
     try {
       step(game, 1);
-      game.mission!.runTrigger('t_acceso');
+      game.mission!.runTrigger('t_asalto');
       const save = game.mission!.toSave();
       expect(save.battleGroups).toHaveLength(1);
-      expect(save.battleGroups![0].members).toHaveLength(18);
+      expect(save.battleGroups![0].members).toHaveLength(30);
       game.mission!.applySave({ ...save, battleGroups: undefined });
       expect(game.mission!.battleGroups.count).toBe(0);
       game.mission!.applySave(save);
