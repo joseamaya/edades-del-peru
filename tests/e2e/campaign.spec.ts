@@ -1524,6 +1524,53 @@ test('the Ayar cast is on the board and named after the briefing', async ({ page
   expect(errors).toEqual([]);
 });
 
+test('the Ayar raise Killke buildings, not the generic Andean ones', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0&noloop=1');
+  const briefing = page.locator('.ed-briefing');
+  await briefing.waitFor({ state: 'visible', timeout: 30_000 });
+  await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await briefing.waitFor({ state: 'detached' });
+  await page.waitForFunction(
+    () => (window as unknown as { game?: { mission?: { started: boolean } } }).game?.mission?.started === true,
+    null,
+    { timeout: 30_000 },
+  );
+  const models = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const expected: Record<string, string> = {
+      house: 'killke_house',
+      mill: 'killke_store',
+      barracks: 'killke_warrior_house',
+      arsenal: 'killke_armoury',
+    };
+    const out: Record<string, { killke: boolean; banner: boolean; height: number }> = {};
+    Object.entries(expected).forEach(([kind, name], i) => {
+      const b = g.spawnScriptedBuilding(kind, 0, 150 + i * 12, 190);
+      const box = new window.THREE.Box3().setFromObject(b.view.group);
+      let banner = false;
+      b.view.group.traverse((o: any) => {
+        if (/banner|flag/i.test(o.name)) banner = true;
+      });
+      out[kind] = {
+        killke: !!b.view.group.getObjectByName(name),
+        banner,
+        height: box.max.y - box.min.y,
+      };
+    });
+    return out;
+  });
+  for (const [kind, model] of Object.entries(models)) {
+    expect(model.killke, kind).toBe(true);
+    // Families' buildings: no heraldic banner and no tower. The generic civic house stood over 3 m.
+    expect(model.banner, kind).toBe(false);
+    expect(model.height, kind).toBeLessThan(3);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('the Tambotoco tutorial advances with the player actions', async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];

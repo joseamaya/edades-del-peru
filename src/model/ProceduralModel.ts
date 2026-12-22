@@ -3213,6 +3213,229 @@ const CARAL_HOUSE_WALL_HEIGHT = 1.5;
 const CARAL_CENTER_WALL_HEIGHT = 1.9;
 
 /** Game-side Caral dwelling: a low walled patio compound, not a generic thatched hut. */
+// ---------------------------------------------------------------------------
+// Killke (the Cusco valley before the empire): what the ayllus themselves raise.
+// The pieces follow the Killke kit that dresses the valley (`src/assets/architecture/killke`): fieldstone
+// set in mud, stone gables, steep straw thatch, round stores and open ramadas. No towers, parapets or
+// banners: the generic Andean civic and military builders read as a state's buildings, and the Killke
+// ayllus of the legend are families (docs/historia/campanas/tambotoco.md). The barracks and the armoury are
+// game abstractions; their form is a dwelling and a work shed with the arms in view, not a documented type.
+// ---------------------------------------------------------------------------
+
+function killkeColors(b: Builder): { stone: string; wall: string; thatch: string; dark: string; wood: string } {
+  return {
+    stone: mixHex(b.pal.primary, '#9c907c', 0.88),
+    wall: mixHex(b.pal.primary, '#c4ab84', 0.82),
+    thatch: andeanThatch(b),
+    dark: mixHex(b.pal.primary, '#2a2318', 0.7),
+    wood: mixHex(b.pal.primary, '#7a5c46', 0.8),
+  };
+}
+
+interface KillkeBlock {
+  x: number;
+  z: number;
+  /** Length along the ridge and depth across it, in model units. */
+  len: number;
+  dep: number;
+  wallH: number;
+  /** The axis the ridge runs along. */
+  along: 'x' | 'z';
+  /** Side of the door across the ridge (+1 / -1), or 0 for a blind wall. */
+  door: 1 | -1 | 0;
+}
+
+/** A Killke house body: fieldstone footing, mud-plastered wall, stepped stone gables and a two-slope thatch. */
+function killkeBlock(b: Builder, o: KillkeBlock): void {
+  const { stone, wall, thatch, dark, wood } = killkeColors(b);
+  const X = o.along === 'x';
+  const sx = X ? o.len : o.dep;
+  const sz = X ? o.dep : o.len;
+  const footH = o.wallH * 0.4;
+  b.box(sx + 0.08, footH, sz + 0.08, stone, { x: o.x, y: footH / 2, z: o.z, tex: 'stone' });
+  b.box(sx, o.wallH, sz, wall, { x: o.x, y: o.wallH / 2, z: o.z, tex: 'plaster' });
+  // Stone gables, stepped: the roof poles rest on them.
+  const rise = o.dep * 0.52;
+  const steps = 3;
+  for (const end of [-1, 1]) {
+    for (let i = 0; i < steps; i++) {
+      const width = o.dep * (0.8 - (0.62 * (i + 0.5)) / steps);
+      const h = rise / steps;
+      const y = o.wallH + h * (i + 0.5) - 0.02;
+      const off = end * (o.len / 2 - 0.08);
+      if (X) b.box(0.16, h, width, stone, { x: o.x + off, y, z: o.z, tex: 'stone' });
+      else b.box(width, h, 0.16, stone, { x: o.x, y, z: o.z + off, tex: 'stone' });
+    }
+  }
+  // Thatch: two slopes that overhang the wall, and a bound ridge.
+  const overhang = 0.16;
+  const run = o.dep / 2 + overhang;
+  const pitch = Math.atan2(rise, o.dep / 2);
+  const slope = run / Math.cos(pitch) + 0.04;
+  const centre = run / 2;
+  const y = o.wallH + rise - centre * Math.tan(pitch) + 0.05;
+  const roof = { tex: 'thatch' as TexKind, texScale: 2 };
+  for (const side of [-1, 1]) {
+    if (X) b.box(o.len + 0.3, 0.1, slope, thatch, { x: o.x, y, z: o.z + side * centre, rx: side * pitch, ...roof });
+    else b.box(slope, 0.1, o.len + 0.3, thatch, { x: o.x + side * centre, y, z: o.z, rz: -side * pitch, ...roof });
+  }
+  const ridge = mixHex(thatch, '#7a5a24', 0.4);
+  if (X) b.box(o.len + 0.32, 0.1, 0.2, ridge, { x: o.x, y: o.wallH + rise + 0.07, z: o.z, ...roof });
+  else b.box(0.2, 0.1, o.len + 0.32, ridge, { x: o.x, y: o.wallH + rise + 0.07, z: o.z, ...roof });
+  if (o.door !== 0) {
+    // A narrow doorway with a wooden lintel, on the long side.
+    const doorH = Math.min(o.wallH * 0.8, 0.86);
+    const face = o.door * (o.dep / 2 + 0.005);
+    if (X) {
+      b.box(0.34, doorH, 0.06, dark, { x: o.x, y: doorH / 2, z: o.z + face });
+      b.box(0.52, 0.07, 0.08, wood, { x: o.x, y: doorH + 0.03, z: o.z + face, tex: 'wood' });
+    } else {
+      b.box(0.06, doorH, 0.34, dark, { x: o.x + face, y: doorH / 2, z: o.z });
+      b.box(0.08, 0.07, 0.52, wood, { x: o.x + face, y: doorH + 0.03, z: o.z, tex: 'wood' });
+    }
+  }
+}
+
+/** A low dry-stone wall (pirca) between two points on an axis. */
+function killkePirca(b: Builder, x: number, z: number, len: number, along: 'x' | 'z', h = 0.34): void {
+  const { stone } = killkeColors(b);
+  if (along === 'x') b.box(len, h, 0.2, stone, { x, y: h / 2, z, tex: 'stone' });
+  else b.box(0.2, h, len, stone, { x, y: h / 2, z, tex: 'stone' });
+}
+
+/** A round store: fieldstone drum, a small high window and a conical thatch. */
+function killkeQollqa(b: Builder, x: number, z: number, r: number, h: number): void {
+  const { stone, thatch, dark } = killkeColors(b);
+  b.cyl(r, r * 1.06, h, 14, stone, { x, y: h / 2, z, tex: 'stone' });
+  b.box(0.2, 0.2, 0.06, dark, { x, y: h * 0.62, z: z + r * 0.98 });
+  b.cyl(0.04, r * 1.32, h * 0.95, 14, thatch, { x, y: h + h * 0.45, z, tex: 'thatch', texScale: 2 });
+  b.cyl(0.07, 0.09, 0.14, 8, mixHex(thatch, '#7a5a24', 0.45), { x, y: h + h * 0.95, z });
+}
+
+/** An open ramada: four posts and a flat cane-and-straw cover. */
+function killkeRamada(b: Builder, x: number, z: number, w: number, d: number, h: number): void {
+  const { thatch, wood } = killkeColors(b);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      b.cyl(0.05, 0.065, h, 6, wood, { x: x + sx * (w / 2 - 0.08), y: h / 2, z: z + sz * (d / 2 - 0.08), tex: 'wood' });
+    }
+  }
+  b.box(w + 0.16, 0.08, d + 0.16, thatch, { x, y: h + 0.04, z, tex: 'thatch', texScale: 2 });
+  b.box(w, 0.04, 0.06, wood, { x, y: h - 0.04, z: z + d / 2 - 0.08, tex: 'wood' });
+  b.box(w, 0.04, 0.06, wood, { x, y: h - 0.04, z: z - d / 2 + 0.08, tex: 'wood' });
+}
+
+/** The dwelling: one gabled room, a pirca yard corner, the grinding stone and the firewood. */
+function buildKillkeHouse(b: Builder, size: number): void {
+  const w = size;
+  const { stone, wood } = killkeColors(b);
+  killkeBlock(b, { x: 0, z: -w * 0.12, len: w * 1.0, dep: w * 0.64, wallH: w * 0.52, along: 'x', door: 1 });
+  killkePirca(b, -w * 0.5, w * 0.36, w * 0.36, 'z');
+  killkePirca(b, -w * 0.26, w * 0.53, w * 0.5, 'x');
+  // Batán and its rocking stone by the door.
+  b.box(0.34, 0.1, 0.26, stone, { x: w * 0.3, y: 0.05, z: w * 0.36, tex: 'stone' });
+  b.cyl(0.07, 0.07, 0.22, 8, stone, { x: w * 0.3, y: 0.14, z: w * 0.36, rz: Math.PI / 2 });
+  for (let i = 0; i < 3; i++) {
+    b.cyl(0.035, 0.035, 0.5, 6, wood, { x: -w * 0.3, y: 0.05 + i * 0.06, z: w * 0.34, rz: Math.PI / 2, tex: 'wood' });
+  }
+  b.group.name = 'killke_house';
+}
+
+/** The communal store: two round qollqas and the ramada where the hunt and the maize are sorted. */
+function buildKillkeStore(b: Builder, size: number): void {
+  const w = size;
+  const { stone, wall } = killkeColors(b);
+  // A swept stone floor ties the three pieces together.
+  b.box(w * 1.16, 0.06, w * 1.0, mixHex(stone, '#8a7a62', 0.3), { y: 0.03, tex: 'stone' });
+  killkeQollqa(b, -w * 0.3, -w * 0.2, w * 0.26, w * 0.56);
+  killkeQollqa(b, w * 0.28, -w * 0.24, w * 0.23, w * 0.5);
+  killkeRamada(b, 0, w * 0.26, w * 0.74, w * 0.36, w * 0.46);
+  // What is kept: maize in sacks and large jars under the cover.
+  for (const [x, r] of [
+    [-w * 0.22, 0.13],
+    [-w * 0.04, 0.11],
+  ] as const) {
+    b.cyl(r * 0.7, r, r * 2.1, 10, mixHex(wall, '#a8643c', 0.55), { x, y: r * 1.1, z: w * 0.26, tex: 'dirt' });
+  }
+  for (let i = 0; i < 3; i++) {
+    b.box(0.2, 0.14, 0.26, mixHex(wall, '#c9a45a', 0.5), {
+      x: w * 0.14 + i * 0.1,
+      y: 0.1 + (i === 1 ? 0.12 : 0),
+      z: w * 0.26 + (i === 1 ? 0 : 0.04),
+      tex: 'cloth',
+    });
+  }
+  b.group.name = 'killke_store';
+}
+
+/** A rack of maces and staves: two forked posts and a rail, the arms leaning on it. */
+function killkeArmsRack(b: Builder, x: number, z: number, len: number): void {
+  const { stone, wood } = killkeColors(b);
+  for (const s of [-1, 1]) b.cyl(0.035, 0.045, 0.62, 6, wood, { x: x + (s * len) / 2, y: 0.31, z, tex: 'wood' });
+  b.cyl(0.028, 0.028, len + 0.1, 6, wood, { x, y: 0.58, z, rz: Math.PI / 2, tex: 'wood' });
+  const count = 4;
+  for (let i = 0; i < count; i++) {
+    const px = x - len / 2 + ((i + 0.5) * len) / count;
+    b.cyl(0.02, 0.02, 0.7, 5, wood, { x: px, y: 0.33, z: z + 0.1, rx: -0.3, tex: 'wood' });
+    // Star-headed stone mace.
+    b.cyl(0.065, 0.065, 0.05, 6, stone, { x: px, y: 0.66, z: z + 0.0 });
+  }
+}
+
+/** The warriors' house: a long gabled hall and a side room round a pirca yard, the maces racked outside. */
+function buildKillkeWarriorHouse(b: Builder, size: number): void {
+  const w = size;
+  killkeBlock(b, { x: 0, z: -w * 0.3, len: w * 1.04, dep: w * 0.42, wallH: w * 0.42, along: 'x', door: 1 });
+  killkeBlock(b, { x: -w * 0.36, z: w * 0.2, len: w * 0.5, dep: w * 0.34, wallH: w * 0.34, along: 'z', door: 1 });
+  // The yard: closed on the right and the front, with a gap for the way in.
+  killkePirca(b, w * 0.5, w * 0.14, w * 0.62, 'z');
+  killkePirca(b, w * 0.3, w * 0.46, w * 0.42, 'x');
+  killkePirca(b, -w * 0.12, w * 0.46, w * 0.16, 'x');
+  killkeArmsRack(b, w * 0.2, w * 0.02, w * 0.4);
+  // Two hide shields against the yard wall, in the ayllu's colour: the only sign of whose house it is.
+  for (const [x, c] of [
+    [w * 0.2, b.pal.primary],
+    [w * 0.36, b.civSecondary],
+  ] as const) {
+    b.cyl(0.16, 0.16, 0.04, 10, c, { x, y: 0.2, z: w * 0.38, rx: Math.PI / 2 - 0.25, tex: 'leather' });
+  }
+  b.group.name = 'killke_warrior_house';
+}
+
+/** The house of arms: a small room and a ramada where slings are braided and the river stones are heaped. */
+function buildKillkeArmoury(b: Builder, size: number): void {
+  const w = size;
+  const { stone, wood } = killkeColors(b);
+  killkeBlock(b, { x: -w * 0.28, z: -w * 0.06, len: w * 0.78, dep: w * 0.42, wallH: w * 0.42, along: 'z', door: 1 });
+  killkeRamada(b, w * 0.26, -w * 0.08, w * 0.52, w * 0.6, w * 0.42);
+  killkePirca(b, w * 0.14, w * 0.42, w * 0.9, 'x');
+  // Heaps of rounded sling stones.
+  for (const [x, z, n] of [
+    [w * 0.14, -w * 0.18, 5],
+    [w * 0.36, w * 0.04, 4],
+  ] as const) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      b.cyl(0.045, 0.07, 0.1, 6, stone, { x: x + Math.cos(a) * 0.1, y: 0.05, z: z + Math.sin(a) * 0.1 });
+    }
+    b.cyl(0.045, 0.07, 0.1, 6, stone, { x, y: 0.14, z });
+  }
+  // Slings hung from the ramada's beam: braided cord in the ayllu's colours.
+  for (let i = 0; i < 4; i++) {
+    b.box(0.025, 0.36, 0.025, i % 2 ? b.pal.primary : b.civSecondary, {
+      x: w * 0.08 + i * w * 0.12,
+      y: w * 0.42 - 0.22,
+      z: w * 0.2,
+      tex: 'cloth',
+    });
+  }
+  // A bundle of staves against the wall.
+  for (let i = 0; i < 3; i++) {
+    b.cyl(0.02, 0.02, 0.8, 5, wood, { x: -w * 0.04 + i * 0.05, y: 0.38, z: -w * 0.34, rz: 0.2, tex: 'wood' });
+  }
+  b.group.name = 'killke_armoury';
+}
+
 function buildCaralHouse(b: Builder, size: number): void {
   const w = size * 1.8;
   const d = size * 1.55;
@@ -4393,7 +4616,9 @@ function buildCivDomestic(b: Builder, type: string): boolean {
                 ? 'market'
                 : type.startsWith('arsenal_')
                   ? 'arsenal'
-                  : null;
+                  : type.startsWith('barracks_')
+                    ? 'barracks'
+                    : null;
   if (!role) return false;
   switch (b.civId) {
     case CivId.CHAVIN:
@@ -4428,6 +4653,14 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       buildWariPatioGroup(b, size, use);
       return true;
     }
+    case CivId.INCA_KILLKE:
+    case CivId.AYLLUS:
+      if (role === 'house') buildKillkeHouse(b, 1.9);
+      else if (role === 'mill') buildKillkeStore(b, 2.0);
+      else if (role === 'barracks') buildKillkeWarriorHouse(b, 2.7);
+      else if (role === 'arsenal') buildKillkeArmoury(b, 2.6);
+      else return false;
+      return true;
     default:
       return false;
   }
