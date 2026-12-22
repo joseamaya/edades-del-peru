@@ -402,6 +402,12 @@ export function unitModelAsset(
   if (civ === CivId.HUESTE_INDIANA && kind === UnitKind.INCA_WARRIOR) {
     return andeanRigChoice('aliados_andinos', UnitKind.SOLDIER, unitGender);
   }
+  // Urco's people, who dispute Cusi Yupanqui's way back from Ichupampa, take the field on the Chanca side: they are
+  // Incas, in the dress that already sets a rival Inca host apart from the player's.
+  if (civ === CivId.CHANCA && (kind === UnitKind.INCA_WARRIOR || kind === UnitKind.INCA_SLINGER)) {
+    const role = kind === UnitKind.INCA_WARRIOR ? UnitKind.SOLDIER : UnitKind.MUSKETEER;
+    return andeanRigChoice('inca_cusco', role, unitGender);
+  }
   // The Inca slinger is always an Andean thrower, never a post-1532 firearm role (m7 rebels included).
   if (kind === UnitKind.INCA_SLINGER) {
     return unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, CivId.INCA, id, gender, tag, missionId, rival);
