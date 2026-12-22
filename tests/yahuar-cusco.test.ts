@@ -10,6 +10,7 @@ import {
   YAHUAR_CARMENCA,
   YAHUAR_CREWS,
   YAHUAR_CUSCO_LAYOUT,
+  YAHUAR_IMAGE,
   YAHUAR_INTICANCHA,
   YAHUAR_INTICANCHA_GATE,
   YAHUAR_KANCHAS,
@@ -20,7 +21,7 @@ import {
   kanchaGate,
   yahuarCuscoBlockers,
 } from '../src/model/defs/yahuarCusco';
-import { chancaCityBlockers } from '../src/model/defs/wariChancaCity';
+import { YAHUAR_HIGHLAND_LAYOUT, chancaCityBlockers } from '../src/model/defs/wariChancaCity';
 
 const m5 = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
 const objective = (id: string) => m5.objectives.find((o) => o.id === id)!;
@@ -169,60 +170,110 @@ describe('Yahuar Pampa Cusco', () => {
     }
   });
 
-  it('plays four acts: the pirca posts, the gate, the defence, Ichupampa and the House of the Sun from the depot', () => {
-    // Act I: the workers raise the pircas post by post, then a controlled access.
+  it('Act I: a clock, the line at Carmenca and preparations that compete for it', () => {
     expect(objective('a1_carmenca')).toMatchObject({ kind: 'reach' });
-    expect(objective('a1_pircas')).toMatchObject({
-      kind: 'network',
-      buildingKind: 'wall',
-      count: YAHUAR_PIRCA_NODES.length,
-    });
+    // The clock shows on the panel (`defend` counts time there); `wait` would be hidden from the player.
+    expect(objective('a1_plazo')).toMatchObject({ kind: 'defend', entityTag: 'cusco', requires: 'a1_carmenca' });
+    expect(objective('a1_pircas')).toMatchObject({ kind: 'network', buildingKind: 'wall', count: 4 });
     expect(objective('a1_pircas').radius).toBe(YAHUAR_PIRCA_NODE_RADIUS);
-    expect(objective('a1_pircas').nodes).toHaveLength(YAHUAR_PIRCA_NODES.length);
+    expect(objective('a1_alas').nodes).toHaveLength(YAHUAR_PIRCA_NODES.length - 4);
     expect(objective('a1_acceso')).toMatchObject({ kind: 'build', buildingKind: 'gate', requires: 'a1_pircas' });
-    expect(m5.labouredBuildings).toContain('wall');
-    expect(m5.labouredBuildings).toContain('gate');
+    expect(m5.labouredBuildings).toEqual(expect.arrayContaining(['wall', 'gate']));
     expect(m5.buildingNames?.wall).toBe('Pirca');
-    expect(m5.allowedBuildings).toContain('wall');
-    // Act II: two short defences at different approaches, then the allies' counterattack.
-    expect(objective('obj_defend')).toMatchObject({ kind: 'defend', time: 60, requires: 'a1_acceso' });
-    expect(objective('a2_oeste')).toMatchObject({ kind: 'defend', requires: 'obj_defend' });
-    expect(objective('a2_cerros')).toMatchObject({
-      kind: 'hold',
-      requires: 'a2_oeste',
-      clearEnemies: true,
-      minUnits: 3,
-    });
-    // Act III: a march, the camp assault and the route out, not an open-ended pursuit.
-    expect(objective('a3_marcha')).toMatchObject({ kind: 'reach', requires: 'a2_cerros' });
-    expect(objective('obj_kill')).toMatchObject({ kind: 'destroy', entityTag: 'centro_chanca', requires: 'a3_marcha' });
+    // Being caught by the clock never loses the mission: every preparation is a bonus the assault closes.
+    const assault = m5.triggers.find((t) => t.id === 't_asalto')!;
+    expect(assault.condition).toMatchObject({ objectiveId: 'a1_plazo', state: 'completed' });
+    const closed = assault.effects.flatMap((e) =>
+      e.type === 'objective' && e.state === 'fail' ? [e.objectiveId] : [],
+    );
+    for (const id of ['a1_pircas', 'a1_acceso', 'a1_hoyos', 'a1_alas', 'a1_tierras', 'a1_listo']) {
+      expect(objective(id).optional, id).toBe(true);
+      expect(closed, id).toContain(id);
+    }
+    // The pits only answer when they were dug.
+    expect(m5.triggers.find((t) => t.id === 't_hoyos')!.requiresAll).toContain('a1_hoyos');
+  });
+
+  it('Act II: the columns are beaten, not waited out, and Cusi Yupanqui takes the image himself', () => {
+    for (const [id, tag] of [
+      ['obj_defend', 'columna_carmenca'],
+      ['a2_oeste', 'columna_oeste'],
+      ['a2_sur', 'columna_sur'],
+    ]) {
+      const o = objective(id);
+      expect(o, id).toMatchObject({ kind: 'destroy', entityTag: tag, routCounts: true });
+      // Its men enter inside the circle that counts them, or the column would be beaten as it appears.
+      const wave = m5.triggers
+        .flatMap((t) => t.effects)
+        .find((e) => e.type === 'wave' && e.units.some((u) => u.tag === tag));
+      if (wave?.type !== 'wave') throw new Error(`no wave for ${tag}`);
+      const seat = { x: 0.64 * YAHUAR_MAP_SIZE, z: 0.62 * YAHUAR_MAP_SIZE };
+      const entry = { x: seat.x + wave.spawn!.dx, z: seat.z + wave.spawn!.dz };
+      expect(Math.hypot(entry.x - o.pos!.dx, entry.z - o.pos!.dz) + 12, id).toBeLessThan(o.radius!);
+      // The Chanca camp, where the wounded fall back, stays outside it.
+      expect(Math.hypot(95.2 - o.pos!.dx, 121.6 - o.pos!.dz), id).toBeGreaterThan(o.radius! + 15);
+    }
+    // No goal of the assault is a stopwatch.
+    expect(m5.objectives.filter((o) => o.kind === 'defend').map((o) => o.id)).toEqual(['a1_plazo']);
+    expect(objective('a2_carga')).toMatchObject({ kind: 'reach', entityTag: 'cusi_yupanqui' });
+    expect(objective('a2_imagen')).toMatchObject({ kind: 'hold', leadTag: 'cusi_yupanqui' });
+    expect(objective('a2_imagen').pos).toEqual({ dx: YAHUAR_IMAGE.x, dz: YAHUAR_IMAGE.z });
+    // Losing Carmenca is not a defeat; losing the seat or the prince is.
+    expect(objective('obj_sede')).toMatchObject({ kind: 'protect', entityTag: 'cusco' });
+    expect(objective('obj_cusi')).toMatchObject({ kind: 'protect', entityTag: 'cusi_yupanqui' });
+    // One image of Uscovilca: it leaves the camp when the host marches.
+    const idols = [...YAHUAR_HIGHLAND_LAYOUT].filter((p) => p.asset === 'idol');
+    for (const phase of YAHUAR_PHASE_PLAN.phases) {
+      const standing = idols.filter((p) => standsIn(p.since, p.until, phase, YAHUAR_PHASE_PLAN));
+      expect(standing.length, phase).toBe(phase === 'killke' || phase === 'defences' ? 1 : 0);
+    }
+  });
+
+  it('Act III: an open battle against the two sinchis, in the order the player picks', () => {
+    expect(objective('obj_kill')).toMatchObject({ kind: 'destroy', entityTag: 'asto_huaraca', requires: 'a3_marcha' });
+    expect(objective('a3_tomay')).toMatchObject({ kind: 'destroy', entityTag: 'tomay_huaraca', optional: true });
     expect(objective('a3_ruta')).toMatchObject({ kind: 'reach', requires: 'obj_kill' });
-    expect(objective('a3_reconocer')?.optional).toBe(true);
-    // Act IV: dismantle, depot, stockpile, then three work turns that consume the store.
-    expect(objective('a4_desmonte')).toMatchObject({ requires: 'a3_ruta', afterPhase: 'desmonte' });
+    // No building decides the battle any more.
+    expect(m5.objectives.some((o) => o.entityTag === 'centro_chanca')).toBe(false);
+    // The recruits only time the choice: closing them must not lose the mission.
+    expect(objective('a3_paso_refuerzo').optional).toBe(true);
+  });
+
+  it('Act IV: the spoils, the fringe and a shorter rebuild from the depot', () => {
+    for (const id of ['a4_despojos', 'a4_retorno']) {
+      expect(objective(id)).toMatchObject({ kind: 'reach', entityTag: 'cusi_yupanqui' });
+    }
+    expect(objective('a4_borla')).toMatchObject({ kind: 'hold', leadTag: 'cusi_yupanqui', requires: 'a4_retorno' });
+    // Urco's men are gone before the Chancas make peace, or the truce would make them the player's allies.
+    const fringe = m5.triggers.find((t) => t.id === 't_borla')!.effects;
+    const truce = fringe.findIndex((e) => e.type === 'truce');
+    const gone = fringe.findIndex((e) => e.type === 'withdraw' && e.entityTag === 'gente_urco' && e.disband);
+    expect(gone).toBeGreaterThanOrEqual(0);
+    expect(truce).toBeGreaterThan(gone);
     expect(objective('a4_deposito')).toMatchObject({ kind: 'build', buildingKind: 'mill' });
     expect(objective('a4_acopio')).toMatchObject({ kind: 'gather' });
-    expect(objective('a4_acopio').stockpile).toMatchObject({ stone: 300 });
     expect(objective('a4_muros')).toMatchObject({
       kind: 'hold',
       requires: 'a4_acopio',
+      requiresAll: ['a4_deposito'],
       awaitsCall: true,
       raisesPhase: 'muros',
-      afterPhase: 'muros',
     });
     expect(objective('a4_muros').startsAt?.heritageId).toBe('cusco_inticancha');
     expect(objective('a4_muros').consume?.store).toBe('mill');
-    expect(objective('a4_muros').consume?.materials).toMatchObject({ stone: 120 });
     expect(objective('a4_recintos')).toMatchObject({ requires: 'a4_muros', raisesPhase: 'recintos' });
-    expect(objective('a4_casa')).toMatchObject({ requires: 'a4_recintos', raisesPhase: 'coricancha' });
-    expect(objective('a4_plaza')).toMatchObject({ kind: 'hold', requires: 'a4_casa' });
-    // No hand-over of stone at the monument, anywhere in the mission.
+    expect(objective('a4_plaza')).toMatchObject({ kind: 'hold', requires: 'a4_recintos', raisesPhase: 'coricancha' });
+    // The stockpile is exactly what the two work turns lay.
+    const used = ['a4_muros', 'a4_recintos'].reduce(
+      (sum, id) => ({
+        stone: sum.stone + (objective(id).consume?.materials?.stone ?? 0),
+        wood: sum.wood + (objective(id).consume?.materials?.wood ?? 0),
+      }),
+      { stone: 0, wood: 0 },
+    );
+    expect(objective('a4_acopio').stockpile).toMatchObject(used);
     expect(m5.objectives.some((o) => o.kind === 'deliver')).toBe(false);
-    // The Chancas join the Inca after the route out, and their host only attacks in authored columns.
-    const route = m5.triggers.find((t) => t.id === 't_ruta')!;
-    expect(route.effects.some((e) => e.type === 'truce')).toBe(true);
     expect(m5.enemy.attacks).toBe(false);
-    // The townspeople who stayed carry the stone.
     expect(m5.start?.units?.some((u) => u.kind === 'worker' && (u.count ?? 1) >= 4)).toBe(true);
   });
 

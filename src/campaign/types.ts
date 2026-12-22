@@ -376,6 +376,12 @@ export interface ObjectiveDef {
    */
   countAnywhere?: boolean;
   entityTag?: string;
+  /**
+   * `destroy` only: men who broke and fled count as beaten. A formed column breaks at half its losses
+   * (`BattleGroups`), so a defence is won by turning it back, not by hunting down every last man. With `pos`
+   * and `radius`, so do the wounded who fell back out of that circle to their own camp.
+   */
+  routCounts?: boolean;
   /** Anchor for `reach`/`hold`, or the required location for a `build` (expansion/outpost). */
   pos?: MissionPoint;
   /** Required nodes for a `network` objective. */
@@ -537,6 +543,8 @@ export type TriggerCond =
   | { type: 'time'; seconds: number }
   | { type: 'objective'; objectiveId: string; state: 'activate' | 'completed' | 'failed' }
   | { type: 'entity_dead'; entityTag: string }
+  /** A named unit is alive below this share of its health (0-1): the warning before its loss ends the mission. */
+  | { type: 'entity_hurt'; entityTag: string; below: number }
   | { type: 'unit_near'; entityTag: string; pos: MissionPoint; radius: number }
   /**
    * Any living unit of `owner` (default 1) inside the circle: a mine, a rockfall, a prepared ambush.
@@ -592,6 +600,13 @@ export type TriggerEffect =
       pos: MissionPoint;
       from?: MissionPoint;
       radius?: number;
+      /** Only the units with this tag, wherever they stand: a captain and his guard, one wing of a host. */
+      entityTag?: string;
+      /**
+       * They leave the board at once: men the story is done with, between two acts. Fire it with an act card,
+       * which covers the field and stands for the time that passes.
+       */
+      disband?: boolean;
       /**
        * The men break: they run turning on no one and rally at `pos` to hold it, as a wave broken by its
        * losses does (Tambotoco's huallas flee their land; Copalimayta goes back to his hamlet).
@@ -612,6 +627,8 @@ export type TriggerEffect =
       /** Only the tagged unit, wherever it stands: a named captain who falls in the fight (Tomay Rima). */
       entityTag?: string;
     }
+  /** Time passes between two acts: a side's wounded recover. Fire it with an act card. */
+  | { type: 'rest'; owner?: 0 | 1 }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
   /** Chapter card between acts of one mission (pauses the mission clock while open). */
   | { type: 'act'; kicker: string; title: string; text: string; image?: string }

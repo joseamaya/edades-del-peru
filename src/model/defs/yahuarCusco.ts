@@ -58,6 +58,11 @@ export const YAHUAR_PIRCA_NODES = [-15, -9, -3, 3, 9, 15].map((t) => ({
   x: YAHUAR_CARMENCA.x + CARMENCA_LINE.x * t,
   z: YAHUAR_CARMENCA.z + CARMENCA_LINE.z * t,
 }));
+/**
+ * Where the Chancas set down the image of Uscovilca, on the open pampa west of the plaza, in world metres. The
+ * chronicle has it borne on men's shoulders behind the assault; the game stands it still so it can be reached.
+ */
+export const YAHUAR_IMAGE = { x: 142, z: 192 } as const;
 /** Half-width of a pirca post: one 2.3 m segment covers it, two neighbouring posts stay a wall apart. */
 export const YAHUAR_PIRCA_NODE_RADIUS = 2.6;
 
@@ -221,6 +226,9 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
  */
 export const YAHUAR_CARMENCA_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'stone_yard', ...at(YAHUAR_CARMENCA, 14.25, -5.5), rotY: CARMENCA_YAW, scale: ONE, until: 'defences' },
+  // The image of Uscovilca, carried to the city with the host and left on the pampa when it broke (Sarmiento,
+  // ch. XXVII). It is gone years later, when Pachacútec rebuilds.
+  { asset: 'idol', ...YAHUAR_IMAGE, rotY: HALF_PI, scale: ONE, since: 'defences', until: 'desmonte' },
 ];
 
 /** The House of the Sun blocks as one compound; the works block on the same plan. */

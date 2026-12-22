@@ -473,6 +473,15 @@ describe('rigged model assets', () => {
       variant: 'mounted_rebelde',
     });
     // The hueste's scripted Andean allies keep an Andean rig, not the Spanish one, in a palette of their own.
+    // Urco's people fight on the Chanca side of Yahuar Pampa and still read as Incas, apart from the player's.
+    for (const [kind, role] of [
+      [UnitKind.INCA_WARRIOR, 'soldier'],
+      [UnitKind.INCA_SLINGER, 'ranged'],
+    ] as const) {
+      const urco = unitModelAsset(kind, Era.TAHUANTINSUYO, CivId.CHANCA, 8);
+      expect(urco?.variant).toMatch(new RegExp(`^inca_cusco_${role}_`));
+      expect(urco).not.toEqual(unitModelAsset(kind, Era.TAHUANTINSUYO, CivId.INCA, 8));
+    }
     expect(unitModelAsset(UnitKind.INCA_WARRIOR, Era.VICEROYALTY, CivId.HUESTE_INDIANA, 8)).toEqual({
       asset: 'human_base',
       variant: 'aliados_andinos_soldier_f',

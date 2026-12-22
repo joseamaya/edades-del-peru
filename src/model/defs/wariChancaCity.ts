@@ -390,9 +390,9 @@ export const WARI_CREWS = {
 export const CHANCA_CITY_LAYOUT: readonly ArchPlacement[] = [
   // The muster ground inside the southern gate.
   { asset: 'plaza', ...at(CHANCA_CITY_ANCHOR, 0, 5.5), rotY: 0, scale: [0.4, 1, 0.16], lift: 0.02 },
-  // The image of the Chanca founder on its altar, east of the Inca's seat.
+  // The image of the Chanca founder on its altar, east of the Inca's seat, until the host carries it to the city.
   { asset: 'altar', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: 0, scale: [0.7, 1, 0.7] },
-  { asset: 'idol', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: Math.PI, scale: ONE, lift: 1.0 },
+  { asset: 'idol', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: Math.PI, scale: ONE, lift: 1.0, until: 'defences' },
   // The pucará: the north and west walls closed, the east and south gates left open.
   { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 0, -9), rotY: 0, scale: [1.6, 1, 1] },
   { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -9, 0), rotY: Math.PI / 2, scale: [1.4, 1, 1] },

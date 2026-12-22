@@ -406,13 +406,20 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'pircas',
-        text: 'Tus obreros levantan las pircas. Junta piedra, selecciónalos, elige «Pirca» en Defensa y cubre cada punto marcado en Carmenca: cada tramo es una obra que ellos construyen. Deja el hueco central libre.',
+        text: 'Los chancas llegan cuando se acabe el tiempo del panel. Junta piedra con tus obreros, selecciónalos, elige «Pirca» en Defensa y cubre los puntos marcados en Carmenca. Deja libre el hueco central.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_pircas' },
       },
       {
         id: 'acceso',
+        gateObjective: 'a1_acceso',
         text: 'Una línea sin salida encierra a los tuyos: levanta una «Puerta de pirca» en el hueco. Tus tropas podrán cruzarla y los chancas no.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_acceso' },
+      },
+      {
+        id: 'elegir',
+        gateObjective: 'a1_listo',
+        text: 'Lo que hagas ahora decidirá el asalto. Tres obreros en el círculo cavan hoyos ante Carmenca; dos casas nuevas traen defensores; dos pircas más alargan la línea. Elige: no hay tiempo para todo.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_plazo' },
       },
       {
         id: 'army',
@@ -422,26 +429,26 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'groups',
-        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres Carmenca, el oeste y el sur a la vez.',
+        text: 'Guarda tus tropas en grupos: con ellas seleccionadas pulsa Ctrl + 1, y luego 1 para recuperarlas al instante. Así cubres Carmenca, el oeste y Chocos-chacona a la vez.',
         check: { type: 'elapsed', seconds: 14 },
       },
       {
-        id: 'aliados',
-        gateObjective: 'a2_cerros',
-        text: 'Los aliados bajan de los cerros del este: llévalos a Carmenca y recupera la línea. El contraataque no se gana esperando.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_cerros' },
+        id: 'heroe',
+        gateObjective: 'a2_carga',
+        text: 'Cusi Yupanqui pelea por varios, pero si muere pierdes la partida. Llévalo contra la imagen de Uscovilca con el ejército alrededor, y retíralo si está malherido.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_imagen' },
       },
       {
         id: 'counter',
-        text: 'Para contraatacar sin detenerte ante cada enemigo, usa Atacar-mover: Ctrl + clic derecho en el campamento chanca. Tus tropas pelean con lo que encuentren por el camino.',
+        text: 'Para avanzar sin detenerte ante cada enemigo, usa Atacar-mover: Ctrl + clic derecho sobre el campo de Ichupampa. Tus tropas pelean con lo que encuentren por el camino.',
         gateObjective: 'obj_kill',
         check: { type: 'objectiveCompleted', objectiveId: 'obj_kill' },
       },
       {
         id: 'obra',
-        gateObjective: 'a4_muros',
+        gateObjective: 'a4_acopio',
         text: 'La casa del Sol se levanta desde el depósito: acopia los materiales y pulsa su obra en la ficha de Inticancha. Mantén obreros en el círculo; cada fase gasta lo guardado y se detiene si falta.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_casa' },
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_recintos' },
       },
     ],
   },
