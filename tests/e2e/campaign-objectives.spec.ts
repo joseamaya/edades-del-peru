@@ -6,7 +6,8 @@ import { MISSIONS } from '../../src/campaign/defs/campaign';
  * make it unwinnable (or end before the player acts): an objective, trigger or
  * `mark` tag that resolves to no live entity. `Mission.start` tags existing
  * buildings by `mark`, so after boot the tags must exist for the mission to be
- * playable.
+ * playable. A tag carried by a unit the mission's own triggers bring in later
+ * (a column that marches in on the clock) counts as resolved.
  */
 for (const mis of MISSIONS) {
   test(`campaign ${mis.id} boots with its objective tags resolved`, async ({ page }) => {
@@ -23,6 +24,8 @@ for (const mis of MISSIONS) {
       const tagged = new Set<string>();
       for (const u of g.units.values()) if (u.tag && !u.dead) tagged.add(u.tag);
       for (const b of g.buildings.values()) if (b.tag && !b.dead) tagged.add(b.tag);
+      for (const t of def.triggers)
+        for (const e of t.effects) if (e.type === 'wave') for (const u of e.units) if (u.tag) tagged.add(u.tag);
       const missing: string[] = [];
       for (const o of def.objectives)
         if (o.entityTag && !tagged.has(o.entityTag)) missing.push(`${o.id}:${o.entityTag}`);

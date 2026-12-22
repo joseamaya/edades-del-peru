@@ -35,9 +35,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * south-west to north-east route, four cancha turns fed from the communal deposit and the water after the
  * foundation; 87: the Cusco 1536 320 m redesign, with the army depot feeding the qollqa and pirca turns, the
  * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal; 89: Yahuar Pampa's clock, its four
- * columns and the open battle of Ichupampa; 90: Moche's shared water, El Niño rain, free workshops and sierra road).
+ * columns and the open battle of Ichupampa; 90: Moche's shared water, El Niño rain, free workshops and sierra road;
+ * 91: any of the host holds Huanacu-pampa's line).
  */
-export const REPLAY_VERSION = 90;
+export const REPLAY_VERSION = 91;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

@@ -301,8 +301,9 @@ export const m6bGuerraCivil: MissionDef = {
       pos: at(QUIPAIPAN_FIELD),
       radius: 22,
       time: 120,
+      // The whole host holds the line, slings included: counting warriors alone left the day without an end
+      // when most of them had fallen and the slingers still stood.
       minUnits: 6,
-      unitKind: UnitKind.SOLDIER,
       hidden: true,
       requires: 'a1_cruce',
       title: 'Acto II · Sostén la línea en Huanacu-pampa',
