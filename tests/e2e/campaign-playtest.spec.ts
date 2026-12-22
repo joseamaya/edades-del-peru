@@ -2377,6 +2377,8 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
             order(u, { kind: 'attack_move', target: frontier });
         }
         // Reinforce from the stores without leaving the line: gathering for it mid-fight cost the post.
+        // With nobody left to fight, a thinned escort is what holds the act up: gather for the next warrior.
+        if (foes.length === 0 && army().length < 4) stock({ food: 40, wood: 30, silver: 20 }, 60);
         if (army().length < 8 && casa && !casa.dead && casa.productionQueue.length < 1)
           g.executeCommand({ kind: 'train', buildingId: casa.id, unit: 'moche_warrior' }, false);
         bot.run(2);
@@ -2392,6 +2394,14 @@ test('plays m3 Moche with real movement, adobe works and the exchange', async ({
     const postAt = at('a4_puesto_sierra');
     // Refit before the post goes up: raising it is what brings them back.
     raise(8);
+    // All eight on the spot first: building with half of them still on the road lost the fight in two halves.
+    const mustered = () => army().every((u) => Math.hypot(u.pos.x - postAt.x, u.pos.z - postAt.z) < 14);
+    for (let waited = 0; !mustered() && waited < 180 && !bot.ended(); waited += 3) {
+      for (const u of army())
+        if (u.orderQueue.length === 0 && Math.hypot(u.pos.x - postAt.x, u.pos.z - postAt.z) >= 14)
+          order(u, { kind: 'move', target: postAt });
+      bot.run(3);
+    }
     mark('refit');
     let post = placeMarket(postAt, workers()[1], market);
     waitBuild(post, 300);

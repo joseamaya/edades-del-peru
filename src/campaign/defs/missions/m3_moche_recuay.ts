@@ -1340,12 +1340,14 @@ export const m3MocheRecuay: MissionDef = {
           pos: objectiveAt(MOCHE_FRONTIER),
           radius: 5,
         },
+        // Wounded from this fight, the same escort lost the post about half the time.
+        { type: 'rest' },
         // The relief carries the post's timber: the next fight follows the last one, not a gathering wait.
         { type: 'resources', player: 0, amount: { food: 100, wood: 200, silver: 80 } },
         {
           type: 'dialogue',
           duration: 9,
-          text: 'La ruta está despejada. Suben de relevo dos guerreros con madera y mineral para el puesto. En las vasijas moche aparecen combates como este, cuerpo a cuerpo y con vencidos llevados cautivos. Levanta aquí el puesto de trueque antes de que vuelvan.',
+          text: 'La ruta está despejada y la escolta se repone de sus heridas. Suben de relevo dos guerreros con madera y mineral para el puesto. En las vasijas moche aparecen combates como este, cuerpo a cuerpo y con vencidos llevados cautivos. Volverán cuando vean el puesto de trueque: reúne ocho combatientes y levántalo aquí.',
         },
         { type: 'objective', objectiveId: 'a4_puesto_sierra', state: 'activate', announce: true },
       ],
