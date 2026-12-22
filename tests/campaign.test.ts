@@ -689,8 +689,10 @@ describe('campaign educational content', () => {
     const gate = m6.objectives.find((o) => o.id === 'obj_canal')!;
     expect(gate.kind).toBe('canal_closed');
     expect(gate.entityTag).toBeUndefined();
-    expect(gate.pos).toEqual({ ref: 'canal', dx: 0, dz: 0 });
-    expect(gate.radius).toBeCloseTo(21.333, 3);
+    expect(gate.pos, 'the ring sits at the intake, by the gate').toEqual(
+      m6.objectives.find((o) => o.id === 'a2_dique')!.pos,
+    );
+    expect(gate.radius).toBe(14);
 
     const m6b = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
     // The first day at Huanacu-pampa: the line holds, then Huáscar fires the grass (Sarmiento ch. LXIV).
