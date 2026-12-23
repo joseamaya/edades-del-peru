@@ -4230,6 +4230,8 @@ function buildMocheHouse(b: Builder, size: number): void {
   b.box(0.44, 0.38, 1.1, plaster, { x: -xi + 0.22, y: base + 0.19, z: cz + 0.75, tex: undefined });
   domesticJar(b, xi - 0.32, cz + 0.4, 0.22, 0.6, earth, base);
   domesticJar(b, xi - 0.36, cz + 0.95, 0.18, 0.5, earth, base);
+  // Two families share it, each with its hearth.
+  domesticHearth(b, 0.75, d / 2 - 0.55, footing, base, 0.18);
   domesticHearth(b, 0.1, cz + 0.8, footing, base, 0.2);
   b.cyl(0.16, 0.12, 0.2, 9, dark, { x: 0.1, y: base + 0.12, z: cz + 0.8 });
   b.group.name = 'moche_house';
@@ -4266,12 +4268,13 @@ function buildMocheQuincha(b: Builder, size: number): void {
 }
 
 /**
- * The finest dwelling: the same compound with a red dado and a painted band, a raised room at the back, a
- * roofed store with its big jars and a shaded bench. Painted walls, benches and stores inside the compounds of
- * the urban core are documented (Uceda and Morales 2010; Chapdelaine 2011); this plan is representative.
+ * The finest dwelling: the same compound with white-painted walls, a raised room at the back, a roofed store with
+ * its big jars, a bench and one hearth per family. Several families to a compound, rooms for storage (Chapdelaine
+ * 2011) and white paint on the most elaborate houses (Donnan, Dos Cabezas) are documented; the plan is representative.
  */
 function buildMocheFineHouse(b: Builder, size: number): void {
-  const { adobe, plaster, red, footing, cane, wood, dark, earth, cream } = mocheColors(b);
+  const { adobe, red, footing, cane, wood, dark, earth, cream } = mocheColors(b);
+  const plaster = '#e8e0cf';
   const w = size * 2.1;
   const d = size * 1.85;
   const h = 1.6;
@@ -4280,18 +4283,6 @@ function buildMocheFineHouse(b: Builder, size: number): void {
   b.box(w + 0.12, base + 0.02, d + 0.12, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
   b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
   domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door: 0.8, doorHead: 1.3 });
-  // The red dado and the cream band over it, on every outer face; the front leaves the door open.
-  const side = (w - 0.8) / 2;
-  for (const [y, hh, color] of [
-    [base + 0.24, 0.48, red],
-    [base + 0.55, 0.1, cream],
-  ] as const) {
-    b.box(w + 0.02, hh, 0.04, color, { y, z: -d / 2 - 0.01 });
-    for (const s of [-1, 1]) {
-      b.box(0.04, hh, d + 0.02, color, { x: s * (w / 2 + 0.01), y });
-      b.box(side, hh, 0.04, color, { x: s * (w / 2 - side / 2), y, z: d / 2 + 0.01 });
-    }
-  }
   // The raised room at the back, higher than the walls, with its own roof.
   const roomD = 1.25;
   const cz = -d / 2 + t + roomD;
@@ -4299,7 +4290,6 @@ function buildMocheFineHouse(b: Builder, size: number): void {
   b.box(2 * xi, 0.3, roomD, adobe, { y: base + 0.15, z: cz - roomD / 2, tex: undefined });
   domesticRun(b, 'x', -xi, xi, cz, base + 0.3, h, 0.18, plaster, undefined, [[-w * 0.22, 0.55]], 1.1);
   b.box(w, 0.36, roomD + t, plaster, { y: base + h + 0.16, z: cz - (roomD + t) / 2, tex: undefined });
-  b.box(w + 0.02, 0.1, 0.04, red, { y: base + h + 0.24, z: cz + 0.02 });
   caneRoof(b, w + 0.05, roomD + t + 0.1, base + h + 0.34, cane, wood, 0, cz - (roomD + t) / 2);
   // The store on the east side: a low roof over the big jars.
   const sx = xi - 0.5;
@@ -4310,7 +4300,13 @@ function buildMocheFineHouse(b: Builder, size: number): void {
   // The bench along the west wall with folded cloth, and the hearth.
   b.box(0.46, 0.38, 1.3, plaster, { x: -xi + 0.23, y: base + 0.19, z: cz + 0.8, tex: undefined });
   b.box(0.36, 0.1, 0.42, red, { x: -xi + 0.23, y: base + 0.43, z: cz + 0.6, tex: 'textile_moche' });
-  domesticHearth(b, -0.1, cz + 0.75, footing, base, 0.2);
+  // One hearth per family: several in a compound are how excavators tell that more than one lived there.
+  for (const [hx, hz] of [
+    [-0.1, cz + 0.75],
+    [-0.62, d / 2 - 0.62],
+    [0.7, d / 2 - 0.55],
+  ] as const)
+    domesticHearth(b, hx, hz, footing, base, 0.18);
   b.cyl(0.16, 0.12, 0.2, 9, dark, { x: -0.1, y: base + 0.12, z: cz + 0.75 });
   b.group.name = 'moche_fine_house';
 }
