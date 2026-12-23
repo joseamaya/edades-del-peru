@@ -3794,7 +3794,7 @@ export class HUD {
         this.clearOverlays();
         this.game.loadMatch();
       },
-      onCampaigns: () => this.showCampaignHub(),
+      onCampaigns: (id) => this.showCampaignHub(id),
       onPlay: (id) => this.launchMission(id),
       onSkirmish: () => this.showSkirmishSetup(),
       onCodex: () => this.showCodex(),

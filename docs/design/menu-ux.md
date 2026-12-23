@@ -5,33 +5,41 @@ campaign. The visual language is Andean codex/epic: obsidian and gold, textile g
 large landscape, restrained motion. Age of Empires and 0 A.D. are used as **UX references
 only**; no assets or text are copied.
 
-## First launch
+## The home: landing and main menu
 
-1. Title screen with **Entrar** (the click is also the WebAudio gesture).
-2. Short saga movie (`SERIES_INTRO`): Caral, the long history and the five campaigns.
-   It is skippable with **Saltar** or `Esc`.
-3. Main menu. The movie is remembered in `peru-title-intro` and can be replayed from
-   **Ver introducción**.
+The landing (static HTML in `index.html`) and the main menu (`renderMainMenu` in `src/ui/SeriesMenu.ts`) are **one
+screen in two states**. Both use the `.home` classes of `src/styles/home.css`, with the title in the same corner and
+the same scenes behind (`src/ui/homeScene.ts`). The look is the site's own: Caral ochre for the one primary action,
+red for the stepped fret, cotton white for text on a dark earth shade. No frames or gold gradients.
 
-Returning players go straight to the main menu. `?menu=1`, `?play=1`, `?mission=...` and the
-other debug entry points bypass the title movie.
+1. **Landing**: title, one sentence on what the game is, **Jugar gratis**, the links and the five campaigns on a line
+   of time. Pointing at or focusing the button starts downloading the game bundle; nothing heavy loads before that.
+2. **Entering**: the scene and the title stay, and the text gives way to «Preparando el juego…». A failed download
+   says so and offers **Reintentar**. `?menu=1` starts in this state.
+3. **Main menu**: fades in on the scene the landing was showing and focuses its primary button.
 
-## Main menu
+Entry order of the menu:
 
-Rendered by `src/ui/SeriesMenu.ts` (`renderMainMenu`). Full-screen `media/menu/caral-dawn.webp` backdrop
-(the Sacred City at dawn) with a slow drift and a dark left and bottom shade; a gold two-line title over a
-stepped Andean band; a vertical action column:
+- the primary button: **Continuar partida** when a save exists, otherwise **Jugar** the next mission with its place in
+  the campaign (with a save, the next mission is the first entry of the list)
+- Campañas, Escaramuza (only outside the campaign-only release), Códice, Cómo jugar, Opciones, Créditos, Ver
+  introducción and, when there is one, the last replay
+- the line of time: each campaign with its years and progress; hovering or focusing one shows its scene, and pressing
+  it opens the campaign path on that chapter
+- Conoce el juego, GitHub and TikTok
 
-- Continuar partida (when a save exists)
-- Campañas
-- Escaramuza (only outside the campaign-only release)
-- Códice
-- Cómo jugar
-- Opciones
+The five scenes change every 9 seconds; they stop while a chapter is hovered or focused, and never cycle under
+`prefers-reduced-motion`. Under 700 px the scene takes the top of the screen and the actions the bottom, the list
+goes to two columns and the line of time names only the current campaign.
 
-The **Tu senda** card (bottom right) shows the current campaign, the next mission with its art and
-subtitle, the progress over the whole series, the five chapters (current, open, locked) and a direct
-"▶ Jugar …" button. The skirmish configuration form lives in its own screen.
+[Before and after, desktop and phone](../media/home-before-after-2026-12-23.webp) ·
+[the other four scenes](../media/home-ages-2026-12-23.webp).
+
+The menu boots a world that nobody sees, so it skips the rigged models (`skipModelAssets`); every way out of the
+menu reloads the page with the right ones.
+
+The **title gate** (`showTitleIntro`, with **Entrar**, then the `SERIES_INTRO` movie) only appears when the landing is
+skipped without `?menu=1` or a match parameter. The movie can be replayed from **Ver introducción**.
 
 ## Campaign path
 

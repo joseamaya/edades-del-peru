@@ -34,9 +34,9 @@ sentence carries the message.
 
 ## Crawlable content
 
-The landing lives in `index.html` as static HTML. `src/main.ts` only adds the decorative age/ember
-layers and the button handler, so the H1, the description and the links exist before the game bundle
-loads. The `<noscript>` block points to the content page. `/acerca/` is a self-contained static page
+The landing lives in `index.html` as static HTML. `src/main.ts` only cycles the scenes and adds the
+button handler, so the H1, the description, the campaigns and the links exist before the game bundle
+loads. `tests/home-scene.test.ts` keeps its static campaign list equal to the game's data. The `<noscript>` block points to the content page. `/acerca/` is a self-contained static page
 under `public/`, copied verbatim by Vite.
 
 `public/acerca/index.html` is not processed by Vite: use relative paths (`../media/…`,

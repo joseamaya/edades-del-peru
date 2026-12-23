@@ -9,14 +9,16 @@ async function openMenu(page: Page): Promise<void> {
 
 test('the main menu keeps the Spanish UI copy', async ({ page }) => {
   await openMenu(page);
-  await expect(page.getByRole('heading', { name: /EDADES\s+DEL PERÚ/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Edades\s+del Perú/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Campañas/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Campañas/ })).toContainText('cinco capítulos de la historia');
   await expect(page.getByRole('button', { name: /Escaramuza/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Cómo jugar/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Opciones/ })).toBeVisible();
-  await expect(page.getByText('Tu senda · Campaña I de V')).toBeVisible();
-  await expect(page.getByRole('button', { name: '▶ Jugar La Ciudad Sagrada' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Jugar La Ciudad Sagrada Culturas Preincas, misión 1 de 4' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /Culturas Preincas.*0 de 4 misiones/ })).toBeVisible();
 });
 
 test('options and campaign labels come from the i18n table', async ({ page }) => {

@@ -4,6 +4,7 @@ import {
   campaignRoman,
   campaignSteps,
   getReleasedMission,
+  missionPosition,
   romanNumeral,
 } from '../campaign/defs/campaigns';
 import type { CampaignId } from '../campaign/defs/campaigns';
@@ -15,8 +16,10 @@ import {
   type CampaignProgress,
 } from '../campaign/progress';
 import { t } from '../i18n';
+import { isHomeAge, mountHomeScenes } from './homeScene';
 import { CAMPAIGN_ART, MENU_BACKDROP, MENU_GALLERY, MISSION_ART } from './menuArt';
 import { escapeHtml as esc } from '../util/escapeHtml';
+import { publicAsset } from '../util/publicAsset';
 
 /**
  * The series front door: the main menu and the campaign path ("La Senda del Sol"). Every released
@@ -32,7 +35,8 @@ export interface MainMenuActions {
   readonly hasReplay: boolean;
   readonly skirmish: boolean;
   onContinue(): void;
-  onCampaigns(): void;
+  /** Open the campaign path, on `campaignId`'s chapter when the player picked one from the timeline. */
+  onCampaigns(campaignId?: CampaignId): void;
   onPlay(missionId: string): void;
   onSkirmish(): void;
   onCodex(): void;
@@ -104,7 +108,7 @@ export function setBackdrop(parent: HTMLElement, image: string | undefined): voi
 const GALLERY_SECONDS = 9;
 
 /**
- * The title and main-menu backdrop: the ages of `MENU_GALLERY` crossfade in turn under drifting embers,
+ * The title gate's backdrop: the ages of `MENU_GALLERY` crossfade in turn under drifting embers,
  * with the scene's caption in the corner. Reduced motion keeps the first age, without embers. The
  * cycle stops once the screen leaves the page.
  */
@@ -158,110 +162,108 @@ export function decorateTitleScreen(overlay: HTMLElement): void {
   overlay.querySelector('h1')?.insertAdjacentHTML('afterend', '<div class="ed-epic-band" aria-hidden="true"></div>');
 }
 
-/** Fill the main-menu overlay. */
+const LINKS = [
+  { href: publicAsset('acerca/'), label: 'hud.menu.main.about', external: false },
+  { href: 'https://github.com/joseamaya/edades-del-peru', label: 'hud.menu.main.github', external: true },
+  { href: 'https://www.tiktok.com/@edadesdelperu.juego', label: 'hud.menu.main.tiktok', external: true },
+] as const;
+
+/**
+ * Fill the main-menu overlay. It is the landing of index.html in its second state (`src/styles/home.css` draws
+ * both): the same title and scenes, one primary action (the saved match, or the next mission), the other entries as
+ * a list, and the five campaigns on a line of time that opens each chapter.
+ */
 export function renderMainMenu(overlay: HTMLElement, a: MainMenuActions): void {
-  ensureStyles();
-  overlay.classList.add('ed-epic');
-  gallery(overlay);
+  overlay.classList.add('home');
   const path = seriesMissions();
   const next = nextSeriesMission(a.progress);
-  const done = path.filter((m) => isMissionCompleted(a.progress, m.missionId)).length;
   const campaign =
     CAMPAIGNS.find((c) => c.id === (next?.campaignId ?? path[path.length - 1]?.campaignId)) ?? CAMPAIGNS[0]!;
 
-  const shell = document.createElement('div');
-  shell.className = 'ed-menu-shell';
-  shell.innerHTML = `
-    <header class="ed-epic-head">
-      <div class="ed-menu-kicker">${t('hud.menu.main.kicker')}</div>
-      <h1 class="ed-menu-title"><span>${t('hud.menu.main.titleTop')}</span> <span>${t('hud.menu.main.titleBottom')}</span></h1>
-      <div class="ed-epic-band" aria-hidden="true"></div>
-      <p class="ed-menu-sub">${t('hud.menu.main.sub')}</p>
-    </header>
-    <div class="ed-menu-plaque">
-      <nav class="ed-menu-actions"></nav>
-      <p class="ed-menu-hint" aria-hidden="true"></p>
+  overlay.innerHTML = `
+    <div class="home-scene"></div>
+    <div class="home-shade"></div>
+    <nav class="home-links" aria-label="${t('hud.menu.main.links')}">
+      ${LINKS.map((l) => `<a href="${l.href}"${l.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${t(l.label)}</a>`).join('')}
+    </nav>
+    <div class="home-main ed-menu-shell">
+      <h1 class="home-title"><span>${t('hud.menu.main.titleTop')}</span> <span>${t('hud.menu.main.titleBottom')}</span></h1>
+      <div class="home-fret" aria-hidden="true"></div>
+      <button class="home-play" type="button"></button>
+      <nav class="home-nav" aria-label="${t('hud.menu.main.nav')}"></nav>
+      <p class="home-note">${t('app.version')}</p>
     </div>
-    <footer class="ed-menu-footer">
-      <span>${t('app.version')}</span>
-      <button type="button" data-action="intro">${t('hud.menu.main.intro')}</button>
-    </footer>
+    <ol class="home-ages" aria-label="${t('hud.menu.main.timeline')}"></ol>
   `;
-  overlay.appendChild(shell);
-  const actions = shell.querySelector('.ed-menu-actions') as HTMLElement;
-  // A classic RTS menu: engraved plaques with the label alone, and the hovered (or focused) entry's line in
-  // the bar under them. The hint stays in each button for screen readers.
-  const hintBar = shell.querySelector('.ed-menu-hint') as HTMLElement;
-  let resting = '';
-  const add = (label: string, hint: string, onClick: () => void, primary = false): void => {
+
+  const nav = overlay.querySelector('.home-nav') as HTMLElement;
+  const add = (label: string, hint: string, onClick: () => void): void => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `ed-menu-btn${primary ? ' primary' : ''}`;
-    btn.innerHTML = `<span class="lbl">${label}</span><small>${hint}</small>`;
+    btn.innerHTML = `<span>${esc(label)}</span> <small>${esc(hint)}</small>`;
     btn.addEventListener('click', onClick);
-    const show = (): void => {
-      hintBar.textContent = hint;
-    };
-    btn.addEventListener('pointerenter', show);
-    btn.addEventListener('focus', show);
-    btn.addEventListener('pointerleave', () => (hintBar.textContent = resting));
-    actions.appendChild(btn);
-    if (primary) resting = hint;
+    nav.appendChild(btn);
   };
-  if (a.hasSave) add(t('hud.menu.main.continue'), t('hud.menu.main.continueHint'), a.onContinue, true);
-  add(t('hud.menu.main.campaigns'), t('hud.menu.main.campaignsHint'), a.onCampaigns, !a.hasSave);
+
+  const playLabel = next ? t('hud.menu.senda.play', { title: missionTitle(next.missionId) }) : t('hud.menu.senda.view');
+  const position = next && missionPosition(next.missionId);
+  const playHint = position
+    ? t('hud.menu.senda.position', { campaign: campaign.title, n: position.n, total: position.total })
+    : t('hud.menu.senda.allDone');
+  const onPlay = (): void => (next ? a.onPlay(next.missionId) : a.onCampaigns());
+  const play = overlay.querySelector('.home-play') as HTMLButtonElement;
+  const [label, hint] = a.hasSave
+    ? [t('hud.menu.main.continue'), t('hud.menu.main.continueHint')]
+    : [playLabel, playHint];
+  play.innerHTML = `${esc(label)} <small>${esc(hint)}</small>`;
+  play.addEventListener('click', a.hasSave ? a.onContinue : onPlay);
+
+  if (a.hasSave && next) add(playLabel, playHint, onPlay);
+  add(t('hud.menu.main.campaigns'), t('hud.menu.main.campaignsHint'), () => a.onCampaigns());
   if (a.skirmish) add(t('hud.menu.main.skirmish'), t('hud.menu.main.skirmishHint'), a.onSkirmish);
   add(t('hud.menu.main.codex'), t('hud.menu.main.codexHint'), a.onCodex);
   add(t('hud.menu.main.controls'), t('hud.menu.main.controlsHint'), a.onControls);
   add(t('hud.menu.main.options'), t('hud.menu.main.optionsHint'), a.onOptions);
   add(t('hud.menu.main.credits'), t('hud.menu.main.creditsHint'), a.onCredits);
-  hintBar.textContent = resting;
+  add(t('hud.menu.main.intro'), t('hud.menu.main.introHint'), a.onIntro);
+  if (a.hasReplay) add(t('hud.menu.main.replay'), t('hud.menu.main.replayHint'), a.onReplay);
   if (a.saveIncompatible) {
     const note = document.createElement('p');
-    note.className = 'ed-menu-note';
+    note.className = 'home-note';
     note.textContent = t('hud.menu.main.saveIncompatible');
-    shell.querySelector('.ed-menu-plaque')!.after(note);
-  }
-  shell.querySelector('[data-action="intro"]')!.addEventListener('click', a.onIntro);
-  if (a.hasReplay) {
-    const replay = document.createElement('button');
-    replay.type = 'button';
-    replay.textContent = t('hud.menu.main.replay');
-    replay.addEventListener('click', a.onReplay);
-    shell.querySelector('.ed-menu-footer')!.appendChild(replay);
+    play.after(note);
   }
 
-  const card = document.createElement('aside');
-  card.className = 'ed-senda-card';
-  const nextId = next?.missionId;
-  const chapters = CAMPAIGNS.map((c) => {
-    const state = campaignIsReleased(c) ? (c.id === campaign.id ? 'current' : 'open') : 'locked';
-    return `<span class="chapter ${state}" title="${esc(c.title)}">${campaignRoman(c.id)}</span>`;
-  }).join('<i></i>');
-  card.innerHTML = `
-    <div class="art" style='${artStyle(nextId ? MISSION_ART[nextId] : CAMPAIGN_ART[campaign.id], campaign.accent)}'>
-      <span class="numeral">${campaignRoman(campaign.id)}</span>
-    </div>
-    <div class="body">
-      <div class="side-kicker">${t('hud.menu.senda.kicker', { n: campaignRoman(campaign.id), total: romanNumeral(CAMPAIGNS.length) })}</div>
-      <h3>${esc(campaign.title)}</h3>
-      ${
-        nextId
-          ? `<div class="next"><span>${t('hud.menu.senda.next')}</span><b>${esc(missionTitle(nextId))}</b><em>${esc(getReleasedMission(nextId)?.subtitle ?? '')}</em></div>`
-          : `<div class="next"><b>${t('hud.menu.senda.allDone')}</b></div>`
-      }
-      <div class="progress"><i style="width:${path.length ? (done / path.length) * 100 : 0}%"></i></div>
-      <div class="side-meta">${t('hud.menu.senda.progress', { done, total: path.length })}</div>
-      <div class="chapters">${chapters}</div>
-    </div>
-  `;
-  const play = document.createElement('button');
-  play.type = 'button';
-  play.className = 'ed-primary';
-  play.textContent = nextId ? t('hud.menu.senda.play', { title: missionTitle(nextId) }) : t('hud.menu.senda.view');
-  play.addEventListener('click', () => (nextId ? a.onPlay(nextId) : a.onCampaigns()));
-  card.querySelector('.body')!.appendChild(play);
-  overlay.appendChild(card);
+  const ages = overlay.querySelector('.home-ages') as HTMLElement;
+  for (const c of CAMPAIGNS) {
+    const done = c.releasedMissionIds.filter((id) => isMissionCompleted(a.progress, id)).length;
+    const item = document.createElement('li');
+    item.dataset.age = c.id;
+    item.innerHTML = `<button class="home-age" type="button"><b>${esc(c.title)}</b> <span>${esc(c.era)}</span> <span>${t(
+      'hud.menu.senda.progress',
+      { done, total: c.releasedMissionIds.length },
+    )}</span></button>`;
+    const btn = item.querySelector('button')!;
+    btn.disabled = !campaignIsReleased(c);
+    btn.addEventListener('click', () => a.onCampaigns(c.id));
+    ages.appendChild(item);
+  }
+
+  // Coming from the landing, the scene on screen stays; otherwise the menu opens on the player's own chapter.
+  const shown = document.getElementById('landing')?.dataset.age;
+  const first = isHomeAge(shown) ? shown : campaign.id;
+  const scenes = mountHomeScenes(overlay, first);
+  for (const item of ages.querySelectorAll<HTMLElement>('li')) {
+    const preview = (): void => {
+      scenes.hold(true);
+      if (isHomeAge(item.dataset.age)) scenes.show(item.dataset.age);
+    };
+    item.addEventListener('pointerenter', preview);
+    item.addEventListener('focusin', preview);
+    item.addEventListener('pointerleave', () => scenes.hold(false));
+    item.addEventListener('focusout', () => scenes.hold(false));
+  }
+  play.focus({ preventScroll: true });
 }
 
 /** Fill the campaign-path overlay: the five chapters in a row, the selected one's missions below. */
@@ -443,7 +445,7 @@ const CSS = /* css */ `
   @media (max-width: 900px) { .ed-epic-caption { display: none; } }
   @keyframes ed-epic-drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-2%, -1.5%); } }
   @keyframes ed-epic-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .ed-epic-bg, .ed-epic .ed-menu-shell > *, .ed-senda-card { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .ed-epic-bg { animation: none !important; } }
 
   .ed-epic.ed-title-screen .ed-epic-shade { background: radial-gradient(ellipse at 50% 52%, rgba(4,6,9,.78) 0%, rgba(4,6,9,.55) 40%, rgba(4,6,9,.9) 100%); }
   .ed-epic .ed-title-card { z-index: 2; animation: ed-epic-rise 1.1s ease-out both; }
@@ -451,75 +453,14 @@ const CSS = /* css */ `
   .ed-epic .ed-title-card .kicker { color: var(--gold); opacity: .85; letter-spacing: 7px; }
   .ed-epic .ed-title-card .sub { color: #d8d0bd; font-size: 15px; }
   .ed-epic .ed-title-card .ed-epic-band { margin: 6px auto 18px; -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
-  .ed-epic.ed-menu-screen { align-items: stretch; justify-content: flex-start; }
-  .ed-epic .ed-menu-shell { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; width: min(640px, 56vw); padding: clamp(30px, 6vh, 72px) clamp(24px, 5vw, 76px) 26px; }
-  .ed-epic .ed-menu-shell > * { animation: ed-epic-rise .9s ease-out both; }
-  .ed-epic .ed-menu-shell > nav { animation-delay: .25s; }
-  .ed-epic .ed-menu-shell > footer { animation-delay: .5s; }
   .ed-epic .ed-menu-kicker { color: var(--gold); opacity: .8; font-size: 11px; letter-spacing: 6px; }
-  .ed-epic .ed-menu-title { display: flex; flex-direction: column; width: max-content; padding-right: .1em; margin: 6px 0 0; font-size: clamp(54px, 7.6vw, 112px); line-height: .86; letter-spacing: 4px;
-    background: linear-gradient(180deg, #fff3cf 0%, #f0d48a 45%, #b9873a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 6px 26px rgba(0,0,0,.85)) drop-shadow(0 0 30px rgba(232,195,106,.18)); }
-  .ed-epic .ed-menu-title span { white-space: nowrap; }
-  .ed-epic .ed-menu-title span:last-child { font-size: .62em; letter-spacing: .3em; margin-top: .16em; }
   .ed-epic-band { height: 12px; width: min(420px, 100%); margin: 18px 0 2px; background: ${BAND} repeat-x left center / 36px 12px; opacity: .75; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
-  .ed-epic .ed-menu-sub { max-width: 440px; margin: 12px 0 0; color: #d8d0bd; font-size: 14px; line-height: 1.65; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
-  .ed-epic .ed-menu-note { max-width: 440px; margin: 10px 0 0; color: #e8c98b; font-size: 12px; line-height: 1.5; }
-  /* Classic RTS menu: a bronze plaque (the briefing's), engraved slabs with centred serif labels, a gilt
-     primary and a hint bar for the hovered entry. */
-  .ed-epic .ed-menu-plaque, .ed-senda-card { position: relative; border: 1px solid rgba(232,195,106,.6); border-radius: 3px;
-    background: radial-gradient(ellipse at 50% 0%, rgba(232,195,106,.12), transparent 60%), repeating-linear-gradient(135deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px), linear-gradient(180deg, rgba(33,26,16,.95) 0%, rgba(17,14,10,.95) 55%, rgba(10,9,7,.97) 100%);
-    box-shadow: inset 0 0 0 4px rgba(8,7,5,.92), inset 0 0 0 5px rgba(232,195,106,.3), 0 0 0 1px rgba(0,0,0,.7), 0 30px 80px rgba(0,0,0,.7); }
-  .ed-epic .ed-menu-plaque::before, .ed-senda-card::before { content: ''; position: absolute; z-index: 2; top: -9px; left: 50%; width: 16px; height: 16px; transform: translateX(-50%) rotate(45deg);
-    background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); border: 1px solid #2a1d0b; box-shadow: 0 0 0 3px rgba(8,7,5,.9), 0 0 14px rgba(232,195,106,.5); }
-  .ed-epic .ed-menu-plaque::after, .ed-senda-card::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; --stud: radial-gradient(circle, #f3d88f 0 1.6px, #7a5622 2.2px, transparent 2.8px);
-    background: var(--stud) top 8px left 8px / 6px 6px no-repeat, var(--stud) top 8px right 8px / 6px 6px no-repeat, var(--stud) bottom 8px left 8px / 6px 6px no-repeat, var(--stud) bottom 8px right 8px / 6px 6px no-repeat; }
-  .ed-epic .ed-menu-plaque { width: min(380px, 100%); box-sizing: border-box; padding: 24px 22px 12px; }
-  .ed-epic .ed-menu-actions { max-width: none; align-items: stretch; gap: 7px; }
-  .ed-epic .ed-menu-btn { position: relative; justify-content: center; padding: 11px 18px; border: 1px solid rgba(232,195,106,.34); border-radius: 2px; text-align: center;
-    font-family: Georgia, serif; font-size: 16px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: #e9dcb8; text-shadow: 0 1px 0 rgba(0,0,0,.9);
-    background: linear-gradient(180deg, rgba(74,58,34,.92) 0%, rgba(44,34,20,.95) 48%, rgba(26,20,12,.97) 100%);
-    box-shadow: inset 0 1px 0 rgba(255,232,170,.16), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65); transition: color .15s, border-color .15s, box-shadow .15s, filter .15s; }
-  .ed-epic .ed-menu-btn::before, .ed-epic .ed-menu-btn::after { content: ''; position: absolute; top: 50%; width: 6px; height: 6px; transform: translateY(-50%) rotate(45deg); background: rgba(232,195,106,.45); transition: background .15s, box-shadow .15s; }
-  .ed-epic .ed-menu-btn::before { left: 12px; }
-  .ed-epic .ed-menu-btn::after { right: 12px; }
-  .ed-epic .ed-menu-btn small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .ed-epic .ed-menu-btn:hover, .ed-epic .ed-menu-btn:focus-visible { color: #fff3cf; border-color: rgba(243,216,143,.85); outline: none; filter: brightness(1.12); transform: none;
-    box-shadow: inset 0 1px 0 rgba(255,232,170,.25), inset 0 -2px 0 rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.65), 0 0 18px rgba(232,195,106,.28); }
-  .ed-epic .ed-menu-btn:hover::before, .ed-epic .ed-menu-btn:hover::after, .ed-epic .ed-menu-btn:focus-visible::before, .ed-epic .ed-menu-btn:focus-visible::after { background: #f3d88f; box-shadow: 0 0 8px rgba(243,216,143,.8); }
-  .ed-epic .ed-menu-btn:active { transform: translateY(1px); }
-  .ed-epic .ed-menu-btn.primary, .ed-senda-card .ed-primary, .ed-epic .ed-title-card .ed-primary { position: relative; overflow: hidden; border: 1px solid #fff0bf; border-radius: 3px; font-family: Georgia, serif; font-weight: 700; letter-spacing: 3px; color: #1c1408; text-shadow: 0 1px 0 rgba(255,244,210,.55);
+  .ed-epic .ed-title-card .ed-primary { position: relative; overflow: hidden; padding: 14px 54px; border: 1px solid #fff0bf; border-radius: 3px; font-family: Georgia, serif; font-size: 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #1c1408; text-shadow: 0 1px 0 rgba(255,244,210,.55);
     background: linear-gradient(180deg, #fbe5a3 0%, #ebc66c 42%, #cf9f48 78%, #a9782f 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(96,64,16,.45), 0 0 0 1px rgba(0,0,0,.7), 0 0 0 4px rgba(232,195,106,.14), 0 12px 30px rgba(232,195,106,.22); }
-  .ed-epic .ed-menu-btn.primary { padding: 14px 18px; font-size: 17px; margin-bottom: 6px; }
-  .ed-epic .ed-menu-btn.primary::before, .ed-epic .ed-menu-btn.primary::after { background: rgba(60,38,10,.6); }
-  .ed-epic .ed-menu-btn.primary:hover, .ed-epic .ed-menu-btn.primary:focus-visible { color: #1c1408; filter: brightness(1.08); }
-  .ed-epic .ed-title-card .ed-primary { padding: 14px 54px; font-size: 16px; text-transform: uppercase; }
-  .ed-epic .ed-title-card .ed-primary:hover, .ed-senda-card .ed-primary:hover { filter: brightness(1.08); }
-  .ed-epic .ed-menu-hint { min-height: 2.9em; margin: 12px 2px 0; padding-top: 9px; border-top: 1px solid rgba(232,195,106,.2); color: #cdbf9c; font-family: Georgia, serif; font-size: 12px; font-style: italic; line-height: 1.45; text-align: center; }
-  .ed-epic .ed-menu-footer { margin-top: 0; }
-
-  .ed-senda-card { position: absolute; z-index: 1; right: clamp(20px, 4vw, 64px); bottom: clamp(26px, 6vh, 64px); width: min(360px, 32vw); padding: 8px; animation: ed-epic-rise 1s .4s ease-out both; }
-  .ed-senda-card .art, .ed-campaign-card .art { position: relative; background-size: cover; background-position: center; }
-  .ed-senda-card .art { height: 140px; border: 1px solid rgba(232,195,106,.55); box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.55); }
+  .ed-epic .ed-title-card .ed-primary:hover { filter: brightness(1.08); }
+  .ed-campaign-card .art { position: relative; background-size: cover; background-position: center; }
   .numeral { position: absolute; left: 16px; bottom: 6px; font-family: Georgia, serif; font-size: 44px; font-weight: 700; color: #f6e3ae; text-shadow: 0 3px 16px rgba(0,0,0,.9); letter-spacing: 2px; }
-  .ed-senda-card .body { padding: 12px 10px 8px; }
-  .ed-senda-card .side-kicker { color: var(--gold-dim); font-size: 10px; letter-spacing: 2.6px; text-transform: uppercase; }
-  .ed-senda-card h3 { margin: 4px 0 8px; color: var(--gold); font-size: 21px; }
-  .ed-senda-card .next { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
-  .ed-senda-card .next span { color: var(--text-dim); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; }
-  .ed-senda-card .next b { color: #f3e5bb; font-size: 16px; }
-  .ed-senda-card .next em { color: var(--text-dim); font-size: 11px; font-style: normal; }
-  .ed-senda-card .progress { height: 4px; border-radius: 2px; background: rgba(232,195,106,.16); overflow: hidden; margin: 8px 0 6px; }
-  .ed-senda-card .progress i { display: block; height: 100%; background: linear-gradient(90deg, #b9873a, var(--gold)); }
-  .ed-senda-card .side-meta { color: var(--text-dim); font-size: 10px; letter-spacing: .4px; }
-  .ed-senda-card .chapters { display: flex; align-items: center; margin: 12px 0 14px; }
-  .ed-senda-card .chapters i { flex: 1; height: 1px; background: rgba(232,195,106,.28); }
-  .ed-senda-card .chapter { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-family: Georgia, serif; font-size: 11px; font-weight: 700; border: 1px solid rgba(232,195,106,.3); color: var(--gold-dim); background: rgba(10,13,17,.9); }
-  .ed-senda-card .chapter.current { border-color: var(--gold); color: #14161a; background: var(--gold); box-shadow: 0 0 16px rgba(232,195,106,.45); }
-  .ed-senda-card .chapter.open { border-color: var(--gold); color: var(--gold); }
-  .ed-senda-card .chapter.locked { opacity: .45; }
-  .ed-senda-card .ed-primary { width: 100%; padding: 13px 16px; font-size: 15px; }
 
   .ed-epic.ed-campaign-hub { align-items: stretch; justify-content: center; }
   .ed-epic .ed-campaign-panel { box-sizing: border-box; position: relative; z-index: 1; width: min(1240px, 96vw); max-height: none; height: 100%; overflow: auto; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; gap: 14px; padding: clamp(18px, 3vh, 40px) clamp(16px, 3vw, 40px); }
@@ -578,8 +519,5 @@ const CSS = /* css */ `
     .ed-senda-detail { grid-template-columns: 1fr; }
     .ed-senda-mission { grid-template-columns: 34px 72px minmax(0, 1fr) auto; gap: 10px; }
     .ed-senda-mission .thumb { width: 72px; height: 41px; }
-    .ed-senda-card { position: relative; right: auto; bottom: auto; width: auto; margin: 0 24px 24px; }
-    .ed-epic .ed-menu-shell { width: auto; }
-    .ed-epic.ed-menu-screen { flex-direction: column; overflow: auto; }
   }
 `;
