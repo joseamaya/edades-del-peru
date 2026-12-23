@@ -554,7 +554,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   free one; a builder farms the field it made, works by the store it raised or goes back to its trade. Whatever
   left it with no order (a walk, a work turn, a shelter, a job that ran out), after 5 s it goes back to its trade,
   or to the scarcest resource near when that is over (`Unit.backToWork`). It stays put after a stop order, before
-  its first order, while enemies are by it or by its work, and while the mission wants it there
+  its first order, while enemies are by it, by its work or on the way, and while the mission wants it there
   (`Mission.taskWait`: a turn or a hold under way; 30 s on ground where a turn could be called or a delivery paid,
   and at a place or monument a goal sends the player to). A named character (`Unit.tag`) never leaves by itself.
   A rally point on a resource sends new workers to it. The AI seats reassign their own workers and do none of this.

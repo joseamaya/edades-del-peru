@@ -207,6 +207,25 @@ describe("a player's workers keep working", () => {
     expect(working(u)).toBe(tree.id);
   });
 
+  it('does not cross a fight on the way to its trade', () => {
+    open();
+    const at = clearing();
+    const tree = node('tree', at.x, at.z, 200);
+    const u = worker();
+    u.waits = false;
+    u.lastJob = { id: tree.id, kind: 'tree', x: tree.pos.x, z: tree.pos.z };
+    const far = game.findLandNear(at.x + 66, at.z, 20);
+    u.pos.set(far.x, 0, far.z);
+    const foe = game.spawnScriptedUnit(UnitKind.SOLDIER, 1, 0, 0);
+    // Out of reach of both ends, by the middle of the way.
+    foe.pos.set((at.x + far.x) / 2, 0, (at.z + far.z) / 2 + 12);
+    game.runtime.rebuildSpatial();
+    expect(u.resumeJob()).toBe(false);
+    game.dismissUnit(foe.id);
+    game.runtime.rebuildSpatial();
+    expect(u.resumeJob()).toBe(true);
+  });
+
   it('takes other work near when its trade is over, and leaves its old load at the store', () => {
     const { u, tree, at } = walkedAway();
     game.resourceNodes.delete(tree.id);

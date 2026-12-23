@@ -52,8 +52,8 @@ const JOB_RETURN_REACH = 70;
 const NODE_CHOICES = 12;
 /** Seconds a player's worker stands with no order before it goes back to work by itself. */
 const IDLE_WAIT = 5;
-/** Enemies this close to a worker, or to the work it would go to, keep it where it is. */
-const JOB_DANGER_REACH = 18;
+/** Enemies this close to a worker, to the work it would go to or to the way there keep it where it is. */
+const JOB_DANGER_REACH = 30;
 /** Food gathered in the wild on land: when one kind runs out, the other will do. */
 const WILD_FOOD: ReadonlySet<string> = new Set(['berry', 'hunt']);
 
@@ -1099,7 +1099,7 @@ export class Unit {
   /**
    * No worker of a human player stands about: after a walk, a work turn, a shelter or a job that ran out it goes
    * back to its trade, or to the scarcest resource near when that trade is over. It stays while the mission needs
-   * it where it stands, and while there are enemies by it or by its work. A named character (a tag: Mama Ocllo, Micaela Bastidas) only
+   * it where it stands, and while there are enemies by it, by its work or on the way. A named character (a tag: Mama Ocllo, Micaela Bastidas) only
    * moves on the player's word.
    */
   private backToWork(dt: number): void {
@@ -1109,6 +1109,16 @@ export class Unit {
     this.idleFor = 0;
     if (this.inDanger(this.pos.x, this.pos.z) || this.resumeJob()) return;
     this.ctx.employ?.(this.id);
+  }
+
+  /** Whether enemies stand by the way to a place: a worker never walks through a fight, nor leads a pursuer home. */
+  private dangerOnTheWay(x: number, z: number): boolean {
+    const legs = Math.max(1, Math.ceil(distance2D(this.pos.x, this.pos.z, x, z) / (JOB_DANGER_REACH / 2)));
+    for (let i = 1; i <= legs; i++) {
+      const k = i / legs;
+      if (this.inDanger(this.pos.x + (x - this.pos.x) * k, this.pos.z + (z - this.pos.z) * k)) return true;
+    }
+    return false;
   }
 
   private inDanger(x: number, z: number): boolean {
@@ -2017,7 +2027,7 @@ export class Unit {
 
   /** Whether this worker can go and work a node now: safe, reachable, and not the one that just stranded it. */
   canWork(node: GatherNodeRef): boolean {
-    return !this.justFailed(node.id) && !this.inDanger(node.pos.x, node.pos.z) && this.canReachNode(node);
+    return !this.justFailed(node.id) && !this.dangerOnTheWay(node.pos.x, node.pos.z) && this.canReachNode(node);
   }
 
   private justFailed(id: number): boolean {
@@ -2129,7 +2139,7 @@ export class Unit {
     const target = this.jobTarget();
     if (target === null) return false;
     const work = this.ctx.resourceNodes.get(target) ?? this.ctx.buildings.get(target);
-    if (work && this.inDanger(work.pos.x, work.pos.z)) return false;
+    if (work && this.dangerOnTheWay(work.pos.x, work.pos.z)) return false;
     this.takeJob(target, work?.resource ?? 'food');
     return true;
   }
