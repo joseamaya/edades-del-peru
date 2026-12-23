@@ -19,6 +19,7 @@ function toPlayerSave(p: PlayerState): PlayerSave {
     kills: p.kills,
     totalLost: p.totalLost,
     wonderActive: p.wonderActive,
+    ...(p.autoReplant === false ? { autoReplant: false } : {}),
     stats: { ...p.stats },
     bonus: { ...p.bonus, gathering: { ...p.bonus.gathering } },
   };

@@ -16,6 +16,7 @@ export interface CommandHost {
   advanceEra(): boolean;
   marketTrade(resource: keyof Resources, action: 'buy' | 'sell', amount: number): boolean;
   replantFarm(buildingId: number): boolean;
+  setAutoReplant(on: boolean): void;
   /** Fire by ranks (`fireByRanks`): the number of shooters that took the order. */
   volley(unitIds: number[]): number;
 }
@@ -66,6 +67,9 @@ export class CommandProcessor {
         return this.host.marketTrade(cmd.resource, cmd.action, cmd.amount);
       case 'replant':
         return this.host.replantFarm(cmd.buildingId);
+      case 'autoReplant':
+        this.host.setAutoReplant(cmd.on);
+        return true;
     }
   }
 }

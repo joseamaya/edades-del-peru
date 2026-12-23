@@ -26,6 +26,7 @@ const CASES: Array<{ mission: string; expected: Record<string, string> }> = [
       sawmill: 'moche_workshop_textile',
       smelter: 'moche_workshop_ceramics',
       arsenal: 'moche_workshop_metal',
+      barracks: 'moche_warrior_house',
     },
   },
   {

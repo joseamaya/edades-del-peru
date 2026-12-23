@@ -79,6 +79,7 @@ import {
   Order,
   OrderKind,
   OrderTarget,
+  GatherAnchor,
   Team,
   RESOURCE_KEYS,
   ResourceKind,
@@ -152,7 +153,6 @@ import { RuntimeController, type DeathFx } from './RuntimeController';
 import { StartBaseBuilder } from './StartBaseBuilder';
 import type { SettlementDressingProfile } from '../model/defs/settlementDressing';
 import { SelectionController, type DeliveryGate } from './SelectionController';
-import { PlayerBodies } from '../game/playerBodies';
 import { MissionRings } from '../rendering/MissionRings';
 import { MatchState, type ObstacleHandle } from '../game/MatchState';
 import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
@@ -203,6 +203,8 @@ export interface CanalGateState {
   blocked: CanalGateBlock | null;
 }
 
+/** How close to a resource's or a chacra's edge a rally point has to fall to send the new workers there. */
+const RALLY_JOB_REACH = 2;
 /** Campaign intro flyover framing, relative to the player base. */
 const INTRO_CAMERA = { offset: 34, fromHeight: 52, toZoom: 30, seconds: 2.6 } as const;
 /** How long m1's drought takes to dry the valley out. */
@@ -425,8 +427,6 @@ export class Game {
   readonly runtime = new RuntimeController(this);
   readonly start = new StartBaseBuilder(this);
   readonly selection = new SelectionController(this);
-  /** The player's men formed in a period order, which march with extras behind them (render only). */
-  readonly playerBodies = new PlayerBodies();
   ais: AI[] = [];
   alertTimer = 0;
   lastBaseAlert = 0;
@@ -610,6 +610,9 @@ export class Game {
       advanceEra: () => this.advanceEra(0),
       marketTrade: (resource, action, amount) => this.tradeMarket(0, resource, action, amount),
       replantFarm: (buildingId) => this.replantFarm(buildingId),
+      setAutoReplant: (on) => {
+        this.players[0].autoReplant = on;
+      },
       volley: (unitIds) => this.volley(unitIds),
     });
     if (this.headless && this.missionLayout?.site) {
@@ -1389,6 +1392,11 @@ export class Game {
     const at = { x: unit.pos.x, z: unit.pos.z };
     this.dismissUnit(unit.id);
     return at;
+  }
+
+  /** Put a new worker to the scarcest resource near it. */
+  employ(id: number): void {
+    this.economy.assignWorker(id);
   }
 
   /** Take a living unit off the board without a death: no corpse, no kill, no loss counted. */
@@ -2186,8 +2194,6 @@ export class Game {
     // no live input during playback: it would desync the replay
     if (this.replay && record) return false;
     if (record && this.recorder) this.recorder.record(this.stepCount, cmd);
-    // Any other order takes the men out of their formed body (fire by ranks keeps them in it).
-    if (cmd.kind === 'order' || cmd.kind === 'stop') this.playerBodies.release(cmd.unitIds);
     // A group fishing order is spread over nearby banks before the generic per-unit dispatch;
     // the recorded command stays the single group order, so replays run the same distribution.
     if (cmd.kind === 'order' && cmd.order.kind === OrderKind.GATHER && cmd.order.entityId !== undefined) {
@@ -2889,12 +2895,34 @@ export class Game {
     canvas.remove();
   }
 
+  /** The resource or the player's chacra under a rally point, if any. */
+  private jobAt(x: number, z: number): GatherAnchor | null {
+    let best: GatherAnchor | null = null;
+    let bestD = Infinity;
+    for (const node of this.resourceNodes.values()) {
+      if (node.dead || node.depleted) continue;
+      const d = distance2D(x, z, node.pos.x, node.pos.z) - Math.max(node.radius, node.navRadius);
+      if (d >= RALLY_JOB_REACH || d >= bestD) continue;
+      best = { id: node.id, kind: node.kind, x: node.pos.x, z: node.pos.z };
+      bestD = d;
+    }
+    for (const b of this.buildings.values()) {
+      if (!b.isFarm || b.dead || b.owner !== 0) continue;
+      const d = distance2D(x, z, b.pos.x, b.pos.z) - b.radius;
+      if (d >= RALLY_JOB_REACH || d >= bestD) continue;
+      best = { id: b.id, kind: 'farm', x: b.pos.x, z: b.pos.z };
+      bestD = d;
+    }
+    return best;
+  }
+
   private setRallyPoint(buildingId: number, target: OrderTarget): void {
     const b = this.buildings.get(buildingId);
     if (b) {
-      b.rallyPoint = target;
+      const job = this.jobAt(target.x, target.z);
+      b.rallyPoint = job ? { ...target, job } : target;
       b.hasRallyPoint = true;
-      this.hud.showToast('Punto de reunión establecido', 'info');
+      this.hud.showToast(t(job ? 'hud.toast.rallyJob' : 'hud.toast.rallySet'), 'info');
     }
   }
 

@@ -16,7 +16,6 @@ import { EntityView, reserveIds } from '../entities/EntityView';
 import { CAMPAIGN_LOADED_PACE, campaignSpeed } from '../game/campaignSpeed';
 import { BRISK_WALK_SPEED } from '../model/defs/modelAssets';
 import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSync';
-import { WaveExtras } from '../rendering/WaveExtras';
 import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../game/combat';
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
 import { distance2D, distanceToPath } from '../util/math';
@@ -83,8 +82,6 @@ export class RuntimeController {
   private readonly silhouettes = new Map<number, UnitSilhouette>();
   private readonly occluders = new OccluderGrid();
   private silhouetteTimer = 0;
-  /** The extras behind the formed waves; built on the first frame a mission tracks one. */
-  waveExtras: WaveExtras | null = null;
 
   constructor(private readonly game: Game) {}
 
@@ -308,6 +305,7 @@ export class RuntimeController {
       p.kills = ps.kills;
       p.totalLost = ps.totalLost;
       p.wonderActive = ps.wonderActive;
+      p.autoReplant = ps.autoReplant;
       p.stats = { ...ps.stats };
       p.bonus = { ...ps.bonus, gathering: { ...ps.bonus.gathering } };
     }
@@ -442,6 +440,8 @@ export class RuntimeController {
       barterOffer: (owner, heritageId) => this.barterOffer(owner, heritageId),
       barterAt: (owner, heritageId, resource, amount) => this.barterAt(owner, heritageId, resource, amount),
       adjustStock: (owner, delta) => this.adjustStock(owner, delta),
+      replantFarm: (buildingId, owner) =>
+        this.game.players[owner]?.autoReplant !== false && this.game.replantFarm(buildingId, owner),
       worldSize: this.game.settings.mapSize,
       period: this.game.settings.period,
       unitSpawn: this.game.unitSpawn,
@@ -791,7 +791,8 @@ export class RuntimeController {
     p.populationUsed += stats.population;
     p.stats.created++;
     if (hasRally) {
-      u.issueOrder({ kind: OrderKind.MOVE, target: rally });
+      u.lastJob = unit === UnitKind.WORKER && rally.job ? { ...rally.job } : null;
+      if (!u.resumeJob()) u.issueOrder({ kind: OrderKind.MOVE, target: { x: rally.x, z: rally.z } });
     }
     // worker auto-gathering
     if (unit === UnitKind.WORKER && !hasRally) {
@@ -1316,21 +1317,6 @@ export class RuntimeController {
       u.unitView?.sync(d, t);
       u.unitView?.updateLod(eye.position);
       u.view?.faceHealthBar(eye.quaternion);
-    }
-    // The extras behind the formed waves follow the men they march with (WaveExtras.ts).
-    // The player's formed bodies march with them too.
-    const player = this.game.playerBodies;
-    player.prune((id) => this.game.units.get(id)?.dead === false);
-    const waves = this.game.mission?.battleGroups.waveBodies ?? [];
-    const bodies = player.bodies.length > 0 ? [...waves, ...player.bodies] : waves;
-    // Once a crowd exists, keep syncing: an empty list is what melts the last one away.
-    if ((bodies.length > 0 || this.waveExtras) && !this.game.headless) {
-      this.waveExtras ??= new WaveExtras(this.game.scene, {
-        units: this.game.units,
-        heightAt: (x, z) => this.game.terrain.getHeight(x, z),
-        walkable: (x, z) => this.game.pathfinder.isWalkable(x, z),
-      });
-      this.waveExtras.sync(bodies, d);
     }
     for (const n of this.game.resourceNodes.values()) {
       if (n.dead) continue;

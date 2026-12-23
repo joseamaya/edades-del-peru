@@ -44,6 +44,12 @@ const BUILDING_ATTACK_PAD = 0.5;
 const BUILD_FOLLOWUP_RADIUS = 30;
 /** How far a worker looks for a replacement when its resource node runs out (AoE-style). */
 const GATHER_RETARGET_RADIUS = 24;
+/** How far from a new store's edge its builder looks for the resource it was raised for. */
+const STORE_WORK_REACH = 12;
+/** How far a worker walks back to its old trade by itself. Beyond it (the army's march, another camp) it works where it is. */
+const JOB_RETURN_REACH = 70;
+/** Food gathered in the wild on land: when one kind runs out, the other will do. */
+const WILD_FOOD: ReadonlySet<string> = new Set(['berry', 'hunt']);
 
 interface GatherNodeRef {
   id: number;
@@ -134,6 +140,8 @@ export interface UnitContext {
   barterAt?(owner: number, heritageId: string, resource: keyof Resources, amount: number): Partial<Resources> | null;
   /** Add (or, negative, take) goods to a player's stock: a merchant loading or unloading at the store. */
   adjustStock?(owner: number, delta: Partial<Resources>): void;
+  /** Sow a depleted chacra again for its cost; false when the player turned that off or cannot pay. */
+  replantFarm?(buildingId: number, owner: number): boolean;
   worldSize: number;
   /** The match's historical period (for the chronology guard on training). */
   period: HistoricalPeriod;
@@ -747,6 +755,7 @@ export class Unit {
       // It ran out while the load was on its way: the place is what finds the next bank.
       if (!node && this.lastGather?.id === order.entityId) return;
       this.rememberGatherNode(node);
+      if (!node) this.rememberJob(order.entityId);
       return;
     }
     if (order.kind !== OrderKind.BUILD) this.lastGather = null;
@@ -755,6 +764,13 @@ export class Unit {
   /** Single writer for the retarget anchor, shared by the order start and the arrival at the node. */
   private rememberGatherNode(node: GatherNodeRef | undefined | null): void {
     this.lastGather = node?.kind ? { id: node.id, kind: node.kind, x: node.pos.x, z: node.pos.z } : null;
+    if (this.lastGather) this.lastJob = { ...this.lastGather };
+  }
+
+  /** Remember a chacra as this worker's trade (nodes go through `rememberGatherNode`). */
+  private rememberJob(farmId: number): void {
+    const farm = this.ctx.buildings.get(farmId);
+    if (farm?.isFarm) this.lastJob = { id: farmId, kind: 'farm', x: farm.pos.x, z: farm.pos.z };
   }
 
   /**
@@ -1747,6 +1763,7 @@ export class Unit {
       }
     }
     if (!node || node.dead) {
+      if (this.keepFarming(order)) return;
       // nonexistent or dead target: move on to a nearby node of the same kind, as AoE villagers do,
       // and deliver the partial load if there is any
       if (this.retargetNearbyGather(order)) {
@@ -1905,47 +1922,156 @@ export class Unit {
   lastGather: GatherAnchor | null = null;
 
   /**
-   * Point a fishing order at the nearest live fishing ground when the one being worked runs out (within
-   * GATHER_RETARGET_RADIUS of it). Returns false when there is none, so the order ends as before. Only
-   * fishing moves on by itself: shoals run out quickly, and the other resources keep their tuned flow.
+   * The last thing this worker gathered from (a node, or a chacra as `farm`). Unlike `lastGather` it survives a
+   * walk or a work turn, so a player's worker goes back to its trade when the job in between ends.
    */
-  private retargetNearbyGather(order: Order): boolean {
-    const last = this.lastGather;
-    if (!last || last.kind !== 'fishing') return false;
+  lastJob: GatherAnchor | null = null;
+
+  /** A human player's worker keeps itself busy; the AI seats plan their own economy. */
+  private keepsWorking(): boolean {
+    const player = this.ctx.players[this.owner];
+    return this.kind === UnitKind.WORKER && !!player && !player.isAI;
+  }
+
+  /**
+   * The nearest live node of the anchor's kind within `radius` of it that this worker can reach: one with room
+   * first for the fishing banks, and one nobody works yet for the rest, so a crew spreads over a grove. A bush
+   * and an animal stand in for each other; a fisher stays a fisher.
+   */
+  private nodeLike(anchor: GatherAnchor, radius = GATHER_RETARGET_RADIUS): GatherNodeRef | null {
+    const kinds = WILD_FOOD.has(anchor.kind) ? WILD_FOOD : new Set([anchor.kind]);
     const options: { node: GatherNodeRef; d: number; room: boolean }[] = [];
     for (const node of this.ctx.resourceNodes.values() as Iterable<GatherNodeRef>) {
-      if (node.id === order.entityId || node.dead || node.depleted || node.kind !== last.kind) continue;
+      if (node.id === anchor.id || node.dead || node.depleted || !node.kind || !kinds.has(node.kind)) continue;
       if (node.amount !== undefined && node.amount <= 0) continue;
       if (this.fishingNodeBlocked(node)) continue;
-      const d = distance2D(last.x, last.z, node.pos.x, node.pos.z);
-      if (d >= GATHER_RETARGET_RADIUS) continue;
-      // A bank whose shore is blocked by a building is not a retarget: the worker would walk at the wall
-      // and abandon the order. The group distribution already checks reachability; this is the depletion path.
-      if (
-        !this.ctx.reachableToNode(
-          this.pos.x,
-          this.pos.z,
-          node.pos.x,
-          node.pos.z,
-          HARVEST_STAND_RANGE,
-          this.owner,
-          fishingApproach(),
-        )
-      ) {
-        continue;
-      }
-      options.push({ node, d, room: this.fishingNodeHasRoom(node) });
+      const d = distance2D(anchor.x, anchor.z, node.pos.x, node.pos.z);
+      if (d >= radius) continue;
+      options.push({ node, d, room: node.kind === 'fishing' ? this.fishingNodeHasRoom(node) : !this.nodeTaken(node) });
     }
-    if (options.length === 0) return false;
-    // Prefer a bank with room, then the closest one; do not pile a depleted group on one node.
     options.sort((a, b) => (a.room === b.room ? 0 : a.room ? -1 : 1) || a.d - b.d);
-    const best = options[0].node;
-    order.entityId = best.id;
-    this.rememberGatherNode(best);
+    // A bank whose shore is blocked by a building is no replacement: the worker would walk at the wall and
+    // abandon the order. Checked in order of preference, since each check is a search.
+    return options.find(({ node }) => this.canReachNode(node))?.node ?? null;
+  }
+
+  private nodeTaken(node: GatherNodeRef): boolean {
+    return this.ctx
+      .unitsNear(node.pos.x, node.pos.z, 32)
+      .some(
+        (u) =>
+          u !== this &&
+          !u.dead &&
+          u.owner === this.owner &&
+          u.orderQueue.some((o) => o.kind === OrderKind.GATHER && o.entityId === node.id),
+      );
+  }
+
+  private canReachNode(node: GatherNodeRef): boolean {
+    return this.ctx.reachableToNode(
+      this.pos.x,
+      this.pos.z,
+      node.pos.x,
+      node.pos.z,
+      node.kind === 'fishing' ? HARVEST_STAND_RANGE : gatherStandRangeFor(node),
+      this.owner,
+      node.kind === 'fishing' ? fishingApproach() : gatherApproachFor(node, this.id, true),
+    );
+  }
+
+  /** Send the current gather order to another target, with a fresh approach. */
+  private redirectGather(order: Order, id: number): void {
+    order.entityId = id;
     this.path.length = 0;
     this.pathIdx = 0;
     this.approachTried = false;
     this.noRouteTimer = 0;
+  }
+
+  /**
+   * Point a gather order at the nearest live node of its kind when the one being worked runs out (within
+   * GATHER_RETARGET_RADIUS of it), as AoE villagers do. Returns false when there is none, so the order ends.
+   * An AI seat's workers only do it at the fishing banks: it reassigns the others itself.
+   */
+  private retargetNearbyGather(order: Order): boolean {
+    const last = this.lastGather;
+    if (!last || (last.kind !== 'fishing' && !this.keepsWorking())) return false;
+    const next = this.nodeLike({ ...last, id: order.entityId ?? last.id });
+    if (!next) return false;
+    this.redirectGather(order, next.id);
+    this.rememberGatherNode(next);
+    return true;
+  }
+
+  /** Whether someone else of this player already tends a chacra. */
+  private farmTaken(farm: { id: number }): boolean {
+    for (const u of this.ctx.entitiesById.values())
+      if (
+        u !== this &&
+        !u.dead &&
+        u.owner === this.owner &&
+        u.orderQueue?.some((o: Order) => o.kind === OrderKind.GATHER && o.entityId === farm.id)
+      )
+        return true;
+    return false;
+  }
+
+  /** The chacra this worker tends ran out: sow it again if the player lets it and can pay, or take a free one near. */
+  private keepFarming(order: Order): boolean {
+    if (!this.keepsWorking()) return false;
+    const farm = this.ctx.buildings.get(order.entityId!);
+    if (!farm?.isFarm || farm.owner !== this.owner || !farm.constructionComplete) return false;
+    if (!farm.dead && this.ctx.replantFarm?.(farm.id, this.owner)) return true;
+    const next = this.freeFarmNear(farm.pos.x, farm.pos.z);
+    if (next === null) return false;
+    this.redirectGather(order, next);
+    this.rememberJob(next);
+    return true;
+  }
+
+  private freeFarmNear(x: number, z: number): number | null {
+    let best: number | null = null;
+    let bestD = GATHER_RETARGET_RADIUS;
+    for (const b of this.ctx.buildings.values()) {
+      if (!b.isFarm || b.dead || b.owner !== this.owner || !b.constructionComplete || b.foodAmount <= 0) continue;
+      const d = distance2D(x, z, b.pos.x, b.pos.z);
+      if (d >= bestD || this.farmTaken(b)) continue;
+      best = b.id;
+      bestD = d;
+    }
+    return best;
+  }
+
+  /**
+   * Where this worker's trade goes on: its old node or chacra, or the nearest one like it. Too far from the old
+   * place it looks around itself instead, and never crosses the map alone.
+   */
+  private jobTarget(): number | null {
+    const job = this.lastJob;
+    if (!job) return null;
+    if (distance2D(this.pos.x, this.pos.z, job.x, job.z) > JOB_RETURN_REACH) {
+      if (job.kind === 'farm') return this.freeFarmNear(this.pos.x, this.pos.z);
+      return this.nodeLike({ ...job, x: this.pos.x, z: this.pos.z })?.id ?? null;
+    }
+    if (job.kind === 'farm') {
+      const farm = this.ctx.buildings.get(job.id);
+      if (farm && !farm.dead && farm.owner === this.owner && !this.farmTaken(farm)) {
+        if (farm.foodAmount > 0 || this.ctx.replantFarm?.(farm.id, this.owner)) return farm.id;
+      }
+      return this.freeFarmNear(job.x, job.z);
+    }
+    const node = this.ctx.resourceNodes.get(job.id) as GatherNodeRef | undefined;
+    const live = node && !node.dead && !node.depleted && (node.amount === undefined || node.amount > 0);
+    if (live && this.canReachNode(node)) return node.id;
+    return this.nodeLike(job)?.id ?? null;
+  }
+
+  /** Go back to the last trade when nothing else is ordered. False when there is none, or nowhere to do it. */
+  resumeJob(): boolean {
+    if (!this.keepsWorking() || this.orderQueue.length > 0) return false;
+    const target = this.jobTarget();
+    if (target === null) return false;
+    this.issueOrder({ kind: OrderKind.GATHER, entityId: target });
     return true;
   }
 
@@ -2170,54 +2296,48 @@ export class Unit {
     this.targetYaw = angleTo(this.pos.x, this.pos.z, bld.pos.x, bld.pos.z);
   }
 
-  /** The node the worker was harvesting before the build, when it is still alive and reachable. */
-  private resumeGatherNode(): number | null {
-    const last = this.lastGather;
-    if (!last) return null;
-    const node = this.ctx.resourceNodes.get(last.id) as GatherNodeRef | undefined;
-    if (!node || node.dead || node.depleted || (node.amount !== undefined && node.amount <= 0)) return null;
-    return this.ctx.reachableToNode(
-      this.pos.x,
-      this.pos.z,
-      node.pos.x,
-      node.pos.z,
-      gatherStandRangeFor(node),
-      this.owner,
-      gatherApproachFor(node, this.id, true),
-    )
-      ? node.id
-      : null;
+  /** What a new store was raised for: the nearest node it takes, of the builder's own trade when there is one. */
+  private nodeByStore(bld: any): number | null {
+    if (!bld.isDropsite) return null;
+    let best: GatherNodeRef | null = null;
+    let bestScore = Infinity;
+    for (const node of this.ctx.resourceNodes.values() as Iterable<GatherNodeRef>) {
+      if (node.dead || node.depleted || (node.amount !== undefined && node.amount <= 0)) continue;
+      if (!bld.dropTypes?.includes(node.resource)) continue;
+      const d = distance2D(bld.pos.x, bld.pos.z, node.pos.x, node.pos.z);
+      if (d > bld.radius + STORE_WORK_REACH) continue;
+      const mine = this.lastJob?.kind === node.kind;
+      // With a trade of its own the builder only stays for that; without one it takes whatever is nearest.
+      if (this.lastJob && !mine) continue;
+      const score = d + (this.nodeTaken(node) ? 4 : 0);
+      if (score >= bestScore || !this.canReachNode(node)) continue;
+      best = node;
+      bestScore = score;
+    }
+    return best?.id ?? null;
   }
 
   /**
    * A human player's builder with nothing queued keeps working, as in AoE: it delivers the load it was
-   * carrying, goes back to the resource it was harvesting, farms the field it just prepared (when nobody
-   * else does) or helps the nearest unfinished building of its owner. AI seats keep their own economy
-   * planning, so their simulations are unchanged.
+   * carrying, then farms the field it just prepared (when nobody else does), works by the store it just raised,
+   * goes back to its trade or helps the nearest unfinished building of its owner. AI seats keep their own
+   * economy planning, so their simulations are unchanged.
    */
   private followUpAfterBuild(bld: any): void {
     if (this.kind !== UnitKind.WORKER || this.orderQueue.length > 0) return;
     if (this.ctx.players[this.owner]?.isAI) return;
-    const resume = this.resumeGatherNode();
+    const ownField = bld.isFarm && bld.owner === this.owner && bld.foodAmount > 0 && !this.farmTaken(bld);
+    const work = ownField ? (bld.id as number) : (this.nodeByStore(bld) ?? this.jobTarget());
     if (this.carryCount() > 0) {
       this.deliverOrder();
-      if (resume !== null) this.orderQueue.push({ kind: OrderKind.GATHER, entityId: resume });
+      if (work !== null) this.orderQueue.push({ kind: OrderKind.GATHER, entityId: work });
       if (this.orderQueue.length > 0) {
         this.startOrder();
         return;
       }
-    } else if (resume !== null) {
-      this.issueOrder({ kind: OrderKind.GATHER, entityId: resume });
+    } else if (work !== null) {
+      this.issueOrder({ kind: OrderKind.GATHER, entityId: work });
       return;
-    }
-    if (bld.isFarm && bld.owner === this.owner && bld.foodAmount > 0) {
-      const taken = [...this.ctx.unitsNear(bld.pos.x, bld.pos.z, bld.radius + 3)].some(
-        (u) => u !== this && u.orderQueue[0]?.kind === OrderKind.GATHER && u.orderQueue[0]?.entityId === bld.id,
-      );
-      if (!taken) {
-        this.issueOrder({ kind: OrderKind.GATHER, entityId: bld.id });
-        return;
-      }
     }
     let next: any = null;
     let best = BUILD_FOLLOWUP_RADIUS;
@@ -2506,6 +2626,7 @@ export class Unit {
       armorMultiplier: this.armorMultiplier,
       tag: this.tag,
       lastGather: this.lastGather ? { ...this.lastGather } : null,
+      lastJob: this.lastJob ? { ...this.lastJob } : null,
     };
   }
 
@@ -2538,6 +2659,7 @@ export class Unit {
     this.attackMultiplier = s.attackMultiplier;
     this.armorMultiplier = s.armorMultiplier;
     this.lastGather = s.lastGather ? { ...s.lastGather } : null;
+    this.lastJob = s.lastJob ? { ...s.lastJob } : null;
     if (s.tag) this.tag = s.tag;
     this.applyHeroMight(false);
     this.view?.setPosition(this.pos.x, this.pos.y, this.pos.z);

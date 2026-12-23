@@ -3,8 +3,7 @@
 Los figurantes son las cuadrillas de presentación (`SiteCrew`, `src/rendering/SiteCrew.ts`): vecinos,
 peregrinos, procesiones, caravanas, canteros y soldados que trabajan en una obra. Son modelos en la escena, no
 unidades: no tienen dueño ni vida, no ocupan población, no entran en la selección y no reciben órdenes. Están
-para que los lugares históricos se vean habitados. Los «extras» que marchan detrás de las columnas formadas son
-otra cosa (`WaveExtras.ts`).
+para que los lugares históricos se vean habitados.
 
 Como no se controlan, no deben confundirse con las unidades del jugador. Las reglas:
 

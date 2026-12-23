@@ -548,6 +548,13 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   building therefore starts from a selected worker (or the H/F/G/V shortcuts), not from an idle panel.
   `Esc` toggles the pause menu (an armed placement or rally point is cancelled first), and the building panel's
   «Punto de reunión» arms the next map click (right click cancels) while Shift+right click sets it directly.
+- **Workers that keep working (`tests/workers-keep-working.test.ts`)**: a human player's worker remembers its trade
+  (`Unit.lastJob`: a node or a chacra). When a node runs out it takes the nearest of its kind within 24 m; a
+  depleted chacra is sown again for its cost (`PlayerState.autoReplant`, a card on every chacra) or swapped for a
+  free one; a builder farms the field it made, works by the store it raised or goes back to its trade; the crew of
+  a mission's work turn goes back too, unless the next turn on that ground could already start
+  (`Mission.updateCrews`). A rally point on a resource sends new workers to it, and a walk the player orders still
+  ends where it was sent. The AI seats reassign their own workers and do none of this.
 - **HUD feedback (`tests/e2e/hud-feedback.spec.ts`)**: `HUD.showToast` keys toasts by type + text, so a
   repeated message refreshes the same toast and shows `×N`, and the stack is capped at four (fading nodes are
   trimmed too). `InputController` ignores `e.repeat`, so holding an order key fires it once. Order buttons bind

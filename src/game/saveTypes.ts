@@ -70,6 +70,8 @@ export interface UnitSave {
   tag?: string;
   /** Gather anchor kept across a BUILD order (optional for older saves). */
   lastGather?: GatherAnchor | null;
+  /** The worker's trade, kept across walks and work turns (optional for older saves). */
+  lastJob?: GatherAnchor | null;
 }
 
 export interface BuildingSave {
@@ -124,6 +126,8 @@ export interface PlayerSave {
   wonderActive: boolean;
   stats: { created: number; destroyed: number; military: number; econ: number };
   bonus: CivBonuses;
+  /** Set to false when the player stopped the chacras from being sown again on their own. */
+  autoReplant?: boolean;
 }
 
 export interface MissionSave {
@@ -151,12 +155,22 @@ export interface MissionSave {
   heritage?: HeritageBuildingId[];
   /** Triggers that requested an objective whose prerequisite was still pending (optional for older saves). */
   deferredActivations?: [string, boolean][];
+  /** Work-turn crews about to go back to their trades (optional for older saves). */
+  crews?: WorkCrewSave[];
   /** Formed enemy waves still marching or in their barrage (optional for older saves). */
   battleGroups?: BattleGroupSave[];
   /** Formed enemy waves whose morale is tracked: standing, or broken and running (optional for older saves). */
   waveBodies?: WaveBodySave[];
   /** The living city (`MissionDef.city`); absent in missions without one. */
   city?: CitySave;
+}
+
+/** The ground of a finished work turn, and the seconds its crew still waits for the next one. */
+export interface WorkCrewSave {
+  x: number;
+  z: number;
+  radius: number;
+  wait: number;
 }
 
 /** A mission's living city: its families' mood, the goods in store and the workshops' pieces in hand. */

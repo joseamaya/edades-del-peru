@@ -84,6 +84,9 @@
 | Quiénes formaban esos grupos: linajes, gremios de artesanos o ambos | Debatido; el juego solo dice «familias» | Van Gijseghem 2001; Chapdelaine |
 | Casas sencillas de caña embarrada (quincha) con piso de tierra | Documentado en Dos Cabezas (valle de Jequetepeque); en la ciudad de las huacas lo excavado es de adobe, y ponerlas allí es inferencia | Donnan, Dos Cabezas; Chapdelaine 2011 |
 | Muros de adobe enlucidos y a menudo pintados de blanco en las casas más elaboradas | Documentado en Dos Cabezas; en la ciudad de las huacas, representativo | Donnan, Dos Cabezas |
+| Porras de cerámica y remates escalonados sobre los techos | Documentado: vasijas arquitectónicas y cientos de porras excavadas, también en el sector urbano de la Huaca de la Luna; señalan edificios de élite o sagrados | Wiersema 2010 |
+| Filas de guerreros con cautivos en los frisos de las plazas | Documentado en la Huaca de la Luna y Cao Viejo | Wiersema 2010; Uceda y Morales 2010 |
+| Un cuartel moche (la Casa del guerrero) | No se conoce ninguno; el edificio y su uso son del juego, con piezas atestiguadas | Este dossier |
 | Almacenes en cuartos de los conjuntos y, en el Moche tardío, en Pampa Grande | Documentado; forma del juego representativa | Shimada; el Depósito no copia el bloque de celdas chimú |
 | Intercambio de élite (metal, cerámica, textiles) | Documentado | Piezas y redes de intercambio |
 | El bienestar de la ciudad, la canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
@@ -92,7 +95,7 @@
 
 ## Arquitectura doméstica
 
-La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La primera es una casa de quincha de un cuarto con ramada. La más fina lleva los muros pintados de blanco, un cuarto elevado al fondo y un almacén techado con tinajas. Hay un fogón por familia, porque varios fogones en un conjunto son indicio de que vivía allí más de una (lectura de Van Gijseghem conocida por reseñas; el artículo completo no se ha consultado). La intermedia es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. Ninguno es una huaca en miniatura.
+La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La primera es una casa de quincha de un cuarto con ramada. La más fina lleva los muros pintados de blanco, un cuarto elevado al fondo y un almacén techado con tinajas. Hay un fogón por familia, porque varios fogones en un conjunto son indicio de que vivía allí más de una (lectura de Van Gijseghem conocida por reseñas; el artículo completo no se ha consultado). La intermedia es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. La **Casa del guerrero** es un conjunto con frente pintado de guerreros en marcha, patio con haces de armas (porra, escudo y túnica) y una sala abierta sobre plataforma baja, con techo a dos aguas coronado de porras de cerámica y remates escalonados. Ninguno es una huaca en miniatura.
 
 ## Fuentes
 
@@ -104,6 +107,7 @@ La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La 
 - Castillo, L. J. y Donnan, C. B. (1994). «Los mochicas del norte y los mochicas del sur». En _Vicús_. Lima: BCP.
 - Van Gijseghem, H. (2001). «Household and Family at Moche, Peru: An Analysis of Building and Residence Patterns in a Prehispanic Urban Center». _Latin American Antiquity_ 12(3): 257–273. Consultado el resumen.
 - Donnan, C. B. (2007). _Moche Tombs at Dos Cabezas_. Los Ángeles: Cotsen Institute of Archaeology, UCLA. <https://escholarship.org/uc/item/7mm1c87g>.
+- Wiersema, J. B. (2010). _The Architectural Vessels of the Moche of Peru (C.E. 200–850): Architecture for the Afterlife_. Tesis doctoral, University of Maryland. <https://drum.lib.umd.edu/bitstream/handle/1903/10412/Wiersema_umd_0117E_11257.pdf>.
 - Uceda, S. y Morales, R. (eds.) (2010). _Moche: pasado y presente_. Trujillo: PHVM / UNT.
 - Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». _American Antiquity_ 40(2): 196–203.
 - Billman, B. R. (1996). _The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru_. Tesis doctoral, UC Santa Barbara.

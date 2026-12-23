@@ -181,7 +181,7 @@ fuego, quién carga, cómo se defiende una obra y qué proporción guardan los b
    pantalla.
    - Sin sombra para los rigs lejanos: una llamada menos por soldado, barato.
    - Soldados lejanos instanciados con animación horneada en textura.
-   - Figurantes no simulados detrás de la línea, que sugieran el resto de la hueste.
+   - Figurantes no simulados detrás de la línea: se hicieron y se retiraron (sección 11).
    Hecha en la sexta entrega, salvo la animación horneada; el detalle está en la sección 10.
 
 ## 5. Primera entrega: oleadas con formación en Yahuar Pampa
@@ -416,8 +416,8 @@ plantillas y el mismo fuego por filas, para que él también saque partido del f
 
 ## 10. Sexta entrega: multitudes más baratas
 
-Dos cambios. El primero ahorra llamadas de dibujo sin que se note nada. El segundo suma hombres a la
-vista sin sumar soldados a la simulación.
+Ahorra llamadas de dibujo sin que se note nada. También sumaba figurantes sin simular detrás de cada
+cuerpo formado, que después se retiraron (sección 11).
 
 - **Los ojos de los rigs lejanos no se dibujan** (`FAR_HIDDEN` en `src/rendering/rigLod.ts`). Con el
   zoom por defecto, todo soldado está más allá de los 40 m del LOD lejano. A esa distancia, los ojos son
@@ -426,26 +426,10 @@ vista sin sumar soldados a la simulación.
 - **Las sombras de los rigs se quedan.** El plan proponía quitárselas a los lejanos, pero con el zoom por
   defecto todos son lejanos: la batalla entera perdería sus sombras largas y solo quedaría la mancha de
   contacto (`BlobShadowPool`). Se nota, así que no se aplicó.
-- **Figurantes detrás de cada oleada formada** (`src/rendering/WaveExtras.ts`). Cada oleada enemiga que
-  se sigue por su moral (sección 8) lleva detrás un bloque de figurantes, que no se simulan:
-  - Hay 1,5 figurantes por cada hombre con que salió la oleada, y 60 como máximo. Su número baja en
-    proporción a las bajas.
-  - Forman en filas a 1,6 m, tras el último hombre de la oleada y tan anchos como su frente. Las posiciones
-    usan cuantiles, para que un jinete adelantado no estire el bloque. Se saltan el suelo que no se puede pisar. Cada uno
-    guarda su sitio de un fotograma a otro.
-  - Siguen el ancla y el rumbo de la oleada con suavidad y se balancean al marchar.
-  - Cuando la oleada se desbanda o muere, se desvanecen en una fracción de segundo. También se esconden
-    mientras ninguno de sus hombres es visible bajo la niebla de guerra.
-  - La figura se funde una vez por oleada a partir de un hombre del tipo más común: el rig en su postura
-    actual, coloreado por sus materiales y el tono medio de sus texturas, simplificado a 400 triángulos.
-  - Cada oleada cuesta un `InstancedMesh`: una llamada de dibujo y una de sombra, haya los figurantes que
-    haya.
-  - Son solo imagen: no se guardan en la partida, no combaten ni bloquean, y no existen en las partidas sin
-    pantalla.
 
 ### Números
 
-Bench de batalla (`scripts/bench_scene.mjs --stage=battle --gpu --attribute`), antes y después, en
+Medidos entonces, con los figurantes puestos. Bench de batalla (`scripts/bench_scene.mjs --stage=battle --gpu --attribute`), antes y después, en
 llamadas de dibujo de la escena:
 
 | Misión             | Antes | Después | Figurantes |
@@ -474,29 +458,11 @@ cuerpos formados.
   porque el arma cuelga del hueso de la mano y cambia con la unidad.
 - **Soldados lejanos instanciados con animación horneada en textura (VAT)**: es lo que llevaría la
   escena a 200–300 hombres simulados. Es el paso caro.
-- **Figurantes para el ejército del jugador**: hechos en la séptima entrega (sección 11).
 
-## 11. Séptima entrega: figurantes del jugador
+## 11. Figurantes retirados
 
-Los figurantes de la sección 10 solo marchaban detrás de las oleadas enemigas, así que el ejército del
-jugador se veía corto frente al realista. En Junín o Ayacucho, los patriotas formaban columnas tan
-densas como las de sus enemigos. Ahora los dos lados llevan figurantes.
-
-- **Cuerpo formado** (`src/game/playerBodies.ts`). Lo forman los soldados que el jugador mueve en una
-  orden de época (hueste, línea de fuego, columna u orden abierto), con al menos 4 hombres. Los obreros
-  no forman filas. Cada cuerpo lleva detrás sus figurantes, con la misma regla que una oleada: 1,5 por
-  hombre y 60 como máximo.
-- **Cuándo se deshace:**
-  - Las bajas reducen los figurantes en proporción.
-  - Un hombre que recibe otra orden (mover en caja, en línea o disperso, atacar, detener) sale del cuerpo.
-    Cuenta como ido, no como caído: el cuerpo queda entero con los que siguen.
-  - El fuego por filas no deshace el cuerpo, porque es la orden de una línea formada.
-  - Un cuerpo que se queda con menos de 4 hombres, o sin ninguno vivo, se disuelve, y sus figurantes se
-    desvanecen.
-  - Volver a formar a parte de los hombres en otra orden de época los saca de su cuerpo y forma uno nuevo.
-- **El jugador no se desbanda.** La moral sigue siendo solo del enemigo (sección 8), así que los
-  figurantes del jugador solo caen con las bajas o con las órdenes.
-- **Solo imagen.** Como los del enemigo: los cuerpos no se guardan en la partida ni en la repetición.
-  Una partida cargada empieza sin cuerpos hasta que el jugador vuelva a formar a sus hombres.
-- **Coste.** Igual que una oleada: una llamada de dibujo y una de sombra por cuerpo, y unos 800 triángulos
-  por figurante. El bench de batalla no cambia, porque no da órdenes al jugador.
+Entre la sexta y la séptima entrega, cada oleada enemiga formada y cada cuerpo formado del jugador llevaban
+detrás 1,5 figurantes por hombre (60 como máximo): figuras rígidas, sin animación y sin simular. Se retiraron
+de todas las misiones. Parecían enemigos a los que no se podía atacar, y se deslizaban de forma poco realista.
+Regla que queda: **toda figura de tropa en un combate es una unidad real**. Para ver más hombres en pantalla
+hay que simular más, y el camino es la animación horneada en textura de la sección 10.

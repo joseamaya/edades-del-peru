@@ -33,7 +33,7 @@ export class SelectionController {
       .filter((u: Unit | undefined): u is Unit => !!u && !u.dead);
   }
 
-  /** Player-owned workers with no orders, not garrisoned and not constructing. */
+  /** Player-owned workers with no orders, not garrisoned, not constructing and not in a mission's work turn. */
   idleWorkerIds(): number[] {
     return [...this.game.units.values()]
       .filter(
@@ -43,7 +43,8 @@ export class SelectionController {
           !u.dead &&
           u.garrisonedIn === null &&
           u.isConstructing === null &&
-          u.orderQueue.length === 0,
+          u.orderQueue.length === 0 &&
+          !this.game.mission?.isAtWork(u),
       )
       .map((u) => u.id)
       .sort((a, b) => a - b);

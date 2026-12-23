@@ -174,7 +174,8 @@ export const es = {
   'hud.toast.formation': 'Formación: {formation}',
   'hud.toast.volley': 'Fuego por filas: {count} tiradores se plantan y tiran por turnos',
   'hud.toast.volleyNone': 'Fuego por filas: la selección no tiene tiradores',
-  'hud.toast.rallyPick': 'Haz clic en el mapa para fijar el punto de reunión (clic derecho cancela)',
+  'hud.toast.rallyPick':
+    'Haz clic en el mapa para fijar el punto de reunión; sobre un recurso o una chacra, los obreros nuevos irán a trabajar ahí (clic derecho cancela)',
   'hud.toast.hotkeyConflict': 'Esa tecla ya está asignada',
   'hud.toast.hotkeyUpdated': 'Atajo actualizado',
   'hud.camera.following': 'Siguiendo: {unit} · F para soltar',
@@ -312,6 +313,12 @@ export const es = {
   'hud.building.sell': 'Vender {resource}',
   'hud.building.silver': '{amount} plata',
   'hud.building.replant': 'Replantar',
+  'hud.building.autoReplantOn': 'Resiembra sola: sí',
+  'hud.building.autoReplantOff': 'Resiembra sola: no',
+  'hud.building.autoReplantHint':
+    'Quien trabaja una chacra la vuelve a sembrar al agotarse y paga la madera del almacén. Vale para todas tus chacras.',
+  'hud.toast.rallySet': 'Punto de reunión establecido',
+  'hud.toast.rallyJob': 'Los obreros nuevos irán a trabajar ahí',
   'hud.building.workTurnLocked': 'Termina antes la obra que abre este taller',
   'hud.build.missing': 'Falta: {list}',
   'hud.building.house': 'Vivienda',
