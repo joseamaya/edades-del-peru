@@ -2098,6 +2098,10 @@ export class Game {
   setVisitedHeritage(ids: HeritageBuildingId[]): void {
     this.selection.setVisitedHeritage(ids);
   }
+  /** Whether one unit stands within `radius` of a monument its card can be registered from. */
+  isNearHeritage(unit: Unit, id: HeritageBuildingId, radius: number): boolean {
+    return this.selection.unitNearHeritage(id, radius, unit);
+  }
   visitHeritage(id: HeritageBuildingId): boolean {
     const near = this.mission?.inspectRadiusFor(id) ?? null;
     if (near !== null && !this.selection.unitNearHeritage(id, near)) {

@@ -551,10 +551,13 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
 - **Workers that keep working (`tests/workers-keep-working.test.ts`)**: a human player's worker remembers its trade
   (`Unit.lastJob`: a node or a chacra). When a node runs out it takes the nearest of its kind within 24 m; a
   depleted chacra is sown again for its cost (`PlayerState.autoReplant`, a card on every chacra) or swapped for a
-  free one; a builder farms the field it made, works by the store it raised or goes back to its trade; the crew of
-  a mission's work turn goes back too, unless the next turn on that ground could already start
-  (`Mission.updateCrews`). A rally point on a resource sends new workers to it, and a walk the player orders still
-  ends where it was sent. The AI seats reassign their own workers and do none of this.
+  free one; a builder farms the field it made, works by the store it raised or goes back to its trade. Whatever
+  left it with no order (a walk, a work turn, a shelter, a job that ran out), after 5 s it goes back to its trade,
+  or to the scarcest resource near when that is over (`Unit.backToWork`). It stays put after a stop order, before
+  its first order, while enemies are by it or by its work, and while the mission wants it there
+  (`Mission.taskWait`: a turn or a hold under way; 30 s on ground where a turn could be called or a delivery paid,
+  and at a place or monument a goal sends the player to). A named character (`Unit.tag`) never leaves by itself.
+  A rally point on a resource sends new workers to it. The AI seats reassign their own workers and do none of this.
 - **HUD feedback (`tests/e2e/hud-feedback.spec.ts`)**: `HUD.showToast` keys toasts by type + text, so a
   repeated message refreshes the same toast and shows `×N`, and the stack is capped at four (fading nodes are
   trimmed too). `InputController` ignores `e.repeat`, so holding an order key fires it once. Order buttons bind

@@ -442,6 +442,8 @@ export class RuntimeController {
       adjustStock: (owner, delta) => this.adjustStock(owner, delta),
       replantFarm: (buildingId, owner) =>
         this.game.players[owner]?.autoReplant !== false && this.game.replantFarm(buildingId, owner),
+      taskWait: (unit) => this.game.mission?.taskWait(unit) ?? 0,
+      employ: (unitId) => this.game.economy.assignWorker(unitId),
       worldSize: this.game.settings.mapSize,
       period: this.game.settings.period,
       unitSpawn: this.game.unitSpawn,

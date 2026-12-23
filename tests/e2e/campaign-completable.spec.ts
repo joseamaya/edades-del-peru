@@ -331,6 +331,15 @@ for (const mis of COMPLETABLE_MISSIONS) {
               }
               break;
             }
+            case 'city': {
+              // The evaluator only: the houses, goods and mood a player grows (the playtest plays them for real).
+              const c = centerOf(0);
+              for (let k = 0; k < 40 && m.city.families() < (o.city?.families ?? 0); k++)
+                g.spawnScriptedBuilding('house', 0, c.x + 8 + (k % 8) * 3, c.z + 8 + Math.floor(k / 8) * 3);
+              for (const [good, n] of Object.entries(o.city?.goods ?? {})) m.city.goods.set(good, n);
+              m.city.wellbeing = 100;
+              break;
+            }
             case 'research':
               if (o.tech) g.players[0].techs.add(o.tech);
               break;

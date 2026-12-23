@@ -71,7 +71,7 @@ describe("a player's workers keep working", () => {
     expect(working(u)).toBe(near.id);
   });
 
-  it('stops when there is nothing of its kind near, and never turns to another trade', () => {
+  it('ends the job when there is nothing of its kind near', () => {
     open();
     const at = clearing();
     const first = node('tree', at.x, at.z, 2);
@@ -158,6 +158,86 @@ describe("a player's workers keep working", () => {
     expect(working(u)).toBe(tree.id);
   });
 
+  /** A worker with a load of wood, walked away from its tree by the player. */
+  function walkedAway(): { u: Unit; tree: ResourceNode; at: { x: number; z: number } } {
+    open();
+    const at = clearing();
+    const tree = node('tree', at.x, at.z, 200);
+    const u = worker();
+    u.pos.set(at.x + 2, 0, at.z);
+    gather(u, tree.id);
+    step([u], 4);
+    expect(u.gatherCarry.wood).toBeGreaterThan(0);
+    u.issueOrder({ kind: OrderKind.MOVE, target: { x: at.x + 10, z: at.z } });
+    step([u], 15, () => u.orderQueue.length === 0);
+    return { u, tree, at };
+  }
+
+  it('goes back to its trade by itself after a walk, and keeps its load', () => {
+    const { u, tree } = walkedAway();
+    const load = u.gatherCarry.wood;
+    step([u], 4);
+    expect(u.orderQueue, 'it waits a moment first').toEqual([]);
+    step([u], 2);
+    expect(working(u)).toBe(tree.id);
+    expect(u.gatherCarry.wood).toBe(load);
+  });
+
+  it('stays when the player tells it to stop, also after a save', () => {
+    const { u } = walkedAway();
+    game.executeCommand({ kind: 'stop', unitIds: [u.id] });
+    step([u], 20);
+    expect(u.orderQueue).toEqual([]);
+    const save = u.toSave();
+    u.waits = false;
+    u.applySave(save);
+    step([u], 20);
+    expect(u.orderQueue).toEqual([]);
+  });
+
+  it('does not walk back into the enemy', () => {
+    const { u, tree, at } = walkedAway();
+    const foe = game.spawnScriptedUnit(UnitKind.SOLDIER, 1, at.x, at.z);
+    game.runtime.rebuildSpatial();
+    step([u], 12);
+    expect(u.orderQueue).toEqual([]);
+    game.dismissUnit(foe.id);
+    game.runtime.rebuildSpatial();
+    step([u], 6);
+    expect(working(u)).toBe(tree.id);
+  });
+
+  it('takes other work near when its trade is over, and leaves its old load at the store', () => {
+    const { u, tree, at } = walkedAway();
+    game.resourceNodes.delete(tree.id);
+    const bush = node('berry', at.x + 14, at.z, 200);
+    step([u], 6);
+    expect(u.orderQueue.map((o) => o.kind)).toEqual([OrderKind.DELIVER, OrderKind.GATHER]);
+    expect(working(u)).toBe(bush.id);
+  });
+
+  it('leaves a named character where the player put them', () => {
+    const { u } = walkedAway();
+    u.tag = 'mama_ocllo';
+    step([u], 20);
+    expect(u.orderQueue).toEqual([]);
+  });
+
+  it('waits a while at a place the mission sends it to, then goes back', () => {
+    const { u, tree } = walkedAway();
+    const mission = game.mission!;
+    const goal = mission.def.objectives.find((o) => o.kind === 'hold' || o.kind === 'deliver')!;
+    const reach = { ...goal, id: 'ir', kind: 'reach' as const, pos: { dx: 0, dz: 0 }, radius: 6 };
+    mission.def.objectives.push(reach);
+    (mission as any).resolvePoint = () => ({ x: u.pos.x, z: u.pos.z });
+    (mission as any).objState.set('ir', 'activo');
+    step([u], 25);
+    expect(u.orderQueue).toEqual([]);
+    step([u], 10);
+    expect(working(u)).toBe(tree.id);
+    mission.def.objectives.pop();
+  });
+
   it('sends a new worker to the resource its rally point was set on', () => {
     open();
     const at = clearing();
@@ -202,13 +282,14 @@ describe('a work turn and its crew', () => {
   it('sends the crew back to its trade once the turn is over and none can follow', () => {
     const { u, tree, id } = crewAt();
     const mission = game.mission as any;
+    u.waits = false;
+    step([u], 20);
+    expect(u.orderQueue, 'the turn under way keeps it').toEqual([]);
     game.players[0]!.resources = { food: 0, wood: 0, silver: 0, stone: 0 };
     mission.complete(id);
-    mission.updateCrews(1);
-    expect(u.orderQueue, 'it waits a moment first').toEqual([]);
     for (const o of mission.def.objectives)
       if (mission.objState.get(o.id) === 'activo') mission.objState.set(o.id, 'pendiente');
-    mission.updateCrews(5);
+    step([u], 6);
     expect(working(u)).toBe(tree.id);
   });
 

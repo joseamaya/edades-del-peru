@@ -72,6 +72,8 @@ export interface UnitSave {
   lastGather?: GatherAnchor | null;
   /** The worker's trade, kept across walks and work turns (optional for older saves). */
   lastJob?: GatherAnchor | null;
+  /** A worker that stands until its next order (`Unit.waits`; optional for older saves). */
+  waits?: boolean;
 }
 
 export interface BuildingSave {
@@ -155,22 +157,12 @@ export interface MissionSave {
   heritage?: HeritageBuildingId[];
   /** Triggers that requested an objective whose prerequisite was still pending (optional for older saves). */
   deferredActivations?: [string, boolean][];
-  /** Work-turn crews about to go back to their trades (optional for older saves). */
-  crews?: WorkCrewSave[];
   /** Formed enemy waves still marching or in their barrage (optional for older saves). */
   battleGroups?: BattleGroupSave[];
   /** Formed enemy waves whose morale is tracked: standing, or broken and running (optional for older saves). */
   waveBodies?: WaveBodySave[];
   /** The living city (`MissionDef.city`); absent in missions without one. */
   city?: CitySave;
-}
-
-/** The ground of a finished work turn, and the seconds its crew still waits for the next one. */
-export interface WorkCrewSave {
-  x: number;
-  z: number;
-  radius: number;
-  wait: number;
 }
 
 /** A mission's living city: its families' mood, the goods in store and the workshops' pieces in hand. */

@@ -344,12 +344,12 @@ export class SelectionController {
    * is measured to the proxy rectangle, not its centre: a large pyramid centre is unreachable. Cards
    * without a proxy (sites that do not author one) cannot be walked to, so they do not gate the visit.
    */
-  unitNearHeritage(id: HeritageBuildingId, radius: number): boolean {
+  unitNearHeritage(id: HeritageBuildingId, radius: number, only?: Unit): boolean {
     const proxy = this.game.siteDef?.heritageProxies.find((entry: { id: string }) => entry.id === id);
     if (!proxy) return true;
     const halfW = proxy.w / 2;
     const halfD = proxy.d / 2;
-    for (const u of this.game.units.values()) {
+    for (const u of only ? [only] : this.game.units.values()) {
       if (u.owner !== 0 || u.dead) continue;
       const dx = Math.max(0, Math.abs(u.pos.x - proxy.x) - halfW);
       const dz = Math.max(0, Math.abs(u.pos.z - proxy.z) - halfD);

@@ -117,6 +117,7 @@ export interface MissionContext extends SimWorld {
 
   // Heritage and discoveries.
   isHeritageVisited(id: HeritageBuildingId): boolean;
+  isNearHeritage?(unit: Unit, id: HeritageBuildingId, radius: number): boolean;
   getVisitedHeritage(): HeritageBuildingId[];
   setVisitedHeritage(ids: HeritageBuildingId[]): void;
   revealDiscovery(id: HeritageBuildingId): void;

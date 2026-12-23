@@ -86,19 +86,32 @@ export class Economy {
     return best;
   }
 
+  /** The few nearest nodes of a resource a player's worker would walk to by itself (each is a route search). */
+  private nodesNear(resource: keyof Resources, x: number, z: number): ResourceNode[] {
+    const found: { n: ResourceNode; d: number }[] = [];
+    for (const n of this.game.resourceNodes.values()) {
+      if (n.dead || n.depleted || n.resource !== resource) continue;
+      const d = distance2D(x, z, n.pos.x, n.pos.z);
+      if (d <= NEW_WORKER_REACH) found.push({ n, d });
+    }
+    return found
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 4)
+      .map(({ n }) => n);
+  }
+
   /** Assign an idle worker to the most needed resource (if a node exists). */
   assignWorker(unitId: number): void {
     const u = this.game.units.get(unitId);
     if (!u) return;
     if (!this.game.players[u.owner]?.isAI) {
       // Near home only: a player's new worker never walks off across the map by itself.
+      u.waits = false;
       for (const resource of this.rankedResources(u.owner)) {
         const farm = resource === 'food' ? this.freeFarm(u.owner, u.pos.x, u.pos.z, NEW_WORKER_REACH) : null;
-        const node = farm === null ? this.findNearestNode(resource, u.pos.x, u.pos.z) : null;
-        const near = node && distance2D(u.pos.x, u.pos.z, node.pos.x, node.pos.z) <= NEW_WORKER_REACH;
-        const target = farm ?? (near ? node.id : null);
-        if (target === null) continue;
-        u.issueOrder({ kind: OrderKind.GATHER, entityId: target });
+        const target = farm ?? this.nodesNear(resource, u.pos.x, u.pos.z).find((n) => u.canWork(n))?.id;
+        if (target === undefined) continue;
+        u.takeJob(target, resource);
         return;
       }
       return;

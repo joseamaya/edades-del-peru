@@ -6,7 +6,7 @@ function fakeHost() {
   const unit = {
     dead: false,
     issueOrder: vi.fn(),
-    clearOrders: vi.fn(),
+    stop: vi.fn(),
     setCombatStance: vi.fn(),
   };
   const host: CommandHost = {
@@ -49,7 +49,7 @@ describe('CommandProcessor', () => {
     processor.apply({ kind: 'stop', unitIds: [7] });
     processor.apply({ kind: 'stance', unitIds: [7], stance: 'defensivo' });
     processor.apply({ kind: 'rally', buildingId: 3, target: { x: 1, z: 2 } });
-    expect(unit.clearOrders).toHaveBeenCalledOnce();
+    expect(unit.stop).toHaveBeenCalledOnce();
     expect(unit.setCombatStance).toHaveBeenCalledWith('defensivo');
     expect(host.setRallyPoint).toHaveBeenCalledWith(3, { x: 1, z: 2 });
   });
