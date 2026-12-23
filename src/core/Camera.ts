@@ -64,6 +64,8 @@ export class RTSCamera {
     dur: number;
     /** The opening flight holds the mission clock; a presentation beat does not. */
     holdClock: boolean;
+    /** While it returns true the flight waits at its first frame. */
+    waitWhile?: () => boolean;
   } | null = null;
 
   private mapSize: number;
@@ -289,8 +291,9 @@ export class RTSCamera {
   /**
    * Cinematic flight from the current framing to `(x,z,zoom)` over `seconds`. `holdClock` keeps the mission
    * clock paused for the flight (the opening hold); a mid-mission beat passes false so gameplay keeps running.
+   * `waitWhile` keeps the flight at its first frame until it returns false.
    */
-  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock = true): void {
+  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock = true, waitWhile?: () => boolean): void {
     this.followId = null;
     this.fly = {
       fromX: this.desiredTarget.x,
@@ -302,6 +305,7 @@ export class RTSCamera {
       startTime: null,
       dur: Math.max(0.01, seconds),
       holdClock,
+      waitWhile,
     };
   }
 
@@ -404,9 +408,9 @@ export class RTSCamera {
 
     if (this.fly) {
       const f = this.fly;
-      if (f.startTime === null) f.startTime = time;
+      if (f.startTime === null && !f.waitWhile?.()) f.startTime = time;
       // real time, so the flight lasts `dur` seconds regardless of game speed/FPS
-      const k = clamp((time - f.startTime) / f.dur, 0, 1);
+      const k = f.startTime === null ? 0 : clamp((time - f.startTime) / f.dur, 0, 1);
       const e = smoothstep(0, 1, k);
       this.desiredTarget.x = f.fromX + (f.toX - f.fromX) * e;
       this.desiredTarget.z = f.fromZ + (f.toZ - f.fromZ) * e;

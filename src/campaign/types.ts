@@ -879,6 +879,8 @@ export interface MissionDef {
      * peasants, which is what a garrison or a siege camp needs.
      */
     enemyOpeningUnits?: boolean;
+    /** Home ground the player already knows: explored before the opening flight, so it never crosses a black map. */
+    explored?: { pos: MissionPoint; radius: number }[];
     buildings?: { kind: BuildingKind; dx: number; dz: number; tag?: string }[];
     /**
      * `stance` fixes the opening combat stance; omitted keeps the unit default (`agresivo`). A defence

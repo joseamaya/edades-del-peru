@@ -374,6 +374,10 @@ export class Mission {
       // start the match
       if (this.game.getPaused()) this.game.togglePause();
       this.game.loop.start();
+      for (const ground of this.def.start.explored ?? []) {
+        const p = this.resolvePoint(ground.pos);
+        this.game.fow?.explore(p.x, p.z, ground.radius);
+      }
       this.game.reframeMissionOpening?.();
       this.game.playIntro();
       // With the intro on, the title card narrates this line; without it, the dialogue carries the start.

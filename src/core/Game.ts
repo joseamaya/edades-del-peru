@@ -1477,7 +1477,16 @@ export class Game {
     }
     // The flight lands on the army, not on a landmark or the enemy side of the map.
     const framing = this.world.seatFraming(c.x, c.z);
-    this.camera.flyTo(framing.x, framing.z, framing.height ?? INTRO_CAMERA.toZoom, INTRO_CAMERA.seconds);
+    const seat = this.siteDef?.openingSeat;
+    this.camera.flyTo(
+      framing.x,
+      framing.z,
+      framing.height ?? INTRO_CAMERA.toZoom,
+      seat?.flightSeconds ?? INTRO_CAMERA.seconds,
+      true,
+      // The flight shows the site: under the title card it would be over before anyone saw it.
+      seat ? () => this.hud.isMissionCardOpen() : undefined,
+    );
   }
 
   private siteBlocksConstruction(x: number, z: number, pad: number, kind?: BuildingKind): boolean {

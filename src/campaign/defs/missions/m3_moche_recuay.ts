@@ -370,6 +370,8 @@ export const m3MocheRecuay: MissionDef = {
   startingResources: { food: 500, wood: 400, silver: 140, stone: 0 },
   start: {
     enemyOpeningUnits: false,
+    // The valley is home ground: the community knows its river, its huacas and its clay from the start.
+    explored: MOCHE_HOME_GROUND.map(({ at, radius }) => ({ pos: objectiveAt(at), radius: mocheLength(radius) })),
     // A community that builds, not an army: the opening crew (four workers and the scout that finds the canal
     // intake) plus two more hands, so the water, the plots and the wood can go at once. The first escort comes
     // with the caravan's call for help; the workshops and the Casa del guerrero give the rest.
@@ -756,16 +758,6 @@ export const m3MocheRecuay: MissionDef = {
   ],
   triggers: [
     // The voices are named by their trade: no Moche or Recuay person is known by name, and none is invented.
-    {
-      // The valley is home ground: the community knows its river, its huacas and its clay from the start.
-      id: 't_valle',
-      condition: { type: 'time', seconds: 0 },
-      effects: MOCHE_HOME_GROUND.map(({ at, radius }) => ({
-        type: 'explore' as const,
-        pos: objectiveAt(at),
-        radius: mocheLength(radius),
-      })),
-    },
     {
       id: 't_dial_0',
       condition: { type: 'time', seconds: 8 },
