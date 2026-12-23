@@ -452,7 +452,12 @@ export interface AuthoredSiteDef {
    * How play opens over the player's people: the height the camera settles at (instead of cameraHeight plus
    * the framing's lift) and the seconds of the flight from the site, which waits for the title card to close.
    */
-  openingSeat?: { height: number; flightSeconds: number };
+  openingSeat?: {
+    height: number;
+    flightSeconds: number;
+    /** Where the flight starts, when the site itself is still unknown ground (Caral's empty terrace). */
+    from?: { x: number; z: number; height: number };
+  };
   /** Height of the opening hold (cave/title) before the flight to the base; defaults to cameraHeight. */
   openingHeight?: number;
   /** Frame the base alone or the midpoint between base and site. */
@@ -720,6 +725,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     origin: CARAL_SITE_ORIGIN,
     anchor: CARAL_SITE_ANCHOR,
     cameraHeight: CARAL_SITE_CAMERA.height,
+    // From the mouth of the Supe and the beach up to the Huaca de los Ídolos and the houses of Áspero.
+    openingSeat: { height: CARAL_SITE_CAMERA.height, flightSeconds: 4.5, from: { x: 34, z: 244, height: 84 } },
     heightField: {
       size: CARAL_HEIGHTMAP_SIZE,
       worldSize: CARAL_MAP_SIZE,

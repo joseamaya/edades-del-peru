@@ -685,7 +685,8 @@ export type TriggerEffect =
    * included) and glides over `seconds` instead of cutting; the flight does not hold the mission clock.
    * Without `zoom` the effect keeps the old instant focus.
    */
-  | { type: 'camera'; pos: MissionPoint; reveal?: number; zoom?: number; seconds?: number }
+  /** `afterCard` holds a flight at its first frame until the act's title card is closed. */
+  | { type: 'camera'; pos: MissionPoint; reveal?: number; zoom?: number; seconds?: number; afterCard?: boolean }
   | { type: 'victory' }
   | { type: 'defeat'; text: string }
   /**

@@ -1331,6 +1331,7 @@ export class Mission {
             zoom,
             fx.seconds ?? 1.8,
             false,
+            ...(fx.afterCard ? [() => this.game.hud.isMissionCardOpen()] : []),
           );
         }
         if (fx.reveal) {

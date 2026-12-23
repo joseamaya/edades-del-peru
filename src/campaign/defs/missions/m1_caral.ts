@@ -59,6 +59,12 @@ const CARAL_VALLEY_REACH = { dx: 6, dz: 22 } as const;
  */
 const CARAL_SITE_FOCUS = { x: CARAL_SITE_ANCHOR.x - 0.16, z: CARAL_SITE_ANCHOR.z + 23.184 } as const;
 
+/** The shore Áspero's fishers know from the start, on the 320 m map: up to the Supe's near bank, no farther. */
+const ASPERO_HOME_GROUND = [
+  { x: 42, z: 205, radius: 45 },
+  { x: 40, z: 242, radius: 32 },
+] as const;
+
 /**
  * The Pyramid Mayor's stone by work turn: the terrace is levelled and the first footing laid, the shicra
  * bags are filled with stones, and the retaining walls take the most. Game quantities, not a measured
@@ -476,7 +482,11 @@ export const m1Caral: MissionDef = {
   unitSpeedScale: 0.9,
   // Silver has no role in Caral; stone for the monuments comes from the hills.
   startingResources: { food: 150, wood: 150, silver: 0, stone: 0 },
-  start: {},
+  start: {
+    // Áspero lives on its shore: the beach, the shoals and the mouth of the Supe are known from the start.
+    // The valley and Caral's terrace are not: going up the river is act I's discovery.
+    explored: ASPERO_HOME_GROUND.map(({ x, z, radius }) => ({ pos: { dx: x, dz: z }, radius })),
+  },
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // Caral-Supe: no metallurgy, no documented war and no permanent market (fairs were temporary), so the
   // player builds dwellings, storehouses and fields, and trains workers, scouts, merchants and priests only.
@@ -1040,6 +1050,15 @@ export const m1Caral: MissionDef = {
         // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
         { type: 'reveal', heritageId: 'caral_pyramid_mayor' },
         { type: 'explore', pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z }, radius: 40 },
+        { type: 'explore', pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z }, radius: CARAL_HOUSE_ZONE.rz + 12 },
+        // From the pyramid's empty site to the terrace rim, where the player raises the city's houses.
+        {
+          type: 'camera',
+          pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+          zoom: 60,
+          seconds: 4,
+          afterCard: true,
+        },
         {
           type: 'dialogue',
           text: 'La piedra sale de los cerros que rodean la ciudad; en el juego, las canteras están al pie de los cerros, al este de Caral Alto (el círculo dorado). Construye un depósito comunal junto a ellas: así los obreros no cargan la piedra por todo el valle.',

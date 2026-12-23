@@ -1476,8 +1476,12 @@ export class Game {
       this.camera.flyTo(c.x, c.z, this.siteDef.cameraHeight, INTRO_CAMERA.seconds);
       return;
     }
+    const seat = this.siteDef?.openingSeat;
     const city = this.siteFocus ?? this.setpiecePlan?.upper;
-    if (city) {
+    if (seat?.from) {
+      this.camera.moveTo(seat.from.x, seat.from.z, true);
+      this.camera.setHeight(seat.from.height);
+    } else if (city) {
       this.camera.moveTo(city.x, city.z, true);
       this.camera.setHeight(INTRO_CAMERA.fromHeight + 12);
     } else {
@@ -1486,7 +1490,6 @@ export class Game {
     }
     // The flight lands on the army, not on a landmark or the enemy side of the map.
     const framing = this.world.seatFraming(c.x, c.z);
-    const seat = this.siteDef?.openingSeat;
     this.camera.flyTo(
       framing.x,
       framing.z,

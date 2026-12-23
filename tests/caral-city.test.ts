@@ -1,3 +1,5 @@
+import { getMission } from '../src/campaign/defs/campaign';
+import { CARAL_HOUSE_ZONE, CARAL_SITE_ANCHOR } from '../src/model/defs/sites';
 import { describe, expect, it } from 'vitest';
 import { City } from '../src/campaign/City';
 import { MISSIONS } from '../src/campaign/defs/campaign';
@@ -131,5 +133,17 @@ describe('Caral, the living city', () => {
     expect(m.startingResources.silver).toBe(0);
     expect(m.buildingCosts![BuildingKind.SMELTER]!.silver ?? 0).toBe(0);
     for (const w of m.city!.workshops) expect(w.cost.silver ?? 0, w.good).toBe(0);
+  });
+});
+
+describe('Caral opening', () => {
+  it('knows the fishers shore from the start and keeps the valley for the way up the river', () => {
+    const mission = getMission('m1_caral')!;
+    const known = (x: number, z: number): boolean =>
+      (mission.start!.explored ?? []).some(({ pos, radius }) => Math.hypot(x - pos.dx, z - pos.dz) <= radius);
+    for (const bank of mission.layout!.fishing!)
+      expect(known(bank.x * mission.map!.size!, bank.z * mission.map!.size!)).toBe(true);
+    expect(known(CARAL_HOUSE_ZONE.x, CARAL_HOUSE_ZONE.z)).toBe(false);
+    expect(known(CARAL_SITE_ANCHOR.x, CARAL_SITE_ANCHOR.z)).toBe(false);
   });
 });

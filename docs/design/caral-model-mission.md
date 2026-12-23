@@ -89,6 +89,14 @@ separate missions.
 - During the festive calendar, temporary fair tents appear in the open plazas and pilgrims and traders
   arrive. These replace the current unattested "market stalls" reading: tents are temporary and seasonal.
 
+### The opening
+
+- Áspero's shore is known ground from the start (`start.explored`): the beach, the shoals and the mouth of the
+  Supe. The valley and the terrace stay unexplored, because going up the river is act I's discovery.
+- The opening flight waits for the title card and goes from the beach to the Ídolos and the houses
+  (`openingSeat.from`). Act III's flight goes from the pyramid's empty site to the terrace rim where the houses
+  rise (`camera` effect with `afterCard`).
+
 ### The living city (acts III and IV)
 
 - `CARAL_CITY` wakes with `a2_excedente` on the shared city system (`City.ts`, `CityHomes.ts`; Moche was the

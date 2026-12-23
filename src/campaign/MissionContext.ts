@@ -25,6 +25,7 @@ export interface MissionHud extends SimNotifier {
   ): void;
   showDialogue(name: string, text: string, duration?: number, portrait?: PortraitId): void;
   showActCard(kicker: string, title: string, text: string, image?: string): void;
+  isMissionCardOpen(): boolean;
   showBriefing(mis: MissionDef, onStart: () => void): void;
   playMissionIntro(mis: MissionDef, done: () => void): void;
   showTutorialStep(
@@ -42,7 +43,7 @@ export interface MissionHud extends SimNotifier {
 /** The camera moves a mission scripts. */
 export interface MissionCamera {
   focusOn(x: number, z: number): void;
-  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock?: boolean): void;
+  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock?: boolean, waitWhile?: () => boolean): void;
   getYaw(): number;
   getZoom(): number;
 }
