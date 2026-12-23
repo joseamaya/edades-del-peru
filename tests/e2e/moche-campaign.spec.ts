@@ -77,16 +77,32 @@ test('m3 keeps one objective ring and lets the panel switch it', async ({ page }
     const bands = () =>
       g.scene.getObjectByName('mission-rings').children.filter((o: any) => o.renderOrder === 2).length;
     const before = { rings: bands(), focused: m.focusedObjectiveId() };
-    // The panel folds the others: open the fold and click the summit's row like a player.
-    document.querySelector<HTMLElement>('details.obj-more[data-more="main"] summary')?.click();
+    // Every main goal under way is in sight, outside any fold.
+    const inSight = [...document.querySelectorAll<HTMLElement>('.obj-current > .obj[data-obj]')].map(
+      (row) => row.dataset.obj,
+    );
+    // Click the summit's row like a player: its ring, its details and the camera go to it.
     document.querySelector<HTMLElement>('.obj[data-obj="a3_sol_cumbre"]')?.click();
-    g.update(1 / 60, 1);
-    return { before, after: { rings: bands(), focused: m.focusedObjectiveId() } };
+    for (let i = 12; i < 24; i++) g.update(1 / 60, i / 60);
+    const goal = m.focusedGoal();
+    const target = g.camera.getTarget();
+    return {
+      before,
+      inSight,
+      order: [...document.querySelectorAll<HTMLElement>('.obj-current > .obj[data-obj]')].map((row) => row.dataset.obj),
+      opened: document.querySelector<HTMLElement>('.obj.focused')?.dataset.obj,
+      cameraOff: Math.hypot(target.x - goal.x, target.z - goal.z),
+      after: { rings: bands(), focused: m.focusedObjectiveId() },
+    };
   });
   // One band for the focused goal, never one per open goal.
   expect(out.before.rings).toBe(1);
   expect(out.after.rings).toBe(1);
   expect(out.after.focused).toBe('a3_sol_cumbre');
+  expect(out.inSight).toEqual(expect.arrayContaining(['a3_ruta', 'a3_sol_cuerpo', 'a3_sol_cumbre']));
+  expect(out.order, 'a click never shuffles the list').toEqual(out.inSight);
+  expect(out.opened).toBe('a3_sol_cumbre');
+  expect(out.cameraOff).toBeLessThan(1);
 });
 
 test('m3 shows its living city: the panel, a workshop stopped by its card and the caravan on its own', async ({

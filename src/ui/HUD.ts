@@ -97,8 +97,8 @@ import {
   normalizeKeymap,
   type HotkeyAction,
 } from '../core/hotkeys';
+import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
 
-const ACT_TITLE = /^(Acto [IVXL]+) ·/;
 const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
 
 /** A stable named action, a preferred generic slot, or no hotkey at all. */
@@ -699,6 +699,8 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-objectives .obj.optional { color: #bdb39c; }
   #ed-objectives .obj.optional .mark { color: var(--gold-dim); box-shadow: 0 0 0 1px rgba(232,195,106,.25); background: transparent; }
   #ed-objectives .obj .txt { flex: 1; min-width: 0; }
+  #ed-objectives .obj .how, #ed-objectives .obj .reward { display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: #cdbf9c; }
+  #ed-objectives .obj .reward { color: var(--gold); }
   #ed-objectives .obj .bar { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   #ed-objectives .obj .bar i { flex: 1; height: 4px; border-radius: 2px; background: rgba(232,195,106,.14); overflow: hidden; }
   #ed-objectives .obj .bar i b { display: block; height: 100%; background: linear-gradient(90deg, #b9873a, #f3d88f); transition: width .4s ease; }
@@ -878,6 +880,8 @@ export class HUD {
   private objListEl!: HTMLElement;
   /** Objective state last rendered, so the archive `<details>` survives the 0.15 s refresh. */
   private objSignature = '';
+  /** The open row the player clicked: it shows its details until it is met. */
+  private objPicked: string | null = null;
   /** The campaign-only folded-shortcuts default is applied when the mission first exists. */
   private helpDefaultApplied = false;
   private dialogueEl!: HTMLElement;
@@ -1317,7 +1321,7 @@ export class HUD {
     const label = t(`hud.objective.banner.${next.kind}`);
     this.objBannerEl.className = next.kind;
     (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
-    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = next.title.replace(ACT_TITLE, '').trim();
+    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = splitGoalTitle(next.title).goal;
     void this.objBannerEl.offsetWidth;
     this.objBannerEl.classList.add('show');
     this.toastsEl.classList.add('below-banner');
@@ -1340,10 +1344,16 @@ export class HUD {
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
-    // A row click focuses its ring: one marker at a time, the player picks which.
+    // A row click opens the goal, focuses its ring (one marker at a time) and takes the camera there.
     const focusRow = (row: HTMLElement): void => {
-      this.game.mission?.setFocusedObjective(row.dataset.obj ?? null);
+      const mis = this.game.mission;
+      const id = row.dataset.obj;
+      if (!mis || !id) return;
+      mis.setFocusedObjective(id);
+      this.objPicked = id;
       this.objSignature = '';
+      const at = mis.hasGroundMarker(id) ? mis.focusedGoal() : mis.getObjectiveAnchor(id);
+      if (at) this.game.camera.focusOn(at.x, at.z);
     };
     this.objListEl.addEventListener('click', (e) => {
       const row = (e.target as HTMLElement).closest<HTMLElement>('.obj[data-obj]');
@@ -1457,7 +1467,7 @@ export class HUD {
     const focusedId = mis.focusedObjectiveId();
     // Re-render only when something visible changes, so the archive's open state is not lost.
     const signature =
-      `${focusedId}#` +
+      `${focusedId}#${this.objPicked}#` +
       rows
         .map((row) => {
           const p = row.progress;
@@ -1490,22 +1500,29 @@ export class HUD {
       const cls = [
         row.state === 'completed' ? 'done' : row.state === 'failed' ? 'failed' : '',
         row.def.optional ? 'optional' : '',
-        row.def.id === focusedId ? 'focused' : '',
+        row === focusRow ? 'focused' : '',
       ]
         .filter(Boolean)
         .join(' ');
       const mark = row.state === 'completed' ? '✔' : row.state === 'failed' ? '✖' : objectiveIcon(row.def.kind);
       // The act heads the panel and the section says a goal is secondary: neither repeats on the line.
-      const title = row.title.replace(ACT_TITLE, '').replace(t('hud.objectives.optionalSuffix'), '').trim();
-      // An open row focuses its ring when clicked; a finished one only stays in the archive.
-      const focus =
-        open && mis.hasGroundMarker(row.def.id) ? ` data-obj="${row.def.id}" tabindex="0" role="button"` : '';
-      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(title)}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
+      const { goal, how } = splitGoalTitle(row.title.replace(t('hud.objectives.optionalSuffix'), ''));
+      // An open row can be clicked; a finished one only stays in the archive.
+      const focus = open
+        ? ` data-obj="${row.def.id}" tabindex="0" role="button" title="${t('hud.objectives.goTo')}"`
+        : '';
+      const opened = row === focusRow;
+      const extra =
+        (opened && how ? `<span class="how">${escapeHtml(how)}</span>` : '') +
+        (open && row.def.reward ? `<span class="reward">★ ${escapeHtml(row.def.reward)}</span>` : '');
+      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(goal)}</span>${extra}${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress, !opened) : ''}</div></div>`;
     };
     const main = current.filter((row) => !row.def.optional);
     const bonus = current.filter((row) => row.def.optional);
-    // The panel always keeps one goal open, even when nothing draws a ring (a research or inspect goal).
-    const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
+    // One goal always shows its details: the player's pick, else the one with the ring, else the first.
+    const picked = current.find((row) => row.def.id === this.objPicked && !fresh(row));
+    if (!picked) this.objPicked = null;
+    const focusRow = picked ?? current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
     const openChoice = (row: (typeof rows)[number]): boolean =>
       row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
     // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends), a goal with a deadline
@@ -1514,10 +1531,18 @@ export class HUD {
       row.state === 'activo' &&
       row.progress !== null &&
       (row.def.kind === 'defend' || row.def.kind === 'survive' || row.progress.secondsLeft !== undefined);
-    const freshRows = current.filter((row) => row !== focusRow && (fresh(row) || ticking(row) || openChoice(row)));
-    const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
-    // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
-    // finished ones.
+    // Every main goal the player can work on now is in sight, in mission order so a click never shuffles the
+    // list; the standing «keep him alive» ones close it. Later goals and the optional ones wait under a fold.
+    const inSight = (row: (typeof rows)[number]): boolean =>
+      row === focusRow ||
+      fresh(row) ||
+      ticking(row) ||
+      openChoice(row) ||
+      (row.state === 'activo' && !row.def.optional);
+    const shown = [...main, ...bonus]
+      .filter(inSight)
+      .sort((a, b) => Number(a.def.kind === 'protect') - Number(b.def.kind === 'protect'));
+    const rest = current.filter((row) => !shown.includes(row));
     const more = (key: string, label: string, list: typeof current): string =>
       list.length
         ? `<details class="obj-more" data-more="${key}"${moreOpen.get(key) ? ' open' : ''}><summary>${label} · ${list.length}</summary>${list.map(rowHtml).join('')}</details>`
@@ -1539,11 +1564,11 @@ export class HUD {
       : '';
     // The current goals live in their own region: expanding the archive never scrolls them away.
     this.objListEl.innerHTML =
-      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${
-        focusRow ? rowHtml(focusRow) : ''
-      }${freshRows.map(rowHtml).join('')}${more(
+      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${shown
+        .map(rowHtml)
+        .join('')}${more(
         'main',
-        t('hud.objectives.main'),
+        t('hud.objectives.later'),
         rest.filter((row) => !row.def.optional),
       )}${more(
         'bonus',
@@ -1637,9 +1662,10 @@ export class HUD {
 
   /**
    * What a hold asks beyond the timer: the units it needs in the circle (flagged while short, since the
-   * timer stops there) and the resource it burns while it runs.
+   * timer stops there) and the resource it burns while it runs. A row that is not open passes `onlyShort`: it
+   * says just what is still missing.
    */
-  private objectiveNeeds(p: ObjectiveProgress): string {
+  private objectiveNeeds(p: ObjectiveProgress, onlyShort = false): string {
     const parts: string[] = [];
     const resourceName = (key: keyof Resources, lower = false): string => {
       const name = this.game.resourceInfo(key).name;
@@ -1700,7 +1726,8 @@ export class HUD {
       parts.push(
         `<span class="upkeep${p.wellbeing.current < p.wellbeing.need ? ' short' : ''}">${t('hud.objective.wellbeing', p.wellbeing)}</span>`,
       );
-    return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
+    const shown = onlyShort ? parts.filter((part) => /^<span class="[^"]*\bshort\b/.test(part)) : parts;
+    return shown.length ? `<span class="needs">${shown.join('')}</span>` : '';
   }
 
   /** Player-facing name of a workshop good, from the running mission's `goodNames`. */
