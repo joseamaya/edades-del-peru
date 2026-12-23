@@ -145,6 +145,8 @@ export class StartBaseBuilder {
       caralOpening: this.game.siteDef?.environs?.opening === 'caral',
       setpieceLower: this.game.setpiecePlan?.lower,
       noBerry: this.game.mapProfile.resources.berry === 0,
+      noMine: this.game.mapProfile.resources.mine === 0,
+      noWell: this.game.mapProfile.resources.well === 0,
       isReserved: (nx, nz) => this.game.isReserved(nx, nz, false),
       isWalkable: (nx, nz) => this.game.pathfinder.isWalkable(nx, nz),
       existing: () => this.game.resourceNodes.values(),

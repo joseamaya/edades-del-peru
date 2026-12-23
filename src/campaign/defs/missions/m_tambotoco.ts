@@ -144,7 +144,9 @@ export const mTambotoco: MissionDef = {
       groundCoverWeights: { grass: 0, ichu: 1.6, pebble: 0, gravel: 0 },
       variants: { molle: 0.75, sauce: 0.25, pacay: 0, broad: 0, needle: 0 },
     },
-    resources: { tree: 0.22 },
+    // No mine or quarry: the party builds with timber, and its store takes neither ore nor stone.
+    // The lower scatter keeps the shrubs at their old number instead of filling the gap with food.
+    resources: { tree: 0.22, mine: 0, well: 0, scatter: 0.36 },
   },
   layout: {
     labels: [

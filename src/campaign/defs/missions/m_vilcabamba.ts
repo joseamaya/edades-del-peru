@@ -193,6 +193,9 @@ export const mVilcabamba: MissionDef = {
     // Cloud-forest floor: the amazon density already saturates the cover budget, so the lever is the
     // mix — more ferns and tall grass among fewer stones (docs/design/geographic-families.md).
     vegetation: { groundCoverWeights: { fern: 2.4, grass: 1.2, pebble: 0.25, gravel: 0.2 } },
+    // No mines: the silver slot is the court's goods, which nobody digs. The lower scatter
+    // keeps the shrubs and the quarries at their old number.
+    resources: { mine: 0, scatter: 0.7 },
   },
   atmosphere: { fogDensity: 0.0032, sunWarmth: 0.9, skyTint: '#b9c6bc' },
   timeOfDay: 'dusk',
