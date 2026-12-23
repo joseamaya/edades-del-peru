@@ -8,17 +8,12 @@ import { FARM_REPLANT_COST } from '../model/defs/buildings';
 import { distance2D } from '../util/math';
 import { RNG } from '../util/rng';
 import { applyMarketTrade, createMarketState, marketQuote, type MarketQuote, type MarketState } from './market';
+import type { Obstacle } from './Pathfinding';
 import type { HarvestLedgerRow } from './saveTypes';
 import { stateHashOf } from './stateHash';
 
 /** A footprint the pathfinder routes around, keyed by its building or node id. */
-export interface ObstacleHandle {
-  x: number;
-  z: number;
-  radius: number;
-  gate?: boolean;
-  owner?: number;
-}
+export type ObstacleHandle = Obstacle & { gate?: boolean; owner?: number };
 
 /**
  * The state of a match and the rules that only read or change that state: players and their stock, the

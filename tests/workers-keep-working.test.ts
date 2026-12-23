@@ -280,7 +280,12 @@ describe('a work turn and its crew', () => {
     const at = mission.getObjectiveAnchor(turn.id)!;
     game.resourceNodes.clear();
     // By the edge of the ground, as a crew stands: its middle is the footprint of the works.
-    const land = game.findLandNear(at.x + 20, at.z, 20);
+    const nav = game.pathfinder;
+    const ring = Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2).map((k) => ({
+      x: at.x + Math.cos(k) * 20,
+      z: at.z + Math.sin(k) * 20,
+    }));
+    const land = ring.find((p) => nav.isWalkable(p.x, p.z) && nav.componentAt(p.x, p.z) === nav.mainComponent())!;
     const tree = node('tree', land.x + 8, land.z, 200);
     const u = worker();
     for (const other of [...game.units.values()]) if (other !== u && other.owner === 0) other.pos.set(5, 0, 5);

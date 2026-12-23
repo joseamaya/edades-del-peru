@@ -625,6 +625,20 @@ export class Unit {
     return true;
   }
 
+  /**
+   * A building just raised over a unit walks it out to the nearest open ground, with or without an order: the
+   * route it had, or its own push from the others, can point through the walls and would leave it inside.
+   */
+  private leaveFootprint(dt: number, walking: boolean): void {
+    if (this.ctx.isWalkable(this.pos.x, this.pos.z, this.owner)) return;
+    const exit = this.ctx.nearestWalkable(this.pos.x, this.pos.z);
+    if (!exit) return;
+    this.targetYaw = angleTo(this.pos.x, this.pos.z, exit.x, exit.z);
+    this.vel.x = Math.cos(this.targetYaw) * this.stats.speed;
+    this.vel.z = Math.sin(this.targetYaw) * this.stats.speed;
+    if (!walking) this.walkCycle += dt * this.stats.speed;
+  }
+
   /** Integrate `vel` without ever entering blocked terrain (slides along walls). */
   private integrateSafely(dt: number): void {
     const size = this.ctx.worldSize;
@@ -1313,6 +1327,8 @@ export class Unit {
 
     // separation
     this.applySeparation(dt);
+
+    this.leaveFootprint(dt, direct);
 
     // separation must not make a unit faster than its (possibly capped) speed
     const cap = Math.min(this.pacedSpeed(), this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;

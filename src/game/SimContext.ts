@@ -3,6 +3,7 @@ import type { BuildingKind, PlayerState, Resources } from '../core/types';
 import type { Building } from '../entities/Building';
 import type { ResourceNode } from '../entities/ResourceNode';
 import type { Unit } from '../entities/Unit';
+import type { ObstacleHandle } from './MatchState';
 import type { Pathfinder } from './Pathfinding';
 import type { PlayerCommand } from './replay';
 
@@ -30,7 +31,7 @@ export interface AIContext extends SimWorld {
   readonly settings: Readonly<GameSettings>;
   readonly pathfinder: Pathfinder;
   readonly terrain: { getHeight(x: number, z: number): number };
-  readonly obstacleHandles: Map<number, { x: number; z: number; radius: number; gate?: boolean; owner?: number }>;
+  readonly obstacleHandles: Map<number, ObstacleHandle>;
   readonly hud: SimNotifier;
   spendResource(player: number, res: Resources): boolean;
   addResource(player: number, res: Resources): void;

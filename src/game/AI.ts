@@ -1,3 +1,4 @@
+import { buildingObstacle } from '../model/defs/buildingFootprints';
 import { Era, UnitKind, BuildingKind, OrderKind, Order, Resources, RESOURCE_KEYS } from '../core/types';
 import { DIFFICULTY_MULT, type Difficulty } from '../core/Config';
 import { TECHS, techAvailable } from '../model/defs/techs';
@@ -449,7 +450,7 @@ export class AI {
     this.game.attachBuilding(b);
     b.beginConstruction();
     this.game.addBuilding(b);
-    const handle = { x, z, radius: stats.size * 0.6 };
+    const handle = buildingObstacle(kind, p.era, p.civ, x, z);
     this.game.obstacleHandles.set(b.id, handle);
     this.game.pathfinder.addObstacle(handle);
     // assign workers (prioritizing gatherers if needed)

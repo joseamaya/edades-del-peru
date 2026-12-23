@@ -368,6 +368,8 @@ test('plays m1 Caral with real construction and gathering, without objective che
     let t = 0;
     let idleCarriers = 0;
     const idleLog: string[] = [];
+    /** Seconds each worker has stood still with a load: a job that ends leaves it a short pause before the next. */
+    const idleSeconds = new Map<number, number>();
     const doneAt: Record<string, number> = {};
     const cityLog: string[] = [];
     let parked = false;
@@ -389,9 +391,14 @@ test('plays m1 Caral with real construction and gathering, without objective che
       if (parked) continue;
       for (const u of g.units.values()) {
         // The crew stands on site for the works, not an economy worker.
-        if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) continue;
+        if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) {
+          idleSeconds.delete(u.id);
+          continue;
+        }
         const carry = u.gatherCarry.food + u.gatherCarry.wood + u.gatherCarry.silver + u.gatherCarry.stone;
-        if (carry > 0) {
+        const stood = carry > 0 ? (idleSeconds.get(u.id) ?? 0) + dt : 0;
+        idleSeconds.set(u.id, stood);
+        if (stood > 2) {
           idleCarriers++;
           if (idleLog.length < 6)
             idleLog.push(

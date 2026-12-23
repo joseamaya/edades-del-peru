@@ -1,3 +1,4 @@
+import { buildingObstacle } from '../model/defs/buildingFootprints';
 import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
 import type { ModelSpec } from '../model/defs/units';
 import * as THREE from 'three';
@@ -1211,7 +1212,7 @@ export class Game {
       this.pathfinder.addGate(gate);
       return;
     }
-    const handle = { x: b.pos.x, z: b.pos.z, radius: stats.size * 0.6 };
+    const handle = buildingObstacle(b.kind, b.era, this.players[b.owner]?.civ, b.pos.x, b.pos.z);
     this.obstacleHandles.set(b.id, handle);
     this.pathfinder.addObstacle(handle);
   }
