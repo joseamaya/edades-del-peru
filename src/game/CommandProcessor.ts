@@ -2,7 +2,7 @@ import type { PlayerCommand } from './replay';
 import type { Unit } from '../entities/Unit';
 import type { BuildingKind, OrderTarget, Resources, UnitKind } from '../core/types';
 
-type CommandUnit = Pick<Unit, 'dead' | 'issueOrder' | 'clearOrders' | 'setCombatStance'>;
+type CommandUnit = Pick<Unit, 'dead' | 'issueOrder' | 'stop' | 'setCombatStance'>;
 
 /** The simulation operations a player command can reach. */
 export interface CommandHost {
@@ -37,7 +37,7 @@ export class CommandProcessor {
         }
         return true;
       case 'stop':
-        for (const id of cmd.unitIds) this.host.units.get(id)?.clearOrders();
+        for (const id of cmd.unitIds) this.host.units.get(id)?.stop();
         return true;
       case 'stance':
         for (const id of cmd.unitIds) {

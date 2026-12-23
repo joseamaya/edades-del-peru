@@ -48,6 +48,12 @@ const GATHER_RETARGET_RADIUS = 24;
 const STORE_WORK_REACH = 12;
 /** How far a worker walks back to its old trade by itself. Beyond it (the army's march, another camp) it works where it is. */
 const JOB_RETURN_REACH = 70;
+/** The most nodes a worker looking for a new one tries for a route: each try is a search. */
+const NODE_CHOICES = 12;
+/** Seconds a player's worker stands with no order before it goes back to work by itself. */
+const IDLE_WAIT = 5;
+/** Enemies this close to a worker, to the work it would go to or to the way there keep it where it is. */
+const JOB_DANGER_REACH = 30;
 /** Food gathered in the wild on land: when one kind runs out, the other will do. */
 const WILD_FOOD: ReadonlySet<string> = new Set(['berry', 'hunt']);
 
@@ -142,6 +148,10 @@ export interface UnitContext {
   adjustStock?(owner: number, delta: Partial<Resources>): void;
   /** Sow a depleted chacra again for its cost; false when the player turned that off or cannot pay. */
   replantFarm?(buildingId: number, owner: number): boolean;
+  /** Seconds a mission task on this ground (a work turn, a delivery) keeps an idle worker standing; 0 for none. */
+  taskWait?(unit: Unit): number;
+  /** Put a worker that found nothing of its own trade to the scarcest resource near it. */
+  employ?(unitId: number): void;
   worldSize: number;
   /** The match's historical period (for the chronology guard on training). */
   period: HistoricalPeriod;
@@ -661,6 +671,8 @@ export class Unit {
   }
 
   issueOrder(order: Order, clear = true): void {
+    this.waits = false;
+    this.idleFor = 0;
     // Every unit owns its order: `startOrder` resolves a move goal in the unit's own reachable
     // component, while a command (and its recorded replay) is shared by the whole selection.
     const owned: Order = {
@@ -784,6 +796,8 @@ export class Unit {
     speedLimit: number,
     clear = true,
   ): void {
+    this.waits = false;
+    this.idleFor = 0;
     const goal = this.resolveMoveGoal({ x: target.x + offset.x, z: target.z + offset.z });
     if (!clear && this.orderQueue.length > 0) {
       this.orderQueue.push({ kind: OrderKind.MOVE, target: goal });
@@ -1062,9 +1076,53 @@ export class Unit {
   }
 
   private updateIdle(dt: number): void {
-    void dt;
     this.vel.multiplyScalar(0);
     this.walkCycle = 0;
+    this.backToWork(dt);
+  }
+
+  /** Seconds a player's worker has stood with no order. */
+  private idleFor = 0;
+
+  /**
+   * A worker the player has not put to anything yet, or told to stop: it stands until its next order. Every
+   * other one goes back to work by itself (`backToWork`).
+   */
+  waits = true;
+
+  /** The player's stop order: drop everything and stay. */
+  stop(): void {
+    this.clearOrders();
+    this.waits = true;
+  }
+
+  /**
+   * No worker of a human player stands about: after a walk, a work turn, a shelter or a job that ran out it goes
+   * back to its trade, or to the scarcest resource near when that trade is over. It stays while the mission needs
+   * it where it stands, and while there are enemies by it, by its work or on the way. A named character (a tag: Mama Ocllo, Micaela Bastidas) only
+   * moves on the player's word.
+   */
+  private backToWork(dt: number): void {
+    if (this.waits || this.tag || !this.keepsWorking()) return;
+    this.idleFor += dt;
+    if (this.idleFor < Math.max(IDLE_WAIT, this.ctx.taskWait?.(this) ?? 0)) return;
+    this.idleFor = 0;
+    if (this.inDanger(this.pos.x, this.pos.z) || this.resumeJob()) return;
+    this.ctx.employ?.(this.id);
+  }
+
+  /** Whether enemies stand by the way to a place: a worker never walks through a fight, nor leads a pursuer home. */
+  private dangerOnTheWay(x: number, z: number): boolean {
+    const legs = Math.max(1, Math.ceil(distance2D(this.pos.x, this.pos.z, x, z) / (JOB_DANGER_REACH / 2)));
+    for (let i = 1; i <= legs; i++) {
+      const k = i / legs;
+      if (this.inDanger(this.pos.x + (x - this.pos.x) * k, this.pos.z + (z - this.pos.z) * k)) return true;
+    }
+    return false;
+  }
+
+  private inDanger(x: number, z: number): boolean {
+    return this.ctx.enemiesNear(x, z, JOB_DANGER_REACH, this.owner).some((e) => !e.dead);
   }
 
   /** Auto-attack of idle military units (AoE2 style). */
@@ -1952,7 +2010,7 @@ export class Unit {
     options.sort((a, b) => (a.room === b.room ? 0 : a.room ? -1 : 1) || a.d - b.d);
     // A bank whose shore is blocked by a building is no replacement: the worker would walk at the wall and
     // abandon the order. Checked in order of preference, since each check is a search.
-    return options.find(({ node }) => this.canReachNode(node))?.node ?? null;
+    return options.slice(0, NODE_CHOICES).find(({ node }) => this.canReachNode(node))?.node ?? null;
   }
 
   private nodeTaken(node: GatherNodeRef): boolean {
@@ -1965,6 +2023,15 @@ export class Unit {
           u.owner === this.owner &&
           u.orderQueue.some((o) => o.kind === OrderKind.GATHER && o.entityId === node.id),
       );
+  }
+
+  /** Whether this worker can go and work a node now: safe, reachable, and not the one that just stranded it. */
+  canWork(node: GatherNodeRef): boolean {
+    return !this.justFailed(node.id) && !this.dangerOnTheWay(node.pos.x, node.pos.z) && this.canReachNode(node);
+  }
+
+  private justFailed(id: number): boolean {
+    return id === this.failedGatherNodeId && this.orderTime < this.failedGatherUntil;
   }
 
   private canReachNode(node: GatherNodeRef): boolean {
@@ -2062,8 +2129,8 @@ export class Unit {
     }
     const node = this.ctx.resourceNodes.get(job.id) as GatherNodeRef | undefined;
     const live = node && !node.dead && !node.depleted && (node.amount === undefined || node.amount > 0);
-    if (live && this.canReachNode(node)) return node.id;
-    return this.nodeLike(job)?.id ?? null;
+    if (live && !this.justFailed(node.id) && this.canReachNode(node)) return node.id;
+    return (this.nodeLike(job) ?? this.nodeLike(job, JOB_RETURN_REACH))?.id ?? null;
   }
 
   /** Go back to the last trade when nothing else is ordered. False when there is none, or nowhere to do it. */
@@ -2071,13 +2138,23 @@ export class Unit {
     if (!this.keepsWorking() || this.orderQueue.length > 0) return false;
     const target = this.jobTarget();
     if (target === null) return false;
-    this.issueOrder({ kind: OrderKind.GATHER, entityId: target });
+    const work = this.ctx.resourceNodes.get(target) ?? this.ctx.buildings.get(target);
+    if (work && this.dangerOnTheWay(work.pos.x, work.pos.z)) return false;
+    this.takeJob(target, work?.resource ?? 'food');
     return true;
+  }
+
+  /** Go to work at a node or a chacra, leaving a load of another resource at the store on the way. */
+  takeJob(target: number, resource: keyof Resources): void {
+    const load = this.carryCount() > 0 ? this.carriedResource() : null;
+    const store = load && load !== resource ? this.findDropsite(load) : null;
+    if (store) this.issueOrder({ kind: OrderKind.DELIVER, entityId: store.id });
+    this.issueOrder({ kind: OrderKind.GATHER, entityId: target }, !store);
   }
 
   /** A fishing bank that just stranded this worker is skipped while its grace window lasts. */
   private fishingNodeBlocked(node: GatherNodeRef): boolean {
-    return node.kind === 'fishing' && node.id === this.failedGatherNodeId && this.orderTime < this.failedGatherUntil;
+    return node.kind === 'fishing' && this.justFailed(node.id);
   }
 
   /** True when a fishing bank still has a free fisher slot (AoE-style crowd control). */
@@ -2627,6 +2704,7 @@ export class Unit {
       tag: this.tag,
       lastGather: this.lastGather ? { ...this.lastGather } : null,
       lastJob: this.lastJob ? { ...this.lastJob } : null,
+      waits: this.waits,
     };
   }
 
@@ -2660,6 +2738,7 @@ export class Unit {
     this.armorMultiplier = s.armorMultiplier;
     this.lastGather = s.lastGather ? { ...s.lastGather } : null;
     this.lastJob = s.lastJob ? { ...s.lastJob } : null;
+    this.waits = s.waits ?? !this.lastJob;
     if (s.tag) this.tag = s.tag;
     this.applyHeroMight(false);
     this.view?.setPosition(this.pos.x, this.pos.y, this.pos.z);

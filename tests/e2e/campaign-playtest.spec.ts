@@ -1888,7 +1888,8 @@ test('plays m2 Chavín from the community through the centre and the documented 
     ];
     for (const stop of stops) {
       bot.move([crew[0]], stop.x, stop.z);
-      bot.run(15);
+      // The walk between two monuments takes longer or shorter with where the last job left him.
+      for (let t = 0; t < 40 && g.units.get(crew[0])?.orderQueue.length; t += 1) bot.run(1);
       bot.visit(stop.id);
       bot.run(2);
     }
