@@ -39,7 +39,7 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 91: any of the host holds Huanacu-pampa's line; 92: Moche's caravan rescue and pacing, and the training
  * bonus that used to slow training down, and workers that keep apart at work, walking and idle; 93: people on foot walk faster and scouts slower in every mission).
  */
-export const REPLAY_VERSION = 93;
+export const REPLAY_VERSION = 94;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

@@ -1,4 +1,5 @@
 import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
+import type { ModelSpec } from '../model/defs/units';
 import * as THREE from 'three';
 import { CARAL_KIT_BLOCKERS } from '../model/defs/caralCity';
 import { bus } from './EventBus';
@@ -638,6 +639,7 @@ export class Game {
         aggression: mis?.enemy.aggression,
         economy: mis?.enemy.economy,
         attacks: mis?.enemy.attacks,
+        keepsPost: mis?.enemy.keepsPost,
         roster: mis?.enemy.roster,
       });
     }
@@ -1476,7 +1478,16 @@ export class Game {
     }
     // The flight lands on the army, not on a landmark or the enemy side of the map.
     const framing = this.world.seatFraming(c.x, c.z);
-    this.camera.flyTo(framing.x, framing.z, framing.height ?? INTRO_CAMERA.toZoom, INTRO_CAMERA.seconds);
+    const seat = this.siteDef?.openingSeat;
+    this.camera.flyTo(
+      framing.x,
+      framing.z,
+      framing.height ?? INTRO_CAMERA.toZoom,
+      seat?.flightSeconds ?? INTRO_CAMERA.seconds,
+      true,
+      // The flight shows the site: under the title card it would be over before anyone saw it.
+      seat ? () => this.hud.isMissionCardOpen() : undefined,
+    );
   }
 
   private siteBlocksConstruction(x: number, z: number, pad: number, kind?: BuildingKind): boolean {
@@ -1883,6 +1894,14 @@ export class Game {
       sunWarmth: mix(base.sunWarmth ?? 0.9, 1.15),
     };
     this.world.applyAtmosphere();
+  }
+
+  /** Give one building its own model (a dwelling that improved). */
+  dressBuilding(id: number, model: ModelSpec): void {
+    const b = this.buildings.get(id);
+    if (!b) return;
+    b.look = model;
+    if (!this.headless) rebuildBuilding(b, this.makeBuildContext(b.owner));
   }
 
   /** Rebuild the standing fields when the late period starts. */

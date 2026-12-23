@@ -78,6 +78,8 @@ export interface AIOptions {
   economy?: boolean;
   /** `false`: no autonomous attack waves; combat micro and defense still run. */
   attacks?: boolean;
+  /** Its men stay where they were posted: no recall to the base and no march on the player's buildings. */
+  keepsPost?: boolean;
   /**
    * What the AI may build, train and research, when a campaign keeps its economy but not the generic roster
    * (Quizu's 1536 camp feeds the siege; it raises no stable and trains no arquebusiers). Omit a list for no limit.
@@ -100,6 +102,7 @@ export class AI {
   private profile: AIProfile;
   private readonly economy: boolean;
   private readonly attacks: boolean;
+  private readonly keepsPost: boolean;
   private readonly roster: AIRoster;
   private attackTimer = 60;
   /** Consecutive attack checks where the army was below the ideal threshold. */
@@ -132,6 +135,7 @@ export class AI {
     this.profile = profileFor(diff);
     this.economy = options.economy ?? true;
     this.attacks = options.attacks ?? true;
+    this.keepsPost = options.keepsPost ?? false;
     this.roster = options.roster ?? {};
     this.rng = new RNG(game.settings.mapSeed + playerId * 77);
   }
@@ -559,7 +563,7 @@ export class AI {
   private microCombat(): void {
     const base = this.center();
     const soldiers = this.soldiers();
-    if (base && soldiers.length > 0) {
+    if (base && soldiers.length > 0 && !this.keepsPost) {
       const mine = soldiers.reduce((sum, s) => sum + s.stats.attack * (s.hp / s.maxHp), 0);
       const danger = this.threatNear(base.pos.x, base.pos.z, DEFEND_RADIUS + 8);
       if (mine < danger * 0.75) {
@@ -569,7 +573,8 @@ export class AI {
     }
     const focus = this.focusTarget(soldiers);
     // once the enemy has no soldiers left, the deployed army mops up its buildings
-    const mopping = ![...this.game.units.values()].some((u) => isSoldier(u) && this.isEnemyUnitKnown(u));
+    const mopping =
+      !this.keepsPost && ![...this.game.units.values()].some((u) => isSoldier(u) && this.isEnemyUnitKnown(u));
     let fallback: Building | null | undefined;
     for (const s of soldiers) {
       if (base && s.hp / s.maxHp < this.profile.retreatHp) {

@@ -366,7 +366,7 @@ export const mJuntaCusco: MissionDef = {
       minUnits: 4,
       hidden: true,
       requires: 'a3_bateria',
-      title: 'Acto IV · Resiste en Umachiri el tiempo que la Junta necesita para retirarse',
+      title: 'Acto IV · Resiste en Umachiri: la Junta necesita tiempo para retirarse',
     },
     {
       id: 'a3_pumacahua',
@@ -381,6 +381,7 @@ export const mJuntaCusco: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Protege a Mariano Melgar',
+      reward: 'Si cae, la misión sigue sin él',
     },
     {
       id: 'a3_artilleria',
@@ -389,6 +390,7 @@ export const mJuntaCusco: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Conserva la artillería de la Junta',
+      reward: 'Conservas tu cañón para la batalla',
     },
   ],
   triggers: [

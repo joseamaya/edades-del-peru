@@ -19,6 +19,9 @@ export interface StartResourceOptions {
   setpieceLower?: { x: number; z: number };
   /** The map has no food shrubs (its berry weight is 0): the opening ring leaves the berry slot out. */
   noBerry?: boolean;
+  /** No mine or quarry in the opening ring: the map's profile has none (its weight is 0). */
+  noMine?: boolean;
+  noWell?: boolean;
   isReserved(x: number, z: number): boolean;
   isWalkable(x: number, z: number): boolean;
   /** Fresh iterable per call, including nodes added earlier in this pass. */
@@ -56,7 +59,7 @@ export function placeStartResources(options: StartResourceOptions): void {
       const tz = grove.z - 22 + rng.range(-2, 2);
       place('tree', rng.range(140, 200), tx - options.x, tz - options.z);
     }
-    place('mine', 400, -13, -24);
+    if (!options.noMine) place('mine', 400, -13, -24);
     place('berry', 150, 12, -24);
   } else {
     const slots: Array<{ kind: ResourceNodeKind; amount: number; angle: number; radius: number }> = [
@@ -67,6 +70,8 @@ export function placeStartResources(options: StartResourceOptions): void {
     ];
     for (const slot of slots) {
       if (slot.kind === 'berry' && options.noBerry) continue;
+      if (slot.kind === 'mine' && options.noMine) continue;
+      if (slot.kind === 'well' && options.noWell) continue;
       let done = false;
       for (let k = 0; k < 16 && !done; k++) {
         const angle = slot.angle + (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * 0.22;

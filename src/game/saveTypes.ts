@@ -22,7 +22,7 @@ import type { MatchStatsSave } from './matchStats';
  * Bump on a breaking snapshot change and add its upgrade step in `saveMigrations.ts`; adding optional
  * fields is fine without a bump.
  */
-export const SAVE_VERSION = 48;
+export const SAVE_VERSION = 49;
 
 export type { ResourceKind };
 
@@ -130,6 +130,8 @@ export interface MissionSave {
   started: boolean;
   ended: boolean;
   won: boolean | null;
+  /** Won, and the player stayed on in the living city. */
+  staying?: boolean;
   timer: number;
   objState: [string, ObjState][];
   fired: string[];
@@ -153,6 +155,24 @@ export interface MissionSave {
   battleGroups?: BattleGroupSave[];
   /** Formed enemy waves whose morale is tracked: standing, or broken and running (optional for older saves). */
   waveBodies?: WaveBodySave[];
+  /** The living city (`MissionDef.city`); absent in missions without one. */
+  city?: CitySave;
+}
+
+/** A mission's living city: its families' mood, the goods in store and the workshops' pieces in hand. */
+export interface CitySave {
+  active: boolean;
+  wellbeing: number;
+  goods: [string, number][];
+  inHand: [string, number][];
+  paused: string[];
+  wear: number;
+  growTimer: number;
+  leaveTimer: number;
+  guardTimers: [string, number][];
+  routeTimer: number;
+  /** Each dwelling's level and how far it is from the next or the previous one. */
+  homes?: [id: number, level: number, growth: number, lapse: number][];
 }
 
 export interface TutorialSave {

@@ -59,6 +59,8 @@ import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
 import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
+import type { CityWorkshopState } from '../campaign/City';
+import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
 import type { MissionDef, ObjectiveDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
@@ -95,8 +97,8 @@ import {
   normalizeKeymap,
   type HotkeyAction,
 } from '../core/hotkeys';
+import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
 
-const ACT_TITLE = /^(Acto [IVXL]+) ·/;
 const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
 
 /** A stable named action, a preferred generic slot, or no hotkey at all. */
@@ -131,6 +133,7 @@ function objectiveIcon(kind: ObjectiveKind): string {
       return OBJECTIVE_ICONS.flag;
     case 'build':
     case 'network':
+    case 'city':
       return OBJECTIVE_ICONS.build;
     case 'gather':
     case 'deliver':
@@ -202,7 +205,10 @@ const BUILDABLE_KINDS: BuildingKind[] = [
   BuildingKind.WONDER,
 ];
 
-const CSS = /* css */ `
+const CSS = /* css */ `${CITY_PANEL_CSS}
+  .ed-place-hint { position: absolute; top: 0; left: 0; z-index: 5; padding: 6px 9px; border-radius: 3px; background: rgba(10,9,7,.9); border: 1px solid rgba(232,195,106,.45); color: #eae2cc; font-size: 12px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+  .ed-place-hint .ok { color: var(--green); }
+  .ed-place-hint .no { color: var(--gold); }
   :root {
     --gold: #e8c36a;
     --gold-dim: #a8883f;
@@ -696,6 +702,8 @@ const CSS = /* css */ `
   #ed-objectives .obj.optional { color: #bdb39c; }
   #ed-objectives .obj.optional .mark { color: var(--gold-dim); box-shadow: 0 0 0 1px rgba(232,195,106,.25); background: transparent; }
   #ed-objectives .obj .txt { flex: 1; min-width: 0; }
+  #ed-objectives .obj .how, #ed-objectives .obj .reward { display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: #cdbf9c; }
+  #ed-objectives .obj .reward { color: var(--gold); }
   #ed-objectives .obj .bar { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   #ed-objectives .obj .bar i { flex: 1; height: 4px; border-radius: 2px; background: rgba(232,195,106,.14); overflow: hidden; }
   #ed-objectives .obj .bar i b { display: block; height: 100%; background: linear-gradient(90deg, #b9873a, #f3d88f); transition: width .4s ease; }
@@ -815,7 +823,7 @@ const CSS = /* css */ `
  * screen edge, and its widgets keep `pointer-events:auto`, so hovering them still blocks the pan.
  */
 const EDGE_GUARD_SELECTOR =
-  '#ed-bottom, #ed-minimap-wrap, #ed-objectives, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
+  '#ed-bottom, #ed-minimap-wrap, #ed-objectives, #ed-city, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
 
 /** Visible toast stack cap: repeated events refresh one toast instead of flooding the screen. */
 const MAX_TOASTS = 4;
@@ -865,6 +873,7 @@ export class HUD {
   /** Generic command slots claimed by the cards of the current panel. */
   private commandSlots = new Set<number>();
   private rightColumnEl!: HTMLElement;
+  private cityPanel!: CityPanel;
   private objPanelEl!: HTMLElement;
   private objBannerEl!: HTMLElement;
   private objBannerQueue: { kind: 'new' | 'completed' | 'failed'; title: string }[] = [];
@@ -874,6 +883,8 @@ export class HUD {
   private objListEl!: HTMLElement;
   /** Objective state last rendered, so the archive `<details>` survives the 0.15 s refresh. */
   private objSignature = '';
+  /** The open row the player clicked: it shows its details until it is met. */
+  private objPicked: string | null = null;
   /** The campaign-only folded-shortcuts default is applied when the mission first exists. */
   private helpDefaultApplied = false;
   private dialogueEl!: HTMLElement;
@@ -915,6 +926,7 @@ export class HUD {
     this.buildHelp();
     this.buildFps();
     this.buildObjectivesPanel();
+    this.cityPanel = new CityPanel(this.root);
     this.buildDialogue();
     this.buildTutorial();
     this.buildHover();
@@ -1312,7 +1324,7 @@ export class HUD {
     const label = t(`hud.objective.banner.${next.kind}`);
     this.objBannerEl.className = next.kind;
     (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
-    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = next.title.replace(ACT_TITLE, '').trim();
+    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = splitGoalTitle(next.title).goal;
     void this.objBannerEl.offsetWidth;
     this.objBannerEl.classList.add('show');
     this.toastsEl.classList.add('below-banner');
@@ -1335,10 +1347,16 @@ export class HUD {
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
-    // A row click focuses its ring: one marker at a time, the player picks which.
+    // A row click opens the goal, focuses its ring (one marker at a time) and takes the camera there.
     const focusRow = (row: HTMLElement): void => {
-      this.game.mission?.setFocusedObjective(row.dataset.obj ?? null);
+      const mis = this.game.mission;
+      const id = row.dataset.obj;
+      if (!mis || !id) return;
+      mis.setFocusedObjective(id);
+      this.objPicked = id;
       this.objSignature = '';
+      const at = mis.hasGroundMarker(id) ? mis.focusedGoal() : mis.getObjectiveAnchor(id);
+      if (at) this.game.camera.focusOn(at.x, at.z);
     };
     this.objListEl.addEventListener('click', (e) => {
       const row = (e.target as HTMLElement).closest<HTMLElement>('.obj[data-obj]');
@@ -1452,13 +1470,13 @@ export class HUD {
     const focusedId = mis.focusedObjectiveId();
     // Re-render only when something visible changes, so the archive's open state is not lost.
     const signature =
-      `${focusedId}#` +
+      `${focusedId}#${this.objPicked}#` +
       rows
         .map((row) => {
           const p = row.progress;
           // Time goals rebuild once per displayed second, not on every tick.
           const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
+          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${p.wellbeing?.current ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
         })
         .join('|');
     const lingering = rows.filter(
@@ -1485,22 +1503,29 @@ export class HUD {
       const cls = [
         row.state === 'completed' ? 'done' : row.state === 'failed' ? 'failed' : '',
         row.def.optional ? 'optional' : '',
-        row.def.id === focusedId ? 'focused' : '',
+        row === focusRow ? 'focused' : '',
       ]
         .filter(Boolean)
         .join(' ');
       const mark = row.state === 'completed' ? '✔' : row.state === 'failed' ? '✖' : objectiveIcon(row.def.kind);
       // The act heads the panel and the section says a goal is secondary: neither repeats on the line.
-      const title = row.title.replace(ACT_TITLE, '').replace(t('hud.objectives.optionalSuffix'), '').trim();
-      // An open row focuses its ring when clicked; a finished one only stays in the archive.
-      const focus =
-        open && mis.hasGroundMarker(row.def.id) ? ` data-obj="${row.def.id}" tabindex="0" role="button"` : '';
-      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(title)}</span>${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
+      const { goal, how } = splitGoalTitle(row.title.replace(t('hud.objectives.optionalSuffix'), ''));
+      // An open row can be clicked; a finished one only stays in the archive.
+      const focus = open
+        ? ` data-obj="${row.def.id}" tabindex="0" role="button" title="${t('hud.objectives.goTo')}"`
+        : '';
+      const opened = row === focusRow;
+      const extra =
+        (opened && how ? `<span class="how">${escapeHtml(how)}</span>` : '') +
+        (open && row.def.reward ? `<span class="reward">★ ${escapeHtml(row.def.reward)}</span>` : '');
+      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(goal)}</span>${extra}${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress, !opened) : ''}</div></div>`;
     };
     const main = current.filter((row) => !row.def.optional);
     const bonus = current.filter((row) => row.def.optional);
-    // The panel always keeps one goal open, even when nothing draws a ring (a research or inspect goal).
-    const focusRow = current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
+    // One goal always shows its details: the player's pick, else the one with the ring, else the first.
+    const picked = current.find((row) => row.def.id === this.objPicked && !fresh(row));
+    if (!picked) this.objPicked = null;
+    const focusRow = picked ?? current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
     const openChoice = (row: (typeof rows)[number]): boolean =>
       row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
     // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends), a goal with a deadline
@@ -1509,10 +1534,18 @@ export class HUD {
       row.state === 'activo' &&
       row.progress !== null &&
       (row.def.kind === 'defend' || row.def.kind === 'survive' || row.progress.secondsLeft !== undefined);
-    const freshRows = current.filter((row) => row !== focusRow && (fresh(row) || ticking(row) || openChoice(row)));
-    const rest = current.filter((row) => row !== focusRow && !freshRows.includes(row));
-    // One goal at a time: the focused row stays open, the rest wait under a fold. The archive keeps the
-    // finished ones.
+    // Every main goal the player can work on now is in sight, in mission order so a click never shuffles the
+    // list; the standing «keep him alive» ones close it. Later goals and the optional ones wait under a fold.
+    const inSight = (row: (typeof rows)[number]): boolean =>
+      row === focusRow ||
+      fresh(row) ||
+      ticking(row) ||
+      openChoice(row) ||
+      (row.state === 'activo' && !row.def.optional);
+    const shown = [...main, ...bonus]
+      .filter(inSight)
+      .sort((a, b) => Number(a.def.kind === 'protect') - Number(b.def.kind === 'protect'));
+    const rest = current.filter((row) => !shown.includes(row));
     const more = (key: string, label: string, list: typeof current): string =>
       list.length
         ? `<details class="obj-more" data-more="${key}"${moreOpen.get(key) ? ' open' : ''}><summary>${label} · ${list.length}</summary>${list.map(rowHtml).join('')}</details>`
@@ -1534,11 +1567,11 @@ export class HUD {
       : '';
     // The current goals live in their own region: expanding the archive never scrolls them away.
     this.objListEl.innerHTML =
-      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${
-        focusRow ? rowHtml(focusRow) : ''
-      }${freshRows.map(rowHtml).join('')}${more(
+      `<div class="obj-current" role="region" tabindex="0" aria-label="${t('hud.objectives.active')}">${shown
+        .map(rowHtml)
+        .join('')}${more(
         'main',
-        t('hud.objectives.main'),
+        t('hud.objectives.later'),
         rest.filter((row) => !row.def.optional),
       )}${more(
         'bonus',
@@ -1632,9 +1665,10 @@ export class HUD {
 
   /**
    * What a hold asks beyond the timer: the units it needs in the circle (flagged while short, since the
-   * timer stops there) and the resource it burns while it runs.
+   * timer stops there) and the resource it burns while it runs. A row that is not open passes `onlyShort`: it
+   * says just what is still missing.
    */
-  private objectiveNeeds(p: ObjectiveProgress): string {
+  private objectiveNeeds(p: ObjectiveProgress, onlyShort = false): string {
     const parts: string[] = [];
     const resourceName = (key: keyof Resources, lower = false): string => {
       const name = this.game.resourceInfo(key).name;
@@ -1691,7 +1725,12 @@ export class HUD {
           need: g.need,
         })}</span>`,
       );
-    return parts.length ? `<span class="needs">${parts.join('')}</span>` : '';
+    if (p.wellbeing)
+      parts.push(
+        `<span class="upkeep${p.wellbeing.current < p.wellbeing.need ? ' short' : ''}">${t('hud.objective.wellbeing', p.wellbeing)}</span>`,
+      );
+    const shown = onlyShort ? parts.filter((part) => /^<span class="[^"]*\bshort\b/.test(part)) : parts;
+    return shown.length ? `<span class="needs">${shown.join('')}</span>` : '';
   }
 
   /** Player-facing name of a workshop good, from the running mission's `goodNames`. */
@@ -2076,6 +2115,15 @@ export class HUD {
         this.showCampaignHub();
       });
     }
+    if (victory && this.game.mission?.city?.active) {
+      const stay = this.el('button', 'ed-ghostbtn', row);
+      stay.textContent = t('hud.victory.stay');
+      stay.dataset.stay = '';
+      stay.addEventListener('click', () => {
+        this.clearOverlays();
+        this.game.runtime.stayInCity();
+      });
+    }
     const again = this.el('button', next || (victory && campaign) ? 'ed-ghostbtn' : 'ed-primary', row);
     again.textContent = t('hud.victory.playAgain');
     again.addEventListener('click', () => this.game.resetGame());
@@ -2230,6 +2278,11 @@ export class HUD {
 
   /** Leave the match (respects the active campaign). */
   abandonMatch(): void {
+    // The mission is already won: leaving the city is no defeat.
+    if (this.game.mission?.staying) {
+      location.href = location.pathname + '?menu=1';
+      return;
+    }
     this.game.saveRecording();
     if (this.game.mission) {
       this.game.missionEnd(false);
@@ -2719,6 +2772,7 @@ export class HUD {
           ?.workTurnsAt(building.kind)
           .map(({ def, state, ready }) => `${def.id}:${state}:${Number(ready)}`)
           .join(',') ?? '';
+      const shop = this.game.mission?.city?.workshopAt(building.kind);
       return (
         'b:' +
         building.id +
@@ -2728,6 +2782,8 @@ export class HUD {
         hp +
         ':w' +
         workTurns +
+        (shop ? `:c${shop.stock}${shop.idle ?? ''}${shop.pace}` : '') +
+        this.homeSignature(building) +
         ':q' +
         building.productionQueue.map((q) => q.unit).join(',') +
         ':r' +
@@ -2805,6 +2861,59 @@ export class HUD {
     return parts.join(' · ');
   }
 
+  /** What keeps a living city's workshop idle. */
+  /** Redraws a dwelling's card when its level, its needs or a tenth of its progress changes. */
+  private homeSignature(b: Building): string {
+    const home = this.game.mission?.city?.homes.stateOf(b);
+    if (!home) return '';
+    return `:h${home.level}${Math.floor(home.progress * 10)}${Number(home.failing)}${home.checks.map((c) => Number(c.ok)).join('')}`;
+  }
+
+  /** A living city's dwelling: who lives in it, and what the next level still asks for. */
+  private homeDesc(b: Building): string {
+    const home = this.game.mission?.city?.homes.stateOf(b);
+    if (!home) return '';
+    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${t(`city.home.need.${c.need}`)}`).join(' · ');
+    const goal = home.next
+      ? `${t('city.home.next', { name: home.next.name, count: home.next.families })} ${t('city.home.progress', { percent: Math.floor(home.progress * 10) * 10 })}`
+      : t('city.home.finest');
+    return (
+      `<br><b>${home.def.icon} ${home.def.name}</b> · ${t('city.home.lodges', { count: home.def.families })}` +
+      `<br>${goal}<br>${needs}${home.failing ? `<br><span style="color:var(--red)">${t('city.home.failing')}</span>` : ''}`
+    );
+  }
+
+  private placementHint: HTMLElement | null = null;
+
+  /** Beside the cursor while a dwelling is placed: what that spot has around it. */
+  showPlacementHint(kind: BuildingKind, x: number, z: number, at: { x: number; y: number }): void {
+    const homes = kind === BuildingKind.HOUSE ? this.game.mission?.city?.homes : undefined;
+    if (!homes) return;
+    this.placementHint ??= this.el('div', 'ed-place-hint', this.root);
+    const line = (ok: boolean, text: string) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${text}</div>`;
+    const water = homes.nearWater(x, z);
+    const workshop = homes.nearWorkshop(x, z);
+    const html =
+      line(water, t(water ? 'city.home.site.water' : 'city.home.site.noWater')) +
+      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop'));
+    if (this.placementHint.innerHTML !== html) this.placementHint.innerHTML = html;
+    // On the other side of the cursor near the right and bottom edges.
+    const { offsetWidth: w, offsetHeight: h } = this.placementHint;
+    const left = at.x + 22 + w > window.innerWidth ? at.x - 22 - w : at.x + 22;
+    const top = at.y + 18 + h > window.innerHeight ? at.y - 18 - h : at.y + 18;
+    this.placementHint.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  }
+
+  hidePlacementHint(): void {
+    this.placementHint?.remove();
+    this.placementHint = null;
+  }
+
+  private workshopStatus(idle: NonNullable<CityWorkshopState['idle']>): string {
+    if (idle === 'paused' || idle === 'full') return t(`city.workshop.${idle}`);
+    return t('city.workshop.short', { resource: this.game.resourceInfo(idle).name.toLowerCase() });
+  }
+
   /** Update the bottom panel progress bars in place (without recreating nodes). */
   private updateBottomProgress(): void {
     const b = this.game.getSelectedBuilding();
@@ -2835,6 +2944,9 @@ export class HUD {
       const cost = el.querySelector('.cost');
       if (cost) cost.textContent = `${pct}%`;
     });
+    const shop = this.game.mission?.city?.workshopAt(b.kind);
+    const shopBar = shop && (this.gridEl.querySelector('[data-city-good] .progbar') as HTMLElement | null);
+    if (shopBar) shopBar.style.width = `${Math.round(shop.progress * 100)}%`;
     this.gridEl.querySelectorAll('[data-work-id]').forEach((el) => {
       const progress = this.game.mission?.getObjectiveProgress((el as HTMLElement).dataset.workId ?? '');
       if (!progress || progress.target <= 0) return;
@@ -3180,6 +3292,20 @@ export class HUD {
       }
     }
 
+    // A living city's workshop never closes: its card shows the piece in hand and stops or resumes it.
+    const shop = this.game.mission?.city?.workshopAt(b.kind);
+    if (shop && b.constructionComplete) {
+      const { def: work } = shop;
+      const card = this.addCard(
+        work.icon,
+        `${this.goodName(work.good)} · ${shop.stock}/${work.cap}`,
+        shop.idle ? this.workshopStatus(shop.idle) : this.costText(work.cost),
+        () => this.game.mission?.city?.toggleWorkshop(work.good),
+        { progress: shop.progress, hotkey: null, cat: 'econ', title: t('city.workshop.tip') },
+      );
+      card.dataset.cityGood = work.good;
+    }
+
     // technologies (institute)
     const techs = TECHS.filter(
       (t) =>
@@ -3308,6 +3434,9 @@ export class HUD {
         s += t('hud.building.droughtPenalty', { percent: Math.round((1 - droughtYieldFactor(drought)) * 100) });
       }
     }
+    s += this.homeDesc(b);
+    const pace = this.game.mission?.city?.workshopAt(b.kind)?.pace ?? 1;
+    if (pace > 1) s += `<br>${t('city.workshop.hands', { percent: Math.round((pace - 1) * 100) })}`;
     const card = getBuildingCard(this.game.mission?.def.id, b.kind);
     if (card) {
       s += `<br><span style="color:var(--text-dim)">${t('hud.building.role', { role: card.role, summary: card.summary })}</span><br><span style="color:var(--text-dim);font-size:11px">${t('hud.building.source', { citation: card.citation, confidence: card.confidence })}</span>`;
@@ -4554,6 +4683,7 @@ export class HUD {
     if (this.updateAcc > 0.15) {
       this.updateAcc = 0;
       this.refreshTopBar();
+      this.cityPanel.refresh(this.game.mission, this.isMissionCardOpen());
       const idle = this.game.idleWorkerIds().length;
       this.idleEl.querySelector('.idle-val')!.textContent = String(idle);
       this.idleEl.classList.toggle('none', idle === 0);

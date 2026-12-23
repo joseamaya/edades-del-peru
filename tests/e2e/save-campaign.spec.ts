@@ -279,7 +279,7 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.toggleCanal();
     g.update(1 / 60, 0);
     // Acts I are played in campaign-playtest: land the save in the Luna's first adobe turn.
-    for (const id of ['a1_turno_comunidad', 'a1_deposito', 'a2_arcilla', 'a2_barro', 'a2_acopio', 'a2_lluvia'])
+    for (const id of ['a1_turno_comunidad', 'a1_deposito', 'a2_acopio', 'a2_lluvia'])
       g.mission.objState.set(id, 'completed');
     // The network's branch gate is part of the saved state too: the community had the first turn.
     g.toggleCanalBranch(0);
@@ -287,11 +287,11 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
     const base = g.playerCenter(0) as { x: number; z: number };
     g.spawnScriptedBuilding('mill', 0, base.x + 8, base.z + 6);
-    const work = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === 'a2_luna_relleno').pos) as {
+    const work = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === 'a2_luna_nuevo').pos) as {
       x: number;
       z: number;
     };
-    g.mission.activateObjective('a2_luna_relleno');
+    g.mission.activateObjective('a2_luna_nuevo');
     const workers = [...g.units.values()]
       .filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker')
       .slice(0, 4) as any[];
@@ -309,7 +309,7 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     return {
       canal: g.isCanalOpen(),
       branch: g.isCanalOpen(0),
-      work: g.mission.getObjectiveProgress('a2_luna_relleno'),
+      work: g.mission.getObjectiveProgress('a2_luna_nuevo'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       phase: g.sitePhase,
     };
@@ -317,7 +317,8 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
   expect(before.canal).toBe(true);
   expect(before.branch).toBe(true);
   expect(before.work?.current).toBeGreaterThan(0);
-  expect(before.phase).toBe('adobe_yard');
+  // The Templo Viejo is filled as the work begins.
+  expect(before.phase).toBe('new_temple_fill');
   expect(before.tutorialStep).not.toBeNull();
 
   await page.goto('/?load=1');
@@ -335,7 +336,7 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
     return {
       canal: g.isCanalOpen(),
       branch: g.isCanalOpen(0),
-      work: g.mission.getObjectiveProgress('a2_luna_relleno'),
+      work: g.mission.getObjectiveProgress('a2_luna_nuevo'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       phase: g.sitePhase,
     };

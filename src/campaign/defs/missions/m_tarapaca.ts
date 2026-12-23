@@ -296,6 +296,7 @@ export const mTarapaca: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Enlaza con la columna de Pachica',
+      reward: '8 soldados de la columna de Pachica',
     },
     // --- Act III: the midday pause and the afternoon ---
     {
@@ -333,7 +334,7 @@ export const mTarapaca: MissionDef = {
       minUnits: 4,
       hidden: true,
       requires: 'a3_rancho',
-      title: 'Acto III · Domina las alturas hasta que Chile se retire a la pampa',
+      title: 'Acto III · Domina las alturas: aguanta hasta que Chile se retire a la pampa',
     },
     // --- Act IV: the retreat ---
     {

@@ -2,6 +2,7 @@ import type { GameSettings } from '../core/Config';
 import type { BuildingKind, ResourceKey, ResourceKind, Resources, UnitKind } from '../core/types';
 import type { Unit } from '../entities/Unit';
 import type { SimNotifier, SimWorld } from '../game/SimContext';
+import type { ModelSpec } from '../model/defs/units';
 import type { PortraitId } from '../model/defs/commanders';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { SitePhasePlan } from '../model/defs/sitePhases';
@@ -84,7 +85,13 @@ export interface MissionContext extends SimWorld {
   readonly terrain: { getHeight(x: number, z: number): number };
   /** The authored site's landmark, where the tutorial walks the player to. */
   readonly landmark: { position: { x: number; z: number } } | null;
-  readonly runtime: { adjustStock(owner: number, delta: Partial<Resources>): void };
+  readonly runtime: {
+    adjustStock(owner: number, delta: Partial<Resources>): void;
+    /** Share (0..1) of the irrigation each connected plot gets. */
+    canalShare?(): number;
+    /** Metres to the nearest canal or acequia whose own gate is open. */
+    canalDistance?(x: number, z: number): number;
+  };
   readonly introEnabled: boolean;
   isCinematicActive(): boolean;
   playIntro(): void;
@@ -101,6 +108,8 @@ export interface MissionContext extends SimWorld {
   readonly environmentRestored: boolean;
   setSitePhase(phase: string): void;
   addSiteBuild(id: string): void;
+  /** Give one building its own model, e.g. a dwelling that improved. */
+  dressBuilding?(id: number, model: ModelSpec): void;
   isCanalOpen(branch?: number): boolean;
   startEnvironmentalEvent(event: string, instant?: boolean): void;
   playSiteRitual(x: number, z: number, sound?: 'pututu'): void;

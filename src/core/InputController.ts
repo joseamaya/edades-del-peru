@@ -243,6 +243,8 @@ export class InputController {
   };
 
   private onMouseMove = (e: MouseEvent): void => {
+    // The canvas hears the move before the window does: the placement hint needs this one's place.
+    this.mouseScreen.set(e.clientX, e.clientY);
     const wp = this.screenToWorld(e.clientX, e.clientY);
     if (wp) {
       this.mouse.set(wp.x, wp.z);
@@ -905,6 +907,7 @@ export class InputController {
     const y = this.game.terrain.getHeight(x, z);
     const valid = this.game.canPlace(x, z, foot, this.placingBuilding.kind) && this.game.canAfford(0, stats.cost);
     this.placingBuilding.valid = valid;
+    this.game.hud.showPlacementHint(this.placingBuilding.kind, x, z, this.mouseScreen);
     this.placingBuilding.ghost.position.set(x, y + 0.1, z);
     this.placingBuilding.ghost.visible = true;
     this.placingBuilding.ghost.traverse((o) => {
@@ -1016,6 +1019,7 @@ export class InputController {
       this.game.scene.remove(this.placingBuilding.ghost);
       disposeModel(this.placingBuilding.ghost);
       this.placingBuilding = null;
+      this.game.hud.hidePlacementHint();
     }
   }
 

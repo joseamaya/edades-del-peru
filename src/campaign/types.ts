@@ -1,3 +1,4 @@
+import type { CityDef } from './City';
 import type { CinematicBeat } from './defs/cinematics';
 import {
   Era,
@@ -310,7 +311,9 @@ export type ObjectiveKind =
   | 'canal_open'
   | 'canal_closed'
   | 'network'
-  | 'research';
+  | 'research'
+  /** The living city reaches a size, a wellbeing or a stock of goods (`MissionDef.city`). */
+  | 'city';
 
 export type ObjState = 'pendiente' | 'activo' | 'completed' | 'failed';
 
@@ -335,6 +338,8 @@ export interface ObjectiveProgress {
   materials?: { resource: keyof Resources; total: number; left: number }[];
   /** For a craft hand-over: each finished good the basket needs and how many the workshops have made. */
   goods?: GoodStock[];
+  /** For a `city` goal: the families' wellbeing against what it asks. */
+  wellbeing?: { current: number; need: number };
   /** Seconds left of the goal's `deadline`. */
   secondsLeft?: number;
 }
@@ -365,7 +370,10 @@ export interface MissionGoal {
 export interface ObjectiveDef {
   id: string;
   kind: ObjectiveKind;
+  /** «Acto N · Goal: how to do it»: the panel and the banner show the goal, and the open row adds the how. */
   title: string;
+  /** Optional goals: what meeting it gives (or saves), stated in the panel. Say so when it is only history. */
+  reward?: string;
   count?: number;
   /**
    * `build`: count only buildings finished after the objective activates («one more house»), not those
@@ -510,6 +518,8 @@ export interface ObjectiveDef {
    * step gives its share). Caral's surplus taken to Lurihuasi comes back as cotton fibre.
    */
   returns?: Partial<Resources>;
+  /** `city` only: what the living city must reach, all at once. */
+  city?: { families?: number; wellbeing?: number; goods?: GoodBasket };
   /** Technology a `research` objective waits for. */
   tech?: string;
   era?: Era;
@@ -684,6 +694,10 @@ export interface TriggerDef {
   effects: TriggerEffect[];
   /** Every listed objective must be completed before the trigger can fire (a trap armed by the works). */
   requiresAll?: string[];
+  /** The trigger falls silent once any of these objectives is completed (raids that end with a deal). */
+  unlessAny?: string[];
+  /** While any unit with this tag lives the trigger waits, and its cooldown starts over (raids never pile up). */
+  unlessAlive?: string;
   /** If true, the trigger can fire again after `cooldown` seconds. */
   repeat?: boolean;
   cooldown?: number;
@@ -868,6 +882,8 @@ export interface MissionDef {
      * peasants, which is what a garrison or a siege camp needs.
      */
     enemyOpeningUnits?: boolean;
+    /** Home ground the player already knows: explored before the opening flight, so it never crosses a black map. */
+    explored?: { pos: MissionPoint; radius: number }[];
     buildings?: { kind: BuildingKind; dx: number; dz: number; tag?: string }[];
     /**
      * `stance` fixes the opening combat stance; omitted keeps the unit default (`agresivo`). A defence
@@ -896,6 +912,8 @@ export interface MissionDef {
     economy?: boolean;
     /** `false`: the AI never launches its own attacks; authored waves carry the offensive. */
     attacks?: boolean;
+    /** Its men stay where they were posted: no recall to the base and no march on the player's buildings. */
+    keepsPost?: boolean;
     /** With `economy` on: what the enemy may build, train and research (omit a list for no limit). */
     roster?: AIRoster;
   };
@@ -968,6 +986,8 @@ export interface MissionDef {
    * hands over (`ObjectiveDef.goods`). Craft goods are not resources: they have no stock of their own.
    */
   goodNames?: Record<string, string>;
+  /** A living city: families with needs, workshops that never close and a trade road (`City`). */
+  city?: CityDef;
   /**
    * If set, only these technologies may be researched in the match. An empty list means no research
    * (a fixed-force battle or a base-less opening such as Tambotoco).

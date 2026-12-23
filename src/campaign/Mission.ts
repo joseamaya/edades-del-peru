@@ -28,6 +28,7 @@ import { phaseOrder } from '../model/defs/sitePhases';
 import type { MissionSave } from '../game/saveTypes';
 import { CAMERA_PITCH } from '../core/cameraMath';
 import { BattleGroups, type BattleMember } from './BattleGroups';
+import { City } from './City';
 import { facing, formationSlots, slotToWorld } from './waveFormation';
 
 /** Seconds between fire emissions. A shared tick keeps a burning skyline cheap and evenly paced. */
@@ -80,12 +81,22 @@ export class Mission {
   private onEnd: (win: boolean) => void;
   /** Formed enemy waves playing their period tactic (`waveFormation.ts`). */
   readonly battleGroups: BattleGroups;
+  /** The living city, in the missions that build one. */
+  readonly city: City | null;
 
   constructor(game: MissionContext, def: MissionDef, onEnd: (win: boolean) => void) {
     this.game = game;
     this.def = def;
     this.onEnd = onEnd;
     this.battleGroups = new BattleGroups(game);
+    this.city = def.city
+      ? new City(
+          game,
+          def.city,
+          (id) => this.objState.get(id) === 'completed',
+          (id) => this.isOpenOrDone(id),
+        )
+      : null;
     for (const o of def.objectives) this.objState.set(o.id, this.defaultState(o));
     if (def.layout?.site?.phase) game.setSitePhase(def.layout.site.phase);
   }
@@ -363,6 +374,10 @@ export class Mission {
       // start the match
       if (this.game.getPaused()) this.game.togglePause();
       this.game.loop.start();
+      for (const ground of this.def.start.explored ?? []) {
+        const p = this.resolvePoint(ground.pos);
+        this.game.fow?.explore(p.x, p.z, ground.radius);
+      }
       this.game.reframeMissionOpening?.();
       this.game.playIntro();
       // With the intro on, the title card narrates this line; without it, the dialogue carries the start.
@@ -373,6 +388,11 @@ export class Mission {
   }
 
   update(dt: number, t: number): void {
+    if (this.staying && !this.game.isCinematicActive()) {
+      this.timer += dt;
+      this.city?.update(dt);
+      return;
+    }
     if (this.ended || !this.started) return;
     void t;
     // The title card and the opening camera flight are not gameplay time. A mid-mission camera beat does
@@ -380,6 +400,7 @@ export class Mission {
     if (this.game.isCinematicActive()) return;
     this.timer += dt;
     this.updateHoldTimers(dt);
+    this.city?.update(dt);
     this.updateFires(dt);
     this.battleGroups.update(dt);
     this.evalObjectives();
@@ -468,7 +489,9 @@ export class Mission {
         continue;
       }
       // More hands raise the works faster, with diminishing returns (only missions tuned for it).
-      const speed = o.workAt ? 1 : this.def.crewSpeed ? holdSpeed(crew, need) : 1;
+      const hands = o.workAt ? 1 : this.def.crewSpeed ? holdSpeed(crew, need) : 1;
+      // A content city raises its monuments faster; a neglected one drags its feet.
+      const speed = o.raisesPhase && this.city ? hands * this.city.workPace() : hands;
       const paid = current >= (o.time ?? 0) ? 1 : this.payHoldCost(o, dt * speed, (o.time ?? 0) - current);
       if (paid > 0) {
         this.stalledHolds.delete(o.id);
@@ -783,6 +806,10 @@ export class Mission {
         // with a location, the card must also be observed from the site
         return visited && (!o.pos || this.reached(o)) ? 'win' : 'ok';
       }
+      case 'city': {
+        const { current, target, wellbeing } = this.cityProgress(o);
+        return current >= target && (!wellbeing || wellbeing.current >= wellbeing.need) ? 'win' : 'ok';
+      }
       case 'canal_open':
       case 'canal_closed':
         return this.canalDone(o) ? 'win' : 'ok';
@@ -911,6 +938,11 @@ export class Mission {
   private evalTriggers(): void {
     for (const tr of this.def.triggers) {
       if (tr.requiresAll?.some((id) => !this.met(id))) continue;
+      if (tr.unlessAny?.some((id) => this.objState.get(id) === 'completed')) continue;
+      if (tr.unlessAlive && this.byTag(tr.unlessAlive).some((e) => !e.dead)) {
+        if (this.fired.has(tr.id)) this.lastFired.set(tr.id, this.timer);
+        continue;
+      }
       const last = this.lastFired.get(tr.id);
       if (this.fired.has(tr.id)) {
         if (!tr.repeat) continue;
@@ -1286,6 +1318,14 @@ export class Mission {
     this.onEnd(true);
   }
 
+  /** The mission is won and the player stays in its living city: it goes on, with no goals left. */
+  staying = false;
+
+  stay(): boolean {
+    this.staying = !!this.city?.active && this.won === true;
+    return this.staying;
+  }
+
   private defeat(text?: string): void {
     if (this.ended) return;
     this.ended = true;
@@ -1364,6 +1404,8 @@ export class Mission {
    * cannot reuse the same batch, and a restored save neither duplicates nor refunds it.
    */
   craftedGoods(): Map<string, number> {
+    // A living city keeps its goods in store: the hand-over spends them there.
+    if (this.city) return this.city.stock();
     const goods = this.producedGoods();
     for (const o of this.def.objectives) {
       if (!o.goods || (this.delivered.get(o.id) ?? 0) <= 0) continue;
@@ -1413,6 +1455,7 @@ export class Mission {
     if (this.objState.get(o.id) !== 'activo') return 0;
     if ((this.delivered.get(o.id) ?? 0) > 0) return 0;
     if (!this.goodsReady(o)) return 0;
+    if (this.city && !this.city.spend(o.goods)) return 0;
     this.delivered.set(o.id, 1);
     this.complete(o.id);
     this.checkAllComplete();
@@ -1462,6 +1505,7 @@ export class Mission {
   caravanArrived(x: number, z: number, origin?: { x: number; z: number }): void {
     const p = this.game.players[0];
     if (!p) return;
+    this.city?.caravanArrived(x, z);
     for (const o of this.def.objectives) {
       if (o.kind !== 'supply' || !o.pos) continue;
       if (this.objState.get(o.id) !== 'activo') continue;
@@ -1578,9 +1622,27 @@ export class Mission {
   /** A building with an unlock opens once its objective is active or done; the rest are always open. */
   isBuildingUnlocked(kind: BuildingKind): boolean {
     const id = this.def.buildingUnlocks?.[kind];
-    if (!id) return true;
+    return !id || this.isOpenOrDone(id);
+  }
+
+  private isOpenOrDone(id: string): boolean {
     const state = this.objState.get(id);
     return state === 'activo' || state === 'completed';
+  }
+
+  /** How much of a `city` goal the city has reached: families, wellbeing points and pieces in store. */
+  private cityProgress(o: ObjectiveDef): ObjectiveProgress {
+    const { families, wellbeing, goods } = o.city ?? {};
+    const basket = goods ? this.basketGoods(goods) : [];
+    const have = this.city?.families() ?? 0;
+    const mood = Math.floor(this.city?.wellbeing ?? 0);
+    return {
+      current: Math.min(have, families ?? 0) + basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
+      target: (families ?? 0) + basket.reduce((sum, g) => sum + g.need, 0),
+      format: 'count',
+      ...(goods ? { goods: basket } : {}),
+      ...(wellbeing ? { wellbeing: { current: mood, need: wellbeing } } : {}),
+    };
   }
 
   /** Signature of the opened buildings, so the build menu redraws when one opens. */
@@ -1748,6 +1810,8 @@ export class Mission {
           format: 'count',
           ...(o.clearEnemies ? { enemies: this.enemiesInside(o) } : {}),
         };
+      case 'city':
+        return this.cityProgress(o);
       case 'reach_era':
         return { current: p.era, target: o.era ?? 0, format: 'count' };
       case 'research':
@@ -1763,6 +1827,7 @@ export class Mission {
       started: this.started,
       ended: this.ended,
       won: this.won,
+      ...(this.staying ? { staying: true } : {}),
       timer: this.timer,
       objState: [...this.objState.entries()],
       fired: [...this.fired],
@@ -1777,6 +1842,7 @@ export class Mission {
       deferredActivations: [...this.deferredActivations.entries()],
       battleGroups: this.battleGroups.toSave(),
       waveBodies: this.battleGroups.bodiesToSave(),
+      ...(this.city ? { city: this.city.toSave() } : {}),
     };
   }
 
@@ -1784,6 +1850,7 @@ export class Mission {
     this.started = s.started;
     this.ended = s.ended;
     this.won = s.won ?? null;
+    this.staying = s.staying ?? false;
     this.timer = s.timer;
     this.objState = new Map(s.objState);
     // Campaign objectives can change between versions; a loaded save keeps the
@@ -1818,12 +1885,13 @@ export class Mission {
         this.delivered.set(o.id, 0);
         continue;
       }
-      if (this.ended || this.producedShortfall(o.goods).length === 0) continue;
+      if (this.ended || this.city || this.producedShortfall(o.goods).length === 0) continue;
       this.objState.set(o.id, 'activo');
       this.delivered.set(o.id, 0);
     }
     this.battleGroups.applySave(s.battleGroups);
     this.battleGroups.applyBodies(s.waveBodies);
+    if (s.city) this.city?.applySave(s.city);
     this.game.setVisitedHeritage(s.heritage ?? []);
     this.restoreSitePhase();
     this.restoreTriggerWorldState();

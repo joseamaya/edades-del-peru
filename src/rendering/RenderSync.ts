@@ -3,14 +3,19 @@ import { EntityView } from '../entities/EntityView';
 import type { Building } from '../entities/Building';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
 import { getBuildingModel } from '../model/defs/buildings';
+import type { ModelSpec } from '../model/defs/units';
 import { UnitView } from './UnitView';
 import type { Unit } from '../entities/Unit';
 import { ResourceNodeView, type ResourceLook } from './ResourceNodeView';
 import type { ResourceNode } from '../entities/ResourceNode';
 import type { MapType } from '../core/types';
 
+function modelOf(building: Building, ctx: BuildContext): ModelSpec {
+  return building.look ?? getBuildingModel(building.kind, building.era, ctx.buildingModels);
+}
+
 function makeView(building: Building, ctx: BuildContext): EntityView {
-  const model = buildModel(getBuildingModel(building.kind, building.era, ctx.buildingModels), ctx);
+  const model = buildModel(modelOf(building, ctx), ctx);
   return new EntityView(model, building.radius * 0.9, building);
 }
 
@@ -27,7 +32,7 @@ export function attachBuilding(scene: THREE.Scene, building: Building, ctx: Buil
 export function rebuildBuilding(building: Building, ctx: BuildContext): void {
   const old = building.view;
   if (!old) return;
-  const model = buildModel(getBuildingModel(building.kind, building.era, ctx.buildingModels), ctx);
+  const model = buildModel(modelOf(building, ctx), ctx);
   model.position.copy(old.group.position);
   model.rotation.copy(old.group.rotation);
   model.scale.copy(old.group.scale); // a building under construction keeps its partial height

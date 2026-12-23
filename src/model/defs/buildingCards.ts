@@ -79,6 +79,17 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     sources: ['docs/historia/campanas/moche_recuay.md', 'docs/historia/civilizaciones/moche.md'],
   },
   {
+    building: BuildingKind.HOUSE,
+    missionId: 'm3_moche_recuay',
+    name: 'Vivienda · conjunto de varias familias',
+    role: 'Vida doméstica',
+    summary:
+      'En la ciudad de las huacas varias familias compartían un mismo conjunto de adobe, con talleres y almacenes. Las cifras son del juego.',
+    confidence: 'documentado',
+    citation: 'Chapdelaine 2011 · Van Gijseghem 2001',
+    sources: ['docs/historia/campanas/moche_recuay.md'],
+  },
+  {
     building: BuildingKind.MILL,
     missionId: 'm3_moche_recuay',
     name: 'Depósito · excedente del valle',

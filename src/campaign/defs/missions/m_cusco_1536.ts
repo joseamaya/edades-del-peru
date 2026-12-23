@@ -371,7 +371,8 @@ export const mCusco1536: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_sacsay',
-      title: 'Acto II · Resiste el contraataque en las terrazas (opcional)',
+      title: 'Acto II · Resiste el contraataque en las terrazas',
+      reward: '100 de comida y 50 de piedra',
     },
     {
       id: 'a2_repliegue',
@@ -435,6 +436,7 @@ export const mCusco1536: MissionDef = {
       hidden: true,
       requires: 'a3_pircas',
       title: 'Acto III · Corta los suministros de la ciudad',
+      reward: '200 de comida y 100 de plata',
     },
     {
       id: 'a3_guarda',
@@ -446,7 +448,8 @@ export const mCusco1536: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a3_cerco',
-      title: 'Acto III · Defiende el depósito del ejército (opcional)',
+      title: 'Acto III · Defiende el depósito del ejército',
+      reward: 'La columna enemiga se repliega',
     },
     // --- Act IV: the sowing dispersion and the withdrawal to Ollantaytambo (August 1536 – early 1537) ---
     {
@@ -503,7 +506,7 @@ export const mCusco1536: MissionDef = {
       minUnits: 9,
       hidden: true,
       requires: 'a4_retaguardia',
-      title: 'Acto IV · Reúne a Manco y ocho unidades más en el camino de salida',
+      title: 'Acto IV · Reúne al ejército en el camino de salida: Manco y ocho unidades más',
     },
     {
       id: 'obj_manco',

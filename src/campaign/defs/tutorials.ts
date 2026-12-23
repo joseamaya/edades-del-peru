@@ -164,14 +164,14 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // What is new on the north coast: sharing the water, the adobe chain under the rain, two phased huacas, the
-  // three workshops and the caravan's road to the sierra.
+  // What is new on the north coast: sharing the water and keeping a living city, with its families' needs, its
+  // workshops, the El Niño rain, the raided road and the two huacas its people raise.
   m3_moche_recuay: {
     advisor: { name: 'Voz de los valles moche' },
     steps: [
       {
         id: 'canal',
-        text: 'En la costa el agua manda: sigue el río hasta la toma, haz clic en la compuerta y ábrela desde su ficha. Sin agua, las chacras del valle no producen.',
+        text: 'En la costa el agua manda: lleva a alguien a la toma, haz clic en la compuerta y ábrela desde su ficha. Sin agua, las chacras del valle no producen.',
         highlight: `[data-tutorial="${tutorialTarget.canal('gate')}"]`,
         check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
       },
@@ -183,25 +183,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'rescate',
-        text: 'Manda a los obreros a la cantera de arcilla y, mientras trabajan, selecciona a los guerreros y honderos de tu plaza y súbelos a la ruta de la sierra: hay que vencer a la partida que retiene la caravana. Si la escolta cae, levanta la Casa del guerrero y forma otra.',
+        text: 'Manda a los obreros a la arcilla (el círculo dorado) y, mientras trabajan, sube a los guerreros y honderos de tu plaza a la ruta: hay que vencer a la partida que retiene la caravana. Si la escolta cae, levanta la Casa del guerrero.',
         gateObjective: 'a2_rescate',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_rescate' },
       },
       {
-        id: 'arcilla',
-        text: 'Las huacas son de adobe: extrae arcilla y tierra de la cantera marcada (el círculo dorado del mapa), no de canteras de piedra.',
-        gateObjective: 'a2_arcilla',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_arcilla' },
-      },
-      {
-        id: 'barro',
-        text: 'Lleva dos obreros a la cantera y mantén el círculo: preparan el barro y moldean la primera tanda.',
-        gateObjective: 'a2_barro',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_barro' },
-      },
-      {
-        id: 'acopio',
-        text: 'Reúne adobes, madera y comida en el Depósito para la obra monumental. Forma más obreros: pronto harán falta en dos sitios a la vez.',
+        id: 'ciudad',
+        text: 'El panel de la izquierda es tu ciudad. Con el bienestar en 60 o más llegan obreros solos y las huacas suben más rápido. Las viviendas mejoran solas y alojan a más familias: primero piden comida y un canal abierto cerca; luego, vasijas y un taller cerca.',
         gateObjective: 'a2_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_acopio' },
       },
@@ -213,51 +201,33 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'luna',
-        text: 'Selecciona la Huaca de la Luna y pulsa «Iniciar construcción». Mantén la cuadrilla en el círculo: cada turno toma adobes, madera y comida del Depósito; si falta algo, la obra se detiene pero no pierde lo avanzado.',
-        gateObjective: 'a2_luna_relleno',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_luna_relleno' },
-      },
-      {
-        id: 'luna_nuevo',
-        text: 'Reabre la compuerta si la cerraste y vuelve a la Luna: el Templo Nuevo se levanta al este del Viejo.',
-        gateObjective: 'a2_reabrir',
+        text: 'Vuelve a abrir la compuerta. Después selecciona la Huaca de la Luna, pulsa «Iniciar construcción» y mantén la cuadrilla en el círculo: si falta material la obra se detiene, pero no pierde lo avanzado.',
+        gateObjective: 'a2_luna_nuevo',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_luna_nuevo' },
       },
       {
         id: 'talleres',
-        text: 'Tres talleres, en el orden que quieras: constrúyelos en sus solares y pulsa su trabajo en el panel. La cerámica da comida; el textil, tres honderos; el metal, dos guerreros.',
-        gateObjective: 'a3_taller_ceramica',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_ceramica_lote' },
-      },
-      {
-        id: 'sol',
-        text: 'La Huaca del Sol tiene su propia obra: selecciónala y pulsa «Iniciar construcción» para su primer cuerpo.',
-        gateObjective: 'a3_sol_cuerpo',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_sol_cuerpo' },
-      },
-      {
-        id: 'sol_cima',
-        text: 'Con cuatro viviendas, los tres talleres y las chacras de la segunda acequia, corona la Huaca del Sol desde su ficha.',
-        gateObjective: 'a3_sol_cumbre',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_sol_cumbre' },
-      },
-      {
-        id: 'escolta',
-        text: 'La caravana necesita escolta: levanta la Casa del guerrero y forma guerreros. Súmalos a los que ya armaron los talleres.',
-        gateObjective: 'a4_casa_guerrero',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_casa_guerrero' },
+        text: 'Los talleres trabajan solos mientras tengan materiales. La cerámica llena las casas y las caravanas; con la Casa del guerrero en pie, el metal arma guerreros y el telar, honderos. Si necesitas la arcilla para la huaca, detén el taller desde su ficha.',
+        gateObjective: 'a3_bienes',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bienes' },
       },
       {
         id: 'ruta',
-        text: 'Sube con al menos cuatro guerreros y pon a los honderos detrás. Al construir el puesto volverán por dos lados: guarda también el sur.',
-        gateObjective: 'a4_frontera',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_defensa' },
+        text: 'Con una Plaza en el valle y otra en la ruta, la caravana va y viene sola. Las partidas atacarán el puesto cada cierto tiempo: deja allí a tus guerreros hasta que pactes el paso o asaltes su campamento.',
+        gateObjective: 'a3_ruta',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_ruta' },
       },
       {
-        id: 'trade',
-        text: 'Forma una caravana en la Plaza de intercambio y llévala al puesto: descarga bienes reales de tus reservas.',
-        gateObjective: 'a4_llevar_comida',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_llevar_comida' },
+        id: 'sol',
+        text: 'La Huaca del Sol tiene su propia obra: selecciónala y pulsa «Iniciar construcción». Para coronarla, la ciudad tiene que estar llena, contenta y con la ruta en paz.',
+        gateObjective: 'a3_familias',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_sol_cumbre' },
+      },
+      {
+        id: 'batalla',
+        text: 'Reúne a todos en el puesto, con los honderos detrás. Si no asaltaste el campamento de la quebrada, guarda también el sur: vendrán por dos lados.',
+        gateObjective: 'a4_vispera',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_batalla' },
       },
       {
         id: 'renovacion',

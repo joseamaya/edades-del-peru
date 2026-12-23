@@ -349,7 +349,7 @@ export const m6bGuerraCivil: MissionDef = {
       time: 10,
       hidden: true,
       requires: 'a2_retirada',
-      title: 'Acto III · Aposta a Chalcuchímac y su gente en el flanco alto de la quebrada',
+      title: 'Acto III · Aposta a Chalcuchímac en el flanco alto: su gente cubre la quebrada',
     },
     {
       id: 'a3_flanco_s',
@@ -361,7 +361,7 @@ export const m6bGuerraCivil: MissionDef = {
       time: 10,
       hidden: true,
       requires: 'a2_retirada',
-      title: 'Acto III · Aposta a Quizquiz y su gente en el flanco bajo',
+      title: 'Acto III · Aposta a Quizquiz en el flanco bajo: su gente cierra la quebrada',
     },
     {
       id: 'a3_emboscada',
@@ -388,7 +388,7 @@ export const m6bGuerraCivil: MissionDef = {
       time: 15,
       hidden: true,
       requires: 'a3_emboscada',
-      title: 'Acto III · Rompe el escuadrón de Huáscar y lleva a Chalcuchímac a su litera',
+      title: 'Acto III · Rompe el escuadrón de Huáscar: lleva a Chalcuchímac a su litera',
     },
     {
       id: 'a3_engano',
@@ -398,7 +398,7 @@ export const m6bGuerraCivil: MissionDef = {
       entityTag: 'chalcuchimac',
       hidden: true,
       requires: 'a3_huascar',
-      title: 'Acto III · Lleva la litera de Huáscar con Chalcuchímac a Huanacu-pampa',
+      title: 'Acto III · Lleva la litera de Huáscar a Huanacu-pampa: Chalcuchímac va con ella',
     },
     {
       id: 'a3_puente',
@@ -434,7 +434,7 @@ export const m6bGuerraCivil: MissionDef = {
       radius: 34,
       hidden: true,
       requires: 'a4_quiuipay',
-      title: 'Acto IV · Levanta una cantera (depósito de piedra) junto a Quiuipay',
+      title: 'Acto IV · Levanta una cantera junto a Quiuipay: guarda la piedra',
     },
     {
       id: 'a4_piedra',
@@ -447,7 +447,7 @@ export const m6bGuerraCivil: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'a4_deposito',
-      title: 'Acto IV · Entrega 150 de piedra para reparar las casas de Quiuipay',
+      title: 'Acto IV · Entrega 150 de piedra: repararán las casas de Quiuipay',
     },
     {
       id: 'a4_obra',
@@ -491,6 +491,7 @@ export const m6bGuerraCivil: MissionDef = {
       hidden: true,
       requires: 'a4_quiuipay',
       title: 'Acto IV · Recorre las qollqas, Quiuipay y el ushnu del Cusco',
+      reward: 'Solo historia: los lugares de la guerra',
     },
   ],
   triggers: [

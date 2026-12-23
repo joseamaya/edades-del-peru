@@ -1,0 +1,106 @@
+import type { City, CityNeedId } from '../campaign/City';
+import type { Mission } from '../campaign/Mission';
+import { escapeHtml } from '../util/escapeHtml';
+import { t } from '../i18n';
+
+const NEED_ICON: Record<CityNeedId, string> = { water: '💧', food: '🌽', household: '🏺' };
+const NEED_LABEL = {
+  water: 'city.need.water',
+  food: 'city.need.food',
+  household: 'city.need.household',
+} as const;
+const NEED_ADVICE = {
+  water: 'city.advice.water',
+  food: 'city.advice.food',
+  household: 'city.advice.household',
+} as const;
+const HOMES_ADVICE = { water: 'city.advice.homes.water', workshop: 'city.advice.homes.workshop' } as const;
+/** Below this share a need reads as failing, not as merely tight. */
+const NEED_FAILING = 0.5;
+/** Seconds the arrival countdown is rounded to, so the line does not change on every refresh. */
+const ARRIVAL_STEP = 5;
+
+export const CITY_PANEL_CSS = `
+  #ed-city { position: absolute; top: 56px; left: var(--bar-gap); width: 256px; padding: 9px 12px 8px; border: 1px solid rgba(232,195,106,.55); border-radius: 3px; pointer-events: auto; color: #eae2cc; font-size: 12px;
+    background: linear-gradient(180deg, rgba(33,26,16,.95), rgba(10,9,7,.96)); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #ui-root.menu-open #ed-city, #ui-root:has(> .ed-overlay:not(.hidden)) #ed-city { display: none; }
+  #ed-city h4 { display: flex; justify-content: space-between; margin: 0 0 6px; font: 700 12px Georgia, serif; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  #ed-city h4 span:last-child { font-size: 11px; letter-spacing: .5px; text-transform: none; color: #cdbf9c; }
+  #ed-city .mood { display: flex; align-items: center; gap: 8px; }
+  #ed-city .bar { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  #ed-city .bar i { display: block; height: 100%; background: var(--green); }
+  #ed-city.tight .bar i { background: var(--gold); }
+  #ed-city.bad .bar i { background: var(--red); }
+  #ed-city .row { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; }
+  #ed-city .row span { white-space: nowrap; }
+  #ed-city .need { font-size: .92em; }
+  #ed-city .need.ok b { color: var(--green); }
+  #ed-city .need.tight b { color: var(--gold); }
+  #ed-city .need.bad { color: var(--red); font-weight: 700; }
+  #ed-city .goods { border-top: 1px solid rgba(232,195,106,.2); padding-top: 6px; }
+  #ed-city .advice { margin-top: 6px; line-height: 1.35; color: #cdbf9c; }
+  #ui-root:has(#ed-city.show) #ed-alerts { top: 240px; }
+  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } #ui-root:has(#ed-city.show) #ed-alerts { top: 280px; } }
+`;
+
+/** What the player should do now: the worst need first, then room, then who is on the way. */
+function advice(city: City): string {
+  const worst = [...city.needs].sort((a, b) => a.met - b.met)[0];
+  if (worst && worst.met < 1) {
+    if (worst.id === 'water' && worst.met > 0) return t('city.advice.waterShared');
+    return t(NEED_ADVICE[worst.id]);
+  }
+  if (city.crowded()) return t('city.advice.crowded');
+  const held = city.homes.heldBack();
+  if (held?.need === 'water') return t(HOMES_ADVICE.water, { count: held.count });
+  const soon = city.arrivalIn();
+  if (soon !== null) return t('city.advice.arrival', { seconds: Math.ceil(soon / ARRIVAL_STEP) * ARRIVAL_STEP });
+  if (held) return t(HOMES_ADVICE[held.need], { count: held.count });
+  return t('city.advice.content');
+}
+
+/** The living city at a glance: its families, how they live, what they lack and what the workshops hold. */
+export class CityPanel {
+  private readonly el = document.createElement('div');
+  private shown = '';
+
+  constructor(root: HTMLElement) {
+    this.el.id = 'ed-city';
+    this.el.style.display = 'none';
+    root.appendChild(this.el);
+  }
+
+  refresh(mission: Mission | null, hidden: boolean): void {
+    const city = mission?.city;
+    const show = !!city?.active && !hidden;
+    this.el.style.display = show ? '' : 'none';
+    this.el.classList.toggle('show', show);
+    if (!city || !show) return;
+    const mood = Math.round(city.wellbeing);
+    const needs = city.needs
+      .map(({ id, met }) => {
+        const state = met >= 1 ? 'ok' : met >= NEED_FAILING ? 'tight' : 'bad';
+        return `<span class="need ${state}">${NEED_ICON[id]} ${t(NEED_LABEL[id])} <b>${met >= 1 ? '✓' : `${Math.round(met * 100)}%`}</b></span>`;
+      })
+      .join('');
+    const census = city.homes.census();
+    const homes = city.homes.def.levels
+      .map((level, i) => `<span title="${escapeHtml(level.name)}">${level.icon} ${census[i]}</span>`)
+      .join('');
+    const goods = city.def.workshops
+      .map((w) => {
+        const name = escapeHtml(mission?.def.goodNames?.[w.good] ?? w.good);
+        return `<span title="${name}">${w.icon} ${city.stockOf(w.good)}/${w.cap}</span>`;
+      })
+      .join('');
+    const html =
+      `<h4><span>${t('city.title')}</span><span>${t('city.families', { count: city.families() })}</span></h4>` +
+      `<div class="mood" title="${t('city.moodTip')}"><span>${t('city.mood')}</span><div class="bar"><i style="width:${mood}%"></i></div><b>${mood}</b></div>` +
+      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div><div class="advice">${advice(city)}</div>`;
+    if (html === this.shown) return;
+    this.shown = html;
+    this.el.classList.toggle('bad', mood < 40);
+    this.el.classList.toggle('tight', mood >= 40 && mood < 60);
+    this.el.innerHTML = html;
+  }
+}

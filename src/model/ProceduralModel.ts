@@ -1135,7 +1135,11 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
       buildModern(b, 3.8, true);
       break;
 
+    // The Moche dwellings by level fall here for any other people in the mission, which keeps its own house.
     case 'house_steam':
+    case 'house_moche_quincha':
+    case 'house_moche_adobe':
+    case 'house_moche_fine':
       if (b.civId === CivId.CARAL) buildCaralHouse(b, 1.8);
       else buildHouse(b, 1.8, false);
       break;
@@ -4226,9 +4230,85 @@ function buildMocheHouse(b: Builder, size: number): void {
   b.box(0.44, 0.38, 1.1, plaster, { x: -xi + 0.22, y: base + 0.19, z: cz + 0.75, tex: undefined });
   domesticJar(b, xi - 0.32, cz + 0.4, 0.22, 0.6, earth, base);
   domesticJar(b, xi - 0.36, cz + 0.95, 0.18, 0.5, earth, base);
+  // Two families share it, each with its hearth.
+  domesticHearth(b, 0.75, d / 2 - 0.55, footing, base, 0.18);
   domesticHearth(b, 0.1, cz + 0.8, footing, base, 0.2);
   b.cyl(0.16, 0.12, 0.2, 9, dark, { x: 0.1, y: base + 0.12, z: cz + 0.8 });
   b.group.name = 'moche_house';
+}
+
+/**
+ * The plainest Moche dwelling: one room of quincha (cane daubed with mud) with its cane frame in sight, a
+ * mat awning over the door, the hearth and one jar. Representative: cane walls leave little trace.
+ */
+function buildMocheQuincha(b: Builder, size: number): void {
+  const { footing, cane, wood, dark, earth, plaster } = mocheColors(b);
+  const w = size * 1.45;
+  const d = size * 1.15;
+  const h = 1.25;
+  const t = 0.12;
+  const z = -size * 0.2;
+  const daub = mixHex(plaster, earth, 0.45);
+  b.box(size * 1.9, 0.05, size * 1.65, mixHex(earth, '#c8b08a', 0.4), { y: 0.025, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, daub, undefined, { y: 0.05, z, door: 0.6, doorHead: 1.05 });
+  // The posts and the cane rails that hold the daub.
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      b.cyl(0.05, 0.06, h + 0.2, 6, wood, { x: (sx * w) / 2, y: (h + 0.2) / 2, z: z + (sz * d) / 2, tex: 'wood' });
+  for (const y of [0.45, 0.95]) for (const s of [-1, 1]) b.box(0.03, 0.05, d, cane, { x: s * (w / 2 + 0.02), y, z });
+  caneRoof(b, w + 0.1, d + 0.1, h + 0.1, cane, wood, 0, z);
+  // The awning on two forked posts, and the yard under it.
+  const front = z + d / 2;
+  b.box(w * 0.75, 0.05, 0.8, mixHex(cane, dark, 0.12), { y: h - 0.02, z: front + 0.42, rx: 0.12, tex: 'thatch' });
+  for (const s of [-1, 1])
+    b.cyl(0.035, 0.045, h - 0.08, 6, wood, { x: s * w * 0.34, y: (h - 0.08) / 2, z: front + 0.75, tex: 'wood' });
+  domesticHearth(b, w * 0.42, front + 0.55, footing, 0.05, 0.18);
+  domesticJar(b, -w * 0.4, front + 0.35, 0.18, 0.5, earth, 0.05);
+  b.group.name = 'moche_quincha';
+}
+
+/**
+ * The finest dwelling: the same compound with white-painted walls, a raised room at the back, a roofed store with
+ * its big jars, a bench and one hearth per family. Several families to a compound, rooms for storage (Chapdelaine
+ * 2011) and white paint on the most elaborate houses (Donnan, Dos Cabezas) are documented; the plan is representative.
+ */
+function buildMocheFineHouse(b: Builder, size: number): void {
+  const { adobe, red, footing, cane, wood, dark, earth, cream } = mocheColors(b);
+  const plaster = '#e8e0cf';
+  const w = size * 2.1;
+  const d = size * 1.85;
+  const h = 1.6;
+  const t = 0.24;
+  const base = 0.24;
+  b.box(w + 0.12, base + 0.02, d + 0.12, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door: 0.8, doorHead: 1.3 });
+  // The raised room at the back, higher than the walls, with its own roof.
+  const roomD = 1.25;
+  const cz = -d / 2 + t + roomD;
+  const xi = w / 2 - t;
+  b.box(2 * xi, 0.3, roomD, adobe, { y: base + 0.15, z: cz - roomD / 2, tex: undefined });
+  domesticRun(b, 'x', -xi, xi, cz, base + 0.3, h, 0.18, plaster, undefined, [[-w * 0.22, 0.55]], 1.1);
+  b.box(w, 0.36, roomD + t, plaster, { y: base + h + 0.16, z: cz - (roomD + t) / 2, tex: undefined });
+  caneRoof(b, w + 0.05, roomD + t + 0.1, base + h + 0.34, cane, wood, 0, cz - (roomD + t) / 2);
+  // The store on the east side: a low roof over the big jars.
+  const sx = xi - 0.5;
+  for (const [i, r] of [0.24, 0.2, 0.24].entries())
+    domesticJar(b, sx + 0.12, cz + 0.36 + i * 0.46, r, r * 2.6, earth, base, cream);
+  caneRoof(b, 0.95, 1.35, base + 1.3, cane, wood, sx + 0.05, cz + 0.8);
+  b.cyl(0.05, 0.06, 1.3, 6, wood, { x: sx - 0.4, y: base + 0.65, z: cz + 1.4, tex: 'wood' });
+  // The bench along the west wall with folded cloth, and the hearth.
+  b.box(0.46, 0.38, 1.3, plaster, { x: -xi + 0.23, y: base + 0.19, z: cz + 0.8, tex: undefined });
+  b.box(0.36, 0.1, 0.42, red, { x: -xi + 0.23, y: base + 0.43, z: cz + 0.6, tex: 'textile_moche' });
+  // One hearth per family: several in a compound are how excavators tell that more than one lived there.
+  for (const [hx, hz] of [
+    [-0.1, cz + 0.75],
+    [-0.62, d / 2 - 0.62],
+    [0.7, d / 2 - 0.55],
+  ] as const)
+    domesticHearth(b, hx, hz, footing, base, 0.18);
+  b.cyl(0.16, 0.12, 0.2, 9, dark, { x: -0.1, y: base + 0.12, z: cz + 0.75 });
+  b.group.name = 'moche_fine_house';
 }
 
 /**
@@ -5304,6 +5384,8 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       return true;
     case CivId.MOCHE:
       if (role === 'center') buildMocheCenter(b, 3.6);
+      else if (type === 'house_moche_quincha') buildMocheQuincha(b, 1.8);
+      else if (type === 'house_moche_fine') buildMocheFineHouse(b, 1.8);
       else if (role === 'house') buildMocheHouse(b, 1.8);
       else if (role === 'mill') buildMocheDepot(b, 1.9);
       else if (role === 'sawmill') buildMocheWorkshop(b, 1.9, 'textile');

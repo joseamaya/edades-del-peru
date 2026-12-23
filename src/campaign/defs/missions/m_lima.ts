@@ -336,7 +336,8 @@ export const mLima: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_obra',
-      title: 'Recibe el socorro de Contarhuacho, curaca de Huaylas',
+      title: 'Recibe el socorro de Contarhuacho: es la curaca de Huaylas',
+      reward: '12 guerreros de Huaylas',
     },
     // --- Act IV: the break-out ---
     {

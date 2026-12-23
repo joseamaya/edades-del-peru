@@ -112,3 +112,35 @@ test('skirmish has no intro', async ({ page }) => {
   const mission = await page.evaluate(() => (window as unknown as { game: any }).game.mission);
   expect(mission).toBeNull();
 });
+
+test('Moche waits for its title card, then flies over the known valley and settles close to its people', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await boot(page, '/?play=1&mission=m3_moche_recuay&seed=400&low=1');
+  const skip = page.locator('.ed-cine button.skip');
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await dismissBriefing(page);
+  const card = page.locator('.ed-mission-card');
+  await expect(card).toBeVisible();
+  const start = await target(page);
+  // Longer than the flight: under the card it must not have moved.
+  await page.waitForTimeout(5000);
+  const held = await target(page);
+  expect(Math.hypot(held.x - start.x, held.z - start.z)).toBeLessThan(0.5);
+  const known = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    return g.fow.isExplored(g.siteFocus.x, g.siteFocus.z);
+  });
+  expect(known).toBe(true);
+
+  await card.click();
+  await page.waitForFunction(() => !(window as unknown as { game: any }).game.isCinematicActive(), null, {
+    timeout: 15_000,
+  });
+  const end = await target(page);
+  const focus = await page.evaluate(() => (window as unknown as { game: any }).game.seatFocus(0));
+  expect(Math.hypot(end.x - focus.x, end.z - focus.z)).toBeLessThan(1.5);
+  expect(Math.hypot(end.x - start.x, end.z - start.z)).toBeGreaterThan(25);
+  expect(await page.evaluate(() => (window as unknown as { game: any }).game.camera.getZoom())).toBeCloseTo(60, 0);
+});

@@ -1534,6 +1534,7 @@ export class WorldViewDecor {
       const oz = opening.z * size;
       if (distance2D(ox, oz, x, z) <= OPENING_HOLD_RADIUS) return { x: ox, z: oz, height: site?.cameraHeight };
     }
+    if (site?.openingSeat) return { x, z, height: site.openingSeat.height };
     const lift = site?.framing === 'site-biased' && site.cameraHeight !== undefined ? 10 : 0;
     return { x, z, height: site?.cameraHeight === undefined ? undefined : site.cameraHeight + lift };
   }

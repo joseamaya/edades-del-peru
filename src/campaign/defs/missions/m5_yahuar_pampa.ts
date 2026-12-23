@@ -479,6 +479,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a1_carmenca',
       title: `Acto I · Cierra Carmenca: cubre los ${PIRCA_LINE.length} puntos marcados con pircas`,
+      reward: 'Un muro ante los chancas; abre la puerta y las alas',
     },
     {
       // A gap in the line with a gate: the Cusco forces sally and fall back in order.
@@ -492,6 +493,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a1_pircas',
       title: 'Acto I · Levanta una puerta en el hueco de la línea',
+      reward: 'Tus tropas salen sin abrir la línea; luego puedes adelantar el asalto',
     },
     {
       // Cieza (ch. XLV): deep holes in the approaches, covered on top. Nobody is recorded falling into them.
@@ -507,6 +509,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a1_carmenca',
       title: 'Acto I · Cava hoyos cubiertos ante Carmenca: mantén 3 obreros en la obra',
+      reward: 'Dañan a los chancas al llegar a Carmenca',
     },
     {
       id: 'a1_alas',
@@ -519,6 +522,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a1_pircas',
       title: 'Acto I · Alarga la línea: una pirca más en cada extremo',
+      reward: 'Un muro más largo ante los chancas',
     },
     {
       // Cieza (ch. XLV): land was offered to whoever came to be a citizen of Cusco.
@@ -530,7 +534,8 @@ export const m5YahuarPampa: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a1_carmenca',
-      title: 'Acto I · Ofrece tierras a quien venga: levanta 2 casas y llegarán defensores',
+      title: 'Acto I · Ofrece tierras a quien venga: levanta 2 casas',
+      reward: '8 defensores: 5 guerreros y 3 honderos',
     },
     {
       // The player who is ready does not wait for the clock.
@@ -544,7 +549,8 @@ export const m5YahuarPampa: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a1_acceso',
-      title: 'Acto I · ¿Listo? Reúne en Carmenca a Cusi Yupanqui y 9 más para no esperar',
+      title: 'Acto I · Adelanta el asalto: reúne en Carmenca a Cusi Yupanqui y 9 más si ya estás listo',
+      reward: 'El asalto empieza sin esperar el reloj',
     },
     {
       id: 'a1_inticancha',
@@ -552,6 +558,7 @@ export const m5YahuarPampa: MissionDef = {
       heritageIds: ['cusco_inticancha'],
       optional: true,
       title: 'Acto I · Visita la Inticancha, la casa del Sol',
+      reward: 'Solo historia: cómo era la casa del Sol',
     },
     // --- Act II: por cuatro partes (Sarmiento ch. XXVII) ---
     {
@@ -597,7 +604,7 @@ export const m5YahuarPampa: MissionDef = {
       radius: 26,
       hidden: true,
       requiresAll: ['obj_defend', 'a2_oeste', 'a2_sur'],
-      title: 'Acto II · Lleva a Cusi Yupanqui contra la imagen de Uscovilca, en la pampa del oeste',
+      title: 'Acto II · Carga contra la imagen de Uscovilca: lleva a Cusi Yupanqui a la pampa del oeste',
     },
     {
       id: 'a2_imagen',
@@ -621,7 +628,7 @@ export const m5YahuarPampa: MissionDef = {
       entityTag: 'cusi_yupanqui',
       hidden: true,
       requires: 'a2_imagen',
-      title: 'Acto III · Reúne al ejército con Cusi Yupanqui a la vista de Ichupampa',
+      title: 'Acto III · Reúne al ejército ante Ichupampa: Cusi Yupanqui debe ir con él',
     },
     {
       id: 'a3_reconocer',
@@ -632,6 +639,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a2_imagen',
       title: 'Acto III · Sube a la altura y mira dónde está cada sinchi',
+      reward: 'Descubres los dos cuerpos enemigos',
     },
     {
       // Sarmiento: Tomay Huaraca was already dead when Asto Huaraca fell. Beating him first breaks one body.
@@ -641,7 +649,8 @@ export const m5YahuarPampa: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a3_marcha',
-      title: 'Acto III · Vence antes a Tomay Huaraca: su ala huirá',
+      title: 'Acto III · Vence antes a Tomay Huaraca',
+      reward: 'Su ala huye del campo',
     },
     {
       id: 'obj_kill',
@@ -679,7 +688,7 @@ export const m5YahuarPampa: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'a3_ruta',
-      title: 'Acto IV · Lleva a Cusi Yupanqui con los despojos ante el inca Viracocha, en los cerros del norte',
+      title: 'Acto IV · Lleva los despojos al inca Viracocha: Cusi Yupanqui lo busca en los cerros del norte',
     },
     {
       id: 'a4_retorno',
@@ -689,7 +698,7 @@ export const m5YahuarPampa: MissionDef = {
       radius: 11,
       hidden: true,
       requires: 'a4_despojos',
-      title: 'Acto IV · Vuelve con Cusi Yupanqui a la casa del Sol; la retaguardia cubre el camino',
+      title: 'Acto IV · Vuelve con Cusi Yupanqui a la casa del Sol: la retaguardia cubre el camino',
     },
     {
       id: 'a4_borla',
@@ -738,7 +747,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a4_acopio',
       requiresAll: ['a4_deposito'],
-      title: 'Acto IV · Levanta los muros del recinto sobre la planta antigua',
+      title: 'Acto IV · Levanta los muros del recinto: siguen la planta antigua',
     },
     {
       id: 'a4_recintos',
@@ -761,6 +770,7 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       requires: 'a4_borla',
       title: 'Acto IV · Recorre la casa del Sol y el viejo pucará chanca',
+      reward: 'Solo historia: qué cambió con Pachacútec',
     },
     {
       // The last phase rises while the city gathers in the court: the close is not one more shift of works.
@@ -775,7 +785,7 @@ export const m5YahuarPampa: MissionDef = {
       raisesPhase: 'coricancha',
       hidden: true,
       requires: 'a4_recintos',
-      title: 'Acto IV · Reúne a la ciudad con Pachacútec en el patio y ve terminarse la casa del Sol',
+      title: 'Acto IV · Termina la casa del Sol: reúne a la ciudad con Pachacútec en el patio',
     },
     // Last on the list: the panel opens the first goal of the act, never a standing condition.
     { id: 'obj_cusi', kind: 'protect', entityTag: 'cusi_yupanqui', title: 'Mantén con vida a Cusi Yupanqui' },

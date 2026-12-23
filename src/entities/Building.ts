@@ -16,6 +16,7 @@ import {
   unitAvailableInPeriod,
   unitAvailableToCiv,
 } from '../model/defs/units';
+import type { ModelSpec } from '../model/defs/units';
 import type { EntityView } from './EntityView';
 import { allocId } from '../sim/ids';
 import { getTech, techAvailable } from '../model/defs/techs';
@@ -65,6 +66,8 @@ export class Building {
   /** Multiplier already folded into `foodAmount` (terrain + irrigation). */
   terrainYield = 1;
   isFarm = false;
+  /** Its own model, over the one of its kind and era (a dwelling that improved). Rebuilt on load. */
+  look?: ModelSpec;
   /** Mission tag (for objectives/triggers). */
   tag?: string;
   private smokeTimer = cosmeticRandom() * 1.5;

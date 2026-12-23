@@ -448,6 +448,11 @@ export interface AuthoredSiteDef {
   anchor: { x: number; z: number };
   /** Opening/intro camera height. */
   cameraHeight: number;
+  /**
+   * How play opens over the player's people: the height the camera settles at (instead of cameraHeight plus
+   * the framing's lift) and the seconds of the flight from the site, which waits for the title card to close.
+   */
+  openingSeat?: { height: number; flightSeconds: number };
   /** Height of the opening hold (cave/title) before the flight to the base; defaults to cameraHeight. */
   openingHeight?: number;
   /** Frame the base alone or the midpoint between base and site. */
@@ -907,6 +912,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     origin: mochePoint({ x: 119, z: 73 }),
     anchor: mochePoint({ x: 123, z: 81 }),
     cameraHeight: mocheLength(68),
+    // The stretched composition height shows 60 % of the valley with 11 px people; play starts close enough
+    // to read the families at work, and the wheel still pulls out to the whole valley.
+    openingSeat: { height: 60, flightSeconds: 4.5 },
     framing: 'site-biased',
     heightField: {
       size: MOCHE_HEIGHTMAP_SIZE,

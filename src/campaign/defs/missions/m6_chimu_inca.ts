@@ -296,6 +296,7 @@ export const m6ChimuInca: MissionDef = {
       entityTag: 'chan_chan',
       optional: true,
       title: 'Toma Chan Chan si resiste',
+      reward: 'El enemigo pierde su centro',
     },
     // --- Act IV: the Inca order on the north coast (Cieza, Señorío ch. LVIII; Mackey 2010) ---
     {
@@ -310,7 +311,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 22,
       hidden: true,
       requires: 'obj_rendicion',
-      title: 'Acto IV · Reúne 200 de bienes de prestigio para el Cusco, adonde parten los orfebres chimúes',
+      title: 'Acto IV · Reúne 200 de bienes de prestigio: los orfebres chimúes parten con ellos al Cusco',
     },
     {
       // The ground is laid out before the walls go up.
@@ -336,7 +337,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'a4_trazo',
-      title: 'Acto IV · Entrega 200 de adobes (piedra en el juego) para el centro inca',
+      title: 'Acto IV · Entrega 200 de adobes para el centro inca: en el juego son piedra',
     },
     {
       id: 'a4_obra',
@@ -359,6 +360,7 @@ export const m6ChimuInca: MissionDef = {
       hidden: true,
       requires: 'obj_rendicion',
       title: 'Acto IV · Recorre la ciudadela, el centro inca y el canal',
+      reward: 'Solo historia: la ciudad bajo el orden inca',
     },
   ],
   triggers: [

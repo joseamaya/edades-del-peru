@@ -36,19 +36,20 @@
   secundarias con compuerta propia, que comparten un caudal finito). Cuatro actos:
   1. **El valle y el agua**: abrir la compuerta principal y decidir qué sector riega primero, la comunidad (dos
      obreros más) o los adoberos (arcilla ya extraída). El otro espera hasta el acto III.
-  2. **Los constructores de adobe**: una partida recuay retiene una caravana en la ruta y una escolta prestada sube a
-     liberarla mientras los obreros trabajan; arcilla, barro y acopio; caen las lluvias de El Niño y hay que cubrir los
-     adobes y cerrar la compuerta a la vez. Lo que no se protege se pierde. Después, el relleno del Templo Viejo
-     y el Templo Nuevo al este.
-  3. **La ciudad de las huacas**: primer cuerpo de la Sol, viviendas, tres talleres en el orden que se quiera, la
-     acequia que esperaba y la cima de la Sol.
-  4. **La ruta de la sierra**: reunir la canasta de los talleres, formar la escolta, despejar la ruta, levantar el
-     puesto de trueque, defenderlo de dos partidas, mandar la caravana y renovar los frisos; después, la
-     transformación ambiental y social.
-  El combate se da **en la ruta y porque el jugador sube a ella**: ninguna partida recuay baja a las huacas.
+  2. **Los constructores de adobe**: la ciudad despierta y sus familias piden agua y comida. Una partida recuay
+     retiene una caravana en la ruta y una escolta sube a liberarla mientras los obreros acopian; caen las lluvias
+     de El Niño y hay que cubrir los adobes y cerrar la compuerta a la vez, pero sin agua la ciudad pasa sed.
+     Después, el cierre del Templo Viejo y el Templo Nuevo al este.
+  3. **La ciudad de las huacas**: dieciséis familias que vivan bien, tres talleres que producen solos, una plaza de
+     intercambio en cada extremo de la ruta y la Huaca del Sol. Las partidas asaltan el puesto hasta que el jugador
+     compra el paso con vasijas y textiles o asalta su campamento en la quebrada.
+  4. **La ruta de la sierra**: la batalla por el puesto y la renovación de los frisos con la comunidad en la plaza;
+     después, la transformación ambiental y social.
+  El combate se da **en la ruta y su quebrada**: ninguna partida recuay baja a las huacas.
 - **Lo que añade el juego** (dicho en pantalla o aquí): una sola tormenta resume años de clima adverso; el
-  turno de agua, sus recompensas y las pérdidas de la lluvia; la caravana retenida, las tres partidas recuay y la tregua que cierra el
-  combate; la compresión que acerca la frontera de Santa y Nepeña.
+  turno de agua, sus recompensas y las pérdidas de la lluvia; el bienestar de la ciudad, sus cifras y la gente
+  que llega o se va; la caravana retenida, el pacto con guerreros recuay, el campamento, los asaltos al puesto, la
+  batalla y la tregua que cierra el combate; la compresión que acerca la frontera de Santa y Nepeña.
 - **Secuencia de las huacas**: el Templo Viejo de la Luna está en uso al inicio; el relleno lo cubre y el
   Templo Nuevo se levanta **al este**, en la misma ladera del Cerro Blanco, tras el episodio climático de
   c. 600 d.C. (Uceda y Morales 2010). La Huaca del Sol tiene sus propios turnos de ampliación. Los adobes
@@ -74,19 +75,24 @@
 | Combate cuerpo a cuerpo y captura de vencidos en la iconografía moche | Documentado (imágenes) | Lau 2004 (_CAJ_); Bourget 2016 |
 | Personas sacrificadas en la Huaca de la Luna, leídas como cautivos de guerra | Documentado el hallazgo; la lectura es de Bourget y otros autores | Bourget 2016 (Plaza 3A) |
 | Que esos sacrificios respondieran a El Niño | Debatido; el juego no lo afirma ni los representa | Bourget 2016 y análisis posteriores de la estratigrafía de la plaza |
-| Tregua entre moches y recuay en la ruta | Escena del juego | Este dossier |
+| Pacto, batalla y tregua entre moches y recuay en la ruta | Escena del juego | Este dossier |
 | Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
 | Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas | Uceda y Morales 2010; Chapdelaine 2011 |
 | Techos de caña y estera sobre vigas en la costa, no de paja de puna | Inferido (material costeño; los techos no se conservan) | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
+| Varias familias en un mismo conjunto de adobe del núcleo urbano, con talleres y cuartos de almacén | Documentado; no hay una cifra de familias por conjunto: una, dos y tres son números del juego | Chapdelaine 2011 («occupied by several families»); Van Gijseghem 2001 |
+| Mejor construcción, hogares más grandes y ocupación más larga van juntos en las residencias | Documentado (análisis de materiales y superposición); que una casa «mejore» en segundos es del juego | Van Gijseghem 2001 |
+| Quiénes formaban esos grupos: linajes, gremios de artesanos o ambos | Debatido; el juego solo dice «familias» | Van Gijseghem 2001; Chapdelaine |
+| Casas sencillas de caña embarrada (quincha) con piso de tierra | Documentado en Dos Cabezas (valle de Jequetepeque); en la ciudad de las huacas lo excavado es de adobe, y ponerlas allí es inferencia | Donnan, Dos Cabezas; Chapdelaine 2011 |
+| Muros de adobe enlucidos y a menudo pintados de blanco en las casas más elaboradas | Documentado en Dos Cabezas; en la ciudad de las huacas, representativo | Donnan, Dos Cabezas |
 | Almacenes en cuartos de los conjuntos y, en el Moche tardío, en Pampa Grande | Documentado; forma del juego representativa | Shimada; el Depósito no copia el bloque de celdas chimú |
 | Intercambio de élite (metal, cerámica, textiles) | Documentado | Piezas y redes de intercambio |
-| La canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
+| El bienestar de la ciudad, la canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
 | Nombres de gobernantes moche o recuay | No se conocen; no se inventan | Silencio de las fuentes |
 | Los actos, las partidas recuay y la Plaza de intercambio | Abstracción jugable sobre el conflicto y la organización atestiguados | Este dossier y `docs/design/moche-model-mission.md` |
 
 ## Arquitectura doméstica
 
-La **Vivienda** es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. Ninguno es una huaca en miniatura.
+La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La primera es una casa de quincha de un cuarto con ramada. La más fina lleva los muros pintados de blanco, un cuarto elevado al fondo y un almacén techado con tinajas. Hay un fogón por familia, porque varios fogones en un conjunto son indicio de que vivía allí más de una (lectura de Van Gijseghem conocida por reseñas; el artículo completo no se ha consultado). La intermedia es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. Ninguno es una huaca en miniatura.
 
 ## Fuentes
 
@@ -96,6 +102,8 @@ La **Vivienda** es un conjunto de adobe enlucido sobre cimiento de canto rodado:
 - Wilson, D. J. (1988). _Prehispanic Settlement Patterns in the Lower Santa Valley, Peru_. Washington: Smithsonian.
 - Chapdelaine, C. (2011). «Recent Advances in Moche Archaeology». _Journal of Archaeological Research_ 19(2): 191–231.
 - Castillo, L. J. y Donnan, C. B. (1994). «Los mochicas del norte y los mochicas del sur». En _Vicús_. Lima: BCP.
+- Van Gijseghem, H. (2001). «Household and Family at Moche, Peru: An Analysis of Building and Residence Patterns in a Prehispanic Urban Center». _Latin American Antiquity_ 12(3): 257–273. Consultado el resumen.
+- Donnan, C. B. (2007). _Moche Tombs at Dos Cabezas_. Los Ángeles: Cotsen Institute of Archaeology, UCLA. <https://escholarship.org/uc/item/7mm1c87g>.
 - Uceda, S. y Morales, R. (eds.) (2010). _Moche: pasado y presente_. Trujillo: PHVM / UNT.
 - Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». _American Antiquity_ 40(2): 196–203.
 - Billman, B. R. (1996). _The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru_. Tesis doctoral, UC Santa Barbara.
