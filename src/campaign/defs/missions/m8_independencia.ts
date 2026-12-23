@@ -266,7 +266,7 @@ export const m8Independencia: MissionDef = {
       heritageId: 'rancas_viveres',
       pos: VIVERES,
       radius: 12,
-      title: 'Acto I · Lleva 400 de comida a las raciones del Ejército Unido',
+      title: 'Acto I · Lleva 400 de comida: son las raciones del Ejército Unido',
     },
     {
       id: 'a1_revista',
@@ -309,7 +309,7 @@ export const m8Independencia: MissionDef = {
       radius: independenceLength(8),
       hidden: true,
       requires: 'obj_junin',
-      title: 'Acto III · Marcha a la pampa de Ayacucho con el ejército patriota',
+      title: 'Acto III · Marcha a la pampa de Ayacucho: lleva al ejército patriota',
     },
     {
       id: 'a3_lena',
@@ -346,7 +346,7 @@ export const m8Independencia: MissionDef = {
       time: 180,
       hidden: true,
       requires: 'a3_vivac',
-      title: 'Acto IV · Resiste en la pampa de Ayacucho hasta la capitulación realista',
+      title: 'Acto IV · Resiste en la pampa de Ayacucho: aguanta hasta la capitulación realista',
     },
     {
       id: 'obj_kill',
@@ -355,6 +355,7 @@ export const m8Independencia: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Contraataca y toma el campamento realista',
+      reward: 'El enemigo pierde su centro',
     },
   ],
   triggers: [

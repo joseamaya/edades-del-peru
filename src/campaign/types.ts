@@ -370,7 +370,10 @@ export interface MissionGoal {
 export interface ObjectiveDef {
   id: string;
   kind: ObjectiveKind;
+  /** «Acto N · Goal: how to do it»: the panel and the banner show the goal, and the open row adds the how. */
   title: string;
+  /** Optional goals: what meeting it gives (or saves), stated in the panel. Say so when it is only history. */
+  reward?: string;
   count?: number;
   /**
    * `build`: count only buildings finished after the objective activates («one more house»), not those

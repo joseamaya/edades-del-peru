@@ -295,7 +295,7 @@ export const m2Chavin: MissionDef = {
       kind: 'reach',
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: chavinLength(16),
-      title: 'Acto I · Explora la terraza ceremonial y la confluencia de los ríos',
+      title: 'Acto I · Explora la terraza ceremonial: está en la confluencia de los ríos',
     },
     {
       id: 'a1_deposito',
@@ -311,7 +311,7 @@ export const m2Chavin: MissionDef = {
       pos: { dx: CHAVIN_QUARRY_LOCAL_AT.x, dz: CHAVIN_QUARRY_LOCAL_AT.z },
       radius: 20,
       hidden: true,
-      title: 'Acto I · Localiza la cantera de piedra en la ladera occidental',
+      title: 'Acto I · Localiza la cantera de piedra: está en la ladera occidental',
     },
     {
       id: 'a1_acopio',
@@ -343,6 +343,7 @@ export const m2Chavin: MissionDef = {
       requires: 'a1_monticulo',
       inspectRadius: chavinLength(10),
       title: 'Acto I · Recorre la galería del primer montículo',
+      reward: 'Solo historia: para qué servían las galerías',
     },
     // --- Act II: the U-shaped expansion and the water (Expansion, Consolidation) ---
     {
@@ -370,7 +371,7 @@ export const m2Chavin: MissionDef = {
       id: 'a2_canal',
       kind: 'canal_open',
       hidden: true,
-      title: 'Acto II · Abre la compuerta de drenaje antes de continuar la obra',
+      title: 'Acto II · Abre la compuerta de drenaje: la obra no sigue sin ella',
     },
     {
       id: 'a2_galeria',
@@ -449,6 +450,7 @@ export const m2Chavin: MissionDef = {
       requires: 'a3_plaza',
       optional: true,
       title: 'Acto III · Recibe a los primeros visitantes en la plaza',
+      reward: '2 caravanas para tu comunidad',
     },
     {
       id: 'a3_portada',
@@ -462,7 +464,7 @@ export const m2Chavin: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'chavin_edificio_a', label: '🏗️ Levantar la Portada' },
       raisesPhase: 'black_white',
-      title: 'Acto III · Levanta la Portada de las Falcónidas y la Plaza Mayor',
+      title: 'Acto III · Levanta la Portada de las Falcónidas: con ella, la Plaza Mayor',
     },
     {
       id: 'a3_agua',
@@ -485,7 +487,7 @@ export const m2Chavin: MissionDef = {
       unitKind: UnitKind.WORKER,
       leadKind: UnitKind.PRIEST,
       hidden: true,
-      title: 'Acto III · Desciende a la Galería del Lanzón con un especialista ritual',
+      title: 'Acto III · Desciende a la Galería del Lanzón: lleva a un especialista ritual',
     },
     {
       id: 'a3_gran_peregrinacion',
@@ -533,7 +535,7 @@ export const m2Chavin: MissionDef = {
       pos: { ref: 'site', dx: chavinLength(34), dz: chavinLength(10) },
       radius: chavinLength(16),
       hidden: true,
-      title: 'Acto IV · Levanta las ramadas de intercambio al este del templo',
+      title: 'Acto IV · Levanta las ramadas de intercambio: van al este del templo',
     },
     {
       id: 'a4_feria',
@@ -561,7 +563,8 @@ export const m2Chavin: MissionDef = {
       radius: chavinLength(14),
       hidden: true,
       optional: true,
-      title: 'Acto IV · Ofrenda de bienes exóticos al templo (opcional)',
+      title: 'Acto IV · Ofrenda bienes exóticos al templo',
+      reward: 'Solo historia: qué ofrendas llegaban al templo',
     },
     {
       id: 'a4_recorrido',
@@ -577,7 +580,8 @@ export const m2Chavin: MissionDef = {
       // A tour of the centre is flavour, not a gate: the ending must not depend on clicking five cards.
       optional: true,
       inspectRadius: chavinLength(10),
-      title: 'Acto IV · Recorre las obras del centro ceremonial (opcional)',
+      title: 'Acto IV · Recorre las obras del centro ceremonial',
+      reward: 'Solo historia: cómo creció el templo',
     },
     {
       id: 'a4_mantenimiento',

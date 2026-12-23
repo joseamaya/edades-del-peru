@@ -380,6 +380,7 @@ export const m7TupacAmaru: MissionDef = {
       entityTag: 'micaela_bastidas',
       optional: true,
       title: 'Protege a Micaela Bastidas',
+      reward: 'Si cae, la misión sigue sin ella',
     },
   ],
   triggers: [

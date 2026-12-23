@@ -272,7 +272,8 @@ export const mMiraflores: MissionDef = {
       pos: { dx: 192, dz: 190 },
       radius: 14,
       optional: true,
-      title: 'Acto I · Refuerza un cuarto reducto si te quedan madera y plata',
+      title: 'Acto I · Refuerza un cuarto reducto: solo si te quedan madera y plata',
+      reward: 'Un reducto más para sostener la línea',
     },
     {
       id: 'a2_fajina',
@@ -325,7 +326,7 @@ export const mMiraflores: MissionDef = {
       radius: 9,
       hidden: true,
       requires: 'a3_linea',
-      title: 'Acto IV · Lleva 500 de comida a la ambulancia del camino de Lima',
+      title: 'Acto IV · Lleva 500 de comida a la ambulancia: está en el camino de Lima',
     },
     {
       id: 'a4_ambulancia',

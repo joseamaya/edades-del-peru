@@ -336,7 +336,7 @@ export const mVilcabamba: MissionDef = {
       stockpile: { stone: 250, wood: 40 },
       pos: { dx: VILCABAMBA_QUARRY_CENTER.x, dz: VILCABAMBA_QUARRY_CENTER.z },
       radius: VILCABAMBA_QUARRY_RADIUS,
-      title: 'Acto I · Reúne 250 de piedra y 40 de madera en el depósito de la corte',
+      title: 'Acto I · Reúne 250 de piedra y 40 de madera: se guardan en el depósito de la corte',
     },
     {
       id: 'a1_galgas_obras',
@@ -390,7 +390,7 @@ export const mVilcabamba: MissionDef = {
       unitKind: UnitKind.WORKER,
       time: 4,
       hidden: true,
-      title: 'Acto II · Suelta las galgas cuando la columna esté bajo la cresta',
+      title: 'Acto II · Suelta las galgas: espera a que la columna esté bajo la cresta',
     },
     {
       id: 'a2_cresta',
@@ -404,6 +404,7 @@ export const mVilcabamba: MissionDef = {
       hidden: true,
       requires: 'a1_galgas',
       title: 'Acto II · Mantén dos honderos en la cresta y castiga la subida',
+      reward: '2 honderos más',
     },
     {
       id: 'a2_ruta',
@@ -416,6 +417,7 @@ export const mVilcabamba: MissionDef = {
       hidden: true,
       requires: 'a1_galgas',
       title: 'Acto II · Defiende el vado que une el pucará con el campamento',
+      reward: '2 guerreros más',
     },
     {
       id: 'a2_huayna',
@@ -428,7 +430,7 @@ export const mVilcabamba: MissionDef = {
       clearRadius: 20,
       hidden: true,
       requiresAll: ['a2_acceso', 'a2_soltar'],
-      title: 'Acto II · Defiende el pucará y despeja el recinto bajo el asalto',
+      title: 'Acto II · Defiende el pucará: despeja el recinto bajo el asalto',
     },
     {
       id: 'a2_repliegue',
@@ -450,7 +452,7 @@ export const mVilcabamba: MissionDef = {
       radius: 20,
       hidden: true,
       requires: 'a2_repliegue',
-      title: 'Acto III · Guarda 360 de comida y 80 de madera en el depósito para la carga',
+      title: 'Acto III · Guarda 360 de comida y 80 de madera: son la carga de la huida',
     },
     {
       id: 'a3_fardos_obras',
@@ -492,6 +494,7 @@ export const mVilcabamba: MissionDef = {
       hidden: true,
       requires: 'a2_repliegue',
       title: 'Acto III · Abre los senderos de la selva hacia el bajo Urubamba',
+      reward: '80 de comida y 60 de madera',
     },
     {
       id: 'a3_evacua',
@@ -529,6 +532,7 @@ export const mVilcabamba: MissionDef = {
       hidden: true,
       requires: 'a3_evacua',
       title: 'Acto IV · Cubre la retaguardia en el paso estrecho',
+      reward: 'La persecución se detiene',
     },
     {
       id: 'a4_reagrupa',
@@ -560,6 +564,7 @@ export const mVilcabamba: MissionDef = {
       // costs the rear-guard reinforcement his presence rallies, not the court.
       optional: true,
       title: 'Protege al capitán Curi Paucar',
+      reward: 'Si llega vivo al vado, reúne a 3 guerreros',
     },
   ],
   triggers: [

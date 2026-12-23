@@ -250,7 +250,7 @@ export const m9GuerraPacifico: MissionDef = {
       id: 'obj_puerto',
       kind: 'protect',
       entityTag: 'puerto',
-      title: 'Sostén la defensa del fuerte y el puerto hasta el asalto final',
+      title: 'Sostén el fuerte y el puerto: aguanta hasta el asalto final',
     },
     {
       id: 'a1_parlamento',
@@ -281,7 +281,7 @@ export const m9GuerraPacifico: MissionDef = {
       radius: aricaLength(9),
       hidden: true,
       requires: 'a1_minas',
-      title: 'Acto I · Lleva 300 de sacos y piedra a los parapetos de los fuertes del Este',
+      title: 'Acto I · Lleva 300 de sacos y piedra: son para los parapetos de los fuertes del Este',
     },
     {
       id: 'a1_fuertes',
@@ -305,6 +305,7 @@ export const m9GuerraPacifico: MissionDef = {
       radius: aricaLength(18),
       optional: true,
       title: 'Acto I · Reconoce la batería de la terraza',
+      reward: 'Solo historia: cómo se defendía el Morro',
     },
     {
       id: 'a2_bombardeo',

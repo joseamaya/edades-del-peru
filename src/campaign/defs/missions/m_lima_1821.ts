@@ -322,7 +322,7 @@ export const mLima1821: MissionDef = {
       radius: 12,
       hidden: true,
       requires: 'a2_plaza',
-      title: 'Acto III · Lleva 300 de tierra y fajinas a la batería frente al Callao',
+      title: 'Acto III · Lleva 300 de tierra y fajinas: son para la batería frente al Callao',
     },
     {
       id: 'a3_bateria',
@@ -347,7 +347,7 @@ export const mLima1821: MissionDef = {
       minUnits: 6,
       hidden: true,
       requires: 'a3_bateria',
-      title: 'Acto IV · Sostén la línea de sitio mientras pasa Canterac, hasta la capitulación',
+      title: 'Acto IV · Sostén la línea de sitio: Canterac pasa cerca; aguanta hasta la capitulación',
     },
   ],
   triggers: [

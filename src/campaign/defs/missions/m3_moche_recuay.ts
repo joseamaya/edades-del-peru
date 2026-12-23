@@ -490,7 +490,7 @@ export const m3MocheRecuay: MissionDef = {
       radius: mocheLength(14),
       group: 'a1_campos',
       hidden: true,
-      title: 'Acto I · Siembra tres chacras regadas junto a la acequia de la comunidad',
+      title: 'Acto I · Siembra tres chacras regadas: van junto a la acequia de la comunidad',
     },
     {
       id: 'a1_campos_ciudad',
@@ -501,7 +501,7 @@ export const m3MocheRecuay: MissionDef = {
       radius: mocheLength(16),
       group: 'a1_campos',
       hidden: true,
-      title: 'Acto I · Siembra tres chacras regadas junto a la acequia de los adoberos',
+      title: 'Acto I · Siembra tres chacras regadas: van junto a la acequia de los adoberos',
     },
     {
       id: 'a1_deposito',
@@ -510,7 +510,7 @@ export const m3MocheRecuay: MissionDef = {
       count: 1,
       hidden: true,
       requires: 'a1_campos_comunidad',
-      title: 'Acto I · Construye un Depósito para guardar la cosecha y los adobes',
+      title: 'Acto I · Construye un Depósito: guardará la cosecha y los adobes',
     },
     // --- Act II: the city wakes, the adobe makers and the rain ---
     {
@@ -524,7 +524,7 @@ export const m3MocheRecuay: MissionDef = {
       clearEnemies: true,
       hidden: true,
       requires: 'a1_deposito',
-      title: 'Acto II · Sube con la escolta y libera la caravana detenida en la ruta de la sierra',
+      title: 'Acto II · Libera la caravana detenida: sube con la escolta por la ruta de la sierra',
     },
     {
       id: 'a2_acopio',
@@ -534,7 +534,7 @@ export const m3MocheRecuay: MissionDef = {
       radius: MOCHE_CLAY_RADIUS,
       hidden: true,
       requires: 'a1_deposito',
-      title: 'Acto II · Reúne arcilla para los adobes, madera y comida: la obra de la Luna espera',
+      title: 'Acto II · Reúne materiales para la obra de la Luna: arcilla para los adobes, madera y comida',
     },
     {
       // The storm's clock. Its end clears the sky and settles what was saved and what was lost.
@@ -558,7 +558,8 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_acopio',
-      title: 'Acto II · Cubre con esteras los adobes del tendal antes de que la lluvia los deshaga',
+      title: 'Acto II · Cubre los adobes con esteras: la lluvia llega al tendal',
+      reward: 'No pierdes 100 de arcilla y 20 de madera',
     },
     {
       id: 'a2_compuerta',
@@ -569,7 +570,8 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_acopio',
-      title: 'Acto II · Cierra la compuerta del canal antes de que la crecida arrase las chacras',
+      title: 'Acto II · Cierra la compuerta del canal: viene la crecida',
+      reward: 'No pierdes dos chacras',
     },
     {
       // One long turn: the Templo Viejo is filled as it starts (`t_relleno`) and the new one rises with it.
@@ -584,7 +586,7 @@ export const m3MocheRecuay: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'moche_huaca_luna', label: '🏗️ Iniciar construcción' },
       raisesPhase: 'new_temple',
-      title: 'Acto II · Cierra el Templo Viejo de la Luna con adobes y levanta el Nuevo al este',
+      title: 'Acto II · Levanta el Templo Nuevo de la Luna: cierra el Viejo con adobes; el Nuevo se alza al este',
     },
     // --- Act III: the city of the huacas and its road ---
     {
@@ -640,7 +642,7 @@ export const m3MocheRecuay: MissionDef = {
       group: 'a3_paso',
       hidden: true,
       requires: 'a3_ruta',
-      title: 'Acto III · Asalta el campamento de la quebrada, de donde salen las partidas: guarda mineral',
+      title: 'Acto III · Asalta el campamento de la quebrada: de allí salen las partidas, y guarda mineral',
     },
     {
       id: 'a3_sol_cuerpo',
@@ -682,7 +684,8 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_luna_nuevo',
-      title: 'Acto III · Abre la acequia de la ciudad, que esperaba su turno: más tierra con riego',
+      title: 'Acto III · Abre la acequia de la ciudad: le llegó su turno de agua',
+      reward: 'Más tierra con riego',
     },
     {
       id: 'a3_acequia_comunidad',
@@ -693,7 +696,8 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_luna_nuevo',
-      title: 'Acto III · Abre la acequia de la comunidad, que esperaba su turno: más tierra con riego',
+      title: 'Acto III · Abre la acequia de la comunidad: le llegó su turno de agua',
+      reward: 'Más tierra con riego',
     },
     {
       id: 'a3_metalurgia',
@@ -702,7 +706,8 @@ export const m3MocheRecuay: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a2_luna_nuevo',
-      title: 'Acto III · Aprende la metalurgia moche en el Taller metalúrgico: tus guerreros golpean más fuerte',
+      title: 'Acto III · Aprende la metalurgia moche: investígala en el Taller metalúrgico',
+      reward: '+10% de ataque a tus unidades',
     },
     // --- Act IV: the battle for the road and the feast ---
     {
@@ -721,7 +726,7 @@ export const m3MocheRecuay: MissionDef = {
       routCounts: true,
       hidden: true,
       requires: 'a4_vispera',
-      title: 'Acto IV · Vence a la hueste recuay en la ruta de la sierra',
+      title: 'Acto IV · Vence a la hueste recuay: baja por la ruta de la sierra',
     },
     {
       id: 'a4_renovacion',
@@ -753,7 +758,8 @@ export const m3MocheRecuay: MissionDef = {
       kind: 'inspect',
       heritageIds: ['moche_huaca_luna'],
       optional: true,
-      title: 'Acto I · Visita la Huaca de la Luna, el templo principal del valle',
+      title: 'Acto I · Visita la Huaca de la Luna: es el templo principal del valle',
+      reward: 'Solo historia: cómo era el templo por dentro',
     },
   ],
   triggers: [

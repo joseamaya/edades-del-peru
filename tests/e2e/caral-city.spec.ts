@@ -284,7 +284,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await advance('a1_pesca');
   await expect(objectives).toContainText('Levanta una vivienda más en Áspero');
   await advance('a1_vivienda');
-  await expect(objectives).toContainText('Reúne caña y comida para la cuadrilla que ampliará la Huaca');
+  await expect(objectives).toContainText('Reúne caña y comida');
   await advance('a1_huaca_acopio');
   await advance('a1_huaca_obra');
   await expect(objectives).toContainText('Remonta el río Supe');
@@ -302,7 +302,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(objectives).toContainText('excedente de 500');
   await advance('a2_excedente');
   await expect(objectives.locator('h4 .act')).toHaveText('Acto III');
-  await expect(objectives).toContainText('Reúne piedra, caña y fibra, y comida en el depósito comunal');
+  await expect(objectives).toContainText('Reúne piedra, caña y fibra, y comida');
   await expect(objectives).toContainText('Piedra en el depósito: 0/');
   // The tour waits for the walls: five complexes do not stand yet.
   await expect(objectives).not.toContainText('0/6');

@@ -249,7 +249,7 @@ export const mRealFelipe: MissionDef = {
       heritageId: 'bellavista_bateria',
       pos: REAR_A,
       radius: 12,
-      title: 'Acto I · Lleva 400 de tierra y fajinas a la batería de Bellavista',
+      title: 'Acto I · Lleva 400 de tierra y fajinas: son para la batería de Bellavista',
     },
     {
       id: 'a1_bateria',
@@ -276,7 +276,7 @@ export const mRealFelipe: MissionDef = {
       hidden: true,
       requires: 'a1_bateria',
       // The blockade itself was naval (Guise, Blanco Encalada, Illingworth): the land guns cover the beach.
-      title: 'Acto II · Cubre la playa con la artillería para que la escuadra mantenga el bloqueo',
+      title: 'Acto II · Cubre la playa con la artillería: así la escuadra mantiene el bloqueo',
     },
     // --- Act III: the advanced battery under the sorties ---
     {
@@ -303,7 +303,7 @@ export const mRealFelipe: MissionDef = {
       afterPhase: 'bateria_b',
       hidden: true,
       requires: 'a3_piedra',
-      title: 'Acto III · Levanta la batería avanzada bajo las salidas de Rodil',
+      title: 'Acto III · Levanta la batería avanzada: Rodil hará salidas',
     },
     // --- Act IV: the capitulation ---
     {
@@ -316,7 +316,7 @@ export const mRealFelipe: MissionDef = {
       consume: { resource: 'food', perSecond: 5 },
       hidden: true,
       requires: 'a3_bateria',
-      title: 'Acto IV · Mantén el cerco hasta la capitulación del Real Felipe',
+      title: 'Acto IV · Mantén el cerco del Real Felipe: aguanta hasta la capitulación',
     },
     {
       id: 'a4_salom',

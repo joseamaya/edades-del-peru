@@ -423,7 +423,8 @@ export const m4Wari: MissionDef = {
       kind: 'inspect',
       heritageIds: ['wari_conchopata_d'],
       optional: true,
-      title: 'Acto I · Visita el templo en D de Conchopata (opcional)',
+      title: 'Acto I · Visita el templo en D de Conchopata',
+      reward: 'Solo historia: qué se hacía en el templo en D',
     },
     // --- Act II: the capital ---
     {
@@ -501,7 +502,8 @@ export const m4Wari: MissionDef = {
       raisesBuild: 'wari_cheqo_wasi',
       optional: true,
       hidden: true,
-      title: 'Acto II · Acondiciona las cámaras de Cheqo Wasi (opcional)',
+      title: 'Acto II · Acondiciona las cámaras de Cheqo Wasi',
+      reward: 'Las cámaras quedan en pie en tu capital',
     },
     {
       id: 'a2_viviendas',
@@ -534,7 +536,8 @@ export const m4Wari: MissionDef = {
       optional: true,
       hidden: true,
       inspectRadius: 10,
-      title: 'Acto II · Recorre Cheqo Wasi, los grandes recintos y los muros pintados (opcional)',
+      title: 'Acto II · Recorre la capital: Cheqo Wasi, los grandes recintos y los muros pintados',
+      reward: 'Solo historia: cómo era la capital wari',
     },
     // --- Act III: the territorial network ---
     {
@@ -586,7 +589,7 @@ export const m4Wari: MissionDef = {
       fromRadius: wariLength(16),
       requires: 'a3_deposito_a',
       hidden: true,
-      title: 'Acto III · Lleva comida al centro del sur desde el norte (dos caravanas)',
+      title: 'Acto III · Lleva comida al centro del sur: dos caravanas desde el norte',
     },
     {
       id: 'a3_abasto_b',
@@ -600,7 +603,7 @@ export const m4Wari: MissionDef = {
       fromRadius: wariLength(16),
       requires: 'a3_deposito_b',
       hidden: true,
-      title: 'Acto III · Lleva piedra al centro del norte desde el sur (una caravana)',
+      title: 'Acto III · Lleva piedra al centro del norte: una caravana desde el sur',
     },
     {
       id: 'a3_quipus',
@@ -608,7 +611,8 @@ export const m4Wari: MissionDef = {
       tech: 'quipus_watchers',
       optional: true,
       hidden: true,
-      title: 'Acto III · Desarrolla la administración con quipus (opcional)',
+      title: 'Acto III · Desarrolla la administración con quipus',
+      reward: 'Tus unidades y edificios ven más lejos; abre el tercer centro',
     },
     {
       id: 'a3_mantener',
@@ -629,7 +633,8 @@ export const m4Wari: MissionDef = {
       tech: 'irrigation_canal',
       optional: true,
       hidden: true,
-      title: 'Acto III · Investiga los canales de regadío contra la sequía (opcional)',
+      title: 'Acto III · Investiga los canales de regadío: ayudan contra la sequía',
+      reward: '+15% de recolección de comida',
     },
     {
       id: 'bonus_red',
@@ -642,7 +647,8 @@ export const m4Wari: MissionDef = {
       requires: 'a3_quipus',
       optional: true,
       hidden: true,
-      title: 'Amplía la red con un tercer centro (opcional)',
+      title: 'Amplía la red con un tercer centro',
+      reward: 'Otra plaza para tus caravanas',
     },
     {
       id: 'bonus_sostener',
@@ -654,7 +660,8 @@ export const m4Wari: MissionDef = {
       amount: 40,
       optional: true,
       hidden: true,
-      title: 'Abastece el tercer centro con dos caravanas (opcional)',
+      title: 'Abastece el tercer centro: dos caravanas',
+      reward: 'Solo historia: una red wari de tres centros',
     },
     // --- Act IV: Cerro Baúl ---
     {
@@ -716,7 +723,8 @@ export const m4Wari: MissionDef = {
       optional: true,
       hidden: true,
       inspectRadius: 12,
-      title: 'Acto IV · Recorre el enclave y el sector tiahuanaco (opcional)',
+      title: 'Acto IV · Recorre el enclave y el sector tiahuanaco',
+      reward: 'Solo historia: cómo convivían wari y tiahuanaco',
     },
   ],
   triggers: [

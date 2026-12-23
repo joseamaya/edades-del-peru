@@ -157,7 +157,7 @@ function caralComplexTurn(id: (typeof CARAL_COMPLEX_IDS)[number]) {
     awaitsCall: true,
     startsAt: { heritageId: id, label: '🏗️ Iniciar construcción' },
     raisesBuild: id,
-    title: `Acto III · Levanta ${CARAL_COMPLEX_NAMES[id]} con los obreros al pie de la obra`,
+    title: `Acto III · Levanta ${CARAL_COMPLEX_NAMES[id]}: mantén obreros al pie de la obra`,
   } as const;
 }
 
@@ -450,7 +450,7 @@ export const m1Caral: MissionDef = {
       pos: { ref: 'player', dx: 0, dz: 0 },
       radius: 30,
       hidden: true,
-      title: 'Acto I · Levanta una vivienda más en Áspero para las familias de pescadores',
+      title: 'Acto I · Levanta una vivienda más en Áspero: la usarán las familias de pescadores',
     },
     {
       id: 'a1_valle',
@@ -468,7 +468,7 @@ export const m1Caral: MissionDef = {
       kind: 'gather',
       stockpile: { wood: 60, food: 60 },
       hidden: true,
-      title: 'Acto I · Reúne caña y comida para la cuadrilla que ampliará la Huaca de los Ídolos',
+      title: 'Acto I · Reúne caña y comida: la cuadrilla ampliará la Huaca de los Ídolos',
     },
     {
       id: 'a1_huaca_obra',
@@ -485,7 +485,7 @@ export const m1Caral: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'aspero_huaca_idolos', label: '🏗️ Ampliar la huaca' },
       raisesPhase: 'terrace',
-      title: 'Acto I · Deja la ofrenda y levanta la nueva plataforma de la Huaca de los Ídolos',
+      title: 'Acto I · Amplía la Huaca de los Ídolos: deja la ofrenda y levanta la nueva plataforma',
     },
     // --- Act II: the Supe valley ---
     {
@@ -496,7 +496,7 @@ export const m1Caral: MissionDef = {
       pos: { ref: 'canal', dx: 0, dz: 0 },
       radius: 28,
       hidden: true,
-      title: 'Acto II · Prepara dos campos de algodón y zapallo junto al canal',
+      title: 'Acto II · Prepara dos campos junto al canal: algodón y zapallo',
     },
     {
       id: 'a2_canal',
@@ -517,7 +517,7 @@ export const m1Caral: MissionDef = {
       kind: 'research',
       tech: 'cotton_nets',
       hidden: true,
-      title: 'Acto II · Teje redes de algodón en el depósito comunal para los pescadores de Áspero',
+      title: 'Acto II · Teje redes de algodón: se aprenden en el depósito comunal, para los pescadores de Áspero',
     },
     // Lurihuasi, a collection point of the valley's surpluses (ZAC 2025): the coast's fish goes up and comes
     // back as cotton fibre. The communal store's merchants (Intercambio Interregional) make the round trips;
@@ -535,6 +535,7 @@ export const m1Caral: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Acto II · Envía comerciantes a Lurihuasi: pescado seco a cambio de fibra de algodón',
+      reward: 'Fibra de algodón a cambio de cada carga de pescado',
     },
     {
       id: 'a2_excedente',
@@ -556,7 +557,7 @@ export const m1Caral: MissionDef = {
       pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z },
       radius: CARAL_QUARRIES_RADIUS,
       hidden: true,
-      title: 'Acto III · Reúne piedra, caña y fibra, y comida en el depósito comunal para la obra',
+      title: 'Acto III · Reúne piedra, caña y fibra, y comida: la obra se surte del depósito comunal',
     },
     {
       id: 'a3_shicras',
@@ -585,7 +586,7 @@ export const m1Caral: MissionDef = {
       startsAt: { heritageId: 'caral_pyramid_mayor', label: '🏗️ Iniciar construcción' },
       // The first platform grows on the empty terrace while the crew works.
       raisesPhase: 'foundation',
-      title: 'Acto III · Inicia la obra en el emplazamiento de la Pirámide Mayor y prepara el terreno',
+      title: 'Acto III · Inicia la obra de la Pirámide Mayor: prepara el terreno en su emplazamiento',
     },
     {
       id: 'a3_obra_relleno',
@@ -614,7 +615,7 @@ export const m1Caral: MissionDef = {
       radius: CARAL_HOUSE_ZONE.rz + 4,
       countAnywhere: true,
       hidden: true,
-      title: 'Acto III · Construye un altar del fuego sagrado en el barrio de viviendas de Caral',
+      title: 'Acto III · Construye un altar del fuego sagrado: va en el barrio de viviendas de Caral',
     },
     {
       id: 'a3_entierro',
@@ -650,7 +651,7 @@ export const m1Caral: MissionDef = {
       pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
       radius: CARAL_HOUSE_ZONE.rz + 4,
       hidden: true,
-      title: `Acto III · Levanta ${CARAL_CITY_HOUSES} viviendas en la periferia de Caral para las familias que llegan a la obra`,
+      title: `Acto III · Levanta 6 viviendas en la periferia de Caral: llegan familias a la obra`,
     },
     {
       id: 'a3_fuego',
@@ -664,7 +665,7 @@ export const m1Caral: MissionDef = {
       hidden: true,
       // The fire opens the city once every complex and the families' houses stand.
       requiresAll: [...CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)), 'a3_viviendas'],
-      title: 'Acto III · Reúne a la comunidad y a un sacerdote junto a la Pirámide Mayor para la ofrenda del fuego',
+      title: 'Acto III · Celebra la ofrenda del fuego: reúne a la comunidad y a un sacerdote junto a la Pirámide Mayor',
     },
     {
       id: 'obj_complejos',
@@ -685,6 +686,7 @@ export const m1Caral: MissionDef = {
       requiresAll: CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)),
       inspectRadius: 8,
       title: 'Acto III · Recorre los seis complejos piramidales de Caral Alto',
+      reward: 'Solo historia: qué se sabe de los seis complejos',
     },
     {
       id: 'obj_asamblea',
@@ -703,6 +705,7 @@ export const m1Caral: MissionDef = {
       // assembly only starts when the player calls it.
       awaitsCall: true,
       title: 'Acto III · Convoca una asamblea comunal en la Plaza Central',
+      reward: 'Solo historia: la plaza llena de gente',
     },
     {
       // Long-distance exchange is the consolidated city's: the merchants of the communal store take its dried
@@ -742,7 +745,7 @@ export const m1Caral: MissionDef = {
       // The burial of the pyramid is a rite as much as a work: a priest leads it.
       leadKind: UnitKind.PRIEST,
       hidden: true,
-      title: 'Acto IV · Sella la Pirámide Mayor bajo piedra, con un sacerdote que dirija el rito',
+      title: 'Acto IV · Sella la Pirámide Mayor bajo piedra: un sacerdote debe dirigir el rito',
     },
     {
       id: 'a4_partida',
@@ -755,7 +758,7 @@ export const m1Caral: MissionDef = {
       minUnits: 3,
       unitKind: UnitKind.WORKER,
       hidden: true,
-      title: 'Acto IV · Reúne a la comunidad (3 obreros) en la playa para partir hacia Vichama',
+      title: 'Acto IV · Parte hacia Vichama: reúne a la comunidad (3 obreros) en la playa',
     },
   ],
   triggers: [

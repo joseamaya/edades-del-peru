@@ -490,7 +490,7 @@ export const mTambotoco: MissionDef = {
       fromNode: 'hunt',
       count: 60,
       hidden: true,
-      title: 'Acto I · Caza 60 de comida y llévala al depósito para sostener a las familias',
+      title: 'Acto I · Caza 60 de comida: llévala al depósito para sostener a las familias',
     },
     {
       id: 'a1_tambo',
@@ -530,7 +530,7 @@ export const mTambotoco: MissionDef = {
       radius: 9,
       hidden: true,
       requires: 'a1_haysquisro',
-      title: 'Acto I · Envía a Ayar Cachi de vuelta a Capac Tocco, en la cueva',
+      title: 'Acto I · Envía a Ayar Cachi a Capac Tocco: debe volver a la cueva',
     },
     // --- Act II: Huanacaure ---
     {
@@ -566,7 +566,7 @@ export const mTambotoco: MissionDef = {
       consume: { resource: 'food', perSecond: 1 },
       hidden: true,
       requires: 'a2_uchu',
-      title: 'Acto II · Deja una ofrenda de maíz y caza en la huaca de Ayar Uchu',
+      title: 'Acto II · Deja una ofrenda a Ayar Uchu: maíz y caza, en su huaca',
     },
     {
       id: 'a2_manantial',
@@ -576,6 +576,7 @@ export const mTambotoco: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Acto II · Explora la quebrada que baja de Huanacaure',
+      reward: 'Solo historia: de dónde viene el agua del valle',
     },
     // --- Act III: the inhabited valley ---
     // Sarmiento (ch. XIII): at Matahua the party arms Sinchi Roca and bores his ears, the huarachico, and stays
@@ -589,7 +590,7 @@ export const mTambotoco: MissionDef = {
       leadTag: 'mama_ocllo',
       time: 20,
       hidden: true,
-      title: 'Acto III · Baja a Matahua con Mama Ocllo y celebra el huarachico de Sinchi Roca',
+      title: 'Acto III · Celebra el huarachico de Sinchi Roca: baja a Matahua con Mama Ocllo',
     },
     // From Matahua, Ayar Manco sends Ayar Auca flying to the heap of stones at the site of Cusco.
     {
@@ -600,7 +601,7 @@ export const mTambotoco: MissionDef = {
       radius: 8,
       hidden: true,
       requires: 'a3_huarachico',
-      title: 'Acto III · Ayar Auca se adelanta: llévalo solo hasta el montón de piedras del Cusco',
+      title: 'Acto III · Adelanta a Ayar Auca: llévalo solo hasta el montón de piedras del Cusco',
     },
     // Mama Huaco throws two gold staffs north from Matahua: she tests both fields, in either order.
     {
@@ -686,7 +687,7 @@ export const mTambotoco: MissionDef = {
       clearRadius: 18,
       hidden: true,
       requiresAll: ['a3_cuartel', 'a3_chacras'],
-      title: 'Acto III · Vence a la guardia de Copalimayta y entra con Ayar Manco en el pueblo de los sauaseray',
+      title: 'Acto III · Entra en el pueblo de los sauaseray: vence a la guardia de Copalimayta y lleva a Ayar Manco',
     },
     // --- Act IV: Inticancha and the water ---
     {
@@ -710,7 +711,7 @@ export const mTambotoco: MissionDef = {
       stockpile: { food: 180, wood: 120 },
       hidden: true,
       requires: 'a4_traza',
-      title: 'Acto IV · Reúne 180 de maíz y 120 de madera en el depósito comunal',
+      title: 'Acto IV · Reúne 180 de maíz y 120 de madera: se guardan en el depósito comunal',
     },
     canchaWorkTurn({
       id: 'a4_obra_q',
@@ -753,7 +754,7 @@ export const mTambotoco: MissionDef = {
       clearEnemies: true,
       clearRadius: 16,
       hidden: true,
-      title: 'Acto IV · Vence a los alcabizas que guardan la toma de la acequia',
+      title: 'Acto IV · Toma la bocatoma de la acequia: vence a los alcabizas que la guardan',
     },
     {
       id: 'a5_acequia',
@@ -767,7 +768,7 @@ export const mTambotoco: MissionDef = {
       tech: 'killke_andenes',
       hidden: true,
       requires: 'a5_acequia',
-      title: 'Acto IV · Adopta los andenes y la chaquitaclla de los ayllus del valle en el depósito comunal',
+      title: 'Acto IV · Adopta los andenes y la chaquitaclla: los ayllus del valle los enseñan en el depósito comunal',
     },
     {
       id: 'a5_riego',
@@ -791,6 +792,7 @@ export const mTambotoco: MissionDef = {
       hidden: true,
       requires: 'a4_andenes',
       title: 'Acto IV · Lleva el agua al segundo sector de chacras',
+      reward: 'Otra chacra con riego',
     },
     // The first sowing on the watered land: a work turn of the families, paid with the store's seed.
     {
