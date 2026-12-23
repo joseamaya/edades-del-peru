@@ -20,7 +20,6 @@ import { getBuildingCard } from '../model/defs/buildingCards';
 import {
   UNIT_ARCHETYPES,
   UNIT_CLASS_LABEL,
-  getUnitStats,
   unitClassFor,
   unitAvailableToCiv,
   unitDisplayIcon,
@@ -3267,7 +3266,7 @@ export class HUD {
       if (allowedUnits && !allowedUnits.includes(unitKind)) continue;
       const ownerCiv = this.game.players[b.owner]?.civ;
       if (!unitAvailableToCiv(unitKind, ownerCiv)) continue;
-      const stats = getUnitStats(unitKind, b.era);
+      const stats = this.game.playerUnitStats(unitKind, b.era);
       const unitName = this.game.unitName(unitKind, b.owner);
       const techOk = hasRequiredTechs(unitKind, this.game.settings.period, this.game.players[0].techs);
       const periodOk = unitAvailableInPeriod(unitKind, this.game.settings.period);
@@ -3492,7 +3491,7 @@ export class HUD {
   private trainUnit(buildingId: number, unit: UnitKind): void {
     const b = this.game.buildings.get(buildingId);
     if (!b) return;
-    const stats = getUnitStats(unit, b.era);
+    const stats = this.game.playerUnitStats(unit, b.era);
     const p = this.game.players[0];
     if (p.populationUsed + stats.population > p.populationCap) {
       this.showToast(t('hud.toast.maxPopulation'), 'warning');

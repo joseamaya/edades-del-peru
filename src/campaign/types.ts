@@ -967,6 +967,8 @@ export interface MissionDef {
   openPlaza?: boolean;
   /** What a building costs the player here, when the shared price asks for something this people did not use. */
   buildingCosts?: Partial<Record<BuildingKind, Partial<Resources>>>;
+  /** What a unit costs the player here, for the same reason. */
+  unitCosts?: Partial<Record<UnitKind, Partial<Resources>>>;
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**

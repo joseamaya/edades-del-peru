@@ -188,7 +188,7 @@ describe('tutorial checks', () => {
     const tutorial = tutorialAt(game, 'house');
     tutorial.update(0);
     tutorial.update(0);
-    expect(tutorial.toSave().stepId).toBe('huaca');
+    expect(tutorial.toSave().stepId).toBe('cane');
   });
 
   it('advances from the communal store to the pyramid construction', () => {

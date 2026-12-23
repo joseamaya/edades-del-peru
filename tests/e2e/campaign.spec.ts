@@ -89,7 +89,7 @@ test('the mission briefing includes context and sources', { tag: '@smoke' }, asy
   await expect(overlay).toContainText('Contexto');
   await expect(overlay).toContainText('¿Sabías que…?');
   await expect(overlay.getByText('Fuentes históricas')).toBeVisible();
-  await expect(overlay).toContainText('Acto I · Reúne 300 de comida');
+  await expect(overlay).toContainText('Acto I · Reúne 150 de comida');
   // later acts are discoveries, not spoiled here
   await expect(overlay).not.toContainText('Acto II');
   await expect(overlay).not.toContainText('Acto III ·');

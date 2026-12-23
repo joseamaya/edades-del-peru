@@ -1,3 +1,4 @@
+import { ASPERO_CANE_BRAKE } from '../../../model/defs/caralValley';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import type { CityDef } from '../../City';
@@ -481,7 +482,8 @@ export const m1Caral: MissionDef = {
   // it in ≈2:28, as on the former 256 m map at 0.75 (caral-model-mission.md §Pacing and map scale).
   unitSpeedScale: 0.9,
   // Silver has no role in Caral; stone for the monuments comes from the hills.
-  startingResources: { food: 150, wood: 150, silver: 0, stone: 0 },
+  // The cane covers the first dwelling (30) and little more: the huaca's fill has to be cut on the riverbank.
+  startingResources: { food: 150, wood: 40, silver: 0, stone: 0 },
   start: {
     // Áspero lives on its shore: the beach, the shoals and the mouth of the Supe are known from the start.
     // The valley and Caral's terrace are not: going up the river is act I's discovery.
@@ -502,6 +504,8 @@ export const m1Caral: MissionDef = {
   ],
   buildingUnlocks: { [BuildingKind.SAWMILL]: 'a3_bienes', [BuildingKind.SMELTER]: 'a3_bienes' },
   // No metal and no silver in Caral: the bead workshop is cane and stone.
+  // More people take more food; the cane is for building.
+  unitCosts: { [UnitKind.WORKER]: { food: 50 } },
   buildingCosts: { [BuildingKind.SMELTER]: { wood: 40, stone: 20 }, [BuildingKind.SAWMILL]: { wood: 50 } },
   buildingModels: {
     [BuildingKind.HOUSE]: CARAL_QUINCHA,
@@ -547,11 +551,13 @@ export const m1Caral: MissionDef = {
       kind: 'gather',
       resource: 'food',
       fromNode: 'fishing',
-      count: 300,
+      // About two and a half minutes for the four fishers: enough to learn the coast and feed act I.
+      count: 150,
       // The ring marks the anchoveta banks off Áspero (layout.fishing); the catch counts from any bank.
       pos: { dx: 21.6, dz: 212 },
       radius: 12,
-      title: 'Acto I · Reúne 300 de comida pescando en el litoral de Áspero',
+      title:
+        'Acto I · Reúne 150 de comida pescando en el litoral de Áspero: dará de comer a más familias y a la cuadrilla de la huaca',
     },
     {
       id: 'a1_vivienda',
@@ -580,6 +586,9 @@ export const m1Caral: MissionDef = {
       id: 'a1_huaca_acopio',
       kind: 'gather',
       stockpile: { wood: 60, food: 60 },
+      // The ring marks Áspero's cane brake on the Supe's bank; the stockpile counts from any plant.
+      pos: { dx: ASPERO_CANE_BRAKE.x, dz: ASPERO_CANE_BRAKE.z },
+      radius: 9,
       hidden: true,
       title: 'Acto I · Reúne caña y comida: la cuadrilla ampliará la Huaca de los Ídolos',
     },
@@ -936,7 +945,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Hacen falta caña para el relleno y comida para la cuadrilla.',
+          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Hacen falta caña para el relleno, que crece a la orilla del río Supe, y comida para la cuadrilla.',
         },
         { type: 'objective', objectiveId: 'a1_huaca_acopio', state: 'activate', announce: true },
       ],

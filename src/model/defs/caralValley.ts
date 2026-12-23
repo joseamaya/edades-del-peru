@@ -422,10 +422,26 @@ export const CARAL_REED_BED_FIBRE = 120;
 export const CARAL_REED_BED_RADIUS = 3.5;
 
 /**
+ * Áspero's own cane, on the Supe's near bank and inside the ground its people know from the start (320 m map):
+ * a brake of caña brava north-east of the houses, where act I sends the cutters, and two more stands downriver.
+ */
+export const ASPERO_CANE_BRAKE = { x: 76.5, z: 193.5 } as const;
+const ASPERO_CANE_BEDS: ReadonlyArray<readonly [number, number]> = [
+  [77.5, 187],
+  [75.2, 191],
+  [79, 191.5],
+  [73.5, 194.5],
+  [77.3, 195.5],
+  [77, 200],
+  [75.5, 228],
+  [75, 236],
+];
+
+/**
  * Cane brakes along the Supe's banks and totora beds in the wetlands at its mouth, as fibre the workers cut:
  * the game's wood stands for the caña brava of the quincha walls and the junco and totora of the shicras
  * (docs/historia/campanas/caral.md). Every third bank anchor and every fourth wetland anchor holds a bed, on
- * dry ground beside the water and clear of the base; the rest of the reeds stay scenery. Deterministic for a
+ * dry ground beside the water and clear of the base, after Áspero's own brake (`ASPERO_CANE_BEDS`); the rest of the reeds stay scenery. Deterministic for a
  * seed and the terrain alone, so the rendered and the headless game plan the same beds.
  */
 export function planCaralReedBeds(
@@ -435,6 +451,11 @@ export function planCaralReedBeds(
 ): CaralReedBed[] {
   const rng = new RNG((seed * 2654435761 + 977) >>> 0);
   const out: CaralReedBed[] = [];
+  for (const [x, z] of ASPERO_CANE_BEDS) {
+    if (q.isWater(x, z) || !q.isBuildable(x, z) || q.isReserved(x, z)) continue;
+    if (q.getSlope(x, z) > VALLEY_PROP_SLOPE_LIMIT || Math.hypot(x - base.x, z - base.z) < 12) continue;
+    out.push({ x, z, species: 'cana_brava' });
+  }
   const anchors = [
     ...BANK_ANCHORS.map(onMap)
       .filter((_, i) => i % 3 === 1)

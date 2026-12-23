@@ -337,6 +337,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   documented long-distance goods (Spondylus from Ecuador, macaw feathers and snails from the Amazon, oca from
   the sierra). The consolidated city now has its own beat before the crisis, and Lurihuasi stays the
   valley's regional barter in act II.
+- **The cane is cut, not given**: the mission starts with 40 cane, enough for the first dwelling, and the
+  huaca's 60 come from Áspero's own brake on the Supe's near bank (`ASPERO_CANE_BRAKE`, ringed by
+  `a1_huaca_acopio`). Four workers bring them in about a minute and a half. A plant's tooltip names it (caña
+  brava, carrizo, totora, tree) and says what it yields. A worker costs food only here (`unitCosts`): the cane is for building. The opening catch is 150 food (about two and a half minutes for four fishers), not 300:
+  act I only has to spend about 90.
 - **Story and controls are apart**: the «Voz del valle», in the middle of the screen, tells why each step is
   taken and never names a click, a button or a card (`tests/tutorial.test.ts` checks it). The right-hand panel,
   «Cómo se juega» (`TutorialAdvisor.guide`), explains the controls through all of act III; steps that run
@@ -346,8 +351,8 @@ Dialogue speaker labels must not say "Comandante" in this mission.
 - **Cane brakes and reed beds are fibre**: ten or so stands of caña brava and carrizo on the Supe's banks
   and totora in the wetlands at its mouth (`planCaralReedBeds`) are tree-kind nodes with their plant
   (`ResourceNode.reed`, saved with the node), 120 each, cut for the game's wood (the quincha's canes and the
-  shicras' fibre). They are drawn with the vegetation kit's clump, larger than the scenery's reeds, which keep
-  clear of them; a click anywhere inside the stand picks it. The rest of the riverbank reeds stay scenery.
+  shicras' fibre). Each is a stand of six vegetation-kit clumps at life size (caña brava about 6 m, carrizo and
+  totora about 3 m; `PropKitOptions.stand`), and the scenery's reeds keep clear of them; a click anywhere inside the stand picks it. The rest of the riverbank reeds stay scenery.
 - **Riparian groves are wood**: the algarrobos and willows of the valley's groves (`planGrovePlacements`) are
   tree resource nodes with their species (`ResourceNode.variant`, saved with the node), 180 wood each,
   spawned on a new game headless too; a loaded save already holds them. Every tree the player sees can be

@@ -30,14 +30,20 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'house',
-        text: 'Con obreros seleccionados, pulsa {key:buildHouse} (o el botón Vivienda) y haz clic en el suelo para construir una vivienda de quincha.',
+        text: 'Con obreros seleccionados, pulsa {key:buildHouse} (o el botón Vivienda) y haz clic en el suelo para construir una vivienda de quincha. Si te falta caña, córtala junto al río con clic derecho.',
         highlight: buildCard(BuildingKind.HOUSE),
         check: { type: 'build', buildingKind: BuildingKind.HOUSE, baseline: 'houses' },
       },
       {
-        id: 'huaca',
-        text: 'Junta caña y comida. Luego selecciona la Huaca de los Ídolos, pulsa «Ampliar la huaca» y deja obreros junto a ella hasta que termine el turno de obra.',
+        id: 'cane',
+        text: 'Selecciona obreros y haz clic derecho sobre el cañaveral del círculo dorado, junto al río: cortan la caña y la llevan solos al recinto comunal. En el juego, los árboles también dan caña y fibra.',
         gateObjective: 'a1_huaca_acopio',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_huaca_acopio' },
+      },
+      {
+        id: 'huaca',
+        text: 'Selecciona la Huaca de los Ídolos, pulsa «Ampliar la huaca» y deja obreros junto a ella hasta que termine el turno de obra.',
+        gateObjective: 'a1_huaca_obra',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_huaca_obra' },
       },
       {

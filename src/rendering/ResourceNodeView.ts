@@ -540,7 +540,7 @@ export class ResourceNodeView {
   }
 
   /**
-   * A cane brake or reed bed: the vegetation kit's caña brava, carrizo or totora clump, drawn large; until
+   * A cane brake or reed bed: the vegetation kit's caña brava, carrizo or totora at life size; until
    * the GLB arrives (or if it fails), a merged clump of green stems.
    */
   private buildReedBed(rng: RNG): void {
@@ -557,8 +557,9 @@ export class ResourceNodeView {
       mesh.rotation.set(rng.range(-0.12, 0.12), 0, rng.range(-0.12, 0.12));
       fallback.add(mesh);
     }
-    // A brake reads as a stand, not a clump: caña brava grows tallest, totora lowest.
-    const size = this.node.reed === 'cana_brava' ? 2.1 : this.node.reed === 'carrizo' ? 1.9 : 1.7;
+    // Life size: caña brava about 6 m (culms of 3-10 m, Kew GrassBase), carrizo about 3 m. The brake is made of
+    // several clumps side by side (`PropKitOptions.stand`), not of one clump blown up.
+    const size = this.node.reed === 'cana_brava' ? 1.26 : 1.27;
     this.reedRegistered = this.registerKitFallback(fallback, this.reedMgr, size);
   }
 

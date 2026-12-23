@@ -1,6 +1,7 @@
 import { getMission } from '../src/campaign/defs/campaign';
 import { CARAL_HOUSE_ZONE, CARAL_SITE_ANCHOR } from '../src/model/defs/sites';
 import { describe, expect, it } from 'vitest';
+import { headlessMission } from './headless';
 import { City } from '../src/campaign/City';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, UnitKind, type HarvestSource } from '../src/core/types';
@@ -126,6 +127,17 @@ describe('Caral, the living city', () => {
     expect(city.routeOpen()).toBe(false);
     expect(city.barters(0, 0)).toBe(false);
     expect(game.units.get(1).orderQueue).toEqual([]);
+  });
+
+  it('takes food and no cane for a new worker, and gives the same back when it is cancelled', () => {
+    const game = headlessMission('m1_caral');
+    const centre = [...game.buildings.values()].find((b) => b.owner === 0 && b.kind === BuildingKind.CENTER)!;
+    const before = { ...game.players[0].resources };
+    expect(game.trainUnit(centre.id, UnitKind.WORKER)).toBe(true);
+    expect(game.players[0].resources).toEqual({ ...before, food: before.food - 50 });
+    game.cancelProduction(centre.id, 0);
+    expect(game.players[0].resources).toEqual(before);
+    game.destroy();
   });
 
   it('prices its bead workshop without silver, which Caral did not use', () => {

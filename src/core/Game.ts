@@ -127,6 +127,7 @@ import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats, type BuildingStats } from '../model/defs/buildings';
 import {
   getUnitStats,
+  type UnitStats,
   unitAvailableToCiv,
   unitDisplayDescription,
   unitDisplayName,
@@ -880,6 +881,8 @@ export class Game {
               tilt: false,
               sink: 0.1,
               sway: 0.05,
+              // A brake is six clumps at life size, side by side.
+              stand: { count: 6, spread: 1.9 },
             },
           );
           this.reeds[species] = mgr;
@@ -2372,6 +2375,13 @@ export class Game {
     return cost ? { ...stats, cost: { ...ZERO_RESOURCES, ...cost } } : stats;
   }
 
+  /** A unit's figures for the player, with the price this mission gives it. */
+  playerUnitStats(kind: UnitKind, era: Era): UnitStats {
+    const stats = getUnitStats(kind, era);
+    const cost = this.mission?.def.unitCosts?.[kind];
+    return cost ? { ...stats, cost: { ...ZERO_RESOURCES, ...cost } } : stats;
+  }
+
   /** Spend and create a building for player 0 (worker assignment is a separate order). */
   private placeBuilding(kind: BuildingKind, x: number, z: number): Building | null {
     if (!this.canBuildKind(kind)) return null;
@@ -2546,7 +2556,7 @@ export class Game {
     const allowed = this.mission?.def.allowedUnits;
     if (allowed && !allowed.includes(unit)) return false;
     if (!unitAvailableToCiv(unit, this.players[0]?.civ)) return false;
-    const stats = getUnitStats(unit, b.era);
+    const stats = this.playerUnitStats(unit, b.era);
     const p = this.players[0];
     if (p.populationUsed + stats.population > p.populationCap) return false;
     if (!this.spendResource(0, stats.cost)) return false;
@@ -3124,7 +3134,7 @@ export class Game {
     if (!b || b.owner !== 0) return;
     const item = b.productionQueue[index];
     if (!item) return;
-    const stats = getUnitStats(item.unit, b.era);
+    const stats = b.owner === 0 ? this.playerUnitStats(item.unit, b.era) : getUnitStats(item.unit, b.era);
     b.productionQueue.splice(index, 1);
     this.addResource(b.owner, { ...ZERO_RESOURCES, ...stats.cost });
     this.hud?.showToast('Entrenamiento cancelado', 'info');

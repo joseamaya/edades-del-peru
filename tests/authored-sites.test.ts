@@ -406,6 +406,7 @@ describe('authored campaign sites', () => {
       'select',
       'coast',
       'house',
+      'cane',
       'huaca',
       'valley',
       'farm',

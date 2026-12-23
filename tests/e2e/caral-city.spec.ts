@@ -268,7 +268,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
       g.hud.update(0.2, 0);
     }, complete);
   await expect(objectives.locator('h4 .act')).toHaveText('Acto I');
-  await expect(objectives).toContainText('Reúne 300 de comida');
+  await expect(objectives).toContainText('Reúne 150 de comida');
   await expect(objectives).not.toContainText('Acto II');
   await expect(objectives).not.toContainText('depósito comunal');
   await expect(objectives).not.toContainText('0/6');
@@ -1814,6 +1814,7 @@ test('the Chacra and communal-store panels explain their historical abstractions
     const g = (window as unknown as { game: any }).game;
     const center = [...g.buildings.values()].find((b: any) => b.kind === 'center' && b.owner === 0);
     if (!center) return null;
+    g.players[0].resources.wood = 300;
     const place = (kind: string, dx: number, dz: number): number | null => {
       const spot = g.findFreeSpot(center.pos.x + dx, center.pos.z + dz, 3);
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
