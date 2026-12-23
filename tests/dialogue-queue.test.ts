@@ -42,3 +42,25 @@ describe('dialogue queue', () => {
     expect(queue.current?.text).toBe('¡Atacan el paso!');
   });
 });
+
+describe('a new act', () => {
+  const say = (text: string) => ({ name: 'Voz del valle', text, duration: 5 });
+
+  it('drops what was said earlier and keeps the lines of its own moment', () => {
+    const queue = new DialogueQueue();
+    queue.push(say('Que un explorador remonte el río.'));
+    queue.update(1);
+    queue.push(say('El valle es fértil.'));
+    queue.startAct();
+    expect(queue.current?.text).toBe('El valle es fértil.');
+    expect(queue.waiting).toBe(0);
+  });
+
+  it('leaves nothing on screen when only old lines were left', () => {
+    const queue = new DialogueQueue();
+    queue.push(say('Una línea vieja.'));
+    queue.update(0.1);
+    queue.startAct();
+    expect(queue.current).toBeUndefined();
+  });
+});

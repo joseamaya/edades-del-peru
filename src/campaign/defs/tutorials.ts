@@ -30,13 +30,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'house',
-        text: 'Con obreros seleccionados, pulsa {key:buildHouse} (o el botón Vivienda) y haz clic en el suelo para construir una vivienda de quincha. Si te falta caña, córtala junto al río con clic derecho.',
+        text: 'Con obreros seleccionados, pulsa {key:buildHouse} (o el botón Vivienda) y haz clic en el suelo para construir una vivienda de quincha. Si te falta material, corta caña o árboles con clic derecho.',
         highlight: buildCard(BuildingKind.HOUSE),
         check: { type: 'build', buildingKind: BuildingKind.HOUSE, baseline: 'houses' },
       },
       {
         id: 'cane',
-        text: 'Selecciona obreros y haz clic derecho sobre el cañaveral del círculo dorado, junto al río: cortan la caña y la llevan solos al recinto comunal. En el juego, los árboles también dan caña y fibra.',
+        text: 'Selecciona obreros y haz clic derecho sobre el cañaveral del círculo dorado, junto al río: cortan la caña y la llevan solos al recinto comunal. Los árboles también sirven: la madera y la caña se guardan juntas.',
         gateObjective: 'a1_huaca_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_huaca_acopio' },
       },
@@ -100,7 +100,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'works',
-        text: 'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en la obra: cada turno toma la piedra, la caña y la comida del depósito comunal, y si falta algo la construcción se detiene hasta reponerlo.',
+        text: 'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en la obra: cada turno toma la piedra, la madera y caña, y la comida del depósito comunal, y si falta algo la construcción se detiene hasta reponerlo.',
         gateObjective: 'a3_obra_terreno',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_obra_terreno' },
       },

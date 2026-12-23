@@ -523,9 +523,9 @@ export const m1Caral: MissionDef = {
   // chacras in the irrigated valley and its store a communal deposit.
   // The communal store is also the works' store: it takes the valley's food, the canes and fibre, and the
   // quarry stone. Áspero's centre keeps food and wood, so the stone for the works is stored at the store.
-  // The wood slot is cane (caña brava, carrizo) and the plant fibre of the shicras: Caral had little timber.
-  resourceNames: { wood: 'Caña y fibra' },
-  resourceIcons: { wood: '🌾' },
+  // The wood slot is what quincha walls are made of, wooden posts woven with caña brava (dossier), and it stands
+  // for the plant fibre of the shicras too.
+  resourceNames: { wood: 'Madera y caña' },
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.CENTER]: ['food', 'wood'],
@@ -590,7 +590,7 @@ export const m1Caral: MissionDef = {
       pos: { dx: ASPERO_CANE_BRAKE.x, dz: ASPERO_CANE_BRAKE.z },
       radius: 9,
       hidden: true,
-      title: 'Acto I · Reúne caña y comida: la cuadrilla ampliará la Huaca de los Ídolos',
+      title: 'Acto I · Reúne madera y caña, y comida: la cuadrilla ampliará la Huaca de los Ídolos',
     },
     {
       id: 'a1_huaca_obra',
@@ -651,6 +651,7 @@ export const m1Caral: MissionDef = {
       count: LURIHUASI_BARTER_FOOD * 3,
       step: LURIHUASI_BARTER_FOOD,
       returns: { wood: LURIHUASI_BARTER_FIBRE },
+      returnsName: 'fibra de algodón',
       heritageId: 'caral_lurihuasi',
       pos: { dx: LURIHUASI_HERITAGE_PROXY.x, dz: LURIHUASI_HERITAGE_PROXY.z },
       radius: 18,
@@ -679,7 +680,7 @@ export const m1Caral: MissionDef = {
       pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z },
       radius: CARAL_QUARRIES_RADIUS,
       hidden: true,
-      title: 'Acto III · Reúne piedra, caña y fibra, y comida: la obra se surte del depósito comunal',
+      title: 'Acto III · Reúne piedra, madera y caña, y comida: la obra se surte del depósito comunal',
     },
     {
       id: 'a3_shicras',
@@ -945,7 +946,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Hacen falta caña para el relleno, que crece a la orilla del río Supe, y comida para la cuadrilla.',
+          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Hacen falta caña, que crece a la orilla del río Supe, madera de los algarrobos y comida para la cuadrilla.',
         },
         { type: 'objective', objectiveId: 'a1_huaca_acopio', state: 'activate', announce: true },
       ],
@@ -956,7 +957,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La caña y la comida están reunidas. La cuadrilla puede empezar la ampliación. Nadie levanta una huaca solo; la obra avanza mientras haya brazos a su pie.',
+          text: 'La madera, la caña y la comida están reunidas. La cuadrilla puede empezar la ampliación. Nadie levanta una huaca solo; la obra avanza mientras haya brazos a su pie.',
         },
       ],
     },

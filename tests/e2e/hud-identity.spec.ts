@@ -76,3 +76,27 @@ test('two lines of one moment are read in order and a click skips to the next', 
   await box.locator('.next').dispatchEvent('click');
   await expect(box).not.toHaveClass(/show/);
 });
+
+test('the act card has the screen to itself and drops the lines of the act that ended', async ({ page }) => {
+  await page.goto('/?mission=m1_caral&seed=777&intro=0');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/i }).click();
+  await page.waitForFunction(() => !(window as any).game.isCinematicActive());
+  const dialogue = page.locator('#ed-dialogue');
+  await page.evaluate(() => {
+    const hud = (window as any).game.hud;
+    while (hud.dialogue.current) hud.dialogue.next();
+    hud.showDialogue('Voz del valle', 'Que un explorador remonte el río Supe.', 20);
+  });
+  await expect(dialogue).toHaveClass(/show/);
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    const hud = (window as any).game.hud;
+    hud.showActCard('Acto II', 'El valle de Supe', 'Río arriba.');
+    hud.showDialogue('Voz del valle', 'El valle es fértil.', 20);
+  });
+  await expect(page.locator('.ed-mission-card')).toBeVisible();
+  await expect(dialogue).not.toHaveClass(/show/);
+  await page.locator('.ed-mission-card').click();
+  await expect(dialogue).toHaveClass(/show/);
+  await expect(dialogue.locator('.txt')).toHaveText('El valle es fértil.');
+});

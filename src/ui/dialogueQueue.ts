@@ -22,6 +22,8 @@ export class DialogueQueue {
   private left = 0;
   /** Time the line on screen has been up: 0 while the lines of one moment are still arriving. */
   private shown = 0;
+  /** Lines spoken in the present moment, before the clock moved on. */
+  private fresh = 0;
 
   get current(): DialogueLine | undefined {
     return this.lines[0];
@@ -35,6 +37,7 @@ export class DialogueQueue {
   push(line: DialogueLine): void {
     if (this.lines.some((other) => other.text === line.text && other.name === line.name)) return;
     this.lines.push(line);
+    this.fresh++;
     if (this.lines.length === 1) this.start();
     else if (this.shown > 0) this.left = Math.min(this.left, HURRIED_SECONDS);
   }
@@ -45,8 +48,17 @@ export class DialogueQueue {
     this.start();
   }
 
+  /** A new act opens: what was said before this moment belongs to the act that ended. */
+  startAct(): void {
+    const stale = this.lines.length - Math.min(this.fresh, this.lines.length);
+    if (!stale) return;
+    this.lines.splice(0, stale);
+    this.start();
+  }
+
   /** Advance the reading time; true when the line on screen changed. */
   update(dt: number): boolean {
+    this.fresh = 0;
     if (!this.lines.length) return false;
     this.shown += dt;
     this.left -= dt;

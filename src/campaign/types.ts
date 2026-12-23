@@ -518,6 +518,8 @@ export interface ObjectiveDef {
    * step gives its share). Caral's surplus taken to Lurihuasi comes back as cotton fibre.
    */
   returns?: Partial<Resources>;
+  /** What those goods are here, when the resource stands for something else (Lurihuasi's cotton fibre). */
+  returnsName?: string;
   /** `city` only: what the living city must reach, all at once. */
   city?: {
     families?: number;

@@ -1,3 +1,4 @@
+import type { TreeVariant } from '../model/defs/profiles';
 import type { ReedSpecies } from '../model/defs/caralValley';
 import type { Game } from './Game';
 import type { CrewLabel } from '../rendering/SiteCrew';
@@ -45,6 +46,14 @@ const REED_INFO: Record<ReedSpecies, { name: string; icon: string }> = {
   cana_brava: { name: 'Cañaveral de caña brava', icon: '🎋' },
   carrizo: { name: 'Carrizal', icon: '🎋' },
   totora: { name: 'Totoral', icon: '🌾' },
+};
+
+/** Trees whose species is known by name; the generic shapes stay «Árbol». */
+const TREE_NAMES: Partial<Record<TreeVariant, string>> = {
+  algarrobo: 'Algarrobo',
+  molle: 'Molle',
+  sauce: 'Sauce',
+  pacay: 'Pacay',
 };
 
 const WALL_SEGMENT_SPACING = 2;
@@ -362,7 +371,7 @@ export class InputController {
       return {
         // A plant keeps its own name (a cane brake, a tree); what it yields goes in the detail.
         icon: label && !plant ? this.game.resourceInfo(node.resource).icon : ni.icon,
-        title: plant ? ni.name : (label ?? ni.name),
+        title: plant ? (!node.reed && TREE_NAMES[node.nodeView?.species ?? 'broad']) || ni.name : (label ?? ni.name),
         detalle:
           `${Math.ceil(node.amount)} ${this.game.resourceInfo(node.resource).name}` +
           (cannotGather ? ` · ${t('hud.toast.noGather')}` : ''),

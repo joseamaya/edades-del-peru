@@ -10,10 +10,10 @@ export function barterReturn(returns: Partial<Resources>, ratio: number): Partia
   return out;
 }
 
-/** «40 de madera» for a barter's toast and button. */
-export function barterLabel(back: Partial<Resources> | undefined): string {
+/** «40 de madera» for a barter's toast and button; `name` is what the partner really gives, if it has one. */
+export function barterLabel(back: Partial<Resources> | undefined, name?: string): string {
   if (!back) return '';
   return (Object.entries(back) as [keyof Resources, number][])
-    .map(([kind, value]) => `${value} de ${RESOURCE_INFO[kind].name.toLowerCase()}`)
+    .map(([kind, value]) => `${value} de ${name ?? RESOURCE_INFO[kind].name.toLowerCase()}`)
     .join(' y ');
 }

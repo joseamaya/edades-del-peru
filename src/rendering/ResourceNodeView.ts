@@ -245,6 +245,11 @@ export class ResourceNodeView {
     parent.add(top);
   }
 
+  /** The tree this node is drawn as (the tooltip names it). */
+  get species(): TreeVariant {
+    return this.treeVariant;
+  }
+
   /** Pick a tree variant from the map profile's vegetation weights (seedable). */
   private pickTreeVariant(rng: RNG): TreeVariant {
     if (this.node.variant) return this.node.variant;

@@ -207,7 +207,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Nombre «depósito comunal» para el almacén de Caral                                  | Abstracción del juego; «troje» no está atestiguado |
 | Asamblea comunal en la Plaza Central                                                | Abstracción del juego; las plazas documentadas albergaron reuniones y ferias |
 | Población de Caral (1000–3000 personas)                                             | Estimación según el autor         |
-| Madera del juego como caña brava y fibra vegetal de las shicras                     | Abstracción del recurso           |
+| Madera del juego como «Madera y caña»: postes y caña brava de la quincha, y también la fibra vegetal de las shicras | Abstracción del recurso           |
 | Cañaverales de caña brava y carrizo en las orillas y totorales en la desembocadura, que se cortan como madera | Abstracción del recurso; las plantas y sus usos están documentados (monte ribereño, oconales) |
 | Cañaveral junto a Áspero, en la orilla cercana del Supe | Abstracción del juego: la caña brava ribereña está documentada; su lugar exacto, no |
 | Nombres de personas                                                                 | No documentado; no se inventan    |

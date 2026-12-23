@@ -244,6 +244,8 @@ export const es = {
   'hud.unit.task.farming': 'Cultivando la chacra',
   'hud.unit.task.fishing': 'Pescando',
   'hud.unit.task.wood': 'Recogiendo madera',
+  'hud.unit.task.cane': 'Cortando caña',
+  'hud.unit.task.totora': 'Cortando totora',
   'hud.unit.task.stone': 'Sacando piedra',
   'hud.unit.task.food': 'Recolectando comida',
   'hud.heritage.source': 'Fuente: {source}',

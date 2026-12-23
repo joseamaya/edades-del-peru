@@ -1404,8 +1404,10 @@ export class HUD {
 
   private renderDialogue(): void {
     const line = this.dialogue.current;
-    this.dialogueEl.classList.toggle('show', !!line);
-    if (!line) return;
+    // The chapter card has the screen to itself: the lines wait behind it.
+    const visible = !!line && !this.isMissionCardOpen();
+    this.dialogueEl.classList.toggle('show', visible);
+    if (!visible) return;
     const pic = this.dialogueEl.querySelector('.pic') as HTMLElement;
     pic.innerHTML = line.portrait ? portraitSvg(COMMANDERS[line.portrait as PortraitId], 44) : '';
     this.dialogueEl.querySelector('.who')!.textContent = line.name;
@@ -2201,6 +2203,7 @@ export class HUD {
 
   /** Chapter card between the acts of one mission; the mission clock waits while it is open. */
   showActCard(kicker: string, title: string, text: string, image?: string): void {
+    this.dialogue.startAct();
     this.showChapterCard(kicker, title, text, false, image);
   }
 
@@ -2283,9 +2286,11 @@ export class HUD {
       </div>
     `;
     this.missionCard = card;
+    this.renderDialogue();
     const dismiss = () => {
       card.remove();
       if (this.missionCard === card) this.missionCard = null;
+      this.renderDialogue();
     };
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
@@ -2618,7 +2623,7 @@ export class HUD {
       const label = t('hud.heritage.barterButton', {
         amount: step,
         resource: this.game.resourceInfo(barter.resource).name.toLowerCase(),
-        back: barterLabel(barterReturn(barter.returns, 1)),
+        back: barterLabel(barterReturn(barter.returns, 1), barter.returnsName),
         trading: merchants.trading,
       });
       const progress = delivery ? ` · ${delivery.delivered}/${delivery.def.count ?? 0}` : '';
@@ -3125,13 +3130,22 @@ export class HUD {
     if (order.kind === 'deliver') return t('hud.unit.task.delivering');
     if (order.kind === 'gather') {
       if (this.game.buildings.get(order.entityId ?? -1)?.isFarm) return t('hud.unit.task.farming');
-      const kind = this.game.resourceNodes.get(order.entityId ?? -1)?.kind;
+      const node = this.game.resourceNodes.get(order.entityId ?? -1);
+      const kind = node?.kind;
       if (kind === 'fishing') return t('hud.unit.task.fishing');
+      if (node?.reed) return t(node.reed === 'totora' ? 'hud.unit.task.totora' : 'hud.unit.task.cane');
       if (kind === 'tree') return t('hud.unit.task.wood');
       if (kind === 'well') return t('hud.unit.task.stone');
       return t('hud.unit.task.food');
     }
     return t('hud.unit.task.walking');
+  }
+
+  /** The name of a civilian's load; a merchant on the way back carries what the partner gave. */
+  private carriedName(u: Unit): string {
+    const barter = u.orderQueue[0]?.barter;
+    const goods = barter?.stage === 'back' ? this.game.mission?.barterFor(barter.heritageId)?.returnsName : undefined;
+    return goods ?? this.game.resourceInfo(u.carriedResource()).name.toLowerCase();
   }
 
   private unitDesc(u: Unit): string {
@@ -3147,7 +3161,7 @@ export class HUD {
             ? t(u.kind === UnitKind.MERCHANT ? 'hud.unit.carryingLoad' : 'hud.unit.carrying', {
                 amount: Math.floor(carry),
                 max: u.maxCarry,
-                resource: this.game.resourceInfo(u.carriedResource()).name.toLowerCase(),
+                resource: this.carriedName(u),
               })
             : '',
       });

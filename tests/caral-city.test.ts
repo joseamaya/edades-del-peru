@@ -1,6 +1,7 @@
 import { getMission } from '../src/campaign/defs/campaign';
 import { CARAL_HOUSE_ZONE, CARAL_SITE_ANCHOR } from '../src/model/defs/sites';
 import { describe, expect, it } from 'vitest';
+import { barterLabel } from '../src/campaign/barter';
 import { headlessMission } from './headless';
 import { City } from '../src/campaign/City';
 import { MISSIONS } from '../src/campaign/defs/campaign';
@@ -157,5 +158,14 @@ describe('Caral opening', () => {
       expect(known(bank.x * mission.map!.size!, bank.z * mission.map!.size!)).toBe(true);
     expect(known(CARAL_HOUSE_ZONE.x, CARAL_HOUSE_ZONE.z)).toBe(false);
     expect(known(CARAL_SITE_ANCHOR.x, CARAL_SITE_ANCHOR.z)).toBe(false);
+  });
+});
+
+describe('Caral names', () => {
+  it('stores timber and cane under one name, and brings cotton fibre back from Lurihuasi', () => {
+    const m = getMission('m1_caral')!;
+    expect(m.resourceNames?.wood).toBe('Madera y caña');
+    const trade = m.objectives.find((o) => o.heritageId === 'caral_lurihuasi' && o.returns)!;
+    expect(barterLabel(trade.returns, trade.returnsName)).toBe('40 de fibra de algodón');
   });
 });

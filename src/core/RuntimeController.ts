@@ -492,7 +492,7 @@ export class RuntimeController {
         place: getHeritageBuilding(heritageId)?.name ?? '',
         amount,
         resource: this.game.resourceInfo(resource).name.toLowerCase(),
-        back: barterLabel(back),
+        back: barterLabel(back, def.returnsName),
       }),
       'success',
     );
