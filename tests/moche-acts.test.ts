@@ -62,6 +62,7 @@ function stubGame() {
       this.environment[event] = 1;
       this.environmentEvents.push(event);
     },
+    employ: () => {},
     dismissUnit: (id: number) => game.units.delete(id),
     truces: [] as number[],
     declareTruce: (owner: number) => game.truces.push(owner),

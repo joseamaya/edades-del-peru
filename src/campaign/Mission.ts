@@ -25,7 +25,7 @@ import { BUILDING_DEFS } from '../model/defs/buildings';
 import { splitSpeaker } from './dialogueLine';
 import { unitBaseKind, unitClassFor, unitTrainableInPeriod } from '../model/defs/units';
 import { phaseOrder } from '../model/defs/sitePhases';
-import type { MissionSave } from '../game/saveTypes';
+import type { MissionSave, WorkCrewSave } from '../game/saveTypes';
 import { CAMERA_PITCH } from '../core/cameraMath';
 import { BattleGroups, type BattleMember } from './BattleGroups';
 import { City } from './City';
@@ -35,6 +35,16 @@ import { facing, formationSlots, slotToWorld } from './waveFormation';
 const FIRE_TICK = 0.12;
 /** The two effects that put men on the board. */
 type WaveEffect = Extract<TriggerEffect, { type: 'wave' | 'reinforce' }>;
+
+/** Seconds a crew waits on the ground of a finished work turn before it goes back to its trades. */
+const CREW_WAIT = 4;
+
+/** A hold that workers do with their hands on the ground: not a watch, nor a workshop's turn. */
+function isWorkTurn(o: ObjectiveDef): boolean {
+  return (
+    o.kind === 'hold' && !!o.pos && !o.workAt && (o.unitKind === UnitKind.WORKER || !!o.raisesPhase || !!o.raisesBuild)
+  );
+}
 
 /**
  * Work speed of a hold's crew: a second pair of hands helps, four give at most double (diminishing
@@ -400,6 +410,7 @@ export class Mission {
     if (this.game.isCinematicActive()) return;
     this.timer += dt;
     this.updateHoldTimers(dt);
+    this.updateCrews(dt);
     this.city?.update(dt);
     this.updateFires(dt);
     this.battleGroups.update(dt);
@@ -517,6 +528,57 @@ export class Mission {
       if (distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius) return true;
     }
     return false;
+  }
+
+  /** Workers of a finished work turn, still on its ground. */
+  private crews: WorkCrewSave[] = [];
+
+  private dismissCrew(o: ObjectiveDef): void {
+    const p = this.resolvePoint(o.pos!);
+    this.crews.push({ x: p.x, z: p.z, radius: o.radius ?? 8, wait: CREW_WAIT });
+  }
+
+  /**
+   * When a work turn ends its workers go back to their trades. They wait a moment first, and stay while the next
+   * turn on the same ground runs or could be called with what is in store, so the player never has to call back
+   * a crew that has just left.
+   */
+  private updateCrews(dt: number): void {
+    if (!this.crews.length) return;
+    this.crews = this.crews.filter((crew) => {
+      crew.wait -= dt;
+      if (crew.wait > 0) return true;
+      if (this.nextTurnReady(crew)) {
+        crew.wait = CREW_WAIT;
+        return true;
+      }
+      for (const u of this.game.units.values()) {
+        if (u.owner !== 0 || u.dead || u.kind !== UnitKind.WORKER || u.garrisonedIn !== null) continue;
+        if (distance2D(u.pos.x, u.pos.z, crew.x, crew.z) <= crew.radius && !this.isAtWork(u)) u.resumeJob();
+      }
+      return false;
+    });
+  }
+
+  private nextTurnReady(crew: WorkCrewSave): boolean {
+    return this.def.objectives.some((o) => {
+      if (!isWorkTurn(o)) return false;
+      const p = this.resolvePoint(o.pos!);
+      if (distance2D(p.x, p.z, crew.x, crew.z) > crew.radius) return false;
+      if (this.objState.get(o.id) === 'activo') return true;
+      if (!this.isAwaitingCall(o.id)) return false;
+      const stock = this.game.players[0]!.resources;
+      return Object.entries(o.consume?.materials ?? {}).every(([k, v]) => stock[k as keyof Resources] >= (v ?? 0));
+    });
+  }
+
+  /** Whether a unit stands in the ring of a work turn under way: it has no order, but it is not idle. */
+  isAtWork(u: Unit): boolean {
+    return this.def.objectives.some((o) => {
+      if (this.objState.get(o.id) !== 'activo' || !isWorkTurn(o) || !this.holdsFor(u, o)) return false;
+      const p = this.resolvePoint(o.pos!);
+      return distance2D(u.pos.x, u.pos.z, p.x, p.z) <= (o.radius ?? 8);
+    });
   }
 
   /** Player units inside a hold's circle that count for it (its unit kind, or any). */
@@ -650,6 +712,7 @@ export class Mission {
     if (this.objState.get(id) === 'completed') return;
     this.objState.set(id, 'completed');
     const def = this.objective(id);
+    if (def && isWorkTurn(def)) this.dismissCrew(def);
     // A finished building turn leaves its building standing (Caral's smaller complexes).
     if (def?.raisesBuild) this.game.addSiteBuild?.(def.raisesBuild);
     // A `wait` beat is narrative, not a goal the player chases: it closes without a banner.
@@ -1840,6 +1903,7 @@ export class Mission {
       delivered: [...this.delivered.entries()],
       heritage: this.game.getVisitedHeritage(),
       deferredActivations: [...this.deferredActivations.entries()],
+      ...(this.crews.length ? { crews: this.crews.map((c) => ({ ...c })) } : {}),
       battleGroups: this.battleGroups.toSave(),
       waveBodies: this.battleGroups.bodiesToSave(),
       ...(this.city ? { city: this.city.toSave() } : {}),
@@ -1847,6 +1911,7 @@ export class Mission {
   }
 
   applySave(s: MissionSave): void {
+    this.crews = (s.crews ?? []).map((c) => ({ ...c }));
     this.started = s.started;
     this.ended = s.ended;
     this.won = s.won ?? null;

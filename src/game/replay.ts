@@ -37,9 +37,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * documented Sacsayhuamán occupation and recovery, functional pits and the regrouped withdrawal; 89: Yahuar Pampa's clock, its four
  * columns and the open battle of Ichupampa; 90: Moche's shared water, El Niño rain, free workshops and sierra road;
  * 91: any of the host holds Huanacu-pampa's line; 92: Moche's caravan rescue and pacing, and the training
- * bonus that used to slow training down, and workers that keep apart at work, walking and idle; 93: people on foot walk faster and scouts slower in every mission).
+ * bonus that used to slow training down, and workers that keep apart at work, walking and idle; 93: people on foot walk faster and scouts slower in every mission; 95: a
+ * player's workers go on by themselves when a resource, a chacra, a building or a work turn ends).
  */
-export const REPLAY_VERSION = 94;
+export const REPLAY_VERSION = 95;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';
@@ -62,7 +63,8 @@ export type PlayerCommand =
   | { kind: 'volley'; unitIds: number[] }
   | { kind: 'advanceEra' }
   | { kind: 'market'; action: 'buy' | 'sell'; resource: keyof Resources; amount: number }
-  | { kind: 'replant'; buildingId: number };
+  | { kind: 'replant'; buildingId: number }
+  | { kind: 'autoReplant'; on: boolean };
 
 /** A command stamped with the simulation step it was issued on. */
 export interface TimedCommand {

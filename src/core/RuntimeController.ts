@@ -308,6 +308,7 @@ export class RuntimeController {
       p.kills = ps.kills;
       p.totalLost = ps.totalLost;
       p.wonderActive = ps.wonderActive;
+      p.autoReplant = ps.autoReplant;
       p.stats = { ...ps.stats };
       p.bonus = { ...ps.bonus, gathering: { ...ps.bonus.gathering } };
     }
@@ -442,6 +443,8 @@ export class RuntimeController {
       barterOffer: (owner, heritageId) => this.barterOffer(owner, heritageId),
       barterAt: (owner, heritageId, resource, amount) => this.barterAt(owner, heritageId, resource, amount),
       adjustStock: (owner, delta) => this.adjustStock(owner, delta),
+      replantFarm: (buildingId, owner) =>
+        this.game.players[owner]?.autoReplant !== false && this.game.replantFarm(buildingId, owner),
       worldSize: this.game.settings.mapSize,
       period: this.game.settings.period,
       unitSpawn: this.game.unitSpawn,
@@ -791,7 +794,8 @@ export class RuntimeController {
     p.populationUsed += stats.population;
     p.stats.created++;
     if (hasRally) {
-      u.issueOrder({ kind: OrderKind.MOVE, target: rally });
+      u.lastJob = unit === UnitKind.WORKER && rally.job ? { ...rally.job } : null;
+      if (!u.resumeJob()) u.issueOrder({ kind: OrderKind.MOVE, target: { x: rally.x, z: rally.z } });
     }
     // worker auto-gathering
     if (unit === UnitKind.WORKER && !hasRally) {

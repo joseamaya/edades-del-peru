@@ -4,6 +4,11 @@ export interface CampaignBot {
   /** Advance the stopped match by `seconds` of simulated time, dismissing mission cards. */
   run(seconds: number): void;
   move(ids: number[], x: number, z: number): void;
+  /**
+   * Whether a player short of `resource` would send this worker to it: it is idle, or it gathers something else.
+   * Workers go on by themselves when a node runs out, so nobody turns up idle for the next need.
+   */
+  free(unit: any, resource: string): boolean;
   /** Send each unit to a live node of `resource`, nearest to `near` (or to the unit). */
   gather(ids: number[], resource: string, near?: { x: number; z: number }): void;
   build(ids: number[], entityId: number): void;
@@ -70,6 +75,15 @@ export async function installCampaignBot(page: Page): Promise<void> {
           { kind: 'order', unitIds: ids, order: { kind: 'move', target: { x, z } }, clear: true },
           false,
         );
+      },
+      free(unit: any, resource: string): boolean {
+        if (!unit || unit.dead) return false;
+        const order = unit.orderQueue[0];
+        if (!order) return true;
+        if (order.kind !== 'gather') return false;
+        const g = game();
+        const works = g.buildings.get(order.entityId)?.isFarm ? 'food' : g.resourceNodes.get(order.entityId)?.resource;
+        return works !== undefined && works !== resource;
       },
       gather(ids: number[], resource: string, near?: { x: number; z: number }): void {
         const g = game();

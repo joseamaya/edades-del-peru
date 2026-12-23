@@ -287,7 +287,8 @@ export class City {
     if (this.growTimer >= growth.every) {
       this.growTimer = 0;
       const at = this.game.playerCenter(0);
-      this.game.spawnScriptedUnit(UnitKind.WORKER, 0, at.x + 5, at.z + 5);
+      const worker = this.game.spawnScriptedUnit(UnitKind.WORKER, 0, at.x + 5, at.z + 5);
+      this.game.employ(worker.id);
       this.game.hud.showToast(t('city.toast.arrival'), 'success');
     }
     const neglected = this.wellbeing < decline.below;

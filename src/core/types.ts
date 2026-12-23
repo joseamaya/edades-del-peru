@@ -134,6 +134,8 @@ export interface OrderTarget {
   x: number;
   z: number;
   entityId?: number;
+  /** A rally point set on a resource or a chacra: the new workers go to work there. */
+  job?: GatherAnchor;
 }
 
 export enum OrderKind {
@@ -227,6 +229,8 @@ export interface PlayerState {
   kills: number;
   totalLost: number;
   wonderActive: boolean;
+  /** Depleted chacras are sown again on their own while someone tends them, unless this is false. */
+  autoReplant?: boolean;
   bonus: CivBonuses;
   stats: { created: number; destroyed: number; military: number; econ: number };
 }

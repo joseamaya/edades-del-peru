@@ -79,6 +79,7 @@ import {
   Order,
   OrderKind,
   OrderTarget,
+  GatherAnchor,
   Team,
   RESOURCE_KEYS,
   ResourceKind,
@@ -203,6 +204,8 @@ export interface CanalGateState {
   blocked: CanalGateBlock | null;
 }
 
+/** How close to a resource's or a chacra's edge a rally point has to fall to send the new workers there. */
+const RALLY_JOB_REACH = 2;
 /** Campaign intro flyover framing, relative to the player base. */
 const INTRO_CAMERA = { offset: 34, fromHeight: 52, toZoom: 30, seconds: 2.6 } as const;
 /** How long m1's drought takes to dry the valley out. */
@@ -610,6 +613,9 @@ export class Game {
       advanceEra: () => this.advanceEra(0),
       marketTrade: (resource, action, amount) => this.tradeMarket(0, resource, action, amount),
       replantFarm: (buildingId) => this.replantFarm(buildingId),
+      setAutoReplant: (on) => {
+        this.players[0].autoReplant = on;
+      },
       volley: (unitIds) => this.volley(unitIds),
     });
     if (this.headless && this.missionLayout?.site) {
@@ -1389,6 +1395,11 @@ export class Game {
     const at = { x: unit.pos.x, z: unit.pos.z };
     this.dismissUnit(unit.id);
     return at;
+  }
+
+  /** Put a new worker to the scarcest resource near it. */
+  employ(id: number): void {
+    this.economy.assignWorker(id);
   }
 
   /** Take a living unit off the board without a death: no corpse, no kill, no loss counted. */
@@ -2889,12 +2900,34 @@ export class Game {
     canvas.remove();
   }
 
+  /** The resource or the player's chacra under a rally point, if any. */
+  private jobAt(x: number, z: number): GatherAnchor | null {
+    let best: GatherAnchor | null = null;
+    let bestD = Infinity;
+    for (const node of this.resourceNodes.values()) {
+      if (node.dead || node.depleted) continue;
+      const d = distance2D(x, z, node.pos.x, node.pos.z) - Math.max(node.radius, node.navRadius);
+      if (d >= RALLY_JOB_REACH || d >= bestD) continue;
+      best = { id: node.id, kind: node.kind, x: node.pos.x, z: node.pos.z };
+      bestD = d;
+    }
+    for (const b of this.buildings.values()) {
+      if (!b.isFarm || b.dead || b.owner !== 0) continue;
+      const d = distance2D(x, z, b.pos.x, b.pos.z) - b.radius;
+      if (d >= RALLY_JOB_REACH || d >= bestD) continue;
+      best = { id: b.id, kind: 'farm', x: b.pos.x, z: b.pos.z };
+      bestD = d;
+    }
+    return best;
+  }
+
   private setRallyPoint(buildingId: number, target: OrderTarget): void {
     const b = this.buildings.get(buildingId);
     if (b) {
-      b.rallyPoint = target;
+      const job = this.jobAt(target.x, target.z);
+      b.rallyPoint = job ? { ...target, job } : target;
       b.hasRallyPoint = true;
-      this.hud.showToast('Punto de reunión establecido', 'info');
+      this.hud.showToast(t(job ? 'hud.toast.rallyJob' : 'hud.toast.rallySet'), 'info');
     }
   }
 

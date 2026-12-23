@@ -2735,7 +2735,9 @@ export class HUD {
             .map((r) => this.game.marketQuote(building.owner, r as keyof Resources, 'buy').silver)
             .join(',')
         : '';
-    const farmKey = building?.isFarm ? (building.foodAmount <= 0 ? 'empty' : 'full') : '';
+    const farmKey = building?.isFarm
+      ? (building.foodAmount <= 0 ? 'empty' : 'full') + (this.game.players[0]?.autoReplant === false ? '-' : '+')
+      : '';
     const marketSilver = building?.kind === BuildingKind.MARKET ? Math.floor(p?.resources.silver ?? 0) : '';
     const unlocks = this.game.mission?.unlockedBuildingsKey() ?? '';
     const tail =
@@ -3359,6 +3361,16 @@ export class HUD {
           },
         );
       }
+    }
+    if (b.kind === BuildingKind.FARM) {
+      const on = this.game.players[0]!.autoReplant !== false;
+      this.addCard(
+        '🔁',
+        t(on ? 'hud.building.autoReplantOn' : 'hud.building.autoReplantOff'),
+        '',
+        () => this.game.executeCommand({ kind: 'autoReplant', on: !on }),
+        { cat: 'econ', title: t('hud.building.autoReplantHint') },
+      );
     }
     if (b.kind === BuildingKind.FARM && b.foodAmount <= 0) {
       const afford = this.canAfford(FARM_REPLANT_COST);

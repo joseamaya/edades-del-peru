@@ -126,6 +126,8 @@ export interface MissionContext extends SimWorld {
   retireCharacter(tag: string): { x: number; z: number } | null;
   /** Take a living unit off the board without a death. */
   dismissUnit(id: number): void;
+  /** Put a new worker to the scarcest resource near it. */
+  employ(id: number): void;
   declareTruce(owner: number, restored?: boolean): void;
   enemiesNear(x: number, z: number, radius: number, owner: number): Unit[];
   playerCenter(owner: number): { x: number; z: number };

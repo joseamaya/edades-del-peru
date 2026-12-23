@@ -303,15 +303,18 @@ test('plays m1 Caral with real construction and gathering, without objective che
       // The fair's merchants and its anchoveta come out of the food store: keep fishers on it once the city
       // is in use, or the works' wood and stone take every hand.
       const fairFood = state('a3_fuego') === 'completed' && state('a3_feria') !== 'completed' && res.food < 150;
-      const needKind = fairFood
-        ? 'fishing'
-        : planningWood || tradeWood
-          ? 'tree'
-          : shortOf('stone')
-            ? 'well'
-            : shortOf('wood')
-              ? 'tree'
-              : null;
+      // The turns feed their crew from the store: a player seeing it run dry moves hands back to the shore.
+      const crewFood = act3 && res.food < 60;
+      const needKind =
+        fairFood || crewFood
+          ? 'fishing'
+          : planningWood || tradeWood
+            ? 'tree'
+            : shortOf('stone')
+              ? 'well'
+              : shortOf('wood')
+                ? 'tree'
+                : null;
       const farms = (placed.get('farm') ?? []).filter((f) => f.constructionComplete && !f.dead);
       for (const u of ws) {
         if (crew.includes(u) || building.includes(u) || !idle(u)) continue;
@@ -527,11 +530,11 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     // Once the party has fields, its maize comes from them: the valley's game is thin and what is left of
     // it lies under the alcabizas' guard.
     const fields: any[] = [];
-    const mine = (resource: string, near: { x: number; z: number }, kind?: string) => {
+    const mine = (resource: string, near: { x: number; z: number }, kind?: string, crew = workerUnits()) => {
       const sown = fields.filter((f) => !f.dead && f.constructionComplete);
       let turn = 0;
-      for (const u of workerUnits()) {
-        if (u.orderQueue.length > 0) continue;
+      for (const u of crew) {
+        if (!bot.free(u, resource)) continue;
         if (resource === 'food' && !kind && sown.length) {
           order([u.id], { kind: 'gather', entityId: sown[turn++ % sown.length].id });
           continue;
@@ -686,14 +689,13 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
           )[0];
         if (tree) order([u.id], { kind: 'gather', entityId: tree.id });
       }
-      mine('food', near);
+      mine('food', near, undefined, all.slice(cutters.length));
     };
     tend();
     const casas = runUntil('a3_chacras', 20);
     let trained = 0;
     for (let i = 0; i < 80 && army().length < 14 && !bot.ended(); i++) {
       tend();
-      mine('food', camp);
       if (barracks && g.executeCommand({ kind: 'train', buildingId: (barracks as any).id, unit: 'soldier' }, false))
         trained++;
       bot.run(6);
@@ -1090,7 +1092,7 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       const need = shortOf('a2_acopio');
       if (need === 'stone') {
         for (const u of [quarryA, quarryB, ...spare]) {
-          if (!u || u.dead || u.orderQueue.length > 0) continue;
+          if (!bot.free(u, 'stone')) continue;
           const node = ([...g.resourceNodes.values()] as any[])
             .filter((n) => !n.dead && !n.depleted && n.resource === 'stone')
             .sort(
@@ -1481,7 +1483,7 @@ test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán,
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -2392,7 +2394,7 @@ test('plays m6b in four acts: the Cotabamba road, Huanacu-pampa, the ravine and 
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -2764,7 +2766,7 @@ test('plays La Defensa de Arica in four acts: the summons and the forts, the bom
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -2941,7 +2943,7 @@ test('plays Los reductos in four acts: the redoubts, the fascine trench, the lin
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -3161,7 +3163,7 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -3505,17 +3507,32 @@ test('plays m5 Yahuar Pampa in four acts: the clock, the four columns, Ichupampa
     const before = census();
     const chase = (tag: string) => () => {
       const target = tagged(tag)[0];
-      if (target) order(everyone(), 'attack_move', target.pos.x, target.pos.z);
+      if (!target) return;
+      order(army(), 'attack_move', target.pos.x, target.pos.z);
+      // The prince leaves the line when he is badly hurt, as in Act II.
+      const prince = cusi();
+      if (!prince) return;
+      if (prince.hp < prince.maxHp * 0.35) bot.move([prince.id], marchPoint.x + 4, marchPoint.z);
+      else order([prince.id], 'attack_move', target.pos.x, target.pos.z);
     };
     go('a3_tomay', 240, chase('tomay_huaraca'));
     go('obj_kill', 300, chase('asto_huaraca'));
     const after = census();
     const rutaPoint = point('a3_ruta');
-    go('a3_ruta', 180, () => order(army(), 'attack_move', rutaPoint.x, rutaPoint.z));
+    go('a3_ruta', 180, () => {
+      order(army(), 'attack_move', rutaPoint.x, rutaPoint.z);
+      if (cusi()) bot.move([cusi().id], marchPoint.x + 4, marchPoint.z);
+    });
 
     // Act IV: the spoils to Viracocha, back to the city with a rear guard, the fringe; then the works.
     const spoils = point('a4_despojos');
-    go('a4_despojos', 260, () => bot.move(everyone(), spoils.x, spoils.z));
+    // The escort clears the way first: the wounded prince does not walk ahead of it through the stragglers.
+    order(army(), 'attack_move', spoils.x, spoils.z);
+    bot.run(20);
+    go('a4_despojos', 260, () => {
+      order(army(), 'attack_move', spoils.x, spoils.z);
+      if (cusi()) bot.move([cusi().id], spoils.x, spoils.z);
+    });
     const gate = point('a4_retorno');
     const urco = tagged('gente_urco').length;
     go('a4_retorno', 200, () => {
@@ -3653,7 +3670,7 @@ test('plays m6 in four acts: Paramonga, the canal bank, the capitulation and the
     // still holds a partial load of something else.
     const mine = (resource: string) => {
       for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -3883,7 +3900,7 @@ test('plays La Junta del Cusco in four acts: the expeditions, La Apacheta, the L
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -4061,8 +4078,8 @@ test('plays La Junta del Cusco in four acts: the expeditions, La Apacheta, the L
   expect(out.pumacahuaAlive, why).toBe(true);
   // Pumacahua survives to victory, so his protect goal is credited as achieved.
   expect(out.objectives?.a3_pumacahua, why).toBe('completed');
-  // Pacing lock, like the other four-act missions.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  // Pacing lock, like the other four-act missions; 8.1 min since no worker stands idle between jobs.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(7.5);
   expect(out.minutes, why).toBeLessThanOrEqual(20);
   expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
   expect(out.site).toBe('cusco_junta_site');
@@ -4128,7 +4145,7 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -4321,7 +4338,7 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -4359,14 +4376,30 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
     const revista = runUntil('a1_revista', 120, () => bot.move(ids(workers), viveres.x, viveres.z), 3);
     phases.revista = g.sitePhase;
 
-    // Act II: the horse holds the pampa of Junín; the workers cut the bivouac's wood meanwhile.
+    // Act II: the horse holds the pampa of Junín; meanwhile the workers raise a stable, cut the bivouac's wood
+    // and gather the food for the remounts. Ayacucho is a coin toss with only the scripted army.
+    let stable: any = null;
+    for (const [ox, oz] of [
+      [14, 0],
+      [0, 14],
+      [-14, 0],
+      [0, -14],
+    ]) {
+      const spot = g.findFreeSpot(camp.x + ox, camp.z + oz, 2);
+      stable = spot && g.placeBuilding('stable', spot.x, spot.z);
+      if (stable) break;
+    }
+    if (stable) bot.build(ids(workers.slice(0, 2)), stable.id);
+    const cutters = workers.slice(0, 3);
+    const hunters = workers.slice(3);
     const junin = point('obj_junin');
     const juninDone = runUntil(
       'obj_junin',
       240,
       () => {
         attackMove(ofKind('cavalry'), junin);
-        mine('wood', camp);
+        mine('wood', camp, cutters);
+        mine('food', camp, hunters);
       },
       4,
     );
@@ -4377,6 +4410,14 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
     const vivac = point('a3_lena');
     const hold = point('obj_ayacucho');
     const woodIII = stockUp('wood', 520, 420, camp);
+    // Eight remounts out of the 1200 pesos the mission starts with.
+    let remounts = 0;
+    for (let i = 0; i < 100 && remounts < 8 && stable && !stable.dead && !bot.ended(); i++) {
+      mine('food', camp);
+      if (g.executeCommand({ kind: 'train', buildingId: stable.id, unit: 'cavalry' }, false)) remounts++;
+      bot.run(3);
+    }
+    for (let i = 0; i < 80 && stable?.productionQueue?.length && !bot.ended(); i++) bot.run(3);
     const foodIII = stockUp('food', 70, 240, camp);
     const marcha = runUntil(
       'obj_marcha',
@@ -4417,6 +4458,7 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
       revista,
       juninDone,
       woodIII,
+      remounts,
       foodIII,
       marcha,
       lena,
@@ -4523,7 +4565,7 @@ test('plays El último bastión in four acts: Bellavista, the blockade, the adva
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -4976,7 +5018,7 @@ test('plays La Gran Rebelión in four acts: the provisions, Sangarará, the sieg
     };
     const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
       for (const u of crew) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
@@ -5217,7 +5259,7 @@ test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege 
     // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
     const mine = (resource: string, near: { x: number; z: number }) => {
       for (const u of workers) {
-        if (!u || u.dead || u.orderQueue.length > 0) continue;
+        if (!bot.free(u, resource)) continue;
         const node = ([...g.resourceNodes.values()] as any[])
           .filter((n) => !n.dead && !n.depleted && n.resource === resource)
           .sort(
