@@ -63,7 +63,7 @@ and only Moche uses it.
   workshop works 4 % faster per family within 40 m, up to 50 %.
 - **Staying.** The victory screen offers to go on in the city (`Mission.stay`): it keeps living with no goals left,
   and it can be saved.
-- **Needs.** The city needs water (the canal's share), food (0.14 a second per family) and, from Act III, vessels. The wellbeing bar drifts toward their weighted sum.
+- **Needs.** The city needs water (the canal's share), food (0.11 a second per family) and, from Act III, vessels. The wellbeing bar drifts toward their weighted sum.
 - **What it changes.** At 60 or more a worker joins every 50 s while there is housing; under 25 one leaves. The
   huaca works run between 0.6× and 1.4× with it. A neglected city never loses the mission: six workers stay.
 - **Workshops.** They work on their own while they have materials and room in the store; the card in the building

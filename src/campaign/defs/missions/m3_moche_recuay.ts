@@ -145,8 +145,8 @@ const MOCHE_QUINCHA = { type: 'house_moche_quincha', scale: 1 } as const;
 /** The living city (`City`): what its families use, what its workshops make and what its road brings back. */
 const MOCHE_CITY: CityDef = {
   startsAfter: 'a1_deposito',
-  // Quincha for the plain houses and painted compounds for the finest ones are the game's reading of the unequal
-  // compounds of the urban core (docs/historia/campanas/moche_recuay.md, «Arquitectura doméstica»).
+  // Several families shared a compound, and the better built ones held larger households (Chapdelaine 2011; Van
+  // Gijseghem 2001). One, two and three are game numbers (docs/historia/campanas/moche_recuay.md).
   homes: {
     levels: [
       { name: 'Casa de quincha', icon: '🛖', families: 1, population: 5, needs: [], model: MOCHE_QUINCHA },
@@ -177,7 +177,7 @@ const MOCHE_CITY: CityDef = {
     handsPace: 0.04,
     handsMax: 0.5,
   },
-  foodPerFamily: 0.14,
+  foodPerFamily: 0.11,
   household: { good: 'ceramica', lasts: 420, after: 'a3_familias' },
   workshops: [
     // Clay and firewood; cotton in the engine's plant-fibre slot (`wood`); ore and charcoal.
@@ -452,14 +452,14 @@ export const m3MocheRecuay: MissionDef = {
   // Only the workshop's own metallurgy: the generic «Metalurgia de la Plata» (+10 % armour) would be researched in
   // the pottery workshop, the SMELTER slot here, and Moche warriors wore no metal armour.
   allowedTechs: ['moche_metallurgy'],
-  // The Depósito is the works' store: it takes food, wood and adobes (the stone slot). The exchange plaza
-  // takes the basket's goods.
+  // The Depósito is the works' store: it takes food, wood, adobes (the stone slot) and the valley's little ore,
+  // which has no other door: a miner with nowhere to unload stands by the mine for good. The exchange plaza takes
+  // the basket's goods.
   buildingDropTypes: {
-    [BuildingKind.MILL]: ['food', 'wood', 'stone'],
+    [BuildingKind.MILL]: ['food', 'wood', 'stone', 'silver'],
     [BuildingKind.CENTER]: ['food', 'wood'],
     [BuildingKind.MARKET]: ['food', 'wood', 'stone'],
-    // The ceramic workshop takes the clay and firewood it works; the textile one takes fibre; the metal one
-    // its ore and charcoal. Cotton fibre is the engine's plant-fibre slot (`wood`), as in Caral: the game has
+    // The ceramic workshop takes the clay and firewood it works; the textile one takes fibre. Cotton fibre is the engine's plant-fibre slot (`wood`), as in Caral: the game has
     // no separate fibre resource and the Moche dossier documents cotton at the loom
     // (docs/historia/campanas/moche_recuay.md).
     [BuildingKind.SMELTER]: ['stone', 'wood'],
@@ -1050,7 +1050,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto III · La ciudad de las huacas',
           title: 'La ciudad entre las huacas',
           image: 'media/moche/cine-plaza.webp',
-          text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. Los talleres trabajan solos mientras tengan materiales: la cerámica llena las casas y las caravanas, el telar teje mantos y hondas, el metal arma guerreros. El mineral está en la sierra: abre pronto la ruta.',
+          text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. Los talleres trabajan solos mientras tengan materiales: la cerámica llena las casas y las caravanas, el telar teje mantos y hondas, el metal arma guerreros. En el valle hay poco mineral; el resto está en la sierra: abre pronto la ruta.',
         },
         // The camp the raids come from, in the dry quebrada: it holds its ground until the player goes for it.
         {

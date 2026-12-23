@@ -1019,3 +1019,21 @@ describe('campaign educational content', () => {
     }
   });
 });
+
+describe('gathered goods have a door', () => {
+  it('gives every resource the mission lets workers gather a building that takes it', () => {
+    const stuck: string[] = [];
+    for (const def of MISSIONS) {
+      if (def.allowedUnits && !def.allowedUnits.includes(UnitKind.WORKER)) continue;
+      const res = def.mapOverrides?.resources;
+      const nodes = { silver: res?.mine ?? 1, stone: res?.well ?? 1, wood: res?.tree ?? 1 };
+      const doors = Object.values(BUILDING_DEFS)
+        .filter((b) => b.isDropsite && (b.id === BuildingKind.CENTER || (def.allowedBuildings?.includes(b.id) ?? true)))
+        .flatMap((b) => def.buildingDropTypes?.[b.id] ?? b.dropTypes ?? []);
+      for (const [resource, density] of Object.entries(nodes))
+        if (density > 0 && !doors.includes(resource as 'silver')) stuck.push(`${def.id}: ${resource}`);
+    }
+    // Vilcabamba's silver slot is the court's goods, which nobody digs: its scattered mines are still to be removed.
+    expect(stuck).toEqual(['m_vilcabamba: silver']);
+  });
+});

@@ -2031,7 +2031,8 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
         );
       }
     };
-    const wanted = (): 'food' | 'wood' | 'stone' | 'silver' => {
+    /** The stores by how short they run, the worst first. */
+    const stores = () => {
       const res = bot.resources();
       const need = {
         food: 320,
@@ -2041,11 +2042,32 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
       };
       return (['food', 'wood', 'stone', 'silver'] as const)
         .map((k) => ({ k, short: need[k] ? res[k] / need[k] : 9 }))
-        .sort((a, b) => a.short - b.short)[0]!.k;
+        .sort((a, b) => a.short - b.short);
+    };
+    /** What a hand works at: the resource of its node, or the food of its chacra. */
+    const jobOf = (w: any): string | undefined => {
+      const id = w.orderQueue[0]?.entityId;
+      return g.buildings.get(id)?.kind === 'farm' ? 'food' : g.resourceNodes.get(id)?.resource;
+    };
+    let nextShift = 0;
+    /** Gatherers never leave a node by themselves: move some from what is plentiful to what runs out. */
+    const shift = () => {
+      if (bot.time() < nextShift) return;
+      nextShift = bot.time() + 20;
+      const ranked = stores();
+      const lacking = ranked[0]!;
+      const hands = (k: string) => workers().filter((w) => !busy.has(w.id) && jobOf(w) === k);
+      if (lacking.short > 0.6 || hands(lacking.k).length >= 5) return;
+      for (const { k, short } of [...ranked].reverse())
+        if (short >= 0.9 && hands(k).length) {
+          for (const w of hands(k).slice(0, 3)) w.clearOrders();
+          return;
+        }
     };
     /** Idle hands: one to each chacra, the rest to whatever the stores lack most. */
     const employ = () => {
       const farms = finished('farm');
+      shift();
       // Plenty in store: the hands on the chacras go to what is short.
       if (bot.resources().food > 700)
         for (const w of workers())
@@ -2053,8 +2075,8 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
       for (const w of workers()) {
         if (busy.has(w.id) || w.orderQueue.length > 0) continue;
         const farm = farms.find((f) => !workers().some((o) => o.orderQueue[0]?.entityId === f.id));
-        const kind = wanted();
-        if (farm && bot.resources().food < 500) order(w, { kind: 'gather', entityId: farm.id });
+        const kind = stores()[0]!.k;
+        if (farm && bot.resources().food < 500 && kind !== 'stone') order(w, { kind: 'gather', entityId: farm.id });
         else if (kind === 'food' && farms.length) order(w, { kind: 'gather', entityId: farms[w.id % farms.length].id });
         else {
           const from = kind === 'wood' ? base : clay;
