@@ -14,6 +14,7 @@ const NEED_ADVICE = {
   food: 'city.advice.food',
   household: 'city.advice.household',
 } as const;
+const HOMES_ADVICE = { water: 'city.advice.homes.water', workshop: 'city.advice.homes.workshop' } as const;
 /** Below this share a need reads as failing, not as merely tight. */
 const NEED_FAILING = 0.5;
 /** Seconds the arrival countdown is rounded to, so the line does not change on every refresh. */
@@ -38,8 +39,8 @@ export const CITY_PANEL_CSS = `
   #ed-city .need.bad { color: var(--red); font-weight: 700; }
   #ed-city .goods { border-top: 1px solid rgba(232,195,106,.2); padding-top: 6px; }
   #ed-city .advice { margin-top: 6px; line-height: 1.35; color: #cdbf9c; }
-  #ui-root:has(#ed-city.show) #ed-alerts { top: 200px; }
-  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } #ui-root:has(#ed-city.show) #ed-alerts { top: 232px; } }
+  #ui-root:has(#ed-city.show) #ed-alerts { top: 240px; }
+  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } #ui-root:has(#ed-city.show) #ed-alerts { top: 280px; } }
 `;
 
 /** What the player should do now: the worst need first, then room, then who is on the way. */
@@ -49,9 +50,12 @@ function advice(city: City): string {
     if (worst.id === 'water' && worst.met > 0) return t('city.advice.waterShared');
     return t(NEED_ADVICE[worst.id]);
   }
+  if (city.crowded()) return t('city.advice.crowded');
+  const held = city.homes.heldBack();
+  if (held?.need === 'water') return t(HOMES_ADVICE.water, { count: held.count });
   const soon = city.arrivalIn();
   if (soon !== null) return t('city.advice.arrival', { seconds: Math.ceil(soon / ARRIVAL_STEP) * ARRIVAL_STEP });
-  if (city.crowded()) return t('city.advice.crowded');
+  if (held) return t(HOMES_ADVICE[held.need], { count: held.count });
   return t('city.advice.content');
 }
 
@@ -79,6 +83,10 @@ export class CityPanel {
         return `<span class="need ${state}">${NEED_ICON[id]} ${t(NEED_LABEL[id])} <b>${met >= 1 ? '✓' : `${Math.round(met * 100)}%`}</b></span>`;
       })
       .join('');
+    const census = city.homes.census();
+    const homes = city.homes.def.levels
+      .map((level, i) => `<span title="${escapeHtml(level.name)}">${level.icon} ${census[i]}</span>`)
+      .join('');
     const goods = city.def.workshops
       .map((w) => {
         const name = escapeHtml(mission?.def.goodNames?.[w.good] ?? w.good);
@@ -88,7 +96,7 @@ export class CityPanel {
     const html =
       `<h4><span>${t('city.title')}</span><span>${t('city.families', { count: city.families() })}</span></h4>` +
       `<div class="mood" title="${t('city.moodTip')}"><span>${t('city.mood')}</span><div class="bar"><i style="width:${mood}%"></i></div><b>${mood}</b></div>` +
-      `<div class="row">${needs}</div><div class="row goods">${goods}</div><div class="advice">${advice(city)}</div>`;
+      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div><div class="advice">${advice(city)}</div>`;
     if (html === this.shown) return;
     this.shown = html;
     this.el.classList.toggle('bad', mood < 40);

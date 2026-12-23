@@ -2,6 +2,7 @@ import { BuildingKind, OrderKind, UnitKind, type Resources } from '../core/types
 import type { Building } from '../entities/Building';
 import type { CitySave } from '../game/saveTypes';
 import { distance2D } from '../util/math';
+import { CityHomes, type CityHomesDef } from './CityHomes';
 import type { MissionContext } from './MissionContext';
 import type { GoodBasket, MissionPoint } from './types';
 import { t } from '../i18n';
@@ -33,6 +34,8 @@ export interface CityGuardDef {
 export interface CityDef {
   /** The city wakes when this objective completes. */
   startsAfter: string;
+  /** Dwellings that improve with what they have around them. */
+  homes: CityHomesDef;
   /** Food one family eats per second. */
   foodPerFamily: number;
   /** Families also ask for this good once `after` is open; one piece lasts a family `lasts` seconds. */
@@ -68,6 +71,8 @@ export interface CityWorkshopState {
   stock: number;
   progress: number;
   paused: boolean;
+  /** How fast it works with the families living near it: 1 with none. */
+  pace: number;
   /** Why it is idle: the resource it lacks, a full store, or the player's own order. */
   idle: keyof Resources | 'full' | 'paused' | null;
 }
@@ -97,6 +102,7 @@ export function wellbeingTarget(needs: CityNeed[]): number {
 
 /** The mission's city: its state lives here and travels in the mission save. */
 export class City {
+  readonly homes: CityHomes;
   active = false;
   wellbeing = START_WELLBEING;
   needs: CityNeed[] = [];
@@ -119,7 +125,22 @@ export class City {
     /** Whether an objective is met / open, read from the mission. */
     private readonly done: (id: string) => boolean,
     private readonly open: (id: string) => boolean,
-  ) {}
+  ) {
+    this.homes = new CityHomes(
+      game,
+      def.homes,
+      def.workshops.map((w) => w.building),
+      (level, improved, first) => {
+        // The first of its kind is news; the rest show on the map and in the panel.
+        if (improved && !first) return;
+        const text = t(improved ? 'city.toast.improved' : 'city.toast.worsened', {
+          name: level.name,
+          count: level.families,
+        });
+        game.hud.showToast(text, improved ? 'success' : 'warning');
+      },
+    );
+  }
 
   stockOf(good: string): number {
     return this.goods.get(good) ?? 0;
@@ -136,12 +157,9 @@ export class City {
     return true;
   }
 
-  /** Families living in the city: one per finished dwelling. */
+  /** Families living in the city: better dwellings lodge more. */
   families(): number {
-    let n = 0;
-    for (const b of this.game.buildings.values())
-      if (b.owner === 0 && b.kind === BuildingKind.HOUSE && b.constructionComplete && !b.dead) n++;
-    return n;
+    return this.homes.families();
   }
 
   workPace(): number {
@@ -162,11 +180,13 @@ export class City {
 
   workshopAt(kind: BuildingKind): CityWorkshopState | null {
     const def = this.def.workshops.find((w) => w.building === kind);
-    if (!def || !this.active) return null;
+    const shop = this.finished(kind);
+    if (!def || !this.active || !shop) return null;
     return {
       def,
       stock: this.stockOf(def.good),
       progress: this.inHand.get(def.good) ?? 0,
+      pace: this.homes.workshopPace(shop.pos),
       paused: this.paused.has(def.good),
       idle: this.paused.has(def.good) ? 'paused' : (this.idleReason.get(def.good) ?? null),
     };
@@ -183,6 +203,8 @@ export class City {
       this.active = true;
     }
     this.updateNeeds(dt);
+    const met = (id: CityNeedId) => (this.needs.find((n) => n.id === id)?.met ?? 0) >= 1;
+    this.homes.update(dt, { fed: met('food'), household: met('household') });
     this.updateWorkshops(dt);
     this.updatePeople(dt);
     this.updateGuards(dt);
@@ -223,7 +245,8 @@ export class City {
     const p = this.game.players[0];
     if (!p) return;
     for (const w of this.def.workshops) {
-      if (!this.finished(w.building)) {
+      const shop = this.finished(w.building);
+      if (!shop) {
         this.idleReason.delete(w.good);
         continue;
       }
@@ -238,7 +261,7 @@ export class City {
         for (const [resource, cost] of costs) p.resources[resource] -= cost;
         progress = 0;
       }
-      progress += dt / w.time;
+      progress += (dt * this.homes.workshopPace(shop.pos)) / w.time;
       if (progress >= 1) {
         this.goods.set(w.good, this.stockOf(w.good) + 1);
         this.inHand.delete(w.good);
@@ -371,6 +394,7 @@ export class City {
       leaveTimer: this.leaveTimer,
       guardTimers: [...this.guardTimers],
       routeTimer: this.routeTimer,
+      homes: this.homes.toSave(),
     };
   }
 
@@ -385,5 +409,6 @@ export class City {
     this.leaveTimer = s.leaveTimer;
     this.guardTimers = new Map(s.guardTimers);
     this.routeTimer = s.routeTimer;
+    this.homes.applySave(s.homes ?? []);
   }
 }

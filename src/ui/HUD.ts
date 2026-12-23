@@ -206,6 +206,9 @@ const BUILDABLE_KINDS: BuildingKind[] = [
 ];
 
 const CSS = /* css */ `${CITY_PANEL_CSS}
+  .ed-place-hint { position: absolute; top: 0; left: 0; z-index: 5; padding: 6px 9px; border-radius: 3px; background: rgba(10,9,7,.9); border: 1px solid rgba(232,195,106,.45); color: #eae2cc; font-size: 12px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+  .ed-place-hint .ok { color: var(--green); }
+  .ed-place-hint .no { color: var(--gold); }
   :root {
     --gold: #e8c36a;
     --gold-dim: #a8883f;
@@ -2112,6 +2115,15 @@ export class HUD {
         this.showCampaignHub();
       });
     }
+    if (victory && this.game.mission?.city?.active) {
+      const stay = this.el('button', 'ed-ghostbtn', row);
+      stay.textContent = t('hud.victory.stay');
+      stay.dataset.stay = '';
+      stay.addEventListener('click', () => {
+        this.clearOverlays();
+        this.game.runtime.stayInCity();
+      });
+    }
     const again = this.el('button', next || (victory && campaign) ? 'ed-ghostbtn' : 'ed-primary', row);
     again.textContent = t('hud.victory.playAgain');
     again.addEventListener('click', () => this.game.resetGame());
@@ -2266,6 +2278,11 @@ export class HUD {
 
   /** Leave the match (respects the active campaign). */
   abandonMatch(): void {
+    // The mission is already won: leaving the city is no defeat.
+    if (this.game.mission?.staying) {
+      location.href = location.pathname + '?menu=1';
+      return;
+    }
     this.game.saveRecording();
     if (this.game.mission) {
       this.game.missionEnd(false);
@@ -2765,7 +2782,8 @@ export class HUD {
         hp +
         ':w' +
         workTurns +
-        (shop ? `:c${shop.stock}${shop.idle ?? ''}` : '') +
+        (shop ? `:c${shop.stock}${shop.idle ?? ''}${shop.pace}` : '') +
+        this.homeSignature(building) +
         ':q' +
         building.productionQueue.map((q) => q.unit).join(',') +
         ':r' +
@@ -2844,6 +2862,53 @@ export class HUD {
   }
 
   /** What keeps a living city's workshop idle. */
+  /** Redraws a dwelling's card when its level, its needs or a tenth of its progress changes. */
+  private homeSignature(b: Building): string {
+    const home = this.game.mission?.city?.homes.stateOf(b);
+    if (!home) return '';
+    return `:h${home.level}${Math.floor(home.progress * 10)}${Number(home.failing)}${home.checks.map((c) => Number(c.ok)).join('')}`;
+  }
+
+  /** A living city's dwelling: who lives in it, and what the next level still asks for. */
+  private homeDesc(b: Building): string {
+    const home = this.game.mission?.city?.homes.stateOf(b);
+    if (!home) return '';
+    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${t(`city.home.need.${c.need}`)}`).join(' · ');
+    const goal = home.next
+      ? `${t('city.home.next', { name: home.next.name, count: home.next.families })} ${t('city.home.progress', { percent: Math.floor(home.progress * 10) * 10 })}`
+      : t('city.home.finest');
+    return (
+      `<br><b>${home.def.icon} ${home.def.name}</b> · ${t('city.home.lodges', { count: home.def.families })}` +
+      `<br>${goal}<br>${needs}${home.failing ? `<br><span style="color:var(--red)">${t('city.home.failing')}</span>` : ''}`
+    );
+  }
+
+  private placementHint: HTMLElement | null = null;
+
+  /** Beside the cursor while a dwelling is placed: what that spot has around it. */
+  showPlacementHint(kind: BuildingKind, x: number, z: number, at: { x: number; y: number }): void {
+    const homes = kind === BuildingKind.HOUSE ? this.game.mission?.city?.homes : undefined;
+    if (!homes) return;
+    this.placementHint ??= this.el('div', 'ed-place-hint', this.root);
+    const line = (ok: boolean, text: string) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${text}</div>`;
+    const water = homes.nearWater(x, z);
+    const workshop = homes.nearWorkshop(x, z);
+    const html =
+      line(water, t(water ? 'city.home.site.water' : 'city.home.site.noWater')) +
+      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop'));
+    if (this.placementHint.innerHTML !== html) this.placementHint.innerHTML = html;
+    // On the other side of the cursor near the right and bottom edges.
+    const { offsetWidth: w, offsetHeight: h } = this.placementHint;
+    const left = at.x + 22 + w > window.innerWidth ? at.x - 22 - w : at.x + 22;
+    const top = at.y + 18 + h > window.innerHeight ? at.y - 18 - h : at.y + 18;
+    this.placementHint.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  }
+
+  hidePlacementHint(): void {
+    this.placementHint?.remove();
+    this.placementHint = null;
+  }
+
   private workshopStatus(idle: NonNullable<CityWorkshopState['idle']>): string {
     if (idle === 'paused' || idle === 'full') return t(`city.workshop.${idle}`);
     return t('city.workshop.short', { resource: this.game.resourceInfo(idle).name.toLowerCase() });
@@ -3369,6 +3434,9 @@ export class HUD {
         s += t('hud.building.droughtPenalty', { percent: Math.round((1 - droughtYieldFactor(drought)) * 100) });
       }
     }
+    s += this.homeDesc(b);
+    const pace = this.game.mission?.city?.workshopAt(b.kind)?.pace ?? 1;
+    if (pace > 1) s += `<br>${t('city.workshop.hands', { percent: Math.round((pace - 1) * 100) })}`;
     const card = getBuildingCard(this.game.mission?.def.id, b.kind);
     if (card) {
       s += `<br><span style="color:var(--text-dim)">${t('hud.building.role', { role: card.role, summary: card.summary })}</span><br><span style="color:var(--text-dim);font-size:11px">${t('hud.building.source', { citation: card.citation, confidence: card.confidence })}</span>`;

@@ -183,6 +183,60 @@ test('m3 shows its living city: the panel, a workshop stopped by its card and th
   expect(trade).toEqual({ road: 'completed', caravans: 1, barters: 2 });
 });
 
+test('m3 dwellings improve by their place, and the city goes on after the victory', async ({ page }) => {
+  await start(page);
+  const homes = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    for (const id of ['obj_canal', 'a1_deposito']) m.objState.set(id, 'completed');
+    g.canalOpen = true;
+    g.declareTruce(1);
+    g.players[0].resources = { food: 9000, wood: 900, silver: 0, stone: 500 };
+    const near = g.spawnScriptedBuilding('house', 0, 143, 160);
+    const far = g.spawnScriptedBuilding('house', 0, 164, 160);
+    for (let i = 0; i < 45 * 4; i++) m.city.update(0.25);
+    const look = (b: any) => {
+      const names: string[] = [];
+      b.view.group.traverse((o: any) => names.push(o.name));
+      return names.find((n) => n.startsWith('moche_'));
+    };
+    g.selectBuilding(near.id);
+    g.hud.update(0.2, 0);
+    return { near: look(near), far: look(far) };
+  });
+  expect(homes).toEqual({ near: 'moche_house', far: 'moche_quincha' });
+  await expect(page.locator('#ed-bottom')).toContainText('Conjunto de adobe');
+
+  // Placing a dwelling says what the spot has around it, and the label goes with the placement.
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.selectUnits([[...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'worker').id]);
+    g.startPlacement('house');
+    g.updatePlacementGhost(143, 170);
+  });
+  await expect(page.locator('.ed-place-hint')).toContainText('Canal cerca');
+  await expect(page.locator('.ed-place-hint')).toContainText('Lejos de los talleres');
+  await page.evaluate(() => (window as unknown as { game: any }).game.cancelPlacement());
+  await expect(page.locator('.ed-place-hint')).toHaveCount(0);
+
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.mission.win();
+  });
+  await page.locator('[data-stay]').click();
+  await expect(page.locator('.ed-epilogue')).toHaveCount(0);
+  const after = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const before = g.players[0].resources.food;
+    for (let i = 0; i < 120; i++) g.update(1 / 60, i / 60);
+    return { ended: g.gameEnded, eats: g.players[0].resources.food < before, saves: g.saveMatch() };
+  });
+  expect(after).toEqual({ ended: false, eats: true, saves: true });
+});
+
 test('m3 canal, Luna and frieze field-card buttons work', { tag: '@smoke' }, async ({ page }) => {
   await start(page);
   const bottom = page.locator('#ed-bottom');

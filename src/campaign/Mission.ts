@@ -388,6 +388,11 @@ export class Mission {
   }
 
   update(dt: number, t: number): void {
+    if (this.staying && !this.game.isCinematicActive()) {
+      this.timer += dt;
+      this.city?.update(dt);
+      return;
+    }
     if (this.ended || !this.started) return;
     void t;
     // The title card and the opening camera flight are not gameplay time. A mid-mission camera beat does
@@ -1313,6 +1318,14 @@ export class Mission {
     this.onEnd(true);
   }
 
+  /** The mission is won and the player stays in its living city: it goes on, with no goals left. */
+  staying = false;
+
+  stay(): boolean {
+    this.staying = !!this.city?.active && this.won === true;
+    return this.staying;
+  }
+
   private defeat(text?: string): void {
     if (this.ended) return;
     this.ended = true;
@@ -1814,6 +1827,7 @@ export class Mission {
       started: this.started,
       ended: this.ended,
       won: this.won,
+      ...(this.staying ? { staying: true } : {}),
       timer: this.timer,
       objState: [...this.objState.entries()],
       fired: [...this.fired],
@@ -1836,6 +1850,7 @@ export class Mission {
     this.started = s.started;
     this.ended = s.ended;
     this.won = s.won ?? null;
+    this.staying = s.staying ?? false;
     this.timer = s.timer;
     this.objState = new Map(s.objState);
     // Campaign objectives can change between versions; a loaded save keeps the

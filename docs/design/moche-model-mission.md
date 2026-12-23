@@ -54,8 +54,16 @@ Moche is the project's trial of a city builder with a frontier: the player keeps
 trade and the warriors all come out of how well it lives. The system is `MissionDef.city` (`src/campaign/City.ts`)
 and only Moche uses it.
 
-- **Needs.** From the Depósito on, every finished Vivienda is a family. The city needs water (the canal's share),
-  food (0.18 a second per family) and, from Act III, vessels. The wellbeing bar drifts toward their weighted sum.
+- **Dwellings.** Each Vivienda improves on its own in 40 s of good life (`CityHomes`): quincha house (1 family) →
+  adobe compound (2: food, an open canal within 18 m) → great compound (3: also vessels and a workshop within 40 m).
+  Each level also raises the population limit. One that lacks what its level needs for 170 s falls back; the El Niño
+  rain is shorter, so shutting the gate costs none.
+- **Place.** The main canal waters the west edge of the residential sector and the workshops lie east of it; the
+  city's acequia brings both together. A label beside the cursor says what a spot has while a dwelling is placed. A
+  workshop works 4 % faster per family within 40 m, up to 50 %.
+- **Staying.** The victory screen offers to go on in the city (`Mission.stay`): it keeps living with no goals left,
+  and it can be saved.
+- **Needs.** The city needs water (the canal's share), food (0.14 a second per family) and, from Act III, vessels. The wellbeing bar drifts toward their weighted sum.
 - **What it changes.** At 60 or more a worker joins every 50 s while there is housing; under 25 one leaves. The
   huaca works run between 0.6× and 1.4× with it. A neglected city never loses the mission: six workers stay.
 - **Workshops.** They work on their own while they have materials and room in the store; the card in the building
@@ -72,7 +80,7 @@ The rates live in `MOCHE_CITY`; they are game numbers, not historical estimates.
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | I · El valle y el agua          | Open the main gate; give the first turn of water to the community (2 workers) or the adobe makers (100 clay); sow three plots; build the Depósito                              | The other sector stays shut until Act III                                                                                                                  |
 | II · Los constructores de adobe | The city wakes; free the caravan held on the road while the crews stock clay, timber and food; answer the El Niño rain; close the Templo Viejo and raise the Nuevo in one work | Uncovered adobes and an open gate cost materials and two chacras; with the gate shut the city goes thirsty                                                 |
-| III · La ciudad de las huacas   | Ten families living well, the three workshops' stores, a Plaza at each end of the road, the Sol's body and summit                                                              | The post is raided, 110 s after each raid beaten, until the player buys the pass (vessels and textiles, 4 Recuay allies) or storms the quebrada camp (ore) |
+| III · La ciudad de las huacas   | Sixteen families living well, the three workshops' stores, a Plaza at each end of the road, the Sol's body and summit                                                          | The post is raided, 110 s after each raid beaten, until the player buys the pass (vessels and textiles, 4 Recuay allies) or storms the quebrada camp (ore) |
 | IV · La ruta de la sierra       | 75 s to muster, the battle for the post, the renewed friezes with the community in the plaza                                                                                   | A host of 12; four more by the quebrada if the camp was left standing                                                                                      |
 
 Optional: visit the Huaca de la Luna; open the acequia that waited; learn the Moche metallurgy.
@@ -157,7 +165,7 @@ historical context stays in the briefing, the chapter cards and the Codex.
 ## Tests and evidence
 
 - Data: `tests/moche-acts.test.ts` (the four acts by both ways of settling the road, the city's
-  growth and decline, its workshops, the rain and the raids), `tests/moche-water.test.ts` (branch reach, finite flow
+  growth and decline, its dwellings and workshops, staying after the victory, the rain and the raids), `tests/moche-water.test.ts` (branch reach, finite flow
   and demand share), `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`,
   `tests/authored-sites.test.ts`, `tests/moche-architecture-kit.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
@@ -170,10 +178,10 @@ historical context stays in the briefing, the chapter cards and the Codex.
 
 ## Pacing
 
-The real-command bot in `campaign-playtest.spec.ts` runs the city with ordinary orders and wins in 19.9 simulated
-minutes (about 13 real ones at the campaign pace; 2026-12-22). A probe of the other branch, buying the pass, took
-19.5. The first fight comes at minute 1.8, armies are in contact for 90 s (the old mission had about 45), and the
-longest stretch without an enemy in contact is 578 s, in which the rain falls. The bot plays without hesitation: a
+The real-command bot in `campaign-playtest.spec.ts` runs the city with ordinary orders and wins in 22 simulated
+minutes (about 15 real ones at the campaign pace; 2026-12-23, with dwellings that improve). Before them it took 19.9,
+and a probe of the other branch, buying the pass, 19.5. The first fight comes at minute 1.8, armies are in contact for
+86 s, and the longest stretch without an enemy in contact is 810 s, while the bot saves timber for the road. The bot plays without hesitation: a
 person should take longer, and that has not been measured.
 
 ## Performance

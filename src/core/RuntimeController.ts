@@ -19,7 +19,7 @@ import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSy
 import { WaveExtras } from '../rendering/WaveExtras';
 import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../game/combat';
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
-import { distance2D } from '../util/math';
+import { distance2D, distanceToPath } from '../util/math';
 import { CANAL_DRY_DROUGHT, CANAL_IRRIGATION_REACH, CANAL_WET_FLOW, canalIrrigationAt } from '../model/defs/canal';
 import { getUnitStats, DamageClass, unitBaseKind, unitClassFor } from '../model/defs/units';
 import { getTech } from '../model/defs/techs';
@@ -129,6 +129,13 @@ export class RuntimeController {
     this.game.audio.uiClick?.();
   }
 
+  /** After the epilogue, go back to the living city: its goals are done, its people are not. */
+  stayInCity(): void {
+    if (!this.game.mission?.stay()) return;
+    this.game.gameEnded = false;
+    this.game.loop.start();
+  }
+
   /** Water demand cache for the canal network (-1 = recompute). */
   private canalDemandCache = -1;
 
@@ -144,6 +151,15 @@ export class RuntimeController {
       if (!branch.open || branch.path.length < 2) return;
       best = Math.max(best, canalIrrigationAt(branch.path, x, z, spec.branches?.[i]?.irrigationReach ?? reach));
     });
+    return best;
+  }
+
+  /** Metres from a point to the nearest trace with its own gate open; the main gate is the caller's to check. */
+  canalDistance(x: number, z: number): number {
+    const path = this.game.canalPath;
+    let best = path && path.length >= 2 ? distanceToPath(x, z, path) : Infinity;
+    for (const branch of this.game.canalBranches)
+      if (branch.open && branch.path.length >= 2) best = Math.min(best, distanceToPath(x, z, branch.path));
     return best;
   }
 

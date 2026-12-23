@@ -79,6 +79,8 @@
 | Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
 | Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas | Uceda y Morales 2010; Chapdelaine 2011 |
 | Techos de caña y estera sobre vigas en la costa, no de paja de puna | Inferido (material costeño; los techos no se conservan) | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
+| Conjuntos de distinto tamaño y acabado en el núcleo urbano, según el rango de sus habitantes | Documentado; los tres niveles de vivienda y su mejora son del juego | Chapdelaine 2011 |
+| Casas sencillas de quincha (caña y barro) | Inferido: técnica costeña común que deja poco rastro | Este dossier |
 | Almacenes en cuartos de los conjuntos y, en el Moche tardío, en Pampa Grande | Documentado; forma del juego representativa | Shimada; el Depósito no copia el bloque de celdas chimú |
 | Intercambio de élite (metal, cerámica, textiles) | Documentado | Piezas y redes de intercambio |
 | El bienestar de la ciudad, la canasta de bienes, los turnos de obra y las cantidades | Abstracción jugable | Este dossier y `docs/design/moche-model-mission.md` |
@@ -87,7 +89,7 @@
 
 ## Arquitectura doméstica
 
-La **Vivienda** es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. Ninguno es una huaca en miniatura.
+La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La primera es una casa de quincha de un cuarto con ramada. La más fina añade al conjunto un zócalo rojo pintado, un cuarto elevado al fondo y un almacén techado con tinajas. La intermedia es un conjunto de adobe enlucido sobre cimiento de canto rodado: patio con banqueta, dos cuartos al fondo bajo techo de caña, tinajas y fogón. El **Depósito** tiene tres cuartos de almacén con umbral alto y tinajas en el patio. La **Plaza Mayor** es un recinto enlucido con zócalo rojo y una plataforma baja con rampa, frente pintado y pórtico de postes. Los **talleres textil, de cerámica y metalúrgico** son patios de muro bajo con ramada de caña: telar de cintura y algodón en uno, fogón de quema a cielo abierto y vasijas en otro, y hornillo con crisol, martillos y láminas trabajadas en el tercero. Ninguno es una huaca en miniatura.
 
 ## Fuentes
 

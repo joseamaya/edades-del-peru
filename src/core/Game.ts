@@ -1,4 +1,5 @@
 import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
+import type { ModelSpec } from '../model/defs/units';
 import * as THREE from 'three';
 import { CARAL_KIT_BLOCKERS } from '../model/defs/caralCity';
 import { bus } from './EventBus';
@@ -1893,6 +1894,14 @@ export class Game {
       sunWarmth: mix(base.sunWarmth ?? 0.9, 1.15),
     };
     this.world.applyAtmosphere();
+  }
+
+  /** Give one building its own model (a dwelling that improved). */
+  dressBuilding(id: number, model: ModelSpec): void {
+    const b = this.buildings.get(id);
+    if (!b) return;
+    b.look = model;
+    if (!this.headless) rebuildBuilding(b, this.makeBuildContext(b.owner));
   }
 
   /** Rebuild the standing fields when the late period starts. */

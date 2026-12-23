@@ -130,6 +130,8 @@ export interface MissionSave {
   started: boolean;
   ended: boolean;
   won: boolean | null;
+  /** Won, and the player stayed on in the living city. */
+  staying?: boolean;
   timer: number;
   objState: [string, ObjState][];
   fired: string[];
@@ -169,6 +171,8 @@ export interface CitySave {
   leaveTimer: number;
   guardTimers: [string, number][];
   routeTimer: number;
+  /** Each dwelling's level and how far it is from the next or the previous one. */
+  homes?: [id: number, level: number, growth: number, lapse: number][];
 }
 
 export interface TutorialSave {

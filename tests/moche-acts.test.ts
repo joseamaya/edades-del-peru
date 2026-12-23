@@ -196,7 +196,7 @@ describe('Moche, the living city', () => {
       expect(game.sitePhase).toBe('new_temple');
 
       // Act III: the city grows, its workshops fill the stores and the road opens.
-      build(game, BuildingKind.HOUSE, 10);
+      build(game, BuildingKind.HOUSE, 8);
       for (const kind of [BuildingKind.SMELTER, BuildingKind.SAWMILL, BuildingKind.ARSENAL]) build(game, kind, 1);
       until(mission, 'a3_bienes', 'completed', 200);
       until(mission, 'a3_familias', 'completed', 200);
@@ -272,6 +272,8 @@ describe('Moche, the living city', () => {
     const mission = new Mission(game, MOCHE, () => {});
     wakeCity(game, mission);
     build(game, BuildingKind.HOUSE, 4);
+    // Far from the canal, so none improves and the families stay four.
+    game.runtime.canalDistance = () => 100;
     const workers = () => [...game.units.values()].filter((u: any) => u.kind === UnitKind.WORKER).length;
     game.players[0].resources = plenty();
     const before = workers();
@@ -287,6 +289,80 @@ describe('Moche, the living city', () => {
     expect(mission.city!.wellbeing).toBeLessThan(5);
     expect(workers()).toBe(6);
     expect(mission.ended, 'a neglected city does not lose the mission').toBe(false);
+  });
+
+  it('improves the dwellings by what they have around them, and lets them fall back', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    wakeCity(game, mission);
+    const { every, patience, levels, waterReach } = MOCHE.city!.homes;
+    const looks = new Map<number, string>();
+    game.dressBuilding = (id: number, model: { type: string }) => looks.set(id, model.type);
+    // The first dwelling stands by the canal and the second one far from it.
+    build(game, BuildingKind.HOUSE, 2);
+    const [near, far] = [...game.buildings.values()].filter((b: any) => b.kind === BuildingKind.HOUSE) as any[];
+    far.pos = { x: 200, z: 0 };
+    game.runtime.canalDistance = (x: number) => x;
+    game.players[0].resources = plenty();
+    const homes = mission.city!.homes;
+    tick(mission, every + 1);
+    expect(homes.stateOf(near)!.level).toBe(1);
+    expect(near.providesPop).toBe(levels[1].population);
+    expect(looks.get(near.id)).toBe(levels[1].model.type);
+    expect(homes.stateOf(far)!.level).toBe(0);
+    expect(homes.heldBack()).toEqual({ need: 'water', count: 1 });
+    expect(mission.city!.families()).toBe(levels[1].families + levels[0].families);
+    // The finest level waits for vessels and a workshop near.
+    tick(mission, every * 2);
+    expect(homes.stateOf(near)!.level).toBe(1);
+    // It travels in the save, with its look.
+    const again = stubGame();
+    again.buildings = game.buildings;
+    const dressed: string[] = [];
+    again.dressBuilding = (_id: number, model: { type: string }) => dressed.push(model.type);
+    const other = new Mission(again, MOCHE, () => {});
+    other.start();
+    other.applySave(JSON.parse(JSON.stringify(mission.toSave())));
+    expect(other.city!.families()).toBe(mission.city!.families());
+    expect(dressed).toEqual([levels[1].model.type]);
+    // A gate shut against the rain is borne; a longer thirst is not.
+    game.toggleCanal();
+    tick(mission, patience - 5);
+    expect(homes.stateOf(near)!.level).toBe(1);
+    expect(homes.stateOf(near)!.failing).toBe(true);
+    tick(mission, 10);
+    expect(homes.stateOf(near)!.level).toBe(0);
+    expect(waterReach).toBeLessThan(200);
+  });
+
+  it('works faster in a workshop with families living near it', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    wakeCity(game, mission);
+    build(game, BuildingKind.SMELTER, 1);
+    expect(mission.city!.workshopAt(BuildingKind.SMELTER)!.pace).toBe(1);
+    build(game, BuildingKind.HOUSE, 5);
+    expect(mission.city!.workshopAt(BuildingKind.SMELTER)!.pace).toBeCloseTo(1 + 5 * MOCHE.city!.homes.handsPace);
+  });
+
+  it('keeps the city alive after the victory for whoever stays', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    wakeCity(game, mission);
+    expect(mission.stay(), 'only a won mission can be stayed in').toBe(false);
+    for (const o of MOCHE.objectives) (mission as any).objState.set(o.id, 'completed');
+    tick(mission);
+    expect(mission.ended).toBe(true);
+    build(game, BuildingKind.HOUSE, 1);
+    game.players[0].resources = plenty();
+    tick(mission, 20);
+    expect(game.players[0].resources.food, 'the match stops with the epilogue').toBe(3000);
+    expect(mission.stay()).toBe(true);
+    tick(mission, 20);
+    expect(game.players[0].resources.food).toBeLessThan(3000);
+    const loaded = new Mission(stubGame(), MOCHE, () => {});
+    loaded.applySave(JSON.parse(JSON.stringify(mission.toSave())));
+    expect(loaded.staying).toBe(true);
   });
 
   it('keeps the workshops going, and stops one on request', () => {

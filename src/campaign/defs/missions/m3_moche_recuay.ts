@@ -122,7 +122,7 @@ const MOCHE_YARD_DEADLINE = 120;
 const MOCHE_RAIN_LOSS = { stone: -100, wood: -20 } as const;
 
 /** What the city has to reach before the Sol is crowned, and what the raiders ask to let the caravans pass. */
-const MOCHE_CITY_FAMILIES = 10;
+const MOCHE_CITY_FAMILIES = 16;
 const MOCHE_CITY_WELLBEING = 60;
 const MOCHE_CITY_GOODS = { ceramica: 6, textil: 4, metal: 4 } as const;
 const MOCHE_PASS_PRICE = { ceramica: 5, textil: 4 } as const;
@@ -140,11 +140,45 @@ const MOCHE_HOME_GROUND = [
   { at: { x: 0.52, z: 0.62 }, radius: 40 },
 ] as const;
 
+const MOCHE_QUINCHA = { type: 'house_moche_quincha', scale: 1 } as const;
+
 /** The living city (`City`): what its families use, what its workshops make and what its road brings back. */
 const MOCHE_CITY: CityDef = {
   startsAfter: 'a1_deposito',
-  foodPerFamily: 0.18,
-  household: { good: 'ceramica', lasts: 260, after: 'a3_familias' },
+  // Quincha for the plain houses and painted compounds for the finest ones are the game's reading of the unequal
+  // compounds of the urban core (docs/historia/campanas/moche_recuay.md, «Arquitectura doméstica»).
+  homes: {
+    levels: [
+      { name: 'Casa de quincha', icon: '🛖', families: 1, population: 5, needs: [], model: MOCHE_QUINCHA },
+      {
+        name: 'Conjunto de adobe',
+        icon: '🏠',
+        families: 2,
+        population: 7,
+        needs: ['water', 'food'],
+        model: { type: 'house_moche_adobe', scale: 1 },
+      },
+      {
+        name: 'Gran conjunto con almacén',
+        icon: '🏘️',
+        families: 3,
+        population: 9,
+        needs: ['water', 'food', 'household', 'workshop'],
+        model: { type: 'house_moche_fine', scale: 1 },
+      },
+    ],
+    // The main canal waters the west edge of the residential sector and the workshops lie east of it: the city's
+    // own acequia is what lets one place have both.
+    waterReach: 18,
+    workshopReach: 40,
+    every: 40,
+    // Longer than the El Niño rain, so closing the gate against it costs no dwelling its level.
+    patience: 170,
+    handsPace: 0.04,
+    handsMax: 0.5,
+  },
+  foodPerFamily: 0.14,
+  household: { good: 'ceramica', lasts: 420, after: 'a3_familias' },
   workshops: [
     // Clay and firewood; cotton in the engine's plant-fibre slot (`wood`); ore and charcoal.
     {
@@ -440,7 +474,10 @@ export const m3MocheRecuay: MissionDef = {
     [BuildingKind.BARRACKS]: 'Casa del guerrero',
   },
   // The exchange plaza is an open Moche court with ramadas, not the shared Andean market box.
-  buildingModels: { [BuildingKind.MARKET]: { type: 'market_moche', scale: 1 } },
+  buildingModels: {
+    [BuildingKind.MARKET]: { type: 'market_moche', scale: 1 },
+    [BuildingKind.HOUSE]: MOCHE_QUINCHA,
+  },
   // The huacas are adobe: the stone slot is the clay bank, so the HUD and the node tooltip say so.
   // The silver slot is ore for the metal workshop (copper, silver and gold were all worked), never a coin.
   resourceNames: { stone: 'Arcilla', silver: 'Mineral' },
