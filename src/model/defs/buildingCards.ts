@@ -90,6 +90,17 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     sources: ['docs/historia/campanas/moche_recuay.md'],
   },
   {
+    building: BuildingKind.BARRACKS,
+    missionId: 'm3_moche_recuay',
+    name: 'Casa del guerrero · conjunto de élite',
+    role: 'Guerreros y armas',
+    summary:
+      'No se conoce ningún cuartel moche: la casa es del juego. Sus piezas sí están atestiguadas. Las porras de cerámica coronaban techos de edificios de élite y sagrados, y se han excavado por cientos, también en la ciudad junto a la Huaca de la Luna; las filas de guerreros se ven en los frisos de la Luna y de Cao Viejo, y los haces de armas, en la cerámica pintada.',
+    confidence: 'abstracción jugable',
+    citation: 'Wiersema 2010 · Dossier de Moche',
+    sources: ['docs/historia/campanas/moche_recuay.md'],
+  },
+  {
     building: BuildingKind.MILL,
     missionId: 'm3_moche_recuay',
     name: 'Depósito · excedente del valle',

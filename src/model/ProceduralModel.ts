@@ -4418,6 +4418,116 @@ function buildMocheCenter(b: Builder, size: number): void {
   b.group.name = 'moche_center';
 }
 
+/** A war club, head up, standing on `y`: the biconical stone head on its shaft, or its ceramic copy for a roof. */
+function mocheClub(b: Builder, x: number, y: number, z: number, h: number, head: string, shaft: string): void {
+  const r = h * 0.17;
+  b.cyl(h * 0.045, h * 0.055, h * 0.62, 5, shaft, { x, y: y + h * 0.31, z });
+  b.cyl(r, h * 0.06, h * 0.2, 8, head, { x, y: y + h * 0.7, z });
+  b.cyl(h * 0.03, r, h * 0.2, 8, head, { x, y: y + h * 0.9, z });
+}
+
+/**
+ * The Casa del guerrero: an adobe compound with a painted front of marching warriors, a drill yard with the
+ * weapon bundles on their stand, and an open gabled hall on a low platform, crowned with ceramic war clubs and
+ * step-shaped combs. The clubs are documented on roofs, in vessels and by hundreds of excavated pieces, some from
+ * the urban sector of Huaca de la Luna (Wiersema 2010), and the warrior files on the plaza friezes of Luna and Cao
+ * Viejo. No Moche barracks is known: the combination, and its use, are the game's.
+ */
+function buildMocheWarriorHouse(b: Builder, size: number): void {
+  const { adobe, red, footing, cane, wood, dark, earth, cream } = mocheColors(b);
+  const plaster = '#e8dcc4';
+  const ochre = '#c98f3a';
+  const w = size * 1.95;
+  const d = size * 1.75;
+  const h = 1.25;
+  const t = 0.26;
+  const base = 0.2;
+  const door = 1.15;
+  b.box(w + 0.12, base + 0.02, d + 0.12, footing, { y: (base + 0.02) / 2, tex: 'fieldstone' });
+  b.box(w - 2 * t, 0.02, d - 2 * t, mixHex(earth, '#c8b08a', 0.5), { y: base + 0.01, tex: 'dirt' });
+  domesticWalls(b, w, d, h, t, plaster, undefined, { y: base, door });
+
+  // The painted front: a red field between ochre borders on each side of the door, warriors marching to it.
+  const run = (w - door) / 2;
+  const face = d / 2 + 0.02;
+  for (const s of [-1, 1]) {
+    const cx = s * (door / 2 + run / 2);
+    b.box(run, 0.86, 0.04, red, { x: cx, y: base + 0.62, z: face, sharp: true });
+    for (const y of [0.16, 1.08]) b.box(run, 0.08, 0.06, ochre, { x: cx, y: base + y, z: face, sharp: true });
+    for (let i = 0; i < 3; i++) {
+      const x = cx + (i - 1) * (run / 3);
+      const z = face + 0.035;
+      // Legs in stride, tunic, face, crested helmet; the shield ahead and the club on the shoulder.
+      for (const l of [-1, 1])
+        b.box(0.06, 0.24, 0.04, cream, { x: x + l * 0.07, y: base + 0.32, z, rz: l * 0.3, sharp: true });
+      b.box(0.24, 0.26, 0.05, i % 2 ? ochre : cream, { x, y: base + 0.56, z, sharp: true });
+      b.box(0.14, 0.13, 0.05, cream, { x, y: base + 0.75, z, sharp: true });
+      b.box(0.22, 0.05, 0.05, ochre, { x, y: base + 0.84, z, sharp: true });
+      b.box(0.05, 0.1, 0.05, ochre, { x, y: base + 0.91, z, sharp: true });
+      b.cyl(0.09, 0.09, 0.05, 10, plaster, { x: x - s * 0.17, y: base + 0.56, z: z + 0.01, rx: Math.PI / 2 });
+      b.box(0.04, 0.42, 0.04, dark, { x: x + s * 0.17, y: base + 0.68, z, rz: s * 0.35, sharp: true });
+      b.box(0.1, 0.1, 0.05, dark, { x: x + s * 0.24, y: base + 0.88, z, rz: Math.PI / 4, sharp: true });
+    }
+  }
+  // Two clubs on the gateposts.
+  for (const s of [-1, 1]) mocheClub(b, s * (door / 2 + 0.18), base + h, d / 2 - t / 2, 0.6, cream, red);
+
+  // The hall at the back: low platform with a painted edge and a ramp, three walls, painted posts in front.
+  const hw = w - 2 * t - 0.5;
+  const hd = 1.6;
+  const ph = 0.4;
+  const hz = -d / 2 + t + hd / 2;
+  const top = base + ph;
+  const wall = 1.35;
+  const front = hz + hd / 2;
+  b.box(hw + 0.3, ph, hd + 0.2, adobe, { y: base + ph / 2, z: hz + 0.1 });
+  b.box(hw + 0.32, 0.12, 0.04, red, { y: top - 0.1, z: front + 0.21, sharp: true });
+  b.box(0.95, 0.08, 1.0, adobe, { y: base + ph / 2, z: front + 0.62, rx: Math.atan2(ph, 0.9) });
+  b.box(hw, wall, 0.2, plaster, { y: top + wall / 2, z: hz - hd / 2 + 0.1 });
+  b.box(hw - 0.4, 0.5, 0.03, red, { y: top + 0.75, z: hz - hd / 2 + 0.22, sharp: true });
+  for (const s of [-1, 1]) {
+    b.box(0.2, wall, hd, plaster, { x: s * (hw / 2 - 0.1), y: top + wall / 2, z: hz });
+    b.cyl(0.08, 0.09, wall, 8, red, { x: s * hw * 0.2, y: top + wall / 2, z: front - 0.1 });
+    b.cyl(0.095, 0.095, 0.14, 8, cream, { x: s * hw * 0.2, y: top + wall - 0.2, z: front - 0.1 });
+  }
+  b.box(hw, 0.12, 0.14, wood, { y: top + wall - 0.04, z: front - 0.1, tex: 'wood' });
+  domesticGable(b, hw, hd, top + wall, cane, 'thatch', { eave: 0.16, thick: 0.1, fill: plaster, fillT: 0.2 });
+  b.group.children.slice(-4).forEach((part) => part.position.setZ(part.position.z + hz));
+  // The crown of the roof: ceramic clubs along the ridge between two step-shaped combs.
+  const ridge = top + wall + hd / 2 + 0.1;
+  b.box(hw + 0.3, 0.1, 0.16, red, { y: ridge, z: hz, sharp: true });
+  for (let i = 0; i < 5; i++) mocheClub(b, (i - 2) * hw * 0.17, ridge + 0.04, hz, 0.62, i % 2 ? red : cream, ochre);
+  for (const s of [-1, 1])
+    for (const [i, sw] of [0.5, 0.32, 0.15].entries())
+      b.box(sw, 0.15, 0.12, i === 1 ? red : cream, {
+        x: s * hw * 0.46,
+        y: ridge + 0.1 + i * 0.15,
+        z: hz,
+        sharp: true,
+      });
+
+  // The yard: weapon bundles on their stand (club, shield and tunic tied together) and the bench of helmets.
+  const xi = w / 2 - t;
+  const yard = d * 0.2;
+  b.cyl(0.04, 0.04, 1.5, 5, wood, { x: -xi + 0.45, y: base + 0.72, z: yard, rx: Math.PI / 2 });
+  for (const s of [-1, 1])
+    b.cyl(0.04, 0.05, 0.75, 5, wood, { x: -xi + 0.45, y: base + 0.37, z: yard + s * 0.7, tex: 'wood' });
+  for (let i = 0; i < 3; i++) {
+    const z = yard + (i - 1) * 0.46;
+    mocheClub(b, -xi + 0.5, base + 0.04, z, 1.15, footing, wood);
+    b.cyl(0.19, 0.19, 0.05, 12, i === 1 ? red : cream, { x: -xi + 0.6, y: base + 0.62, z, rz: Math.PI / 2 });
+    b.cyl(0.08, 0.08, 0.07, 8, ochre, { x: -xi + 0.61, y: base + 0.62, z, rz: Math.PI / 2 });
+    b.box(0.05, 0.3, 0.26, i === 1 ? cream : red, { x: -xi + 0.42, y: base + 0.5, z, tex: 'textile_moche' });
+  }
+  b.box(0.42, 0.34, 1.5, plaster, { x: xi - 0.21, y: base + 0.17, z: yard });
+  for (let i = 0; i < 3; i++) {
+    const z = yard + (i - 1) * 0.46;
+    b.cyl(0.05, 0.13, 0.22, 8, i % 2 ? red : ochre, { x: xi - 0.21, y: base + 0.45, z });
+    b.box(0.03, 0.12, 0.16, cream, { x: xi - 0.21, y: base + 0.6, z, sharp: true });
+  }
+  b.group.name = 'moche_warrior_house';
+}
+
 /**
  * A workshop of the urban core: a low-walled yard and a cane ramada over the work floor. Textile,
  * ceramic and metal workshops are documented between the huacas; the props are representative: a
@@ -5391,6 +5501,7 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       else if (role === 'sawmill') buildMocheWorkshop(b, 1.9, 'textile');
       else if (role === 'smelter') buildMocheWorkshop(b, 1.9, 'ceramics');
       else if (role === 'arsenal') buildMocheWorkshop(b, 1.9, 'metal');
+      else if (role === 'barracks') buildMocheWarriorHouse(b, 2.4);
       else return false;
       return true;
     case CivId.WARI: {
