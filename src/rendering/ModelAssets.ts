@@ -195,6 +195,11 @@ export async function preloadModelAssets(ids: readonly ModelAssetId[]): Promise<
   await Promise.all([...new Set(ids)].map((id) => loadModelAsset(id)));
 }
 
+/** The menu builds a world nobody sees, without rigs: their absence there is expected, not a diagnostic. */
+export function skipModelAssets(): void {
+  for (const id of Object.keys(MODEL_ASSET_DEFS) as ModelAssetId[]) fallbackWarned.add(id);
+}
+
 /**
  * Create a rig if its asset is already loaded. This is intentionally
  * synchronous so entity construction never waits on I/O; a missing model logs

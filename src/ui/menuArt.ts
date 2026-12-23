@@ -10,7 +10,7 @@ import { publicAsset } from '../util/publicAsset';
 export const MENU_BACKDROP = publicAsset('media/menu/caral-dawn.webp');
 
 /**
- * The title and main-menu backdrop: one low, dusk-lit frame of the trailer per age, crossfading in
+ * The title gate's backdrop: one low, dusk-lit frame of the trailer per age, crossfading in
  * order. `caption` keys the scene's name in the strings (`hud.menu.gallery.*`).
  */
 export const MENU_GALLERY: readonly {

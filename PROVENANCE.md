@@ -436,17 +436,24 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   `caral_barrel_lod0.glb` `5458f080d0b1d8ef48905470afe8bb3560a498ec154335b0d6be346da01f833d` (9.3 KB);
   `caral_barrel_lod1.glb` `5490475e20308b18ab9a7dd1c12fb1197b1019559d6f1447cb99d97dd036fad2` (7.2 KB).
 
+### Home scenes (in-engine captures)
+
+- **Location**: `public/media/home/{preinca,inca,virreinato,independencia,republica}.webp` and their `-phone` crops.
+- **Source**: captured from the game by `scripts/capture_home.mjs`; what each one shows is in
+  `public/media/home/PROVENANCE.md`.
+- **Runtime**: the backdrops of the landing and the main menu (`src/ui/homeScene.ts`).
+
 ### Caral intro and act-card images (in-engine recreations)
 
 - **Location**: `public/media/caral/intro-{aspero,valle,obra,ciudad,sequia,partida}.webp` (960x540,
-  WebP q58) and `public/media/menu/caral-dawn.webp` (1920x1080, the title and menu backdrop).
+  WebP q58) and `public/media/menu/caral-dawn.webp` (1920x1080, the backdrop of the menu's sub-screens).
 - **Source**: captured from the game itself by `scripts/capture_caral_intro.mjs`. Each m1 scene is
   staged through the debug harness (construction phase, drought, worker orders), rendered without the HUD
   at 1600x900 and resized with `sharp`; the works and the drought use a low cinematic camera. Regenerate
   them with `node scripts/capture_caral_intro.mjs` (one with `--only=ID`) after art changes. Recaptured on
   2026-12-13 against the current city; the cinema stills (`cine-*.webp`) were recaptured the same day with
   `node scripts/capture_cinema.mjs --mission=m1_caral`.
-- **Runtime (menu)**: `intro-aspero` is m1's art in the "Tu senda" card and the briefing; the pre-Inca
+- **Runtime (menu)**: `intro-aspero` is m1's art in the campaign path's mission list and the briefing; the pre-Inca
   campaign card uses the cinema-intro still `cine-aspero`. `intro-ciudad` is kept as a still of the
   finished city but is no longer referenced.
 - **Review**: the 2026-11-07 human review (Miguel Amaya) covered the previous captures; the 2026-12-13
@@ -737,7 +744,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   (`intro-viveres`, `intro-bateria`) and the Act IV card (`intro-umachiri`, recaptured behind the battery) show
   the Junta's works at their phase; they are made by `node scripts/capture_independencia_arc.mjs
 --mission=m_junta_cusco`.
-- **Runtime (menu)**: the briefing and the "Tu senda" card use the approved Blender render
+- **Runtime (menu)**: the briefing and the campaign path's mission list use the approved Blender render
   `media/generated/campaigns/independencia/m_junta_cusco/intro.webp`; the campaign card for La Independencia
   reuses `intro-cabildo`. The intro beats, the Act II/III chapter cards and the victory epilogue use the
   other three captures.
@@ -754,7 +761,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   transect: the port terrace and cuartel, the battery with the Pacific behind it, the assault view and a
   low cinematic epilogue over the battery. Rendered without the HUD at 1600x900 and resized with `sharp`.
   Regenerate with `node scripts/capture_arica_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the "Tu senda" card use the approved Blender render
+- **Runtime**: the briefing and the campaign path's mission list use the approved Blender render
   `media/generated/campaigns/republica/m9_guerra_pacifico/intro.webp`; the intro beats are cinema stills
   (`cine-*`, below); the four act cards use `intro-{parlamento,bombardeo,morro,asalto}` (2026-12-07, captured
   at the site phases their cards open on: the eastern parapets going up and standing, the Morro's last line
@@ -773,7 +780,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   transect: the rebel valley camp, the Sangarará chapel, the Cusco siege view and a low cinematic
   epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`.
   Regenerate with `node scripts/capture_colonial_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the "Tu senda" card use `intro-valle`; the three intro beats use the
+- **Runtime**: the briefing and the campaign path's mission list use `intro-valle`; the three intro beats use the
   valley, Sangarará and Cusco captures; the victory epilogue uses `intro-epilogo`.
 - **Act cards (2026-12-06)**: `intro-alzamiento.webp` (Act I: the provisions ramada going up at Tungasuca,
   the camp and its chapel behind) and `intro-trincheras.webp` (Act III: the siege parapets going up on the edge
@@ -796,7 +803,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_moche_intro.mjs` (one with `--only=ID`) after art changes. Recaptured on
   2026-12-13 after the adobe-city rebuild.
-- **Runtime**: the briefing and the "Tu senda" card use `intro-valle`; the three intro beats and the act
+- **Runtime**: the briefing and the campaign path's mission list use `intro-valle`; the three intro beats and the act
   cards use the valley, Huacas and foothills captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored Moche heightfield, the reused `moche_site` huacas and
   the procedural camps). Recreations of the game's own scenes: never historical photographs, and not
@@ -821,7 +828,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   frontier and a dusk epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized
   with `sharp`. Regenerate with `node scripts/capture_wari_intro.mjs` (one with `--only=ID`) after art
   changes. Recaptured on 2026-12-13 from the territorial-network redesign.
-- **Runtime**: the briefing and the "Tu senda" card use `intro-ayacucho`; the three intro beats and the act
+- **Runtime**: the briefing and the campaign path's mission list use `intro-ayacucho`; the three intro beats and the act
   cards use the basin, the complex and the frontier captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (the authored 320 m Wari heightfield, the `wari_site`
   composition with the capital, Conchopata and Cerro Baúl, and the procedural camps). Recreations of the
@@ -837,7 +844,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   Pampa transect: Cusco and the pampa, the Chanca pucará and the pursuit toward Andahuaylas, plus a dusk
   epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`.
   Regenerate with `node scripts/capture_chanca_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the "Tu senda" card use the approved Blender intro render
+- **Runtime**: the briefing and the campaign path's mission list use the approved Blender intro render
   `media/generated/campaigns/la-senda-del-sol/m5_yahuar/intro.webp`; the three intro beats and the act
   cards use the city, the pampa and the pursuit captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: the briefing image is a project-owned Blender render (`art-src/blender/chanca/chanca_intro.blend`,
@@ -854,7 +861,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   centre, plus a dusk epilogue. Rendered without the
   HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_chimu_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the "Tu senda" card use the approved Blender render
+- **Runtime**: the briefing and the campaign path's mission list use the approved Blender render
   `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`. The act cards use the Paramonga, canal,
   ciudadela and Inca-centre captures; the intro beats are cinema stills (`cine-*`, below); the victory epilogue
   uses `intro-epilogo`.
@@ -892,7 +899,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   `node scripts/capture_independencia_intro.mjs` (one with `--only=ID`) after art changes. The Act I card
   `intro-rancas` (2026-12-07: the army's rations at the camp, an inferred abstraction of the provisioning
   before the review at Rancas) comes from `node scripts/capture_independencia_arc.mjs --mission=m8_independencia`.
-- **Runtime**: the briefing and the "Tu senda" card use `intro-lima`; the three intro beats and the act
+- **Runtime**: the briefing and the campaign path's mission list use `intro-lima`; the three intro beats and the act
   cards use the Lima, Junín and Ayacucho captures; the victory epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored Junín–Ayacucho heightfield, the Independence kit's
   chapel and camp, and the procedural camps). Recreations of the game's own scenes: never historical

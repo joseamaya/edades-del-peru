@@ -17,7 +17,7 @@ import { getMission } from './campaign/defs/campaign';
 import { modelAssetIdsForMatch, RIG_DEMO_ASSET_ID } from './model/defs/modelAssets';
 import { resolveMapProfile } from './model/defs/profiles';
 import { huntModelAssetIds, wildlifeModelAssetIds } from './model/defs/wildlife';
-import { modelAssetStatus, preloadModelAssets } from './rendering/ModelAssets';
+import { modelAssetStatus, preloadModelAssets, skipModelAssets } from './rendering/ModelAssets';
 import { mountRigDemo } from './rendering/RigDemo';
 
 /** Read saved settings or use the defaults, validating each field. */
@@ -204,7 +204,10 @@ export async function boot(): Promise<void> {
   modelIds.push(...wildlifeModelAssetIds(profile.region, mission?.fauna?.weights));
   modelIds.push(...huntModelAssetIds(mapType, mission?.fauna?.hunt));
   if (params.get('rig') === '1') modelIds.push(RIG_DEMO_ASSET_ID);
-  if (modelIds.length) await preloadModelAssets(modelIds);
+  // The menu covers the world and every way out of it reloads the page: it does not wait for (or download) rigs.
+  const opensMenu = params.get('menu') === '1' || (wantsLoad && !snapshot) || (wantsReplay && !replay);
+  if (opensMenu) skipModelAssets();
+  else if (modelIds.length) await preloadModelAssets(modelIds);
   const game = new Game(
     settings,
     snapshot,
@@ -290,7 +293,7 @@ export async function boot(): Promise<void> {
     if (CAMPAIGN_ONLY) purgeSkirmishData();
     game.hud.showMainMenu();
   };
-  if (params.get('menu') === '1' || (wantsLoad && !snapshot) || (wantsReplay && !replay)) {
+  if (opensMenu) {
     openMenu();
   } else if (!startsMatchDirectly(params)) {
     if (game.hud.shouldShowTitleIntro()) game.hud.showTitleIntro(openMenu);

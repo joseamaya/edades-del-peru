@@ -16,7 +16,7 @@ reconstruction claim.
 
 ## Age gallery (`era-*.webp`)
 
-The title gate and the main menu cycle through one frame per age, all frames of the 60 s trailer
+The title gate cycles through one frame per age (the landing and the main menu use `../home/`), all frames of the 60 s trailer
 rendered by the running game: `era-caral` (the `final-caral` epic shot of `scripts/trailer_epic.mjs`),
 plus `era-moche`, `era-yahuar`, `era-tupac`, `era-junin` and `era-brena` (the shots of the same names in
 `scripts/trailer60.mjs`). Each is 1920×1080 with the HUD hidden, encoded as WebP at quality 74 with +8%
