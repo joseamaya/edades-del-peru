@@ -89,6 +89,21 @@ separate missions.
 - During the festive calendar, temporary fair tents appear in the open plazas and pilgrims and traders
   arrive. These replace the current unattested "market stalls" reading: tents are temporary and seasonal.
 
+### The living city (acts III and IV)
+
+- `CARAL_CITY` wakes with `a2_excedente` on the shared city system (`City.ts`, `CityHomes.ts`; Moche was the
+  first). The families eat from two larders, the **fish of the coast** and the **harvest of the valley**
+  (`CityLarderDef`): leaving either work empties it, so the documented exchange is what feeds the city.
+- A dwelling grows through three stages, each its own model: cane-and-mud room, plastered and painted rooms
+  (needs the sacred-fire altar near), and a compound on a stone platform (needs cotton cloth and the store's
+  stone). The families per house (1, 2, 3) are a game figure.
+- Two workshops open with `a3_bienes`: cotton cloth, which the houses use, and beads.
+- Goals: `a3_viviendas`, `a3_familias` (20 families at wellbeing 60), `a3_bienes` and `a3_conjuntos` (three
+  compounds on a stone platform) before the prosperity beat.
+- The drought dries the canal (`droughtDries`): the houses are given up one after another (`dryPatience`)
+  while the pyramids are sealed. The victory has no «Seguir en la ciudad» (`abandoned`): the community leaves.
+- Real-play pace (`campaign-playtest.spec.ts`): the bot finishes in about 26 minutes.
+
 ### Act IV — The drought (c. 1800 BC)
 
 - Fields turn to sand, the riparian forest thins, the river fails; late-period details appear (stone
@@ -230,10 +245,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   pyramid grows out of the ground with the timer (`ObjectiveDef.raisesBuild`, `ArchPlacement.build`,
   `ArchitectureCity.setBuilds`). It stands and blocks pathing only once built (`Game.siteBuilds`, saved
   with the match; `SiteBlocker.build`); the residence beside each complex comes with it. The order is the
-  player's. The city's dwellings are no longer automatic: the player raises six houses in the periphery
+  player's. The city's dwellings are no longer automatic: the player raises four houses in the periphery
   (sector X, the one part of the build keepout open to houses: `MissionSiteDef.houseZones`,
-  `CARAL_HOUSE_ZONE`; `a3_viviendas`, `newOnly`). The fire offering (`a3_fuego`) and the six-complex tour wait for every
-  complex and the houses (`ObjectiveDef.requiresAll`). The main plaza is staked with cord and stakes until
+  `CARAL_HOUSE_ZONES`; `a3_viviendas`, `newOnly`), from the start of the act. The fire offering (`a3_fuego`) waits for
+  every complex, the houses, the families and the workshops (`ObjectiveDef.requiresAll`); the six-complex tour only
+  for the complexes. The main plaza is staked with cord and stakes until
   `fill`, and the amphitheatre plaza until `in_use`; plazas, the Templo del Anfiteatro and the Altar Redondo
   still arrive with the phase. Saves of m1 from before this change (save version 34) are dropped on load.
 - **Approaches and the valley edge**: a compacted-gravel track is painted into the terrain splat from the

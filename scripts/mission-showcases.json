@@ -488,7 +488,7 @@
           "name": "a3-viviendas",
           "act": "ACTO III · LA CIUDAD SAGRADA",
           "caption": "Levanta viviendas en la periferia",
-          "seconds": 2.5,
+          "seconds": 1.7,
           "time": 0.63,
           "objectives": { "through": "a3_viviendas" },
           "phases": [[0, "in_use"]],
@@ -508,10 +508,54 @@
           ]
         },
         {
+          "name": "a3-familias",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Las familias viven bien: pescado, cosecha y agua",
+          "seconds": 1.3,
+          "time": 0.64,
+          "objectives": { "through": "a3_familias" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -12, "lookHeight": 1 },
+            "to": { "dist": 21, "height": 10, "azimuth": -2, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
+          ],
+          "build": [
+            { "kind": "house", "anchor": "objective", "dx": 6, "dz": 6, "from": 0.0, "to": 1 },
+            { "kind": "house", "anchor": "objective", "dx": 10, "dz": -3, "from": 0.05, "to": 1 }
+          ]
+        },
+        {
+          "name": "a3-bienes",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Tejidos de algodón y cuentas en los talleres",
+          "seconds": 1.3,
+          "time": 0.65,
+          "objectives": { "through": "a3_bienes" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -12, "lookHeight": 1 },
+            "to": { "dist": 21, "height": 10, "azimuth": -2, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
+          ],
+          "build": [
+            { "kind": "sawmill", "anchor": "objective", "dx": -2, "dz": 2, "from": 0.0, "to": 1 },
+            { "kind": "smelter", "anchor": "objective", "dx": 6, "dz": -4, "from": 0.05, "to": 1 }
+          ]
+        },
+        {
           "name": "a3-fuego",
           "act": "ACTO III · LA CIUDAD SAGRADA",
           "caption": "La ofrenda del fuego sagrado",
-          "seconds": 2.8,
+          "seconds": 2.0,
           "time": 0.66,
           "objectives": { "through": "a3_fuego" },
           "phases": [[0, "in_use"]],
@@ -579,6 +623,28 @@
           "rows": [
             { "kind": "merchant", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
             { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-conjuntos",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Las casas se rehacen sobre plataformas de piedra",
+          "seconds": 1.3,
+          "time": 0.7,
+          "objectives": { "through": "a3_conjuntos" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 26, "height": 12, "azimuth": -12, "lookHeight": 1 },
+            "to": { "dist": 21, "height": 10, "azimuth": -2, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "worker", "owner": 0, "count": 6, "anchor": "objective", "dx": -6, "dz": 8, "toDx": 4, "toDz": -4, "order": "move" }
+          ],
+          "build": [
+            { "kind": "house", "anchor": "objective", "dx": 4, "dz": 4, "from": 0.0, "to": 1 },
+            { "kind": "house", "anchor": "objective", "dx": 9, "dz": -3, "from": 0.05, "to": 1 }
           ]
         },
         {

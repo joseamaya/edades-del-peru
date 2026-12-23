@@ -82,7 +82,7 @@ import {
   GatherAnchor,
   Team,
   RESOURCE_KEYS,
-  ResourceKind,
+  HarvestSource,
   type ResourceKey,
   type MapType,
 } from '../core/types';
@@ -123,7 +123,7 @@ import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer, gpuRendererName, suggestedQuality } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
-import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats, type BuildingStats } from '../model/defs/buildings';
 import {
   getUnitStats,
   unitAvailableToCiv,
@@ -478,7 +478,7 @@ export class Game {
   }
   readonly matchStats = new MatchStatsCollector();
   /** Monotonic harvest ledger per player and node kind (see `MatchState.harvested`). */
-  get harvested(): Map<number, Map<ResourceKind, number>> {
+  get harvested(): Map<number, Map<HarvestSource, number>> {
     return this.match.harvested;
   }
   get markets(): MarketState[] {
@@ -2329,12 +2329,12 @@ export class Game {
   }
 
   /** Record a harvest into the monotonic ledger (see `harvested`). */
-  recordHarvest(owner: number, kind: ResourceKind, amount: number): void {
+  recordHarvest(owner: number, kind: HarvestSource, amount: number): void {
     this.match.recordHarvest(owner, kind, amount);
   }
 
   /** Total amount of one node kind harvested by a player. */
-  harvestedBy(owner: number, kind: ResourceKind): number {
+  harvestedBy(owner: number, kind: HarvestSource): number {
     return this.match.harvestedBy(owner, kind);
   }
 
@@ -2361,10 +2361,17 @@ export class Game {
     this.executeCommand({ kind: 'order', unitIds: [u.id], order, clear });
   }
 
+  /** A building's figures for the player, with the price this mission gives it. */
+  playerBuildingStats(kind: BuildingKind): BuildingStats {
+    const stats = getBuildingStats(kind, this.players[0].era);
+    const cost = this.mission?.def.buildingCosts?.[kind];
+    return cost ? { ...stats, cost: { ...ZERO_RESOURCES, ...cost } } : stats;
+  }
+
   /** Spend and create a building for player 0 (worker assignment is a separate order). */
   private placeBuilding(kind: BuildingKind, x: number, z: number): Building | null {
     if (!this.canBuildKind(kind)) return null;
-    const stats = getBuildingStats(kind, this.players[0].era);
+    const stats = this.playerBuildingStats(kind);
     if (!this.canPlace(x, z, stats.size, kind)) return null;
     if (!this.spendResource(0, stats.cost)) return null;
     const b = new Building(kind, 0, this.players[0].era);

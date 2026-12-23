@@ -173,7 +173,14 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Ferias temporales con tiendas en las plazas abiertas                                | Documentado                       |
 | Shicras, plataformas superpuestas y enterramiento ritual por fases                  | Documentado                       |
 | Los cinco complejos menores se levantan uno a uno después de la Pirámide Mayor       | Abstracción del juego             |
-| Viviendas de la ciudad levantadas por el jugador (seis casas)                       | Abstracción del juego             |
+| Viviendas de la ciudad levantadas por el jugador (cuatro casas)                     | Abstracción del juego             |
+| Conjuntos residenciales de distinto tamaño (mitad alta, mitad baja y periferia) y viviendas remodeladas en muchas fases | Documentado (Shady, 2006) |
+| Casa que pasa de quincha a cuartos pintados y a un conjunto sobre plataforma de piedra | Inspirado en las remodelaciones de Caral y Miraya; las tres etapas y su orden son abstracción del juego |
+| Número de familias por casa (1, 2 y 3) y total de familias de la ciudad              | No documentado; cifra del juego   |
+| Despensa doble de la ciudad: pescado del litoral y cosecha del valle                 | Intercambio documentado; consumo y reservas son abstracción del juego |
+| Hilado y tejido de algodón en el valle (piruros, agujas, tejido torzal)              | Documentado; reunirlo en un taller aparte es abstracción del juego |
+| Techos de estera de caña en casas y talleres                                         | Supuesto plausible                |
+| Casas que se vacían una tras otra durante la sequía                                  | Abandono documentado; ritmo y orden son abstracción del juego |
 | Replanteo de las plazas con estacas y cordel                                        | No documentado; reconstrucción    |
 | Campamento de obra y cuadrilla de acarreadores                                      | Supuesto plausible                |
 | Caminos de aproximación desde el valle y Áspero hasta la terraza                    | Abstracción del juego; caminos documentados sin trazado |
@@ -221,7 +228,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Autoridades religiosas (sacerdotes) que dirigían los ritos, coordinadas con autoridades civiles; mujeres también en rituales y decisiones | Interpretación de Shady («Estado teocrático») y de la Zona Arqueológica Caral (folleto *Miraya*); no se conocen nombres |
 | Sacerdote en el juego: se forma en el altar del fuego sagrado y es imprescindible para el entierro de la plataforma, la ofrenda del fuego y el sellado de la Pirámide Mayor | Abstracción del juego; el vestido (túnica clara y manto rojo ocre, el color de los muros pintados) es inventado: no hay vestimenta sacerdotal documentada en Caral |
 | Chupacigarro (~1 km al oeste de Caral) y Miraya (~2,5 km al oeste), en la margen izquierda del Supe | Documentados (ZAC); en el juego cada uno es un pequeño edificio piramidal con dos viviendas, comprimidos entre Caral y Lurihuasi, sin modelar su planta |
-| Taller de cuentas (Sector J) en el extremo este de la mitad baja | Documentado en el plano de Shady (2006; ICOMOS 2009); en el juego es una habitación de quincha con tres artesanos, y su planta y los gestos de trabajo son abstracción |
+| Taller de cuentas (Sector J) en el extremo este de la mitad baja | Documentado en el plano de Shady (2006; ICOMOS 2009); en el juego hay una habitación de quincha con tres artesanos y un taller de tres recintos que levanta el jugador; su planta y los gestos de trabajo son abstracción |
 | Planificación con maquetas antes de construir (maqueta de El Molino) | Documentada (ZAC, 2017); en el juego es una tecnología del recinto comunal que abre las otras cinco pirámides de Caral Alto, y el +10 % de piedra es abstracción |
 | Observación del cielo para ordenar el calendario agrícola y festivo | Documentada la orientación astronómica (Latin American Antiquity, 2020) y su uso agrícola según la ZAC; que la investiguen en el altar del fuego y el +10 % de comida son del juego |
 | Altar del fuego sagrado: recinto de piedra con fogón central y ducto de ventilación bajo el piso, en edificios públicos y viviendas | Documentado (Shady; dossier, «Ritual y música»); en el juego es una construcción del jugador con proporciones y franja roja inventadas, y allí se forman los sacerdotes |
@@ -230,11 +237,18 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Comerciante a pie, sin animales de carga | Decisión del juego: no hay evidencia de caravanas de camélidos de carga en Caral; la caravana de llamas queda para periodos posteriores |
 | Trueque en el juego: el comerciante del depósito comunal lleva 50 de pescado a Lurihuasi y vuelve con 40 de fibra de algodón, viaje tras viaje (el objetivo se cumple a los tres) | Abstracción del juego; tasas, número de viajes y la unidad «Comerciante» inventados |
 
+- **Casas que se rehacen**: las unidades domésticas se remodelaron muchas veces, como los edificios
+  públicos. En Miraya se registró una plataforma de piedra que cubrió recintos anteriores y luego se amplió.
+- **Abasto**: el pescado y los moluscos llegaban del litoral por intercambio; el algodón del valle servía
+  para redes y ropa, y el mate para flotadores y recipientes.
+
 ## Fuentes
 
 - Shady Solís, R. «Caral-Supe y su entorno natural y social en los orígenes de la civilización».
   _Investigaciones Sociales_ (UNMSM). PDF:
   <https://www.latinamericanstudies.org/caral/Caral-civilizacion.pdf>.
+- Zona Arqueológica Caral. _Miraya_ (folleto, 2025): recintos domésticos, plataforma de piedra, tejido torzal,
+  piruros y agujas: <https://zonacaral.gob.pe/wp-content/uploads/2025/12/MIRAYA.pdf>.
 - Shady Solís, R. (2003). _La ciudad sagrada de Caral-Supe. Los orígenes de la civilización andina y la
   formación del Estado prístino en el antiguo Perú_:
   <https://www.zonacaral.gob.pe/downloads/publicaciones/LA-CIUDAD-SAGRADA-DE-CARAL-SUPE-LOS-ORIGENES-DE-LA-CIVILIZACION-ANDINA-Y-LA-FORMACION-DEL-ESTADO-PRISTINO-EN-EL-ANTIGUO-PERU-2003.pdf>.

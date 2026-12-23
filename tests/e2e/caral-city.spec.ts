@@ -252,7 +252,7 @@ test('the authored site blocks monument footprints without sealing the city', as
   expect(errors).toEqual([]);
 });
 
-test('the Caral objectives reveal in acts, announce the assembly with the city and the tour after the walls', async ({
+test('the Caral objectives reveal in acts, announce the assembly with the city and the tour after the complexes', async ({
   page,
 }) => {
   await boot(page);
@@ -331,6 +331,12 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(objectives).toContainText('Convoca una asamblea');
   await selectMayor();
   await expect(plaza).toContainText('Convocar asamblea');
+  // The tour opens once the five complexes stand beside the Mayor.
+  await expect(objectives).not.toContainText('0/6');
+  for (const id of ['central', 'quarry', 'lesser', 'gallery']) await advance(`a3_complejo_${id}`);
+  // The last one closes through the mission itself, which is what opens the goals waiting for it.
+  await page.evaluate(() => (window as unknown as { game: any }).game.mission.complete('a3_complejo_huanca'));
+  await advance('a3_complejo_huanca');
   await expect(objectives).toContainText('0/6');
 });
 
@@ -1588,6 +1594,8 @@ test('the city lives in use before the drought and is sealed afterwards', async 
       fair: g.mission.getObjectiveState('a3_feria') as string,
       drought: (g.environment.drought ?? 0) as number,
     };
+    // The rebuilt compounds stand by then: the closing beat waits for them too.
+    finish('a3_conjuntos');
     finish('a3_feria');
     for (let i = 0; i < 25; i++) g.update(1, i);
     const afterBeat = { phase: g.sitePhase as string, drought: (g.environment.drought ?? 0) as number };

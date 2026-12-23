@@ -881,7 +881,7 @@ export class InputController {
       this.game.hud.showToast('Selecciona obreros para construir', 'warning');
       return;
     }
-    const stats = getBuildingStats(kind, this.game.players[0].era);
+    const stats = this.game.playerBuildingStats(kind);
     if (!this.game.canAfford(0, stats.cost)) {
       this.game.hud.showToast(t('hud.toast.insufficientResources'), 'error');
       return;
@@ -898,7 +898,7 @@ export class InputController {
 
   updatePlacementGhost(x: number, z: number): void {
     if (!this.placingBuilding) return;
-    const stats = getBuildingStats(this.placingBuilding.kind, this.game.players[0].era);
+    const stats = this.game.playerBuildingStats(this.placingBuilding.kind);
     const foot = stats.size;
     const y = this.game.terrain.getHeight(x, z);
     const valid = this.game.canPlace(x, z, foot, this.placingBuilding.kind) && this.game.canAfford(0, stats.cost);
@@ -924,7 +924,10 @@ export class InputController {
     // A residential sector of the site (Caral's dwellings are the player's) lets houses through the keepout, and
     // the sacred-fire altars the residences had; the monuments' own blockers below still apply.
     const housing =
-      (kind === BuildingKind.HOUSE || kind === BuildingKind.FIRE_ALTAR) &&
+      (kind === BuildingKind.HOUSE ||
+        kind === BuildingKind.FIRE_ALTAR ||
+        // A living city's workshops stand among its dwellings.
+        !!this.game.mission?.def.city?.workshops.some((w) => w.building === kind)) &&
       (this.game.missionLayout?.site?.houseZones ?? []).some((rect) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, 0),
       );
@@ -959,7 +962,7 @@ export class InputController {
    * replacing them, so a wall line is raised segment after segment rather than only its last one.
    */
   private placeAndOrder(kind: BuildingKind, x: number, z: number, queue = false): Building | null {
-    const stats = getBuildingStats(kind, this.game.players[0].era);
+    const stats = this.game.playerBuildingStats(kind);
     if (!this.game.canPlace(x, z, stats.size, kind)) return null;
     const b = this.commandPlace(kind, x, z);
     if (!b) {

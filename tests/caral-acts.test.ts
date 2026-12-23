@@ -77,6 +77,18 @@ function stubGame() {
     resolveMissionPoint: () => ({ x: 0, z: 0 }),
     siteBuilds: new Set<string>(),
     addSiteBuild: (id: string) => game.siteBuilds.add(id),
+    environment: {} as Record<string, number>,
+    runtime: {},
+    looks: new Map<number, string>(),
+    dressBuilding: (id: number, model: { type: string }) => game.looks.set(id, model.type),
+    playerCenter: () => ({ x: 0, z: 0 }),
+    employ: () => {},
+    dismissUnit: (id: number) => game.units.delete(id),
+    spawnScriptedUnit: (kind: UnitKind, owner: number, x: number, z: number) => {
+      const unit = { id: 1000 + game.units.size, tag: '', owner, dead: false, kind, pos: { x, z } };
+      game.units.set(unit.id, unit);
+      return unit;
+    },
   };
   return game;
 }
@@ -110,7 +122,11 @@ describe('Caral model mission', () => {
     expect(mission.callableAt('caral_pyramid_mayor'), 'no start command before act III').toEqual([]);
     mission.start();
     const tick = (seconds = 1) => {
-      for (let i = 0; i < seconds; i++) mission.update(1, 0);
+      for (let i = 0; i < seconds; i++) {
+        // Once the city lives, its fishers and farmers keep at it.
+        if (mission.city!.active) for (const source of ['fishing', 'farm']) game.recordHarvest(0, source, 3);
+        mission.update(1, 0);
+      }
     };
     tick(5);
     expect(game.dialogues[0]).toBe('Voz del valle');
@@ -179,7 +195,7 @@ describe('Caral model mission', () => {
     ]);
     // Pressing it early neither starts the works nor queues them to start on their own.
     expect(mission.activateObjective('a3_obra_terreno')).toBe(false);
-    game.players[0].resources = { food: stock.food, wood: stock.wood, silver: 0, stone: (stock.stone ?? 0) - 1 };
+    game.players[0].resources = { food: stock.food! + 100, wood: stock.wood, silver: 0, stone: (stock.stone ?? 0) - 1 };
     tick(2);
     expect(mission.getObjectiveState('a3_acopio'), 'one stone short').toBe('activo');
     expect(mission.getObjectiveProgress('a3_acopio')?.stock).toContainEqual({
@@ -227,7 +243,8 @@ describe('Caral model mission', () => {
     expect(game.sitePhase).toBe('finished');
     expect(game.players[0].resources.stone, 'every stone of the project was used').toBeCloseTo(0, 5);
     expect(game.players[0].resources.wood, 'and every bundle of fibre').toBeCloseTo(0, 5);
-    expect(game.players[0].resources.food).toBeCloseTo(stock.food! - 3 * 20 * 1.5, 5);
+    // The families eat too, so the store holds less than the crew alone would leave.
+    expect(game.players[0].resources.food).toBeLessThan(stock.food! + 100 - 3 * 20 * 1.5);
     // After the Mayor the city rises building by building: each smaller complex from its own card, with its
     // own turn, and the families' houses are the player's.
     expect(game.siteBuilds.size, 'no complex rises with the Mayor').toBe(0);
@@ -249,9 +266,17 @@ describe('Caral model mission', () => {
     // The sacred fire needs a priest in the circle: the workers alone do not light it.
     const priest = game.units.get(9);
     game.units.delete(9);
-    build(game, BuildingKind.HOUSE, 6);
-    game.players[0].resources.food = 200;
+    build(game, BuildingKind.HOUSE, 4);
+    build(game, BuildingKind.SAWMILL, 1);
+    build(game, BuildingKind.SMELTER, 1);
+    game.canalOpen = true;
+    game.players[0].resources = { food: 3000, wood: 400, silver: 0, stone: 200 };
     tick(25);
+    expect(mission.getObjectiveState('a3_fuego'), 'no fire before its families live well').toBe('pendiente');
+    // Fish and crops keep coming in while the houses are plastered and the workshops fill the store.
+    tick(100);
+    expect(mission.getObjectiveState('a3_familias')).toBe('completed');
+    expect(mission.getObjectiveState('a3_bienes')).toBe('completed');
     expect(mission.getObjectiveState('a3_fuego')).toBe('activo');
     expect(mission.getObjectiveProgress('a3_fuego')?.lead).toEqual({
       unitKind: UnitKind.PRIEST,
@@ -271,11 +296,19 @@ describe('Caral model mission', () => {
     expect(game.acts, 'no drought before the fair').toHaveLength(2);
     for (const id of [21, 22])
       game.units.set(id, { id, tag: '', owner: 0, dead: false, kind: UnitKind.MERCHANT, pos: { x: 0, z: 0 } });
-    game.players[0].resources = { food: 200, wood: 40, silver: 0, stone: 0 };
+    game.players[0].resources = { food: 200, wood: 100, silver: 0, stone: 0 };
     tick(21);
     expect(mission.getObjectiveState('a3_feria')).toBe('completed');
-    expect(game.players[0].resources.wood, 'the cotton went to the fair').toBeCloseTo(0, 5);
-    expect(game.players[0].resources.food, 'and the oca came back').toBeGreaterThan(200);
+    expect(game.players[0].resources.wood, 'the cotton went to the fair').toBeLessThanOrEqual(60);
+    expect(game.players[0].resources.food, 'and the oca came back').toBeGreaterThan(200 - 60);
+    // Three dwellings are rebuilt on their stone platform before the city's last years.
+    for (let i = 0; i < 90 && mission.getObjectiveState('a3_conjuntos') !== 'completed'; i++) {
+      game.players[0].resources = { food: 900, wood: 200, silver: 0, stone: 100 };
+      tick(1);
+    }
+    expect(mission.getObjectiveState('a3_conjuntos')).toBe('completed');
+    expect([...game.looks.values()]).toContain('house_caral_platform');
+    game.players[0].resources.stone = 0;
     tick(25);
     expect(game.acts).toHaveLength(3);
 

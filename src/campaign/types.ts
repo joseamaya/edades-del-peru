@@ -519,7 +519,13 @@ export interface ObjectiveDef {
    */
   returns?: Partial<Resources>;
   /** `city` only: what the living city must reach, all at once. */
-  city?: { families?: number; wellbeing?: number; goods?: GoodBasket };
+  city?: {
+    families?: number;
+    wellbeing?: number;
+    goods?: GoodBasket;
+    /** Dwellings of at least this level (0 is the plainest). */
+    homes?: { level: number; count: number };
+  };
   /** Technology a `research` objective waits for. */
   tech?: string;
   era?: Era;
@@ -951,6 +957,8 @@ export interface MissionDef {
    * Pampa: Cusco's Huacaypata was the town's open ground for gatherings and rites; its fields lay outside).
    */
   openPlaza?: boolean;
+  /** What a building costs the player here, when the shared price asks for something this people did not use. */
+  buildingCosts?: Partial<Record<BuildingKind, Partial<Resources>>>;
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**

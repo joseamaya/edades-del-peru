@@ -1,5 +1,5 @@
 import type { GameSettings } from '../core/Config';
-import type { BuildingKind, ResourceKey, ResourceKind, Resources, UnitKind } from '../core/types';
+import type { BuildingKind, HarvestSource, ResourceKey, Resources, UnitKind } from '../core/types';
 import type { Unit } from '../entities/Unit';
 import type { SimNotifier, SimWorld } from '../game/SimContext';
 import type { ModelSpec } from '../model/defs/units';
@@ -106,6 +106,8 @@ export interface MissionContext extends SimWorld {
   readonly sitePhasePlan: SitePhasePlan;
   readonly sitePhaseRestored: boolean;
   readonly environmentRestored: boolean;
+  /** Named environmental events and their progress (0..1). */
+  readonly environment?: Readonly<Record<string, number>>;
   setSitePhase(phase: string): void;
   addSiteBuild(id: string): void;
   /** Give one building its own model, e.g. a dwelling that improved. */
@@ -134,7 +136,7 @@ export interface MissionContext extends SimWorld {
   playerCenter(owner: number): { x: number; z: number };
   resolveMissionPoint(p: MissionPoint): { x: number; z: number };
   hasBuildings(player: number): boolean;
-  harvestedBy(owner: number, kind: ResourceKind): number;
+  harvestedBy(owner: number, kind: HarvestSource): number;
   buildingName(kind: BuildingKind): string;
   resourceInfo(key: ResourceKey): { name: string; icon: string };
 }

@@ -211,6 +211,9 @@ export type CivEffects = Partial<CivBonuses>;
 /** Kinds of harvestable world nodes (tree, mine, ...). */
 export type ResourceKind = 'tree' | 'mine' | 'well' | 'hunt' | 'fishing' | 'berry';
 
+/** Where a harvest came from: a world node, or the player's own field. */
+export type HarvestSource = ResourceKind | 'farm';
+
 export interface PlayerState {
   id: number;
   name: string;

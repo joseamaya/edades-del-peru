@@ -4,6 +4,7 @@ import type {
   Order,
   OrderTarget,
   Resources,
+  HarvestSource,
   ResourceKind,
   UnitKind,
   BuildingKind,
@@ -22,12 +23,12 @@ import type { MatchStatsSave } from './matchStats';
  * Bump on a breaking snapshot change and add its upgrade step in `saveMigrations.ts`; adding optional
  * fields is fine without a bump.
  */
-export const SAVE_VERSION = 49;
+export const SAVE_VERSION = 50;
 
 export type { ResourceKind };
 
 /** One row of the monotonic harvest ledger: player, node kind, amount. */
-export type HarvestLedgerRow = [number, ResourceKind, number];
+export type HarvestLedgerRow = [number, HarvestSource, number];
 export interface TutorialBase {
   houses: number;
   barracks: number;
@@ -50,7 +51,7 @@ export interface UnitSave {
   attackCooldown: number;
   gatherCarry: Resources;
   /** Carried load by node kind, credited to the harvest ledger on delivery (absent in older saves). */
-  harvestCarry?: Partial<Record<ResourceKind, number>>;
+  harvestCarry?: Partial<Record<HarvestSource, number>>;
   carryCapacity: number;
   convertProgress: number;
   garrisonedIn: number | null;
@@ -179,6 +180,8 @@ export interface CitySave {
   routeTimer: number;
   /** Each dwelling's level and how far it is from the next or the previous one. */
   homes?: [id: number, level: number, growth: number, lapse: number][];
+  /** Food left of the sea and of the valley, each with what had been harvested at the last count. */
+  larder?: [sea: number, seaSeen: number, valley: number, valleySeen: number];
 }
 
 export interface TutorialSave {

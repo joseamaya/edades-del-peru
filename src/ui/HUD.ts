@@ -60,6 +60,7 @@ import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
 import type { CityWorkshopState } from '../campaign/City';
+import type { HomeNeed } from '../campaign/CityHomes';
 import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
 import type { MissionDef, ObjectiveDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
@@ -2115,7 +2116,7 @@ export class HUD {
         this.showCampaignHub();
       });
     }
-    if (victory && this.game.mission?.city?.active) {
+    if (victory && this.game.mission?.city?.active && !this.game.mission.city.def.abandoned) {
       const stay = this.el('button', 'ed-ghostbtn', row);
       stay.textContent = t('hud.victory.stay');
       stay.dataset.stay = '';
@@ -2825,7 +2826,6 @@ export class HUD {
    * to flip a card exactly when the stock crosses its cost.
    */
   private affordSignature(): string {
-    const era = this.game.players[0]?.era ?? Era.FORMATIVE;
     const units = this.game.getSelectedUnits();
     const building = this.game.getSelectedBuilding();
     const bit = (cost: Partial<Resources>): string => (this.canAfford(cost) ? '1' : '0');
@@ -2834,7 +2834,7 @@ export class HUD {
       key +=
         'w' +
         this.workerBuildKinds()
-          .map((kind) => bit(getBuildingStats(kind, era).cost))
+          .map((kind) => bit(this.game.playerBuildingStats(kind).cost))
           .join('');
     }
     if (building && building.owner === 0) {
@@ -2842,7 +2842,7 @@ export class HUD {
         key +=
           'c' +
           this.centreBuildKinds()
-            .map((kind) => bit(getBuildingStats(kind, era).cost))
+            .map((kind) => bit(this.game.playerBuildingStats(kind).cost))
             .join('');
       }
       if (building.isFarm && building.foodAmount <= 0) key += 'r' + bit(FARM_REPLANT_COST);
@@ -2875,7 +2875,7 @@ export class HUD {
   private homeDesc(b: Building): string {
     const home = this.game.mission?.city?.homes.stateOf(b);
     if (!home) return '';
-    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${t(`city.home.need.${c.need}`)}`).join(' · ');
+    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${this.homeNeedText(c.need)}`).join(' · ');
     const goal = home.next
       ? `${t('city.home.next', { name: home.next.name, count: home.next.families })} ${t('city.home.progress', { percent: Math.floor(home.progress * 10) * 10 })}`
       : t('city.home.finest');
@@ -2883,6 +2883,11 @@ export class HUD {
       `<br><b>${home.def.icon} ${home.def.name}</b> · ${t('city.home.lodges', { count: home.def.families })}` +
       `<br>${goal}<br>${needs}${home.failing ? `<br><span style="color:var(--red)">${t('city.home.failing')}</span>` : ''}`
     );
+  }
+
+  private homeNeedText(need: HomeNeed): string {
+    const words = need === 'household' ? this.game.mission?.city?.def.words?.household : undefined;
+    return words ? words.label.toLowerCase() : t(`city.home.need.${need}`);
   }
 
   private placementHint: HTMLElement | null = null;
@@ -2895,9 +2900,11 @@ export class HUD {
     const line = (ok: boolean, text: string) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${text}</div>`;
     const water = homes.nearWater(x, z);
     const workshop = homes.nearWorkshop(x, z);
+    const fire = homes.nearFire(x, z);
     const html =
       line(water, t(water ? 'city.home.site.water' : 'city.home.site.noWater')) +
-      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop'));
+      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop')) +
+      (homes.def.fireReach ? line(fire, t(fire ? 'city.home.site.fire' : 'city.home.site.noFire')) : '');
     if (this.placementHint.innerHTML !== html) this.placementHint.innerHTML = html;
     // On the other side of the cursor near the right and bottom edges.
     const { offsetWidth: w, offsetHeight: h } = this.placementHint;
@@ -3021,7 +3028,7 @@ export class HUD {
     }
     if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
       for (const kind of this.workerBuildKinds()) {
-        const stats = getBuildingStats(kind, this.game.players[0].era);
+        const stats = this.game.playerBuildingStats(kind);
         const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),

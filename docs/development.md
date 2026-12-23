@@ -874,6 +874,11 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   `tests/caral-acts.test.ts`, `tests/discoveries.test.ts`, `tests/mission-rings.test.ts`,
   `tests/tutorial.test.ts` and `tests/e2e/caral-city.spec.ts`. No new simulation state or command
   semantics, so the replay/save versions stay.
+- **Caral living city**: `CARAL_CITY` (`m1_caral.ts`) runs on the shared city system with no raided road
+  (`CityDef.guards` and `route` are optional). It adds two larders (`CityLarderDef`, fed by `harvestedBy('fishing' | 'farm')`),
+  a sacred-fire need, `droughtDries` with `CityHomesDef.dryPatience`, `abandoned` (no play after victory) and
+  `MissionDef.buildingCosts`. `SAVE_VERSION` 50 rejects older m1 saves. Guards: `tests/caral-city.test.ts`, `tests/caral-acts.test.ts` and the m1 bot in
+  `tests/e2e/campaign-playtest.spec.ts`.
 - **Caral prosperity, sealing and the dry grove** (issue 392): the city enters `in_use` when `a3_fuego`
   completes (fair, pilgrims, sacred fire) and Act IV waits for a 20 s `wait` objective (`a3_prosperidad`),
   so the prosperous city exists before the crisis; `activatedAt` (saved with the mission) makes the beat

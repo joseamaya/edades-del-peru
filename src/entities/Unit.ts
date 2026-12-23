@@ -10,6 +10,7 @@ import {
   HistoricalPeriod,
   CombatStance,
   AlertReason,
+  HarvestSource,
   ResourceKind,
 } from '../core/types';
 import {
@@ -136,7 +137,7 @@ export interface UnitContext {
   event<K extends keyof GameEvents>(name: K, payload: GameEvents[K]): void;
   gather(nodeId: number, unitId: number, amount: number, resource: string): void;
   /** Monotonic harvest ledger by node kind (missions count e.g. only fished food). */
-  recordHarvest(owner: number, kind: ResourceKind, amount: number): void;
+  recordHarvest(owner: number, kind: HarvestSource, amount: number): void;
   tradeIncome(owner: number, amount: number, x: number, z: number, origin?: { x: number; z: number }): void;
   /**
    * A merchant's barter with a heritage partner (Caral → Lurihuasi): how much surplus one trip carries (0 when
@@ -340,7 +341,7 @@ export class Unit {
    * The carried load by node kind (fishing bank, tree…), recorded into the harvest ledger only when it is
    * delivered, so a «fish N food» goal moves with the stockpile and not ahead of it.
    */
-  harvestCarry: Partial<Record<ResourceKind, number>> = {};
+  harvestCarry: Partial<Record<HarvestSource, number>> = {};
   carryCapacity = 10;
   private gatherTimer = 0;
   private currentResource: keyof Resources | null = null;
@@ -1917,8 +1918,8 @@ export class Unit {
         node.amount -= amount;
       }
       this.gatherCarry[node.resource as keyof Resources] += amount;
-      if (node.kind) {
-        const kind = node.kind as ResourceKind;
+      const kind = node.farm ? 'farm' : (node.kind as ResourceKind | undefined);
+      if (kind) {
         this.harvestCarry[kind] = (this.harvestCarry[kind] ?? 0) + amount;
       }
       // Axe for wood, pick for stone/silver. Fishing, hunting and fields are silent: they used to play the
@@ -2324,7 +2325,7 @@ export class Unit {
         this.gatherCarry[k] = 0;
       }
     }
-    for (const [kind, amount] of Object.entries(this.harvestCarry) as [ResourceKind, number][]) {
+    for (const [kind, amount] of Object.entries(this.harvestCarry) as [HarvestSource, number][]) {
       this.ctx.recordHarvest(this.owner, kind, amount);
     }
     this.harvestCarry = {};

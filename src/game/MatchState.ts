@@ -1,5 +1,5 @@
 import { bus } from '../core/EventBus';
-import { RESOURCE_KEYS, ZERO_RESOURCES, type PlayerState, type ResourceKind, type Resources } from '../core/types';
+import { RESOURCE_KEYS, ZERO_RESOURCES, type PlayerState, type HarvestSource, type Resources } from '../core/types';
 import type { Building } from '../entities/Building';
 import type { Projectile } from '../entities/Projectile';
 import type { ResourceNode } from '../entities/ResourceNode';
@@ -41,7 +41,7 @@ export class MatchState {
    * Monotonic amount harvested per player and node kind. Missions use it to count e.g. only
    * food fished (issue 378); unlike `resources` it never goes down when units are trained.
    */
-  readonly harvested = new Map<number, Map<ResourceKind, number>>();
+  readonly harvested = new Map<number, Map<HarvestSource, number>>();
   /** Side of a spatial-hash cell (metres). */
   readonly spatialCell = 6;
   /** Living units bucketed by cell; rebuilt once per step by `rebuildSpatial`. */
@@ -121,12 +121,12 @@ export class MatchState {
   // --- Harvest ledger --------------------------------------------------------
 
   /** Record a harvest into the monotonic ledger (see `harvested`). */
-  recordHarvest(owner: number, kind: ResourceKind, amount: number): void {
+  recordHarvest(owner: number, kind: HarvestSource, amount: number): void {
     if (amount > 0) this.addHarvested(owner, kind, amount);
   }
 
   /** Total amount of one node kind harvested by a player. */
-  harvestedBy(owner: number, kind: ResourceKind): number {
+  harvestedBy(owner: number, kind: HarvestSource): number {
     return this.harvested.get(owner)?.get(kind) ?? 0;
   }
 
@@ -146,7 +146,7 @@ export class MatchState {
     }
   }
 
-  private addHarvested(owner: number, kind: ResourceKind, amount: number): void {
+  private addHarvested(owner: number, kind: HarvestSource, amount: number): void {
     let byKind = this.harvested.get(owner);
     if (!byKind) {
       byKind = new Map();

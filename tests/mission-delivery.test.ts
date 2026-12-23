@@ -153,11 +153,12 @@ describe('mission deliveries', () => {
 
   it('m3 trades its goods on a road between two markets and hands a basket over at the core', () => {
     const city = MOCHE.city!;
+    const route = city.route!;
     const road = MOCHE.objectives.find((o) => o.kind === 'network')!;
     // The caravans' road joins the very markets the goal asks for, and they carry what a workshop makes.
-    expect([city.route.from, city.route.to]).toEqual(road.nodes);
-    expect(city.route.radius).toBeGreaterThanOrEqual(road.radius!);
-    expect(city.workshops.map((w) => w.good)).toContain(city.route.good);
+    expect([route.from, route.to]).toEqual(road.nodes);
+    expect(route.radius).toBeGreaterThanOrEqual(road.radius!);
+    expect(city.workshops.map((w) => w.good)).toContain(route.good);
     // The craft goods are handed over at the urban core, and the stores can hold the price.
     const handOver = MOCHE.objectives.find((o) => o.kind === 'deliver')!;
     expect(handOver.heritageId).toBe('moche_nucleo_urbano');
