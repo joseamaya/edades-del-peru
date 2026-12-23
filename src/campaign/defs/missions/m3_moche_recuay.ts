@@ -294,6 +294,8 @@ export const m3MocheRecuay: MissionDef = {
   playerCiv: CivId.MOCHE,
   enemyCiv: CivId.RECUAY,
   region: 'north_coast',
+  // Bands of a dozen men at most: each one the player sees is there to be fought.
+  waveExtras: false,
   map: { seed: 400, type: 'coast', size: MOCHE_MAP_SIZE },
   // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band (pattern §3).
   unitSpeedScale: 0.9,

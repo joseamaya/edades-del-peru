@@ -95,3 +95,31 @@ test("the player's men moved in a period order march with extras, and lose them 
   expect(out.formed).toBeGreaterThan(out.men);
   expect(out.after).toBe(0);
 });
+
+test('Moche draws no extras: every Recuay in the last battle can be fought', async ({ page }) => {
+  await page.goto('/?mission=m3_moche_recuay&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await page.waitForFunction(() => !(window as unknown as { game: any }).game.isCinematicActive(), null, {
+    timeout: 30_000,
+  });
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const before = new Set(g.units.keys());
+    g.mission.runTrigger('t_batalla');
+    (document.querySelector('.ed-mission-card') as HTMLElement | null)?.click();
+    for (let i = 0; i < 150; i++) g.update(1 / 30, i / 30);
+    let figures = 0;
+    g.scene.traverse((o: any) => {
+      if (o.name === 'wave-extras') figures += o.count;
+    });
+    const men = [...g.units.values()].filter((u: any) => !before.has(u.id) && u.owner === 1).length;
+    return { men, tracked: g.mission.battleGroups.waveBodies.length, figures };
+  });
+  expect(out.men).toBe(12);
+  expect(out.tracked, 'the wave is still a formed body, with its morale').toBeGreaterThan(0);
+  expect(out.figures).toBe(0);
+});

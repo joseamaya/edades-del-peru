@@ -824,6 +824,11 @@ export interface MissionDef {
   fauna?: FaunaOverride;
   /** Optional per-scenario atmosphere override (e.g. the Chavín mist). */
   atmosphere?: MissionAtmosphere;
+  /**
+   * False: every figure in a fight is a real one, with no drawn-only extras behind the formed bodies
+   * (`WaveExtras`). For small bands seen from close, where the extras read as enemies that cannot be attacked.
+   */
+  waveExtras?: boolean;
   /** Authored base/setpiece/terrain layout (campaign scenarios). */
   layout?: MissionLayout;
   /** Fires that light when their objective completes (Cusco 1536, Vilcabamba). */

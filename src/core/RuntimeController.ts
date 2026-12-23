@@ -1328,7 +1328,8 @@ export class RuntimeController {
     const waves = this.game.mission?.battleGroups.waveBodies ?? [];
     const bodies = player.bodies.length > 0 ? [...waves, ...player.bodies] : waves;
     // Once a crowd exists, keep syncing: an empty list is what melts the last one away.
-    if ((bodies.length > 0 || this.waveExtras) && !this.game.headless) {
+    const drawExtras = !this.game.headless && this.game.mission?.def.waveExtras !== false;
+    if ((bodies.length > 0 || this.waveExtras) && drawExtras) {
       this.waveExtras ??= new WaveExtras(this.game.scene, {
         units: this.game.units,
         heightAt: (x, z) => this.game.terrain.getHeight(x, z),

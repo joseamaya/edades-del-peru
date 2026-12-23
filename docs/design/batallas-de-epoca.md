@@ -442,6 +442,8 @@ vista sin sumar soldados a la simulación.
     haya.
   - Son solo imagen: no se guardan en la partida, no combaten ni bloquean, y no existen en las partidas sin
     pantalla.
+  - Una misión los apaga con `waveExtras: false`. Moche lo hace: sus partidas son de una docena de hombres
+    vistos de cerca, y los figurantes parecían enemigos a los que no se podía atacar.
 
 ### Números
 
