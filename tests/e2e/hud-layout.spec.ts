@@ -121,6 +121,9 @@ async function snapshots(page: Page): Promise<Snapshots> {
     await render();
     const initial = read();
 
+    // The opening lines are read first: skip them so the measured one is on screen.
+    const box = document.getElementById('ed-dialogue') as HTMLElement;
+    while (box.classList.contains('show')) box.click();
     g.mission.triggerDialogue(
       'Voz del valle: —La obra no puede parar; defiende la chacra mientras llega la comida del depósito comunal.',
       600,
@@ -309,9 +312,11 @@ for (const { width, height, missions } of RESOLUTIONS) {
         const dock = snap.dialogue['ed-dialogue'];
         const minimap = snap.dialogue['ed-minimap-wrap'];
         const command = snap.dialogue['ed-bottom'];
+        if (dock) {
+          expect(Math.abs(dock.x + dock.w / 2 - width / 2), 'dialogue in the middle').toBeLessThan(2);
+        }
         if (dock && minimap) {
-          expect(dock.x, 'dialogue dock on the left').toBeLessThan(200);
-          expect(dock.y + dock.h, 'dialogue above the minimap').toBeLessThanOrEqual(minimap.y + 1);
+          expect(dock.x, 'dialogue clear of the minimap').toBeGreaterThanOrEqual(minimap.x + minimap.w);
         }
         if (dock && command) {
           expect(dock.y + dock.h, 'dialogue above the command bar').toBeLessThanOrEqual(command.y + 1);
@@ -422,7 +427,8 @@ test.describe('objectives at 1280x720', () => {
     page.evaluate(async () => {
       const g = (window as unknown as { game: any }).game as any;
       g.loop.stop();
-      document.getElementById('ed-dialogue')?.classList.remove('show');
+      const box = document.getElementById('ed-dialogue') as HTMLElement;
+      while (box.classList.contains('show')) box.click();
       const active = new Set(['a1_valle', 'a3_acopio', 'obj_asamblea']);
       for (const o of g.mission.def.objectives as { id: string; title: string }[]) {
         // Later acts are still pending, not archived as finished; Act I/II are done.

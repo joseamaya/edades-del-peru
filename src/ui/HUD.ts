@@ -98,6 +98,7 @@ import {
   normalizeKeymap,
   type HotkeyAction,
 } from '../core/hotkeys';
+import { DialogueQueue } from './dialogueQueue';
 import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
 
 const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
@@ -757,13 +758,15 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-tutorial .tut-actions:empty { display: none; }
   #ed-tutorial .tut-actions .ed-ghostbtn { padding: 3px 8px; font-size: 10.5px; border-color: rgba(232,195,106,.3); color: #cdbf9c; background: transparent; }
 
-  /* Dialogue dock: left, above the minimap, so a long mission line never covers the party. */
-  #ed-dialogue { position: absolute; left: var(--bar-gap); bottom: max(calc(var(--minimap-size) + 2 * var(--bar-gap)), calc(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap))); width: min(440px, 38vw); background: rgba(12,14,18,0.94); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 4px; padding: 10px 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; background-image: var(--weave); background-repeat: repeat-x; background-position: top; }
-  #ed-dialogue.show { opacity: 1; }
-  #ed-dialogue .who { font-size: 11px; letter-spacing: 1px; color: var(--gold); font-weight: 700; margin-bottom: 3px; }
-  #ed-dialogue .txt { font-size: 13px; color: var(--text); line-height: 1.4; }
-  #ed-dialogue { display: flex; align-items: center; gap: 10px; }
-  #ed-dialogue .body { min-width: 0; }
+  /* Dialogue: bottom centre, above the command bar, clear of the minimap and the right-hand column. */
+  #ed-dialogue { position: absolute; left: 50%; transform: translate(-50%, 8px); z-index: 42; bottom: calc(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap)); width: max(280px, min(600px, calc(100vw - 660px))); padding: 12px 16px; border: 1px solid rgba(232,195,106,.6); border-radius: 3px; visibility: hidden; opacity: 0; cursor: pointer; transition: opacity .25s ease, transform .25s ease, visibility 0s .25s;
+    background: linear-gradient(180deg, rgba(36,28,16,.96), rgba(12,10,7,.96)); box-shadow: inset 0 0 0 3px rgba(8,7,5,.9), inset 0 0 0 4px rgba(232,195,106,.26), 0 14px 40px rgba(0,0,0,.6); }
+  #ed-dialogue.show { visibility: visible; opacity: 1; transform: translate(-50%, 0); pointer-events: auto; transition-delay: 0s; }
+  #ed-dialogue .who { font: 700 14px Georgia, serif; letter-spacing: .5px; color: var(--gold); margin-bottom: 4px; }
+  #ed-dialogue .txt { font-size: 14.5px; color: #f2ead6; line-height: 1.45; }
+  #ed-dialogue { display: flex; align-items: center; gap: 12px; }
+  #ed-dialogue .body { flex: 1; min-width: 0; }
+  #ed-dialogue .next { flex: 0 0 auto; align-self: flex-end; margin: 0; padding: 4px 10px; font-size: 11.5px; }
   #ed-dialogue .pic:empty { display: none; }
 
   /* Hover tooltip and selection rectangle */
@@ -801,9 +804,9 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
     #ed-tutorial { padding: 14px 18px; }
     #ed-tutorial .tut-head { font-size: 12px; }
     #ed-tutorial .tut-step { font-size: 16px; }
-    #ed-dialogue { width: min(540px, 38vw); padding: 12px 18px; }
-    #ed-dialogue .who { font-size: 13px; }
-    #ed-dialogue .txt { font-size: 15px; }
+    #ed-dialogue { width: min(720px, calc(100vw - 800px)); padding: 14px 20px; }
+    #ed-dialogue .who { font-size: 16px; }
+    #ed-dialogue .txt { font-size: 17px; }
     #ed-bottom { max-width: 1500px; }
     #ed-bottom-header { font-size: 14px; padding: 4px 14px; }
     #ed-desc { flex-basis: 320px; max-height: 160px; font-size: 14px; }
@@ -889,7 +892,7 @@ export class HUD {
   /** The campaign-only folded-shortcuts default is applied when the mission first exists. */
   private helpDefaultApplied = false;
   private dialogueEl!: HTMLElement;
-  private dialogueTimer = 0;
+  private dialogue = new DialogueQueue();
   private hoverEl!: HTMLElement;
   private selBoxEl!: HTMLElement;
   private damage!: DamageNumbers;
@@ -1375,17 +1378,32 @@ export class HUD {
   private buildDialogue(): void {
     this.dialogueEl = this.el('div', '');
     this.dialogueEl.id = 'ed-dialogue';
-    this.dialogueEl.innerHTML = `<div class="pic"></div><div class="body"><div class="who"></div><div class="txt"></div></div>`;
+    this.dialogueEl.innerHTML = `<div class="pic"></div><div class="body"><div class="who"></div><div class="txt"></div></div><button type="button" class="ed-ghostbtn next"></button>`;
+    this.dialogueEl.setAttribute('role', 'status');
+    // The whole plaque skips, not only its button: one click anywhere on it reads the next line.
+    this.dialogueEl.addEventListener('click', () => {
+      this.dialogue.next();
+      this.renderDialogue();
+    });
   }
 
-  /** Character dialogue (commander/narrator) with auto-close. */
+  /** Character dialogue (commander/narrator): lines wait their turn, stay long enough to read and can be skipped. */
   showDialogue(name: string, text: string, duration = 5, portrait?: PortraitId): void {
+    this.dialogue.push({ name, text, duration, portrait });
+    this.renderDialogue();
+  }
+
+  private renderDialogue(): void {
+    const line = this.dialogue.current;
+    this.dialogueEl.classList.toggle('show', !!line);
+    if (!line) return;
     const pic = this.dialogueEl.querySelector('.pic') as HTMLElement;
-    pic.innerHTML = portrait ? portraitSvg(COMMANDERS[portrait], 44) : '';
-    this.dialogueEl.querySelector('.who')!.textContent = name;
-    this.dialogueEl.querySelector('.txt')!.textContent = text;
-    this.dialogueEl.classList.add('show');
-    this.dialogueTimer = duration;
+    pic.innerHTML = line.portrait ? portraitSvg(COMMANDERS[line.portrait as PortraitId], 44) : '';
+    this.dialogueEl.querySelector('.who')!.textContent = line.name;
+    this.dialogueEl.querySelector('.txt')!.textContent = line.text;
+    this.dialogueEl.querySelector('.next')!.textContent = t(
+      this.dialogue.waiting ? 'hud.dialogue.next' : 'hud.dialogue.close',
+    );
   }
 
   private buildTutorial(): void {
@@ -4679,11 +4697,10 @@ export class HUD {
     const now = performance.now();
     if (this.alertPings.length) this.alertPings = this.alertPings.filter((p) => p.until > now);
     // dialogue with auto-close
-    if (this.dialogueTimer > 0) {
-      // Reading time is real time: the campaign pace speeds the valley up, not the reader.
-      this.dialogueTimer -= dt / this.game.loop.pace;
-      if (this.dialogueTimer <= 0) this.dialogueEl.classList.remove('show');
-    }
+    // Reading time is real time: the campaign pace and the 3× speed the valley up, not the reader. It waits
+    // under a title card.
+    const { pace, speed } = this.game.loop;
+    if (!this.isMissionCardOpen() && this.dialogue.update(dt / (pace * speed))) this.renderDialogue();
     // campaign objectives panel (tick shared with the minimap); the chapter card
     // owns the screen until the player dismisses it
     if (this.game.mission) {

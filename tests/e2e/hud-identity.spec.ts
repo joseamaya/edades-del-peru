@@ -56,3 +56,23 @@ test('a colon in prose is not read as the speaker', async ({ page }) => {
   await expect(page.locator('#ed-dialogue .who')).toHaveText('Cusi Yupanqui');
   await expect(page.locator('#ed-dialogue .txt')).toHaveText(line);
 });
+
+test('two lines of one moment are read in order and a click skips to the next', async ({ page }) => {
+  await bootMission(page);
+  const box = page.locator('#ed-dialogue');
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const el = document.getElementById('ed-dialogue') as HTMLElement;
+    while (el.classList.contains('show')) el.click();
+    g.mission.triggerDialogue('Primera noticia.', 5);
+    g.mission.triggerDialogue('Segunda noticia.', 5);
+  });
+  await expect(box.locator('.txt')).toHaveText('Primera noticia.');
+  await expect(box.locator('.next')).toHaveText('Siguiente ▸');
+  // The briefing still covers the screen in this boot: send the click to the plaque itself.
+  await box.dispatchEvent('click');
+  await expect(box.locator('.txt')).toHaveText('Segunda noticia.');
+  await box.locator('.next').dispatchEvent('click');
+  await expect(box).not.toHaveClass(/show/);
+});

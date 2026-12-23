@@ -138,6 +138,8 @@ export const es = {
   'hud.defeat.holdShort': 'Derrota: no quedan tropas suficientes para «{objective}»',
   'hud.tutorial.title': 'Consejo',
   'hud.tutorial.step': 'Paso {current} / {total}',
+  'hud.dialogue.next': 'Siguiente ▸',
+  'hud.dialogue.close': 'Saltar ✕',
   'hud.tutorial.skip': 'Omitir tutorial',
   'hud.help.closeAria': 'Cerrar ayuda',
   'hud.help.closeTitle': 'Cerrar (?)',
