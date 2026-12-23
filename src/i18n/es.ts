@@ -468,6 +468,7 @@ export const es = {
   'hud.menu.options.ambienceVolume': 'Volumen de ambiente',
   'hud.menu.options.hints': 'Consejos',
   'hud.menu.options.showFps': 'Mostrar FPS',
+  'hud.menu.options.playStats': 'Estadísticas anónimas',
   'hud.menu.options.hotkeys': 'ATAJOS',
   'hud.menu.options.hotkeysHint': 'Pulsa una tecla para reasignar. Los atajos se guardan en este navegador.',
   'hud.menu.options.back': 'Volver',

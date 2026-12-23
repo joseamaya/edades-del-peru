@@ -11,6 +11,7 @@ import { getPeriod } from './model/defs/periods';
 import { loadFromStorage } from './game/SaveGame';
 import { purgeSkirmishData } from './game/storageCleanup';
 import { loadReplay } from './game/replay';
+import { rememberSource, reportPlay } from './game/playStats';
 import { loadMods, ModLoadResult } from './game/Mods';
 import { ScriptedPlayer } from './game/ScriptedPlayer';
 import { getMission } from './campaign/defs/campaign';
@@ -289,6 +290,8 @@ export async function boot(): Promise<void> {
       }
     }
   }
+  rememberSource();
+  if (!opensMenu && !replay && startsMatchDirectly(params)) reportPlay(game, !!snapshot);
   const openMenu = (): void => {
     if (CAMPAIGN_ONLY) purgeSkirmishData();
     game.hud.showMainMenu();

@@ -76,6 +76,7 @@ import { getHeritageBuilding } from '../model/defs/heritage';
 import { portraitSvg } from './Portrait';
 import { MINIMAP_SIDE_STYLE, minimapGroundColor, minimapSide, type MinimapSide } from './minimapPalette';
 import type { Fow } from '../game/Fow';
+import { setStatsAllowed, statsAllowed, statsConfigured } from '../game/playStats';
 import { textOverlap } from './textOverlap';
 import { DamageNumbers } from './DamageNumbers';
 import { openCodex } from './Codex';
@@ -4447,6 +4448,15 @@ export class HUD {
         this.game.saveSettings();
       },
     );
+    if (statsConfigured()) {
+      this.toggle(
+        row,
+        t('hud.menu.options.playStats'),
+        [t('toggle.onF'), t('toggle.offF')],
+        statsAllowed,
+        setStatsAllowed,
+      );
+    }
     const hotkeys = this.el('section', 'ed-opt-section', panel);
     this.el('h3', '', hotkeys).textContent = t('hud.menu.options.hotkeys');
     const hotkeyHint = this.el('div', 'sub', hotkeys);
