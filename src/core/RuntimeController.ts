@@ -16,7 +16,6 @@ import { EntityView, reserveIds } from '../entities/EntityView';
 import { CAMPAIGN_LOADED_PACE, campaignSpeed } from '../game/campaignSpeed';
 import { BRISK_WALK_SPEED } from '../model/defs/modelAssets';
 import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSync';
-import { WaveExtras } from '../rendering/WaveExtras';
 import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../game/combat';
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
 import { distance2D, distanceToPath } from '../util/math';
@@ -83,8 +82,6 @@ export class RuntimeController {
   private readonly silhouettes = new Map<number, UnitSilhouette>();
   private readonly occluders = new OccluderGrid();
   private silhouetteTimer = 0;
-  /** The extras behind the formed waves; built on the first frame a mission tracks one. */
-  waveExtras: WaveExtras | null = null;
 
   constructor(private readonly game: Game) {}
 
@@ -1320,22 +1317,6 @@ export class RuntimeController {
       u.unitView?.sync(d, t);
       u.unitView?.updateLod(eye.position);
       u.view?.faceHealthBar(eye.quaternion);
-    }
-    // The extras behind the formed waves follow the men they march with (WaveExtras.ts).
-    // The player's formed bodies march with them too.
-    const player = this.game.playerBodies;
-    player.prune((id) => this.game.units.get(id)?.dead === false);
-    const waves = this.game.mission?.battleGroups.waveBodies ?? [];
-    const bodies = player.bodies.length > 0 ? [...waves, ...player.bodies] : waves;
-    // Once a crowd exists, keep syncing: an empty list is what melts the last one away.
-    const drawExtras = !this.game.headless && this.game.mission?.def.waveExtras !== false;
-    if ((bodies.length > 0 || this.waveExtras) && drawExtras) {
-      this.waveExtras ??= new WaveExtras(this.game.scene, {
-        units: this.game.units,
-        heightAt: (x, z) => this.game.terrain.getHeight(x, z),
-        walkable: (x, z) => this.game.pathfinder.isWalkable(x, z),
-      });
-      this.waveExtras.sync(bodies, d);
     }
     for (const n of this.game.resourceNodes.values()) {
       if (n.dead) continue;
