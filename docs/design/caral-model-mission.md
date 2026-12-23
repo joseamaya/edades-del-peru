@@ -324,7 +324,7 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   were already on the map.
 - **The sacred-fire altar is an objective**: once the provisioning is complete, `a3_altar` (a `build` of
   `FIRE_ALTAR`) marks the residential sector beside Caral Alto with a ring, but an altar on any open ground
-  counts (`ObjectiveDef.countAnywhere`); when it stands the advisor says to train the priest there. The stage
+  counts (`ObjectiveDef.countAnywhere`); when it stands the controls panel says to train the priest there. The stage
   burial that needs the priest comes after the fill, so the altar has the whole terrain and fill turns.
 - **Monuments rise course by course**: a running work turn draws the next model whole and cuts it with a
   horizontal clipping plane that climbs with the timer (`ArchitectureCity.setRising`); the cut's inner faces
@@ -337,6 +337,10 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   documented long-distance goods (Spondylus from Ecuador, macaw feathers and snails from the Amazon, oca from
   the sierra). The consolidated city now has its own beat before the crisis, and Lurihuasi stays the
   valley's regional barter in act II.
+- **Story and controls are apart**: the «Voz del valle», in the middle of the screen, tells why each step is
+  taken and never names a click, a button or a card (`tests/tutorial.test.ts` checks it). The right-hand panel,
+  «Cómo se juega» (`TutorialAdvisor.guide`), explains the controls through all of act III; steps that run
+  alongside optional or long goals leave after 40–45 s so they do not hold back the next one.
 - **The departure is shown**: when the sealing ends, the camera flies to Áspero's beach and explores it, and the
   advisor names Vichama, down the coast; the marker moved onto open sand with no house inside its circle.
 - **Cane brakes and reed beds are fibre**: ten or so stands of caña brava and carrizo on the Supe's banks

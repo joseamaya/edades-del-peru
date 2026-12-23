@@ -62,7 +62,14 @@ import { publicAsset } from '../util/publicAsset';
 import type { CityWorkshopState } from '../campaign/City';
 import type { HomeNeed } from '../campaign/CityHomes';
 import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
-import type { MissionDef, ObjectiveDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
+import type {
+  MissionDef,
+  ObjectiveDef,
+  ObjectiveKind,
+  ObjectiveProgress,
+  ObjState,
+  TutorialAdvisor,
+} from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
   COMMANDERS,
@@ -157,10 +164,13 @@ function objectiveIcon(kind: ObjectiveKind): string {
   }
 }
 
-/** The medallion of an advisor that is a voice, not a commander (Caral's «Voz del valle»). */
+/** The medallion of an advisor that is a voice, not a commander (Chavín's «Voz de la comunidad»). */
 const SUN_MEDALLION = svg(
   '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>',
 ).replace('<svg', '<svg class="sun"');
+
+/** The medallion of the panel that explains the controls: a pointer, not a voice. */
+const GUIDE_MEDALLION = svg('<path d="M4 1.8v11l2.9-2.7 1.9 4.1 2-.9-1.9-4h4z"/>').replace('<svg', '<svg class="sun"');
 
 /** Briefings with this many named characters switch to the compact cast grid. */
 const CAST_LAYOUT_MIN = 5;
@@ -1415,18 +1425,16 @@ export class HUD {
   }
 
   /** Show/update the tutorial panel. `onSkip` adds the skip button. */
-  showTutorialStep(
-    text: string,
-    index: number,
-    total: number,
-    onSkip?: () => void,
-    advisor?: { name: string; portrait?: PortraitId },
-  ): void {
+  showTutorialStep(text: string, index: number, total: number, onSkip?: () => void, advisor?: TutorialAdvisor): void {
     this.tutorialStepEl.textContent = text;
     this.tutorialCountEl.textContent = t('hud.tutorial.step', { current: index + 1, total });
     // The advisor who speaks the steps: a commander's portrait, or the sun medallion for a voice.
     const pic = this.tutorialEl.querySelector('.tut-pic') as HTMLElement;
-    pic.innerHTML = advisor?.portrait ? portraitSvg(COMMANDERS[advisor.portrait], 34) : SUN_MEDALLION;
+    pic.innerHTML = advisor?.portrait
+      ? portraitSvg(COMMANDERS[advisor.portrait], 34)
+      : advisor?.guide
+        ? GUIDE_MEDALLION
+        : SUN_MEDALLION;
     (this.tutorialEl.querySelector('.tut-name') as HTMLElement).textContent = advisor?.name ?? '';
     (this.tutorialEl.querySelector('.tut-pips') as HTMLElement).innerHTML = Array.from(
       { length: total },

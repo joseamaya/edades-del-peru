@@ -743,9 +743,16 @@ export interface TutorialStepDef {
   check: TutorialCheck;
 }
 
+export interface TutorialAdvisor {
+  name: string;
+  portrait?: PortraitId;
+  /** Explains the controls and nothing else: a pointer instead of a speaker's medallion. */
+  guide?: boolean;
+}
+
 export interface TutorialDef {
-  /** Who speaks the steps: a commander's portrait, or a voice (Caral's «Voz del valle») with the sun medallion. */
-  advisor?: { name: string; portrait?: PortraitId };
+  /** Who speaks the steps: a commander's portrait, a voice with the sun medallion, or a plain controls guide (Caral). */
+  advisor?: TutorialAdvisor;
   steps: TutorialStepDef[];
 }
 

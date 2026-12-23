@@ -7,7 +7,7 @@ import type { PortraitId } from '../model/defs/commanders';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { SitePhasePlan } from '../model/defs/sitePhases';
 import type { Mission } from './Mission';
-import type { MissionDef, MissionPoint } from './types';
+import type { MissionDef, MissionPoint, TutorialAdvisor } from './types';
 
 /**
  * What a mission and its tutorial see of the running match. `Game` satisfies it structurally. The presentation
@@ -28,13 +28,7 @@ export interface MissionHud extends SimNotifier {
   isMissionCardOpen(): boolean;
   showBriefing(mis: MissionDef, onStart: () => void): void;
   playMissionIntro(mis: MissionDef, done: () => void): void;
-  showTutorialStep(
-    text: string,
-    index: number,
-    total: number,
-    onSkip?: () => void,
-    advisor?: { name: string; portrait?: PortraitId },
-  ): void;
+  showTutorialStep(text: string, index: number, total: number, onSkip?: () => void, advisor?: TutorialAdvisor): void;
   hideTutorial(): void;
   highlightHud(selector: string): void;
   clearHudHighlight(): void;

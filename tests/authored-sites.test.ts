@@ -412,8 +412,18 @@ describe('authored campaign sites', () => {
       'canal',
       'storage',
       'nets',
+      'trade',
+      'homes',
       'pyramid',
       'works',
+      'shicras',
+      'altar',
+      'priest',
+      'planning',
+      'workshops',
+      'complexes',
+      'fire',
+      'fair',
     ]);
     expect(tutorialForMission('m2_chavin')?.steps.map((s) => s.id)).toEqual([
       'crew',

@@ -209,10 +209,10 @@ describe('tutorial checks', () => {
     expect(tutorial.toSave().stepId).toBe('works');
   });
 
-  it('finishes after the construction work turn', () => {
+  it('finishes after its last step, the fair', () => {
     const game = gameForSteps();
     game.mission.getObjectiveState = () => 'completed';
-    const tutorial = tutorialAt(game, 'works');
+    const tutorial = tutorialAt(game, 'fair');
     tutorial.update(0);
     tutorial.update(0);
     expect(tutorial.toSave().finished).toBe(true);
@@ -449,5 +449,29 @@ describe('tutorial policy', () => {
           expect(ids.has(step.check.objectiveId), `${mission.id}/${step.id} check`).toBe(true);
       }
     }
+  });
+
+  it('keeps Caral’s story and its controls apart', () => {
+    const mission = RELEASED_MISSIONS.find((m) => m.id === 'm1_caral')!;
+    const tutorial = tutorialForMission('m1_caral')!;
+    expect(tutorial.advisor?.name).not.toBe(mission.narrator);
+    const story = mission.triggers!.flatMap((tr) => tr.effects.flatMap((e) => (e.type === 'dialogue' ? [e.text] : [])));
+    expect(story.length).toBeGreaterThan(20);
+    for (const text of story)
+      expect(text).not.toMatch(/\bclic\b|pulsa|selecci[oó]na|botón|\bpanel\b|\bficha\b|círculo dorado|en el juego/i);
+    // What the story no longer says is taught here, each when its goal opens.
+    const taught = tutorial.steps.map((step) => step.text).join(' ');
+    for (const control of [
+      'Ampliar la huaca',
+      'compuerta',
+      'Redes de Algodón',
+      'Intercambio Interregional',
+      'Iniciar construcción',
+      'Shicras',
+      'Sacerdote',
+      'Planificación con Maquetas',
+      'Convocar asamblea',
+    ])
+      expect(taught, control).toContain(control);
   });
 });

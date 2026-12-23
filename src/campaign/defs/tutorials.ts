@@ -10,11 +10,13 @@ const buildCard = (kind: BuildingKind): string => `[data-tutorial="${tutorialTar
  * mission that opens each campaign (Caral, Tambotoco, Lima, the Junta del Cusco and Tarapacá, since any
  * campaign can be played first). The other missions only teach what they introduce: a new control, a new
  * kind of goal or a rule the objectives cannot say. The objectives say what to do and where; a step never
- * repeats them.
+ * repeats them. In Caral the panel is a plain controls guide, and the story in the middle of the screen never
+ * names a click, a button or a card.
  */
 export const TUTORIALS: Record<string, TutorialDef> = {
   m1_caral: {
-    advisor: { name: 'Voz del valle' },
+    // The «Voz del valle» tells the story in the middle of the screen; this panel only explains the controls.
+    advisor: { name: 'Cómo se juega', guide: true },
     steps: [
       {
         id: 'select',
@@ -34,7 +36,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'huaca',
-        text: 'La Huaca de los Ídolos crece por fases, como crecerá la Pirámide Mayor. Junta caña y comida; luego selecciona la huaca, pulsa «Ampliar la huaca» y deja obreros junto a ella hasta que termine el turno de obra.',
+        text: 'Junta caña y comida. Luego selecciona la Huaca de los Ídolos, pulsa «Ampliar la huaca» y deja obreros junto a ella hasta que termine el turno de obra.',
         gateObjective: 'a1_huaca_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_huaca_obra' },
       },
@@ -53,35 +55,98 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'canal',
-        text: 'Haz clic en la compuerta del canal del valle y ábrela: el agua corre a las chacras y el río crece.',
+        text: 'Haz clic en la compuerta del canal del valle y ábrela: las chacras junto al agua rinden más.',
         highlight: `[data-tutorial="${tutorialTarget.canal('gate')}"]`,
         gateObjective: 'a2_canal',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_canal' },
       },
       {
         id: 'storage',
-        text: 'Construye un depósito comunal para guardar el excedente de la comunidad.',
+        text: 'Con obreros seleccionados, elige Depósito comunal y colócalo cerca de las chacras: allí dejan la cosecha.',
         highlight: buildCard(BuildingKind.MILL),
         gateObjective: 'a2_troje',
         check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
       },
       {
         id: 'nets',
-        text: 'Selecciona el depósito comunal y pulsa «Redes de Algodón»: el algodón del valle se convierte en redes para Áspero.',
+        text: 'Selecciona el depósito comunal y pulsa «Redes de Algodón»: tus pescadores rendirán más.',
         gateObjective: 'a2_redes',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_redes' },
       },
       {
+        id: 'trade',
+        text: 'Para comerciar, investiga «Intercambio Interregional» en el recinto comunal y forma comerciantes en el depósito comunal. Con ellos seleccionados, haz clic derecho sobre Lurihuasi: repiten el viaje solos.',
+        gateObjective: 'obj_lurihuasi',
+        check: { type: 'elapsed', seconds: 45 },
+      },
+      {
+        id: 'homes',
+        text: 'Construye las viviendas de la ciudad dentro del círculo dorado, cerca del canal: las familias viven mejor con el agua a mano.',
+        highlight: buildCard(BuildingKind.HOUSE),
+        gateObjective: 'a3_viviendas',
+        check: { type: 'elapsed', seconds: 40 },
+      },
+      {
         id: 'pyramid',
-        text: 'Manda obreros a las canteras con clic derecho sobre la piedra: la llevan solos al depósito comunal más cercano. Un depósito junto a las canteras acorta el camino. La obra empieza cuando la piedra, la madera y la comida están guardadas.',
+        text: 'Manda obreros a las canteras con clic derecho sobre la piedra: en el juego están al este de Caral Alto, en el círculo dorado. Construye un depósito comunal al lado y la llevarán solos hasta él.',
         gateObjective: 'a3_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_acopio' },
       },
       {
         id: 'works',
-        text: 'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en la obra: cada turno toma la piedra, la madera y la comida del depósito comunal, y si falta algo la construcción se detiene hasta reponerlo.',
+        text: 'Haz clic en el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción». Mantén obreros en la obra: cada turno toma la piedra, la caña y la comida del depósito comunal, y si falta algo la construcción se detiene hasta reponerlo.',
         gateObjective: 'a3_obra_terreno',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_obra_terreno' },
+      },
+      {
+        id: 'shicras',
+        text: 'Selecciona un depósito comunal y pulsa «Shicras»: sin esa técnica no se puede rellenar la plataforma.',
+        gateObjective: 'a3_shicras',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_shicras' },
+      },
+      {
+        id: 'altar',
+        text: 'Con obreros seleccionados, elige Altar del fuego sagrado y colócalo en el barrio de viviendas (círculo dorado).',
+        highlight: buildCard(BuildingKind.FIRE_ALTAR),
+        gateObjective: 'a3_altar',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_altar' },
+      },
+      {
+        id: 'priest',
+        text: 'Selecciona el altar y pulsa «Sacerdote» para formar uno. Cuando la plataforma esté rellena, llévalo con clic derecho al pie de la Pirámide Mayor.',
+        gateObjective: 'a3_altar',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_entierro' },
+      },
+      {
+        id: 'planning',
+        text: 'Selecciona el recinto comunal y pulsa «Planificación con Maquetas».',
+        gateObjective: 'a3_planificacion',
+        check: { type: 'elapsed', seconds: 40 },
+      },
+      {
+        id: 'workshops',
+        text: 'Con obreros seleccionados, construye un Taller de tejido y un Taller de cuentas entre las casas. Trabajan solos con lo que hay guardado; en su ficha puedes detenerlos.',
+        highlight: buildCard(BuildingKind.SAWMILL),
+        gateObjective: 'a3_bienes',
+        check: { type: 'elapsed', seconds: 45 },
+      },
+      {
+        id: 'complexes',
+        text: 'Haz clic en el emplazamiento de cada pirámide, pulsa «Iniciar construcción» y deja obreros a su pie hasta que termine el turno.',
+        gateObjective: 'a3_complejo_lesser',
+        check: { type: 'elapsed', seconds: 40 },
+      },
+      {
+        id: 'fire',
+        text: 'Lleva obreros y un sacerdote al círculo de la Pirámide Mayor y déjalos allí hasta que termine el rito. En la ficha de la pirámide también puedes pulsar «Convocar asamblea».',
+        gateObjective: 'a3_fuego',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_fuego' },
+      },
+      {
+        id: 'fair',
+        text: 'Forma dos comerciantes en el depósito comunal (necesitas «Intercambio Interregional», del recinto comunal) y llévalos con clic derecho al círculo de la feria.',
+        gateObjective: 'a3_feria',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_feria' },
       },
     ],
   },
