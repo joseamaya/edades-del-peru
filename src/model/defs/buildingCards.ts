@@ -79,6 +79,17 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   {
+    building: BuildingKind.CENTER,
+    missionId: 'm2_chavin',
+    name: 'Recinto comunal',
+    role: 'Casa de la comunidad',
+    summary:
+      'El recinto sigue la vivienda de la periferia del templo: muros de piedra de campo y techo de paja. Aquí se forman los obreros y, terminada la Portada, el especialista ritual. En Chavín hubo especialistas rituales, pero no se conocen sus nombres, sus cargos ni dónde se formaban: el lugar, el coste y el tiempo son del juego, igual que el uso comunal y el tamaño del edificio.',
+    confidence: 'abstracción jugable',
+    citation: 'Dossier de Chavín',
+    sources: ['docs/historia/campanas/chavin.md'],
+  },
+  {
     building: BuildingKind.MILL,
     missionId: 'm2_chavin',
     name: 'Depósito comunal y de obra',

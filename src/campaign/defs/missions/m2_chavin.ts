@@ -4,7 +4,6 @@ import type { MissionDef } from '../../types';
 import {
   CHAVIN_GALLERY,
   CHAVIN_MAP_SIZE,
-  CHAVIN_PORTADA,
   CHAVIN_TEMPLE_A,
   CHAVIN_TEMPLE_B,
   chavinKeepout,
@@ -430,6 +429,8 @@ export const m2Chavin: MissionDef = {
   goodNames: { llamas: 'Llamas', cuencos: 'Cuencos', adornos: 'Adornos de hueso y concha' },
   city: CHAVIN_CITY,
   allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT],
+  // Ritual specialists are documented as a category; where they were formed is not, so the place is the game's.
+  unitTraining: [{ unit: UnitKind.PRIEST, building: BuildingKind.CENTER, after: 'a3_lanzon' }],
   // Stonework replaces the old «Peregrinaje al Lanzón» tech: the Lanzón is a gallery, not a technology.
   // The irrigation tech is excluded: the gate is the water mechanic, and it is not an irrigation canal.
   allowedTechs: ['chavin_stonework'],
@@ -672,7 +673,8 @@ export const m2Chavin: MissionDef = {
       unitKind: UnitKind.WORKER,
       leadKind: UnitKind.PRIEST,
       hidden: true,
-      title: 'Acto III · Desciende a la Galería del Lanzón: lleva a un especialista ritual',
+      title:
+        'Acto III · Desciende a la Galería del Lanzón: lleva a un especialista ritual, formado en el Recinto comunal',
     },
     {
       id: 'a3_gran_peregrinacion',
@@ -1002,15 +1004,7 @@ export const m2Chavin: MissionDef = {
         { type: 'camera', pos: CHAVIN_TEMPLE_A_POINT, zoom: chavinLength(44), seconds: 1.2 },
         {
           type: 'dialogue',
-          text: 'La Portada de las Falcónidas y la Plaza Mayor se alzan en el eje tardío. Un especialista ritual se une a la comunidad: el interior del templo lo necesita.',
-        },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.PRIEST, count: 1 }],
-          // The specialist comes out of the Portada that was just raised, not from thin air mid-site.
-          pos: { dx: CHAVIN_PORTADA.x + chavinLength(4), dz: CHAVIN_PORTADA.z },
-          radius: chavinLength(6),
+          text: 'La Portada de las Falcónidas y la Plaza Mayor se alzan en el eje tardío. El interior del templo pide un especialista ritual: ya puedes formarlo en el Recinto comunal.',
         },
         { type: 'objective', objectiveId: 'a3_agua', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_lanzon', state: 'activate', announce: true },

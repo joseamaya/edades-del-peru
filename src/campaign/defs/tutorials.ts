@@ -233,7 +233,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'lanzon',
-        text: 'Lleva al especialista ritual y a un obrero a la entrada de la galería y déjalos allí.',
+        text: 'Selecciona el Recinto comunal y pulsa «Especialista ritual». Cuando salga, llévalo con un obrero a la entrada de la galería y déjalos allí.',
+        highlight: '[data-tutorial="train:priest"]',
         gateObjective: 'a3_lanzon',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_lanzon' },
       },

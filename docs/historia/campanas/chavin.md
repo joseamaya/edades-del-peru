@@ -68,7 +68,7 @@
 | Peregrinación como vía de llegada de visitantes y bienes | Interpretación (Burger 1992, 2019) | Grupos de visitantes que hay que recibir. Su número, su frecuencia, la «fama» y lo que dejan son del juego. |
 | Mercado o feria | No atestiguados | El edificio se llama «Ramadas de intercambio» y su forma es abstracción; no se usa «feria». |
 | Pututos de Strombus | Documentados como objetos; la acústica es interpretación | Señal sonora sintetizada en el ritual, no una grabación. |
-| Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` por refuerzo; sin altar ni cargo inventado. |
+| Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` que se forma en el Recinto comunal al terminar la Portada; sin altar ni cargo inventado. El lugar de formación, el coste y el tiempo son del juego. |
 | Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece, sin destrucción. |
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
 | Que la comunidad conozca desde el inicio sus casas, la orilla del Wacheqsa, la cantera local y la terraza | Abstracción de juego | Terreno visible al empezar (`start.explored`). |

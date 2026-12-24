@@ -2673,13 +2673,14 @@ export class Game {
     if (!b || b.dead || b.owner !== 0) return false;
     // a mission can restrict the roster (e.g. no siege train in a naval campaign)
     const allowed = this.mission?.def.allowedUnits;
-    if (allowed && !allowed.includes(unit)) return false;
-    if (!unitAvailableToCiv(unit, this.players[0]?.civ)) return false;
+    const authored = this.mission?.unitsTrainedAt(b.kind).includes(unit) ?? false;
+    if (!authored && allowed && !allowed.includes(unit)) return false;
+    if (!authored && !unitAvailableToCiv(unit, this.players[0]?.civ)) return false;
     const stats = this.playerUnitStats(unit, b.era);
     const p = this.players[0];
     if (p.populationUsed + stats.population > p.populationCap) return false;
     if (!this.spendResource(0, stats.cost)) return false;
-    if (!b.queueUnit(unit)) {
+    if (!b.queueUnit(unit, authored)) {
       this.addResource(0, stats.cost);
       return false;
     }
