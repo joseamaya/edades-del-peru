@@ -69,7 +69,10 @@
 | Mercado o feria | No atestiguados | El edificio se llama «Ramadas de intercambio» y su forma es abstracción; no se usa «feria». |
 | Pututos de Strombus | Documentados como objetos; la acústica es interpretación | Señal sonora sintetizada en el ritual, no una grabación. |
 | Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` que se forma en el Recinto comunal al terminar la Portada; sin altar ni cargo inventado. El lugar de formación, el coste y el tiempo son del juego. |
-| Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece, sin destrucción. |
+| Muros del lado oeste de los edificios A, B y C dañados, parchados y apuntalados hacia 500 a.C. | Documentado (Kembel; Rick) | Fachada oeste que pierde piedras, puntales y muros de apoyo del Acto IV. |
+| Que la causa fuera un gran sismo | Interpretación de los excavadores (Kembel y Rick 2004; Rick et al.) | El sismo del Acto IV. Hubo otros sismos y flujos en 776–986 d.C.; el deslizamiento del Wacheqsa es anterior al centro (Contreras y Keefer 2009) y el aluvión de 1945 es moderno: ninguno se usa. |
+| Réplica, galería y drenaje obstruidos, visitantes que se marchan, elección entre fachada y galería, tiempos y materiales | Inventado para el juego | Crisis del Acto IV; el diálogo lo dice. |
+| Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece. No se afirma que el sismo causara el abandono. |
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
 | Que la comunidad conozca desde el inicio sus casas, la orilla del Wacheqsa, la cantera local y la terraza | Abstracción de juego | Terreno visible al empezar (`start.explored`). |
 | Ocupación doméstica en la periferia inmediata (Wacheqsa, La Banda): cuartos de piedra de campo sobre terrazas de nivelación | Documentado (Mesía-Montenegro 2022; Sayre) | Vivienda, Depósito y Recinto comunal de pirca con techo de paja; planta y techo inferidos. |
@@ -102,6 +105,8 @@ Los edificios que levanta el jugador siguen la vivienda de la periferia, no el t
 - Rosenfeld, S. A. (2023). «Bone Craft Production at Chavín de Huántar, Peru». _Senri Ethnological Studies_ 112: 89–106. <https://doi.org/10.15021/00010046>.
 - Miller, G. R. y Burger, R. L. (1995). «Our Father the Cayman, Our Dinner the Llama: Animal Utilization at Chavín de Huántar, Peru». _American Antiquity_ 60(3): 421–458.
 - Kembel, S. R. (2001). _Architectural Sequence and Chronology at Chavín de Huántar, Perú_ (tesis doctoral, Stanford University).
+- Kembel, S. R. y Rick, J. W. (2004). «Building Authority at Chavín de Huántar: Models of Social Organization and Development in the Initial Period and Early Horizon». En _Andean Archaeology_, Blackwell. Consultado por resúmenes y extractos.
+- Contreras, D. A. y Keefer, D. K. (2009). «Implications of the fluvial history of the Wacheqsa River for hydrologic engineering and water use at Chavín de Huántar, Peru». _Geoarchaeology_ 24. Consultado por el resumen.
 - Kembel, S. R. (2008). «The Architecture at the Monumental Center of Chavín de Huántar: Sequence, Transformations, and Chronology». En _Chavín: Art, Architecture, and Culture_ (Monograph 61), Cotsen Institute of Archaeology, UCLA, pp. 35–84.
 - Bustamante, J., Crousillat, E. y Rick, J. (2021). «Nuevos conceptos sobre la secuencia constructiva y usos de la red de canales de Chavín de Huántar». _Devenir_ 8(15): 75–94. <https://doi.org/10.21754/devenir.v8i15.874>.
 - Contreras, D. (2007). _Sociopolitical and Geomorphological Dynamics at Chavín de Huántar, Peru_ (tesis doctoral, Stanford University).

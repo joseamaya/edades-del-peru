@@ -61,7 +61,13 @@ export function applyFow(material: THREE.Material, u: FowUniforms): void {
       .replace('#include <common>', '#include <common>\nvarying vec3 vFowWorld;')
       .replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\n  vFowWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        // Each instance is dimmed where it stands, not at its mesh's origin.
+        `#include <project_vertex>
+  vec4 fowAt = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    fowAt = instanceMatrix * fowAt;
+  #endif
+  vFowWorld = (modelMatrix * fowAt).xyz;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -81,7 +87,7 @@ export function applyFow(material: THREE.Material, u: FowUniforms): void {
   // A material may bring its own program variant (the colonial tile desaturation); keep it in the key so
   // two fow materials with different shader hooks do not share a compiled program.
   const previousKey = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${previousKey()}|fow-v2`;
+  material.customProgramCacheKey = () => `${previousKey()}|fow-v3`;
   material.needsUpdate = true;
 }
 

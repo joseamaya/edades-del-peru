@@ -97,6 +97,7 @@ function advice(
     if (hardship.left <= 0) return t(`city.advice.leaving.${need}`);
     return t(`city.advice.leavingIn.${need}`, { seconds: seconds(hardship.left) });
   }
+  if (city.closed()) return city.def.closure!.advice;
   const worst = [...city.needs].sort((a, b) => a.met - b.met)[0];
   if (worst && worst.met < 1) {
     if (worst.id === 'water' && city.dry()) return t('city.advice.waterDry');

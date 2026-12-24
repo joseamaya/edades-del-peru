@@ -311,6 +311,9 @@ export class Unit {
   /** Mission tag (for objectives/triggers). */
   tag?: string;
 
+  /** A caravan that waits with nothing to carry (`CityProvinces`): drawn without its bales. */
+  unladen = false;
+
   orderQueue: Order[] = [];
   private path: { x: number; z: number }[] = [];
   private pathIdx = 0;

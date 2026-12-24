@@ -172,8 +172,9 @@ describe('campaign mission contract', () => {
         }
       }
     }
-    // Caral's Act III prosperity beat is authored pacing, not a defence.
-    expect(selfCompleting.filter((entry) => !entry.startsWith('m1_caral:'))).toEqual([]);
+    // Caral's prosperity beat and its crisis, and the quake at Chavín with its aftershock, are authored pacing.
+    const authored = /^(m1_caral:|m2_chavin:a4_(sismo|replica) )/;
+    expect(selfCompleting.filter((entry) => !authored.test(entry))).toEqual([]);
   });
 
   it('does not activate a gated goal before its prerequisite', () => {

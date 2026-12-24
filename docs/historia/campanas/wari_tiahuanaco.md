@@ -42,6 +42,8 @@
 | Almacenamiento estatal a gran escala | No documentado; las filas de cuartos de Pikillacta y Azángaro no eran depósitos | Anders 1991; McEwan 1991, 1998 |
 | Sequía del siglo VI registrada en los núcleos de hielo del Quelccaya | Documentado (paleoclima) | Thompson et al. 1985 |
 | La sequía como causa de la expansión wari | Hipótesis, no demostrada | Se presenta como presión, nunca como causa única |
+| Fecha de esa sequía frente al auge wari | c. 562–594 d.C., anterior al auge del estado | El Acto III la trae a la red ya formada y lo dice en el diálogo |
+| Abrir el depósito a los centros o guardar la comida, las familias que se van y cuánto cambia cada vínculo | Inventado para el juego | Este dossier |
 | Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~500 km) | Abstracción declarada del juego | Este dossier y `docs/design/wari-model-mission.md` |
 | Túnicas de tapiz de fibra de camélido, hasta unos 29 km de hilo, muy parecidas entre sí | Documentado; que salieran de talleres del estado es una interpretación | Museo Metropolitano de Arte |
 | Un taller de tejedores wari | No se ha encontrado noticia de uno excavado; el del juego es una abstracción | Este dossier |

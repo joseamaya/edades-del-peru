@@ -710,7 +710,8 @@ export class UnitView {
     if (!carrying) this.loadSource = null;
     else if (u.lastGather?.kind) this.loadSource = u.lastGather.kind;
     const load = res === 'food' && this.loadSource === 'fishing' ? 'fish' : res;
-    this.rig?.setCarrying(carrying, CARRY_COLORS[res], load);
+    // A caravan is a load on legs: its bales go only when the capital has nothing to give it.
+    this.rig?.setCarrying(u.kind === 'caravan' ? !u.unladen : carrying, CARRY_COLORS[res], load);
     if (!this.carryPivot) return;
     this.carryPivot.visible = carrying;
     if (carrying && this.carryMat) this.carryMat.color.setHex(CARRY_COLORS[res]);

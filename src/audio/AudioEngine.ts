@@ -301,6 +301,11 @@ export class AudioEngine {
     this.blip(80, 0.4, 'sawtooth', 0.4, 30, at);
   }
 
+  /** The ground itself: a long low roll, no blast in it. */
+  rumble(force = 1): void {
+    this.noise(1.8, 0.9 * force, 110, 'lowpass');
+  }
+
   artillery(at?: SoundAt): void {
     this.noise(1.1, 0.9, 220, 'lowpass', at);
     this.blip(90, 0.8, 'sawtooth', 0.35, 25, at);

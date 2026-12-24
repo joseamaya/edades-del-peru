@@ -137,7 +137,7 @@ describe('fog material program keys', () => {
     const material = new THREE.MeshStandardMaterial();
     material.customProgramCacheKey = () => 'arch-saturation-0.55';
     applyFow(material, createFowUniforms());
-    expect(material.customProgramCacheKey()).toBe('arch-saturation-0.55|fow-v2');
+    expect(material.customProgramCacheKey()).toBe('arch-saturation-0.55|fow-v3');
   });
 });
 

@@ -337,7 +337,8 @@ export class SiteCrew {
       };
       this.actors.push(actor);
       // Masons carry stone (shicras at Caral, dressed stone at Chavín); pilgrims walk empty-handed.
-      rig.setCarrying(mode === 'carry' && carrying, undefined, 'stone');
+      // A pilgrims' llama always travels with its bales.
+      rig.setCarrying(cast.variant === 'caravan' || (mode === 'carry' && carrying), undefined, 'stone');
       if (mode === 'carry') {
         rig.play(actor.walkClip);
         this.placeWalker(actor);

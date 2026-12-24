@@ -59,6 +59,8 @@ export interface HomeSupply {
   dry: boolean;
   /** Hunger or thirst is driving families away: nobody moves into an empty dwelling. */
   leaving?: boolean;
+  /** The dwellings left empty are given up for good: their people live elsewhere and still count as the community's. */
+  gone?: boolean;
 }
 
 export interface HomeCheck {
@@ -145,10 +147,11 @@ export class CityHomes {
   }
 
   /** The families of one dwelling leave, the plainest and newest first; which one it was, or null if nobody is left. */
-  vacate(): Building | null {
+  vacate(near?: { x: number; z: number; radius: number }): Building | null {
     let last: Building | null = null;
     for (const b of this.dwellings())
-      if (!this.isEmpty(b.id) && (!last || this.levelOf(b.id) <= this.levelOf(last.id))) last = b;
+      if (near && distance2D(b.pos.x, b.pos.z, near.x, near.z) > near.radius) continue;
+      else if (!this.isEmpty(b.id) && (!last || this.levelOf(b.id) <= this.levelOf(last.id))) last = b;
     if (!last) return null;
     this.homes.set(last.id, { level: 0, growth: 0, lapse: 0, empty: true });
     this.dress(last, 0);
@@ -277,7 +280,7 @@ export class CityHomes {
       if (!home) this.homes.set(b.id, (home = { level: 0, growth: 0, lapse: 0 }));
       if (home.empty) {
         home.growth = supply.leaving ? 0 : home.growth + (supply.fed ? dt : 0);
-        b.providesPop = 0;
+        b.providesPop = supply.gone ? levels[0].population : 0;
         if (home.growth < every) continue;
         Object.assign(home, { empty: false, growth: 0, lapse: 0 });
         this.dress(b, home.level);

@@ -238,6 +238,13 @@ test('plays m1 Caral with real construction and gathering, without objective che
       if (state('a3_obra_terreno') === 'pendiente' && !['aspero', 'terrace'].includes(g.sitePhase)) {
         mayorBeforeWorks = true;
       }
+      // The crisis: three hands off the fields make room at Áspero for the families.
+      if (active('a4_llevar')) {
+        const p = m.getObjectiveAnchor('a4_llevar');
+        for (const u of ws.filter((w) => !crew.includes(w)).slice(0, 3))
+          order(u, { kind: 'move', target: { x: p.x, z: p.z } });
+        return;
+      }
       if (active('a4_partida')) {
         const p = m.getObjectiveAnchor('a4_partida');
         for (const u of ws) if (idle(u) || u.orderQueue[0]?.kind !== 'move') order(u, { kind: 'move', target: p });
@@ -1273,8 +1280,12 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       if (!quipusResearched) quipusResearched = bot.research('quipus_watchers');
       live();
     });
+    // The store is opened to the centres: three hands at the capital's seat.
+    const store = m.getObjectiveAnchor('a3_repartir') as { x: number; z: number };
     const mantener = runUntil('a3_mantener', 500, () => {
       keepCaravans(3);
+      if (m.getObjectiveState('a3_repartir') === 'activo')
+        return bot.move(ids([builder, quarryA, quarryB]), store.x, store.z);
       live();
     });
     const bondsHeld = { ...bonds(), mood: Math.round(m.city.wellbeing) };
@@ -1962,6 +1973,19 @@ test('plays m2 Chavín from the community through the centre and the documented 
     if (state('a4_ofrenda') === 'activo') m.recordGoodsDelivery('a4_ofrenda');
     bot.run(1);
     mark('height');
+    // The quake: the crew shores the face first, then opens the gallery.
+    for (let t = 0; t < 30 && state('a4_apuntalar') !== 'activo'; t += 1) bot.run(1);
+    const many = workers()
+      .slice(0, 8)
+      .map((u) => u.id);
+    const wood = res().wood;
+    work(point('a4_apuntalar'), 'a4_apuntalar', many, 90);
+    work(point('a4_galeria'), 'a4_galeria', many, 120);
+    const quake = { hands: many.length, wood, shored: state('a4_apuntalar'), minute: Math.round(bot.time() / 6) / 10 };
+    if (state('a4_levantar') === 'activo') {
+      supply(120, 60, 120, fine);
+      work(point('a4_levantar'), 'a4_levantar', many, 150);
+    }
     supply(100, 50, 100, fine);
     work(point('a4_mantenimiento'), 'a4_mantenimiento', crew, 180);
     work(point('a4_cierre'), 'a4_cierre', crew, 120);
@@ -1972,6 +1996,7 @@ test('plays m2 Chavín from the community through the centre and the documented 
       acts: minutes,
       workers: workers().length,
       renown: m.city.toSave().guests.renown,
+      quake,
       won: m.won,
       ended: m.ended,
       phase: g.sitePhase,

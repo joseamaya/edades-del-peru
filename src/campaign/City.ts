@@ -5,6 +5,7 @@ import type { CitySave } from '../game/saveTypes';
 import { rainLevel } from '../core/environment';
 import { distance2D } from '../util/math';
 import { CityHomes, type CityHomesDef } from './CityHomes';
+import type { RigVariant } from '../model/defs/modelAssets';
 import type { MissionContext } from './MissionContext';
 import { CityProvinces, type CityProvincesDef } from './CityProvinces';
 import { CityHardship, type CityHardshipDef } from './CityHardship';
@@ -87,6 +88,40 @@ export interface CityVisitorsDef {
   icon: string;
 }
 
+/** People seen walking away with their bundles, and where to. */
+export interface CityLeaversDef {
+  people: readonly RigVariant[];
+  to: MissionPoint;
+}
+
+/**
+ * A blow the mission deals the city once (a drought to share out, a quake's aftermath), from a trigger's `city`
+ * effect. The families who go are seen leaving their dwellings.
+ */
+export interface CityBlow {
+  wellbeing?: number;
+  /** Points every provincial centre gains or loses. */
+  bond?: number;
+  leave?: CityLeaversDef & {
+    /** Dwellings left empty; those within `radius` of `from`, when given. */
+    homes: number;
+    from?: MissionPoint;
+    radius?: number;
+    /** Workers who go with them. */
+    hands?: number;
+  };
+}
+
+/** While `from` is done and `until` is not, the centre receives nobody and its drain is choked. */
+export interface CityClosureDef {
+  from: string;
+  until: string;
+  /** What the panel advises meanwhile. */
+  advice: string;
+  /** The visitors who were there, seen leaving from the square. */
+  leavers?: CityLeaversDef & { at: MissionPoint };
+}
+
 /** A living city: families that ask for things, workshops that never close and, where there was one, a trade road. */
 export interface CityDef {
   /** The city wakes when this objective completes. */
@@ -119,6 +154,7 @@ export interface CityDef {
   };
   /** Groups that come to see the centre and have to be received. */
   visitors?: CityVisitorsDef;
+  closure?: CityClosureDef;
   /** Provincial centres kept close by the caravans that leave the capital. */
   provinces?: CityProvincesDef;
   /**
@@ -326,6 +362,30 @@ export class City {
     if (!this.paused.delete(good)) this.paused.add(good);
   }
 
+  /** Whether a disaster keeps the centre shut (`CityDef.closure`). */
+  closed(): boolean {
+    const { closure } = this.def;
+    return !!closure && this.done(closure.from) && !this.done(closure.until);
+  }
+
+  /** Take a blow from the mission's story. */
+  suffer(blow: CityBlow): void {
+    if (blow.wellbeing) this.wellbeing = Math.max(0, Math.min(100, this.wellbeing + blow.wellbeing));
+    if (blow.bond) this.provinces?.shift(blow.bond);
+    const { leave } = blow;
+    if (!leave) return;
+    const near = leave.from && { ...this.game.resolveMissionPoint(leave.from), radius: leave.radius ?? Infinity };
+    for (let i = 0; i < leave.homes; i++) {
+      const home = this.homes.vacate(near);
+      if (!home) break;
+      this.game.familyLeaves?.({ x: home.pos.x, z: home.pos.z }, leave.to, leave.people);
+    }
+    for (let i = 0; i < (leave.hands ?? 0); i++) {
+      const hand = this.loseWorker();
+      if (hand) this.game.familyLeaves?.(hand, leave.to, leave.people.slice(0, 1));
+    }
+  }
+
   update(dt: number): void {
     if (!this.active) {
       if (!this.done(this.def.startsAfter)) return;
@@ -342,7 +402,9 @@ export class City {
       householdLater: !this.open(this.def.household.after),
       running: this.canalRuns(),
       dry: this.dry(),
-      leaving: !!this.hardship?.suffering(),
+      // Nobody moves into a city that is being given up while its valley has no water.
+      leaving: !!this.hardship?.suffering() || (!!this.def.abandoned && this.dry()),
+      gone: !!this.def.abandoned,
     });
     this.updateWorkshops(dt);
     this.updatePeople(dt);
@@ -394,7 +456,8 @@ export class City {
     const p = this.game.players[0];
     if (!p) return;
     const families = this.families();
-    const water = this.canalRuns() ? (this.game.runtime.canalShare?.() ?? 1) : 0;
+    const runs = this.canalRuns() && !(this.def.drains && this.closed());
+    const water = runs ? (this.game.runtime.canalShare?.() ?? 1) : 0;
     const eaten = families * this.def.foodPerFamily * dt;
     // Nobody eats in a city that hunger emptied, but nobody comes back to an empty store either.
     const deserted = families === 0 && this.homes.empty() > 0;
@@ -603,7 +666,7 @@ export class City {
   /** People in the next group: 0 while nobody comes yet, or any more. */
   private groupSize(): number {
     const def = this.def.visitors;
-    if (!def || (def.until && this.done(def.until))) return 0;
+    if (!def || (def.until && this.done(def.until)) || this.closed()) return 0;
     return def.stages.reduce((people, stage) => (this.done(stage.after) ? stage.people : people), 0);
   }
 
@@ -617,7 +680,7 @@ export class City {
     const def = this.def.visitors;
     if (!def || !this.active) return null;
     const { phase, timer, renown, hosted } = this.guests;
-    const people = phase === 'coming' ? this.groupSize() : this.guests.people;
+    const people = phase === 'coming' || this.closed() ? this.groupSize() : this.guests.people;
     if (!people) return null;
     const total = { coming: this.visitInterval(def), waiting: def.patience, staying: def.stay }[phase];
     return {
@@ -636,8 +699,20 @@ export class City {
     return this.guests.hosted;
   }
 
+  /** The quake empties the square: whoever was there goes, and the wait starts over when it opens again. */
+  private sendVisitorsHome(): void {
+    const g = this.guests;
+    const leavers = this.def.closure?.leavers;
+    if (g.phase !== 'coming' && leavers) {
+      const from = this.game.resolveMissionPoint(leavers.at);
+      this.game.familyLeaves?.(from, leavers.to, leavers.people);
+    }
+    Object.assign(g, { phase: 'coming', people: 0, timer: 0 });
+  }
+
   private updateVisitors(dt: number): void {
     const def = this.def.visitors;
+    if (this.closed()) return this.sendVisitorsHome();
     const now = this.visitors();
     const p = this.game.players[0];
     if (!def || !now || !p) return;

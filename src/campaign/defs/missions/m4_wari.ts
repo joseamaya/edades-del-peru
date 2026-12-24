@@ -87,6 +87,14 @@ const WARI_PROVINCES = ['sur', 'norte'] as const;
 const WARI_BOND = { close: 80, held: 60 } as const;
 /** Seconds of drought the network has to hold, in each of the two acts. */
 const WARI_HOLD = 120;
+/**
+ * Sharing the store in the drought. The Quelccaya ice records the dry years (c. AD 562–594), before Wari's height; who
+ * was given food, who left and how much of either are the game's (docs/historia/campanas/wari_tiahuanaco.md).
+ */
+const WARI_SHARE = { time: 100, crew: 3, bond: 18, home: 15 } as const;
+/** Between Conchopata's seat and its temple: nobody waiting at the seat takes the decision by standing still. */
+const WARI_LARDER_AT = { dx: 93, dz: 213 } as const;
+const WARI_LEAVING = { to: { dx: 20, dz: 262 }, people: ['wari_villager_f', 'wari_villager_m'] } as const;
 const WARI_FEAST = { chicha: 4, vasijas: 4 } as const;
 
 /**
@@ -823,6 +831,37 @@ export const m4Wari: MissionDef = {
       title: `Acto III · Sostén la red en la sequía: los dos vínculos en ${WARI_BOND.held} o más y 50 de bienestar, ${WARI_HOLD} s`,
     },
     {
+      id: 'a3_repartir',
+      kind: 'hold',
+      pos: WARI_SEAT,
+      radius: 14,
+      time: 20,
+      consume: { resource: 'food', perSecond: 8, store: BuildingKind.MILL },
+      minUnits: WARI_SHARE.crew,
+      handsFree: true,
+      unitKind: UnitKind.WORKER,
+      optional: true,
+      hidden: true,
+      deadline: WARI_SHARE.time,
+      title: `Acto III · Abre el depósito a los centros: ${WARI_SHARE.crew} obreros en la capital y 160 de comida`,
+      reward: `+${WARI_SHARE.bond} de vínculo, pero dos casas se vacían`,
+    },
+    {
+      id: 'a3_guardar',
+      kind: 'hold',
+      pos: WARI_LARDER_AT,
+      radius: 11,
+      time: 20,
+      minUnits: WARI_SHARE.crew,
+      handsFree: true,
+      unitKind: UnitKind.WORKER,
+      optional: true,
+      hidden: true,
+      deadline: WARI_SHARE.time,
+      title: `Acto III · Guarda la comida para tus casas: ${WARI_SHARE.crew} obreros en Conchopata`,
+      reward: `Nadie se va, pero los vínculos pierden ${WARI_SHARE.bond}`,
+    },
+    {
       id: 'bonus_riego',
       kind: 'research',
       tech: 'irrigation_canal',
@@ -1177,10 +1216,52 @@ export const m4Wari: MissionDef = {
         { type: 'environment', event: 'drought' },
         {
           type: 'dialogue',
-          text: 'Las lluvias fallan y el canal se seca. El hielo del Quelccaya guarda la huella de una sequía hacia 562–594 d.C., justo antes del auge wari; que empujara la expansión es una hipótesis. Los centros dudan: la capital tiene que demostrar que aún puede dar.',
-          duration: 10,
+          text: 'Las lluvias fallan y el canal se seca. El hielo del Quelccaya guarda la huella de una larga sequía hacia 562–594 d.C., anterior al auge wari: el juego la trae a este momento. Los centros piden comida y las casas también: ¿abrimos el depósito a los centros o lo guardamos para los nuestros?',
+          duration: 12,
         },
         { type: 'objective', objectiveId: 'a3_mantener', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_repartir', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_guardar', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_repartir',
+      condition: { type: 'objective', objectiveId: 'a3_repartir', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a3_guardar', state: 'fail' },
+        { type: 'city', bond: WARI_SHARE.bond, leave: { homes: 2, ...WARI_LEAVING } },
+        {
+          type: 'dialogue',
+          text: 'Los centros reciben su parte y no olvidarán quién dio en los años malos. Aquí la ración mengua: dos casas cargan sus bultos y se van. (Este reparto es una escena del juego.)',
+          duration: 9,
+        },
+      ],
+    },
+    {
+      id: 't_a3_guardar',
+      condition: { type: 'objective', objectiveId: 'a3_guardar', state: 'completed' },
+      unlessAny: ['a3_repartir'],
+      effects: [
+        { type: 'objective', objectiveId: 'a3_repartir', state: 'fail' },
+        { type: 'city', bond: -WARI_SHARE.bond, wellbeing: WARI_SHARE.home },
+        {
+          type: 'dialogue',
+          text: 'La comida se queda en Conchopata y en la capital, y nadie se marcha. Pero los centros esperaban ayuda y se enfrían: hará falta más de una caravana. (Este reparto es una escena del juego.)',
+          duration: 9,
+        },
+      ],
+    },
+    {
+      id: 't_a3_sin_repartir',
+      condition: { type: 'objective', objectiveId: 'a3_repartir', state: 'failed' },
+      unlessAny: ['a3_guardar'],
+      effects: [
+        { type: 'city', bond: -WARI_SHARE.bond / 2, leave: { homes: 1, ...WARI_LEAVING } },
+        {
+          type: 'dialogue',
+          text: 'El depósito siguió cerrado y sin dueño. Los centros se enfrían y una casa se va a buscar comida a otra parte.',
+          duration: 8,
+        },
       ],
     },
     {

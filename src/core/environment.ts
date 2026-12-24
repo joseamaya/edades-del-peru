@@ -34,9 +34,24 @@ export const ENVIRONMENT_EVENTS = {
   dunes: { labelKey: 'hud.environment.dunes', duration: 150 },
   dunes_city: { labelKey: 'hud.environment.dunes', duration: 150 },
   dunes_cleared: { labelKey: 'hud.environment.dunesCleared', duration: 12, quiet: true },
+  /** The ground shakes while either of these runs; the stones of `model/defs/hazards.ts` come down with them. */
+  earthquake: { labelKey: 'hud.environment.earthquake', duration: 9 },
+  aftershock: { labelKey: 'hud.environment.aftershock', duration: 6 },
+  /** What an aftershock takes from a face nobody shored, and what the crews do about it all. */
+  facade_falls: { labelKey: 'hud.environment.facadeFalls', duration: 5, quiet: true },
+  shored: { labelKey: 'hud.environment.shored', duration: 10, quiet: true },
+  buttressed: { labelKey: 'hud.environment.buttressed', duration: 16, quiet: true },
+  rubble_cleared: { labelKey: 'hud.environment.rubbleCleared', duration: 14, quiet: true },
+  gallery_cleared: { labelKey: 'hud.environment.galleryCleared', duration: 14, quiet: true },
 } as const satisfies Record<string, EnvironmentEventDef>;
 
 export type EnvironmentEventId = keyof typeof ENVIRONMENT_EVENTS;
+
+/** How hard the ground shakes now (0..1): it swells and dies with each tremor. */
+export function tremor(environment: Readonly<Record<string, number>>): number {
+  const swell = (level = 0): number => (level <= 0 || level >= 1 ? 0 : Math.sqrt(Math.sin(level * Math.PI)));
+  return Math.max(swell(environment.earthquake), 0.7 * swell(environment.aftershock));
+}
 
 /**
  * Sky hours (0 = midnight, 0.5 = noon) the night events run between. A playable night, not a true one:

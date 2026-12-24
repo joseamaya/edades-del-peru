@@ -10,7 +10,14 @@ import { SHADOW_MAP_SIZE } from '../rendering/shadowFrame';
 import { Sky } from '../rendering/Sky';
 import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
-import { ENVIRONMENT_EVENTS, nightSkyHour, rainLevel, waterLevelOffset, type EnvironmentEventId } from './environment';
+import {
+  ENVIRONMENT_EVENTS,
+  nightSkyHour,
+  rainLevel,
+  tremor,
+  waterLevelOffset,
+  type EnvironmentEventId,
+} from './environment';
 import { Rain } from '../rendering/Rain';
 import { HazardLayer } from '../rendering/HazardLayer';
 import { FieldWither } from '../rendering/FieldWither';
@@ -1714,6 +1721,9 @@ export class Game {
         this.applyEnvironmentalEvent('drought', 1);
         this.dryRiparianGrove();
       }
+    } else if (instant && (event === 'earthquake' || event === 'aftershock')) {
+      // A tremor already past is not felt again.
+      this.environment[event] = 1;
     } else if (event === 'wet_season' && instant) {
       this.environment.wet_season = 1;
       this.applyWetSeason(1);
@@ -1892,6 +1902,40 @@ export class Game {
       this.environment[event] = Math.min(target, current + dt / (definition?.duration ?? DROUGHT_SECONDS));
       this.applyEnvironmentalEvent(event, this.environment[event]);
     }
+    this.shakeGround(dt);
+  }
+
+  private rumbleTimer = 0;
+  private rumbleTurn = 0;
+
+  /** An earthquake as the player feels it: the view shakes, the ground rumbles and dust jumps all around. */
+  private shakeGround(dt: number): void {
+    const force = tremor(this.environment);
+    if (force <= 0 || this.headless) return;
+    // The camera lets 1.4 of it go each second: what is added over that builds up.
+    this.camera.addShake(dt * (1.4 + 1.6 * force) * force);
+    this.rumbleTimer -= dt;
+    if (this.rumbleTimer > 0) return;
+    this.rumbleTimer = 0.12;
+    const turn = ++this.rumbleTurn;
+    if (turn % 6 === 1) this.audio.rumble(force);
+    const at = this.camera.getTarget();
+    const angle = turn * 2.39996;
+    const reach = 8 + 34 * ((turn * 0.618034) % 1);
+    const [x, z] = [at.x + Math.cos(angle) * reach, at.z + Math.sin(angle) * reach];
+    this.particles.emit({
+      x,
+      y: this.terrain.getHeight(x, z) + 0.2,
+      z,
+      count: 2,
+      color: 0xc9b38c,
+      kind: 'dust',
+      speed: 0.9,
+      life: 1.8,
+      size: 1.5,
+      grow: 1.4,
+      spread: 2.5,
+    });
   }
 
   private applyEnvironmentalEvent(event: string, level: number): void {

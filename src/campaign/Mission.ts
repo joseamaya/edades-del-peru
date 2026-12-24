@@ -1321,6 +1321,9 @@ export class Mission {
       case 'environment':
         this.game.startEnvironmentalEvent(fx.event);
         break;
+      case 'city':
+        this.city?.suffer(fx);
+        break;
       case 'resources': {
         const p = this.game.players[fx.player ?? 0];
         if (p) {
