@@ -83,6 +83,7 @@
 | Taller de hueso junto a un patio con fogón en La Banda: 152 huesos trabajados en distintas etapas | Documentado (Rosenfeld 2023); su destino al templo es interpretación | Taller de hueso y concha y ofrenda del Acto IV. |
 | Cuentas y piezas de Spondylus sin acabar | Documentado (Burger 2019) | El taller gasta los bienes que dejan los visitantes. |
 | Almacenes en Chavín | No documentados | El Depósito es abstracción: cuarto de piedra con ramada, cántaros y una vara de secado. |
+| Tamaño del recinto comunal, las viviendas y los talleres | No se encontraron medidas publicadas | Abstracción de juego: el recinto, a 1,5 veces su talla común, y las casas y talleres algo mayores, para que se lean desde la cámara. |
 | Cabezas clavas, hiladas alternas, bloques labrados y techos de losas | Documentados solo en la arquitectura monumental | No se ponen en viviendas, depósito ni recinto comunal. |
 
 ## Arquitectura doméstica

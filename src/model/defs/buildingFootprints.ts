@@ -55,14 +55,21 @@ const FOOTPRINTS: Partial<Record<CivId, Partial<Record<BuildingKind, BuildingFoo
 };
 
 /** What the pathfinder walks around for a building standing at (x, z). */
-export function buildingObstacle(kind: BuildingKind, era: Era, civ: CivId | undefined, x: number, z: number): Obstacle {
+export function buildingObstacle(
+  kind: BuildingKind,
+  era: Era,
+  civ: CivId | undefined,
+  x: number,
+  z: number,
+  scale = 1,
+): Obstacle {
   const plan = civ && FOOTPRINTS[civ]?.[kind];
-  if (!plan) return { x, z, radius: getBuildingStats(kind, era).size * 0.6 };
+  if (!plan) return { x, z, radius: getBuildingStats(kind, era).size * 0.6 * scale };
   return {
-    x: x + (plan.x ?? 0),
-    z: z + (plan.z ?? 0),
-    w: plan.w,
-    d: plan.d,
+    x: x + (plan.x ?? 0) * scale,
+    z: z + (plan.z ?? 0) * scale,
+    w: plan.w * scale,
+    d: plan.d * scale,
     byCentre: true,
   };
 }

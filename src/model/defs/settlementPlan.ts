@@ -29,11 +29,19 @@ export interface SettlementRoad {
   to: { x: number; z: number };
 }
 
+/** How much larger than its kind the seat and the dwellings of a base stand. */
+export interface SettlementScale {
+  center: number;
+  house: number;
+}
+
 export interface SettlementRequest {
   shape: SettlementShape;
   seed: number;
   anchor: { x: number; z: number };
   count: number;
+  /** Absent, both at 1. The dwelling ring and the gaps grow with the seat. */
+  scale?: SettlementScale;
 }
 
 /** The full starting-site plan: center, dwellings, fields and their connecting roads. */
@@ -42,10 +50,17 @@ export interface SettlementPlan {
   dwellings: SettlementSpot[];
   fields: SettlementField[];
   roads: SettlementRoad[];
+  scale?: SettlementScale;
 }
 
 /** Dwellings sit on this ring around the anchor (compact, clear of the resource ring). */
 const RING_RADIUS = 5.5;
+/** Metres the ring opens per unit the seat grows, so a dwelling off its corner leaves a lane beside the walls. */
+const RING_GROWTH = 9;
+
+function ringRadius(grown: number): number {
+  return RING_RADIUS + (grown - 1) * RING_GROWTH;
+}
 /** Minimum distance between two dwellings (their obstacles must not merge). */
 const MIN_SEP = 3.5;
 /** Steepest ground a dwelling may sit on. */
@@ -95,7 +110,7 @@ export function planSettlementSite(req: SettlementRequest, q: SettlementQuery): 
   const dwellings = planDwellings(req, q, rng);
   const fields = planFields(center, dwellings, q, rng);
   const roads = planRoads(center, dwellings, fields, q);
-  return { center, dwellings, fields, roads };
+  return { center, dwellings, fields, roads, scale: req.scale };
 }
 
 /** Dwellings for the whole plan (shared with `planSettlement`). Draws from `rng`. */
@@ -103,6 +118,8 @@ function planDwellings(req: SettlementRequest, q: SettlementQuery, rng: RNG): Se
   const bias = shapeBias(req.shape, q, req.anchor) ?? 0;
   const spacing = req.shape === 'dispersed' ? 1.3 : req.shape === 'grid' ? 0.7 : 0.8;
   const step = Math.PI / 6;
+  const grown = req.scale?.center ?? 1;
+  const ring = ringRadius(grown);
   const out: SettlementSpot[] = [];
   for (let i = 0; i < req.count; i++) {
     const pref = bias + (i - (req.count - 1) / 2) * spacing;
@@ -110,15 +127,15 @@ function planDwellings(req: SettlementRequest, q: SettlementQuery, rng: RNG): Se
     for (let a = 0; a < SEARCH_ATTEMPTS; a++) {
       const ang = a === 0 ? pref + rng.range(-0.1, 0.1) : pref + rng.range(-1, 1) * step;
       const candidate = {
-        x: req.anchor.x + Math.cos(ang) * RING_RADIUS,
-        z: req.anchor.z + Math.sin(ang) * RING_RADIUS,
+        x: req.anchor.x + Math.cos(ang) * ring,
+        z: req.anchor.z + Math.sin(ang) * ring,
       };
-      if (isFree(candidate, req.anchor, q, out)) {
+      if (isFree(candidate, req.anchor, q, out, grown)) {
         spot = { ...candidate, yaw: ang };
         break;
       }
     }
-    spot ??= findNearbyValid(req.anchor, q, out) ?? nominal(req.anchor, pref);
+    spot ??= findNearbyValid(req.anchor, q, out, grown) ?? nominal(req.anchor, pref, ring);
     out.push(spot);
   }
   return out;
@@ -192,11 +209,12 @@ function isFree(
   anchor: { x: number; z: number },
   q: SettlementQuery,
   taken: SettlementSpot[],
+  grown: number,
 ): boolean {
   if (q.isWater(p.x, p.z) || !q.isBuildable(p.x, p.z) || q.getSlope(p.x, p.z) > SLOPE_LIMIT) return false;
   // a dwelling across a river would be unreachable, and conquest needs every building razed
   if (crossesWater(anchor, p.x, p.z, q)) return false;
-  return !taken.some((s) => dist2(s, p) < MIN_SEP ** 2);
+  return !taken.some((s) => dist2(s, p) < (MIN_SEP * grown) ** 2);
 }
 
 /** Deterministic outward scan for valid land when the nominal ring is all water/unbuildable. */
@@ -204,19 +222,20 @@ function findNearbyValid(
   anchor: { x: number; z: number },
   q: SettlementQuery,
   taken: SettlementSpot[],
+  grown: number,
 ): SettlementSpot | null {
-  for (let r = RING_RADIUS + 1.5; r <= MAX_RADIUS; r += 1.5) {
+  for (let r = ringRadius(grown) + 1.5; r <= MAX_RADIUS * grown; r += 1.5) {
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2;
       const p = { x: anchor.x + Math.cos(ang) * r, z: anchor.z + Math.sin(ang) * r };
-      if (isFree(p, anchor, q, taken)) return { ...p, yaw: ang };
+      if (isFree(p, anchor, q, taken, grown)) return { ...p, yaw: ang };
     }
   }
   return null;
 }
 
-function nominal(anchor: { x: number; z: number }, ang: number): SettlementSpot {
-  return { x: anchor.x + Math.cos(ang) * RING_RADIUS, z: anchor.z + Math.sin(ang) * RING_RADIUS, yaw: ang };
+function nominal(anchor: { x: number; z: number }, ang: number, ring: number): SettlementSpot {
+  return { x: anchor.x + Math.cos(ang) * ring, z: anchor.z + Math.sin(ang) * ring, yaw: ang };
 }
 
 /** True if the straight segment from the anchor to (x, z) crosses water. */

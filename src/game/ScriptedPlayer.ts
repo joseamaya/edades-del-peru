@@ -149,7 +149,7 @@ export class ScriptedPlayer {
   }
 
   private placeAndBuild(kind: BuildingKind, center: Building): void {
-    const stats = getBuildingStats(kind, this.era());
+    const stats = this.game.playerBuildingStats(kind);
     const spot = this.game.findFreeSpot(center.pos.x, center.pos.z, stats.size);
     if (!spot) return;
     const before = this.buildings(kind).length;

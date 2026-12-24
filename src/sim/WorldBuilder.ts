@@ -2,7 +2,12 @@ import { RNG } from '../util/rng';
 import { distance2D } from '../util/math';
 
 import type { ResourceNode } from '../entities/ResourceNode';
-import { planSettlementSite, type SettlementPlan, type SettlementQuery } from '../model/defs/settlementPlan';
+import {
+  planSettlementSite,
+  type SettlementPlan,
+  type SettlementQuery,
+  type SettlementScale,
+} from '../model/defs/settlementPlan';
 import type { SettlementShape } from '../model/defs/landscape';
 import type { BuildingKind } from '../core/types';
 
@@ -22,12 +27,17 @@ export interface StartResourceOptions {
   /** No mine or quarry in the opening ring: the map's profile has none (its weight is 0). */
   noMine?: boolean;
   noWell?: boolean;
+  /** No tree of the opening groves nearer the seat than this (m); the groves move out to respect it. */
+  groveClear?: number;
   isReserved(x: number, z: number): boolean;
   isWalkable(x: number, z: number): boolean;
   /** Fresh iterable per call, including nodes added earlier in this pass. */
   existing(): Iterable<{ pos: { x: number; z: number } }>;
   add(kind: ResourceNodeKind, amount: number, x: number, z: number): void;
 }
+
+/** Trees of an opening grove stand on a ring this wide (m). */
+const GROVE_RADIUS = 8;
 
 /**
  * Deterministic opening resource ring for one player. Placement rules, RNG
@@ -89,11 +99,12 @@ export function placeStartResources(options: StartResourceOptions): void {
     }
     const groveAngle = Math.PI * 0.25;
     for (let gr = 0; gr < 3; gr++) {
-      const gx = Math.cos(groveAngle + gr * 0.7) * (12 + gr * 4);
-      const gz = Math.sin(groveAngle + gr * 0.7) * (12 + gr * 4);
+      const out = Math.max(12 + gr * 4, (options.groveClear ?? 0) + GROVE_RADIUS);
+      const gx = Math.cos(groveAngle + gr * 0.7) * out;
+      const gz = Math.sin(groveAngle + gr * 0.7) * out;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        place('tree', 210, gx + Math.cos(a) * 8, gz + Math.sin(a) * 8);
+        place('tree', 210, gx + Math.cos(a) * GROVE_RADIUS, gz + Math.sin(a) * GROVE_RADIUS);
       }
     }
   }
@@ -164,6 +175,7 @@ export interface SettlementOptions {
   x: number;
   z: number;
   terrain: SettlementQuery;
+  scale?: SettlementScale;
 }
 
 /** Deterministic settlement plan for a base at (x, z). */
@@ -174,6 +186,7 @@ export function planStartSettlement(options: SettlementOptions): SettlementPlan 
       seed: options.seed * 131 + options.player * 100 + 1,
       anchor: { x: options.x, z: options.z },
       count: 3,
+      scale: options.scale,
     },
     options.terrain,
   );

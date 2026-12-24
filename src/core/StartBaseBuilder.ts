@@ -3,7 +3,7 @@ import { MAX_WALKABLE_SLOPE } from '../game/Pathfinding';
 import { Unit } from '../entities/Unit';
 import { Building } from '../entities/Building';
 import { ResourceNode } from '../entities/ResourceNode';
-import { UnitKind, OrderKind } from '../core/types';
+import { BuildingKind, UnitKind, OrderKind } from '../core/types';
 import { distance2D } from '../util/math';
 import {
   placeStartBuildings,
@@ -14,6 +14,12 @@ import {
 import type { SettlementPlan } from '../model/defs/settlementPlan';
 import { dressingProfileFor } from '../model/defs/settlementDressing';
 import type { BuildContext } from '../model/ProceduralModel';
+
+/**
+ * Bare ground (m) kept between an enlarged seat's middle and the trunks round it: the
+ * dwellings end at 12 m, a crown spreads 5 m and leans over the houses seen from the camera.
+ */
+const SEAT_GROVE_CLEAR = 20;
 
 /** Opening base, starting units, resources and initial worker assignment. */
 export class StartBaseBuilder {
@@ -33,7 +39,7 @@ export class StartBaseBuilder {
     placeStartBuildings({
       plan,
       createBuilding: (kind, bx, bz) => {
-        const b = new Building(kind, player, this.game.players[player].era);
+        const b = new Building(kind, player, this.game.players[player].era, this.game.buildingScale(kind, player));
         b.pos.set(bx, this.game.terrain.getHeight(bx, bz), bz);
         this.game.attachBuilding(b);
         b.beginConstruction();
@@ -137,6 +143,7 @@ export class StartBaseBuilder {
   }
 
   spawnStartResources(player: number, x: number, z: number): void {
+    const seat = this.game.buildingScale(BuildingKind.CENTER, player);
     placeStartResources({
       player,
       x,
@@ -147,6 +154,7 @@ export class StartBaseBuilder {
       noBerry: this.game.mapProfile.resources.berry === 0,
       noMine: this.game.mapProfile.resources.mine === 0,
       noWell: this.game.mapProfile.resources.well === 0,
+      groveClear: seat > 1 ? SEAT_GROVE_CLEAR : undefined,
       isReserved: (nx, nz) => this.game.isReserved(nx, nz, false),
       isWalkable: (nx, nz) => this.game.pathfinder.isWalkable(nx, nz),
       existing: () => this.game.resourceNodes.values(),

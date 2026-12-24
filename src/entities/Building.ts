@@ -78,12 +78,21 @@ export class Building {
 
   ctx: any;
   garrisons = 0;
-  constructor(kind: BuildingKind, owner: number, era: Era) {
+  /**
+   * `scale` enlarges the building over its kind's size: the model, the ground it takes and the reach of its doors.
+   * It is saved with the building, so a match begun at another scale keeps its town as it was.
+   */
+  constructor(
+    kind: BuildingKind,
+    owner: number,
+    era: Era,
+    readonly scale = 1,
+  ) {
     this.kind = kind;
     this.owner = owner;
     this.era = era;
     this.stats = getBuildingStats(kind, era);
-    this.radius = this.stats.size;
+    this.radius = this.stats.size * scale;
     this.isDropsite = this.stats.isDropsite;
     this.providesPop = this.stats.providesPop;
     this.isWonder = kind === BuildingKind.WONDER;
@@ -474,6 +483,7 @@ export class Building {
       foodAmount: this.foodAmount,
       terrainYield: this.terrainYield,
       tag: this.tag,
+      ...(this.scale !== 1 && { scale: this.scale }),
     };
   }
 
