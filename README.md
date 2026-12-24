@@ -8,7 +8,7 @@ monuments and fight the battles of each age, in the browser, with **Three.js** a
 
 **▶ Play it free: <https://joseamaya.github.io/edades-del-peru/>**
 
-![Workers walking to the Pyramid Mayor of Caral](./public/media/home/preinca.webp)
+![The Pyramid Mayor of Caral going up in stages, then the Chanca assault on Cusco](./docs/media/gameplay.gif)
 
 - **Five campaigns, twenty missions**, all playable and all open from the start.
 - **Cities before armies.** The four pre-Inca missions are about building and sustaining a living city; the later
@@ -54,7 +54,7 @@ Caral and Chavín have no enemy, because no war is documented there.
 | **Junín and Ayacucho**                                                  | **La Breña**                                                                       |
 | ![Miller's hussars charging](./public/media/home/independencia.webp)    | ![Cáceres and his infantry on the march](./public/media/home/republica.webp)       |
 
-These are scenes staged in the game engine with the interface hidden: stylised recreations, not historical images.
+These scenes, and the animation above, are staged in the game engine: stylised recreations, not historical images.
 
 ### Learning while playing
 

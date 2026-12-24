@@ -42,7 +42,7 @@ Recuay, Chanca contra Inca; nunca Moche contra Chimú.
 
 - **Portada/hero**: `docs/media/hero.jpg` (1600×900).
 - **Capturas**: `docs/media/chavin.jpg`.
-- **GIF de gameplay**: `docs/media/gameplay.gif` (intro de la misión de Caral).
+- **GIF de gameplay**: `docs/media/gameplay.gif` (la Pirámide Mayor de Caral por fases y el asalto chanca al Cusco).
 - **Empaquetado**: `yarn build && yarn package:itch` → `review/edades-del-peru-itch.zip`;
   subir con `butler push review/edades-del-peru-itch.zip <usuario>/<juego>:html5`.
 - **Motor**: Three.js + TypeScript (Vite). Navegador de escritorio; se degrada

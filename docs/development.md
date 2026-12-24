@@ -1397,8 +1397,8 @@ LOD/update throttling at the 16-animal cap.
   `review/<mission>-<mode>.mp4` with a JSON timeline and a contact sheet. `clip` tours the opening;
   `full` plays the mission with real move/gather/build orders and no cheats, so a loss is recorded as a
   loss. It needs ffmpeg and uses the software renderer (`low=1`); expect roughly real time.
-- **Release media**: `yarn shots:media` writes the curated stills to `docs/media/`; `yarn gif` captures the
-  mission intro and writes `docs/media/gameplay.gif` (needs `ffmpeg`). `yarn package:itch` zips the **contents**
+- **Release media**: `yarn shots:media` writes the curated stills to `docs/media/`; `yarn gif --gpu` stages
+  Caral's works and the Chanca assault and writes `docs/media/gameplay.gif` (needs `ffmpeg`). `yarn package:itch` zips the **contents**
   of `dist/` into `review/edades-del-peru-itch.zip` (root `index.html`, relative asset paths) for `butler push`.
   It refuses a build made with an absolute `VITE_BASE`; rebuild with the default `./` first.
 - **Visual regression** (`scripts/visual.mjs` + `scripts/scenes.mjs`): `yarn shots:periods` captures the 21
