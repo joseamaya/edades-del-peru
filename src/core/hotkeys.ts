@@ -36,6 +36,7 @@ export type HotkeyAction =
   | 'buildFarm'
   | 'buildHouse'
   | 'techTree'
+  | 'objectives'
   | 'speedDown'
   | 'speedUp'
   | 'rotateLeft'
@@ -81,6 +82,8 @@ export const DEFAULT_KEYMAP: HotkeyMap = {
   buildFarm: 'g',
   buildHouse: 'v',
   techTree: 'k',
+  // Every letter is taken by an order or a card, and F1-F4 by the help and the camera marks.
+  objectives: 'f9',
   speedDown: '<',
   speedUp: '>',
   rotateLeft: 'z',
@@ -109,6 +112,7 @@ const NAMED_LABELS: { action: HotkeyAction; label: string; group: HotkeyDef['gro
   { action: 'buildFarm', label: t('hotkey.buildFarm'), group: 'game' },
   { action: 'buildHouse', label: t('hotkey.buildHouse'), group: 'game' },
   { action: 'techTree', label: t('hotkey.techTree'), group: 'game' },
+  { action: 'objectives', label: t('hotkey.objectives'), group: 'game' },
   { action: 'speedDown', label: t('hotkey.speedDown'), group: 'game' },
   { action: 'speedUp', label: t('hotkey.speedUp'), group: 'game' },
   { action: 'rotateLeft', label: t('hotkey.rotateLeft'), group: 'camera' },

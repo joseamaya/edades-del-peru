@@ -17,7 +17,7 @@ for (const [name, mission] of MISSIONS) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(base + `/?mission=${mission}&fog=0&low=1`, { waitUntil: 'networkidle' });
+  await page.goto(base + `/?mission=${mission}&fog=0&low=1&goals=0`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.game !== undefined, null, { timeout: 30000 }).catch(() => {});
   // the mission briefing pauses the match; start it so the camera can move
   await page

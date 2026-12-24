@@ -1199,7 +1199,8 @@ export class RuntimeController {
   // --- main update ---
   update(dt: number, time: number): boolean {
     const realTime = performance.now() / 1000;
-    if (this.game.paused) {
+    // Reading the goals stops the match, as the pause does, without the pause menu over them.
+    if (this.game.paused || (!this.game.headless && this.game.hud.isObjectivesOpen())) {
       if (!this.game.headless) this.game.hud.update(dt, realTime);
       return false;
     }

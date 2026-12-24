@@ -90,7 +90,7 @@ export async function bootMatch(page, url, { timeout = 30_000 } = {}) {
     .click({ timeout: 3000 })
     .catch(() => {});
   await page
-    .getByRole('button', { name: /omitir tutorial/i })
+    .getByRole('button', { name: /omitir pistas/i })
     .click({ timeout: 2000 })
     .catch(() => {});
 }

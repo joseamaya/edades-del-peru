@@ -26,7 +26,7 @@ async function main() {
 
     fs.rmSync(frameDir, { recursive: true, force: true });
     fs.mkdirSync(frameDir, { recursive: true });
-    await page.goto(`${base}/?play=1&mission=${mission}&seed=777&fog=0&cine=1`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/?play=1&mission=${mission}&seed=777&fog=0&cine=1&goals=0`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.game !== undefined, null, { timeout: 30_000 });
     await page.waitForTimeout(800);
     await page.evaluate(() => {

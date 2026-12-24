@@ -27,7 +27,7 @@ Recuay, Chanca contra Inca; nunca Moche contra Chimú.
   comandantes reales (Cusi Yupanqui, Túpac Yupanqui, Túpac Amaru II, Grau y Bolognesi…).
 - **10 períodos históricos** y sus civilizaciones, con contenido educativo
   verificado y citado.
-- **Modo educativo**: prólogo, briefing histórico, tutorial guiado y un códice
+- **Modo educativo**: prólogo, briefing histórico, pistas guiadas y un códice
   con los dosieres reales.
 - Mapas, arquitectura y audio **procedimentales**, con modelos CC0 de Quaternius
   para las unidades, iluminación cinematográfica, color por época y agua con

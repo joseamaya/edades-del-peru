@@ -94,7 +94,7 @@ async function auditLayout(browser, base, id, title, viewport) {
   const tutorialVisible = await tutorial.isVisible().catch(() => false);
   entry.layout.tutorialVisible = tutorialVisible;
   if (tutorialVisible) entry.layout.tutorial = await tutorial.boundingBox();
-  const objectivePanel = page.locator('#ed-objectives');
+  const objectivePanel = page.locator('#ed-obj-tracker');
   await objectivePanel.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
   const objectives = await objectivePanel.boundingBox();
   entry.layout.objectives = objectives;
@@ -156,7 +156,7 @@ async function auditChapterCard(browser, base) {
   // The HUD hides the objectives on the next frame; check the settled layout, not the same tick.
   await page.waitForTimeout(120);
   const box = await card.boundingBox();
-  const objectives = page.locator('#ed-objectives');
+  const objectives = page.locator('#ed-obj-tracker');
   const objectivesDuringCard = await objectives.isVisible().catch(() => false);
   const held = await page.evaluate(() => (window.game?.mission?.timer ?? 0) === 0);
   if (!inside(box, viewport)) issue('m1_caral', 'layout', 'chapter card outside 1600x900');

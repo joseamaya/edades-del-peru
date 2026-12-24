@@ -77,7 +77,7 @@ async function main() {
 
     // `mapSeed` replaces the mission's authored map; without it the mission keeps its own seed.
     const seedParam = seed === null ? '' : `&mapSeed=${seed}`;
-    await page.goto(`${base}/?mission=${mission}${seedParam}&fog=0&low=1&speed=${speed}`, {
+    await page.goto(`${base}/?mission=${mission}${seedParam}&fog=0&low=1&goals=0&speed=${speed}`, {
       waitUntil: 'networkidle',
     });
     await page.waitForFunction(() => window.game?.mission !== undefined, null, { timeout: 90_000 });

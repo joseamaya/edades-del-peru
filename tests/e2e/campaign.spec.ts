@@ -178,7 +178,7 @@ test('the tutorial guides in the first mission', async ({ page }) => {
   // the first step appears after the card and the ~2.6s opening flight
   await expect(tutorial).toBeVisible({ timeout: 60_000 });
   await expect(tutorial).toContainText('Selecciona a tus obreros');
-  await expect(tutorial).toContainText(`Paso 1 / ${tutorialSteps('m1_caral')}`);
+  await expect(tutorial).toContainText(`Pista 1 / ${tutorialSteps('m1_caral')}`);
 });
 
 test('the chapter card freezes the mission clock and shows the full subtitle', async ({ page }) => {
@@ -193,7 +193,7 @@ test('the chapter card freezes the mission clock and shows the full subtitle', a
   const subtitle = card.locator('.place');
   await expect(subtitle).toContainText('pescadores de anchoveta tejen sus redes con algodón');
   expect((await subtitle.textContent()) ?? '').not.toContain('…');
-  await expect(page.locator('#ed-objectives'), 'objectives stay hidden behind the card').toBeHidden();
+  await expect(page.locator('#ed-obj-tracker'), 'objectives stay hidden behind the card').toBeHidden();
 
   await page.waitForTimeout(2500);
   const held = await page.evaluate(() => {
@@ -205,8 +205,11 @@ test('the chapter card freezes the mission clock and shows the full subtitle', a
   await page.evaluate(() => document.querySelector<HTMLElement>('.ed-mission-card')?.click());
   const justClosed = await page.evaluate(() => (window as unknown as { game: any }).game.mission?.timer ?? 0);
   expect(justClosed, 'the timer starts at 0:00 when the card closes').toBeLessThan(0.5);
-  await expect(page.locator('#ed-objectives'), 'objectives appear after the card').toBeVisible();
   // The opening flight runs on drawn frames, so a slow machine takes longer to end it.
+  await expect(page.locator('#ed-objectives'), 'the goals open once the flight lands').toBeVisible({ timeout: 40_000 });
+  await page.locator('#ed-objectives').getByRole('button', { name: 'Empezar' }).click();
+  await expect(page.locator('#ed-objectives')).toBeHidden();
+  await expect(page.locator('#ed-obj-tracker'), 'the tracker stays while playing').toBeVisible();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { game: any }).game.mission?.timer ?? 0), {
       message: 'the timer resumes after the card and the opening flight',
@@ -275,7 +278,7 @@ test('chapter II tutorials open with their first step', async ({ page }) => {
     await expect(overlay).toBeVisible({ timeout: 30_000 });
     await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
     await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-    await expect(page.locator('#ed-tutorial.show')).toContainText(`Paso 1 / ${tutorialSteps(id)}`, {
+    await expect(page.locator('#ed-tutorial.show')).toContainText(`Pista 1 / ${tutorialSteps(id)}`, {
       timeout: 60_000,
     });
   }
@@ -288,7 +291,7 @@ test('the chapter III tutorial opens with its first step', async ({ page }) => {
   await expect(overlay).toBeVisible({ timeout: 30_000 });
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-  await expect(page.locator('#ed-tutorial.show')).toContainText(`Paso 1 / ${tutorialSteps('m7_tupac_amaru')}`, {
+  await expect(page.locator('#ed-tutorial.show')).toContainText(`Pista 1 / ${tutorialSteps('m7_tupac_amaru')}`, {
     timeout: 60_000,
   });
 });
@@ -301,7 +304,7 @@ test('an informational tutorial step advances on its own', async ({ page }) => {
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
   const tutorial = page.locator('#ed-tutorial');
-  await expect(tutorial).toContainText('Paso 1 /', { timeout: 60_000 });
+  await expect(tutorial).toContainText('Pista 1 /', { timeout: 60_000 });
 
   // Step 1 needs a rifleman next to the fort; step 2 is informational and advances on its own.
   await expect(tutorial).toContainText('El fuerte cubre el puerto');
@@ -311,14 +314,14 @@ test('an informational tutorial step advances on its own', async ({ page }) => {
     const fort = [...g.buildings.values()].find((b: any) => b.tag === 'puerto') as any;
     rifle.pos.set(fort.pos.x + 2, g.terrain.getHeight(fort.pos.x + 2, fort.pos.z), fort.pos.z + 2);
   });
-  await expect(tutorial).toContainText('Paso 2 /', { timeout: 20_000 });
+  await expect(tutorial).toContainText('Pista 2 /', { timeout: 20_000 });
   await expect(tutorial).toContainText('Los zapadores son obreros');
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     g.tutorial.update(15);
   });
-  await expect(tutorial).toContainText('Paso 3 /', { timeout: 5_000 });
+  await expect(tutorial).toContainText('Pista 3 /', { timeout: 5_000 });
   await expect(tutorial).toContainText('Lleva dos obreros');
 });
 
@@ -333,7 +336,7 @@ test('chapter IV tutorials open with their first step', async ({ page }) => {
     await expect(overlay).toBeVisible({ timeout: 30_000 });
     await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
     await overlay.waitFor({ state: 'detached', timeout: 15_000 });
-    await expect(page.locator('#ed-tutorial.show')).toContainText(`Paso 1 / ${tutorialSteps(id)}`, {
+    await expect(page.locator('#ed-tutorial.show')).toContainText(`Pista 1 / ${tutorialSteps(id)}`, {
       timeout: 60_000,
     });
   }
@@ -375,9 +378,9 @@ async function expectCampaignLayout(context: BrowserContext, ids: string[]): Pro
         { timeout: 60_000 },
       )
       .toBe(true);
-    await expect(page.locator('#ed-objectives')).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator('#ed-obj-tracker')).toBeVisible({ timeout: 5_000 });
     const tutorialBox = await tutorial.boundingBox();
-    const objectivesBox = await page.locator('#ed-objectives').boundingBox();
+    const objectivesBox = await page.locator('#ed-obj-tracker').boundingBox();
     expect(tutorialBox, `${id} tutorial has no box`).not.toBeNull();
     expect(objectivesBox, `${id} objectives have no box`).not.toBeNull();
     expect(tutorialBox!.x).toBeGreaterThanOrEqual(0);

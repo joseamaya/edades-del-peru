@@ -257,7 +257,7 @@ test('m2 briefing hides later acts and the advisor teaches the community opening
   await expect(tutorial).toBeVisible({ timeout: 30_000 });
   await expect(tutorial).toContainText('Cómo se juega');
   await expect(tutorial).toContainText('colócalo en el círculo dorado');
-  await expect(tutorial).toContainText('Paso 1 / 14');
+  await expect(tutorial).toContainText('Pista 1 / 14');
 });
 
 test('m2 opens the Plaza Circular card before the plaza stands', async ({ page }) => {
