@@ -292,7 +292,7 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   4. Act IV's sealing (`a4_sellar`) is a fourth turn that takes 100 stone from the store.
      The fixed site, the provisioning, the start command and the per-turn consumption are game abstractions;
      the phased growth, the shicra fill and the burnt offerings between phases are documented (dossier).
-- **Lurihuasi's barter** (optional, act II): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
+- **Lurihuasi's barter** (optional, act II once the store and the cotton nets exist): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
   H1 pyramid) and act II explores the fog over it. Researching «Intercambio Interregional» lets the communal
   store train the **Comerciante** (`UnitKind.MERCHANT`, Caral only, on foot: no pack camelids are documented
   for the Late Archaic). Right-click on Lurihuasi, the merchant's «Comerciar con Lurihuasi» button or the

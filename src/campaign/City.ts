@@ -2,6 +2,7 @@ import { BuildingKind, OrderKind, UnitKind, type HarvestSource, type Resources }
 import { CANAL_DRY_DROUGHT } from '../model/defs/canal';
 import type { Building } from '../entities/Building';
 import type { CitySave } from '../game/saveTypes';
+import { rainLevel } from '../core/environment';
 import { distance2D } from '../util/math';
 import { CityHomes, type CityHomesDef } from './CityHomes';
 import type { MissionContext } from './MissionContext';
@@ -349,6 +350,11 @@ export class City {
 
   dry(): boolean {
     return !!this.def.droughtDries && (this.game.environment?.drought ?? 0) >= CANAL_DRY_DROUGHT;
+  }
+
+  /** Whether the rains have the river in flood: the gate is better shut, and nobody should ask to open it. */
+  flooded(): boolean {
+    return rainLevel(this.game.environment ?? {}) > 0;
   }
 
   private harvested(kinds: readonly HarvestSource[]): number {
