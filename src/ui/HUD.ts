@@ -14,7 +14,7 @@ import {
   CombatStance,
   MapType,
 } from '../core/types';
-import { BUILDING_DEFS, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, FARM_REPLANT_COST } from '../model/defs/buildings';
 import { droughtYieldFactor } from '../model/defs/farmYield';
 import { getBuildingCard } from '../model/defs/buildingCards';
 import {
@@ -3501,7 +3501,7 @@ export class HUD {
     if (b.kind === BuildingKind.CENTER) {
       // Same names as the worker's build menu, and only what this match allows.
       for (const kind of this.centreBuildKinds()) {
-        const stats = getBuildingStats(kind, b.era);
+        const stats = this.game.playerBuildingStats(kind);
         const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
