@@ -72,6 +72,10 @@
 | Templo Nuevo al este del Viejo, tras un episodio tipo El Niño hacia 600 d.C. | Documentado | Uceda y Morales 2010; _Latin American Antiquity_ |
 | El Niño destruyendo adobes y chacras durante la obra | Hipótesis plausible: el episodio está documentado; el daño concreto es del juego | Uceda y otros 2021; este dossier |
 | Una sequía y grandes lluvias alternadas entre c. 560 y 600 d.C. en la costa norte | Documentado; su peso en los cambios moche se debate | Bawden; Uceda y otros 2021 |
+| Escasez y descontento cuando los líderes no pudieron alimentar a su gente, entre sequías y crecidas (c. 560–600 d.C.) | Interpretación de Bawden, no un dato excavado | Bawden, curso en línea |
+| Que el clima causara el abandono de la ciudad de las huacas | Rechazado por sus excavadores: tras el episodio de c. 600 d.C. se levantó el Templo Nuevo y creció la Huaca del Sol | Uceda y otros 2021 (resumen) |
+| Los artesanos del núcleo urbano comían de lo que otros cultivaban | Inferido: allí faltan herramientas agrícolas | Chapdelaine, conocido por reseñas |
+| Las casas que se vacían una a una por hambre o sed, los talleres que paran, la ciudad que se pierde y todos sus tiempos | Abstracción jugable; no hay una hambruna documentada en la ciudad | Este dossier |
 | Combate cuerpo a cuerpo y captura de vencidos en la iconografía moche | Documentado (imágenes) | Lau 2004 (_CAJ_); Bourget 2016 |
 | Personas sacrificadas en la Huaca de la Luna, leídas como cautivos de guerra | Documentado el hallazgo; la lectura es de Bourget y otros autores | Bourget 2016 (Plaza 3A) |
 | Que esos sacrificios respondieran a El Niño | Debatido; el juego no lo afirma ni los representa | Bourget 2016 y análisis posteriores de la estratigrafía de la plaza |
@@ -112,5 +116,6 @@ La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La 
 - Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». _American Antiquity_ 40(2): 196–203.
 - Billman, B. R. (1996). _The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru_. Tesis doctoral, UC Santa Barbara.
 - Uceda, S., Gayoso, H., Castillo, F. y Rengifo, C. (2021). «Climate and Social Changes: Reviewing the Equation with Data from the Huacas de Moche Archaeological Complex, Peru». _Latin American Antiquity_ 32(4): 705–722. <https://doi.org/10.1017/laq.2021.35>.
+- Bawden, G. [Late Moche Society: Disruption, Reconstitution, and End](https://www.unm.edu/~gbawden/324-MLateA/324-MLateA.htm). Universidad de Nuevo México.
 - Bourget, S. (2016). _Sacrifice, Violence, and Ideology Among the Moche: The Rise of Social Complexity in Ancient Peru_. Austin: University of Texas Press.
 - Wikipedia: [Cultura moche](https://es.wikipedia.org/wiki/Cultura_moche), [Huacas del Sol y de la Luna](https://es.wikipedia.org/wiki/Huacas_del_Sol_y_de_la_Luna), [Intermedio Temprano](https://es.wikipedia.org/wiki/Intermedio_Temprano).

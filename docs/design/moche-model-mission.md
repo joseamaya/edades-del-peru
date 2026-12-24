@@ -65,7 +65,13 @@ and only Moche uses it.
   and it can be saved.
 - **Needs.** The city needs water (the canal's share), food (0.11 a second per family) and, from Act III, vessels. The wellbeing bar drifts toward their weighted sum.
 - **What it changes.** At 60 or more a worker joins every 50 s while there is housing; under 25 one leaves. The
-  huaca works run between 0.6× and 1.4× with it. A neglected city never loses the mission: six workers stay.
+  huaca works run between 0.6× and 1.4× with it. Discontent alone never loses the mission: six workers stay.
+- **Hunger and thirst** (`CityDef.hardship`, `src/campaign/CityHardship.ts`; only Moche for now). An empty store is
+  announced after 4 s and stops the workshops. After 45 s without food, or 240 s without water (longer than the rain),
+  a dwelling empties every 18 s and takes a worker with it. Once fed, an empty dwelling fills again in 40 s. A city
+  with every dwelling empty for 60 s is lost. A load that reaches an empty store only forgives the instant it lasts.
+  Measured with the bot (2026-12): no dwelling emptied in a normal game; four after a 2 min famine, back
+  in about 2 min; the mission lost 4.5 min into a famine without end.
 - **Workshops.** They work on their own while they have materials and room in the store; the card in the building
   panel stops and resumes them. Pottery fills houses and caravans, the loom makes textiles, the forge metal pieces.
 - **Warriors.** With a Casa del guerrero, metal pieces equip warriors and textiles honderos, above a reserve of 4.
