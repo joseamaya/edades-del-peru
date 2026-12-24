@@ -1080,7 +1080,7 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'dialogue',
           speaker: 'Maestra de los adobes',
-          text: 'La lluvia deshizo los adobes sin cubrir: hemos perdido cien de arcilla. Habrá que volver a moldear.',
+          text: 'La lluvia deshizo los adobes sin cubrir: hemos perdido cien de arcilla y veinte de madera. Habrá que volver a moldear.',
         },
       ],
     },
@@ -1259,7 +1259,7 @@ export const m3MocheRecuay: MissionDef = {
               type: 'dialogue' as const,
               speaker: 'Repartidor del agua',
               duration: 10,
-              text: 'El viento trae la arena de la costa y ya entra en la acequia. Cinco obreros pueden sacarla, o dejamos esas chacras y sembramos junto a la otra acequia. Si no decides, la arena decidirá.',
+              text: 'El viento trae la arena de la costa y ya entra en la acequia. Cinco obreros pueden sacarla, o dejamos esas chacras y sembramos junto a la otra acequia, con su compuerta abierta. Si no decides, la arena decidirá.',
             },
           ],
         },

@@ -55,7 +55,8 @@ const WARI_CHEQO_AT = world(WARI_CHEQO_WASI);
 const WARI_PLAZA_AT = world(WARI_CITY_ANCHOR);
 // The fields the canal waters, south of Conchopata.
 const WARI_FIELDS_AT = { dx: 0.26 * WARI_MAP_SIZE, dz: 0.76 * WARI_MAP_SIZE };
-const WARI_QUARRIES_AT = { dx: 0.865 * WARI_MAP_SIZE, dz: 0.15 * WARI_MAP_SIZE };
+// The outcrops beside the road from Conchopata to the capital, on known ground.
+const WARI_QUARRIES_AT = { dx: 0.327 * WARI_MAP_SIZE, dz: 0.556 * WARI_MAP_SIZE };
 
 /**
  * Ground Conchopata knows from the start: its houses, its fields and their canal, and the road to the capital. The
@@ -141,6 +142,18 @@ const WARI_CITY: CityDef = {
   },
   foodPerFamily: 0.1,
   household: { good: 'vasijas', lasts: 700, after: 'a1_excedente' },
+  words: {
+    food: {
+      icon: '🌽',
+      label: 'Comida',
+      advice: 'Las familias pasan hambre: manda más obreros a los andenes.',
+    },
+    household: {
+      icon: '🏺',
+      label: 'Vasijas',
+      advice: 'Faltan vasijas en las casas: los talleres de alfareros necesitan leña.',
+    },
+  },
   workshops: [
     { good: 'vasijas', building: BuildingKind.INSTITUTE, time: 16, cost: { wood: 6 }, cap: 10, icon: '🏺' },
     // The fibre is the herders', who eat from the store.
@@ -576,10 +589,12 @@ export const m4Wari: MissionDef = {
       kind: 'build',
       buildingKind: BuildingKind.HOUSE,
       count: 3,
+      // Conchopata already has three houses: the goal asks for new ones.
+      newOnly: true,
       pos: world(WARI_CONCHOPATA),
       radius: 30,
       hidden: true,
-      title: 'Acto I · Levanta tres viviendas cerca del canal',
+      title: 'Acto I · Levanta tres viviendas más cerca del canal',
     },
     {
       id: 'a1_talleres',
@@ -616,9 +631,9 @@ export const m4Wari: MissionDef = {
       id: 'a2_acopio',
       kind: 'gather',
       stockpile: { stone: 160, wood: 100, food: 150 },
-      // The ring marks the northern quarries; the stockpile counts in the depot.
+      // The ring marks the stone by the road; the stockpile counts in the depot.
       pos: WARI_QUARRIES_AT,
-      radius: 30,
+      radius: 18,
       hidden: true,
       title: 'Acto II · Reúne en el depósito: 160 de piedra, 100 de madera y 150 de comida',
     },
@@ -748,6 +763,8 @@ export const m4Wari: MissionDef = {
       id: 'a2_recorrido',
       kind: 'inspect',
       heritageIds: ['wari_cheqo_wasi', 'wari_galeria', 'wari_mural'],
+      // Nobody is sent to see chambers and courts that are not built yet.
+      requiresAll: ['a2_sector', 'a2_cheqo'],
       optional: true,
       hidden: true,
       inspectRadius: 10,
@@ -1009,6 +1026,10 @@ export const m4Wari: MissionDef = {
         },
         { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 }, seconds: 3 },
         { type: 'reveal', heritageId: 'wari_moraduchayuq' },
+        {
+          type: 'dialogue',
+          text: 'Hay piedra junto al camino, entre Conchopata y la capital. Un depósito a su lado ahorra viajes y queda más cerca de la obra.',
+        },
         { type: 'objective', objectiveId: 'a2_acopio', state: 'activate', announce: true },
       ],
     },

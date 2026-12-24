@@ -383,7 +383,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'caravana',
-        text: 'Selecciona el centro de la capital y prepara dos caravanas. No hace falta guiarlas: cargan túnicas y vasijas, van al centro más alejado y vuelven con lo que da su tierra. El panel muestra cada vínculo de 0 a 100.',
+        text: 'Selecciona el centro de la capital y prepara dos caravanas. No hace falta guiarlas: cargan túnicas y vasijas, van al centro con el vínculo más bajo y vuelven con lo que da su tierra. El panel muestra cada vínculo de 0 a 100.',
         gateObjective: 'a3_vinculos',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_vinculos' },
       },
