@@ -739,6 +739,8 @@ for (const [width, height] of [
         .find((tr: { id: string }) => tr.id === 't_resistir')
         .effects.find((fx: { type: string }) => fx.type === 'act');
       g.hud.showActPlaque(act.kicker, act.title);
+      // With the goals a crowded act opens at once.
+      for (let i = 1; i <= 5; i++) g.hud.announceObjective('new', `Acto III · Funda dos centros provinciales, ${i}`);
       g.hud.dialogue.lines = [];
       g.hud.showDialogue('Defensores de Tarapacá', act.text, 5);
       await new Promise<void>((resolve) => setTimeout(resolve, 600));

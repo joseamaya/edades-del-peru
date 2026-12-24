@@ -107,6 +107,14 @@ import {
 } from '../core/hotkeys';
 import { DialogueQueue } from './dialogueQueue';
 import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
+import {
+  BANNER_GOALS,
+  bannerSeconds,
+  joinsBanner,
+  takeBanner,
+  type Banner,
+  type BannerNotice,
+} from './objectiveBanner';
 
 const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
 
@@ -119,6 +127,8 @@ const HERITAGE_SLOT = { gate: 0, branch: 1, exchange: 3, delivery: 4, call: 5, a
 
 /** How long a met goal stays ticked in the current list before it moves to the archive. */
 const OBJ_LINGER_MS = 4000;
+/** Goals announced this soon after a plaque came up belong to the same moment and join its list. */
+const BANNER_JOIN_MS = 250;
 
 const svg = (body: string): string =>
   `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -758,13 +768,17 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-objectives .obj-foot p { flex: 1; margin: 0; font-size: 12px; line-height: 1.4; color: #a89c80; }
   #ed-objectives .obj-foot .ed-primary { flex: 0 0 auto; margin: 0; }
 
-  /* The announcement banner: a plaque under the top bar, one goal at a time. */
+  /* The announcement banner: a plaque under the top bar, one moment at a time. */
   #ed-obj-banner { position: absolute; top: 74px; left: 50%; z-index: 40; transform: translateX(-50%); min-width: min(420px, 80vw); max-width: min(620px, 90vw); padding: 12px 34px 14px; text-align: center; pointer-events: none; opacity: 0;
     border: 1px solid rgba(232,195,106,.7); border-radius: 3px; background: linear-gradient(180deg, rgba(36,28,16,.96), rgba(12,10,7,.96));
     box-shadow: inset 0 0 0 3px rgba(8,7,5,.92), inset 0 0 0 4px rgba(232,195,106,.3), 0 18px 50px rgba(0,0,0,.65); }
   #ed-obj-banner::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); border: 1px solid #2a1d0b; box-shadow: 0 0 0 3px rgba(8,7,5,.9), 0 0 14px rgba(232,195,106,.55); }
   #ed-obj-banner .k { font: 700 11px Georgia, serif; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
   #ed-obj-banner .t { margin-top: 5px; font: 700 18px/1.3 Georgia, serif; color: #f6ecd2; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+  #ed-obj-banner .n { margin-top: 10px; font: 700 11px Georgia, serif; letter-spacing: 2px; text-transform: uppercase; color: #cdbf9c; }
+  #ed-obj-banner .l { margin: 7px 0 0; padding: 0; list-style: none; font: 600 15px/1.45 Georgia, serif; color: #f6ecd2; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+  #ed-obj-banner .l .more { font-size: 12.5px; color: #a89c80; }
+  #ed-obj-banner :empty { display: none; }
   #ed-obj-banner.completed .k { color: #f3d88f; }
   #ed-obj-banner.completed { border-color: #f3d88f; box-shadow: inset 0 0 0 3px rgba(8,7,5,.92), inset 0 0 0 4px rgba(243,216,143,.45), 0 0 40px rgba(232,195,106,.3), 0 18px 50px rgba(0,0,0,.65); }
   #ed-obj-banner.failed { border-color: rgba(224,90,70,.8); }
@@ -775,8 +789,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-obj-banner.act { padding: 16px 44px 18px; border-color: #f3d88f; }
   #ed-obj-banner.act .k { font-size: 12.5px; color: #f3d88f; }
   #ed-obj-banner.act .t { font-size: clamp(24px, 2.4vw, 32px); }
-  #ed-obj-banner.act.show { animation-duration: 5.5s; }
-  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } #ed-obj-banner.act.show { animation-duration: 5.5s; } }
+  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } }
   @keyframes obj-banner-still { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; } }
 
   /* The tutorial as an advisor: a bronze plaque with the advisor's medallion and the step's pips. */
@@ -816,6 +829,9 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
     #ed-obj-banner.act { top: 48px; min-width: 0; padding: 5px 22px 6px; }
     #ed-obj-banner.act .k { font-size: 10px; letter-spacing: 1.5px; white-space: nowrap; }
     #ed-obj-banner.act .t { margin-top: 2px; font-size: 17px; line-height: 1.15; }
+    #ed-obj-banner .n { margin-top: 3px; font-size: 9.5px; letter-spacing: 1px; }
+    #ed-obj-banner .l { margin-top: 3px; font-size: 12px; line-height: 1.25; }
+    #ed-obj-banner.act .l { display: none; }
     #ed-dialogue .txt { font-size: 13px; line-height: 1.35; }
   }
 
@@ -936,8 +952,10 @@ export class HUD {
   /** The briefing was just closed: the goals open once the title card and the opening flight are over. */
   private objectivesAtStart = false;
   private objBannerEl!: HTMLElement;
-  private objBannerQueue: { kind: 'new' | 'completed' | 'failed' | 'act'; title: string; kicker?: string }[] = [];
-  private objBannerBusy = false;
+  private objBannerQueue: BannerNotice[] = [];
+  /** The plaque on screen, and when it came up: goals of the same instant still join it. */
+  private objBanner: Banner | null = null;
+  private objBannerAt = 0;
   /** When each goal was first seen met, so it lingers ticked in the current list before archiving. */
   private objDoneAt = new Map<string, number>();
   private objListEl!: HTMLElement;
@@ -1344,21 +1362,23 @@ export class HUD {
     this.objBannerEl = this.el('div', '');
     this.objBannerEl.id = 'ed-obj-banner';
     this.objBannerEl.setAttribute('role', 'status');
-    this.objBannerEl.innerHTML = `<div class="k"></div><div class="t"></div>`;
+    this.objBannerEl.innerHTML = `<div class="k"></div><div class="t"></div><div class="n"></div><ul class="l"></ul>`;
     this.objBannerEl.addEventListener('animationend', () => {
-      this.objBannerEl.classList.remove('show');
-      this.objBannerBusy = false;
-      if (this.objBannerQueue.length === 0) {
-        this.toastsEl.classList.remove('below-banner');
-        this.toastsEl.style.removeProperty('--toasts-below-banner');
-      }
+      this.hideObjectiveBanner();
       this.nextObjectiveBanner();
     });
   }
 
+  private hideObjectiveBanner(): void {
+    this.objBannerEl.classList.remove('show');
+    this.objBanner = null;
+    this.toastsEl.classList.remove('below-banner');
+    this.toastsEl.style.removeProperty('--toasts-below-banner');
+  }
+
   /**
    * Announce a goal as a campaign RTS does: a banner under the top bar, a sound and a ping on the minimap
-   * where the goal is. Banners queue, so a burst of goals reads one at a time.
+   * where the goal is. A burst of goals reads as one list (`takeBanner`).
    */
   announceObjective(
     kind: 'new' | 'completed' | 'failed',
@@ -1366,29 +1386,59 @@ export class HUD {
     at?: { x: number; z: number } | null,
     id?: string,
   ): void {
-    this.objBannerQueue.push({ kind, title });
     if (kind === 'completed' && id) this.objDoneAt.set(id, performance.now());
     if (at && kind !== 'failed') this.pingMap(at.x, at.z, kind === 'new');
-    if (kind === 'new') {
-      this.objTrackerEl.classList.add('fresh');
-      this.game.audio?.objectiveNew?.();
-    } else if (kind === 'completed') this.game.audio?.objectiveDone?.();
-    else this.game.audio?.objectiveFailed?.();
+    if (kind === 'new') this.objTrackerEl.classList.add('fresh');
+    // A loss is heard at once; the other sounds come with their plaque, one for the whole list.
+    if (kind === 'failed') this.game.audio?.objectiveFailed?.();
+    const up = this.objBanner;
+    if (up && joinsBanner(up.kind, kind) && performance.now() - this.objBannerAt < BANNER_JOIN_MS) {
+      up.goals.push(title);
+      if (up.act && up.goals.length === 1) this.game.audio?.objectiveNew?.();
+      this.renderObjectiveBanner(up);
+      return;
+    }
+    this.objBannerQueue.push({ kind, title, id });
     this.nextObjectiveBanner();
   }
 
   private nextObjectiveBanner(): void {
-    if (this.objBannerBusy) return;
-    const next = this.objBannerQueue.shift();
+    if (this.objBanner) return;
+    const mis = this.game.mission;
+    const next = takeBanner(this.objBannerQueue, (id) => !mis || mis.getObjectiveState(id) === 'activo');
     if (!next) return;
-    this.objBannerBusy = true;
-    const act = ACT_TITLE.exec(next.title)?.[1];
-    const label = next.kind === 'act' ? (next.kicker ?? '') : t(`hud.objective.banner.${next.kind}`);
+    this.objBanner = next;
+    this.objBannerAt = performance.now();
+    if (next.kind === 'completed') this.game.audio?.objectiveDone?.();
+    else if (next.kind !== 'failed' && next.goals.length) this.game.audio?.objectiveNew?.();
     this.objBannerEl.className = next.kind;
-    (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
-    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = splitGoalTitle(next.title).goal;
+    this.renderObjectiveBanner(next);
     void this.objBannerEl.offsetWidth;
     this.objBannerEl.classList.add('show');
+  }
+
+  private renderObjectiveBanner({ kind, act, goals }: Banner): void {
+    const part = (cls: string): HTMLElement => this.objBannerEl.querySelector(`.${cls}`) as HTMLElement;
+    const count = goals.length;
+    const goalKind = kind === 'act' ? 'new' : kind;
+    const label = t(`hud.objective.banner.${goalKind}${count > 1 ? 'Many' : ''}`, { count });
+    const acts = new Set(goals.map((title) => ACT_TITLE.exec(title)?.[1]));
+    const [goalAct] = acts.size === 1 ? acts : [];
+    const names = goals.map((title) => splitGoalTitle(title).goal);
+    // One goal alone is the plaque's own title; several, or those of an act, are listed under it.
+    const listed = act || count > 1 ? names : [];
+    part('k').textContent = act ? act.kicker : goalAct ? `${label} · ${goalAct}` : label;
+    part('t').textContent = act ? act.title : count > 1 ? '' : (names[0] ?? '');
+    part('n').textContent = act && count ? label : '';
+    part('l').innerHTML =
+      listed
+        .slice(0, BANNER_GOALS)
+        .map((name) => `<li>${escapeHtml(name)}</li>`)
+        .join('') +
+      (count > BANNER_GOALS && listed.length
+        ? `<li class="more">${t('hud.objectives.others', { count: count - BANNER_GOALS })}</li>`
+        : '');
+    this.objBannerEl.style.animationDuration = `${bannerSeconds({ kind, act, goals })}s`;
     this.toastsEl.classList.add('below-banner');
     this.toastsEl.style.setProperty(
       '--toasts-below-banner',
@@ -1464,6 +1514,9 @@ export class HUD {
   openObjectives(atStart = false): void {
     if (!this.game.mission || this.game.getPaused() || this.hasBlockingOverlay()) return;
     this.objTrackerEl.classList.remove('fresh');
+    // The list says it all: nothing read here is announced again afterwards.
+    this.objBannerQueue.length = 0;
+    this.hideObjectiveBanner();
     (this.objPanelEl.querySelector('.obj-mission') as HTMLElement).textContent = this.game.mission.def.title;
     (this.objPanelEl.querySelector('.obj-foot p') as HTMLElement).textContent = t('hud.objectives.hint', {
       key: this.objectivesKey(),
