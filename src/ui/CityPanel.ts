@@ -79,6 +79,15 @@ function bondsRow(city: City): string {
 
 /** What the player should do now: the worst need first, then room, then who is on the way. */
 function advice(city: City, food: number, names: Record<string, string>): string {
+  const ruin = city.hardship?.ruinIn() ?? null;
+  const seconds = (left: number) => Math.ceil(left / ARRIVAL_STEP) * ARRIVAL_STEP;
+  if (ruin !== null) return t('city.advice.ruin', { seconds: seconds(ruin) });
+  const hardship = city.hardship?.countdown();
+  if (hardship) {
+    const need = hardship.need === 'water' ? 'water' : 'food';
+    if (hardship.left <= 0) return t(`city.advice.leaving.${need}`);
+    return t(`city.advice.leavingIn.${need}`, { seconds: seconds(hardship.left) });
+  }
   const worst = [...city.needs].sort((a, b) => a.met - b.met)[0];
   if (worst && worst.met < 1) {
     if (worst.id === 'water' && city.dry()) return t('city.advice.waterDry');
@@ -157,6 +166,8 @@ export class CityPanel {
     const homes = city.homes.def.levels
       .map((level, i) => `<span title="${escapeHtml(level.name)}">${level.icon} ${census[i]}</span>`)
       .join('');
+    const empty = city.homes.empty();
+    const vacant = empty ? `<span class="need bad" title="${t('city.homes.empty')}">🚪 <b>${empty}</b></span>` : '';
     const goods = city.def.workshops
       .map((w) => {
         const name = escapeHtml(mission?.def.goodNames?.[w.good] ?? w.good);
@@ -166,7 +177,7 @@ export class CityPanel {
     const html =
       `<h4><span>${t('city.title')}</span><span>${t('city.families', { count: city.families() })}</span></h4>` +
       `<div class="mood" title="${t('city.moodTip')}"><span>${t('city.mood')}</span><div class="bar"><i style="width:${mood}%"></i></div><b>${mood}</b></div>` +
-      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div>${bondsRow(city)}${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {})}</div>`;
+      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}${vacant}</div><div class="row goods">${goods}</div>${bondsRow(city)}${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {})}</div>`;
     if (html === this.shown) return;
     this.shown = html;
     this.el.classList.toggle('bad', mood < 40);

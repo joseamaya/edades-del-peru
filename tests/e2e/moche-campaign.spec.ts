@@ -352,3 +352,29 @@ test('m3 build cards and placement wait for their materials', async ({ page }) =
   expect(out.rich.disabled).toBe(false);
   expect(out.rich.placing).toBe(true);
 });
+
+test('m3 hunger warns in the panel, empties the city and says why it was lost', async ({ page }) => {
+  await page.goto('/?mission=m3_moche_recuay&seed=400&fog=0&low=1&noloop=1&intro=0');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/i }).click({ timeout: 30_000 });
+  await page.waitForFunction(() => !!(window as unknown as { game?: any }).game?.mission?.city, null, {
+    timeout: 30_000,
+  });
+  const starve = (seconds: number) =>
+    page.evaluate((secs) => {
+      const g = (window as unknown as { game: any }).game;
+      g.loop.stop();
+      if (g.getPaused()) g.togglePause();
+      g.mission.city.active = true;
+      for (let i = 0; i < secs * 30 && !g.mission.ended; i++) {
+        g.players[0].resources.food = 0;
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(1 / 30, i / 30);
+      }
+    }, seconds);
+  await starve(20);
+  await expect(page.locator('#ed-city .advice')).toContainText('Sin comida, las familias se irán');
+  await starve(60);
+  await expect(page.locator('#ed-city .homes')).toContainText('🚪');
+  await starve(140);
+  await expect(page.locator('.ed-overlay')).toContainText('Las casas han quedado vacías');
+});

@@ -283,14 +283,71 @@ describe('Moche, the living city', () => {
     expect(mission.city!.wellbeing).toBeGreaterThan(95);
     expect(workers()).toBeGreaterThan(before);
     expect(3000 - game.players[0].resources.food).toBeCloseTo(4 * MOCHE.city!.foodPerFamily * 120, 0);
-    // No water, no food: the mood falls and people leave, but never the last crew.
+    // Without vessels nobody leaves: only hunger and thirst empty the city.
+    expect(mission.city!.homes.empty()).toBe(0);
+  });
+
+  it('warns of hunger, stops the workshops, empties the dwellings one by one and in the end loses the city', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    wakeCity(game, mission);
+    build(game, BuildingKind.HOUSE, 4);
+    build(game, BuildingKind.SMELTER, 1);
+    const { grace, every, collapse } = MOCHE.city!.hardship!;
+    const city = mission.city!;
+    const res = game.players[0].resources;
+    Object.assign(res, plenty());
+    tick(mission, 5);
+    res.food = 0;
+    tick(mission, 10);
+    expect(city.workshopAt(BuildingKind.SMELTER)!.idle).toBe('hungry');
+    expect(city.hardship!.countdown()!.left).toBeLessThan(grace.food!);
+    expect(city.homes.empty(), 'the warning comes before anybody leaves').toBe(0);
+    tick(mission, grace.food! + every);
+    expect(city.homes.empty()).toBeGreaterThanOrEqual(1);
+    expect(city.homes.inhabited()).toBeGreaterThan(0);
+    // It travels in the save.
+    const other = new Mission(stubGame(), MOCHE, () => {});
+    (other as any).game.buildings = game.buildings;
+    other.start();
+    other.applySave(JSON.parse(JSON.stringify(mission.toSave())));
+    expect(other.city!.homes.empty()).toBe(city.homes.empty());
+    expect(other.city!.hardship!.suffering()).toBe('food');
+    // Handfuls that reach an empty store do not stop the hunger.
+    const gone = city.homes.empty();
+    for (let i = 0; i < 40; i++) {
+      res.food = i % 10 === 0 ? 1 : 0;
+      tick(mission);
+    }
+    expect(city.homes.empty()).toBeGreaterThan(gone);
+    // Food in time brings the families back, one house after another.
+    res.food = 5000;
+    tick(mission, MOCHE.city!.homes.every + 20);
+    expect(city.homes.empty()).toBe(0);
+    expect(mission.ended).toBe(false);
+    // Hunger that lasts empties the city, and an empty city is lost.
+    res.food = 0;
+    tick(mission, grace.food! + every * 6);
+    expect(city.homes.inhabited()).toBe(0);
+    expect(city.families()).toBe(0);
+    expect(mission.ended).toBe(false);
+    tick(mission, collapse + 5);
+    expect(mission.ended).toBe(true);
+    expect(mission.won).toBe(false);
+    expect(mission.lostTo).toBe(MOCHE.city!.hardship!.defeat);
+  });
+
+  it('bears a gate shut for the El Niño rain without losing a family', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    wakeCity(game, mission);
+    build(game, BuildingKind.HOUSE, 2);
+    Object.assign(game.players[0].resources, plenty());
     game.toggleCanal();
-    game.players[0].resources.food = 0;
-    for (const u of enemies(game)) u.dead = true;
-    tick(mission, 1200);
-    expect(mission.city!.wellbeing).toBeLessThan(5);
-    expect(workers()).toBe(6);
-    expect(mission.ended, 'a neglected city does not lose the mission').toBe(false);
+    tick(mission, 180);
+    expect(mission.city!.homes.empty()).toBe(0);
+    tick(mission, 120);
+    expect(mission.city!.homes.empty()).toBeGreaterThan(0);
   });
 
   it('improves the dwellings by what they have around them, and lets them fall back', () => {

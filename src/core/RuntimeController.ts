@@ -118,7 +118,7 @@ export class RuntimeController {
     const mis = this.game.mission?.def;
     if (mis) {
       if (win) this.game.hud.saveCampaignProgress(mis.id);
-      this.game.hud.showVictory(win, mis.victory, mis.defeat);
+      this.game.hud.showVictory(win, mis.victory, this.game.mission?.lostTo ?? mis.defeat);
     } else {
       this.game.hud.showVictory(win);
     }

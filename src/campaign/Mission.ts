@@ -413,6 +413,10 @@ export class Mission {
     this.timer += dt;
     this.updateHoldTimers(dt);
     this.city?.update(dt);
+    if (this.city?.hardship?.fallen()) {
+      this.lostTo = this.city.hardship.def.defeat;
+      return this.defeat();
+    }
     this.updateFires(dt);
     this.battleGroups.update(dt);
     this.evalObjectives();
@@ -1405,6 +1409,9 @@ export class Mission {
     this.staying = !!this.city?.active && !this.city.def.abandoned && this.won === true;
     return this.staying;
   }
+
+  /** Why the mission was lost, when it has words of its own for the end screen. */
+  lostTo: string | null = null;
 
   private defeat(text?: string): void {
     if (this.ended) return;

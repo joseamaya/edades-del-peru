@@ -202,6 +202,16 @@ const MOCHE_CITY: CityDef = {
   },
   growth: { min: 60, every: 50, maxWorkers: 18 },
   decline: { below: 25, every: 45, minWorkers: 6 },
+  // Bawden reads the droughts and floods of c. 560-600 as a time when leaders could not feed their people; that the
+  // city empties house by house, and every time here, are game rules (docs/historia/campanas/moche_recuay.md). The
+  // water lasts longer than the El Niño rain, so shutting the gate against it drives nobody away.
+  hardship: {
+    grace: { food: 45, water: 240 },
+    every: 18,
+    collapse: 60,
+    defeat:
+      'Las casas han quedado vacías: sin comida ni agua, las familias buscaron otro lugar donde vivir. En la historia, la ciudad de las huacas siguió en pie después de las grandes lluvias.',
+  },
   route: {
     from: objectiveAt(MOCHE_FERIA),
     to: objectiveAt(MOCHE_PUESTO),

@@ -6,6 +6,7 @@ import { distance2D } from '../util/math';
 import { CityHomes, type CityHomesDef } from './CityHomes';
 import type { MissionContext } from './MissionContext';
 import { CityProvinces, type CityProvincesDef } from './CityProvinces';
+import { CityHardship, type CityHardshipDef } from './CityHardship';
 import type { GoodBasket, MissionPoint } from './types';
 import { t } from '../i18n';
 
@@ -102,6 +103,8 @@ export interface CityDef {
   /** Content families bring new hands; neglected ones leave. */
   growth: { min: number; every: number; maxWorkers: number };
   decline: { below: number; every: number; minWorkers: number };
+  /** What hunger and thirst do to the city; without it they only lower the wellbeing. */
+  hardship?: CityHardshipDef;
   /** Caravans standing at either market go back and forth on their own and barter this good. */
   route?: {
     from: MissionPoint;
@@ -145,8 +148,8 @@ export interface CityWorkshopState {
   paused: boolean;
   /** How fast it works with the families living near it: 1 with none. */
   pace: number;
-  /** Why it is idle: the resource it lacks, another workshop's piece, a full store, or the player's own order. */
-  idle: keyof Resources | 'full' | 'paused' | { good: string } | null;
+  /** Why it is idle: the resource it lacks, another workshop's piece, a full store, hungry hands, or the player's own order. */
+  idle: keyof Resources | 'full' | 'paused' | 'hungry' | { good: string } | null;
 }
 
 /** The group on its way or at the centre, as the panel tells it. */
@@ -195,6 +198,7 @@ export class City {
   readonly homes: CityHomes;
   /** The provincial centres, in the missions whose city keeps some. */
   readonly provinces: CityProvinces | null;
+  readonly hardship: CityHardship | null;
   active = false;
   wellbeing = START_WELLBEING;
   needs: CityNeed[] = [];
@@ -245,6 +249,15 @@ export class City {
       ? new CityProvinces(game, def.provinces, {
           stockOf: (good) => this.stockOf(good),
           spend: (basket) => this.spend(basket),
+        })
+      : null;
+    this.hardship = def.hardship
+      ? new CityHardship(def.hardship, {
+          inhabited: () => this.homes.inhabited(),
+          dwellings: () => this.homes.census().reduce((a, b) => a + b, this.homes.empty()),
+          vacate: () => this.vacate(),
+          warn: (need, seconds) =>
+            game.hud.showToast(t(need === 'water' ? 'city.toast.thirst' : 'city.toast.hunger', { seconds }), 'warning'),
         })
       : null;
   }
@@ -311,9 +324,16 @@ export class City {
       this.fillLarder();
     }
     this.updateNeeds(dt);
+    this.hardship?.update(dt, this.needs);
     const met = (id: CityNeedId) => (this.needs.find((n) => n.id === id)?.met ?? 0) >= 1;
     const fed = this.def.larder ? met('sea') && met('valley') : met('food');
-    this.homes.update(dt, { fed, household: met('household'), running: this.canalRuns(), dry: this.dry() });
+    this.homes.update(dt, {
+      fed,
+      household: met('household'),
+      running: this.canalRuns(),
+      dry: this.dry(),
+      leaving: !!this.hardship?.suffering(),
+    });
     this.updateWorkshops(dt);
     this.updatePeople(dt);
     this.updateGuards(dt);
@@ -361,7 +381,9 @@ export class City {
     const families = this.families();
     const water = this.canalRuns() ? (this.game.runtime.canalShare?.() ?? 1) : 0;
     const eaten = families * this.def.foodPerFamily * dt;
-    const fed = eaten <= 0 ? 1 : Math.min(1, p.resources.food / eaten);
+    // Nobody eats in a city that hunger emptied, but nobody comes back to an empty store either.
+    const deserted = families === 0 && this.homes.empty() > 0;
+    const fed = deserted ? Math.min(1, p.resources.food) : eaten <= 0 ? 1 : Math.min(1, p.resources.food / eaten);
     p.resources.food = Math.max(0, p.resources.food - eaten);
     const needs: CityNeed[] = [
       ...(!this.def.drains || this.done(this.def.drains) ? [{ id: 'water', met: water } as const] : []),
@@ -395,6 +417,12 @@ export class City {
         continue;
       }
       if (this.paused.has(w.good)) continue;
+      // The artisans eat what others grow: a piece in hand waits until there is food again.
+      if (this.hardship?.isMissing('food')) {
+        this.idleReason.set(w.good, 'hungry');
+        continue;
+      }
+      if (this.idleReason.get(w.good) === 'hungry') this.idleReason.set(w.good, null);
       let progress = this.inHand.get(w.good);
       if (progress === undefined) {
         const costs = Object.entries(w.cost) as [keyof Resources, number][];
@@ -440,13 +468,24 @@ export class City {
     const neglected = this.wellbeing < decline.below;
     if (neglected && !this.warned) this.game.hud.showToast(t('city.toast.neglected'), 'warning');
     this.warned = neglected;
-    this.leaveTimer = neglected ? this.leaveTimer + dt : 0;
+    // Families driven away by hunger already leave one by one.
+    this.leaveTimer = neglected && !this.hardship?.suffering() ? this.leaveTimer + dt : 0;
     if (this.leaveTimer < decline.every) return;
     this.leaveTimer = 0;
+    if (this.loseWorker()) this.game.hud.showToast(t('city.toast.departure'), 'warning');
+  }
+
+  private loseWorker(): boolean {
     const workers = this.workers();
-    if (workers.length <= decline.minWorkers) return;
+    if (workers.length <= this.def.decline.minWorkers) return false;
     this.game.dismissUnit(workers[workers.length - 1]);
-    this.game.hud.showToast(t('city.toast.departure'), 'warning');
+    return true;
+  }
+
+  /** A dwelling is left empty, and one of its people stops working for the city. */
+  private vacate(): void {
+    if (!this.homes.vacate()) return;
+    this.game.hud.showToast(t(this.loseWorker() ? 'city.toast.vacatedWorker' : 'city.toast.vacated'), 'warning');
   }
 
   private updateGuards(dt: number): void {
@@ -620,6 +659,7 @@ export class City {
       guardTimers: [...this.guardTimers],
       routeTimer: this.routeTimer,
       homes: this.homes.toSave(),
+      ...(this.hardship ? { hardship: this.hardship.toSave() } : {}),
       ...(this.def.visitors ? { guests: { ...this.guests } } : {}),
       ...(this.provinces ? { provinces: this.provinces.toSave() } : {}),
       ...(this.def.larder
@@ -640,6 +680,7 @@ export class City {
     this.guardTimers = new Map(s.guardTimers);
     this.routeTimer = s.routeTimer;
     this.homes.applySave(s.homes ?? []);
+    if (s.hardship) this.hardship?.applySave(s.hardship);
     if (s.guests) this.guests = { ...s.guests };
     if (s.provinces) this.provinces?.applySave(s.provinces);
     if (s.larder) {
