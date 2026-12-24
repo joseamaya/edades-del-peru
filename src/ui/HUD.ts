@@ -784,7 +784,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-dialogue .pic:empty { display: none; }
   /* A phone held sideways: the act's plaque and the line that tells it share the height, neither over the other. */
   @media (max-height: 480px) {
-    #ed-obj-banner.act { top: 54px; min-width: 0; padding: 7px 22px 8px; }
+    #ed-obj-banner.act { top: 48px; min-width: 0; padding: 5px 22px 6px; }
     #ed-obj-banner.act .k { font-size: 10px; letter-spacing: 1.5px; white-space: nowrap; }
     #ed-obj-banner.act .t { margin-top: 2px; font-size: 17px; line-height: 1.15; }
     #ed-dialogue .txt { font-size: 13px; line-height: 1.35; }
@@ -2918,7 +2918,6 @@ export class HUD {
     return parts.join(' · ');
   }
 
-  /** What keeps a living city's workshop idle. */
   /** Redraws a dwelling's card when its level, its needs or a tenth of its progress changes. */
   private homeSignature(b: Building): string {
     const home = this.game.mission?.city?.homes.stateOf(b);
@@ -2954,10 +2953,11 @@ export class HUD {
     this.placementHint ??= this.el('div', 'ed-place-hint', this.root);
     const line = (ok: boolean, text: string) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${text}</div>`;
     const water = homes.nearWater(x, z);
+    const dry = homes.def.waterReach === undefined ? 'city.home.site.noRiver' : 'city.home.site.noWater';
     const workshop = homes.nearWorkshop(x, z);
     const fire = homes.nearFire(x, z);
     const html =
-      line(water, t(water ? 'city.home.site.water' : 'city.home.site.noWater')) +
+      line(water, t(water ? 'city.home.site.water' : dry)) +
       line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop')) +
       (homes.def.fireReach ? line(fire, t(fire ? 'city.home.site.fire' : 'city.home.site.noFire')) : '');
     if (this.placementHint.innerHTML !== html) this.placementHint.innerHTML = html;
@@ -2973,9 +2973,17 @@ export class HUD {
     this.placementHint = null;
   }
 
+  /** What keeps a living city's workshop idle. */
   private workshopStatus(idle: NonNullable<CityWorkshopState['idle']>): string {
     if (idle === 'paused' || idle === 'full') return t(`city.workshop.${idle}`);
+    if (typeof idle === 'object') return t('city.workshop.short', { resource: this.goodName(idle.good).toLowerCase() });
     return t('city.workshop.short', { resource: this.game.resourceInfo(idle).name.toLowerCase() });
+  }
+
+  /** What a piece takes: other workshops' pieces first, then materials. */
+  private workshopCost(work: CityWorkshopState['def']): string {
+    const pieces = Object.entries(work.uses ?? {}).map(([good, n]) => `${n} ${this.goodName(good).toLowerCase()}`);
+    return [...pieces, ...(Object.keys(work.cost).length ? [this.costText(work.cost)] : [])].join(' · ');
   }
 
   /** Update the bottom panel progress bars in place (without recreating nodes). */
@@ -3372,7 +3380,7 @@ export class HUD {
       const card = this.addCard(
         work.icon,
         `${this.goodName(work.good)} · ${shop.stock}/${work.cap}`,
-        shop.idle ? this.workshopStatus(shop.idle) : this.costText(work.cost),
+        shop.idle ? this.workshopStatus(shop.idle) : this.workshopCost(work),
         () => this.game.mission?.city?.toggleWorkshop(work.good),
         { progress: shop.progress, hotkey: null, cat: 'econ', title: t('city.workshop.tip') },
       );
@@ -4765,7 +4773,7 @@ export class HUD {
     if (this.updateAcc > 0.15) {
       this.updateAcc = 0;
       this.refreshTopBar();
-      this.cityPanel.refresh(this.game.mission, this.isMissionCardOpen());
+      this.cityPanel.refresh(this.game.mission, this.game.players[0]?.resources.food ?? 0, this.isMissionCardOpen());
       const idle = this.game.idleWorkerIds().length;
       this.idleEl.querySelector('.idle-val')!.textContent = String(idle);
       this.idleEl.classList.toggle('none', idle === 0);

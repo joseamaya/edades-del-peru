@@ -17,7 +17,9 @@ function needWords(city: City, id: CityNeedId): CityNeedWords {
   );
 }
 
-function homesAdvice(need: HomePlaceNeed, count: number): string {
+function homesAdvice(city: City, need: HomePlaceNeed, count: number): string {
+  // Where the canal is a drain, the dwellings drink from the rivers.
+  if (need === 'water' && city.homes.def.waterReach === undefined) return t('city.advice.homes.river', { count });
   return t(`city.advice.homes.${need}`, { count });
 }
 /** Below this share a need reads as failing, not as merely tight. */
@@ -49,20 +51,52 @@ export const CITY_PANEL_CSS = `
 `;
 
 /** What the player should do now: the worst need first, then room, then who is on the way. */
-function advice(city: City): string {
+function advice(city: City, food: number, names: Record<string, string>): string {
   const worst = [...city.needs].sort((a, b) => a.met - b.met)[0];
   if (worst && worst.met < 1) {
     if (worst.id === 'water' && city.dry()) return t('city.advice.waterDry');
     if (worst.id === 'water' && worst.met > 0) return t('city.advice.waterShared');
     return needWords(city, worst.id).advice;
   }
+  const guests = city.visitors();
+  if (guests && guests.phase !== 'staying') {
+    const short = Object.entries(guests.goods).find(([good, n]) => city.stockOf(good) < n);
+    if (short)
+      return t('city.advice.guestsGoods', {
+        people: guests.people,
+        count: short[1],
+        good: names[short[0]] ?? short[0],
+      });
+    if (food < guests.food) return t('city.advice.guestsFood', { people: guests.people, food: guests.food });
+  }
   if (city.crowded()) return t('city.advice.crowded');
   const held = city.homes.heldBack();
-  if (held?.need === 'water') return homesAdvice('water', held.count);
+  if (held?.need === 'water') return homesAdvice(city, 'water', held.count);
   const soon = city.arrivalIn();
   if (soon !== null) return t('city.advice.arrival', { seconds: Math.ceil(soon / ARRIVAL_STEP) * ARRIVAL_STEP });
-  if (held) return homesAdvice(held.need, held.count);
+  if (held) return homesAdvice(city, held.need, held.count);
   return t('city.advice.content');
+}
+
+/** The visitors: who comes, when, what receiving them takes and how well known the centre is. */
+function visitorsRow(city: City, food: number): string {
+  const guests = city.visitors();
+  const def = city.def.visitors;
+  if (!guests || !def) return '';
+  const icon = (good: string) => city.def.workshops.find((w) => w.good === good)?.icon ?? '';
+  const mark = (ok: boolean, text: string) => `<span class="need ${ok ? 'ok' : 'tight'}"><b>${text}</b></span>`;
+  const takes =
+    guests.phase === 'staying'
+      ? ''
+      : mark(food >= guests.food, `🌽 ${guests.food}`) +
+        Object.entries(guests.goods)
+          .map(([good, n]) => mark(city.stockOf(good) >= n, `${icon(good)} ${n}`))
+          .join('');
+  const seconds = Math.ceil(guests.left / ARRIVAL_STEP) * ARRIVAL_STEP;
+  return (
+    `<div class="row goods guests" title="${t('city.guests.tip')}"><span>${def.icon} ${t(`city.guests.${guests.phase}`, { people: guests.people, seconds })}</span>` +
+    `${takes}<span>${t('city.guests.renown', { renown: guests.renown })}</span></div>`
+  );
 }
 
 /** The living city at a glance: its families, how they live, what they lack and what the workshops hold. */
@@ -76,7 +110,7 @@ export class CityPanel {
     root.appendChild(this.el);
   }
 
-  refresh(mission: Mission | null, hidden: boolean): void {
+  refresh(mission: Mission | null, food: number, hidden: boolean): void {
     const city = mission?.city;
     const show = !!city?.active && !hidden;
     this.el.style.display = show ? '' : 'none';
@@ -103,7 +137,7 @@ export class CityPanel {
     const html =
       `<h4><span>${t('city.title')}</span><span>${t('city.families', { count: city.families() })}</span></h4>` +
       `<div class="mood" title="${t('city.moodTip')}"><span>${t('city.mood')}</span><div class="bar"><i style="width:${mood}%"></i></div><b>${mood}</b></div>` +
-      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div><div class="advice">${advice(city)}</div>`;
+      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div>${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {})}</div>`;
     if (html === this.shown) return;
     this.shown = html;
     this.el.classList.toggle('bad', mood < 40);

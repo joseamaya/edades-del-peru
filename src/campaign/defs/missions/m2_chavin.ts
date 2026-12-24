@@ -1,4 +1,5 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import type { CityDef } from '../../City';
 import type { MissionDef } from '../../types';
 import {
   CHAVIN_GALLERY,
@@ -74,6 +75,122 @@ function chavinWorkTurn(materials: { stone?: number; wood?: number }) {
     consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL, materials },
   } as const;
 }
+
+/** Where the community moves to: the bank of the Wacheqsa north of the terrace, whose dwellings were dug. */
+const CHAVIN_RIVERSIDE = { dx: chavinLength(112), dz: chavinLength(72) } as const;
+/** Metres from a river's course that its water serves. */
+const CHAVIN_BANK = 44;
+
+const CHAVIN_CITY_GOODS = { cuencos: 3, llamas: 2 } as const;
+const CHAVIN_OFFERING = { adornos: 3 } as const;
+const CHAVIN_CITY_FAMILIES = 14;
+const CHAVIN_CITY_WELLBEING = 60;
+const CHAVIN_PATIO_GROUPS = 3;
+/** Groups received: the first, those before the great pilgrimage, and all of them by the apogee. */
+const CHAVIN_GROUPS = { first: 1, pilgrimage: 3, apogee: 5 } as const;
+
+const CHAVIN_CANE_HOUSE = { type: 'house_chavin_cane', scale: 1 } as const;
+
+/**
+ * The living city (`City`): country people moved in around the centre to provide for it and its visitors (Burger
+ * 2019). They raise llamas, make the bowls of the feasts and carve bone and shell. How often visitors come, what
+ * they eat and what they leave are game numbers (docs/historia/campanas/chavin.md).
+ */
+const CHAVIN_CITY: CityDef = {
+  startsAfter: 'a1_monticulo',
+  // The Wacheqsa sector went from cane and mud on low stone footings to the craftsmen's «Cuartos de piedra» (Mesía
+  // Montenegro 2023), and La Banda had rooms about a stone patio (Rosenfeld 2023). Families per dwelling: the game's.
+  homes: {
+    levels: [
+      { name: 'Casa de barro y cañas', icon: '🛖', families: 1, population: 5, needs: [], model: CHAVIN_CANE_HOUSE },
+      {
+        name: 'Cuarto de piedra',
+        icon: '🏠',
+        families: 2,
+        population: 7,
+        needs: ['water', 'food'],
+        model: { type: 'house_chavin_stone', scale: 1 },
+      },
+      {
+        name: 'Conjunto con patio',
+        icon: '🏘️',
+        families: 3,
+        population: 9,
+        needs: ['water', 'food', 'household', 'workshop'],
+        model: { type: 'house_chavin_patio', scale: 1 },
+      },
+    ],
+    // No `waterReach`: the canal only drains the terrace. That it also brought drinking water is a hypothesis, so
+    // the families drink from the Wacheqsa and the Mosna.
+    springs: [
+      ...[0.28, 0.38, 0.48, 0.58, 0.68].map((x) => ({
+        at: { dx: x * CHAVIN_MAP_SIZE, dz: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE },
+        radius: CHAVIN_BANK,
+      })),
+      ...[0.3, 0.4, 0.5, 0.6].map((z) => ({
+        at: { dx: CHAVIN_MOSNA_X * CHAVIN_MAP_SIZE, dz: z * CHAVIN_MAP_SIZE },
+        radius: CHAVIN_BANK,
+      })),
+    ],
+    workshopReach: 34,
+    every: 40,
+    patience: 90,
+    handsPace: 0.04,
+    handsMax: 0.5,
+  },
+  foodPerFamily: 0.07,
+  household: { good: 'cuencos', lasts: 420, after: 'a3_bienes' },
+  workshops: [
+    // The bones show the turn from deer hunting to llama herding (Miller and Burger 1995); the food is the
+    // herders'.
+    { good: 'llamas', building: BuildingKind.INSTITUTE, time: 26, cost: { food: 12 }, cap: 6, icon: '🦙' },
+    { good: 'cuencos', building: BuildingKind.SAWMILL, time: 16, cost: { wood: 6 }, cap: 10, icon: '🥣' },
+    // Camelid bone and the sea shell the visitors bring (Rosenfeld 2023).
+    {
+      good: 'adornos',
+      building: BuildingKind.SMELTER,
+      time: 24,
+      cost: { silver: 8 },
+      uses: { llamas: 1 },
+      cap: 5,
+      icon: '📿',
+    },
+  ],
+  growth: { min: 60, every: 50, maxWorkers: 16 },
+  decline: { below: 30, every: 45, minWorkers: 6 },
+  drains: 'a2_canal',
+  // The Wacheqsa midden kept the remains of meals too large for one family: many bowls, and camelid bone (Mesía
+  // Montenegro 2023).
+  visitors: {
+    stages: [
+      { after: 'a3_plaza', people: 6 },
+      { after: 'a3_portada', people: 9 },
+      { after: 'a4_edificio_a', people: 12 },
+    ],
+    until: 'a4_mantenimiento',
+    every: 70,
+    patience: 75,
+    stay: 25,
+    foodEach: 5,
+    serves: { cuencos: 3, llamas: 6 },
+    gives: { silver: 3 },
+    exchange: { building: BuildingKind.MARKET, bonus: 0.5 },
+    icon: '🧳',
+  },
+  words: {
+    water: {
+      icon: '🌧️',
+      label: 'Drenaje',
+      advice: 'El agua de lluvia se estanca en la terraza: abre la compuerta de drenaje.',
+    },
+    food: { icon: '🥔', label: 'Comida', advice: 'Las familias pasan hambre: manda más obreros a las chacras.' },
+    household: {
+      icon: '🥣',
+      label: 'Cuencos',
+      advice: 'Faltan cuencos en las casas: la alfarería necesita leña.',
+    },
+  },
+};
 
 export const m2Chavin: MissionDef = {
   id: 'm2_chavin',
@@ -159,8 +276,8 @@ export const m2Chavin: MissionDef = {
     {
       kicker: 'TU OBRA',
       title: 'Un centro que crece por etapas',
-      text: 'Reúne piedra, madera y alimentos en el Depósito y levanta cada etapa desde su ficha de obra: montículo, plataformas, plazas y galerías. La secuencia es arqueológica; las cantidades y los turnos son del juego.',
-      seconds: 12,
+      text: 'Levanta el templo por etapas y la comunidad que lo sostiene: casas junto al río, chacras, corrales y talleres. Cuando lleguen los visitantes, habrá que darles de comer. La secuencia es arqueológica; las cantidades son del juego.',
+      seconds: 13,
       source: 'docs/historia/campanas/chavin.md',
       image: 'media/chavin/cine-plaza.webp',
       motion: 'pan-left',
@@ -261,8 +378,39 @@ export const m2Chavin: MissionDef = {
   // Chavín is a builder's mission: a bigger crew shortens its long hold turns.
   crewSpeed: true,
   startingResources: { food: 180, wood: 140, silver: 0, stone: 0 },
-  // The community builds dwellings, the Depósito, chacras and, late, the pilgrims' fair. No army.
-  allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM, BuildingKind.MARKET],
+  // Dwellings, the Depósito, chacras, the three workshops and, late, the place for the exchange. No army.
+  allowedBuildings: [
+    BuildingKind.HOUSE,
+    BuildingKind.MILL,
+    BuildingKind.FARM,
+    BuildingKind.SAWMILL,
+    BuildingKind.INSTITUTE,
+    BuildingKind.SMELTER,
+    BuildingKind.MARKET,
+  ],
+  buildingUnlocks: {
+    [BuildingKind.SAWMILL]: 'a3_bienes',
+    [BuildingKind.INSTITUTE]: 'a3_bienes',
+    [BuildingKind.SMELTER]: 'a3_visitantes',
+    [BuildingKind.MARKET]: 'a4_mercado',
+  },
+  // Food for the newcomers; timber is for building, chacras included, so an empty store can still be filled. No
+  // workshop costs the visitors' shells to raise.
+  unitCosts: { [UnitKind.WORKER]: { food: 50 } },
+  buildingCosts: {
+    [BuildingKind.FARM]: { wood: 50 },
+    [BuildingKind.SAWMILL]: { wood: 50 },
+    [BuildingKind.INSTITUTE]: { wood: 30, stone: 40 },
+    [BuildingKind.SMELTER]: { wood: 40, stone: 30 },
+  },
+  buildingModels: {
+    [BuildingKind.HOUSE]: CHAVIN_CANE_HOUSE,
+    [BuildingKind.SAWMILL]: { type: 'sawmill_chavin', scale: 1 },
+    [BuildingKind.INSTITUTE]: { type: 'institute_chavin', scale: 1 },
+    [BuildingKind.SMELTER]: { type: 'smelter_chavin', scale: 1 },
+  },
+  goodNames: { llamas: 'Llamas', cuencos: 'Cuencos', adornos: 'Adornos de hueso y concha' },
+  city: CHAVIN_CITY,
   allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT],
   // Stonework replaces the old «Peregrinaje al Lanzón» tech: the Lanzón is a gallery, not a technology.
   // The irrigation tech is excluded: the gate is the water mechanic, and it is not an irrigation canal.
@@ -271,6 +419,9 @@ export const m2Chavin: MissionDef = {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.CENTER]: ['food', 'wood'],
     [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
+    [BuildingKind.SAWMILL]: ['wood'],
+    [BuildingKind.INSTITUTE]: ['food'],
+    [BuildingKind.SMELTER]: ['stone'],
   },
   // The silver slot is the long-distance goods of the visitors (Spondylus, obsidian, fine pottery), never coin.
   resourceNames: { silver: 'Bienes exóticos' },
@@ -282,8 +433,17 @@ export const m2Chavin: MissionDef = {
     [BuildingKind.MARKET]: 'Ramadas de intercambio',
     // No Formative andenes are documented at Chavín: the field is a chacra on the valley floor.
     [BuildingKind.FARM]: 'Chacra',
+    [BuildingKind.SAWMILL]: 'Alfarería',
+    [BuildingKind.INSTITUTE]: 'Corral de llamas',
+    [BuildingKind.SMELTER]: 'Taller de hueso y concha',
   },
-  buildingIcons: { [BuildingKind.CENTER]: '🏘️', [BuildingKind.FARM]: '🌱' },
+  buildingIcons: {
+    [BuildingKind.CENTER]: '🏘️',
+    [BuildingKind.FARM]: '🌱',
+    [BuildingKind.SAWMILL]: '🥣',
+    [BuildingKind.INSTITUTE]: '🦙',
+    [BuildingKind.SMELTER]: '📿',
+  },
   // No Chavín office is known: the shared ritual-specialist model gets a neutral mission name.
   unitNames: { [UnitKind.PRIEST]: 'Especialista ritual' },
   start: {},
@@ -354,6 +514,27 @@ export const m2Chavin: MissionDef = {
       title: 'Acto II · Reúne materiales para las plataformas en U',
     },
     {
+      id: 'a2_chacras',
+      kind: 'build',
+      buildingKind: BuildingKind.FARM,
+      count: 2,
+      pos: { ref: 'player', dx: 0, dz: 0 },
+      radius: chavinLength(30),
+      hidden: true,
+      title: 'Acto II · Prepara dos chacras: dan de comer a las familias y a la cuadrilla',
+    },
+    {
+      id: 'a2_viviendas',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: 3,
+      newOnly: true,
+      pos: CHAVIN_RIVERSIDE,
+      radius: 40,
+      hidden: true,
+      title: 'Acto II · Levanta tres viviendas junto al río Wacheqsa: el agua cerca las mejora',
+    },
+    {
       id: 'a2_plataformas',
       kind: 'hold',
       pos: CHAVIN_TEMPLE_B_POINT,
@@ -385,16 +566,6 @@ export const m2Chavin: MissionDef = {
       title: 'Acto II · Despeja y ventila la galería con un obrero',
     },
     {
-      id: 'a2_chacras',
-      kind: 'build',
-      buildingKind: BuildingKind.FARM,
-      count: 2,
-      pos: { ref: 'player', dx: 0, dz: 0 },
-      radius: chavinLength(30),
-      hidden: true,
-      title: 'Acto II · Prepara dos chacras para alimentar a la cuadrilla',
-    },
-    {
       id: 'a2_consolidar',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
@@ -402,6 +573,7 @@ export const m2Chavin: MissionDef = {
       ...chavinWorkTurn({ stone: 60, wood: 30 }),
       unitKind: UnitKind.WORKER,
       hidden: true,
+      requiresAll: ['a2_viviendas', 'a2_chacras'],
       raisesPhase: 'consolidation',
       title: 'Acto II · Consolida las terrazas del conjunto',
     },
@@ -423,6 +595,15 @@ export const m2Chavin: MissionDef = {
       title: 'Acto III · Investiga la cantería en el Recinto comunal',
     },
     {
+      id: 'a3_bienes',
+      kind: 'city',
+      city: { goods: { ...CHAVIN_CITY_GOODS } },
+      pos: CHAVIN_RIVERSIDE,
+      radius: 40,
+      hidden: true,
+      title: 'Acto III · Levanta la alfarería y el corral: cuencos y llamas para recibir a los visitantes',
+    },
+    {
       id: 'a3_plaza',
       kind: 'hold',
       pos: { ref: 'site', dx: 0, dz: 0 },
@@ -440,17 +621,13 @@ export const m2Chavin: MissionDef = {
     },
     {
       id: 'a3_visitantes',
-      kind: 'hold',
+      kind: 'city',
+      city: { hosted: CHAVIN_GROUPS.first },
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: chavinLength(14),
-      time: 45,
-      unitKind: UnitKind.WORKER,
-      consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL },
       hidden: true,
       requires: 'a3_plaza',
-      optional: true,
-      title: 'Acto III · Recibe a los primeros visitantes en la plaza',
-      reward: '2 caravanas para tu comunidad',
+      title: 'Acto III · Recibe al primer grupo de visitantes: comida, cuencos y llamas para el banquete',
     },
     {
       id: 'a3_portada',
@@ -491,15 +668,17 @@ export const m2Chavin: MissionDef = {
     },
     {
       id: 'a3_gran_peregrinacion',
-      kind: 'hold',
+      kind: 'city',
+      city: {
+        hosted: CHAVIN_GROUPS.pilgrimage,
+        families: CHAVIN_CITY_FAMILIES,
+        wellbeing: CHAVIN_CITY_WELLBEING,
+      },
       pos: { ref: 'site', dx: 0, dz: 0 },
       radius: chavinLength(14),
-      time: 60,
-      unitKind: UnitKind.WORKER,
-      consume: { resource: 'food', perSecond: 2, store: BuildingKind.MILL },
       hidden: true,
-      requiresAll: ['a3_lanzon', 'a3_agua_abrir'],
-      title: 'Acto III · Acoge la gran peregrinación en la plaza',
+      requiresAll: ['a3_lanzon', 'a3_agua_abrir', 'a3_visitantes'],
+      title: `Acto III · Que el centro sea conocido: ${CHAVIN_GROUPS.pilgrimage} grupos recibidos y ${CHAVIN_CITY_FAMILIES} familias, con bienestar de ${CHAVIN_CITY_WELLBEING}`,
     },
     // --- Act IV: apogee, pututos, exchange and maintenance (Black and White, Support) ---
     {
@@ -539,32 +718,33 @@ export const m2Chavin: MissionDef = {
     },
     {
       id: 'a4_feria',
-      kind: 'hold',
+      kind: 'city',
+      city: { hosted: CHAVIN_GROUPS.apogee },
       pos: { ref: 'site', dx: chavinLength(34), dz: chavinLength(10) },
       radius: chavinLength(16),
-      time: 20,
-      unitKind: UnitKind.WORKER,
-      minUnits: 2,
-      consume: { resource: 'food', perSecond: CHAVIN_CREW_FOOD, store: BuildingKind.MILL, materials: { wood: 30 } },
       hidden: true,
       requires: 'a4_mercado',
-      title: 'Acto IV · Intercambia bienes con los visitantes en las ramadas',
+      title: `Acto IV · Recibe ${CHAVIN_GROUPS.apogee} grupos en total: con las ramadas dejan más bienes`,
+    },
+    {
+      id: 'a4_patios',
+      kind: 'city',
+      city: { homes: { level: 2, count: CHAVIN_PATIO_GROUPS } },
+      pos: CHAVIN_RIVERSIDE,
+      radius: 40,
+      hidden: true,
+      title: `Acto IV · ${CHAVIN_PATIO_GROUPS} conjuntos con patio: viviendas con agua, comida, cuencos y un taller cerca`,
     },
     {
       id: 'a4_ofrenda',
       kind: 'deliver',
-      // The documented offerings are spondylus, obsidian and fine ceramics; the game's exchange
-      // goods stand for them. No literal silver offering is claimed.
-      resource: 'silver',
-      count: 40,
-      step: 40,
+      // The Galería de las Ofrendas held shell, bone and fine pottery; what was given and by whom is not known.
+      goods: { ...CHAVIN_OFFERING },
       heritageId: 'chavin_edificio_b',
       pos: CHAVIN_TEMPLE_B_POINT,
       radius: chavinLength(14),
       hidden: true,
-      optional: true,
-      title: 'Acto IV · Ofrenda bienes exóticos al templo',
-      reward: 'Solo historia: qué ofrendas llegaban al templo',
+      title: 'Acto IV · Ofrenda al templo adornos de hueso y concha: entrégalos en el Edificio B',
     },
     {
       id: 'a4_recorrido',
@@ -591,6 +771,8 @@ export const m2Chavin: MissionDef = {
       ...chavinWorkTurn({ stone: 30, wood: 15 }),
       unitKind: UnitKind.WORKER,
       hidden: true,
+      // The centre is at its height before it needs shoring up.
+      requiresAll: ['a4_pututos', 'a4_feria', 'a4_patios', 'a4_ofrenda'],
       raisesPhase: 'support',
       title: 'Acto IV · Refuerza el centro con muros de apoyo',
     },
@@ -656,7 +838,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Todo está en el Depósito. Selecciona el Edificio B y pulsa «Iniciar el montículo»; mantén a los obreros en la obra mientras dura el turno.',
+          text: 'Todo está en el Depósito. Es hora de levantar el primer montículo, piedra sobre piedra, entre todos.',
         },
       ],
     },
@@ -670,9 +852,12 @@ export const m2Chavin: MissionDef = {
           kicker: 'Acto II · Generaciones después',
           title: 'La expansión en U y el agua',
           image: 'media/chavin/intro-templo.webp',
-          text: 'Han pasado generaciones. El primer montículo crece: se le suman plataformas en U, se abren nuevas galerías y el agua de lluvia debe encauzarse.',
+          text: 'Han pasado generaciones. Familias del campo se mudan junto al montículo para servirlo, y el templo crece: plataformas en U, nuevas galerías y canales para el agua de lluvia.',
         },
         { type: 'objective', objectiveId: 'a1_galeria', state: 'activate', announce: false },
+        // The families eat from the day they move in: the chacras come with them.
+        { type: 'objective', objectiveId: 'a2_chacras', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_viviendas', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_acopio', state: 'activate', announce: true },
       ],
     },
@@ -687,12 +872,22 @@ export const m2Chavin: MissionDef = {
       ],
     },
     {
+      id: 't_a2_viviendas',
+      condition: { type: 'objective', objectiveId: 'a2_viviendas', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Las primeras casas junto al Wacheqsa son de barro y cañas sobre cimientos de piedra. Con los años, quienes viven bien las levantan enteras de piedra.',
+        },
+      ],
+    },
+    {
       id: 't_a2_acopio',
       condition: { type: 'objective', objectiveId: 'a2_acopio', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'Los materiales esperan. Selecciona el Edificio B y pulsa «Ampliar plataformas»; la cuadrilla debe mantenerse junto a la obra.',
+          text: 'Los materiales esperan. El montículo tendrá dos alas, una a cada lado, abiertas hacia donde sale el sol.',
         },
       ],
     },
@@ -703,7 +898,7 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'expansion' },
         {
           type: 'dialogue',
-          text: 'El conjunto se integra en U. Antes de seguir, el agua: abre la compuerta del canal de drenaje en el borde de la terraza.',
+          text: 'El conjunto se cierra en U. Antes de seguir, el agua: si la lluvia se queda en la terraza, los muros no aguantan.',
         },
         { type: 'objective', objectiveId: 'a2_canal', state: 'activate', announce: true },
       ],
@@ -715,10 +910,9 @@ export const m2Chavin: MissionDef = {
         { type: 'environment', event: 'wet_season' },
         {
           type: 'dialogue',
-          text: 'Con la compuerta abierta el agua de lluvia drena hacia el Mosna. Ahora despeja la galería y prepara chacras para la cuadrilla.',
+          text: 'El agua de lluvia corre bajo la terraza hacia el Mosna. Ahora falta que el aire entre en la galería.',
         },
         { type: 'objective', objectiveId: 'a2_galeria', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_chacras', state: 'activate', announce: true },
       ],
     },
     {
@@ -727,8 +921,9 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El aire corre otra vez por la galería y los ductos. La piedra, el agua y el interior del templo empiezan a formar un solo sistema.',
+          text: 'El aire corre otra vez por la galería y los ductos. La piedra, el agua y el interior del templo empiezan a formar un solo sistema. Antes de las plazas, los muros deben sostener todo lo levantado.',
         },
+        { type: 'objective', objectiveId: 'a2_consolidar', state: 'activate', announce: true },
       ],
     },
     {
@@ -737,9 +932,8 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las chacras dan comida a la cuadrilla. Consolida las terrazas: los muros deben sostener el conjunto antes de las plazas.',
+          text: 'Las chacras dan papa y quinua, y algo de maíz. Con ellas comen las familias que llegan.',
         },
-        { type: 'objective', objectiveId: 'a2_consolidar', state: 'activate', announce: true },
       ],
     },
     {
@@ -754,8 +948,19 @@ export const m2Chavin: MissionDef = {
           image: 'media/chavin/intro-nuevo.webp',
           text: 'Llegan las plazas y las grandes tallas. Su granito y su caliza vienen, probablemente, de fuentes más alejadas que la piedra de los muros. Acarrear esa piedra y abrir el interior del templo será la obra del acto.',
         },
+        { type: 'objective', objectiveId: 'a3_bienes', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_piedra_fina', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_canteria', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_bienes',
+      condition: { type: 'objective', objectiveId: 'a3_bienes', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Antes cazábamos venados; ahora criamos llamas, que cargan y dan carne. Con cuencos para muchos, la comunidad puede dar de comer a gente de fuera.',
+        },
       ],
     },
     {
@@ -764,14 +969,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los primeros visitantes llegan a la plaza. Traen conchas, obsidiana y cerámica fina; el centro empieza a ser conocido más allá del valle.',
-        },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.CARAVAN, count: 2 }],
-          pos: { ref: 'site', dx: chavinLength(14), dz: chavinLength(4) },
-          radius: chavinLength(8),
+          text: 'Los primeros visitantes comieron con nosotros. Dejan conchas del mar cálido y obsidiana de la sierra sur: en el patio del taller, el hueso y la concha se vuelven cuentas y tubos para el templo.',
         },
       ],
     },
@@ -791,7 +989,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los canteros saben cortar y pulir la piedra. Con materiales y técnica, la Plaza Circular puede empezar desde su ficha.',
+          text: 'Los canteros saben cortar y pulir la piedra. Con ella haremos una plaza redonda y hundida, frente al templo.',
         },
       ],
     },
@@ -805,7 +1003,7 @@ export const m2Chavin: MissionDef = {
           type: 'dialogue',
           text: 'La Plaza Circular Hundida organiza el acceso ritual. Su pavimento y sus gradas son parte de la planta documentada; su fecha exacta sigue en debate. La Portada del Edificio A espera su turno de obra, y los visitantes empiezan a llegar.',
         },
-        { type: 'objective', objectiveId: 'a3_visitantes', state: 'activate', announce: false },
+        { type: 'objective', objectiveId: 'a3_visitantes', state: 'activate', announce: true },
       ],
     },
     {
@@ -867,20 +1065,12 @@ export const m2Chavin: MissionDef = {
       id: 't_a3_gran_peregrinacion',
       condition: { type: 'objective', objectiveId: 'a3_gran_peregrinacion', state: 'completed' },
       effects: [
-        { type: 'resources', player: 0, amount: { silver: 120 } },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.CARAVAN, count: 4 }],
-          pos: { ref: 'site', dx: chavinLength(14), dz: chavinLength(4) },
-          radius: chavinLength(10),
-        },
         {
           type: 'act',
           kicker: 'Acto IV · El apogeo',
           title: 'El centro en uso',
           image: 'media/chavin/intro-declive.webp',
-          text: 'Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones y los especialistas rituales sostienen la vida ceremonial. Amplía las terrazas del Edificio A desde su ficha.',
+          text: 'Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones y los especialistas rituales sostienen la vida ceremonial. Alrededor viven ya cientos de familias; en el juego, unas pocas las representan.',
         },
       ],
     },
@@ -895,6 +1085,7 @@ export const m2Chavin: MissionDef = {
         },
         { type: 'objective', objectiveId: 'a4_pututos', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_mercado', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_patios', state: 'activate', announce: true },
       ],
     },
     {
@@ -903,7 +1094,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las ramadas de intercambio están listas. Lleva dos obreros con bienes del Depósito: el intercambio no es solo un edificio, es la circulación de visitantes y productos.',
+          text: 'Las ramadas de intercambio están listas. Los visitantes tienen dónde tender sus mantas y dejan más bienes.',
         },
         { type: 'objective', objectiveId: 'a4_feria', state: 'activate', announce: true },
       ],
@@ -917,9 +1108,9 @@ export const m2Chavin: MissionDef = {
           type: 'dialogue',
           text: 'El sonido de los pututos de caracola cruza la plaza. Las conchas de Strombus están documentadas en el sitio; el toque es una abstracción sonora del juego, no una ceremonia concreta.',
         },
-        { type: 'objective', objectiveId: 'a4_ofrenda', state: 'activate', announce: false },
+        { type: 'objective', objectiveId: 'a4_ofrenda', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate', announce: true },
-        // The final works never wait for the optional tour.
+        // The final works wait for the city at its height, never for the optional tour.
         { type: 'objective', objectiveId: 'a4_mantenimiento', state: 'activate', announce: true },
       ],
     },
@@ -931,14 +1122,6 @@ export const m2Chavin: MissionDef = {
           type: 'dialogue',
           text: 'Llegan bienes de lejos, como las conchas Spondylus y Strombus del mar cálido del norte, obsidiana de Quispisisa, en la sierra centro-sur, y cerámica de otras regiones, parte de ella hallada en la Galería de las Ofrendas. No hay un mercado ni una feria atestiguados: la forma del intercambio es una abstracción del juego.',
         },
-        { type: 'resources', player: 0, amount: { silver: 80, food: 100 } },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.CARAVAN, count: 3 }],
-          pos: { ref: 'site', dx: chavinLength(14), dz: chavinLength(4) },
-          radius: chavinLength(10),
-        },
       ],
     },
     {
@@ -947,7 +1130,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La ofrenda queda en el templo. Las ofrendas documentadas son bienes como spondylus, obsidiana y cerámica fina; los bienes de intercambio del juego las representan como abstracción, no como una ofrenda literal de plata.',
+          text: 'La ofrenda queda en el templo. En el patio de La Banda se hallaron cuentas, tubos y cucharas de hueso a medio hacer; que fueran para el templo es una interpretación de quienes lo excavaron.',
         },
       ],
     },

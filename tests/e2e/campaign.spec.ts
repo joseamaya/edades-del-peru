@@ -206,9 +206,13 @@ test('the chapter card freezes the mission clock and shows the full subtitle', a
   const justClosed = await page.evaluate(() => (window as unknown as { game: any }).game.mission?.timer ?? 0);
   expect(justClosed, 'the timer starts at 0:00 when the card closes').toBeLessThan(0.5);
   await expect(page.locator('#ed-objectives'), 'objectives appear after the card').toBeVisible();
-  await page.waitForTimeout(4000);
-  const running = await page.evaluate(() => (window as unknown as { game: any }).game.mission?.timer ?? 0);
-  expect(running, 'the timer resumes after the card and the opening flight').toBeGreaterThan(0);
+  // The opening flight runs on drawn frames, so a slow machine takes longer to end it.
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { game: any }).game.mission?.timer ?? 0), {
+      message: 'the timer resumes after the card and the opening flight',
+      timeout: 40_000,
+    })
+    .toBeGreaterThan(0);
 });
 
 test('Caral guarantees coastal fishing grounds for the tutorial', async ({ page }) => {

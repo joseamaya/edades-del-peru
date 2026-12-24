@@ -23,7 +23,7 @@ import type { MatchStatsSave } from './matchStats';
  * Bump on a breaking snapshot change and add its upgrade step in `saveMigrations.ts`; adding optional
  * fields is fine without a bump.
  */
-export const SAVE_VERSION = 50;
+export const SAVE_VERSION = 51;
 
 export type { ResourceKind };
 
@@ -182,6 +182,8 @@ export interface CitySave {
   homes?: [id: number, level: number, growth: number, lapse: number][];
   /** Food left of the sea and of the valley, each with what had been harvested at the last count. */
   larder?: [sea: number, seaSeen: number, valley: number, valleySeen: number];
+  /** The visitors' group on its way or at the centre, the centre's renown and the groups received. */
+  guests?: { phase: 'coming' | 'waiting' | 'staying'; timer: number; people: number; renown: number; hosted: number };
 }
 
 export interface TutorialSave {

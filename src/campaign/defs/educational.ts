@@ -75,7 +75,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'drenaba las lluvias y se han propuesto usos rituales y de abastecimiento. Se hallaron pututos de ' +
       'strombus, spondylus, obsidiana y cerámica fina; no se conocen nombres de gobernantes ni de sacerdotes.',
     didYouKnow:
-      'No hay guerra directa documentada en Chavín: la misión no tiene enemigo. La cronología sigue debatida: Rick propone el inicio monumental antes de 1200 a.C.; Burger, hacia 950 a.C.; ambos sitúan el final de la función ceremonial hacia 500–400 a.C. Kembel fecha las plazas en la etapa Blanco y Negro, pero la fecha de la Plaza Circular está discutida. La secuencia del juego es una síntesis divulgativa.',
+      'No hay guerra directa documentada en Chavín: la misión no tiene enemigo. La cronología sigue debatida: Rick propone el inicio monumental antes de 1200 a.C.; Burger, hacia 950 a.C.; ambos sitúan el final de la función ceremonial hacia 500–400 a.C. Kembel fecha las plazas en la etapa Blanco y Negro, pero la fecha de la Plaza Circular está discutida. La secuencia del juego es una síntesis divulgativa. En la ciudad, los visitantes y sus banquetes parten de la evidencia (restos de grandes comidas, bienes de lejos), pero cuántos vienen, cada cuánto, la «fama» y lo que dejan son reglas del juego; también las familias por casa, el corral y la alfarería.',
     epilogue:
       'Hacia 500–400 a.C. el centro ceremonial dejó de convocar peregrinos; su influencia artística y ' +
       'religiosa se fragmentó en tradiciones regionales. La comunidad siguió en el valle. No hay guerra ni ' +
@@ -100,6 +100,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Burger, R. L. (2019). Understanding the Socioeconomic Trajectory of Chavín de Huántar: A New Radiocarbon Sequence. Latin American Antiquity 30(2).',
         url: 'https://doi.org/10.1017/laq.2019.17',
+      },
+      {
+        text: 'Mesía Montenegro, C. (2023). To Convince, Indoctrinate, and Rule: Religion and the Exercise of Power in Chavín de Huántar. Senri Ethnological Studies 112.',
+        url: 'https://doi.org/10.15021/00010045',
+      },
+      {
+        text: 'Rosenfeld, S. A. (2023). Bone Craft Production at Chavín de Huántar, Peru. Senri Ethnological Studies 112.',
+        url: 'https://doi.org/10.15021/00010046',
       },
       {
         text: 'Stanford CCRMA: Chavín de Huántar Archaeological Acoustics Project (pututos)',

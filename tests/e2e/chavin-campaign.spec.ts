@@ -57,7 +57,7 @@ test('m2 loads the authored Chavín site and its phased kit without the CyArk La
 });
 
 test('m2 plays the four acts from the community to the documented decline', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   await page.goto(URL);
   await startMission(page);
   const out = await page.evaluate(() => {
@@ -97,6 +97,21 @@ test('m2 plays the four acts from the community to the documented decline', asyn
         placeUnits();
       }
     };
+    /** Live with full stores until a city goal is met. */
+    const live = (id: string, cap: number) => {
+      for (let s = 0; s < cap && m.getObjectiveState(id) !== 'completed'; s += 5) {
+        g.players[0].resources = { food: 4000, wood: 3000, silver: 200, stone: 3000 };
+        tick(5);
+      }
+    };
+    /** Raise buildings of a kind on the Wacheqsa's bank. */
+    const bank = (kind: string, count: number) => {
+      const p = m.getObjectiveAnchor('a2_viviendas') as { x: number; z: number };
+      for (let i = 0; i < count; i++) {
+        const spot = g.findFreeSpot(p.x, p.z, 2, kind);
+        g.spawnScriptedBuilding(kind, 0, spot.x, spot.z);
+      }
+    };
     tick(5);
     // Act I: explore, the Depósito, the quarry, the stockpile and the first mound.
     at('a1_explorar');
@@ -121,6 +136,7 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     const base = g.playerCenter(0) as { x: number; z: number };
     g.spawnScriptedBuilding('farm', 0, base.x + 6, base.z + 6);
     g.spawnScriptedBuilding('farm', 0, base.x - 6, base.z + 8);
+    bank('house', 3);
     at('a2_galeria');
     tick(17);
     at('a2_consolidar');
@@ -129,6 +145,9 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     // Act III: fine stone, stonework, the plaza, the portada, the water rite and the Lanzón.
     g.players[0].resources = { food: 3000, wood: 3000, silver: 0, stone: 3000 };
     g.players[0].techs.add('chavin_stonework');
+    bank('sawmill', 1);
+    bank('institute', 1);
+    bank('house', 5);
     tick(2);
     at('a3_plaza');
     m.activateObjective('a3_plaza');
@@ -146,7 +165,8 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     tick(21);
     g.players[0].resources.food = 4000;
     at('a3_gran_peregrinacion');
-    tick(61);
+    live('a3_gran_peregrinacion', 500);
+    bank('smelter', 1);
     // Act IV: the Edificio A, pututos, the fair, the tour, the maintenance and the closing.
     at('a4_edificio_a');
     m.activateObjective('a4_edificio_a');
@@ -158,8 +178,11 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     const fair = m.getObjectiveAnchor('a4_mercado') as { x: number; z: number };
     g.spawnScriptedBuilding('market', 0, fair.x, fair.z);
     tick(2);
-    at('a4_feria');
-    tick(21);
+    live('a4_feria', 500);
+    live('a4_patios', 300);
+    const offering = m.def.objectives.find((o: any) => o.id === 'a4_ofrenda');
+    for (let s = 0; s < 300 && !m.goodsReady(offering); s += 5) tick(5);
+    m.recordGoodsDelivery('a4_ofrenda');
     const proxies = (g.siteDef?.heritageProxies ?? []) as { id: string; x: number; z: number }[];
     for (const id of [
       'chavin_plaza_circular',
@@ -202,6 +225,8 @@ test('m2 plays the four acts from the community to the documented decline', asyn
   ]);
   expect(out.states.a2_canal).toBe('completed');
   expect(out.states.a3_lanzon).toBe('completed');
+  for (const id of ['a3_bienes', 'a3_visitantes', 'a3_gran_peregrinacion', 'a4_feria', 'a4_patios', 'a4_ofrenda'])
+    expect(out.states[id], id).toBe('completed');
   expect(out.states.a4_recorrido).toBe('completed');
   expect(out.won).toBe(true);
   expect(out.ended).toBe(true);
@@ -232,9 +257,9 @@ test('m2 briefing hides later acts and the advisor teaches the community opening
   await tick(2);
   const tutorial = page.locator('#ed-tutorial');
   await expect(tutorial).toBeVisible({ timeout: 30_000 });
-  await expect(tutorial).toContainText('Voz de la comunidad');
-  await expect(tutorial).toContainText('selecciona a tus obreros');
-  await expect(tutorial).toContainText('Paso 1 / 12');
+  await expect(tutorial).toContainText('Cómo se juega');
+  await expect(tutorial).toContainText('Lleva obreros con clic derecho');
+  await expect(tutorial).toContainText('Paso 1 / 15');
 });
 
 test('m2 opens the Plaza Circular card before the plaza stands', async ({ page }) => {

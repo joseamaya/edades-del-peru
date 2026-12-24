@@ -10,7 +10,7 @@ const buildCard = (kind: BuildingKind): string => `[data-tutorial="${tutorialTar
  * mission that opens each campaign (Caral, Tambotoco, Lima, the Junta del Cusco and Tarapacá, since any
  * campaign can be played first). The other missions only teach what they introduce: a new control, a new
  * kind of goal or a rule the objectives cannot say. The objectives say what to do and where; a step never
- * repeats them. In Caral the panel is a plain controls guide, and the story in the middle of the screen never
+ * repeats them. In Caral and Chavín the panel is a plain controls guide, and the story in the middle of the screen never
  * names a click, a button or a card.
  */
 export const TUTORIALS: Record<string, TutorialDef> = {
@@ -157,81 +157,103 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     ],
   },
   // The four-act construction: the community, the first mound, the water, the plazas and the oracle.
+  // Controls and city care only: the story is told by the dialogue.
   m2_chavin: {
-    advisor: { name: 'Voz de la comunidad' },
+    advisor: { name: 'Cómo se juega', guide: true },
     steps: [
       {
-        id: 'crew',
-        text: 'Somos una comunidad constructora: selecciona a tus obreros para empezar. No hay peregrinos ni ejército al comienzo.',
-        check: { type: 'selectUnit', unitKind: UnitKind.WORKER },
-      },
-      {
         id: 'site',
-        text: 'Explora la terraza ceremonial entre el Wacheqsa y el Mosna: lleva un obrero al círculo dorado del sitio.',
+        text: 'Lleva obreros con clic derecho al círculo dorado de la terraza, entre los dos ríos.',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_explorar' },
       },
       {
         id: 'depot',
-        text: 'La obra necesita un Depósito: con obreros seleccionados, constrúyelo cerca del sitio. Allí se guardan la piedra, la madera y los alimentos de cada turno.',
+        text: 'Con obreros seleccionados, elige Depósito y colócalo cerca del sitio. Allí se guardan la piedra, la madera y la comida de cada turno de obra.',
         highlight: buildCard(BuildingKind.MILL),
         gateObjective: 'a1_deposito',
         check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
       },
       {
         id: 'stone',
-        text: 'La piedra sale de la cantera de la ladera: llévala al Depósito junto con madera y comida hasta reunir lo que pide la obra.',
+        text: 'Haz clic derecho sobre la piedra de la ladera, los árboles o los venados: tus obreros llevan lo que juntan al Depósito.',
         gateObjective: 'a1_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_acopio' },
       },
       {
         id: 'mound',
-        text: 'Selecciona el Edificio B y pulsa «Iniciar el montículo». Mantén obreros en la obra: cada turno consume lo guardado y, si falta algo, la construcción se detiene.',
+        text: 'Selecciona el Edificio B y pulsa «Iniciar el montículo». Deja obreros en la obra: cada turno gasta lo guardado y, si falta algo, se detiene.',
         gateObjective: 'a1_monticulo',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_monticulo' },
       },
       {
-        id: 'water',
-        text: 'El agua de lluvia debe drenar: haz clic en la compuerta del canal y ábrela desde su ficha antes de continuar la obra.',
-        gateObjective: 'a2_canal',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_canal' },
-      },
-      {
-        id: 'gallery',
-        text: 'Las galerías son el interior del templo: mantén un obrero en su entrada y comida en el Depósito para despejarlas y ventilarlas.',
-        gateObjective: 'a2_galeria',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_galeria' },
-      },
-      {
         id: 'chacras',
-        text: 'Prepara dos chacras junto a la comunidad: la comida sostiene a la cuadrilla durante los turnos.',
+        text: 'Coloca dos chacras cerca del recinto comunal: las familias comen todo el tiempo, no solo la cuadrilla.',
         highlight: buildCard(BuildingKind.FARM),
         gateObjective: 'a2_chacras',
         check: { type: 'build', buildingKind: BuildingKind.FARM, baseline: 'farms' },
       },
       {
+        id: 'homes',
+        text: 'El panel de la izquierda es tu ciudad. Construye viviendas a la orilla del río: con agua y comida mejoran solas y alojan a más familias. Al colocarlas, el cursor te dice si hay agua cerca.',
+        highlight: buildCard(BuildingKind.HOUSE),
+        gateObjective: 'a2_viviendas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_viviendas' },
+      },
+      {
+        id: 'water',
+        text: 'Haz clic en la compuerta del canal y ábrela desde su ficha: drena la lluvia de la terraza.',
+        gateObjective: 'a2_canal',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_canal' },
+      },
+      {
+        id: 'gallery',
+        text: 'Deja un obrero en la entrada de la galería y comida en el Depósito hasta que termine.',
+        gateObjective: 'a2_galeria',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_galeria' },
+      },
+      {
+        id: 'workshops',
+        text: 'Construye la Alfarería y el Corral de llamas entre las casas. Trabajan solos con lo que hay guardado; en su ficha puedes detenerlos.',
+        highlight: buildCard(BuildingKind.SAWMILL),
+        gateObjective: 'a3_bienes',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_bienes' },
+      },
+      {
         id: 'plaza',
-        text: 'Con piedra fina y cantería investigada, selecciona la Plaza Circular y pulsa «Construir la Plaza Circular».',
+        text: 'Investiga la cantería en el Recinto comunal y junta piedra fina. Después selecciona la Plaza Circular y pulsa «Construir la Plaza Circular».',
         gateObjective: 'a3_plaza',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_plaza' },
       },
       {
+        id: 'visitors',
+        text: 'El panel de la ciudad cuenta cuándo llega cada grupo y qué pide el banquete. Si tienes la comida, los cuencos y las llamas, se les recibe solo: dejan bienes y sube la fama. Si no, se van y la fama baja.',
+        gateObjective: 'a3_visitantes',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_visitantes' },
+      },
+      {
+        id: 'bone',
+        text: 'Construye el Taller de hueso y concha: gasta las llamas del corral y los bienes que dejan los visitantes.',
+        highlight: buildCard(BuildingKind.SMELTER),
+        gateObjective: 'a3_visitantes',
+        check: { type: 'elapsed', seconds: 45 },
+      },
+      {
         id: 'lanzon',
-        text: 'Lleva al especialista ritual y a un obrero a la Galería del Lanzón: el oráculo no es una tecnología, es un espacio del templo.',
+        text: 'Lleva al especialista ritual y a un obrero a la entrada de la galería y déjalos allí.',
         gateObjective: 'a3_lanzon',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_lanzon' },
       },
       {
-        id: 'pututos',
-        text: 'Reúne a la comunidad en la plaza con el especialista para el toque de pututos: el sonido de caracola es una abstracción del juego.',
-        gateObjective: 'a4_pututos',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_pututos' },
+        id: 'patios',
+        text: 'Las viviendas con agua, comida, cuencos y un taller cerca crecen hasta tener patio. En la ficha de cada una ves qué le falta.',
+        gateObjective: 'a4_patios',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_patios' },
       },
       {
-        id: 'record',
-        // The tour is optional flavour; the step follows the final works so it never blocks the tutorial.
-        text: 'Si quieres, recorre las cinco fichas del centro con un obrero cerca de cada monumento. Luego sostén el mantenimiento final y el cierre documentado.',
-        gateObjective: 'a4_mantenimiento',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_mantenimiento' },
+        id: 'offering',
+        text: 'Con obreros junto al Edificio B, selecciónalo y pulsa el botón de la ofrenda.',
+        gateObjective: 'a4_ofrenda',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_ofrenda' },
       },
     ],
   },

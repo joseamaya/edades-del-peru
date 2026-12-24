@@ -15,6 +15,8 @@ export interface CityWorkshopDef {
   /** Seconds one piece takes, and what it costs when the work begins. */
   time: number;
   cost: Partial<Resources>;
+  /** Pieces of another workshop each one takes (the bone carver works the bones of the corral's llamas). */
+  uses?: GoodBasket;
   /** Pieces the workshop keeps before it rests. */
   cap: number;
   icon: string;
@@ -51,6 +53,35 @@ export interface CityLarderDef {
   short: number;
 }
 
+/** A step in the centre's fame: once this objective is done, bigger groups of visitors come. */
+export interface CityVisitorStage {
+  after: string;
+  people: number;
+}
+
+/**
+ * Visitors who come to the centre from afar. The city feeds each group from its store and serves it with what
+ * its workshops make; a group well received leaves goods from its land and spreads the word, one that finds nothing does not.
+ */
+export interface CityVisitorsDef {
+  /** From the first groups to the largest; none comes before the first step. */
+  stages: readonly CityVisitorStage[];
+  /** They stop coming for good once this objective is done. */
+  until?: string;
+  /** Seconds between two groups at half renown. */
+  every: number;
+  /** Seconds a group waits to be received, and stays once it is. */
+  patience: number;
+  stay: number;
+  foodEach: number;
+  /** People one piece of each good serves at the feast. */
+  serves: GoodBasket;
+  /** What each visitor leaves, and how much more they leave with a place for the exchange. */
+  gives: Partial<Resources>;
+  exchange?: { building: BuildingKind; bonus: number };
+  icon: string;
+}
+
 /** A living city: families that ask for things, workshops that never close and, where there was one, a trade road. */
 export interface CityDef {
   /** The city wakes when this objective completes. */
@@ -79,6 +110,13 @@ export interface CityDef {
     reserve: number;
     gives: Partial<Resources>;
   };
+  /** Groups that come to see the centre and have to be received. */
+  visitors?: CityVisitorsDef;
+  /**
+   * The canal drains the city instead of bringing its water: the `water` need is that the gate stands open, and it
+   * only counts once this objective is done. The dwellings drink from the springs and rivers of `homes`.
+   */
+  drains?: string;
   /** A drought dries the canal the dwellings drink from. */
   droughtDries?: boolean;
   /** The people leave the city for good at the end: there is nothing to stay in after the victory. */
@@ -102,14 +140,32 @@ export interface CityWorkshopState {
   paused: boolean;
   /** How fast it works with the families living near it: 1 with none. */
   pace: number;
-  /** Why it is idle: the resource it lacks, a full store, or the player's own order. */
-  idle: keyof Resources | 'full' | 'paused' | null;
+  /** Why it is idle: the resource it lacks, another workshop's piece, a full store, or the player's own order. */
+  idle: keyof Resources | 'full' | 'paused' | { good: string } | null;
+}
+
+/** The group on its way or at the centre, as the panel tells it. */
+export interface CityVisitorsState {
+  /** People in the group, and what receiving it takes. */
+  people: number;
+  food: number;
+  goods: GoodBasket;
+  /** `coming`: on the road; `waiting`: at the centre, not received yet; `staying`: at the feast. */
+  phase: 'coming' | 'waiting' | 'staying';
+  /** Seconds left of that phase. */
+  left: number;
+  renown: number;
+  hosted: number;
 }
 
 /** Wellbeing the city starts from, and how fast it moves toward what the needs deserve (points per second). */
 const START_WELLBEING = 60;
 const WELLBEING_SPEED = 0.7;
 const ROUTE_CHECK_SECONDS = 2;
+/** Renown the centre starts from, what a well-received group adds and what a neglected one takes (0..100). */
+const START_RENOWN = 50;
+const RENOWN_HOSTED = 10;
+const RENOWN_MISSED = 15;
 /** What each need weighs in the families' wellbeing. */
 const NEED_WEIGHT: Record<CityNeedId, number> = { food: 3, sea: 2, valley: 2, water: 2, household: 2 };
 
@@ -149,6 +205,13 @@ export class City {
   private guardTimers = new Map<string, number>();
   private routeTimer = 0;
   private warned = false;
+  private guests = {
+    phase: 'coming' as CityVisitorsState['phase'],
+    timer: 0,
+    people: 0,
+    renown: START_RENOWN,
+    hosted: 0,
+  };
 
   constructor(
     private readonly game: MissionContext,
@@ -242,6 +305,7 @@ export class City {
     this.updatePeople(dt);
     this.updateGuards(dt);
     this.updateRoute(dt);
+    this.updateVisitors(dt);
   }
 
   /** Whether the canal brings water: its gate is open and no drought has dried it. */
@@ -286,7 +350,7 @@ export class City {
     const fed = eaten <= 0 ? 1 : Math.min(1, p.resources.food / eaten);
     p.resources.food = Math.max(0, p.resources.food - eaten);
     const needs: CityNeed[] = [
-      { id: 'water', met: water },
+      ...(!this.def.drains || this.done(this.def.drains) ? [{ id: 'water', met: water } as const] : []),
       ...(this.def.larder ? this.larderNeeds(this.def.larder, eaten, dt, fed) : [{ id: 'food', met: fed } as const]),
     ];
     const { good, lasts, after } = this.def.household;
@@ -321,10 +385,12 @@ export class City {
       if (progress === undefined) {
         const costs = Object.entries(w.cost) as [keyof Resources, number][];
         const short = costs.find(([resource, cost]) => p.resources[resource] < cost);
-        const idle = this.stockOf(w.good) >= w.cap ? 'full' : (short?.[0] ?? null);
+        const piece = Object.entries(w.uses ?? {}).find(([good, n]) => this.stockOf(good) < n);
+        const idle = this.stockOf(w.good) >= w.cap ? 'full' : (short?.[0] ?? (piece ? { good: piece[0] } : null));
         this.idleReason.set(w.good, idle);
         if (idle) continue;
         for (const [resource, cost] of costs) p.resources[resource] -= cost;
+        this.spend(w.uses ?? {});
         progress = 0;
       }
       progress += (dt * this.homes.workshopPace(shop.pos)) / w.time;
@@ -448,6 +514,76 @@ export class City {
     this.game.hud.showToast(t('city.toast.barter'), 'success');
   }
 
+  /** People in the next group: 0 while nobody comes yet, or any more. */
+  private groupSize(): number {
+    const def = this.def.visitors;
+    if (!def || (def.until && this.done(def.until))) return 0;
+    return def.stages.reduce((people, stage) => (this.done(stage.after) ? stage.people : people), 0);
+  }
+
+  /** A known centre is visited more often: 1.4 times the interval with no renown, 0.6 with all of it. */
+  private visitInterval(def: CityVisitorsDef): number {
+    return def.every * (1.4 - (0.8 * this.guests.renown) / 100);
+  }
+
+  /** The visitors as the panel shows them, or null while nobody comes. */
+  visitors(): CityVisitorsState | null {
+    const def = this.def.visitors;
+    if (!def || !this.active) return null;
+    const { phase, timer, renown, hosted } = this.guests;
+    const people = phase === 'coming' ? this.groupSize() : this.guests.people;
+    if (!people) return null;
+    const total = { coming: this.visitInterval(def), waiting: def.patience, staying: def.stay }[phase];
+    return {
+      people,
+      food: people * def.foodEach,
+      goods: Object.fromEntries(Object.entries(def.serves).map(([good, n]) => [good, Math.ceil(people / n)])),
+      phase,
+      left: Math.max(0, total - timer),
+      renown,
+      hosted,
+    };
+  }
+
+  /** Groups the city has fed and served. */
+  groupsHosted(): number {
+    return this.guests.hosted;
+  }
+
+  private updateVisitors(dt: number): void {
+    const def = this.def.visitors;
+    const now = this.visitors();
+    const p = this.game.players[0];
+    if (!def || !now || !p) return;
+    const g = this.guests;
+    g.timer += dt;
+    if (now.phase === 'waiting' && p.resources.food >= now.food && this.spend(now.goods)) {
+      p.resources.food -= now.food;
+      const bonus = def.exchange && this.finished(def.exchange.building) ? 1 + def.exchange.bonus : 1;
+      const left = Object.entries(def.gives) as [keyof Resources, number][];
+      this.game.runtime.adjustStock(
+        0,
+        Object.fromEntries(left.map(([resource, each]) => [resource, Math.round(each * now.people * bonus)])),
+      );
+      g.renown = Math.min(100, g.renown + RENOWN_HOSTED);
+      g.hosted++;
+      Object.assign(g, { phase: 'staying', timer: 0 });
+      this.game.hud.showToast(t('city.toast.hosted', { people: now.people }), 'success');
+      return;
+    }
+    if (now.left > dt) return;
+    g.timer = 0;
+    if (now.phase === 'coming') {
+      Object.assign(g, { phase: 'waiting', people: now.people });
+      return;
+    }
+    if (now.phase === 'waiting') {
+      g.renown = Math.max(0, g.renown - RENOWN_MISSED);
+      this.game.hud.showToast(t('city.toast.unhosted'), 'warning');
+    }
+    Object.assign(g, { phase: 'coming', people: 0 });
+  }
+
   private finished(kind: BuildingKind): Building | null {
     for (const b of this.game.buildings.values())
       if (b.owner === 0 && b.kind === kind && b.constructionComplete && !b.dead) return b as Building;
@@ -467,6 +603,7 @@ export class City {
       guardTimers: [...this.guardTimers],
       routeTimer: this.routeTimer,
       homes: this.homes.toSave(),
+      ...(this.def.visitors ? { guests: { ...this.guests } } : {}),
       ...(this.def.larder
         ? { larder: [this.larder.sea.left, this.larder.sea.seen, this.larder.valley.left, this.larder.valley.seen] }
         : {}),
@@ -485,6 +622,7 @@ export class City {
     this.guardTimers = new Map(s.guardTimers);
     this.routeTimer = s.routeTimer;
     this.homes.applySave(s.homes ?? []);
+    if (s.guests) this.guests = { ...s.guests };
     if (s.larder) {
       const [sea, seaSeen, valley, valleySeen] = s.larder;
       this.larder = { sea: { left: sea, seen: seaSeen }, valley: { left: valley, seen: valleySeen } };

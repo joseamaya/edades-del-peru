@@ -174,7 +174,6 @@ const crowdFor =
  * apogee and Huari's patio groups were already near their draw-call caps, and Yahuar Pampa's opening near its
  * triangle cap.
  */
-const CROWD_CHAVIN = 1.4;
 const CROWD_WARI = 1;
 const CROWD_YAHUAR = 1.6;
 const CROWD_CHIMU = 1.8;
@@ -1303,14 +1302,18 @@ export class WorldViewDecor {
           camp(CHAVIN_CREWS.oldTemple),
           camp(CHAVIN_CREWS.newTemple),
           new SiteCrew(this.game.scene, heightAt, walk.route, walk.stations, {
-            countForPhase: crowdFor(walk.phases, CROWD_CHAVIN),
+            // The group the city is about to receive or has at its table, with a llama for every four people.
+            group: () => {
+              const guests = this.game.mission?.city?.visitors();
+              if (!guests || (guests.phase === 'coming' && guests.left > walk.seconds)) return 0;
+              return guests.people + Math.floor((guests.people - 1) / 3);
+            },
             workersFor: () => 0,
             cast: pilgrim,
-            label: { title: 'Peregrinos', detalle: 'Caminan a la Plaza Circular con ofrendas' },
+            label: { title: 'Visitantes', detalle: 'Vienen a la Plaza Circular con ofrendas' },
             laneWidth: TOWN_LANES,
             carry: false,
-            speed: 0.9,
-            dwell: [3, 9],
+            speed: walk.speed,
             dwellClip: 'idle',
             visibleDistance: 120,
           }),

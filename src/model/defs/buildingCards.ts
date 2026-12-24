@@ -90,6 +90,39 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],
   },
   {
+    building: BuildingKind.INSTITUTE,
+    missionId: 'm2_chavin',
+    name: 'Corral de llamas',
+    role: 'Crianza de llamas',
+    summary:
+      'Los huesos de Chavín muestran el paso de la caza del venado a la crianza de llamas domésticas (Miller y Burger 1995). Daban carne, lana y hueso, y cargaban en los caminos. En el juego, cada banquete para los visitantes gasta llamas. No se ha excavado un corral: su forma, sus tiempos y sus cantidades son una abstracción jugable.',
+    confidence: 'abstracción jugable',
+    citation: 'Miller y Burger 1995 · Burger 2019',
+    sources: ['docs/historia/campanas/chavin.md'],
+  },
+  {
+    building: BuildingKind.SAWMILL,
+    missionId: 'm2_chavin',
+    name: 'Alfarería',
+    role: 'Cuencos para casas y banquetes',
+    summary:
+      'En el sector Wacheqsa se excavó un basural con restos de comidas para mucha más gente que una familia: más de la mitad de la vajilla eran cuencos (Mesía Montenegro 2023). Quién los hacía y dónde no se sabe con seguridad: el patio de alfareros, con su quema al aire libre, es una abstracción jugable.',
+    confidence: 'abstracción jugable',
+    citation: 'Mesía Montenegro 2023',
+    sources: ['docs/historia/campanas/chavin.md'],
+  },
+  {
+    building: BuildingKind.SMELTER,
+    missionId: 'm2_chavin',
+    name: 'Taller de hueso y concha',
+    role: 'Adornos y objetos para el templo',
+    summary:
+      'En La Banda, al otro lado del Mosna, se excavó un taller junto a un patio de piedra, con fogón y ducto de aire. Tenía 152 huesos trabajados, sobre todo de camélido y en distintas etapas: cuentas, tubos, cucharas (Rosenfeld 2023). En el centro también hay cuentas de Spondylus a medio hacer (Burger 2019). Que esos objetos fueran para el templo es una interpretación; que el taller gaste llamas y conchas de los visitantes es una regla del juego.',
+    confidence: 'documentado',
+    citation: 'Rosenfeld 2023 · Burger 2019',
+    sources: ['docs/historia/campanas/chavin.md'],
+  },
+  {
     building: BuildingKind.MARKET,
     missionId: 'm2_chavin',
     name: 'Ramadas de intercambio',

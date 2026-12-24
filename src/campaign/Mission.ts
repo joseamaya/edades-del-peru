@@ -1709,7 +1709,7 @@ export class Mission {
 
   /** How much of a `city` goal the city has reached: families, wellbeing points and pieces in store. */
   private cityProgress(o: ObjectiveDef): ObjectiveProgress {
-    const { families, wellbeing, goods, homes } = o.city ?? {};
+    const { families, wellbeing, goods, homes, hosted } = o.city ?? {};
     const basket = goods ? this.basketGoods(goods) : [];
     const have = this.city?.families() ?? 0;
     const mood = Math.floor(this.city?.wellbeing ?? 0);
@@ -1723,8 +1723,9 @@ export class Mission {
       current:
         Math.min(have, families ?? 0) +
         Math.min(fine, homes?.count ?? 0) +
+        Math.min(this.city?.groupsHosted() ?? 0, hosted ?? 0) +
         basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
-      target: (families ?? 0) + (homes?.count ?? 0) + basket.reduce((sum, g) => sum + g.need, 0),
+      target: (families ?? 0) + (homes?.count ?? 0) + (hosted ?? 0) + basket.reduce((sum, g) => sum + g.need, 0),
       format: 'count',
       ...(goods ? { goods: basket } : {}),
       ...(wellbeing ? { wellbeing: { current: mood, need: wellbeing } } : {}),

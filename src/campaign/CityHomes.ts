@@ -24,12 +24,12 @@ export interface HomeLevelDef {
 export interface CityHomesDef {
   /** From the plainest to the finest; every new dwelling starts at the first. */
   levels: readonly HomeLevelDef[];
-  /** Metres to an open canal, and to a workshop, that count as near. */
-  waterReach: number;
+  /** Metres to an open canal, and to a workshop, that count as near. Without the first, the canal gives no water. */
+  waterReach?: number;
   workshopReach: number;
   /** Metres to a sacred-fire altar, where some level asks for one. */
   fireReach?: number;
-  /** Springs and wetlands that give water without the canal, drought or not. */
+  /** Springs, wetlands and river banks that give water without the canal, drought or not. */
   springs?: readonly { at: MissionPoint; radius: number }[];
   /** Seconds a dwelling takes to improve, and how long it bears a missing need before it falls back. */
   every: number;
@@ -131,7 +131,8 @@ export class CityHomes {
   }
 
   private nearCanal(x: number, z: number): boolean {
-    return (this.game.runtime.canalDistance?.(x, z) ?? 0) <= this.def.waterReach;
+    const { waterReach } = this.def;
+    return waterReach !== undefined && (this.game.runtime.canalDistance?.(x, z) ?? 0) <= waterReach;
   }
 
   nearWorkshop(x: number, z: number): boolean {
