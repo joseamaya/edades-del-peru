@@ -2239,3 +2239,36 @@ test('the act IV drought swaps the quincha dwellings for granodiorite', async ({
   );
   expect(out.stone, 'the phase change re-bakes the dwellings').not.toBe(out.quincha);
 });
+
+test('an improving dwelling is rebuilt over its old rooms, and a load finds it finished', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await boot(page);
+  const out = await page.evaluate(async () => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const { levels, builders } = g.mission.def.city.homes;
+    const at = g.mission.getObjectiveAnchor('a3_familias');
+    const home = g.spawnScriptedBuilding('house', 0, at.x, at.z);
+    g.camera.moveTo(at.x, at.z, true);
+    const before = home.view;
+    g.dressBuilding(home.id, levels[1].model, builders);
+    const kept = home.view === before;
+    const step = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) g.updateHazards(0.1, i / 10);
+      g.runtime.render();
+    };
+    for (let i = 0; i < 100 && !g.homeWorks.figureNear(0, 0, () => ({ x: 0, y: 0 })); i++) {
+      step(0.1);
+      if (g.homeWorks.figureNear(0, 0, () => ({ x: 0, y: 0 })) !== null) break;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const people = g.homeWorks.figureNear(0, 0, () => ({ x: 0, y: 0 })) !== null;
+    step(9);
+    const swapped = home.view !== before;
+    step(12);
+    return { kept, people, swapped, left: g.homeWorks.count, fill: !!g.scene.getObjectByName('home_fill') };
+  });
+  expect(out).toEqual({ kept: true, people: true, swapped: true, left: 0, fill: false });
+  expect(errors).toEqual([]);
+});
