@@ -169,3 +169,47 @@ describe('Caral, the quake, the rains and the sand', () => {
     expect(mission.ended).toBe(false);
   });
 });
+
+describe('Wari, the store in the drought', () => {
+  const drought = () => {
+    const world = stage('m4_wari', ['a1_deposito', 'a1_canal', 'a3_sede', 'a3_red', 'a3_vinculos']);
+    const { game, mission } = world;
+    for (let i = 0; i < 4; i++) game.spawnScriptedBuilding(BuildingKind.HOUSE, 0, 90 + i * 9, 205);
+    for (const c of mission.def.city!.provinces!.centres.slice(0, 2))
+      game.spawnScriptedBuilding(BuildingKind.MARKET, 0, c.at.dx!, c.at.dz!);
+    world.tick(3);
+    const bond = () => mission.city!.provinces!.bondOf('sur')!;
+    return { ...world, bond };
+  };
+
+  it('keeps the centres close and loses two houses when the store is shared', () => {
+    const { mission, send, tick, until, state, bond } = drought();
+    const before = bond();
+    const empty = mission.city!.homes.empty();
+    send('a3_repartir', 3);
+    until('a3_repartir', 'completed', 30);
+    tick();
+    expect(bond()).toBeGreaterThan(before + 5);
+    expect(mission.city!.homes.empty()).toBe(empty + 2);
+    expect(state('a3_guardar')).toBe('failed');
+  });
+
+  it('keeps the houses and cools the bonds when it is saved for home', () => {
+    const { mission, send, tick, until, state, bond } = drought();
+    const before = bond();
+    send('a3_guardar', 3);
+    until('a3_guardar', 'completed', 30);
+    tick();
+    expect(bond()).toBeLessThan(before - 15);
+    expect(mission.city!.homes.empty()).toBe(0);
+    expect(state('a3_repartir')).toBe('failed');
+  });
+
+  it('costs a little of both when nobody decides', () => {
+    const { mission, tick, until } = drought();
+    until('a3_repartir', 'failed', 110);
+    tick();
+    expect(mission.city!.homes.empty()).toBe(1);
+    expect(mission.ended).toBe(false);
+  });
+});
