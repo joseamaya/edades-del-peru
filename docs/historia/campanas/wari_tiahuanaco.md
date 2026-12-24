@@ -20,7 +20,7 @@
   está a unos 10 km de Wari y Cerro Baúl a unos 500 km, y el juego lo declara en el briefing y las etiquetas.
 - **Desenlace documentado**: ambos estados colapsan hacia el 1000–1100 d.C., dando paso al Intermedio Tardío.
 - **Nota**: **no hay una guerra única documentada** Wari–Tiahuanaco; el emparejamiento es de coetaneidad.
-- **En el juego**: el sitio autorado reúne la capital wari, el conjunto productivo y ceremonial de Conchopata y el enclave de Cerro Baúl con un sector tiahuanaco, sobre un mapa de 320 m. Cuatro actos: I Conchopata (andenes, canal, depósito, talleres, excedente); II la capital (Moraduchayuq por fases, recinto administrativo, viviendas, ofrenda); III la red (dos centros provinciales con su depósito, caravanas que llevan comida al sur y piedra al norte, sequía a mitad de acto); IV Cerro Baúl (enclave, abasto con caravana, contacto con el sector tiahuanaco y cierre durante la sequía). La competencia se mide en territorio, abasto e influencia, no en una guerra inventada. El roster es de obreros y caravanas (y un explorador inicial); no hay ejército, arsenal ni unidades a distancia, coherente con la ausencia de guerra documentada. El instituto y la platería se etiquetan «Talleres de alfareros» y «Taller de orfebrería».
+- **En el juego**: el sitio autorado reúne la capital wari, el conjunto productivo y ceremonial de Conchopata y el enclave de Cerro Baúl con un sector tiahuanaco, sobre un mapa de 320 m. La misión es un constructor de ciudades en cuatro actos: I Conchopata (andenes, canal, viviendas, alfareros); II la capital (Moraduchayuq por fases, recinto administrativo, barrio, tejedores, cervecería, ofrenda); III la red (centro de la capital, dos centros provinciales, vínculos y sequía); IV Cerro Baúl (centro, cervecería, contacto con el sector tiahuanaco, sequía y banquete final). No hay ejército ni unidades de guerra, coherente con la ausencia de guerra documentada: lo que mantiene unida la red son los bienes de los talleres.
 
 ## Certeza
 
@@ -42,16 +42,33 @@
 | Sequía del siglo VI registrada en los núcleos de hielo del Quelccaya | Documentado (paleoclima) | Thompson et al. 1985 |
 | La sequía como causa de la expansión wari | Hipótesis, no demostrada | Se presenta como presión, nunca como causa única |
 | Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~500 km) | Abstracción declarada del juego | Este dossier y `docs/design/wari-model-mission.md` |
+| Túnicas de tapiz de fibra de camélido, hasta unos 29 km de hilo, muy parecidas entre sí | Documentado; que salieran de talleres del estado es una interpretación | Museo Metropolitano de Arte |
+| Un taller de tejedores wari | No se ha encontrado noticia de uno excavado; el del juego es una abstracción | Este dossier |
+| Cervecería de Cerro Baúl: unos 500 m², molienda, 8–12 fogones con tinajas, vasijas de fermentar de hasta 150 l | Documentado (capacidades estimadas) | Williams et al. 2019 |
+| Chicha de maíz y molle; el molle resiste la sequía | Residuos documentados; la lectura del molle es de los autores | Williams et al. 2019 |
+| Vasijas de Cerro Baúl hechas allí con arcilla cercana | Documentado (análisis químico) | Williams et al. 2019 |
+| La chicha duraba cerca de una semana y no se enviaba; en los festines se renovaba la lealtad a los señores wari | Interpretación, en la divulgación del estudio | Choi 2019 |
+| Una cervecería en la capital | Abstracción jugable, con la forma de la de Cerro Baúl | Este dossier |
+| Quema ritual de la cervecería hacia 1050 d.C., con vasos rotos y collares en la ceniza | Documentado; el sentido ritual es interpretación | Williams et al. 2019 |
+| Caravanas de llamas entre los centros wari | Probable según los autores, no demostrado | Reid et al. 2025 |
+| Gobierno a través de jefes locales y trabajo por turnos | Probable según los autores | Reid et al. 2025 |
+| Agua llevada a la capital por conductos | Citado en síntesis; el trazado no se conoce aquí | World History Encyclopedia |
+| Los vínculos que se enfrían, lo que pide y devuelve cada centro, las familias por casa y todos los tiempos | Abstracción jugable | Este dossier |
 | Los actos, la red, las caravanas y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
 
 ## Arquitectura doméstica
 
-Todos los edificios económicos del jugador son **grupos de patio** de piedra de campo con enlucido blanco, con cuartos largos en tres lados, una sola puerta y ménsulas para un piso alto. Se distinguen por lo que guardan, dentro y junto a la puerta: hogar y batán (Vivienda), urnas con banda roja (Depósito, como las de Conchopata), troncos (Depósito de madera), bloques (Depósito de piedra), horno de arcilla y crisoles (Taller de orfebrería). El **Centro administrativo wari** es un grupo mayor con banda roja, hornacinas y banco; la función exacta de las salas con hornacinas sigue en debate. El Depósito no imita las collcas incas.
+Las viviendas crecen: cuarto de piedra y barro, casa con patio y **grupo de patio**, la unidad planificada de la capital. Que una casa pase de una forma a otra es una regla del juego. El Depósito y los centros son también **grupos de patio** de piedra de campo con enlucido blanco, con cuartos largos en tres lados, una sola puerta y ménsulas para un piso alto. El Depósito guarda urnas con banda roja, como las de Conchopata. Los talleres se ven abiertos para que se lea su trabajo: el de alfareros, con sus vasijas al secado, la quema y una gran urna; el de tejedores, con telares anchos y madejas teñidas; la cervecería, con molienda, fogones en fila y tinajas. El **Centro administrativo wari** es un grupo mayor con banda roja, hornacinas y banco; la función exacta de las salas con hornacinas sigue en debate. El Depósito no imita las collcas incas.
 
 ## Fuentes
 
 - Wikipedia: [Horizonte Medio](https://es.wikipedia.org/wiki/Horizonte_Medio), [Cultura wari](https://es.wikipedia.org/wiki/Cultura_wari), [Tiahuanaco](https://es.wikipedia.org/wiki/Tiahuanaco).
 - Williams, P. R. (2001). «Cerro Baúl: A Wari Center on the Tiwanaku Frontier». _Latin American Antiquity_ 12(1): 67–83.
+- Williams, P. R., Nash, D. J., Henkin, J. M. y Armitage, R. A. (2019). «Archaeometric Approaches to Defining Sustainable Governance: Wari Brewing Traditions…». _Sustainability_ 11(8): 2333. [mdpi.com](https://www.mdpi.com/2071-1050/11/8/2333)
+- Choi, C. Q. (2019). [How the First Empire of the Andes Ensured a Steady Beer Supply](https://www.aip.org/inside-science/how-the-first-empire-of-the-andes-ensured-a-steady-beer-supply). Inside Science.
+- Reid, D. A. et al. (2025). «Obsidian Procurement and Exchange at the Apogee of Empire: Wari Political Economy in Arequipa, Peru». _Latin American Antiquity_ 36(1): 160–180.
+- The Metropolitan Museum of Art, [Tapestry Tunic](https://www.metmuseum.org/art/collection/search/833953).
+- World History Encyclopedia, [Wari Civilization](https://www.worldhistory.org/Wari_Civilization/).
 - Thompson, L. G. et al. (1985). «A 1500-year record of tropical precipitation in ice cores from the Quelccaya ice cap, Peru». _Science_ 229(4717): 971–973.
 - Schreiber, K. J. (1992). _Wari Imperialism in Middle Horizon Peru_. University of Michigan.
 - Isbell, W. H., Brewster-Wray, C. y Spickard, L. E. (1991). «Architecture and Spatial Organization at Huari». En Isbell y McEwan (eds.), _Huari Administrative Structure_. Dumbarton Oaks.

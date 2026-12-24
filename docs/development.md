@@ -886,6 +886,11 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   lets a workshop take another one's pieces. `SiteCrew`'s `group` option walks in the same group the panel counts.
   `SAVE_VERSION` 51 rejects older m2 saves. Guards: `tests/chavin-city.test.ts`, `tests/chavin-acts.test.ts`,
   `tests/site-crew-group.test.ts` and the m2 bot in `tests/e2e/campaign-playtest.spec.ts`.
+- **Wari living city**: `WARI_CITY` (`m4_wari.ts`) adds provincial centres to the shared city system
+  (`CityDef.provinces`, `src/campaign/CityProvinces.ts`): a bond per centre that cools down, idle caravans that load
+  at the capital for the most distant one, and `CityVisitorsDef.bond`. `city` goals accept `provinces` and `sustain`.
+  `SAVE_VERSION` 52 rejects older m4 saves. Guards: `tests/wari-city.test.ts`, `tests/e2e/wari-campaign.spec.ts` and
+  the m4 bot in `tests/e2e/campaign-playtest.spec.ts`.
 - **Caral prosperity, sealing and the dry grove** (issue 392): the city enters `in_use` when `a3_fuego`
   completes (fair, pilgrims, sacred fire) and Act IV waits for a 20 s `wait` objective (`a3_prosperidad`),
   so the prosperous city exists before the crisis; `activatedAt` (saved with the mission) makes the beat
