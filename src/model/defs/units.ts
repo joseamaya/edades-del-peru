@@ -131,8 +131,8 @@ export const UNIT_ARCHETYPES: Record<UnitKind, UnitArchetype> = {
     description:
       'Autoridad religiosa, hombre o mujer, que dirige los ritos de la comunidad: ofrendas, ceremonias y la consagración de los espacios sagrados. Es una figura atestiguada en muchas épocas (en Caral, una interpretación arqueológica de Shady); el juego no le atribuye cargos ni nombres concretos.',
     category: 'special',
-    // Caral trains it at the sacred-fire altar. Chavín uses the same generic ritual-specialist model
-    // through a scripted reinforcement (no Chavín office is known), not as a trainable unit.
+    // Caral trains it at the sacred-fire altar. Chavín's mission trains the same generic
+    // ritual specialist at its communal seat (`MissionDef.unitTraining`): no Chavín office is known.
     civs: [CivId.CARAL],
     source: 'docs/historia/campanas/caral.md',
     eraStats: { [Era.FORMATIVE]: { hp: 1 } },

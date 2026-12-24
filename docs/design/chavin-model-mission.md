@@ -111,8 +111,8 @@ The visitors on the road are the group the panel counts, with a llama for every 
 - The wet-season event follows the drainage objective. No water-level simulation is added: the
   sequence is an authored abstraction of a much larger hydraulic network.
 - Galleries are places: a worker hold clears and ventilates the first gallery; a priest-led hold in the
-  Lanzón gallery is the oracle milestone. The priest arrives by `reinforce` when the late architecture
-  justifies it.
+  Lanzón gallery is the oracle milestone. The player trains the specialist at the communal seat once the
+  Portada stands (`unitTraining`); the place, the cost and the time are the game's.
 
 ## Pilgrims, ceremony and pututos
 

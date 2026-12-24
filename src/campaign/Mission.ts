@@ -1732,6 +1732,13 @@ export class Mission {
     return !id || this.isOpenOrDone(id);
   }
 
+  /** The units this mission trains at a building on top of its usual ones, once each is open. */
+  unitsTrainedAt(kind: BuildingKind): UnitKind[] {
+    return (this.def.unitTraining ?? [])
+      .filter((t) => t.building === kind && (!t.after || this.isOpenOrDone(t.after)))
+      .map((t) => t.unit);
+  }
+
   private isOpenOrDone(id: string): boolean {
     const state = this.objState.get(id);
     return state === 'activo' || state === 'completed';
@@ -1777,11 +1784,14 @@ export class Mission {
     };
   }
 
-  /** Signature of the opened buildings, so the build menu redraws when one opens. */
+  /** Signature of the opened buildings and units, so the command panel redraws when one opens. */
   unlockedBuildingsKey(): string {
-    const unlocks = this.def.buildingUnlocks;
-    if (!unlocks) return '';
-    return (Object.keys(unlocks) as BuildingKind[]).map((k) => (this.isBuildingUnlocked(k) ? 1 : 0)).join('');
+    const buildings = Object.keys(this.def.buildingUnlocks ?? {}) as BuildingKind[];
+    const units = this.def.unitTraining ?? [];
+    return [
+      ...buildings.map((k) => (this.isBuildingUnlocked(k) ? 1 : 0)),
+      ...units.map((t) => (!t.after || this.isOpenOrDone(t.after) ? 1 : 0)),
+    ].join('');
   }
 
   /** Whether a prerequisite is done: itself, or any alternative of its `group` (the road not taken counts). */

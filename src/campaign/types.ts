@@ -793,6 +793,12 @@ export interface MissionFire {
   until?: string;
 }
 
+export interface MissionUnitTraining {
+  unit: UnitKind;
+  building: BuildingKind;
+  after?: string;
+}
+
 export interface MissionDef {
   id: string;
   title: string;
@@ -972,6 +978,11 @@ export interface MissionDef {
    * from the objective state, so a save needs nothing more.
    */
   buildingUnlocks?: Partial<Record<BuildingKind, string>>;
+  /**
+   * Units this mission trains in a building of its own choice, whatever the unit's civilisation (Chavín's ritual
+   * specialist at the communal seat). Each opens when the objective `after` becomes active, or is completed.
+   */
+  unitTraining?: MissionUnitTraining[];
   /**
    * Buildings that are normally instant (wall and gate segments) but here are a construction site the workers
    * raise, like any other building (Yahuar Pampa: the townspeople pile up the Carmenca pircas by hand).

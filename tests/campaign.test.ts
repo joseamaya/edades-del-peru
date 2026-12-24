@@ -167,11 +167,7 @@ describe('campaign educational content', () => {
           expect(fx.type, `${id}/${t.id}`).not.toBe('wave');
           if (fx.type === 'reinforce') {
             expect(fx.owner, `${id}/${t.id} owner`).toBe(0);
-            // Non-combat people only; the ritual specialist is Chavín's own abstraction.
-            const allowed =
-              id === 'm2_chavin'
-                ? [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.PRIEST]
-                : [UnitKind.WORKER, UnitKind.CARAVAN];
+            const allowed = [UnitKind.WORKER, UnitKind.CARAVAN];
             for (const u of fx.units) expect(allowed, `${id}/${t.id}`).toContain(u.kind);
           }
         }

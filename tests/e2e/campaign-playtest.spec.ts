@@ -1907,6 +1907,12 @@ test('plays m2 Chavín from the community through the centre and the documented 
     runFor('a3_agua', 30, () => {});
     if (!g.isCanalOpen()) g.toggleCanal();
     runFor('a3_agua_abrir', 30, () => {});
+    let queued = false;
+    for (let i = 0; i < 90 && !priest(); i++) {
+      if (!queued) queued = g.trainUnit(center.id, 'priest');
+      tend();
+      bot.run(1);
+    }
     const pr = priest();
     if (!pr) return abort('no priest');
     work(point('a3_lanzon'), 'a3_lanzon', [crew[0], crew[1], pr.id], 150);

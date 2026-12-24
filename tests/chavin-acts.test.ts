@@ -184,7 +184,8 @@ describe('Chavín model mission', () => {
     mission.activateObjective('a3_portada');
     tick(19);
     expect(game.sitePhase).toBe('black_white');
-    expect(game.spawned).toContain('priest');
+    expect(game.spawned, 'the player trains the specialist').not.toContain('priest');
+    expect(mission.unitsTrainedAt(BuildingKind.CENTER)).toEqual([UnitKind.PRIEST]);
     addPriest(game);
     // The water rite closes and reopens the same gate.
     game.canalOpen = false;
