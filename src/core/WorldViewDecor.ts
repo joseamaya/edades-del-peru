@@ -1535,7 +1535,7 @@ export class WorldViewDecor {
       const size = this.game.settings.mapSize;
       const ox = opening.x * size;
       const oz = opening.z * size;
-      if (distance2D(ox, oz, x, z) <= OPENING_HOLD_RADIUS) return { x: ox, z: oz, height: site?.cameraHeight };
+      if (distance2D(ox, oz, x, z) <= OPENING_HOLD_RADIUS) return { x: ox, z: oz, height: site?.openingSeat?.height ?? site?.cameraHeight };
     }
     if (site?.openingSeat) return { x, z, height: site.openingSeat.height };
     const lift = site?.framing === 'site-biased' && site.cameraHeight !== undefined ? 10 : 0;

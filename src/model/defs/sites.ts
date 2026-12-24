@@ -821,6 +821,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     origin: chavinPoint({ x: 96, z: 96 }),
     anchor: chavinPoint({ x: 110, z: 84 }),
     cameraHeight: chavinLength(60),
+    // The flight comes down the Wacheqsa, which the community knows; the terrace is still to be explored.
+    openingSeat: { height: 60, flightSeconds: 4.5, from: { x: 122, z: 92, height: 80 } },
     framing: 'site-biased',
     heightField: {
       size: CHAVIN_HEIGHTMAP_SIZE,
@@ -1023,6 +1025,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // The site anchor frames the kit composition (the mission focus is its own point).
     anchor: wariPoint({ x: 107.5, z: 86.4 }),
     cameraHeight: wariLength(74),
+    // From the capital down to Conchopata's people, close enough to read them at work, as at Moche.
+    openingSeat: { height: 60, flightSeconds: 4.5 },
     framing: 'site-biased',
     heightField: {
       size: WARI_HEIGHTMAP_SIZE,
