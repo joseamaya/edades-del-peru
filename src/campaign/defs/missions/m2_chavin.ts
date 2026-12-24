@@ -54,6 +54,15 @@ const CHAVIN_BASE_AT = world(CHAVIN_BASE);
 const CHAVIN_SITE_AT = world(CHAVIN_SITE_FOCUS);
 const CHAVIN_FORD_AT = world({ x: CHAVIN_FORD_X, z: CHAVIN_RIVER_Z });
 const CHAVIN_MOSNA_AT = world({ x: CHAVIN_MOSNA_X, z: 0.62 });
+/**
+ * Ground the community knows from the start: its dwellings and the Wacheqsa it drinks from. The terrace and the
+ * quarry stay unknown, since finding them is act I. The extent is the game's.
+ */
+const CHAVIN_HOME_GROUND = [
+  { x: CHAVIN_BASE_AT.x, z: CHAVIN_BASE_AT.z, radius: 34 },
+  { x: 112, z: 118, radius: 34 },
+  { x: CHAVIN_FORD_AT.x, z: CHAVIN_FORD_AT.z + 8, radius: 36 },
+] as const;
 const CHAVIN_TEMPLE_B_POINT = { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z };
 const CHAVIN_TEMPLE_A_POINT = { dx: CHAVIN_TEMPLE_A.x, dz: CHAVIN_TEMPLE_A.z };
 const CHAVIN_GALLERY_POINT = { dx: CHAVIN_GALLERY.x, dz: CHAVIN_GALLERY.z };
@@ -446,7 +455,9 @@ export const m2Chavin: MissionDef = {
   },
   // No Chavín office is known: the shared ritual-specialist model gets a neutral mission name.
   unitNames: { [UnitKind.PRIEST]: 'Especialista ritual' },
-  start: {},
+  start: {
+    explored: CHAVIN_HOME_GROUND.map(({ x, z, radius }) => ({ pos: { dx: x, dz: z }, radius })),
+  },
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   objectives: [
     // --- Act I: the community and the first mound (Separate Mound) ---

@@ -55,6 +55,7 @@
 | Agua llevada a la capital por conductos | Citado en síntesis; el trazado no se conoce aquí | World History Encyclopedia |
 | Los vínculos que se enfrían, lo que pide y devuelve cada centro, las familias por casa y todos los tiempos | Abstracción jugable | Este dossier |
 | Los actos, la red, las caravanas y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
+| Que Conchopata conozca desde el inicio sus campos, el camino y la capital, y no los centros provinciales | Abstracción jugable | Este dossier |
 
 ## Arquitectura doméstica
 

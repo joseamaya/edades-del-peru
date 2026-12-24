@@ -95,6 +95,10 @@ palaeoclimatic and its link to Wari's expansion a hypothesis.
 
 ## Opening and closing
 
+- Play opens close to Conchopata's people (`openingSeat`, height 60 instead of 123): a 4.5 s flight from the
+  capital that waits for the title card. Conchopata, its fields, their canal and the road to the capital are known
+  ground (`start.explored`); the provincial centres and Cerro Baúl are not.
+- The administrative sector and Cheqo Wasi wait for the patios (`requires: 'a2_obra'`).
 - Cinema intro: the Wari complex, a campaign map drawn from the mission's own places (Conchopata, the
   capital, the provincial route and the southern enclave) and a crew on the road. It does not tell the
   outcome.

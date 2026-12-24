@@ -125,6 +125,9 @@ The visitors on the road are the group the panel counts, with a llama for every 
 
 ## Opening, briefing and closing
 
+- Play opens close to the community (`openingSeat`, height 60 instead of 85): a 4.5 s flight down the Wacheqsa that
+  waits for the title card. The dwellings and that river bank are known ground (`start.explored`); the terrace and
+  the quarry are not, since finding them is act I.
 - Cinema intro with three beats: the confluence and terrace, the community and the rivers, the work
   ahead. Existing in-engine captures are reused.
 - Chapter cards: Act II, III and IV.

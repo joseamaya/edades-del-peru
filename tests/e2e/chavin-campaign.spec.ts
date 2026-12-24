@@ -319,3 +319,26 @@ test('m2 opens the Plaza Circular card before the plaza stands', async ({ page }
     'disabled: 🏗️ Construir la Plaza Circular · faltan materiales en el depósito',
   );
 });
+
+test('m2 opens close to its people once the title card is closed', async ({ page }) => {
+  await page.goto('/?mission=m2_chavin&low=1&noloop=1&cardhold=1');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/i }).click({ timeout: 60_000 });
+  await page.waitForFunction(() => !!(window as unknown as { game?: any }).game?.mission);
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    g.hud.showMissionTitle(g.missionDef);
+    g.introEnabled = true;
+    g.playIntro();
+    let time = 0;
+    const after = (seconds: number): number => {
+      for (let i = 0; i < seconds * 30; i++) g.camera.update(1 / 30, (time += 1 / 30));
+      return g.camera.getZoom();
+    };
+    const held = after(8);
+    document.querySelector<HTMLElement>('.ed-mission-card')!.click();
+    return { held, landed: after(8) };
+  });
+  expect(out.held, 'the flight waits for the card').toBeGreaterThan(62);
+  expect(out.landed).toBeCloseTo(60, 0);
+});

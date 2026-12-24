@@ -57,6 +57,17 @@ const WARI_PLAZA_AT = world(WARI_CITY_ANCHOR);
 const WARI_FIELDS_AT = { dx: 0.26 * WARI_MAP_SIZE, dz: 0.76 * WARI_MAP_SIZE };
 const WARI_QUARRIES_AT = { dx: 0.865 * WARI_MAP_SIZE, dz: 0.15 * WARI_MAP_SIZE };
 
+/**
+ * Ground Conchopata knows from the start: its houses, its fields and their canal, and the road to the capital. The
+ * provincial centres and Cerro Baúl are still to be found. The extent is the game's.
+ */
+const WARI_HOME_GROUND = [
+  { ...world(WARI_CONCHOPATA), radius: 56 },
+  { ...WARI_FIELDS_AT, radius: 48 },
+  { dx: 128, dz: 196, radius: 42 },
+  { ...world(WARI_CITY_ANCHOR), radius: 50 },
+] as const;
+
 // A construction turn as at Caral: the masons stay on the works and eat from the depósito's stores.
 const WARI_WORK_TURN = {
   time: 20,
@@ -469,7 +480,9 @@ export const m4Wari: MissionDef = {
   // Tahuantinsuyo is only the technical level of the Middle Horizon (periods.ts): the stats show the period.
   statsPeriod: true,
   startingResources: { food: 400, wood: 700, silver: 200, stone: 100 },
-  start: {},
+  start: {
+    explored: WARI_HOME_GROUND.map(({ dx, dz, radius }) => ({ pos: { dx, dz }, radius })),
+  },
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // An administrative network with no enemy on the map: no war camp, no soldiers and no guardian (the
   // briefing says there is no documented war), and no arsenal, stable, pucará, walls or towers.
@@ -658,6 +671,7 @@ export const m4Wari: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'wari_galeria', label: '🏗️ Iniciar construcción' },
       raisesBuild: 'wari_galeria',
+      requires: 'a2_obra',
       hidden: true,
       title: 'Acto II · Levanta el recinto administrativo y sus galerías',
     },
@@ -672,6 +686,7 @@ export const m4Wari: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'wari_cheqo_wasi', label: '🏗️ Iniciar construcción' },
       raisesBuild: 'wari_cheqo_wasi',
+      requires: 'a2_obra',
       optional: true,
       hidden: true,
       title: 'Acto II · Acondiciona las cámaras de Cheqo Wasi',
