@@ -107,6 +107,7 @@ export class Mission {
           def.city,
           (id) => this.objState.get(id) === 'completed',
           (id) => this.isOpenOrDone(id),
+          (kind) => this.isBuildingUnlocked(kind),
         )
       : null;
     for (const o of def.objectives) this.objState.set(o.id, this.defaultState(o));

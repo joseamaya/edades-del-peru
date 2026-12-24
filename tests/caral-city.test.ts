@@ -40,6 +40,7 @@ function world() {
     DEF,
     () => true,
     () => true,
+    () => true,
   );
   const run = (seconds: number, food: { sea?: number; valley?: number } = { sea: 3, valley: 3 }) => {
     for (let i = 0; i < seconds; i++) {
