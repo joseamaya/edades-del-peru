@@ -47,7 +47,7 @@ const MOCHE_BRANCH_CIUDAD = MOCHE_ACEQUIA_CIUDAD[2];
 // The clay bank in the irrigated fan west of the huacas: earth for the moulded adobes, far from the
 // sierra frontier so the fighting never reaches the adobe crews.
 const MOCHE_CLAY = { x: 0.45, z: 0.65 } as const;
-const MOCHE_CLAY_RADIUS = mocheLength(28);
+const MOCHE_CLAY_RADIUS = mocheLength(32);
 // The residential sector west of the urban core, where the city's dwellings may rise.
 const MOCHE_HOUSE_ZONE = { x: 0.48, z: 0.52, rx: 0.055, rz: 0.065 } as const;
 // The exchange plaza on the valley edge south of the site keepout (a market cannot rise inside it).
@@ -101,6 +101,8 @@ const MOCHE_CLAY_QUARRIES = [
   { x: MOCHE_CLAY_AT.x + mocheLength(12), z: MOCHE_CLAY_AT.z + mocheLength(10) },
   { x: MOCHE_CLAY_AT.x + mocheLength(1), z: MOCHE_CLAY_AT.z + mocheLength(20) },
 ] as const;
+// Where the south bank comes to rest once the resource spawner has settled the three of them.
+const MOCHE_CLAY_MARK = { x: MOCHE_CLAY_AT.x + mocheLength(2), z: MOCHE_CLAY_AT.z + mocheLength(16) };
 
 // The huacas' monumental project, as at Caral: the Depósito feeds the crew and gives up the turn's
 // adobes and timber; the timer pauses (it does not reset) when the store runs short.
@@ -567,7 +569,8 @@ export const m3MocheRecuay: MissionDef = {
       id: 'a2_acopio',
       kind: 'gather',
       stockpile: MOCHE_WORKS_STOCK,
-      pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z },
+      // Centred on a bank, not between them: the mark in the middle of a wide ring has to show clay.
+      pos: { dx: MOCHE_CLAY_MARK.x, dz: MOCHE_CLAY_MARK.z },
       radius: MOCHE_CLAY_RADIUS,
       hidden: true,
       requires: 'a1_deposito',

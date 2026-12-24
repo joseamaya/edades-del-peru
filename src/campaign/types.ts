@@ -365,6 +365,8 @@ export interface MissionGoal {
   radius: number;
   /** How much of a timed hold is done (0-1), drawn as a bright arc over the ring. */
   progress?: number;
+  /** An open goal other than the focused one: its ring is drawn fainter. */
+  faint?: boolean;
 }
 
 export interface ObjectiveDef {

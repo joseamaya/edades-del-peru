@@ -165,15 +165,14 @@ export class Mission {
     return goals;
   }
 
-  /** Every ground marker of the open objectives, for the minimap and the `?rings=all` debug view. */
+  /** Every ground marker of the open objectives, overlaps included, for the `?rings=all` debug view. */
   activeGoals(): MissionGoal[] {
     return this.def.objectives.flatMap((o) => this.goalsOf(o));
   }
 
   /**
-   * The one objective the world ring follows: the player's pick while it is still open, else the first
-   * required goal with a ring (the panel's top row), else the first optional one. A campaign can stack
-   * four circles on the same ground; one ring plus the panel keeps each goal legible.
+   * The one objective whose ring stands out: the player's pick while it is still open, else the first
+   * required goal with a ring (the panel's top row), else the first optional one. See `ringGoals`.
    */
   focusedObjectiveId(): string | null {
     if (this.focusId) {
@@ -190,11 +189,30 @@ export class Mission {
     this.focusId = id;
   }
 
-  /** The single ground marker the world draws, or null when the focused goal has no position. */
+  /** Where the focused goal is, or null when it has no position. */
   focusedGoal(): MissionGoal | null {
     const id = this.focusedObjectiveId();
     const o = id ? this.objective(id) : undefined;
     return o ? (this.goalsOf(o)[0] ?? null) : null;
+  }
+
+  /**
+   * The ground markers the world draws: the focused goal in full and every other open one faint, so a player
+   * who leaves the first goal for later still sees where the next ones are. A goal on the same ground as one
+   * already drawn adds no second circle.
+   */
+  ringGoals(): MissionGoal[] {
+    const focusedId = this.focusedObjectiveId();
+    const focused = this.def.objectives.find((o) => o.id === focusedId);
+    const drawn = focused ? this.goalsOf(focused) : [];
+    const rest = this.def.objectives.filter((o) => o !== focused);
+    for (const o of [...rest.filter((r) => !r.optional), ...rest.filter((r) => r.optional)]) {
+      for (const goal of this.goalsOf(o)) {
+        const taken = drawn.some((d) => distance2D(d.x, d.z, goal.x, goal.z) < Math.max(d.radius, goal.radius) / 2);
+        if (!taken) drawn.push({ ...goal, faint: true });
+      }
+    }
+    return drawn;
   }
 
   /** Whether an open objective has something to mark in the world (a HUD row can focus it). */
