@@ -987,6 +987,11 @@ export interface MissionDef {
    * Pampa: Cusco's Huacaypata was the town's open ground for gatherings and rites; its fields lay outside).
    */
   openPlaza?: boolean;
+  /**
+   * How much larger than its kind each of the player's buildings stands here: model, footprint and spacing. The
+   * civic seat must read over the dwellings from the opening camera. A building keeps the scale it was raised at.
+   */
+  buildingScale?: Partial<Record<BuildingKind, number>>;
   /** What a building costs the player here, when the shared price asks for something this people did not use. */
   buildingCosts?: Partial<Record<BuildingKind, Partial<Resources>>>;
   /** What a unit costs the player here, for the same reason. */

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { EntityView } from '../entities/EntityView';
 import type { Building } from '../entities/Building';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
-import { getBuildingModel } from '../model/defs/buildings';
+import { getBuildingModel, scaledModel } from '../model/defs/buildings';
 import type { ModelSpec } from '../model/defs/units';
 import { UnitView } from './UnitView';
 import type { Unit } from '../entities/Unit';
@@ -11,7 +11,10 @@ import type { ResourceNode } from '../entities/ResourceNode';
 import type { MapType } from '../core/types';
 
 function modelOf(building: Building, ctx: BuildContext): ModelSpec {
-  return building.look ?? getBuildingModel(building.kind, building.era, ctx.buildingModels);
+  return scaledModel(
+    building.look ?? getBuildingModel(building.kind, building.era, ctx.buildingModels),
+    building.scale,
+  );
 }
 
 function makeView(building: Building, ctx: BuildContext): EntityView {

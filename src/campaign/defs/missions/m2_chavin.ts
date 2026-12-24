@@ -384,6 +384,16 @@ export const m2Chavin: MissionDef = {
   startingEra: Era.REGIONAL_STATES,
   statsPeriod: true,
   unitSpeedScale: 0.9,
+  // The seat stands half as large again and leads the dwellings; none of it comes near the temple.
+  buildingScale: {
+    [BuildingKind.CENTER]: 1.5,
+    [BuildingKind.HOUSE]: 1.12,
+    [BuildingKind.MILL]: 1.22,
+    [BuildingKind.SAWMILL]: 1.22,
+    [BuildingKind.INSTITUTE]: 1.22,
+    [BuildingKind.SMELTER]: 1.22,
+    [BuildingKind.MARKET]: 1.22,
+  },
   // Chavín is a builder's mission: a bigger crew shortens its long hold turns.
   crewSpeed: true,
   startingResources: { food: 180, wood: 140, silver: 0, stone: 0 },

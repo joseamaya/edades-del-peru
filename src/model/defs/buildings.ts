@@ -611,6 +611,11 @@ export function getBuildingStats(kind: BuildingKind, era: Era): BuildingStats {
 }
 
 /** Ghost silhouette: the first era model, unless the mission overrides the kind (e.g. the redoubt). */
+/** The same model, larger. */
+export function scaledModel(spec: ModelSpec, scale: number): ModelSpec {
+  return scale === 1 ? spec : { ...spec, scale: (spec.scale ?? 1) * scale };
+}
+
 export function getBuildingGhostModel(
   kind: BuildingKind,
   overrides?: Partial<Record<BuildingKind, ModelSpec>>,

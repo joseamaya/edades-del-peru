@@ -119,7 +119,7 @@ import {
   type VegetationPack,
 } from '../model/defs/profiles';
 import { resolveColorGrade } from '../model/defs/grades';
-import type { SettlementPlan } from '../model/defs/settlementPlan';
+import type { SettlementPlan, SettlementScale } from '../model/defs/settlementPlan';
 import { inCaralCity, planCaralCity, type CaralCityPlan } from '../model/defs/setpieces';
 import { riverCentreZ } from '../model/defs/terrainLayout';
 import { SettlementOverlay } from '../rendering/SettlementOverlay';
@@ -1226,7 +1226,7 @@ export class Game {
       this.pathfinder.addGate(gate);
       return;
     }
-    const handle = buildingObstacle(b.kind, b.era, this.players[b.owner]?.civ, b.pos.x, b.pos.z);
+    const handle = buildingObstacle(b.kind, b.era, this.players[b.owner]?.civ, b.pos.x, b.pos.z, b.scale);
     this.obstacleHandles.set(b.id, handle);
     this.pathfinder.addObstacle(handle);
   }
@@ -1243,6 +1243,14 @@ export class Game {
     this.pathfinder.addObstacle(handle);
   }
 
+  /** Scale of a player's seat and dwellings, which spreads the opening base to match. */
+  private baseScale(player: number): SettlementScale {
+    return {
+      center: this.buildingScale(BuildingKind.CENTER, player),
+      house: this.buildingScale(BuildingKind.HOUSE, player),
+    };
+  }
+
   settlementPlanFor(player: number, x: number, z: number): SettlementPlan {
     return planStartSettlement({
       shape: this.mapProfile.culturalLandscape?.settlementShape ?? 'dispersed',
@@ -1251,6 +1259,7 @@ export class Game {
       x,
       z,
       terrain: this.terrain,
+      scale: this.baseScale(player),
     });
   }
 
@@ -1434,7 +1443,7 @@ export class Game {
   spawnScriptedBuilding(kind: BuildingKind, owner: number, x: number, z: number, tag?: string): Building {
     const era = this.players[owner]?.era ?? this.settings.startingEra;
     const land = this.findLandNear(x, z, 26);
-    const b = new Building(kind, owner, era);
+    const b = new Building(kind, owner, era, this.buildingScale(kind, owner));
     b.pos.set(land.x, this.terrain.getHeight(land.x, land.z), land.z);
     this.applyTerrainFarmYield(b);
     this.attachBuilding(b);
@@ -2471,9 +2480,15 @@ export class Game {
     this.executeCommand({ kind: 'order', unitIds: [u.id], order, clear });
   }
 
-  /** A building's figures for the player, with the price this mission gives it. */
+  /** How much larger than its kind a building of `owner` stands in this mission (`MissionDef.buildingScale`). */
+  buildingScale(kind: BuildingKind, owner = 0): number {
+    return owner === 0 ? (this.missionDef?.buildingScale?.[kind] ?? 1) : 1;
+  }
+
+  /** A building's figures for the player, with the price and the size this mission gives it. */
   playerBuildingStats(kind: BuildingKind): BuildingStats {
-    const stats = getBuildingStats(kind, this.players[0].era);
+    const base = getBuildingStats(kind, this.players[0].era);
+    const stats = { ...base, size: base.size * this.buildingScale(kind) };
     const cost = this.mission?.def.buildingCosts?.[kind];
     return cost ? { ...stats, cost: { ...ZERO_RESOURCES, ...cost } } : stats;
   }
@@ -2491,7 +2506,7 @@ export class Game {
     const stats = this.playerBuildingStats(kind);
     if (!this.canPlace(x, z, stats.size, kind)) return null;
     if (!this.spendResource(0, stats.cost)) return null;
-    const b = new Building(kind, 0, this.players[0].era);
+    const b = new Building(kind, 0, this.players[0].era, this.buildingScale(kind));
     b.pos.set(x, this.terrain.getHeight(x, z), z);
     this.attachBuilding(b);
     b.beginConstruction();
