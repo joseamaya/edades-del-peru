@@ -200,12 +200,56 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/civilizaciones/wari.md'],
   },
   {
+    building: BuildingKind.HOUSE,
+    missionId: 'm4_wari',
+    name: 'Vivienda · del cuarto al grupo de patio',
+    role: 'Vida doméstica',
+    summary:
+      'El grupo de patio, un patio cuadrado rodeado de cuartos largos y de muros altos, es la unidad planificada de la capital (Isbell, Brewster-Wray y Spickard 1991). En Conchopata alfareros y familias vivían y trabajaban en los mismos conjuntos. Que una casa sencilla crezca hasta ser un grupo de patio, y cuántas familias aloja, son reglas del juego.',
+    confidence: 'documentado; el crecimiento es una abstracción jugable',
+    citation: 'Isbell, Brewster-Wray y Spickard 1991 · Dossier de Wari',
+    sources: ['docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  {
+    building: BuildingKind.INSTITUTE,
+    missionId: 'm4_wari',
+    name: 'Talleres de alfareros',
+    role: 'Vasijas para casas, banquetes y centros',
+    summary:
+      'Conchopata tuvo alfareros especializados que trabajaban en los conjuntos donde vivían o junto a ellos, y grandes urnas con rostros y dioses que se rompían en ofrendas. El patio con su quema abierta es una reconstrucción del juego, igual que los tiempos y las cantidades.',
+    confidence: 'documentado; el trazado es una abstracción jugable',
+    citation: 'Ochatoma y Cabrera 2002 · Dossier de Wari',
+    sources: ['docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  {
+    building: BuildingKind.SAWMILL,
+    missionId: 'm4_wari',
+    name: 'Taller de tejedores',
+    role: 'Túnicas de tapiz para los centros',
+    summary:
+      'Las túnicas wari de tapiz, de fibra de camélido, podían llevar hasta unos 29 km de hilo. Su tamaño, su diseño y sus colores son tan regulares que se piensa en talleres del estado (Museo Metropolitano de Arte). Ninguno se ha excavado: el taller, sus telares anchos y que las túnicas ganen la lealtad de los centros son una abstracción jugable.',
+    confidence: 'túnicas documentadas; el taller es una abstracción jugable',
+    citation: 'Museo Metropolitano de Arte · Dossier de Wari',
+    sources: ['docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  {
+    building: BuildingKind.SMELTER,
+    missionId: 'm4_wari',
+    name: 'Cervecería de chicha',
+    role: 'Chicha de maíz y molle para los banquetes',
+    summary:
+      'En Cerro Baúl se excavó una cervecería de unos 500 m²: cuartos para moler, una fila de 8 a 12 fogones con sus tinajas para hervir y otra sala con vasijas de hasta 150 litros para fermentar. Los residuos de las vasijas apuntan al molle, un árbol que resiste la sequía. La de la capital es una abstracción jugable que sigue esa forma. La chicha duraba cerca de una semana, así que en el juego no viaja en las caravanas: los jefes de los centros vienen a beberla.',
+    confidence: 'documentado en Cerro Baúl; en la capital, abstracción jugable',
+    citation: 'Williams, Nash, Henkin y Armitage 2019',
+    sources: ['docs/historia/campanas/wari_tiahuanaco.md'],
+  },
+  {
     building: BuildingKind.MARKET,
     missionId: 'm4_wari',
-    name: 'Centro provincial',
+    name: 'Centro administrativo wari',
     role: 'Nodo de la red wari',
     summary:
-      'El Mercado representa un centro administrativo y de intercambio de la red wari. Su forma es una abstracción; la red de centros y caminos es la forma documentada de expansión.',
+      'Wari levantó centros planificados lejos de su valle. Se piensa que gobernó a través de jefes locales; que las caravanas de llamas unieran los centros es probable, no seguro (Reid y otros 2025). El vínculo que se enfría y se estrecha con cada carga es una abstracción jugable.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Wari · Ministerio de Cultura',
     sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/civilizaciones/wari.md'],

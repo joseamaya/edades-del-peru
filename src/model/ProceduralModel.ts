@@ -1143,6 +1143,9 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'house_chavin_stone':
     case 'house_chavin_patio':
     case 'house_moche_fine':
+    case 'house_wari_room':
+    case 'house_wari_yard':
+    case 'house_wari_patio':
       if (b.civId === CivId.CARAL) buildCaralHouse(b, 1.8);
       else buildHouse(b, 1.8, false);
       break;
@@ -5240,6 +5243,187 @@ function buildWariPatioGroup(b: Builder, size: number, use: WariPatioUse): void 
   b.group.name = `wari_${use}`;
 }
 
+/** One long narrow Wari room: fieldstone in mud mortar, washed white only where `plastered`, under a gable of ichu. */
+function wariRoom(
+  b: Builder,
+  o: { x: number; z: number; w: number; d: number; h: number; plastered?: boolean; alongZ?: boolean },
+): void {
+  const { stone, plaster, thatch, dark } = wariColors(b);
+  const t = 0.24;
+  b.box(o.w + 0.1, 0.16, o.d + 0.1, stone, { x: o.x, y: 0.08, z: o.z, tex: 'fieldstone' });
+  b.box(o.w - 2 * t, 0.02, o.d - 2 * t, dark, { x: o.x, y: 0.17, z: o.z });
+  domesticWalls(b, o.w, o.d, o.h, t, o.plastered ? plaster : stone, o.plastered ? 'plaster' : 'fieldstone', {
+    x: o.x,
+    y: 0.16,
+    z: o.z,
+    door: 0.5,
+    doorHead: Math.min(1.1, o.h * 0.8),
+  });
+  domesticGable(b, o.w, o.d, 0.16 + o.h, thatch, 'thatch', {
+    alongZ: o.alongZ,
+    x: o.x,
+    z: o.z,
+    eave: 0.18,
+    thick: 0.1,
+  });
+}
+
+/** A newcomers' room of fieldstone and mud with its work ground outside: hearth, jar and grinding stone. */
+function buildWariRoomHouse(b: Builder, size: number): void {
+  const { stone, earth } = wariColors(b);
+  wariRoom(b, { x: 0, z: -size * 0.3, w: size * 1.7, d: size * 0.85, h: 1.25 });
+  domesticHearth(b, -size * 0.45, size * 0.55, stone, 0, 0.24);
+  domesticJar(b, size * 0.6, size * 0.42, 0.2, 0.52, earth);
+  b.box(0.5, 0.1, 0.34, stone, { x: size * 0.12, y: 0.05, z: size * 0.62, tex: 'fieldstone' });
+  b.group.name = 'wari_room';
+}
+
+/** Two rooms at right angles on a walled yard: a dwelling on its way to the planned patio group. */
+function buildWariYardHouse(b: Builder, size: number): void {
+  const { stone, plaster, earth, red } = wariColors(b);
+  const w = size * 2;
+  const d = size * 1.8;
+  b.box(w, 0.06, d, mixHex(plaster, '#a8977a', 0.6), { y: 0.03, tex: 'dirt' });
+  wariRoom(b, { x: 0, z: -d * 0.29, w, d: d * 0.4, h: 1.5, plastered: true });
+  wariRoom(b, { x: -w * 0.34, z: d * 0.2, w: w * 0.32, d: d * 0.5, h: 1.25, plastered: true, alongZ: true });
+  // The yard wall, open at the front.
+  b.box(0.22, 0.8, d * 0.58, stone, { x: w / 2 - 0.11, y: 0.4, z: d * 0.2, tex: 'fieldstone' });
+  b.box(w * 0.26, 0.8, 0.22, stone, { x: w * 0.36, y: 0.4, z: d / 2 - 0.11, tex: 'fieldstone' });
+  domesticHearth(b, w * 0.08, d * 0.16, stone, 0.06, 0.24);
+  domesticJar(b, w * 0.34, d * 0.1, 0.22, 0.6, earth, 0.06, red);
+  b.box(0.5, 0.1, 0.34, stone, { x: w * 0.24, y: 0.11, z: d * 0.33, tex: 'fieldstone' });
+  b.group.name = 'wari_yard_house';
+}
+
+/**
+ * The potters' compound of Conchopata: a room on a work yard with clay, pots drying in the shade, an open firing
+ * and one of the great face-neck urns the town is known for. Pottery making there is documented, inside or beside
+ * the dwellings; this layout is the game's.
+ */
+function buildWariPottery(b: Builder, size: number): void {
+  const { stone, plaster, red, thatch, earth, wood, dark } = wariColors(b);
+  const w = size * 2.1;
+  const d = size * 1.75;
+  const clay = '#a8643f';
+  b.box(w, 0.05, d, mixHex(earth, '#a8916c', 0.45), { y: 0.025, tex: 'dirt' });
+  wariRoom(b, { x: -w * 0.22, z: -d * 0.28, w: w * 0.54, d: d * 0.4, h: 1.45, plastered: true });
+  // The drying shade.
+  const rx = w * 0.28;
+  const rz = -d * 0.24;
+  for (const x of [-0.75, 0.75])
+    for (const z of [-0.55, 0.55]) b.cyl(0.05, 0.06, 1.5, 6, wood, { x: rx + x, y: 0.75, z: rz + z, tex: 'wood' });
+  b.box(1.9, 0.09, 1.5, thatch, { x: rx, y: 1.54, z: rz, rx: -0.1, tex: 'thatch' });
+  for (let i = 0; i < 6; i++)
+    b.cyl(0.14, 0.09, 0.24, 10, i % 2 ? clay : mixHex(clay, plaster, 0.45), {
+      x: rx - 0.5 + (i % 3) * 0.5,
+      y: 0.17,
+      z: rz - 0.25 + (i > 2 ? 0.5 : 0),
+    });
+  // The urn: twice the height of a household jar, with a painted band and a modelled face on the neck.
+  const ux = -w * 0.3;
+  const uz = d * 0.24;
+  domesticJar(b, ux, uz, 0.44, 1.15, clay, 0.05, red);
+  b.box(0.2, 0.05, 0.04, dark, { x: ux, y: 1.12, z: uz + 0.25 });
+  b.cyl(0.1, 0.42, 0.3, 9, '#8c5f43', { x: w * 0.02, y: 0.2, z: d * 0.32, tex: 'dirt' });
+  // The firing: pots under brushwood on a bed of ash.
+  const fx = w * 0.32;
+  const fz = d * 0.26;
+  b.cyl(0.56, 0.62, 0.08, 14, '#4a4038', { x: fx, y: 0.08, z: fz });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    b.sphere(0.15, i % 2 ? clay : '#7a4a34', { x: fx + Math.cos(a) * 0.27, y: 0.22, z: fz + Math.sin(a) * 0.27 });
+    b.cyl(0.025, 0.025, 0.75, 5, wood, {
+      x: fx + Math.cos(a) * 0.42,
+      y: 0.24,
+      z: fz + Math.sin(a) * 0.42,
+      rz: 1.1,
+      ry: a,
+    });
+  }
+  b.box(0.36, 0.14, 0.28, stone, { x: -w * 0.08, y: 0.12, z: d * 0.12, tex: 'fieldstone' });
+  b.group.name = 'wari_pottery';
+}
+
+/**
+ * The tapestry weavers' yard. The tunics survive in number and look planned; no workshop is excavated, so the wide
+ * upright looms in the open front of a gallery, with their dyed skeins, are the game's reading.
+ */
+function buildWariWeavers(b: Builder, size: number): void {
+  const { stone, plaster, red, thatch, wood } = wariColors(b);
+  const w = size * 2.1;
+  const d = size * 1.7;
+  const H = 1.7;
+  const cream = '#e6d8b4';
+  b.box(w, 0.1, d, mixHex(stone, '#cfc4ad', 0.3), { y: 0.05, tex: 'fieldstone' });
+  // A gallery open to the yard: back and side walls, posts in front.
+  b.box(w, H, 0.24, plaster, { y: 0.1 + H / 2, z: -d / 2 + 0.12, tex: 'plaster' });
+  for (const s of [-1, 1]) {
+    b.box(0.24, H, d * 0.5, plaster, { x: s * (w / 2 - 0.12), y: 0.1 + H / 2, z: -d * 0.25, tex: 'plaster' });
+    b.cyl(0.07, 0.08, H, 6, wood, { x: s * w * 0.17, y: 0.1 + H / 2, z: 0, tex: 'wood' });
+  }
+  domesticGable(b, w, d * 0.52, 0.1 + H, thatch, 'thatch', { z: -d * 0.24, eave: 0.14, thick: 0.1 });
+  // Two looms at the gallery's edge, where the light is, each with a half-woven stepped cloth.
+  const dyes = [red, '#d2a03c', '#2f4a63', cream];
+  for (const s of [-1, 1]) {
+    const lx = s * w * 0.27;
+    const lz = d * 0.16;
+    for (const x of [-0.62, 0.62]) b.cyl(0.04, 0.05, 1.35, 6, wood, { x: lx + x, y: 0.78, z: lz, tex: 'wood' });
+    for (const y of [0.4, 1.36]) b.cyl(0.04, 0.04, 1.4, 6, wood, { x: lx, y, z: lz, rz: Math.PI / 2, tex: 'wood' });
+    b.box(1.1, 0.44, 0.02, mixHex(cream, '#ffffff', 0.2), { x: lx, y: 1.12, z: lz });
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 2; r++)
+        b.box(0.275, 0.25, 0.03, dyes[(c + r * 2) % 4], { x: lx - 0.41 + c * 0.275, y: 0.53 + r * 0.25, z: lz });
+  }
+  // Dyed skeins on a pole and baskets of fibre.
+  for (const x of [-0.7, 0.7]) b.cyl(0.035, 0.045, 1.1, 6, wood, { x, y: 0.65, z: d * 0.4, tex: 'wood' });
+  b.cyl(0.03, 0.03, 1.5, 5, wood, { y: 1.16, z: d * 0.4, rz: Math.PI / 2, tex: 'wood' });
+  for (let i = 0; i < 5; i++) b.cyl(0.07, 0.09, 0.42, 7, dyes[i % 4], { x: -0.52 + i * 0.26, y: 0.93, z: d * 0.4 });
+  for (const s of [-1, 1]) {
+    b.cyl(0.24, 0.18, 0.26, 10, '#9a7a4c', { x: s * w * 0.38, y: 0.23, z: d * 0.38, tex: 'thatch' });
+    b.sphere(0.19, s > 0 ? cream : '#8a6848', { x: s * w * 0.38, y: 0.38, z: d * 0.38 });
+  }
+  b.group.name = 'wari_weavers';
+}
+
+/**
+ * The chicha brewery, after the one excavated on Cerro Baúl (Williams et al. 2019): a milling room, a row of
+ * hearths along the wall where uprights hold the boiling vats, and the oversize jars of the fermenting room, shown
+ * unroofed here. Dry molle drupes lie by the grinding stones.
+ */
+function buildWariBrewery(b: Builder, size: number): void {
+  const { stone, plaster, red, earth, dark } = wariColors(b);
+  const w = size * 2.2;
+  const d = size * 1.75;
+  const wall = 1.05;
+  b.box(w, 0.12, d, mixHex(stone, '#cfc4ad', 0.25), { y: 0.06, tex: 'fieldstone' });
+  // The boiling and fermenting rooms: low walls, open to the smoke and to the eye.
+  b.box(w, wall, 0.24, plaster, { y: 0.12 + wall / 2, z: -d / 2 + 0.12, tex: 'plaster' });
+  b.box(0.24, wall, d, plaster, { x: w / 2 - 0.12, y: 0.12 + wall / 2, tex: 'plaster' });
+  b.box(0.2, wall * 0.75, d * 0.5, plaster, { x: w * 0.16, y: 0.12 + wall * 0.375, z: -d * 0.22, tex: 'plaster' });
+  // The milling room.
+  wariRoom(b, { x: -w * 0.32, z: d * 0.2, w: w * 0.34, d: d * 0.5, h: 1.35, plastered: true, alongZ: true });
+  // Hearths along the back wall, each with its vat on two uprights.
+  for (let i = 0; i < 4; i++) {
+    const x = -w * 0.41 + i * w * 0.15;
+    const z = -d * 0.32;
+    b.cyl(0.24, 0.27, 0.05, 10, '#2f2721', { x, y: 0.145, z });
+    b.sphere(0.07, '#d8702a', { x, y: 0.18, z });
+    for (const s of [-1, 1]) b.box(0.09, 0.34, 0.16, stone, { x: x + s * 0.21, y: 0.29, z, tex: 'fieldstone' });
+    b.sphere(0.27, dark, { x, y: 0.62, z });
+    b.cyl(0.2, 0.16, 0.12, 10, dark, { x, y: 0.86, z });
+    b.cyl(0.16, 0.16, 0.02, 10, '#c9a45a', { x, y: 0.925, z });
+  }
+  // The fermenting jars.
+  for (let i = 0; i < 4; i++)
+    domesticJar(b, w * 0.25 + (i % 2) * w * 0.13, -d * 0.3 + (i >> 1) * d * 0.27, 0.27, 0.85, earth, 0.12, red);
+  // The yard: grinding stones, molle and the drinking vessels.
+  b.box(0.6, 0.12, 0.42, stone, { x: 0, y: 0.18, z: d * 0.2, tex: 'fieldstone' });
+  b.cyl(0.1, 0.34, 0.2, 9, '#a8465a', { x: w * 0.09, y: 0.22, z: d * 0.34 });
+  for (let i = 0; i < 4; i++)
+    b.cyl(0.1, 0.07, 0.26, 9, i % 2 ? red : '#caa777', { x: w * 0.2 + i * 0.27, y: 0.25, z: d * 0.38 });
+  b.group.name = 'wari_brewery';
+}
+
 /**
  * Route the economy buildings of Chavín, Moche and Wari to their own domestic models. Returns false for
  * every other civilization, era or building, which keep the shared constructors.
@@ -5934,7 +6118,7 @@ function buildCivDomestic(b: Builder, type: string): boolean {
                   ? 'arsenal'
                   : type.startsWith('barracks_')
                     ? 'barracks'
-                    : type === 'institute_chavin'
+                    : type === 'institute_chavin' || type === 'institute_wari'
                       ? 'institute'
                       : null;
   if (!role) return false;
@@ -5972,6 +6156,17 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       else return false;
       return true;
     case CivId.WARI: {
+      const own: Record<string, () => void> = {
+        house_wari_room: () => buildWariRoomHouse(b, 1.9),
+        house_wari_yard: () => buildWariYardHouse(b, 1.9),
+        institute_wari: () => buildWariPottery(b, 2.2),
+        sawmill_wari: () => buildWariWeavers(b, 2.1),
+        smelter_wari: () => buildWariBrewery(b, 2.2),
+      };
+      if (own[type]) {
+        own[type]();
+        return true;
+      }
       const plan: Record<string, [number, WariPatioUse]> = {
         center: [3.4, 'admin'],
         market: [2.7, 'admin'],
