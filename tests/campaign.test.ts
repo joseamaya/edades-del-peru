@@ -748,7 +748,12 @@ describe('campaign educational content', () => {
     const network = m4.objectives.find((o) => o.id === 'a3_red')!;
     expect(network.kind).toBe('network');
     expect(network.nodes?.length).toBe(2);
-    expect(m4.objectives.some((o) => o.id === 'a4_sequia' && o.kind === 'hold')).toBe(true);
+    // The state's hold is the bond of its centres, held through the drought with the city as a whole.
+    const drought = m4.objectives.find((o) => o.id === 'a4_sequia')!;
+    expect(drought.city?.provinces?.ids).toEqual(['sur', 'norte', 'baul']);
+    expect(drought.city?.sustain).toBeGreaterThan(0);
+    const known = m4.city!.provinces!.centres.map((c) => c.id);
+    for (const o of m4.objectives) for (const id of o.city?.provinces?.ids ?? []) expect(known, o.id).toContain(id);
     expect(m4.objectives.some((o) => o.id === 'a1_andenes' && o.buildingKind === BuildingKind.FARM)).toBe(true);
   });
 

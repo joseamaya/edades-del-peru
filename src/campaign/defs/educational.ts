@@ -168,7 +168,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     briefing:
       'Andes centrales, c. 600–1000 d.C. Wari teje una red de centros provinciales, caminos, andenes y ' +
       'caravanas; Tiahuanaco compite por la misma esfera de influencia sin una guerra única documentada. ' +
-      'Desarrolla Conchopata, construye la capital, abastece los centros y sostén Cerro Baúl con caravanas.',
+      'Haz crecer Conchopata y la capital, y mantén cerca a sus centros con las túnicas y vasijas de tus talleres.',
     context:
       'Wari (núcleo en el valle de Ayacucho) y Tiahuanaco (altiplano del Titicaca) fueron dos grandes estados ' +
       'suprarregionales coetáneos que difundieron el culto al dios de los báculos. Wari levantó centros ' +
@@ -184,6 +184,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     sources: [
       { text: 'Wikipedia: Horizonte Medio', url: 'https://es.wikipedia.org/wiki/Horizonte_Medio' },
       { text: 'Wikipedia: Cultura wari', url: 'https://es.wikipedia.org/wiki/Cultura_wari' },
+      {
+        text: 'Williams, P. R., Nash, D. J., Henkin, J. M. y Armitage, R. A. (2019). Archaeometric Approaches to Defining Sustainable Governance: Wari Brewing Traditions. Sustainability 11(8), 2333.',
+        url: 'https://www.mdpi.com/2071-1050/11/8/2333',
+      },
       {
         text: 'Williams, P. R. (2001). Cerro Baúl: A Wari Center on the Tiwanaku Frontier. Latin American Antiquity 12(1).',
       },
