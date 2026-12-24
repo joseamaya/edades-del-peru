@@ -187,7 +187,7 @@ describe('Moche, the living city', () => {
       tick(mission, 14);
       expect(mission.getObjectiveState('a2_tendal')).toBe('completed');
       expect(mission.getObjectiveState('a2_compuerta')).toBe('completed');
-      expect(game.environmentEvents).toEqual(['el_nino', 'clearing']);
+      expect(game.environmentEvents).toEqual(['el_nino', 'clearing', 'silt', 'silt_dry']);
       game.toggleCanal();
       expect(mission.callableAt('moche_huaca_luna')[0]!.def.id).toBe('a2_luna_nuevo');
       mission.activateObjective('a2_luna_nuevo');
@@ -245,6 +245,125 @@ describe('Moche, the living city', () => {
       expect(game.sitePhase).toBe('late');
       expect(won).toBe(true);
     });
+
+  /** A mission with these objectives already done, resumed as a save would leave it. */
+  function resume(game: any, done: string[]): Mission {
+    const mission = new Mission(game, MOCHE, () => {});
+    mission.start();
+    const save = mission.toSave();
+    mission.applySave({
+      ...save,
+      objState: save.objState.map(([id, state]) => [id, done.includes(id) ? 'completed' : state]),
+    });
+    return mission;
+  }
+
+  it('lets the mud of the flood be sown while it is wet, and pays when the crop is cut', () => {
+    const game = stubGame();
+    const mission = resume(game, ['a2_lluvia']);
+    tick(mission, 2);
+    expect(mission.getObjectiveState('a2_barro')).toBe('activo');
+    until(mission, 'a2_barro', 'completed', 40);
+    tick(mission);
+    expect(game.environmentEvents).toContain('flood_crop');
+    const food = game.players[0].resources.food;
+    until(mission, 'a2_barro_crece', 'completed', 70);
+    tick(mission);
+    expect(game.players[0].resources.food).toBe(food + 300);
+    expect(game.environmentEvents).toContain('flood_harvest');
+  });
+
+  it('loses the mud to the sun when nobody sows it, and the mission goes on', () => {
+    const game = stubGame();
+    for (const u of game.units.values()) (u as any).pos = { x: 300, z: 300 };
+    const mission = resume(game, ['a2_lluvia']);
+    until(mission, 'a2_barro', 'failed', 130);
+    expect(game.environmentEvents).not.toContain('flood_crop');
+    expect(mission.ended).toBe(false);
+  });
+
+  for (const sector of ['comunidad', 'ciudad'] as const) {
+    const event = sector === 'comunidad' ? 'dunes' : 'dunes_city';
+    const farms = (game: any) =>
+      [...game.buildings.values()].filter((b: any) => b.kind === BuildingKind.FARM && !b.dead);
+
+    it(`sends the sand over the fields that drank first (${sector}) and lets the crews clear it`, () => {
+      const game = stubGame();
+      const mission = resume(game, [`a1_turno_${sector}`, 'a3_sol_cuerpo']);
+      build(game, BuildingKind.FARM, 3);
+      tick(mission);
+      expect(game.environmentEvents).toEqual([event]);
+      until(mission, `a3_arena_${sector}`, 'completed', 60);
+      tick(mission);
+      expect(game.environmentEvents).toEqual([event, 'dunes_cleared']);
+      expect(mission.getObjectiveState(`a3_mudar_${sector}`)).toBe('failed');
+      expect(farms(game)).toHaveLength(3);
+    });
+
+    it(`buries those fields (${sector}) once others are sown instead`, () => {
+      const game = stubGame();
+      for (const u of game.units.values()) (u as any).pos = { x: 300, z: 300 };
+      const mission = resume(game, [`a1_turno_${sector}`, 'a3_sol_cuerpo']);
+      build(game, BuildingKind.FARM, 3);
+      tick(mission, 5);
+      // Standing fields do not count as moved.
+      expect(mission.getObjectiveState(`a3_mudar_${sector}`)).toBe('activo');
+      build(game, BuildingKind.FARM, 2);
+      tick(mission, 3);
+      expect(mission.getObjectiveState(`a3_mudar_${sector}`)).toBe('completed');
+      expect(mission.getObjectiveState(`a3_arena_${sector}`)).toBe('failed');
+      expect(farms(game)).toHaveLength(2);
+      expect(mission.ended).toBe(false);
+    });
+  }
+
+  it('does not count the hands that tend the fields as the crew that clears them', () => {
+    const game = stubGame();
+    for (const u of game.units.values()) (u as any).orderQueue = [{ kind: 'gather', entityId: 1 }];
+    const mission = resume(game, ['a1_turno_comunidad', 'a3_sol_cuerpo']);
+    tick(mission, 60);
+    expect(mission.getObjectiveState('a3_arena_comunidad')).toBe('activo');
+    for (const u of game.units.values()) (u as any).orderQueue = [];
+    until(mission, 'a3_arena_comunidad', 'completed', 60);
+  });
+
+  it('buries the fields when the player lets the sand decide', () => {
+    const game = stubGame();
+    for (const u of game.units.values()) (u as any).pos = { x: 300, z: 300 };
+    const mission = resume(game, ['a1_turno_comunidad', 'a3_sol_cuerpo']);
+    build(game, BuildingKind.FARM, 2);
+    tick(mission, 140);
+    expect([...game.buildings.values()].filter((b: any) => b.dead)).toHaveLength(0);
+    tick(mission, 15);
+    expect([...game.buildings.values()].filter((b: any) => b.dead)).toHaveLength(2);
+  });
+
+  it('shows the hunger: no smoke, a house left bare and the family on the road', () => {
+    const game = stubGame();
+    const mission = new Mission(game, MOCHE, () => {});
+    wakeCity(game, mission);
+    build(game, BuildingKind.HOUSE, 2);
+    const looks: string[] = [];
+    const left: unknown[] = [];
+    game.dressBuilding = (_id: number, model: { type: string }) => looks.push(model.type);
+    game.familyLeaves = (from: unknown) => left.push(from);
+    game.players[0].resources = plenty();
+    tick(mission, 3);
+    expect(mission.city!.hearths()).toHaveLength(2);
+    const { grace, every } = MOCHE.city!.hardship!;
+    for (let i = 0; i < grace.food! + every + 10; i++) {
+      game.players[0].resources.food = 0;
+      tick(mission);
+    }
+    expect(mission.city!.hearths()).toHaveLength(0);
+    expect(looks).toContain('house_moche_empty');
+    expect(left.length).toBeGreaterThan(0);
+    // A family that moves in puts the house back up.
+    looks.length = 0;
+    game.players[0].resources = plenty();
+    tick(mission, MOCHE.city!.homes.every + 60);
+    expect(looks).toContain('house_moche_quincha');
+  });
 
   it('raids the road again and again until it is settled', () => {
     const game = stubGame();
@@ -326,8 +445,10 @@ describe('Moche, the living city', () => {
     expect(city.homes.empty()).toBe(0);
     expect(mission.ended).toBe(false);
     // Hunger that lasts empties the city, and an empty city is lost.
-    res.food = 0;
-    tick(mission, grace.food! + every * 6);
+    for (let i = 0; i < grace.food! + every * 6; i++) {
+      res.food = 0;
+      tick(mission);
+    }
     expect(city.homes.inhabited()).toBe(0);
     expect(city.families()).toBe(0);
     expect(mission.ended).toBe(false);

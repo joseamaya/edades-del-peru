@@ -1,4 +1,6 @@
+import type { RigVariant } from '../model/defs/modelAssets';
 import type { CityNeed, CityNeedId } from './City';
+import type { MissionPoint } from './types';
 
 /** What a city that is not fed, or left without water, goes through. */
 export interface CityHardshipDef {
@@ -9,6 +11,8 @@ export interface CityHardshipDef {
   /** Seconds every dwelling has to stay empty for the city to be lost, and what is said then. */
   collapse: number;
   defeat: string;
+  /** Who is seen walking away from each dwelling left empty, and where to. */
+  leavers?: { people: readonly RigVariant[]; to: MissionPoint };
 }
 
 /** Met below this, a need counts as missing: a shared canal is tight, not dry. */

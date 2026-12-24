@@ -8,6 +8,8 @@ export interface EnvironmentEventDef {
   labelKey: TranslationKey;
   /** Seconds from 0 to 1. */
   duration: number;
+  /** Starts without a notice of its own: the mission's voices tell it. */
+  quiet?: boolean;
 }
 
 export const ENVIRONMENT_EVENTS = {
@@ -22,6 +24,16 @@ export const ENVIRONMENT_EVENTS = {
   el_nino: { labelKey: 'hud.environment.elNino', duration: 12 },
   /** The end of an `el_nino`: the rain thins out and the river falls back to its bed. */
   clearing: { labelKey: 'hud.environment.clearing', duration: 15 },
+  /** The mud the flood leaves on the low ground (`model/defs/hazards.ts`), and how it dries and cracks. */
+  silt: { labelKey: 'hud.environment.silt', duration: 14, quiet: true },
+  silt_dry: { labelKey: 'hud.environment.siltDry', duration: 110, quiet: true },
+  /** What is sown in it: up, and then cut. */
+  flood_crop: { labelKey: 'hud.environment.floodCrop', duration: 60, quiet: true },
+  flood_harvest: { labelKey: 'hud.environment.floodHarvest', duration: 10, quiet: true },
+  /** Dunes that walk over the community's fields, or the city's, and the crews that carry the sand away. */
+  dunes: { labelKey: 'hud.environment.dunes', duration: 150 },
+  dunes_city: { labelKey: 'hud.environment.dunes', duration: 150 },
+  dunes_cleared: { labelKey: 'hud.environment.dunesCleared', duration: 12, quiet: true },
 } as const satisfies Record<string, EnvironmentEventDef>;
 
 export type EnvironmentEventId = keyof typeof ENVIRONMENT_EVENTS;

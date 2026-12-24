@@ -475,17 +475,33 @@ export class City {
     if (this.loseWorker()) this.game.hud.showToast(t('city.toast.departure'), 'warning');
   }
 
-  private loseWorker(): boolean {
+  /** The dwellings with a fire lit: those lived in, while there is food to cook. */
+  hearths(): { x: number; z: number }[] {
+    return !this.active || this.hardship?.isMissing('food') ? [] : this.homes.lived();
+  }
+
+  /** Where the worker who leaves stood, or null when the city keeps its last hands. */
+  private loseWorker(): { x: number; z: number } | null {
     const workers = this.workers();
-    if (workers.length <= this.def.decline.minWorkers) return false;
-    this.game.dismissUnit(workers[workers.length - 1]);
-    return true;
+    if (workers.length <= this.def.decline.minWorkers) return null;
+    const id = workers[workers.length - 1];
+    const { x, z } = this.game.units.get(id)!.pos;
+    this.game.dismissUnit(id);
+    return { x, z };
   }
 
   /** A dwelling is left empty, and one of its people stops working for the city. */
   private vacate(): void {
-    if (!this.homes.vacate()) return;
-    this.game.hud.showToast(t(this.loseWorker() ? 'city.toast.vacatedWorker' : 'city.toast.vacated'), 'warning');
+    const home = this.homes.vacate();
+    if (!home) return;
+    const hand = this.loseWorker();
+    const leavers = this.def.hardship?.leavers;
+    if (leavers) {
+      this.game.familyLeaves?.({ x: home.pos.x, z: home.pos.z }, leavers.to, leavers.people);
+      // The hand the city loses does not vanish: that figure walks off from the work it left.
+      if (hand) this.game.familyLeaves?.(hand, leavers.to, leavers.people.slice(0, 1));
+    }
+    this.game.hud.showToast(t(hand ? 'city.toast.vacatedWorker' : 'city.toast.vacated'), 'warning');
   }
 
   private updateGuards(dt: number): void {

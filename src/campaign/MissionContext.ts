@@ -3,6 +3,7 @@ import type { BuildingKind, HarvestSource, ResourceKey, Resources, UnitKind } fr
 import type { Unit } from '../entities/Unit';
 import type { SimNotifier, SimWorld } from '../game/SimContext';
 import type { ModelSpec } from '../model/defs/units';
+import type { RigVariant } from '../model/defs/modelAssets';
 import type { PortraitId } from '../model/defs/commanders';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { SitePhasePlan } from '../model/defs/sitePhases';
@@ -109,6 +110,8 @@ export interface MissionContext extends SimWorld {
   addSiteBuild(id: string): void;
   /** Give one building its own model, e.g. a dwelling that improved. */
   dressBuilding?(id: number, model: ModelSpec): void;
+  /** A family walks away from the city (presentation only: its people are already off the board). */
+  familyLeaves?(from: { x: number; z: number }, to: MissionPoint, people: readonly RigVariant[]): void;
   isCanalOpen(branch?: number): boolean;
   startEnvironmentalEvent(event: string, instant?: boolean): void;
   playSiteRitual(x: number, z: number, sound?: 'pututu'): void;

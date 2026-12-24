@@ -2287,6 +2287,8 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
     const saved = [state('a2_tendal'), state('a2_compuerta')];
     busy.clear();
     if (!g.isCanalOpen()) g.toggleCanal();
+    // The mud first: it dries while the temple waits.
+    const mud = turn('a2_barro', 4, () => {}, 130);
     const luna = turn('a2_luna_nuevo', 5);
     const phaseLuna = g.sitePhase;
     mark('act3');
@@ -2330,6 +2332,9 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
     play(150, () => bot.resources().stone > 110, develop);
     const solBody = turn('a3_sol_cuerpo', 4, develop);
     mark('sol');
+    bot.run(2);
+    const sand = turn('a3_arena_comunidad', 5, develop, 160);
+    mark('sand');
     play(1500, () => done('a3_familias') && done('a3_bienes') && done('a3_paso_pelear'), develop);
     mark('settled');
     const settled = ['a3_familias', 'a3_bienes', 'a3_ruta', 'a3_paso_pelear'].map((id) => [id, state(id)]);
@@ -2354,6 +2359,8 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
       escortLeft,
       saved,
       luna,
+      mud,
+      sand,
       phaseLuna,
       solBody,
       settled,
@@ -2386,6 +2393,7 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
   const report = JSON.stringify(out);
   test.info().annotations.push({ type: 'moche-bot', description: report });
   console.log(report);
+  expect([out.mud, out.sand], report).toEqual(['completed', 'completed']);
   expect(out.rescued, report).toBe('completed');
   expect(out.escortLeft, report).toBeGreaterThanOrEqual(3);
   // The first fight comes early; a player who answers the rain keeps the adobes and the fields.

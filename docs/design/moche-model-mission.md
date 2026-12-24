@@ -72,6 +72,16 @@ and only Moche uses it.
   with every dwelling empty for 60 s is lost. A load that reaches an empty store only forgives the instant it lasts.
   Measured with the bot (2026-12): no dwelling emptied in a normal game; four after a 2 min famine, back
   in about 2 min; the mission lost 4.5 min into a famine without end.
+- **Two crises with a choice.** After the rain the low ground by the canal is mud for 110 s: four workers can sow it in
+  25 s for 300 food a minute later, while the temple waits for the same hands. Once the Sol has its first body, sand walks for
+  150 s over the fields that drank first: five workers clear it in 40 s, or two new chacras by the other acequia
+  give the old ones up. Undecided, the sand buries up to three. Only hands taken off their trade count (`handsFree`).
+  With the bot (2026-12): won in 18.2 min taking both on, in 20.9 min ignoring them.
+- **Disasters are seen where they happen** (`MissionLayout.hazards`, `src/rendering/HazardLayer.ts`): brown water
+  covers the fields while the gate stands open under the rain and drains once it is shut; it leaves mud that is sown,
+  grows or cracks; the dune buries furrows and acequia. Fields without water turn to straw (`FieldWither`). A hungry
+  house has no smoke; an empty one loses its roof, and its people walk out of the valley (`LeavingFamilies`): figures,
+  not units, standing for people the city has already lost.
 - **Workshops.** They work on their own while they have materials and room in the store; the card in the building
   panel stops and resumes them. Pottery fills houses and caravans, the loom makes textiles, the forge metal pieces.
 - **Warriors.** With a Casa del guerrero, metal pieces equip warriors and textiles honderos, above a reserve of 4.

@@ -24,6 +24,8 @@ export interface HomeLevelDef {
 export interface CityHomesDef {
   /** From the plainest to the finest; every new dwelling starts at the first. */
   levels: readonly HomeLevelDef[];
+  /** A dwelling its families left; without it, it keeps the plainest level's model. */
+  emptyModel?: ModelSpec;
   /** Metres to an open canal, and to a workshop, that count as near. Without the first, the canal gives no water. */
   waterReach?: number;
   workshopReach: number;
@@ -124,21 +126,25 @@ export class CityHomes {
     return n;
   }
 
+  /** Where somebody lives. */
+  lived(): { x: number; z: number }[] {
+    return [...this.dwellings()].filter((b) => !this.isEmpty(b.id)).map((b) => ({ x: b.pos.x, z: b.pos.z }));
+  }
+
   inhabited(): number {
     return this.census().reduce((a, b) => a + b, 0);
   }
 
-  /** The families of one dwelling leave, the plainest and newest first. False when nobody is left. */
-  vacate(): boolean {
+  /** The families of one dwelling leave, the plainest and newest first; which one it was, or null if nobody is left. */
+  vacate(): Building | null {
     let last: Building | null = null;
     for (const b of this.dwellings())
       if (!this.isEmpty(b.id) && (!last || this.levelOf(b.id) <= this.levelOf(last.id))) last = b;
-    if (!last) return false;
-    const level = this.levelOf(last.id);
+    if (!last) return null;
     this.homes.set(last.id, { level: 0, growth: 0, lapse: 0, empty: true });
-    if (level > 0) this.dress(last, 0);
+    this.dress(last, 0);
     last.providesPop = 0;
-    return true;
+    return last;
   }
 
   /** Inhabited dwellings at each level, plainest first. */
@@ -247,6 +253,7 @@ export class CityHomes {
         b.providesPop = 0;
         if (home.growth < every) continue;
         Object.assign(home, { empty: false, growth: 0, lapse: 0 });
+        this.dress(b, home.level);
       }
       const failing = levels[home.level].needs.some((need) => !this.meets(need, b.pos));
       home.lapse = failing ? home.lapse + dt : 0;
@@ -270,7 +277,8 @@ export class CityHomes {
   }
 
   private dress(b: Building, level: number): void {
-    this.game.dressBuilding?.(b.id, this.def.levels[level].model);
+    const { levels, emptyModel } = this.def;
+    this.game.dressBuilding?.(b.id, (this.isEmpty(b.id) && emptyModel) || levels[level].model);
   }
 
   toSave(): HomeSave[] {
@@ -284,7 +292,7 @@ export class CityHomes {
     for (const b of this.dwellings()) {
       const level = this.levelOf(b.id);
       b.providesPop = this.isEmpty(b.id) ? 0 : this.def.levels[level].population;
-      if (level > 0) this.dress(b, level);
+      if (level > 0 || this.isEmpty(b.id)) this.dress(b, level);
     }
   }
 }

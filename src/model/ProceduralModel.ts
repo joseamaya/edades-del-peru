@@ -1138,6 +1138,7 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     // The Moche dwellings by level fall here for any other people in the mission, which keeps its own house.
     case 'house_steam':
     case 'house_moche_quincha':
+    case 'house_moche_empty':
     case 'house_moche_adobe':
     case 'house_chavin_cane':
     case 'house_chavin_stone':
@@ -4693,6 +4694,38 @@ function buildMocheHouse(b: Builder, size: number): void {
 }
 
 /**
+ * The quincha house its families left: no hearth, jar or awning, the roof half stripped of its cane and sand
+ * blown against the walls. A game drawing of an empty house, not a dig's.
+ */
+function buildMocheEmptyHouse(b: Builder, size: number): void {
+  const { cane, wood, dark, earth, plaster } = mocheColors(b);
+  const w = size * 1.45;
+  const d = size * 1.15;
+  const h = 1.25;
+  const z = -size * 0.2;
+  const daub = mixHex(mixHex(plaster, earth, 0.6), dark, 0.18);
+  const sand = '#d8bc8b';
+  b.box(size * 1.9, 0.05, size * 1.65, mixHex(earth, sand, 0.6), { y: 0.025, tex: 'dirt' });
+  domesticWalls(b, w, d, h, 0.12, daub, undefined, { y: 0.05, z, door: 0.6, doorHead: 1.05 });
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      b.cyl(0.05, 0.06, h + 0.2, 6, wood, { x: (sx * w) / 2, y: (h + 0.2) / 2, z: z + (sz * d) / 2, tex: 'wood' });
+  // Bare rafters over the open half, and the cane still up on the other, sagging.
+  for (let i = 0; i < 5; i++)
+    b.cyl(0.035, 0.035, d + 0.2, 5, wood, { x: -w / 2 + (w / 4) * i, y: h + 0.16, z, rx: Math.PI / 2, tex: 'wood' });
+  b.box(w * 0.46, 0.06, d + 0.05, mixHex(cane, dark, 0.35), { x: w * 0.26, y: h + 0.17, z, rz: -0.07, tex: 'thatch' });
+  // A mat of the roof fallen in the yard, a post of the awning still standing.
+  const front = z + d / 2;
+  b.box(0.95, 0.04, 0.6, mixHex(cane, dark, 0.45), { x: -0.35, y: 0.09, z: front + 0.55, ry: 0.5, tex: 'thatch' });
+  b.cyl(0.035, 0.045, h - 0.2, 6, wood, { x: w * 0.34, y: (h - 0.2) / 2, z: front + 0.75, rz: 0.16, tex: 'wood' });
+  // Sand piled where the wind leaves it.
+  b.box(w * 0.8, 0.34, 0.5, sand, { x: -0.2, y: 0.06, z: z - d / 2 - 0.2, rx: 0.5, tex: 'dirt' });
+  b.box(0.5, 0.3, d * 0.8, sand, { x: -w / 2 - 0.2, y: 0.05, z, rz: -0.5, tex: 'dirt' });
+  b.box(0.7, 0.12, 0.5, sand, { x: 0.05, y: 0.06, z: front + 0.1, rx: 0.2, tex: 'dirt' });
+  b.group.name = 'moche_empty';
+}
+
+/**
  * The plainest Moche dwelling: one room of quincha (cane daubed with mud) with its cane frame in sight, a
  * mat awning over the door, the hearth and one jar. Representative: cane walls leave little trace.
  */
@@ -6146,6 +6179,7 @@ function buildCivDomestic(b: Builder, type: string): boolean {
     case CivId.MOCHE:
       if (role === 'center') buildMocheCenter(b, 3.6);
       else if (type === 'house_moche_quincha') buildMocheQuincha(b, 1.8);
+      else if (type === 'house_moche_empty') buildMocheEmptyHouse(b, 1.8);
       else if (type === 'house_moche_fine') buildMocheFineHouse(b, 1.8);
       else if (role === 'house') buildMocheHouse(b, 1.8);
       else if (role === 'mill') buildMocheDepot(b, 1.9);

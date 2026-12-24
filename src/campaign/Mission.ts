@@ -616,6 +616,7 @@ export class Mission {
     return (
       u.owner === 0 &&
       !u.dead &&
+      (!o.handsFree || !u.orderQueue?.length || u.orderQueue[0].kind === OrderKind.MOVE) &&
       (!o.fighters || ['infantry', 'ranged', 'cavalry'].includes(unitClassFor(u.kind))) &&
       (!o.unitKind ||
         u.kind === o.unitKind ||

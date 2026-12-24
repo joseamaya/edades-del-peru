@@ -119,6 +119,23 @@ const MOCHE_RAIN_TIME = 130;
 // Staggered, so the loss of one is told before the next, and both before the sky clears.
 const MOCHE_GATE_DEADLINE = 110;
 const MOCHE_YARD_DEADLINE = 120;
+/**
+ * The low ground beside the main canal where the run-off stands, and the silt it leaves for whoever sows it before
+ * it dries. Farming on El Niño floodwater is documented in the Chicama valley (Pampa de Mocán), not here.
+ */
+const MOCHE_BAJO = { x: 0.36, z: 0.44 } as const;
+const MOCHE_SILT_DEADLINE = 110;
+const MOCHE_SILT_GROWS = 60;
+const MOCHE_SILT_FOOD = 300;
+/**
+ * The sand of Act III comes in from the coast over the fields that drank first. Bawden reports dunes over field
+ * systems south of the river in this valley (c. AD 560-600); the front, its pace and the choice are the game's.
+ */
+const MOCHE_DUNE_TIME = 150;
+const MOCHE_SAND = {
+  comunidad: { x: 0.335, z: 0.565, rx: 0.085, rz: 0.07 },
+  ciudad: { x: 0.475, z: 0.545, rx: 0.07, rz: 0.06 },
+} as const;
 const MOCHE_RAIN_LOSS = { stone: -100, wood: -20 } as const;
 
 /** What the city has to reach before the Sol is crowned, and what the raiders ask to let the caravans pass. */
@@ -148,6 +165,7 @@ const MOCHE_CITY: CityDef = {
   // Several families shared a compound, and the better built ones held larger households (Chapdelaine 2011; Van
   // Gijseghem 2001). One, two and three are game numbers (docs/historia/campanas/moche_recuay.md).
   homes: {
+    emptyModel: { type: 'house_moche_empty', scale: 1 },
     levels: [
       { name: 'Casa de quincha', icon: '🛖', families: 1, population: 5, needs: [], model: MOCHE_QUINCHA },
       {
@@ -209,6 +227,8 @@ const MOCHE_CITY: CityDef = {
     grace: { food: 45, water: 240 },
     every: 18,
     collapse: 60,
+    // South, out of the valley by the coast.
+    leavers: { people: ['moche_villager_m', 'moche_villager_f'], to: objectiveAt({ x: 0.5, z: 0.95 }) },
     defeat:
       'Las casas han quedado vacías: sin comida ni agua, las familias buscaron otro lugar donde vivir. En la historia, la ciudad de las huacas siguió en pie después de las grandes lluvias.',
   },
@@ -382,6 +402,13 @@ export const m3MocheRecuay: MissionDef = {
         { name: 'Ruta de la sierra', x: MOCHE_ENEMY_ANCHOR.x, z: MOCHE_ENEMY_ANCHOR.z, rx: 0.1, rz: 0.08 },
       ],
     },
+    hazards: [
+      { kind: 'flood', ...MOCHE_BAJO, rx: 0.07, rz: 0.055, silt: true },
+      { kind: 'flood', x: 0.345, z: 0.555, rx: 0.095, rz: 0.08, branch: 0 },
+      { kind: 'flood', x: 0.47, z: 0.545, rx: 0.08, rz: 0.065, branch: 1 },
+      { kind: 'dunes', ...MOCHE_SAND.comunidad, event: 'dunes', wind: { x: 0.8, z: -0.6 } },
+      { kind: 'dunes', ...MOCHE_SAND.ciudad, event: 'dunes_city', wind: { x: 0.8, z: -0.6 } },
+    ],
     // The highland piece marks the route to the sierra, not a Recuay occupation of the valley.
     decor: { model: 'recuay_pashash', at: 'enemy', dx: mocheLength(10), dz: 0, scale: 1.05 },
   },
@@ -620,6 +647,33 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto II · Cierra la compuerta del canal: viene la crecida',
       reward: 'No pierdes dos chacras',
     },
+    // What the flood leaves: a quick crop for whoever spares the hands, while the temple waits for the same ones.
+    {
+      id: 'a2_barro',
+      kind: 'hold',
+      pos: objectiveAt(MOCHE_BAJO),
+      radius: mocheLength(14),
+      time: 25,
+      unitKind: UnitKind.WORKER,
+      minUnits: 4,
+      handsFree: true,
+      deadline: MOCHE_SILT_DEADLINE,
+      optional: true,
+      hidden: true,
+      requires: 'a2_lluvia',
+      title: 'Acto II · Siembra la tierra inundada: el barro se seca pronto',
+      reward: `${MOCHE_SILT_FOOD} de comida al cosechar`,
+    },
+    {
+      id: 'a2_barro_crece',
+      kind: 'wait',
+      time: MOCHE_SILT_GROWS,
+      optional: true,
+      hidden: true,
+      requires: 'a2_barro',
+      title: 'Acto II · Crece la siembra del barro',
+      reward: `${MOCHE_SILT_FOOD} de comida`,
+    },
     {
       // One long turn: the Templo Viejo is filled as it starts (`t_relleno`) and the new one rises with it.
       id: 'a2_luna_nuevo',
@@ -746,6 +800,37 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto III · Abre la acequia de la comunidad: le llegó su turno de agua',
       reward: 'Más tierra con riego',
     },
+    // The sand over the fields that drank first: clear it, or give them up and sow by the other acequia.
+    ...(['comunidad', 'ciudad'] as const).flatMap((sector) => [
+      {
+        id: `a3_arena_${sector}`,
+        kind: 'hold' as const,
+        pos: objectiveAt(MOCHE_SAND[sector]),
+        radius: mocheLength(16),
+        time: 40,
+        unitKind: UnitKind.WORKER,
+        minUnits: 5,
+        handsFree: true,
+        deadline: MOCHE_DUNE_TIME,
+        optional: true,
+        hidden: true,
+        title: 'Acto III · Limpia la arena: cubre la acequia y sus chacras',
+        reward: 'Conservas las chacras',
+      },
+      {
+        id: `a3_mudar_${sector}`,
+        kind: 'build' as const,
+        buildingKind: BuildingKind.FARM,
+        count: 2,
+        newOnly: true,
+        pos: objectiveAt(sector === 'comunidad' ? MOCHE_BRANCH_CIUDAD : MOCHE_BRANCH_COMUNIDAD),
+        radius: mocheLength(16),
+        optional: true,
+        hidden: true,
+        title: 'Acto III · O deja esas chacras: siembra dos en la otra acequia',
+        reward: 'Nadie deja su trabajo para limpiar; la arena se queda con las viejas',
+      },
+    ]),
     {
       id: 'a3_metalurgia',
       kind: 'research',
@@ -1030,11 +1115,58 @@ export const m3MocheRecuay: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_lluvia', state: 'completed' },
       effects: [
         { type: 'environment', event: 'clearing' },
+        { type: 'environment', event: 'silt' },
+        { type: 'environment', event: 'silt_dry' },
+        { type: 'objective', objectiveId: 'a2_barro', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          speaker: 'Repartidor del agua',
+          duration: 9,
+          text: 'El agua se retira y deja barro en el bajo, junto al canal. Cuatro obreros pueden sembrarlo antes de que se seque: dará comida pronto, pero son manos que la Luna también espera. Tú decides.',
+        },
         {
           type: 'dialogue',
           speaker: 'Sacerdotisa de la Luna',
           duration: 8,
           text: 'Escampa: abre otra vez la compuerta. El Templo Viejo ha cumplido su tiempo: ciérralo con adobes y levanta uno nuevo al este. Selecciona la Huaca de la Luna y pulsa «Iniciar construcción».',
+        },
+      ],
+    },
+    {
+      id: 't_barro',
+      condition: { type: 'objective', objectiveId: 'a2_barro', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'flood_crop' },
+        { type: 'objective', objectiveId: 'a2_barro_crece', state: 'activate' },
+        {
+          type: 'dialogue',
+          speaker: 'Repartidor del agua',
+          duration: 9,
+          text: 'La siembra queda en el barro y no pide riego. (Cultivar con el agua de El Niño está documentado en el valle vecino de Chicama, en la Pampa de Mocán; traerlo aquí es del juego.)',
+        },
+      ],
+    },
+    {
+      id: 't_barro_seco',
+      condition: { type: 'objective', objectiveId: 'a2_barro', state: 'failed' },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'Repartidor del agua',
+          text: 'El barro del bajo se ha secado y agrietado. Ya no se puede sembrar.',
+        },
+      ],
+    },
+    {
+      id: 't_barro_cosecha',
+      condition: { type: 'objective', objectiveId: 'a2_barro_crece', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'flood_harvest' },
+        { type: 'resources', player: 0, amount: { food: MOCHE_SILT_FOOD } },
+        {
+          type: 'dialogue',
+          speaker: 'Repartidor del agua',
+          text: `El bajo ha dado su cosecha: ${MOCHE_SILT_FOOD} de comida para la ciudad.`,
         },
       ],
     },
@@ -1107,6 +1239,68 @@ export const m3MocheRecuay: MissionDef = {
         },
       ],
     },
+    // The dunes take the fields that drank first, whichever they were.
+    ...(['comunidad', 'ciudad'] as const).flatMap((sector) => {
+      const clean = `a3_arena_${sector}`;
+      const move = `a3_mudar_${sector}`;
+      return [
+        {
+          id: `t_arena_${sector}`,
+          condition: { type: 'objective' as const, objectiveId: `a1_turno_${sector}`, state: 'completed' as const },
+          requiresAll: ['a3_sol_cuerpo'],
+          effects: [
+            { type: 'environment' as const, event: sector === 'comunidad' ? 'dunes' : 'dunes_city' },
+            { type: 'objective' as const, objectiveId: clean, state: 'activate' as const, announce: true },
+            { type: 'objective' as const, objectiveId: move, state: 'activate' as const, announce: true },
+            {
+              type: 'dialogue' as const,
+              speaker: 'Repartidor del agua',
+              duration: 10,
+              text: 'El viento trae la arena de la costa y ya entra en la acequia. Cinco obreros pueden sacarla, o dejamos esas chacras y sembramos junto a la otra acequia. Si no decides, la arena decidirá.',
+            },
+          ],
+        },
+        {
+          id: `t_arena_limpia_${sector}`,
+          condition: { type: 'objective' as const, objectiveId: clean, state: 'completed' as const },
+          effects: [
+            { type: 'environment' as const, event: 'dunes_cleared' },
+            { type: 'objective' as const, objectiveId: move, state: 'fail' as const },
+            {
+              type: 'dialogue' as const,
+              speaker: 'Repartidor del agua',
+              duration: 9,
+              text: 'La acequia corre otra vez y las chacras se salvan. (Las dunas cubrieron campos al sur del río Moche hacia el siglo VI; esta faena es una escena del juego.)',
+            },
+          ],
+        },
+        {
+          id: `t_mudanza_${sector}`,
+          condition: { type: 'objective' as const, objectiveId: move, state: 'completed' as const },
+          unlessAny: [clean],
+          effects: [{ type: 'objective' as const, objectiveId: clean, state: 'fail' as const }],
+        },
+        {
+          id: `t_arena_gana_${sector}`,
+          condition: { type: 'objective' as const, objectiveId: clean, state: 'failed' as const },
+          effects: [
+            {
+              type: 'flood' as const,
+              pos: objectiveAt(MOCHE_SAND[sector]),
+              radius: MOCHE_SAND[sector].rx * MOCHE_MAP_SIZE,
+              buildingKind: BuildingKind.FARM,
+              count: 3,
+            },
+            {
+              type: 'dialogue' as const,
+              speaker: 'Repartidor del agua',
+              duration: 9,
+              text: 'La arena se queda con la acequia y sus chacras. Siembra lejos de ella, donde el agua todavía corre. (Las dunas cubrieron campos al sur del río Moche hacia el siglo VI.)',
+            },
+          ],
+        },
+      ];
+    }),
     {
       id: 't_ruta',
       condition: { type: 'objective', objectiveId: 'a3_ruta', state: 'completed' },

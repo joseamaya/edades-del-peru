@@ -12,6 +12,11 @@ import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
 import { ENVIRONMENT_EVENTS, nightSkyHour, rainLevel, waterLevelOffset, type EnvironmentEventId } from './environment';
 import { Rain } from '../rendering/Rain';
+import { HazardLayer } from '../rendering/HazardLayer';
+import { FieldWither } from '../rendering/FieldWither';
+import { LeavingFamilies } from '../rendering/LeavingFamilies';
+import { duneLevel, sandAt } from '../model/defs/hazards';
+import type { RigVariant } from '../model/defs/modelAssets';
 import { t } from '../i18n';
 import { Terrain } from '../rendering/Terrain';
 import { HeadlessTerrain } from '../sim/HeadlessTerrain';
@@ -326,6 +331,12 @@ export class Game {
   private stormBaseAtmosphere: MissionAtmosphere | undefined;
   /** Rain curtain, built by the first storm. */
   private rain: Rain | null = null;
+  /** Flood, silt and dunes over the mission's `hazards`; fields that wither; families that walk away. */
+  hazardLayer: HazardLayer | null = null;
+  readonly fieldWither = new FieldWither();
+  leavers: LeavingFamilies | null = null;
+  /** Dune levels the fields' yields were last computed at. */
+  private sandFarmLevel = 0;
   /** Construction phase of the authored site's main monument (mission-driven; the city follows it). */
   sitePhase = 'in_use';
   /** Buildings of the site the player has raised one by one (Caral's smaller complexes), saved with the match. */
@@ -1656,7 +1667,7 @@ export class Game {
   startEnvironmentalEvent(event: string, instant = false): void {
     const definition = ENVIRONMENT_EVENTS[event as EnvironmentEventId];
     if (!definition) return;
-    if (!instant) this.hud.showToast(t(definition.labelKey), 'info');
+    if (!instant && !('quiet' in definition)) this.hud.showToast(t(definition.labelKey), 'info');
     this.environmentTargets[event] = 1;
     this.environment[event] ??= 0;
     if (event === 'drought') {
@@ -1727,6 +1738,25 @@ export class Game {
     // inherits the same 70 m camera cap as Caral's cooking smoke.
     this.aylluSite?.updateLife(focus, this.particles, this.lifeTurn, (x, z) => this.isExploredAt(x, z));
     this.colonialSite?.updateLife(focus, this.particles, this.lifeTurn);
+    // The player's own dwellings cook while there is something to cook: no smoke over an empty or hungry house.
+    const hearths = (this.mission?.city?.hearths() ?? []).filter(
+      (h) => Math.hypot(h.x - focus.x, h.z - focus.z) < 70 && this.isExploredAt(h.x, h.z),
+    );
+    if (hearths.length) {
+      const h = hearths[this.lifeTurn % hearths.length]!;
+      this.particles.emit({
+        x: h.x + 0.8,
+        y: this.terrain.getHeight(h.x, h.z) + 0.9,
+        z: h.z + 1.1,
+        count: 1,
+        color: 0x8a847a,
+        kind: 'smoke',
+        speed: 0.7,
+        life: 3,
+        size: 1.3,
+        grow: 1.5,
+      });
+    }
     const city = this.kitCity;
     if (!city) return;
     const quietPhase = this.siteDef?.life?.quietPhase;
@@ -1832,6 +1862,7 @@ export class Game {
     if (event === 'drought') this.applyDrought(level);
     else if (event === 'wet_season') this.applyWetSeason(level);
     else if (event === 'el_nino' || event === 'clearing') this.applyStorm();
+    else if (event.startsWith('dunes')) this.applyDunes();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
     else if (event === 'nightfall' || event === 'dawn') {
       if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
@@ -1874,6 +1905,78 @@ export class Game {
     this.rain ??= new Rain(this.scene);
     const at = this.camera.getTarget();
     this.rain.update(level, at.x, this.terrain.getHeight(at.x, at.z), at.z, time);
+  }
+
+  /** The sand smothers the fields as it covers them: rescale their yield every few steps of the way. */
+  private applyDunes(): void {
+    const level = duneLevel(this.environment, 'dunes') + duneLevel(this.environment, 'dunes_city');
+    if (Math.abs(level - this.sandFarmLevel) < DROUGHT_YIELD_STEP && level > 0 && level < 1) return;
+    this.sandFarmLevel = level;
+    this.refreshFarmYields();
+  }
+
+  /** Sand over a point (0..1), from the mission's dunes. */
+  sandAt(x: number, z: number): number {
+    return sandAt(this.missionLayout?.hazards, this.settings.mapSize, this.environment, x, z);
+  }
+
+  /** Draw the disasters where they happen (per frame, presentation only). */
+  updateHazards(dt: number, time: number): void {
+    const patches = this.missionLayout?.hazards;
+    if (patches?.length) {
+      this.hazardLayer ??= new HazardLayer(
+        this.scene,
+        patches,
+        this.settings.mapSize,
+        (x, z) => this.terrain.getHeight(x, z),
+        this.fowUniforms,
+      );
+      this.hazardLayer.update(dt, time, {
+        environment: this.environment,
+        flowing: (branch) => this.canalOpen && (this.canalBranches[branch]?.open ?? false),
+        focus: this.camera.getTarget(),
+        dust: (x, y, z) =>
+          this.particles.emit({
+            x,
+            y,
+            z,
+            count: 3,
+            color: 0xdcc294,
+            kind: 'dust',
+            speed: 1.6,
+            life: 2.4,
+            size: 2.2,
+            grow: 1.6,
+            spread: 3,
+          }),
+      });
+    }
+    this.fieldWither.update(dt, this.buildings.values(), (farm) => this.fieldDryness(farm.pos.x, farm.pos.z));
+    this.leavers?.update(dt);
+  }
+
+  /** How parched a field looks: a drought, an acequia shut or buried. Rain waters every field. */
+  private fieldDryness(x: number, z: number): number {
+    const drought = this.environment.drought ?? 0;
+    if (rainLevel(this.environment) > 0.2) return drought;
+    const cutOff = !!this.canalPath && !this.canalOpen && this.runtime.canalReachAt(x, z) > 0;
+    return Math.max(drought, cutOff ? 1 : 0, this.sandAt(x, z));
+  }
+
+  familyLeaves(from: { x: number; z: number }, to: MissionPoint, people: readonly RigVariant[]): void {
+    if (this.headless) return;
+    const goal = this.resolveMissionPoint(to);
+    const door = this.pathfinder.nearestWalkablePoint(from.x, from.z);
+    const end = this.pathfinder.nearestWalkablePoint(goal.x, goal.z);
+    if (!door || !end) return;
+    const path = this.pathfinder.pathfind(door.x, door.z, end.x, end.z, 0);
+    if (!path?.length) return;
+    this.leavers ??= new LeavingFamilies(
+      this.scene,
+      (x, z) => this.terrain.getHeight(x, z),
+      (x, z) => this.isExploredAt(x, z),
+    );
+    void this.leavers.leave([door, ...path], people);
   }
 
   private applyDrought(level: number): void {
@@ -2420,6 +2523,7 @@ export class Game {
       moisture: this.terrain.getMoisture(x, z),
       canal: nearbyCanal((cx, cz) => Math.max(this.terrain.getCanal(cx, cz), this.authoredCanalAt(cx, cz)), x, z),
       drought: this.environment.drought ?? 0,
+      sand: this.sandAt(x, z),
     });
   }
 
@@ -2816,6 +2920,10 @@ export class Game {
     this.water.dispose();
     this.rain?.dispose();
     this.rain = null;
+    this.hazardLayer?.dispose();
+    this.hazardLayer = null;
+    this.leavers?.dispose();
+    this.leavers = null;
     this.stormBaseAtmosphere = undefined;
     this.particles.dispose();
     this.debris.dispose();
@@ -2875,6 +2983,7 @@ export class Game {
     this.environmentTargets = {};
     this.environmentShown = {};
     this.droughtFarmLevel = 0;
+    this.sandFarmLevel = 0;
     this.caralLateShown = false;
     if (this.landscape) {
       this.scene.remove(this.landscape.group);
