@@ -26,6 +26,10 @@ jobs:
         run: yarn build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+          # Anonymous play statistics (docs/development.md). Unset variables build a site that reports nothing.
+          VITE_STATS_URL: ${{ vars.STATS_URL }}
+          VITE_STATS_KEY: ${{ vars.STATS_KEY }}
+          VITE_STATS_BUILD: ${{ github.sha }}
       - name: Check the Pages asset contract
         run: |
           test -f dist/draco/draco_decoder.wasm
