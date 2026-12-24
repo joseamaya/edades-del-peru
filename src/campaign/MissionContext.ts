@@ -89,6 +89,8 @@ export interface MissionContext extends SimWorld {
     canalShare?(): number;
     /** Metres to the nearest canal or acequia whose own gate is open. */
     canalDistance?(x: number, z: number): number;
+    /** The nearest point of that water. */
+    canalPoint?(x: number, z: number): { x: number; z: number } | null;
   };
   readonly introEnabled: boolean;
   isCinematicActive(): boolean;

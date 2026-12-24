@@ -386,6 +386,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   shallow surf band that keeps the fishing stands walkable); the low sand takes a pale beach colour
   (`terrain.beach`) with only a narrow wet strip, and the sea draws breaking surf lines on the shelf
   (`water.surf`) over a blue-green palette.
+- **Neighbours**: up to six figures (one for every 3.3 families) leave the player's dwellings for the canal, the
+  nearest workshop or the nearest fire and go home again, wearing the ground where they pass
+  (`Neighbours`, `WornGround`, `CityDef.streets`). Nobody is about before the city wakes, in the rain or in a
+  hungry city, and half of them stay in once the canal is dry. Presentation only: they cost nothing, cannot be
+  ordered, and a loaded match finds its paths already worn.
 - **Living valley**: cooking smoke behind dwellings, the sacred fire on the Pyramid Mayor and a blaze for
   the Act III offering, temporary fair tents once the city is in use, two allied hamlets up the valley,
   riparian deer and birds, pelicans off Áspero, surf on the shore and a flute line for the era.
