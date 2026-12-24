@@ -28,6 +28,8 @@ deliveries and worker work turns ([`brenaWorks.ts`](../../src/model/defs/brenaWo
 4. **The stores** (card `intro-acopio`, phase `acopio_obras`, 10 July). Carry 400 food to the communities'
    depot south of Concepción (proxy `brena_acopio`), make up the loads with a 35 s work turn
    (`afterPhase: 'acopio'`), then hold the road north toward La Oroya for 40 s against the evacuating column.
+   The column starts at Pucará, about 60 m south of the depot, and passes by it: Cáceres warns to send the
+   crew north, past Concepción (the way back to the camp crosses the column's road).
    Victory is the Chilean evacuation of the valley (outcome `resistencia`). The Chilean forces are infantry
    and riflemen, without the siege battery — the same lesson as Arica's artillery.
 

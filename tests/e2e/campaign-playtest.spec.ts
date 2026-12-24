@@ -3311,6 +3311,11 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
       3,
     );
     phases.acopio = g.sitePhase;
+    // Cáceres warns that the column will pass by the store: the crew goes north, past Concepción.
+    bot.move(ids(workers), town.x - 4, town.z - 17);
+    const crew = ids(workers).length;
+    runUntil('a4_oroya', 8, () => engage(oroya), 4);
+    const crewWarned = ids(workers).length;
     const hostiga = runUntil('a4_oroya', 300, () => engage(oroya), 4);
     bot.run(3);
     return {
@@ -3329,6 +3334,8 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
       loadsIV,
       acopio,
       hostiga,
+      crew,
+      crewWarned,
       phases,
       marks,
       caceresAlive: !caceres.dead,
@@ -3358,6 +3365,7 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
   expect(out.acopio, why).toBe('completed');
   expect(out.phases?.acopio, 'the store stands after the work turn').toBe('acopio');
   expect(out.hostiga, why).toBe('completed');
+  expect(out.crewWarned, 'the column does not appear on top of the crew').toBe(out.crew);
   expect(out.caceresAlive, why).toBe(true);
   // Pacing lock, like the other four-act missions.
   expect(out.minutes, why).toBeGreaterThanOrEqual(9);

@@ -81,6 +81,15 @@ describe('El brujo de los Andes in four acts', () => {
     expect(Math.hypot(obra.dx - pass.dx, obra.dz - pass.dz)).toBeLessThan(goal('a2_galgas').radius!);
   });
 
+  it('starts the evacuating column far enough from the depot to see it coming', () => {
+    const wave = BRENA.triggers.find((t) => t.id === 't_acopio')!.effects.find((fx) => fx.type === 'wave') as {
+      spawn: { dx: number; dz: number };
+    };
+    const depot = goal('a4_acopio').pos as { dx: number; dz: number };
+    expect(Math.hypot(wave.spawn.dx - depot.dx, wave.spawn.dz - depot.dz)).toBeGreaterThan(50);
+    expect(wave.spawn.dz, 'it comes up from the south').toBeGreaterThan(depot.dz);
+  });
+
   it('ships a tutorial for the communities, the galgas, the ambush and the depot', () => {
     const tutorial = tutorialForMission('m_brena')!;
     expect(tutorial.steps.map((step) => step.id)).toEqual(['comunidades', 'galgas', 'emboscada', 'acopio']);
